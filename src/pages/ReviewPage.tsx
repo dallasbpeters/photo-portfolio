@@ -1,8 +1,7 @@
 import "./ReviewPage.css";
 import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { hasMergeWriteup } from "../../config/brandMerge.js";
 import {
   isRichTextEmpty,
   type RichText,
@@ -29,12 +28,13 @@ import {
 } from "../services/reviewService";
 import { siteConfig } from "../site";
 import { useSiteSettings } from "../theme/SiteSettingsProvider";
-import { formatDate } from "./ProposalAcceptance";
+import { ReviewAppPreview } from "./ReviewAppPreview";
 import {
   ClientLayer,
   FeedbackProvider,
   ScreenComments,
 } from "./ReviewFeedback";
+import { ReviewHero } from "./ReviewHero";
 import { ReviewLock } from "./ReviewLock";
 import { ReviewPrintCapture } from "./ReviewPrintCapture";
 import { ReviewSidebar, reviewAnchor } from "./ReviewSidebar";
@@ -122,60 +122,6 @@ export function ReviewPage() {
   );
 }
 
-/**
- * The review's companion documents, in the header where they're found: the
- * brand merge writeup and the brand's design system on the docs site. The
- * sidebar box links the writeup too, but a reader looks at the top first.
- */
-function ReviewHeaderLinks({ review }: { review: ReviewRecord }) {
-  const merge = hasMergeWriteup(review.doc.merge);
-  const docs = review.designSystemUrl;
-  const pageDesigns = review.doc.screens.filter((screen) => screen.pageDesign);
-  const brandGuide =
-    review.brandKitId && review.brand
-      ? `/admin/brand-kits/${encodeURIComponent(review.brandKitId)}/guide`
-      : null;
-  if (!(merge || docs || brandGuide || pageDesigns.length > 0)) {
-    return null;
-  }
-  return (
-    <nav aria-label="With this review" className="review-page__hero-links">
-      {merge ? (
-        <Link
-          className="review-page__hero-link"
-          to={`/review/${review.slug}/merge`}
-        >
-          Brand merge writeup →
-        </Link>
-      ) : null}
-      {brandGuide ? (
-        <Link className="review-page__hero-link" to={brandGuide}>
-          Brand guide →
-        </Link>
-      ) : null}
-      {pageDesigns.map((screen) => (
-        <a
-          className="review-page__hero-link"
-          href={`#${reviewAnchor.screen(screen.id)}`}
-          key={screen.id}
-        >
-          Page design: {screen.title || "Untitled"} ↓
-        </a>
-      ))}
-      {docs ? (
-        <a
-          className="review-page__hero-link"
-          href={docs}
-          rel="noopener"
-          target="_blank"
-        >
-          Design system docs ↗
-        </a>
-      ) : null}
-    </nav>
-  );
-}
-
 function ReviewSheet({
   review,
   ownerName,
@@ -184,6 +130,8 @@ function ReviewSheet({
   ownerName: string;
 }) {
   const { doc } = review;
+  const hasApp =
+    siteConfig.key === "dallas-images" && review.slug === "pretext";
   const screens = doc.screens.filter(
     (screen) =>
       screen.image ||
@@ -201,54 +149,16 @@ function ReviewSheet({
 
   return (
     <article className="review-page__sheet">
-      <header className="doc-band review-page__hero" id={reviewAnchor.overview}>
-        <p className="review-page__kicker">
-          Site review · {formatDate(review.updatedAt)} · {screens.length}{" "}
-          {screens.length === 1 ? "screen" : "screens"} · {total}{" "}
-          {total === 1 ? "note" : "notes"}
-        </p>
-        <h1 className="review-page__title">{review.title}</h1>
-        {review.status === "draft" && (
-          <p className="label review-page__draft">
-            Draft — only visible to signed-in admins
-          </p>
-        )}
-        <ReviewHeaderLinks review={review} />
-        <div className="review-page__hero-foot">
-          <div className="review-page__intro">
-            {isRichTextEmpty(doc.intro) ? null : <Prose text={doc.intro} />}
-          </div>
-          <dl className="review-page__parties">
-            <div className="review-page__party">
-              <dt>Prepared for</dt>
-              <dd>
-                {review.clientName || "—"}
-                {review.brand ? `, ${review.brand.name}` : ""}
-              </dd>
-            </div>
-            {screens[0]?.sourceUrl ? (
-              <div className="review-page__party">
-                <dt>Site</dt>
-                <dd>
-                  <a
-                    href={screens[0].sourceUrl}
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    {hostOf(screens[0].sourceUrl)}
-                  </a>
-                </dd>
-              </div>
-            ) : null}
-            <div className="review-page__party">
-              <dt>Reviewer</dt>
-              <dd>
-                {ownerName}, {siteConfig.domain}
-              </dd>
-            </div>
-          </dl>
-        </div>
-      </header>
+      <ReviewHero
+        hasApp={hasApp}
+        intro={isRichTextEmpty(doc.intro) ? null : <Prose text={doc.intro} />}
+        ownerName={ownerName}
+        review={review}
+        screenCount={screens.length}
+        sourceUrl={screens[0]?.sourceUrl}
+        total={total}
+      />
+      {hasApp ? <ReviewAppPreview /> : null}
 
       {isRichTextEmpty(doc.summary) ? null : (
         <section className="doc-band doc-band--split" id={reviewAnchor.summary}>
@@ -637,14 +547,6 @@ function Screen({
 
 const kindLabel = (kind: ReviewScreen["pins"][number]["kind"]): string =>
   PIN_LABELS[kind];
-
-const hostOf = (url: string): string => {
-  try {
-    return new URL(url).host;
-  } catch {
-    return url;
-  }
-};
 
 function Prose({ text }: { text: RichText }) {
   if (typeof text !== "string") {
