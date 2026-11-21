@@ -25,6 +25,7 @@ export function ReviewEditorPanel({
   audit,
   clientAccess,
   draft,
+  findReplace,
   send,
   setDraft,
 }: {
@@ -41,6 +42,8 @@ export function ReviewEditorPanel({
   };
   clientAccess: ReactNode;
   draft: ReviewRecord;
+  /** Replace a phrase everywhere in the written review. */
+  findReplace: ReactNode;
   send: ReactNode;
   setDraft: (update: (d: ReviewRecord) => ReviewRecord) => void;
 }) {
@@ -143,6 +146,8 @@ export function ReviewEditorPanel({
           </p>
         </div>
       </PanelGroup>
+
+      <PanelGroup title="Find and replace">{findReplace}</PanelGroup>
 
       <PanelGroup title="Audit">
         <div className="editor-shell__buttons">
