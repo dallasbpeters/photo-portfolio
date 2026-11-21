@@ -255,12 +255,12 @@
 /* One tile per logo, on the ground it suits, side by side. */
 .guide-logos {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(28rem, 1fr));
   gap: 2rem 1.5rem;
 }
 
 .guide-logo {
-  --mark: 34cqw;
+  --mark: 74cqw;
   display: grid;
   place-items: center;
   min-width: 0;
