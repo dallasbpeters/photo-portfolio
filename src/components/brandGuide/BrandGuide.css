@@ -493,6 +493,9 @@
   gap: calc(var(--spacing) * 3);
   align-content: start;
   min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--guide-rule);
+  border-radius: 8px;
 }
 
 .guide-component--wide {
@@ -506,7 +509,6 @@
   min-height: 8rem;
   padding: calc(var(--spacing) * 6);
   background: var(--guide-bg);
-  border: 1px solid var(--guide-rule);
 }
 
 .guide-component--wide .guide-component__sample {
