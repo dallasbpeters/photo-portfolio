@@ -23,6 +23,7 @@ import { ReviewClientPanel } from "./ReviewClientPanel";
 import { ReviewEditorActions, type SaveState } from "./ReviewEditorActions";
 import { ReviewEditorPanel } from "./ReviewEditorPanel";
 import { ReviewEditorScreen } from "./ReviewEditorScreen";
+import { ReviewFindReplace, useReviewReplace } from "./ReviewFindReplace";
 import { ReviewMergeEditor } from "./ReviewMergeEditor";
 import type { DesignedPageSelection } from "./ReviewPageDesignPicker";
 import { ReviewRichText } from "./ReviewRichText";
@@ -98,6 +99,7 @@ export function ReviewEditor({
     runAudit,
     runLoginAudit,
   } = useReviewAudit({ latest, setDraft });
+  const { replaceText, textKey } = useReviewReplace(latest, setDraft);
 
   const setDoc = useCallback(
     (patch: Partial<ReviewDoc>) =>
@@ -387,6 +389,9 @@ export function ReviewEditor({
               />
             }
             draft={draft}
+            findReplace={
+              <ReviewFindReplace doc={draft.doc} onReplace={replaceText} />
+            }
             send={
               <ReviewSendPanel
                 busy={isSaving}
@@ -403,7 +408,7 @@ export function ReviewEditor({
         storageKey="review-editor-panel-open"
         style={reviewAccentStyle(settings.theme)}
       >
-        <div className="space-y-8">
+        <div className="space-y-8" key={textKey}>
           <div className="flex items-center justify-end">
             <Button
               onClick={() => collapse.setAll(blockIds, !allFolded)}
