@@ -27,6 +27,7 @@ import { ReviewEditorScreen } from "./ReviewEditorScreen";
 import { ReviewFindReplace, useReviewReplace } from "./ReviewFindReplace";
 import { ReviewMergeEditor } from "./ReviewMergeEditor";
 import type { DesignedPageSelection } from "./ReviewPageDesignPicker";
+import { ReviewPriorityFixesEditor } from "./ReviewPriorityFixesEditor";
 import { ReviewRichText } from "./ReviewRichText";
 import { ReviewSectionsEditor } from "./ReviewSectionsEditor";
 import { ReviewSendPanel } from "./ReviewSendPanel";
@@ -487,6 +488,12 @@ export function ReviewEditor({
               </div>
             </div>
           </EditorBlock>
+
+          <ReviewPriorityFixesEditor
+            collapse={collapse}
+            doc={draft.doc}
+            setDraft={setDraft}
+          />
 
           <ReviewAppEditor
             app={draft.doc.app}

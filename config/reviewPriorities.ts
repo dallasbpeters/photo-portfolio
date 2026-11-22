@@ -175,17 +175,29 @@ export const prioritizedFixes = (doc: ReviewDoc): PrioritizedFix[] => {
       })),
     ...auditSectionFixes(section),
   ]);
-  const seen = new Set<string>();
-  const fixes = [...pinFixes, ...sectionFixes].filter((fix) => {
-    const key = `${fix.priority}:${fix.context.trim().toLowerCase()}:${fix.title
-      .trim()
-      .toLowerCase()}`;
-    if (seen.has(key)) {
-      return false;
+  // One fix per title: the same finding on several screens (an automated
+  // contrast check, say) is listed once, naming how many more screens have it.
+  const byTitle = new Map<
+    string,
+    { contexts: Set<string>; fix: PrioritizedFix }
+  >();
+  for (const fix of [...pinFixes, ...sectionFixes]) {
+    const key = `${fix.priority}:${fix.title.trim().toLowerCase()}`;
+    const found = byTitle.get(key);
+    if (found) {
+      found.contexts.add(fix.context);
+    } else {
+      byTitle.set(key, { contexts: new Set([fix.context]), fix });
     }
-    seen.add(key);
-    return true;
-  });
+  }
+  const fixes = [...byTitle.values()].map(({ contexts, fix }) =>
+    contexts.size > 1
+      ? {
+          ...fix,
+          context: `${fix.context} + ${contexts.size - 1} more ${contexts.size === 2 ? "screen" : "screens"}`,
+        }
+      : fix
+  );
 
   return REVIEW_FIX_PRIORITIES.flatMap(({ key }) =>
     fixes.filter((fix) => fix.priority === key)
