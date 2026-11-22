@@ -153,8 +153,6 @@ function ReviewSheet({
         sourceUrl={screens[0]?.sourceUrl}
         total={total}
       />
-      {app ? <ReviewAppPreview app={app} /> : null}
-
       {isRichTextEmpty(doc.summary) ? null : (
         <section className="doc-band doc-band--split" id={reviewAnchor.summary}>
           <h2 className="doc-band__title">Findings</h2>
@@ -218,6 +216,9 @@ function ReviewSheet({
           </div>
         </section>
       )}
+      {/* The live app comes last, after the written review; the hero links
+          down to it. */}
+      {app ? <ReviewAppPreview app={app} /> : null}
       <section
         className="doc-band doc-band--split doc-band--last"
         id={reviewAnchor.comments}

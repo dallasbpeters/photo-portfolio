@@ -151,7 +151,7 @@ describe("ReviewPage for a client", () => {
     expect(host.querySelector('a[href="#interactive-app"]')).toBeTruthy();
     expect(
       host.querySelector("#interactive-app iframe")?.getAttribute("src")
-    ).toBe("https://pretext-review-app.vercel.app");
+    ).toBe("https://pretext.dallaspeters.com");
 
     const open = [...host.querySelectorAll("button")].find(
       (b) => b.textContent === "Comment on this screen"

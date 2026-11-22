@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { hasMergeWriteup } from "../../config/brandMerge.js";
+import { authStorage } from "../services/portfolioService";
 import type { ReviewRecord } from "../services/reviewService";
 import { siteConfig } from "../site";
 import { formatDate } from "./ProposalAcceptance";
@@ -29,8 +30,10 @@ function ReviewHeaderLinks({
   const merge = hasMergeWriteup(review.doc.merge);
   const docs = review.designSystemUrl;
   const pageDesigns = review.doc.screens.filter((screen) => screen.pageDesign);
+  // The guide is an admin page. A client who follows the link meets the
+  // admin sign-in, so only a signed-in admin is shown it.
   const brandGuide =
-    review.brandKitId && review.brand
+    review.brandKitId && review.brand && authStorage.getToken()
       ? `/admin/brand-kits/${encodeURIComponent(review.brandKitId)}/guide`
       : null;
   if (!(hasApp || merge || docs || brandGuide || pageDesigns.length > 0)) {

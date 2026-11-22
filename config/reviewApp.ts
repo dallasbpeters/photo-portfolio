@@ -77,7 +77,7 @@ const LEGACY_APPS: Record<string, Record<string, ReviewApp>> = {
   "dallas-images": {
     pretext: {
       title: "Pretext interactive study workspace",
-      url: "https://pretext-review-app.vercel.app",
+      url: "https://pretext.dallaspeters.com",
     },
   },
 };

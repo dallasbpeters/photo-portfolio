@@ -258,7 +258,7 @@ it("spans a full-width group across its row, its items aligned and pushed apart"
   );
 });
 
-it("keeps the toggle beside the panel when its body contains a card", () => {
+it("keeps the toggle on the panel's edge when its body contains a card", () => {
   const panel = {
     ...createConceptElement("panel"),
     slots: {
@@ -281,8 +281,11 @@ it("keeps the toggle beside the panel when its body contains a card", () => {
   expect(
     inner.querySelectorAll('.concept-slot[data-slot="header"]')
   ).toHaveLength(2);
-  expect(inner.getBoundingClientRect().right).toBeLessThanOrEqual(
-    handle.getBoundingClientRect().left
-  );
+  // Open, the toggle straddles the panel's inside edge rather than covering
+  // the card or being pushed off it.
+  const edge = inner.getBoundingClientRect().right;
+  const toggle = handle.getBoundingClientRect();
+  expect(toggle.left).toBeLessThan(edge);
+  expect(toggle.right).toBeGreaterThan(edge);
   host.remove();
 });

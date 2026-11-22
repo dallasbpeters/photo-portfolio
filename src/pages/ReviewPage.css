@@ -196,7 +196,7 @@
   section[id^="review-section-"].doc-band--split
   > .doc-band__title {
   min-width: 0;
-  font-size: clamp(1.5rem, 3vw, 3rem);
+  font-size: clamp(1.5rem, 4vw, 11rem);
   line-height: 1;
 }
 

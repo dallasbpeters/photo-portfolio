@@ -85,7 +85,7 @@ describe("reviewAppOf", () => {
 
   it("keeps the Pretext review's app on its own site only", () => {
     expect(reviewAppOf(review("pretext"), "dallas-images")?.url).toBe(
-      "https://pretext-review-app.vercel.app"
+      "https://pretext.dallaspeters.com"
     );
     expect(reviewAppOf(review("pretext"), "addison")).toBeUndefined();
     expect(reviewAppOf(review("other"), "dallas-images")).toBeUndefined();

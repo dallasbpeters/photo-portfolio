@@ -332,6 +332,28 @@
   gap: calc(var(--spacing) * 1);
 }
 
+/*
+ * While a side panel (not a sliding drawer) is open, its hide button sits centred on the panel's inside
+ * edge, so buttons on facing panels line up. Closed (the inner part is gone),
+ * the button stays in the row and is all that shows.
+ */
+.concept-panel:not([data-slide]):has(> .concept-panel__inner)
+> .concept-panel__hide {
+  position: absolute;
+  inset-block-start: calc(var(--spacing) * 4);
+  inset-inline-end: 0;
+  z-index: 2;
+  translate: 50% 0;
+}
+
+.concept-panel[data-toggle-side="left"]:not([data-slide]):has(
+    > .concept-panel__inner
+  )
+  > .concept-panel__hide {
+  inset-inline: 0 auto;
+  translate: -50% 0;
+}
+
 .concept-panel__trigger {
   position: absolute;
   inset: 0;
