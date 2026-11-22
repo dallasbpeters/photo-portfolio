@@ -265,7 +265,7 @@ export function ResultsStage({
         className="finding-index"
         items={filteredFindings.map((f) => ({
           details: (
-            <div className="evidence-list">
+            <div className="results-stack">
               <Text variant="small">
                 {state.resultLabels[f.resultId] ||
                   rowById.get(f.resultId)?.label}
