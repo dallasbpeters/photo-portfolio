@@ -42,6 +42,14 @@ const STATUS_TAG = {
   Reviewed: "reviewed",
 } as const;
 
+/** The finding filter's segments: all, then each review state. */
+const FINDING_FILTERS = [
+  ["all", "All"],
+  ["pending", "Pending"],
+  ["approved", "Approved"],
+  ["rejected", "Rejected"],
+] as const;
+
 export function ResultsStage({
   project,
   state,
@@ -252,41 +260,53 @@ export function ResultsStage({
   );
   const findingsList = (
     <div className="results-stack">
-      <Select
-        label="Finding status"
-        onValueChange={setFindingFilter}
-        options={[
-          { label: "All findings", value: "all" },
-          ...(["pending", "approved", "rejected"] as const).map((status) => ({
-            label: `${{ approved: "Approved", pending: "Pending review", rejected: "Rejected" }[status]} (${available.filter((f) => f.status === status).length})`,
-            value: status,
-          })),
-        ]}
-        value={findingFilter}
-      />
-      <Accordion
-        className="finding-index"
-        items={filteredFindings.map((f) => ({
-          details: (
-            <div className="results-stack">
-              <Text variant="small">
-                {state.resultLabels[f.resultId] ||
-                  rowById.get(f.resultId)?.label}
-              </Text>
-              <FindingTag status={f.status} />
-            </div>
-          ),
-          title: f.text,
-          value: f.id,
-        }))}
-        onValueChange={([id]) => {
-          setFindingExpanded(Boolean(id));
-          if (id) {
-            selectFinding(id);
-          }
-        }}
-        value={findingExpanded && queueFinding ? [queueFinding.id] : []}
-      />
+      <fieldset className="finding-filter">
+        <legend className="finding-filter__legend">Show findings</legend>
+        {FINDING_FILTERS.map(([value, label]) => (
+          <Button
+            aria-pressed={findingFilter === value}
+            className="finding-filter__option"
+            key={value}
+            onClick={() => setFindingFilter(value)}
+            variant="no-border-text"
+          >
+            {label}{" "}
+            {value === "all"
+              ? available.length
+              : available.filter((f) => f.status === value).length}
+          </Button>
+        ))}
+      </fieldset>
+      <ul className="finding-index">
+        {filteredFindings.map((f) => (
+          <li key={f.id}>
+            <Accordion
+              items={[
+                {
+                  details: (
+                    <div className="results-stack">
+                      <Text variant="small">
+                        {state.resultLabels[f.resultId] ||
+                          rowById.get(f.resultId)?.label}
+                      </Text>
+                      <FindingTag status={f.status} />
+                    </div>
+                  ),
+                  title: f.text,
+                  value: f.id,
+                },
+              ]}
+              onValueChange={([id]) => {
+                setFindingExpanded(Boolean(id));
+                if (id) {
+                  selectFinding(id);
+                }
+              }}
+              value={findingExpanded && queueFinding?.id === f.id ? [f.id] : []}
+            />
+          </li>
+        ))}
+      </ul>
     </div>
   );
   const panelContent = reviewingFinding ? findingsList : resultsList;
