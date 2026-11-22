@@ -72,8 +72,9 @@
   background: var(--tabs-tab-indicator, currentColor);
 }
 
+/* Hover in the primary blue: the kit's info blue is too light to read. */
 .tabs__tab:not([data-active]):hover {
-  color: var(--tabs-tab-hover, var(--tabs-tab-active, currentColor));
+  color: var(--color-primary);
 }
 
 .tabs__tab:focus-visible {

@@ -32,7 +32,7 @@
 .processing-dialog__callout {
   padding: 0.75rem;
   margin: 0 0 1.5rem;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   line-height: 1.45;
   color: var(--ink);
   background: var(--surface);
@@ -74,7 +74,7 @@
 }
 
 .processing-dialog__step strong {
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   font-weight: 500;
 }
 

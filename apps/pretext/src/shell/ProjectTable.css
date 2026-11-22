@@ -13,10 +13,13 @@
   min-width: 9rem;
 }
 
+/* Link column then menu column, so every row's menu lines up. */
 .project-table__actions {
-  display: inline-flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.5rem;
   align-items: center;
+  inline-size: 100%;
 }
 
 /* Every row's manuscripts button is the same width, icon and count centred. */
@@ -25,10 +28,10 @@
   width: 10rem;
 }
 
-/* "Open" and "Continue" share one width so the row menus line up. */
 .project-table__open {
-  justify-content: center;
-  min-width: 8.5rem;
+  justify-content: flex-start;
+  min-width: 0;
+  text-align: start;
 }
 
 .project-table__muted {

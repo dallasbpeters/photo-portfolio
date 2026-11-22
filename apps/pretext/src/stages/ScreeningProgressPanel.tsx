@@ -143,6 +143,15 @@ export function ScreeningProgressPanel({
   return (
     <Panel
       className="study-panel study-panel--right screening-progress"
+      headerAction={
+        <Button
+          aria-label="Export search log (CSV)"
+          leadingIcon={<Glyph icon={FileDownloadIcon} />}
+          onClick={() => exportSearchLog(state.searchLog)}
+          title="Export search log (CSV): database, date, query and record counts for searches across findings and topics"
+          variant="ghost"
+        />
+      }
       onOpenChange={onOpenChange}
       open={open}
       title="Screening Progress"
@@ -193,25 +202,12 @@ export function ScreeningProgressPanel({
               <Button
                 disabled={!decisions.length}
                 leadingIcon={<Glyph icon={Eraser01Icon} />}
-                variant="no-border-danger"
+                variant="ghost-danger"
               >
-                Clear Evidence for This Topic
+                Clear topic evidence
               </Button>
             }
           />
-        </section>
-        <section>
-          <Button
-            leadingIcon={<Glyph icon={FileDownloadIcon} />}
-            onClick={() => exportSearchLog(state.searchLog)}
-            variant="ghost"
-          >
-            Export search log (CSV)
-          </Button>
-          <Text variant="small">
-            Database, date, query and record counts for searches across findings
-            and topics.
-          </Text>
         </section>
         <section>
           <Button

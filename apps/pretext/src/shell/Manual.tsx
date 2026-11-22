@@ -11,9 +11,9 @@ function sectionId(title: string) {
   return `manual-${title.toLowerCase().replaceAll(" ", "-")}`;
 }
 
-export function Manual() {
+export function Manual({ chapter: initial = "" }: { chapter?: string }) {
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState("setup");
+  const [selected, setSelected] = useState(initial || "setup");
   const term = query.trim().toLowerCase();
   const matches = chapters.filter((item) => matchesSearch(item, term));
   const chapter = matches.find((item) => item.id === selected) ?? matches[0];
@@ -88,17 +88,12 @@ export function Manual() {
             <Text>{chapter.intro}</Text>
             {chapter.sections.map(({ title, entries }) => (
               <section key={title}>
-                <Text
-                  as="h3"
-                  id={sectionId(title)}
-                  tabIndex={-1}
-                  variant="section-heading"
-                >
+                <Text as="h3" id={sectionId(title)} tabIndex={-1} variant="h4">
                   {title}
                 </Text>
                 {entries.map((entry) => (
                   <div className="manual__entry" key={entry.body}>
-                    <Text as="h4" variant="label">
+                    <Text as="h4" variant="section-heading">
                       {entry.title}
                     </Text>
                     {entry.roles !== undefined && (

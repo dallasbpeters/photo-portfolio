@@ -4,6 +4,7 @@ import "./Button.css";
 export const BUTTON_VARIANTS = [
   "primary",
   "ghost",
+  "ghost-danger",
   "ghost-dark",
   "secondary",
   "no-border",

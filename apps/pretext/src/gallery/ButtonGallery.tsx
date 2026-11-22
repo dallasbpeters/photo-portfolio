@@ -5,6 +5,7 @@ import "./ButtonGallery.css";
 const LABELS: Record<ButtonVariant, string> = {
   danger: "Danger",
   ghost: "Ghost",
+  "ghost-danger": "Ghost Danger",
   "ghost-dark": "Ghost Dark",
   "no-border": "No Border",
   "no-border-danger": "No Border Danger",

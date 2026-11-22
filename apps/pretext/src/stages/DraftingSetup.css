@@ -1,0 +1,72 @@
+.drafting-setup {
+  display: grid;
+  gap: 1.25rem;
+  min-inline-size: 0;
+}
+
+.drafting-setup__notice {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+}
+
+.drafting-setup__notice > svg {
+  flex: none;
+  color: var(--color-primary);
+}
+
+.drafting-setup__notice > .text {
+  flex: 1 1 auto;
+}
+
+.drafting-setup__step {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  margin-inline-end: 0.75rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  background: color-mix(in oklch, var(--color-primary) 10%, transparent);
+  border-radius: 0.375rem;
+}
+
+.drafting-setup__fields {
+  display: grid;
+  gap: 1.5rem;
+  padding-block: 1rem 0.5rem;
+}
+
+/* The fixed record type: a plain row, not a card inside the accordion card. */
+.drafting-setup__record {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.drafting-setup__record > svg {
+  flex: none;
+  margin-block-start: 0.125rem;
+  color: var(--color-primary);
+}
+
+.drafting-setup__record .text--small {
+  margin-block-start: 0.25rem;
+}
+
+.drafting-setup__field {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.drafting-setup__hint {
+  color: var(--muted);
+}
+
+.drafting-setup__number .input {
+  max-inline-size: 8rem;
+}

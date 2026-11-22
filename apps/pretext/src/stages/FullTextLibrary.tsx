@@ -58,7 +58,7 @@ export function FullTextLibrary({
       className="study-panel study-panel--left"
       onOpenChange={onOpenChange}
       open={open}
-      title="Full text review"
+      title="Full Text Review"
       toggleSide="right"
     >
       <Tabs

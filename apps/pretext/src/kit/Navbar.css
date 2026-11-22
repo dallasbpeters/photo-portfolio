@@ -95,8 +95,7 @@
   font-weight: 600;
   line-height: 1.25;
   color: var(--navbar-link-color);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  text-decoration: none;
   cursor: pointer;
   background: transparent;
   border: none;
@@ -104,10 +103,6 @@
 
 .navbar__link:hover {
   color: var(--navbar-link-hover-color);
-}
-
-.navbar__link[aria-current="page"] {
-  text-decoration-thickness: 2px;
 }
 
 .navbar__link:focus-visible,

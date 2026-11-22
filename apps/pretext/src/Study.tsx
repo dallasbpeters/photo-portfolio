@@ -1,8 +1,16 @@
+import BookOpen01Icon from "@hugeicons-pro/core-stroke-sharp/BookOpen01Icon";
 import InfoIcon from "@hugeicons-pro/core-stroke-sharp/InfoIcon";
 import { useEffect, useRef, useState } from "react";
 import { Accordion } from "./kit/Accordion";
+import { Link } from "./kit/Link";
+import { Tabs } from "./kit/Tabs";
 import { stages } from "./navigation";
 import { ResearchStage } from "./ResearchStage";
+import {
+  DraftingNavPanel,
+  DraftingStatusPanel,
+  type DraftView,
+} from "./stages/DraftingPanels";
 import { EvidencePanel, evidenceFindings } from "./stages/EvidenceFindings";
 import type { ReviewItem } from "./stages/FullTextLibrary";
 import { Glyph } from "./stages/Glyph";
@@ -12,7 +20,12 @@ import { ScreeningProgressPanel } from "./stages/ScreeningProgressPanel";
 import { ScreeningStage } from "./stages/ScreeningStage";
 import { StageStepper, useFoldedStages } from "./stages/StageStepper";
 import { StudyLeftPanel, StudyRightPanel } from "./stages/StudyPanels";
-import { STAGE_TIPS, StudyTips } from "./stages/StudyTips";
+import {
+  hasGuidance,
+  STAGE_TIPS,
+  StageGuidance,
+  StudyTips,
+} from "./stages/StudyTips";
 import { useStudy } from "./stages/useStudy";
 import "./stages/Study.css";
 
@@ -39,35 +52,98 @@ function isNarrow() {
 }
 
 /** Whether the stage column has scrolled far enough to contract the strip. */
-function useScrolledPast(
-  ref: React.RefObject<HTMLElement | null>,
-  stage: number
-) {
+function useScrolledPast() {
   const [past, setPast] = useState(false);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: Changing stages can replace the scroll element behind the same ref.
   useEffect(() => {
-    const scroller = ref.current;
-    if (!scroller) {
-      return;
-    }
-    // Two marks, not one: contracting changes the column's height, and a
+    // Two marks, not one: contracting changes the page's height, and a
     // single mark would let that change flip the strip back and forth.
     const onScroll = () =>
       setPast((was) =>
-        was ? scroller.scrollTop > EXPAND_AT : scroller.scrollTop > CONTRACT_AT
+        was ? window.scrollY > EXPAND_AT : window.scrollY > CONTRACT_AT
       );
     onScroll();
-    scroller.addEventListener("scroll", onScroll, { passive: true });
-    return () => scroller.removeEventListener("scroll", onScroll);
-  }, [ref, stage]);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   return past;
 }
 
+/**
+ * Keeps the side panels inside the window: each is as tall as the space from
+ * where the columns start (or the top of the window, once scrolled past) down
+ * to the bottom of the window, so its bottom edge always shows.
+ */
+function useSidePanelHeight(root: React.RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const study = root.current;
+    if (!study) {
+      return;
+    }
+    // Checked every frame: the strip above folds over a transition and the
+    // page moves under it, and no one event reliably marks when that ends.
+    // The write happens only when the height actually changes.
+    let frame = 0;
+    let last = "";
+    const measure = () => {
+      const body = study.querySelector(".study__body");
+      if (body) {
+        // The gutter, in pixels: the study is padded by it.
+        const gutter = Number.parseFloat(getComputedStyle(study).paddingTop);
+        // From where the columns start (or the window's top, once scrolled
+        // past) to the window's bottom. The row grows to fit, so a short
+        // middle column never pulls the panels up short.
+        const top = Math.max(body.getBoundingClientRect().top, gutter);
+        const height = `${Math.round(Math.max(240, window.innerHeight - gutter - top))}px`;
+        if (height !== last) {
+          last = height;
+          study.style.setProperty("--study-side-height", height);
+        }
+      }
+      frame = requestAnimationFrame(measure);
+    };
+    measure();
+    return () => cancelAnimationFrame(frame);
+  }, [root]);
+}
+
+/** "Instructions", and while closed a hint at what opening it shows. */
+function InstructionsTitle({ stage }: { stage: number }) {
+  return (
+    <>
+      Instructions
+      <span className="study__instructions-hint">
+        — tips for {stages[stage][0]}, click to expand
+      </span>
+    </>
+  );
+}
+
 function StageInstructions({ stage }: { stage: number }) {
+  const [, , slug] = stages[stage];
+  // Every stage takes its Tips and Watch out from the user manual.
+  if (hasGuidance(slug)) {
+    return (
+      <Accordion
+        className="study__instructions"
+        defaultValue={[]}
+        items={[
+          {
+            details: <StageGuidance chapterId={slug} />,
+            leadingIcon: <Glyph icon={InfoIcon} />,
+            summary: (
+              <Link className="study__manual-link" href={`#/help/${slug}`}>
+                <Glyph icon={BookOpen01Icon} />
+                Read more in the user manual
+              </Link>
+            ),
+            title: <InstructionsTitle stage={stage} />,
+            value: "instructions",
+          },
+        ]}
+      />
+    );
+  }
   const tips = STAGE_TIPS[stage];
-  const instructionsTitle = tips
-    ? `Instructions - Tips for ${stages[stage][0]}`
-    : "Instructions";
   return (
     <Accordion
       className="study__instructions"
@@ -77,10 +153,122 @@ function StageInstructions({ stage }: { stage: number }) {
           details: tips ? <StudyTips tips={tips} /> : INSTRUCTIONS[stage],
           leadingIcon: <Glyph icon={InfoIcon} />,
           summary: undefined,
-          title: instructionsTitle,
+          title: <InstructionsTitle stage={stage} />,
           value: "instructions",
         },
       ]}
+    />
+  );
+}
+
+type StudyApi = ReturnType<typeof useStudy>;
+type Finding = ReturnType<typeof evidenceFindings>[number];
+
+interface StudySideLeftProps {
+  draftView: DraftView;
+  finding: Finding | undefined;
+  findings: Finding[];
+  onDraftView: (view: DraftView) => void;
+  onOpenChange: (open: boolean) => void;
+  onReviewItem: (item: ReviewItem) => void;
+  onSelectFinding: (id: string) => void;
+  open: boolean;
+  project: string;
+  reviewItem: ReviewItem;
+  screening: React.ComponentProps<typeof EvidencePanel>["screening"];
+  stage: number;
+  state: StudyApi["state"];
+  update: StudyApi["update"];
+}
+
+/** The left column: what the stage reads from. */
+function StudySideLeft(props: StudySideLeftProps) {
+  const { onOpenChange, open, project, stage, state } = props;
+  if (stage === 2) {
+    return (
+      <EvidencePanel
+        active={props.finding?.id ?? ""}
+        findings={props.findings}
+        onOpenChange={onOpenChange}
+        onSelect={props.onSelectFinding}
+        open={open}
+        screening={props.screening}
+      />
+    );
+  }
+  if (stage === 4) {
+    return (
+      <DraftingNavPanel
+        onOpenChange={onOpenChange}
+        onView={props.onDraftView}
+        open={open}
+        project={project}
+        state={state}
+        update={props.update}
+        view={props.draftView}
+      />
+    );
+  }
+  return (
+    <StudyLeftPanel
+      onOpenChange={onOpenChange}
+      onReviewItem={props.onReviewItem}
+      open={open}
+      project={project}
+      reviewItem={props.reviewItem}
+      stage={stage}
+      state={state}
+      update={props.update}
+    />
+  );
+}
+
+interface StudySideRightProps {
+  onOpenChange: (open: boolean) => void;
+  open: boolean;
+  project: string;
+  scope: string;
+  scopeName: string;
+  stage: number;
+  state: StudyApi["state"];
+  update: StudyApi["update"];
+}
+
+/** The right column: the stage's summary. */
+function StudySideRight(props: StudySideRightProps) {
+  const { onOpenChange, open, project, stage, state, update } = props;
+  if (stage === 2) {
+    return (
+      <ScreeningProgressPanel
+        key={props.scope}
+        onOpenChange={onOpenChange}
+        open={open}
+        project={project}
+        state={state}
+        topicId={props.scope}
+        topicName={props.scopeName}
+        update={update}
+      />
+    );
+  }
+  if (stage === 4) {
+    return (
+      <DraftingStatusPanel
+        onOpenChange={onOpenChange}
+        open={open}
+        project={project}
+        state={state}
+      />
+    );
+  }
+  return (
+    <StudyRightPanel
+      onOpenChange={onOpenChange}
+      open={open}
+      project={project}
+      stage={stage}
+      state={state}
+      update={update}
     />
   );
 }
@@ -98,13 +286,20 @@ export function Study({ project, stage }: { project: string; stage: number }) {
     id: "",
     tab: "papers",
   });
+  const [draftView, setDraftView] = useState<DraftView>("setup");
   const [selectedFinding, setSelectedFinding] = useState("");
-  const findings = evidenceFindings(state);
+  const allFindings = evidenceFindings(state);
+  const groups = [...new Set(allFindings.map((f) => f.group))];
+  const [group, setGroup] = useState("all");
+  const findings =
+    group === "all"
+      ? allFindings
+      : allFindings.filter((f) => f.group === group);
   const finding =
     findings.find((f) => f.id === selectedFinding) ??
     findings.find((f) => f.resultId === "ra-4.15") ??
     findings[0];
-  const [background, setBackground] = useState(() => !findings.length);
+  const [background, setBackground] = useState(() => !allFindings.length);
   const [topicId, setTopicId] = useState("");
   const topic =
     state.backgroundTopics.find((t) => t.id === topicId) ??
@@ -113,20 +308,34 @@ export function Study({ project, stage }: { project: string; stage: number }) {
   const scope = selectedTopic?.id ?? "project";
   const scopeName = selectedTopic?.title ?? project;
   const main = useRef<HTMLElement>(null);
-  const scrolled = useScrolledPast(main, stage);
+  const scrolled = useScrolledPast();
+  const root = useRef<HTMLDivElement>(null);
+  useSidePanelHeight(root);
   const [folded, setFolded] = useFoldedStages();
   const contracted = folded || scrolled;
   const toggle = () => {
     if (contracted) {
       setFolded(false);
-      main.current?.scrollTo({ behavior: "smooth", top: 0 });
+      window.scrollTo({ behavior: "smooth", top: 0 });
       return;
     }
     setFolded(true);
   };
+  const showDraftView = (view: DraftView) => {
+    setDraftView(view);
+    window.scrollTo({ top: 0 });
+  };
+  const selectFinding = (id: string) => {
+    setSelectedFinding(id);
+    window.scrollTo({ top: 0 });
+    if (isNarrow()) {
+      setLeftOpen(false);
+      main.current?.focus();
+    }
+  };
 
   return (
-    <div className="study" data-contracted={contracted || undefined}>
+    <div className="study" data-contracted={contracted || undefined} ref={root}>
       <div className="study__top">
         <StageStepper
           contracted={contracted}
@@ -135,8 +344,23 @@ export function Study({ project, stage }: { project: string; stage: number }) {
           stage={stage}
           state={state}
         />
-        <StageInstructions key={stage} stage={stage} />
       </div>
+      <StageInstructions key={stage} stage={stage} />
+      {stage === 2 && groups.length > 1 ? (
+        <Tabs
+          aria-label="Result categories"
+          className="study__groups"
+          onValueChange={(value) => {
+            setGroup(value);
+            setSelectedFinding("");
+          }}
+          tabs={[
+            { label: "All Results", value: "all" },
+            ...groups.map((name) => ({ label: name, value: name })),
+          ]}
+          value={group}
+        />
+      ) : null}
       {stage === 3 && reviewItem.tab === "papers" && (
         <PaperToolbar
           key={reviewItem.id}
@@ -160,41 +384,29 @@ export function Study({ project, stage }: { project: string; stage: number }) {
           }
         >
           <div className="study__side study__side--left" data-open={leftOpen}>
-            {stage === 2 ? (
-              <EvidencePanel
-                active={finding?.id ?? ""}
-                findings={findings}
-                onOpenChange={setLeftOpen}
-                onSelect={(id) => {
-                  setSelectedFinding(id);
-                  main.current?.scrollTo({ top: 0 });
-                  if (isNarrow()) {
-                    setLeftOpen(false);
-                    main.current?.focus();
-                  }
-                }}
-                open={leftOpen}
-                screening={{
-                  background,
-                  onBackground: setBackground,
-                  onTopic: setTopicId,
-                  state,
-                  topicId: topic?.id,
-                  update,
-                }}
-              />
-            ) : (
-              <StudyLeftPanel
-                onOpenChange={setLeftOpen}
-                onReviewItem={setReviewItem}
-                open={leftOpen}
-                project={project}
-                reviewItem={reviewItem}
-                stage={stage}
-                state={state}
-                update={update}
-              />
-            )}
+            <StudySideLeft
+              draftView={draftView}
+              finding={finding}
+              findings={findings}
+              onDraftView={showDraftView}
+              onOpenChange={setLeftOpen}
+              onReviewItem={setReviewItem}
+              onSelectFinding={selectFinding}
+              open={leftOpen}
+              project={project}
+              reviewItem={reviewItem}
+              screening={{
+                background,
+                onBackground: setBackground,
+                onTopic: setTopicId,
+                state,
+                topicId: topic?.id,
+                update,
+              }}
+              stage={stage}
+              state={state}
+              update={update}
+            />
           </div>
           <main className="study__main" ref={main} tabIndex={-1}>
             {stage === 2 ? (
@@ -211,6 +423,8 @@ export function Study({ project, stage }: { project: string; stage: number }) {
               />
             ) : (
               <ResearchStage
+                draftView={draftView}
+                onDraftView={showDraftView}
                 project={project}
                 reviewItem={reviewItem}
                 stage={stage}
@@ -220,27 +434,16 @@ export function Study({ project, stage }: { project: string; stage: number }) {
             )}
           </main>
           <div className="study__side study__side--right" data-open={rightOpen}>
-            {stage === 2 ? (
-              <ScreeningProgressPanel
-                key={scope}
-                onOpenChange={setRightOpen}
-                open={rightOpen}
-                project={project}
-                state={state}
-                topicId={scope}
-                topicName={scopeName}
-                update={update}
-              />
-            ) : (
-              <StudyRightPanel
-                onOpenChange={setRightOpen}
-                open={rightOpen}
-                project={project}
-                stage={stage}
-                state={state}
-                update={update}
-              />
-            )}
+            <StudySideRight
+              onOpenChange={setRightOpen}
+              open={rightOpen}
+              project={project}
+              scope={scope}
+              scopeName={scopeName}
+              stage={stage}
+              state={state}
+              update={update}
+            />
           </div>
         </div>
       )}

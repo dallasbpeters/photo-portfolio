@@ -34,20 +34,85 @@
 }
 
 .study-tips__title {
-  font-size: 1.05rem;
+  font-size: 1rem;
   font-weight: 500;
   color: var(--color-ink);
 }
 
 .study-tips__body {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 0.875rem;
   line-height: 1.45;
   color: var(--muted);
 }
 
 @container study-top (max-width: 40rem) {
   .study-tips__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.stage-guidance {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 2.5rem;
+}
+
+.stage-guidance__column {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  min-width: 0;
+}
+
+.stage-guidance__label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.stage-guidance__column[data-kind="watch"] .stage-guidance__label {
+  color: oklch(52% 0.13 60);
+}
+
+.stage-guidance__list {
+  display: grid;
+  gap: 1rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.stage-guidance__list > li {
+  min-width: 0;
+}
+
+/* The kit's left-rule cards; the body reads at the reading line height. */
+.stage-guidance__entry {
+  --card-line-height: 1.6;
+}
+
+.stage-guidance__title {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.stage-guidance__body {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--color-ink);
+}
+
+@container study-top (max-width: 40rem) {
+  .stage-guidance {
     grid-template-columns: minmax(0, 1fr);
   }
 }

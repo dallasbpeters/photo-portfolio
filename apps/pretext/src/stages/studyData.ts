@@ -363,22 +363,88 @@ export const keyFindings = [
 
 /* ---------- Stage 5 · Manuscript Drafting ---------- */
 
+/** A manuscript drafted from the project. Versions share a `group`. */
+export interface Manuscript {
+  group?: string;
+  id: string;
+  name: string;
+  note?: string;
+  type: string;
+}
+
+const manuscriptSeeds: Record<string, Manuscript[]> = {
+  "RA DMARD Vin Thesis": [
+    { id: "md-thesis", name: "MD thesis", type: "Thesis Chapter" },
+    { id: "eular-26", name: "EULAR 26", type: "Conference Deliverable" },
+    {
+      group: "BT trial",
+      id: "bt-trial-1",
+      name: "Version 1",
+      type: "Journal Article",
+    },
+    {
+      group: "BT trial",
+      id: "bt-trial-2",
+      name: "Version 2",
+      note: "Revised after peer review",
+      type: "Journal Article",
+    },
+  ],
+};
+
+export const manuscriptsFor = (project: string): Manuscript[] =>
+  manuscriptSeeds[project] ?? [
+    { id: "main", name: `${project} manuscript`, type: "Thesis Chapter" },
+  ];
+
+/** The sections of a study thesis chapter, in reading order. */
 export const manuscriptSections = [
-  { id: "abstract", title: "Abstract" },
-  { id: "introduction", title: "Introduction" },
+  { id: "introduction", title: "Chapter Introduction" },
   { id: "methods", title: "Methods" },
   { id: "results", title: "Results" },
   { id: "discussion", title: "Discussion" },
-  { id: "conclusion", title: "Conclusion" },
+  { id: "summary", title: "Chapter Summary" },
 ] as const;
 
 export type SectionId = (typeof manuscriptSections)[number]["id"];
 
+/** Choices made in Drafting Setup before any section is drafted. */
+export interface DraftingSetup {
+  chapterNumber: string;
+  chapterType: string;
+  institution: string;
+  voice: string;
+}
+
+export const chapterTypes = [
+  {
+    description:
+      "A thesis chapter with a Chapter Introduction, Methods, Results, Discussion and Chapter Summary.",
+    label: "Study chapter (Introduction, Methods, Results, Discussion)",
+    value: "study",
+  },
+  {
+    description:
+      "A thesis chapter that reviews the literature, with a Chapter Introduction, Discussion and Chapter Summary.",
+    label: "Review chapter (Introduction, Discussion, Summary)",
+    value: "review",
+  },
+] as const;
+
+export const voices = [
+  { label: 'Passive / "this study" (default)', value: "passive" },
+  { label: 'First person / "I"', value: "first-person" },
+  { label: 'First person plural / "we"', value: "first-plural" },
+] as const;
+
+export const defaultSetup: DraftingSetup = {
+  chapterNumber: "1",
+  chapterType: "study",
+  institution: "",
+  voice: "passive",
+};
+
 export const aiDrafts: Record<SectionId, string> = {
-  abstract:
-    "LMX-318 is a selective PI3Kα inhibitor. Across a panel of eight breast cancer cell lines, it reduced viability with greatest potency in PIK3CA-mutant lines, inhibited AKT and S6 phosphorylation within two hours, and acted synergistically with fulvestrant in ER-positive models.",
-  conclusion:
-    "LMX-318 shows mutation-selective activity and synergy with endocrine therapy, supporting further evaluation in PIK3CA-mutant, ER-positive disease.",
   discussion:
     "The selectivity for PIK3CA-mutant lines mirrors that reported for alpelisib, and the synergy with fulvestrant is consistent with relief of adaptive ER signalling after PI3K blockade.",
   introduction:
@@ -387,12 +453,14 @@ export const aiDrafts: Record<SectionId, string> = {
     "Eight cell lines were treated for 72 hours to measure viability (n = 3 independent experiments per line). Synergy with fulvestrant was assessed by Bliss independence; apoptosis by Annexin V at 48 hours; target engagement by immunoblot at 2 hours.",
   results:
     "Median IC50 was 41 nM in PIK3CA-mutant lines and 310 nM in wild-type lines. Combination with fulvestrant was synergistic in three of four ER-positive lines. pAKT and pS6 fell by more than 80% within two hours at 100 nM.",
+  summary:
+    "This chapter showed that LMX-318 has mutation-selective activity and synergy with endocrine therapy, supporting further evaluation in PIK3CA-mutant, ER-positive disease. The next chapter tests these findings in vivo.",
 };
 
 const WHITESPACE = /\s+/;
 
-export const wordCount = (text: string) =>
-  text.trim() ? text.trim().split(WHITESPACE).length : 0;
+export const wordCount = (text: string | undefined) =>
+  text?.trim() ? text.trim().split(WHITESPACE).length : 0;
 
 /** A section counts as drafted once it has this many words. */
 export const DRAFTED_WORDS = 20;

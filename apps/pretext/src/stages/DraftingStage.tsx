@@ -17,11 +17,13 @@ import {
 import { Card } from "../kit/Card";
 import { Dialog } from "../kit/Dialog";
 import { Link } from "../kit/Link";
-import { Tabs } from "../kit/Tabs";
+import { ListItem } from "../kit/ListItem";
 import { Tag } from "../kit/Tag";
 import { Text } from "../kit/Text";
 import { Textarea } from "../kit/Textarea";
 import { useToast } from "../kit/Toast";
+import { citedPapers, type DraftView, manuscriptText } from "./DraftingPanels";
+import { DraftingSetupView } from "./DraftingSetup";
 import { downloadText } from "./downloadText";
 import { Glyph } from "./Glyph";
 import { SkeletonRows, StageLocked } from "./StageParts";
@@ -35,6 +37,7 @@ import {
 import {
   approvedFindings,
   draftedSections,
+  reviewPapers,
   type StudyState,
   setDone,
   stageBlocker,
@@ -44,12 +47,6 @@ import "./DraftingStage.css";
 
 const AI_MS = 900;
 const icon = (svg: typeof FloppyDiskIcon) => <Glyph icon={svg} />;
-
-const manuscriptText = (project: string, state: StudyState) =>
-  [
-    `${project} · Journal Article`,
-    ...manuscriptSections.map((m) => `\n${m.title}\n\n${state.sections[m.id]}`),
-  ].join("\n");
 
 function Submitted({
   project,
@@ -175,17 +172,78 @@ function SectionEditor({
   );
 }
 
+function ManuscriptPlan({
+  onView,
+  state,
+}: {
+  onView: (view: DraftView) => void;
+  state: StudyState;
+}) {
+  return (
+    <Card title={`Thesis Chapter ${state.setup.chapterNumber || "–"}`}>
+      <ol className="drafting__plan">
+        {manuscriptSections.map((m) => {
+          const words = wordCount(state.sections[m.id]);
+          return (
+            <li key={m.id}>
+              <ListItem
+                divider={false}
+                label={m.title}
+                onSelect={() => onView(m.id)}
+              >
+                {words} words
+              </ListItem>
+              <Tag
+                variant={words >= DRAFTED_WORDS ? "reviewed" : "not-reviewed"}
+              >
+                {words >= DRAFTED_WORDS ? "Drafted" : "Not drafted"}
+              </Tag>
+            </li>
+          );
+        })}
+      </ol>
+    </Card>
+  );
+}
+
+function References({ state }: { state: StudyState }) {
+  const cited = citedPapers(state);
+  const list = reviewPapers(state).filter((p) => cited.includes(p.id));
+  if (!list.length) {
+    return (
+      <Text>
+        No cited references yet. Link a passage to a finding in Full Text Review
+        and its paper is cited here.
+      </Text>
+    );
+  }
+  return (
+    <ol className="drafting__references">
+      {list.map((p) => (
+        <li key={p.id}>
+          <Text variant="body-serif">
+            {p.authors} ({p.year ?? "n.d."}). {p.title}. <em>{p.journal}</em>.
+          </Text>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export function DraftingStage({
+  onView,
   project,
   state,
   update,
+  view,
 }: {
+  onView: (view: DraftView) => void;
   project: string;
   state: StudyState;
   update: UpdateStudy;
+  view: DraftView;
 }) {
   const { toast } = useToast();
-  const [section, setSection] = useState<string>(manuscriptSections[0].id);
   const [saved, setSaved] = useState<string | null>(null);
   const drafted = draftedSections(state).length;
   const blocker = stageBlocker(state, 4);
@@ -205,6 +263,9 @@ export function DraftingStage({
       </div>
     </header>
   );
+  if (view === "setup") {
+    return <DraftingSetupView state={state} update={update} />;
+  }
   if (state.submitted) {
     return (
       <div className="drafting">
@@ -224,6 +285,25 @@ export function DraftingStage({
       </div>
     );
   }
+  if (view === "plan") {
+    return (
+      <div className="drafting">
+        {head}
+        <ManuscriptPlan onView={onView} state={state} />
+      </div>
+    );
+  }
+  if (view === "references") {
+    return (
+      <div className="drafting">
+        {head}
+        <References state={state} />
+      </div>
+    );
+  }
+  const section = view;
+  const title =
+    manuscriptSections.find((m) => m.id === section)?.title ?? section;
   const save = () => {
     const time = new Date().toLocaleTimeString([], {
       hour: "numeric",
@@ -267,7 +347,7 @@ export function DraftingStage({
           <ButtonGroupItem
             icon={<LinkedFigureIcon />}
             onClick={() => {
-              setSection("results");
+              onView("results");
               toast("Figures 1–5 and Tables 1–5 are linked to Results.");
             }}
           >
@@ -315,25 +395,13 @@ export function DraftingStage({
           {blocker}
         </Text>
       ) : null}
-      <div className="drafting__tabs">
-        <Tabs
-          aria-label="Manuscript sections"
-          onValueChange={setSection}
-          tabs={manuscriptSections.map((m) => ({
-            label: `${m.title}${wordCount(state.sections[m.id]) >= DRAFTED_WORDS ? " ✓" : ""}`,
-            panel: (
-              <SectionEditor
-                id={m.id}
-                state={state}
-                title={m.title}
-                update={update}
-              />
-            ),
-            value: m.id,
-          }))}
-          value={section}
-        />
-      </div>
+      <SectionEditor
+        id={section}
+        key={section}
+        state={state}
+        title={title}
+        update={update}
+      />
     </div>
   );
 }

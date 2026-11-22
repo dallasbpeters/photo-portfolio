@@ -52,7 +52,7 @@
 }
 
 .dashboard__count {
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
   color: oklch(43.6758% 0.014073 153.318);
 }

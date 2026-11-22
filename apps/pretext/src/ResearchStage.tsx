@@ -1,3 +1,4 @@
+import type { DraftView } from "./stages/DraftingPanels";
 import { DraftingStage } from "./stages/DraftingStage";
 import type { ReviewItem } from "./stages/FullTextLibrary";
 import { FullTextStage } from "./stages/FullTextStage";
@@ -6,12 +7,16 @@ import type { StudyState, UpdateStudy } from "./stages/useStudy";
 
 /** The working surface of one study stage, by its index in `stages`. */
 export function ResearchStage({
+  draftView,
+  onDraftView,
   reviewItem,
   project,
   stage,
   state,
   update,
 }: {
+  draftView: DraftView;
+  onDraftView: (view: DraftView) => void;
   reviewItem: ReviewItem;
   project: string;
   stage: number;
@@ -25,6 +30,6 @@ export function ResearchStage({
     case 3:
       return <FullTextStage {...props} reviewItem={reviewItem} />;
     default:
-      return <DraftingStage {...props} />;
+      return <DraftingStage {...props} onView={onDraftView} view={draftView} />;
   }
 }

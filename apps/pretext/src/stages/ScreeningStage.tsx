@@ -5,6 +5,7 @@ import FileDownloadIcon from "@hugeicons-pro/core-stroke-sharp/FileDownloadIcon"
 import FilterIcon from "@hugeicons-pro/core-stroke-sharp/FilterIcon";
 import InfoIcon from "@hugeicons-pro/core-stroke-sharp/InfoIcon";
 import Undo02Icon from "@hugeicons-pro/core-stroke-sharp/Undo02Icon";
+import ViewIcon from "@hugeicons-pro/core-stroke-sharp/ViewIcon";
 import { useState } from "react";
 import { Badge } from "../kit/Badge";
 import { Button } from "../kit/Button";
@@ -19,6 +20,7 @@ import { Tooltip } from "../kit/Tooltip";
 import type { BackgroundTopic } from "./backgroundTopics";
 import { EvidenceDetail, type evidenceFindings } from "./EvidenceFindings";
 import { Glyph } from "./Glyph";
+import { PaperInsight } from "./PaperInsight";
 import type { Paper, PaperStatus } from "./studyData";
 import { paperCatalog, setTopicStatuses, topicStatuses } from "./topicEvidence";
 import type { StudyState, UpdateStudy } from "./useStudy";
@@ -48,13 +50,17 @@ function matches(paper: Paper, query: string) {
 }
 
 function PaperRow({
+  foundBy,
   paper,
+  scopeName,
   status,
   selected,
   onSelect,
   onStatus,
 }: {
+  foundBy: number;
   paper: Paper;
+  scopeName: string;
   status: PaperStatus;
   selected: boolean;
   onSelect: (on: boolean) => void;
@@ -71,7 +77,13 @@ function PaperRow({
             <div className="screening__meta">
               <Tag variant={status} />
               {paper.aiSuggested ? (
-                <Badge variant="ai">AI suggested</Badge>
+                <Badge
+                  className="screening__ai"
+                  title="AI suggested"
+                  variant="ai"
+                >
+                  AI suggested
+                </Badge>
               ) : null}
               {!paper.manual && (
                 <Tooltip
@@ -100,6 +112,16 @@ function PaperRow({
                   variant="ghost"
                 >
                   Request full text
+                </Button>
+              ) : null}
+              {paper.abstract ? (
+                <Button
+                  aria-expanded={open}
+                  leadingIcon={<Glyph icon={ViewIcon} />}
+                  onClick={() => setOpen(!open)}
+                  variant="ghost"
+                >
+                  {open ? "Hide abstract" : "View abstract"}
                 </Button>
               ) : null}
               {status === "shortlisted" ? null : (
@@ -153,10 +175,17 @@ function PaperRow({
             <Text variant="small">
               {paper.manual
                 ? "Added directly"
-                : [paper.authors, [paper.journal, paper.year].join(" ")].join(
-                    " · "
-                  )}
+                : [paper.journal, paper.year, "Journal Article"]
+                    .filter(Boolean)
+                    .join(" | ")}
             </Text>
+            {paper.manual ? null : <Text variant="small">{paper.authors}</Text>}
+            {paper.manual ? null : (
+              <Text className="screening__found" variant="small">
+                Found by: <Badge variant="optional">Query {foundBy}</Badge>
+              </Text>
+            )}
+            <PaperInsight paper={paper} scopeName={scopeName} />
             {open ? (
               <Text className="screening__abstract" variant="body-serif">
                 {paper.abstract}
@@ -261,6 +290,10 @@ export function ScreeningStage({
     <ul className="screening__list">
       {visible.map((p) => (
         <PaperRow
+          foundBy={Math.max(
+            1,
+            state.searchLog.filter((e) => e.topic === scopeName).length
+          )}
           key={p.id}
           onSelect={(on) =>
             setSelected((prev) =>
@@ -269,6 +302,7 @@ export function ScreeningStage({
           }
           onStatus={(next, message) => setStatuses([p.id], next, message)}
           paper={p}
+          scopeName={scopeName}
           selected={selected.includes(p.id)}
           status={statuses[p.id]}
         />
@@ -303,8 +337,11 @@ export function ScreeningStage({
       ) : (
         <EvidenceDetail finding={finding} project={project} />
       )}
-      <Card aria-label="Evidence Screening Results">
-        <div className="screening__results">
+      <section
+        aria-label="Evidence Screening Results"
+        className="screening__results"
+      >
+        <div className="screening__sticky">
           <header className="screening__header">
             <div>
               <Text as="h2" variant="section-heading">
@@ -347,51 +384,51 @@ export function ScreeningStage({
               Showing {visible.length} of {results.length} papers
             </Text>
           </div>
-          {visibleSelected.length > 0 && (
-            <fieldset aria-label="Bulk actions" className="screening__bulk">
-              <Checkbox
-                checked={all}
-                disabled={!visible.length}
-                indeterminate={some}
-                onCheckedChange={(on) =>
-                  setSelected(on ? visible.map((p) => p.id) : [])
-                }
-              >
-                {visibleSelected.length
-                  ? `${visibleSelected.length} selected`
-                  : `Select all (${visible.length})`}
-              </Checkbox>
-              <div className="stage-actions">
-                <Button
-                  disabled={!visibleSelected.length}
-                  leadingIcon={<Glyph icon={BookmarkAdd01Icon} />}
-                  onClick={() => bulk("shortlisted", "shortlisted")}
-                  variant="ghost"
-                >
-                  Shortlist
-                </Button>
-                <Button
-                  disabled={!visibleSelected.length}
-                  leadingIcon={<Glyph icon={CheckListIcon} />}
-                  onClick={() => bulk("reviewed", "marked reviewed")}
-                  variant="ghost"
-                >
-                  Mark reviewed
-                </Button>
-                <Button
-                  disabled={!visibleSelected.length}
-                  leadingIcon={<Glyph icon={Cancel01Icon} />}
-                  onClick={() => bulk("excluded", "excluded")}
-                  variant="no-border-danger"
-                >
-                  Exclude
-                </Button>
-              </div>
-            </fieldset>
-          )}
-          {list}
         </div>
-      </Card>
+        {visibleSelected.length > 0 && (
+          <fieldset aria-label="Bulk actions" className="screening__bulk">
+            <Checkbox
+              checked={all}
+              disabled={!visible.length}
+              indeterminate={some}
+              onCheckedChange={(on) =>
+                setSelected(on ? visible.map((p) => p.id) : [])
+              }
+            >
+              {visibleSelected.length
+                ? `${visibleSelected.length} selected`
+                : `Select all (${visible.length})`}
+            </Checkbox>
+            <div className="stage-actions">
+              <Button
+                disabled={!visibleSelected.length}
+                leadingIcon={<Glyph icon={BookmarkAdd01Icon} />}
+                onClick={() => bulk("shortlisted", "shortlisted")}
+                variant="ghost"
+              >
+                Shortlist
+              </Button>
+              <Button
+                disabled={!visibleSelected.length}
+                leadingIcon={<Glyph icon={CheckListIcon} />}
+                onClick={() => bulk("reviewed", "marked reviewed")}
+                variant="ghost"
+              >
+                Mark reviewed
+              </Button>
+              <Button
+                disabled={!visibleSelected.length}
+                leadingIcon={<Glyph icon={Cancel01Icon} />}
+                onClick={() => bulk("excluded", "excluded")}
+                variant="no-border-danger"
+              >
+                Exclude
+              </Button>
+            </div>
+          </fieldset>
+        )}
+        {list}
+      </section>
     </div>
   );
 }

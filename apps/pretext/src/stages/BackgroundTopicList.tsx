@@ -1,3 +1,5 @@
+import AddCircleIcon from "@hugeicons-pro/core-stroke-sharp/AddCircleIcon";
+import AiMagicIcon from "@hugeicons-pro/core-stroke-sharp/AiMagicIcon";
 import Delete02Icon from "@hugeicons-pro/core-stroke-sharp/Delete02Icon";
 import PencilIcon from "@hugeicons-pro/core-stroke-sharp/PencilIcon";
 import Tick02Icon from "@hugeicons-pro/core-stroke-sharp/Tick02Icon";
@@ -5,9 +7,10 @@ import { type ReactNode, useState } from "react";
 import { Button } from "../kit/Button";
 import { Card } from "../kit/Card";
 import { Dialog } from "../kit/Dialog";
-import { Input } from "../kit/Input";
 import { Text } from "../kit/Text";
+import { Textarea } from "../kit/Textarea";
 import type { BackgroundTopic } from "./backgroundTopics";
+import { ScreeningDots, screeningCounts } from "./EvidenceFindings";
 import { Glyph } from "./Glyph";
 import { resultById } from "./studyData";
 import type { StudyState, UpdateStudy } from "./useStudy";
@@ -61,6 +64,7 @@ export function BackgroundTopicList({
     setEditor(null);
   }
   const editingExisting = topics.some((t) => t.id === editor?.id);
+  const counts = (id: string) => screeningCounts(state, id);
   return (
     <div className="topic-list">
       <Text as="h3" className="topic-list__heading" variant="section-heading">
@@ -90,6 +94,10 @@ export function BackgroundTopicList({
               >
                 {topic.title}
               </Button>
+              <ScreeningDots
+                hasShortlisted={counts(topic.id).papersShortlisted > 0}
+                searched={counts(topic.id).papersFound > 0}
+              />
               <Button
                 aria-label={`Edit ${topic.title}`}
                 leadingIcon={<Glyph icon={PencilIcon} />}
@@ -119,6 +127,12 @@ export function BackgroundTopicList({
               </Text>
             )}
 
+            {counts(topic.id).papersFound > 0 ? (
+              <Text className="topic-card__results" variant="small">
+                {counts(topic.id).papersFound} results ·{" "}
+                {counts(topic.id).papersShortlisted} shortlisted
+              </Text>
+            ) : null}
             {!topic.accepted && (
               <Button
                 className="topic-card__accept"
@@ -157,17 +171,19 @@ export function BackgroundTopicList({
               save();
             }}
           >
-            <Input
+            <Textarea
               label="Topic title"
               onValueChange={(title) => setEditor({ ...editor, title })}
+              rows={2}
               showLabel
               value={editor.title}
             />
-            <Input
+            <Textarea
               label="Description"
               onValueChange={(description) =>
                 setEditor({ ...editor, description })
               }
+              rows={4}
               showLabel
               value={editor.description}
             />
@@ -181,6 +197,8 @@ export function BackgroundTopicList({
         </Dialog>
       )}
       <Button
+        className="topic-list__action"
+        leadingIcon={<Glyph icon={AddCircleIcon} />}
         onClick={() =>
           setEditor({
             accepted: true,
@@ -189,12 +207,14 @@ export function BackgroundTopicList({
             title: "",
           })
         }
-        variant="no-border"
+        variant="ghost"
       >
         Add topic
       </Button>
       <Button
+        className="topic-list__action"
         disabled={!candidates.length}
+        leadingIcon={<Glyph icon={AiMagicIcon} />}
         onClick={() =>
           update((s) => ({
             ...s,
@@ -209,7 +229,7 @@ export function BackgroundTopicList({
             ],
           }))
         }
-        variant="no-border"
+        variant="ghost"
       >
         Propose more topics
       </Button>

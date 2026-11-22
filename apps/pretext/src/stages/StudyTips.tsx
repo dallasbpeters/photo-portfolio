@@ -1,5 +1,7 @@
+import Alert02Icon from "@hugeicons-pro/core-stroke-sharp/Alert02Icon";
 import BulbIcon from "@hugeicons-pro/core-stroke-sharp/BulbIcon";
 import { Card } from "../kit/Card";
+import { chapters } from "../shell/manualChapters";
 import { Glyph } from "./Glyph";
 import "./StudyTips.css";
 
@@ -63,3 +65,71 @@ export function StudyTips({ tips }: { tips: StudyTip[] }) {
     </div>
   );
 }
+
+const TIP_COUNT = 4;
+const WATCH_COUNT = 3;
+
+function GuidanceColumn({
+  entries,
+  icon,
+  kind,
+  label,
+}: {
+  entries: StudyTip[];
+  icon: typeof BulbIcon;
+  kind: "tip" | "watch";
+  label: string;
+}) {
+  return (
+    <section className="stage-guidance__column" data-kind={kind}>
+      <p className="stage-guidance__label">
+        <Glyph icon={icon} />
+        {label}
+      </p>
+      <ul className="stage-guidance__list">
+        {entries.map((entry) => (
+          <li key={`${entry.title}-${entry.body.slice(0, 24)}`}>
+            <Card
+              className="stage-guidance__entry"
+              title={entry.title}
+              variant={
+                kind === "tip" ? "border-left-primary" : "border-left-warning"
+              }
+            >
+              {entry.body}
+            </Card>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/**
+ * Tips and Watch out, side by side, from the stage's chapter of the user
+ * manual. The manual's own order puts the most useful entries first.
+ */
+export function StageGuidance({ chapterId }: { chapterId: string }) {
+  const chapter = chapters.find((c) => c.id === chapterId);
+  const section = (title: string) =>
+    chapter?.sections.find((s) => s.title === title)?.entries ?? [];
+  return (
+    <div className="stage-guidance">
+      <GuidanceColumn
+        entries={section("Tips").slice(0, TIP_COUNT)}
+        icon={BulbIcon}
+        kind="tip"
+        label="Tips"
+      />
+      <GuidanceColumn
+        entries={section("Watch out").slice(0, WATCH_COUNT)}
+        icon={Alert02Icon}
+        kind="watch"
+        label="Watch out"
+      />
+    </div>
+  );
+}
+
+export const hasGuidance = (chapterId: string) =>
+  chapters.some((c) => c.id === chapterId);

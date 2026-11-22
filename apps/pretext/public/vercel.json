@@ -3,6 +3,9 @@
   "buildCommand": "",
   "installCommand": "npm install",
   "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/api/auth/:path*", "destination": "/api/auth/[...path]" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

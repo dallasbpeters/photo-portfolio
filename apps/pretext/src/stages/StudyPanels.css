@@ -114,6 +114,7 @@
   list-style: none;
 }
 
-.extracted-content-list .list-item__text {
-  margin-inline-start: calc(var(--list-item-label-icon-size) + 8px);
+/* Every action in a side panel is one height, whatever its variant. */
+.study-panel .button {
+  --button-line-height: 1.25;
 }

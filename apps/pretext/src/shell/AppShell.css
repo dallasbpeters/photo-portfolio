@@ -42,11 +42,9 @@ button.block:has(> svg) {
 }
 
 /*
- * App shell. On a project the page is one viewport tall: the header, the
- * stage strip and the instructions take what they need, and the three
- * columns fill the rest down to the bottom of the window. The side panels
- * run the full height and scroll inside themselves; the middle column
- * scrolls on its own.
+ * App shell. On a project the page itself scrolls: the middle column grows
+ * with its content and the window's scrollbar moves it. The side panels
+ * stick to the top of the window and scroll inside themselves.
  */
 .app-shell {
   min-height: 100dvh;
@@ -54,8 +52,6 @@ button.block:has(> svg) {
 .app-shell--workspace {
   display: flex;
   flex-direction: column;
-  height: 100dvh;
-  overflow: hidden;
 }
 .app-shell--workspace > .app-header {
   flex: none;

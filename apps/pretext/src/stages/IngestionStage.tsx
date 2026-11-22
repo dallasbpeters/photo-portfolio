@@ -24,6 +24,9 @@ import { type StudyState, type UpdateStudy, uploading } from "./useStudy";
 import "./IngestionStage.css";
 import { Label } from "../kit/Label";
 
+/** Break long file names after _ . or -, not mid-word: each gets a zero-width space after it. */
+const NAME_BREAKS = /([_.-])/g;
+
 const MAX_BYTES = 50 * 1_048_576;
 const TICK_MS = 280;
 const STEP = 18;
@@ -94,7 +97,9 @@ function FileRowView({
         onCheckedChange={onSelectedChange}
       />
       <div className="ingestion__file-text">
-        <strong className="ingestion__file-name">{file.name}</strong>
+        <strong className="ingestion__file-name">
+          {file.name.replace(NAME_BREAKS, "$1​")}
+        </strong>
         <small className="ingestion__file-detail">
           {formatSize(file.size)} · {file.detail}
         </small>

@@ -1,0 +1,42 @@
+/*
+ * A paper's screening notes, inside the paper card, so rules not boxes.
+ * One rhythm on a 4px grid: reading text 16px on 24px, small text 14px on
+ * 20px; 4px between a label and its text, 16px between blocks.
+ */
+.screening .screening__paper-body .text--small {
+  --text-line-height: 1.25rem;
+}
+
+.paper-insight {
+  display: grid;
+  gap: 1rem;
+  margin-block-start: 0.5rem;
+}
+
+.paper-insight__excerpt {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+}
+
+.paper-insight__excerpt blockquote {
+  margin: 0;
+}
+
+.screening .paper-insight__excerpt .text--body-serif {
+  --text-font-size: 1rem;
+  --text-font-weight: 400;
+  --text-line-height: 1.5rem;
+}
+
+.screening .paper-insight .paper-insight__note {
+  --card-body-size: 1rem;
+  --card-line-height: 1.5rem;
+
+  gap: 0.25rem;
+}
+
+.paper-insight__when {
+  display: block;
+  margin-block-start: 0.25rem;
+}

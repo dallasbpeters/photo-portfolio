@@ -110,25 +110,20 @@
   inline-size: 100%;
 }
 
-.study > .results-stage-tabs {
-  --tabs-tab-height: 3rem;
+/* Results and Findings switch inside the panel; its tabs are the heading,
+   so the panel's own title would only repeat them. */
+.results-browser-panel .panel__header {
+  display: none;
+}
 
-  flex: none;
-  margin-block-start: calc(0.25rem - var(--study-gutter));
-  margin-inline-start: min(0.5rem, 1vw);
+.results-browser__views {
+  margin-block-end: 0.75rem;
 }
 
 .results-workspace__summary {
   display: grid;
   gap: 0.875rem;
   padding-block-end: 3px;
-}
-
-@media (max-width: 760px) {
-  .study > .results-stage-tabs {
-    width: 100%;
-    margin-inline-start: 0;
-  }
 }
 
 .result-article {
@@ -153,7 +148,7 @@
 
 .result-article .result-article__source {
   --button-padding: 0.25rem 0.625rem;
-  --button-font-size: 0.8125rem;
+  --button-font-size: 0.875rem;
   --button-shadow: none;
   --button-background: var(--color-surface);
 }
@@ -178,14 +173,6 @@
   gap: 1rem;
   min-width: 0;
 }
-.results-browser__selection {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.results-browser__selection .button {
-  width: auto;
-}
 .results-browser__list {
   padding: 0;
   margin: 0;
@@ -193,12 +180,9 @@
 }
 .results-browser__list li {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.5rem;
   align-items: start;
-}
-.results-browser__list .list-item__text {
-  margin-inline-start: calc(var(--list-item-label-icon-size) + 8px);
 }
 .results-browser__status {
   width: 0.45rem;

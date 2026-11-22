@@ -133,7 +133,7 @@ function WorkspaceContent({
   if (area === "dashboard") {
     content = <Dashboard />;
   } else if (area === "help") {
-    content = <Manual />;
+    content = <Manual chapter={encoded} key={encoded} />;
   } else if (isKit) {
     content = (
       <Suspense

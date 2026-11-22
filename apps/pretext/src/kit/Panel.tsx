@@ -24,6 +24,8 @@ export interface PanelProps {
   defaultOpen?: boolean;
   /** Replaces the footer button with custom content. */
   footer?: ReactNode;
+  /** An action at the end of the header row, such as an icon button. */
+  headerAction?: ReactNode;
   onAction?: () => void;
   onOpenChange?: (open: boolean) => void;
   open?: boolean;
@@ -80,6 +82,7 @@ export function Panel({
   count,
   defaultOpen = true,
   footer,
+  headerAction,
   onAction,
   onOpenChange,
   open,
@@ -123,6 +126,9 @@ export function Panel({
                 <span>{count}</span>
               </span>
             )}
+            {headerAction ? (
+              <div className="panel__header-action">{headerAction}</div>
+            ) : null}
           </div>
           {progress || children ? (
             <div className="panel__body">

@@ -46,8 +46,8 @@ function accountItems(onSignOut: () => void): MenuItem[] {
 }
 
 /**
- * The dark bar across the top. Left to right: the logo, "Your Projects"
- * beside it, then on the far right the "User Manual" button and one account
+ * The dark bar across the top. Left to right: the logo (which links to the
+ * projects), then on the far right the "User Manual" button and one account
  * control (the user's name with their avatar to its right) that opens the
  * account menu. The component kit lives in that menu, not in the bar.
  */
@@ -63,14 +63,9 @@ export function AppHeader({
   project?: Project;
   user?: { name: string; image?: string | null };
 }) {
+  // Signed in, the logo is the way back to the projects; no separate link.
   const links: NavbarLink[] = user
-    ? [
-        {
-          current: area === "dashboard",
-          href: "#/dashboard",
-          label: "Your Projects",
-        },
-      ]
+    ? []
     : [{ href: "#/login", label: "Sign in" }];
 
   return (

@@ -96,6 +96,20 @@
   --button-focus-ring-color: currentColor;
 }
 
+/* Button · Ghost Danger: the ghost button's border and shadow, red text. */
+.button--ghost-danger {
+  --button-background: transparent;
+  --button-color: var(--color-error);
+  --button-font-size: 15px;
+  --button-padding: 12px 16px;
+  --button-font-weight: 600;
+  --button-line-height: 1.25;
+  --button-border: 1px solid oklch(82.3659% 0.002986 84.561);
+  --button-shadow: 0 0 0 3px color-mix(in oklch, oklch(0% 0 0) 7%, transparent);
+  --button-icon-color: var(--color-error);
+  --button-focus-ring-color: var(--color-error);
+}
+
 /* Button · Ghost Dark */
 .button--ghost-dark {
   --button-background: transparent;

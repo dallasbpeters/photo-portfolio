@@ -1,7 +1,11 @@
 .full-text {
+  box-sizing: border-box;
   display: grid;
   gap: 1.25rem;
+  max-inline-size: calc(42rem + 2 * clamp(0.75rem, 2vw, 1.5rem));
   min-width: 0;
+  padding-inline: clamp(0.75rem, 2vw, 1.5rem);
+  margin-inline: auto;
 }
 
 .full-text__library,
@@ -23,6 +27,11 @@
   gap: 0.5rem;
   justify-items: start;
   min-width: 0;
+}
+/* A rule under each paper, so its details read as one group. */
+.full-text__items > li:not(:last-child) {
+  padding-block-end: 0.875rem;
+  border-block-end: 1px solid var(--color-border);
 }
 .full-text__paper {
   grid-template-columns: minmax(0, 1fr) 2rem;
@@ -58,7 +67,7 @@
   gap: 0.25rem;
   min-block-size: 1.625rem;
   padding: 0.1875rem 0.375rem;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   line-height: 1.2;
   white-space: nowrap;
 }
@@ -104,7 +113,14 @@
 .full-text__passage {
   display: grid;
   gap: 0.5rem;
-  max-width: 68ch;
+}
+
+/* Article text reads at full width: regular weight, 16px, open leading. */
+.full-text__passage > .text--body-serif,
+.full-text__evidence .text--body-serif {
+  --text-font-size: 1rem;
+  --text-font-weight: 400;
+  --text-line-height: 1.6;
 }
 
 .full-text__passage-meta,
@@ -246,4 +262,22 @@
   gap: 0.5rem;
   padding-block-start: 1rem;
   border-block-start: 1px solid var(--color-border);
+}
+
+/* Citation numbers: small, raised, in the accent colour, with room either side. */
+.article-text__cite {
+  margin-inline: 0.15em 0.1em;
+  font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.75em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 0;
+  vertical-align: super;
+  color: var(--color-primary);
+}
+
+/* With a side panel open the reader fills the column between them; only with
+   both hidden does it keep to a centred reading measure. */
+.study__body:has(.study__side[data-open="true"]) .full-text {
+  max-inline-size: none;
 }

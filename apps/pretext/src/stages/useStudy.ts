@@ -9,8 +9,11 @@ import {
 import {
   aiDrafts,
   DRAFTED_WORDS,
+  type DraftingSetup,
+  defaultSetup,
   fileSections,
   manuscriptSections,
+  manuscriptsFor,
   type Paper,
   type PaperStatus,
   papers,
@@ -55,6 +58,8 @@ export interface StudyState {
   knownPapers: Paper[];
   linkedFigures: string[];
   links: EvidenceLink[];
+  /** The manuscript open in Manuscript Drafting. */
+  manuscriptId: string;
   /** Additional instructions entered at ingestion. */
   notes: string;
   originalEvidenceTopic: string;
@@ -71,6 +76,7 @@ export interface StudyState {
   reviewed: string[];
   searchLog: SearchEntry[];
   sections: Record<SectionId, string>;
+  setup: DraftingSetup;
   submitted: boolean;
   topicEvidence: Record<string, Record<string, PaperStatus>>;
 }
@@ -143,6 +149,7 @@ export function seedStudy(project: string): StudyState {
     knownPapers: [],
     linkedFigures: ["result-10", "result-11"],
     links: [],
+    manuscriptId: manuscriptsFor(project)[0].id,
     notes: "",
     originalEvidenceTopic: "",
     paperPassages: {},
@@ -159,6 +166,7 @@ export function seedStudy(project: string): StudyState {
     reviewed: [],
     searchLog: [],
     sections: emptySections(),
+    setup: { ...defaultSetup },
     submitted: finished,
     topicEvidence: {},
   };
@@ -306,6 +314,8 @@ function load(project: string, storageKey: string): StudyState {
             ...seeded.reviewed.filter((id) => missingIds.includes(id)),
           ]),
         ],
+        sections: { ...seeded.sections, ...(saved.sections ?? {}) },
+        setup: { ...seeded.setup, ...(saved.setup ?? {}) },
       };
     }
   } catch {

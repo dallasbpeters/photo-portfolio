@@ -1,6 +1,5 @@
 import AiSparklesIcon from "@hugeicons-pro/core-stroke-sharp/AiSparklesIcon";
 import StarIcon from "@hugeicons-pro/core-stroke-sharp/StarIcon";
-import { useState } from "react";
 import { Accordion } from "../kit/Accordion";
 import { Badge } from "../kit/Badge";
 import { Card } from "../kit/Card";
@@ -12,6 +11,7 @@ import { projectPath } from "../navigation";
 import { BackgroundTopicList } from "./BackgroundTopicList";
 import { raEvidence } from "./raEvidence";
 import { resultById, resultCategoryLabels } from "./studyData";
+import { topicStatuses } from "./topicEvidence";
 import type { StudyState, UpdateStudy } from "./useStudy";
 import "./EvidenceFindings.css";
 
@@ -40,19 +40,58 @@ export function evidenceFindings(state: StudyState) {
         search:
           reference && "search" in reference ? reference.search : undefined,
         title: row?.title ?? f.text,
+        ...screeningCounts(state, f.id),
       };
     });
 }
+
+/** What screening a finding or topic has had, from the study itself. */
+export function screeningCounts(state: StudyState, id: string) {
+  const statuses = Object.values(topicStatuses(state, id));
+  return {
+    papersFound: statuses.length,
+    papersShortlisted: statuses.filter((s) => s === "shortlisted").length,
+  };
+}
 export type Finding = ReturnType<typeof evidenceFindings>[number];
 
-function searchSummary(finding: Finding) {
-  if (!finding.search) {
-    return "Not searched yet";
+/** Search state: the study's own screening, or the seeded figures. */
+function searchState(finding: Finding) {
+  const seeded = finding.search;
+  const results = finding.papersFound || seeded?.results || 0;
+  const shortlisted = finding.papersShortlisted || seeded?.shortlisted || 0;
+  const searched = finding.papersFound > 0 || Boolean(seeded);
+  return {
+    hasShortlisted: shortlisted > 0 || seeded?.results === null,
+    searched,
+    summary: searched
+      ? `${results} results • ${shortlisted} shortlisted`
+      : "Not searched yet",
+  };
+}
+
+/** The legend's dots for one finding, shown in its card's header. */
+function SearchDots({ finding }: { finding: Finding }) {
+  return <ScreeningDots {...searchState(finding)} />;
+}
+
+/** "Has search" and "Has shortlisted" as the legend's dots. */
+export function ScreeningDots({
+  hasShortlisted,
+  searched,
+}: {
+  hasShortlisted: boolean;
+  searched: boolean;
+}) {
+  if (!(searched || hasShortlisted)) {
+    return null;
   }
-  if (finding.search.results === null) {
-    return "Has search · Has shortlisted papers";
-  }
-  return `${finding.search.results} results · ${finding.search.shortlisted} shortlisted`;
+  return (
+    <span className="finding-summary__dots">
+      {hasShortlisted ? <Dot shortlist /> : null}
+      {searched ? <Dot /> : null}
+    </span>
+  );
 }
 
 function Star() {
@@ -86,6 +125,37 @@ function SearchLegend() {
   );
 }
 
+function FindingSummary({
+  active,
+  finding,
+  onSelect,
+}: {
+  active: boolean;
+  finding: Finding;
+  onSelect: () => void;
+}) {
+  return (
+    <li className="finding-summary" data-current={active || undefined}>
+      {finding.score === undefined ? null : (
+        <span className="finding-summary__score">
+          <Star /> {finding.score}
+        </span>
+      )}
+      <button
+        aria-current={active || undefined}
+        className="finding-summary__title"
+        onClick={onSelect}
+        type="button"
+      >
+        {finding.title}
+      </button>
+      <Text className="finding-summary__search" variant="small">
+        {searchState(finding).summary}
+      </Text>
+    </li>
+  );
+}
+
 export function EvidencePanel({
   findings,
   active,
@@ -108,38 +178,33 @@ export function EvidencePanel({
     onTopic: (id: string) => void;
   };
 }) {
-  const [collapsedId, setCollapsedId] = useState("");
   const index = (
     <div className="evidence-list">
       <SearchLegend />
       {findings.length ? (
-        <Accordion
-          className="finding-index"
-          items={findings.map((f) => ({
-            details: (
-              <div className="evidence-list">
-                <Text variant="small">{f.group}</Text>
-                {f.score !== undefined && (
-                  <span>
-                    <Star /> {f.score}
-                  </span>
-                )}
-                <Text variant="small">{searchSummary(f)}</Text>
-              </div>
-            ),
-            title: f.title,
-            value: f.id,
-          }))}
-          onValueChange={([id]) => {
-            if (id) {
-              setCollapsedId("");
-              onSelect(id);
-            } else {
-              setCollapsedId(active);
-            }
-          }}
-          value={active && collapsedId !== active ? [active] : []}
-        />
+        findings.map((f) => (
+          <Accordion
+            className="finding-group"
+            defaultValue={[f.id]}
+            items={[
+              {
+                details: (
+                  <ul className="finding-group__items">
+                    <FindingSummary
+                      active={f.id === active}
+                      finding={f}
+                      onSelect={() => onSelect(f.id)}
+                    />
+                  </ul>
+                ),
+                summary: <SearchDots finding={f} />,
+                title: f.group,
+                value: f.id,
+              },
+            ]}
+            key={f.id}
+          />
+        ))
       ) : (
         <Text variant="small">No approved findings yet.</Text>
       )}
@@ -167,16 +232,7 @@ export function EvidencePanel({
               value: "findings",
             },
             {
-              label: (
-                <>
-                  Background ({screening.state.backgroundTopics.length})
-                  {screening.state.backgroundTopics.some(
-                    (topic) => !topic.accepted
-                  ) && (
-                    <span aria-hidden="true" className="evidence-pending-dot" />
-                  )}
-                </>
-              ),
+              label: `Background (${screening.state.backgroundTopics.length})`,
               panel: (
                 <BackgroundTopicList
                   active={screening.topicId}

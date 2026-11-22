@@ -13,9 +13,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--study-gutter);
-  height: 100%;
-  min-height: 0;
-  padding: var(--study-gutter) var(--study-gutter) 0;
+  /* The bottom matches the gap the sticky panels keep from the window edge,
+     so at the end of the page they are not pushed up. */
+  padding: var(--study-gutter);
 }
 
 .app-shell .app-shell__workspace > .study {
@@ -23,11 +23,25 @@
   min-height: 0;
 }
 
-/* Stage strip and instructions, full width above the three columns. */
+/*
+ * Stage strip and instructions, full width above the three columns: a
+ * toolbar on the surface colour, edge to edge, ruled off underneath.
+ */
 .study__top {
   display: grid;
   flex: none;
   gap: 1rem;
+  padding: var(--study-gutter);
+  margin: calc(-1 * var(--study-gutter)) calc(-1 * var(--study-gutter)) 0;
+  container: study-top / inline-size;
+  background: var(--color-surface);
+  border-block-end: 1px solid var(--color-border);
+}
+
+/* Below the toolbar now, the instructions measure their own width for the
+   one-column tips layout. */
+.study__instructions {
+  flex: none;
   container: study-top / inline-size;
 }
 
@@ -61,7 +75,7 @@
   margin: -3px;
   container: study-main / inline-size;
   overflow-y: auto;
-  font-size: 0.9rem;
+  font-size: 1rem;
 }
 
 .study__main > * {
@@ -96,5 +110,74 @@
 
   .study__side--left {
     order: -1;
+  }
+}
+
+/* The manual link sits at the right of the Instructions strip, clear of the chevron. */
+.study__instructions .accordion__extra {
+  justify-self: end;
+  margin-inline-end: 2.5rem;
+}
+
+.study__manual-link {
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+}
+
+.study__instructions .stage-guidance {
+  padding-block-start: 0.75rem;
+}
+
+/* Room for the half of each panel's collapse button that sits over the gap. */
+@media (min-width: 761px) {
+  .study__body {
+    column-gap: calc(var(--study-gutter) + 0.75rem);
+  }
+}
+
+/* Closed, the Instructions strip says what opening it shows. */
+.study__instructions-hint {
+  margin-inline-start: 0.5rem;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.study__instructions
+  .accordion__trigger[aria-expanded="true"]
+  .study__instructions-hint {
+  display: none;
+}
+
+/* Evidence Screening's category tabs scroll sideways rather than wrap. */
+.study__groups [role="tablist"] {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/*
+ * The page scrolls, not the middle column: it grows with its content. The
+ * side panels stick below the top of the window, one window tall, and
+ * scroll inside themselves.
+ */
+@media (min-width: 761px) {
+  .study__body {
+    flex: none;
+    align-items: start;
+  }
+
+  .study .study__main {
+    overflow: visible;
+  }
+
+  .study__side {
+    position: sticky;
+    inset-block-start: var(--study-gutter);
+    height: var(--study-side-height, calc(100dvh - 2 * var(--study-gutter)));
+  }
+
+  .study__side .study-panel {
+    height: 100%;
   }
 }

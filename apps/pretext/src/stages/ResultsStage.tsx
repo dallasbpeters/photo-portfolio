@@ -57,7 +57,13 @@ export function ResultsStage({
   const [findingFilter, setFindingFilter] = useState("all");
   const [selected, setSelected] = useState<string[]>([]);
   const [manage, setManage] = useState(false);
+  const [category, setCategory] = useState("all");
   const rows = state.resultOrder.flatMap((id) => rowById.get(id) ?? []);
+  const categoryOf = (id: string) =>
+    state.resultCategories[id] ?? rowById.get(id)?.category;
+  const inCategory = (id: string) =>
+    category === "all" || categoryOf(id) === category;
+  const shownRows = rows.filter((r) => inCategory(r.id));
   const categories = (
     Object.entries(resultCategoryLabels) as [ResultCategory, string][]
   ).filter(([id]) =>
@@ -99,11 +105,11 @@ export function ResultsStage({
       return { ...s, resultOrder: next };
     });
   }
-  function categorize(id: string, category: ResultCategory) {
+  function categorize(id: string, next: ResultCategory) {
     if (rowById.has(id)) {
       update((s) => ({
         ...s,
-        resultCategories: { ...s.resultCategories, [id]: category },
+        resultCategories: { ...s.resultCategories, [id]: next },
       }));
     }
   }
@@ -113,7 +119,7 @@ export function ResultsStage({
       mainRef.current?.focus();
     }
 
-    mainRef.current?.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0 });
   }
   if (!source) {
     return (
@@ -123,14 +129,16 @@ export function ResultsStage({
     );
   }
   const filteredFindings = available.filter(
-    (f) => findingFilter === "all" || f.status === findingFilter
+    (f) =>
+      (findingFilter === "all" || f.status === findingFilter) &&
+      inCategory(f.resultId)
   );
   const queueFinding =
     filteredFindings.find((f) => f.id === findingId) ?? filteredFindings[0];
   const reviewingFinding = view === "findings";
   const row = reviewingFinding
     ? rowById.get(queueFinding?.resultId ?? "")
-    : (rows.find((r) => r.id === focus) ?? rows[0]);
+    : (shownRows.find((r) => r.id === focus) ?? shownRows[0]);
   function synthesise(ids: string[]) {
     const [first] = generate(ids);
     if (first) {
@@ -144,7 +152,7 @@ export function ResultsStage({
   }
   function selectFinding(id: string) {
     setFindingId(id);
-    mainRef.current?.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0 });
   }
   function renderDetail(): ReactNode {
     if (row) {
@@ -172,7 +180,7 @@ export function ResultsStage({
     );
   }
 
-  const resultsTitle = `Results (${rows.length})`;
+  const resultsTitle = `Results (${shownRows.length})`;
   const reviewedIds = rows.filter((r) => eligible(r.id)).map((r) => r.id);
   const selection = selected.filter(eligible);
   const resultsList = (
@@ -190,20 +198,8 @@ export function ResultsStage({
       >
         Synthesise Findings
       </Button>
-      <div className="results-browser__selection">
-        <Text variant="small">
-          Selected: {selection.length}/{rows.length}
-        </Text>
-        <Button
-          disabled={!reviewedIds.length}
-          onClick={() => setSelected(allSelected ? [] : reviewedIds)}
-          variant="no-border-text"
-        >
-          {allSelected ? "Deselect all" : "Select all"}
-        </Button>
-      </div>
       <ul className="results-browser__list">
-        {rows.map((result) => {
+        {shownRows.map((result) => {
           const label = state.resultLabels[result.id] || result.label;
           const status = resultStatus(state, result.id);
           return (
@@ -211,14 +207,6 @@ export function ResultsStage({
               aria-current={row?.id === result.id || undefined}
               key={result.id}
             >
-              <Checkbox
-                aria-label={`Select ${label}`}
-                checked={selection.includes(result.id)}
-                disabled={!eligible(result.id)}
-                onCheckedChange={(on) =>
-                  setSelected((ids) => toggleIn(ids, result.id, on))
-                }
-              />
               <ListItem
                 divider={false}
                 icon={
@@ -289,33 +277,49 @@ export function ResultsStage({
   const panelContent = reviewingFinding ? findingsList : resultsList;
   return (
     <>
-      <Tabs
-        aria-label="Results and findings"
-        className="results-stage-tabs"
-        onValueChange={(value) => {
-          setView(value);
-          setChooserOpen(true);
-          mainRef.current?.scrollTo({ top: 0 });
-        }}
-        tabs={[
-          { label: resultsTitle, value: "results" },
-          { label: `Findings (${available.length})`, value: "findings" },
-        ]}
-        value={view}
-      />
+      {categories.length > 1 ? (
+        <Tabs
+          aria-label="Result categories"
+          className="study__groups"
+          onValueChange={(value) => {
+            setCategory(value);
+            setFocus(null);
+            setFindingId("");
+          }}
+          tabs={[
+            { label: "All Results", value: "all" },
+            ...categories.map(([value, label]) => ({ label, value })),
+          ]}
+          value={category}
+        />
+      ) : null}
       <div className="study__body results-workspace">
         <aside
           aria-label="Results and findings browser"
           className="study__side"
         >
           <Panel
-            className="study-panel"
+            className="study-panel results-browser-panel"
             onOpenChange={setChooserOpen}
             open={chooserOpen}
             title={
               reviewingFinding ? `Findings (${available.length})` : resultsTitle
             }
           >
+            <Tabs
+              aria-label="Results and findings"
+              className="results-stage-tabs results-browser__views"
+              onValueChange={(value) => {
+                setView(value);
+                setChooserOpen(true);
+                window.scrollTo({ top: 0 });
+              }}
+              tabs={[
+                { label: resultsTitle, value: "results" },
+                { label: `Findings (${available.length})`, value: "findings" },
+              ]}
+              value={view}
+            />
             {panelContent}
           </Panel>
         </aside>
@@ -394,7 +398,7 @@ export function ResultsStage({
                 Generate Selected ({selection.length})
               </Button>
               <Text variant="small">
-                Select reviewed results from the Results list.
+                Choose reviewed results in Manage results.
               </Text>
               <Divider />
               <Text as="h3" variant="section-heading">

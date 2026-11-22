@@ -1,9 +1,10 @@
 import ArrowLeft01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowLeft01Icon";
 import ArrowRight01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowRight01Icon";
+import CheckmarkCircle02Icon from "@hugeicons-pro/core-stroke-sharp/CheckmarkCircle02Icon";
+import CircleIcon from "@hugeicons-pro/core-stroke-sharp/CircleIcon";
 import { useState } from "react";
 import { Button } from "../kit/Button";
 import { Dialog } from "../kit/Dialog";
-import { TagToggle } from "../kit/Tag";
 import { Text } from "../kit/Text";
 import { Textarea } from "../kit/Textarea";
 import { useToast } from "../kit/Toast";
@@ -17,6 +18,10 @@ import {
   toggleIn,
   type UpdateStudy,
 } from "./useStudy";
+
+/** Why reviewing and scanning are off: there is nothing to read yet. */
+const NEEDS_TEXT =
+  "Add the article's full text first: upload the PDF or paste the text.";
 
 export function PaperToolbar({
   selectedId,
@@ -37,6 +42,7 @@ export function PaperToolbar({
   const sections = paper ? articleSections(paper, state) : [];
   const index = list.findIndex((p) => p.id === paper?.id);
   const favourite = !!paper && state.favouritePapers.includes(paper.id);
+  const reviewed = !!paper && state.readPapers.includes(paper.id);
   const passages = (paper && state.paperPassages[paper.id]) ?? [];
   const findings = approvedFindings(state);
   const topics = state.backgroundTopics.filter((t) => t.accepted);
@@ -129,18 +135,26 @@ export function PaperToolbar({
           paperId={paper?.id}
           pressed={favourite}
           update={update}
+          variant="ghost"
         />
-        <TagToggle
+        <Button
+          aria-pressed={reviewed}
           disabled={!sections.length}
-          onPressedChange={(on) =>
+          leadingIcon={
+            <Glyph icon={reviewed ? CheckmarkCircle02Icon : CircleIcon} />
+          }
+          onClick={() =>
             paper &&
             update((s) => ({
               ...s,
-              readPapers: toggleIn(s.readPapers, paper.id, on),
+              readPapers: toggleIn(s.readPapers, paper.id, !reviewed),
             }))
           }
-          pressed={!!paper && state.readPapers.includes(paper.id)}
-        />
+          title={sections.length ? undefined : NEEDS_TEXT}
+          variant="ghost"
+        >
+          {reviewed ? "Reviewed" : "Mark reviewed"}
+        </Button>
         <Dialog
           footer={
             <>
@@ -177,6 +191,8 @@ export function PaperToolbar({
         <Button
           disabled={!(sections.length && (findings.length || topics.length))}
           onClick={scan}
+          title={sections.length ? undefined : NEEDS_TEXT}
+          variant="ghost"
         >
           Scan for relevant passages
         </Button>

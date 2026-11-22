@@ -61,11 +61,13 @@
 /* Titles wrap instead of running out of a narrow column. */
 .study .list-item__label {
   gap: 8px;
-
   align-items: flex-start;
   justify-content: flex-start;
   min-width: 0;
   max-width: 100%;
+  /* One line is as tall as the icon, so the icon centres on the first line
+     of the title even when the title wraps. */
+  line-height: var(--list-item-label-icon-size, 17px);
   text-align: left;
   white-space: normal;
 }

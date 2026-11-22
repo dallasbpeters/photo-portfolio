@@ -177,10 +177,10 @@ function Sections({ state }: { state: StudyState }) {
 }
 
 const LEFT_TITLES = [
-  "Extracted content",
-  "Extracted content",
-  "Key findings",
-  "Key findings",
+  "Extracted Content",
+  "Extracted Content",
+  "Key Findings",
+  "Key Findings",
   "Manuscript",
 ];
 
@@ -303,11 +303,11 @@ function FullTextProgressPanel({
           </Button>
         </div>
       }
-      title="Review progress"
+      title="Review Progress"
       toggleSide="left"
     >
       <div className="full-text-progress">
-        <Text>
+        <Text variant="small">
           These counts describe the loaded list and use the same status icon.
         </Text>
         <Card title="Papers">
@@ -343,7 +343,7 @@ function FullTextProgressPanel({
           }}
           variant="ghost"
         >
-          Export interpretations summary
+          Export interpretations
         </Button>
       </div>
     </Panel>
@@ -391,11 +391,11 @@ function summaryRows(state: StudyState, stage: number): [string, ReactNode][] {
 }
 
 const RIGHT_TITLES = [
-  "Upload summary",
-  "Review progress",
-  "Screening progress",
-  "Reading progress",
-  "Manuscript progress",
+  "Upload Summary",
+  "Review Progress",
+  "Screening Progress",
+  "Reading Progress",
+  "Manuscript Progress",
 ];
 
 export function StudyRightPanel({

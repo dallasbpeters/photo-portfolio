@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Accordion } from "../kit/Accordion";
 import { Badge } from "../kit/Badge";
 import { Button } from "../kit/Button";
+import { Card } from "../kit/Card";
 import { Dialog } from "../kit/Dialog";
 import { Link } from "../kit/Link";
 import { Select } from "../kit/Select";
@@ -13,6 +14,7 @@ import { Text } from "../kit/Text";
 import { Textarea } from "../kit/Textarea";
 import { useToast } from "../kit/Toast";
 import { ArticleIntake } from "./ArticleIntake";
+import { ArticleText } from "./ArticleText";
 import type { ReviewItem } from "./FullTextLibrary";
 import { Glyph } from "./Glyph";
 import { articleSections } from "./paperReview";
@@ -72,7 +74,9 @@ function Passage({
       <Text as="h3" id={`${id}-h`} variant="h4">
         {heading}
       </Text>
-      <Text variant="body-serif">{text}</Text>
+      <Text variant="body-serif">
+        <ArticleText text={text} />
+      </Text>
       <div className="full-text__passage-meta">
         {linked.map((l) => (
           <Badge key={l.id} variant="info">
@@ -169,7 +173,7 @@ function Reader({
             <Badge variant="info">Added directly</Badge>
           )}
         </div>
-        <Text as="h1" variant="h2">
+        <Text as="h1" variant="h3">
           {paper.title}
         </Text>
         {Boolean(source?.authors || paper.authors) && (
@@ -362,7 +366,9 @@ export function FullTextStage({
             update={update}
           />
         ) : (
-          <Text>No approved findings yet.</Text>
+          <Card title="No approved findings yet">
+            Approve a finding in Results &amp; Findings to link evidence to it.
+          </Card>
         )}
       </div>
     );
@@ -372,9 +378,9 @@ export function FullTextStage({
       {paper ? (
         <Reader key={paper.id} paper={paper} state={state} update={update} />
       ) : (
-        <Text>
+        <Card title="No papers to review yet">
           Shortlist a paper in Evidence Screening or use Add paper to begin.
-        </Text>
+        </Card>
       )}
     </div>
   );

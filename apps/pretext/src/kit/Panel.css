@@ -276,3 +276,46 @@
     transition: none;
   }
 }
+
+/*
+ * While a panel is open, its collapse button sits centred on the panel's
+ * inside edge, so buttons on facing panels line up. Closed,
+ * the button stays in the flow and is the column's only content.
+ */
+@media (min-width: 761px) {
+  .panel:has(.panel__toggle[data-panel-open]) {
+    position: relative;
+  }
+
+  .panel .panel__toggle[data-panel-open] {
+    position: absolute;
+    inset-block-start: 1rem;
+    z-index: 2;
+    background: var(--color-background);
+  }
+
+  .panel[data-toggle-side="right"] .panel__toggle[data-panel-open] {
+    inset-inline-end: 0;
+    translate: 50% 0;
+  }
+
+  .panel[data-toggle-side="left"] .panel__toggle[data-panel-open] {
+    inset-inline-start: 0;
+    translate: -50% 0;
+  }
+
+  /* Keep content clear of the half of the button that sits over the panel. */
+  .panel[data-toggle-side="right"]:has(.panel__toggle[data-panel-open])
+  .panel__surface {
+    padding-inline-end: 0.625rem;
+  }
+
+  .panel[data-toggle-side="left"]:has(.panel__toggle[data-panel-open])
+    .panel__surface {
+    padding-inline-start: 0.625rem;
+  }
+}
+
+.panel__header-action {
+  margin-inline-start: auto;
+}

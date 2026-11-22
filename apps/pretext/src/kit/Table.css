@@ -54,6 +54,10 @@
 
 .table__th,
 .table__td {
+  box-sizing: border-box;
+  /* Header and body rows share one height, tall enough for a two-line cell
+     (a cell's height is its minimum). */
+  height: 3.625rem;
   padding: 8px 12px;
   vertical-align: middle;
   text-align: start;

@@ -8,11 +8,14 @@ export function PaperFavourite({
   label,
   pressed,
   update,
+  variant = "no-border",
 }: {
   paperId?: string;
   label: string;
   pressed: boolean;
   update: UpdateStudy;
+  /** "ghost" where it sits among other bordered toolbar buttons. */
+  variant?: "ghost" | "no-border";
 }) {
   return (
     <Button
@@ -34,7 +37,7 @@ export function PaperFavourite({
         }
       }}
       title={pressed ? "Remove from favourites" : "Add to favourites"}
-      variant="no-border"
+      variant={variant}
     />
   );
 }
