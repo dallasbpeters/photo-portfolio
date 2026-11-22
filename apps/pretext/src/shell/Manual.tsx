@@ -1,33 +1,21 @@
-import HelpCircleIcon from "@hugeicons-pro/core-stroke-sharp/HelpCircleIcon";
 import { useState } from "react";
 import { Button } from "../kit/Button";
-import { Dialog } from "../kit/Dialog";
 import { Divider } from "../kit/Divider";
 import { Input } from "../kit/Input";
 import { Link } from "../kit/Link";
 import { Text } from "../kit/Text";
-import { AppIcon } from "./AppIcon";
-import { chapters, type ManualChapter, topics } from "./manualChapters";
+import { chapters, matchesSearch } from "./manualChapters";
 import "./Manual.css";
 
-function matchesSearch(chapter: ManualChapter, query: string) {
-  return [
-    chapter.title,
-    chapter.intro,
-    chapter.ideas,
-    ...chapter.how,
-    chapter.tips,
-    chapter.watch,
-  ]
-    .join(" ")
-    .toLowerCase()
-    .includes(query.trim().toLowerCase());
+function sectionId(title: string) {
+  return `manual-${title.toLowerCase().replaceAll(" ", "-")}`;
 }
 
 export function Manual() {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState("setup");
-  const matches = chapters.filter((item) => matchesSearch(item, query));
+  const term = query.trim().toLowerCase();
+  const matches = chapters.filter((item) => matchesSearch(item, term));
   const chapter = matches.find((item) => item.id === selected) ?? matches[0];
   function jump(id: string) {
     const heading = document.getElementById(id);
@@ -58,13 +46,13 @@ export function Manual() {
               </Button>
               {chapter?.id === item.id && (
                 <ul className="manual__topics">
-                  {topics.map(([id, label]) => (
-                    <li key={id}>
+                  {chapter.sections.map(({ title }) => (
+                    <li key={title}>
                       <Button
-                        onClick={() => jump(`manual-${id}`)}
+                        onClick={() => jump(sectionId(title))}
                         variant="no-border-text"
                       >
-                        {label}
+                        {title}
                       </Button>
                     </li>
                   ))}
@@ -87,25 +75,9 @@ export function Manual() {
             Instructions strip on each page shows the most useful tips for that
             page.
           </Text>
-          <Dialog
-            showActions={false}
-            showCloseButton
-            title="Pretext Help"
-            trigger={
-              <Button
-                leadingIcon={<AppIcon icon={HelpCircleIcon} />}
-                variant="no-border"
-              >
-                Can’t find it? Pretext Help
-              </Button>
-            }
-          >
-            <Text>
-              Search the manual for a task, such as “shortlist” or “upload”. For
-              help identifying a control,{" "}
-              <Link href="#/kit">open the component kit</Link>.
-            </Text>
-          </Dialog>
+          <Link href="https://pretext.viask.ai/help" target="_blank">
+            Open the published Pretext manual
+          </Link>
         </header>
         {chapter ? (
           <article aria-labelledby="manual-chapter" className="manual__article">
@@ -114,27 +86,27 @@ export function Manual() {
             </Text>
             <Divider />
             <Text>{chapter.intro}</Text>
-            {topics.map(([id, label]) => (
-              <section key={id}>
+            {chapter.sections.map(({ title, entries }) => (
+              <section key={title}>
                 <Text
                   as="h3"
-                  id={`manual-${id}`}
+                  id={sectionId(title)}
                   tabIndex={-1}
                   variant="section-heading"
                 >
-                  {label}
+                  {title}
                 </Text>
-                {id === "how" ? (
-                  <ol className="manual__steps">
-                    {chapter.how.map((step) => (
-                      <li key={step}>
-                        <Text>{step}</Text>
-                      </li>
-                    ))}
-                  </ol>
-                ) : (
-                  <Text>{chapter[id]}</Text>
-                )}
+                {entries.map((entry) => (
+                  <div className="manual__entry" key={entry.body}>
+                    <Text as="h4" variant="label">
+                      {entry.title}
+                    </Text>
+                    {entry.roles !== undefined && (
+                      <Text variant="small">{entry.roles.join(" · ")}</Text>
+                    )}
+                    <Text>{entry.body}</Text>
+                  </div>
+                ))}
               </section>
             ))}
           </article>
