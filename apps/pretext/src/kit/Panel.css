@@ -292,6 +292,10 @@
     inset-block-start: 1rem;
     z-index: 2;
     background: var(--color-background);
+    /* Astride the panel's edge, so the ring must be solid: a see-through
+       ring lets the edge line show through it. Same tone, mixed opaque. */
+    box-shadow: 0 0 0 3px
+      color-mix(in oklch, oklch(0% 0 0) 7%, var(--color-background));
   }
 
   .panel[data-toggle-side="right"] .panel__toggle[data-panel-open] {
