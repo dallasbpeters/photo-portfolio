@@ -2,3 +2,5 @@ packages:
   - '.'
 minimumReleaseAgeExclude:
   - '@rolemodel/dev-overlay@0.1.0'
+patchedDependencies:
+  '@rolemodel/dev-overlay@0.1.0': patches/@rolemodel__dev-overlay@0.1.0.patch
