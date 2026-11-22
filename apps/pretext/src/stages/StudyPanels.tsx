@@ -7,7 +7,7 @@ import Image01Icon from "@hugeicons-pro/core-stroke-sharp/Image01Icon";
 import Note01Icon from "@hugeicons-pro/core-stroke-sharp/Note01Icon";
 import NoteEditIcon from "@hugeicons-pro/core-stroke-sharp/NoteEditIcon";
 import RefreshIcon from "@hugeicons-pro/core-stroke-sharp/RefreshIcon";
-import Table01Icon from "@hugeicons-pro/core-stroke-sharp/Table01Icon";
+import TableIcon from "@hugeicons-pro/core-stroke-sharp/TableIcon";
 import { type ReactNode, useEffect, useState } from "react";
 import { Button } from "../kit/Button";
 import { Card } from "../kit/Card";
@@ -90,7 +90,7 @@ function ExtractedContent({
               icon={
                 <Glyph
                   className="list-item__icon"
-                  icon={row.kind === "figure" ? Image01Icon : Table01Icon}
+                  icon={row.kind === "figure" ? Image01Icon : TableIcon}
                 />
               }
               label={state.resultLabels[row.id] || row.label}
