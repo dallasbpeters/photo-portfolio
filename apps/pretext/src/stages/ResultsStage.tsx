@@ -410,6 +410,7 @@ export function ResultsStage({
           </Panel>
         </aside>
         <Dialog
+          className="result-management-dialog"
           footer={<Button onClick={() => setManage(false)}>Done</Button>}
           onOpenChange={setManage}
           open={manage}
@@ -417,21 +418,19 @@ export function ResultsStage({
           showCloseButton
           title="Manage results"
         >
-          <div className="result-management">
-            <Checkbox
-              checked={allSelected}
-              onCheckedChange={(on) =>
-                setSelected(
-                  on ? rows.filter((r) => eligible(r.id)).map((r) => r.id) : []
-                )
-              }
-            >
-              Select all reviewed results
-            </Checkbox>
+          <Checkbox
+            checked={allSelected}
+            disabled={!reviewedIds.length}
+            indeterminate={selection.length > 0 && !allSelected}
+            onCheckedChange={(on) => setSelected(on ? reviewedIds : [])}
+          >
+            Select all reviewed results
+          </Checkbox>
+          <ul aria-label="Results to manage" className="result-management">
             {rows.map((r, i) => (
-              <div key={r.id}>
+              <li key={r.id}>
                 <Checkbox
-                  checked={selected.includes(r.id)}
+                  checked={selection.includes(r.id)}
                   disabled={!eligible(r.id)}
                   onCheckedChange={(on) =>
                     setSelected((ids) => toggleIn(ids, r.id, on))
@@ -440,7 +439,7 @@ export function ResultsStage({
                   {state.resultLabels[r.id] || r.label}
                 </Checkbox>
                 <Select
-                  label={`Category for ${r.label}`}
+                  label={`Category for ${state.resultLabels[r.id] || r.label}`}
                   onValueChange={(value) =>
                     categorize(r.id, value as ResultCategory)
                   }
@@ -448,10 +447,10 @@ export function ResultsStage({
                     label,
                     value,
                   }))}
-                  value={state.resultCategories[r.id]}
+                  value={state.resultCategories[r.id] ?? r.category}
                 />
                 <Button
-                  aria-label={`Move ${r.label} up`}
+                  aria-label={`Move ${state.resultLabels[r.id] || r.label} up`}
                   disabled={i === 0}
                   onClick={() => move(r.id, rows[i - 1].id)}
                   type="button"
@@ -460,7 +459,7 @@ export function ResultsStage({
                   ↑
                 </Button>
                 <Button
-                  aria-label={`Move ${r.label} down`}
+                  aria-label={`Move ${state.resultLabels[r.id] || r.label} down`}
                   disabled={i === rows.length - 1}
                   onClick={() => move(r.id, rows[i + 1].id)}
                   type="button"
@@ -468,9 +467,9 @@ export function ResultsStage({
                 >
                   ↓
                 </Button>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </Dialog>
       </div>
     </>
