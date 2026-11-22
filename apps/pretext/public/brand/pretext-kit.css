@@ -1,11 +1,10 @@
-/* Brand kit revision: f938d5985358c4bf0076e989dd6ed7e3aacfa3e9995eecbe042549125ce72baf */
+/* Brand kit revision: 1c15cf663a968121917f4e107884d8c87f7d7decdd44188a5307246dffc4d83f */
 /* Generated from the Pretex[t] brand kit. */
 @import url("https://api.fontshare.com/v2/css?f[]=general-sans%40100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900&display=swap");
 @import url("https://api.fontshare.com/v2/css?f[]=sentient%40100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900&display=swap");
 :root {
   --color-primary: oklch(22.9092% 0.156385 265.58);
   --color-background: oklch(97.9827% 0.00452 78.298);
-  --color-info: oklch(63.0873% 0.140618 244.907);
   --color-muted: oklch(30.6143% 0.012658 140.468);
   --color-ink: oklch(10.0082% 0.01201 144.613);
   --color-muted-ink: oklch(51.0686% 0.012472 136.601);
@@ -16,11 +15,11 @@
   --color-surface: oklch(95.5842% 0.004548 78.298);
   --color-border: oklch(91.0459% 0.004603 78.297);
   --color-warning: oklch(63.117% 0.141373 43.755);
+  --color-info: oklch(63.0873% 0.140618 244.907);
   --color-neutral: oklch(93.3679% 0.005459 95.103);
   --color-disabled-border: oklch(86.6006% 0.004082 106.484);
   --kit-primary: oklch(22.9092% 0.156385 265.58);
   --kit-background: oklch(97.9827% 0.00452 78.298);
-  --kit-info: oklch(63.0873% 0.140618 244.907);
   --kit-muted: oklch(30.6143% 0.012658 140.468);
   --kit-ink: oklch(10.0082% 0.01201 144.613);
   --kit-muted-ink: oklch(51.0686% 0.012472 136.601);
@@ -31,10 +30,12 @@
   --kit-surface: oklch(95.5842% 0.004548 78.298);
   --kit-border: oklch(91.0459% 0.004603 78.297);
   --kit-warning: oklch(63.117% 0.141373 43.755);
+  --kit-info: oklch(63.0873% 0.140618 244.907);
   --kit-neutral: oklch(93.3679% 0.005459 95.103);
   --kit-disabled-border: oklch(86.6006% 0.004082 106.484);
   --color-primary-ring: oklch(from var(--color-primary) l c h / 48%);
 }
+:root .button:where(:not([class*="button--"])):hover:not(:disabled) { border-color: var(--button-hover-border-color); }
 :root .button:where(:not([class*="button--"])) {
   --button-background: var(--color-primary);
   --button-color: var(--color-background);
@@ -52,7 +53,8 @@
   --button-shadow: 0 0 0 2px var(--color-primary-ring);
   --button-icon-color: var(--color-background);
   --button-icon-size: 17px;
-  --button-hover-background: oklch(from var(--color-primary) calc(l + 0.08) c h);
+  --button-hover-background: oklch(44.4842% 0.128109 253.332);
+  --button-hover-border-color: oklch(41.191% 0.135927 255.06);
   --button-focus-ring-color: var(--color-primary);
   --button-focus-ring-width: 2px;
 }
@@ -79,7 +81,7 @@
   --button-focus-ring-width: 2px;
 }
 :root .button--ghost {
-  --button-background: transparent;
+  --button-background: oklch(100% 0 0);
   --button-color: var(--color-ink);
   --button-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --button-font-size: 15px;
@@ -1258,7 +1260,8 @@
   --panel-workspace-panel__footer-1-shadow: 0 0 0 2px color-mix(in oklch, var(--color-primary) 48%, transparent);
   --panel-workspace-panel__footer-1-icon-color: var(--color-background);
   --panel-workspace-panel__footer-1-icon-size: 17px;
-  --panel-workspace-panel__footer-1-hover-background: oklch(from var(--color-primary) calc(l + 0.08) c h);
+  --panel-workspace-panel__footer-1-hover-background: oklch(44.4842% 0.128109 253.332);
+  --panel-workspace-panel__footer-1-hover-border-color: oklch(41.191% 0.135927 255.06);
   --panel-workspace-panel__footer-1-focus-ring-color: var(--color-primary);
   --panel-workspace-panel__footer-1-focus-ring-width: 2px;
 
@@ -1291,7 +1294,7 @@
   outline-offset: 2px;
 }
 .panel__toggle {
-  --panel-workspace-panel__hide-1-background: transparent;
+  --panel-workspace-panel__hide-1-background: oklch(100% 0 0);
   --panel-workspace-panel__hide-1-color: var(--color-ink);
   --panel-workspace-panel__hide-1-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --panel-workspace-panel__hide-1-font-size: 15px;
@@ -1439,7 +1442,7 @@
   --skeleton-focus-ring-width: 2px;
 }
 :root .navbar {
-  --navbar-background: var(--color-ink);
+  --navbar-background: var(--color-primary);
   --navbar-color: oklch(24.4862% 0.038771 264.354);
   --navbar-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --navbar-font-size: 14px;
