@@ -232,18 +232,15 @@
 .topic-card__results {
   color: var(--color-muted-ink);
 }
-/* A finding card's dots sit at the header's right, just before its chevron;
-   the title keeps clear of them. */
-.finding-group .accordion__summary {
-  position: relative;
+/* The search and shortlist icons sit beside the rating they qualify. */
+.finding-summary__rating {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
 }
-.finding-group .accordion__extra {
-  position: absolute;
-  inset-block-start: 0.875rem;
-  inset-inline-end: 2.75rem;
-}
-.finding-group .accordion__summary .accordion__trigger .accordion__label {
-  padding-inline-end: 2.25rem;
+/* The counts are supporting detail, so muted; beats the kit's own colour. */
+:root .finding-summary__search.text {
+  color: var(--color-muted-ink);
 }
 
 .topic-card__header > .button:first-child {

@@ -144,11 +144,14 @@ function FindingSummary({
 }) {
   return (
     <li className="finding-summary" data-current={active || undefined}>
-      {finding.score === undefined ? null : (
-        <span className="finding-summary__score">
-          <Star /> {finding.score}
-        </span>
-      )}
+      <span className="finding-summary__rating">
+        {finding.score === undefined ? null : (
+          <span className="finding-summary__score">
+            <Star /> {finding.score}
+          </span>
+        )}
+        <SearchDots finding={finding} />
+      </span>
       <button
         aria-current={active || undefined}
         className="finding-summary__title"
@@ -205,7 +208,6 @@ export function EvidencePanel({
                     />
                   </ul>
                 ),
-                summary: <SearchDots finding={f} />,
                 title: f.group,
                 value: f.id,
               },
