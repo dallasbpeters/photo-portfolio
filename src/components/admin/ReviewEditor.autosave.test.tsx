@@ -150,6 +150,35 @@ describe("ReviewEditor autosave", () => {
     expect(update).toHaveBeenCalledTimes(1);
   });
 
+  it("never lets an older save land after a newer one", async () => {
+    // A large review saves slowly, and a cold first request more slowly
+    // still. The server keeps whichever write arrives last, so two saves in
+    // flight at once can leave the older draft stored: the newest words gone.
+    const landed: number[] = [];
+    let call = 0;
+    update.mockImplementation((_slug: string, input: Partial<ReviewRecord>) => {
+      call += 1;
+      const latency = call === 1 ? 2500 : 50;
+      return new Promise<ReviewRecord>((resolve) => {
+        setTimeout(() => {
+          landed.push(input.doc?.screens.length ?? 0);
+          resolve({ ...REVIEW, ...input });
+        }, latency);
+      });
+    });
+    await act(() => addScreen());
+    await wait(1300);
+    expect(update).toHaveBeenCalledTimes(1);
+    await act(() => addScreen());
+    await wait(4500);
+    update.mockImplementation((_slug: string, input: Partial<ReviewRecord>) =>
+      Promise.resolve({ ...REVIEW, ...input })
+    );
+    expect(landed.at(-1)).toBe(2);
+    expect(landed).toEqual([1, 2]);
+    expect(host?.textContent).toContain("All changes saved");
+  });
+
   it("runs a UX audit and folds sections and pins into the draft", async () => {
     const withImage: ReviewRecord = {
       ...REVIEW,

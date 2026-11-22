@@ -33,6 +33,7 @@ import { ReviewSendPanel } from "./ReviewSendPanel";
 import { sameReviewContent, screenStats } from "./reviewPerformance";
 import { SortableList } from "./SortableList";
 import { type AuditPhase, useReviewAudit } from "./useReviewAudit";
+import { useWritesInOrder } from "./useWritesInOrder";
 
 /** How long typing pauses before the draft saves itself. */
 const AUTOSAVE_MS = 1200;
@@ -108,27 +109,36 @@ export function ReviewEditor({
     []
   );
 
+  // Saves go one at a time, so an older draft never lands on a newer one.
+  const inOrder = useWritesInOrder();
+
   /*
    * The draft saves itself a moment after each change, so a capture, a pin
    * or a mark is never only in this tab — and Preview, which opens the saved
    * review, shows what is on screen here.
    */
-  const autosave = useCallback(async () => {
-    const { current } = latest;
-    if (sameReviewContent(current, savedSnapshot.current)) {
-      return;
-    }
-    setSaveState("saving");
-    try {
-      await reviewsApi.update(review.slug, autosaveFields(current));
-      savedSnapshot.current = current;
-      setSaveState(
-        sameReviewContent(latest.current, current) ? "saved" : "unsaved"
-      );
-    } catch {
-      setSaveState("failed");
-    }
-  }, [review.slug]);
+  const autosave = useCallback(
+    () =>
+      inOrder(async () => {
+        // Read when its turn comes, not when it was asked for: a save that
+        // waited behind another sends the draft as it stands by then.
+        const { current } = latest;
+        if (sameReviewContent(current, savedSnapshot.current)) {
+          return;
+        }
+        setSaveState("saving");
+        try {
+          await reviewsApi.update(review.slug, autosaveFields(current));
+          savedSnapshot.current = current;
+          setSaveState(
+            sameReviewContent(latest.current, current) ? "saved" : "unsaved"
+          );
+        } catch {
+          setSaveState("failed");
+        }
+      }),
+    [inOrder, review.slug]
+  );
 
   useEffect(() => {
     if (sameReviewContent(draft, savedSnapshot.current)) {
@@ -142,44 +152,50 @@ export function ReviewEditor({
   // Closing the editor mid-pause still keeps the last change.
   useEffect(
     () => () => {
-      if (!sameReviewContent(latest.current, savedSnapshot.current)) {
-        reviewsApi
-          .update(review.slug, autosaveFields(latest.current))
-          .catch(() => undefined);
-      }
+      inOrder(async () => {
+        if (!sameReviewContent(latest.current, savedSnapshot.current)) {
+          await reviewsApi.update(review.slug, autosaveFields(latest.current));
+        }
+      }).catch(() => undefined);
     },
-    [review.slug]
+    [inOrder, review.slug]
   );
 
-  const save = async (
+  const save = (
     overrides: Partial<ReviewRecord> = {}
   ): Promise<ReviewRecord | null> => {
     setIsSaving(true);
-    try {
-      const next = { ...draft, ...overrides };
-      const saved = await reviewsApi.update(review.slug, {
-        brandKitId: next.brandKitId,
-        clientEmail: next.clientEmail,
-        clientName: next.clientName,
-        doc: next.doc,
-        slug: next.slug,
-        status: next.status,
-        title: next.title,
-      });
-      setDraft(saved);
-      savedSnapshot.current = saved;
-      setSaveState("saved");
-      await onSaved(saved);
-      toast.success(
-        saved.status === "published" ? "Published" : "Saved as draft"
-      );
-      return saved;
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not save review");
-      return null;
-    } finally {
-      setIsSaving(false);
-    }
+    // Behind any autosave still in flight, which would otherwise land after
+    // this and put the older draft back.
+    return inOrder(async () => {
+      try {
+        const next = { ...latest.current, ...overrides };
+        const saved = await reviewsApi.update(review.slug, {
+          brandKitId: next.brandKitId,
+          clientEmail: next.clientEmail,
+          clientName: next.clientName,
+          doc: next.doc,
+          slug: next.slug,
+          status: next.status,
+          title: next.title,
+        });
+        setDraft(saved);
+        savedSnapshot.current = saved;
+        setSaveState("saved");
+        await onSaved(saved);
+        toast.success(
+          saved.status === "published" ? "Published" : "Saved as draft"
+        );
+        return saved;
+      } catch (err) {
+        toast.error(
+          err instanceof Error ? err.message : "Could not save review"
+        );
+        return null;
+      } finally {
+        setIsSaving(false);
+      }
+    });
   };
 
   // The server prints the saved page, so save first: the PDF is then exactly
