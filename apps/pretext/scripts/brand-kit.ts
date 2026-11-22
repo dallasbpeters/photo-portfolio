@@ -165,6 +165,30 @@ const controlKeys = [
  * app draws itself (button-group items, the top bar's buttons), so every
  * control matches the kit's buttons.
  */
+const labelKeys = [
+  ["size", /--tag-font-size:\s*([^;]+);/],
+  ["weight", /--tag-font-weight:\s*([^;]+);/],
+] as const;
+
+/**
+ * The size and weight most of the kit's tags use, as --status-font-*, for
+ * status labels the app draws itself (a paper's relevance score).
+ */
+function labelType(rules: readonly string[]) {
+  const tags = rules.filter((rule) => rule.startsWith(":root .tag--"));
+  return labelKeys.flatMap(([name, key]) => {
+    const counts = new Map<string, number>();
+    for (const tag of tags) {
+      const value = tag.match(key)?.[1];
+      if (value) {
+        counts.set(value, (counts.get(value) ?? 0) + 1);
+      }
+    }
+    const value = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
+    return value ? [`  --status-font-${name}: ${value};`] : [];
+  });
+}
+
 function controlType(rules: readonly string[]) {
   // The rule itself, not its :hover companion, which is pushed first.
   const button = rules.find((rule) =>
@@ -272,7 +296,7 @@ export function brandStyles(sources: string[], fonts: string[]) {
   if (primary) {
     colors.push(`  --font-primary: ${primary};`);
   }
-  colors.push(...controlType(rules));
+  colors.push(...controlType(rules), ...labelType(rules));
   const label = mostUsedFace(rules.filter((rule) => labelRule.test(rule)));
   if (label) {
     colors.push(`  --font-label: ${label};`);

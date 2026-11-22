@@ -102,17 +102,19 @@ function PaperRow({
                 </Badge>
               ) : null}
               {!paper.manual && (
-                <Tooltip
-                  content={`${scoreWord(paper.score)}: ${percent}% similarity to your key findings, from title, abstract and MeSH terms.`}
-                >
-                  <Button
-                    className="screening__score"
-                    trailingIcon={<Glyph icon={InfoIcon} />}
-                    variant="no-border-text"
+                <span className="screening__score">
+                  Relevance {paper.score.toFixed(2)}
+                  <Tooltip
+                    content={`${scoreWord(paper.score)}: ${percent}% similarity to your key findings, from title, abstract and MeSH terms.`}
                   >
-                    Relevance {paper.score.toFixed(2)}
-                  </Button>
-                </Tooltip>
+                    <Button
+                      aria-label="About this relevance score"
+                      className="screening__score-info"
+                      leadingIcon={<Glyph icon={InfoIcon} />}
+                      variant="no-border-text"
+                    />
+                  </Tooltip>
+                </span>
               )}
             </div>
             <PaperInsight paper={paper} scopeName={scopeName} />

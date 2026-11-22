@@ -87,8 +87,17 @@
   margin-block-start: 0.25rem;
 }
 
+/* The score reads as a label beside the tags: the kit's tag face, size and
+   weight. Only its info icon is a control. */
 .screening__score {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  font-family: var(--font-label);
+  font-size: var(--status-font-size, 10px);
+  font-weight: var(--status-font-weight, 400);
   font-variant-numeric: tabular-nums;
+  color: var(--color-ink);
 }
 
 @container study-main (max-width: 40rem) {
