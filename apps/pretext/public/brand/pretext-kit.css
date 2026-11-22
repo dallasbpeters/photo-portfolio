@@ -1,4 +1,4 @@
-/* Brand kit revision: 2d98188f8278541cc0760d40b0bd1e34cacfc175b7a7d88f01a6e368de1c84ad */
+/* Brand kit revision: 8014fcbe5b2defa514bdf437a25fc6a0b92e02e28c0b363b285421828a93d4c1 */
 /* Generated from the Pretex[t] brand kit. */
 @import url("https://fonts.googleapis.com/css?family=Geist:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 @import url("https://api.fontshare.com/v2/css?f[]=general-sans%40100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900&display=swap");
@@ -18,8 +18,8 @@
   --color-error: oklch(46.096% 0.185013 19.602);
   --color-green: oklch(45.0184% 0.11727 152.453);
   --color-muted-ink: oklch(51.0686% 0.012472 136.601);
-  --color-onbright: oklch(10.0082% 0.01201 144.613);
   --color-warning: oklch(63.117% 0.141373 43.755);
+  --color-onbright: oklch(10.0082% 0.01201 144.613);
   --color-info: oklch(63.0873% 0.140618 244.907);
   --color-neutral: oklch(93.3679% 0.005459 95.103);
   --kit-primary: oklch(22.9092% 0.156385 265.58);
@@ -34,16 +34,16 @@
   --kit-error: oklch(46.096% 0.185013 19.602);
   --kit-green: oklch(45.0184% 0.11727 152.453);
   --kit-muted-ink: oklch(51.0686% 0.012472 136.601);
-  --kit-onbright: oklch(10.0082% 0.01201 144.613);
   --kit-warning: oklch(63.117% 0.141373 43.755);
+  --kit-onbright: oklch(10.0082% 0.01201 144.613);
   --kit-info: oklch(63.0873% 0.140618 244.907);
   --kit-neutral: oklch(93.3679% 0.005459 95.103);
   --color-primary-ring: oklch(from var(--color-primary) l c h / 48%);
   --font-primary: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --control-font-size: 13px;
   --control-font-weight: 500;
-  --status-font-size: 10px;
-  --status-font-weight: 400;
+  --status-font-size: 11px;
+  --status-font-weight: 600;
   --font-label: "Space Mono", ui-sans-serif, system-ui, sans-serif;
 }
 :root .button:where(:not([class*="button--"])):hover:not(:disabled) { border-color: var(--button-hover-border-color); }
@@ -278,8 +278,8 @@
   --badge-background: var(--color-primary);
   --badge-color: var(--color-background);
   --badge-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-font-size: 10px;
-  --badge-font-weight: 400;
+  --badge-font-size: 11px;
+  --badge-font-weight: 600;
   --badge-line-height: 1;
   --badge-padding: 4px 10px;
   --badge-radius: 4px;
@@ -289,8 +289,8 @@
   --badge-border-right-width: 0;
   --badge-border-bottom-width: 0;
   --badge-shadow: none;
-  --badge-icon-color: var(--color-background);
-  --badge-icon-size: 9px;
+  --badge-icon-color: var(--color-success);
+  --badge-icon-size: 13px;
   --badge-focus-ring-color: currentColor;
   --badge-focus-ring-width: 2px;
 }
@@ -298,8 +298,8 @@
   --badge-background: var(--color-muted-ink);
   --badge-color: var(--color-background);
   --badge-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-font-size: 10px;
-  --badge-font-weight: 400;
+  --badge-font-size: 11px;
+  --badge-font-weight: 600;
   --badge-line-height: 1;
   --badge-padding: 4px 10px;
   --badge-radius: 4px;
@@ -316,10 +316,10 @@
 }
 :root .badge--ai {
   --badge-background: var(--color-mint);
-  --badge-color: var(--color-onbright);
+  --badge-color: var(--color-field);
   --badge-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-font-size: 10px;
-  --badge-font-weight: 400;
+  --badge-font-size: 11px;
+  --badge-font-weight: 600;
   --badge-line-height: 1;
   --badge-padding: 4px 10px;
   --badge-radius: 4px;
@@ -329,7 +329,7 @@
   --badge-border-right-width: 0;
   --badge-border-bottom-width: 0;
   --badge-shadow: none;
-  --badge-icon-color: var(--color-onbright);
+  --badge-icon-color: var(--color-field);
   --badge-icon-size: 13px;
   --badge-focus-ring-color: currentColor;
   --badge-focus-ring-width: 2px;
@@ -338,8 +338,8 @@
   --badge-background: var(--color-warning);
   --badge-color: var(--color-onbright);
   --badge-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-font-size: 10px;
-  --badge-font-weight: 400;
+  --badge-font-size: 11px;
+  --badge-font-weight: 600;
   --badge-line-height: 1;
   --badge-padding: 4px 10px;
   --badge-radius: 4px;
@@ -358,8 +358,8 @@
   --badge-background: var(--color-green);
   --badge-color: var(--color-background);
   --badge-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-font-size: 10px;
-  --badge-font-weight: 400;
+  --badge-font-size: 11px;
+  --badge-font-weight: 600;
   --badge-line-height: 1;
   --badge-padding: 4px 10px;
   --badge-radius: 4px;
@@ -378,8 +378,8 @@
   --badge-background: var(--color-error);
   --badge-color: var(--color-background);
   --badge-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-font-size: 10px;
-  --badge-font-weight: 400;
+  --badge-font-size: 11px;
+  --badge-font-weight: 600;
   --badge-line-height: 1;
   --badge-padding: 4px 10px;
   --badge-radius: 4px;
@@ -398,8 +398,8 @@
   --badge-background: var(--color-info);
   --badge-color: var(--color-onbright);
   --badge-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-font-size: 10px;
-  --badge-font-weight: 400;
+  --badge-font-size: 11px;
+  --badge-font-weight: 600;
   --badge-line-height: 1;
   --badge-padding: 4px 10px;
   --badge-radius: 4px;
@@ -418,8 +418,8 @@
   --badge-background: var(--color-green);
   --badge-color: var(--color-background);
   --badge-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-font-size: 10px;
-  --badge-font-weight: 400;
+  --badge-font-size: 11px;
+  --badge-font-weight: 600;
   --badge-line-height: 1;
   --badge-padding: 4px 10px;
   --badge-radius: 4px;
@@ -438,8 +438,8 @@
   --badge-background: var(--color-muted-ink);
   --badge-color: var(--color-background);
   --badge-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-font-size: 10px;
-  --badge-font-weight: 400;
+  --badge-font-size: 11px;
+  --badge-font-weight: 600;
   --badge-line-height: 1;
   --badge-padding: 4px 10px;
   --badge-radius: 4px;
@@ -458,8 +458,8 @@
   --badge-background: var(--color-green);
   --badge-color: var(--color-background);
   --badge-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-font-size: 10px;
-  --badge-font-weight: 400;
+  --badge-font-size: 11px;
+  --badge-font-weight: 600;
   --badge-line-height: 1;
   --badge-padding: 4px 10px;
   --badge-radius: 4px;
@@ -478,8 +478,8 @@
   --badge-background: var(--color-border);
   --badge-color: var(--color-muted);
   --badge-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-font-size: 10px;
-  --badge-font-weight: 400;
+  --badge-font-size: 11px;
+  --badge-font-weight: 600;
   --badge-line-height: 1;
   --badge-padding: 4px 10px;
   --badge-radius: 4px;
@@ -498,8 +498,8 @@
   --badge-background: var(--color-green);
   --badge-color: var(--color-background);
   --badge-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-font-size: 10px;
-  --badge-font-weight: 400;
+  --badge-font-size: 11px;
+  --badge-font-weight: 600;
   --badge-line-height: 1;
   --badge-padding: 4px 10px;
   --badge-radius: 4px;
@@ -535,14 +535,14 @@
   --tag-focus-ring-width: 2px;
 }
 :root .tag--ready-to-review {
-  --tag-background: transparent;
+  --tag-background: oklch(45.0184% 0.11727 152.453 / 0.12941);
   --tag-color: var(--color-ink);
   --tag-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --tag-font-size: 10px;
-  --tag-font-weight: 400;
+  --tag-font-size: 11px;
+  --tag-font-weight: 600;
   --tag-line-height: 1.25;
-  --tag-padding: 0 0;
-  --tag-radius: 0;
+  --tag-padding: 2px 6px;
+  --tag-radius: 4px;
   --tag-border: 1px solid transparent;
   --tag-border-top-width: 1px;
   --tag-border-left-width: 1px;
@@ -555,14 +555,14 @@
   --tag-focus-ring-width: 2px;
 }
 :root .tag--not-reviewed {
-  --tag-background: transparent;
+  --tag-background: oklch(51.0686% 0.012472 136.601 / 0.18039);
   --tag-color: var(--color-ink);
   --tag-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --tag-font-size: 10px;
-  --tag-font-weight: 400;
+  --tag-font-size: 11px;
+  --tag-font-weight: 600;
   --tag-line-height: 1.25;
-  --tag-padding: 0 0;
-  --tag-radius: 0;
+  --tag-padding: 2px 6px;
+  --tag-radius: 4px;
   --tag-border: 1px solid transparent;
   --tag-border-top-width: 1px;
   --tag-border-left-width: 1px;
@@ -575,14 +575,14 @@
   --tag-focus-ring-width: 2px;
 }
 :root .tag--reviewed {
-  --tag-background: transparent;
+  --tag-background: oklch(45.0184% 0.11727 152.453 / 0.14902);
   --tag-color: var(--color-ink);
   --tag-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --tag-font-size: 10px;
-  --tag-font-weight: 400;
+  --tag-font-size: 11px;
+  --tag-font-weight: 600;
   --tag-line-height: 1.25;
-  --tag-padding: 0 0;
-  --tag-radius: 0;
+  --tag-padding: 3px 6px;
+  --tag-radius: 4px;
   --tag-border: 1px solid transparent;
   --tag-border-top-width: 1px;
   --tag-border-left-width: 1px;
@@ -595,34 +595,34 @@
   --tag-focus-ring-width: 2px;
 }
 :root .tag--shortlisted {
-  --tag-background: transparent;
-  --tag-color: var(--color-ink);
+  --tag-background: oklch(22.9092% 0.156385 265.58 / 0.07843);
+  --tag-color: var(--color-primary);
   --tag-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --tag-font-size: 10px;
-  --tag-font-weight: 400;
+  --tag-font-size: 11px;
+  --tag-font-weight: 600;
   --tag-line-height: 1.25;
-  --tag-padding: 0 0;
-  --tag-radius: 0;
+  --tag-padding: 2px 6px;
+  --tag-radius: 4px;
   --tag-border: 1px solid transparent;
   --tag-border-top-width: 1px;
   --tag-border-left-width: 1px;
   --tag-border-right-width: 1px;
   --tag-border-bottom-width: 1px;
   --tag-shadow: none;
-  --tag-icon-color: var(--color-green);
+  --tag-icon-color: var(--color-primary);
   --tag-icon-size: 16px;
   --tag-focus-ring-color: currentColor;
   --tag-focus-ring-width: 2px;
 }
 :root .tag--excluded {
-  --tag-background: transparent;
+  --tag-background: oklch(46.096% 0.185013 19.602 / 0.12157);
   --tag-color: var(--color-ink);
   --tag-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --tag-font-size: 10px;
-  --tag-font-weight: 400;
+  --tag-font-size: 11px;
+  --tag-font-weight: 600;
   --tag-line-height: 1.25;
-  --tag-padding: 0 0;
-  --tag-radius: 0;
+  --tag-padding: 2px 6px;
+  --tag-radius: 4px;
   --tag-border: 1px solid transparent;
   --tag-border-top-width: 1px;
   --tag-border-left-width: 1px;
@@ -635,14 +635,14 @@
   --tag-focus-ring-width: 2px;
 }
 :root .tag--needs-attention {
-  --tag-background: transparent;
+  --tag-background: oklch(63.117% 0.141373 43.755 / 0.16863);
   --tag-color: var(--color-ink);
   --tag-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --tag-font-size: 10px;
-  --tag-font-weight: 400;
+  --tag-font-size: 11px;
+  --tag-font-weight: 600;
   --tag-line-height: 1.25;
-  --tag-padding: 0 0;
-  --tag-radius: 0;
+  --tag-padding: 2px 6px;
+  --tag-radius: 4px;
   --tag-border: 1px solid transparent;
   --tag-border-top-width: 1px;
   --tag-border-left-width: 1px;
@@ -655,14 +655,14 @@
   --tag-focus-ring-width: 2px;
 }
 :root .tag--mark-reviewed {
-  --tag-background: transparent;
+  --tag-background: oklch(45.0184% 0.11727 152.453 / 0.1098);
   --tag-color: var(--color-ink);
   --tag-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --tag-font-size: 10px;
-  --tag-font-weight: 400;
+  --tag-font-size: 11px;
+  --tag-font-weight: 600;
   --tag-line-height: 1.25;
-  --tag-padding: 0 0;
-  --tag-radius: 0;
+  --tag-padding: 2px 6px;
+  --tag-radius: 4px;
   --tag-border: 1px solid transparent;
   --tag-border-top-width: 1px;
   --tag-border-left-width: 1px;
@@ -1177,8 +1177,8 @@
   --panel-workspace-panel__header-1-background: var(--color-primary);
   --panel-workspace-panel__header-1-color: var(--color-background);
   --panel-workspace-panel__header-1-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --panel-workspace-panel__header-1-font-size: 10px;
-  --panel-workspace-panel__header-1-font-weight: 400;
+  --panel-workspace-panel__header-1-font-size: 11px;
+  --panel-workspace-panel__header-1-font-weight: 600;
   --panel-workspace-panel__header-1-line-height: 1;
   --panel-workspace-panel__header-1-padding: 4px 10px;
   --panel-workspace-panel__header-1-radius: 4px;
@@ -1188,8 +1188,8 @@
   --panel-workspace-panel__header-1-border-right-width: 0;
   --panel-workspace-panel__header-1-border-bottom-width: 0;
   --panel-workspace-panel__header-1-shadow: none;
-  --panel-workspace-panel__header-1-icon-color: var(--color-background);
-  --panel-workspace-panel__header-1-icon-size: 9px;
+  --panel-workspace-panel__header-1-icon-color: var(--color-success);
+  --panel-workspace-panel__header-1-icon-size: 13px;
   --panel-workspace-panel__header-1-focus-ring-color: currentColor;
   --panel-workspace-panel__header-1-focus-ring-width: 2px;
 
