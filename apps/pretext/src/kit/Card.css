@@ -4,7 +4,7 @@
 .card {
   --card-background: var(--color-surface);
   --card-color: oklch(0% 0 0);
-  --card-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --card-font-family: var(--font-primary);
   --card-font-size: 16px;
   --card-font-weight: 500;
   --card-line-height: 1.3;

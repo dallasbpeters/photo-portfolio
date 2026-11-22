@@ -2,7 +2,7 @@
 .avatar {
   --avatar-background: oklch(55.5133% 0.150077 265.477);
   --avatar-color: oklch(92.4005% 0.012228 96.431);
-  --avatar-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --avatar-font-family: var(--font-primary);
   --avatar-font-size: 17px;
   --avatar-font-weight: 600;
   --avatar-line-height: 1.25;

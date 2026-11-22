@@ -2,7 +2,7 @@
 .accordion {
   --accordion-background: var(--color-background);
   --accordion-color: var(--color-ink);
-  --accordion-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --accordion-font-family: var(--font-primary);
   --accordion-font-size: 16px;
   --accordion-font-weight: 600;
   --accordion-line-height: 1.35;

@@ -2,7 +2,7 @@
 .label {
   --label-background: transparent;
   --label-color: var(--color-muted);
-  --label-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --label-font-family: var(--font-primary);
   --label-font-size: 12px;
   --label-font-weight: 500;
   --label-line-height: 1.25;

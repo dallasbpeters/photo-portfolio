@@ -6,7 +6,7 @@
 .button {
   --button-background: var(--color-primary);
   --button-color: var(--color-background);
-  --button-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --button-font-family: var(--font-primary);
   --button-font-size: 15px;
   --button-font-weight: 500;
   --button-line-height: 1;

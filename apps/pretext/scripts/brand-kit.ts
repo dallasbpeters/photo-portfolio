@@ -13,6 +13,7 @@ const primaryRing =
 // The feed also embeds copies of the primary button in card and panel footers.
 const legacyPrimaryHover =
   /(--(?:button-primary|card-sign-in-to-pretext__footer-1|panel-(?:primary|workspace-panel)__footer-1)-hover-background:) var\(--color-info\);/g;
+const fontFamily = /--[\w-]+-font-family:\s*([^;]+);/g;
 const zeroLength = /(?<![\w.-])0px\b/g;
 
 // The public component export carries stable palette IDs. These are the
@@ -224,6 +225,15 @@ export function brandStyles(sources: string[], fonts: string[]) {
     )
   );
   colors.push(`  --color-primary-ring: ${ring};`);
+  // The face most of the kit's components use, for the app's own text.
+  const faces = new Map<string, number>();
+  for (const [, face] of rules.join("\n").matchAll(fontFamily)) {
+    faces.set(face, (faces.get(face) ?? 0) + 1);
+  }
+  const primary = [...faces].sort((a, b) => b[1] - a[1])[0]?.[0];
+  if (primary) {
+    colors.push(`  --font-primary: ${primary};`);
+  }
   const imports = fonts.map((url) => `@import url(${JSON.stringify(url)});`);
   return [
     "/* Generated from the Pretex[t] brand kit. */",

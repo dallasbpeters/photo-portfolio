@@ -2,7 +2,7 @@
 .tag {
   --tag-background: transparent;
   --tag-color: var(--color-ink);
-  --tag-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --tag-font-family: var(--font-primary);
   --tag-font-size: 14px;
   --tag-font-weight: 500;
   --tag-line-height: 1.25;

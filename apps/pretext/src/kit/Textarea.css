@@ -2,7 +2,7 @@
 .textarea {
   --textarea-background: var(--color-surface);
   --textarea-color: var(--color-ink);
-  --textarea-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --textarea-font-family: var(--font-primary);
   --textarea-font-size: 14px;
   --textarea-font-weight: 500;
   --textarea-line-height: 1.25;
@@ -67,7 +67,7 @@
 
 .textarea-field__message {
   margin: 0;
-  font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-primary);
   font-size: 14px;
   font-weight: 500;
   line-height: 1.25;

@@ -267,7 +267,7 @@
 /* Citation numbers: small, raised, in the accent colour, with room either side. */
 .article-text__cite {
   margin-inline: 0.15em 0.1em;
-  font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-primary);
   font-size: 0.75em;
   font-weight: 600;
   font-variant-numeric: tabular-nums;

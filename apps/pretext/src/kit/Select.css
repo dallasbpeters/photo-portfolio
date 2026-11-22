@@ -4,7 +4,7 @@
 .select__list {
   --select-background: var(--color-background);
   --select-color: var(--color-ink);
-  --select-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --select-font-family: var(--font-primary);
   --select-font-size: 14px;
   --select-font-weight: 500;
   --select-line-height: 1.25;

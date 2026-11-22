@@ -2,7 +2,7 @@
 .tooltip {
   --tooltip-background: oklch(3.0377% 0.021049 264.052);
   --tooltip-color: oklch(98.1359% 0.001064 197.139);
-  --tooltip-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --tooltip-font-family: var(--font-primary);
   --tooltip-font-size: 14px;
   --tooltip-font-weight: 500;
   --tooltip-line-height: 1;

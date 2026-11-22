@@ -2,7 +2,7 @@
 .dialog {
   --dialog-background: var(--color-surface);
   --dialog-color: var(--color-ink);
-  --dialog-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --dialog-font-family: var(--font-primary);
   --dialog-font-size: 16px;
   --dialog-font-weight: 500;
   --dialog-line-height: 1.25;

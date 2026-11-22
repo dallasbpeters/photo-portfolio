@@ -2,7 +2,7 @@
 .text {
   --text-background: transparent;
   --text-color: var(--color-muted);
-  --text-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --text-font-family: var(--font-primary);
   --text-font-size: 16px;
   --text-font-weight: 500;
   --text-line-height: 1.25;

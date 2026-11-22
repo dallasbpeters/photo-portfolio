@@ -4,7 +4,7 @@
 .panel {
   --panel-background: var(--color-surface);
   --panel-color: var(--color-ink);
-  --panel-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --panel-font-family: var(--font-primary);
   --panel-font-size: 23px;
   --panel-font-weight: 400;
   --panel-line-height: 1.25;

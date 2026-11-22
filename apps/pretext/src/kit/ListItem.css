@@ -1,7 +1,7 @@
 /* List item, from the brand kit ("group · List Item"). */
 .list-item {
   --list-item-color: var(--color-ink);
-  --list-item-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --list-item-font-family: var(--font-primary);
   --list-item-font-size: 14px;
   --list-item-font-weight: 400;
   --list-item-line-height: 1.25;

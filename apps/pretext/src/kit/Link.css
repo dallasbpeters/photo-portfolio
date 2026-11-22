@@ -5,7 +5,7 @@
 .link {
   --link-background: transparent;
   --link-color: var(--color-primary);
-  --link-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --link-font-family: var(--font-primary);
   --link-font-size: 16px;
   --link-font-weight: 600;
   --link-line-height: 1.25;

@@ -6,8 +6,7 @@
 .button-group {
   --button-group-background: transparent;
   --button-group-color: var(--color-ink);
-  --button-group-font-family:
-    "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --button-group-font-family: var(--font-primary);
   --button-group-font-size: 14px;
   --button-group-font-weight: 400;
   --button-group-line-height: 1.25;
@@ -48,8 +47,7 @@
 .button-group__item {
   --button-group-item-background: transparent;
   --button-group-item-color: var(--color-ink);
-  --button-group-item-font-family:
-    "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --button-group-item-font-family: var(--font-primary);
   --button-group-item-font-size: 15px;
   --button-group-item-font-weight: 500;
   --button-group-item-line-height: 1.25;

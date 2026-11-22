@@ -2,7 +2,7 @@
 .tabs {
   --tabs-background: transparent;
   --tabs-color: var(--color-ink);
-  --tabs-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --tabs-font-family: var(--font-primary);
   --tabs-font-size: 14px;
   --tabs-font-weight: 500;
   --tabs-line-height: 2.4;

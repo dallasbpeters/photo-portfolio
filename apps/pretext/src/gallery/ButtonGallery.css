@@ -2,7 +2,7 @@
 .button-gallery {
   display: grid;
   gap: 24px;
-  font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-primary);
 }
 
 .button-gallery__title {

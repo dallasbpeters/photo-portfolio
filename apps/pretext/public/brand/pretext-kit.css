@@ -1,4 +1,4 @@
-/* Brand kit revision: 2c2e1b073d7abb82c4168ddceadb6108e0e5fa1bc6a47f53ef6b1f2a96b59819 */
+/* Brand kit revision: f9610ab2c40b9b861a0dd4508cfa1b539353019e1b6bdb755a8f84d8c6115064 */
 /* Generated from the Pretex[t] brand kit. */
 @import url("https://api.fontshare.com/v2/css?f[]=general-sans%40100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900&display=swap");
 @import url("https://fonts.googleapis.com/css?family=Space+Mono:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
@@ -35,12 +35,13 @@
   --kit-neutral: oklch(93.3679% 0.005459 95.103);
   --kit-disabled-border: oklch(86.6006% 0.004082 106.484);
   --color-primary-ring: oklch(from var(--color-primary) l c h / 48%);
+  --font-primary: "General Sans", ui-sans-serif, system-ui, sans-serif;
 }
 :root .button:where(:not([class*="button--"])):hover:not(:disabled) { border-color: var(--button-hover-border-color); }
 :root .button:where(:not([class*="button--"])) {
   --button-background: var(--color-primary);
   --button-color: var(--color-background);
-  --button-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --button-font-family: "Open Sauce Sans", ui-sans-serif, system-ui, sans-serif;
   --button-font-size: 15px;
   --button-font-weight: 500;
   --button-line-height: 1;
@@ -84,7 +85,7 @@
 :root .button--ghost {
   --button-background: oklch(100% 0 0);
   --button-color: var(--color-ink);
-  --button-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --button-font-family: "Open Sauce Sans", ui-sans-serif, system-ui, sans-serif;
   --button-font-size: 15px;
   --button-font-weight: 500;
   --button-line-height: 1.25;
@@ -105,7 +106,7 @@
 :root .button--ghost-dark {
   --button-background: transparent;
   --button-color: var(--color-background);
-  --button-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --button-font-family: "Open Sauce Sans", ui-sans-serif, system-ui, sans-serif;
   --button-font-size: 15px;
   --button-font-weight: 500;
   --button-line-height: 1.25;
@@ -1247,7 +1248,7 @@
 .panel-workspace-panel__footer-1 {
   --panel-workspace-panel__footer-1-background: var(--color-primary);
   --panel-workspace-panel__footer-1-color: var(--color-background);
-  --panel-workspace-panel__footer-1-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --panel-workspace-panel__footer-1-font-family: "Open Sauce Sans", ui-sans-serif, system-ui, sans-serif;
   --panel-workspace-panel__footer-1-font-size: 15px;
   --panel-workspace-panel__footer-1-font-weight: 500;
   --panel-workspace-panel__footer-1-line-height: 1;
@@ -1297,7 +1298,7 @@
 .panel__toggle {
   --panel-workspace-panel__hide-1-background: oklch(100% 0 0);
   --panel-workspace-panel__hide-1-color: var(--color-ink);
-  --panel-workspace-panel__hide-1-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --panel-workspace-panel__hide-1-font-family: "Open Sauce Sans", ui-sans-serif, system-ui, sans-serif;
   --panel-workspace-panel__hide-1-font-size: 15px;
   --panel-workspace-panel__hide-1-font-weight: 500;
   --panel-workspace-panel__hide-1-line-height: 1.25;

@@ -1,8 +1,7 @@
 .table-projects {
   --table-projects-background: var(--color-background);
   --table-projects-color: var(--color-ink);
-  --table-projects-font-family:
-    "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --table-projects-font-family: var(--font-primary);
   --table-projects-font-size: 16px;
   --table-projects-font-weight: 500;
   --table-projects-line-height: 1.25;

@@ -2,7 +2,7 @@
 .toast {
   --toast-background: var(--color-ink);
   --toast-color: var(--color-background);
-  --toast-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --toast-font-family: var(--font-primary);
   --toast-font-size: 16px;
   --toast-font-weight: 500;
   --toast-line-height: 1.1;

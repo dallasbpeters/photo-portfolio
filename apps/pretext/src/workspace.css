@@ -1,3 +1,10 @@
+/* The kit's main face (--font-primary, from api/brand-kit). Zero
+   specificity, so the kit's :root wins in any order; this is only what
+   shows if the kit stylesheet has not loaded. */
+:where(:root) {
+  --font-primary: ui-sans-serif, system-ui, sans-serif;
+}
+
 :root {
   /* One gutter for the workspace: the stage strip, the instructions and the
      three columns all start and end on it. */
@@ -11,7 +18,7 @@
   --panel: var(--color-surface);
   --blue: var(--color-primary);
   --green: var(--color-green);
-  font-family: "General Sans", Arial, sans-serif;
+  font-family: var(--font-primary);
   font-synthesis: none;
   color: var(--ink);
   background: var(--surface);

@@ -2,7 +2,7 @@
 .input {
   --input-background: var(--color-background);
   --input-color: var(--color-ink);
-  --input-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --input-font-family: var(--font-primary);
   --input-font-size: 14px;
   --input-font-weight: 500;
   --input-line-height: 1.25;
@@ -130,7 +130,7 @@
 
 .input-field__message {
   margin: 0;
-  font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-primary);
   font-size: 14px;
   font-weight: 500;
   line-height: 1.25;

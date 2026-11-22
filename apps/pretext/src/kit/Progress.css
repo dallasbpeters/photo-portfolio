@@ -2,7 +2,7 @@
 .progress {
   --progress-background: oklch(75.9419% 0.011504 149.81);
   --progress-color: oklch(34.8133% 0.005695 179.394);
-  --progress-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --progress-font-family: var(--font-primary);
   --progress-font-size: 14px;
   --progress-font-weight: 500;
   --progress-line-height: 1;

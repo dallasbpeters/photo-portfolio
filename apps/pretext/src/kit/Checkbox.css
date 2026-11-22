@@ -2,7 +2,7 @@
 .checkbox {
   --checkbox-background: transparent;
   --checkbox-color: var(--color-ink);
-  --checkbox-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --checkbox-font-family: var(--font-primary);
   --checkbox-font-size: 14px;
   --checkbox-font-weight: 500;
   --checkbox-line-height: 1.25;

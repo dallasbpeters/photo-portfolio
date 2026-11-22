@@ -1,5 +1,5 @@
 .badge {
-  --badge-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --badge-font-family: var(--font-primary);
   --badge-font-size: 14px;
   --badge-line-height: 1;
   --badge-padding: 4px 10px;

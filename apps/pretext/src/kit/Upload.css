@@ -2,7 +2,7 @@
 .upload {
   --upload-background: var(--color-background);
   --upload-color: var(--color-muted);
-  --upload-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --upload-font-family: var(--font-primary);
   --upload-font-size: 14px;
   --upload-font-weight: 500;
   --upload-line-height: 1.25;
