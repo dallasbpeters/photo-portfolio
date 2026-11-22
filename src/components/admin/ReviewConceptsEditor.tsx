@@ -288,6 +288,7 @@ function ConceptCard({
               family={concept.fontFamily}
               fontId={concept.fontId}
               fontRef={concept.fontRef}
+              fontVar={concept.fontVar}
               onChange={(patch) => onChange({ ...concept, ...patch })}
             />
             <ConceptColorField

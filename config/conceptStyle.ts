@@ -125,7 +125,7 @@ function instanceProp(key: ConceptStyleProp): ConceptStyleProp {
 }
 /** One choice each, kept or overridden whole. */
 const LINKED_KEYS = [
-  new Set<ConceptStyleKey>(["fontFamily", "fontId", "fontRef"]),
+  new Set<ConceptStyleKey>(["fontFamily", "fontId", "fontRef", "fontVar"]),
   ...ICON_CHOICES.map((pair) => new Set<ConceptStyleKey>(pair)),
 ];
 const MAX_STYLE_NAME = 60;

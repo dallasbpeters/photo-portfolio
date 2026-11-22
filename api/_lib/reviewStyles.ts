@@ -1,13 +1,22 @@
+import type { BrandKitDoc } from "../../config/brandKit.js";
 import {
   applyConceptStyles,
   applyReviewStyles,
 } from "../../config/conceptStyle.js";
 import { refreshPalettePaints } from "../../config/paletteBinding.js";
+import { refreshTypefaceRefs } from "../../config/typefaceBinding.js";
 import { loadKit } from "./brandKitStore.js";
 import type { getSql } from "./db.js";
 import type { ReviewDto } from "./reviews.js";
 
 type Sql = ReturnType<typeof getSql>;
+
+/** Colours and typefaces as the kit has them now. */
+const refreshFromKit = <T>(value: T, kit: BrandKitDoc | undefined): T =>
+  refreshTypefaceRefs(
+    refreshPalettePaints(value, kit?.palette ?? []),
+    kit?.typefaces ?? []
+  );
 
 /**
  * The review with its brand kit's current component styles applied, so a
@@ -38,12 +47,14 @@ export const withKitStyles = async (
   );
   const screens = await Promise.all(
     doc.screens.map(async (screen) => {
-      const palette = kit?.resolvedDoc.palette ?? [];
       const resolvedScreen = {
         ...screen,
         pins: screen.pins.map((pin) =>
           pin.concepts
-            ? { ...pin, concepts: refreshPalettePaints(pin.concepts, palette) }
+            ? {
+                ...pin,
+                concepts: refreshFromKit(pin.concepts, kit?.resolvedDoc),
+              }
             : pin
         ),
       };
@@ -54,7 +65,7 @@ export const withKitStyles = async (
               ...resolvedScreen,
               pageDesign: {
                 ...page,
-                concept: refreshPalettePaints(page.concept, palette),
+                concept: refreshFromKit(page.concept, kit?.resolvedDoc),
               },
             }
           : resolvedScreen;
@@ -69,10 +80,7 @@ export const withKitStyles = async (
         ...resolvedScreen,
         pageDesign: {
           ...page,
-          concept: refreshPalettePaints(
-            concept,
-            own?.resolvedDoc.palette ?? []
-          ),
+          concept: refreshFromKit(concept, own?.resolvedDoc),
         },
       };
     })
@@ -81,10 +89,7 @@ export const withKitStyles = async (
     ...review,
     doc: {
       ...doc,
-      concepts: refreshPalettePaints(
-        doc.concepts,
-        kit?.resolvedDoc.palette ?? []
-      ),
+      concepts: refreshFromKit(doc.concepts, kit?.resolvedDoc),
       screens,
     },
   };

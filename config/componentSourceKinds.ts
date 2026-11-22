@@ -142,7 +142,7 @@ export const selectMarkup = (
 &__trigger::-webkit-details-marker { display: none; }
 ${focus}
 &__positioner { z-index: 100; }
-&__list { box-sizing: border-box; z-index: 100; min-width: max(100%, 9rem); max-height: 16rem; overflow-y: auto; padding: 4px; background: ${background}; color: ${ink}; border: 1px solid ${line}; border-radius: ${look.radius ?? el.radius}px; box-shadow: 0 8px 24px color-mix(in srgb, #000 16%, transparent); font-family: ${conceptFontStack(el.fontFamily, el.fontRef, el.fontId)}; font-size: ${el.fontSize}px; font-weight: ${el.fontWeight}; }
+&__list { box-sizing: border-box; z-index: 100; min-width: max(100%, 9rem); max-height: 16rem; overflow-y: auto; padding: 4px; background: ${background}; color: ${ink}; border: 1px solid ${line}; border-radius: ${look.radius ?? el.radius}px; box-shadow: 0 8px 24px color-mix(in srgb, #000 16%, transparent); font-family: ${conceptFontStack(el.fontFamily, el.fontRef, el.fontId, el.fontVar)}; font-size: ${el.fontSize}px; font-weight: ${el.fontWeight}; }
 & > &__list { position: absolute; top: calc(100% + 4px); left: 0; }
 &__item { box-sizing: border-box; display: flex; align-items: center; width: 100%; padding: 4px 8px; border: 0; border-radius: 4px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; outline: none; }
 &__item:hover, &__item:focus, &__item[data-highlighted] { background: ${highlight}; color: ${look.highlightColor ?? ink}; }`,

@@ -20,6 +20,7 @@ import { cleanGuidePosts, type GuidePost } from "./guideSocialPosts.js";
 import { cleanKitShaders, type KitShader } from "./kitShaders.js";
 import { PALETTE_ID } from "./paletteBinding.js";
 import { type SiteScan, sanitizeScans, sanitizeWebsites } from "./siteScan.js";
+import { TYPEFACE_ID, typefaceIds } from "./typefaceBinding.js";
 import { sanitizeTypeScale, type TypeScale } from "./typeScale.js";
 
 /** Six-digit hex, the one colour notation this app writes and reads. */
@@ -93,6 +94,8 @@ const typedRef = (name: string): string | null =>
   isFontFamilyName(name) ? `g:${name}` : null;
 
 export interface TypefaceEntry {
+  /** Stable: what components tie their typeface to (typefaceBinding.ts). */
+  id?: string;
   name: string;
   /**
    * Where the face loads from (config/fontRef.ts): a Google family or one in
@@ -416,6 +419,9 @@ export const sanitizeKitDoc = (input: unknown): BrandKitDoc => {
         const e = (entry ?? {}) as Record<string, unknown>;
         const name = clampText(e.name, MAX_KIT_NAME);
         return {
+          ...(typeof e.id === "string" && TYPEFACE_ID.test(e.id)
+            ? { id: e.id }
+            : {}),
           name,
           ref: isFontRef(e.ref) ? e.ref : typedRef(name),
           role: clampText(e.role, MAX_KIT_NAME),
@@ -423,7 +429,10 @@ export const sanitizeKitDoc = (input: unknown): BrandKitDoc => {
         };
       })
       .filter((entry) => entry.name !== "")
-      .slice(0, MAX_TYPEFACES),
+      .slice(0, MAX_TYPEFACES)
+      // Every typeface keeps an id from its first save on: it is what
+      // components tie their face to.
+      .map((entry, i, all) => ({ ...entry, id: typefaceIds(all)[i] })),
     typeScale: sanitizeTypeScale(raw.typeScale),
     voice: clampText(raw.voice, MAX_VOICE),
     websites: sanitizeWebsites(raw.websites),

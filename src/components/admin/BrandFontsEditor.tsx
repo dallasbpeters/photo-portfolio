@@ -16,6 +16,11 @@ import {
   isAdobeKitId,
   parseFontRef,
 } from "../../../config/fontRef.js";
+import {
+  retargetTypeface,
+  typefaceIds,
+  typefaceVar,
+} from "../../../config/typefaceBinding.js";
 import { brandKitsApi } from "../../services/brandKitService";
 import {
   loadAdobeKit,
@@ -258,12 +263,19 @@ function AdobeProject({
 
 function TypefaceRow({
   entry,
+  id,
   onChange,
   onRemove,
+  onReplace,
+  replacing,
 }: {
   entry: TypefaceEntry;
+  /** Its font variable's id: what components tie their face to. */
+  id: string;
   onChange: (next: TypefaceEntry) => void;
   onRemove: () => void;
+  onReplace: () => void;
+  replacing: boolean;
 }) {
   const ref = parseFontRef(entry.ref);
   useEffect(() => {
@@ -288,7 +300,9 @@ function TypefaceRow({
         >
           {entry.name}
         </span>
-        <span className="brand-fonts__meta">{sourceLabel(entry.ref)}</span>
+        <span className="brand-fonts__meta">
+          {sourceLabel(entry.ref)} · {typefaceVar(id)}
+        </span>
       </div>
       <Input
         aria-label="What it is for"
@@ -296,6 +310,15 @@ function TypefaceRow({
         placeholder="headline, body, accent…"
         value={entry.role}
       />
+      <Button
+        aria-pressed={replacing}
+        onClick={onReplace}
+        size="xs"
+        type="button"
+        variant="outline"
+      >
+        Change font
+      </Button>
       <Button
         aria-label={`Remove ${entry.name || "typeface"}`}
         onClick={onRemove}
@@ -324,8 +347,41 @@ export function TypefaceEditor({
     doc.typefaces.map((f) => f.ref).filter((r): r is string => Boolean(r))
   );
   const full = doc.typefaces.length >= MAX_TYPEFACES;
+  const ids = typefaceIds(doc.typefaces);
+  // The typeface whose font the next pick replaces, if one is being changed.
+  const [replacing, setReplacing] = useState<number | null>(null);
+
+  /**
+   * A new face for an existing typeface: it keeps its id and role, and
+   * every component tied to it, or still set in its old face, follows.
+   */
+  const replace = (index: number, entry: TypefaceEntry) => {
+    const old = doc.typefaces[index];
+    const id = ids[index];
+    if (!(old && id && entry.ref)) {
+      return;
+    }
+    onChange({
+      ...doc,
+      componentStyles: retargetTypeface(
+        doc.componentStyles,
+        id,
+        old.ref,
+        entry.ref
+      ),
+      typefaces: doc.typefaces.map((face, i) =>
+        i === index ? { ...entry, id, role: old.role } : face
+      ),
+    });
+    setReplacing(null);
+    toast.success(`${old.name} is now ${entry.name}, wherever it is used`);
+  };
 
   const add = (entry: TypefaceEntry) => {
+    if (replacing !== null) {
+      replace(replacing, entry);
+      return;
+    }
     if (full) {
       toast.error(`${MAX_TYPEFACES} typefaces is the most a kit can hold`);
       return;
@@ -348,6 +404,7 @@ export function TypefaceEditor({
       {doc.typefaces.map((entry, index) => (
         <TypefaceRow
           entry={entry}
+          id={ids[index] ?? ""}
           // biome-ignore lint/suspicious/noArrayIndexKey: a typeface's identity here is the row it occupies
           key={`face-${index}`}
           onChange={(next) =>
@@ -362,6 +419,11 @@ export function TypefaceEditor({
               typefaces: doc.typefaces.filter((_, i) => i !== index),
             })
           }
+          onReplace={() => {
+            setReplacing(replacing === index ? null : index);
+            setAdding((open) => open ?? "google");
+          }}
+          replacing={replacing === index}
         />
       ))}
       {doc.typefaces.length === 0 ? (
@@ -371,10 +433,16 @@ export function TypefaceEditor({
           using this brand.
         </p>
       ) : null}
+      {replacing !== null && doc.typefaces[replacing] ? (
+        <p className="brand-kit__hint">
+          Pick the new font for {doc.typefaces[replacing].name}. Every component
+          using it changes too.
+        </p>
+      ) : null}
       <div className="row row--snug">
         <Button
           aria-pressed={adding === "google"}
-          disabled={full}
+          disabled={full && replacing === null}
           onClick={() => setAdding(adding === "google" ? null : "google")}
           type="button"
           variant="outline"
@@ -384,7 +452,7 @@ export function TypefaceEditor({
         </Button>
         <Button
           aria-pressed={adding === "fontshare"}
-          disabled={full}
+          disabled={full && replacing === null}
           onClick={() => setAdding(adding === "fontshare" ? null : "fontshare")}
           type="button"
           variant="outline"
@@ -394,7 +462,7 @@ export function TypefaceEditor({
         </Button>
         <Button
           aria-pressed={adding === "adobe"}
-          disabled={full}
+          disabled={full && replacing === null}
           onClick={() => setAdding(adding === "adobe" ? null : "adobe")}
           type="button"
           variant="outline"
@@ -404,7 +472,7 @@ export function TypefaceEditor({
         </Button>
         <Button
           aria-pressed={adding === "app"}
-          disabled={full}
+          disabled={full && replacing === null}
           onClick={() => setAdding(adding === "app" ? null : "app")}
           type="button"
           variant="outline"

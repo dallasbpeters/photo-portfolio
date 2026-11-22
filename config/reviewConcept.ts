@@ -52,6 +52,7 @@ import {
   cleanCanvas,
   cleanReviewCanvasComponent,
 } from "./reviewCanvasComponent.js";
+import { TYPEFACE_ID } from "./typefaceBinding.js";
 
 /**
  * Concepts in one whole review, across every note. 8 was too few: a review
@@ -197,6 +198,8 @@ export interface ReviewConceptElement {
   fontId?: string;
   fontRef?: string;
   fontSize: number;
+  /** The kit typeface this face is tied to (typefaceBinding.ts). */
+  fontVar?: string;
   fontWeight: 400 | 500 | 600 | 700;
   fullHeight?: boolean;
   gridPlacement?: GridPlacement;
@@ -212,7 +215,7 @@ export interface ReviewConceptElement {
   headerLineHeight?: number;
   headerTypeface?: Pick<
     ReviewConceptElement,
-    "fontFamily" | "fontId" | "fontRef"
+    "fontFamily" | "fontId" | "fontRef" | "fontVar"
   >;
   /** How it changes under the pointer (see conceptHover.ts). */
   hover?: ConceptHover;
@@ -308,6 +311,7 @@ export const ELEMENT_STYLE_KEYS = [
   "fontFamily",
   "fontId",
   "fontRef",
+  "fontVar",
   "fontSize",
   "fontWeight",
   "lineHeight",
@@ -412,6 +416,8 @@ export interface ReviewConcept {
   fontFamily: "sans" | "serif" | "mono" | "brand" | "app";
   fontId?: string;
   fontRef?: string;
+  /** The kit typeface this face is tied to (typefaceBinding.ts). */
+  fontVar?: string;
   gap: number;
   id: string;
   /** Scroll only: the width in px each card or panel keeps. */
@@ -451,8 +457,12 @@ export const joinCardText = (title: string, body: string): string =>
 const fontSelection = (
   familyValue: unknown,
   refValue: unknown,
-  idValue: unknown
-): Pick<ReviewConceptElement, "fontFamily" | "fontId" | "fontRef"> => {
+  idValue: unknown,
+  varValue?: unknown
+): Pick<
+  ReviewConceptElement,
+  "fontFamily" | "fontId" | "fontRef" | "fontVar"
+> => {
   const requested = FONT_FAMILIES.includes(
     familyValue as (typeof FONT_FAMILIES)[number]
   )
@@ -469,6 +479,12 @@ const fontSelection = (
     fontFamily,
     ...(fontFamily === "app" && id ? { fontId: id } : {}),
     ...(fontFamily === "brand" && ref ? { fontRef: ref } : {}),
+    ...(fontFamily === "brand" &&
+    ref &&
+    typeof varValue === "string" &&
+    TYPEFACE_ID.test(varValue)
+      ? { fontVar: varValue }
+      : {}),
   };
 };
 
@@ -478,7 +494,8 @@ const cleanPanelHeader = (raw: Partial<ReviewConceptElement>) => ({
         headerTypeface: fontSelection(
           raw.headerTypeface.fontFamily,
           raw.headerTypeface.fontRef,
-          raw.headerTypeface.fontId
+          raw.headerTypeface.fontId,
+          raw.headerTypeface.fontVar
         ),
       }
     : {}),
@@ -606,7 +623,12 @@ export const cleanElement = (
   depth = 0
 ): ReviewConceptElement => {
   const raw = (value ?? {}) as Partial<ReviewConceptElement>;
-  const font = fontSelection(raw.fontFamily, raw.fontRef, raw.fontId);
+  const font = fontSelection(
+    raw.fontFamily,
+    raw.fontRef,
+    raw.fontId,
+    raw.fontVar
+  );
   const fontWeight = FONT_WEIGHTS.includes(
     raw.fontWeight as (typeof FONT_WEIGHTS)[number]
   )
@@ -680,7 +702,12 @@ export const cleanConcept = (value: unknown): ReviewConcept => {
       ]
     : cleanElements(raw.elements);
   const steps = cleanSteps(raw.steps, cleanElements, str);
-  const font = fontSelection(raw.fontFamily, raw.fontRef, raw.fontId);
+  const font = fontSelection(
+    raw.fontFamily,
+    raw.fontRef,
+    raw.fontId,
+    raw.fontVar
+  );
   const alignOptions = ["start", "center", "end", "stretch"] as const;
   const align = alignOptions.includes(
     raw.align as (typeof alignOptions)[number]

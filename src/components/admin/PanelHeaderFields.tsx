@@ -37,6 +37,7 @@ export function PanelHeaderFields({
           family={face.fontFamily}
           fontId={face.fontId}
           fontRef={face.fontRef}
+          fontVar={face.fontVar}
           label="Header typeface"
           onChange={(headerTypeface) => onChange({ headerTypeface })}
         />

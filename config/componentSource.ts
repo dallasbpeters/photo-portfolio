@@ -102,7 +102,10 @@ const tokensOf = (el: ReviewConceptElement): [string, string][] => {
   const entries: [string, string | undefined][] = [
     ["background", el.background],
     ["color", el.color],
-    ["font-family", conceptFontStack(el.fontFamily, el.fontRef, el.fontId)],
+    [
+      "font-family",
+      conceptFontStack(el.fontFamily, el.fontRef, el.fontId, el.fontVar),
+    ],
     ["font-size", px(el.fontSize)],
     ["font-weight", String(el.fontWeight)],
     ["line-height", String(el.lineHeight)],
@@ -123,7 +126,8 @@ const tokensOf = (el: ReviewConceptElement): [string, string][] => {
         conceptFontStack(
           el.headerTypeface.fontFamily,
           el.headerTypeface.fontRef,
-          el.headerTypeface.fontId
+          el.headerTypeface.fontId,
+          el.headerTypeface.fontVar
         ),
     ],
     ["header-font-size", px(el.headerFontSize)],

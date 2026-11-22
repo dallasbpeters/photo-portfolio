@@ -4,6 +4,7 @@ import type { ConceptStyle } from "../../../config/conceptStyle.js";
 import { styleFacts, styleTitle } from "../../../config/conceptStyleFacts.js";
 import type { KitShader } from "../../../config/kitShaders.js";
 import { refreshPalettePaints } from "../../../config/paletteBinding.js";
+import { refreshTypefaceRefs } from "../../../config/typefaceBinding.js";
 import { KitShaderPreview } from "../../boards/brand/KitShaderPreview";
 import { ReviewConceptElementView } from "../review/ReviewConceptElementView";
 import "../admin/ReviewConceptsEditor.css";
@@ -29,7 +30,12 @@ function GuideComponent({
         <ReviewConceptElementView element={styleSample(style, doc)} />
       </div>
       <dl className="guide-component__facts">
-        {styleFacts(refreshPalettePaints(style, doc.palette)).map((fact) => (
+        {styleFacts(
+          refreshTypefaceRefs(
+            refreshPalettePaints(style, doc.palette),
+            doc.typefaces
+          )
+        ).map((fact) => (
           <div key={fact.label}>
             <dt>{fact.label}</dt>
             <dd>

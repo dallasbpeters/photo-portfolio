@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import useSWR from "swr";
-import type { BrandKitDoc } from "../../../config/brandKit.js";
+import type { BrandKitDoc, TypefaceEntry } from "../../../config/brandKit.js";
 import { fontRefId, parseFontRef } from "../../../config/fontRef.js";
 import { FONT_CHOICES, type FontId } from "../../../config/theme.js";
+import { typefaceIds } from "../../../config/typefaceBinding.js";
 import { brandKitsApi } from "../../services/brandKitService";
 import { loadFont } from "../../theme/fonts";
 import {
@@ -53,6 +54,7 @@ export function ConceptFontField({
   family,
   fontId,
   fontRef,
+  fontVar,
   label = "Typeface",
   onChange,
 }: {
@@ -60,6 +62,8 @@ export function ConceptFontField({
   family: string;
   fontId?: string;
   fontRef?: string;
+  /** The kit typeface it is tied to, when it is (typefaceBinding.ts). */
+  fontVar?: string;
   label?: string;
   onChange: (patch: ReturnType<typeof conceptFontPatch>) => void;
 }) {
@@ -105,7 +109,10 @@ export function ConceptFontField({
       .filter((font) => font.family.toLowerCase().includes(needle))
       .slice(0, GOOGLE_RESULTS);
   }, [fontshareFonts, query]);
-  const selection = conceptFontSelection(family, fontRef, fontId);
+  const selection =
+    family === "brand" && fontVar
+      ? `kit|${fontVar}`
+      : conceptFontSelection(family, fontRef, fontId);
   const currentRef = parseFontRef(fontRef);
 
   useEffect(() => {
@@ -130,7 +137,19 @@ export function ConceptFontField({
   }, [fontshareMatches]);
 
   const choose = (value: string) => {
-    const patch = conceptFontPatch(value);
+    // A kit typeface ties the face to it: changing that typeface in the kit
+    // changes this too.
+    const tied = value.startsWith("kit|")
+      ? kitFaces.find((face) => face.id === value.slice("kit|".length))
+      : undefined;
+    const patch = tied?.ref
+      ? {
+          fontFamily: "brand" as const,
+          fontId: undefined,
+          fontRef: tied.ref,
+          fontVar: tied.id,
+        }
+      : conceptFontPatch(value);
     if (patch.fontRef) {
       loadFontRef(patch.fontRef);
     }
@@ -145,7 +164,11 @@ export function ConceptFontField({
     []
   );
   const kitFaces = useMemo(() => {
-    const faces = (brandDoc?.typefaces ?? []).filter((face) => face.ref);
+    const own = brandDoc?.typefaces ?? [];
+    const ids = typefaceIds(own);
+    const faces: (TypefaceEntry & { id?: string })[] = own
+      .map((face, i) => ({ ...face, id: ids[i] }))
+      .filter((face) => face.ref);
     for (const font of adobeFonts ?? []) {
       if (!adobeKitId) {
         continue;
@@ -168,7 +191,9 @@ export function ConceptFontField({
   }, [adobeFonts, adobeKitId, brandDoc?.typefaces]);
   let selectedIsListed = true;
   if (family === "brand") {
-    selectedIsListed = kitFaces.some((face) => face.ref === fontRef);
+    selectedIsListed = kitFaces.some((face) =>
+      fontVar ? face.id === fontVar : face.ref === fontRef
+    );
   } else if (family === "app") {
     selectedIsListed = appFonts.some((font) => font.id === fontId);
   }
@@ -200,7 +225,7 @@ export function ConceptFontField({
             label: "Brand kit",
             options: kitFaces.map((face) => ({
               label: face.role ? `${face.name} · ${face.role}` : face.name,
-              value: `brand|${face.ref}`,
+              value: face.id ? `kit|${face.id}` : `brand|${face.ref}`,
             })),
           },
         ]

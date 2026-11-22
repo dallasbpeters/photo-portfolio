@@ -14,6 +14,8 @@ const primaryRing =
 const legacyPrimaryHover =
   /(--(?:button-primary|card-sign-in-to-pretext__footer-1|panel-(?:primary|workspace-panel)__footer-1)-hover-background:) var\(--color-info\);/g;
 const fontFamily = /--[\w-]+-font-family:\s*([^;]+);/g;
+// A kit typeface variable with its stack as fallback (config/typefaceBinding.ts).
+const fontToken = /var\(\s*--kit-font-([\w-]+),\s*([^()]+?)\s*\)/g;
 const zeroLength = /(?<![\w.-])0px\b/g;
 
 // The public component export carries stable palette IDs. These are the
@@ -157,11 +159,17 @@ export function brandStyles(sources: string[], fonts: string[]) {
   const rules: string[] = [];
   let ring = "oklch(from var(--color-primary) l c h / 48%)";
   for (const source of sources) {
-    const bound = source.replace(token, (_match, id: string, value: string) => {
-      const key = `--color-${paletteNames[id] ?? id}`;
-      palette.set(key, oklchPaints(value));
-      return `var(${key})`;
-    });
+    const bound = source
+      .replace(fontToken, (_match, id: string, stack: string) => {
+        const key = `--font-${id}`;
+        palette.set(key, stack);
+        return `var(${key})`;
+      })
+      .replace(token, (_match, id: string, value: string) => {
+        const key = `--color-${paletteNames[id] ?? id}`;
+        palette.set(key, oklchPaints(value));
+        return `var(${key})`;
+      });
     let css = oklchPaints(bound)
       .replace(zeroLength, "0")
       .replace(
@@ -216,13 +224,15 @@ export function brandStyles(sources: string[], fonts: string[]) {
     rules.push(`${selector} {\n${properties.join("\n")}\n}`);
   }
   const colors = Array.from(palette, ([key, value]) => `  ${key}: ${value};`);
+  // Only colours go to --kit-*; fonts have their own --font-* names.
   // The kit's own values under a second name, which the dark theme leaves
   // alone, for the parts that stay light in both themes (the top bar).
   colors.push(
-    ...Array.from(
-      palette,
-      ([key, value]) => `  ${key.replace("--color-", "--kit-")}: ${value};`
-    )
+    ...Array.from(palette)
+      .filter(([key]) => key.startsWith("--color-"))
+      .map(
+        ([key, value]) => `  ${key.replace("--color-", "--kit-")}: ${value};`
+      )
   );
   colors.push(`  --color-primary-ring: ${ring};`);
   // The face most of the kit's components use, for the app's own text.

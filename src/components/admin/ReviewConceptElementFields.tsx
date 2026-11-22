@@ -676,6 +676,7 @@ export function ReviewConceptElementFields({
                   family={element.fontFamily}
                   fontId={element.fontId}
                   fontRef={element.fontRef}
+                  fontVar={element.fontVar}
                   label="Typeface"
                   onChange={onChange}
                 />

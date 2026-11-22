@@ -1,4 +1,4 @@
-/* Brand kit revision: f9610ab2c40b9b861a0dd4508cfa1b539353019e1b6bdb755a8f84d8c6115064 */
+/* Brand kit revision: d72286964994d0de4755d676d7ae2172cb4acac15a6be67c87a9f1af73e30068 */
 /* Generated from the Pretex[t] brand kit. */
 @import url("https://api.fontshare.com/v2/css?f[]=general-sans%40100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900&display=swap");
 @import url("https://fonts.googleapis.com/css?family=Space+Mono:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
@@ -127,7 +127,7 @@
 :root .button--secondary {
   --button-background: var(--color-mint);
   --button-color: var(--color-ink);
-  --button-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --button-font-family: "Open Sauce Sans", ui-sans-serif, system-ui, sans-serif;
   --button-font-size: 15px;
   --button-font-weight: 500;
   --button-line-height: 1.25;
@@ -148,7 +148,7 @@
 :root .button--no-border {
   --button-background: transparent;
   --button-color: var(--color-primary);
-  --button-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --button-font-family: "Open Sauce Sans", ui-sans-serif, system-ui, sans-serif;
   --button-font-size: 15px;
   --button-font-weight: 600;
   --button-line-height: 1;
@@ -168,7 +168,7 @@
 :root .button--no-border-danger {
   --button-background: transparent;
   --button-color: var(--color-error);
-  --button-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --button-font-family: "Open Sauce Sans", ui-sans-serif, system-ui, sans-serif;
   --button-font-size: 15px;
   --button-font-weight: 600;
   --button-line-height: 1.25;
@@ -188,7 +188,7 @@
 :root .button--danger {
   --button-background: var(--color-error);
   --button-color: var(--color-background);
-  --button-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --button-font-family: "Open Sauce Sans", ui-sans-serif, system-ui, sans-serif;
   --button-font-size: 15px;
   --button-font-weight: 600;
   --button-line-height: 1.25;
@@ -209,7 +209,7 @@
 :root .button--no-border-text {
   --button-background: transparent;
   --button-color: var(--color-ink);
-  --button-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --button-font-family: "Open Sauce Sans", ui-sans-serif, system-ui, sans-serif;
   --button-font-size: 15px;
   --button-font-weight: 600;
   --button-line-height: 1.25;
@@ -714,7 +714,7 @@
 :root .card--no-border {
   --card-background: transparent;
   --card-color: var(--color-ink);
-  --card-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --card-font-family: "Open Sauce Sans", ui-sans-serif, system-ui, sans-serif;
   --card-font-size: 16px;
   --card-font-weight: 500;
   --card-line-height: 1.25;
@@ -1607,7 +1607,7 @@
 .list-item__label {
   --group-list-item__item-1-background: transparent;
   --group-list-item__item-1-color: var(--color-primary);
-  --group-list-item__item-1-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --group-list-item__item-1-font-family: "Open Sauce Sans", ui-sans-serif, system-ui, sans-serif;
   --group-list-item__item-1-font-size: 14px;
   --group-list-item__item-1-font-weight: 600;
   --group-list-item__item-1-line-height: 1;
@@ -1657,7 +1657,7 @@
 .list-item__text {
   --group-list-item__item-2-background: transparent;
   --group-list-item__item-2-color: var(--color-muted-ink);
-  --group-list-item__item-2-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --group-list-item__item-2-font-family: "Open Sauce Sans", ui-sans-serif, system-ui, sans-serif;
   --group-list-item__item-2-font-size: 14px;
   --group-list-item__item-2-font-weight: 500;
   --group-list-item__item-2-line-height: 1.25;
@@ -1818,7 +1818,7 @@
 :root .text--lead {
   --text-background: transparent;
   --text-color: var(--color-ink);
-  --text-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --text-font-family: "Open Sauce Sans", ui-sans-serif, system-ui, sans-serif;
   --text-font-size: 18px;
   --text-font-weight: 500;
   --text-line-height: 1.25;
@@ -1836,7 +1836,7 @@
 :root .text--section-heading {
   --text-background: transparent;
   --text-color: var(--color-ink);
-  --text-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --text-font-family: "Open Sauce Sans", ui-sans-serif, system-ui, sans-serif;
   --text-font-size: 18px;
   --text-font-weight: 600;
   --text-line-height: 1.25;
@@ -1854,7 +1854,7 @@
 :root .text--body {
   --text-background: transparent;
   --text-color: var(--color-muted);
-  --text-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --text-font-family: "Open Sauce Sans", ui-sans-serif, system-ui, sans-serif;
   --text-font-size: 16px;
   --text-font-weight: 500;
   --text-line-height: 1.25;
@@ -1890,7 +1890,7 @@
 :root .text--small {
   --text-background: transparent;
   --text-color: var(--color-muted-ink);
-  --text-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --text-font-family: "Open Sauce Sans", ui-sans-serif, system-ui, sans-serif;
   --text-font-size: 14px;
   --text-font-weight: 500;
   --text-line-height: 1.25;
@@ -1908,7 +1908,7 @@
 :root .text--label {
   --text-background: transparent;
   --text-color: var(--color-muted-ink);
-  --text-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --text-font-family: "Open Sauce Sans", ui-sans-serif, system-ui, sans-serif;
   --text-font-size: 14px;
   --text-font-weight: 500;
   --text-line-height: 1;
@@ -1944,7 +1944,7 @@
 :root .label {
   --label-background: transparent;
   --label-color: var(--color-muted);
-  --label-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --label-font-family: "Open Sauce Sans", ui-sans-serif, system-ui, sans-serif;
   --label-font-size: 12px;
   --label-font-weight: 500;
   --label-line-height: 1.25;

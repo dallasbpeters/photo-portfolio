@@ -203,13 +203,13 @@ describe("review fixes", () => {
     expect(style?.look).toMatchObject({ iconColor: "#ff0000", iconSize: 40 });
   });
 
-  it("marks a typeface change as all three font settings", () => {
+  it("marks a typeface change as all four font settings", () => {
     const linked = applyConceptStyle(button({ styleId: "primary" }), [primary]);
     const { overrides } = withOverrides(linked, {
       fontFamily: "brand",
       fontRef: "g:Inter",
     });
-    expect(overrides).toEqual(["fontFamily", "fontId", "fontRef"]);
+    expect(overrides).toEqual(["fontFamily", "fontId", "fontRef", "fontVar"]);
   });
 
   it("styles an older table that only has column names", () => {

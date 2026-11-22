@@ -24,14 +24,16 @@ export const conceptFontSelection = (
   return family;
 };
 
+/** A choice from the font menu; a kit typeface's tie is set by the caller. */
 export const conceptFontPatch = (
   value: string
-): Pick<ReviewConcept, "fontFamily" | "fontRef" | "fontId"> => {
+): Pick<ReviewConcept, "fontFamily" | "fontRef" | "fontId" | "fontVar"> => {
   if (value.startsWith("brand|")) {
     return {
       fontFamily: "brand",
       fontId: undefined,
       fontRef: value.slice("brand|".length),
+      fontVar: undefined,
     };
   }
   if (value.startsWith("app|")) {
@@ -39,12 +41,14 @@ export const conceptFontPatch = (
       fontFamily: "app",
       fontId: value.slice("app|".length),
       fontRef: undefined,
+      fontVar: undefined,
     };
   }
   return {
     fontFamily: value as ReviewConcept["fontFamily"],
     fontId: undefined,
     fontRef: undefined,
+    fontVar: undefined,
   };
 };
 

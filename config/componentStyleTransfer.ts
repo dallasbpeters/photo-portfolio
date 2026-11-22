@@ -31,6 +31,7 @@ const SHARED_KEYS = new Set<string>([
   "fontFamily",
   "fontId",
   "fontRef",
+  "fontVar",
   "fontSize",
   "fontWeight",
   "lineHeight",

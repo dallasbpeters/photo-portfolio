@@ -1,5 +1,6 @@
 import { fontRefStack, parseFontRef } from "./fontRef.js";
 import { findFont } from "./theme.js";
+import { typefaceToken } from "./typefaceBinding.js";
 
 /**
  * The CSS font stack for a concept's or element's typeface choice, in one
@@ -19,14 +20,18 @@ const STACKS = {
 export const conceptFontStack = (
   family: string,
   fontRef?: string,
-  fontId?: string
+  fontId?: string,
+  /** A kit typeface it is tied to: the stack reads through its variable. */
+  fontVar?: string
 ): string => {
   if (family === "app" && fontId) {
     return findFont(fontId)?.stack ?? STACKS.sans;
   }
   const ref = family === "brand" && fontRef ? parseFontRef(fontRef) : null;
   if (ref) {
-    return fontRefStack(ref);
+    return fontVar
+      ? typefaceToken(fontVar, fontRefStack(ref))
+      : fontRefStack(ref);
   }
   return STACKS[family as keyof typeof STACKS] ?? STACKS.sans;
 };

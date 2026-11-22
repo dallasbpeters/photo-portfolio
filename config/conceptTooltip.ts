@@ -1,6 +1,7 @@
 import { type ConceptShadow, cleanShadow } from "./conceptShadow.js";
 import { bounded, cleanColor, str } from "./conceptValues.js";
 import { isFontRef } from "./fontRef.js";
+import { TYPEFACE_ID } from "./typefaceBinding.js";
 
 export const TOOLTIP_SIDES = ["top", "right", "bottom", "left"] as const;
 export type TooltipSide = (typeof TOOLTIP_SIDES)[number];
@@ -16,6 +17,7 @@ export interface ConceptTooltip {
     fontFamily: "sans" | "serif" | "mono" | "brand" | "app";
     fontId?: string;
     fontRef?: string;
+    fontVar?: string;
     fontSize: number;
     fontWeight: number;
     lineHeight: number;
@@ -59,7 +61,13 @@ export const cleanTooltip = (value: unknown): ConceptTooltip | undefined => {
         : {}),
       fontFamily: fontFamily ?? "sans",
       ...(fontFamily === "brand" && isFontRef(look.fontRef)
-        ? { fontRef: look.fontRef }
+        ? {
+            fontRef: look.fontRef,
+            ...(typeof look.fontVar === "string" &&
+            TYPEFACE_ID.test(look.fontVar)
+              ? { fontVar: look.fontVar }
+              : {}),
+          }
         : {}),
       ...(fontFamily === "app" &&
       typeof look.fontId === "string" &&

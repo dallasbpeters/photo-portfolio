@@ -24,6 +24,7 @@ import type {
   ReviewConceptElementKind,
 } from "./reviewConcept.js";
 import { joinCardText } from "./reviewConcept.js";
+import { refreshTypefaceRefs } from "./typefaceBinding.js";
 
 /**
  * Where new concept elements start: each kind's sample content and the look
@@ -398,7 +399,10 @@ const buildStyleSample = (
 };
 
 export const styleSample = (style: ConceptStyle, brand: BrandKitDoc) =>
-  refreshPalettePaints(
-    styleElement(buildStyleSample(style, brand), brand.componentStyles),
-    brand.palette
+  refreshTypefaceRefs(
+    refreshPalettePaints(
+      styleElement(buildStyleSample(style, brand), brand.componentStyles),
+      brand.palette
+    ),
+    brand.typefaces
   );
