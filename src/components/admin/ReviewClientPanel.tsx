@@ -32,7 +32,15 @@ export function ReviewClientPanel({
       const saved = await reviewsApi.update(review.slug, { password: next });
       onChange({ hasPassword: saved.hasPassword });
       setPassword("");
-      toast.success(next ? "Password set" : "Password taken off");
+      if (saved.appPasswordSync === "failed") {
+        toast.warning(
+          "Password set on the review. The app's sign-in password did not change."
+        );
+      } else if (saved.appPasswordSync === "synced") {
+        toast.success("Password set on the review and the app sign-in");
+      } else {
+        toast.success(next ? "Password set" : "Password taken off");
+      }
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Couldn't save the password"

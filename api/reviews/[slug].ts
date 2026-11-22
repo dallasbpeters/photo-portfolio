@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { MAX_CLIENT_NAME } from "../../config/proposal.js";
 import { MAX_REVIEW_TITLE, sanitizeReviewDoc } from "../../config/review.js";
+import { reviewAppOf } from "../../config/reviewApp.js";
 import { getBearerUser } from "../_lib/auth.js";
 import { handleCors } from "../_lib/cors.js";
 import { getSql } from "../_lib/db.js";
@@ -16,6 +17,7 @@ import {
   passwordMatches,
   passwordProblem,
 } from "../_lib/reviewAccess.js";
+import { syncAppPassword } from "../_lib/reviewAppSync.js";
 import { signDoc, storeDoc } from "../_lib/reviewImages.js";
 import { withKitStyles } from "../_lib/reviewStyles.js";
 import {
@@ -25,6 +27,7 @@ import {
   type ReviewRow,
   rowToReviewDto,
 } from "../_lib/reviews.js";
+import { getSite } from "../_lib/site.js";
 
 /**
  * One review, by address: public once published, a draft only while signed
@@ -181,9 +184,20 @@ const save = async (
     WHERE id = ${row.id}
   `;
   const fresh = await loadBySlug(sql, patch.slug);
-  return res
-    .status(200)
-    .json(fresh ? await signDoc(rowToReviewDto(fresh)) : null);
+  if (!fresh) {
+    return res.status(200).json(null);
+  }
+  const dto = rowToReviewDto(fresh);
+  // A new password also goes to the demo app the review shows, so the
+  // reviewer signs in there with the one their email gave them.
+  const appPasswordSync =
+    typeof body.password === "string" && body.password
+      ? await syncAppPassword(reviewAppOf(dto, getSite().key), body.password)
+      : undefined;
+  return res.status(200).json({
+    ...(await signDoc(dto)),
+    ...(appPasswordSync ? { appPasswordSync } : {}),
+  });
 };
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {

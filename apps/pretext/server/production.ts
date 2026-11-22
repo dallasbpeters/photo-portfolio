@@ -32,3 +32,17 @@ export function productionAuth() {
   );
   return { auth, database };
 }
+
+/** Sets each account's password; returns how many accounts changed. */
+export async function setPasswords(
+  { auth, database }: ReturnType<typeof productionAuth>,
+  emails: readonly string[],
+  password: string
+) {
+  const hash = await (await auth.$context).password.hash(password);
+  const result = await database.query(
+    `UPDATE account SET password = $1 WHERE "providerId" = 'credential' AND "userId" IN (SELECT id FROM "user" WHERE email = ANY($2))`,
+    [hash, emails]
+  );
+  return result.rowCount ?? 0;
+}

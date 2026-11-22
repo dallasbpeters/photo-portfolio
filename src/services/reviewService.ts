@@ -43,6 +43,11 @@ export type ReviewRecord = Omit<ReviewSummary, "boardId" | "counts"> & {
   feedback: ReviewFeedback[];
   /** Whether a password guards it; the password itself never comes back. */
   hasPassword: boolean;
+  /**
+   * After a password save: whether the review's demo app took the same
+   * password. Absent when the review shows no app that syncs.
+   */
+  appPasswordSync?: "synced" | "failed";
 };
 
 /** A review behind a password this browser doesn't hold the pass for. */
