@@ -51,10 +51,15 @@ const clean = (source) => {
   const [, width, height] = box;
   svg = svg.replace(OPEN_TAG, (tag) =>
     tag
-      .replace(/\s+(?:width|height|role|aria-labelledby)="[^"]*"/g, "")
+      .replace(
+        /\s+(?:width|height|role|aria-labelledby|xmlns|xmlns:xlink)="[^"]*"/g,
+        ""
+      )
       .replace(
         "<svg",
-        `<svg width="${width}" height="${height}" role="img" aria-labelledby="title"`
+        // xmlns is required: without it a browser won't draw the file as an
+        // image, and some exports leave it out.
+        `<svg xmlns="http://www.w3.org/2000/svg"${svg.includes("xlink:") ? ' xmlns:xlink="http://www.w3.org/1999/xlink"' : ""} width="${width}" height="${height}" role="img" aria-labelledby="title"`
       )
   );
   svg = svg.replace(
