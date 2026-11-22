@@ -141,11 +141,16 @@
   padding-block-end: 3px;
 }
 
+/* The result in one container: its title, its data, then its actions, so
+   nothing in it reads as belonging to the findings around it. */
 .result-article {
   box-sizing: border-box;
   display: grid;
   gap: 1rem;
   padding: 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
 }
 
 .result-article__header {

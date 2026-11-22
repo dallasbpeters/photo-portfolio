@@ -1,4 +1,4 @@
-/* Brand kit revision: 810a9791d146fcfe84b6f92513d211f5e6fdfade12522749eb1feee55a1c13de */
+/* Brand kit revision: 2d98188f8278541cc0760d40b0bd1e34cacfc175b7a7d88f01a6e368de1c84ad */
 /* Generated from the Pretex[t] brand kit. */
 @import url("https://fonts.googleapis.com/css?family=Geist:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 @import url("https://api.fontshare.com/v2/css?f[]=general-sans%40100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900&display=swap");
@@ -10,34 +10,34 @@
   --color-background: oklch(97.9827% 0.00452 78.298);
   --color-muted: oklch(30.6143% 0.012658 140.468);
   --color-ink: oklch(10.0082% 0.01201 144.613);
-  --color-muted-ink: oklch(51.0686% 0.012472 136.601);
+  --color-surface: oklch(98.8783% 0.00451 78.298);
+  --color-border: oklch(91.0459% 0.004603 78.297);
+  --color-field: oklch(95.5567% 0.005749 84.566);
   --color-mint: oklch(66.1062% 0.126201 173.617);
   --color-success: oklch(63.1793% 0.140802 160.945);
   --color-error: oklch(46.096% 0.185013 19.602);
   --color-green: oklch(45.0184% 0.11727 152.453);
-  --color-surface: oklch(98.8783% 0.00451 78.298);
-  --color-border: oklch(91.0459% 0.004603 78.297);
+  --color-muted-ink: oklch(51.0686% 0.012472 136.601);
+  --color-onbright: oklch(10.0082% 0.01201 144.613);
   --color-warning: oklch(63.117% 0.141373 43.755);
   --color-info: oklch(63.0873% 0.140618 244.907);
-  --color-disabled-border: oklch(86.6006% 0.004082 106.484);
   --color-neutral: oklch(93.3679% 0.005459 95.103);
-  --color-field: oklch(95.5567% 0.005749 84.566);
   --kit-primary: oklch(22.9092% 0.156385 265.58);
   --kit-background: oklch(97.9827% 0.00452 78.298);
   --kit-muted: oklch(30.6143% 0.012658 140.468);
   --kit-ink: oklch(10.0082% 0.01201 144.613);
-  --kit-muted-ink: oklch(51.0686% 0.012472 136.601);
+  --kit-surface: oklch(98.8783% 0.00451 78.298);
+  --kit-border: oklch(91.0459% 0.004603 78.297);
+  --kit-field: oklch(95.5567% 0.005749 84.566);
   --kit-mint: oklch(66.1062% 0.126201 173.617);
   --kit-success: oklch(63.1793% 0.140802 160.945);
   --kit-error: oklch(46.096% 0.185013 19.602);
   --kit-green: oklch(45.0184% 0.11727 152.453);
-  --kit-surface: oklch(98.8783% 0.00451 78.298);
-  --kit-border: oklch(91.0459% 0.004603 78.297);
+  --kit-muted-ink: oklch(51.0686% 0.012472 136.601);
+  --kit-onbright: oklch(10.0082% 0.01201 144.613);
   --kit-warning: oklch(63.117% 0.141373 43.755);
   --kit-info: oklch(63.0873% 0.140618 244.907);
-  --kit-disabled-border: oklch(86.6006% 0.004082 106.484);
   --kit-neutral: oklch(93.3679% 0.005459 95.103);
-  --kit-field: oklch(95.5567% 0.005749 84.566);
   --color-primary-ring: oklch(from var(--color-primary) l c h / 48%);
   --font-primary: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --control-font-size: 13px;
@@ -92,7 +92,7 @@
   --button-focus-ring-width: 2px;
 }
 :root .button--ghost {
-  --button-background: oklch(100% 0 0);
+  --button-background: var(--color-surface);
   --button-color: var(--color-ink);
   --button-font-family: var(--font-f1dkruyp);
   --button-font-size: 13px;
@@ -100,7 +100,7 @@
   --button-line-height: 1.25;
   --button-padding: 12px 16px;
   --button-radius: 8px;
-  --button-border: 1px solid oklch(82.3659% 0.002986 84.561);
+  --button-border: 1px solid var(--color-border);
   --button-border-top-width: 1px;
   --button-border-left-width: 1px;
   --button-border-right-width: 1px;
@@ -108,7 +108,7 @@
   --button-shadow: 0 0 0 3px color-mix(in oklch, oklch(0% 0 0) 7%, transparent);
   --button-icon-color: var(--color-ink);
   --button-icon-size: 17px;
-  --button-hover-background: oklch(95.2131% 0 0);
+  --button-hover-background: var(--color-field);
   --button-focus-ring-color: currentColor;
   --button-focus-ring-width: 2px;
 }
@@ -121,7 +121,7 @@
   --button-line-height: 1.25;
   --button-padding: 12px 16px;
   --button-radius: 8px;
-  --button-border: 1px solid var(--color-muted-ink);
+  --button-border: 1px solid var(--color-border);
   --button-border-top-width: 1px;
   --button-border-left-width: 1px;
   --button-border-right-width: 1px;
@@ -129,7 +129,7 @@
   --button-shadow: 0 0 0 3px color-mix(in oklch, var(--color-background) 7%, transparent);
   --button-icon-color: var(--color-background);
   --button-icon-size: 17px;
-  --button-hover-background: oklch(95.2131% 0 0);
+  --button-hover-background: var(--color-field);
   --button-focus-ring-color: currentColor;
   --button-focus-ring-width: 2px;
 }
@@ -211,7 +211,7 @@
   --button-shadow: 0 0 0 2px color-mix(in oklch, var(--color-error) 18%, transparent);
   --button-icon-color: var(--color-background);
   --button-icon-size: 17px;
-  --button-hover-background: oklch(95.2131% 0 0);
+  --button-hover-background: var(--color-field);
   --button-focus-ring-color: var(--color-error);
   --button-focus-ring-width: 2px;
 }
@@ -237,7 +237,7 @@
 }
 :root .button--positive {
   --button-background: var(--color-green);
-  --button-color: oklch(98.1359% 0.001064 197.139);
+  --button-color: var(--color-background);
   --button-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --button-font-size: 13px;
   --button-font-weight: 500;
@@ -265,7 +265,7 @@
   --button-group-line-height: 1.25;
   --button-group-padding: 0 0;
   --button-group-radius: 6px;
-  --button-group-border: 1px solid oklch(68.1818% 0.001846 145.555);
+  --button-group-border: 1px solid var(--color-border);
   --button-group-border-top-width: 1px;
   --button-group-border-left-width: 1px;
   --button-group-border-right-width: 1px;
@@ -316,7 +316,7 @@
 }
 :root .badge--ai {
   --badge-background: var(--color-mint);
-  --badge-color: var(--color-ink);
+  --badge-color: var(--color-onbright);
   --badge-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --badge-font-size: 10px;
   --badge-font-weight: 400;
@@ -329,14 +329,14 @@
   --badge-border-right-width: 0;
   --badge-border-bottom-width: 0;
   --badge-shadow: none;
-  --badge-icon-color: var(--color-ink);
+  --badge-icon-color: var(--color-onbright);
   --badge-icon-size: 13px;
   --badge-focus-ring-color: currentColor;
   --badge-focus-ring-width: 2px;
 }
 :root .badge--warning {
   --badge-background: var(--color-warning);
-  --badge-color: var(--color-ink);
+  --badge-color: var(--color-onbright);
   --badge-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --badge-font-size: 10px;
   --badge-font-weight: 400;
@@ -349,7 +349,7 @@
   --badge-border-right-width: 0;
   --badge-border-bottom-width: 0;
   --badge-shadow: none;
-  --badge-icon-color: var(--color-ink);
+  --badge-icon-color: var(--color-onbright);
   --badge-icon-size: 13px;
   --badge-focus-ring-color: currentColor;
   --badge-focus-ring-width: 2px;
@@ -396,7 +396,7 @@
 }
 :root .badge--info {
   --badge-background: var(--color-info);
-  --badge-color: var(--color-ink);
+  --badge-color: var(--color-onbright);
   --badge-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --badge-font-size: 10px;
   --badge-font-weight: 400;
@@ -409,7 +409,7 @@
   --badge-border-right-width: 0;
   --badge-border-bottom-width: 0;
   --badge-shadow: none;
-  --badge-icon-color: var(--color-ink);
+  --badge-icon-color: var(--color-onbright);
   --badge-icon-size: 13px;
   --badge-focus-ring-color: currentColor;
   --badge-focus-ring-width: 2px;
@@ -683,7 +683,7 @@
   --card-line-height: 1.3;
   --card-padding: 16px 16px;
   --card-radius: 8px;
-  --card-border: 1px solid oklch(84.7567% 0.012724 137.788);
+  --card-border: 1px solid var(--color-border);
   --card-border-top-width: 1px;
   --card-border-left-width: 1px;
   --card-border-right-width: 1px;
@@ -705,7 +705,7 @@
   --card-line-height: 1.3;
   --card-padding: 16px 16px;
   --card-radius: 8px;
-  --card-border: 1px solid var(--color-disabled-border);
+  --card-border: 1px solid var(--color-border);
   --card-border-top-width: 1px;
   --card-border-left-width: 1px;
   --card-border-right-width: 1px;
@@ -749,7 +749,7 @@
   --card-line-height: 1.3;
   --card-padding: 36px 36px;
   --card-radius: 8px;
-  --card-border: 1px solid var(--color-neutral);
+  --card-border: 1px solid var(--color-border);
   --card-border-top-width: 1px;
   --card-border-left-width: 1px;
   --card-border-right-width: 1px;
@@ -1116,7 +1116,7 @@
   --panel-workspace-panel-line-height: 1.25;
   --panel-workspace-panel-padding: 0 0;
   --panel-workspace-panel-radius: 8px;
-  --panel-workspace-panel-border: 1px solid var(--color-neutral);
+  --panel-workspace-panel-border: 1px solid var(--color-border);
   --panel-workspace-panel-border-top-width: 1px;
   --panel-workspace-panel-border-left-width: 1px;
   --panel-workspace-panel-border-right-width: 1px;
@@ -1305,7 +1305,7 @@
   outline-offset: 2px;
 }
 .panel__toggle {
-  --panel-workspace-panel__hide-1-background: oklch(100% 0 0);
+  --panel-workspace-panel__hide-1-background: var(--color-surface);
   --panel-workspace-panel__hide-1-color: var(--color-ink);
   --panel-workspace-panel__hide-1-font-family: var(--font-f1dkruyp);
   --panel-workspace-panel__hide-1-font-size: 13px;
@@ -1321,7 +1321,7 @@
   --panel-workspace-panel__hide-1-shadow: 0 0 0 3px color-mix(in oklch, oklch(0% 0 0) 7%, transparent);
   --panel-workspace-panel__hide-1-icon-color: var(--color-ink);
   --panel-workspace-panel__hide-1-icon-size: 17px;
-  --panel-workspace-panel__hide-1-hover-background: oklch(95.2131% 0 0);
+  --panel-workspace-panel__hide-1-hover-background: var(--color-field);
   --panel-workspace-panel__hide-1-focus-ring-color: currentColor;
   --panel-workspace-panel__hide-1-focus-ring-width: 2px;
 
@@ -1366,7 +1366,7 @@
   --panel-line-height: 1.25;
   --panel-padding: 0 0;
   --panel-radius: 8px;
-  --panel-border: 1px solid var(--color-neutral);
+  --panel-border: 1px solid var(--color-border);
   --panel-border-top-width: 1px;
   --panel-border-left-width: 1px;
   --panel-border-right-width: 1px;
@@ -1461,7 +1461,7 @@
   --navbar-line-height: 1.25;
   --navbar-padding: 0 0;
   --navbar-radius: 0;
-  --navbar-border: 0 solid oklch(75.9419% 0.011504 149.81);
+  --navbar-border: 0 solid var(--color-border);
   --navbar-border-top-width: 0;
   --navbar-border-left-width: 0;
   --navbar-border-right-width: 0;
@@ -1472,7 +1472,7 @@
 }
 :root .tooltip {
   --tooltip-background: oklch(3.0377% 0.021049 264.052);
-  --tooltip-color: oklch(98.1359% 0.001064 197.139);
+  --tooltip-color: var(--color-background);
   --tooltip-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --tooltip-font-size: 12px;
   --tooltip-font-weight: 500;
@@ -1508,7 +1508,7 @@
 }
 :root .avatar {
   --avatar-background: oklch(55.5133% 0.150077 265.477);
-  --avatar-color: oklch(92.4005% 0.012228 96.431);
+  --avatar-color: var(--color-background);
   --avatar-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --avatar-font-size: 15px;
   --avatar-font-weight: 600;
@@ -1533,7 +1533,7 @@
   --accordion-line-height: 1.35;
   --accordion-padding: 8px 14px;
   --accordion-radius: 6px;
-  --accordion-border: 1px solid var(--color-disabled-border);
+  --accordion-border: 1px solid var(--color-border);
   --accordion-border-top-width: 1px;
   --accordion-border-left-width: 1px;
   --accordion-border-right-width: 1px;
@@ -1551,7 +1551,7 @@
   --upload-line-height: 1.25;
   --upload-padding: 22px 12px;
   --upload-radius: 8px;
-  --upload-border: 1px solid var(--color-muted-ink);
+  --upload-border: 1px solid var(--color-border);
   --upload-border-top-width: 1px;
   --upload-border-left-width: 1px;
   --upload-border-right-width: 1px;

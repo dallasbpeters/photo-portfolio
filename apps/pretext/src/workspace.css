@@ -14,7 +14,8 @@
   --ink: var(--color-ink);
   --muted: var(--color-muted-ink);
   --teal: var(--color-mint);
-  --line: var(--color-neutral);
+  /* One border colour everywhere: the kit's Border. */
+  --line: var(--color-border);
   --panel: var(--color-surface);
   --blue: var(--color-primary);
   --green: var(--color-green);
@@ -271,7 +272,7 @@ button.secondary:hover,
 .summary-row {
   padding: 0.75rem 0;
   font-size: 0.86rem;
-  border-bottom: 1px solid oklch(89.2936% 0.005243 67.757);
+  border-bottom: 1px solid var(--color-border);
 }
 .summary-row small {
   margin-top: 0.35rem;

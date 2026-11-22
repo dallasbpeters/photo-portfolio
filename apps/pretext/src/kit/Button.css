@@ -90,7 +90,7 @@
   --button-background: transparent;
   --button-color: var(--color-ink);
   --button-line-height: 1.25;
-  --button-border: 1px solid oklch(82.3659% 0.002986 84.561);
+  --button-border: 1px solid var(--color-border);
   --button-shadow: 0 0 0 3px color-mix(in oklch, oklch(0% 0 0) 7%, transparent);
   --button-icon-color: var(--color-ink);
   --button-focus-ring-color: currentColor;
@@ -104,7 +104,7 @@
   --button-padding: 12px 16px;
   --button-font-weight: var(--control-font-weight, 600);
   --button-line-height: 1.25;
-  --button-border: 1px solid oklch(82.3659% 0.002986 84.561);
+  --button-border: 1px solid var(--color-border);
   --button-shadow: 0 0 0 3px color-mix(in oklch, oklch(0% 0 0) 7%, transparent);
   --button-icon-color: var(--color-error);
   --button-focus-ring-color: var(--color-error);
@@ -118,7 +118,7 @@
   --button-padding: 12px 16px;
   --button-font-weight: var(--control-font-weight, 600);
   --button-line-height: 1.25;
-  --button-border: 1px solid oklch(82.3659% 0.002986 84.561);
+  --button-border: 1px solid var(--color-border);
   --button-shadow: 0 0 0 3px color-mix(in oklch, oklch(0% 0 0) 7%, transparent);
   --button-icon-color: var(--color-green);
   --button-focus-ring-color: var(--color-green);
@@ -234,7 +234,7 @@
   --button-background: transparent;
   --button-color: var(--color-muted-ink);
   --button-font-weight: 600;
-  --button-border: 1px dashed var(--color-neutral);
+  --button-border: 1px dashed var(--color-border);
   --button-shadow: none;
   --button-icon-color: var(--color-muted-ink);
   --button-focus-ring-color: var(--color-primary);

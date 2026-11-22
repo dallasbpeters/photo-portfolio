@@ -12,6 +12,7 @@
   --color-border: oklch(34% 0.01 265);
   --color-neutral: oklch(40% 0.01 265);
   --color-disabled-border: oklch(32% 0.01 265);
+  --color-field: oklch(25% 0.01 265);
   --color-primary: oklch(74% 0.13 265);
   --color-info: oklch(78% 0.12 245);
   --color-green: oklch(74% 0.14 152);

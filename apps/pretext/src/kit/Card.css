@@ -10,7 +10,7 @@
   --card-line-height: 1.3;
   --card-padding: 16px 16px;
   --card-radius: 8px;
-  --card-border: 1px solid var(--color-neutral);
+  --card-border: 1px solid var(--color-border);
   --card-border-top-width: 1px;
   --card-border-left-width: 1px;
   --card-border-right-width: 1px;
@@ -55,7 +55,7 @@
 
 .card--disabled {
   --card-color: oklch(36.0886% 0.012158 140.48 / 0.83137);
-  --card-border: 1px solid var(--color-disabled-border);
+  --card-border: 1px solid var(--color-border);
   --card-shadow: 0 0 0 0
     color-mix(in oklch, oklch(52.5407% 0.028738 215.384) 11%, transparent);
   --card-hover-color: var(--color-ink);

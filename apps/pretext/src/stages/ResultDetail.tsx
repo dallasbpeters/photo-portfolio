@@ -290,7 +290,13 @@ export function ResultDetail({
                 status={f.status}
               />
             </div>
-            <Text>{f.text}</Text>
+            {finding && f.id === selectedFindingId ? (
+              // The selected finding in full, in its own card: badges, text
+              // and rationale belong to it, not to the result below.
+              <FindingBody finding={finding} />
+            ) : (
+              <Text>{f.text}</Text>
+            )}
             {f.status === "rejected" ? null : (
               <div className="result-actions result-actions--end">
                 <KeyChoice
@@ -347,14 +353,12 @@ export function ResultDetail({
             </Button>
           </div>
         </header>
-        {finding ? (
-          <FindingBody finding={finding} />
-        ) : (
-          <Text>
-            Parsed result {row.kind}. {row.title}.
-            {table && ` ${table.rows.length} extracted data rows.`}
-          </Text>
-        )}
+        <Text>
+          Parsed result {row.kind}. {row.title}.
+          {table && ` ${table.rows.length} extracted data rows.`}
+        </Text>
+        {/* The result's own data, inside its container, above its actions. */}
+        <ResultPreview row={row} />
         {row.issue && !state.resolved.includes(row.id) && !excluded && (
           <Card title="Parsing issue">{row.issue}</Card>
         )}
@@ -394,7 +398,6 @@ export function ResultDetail({
           </ButtonGroup>
         </div>
       </article>
-      <ResultPreview row={row} />
       {!selectedFindingId && findingSection}
       <Dialog
         footer={

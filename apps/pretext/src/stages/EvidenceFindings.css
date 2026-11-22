@@ -128,7 +128,7 @@
 }
 .finding-summary + .finding-summary {
   padding-block-start: 0.75rem;
-  border-block-start: 1px solid var(--color-disabled-border);
+  border-block-start: 1px solid var(--color-border);
 }
 .finding-summary__meta,
 .finding-summary__dots,

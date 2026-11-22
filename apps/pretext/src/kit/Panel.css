@@ -19,7 +19,7 @@
   --panel-footer-padding: 20px 24px;
   --panel-slots-gap: 0;
   --panel-divider: 1px solid color-mix(in oklch, currentColor 14%, transparent);
-  --panel-toggle-border: 1px solid oklch(82.3659% 0.002986 84.561);
+  --panel-toggle-border: 1px solid var(--color-border);
   --panel-toggle-shadow: 0 0 0 3px
     color-mix(in oklch, oklch(0% 0 0) 7%, transparent);
   --panel-toggle-hover-background: oklch(95.2131% 0 0);
@@ -46,7 +46,7 @@
 
 .panel--workspace {
   --panel-padding: 0 0;
-  --panel-border: 1px solid var(--color-neutral);
+  --panel-border: 1px solid var(--color-border);
   --panel-header-padding: 12px 24px;
   --panel-header-align: flex-start;
   --panel-body-padding: 0 24px;

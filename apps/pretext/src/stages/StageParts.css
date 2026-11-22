@@ -55,7 +55,7 @@
 }
 
 .stage-list > li + li {
-  border-top: 1px solid var(--line, oklch(88.0398% 0.006371 75.402));
+  border-top: 1px solid var(--line);
 }
 
 /* Titles wrap instead of running out of a narrow column. */
