@@ -1,6 +1,5 @@
 import BookmarkAdd01Icon from "@hugeicons-pro/core-stroke-sharp/BookmarkAdd01Icon";
 import Cancel01Icon from "@hugeicons-pro/core-stroke-sharp/Cancel01Icon";
-import CheckListIcon from "@hugeicons-pro/core-stroke-sharp/CheckListIcon";
 import FileDownloadIcon from "@hugeicons-pro/core-stroke-sharp/FileDownloadIcon";
 import FilterIcon from "@hugeicons-pro/core-stroke-sharp/FilterIcon";
 import InfoIcon from "@hugeicons-pro/core-stroke-sharp/InfoIcon";
@@ -10,7 +9,6 @@ import { useState } from "react";
 import { Badge } from "../kit/Badge";
 import { Button } from "../kit/Button";
 import { Card } from "../kit/Card";
-import { Checkbox } from "../kit/Checkbox";
 import { Input } from "../kit/Input";
 import { Tabs } from "../kit/Tabs";
 import { Tag } from "../kit/Tag";
@@ -54,16 +52,12 @@ function PaperRow({
   paper,
   scopeName,
   status,
-  selected,
-  onSelect,
   onStatus,
 }: {
   foundBy: number;
   paper: Paper;
   scopeName: string;
   status: PaperStatus;
-  selected: boolean;
-  onSelect: (on: boolean) => void;
   onStatus: (next: PaperStatus, message: string) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -71,13 +65,7 @@ function PaperRow({
   return (
     <li>
       <Card aria-label={paper.title}>
-        <div className="screening__paper" data-selected={selected}>
-          <Checkbox
-            aria-label={`Select ${paper.title}`}
-            checked={selected}
-            className="screening__check"
-            onCheckedChange={onSelect}
-          />
+        <div className="screening__paper">
           <div className="screening__paper-body">
             <Button
               aria-expanded={open}
@@ -214,7 +202,6 @@ export function ScreeningStage({
   const { toast } = useToast();
   const [query, setQuery] = useState("");
   const [view, setView] = useState(resultViews[0]);
-  const [selected, setSelected] = useState<string[]>([]);
   const statuses = topicStatuses(state, scope);
   const papers = paperCatalog(state).filter((p) => statuses[p.id]);
   const [loggedQuery, setLoggedQuery] = useState("");
@@ -247,11 +234,6 @@ export function ScreeningStage({
   const visible = results
     .filter((paper) => matches(paper, query))
     .sort((a, b) => b.score - a.score);
-  const visibleSelected = selected.filter((id) =>
-    visible.some((p) => p.id === id)
-  );
-  const all = visible.length > 0 && visibleSelected.length === visible.length;
-  const some = visibleSelected.length > 0 && !all;
   const count = (s: PaperStatus) =>
     papers.filter((p) => statuses[p.id] === s).length;
 
@@ -271,15 +253,6 @@ export function ScreeningStage({
         ),
     });
   };
-  const bulk = (next: PaperStatus, verb: string) => {
-    const ids = visibleSelected;
-    setStatuses(
-      ids,
-      next,
-      `${ids.length} ${ids.length === 1 ? "paper" : "papers"} ${verb}.`
-    );
-    setSelected([]);
-  };
   let list = (
     <ul className="screening__list">
       {visible.map((p) => (
@@ -289,15 +262,9 @@ export function ScreeningStage({
             state.searchLog.filter((e) => e.topic === scopeName).length
           )}
           key={p.id}
-          onSelect={(on) =>
-            setSelected((prev) =>
-              on ? [...prev, p.id] : prev.filter((id) => id !== p.id)
-            )
-          }
           onStatus={(next, message) => setStatuses([p.id], next, message)}
           paper={p}
           scopeName={scopeName}
-          selected={selected.includes(p.id)}
           status={statuses[p.id]}
         />
       ))}
@@ -379,48 +346,6 @@ export function ScreeningStage({
             </Text>
           </div>
         </div>
-        {visibleSelected.length > 0 && (
-          <fieldset aria-label="Bulk actions" className="screening__bulk">
-            <Checkbox
-              checked={all}
-              disabled={!visible.length}
-              indeterminate={some}
-              onCheckedChange={(on) =>
-                setSelected(on ? visible.map((p) => p.id) : [])
-              }
-            >
-              {visibleSelected.length
-                ? `${visibleSelected.length} selected`
-                : `Select all (${visible.length})`}
-            </Checkbox>
-            <div className="stage-actions">
-              <Button
-                disabled={!visibleSelected.length}
-                leadingIcon={<Glyph icon={BookmarkAdd01Icon} />}
-                onClick={() => bulk("shortlisted", "shortlisted")}
-                variant="ghost"
-              >
-                Shortlist
-              </Button>
-              <Button
-                disabled={!visibleSelected.length}
-                leadingIcon={<Glyph icon={CheckListIcon} />}
-                onClick={() => bulk("reviewed", "marked reviewed")}
-                variant="ghost"
-              >
-                Mark reviewed
-              </Button>
-              <Button
-                disabled={!visibleSelected.length}
-                leadingIcon={<Glyph icon={Cancel01Icon} />}
-                onClick={() => bulk("excluded", "excluded")}
-                variant="no-border-danger"
-              >
-                Exclude
-              </Button>
-            </div>
-          </fieldset>
-        )}
         {list}
       </section>
     </div>
