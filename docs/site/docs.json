@@ -116,5 +116,9 @@
   "logo": {
     "light": "/docs/site/images/dpd-logo.svg",
     "dark": "/docs/site/images/dpd-logo-white.svg"
+  },
+  "fonts": {
+    "family": "Geist",
+    "weight": 400
   }
 }
