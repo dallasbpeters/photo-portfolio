@@ -86,17 +86,17 @@
 }
 
 /* The top bar is dark in both themes. It is drawn from the light theme's
-   tokens, so inside it those tokens keep their light values. */
+   tokens, so inside it those tokens keep the kit's values (--kit-*). */
 :root[data-theme="dark"] .app-header {
-  --color-background: oklch(99.7231% 0.002847 84.559);
-  --color-surface: oklch(98.0593% 0.002653 106.449);
-  --color-ink: oklch(10.9309% 0.009937 144.857);
-  --color-muted: oklch(23.6164% 0.013479 140.445);
-  --color-muted-ink: oklch(36.0886% 0.012158 140.48);
-  --color-border: oklch(88.6211% 0.003681 67.766);
-  --color-neutral: oklch(83.4473% 0.00686 106.547);
-  --color-primary: oklch(45.7426% 0.210794 265.577);
-  --color-info: oklch(69.387% 0.154617 244.846);
+  --color-background: var(--kit-background);
+  --color-surface: var(--kit-surface);
+  --color-ink: var(--kit-ink);
+  --color-muted: var(--kit-muted);
+  --color-muted-ink: var(--kit-muted-ink);
+  --color-border: var(--kit-border);
+  --color-neutral: var(--kit-neutral);
+  --color-primary: var(--kit-primary);
+  --color-info: var(--kit-info);
 
   color-scheme: light;
 }

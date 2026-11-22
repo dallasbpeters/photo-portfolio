@@ -163,7 +163,10 @@ export function brandStyles(sources: string[], fonts: string[]) {
     });
     let css = oklchPaints(bound)
       .replace(zeroLength, "0")
-      .replace(legacyPrimaryHover, "$1 oklch(42.61% 0.2015 267.65);");
+      .replace(
+        legacyPrimaryHover,
+        "$1 oklch(from var(--color-primary) calc(l + 0.08) c h);"
+      );
     if (css.startsWith(".button-primary {")) {
       const opacity = primaryRing.exec(css)?.[1];
       if (opacity) {
@@ -212,6 +215,14 @@ export function brandStyles(sources: string[], fonts: string[]) {
     rules.push(`${selector} {\n${properties.join("\n")}\n}`);
   }
   const colors = Array.from(palette, ([key, value]) => `  ${key}: ${value};`);
+  // The kit's own values under a second name, which the dark theme leaves
+  // alone, for the parts that stay light in both themes (the top bar).
+  colors.push(
+    ...Array.from(
+      palette,
+      ([key, value]) => `  ${key.replace("--color-", "--kit-")}: ${value};`
+    )
+  );
   colors.push(`  --color-primary-ring: ${ring};`);
   const imports = fonts.map((url) => `@import url(${JSON.stringify(url)});`);
   return [
