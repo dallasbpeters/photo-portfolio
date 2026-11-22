@@ -92,12 +92,25 @@
   align-items: center;
 }
 
+/* Status and score on the left, actions on the right while the card is
+   wide; once they cannot share a line, the actions take their own line
+   from the left edge instead of hanging off the right. */
 .screening__paper-footer {
   justify-content: space-between;
+  container: paper-footer / inline-size;
 }
 
 .screening__paper-actions {
   margin-inline-start: auto;
+}
+
+@container paper-footer (max-width: 46rem) {
+  /* Pull back by the borderless buttons' padding, so the first icon lines
+     up with the status icon above it. */
+  .screening__paper-actions {
+    inline-size: calc(100% + 0.75rem);
+    margin-inline-start: -0.75rem;
+  }
 }
 
 .screening__score {

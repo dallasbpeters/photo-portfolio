@@ -119,7 +119,7 @@ function PaperRow({
                   aria-expanded={open}
                   leadingIcon={<Glyph icon={ViewIcon} />}
                   onClick={() => setOpen(!open)}
-                  variant="ghost"
+                  variant="no-border-text"
                 >
                   {open ? "Hide abstract" : "View abstract"}
                 </Button>
