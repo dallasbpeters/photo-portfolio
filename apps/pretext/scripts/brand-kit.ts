@@ -233,7 +233,8 @@ export function brandStyles(sources: string[], fonts: string[]) {
   ].join("\n");
 }
 
-async function liveStyles() {
+/** The Pretex[t] kit as the app's stylesheet, built from the live feed. */
+export async function liveStyles() {
   const response = await fetch(feed, { signal: AbortSignal.timeout(5000) });
   if (!response.ok) {
     throw new Error(`Brand kit returned HTTP ${response.status}`);
@@ -328,9 +329,10 @@ export function pretextBrandKit(): Plugin {
     },
     name: "pretext-brand-kit",
     transformIndexHtml() {
-      return [
-        { attrs: { href: `/${stylesheet}`, rel: "stylesheet" }, tag: "link" },
-      ];
+      // A build reads the kit live through api/brand-kit.ts, so a kit change
+      // needs no deploy; the dev server already reloads it above.
+      const href = isBuild ? "/api/brand-kit" : `/${stylesheet}`;
+      return [{ attrs: { href, rel: "stylesheet" }, tag: "link" }];
     },
   };
 }
