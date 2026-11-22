@@ -147,6 +147,9 @@
   min-inline-size: 3.5rem;
   min-block-size: 2.25rem;
   padding: 0 0.5rem;
+  /* The 36px target reaches into the field's 8px padding above and below,
+     so a password field is as tall as the email field beside it. */
+  margin-block: -0.5rem;
   margin-inline-end: -0.25rem;
   font: inherit;
   font-size: 0.875rem;
