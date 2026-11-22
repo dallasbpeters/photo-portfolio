@@ -108,8 +108,17 @@
   /* Pull back by the borderless buttons' padding, so the first icon lines
      up with the status icon above it. */
   .screening__paper-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: 0;
     inline-size: calc(100% + 0.75rem);
     margin-inline-start: -0.75rem;
+  }
+
+  /* Each action fills its column from the left, so the rows line up as a
+     grid rather than wrapping ragged. */
+  .screening__paper-actions .button {
+    justify-content: flex-start;
   }
 }
 
