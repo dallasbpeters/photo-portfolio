@@ -10,6 +10,7 @@ import { Text } from "./kit/Text";
 import { go } from "./navigation";
 import { ResetPassword } from "./ResetPassword";
 import { AppIcon } from "./shell/AppIcon";
+import { BRAND_LOGO_SIZES } from "./shell/brandLogoSizes";
 import { Dashboard as ShellDashboard } from "./shell/Dashboard";
 import "./shell/EntryScreens.css";
 
@@ -20,14 +21,16 @@ export function Dashboard() {
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function BrandLogo({ dark = false }: { dark?: boolean }) {
+  const name = dark ? "pretext-on-dark" : "pretext-on-light";
+  const size = BRAND_LOGO_SIZES[name];
   return (
     <img
       alt="Pretex[t]"
       className="brand-logo"
-      // The artwork's own proportions (its viewBox), so the space is held
-      // at the right shape before the file loads.
-      height={dark ? 84 : 82}
-      src={dark ? "/brand/pretext-on-dark.svg" : "/brand/pretext-on-light.svg"}
+      // The artwork's own proportions (pnpm logos), so the space is held at
+      // the right shape before the file loads.
+      height={Math.round((320 * size.height) / size.width)}
+      src={`/brand/${name}.svg`}
       width={320}
     />
   );

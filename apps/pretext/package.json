@@ -7,6 +7,7 @@
     "auth:manage": "node scripts/manage-auth.ts",
     "build": "tsc --noEmit && vite build",
     "dev": "vite",
+    "logos": "node scripts/clean-logos.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
