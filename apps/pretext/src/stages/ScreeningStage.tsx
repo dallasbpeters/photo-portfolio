@@ -109,7 +109,7 @@ function PaperRow({
                       "Full text retrieved through the library."
                     )
                   }
-                  variant="ghost"
+                  variant="no-border"
                 >
                   Request full text
                 </Button>
