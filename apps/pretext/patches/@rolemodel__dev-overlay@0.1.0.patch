@@ -1,0 +1,125 @@
+diff --git a/dist/react/tokens.js b/dist/react/tokens.js
+index 665b7c9e0af99b7dbbaa478bb5673ce6e0ae1693..6da774bb8afc3db3569d422419657cf7c115db6a 100644
+--- a/dist/react/tokens.js
++++ b/dist/react/tokens.js
+@@ -1,17 +1,26 @@
+ /** Every custom property declared anywhere, including inside @layer, @media, and nested rules. */
+-const declaredNames = () => {
++const tokenCatalog = () => {
+     const names = new Set();
+-    const walk = (rules) => {
++    const scopes = new Map();
++    const walk = (rules, parent = "") => {
+         for (const rule of rules) {
+             if ("style" in rule) {
+-                for (const name of rule.style) {
+-                    if (name.startsWith("--")) {
+-                        names.add(name);
+-                    }
++                const properties = [...rule.style].filter(name => name.startsWith("--"));
++                for (const name of properties) names.add(name);
++                // The kit declares defaults on classes and nested component parts.
++                // Probe those selectors in the scheme frame, even on routes where
++                // the component isn't mounted. Let the browser apply the cascade.
++                for (const selector of (rule.selectorText ?? "").split(",")) {
++                    const base = selector.trim().replace(/^:root\s+/, "").replace(/:where\(:not\(\[class\*="[^"]+"\]\)\)$/, "");
++                    const path = (parent + " " + base).trim();
++                    if (!properties.length || !/^(?:\.[\w-]+)+(?:\s+(?:\.[\w-]+)+)*$/.test(path)) continue;
++                    if (path.split(/\s+/).some(part => part === ".dark" || part === ".light")) continue;
++                    if (!scopes.has(path)) scopes.set(path, new Set());
++                    for (const name of properties) scopes.get(path).add(name);
+                 }
+             }
+             if ("cssRules" in rule) {
+-                walk(rule.cssRules);
++                walk(rule.cssRules, rule.start ? (parent + " " + rule.start.replace(/^\((.*)\)$/, "$1")).trim() : parent);
+             }
+         }
+     };
+@@ -23,7 +32,7 @@ const declaredNames = () => {
+             // Cross-origin stylesheets are intentionally unreadable in the browser.
+         }
+     }
+-    return names;
++    return { names: [...names].sort(), scopes };
+ };
+ /** The page's CSS as text. Reading cssRules also catches rules injected with insertRule (MUI, Emotion). */
+ const pageCss = () => {
+@@ -61,7 +70,44 @@ const withScheme = (element, scheme) => {
+     }
+     return { classes, attributes };
+ };
+-const readScheme = async (css, names, scheme) => {
++// Each name appears once in the table. Prefer the page default, then a
++// component default, then a variant if it is the only owner of the token.
++const scopeRank = (path) => Number(path.includes("--")) * 2 + Number(path.includes(" "));
++const readScopedValues = (doc, view, names, scopes) => {
++    const root = view.getComputedStyle(doc.body);
++    const values = new Map(names.map(name => [name, root.getPropertyValue(name).trim()]));
++    const fragment = doc.createDocumentFragment();
++    const samples = [];
++    for (const [path, properties] of [...scopes].sort(([a], [b]) => scopeRank(a) - scopeRank(b))) {
++        let parent = fragment;
++        for (const part of path.split(/\s+/)) {
++            const classes = part.slice(1).split(".");
++            // BEM parts inherit custom properties from the owning block.
++            // A variant also carries the base class on the same element.
++            const [owner, element] = classes[0].split("__");
++            if (element && !parent.classList?.contains(owner)) {
++                const block = doc.createElement("div");
++                block.className = owner;
++                parent.append(block);
++                parent = block;
++            }
++            const sample = doc.createElement("div");
++            for (const name of classes) sample.classList.add(name.split("--")[0], name);
++            parent.append(sample);
++            parent = sample;
++        }
++        samples.push([parent, properties]);
++    }
++    doc.body.append(fragment);
++    for (const [sample, properties] of samples) {
++        const style = view.getComputedStyle(sample);
++        for (const name of properties) {
++            if (!values.get(name)) values.set(name, style.getPropertyValue(name).trim());
++        }
++    }
++    return values;
++};
++const readScheme = async (css, names, scopes, scheme) => {
+     const frame = document.createElement("iframe");
+     frame.setAttribute("aria-hidden", "true");
+     frame.tabIndex = -1;
+@@ -92,8 +138,7 @@ const readScheme = async (css, names, scheme) => {
+         }
+         // Let any @import load.
+         await new Promise((resolve) => requestAnimationFrame(resolve));
+-        const root = view.getComputedStyle(doc.body);
+-        return new Map(names.map((name) => [name, root.getPropertyValue(name).trim()]));
++        return readScopedValues(doc, view, names, scopes);
+     }
+     finally {
+         frame.remove();
+@@ -101,11 +146,11 @@ const readScheme = async (css, names, scheme) => {
+ };
+ /** Every token's value in light and dark mode, for the page's current theme (for example BetaNXT). */
+ export const collectTokens = async () => {
+-    const names = [...declaredNames()].sort();
++    const { names, scopes } = tokenCatalog();
+     const css = pageCss();
+     const [light, dark] = await Promise.all([
+-        readScheme(css, names, "light"),
+-        readScheme(css, names, "dark"),
++        readScheme(css, names, scopes, "light"),
++        readScheme(css, names, scopes, "dark"),
+     ]);
+     return names.map((name) => ({
+         name,
+@@ -164,5 +209,5 @@ export const toHex = (value) => {
+     return hex;
+ };
+ /** A token value for display: hex when it's a color, as written otherwise. */
+-export const displayColor = (value) => toHex(value) ?? value;
++export const displayColor = (value) => value;
+ //# sourceMappingURL=tokens.js.map
