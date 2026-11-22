@@ -1,5 +1,4 @@
 import AiChat02Icon from "@hugeicons-pro/core-stroke-sharp/AiChat02Icon";
-import GitForkIcon from "@hugeicons-pro/core-stroke-sharp/GitForkIcon";
 import Image01Icon from "@hugeicons-pro/core-stroke-sharp/Image01Icon";
 import Settings02Icon from "@hugeicons-pro/core-stroke-sharp/Settings02Icon";
 import { type ReactNode, type RefObject, useState } from "react";
@@ -197,14 +196,23 @@ export function ResultsStage({
         <Tag variant="excluded">Excluded</Tag>
         <Tag variant="not-reviewed">Not reviewed</Tag>
       </div>
+      {/* The one way to make findings: from the chosen results if any were
+          chosen in Manage results, otherwise from every reviewed result. */}
       <Button
         disabled={!reviewedIds.length}
-        leadingIcon={<Glyph icon={GitForkIcon} />}
+        leadingIcon={<Glyph icon={AiChat02Icon} />}
         onClick={() => synthesise(selection.length ? selection : reviewedIds)}
         variant="ghost"
       >
-        Synthesise Findings
+        {selection.length
+          ? `Generate findings (${selection.length} chosen)`
+          : `Generate findings (${reviewedIds.length} reviewed)`}
       </Button>
+      <Text className="results-browser__hint" variant="small">
+        {reviewedIds.length
+          ? "From every reviewed result, or only the ones you choose in Manage results."
+          : "Mark results reviewed to generate findings from them."}
+      </Text>
       <ul className="results-browser__list">
         {shownRows.map((result) => {
           const label = state.resultLabels[result.id] || result.label;
@@ -396,17 +404,6 @@ export function ResultsStage({
                   pending review
                 </Tag>
               </div>
-              <Divider />
-              <Button
-                disabled={!selection.length}
-                leadingIcon={<Glyph icon={AiChat02Icon} />}
-                onClick={() => synthesise(selection)}
-              >
-                Generate Selected ({selection.length})
-              </Button>
-              <Text variant="small">
-                Choose reviewed results in Manage results.
-              </Text>
               <Divider />
               <Text as="h3" variant="section-heading">
                 Approved Findings

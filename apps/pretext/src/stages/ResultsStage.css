@@ -204,3 +204,7 @@
 .key-choice .text--small {
   color: var(--color-muted-ink);
 }
+
+.results-browser__hint {
+  color: var(--color-muted-ink);
+}

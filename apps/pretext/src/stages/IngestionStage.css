@@ -61,3 +61,11 @@
 .ingestion__empty {
   color: var(--muted);
 }
+
+/* File checkboxes: a larger box, and a hit area around it. */
+.ingestion__file .checkbox {
+  --checkbox-check-size: 1.375rem;
+
+  padding: 0.5rem;
+  margin: -0.5rem;
+}

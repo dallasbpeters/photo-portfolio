@@ -212,13 +212,17 @@
  * values are kept as the doc has them, but hover is not applied while the
  * button is actually disabled.
  */
-.button--disabled {
-  --button-background: oklch(47.4859% 0.18103 265.534 / 0.05882);
-  --button-color: var(--color-muted);
+/* One step more specific than the generated kit's ":root .button--disabled",
+   which kept the old tinted, ringed look. */
+:root .button.button--disabled {
+  /* Unavailable reads as unavailable: no ring or tint (which looked
+     selected), a dashed outline, and text dim but still legible. */
+  --button-background: transparent;
+  --button-color: var(--color-muted-ink);
   --button-font-weight: 600;
-  --button-shadow: 0 0 0 4px
-    color-mix(in oklch, var(--color-primary) 19%, transparent);
-  --button-icon-color: var(--color-ink);
+  --button-border: 1px dashed var(--color-neutral);
+  --button-shadow: none;
+  --button-icon-color: var(--color-muted-ink);
   --button-focus-ring-color: var(--color-primary);
 }
 

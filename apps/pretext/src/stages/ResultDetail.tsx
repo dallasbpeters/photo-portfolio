@@ -1,6 +1,9 @@
+import Cancel01Icon from "@hugeicons-pro/core-stroke-sharp/Cancel01Icon";
 import CheckmarkCircle02Icon from "@hugeicons-pro/core-stroke-sharp/CheckmarkCircle02Icon";
+import MoreHorizontalIcon from "@hugeicons-pro/core-stroke-sharp/MoreHorizontalIcon";
 import PencilIcon from "@hugeicons-pro/core-stroke-sharp/PencilIcon";
 import StarIcon from "@hugeicons-pro/core-stroke-sharp/StarIcon";
+import Tick02Icon from "@hugeicons-pro/core-stroke-sharp/Tick02Icon";
 import ViewIcon from "@hugeicons-pro/core-stroke-sharp/ViewIcon";
 import { useId, useState } from "react";
 import { Button } from "../kit/Button";
@@ -14,6 +17,7 @@ import {
 import { Card } from "../kit/Card";
 import { Dialog } from "../kit/Dialog";
 import { Input } from "../kit/Input";
+import { Menu, type MenuItem } from "../kit/Menu";
 import { Select } from "../kit/Select";
 import { Text } from "../kit/Text";
 import { Textarea } from "../kit/Textarea";
@@ -29,6 +33,68 @@ import {
   toggleIn,
   type UpdateStudy,
 } from "./useStudy";
+
+/**
+ * One decision per finding, Approve or Reject, in plain view; the rarer
+ * actions (edit, send back to pending, remove) wait in a menu beside them.
+ */
+function FindingActions({
+  excluded,
+  onEdit,
+  onRemove,
+  onStatus,
+  status,
+}: {
+  excluded: boolean;
+  onEdit: () => void;
+  onRemove: () => void;
+  onStatus: (status: FindingStatus) => void;
+  status: FindingStatus;
+}) {
+  const more: MenuItem[] = [
+    { id: "edit", label: "Edit finding", onSelect: onEdit },
+    ...(status === "pending"
+      ? []
+      : [
+          {
+            id: "pending",
+            label: "Send back to pending",
+            onSelect: () => onStatus("pending"),
+          },
+        ]),
+    { id: "remove", label: "Remove finding", onSelect: onRemove },
+  ];
+  return (
+    <div className="result-actions">
+      {status === "pending" ? (
+        <>
+          <Button
+            disabled={excluded}
+            leadingIcon={<Glyph icon={Tick02Icon} />}
+            onClick={() => onStatus("approved")}
+            variant="positive"
+          >
+            Approve
+          </Button>
+          <Button
+            leadingIcon={<Glyph icon={Cancel01Icon} />}
+            onClick={() => onStatus("rejected")}
+            variant="ghost-danger"
+          >
+            Reject
+          </Button>
+        </>
+      ) : null}
+      <Menu
+        aria-label="More actions for this finding"
+        items={more}
+        variant="icon"
+      >
+        <Glyph icon={MoreHorizontalIcon} />
+      </Menu>
+    </div>
+  );
+}
 
 /**
  * Whether an approved finding is Key: Key findings go on to literature
@@ -217,51 +283,19 @@ export function ResultDetail({
                 }))
               }
             />
-            <div className="result-actions">
-              <Button
-                onClick={() => writeFinding(f.id, f.text)}
-                variant="ghost"
-              >
-                Edit
-              </Button>
-              {f.status !== "approved" && (
-                <Button
-                  disabled={excluded}
-                  onClick={() => findingStatus(f.id, "approved")}
-                  variant="ghost"
-                >
-                  Approve
-                </Button>
-              )}
-              {f.status === "pending" && (
-                <Button
-                  onClick={() => findingStatus(f.id, "rejected")}
-                  variant="no-border-danger"
-                >
-                  Reject
-                </Button>
-              )}
-              {f.status !== "pending" && (
-                <Button
-                  onClick={() => findingStatus(f.id, "pending")}
-                  variant="ghost"
-                >
-                  Restore to pending
-                </Button>
-              )}
-              <Button
-                onClick={() =>
-                  update((s) => ({
-                    ...s,
-                    findings: s.findings.filter((x) => x.id !== f.id),
-                    links: s.links.filter((l) => l.findingId !== f.id),
-                  }))
-                }
-                variant="no-border-text"
-              >
-                Remove
-              </Button>
-            </div>
+            <FindingActions
+              excluded={excluded}
+              onEdit={() => writeFinding(f.id, f.text)}
+              onRemove={() =>
+                update((s) => ({
+                  ...s,
+                  findings: s.findings.filter((x) => x.id !== f.id),
+                  links: s.links.filter((l) => l.findingId !== f.id),
+                }))
+              }
+              onStatus={(status) => findingStatus(f.id, status)}
+              status={f.status}
+            />
           </div>
         </Card>
       ))}

@@ -1,0 +1,102 @@
+/*
+ * Dark theme: the kit's colour tokens redrawn for a dark page, switched on
+ * from the account menu (data-theme="dark" on <html>). Same hues, lightness
+ * flipped; the neutrals keep their faint warmth.
+ */
+:root[data-theme="dark"] {
+  --color-background: oklch(17% 0.008 265);
+  --color-surface: oklch(21% 0.009 265);
+  --color-ink: oklch(95% 0.004 265);
+  --color-muted: oklch(90% 0.006 265);
+  --color-muted-ink: oklch(78% 0.008 265);
+  --color-border: oklch(34% 0.01 265);
+  --color-neutral: oklch(40% 0.01 265);
+  --color-disabled-border: oklch(32% 0.01 265);
+  --color-primary: oklch(74% 0.13 265);
+  --color-info: oklch(78% 0.12 245);
+  --color-green: oklch(74% 0.14 152);
+  --color-success: oklch(76% 0.14 160);
+  --color-error: oklch(72% 0.16 22);
+  --color-warning: oklch(78% 0.14 55);
+  --color-mint: oklch(76% 0.12 173);
+
+  color-scheme: dark;
+}
+
+:root[data-theme="dark"] body {
+  color: var(--color-ink);
+  background: var(--color-background);
+}
+
+/*
+ * Components whose kit styles set a colour outright rather than through a
+ * token: each is pointed back at the tokens for the dark page.
+ */
+:root[data-theme="dark"] .card {
+  --card-color: var(--color-ink);
+}
+
+:root[data-theme="dark"] .table {
+  --table-head-background: oklch(28% 0.012 265);
+  --table-head-color: var(--color-ink);
+  --table-lead-color: var(--color-ink);
+}
+
+:root[data-theme="dark"] .progress,
+:root[data-theme="dark"] .panel {
+  --progress-color: var(--color-muted-ink);
+  --panel-muted: var(--color-muted-ink);
+}
+
+:root[data-theme="dark"] .button--positive,
+:root[data-theme="dark"] .button--secondary {
+  --button-color: oklch(17% 0.008 265);
+  --button-icon-color: oklch(17% 0.008 265);
+}
+
+:root[data-theme="dark"] .badge--warning {
+  --badge-color: var(--color-warning);
+}
+
+:root[data-theme="dark"] .badge--info:not(.app-header__project-type) {
+  --badge-color: var(--color-info);
+}
+
+:root[data-theme="dark"] .link {
+  --link-hover-color: var(--color-ink);
+}
+
+:root[data-theme="dark"] .select__list,
+:root[data-theme="dark"] .select {
+  --select-list-background: var(--color-surface);
+}
+
+:root[data-theme="dark"] .table-projects td:nth-child(1) {
+  color: var(--color-ink);
+}
+
+:root[data-theme="dark"] .table-projects td:nth-child(5),
+:root[data-theme="dark"] .dashboard__count {
+  color: var(--color-muted-ink);
+}
+
+:root[data-theme="dark"] .panel__progress-label,
+:root[data-theme="dark"] .panel__progress-value {
+  color: var(--color-muted-ink);
+}
+
+/* The top bar is dark in both themes. It is drawn from the light theme's
+   tokens, so inside it those tokens keep their light values. */
+:root[data-theme="dark"] .app-header {
+  --color-background: oklch(99.7231% 0.002847 84.559);
+  --color-surface: oklch(98.0593% 0.002653 106.449);
+  --color-ink: oklch(10.9309% 0.009937 144.857);
+  --color-muted: oklch(23.6164% 0.013479 140.445);
+  --color-muted-ink: oklch(36.0886% 0.012158 140.48);
+  --color-border: oklch(88.6211% 0.003681 67.766);
+  --color-neutral: oklch(83.4473% 0.00686 106.547);
+  --color-primary: oklch(45.7426% 0.210794 265.577);
+  --color-info: oklch(69.387% 0.154617 244.846);
+
+  color-scheme: light;
+}

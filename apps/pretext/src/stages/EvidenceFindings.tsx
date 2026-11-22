@@ -305,6 +305,35 @@ export function EvidenceDetail({
   );
 }
 
+/** Sentence ends: a stop, then space, then a capital or an opening bracket. */
+const SENTENCE_BREAK = /(?<=[.!?])\s+(?=[A-Z(])/;
+/** Paragraphs with at least this many sentences are broken into points. */
+const POINTS_FROM = 3;
+
+/**
+ * A finding paragraph a reviewer can scan: a long one keeps its first
+ * sentence as the lead and lists the rest as points.
+ */
+function ScannableParagraph({ text }: { text: string }) {
+  const sentences = text.split(SENTENCE_BREAK);
+  if (sentences.length < POINTS_FROM) {
+    return <Text>{text}</Text>;
+  }
+  const [lead, ...points] = sentences;
+  return (
+    <div className="finding-points">
+      <Text>{lead}</Text>
+      <ul>
+        {points.map((point) => (
+          <li key={point}>
+            <Text as="span">{point}</Text>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function FindingBody({ finding }: { finding: Finding }) {
   return (
     <>
@@ -331,7 +360,7 @@ export function FindingBody({ finding }: { finding: Finding }) {
         </Text>
       )}
       {finding.text.split("\n\n").map((paragraph) => (
-        <Text key={paragraph}>{paragraph}</Text>
+        <ScannableParagraph key={paragraph} text={paragraph} />
       ))}
       {finding.rationale !== undefined && (
         <Card title="Rationale">{finding.rationale}</Card>

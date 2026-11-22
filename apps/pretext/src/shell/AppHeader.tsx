@@ -3,6 +3,8 @@ import CommandIcon from "@hugeicons-pro/core-stroke-sharp/CommandIcon";
 import ComponentIcon from "@hugeicons-pro/core-stroke-sharp/ComponentIcon";
 import FolderOpenIcon from "@hugeicons-pro/core-stroke-sharp/FolderOpenIcon";
 import Logout01Icon from "@hugeicons-pro/core-stroke-sharp/Logout01Icon";
+import Moon02Icon from "@hugeicons-pro/core-stroke-sharp/Moon02Icon";
+import Sun03Icon from "@hugeicons-pro/core-stroke-sharp/Sun03Icon";
 import { activateDevMode } from "@rolemodel/dev-overlay/activation";
 import { BrandLogo } from "../EntryScreens";
 import { Avatar } from "../kit/Avatar";
@@ -11,11 +13,12 @@ import { Menu, type MenuItem } from "../kit/Menu";
 import { Navbar, type NavbarLink } from "../kit/Navbar";
 import { go, type Project } from "../navigation";
 import { AppIcon, MenuLabel } from "./AppIcon";
+import { setTheme, type Theme, useTheme } from "./theme";
 import "./AppHeader.css";
 
 const whitespace = /\s+/;
 
-function accountItems(onSignOut: () => void): MenuItem[] {
+function accountItems(onSignOut: () => void, theme: Theme): MenuItem[] {
   return [
     {
       id: "projects",
@@ -31,6 +34,15 @@ function accountItems(onSignOut: () => void): MenuItem[] {
       id: "kit",
       label: <MenuLabel icon={ComponentIcon}>Component kit</MenuLabel>,
       onSelect: () => go("/kit"),
+    },
+    {
+      id: "theme",
+      label: (
+        <MenuLabel icon={theme === "dark" ? Sun03Icon : Moon02Icon}>
+          {theme === "dark" ? "Light mode" : "Dark mode"}
+        </MenuLabel>
+      ),
+      onSelect: () => setTheme(theme === "dark" ? "light" : "dark"),
     },
     {
       id: "dev",
@@ -63,6 +75,7 @@ export function AppHeader({
   project?: Project;
   user?: { name: string; image?: string | null };
 }) {
+  const theme = useTheme();
   // Signed in, the logo is the way back to the projects; no separate link.
   const links: NavbarLink[] = user
     ? []
@@ -92,7 +105,7 @@ export function AppHeader({
               <Menu
                 aria-label={`Account menu for ${user.name}`}
                 className="app-header__account"
-                items={accountItems(onSignOut)}
+                items={accountItems(onSignOut, theme)}
               >
                 <span className="app-header__user">{user.name}</span>
                 <Avatar
