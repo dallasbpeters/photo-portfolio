@@ -21,6 +21,7 @@ import {
   parseIncomingSource,
   parseIncomingWire,
 } from "../_lib/boardItemParse.js";
+import { usesKitPaints, withKitPaints } from "../_lib/boardKitPaints.js";
 import type {
   BoardItemRow,
   BoardRow,
@@ -29,6 +30,7 @@ import type {
 } from "../_lib/boards.js";
 import { saveRefusal } from "../_lib/boardVersion.js";
 import { componentsUsedBy } from "../_lib/brandComponents.js";
+import { loadKits } from "../_lib/brandKitStore.js";
 import { parseColorVars } from "../_lib/colorVars.js";
 import { handleCors } from "../_lib/cors.js";
 import { getSql } from "../_lib/db.js";
@@ -114,11 +116,16 @@ async function handleGet(
     return res.status(404).json({ error: "Board not found" });
   }
 
-  const [items, allWires, sources] = await Promise.all([
+  const [loadedItems, allWires, sources] = await Promise.all([
     loadItems(sql, board.id),
     loadWires(sql, board.id),
     loadSources(sql, board.id),
   ]);
+  // Kit colours as the kits have them now, so the published page matches the
+  // board (boardKitPaints.ts). Kits are read only when something uses one.
+  const items = usesKitPaints(loadedItems)
+    ? withKitPaints(loadedItems, await loadKits(sql).catch(() => []))
+    : loadedItems;
   // Wires are the machinery. A visitor gets the results the board arrived at,
   // not the pipeline that produced them.
   const wires = user ? allWires : [];
