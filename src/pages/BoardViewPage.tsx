@@ -6,6 +6,7 @@ import { frameForSlug, frameSlugs } from "../../config/frameSlug";
 import { containedBy } from "../../config/graph";
 import { nodeTypeFor } from "../../config/nodeTypes";
 import { BoardCanvas } from "../boards/BoardCanvas";
+import { layersOf } from "../boards/creative/creativeModel";
 import { FrameOpenProvider, frameLink } from "../boards/FrameOpenContext";
 import { FrameViewer } from "../boards/FrameViewer";
 import { isDesignFrame } from "../boards/geometry/frameLock";
@@ -158,6 +159,12 @@ function PublishedActions({
  * opens a small form, and the run of comments lives in the sidebar. Comments
  * are public; marking one resolved is not.
  */
+/** A designed frame with its layers, for the viewer to draw live. */
+const liveFrame = (frame: BoardItem | null, items: BoardItem[]) =>
+  frame && isDesignFrame(frame, items)
+    ? { frame, layers: layersOf(frame, items) }
+    : null;
+
 export function BoardViewPage() {
   const { frameSlug, slug } = useParams<{ frameSlug?: string; slug: string }>();
   const navigate = useNavigate();
@@ -453,6 +460,7 @@ export function BoardViewPage() {
                   )
                 : null
             }
+            live={liveFrame(selectedFrame, items)}
             name={openFrame.name?.trim() || "Frame"}
             onClose={closeFrame}
             onIndex={setShownIndex}

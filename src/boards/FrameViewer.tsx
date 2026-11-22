@@ -11,6 +11,7 @@ import type { BoardItem } from "../types";
 import { downloadImage } from "./io/downloadImage";
 import { currentImageUrl } from "./itemOutput";
 import "./FrameViewer.css";
+import { FrameSlide } from "./present/FrameSlide";
 
 /**
  * One frame of a published board, full screen.
@@ -49,6 +50,12 @@ export interface FrameViewerProps {
   items: BoardItem[];
   /** This frame's own URL, offered for copying. Absent when unpublished. */
   link?: string | null;
+  /**
+   * A designed frame, drawn live with the same layer code as the board, so
+   * it looks exactly as it does there. The picture in `items` is still what
+   * Download saves.
+   */
+  live?: { frame: BoardItem; layers: BoardItem[] } | null;
   /** The frame's own name, for the caption and the document title. */
   name: string;
   onClose: () => void;
@@ -56,10 +63,69 @@ export interface FrameViewerProps {
   onIndex: (index: number) => void;
 }
 
+/** The picture, or a designed frame drawn live, or a note that there is none. */
+function ViewerPicture({
+  alt,
+  drag,
+  live,
+  onDragEnd,
+  url,
+}: {
+  alt: string;
+  drag: boolean;
+  live: FrameViewerProps["live"];
+  onDragEnd: (
+    event: MouseEvent | PointerEvent | TouchEvent,
+    info: PanInfo
+  ) => void;
+  url: string | null;
+}) {
+  return (
+    <>
+      {live ? (
+        <div className="frame-viewer__live">
+          <FrameSlide frame={live.frame} layers={live.layers} />
+        </div>
+      ) : null}
+      {!live && url ? (
+        // biome-ignore lint/correctness/useImageSize: the viewer is position:fixed inset:0, so its box is the window and never depends on the picture — there is no layout for a dimension hint to stabilise. Worse, the only dimensions available here are the item's *board box* in canvas units, which for a pinned photograph is nothing like its pixel size: as presentational hints they pinned a 1600px picture to 205px in the middle of a black screen
+        <motion.img
+          alt={alt}
+          className="frame-viewer__image"
+          // Only when there is somewhere to go: a lone picture that slid under
+          // the finger and sprang back would be promising a second one.
+          drag={drag ? "x" : false}
+          // Pinned, so the picture never travels — it gives under the finger
+          // and returns. The gesture is a page turn, not a thing being moved.
+          dragConstraints={{ left: 0, right: 0 }}
+          dragElastic={0.2}
+          // The browser's own image drag, which otherwise starts a ghost
+          // thumbnail mid-swipe and swallows the pointer.
+          draggable={false}
+          dragMomentum={false}
+          // Keyed on the URL so moving between pictures animates rather than
+          // swapping the same element's src, which shows the old picture
+          // stretched to the new one's box for a frame.
+          key={url}
+          onDragEnd={onDragEnd}
+          src={url}
+          transition={{ duration: 0.15 }}
+        />
+      ) : null}
+      {live || url ? null : (
+        <p className="frame-viewer__empty">
+          Nothing in this frame has a picture yet.
+        </p>
+      )}
+    </>
+  );
+}
+
 export function FrameViewer({
   index,
   items,
   link,
+  live = null,
   name,
   onClose,
   onIndex,
@@ -200,35 +266,13 @@ export function FrameViewer({
           </span>
         </header>
 
-        {url ? (
-          // biome-ignore lint/correctness/useImageSize: the viewer is position:fixed inset:0, so its box is the window and never depends on the picture — there is no layout for a dimension hint to stabilise. Worse, the only dimensions available here are the item's *board box* in canvas units, which for a pinned photograph is nothing like its pixel size: as presentational hints they pinned a 1600px picture to 205px in the middle of a black screen
-          <motion.img
-            alt={shown?.body ?? name}
-            className="frame-viewer__image"
-            // Only when there is somewhere to go: a lone picture that slid under
-            // the finger and sprang back would be promising a second one.
-            drag={count > 1 ? "x" : false}
-            // Pinned, so the picture never travels — it gives under the finger
-            // and returns. The gesture is a page turn, not a thing being moved.
-            dragConstraints={{ left: 0, right: 0 }}
-            dragElastic={0.2}
-            // The browser's own image drag, which otherwise starts a ghost
-            // thumbnail mid-swipe and swallows the pointer.
-            draggable={false}
-            dragMomentum={false}
-            // Keyed on the URL so moving between pictures animates rather than
-            // swapping the same element's src, which shows the old picture
-            // stretched to the new one's box for a frame.
-            key={url}
-            onDragEnd={onDragEnd}
-            src={url}
-            transition={{ duration: 0.15 }}
-          />
-        ) : (
-          <p className="frame-viewer__empty">
-            Nothing in this frame has a picture yet.
-          </p>
-        )}
+        <ViewerPicture
+          alt={shown?.body ?? name}
+          drag={count > 1}
+          live={live}
+          onDragEnd={onDragEnd}
+          url={url}
+        />
 
         {count > 1 ? (
           <>
