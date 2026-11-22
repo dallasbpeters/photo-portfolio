@@ -123,5 +123,12 @@
   },
   "styling": {
     "codeblocks": "dark"
+  },
+  "seo": {
+    "organization": {
+      "name": "Dallas Peters Design",
+      "legalName": "Dallas Peters Design",
+      "url": "https://dallaspeters.com"
+    }
   }
 }
