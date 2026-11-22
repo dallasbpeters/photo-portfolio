@@ -24,7 +24,9 @@ export function BrandLogo({ dark = false }: { dark?: boolean }) {
     <img
       alt="Pretex[t]"
       className="brand-logo"
-      height={114}
+      // The artwork's own proportions (its viewBox), so the space is held
+      // at the right shape before the file loads.
+      height={dark ? 84 : 82}
       src={dark ? "/brand/pretext-on-dark.svg" : "/brand/pretext-on-light.svg"}
       width={320}
     />

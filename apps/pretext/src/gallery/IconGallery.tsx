@@ -32,7 +32,7 @@ export function IconGallery() {
           <Icon label="Pretext">
             <img
               alt=""
-              height={24}
+              height={21}
               src="/brand/pretext-on-light.svg"
               width={80}
             />
