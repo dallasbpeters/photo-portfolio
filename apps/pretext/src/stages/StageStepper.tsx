@@ -39,7 +39,7 @@ function stepBadge(
       (f) => f.status === "pending" && !state.excluded.includes(f.resultId)
     ).length;
     if (pending) {
-      return ["warning", `Current stage · ${pending} findings pending review`];
+      return ["active", `Current stage · ${pending} findings pending review`];
     }
   }
   if (stage === current) {
