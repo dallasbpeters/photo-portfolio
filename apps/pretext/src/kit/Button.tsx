@@ -5,6 +5,7 @@ export const BUTTON_VARIANTS = [
   "primary",
   "ghost",
   "ghost-danger",
+  "ghost-positive",
   "ghost-dark",
   "secondary",
   "no-border",

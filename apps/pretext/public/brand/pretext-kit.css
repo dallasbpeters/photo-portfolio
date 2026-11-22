@@ -1,4 +1,4 @@
-/* Brand kit revision: a46f1bdde2a9a4b9ce288c63ed87527392ee936422f723999600b41b90fcd628 */
+/* Brand kit revision: 810a9791d146fcfe84b6f92513d211f5e6fdfade12522749eb1feee55a1c13de */
 /* Generated from the Pretex[t] brand kit. */
 @import url("https://fonts.googleapis.com/css?family=Geist:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 @import url("https://api.fontshare.com/v2/css?f[]=general-sans%40100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900&display=swap");
@@ -282,7 +282,7 @@
   --badge-font-weight: 400;
   --badge-line-height: 1;
   --badge-padding: 4px 10px;
-  --badge-radius: 8px;
+  --badge-radius: 4px;
   --badge-border: 0 solid transparent;
   --badge-border-top-width: 0;
   --badge-border-left-width: 0;
@@ -302,7 +302,7 @@
   --badge-font-weight: 400;
   --badge-line-height: 1;
   --badge-padding: 4px 10px;
-  --badge-radius: 8px;
+  --badge-radius: 4px;
   --badge-border: 0 solid transparent;
   --badge-border-top-width: 0;
   --badge-border-left-width: 0;
@@ -322,7 +322,7 @@
   --badge-font-weight: 400;
   --badge-line-height: 1;
   --badge-padding: 4px 10px;
-  --badge-radius: 8px;
+  --badge-radius: 4px;
   --badge-border: 0 solid transparent;
   --badge-border-top-width: 0;
   --badge-border-left-width: 0;
@@ -342,7 +342,7 @@
   --badge-font-weight: 400;
   --badge-line-height: 1;
   --badge-padding: 4px 10px;
-  --badge-radius: 8px;
+  --badge-radius: 4px;
   --badge-border: 0 solid transparent;
   --badge-border-top-width: 0;
   --badge-border-left-width: 0;
@@ -362,7 +362,7 @@
   --badge-font-weight: 400;
   --badge-line-height: 1;
   --badge-padding: 4px 10px;
-  --badge-radius: 8px;
+  --badge-radius: 4px;
   --badge-border: 0 solid transparent;
   --badge-border-top-width: 0;
   --badge-border-left-width: 0;
@@ -382,7 +382,7 @@
   --badge-font-weight: 400;
   --badge-line-height: 1;
   --badge-padding: 4px 10px;
-  --badge-radius: 8px;
+  --badge-radius: 4px;
   --badge-border: 0 solid transparent;
   --badge-border-top-width: 0;
   --badge-border-left-width: 0;
@@ -402,7 +402,7 @@
   --badge-font-weight: 400;
   --badge-line-height: 1;
   --badge-padding: 4px 10px;
-  --badge-radius: 8px;
+  --badge-radius: 4px;
   --badge-border: 0 solid transparent;
   --badge-border-top-width: 0;
   --badge-border-left-width: 0;
@@ -422,7 +422,7 @@
   --badge-font-weight: 400;
   --badge-line-height: 1;
   --badge-padding: 4px 10px;
-  --badge-radius: 8px;
+  --badge-radius: 4px;
   --badge-border: 0 solid transparent;
   --badge-border-top-width: 0;
   --badge-border-left-width: 0;
@@ -442,7 +442,7 @@
   --badge-font-weight: 400;
   --badge-line-height: 1;
   --badge-padding: 4px 10px;
-  --badge-radius: 8px;
+  --badge-radius: 4px;
   --badge-border: 0 solid transparent;
   --badge-border-top-width: 0;
   --badge-border-left-width: 0;
@@ -462,7 +462,7 @@
   --badge-font-weight: 400;
   --badge-line-height: 1;
   --badge-padding: 4px 10px;
-  --badge-radius: 8px;
+  --badge-radius: 4px;
   --badge-border: 0 solid transparent;
   --badge-border-top-width: 0;
   --badge-border-left-width: 0;
@@ -482,7 +482,7 @@
   --badge-font-weight: 400;
   --badge-line-height: 1;
   --badge-padding: 4px 10px;
-  --badge-radius: 8px;
+  --badge-radius: 4px;
   --badge-border: 0 solid transparent;
   --badge-border-top-width: 0;
   --badge-border-left-width: 0;
@@ -502,7 +502,7 @@
   --badge-font-weight: 400;
   --badge-line-height: 1;
   --badge-padding: 4px 10px;
-  --badge-radius: 8px;
+  --badge-radius: 4px;
   --badge-border: 0 solid transparent;
   --badge-border-top-width: 0;
   --badge-border-left-width: 0;
@@ -1181,7 +1181,7 @@
   --panel-workspace-panel__header-1-font-weight: 400;
   --panel-workspace-panel__header-1-line-height: 1;
   --panel-workspace-panel__header-1-padding: 4px 10px;
-  --panel-workspace-panel__header-1-radius: 8px;
+  --panel-workspace-panel__header-1-radius: 4px;
   --panel-workspace-panel__header-1-border: 0 solid transparent;
   --panel-workspace-panel__header-1-border-top-width: 0;
   --panel-workspace-panel__header-1-border-left-width: 0;

@@ -96,10 +96,14 @@
   }
 }
 
+/* Read like a page: centred, about 70 characters to a line. */
 .full-text__reader {
   display: grid;
   gap: 1.25rem;
+  width: 100%;
   min-width: 0;
+  max-width: 44rem;
+  margin-inline: auto;
 }
 
 .full-text__reader-head {

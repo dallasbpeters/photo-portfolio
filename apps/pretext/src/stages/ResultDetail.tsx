@@ -87,7 +87,7 @@ function FindingDecision({
         disabled={excluded}
         leadingIcon={<Glyph icon={Tick02Icon} />}
         onClick={() => onStatus("approved")}
-        variant="positive"
+        variant="ghost-positive"
       >
         Approve
       </Button>
@@ -160,7 +160,7 @@ function ReviewToggle({
             : `${label} marked reviewed.`
         );
       }}
-      variant={reviewed ? "ghost" : "positive"}
+      variant={reviewed ? "ghost" : "ghost-positive"}
     >
       {reviewed ? "Reviewed" : "Mark Reviewed"}
     </Button>

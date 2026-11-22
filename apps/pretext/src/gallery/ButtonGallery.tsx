@@ -7,6 +7,7 @@ const LABELS: Record<ButtonVariant, string> = {
   ghost: "Ghost",
   "ghost-danger": "Ghost Danger",
   "ghost-dark": "Ghost Dark",
+  "ghost-positive": "Ghost Positive",
   "no-border": "No Border",
   "no-border-danger": "No Border Danger",
   "no-border-text": "No Border Text",
