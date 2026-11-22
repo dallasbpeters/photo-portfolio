@@ -120,8 +120,8 @@
   justify-content: center;
   padding: 12px 16px;
   font-family: inherit;
-  font-size: 15px;
-  font-weight: 500;
+  font-size: var(--control-font-size, 15px);
+  font-weight: var(--control-font-weight, 500);
   line-height: 1.25;
   color: var(--navbar-button-color);
   white-space: nowrap;

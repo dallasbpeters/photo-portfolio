@@ -1,8 +1,13 @@
 /* App header: the kit Navbar with the manual button and the account menu. */
 .app-header {
   /* One control height for every button in the bar: the kit Navbar button is
-     12px + 15px * 1.25 + 12px of content plus a 1px border top and bottom. */
-  --app-header-control-height: calc(24px + 15px * 1.25 + 2px);
+     12px + the control size * 1.25 + 12px of content plus a 1px border top and bottom. */
+  --app-header-control-height: calc(
+    24px +
+    var(--control-font-size, 15px) *
+    1.25 +
+    2px
+  );
   --app-header-hover: color-mix(
     in oklch,
     var(--color-background) 8%,
@@ -48,7 +53,8 @@
   gap: 8px;
   height: var(--app-header-control-height);
   padding: 0 6px 0 12px;
-  font-size: 15px;
+  font-size: var(--control-font-size, 15px);
+  font-weight: var(--control-font-weight, 500);
   line-height: 1.25;
   color: var(--navbar-button-color);
   white-space: nowrap;

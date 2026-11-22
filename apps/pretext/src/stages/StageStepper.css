@@ -248,3 +248,10 @@
     translate: none;
   }
 }
+
+/* A stage not yet open reads as out of reach: its title and description in
+   the muted ink. After the title rules above, at the same weight. */
+.stage-stepper__item[data-status="not-yet-available"] .stage-stepper__title,
+.stage-stepper__item[data-status="not-yet-available"] .stage-stepper__body {
+  color: var(--color-muted-ink);
+}

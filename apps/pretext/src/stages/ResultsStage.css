@@ -255,9 +255,10 @@
   color: var(--color-muted-ink);
 }
 
-/* Source reads as a label: the kit's tag face and weight, at button size so
-   it stays easy to click. After the kit's :root .button--ghost (0,2,0). */
+/* Source reads as a label: the kit's tag face, at the size and weight of
+   every other control. After the kit's :root .button--ghost (0,2,0). */
 :root .result-article__tools .result-article__source {
   --button-font-family: var(--font-label);
-  --button-font-weight: 400;
+  --button-font-size: var(--control-font-size);
+  --button-font-weight: var(--control-font-weight);
 }

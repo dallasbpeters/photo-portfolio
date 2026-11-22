@@ -48,8 +48,8 @@
   --button-group-item-background: transparent;
   --button-group-item-color: var(--color-ink);
   --button-group-item-font-family: var(--font-primary);
-  --button-group-item-font-size: 15px;
-  --button-group-item-font-weight: 500;
+  --button-group-item-font-size: var(--control-font-size, 15px);
+  --button-group-item-font-weight: var(--control-font-weight, 500);
   --button-group-item-line-height: 1.25;
   --button-group-item-padding: 10px 18px;
   --button-group-item-radius: 0;

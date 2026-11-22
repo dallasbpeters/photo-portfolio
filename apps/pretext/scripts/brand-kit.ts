@@ -155,6 +155,26 @@ function componentProperties(
 }
 
 const labelRule = /^:root \.(?:badge|tag)\b/;
+const controlKeys = [
+  ["size", /--button-font-size:\s*([^;]+);/],
+  ["weight", /--button-font-weight:\s*([^;]+);/],
+] as const;
+
+/**
+ * The main button's size and weight as --control-font-*, for controls the
+ * app draws itself (button-group items, the top bar's buttons), so every
+ * control matches the kit's buttons.
+ */
+function controlType(rules: readonly string[]) {
+  // The rule itself, not its :hover companion, which is pushed first.
+  const button = rules.find((rule) =>
+    rule.startsWith(`${componentSelectors.button} {`)
+  );
+  return controlKeys.flatMap(([name, key]) => {
+    const value = button?.match(key)?.[1];
+    return value ? [`  --control-font-${name}: ${value};`] : [];
+  });
+}
 
 /** The font-family value the given rules set most often. */
 function mostUsedFace(rules: readonly string[]) {
@@ -252,6 +272,7 @@ export function brandStyles(sources: string[], fonts: string[]) {
   if (primary) {
     colors.push(`  --font-primary: ${primary};`);
   }
+  colors.push(...controlType(rules));
   const label = mostUsedFace(rules.filter((rule) => labelRule.test(rule)));
   if (label) {
     colors.push(`  --font-label: ${label};`);
