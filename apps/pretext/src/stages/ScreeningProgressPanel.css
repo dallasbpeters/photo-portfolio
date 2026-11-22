@@ -1,0 +1,15 @@
+/* Add a known paper, in its drawer: the article text fills the height
+   below the title, its word count under it. */
+.known-paper__article {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.25rem;
+  min-height: 0;
+}
+
+.known-paper__article .textarea {
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 12rem;
+  resize: none;
+}

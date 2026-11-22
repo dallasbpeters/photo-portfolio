@@ -4,7 +4,8 @@ import type { ReactElement, ReactNode } from "react";
 import { Glyph } from "../stages/Glyph";
 import "./Dialog.css";
 
-export const DIALOG_VARIANTS = ["default"] as const;
+/** "drawer": full height at the right edge, for long forms and pasted text. */
+export const DIALOG_VARIANTS = ["default", "drawer"] as const;
 export type DialogVariant = (typeof DIALOG_VARIANTS)[number];
 
 export interface DialogProps {

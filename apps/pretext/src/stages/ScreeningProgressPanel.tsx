@@ -14,6 +14,7 @@ import { Text } from "../kit/Text";
 import { Textarea } from "../kit/Textarea";
 import { go, projectPath } from "../navigation";
 import { Glyph } from "./Glyph";
+import "./ScreeningProgressPanel.css";
 import {
   exportSearchLog,
   knownPaper,
@@ -91,6 +92,7 @@ function AddKnownPaper({
           Add a known paper
         </Button>
       }
+      variant="drawer"
     >
       <Input
         label="Paper title"
@@ -103,9 +105,11 @@ function AddKnownPaper({
         (p) => p.title.toLowerCase() === title.trim().toLowerCase()
       ) && (
         <Textarea
+          className="known-paper__article"
+          description={wordCount(article)}
           label="Article text (optional)"
           onValueChange={setArticle}
-          placeholder="Paste the article text"
+          placeholder="Paste the article text: abstract, methods, results…"
           showLabel
           value={article}
         />
@@ -113,6 +117,16 @@ function AddKnownPaper({
     </Dialog>
   );
 }
+
+const WORDS = /\S+/g;
+
+/** "1,240 words", or a hint while it is empty. */
+const wordCount = (text: string) => {
+  const words = text.match(WORDS)?.length ?? 0;
+  return words
+    ? `${words.toLocaleString()} ${words === 1 ? "word" : "words"}`
+    : "Pasted text is used to check the paper against your findings.";
+};
 
 export function ScreeningProgressPanel({
   project,
