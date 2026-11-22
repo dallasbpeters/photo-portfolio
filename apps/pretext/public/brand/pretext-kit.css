@@ -1,9 +1,9 @@
-/* Brand kit revision: 29b9e70597d7d437648446b81918d18e5523459c5c2a39369ac74ae26e11ee58 */
+/* Brand kit revision: f938d5985358c4bf0076e989dd6ed7e3aacfa3e9995eecbe042549125ce72baf */
 /* Generated from the Pretex[t] brand kit. */
 @import url("https://api.fontshare.com/v2/css?f[]=general-sans%40100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900&display=swap");
 @import url("https://api.fontshare.com/v2/css?f[]=sentient%40100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900&display=swap");
 :root {
-  --color-primary: oklch(18.0738% 0.123966 265.089);
+  --color-primary: oklch(22.9092% 0.156385 265.58);
   --color-background: oklch(97.9827% 0.00452 78.298);
   --color-info: oklch(63.0873% 0.140618 244.907);
   --color-muted: oklch(30.6143% 0.012658 140.468);
@@ -18,7 +18,7 @@
   --color-warning: oklch(63.117% 0.141373 43.755);
   --color-neutral: oklch(93.3679% 0.005459 95.103);
   --color-disabled-border: oklch(86.6006% 0.004082 106.484);
-  --kit-primary: oklch(18.0738% 0.123966 265.089);
+  --kit-primary: oklch(22.9092% 0.156385 265.58);
   --kit-background: oklch(97.9827% 0.00452 78.298);
   --kit-info: oklch(63.0873% 0.140618 244.907);
   --kit-muted: oklch(30.6143% 0.012658 140.468);
