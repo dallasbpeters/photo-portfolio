@@ -100,7 +100,12 @@
 .app-header .app-header__project-type {
   --badge-background: transparent;
   --badge-color: var(--color-background);
-  --badge-border: 1.5px solid currentColor;
+  /* Its own widths too: the kit's filled badges set every side to 0. */
+  --badge-border: 1px solid currentColor;
+  --badge-border-top-width: 1px;
+  --badge-border-right-width: 1px;
+  --badge-border-bottom-width: 1px;
+  --badge-border-left-width: 1px;
   --badge-icon-color: currentColor;
   --badge-font-size: 14px;
   --badge-padding: 2px 10px;
