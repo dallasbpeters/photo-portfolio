@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css?family=Geist:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 @import url("https://api.fontshare.com/v2/css?f[]=general-sans%40100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900&display=swap");
 @import url("https://fonts.googleapis.com/css?family=Space+Mono:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 @import url("https://api.fontshare.com/v2/css?f[]=sentient%40100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900&display=swap");
@@ -49,8 +50,8 @@
 .button-primary {
   --button-primary-background: var(--kit-hnp52d, #030064);
   --button-primary-color: var(--kit-xoaop8, #faf8f5);
-  --button-primary-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
-  --button-primary-font-size: 15px;
+  --button-primary-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-primary-font-size: 14px;
   --button-primary-font-weight: 500;
   --button-primary-line-height: 1;
   --button-primary-padding: 12px 16px;
@@ -153,8 +154,8 @@
 .button-ghost {
   --button-ghost-background: #ffffff;
   --button-ghost-color: var(--kit-18u0jwu, #020402);
-  --button-ghost-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
-  --button-ghost-font-size: 15px;
+  --button-ghost-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-ghost-font-size: 14px;
   --button-ghost-font-weight: 500;
   --button-ghost-line-height: 1.25;
   --button-ghost-padding: 12px 16px;
@@ -204,7 +205,7 @@
 .button-ghost-dark {
   --button-ghost-dark-background: #ffffff00;
   --button-ghost-dark-color: var(--kit-xoaop8, #faf8f5);
-  --button-ghost-dark-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --button-ghost-dark-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --button-ghost-dark-font-size: 15px;
   --button-ghost-dark-font-weight: 500;
   --button-ghost-dark-line-height: 1.25;
@@ -255,8 +256,8 @@
 .button-secondary {
   --button-secondary-background: var(--kit-hz1nhj, #00ab8c);
   --button-secondary-color: var(--kit-18u0jwu, #020402);
-  --button-secondary-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
-  --button-secondary-font-size: 15px;
+  --button-secondary-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-secondary-font-size: 14px;
   --button-secondary-font-weight: 500;
   --button-secondary-line-height: 1.25;
   --button-secondary-padding: 12px 16px;
@@ -308,8 +309,8 @@
 .button-no-border {
   --button-no-border-background: transparent;
   --button-no-border-color: var(--kit-hnp52d, #030064);
-  --button-no-border-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
-  --button-no-border-font-size: 15px;
+  --button-no-border-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-no-border-font-size: 14px;
   --button-no-border-font-weight: 600;
   --button-no-border-line-height: 1;
   --button-no-border-padding: 0px 0px;
@@ -358,8 +359,8 @@
 .button-no-border-danger {
   --button-no-border-danger-background: transparent;
   --button-no-border-danger-color: var(--kit-1cvj5cy, #a7002a);
-  --button-no-border-danger-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
-  --button-no-border-danger-font-size: 15px;
+  --button-no-border-danger-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-no-border-danger-font-size: 14px;
   --button-no-border-danger-font-weight: 600;
   --button-no-border-danger-line-height: 1.25;
   --button-no-border-danger-padding: 12px 16px;
@@ -408,8 +409,8 @@
 .button-danger {
   --button-danger-background: var(--kit-1cvj5cy, #a7002a);
   --button-danger-color: var(--kit-xoaop8, #faf8f5);
-  --button-danger-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
-  --button-danger-font-size: 15px;
+  --button-danger-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-danger-font-size: 14px;
   --button-danger-font-weight: 600;
   --button-danger-line-height: 1.25;
   --button-danger-padding: 12px 16px;
@@ -459,7 +460,7 @@
 .button-no-border-text {
   --button-no-border-text-background: transparent;
   --button-no-border-text-color: var(--kit-18u0jwu, #020402);
-  --button-no-border-text-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --button-no-border-text-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --button-no-border-text-font-size: 15px;
   --button-no-border-text-font-weight: 600;
   --button-no-border-text-line-height: 1.25;
@@ -608,7 +609,7 @@
 .buttonGroup-article-actions__body-1 {
   --buttonGroup-article-actions__body-1-background: #ffffff00;
   --buttonGroup-article-actions__body-1-color: var(--kit-1cvj5cy, #a7002a);
-  --buttonGroup-article-actions__body-1-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --buttonGroup-article-actions__body-1-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --buttonGroup-article-actions__body-1-font-size: 15px;
   --buttonGroup-article-actions__body-1-font-weight: 500;
   --buttonGroup-article-actions__body-1-line-height: 1.25;
@@ -659,8 +660,8 @@
 .buttonGroup-article-actions__body-2 {
   --buttonGroup-article-actions__body-2-background: #ffffff00;
   --buttonGroup-article-actions__body-2-color: var(--kit-18u0jwu, #020402);
-  --buttonGroup-article-actions__body-2-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
-  --buttonGroup-article-actions__body-2-font-size: 15px;
+  --buttonGroup-article-actions__body-2-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --buttonGroup-article-actions__body-2-font-size: 14px;
   --buttonGroup-article-actions__body-2-font-weight: 500;
   --buttonGroup-article-actions__body-2-line-height: 1.25;
   --buttonGroup-article-actions__body-2-padding: 10px 18px;
@@ -710,7 +711,7 @@
 .buttonGroup-article-actions__body-3 {
   --buttonGroup-article-actions__body-3-background: #ffffff00;
   --buttonGroup-article-actions__body-3-color: var(--kit-18u0jwu, #020402);
-  --buttonGroup-article-actions__body-3-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --buttonGroup-article-actions__body-3-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --buttonGroup-article-actions__body-3-font-size: 15px;
   --buttonGroup-article-actions__body-3-font-weight: 500;
   --buttonGroup-article-actions__body-3-line-height: 1.25;
@@ -764,7 +765,7 @@
   --badge-active-background: #ffffff00;
   --badge-active-color: var(--kit-hnp52d, #030064);
   --badge-active-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-active-font-size: 14px;
+  --badge-active-font-size: 13px;
   --badge-active-font-weight: 600;
   --badge-active-line-height: 1;
   --badge-active-padding: 4px 10px;
@@ -797,7 +798,7 @@
   box-shadow: var(--badge-active-shadow);
 }
 
-.badge-active { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.badge-active { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .badge-active__icon { flex: none; color: var(--badge-active-icon-color, currentColor); }
 }
 .bk-pretex-t {
@@ -805,7 +806,7 @@
   --badge-paused-background: #ffffff00;
   --badge-paused-color: var(--kit-13autsx, #636861);
   --badge-paused-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-paused-font-size: 14px;
+  --badge-paused-font-size: 13px;
   --badge-paused-font-weight: 600;
   --badge-paused-line-height: 1;
   --badge-paused-padding: 4px 10px;
@@ -838,7 +839,7 @@
   box-shadow: var(--badge-paused-shadow);
 }
 
-.badge-paused { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.badge-paused { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .badge-paused__icon { flex: none; color: var(--badge-paused-icon-color, currentColor); }
 }
 .bk-pretex-t {
@@ -846,7 +847,7 @@
   --badge-ai-background: #ffffff00;
   --badge-ai-color: var(--kit-18u0jwu, #020402);
   --badge-ai-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-ai-font-size: 14px;
+  --badge-ai-font-size: 13px;
   --badge-ai-font-weight: 600;
   --badge-ai-line-height: 1;
   --badge-ai-padding: 4px 10px;
@@ -879,7 +880,7 @@
   box-shadow: var(--badge-ai-shadow);
 }
 
-.badge-ai { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.badge-ai { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .badge-ai__icon { flex: none; color: var(--badge-ai-icon-color, currentColor); }
 }
 .bk-pretex-t {
@@ -887,7 +888,7 @@
   --badge-warning-background: #ffffff00;
   --badge-warning-color: #a6450e;
   --badge-warning-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-warning-font-size: 14px;
+  --badge-warning-font-size: 13px;
   --badge-warning-font-weight: 600;
   --badge-warning-line-height: 1;
   --badge-warning-padding: 4px 10px;
@@ -920,7 +921,7 @@
   box-shadow: var(--badge-warning-shadow);
 }
 
-.badge-warning { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.badge-warning { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .badge-warning__icon { flex: none; color: var(--badge-warning-icon-color, currentColor); }
 }
 .bk-pretex-t {
@@ -928,7 +929,7 @@
   --badge-success-background: #ffffff00;
   --badge-success-color: var(--kit-uv4dhm, #006733);
   --badge-success-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-success-font-size: 14px;
+  --badge-success-font-size: 13px;
   --badge-success-font-weight: 600;
   --badge-success-line-height: 1;
   --badge-success-padding: 4px 10px;
@@ -961,7 +962,7 @@
   box-shadow: var(--badge-success-shadow);
 }
 
-.badge-success { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.badge-success { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .badge-success__icon { flex: none; color: var(--badge-success-icon-color, currentColor); }
 }
 .bk-pretex-t {
@@ -969,7 +970,7 @@
   --badge-error-background: #ffffff00;
   --badge-error-color: var(--kit-1cvj5cy, #a7002a);
   --badge-error-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-error-font-size: 14px;
+  --badge-error-font-size: 13px;
   --badge-error-font-weight: 600;
   --badge-error-line-height: 1;
   --badge-error-padding: 4px 10px;
@@ -1002,7 +1003,7 @@
   box-shadow: var(--badge-error-shadow);
 }
 
-.badge-error { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.badge-error { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .badge-error__icon { flex: none; color: var(--badge-error-icon-color, currentColor); }
 }
 .bk-pretex-t {
@@ -1010,7 +1011,7 @@
   --badge-info-background: #ffffff00;
   --badge-info-color: #0571b2;
   --badge-info-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-info-font-size: 14px;
+  --badge-info-font-size: 13px;
   --badge-info-font-weight: 600;
   --badge-info-line-height: 1;
   --badge-info-padding: 4px 10px;
@@ -1043,7 +1044,7 @@
   box-shadow: var(--badge-info-shadow);
 }
 
-.badge-info { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.badge-info { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .badge-info__icon { flex: none; color: var(--badge-info-icon-color, currentColor); }
 }
 .bk-pretex-t {
@@ -1051,7 +1052,7 @@
   --badge-provided-background: var(--kit-xoaop8, #faf8f5);
   --badge-provided-color: var(--kit-uv4dhm, #006733);
   --badge-provided-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-provided-font-size: 14px;
+  --badge-provided-font-size: 13px;
   --badge-provided-font-weight: 600;
   --badge-provided-line-height: 1;
   --badge-provided-padding: 4px 10px;
@@ -1084,7 +1085,7 @@
   box-shadow: var(--badge-provided-shadow);
 }
 
-.badge-provided { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.badge-provided { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .badge-provided__icon { flex: none; color: var(--badge-provided-icon-color, currentColor); }
 }
 .bk-pretex-t {
@@ -1092,7 +1093,7 @@
   --badge-optional-background: #ffffff00;
   --badge-optional-color: var(--kit-13autsx, #636861);
   --badge-optional-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-optional-font-size: 14px;
+  --badge-optional-font-size: 13px;
   --badge-optional-font-weight: 600;
   --badge-optional-line-height: 1;
   --badge-optional-padding: 4px 10px;
@@ -1125,7 +1126,7 @@
   box-shadow: var(--badge-optional-shadow);
 }
 
-.badge-optional { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.badge-optional { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .badge-optional__icon { flex: none; color: var(--badge-optional-icon-color, currentColor); }
 }
 .bk-pretex-t {
@@ -1133,7 +1134,7 @@
   --badge-ready-to-open-background: #ffffff00;
   --badge-ready-to-open-color: var(--kit-uv4dhm, #006733);
   --badge-ready-to-open-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-ready-to-open-font-size: 14px;
+  --badge-ready-to-open-font-size: 13px;
   --badge-ready-to-open-font-weight: 600;
   --badge-ready-to-open-line-height: 1;
   --badge-ready-to-open-padding: 4px 10px;
@@ -1166,7 +1167,7 @@
   box-shadow: var(--badge-ready-to-open-shadow);
 }
 
-.badge-ready-to-open { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.badge-ready-to-open { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .badge-ready-to-open__icon { flex: none; color: var(--badge-ready-to-open-icon-color, currentColor); }
 }
 .bk-pretex-t {
@@ -1174,7 +1175,7 @@
   --badge-not-yet-available-background: #ffffff00;
   --badge-not-yet-available-color: var(--kit-13autsx, #636861);
   --badge-not-yet-available-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
-  --badge-not-yet-available-font-size: 14px;
+  --badge-not-yet-available-font-size: 13px;
   --badge-not-yet-available-font-weight: 500;
   --badge-not-yet-available-line-height: 1;
   --badge-not-yet-available-padding: 4px 10px;
@@ -1207,7 +1208,7 @@
   box-shadow: var(--badge-not-yet-available-shadow);
 }
 
-.badge-not-yet-available { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.badge-not-yet-available { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .badge-not-yet-available__icon { flex: none; color: var(--badge-not-yet-available-icon-color, currentColor); }
 }
 .bk-pretex-t {
@@ -1215,7 +1216,7 @@
   --badge-current-stage-complete-background: #ffffff00;
   --badge-current-stage-complete-color: var(--kit-uv4dhm, #006733);
   --badge-current-stage-complete-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-current-stage-complete-font-size: 14px;
+  --badge-current-stage-complete-font-size: 13px;
   --badge-current-stage-complete-font-weight: 600;
   --badge-current-stage-complete-line-height: 1;
   --badge-current-stage-complete-padding: 4px 10px;
@@ -1248,7 +1249,7 @@
   box-shadow: var(--badge-current-stage-complete-shadow);
 }
 
-.badge-current-stage-complete { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.badge-current-stage-complete { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .badge-current-stage-complete__icon { flex: none; color: var(--badge-current-stage-complete-icon-color, currentColor); }
 }
 .bk-pretex-t {
@@ -1297,7 +1298,7 @@
   --tag-ready-to-review-background: transparent;
   --tag-ready-to-review-color: var(--kit-18u0jwu, #020402);
   --tag-ready-to-review-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --tag-ready-to-review-font-size: 14px;
+  --tag-ready-to-review-font-size: 13px;
   --tag-ready-to-review-font-weight: 600;
   --tag-ready-to-review-line-height: 1.25;
   --tag-ready-to-review-padding: 0px 0px;
@@ -1330,7 +1331,7 @@
   box-shadow: var(--tag-ready-to-review-shadow);
 }
 
-.tag-ready-to-review { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.tag-ready-to-review { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .tag-ready-to-review__icon { flex: none; color: var(--tag-ready-to-review-icon-color, currentColor); }
 }
 .bk-pretex-t {
@@ -1338,7 +1339,7 @@
   --tag-not-reviewed-background: transparent;
   --tag-not-reviewed-color: var(--kit-18u0jwu, #020402);
   --tag-not-reviewed-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --tag-not-reviewed-font-size: 14px;
+  --tag-not-reviewed-font-size: 13px;
   --tag-not-reviewed-font-weight: 600;
   --tag-not-reviewed-line-height: 1.25;
   --tag-not-reviewed-padding: 0px 0px;
@@ -1371,7 +1372,7 @@
   box-shadow: var(--tag-not-reviewed-shadow);
 }
 
-.tag-not-reviewed { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.tag-not-reviewed { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .tag-not-reviewed__icon { flex: none; color: var(--tag-not-reviewed-icon-color, currentColor); }
 }
 .bk-pretex-t {
@@ -1379,7 +1380,7 @@
   --tag-reviewed-background: transparent;
   --tag-reviewed-color: var(--kit-18u0jwu, #020402);
   --tag-reviewed-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --tag-reviewed-font-size: 14px;
+  --tag-reviewed-font-size: 13px;
   --tag-reviewed-font-weight: 600;
   --tag-reviewed-line-height: 1.25;
   --tag-reviewed-padding: 0px 0px;
@@ -1412,7 +1413,7 @@
   box-shadow: var(--tag-reviewed-shadow);
 }
 
-.tag-reviewed { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.tag-reviewed { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .tag-reviewed__icon { flex: none; color: var(--tag-reviewed-icon-color, currentColor); }
 }
 .bk-pretex-t {
@@ -1420,7 +1421,7 @@
   --tag-shortlisted-background: transparent;
   --tag-shortlisted-color: var(--kit-18u0jwu, #020402);
   --tag-shortlisted-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --tag-shortlisted-font-size: 14px;
+  --tag-shortlisted-font-size: 13px;
   --tag-shortlisted-font-weight: 600;
   --tag-shortlisted-line-height: 1.25;
   --tag-shortlisted-padding: 0px 0px;
@@ -1453,7 +1454,7 @@
   box-shadow: var(--tag-shortlisted-shadow);
 }
 
-.tag-shortlisted { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.tag-shortlisted { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .tag-shortlisted__icon { flex: none; color: var(--tag-shortlisted-icon-color, currentColor); }
 }
 .bk-pretex-t {
@@ -1461,7 +1462,7 @@
   --tag-excluded-background: transparent;
   --tag-excluded-color: var(--kit-18u0jwu, #020402);
   --tag-excluded-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --tag-excluded-font-size: 14px;
+  --tag-excluded-font-size: 13px;
   --tag-excluded-font-weight: 600;
   --tag-excluded-line-height: 1.25;
   --tag-excluded-padding: 0px 0px;
@@ -1494,7 +1495,7 @@
   box-shadow: var(--tag-excluded-shadow);
 }
 
-.tag-excluded { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.tag-excluded { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .tag-excluded__icon { flex: none; color: var(--tag-excluded-icon-color, currentColor); }
 }
 .bk-pretex-t {
@@ -1502,7 +1503,7 @@
   --tag-needs-attention-background: transparent;
   --tag-needs-attention-color: var(--kit-18u0jwu, #020402);
   --tag-needs-attention-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --tag-needs-attention-font-size: 14px;
+  --tag-needs-attention-font-size: 13px;
   --tag-needs-attention-font-weight: 600;
   --tag-needs-attention-line-height: 1.25;
   --tag-needs-attention-padding: 0px 0px;
@@ -1535,7 +1536,7 @@
   box-shadow: var(--tag-needs-attention-shadow);
 }
 
-.tag-needs-attention { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.tag-needs-attention { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .tag-needs-attention__icon { flex: none; color: var(--tag-needs-attention-icon-color, currentColor); }
 }
 .bk-pretex-t {
@@ -1543,7 +1544,7 @@
   --tag-mark-reviewed-background: transparent;
   --tag-mark-reviewed-color: var(--kit-18u0jwu, #020402);
   --tag-mark-reviewed-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --tag-mark-reviewed-font-size: 14px;
+  --tag-mark-reviewed-font-size: 13px;
   --tag-mark-reviewed-font-weight: 600;
   --tag-mark-reviewed-line-height: 1.25;
   --tag-mark-reviewed-padding: 0px 0px;
@@ -1576,7 +1577,7 @@
   box-shadow: var(--tag-mark-reviewed-shadow);
 }
 
-.tag-mark-reviewed { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.tag-mark-reviewed { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .tag-mark-reviewed__icon { flex: none; color: var(--tag-mark-reviewed-icon-color, currentColor); }
 }
 .bk-pretex-t {
@@ -1717,7 +1718,7 @@
 .card-no-border {
   --card-no-border-background: transparent;
   --card-no-border-color: var(--kit-18u0jwu, #020402);
-  --card-no-border-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --card-no-border-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --card-no-border-font-size: 16px;
   --card-no-border-font-weight: 500;
   --card-no-border-line-height: 1.25;
@@ -1848,7 +1849,7 @@
 .card-sign-in-to-pretext__body-1 {
   --card-sign-in-to-pretext__body-1-background: transparent;
   --card-sign-in-to-pretext__body-1-color: var(--kit-13autsx, #636861);
-  --card-sign-in-to-pretext__body-1-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --card-sign-in-to-pretext__body-1-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --card-sign-in-to-pretext__body-1-font-size: 14px;
   --card-sign-in-to-pretext__body-1-font-weight: 500;
   --card-sign-in-to-pretext__body-1-line-height: 1;
@@ -1935,7 +1936,7 @@
 .card-sign-in-to-pretext__body-3 {
   --card-sign-in-to-pretext__body-3-background: transparent;
   --card-sign-in-to-pretext__body-3-color: var(--kit-13autsx, #636861);
-  --card-sign-in-to-pretext__body-3-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --card-sign-in-to-pretext__body-3-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --card-sign-in-to-pretext__body-3-font-size: 14px;
   --card-sign-in-to-pretext__body-3-font-weight: 500;
   --card-sign-in-to-pretext__body-3-line-height: 1;
@@ -2022,8 +2023,8 @@
 .card-sign-in-to-pretext__footer-1 {
   --card-sign-in-to-pretext__footer-1-background: var(--kit-hnp52d, #030064);
   --card-sign-in-to-pretext__footer-1-color: var(--kit-xoaop8, #faf8f5);
-  --card-sign-in-to-pretext__footer-1-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
-  --card-sign-in-to-pretext__footer-1-font-size: 15px;
+  --card-sign-in-to-pretext__footer-1-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --card-sign-in-to-pretext__footer-1-font-size: 14px;
   --card-sign-in-to-pretext__footer-1-font-weight: 500;
   --card-sign-in-to-pretext__footer-1-line-height: 1;
   --card-sign-in-to-pretext__footer-1-padding: 12px 16px;
@@ -2809,19 +2810,19 @@
 .table-primary td:nth-child(1) { color: #022732; }
 .table-primary tbody > tr:nth-child(1) > td:nth-child(2) { --table-primary-tint: var(--kit-uv4dhm, #006733); }
 .table-primary tbody > tr:nth-child(1) > td:nth-child(2) .table-primary__item-label svg { width: 13px; height: 13px; color: var(--kit-uv4dhm, #006733); }
-.table-primary tbody > tr:nth-child(1) > td:nth-child(2) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: #ffffff00; border: 2px solid var(--kit-uv4dhm, #006733); border-radius: 8px; color: var(--kit-uv4dhm, #006733); font-size: 14px; font-weight: 600; line-height: 1; padding-block: 4px; padding-inline: 10px; }
+.table-primary tbody > tr:nth-child(1) > td:nth-child(2) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: #ffffff00; border: 2px solid var(--kit-uv4dhm, #006733); border-radius: 8px; color: var(--kit-uv4dhm, #006733); font-size: 13px; font-weight: 600; line-height: 1; padding-block: 4px; padding-inline: 10px; }
 .table-primary tbody > tr:nth-child(2) > td:nth-child(2) { --table-primary-tint: var(--kit-13autsx, #636861); }
 .table-primary tbody > tr:nth-child(2) > td:nth-child(2) .table-primary__item-label svg { width: 13px; height: 13px; color: var(--kit-13autsx, #636861); }
-.table-primary tbody > tr:nth-child(2) > td:nth-child(2) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: #ffffff00; border: 2px solid var(--kit-13autsx, #636861); border-radius: 8px; color: var(--kit-13autsx, #636861); font-size: 14px; font-weight: 600; line-height: 1; padding-block: 4px; padding-inline: 10px; }
+.table-primary tbody > tr:nth-child(2) > td:nth-child(2) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: #ffffff00; border: 2px solid var(--kit-13autsx, #636861); border-radius: 8px; color: var(--kit-13autsx, #636861); font-size: 13px; font-weight: 600; line-height: 1; padding-block: 4px; padding-inline: 10px; }
 .table-primary tbody > tr:nth-child(1) > td:nth-child(3) { --table-primary-tint: var(--kit-18u0jwu, #020402); }
 .table-primary tbody > tr:nth-child(1) > td:nth-child(3) .table-primary__item-label svg { width: 16px; height: 16px; color: var(--kit-uv4dhm, #006733); }
-.table-primary tbody > tr:nth-child(1) > td:nth-child(3) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: transparent; border: 1px solid transparent; border-radius: 0px; color: var(--kit-18u0jwu, #020402); font-size: 14px; font-weight: 600; line-height: 1.25; padding-block: 0px; padding-inline: 0px; }
+.table-primary tbody > tr:nth-child(1) > td:nth-child(3) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: transparent; border: 1px solid transparent; border-radius: 0px; color: var(--kit-18u0jwu, #020402); font-size: 13px; font-weight: 600; line-height: 1.25; padding-block: 0px; padding-inline: 0px; }
 .table-primary tbody > tr:nth-child(2) > td:nth-child(3) { --table-primary-tint: var(--kit-18u0jwu, #020402); }
 .table-primary tbody > tr:nth-child(2) > td:nth-child(3) .table-primary__item-label svg { width: 16px; height: 16px; color: var(--kit-uv4dhm, #006733); }
-.table-primary tbody > tr:nth-child(2) > td:nth-child(3) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: transparent; border: 1px solid transparent; border-radius: 0px; color: var(--kit-18u0jwu, #020402); font-size: 14px; font-weight: 600; line-height: 1.25; padding-block: 0px; padding-inline: 0px; }
+.table-primary tbody > tr:nth-child(2) > td:nth-child(3) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: transparent; border: 1px solid transparent; border-radius: 0px; color: var(--kit-18u0jwu, #020402); font-size: 13px; font-weight: 600; line-height: 1.25; padding-block: 0px; padding-inline: 0px; }
 .table-primary td:nth-child(4) { --table-primary-tint: var(--kit-hnp52d, #030064); }
 .table-primary td:nth-child(4) .table-primary__item-label svg { width: 17px; height: 17px; color: var(--kit-hnp52d, #030064); }
-.table-primary td:nth-child(4) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: transparent; border: none; border-radius: 0px; color: var(--kit-hnp52d, #030064); font-size: 15px; font-weight: 600; line-height: 1; padding-block: 0px; padding-inline: 0px; }
+.table-primary td:nth-child(4) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: transparent; border: none; border-radius: 0px; color: var(--kit-hnp52d, #030064); font-size: 14px; font-weight: 600; line-height: 1; padding-block: 0px; padding-inline: 0px; }
 .table-primary > tbody > tr:last-child > td { border-block-end: 0 !important; }
 }
 .bk-pretex-t {
@@ -2870,7 +2871,7 @@
 }
 .bk-pretex-t {
 .panel-primary {
-  --panel-primary-background: var(--kit-hqrhrk, #f2f0ed);
+  --panel-primary-background: var(--kit-xoaop8, #faf8f5);
   --panel-primary-color: var(--kit-18u0jwu, #020402);
   --panel-primary-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --panel-primary-font-size: 23px;
@@ -2883,7 +2884,7 @@
   --panel-primary-border-left-width: 1px;
   --panel-primary-border-right-width: 1px;
   --panel-primary-border-bottom-width: 1px;
-  --panel-primary-shadow: 0px 0px 0px 2px color-mix(in srgb, #000000 8%, transparent);
+  --panel-primary-shadow: none;
   --panel-primary-header-font-weight: 600;
   --panel-primary-focus-ring-color: currentColor;
   --panel-primary-focus-ring-width: 2px;
@@ -2939,7 +2940,7 @@
   --panel-primary__header-1-background: #ffffff00;
   --panel-primary__header-1-color: var(--kit-hnp52d, #030064);
   --panel-primary__header-1-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --panel-primary__header-1-font-size: 14px;
+  --panel-primary__header-1-font-size: 13px;
   --panel-primary__header-1-font-weight: 600;
   --panel-primary__header-1-line-height: 1;
   --panel-primary__header-1-padding: 4px 10px;
@@ -2972,7 +2973,7 @@
   box-shadow: var(--panel-primary__header-1-shadow);
 }
 
-.panel-primary__header-1 { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.panel-primary__header-1 { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .panel-primary__header-1__icon { flex: none; color: var(--panel-primary__header-1-icon-color, currentColor); }
 .panel-primary__body-1 {
   --panel-primary__body-1-background: #acb3ad;
@@ -3019,8 +3020,8 @@
 .panel-primary__footer-1 {
   --panel-primary__footer-1-background: var(--kit-hnp52d, #030064);
   --panel-primary__footer-1-color: var(--kit-xoaop8, #faf8f5);
-  --panel-primary__footer-1-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
-  --panel-primary__footer-1-font-size: 15px;
+  --panel-primary__footer-1-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-primary__footer-1-font-size: 14px;
   --panel-primary__footer-1-font-weight: 500;
   --panel-primary__footer-1-line-height: 1;
   --panel-primary__footer-1-padding: 12px 16px;
@@ -3069,8 +3070,8 @@
 .panel-primary__hide-1 {
   --panel-primary__hide-1-background: #ffffff;
   --panel-primary__hide-1-color: var(--kit-18u0jwu, #020402);
-  --panel-primary__hide-1-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
-  --panel-primary__hide-1-font-size: 15px;
+  --panel-primary__hide-1-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-primary__hide-1-font-size: 14px;
   --panel-primary__hide-1-font-weight: 500;
   --panel-primary__hide-1-line-height: 1.25;
   --panel-primary__hide-1-padding: 12px 16px;
@@ -3121,7 +3122,7 @@
 }
 .bk-pretex-t {
 .panel-workspace-panel {
-  --panel-workspace-panel-background: var(--kit-hqrhrk, #f2f0ed);
+  --panel-workspace-panel-background: var(--kit-xoaop8, #faf8f5);
   --panel-workspace-panel-color: var(--kit-18u0jwu, #020402);
   --panel-workspace-panel-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --panel-workspace-panel-font-size: 23px;
@@ -3134,7 +3135,7 @@
   --panel-workspace-panel-border-left-width: 1px;
   --panel-workspace-panel-border-right-width: 1px;
   --panel-workspace-panel-border-bottom-width: 1px;
-  --panel-workspace-panel-shadow: 0px 0px 0px 2px color-mix(in srgb, #000000 8%, transparent);
+  --panel-workspace-panel-shadow: none;
   --panel-workspace-panel-header-font-weight: 600;
   --panel-workspace-panel-focus-ring-color: currentColor;
   --panel-workspace-panel-focus-ring-width: 2px;
@@ -3190,7 +3191,7 @@
   --panel-workspace-panel__header-1-background: #ffffff00;
   --panel-workspace-panel__header-1-color: var(--kit-hnp52d, #030064);
   --panel-workspace-panel__header-1-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --panel-workspace-panel__header-1-font-size: 14px;
+  --panel-workspace-panel__header-1-font-size: 13px;
   --panel-workspace-panel__header-1-font-weight: 600;
   --panel-workspace-panel__header-1-line-height: 1;
   --panel-workspace-panel__header-1-padding: 4px 10px;
@@ -3223,7 +3224,7 @@
   box-shadow: var(--panel-workspace-panel__header-1-shadow);
 }
 
-.panel-workspace-panel__header-1 { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.panel-workspace-panel__header-1 { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .panel-workspace-panel__header-1__icon { flex: none; color: var(--panel-workspace-panel__header-1-icon-color, currentColor); }
 .panel-workspace-panel__body-1 {
   --panel-workspace-panel__body-1-background: #acb3ad;
@@ -3270,8 +3271,8 @@
 .panel-workspace-panel__footer-1 {
   --panel-workspace-panel__footer-1-background: var(--kit-hnp52d, #030064);
   --panel-workspace-panel__footer-1-color: var(--kit-xoaop8, #faf8f5);
-  --panel-workspace-panel__footer-1-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
-  --panel-workspace-panel__footer-1-font-size: 15px;
+  --panel-workspace-panel__footer-1-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__footer-1-font-size: 14px;
   --panel-workspace-panel__footer-1-font-weight: 500;
   --panel-workspace-panel__footer-1-line-height: 1;
   --panel-workspace-panel__footer-1-padding: 12px 16px;
@@ -3320,8 +3321,8 @@
 .panel-workspace-panel__hide-1 {
   --panel-workspace-panel__hide-1-background: #ffffff;
   --panel-workspace-panel__hide-1-color: var(--kit-18u0jwu, #020402);
-  --panel-workspace-panel__hide-1-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
-  --panel-workspace-panel__hide-1-font-size: 15px;
+  --panel-workspace-panel__hide-1-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__hide-1-font-size: 14px;
   --panel-workspace-panel__hide-1-font-weight: 500;
   --panel-workspace-panel__hide-1-line-height: 1.25;
   --panel-workspace-panel__hide-1-padding: 12px 16px;
@@ -3795,7 +3796,7 @@
 .navbar-primary__footer-1 {
   --navbar-primary__footer-1-background: #ffffff00;
   --navbar-primary__footer-1-color: var(--kit-xoaop8, #faf8f5);
-  --navbar-primary__footer-1-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --navbar-primary__footer-1-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --navbar-primary__footer-1-font-size: 15px;
   --navbar-primary__footer-1-font-weight: 500;
   --navbar-primary__footer-1-line-height: 1.25;
@@ -4242,7 +4243,7 @@
 .group-list-item__item-1 {
   --group-list-item__item-1-background: transparent;
   --group-list-item__item-1-color: var(--kit-hnp52d, #030064);
-  --group-list-item__item-1-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --group-list-item__item-1-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --group-list-item__item-1-font-size: 14px;
   --group-list-item__item-1-font-weight: 600;
   --group-list-item__item-1-line-height: 1;
@@ -4292,8 +4293,8 @@
 .group-list-item__item-2 {
   --group-list-item__item-2-background: transparent;
   --group-list-item__item-2-color: var(--kit-13autsx, #636861);
-  --group-list-item__item-2-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
-  --group-list-item__item-2-font-size: 14px;
+  --group-list-item__item-2-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --group-list-item__item-2-font-size: 13px;
   --group-list-item__item-2-font-weight: 500;
   --group-list-item__item-2-line-height: 1.25;
   --group-list-item__item-2-padding: 0px 0px;
@@ -4508,7 +4509,7 @@
 .text-lead {
   --text-lead-background: transparent;
   --text-lead-color: var(--kit-18u0jwu, #020402);
-  --text-lead-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --text-lead-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --text-lead-font-size: 18px;
   --text-lead-font-weight: 500;
   --text-lead-line-height: 1.25;
@@ -4544,7 +4545,7 @@
 .text-section-heading {
   --text-section-heading-background: transparent;
   --text-section-heading-color: var(--kit-18u0jwu, #020402);
-  --text-section-heading-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --text-section-heading-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --text-section-heading-font-size: 18px;
   --text-section-heading-font-weight: 600;
   --text-section-heading-line-height: 1.25;
@@ -4580,8 +4581,8 @@
 .text-body {
   --text-body-background: transparent;
   --text-body-color: var(--kit-l6h2ze, #2c312b);
-  --text-body-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
-  --text-body-font-size: 16px;
+  --text-body-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --text-body-font-size: 15px;
   --text-body-font-weight: 500;
   --text-body-line-height: 1.25;
   --text-body-padding: 0px 0px;
@@ -4652,8 +4653,8 @@
 .text-small {
   --text-small-background: transparent;
   --text-small-color: var(--kit-13autsx, #636861);
-  --text-small-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
-  --text-small-font-size: 14px;
+  --text-small-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --text-small-font-size: 13px;
   --text-small-font-weight: 500;
   --text-small-line-height: 1.25;
   --text-small-padding: 0px 0px;
@@ -4688,7 +4689,7 @@
 .text-label {
   --text-label-background: transparent;
   --text-label-color: var(--kit-13autsx, #636861);
-  --text-label-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --text-label-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --text-label-font-size: 14px;
   --text-label-font-weight: 500;
   --text-label-line-height: 1;
@@ -4760,7 +4761,7 @@
 .label {
   --label-background: transparent;
   --label-color: var(--kit-l6h2ze, #2c312b);
-  --label-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --label-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --label-font-size: 12px;
   --label-font-weight: 500;
   --label-line-height: 1.25;
@@ -4798,8 +4799,8 @@
 .button-primary {
   --button-primary-background: var(--kit-hnp52d, #030064);
   --button-primary-color: var(--kit-xoaop8, #faf8f5);
-  --button-primary-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
-  --button-primary-font-size: 15px;
+  --button-primary-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-primary-font-size: 14px;
   --button-primary-font-weight: 500;
   --button-primary-line-height: 1;
   --button-primary-padding: 12px 16px;
@@ -4850,7 +4851,7 @@
 .button-primary-diasabled {
   --button-primary-diasabled-background: #2a50c00f;
   --button-primary-diasabled-color: var(--kit-l6h2ze, #2c312b);
-  --button-primary-diasabled-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --button-primary-diasabled-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --button-primary-diasabled-font-size: 15px;
   --button-primary-diasabled-font-weight: 600;
   --button-primary-diasabled-line-height: 1;
@@ -4902,8 +4903,8 @@
 .button-ghost {
   --button-ghost-background: #ffffff;
   --button-ghost-color: var(--kit-18u0jwu, #020402);
-  --button-ghost-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
-  --button-ghost-font-size: 15px;
+  --button-ghost-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-ghost-font-size: 14px;
   --button-ghost-font-weight: 500;
   --button-ghost-line-height: 1.25;
   --button-ghost-padding: 12px 16px;
@@ -4953,7 +4954,7 @@
 .button-ghost-dark {
   --button-ghost-dark-background: #ffffff00;
   --button-ghost-dark-color: var(--kit-xoaop8, #faf8f5);
-  --button-ghost-dark-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --button-ghost-dark-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --button-ghost-dark-font-size: 15px;
   --button-ghost-dark-font-weight: 500;
   --button-ghost-dark-line-height: 1.25;
@@ -5004,8 +5005,8 @@
 .button-secondary {
   --button-secondary-background: var(--kit-hz1nhj, #00ab8c);
   --button-secondary-color: var(--kit-18u0jwu, #020402);
-  --button-secondary-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
-  --button-secondary-font-size: 15px;
+  --button-secondary-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-secondary-font-size: 14px;
   --button-secondary-font-weight: 500;
   --button-secondary-line-height: 1.25;
   --button-secondary-padding: 12px 16px;
@@ -5057,8 +5058,8 @@
 .button-no-border {
   --button-no-border-background: transparent;
   --button-no-border-color: var(--kit-hnp52d, #030064);
-  --button-no-border-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
-  --button-no-border-font-size: 15px;
+  --button-no-border-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-no-border-font-size: 14px;
   --button-no-border-font-weight: 600;
   --button-no-border-line-height: 1;
   --button-no-border-padding: 0px 0px;
@@ -5107,8 +5108,8 @@
 .button-no-border-danger {
   --button-no-border-danger-background: transparent;
   --button-no-border-danger-color: var(--kit-1cvj5cy, #a7002a);
-  --button-no-border-danger-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
-  --button-no-border-danger-font-size: 15px;
+  --button-no-border-danger-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-no-border-danger-font-size: 14px;
   --button-no-border-danger-font-weight: 600;
   --button-no-border-danger-line-height: 1.25;
   --button-no-border-danger-padding: 12px 16px;
@@ -5157,8 +5158,8 @@
 .button-danger {
   --button-danger-background: var(--kit-1cvj5cy, #a7002a);
   --button-danger-color: var(--kit-xoaop8, #faf8f5);
-  --button-danger-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
-  --button-danger-font-size: 15px;
+  --button-danger-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-danger-font-size: 14px;
   --button-danger-font-weight: 600;
   --button-danger-line-height: 1.25;
   --button-danger-padding: 12px 16px;
@@ -5208,7 +5209,7 @@
 .button-no-border-text {
   --button-no-border-text-background: transparent;
   --button-no-border-text-color: var(--kit-18u0jwu, #020402);
-  --button-no-border-text-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --button-no-border-text-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --button-no-border-text-font-size: 15px;
   --button-no-border-text-font-weight: 600;
   --button-no-border-text-line-height: 1.25;
@@ -5258,7 +5259,7 @@
 .button-positive {
   --button-positive-background: var(--kit-uv4dhm, #006733);
   --button-positive-color: #f8f9f9;
-  --button-positive-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --button-positive-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --button-positive-font-size: 15px;
   --button-positive-font-weight: 600;
   --button-positive-line-height: 1;
@@ -5311,7 +5312,7 @@
 .buttonGroup-article-actions {
   --buttonGroup-article-actions-background: #ffffff00;
   --buttonGroup-article-actions-color: var(--kit-18u0jwu, #020402);
-  --buttonGroup-article-actions-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --buttonGroup-article-actions-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --buttonGroup-article-actions-font-size: 14px;
   --buttonGroup-article-actions-font-weight: 400;
   --buttonGroup-article-actions-line-height: 1.25;
@@ -5357,7 +5358,7 @@
 .buttonGroup-article-actions__body-1 {
   --buttonGroup-article-actions__body-1-background: #ffffff00;
   --buttonGroup-article-actions__body-1-color: var(--kit-1cvj5cy, #a7002a);
-  --buttonGroup-article-actions__body-1-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --buttonGroup-article-actions__body-1-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --buttonGroup-article-actions__body-1-font-size: 15px;
   --buttonGroup-article-actions__body-1-font-weight: 500;
   --buttonGroup-article-actions__body-1-line-height: 1.25;
@@ -5408,8 +5409,8 @@
 .buttonGroup-article-actions__body-2 {
   --buttonGroup-article-actions__body-2-background: #ffffff00;
   --buttonGroup-article-actions__body-2-color: var(--kit-18u0jwu, #020402);
-  --buttonGroup-article-actions__body-2-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
-  --buttonGroup-article-actions__body-2-font-size: 15px;
+  --buttonGroup-article-actions__body-2-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --buttonGroup-article-actions__body-2-font-size: 14px;
   --buttonGroup-article-actions__body-2-font-weight: 500;
   --buttonGroup-article-actions__body-2-line-height: 1.25;
   --buttonGroup-article-actions__body-2-padding: 10px 18px;
@@ -5459,7 +5460,7 @@
 .buttonGroup-article-actions__body-3 {
   --buttonGroup-article-actions__body-3-background: #ffffff00;
   --buttonGroup-article-actions__body-3-color: var(--kit-18u0jwu, #020402);
-  --buttonGroup-article-actions__body-3-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --buttonGroup-article-actions__body-3-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --buttonGroup-article-actions__body-3-font-size: 15px;
   --buttonGroup-article-actions__body-3-font-weight: 500;
   --buttonGroup-article-actions__body-3-line-height: 1.25;
@@ -5512,8 +5513,8 @@
 .badge-active {
   --badge-active-background: #ffffff00;
   --badge-active-color: var(--kit-hnp52d, #030064);
-  --badge-active-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-active-font-size: 14px;
+  --badge-active-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --badge-active-font-size: 13px;
   --badge-active-font-weight: 600;
   --badge-active-line-height: 1;
   --badge-active-padding: 4px 10px;
@@ -5546,15 +5547,15 @@
   box-shadow: var(--badge-active-shadow);
 }
 
-.badge-active { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.badge-active { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .badge-active__icon { flex: none; color: var(--badge-active-icon-color, currentColor); }
 }
 .bk-viaskai {
 .badge-paused {
   --badge-paused-background: #ffffff00;
   --badge-paused-color: var(--kit-13autsx, #636861);
-  --badge-paused-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-paused-font-size: 14px;
+  --badge-paused-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --badge-paused-font-size: 13px;
   --badge-paused-font-weight: 600;
   --badge-paused-line-height: 1;
   --badge-paused-padding: 4px 10px;
@@ -5587,15 +5588,15 @@
   box-shadow: var(--badge-paused-shadow);
 }
 
-.badge-paused { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.badge-paused { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .badge-paused__icon { flex: none; color: var(--badge-paused-icon-color, currentColor); }
 }
 .bk-viaskai {
 .badge-ai {
   --badge-ai-background: #ffffff00;
   --badge-ai-color: var(--kit-18u0jwu, #020402);
-  --badge-ai-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-ai-font-size: 14px;
+  --badge-ai-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --badge-ai-font-size: 13px;
   --badge-ai-font-weight: 600;
   --badge-ai-line-height: 1;
   --badge-ai-padding: 4px 10px;
@@ -5628,15 +5629,15 @@
   box-shadow: var(--badge-ai-shadow);
 }
 
-.badge-ai { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.badge-ai { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .badge-ai__icon { flex: none; color: var(--badge-ai-icon-color, currentColor); }
 }
 .bk-viaskai {
 .badge-warning {
   --badge-warning-background: #ffffff00;
   --badge-warning-color: #a6450e;
-  --badge-warning-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-warning-font-size: 14px;
+  --badge-warning-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --badge-warning-font-size: 13px;
   --badge-warning-font-weight: 600;
   --badge-warning-line-height: 1;
   --badge-warning-padding: 4px 10px;
@@ -5669,15 +5670,15 @@
   box-shadow: var(--badge-warning-shadow);
 }
 
-.badge-warning { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.badge-warning { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .badge-warning__icon { flex: none; color: var(--badge-warning-icon-color, currentColor); }
 }
 .bk-viaskai {
 .badge-success {
   --badge-success-background: #ffffff00;
   --badge-success-color: var(--kit-uv4dhm, #006733);
-  --badge-success-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-success-font-size: 14px;
+  --badge-success-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --badge-success-font-size: 13px;
   --badge-success-font-weight: 600;
   --badge-success-line-height: 1;
   --badge-success-padding: 4px 10px;
@@ -5710,15 +5711,15 @@
   box-shadow: var(--badge-success-shadow);
 }
 
-.badge-success { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.badge-success { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .badge-success__icon { flex: none; color: var(--badge-success-icon-color, currentColor); }
 }
 .bk-viaskai {
 .badge-error {
   --badge-error-background: #ffffff00;
   --badge-error-color: var(--kit-1cvj5cy, #a7002a);
-  --badge-error-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-error-font-size: 14px;
+  --badge-error-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --badge-error-font-size: 13px;
   --badge-error-font-weight: 600;
   --badge-error-line-height: 1;
   --badge-error-padding: 4px 10px;
@@ -5751,15 +5752,15 @@
   box-shadow: var(--badge-error-shadow);
 }
 
-.badge-error { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.badge-error { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .badge-error__icon { flex: none; color: var(--badge-error-icon-color, currentColor); }
 }
 .bk-viaskai {
 .badge-info {
   --badge-info-background: #ffffff00;
   --badge-info-color: #0571b2;
-  --badge-info-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-info-font-size: 14px;
+  --badge-info-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --badge-info-font-size: 13px;
   --badge-info-font-weight: 600;
   --badge-info-line-height: 1;
   --badge-info-padding: 4px 10px;
@@ -5792,15 +5793,15 @@
   box-shadow: var(--badge-info-shadow);
 }
 
-.badge-info { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.badge-info { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .badge-info__icon { flex: none; color: var(--badge-info-icon-color, currentColor); }
 }
 .bk-viaskai {
 .badge-provided {
   --badge-provided-background: var(--kit-xoaop8, #faf8f5);
   --badge-provided-color: var(--kit-uv4dhm, #006733);
-  --badge-provided-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-provided-font-size: 14px;
+  --badge-provided-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --badge-provided-font-size: 13px;
   --badge-provided-font-weight: 600;
   --badge-provided-line-height: 1;
   --badge-provided-padding: 4px 10px;
@@ -5833,15 +5834,15 @@
   box-shadow: var(--badge-provided-shadow);
 }
 
-.badge-provided { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.badge-provided { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .badge-provided__icon { flex: none; color: var(--badge-provided-icon-color, currentColor); }
 }
 .bk-viaskai {
 .badge-optional {
   --badge-optional-background: #ffffff00;
   --badge-optional-color: var(--kit-13autsx, #636861);
-  --badge-optional-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-optional-font-size: 14px;
+  --badge-optional-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --badge-optional-font-size: 13px;
   --badge-optional-font-weight: 600;
   --badge-optional-line-height: 1;
   --badge-optional-padding: 4px 10px;
@@ -5874,15 +5875,15 @@
   box-shadow: var(--badge-optional-shadow);
 }
 
-.badge-optional { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.badge-optional { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .badge-optional__icon { flex: none; color: var(--badge-optional-icon-color, currentColor); }
 }
 .bk-viaskai {
 .badge-ready-to-open {
   --badge-ready-to-open-background: #ffffff00;
   --badge-ready-to-open-color: var(--kit-uv4dhm, #006733);
-  --badge-ready-to-open-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-ready-to-open-font-size: 14px;
+  --badge-ready-to-open-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --badge-ready-to-open-font-size: 13px;
   --badge-ready-to-open-font-weight: 600;
   --badge-ready-to-open-line-height: 1;
   --badge-ready-to-open-padding: 4px 10px;
@@ -5915,15 +5916,15 @@
   box-shadow: var(--badge-ready-to-open-shadow);
 }
 
-.badge-ready-to-open { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.badge-ready-to-open { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .badge-ready-to-open__icon { flex: none; color: var(--badge-ready-to-open-icon-color, currentColor); }
 }
 .bk-viaskai {
 .badge-not-yet-available {
   --badge-not-yet-available-background: #ffffff00;
   --badge-not-yet-available-color: var(--kit-13autsx, #636861);
-  --badge-not-yet-available-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
-  --badge-not-yet-available-font-size: 14px;
+  --badge-not-yet-available-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --badge-not-yet-available-font-size: 13px;
   --badge-not-yet-available-font-weight: 500;
   --badge-not-yet-available-line-height: 1;
   --badge-not-yet-available-padding: 4px 10px;
@@ -5956,15 +5957,15 @@
   box-shadow: var(--badge-not-yet-available-shadow);
 }
 
-.badge-not-yet-available { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.badge-not-yet-available { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .badge-not-yet-available__icon { flex: none; color: var(--badge-not-yet-available-icon-color, currentColor); }
 }
 .bk-viaskai {
 .badge-current-stage-complete {
   --badge-current-stage-complete-background: #ffffff00;
   --badge-current-stage-complete-color: var(--kit-uv4dhm, #006733);
-  --badge-current-stage-complete-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --badge-current-stage-complete-font-size: 14px;
+  --badge-current-stage-complete-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --badge-current-stage-complete-font-size: 13px;
   --badge-current-stage-complete-font-weight: 600;
   --badge-current-stage-complete-line-height: 1;
   --badge-current-stage-complete-padding: 4px 10px;
@@ -5997,14 +5998,14 @@
   box-shadow: var(--badge-current-stage-complete-shadow);
 }
 
-.badge-current-stage-complete { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.badge-current-stage-complete { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .badge-current-stage-complete__icon { flex: none; color: var(--badge-current-stage-complete-icon-color, currentColor); }
 }
 .bk-viaskai {
 .tag-needs-full-text {
   --tag-needs-full-text-background: transparent;
   --tag-needs-full-text-color: var(--kit-18u0jwu, #020402);
-  --tag-needs-full-text-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --tag-needs-full-text-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
   --tag-needs-full-text-font-size: 14px;
   --tag-needs-full-text-font-weight: 600;
   --tag-needs-full-text-line-height: 1.25;
@@ -6045,8 +6046,8 @@
 .tag-ready-to-review {
   --tag-ready-to-review-background: transparent;
   --tag-ready-to-review-color: var(--kit-18u0jwu, #020402);
-  --tag-ready-to-review-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --tag-ready-to-review-font-size: 14px;
+  --tag-ready-to-review-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --tag-ready-to-review-font-size: 13px;
   --tag-ready-to-review-font-weight: 600;
   --tag-ready-to-review-line-height: 1.25;
   --tag-ready-to-review-padding: 0px 0px;
@@ -6079,15 +6080,15 @@
   box-shadow: var(--tag-ready-to-review-shadow);
 }
 
-.tag-ready-to-review { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.tag-ready-to-review { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .tag-ready-to-review__icon { flex: none; color: var(--tag-ready-to-review-icon-color, currentColor); }
 }
 .bk-viaskai {
 .tag-not-reviewed {
   --tag-not-reviewed-background: transparent;
   --tag-not-reviewed-color: var(--kit-18u0jwu, #020402);
-  --tag-not-reviewed-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --tag-not-reviewed-font-size: 14px;
+  --tag-not-reviewed-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --tag-not-reviewed-font-size: 13px;
   --tag-not-reviewed-font-weight: 600;
   --tag-not-reviewed-line-height: 1.25;
   --tag-not-reviewed-padding: 0px 0px;
@@ -6120,15 +6121,15 @@
   box-shadow: var(--tag-not-reviewed-shadow);
 }
 
-.tag-not-reviewed { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.tag-not-reviewed { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .tag-not-reviewed__icon { flex: none; color: var(--tag-not-reviewed-icon-color, currentColor); }
 }
 .bk-viaskai {
 .tag-reviewed {
   --tag-reviewed-background: transparent;
   --tag-reviewed-color: var(--kit-18u0jwu, #020402);
-  --tag-reviewed-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --tag-reviewed-font-size: 14px;
+  --tag-reviewed-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --tag-reviewed-font-size: 13px;
   --tag-reviewed-font-weight: 600;
   --tag-reviewed-line-height: 1.25;
   --tag-reviewed-padding: 0px 0px;
@@ -6161,15 +6162,15 @@
   box-shadow: var(--tag-reviewed-shadow);
 }
 
-.tag-reviewed { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.tag-reviewed { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .tag-reviewed__icon { flex: none; color: var(--tag-reviewed-icon-color, currentColor); }
 }
 .bk-viaskai {
 .tag-shortlisted {
   --tag-shortlisted-background: transparent;
   --tag-shortlisted-color: var(--kit-18u0jwu, #020402);
-  --tag-shortlisted-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --tag-shortlisted-font-size: 14px;
+  --tag-shortlisted-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --tag-shortlisted-font-size: 13px;
   --tag-shortlisted-font-weight: 600;
   --tag-shortlisted-line-height: 1.25;
   --tag-shortlisted-padding: 0px 0px;
@@ -6202,15 +6203,15 @@
   box-shadow: var(--tag-shortlisted-shadow);
 }
 
-.tag-shortlisted { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.tag-shortlisted { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .tag-shortlisted__icon { flex: none; color: var(--tag-shortlisted-icon-color, currentColor); }
 }
 .bk-viaskai {
 .tag-excluded {
   --tag-excluded-background: transparent;
   --tag-excluded-color: var(--kit-18u0jwu, #020402);
-  --tag-excluded-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --tag-excluded-font-size: 14px;
+  --tag-excluded-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --tag-excluded-font-size: 13px;
   --tag-excluded-font-weight: 600;
   --tag-excluded-line-height: 1.25;
   --tag-excluded-padding: 0px 0px;
@@ -6243,15 +6244,15 @@
   box-shadow: var(--tag-excluded-shadow);
 }
 
-.tag-excluded { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.tag-excluded { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .tag-excluded__icon { flex: none; color: var(--tag-excluded-icon-color, currentColor); }
 }
 .bk-viaskai {
 .tag-needs-attention {
   --tag-needs-attention-background: transparent;
   --tag-needs-attention-color: var(--kit-18u0jwu, #020402);
-  --tag-needs-attention-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --tag-needs-attention-font-size: 14px;
+  --tag-needs-attention-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --tag-needs-attention-font-size: 13px;
   --tag-needs-attention-font-weight: 600;
   --tag-needs-attention-line-height: 1.25;
   --tag-needs-attention-padding: 0px 0px;
@@ -6284,15 +6285,15 @@
   box-shadow: var(--tag-needs-attention-shadow);
 }
 
-.tag-needs-attention { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.tag-needs-attention { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .tag-needs-attention__icon { flex: none; color: var(--tag-needs-attention-icon-color, currentColor); }
 }
 .bk-viaskai {
 .tag-mark-reviewed {
   --tag-mark-reviewed-background: transparent;
   --tag-mark-reviewed-color: var(--kit-18u0jwu, #020402);
-  --tag-mark-reviewed-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --tag-mark-reviewed-font-size: 14px;
+  --tag-mark-reviewed-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --tag-mark-reviewed-font-size: 13px;
   --tag-mark-reviewed-font-weight: 600;
   --tag-mark-reviewed-line-height: 1.25;
   --tag-mark-reviewed-padding: 0px 0px;
@@ -6325,14 +6326,14 @@
   box-shadow: var(--tag-mark-reviewed-shadow);
 }
 
-.tag-mark-reviewed { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.tag-mark-reviewed { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .tag-mark-reviewed__icon { flex: none; color: var(--tag-mark-reviewed-icon-color, currentColor); }
 }
 .bk-viaskai {
 .card {
   --card-background: #f9f7f3;
   --card-color: #000000;
-  --card-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --card-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --card-font-size: 16px;
   --card-font-weight: 500;
   --card-line-height: 1.3;
@@ -6399,7 +6400,7 @@
 .card-disabled {
   --card-disabled-background: #ffffff00;
   --card-disabled-color: #3a3f39d4;
-  --card-disabled-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --card-disabled-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --card-disabled-font-size: 16px;
   --card-disabled-font-weight: 500;
   --card-disabled-line-height: 1.3;
@@ -6466,7 +6467,7 @@
 .card-no-border {
   --card-no-border-background: transparent;
   --card-no-border-color: var(--kit-18u0jwu, #020402);
-  --card-no-border-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --card-no-border-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --card-no-border-font-size: 16px;
   --card-no-border-font-weight: 500;
   --card-no-border-line-height: 1.25;
@@ -6531,7 +6532,7 @@
 .card-sign-in-to-pretext {
   --card-sign-in-to-pretext-background: var(--kit-hqrhrk, #f2f0ed);
   --card-sign-in-to-pretext-color: var(--kit-18u0jwu, #020402);
-  --card-sign-in-to-pretext-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --card-sign-in-to-pretext-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --card-sign-in-to-pretext-font-size: 20px;
   --card-sign-in-to-pretext-font-weight: 500;
   --card-sign-in-to-pretext-line-height: 1.3;
@@ -6597,7 +6598,7 @@
 .card-sign-in-to-pretext__body-1 {
   --card-sign-in-to-pretext__body-1-background: transparent;
   --card-sign-in-to-pretext__body-1-color: var(--kit-13autsx, #636861);
-  --card-sign-in-to-pretext__body-1-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --card-sign-in-to-pretext__body-1-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --card-sign-in-to-pretext__body-1-font-size: 14px;
   --card-sign-in-to-pretext__body-1-font-weight: 500;
   --card-sign-in-to-pretext__body-1-line-height: 1;
@@ -6631,7 +6632,7 @@
 .card-sign-in-to-pretext__body-2 {
   --card-sign-in-to-pretext__body-2-background: var(--kit-xoaop8, #faf8f5);
   --card-sign-in-to-pretext__body-2-color: var(--kit-18u0jwu, #020402);
-  --card-sign-in-to-pretext__body-2-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --card-sign-in-to-pretext__body-2-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --card-sign-in-to-pretext__body-2-font-size: 16px;
   --card-sign-in-to-pretext__body-2-font-weight: 400;
   --card-sign-in-to-pretext__body-2-line-height: 1;
@@ -6684,7 +6685,7 @@
 .card-sign-in-to-pretext__body-3 {
   --card-sign-in-to-pretext__body-3-background: transparent;
   --card-sign-in-to-pretext__body-3-color: var(--kit-13autsx, #636861);
-  --card-sign-in-to-pretext__body-3-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --card-sign-in-to-pretext__body-3-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --card-sign-in-to-pretext__body-3-font-size: 14px;
   --card-sign-in-to-pretext__body-3-font-weight: 500;
   --card-sign-in-to-pretext__body-3-line-height: 1;
@@ -6718,7 +6719,7 @@
 .card-sign-in-to-pretext__body-4 {
   --card-sign-in-to-pretext__body-4-background: var(--kit-xoaop8, #faf8f5);
   --card-sign-in-to-pretext__body-4-color: var(--kit-18u0jwu, #020402);
-  --card-sign-in-to-pretext__body-4-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --card-sign-in-to-pretext__body-4-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --card-sign-in-to-pretext__body-4-font-size: 16px;
   --card-sign-in-to-pretext__body-4-font-weight: 400;
   --card-sign-in-to-pretext__body-4-line-height: 1;
@@ -6771,8 +6772,8 @@
 .card-sign-in-to-pretext__footer-1 {
   --card-sign-in-to-pretext__footer-1-background: var(--kit-hnp52d, #030064);
   --card-sign-in-to-pretext__footer-1-color: var(--kit-xoaop8, #faf8f5);
-  --card-sign-in-to-pretext__footer-1-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
-  --card-sign-in-to-pretext__footer-1-font-size: 15px;
+  --card-sign-in-to-pretext__footer-1-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --card-sign-in-to-pretext__footer-1-font-size: 14px;
   --card-sign-in-to-pretext__footer-1-font-weight: 500;
   --card-sign-in-to-pretext__footer-1-line-height: 1;
   --card-sign-in-to-pretext__footer-1-padding: 12px 16px;
@@ -6821,7 +6822,7 @@
 .card-sign-in-to-pretext__footer-2 {
   --card-sign-in-to-pretext__footer-2-background: transparent;
   --card-sign-in-to-pretext__footer-2-color: var(--kit-hnp52d, #030064);
-  --card-sign-in-to-pretext__footer-2-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --card-sign-in-to-pretext__footer-2-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --card-sign-in-to-pretext__footer-2-font-size: 16px;
   --card-sign-in-to-pretext__footer-2-font-weight: 600;
   --card-sign-in-to-pretext__footer-2-line-height: 1.25;
@@ -6872,7 +6873,7 @@
 .card-border-left-primary {
   --card-border-left-primary-background: #ffffff00;
   --card-border-left-primary-color: var(--kit-18u0jwu, #020402);
-  --card-border-left-primary-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --card-border-left-primary-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --card-border-left-primary-font-size: 16px;
   --card-border-left-primary-font-weight: 400;
   --card-border-left-primary-line-height: 1.25;
@@ -6938,7 +6939,7 @@
 .card-border-left-warning {
   --card-border-left-warning-background: #ffffff00;
   --card-border-left-warning-color: var(--kit-18u0jwu, #020402);
-  --card-border-left-warning-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --card-border-left-warning-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --card-border-left-warning-font-size: 16px;
   --card-border-left-warning-font-weight: 400;
   --card-border-left-warning-line-height: 1.25;
@@ -7004,7 +7005,7 @@
 .dialog {
   --dialog-background: var(--kit-hqrhrk, #f2f0ed);
   --dialog-color: var(--kit-18u0jwu, #020402);
-  --dialog-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --dialog-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --dialog-font-size: 16px;
   --dialog-font-weight: 500;
   --dialog-line-height: 1.25;
@@ -7046,7 +7047,7 @@
 .menu-dropdown-menu {
   --menu-dropdown-menu-background: var(--kit-hqrhrk, #f2f0ed);
   --menu-dropdown-menu-color: var(--kit-18u0jwu, #020402);
-  --menu-dropdown-menu-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --menu-dropdown-menu-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --menu-dropdown-menu-font-size: 14px;
   --menu-dropdown-menu-font-weight: 500;
   --menu-dropdown-menu-line-height: 1.25;
@@ -7090,7 +7091,7 @@
 .input-search {
   --input-search-background: var(--kit-xoaop8, #faf8f5);
   --input-search-color: var(--kit-18u0jwu, #020402);
-  --input-search-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --input-search-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --input-search-font-size: 14px;
   --input-search-font-weight: 500;
   --input-search-line-height: 1.25;
@@ -7145,7 +7146,7 @@
 .input-enter-you-email-address {
   --input-enter-you-email-address-background: var(--kit-xoaop8, #faf8f5);
   --input-enter-you-email-address-color: var(--kit-18u0jwu, #020402);
-  --input-enter-you-email-address-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --input-enter-you-email-address-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --input-enter-you-email-address-font-size: 16px;
   --input-enter-you-email-address-font-weight: 400;
   --input-enter-you-email-address-line-height: 1;
@@ -7200,7 +7201,7 @@
 .input-enter-your-password {
   --input-enter-your-password-background: var(--kit-xoaop8, #faf8f5);
   --input-enter-your-password-color: var(--kit-18u0jwu, #020402);
-  --input-enter-your-password-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --input-enter-your-password-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --input-enter-your-password-font-size: 16px;
   --input-enter-your-password-font-weight: 400;
   --input-enter-your-password-line-height: 1;
@@ -7255,7 +7256,7 @@
 .input-text-field {
   --input-text-field-background: var(--kit-hqrhrk, #f2f0ed);
   --input-text-field-color: var(--kit-18u0jwu, #020402);
-  --input-text-field-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --input-text-field-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --input-text-field-font-size: 14px;
   --input-text-field-font-weight: 500;
   --input-text-field-line-height: 1.25;
@@ -7304,7 +7305,7 @@
 .textarea-enter-your-message {
   --textarea-enter-your-message-background: var(--kit-hqrhrk, #f2f0ed);
   --textarea-enter-your-message-color: var(--kit-18u0jwu, #020402);
-  --textarea-enter-your-message-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --textarea-enter-your-message-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --textarea-enter-your-message-font-size: 14px;
   --textarea-enter-your-message-font-weight: 500;
   --textarea-enter-your-message-line-height: 1.25;
@@ -7347,7 +7348,7 @@
 .checkbox-primary {
   --checkbox-primary-background: transparent;
   --checkbox-primary-color: var(--kit-18u0jwu, #020402);
-  --checkbox-primary-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --checkbox-primary-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --checkbox-primary-font-size: 14px;
   --checkbox-primary-font-weight: 500;
   --checkbox-primary-line-height: 1.25;
@@ -7394,7 +7395,7 @@
 .select-primary {
   --select-primary-background: var(--kit-xoaop8, #faf8f5);
   --select-primary-color: var(--kit-18u0jwu, #020402);
-  --select-primary-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --select-primary-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --select-primary-font-size: 14px;
   --select-primary-font-weight: 500;
   --select-primary-line-height: 1.25;
@@ -7439,7 +7440,7 @@
   outline-offset: 2px;
 }
 .select-primary__positioner { z-index: 100; }
-.select-primary__list { box-sizing: border-box; z-index: 100; min-width: max(100%, 9rem); max-height: 16rem; overflow-y: auto; padding: 4px; background: var(--kit-hqrhrk, #f2f0ed); color: var(--kit-18u0jwu, #020402); border: 1px solid var(--kit-yr89bp, #e3e1de); border-radius: 6px; box-shadow: 0 8px 24px color-mix(in srgb, #000 16%, transparent); font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; }
+.select-primary__list { box-sizing: border-box; z-index: 100; min-width: max(100%, 9rem); max-height: 16rem; overflow-y: auto; padding: 4px; background: var(--kit-hqrhrk, #f2f0ed); color: var(--kit-18u0jwu, #020402); border: 1px solid var(--kit-yr89bp, #e3e1de); border-radius: 6px; box-shadow: 0 8px 24px color-mix(in srgb, #000 16%, transparent); font-family: "General Sans", ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; }
 .select-primary > .select-primary__list { position: absolute; top: calc(100% + 4px); left: 0; }
 .select-primary__item { box-sizing: border-box; display: flex; align-items: center; width: 100%; padding: 4px 8px; border: 0; border-radius: 4px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; outline: none; }
 .select-primary__item:hover, .select-primary__item:focus, .select-primary__item[data-highlighted] { background: color-mix(in srgb, var(--kit-18u0jwu, #020402) 10%, transparent); color: var(--kit-18u0jwu, #020402); }
@@ -7448,7 +7449,7 @@
 .tabs-primary {
   --tabs-primary-background: #ffffff00;
   --tabs-primary-color: var(--kit-18u0jwu, #020402);
-  --tabs-primary-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --tabs-primary-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --tabs-primary-font-size: 14px;
   --tabs-primary-font-weight: 500;
   --tabs-primary-line-height: 2.4;
@@ -7499,7 +7500,7 @@
 .table-primary {
   --table-primary-background: var(--kit-xoaop8, #faf8f5);
   --table-primary-color: var(--kit-18u0jwu, #020402);
-  --table-primary-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --table-primary-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --table-primary-font-size: 16px;
   --table-primary-font-weight: 500;
   --table-primary-line-height: 1.25;
@@ -7558,26 +7559,26 @@
 .table-primary td:nth-child(1) { color: #022732; }
 .table-primary tbody > tr:nth-child(1) > td:nth-child(2) { --table-primary-tint: var(--kit-uv4dhm, #006733); }
 .table-primary tbody > tr:nth-child(1) > td:nth-child(2) .table-primary__item-label svg { width: 13px; height: 13px; color: var(--kit-uv4dhm, #006733); }
-.table-primary tbody > tr:nth-child(1) > td:nth-child(2) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: #ffffff00; border: 2px solid var(--kit-uv4dhm, #006733); border-radius: 8px; color: var(--kit-uv4dhm, #006733); font-size: 14px; font-weight: 600; line-height: 1; padding-block: 4px; padding-inline: 10px; }
+.table-primary tbody > tr:nth-child(1) > td:nth-child(2) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: #ffffff00; border: 2px solid var(--kit-uv4dhm, #006733); border-radius: 8px; color: var(--kit-uv4dhm, #006733); font-size: 13px; font-weight: 600; line-height: 1; padding-block: 4px; padding-inline: 10px; }
 .table-primary tbody > tr:nth-child(2) > td:nth-child(2) { --table-primary-tint: var(--kit-13autsx, #636861); }
 .table-primary tbody > tr:nth-child(2) > td:nth-child(2) .table-primary__item-label svg { width: 13px; height: 13px; color: var(--kit-13autsx, #636861); }
-.table-primary tbody > tr:nth-child(2) > td:nth-child(2) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: #ffffff00; border: 2px solid var(--kit-13autsx, #636861); border-radius: 8px; color: var(--kit-13autsx, #636861); font-size: 14px; font-weight: 600; line-height: 1; padding-block: 4px; padding-inline: 10px; }
+.table-primary tbody > tr:nth-child(2) > td:nth-child(2) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: #ffffff00; border: 2px solid var(--kit-13autsx, #636861); border-radius: 8px; color: var(--kit-13autsx, #636861); font-size: 13px; font-weight: 600; line-height: 1; padding-block: 4px; padding-inline: 10px; }
 .table-primary tbody > tr:nth-child(1) > td:nth-child(3) { --table-primary-tint: var(--kit-18u0jwu, #020402); }
 .table-primary tbody > tr:nth-child(1) > td:nth-child(3) .table-primary__item-label svg { width: 16px; height: 16px; color: var(--kit-uv4dhm, #006733); }
-.table-primary tbody > tr:nth-child(1) > td:nth-child(3) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: transparent; border: 1px solid transparent; border-radius: 0px; color: var(--kit-18u0jwu, #020402); font-size: 14px; font-weight: 600; line-height: 1.25; padding-block: 0px; padding-inline: 0px; }
+.table-primary tbody > tr:nth-child(1) > td:nth-child(3) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: transparent; border: 1px solid transparent; border-radius: 0px; color: var(--kit-18u0jwu, #020402); font-size: 13px; font-weight: 600; line-height: 1.25; padding-block: 0px; padding-inline: 0px; }
 .table-primary tbody > tr:nth-child(2) > td:nth-child(3) { --table-primary-tint: var(--kit-18u0jwu, #020402); }
 .table-primary tbody > tr:nth-child(2) > td:nth-child(3) .table-primary__item-label svg { width: 16px; height: 16px; color: var(--kit-uv4dhm, #006733); }
-.table-primary tbody > tr:nth-child(2) > td:nth-child(3) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: transparent; border: 1px solid transparent; border-radius: 0px; color: var(--kit-18u0jwu, #020402); font-size: 14px; font-weight: 600; line-height: 1.25; padding-block: 0px; padding-inline: 0px; }
+.table-primary tbody > tr:nth-child(2) > td:nth-child(3) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: transparent; border: 1px solid transparent; border-radius: 0px; color: var(--kit-18u0jwu, #020402); font-size: 13px; font-weight: 600; line-height: 1.25; padding-block: 0px; padding-inline: 0px; }
 .table-primary td:nth-child(4) { --table-primary-tint: var(--kit-hnp52d, #030064); }
 .table-primary td:nth-child(4) .table-primary__item-label svg { width: 17px; height: 17px; color: var(--kit-hnp52d, #030064); }
-.table-primary td:nth-child(4) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: transparent; border: none; border-radius: 0px; color: var(--kit-hnp52d, #030064); font-size: 15px; font-weight: 600; line-height: 1; padding-block: 0px; padding-inline: 0px; }
+.table-primary td:nth-child(4) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: transparent; border: none; border-radius: 0px; color: var(--kit-hnp52d, #030064); font-size: 14px; font-weight: 600; line-height: 1; padding-block: 0px; padding-inline: 0px; }
 .table-primary > tbody > tr:last-child > td { border-block-end: 0 !important; }
 }
 .bk-viaskai {
 .toast-primary {
   --toast-primary-background: var(--kit-18u0jwu, #020402);
   --toast-primary-color: var(--kit-xoaop8, #faf8f5);
-  --toast-primary-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --toast-primary-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --toast-primary-font-size: 16px;
   --toast-primary-font-weight: 500;
   --toast-primary-line-height: 1.1;
@@ -7619,9 +7620,9 @@
 }
 .bk-viaskai {
 .panel-primary {
-  --panel-primary-background: var(--kit-hqrhrk, #f2f0ed);
+  --panel-primary-background: var(--kit-xoaop8, #faf8f5);
   --panel-primary-color: var(--kit-18u0jwu, #020402);
-  --panel-primary-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --panel-primary-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --panel-primary-font-size: 23px;
   --panel-primary-font-weight: 400;
   --panel-primary-line-height: 1.25;
@@ -7632,7 +7633,7 @@
   --panel-primary-border-left-width: 1px;
   --panel-primary-border-right-width: 1px;
   --panel-primary-border-bottom-width: 1px;
-  --panel-primary-shadow: 0px 0px 0px 2px color-mix(in srgb, #000000 8%, transparent);
+  --panel-primary-shadow: none;
   --panel-primary-header-font-weight: 600;
   --panel-primary-focus-ring-color: currentColor;
   --panel-primary-focus-ring-width: 2px;
@@ -7687,8 +7688,8 @@
 .panel-primary__header-1 {
   --panel-primary__header-1-background: #ffffff00;
   --panel-primary__header-1-color: var(--kit-hnp52d, #030064);
-  --panel-primary__header-1-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --panel-primary__header-1-font-size: 14px;
+  --panel-primary__header-1-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --panel-primary__header-1-font-size: 13px;
   --panel-primary__header-1-font-weight: 600;
   --panel-primary__header-1-line-height: 1;
   --panel-primary__header-1-padding: 4px 10px;
@@ -7721,12 +7722,12 @@
   box-shadow: var(--panel-primary__header-1-shadow);
 }
 
-.panel-primary__header-1 { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.panel-primary__header-1 { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .panel-primary__header-1__icon { flex: none; color: var(--panel-primary__header-1-icon-color, currentColor); }
 .panel-primary__body-1 {
   --panel-primary__body-1-background: #acb3ad;
   --panel-primary__body-1-color: #373b3a;
-  --panel-primary__body-1-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --panel-primary__body-1-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --panel-primary__body-1-font-size: 14px;
   --panel-primary__body-1-font-weight: 500;
   --panel-primary__body-1-line-height: 1;
@@ -7768,8 +7769,8 @@
 .panel-primary__footer-1 {
   --panel-primary__footer-1-background: var(--kit-hnp52d, #030064);
   --panel-primary__footer-1-color: var(--kit-xoaop8, #faf8f5);
-  --panel-primary__footer-1-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
-  --panel-primary__footer-1-font-size: 15px;
+  --panel-primary__footer-1-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-primary__footer-1-font-size: 14px;
   --panel-primary__footer-1-font-weight: 500;
   --panel-primary__footer-1-line-height: 1;
   --panel-primary__footer-1-padding: 12px 16px;
@@ -7818,8 +7819,8 @@
 .panel-primary__hide-1 {
   --panel-primary__hide-1-background: #ffffff;
   --panel-primary__hide-1-color: var(--kit-18u0jwu, #020402);
-  --panel-primary__hide-1-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
-  --panel-primary__hide-1-font-size: 15px;
+  --panel-primary__hide-1-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-primary__hide-1-font-size: 14px;
   --panel-primary__hide-1-font-weight: 500;
   --panel-primary__hide-1-line-height: 1.25;
   --panel-primary__hide-1-padding: 12px 16px;
@@ -7870,9 +7871,9 @@
 }
 .bk-viaskai {
 .panel-workspace-panel {
-  --panel-workspace-panel-background: var(--kit-hqrhrk, #f2f0ed);
+  --panel-workspace-panel-background: var(--kit-xoaop8, #faf8f5);
   --panel-workspace-panel-color: var(--kit-18u0jwu, #020402);
-  --panel-workspace-panel-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --panel-workspace-panel-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --panel-workspace-panel-font-size: 23px;
   --panel-workspace-panel-font-weight: 400;
   --panel-workspace-panel-line-height: 1.25;
@@ -7883,7 +7884,7 @@
   --panel-workspace-panel-border-left-width: 1px;
   --panel-workspace-panel-border-right-width: 1px;
   --panel-workspace-panel-border-bottom-width: 1px;
-  --panel-workspace-panel-shadow: 0px 0px 0px 2px color-mix(in srgb, #000000 8%, transparent);
+  --panel-workspace-panel-shadow: none;
   --panel-workspace-panel-header-font-weight: 600;
   --panel-workspace-panel-focus-ring-color: currentColor;
   --panel-workspace-panel-focus-ring-width: 2px;
@@ -7938,8 +7939,8 @@
 .panel-workspace-panel__header-1 {
   --panel-workspace-panel__header-1-background: #ffffff00;
   --panel-workspace-panel__header-1-color: var(--kit-hnp52d, #030064);
-  --panel-workspace-panel__header-1-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --panel-workspace-panel__header-1-font-size: 14px;
+  --panel-workspace-panel__header-1-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --panel-workspace-panel__header-1-font-size: 13px;
   --panel-workspace-panel__header-1-font-weight: 600;
   --panel-workspace-panel__header-1-line-height: 1;
   --panel-workspace-panel__header-1-padding: 4px 10px;
@@ -7972,12 +7973,12 @@
   box-shadow: var(--panel-workspace-panel__header-1-shadow);
 }
 
-.panel-workspace-panel__header-1 { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
+.panel-workspace-panel__header-1 { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
 .panel-workspace-panel__header-1__icon { flex: none; color: var(--panel-workspace-panel__header-1-icon-color, currentColor); }
 .panel-workspace-panel__body-1 {
   --panel-workspace-panel__body-1-background: #acb3ad;
   --panel-workspace-panel__body-1-color: #373b3a;
-  --panel-workspace-panel__body-1-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --panel-workspace-panel__body-1-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --panel-workspace-panel__body-1-font-size: 14px;
   --panel-workspace-panel__body-1-font-weight: 500;
   --panel-workspace-panel__body-1-line-height: 1;
@@ -8019,8 +8020,8 @@
 .panel-workspace-panel__footer-1 {
   --panel-workspace-panel__footer-1-background: var(--kit-hnp52d, #030064);
   --panel-workspace-panel__footer-1-color: var(--kit-xoaop8, #faf8f5);
-  --panel-workspace-panel__footer-1-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
-  --panel-workspace-panel__footer-1-font-size: 15px;
+  --panel-workspace-panel__footer-1-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__footer-1-font-size: 14px;
   --panel-workspace-panel__footer-1-font-weight: 500;
   --panel-workspace-panel__footer-1-line-height: 1;
   --panel-workspace-panel__footer-1-padding: 12px 16px;
@@ -8069,8 +8070,8 @@
 .panel-workspace-panel__hide-1 {
   --panel-workspace-panel__hide-1-background: #ffffff;
   --panel-workspace-panel__hide-1-color: var(--kit-18u0jwu, #020402);
-  --panel-workspace-panel__hide-1-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
-  --panel-workspace-panel__hide-1-font-size: 15px;
+  --panel-workspace-panel__hide-1-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__hide-1-font-size: 14px;
   --panel-workspace-panel__hide-1-font-weight: 500;
   --panel-workspace-panel__hide-1-line-height: 1.25;
   --panel-workspace-panel__hide-1-padding: 12px 16px;
@@ -8123,7 +8124,7 @@
 .progress-primary {
   --progress-primary-background: #acb3ad;
   --progress-primary-color: #373b3a;
-  --progress-primary-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --progress-primary-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --progress-primary-font-size: 14px;
   --progress-primary-font-weight: 500;
   --progress-primary-line-height: 1;
@@ -8167,7 +8168,7 @@
 .link {
   --link-background: transparent;
   --link-color: var(--kit-hnp52d, #030064);
-  --link-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --link-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --link-font-size: 16px;
   --link-font-weight: 600;
   --link-line-height: 1.25;
@@ -8218,7 +8219,7 @@
 .link-on-dark {
   --link-on-dark-background: transparent;
   --link-on-dark-color: var(--kit-xoaop8, #faf8f5);
-  --link-on-dark-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --link-on-dark-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --link-on-dark-font-size: 16px;
   --link-on-dark-font-weight: 600;
   --link-on-dark-line-height: 1.25;
@@ -8269,7 +8270,7 @@
 .skeleton-primary {
   --skeleton-primary-background: var(--kit-l6h2ze, #2c312b);
   --skeleton-primary-color: var(--kit-l6h2ze, #2c312b);
-  --skeleton-primary-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --skeleton-primary-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --skeleton-primary-font-size: 14px;
   --skeleton-primary-font-weight: 400;
   --skeleton-primary-line-height: 1.15;
@@ -8307,7 +8308,7 @@
 .navbar-primary {
   --navbar-primary-background: var(--kit-hnp52d, #030064);
   --navbar-primary-color: #172033;
-  --navbar-primary-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --navbar-primary-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --navbar-primary-font-size: 14px;
   --navbar-primary-font-weight: 400;
   --navbar-primary-line-height: 1.25;
@@ -8361,7 +8362,7 @@
 .navbar-primary__header-1 {
   --navbar-primary__header-1-background: transparent;
   --navbar-primary__header-1-color: #172033;
-  --navbar-primary__header-1-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --navbar-primary__header-1-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --navbar-primary__header-1-font-size: 14px;
   --navbar-primary__header-1-font-weight: 400;
   --navbar-primary__header-1-line-height: 1.25;
@@ -8397,7 +8398,7 @@
 .navbar-primary__body-1 {
   --navbar-primary__body-1-background: transparent;
   --navbar-primary__body-1-color: var(--kit-xoaop8, #faf8f5);
-  --navbar-primary__body-1-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --navbar-primary__body-1-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --navbar-primary__body-1-font-size: 16px;
   --navbar-primary__body-1-font-weight: 600;
   --navbar-primary__body-1-line-height: 1.25;
@@ -8446,7 +8447,7 @@
 .navbar-primary__body-2 {
   --navbar-primary__body-2-background: transparent;
   --navbar-primary__body-2-color: var(--kit-xoaop8, #faf8f5);
-  --navbar-primary__body-2-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --navbar-primary__body-2-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --navbar-primary__body-2-font-size: 16px;
   --navbar-primary__body-2-font-weight: 600;
   --navbar-primary__body-2-line-height: 1.25;
@@ -8495,7 +8496,7 @@
 .navbar-primary__body-3 {
   --navbar-primary__body-3-background: transparent;
   --navbar-primary__body-3-color: var(--kit-xoaop8, #faf8f5);
-  --navbar-primary__body-3-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --navbar-primary__body-3-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --navbar-primary__body-3-font-size: 16px;
   --navbar-primary__body-3-font-weight: 600;
   --navbar-primary__body-3-line-height: 1.25;
@@ -8544,7 +8545,7 @@
 .navbar-primary__footer-1 {
   --navbar-primary__footer-1-background: #ffffff00;
   --navbar-primary__footer-1-color: var(--kit-xoaop8, #faf8f5);
-  --navbar-primary__footer-1-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --navbar-primary__footer-1-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --navbar-primary__footer-1-font-size: 15px;
   --navbar-primary__footer-1-font-weight: 500;
   --navbar-primary__footer-1-line-height: 1.25;
@@ -8595,7 +8596,7 @@
 .navbar-primary__footer-2 {
   --navbar-primary__footer-2-background: transparent;
   --navbar-primary__footer-2-color: var(--kit-xoaop8, #faf8f5);
-  --navbar-primary__footer-2-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --navbar-primary__footer-2-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --navbar-primary__footer-2-font-size: 16px;
   --navbar-primary__footer-2-font-weight: 600;
   --navbar-primary__footer-2-line-height: 1.25;
@@ -8644,7 +8645,7 @@
 .navbar-primary__footer-3 {
   --navbar-primary__footer-3-background: #486dca;
   --navbar-primary__footer-3-color: #e8e6dd;
-  --navbar-primary__footer-3-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --navbar-primary__footer-3-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --navbar-primary__footer-3-font-size: 17px;
   --navbar-primary__footer-3-font-weight: 600;
   --navbar-primary__footer-3-line-height: 1.25;
@@ -8683,7 +8684,7 @@
 .tooltip-primary {
   --tooltip-primary-background: #000001;
   --tooltip-primary-color: #f8f9f9;
-  --tooltip-primary-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --tooltip-primary-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --tooltip-primary-font-size: 14px;
   --tooltip-primary-font-weight: 500;
   --tooltip-primary-line-height: 1;
@@ -8721,7 +8722,7 @@
 .divider {
   --divider-background: var(--kit-b71e03ee-dca0-448c-804e-7eb0e3e2a769, #eae9e5);
   --divider-color: var(--kit-b71e03ee-dca0-448c-804e-7eb0e3e2a769, #eae9e5);
-  --divider-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --divider-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --divider-font-size: 14px;
   --divider-font-weight: 400;
   --divider-line-height: 1.25;
@@ -8759,7 +8760,7 @@
 .avatar-primary {
   --avatar-primary-background: #486dca;
   --avatar-primary-color: #e8e6dd;
-  --avatar-primary-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --avatar-primary-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --avatar-primary-font-size: 17px;
   --avatar-primary-font-weight: 600;
   --avatar-primary-line-height: 1.25;
@@ -8798,7 +8799,7 @@
 .accordion-primary {
   --accordion-primary-background: var(--kit-xoaop8, #faf8f5);
   --accordion-primary-color: var(--kit-18u0jwu, #020402);
-  --accordion-primary-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --accordion-primary-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --accordion-primary-font-size: 16px;
   --accordion-primary-font-weight: 600;
   --accordion-primary-line-height: 1.35;
@@ -8861,7 +8862,7 @@
 .accordion-primary__body-1 {
   --accordion-primary__body-1-background: transparent;
   --accordion-primary__body-1-color: var(--kit-l6h2ze, #2c312b);
-  --accordion-primary__body-1-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --accordion-primary__body-1-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --accordion-primary__body-1-font-size: 14px;
   --accordion-primary__body-1-font-weight: 500;
   --accordion-primary__body-1-line-height: 1.25;
@@ -8897,7 +8898,7 @@
 .upload-files {
   --upload-files-background: var(--kit-xoaop8, #faf8f5);
   --upload-files-color: var(--kit-l6h2ze, #2c312b);
-  --upload-files-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --upload-files-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --upload-files-font-size: 14px;
   --upload-files-font-weight: 500;
   --upload-files-line-height: 1.25;
@@ -8939,7 +8940,7 @@
 .group-list-item {
   --group-list-item-background: transparent;
   --group-list-item-color: var(--kit-18u0jwu, #020402);
-  --group-list-item-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --group-list-item-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --group-list-item-font-size: 14px;
   --group-list-item-font-weight: 400;
   --group-list-item-line-height: 1.25;
@@ -8991,7 +8992,7 @@
 .group-list-item__item-1 {
   --group-list-item__item-1-background: transparent;
   --group-list-item__item-1-color: var(--kit-hnp52d, #030064);
-  --group-list-item__item-1-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --group-list-item__item-1-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --group-list-item__item-1-font-size: 14px;
   --group-list-item__item-1-font-weight: 600;
   --group-list-item__item-1-line-height: 1;
@@ -9041,8 +9042,8 @@
 .group-list-item__item-2 {
   --group-list-item__item-2-background: transparent;
   --group-list-item__item-2-color: var(--kit-13autsx, #636861);
-  --group-list-item__item-2-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
-  --group-list-item__item-2-font-size: 14px;
+  --group-list-item__item-2-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --group-list-item__item-2-font-size: 13px;
   --group-list-item__item-2-font-weight: 500;
   --group-list-item__item-2-line-height: 1.25;
   --group-list-item__item-2-padding: 0px 0px;
@@ -9075,7 +9076,7 @@
 .group-list-item__item-3 {
   --group-list-item__item-3-background: var(--kit-13autsx, #636861);
   --group-list-item__item-3-color: #d0cecc;
-  --group-list-item__item-3-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --group-list-item__item-3-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --group-list-item__item-3-font-size: 14px;
   --group-list-item__item-3-font-weight: 400;
   --group-list-item__item-3-line-height: 1.25;
@@ -9257,7 +9258,7 @@
 .text-lead {
   --text-lead-background: transparent;
   --text-lead-color: var(--kit-18u0jwu, #020402);
-  --text-lead-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --text-lead-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --text-lead-font-size: 18px;
   --text-lead-font-weight: 500;
   --text-lead-line-height: 1.25;
@@ -9293,7 +9294,7 @@
 .text-section-heading {
   --text-section-heading-background: transparent;
   --text-section-heading-color: var(--kit-18u0jwu, #020402);
-  --text-section-heading-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --text-section-heading-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --text-section-heading-font-size: 18px;
   --text-section-heading-font-weight: 600;
   --text-section-heading-line-height: 1.25;
@@ -9329,8 +9330,8 @@
 .text-body {
   --text-body-background: transparent;
   --text-body-color: var(--kit-l6h2ze, #2c312b);
-  --text-body-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
-  --text-body-font-size: 16px;
+  --text-body-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --text-body-font-size: 15px;
   --text-body-font-weight: 500;
   --text-body-line-height: 1.25;
   --text-body-padding: 0px 0px;
@@ -9401,8 +9402,8 @@
 .text-small {
   --text-small-background: transparent;
   --text-small-color: var(--kit-13autsx, #636861);
-  --text-small-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
-  --text-small-font-size: 14px;
+  --text-small-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --text-small-font-size: 13px;
   --text-small-font-weight: 500;
   --text-small-line-height: 1.25;
   --text-small-padding: 0px 0px;
@@ -9437,7 +9438,7 @@
 .text-label {
   --text-label-background: transparent;
   --text-label-color: var(--kit-13autsx, #636861);
-  --text-label-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --text-label-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --text-label-font-size: 14px;
   --text-label-font-weight: 500;
   --text-label-line-height: 1;
@@ -9473,7 +9474,7 @@
 .icon-brand-icon {
   --icon-brand-icon-background: transparent;
   --icon-brand-icon-color: var(--kit-18u0jwu, #020402);
-  --icon-brand-icon-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --icon-brand-icon-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --icon-brand-icon-font-size: 14px;
   --icon-brand-icon-font-weight: 400;
   --icon-brand-icon-line-height: 1.25;
@@ -9509,7 +9510,7 @@
 .label {
   --label-background: transparent;
   --label-color: var(--kit-l6h2ze, #2c312b);
-  --label-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
+  --label-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --label-font-size: 12px;
   --label-font-weight: 500;
   --label-line-height: 1.25;
