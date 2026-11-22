@@ -2,8 +2,8 @@
    trigger; the popup is portalled and reads the same custom properties. */
 .menu,
 .menu__popup {
-  --menu-background: var(--kit-hqrhrk, #f2f2f0);
-  --menu-color: var(--kit-18u0jwu, #030503);
+  --menu-background: var(--color-surface);
+  --menu-color: var(--color-ink);
   --menu-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --menu-font-size: 14px;
   --menu-font-weight: 500;
@@ -13,7 +13,8 @@
   --menu-border: none;
   --menu-shadow: none;
   --menu-accent: currentColor;
-  --menu-popup-shadow: 0 8px 24px color-mix(in srgb, #000 16%, transparent);
+  --menu-popup-shadow: 0 8px 24px
+    color-mix(in oklch, oklch(0% 0 0) 16%, transparent);
   --menu-focus-ring-color: currentColor;
   --menu-focus-ring-width: 2px;
 }
@@ -51,7 +52,7 @@
 
 .menu--icon:hover,
 .menu--icon[data-popup-open] {
-  background: color-mix(in srgb, currentColor 8%, transparent);
+  background: color-mix(in oklch, currentColor 8%, transparent);
 }
 
 .menu[data-popup-open],
@@ -90,7 +91,7 @@
   color: var(--menu-color);
   outline: 0;
   background: var(--menu-background);
-  border: 1px solid color-mix(in srgb, var(--menu-color) 15%, transparent);
+  border: 1px solid color-mix(in oklch, var(--menu-color) 15%, transparent);
   border-radius: var(--menu-radius);
   box-shadow: var(--menu-popup-shadow);
 }
@@ -104,7 +105,7 @@
 }
 
 .menu__item[data-highlighted] {
-  background: color-mix(in srgb, var(--menu-color) 10%, transparent);
+  background: color-mix(in oklch, var(--menu-color) 10%, transparent);
 }
 
 .menu__item[data-disabled] {

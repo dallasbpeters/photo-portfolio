@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import "./Navbar.css";
+import { Avatar } from "./Avatar";
 
 export const NAVBAR_VARIANTS = ["primary"] as const;
 export type NavbarVariant = (typeof NAVBAR_VARIANTS)[number];
@@ -69,16 +70,6 @@ function BookIcon() {
     </svg>
   );
 }
-
-const WHITESPACE = /\s+/;
-
-const initialsOf = (name: string) =>
-  name
-    .split(WHITESPACE)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
 
 function NavLink({ link }: { link: NavbarLink }) {
   const current = link.current ? "page" : undefined;
@@ -179,19 +170,7 @@ export function Navbar({
             </button>
           ) : null}
           {userName || avatarSrc ? (
-            <span className="navbar__avatar">
-              {avatarSrc ? (
-                <img
-                  alt={userName ?? ""}
-                  className="navbar__avatar-image"
-                  height={40}
-                  src={avatarSrc}
-                  width={40}
-                />
-              ) : (
-                <span aria-hidden="true">{initialsOf(userName ?? "")}</span>
-              )}
-            </span>
+            <Avatar src="https://ik.imagekit.io/dtunrco/yy5Rr074J_Kjn0J-Znr1ixWJPXHFgMplhimgCAxcSpA.jpg" />
           ) : null}
         </div>
       </div>

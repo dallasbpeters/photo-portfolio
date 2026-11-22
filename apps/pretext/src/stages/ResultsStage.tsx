@@ -1,334 +1,478 @@
-import CheckListIcon from "@hugeicons-pro/core-stroke-sharp/CheckListIcon";
-import FileRemoveIcon from "@hugeicons-pro/core-stroke-sharp/FileRemoveIcon";
-import Tick02Icon from "@hugeicons-pro/core-stroke-sharp/Tick02Icon";
-import Undo02Icon from "@hugeicons-pro/core-stroke-sharp/Undo02Icon";
-import { useState } from "react";
-import { Badge } from "../kit/Badge";
+import AiChat02Icon from "@hugeicons-pro/core-stroke-sharp/AiChat02Icon";
+import GitForkIcon from "@hugeicons-pro/core-stroke-sharp/GitForkIcon";
+import Image01Icon from "@hugeicons-pro/core-stroke-sharp/Image01Icon";
+import Settings02Icon from "@hugeicons-pro/core-stroke-sharp/Settings02Icon";
+import { type ReactNode, type RefObject, useState } from "react";
+import { Accordion } from "../kit/Accordion";
 import { Button } from "../kit/Button";
 import { Card } from "../kit/Card";
-import {
-  Table,
-  TableAction,
-  type TableColumn,
-  TableStack,
-  TableStatus,
-} from "../kit/Table";
+import { Checkbox } from "../kit/Checkbox";
+import { Dialog } from "../kit/Dialog";
+import { Divider } from "../kit/Divider";
+import { ListItem } from "../kit/ListItem";
+import { Panel } from "../kit/Panel";
+import { Progress } from "../kit/Progress";
+import { Select } from "../kit/Select";
 import { Tabs } from "../kit/Tabs";
-import { Tag, TagToggle } from "../kit/Tag";
+import { Tag } from "../kit/Tag";
 import { Text } from "../kit/Text";
-import { useToast } from "../kit/Toast";
+import { go, projectPath } from "../navigation";
+import { evidenceFindings } from "./EvidenceFindings";
 import { Glyph } from "./Glyph";
-import { SkeletonRows, StageLocked, useSimulatedLoad } from "./StageParts";
-import { type ResultRow, resultRows } from "./studyData";
+import { ResultDetail } from "./ResultDetail";
+import { FindingTag } from "./ResultTags";
+import { StageLocked } from "./StageParts";
 import {
-  openIssues,
+  type ResultCategory,
+  resultCategoryLabels,
+  resultById as rowById,
+} from "./studyData";
+import {
+  resultStatus,
   type StudyState,
+  setDone,
   toggleIn,
   type UpdateStudy,
 } from "./useStudy";
 import "./ResultsStage.css";
 
-const LOAD_MS = 650;
-type Filter = "all" | "figures" | "tables" | "excluded";
-
-function filterRows(state: StudyState, filter: Filter) {
-  const excluded = (r: ResultRow) => state.excluded.includes(r.id);
-  switch (filter) {
-    case "figures":
-      return resultRows.filter((r) => r.kind === "figure" && !excluded(r));
-    case "tables":
-      return resultRows.filter((r) => r.kind === "table" && !excluded(r));
-    case "excluded":
-      return resultRows.filter(excluded);
-    default:
-      return resultRows.filter((r) => !excluded(r));
-  }
-}
-
-function IssueCards({
-  state,
-  update,
-}: {
-  state: StudyState;
-  update: UpdateStudy;
-}) {
-  const { toast } = useToast();
-  const issues = openIssues(state);
-  if (!issues.length) {
-    return (
-      <Card title="No open parsing issues" variant="border-left-primary">
-        Every flagged table and figure has been checked against its source.
-      </Card>
-    );
-  }
-  return (
-    <section aria-label="Parsing issues" className="results__issues">
-      {issues.map((row) => (
-        <Card
-          footer={
-            <div className="stage-actions">
-              <Button
-                leadingIcon={<Glyph icon={Tick02Icon} />}
-                onClick={() => {
-                  update((s) => ({
-                    ...s,
-                    resolved: toggleIn(s.resolved, row.id, true),
-                    reviewed: toggleIn(s.reviewed, row.id, true),
-                  }));
-                  toast(`${row.label} confirmed against the source.`, {
-                    actionLabel: "Undo",
-                    onAction: () =>
-                      update((s) => ({
-                        ...s,
-                        resolved: toggleIn(s.resolved, row.id, false),
-                      })),
-                  });
-                }}
-                variant="secondary"
-              >
-                Confirm and resolve
-              </Button>
-              <Button
-                leadingIcon={<Glyph icon={FileRemoveIcon} />}
-                onClick={() => {
-                  update((s) => ({
-                    ...s,
-                    excluded: toggleIn(s.excluded, row.id, true),
-                  }));
-                  toast(`${row.label} excluded from the findings.`, {
-                    actionLabel: "Undo",
-                    onAction: () =>
-                      update((s) => ({
-                        ...s,
-                        excluded: toggleIn(s.excluded, row.id, false),
-                      })),
-                  });
-                }}
-                variant="no-border-danger"
-              >
-                Exclude result
-              </Button>
-            </div>
-          }
-          key={row.id}
-          title={`${row.label} · Needs attention`}
-          variant="border-left-warning"
-        >
-          {row.issue ?? ""}
-        </Card>
-      ))}
-    </section>
-  );
-}
-
-function ResultsTable({
-  rows,
-  state,
-  update,
-}: {
-  rows: ResultRow[];
-  state: StudyState;
-  update: UpdateStudy;
-}) {
-  const { toast } = useToast();
-  const columns: TableColumn<ResultRow>[] = [
-    {
-      cell: (r) => <TableStack sub={r.title} title={r.label} />,
-      header: "Result",
-      key: "result",
-    },
-    {
-      cell: (r) => <span className="results__finding">{r.finding}</span>,
-      header: "Parsed finding",
-      key: "finding",
-    },
-    {
-      cell: (r) => {
-        if (state.excluded.includes(r.id)) {
-          return <Tag variant="excluded" />;
-        }
-        if (r.issue && !state.resolved.includes(r.id)) {
-          return <Tag variant="needs-attention" />;
-        }
-        return state.reviewed.includes(r.id) ? (
-          <TableStatus>Reviewed</TableStatus>
-        ) : (
-          <TableStatus tone="neutral">Not reviewed</TableStatus>
-        );
-      },
-      header: "Status",
-      key: "status",
-    },
-    {
-      cell: (r) => {
-        const excluded = state.excluded.includes(r.id);
-        const blocked = Boolean(r.issue && !state.resolved.includes(r.id));
-        return (
-          <div className="results__row-actions">
-            <TagToggle
-              aria-label={`Mark ${r.label} reviewed`}
-              disabled={excluded || blocked}
-              onPressedChange={(on) =>
-                update((s) => ({
-                  ...s,
-                  reviewed: toggleIn(s.reviewed, r.id, on),
-                }))
-              }
-              pressed={state.reviewed.includes(r.id)}
-            />
-            <TableAction
-              onClick={() => {
-                update((s) => ({
-                  ...s,
-                  excluded: toggleIn(s.excluded, r.id, !excluded),
-                }));
-                toast(
-                  excluded
-                    ? `${r.label} restored.`
-                    : `${r.label} excluded from the findings.`
-                );
-              }}
-            >
-              <Glyph icon={excluded ? Undo02Icon : FileRemoveIcon} />
-              {excluded ? "Restore" : "Exclude"}
-            </TableAction>
-          </div>
-        );
-      },
-      header: "Actions",
-      key: "actions",
-    },
-  ];
-  return (
-    <div className="stage-scroll">
-      <Table
-        caption="Parsed study results"
-        className="results__table"
-        columns={columns}
-        empty="No results in this view."
-        getRowKey={(r) => r.id}
-        rows={rows}
-      />
-    </div>
-  );
-}
-
 export function ResultsStage({
   project,
   state,
   update,
+  mainRef,
 }: {
   project: string;
   state: StudyState;
   update: UpdateStudy;
+  mainRef: RefObject<HTMLElement | null>;
 }) {
-  const { toast } = useToast();
-  const [filter, setFilter] = useState<Filter>("all");
-  const loading = useSimulatedLoad(LOAD_MS);
-  const hasResults = state.files.some(
+  const [focus, setFocus] = useState<string | null>(null);
+  const [view, setView] = useState("results");
+  const [findingId, setFindingId] = useState("");
+  const [chooserOpen, setChooserOpen] = useState(
+    () => !window.matchMedia("(max-width: 760px)").matches
+  );
+  const [findingExpanded, setFindingExpanded] = useState(true);
+  const [findingFilter, setFindingFilter] = useState("all");
+  const [selected, setSelected] = useState<string[]>([]);
+  const [manage, setManage] = useState(false);
+  const rows = state.resultOrder.flatMap((id) => rowById.get(id) ?? []);
+  const categories = (
+    Object.entries(resultCategoryLabels) as [ResultCategory, string][]
+  ).filter(([id]) =>
+    rows.some((r) => r.category === id || state.resultCategories[r.id] === id)
+  );
+  const eligible = (id: string) =>
+    state.reviewed.includes(id) && !state.excluded.includes(id);
+  const reviewed = rows.filter((r) => eligible(r.id)).length;
+  const excluded = state.excluded.length;
+  const approved = evidenceFindings(state);
+  const available = state.findings.filter(
+    (f) => !state.excluded.includes(f.resultId)
+  );
+  const source = state.files.find(
     (f) => f.category === "results" && f.status === "parsed"
   );
-  const active = resultRows.filter((r) => !state.excluded.includes(r.id));
-  const reviewed = active.filter((r) => state.reviewed.includes(r.id)).length;
-  const issues = openIssues(state).length;
-  const reviewable = active.filter(
-    (r) =>
-      !(
-        state.reviewed.includes(r.id) ||
-        (r.issue && !state.resolved.includes(r.id))
-      )
-  );
-  const head = (
-    <header className="stage-head">
-      <Text variant="h1">Results &amp; Findings</Text>
-      <Text variant="lead">
-        Check each parsed table and figure against its source, settle anything
-        flagged, and mark it reviewed.
-      </Text>
-      <div className="stage-head__badges">
-        <Badge variant="info">
-          {reviewed} of {active.length} reviewed
-        </Badge>
-        {issues ? (
-          <Badge variant="warning">
-            {issues} {issues === 1 ? "issue" : "issues"} to resolve
-          </Badge>
-        ) : null}
-        {state.done[1] ? <Badge variant="current-stage-complete" /> : null}
-      </div>
-    </header>
-  );
-  if (!hasResults) {
+  const allSelected =
+    reviewed > 0 &&
+    rows.every((r) => !eligible(r.id) || selected.includes(r.id));
+  function generate(ids: string[]) {
+    const records = rows
+      .filter((r) => ids.includes(r.id) && eligible(r.id))
+      .map((r) => ({
+        id: crypto.randomUUID(),
+        resultId: r.id,
+        status: "pending" as const,
+        text: r.finding,
+      }));
+    update((s) => ({ ...s, findings: [...s.findings, ...records] }));
+    return records;
+  }
+  function move(id: string, target: string) {
+    if (id === target || !rowById.has(id) || !rowById.has(target)) {
+      return;
+    }
+    update((s) => {
+      const next = s.resultOrder.filter((x) => x !== id);
+      next.splice(s.resultOrder.indexOf(target), 0, id);
+      return { ...s, resultOrder: next };
+    });
+  }
+  function categorize(id: string, category: ResultCategory) {
+    if (rowById.has(id)) {
+      update((s) => ({
+        ...s,
+        resultCategories: { ...s.resultCategories, [id]: category },
+      }));
+    }
+  }
+  function revealDetail() {
+    if (window.matchMedia("(max-width: 760px)").matches) {
+      setChooserOpen(false);
+      mainRef.current?.focus();
+    }
+
+    mainRef.current?.scrollTo({ top: 0 });
+  }
+  if (!source) {
     return (
-      <div className="results">
-        {head}
-        <StageLocked needs={0} project={project}>
-          No study results have been parsed yet. Upload the results tables in
-          Data Ingestion first.
-        </StageLocked>
-      </div>
+      <StageLocked needs={0} project={project}>
+        Upload the study results to review tables and figures.
+      </StageLocked>
     );
   }
-  const count = (f: Filter) => filterRows(state, f).length;
-  const tab = (value: Filter, label: string) => ({
-    label: `${label} (${count(value)})`,
-    panel: (
-      <ResultsTable
-        rows={filterRows(state, value)}
-        state={state}
-        update={update}
-      />
-    ),
-    value,
-  });
-  return (
-    <div className="results">
-      {head}
-      {loading ? (
-        <SkeletonRows label="Loading parsed results" rows={5} />
-      ) : (
-        <>
-          <IssueCards state={state} update={update} />
-          <div className="results__toolbar">
-            <Text as="h2" variant="h3">
-              Parsed results
-            </Text>
-            <Button
-              disabled={!reviewable.length}
-              leadingIcon={<Glyph icon={CheckListIcon} />}
-              onClick={() => {
-                const ids = reviewable.map((r) => r.id);
-                update((s) => ({
-                  ...s,
-                  reviewed: [...new Set([...s.reviewed, ...ids])],
-                }));
-                toast(`${ids.length} results marked reviewed.`, {
-                  actionLabel: "Undo",
-                  onAction: () =>
-                    update((s) => ({
-                      ...s,
-                      reviewed: s.reviewed.filter((id) => !ids.includes(id)),
-                    })),
-                });
-              }}
-              variant="secondary"
+  const filteredFindings = available.filter(
+    (f) => findingFilter === "all" || f.status === findingFilter
+  );
+  const queueFinding =
+    filteredFindings.find((f) => f.id === findingId) ?? filteredFindings[0];
+  const reviewingFinding = view === "findings";
+  const row = reviewingFinding
+    ? rowById.get(queueFinding?.resultId ?? "")
+    : (rows.find((r) => r.id === focus) ?? rows[0]);
+  function synthesise(ids: string[]) {
+    const [first] = generate(ids);
+    if (first) {
+      setFindingId(first.id);
+      setFindingExpanded(true);
+    }
+    setSelected([]);
+    setFindingFilter("pending");
+    setView("findings");
+    setChooserOpen(true);
+  }
+  function selectFinding(id: string) {
+    setFindingId(id);
+    mainRef.current?.scrollTo({ top: 0 });
+  }
+  function renderDetail(): ReactNode {
+    if (row) {
+      return (
+        <ResultDetail
+          finding={
+            reviewingFinding
+              ? approved.find((f) => f.id === queueFinding?.id)
+              : undefined
+          }
+          generate={() => generate([row.id])}
+          key={row.id}
+          row={row}
+          selectedFindingId={reviewingFinding ? queueFinding?.id : undefined}
+          source={source?.name ?? ""}
+          state={state}
+          update={update}
+        />
+      );
+    }
+    return (
+      <Card title="No matches">
+        <Text>Choose another filter to see more.</Text>
+      </Card>
+    );
+  }
+
+  const resultsTitle = `Results (${rows.length})`;
+  const reviewedIds = rows.filter((r) => eligible(r.id)).map((r) => r.id);
+  const selection = selected.filter(eligible);
+  const resultsList = (
+    <div className="results-browser">
+      <div className="result-actions">
+        <Tag variant="reviewed">Reviewed</Tag>
+        <Tag variant="excluded">Excluded</Tag>
+        <Tag variant="not-reviewed">Not reviewed</Tag>
+      </div>
+      <Button
+        disabled={!reviewedIds.length}
+        leadingIcon={<Glyph icon={GitForkIcon} />}
+        onClick={() => synthesise(selection.length ? selection : reviewedIds)}
+        variant="ghost"
+      >
+        Synthesise Findings
+      </Button>
+      <div className="results-browser__selection">
+        <Text variant="small">
+          Selected: {selection.length}/{rows.length}
+        </Text>
+        <Button
+          disabled={!reviewedIds.length}
+          onClick={() => setSelected(allSelected ? [] : reviewedIds)}
+          variant="no-border-text"
+        >
+          {allSelected ? "Deselect all" : "Select all"}
+        </Button>
+      </div>
+      <ul className="results-browser__list">
+        {rows.map((result) => {
+          const label = state.resultLabels[result.id] || result.label;
+          const status = resultStatus(state, result.id);
+          return (
+            <li
+              aria-current={row?.id === result.id || undefined}
+              key={result.id}
             >
-              Mark all reviewed
-            </Button>
-          </div>
-          <Tabs
-            aria-label="Filter results"
-            onValueChange={(v) => setFilter(v as Filter)}
-            tabs={[
-              tab("all", "All results"),
-              tab("figures", "Figures"),
-              tab("tables", "Tables"),
-              tab("excluded", "Excluded"),
-            ]}
-            value={filter}
-          />
-        </>
-      )}
+              <Checkbox
+                aria-label={`Select ${label}`}
+                checked={selection.includes(result.id)}
+                disabled={!eligible(result.id)}
+                onCheckedChange={(on) =>
+                  setSelected((ids) => toggleIn(ids, result.id, on))
+                }
+              />
+              <ListItem
+                divider={false}
+                icon={
+                  result.kind === "figure" ? (
+                    <Glyph className="list-item__icon" icon={Image01Icon} />
+                  ) : undefined
+                }
+                label={label}
+                onSelect={() => {
+                  setFocus(result.id);
+                  revealDetail();
+                }}
+              >
+                {result.title}
+              </ListItem>
+              <span
+                aria-label={status}
+                className="results-browser__status"
+                data-status={status}
+                role="img"
+                title={status}
+              />
+            </li>
+          );
+        })}
+      </ul>
     </div>
+  );
+  const findingsList = (
+    <div className="results-stack">
+      <Select
+        label="Finding status"
+        onValueChange={setFindingFilter}
+        options={[
+          { label: "All findings", value: "all" },
+          ...(["pending", "approved", "rejected"] as const).map((status) => ({
+            label: `${{ approved: "Approved", pending: "Pending review", rejected: "Rejected" }[status]} (${available.filter((f) => f.status === status).length})`,
+            value: status,
+          })),
+        ]}
+        value={findingFilter}
+      />
+      <Accordion
+        className="finding-index"
+        items={filteredFindings.map((f) => ({
+          details: (
+            <div className="evidence-list">
+              <Text variant="small">
+                {state.resultLabels[f.resultId] ||
+                  rowById.get(f.resultId)?.label}
+              </Text>
+              <FindingTag status={f.status} />
+            </div>
+          ),
+          title: f.text,
+          value: f.id,
+        }))}
+        onValueChange={([id]) => {
+          setFindingExpanded(Boolean(id));
+          if (id) {
+            selectFinding(id);
+          }
+        }}
+        value={findingExpanded && queueFinding ? [queueFinding.id] : []}
+      />
+    </div>
+  );
+  const panelContent = reviewingFinding ? findingsList : resultsList;
+  return (
+    <>
+      <Tabs
+        aria-label="Results and findings"
+        className="results-stage-tabs"
+        onValueChange={(value) => {
+          setView(value);
+          setChooserOpen(true);
+          mainRef.current?.scrollTo({ top: 0 });
+        }}
+        tabs={[
+          { label: resultsTitle, value: "results" },
+          { label: `Findings (${available.length})`, value: "findings" },
+        ]}
+        value={view}
+      />
+      <div className="study__body results-workspace">
+        <aside
+          aria-label="Results and findings browser"
+          className="study__side"
+        >
+          <Panel
+            className="study-panel"
+            onOpenChange={setChooserOpen}
+            open={chooserOpen}
+            title={
+              reviewingFinding ? `Findings (${available.length})` : resultsTitle
+            }
+          >
+            {panelContent}
+          </Panel>
+        </aside>
+        <main
+          aria-label="Selected result or finding"
+          className="study__main results-page"
+          ref={mainRef}
+          tabIndex={-1}
+        >
+          {renderDetail()}
+        </main>
+        <aside aria-label="Results workspace" className="study__side">
+          <Panel
+            className="study-panel"
+            footer={
+              <>
+                <Button
+                  leadingIcon={<Glyph icon={Settings02Icon} />}
+                  onClick={() => setManage(true)}
+                  variant="ghost"
+                >
+                  Manage results
+                </Button>
+                <Button
+                  disabled={!approved.length}
+                  onClick={() => {
+                    update((s) => setDone(s, 1, true));
+                    go(projectPath(project, "evidence"));
+                  }}
+                >
+                  Continue to Evidence Screening
+                </Button>
+              </>
+            }
+            title="Workspace"
+            variant="workspace"
+          >
+            <div className="results-workspace__summary">
+              <Text>Approved findings carry forward to literature.</Text>
+              <Progress
+                label="Results review progress"
+                max={rows.length}
+                value={reviewed + excluded}
+              />
+              <Text as="h3" variant="section-heading">
+                Results
+              </Text>
+              <Divider />
+              <div className="result-actions">
+                <Tag variant="reviewed">{reviewed} Reviewed</Tag>
+                <Tag variant="excluded">{excluded} Excluded</Tag>
+                <Tag variant="not-reviewed">
+                  {rows.length - reviewed - excluded} not reviewed
+                </Tag>
+              </div>
+              <Text as="h3" variant="section-heading">
+                Findings
+              </Text>
+              <div className="result-actions">
+                <Tag variant="shortlisted">{approved.length} approved</Tag>
+                <Tag variant="excluded">
+                  {available.filter((f) => f.status === "rejected").length}{" "}
+                  rejected
+                </Tag>
+                <Tag variant="needs-attention">
+                  {available.filter((f) => f.status === "pending").length}{" "}
+                  pending review
+                </Tag>
+              </div>
+              <Divider />
+              <Button
+                disabled={!selection.length}
+                leadingIcon={<Glyph icon={AiChat02Icon} />}
+                onClick={() => synthesise(selection)}
+              >
+                Generate Selected ({selection.length})
+              </Button>
+              <Text variant="small">
+                Select reviewed results from the Results list.
+              </Text>
+              <Divider />
+              <Text as="h3" variant="section-heading">
+                Approved Findings
+              </Text>
+              {approved.map((f) => (
+                <Card key={f.id}>{f.title}</Card>
+              ))}
+              {approved.length === 0 && (
+                <Text variant="small">No approved findings yet.</Text>
+              )}
+            </div>
+          </Panel>
+        </aside>
+        <Dialog
+          footer={<Button onClick={() => setManage(false)}>Done</Button>}
+          onOpenChange={setManage}
+          open={manage}
+          showActions={false}
+          showCloseButton
+          title="Manage results"
+        >
+          <div className="result-management">
+            <Checkbox
+              checked={allSelected}
+              onCheckedChange={(on) =>
+                setSelected(
+                  on ? rows.filter((r) => eligible(r.id)).map((r) => r.id) : []
+                )
+              }
+            >
+              Select all reviewed results
+            </Checkbox>
+            {rows.map((r, i) => (
+              <div key={r.id}>
+                <Checkbox
+                  checked={selected.includes(r.id)}
+                  disabled={!eligible(r.id)}
+                  onCheckedChange={(on) =>
+                    setSelected((ids) => toggleIn(ids, r.id, on))
+                  }
+                >
+                  {state.resultLabels[r.id] || r.label}
+                </Checkbox>
+                <Select
+                  label={`Category for ${r.label}`}
+                  onValueChange={(value) =>
+                    categorize(r.id, value as ResultCategory)
+                  }
+                  options={categories.map(([value, label]) => ({
+                    label,
+                    value,
+                  }))}
+                  value={state.resultCategories[r.id]}
+                />
+                <Button
+                  aria-label={`Move ${r.label} up`}
+                  disabled={i === 0}
+                  onClick={() => move(r.id, rows[i - 1].id)}
+                  type="button"
+                  variant="ghost"
+                >
+                  ↑
+                </Button>
+                <Button
+                  aria-label={`Move ${r.label} down`}
+                  disabled={i === rows.length - 1}
+                  onClick={() => move(r.id, rows[i + 1].id)}
+                  type="button"
+                  variant="ghost"
+                >
+                  ↓
+                </Button>
+              </div>
+            ))}
+          </div>
+        </Dialog>
+      </div>
+    </>
   );
 }

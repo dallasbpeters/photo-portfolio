@@ -1,17 +1,18 @@
 import { DraftingStage } from "./stages/DraftingStage";
+import type { ReviewItem } from "./stages/FullTextLibrary";
 import { FullTextStage } from "./stages/FullTextStage";
 import { IngestionStage } from "./stages/IngestionStage";
-import { ResultsStage } from "./stages/ResultsStage";
-import { ScreeningStage } from "./stages/ScreeningStage";
 import type { StudyState, UpdateStudy } from "./stages/useStudy";
 
 /** The working surface of one study stage, by its index in `stages`. */
 export function ResearchStage({
+  reviewItem,
   project,
   stage,
   state,
   update,
 }: {
+  reviewItem: ReviewItem;
   project: string;
   stage: number;
   state: StudyState;
@@ -21,12 +22,8 @@ export function ResearchStage({
   switch (stage) {
     case 0:
       return <IngestionStage state={state} update={update} />;
-    case 1:
-      return <ResultsStage {...props} />;
-    case 2:
-      return <ScreeningStage {...props} />;
     case 3:
-      return <FullTextStage {...props} />;
+      return <FullTextStage {...props} reviewItem={reviewItem} />;
     default:
       return <DraftingStage {...props} />;
   }

@@ -4,20 +4,20 @@
  */
 .link {
   --link-background: transparent;
-  --link-color: var(--kit-hnp52d, #1e44ca);
+  --link-color: var(--color-primary);
   --link-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --link-font-size: 16px;
   --link-font-weight: 600;
   --link-line-height: 1.25;
-  --link-padding: 0px 0px;
-  --link-radius: 0px;
+  --link-padding: 0 0;
+  --link-radius: 0;
   --link-border: none;
   --link-border-top-width: 1px;
   --link-border-left-width: 1px;
   --link-border-right-width: 1px;
   --link-border-bottom-width: 1px;
   --link-shadow: none;
-  --link-hover-color: var(--kit-l6h2ze, #1b201a);
+  --link-hover-color: var(--color-muted);
   --link-focus-ring-color: currentColor;
   --link-focus-ring-width: 2px;
 
@@ -55,6 +55,6 @@
 
 /* Link · Link on Dark */
 .link--on-dark {
-  --link-color: var(--kit-xoaop8, #fffefc);
-  --link-hover-color: #022732;
+  --link-color: var(--color-background);
+  --link-hover-color: oklch(25.35% 0.045064 222.409);
 }

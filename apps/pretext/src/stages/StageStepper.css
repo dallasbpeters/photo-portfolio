@@ -45,23 +45,23 @@
   align-items: flex-start;
   min-width: 0;
   padding: 1rem 1.1rem 1.15rem;
-  color: #51554f;
+  color: var(--muted);
   text-decoration: none;
-  background: var(--kit-xoaop8, #fffefc);
-  border: 1px solid var(--line, #dad7d3);
+  background: var(--color-background);
+  border: 1px solid var(--line);
   border-radius: 6px;
 }
 
 .stage-stepper__link:hover {
-  border-color: #8c918a;
+  border-color: var(--muted);
 }
 
 .stage-stepper__link[aria-current="step"] {
-  border-color: #191b18;
+  border-color: var(--ink);
 }
 
 .stage-stepper__link:focus-visible {
-  outline: 2px solid #1e44ca;
+  outline: 2px solid var(--blue);
   outline-offset: 2px;
 }
 
@@ -76,17 +76,12 @@
 .stage-stepper__title {
   font-size: 1.05rem;
   font-weight: 600;
-  color: #191b18;
+  color: var(--ink);
 }
 
 .stage-stepper__link[aria-current="step"] .stage-stepper__title,
 .stage-stepper__link:not([aria-current]) .stage-stepper__title {
-  color: #191b18;
-}
-
-.stage-stepper__flag {
-  --badge-font-size: 13px;
-  --badge-padding: 2px 7px;
+  color: var(--ink);
 }
 
 .stage-stepper__body {
@@ -97,17 +92,8 @@
 .stage-stepper__link .badge {
   max-width: 100%;
   margin-top: 0.25rem;
-}
-
-/* Stages you are not on show their status as a quiet line: the badge's
-   icon and words, without its pill. */
-.stage-stepper__link .stage-stepper__status {
-  --badge-background: transparent;
-  --badge-border: 0;
-  --badge-padding: 0;
-  --badge-font-weight: 500;
-
-  color: #191b18;
+  text-align: start;
+  white-space: normal;
 }
 
 .stage-stepper__toggle {
@@ -116,19 +102,19 @@
   width: 2.75rem;
   height: 2.75rem;
   padding: 0;
-  color: #191b18;
+  color: var(--ink);
   cursor: pointer;
-  background: var(--kit-xoaop8, #fffefc);
-  border: 1px solid var(--line, #dad7d3);
+  background: var(--color-background);
+  border: 1px solid var(--line);
   border-radius: 6px;
 }
 
 .stage-stepper__toggle:hover {
-  border-color: #8c918a;
+  border-color: var(--muted);
 }
 
 .stage-stepper__toggle:focus-visible {
-  outline: 2px solid #1e44ca;
+  outline: 2px solid var(--blue);
   outline-offset: 2px;
 }
 
@@ -156,8 +142,8 @@
 }
 
 .stage-stepper[data-contracted] .stage-stepper__toggle {
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 1.875rem;
+  height: 1.875rem;
 }
 
 /* Badges share the row: the current one keeps its full name, the others
@@ -179,9 +165,6 @@
 }
 
 .stage-stepper__badge .badge {
-  --badge-font-size: 13px;
-  --badge-padding: 3px 9px;
-
   min-width: 0;
   max-width: 100%;
 }
@@ -193,11 +176,11 @@
 }
 
 .stage-stepper__badge[aria-current="step"] .badge {
-  box-shadow: 0 0 0 2px #191b18;
+  box-shadow: 0 0 0 1px var(--ink);
 }
 
 .stage-stepper__badge:focus-visible {
-  outline: 2px solid #1e44ca;
+  outline: 2px solid var(--blue);
   outline-offset: 2px;
 }
 
@@ -209,13 +192,6 @@
 
   .stage-stepper__body {
     display: none;
-  }
-
-  .stage-stepper__link .badge {
-    --badge-font-size: 12px;
-    text-align: start;
-
-    white-space: normal;
   }
 }
 

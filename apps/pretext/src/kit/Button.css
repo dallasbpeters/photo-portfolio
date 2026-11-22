@@ -4,25 +4,23 @@
  * overrides custom properties, with the values copied from its doc section.
  */
 .button {
-  --button-background: var(--kit-hnp52d, #1e44ca);
-  --button-color: var(--kit-xoaop8, #fffefc);
+  --button-background: var(--color-primary);
+  --button-color: var(--color-background);
   --button-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --button-font-size: 15px;
   --button-font-weight: 500;
   --button-line-height: 1;
-  --button-padding: 12px 16px;
+  --button-padding: 4px 12px;
   --button-radius: 8px;
-  --button-border: 1px solid var(--kit-hnp52d, #1e44ca);
+  --button-border: 1px solid var(--color-primary);
   --button-border-top-width: 1px;
   --button-border-left-width: 1px;
   --button-border-right-width: 1px;
   --button-border-bottom-width: 1px;
-  --button-shadow: 0px 0px 0px 2px
-    color-mix(in srgb, var(--kit-hnp52d, #1e44ca) 48%, transparent);
-  --button-icon-color: var(--kit-xoaop8, #fffefc);
+  --button-shadow: 0 0 0 2px var(--color-primary-ring);
+  --button-icon-color: var(--color-background);
   --button-icon-size: 17px;
-  --button-hover-background: var(--kit-74mwyq, #32a4f5);
-  --button-focus-ring-color: var(--kit-hnp52d, #1e44ca);
+  --button-focus-ring-color: var(--color-primary);
   --button-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -47,13 +45,23 @@
   border-left-width: var(--button-border-left-width);
   border-radius: var(--button-radius);
   box-shadow: var(--button-shadow);
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out,
+    border-color 150ms ease-out,
+    box-shadow 150ms ease-out;
 }
 
 .button:hover:not(:disabled) {
   color: var(--button-hover-color, var(--button-color));
-  background: var(--button-hover-background, var(--button-background));
-  border-color: var(--button-hover-border-color, currentColor);
+  background-color: var(--button-hover-background, var(--button-background));
   box-shadow: var(--button-hover-shadow, var(--button-shadow));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
 }
 
 .button:focus-visible {
@@ -79,44 +87,41 @@
 
 /* Button · Ghost */
 .button--ghost {
-  --button-background: #ffffff00;
-  --button-color: var(--kit-18u0jwu, #030503);
+  --button-background: transparent;
+  --button-color: var(--color-ink);
   --button-line-height: 1.25;
-  --button-border: 1px solid #c6c5c3;
-  --button-shadow: 0px 0px 0px 3px color-mix(in srgb, #000000 7%, transparent);
-  --button-icon-color: var(--kit-18u0jwu, #030503);
-  --button-hover-background: #efefef;
+  --button-border: 1px solid oklch(82.3659% 0.002986 84.561);
+  --button-shadow: 0 0 0 3px color-mix(in oklch, oklch(0% 0 0) 7%, transparent);
+  --button-icon-color: var(--color-ink);
   --button-focus-ring-color: currentColor;
 }
 
 /* Button · Ghost Dark */
 .button--ghost-dark {
-  --button-background: #ffffff00;
-  --button-color: var(--kit-xoaop8, #fffefc);
+  --button-background: transparent;
+  --button-color: var(--color-background);
   --button-line-height: 1.25;
-  --button-border: 1px solid var(--kit-13autsx, #3a3f39);
-  --button-shadow: 0px 0px 0px 3px
-    color-mix(in srgb, var(--kit-xoaop8, #fffefc) 7%, transparent);
-  --button-icon-color: var(--kit-xoaop8, #fffefc);
-  --button-hover-background: #efefef;
+  --button-border: 1px solid var(--color-muted-ink);
+  --button-shadow: 0 0 0 3px
+    color-mix(in oklch, var(--color-background) 7%, transparent);
+  --button-icon-color: var(--color-background);
   --button-focus-ring-color: currentColor;
 }
 
 /* Button · Secondary */
 .button--secondary {
-  --button-background: var(--kit-hz1nhj, #00b493);
-  --button-color: var(--kit-18u0jwu, #030503);
+  --button-background: var(--color-mint);
+  --button-color: var(--color-ink);
   --button-line-height: 1.25;
-  --button-border: 0px solid var(--kit-hz1nhj, #00b493);
-  --button-border-top-width: 0px;
-  --button-border-left-width: 0px;
-  --button-border-right-width: 0px;
-  --button-border-bottom-width: 0px;
-  --button-shadow: 0px 0px 0px 2px
-    color-mix(in srgb, var(--kit-hz1nhj, #00b493) 40%, transparent);
-  --button-icon-color: var(--kit-18u0jwu, #030503);
+  --button-border: 0 solid var(--color-mint);
+  --button-border-top-width: 0;
+  --button-border-left-width: 0;
+  --button-border-right-width: 0;
+  --button-border-bottom-width: 0;
+  --button-shadow: 0 0 0 2px
+    color-mix(in oklch, var(--color-mint) 40%, transparent);
+  --button-icon-color: var(--color-ink);
   --button-icon-size: 16px;
-  --button-hover-background: var(--kit-15n1ybb, #00b97c);
   --button-focus-ring-color: currentColor;
 
   flex: 0 1 auto;
@@ -126,70 +131,65 @@
 /* Button · No Border */
 .button--no-border {
   --button-background: transparent;
-  --button-color: var(--kit-hnp52d, #1e44ca);
+  --button-color: var(--color-primary);
   --button-font-weight: 600;
-  --button-padding: 0px 0px;
-  --button-radius: 0px;
+  --button-padding: 0 0;
+  --button-radius: 0;
   --button-border: none;
   --button-shadow: none;
-  --button-icon-color: var(--kit-hnp52d, #1e44ca);
-  --button-hover-background: var(--button-background);
+  --button-icon-color: var(--color-primary);
   --button-focus-ring-color: currentColor;
 }
 
 /* Button · No Border Danger */
 .button--no-border-danger {
   --button-background: transparent;
-  --button-color: var(--kit-1cvj5cy, #a7002a);
+  --button-color: var(--color-error);
   --button-font-weight: 600;
   --button-line-height: 1.25;
   --button-radius: 6px;
   --button-border: none;
   --button-shadow: none;
-  --button-icon-color: var(--kit-1cvj5cy, #a7002a);
-  --button-hover-background: var(--button-background);
+  --button-icon-color: var(--color-error);
   --button-focus-ring-color: currentColor;
 }
 
 /* Button · Danger */
 .button--danger {
-  --button-background: var(--kit-1cvj5cy, #a7002a);
-  --button-color: var(--kit-xoaop8, #fffefc);
+  --button-background: var(--color-error);
+  --button-color: var(--color-background);
   --button-font-weight: 600;
   --button-line-height: 1.25;
-  --button-border: 1px solid var(--kit-1cvj5cy, #a7002a);
-  --button-shadow: 0px 0px 0px 2px
-    color-mix(in srgb, var(--kit-1cvj5cy, #a7002a) 18%, transparent);
-  --button-icon-color: var(--kit-xoaop8, #fffefc);
-  --button-hover-background: #efefef;
-  --button-focus-ring-color: var(--kit-1cvj5cy, #a7002a);
+  --button-border: 1px solid var(--color-error);
+  --button-shadow: 0 0 0 2px
+    color-mix(in oklch, var(--color-error) 18%, transparent);
+  --button-icon-color: var(--color-background);
+  --button-focus-ring-color: var(--color-error);
 }
 
 /* Button · No Border Text */
 .button--no-border-text {
   --button-background: transparent;
-  --button-color: var(--kit-18u0jwu, #030503);
+  --button-color: var(--color-ink);
   --button-font-weight: 600;
   --button-line-height: 1.25;
   --button-padding: 12px 12px;
   --button-radius: 6px;
   --button-border: none;
   --button-shadow: none;
-  --button-icon-color: var(--kit-l6h2ze, #1b201a);
-  --button-hover-background: var(--button-background);
+  --button-icon-color: var(--color-muted);
   --button-focus-ring-color: currentColor;
 }
 
 /* Button · Positive */
 .button--positive {
-  --button-background: var(--kit-uv4dhm, #006733);
-  --button-color: #f8f9f9;
+  --button-background: var(--color-green);
+  --button-color: oklch(98.1359% 0.001064 197.139);
   --button-font-weight: 600;
-  --button-border: 1px solid var(--kit-uv4dhm, #006733);
-  --button-shadow: 0px 0px 0px 2px
-    color-mix(in srgb, var(--kit-uv4dhm, #006733) 48%, transparent);
-  --button-icon-color: var(--kit-xoaop8, #fffefc);
-  --button-hover-background: var(--kit-15n1ybb, #00b97c);
+  --button-border: 1px solid var(--color-green);
+  --button-shadow: 0 0 0 2px
+    color-mix(in oklch, var(--color-green) 48%, transparent);
+  --button-icon-color: var(--color-background);
   --button-focus-ring-color: currentColor;
 }
 
@@ -199,13 +199,11 @@
  * button is actually disabled.
  */
 .button--disabled {
-  --button-background: #2a50c00f;
-  --button-color: var(--kit-l6h2ze, #1b201a);
+  --button-background: oklch(47.4859% 0.18103 265.534 / 0.05882);
+  --button-color: var(--color-muted);
   --button-font-weight: 600;
-  --button-shadow: 0px 0px 0px 4px
-    color-mix(in srgb, var(--kit-hnp52d, #1e44ca) 19%, transparent);
-  --button-icon-color: var(--kit-18u0jwu, #030503);
-  --button-hover-background: var(--kit-hnp52d, #1e44ca);
-  --button-hover-color: var(--kit-xoaop8, #fffefc);
-  --button-focus-ring-color: var(--kit-hnp52d, #1e44ca);
+  --button-shadow: 0 0 0 4px
+    color-mix(in oklch, var(--color-primary) 19%, transparent);
+  --button-icon-color: var(--color-ink);
+  --button-focus-ring-color: var(--color-primary);
 }

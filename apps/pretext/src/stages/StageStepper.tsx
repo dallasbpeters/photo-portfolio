@@ -34,10 +34,18 @@ function stepBadge(
     const n = openIssues(state).length;
     return ["warning", `${n} ${n === 1 ? "Issue" : "Issues"} to Resolve`];
   }
+  if (stage === 1 && stage === current) {
+    const pending = state.findings.filter(
+      (f) => f.status === "pending" && !state.excluded.includes(f.resultId)
+    ).length;
+    if (pending) {
+      return ["warning", `Current stage · ${pending} findings pending review`];
+    }
+  }
   if (stage === current) {
     return ["active", "In progress"];
   }
-  if (stage <= frontier(state)) {
+  if (stage <= frontier(state) || (state.done[0] && stage < 4)) {
     return ["ready-to-open", "Ready to open"];
   }
   return ["not-yet-available", "Not yet Available"];
@@ -120,7 +128,11 @@ export function StageStepper({
             const [variant, label] = stepBadge(state, i, stage);
             const flagged = i === 1 && issues > 0;
             return (
-              <li className="stage-stepper__item" key={id}>
+              <li
+                className="stage-stepper__item"
+                data-status={variant}
+                key={id}
+              >
                 <a
                   aria-current={i === stage ? "step" : undefined}
                   className="stage-stepper__link"
@@ -132,7 +144,6 @@ export function StageStepper({
                     {flagged ? (
                       <Badge
                         aria-label={`${issues} open ${issues === 1 ? "issue" : "issues"}`}
-                        className="stage-stepper__flag"
                         variant="warning"
                       >
                         {issues}
@@ -140,14 +151,7 @@ export function StageStepper({
                     ) : null}
                   </span>
                   <span className="stage-stepper__body">{body}</span>
-                  <Badge
-                    className={
-                      i === stage ? undefined : "stage-stepper__status"
-                    }
-                    variant={variant}
-                  >
-                    {label}
-                  </Badge>
+                  <Badge variant={variant}>{label}</Badge>
                 </a>
               </li>
             );

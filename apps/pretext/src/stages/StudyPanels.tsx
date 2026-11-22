@@ -1,34 +1,40 @@
+import ArrowLeft01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowLeft01Icon";
 import ArrowRight01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowRight01Icon";
+import CircleLock02Icon from "@hugeicons-pro/core-stroke-sharp/CircleLock02Icon";
 import DashboardSquare01Icon from "@hugeicons-pro/core-stroke-sharp/DashboardSquare01Icon";
+import FileDownloadIcon from "@hugeicons-pro/core-stroke-sharp/FileDownloadIcon";
 import Image01Icon from "@hugeicons-pro/core-stroke-sharp/Image01Icon";
 import Note01Icon from "@hugeicons-pro/core-stroke-sharp/Note01Icon";
 import NoteEditIcon from "@hugeicons-pro/core-stroke-sharp/NoteEditIcon";
 import RefreshIcon from "@hugeicons-pro/core-stroke-sharp/RefreshIcon";
 import Table01Icon from "@hugeicons-pro/core-stroke-sharp/Table01Icon";
 import { type ReactNode, useEffect, useState } from "react";
-import { Badge } from "../kit/Badge";
 import { Button } from "../kit/Button";
+import { Card } from "../kit/Card";
 import { Dialog } from "../kit/Dialog";
 import { ListItem } from "../kit/ListItem";
 import { Panel } from "../kit/Panel";
+import { Tag } from "../kit/Tag";
 import { Text } from "../kit/Text";
 import { useToast } from "../kit/Toast";
 import { go, projectPath, stages } from "../navigation";
+import { downloadText } from "./downloadText";
+import { FullTextLibrary, type ReviewItem } from "./FullTextLibrary";
 import { Glyph } from "./Glyph";
+import { IngestionProcessingDialog } from "./IngestionProcessingDialog";
 import {
-  assetLabel,
-  assets,
   DRAFTED_WORDS,
   fileSections,
-  keyFindings,
   manuscriptSections,
-  papers,
-  resultRows,
+  resultById,
   wordCount,
 } from "./studyData";
 import {
+  approvedFindings,
   draftedSections,
+  fullTextReviewStatus,
   openIssues,
+  reviewPapers,
   type StudyState,
   setDone,
   shortlisted,
@@ -72,21 +78,22 @@ function ExtractedContent({
       </Text>
     );
   }
-  const name = (i: number) => assets[i].replaceAll("LMX-318", project);
+  const rows = state.resultOrder.flatMap((id) => resultById.get(id) ?? []);
+  const name = (i: number) => rows[i].title.replaceAll("LMX-318", project);
   return (
     <>
-      <ul className="stage-list">
-        {assets.map((asset, i) => (
-          <li key={asset}>
+      <ul className="extracted-content-list">
+        {rows.map((row, i) => (
+          <li key={row.id}>
             <ListItem
               divider={false}
               icon={
                 <Glyph
                   className="list-item__icon"
-                  icon={i < 5 ? Image01Icon : Table01Icon}
+                  icon={row.kind === "figure" ? Image01Icon : Table01Icon}
                 />
               }
-              label={assetLabel(i)}
+              label={state.resultLabels[row.id] || row.label}
               onSelect={() => setDetail(i)}
             >
               {name(i)}
@@ -112,11 +119,11 @@ function ExtractedContent({
           }
         }}
         open={detail !== null}
-        title={detail === null ? "" : assetLabel(detail)}
+        title={detail === null ? "" : rows[detail].label}
       >
         {detail === null ? null : (
           <Text variant="small">
-            {`Parsed from ${state.files.find((f) => f.category === "results")?.name ?? "the study results"}. ${resultRows[detail].finding}`}
+            {`Parsed from ${state.files.find((f) => f.category === "results")?.name ?? "the study results"}. ${rows[detail].finding}`}
           </Text>
         )}
       </Dialog>
@@ -127,7 +134,7 @@ function ExtractedContent({
 function KeyFindings({ state }: { state: StudyState }) {
   return (
     <ul className="stage-list">
-      {keyFindings.map((f) => {
+      {approvedFindings(state).map((f) => {
         const links = state.links.filter((l) => l.findingId === f.id).length;
         const interpreted = Boolean(state.interpretations[f.id]?.trim());
         return (
@@ -178,11 +185,32 @@ const LEFT_TITLES = [
 ];
 
 export function StudyLeftPanel({
+  reviewItem,
+  onReviewItem,
+  update,
   project,
   stage,
   state,
   ...panel
-}: PanelState & { project: string; stage: number; state: StudyState }) {
+}: PanelState & {
+  project: string;
+  stage: number;
+  state: StudyState;
+  reviewItem: ReviewItem;
+  onReviewItem: (item: ReviewItem) => void;
+  update: UpdateStudy;
+}) {
+  if (stage === 3) {
+    return (
+      <FullTextLibrary
+        {...panel}
+        item={reviewItem}
+        onItem={onReviewItem}
+        state={state}
+        update={update}
+      />
+    );
+  }
   let content: ReactNode = <Sections state={state} />;
   let count: ReactNode = `${draftedSections(state).length}/${manuscriptSections.length}`;
   let footer: ReactNode = (
@@ -194,11 +222,19 @@ export function StudyLeftPanel({
     content = (
       <ExtractedContent project={project} stage={stage} state={state} />
     );
-    count = assets.length;
-    footer = <Text variant="small">5 tables · 5 figures</Text>;
+    count = state.resultOrder.length;
+    const tables = state.resultOrder.filter(
+      (id) => resultById.get(id)?.kind === "table"
+    ).length;
+    footer = (
+      <Text variant="small">
+        {plural(tables, "table")} ·{" "}
+        {plural(state.resultOrder.length - tables, "figure")}
+      </Text>
+    );
   } else if (stage <= 3) {
     content = <KeyFindings state={state} />;
-    count = keyFindings.length;
+    count = approvedFindings(state).length;
     footer = (
       <Text variant="small">
         {plural(shortlisted(state).length, "paper")} shortlisted as evidence.
@@ -221,68 +257,119 @@ export function StudyLeftPanel({
   );
 }
 
-/* ---------- right panel: where the stage stands ---------- */
+const reviewStatuses = [
+  "needs-full-text",
+  "ready-to-review",
+  "reviewed",
+  "needs-attention",
+] as const;
 
-function sectionBadge(provided: boolean, required?: boolean): ReactNode {
-  if (provided) {
-    return <Badge variant="provided" />;
-  }
-  if (required) {
-    return <Badge variant="warning">Required</Badge>;
-  }
-  return <Badge variant="optional" />;
+function FullTextProgressPanel({
+  project,
+  state,
+  update,
+  ...panel
+}: PanelState & {
+  project: string;
+  state: StudyState;
+  update: UpdateStudy;
+}) {
+  const list = reviewPapers(state);
+  const blocked = !list.length || Boolean(stageBlocker(state, 3));
+  return (
+    <Panel
+      {...panel}
+      className="study-panel study-panel--right"
+      footer={
+        <div className="study-panel__actions">
+          <Button
+            leadingIcon={<Glyph icon={ArrowLeft01Icon} />}
+            onClick={() => go(projectPath(project, "evidence"))}
+            variant="ghost"
+          >
+            Back to Evidence Screening
+          </Button>
+          <Button
+            disabled={blocked}
+            leadingIcon={
+              blocked ? <Glyph icon={CircleLock02Icon} /> : undefined
+            }
+            onClick={() => {
+              update((s) => setDone(s, 3, true));
+              go(projectPath(project, "draft"));
+            }}
+          >
+            Continue to Manuscript Drafting
+          </Button>
+        </div>
+      }
+      title="Review progress"
+      toggleSide="left"
+    >
+      <div className="full-text-progress">
+        <Text>
+          These counts describe the loaded list and use the same status icon.
+        </Text>
+        <Card title="Papers">
+          <ul>
+            {reviewStatuses.map((status) => (
+              <li key={status}>
+                <Tag variant={status} />
+                <span>
+                  {
+                    list.filter(
+                      (paper) => fullTextReviewStatus(state, paper) === status
+                    ).length
+                  }
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+        <Button
+          leadingIcon={<Glyph icon={FileDownloadIcon} />}
+          onClick={() => {
+            const findings = approvedFindings(state);
+            const summary = findings.map((f) =>
+              [
+                f.label,
+                state.interpretations[f.id]?.trim() || "No interpretation yet.",
+              ].join("\n")
+            );
+            downloadText(
+              `${project}-interpretations.txt`,
+              [`${project} · Interpretations summary`, ...summary].join("\n\n")
+            );
+          }}
+          variant="ghost"
+        >
+          Export interpretations summary
+        </Button>
+      </div>
+    </Panel>
+  );
 }
+
+/* ---------- right panel: where the stage stands ---------- */
 
 function summaryRows(state: StudyState, stage: number): [string, ReactNode][] {
   switch (stage) {
     case 0:
       return fileSections.map((section) => {
         const files = state.files.filter((f) => f.category === section.id);
-        const provided = files.some((f) => f.status === "parsed");
-        const badge = sectionBadge(provided, section.required);
-        return [
-          section.title,
-          <span className="study-summary__value" key={section.id}>
-            {badge}
-            <span>{plural(files.length, "file")}</span>
-          </span>,
-        ];
+        return [section.title, plural(files.length, "file")];
       });
     case 1: {
-      const active = resultRows.filter((r) => !state.excluded.includes(r.id));
+      const active = state.resultOrder.filter(
+        (id) => !state.excluded.includes(id)
+      );
       return [
         [
           "Reviewed",
-          `${active.filter((r) => state.reviewed.includes(r.id)).length} of ${active.length}`,
+          `${active.filter((id) => state.reviewed.includes(id)).length} of ${active.length}`,
         ],
         ["Open parsing issues", openIssues(state).length],
         ["Excluded", state.excluded.length],
-      ];
-    }
-    case 2: {
-      const count = (status: string) =>
-        papers.filter((p) => state.paperStatus[p.id] === status).length;
-      const triaged =
-        count("shortlisted") + count("reviewed") + count("excluded");
-      return [
-        ["Shortlisted", count("shortlisted")],
-        ["Reviewed", count("reviewed")],
-        ["Excluded", count("excluded")],
-        ["Not yet triaged", papers.length - triaged],
-      ];
-    }
-    case 3: {
-      const list = shortlisted(state);
-      return [
-        [
-          "Papers read",
-          `${list.filter((p) => state.readPapers.includes(p.id)).length} of ${list.length}`,
-        ],
-        ["Passages linked", state.links.length],
-        [
-          "Interpretations",
-          `${keyFindings.filter((f) => state.interpretations[f.id]?.trim()).length} of ${keyFindings.length}`,
-        ],
       ];
     }
     default:
@@ -325,6 +412,7 @@ export function StudyRightPanel({
 }) {
   const { toast } = useToast();
   const [rebuilding, setRebuilding] = useState(false);
+  const [processingOpen, setProcessingOpen] = useState(false);
   const blocker = stageBlocker(state, stage);
   const parsed = state.files.filter((f) => f.status === "parsed").length;
   useEffect(() => {
@@ -338,6 +426,16 @@ export function StudyRightPanel({
     return () => window.clearTimeout(timer);
   }, [rebuilding, parsed, toast]);
 
+  if (stage === 3) {
+    return (
+      <FullTextProgressPanel
+        {...panel}
+        project={project}
+        state={state}
+        update={update}
+      />
+    );
+  }
   let status = "Ready to mark complete.";
   if (state.done[stage]) {
     status = "Stage complete.";
@@ -345,50 +443,50 @@ export function StudyRightPanel({
     status = blocker;
   }
   const next = stage + 1 < stages.length ? stage + 1 : null;
-  return (
-    <Panel
-      className="study-panel study-panel--right"
-      footer={
-        <div className="study-panel__actions">
-          {next === null ? (
-            <Button
-              leadingIcon={<Glyph icon={DashboardSquare01Icon} />}
-              onClick={() => go("/dashboard")}
-            >
-              Back to projects
-            </Button>
-          ) : (
-            <Button
-              onClick={() => {
-                if (!blocker) {
-                  update((s) => setDone(s, stage, true));
-                }
-                go(projectPath(project, stages[next][2]));
-              }}
-              trailingIcon={<Glyph icon={ArrowRight01Icon} />}
-            >
-              Continue to {stages[next][0]}
-            </Button>
-          )}
-          {stage === 0 ? (
-            <Button
-              disabled={rebuilding || parsed === 0}
-              leadingIcon={<Glyph icon={RefreshIcon} />}
-              onClick={() => setRebuilding(true)}
-              variant="ghost"
-            >
-              {rebuilding ? "Rebuilding…" : "Rebuild study summary"}
-            </Button>
-          ) : null}
-        </div>
-      }
-      onOpenChange={panel.onOpenChange}
-      open={panel.open}
-      progress={{ label: stages[stage][0], value: stageProgress(state, stage) }}
-      title={RIGHT_TITLES[stage]}
-      toggleSide="left"
-      variant="workspace"
-    >
+  const actions = (
+    <div className="study-panel__actions">
+      {next === null ? (
+        <Button
+          leadingIcon={<Glyph icon={DashboardSquare01Icon} />}
+          onClick={() => go("/dashboard")}
+        >
+          Back to projects
+        </Button>
+      ) : (
+        <Button
+          disabled={stage === 0 && Boolean(blocker)}
+          onClick={() => {
+            if (stage === 0) {
+              setProcessingOpen(true);
+              return;
+            }
+            if (!blocker) {
+              update((s) => setDone(s, stage, true));
+            }
+            go(projectPath(project, stages[next][2]));
+          }}
+          trailingIcon={<Glyph icon={ArrowRight01Icon} />}
+        >
+          {stage === 0
+            ? "Continue to Findings"
+            : `Continue to ${stages[next][0]}`}
+        </Button>
+      )}
+      {stage === 0 ? (
+        <Button
+          disabled={rebuilding || parsed === 0}
+          leadingIcon={<Glyph icon={RefreshIcon} />}
+          onClick={() => setRebuilding(true)}
+          variant="ghost"
+        >
+          {rebuilding ? "Rebuilding…" : "Rebuild study summary"}
+        </Button>
+      ) : null}
+    </div>
+  );
+  const summary = (
+    <>
+      {" "}
       <dl className="study-summary">
         {summaryRows(state, stage).map(([label, value]) => (
           <div className="study-summary__row" key={label}>
@@ -400,6 +498,36 @@ export function StudyRightPanel({
       <Text className="study-summary__status" variant="small">
         {status}
       </Text>
-    </Panel>
+    </>
+  );
+  return (
+    <>
+      <Panel
+        className="study-panel study-panel--right"
+        footer={actions}
+        onOpenChange={panel.onOpenChange}
+        open={panel.open}
+        progress={{
+          label: stages[stage][0],
+          value: stageProgress(state, stage),
+        }}
+        title={RIGHT_TITLES[stage]}
+        toggleSide="left"
+        variant="workspace"
+      >
+        {summary}
+      </Panel>
+      {stage === 0 && next !== null ? (
+        <IngestionProcessingDialog
+          onContinue={() => {
+            update((s) => setDone(s, stage, true));
+            setProcessingOpen(false);
+            go(projectPath(project, stages[next][2]));
+          }}
+          onOpenChange={setProcessingOpen}
+          open={processingOpen}
+        />
+      ) : null}
+    </>
   );
 }

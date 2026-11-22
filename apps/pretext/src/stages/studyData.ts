@@ -1,3 +1,4 @@
+import { raEvidence } from "./raEvidence";
 /** Example data for the Pretext demo study. No backend: everything is seeded here. */
 
 export const assets = [
@@ -6,6 +7,8 @@ export const assets = [
   "Bliss Synergy Maps for LMX-318 Plus Fulvestrant in ER-Positive Cell Lines",
   "Induction of Apoptosis After 48-Hour Treatment",
   "Inhibition of AKT and S6 Phosphorylation 2 Hours After LMX-318",
+  "Representative Western Blots of AKT Pathway Inhibition",
+  "Time Course of LMX-318 Target Engagement",
   "Cell Line Panel and Molecular Characteristics All cell lines (N = 8)",
   "Single-Agent Potency of LMX-318 (72-Hour Cell Viability) All cell lines (N = 8); n = 3 independent experiments per line",
   "Combination of LMX-318 With Fulvestrant in ER-Positive Cell Lines ER-positive cell lines (N = 4); n = 3 independent experiments per line",
@@ -14,7 +17,7 @@ export const assets = [
 ];
 
 export const assetLabel = (i: number) =>
-  i < 5 ? `Figure ${i + 1}` : `Table ${i - 4}`;
+  i < 7 ? `Figure ${i + 1}` : `Table ${i - 6}`;
 
 /* ---------- Stage 1 · Data Ingestion ---------- */
 
@@ -72,7 +75,7 @@ const prefix = (project: string) => project.replace(/[^A-Za-z0-9]/g, "");
 export const seedFiles = (project: string): StudyFile[] => [
   {
     category: "results",
-    detail: "Parsed 5 tables, 5 figures",
+    detail: "Parsed 5 tables, 7 figures",
     id: "seed-results",
     name: `${prefix(project)}-IV-001_Mock_Results_Tables.docx`,
     progress: 100,
@@ -98,6 +101,7 @@ export const formatSize = (bytes: number) =>
 /* ---------- Stage 2 · Results & Findings ---------- */
 
 export interface ResultRow {
+  category: ResultCategory;
   finding: string;
   id: string;
   /** A parsing problem the reviewer has to settle. */
@@ -107,13 +111,31 @@ export interface ResultRow {
   title: string;
 }
 
+export type ResultCategory =
+  | "cell-lines"
+  | "viability"
+  | "pharmacodynamics"
+  | (typeof raEvidence)[number]["category"];
+
+export const resultCategoryLabels: Record<ResultCategory, string> = {
+  adverse: "Adverse Effects",
+  baseline: "Baseline Patient and Disease Characteristics",
+  "cell-lines": "Cell Line Characteristics",
+  cost: "Cost Analysis",
+  efficacy: "Treatment Efficacy and Outcomes",
+  pharmacodynamics: "Pharmacodynamics and Mechanism",
+  viability: "In Vitro Viability and Efficacy",
+};
+
 const findings = [
   "LMX-318 reduced viability in all eight lines, steepest in PIK3CA-mutant lines.",
   "PIK3CA-mutant lines were 6–9× more sensitive (median IC50 41 nM vs 310 nM).",
   "Combination with fulvestrant was synergistic in 3 of 4 ER-positive lines.",
   "Annexin V–positive cells rose 2.8× after 48 h at 100 nM.",
   "pAKT and pS6 fell by more than 80% within 2 h at 100 nM.",
-  "Eight lines: four ER-positive, five PIK3CA-mutant, three wild-type.",
+  "Western blots confirmed rapid suppression of AKT pathway signalling.",
+  "Target engagement was sustained from 2 to 24 hours after treatment.",
+  "Eight lines: four ER-positive, four PIK3CA-mutant, four wild-type.",
   "IC50 ranged from 28 nM (MCF-7) to 455 nM (MDA-MB-231).",
   "Bliss excess above 10 in MCF-7, T47D and CAMA-1; additive in ZR-75-1.",
   "Apoptosis induction was absent in wild-type MDA-MB-231.",
@@ -122,19 +144,46 @@ const findings = [
 
 const issues: Record<number, string> = {
   1: "Axis units are missing from the parsed figure. Confirm IC50 is reported in nM.",
-  7: "N = 4 here, but the protocol synopsis lists 5 ER-positive lines.",
-  9: "Two cells were merged during parsing. Check the 30 nM column against the source.",
+  9: "N = 4 here, but the protocol synopsis lists 5 ER-positive lines.",
+  11: "Two cells were merged during parsing. Check the 30 nM column against the source.",
 };
 
+const resultCategories: ResultCategory[] = [
+  "viability",
+  "viability",
+  "viability",
+  "pharmacodynamics",
+  "pharmacodynamics",
+  "pharmacodynamics",
+  "pharmacodynamics",
+  "cell-lines",
+  "viability",
+  "viability",
+  "pharmacodynamics",
+  "pharmacodynamics",
+];
+
 export const resultRows: ResultRow[] = assets.map((title, i) => ({
+  category: resultCategories[i],
   finding: findings[i],
   id: `result-${i}`,
   issue: issues[i],
-  kind: i < 5 ? "figure" : "table",
+  kind: i < 7 ? "figure" : "table",
   label: assetLabel(i),
   title,
 }));
 
+export const raResults: ResultRow[] = raEvidence.map((item) => ({
+  category: item.category,
+  finding: item.text,
+  id: `ra-${item.table}`,
+  kind: "table",
+  label: `Table ${item.table}`,
+  title: item.title,
+}));
+export const resultById = new Map(
+  [...resultRows, ...raResults].map((row) => [row.id, row])
+);
 /* ---------- Stage 3 · Evidence Screening ---------- */
 
 export type PaperStatus =
@@ -152,11 +201,12 @@ export interface Paper {
   authors: string;
   id: string;
   journal: string;
+  manual?: boolean;
   /** Relevance to the key findings, 0-1. */
   score: number;
   status: PaperStatus;
   title: string;
-  year: number;
+  year: number | null;
 }
 
 export const papers: Paper[] = [
@@ -267,33 +317,42 @@ export const papers: Paper[] = [
 ];
 
 /** Passages shown in the reader for any shortlisted paper. */
-export const readerSections = (paper: Paper) => [
-  {
-    heading: "Abstract",
-    id: `${paper.id}-abstract`,
-    text: paper.abstract,
-  },
-  {
-    heading: "1. Introduction",
-    id: `${paper.id}-intro`,
-    text: "Activating mutations in PIK3CA occur in roughly 40% of hormone receptor–positive breast cancers and are associated with resistance to endocrine therapy. Selective inhibition of the p110α isoform offers a way to target the mutant pathway while limiting the toxicity of pan-PI3K agents.",
-  },
-  {
-    heading: "2. Materials and Methods",
-    id: `${paper.id}-methods`,
-    text: "Cell lines were profiled for PIK3CA, PTEN and ESR1 status. Viability was measured after 72 hours of continuous exposure, and phosphorylation of AKT (S473) and S6 (S235/236) was quantified by immunoblot two hours after treatment.",
-  },
-  {
-    heading: "3. Results",
-    id: `${paper.id}-results`,
-    text: "Lines carrying helical or kinase-domain PIK3CA mutations were markedly more sensitive than wild-type lines. In ER-positive models, adding fulvestrant produced synergy that exceeded the Bliss independence model at clinically achievable concentrations.",
-  },
-  {
-    heading: "4. Discussion",
-    id: `${paper.id}-discussion`,
-    text: "These data support stratifying patients by PIK3CA status and combining PI3Kα inhibition with endocrine therapy, while noting that adaptive ER signalling may limit single-agent activity.",
-  },
-];
+export const readerSections = (paper: Paper) =>
+  paper.manual
+    ? [
+        {
+          heading: "Article text",
+          id: `${paper.id}-article`,
+          text: paper.abstract || "No article text provided.",
+        },
+      ]
+    : [
+        {
+          heading: "Abstract",
+          id: `${paper.id}-abstract`,
+          text: paper.abstract,
+        },
+        {
+          heading: "1. Introduction",
+          id: `${paper.id}-intro`,
+          text: "Activating mutations in PIK3CA occur in roughly 40% of hormone receptor–positive breast cancers and are associated with resistance to endocrine therapy. Selective inhibition of the p110α isoform offers a way to target the mutant pathway while limiting the toxicity of pan-PI3K agents.",
+        },
+        {
+          heading: "2. Materials and Methods",
+          id: `${paper.id}-methods`,
+          text: "Cell lines were profiled for PIK3CA, PTEN and ESR1 status. Viability was measured after 72 hours of continuous exposure, and phosphorylation of AKT (S473) and S6 (S235/236) was quantified by immunoblot two hours after treatment.",
+        },
+        {
+          heading: "3. Results",
+          id: `${paper.id}-results`,
+          text: "Lines carrying helical or kinase-domain PIK3CA mutations were markedly more sensitive than wild-type lines. In ER-positive models, adding fulvestrant produced synergy that exceeded the Bliss independence model at clinically achievable concentrations.",
+        },
+        {
+          heading: "4. Discussion",
+          id: `${paper.id}-discussion`,
+          text: "These data support stratifying patients by PIK3CA status and combining PI3Kα inhibition with endocrine therapy, while noting that adaptive ER signalling may limit single-agent activity.",
+        },
+      ];
 
 /** Key findings that evidence can be linked to (from Results & Findings). */
 export const keyFindings = [

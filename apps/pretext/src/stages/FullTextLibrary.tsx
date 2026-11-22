@@ -1,0 +1,197 @@
+import FileValidationIcon from "@hugeicons-pro/core-stroke-sharp/FileValidationIcon";
+import Link01Icon from "@hugeicons-pro/core-stroke-sharp/Link01Icon";
+import StarIcon from "@hugeicons-pro/core-stroke-sharp/StarIcon";
+import { useState } from "react";
+import { Button } from "../kit/Button";
+import { ListItem } from "../kit/ListItem";
+import { Panel } from "../kit/Panel";
+import { Tabs } from "../kit/Tabs";
+import { Tag } from "../kit/Tag";
+import { Text } from "../kit/Text";
+import { AddReviewPaper } from "./AddReviewPaper";
+import { Glyph } from "./Glyph";
+import { PaperFavourite } from "./PaperFavourite";
+import { hasArticleText } from "./paperReview";
+import {
+  approvedFindings,
+  fullTextReviewStatus,
+  reviewPapers,
+  type StudyState,
+  type UpdateStudy,
+} from "./useStudy";
+
+export interface ReviewItem {
+  id: string;
+  tab: "papers" | "findings";
+}
+
+export function FullTextLibrary({
+  state,
+  update,
+  item,
+  onItem,
+  open,
+  onOpenChange,
+}: {
+  state: StudyState;
+  update: UpdateStudy;
+  item: ReviewItem;
+  onItem: (item: ReviewItem) => void;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const [fullText, setFullText] = useState(false);
+  const [linked, setLinked] = useState(false);
+  const [favourites, setFavourites] = useState(false);
+  const papers = reviewPapers(state);
+  const findings = approvedFindings(state);
+  const visible = papers.filter(
+    (p) =>
+      (!fullText || hasArticleText(p, state)) &&
+      (!linked || state.links.some((link) => link.paperId === p.id)) &&
+      (!favourites || state.favouritePapers.includes(p.id))
+  );
+  const selectedPaper = papers.find((p) => p.id === item.id) ?? papers[0];
+  const selectedFinding = findings.find((f) => f.id === item.id) ?? findings[0];
+  return (
+    <Panel
+      className="study-panel study-panel--left"
+      onOpenChange={onOpenChange}
+      open={open}
+      title="Full text review"
+      toggleSide="right"
+    >
+      <Tabs
+        aria-label="Review library"
+        onValueChange={(value) =>
+          onItem({ id: "", tab: value === "findings" ? "findings" : "papers" })
+        }
+        tabs={[
+          {
+            label: `Papers (${papers.length})`,
+            panel: (
+              <div className="full-text__library">
+                <AddReviewPaper
+                  onAdded={(id) => {
+                    setFullText(false);
+                    setLinked(false);
+                    setFavourites(false);
+                    onItem({ id, tab: "papers" });
+                  }}
+                  state={state}
+                  update={update}
+                />
+                <fieldset
+                  aria-label="Filter papers"
+                  className="full-text__filters"
+                >
+                  {[
+                    {
+                      icon: FileValidationIcon,
+                      label: "Full text",
+                      pressed: fullText,
+                      setPressed: setFullText,
+                    },
+                    {
+                      icon: Link01Icon,
+                      label: "Linked",
+                      pressed: linked,
+                      setPressed: setLinked,
+                    },
+                    {
+                      icon: StarIcon,
+                      label: "Favourites",
+                      pressed: favourites,
+                      setPressed: setFavourites,
+                    },
+                  ].map(({ label, icon, pressed, setPressed }) => (
+                    <Button
+                      aria-pressed={pressed}
+                      key={label}
+                      leadingIcon={<Glyph icon={icon} />}
+                      onClick={() => setPressed((previous) => !previous)}
+                      variant={pressed ? "primary" : "ghost"}
+                    >
+                      {label}
+                    </Button>
+                  ))}
+                </fieldset>
+                {visible.length ? (
+                  <ul className="full-text__items">
+                    {visible.map((p) => (
+                      <li
+                        aria-current={selectedPaper?.id === p.id || undefined}
+                        className="full-text__paper"
+                        key={p.id}
+                      >
+                        <ListItem
+                          icon={null}
+                          label={p.title}
+                          onSelect={() => onItem({ id: p.id, tab: "papers" })}
+                        >
+                          {p.manual
+                            ? "Added directly"
+                            : [p.authors, p.journal, p.year]
+                                .filter(Boolean)
+                                .join(" · ")}
+                        </ListItem>
+                        <PaperFavourite
+                          label={`Favourite ${p.title}`}
+                          paperId={p.id}
+                          pressed={state.favouritePapers.includes(p.id)}
+                          update={update}
+                        />
+                        <Tag variant={fullTextReviewStatus(state, p)} />
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <Text variant="small">
+                    {papers.length
+                      ? "No papers match these filters."
+                      : "No shortlisted papers yet."}
+                  </Text>
+                )}
+              </div>
+            ),
+            value: "papers",
+          },
+          {
+            label: `Findings (${findings.length})`,
+            panel: (
+              <div className="full-text__library">
+                {findings.length ? (
+                  <ul className="full-text__items">
+                    {findings.map((f) => (
+                      <li
+                        aria-current={selectedFinding?.id === f.id || undefined}
+                        key={f.id}
+                      >
+                        <ListItem
+                          icon={null}
+                          label={f.label}
+                          onSelect={() => onItem({ id: f.id, tab: "findings" })}
+                        >
+                          Linked passages:{" "}
+                          {
+                            state.links.filter(
+                              (link) => link.findingId === f.id
+                            ).length
+                          }
+                        </ListItem>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <Text variant="small">No approved findings yet.</Text>
+                )}
+              </div>
+            ),
+            value: "findings",
+          },
+        ]}
+        value={item.tab}
+      />
+    </Panel>
+  );
+}

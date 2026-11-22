@@ -2,10 +2,11 @@ import Cancel01Icon from "@hugeicons-pro/core-stroke-sharp/Cancel01Icon";
 import Delete02Icon from "@hugeicons-pro/core-stroke-sharp/Delete02Icon";
 import FolderCloudIcon from "@hugeicons-pro/core-stroke-sharp/FolderCloudIcon";
 import RefreshIcon from "@hugeicons-pro/core-stroke-sharp/RefreshIcon";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Badge } from "../kit/Badge";
 import { Button } from "../kit/Button";
 import { Card } from "../kit/Card";
+import { Checkbox } from "../kit/Checkbox";
 import { Dialog } from "../kit/Dialog";
 import { Progress } from "../kit/Progress";
 import { Text } from "../kit/Text";
@@ -21,6 +22,7 @@ import {
 } from "./studyData";
 import { type StudyState, type UpdateStudy, uploading } from "./useStudy";
 import "./IngestionStage.css";
+import { Label } from "../kit/Label";
 
 const MAX_BYTES = 50 * 1_048_576;
 const TICK_MS = 280;
@@ -73,15 +75,24 @@ function useUploadSimulation(state: StudyState, update: UpdateStudy) {
 
 function FileRowView({
   file,
+  selected,
+  onSelectedChange,
   onRemove,
   onRetry,
 }: {
   file: StudyFile;
+  selected: boolean;
+  onSelectedChange: (selected: boolean) => void;
   onRemove: () => void;
   onRetry: () => void;
 }) {
   return (
     <li className="ingestion__file">
+      <Checkbox
+        aria-label={`Select ${file.name}`}
+        checked={selected}
+        onCheckedChange={onSelectedChange}
+      />
       <div className="ingestion__file-text">
         <strong className="ingestion__file-name">{file.name}</strong>
         <small className="ingestion__file-detail">
@@ -96,23 +107,15 @@ function FileRowView({
         ) : null}
       </div>
       <div className="ingestion__file-actions">
-        {file.status === "error" ? (
-          <>
-            <Badge variant="error">Failed</Badge>
-            {file.size > MAX_BYTES ? null : (
-              <Button
-                aria-label={`Retry ${file.name}`}
-                leadingIcon={<Glyph icon={RefreshIcon} />}
-                onClick={onRetry}
-                variant="no-border"
-              >
-                Retry
-              </Button>
-            )}
-          </>
-        ) : null}
-        {file.status === "parsed" ? (
-          <Badge variant="success">Parsed</Badge>
+        {file.status === "error" && file.size <= MAX_BYTES ? (
+          <Button
+            aria-label={`Retry ${file.name}`}
+            leadingIcon={<Glyph icon={RefreshIcon} />}
+            onClick={onRetry}
+            variant="no-border"
+          >
+            Retry
+          </Button>
         ) : null}
         <Button
           aria-label={`Remove ${file.name}`}
@@ -135,13 +138,7 @@ function SectionCard({
   update: UpdateStudy;
 }) {
   const { toast } = useToast();
-  const provided = files.some((f) => f.status === "parsed");
-  let badge = <Badge variant="optional" />;
-  if (provided) {
-    badge = <Badge variant="provided" />;
-  } else if (section.required) {
-    badge = <Badge variant="warning">Required</Badge>;
-  }
+  const [selected, setSelected] = useState<string[]>([]);
   const add = (chosen: File[]) => {
     update((s) => ({
       ...s,
@@ -178,6 +175,18 @@ function SectionCard({
           : f
       ),
     }));
+  const selectedFiles = files.filter((file) => selected.includes(file.id));
+  const deleteSelected = () => {
+    const ids = new Set(selectedFiles.map((file) => file.id));
+    update((s) => ({
+      ...s,
+      files: s.files.filter((file) => !ids.has(file.id)),
+    }));
+    setSelected([]);
+    toast(
+      `Removed ${selectedFiles.length} ${selectedFiles.length === 1 ? "file" : "files"}.`
+    );
+  };
   return (
     <Card
       className="ingestion__section"
@@ -191,6 +200,14 @@ function SectionCard({
                   key={f.id}
                   onRemove={() => remove(f)}
                   onRetry={() => retry(f)}
+                  onSelectedChange={(checked) =>
+                    setSelected((current) =>
+                      checked
+                        ? [...new Set([...current, f.id])]
+                        : current.filter((id) => id !== f.id)
+                    )
+                  }
+                  selected={selected.includes(f.id)}
                 />
               ))}
             </ul>
@@ -201,7 +218,6 @@ function SectionCard({
           )}
           <Upload
             accept={ACCEPT}
-            hint="DOCX, RTF, text-only PDF or images · up to 50 MB"
             label={`Upload files to ${section.title}`}
             multiple
             onFilesSelected={add}
@@ -209,6 +225,7 @@ function SectionCard({
           >
             Click to upload or drag and drop
           </Upload>
+          <Label>DOCX, RTF, text-only PDF or images · up to 50 MB</Label>
           <div className="ingestion__section-actions">
             <Button
               leadingIcon={<Glyph icon={FolderCloudIcon} />}
@@ -228,6 +245,15 @@ function SectionCard({
             >
               Import from SharePoint
             </Button>
+            {selectedFiles.length ? (
+              <Button
+                leadingIcon={<Glyph icon={Delete02Icon} />}
+                onClick={deleteSelected}
+                variant="no-border-danger"
+              >
+                Delete selected ({selectedFiles.length})
+              </Button>
+            ) : null}
             {files.length > 1 ? (
               <Dialog
                 confirmLabel="Remove all"
@@ -253,12 +279,7 @@ function SectionCard({
           </div>
         </div>
       }
-      title={
-        <span className="ingestion__section-title">
-          <span>{section.title}</span>
-          {badge}
-        </span>
-      }
+      title={section.title}
     >
       {section.copy}
     </Card>
@@ -297,8 +318,8 @@ export function IngestionStage({
         </div>
       </header>
       {state.done[0] ? (
-        <Card title="Current stage complete" variant="border-left-primary">
-          Every required document is in. Pretext found 5 tables and 5 figures;
+        <Card title="Current stage complete">
+          Every required document is in. Pretext found 5 tables and 7 figures;
           review them in Results &amp; Findings. You can still add files here.
         </Card>
       ) : null}
@@ -312,15 +333,21 @@ export function IngestionStage({
           />
         ))}
       </div>
-      <Textarea
-        description="Anything the parser or the drafting assistant should know about this study."
-        label="Additional instructions"
-        onValueChange={(notes) => update((s) => ({ ...s, notes }))}
-        placeholder="e.g. Report IC50 values in nM throughout."
-        rows={3}
-        showLabel
-        value={state.notes}
-      />
+      <Card title="Additional Instruction">
+        <Text>
+          Provide any other context, instructions, or guidance that should be
+          relied on for this manuscript.
+        </Text>
+        <Textarea
+          description="Anything the parser or the drafting assistant should know about this study."
+          label="Additional instructions"
+          onValueChange={(notes) => update((s) => ({ ...s, notes }))}
+          placeholder="e.g. Report IC50 values in nM throughout."
+          rows={3}
+          showLabel
+          value={state.notes}
+        />
+      </Card>
     </div>
   );
 }

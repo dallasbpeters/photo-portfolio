@@ -1,15 +1,15 @@
 /* Dialog, from the brand kit ("Dialog · Dialog"). */
 .dialog {
-  --dialog-background: var(--kit-hqrhrk, #f2f2f0);
-  --dialog-color: var(--kit-18u0jwu, #030503);
+  --dialog-background: var(--color-surface);
+  --dialog-color: var(--color-ink);
   --dialog-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --dialog-font-size: 16px;
   --dialog-font-weight: 500;
   --dialog-line-height: 1.25;
   --dialog-padding: 24px 24px;
   --dialog-radius: 8px;
-  --dialog-border: none;
-  --dialog-shadow: 0 12px 32px color-mix(in srgb, #000 20%, transparent);
+  --dialog-border: 1px solid var(--color-border);
+  --dialog-shadow: 0 12px 32px oklch(0% 0 0 / 0.5);
   --dialog-focus-ring-color: currentColor;
   --dialog-focus-ring-width: 2px;
 
@@ -39,6 +39,37 @@
     scale 150ms ease;
 }
 
+.dialog[role="dialog"] {
+  border: var(--dialog-border);
+  box-shadow: var(--dialog-shadow);
+}
+
+.dialog__close {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: oklch(50.4916% 0.024386 261.699);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+}
+
+.dialog__close:hover {
+  color: var(--dialog-color);
+  background: color-mix(in oklch, currentColor 7%, transparent);
+}
+
+.dialog__close:focus-visible {
+  outline: var(--dialog-focus-ring-width) solid var(--dialog-focus-ring-color);
+  outline-offset: 2px;
+}
+
 .dialog[data-starting-style],
 .dialog[data-ending-style] {
   opacity: 0;
@@ -54,12 +85,13 @@
   position: fixed;
   inset: 0;
   z-index: 49;
+  background: color-mix(in oklch, var(--color-ink) 64%, transparent);
 }
 
 .dialog__title {
   margin: 0;
   font: inherit;
-  font-weight: 600;
+  font-weight: bolder;
 }
 
 .dialog__body {
@@ -74,6 +106,14 @@
   display: flex;
   gap: 8px;
   justify-content: end;
+}
+
+.dialog__footer {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 8px;
+  place-content: end;
+  min-width: 0;
 }
 
 .dialog__action {

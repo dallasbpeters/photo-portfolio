@@ -1,7 +1,7 @@
 /* Tooltip family, from the brand-kit doc (Tooltip · Primary). */
 .tooltip {
-  --tooltip-background: #000001;
-  --tooltip-color: #f8f9f9;
+  --tooltip-background: oklch(3.0377% 0.021049 264.052);
+  --tooltip-color: oklch(98.1359% 0.001064 197.139);
   --tooltip-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --tooltip-font-size: 14px;
   --tooltip-font-weight: 500;
@@ -26,7 +26,7 @@
 }
 
 .tooltip--primary {
-  --tooltip-background: #000001;
+  --tooltip-background: oklch(3.0377% 0.021049 264.052);
 }
 
 /* The live popup: a short fade, skipped when motion is reduced. */

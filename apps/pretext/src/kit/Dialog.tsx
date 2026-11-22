@@ -1,5 +1,7 @@
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
+import Cancel01Icon from "@hugeicons-pro/core-stroke-sharp/Cancel01Icon";
 import type { ReactElement, ReactNode } from "react";
+import { Glyph } from "../stages/Glyph";
 import "./Dialog.css";
 
 export const DIALOG_VARIANTS = ["default"] as const;
@@ -13,6 +15,8 @@ export interface DialogProps {
   confirmLabel?: string;
   defaultOpen?: boolean;
   description?: ReactNode;
+  /** Custom footer content. Replaces the default Cancel / Confirm row. */
+  footer?: ReactNode;
   onCancel?: () => void;
   /** Called on Confirm. The dialog closes afterwards. */
   onConfirm?: () => void;
@@ -20,6 +24,8 @@ export interface DialogProps {
   open?: boolean;
   /** Set false to hide the Cancel / Confirm row. */
   showActions?: boolean;
+  /** Adds an icon close control in the top-right corner. */
+  showCloseButton?: boolean;
   title: ReactNode;
   /** Element that opens the dialog, e.g. <Button>Delete</Button>. */
   trigger?: ReactElement;
@@ -34,11 +40,13 @@ export function Dialog({
   confirmLabel = "Confirm",
   defaultOpen,
   description,
+  footer,
   onCancel,
   onConfirm,
   onOpenChange,
   open,
   showActions = true,
+  showCloseButton = false,
   title,
   trigger,
   variant = "default",
@@ -57,6 +65,14 @@ export function Dialog({
       <BaseDialog.Portal>
         <BaseDialog.Backdrop className="dialog__backdrop" />
         <BaseDialog.Popup className={classes.filter(Boolean).join(" ")}>
+          {showCloseButton ? (
+            <BaseDialog.Close
+              aria-label="Close dialog"
+              className="dialog__close"
+            >
+              <Glyph icon={Cancel01Icon} />
+            </BaseDialog.Close>
+          ) : null}
           <BaseDialog.Title className="dialog__title">{title}</BaseDialog.Title>
           {description ? (
             <BaseDialog.Description className="dialog__body">
@@ -64,7 +80,8 @@ export function Dialog({
             </BaseDialog.Description>
           ) : null}
           {children ? <div className="dialog__content">{children}</div> : null}
-          {showActions ? (
+          {footer ? <div className="dialog__footer">{footer}</div> : null}
+          {!footer && showActions ? (
             <div className="dialog__actions">
               <BaseDialog.Close className="dialog__action" onClick={onCancel}>
                 {cancelLabel}

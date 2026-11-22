@@ -1,24 +1,24 @@
 /* Checkbox, from the brand kit ("Checkbox · Primary" is the base). */
 .checkbox {
   --checkbox-background: transparent;
-  --checkbox-color: var(--kit-18u0jwu, #030503);
+  --checkbox-color: var(--color-ink);
   --checkbox-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --checkbox-font-size: 14px;
   --checkbox-font-weight: 500;
   --checkbox-line-height: 1.25;
-  --checkbox-padding: 0px 0px;
-  --checkbox-radius: 0px;
+  --checkbox-padding: 0 0;
+  --checkbox-radius: 0;
   --checkbox-border: none;
   --checkbox-border-top-width: 1px;
   --checkbox-border-left-width: 1px;
   --checkbox-border-right-width: 1px;
   --checkbox-border-bottom-width: 1px;
   --checkbox-shadow: none;
-  --checkbox-accent: var(--kit-hnp52d, #1e44ca);
+  --checkbox-accent: var(--color-primary);
   --checkbox-check-size: 17px;
-  --checkbox-focus-color: var(--kit-hnp52d, #1e44ca);
-  --checkbox-focus-ring-color: var(--kit-hnp52d, #1e44ca);
-  --checkbox-focus-ring-width: 0px;
+  --checkbox-focus-color: var(--color-primary);
+  --checkbox-focus-ring-color: var(--color-primary);
+  --checkbox-focus-ring-width: 0;
 
   box-sizing: border-box;
   display: inline-flex;

@@ -54,7 +54,7 @@
 .dashboard__count {
   font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
-  color: #4c544e;
+  color: oklch(43.6758% 0.014073 153.318);
 }
 
 .dashboard__empty {

@@ -13,12 +13,10 @@ import { go, type Project } from "../navigation";
 import { AppIcon, MenuLabel } from "./AppIcon";
 import "./AppHeader.css";
 
-export const USER_NAME = "Avery Reviewer";
-const USER_INITIALS = "AR";
-const AVATAR_SRC = "/brand/workspace-avatar.jpg";
+const whitespace = /\s+/;
 
 function accountItems(onSignOut: () => void): MenuItem[] {
-  const items: MenuItem[] = [
+  return [
     {
       id: "projects",
       label: <MenuLabel icon={FolderOpenIcon}>Your Projects</MenuLabel>,
@@ -34,20 +32,17 @@ function accountItems(onSignOut: () => void): MenuItem[] {
       label: <MenuLabel icon={ComponentIcon}>Component kit</MenuLabel>,
       onSelect: () => go("/kit"),
     },
-  ];
-  if (import.meta.env.DEV) {
-    items.push({
+    {
       id: "dev",
       label: <MenuLabel icon={CommandIcon}>Developer tools</MenuLabel>,
       onSelect: () => activateDevMode(),
-    });
-  }
-  items.push({
-    id: "sign-out",
-    label: <MenuLabel icon={Logout01Icon}>Sign out</MenuLabel>,
-    onSelect: onSignOut,
-  });
-  return items;
+    },
+    {
+      id: "sign-out",
+      label: <MenuLabel icon={Logout01Icon}>Sign out</MenuLabel>,
+      onSelect: onSignOut,
+    },
+  ];
 }
 
 /**
@@ -60,15 +55,15 @@ export function AppHeader({
   area,
   onSignOut,
   project,
-  signedIn,
+  user,
 }: {
   area: string;
   onSignOut: () => void;
   /** The open project, named beside the logo with its manuscript type. */
   project?: Project;
-  signedIn: boolean;
+  user?: { name: string; image?: string | null };
 }) {
-  const links: NavbarLink[] = signedIn
+  const links: NavbarLink[] = user
     ? [
         {
           current: area === "dashboard",
@@ -82,7 +77,7 @@ export function AppHeader({
     <header className="app-header">
       <Navbar
         actions={
-          signedIn ? (
+          user ? (
             <>
               {/* Rendered here rather than through Navbar's onManualClick so
                   it sits before the account control, not after it. */}
@@ -100,16 +95,21 @@ export function AppHeader({
                 <span className="app-header__manual-label">User Manual</span>
               </button>
               <Menu
-                aria-label={`Account menu for ${USER_NAME}`}
+                aria-label={`Account menu for ${user.name}`}
                 className="app-header__account"
                 items={accountItems(onSignOut)}
               >
-                <span className="app-header__user">{USER_NAME}</span>
+                <span className="app-header__user">{user.name}</span>
                 <Avatar
-                  alt={USER_NAME}
+                  alt={user.name}
                   className="app-header__avatar"
-                  initials={USER_INITIALS}
-                  src={AVATAR_SRC}
+                  initials={user.name
+                    .trim()
+                    .split(whitespace)
+                    .slice(0, 2)
+                    .map((part) => part[0])
+                    .join("")}
+                  src={user.image ?? undefined}
                 />
               </Menu>
             </>
@@ -130,7 +130,7 @@ export function AppHeader({
           ) : null
         }
         brand={<BrandLogo dark />}
-        brandHref={signedIn ? "#/dashboard" : "#/login"}
+        brandHref={user ? "#/dashboard" : "#/login"}
         links={links}
       />
     </header>

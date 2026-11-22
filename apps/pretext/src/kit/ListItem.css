@@ -1,13 +1,13 @@
 /* List item, from the brand kit ("group · List Item"). */
 .list-item {
-  --list-item-color: var(--kit-18u0jwu, #030503);
+  --list-item-color: var(--color-ink);
   --list-item-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --list-item-font-size: 14px;
   --list-item-font-weight: 400;
   --list-item-line-height: 1.25;
-  --list-item-label-color: var(--kit-hnp52d, #1e44ca);
+  --list-item-label-color: var(--color-primary);
   --list-item-label-icon-size: 17px;
-  --list-item-text-color: var(--kit-13autsx, #3a3f39);
+  --list-item-text-color: var(--color-muted-ink);
   --list-item-divider: none;
   --list-item-focus-ring-color: currentColor;
   --list-item-focus-ring-width: 2px;

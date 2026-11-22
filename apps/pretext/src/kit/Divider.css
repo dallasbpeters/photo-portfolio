@@ -4,13 +4,10 @@
  * drawn as a 1px block of that colour.
  */
 .divider {
-  --divider-background: var(
-    --kit-b71e03ee-dca0-448c-804e-7eb0e3e2a769,
-    #c9c9c4
-  );
-  --divider-color: var(--kit-b71e03ee-dca0-448c-804e-7eb0e3e2a769, #c9c9c4);
+  --divider-background: var(--color-neutral);
+  --divider-color: var(--color-neutral);
   --divider-thickness: 1px;
-  --divider-radius: 0px;
+  --divider-radius: 0;
 
   box-sizing: border-box;
   flex: none;
@@ -32,8 +29,5 @@
 }
 
 .divider--divider {
-  --divider-background: var(
-    --kit-b71e03ee-dca0-448c-804e-7eb0e3e2a769,
-    #c9c9c4
-  );
+  --divider-background: var(--color-neutral);
 }

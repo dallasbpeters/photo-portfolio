@@ -2,38 +2,38 @@
    The base block carries Primary; .panel--workspace only overrides custom
    properties. */
 .panel {
-  --panel-background: var(--kit-hqrhrk, #f2f2f0);
-  --panel-color: var(--kit-18u0jwu, #030503);
+  --panel-background: var(--color-surface);
+  --panel-color: var(--color-ink);
   --panel-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --panel-font-size: 23px;
   --panel-font-weight: 400;
   --panel-line-height: 1.25;
-  --panel-padding: 0px 1px;
+  --panel-padding: 0 1px;
   --panel-radius: 8px;
-  --panel-border: 1px solid var(--kit-yr89bp, #a8a6a4);
-  --panel-shadow: 0px 0px 0px 2px color-mix(in srgb, #000000 8%, transparent);
+  --panel-border: 1px solid var(--color-border);
+  --panel-shadow: 0 0 0 2px color-mix(in oklch, oklch(0% 0 0) 8%, transparent);
   --panel-header-font-weight: 600;
   --panel-header-padding: 16px 24px;
   --panel-header-align: center;
   --panel-body-padding: 24px 24px;
   --panel-footer-padding: 20px 24px;
-  --panel-footer-direction: row;
-  --panel-slots-gap: 0px;
-  --panel-divider: 1px solid color-mix(in srgb, currentColor 14%, transparent);
-  --panel-toggle-border: 1px solid #c6c5c3;
-  --panel-toggle-shadow: 0px 0px 0px 3px
-    color-mix(in srgb, #000000 7%, transparent);
-  --panel-toggle-hover-background: #efefef;
-  --panel-accent: var(--kit-hnp52d, #1e44ca);
-  --panel-accent-hover: var(--kit-74mwyq, #32a4f5);
-  --panel-on-accent: var(--kit-xoaop8, #fffefc);
-  --panel-track: #acb3ad;
-  --panel-muted: #373b3a;
+  --panel-slots-gap: 0;
+  --panel-divider: 1px solid color-mix(in oklch, currentColor 14%, transparent);
+  --panel-toggle-border: 1px solid oklch(82.3659% 0.002986 84.561);
+  --panel-toggle-shadow: 0 0 0 3px
+    color-mix(in oklch, oklch(0% 0 0) 7%, transparent);
+  --panel-toggle-hover-background: oklch(95.2131% 0 0);
+  --panel-accent: var(--color-primary);
+  --panel-accent-hover: var(--color-info);
+  --panel-on-accent: var(--color-background);
+  --panel-track: oklch(75.9419% 0.011504 149.81);
+  --panel-muted: oklch(34.8133% 0.005695 179.394);
   --panel-focus-ring-color: currentColor;
   --panel-focus-ring-width: 2px;
 
   box-sizing: border-box;
   display: flex;
+  gap: 8px;
   align-items: flex-start;
   width: 100%;
   min-width: 0;
@@ -45,17 +45,15 @@
 }
 
 .panel--workspace {
-  --panel-padding: 0px 0px;
-  --panel-border: 1px solid
-    var(--kit-b71e03ee-dca0-448c-804e-7eb0e3e2a769, #c9c9c4);
+  --panel-padding: 0 0;
+  --panel-border: 1px solid var(--color-neutral);
   --panel-header-padding: 12px 24px;
   --panel-header-align: flex-start;
-  --panel-body-padding: 0px 24px;
+  --panel-body-padding: 0 24px;
   --panel-footer-padding: 16px 24px;
-  --panel-footer-direction: column;
   --panel-slots-gap: 12px;
   --panel-divider: none;
-  --panel-toggle-border: 1px solid var(--kit-yr89bp, #a8a6a4);
+  --panel-toggle-border: 1px solid var(--color-border);
 }
 
 .panel[data-toggle-side="left"] {
@@ -112,7 +110,8 @@
 }
 
 .panel__footer {
-  flex-flow: var(--panel-footer-direction) wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   align-items: stretch;
   padding: var(--panel-footer-padding);
@@ -144,7 +143,7 @@
   line-height: 1;
   color: var(--panel-accent);
   white-space: nowrap;
-  background: #ffffff00;
+  background: transparent;
   border: 2px solid var(--panel-accent);
   border-radius: 8px;
 }
@@ -198,9 +197,16 @@
   font-weight: 500;
 }
 
+.panel__surface .button,
+.panel__action {
+  inline-size: 100%;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
 .panel__action {
   box-sizing: border-box;
-  flex: 1 1 0;
   padding: 12px 16px;
   font-family: inherit;
   font-size: 15px;
@@ -211,8 +217,7 @@
   background: var(--panel-accent);
   border: 1px solid var(--panel-accent);
   border-radius: 8px;
-  box-shadow: 0px 0px 0px 2px
-    color-mix(in srgb, var(--kit-hnp52d, #1e44ca) 48%, transparent);
+  box-shadow: 0 0 0 2px var(--color-primary-ring);
 }
 
 .panel__action:hover {
@@ -232,9 +237,9 @@
   align-items: center;
   justify-content: center;
   padding: 12px;
-  color: var(--kit-18u0jwu, #030503);
+  color: var(--color-ink);
   cursor: pointer;
-  background: #ffffff00;
+  background: transparent;
   border: var(--panel-toggle-border);
   border-radius: 8px;
   box-shadow: var(--panel-toggle-shadow);

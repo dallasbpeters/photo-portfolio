@@ -1,6 +1,6 @@
 .table-projects {
-  --table-projects-background: var(--kit-xoaop8, #faf8f5);
-  --table-projects-color: var(--kit-18u0jwu, #020402);
+  --table-projects-background: var(--color-background);
+  --table-projects-color: var(--color-ink);
   --table-projects-font-family:
     "General Sans", ui-sans-serif, system-ui, sans-serif;
   --table-projects-font-size: 16px;
@@ -8,17 +8,17 @@
   --table-projects-line-height: 1.25;
   --table-projects-padding: 0;
   --table-projects-radius: 8px;
-  --table-projects-border: 1px solid var(--kit-yr89bp, #e3e1de);
+  --table-projects-border: 1px solid var(--color-border);
   --table-projects-border-top-width: 1px;
   --table-projects-border-left-width: 1px;
   --table-projects-border-right-width: 1px;
   --table-projects-border-bottom-width: 1px;
-  --table-projects-shadow: 0px 0px 0px 3px
-    color-mix(in srgb, #000000 7%, transparent);
+  --table-projects-shadow: 0 0 0 3px
+    color-mix(in oklch, oklch(0% 0 0) 7%, transparent);
   --table-projects-focus-ring-color: currentColor;
   --table-projects-focus-ring-width: 2px;
-  --table-projects-head-background: var(--kit-18u0jwu, #020402);
-  --table-projects-head-color: var(--kit-xoaop8, #faf8f5);
+  --table-projects-head-background: var(--color-ink);
+  --table-projects-head-color: var(--color-background);
 
   box-sizing: border-box;
   padding: var(--table-projects-padding);
@@ -56,7 +56,7 @@
   font-weight: 600;
   color: var(
     --table-projects-head-color,
-    color-mix(in srgb, currentColor 65%, transparent)
+    color-mix(in oklch, currentColor 65%, transparent)
   );
 }
 .table-projects thead {
@@ -68,7 +68,7 @@
 }
 .table-projects__stack > small {
   font-size: 0.85em;
-  color: color-mix(in srgb, currentColor 72%, transparent);
+  color: color-mix(in oklch, currentColor 72%, transparent);
 }
 .table-projects__progress {
   display: flex;
@@ -88,10 +88,10 @@
 }
 .table-projects th,
 .table-projects td {
-  border-bottom: 1px solid var(--kit-yr89bp, #e3e1de);
+  border-bottom: 1px solid var(--color-border);
 }
 .table-projects td:nth-child(1) {
-  color: #022732;
+  color: oklch(25.35% 0.045064 222.409);
 }
 .table-projects td:nth-child(4) .table-projects__progress {
   background: transparent;
@@ -99,7 +99,7 @@
 }
 .table-projects td:nth-child(5) {
   font-size: 14px;
-  color: #373b3a;
+  color: oklch(34.8133% 0.005695 179.394);
 }
 .table-projects > tbody > tr:last-child > td {
   border-block-end: 0 !important;
@@ -114,18 +114,18 @@
   width: 100%;
   height: 4px;
   appearance: none;
-  background: #acb3ad;
+  background: oklch(75.9419% 0.011504 149.81);
   border: 0;
 }
 .table-projects__meter::-webkit-meter-bar {
   height: 4px;
-  background: #acb3ad;
+  background: oklch(75.9419% 0.011504 149.81);
   border: 0;
   border-radius: 0;
 }
 .table-projects__meter::-webkit-meter-optimum-value {
-  background: var(--kit-hz1nhj, #00ab8c);
+  background: var(--color-mint);
 }
 .table-projects__meter::-moz-meter-bar {
-  background: var(--kit-hz1nhj, #00ab8c);
+  background: var(--color-mint);
 }

@@ -1,13 +1,13 @@
 /* Text, from the brand kit ("Text · Body" is the base). */
 .text {
   --text-background: transparent;
-  --text-color: var(--kit-l6h2ze, #1b201a);
+  --text-color: var(--color-muted);
   --text-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --text-font-size: 16px;
   --text-font-weight: 500;
   --text-line-height: 1.25;
-  --text-padding: 0px 0px;
-  --text-radius: 0px;
+  --text-padding: 0 0;
+  --text-radius: 0;
   --text-border: none;
   --text-border-top-width: 1px;
   --text-border-left-width: 1px;
@@ -41,56 +41,56 @@
 }
 
 .text--h1 {
-  --text-color: var(--kit-18u0jwu, #030503);
+  --text-color: var(--color-ink);
   --text-font-family: "Sentient", ui-sans-serif, system-ui, sans-serif;
   --text-font-size: 32px;
   --text-font-weight: 700;
 }
 
 .text--h2 {
-  --text-color: var(--kit-18u0jwu, #030503);
+  --text-color: var(--color-ink);
   --text-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
   --text-font-size: 27px;
   --text-font-weight: 700;
 }
 
 .text--h3 {
-  --text-color: var(--kit-18u0jwu, #030503);
+  --text-color: var(--color-ink);
   --text-font-family: "Sentient", ui-sans-serif, system-ui, sans-serif;
   --text-font-size: 23px;
   --text-font-weight: 700;
 }
 
 .text--h4 {
-  --text-color: var(--kit-18u0jwu, #030503);
+  --text-color: var(--color-ink);
   --text-font-family: "Sentient", ui-sans-serif, system-ui, sans-serif;
   --text-font-size: 20px;
   --text-font-weight: 700;
 }
 
 .text--lead {
-  --text-color: var(--kit-18u0jwu, #030503);
+  --text-color: var(--color-ink);
   --text-font-size: 18px;
 }
 
 .text--section-heading {
-  --text-color: var(--kit-18u0jwu, #030503);
+  --text-color: var(--color-ink);
   --text-font-size: 18px;
   --text-font-weight: 600;
 }
 
 .text--body-serif {
-  --text-color: var(--kit-18u0jwu, #030503);
+  --text-color: var(--color-ink);
   --text-font-family: "Sentient", ui-sans-serif, system-ui, sans-serif;
 }
 
 .text--small {
-  --text-color: var(--kit-13autsx, #3a3f39);
+  --text-color: var(--color-muted-ink);
   --text-font-size: 14px;
 }
 
 .text--label {
-  --text-color: var(--kit-13autsx, #3a3f39);
+  --text-color: var(--color-muted-ink);
   --text-font-size: 14px;
   --text-line-height: 1;
 }

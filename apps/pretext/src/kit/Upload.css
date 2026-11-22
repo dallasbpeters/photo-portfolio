@@ -1,14 +1,14 @@
 /* Upload, from the brand kit ("upload · Upload Files" is the base). */
 .upload {
-  --upload-background: var(--kit-xoaop8, #fffefc);
-  --upload-color: var(--kit-l6h2ze, #1b201a);
+  --upload-background: var(--color-background);
+  --upload-color: var(--color-muted);
   --upload-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --upload-font-size: 14px;
   --upload-font-weight: 500;
   --upload-line-height: 1.25;
   --upload-padding: 22px 12px;
   --upload-radius: 8px;
-  --upload-border: 1px solid var(--kit-13autsx, #3a3f39);
+  --upload-border: 1px solid var(--color-muted-ink);
   --upload-border-top-width: 1px;
   --upload-border-left-width: 1px;
   --upload-border-right-width: 1px;
@@ -45,7 +45,7 @@
 }
 
 .upload[data-dragging] {
-  background: color-mix(in srgb, currentColor 8%, transparent);
+  background: color-mix(in oklch, currentColor 8%, transparent);
   border-color: currentColor;
 }
 
@@ -94,6 +94,6 @@
 .upload__file {
   padding: 4px 10px;
   font-weight: 600;
-  background: color-mix(in srgb, currentColor 8%, transparent);
+  background: color-mix(in oklch, currentColor 8%, transparent);
   border-radius: 999px;
 }

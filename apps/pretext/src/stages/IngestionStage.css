@@ -5,16 +5,8 @@
 
 .ingestion__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  grid-template-columns: 1fr 1fr;
   gap: 0.85rem;
-}
-
-.ingestion__section-title {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-  justify-content: space-between;
 }
 
 .ingestion__section-body {
@@ -31,11 +23,11 @@
 
 .ingestion__file {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 0.5rem;
   align-items: center;
   padding: 0.5rem 0;
-  border-bottom: 1px solid var(--line, #dad7d3);
+  border-bottom: 1px solid var(--line);
 }
 
 .ingestion__file-text {
@@ -51,7 +43,7 @@
 
 .ingestion__file-detail {
   font-variant-numeric: tabular-nums;
-  color: #51554f;
+  color: var(--muted);
 }
 
 .ingestion__file-actions,
@@ -67,5 +59,5 @@
 }
 
 .ingestion__empty {
-  color: #51554f;
+  color: var(--muted);
 }

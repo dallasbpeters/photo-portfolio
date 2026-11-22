@@ -1,0 +1,325 @@
+import { createHash } from "node:crypto";
+import { readFile, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import type { Plugin } from "vite";
+
+import { oklchPaints } from "./oklch.ts";
+
+const feed = "https://www.dallaspeters.com/api/brand-kits?docs=components";
+const stylesheet = "brand/pretext-kit.css";
+const token = /var\(\s*--kit-([\w-]+),\s*(#[\da-f]{3,8}|oklch\([^)]*\))\s*\)/gi;
+const primaryRing =
+  /color-mix\(in oklch, var\(--color-primary\) ([\d.]+)%, transparent\)/;
+// The feed also embeds copies of the primary button in card and panel footers.
+const legacyPrimaryHover =
+  /(--(?:button-primary|card-sign-in-to-pretext__footer-1|panel-(?:primary|workspace-panel)__footer-1)-hover-background:) var\(--color-info\);/g;
+const zeroLength = /(?<![\w.-])0px\b/g;
+
+// The public component export carries stable palette IDs. These are the
+// corresponding names in the Pretex[t] palette.
+const paletteNames: Record<string, string> = {
+  "1cvj5cy": "error",
+  "1krkxs8": "warning",
+  "13autsx": "muted-ink",
+  "15n1ybb": "success",
+  "17e2dceb-2877-475d-a85c-c2a066a2bded": "disabled-border",
+  "18u0jwu": "ink",
+  "74mwyq": "info",
+  "b71e03ee-dca0-448c-804e-7eb0e3e2a769": "neutral",
+  hnp52d: "primary",
+  hqrhrk: "surface",
+  hz1nhj: "mint",
+  l6h2ze: "muted",
+  uv4dhm: "green",
+  xoaop8: "background",
+  yr89bp: "border",
+};
+const savedSheet = new URL("../public/brand/pretext-kit.css", import.meta.url);
+const firstRule = /^\.([\w-]+)\s*\{([^}]+)\}/;
+const declaration = /(--[\w-]+):\s*([^;]+);/g;
+
+// The export names each variant separately. The interactive components share
+// a property namespace and select variants with BEM modifiers.
+const aliases: Record<string, string> = {
+  "button-primary": "button",
+  "button-primary-diasabled": "button--disabled",
+  "buttonGroup-article-actions": "button-group",
+  "card-sign-in-to-pretext": "card--sign-in",
+  "group-list-item": "list-item",
+  "input-enter-you-email-address": "input--email",
+  "input-enter-your-password": "input--password",
+  "menu-dropdown-menu": "menu",
+  "panel-workspace-panel": "panel--workspace",
+  "textarea-enter-your-message": "textarea",
+  "upload-files": "upload",
+};
+
+const componentParts: Record<string, Record<string, string>> = {
+  dialog: {},
+  "group-list-item": {
+    "item-1": "list-item__label",
+    "item-1__icon": "list-item__icon",
+    "item-2": "list-item__text",
+    "item-3": "list-item__divider",
+  },
+  "panel-workspace-panel": {
+    "body-1": "panel__progress",
+    "body-1__fill": "panel__fill",
+    "body-1__label": "panel__progress-label",
+    "body-1__track": "panel__track",
+    "header-1": "panel__count",
+    "header-1__icon": "panel__count-icon",
+    "hide-1": "panel__toggle",
+    "hide-1__icon": "panel__toggle-icon",
+  },
+};
+
+function appClass(name: string) {
+  if (aliases[name]) {
+    return aliases[name];
+  }
+  const [family, ...parts] = name.split("-");
+  const variant = parts.join("-");
+  return variant && variant !== "primary" ? `${family}--${variant}` : family;
+}
+
+const componentSelectors: Record<string, string> = {
+  button: ':root .button:where(:not([class*="button--"]))',
+  "button--disabled": ":root .button--disabled.button",
+  menu: ":root .menu:not(.menu--icon), :root .menu__popup",
+  select: ":root .select, :root .select__list",
+};
+
+// These form fields use the email variant's kit typography and paints.
+const formFieldVariants = [
+  "input--email",
+  "input--password",
+  "input--text-field",
+];
+const formFieldProperties = new Set([
+  "--input-background",
+  "--input-color",
+  "--input-hover-background",
+  "--input-focus-color",
+  "--input-font-family",
+  "--input-font-size",
+  "--input-font-weight",
+  "--input-line-height",
+  "--input-padding",
+]);
+
+const dialogDefaults: Record<string, string> = {
+  "--dialog-border": "1px solid var(--color-border)",
+  "--dialog-shadow":
+    "0 12px 32px color-mix(in oklch, var(--color-ink) 20%, transparent)",
+};
+
+function componentProperties(
+  name: string,
+  local: string,
+  family: string,
+  block: string
+) {
+  const transparentCard =
+    local === "card--no-border" || local.startsWith("card--border-left-");
+  const properties: string[] = [];
+  const sharedField: string[] = [];
+  for (const [, key, value] of block.matchAll(declaration)) {
+    const property = key.replace(`--${name}-`, `--${family}-`);
+    if (value.trim() === "none" && dialogDefaults[property]) {
+      properties.push(`  ${property}: ${dialogDefaults[property]};`);
+      continue;
+    }
+    if (property === "--card-background" || property === "--panel-background") {
+      properties.push(
+        `  ${property}: ${transparentCard ? "transparent" : "var(--color-surface)"};`
+      );
+      continue;
+    }
+    const line = `  ${property}: ${value.replaceAll(`var(--${name}-`, `var(--${family}-`)};`;
+    if (
+      formFieldVariants.includes(local) &&
+      formFieldProperties.has(property)
+    ) {
+      if (local === "input--email") {
+        sharedField.push(line);
+      }
+    } else {
+      properties.push(line);
+    }
+  }
+  return { properties, sharedField };
+}
+
+export function brandStyles(sources: string[], fonts: string[]) {
+  const palette = new Map<string, string>();
+  const rules: string[] = [];
+  let ring = "oklch(from var(--color-primary) l c h / 48%)";
+  for (const source of sources) {
+    const bound = source.replace(token, (_match, id: string, value: string) => {
+      const key = `--color-${paletteNames[id] ?? id}`;
+      palette.set(key, oklchPaints(value));
+      return `var(${key})`;
+    });
+    let css = oklchPaints(bound)
+      .replace(zeroLength, "0")
+      .replace(legacyPrimaryHover, "$1 oklch(42.61% 0.2015 267.65);");
+    if (css.startsWith(".button-primary {")) {
+      const opacity = primaryRing.exec(css)?.[1];
+      if (opacity) {
+        ring = `oklch(from var(--color-primary) l c h / ${opacity}%)`;
+        css = css.replace(primaryRing, "var(--color-primary-ring)");
+      }
+    }
+    const match = firstRule.exec(css);
+    if (!match) {
+      throw new Error("Unrecognised brand-kit CSS export");
+    }
+    const [, name, block] = match;
+    const local = appClass(name);
+    const [family] = local.split("--");
+    const { properties, sharedField } = componentProperties(
+      name,
+      local,
+      family,
+      block
+    );
+    if (sharedField.length) {
+      const fields = formFieldVariants
+        .map((variant) => `:root .${variant}`)
+        .join(", ");
+      rules.push(`${fields} {\n${sharedField.join("\n")}\n}`);
+    }
+    const selector = componentSelectors[local] ?? `:root .${local}`;
+    if (
+      family === "button" &&
+      block.includes(`--${name}-hover-border-color:`)
+    ) {
+      rules.push(
+        `${selector}:hover:not(:disabled) { border-color: var(--button-hover-border-color); }`
+      );
+    }
+    // Consume the authored child styles for the actual interactive parts.
+    const parts = componentParts[name];
+    if (parts) {
+      const scoped = css.replace(/\.[\w-]+/g, (original) => {
+        const part = original.slice(name.length + 3);
+        const target = parts[part];
+        return target ? `.${target}` : original;
+      });
+      rules.push(`@scope (.${local}) {\n${scoped}\n}`);
+    }
+    rules.push(`${selector} {\n${properties.join("\n")}\n}`);
+  }
+  const colors = Array.from(palette, ([key, value]) => `  ${key}: ${value};`);
+  colors.push(`  --color-primary-ring: ${ring};`);
+  const imports = fonts.map((url) => `@import url(${JSON.stringify(url)});`);
+  return [
+    "/* Generated from the Pretex[t] brand kit. */",
+    ...imports,
+    [`:root {\n${colors.join("\n")}\n}`, ...rules].join("\n"),
+    "",
+  ].join("\n");
+}
+
+async function liveStyles() {
+  const response = await fetch(feed, { signal: AbortSignal.timeout(5000) });
+  if (!response.ok) {
+    throw new Error(`Brand kit returned HTTP ${response.status}`);
+  }
+  const { kits } = (await response.json()) as {
+    kits: {
+      slug: string;
+      fonts: string[];
+      components: { source: { css: string } }[];
+    }[];
+  };
+  const kit = kits.find(({ slug }) => slug === "pretex-t");
+  if (!kit?.components.length) {
+    throw new Error("Pretex[t] is missing from the component feed");
+  }
+  return brandStyles(
+    kit.components.map(({ source }) => source.css),
+    kit.fonts
+  );
+}
+
+export function pretextBrandKit(): Plugin {
+  let isBuild = false;
+  let expires = 0;
+  let pending: Promise<void> | undefined;
+  async function refresh() {
+    try {
+      const css = await liveStyles();
+      const revision = createHash("sha256").update(css).digest("hex");
+      const marker = `/* Brand kit revision: ${revision} */`;
+      const saved = await readFile(savedSheet, "utf8").catch(() => "");
+      if (!saved.startsWith(marker)) {
+        await writeFile(savedSheet, `${marker}\n${css}`);
+      }
+      expires = Date.now() + 300_000;
+    } catch (error) {
+      // A complete snapshot ships with the app for offline development.
+      await readFile(savedSheet, "utf8");
+      console.warn("Using saved Pretex[t] component styles.", error);
+      expires = Date.now() + 30_000;
+    }
+  }
+  function load() {
+    if (Date.now() < expires) {
+      return Promise.resolve();
+    }
+    pending ??= refresh().finally(() => {
+      pending = undefined;
+    });
+    return pending;
+  }
+  return {
+    async buildStart() {
+      if (isBuild) {
+        await load();
+      }
+    },
+    configResolved(config) {
+      isBuild = config.command === "build";
+    },
+    configureServer(server) {
+      server.middlewares.use(`/${stylesheet}`, async (req, res, next) => {
+        try {
+          // Hot updates should serve the file just saved in the editor.
+          if (
+            !new URL(req.url ?? "/", "http://localhost").searchParams.has("t")
+          ) {
+            await load();
+          }
+          res.setHeader("Content-Type", "text/css");
+          res.setHeader("Cache-Control", "no-cache");
+          next();
+        } catch (error) {
+          next(error);
+        }
+      });
+    },
+    hotUpdate({ file, timestamp }) {
+      if (
+        this.environment.name === "client" &&
+        file === fileURLToPath(savedSheet)
+      ) {
+        const path = `/${stylesheet}`;
+        this.environment.hot.send({
+          type: "update",
+          updates: [
+            { acceptedPath: path, path, timestamp, type: "css-update" },
+          ],
+        });
+        return [];
+      }
+    },
+    name: "pretext-brand-kit",
+    transformIndexHtml() {
+      return [
+        { attrs: { href: `/${stylesheet}`, rel: "stylesheet" }, tag: "link" },
+      ];
+    },
+  };
+}

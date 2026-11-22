@@ -4,16 +4,16 @@
  * item is one segment. Item tones only override custom properties.
  */
 .button-group {
-  --button-group-background: #ffffff00;
-  --button-group-color: var(--kit-18u0jwu, #030503);
+  --button-group-background: transparent;
+  --button-group-color: var(--color-ink);
   --button-group-font-family:
     "General Sans", ui-sans-serif, system-ui, sans-serif;
   --button-group-font-size: 14px;
   --button-group-font-weight: 400;
   --button-group-line-height: 1.25;
-  --button-group-padding: 0px 0px;
+  --button-group-padding: 0 0;
   --button-group-radius: 6px;
-  --button-group-border: 1px solid #989998;
+  --button-group-border: 1px solid oklch(68.1818% 0.001846 145.555);
   --button-group-border-top-width: 1px;
   --button-group-border-left-width: 1px;
   --button-group-border-right-width: 1px;
@@ -46,20 +46,20 @@
 }
 
 .button-group__item {
-  --button-group-item-background: #ffffff00;
-  --button-group-item-color: var(--kit-18u0jwu, #030503);
+  --button-group-item-background: transparent;
+  --button-group-item-color: var(--color-ink);
   --button-group-item-font-family:
     "General Sans", ui-sans-serif, system-ui, sans-serif;
   --button-group-item-font-size: 15px;
   --button-group-item-font-weight: 500;
   --button-group-item-line-height: 1.25;
   --button-group-item-padding: 10px 18px;
-  --button-group-item-radius: 0px;
-  --button-group-item-border: 0px solid var(--kit-yr89bp, #a8a6a4);
+  --button-group-item-radius: 0;
+  --button-group-item-border: 0 solid var(--color-border);
   --button-group-item-shadow: none;
-  --button-group-item-icon-color: var(--kit-18u0jwu, #030503);
+  --button-group-item-icon-color: var(--color-ink);
   --button-group-item-icon-size: 17px;
-  --button-group-item-hover-background: var(--kit-hqrhrk, #f2f2f0);
+  --button-group-item-hover-background: var(--color-surface);
   --button-group-item-focus-ring-color: currentColor;
   --button-group-item-focus-ring-width: 2px;
 
@@ -95,7 +95,11 @@
 
 .button-group--dividers .button-group__item + .button-group__item {
   border-inline-start: 1px solid
-    color-mix(in srgb, var(--button-group-color, currentColor) 35%, transparent);
+    color-mix(
+      in oklch,
+      var(--button-group-color, currentColor) 35%,
+      transparent
+    );
 }
 
 .button-group__item:hover:not(:disabled) {
@@ -130,7 +134,7 @@
 
 /* Article Actions, first segment ("Exclude Results"). */
 .button-group__item--danger {
-  --button-group-item-color: var(--kit-1cvj5cy, #a7002a);
-  --button-group-item-border: 0px solid var(--kit-1cvj5cy, #a7002a);
-  --button-group-item-icon-color: var(--kit-1cvj5cy, #a7002a);
+  --button-group-item-color: var(--color-error);
+  --button-group-item-border: 0 solid var(--color-error);
+  --button-group-item-icon-color: var(--color-error);
 }

@@ -32,7 +32,7 @@
 }
 
 .project-table__muted {
-  color: #73766e;
+  color: oklch(56.0758% 0.01261 123.625);
 }
 
 .project-table__skeleton-stack {

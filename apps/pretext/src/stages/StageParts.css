@@ -42,11 +42,7 @@
   overflow-x: auto;
 }
 
-/*
- * A list of kit ListItems. The icon sits in a fixed column, centred on the
- * title's line; the description starts at the title's left edge, not under
- * the icon. A 1px rule between items, none after the last.
- */
+/* Space between the kit list items. */
 .stage-list {
   display: grid;
   padding: 0;
@@ -59,19 +55,17 @@
 }
 
 .stage-list > li + li {
-  border-top: 1px solid var(--line, #dad7d3);
+  border-top: 1px solid var(--line, oklch(88.0398% 0.006371 75.402));
 }
 
 /* Titles wrap instead of running out of a narrow column. */
 .study .list-item__label {
-  --list-item-title-line: 17px;
   gap: 8px;
 
   align-items: flex-start;
   justify-content: flex-start;
   min-width: 0;
   max-width: 100%;
-  line-height: var(--list-item-title-line);
   text-align: left;
   white-space: normal;
 }
@@ -80,13 +74,9 @@
 .study .list-item__label > .list-item__icon {
   flex: none;
   width: var(--list-item-label-icon-size, 17px);
-  height: var(--list-item-title-line);
+  height: var(--list-item-label-icon-size, 17px);
 }
 
 .study .list-item__text {
   overflow-wrap: anywhere;
-}
-
-.study .list-item:has(> .list-item__label > svg) > .list-item__text {
-  padding-inline-start: calc(var(--list-item-label-icon-size, 17px) + 8px);
 }

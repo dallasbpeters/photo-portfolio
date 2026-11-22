@@ -1,0 +1,218 @@
+import Delete02Icon from "@hugeicons-pro/core-stroke-sharp/Delete02Icon";
+import PencilIcon from "@hugeicons-pro/core-stroke-sharp/PencilIcon";
+import Tick02Icon from "@hugeicons-pro/core-stroke-sharp/Tick02Icon";
+import { type ReactNode, useState } from "react";
+import { Button } from "../kit/Button";
+import { Card } from "../kit/Card";
+import { Dialog } from "../kit/Dialog";
+import { Input } from "../kit/Input";
+import { Text } from "../kit/Text";
+import type { BackgroundTopic } from "./backgroundTopics";
+import { Glyph } from "./Glyph";
+import { resultById } from "./studyData";
+import type { StudyState, UpdateStudy } from "./useStudy";
+
+export function BackgroundTopicList({
+  state,
+  update,
+  active,
+  legend,
+  onSelect,
+}: {
+  state: StudyState;
+  update: UpdateStudy;
+  active?: string;
+  legend: ReactNode;
+  onSelect: (id: string) => void;
+}) {
+  const [editor, setEditor] = useState<BackgroundTopic | null>(null);
+  const topics = state.backgroundTopics;
+  const proposed = topics.filter((topic) => !topic.accepted).length;
+  const candidates = state.resultOrder
+    .flatMap((id) => {
+      const row = resultById.get(id);
+      return row
+        ? [
+            {
+              accepted: false,
+              description: row.finding,
+              id: `topic-${id}`,
+              title: row.title,
+            },
+          ]
+        : [];
+    })
+    .filter(
+      (row) => !topics.some((t) => t.id === row.id || t.title === row.title)
+    );
+
+  function save() {
+    if (!editor?.title.trim()) {
+      return;
+    }
+    const topic = { ...editor, title: editor.title.trim() };
+    update((s) => ({
+      ...s,
+      backgroundTopics: s.backgroundTopics.some((t) => t.id === topic.id)
+        ? s.backgroundTopics.map((t) => (t.id === topic.id ? topic : t))
+        : [...s.backgroundTopics, topic],
+    }));
+    onSelect(topic.id);
+    setEditor(null);
+  }
+  const editingExisting = topics.some((t) => t.id === editor?.id);
+  return (
+    <div className="topic-list">
+      <Text as="h3" className="topic-list__heading" variant="section-heading">
+        Background topics ({topics.length})
+      </Text>
+      {legend}
+      {proposed > 0 && (
+        <Card className="topic-list__notice">
+          Pretext proposed {proposed} background{" "}
+          {proposed === 1 ? "topic" : "topics"} from your study objectives that
+          you may want to search and synthesise literature for.
+        </Card>
+      )}
+      {topics.map((topic) => (
+        <Card
+          aria-label={topic.title}
+          className="topic-card"
+          data-current={active === topic.id || undefined}
+          key={topic.id}
+        >
+          <div className="evidence-list">
+            <div className="topic-card__header">
+              <Button
+                aria-pressed={active === topic.id}
+                onClick={() => onSelect(topic.id)}
+                variant="no-border-text"
+              >
+                {topic.title}
+              </Button>
+              <Button
+                aria-label={`Edit ${topic.title}`}
+                leadingIcon={<Glyph icon={PencilIcon} />}
+                onClick={() => setEditor(topic)}
+                variant="no-border-text"
+              />
+              <Button
+                aria-label={`Remove ${topic.title}`}
+                leadingIcon={<Glyph icon={Delete02Icon} />}
+                onClick={() => {
+                  update((s) => ({
+                    ...s,
+                    backgroundTopics: s.backgroundTopics.filter(
+                      (t) => t.id !== topic.id
+                    ),
+                  }));
+                  if (editor?.id === topic.id) {
+                    setEditor(null);
+                  }
+                }}
+                variant="no-border-text"
+              />
+            </div>
+            {Boolean(topic.description) && (
+              <Text className="topic-card__description" variant="small">
+                {topic.description}
+              </Text>
+            )}
+
+            {!topic.accepted && (
+              <Button
+                className="topic-card__accept"
+                leadingIcon={<Glyph icon={Tick02Icon} />}
+                onClick={() =>
+                  update((s) => ({
+                    ...s,
+                    backgroundTopics: s.backgroundTopics.map((t) =>
+                      t.id === topic.id ? { ...t, accepted: true } : t
+                    ),
+                  }))
+                }
+                variant="ghost"
+              >
+                Accept
+              </Button>
+            )}
+          </div>
+        </Card>
+      ))}
+      {editor !== null && (
+        <Dialog
+          onOpenChange={(open) => {
+            if (!open) {
+              setEditor(null);
+            }
+          }}
+          open
+          showActions={false}
+          title={editingExisting ? "Edit topic" : "Add topic"}
+        >
+          <form
+            className="evidence-list"
+            onSubmit={(e) => {
+              e.preventDefault();
+              save();
+            }}
+          >
+            <Input
+              label="Topic title"
+              onValueChange={(title) => setEditor({ ...editor, title })}
+              showLabel
+              value={editor.title}
+            />
+            <Input
+              label="Description"
+              onValueChange={(description) =>
+                setEditor({ ...editor, description })
+              }
+              showLabel
+              value={editor.description}
+            />
+            <Button disabled={!editor.title.trim()} type="submit">
+              {editingExisting ? "Save changes" : "Save topic"}
+            </Button>
+            <Button onClick={() => setEditor(null)} variant="ghost">
+              Cancel
+            </Button>
+          </form>
+        </Dialog>
+      )}
+      <Button
+        onClick={() =>
+          setEditor({
+            accepted: true,
+            description: "",
+            id: crypto.randomUUID(),
+            title: "",
+          })
+        }
+        variant="no-border"
+      >
+        Add topic
+      </Button>
+      <Button
+        disabled={!candidates.length}
+        onClick={() =>
+          update((s) => ({
+            ...s,
+            backgroundTopics: [
+              ...s.backgroundTopics,
+              ...candidates
+                .slice(0, 2)
+                .filter(
+                  (t) =>
+                    !s.backgroundTopics.some((current) => current.id === t.id)
+                ),
+            ],
+          }))
+        }
+        variant="no-border"
+      >
+        Propose more topics
+      </Button>
+    </div>
+  );
+}

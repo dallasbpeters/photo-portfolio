@@ -1,13 +1,13 @@
 /* Tag family, from the brand-kit doc (Tag · Needs full text … Mark Reviewed). */
 .tag {
   --tag-background: transparent;
-  --tag-color: var(--kit-18u0jwu, #030503);
+  --tag-color: var(--color-ink);
   --tag-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --tag-font-size: 14px;
   --tag-font-weight: 500;
   --tag-line-height: 1.25;
-  --tag-padding: 0px 0px;
-  --tag-radius: 0px;
+  --tag-padding: 0 0;
+  --tag-radius: 0;
   --tag-border: 1px solid transparent;
   --tag-border-top-width: 1px;
   --tag-border-left-width: 1px;
@@ -50,35 +50,35 @@
 }
 
 .tag--needs-full-text {
-  --tag-icon-color: var(--kit-hnp52d, #1e44ca);
+  --tag-icon-color: var(--color-primary);
 }
 
 .tag--ready-to-review {
-  --tag-icon-color: var(--kit-uv4dhm, #006733);
+  --tag-icon-color: var(--color-green);
 }
 
 .tag--not-reviewed {
-  --tag-icon-color: var(--kit-13autsx, #3a3f39);
+  --tag-icon-color: var(--color-muted-ink);
 }
 
 .tag--reviewed {
-  --tag-icon-color: var(--kit-uv4dhm, #006733);
+  --tag-icon-color: var(--color-green);
 }
 
 .tag--shortlisted {
-  --tag-icon-color: var(--kit-uv4dhm, #006733);
+  --tag-icon-color: var(--color-green);
 }
 
 .tag--excluded {
-  --tag-icon-color: var(--kit-1cvj5cy, #a7002a);
+  --tag-icon-color: var(--color-error);
 }
 
 .tag--needs-attention {
-  --tag-icon-color: var(--kit-1krkxs8, #e97843);
+  --tag-icon-color: var(--color-warning);
 }
 
 .tag--mark-reviewed {
-  --tag-icon-color: var(--kit-uv4dhm, #006733);
+  --tag-icon-color: var(--color-green);
   --tag-icon-size: 13px;
 }
 
@@ -99,5 +99,5 @@
 }
 
 .tag--unpressed {
-  --tag-icon-color: var(--kit-13autsx, #3a3f39);
+  --tag-icon-color: var(--color-muted-ink);
 }

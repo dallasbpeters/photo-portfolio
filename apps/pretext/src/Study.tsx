@@ -3,7 +3,13 @@ import { useEffect, useRef, useState } from "react";
 import { Accordion } from "./kit/Accordion";
 import { stages } from "./navigation";
 import { ResearchStage } from "./ResearchStage";
+import { EvidencePanel, evidenceFindings } from "./stages/EvidenceFindings";
+import type { ReviewItem } from "./stages/FullTextLibrary";
 import { Glyph } from "./stages/Glyph";
+import { PaperToolbar } from "./stages/PaperToolbar";
+import { ResultsStage } from "./stages/ResultsStage";
+import { ScreeningProgressPanel } from "./stages/ScreeningProgressPanel";
+import { ScreeningStage } from "./stages/ScreeningStage";
 import { StageStepper, useFoldedStages } from "./stages/StageStepper";
 import { StudyLeftPanel, StudyRightPanel } from "./stages/StudyPanels";
 import { STAGE_TIPS, StudyTips } from "./stages/StudyTips";
@@ -33,8 +39,12 @@ function isNarrow() {
 }
 
 /** Whether the stage column has scrolled far enough to contract the strip. */
-function useScrolledPast(ref: React.RefObject<HTMLElement | null>) {
+function useScrolledPast(
+  ref: React.RefObject<HTMLElement | null>,
+  stage: number
+) {
   const [past, setPast] = useState(false);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Changing stages can replace the scroll element behind the same ref.
   useEffect(() => {
     const scroller = ref.current;
     if (!scroller) {
@@ -49,8 +59,30 @@ function useScrolledPast(ref: React.RefObject<HTMLElement | null>) {
     onScroll();
     scroller.addEventListener("scroll", onScroll, { passive: true });
     return () => scroller.removeEventListener("scroll", onScroll);
-  }, [ref]);
+  }, [ref, stage]);
   return past;
+}
+
+function StageInstructions({ stage }: { stage: number }) {
+  const tips = STAGE_TIPS[stage];
+  const instructionsTitle = tips
+    ? `Instructions - Tips for ${stages[stage][0]}`
+    : "Instructions";
+  return (
+    <Accordion
+      className="study__instructions"
+      defaultValue={tips ? [] : ["instructions"]}
+      items={[
+        {
+          details: tips ? <StudyTips tips={tips} /> : INSTRUCTIONS[stage],
+          leadingIcon: <Glyph icon={InfoIcon} />,
+          summary: undefined,
+          title: instructionsTitle,
+          value: "instructions",
+        },
+      ]}
+    />
+  );
 }
 
 /**
@@ -62,12 +94,28 @@ export function Study({ project, stage }: { project: string; stage: number }) {
   const { state, update } = useStudy(project);
   const [leftOpen, setLeftOpen] = useState(() => !isNarrow());
   const [rightOpen, setRightOpen] = useState(() => !isNarrow());
+  const [reviewItem, setReviewItem] = useState<ReviewItem>({
+    id: "",
+    tab: "papers",
+  });
+  const [selectedFinding, setSelectedFinding] = useState("");
+  const findings = evidenceFindings(state);
+  const finding =
+    findings.find((f) => f.id === selectedFinding) ??
+    findings.find((f) => f.resultId === "ra-4.15") ??
+    findings[0];
+  const [background, setBackground] = useState(() => !findings.length);
+  const [topicId, setTopicId] = useState("");
+  const topic =
+    state.backgroundTopics.find((t) => t.id === topicId) ??
+    state.backgroundTopics[0];
+  const selectedTopic = background ? topic : finding;
+  const scope = selectedTopic?.id ?? "project";
+  const scopeName = selectedTopic?.title ?? project;
   const main = useRef<HTMLElement>(null);
-  const scrolled = useScrolledPast(main);
+  const scrolled = useScrolledPast(main, stage);
   const [folded, setFolded] = useFoldedStages();
   const contracted = folded || scrolled;
-  const tips = STAGE_TIPS[stage];
-
   const toggle = () => {
     if (contracted) {
       setFolded(false);
@@ -87,51 +135,115 @@ export function Study({ project, stage }: { project: string; stage: number }) {
           stage={stage}
           state={state}
         />
-        <Accordion
-          className="study__instructions"
-          defaultValue={tips ? [] : ["instructions"]}
-          items={[
-            {
-              details: tips ? <StudyTips tips={tips} /> : INSTRUCTIONS[stage],
-              leadingIcon: <Glyph icon={InfoIcon} />,
-              summary: tips ? undefined : "Instructions coming soon.",
-              title: tips
-                ? `Instructions - Tips for ${stages[stage][0]}`
-                : "Instructions",
-              value: "instructions",
-            },
-          ]}
+        <StageInstructions key={stage} stage={stage} />
+      </div>
+      {stage === 3 && reviewItem.tab === "papers" && (
+        <PaperToolbar
+          key={reviewItem.id}
+          onSelect={(id) => setReviewItem({ id, tab: "papers" })}
+          selectedId={reviewItem.id}
+          state={state}
+          update={update}
         />
-      </div>
-      <div className="study__body">
-        <div className="study__side study__side--left" data-open={leftOpen}>
-          <StudyLeftPanel
-            onOpenChange={setLeftOpen}
-            open={leftOpen}
-            project={project}
-            stage={stage}
-            state={state}
-          />
+      )}
+      {stage === 1 ? (
+        <ResultsStage
+          mainRef={main}
+          project={project}
+          state={state}
+          update={update}
+        />
+      ) : (
+        <div
+          className={
+            stage === 2 ? "study__body study__body--evidence" : "study__body"
+          }
+        >
+          <div className="study__side study__side--left" data-open={leftOpen}>
+            {stage === 2 ? (
+              <EvidencePanel
+                active={finding?.id ?? ""}
+                findings={findings}
+                onOpenChange={setLeftOpen}
+                onSelect={(id) => {
+                  setSelectedFinding(id);
+                  main.current?.scrollTo({ top: 0 });
+                  if (isNarrow()) {
+                    setLeftOpen(false);
+                    main.current?.focus();
+                  }
+                }}
+                open={leftOpen}
+                screening={{
+                  background,
+                  onBackground: setBackground,
+                  onTopic: setTopicId,
+                  state,
+                  topicId: topic?.id,
+                  update,
+                }}
+              />
+            ) : (
+              <StudyLeftPanel
+                onOpenChange={setLeftOpen}
+                onReviewItem={setReviewItem}
+                open={leftOpen}
+                project={project}
+                reviewItem={reviewItem}
+                stage={stage}
+                state={state}
+                update={update}
+              />
+            )}
+          </div>
+          <main className="study__main" ref={main} tabIndex={-1}>
+            {stage === 2 ? (
+              <ScreeningStage
+                background={background}
+                finding={finding}
+                key={scope}
+                project={project}
+                scope={scope}
+                scopeName={scopeName}
+                state={state}
+                topic={topic}
+                update={update}
+              />
+            ) : (
+              <ResearchStage
+                project={project}
+                reviewItem={reviewItem}
+                stage={stage}
+                state={state}
+                update={update}
+              />
+            )}
+          </main>
+          <div className="study__side study__side--right" data-open={rightOpen}>
+            {stage === 2 ? (
+              <ScreeningProgressPanel
+                key={scope}
+                onOpenChange={setRightOpen}
+                open={rightOpen}
+                project={project}
+                state={state}
+                topicId={scope}
+                topicName={scopeName}
+                update={update}
+              />
+            ) : (
+              <StudyRightPanel
+                onOpenChange={setRightOpen}
+                open={rightOpen}
+                project={project}
+                stage={stage}
+                state={state}
+                update={update}
+              />
+            )}
+          </div>
         </div>
-        <main className="study__main" ref={main}>
-          <ResearchStage
-            project={project}
-            stage={stage}
-            state={state}
-            update={update}
-          />
-        </main>
-        <div className="study__side study__side--right" data-open={rightOpen}>
-          <StudyRightPanel
-            onOpenChange={setRightOpen}
-            open={rightOpen}
-            project={project}
-            stage={stage}
-            state={state}
-            update={update}
-          />
-        </div>
-      </div>
+      )}
     </div>
   );
 }

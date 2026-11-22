@@ -4,8 +4,8 @@
      12px + 15px * 1.25 + 12px of content plus a 1px border top and bottom. */
   --app-header-control-height: calc(24px + 15px * 1.25 + 2px);
   --app-header-hover: color-mix(
-    in srgb,
-    var(--kit-xoaop8, #fffefc) 8%,
+    in oklch,
+    var(--color-background) 8%,
     transparent
   );
 
@@ -14,7 +14,7 @@
 }
 
 .app-header .brand-logo {
-  width: 6.5rem;
+  width: 7.5rem;
 }
 
 /* "Your Projects" sits beside the logo, not in the middle of the bar. */
@@ -42,26 +42,19 @@
   background: var(--app-header-hover);
 }
 
-/*
- * The account menu trigger sits on the black bar like the "User Manual"
- * button beside it: transparent, light text, the Navbar button's border and
- * ring (values from the kit's "Navbar · Primary" section). Two classes so it
- * wins over the kit's .menu defaults whatever order the CSS loads in.
- */
+/* The account trigger sits on the navbar. The portaled menu owns its surface. */
 .app-header .app-header__account {
-  --menu-background: transparent;
-  --menu-color: var(--kit-xoaop8, #fffefc);
-  --menu-border: 1px solid var(--kit-13autsx, #3a3f39);
-  --menu-shadow: 0px 0px 0px 3px
-    color-mix(in srgb, var(--kit-xoaop8, #fffefc) 7%, transparent);
-  --menu-padding: 0 6px 0 12px;
-  --menu-font-size: 15px;
-  --menu-line-height: 1.25;
-
   flex-shrink: 0;
   gap: 8px;
   height: var(--app-header-control-height);
+  padding: 0 6px 0 12px;
+  font-size: 15px;
+  line-height: 1.25;
+  color: var(--navbar-button-color);
   white-space: nowrap;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
   transition: background-color 120ms ease;
 }
 
@@ -88,7 +81,7 @@
   display: flex;
   gap: 10px;
   align-items: center;
-  color: var(--kit-xoaop8, #fffefc);
+  color: var(--color-background);
 }
 
 .app-header__project-name {
@@ -100,7 +93,7 @@
 /* The manuscript type sits on the black bar as a light outlined pill. */
 .app-header .app-header__project-type {
   --badge-background: transparent;
-  --badge-color: var(--kit-xoaop8, #fffefc);
+  --badge-color: var(--color-background);
   --badge-border: 1.5px solid currentColor;
   --badge-icon-color: currentColor;
   --badge-font-size: 13px;
@@ -132,7 +125,7 @@
   }
 
   .app-header .app-header__account {
-    --menu-padding: 0 4px 0 8px;
+    padding: 0 4px 0 8px;
   }
 
   .app-header__user,

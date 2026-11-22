@@ -1,17 +1,17 @@
 /* Progress family, from the brand-kit doc (Progress · Primary). */
 .progress {
-  --progress-background: #acb3ad;
-  --progress-color: #373b3a;
+  --progress-background: oklch(75.9419% 0.011504 149.81);
+  --progress-color: oklch(34.8133% 0.005695 179.394);
   --progress-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --progress-font-size: 14px;
   --progress-font-weight: 500;
   --progress-line-height: 1;
-  --progress-padding: 0px 0px;
-  --progress-radius: 0px;
+  --progress-padding: 0 0;
+  --progress-radius: 0;
   --progress-shadow: none;
-  --progress-accent: var(--kit-hz1nhj, #00b493);
+  --progress-accent: var(--color-mint);
   --progress-bar-height: 4px;
-  --progress-focus-ring-color: var(--kit-hz1nhj, #00b493);
+  --progress-focus-ring-color: var(--color-mint);
   --progress-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -60,5 +60,5 @@
 }
 
 .progress--primary {
-  --progress-accent: var(--kit-hz1nhj, #00b493);
+  --progress-accent: var(--color-mint);
 }
