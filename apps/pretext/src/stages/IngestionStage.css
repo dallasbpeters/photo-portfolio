@@ -3,10 +3,18 @@
   gap: 1rem;
 }
 
+/* Two upload cards across when the middle column has room for both; one
+   per row when it does not, so file names are not squeezed into a column. */
 .ingestion__grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.85rem;
+}
+
+@container study-main (max-width: 46rem) {
+  .ingestion__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .ingestion__section-body {
