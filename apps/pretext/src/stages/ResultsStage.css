@@ -176,16 +176,31 @@
   gap: 0.5rem;
   align-items: start;
 }
+/* A result's status: the legend's icon alone; the word is for screen
+   readers and the tooltip. */
 .results-browser__status {
-  width: 0.45rem;
-  height: 0.45rem;
-  margin-block-start: 0.3rem;
-  background: var(--color-warning);
-  border-radius: 50%;
+  gap: 0;
+  padding: 0;
+  margin-block-start: 0.125rem;
+  background: none;
+  border: 0;
 }
-.results-browser__status[data-status="Reviewed"] {
-  background: var(--color-green);
+.results-browser__status > :last-child {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
 }
-.results-browser__status[data-status="Excluded"] {
-  background: var(--color-error);
+
+/* Key or not, beside the finding it belongs to. */
+.key-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+}
+.key-choice .text--small {
+  color: var(--color-muted-ink);
 }

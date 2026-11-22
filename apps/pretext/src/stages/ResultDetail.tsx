@@ -1,5 +1,6 @@
 import CheckmarkCircle02Icon from "@hugeicons-pro/core-stroke-sharp/CheckmarkCircle02Icon";
 import PencilIcon from "@hugeicons-pro/core-stroke-sharp/PencilIcon";
+import StarIcon from "@hugeicons-pro/core-stroke-sharp/StarIcon";
 import ViewIcon from "@hugeicons-pro/core-stroke-sharp/ViewIcon";
 import { useId, useState } from "react";
 import { Button } from "../kit/Button";
@@ -28,6 +29,37 @@ import {
   toggleIn,
   type UpdateStudy,
 } from "./useStudy";
+
+/**
+ * Whether an approved finding is Key: Key findings go on to literature
+ * screening and the Discussion; the rest stay in the Results. Shown on every
+ * finding, so the choice is made in the same place as Approve.
+ */
+function KeyChoice({
+  isKey,
+  onChange,
+}: {
+  isKey: boolean;
+  onChange: (key: boolean) => void;
+}) {
+  return (
+    <div className="key-choice">
+      <Button
+        aria-pressed={isKey}
+        leadingIcon={<Glyph icon={StarIcon} />}
+        onClick={() => onChange(!isKey)}
+        variant={isKey ? "secondary" : "ghost"}
+      >
+        {isKey ? "Key finding" : "Not key"}
+      </Button>
+      <Text variant="small">
+        {isKey
+          ? "Approved, it goes on to literature screening and the Discussion."
+          : "Approved, it stays in the Results only."}
+      </Text>
+    </div>
+  );
+}
 
 /**
  * Shows where the result stands: marked, it reads "Reviewed" with a check
@@ -174,6 +206,17 @@ export function ResultDetail({
           <div className="results-stack">
             <FindingTag status={f.status} />
             <Text>{f.text}</Text>
+            <KeyChoice
+              isKey={f.key !== false}
+              onChange={(key) =>
+                update((s) => ({
+                  ...s,
+                  findings: s.findings.map((x) =>
+                    x.id === f.id ? { ...x, key } : x
+                  ),
+                }))
+              }
+            />
             <div className="result-actions">
               <Button
                 onClick={() => writeFinding(f.id, f.text)}

@@ -2,6 +2,7 @@ import { type FormEvent, type ReactNode, useId, useState } from "react";
 import { Card } from "./Card";
 import "./LoginCard.css";
 import { Button } from "../kit/Button";
+import { PasswordReveal } from "./Input";
 
 export interface LoginCredentials {
   email: string;
@@ -103,6 +104,7 @@ export function LoginCard({
   title = "Sign in to Pretext",
 }: LoginCardProps) {
   const id = useId();
+  const [revealed, setRevealed] = useState(false);
   const [email, setEmail] = useState(defaultEmail);
   const [password, setPassword] = useState("");
 
@@ -141,8 +143,12 @@ export function LoginCard({
               id={`${id}-password`}
               onChange={(event) => setPassword(event.target.value)}
               placeholder="Enter your password"
-              type="password"
+              type={revealed ? "text" : "password"}
               value={password}
+            />
+            <PasswordReveal
+              onToggle={() => setRevealed((was) => !was)}
+              revealed={revealed}
             />
           </span>
           {error ? (

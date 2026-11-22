@@ -1,5 +1,5 @@
 import type * as React from "react";
-import { useId } from "react";
+import { useId, useState } from "react";
 import { Text } from "./Text";
 import "./Input.css";
 
@@ -201,6 +201,33 @@ function renderMessage(
   );
 }
 
+/**
+ * Shows or hides a password: a labelled button, not an icon, and a target
+ * large enough to hit without aiming.
+ */
+export function PasswordReveal({
+  onToggle,
+  revealed,
+}: {
+  onToggle: () => void;
+  revealed: boolean;
+}) {
+  return (
+    <button
+      aria-label={revealed ? "Hide password" : "Show password"}
+      aria-pressed={revealed}
+      className="input__reveal"
+      onClick={(event) => {
+        event.preventDefault();
+        onToggle();
+      }}
+      type="button"
+    >
+      {revealed ? "Hide" : "Show"}
+    </button>
+  );
+}
+
 /** Text input, from the brand kit. One component for every Input variant. */
 export function Input({
   autoComplete,
@@ -220,6 +247,8 @@ export function Input({
   ...rest
 }: InputProps) {
   const generatedId = useId();
+  const [revealed, setRevealed] = useState(false);
+  const isPassword = (type ?? DEFAULT_TYPE[variant]) === "password";
   const inputId = id ?? generatedId;
   const messageId = `${inputId}-message`;
   const message = error ?? description;
@@ -253,8 +282,14 @@ export function Input({
         id={inputId}
         onChange={handleChange}
         placeholder={placeholder ?? DEFAULT_PLACEHOLDER[variant]}
-        type={type ?? DEFAULT_TYPE[variant]}
+        type={isPassword && revealed ? "text" : (type ?? DEFAULT_TYPE[variant])}
       />
+      {isPassword ? (
+        <PasswordReveal
+          onToggle={() => setRevealed((was) => !was)}
+          revealed={revealed}
+        />
+      ) : null}
     </label>
   );
 

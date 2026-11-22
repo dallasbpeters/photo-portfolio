@@ -139,8 +139,9 @@ function RequestAccess() {
       <Card title="Request sent" variant="sign-in">
         <div className="entry-screen__form">
           <Text role="status" variant="body">
-            Thanks, {values.name.trim()}. An administrator reviews new study
-            workspaces within one working day.
+            Thanks, {values.name.trim()}. Your request is in. An administrator
+            approves new study workspaces within one working day, and you can
+            sign in with this email and password as soon as it is approved.
           </Text>
           <Button
             leadingIcon={<AppIcon icon={ArrowLeft01Icon} />}
@@ -156,6 +157,11 @@ function RequestAccess() {
     <Card title="Request access" variant="sign-in">
       <form className="entry-screen__form" noValidate onSubmit={submit}>
         <Text variant="body">Request access to a study workspace.</Text>
+        <Text variant="small">
+          Access is approved separately: an administrator checks each request,
+          usually within one working day. You can sign in once it is approved,
+          and until then signing in says your request is waiting.
+        </Text>
         <Input
           autoComplete="name"
           error={errors.name}

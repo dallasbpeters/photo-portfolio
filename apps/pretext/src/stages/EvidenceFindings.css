@@ -27,14 +27,13 @@
   justify-content: space-between;
 }
 .evidence-dot {
-  display: inline-block;
-  inline-size: 0.75rem;
-  block-size: 0.75rem;
-  background: var(--color-green);
-  border-radius: 50%;
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  color: var(--color-green);
 }
 .evidence-dot--shortlist {
-  background: var(--color-primary);
+  color: var(--color-primary);
 }
 .evidence-star {
   color: var(--color-primary);

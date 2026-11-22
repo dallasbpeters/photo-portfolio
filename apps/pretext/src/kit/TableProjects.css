@@ -68,7 +68,7 @@
 }
 .table-projects__stack > small {
   font-size: 0.85em;
-  color: color-mix(in oklch, currentColor 72%, transparent);
+  color: var(--color-muted-ink);
 }
 .table-projects__progress {
   display: flex;

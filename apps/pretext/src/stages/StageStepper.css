@@ -213,8 +213,10 @@
   white-space: nowrap;
 }
 
+/* The current stage carries the same ring as the current card. */
 .stage-stepper__badge[aria-current="step"] .badge {
-  box-shadow: 0 0 0 1px var(--ink);
+  box-shadow: 0 0 0 4px
+    color-mix(in oklch, var(--color-primary) 18%, transparent);
 }
 
 .stage-stepper__badge:focus-visible {

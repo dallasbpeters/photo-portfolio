@@ -1,4 +1,6 @@
 import AiSparklesIcon from "@hugeicons-pro/core-stroke-sharp/AiSparklesIcon";
+import Bookmark02Icon from "@hugeicons-pro/core-stroke-sharp/Bookmark02Icon";
+import Search01Icon from "@hugeicons-pro/core-stroke-sharp/Search01Icon";
 import StarIcon from "@hugeicons-pro/core-stroke-sharp/StarIcon";
 import { Accordion } from "../kit/Accordion";
 import { Badge } from "../kit/Badge";
@@ -9,6 +11,7 @@ import { Tabs } from "../kit/Tabs";
 import { Text } from "../kit/Text";
 import { projectPath } from "../navigation";
 import { BackgroundTopicList } from "./BackgroundTopicList";
+import { Glyph } from "./Glyph";
 import { raEvidence } from "./raEvidence";
 import { resultById, resultCategoryLabels } from "./studyData";
 import { topicStatuses } from "./topicEvidence";
@@ -18,7 +21,10 @@ import "./EvidenceFindings.css";
 export function evidenceFindings(state: StudyState) {
   return state.findings
     .filter(
-      (f) => f.status === "approved" && !state.excluded.includes(f.resultId)
+      (f) =>
+        f.status === "approved" &&
+        f.key !== false &&
+        !state.excluded.includes(f.resultId)
     )
     .map((f) => {
       const row = resultById.get(f.resultId);
@@ -101,13 +107,15 @@ function Star() {
     </span>
   );
 }
+/** Has search (a magnifier) or has shortlisted (a bookmark): an icon as
+ *  well as a colour, so the two read apart without colour. */
 function Dot({ shortlist = false }: { shortlist?: boolean }) {
   return (
-    <span
-      aria-hidden="true"
+    <Glyph
       className={
         shortlist ? "evidence-dot evidence-dot--shortlist" : "evidence-dot"
       }
+      icon={shortlist ? Bookmark02Icon : Search01Icon}
     />
   );
 }

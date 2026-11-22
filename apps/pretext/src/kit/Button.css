@@ -221,3 +221,10 @@
   --button-icon-color: var(--color-ink);
   --button-focus-ring-color: var(--color-primary);
 }
+
+/* A label that wraps fills the button's width, so it reads from the left;
+   a label that fits keeps the button's centring. */
+.button__label {
+  min-width: 0;
+  text-align: start;
+}

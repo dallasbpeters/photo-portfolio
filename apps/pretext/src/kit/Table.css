@@ -94,7 +94,8 @@
 
 .table__stack-sub {
   font-size: 0.85em;
-  color: color-mix(in oklch, currentColor 72%, transparent);
+  /* Solid muted ink: a see-through tint fell below AA contrast. */
+  color: var(--color-muted-ink);
 }
 
 .table__label {

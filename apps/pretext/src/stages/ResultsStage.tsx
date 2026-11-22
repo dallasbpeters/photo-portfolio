@@ -36,6 +36,13 @@ import {
 } from "./useStudy";
 import "./ResultsStage.css";
 
+/** Each result status as the legend's tag, so its icon matches the key. */
+const STATUS_TAG = {
+  Excluded: "excluded",
+  "Not reviewed": "not-reviewed",
+  Reviewed: "reviewed",
+} as const;
+
 export function ResultsStage({
   project,
   state,
@@ -222,13 +229,13 @@ export function ResultsStage({
               >
                 {result.title}
               </ListItem>
-              <span
-                aria-label={status}
+              <Tag
                 className="results-browser__status"
-                data-status={status}
-                role="img"
                 title={status}
-              />
+                variant={STATUS_TAG[status]}
+              >
+                {status}
+              </Tag>
             </li>
           );
         })}

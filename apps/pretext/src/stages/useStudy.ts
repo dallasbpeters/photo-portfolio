@@ -39,6 +39,9 @@ export type FindingStatus = "approved" | "pending" | "rejected";
 
 export interface GeneratedFinding {
   id: string;
+  /** Key findings go on to literature screening; off keeps it in the
+   *  Results only. Absent means key, so earlier approvals still carry. */
+  key?: boolean;
   resultId: string;
   status: FindingStatus;
   text: string;
@@ -126,7 +129,10 @@ const initialFindings = (): GeneratedFinding[] =>
 export const approvedFindings = (state: StudyState) =>
   state.findings
     .filter(
-      (f) => f.status === "approved" && !state.excluded.includes(f.resultId)
+      (f) =>
+        f.status === "approved" &&
+        f.key !== false &&
+        !state.excluded.includes(f.resultId)
     )
     .map((f) => ({ id: f.id, label: f.text, resultId: f.resultId }));
 
