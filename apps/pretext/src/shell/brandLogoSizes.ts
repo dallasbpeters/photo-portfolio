@@ -2,10 +2,10 @@
 export const BRAND_LOGO_SIZES = {
   "pretext-on-dark": {
     height: 423,
-    width: 1701,
+    width: 1705,
   },
   "pretext-on-light": {
     height: 437,
-    width: 1701,
+    width: 1668,
   },
 } as const;

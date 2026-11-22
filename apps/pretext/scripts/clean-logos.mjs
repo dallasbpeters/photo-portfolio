@@ -97,11 +97,17 @@ try {
   rmSync(tree, { force: true, recursive: true });
 }
 
+// Written in the shape the formatter wants, so the pre-commit check passes.
+const entries = Object.entries(sizes)
+  .map(
+    ([name, { height, width }]) =>
+      `  "${name}": {\n    height: ${height},\n    width: ${width},\n  },`
+  )
+  .join("\n");
 writeFileSync(
   join(app, "src/shell/brandLogoSizes.ts"),
   `/** Each logo's own size, from its viewBox. Written by scripts/clean-logos.mjs. */
-export const BRAND_LOGO_SIZES = ${JSON.stringify(sizes, null, 2)} as const;
-`
+export const BRAND_LOGO_SIZES = {\n${entries}\n} as const;\n`
 );
 for (const [name, { width, height }] of Object.entries(sizes)) {
   console.log(`${name}.svg  ${width}×${height}  titled "${TITLE}"`);
