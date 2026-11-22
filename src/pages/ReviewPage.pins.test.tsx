@@ -6,7 +6,10 @@ import { afterEach, expect, it, vi } from "vitest";
 import { DEFAULT_REVIEW_DOC, type ReviewPin } from "../../config/review.js";
 import type { ReviewRecord } from "../services/reviewService";
 
-/** A pin on the screenshot brings its note to the top of the window. */
+/**
+ * A pin on the screenshot brings its note to the top of the window, and a
+ * note brings its pin into view on the screenshot.
+ */
 
 const pin = (id: string, title: string, y: number): ReviewPin => ({
   body: "A long explanation. ".repeat(40),
@@ -80,10 +83,11 @@ afterEach(async () => {
   host?.remove();
 });
 
-it("scrolls a clicked pin's note to the top and marks it", async () => {
-  host = document.createElement("div");
-  document.body.append(host);
-  root = createRoot(host);
+const mount = async (): Promise<HTMLDivElement> => {
+  const el = document.createElement("div");
+  host = el;
+  document.body.append(el);
+  root = createRoot(el);
   await act(() => {
     root?.render(
       <MemoryRouter initialEntries={["/review/pins"]}>
@@ -94,11 +98,20 @@ it("scrolls a clicked pin's note to the top and marks it", async () => {
     );
   });
   await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
+  return el;
+};
+
+const pinButton = (el: HTMLElement, label: string): HTMLButtonElement =>
+  el.querySelector(`[aria-label="${label}"]`) as HTMLButtonElement;
+
+const isShown = (pinEl: HTMLElement): boolean =>
+  pinEl.classList.contains("review-page__pin--shown");
+
+it("scrolls a clicked pin's note to the top and marks it", async () => {
+  const el = await mount();
 
   const scrolled = vi.spyOn(Element.prototype, "scrollIntoView");
-  const third = host.querySelector(
-    '[aria-label="Note 3: Third"]'
-  ) as HTMLButtonElement;
+  const third = pinButton(el, "Note 3: Third");
   await act(() => third.click());
 
   const note = document.getElementById("note-c");
@@ -109,4 +122,40 @@ it("scrolls a clicked pin's note to the top and marks it", async () => {
   expect(note?.classList.contains("review-page__note")).toBe(true);
   expect(getComputedStyle(note as HTMLElement).display).toBe("grid");
   scrolled.mockRestore();
+});
+
+it("rings a clicked note's pin and brings it into view", async () => {
+  const el = await mount();
+  const scrolled = vi.spyOn(Element.prototype, "scrollIntoView");
+  const third = pinButton(el, "Note 3: Third");
+  const title = document
+    .getElementById("note-c")
+    ?.querySelector(".review-page__note-title") as HTMLElement;
+  await act(() => title.click());
+
+  // The pin itself, or the pane its picture scrolls in when it has one.
+  expect([third, third.closest(".review-page__figure")]).toContain(
+    scrolled.mock.contexts[0]
+  );
+  expect(isShown(third)).toBe(true);
+
+  // A keyboard reaches the same thing through the note's number, and only
+  // one pin is ringed at a time.
+  const second = pinButton(el, "Note 2: Second");
+  await act(() => pinButton(el, "Show note 2 on the screenshot").click());
+  expect(isShown(second)).toBe(true);
+  expect(isShown(third)).toBe(false);
+  scrolled.mockRestore();
+});
+
+it("leaves the picture alone when a click in a note was for its text", async () => {
+  const el = await mount();
+  const third = pinButton(el, "Note 3: Third");
+  const body = document
+    .getElementById("note-c")
+    ?.querySelector(".review-page__note-body") as HTMLElement;
+  window.getSelection()?.selectAllChildren(body);
+  await act(() => body.click());
+  expect(isShown(third)).toBe(false);
+  window.getSelection()?.removeAllRanges();
 });

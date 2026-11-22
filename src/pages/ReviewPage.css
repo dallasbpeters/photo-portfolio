@@ -551,6 +551,45 @@
   cursor: pointer;
 }
 
+/*
+ * The pin a note pointed at, or the one just clicked: a little larger, with
+ * a halo in its own colour that pulses twice and then rests, so it can still
+ * be found on a busy screenshot once the scrolling has stopped.
+ */
+.review-page__pin--shown {
+  z-index: 4;
+  transform: translate(-50%, -50%) scale(1.25);
+}
+
+.review-page__pin--shown::after {
+  position: absolute;
+  inset: calc(var(--spacing) * -1.5);
+  z-index: -1;
+  content: "";
+  background: inherit;
+  border-radius: inherit;
+  opacity: 0.4;
+  animation: review-pin-shown 0.9s ease-out 2;
+}
+
+@keyframes review-pin-shown {
+  from {
+    opacity: 0.8;
+    scale: 0.6;
+  }
+
+  to {
+    opacity: 0;
+    scale: 2.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .review-page__pin--shown::after {
+    animation: none;
+  }
+}
+
 .review-page__note:first-child {
   padding-block-start: 0;
 }
@@ -640,6 +679,12 @@
   font-weight: 600;
 }
 
+/* A note beside a picture points at its pin. Its text can still be selected. */
+.review-page__note--pick .review-page__note-n,
+.review-page__note--pick .review-page__note-title {
+  cursor: pointer;
+}
+
 .review-page__note-kind {
   margin-inline-start: calc(var(--spacing) * 2);
   font-size: var(--text-xs-ui);
@@ -713,6 +758,15 @@
     height: 14pt;
     font-size: 7pt;
     box-shadow: none;
+  }
+
+  /* Paper shows every pin alike, whichever was picked on screen. */
+  .review-page__pin--shown {
+    transform: translate(-50%, -50%);
+  }
+
+  .review-page__pin--shown::after {
+    display: none;
   }
 
   /* Paper is white whatever the site's theme: back to the light sheet. */

@@ -2,21 +2,14 @@ import "./ReviewPage.css";
 import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import {
-  isRichTextEmpty,
-  type RichText,
-  type TextBlock,
-  textToBlocks,
-} from "../../config/proposal.js";
-import { PIN_LABELS, type ReviewScreen } from "../../config/review.js";
+import { isRichTextEmpty } from "../../config/proposal.js";
+import type { ReviewScreen } from "../../config/review.js";
 import { reviewAppOf } from "../../config/reviewApp.js";
 import {
   prioritizedFixes,
   REVIEW_FIX_PRIORITIES,
 } from "../../config/reviewPriorities.js";
 import { PageDesignView } from "../boards/pages/PageDesignView";
-import { PageContent } from "../cms/PageContent";
-import { PinWcagLinks } from "../components/review/PinWcagLinks";
 import { ReviewConceptPreview } from "../components/review/ReviewConceptPreview";
 import {
   ReviewMarks,
@@ -37,8 +30,10 @@ import {
 } from "./ReviewFeedback";
 import { ReviewHero } from "./ReviewHero";
 import { ReviewLock } from "./ReviewLock";
+import { Notes, noteId, Prose, pinId } from "./ReviewNotes";
 import { ReviewPrintCapture } from "./ReviewPrintCapture";
 import { ReviewSidebar, reviewAnchor } from "./ReviewSidebar";
+import { showNoteInList, showPinOnPicture } from "./reviewPinFocus";
 
 /**
  * A site review as the client reads it: the opening, the headline
@@ -287,8 +282,6 @@ function PriorityFixList({ doc }: { doc: ReviewRecord["doc"] }) {
   );
 }
 
-const noteId = (pinId: string): string => `note-${pinId}`;
-
 /**
  * A phone capture is shown in a phone: frame, screen, the camera's pill and
  * side buttons. The capture fills the screen to the top, as on a real phone,
@@ -375,56 +368,27 @@ function Screen({
         <h2 className="doc-band__title">{screen.title || "Screen"}</h2>
         <div className="doc-band__body">
           {isRichTextEmpty(screen.note) ? null : <Prose text={screen.note} />}
-          <ol className="review-page__notes">
-            {screen.pins.map((pin, i) => (
-              <li
-                className="review-page__note"
-                id={noteId(pin.id)}
-                key={pin.id}
-              >
-                <span
-                  className={`review-page__note-n review-page__note-n--${pin.kind}`}
-                >
-                  {firstNumber + i}
-                </span>
-                <div>
-                  <p className="review-page__note-title">
-                    {pin.title || "Note"}
-                    <span className="review-page__note-kind">
-                      {kindLabel(pin.kind)}
-                    </span>
-                  </p>
-                  {isRichTextEmpty(pin.body) ? null : (
-                    <div className="review-page__note-body">
-                      <Prose text={pin.body} />
-                    </div>
-                  )}
-                  <PinWcagLinks
-                    className="review-page__note-wcag"
-                    wcag={pin.wcag}
-                  />
-                  {pin.concepts?.map((concept) => (
-                    <ReviewConceptPreview concept={concept} key={concept.id} />
-                  ))}
-                </div>
-              </li>
-            ))}
-          </ol>
+          <Notes firstNumber={firstNumber} pins={screen.pins} />
         </div>
         <ScreenComments screenId={screen.id} />
       </section>
     );
   }
   // A pin on the picture brings its note to the top of the window, beside
-  // the screenshot, and marks it for a moment so the eye lands on it.
+  // the screenshot, and marks it for a moment so the eye lands on it. A note
+  // does the same the other way: its pin comes into view and is ringed.
   const showNote = (id: string) => {
-    const reduce = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    document.getElementById(noteId(id))?.scrollIntoView({
-      behavior: reduce ? "auto" : "smooth",
-      block: "start",
-    });
+    const note = document.getElementById(noteId(id));
+    if (note) {
+      showNoteInList(note);
+    }
+    setShown(id);
+  };
+  const showPin = (id: string) => {
+    const pin = document.getElementById(pinId(id));
+    if (pin) {
+      showPinOnPicture(pin);
+    }
     setShown(id);
   };
   const hasPrintCapture = screen.pins.length > 0 || screen.marks.length > 0;
@@ -489,7 +453,11 @@ function Screen({
               {screen.pins.map((pin, i) => (
                 <button
                   aria-label={`Note ${firstNumber + i}: ${pin.title || "Note"}`}
-                  className={`review-page__pin review-page__pin--${pin.kind}`}
+                  className={cn(
+                    `review-page__pin review-page__pin--${pin.kind}`,
+                    shown === pin.id && "review-page__pin--shown"
+                  )}
+                  id={pinId(pin.id)}
                   key={pin.id}
                   onClick={() => showNote(pin.id)}
                   style={{ left: `${pin.x * 100}%`, top: `${pin.y * 100}%` }}
@@ -501,80 +469,14 @@ function Screen({
             </div>
           </figure>
         </Device>
-        <ol className="review-page__notes">
-          {screen.pins.map((pin, i) => (
-            <li
-              className={cn(
-                "review-page__note",
-                shown === pin.id && "review-page__note--shown"
-              )}
-              id={noteId(pin.id)}
-              key={pin.id}
-            >
-              <span
-                className={`review-page__note-n review-page__note-n--${pin.kind}`}
-              >
-                {firstNumber + i}
-              </span>
-              <div>
-                <p className="review-page__note-title">
-                  {pin.title || "Note"}
-                  <span className="review-page__note-kind">
-                    {kindLabel(pin.kind)}
-                  </span>
-                </p>
-                {isRichTextEmpty(pin.body) ? null : (
-                  <div className="review-page__note-body">
-                    <Prose text={pin.body} />
-                  </div>
-                )}
-                <PinWcagLinks
-                  className="review-page__note-wcag"
-                  wcag={pin.wcag}
-                />
-                {pin.concepts?.map((concept) => (
-                  <ReviewConceptPreview concept={concept} key={concept.id} />
-                ))}
-              </div>
-            </li>
-          ))}
-        </ol>
+        <Notes
+          firstNumber={firstNumber}
+          onPick={showPin}
+          pins={screen.pins}
+          shown={shown}
+        />
       </div>
       <ScreenComments screenId={screen.id} />
     </section>
   );
 }
-
-const kindLabel = (kind: ReviewScreen["pins"][number]["kind"]): string =>
-  PIN_LABELS[kind];
-
-function Prose({ text }: { text: RichText }) {
-  if (typeof text !== "string") {
-    return <PageContent doc={text} />;
-  }
-  return (
-    <>
-      {textToBlocks(text).map((block, index) => (
-        <ProseBlock block={block} key={blockKey(block, index)} />
-      ))}
-    </>
-  );
-}
-
-function ProseBlock({ block }: { block: TextBlock }) {
-  if (block.kind === "list") {
-    return (
-      <ul className="review-page__list">
-        {block.items.map((item) => (
-          <li key={item}>{item}</li>
-        ))}
-      </ul>
-    );
-  }
-  return <p className="review-page__prose">{block.text}</p>;
-}
-
-const blockKey = (block: TextBlock, index: number): string =>
-  block.kind === "list"
-    ? `list-${index}-${block.items[0] ?? ""}`
-    : `p-${index}-${block.text.slice(0, 24)}`;
