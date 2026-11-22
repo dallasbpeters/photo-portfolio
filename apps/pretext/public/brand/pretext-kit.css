@@ -1,4 +1,4 @@
-/* Brand kit revision: d72286964994d0de4755d676d7ae2172cb4acac15a6be67c87a9f1af73e30068 */
+/* Brand kit revision: 71ced1252afe57f27db5f3f9ad9de82dd5289151eb3efcac9a3555d1880769e4 */
 /* Generated from the Pretex[t] brand kit. */
 @import url("https://api.fontshare.com/v2/css?f[]=general-sans%40100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900&display=swap");
 @import url("https://fonts.googleapis.com/css?family=Space+Mono:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
@@ -36,6 +36,7 @@
   --kit-disabled-border: oklch(86.6006% 0.004082 106.484);
   --color-primary-ring: oklch(from var(--color-primary) l c h / 48%);
   --font-primary: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-label: "Space Mono", ui-sans-serif, system-ui, sans-serif;
 }
 :root .button:where(:not([class*="button--"])):hover:not(:disabled) { border-color: var(--button-hover-border-color); }
 :root .button:where(:not([class*="button--"])) {
