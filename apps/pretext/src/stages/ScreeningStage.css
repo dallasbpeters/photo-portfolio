@@ -84,6 +84,7 @@
    one row on the text column, wrapping only when they truly do not fit. */
 .screening__paper-actions {
   gap: 0.25rem 1.25rem;
+  justify-content: flex-end;
   margin-block-start: 0.25rem;
 }
 

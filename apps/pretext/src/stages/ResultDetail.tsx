@@ -257,7 +257,7 @@ export function ResultDetail({
     : findings;
   const findingSection = (
     <section className="results-stack">
-      <div className="result-actions">
+      <div className="result-actions result-actions--split">
         <Text as="h2" variant="h4">
           {selectedFindingId ? "Finding" : "Findings"} for {label}
         </Text>
@@ -292,7 +292,7 @@ export function ResultDetail({
             </div>
             <Text>{f.text}</Text>
             {f.status === "rejected" ? null : (
-              <div className="result-actions">
+              <div className="result-actions result-actions--end">
                 <KeyChoice
                   isKey={f.key !== false}
                   onChange={(key) =>
@@ -358,7 +358,7 @@ export function ResultDetail({
         {row.issue && !state.resolved.includes(row.id) && !excluded && (
           <Card title="Parsing issue">{row.issue}</Card>
         )}
-        <div className="result-actions">
+        <div className="result-actions result-actions--end">
           <ReviewToggle
             label={label}
             onChange={(on) => review(on ? "reviewed" : "reset")}

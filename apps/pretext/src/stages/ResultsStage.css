@@ -20,6 +20,15 @@
   align-items: center;
 }
 
+/* Actions sit at the right edge, where the eye ends up moving forward;
+   a heading beside them stays at the left. */
+.result-actions--end {
+  justify-content: flex-end;
+}
+.result-actions--split > :first-child {
+  margin-inline-end: auto;
+}
+
 .panel__content .results-stack > .result-actions {
   inline-size: 100%;
 }
