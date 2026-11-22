@@ -1,0 +1,85 @@
+{
+  "id": "setup",
+  "title": "Project Setup",
+  "intro": "Project Setup is where a project is created and its team is assembled. You give the project a name and description, describe the type of study, choose the kind of manuscript you're writing towards and the English spelling Pretext writes in, then add the people who will work on it and set their roles.",
+  "sections": [
+    {
+      "title": "Key ideas",
+      "entries": [
+        {
+          "title": "Project roles",
+          "body": "A project has four roles. A Project owner has full control, including managing the team, editing, archiving, and deleting the project, and approving work. An Editor does the hands-on work at every stage. An Approver can do everything an Editor can and also approves or returns work submitted for approval. A Viewer can read everything and add notes but can't change anything. A project can have several Owners, and must always keep at least one."
+        },
+        {
+          "title": "Approval review",
+          "body": "Approval review switches on automatically when a project has at least one Approver, or when an Owner turns on \"Owners participate in approval review\". With it on, Editors submit Key findings, evidence, Interpretations, and main Drafting Setup changes for approval instead of finalising them, and only Owners and Approvers can approve the manuscript for export. With it off, Owners and Editors approve work directly."
+        },
+        {
+          "title": "Manuscript type",
+          "body": "The manuscript type you choose when creating a project, Journal Article, Conference Deliverable, or Thesis Chapter, sets the starting point for the project. It is the type pre-selected when you create a manuscript, and it decides whether Background topics are proposed automatically (thesis chapters), offered as an option (journal articles), or not used (conference deliverables). Each manuscript then has its own type, chosen when the manuscript is created and fixed after that, so one project can hold, for example, a journal article and a conference poster."
+        }
+      ]
+    },
+    {
+      "title": "How to",
+      "entries": [
+        {
+          "title": "Create project",
+          "body": "To create a project, choose New Project on the dashboard. Under Project details, enter a Project name and a Description, and optionally a Sponsor. Under Study type, choose the Study substrate, the Study objective, and whether the study has multiple experimental arms. Then choose a manuscript type, check the summary, and choose Create project. You become the project's Owner. New Project is available only to organisation owners and administrators."
+        },
+        {
+          "title": "Project spelling",
+          "body": "When you create a project, choose its Spelling: \"UK English (randomised, colour)\" or \"US English (randomized, color)\". This is required. Pretext uses it for everything it writes in the project, and each new manuscript starts from it; a manuscript can choose its own spelling in Drafting Setup."
+        },
+        {
+          "title": "Manage team",
+          "body": "To add people to a project, open the project's menu on the dashboard and choose Manage team. Under \"Add organization user\", pick a member of your organisation, choose their Project role, and choose Add. New members are added as Viewer unless you choose otherwise. Use the role list beside each person to change their role, and Remove to take them off the project. People must already belong to your organisation to be added."
+        },
+        {
+          "title": "Approval review",
+          "body": "To use approval review in a project with no Approver, open Manage team and turn on \"Owners participate in approval review\". Owners then approve submitted work. Any Owner can change this setting. Adding an Approver to the team turns approval review on whatever this setting says."
+        },
+        {
+          "title": "Edit, archive, or delete project",
+          "body": "From a project's menu on the dashboard, choose Edit project to change its details, study type, manuscript type, or Status, or Archive project to move it to the Archive section of the dashboard. To bring an archived project back, edit it and change its Status. Delete project appears only for archived projects, and asks you to confirm."
+        }
+      ]
+    },
+    {
+      "title": "Tips",
+      "entries": [
+        {
+          "title": "Study type",
+          "body": "Choose the Study substrate and Study objective that match your study as it was run. Pretext uses the study type when it drafts literature searches for your findings and when it sets up each new manuscript, so a wrong choice carries into both."
+        },
+        {
+          "title": "Approval review",
+          "body": "Add an Approver only when you want a formal sign-off step. As soon as a project has an Approver, Editors can no longer approve Key findings, evidence, or Interpretations themselves, and main Drafting Setup changes wait for approval before anything can be generated."
+        }
+      ]
+    },
+    {
+      "title": "Watch out",
+      "entries": [
+        {
+          "title": "Project spelling",
+          "body": "A project's spelling can't be changed after the project is created. If a manuscript needs the other spelling, set it in that manuscript's Drafting Setup before any section is generated."
+        },
+        {
+          "title": "Edit, archive, or delete project",
+          "body": "Archiving a project happens straight away, without a confirmation. Deleting an archived project removes it from the dashboard for everyone on it, and you can't undo it yourself."
+        }
+      ]
+    },
+    {
+      "title": "Roles",
+      "entries": [
+        {
+          "title": "Manage team",
+          "body": "Only a Project owner can manage the team, change the approval review setting, or edit, archive, or delete a project. If you need someone added or a role changed, ask an Owner of the project.",
+          "roles": ["Editor", "Approver", "Viewer"]
+        }
+      ]
+    }
+  ]
+}

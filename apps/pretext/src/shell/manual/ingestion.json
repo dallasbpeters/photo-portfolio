@@ -1,0 +1,182 @@
+{
+  "id": "ingestion",
+  "title": "Data Ingestion",
+  "intro": "Data Ingestion is where you provide the source material Pretext builds everything from: your study results, the context needed to interpret them, and any supporting documentation. Findings, evidence, interpretations, and the manuscript itself all trace back to what's provided here.",
+  "sections": [
+    {
+      "title": "Key ideas",
+      "entries": [
+        {
+          "title": "Extracted Content",
+          "body": "When you upload Study Results, Pretext parses each file and extracts its tables and figures. Each parsed table and figure is listed under Extracted Content in the left panel, and clicking an entry opens a preview of the source file it came from, where you can check the parsed result; choose Back to Data Ingestion to return. Pretext uses the table and figure numbers from your source file. It does not create its own numbering, and if a number isn't clear from the source, it leaves that number blank. You can't rename or renumber tables and figures in Data Ingestion; that becomes possible once you reach Results & Findings. Results & Findings works from these parsed tables and figures, so this step seeds the rest of the pipeline."
+        },
+        {
+          "title": "Upload/Describe tabs",
+          "body": "Study Context can be provided in two ways, using the Upload and Describe tabs on the Study Context card. Upload: add your study protocol or research proposal as a Word (DOCX) file or a text-based PDF, and Pretext prepares a study digest from it. Describe: if you have no protocol, complete the form, which asks for the same information as named fields. Pretext distils either input into the study digest that every later stage uses. Whichever route you use, give Pretext the most comprehensive study context available; a protocol or research proposal is best. Once a document has been uploaded, the Describe tab is disabled; to change what Pretext works from, edit the study digest instead, or remove the document to use Describe. Study Context must include at least one primary objective either way. The Statistical Analysis Plan (SAP) card has the same two tabs but is optional and takes free text in Describe mode. Add it separately only if it isn't already part of your Study Context."
+        },
+        {
+          "title": "Study digest",
+          "body": "Pretext distils your Study Context into a study digest, and finding generation, evidence search setup, and manuscript drafting all use the digest as their study context, rather than the raw protocol. When you upload a protocol or research proposal, Pretext prepares the digest on the Data Ingestion page as soon as the file has been read, and the Study Context card then shows \"Study digest ready\" with a View digest link. The digest has named fields for primary objectives, secondary objectives, study design, population, interventions and comparators, primary endpoint, key secondary endpoints, design rationale, and other notes, followed by a Detailed digest in prose. It also draws on your Statistical Analysis Plan, Supplemental Documentation, and Additional Instructions when you have provided them. You aren't asked to confirm the digest, but you can open and edit it, and your edits are saved over the digest and used by later stages. The Describe form is a different kind of input: Pretext distils it when you choose Continue to Results & Findings, and the fields you typed are used exactly as you entered them. With the Describe form there is no digest to open on this page; to change what Pretext works from, edit the form."
+        },
+        {
+          "title": "Study objectives",
+          "body": "Study objectives are a required part of Study Context for every output type, because every format states the study's objective: a journal article ends its Introduction with it, and abstracts and thesis chapters state it too. Pretext needs at least one primary objective before you can complete Data Ingestion. Primary and secondary objectives are held separately. If you write a thesis chapter, the objectives you provide here are used later to prefill the chapter's research questions, which you can edit."
+        },
+        {
+          "title": "Additional Instructions",
+          "body": "Additional Instructions is a standing, project-wide input: whatever you write here steers how Pretext interprets your material at every later stage, not just this one. This is different from the guidance prompts attached to specific actions later on (generating a finding, a search query, an interpretation, a manuscript section), which apply only to that one action. Use Additional Instructions for things true throughout the project, such as design quirks, terminology, exclusions, and context a reader would need but the raw data doesn't show. Use the per-action guidance prompts for direction specific to whatever you're generating at that moment."
+        }
+      ]
+    },
+    {
+      "title": "How to",
+      "entries": [
+        {
+          "title": "Study Results",
+          "body": "Upload your analysed tables, figures, or listings under Study Results. The accepted file types are DOCX, RTF, JPG, and PNG only: Word or RTF documents of up to 20 MB each that contain numbered tables or figures, or figure images on their own. Click the upload area or drag files onto it; you can add several files at once, and use Add more to add others later. This category is required. Pretext parses the upload into the tables and figures the rest of the pipeline works from."
+        },
+        {
+          "title": "Study Results figure images",
+          "body": "When you add a PNG or JPG figure image to Study Results on its own, after your first upload and data ingestion, Pretext opens an Add figure window for each image before uploading it. Enter the Figure number, which is required, and optionally a Title and a Caption. Under \"Use this figure as\", keep Standalone figure result, or pick the table the figure illustrates. Choose Add figure to upload it, or Skip this image to leave it out. Pretext refuses a figure number that is already used in the project."
+        },
+        {
+          "title": "Study Context",
+          "body": "Under Study Context, upload your study protocol or research proposal if you have one, as a Word (DOCX) file or a text-based PDF of up to 50 MB. Pretext prepares a study digest from it automatically, and you don't need to confirm it. This category is required, and it must include at least one primary objective. If Pretext can't find a primary objective in your document, add one in the study digest before you proceed. If you have no protocol, use the Describe tab instead, where only a primary objective is required. Describe is disabled once a document has been uploaded, so choose one route or the other."
+        },
+        {
+          "title": "Study Context",
+          "body": "If you have no protocol, open the Describe tab under Study Context and complete the form. What you type is saved automatically, and Pretext distils it into the study digest that later stages use. At least one primary objective is required; use Add another to enter more than one. The other fields are optional, but each one you fill in gives Pretext more to work from: secondary objectives, study design, population, interventions and comparators, primary endpoint, key secondary endpoints, design rationale, and anything else Pretext should know."
+        },
+        {
+          "title": "Study digest",
+          "body": "To review or change the study digest Pretext prepared from your uploaded protocol, choose View digest on the Study Context card, then choose Edit. Change the fields or the Detailed digest text and choose Save, or Cancel to discard. Your edits are saved over the digest, the digest is marked \"Edited by you\", and later stages use the edited version. Reviewing is optional, except when Pretext couldn't find a primary objective, in which case you must add one here before you can proceed. If you used the Describe form instead of uploading a document, there is no digest to open; edit the form."
+        },
+        {
+          "title": "Study digest",
+          "body": "When the Study Context card shows \"Study summary outdated\", choose Rebuild study summary in the right panel, then confirm. Pretext saves your typed changes and prepares a new study digest from your current materials and instructions, without going through the Results & Findings preparation again. Edits you made to the previous digest are not carried over."
+        },
+        {
+          "title": "Statistical Analysis Plan (SAP)",
+          "body": "Upload the Statistical Analysis Plan separately only if it isn't already part of your Study Context. On the Statistical Analysis Plan (SAP) card, upload it as a Word (DOCX) file or a text-based PDF, or type a description on the Describe tab. This category is optional."
+        },
+        {
+          "title": "Supplemental Documentation",
+          "body": "To add Supplemental Documentation, first write a short description of what the documents contain in the Describe contents box. The upload controls stay disabled until you have entered it. Then choose Browse files and select one or more files. Supplemental files must be Word (DOCX) files or text-only PDFs of up to 50 MB; other formats are refused. The description is attached to the files you upload with it and the box is then cleared, so write a new description for the next set of files. This category is optional."
+        },
+        {
+          "title": "Additional Instructions",
+          "body": "Use the Additional Instructions field to add any free-text guidance you want Pretext to keep in mind across the whole project. This category is optional and can be left blank."
+        },
+        {
+          "title": "Extracted Content",
+          "body": "After Study Results is uploaded, review the entries under Extracted Content in the left panel. Each entry is a table or figure Pretext parsed from your files, numbered as in your source. Click an entry to open a preview of the source file and check the parsed result, then choose Back to Data Ingestion. If an entry has no number, Pretext couldn't determine it from your source. You can't rename or renumber tables and figures in Data Ingestion; you can do that once you reach Results & Findings. Confirm that every table and figure you expect is present and matches your source before moving on to Results & Findings."
+        },
+        {
+          "title": "Page navigation",
+          "body": "Once Study Results is uploaded and parsed, and Study Context includes at least one primary objective, click Continue to Results & Findings in the right panel. Until then the button stays disabled, and pointing to it shows what is still needed; the Upload Summary above it shows the state of each input. Check the parsed tables and figures first. Pretext then prepares your files, distils your Study Context, and sorts your tables into categories, showing its progress as it goes. When it reports that Results & Findings is ready, click Continue to Results & Findings again to open the page. SAP, Supplemental Documentation, and Additional Instructions are optional; they aren't gating requirements."
+        }
+      ]
+    },
+    {
+      "title": "Tips",
+      "entries": [
+        {
+          "title": "Study Context",
+          "body": "Give Pretext the most comprehensive Study Context available. If you have a protocol or research proposal, upload it. If not, use the Describe form and fill in as many fields as you can, not just the required primary objective. Findings and interpretations are only as specific and accurate as the context behind them."
+        },
+        {
+          "title": "Study digest",
+          "body": "You don't have to review the study digest Pretext produces from your protocol, but a quick skim is worth it. Later stages work from the digest, not from re-reading your protocol, so check that the objectives and primary endpoint are right and edit anything missing or wrong. Your edits are saved over the digest."
+        },
+        {
+          "title": "Extracted Content",
+          "body": "Open each entry under Extracted Content and check it against your source file, not just the count. A table that parsed with a shifted header row or a missing column feeds inaccurate numbers into your findings. Tables can't be edited in Pretext, so correct the table in your source document and upload the corrected file."
+        },
+        {
+          "title": "Additional Instructions",
+          "body": "Use Additional Instructions for things true throughout the project, such as design quirks, terminology, exclusions, and context a reader would need but the raw data doesn't show. For example, \"This trial was stopped early for efficacy at the planned interim analysis\" or \"Site 4 was excluded from the primary efficacy analysis due to a protocol deviation.\" Without a note like this, findings and interpretations generated later may miss context a reader would expect addressed."
+        },
+        {
+          "title": "Study objectives",
+          "body": "List primary and secondary objectives separately, and state each as a specific aim, for example \"To compare change in HbA1c from baseline to week 24 between Drug X and placebo.\" Pretext carries your objectives into finding generation, evidence search setup, and the manuscript itself, including the objective statement that ends a journal article's Introduction."
+        },
+        {
+          "title": "Supplemental Documentation",
+          "body": "Write the Supplemental Documentation description as if it's the only thing telling Pretext what this file is for. Say specifically what it contains and why it's relevant (e.g., \"prior publication reporting this cohort's baseline characteristics\" rather than \"background reading\")."
+        },
+        {
+          "title": "Statistical Analysis Plan (SAP)",
+          "body": "If your Statistical Analysis Plan isn't already part of your Study Context, upload it separately so Pretext has the analysis plan alongside your results tables. If your protocol or study context document already contains the SAP, there's no need to upload it again."
+        }
+      ]
+    },
+    {
+      "title": "Watch out",
+      "entries": [
+        {
+          "title": "Study Results",
+          "body": "Pretext works best with results as text and tables. If a figure is a graph or chart drawn from a table, upload that table too, so findings come from the exact numbers rather than from the image."
+        },
+        {
+          "title": "Study objectives",
+          "body": "If Pretext can't find study objectives in your protocol, it says so in Study Context, and you can't complete Data Ingestion until you add at least one primary objective in the study digest (choose Add objectives). Pretext never infers objectives from your results tables, so state them yourself."
+        },
+        {
+          "title": "Study Results",
+          "body": "You can add new tables from Data Ingestion or from Results & Findings. Revising a table that has already been uploaded isn't done here, and neither is renaming or renumbering tables and figures; do those from Results & Findings."
+        },
+        {
+          "title": "Extracted Content",
+          "body": "Table and figure numbers come from your source file, not from Pretext. If a number isn't clear in the source, Pretext leaves it blank rather than guessing one. You can't rename or renumber tables and figures in Data Ingestion; you can do that once you reach Results & Findings."
+        },
+        {
+          "title": "Study Results, Study Context",
+          "body": "Study Results and Study Context are both required before you can proceed, and Study Context must include at least one primary objective. The Statistical Analysis Plan, Supplemental Documentation, and Additional Instructions are optional and won't block you when you leave them empty. A file you do add to any of them has to be read successfully, or be removed, before you can continue."
+        },
+        {
+          "title": "Study Results",
+          "body": "If Pretext can't read a Study Results file, a notice names it and you can't continue until you deal with it: choose Retry failed, or Remove failed to go on with the files that were read. Pretext reads tables as text, so the usual causes are a scanned document or tables pasted in as pictures, a PDF (only DOCX, RTF, PNG, and JPG are accepted), a Word or RTF file over 20 MB, or a document with no numbered tables or figures. Export the tables from your statistics or word- processing software as editable Word or RTF tables and upload that file instead."
+        },
+        {
+          "title": "Study Context, Statistical Analysis Plan (SAP), Supplemental Documentation",
+          "body": "Pretext reads Study Context, Statistical Analysis Plan, and Supplemental Documentation files as text, so upload a Word (DOCX) file or a text-based PDF. A scanned PDF can't be read, and images inside a document aren't read as text. If Pretext reports that a file contains equations, embedded files, or symbols it can't read, upload a version without them, or remove the file and type the content on the Describe tab."
+        },
+        {
+          "title": "Remove uploaded file",
+          "body": "Removing an uploaded file from Data Ingestion is permanent. If tables from a Study Results file already have findings or later work built on them, Pretext lists what depends on the file and asks you to confirm, and deleting it removes those tables and all the work linked to them. To take a table out of the workflow while keeping it and its work, exclude it in Results & Findings instead."
+        },
+        {
+          "title": "Study Context",
+          "body": "A thin or generic Study Context doesn't just affect this page. It's the single biggest lever on how good your findings, interpretations, and eventual manuscript text will be. Treat this field with the same care you'd give the protocol section of a manuscript itself."
+        },
+        {
+          "title": "Study Context",
+          "body": "If you change your Study Context after the project is under way, Pretext prepares a new study digest. When you add, replace, or remove an uploaded document, it does this automatically once the file has been read. When you change typed content, such as the Describe form, Additional Instructions, or the Statistical Analysis Plan description, the Study Context card shows \"Study summary outdated\"; choose Rebuild study summary, below Continue to Results & Findings, to prepare the new digest (Continue to Results & Findings also does this). A new digest is written fresh from your sources, so edits you made to the previous digest are not carried over: open the new digest and reapply them. Findings generated earlier aren't flagged, so recheck any that depend on what you changed; Interpretations based on the old context show Needs update."
+        },
+        {
+          "title": "Supplemental Documentation",
+          "body": "For Supplemental Documentation, the upload controls stay disabled until you've written a content description. If Browse files doesn't respond, fill in the Describe contents box first."
+        },
+        {
+          "title": "Extracted Content",
+          "body": "If a parsed table or figure doesn't match your source file, fix it before you rely on it. Tables can't be edited inside Pretext. Correct the source document, then remove the file in Data Ingestion and upload the corrected one, or, once you reach Results & Findings, use Upload revised version on the table."
+        }
+      ]
+    },
+    {
+      "title": "Roles",
+      "entries": [
+        {
+          "title": "Page access",
+          "body": "As a Viewer, you can see everything uploaded to Data Ingestion, including the parsed tables and figures and the study digest, but you can't upload, edit, or remove anything on this page, and you can't prepare Results & Findings from it.",
+          "roles": ["Viewer"]
+        },
+        {
+          "title": "Remove uploaded file",
+          "body": "As an Editor or Approver, you can remove an uploaded file from Data Ingestion only while no result tables have come from it. Once a Study Results file has produced result tables, only the Project Owner can delete it. To take a table out of the workflow yourself, exclude it in Results & Findings.",
+          "roles": ["Editor", "Approver"]
+        }
+      ]
+    }
+  ]
+}

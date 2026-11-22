@@ -1,0 +1,195 @@
+{
+  "id": "full-text",
+  "title": "Full Text Review",
+  "intro": "Full Text Review is where you read your shortlisted papers in full, link the passages that bear on each Key finding or Background topic, and approve those passages as evidence. For each Key finding you then generate and approve one or more Interpretations, which carry the literature context and clinical meaning into your manuscript's Discussion. For each Background topic you approve a literature synthesis for the Introduction.",
+  "sections": [
+    {
+      "title": "Key ideas",
+      "entries": [
+        {
+          "title": "Papers and Findings tabs",
+          "body": "Full Text Review has two working views, chosen with tabs at the top of the left panel. Papers lists the papers to read; choose one to read its full text and link passages from it. Findings lists your approved Key findings; choose one to see every passage linked to it, grouped by paper, and to approve its passages and work on its Interpretations. A third tab, Background, appears once a Background topic has a shortlisted paper or a linked passage."
+        },
+        {
+          "title": "Papers",
+          "body": "The Papers tab lists every paper shortlisted in Evidence Screening for a current, approved Key finding or an accepted Background topic, plus any paper you added directly with Add paper. Each paper shows a status: Needs full text, Preparing, Ready to review, Reviewed, or Needs attention. A paper leaves the list if it is no longer shortlisted and wasn't added directly."
+        },
+        {
+          "title": "Full-text article",
+          "body": "Literature searches in Evidence Screening use PubMed only. Full text is fetched separately: when you open Full Text Review, Pretext tries to get the full text of each paper that has a PMID, DOI, or PMCID from open-access sources, trying PubMed Central first, then Europe PMC, then OpenAlex. It can't reach paywalled or institutional content. When no open-access version is found, the paper shows Automatic full text unavailable, and you can upload a PDF or paste the article text. An abstract is never used in place of the full text."
+        },
+        {
+          "title": "Passage links",
+          "body": "A passage is a stretch of article text you link to a Key finding or Background topic. One passage can be linked to several findings, and for each finding it has its own edited wording, note, evidence direction (Supports or Refutes), and approval. Changing or approving a passage for one finding doesn't change it for another. In the article, Pretext's suggestions are shown in amber with a dashed underline, marked Suggested, and passages you have linked are shaded blue, marked Linked passage."
+        },
+        {
+          "title": "Interpretation",
+          "body": "An Interpretation explains what a Key finding means in the light of the literature. Each Interpretation is generated from one approved passage you choose, together with the finding and your Study Context. A finding can have several Interpretations, one per source you want to discuss; the one marked Lead comes first in the manuscript, and only approved Interpretations are carried into it. Interpretation is where literature comparison and clinical meaning belong, as opposed to the finding itself, which reports your data only."
+        },
+        {
+          "title": "Drafting readiness",
+          "body": "A Key finding is Ready for drafting once it has current approved evidence and a current approved Interpretation. Manuscript Drafting opens as soon as one Key finding is ready; you don't have to finish them all first. Findings that aren't ready yet can't be used in the Discussion until they are. A project with no Key findings doesn't need Full Text Review: choose Draft without Key findings in Results & Findings instead."
+        },
+        {
+          "title": "Literature synthesis",
+          "body": "For each Background topic, Pretext reads all of the topic's approved passages together and writes one Literature synthesis, organised under What is known, Where studies agree, Where studies conflict, Limitations of earlier work, and The gap. Each claim cites the passages behind it. Once approved, the synthesis feeds the Introduction of a journal article or thesis chapter. Topic passages have no Supports or Refutes direction and no Interpretations."
+        }
+      ]
+    },
+    {
+      "title": "How to",
+      "entries": [
+        {
+          "title": "Papers",
+          "body": "In the Papers tab, choose a paper to open its full text. Use Search article to find words in it, the arrows to move to the next paper, and the star to add it to your Favourites. The Full text, Linked, and Favourites filters above the list narrow it down. Choose Mark reviewed once you have finished with a paper; this only changes its status and doesn't affect drafting."
+        },
+        {
+          "title": "Full-text article",
+          "body": "If Pretext couldn't fetch a paper's full text, choose Upload PDF and add a searchable PDF of up to 25 MB, or choose Paste article text and paste the article. Set Completeness to Complete article, Partial article, or Unknown, then save. To try the open-access sources again, choose Try automatic retrieval again. To swap in a better copy later, open Manage full text and use Upload PDF or Paste article text there, then Replace current document."
+        },
+        {
+          "title": "Scan for relevant passages",
+          "body": "Once a paper's full text has been processed, choose Scan for relevant passages. Pretext checks the paper against every approved Key finding in the project, and the Background topics it was shortlisted for, and suggests up to 8 passages per finding. When it finishes, review the suggestions in the article. Choose Scan again to run it again later. Tables, captions, headings, and references are never suggested."
+        },
+        {
+          "title": "Suggested passages",
+          "body": "To review a suggestion, click the amber passage in the article. Tick the findings it should be linked to and choose Confirm selected, or choose Reject selected suggestions to drop it. You can set its direction to Supports or Refutes and add a note for each finding. Confirmed passages turn blue and appear for approval in the Findings tab."
+        },
+        {
+          "title": "Passage links",
+          "body": "To link a passage yourself, select the text in the article and choose Link to Finding. Tick one or more findings, set a direction for each if you want, and choose Confirm link. One passage can be linked to several findings, but two different passages can't overlap, so you can't select text that is already part of another passage. To use part of that text for another finding, link the existing passage to it, then choose Edit on the passage in the Findings view to trim it for that finding. To add or remove links later, click the blue passage and use Add Finding or the unlink icon. Table content can't be linked."
+        },
+        {
+          "title": "Add excerpt",
+          "body": "When you can't get a paper's full text, choose Add excerpt. Paste the quotation exactly as it appears in the article under Exact passage, add the section or page, and an optional reviewer note. Under \"Apply as independent drafts for\", tick at least one finding or topic, then choose Add to finding. The excerpt isn't checked against the article, so copy it accurately."
+        },
+        {
+          "title": "Evidence approval",
+          "body": "In the Findings tab, choose a Key finding to see its Linked Evidence, grouped by paper. Check each passage, choose Edit to adjust its wording for this finding if needed, then choose Approve passage or Reject passage. Repeat the review for every finding that uses a shared passage."
+        },
+        {
+          "title": "Interpretation",
+          "body": "In the Findings tab, choose a Key finding with at least one approved passage. Under Interpretations, choose the Approved passage to base it on, add optional Guidance, and choose Generate Interpretation. Check the draft against the finding and the passage, edit it if needed, and approve it. Generate further Interpretations from other approved passages if you want to discuss more sources, and use Set as Lead and the arrows to set their order."
+        },
+        {
+          "title": "Interpretation",
+          "body": "To redo an Interpretation, choose Regenerate on it, keep the original passage or choose another, add optional guidance, and generate. An Interpretation marked Needs update must be regenerated before it can be approved. Choose Delete to take an Interpretation out of use; its history is kept."
+        },
+        {
+          "title": "Literature synthesis",
+          "body": "In the Background tab, choose a topic. Under Shortlisted papers, choose Find passages on each paper whose full text is ready, review the suggestions in the paper, and approve the topic's passages. Then, under Literature synthesis, add optional Guidance and choose Generate synthesis. Check each claim against its cited passages, edit or remove claims if needed, and approve the synthesis."
+        },
+        {
+          "title": "Papers",
+          "body": "To add a paper that didn't come through Evidence Screening, choose Add paper and then Find by DOI, PMID or PMCID, Upload PDF, or Paste article text. A paper added this way is in Full Text Review only, not your Evidence Screening shortlist. To take a paper out, unlink all of its passages, then choose Remove from Full Text Review; Removed papers in the Add paper menu lets you restore it."
+        },
+        {
+          "title": "Page navigation",
+          "body": "When at least one Key finding has approved evidence and an approved Interpretation, choose Continue to Manuscript Drafting in the right panel. You can come back to finish other findings at any time."
+        },
+        {
+          "title": "Export reports",
+          "body": "To share your work outside Pretext, use the export in the right panel of Full Text Review. On the Findings tab, Export Interpretations summary lists each Key finding's Interpretations; on the Background tab, Export literature synthesis lists each background topic's synthesis with the papers it cites. Choose approved items only or all of them, including drafts, and Word (.docx) or PDF."
+        }
+      ]
+    },
+    {
+      "title": "Tips",
+      "entries": [
+        {
+          "title": "Scan for relevant passages",
+          "body": "Treat Scan for relevant passages as a starting point. Read the article around each suggestion, check that its population, intervention, and outcome match your finding, and link passages the scan missed yourself."
+        },
+        {
+          "title": "Evidence approval",
+          "body": "Approve passages separately for each finding. A passage approved for one finding is still pending for another until you review it there too, and you can edit its wording for each finding independently."
+        },
+        {
+          "title": "Interpretation",
+          "body": "Each Interpretation draws on the one approved passage you select. To discuss several papers, generate an Interpretation from each, then choose the most important as Lead, because the Lead comes first in the manuscript."
+        },
+        {
+          "title": "Interpretation",
+          "body": "Use Guidance to steer an Interpretation, for example \"Explain why this trial's longer follow-up may account for the higher response rate\" or \"Avoid implying causality from this observational study.\""
+        },
+        {
+          "title": "Passage links",
+          "body": "Set each passage's direction to Supports or Refutes when it is clear. Pretext uses the direction when it drafts an Interpretation, so a passage that contradicts your finding is discussed as a contrasting result rather than as support."
+        },
+        {
+          "title": "Interpretation",
+          "body": "When an Interpretation shows Check numbers, compare each flagged figure with the finding and the approved passage, then tick the confirmation before approving. Read any Caution on the card as well."
+        },
+        {
+          "title": "Full-text article",
+          "body": "If a PDF reads poorly, for example with columns out of order, paste the article text instead with Paste article text. Pasted text usually gives cleaner passages for both scanning and linking."
+        },
+        {
+          "title": "Literature synthesis",
+          "body": "This applies to background topics, not findings. Approve all the passages you want a topic's synthesis to draw on before generating it, because it reads every approved passage together. Use Guidance to focus it, for example \"Focus on studies in adults\" or \"Explain why trial results differ.\""
+        }
+      ]
+    },
+    {
+      "title": "Watch out",
+      "entries": [
+        {
+          "title": "Evidence approval",
+          "body": "Editing an approved passage's text or direction, unlinking it, or replacing the paper's document removes its approval. Interpretations based on it then show Needs update and must be regenerated, not just re-approved."
+        },
+        {
+          "title": "Full-text article",
+          "body": "Scanned or image-only PDFs can't be read, because they contain no selectable text. Upload a searchable PDF, paste the article text, or add the passages you need with Add excerpt."
+        },
+        {
+          "title": "Scan for relevant passages",
+          "body": "If a PDF's reading order is uncertain, for example with multiple columns, the scan stays unavailable until someone checks the extracted text and chooses \"I have QC'd the text\". Read it through first: passages taken from out-of-order text can join sentences that don't belong together."
+        },
+        {
+          "title": "Suggested passages",
+          "body": "Rejecting a suggestion removes it, but Pretext doesn't remember the rejection, so Scan again may suggest the same passage again. Scanning again also replaces any unconfirmed suggestions, and asks before replacing ones you have edited."
+        },
+        {
+          "title": "Interpretation",
+          "body": "Regenerating an Interpretation overwrites its current draft, including your edits, with no copy kept. An approved version stays in use until you approve the new draft."
+        },
+        {
+          "title": "Full-text article",
+          "body": "Replacing a paper's full-text document keeps its linked passages but removes their approval, and Interpretations built on them need updating. Review the passages marked Older document against the new text, then scan the paper again."
+        },
+        {
+          "title": "Scan for relevant passages",
+          "body": "Only one full-text task runs at a time in a project: fetching, processing, scanning, and finding topic passages share it, so a teammate's scan holds up yours. A paper scan can't be cancelled once started. Only one Interpretation can be generated at a time."
+        },
+        {
+          "title": "Key findings",
+          "body": "If a Key finding is edited in Results & Findings, its approved Interpretations show Needs update. If it loses its approval or Key mark, it leaves Full Text Review and its passages are hidden but kept, and they come back when it is an approved Key finding again."
+        },
+        {
+          "title": "Papers",
+          "body": "Remove from Full Text Review takes effect without asking you to confirm. It is only available once every passage from the paper is unlinked, including passages for findings that are no longer current, which are hidden."
+        }
+      ]
+    },
+    {
+      "title": "Roles",
+      "entries": [
+        {
+          "title": "Evidence approval",
+          "body": "As an Owner or Approver, you approve evidence passages and Interpretations. Approve each linked passage with Approve passage, including the ones Editors link. When approval review is on, Editors submit Interpretations to you: choose Approve, or Return for changes with your feedback, and use Revoke approval to withdraw an approval.",
+          "roles": ["Owner", "Approver"]
+        },
+        {
+          "title": "Evidence approval",
+          "body": "As an Editor, you can add papers and documents, link and edit passages, and generate Interpretations. When approval review is on, the passages you link wait for an Owner or Approver to approve them, and you choose Request approval instead of approving Interpretations yourself, and Withdraw submission to take a request back. Without approval review, you approve passages and Interpretations directly.",
+          "roles": ["Editor"]
+        },
+        {
+          "title": "Page access",
+          "body": "As a Viewer, you can read papers, linked passages, Interpretations, and syntheses, but you can't add papers or documents, link or approve passages, or generate anything.",
+          "roles": ["Viewer"]
+        }
+      ]
+    }
+  ]
+}
