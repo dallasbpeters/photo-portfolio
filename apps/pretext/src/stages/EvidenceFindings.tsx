@@ -295,13 +295,15 @@ export function EvidenceDetail({
   }
   return (
     <article aria-label="Key finding" className="evidence-detail">
-      <Text variant="section-heading">
-        <Star /> Key Finding
-      </Text>
-      <Text as="h1" variant="h4">
-        {finding.label ? `${finding.label}: ` : ""}
-        {finding.title}
-      </Text>
+      <header className="evidence-detail__head">
+        <Text variant="section-heading">
+          <Star /> Key Finding
+        </Text>
+        <Text as="h1" variant="h4">
+          {finding.label ? `${finding.label}: ` : ""}
+          {finding.title}
+        </Text>
+      </header>
       <FindingBody finding={finding} />
     </article>
   );
@@ -316,9 +318,15 @@ const POINTS_FROM = 3;
  * A finding paragraph a reviewer can scan: a long one keeps its first
  * sentence as the lead and lists the rest as points.
  */
-function ScannableParagraph({ text }: { text: string }) {
+function ScannableParagraph({
+  split = true,
+  text,
+}: {
+  split?: boolean;
+  text: string;
+}) {
   const sentences = text.split(SENTENCE_BREAK);
-  if (sentences.length < POINTS_FROM) {
+  if (!split || sentences.length < POINTS_FROM) {
     return <Text>{text}</Text>;
   }
   const [lead, ...points] = sentences;
@@ -336,37 +344,54 @@ function ScannableParagraph({ text }: { text: string }) {
   );
 }
 
+/**
+ * A finding: its status and when it was written, its text, then why. Three
+ * groups on one rhythm — 8px inside a group, 24px between them — so the
+ * spacing says what belongs together.
+ */
 export function FindingBody({ finding }: { finding: Finding }) {
+  const paragraphs = finding.text.split("\n\n");
   return (
-    <>
-      <div className="evidence-badges">
-        <Badge variant="success">Approved</Badge>
-        {finding.ai === true && (
-          <Badge aria-label="AI generated" variant="ai" />
-        )}
-        <Badge icon={StarIcon} variant="info">
-          Key
-        </Badge>
-        {finding.ai === true && (
-          <Badge icon={AiSparklesIcon} variant="optional">
-            Descriptive
+    <div className="finding-body">
+      <div className="finding-body__meta">
+        <div className="evidence-badges">
+          <Badge variant="success">Approved</Badge>
+          {finding.ai === true && (
+            <Badge aria-label="AI generated" variant="ai" />
+          )}
+          <Badge icon={StarIcon} variant="info">
+            Key
           </Badge>
+          {finding.ai === true && (
+            <Badge icon={AiSparklesIcon} variant="optional">
+              Descriptive
+            </Badge>
+          )}
+        </div>
+        {finding.generatedAt !== undefined && (
+          <Text variant="small">
+            Generated{" "}
+            <time dateTime={finding.generatedAt}>
+              {dateFormat.format(new Date(finding.generatedAt))}
+            </time>
+          </Text>
         )}
       </div>
-      {finding.generatedAt !== undefined && (
-        <Text variant="small">
-          Generated{" "}
-          <time dateTime={finding.generatedAt}>
-            {dateFormat.format(new Date(finding.generatedAt))}
-          </time>
-        </Text>
-      )}
-      {finding.text.split("\n\n").map((paragraph) => (
-        <ScannableParagraph key={paragraph} text={paragraph} />
-      ))}
+      <div className="finding-body__text">
+        {paragraphs.map((paragraph) => (
+          <ScannableParagraph
+            key={paragraph}
+            // Already in paragraphs, it scans; only one long block is listed.
+            split={paragraphs.length === 1}
+            text={paragraph}
+          />
+        ))}
+      </div>
       {finding.rationale !== undefined && (
-        <Card title="Rationale">{finding.rationale}</Card>
+        <Card className="finding-body__rationale" title="Rationale">
+          {finding.rationale}
+        </Card>
       )}
-    </>
+    </div>
   );
 }

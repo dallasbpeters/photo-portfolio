@@ -14,18 +14,26 @@
 /* A plain section, not a card: the papers inside it are the cards. */
 .screening__results {
   display: grid;
-  gap: 0.75rem;
+  gap: 1rem;
   min-width: 0;
-  padding-block-start: 1.25rem;
+  padding-block-start: 1.5rem;
+  /* 24px either side of the rule: the stage's gap is 16px, so add 8. */
+  margin-block-start: 0.5rem;
   border-block-start: 1px solid var(--color-border);
 }
 
 .screening__header {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1rem;
+  gap: 1rem;
   align-items: center;
   justify-content: space-between;
+}
+
+/* The heading and its counts read as one: 4px apart. */
+.screening__header > div:first-child {
+  display: grid;
+  gap: 0.25rem;
 }
 
 .screening__header h2 {
@@ -146,8 +154,8 @@
   inset-block-start: 0;
   z-index: 3;
   display: grid;
-  gap: 0.75rem;
-  padding-block: 0.75rem;
+  gap: 1rem;
+  padding-block: 0.75rem 1rem;
   margin-block-start: -0.75rem;
   background: var(--color-background);
   border-block-end: 1px solid var(--color-border);
