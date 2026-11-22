@@ -1,0 +1,148 @@
+/* Select, from the brand kit ("Select · Primary" is the base). */
+.select {
+  --select-background: var(--kit-xoaop8, #fffefc);
+  --select-color: var(--kit-18u0jwu, #030503);
+  --select-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --select-font-size: 14px;
+  --select-font-weight: 500;
+  --select-line-height: 1.25;
+  --select-padding: 8px 12px;
+  --select-radius: 6px;
+  --select-border: 1px solid var(--kit-yr89bp, #a8a6a4);
+  --select-border-top-width: 1px;
+  --select-border-left-width: 1px;
+  --select-border-right-width: 1px;
+  --select-border-bottom-width: 1px;
+  --select-shadow: 0px 0px 0px 0px color-mix(in srgb, #000000 10%, transparent);
+  --select-hover-background: var(--kit-hqrhrk, #f2f2f0);
+  --select-hover-border-color: var(--kit-hnp52d, #1e44ca);
+  --select-focus-border-color: var(--kit-hnp52d, #1e44ca);
+  --select-focus-ring-color: var(--kit-hnp52d, #1e44ca);
+  --select-focus-ring-width: 2px;
+  --select-list-background: var(--kit-hqrhrk, #f2f2f0);
+  --select-list-border: 1px solid var(--kit-yr89bp, #a8a6a4);
+  --select-list-radius: 6px;
+  --select-list-shadow: 0 8px 24px color-mix(in srgb, #000 16%, transparent);
+  --select-item-radius: 4px;
+  --select-item-padding: 4px 8px;
+  --select-item-highlight-background: color-mix(
+    in srgb,
+    var(--kit-18u0jwu, #030503) 10%,
+    transparent
+  );
+
+  position: relative;
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  font-family: var(--select-font-family);
+  font-size: var(--select-font-size);
+  font-weight: var(--select-font-weight);
+  line-height: var(--select-line-height);
+  color: var(--select-color);
+  background: var(--select-background);
+  border: var(--select-border);
+  border-top-width: var(--select-border-top-width);
+  border-right-width: var(--select-border-right-width);
+  border-bottom-width: var(--select-border-bottom-width);
+  border-left-width: var(--select-border-left-width);
+  border-radius: var(--select-radius);
+  box-shadow: var(--select-shadow);
+}
+
+.select:hover {
+  background: var(--select-hover-background);
+  border-color: var(--select-hover-border-color);
+}
+
+.select--disabled,
+.select--disabled:hover {
+  cursor: not-allowed;
+  background: var(--select-background);
+  border-color: var(--kit-yr89bp, #a8a6a4);
+  opacity: 0.5;
+}
+
+.select__trigger {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  gap: 1em;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: var(--select-padding);
+  cursor: pointer;
+  border-radius: var(--select-radius);
+}
+
+.select__trigger:focus-visible {
+  outline: var(--select-focus-ring-width) solid var(--select-focus-ring-color);
+  outline-offset: 2px;
+}
+
+.select__trigger[data-disabled] {
+  cursor: not-allowed;
+}
+
+.select__value[data-placeholder] {
+  opacity: 0.6;
+}
+
+.select__chevron {
+  display: block;
+  flex: none;
+}
+
+.select__positioner {
+  z-index: 100;
+}
+
+.select__list {
+  box-sizing: border-box;
+  min-width: max(var(--anchor-width, 100%), 9rem);
+  max-height: min(16rem, var(--available-height, 16rem));
+  padding: 4px;
+  overflow-y: auto;
+  font-family: var(--select-font-family);
+  font-size: var(--select-font-size);
+  font-weight: var(--select-font-weight);
+  line-height: var(--select-line-height);
+  color: var(--select-color);
+  outline: none;
+  background: var(--select-list-background);
+  border: var(--select-list-border);
+  border-radius: var(--select-list-radius);
+  box-shadow: var(--select-list-shadow);
+}
+
+.select__item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: var(--select-item-padding);
+  color: inherit;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  border-radius: var(--select-item-radius);
+}
+
+.select__item[data-highlighted] {
+  color: var(--select-color);
+  background: var(--select-item-highlight-background);
+}
+
+.select__item[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.select-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}

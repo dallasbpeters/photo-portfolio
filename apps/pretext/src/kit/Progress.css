@@ -1,0 +1,64 @@
+/* Progress family, from the brand-kit doc (Progress · Primary). */
+.progress {
+  --progress-background: #acb3ad;
+  --progress-color: #373b3a;
+  --progress-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --progress-font-size: 14px;
+  --progress-font-weight: 500;
+  --progress-line-height: 1;
+  --progress-padding: 0px 0px;
+  --progress-radius: 0px;
+  --progress-shadow: none;
+  --progress-accent: var(--kit-hz1nhj, #00b493);
+  --progress-bar-height: 4px;
+  --progress-focus-ring-color: var(--kit-hz1nhj, #00b493);
+  --progress-focus-ring-width: 2px;
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  width: 100%;
+  min-width: 8rem;
+  padding: var(--progress-padding);
+  font-family: var(--progress-font-family);
+  font-size: var(--progress-font-size);
+  font-weight: var(--progress-font-weight);
+  line-height: var(--progress-line-height);
+  color: var(--progress-color);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: var(--progress-shadow);
+}
+
+.progress__label {
+  display: flex;
+  gap: 1em;
+  justify-content: space-between;
+}
+
+.progress__value {
+  font-variant-numeric: tabular-nums;
+}
+
+.progress__track {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 3rem;
+  block-size: var(--progress-bar-height, 6px);
+  overflow: hidden;
+  background: var(--progress-background);
+  border-radius: var(--progress-radius);
+}
+
+.progress__fill {
+  display: block;
+  block-size: 100%;
+  background: var(--progress-accent, currentColor);
+  border-radius: inherit;
+}
+
+.progress--primary {
+  --progress-accent: var(--kit-hz1nhj, #00b493);
+}

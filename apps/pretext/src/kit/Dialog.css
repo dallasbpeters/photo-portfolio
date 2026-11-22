@@ -1,0 +1,97 @@
+/* Dialog, from the brand kit ("Dialog · Dialog"). */
+.dialog {
+  --dialog-background: var(--kit-hqrhrk, #f2f2f0);
+  --dialog-color: var(--kit-18u0jwu, #030503);
+  --dialog-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --dialog-font-size: 16px;
+  --dialog-font-weight: 500;
+  --dialog-line-height: 1.25;
+  --dialog-padding: 24px 24px;
+  --dialog-radius: 8px;
+  --dialog-border: none;
+  --dialog-shadow: 0 12px 32px color-mix(in srgb, #000 20%, transparent);
+  --dialog-focus-ring-color: currentColor;
+  --dialog-focus-ring-width: 2px;
+
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 50;
+  box-sizing: border-box;
+  display: grid;
+  gap: 12px;
+  width: min(calc(100% - 32px), 24rem);
+  max-height: calc(100dvh - 32px);
+  padding: var(--dialog-padding);
+  overflow: auto;
+  font-family: var(--dialog-font-family);
+  font-size: var(--dialog-font-size);
+  font-weight: var(--dialog-font-weight);
+  line-height: var(--dialog-line-height);
+  color: var(--dialog-color);
+  background: var(--dialog-background);
+  border: var(--dialog-border);
+  border-radius: var(--dialog-radius);
+  box-shadow: var(--dialog-shadow);
+  translate: -50% -50%;
+  transition:
+    opacity 150ms ease,
+    scale 150ms ease;
+}
+
+.dialog[data-starting-style],
+.dialog[data-ending-style] {
+  opacity: 0;
+  scale: 0.98;
+}
+
+.dialog:focus-visible {
+  outline: var(--dialog-focus-ring-width) solid var(--dialog-focus-ring-color);
+  outline-offset: 2px;
+}
+
+.dialog__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+}
+
+.dialog__title {
+  margin: 0;
+  font: inherit;
+  font-weight: 600;
+}
+
+.dialog__body {
+  margin: 0;
+}
+
+.dialog__content {
+  min-width: 0;
+}
+
+.dialog__actions {
+  display: flex;
+  gap: 8px;
+  justify-content: end;
+}
+
+.dialog__action {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.dialog__action:focus-visible {
+  outline: var(--dialog-focus-ring-width) solid var(--dialog-focus-ring-color);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog {
+    transition: none;
+  }
+}

@@ -1,0 +1,79 @@
+/* Text area, from the brand kit ("Text area · Enter your message" is the base). */
+.textarea {
+  --textarea-background: var(--kit-hqrhrk, #f2f2f0);
+  --textarea-color: var(--kit-18u0jwu, #030503);
+  --textarea-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --textarea-font-size: 14px;
+  --textarea-font-weight: 500;
+  --textarea-line-height: 1.25;
+  --textarea-padding: 8px 12px;
+  --textarea-radius: 6px;
+  --textarea-border: 1px solid var(--kit-yr89bp, #a8a6a4);
+  --textarea-border-top-width: 1px;
+  --textarea-border-left-width: 1px;
+  --textarea-border-right-width: 1px;
+  --textarea-border-bottom-width: 1px;
+  --textarea-shadow: none;
+  --textarea-focus-ring-color: currentColor;
+  --textarea-focus-ring-width: 2px;
+  --textarea-error-color: var(--kit-1cvj5cy, #a7002a);
+
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  padding: var(--textarea-padding);
+  font-family: var(--textarea-font-family);
+  font-size: var(--textarea-font-size);
+  font-weight: var(--textarea-font-weight);
+  line-height: var(--textarea-line-height);
+  color: var(--textarea-color);
+  resize: vertical;
+  background: var(--textarea-background);
+  border: var(--textarea-border);
+  border-top-width: var(--textarea-border-top-width);
+  border-right-width: var(--textarea-border-right-width);
+  border-bottom-width: var(--textarea-border-bottom-width);
+  border-left-width: var(--textarea-border-left-width);
+  border-radius: var(--textarea-radius);
+  box-shadow: var(--textarea-shadow);
+}
+
+.textarea::placeholder {
+  color: inherit;
+  opacity: 0.6;
+}
+
+.textarea:focus-visible {
+  outline: var(--textarea-focus-ring-width) solid
+    var(--textarea-focus-ring-color);
+  outline-offset: 2px;
+}
+
+.textarea[aria-invalid="true"] {
+  border-color: var(--textarea-error-color);
+}
+
+.textarea:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.textarea-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.textarea-field__message {
+  margin: 0;
+  font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--kit-13autsx, #3a3f39);
+}
+
+.textarea-field__message--error {
+  color: var(--kit-1cvj5cy, #a7002a);
+}

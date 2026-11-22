@@ -19,6 +19,7 @@ import {
   type RichText,
   trimEditorDoc,
 } from "./proposal.js";
+import { cleanReviewApp, type ReviewApp } from "./reviewApp.js";
 import {
   type BriefCoverage,
   cleanBrief,
@@ -156,6 +157,8 @@ export interface ReviewRecommendation {
 }
 
 export interface ReviewDoc {
+  /** A live demo framed on the page (config/reviewApp.ts); absent for none. */
+  app?: ReviewApp;
   /**
    * The paragraphs the last audit added to the headline findings, as JSON,
    * so Redo audit can take them out again (config/reviewRedo.ts).
@@ -211,7 +214,6 @@ const MAX_PINS = 60;
 const MAX_MARKS = 80;
 const MAX_PEN_POINTS = 400;
 const MAX_TITLE = 160;
-const MAX_BODY = 4000;
 const MAX_URL = 2048;
 const MAX_DOC_BYTES = 400_000;
 
@@ -223,6 +225,15 @@ const cleanRich = (v: unknown, max: number): RichText => {
     return JSON.stringify(v).length <= max ? trimEditorDoc(v as EditorDoc) : "";
   }
   return str(v, max);
+};
+
+/** A note can contain a whole rule set. Formatting and links add JSON
+ * overhead, so a short-field length cap would silently erase valid notes. */
+const cleanRecommendationBody = (value: unknown): RichText => {
+  if (isEditorDoc(value)) {
+    return trimEditorDoc(value);
+  }
+  return typeof value === "string" ? value : "";
 };
 
 const fraction = (v: unknown): number =>
@@ -288,7 +299,7 @@ export const cleanPin = (v: unknown): ReviewPin => {
     ? (raw.kind as PinKind)
     : "issue";
   return {
-    body: cleanRich(raw.body, MAX_BODY),
+    body: cleanRecommendationBody(raw.body),
     concepts: (Array.isArray(raw.concepts) ? raw.concepts : [])
       .slice(0, MAX_REVIEW_CONCEPTS)
       .map(cleanConcept),
@@ -379,7 +390,7 @@ const cleanSection = (v: unknown): ReviewSection => {
 const cleanSectionRecommendation = (v: unknown): ReviewRecommendation => {
   const raw = (v ?? {}) as Partial<ReviewRecommendation>;
   return {
-    body: cleanRich(raw.body, MAX_BODY),
+    body: cleanRecommendationBody(raw.body),
     ...(Array.isArray(raw.concepts)
       ? {
           concepts: raw.concepts
@@ -442,8 +453,10 @@ export const sanitizeReviewDoc = (value: unknown): ReviewDoc => {
   }
 
   capAttachedConcepts(sections, screens);
+  const app = cleanReviewApp(raw.app);
 
   return {
+    ...(app ? { app } : {}),
     boardId:
       typeof raw.boardId === "string" && BOARD_ID.test(raw.boardId)
         ? raw.boardId

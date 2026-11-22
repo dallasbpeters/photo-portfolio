@@ -1,0 +1,266 @@
+import ArrowDown01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowDown01Icon";
+import ArrowLeft01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowLeft01Icon";
+import ArrowRight01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowRight01Icon";
+import ArrowUp01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowUp01Icon";
+import Undo02Icon from "@hugeicons-pro/core-stroke-sharp/Undo02Icon";
+import { type ReactNode, useState } from "react";
+import { Badge, type BadgeVariant } from "../kit/Badge";
+import { Button } from "../kit/Button";
+import { useToast } from "../kit/Toast";
+import { projectPath, stages } from "../navigation";
+import { Glyph } from "./Glyph";
+import {
+  frontier,
+  openIssues,
+  type StudyState,
+  setDone,
+  stageBlocker,
+  type UpdateStudy,
+} from "./useStudy";
+import "./StageStepper.css";
+
+function stepBadge(
+  state: StudyState,
+  stage: number,
+  current: number
+): [BadgeVariant, string] {
+  if (state.done[stage]) {
+    return [
+      "current-stage-complete",
+      stage === current ? "Current Stage Complete" : "Complete",
+    ];
+  }
+  if (stage === 1 && openIssues(state).length && stage <= frontier(state)) {
+    const n = openIssues(state).length;
+    return ["warning", `${n} ${n === 1 ? "Issue" : "Issues"} to Resolve`];
+  }
+  if (stage === current) {
+    return ["active", "In progress"];
+  }
+  if (stage <= frontier(state)) {
+    return ["ready-to-open", "Ready to open"];
+  }
+  return ["not-yet-available", "Not yet Available"];
+}
+
+const FOLDED_KEY = "pretext-stepper-folded";
+
+const readFolded = () => {
+  try {
+    return localStorage.getItem(FOLDED_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+
+const saveFolded = (folded: boolean) => {
+  try {
+    localStorage.setItem(FOLDED_KEY, folded ? "1" : "0");
+  } catch {
+    // Folding still works for this visit without storage.
+  }
+};
+
+/** The fold the person chose, remembered across visits. */
+export function useFoldedStages() {
+  const [folded, setFolded] = useState(readFolded);
+  const set = (next: boolean) => {
+    setFolded(next);
+    saveFolded(next);
+  };
+  return [folded, set] as const;
+}
+
+/**
+ * The five stages across the top of the workspace. Open, each stage is a
+ * card: its name, what it is for, and where it stands. Reduced, each card
+ * contracts to a kit Badge with the same status, in one short row.
+ */
+export function StageStepper({
+  contracted,
+  onToggle,
+  project,
+  stage,
+  state,
+}: {
+  /** Folded by the person, or the stage has been scrolled. */
+  contracted: boolean;
+  onToggle: () => void;
+  project: string;
+  stage: number;
+  state: StudyState;
+}) {
+  const issues = openIssues(state).length;
+  return (
+    <nav
+      aria-label="Study stages"
+      className="stage-stepper"
+      data-contracted={contracted || undefined}
+    >
+      <ol className="stage-stepper__badges">
+        {stages.map(([title, , id], i) => {
+          const [variant, label] = stepBadge(state, i, stage);
+          return (
+            <li key={id}>
+              <a
+                aria-current={i === stage ? "step" : undefined}
+                aria-label={`${title}: ${label}`}
+                className="stage-stepper__badge"
+                href={projectPath(project, id)}
+              >
+                <Badge variant={variant}>{title}</Badge>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+      <div className="stage-stepper__cards">
+        <ol className="stage-stepper__list">
+          {stages.map(([title, body, id], i) => {
+            const [variant, label] = stepBadge(state, i, stage);
+            const flagged = i === 1 && issues > 0;
+            return (
+              <li className="stage-stepper__item" key={id}>
+                <a
+                  aria-current={i === stage ? "step" : undefined}
+                  className="stage-stepper__link"
+                  href={projectPath(project, id)}
+                  tabIndex={contracted ? -1 : undefined}
+                >
+                  <span className="stage-stepper__head">
+                    <strong className="stage-stepper__title">{title}</strong>
+                    {flagged ? (
+                      <Badge
+                        aria-label={`${issues} open ${issues === 1 ? "issue" : "issues"}`}
+                        className="stage-stepper__flag"
+                        variant="warning"
+                      >
+                        {issues}
+                      </Badge>
+                    ) : null}
+                  </span>
+                  <span className="stage-stepper__body">{body}</span>
+                  <Badge
+                    className={
+                      i === stage ? undefined : "stage-stepper__status"
+                    }
+                    variant={variant}
+                  >
+                    {label}
+                  </Badge>
+                </a>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+      <button
+        aria-expanded={!contracted}
+        aria-label={contracted ? "Show stage cards" : "Fold stage cards"}
+        className="stage-stepper__toggle"
+        onClick={onToggle}
+        type="button"
+      >
+        <Glyph icon={contracted ? ArrowDown01Icon : ArrowUp01Icon} />
+      </button>
+    </nav>
+  );
+}
+
+/** Back / Next, plus the control that marks the current stage complete. */
+export function StageFooter({
+  project,
+  stage,
+  state,
+  update,
+  completeControl,
+}: {
+  project: string;
+  stage: number;
+  state: StudyState;
+  update: UpdateStudy;
+  /** Replaces the default "Mark stage complete" control. */
+  completeControl?: ReactNode;
+}) {
+  const { toast } = useToast();
+  const blocker = stageBlocker(state, stage);
+  const done = state.done[stage];
+  const go = (to: number) => {
+    location.hash = projectPath(project, stages[to][2]);
+    window.scrollTo({ behavior: "smooth", top: 0 });
+  };
+  const complete = () => {
+    update((s) => setDone(s, stage, true));
+    const nextStage = stage + 1 < stages.length ? stage + 1 : null;
+    toast(`${stages[stage][0]} marked complete.`, {
+      actionLabel:
+        nextStage === null ? undefined : `Go to ${stages[nextStage][0]}`,
+      onAction: nextStage === null ? undefined : () => go(nextStage),
+    });
+  };
+  let control = completeControl;
+  if (control === undefined) {
+    control = done ? (
+      <div className="stage-footer__status">
+        <Badge variant="current-stage-complete" />
+        <Button
+          leadingIcon={<Glyph icon={Undo02Icon} />}
+          onClick={() => update((s) => setDone(s, stage, false))}
+          variant="no-border-text"
+        >
+          Reopen stage
+        </Button>
+      </div>
+    ) : (
+      <div className="stage-footer__status">
+        <Button
+          disabled={blocker !== null}
+          onClick={complete}
+          variant="positive"
+        >
+          Mark stage complete
+        </Button>
+        {blocker ? (
+          <small className="stage-footer__hint">{blocker}</small>
+        ) : null}
+      </div>
+    );
+  }
+  return (
+    <footer className="stage-footer">
+      {stage > 0 ? (
+        <Button
+          leadingIcon={<Glyph icon={ArrowLeft01Icon} />}
+          onClick={() => go(stage - 1)}
+          variant="ghost"
+        >
+          <span>
+            Back
+            <span className="stage-footer__target">
+              {" "}
+              to {stages[stage - 1][0]}
+            </span>
+          </span>
+        </Button>
+      ) : (
+        <span />
+      )}
+      {control}
+      {stage < stages.length - 1 ? (
+        <Button
+          onClick={() => go(stage + 1)}
+          trailingIcon={<Glyph icon={ArrowRight01Icon} />}
+        >
+          <span>
+            Next
+            <span className="stage-footer__target">
+              : {stages[stage + 1][0]}
+            </span>
+          </span>
+        </Button>
+      ) : (
+        <span />
+      )}
+    </footer>
+  );
+}

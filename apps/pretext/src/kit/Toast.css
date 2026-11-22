@@ -1,0 +1,96 @@
+/* Toast, from the brand kit ("Toast · Primary"). */
+.toast {
+  --toast-background: var(--kit-18u0jwu, #030503);
+  --toast-color: var(--kit-xoaop8, #fffefc);
+  --toast-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --toast-font-size: 16px;
+  --toast-font-weight: 500;
+  --toast-line-height: 1.1;
+  --toast-padding: 15px 23px;
+  --toast-radius: 4px;
+  --toast-border: none;
+  --toast-shadow: 0 6px 18px color-mix(in srgb, #000 16%, transparent);
+  --toast-accent: var(--kit-hz1nhj, #00b493);
+  --toast-focus-ring-color: var(--kit-hz1nhj, #00b493);
+  --toast-focus-ring-width: 2px;
+
+  box-sizing: border-box;
+  display: flex;
+  gap: 0.75em;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  padding: var(--toast-padding);
+  font-family: var(--toast-font-family);
+  font-size: var(--toast-font-size);
+  font-weight: var(--toast-font-weight);
+  line-height: var(--toast-line-height);
+  color: var(--toast-color);
+  background: var(--toast-background);
+  border: var(--toast-border);
+  border-radius: var(--toast-radius);
+  box-shadow: var(--toast-shadow);
+}
+
+.toast__text {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.toast__action,
+.toast__close {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.toast__action {
+  font-weight: 600;
+  color: var(--toast-accent, inherit);
+}
+
+.toast__close {
+  display: inline-flex;
+  opacity: 0.6;
+}
+
+.toast__action:focus-visible,
+.toast__close:focus-visible {
+  outline: var(--toast-focus-ring-width) solid var(--toast-focus-ring-color);
+  outline-offset: 2px;
+}
+
+.toast-viewport {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+  width: min(calc(100% - 32px), 28rem);
+  outline: 0;
+}
+
+.toast-viewport__item {
+  transition:
+    opacity 150ms ease,
+    translate 150ms ease;
+}
+
+.toast-viewport__item[data-starting-style],
+.toast-viewport__item[data-ending-style] {
+  opacity: 0;
+  translate: 0 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-viewport__item {
+    transition: none;
+  }
+}

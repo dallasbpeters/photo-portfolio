@@ -1,0 +1,25 @@
+.review-app {
+  display: grid;
+  gap: 1rem;
+}
+
+.review-app__heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.review-app__frame {
+  display: block;
+  width: 100%;
+  height: var(--review-app-height, clamp(30rem, 80svh, 60rem));
+  border: 0;
+}
+
+@media print {
+  .review-app {
+    display: none;
+  }
+}

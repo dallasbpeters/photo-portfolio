@@ -1,0 +1,135 @@
+/* Accordion, from the brand kit ("Accordion · Primary"). */
+.accordion {
+  --accordion-background: var(--kit-xoaop8, #fffefc);
+  --accordion-color: var(--kit-18u0jwu, #030503);
+  --accordion-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --accordion-font-size: 16px;
+  --accordion-font-weight: 600;
+  --accordion-line-height: 1.35;
+  --accordion-padding: 8px 14px;
+  --accordion-radius: 6px;
+  --accordion-border: 1px solid
+    var(--kit-17e2dceb-2877-475d-a85c-c2a066a2bded, #d3d3d0);
+  --accordion-shadow: 0px 0px 0px 2px
+    color-mix(in srgb, var(--kit-18u0jwu, #030503) 3%, transparent);
+  --accordion-details-color: var(--kit-l6h2ze, #1b201a);
+  --accordion-details-font-size: 14px;
+  --accordion-details-font-weight: 500;
+  --accordion-details-line-height: 1.25;
+  --accordion-focus-ring-color: currentColor;
+  --accordion-focus-ring-width: 2px;
+
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: var(--accordion-padding);
+  font-family: var(--accordion-font-family);
+  font-size: var(--accordion-font-size);
+  font-weight: var(--accordion-font-weight);
+  line-height: var(--accordion-line-height);
+  color: var(--accordion-color);
+  background: var(--accordion-background);
+  border: var(--accordion-border);
+  border-radius: var(--accordion-radius);
+  box-shadow: var(--accordion-shadow);
+}
+
+.accordion__item + .accordion__item {
+  padding-top: 8px;
+  margin-top: 8px;
+  border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.accordion__summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.5em;
+  align-items: center;
+}
+
+.accordion__extra {
+  position: relative;
+  grid-area: 1 / 2;
+}
+
+.accordion__header {
+  display: grid;
+  grid-area: 1 / 1 / 2 / -1;
+  grid-template-columns: subgrid;
+  margin: 0;
+  font: inherit;
+}
+
+.accordion__trigger {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  gap: 0.5em;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 1.5em;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+
+.accordion__trigger:focus-visible {
+  outline: var(--accordion-focus-ring-width) solid
+    var(--accordion-focus-ring-color);
+  outline-offset: 2px;
+}
+
+.accordion__trigger[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.accordion__label {
+  display: flex;
+  gap: 0.5em;
+  align-items: center;
+  text-align: start;
+}
+
+.accordion__indicator {
+  display: inline-flex;
+  grid-column: 3;
+  transition: rotate 220ms ease;
+}
+
+.accordion__trigger[aria-expanded="true"] > .accordion__indicator {
+  rotate: 180deg;
+}
+
+.accordion__icon {
+  color: var(--accordion-icon-color, currentColor);
+}
+
+.accordion__panel {
+  height: var(--accordion-panel-height);
+  overflow: clip;
+  transition: height 220ms ease;
+}
+
+.accordion__panel[data-starting-style],
+.accordion__panel[data-ending-style] {
+  height: 0;
+}
+
+.accordion__details {
+  font-size: var(--accordion-details-font-size);
+  font-weight: var(--accordion-details-font-weight);
+  line-height: var(--accordion-details-line-height);
+  color: var(--accordion-details-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .accordion__indicator,
+  .accordion__panel {
+    transition: none;
+  }
+}

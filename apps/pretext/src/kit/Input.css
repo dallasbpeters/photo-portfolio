@@ -1,0 +1,145 @@
+/* Input, from the brand kit ("Input · Search" is the base). */
+.input {
+  --input-background: var(--kit-xoaop8, #fffefc);
+  --input-color: var(--kit-18u0jwu, #030503);
+  --input-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --input-font-size: 14px;
+  --input-font-weight: 500;
+  --input-line-height: 1.25;
+  --input-padding: 8px 12px;
+  --input-radius: 6px;
+  --input-gap: 7px;
+  --input-border: 1px solid var(--kit-yr89bp, #a8a6a4);
+  --input-border-top-width: 1px;
+  --input-border-left-width: 1px;
+  --input-border-right-width: 1px;
+  --input-border-bottom-width: 1px;
+  --input-shadow: 0px 0px 0px 0px
+    color-mix(in srgb, var(--kit-18u0jwu, #030503) 10%, transparent);
+  --input-icon-color: var(--kit-l6h2ze, #1b201a);
+  --input-icon-size: 16px;
+  --input-hover-background: var(--kit-hqrhrk, #f2f2f0);
+  --input-hover-border-color: #00000045;
+  --input-focus-color: var(--kit-l6h2ze, #1b201a);
+  --input-focus-border-color: var(--kit-hnp52d, #1e44ca);
+  --input-focus-ring-color: var(--kit-hnp52d, #1e44ca);
+  --input-focus-ring-width: 2px;
+  --input-error-color: var(--kit-1cvj5cy, #a7002a);
+
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 1 1 auto;
+  gap: var(--input-gap);
+  align-items: center;
+  min-width: 0;
+  padding: var(--input-padding);
+  font-family: var(--input-font-family);
+  font-size: var(--input-font-size);
+  font-weight: var(--input-font-weight);
+  line-height: var(--input-line-height);
+  color: var(--input-color);
+  cursor: text;
+  background: var(--input-background);
+  border: var(--input-border);
+  border-top-width: var(--input-border-top-width);
+  border-right-width: var(--input-border-right-width);
+  border-bottom-width: var(--input-border-bottom-width);
+  border-left-width: var(--input-border-left-width);
+  border-radius: var(--input-radius);
+  box-shadow: var(--input-shadow);
+}
+
+.input--email,
+.input--password {
+  --input-font-size: 16px;
+  --input-font-weight: 400;
+  --input-line-height: 1;
+  --input-gap: 8px;
+  --input-shadow: none;
+  --input-hover-border-color: var(--kit-hnp52d, #1e44ca);
+}
+
+.input--text-field {
+  --input-background: var(--kit-hqrhrk, #f2f2f0);
+  --input-padding: 11px 16px;
+  --input-shadow: 0px 0px 0px 0px color-mix(in srgb, #000000 10%, transparent);
+  --input-icon-color: #5b5952;
+  --input-icon-size: 19px;
+  --input-hover-border-color: var(--kit-hnp52d, #1e44ca);
+  --input-focus-color: var(--input-color);
+}
+
+.input:hover {
+  background: var(--input-hover-background);
+  border-color: var(--input-hover-border-color);
+}
+
+.input:focus-within {
+  color: var(--input-focus-color);
+  outline: var(--input-focus-ring-width) solid var(--input-focus-ring-color);
+  outline-offset: 2px;
+  border-color: var(--input-focus-border-color);
+}
+
+.input--invalid,
+.input--invalid:hover {
+  border-color: var(--input-error-color);
+}
+
+.input--disabled,
+.input--disabled:hover {
+  cursor: not-allowed;
+  background: var(--input-background);
+  border-color: var(--kit-yr89bp, #a8a6a4);
+  opacity: 0.5;
+}
+
+.input__icon {
+  flex: none;
+  inline-size: var(--input-icon-size);
+  block-size: var(--input-icon-size);
+  color: var(--input-icon-color);
+}
+
+/* Specificity (0,3,0) beats the app's global
+   ":where(.entry, ...) input:not([type=checkbox]):not([type=file])" (0,2,1). */
+.input > .input__field:not([type="file"]) {
+  all: unset;
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+}
+
+.input__field::placeholder {
+  color: inherit;
+  opacity: 0.6;
+}
+
+.input__field:disabled {
+  cursor: not-allowed;
+}
+
+.input__field::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+
+/* Field wrapper: visible label, input, description and error. */
+.input-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.input-field__message {
+  margin: 0;
+  font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--kit-13autsx, #3a3f39);
+}
+
+.input-field__message--error {
+  color: var(--kit-1cvj5cy, #a7002a);
+}

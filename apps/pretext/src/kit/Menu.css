@@ -1,0 +1,119 @@
+/* Menu, from the brand kit ("Menu · Dropdown Menu"). The block is the
+   trigger; the popup is portalled and reads the same custom properties. */
+.menu,
+.menu__popup {
+  --menu-background: var(--kit-hqrhrk, #f2f2f0);
+  --menu-color: var(--kit-18u0jwu, #030503);
+  --menu-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --menu-font-size: 14px;
+  --menu-font-weight: 500;
+  --menu-line-height: 1.25;
+  --menu-padding: 8px 8px;
+  --menu-radius: 8px;
+  --menu-border: none;
+  --menu-shadow: none;
+  --menu-accent: currentColor;
+  --menu-popup-shadow: 0 8px 24px color-mix(in srgb, #000 16%, transparent);
+  --menu-focus-ring-color: currentColor;
+  --menu-focus-ring-width: 2px;
+}
+
+.menu {
+  box-sizing: border-box;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: var(--menu-padding);
+  font-family: var(--menu-font-family);
+  font-size: var(--menu-font-size);
+  font-weight: var(--menu-font-weight);
+  line-height: var(--menu-line-height);
+  color: var(--menu-color);
+  cursor: pointer;
+  background: var(--menu-background);
+  border: var(--menu-border);
+  border-radius: var(--menu-radius);
+  box-shadow: var(--menu-shadow);
+}
+
+/* Icon only: no border, no fill, a square target the size of a button. */
+.menu--icon {
+  --menu-background: transparent;
+  --menu-border: 0;
+  --menu-shadow: none;
+  --menu-padding: 0;
+
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 6px;
+}
+
+.menu--icon:hover,
+.menu--icon[data-popup-open] {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.menu[data-popup-open],
+.menu:focus-visible {
+  outline: var(--menu-focus-ring-width) solid var(--menu-accent);
+  outline-offset: 2px;
+}
+
+.menu[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.menu__chevron {
+  flex: none;
+  transition: rotate 150ms ease;
+}
+
+.menu[data-popup-open] > .menu__chevron {
+  rotate: 180deg;
+}
+
+.menu__positioner {
+  z-index: 40;
+}
+
+.menu__popup {
+  box-sizing: border-box;
+  display: grid;
+  min-width: var(--anchor-width);
+  padding: 4px;
+  font-family: var(--menu-font-family);
+  font-size: var(--menu-font-size);
+  font-weight: var(--menu-font-weight);
+  line-height: var(--menu-line-height);
+  color: var(--menu-color);
+  outline: 0;
+  background: var(--menu-background);
+  border: 1px solid color-mix(in srgb, var(--menu-color) 15%, transparent);
+  border-radius: var(--menu-radius);
+  box-shadow: var(--menu-popup-shadow);
+}
+
+.menu__item {
+  padding: 6px 10px;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: 0;
+  border-radius: calc(var(--menu-radius) - 2px);
+}
+
+.menu__item[data-highlighted] {
+  background: color-mix(in srgb, var(--menu-color) 10%, transparent);
+}
+
+.menu__item[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu__chevron {
+    transition: none;
+  }
+}

@@ -1,0 +1,34 @@
+/* Label family, from the brand-kit doc (Label · Label). */
+.label {
+  --label-background: transparent;
+  --label-color: var(--kit-l6h2ze, #1b201a);
+  --label-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --label-font-size: 12px;
+  --label-font-weight: 500;
+  --label-line-height: 1.25;
+  --label-padding: 0px 0px;
+  --label-radius: 0px;
+  --label-shadow: none;
+
+  box-sizing: border-box;
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: var(--label-padding);
+  font-family: var(--label-font-family);
+  font-size: var(--label-font-size);
+  font-weight: var(--label-font-weight);
+  line-height: var(--label-line-height);
+  color: var(--label-color);
+  background: var(--label-background);
+  border: none;
+  border-radius: var(--label-radius);
+  box-shadow: var(--label-shadow);
+}
+
+.label__required {
+  color: var(--kit-1cvj5cy, #a7002a);
+}
+
+.label--label {
+  --label-color: var(--kit-l6h2ze, #1b201a);
+}

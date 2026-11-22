@@ -1,0 +1,82 @@
+.results {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.results__issues {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+/* Each issue is a full card with the warning rule on its left, the same at
+   rest and on hover, its actions pinned to the bottom so pairs line up. */
+.results__issues .card {
+  --card-background: var(--kit-xoaop8, #fffefc);
+  --card-padding: 16px 18px;
+  --card-radius: 6px;
+  --card-border: 1px solid var(--kit-yr89bp, #dad7d3);
+  --card-border-top-width: 1px;
+  --card-border-right-width: 1px;
+  --card-border-bottom-width: 1px;
+  --card-border-left-width: 4px;
+  --card-hover-border-color: var(--kit-yr89bp, #dad7d3);
+
+  height: 100%;
+  border-left-color: var(--kit-1krkxs8, #e97843);
+}
+
+.results__issues .card:hover {
+  border-left-color: var(--kit-1krkxs8, #e97843);
+}
+
+.results__issues .card__slots {
+  height: 100%;
+}
+
+.results__issues .stage-actions {
+  flex-wrap: nowrap;
+  margin-top: auto;
+}
+
+/* Compact buttons so both actions sit on one line inside half a column. */
+.results__issues .button {
+  --button-font-size: 14px;
+  --button-padding: 8px 12px;
+
+  flex: none;
+  white-space: nowrap;
+}
+
+@container study-main (max-width: 40rem) {
+  .results__issues {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.results__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.results__table {
+  min-width: 44rem;
+}
+
+.results__finding {
+  display: block;
+  max-width: 22rem;
+  font-size: 0.84rem;
+  line-height: 1.35;
+}
+
+.results__row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}

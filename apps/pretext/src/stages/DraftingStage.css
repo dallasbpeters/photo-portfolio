@@ -1,0 +1,52 @@
+.drafting {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.drafting__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.drafting__toolbar > [role="toolbar"] {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.drafting__hint {
+  color: #51554f;
+}
+
+.drafting__tabs {
+  min-width: 0;
+}
+
+.drafting__tabs [role="tablist"] {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.drafting__editor {
+  display: grid;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+}
+
+.drafting__editor-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.drafting__done-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}

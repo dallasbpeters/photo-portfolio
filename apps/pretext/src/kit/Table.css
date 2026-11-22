@@ -1,0 +1,171 @@
+/* Table, from the brand kit ("Table · Primary"). The doc styles cells by
+   position; here each cell look is a named part (stack, status, meta,
+   action) so any column can use it. */
+.table {
+  --table-background: var(--kit-xoaop8, #fffefc);
+  --table-color: var(--kit-18u0jwu, #030503);
+  --table-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --table-font-size: 16px;
+  --table-font-weight: 500;
+  --table-line-height: 1.25;
+  --table-padding: 0;
+  --table-radius: 8px;
+  --table-border: 1px solid var(--kit-yr89bp, #a8a6a4);
+  --table-rule: 1px solid var(--kit-yr89bp, #a8a6a4);
+  --table-shadow: 0px 0px 0px 3px color-mix(in srgb, #000000 7%, transparent);
+  --table-head-background: var(--kit-18u0jwu, #030503);
+  --table-head-color: var(--kit-xoaop8, #fffefc);
+  --table-lead-color: #022732;
+  --table-success: var(--kit-uv4dhm, #006733);
+  --table-neutral: var(--kit-13autsx, #3a3f39);
+  --table-action: var(--kit-hnp52d, #1e44ca);
+  --table-focus-ring-color: currentColor;
+  --table-focus-ring-width: 2px;
+
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--table-padding);
+  contain: paint;
+  font-family: var(--table-font-family);
+  font-size: var(--table-font-size);
+  font-weight: var(--table-font-weight);
+  line-height: var(--table-line-height);
+  color: var(--table-color);
+  border-spacing: 0;
+  border-collapse: separate;
+  background: var(--table-background);
+  border: var(--table-border);
+  border-radius: var(--table-radius);
+  box-shadow: var(--table-shadow);
+}
+
+.table__caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.table__head {
+  background: var(--table-head-background, transparent);
+}
+
+.table__th,
+.table__td {
+  padding: 8px 12px;
+  vertical-align: middle;
+  text-align: start;
+  border-bottom: var(--table-rule);
+}
+
+.table__th {
+  font-size: 0.85em;
+  font-weight: 600;
+  color: var(
+    --table-head-color,
+    color-mix(in srgb, currentColor 65%, transparent)
+  );
+}
+
+.table__td:first-child {
+  color: var(--table-lead-color);
+}
+
+.table__row:last-child > .table__td {
+  border-block-end: 0;
+}
+
+.table__empty {
+  padding: 16px 12px;
+  text-align: center;
+  opacity: 0.7;
+}
+
+.table__stack {
+  display: grid;
+  gap: 0.15em;
+}
+
+.table__stack-sub {
+  font-size: 0.85em;
+  color: color-mix(in srgb, currentColor 72%, transparent);
+}
+
+.table__label {
+  display: inline-flex;
+  gap: 0.35em;
+  align-items: center;
+}
+
+.table__status {
+  --table-tint: var(--table-success);
+
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--table-tint);
+  white-space: nowrap;
+  background: #ffffff00;
+  border: 2px solid var(--table-tint);
+  border-radius: 8px;
+}
+
+.table__status--neutral {
+  --table-tint: var(--table-neutral);
+}
+
+.table__status-icon {
+  flex: none;
+  width: 13px;
+  height: 13px;
+}
+
+.table__meta {
+  display: inline-flex;
+  gap: 0.35em;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--table-color);
+  white-space: nowrap;
+}
+
+.table__meta-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--table-success);
+}
+
+.table__action {
+  display: inline-flex;
+  gap: 0.35em;
+  align-items: center;
+  padding: 0;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--table-action);
+  white-space: nowrap;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+
+.table__action:focus-visible {
+  outline: var(--table-focus-ring-width) solid var(--table-focus-ring-color);
+  outline-offset: 2px;
+}
+
+.table__action:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}

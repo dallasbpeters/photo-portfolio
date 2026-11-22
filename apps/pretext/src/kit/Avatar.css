@@ -1,0 +1,45 @@
+/* Avatar family, from the brand-kit doc (Avatar · Primary). */
+.avatar {
+  --avatar-background: #486dca;
+  --avatar-color: #e8e6dd;
+  --avatar-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --avatar-font-size: 17px;
+  --avatar-font-weight: 600;
+  --avatar-line-height: 1.25;
+  --avatar-padding: 0px 0px;
+  --avatar-radius: 48px;
+  --avatar-shadow: none;
+  --avatar-size: 2.5rem;
+
+  box-sizing: border-box;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  padding: var(--avatar-padding);
+  overflow: hidden;
+  font-family: var(--avatar-font-family);
+  font-size: var(--avatar-font-size);
+  font-weight: var(--avatar-font-weight);
+  line-height: var(--avatar-line-height);
+  color: var(--avatar-color);
+  background: var(--avatar-background);
+  border: none;
+  border-radius: var(--avatar-radius);
+  box-shadow: var(--avatar-shadow);
+}
+
+.avatar__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar__fallback {
+  text-transform: uppercase;
+}
+
+.avatar--primary {
+  --avatar-background: #486dca;
+}

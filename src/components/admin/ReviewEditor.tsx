@@ -18,6 +18,7 @@ import { Label } from "../ui/label";
 import { EditorBlock, useCollapsedBlocks } from "./EditorBlock";
 import { EditorShell } from "./EditorShell";
 import { KitStyleSyncProvider } from "./kitStyleSync";
+import { ReviewAppEditor } from "./ReviewAppEditor";
 import { ReviewBriefEditor } from "./ReviewBriefEditor";
 import { ReviewClientPanel } from "./ReviewClientPanel";
 import { ReviewEditorActions, type SaveState } from "./ReviewEditorActions";
@@ -258,11 +259,17 @@ export function ReviewEditor({
   const blockIds = [
     "brief",
     "opening",
+    "app",
     ...draft.doc.sections.map((x) => x.id),
     ...draft.doc.screens.map((x) => x.id),
     "closing",
   ];
   const allFolded = blockIds.every((id) => collapse.isCollapsed(id));
+  // Where the screens were captured: offered as sites the review can embed.
+  const appSourceUrls = useMemo(
+    () => draft.doc.screens.map((s) => s.sourceUrl).filter(Boolean),
+    [draft.doc.screens]
+  );
 
   const addScreen = () =>
     setDoc({
@@ -464,6 +471,14 @@ export function ReviewEditor({
               </div>
             </div>
           </EditorBlock>
+
+          <ReviewAppEditor
+            app={draft.doc.app}
+            collapsed={collapse.isCollapsed("app")}
+            onChange={(app) => setDoc({ app })}
+            onToggle={() => collapse.toggle("app")}
+            sourceUrls={appSourceUrls}
+          />
 
           <ReviewSectionsEditor
             brandDoc={brandDoc}

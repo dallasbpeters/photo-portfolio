@@ -1,0 +1,13 @@
+/* Forms inside the project dialogs. */
+.project-dialog__form {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.project-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  margin-top: 0.25rem;
+}

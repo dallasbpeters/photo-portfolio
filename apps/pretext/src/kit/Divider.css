@@ -1,0 +1,39 @@
+/*
+ * Divider family, from the brand-kit doc (Divider · Divider). The doc sets
+ * the rule's colour as its background and `border: none`, so the line is
+ * drawn as a 1px block of that colour.
+ */
+.divider {
+  --divider-background: var(
+    --kit-b71e03ee-dca0-448c-804e-7eb0e3e2a769,
+    #c9c9c4
+  );
+  --divider-color: var(--kit-b71e03ee-dca0-448c-804e-7eb0e3e2a769, #c9c9c4);
+  --divider-thickness: 1px;
+  --divider-radius: 0px;
+
+  box-sizing: border-box;
+  flex: none;
+  align-self: stretch;
+  inline-size: auto;
+  block-size: var(--divider-thickness);
+  padding: 0;
+  margin: 0;
+  color: var(--divider-color);
+  background: var(--divider-background);
+  border: 0;
+  border-radius: var(--divider-radius);
+}
+
+.divider--vertical {
+  inline-size: var(--divider-thickness);
+  block-size: auto;
+  min-block-size: 1em;
+}
+
+.divider--divider {
+  --divider-background: var(
+    --kit-b71e03ee-dca0-448c-804e-7eb0e3e2a769,
+    #c9c9c4
+  );
+}

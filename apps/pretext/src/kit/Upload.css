@@ -1,0 +1,99 @@
+/* Upload, from the brand kit ("upload · Upload Files" is the base). */
+.upload {
+  --upload-background: var(--kit-xoaop8, #fffefc);
+  --upload-color: var(--kit-l6h2ze, #1b201a);
+  --upload-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --upload-font-size: 14px;
+  --upload-font-weight: 500;
+  --upload-line-height: 1.25;
+  --upload-padding: 22px 12px;
+  --upload-radius: 8px;
+  --upload-border: 1px solid var(--kit-13autsx, #3a3f39);
+  --upload-border-top-width: 1px;
+  --upload-border-left-width: 1px;
+  --upload-border-right-width: 1px;
+  --upload-border-bottom-width: 1px;
+  --upload-shadow: none;
+  --upload-focus-ring-color: currentColor;
+  --upload-focus-ring-width: 2px;
+
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  gap: 8px;
+  place-items: center;
+  padding: var(--upload-padding);
+  font-family: var(--upload-font-family);
+  font-size: var(--upload-font-size);
+  font-weight: var(--upload-font-weight);
+  line-height: var(--upload-line-height);
+  color: var(--upload-color);
+  text-align: center;
+  cursor: pointer;
+  background: var(--upload-background);
+  border: var(--upload-border);
+  border-style: dashed;
+  border-top-width: var(--upload-border-top-width);
+  border-right-width: var(--upload-border-right-width);
+  border-bottom-width: var(--upload-border-bottom-width);
+  border-left-width: var(--upload-border-left-width);
+  border-radius: var(--upload-radius);
+  box-shadow: var(--upload-shadow);
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.upload[data-dragging] {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  border-color: currentColor;
+}
+
+.upload:focus-within {
+  outline: var(--upload-focus-ring-width) solid var(--upload-focus-ring-color);
+  outline-offset: 2px;
+}
+
+.upload--disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.upload__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.upload__label {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.upload__hint {
+  opacity: 0.7;
+}
+
+.upload__files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.upload__files:empty {
+  display: none;
+}
+
+.upload__file {
+  padding: 4px 10px;
+  font-weight: 600;
+  background: color-mix(in srgb, currentColor 8%, transparent);
+  border-radius: 999px;
+}

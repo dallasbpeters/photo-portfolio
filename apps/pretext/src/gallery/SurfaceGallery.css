@@ -1,0 +1,65 @@
+/* Layout for the Card, Dialog, Menu, Tabs, Table, Toast, Panel, Navbar,
+   Accordion and ListItem galleries. */
+.surface-gallery {
+  display: grid;
+  gap: 24px;
+  font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+.surface-gallery__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.surface-gallery__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 24px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.surface-gallery__stack {
+  display: grid;
+  gap: 24px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.surface-gallery__cell {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  justify-items: stretch;
+  min-width: 0;
+}
+
+.surface-gallery__cell--start {
+  justify-items: start;
+}
+
+.surface-gallery__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.surface-gallery__panel-frame {
+  display: flex;
+  min-height: 18rem;
+}
+
+.surface-gallery__label {
+  font-size: 12px;
+  color: var(--kit-l6h2ze, #1b201a);
+}
+
+.surface-gallery__note {
+  margin: 0;
+  font-size: 14px;
+  color: var(--kit-13autsx, #3a3f39);
+}

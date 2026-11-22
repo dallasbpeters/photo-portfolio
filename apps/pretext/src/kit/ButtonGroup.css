@@ -1,0 +1,136 @@
+/*
+ * ButtonGroup, from the Pretex[t] brand kit (docs/site/components/pretex-t.mdx,
+ * "buttonGroup · Article Actions"). The block is the outlined frame; each
+ * item is one segment. Item tones only override custom properties.
+ */
+.button-group {
+  --button-group-background: #ffffff00;
+  --button-group-color: var(--kit-18u0jwu, #030503);
+  --button-group-font-family:
+    "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --button-group-font-size: 14px;
+  --button-group-font-weight: 400;
+  --button-group-line-height: 1.25;
+  --button-group-padding: 0px 0px;
+  --button-group-radius: 6px;
+  --button-group-border: 1px solid #989998;
+  --button-group-border-top-width: 1px;
+  --button-group-border-left-width: 1px;
+  --button-group-border-right-width: 1px;
+  --button-group-border-bottom-width: 1px;
+  --button-group-shadow: none;
+  --button-group-focus-ring-color: currentColor;
+  --button-group-focus-ring-width: 2px;
+
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 0;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  font-family: var(--button-group-font-family);
+  font-size: var(--button-group-font-size);
+  font-weight: var(--button-group-font-weight);
+  line-height: var(--button-group-line-height);
+  color: var(--button-group-color);
+  background: var(--button-group-background);
+  border: var(--button-group-border);
+  border-top-width: var(--button-group-border-top-width);
+  border-right-width: var(--button-group-border-right-width);
+  border-bottom-width: var(--button-group-border-bottom-width);
+  border-left-width: var(--button-group-border-left-width);
+  border-radius: var(--button-group-radius);
+  box-shadow: var(--button-group-shadow);
+}
+
+.button-group__item {
+  --button-group-item-background: #ffffff00;
+  --button-group-item-color: var(--kit-18u0jwu, #030503);
+  --button-group-item-font-family:
+    "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --button-group-item-font-size: 15px;
+  --button-group-item-font-weight: 500;
+  --button-group-item-line-height: 1.25;
+  --button-group-item-padding: 10px 18px;
+  --button-group-item-radius: 0px;
+  --button-group-item-border: 0px solid var(--kit-yr89bp, #a8a6a4);
+  --button-group-item-shadow: none;
+  --button-group-item-icon-color: var(--kit-18u0jwu, #030503);
+  --button-group-item-icon-size: 17px;
+  --button-group-item-hover-background: var(--kit-hqrhrk, #f2f2f0);
+  --button-group-item-focus-ring-color: currentColor;
+  --button-group-item-focus-ring-width: 2px;
+
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  padding: var(--button-group-item-padding);
+  font-family: var(--button-group-item-font-family);
+  font-size: var(--button-group-item-font-size);
+  font-weight: var(--button-group-item-font-weight);
+  line-height: var(--button-group-item-line-height);
+  color: var(--button-group-item-color);
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--button-group-item-background);
+  border: var(--button-group-item-border);
+  border-radius: var(--button-group-item-radius);
+  box-shadow: var(--button-group-item-shadow);
+}
+
+.button-group__item:first-child {
+  border-start-start-radius: var(--button-group-radius);
+  border-end-start-radius: var(--button-group-radius);
+}
+
+.button-group__item:last-child {
+  border-start-end-radius: var(--button-group-radius);
+  border-end-end-radius: var(--button-group-radius);
+}
+
+.button-group--dividers .button-group__item + .button-group__item {
+  border-inline-start: 1px solid
+    color-mix(in srgb, var(--button-group-color, currentColor) 35%, transparent);
+}
+
+.button-group__item:hover:not(:disabled) {
+  color: var(--button-group-item-hover-color, var(--button-group-item-color));
+  background: var(
+    --button-group-item-hover-background,
+    var(--button-group-item-background)
+  );
+}
+
+.button-group__item:focus-visible {
+  position: relative;
+  outline: var(--button-group-item-focus-ring-width, 2px) solid
+    var(--button-group-item-focus-ring-color, currentColor);
+  outline-offset: 2px;
+}
+
+.button-group__item:disabled {
+  cursor: not-allowed;
+}
+
+.button-group__icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--button-group-item-icon-color, currentColor);
+}
+
+.button-group__icon svg {
+  width: var(--button-group-item-icon-size);
+  height: var(--button-group-item-icon-size);
+}
+
+/* Article Actions, first segment ("Exclude Results"). */
+.button-group__item--danger {
+  --button-group-item-color: var(--kit-1cvj5cy, #a7002a);
+  --button-group-item-border: 0px solid var(--kit-1cvj5cy, #a7002a);
+  --button-group-item-icon-color: var(--kit-1cvj5cy, #a7002a);
+}

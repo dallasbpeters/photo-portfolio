@@ -1,0 +1,98 @@
+/* Tabs, from the brand kit ("Tabs · Primary"). */
+.tabs {
+  --tabs-background: #ffffff00;
+  --tabs-color: var(--kit-18u0jwu, #030503);
+  --tabs-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --tabs-font-size: 14px;
+  --tabs-font-weight: 500;
+  --tabs-line-height: 2.4;
+  --tabs-padding: 0px 0px;
+  --tabs-radius: 0px;
+  --tabs-border: none;
+  --tabs-shadow: none;
+  --tabs-hover-color: var(--kit-74mwyq, #32a4f5);
+  --tabs-focus-ring-color: currentColor;
+  --tabs-focus-ring-width: 2px;
+  --tabs-tab-padding-x: 16px;
+  --tabs-tab-height: 50px;
+  --tabs-tab-active: var(--kit-hnp52d, #1e44ca);
+  --tabs-tab-inactive: var(--kit-13autsx, #3a3f39);
+  --tabs-tab-indicator: var(--kit-hnp52d, #1e44ca);
+  --tabs-tab-indicator-size: 4px;
+  --tabs-tab-hover: var(--kit-74mwyq, #32a4f5);
+
+  box-sizing: border-box;
+  min-width: 0;
+  font-family: var(--tabs-font-family);
+  font-size: var(--tabs-font-size);
+  font-weight: var(--tabs-font-weight);
+  line-height: var(--tabs-line-height);
+  color: var(--tabs-color);
+}
+
+.tabs__list {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-height: var(--tabs-tab-height, auto);
+  padding: var(--tabs-padding);
+  overflow-x: auto;
+  background: var(--tabs-background);
+  border: var(--tabs-border);
+  border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: var(--tabs-radius);
+  box-shadow: var(--tabs-shadow);
+}
+
+.tabs__tab {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  padding: 0 var(--tabs-tab-padding-x, 0);
+  font: inherit;
+  color: var(--tabs-tab-inactive, currentColor);
+  white-space: nowrap;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.tabs__tab[data-active] {
+  color: var(--tabs-tab-active, currentColor);
+}
+
+.tabs__tab[data-active]::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: var(--tabs-tab-indicator-size, 2px);
+  content: "";
+  background: var(--tabs-tab-indicator, currentColor);
+}
+
+.tabs__tab:not([data-active]):hover {
+  color: var(--tabs-tab-hover, var(--tabs-tab-active, currentColor));
+}
+
+.tabs__tab:focus-visible {
+  outline: var(--tabs-focus-ring-width) solid
+    var(--tabs-tab-indicator, currentColor);
+  outline-offset: -2px;
+}
+
+.tabs__tab[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.tabs__panel {
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.tabs__panel:focus-visible {
+  outline: var(--tabs-focus-ring-width) solid var(--tabs-focus-ring-color);
+  outline-offset: 2px;
+}

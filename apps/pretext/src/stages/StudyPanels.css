@@ -1,0 +1,114 @@
+/* Contents of the two study side panels. The panel look is the kit's. */
+
+/*
+ * Full height: the panel runs from the top of its column to the bottom of
+ * the window. Header and footer keep their size; the body scrolls between.
+ * The toggle stays at the top beside the panel.
+ */
+.study-panel {
+  align-items: stretch;
+  height: 100%;
+}
+
+.study-panel .panel__toggle {
+  align-self: flex-start;
+}
+
+.study-panel .panel__inner {
+  display: flex;
+  min-height: 0;
+}
+
+.study-panel .panel__surface {
+  width: var(--study-side-width, 18rem);
+  height: 100%;
+  min-height: 0;
+  border-bottom: 0;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.study-panel .panel__header,
+.study-panel .panel__footer {
+  flex: none;
+}
+
+.study-panel .panel__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+@media (max-width: 760px) {
+  .study-panel {
+    height: auto;
+  }
+
+  .study-panel .panel__inner {
+    flex: 1 1 auto;
+  }
+
+  .study-panel .panel__surface {
+    width: 100%;
+    height: auto;
+    border-bottom: var(--panel-border);
+    border-radius: var(--panel-radius);
+  }
+
+  .study-panel .panel__body {
+    max-height: 22rem;
+  }
+}
+
+.study-panel__empty {
+  color: #51554f;
+}
+
+.study-panel__actions {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.study-panel__actions > .button {
+  width: 100%;
+  min-width: 0;
+  text-wrap: balance;
+  white-space: normal;
+}
+
+.study-summary {
+  display: grid;
+  margin: 0;
+}
+
+.study-summary__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  font-size: 14px;
+  border-bottom: 1px solid var(--line, #dad7d3);
+}
+
+.study-summary__row dt {
+  font-weight: 600;
+}
+
+.study-summary__row dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.study-summary__value {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.study-summary__status {
+  padding-top: 12px;
+  color: #51554f;
+}

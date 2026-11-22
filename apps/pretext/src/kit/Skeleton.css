@@ -1,0 +1,29 @@
+/* Skeleton family, from the brand-kit doc (Skeleton · Primary). */
+.skeleton {
+  --skeleton-background: var(--kit-l6h2ze, #1b201a);
+  --skeleton-color: var(--kit-l6h2ze, #1b201a);
+  --skeleton-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --skeleton-font-size: 14px;
+  --skeleton-font-weight: 400;
+  --skeleton-line-height: 1.15;
+  --skeleton-padding: 0px 4px;
+  --skeleton-radius: 12px;
+  --skeleton-shadow: none;
+
+  box-sizing: border-box;
+  min-block-size: 1em;
+  padding: var(--skeleton-padding);
+  font-family: var(--skeleton-font-family);
+  font-size: var(--skeleton-font-size);
+  font-weight: var(--skeleton-font-weight);
+  line-height: var(--skeleton-line-height);
+  color: var(--skeleton-color);
+  background: var(--skeleton-background);
+  border: none;
+  border-radius: var(--skeleton-radius);
+  box-shadow: var(--skeleton-shadow);
+}
+
+.skeleton--primary {
+  --skeleton-background: var(--kit-l6h2ze, #1b201a);
+}

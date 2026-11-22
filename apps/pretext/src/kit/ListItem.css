@@ -1,0 +1,85 @@
+/* List item, from the brand kit ("group · List Item"). */
+.list-item {
+  --list-item-color: var(--kit-18u0jwu, #030503);
+  --list-item-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --list-item-font-size: 14px;
+  --list-item-font-weight: 400;
+  --list-item-line-height: 1.25;
+  --list-item-label-color: var(--kit-hnp52d, #1e44ca);
+  --list-item-label-icon-size: 17px;
+  --list-item-text-color: var(--kit-13autsx, #3a3f39);
+  --list-item-divider: none;
+  --list-item-focus-ring-color: currentColor;
+  --list-item-focus-ring-width: 2px;
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+  align-self: stretch;
+  justify-content: flex-start;
+  width: 100%;
+  min-width: 0;
+  font-family: var(--list-item-font-family);
+  font-size: var(--list-item-font-size);
+  font-weight: var(--list-item-font-weight);
+  line-height: var(--list-item-line-height);
+  color: var(--list-item-color);
+}
+
+.list-item__label {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--list-item-label-color);
+  white-space: nowrap;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+
+.list-item__label:hover {
+  border-color: currentColor;
+}
+
+.list-item__label:focus-visible {
+  outline: var(--list-item-focus-ring-width) solid
+    var(--list-item-focus-ring-color);
+  outline-offset: 2px;
+}
+
+.list-item__label:disabled {
+  cursor: default;
+}
+
+.list-item__icon {
+  flex: none;
+  width: var(--list-item-label-icon-size);
+  height: var(--list-item-label-icon-size);
+  color: var(--list-item-label-color);
+}
+
+.list-item__text {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--list-item-text-color);
+}
+
+.list-item__divider {
+  align-self: stretch;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-top: var(--list-item-divider);
+}

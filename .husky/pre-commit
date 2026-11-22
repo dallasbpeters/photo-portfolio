@@ -1,36 +1,21 @@
-# ultracite
 #!/bin/sh
-# Check if there are any staged files
-STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACMR)
-if [ -z "$STAGED_FILES" ]; then
-  echo "No staged files to format"
-  exit 0
+set -eu
+
+# Git can hold the index lock while a commit hook runs. Check a snapshot of
+# the staged files so partially staged edits stay intact.
+root=$(git rev-parse --show-toplevel)
+snapshot=$(mktemp -d)
+trap 'rm -rf "$snapshot"' EXIT
+git diff --cached --name-only --diff-filter=ACMR -z > "$snapshot/paths"
+[ -s "$snapshot/paths" ] || exit 0
+
+mkdir "$snapshot/tree"
+git checkout-index --prefix="$snapshot/tree/" -z --stdin < "$snapshot/paths"
+git show :biome.jsonc > "$snapshot/tree/biome.jsonc"
+ln -s "$root/node_modules" "$snapshot/tree/node_modules"
+
+cd "$snapshot/tree"
+if ! xargs -0 "$root/node_modules/.bin/biome" check --files-ignore-unknown=true --no-errors-on-unmatched < "$snapshot/paths"; then
+  echo "Fix the reported files and stage the changes before committing." >&2
+  exit 1
 fi
-
-# Run the formatter over the staged files ONLY.
-#
-# `ultracite fix` with no arguments lints the whole tree, which meant an
-# unrelated file that happened to be failing — a hand-edited SVG, a generated
-# artefact — blocked every commit in the repo until it was fixed, however far it
-# sat from the change being made. The staged list was already being gathered
-# here; it just was not being passed on.
-#
-# NUL-delimited so a path containing a space is one argument, not two.
-FORMAT_EXIT_CODE=0
-printf '%s\n' "$STAGED_FILES" | tr '\n' '\0' |
-  xargs -0 pnpm dlx ultracite fix || FORMAT_EXIT_CODE=$?
-
-# Re-stage files that were already staged
-echo "$STAGED_FILES" | while IFS= read -r file; do
-  if [ -f "$file" ]; then
-    git add -- "$file"
-  fi
-done
-
-if [ $FORMAT_EXIT_CODE -ne 0 ]; then
-  echo "Ultracite found issues that could not be auto-fixed."
-  exit $FORMAT_EXIT_CODE
-fi
-
-echo "✨ Files formatted by Ultracite"
-# ultracite end

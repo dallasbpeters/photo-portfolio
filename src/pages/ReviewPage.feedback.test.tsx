@@ -50,7 +50,7 @@ const REVIEW: ReviewRecord = {
   hasPassword: true,
   id: "r1",
   sent: null,
-  slug: "pretext-review",
+  slug: "pretext",
   status: "published",
   title: "Pretext audit",
   updatedAt: "2026-11-13T00:00:00.000Z",
@@ -79,6 +79,9 @@ vi.mock("../services/reviewService", () => ({
         : Promise.resolve(REVIEW),
     unlock,
   },
+}));
+vi.mock("../site", () => ({
+  siteConfig: { domain: "www.dallaspeters.com", key: "dallas-images" },
 }));
 vi.mock("../theme/SiteSettingsProvider", () => ({
   useSiteSettings: () => ({
@@ -119,7 +122,7 @@ describe("ReviewPage for a client", () => {
     root = createRoot(host);
     await act(() => {
       root?.render(
-        <MemoryRouter initialEntries={["/review/pretext-review"]}>
+        <MemoryRouter initialEntries={["/review/pretext"]}>
           <Routes>
             <Route element={<ReviewPage />} path="/review/:slug" />
           </Routes>
@@ -131,6 +134,7 @@ describe("ReviewPage for a client", () => {
     expect(host.textContent).toContain("Pretext audit");
     expect(host.textContent).not.toContain("Home");
 
+    expect(host.querySelector("iframe")).toBeNull();
     const password = host.querySelector(
       'input[type="password"]'
     ) as HTMLInputElement;
@@ -142,8 +146,12 @@ describe("ReviewPage for a client", () => {
     );
     await flush();
     await flush();
-    expect(unlock).toHaveBeenCalledWith("pretext-review", "open sesame");
+    expect(unlock).toHaveBeenCalledWith("pretext", "open sesame");
     expect(host.textContent).toContain("Home");
+    expect(host.querySelector('a[href="#interactive-app"]')).toBeTruthy();
+    expect(
+      host.querySelector("#interactive-app iframe")?.getAttribute("src")
+    ).toBe("https://pretext-review-app.vercel.app");
 
     const open = [...host.querySelectorAll("button")].find(
       (b) => b.textContent === "Comment on this screen"
@@ -189,7 +197,7 @@ describe("ReviewPage for a client", () => {
       string,
       { author: string; body: string; screenId: string; x: number },
     ];
-    expect(slug).toBe("pretext-review");
+    expect(slug).toBe("pretext");
     expect(input).toMatchObject({
       author: "Vin",
       body: "Make this bigger",

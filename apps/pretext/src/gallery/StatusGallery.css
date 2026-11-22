@@ -1,0 +1,86 @@
+/*
+ * Layout for the Badge, Tag, Progress, Skeleton, Tooltip, Divider, Avatar,
+ * Icon and Label galleries.
+ */
+.status-gallery {
+  display: grid;
+  gap: 24px;
+  font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+.status-gallery__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.status-gallery__grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-end;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.status-gallery__stack {
+  display: grid;
+  gap: 24px;
+  max-width: 28rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.status-gallery__cell {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 12px;
+}
+
+.status-gallery__cell--wide {
+  justify-items: stretch;
+}
+
+.status-gallery__row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 24px;
+}
+
+.status-gallery__label {
+  font-size: 12px;
+  color: var(--kit-l6h2ze, #1b201a);
+}
+
+.status-gallery__field {
+  display: grid;
+  gap: 4px;
+}
+
+.status-gallery__input {
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 14px;
+  border: 1px solid var(--kit-yr89bp, #a8a6a4);
+  border-radius: 4px;
+}
+
+.status-gallery__trigger {
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--kit-18u0jwu, #030503);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--kit-yr89bp, #a8a6a4);
+  border-radius: 4px;
+}
+
+.status-gallery__trigger:focus-visible {
+  outline: 2px solid var(--kit-hnp52d, #1e44ca);
+  outline-offset: 2px;
+}

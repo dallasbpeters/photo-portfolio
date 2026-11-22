@@ -1,0 +1,63 @@
+/* Checkbox, from the brand kit ("Checkbox · Primary" is the base). */
+.checkbox {
+  --checkbox-background: transparent;
+  --checkbox-color: var(--kit-18u0jwu, #030503);
+  --checkbox-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --checkbox-font-size: 14px;
+  --checkbox-font-weight: 500;
+  --checkbox-line-height: 1.25;
+  --checkbox-padding: 0px 0px;
+  --checkbox-radius: 0px;
+  --checkbox-border: none;
+  --checkbox-border-top-width: 1px;
+  --checkbox-border-left-width: 1px;
+  --checkbox-border-right-width: 1px;
+  --checkbox-border-bottom-width: 1px;
+  --checkbox-shadow: none;
+  --checkbox-accent: var(--kit-hnp52d, #1e44ca);
+  --checkbox-check-size: 17px;
+  --checkbox-focus-color: var(--kit-hnp52d, #1e44ca);
+  --checkbox-focus-ring-color: var(--kit-hnp52d, #1e44ca);
+  --checkbox-focus-ring-width: 0px;
+
+  box-sizing: border-box;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding: var(--checkbox-padding);
+  font-family: var(--checkbox-font-family);
+  font-size: var(--checkbox-font-size);
+  font-weight: var(--checkbox-font-weight);
+  line-height: var(--checkbox-line-height);
+  color: var(--checkbox-color);
+  cursor: pointer;
+  background: var(--checkbox-background);
+  border: var(--checkbox-border);
+  border-top-width: var(--checkbox-border-top-width);
+  border-right-width: var(--checkbox-border-right-width);
+  border-bottom-width: var(--checkbox-border-bottom-width);
+  border-left-width: var(--checkbox-border-left-width);
+  border-radius: var(--checkbox-radius);
+  box-shadow: var(--checkbox-shadow);
+}
+
+.checkbox__input {
+  flex: none;
+  inline-size: var(--checkbox-check-size);
+  block-size: var(--checkbox-check-size);
+  margin: 0;
+  accent-color: var(--checkbox-accent);
+  cursor: inherit;
+}
+
+.checkbox:focus-within {
+  color: var(--checkbox-focus-color);
+  outline: var(--checkbox-focus-ring-width) solid
+    var(--checkbox-focus-ring-color);
+  outline-offset: 2px;
+}
+
+.checkbox--disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}

@@ -1,0 +1,74 @@
+/* Component kit page: an index beside every gallery. */
+.kit-page {
+  display: grid;
+  gap: 1.5rem;
+  padding: 2rem;
+}
+
+.kit-page__head {
+  display: grid;
+  gap: 0.4rem;
+  max-width: 48rem;
+}
+
+.kit-page__layout {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.kit-page__nav {
+  position: sticky;
+  top: 1rem;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.kit-page__index {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.kit-page__sections {
+  display: grid;
+  gap: 3rem;
+  min-width: 0;
+}
+
+.kit-page__section {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  scroll-margin-top: 1rem;
+}
+
+@media (max-width: 760px) {
+  .kit-page {
+    padding: 1rem;
+  }
+
+  .kit-page__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kit-page__nav {
+    position: static;
+  }
+
+  .kit-page__index {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.9rem;
+  }
+}
+
+/* A gallery wider than the screen scrolls inside its own section. */
+.kit-page__gallery {
+  max-width: 100%;
+  padding: 3px;
+  overflow-x: auto;
+}

@@ -1,0 +1,60 @@
+/*
+ * Link, from the Pretex[t] brand kit (docs/site/components/pretex-t.mdx,
+ * "Link · Link" and "Link · Link on Dark").
+ */
+.link {
+  --link-background: transparent;
+  --link-color: var(--kit-hnp52d, #1e44ca);
+  --link-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --link-font-size: 16px;
+  --link-font-weight: 600;
+  --link-line-height: 1.25;
+  --link-padding: 0px 0px;
+  --link-radius: 0px;
+  --link-border: none;
+  --link-border-top-width: 1px;
+  --link-border-left-width: 1px;
+  --link-border-right-width: 1px;
+  --link-border-bottom-width: 1px;
+  --link-shadow: none;
+  --link-hover-color: var(--kit-l6h2ze, #1b201a);
+  --link-focus-ring-color: currentColor;
+  --link-focus-ring-width: 2px;
+
+  box-sizing: border-box;
+  padding: var(--link-padding);
+  font-family: var(--link-font-family);
+  font-size: var(--link-font-size);
+  font-weight: var(--link-font-weight);
+  line-height: var(--link-line-height);
+  color: var(--link-color);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  background: var(--link-background);
+  border: var(--link-border);
+  border-top-width: var(--link-border-top-width);
+  border-right-width: var(--link-border-right-width);
+  border-bottom-width: var(--link-border-bottom-width);
+  border-left-width: var(--link-border-left-width);
+  border-radius: var(--link-radius);
+  box-shadow: var(--link-shadow);
+}
+
+.link:hover {
+  color: var(--link-hover-color, var(--link-color));
+  background: var(--link-hover-background, var(--link-background));
+  border-color: var(--link-hover-border-color, currentColor);
+  box-shadow: var(--link-hover-shadow, var(--link-shadow));
+}
+
+.link:focus-visible {
+  outline: var(--link-focus-ring-width, 2px) solid
+    var(--link-focus-ring-color, currentColor);
+  outline-offset: 2px;
+}
+
+/* Link · Link on Dark */
+.link--on-dark {
+  --link-color: var(--kit-xoaop8, #fffefc);
+  --link-hover-color: #022732;
+}

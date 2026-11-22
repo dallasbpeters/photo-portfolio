@@ -12,6 +12,7 @@
     // them puts the checked-in copy permanently out of step with what the
     // generator emits, so the CI drift check could never pass.
     "includes": [
+      "!!.pnpm-store",
       "!logo-creator",
       "!.rm-vault",
       "!.agents",

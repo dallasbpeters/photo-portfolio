@@ -1,0 +1,211 @@
+/*
+ * Button, from the Pretex[t] brand kit (docs/site/components/pretex-t.mdx,
+ * "Button · *"). The base block carries the Primary look; each modifier only
+ * overrides custom properties, with the values copied from its doc section.
+ */
+.button {
+  --button-background: var(--kit-hnp52d, #1e44ca);
+  --button-color: var(--kit-xoaop8, #fffefc);
+  --button-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --button-font-size: 15px;
+  --button-font-weight: 500;
+  --button-line-height: 1;
+  --button-padding: 12px 16px;
+  --button-radius: 8px;
+  --button-border: 1px solid var(--kit-hnp52d, #1e44ca);
+  --button-border-top-width: 1px;
+  --button-border-left-width: 1px;
+  --button-border-right-width: 1px;
+  --button-border-bottom-width: 1px;
+  --button-shadow: 0px 0px 0px 2px
+    color-mix(in srgb, var(--kit-hnp52d, #1e44ca) 48%, transparent);
+  --button-icon-color: var(--kit-xoaop8, #fffefc);
+  --button-icon-size: 17px;
+  --button-hover-background: var(--kit-74mwyq, #32a4f5);
+  --button-focus-ring-color: var(--kit-hnp52d, #1e44ca);
+  --button-focus-ring-width: 2px;
+
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  padding: var(--button-padding);
+  font-family: var(--button-font-family);
+  font-size: var(--button-font-size);
+  font-weight: var(--button-font-weight);
+  line-height: var(--button-line-height);
+  color: var(--button-color);
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--button-background);
+  border: var(--button-border);
+  border-top-width: var(--button-border-top-width);
+  border-right-width: var(--button-border-right-width);
+  border-bottom-width: var(--button-border-bottom-width);
+  border-left-width: var(--button-border-left-width);
+  border-radius: var(--button-radius);
+  box-shadow: var(--button-shadow);
+}
+
+.button:hover:not(:disabled) {
+  color: var(--button-hover-color, var(--button-color));
+  background: var(--button-hover-background, var(--button-background));
+  border-color: var(--button-hover-border-color, currentColor);
+  box-shadow: var(--button-hover-shadow, var(--button-shadow));
+}
+
+.button:focus-visible {
+  outline: var(--button-focus-ring-width, 2px) solid
+    var(--button-focus-ring-color, currentColor);
+  outline-offset: 2px;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+}
+
+.button__icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--button-icon-color, currentColor);
+}
+
+.button__icon svg {
+  width: var(--button-icon-size);
+  height: var(--button-icon-size);
+}
+
+/* Button · Ghost */
+.button--ghost {
+  --button-background: #ffffff00;
+  --button-color: var(--kit-18u0jwu, #030503);
+  --button-line-height: 1.25;
+  --button-border: 1px solid #c6c5c3;
+  --button-shadow: 0px 0px 0px 3px color-mix(in srgb, #000000 7%, transparent);
+  --button-icon-color: var(--kit-18u0jwu, #030503);
+  --button-hover-background: #efefef;
+  --button-focus-ring-color: currentColor;
+}
+
+/* Button · Ghost Dark */
+.button--ghost-dark {
+  --button-background: #ffffff00;
+  --button-color: var(--kit-xoaop8, #fffefc);
+  --button-line-height: 1.25;
+  --button-border: 1px solid var(--kit-13autsx, #3a3f39);
+  --button-shadow: 0px 0px 0px 3px
+    color-mix(in srgb, var(--kit-xoaop8, #fffefc) 7%, transparent);
+  --button-icon-color: var(--kit-xoaop8, #fffefc);
+  --button-hover-background: #efefef;
+  --button-focus-ring-color: currentColor;
+}
+
+/* Button · Secondary */
+.button--secondary {
+  --button-background: var(--kit-hz1nhj, #00b493);
+  --button-color: var(--kit-18u0jwu, #030503);
+  --button-line-height: 1.25;
+  --button-border: 0px solid var(--kit-hz1nhj, #00b493);
+  --button-border-top-width: 0px;
+  --button-border-left-width: 0px;
+  --button-border-right-width: 0px;
+  --button-border-bottom-width: 0px;
+  --button-shadow: 0px 0px 0px 2px
+    color-mix(in srgb, var(--kit-hz1nhj, #00b493) 40%, transparent);
+  --button-icon-color: var(--kit-18u0jwu, #030503);
+  --button-icon-size: 16px;
+  --button-hover-background: var(--kit-15n1ybb, #00b97c);
+  --button-focus-ring-color: currentColor;
+
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* Button · No Border */
+.button--no-border {
+  --button-background: transparent;
+  --button-color: var(--kit-hnp52d, #1e44ca);
+  --button-font-weight: 600;
+  --button-padding: 0px 0px;
+  --button-radius: 0px;
+  --button-border: none;
+  --button-shadow: none;
+  --button-icon-color: var(--kit-hnp52d, #1e44ca);
+  --button-hover-background: var(--button-background);
+  --button-focus-ring-color: currentColor;
+}
+
+/* Button · No Border Danger */
+.button--no-border-danger {
+  --button-background: transparent;
+  --button-color: var(--kit-1cvj5cy, #a7002a);
+  --button-font-weight: 600;
+  --button-line-height: 1.25;
+  --button-radius: 6px;
+  --button-border: none;
+  --button-shadow: none;
+  --button-icon-color: var(--kit-1cvj5cy, #a7002a);
+  --button-hover-background: var(--button-background);
+  --button-focus-ring-color: currentColor;
+}
+
+/* Button · Danger */
+.button--danger {
+  --button-background: var(--kit-1cvj5cy, #a7002a);
+  --button-color: var(--kit-xoaop8, #fffefc);
+  --button-font-weight: 600;
+  --button-line-height: 1.25;
+  --button-border: 1px solid var(--kit-1cvj5cy, #a7002a);
+  --button-shadow: 0px 0px 0px 2px
+    color-mix(in srgb, var(--kit-1cvj5cy, #a7002a) 18%, transparent);
+  --button-icon-color: var(--kit-xoaop8, #fffefc);
+  --button-hover-background: #efefef;
+  --button-focus-ring-color: var(--kit-1cvj5cy, #a7002a);
+}
+
+/* Button · No Border Text */
+.button--no-border-text {
+  --button-background: transparent;
+  --button-color: var(--kit-18u0jwu, #030503);
+  --button-font-weight: 600;
+  --button-line-height: 1.25;
+  --button-padding: 12px 12px;
+  --button-radius: 6px;
+  --button-border: none;
+  --button-shadow: none;
+  --button-icon-color: var(--kit-l6h2ze, #1b201a);
+  --button-hover-background: var(--button-background);
+  --button-focus-ring-color: currentColor;
+}
+
+/* Button · Positive */
+.button--positive {
+  --button-background: var(--kit-uv4dhm, #006733);
+  --button-color: #f8f9f9;
+  --button-font-weight: 600;
+  --button-border: 1px solid var(--kit-uv4dhm, #006733);
+  --button-shadow: 0px 0px 0px 2px
+    color-mix(in srgb, var(--kit-uv4dhm, #006733) 48%, transparent);
+  --button-icon-color: var(--kit-xoaop8, #fffefc);
+  --button-hover-background: var(--kit-15n1ybb, #00b97c);
+  --button-focus-ring-color: currentColor;
+}
+
+/*
+ * Button · Primary Diasabled. Last, so it wins over any variant. Its hover
+ * values are kept as the doc has them, but hover is not applied while the
+ * button is actually disabled.
+ */
+.button--disabled {
+  --button-background: #2a50c00f;
+  --button-color: var(--kit-l6h2ze, #1b201a);
+  --button-font-weight: 600;
+  --button-shadow: 0px 0px 0px 4px
+    color-mix(in srgb, var(--kit-hnp52d, #1e44ca) 19%, transparent);
+  --button-icon-color: var(--kit-18u0jwu, #030503);
+  --button-hover-background: var(--kit-hnp52d, #1e44ca);
+  --button-hover-color: var(--kit-xoaop8, #fffefc);
+  --button-focus-ring-color: var(--kit-hnp52d, #1e44ca);
+}

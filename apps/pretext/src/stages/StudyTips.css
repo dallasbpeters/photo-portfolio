@@ -1,0 +1,57 @@
+.study-tips {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.study-tips__label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.study-tips__icon {
+  color: var(--kit-hnp52d, #1e44ca);
+}
+
+.study-tips__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 2.5rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* Left column blue, right column orange, as in the brand kit cards. */
+.study-tips__tip {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  padding: 0.25rem 0 0.25rem 1.5rem;
+  border-left: 4px solid var(--kit-hnp52d, #1e44ca);
+}
+
+.study-tips__tip:nth-child(even) {
+  border-left-color: var(--kit-1krkxs8, #e97843);
+}
+
+.study-tips__title {
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--kit-18u0jwu, #030503);
+}
+
+.study-tips__body {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: #51554f;
+}
+
+@container study-top (max-width: 40rem) {
+  .study-tips__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

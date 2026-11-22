@@ -1,0 +1,50 @@
+/* The projects table scrolls sideways inside its own box on narrow screens. */
+.project-table {
+  max-width: 100%;
+  padding: 3px;
+  overflow-x: auto;
+}
+
+.project-table .table {
+  min-width: 52rem;
+}
+
+.project-table__progress {
+  min-width: 9rem;
+}
+
+.project-table__actions {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+/* Every row's manuscripts button is the same width, icon and count centred. */
+.project-table__manuscripts {
+  justify-content: center;
+  width: 10rem;
+}
+
+/* "Open" and "Continue" share one width so the row menus line up. */
+.project-table__open {
+  justify-content: center;
+  min-width: 8.5rem;
+}
+
+.project-table__muted {
+  color: #73766e;
+}
+
+.project-table__skeleton-stack {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.project-table__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}

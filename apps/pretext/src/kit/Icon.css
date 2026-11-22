@@ -1,0 +1,32 @@
+/* Icon family, from the brand-kit doc (Icon · Brand Icon). */
+.icon {
+  --icon-background: transparent;
+  --icon-color: var(--kit-18u0jwu, #030503);
+  --icon-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --icon-font-size: 14px;
+  --icon-font-weight: 400;
+  --icon-line-height: 1.25;
+  --icon-padding: 4px 4px;
+  --icon-radius: 0px;
+  --icon-shadow: none;
+
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: var(--icon-padding);
+  font-family: var(--icon-font-family);
+  font-size: var(--icon-font-size);
+  font-weight: var(--icon-font-weight);
+  line-height: var(--icon-line-height);
+  color: var(--icon-color);
+  background: var(--icon-background);
+  border: none;
+  border-radius: var(--icon-radius);
+  box-shadow: var(--icon-shadow);
+}
+
+.icon--brand-icon {
+  --icon-color: var(--kit-18u0jwu, #030503);
+}

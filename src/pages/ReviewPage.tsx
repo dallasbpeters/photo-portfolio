@@ -9,6 +9,7 @@ import {
   textToBlocks,
 } from "../../config/proposal.js";
 import { PIN_LABELS, type ReviewScreen } from "../../config/review.js";
+import { reviewAppOf } from "../../config/reviewApp.js";
 import {
   prioritizedFixes,
   REVIEW_FIX_PRIORITIES,
@@ -130,8 +131,7 @@ function ReviewSheet({
   ownerName: string;
 }) {
   const { doc } = review;
-  const hasApp =
-    siteConfig.key === "dallas-images" && review.slug === "pretext";
+  const app = reviewAppOf(review, siteConfig.key);
   const screens = doc.screens.filter(
     (screen) =>
       screen.image ||
@@ -150,7 +150,7 @@ function ReviewSheet({
   return (
     <article className="review-page__sheet">
       <ReviewHero
-        hasApp={hasApp}
+        hasApp={app !== undefined}
         intro={isRichTextEmpty(doc.intro) ? null : <Prose text={doc.intro} />}
         ownerName={ownerName}
         review={review}
@@ -158,7 +158,7 @@ function ReviewSheet({
         sourceUrl={screens[0]?.sourceUrl}
         total={total}
       />
-      {hasApp ? <ReviewAppPreview /> : null}
+      {app ? <ReviewAppPreview app={app} /> : null}
 
       {isRichTextEmpty(doc.summary) ? null : (
         <section className="doc-band doc-band--split" id={reviewAnchor.summary}>

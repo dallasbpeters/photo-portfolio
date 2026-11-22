@@ -1,0 +1,150 @@
+.badge {
+  --badge-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --badge-font-size: 14px;
+  --badge-line-height: 1;
+  --badge-padding: 4px 10px;
+  --badge-radius: 8px;
+  --badge-border-top-width: 2px;
+  --badge-border-left-width: 2px;
+  --badge-border-right-width: 2px;
+  --badge-border-bottom-width: 2px;
+  --badge-shadow: none;
+  --badge-icon-size: 13px;
+  --badge-focus-ring-color: currentColor;
+  --badge-focus-ring-width: 2px;
+
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  padding: var(--badge-padding);
+  font-family: var(--badge-font-family);
+  font-size: var(--badge-font-size);
+  font-weight: var(--badge-font-weight);
+  line-height: var(--badge-line-height);
+  color: var(--badge-color);
+  white-space: nowrap;
+  background: var(--badge-background);
+  border: var(--badge-border);
+  border-top-width: var(--badge-border-top-width);
+  border-right-width: var(--badge-border-right-width);
+  border-bottom-width: var(--badge-border-bottom-width);
+  border-left-width: var(--badge-border-left-width);
+  border-radius: var(--badge-radius);
+  box-shadow: var(--badge-shadow);
+}
+.badge__icon {
+  flex: none;
+  width: var(--badge-icon-size);
+  height: var(--badge-icon-size);
+  color: var(--badge-icon-color, currentColor);
+}
+.badge--active {
+  --badge-background: #ffffff00;
+  --badge-color: var(--kit-hnp52d, #1e44ca);
+  --badge-font-weight: 600;
+  --badge-border: 2px solid var(--kit-hnp52d, #1e44ca);
+  --badge-icon-color: var(--kit-hnp52d, #1e44ca);
+  --badge-icon-size: 9px;
+}
+
+.badge--paused {
+  --badge-background: #ffffff00;
+  --badge-color: var(--kit-13autsx, #3a3f39);
+  --badge-font-weight: 600;
+  --badge-border: 2px solid var(--kit-13autsx, #3a3f39);
+  --badge-icon-color: var(--kit-13autsx, #3a3f39);
+  --badge-icon-size: 13px;
+}
+
+.badge--ai {
+  --badge-background: #ffffff00;
+  --badge-color: var(--kit-18u0jwu, #030503);
+  --badge-font-weight: 600;
+  --badge-border: 2px solid var(--kit-hz1nhj, #00b493);
+  --badge-icon-color: var(--kit-hz1nhj, #00b493);
+  --badge-icon-size: 13px;
+}
+
+.badge--warning {
+  --badge-background: #ffffff00;
+  --badge-color: var(--kit-18u0jwu, #030503);
+  --badge-font-weight: 500;
+  --badge-border: 2px solid var(--kit-1krkxs8, #e97843);
+  --badge-icon-color: var(--kit-1krkxs8, #e97843);
+  --badge-icon-size: 13px;
+}
+
+.badge--success {
+  --badge-background: #ffffff00;
+  --badge-color: var(--kit-uv4dhm, #006733);
+  --badge-font-weight: 600;
+  --badge-border: 2px solid var(--kit-uv4dhm, #006733);
+  --badge-icon-color: var(--kit-uv4dhm, #006733);
+  --badge-icon-size: 13px;
+}
+
+.badge--error {
+  --badge-background: #ffffff00;
+  --badge-color: var(--kit-1cvj5cy, #a7002a);
+  --badge-font-weight: 600;
+  --badge-border: 2px solid var(--kit-1cvj5cy, #a7002a);
+  --badge-icon-color: var(--kit-1cvj5cy, #a7002a);
+  --badge-icon-size: 13px;
+}
+
+.badge--info {
+  --badge-background: #ffffff00;
+  --badge-color: var(--kit-74mwyq, #32a4f5);
+  --badge-font-weight: 600;
+  --badge-border: 2px solid var(--kit-74mwyq, #32a4f5);
+  --badge-icon-color: var(--kit-74mwyq, #32a4f5);
+  --badge-icon-size: 13px;
+}
+
+.badge--provided {
+  --badge-background: var(--kit-xoaop8, #fffefc);
+  --badge-color: var(--kit-uv4dhm, #006733);
+  --badge-font-weight: 500;
+  --badge-border: 2px solid var(--kit-uv4dhm, #006733);
+  --badge-icon-color: var(--kit-uv4dhm, #006733);
+  --badge-icon-size: 13px;
+}
+
+.badge--optional {
+  --badge-background: #ffffff00;
+  --badge-color: var(--kit-13autsx, #3a3f39);
+  --badge-font-weight: 500;
+  --badge-border: 2px solid var(--kit-yr89bp, #a8a6a4);
+  --badge-icon-color: var(--kit-13autsx, #3a3f39);
+  --badge-icon-size: 13px;
+}
+
+.badge--ready-to-open {
+  --badge-background: #ffffff00;
+  --badge-color: var(--kit-uv4dhm, #006733);
+  --badge-font-weight: 500;
+  --badge-border: 2px solid var(--kit-uv4dhm, #006733);
+  --badge-icon-color: var(--kit-uv4dhm, #006733);
+  --badge-icon-size: 13px;
+}
+
+.badge--not-yet-available {
+  --badge-background: #ffffff00;
+  --badge-color: var(--kit-13autsx, #3a3f39);
+  --badge-font-weight: 500;
+  --badge-border: 2px solid var(--kit-yr89bp, #a8a6a4);
+  --badge-icon-color: var(--kit-13autsx, #3a3f39);
+  --badge-icon-size: 13px;
+}
+
+.badge--current-stage-complete {
+  --badge-background: #ffffff00;
+  --badge-color: var(--kit-uv4dhm, #006733);
+  --badge-font-weight: 500;
+  --badge-border: 2px solid var(--kit-uv4dhm, #006733);
+  --badge-icon-color: var(--kit-uv4dhm, #006733);
+  --badge-icon-size: 13px;
+}

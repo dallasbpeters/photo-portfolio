@@ -1,0 +1,103 @@
+/* Tag family, from the brand-kit doc (Tag · Needs full text … Mark Reviewed). */
+.tag {
+  --tag-background: transparent;
+  --tag-color: var(--kit-18u0jwu, #030503);
+  --tag-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --tag-font-size: 14px;
+  --tag-font-weight: 500;
+  --tag-line-height: 1.25;
+  --tag-padding: 0px 0px;
+  --tag-radius: 0px;
+  --tag-border: 1px solid transparent;
+  --tag-border-top-width: 1px;
+  --tag-border-left-width: 1px;
+  --tag-border-right-width: 1px;
+  --tag-border-bottom-width: 1px;
+  --tag-shadow: none;
+  --tag-icon-color: currentColor;
+  --tag-icon-size: 16px;
+  --tag-focus-ring-color: currentColor;
+  --tag-focus-ring-width: 2px;
+
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  padding: var(--tag-padding);
+  font-family: var(--tag-font-family);
+  font-size: var(--tag-font-size);
+  font-weight: var(--tag-font-weight);
+  line-height: var(--tag-line-height);
+  color: var(--tag-color);
+  white-space: nowrap;
+  background: var(--tag-background);
+  border: var(--tag-border);
+  border-top-width: var(--tag-border-top-width);
+  border-right-width: var(--tag-border-right-width);
+  border-bottom-width: var(--tag-border-bottom-width);
+  border-left-width: var(--tag-border-left-width);
+  border-radius: var(--tag-radius);
+  box-shadow: var(--tag-shadow);
+}
+
+.tag__icon {
+  flex: none;
+  width: var(--tag-icon-size);
+  height: var(--tag-icon-size);
+  color: var(--tag-icon-color, currentColor);
+}
+
+.tag--needs-full-text {
+  --tag-icon-color: var(--kit-hnp52d, #1e44ca);
+}
+
+.tag--ready-to-review {
+  --tag-icon-color: var(--kit-uv4dhm, #006733);
+}
+
+.tag--not-reviewed {
+  --tag-icon-color: var(--kit-13autsx, #3a3f39);
+}
+
+.tag--reviewed {
+  --tag-icon-color: var(--kit-uv4dhm, #006733);
+}
+
+.tag--shortlisted {
+  --tag-icon-color: var(--kit-uv4dhm, #006733);
+}
+
+.tag--excluded {
+  --tag-icon-color: var(--kit-1cvj5cy, #a7002a);
+}
+
+.tag--needs-attention {
+  --tag-icon-color: var(--kit-1krkxs8, #e97843);
+}
+
+.tag--mark-reviewed {
+  --tag-icon-color: var(--kit-uv4dhm, #006733);
+  --tag-icon-size: 13px;
+}
+
+/* Toggle form of Mark Reviewed: a real button, the same look. */
+.tag--toggle {
+  margin: 0;
+  cursor: pointer;
+}
+
+.tag--toggle:focus-visible {
+  outline: var(--tag-focus-ring-width) solid var(--tag-focus-ring-color);
+  outline-offset: 2px;
+}
+
+.tag--toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.tag--unpressed {
+  --tag-icon-color: var(--kit-13autsx, #3a3f39);
+}

@@ -1,0 +1,92 @@
+.stage-head {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+
+.stage-head__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.stage-skeleton {
+  display: grid;
+  gap: 0.9rem;
+  padding: 0.5rem 0;
+}
+
+.stage-skeleton__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.stage-skeleton__row {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.stage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.stage-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/*
+ * A list of kit ListItems. The icon sits in a fixed column, centred on the
+ * title's line; the description starts at the title's left edge, not under
+ * the icon. A 1px rule between items, none after the last.
+ */
+.stage-list {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.stage-list > li {
+  padding: 12px 0;
+}
+
+.stage-list > li + li {
+  border-top: 1px solid var(--line, #dad7d3);
+}
+
+/* Titles wrap instead of running out of a narrow column. */
+.study .list-item__label {
+  --list-item-title-line: 17px;
+  gap: 8px;
+
+  align-items: flex-start;
+  justify-content: flex-start;
+  min-width: 0;
+  max-width: 100%;
+  line-height: var(--list-item-title-line);
+  text-align: left;
+  white-space: normal;
+}
+
+.study .list-item__label > svg,
+.study .list-item__label > .list-item__icon {
+  flex: none;
+  width: var(--list-item-label-icon-size, 17px);
+  height: var(--list-item-title-line);
+}
+
+.study .list-item__text {
+  overflow-wrap: anywhere;
+}
+
+.study .list-item:has(> .list-item__label > svg) > .list-item__text {
+  padding-inline-start: calc(var(--list-item-label-icon-size, 17px) + 8px);
+}

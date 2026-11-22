@@ -150,6 +150,43 @@ describe("a review with a password", () => {
 });
 
 describe("saving a review", () => {
+  it("keeps formatted status badge rules through saving and reopening the review", async () => {
+    getBearerUser.mockReturnValue({ email: "d@example.com", userId: "u" });
+    const rules = {
+      content: Array.from({ length: 40 }, (_, i) => ({
+        content: [
+          {
+            marks: [{ type: "bold" }],
+            text: `Rule ${i + 1}. Pair the status label with its icon.`,
+            type: "text",
+          },
+        ],
+        type: "paragraph",
+      })),
+      type: "doc",
+    };
+    const note = { body: rules, id: "rules", title: "Status badge rules" };
+    const doc = docWith({
+      screens: [{ id: "statuses", pins: [note], title: "Statuses" }],
+      sections: [{ id: "system", recommendations: [note] }],
+    });
+    expect(JSON.stringify(rules).length).toBeGreaterThan(4000);
+    expect(
+      (await call(slugHandler, { body: { doc }, method: "PATCH" })).status
+    ).toBe(200);
+    const stored = writes[0]?.values.find(
+      (v) => typeof v === "string" && v.includes("Status badge rules")
+    );
+    row.doc = JSON.parse(String(stored));
+    const reopened = await call(slugHandler, {});
+    expect(reopened.body).toMatchObject({
+      doc: {
+        screens: [{ pins: [{ body: rules }] }],
+        sections: [{ recommendations: [{ body: rules }] }],
+      },
+    });
+  });
+
   it("keeps the password and the client's comments the doc arrives without", async () => {
     getBearerUser.mockReturnValue({ email: "d@example.com", userId: "u" });
     const feedback = [

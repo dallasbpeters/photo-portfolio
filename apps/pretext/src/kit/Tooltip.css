@@ -1,0 +1,46 @@
+/* Tooltip family, from the brand-kit doc (Tooltip · Primary). */
+.tooltip {
+  --tooltip-background: #000001;
+  --tooltip-color: #f8f9f9;
+  --tooltip-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --tooltip-font-size: 14px;
+  --tooltip-font-weight: 500;
+  --tooltip-line-height: 1;
+  --tooltip-padding: 10px 16px;
+  --tooltip-radius: 4px;
+  --tooltip-shadow: none;
+
+  box-sizing: border-box;
+  display: inline-block;
+  max-width: 20rem;
+  padding: var(--tooltip-padding);
+  font-family: var(--tooltip-font-family);
+  font-size: var(--tooltip-font-size);
+  font-weight: var(--tooltip-font-weight);
+  line-height: var(--tooltip-line-height);
+  color: var(--tooltip-color);
+  background: var(--tooltip-background);
+  border: none;
+  border-radius: var(--tooltip-radius);
+  box-shadow: var(--tooltip-shadow);
+}
+
+.tooltip--primary {
+  --tooltip-background: #000001;
+}
+
+/* The live popup: a short fade, skipped when motion is reduced. */
+.tooltip--floating {
+  transition: opacity 120ms ease-out;
+}
+
+.tooltip--floating[data-starting-style],
+.tooltip--floating[data-ending-style] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tooltip--floating {
+    transition: none;
+  }
+}
