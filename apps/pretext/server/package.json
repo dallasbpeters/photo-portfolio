@@ -1,0 +1,14 @@
+{
+  "name": "pretext-auth-runtime",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "better-auth": "1.7.27",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.5",
+    "@types/pg": "8.23.1",
+    "typescript": "7.0.2"
+  }
+}

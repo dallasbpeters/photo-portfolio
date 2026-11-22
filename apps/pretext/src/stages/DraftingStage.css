@@ -18,7 +18,7 @@
 }
 
 .drafting__hint {
-  color: #51554f;
+  color: oklch(44.3918% 0.010893 134.95);
 }
 
 .drafting__tabs {

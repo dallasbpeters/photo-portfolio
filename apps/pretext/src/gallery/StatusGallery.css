@@ -53,7 +53,7 @@
 
 .status-gallery__label {
   font-size: 12px;
-  color: var(--kit-l6h2ze, #1b201a);
+  color: var(--color-muted);
 }
 
 .status-gallery__field {
@@ -65,7 +65,7 @@
   padding: 6px 8px;
   font: inherit;
   font-size: 14px;
-  border: 1px solid var(--kit-yr89bp, #a8a6a4);
+  border: 1px solid var(--color-border);
   border-radius: 4px;
 }
 
@@ -73,14 +73,14 @@
   padding: 6px 12px;
   font: inherit;
   font-size: 14px;
-  color: var(--kit-18u0jwu, #030503);
+  color: var(--color-ink);
   cursor: pointer;
   background: transparent;
-  border: 1px solid var(--kit-yr89bp, #a8a6a4);
+  border: 1px solid var(--color-border);
   border-radius: 4px;
 }
 
 .status-gallery__trigger:focus-visible {
-  outline: 2px solid var(--kit-hnp52d, #1e44ca);
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }

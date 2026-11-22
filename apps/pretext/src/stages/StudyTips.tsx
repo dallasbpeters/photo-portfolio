@@ -1,4 +1,5 @@
 import BulbIcon from "@hugeicons-pro/core-stroke-sharp/BulbIcon";
+import { Card } from "../kit/Card";
 import { Glyph } from "./Glyph";
 import "./StudyTips.css";
 
@@ -12,7 +13,7 @@ export interface StudyTip {
  * without tips shows its one-line instruction instead.
  */
 export const STAGE_TIPS: Partial<Record<number, StudyTip[]>> = {
-  1: [
+  0: [
     {
       body: "Give Pretext the most comprehensive Study Context available. If you have a protocol or research proposal, upload it. If not, use the Describe form and fill in as many fields as you can, not just the required primary objective. Findings and interpretations are only as specific and accurate as the context behind them.",
       title: "Study Context",
@@ -30,9 +31,19 @@ export const STAGE_TIPS: Partial<Record<number, StudyTip[]>> = {
       title: "Study objectives",
     },
   ],
+  1: [
+    {
+      body: "Select a table or figure, check it against the source, then mark it reviewed or exclude it.",
+      title: "Review results",
+    },
+    {
+      body: "Generate findings from reviewed results. Edit and approve the findings you want to take into Evidence Screening.",
+      title: "Approve findings",
+    },
+  ],
 };
 
-/** "Tips", then the stage's tips two across, each with a coloured rule. */
+/** "Tips", then the stage's tips two across. */
 export function StudyTips({ tips }: { tips: StudyTip[] }) {
   return (
     <div className="study-tips">
@@ -42,9 +53,10 @@ export function StudyTips({ tips }: { tips: StudyTip[] }) {
       </p>
       <ul className="study-tips__grid">
         {tips.map((tip) => (
-          <li className="study-tips__tip" key={tip.title}>
-            <strong className="study-tips__title">{tip.title}</strong>
-            <p className="study-tips__body">{tip.body}</p>
+          <li key={tip.title}>
+            <Card className="study-tips__tip" title={tip.title}>
+              <p className="study-tips__body">{tip.body}</p>
+            </Card>
           </li>
         ))}
       </ul>

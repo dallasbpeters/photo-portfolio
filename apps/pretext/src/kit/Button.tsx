@@ -65,7 +65,7 @@ function buttonClassName(
   if (variant !== "primary") {
     classes.push(`button--${variant}`);
   }
-  if (disabled) {
+  if (disabled && !variant.startsWith("no-border")) {
     classes.push("button--disabled");
   }
   if (className) {

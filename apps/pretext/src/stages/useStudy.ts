@@ -1,19 +1,29 @@
 import { useCallback, useEffect, useState } from "react";
-import { projects } from "../navigation";
+import { projects, useProjects } from "../navigation";
+import { type BackgroundTopic, initialTopics } from "./backgroundTopics";
+import {
+  hasArticleText,
+  type PaperPassage,
+  type PaperSource,
+} from "./paperReview";
 import {
   aiDrafts,
   DRAFTED_WORDS,
   fileSections,
-  keyFindings,
   manuscriptSections,
+  type Paper,
   type PaperStatus,
   papers,
+  type ResultCategory,
+  raResults,
+  resultById,
   resultRows,
   type SectionId,
   type StudyFile,
   seedFiles,
   wordCount,
 } from "./studyData";
+import { paperCatalog, type SearchEntry } from "./topicEvidence";
 
 export interface EvidenceLink {
   findingId: string;
@@ -22,22 +32,47 @@ export interface EvidenceLink {
   passageId: string;
 }
 
+export type FindingStatus = "approved" | "pending" | "rejected";
+
+export interface GeneratedFinding {
+  id: string;
+  resultId: string;
+  status: FindingStatus;
+  text: string;
+}
+
 export interface StudyState {
+  backgroundTopics: BackgroundTopic[];
+  backgroundTopicsVersion: 1;
   /** Per stage: has the reviewer marked it complete? */
   done: boolean[];
   excluded: string[];
+  favouritePapers: string[];
+  figureLinks: Record<string, string>;
   files: StudyFile[];
+  findings: GeneratedFinding[];
   interpretations: Record<string, string>;
+  knownPapers: Paper[];
+  linkedFigures: string[];
   links: EvidenceLink[];
   /** Additional instructions entered at ingestion. */
   notes: string;
+  originalEvidenceTopic: string;
+  paperPassages: Record<string, PaperPassage[]>;
+  paperSources: Record<string, PaperSource>;
   paperStatus: Record<string, PaperStatus>;
   /** Shortlisted papers whose full text has been read. */
   readPapers: string[];
+  removedReviewPapers: string[];
   resolved: string[];
+  resultCategories: Record<string, ResultCategory>;
+  resultLabels: Record<string, string>;
+  resultOrder: string[];
   reviewed: string[];
+  searchLog: SearchEntry[];
   sections: Record<SectionId, string>;
   submitted: boolean;
+  topicEvidence: Record<string, Record<string, PaperStatus>>;
 }
 
 export type UpdateStudy = (change: (state: StudyState) => StudyState) => void;
@@ -57,6 +92,38 @@ const initialPaperStatus = () =>
     PaperStatus
   >;
 
+const initialResultCategories = () =>
+  Object.fromEntries(resultRows.map((row) => [row.id, row.category])) as Record<
+    string,
+    ResultCategory
+  >;
+
+const initialStatuses: FindingStatus[] = [
+  "approved",
+  "approved",
+  "rejected",
+  "pending",
+  "pending",
+  "pending",
+  "pending",
+  "pending",
+];
+
+const initialFindings = (): GeneratedFinding[] =>
+  [10, 3, 11, 7, 2, 5, 0, 4].map((index, position) => ({
+    id: `seed-finding-${resultRows[index].id}`,
+    resultId: resultRows[index].id,
+    status: initialStatuses[position],
+    text: resultRows[index].finding,
+  }));
+
+export const approvedFindings = (state: StudyState) =>
+  state.findings
+    .filter(
+      (f) => f.status === "approved" && !state.excluded.includes(f.resultId)
+    )
+    .map((f) => ({ id: f.id, label: f.text, resultId: f.resultId }));
+
 /** Seeds a project at the step its dashboard row says it is on. */
 export function seedStudy(project: string): StudyState {
   const row = projects.find((p) => p.id === project);
@@ -64,20 +131,53 @@ export function seedStudy(project: string): StudyState {
   const step = finished ? STAGE_COUNT + 1 : (row?.step ?? 1);
   const past = (stage: number) => stage < step - 1;
   const state: StudyState = {
+    backgroundTopics: initialTopics(project),
+    backgroundTopicsVersion: 1,
     done: Array.from({ length: STAGE_COUNT }, (_, i) => past(i)),
     excluded: [],
+    favouritePapers: [],
+    figureLinks: { "result-10": "result-3", "result-11": "result-4" },
     files: seedFiles(project),
+    findings: initialFindings(),
     interpretations: {},
+    knownPapers: [],
+    linkedFigures: ["result-10", "result-11"],
     links: [],
     notes: "",
+    originalEvidenceTopic: "",
+    paperPassages: {},
+    paperSources: {},
     paperStatus: initialPaperStatus(),
     readPapers: [],
+    removedReviewPapers: [],
     resolved: [],
+    resultCategories: initialResultCategories(),
+    resultLabels: {},
+    resultOrder: [7, 8, 9, 10, 11, 2, 5, 0, 1, 3, 4, 6].map(
+      (i) => resultRows[i].id
+    ),
     reviewed: [],
+    searchLog: [],
     sections: emptySections(),
     submitted: finished,
+    topicEvidence: {},
   };
-  if (past(1)) {
+  if (project === "RA DMARD Vin Thesis") {
+    state.resultOrder = raResults.map((r) => r.id);
+    state.findings = raResults.map((r) => ({
+      id: `seed-finding-${r.id}`,
+      resultId: r.id,
+      status: "approved",
+      text: r.finding,
+    }));
+    state.resultCategories = Object.fromEntries(
+      raResults.map((r) => [r.id, r.category])
+    );
+    state.reviewed = [...state.resultOrder];
+    state.figureLinks = {};
+    state.linkedFigures = [];
+    state.files[0].detail = `Parsed ${raResults.length} tables`;
+  } else if (past(1) || project === "LMX-318") {
     state.reviewed = resultRows.map((r) => r.id);
     state.resolved = resultRows.filter((r) => r.issue).map((r) => r.id);
   }
@@ -96,41 +196,117 @@ export function seedStudy(project: string): StudyState {
     state.readPapers = ["p-andre", "p-bosch", "p-fritsch"];
     state.links = [
       {
-        findingId: keyFindings[0].id,
+        findingId: state.findings[0].id,
         id: "seed-link-1",
         paperId: "p-fritsch",
         passageId: "p-fritsch-results",
       },
       {
-        findingId: keyFindings[1].id,
+        findingId: state.findings[1].id,
         id: "seed-link-2",
         paperId: "p-bosch",
         passageId: "p-bosch-discussion",
       },
     ];
     state.interpretations = {
-      [keyFindings[0].id]:
+      [state.findings[0].id]:
         "Our selectivity for PIK3CA-mutant lines agrees with Fritsch et al.",
     };
   }
   if (finished) {
     state.sections = { ...aiDrafts };
   }
+  state.originalEvidenceTopic =
+    (
+      state.findings.find((f) => f.resultId === "ra-4.15") ??
+      approvedFindings(state)[0]
+    )?.id ?? "project";
   return state;
 }
 
-function load(project: string): StudyState {
+function restoreTopics(
+  saved: (BackgroundTopic | string)[] | undefined,
+  initial: BackgroundTopic[]
+) {
+  const custom = (saved ?? []).flatMap((topic) =>
+    typeof topic === "string"
+      ? [
+          {
+            accepted: true,
+            description: "",
+            id: crypto.randomUUID(),
+            title: topic,
+          },
+        ]
+      : [topic]
+  );
+  return [
+    ...initial.filter(
+      (topic) => !custom.some((item) => item.title === topic.title)
+    ),
+    ...custom,
+  ];
+}
+
+function load(project: string, storageKey: string): StudyState {
   try {
-    const raw = localStorage.getItem(STORAGE_PREFIX + project);
+    const raw = localStorage.getItem(storageKey);
     if (raw) {
-      const saved = JSON.parse(raw) as StudyState;
+      const saved = JSON.parse(raw) as Partial<StudyState> &
+        Pick<StudyState, "files" | "reviewed" | "excluded" | "resolved">;
       // An upload cannot survive a reload; settle any that were in flight.
       saved.files = saved.files.map((f) =>
         f.status === "uploading"
           ? { ...f, detail: "Upload interrupted", progress: 0, status: "error" }
           : f
       );
-      return { ...seedStudy(project), ...saved };
+      const seeded = seedStudy(project);
+      const knownIds = resultById;
+      if (!saved.resultOrder) {
+        const migrateIds = (ids: string[]) =>
+          ids.map((id) => {
+            const index = Number(id.replace("result-", ""));
+            return index >= 5 && index <= 9 ? `result-${index + 2}` : id;
+          });
+        saved.reviewed = migrateIds(saved.reviewed);
+        saved.excluded = migrateIds(saved.excluded);
+        saved.resolved = migrateIds(saved.resolved);
+      }
+      const savedOrder = (saved.resultOrder ?? []).filter((id) =>
+        knownIds.has(id)
+      );
+      const missingIds = seeded.resultOrder.filter(
+        (id) => !savedOrder.includes(id)
+      );
+      return {
+        ...seeded,
+        ...saved,
+        backgroundTopics:
+          saved.backgroundTopicsVersion === 1
+            ? (saved.backgroundTopics ?? [])
+            : restoreTopics(saved.backgroundTopics, seeded.backgroundTopics),
+        findings: [
+          ...(saved.findings ?? seeded.findings),
+          ...seeded.findings.filter(
+            (f) =>
+              saved.findings &&
+              missingIds.includes(f.resultId) &&
+              !saved.findings.some((old) => old.id === f.id)
+          ),
+        ],
+        linkedFigures: saved.linkedFigures ?? seeded.linkedFigures,
+        resultCategories: {
+          ...seeded.resultCategories,
+          ...(saved.resultCategories ?? {}),
+        },
+        resultOrder: [...savedOrder, ...missingIds],
+        reviewed: [
+          ...new Set([
+            ...saved.reviewed,
+            ...seeded.reviewed.filter((id) => missingIds.includes(id)),
+          ]),
+        ],
+      };
     }
   } catch {
     // Storage unavailable or corrupt: start from the seed.
@@ -140,14 +316,16 @@ function load(project: string): StudyState {
 
 /** Study state for one project, kept in memory and mirrored to localStorage. */
 export function useStudy(project: string) {
-  const [state, setState] = useState(() => load(project));
+  const { accountId } = useProjects();
+  const storageKey = `${STORAGE_PREFIX}${accountId}:${project}`;
+  const [state, setState] = useState(() => load(project, storageKey));
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_PREFIX + project, JSON.stringify(state));
+      localStorage.setItem(storageKey, JSON.stringify(state));
     } catch {
       // Private mode or quota: the demo still works in memory.
     }
-  }, [project, state]);
+  }, [storageKey, state]);
   const update: UpdateStudy = useCallback((change) => setState(change), []);
   const reset = useCallback(() => setState(seedStudy(project)), [project]);
   return { reset, state, update };
@@ -167,11 +345,36 @@ export const uploading = (s: StudyState) =>
 
 export const openIssues = (s: StudyState) =>
   resultRows.filter(
-    (r) => r.issue && !s.resolved.includes(r.id) && !s.excluded.includes(r.id)
+    (r) =>
+      s.resultOrder.includes(r.id) &&
+      r.issue &&
+      !s.resolved.includes(r.id) &&
+      !s.excluded.includes(r.id)
   );
 
 export const shortlisted = (s: StudyState) =>
-  papers.filter((p) => s.paperStatus[p.id] === "shortlisted");
+  paperCatalog(s).filter(
+    (p) =>
+      s.paperStatus[p.id] === "shortlisted" ||
+      Object.values(s.topicEvidence).some(
+        (scope) => scope[p.id] === "shortlisted"
+      )
+  );
+
+export const reviewPapers = (s: StudyState) =>
+  shortlisted(s).filter((p) => !s.removedReviewPapers.includes(p.id));
+
+export function fullTextReviewStatus(state: StudyState, paper: Paper) {
+  if (state.readPapers.includes(paper.id)) {
+    return "reviewed";
+  }
+  if (!hasArticleText(paper, state)) {
+    return "needs-full-text";
+  }
+  return paper.status === "needs-attention"
+    ? "needs-attention"
+    : "ready-to-review";
+}
 
 const TRIAGED: PaperStatus[] = ["reviewed", "shortlisted", "excluded"];
 
@@ -195,18 +398,22 @@ export function stageProgress(s: StudyState, stage: number): number {
       return pct(provided, fileSections.length);
     }
     case 1: {
-      const active = resultRows.filter((r) => !s.excluded.includes(r.id));
-      const reviewed = active.filter((r) => s.reviewed.includes(r.id)).length;
+      const active = s.resultOrder.filter((id) => !s.excluded.includes(id));
+      const reviewed = active.filter((id) => s.reviewed.includes(id)).length;
       return pct(reviewed, active.length);
     }
     case 2: {
-      const triaged = papers.filter((p) =>
-        TRIAGED.includes(s.paperStatus[p.id])
-      ).length;
-      return pct(triaged, papers.length);
+      const statuses = [
+        s.paperStatus,
+        ...Object.values(s.topicEvidence),
+      ].flatMap((scope) => Object.values(scope));
+      return pct(
+        statuses.filter((status) => TRIAGED.includes(status)).length,
+        statuses.length
+      );
     }
     case 3: {
-      const list = shortlisted(s);
+      const list = reviewPapers(s);
       return pct(
         list.filter((p) => s.readPapers.includes(p.id)).length,
         list.length
@@ -239,7 +446,11 @@ export function stageBlocker(s: StudyState, stage: number): string | null {
         ? null
         : "Shortlist at least one paper first.";
     case 3:
-      if (!s.links.length) {
+      if (
+        !reviewPapers(s).some((p) =>
+          s.links.some((link) => link.paperId === p.id)
+        )
+      ) {
         return "Link at least one passage to a finding first.";
       }
       return null;
@@ -263,3 +474,10 @@ export const setDone = (s: StudyState, stage: number, value: boolean) => ({
 
 export const toggleIn = (list: string[], id: string, on: boolean) =>
   on ? [...new Set([...list, id])] : list.filter((x) => x !== id);
+
+export function resultStatus(state: StudyState, id: string) {
+  if (state.excluded.includes(id)) {
+    return "Excluded";
+  }
+  return state.reviewed.includes(id) ? "Reviewed" : "Not reviewed";
+}

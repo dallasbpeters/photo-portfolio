@@ -1,6 +1,7 @@
 import { type FormEvent, type ReactNode, useId, useState } from "react";
 import { Card } from "./Card";
 import "./LoginCard.css";
+import { Button } from "../kit/Button";
 
 export interface LoginCredentials {
   email: string;
@@ -151,13 +152,9 @@ export function LoginCard({
           ) : null}
         </div>
         <div className="login-card__actions">
-          <button
-            className="login-card__submit"
-            disabled={submitting}
-            type="submit"
-          >
+          <Button disabled={submitting} type="submit" variant="primary">
             {submitLabel}
-          </button>
+          </Button>
           <button
             className="login-card__link"
             onClick={onForgotPassword}

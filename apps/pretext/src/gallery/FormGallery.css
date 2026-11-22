@@ -40,5 +40,5 @@
   font-size: 12px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  color: var(--kit-13autsx, #3a3f39);
+  color: var(--color-muted-ink);
 }

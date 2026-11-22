@@ -7,7 +7,6 @@ import { Button } from "../kit/Button";
 import { Card } from "../kit/Card";
 import { Input } from "../kit/Input";
 import { Select } from "../kit/Select";
-import { Tabs } from "../kit/Tabs";
 import { Text } from "../kit/Text";
 import { useToast } from "../kit/Toast";
 import { go, type Project, projectPath, useProjects } from "../navigation";
@@ -21,12 +20,6 @@ import {
 import "./Dashboard.css";
 
 const LOAD_DELAY_MS = 450;
-const FILTERS = [
-  { label: "All", value: "all" },
-  { label: "In progress", value: "In-Progress" },
-  { label: "Complete", value: "Complete" },
-  { label: "Archived", value: "Archived" },
-] as const;
 const SORTS = [
   { label: "Last updated", value: "updated" },
   { label: "Name (A–Z)", value: "name" },
@@ -107,7 +100,7 @@ export function Dashboard() {
   let body = <ProjectTableSkeleton />;
   if (!loading && all.length === 0) {
     body = (
-      <Card title="No projects yet" variant="border-left-primary">
+      <Card title="No projects yet">
         <Text variant="body">
           A project holds one study: its trial documents, the evidence you
           screen and the manuscript you draft.
@@ -125,7 +118,7 @@ export function Dashboard() {
               store.reset();
               toast("Example projects restored.");
             }}
-            variant="secondary"
+            variant="ghost"
           >
             Restore examples
           </Button>
@@ -191,12 +184,6 @@ export function Dashboard() {
         ))}
       </ul>
       <div className="dashboard__filters">
-        <Tabs
-          aria-label="Filter by status"
-          onValueChange={changeFilter}
-          tabs={FILTERS.map((item) => ({ ...item }))}
-          value={filter}
-        />
         <div className="dashboard__row">
           <Input
             className="dashboard__search"

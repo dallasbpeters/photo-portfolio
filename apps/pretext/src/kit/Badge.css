@@ -42,109 +42,109 @@
   color: var(--badge-icon-color, currentColor);
 }
 .badge--active {
-  --badge-background: #ffffff00;
-  --badge-color: var(--kit-hnp52d, #1e44ca);
+  --badge-background: transparent;
+  --badge-color: var(--color-primary);
   --badge-font-weight: 600;
-  --badge-border: 2px solid var(--kit-hnp52d, #1e44ca);
-  --badge-icon-color: var(--kit-hnp52d, #1e44ca);
+  --badge-border: 2px solid var(--color-primary);
+  --badge-icon-color: var(--color-primary);
   --badge-icon-size: 9px;
 }
 
 .badge--paused {
-  --badge-background: #ffffff00;
-  --badge-color: var(--kit-13autsx, #3a3f39);
+  --badge-background: transparent;
+  --badge-color: var(--color-muted-ink);
   --badge-font-weight: 600;
-  --badge-border: 2px solid var(--kit-13autsx, #3a3f39);
-  --badge-icon-color: var(--kit-13autsx, #3a3f39);
+  --badge-border: 2px solid var(--color-muted-ink);
+  --badge-icon-color: var(--color-muted-ink);
   --badge-icon-size: 13px;
 }
 
 .badge--ai {
-  --badge-background: #ffffff00;
-  --badge-color: var(--kit-18u0jwu, #030503);
+  --badge-background: transparent;
+  --badge-color: var(--color-ink);
   --badge-font-weight: 600;
-  --badge-border: 2px solid var(--kit-hz1nhj, #00b493);
-  --badge-icon-color: var(--kit-hz1nhj, #00b493);
+  --badge-border: 2px solid var(--color-mint);
+  --badge-icon-color: var(--color-mint);
   --badge-icon-size: 13px;
 }
 
 .badge--warning {
-  --badge-background: #ffffff00;
-  --badge-color: var(--kit-18u0jwu, #030503);
+  --badge-background: transparent;
+  --badge-color: var(--color-ink);
   --badge-font-weight: 500;
-  --badge-border: 2px solid var(--kit-1krkxs8, #e97843);
-  --badge-icon-color: var(--kit-1krkxs8, #e97843);
+  --badge-border: 2px solid var(--color-warning);
+  --badge-icon-color: var(--color-warning);
   --badge-icon-size: 13px;
 }
 
 .badge--success {
-  --badge-background: #ffffff00;
-  --badge-color: var(--kit-uv4dhm, #006733);
+  --badge-background: transparent;
+  --badge-color: var(--color-green);
   --badge-font-weight: 600;
-  --badge-border: 2px solid var(--kit-uv4dhm, #006733);
-  --badge-icon-color: var(--kit-uv4dhm, #006733);
+  --badge-border: 2px solid var(--color-green);
+  --badge-icon-color: var(--color-green);
   --badge-icon-size: 13px;
 }
 
 .badge--error {
-  --badge-background: #ffffff00;
-  --badge-color: var(--kit-1cvj5cy, #a7002a);
+  --badge-background: transparent;
+  --badge-color: var(--color-error);
   --badge-font-weight: 600;
-  --badge-border: 2px solid var(--kit-1cvj5cy, #a7002a);
-  --badge-icon-color: var(--kit-1cvj5cy, #a7002a);
+  --badge-border: 2px solid var(--color-error);
+  --badge-icon-color: var(--color-error);
   --badge-icon-size: 13px;
 }
 
 .badge--info {
-  --badge-background: #ffffff00;
-  --badge-color: var(--kit-74mwyq, #32a4f5);
+  --badge-background: transparent;
+  --badge-color: var(--color-info);
   --badge-font-weight: 600;
-  --badge-border: 2px solid var(--kit-74mwyq, #32a4f5);
-  --badge-icon-color: var(--kit-74mwyq, #32a4f5);
+  --badge-border: 2px solid var(--color-info);
+  --badge-icon-color: var(--color-info);
   --badge-icon-size: 13px;
 }
 
 .badge--provided {
-  --badge-background: var(--kit-xoaop8, #fffefc);
-  --badge-color: var(--kit-uv4dhm, #006733);
+  --badge-background: var(--color-background);
+  --badge-color: var(--color-green);
   --badge-font-weight: 500;
-  --badge-border: 2px solid var(--kit-uv4dhm, #006733);
-  --badge-icon-color: var(--kit-uv4dhm, #006733);
+  --badge-border: 2px solid var(--color-green);
+  --badge-icon-color: var(--color-green);
   --badge-icon-size: 13px;
 }
 
 .badge--optional {
-  --badge-background: #ffffff00;
-  --badge-color: var(--kit-13autsx, #3a3f39);
+  --badge-background: transparent;
+  --badge-color: var(--color-muted-ink);
   --badge-font-weight: 500;
-  --badge-border: 2px solid var(--kit-yr89bp, #a8a6a4);
-  --badge-icon-color: var(--kit-13autsx, #3a3f39);
+  --badge-border: 2px solid var(--color-border);
+  --badge-icon-color: var(--color-muted-ink);
   --badge-icon-size: 13px;
 }
 
 .badge--ready-to-open {
-  --badge-background: #ffffff00;
-  --badge-color: var(--kit-uv4dhm, #006733);
+  --badge-background: transparent;
+  --badge-color: var(--color-green);
   --badge-font-weight: 500;
-  --badge-border: 2px solid var(--kit-uv4dhm, #006733);
-  --badge-icon-color: var(--kit-uv4dhm, #006733);
+  --badge-border: 2px solid var(--color-green);
+  --badge-icon-color: var(--color-green);
   --badge-icon-size: 13px;
 }
 
 .badge--not-yet-available {
-  --badge-background: #ffffff00;
-  --badge-color: var(--kit-13autsx, #3a3f39);
+  --badge-background: transparent;
+  --badge-color: var(--color-muted-ink);
   --badge-font-weight: 500;
-  --badge-border: 2px solid var(--kit-yr89bp, #a8a6a4);
-  --badge-icon-color: var(--kit-13autsx, #3a3f39);
+  --badge-border: 2px solid var(--color-border);
+  --badge-icon-color: var(--color-muted-ink);
   --badge-icon-size: 13px;
 }
 
 .badge--current-stage-complete {
-  --badge-background: #ffffff00;
-  --badge-color: var(--kit-uv4dhm, #006733);
+  --badge-background: transparent;
+  --badge-color: var(--color-green);
   --badge-font-weight: 500;
-  --badge-border: 2px solid var(--kit-uv4dhm, #006733);
-  --badge-icon-color: var(--kit-uv4dhm, #006733);
+  --badge-border: 2px solid var(--color-green);
+  --badge-icon-color: var(--color-green);
   --badge-icon-size: 13px;
 }

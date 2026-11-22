@@ -1,25 +1,25 @@
 /* Tabs, from the brand kit ("Tabs · Primary"). */
 .tabs {
-  --tabs-background: #ffffff00;
-  --tabs-color: var(--kit-18u0jwu, #030503);
+  --tabs-background: transparent;
+  --tabs-color: var(--color-ink);
   --tabs-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --tabs-font-size: 14px;
   --tabs-font-weight: 500;
   --tabs-line-height: 2.4;
-  --tabs-padding: 0px 0px;
-  --tabs-radius: 0px;
+  --tabs-padding: 0 0;
+  --tabs-radius: 0;
   --tabs-border: none;
   --tabs-shadow: none;
-  --tabs-hover-color: var(--kit-74mwyq, #32a4f5);
+  --tabs-hover-color: var(--color-info);
   --tabs-focus-ring-color: currentColor;
   --tabs-focus-ring-width: 2px;
   --tabs-tab-padding-x: 16px;
   --tabs-tab-height: 50px;
-  --tabs-tab-active: var(--kit-hnp52d, #1e44ca);
-  --tabs-tab-inactive: var(--kit-13autsx, #3a3f39);
-  --tabs-tab-indicator: var(--kit-hnp52d, #1e44ca);
+  --tabs-tab-active: var(--color-primary);
+  --tabs-tab-inactive: var(--color-muted-ink);
+  --tabs-tab-indicator: var(--color-primary);
   --tabs-tab-indicator-size: 4px;
-  --tabs-tab-hover: var(--kit-74mwyq, #32a4f5);
+  --tabs-tab-hover: var(--color-info);
 
   box-sizing: border-box;
   min-width: 0;
@@ -39,7 +39,7 @@
   overflow-x: auto;
   background: var(--tabs-background);
   border: var(--tabs-border);
-  border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-bottom: 1px solid color-mix(in oklch, currentColor 20%, transparent);
   border-radius: var(--tabs-radius);
   box-shadow: var(--tabs-shadow);
 }

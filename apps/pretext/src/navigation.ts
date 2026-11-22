@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { createContext, useContext, useSyncExternalStore } from "react";
 
 export const stages = [
   ["Data Ingestion", "Upload Trial Documents", "ingestion"],
@@ -82,111 +82,114 @@ export function go(path: string) {
 
 /* ---------- Projects store (memory + localStorage) ---------- */
 
-const STORAGE_KEY = "pretext-demo-projects";
+export function createProjectStore(accountId: string) {
+  const storageKey = `pretext-projects:${accountId}`;
 
-function readStored(): Project[] {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
+  function readStored(): Project[] {
+    try {
+      const raw = window.localStorage.getItem(storageKey);
+      if (!raw) {
+        return projects;
+      }
+      const parsed: unknown = JSON.parse(raw);
+      return Array.isArray(parsed) ? (parsed as Project[]) : projects;
+    } catch {
       return projects;
     }
-    const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as Project[]) : projects;
-  } catch {
-    return projects;
   }
+
+  let current: Project[] = readStored();
+  const listeners = new Set<() => void>();
+
+  function commit(next: Project[]) {
+    current = next;
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(next));
+    } catch {
+      // Storage is a convenience; the demo keeps working in memory.
+    }
+    for (const listener of listeners) {
+      listener();
+    }
+  }
+
+  const subscribeProjects = (listener: () => void) => {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+  };
+
+  const update = (id: string, patch: Partial<Project>) =>
+    commit(
+      current.map((project) =>
+        project.id === id
+          ? { ...project, ...patch, updated: "Just now" }
+          : project
+      )
+    );
+
+  function uniqueId(name: string) {
+    const base = name.trim() || "Untitled project";
+    let id = base;
+    let n = 2;
+    while (current.some((project) => project.id === id)) {
+      id = `${base} (${n})`;
+      n += 1;
+    }
+    return id;
+  }
+
+  return {
+    accountId,
+    add(input: { detail: string; name: string }): Project {
+      const name = input.name.trim();
+      const project: Project = {
+        detail: input.detail.trim() || "New study",
+        id: uniqueId(name),
+        manuscripts: 0,
+        name,
+        progress: 0,
+        status: "In-Progress",
+        step: 1,
+        updated: "Just now",
+      };
+      commit([project, ...current]);
+      return project;
+    },
+    archive: (id: string) => update(id, { status: "Archived" }),
+    find: (id: string) => current.find((project) => project.id === id),
+    get: () => current,
+    remove(id: string) {
+      const index = current.findIndex((project) => project.id === id);
+      const removed = current[index];
+      commit(current.filter((project) => project.id !== id));
+      return () => {
+        if (removed && !current.some((project) => project.id === id)) {
+          const next = [...current];
+          next.splice(Math.min(index, next.length), 0, removed);
+          commit(next);
+        }
+      };
+    },
+    rename: (id: string, name: string) => update(id, { name: name.trim() }),
+    reset: () => commit(projects),
+    restore: (id: string) => {
+      const project = current.find((p) => p.id === id);
+      update(id, {
+        status: project && project.progress >= 100 ? "Complete" : "In-Progress",
+      });
+    },
+    subscribe: subscribeProjects,
+  };
 }
+export const ProjectContext = createContext<ReturnType<
+  typeof createProjectStore
+> | null>(null);
 
-let current: Project[] = readStored();
-const listeners = new Set<() => void>();
-
-function commit(next: Project[]) {
-  current = next;
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-  } catch {
-    // Storage is a convenience; the demo keeps working in memory.
-  }
-  for (const listener of listeners) {
-    listener();
-  }
-}
-
-const subscribeProjects = (listener: () => void) => {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-};
-
-const update = (id: string, patch: Partial<Project>) =>
-  commit(
-    current.map((project) =>
-      project.id === id
-        ? { ...project, ...patch, updated: "Just now" }
-        : project
-    )
-  );
-
-function uniqueId(name: string) {
-  const base = name.trim() || "Untitled project";
-  let id = base;
-  let n = 2;
-  while (current.some((project) => project.id === id)) {
-    id = `${base} (${n})`;
-    n += 1;
-  }
-  return id;
-}
-
-export const projectStore = {
-  add(input: { detail: string; name: string }): Project {
-    const name = input.name.trim();
-    const project: Project = {
-      detail: input.detail.trim() || "New study",
-      id: uniqueId(name),
-      manuscripts: 0,
-      name,
-      progress: 0,
-      status: "In-Progress",
-      step: 1,
-      updated: "Just now",
-    };
-    commit([project, ...current]);
-    return project;
-  },
-  archive: (id: string) => update(id, { status: "Archived" }),
-  find: (id: string) => current.find((project) => project.id === id),
-  get: () => current,
-  remove(id: string) {
-    const index = current.findIndex((project) => project.id === id);
-    const removed = current[index];
-    commit(current.filter((project) => project.id !== id));
-    return () => {
-      if (removed && !current.some((project) => project.id === id)) {
-        const next = [...current];
-        next.splice(Math.min(index, next.length), 0, removed);
-        commit(next);
-      }
-    };
-  },
-  rename: (id: string, name: string) => update(id, { name: name.trim() }),
-  reset: () => commit(projects),
-  restore: (id: string) => {
-    const project = current.find((p) => p.id === id);
-    update(id, {
-      status: project && project.progress >= 100 ? "Complete" : "In-Progress",
-    });
-  },
-};
-
-/** Live list of projects plus the store's actions. */
 export function useProjects() {
-  const list = useSyncExternalStore(subscribeProjects, projectStore.get);
-  return { projects: list, ...projectStore };
+  const store = useContext(ProjectContext);
+  if (!store) {
+    throw new Error("Pretext project context is missing.");
+  }
+  const list = useSyncExternalStore(store.subscribe, store.get);
+  return { projects: list, ...store };
 }
-
-export const isNameTaken = (name: string, exceptId?: string) =>
-  current.some(
-    (project) =>
-      project.id !== exceptId &&
-      project.name.trim().toLowerCase() === name.trim().toLowerCase()
-  );

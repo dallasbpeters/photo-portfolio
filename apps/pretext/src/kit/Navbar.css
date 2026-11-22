@@ -1,25 +1,25 @@
 /* Navbar, from the brand kit ("Navbar · Primary"). */
 .navbar {
-  --navbar-background: var(--kit-18u0jwu, #030503);
-  --navbar-color: #172033;
+  --navbar-background: var(--color-ink);
+  --navbar-color: oklch(24.4862% 0.038771 264.354);
   --navbar-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --navbar-font-size: 14px;
   --navbar-font-weight: 400;
   --navbar-line-height: 1.25;
-  --navbar-padding: 0px 0px;
-  --navbar-radius: 0px;
-  --navbar-border: 0px solid #acb3ad;
+  --navbar-padding: 0 0;
+  --navbar-radius: 0;
+  --navbar-border: 0 solid oklch(75.9419% 0.011504 149.81);
   --navbar-shadow: none;
   --navbar-logo-height: 39px;
-  --navbar-link-color: var(--kit-xoaop8, #fffefc);
+  --navbar-link-color: var(--color-background);
   --navbar-link-hover-color: oklch(94.13% 0.0053 33.88);
-  --navbar-button-color: var(--kit-xoaop8, #fffefc);
-  --navbar-button-border: 1px solid var(--kit-13autsx, #3a3f39);
-  --navbar-button-shadow: 0px 0px 0px 3px
-    color-mix(in srgb, var(--kit-xoaop8, #fffefc) 7%, transparent);
-  --navbar-button-hover-background: #efefef;
-  --navbar-avatar-background: #486dca;
-  --navbar-avatar-color: #e8e6dd;
+  --navbar-button-color: var(--color-background);
+  --navbar-button-border: 1px solid var(--color-muted-ink);
+  --navbar-button-shadow: 0 0 0 3px
+    color-mix(in oklch, var(--color-background) 7%, transparent);
+  --navbar-button-hover-background: oklch(95.2131% 0 0);
+  --navbar-avatar-background: oklch(55.5133% 0.150077 265.477);
+  --navbar-avatar-color: oklch(92.4005% 0.012228 96.431);
   --navbar-focus-ring-color: currentColor;
   --navbar-focus-ring-width: 2px;
 
@@ -68,7 +68,7 @@
   flex-wrap: wrap;
   gap: 24px;
   justify-content: center;
-  padding: 12px 0px;
+  padding: 12px 0;
   margin: 0;
   list-style: none;
 }
@@ -131,7 +131,7 @@
   color: var(--navbar-button-color);
   white-space: nowrap;
   cursor: pointer;
-  background: #ffffff00;
+  background: transparent;
   border: var(--navbar-button-border);
   border-radius: 8px;
   box-shadow: var(--navbar-button-shadow);

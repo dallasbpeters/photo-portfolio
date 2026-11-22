@@ -1,7 +1,7 @@
 /* Toast, from the brand kit ("Toast · Primary"). */
 .toast {
-  --toast-background: var(--kit-18u0jwu, #030503);
-  --toast-color: var(--kit-xoaop8, #fffefc);
+  --toast-background: var(--color-ink);
+  --toast-color: var(--color-background);
   --toast-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --toast-font-size: 16px;
   --toast-font-weight: 500;
@@ -9,9 +9,9 @@
   --toast-padding: 15px 23px;
   --toast-radius: 4px;
   --toast-border: none;
-  --toast-shadow: 0 6px 18px color-mix(in srgb, #000 16%, transparent);
-  --toast-accent: var(--kit-hz1nhj, #00b493);
-  --toast-focus-ring-color: var(--kit-hz1nhj, #00b493);
+  --toast-shadow: 0 6px 18px color-mix(in oklch, oklch(0% 0 0) 16%, transparent);
+  --toast-accent: var(--color-mint);
+  --toast-focus-ring-color: var(--color-mint);
   --toast-focus-ring-width: 2px;
 
   box-sizing: border-box;

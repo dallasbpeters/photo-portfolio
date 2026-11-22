@@ -1,14 +1,14 @@
 /* Text area, from the brand kit ("Text area · Enter your message" is the base). */
 .textarea {
-  --textarea-background: var(--kit-hqrhrk, #f2f2f0);
-  --textarea-color: var(--kit-18u0jwu, #030503);
+  --textarea-background: var(--color-surface);
+  --textarea-color: var(--color-ink);
   --textarea-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --textarea-font-size: 14px;
   --textarea-font-weight: 500;
   --textarea-line-height: 1.25;
   --textarea-padding: 8px 12px;
   --textarea-radius: 6px;
-  --textarea-border: 1px solid var(--kit-yr89bp, #a8a6a4);
+  --textarea-border: 1px solid var(--color-border);
   --textarea-border-top-width: 1px;
   --textarea-border-left-width: 1px;
   --textarea-border-right-width: 1px;
@@ -16,7 +16,7 @@
   --textarea-shadow: none;
   --textarea-focus-ring-color: currentColor;
   --textarea-focus-ring-width: 2px;
-  --textarea-error-color: var(--kit-1cvj5cy, #a7002a);
+  --textarea-error-color: var(--color-error);
 
   box-sizing: border-box;
   flex: 1 1 auto;
@@ -71,9 +71,9 @@
   font-size: 14px;
   font-weight: 500;
   line-height: 1.25;
-  color: var(--kit-13autsx, #3a3f39);
+  color: var(--color-muted-ink);
 }
 
 .textarea-field__message--error {
-  color: var(--kit-1cvj5cy, #a7002a);
+  color: var(--color-error);
 }

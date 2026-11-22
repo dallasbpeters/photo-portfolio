@@ -8,7 +8,7 @@ import { Dialog } from "../kit/Dialog";
 import { Input } from "../kit/Input";
 import { Select } from "../kit/Select";
 import { Textarea } from "../kit/Textarea";
-import { isNameTaken, type Project } from "../navigation";
+import { type Project, useProjects } from "../navigation";
 import { AppIcon } from "./AppIcon";
 import "./ProjectDialogs.css";
 
@@ -19,14 +19,20 @@ const STUDY_TYPES = [
   "Systematic review",
 ] as const;
 
-function nameProblem(name: string, exceptId?: string) {
+function nameProblem(projects: Project[], name: string, exceptId?: string) {
   if (!name.trim()) {
     return "Give the project a name.";
   }
   if (name.trim().length > 60) {
     return "Keep the name under 60 characters.";
   }
-  if (isNameTaken(name, exceptId)) {
+  if (
+    projects.some(
+      (project) =>
+        project.id !== exceptId &&
+        project.name.trim().toLowerCase() === name.trim().toLowerCase()
+    )
+  ) {
     return "A project with that name already exists.";
   }
   return null;
@@ -41,6 +47,7 @@ export function NewProjectDialog({
   onOpenChange: (open: boolean) => void;
   open: boolean;
 }) {
+  const { projects } = useProjects();
   const [name, setName] = useState("");
   const [type, setType] = useState<string>(STUDY_TYPES[0]);
   const [notes, setNotes] = useState("");
@@ -57,7 +64,7 @@ export function NewProjectDialog({
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const problem = nameProblem(name);
+    const problem = nameProblem(projects, name);
     setError(problem);
     if (problem) {
       return;
@@ -126,6 +133,7 @@ export function RenameProjectDialog({
   onRename: (name: string) => void;
   project: Project | null;
 }) {
+  const { projects } = useProjects();
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
 
@@ -141,7 +149,7 @@ export function RenameProjectDialog({
     if (!project) {
       return;
     }
-    const problem = nameProblem(name, project.id);
+    const problem = nameProblem(projects, name, project.id);
     setError(problem);
     if (problem) {
       return;

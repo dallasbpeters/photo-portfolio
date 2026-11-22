@@ -139,8 +139,7 @@ function columns(actions: ProjectRowActions): TableColumn<Project>[] {
             trailingIcon={<AppIcon icon={ArrowRight01Icon} />}
             variant="no-border"
           >
-            {project.status === "Complete" ? "Open" : "Continue"}
-            <span className="project-table__sr"> {project.name}</span>
+            {`${project.status === "Complete" ? "Open" : "Continue"} ${project.name}`}
           </Button>
           <RowMenu actions={actions} project={project} />
         </span>

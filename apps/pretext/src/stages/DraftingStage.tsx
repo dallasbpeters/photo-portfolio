@@ -22,17 +22,18 @@ import { Tag } from "../kit/Tag";
 import { Text } from "../kit/Text";
 import { Textarea } from "../kit/Textarea";
 import { useToast } from "../kit/Toast";
+import { downloadText } from "./downloadText";
 import { Glyph } from "./Glyph";
 import { SkeletonRows, StageLocked } from "./StageParts";
 import {
   aiDrafts,
   DRAFTED_WORDS,
-  keyFindings,
   manuscriptSections,
   type SectionId,
   wordCount,
 } from "./studyData";
 import {
+  approvedFindings,
   draftedSections,
   type StudyState,
   setDone,
@@ -47,19 +48,8 @@ const icon = (svg: typeof FloppyDiskIcon) => <Glyph icon={svg} />;
 const manuscriptText = (project: string, state: StudyState) =>
   [
     `${project} · Journal Article`,
-    ...manuscriptSections.map(
-      (m) => `\n${m.title.toUpperCase()}\n\n${state.sections[m.id]}`
-    ),
+    ...manuscriptSections.map((m) => `\n${m.title}\n\n${state.sections[m.id]}`),
   ].join("\n");
-
-function download(name: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(url);
-}
 
 function Submitted({
   project,
@@ -84,7 +74,7 @@ function Submitted({
             onClick={() =>
               update((s) => ({ ...setDone(s, 4, false), submitted: false }))
             }
-            variant="secondary"
+            variant="ghost"
           >
             Reopen draft
           </Button>
@@ -96,7 +86,6 @@ function Submitted({
           <Badge variant="current-stage-complete" />
         </span>
       }
-      variant="border-left-primary"
     >
       {`${project}: ${manuscriptSections.length} sections, ${words} words, ${state.links.length} linked passages. Co-authors were notified and comments will appear under Reviewer Response.`}
     </Card>
@@ -134,7 +123,7 @@ function SectionEditor({
   const words = wordCount(text);
   const set = (value: string) =>
     update((s) => ({ ...s, sections: { ...s.sections, [id]: value } }));
-  const interpretations = keyFindings
+  const interpretations = approvedFindings(state)
     .map((f) => state.interpretations[f.id])
     .filter(Boolean);
   return (
@@ -148,7 +137,7 @@ function SectionEditor({
             disabled={generating}
             leadingIcon={icon(AiMagicIcon)}
             onClick={() => setGenerating(true)}
-            variant="secondary"
+            variant="ghost"
           >
             {text ? "Redraft with AI" : "Draft with AI"}
           </Button>
@@ -263,7 +252,7 @@ export function DraftingStage({
           <ButtonGroupItem
             icon={icon(Download04Icon)}
             onClick={() => {
-              download(
+              downloadText(
                 `${project.replace(/\s+/g, "_")}_manuscript.txt`,
                 manuscriptText(project, state)
               );

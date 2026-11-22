@@ -6,7 +6,7 @@
  * every card stacked inside a column spans that column edge to edge.
  */
 .study {
-  --study-side-width: 18rem;
+  --study-side-width: clamp(15rem, 22vw, 24rem);
   --study-gutter: var(--shell-gutter, 1.25rem);
 
   box-sizing: border-box;
@@ -70,16 +70,6 @@
   min-width: 0;
 }
 
-.study__instructions .accordion__item {
-  background: var(--surface, #faf8f6);
-}
-
-@media (max-width: 1100px) {
-  .study {
-    --study-side-width: 15rem;
-  }
-}
-
 @media (max-width: 760px) {
   .study {
     --study-gutter: 1rem;
@@ -98,6 +88,10 @@
   .study__main {
     padding: 3px;
     overflow: visible;
+  }
+
+  .study__body {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .study__side--left {

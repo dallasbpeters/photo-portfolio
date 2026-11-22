@@ -2,24 +2,23 @@
    The base block carries "Card · Card"; each modifier only overrides
    custom properties. */
 .card {
-  --card-background: #f9f7f3;
-  --card-color: #000000;
+  --card-background: var(--color-surface);
+  --card-color: oklch(0% 0 0);
   --card-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --card-font-size: 16px;
   --card-font-weight: 500;
   --card-line-height: 1.3;
   --card-padding: 16px 16px;
   --card-radius: 8px;
-  --card-border: 1px solid
-    var(--kit-b71e03ee-dca0-448c-804e-7eb0e3e2a769, #c9c9c4);
+  --card-border: 1px solid var(--color-neutral);
   --card-border-top-width: 1px;
   --card-border-left-width: 1px;
   --card-border-right-width: 1px;
   --card-border-bottom-width: 1px;
-  --card-shadow: 0px 0px 0px 2px color-mix(in srgb, #000000 5%, transparent);
+  --card-shadow: 0 0 0 2px color-mix(in oklch, oklch(0% 0 0) 5%, transparent);
   --card-body-size: 14px;
   --card-title-weight: 600;
-  --card-icon-color: #486dca;
+  --card-icon-color: oklch(55.5133% 0.150077 265.477);
   --card-icon-size: 20px;
   --card-flex: initial;
   --card-focus-ring-color: currentColor;
@@ -51,26 +50,29 @@
 .card:hover {
   color: var(--card-hover-color, var(--card-color));
   background: var(--card-hover-background, var(--card-background));
-  border-color: var(--card-hover-border-color, currentColor);
   box-shadow: var(--card-hover-shadow, var(--card-shadow));
 }
 
 .card--disabled {
-  --card-background: #ffffff00;
-  --card-color: #3a3f39d4;
-  --card-border: 1px solid
-    var(--kit-17e2dceb-2877-475d-a85c-c2a066a2bded, #d3d3d0);
-  --card-shadow: 0px 0px 0px 0px color-mix(in srgb, #586f75 11%, transparent);
-  --card-hover-color: var(--kit-18u0jwu, #030503);
-  --card-hover-border-color: var(--kit-yr89bp, #a8a6a4);
+  --card-color: oklch(36.0886% 0.012158 140.48 / 0.83137);
+  --card-border: 1px solid var(--color-disabled-border);
+  --card-shadow: 0 0 0 0
+    color-mix(in oklch, oklch(52.5407% 0.028738 215.384) 11%, transparent);
+  --card-hover-color: var(--color-ink);
+  --card-hover-border-color: var(--color-border);
+}
+
+.card--no-border,
+.card--border-left-primary,
+.card--border-left-warning {
+  --card-background: transparent;
 }
 
 .card--no-border {
-  --card-background: transparent;
-  --card-color: var(--kit-18u0jwu, #030503);
+  --card-color: var(--color-ink);
   --card-line-height: 1.25;
-  --card-padding: 0px 0px;
-  --card-radius: 0px;
+  --card-padding: 0 0;
+  --card-radius: 0;
   --card-border: 1px solid transparent;
   --card-shadow: none;
   --card-body-size: 15px;
@@ -79,25 +81,23 @@
 }
 
 .card--sign-in {
-  --card-background: var(--kit-hqrhrk, #f2f2f0);
-  --card-color: var(--kit-18u0jwu, #030503);
+  --card-color: var(--color-ink);
   --card-font-size: 20px;
   --card-padding: 36px 36px;
   --card-body-size: 17px;
 }
 
 .card--border-left-primary {
-  --card-background: #ffffff00;
-  --card-color: var(--kit-18u0jwu, #030503);
+  --card-color: var(--color-ink);
   --card-font-weight: 400;
   --card-line-height: 1.25;
   --card-padding: 3px 10px;
-  --card-radius: 0px;
-  --card-border: 1px solid var(--kit-hnp52d, #1e44ca);
-  --card-border-top-width: 0px;
+  --card-radius: 0;
+  --card-border: 1px solid var(--color-primary);
+  --card-border-top-width: 0;
   --card-border-left-width: 4px;
-  --card-border-right-width: 0px;
-  --card-border-bottom-width: 0px;
+  --card-border-right-width: 0;
+  --card-border-bottom-width: 0;
   --card-shadow: none;
   --card-title-weight: 500;
   --card-icon-color: currentColor;
@@ -105,17 +105,16 @@
 }
 
 .card--border-left-warning {
-  --card-background: #ffffff00;
-  --card-color: var(--kit-18u0jwu, #030503);
+  --card-color: var(--color-ink);
   --card-font-weight: 400;
   --card-line-height: 1.25;
   --card-padding: 3px 10px;
-  --card-radius: 0px;
-  --card-border: 1px solid var(--kit-1krkxs8, #e97843);
-  --card-border-top-width: 0px;
+  --card-radius: 0;
+  --card-border: 1px solid var(--color-warning);
+  --card-border-top-width: 0;
   --card-border-left-width: 4px;
-  --card-border-right-width: 0px;
-  --card-border-bottom-width: 0px;
+  --card-border-right-width: 0;
+  --card-border-bottom-width: 0;
   --card-shadow: none;
   --card-title-weight: 500;
   --card-icon-color: currentColor;

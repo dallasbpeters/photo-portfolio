@@ -1,0 +1,237 @@
+import Add01Icon from "@hugeicons-pro/core-stroke-sharp/Add01Icon";
+import ArrowRight01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowRight01Icon";
+import Eraser01Icon from "@hugeicons-pro/core-stroke-sharp/Eraser01Icon";
+import FileDownloadIcon from "@hugeicons-pro/core-stroke-sharp/FileDownloadIcon";
+import FileValidationIcon from "@hugeicons-pro/core-stroke-sharp/FileValidationIcon";
+import { useState } from "react";
+import { Button } from "../kit/Button";
+import { Card } from "../kit/Card";
+import { Dialog } from "../kit/Dialog";
+import { Input } from "../kit/Input";
+import { Panel } from "../kit/Panel";
+import { Tag } from "../kit/Tag";
+import { Text } from "../kit/Text";
+import { Textarea } from "../kit/Textarea";
+import { go, projectPath } from "../navigation";
+import { Glyph } from "./Glyph";
+import {
+  exportSearchLog,
+  knownPaper,
+  paperCatalog,
+  setTopicStatuses,
+  topicStatuses,
+} from "./topicEvidence";
+import {
+  type StudyState,
+  setDone,
+  shortlisted,
+  type UpdateStudy,
+} from "./useStudy";
+
+function AddKnownPaper({
+  state,
+  update,
+  topicId,
+}: {
+  state: StudyState;
+  update: UpdateStudy;
+  topicId: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [title, setTitle] = useState("");
+  const [article, setArticle] = useState("");
+  const add = () => {
+    const name = title.trim();
+    if (!name) {
+      return;
+    }
+    const candidate = knownPaper(name, article.trim());
+    update((s) => {
+      const existing = paperCatalog(s).find(
+        (p) => p.title.toLowerCase() === name.toLowerCase()
+      );
+      const paper = existing ?? candidate;
+      const next = setTopicStatuses(s, topicId, {
+        ...topicStatuses(s, topicId),
+        [paper.id]: "shortlisted",
+      });
+      return {
+        ...next,
+        knownPapers: existing ? s.knownPapers : [...s.knownPapers, paper],
+        removedReviewPapers: s.removedReviewPapers.filter(
+          (id) => id !== paper.id
+        ),
+      };
+    });
+    setOpen(false);
+  };
+  return (
+    <Dialog
+      footer={
+        <>
+          <Button onClick={() => setOpen(false)} variant="ghost">
+            Cancel
+          </Button>
+          <Button disabled={!title.trim()} onClick={add}>
+            Add to shortlist
+          </Button>
+        </>
+      }
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (next) {
+          setTitle("");
+          setArticle("");
+        }
+      }}
+      open={open}
+      title="Add a known paper"
+      trigger={
+        <Button leadingIcon={<Glyph icon={Add01Icon} />} variant="ghost">
+          Add a known paper
+        </Button>
+      }
+    >
+      <Input
+        label="Paper title"
+        onValueChange={setTitle}
+        showLabel
+        value={title}
+        variant="text-field"
+      />
+      {!paperCatalog(state).some(
+        (p) => p.title.toLowerCase() === title.trim().toLowerCase()
+      ) && (
+        <Textarea
+          label="Article text (optional)"
+          onValueChange={setArticle}
+          placeholder="Paste the article text"
+          showLabel
+          value={article}
+        />
+      )}
+    </Dialog>
+  );
+}
+
+export function ScreeningProgressPanel({
+  project,
+  state,
+  update,
+  topicId,
+  topicName,
+  open,
+  onOpenChange,
+}: {
+  project: string;
+  state: StudyState;
+  update: UpdateStudy;
+  topicId: string;
+  topicName: string;
+  open: boolean;
+  onOpenChange: (next: boolean) => void;
+}) {
+  const decisions = Object.values(topicStatuses(state, topicId));
+  const count = (status: string) =>
+    decisions.filter((value) => value === status).length;
+  const pending =
+    decisions.length -
+    count("shortlisted") -
+    count("excluded") -
+    count("reviewed");
+  const total = shortlisted(state).length;
+  return (
+    <Panel
+      className="study-panel study-panel--right screening-progress"
+      onOpenChange={onOpenChange}
+      open={open}
+      title="Screening Progress"
+      toggleSide="left"
+      variant="workspace"
+    >
+      <div className="screening-progress__sections">
+        <section>
+          <Text variant="small">Human decisions for the selected topic.</Text>
+          <Tag variant="shortlisted">{count("shortlisted")} shortlisted</Tag>
+          <Tag variant="excluded">{count("excluded")} excluded</Tag>
+          <Tag variant="not-reviewed">{pending} unreviewed</Tag>
+        </section>
+        <section>
+          <Text as="h3" variant="section-heading">
+            Full Text Review
+          </Text>
+          <Text className="screening-progress__total" variant="small">
+            <Glyph icon={FileValidationIcon} /> {total} unique project{" "}
+            {total === 1 ? "paper" : "papers"} shortlisted
+          </Text>
+          {total === 0 && (
+            <Card>
+              No papers are shortlisted. You can still add a paper directly in
+              Full Text Review.
+            </Card>
+          )}
+        </section>
+        <section>
+          <Text as="h3" variant="section-heading">
+            Add Evidence
+          </Text>
+          <Text variant="small">
+            Can’t find a paper? Add it directly to this topic’s shortlist.
+          </Text>
+          <AddKnownPaper state={state} topicId={topicId} update={update} />
+        </section>
+        <section>
+          <Text as="h3" variant="section-heading">
+            Start Again
+          </Text>
+          <Dialog
+            confirmLabel="Clear evidence"
+            description={topicName}
+            onConfirm={() => update((s) => setTopicStatuses(s, topicId, {}))}
+            title="Clear evidence for this topic?"
+            trigger={
+              <Button
+                disabled={!decisions.length}
+                leadingIcon={<Glyph icon={Eraser01Icon} />}
+                variant="no-border-danger"
+              >
+                Clear Evidence for This Topic
+              </Button>
+            }
+          />
+        </section>
+        <section>
+          <Button
+            leadingIcon={<Glyph icon={FileDownloadIcon} />}
+            onClick={() => exportSearchLog(state.searchLog)}
+            variant="ghost"
+          >
+            Export search log (CSV)
+          </Button>
+          <Text variant="small">
+            Database, date, query and record counts for searches across findings
+            and topics.
+          </Text>
+        </section>
+        <section>
+          <Button
+            onClick={() => {
+              if (total) {
+                update((s) => setDone(s, 2, true));
+              }
+              go(projectPath(project, "full-text"));
+            }}
+            trailingIcon={<Glyph icon={ArrowRight01Icon} />}
+          >
+            Continue to Full Text Review
+          </Button>
+          {!total && (
+            <Text variant="small">
+              Add a paper directly or return later after shortlisting.
+            </Text>
+          )}
+        </section>
+      </div>
+    </Panel>
+  );
+}

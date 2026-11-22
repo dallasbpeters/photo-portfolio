@@ -6,34 +6,42 @@ import { useState } from "react";
 import { Accordion } from "../kit/Accordion";
 import { Badge } from "../kit/Badge";
 import { Button } from "../kit/Button";
-import { ListItem } from "../kit/ListItem";
+import { Dialog } from "../kit/Dialog";
+import { Link } from "../kit/Link";
 import { Select } from "../kit/Select";
-import { Tag, TagToggle } from "../kit/Tag";
 import { Text } from "../kit/Text";
 import { Textarea } from "../kit/Textarea";
 import { useToast } from "../kit/Toast";
+import { ArticleIntake } from "./ArticleIntake";
+import type { ReviewItem } from "./FullTextLibrary";
 import { Glyph } from "./Glyph";
-import { SkeletonRows, StageLocked, useSimulatedLoad } from "./StageParts";
-import { keyFindings, type Paper, papers, readerSections } from "./studyData";
+import { articleSections } from "./paperReview";
+import { sourceSearch } from "./retrieveArticle";
+
+import { type Paper, readerSections } from "./studyData";
+import { paperCatalog } from "./topicEvidence";
 import {
+  approvedFindings,
   type EvidenceLink,
+  reviewPapers,
   type StudyState,
-  shortlisted,
-  toggleIn,
   type UpdateStudy,
 } from "./useStudy";
 import "./FullTextStage.css";
 
-const READER_MS = 400;
 const EXCERPT = 140;
 
-const findingLabel = (id: string) =>
-  keyFindings.find((f) => f.id === id)?.label ?? id;
+const findingLabel = (state: StudyState, id: string) =>
+  state.findings.find((f) => f.id === id)?.text ?? id;
 
-const passageOf = (link: EvidenceLink) => {
-  const paper = papers.find((p) => p.id === link.paperId);
+const passageOf = (link: EvidenceLink, state: StudyState) => {
+  const paper = paperCatalog(state).find((p) => p.id === link.paperId);
   const section = paper
-    ? readerSections(paper).find((s) => s.id === link.passageId)
+    ? [
+        ...(state.paperPassages[paper.id] ?? []),
+        ...articleSections(paper, state),
+        ...readerSections(paper),
+      ].find((s) => s.id === link.passageId)
     : undefined;
   return { paper, section };
 };
@@ -45,16 +53,19 @@ function Passage({
   paper,
   links,
   onLink,
+  state,
 }: {
   heading: string;
   id: string;
   text: string;
   paper: Paper;
   links: EvidenceLink[];
+  state: StudyState;
   onLink: (findingId: string) => void;
 }) {
+  const keyFindings = approvedFindings(state);
   const [linking, setLinking] = useState(false);
-  const [finding, setFinding] = useState<string>(keyFindings[0].id);
+  const [finding, setFinding] = useState<string>(keyFindings[0]?.id ?? "");
   const linked = links.filter((l) => l.passageId === id);
   return (
     <section aria-labelledby={`${id}-h`} className="full-text__passage">
@@ -65,7 +76,7 @@ function Passage({
       <div className="full-text__passage-meta">
         {linked.map((l) => (
           <Badge key={l.id} variant="info">
-            Linked: {findingLabel(l.findingId)}
+            Linked: {findingLabel(state, l.findingId)}
           </Badge>
         ))}
         {linking ? (
@@ -98,6 +109,7 @@ function Passage({
           </div>
         ) : (
           <Button
+            disabled={!keyFindings.length}
             leadingIcon={<Glyph icon={Link04Icon} />}
             onClick={() => setLinking(true)}
             variant="no-border"
@@ -120,8 +132,15 @@ function Reader({
   update: UpdateStudy;
 }) {
   const { toast } = useToast();
-  const loading = useSimulatedLoad(READER_MS, paper.id);
-  const read = state.readPapers.includes(paper.id);
+  const sections = articleSections(paper, state);
+  const saved = state.paperPassages[paper.id] ?? [];
+  const source = state.paperSources[paper.id];
+  const citation = [
+    source?.journal || paper.journal,
+    source?.published || paper.year,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const link = (passageId: string, findingId: string) => {
     const exists = state.links.some(
       (l) => l.passageId === passageId && l.findingId === findingId
@@ -135,7 +154,7 @@ function Reader({
       ...s,
       links: [...s.links, { findingId, id, paperId: paper.id, passageId }],
     }));
-    toast(`Passage linked to “${findingLabel(findingId)}”.`, {
+    toast(`Passage linked to “${findingLabel(state, findingId)}”.`, {
       actionLabel: "Undo",
       onAction: () =>
         update((s) => ({ ...s, links: s.links.filter((l) => l.id !== id) })),
@@ -144,52 +163,99 @@ function Reader({
   return (
     <article aria-label="Reader" className="full-text__reader">
       <header className="full-text__reader-head">
-        <Text as="h2" variant="h3">
+        <div className="full-text__actions">
+          {Boolean(citation) && <Text variant="small">{citation}</Text>}
+          {Boolean(paper.manual) && (
+            <Badge variant="info">Added directly</Badge>
+          )}
+        </div>
+        <Text as="h1" variant="h2">
           {paper.title}
         </Text>
-        <Text variant="small">
-          {paper.authors} · {paper.journal} {paper.year}
-        </Text>
-        <TagToggle
-          onPressedChange={(on) => {
+        {Boolean(source?.authors || paper.authors) && (
+          <Text>{source?.authors || paper.authors}</Text>
+        )}
+        <Link href={source?.url ?? sourceSearch(paper.title)} target="_blank">
+          {source?.url ? "View source" : "Find source"}
+        </Link>
+      </header>
+      {!sections.length && (
+        <ArticleIntake
+          onSave={(value) =>
             update((s) => ({
               ...s,
-              readPapers: toggleIn(s.readPapers, paper.id, on),
-            }));
-            if (on) {
-              toast("Full text marked reviewed.");
-            }
-          }}
-          pressed={read}
+              paperSources: {
+                ...s.paperSources,
+                [paper.id]: { ...s.paperSources[paper.id], ...value },
+              },
+            }))
+          }
+          paper={paper}
         />
-      </header>
-      {loading ? (
-        <SkeletonRows label="Opening full text" rows={5} />
-      ) : (
-        readerSections(paper).map((s) => (
-          <Passage
-            heading={s.heading}
-            id={s.id}
-            key={s.id}
-            links={state.links}
-            onLink={(findingId) => link(s.id, findingId)}
-            paper={paper}
-            text={s.text}
-          />
-        ))
       )}
+      {!(paper.manual || source?.text) && sections.length > 0 && (
+        <Text variant="small">Sample full text</Text>
+      )}
+      {[...saved, ...sections].map((s) => (
+        <Passage
+          heading={s.heading}
+          id={s.id}
+          key={s.id}
+          links={state.links}
+          onLink={(findingId) => link(s.id, findingId)}
+          paper={paper}
+          state={state}
+          text={s.text}
+        />
+      ))}
+      <div>
+        <Dialog
+          cancelLabel="Cancel"
+          confirmLabel="Remove paper"
+          description={paper.title}
+          onConfirm={() => {
+            update((s) => ({
+              ...s,
+              removedReviewPapers: [
+                ...new Set([...s.removedReviewPapers, paper.id]),
+              ],
+            }));
+            toast("Paper removed from Full Text Review.", {
+              actionLabel: "Undo",
+              onAction: () =>
+                update((s) => ({
+                  ...s,
+                  removedReviewPapers: s.removedReviewPapers.filter(
+                    (id) => id !== paper.id
+                  ),
+                })),
+            });
+          }}
+          title="Remove from Full Text Review?"
+          trigger={
+            <Button variant="no-border-danger">
+              Remove from Full Text Review
+            </Button>
+          }
+        />
+      </div>
     </article>
   );
 }
 
 function LinkedEvidence({
+  findingId,
   state,
   update,
 }: {
+  findingId?: string;
   state: StudyState;
   update: UpdateStudy;
 }) {
   const { toast } = useToast();
+  const keyFindings = approvedFindings(state).filter(
+    (f) => !findingId || f.id === findingId
+  );
   const unlink = (link: EvidenceLink) => {
     update((s) => ({ ...s, links: s.links.filter((l) => l.id !== link.id) }));
     toast("Passage unlinked.", {
@@ -203,7 +269,7 @@ function LinkedEvidence({
         Linked evidence and interpretation
       </Text>
       <Accordion
-        defaultValue={[keyFindings[0].id]}
+        defaultValue={[keyFindings[0]?.id ?? ""]}
         items={keyFindings.map((f) => {
           const links = state.links.filter((l) => l.findingId === f.id);
           return {
@@ -212,7 +278,7 @@ function LinkedEvidence({
                 {links.length ? (
                   <ul className="full-text__links">
                     {links.map((l) => {
-                      const { paper, section } = passageOf(l);
+                      const { paper, section } = passageOf(l, state);
                       const text = section?.text ?? "";
                       const excerpt =
                         text.length > EXCERPT
@@ -221,8 +287,7 @@ function LinkedEvidence({
                       return (
                         <li className="full-text__link" key={l.id}>
                           <Text variant="label">
-                            {paper?.authors.split(",")[0]} et al. ·{" "}
-                            {section?.heading}
+                            {paper?.title} · {section?.heading}
                           </Text>
                           <Text variant="body-serif">“{excerpt}”</Text>
                           <Button
@@ -274,79 +339,43 @@ function LinkedEvidence({
 }
 
 export function FullTextStage({
-  project,
+  reviewItem,
   state,
   update,
 }: {
-  project: string;
+  reviewItem: ReviewItem;
   state: StudyState;
   update: UpdateStudy;
 }) {
-  const list = shortlisted(state);
-  const [current, setCurrent] = useState<string | null>(null);
-  const paper = list.find((p) => p.id === current) ?? list[0];
-  const head = (
-    <header className="stage-head">
-      <Text variant="h1">Full Text Review</Text>
-      <Text variant="lead">
-        Read each shortlisted paper, link passages to your key findings and
-        draft how they bear on your results.
-      </Text>
-      <div className="stage-head__badges">
-        <Badge variant="info">
-          {list.filter((p) => state.readPapers.includes(p.id)).length} of{" "}
-          {list.length} papers read
-        </Badge>
-        <Badge variant="info">{state.links.length} passages linked</Badge>
-        {state.done[3] ? <Badge variant="current-stage-complete" /> : null}
-      </div>
-    </header>
-  );
-  if (!paper) {
+  const list = reviewPapers(state);
+  const paper = list.find((p) => p.id === reviewItem.id) ?? list[0];
+  const findings = approvedFindings(state);
+  const finding = findings.find((f) => f.id === reviewItem.id) ?? findings[0];
+  if (reviewItem.tab === "findings") {
     return (
       <div className="full-text">
-        {head}
-        <StageLocked needs={2} project={project}>
-          No papers are shortlisted yet. Shortlist papers in Evidence Screening
-          to read them here.
-        </StageLocked>
+        {finding ? (
+          <LinkedEvidence
+            findingId={finding.id}
+            key={finding.id}
+            state={state}
+            update={update}
+          />
+        ) : (
+          <Text>No approved findings yet.</Text>
+        )}
       </div>
     );
   }
   return (
     <div className="full-text">
-      {head}
-      <div className="full-text__layout">
-        <nav aria-label="Shortlisted papers" className="full-text__papers">
-          <Text as="h2" variant="label">
-            Shortlisted ({list.length})
-          </Text>
-          {list.map((p) => (
-            <div
-              aria-current={p.id === paper.id ? "true" : undefined}
-              className="full-text__paper"
-              key={p.id}
-            >
-              <ListItem
-                icon={null}
-                label={p.title}
-                onSelect={() => setCurrent(p.id)}
-              >
-                {p.authors.split(",")[0]} et al., {p.year}
-              </ListItem>
-              <Tag
-                variant={
-                  state.readPapers.includes(p.id)
-                    ? "reviewed"
-                    : "ready-to-review"
-                }
-              />
-            </div>
-          ))}
-        </nav>
-        <Reader paper={paper} state={state} update={update} />
-      </div>
-      <LinkedEvidence state={state} update={update} />
+      {paper ? (
+        <Reader key={paper.id} paper={paper} state={state} update={update} />
+      ) : (
+        <Text>
+          Shortlist a paper in Evidence Screening or use Add paper to begin.
+        </Text>
+      )}
     </div>
   );
 }

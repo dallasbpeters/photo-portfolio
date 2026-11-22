@@ -1,167 +1,149 @@
-import ArrowLeft01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowLeft01Icon";
-import FilterRemoveIcon from "@hugeicons-pro/core-stroke-sharp/FilterRemoveIcon";
+import HelpCircleIcon from "@hugeicons-pro/core-stroke-sharp/HelpCircleIcon";
 import { useState } from "react";
-import { Accordion } from "../kit/Accordion";
-import { Badge } from "../kit/Badge";
 import { Button } from "../kit/Button";
-import { Card } from "../kit/Card";
+import { Dialog } from "../kit/Dialog";
+import { Divider } from "../kit/Divider";
 import { Input } from "../kit/Input";
 import { Link } from "../kit/Link";
 import { Text } from "../kit/Text";
-import { go, stages } from "../navigation";
 import { AppIcon } from "./AppIcon";
+import { chapters, type ManualChapter, topics } from "./manualChapters";
 import "./Manual.css";
 
-const STAGE_GUIDES: Record<string, string[]> = {
-  draft: [
-    "Pick the sections to compose; each paragraph cites the findings it came from.",
-    "Edit freely. A paragraph you change is marked as yours and is never regenerated.",
-    "Export when every section shows Current Stage Complete.",
-  ],
-  evidence: [
-    "Pretext proposes search topics from your key findings.",
-    "Shortlist or exclude each paper. Excluded papers keep the reason you gave.",
-    "Move on once every topic has at least one shortlisted paper.",
-  ],
-  "full-text": [
-    "Open each shortlisted paper and link passages to a finding.",
-    "Papers without automatic full text are marked Needs Full Text; upload the PDF to continue.",
-    "Draft an interpretation for each linked passage, then mark the paper reviewed.",
-  ],
-  ingestion: [
-    "Upload the protocol, statistical analysis plan and results tables.",
-    "Optional documents (CSR, prior publications) improve the background section.",
-    "Pretext extracts tables and figures; check the summary on the right before continuing.",
-  ],
-  results: [
-    "Review each parsed result against its source table.",
-    "Mark the findings that belong in the manuscript as key findings.",
-    "Approve the results summary to unlock evidence screening.",
-  ],
-};
-
-const EXTRA = [
-  {
-    details: [
-      "Choose New project on Your Projects and give the study a name.",
-      "Use the More menu on a row to rename, archive or delete a project.",
-      "Archived projects are hidden from the All tab but kept until you delete them.",
-    ],
-    title: "Project setup",
-    value: "setup",
-  },
-  {
-    details: [
-      "Reviewers leave comments on the manuscript draft.",
-      "Each comment links back to the paragraph and the evidence behind it.",
-      "Resolve a comment by revising the paragraph or replying with a reason.",
-    ],
-    title: "Reviewer response",
-    value: "reviewer",
-  },
-];
-
-interface ManualSection {
-  details: string[];
-  step?: number;
-  title: string;
-  value: string;
+function matchesSearch(chapter: ManualChapter, query: string) {
+  return [
+    chapter.title,
+    chapter.intro,
+    chapter.ideas,
+    ...chapter.how,
+    chapter.tips,
+    chapter.watch,
+  ]
+    .join(" ")
+    .toLowerCase()
+    .includes(query.trim().toLowerCase());
 }
-
-const SECTIONS: ManualSection[] = [
-  EXTRA[0],
-  ...stages.map(([title, description, slug], index) => ({
-    details: STAGE_GUIDES[slug] ?? [description],
-    step: index + 1,
-    title,
-    value: slug,
-  })),
-  EXTRA[1],
-];
 
 export function Manual() {
   const [query, setQuery] = useState("");
-  const [open, setOpen] = useState<string[]>(["setup"]);
-  const needle = query.trim().toLowerCase();
-  const matches = SECTIONS.filter((section) =>
-    [section.title, ...section.details].join(" ").toLowerCase().includes(needle)
-  );
+  const [selected, setSelected] = useState("setup");
+  const matches = chapters.filter((item) => matchesSearch(item, query));
+  const chapter = matches.find((item) => item.id === selected) ?? matches[0];
+  function jump(id: string) {
+    const heading = document.getElementById(id);
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView({ block: "start" });
+  }
   return (
     <main className="manual">
-      <div className="manual__head">
-        <Text variant="h1">Pretext user manual</Text>
-        <Text variant="lead">
-          How a study moves from uploaded documents to a traceable manuscript.
-        </Text>
-      </div>
-      <Input
-        className="manual__search"
-        label="Search the manual"
-        onValueChange={(value) => {
-          setQuery(value);
-          if (value.trim()) {
-            setOpen(
-              SECTIONS.filter((section) =>
-                [section.title, ...section.details]
-                  .join(" ")
-                  .toLowerCase()
-                  .includes(value.trim().toLowerCase())
-              ).map((section) => section.value)
-            );
-          }
-        }}
-        placeholder="Search the manual"
-        value={query}
-      />
-      {matches.length ? (
-        <Accordion
-          items={matches.map((section) => ({
-            details: (
-              <ol className="manual__steps">
-                {section.details.map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ol>
-            ),
-            summary: section.step ? (
-              <Badge variant="info">Stage {section.step}</Badge>
-            ) : undefined,
-            title: section.title,
-            value: section.value,
-          }))}
-          multiple
-          onValueChange={setOpen}
-          value={open}
+      <nav aria-label="Manual contents" className="manual__nav">
+        <Input
+          label="Search the manual"
+          onValueChange={setQuery}
+          placeholder="Search"
+          value={query}
         />
-      ) : (
-        <Card title="Nothing in the manual matches" variant="no-border">
-          <Text variant="body">
-            Try a stage name such as “screening” or “drafting”.
-          </Text>
-          <Button
-            leadingIcon={<AppIcon icon={FilterRemoveIcon} />}
-            onClick={() => setQuery("")}
-            variant="no-border-text"
-          >
+        <ul className="manual__chapters">
+          {matches.map((item) => (
+            <li key={item.id}>
+              <Button
+                aria-current={chapter?.id === item.id ? "page" : undefined}
+                onClick={() => {
+                  setSelected(item.id);
+                  requestAnimationFrame(() => jump("manual-chapter"));
+                }}
+                variant={chapter?.id === item.id ? "primary" : "no-border-text"}
+              >
+                {item.title}
+              </Button>
+              {chapter?.id === item.id && (
+                <ul className="manual__topics">
+                  {topics.map(([id, label]) => (
+                    <li key={id}>
+                      <Button
+                        onClick={() => jump(`manual-${id}`)}
+                        variant="no-border-text"
+                      >
+                        {label}
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+        {matches.length === 0 && (
+          <Button onClick={() => setQuery("")} variant="no-border">
             Clear search
           </Button>
-        </Card>
-      )}
-      <Card title="Still stuck?" variant="border-left-primary">
-        <Text variant="body">
-          The component kit shows every control used in Pretext and what each
-          state looks like. <Link href="#/kit">Open the component kit</Link>
-        </Text>
-        <div className="manual__actions">
-          <Button
-            leadingIcon={<AppIcon icon={ArrowLeft01Icon} />}
-            onClick={() => go("/dashboard")}
-            variant="secondary"
+        )}
+      </nav>
+      <div className="manual__reader">
+        <header className="manual__head">
+          <Text variant="h1">Pretext User Manual</Text>
+          <Text variant="lead">
+            How each stage works, with tips and things to watch out for. The
+            Instructions strip on each page shows the most useful tips for that
+            page.
+          </Text>
+          <Dialog
+            showActions={false}
+            showCloseButton
+            title="Pretext Help"
+            trigger={
+              <Button
+                leadingIcon={<AppIcon icon={HelpCircleIcon} />}
+                variant="no-border"
+              >
+                Can’t find it? Pretext Help
+              </Button>
+            }
           >
-            Back to Your Projects
-          </Button>
-        </div>
-      </Card>
+            <Text>
+              Search the manual for a task, such as “shortlist” or “upload”. For
+              help identifying a control,{" "}
+              <Link href="#/kit">open the component kit</Link>.
+            </Text>
+          </Dialog>
+        </header>
+        {chapter ? (
+          <article aria-labelledby="manual-chapter" className="manual__article">
+            <Text as="h2" id="manual-chapter" tabIndex={-1} variant="h3">
+              {chapter.title}
+            </Text>
+            <Divider />
+            <Text>{chapter.intro}</Text>
+            {topics.map(([id, label]) => (
+              <section key={id}>
+                <Text
+                  as="h3"
+                  id={`manual-${id}`}
+                  tabIndex={-1}
+                  variant="section-heading"
+                >
+                  {label}
+                </Text>
+                {id === "how" ? (
+                  <ol className="manual__steps">
+                    {chapter.how.map((step) => (
+                      <li key={step}>
+                        <Text>{step}</Text>
+                      </li>
+                    ))}
+                  </ol>
+                ) : (
+                  <Text>{chapter[id]}</Text>
+                )}
+              </section>
+            ))}
+          </article>
+        ) : (
+          <Text role="status">
+            No chapters match “{query}”. Try a stage name or a task.
+          </Text>
+        )}
+      </div>
     </main>
   );
 }

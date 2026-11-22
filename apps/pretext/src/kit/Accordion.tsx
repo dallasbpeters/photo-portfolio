@@ -1,5 +1,5 @@
 import { Accordion as BaseAccordion } from "@base-ui/react/accordion";
-import type { ReactNode } from "react";
+import type { DragEventHandler, ReactNode } from "react";
 import "./Accordion.css";
 
 export const ACCORDION_VARIANTS = ["primary"] as const;
@@ -9,9 +9,11 @@ export interface AccordionItem {
   details: ReactNode;
   disabled?: boolean;
   leadingIcon?: ReactNode;
+  onDragStart?: DragEventHandler<HTMLButtonElement>;
+  onDrop?: DragEventHandler<HTMLButtonElement>;
   /** Extra content beside the title, outside the trigger. */
   summary?: ReactNode;
-  title: string;
+  title: ReactNode;
   value: string;
 }
 
@@ -80,7 +82,15 @@ export function Accordion({
         >
           <div className="accordion__summary">
             <BaseAccordion.Header className="accordion__header">
-              <BaseAccordion.Trigger className="accordion__trigger">
+              <BaseAccordion.Trigger
+                className="accordion__trigger"
+                draggable={item.onDragStart ? true : undefined}
+                onDragOver={
+                  item.onDrop ? (event) => event.preventDefault() : undefined
+                }
+                onDragStart={item.onDragStart}
+                onDrop={item.onDrop}
+              >
                 <span className="accordion__label">
                   {item.leadingIcon}
                   {item.title}

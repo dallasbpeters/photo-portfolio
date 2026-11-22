@@ -1,56 +1,43 @@
 import ArrowLeft01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowLeft01Icon";
-import { lazy, Suspense, useState } from "react";
+import { useDevMode } from "@rolemodel/dev-overlay/activation";
+import { lazy, Suspense, useMemo } from "react";
+import { authClient } from "./auth";
 import { Dashboard, Login } from "./EntryScreens";
 import { Button } from "./kit/Button";
 import { Card } from "./kit/Card";
 import { Skeleton } from "./kit/Skeleton";
 import { Text } from "./kit/Text";
 import { useToast } from "./kit/Toast";
-import { go, projectPath, stages, useProjects, useRoute } from "./navigation";
+import {
+  createProjectStore,
+  go,
+  ProjectContext,
+  projectPath,
+  stages,
+  useProjects,
+  useRoute,
+} from "./navigation";
 import { Study } from "./Study";
 import { AppHeader } from "./shell/AppHeader";
 import { AppIcon } from "./shell/AppIcon";
 import { Manual } from "./shell/Manual";
 
-const Inspector = import.meta.env.DEV
-  ? lazy(() =>
-      import("@rolemodel/dev-overlay/react").then(({ DevOverlay }) => ({
-        default: DevOverlay,
-      }))
-    )
-  : null;
+const Inspector = lazy(() =>
+  import("@rolemodel/dev-overlay/react").then(({ DevOverlay }) => ({
+    default: DevOverlay,
+  }))
+);
 
 const KitPage = lazy(() =>
   import("./gallery/KitPage").then(({ KitPage: Page }) => ({ default: Page }))
 );
 
-const SESSION_KEY = "pretext-demo-session";
 const ENTRY_AREAS = ["login", "signup", "reset"];
-
-function readSession() {
-  try {
-    return window.sessionStorage.getItem(SESSION_KEY) === "open";
-  } catch {
-    return false;
-  }
-}
-
-function writeSession(open: boolean) {
-  try {
-    if (open) {
-      window.sessionStorage.setItem(SESSION_KEY, "open");
-    } else {
-      window.sessionStorage.removeItem(SESSION_KEY);
-    }
-  } catch {
-    // The session lives in memory when storage is blocked.
-  }
-}
 
 function NotFound({ message }: { message: string }) {
   return (
     <main className="shell-page">
-      <Card title="Page not found" variant="border-left-warning">
+      <Card title="Page not found">
         <Text variant="body">{message}</Text>
         <div className="shell-page__actions">
           <Button
@@ -66,42 +53,79 @@ function NotFound({ message }: { message: string }) {
 }
 
 export function Workspace() {
+  const session = authClient.useSession();
+  const accountId = session.data?.user.id ?? "";
+  const store = useMemo(() => createProjectStore(accountId), [accountId]);
+  return (
+    <ProjectContext.Provider value={store}>
+      <WorkspaceContent sessionState={session} />
+    </ProjectContext.Provider>
+  );
+}
+
+function decodeProjectId(encoded: string) {
+  try {
+    return decodeURIComponent(encoded);
+  } catch {
+    return encoded;
+  }
+}
+
+async function signOut(toast: (message: string) => void) {
+  try {
+    const result = await authClient.signOut();
+    if (result.error) {
+      toast("Couldn’t sign out. Try again.");
+      return;
+    }
+  } catch {
+    toast("Couldn’t reach Pretext. Try signing out again.");
+    return;
+  }
+  go("/login");
+  toast("You have signed out.");
+}
+
+function WorkspaceContent({
+  sessionState,
+}: {
+  sessionState: ReturnType<typeof authClient.useSession>;
+}) {
+  const { enabled: inspectorEnabled } = useDevMode();
   const route = useRoute();
   const { projects } = useProjects();
   const { toast } = useToast();
-  const [signed, setSigned] = useState(readSession);
-  const [, area = "", encoded = "", step = ""] = route.split("/");
-  const routeId = (() => {
-    try {
-      return decodeURIComponent(encoded);
-    } catch {
-      return encoded;
-    }
-  })();
+  const { data: session, isPending, refetch } = sessionState;
+  const signed = Boolean(session?.user);
+  const [, requestedArea = "", encoded = "", step = ""] = route.split("/");
+  const area =
+    signed && requestedArea === "login" ? "dashboard" : requestedArea;
+  const routeId = decodeProjectId(encoded);
   const project =
     area === "project" ? projects.find((p) => p.id === routeId) : undefined;
   const stage = stages.findIndex((s) => s[2] === step);
 
   const enter = () => {
-    writeSession(true);
-    setSigned(true);
+    void refetch();
     go(
       project && stage >= 0
         ? projectPath(project.id, stages[stage][2])
         : "/dashboard"
     );
-    toast("Signed in as reviewer@example.test.");
-  };
-
-  const signOut = () => {
-    writeSession(false);
-    setSigned(false);
-    go("/login");
-    toast("You have signed out.");
+    toast("You’re signed in.");
   };
 
   const isKit = area === "kit";
-  const isEntry = !(signed || isKit) || ENTRY_AREAS.includes(area);
+  const entryPage = ENTRY_AREAS.includes(area) ? `/${area}` : null;
+  const isEntry = !(signed || isKit) || entryPage;
+
+  if (isPending && !(entryPage || isKit)) {
+    return (
+      <main aria-busy="true" className="shell-page">
+        <Skeleton height={32} width="40%" />
+      </main>
+    );
+  }
 
   let content = (
     <NotFound message="That address doesn't match a screen in this demo." />
@@ -145,25 +169,22 @@ export function Workspace() {
   return (
     <>
       {isEntry ? (
-        <Login
-          enter={enter}
-          key={area}
-          page={area === "signup" || area === "reset" ? `/${area}` : "/login"}
-        />
+        <Login enter={enter} key={area} page={entryPage ?? "/login"} />
       ) : (
         <div
           className={project ? "app-shell app-shell--workspace" : "app-shell"}
+          key={session?.user.id}
         >
           <AppHeader
             area={area}
-            onSignOut={signOut}
-            project={project ?? undefined}
-            signedIn={signed}
+            onSignOut={() => void signOut(toast)}
+            project={project}
+            user={session?.user}
           />
           {content}
         </div>
       )}
-      {Inspector ? (
+      {inspectorEnabled ? (
         <Suspense fallback={null}>
           <Inspector />
         </Suspense>

@@ -1,8 +1,8 @@
 {
   "framework": null,
   "buildCommand": "",
-  "installCommand": "",
-  "outputDirectory": ".",
+  "installCommand": "npm install",
+  "outputDirectory": "dist",
   "headers": [
     {
       "source": "/(.*)",

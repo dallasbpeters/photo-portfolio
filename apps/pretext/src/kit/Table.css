@@ -2,23 +2,23 @@
    position; here each cell look is a named part (stack, status, meta,
    action) so any column can use it. */
 .table {
-  --table-background: var(--kit-xoaop8, #fffefc);
-  --table-color: var(--kit-18u0jwu, #030503);
+  --table-background: var(--color-background);
+  --table-color: var(--color-ink);
   --table-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --table-font-size: 16px;
   --table-font-weight: 500;
   --table-line-height: 1.25;
   --table-padding: 0;
   --table-radius: 8px;
-  --table-border: 1px solid var(--kit-yr89bp, #a8a6a4);
-  --table-rule: 1px solid var(--kit-yr89bp, #a8a6a4);
-  --table-shadow: 0px 0px 0px 3px color-mix(in srgb, #000000 7%, transparent);
-  --table-head-background: var(--kit-18u0jwu, #030503);
-  --table-head-color: var(--kit-xoaop8, #fffefc);
-  --table-lead-color: #022732;
-  --table-success: var(--kit-uv4dhm, #006733);
-  --table-neutral: var(--kit-13autsx, #3a3f39);
-  --table-action: var(--kit-hnp52d, #1e44ca);
+  --table-border: 1px solid var(--color-border);
+  --table-rule: 1px solid var(--color-border);
+  --table-shadow: 0 0 0 3px color-mix(in oklch, oklch(0% 0 0) 7%, transparent);
+  --table-head-background: var(--color-ink);
+  --table-head-color: var(--color-background);
+  --table-lead-color: oklch(25.35% 0.045064 222.409);
+  --table-success: var(--color-green);
+  --table-neutral: var(--color-muted-ink);
+  --table-action: var(--color-primary);
   --table-focus-ring-color: currentColor;
   --table-focus-ring-width: 2px;
 
@@ -65,7 +65,7 @@
   font-weight: 600;
   color: var(
     --table-head-color,
-    color-mix(in srgb, currentColor 65%, transparent)
+    color-mix(in oklch, currentColor 65%, transparent)
   );
 }
 
@@ -90,7 +90,7 @@
 
 .table__stack-sub {
   font-size: 0.85em;
-  color: color-mix(in srgb, currentColor 72%, transparent);
+  color: color-mix(in oklch, currentColor 72%, transparent);
 }
 
 .table__label {
@@ -110,7 +110,7 @@
   line-height: 1;
   color: var(--table-tint);
   white-space: nowrap;
-  background: #ffffff00;
+  background: transparent;
   border: 2px solid var(--table-tint);
   border-radius: 8px;
 }

@@ -1,0 +1,341 @@
+import PencilIcon from "@hugeicons-pro/core-stroke-sharp/PencilIcon";
+import ViewIcon from "@hugeicons-pro/core-stroke-sharp/ViewIcon";
+import { useId, useState } from "react";
+import { Button } from "../kit/Button";
+import {
+  ButtonGroup,
+  ButtonGroupItem,
+  ExcludeIcon,
+  LinkedFigureIcon,
+  ResetIcon,
+} from "../kit/ButtonGroup";
+import { Card } from "../kit/Card";
+import { Dialog } from "../kit/Dialog";
+import { Input } from "../kit/Input";
+import { Select } from "../kit/Select";
+import { Text } from "../kit/Text";
+import { Textarea } from "../kit/Textarea";
+import { type Finding, FindingBody } from "./EvidenceFindings";
+import { Glyph } from "./Glyph";
+import { previewInfo, ResultPreview } from "./ResultPreview";
+import { FindingTag } from "./ResultTags";
+import { type ResultRow, resultById } from "./studyData";
+import {
+  type FindingStatus,
+  type StudyState,
+  toggleIn,
+  type UpdateStudy,
+} from "./useStudy";
+
+export function ResultDetail({
+  row,
+  selectedFindingId,
+  finding,
+  state,
+  update,
+  source,
+  generate,
+}: {
+  row: ResultRow;
+  selectedFindingId?: string;
+  finding?: Finding;
+  state: StudyState;
+  update: UpdateStudy;
+  source: string;
+  generate: () => void;
+}) {
+  const headingId = useId();
+  const [dialog, setDialog] = useState<
+    "label" | "source" | "figure" | "finding" | null
+  >(null);
+  const [draft, setDraft] = useState("");
+  const [editing, setEditing] = useState("");
+  const label = state.resultLabels[row.id] || row.label;
+  const reviewed = state.reviewed.includes(row.id);
+  const excluded = state.excluded.includes(row.id);
+  const eligible = reviewed && !excluded;
+  const findings = state.findings.filter((f) => f.resultId === row.id);
+  const table = previewInfo(row);
+  const linked = resultById.get(state.figureLinks[row.id]);
+  function review(status: "reviewed" | "excluded" | "reset") {
+    update((s) => ({
+      ...s,
+      excluded: toggleIn(s.excluded, row.id, status === "excluded"),
+      resolved: toggleIn(s.resolved, row.id, status === "reviewed"),
+      reviewed: toggleIn(s.reviewed, row.id, status === "reviewed"),
+    }));
+  }
+  function findingStatus(id: string, status: FindingStatus) {
+    update((s) => ({
+      ...s,
+      findings: s.findings.map((f) => (f.id === id ? { ...f, status } : f)),
+    }));
+  }
+  function writeFinding(id = "", text = "") {
+    setEditing(id);
+    setDraft(text);
+    setDialog("finding");
+  }
+  function save() {
+    if (dialog === "label") {
+      update((s) => ({
+        ...s,
+        resultLabels: { ...s.resultLabels, [row.id]: draft.trim() },
+      }));
+    }
+    if (dialog === "figure") {
+      update((s) => ({
+        ...s,
+        figureLinks: { ...s.figureLinks, [row.id]: draft },
+        linkedFigures: toggleIn(s.linkedFigures, row.id, Boolean(draft)),
+      }));
+    }
+    if (dialog === "finding") {
+      const record = {
+        id: editing || crypto.randomUUID(),
+        resultId: row.id,
+        status: "pending" as const,
+        text: draft.trim(),
+      };
+      update((s) => ({
+        ...s,
+        findings: editing
+          ? s.findings.map((f) => (f.id === editing ? record : f))
+          : [...s.findings, record],
+      }));
+    }
+    setDialog(null);
+  }
+  const titles = {
+    figure: "Linked figure",
+    finding: editing ? "Edit finding" : "Add finding",
+    label: "Edit result label",
+    source: "Source",
+  };
+  const displayFindings = selectedFindingId
+    ? findings.filter((f) => f.id === selectedFindingId)
+    : findings;
+  const findingSection = (
+    <section className="results-stack">
+      <div className="result-actions">
+        <Text as="h2" variant="h4">
+          {selectedFindingId ? "Finding" : "Findings"} for {label}
+        </Text>
+        <Button disabled={!eligible} onClick={generate}>
+          Generate Finding
+        </Button>
+        <Button
+          disabled={excluded}
+          onClick={() => writeFinding()}
+          variant="ghost"
+        >
+          Add Finding
+        </Button>
+      </div>
+      {displayFindings.map((f) => (
+        <Card key={f.id}>
+          <div className="results-stack">
+            <FindingTag status={f.status} />
+            <Text>{f.text}</Text>
+            <div className="result-actions">
+              <Button
+                onClick={() => writeFinding(f.id, f.text)}
+                variant="ghost"
+              >
+                Edit
+              </Button>
+              {f.status !== "approved" && (
+                <Button
+                  disabled={excluded}
+                  onClick={() => findingStatus(f.id, "approved")}
+                  variant="ghost"
+                >
+                  Approve
+                </Button>
+              )}
+              {f.status === "pending" && (
+                <Button
+                  onClick={() => findingStatus(f.id, "rejected")}
+                  variant="no-border-danger"
+                >
+                  Reject
+                </Button>
+              )}
+              {f.status !== "pending" && (
+                <Button
+                  onClick={() => findingStatus(f.id, "pending")}
+                  variant="ghost"
+                >
+                  Restore to pending
+                </Button>
+              )}
+              <Button
+                onClick={() =>
+                  update((s) => ({
+                    ...s,
+                    findings: s.findings.filter((x) => x.id !== f.id),
+                    links: s.links.filter((l) => l.findingId !== f.id),
+                  }))
+                }
+                variant="no-border-text"
+              >
+                Remove
+              </Button>
+            </div>
+          </div>
+        </Card>
+      ))}
+      {!findings.length && <Text>No findings for this result yet.</Text>}
+    </section>
+  );
+  return (
+    <>
+      {Boolean(selectedFindingId) && findingSection}
+      <article aria-labelledby={headingId} className="result-article">
+        <header className="result-article__header">
+          <Text as="h1" id={headingId} variant="h4">
+            {label}: {row.title}
+          </Text>
+          <div className="result-article__tools">
+            <Button
+              aria-label="Edit result label"
+              leadingIcon={<Glyph icon={PencilIcon} />}
+              onClick={() => {
+                setDraft(label);
+                setDialog("label");
+              }}
+              title="Edit result label"
+              variant="no-border-text"
+            />
+            <Button
+              className="result-article__source"
+              leadingIcon={<Glyph icon={ViewIcon} />}
+              onClick={() => setDialog("source")}
+              variant="ghost"
+            >
+              Source
+            </Button>
+          </div>
+        </header>
+        {finding ? (
+          <FindingBody finding={finding} />
+        ) : (
+          <Text>
+            Parsed result {row.kind}. {row.title}.
+            {table && ` ${table.rows.length} extracted data rows.`}
+          </Text>
+        )}
+        {row.issue && !state.resolved.includes(row.id) && !excluded && (
+          <Card title="Parsing issue">{row.issue}</Card>
+        )}
+        <div className="result-actions">
+          <Button
+            aria-pressed={eligible}
+            onClick={() => review("reviewed")}
+            variant="positive"
+          >
+            Mark Reviewed
+          </Button>
+          <ButtonGroup label="Result actions">
+            <ButtonGroupItem
+              aria-pressed={excluded}
+              disabled={excluded}
+              icon={<ExcludeIcon />}
+              onClick={() => review("excluded")}
+              tone="danger"
+            >
+              Exclude Results
+            </ButtonGroupItem>
+            <ButtonGroupItem
+              icon={<ResetIcon />}
+              onClick={() => review("reset")}
+            >
+              Reset
+            </ButtonGroupItem>
+            {row.kind === "table" && (
+              <ButtonGroupItem
+                icon={<LinkedFigureIcon />}
+                onClick={() => {
+                  setDraft(linked?.id ?? "");
+                  setDialog("figure");
+                }}
+              >
+                {linked ? linked.label : "Add Linked Figure"}
+              </ButtonGroupItem>
+            )}
+          </ButtonGroup>
+        </div>
+      </article>
+      <ResultPreview row={row} />
+      {!selectedFindingId && findingSection}
+      <Dialog
+        footer={
+          dialog === "source" ? (
+            <Button onClick={() => setDialog(null)}>Close</Button>
+          ) : (
+            <Button
+              disabled={dialog !== "figure" && !draft.trim()}
+              onClick={save}
+            >
+              Save
+            </Button>
+          )
+        }
+        onOpenChange={(open) => {
+          if (!open) {
+            setDialog(null);
+          }
+        }}
+        open={dialog !== null}
+        showActions={false}
+        showCloseButton
+        title={titles[dialog ?? "source"]}
+      >
+        {dialog === "label" && (
+          <Input
+            label="Result label"
+            onValueChange={setDraft}
+            showLabel
+            value={draft}
+            variant="text-field"
+          />
+        )}
+        {dialog === "finding" && (
+          <Textarea
+            label="Finding text"
+            onValueChange={setDraft}
+            showLabel
+            value={draft}
+          />
+        )}
+        {dialog === "figure" && (
+          <Select
+            label="Figure"
+            onValueChange={setDraft}
+            options={[
+              { label: "No linked figure", value: "" },
+              ...state.resultOrder
+                .flatMap((id) => resultById.get(id) ?? [])
+                .filter((r) => r.kind === "figure")
+                .map((r) => ({
+                  label: `${r.label} · ${r.title}`,
+                  value: r.id,
+                })),
+            ]}
+            showLabel
+            value={draft}
+          />
+        )}
+        {dialog === "source" && (
+          <>
+            <strong>{source}</strong>
+            <p>
+              {row.label}: {row.title}
+            </p>
+            <ResultPreview row={row} />
+          </>
+        )}
+      </Dialog>
+    </>
+  );
+}

@@ -1,36 +1,41 @@
 /* Select, from the brand kit ("Select · Primary" is the base). */
-.select {
-  --select-background: var(--kit-xoaop8, #fffefc);
-  --select-color: var(--kit-18u0jwu, #030503);
+/* The popup is portaled outside the trigger wrapper. Both own the same tokens. */
+.select,
+.select__list {
+  --select-background: var(--color-background);
+  --select-color: var(--color-ink);
   --select-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
   --select-font-size: 14px;
   --select-font-weight: 500;
   --select-line-height: 1.25;
   --select-padding: 8px 12px;
   --select-radius: 6px;
-  --select-border: 1px solid var(--kit-yr89bp, #a8a6a4);
+  --select-border: 1px solid var(--color-border);
   --select-border-top-width: 1px;
   --select-border-left-width: 1px;
   --select-border-right-width: 1px;
   --select-border-bottom-width: 1px;
-  --select-shadow: 0px 0px 0px 0px color-mix(in srgb, #000000 10%, transparent);
-  --select-hover-background: var(--kit-hqrhrk, #f2f2f0);
-  --select-hover-border-color: var(--kit-hnp52d, #1e44ca);
-  --select-focus-border-color: var(--kit-hnp52d, #1e44ca);
-  --select-focus-ring-color: var(--kit-hnp52d, #1e44ca);
+  --select-shadow: 0 0 0 0 color-mix(in oklch, oklch(0% 0 0) 10%, transparent);
+  --select-hover-background: var(--color-surface);
+  --select-hover-border-color: var(--color-primary);
+  --select-focus-border-color: var(--color-primary);
+  --select-focus-ring-color: var(--color-primary);
   --select-focus-ring-width: 2px;
-  --select-list-background: var(--kit-hqrhrk, #f2f2f0);
-  --select-list-border: 1px solid var(--kit-yr89bp, #a8a6a4);
-  --select-list-radius: 6px;
-  --select-list-shadow: 0 8px 24px color-mix(in srgb, #000 16%, transparent);
+  --select-list-background: oklch(98.13% 0.0053 33.88);
+  --select-list-border: 1px solid var(--color-border);
+  --select-list-radius: 4px;
+  --select-list-shadow: 0 8px 24px
+    color-mix(in oklch, oklch(0% 0 0) 16%, transparent);
   --select-item-radius: 4px;
   --select-item-padding: 4px 8px;
   --select-item-highlight-background: color-mix(
-    in srgb,
-    var(--kit-18u0jwu, #030503) 10%,
+    in oklch,
+    var(--color-ink) 10%,
     transparent
   );
+}
 
+.select {
   position: relative;
   box-sizing: border-box;
   display: block;
@@ -61,7 +66,7 @@
 .select--disabled:hover {
   cursor: not-allowed;
   background: var(--select-background);
-  border-color: var(--kit-yr89bp, #a8a6a4);
+  border-color: var(--color-border);
   opacity: 0.5;
 }
 

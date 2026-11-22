@@ -11,7 +11,9 @@ git diff --cached --name-only --diff-filter=ACMR -z > "$snapshot/paths"
 
 mkdir "$snapshot/tree"
 git checkout-index --prefix="$snapshot/tree/" -z --stdin < "$snapshot/paths"
-git show :biome.jsonc > "$snapshot/tree/biome.jsonc"
+# Biome reads the repository configuration and Git ignore rules from this tree.
+git ls-files -z -- biome.jsonc .gitignore ':(glob)**/.gitignore' |
+  git checkout-index --force --prefix="$snapshot/tree/" -z --stdin
 ln -s "$root/node_modules" "$snapshot/tree/node_modules"
 
 cd "$snapshot/tree"
