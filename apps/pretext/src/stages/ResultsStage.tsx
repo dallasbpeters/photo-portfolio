@@ -42,10 +42,9 @@ const STATUS_TAG = {
   Reviewed: "reviewed",
 } as const;
 
-/** The finding filter's segments: all, then each review state. */
-const FINDING_FILTERS = [
-  ["all", "All"],
-  ["pending", "Pending"],
+/** Findings grouped by review state, in the order they need attention. */
+const FINDING_GROUPS = [
+  ["pending", "Pending review"],
   ["approved", "Approved"],
   ["rejected", "Rejected"],
 ] as const;
@@ -68,7 +67,6 @@ export function ResultsStage({
     () => !window.matchMedia("(max-width: 760px)").matches
   );
   const [findingExpanded, setFindingExpanded] = useState(true);
-  const [findingFilter, setFindingFilter] = useState("all");
   const [selected, setSelected] = useState<string[]>([]);
   const [manage, setManage] = useState(false);
   const [category, setCategory] = useState("all");
@@ -142,11 +140,7 @@ export function ResultsStage({
       </StageLocked>
     );
   }
-  const filteredFindings = available.filter(
-    (f) =>
-      (findingFilter === "all" || f.status === findingFilter) &&
-      inCategory(f.resultId)
-  );
+  const filteredFindings = available.filter((f) => inCategory(f.resultId));
   const queueFinding =
     filteredFindings.find((f) => f.id === findingId) ?? filteredFindings[0];
   const reviewingFinding = view === "findings";
@@ -160,7 +154,6 @@ export function ResultsStage({
       setFindingExpanded(true);
     }
     setSelected([]);
-    setFindingFilter("pending");
     setView("findings");
     setChooserOpen(true);
   }
@@ -260,53 +253,48 @@ export function ResultsStage({
   );
   const findingsList = (
     <div className="results-stack">
-      <fieldset className="finding-filter">
-        <legend className="finding-filter__legend">Show findings</legend>
-        {FINDING_FILTERS.map(([value, label]) => (
-          <Button
-            aria-pressed={findingFilter === value}
-            className="finding-filter__option"
-            key={value}
-            onClick={() => setFindingFilter(value)}
-            variant="no-border-text"
-          >
-            {label}{" "}
-            {value === "all"
-              ? available.length
-              : available.filter((f) => f.status === value).length}
-          </Button>
-        ))}
-      </fieldset>
-      <ul className="finding-index">
-        {filteredFindings.map((f) => (
-          <li key={f.id}>
-            <Accordion
-              items={[
-                {
-                  details: (
-                    <div className="results-stack">
-                      <Text variant="small">
-                        {state.resultLabels[f.resultId] ||
-                          rowById.get(f.resultId)?.label}
-                      </Text>
-                      <FindingTag status={f.status} />
-                    </div>
-                  ),
-                  title: f.text,
-                  value: f.id,
-                },
-              ]}
-              onValueChange={([id]) => {
-                setFindingExpanded(Boolean(id));
-                if (id) {
-                  selectFinding(id);
-                }
-              }}
-              value={findingExpanded && queueFinding?.id === f.id ? [f.id] : []}
-            />
-          </li>
-        ))}
-      </ul>
+      {FINDING_GROUPS.map(([status, label]) => {
+        const group = filteredFindings.filter((f) => f.status === status);
+        return group.length === 0 ? null : (
+          <section className="finding-group-list" key={status}>
+            <Text as="h3" className="finding-group-list__title" variant="small">
+              {label} · {group.length}
+            </Text>
+            <ul className="finding-index">
+              {group.map((f) => (
+                <li key={f.id}>
+                  <Accordion
+                    items={[
+                      {
+                        details: (
+                          <div className="results-stack">
+                            <Text variant="small">
+                              {state.resultLabels[f.resultId] ||
+                                rowById.get(f.resultId)?.label}
+                            </Text>
+                            <FindingTag status={f.status} />
+                          </div>
+                        ),
+                        title: f.text,
+                        value: f.id,
+                      },
+                    ]}
+                    onValueChange={([id]) => {
+                      setFindingExpanded(Boolean(id));
+                      if (id) {
+                        selectFinding(id);
+                      }
+                    }}
+                    value={
+                      findingExpanded && queueFinding?.id === f.id ? [f.id] : []
+                    }
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
     </div>
   );
   const panelContent = reviewingFinding ? findingsList : resultsList;

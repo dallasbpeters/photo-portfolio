@@ -232,37 +232,19 @@
   list-style: none;
 }
 
-/* The finding filter: plain words in a wrapping row, the chosen one in
-   the primary colour and underlined. */
-.finding-filter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  min-inline-size: 0;
-  padding: 0;
+/* Findings under a small heading per review state. */
+.finding-group-list {
+  display: grid;
+  gap: 0.5rem;
+  inline-size: 100%;
+}
+
+.finding-group-list + .finding-group-list {
+  margin-block-start: 0.5rem;
+}
+
+.finding-group-list__title.text {
   margin: 0;
-  border: 0;
-}
-
-.finding-filter__legend {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  white-space: nowrap;
-  clip-path: inset(50%);
-}
-
-/* Panel buttons fill the panel (.panel__surface .button); these are words
-   in a row, as wide as their text. */
-.panel__surface .finding-filter .finding-filter__option {
-  inline-size: auto;
-  padding-inline: 0;
   font-variant-numeric: tabular-nums;
-}
-
-.finding-filter__option[aria-pressed="true"] {
-  color: var(--color-primary);
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
+  color: var(--color-muted-ink);
 }

@@ -1,6 +1,7 @@
-/* Brand kit revision: 1c15cf663a968121917f4e107884d8c87f7d7decdd44188a5307246dffc4d83f */
+/* Brand kit revision: aaeeeab9f00d85da1f5490e66fbe5c60a877303640eb265c5101544370ddbc47 */
 /* Generated from the Pretex[t] brand kit. */
 @import url("https://api.fontshare.com/v2/css?f[]=general-sans%40100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900&display=swap");
+@import url("https://fonts.googleapis.com/css?family=Space+Mono:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 @import url("https://api.fontshare.com/v2/css?f[]=sentient%40100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900&display=swap");
 :root {
   --color-primary: oklch(22.9092% 0.156385 265.58);
@@ -266,7 +267,7 @@
 :root .badge--active {
   --badge-background: transparent;
   --badge-color: var(--color-primary);
-  --badge-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --badge-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --badge-font-size: 14px;
   --badge-font-weight: 600;
   --badge-line-height: 1;
@@ -286,7 +287,7 @@
 :root .badge--paused {
   --badge-background: transparent;
   --badge-color: var(--color-muted-ink);
-  --badge-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --badge-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --badge-font-size: 14px;
   --badge-font-weight: 600;
   --badge-line-height: 1;
@@ -306,7 +307,7 @@
 :root .badge--ai {
   --badge-background: transparent;
   --badge-color: var(--color-ink);
-  --badge-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --badge-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --badge-font-size: 14px;
   --badge-font-weight: 600;
   --badge-line-height: 1;
@@ -326,7 +327,7 @@
 :root .badge--warning {
   --badge-background: transparent;
   --badge-color: oklch(51.2693% 0.141579 44.212);
-  --badge-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --badge-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --badge-font-size: 14px;
   --badge-font-weight: 600;
   --badge-line-height: 1;
@@ -346,7 +347,7 @@
 :root .badge--success {
   --badge-background: transparent;
   --badge-color: var(--color-green);
-  --badge-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --badge-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --badge-font-size: 14px;
   --badge-font-weight: 600;
   --badge-line-height: 1;
@@ -366,7 +367,7 @@
 :root .badge--error {
   --badge-background: transparent;
   --badge-color: var(--color-error);
-  --badge-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --badge-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --badge-font-size: 14px;
   --badge-font-weight: 600;
   --badge-line-height: 1;
@@ -386,7 +387,7 @@
 :root .badge--info {
   --badge-background: transparent;
   --badge-color: oklch(52.9994% 0.131656 244.956);
-  --badge-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --badge-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --badge-font-size: 14px;
   --badge-font-weight: 600;
   --badge-line-height: 1;
@@ -406,9 +407,9 @@
 :root .badge--provided {
   --badge-background: var(--color-background);
   --badge-color: var(--color-green);
-  --badge-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --badge-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --badge-font-size: 14px;
-  --badge-font-weight: 500;
+  --badge-font-weight: 600;
   --badge-line-height: 1;
   --badge-padding: 4px 10px;
   --badge-radius: 8px;
@@ -426,13 +427,13 @@
 :root .badge--optional {
   --badge-background: transparent;
   --badge-color: var(--color-muted-ink);
-  --badge-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --badge-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --badge-font-size: 14px;
-  --badge-font-weight: 500;
+  --badge-font-weight: 600;
   --badge-line-height: 1;
   --badge-padding: 4px 10px;
   --badge-radius: 8px;
-  --badge-border: 2px solid var(--color-border);
+  --badge-border: 2px solid var(--color-muted-ink);
   --badge-border-top-width: 2px;
   --badge-border-left-width: 2px;
   --badge-border-right-width: 2px;
@@ -446,9 +447,9 @@
 :root .badge--ready-to-open {
   --badge-background: transparent;
   --badge-color: var(--color-green);
-  --badge-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --badge-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --badge-font-size: 14px;
-  --badge-font-weight: 500;
+  --badge-font-weight: 600;
   --badge-line-height: 1;
   --badge-padding: 4px 10px;
   --badge-radius: 8px;
@@ -486,9 +487,9 @@
 :root .badge--current-stage-complete {
   --badge-background: transparent;
   --badge-color: var(--color-green);
-  --badge-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --badge-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --badge-font-size: 14px;
-  --badge-font-weight: 500;
+  --badge-font-weight: 600;
   --badge-line-height: 1;
   --badge-padding: 4px 10px;
   --badge-radius: 8px;
@@ -506,9 +507,9 @@
 :root .tag--needs-full-text {
   --tag-background: transparent;
   --tag-color: var(--color-ink);
-  --tag-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --tag-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --tag-font-size: 14px;
-  --tag-font-weight: 500;
+  --tag-font-weight: 600;
   --tag-line-height: 1.25;
   --tag-padding: 0 0;
   --tag-radius: 0;
@@ -526,9 +527,9 @@
 :root .tag--ready-to-review {
   --tag-background: transparent;
   --tag-color: var(--color-ink);
-  --tag-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --tag-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --tag-font-size: 14px;
-  --tag-font-weight: 500;
+  --tag-font-weight: 600;
   --tag-line-height: 1.25;
   --tag-padding: 0 0;
   --tag-radius: 0;
@@ -546,9 +547,9 @@
 :root .tag--not-reviewed {
   --tag-background: transparent;
   --tag-color: var(--color-ink);
-  --tag-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --tag-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --tag-font-size: 14px;
-  --tag-font-weight: 500;
+  --tag-font-weight: 600;
   --tag-line-height: 1.25;
   --tag-padding: 0 0;
   --tag-radius: 0;
@@ -566,9 +567,9 @@
 :root .tag--reviewed {
   --tag-background: transparent;
   --tag-color: var(--color-ink);
-  --tag-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --tag-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --tag-font-size: 14px;
-  --tag-font-weight: 500;
+  --tag-font-weight: 600;
   --tag-line-height: 1.25;
   --tag-padding: 0 0;
   --tag-radius: 0;
@@ -586,9 +587,9 @@
 :root .tag--shortlisted {
   --tag-background: transparent;
   --tag-color: var(--color-ink);
-  --tag-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --tag-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --tag-font-size: 14px;
-  --tag-font-weight: 500;
+  --tag-font-weight: 600;
   --tag-line-height: 1.25;
   --tag-padding: 0 0;
   --tag-radius: 0;
@@ -606,9 +607,9 @@
 :root .tag--excluded {
   --tag-background: transparent;
   --tag-color: var(--color-ink);
-  --tag-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --tag-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --tag-font-size: 14px;
-  --tag-font-weight: 500;
+  --tag-font-weight: 600;
   --tag-line-height: 1.25;
   --tag-padding: 0 0;
   --tag-radius: 0;
@@ -626,9 +627,9 @@
 :root .tag--needs-attention {
   --tag-background: transparent;
   --tag-color: var(--color-ink);
-  --tag-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --tag-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --tag-font-size: 14px;
-  --tag-font-weight: 500;
+  --tag-font-weight: 600;
   --tag-line-height: 1.25;
   --tag-padding: 0 0;
   --tag-radius: 0;
@@ -646,9 +647,9 @@
 :root .tag--mark-reviewed {
   --tag-background: transparent;
   --tag-color: var(--color-ink);
-  --tag-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --tag-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --tag-font-size: 14px;
-  --tag-font-weight: 500;
+  --tag-font-weight: 600;
   --tag-line-height: 1.25;
   --tag-padding: 0 0;
   --tag-radius: 0;
@@ -1165,7 +1166,7 @@
 .panel__count {
   --panel-workspace-panel__header-1-background: transparent;
   --panel-workspace-panel__header-1-color: var(--color-primary);
-  --panel-workspace-panel__header-1-font-family: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --panel-workspace-panel__header-1-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --panel-workspace-panel__header-1-font-size: 14px;
   --panel-workspace-panel__header-1-font-weight: 600;
   --panel-workspace-panel__header-1-line-height: 1;
