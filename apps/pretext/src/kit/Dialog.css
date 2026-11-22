@@ -98,7 +98,10 @@
   margin: 0;
 }
 
+/* Fields and paragraphs in a dialog, 16px apart so they never touch. */
 .dialog__content {
+  display: grid;
+  gap: 16px;
   min-width: 0;
 }
 
