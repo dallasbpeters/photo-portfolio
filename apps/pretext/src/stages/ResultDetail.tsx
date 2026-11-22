@@ -35,17 +35,15 @@ import {
 } from "./useStudy";
 
 /**
- * One decision per finding, Approve or Reject, in plain view; the rarer
- * actions (edit, send back to pending, remove) wait in a menu beside them.
+ * The rarer actions on a finding (edit, send back to pending, remove), in a
+ * menu at the top of its card beside its status.
  */
-function FindingActions({
-  excluded,
+function FindingMenu({
   onEdit,
   onRemove,
   onStatus,
   status,
 }: {
-  excluded: boolean;
   onEdit: () => void;
   onRemove: () => void;
   onStatus: (status: FindingStatus) => void;
@@ -65,41 +63,49 @@ function FindingActions({
     { id: "remove", label: "Remove finding", onSelect: onRemove },
   ];
   return (
-    <div className="result-actions">
-      {status === "pending" ? (
-        <>
-          <Button
-            disabled={excluded}
-            leadingIcon={<Glyph icon={Tick02Icon} />}
-            onClick={() => onStatus("approved")}
-            variant="positive"
-          >
-            Approve
-          </Button>
-          <Button
-            leadingIcon={<Glyph icon={Cancel01Icon} />}
-            onClick={() => onStatus("rejected")}
-            variant="ghost-danger"
-          >
-            Reject
-          </Button>
-        </>
-      ) : null}
-      <Menu
-        aria-label="More actions for this finding"
-        items={more}
-        variant="icon"
+    <Menu
+      aria-label="More actions for this finding"
+      items={more}
+      variant="icon"
+    >
+      <Glyph icon={MoreHorizontalIcon} />
+    </Menu>
+  );
+}
+
+/** The one decision on a pending finding: Approve or Reject, in plain view. */
+function FindingDecision({
+  excluded,
+  onStatus,
+}: {
+  excluded: boolean;
+  onStatus: (status: FindingStatus) => void;
+}) {
+  return (
+    <>
+      <Button
+        disabled={excluded}
+        leadingIcon={<Glyph icon={Tick02Icon} />}
+        onClick={() => onStatus("approved")}
+        variant="positive"
       >
-        <Glyph icon={MoreHorizontalIcon} />
-      </Menu>
-    </div>
+        Approve
+      </Button>
+      <Button
+        leadingIcon={<Glyph icon={Cancel01Icon} />}
+        onClick={() => onStatus("rejected")}
+        variant="ghost-danger"
+      >
+        Reject
+      </Button>
+    </>
   );
 }
 
 /**
- * Whether an approved finding is Key: Key findings go on to literature
- * screening and the Discussion; the rest stay in the Results. Shown on every
- * finding, so the choice is made in the same place as Approve.
+ * Whether a finding is Key: Key findings go on to literature screening and
+ * the Discussion; the rest stay in the Results. A plain toggle button; on,
+ * its star turns blue. A rejected finding goes nowhere, so it has none.
  */
 function KeyChoice({
   isKey,
@@ -109,21 +115,20 @@ function KeyChoice({
   onChange: (key: boolean) => void;
 }) {
   return (
-    <div className="key-choice">
-      <Button
-        aria-pressed={isKey}
-        leadingIcon={<Glyph icon={StarIcon} />}
-        onClick={() => onChange(!isKey)}
-        variant={isKey ? "secondary" : "ghost"}
-      >
-        {isKey ? "Key finding" : "Not key"}
-      </Button>
-      <Text variant="small">
-        {isKey
-          ? "Approved, it goes on to literature screening and the Discussion."
-          : "Approved, it stays in the Results only."}
-      </Text>
-    </div>
+    <Button
+      aria-pressed={isKey}
+      className="key-button"
+      leadingIcon={<Glyph className="key-button__star" icon={StarIcon} />}
+      onClick={() => onChange(!isKey)}
+      title={
+        isKey
+          ? "Key: goes on to literature screening and the Discussion"
+          : "Not key: stays in the Results only"
+      }
+      variant="ghost"
+    >
+      Key
+    </Button>
   );
 }
 
@@ -269,33 +274,44 @@ export function ResultDetail({
       </div>
       {displayFindings.map((f) => (
         <Card key={f.id}>
-          <div className="results-stack">
-            <FindingTag status={f.status} />
+          <div className="finding-card">
+            <div className="finding-card__head">
+              <FindingTag status={f.status} />
+              <FindingMenu
+                onEdit={() => writeFinding(f.id, f.text)}
+                onRemove={() =>
+                  update((s) => ({
+                    ...s,
+                    findings: s.findings.filter((x) => x.id !== f.id),
+                    links: s.links.filter((l) => l.findingId !== f.id),
+                  }))
+                }
+                onStatus={(status) => findingStatus(f.id, status)}
+                status={f.status}
+              />
+            </div>
             <Text>{f.text}</Text>
-            <KeyChoice
-              isKey={f.key !== false}
-              onChange={(key) =>
-                update((s) => ({
-                  ...s,
-                  findings: s.findings.map((x) =>
-                    x.id === f.id ? { ...x, key } : x
-                  ),
-                }))
-              }
-            />
-            <FindingActions
-              excluded={excluded}
-              onEdit={() => writeFinding(f.id, f.text)}
-              onRemove={() =>
-                update((s) => ({
-                  ...s,
-                  findings: s.findings.filter((x) => x.id !== f.id),
-                  links: s.links.filter((l) => l.findingId !== f.id),
-                }))
-              }
-              onStatus={(status) => findingStatus(f.id, status)}
-              status={f.status}
-            />
+            {f.status === "rejected" ? null : (
+              <div className="result-actions">
+                <KeyChoice
+                  isKey={f.key !== false}
+                  onChange={(key) =>
+                    update((s) => ({
+                      ...s,
+                      findings: s.findings.map((x) =>
+                        x.id === f.id ? { ...x, key } : x
+                      ),
+                    }))
+                  }
+                />
+                {f.status === "pending" ? (
+                  <FindingDecision
+                    excluded={excluded}
+                    onStatus={(status) => findingStatus(f.id, status)}
+                  />
+                ) : null}
+              </div>
+            )}
           </div>
         </Card>
       ))}

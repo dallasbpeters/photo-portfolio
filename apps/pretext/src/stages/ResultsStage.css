@@ -195,14 +195,28 @@
 }
 
 /* Key or not, beside the finding it belongs to. */
-.key-choice {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 0.75rem;
-  align-items: center;
+/* A finding's card: status and its menu on one line, the text, whether it
+   is Key, then the decision while it is pending. */
+.finding-card {
+  display: grid;
+  gap: 1rem;
+  min-inline-size: 0;
 }
-.key-choice .text--small {
-  color: var(--color-muted-ink);
+
+.finding-card__head {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Key on: the star fills in the primary blue. */
+.key-button[aria-pressed="true"] .key-button__star {
+  color: var(--color-primary);
+}
+
+.key-button[aria-pressed="true"] .key-button__star path {
+  fill: currentColor;
 }
 
 .results-browser__hint {
