@@ -154,6 +154,17 @@ function componentProperties(
   return { properties, sharedField };
 }
 
+const labelRule = /^:root \.(?:badge|tag)\b/;
+
+/** The font-family value the given rules set most often. */
+function mostUsedFace(rules: readonly string[]) {
+  const faces = new Map<string, number>();
+  for (const [, face] of rules.join("\n").matchAll(fontFamily)) {
+    faces.set(face, (faces.get(face) ?? 0) + 1);
+  }
+  return [...faces].sort((a, b) => b[1] - a[1])[0]?.[0];
+}
+
 export function brandStyles(sources: string[], fonts: string[]) {
   const palette = new Map<string, string>();
   const rules: string[] = [];
@@ -235,14 +246,15 @@ export function brandStyles(sources: string[], fonts: string[]) {
       )
   );
   colors.push(`  --color-primary-ring: ${ring};`);
-  // The face most of the kit's components use, for the app's own text.
-  const faces = new Map<string, number>();
-  for (const [, face] of rules.join("\n").matchAll(fontFamily)) {
-    faces.set(face, (faces.get(face) ?? 0) + 1);
-  }
-  const primary = [...faces].sort((a, b) => b[1] - a[1])[0]?.[0];
+  // The face most of the kit's components use, for the app's own text; and
+  // the one its badges and tags use, for status labels the app draws itself.
+  const primary = mostUsedFace(rules);
   if (primary) {
     colors.push(`  --font-primary: ${primary};`);
+  }
+  const label = mostUsedFace(rules.filter((rule) => labelRule.test(rule)));
+  if (label) {
+    colors.push(`  --font-label: ${label};`);
   }
   const imports = fonts.map((url) => `@import url(${JSON.stringify(url)});`);
   return [

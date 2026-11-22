@@ -110,6 +110,8 @@
   display: inline-flex;
   align-items: center;
   padding: 4px 10px;
+  /* The kit's badge and tag face (--font-label, from api/brand-kit). */
+  font-family: var(--font-label, inherit);
   font-size: 14px;
   font-weight: 600;
   line-height: 1;
