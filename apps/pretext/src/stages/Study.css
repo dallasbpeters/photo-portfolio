@@ -27,7 +27,12 @@
  * Stage strip and instructions, full width above the three columns: a
  * toolbar on the surface colour, edge to edge, ruled off underneath.
  */
+/* The stage strip stays in view: it sticks to the window's top, folded to
+   its badges once the stage has scrolled (Study.tsx). */
 .study__top {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 4;
   display: grid;
   flex: none;
   gap: 1rem;
@@ -173,7 +178,7 @@
 
   .study__side {
     position: sticky;
-    inset-block-start: var(--study-gutter);
+    inset-block-start: calc(var(--study-top-offset, 0px) + var(--study-gutter));
     height: var(--study-side-height, calc(100dvh - 2 * var(--study-gutter)));
   }
 

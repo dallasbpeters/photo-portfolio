@@ -92,11 +92,19 @@ function useSidePanelHeight(root: React.RefObject<HTMLDivElement | null>) {
         // From where the columns start (or the window's top, once scrolled
         // past) to the window's bottom. The row grows to fit, so a short
         // middle column never pulls the panels up short.
-        const top = Math.max(body.getBoundingClientRect().top, gutter);
+        // The stage strip sticks to the window's top, so the panels stop
+        // below it rather than sliding under.
+        const strip =
+          study.querySelector(".study__top")?.getBoundingClientRect().bottom ??
+          0;
+        const stuck = Math.max(0, Math.round(strip));
+        const top = Math.max(body.getBoundingClientRect().top, stuck + gutter);
         const height = `${Math.round(Math.max(240, window.innerHeight - gutter - top))}px`;
-        if (height !== last) {
-          last = height;
+        const offset = `${stuck}px`;
+        if (`${height} ${offset}` !== last) {
+          last = `${height} ${offset}`;
           study.style.setProperty("--study-side-height", height);
+          study.style.setProperty("--study-top-offset", offset);
         }
       }
       frame = requestAnimationFrame(measure);
