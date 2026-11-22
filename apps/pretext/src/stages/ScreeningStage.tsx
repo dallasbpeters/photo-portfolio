@@ -70,10 +70,38 @@ function PaperRow({
   const percent = Math.round(paper.score * 100);
   return (
     <li>
-      <Card
-        aria-label={paper.title}
-        footer={
-          <div className="screening__paper-footer">
+      <Card aria-label={paper.title}>
+        <div className="screening__paper" data-selected={selected}>
+          <Checkbox
+            aria-label={`Select ${paper.title}`}
+            checked={selected}
+            className="screening__check"
+            onCheckedChange={onSelect}
+          />
+          <div className="screening__paper-body">
+            <Button
+              aria-expanded={open}
+              className="screening__paper-title"
+              onClick={() => setOpen(!open)}
+              variant="no-border-text"
+            >
+              <Text as="span" variant="h4">
+                {paper.title}
+              </Text>
+            </Button>
+            <Text variant="small">
+              {paper.manual
+                ? "Added directly"
+                : [paper.journal, paper.year, "Journal Article"]
+                    .filter(Boolean)
+                    .join(" | ")}
+            </Text>
+            {paper.manual ? null : <Text variant="small">{paper.authors}</Text>}
+            {paper.manual ? null : (
+              <Text className="screening__found" variant="small">
+                Found by: <Badge variant="optional">Query {foundBy}</Badge>
+              </Text>
+            )}
             <div className="screening__meta">
               <Tag variant={status} />
               {paper.aiSuggested ? (
@@ -99,6 +127,12 @@ function PaperRow({
                 </Tooltip>
               )}
             </div>
+            <PaperInsight paper={paper} scopeName={scopeName} />
+            {open ? (
+              <Text className="screening__abstract" variant="body-serif">
+                {paper.abstract}
+              </Text>
+            ) : null}
             <div className="screening__paper-actions">
               {status === "needs-full-text" ? (
                 <Button
@@ -151,46 +185,6 @@ function PaperRow({
                 </Button>
               )}
             </div>
-          </div>
-        }
-      >
-        <div className="screening__paper" data-selected={selected}>
-          <Checkbox
-            aria-label={`Select ${paper.title}`}
-            checked={selected}
-            className="screening__check"
-            onCheckedChange={onSelect}
-          />
-          <div className="screening__paper-body">
-            <Button
-              aria-expanded={open}
-              className="screening__paper-title"
-              onClick={() => setOpen(!open)}
-              variant="no-border-text"
-            >
-              <Text as="span" variant="h4">
-                {paper.title}
-              </Text>
-            </Button>
-            <Text variant="small">
-              {paper.manual
-                ? "Added directly"
-                : [paper.journal, paper.year, "Journal Article"]
-                    .filter(Boolean)
-                    .join(" | ")}
-            </Text>
-            {paper.manual ? null : <Text variant="small">{paper.authors}</Text>}
-            {paper.manual ? null : (
-              <Text className="screening__found" variant="small">
-                Found by: <Badge variant="optional">Query {foundBy}</Badge>
-              </Text>
-            )}
-            <PaperInsight paper={paper} scopeName={scopeName} />
-            {open ? (
-              <Text className="screening__abstract" variant="body-serif">
-                {paper.abstract}
-              </Text>
-            ) : null}
           </div>
         </div>
       </Card>

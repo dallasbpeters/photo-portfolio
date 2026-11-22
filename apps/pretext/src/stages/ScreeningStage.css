@@ -83,7 +83,6 @@
   max-width: 62ch;
 }
 
-.screening__paper-footer,
 .screening__paper-actions,
 .screening__meta {
   display: flex;
@@ -92,31 +91,23 @@
   align-items: center;
 }
 
-/* Status and score on the left, actions on the right while the card is
-   wide; once they cannot share a line, the actions take their own line
-   from the left edge instead of hanging off the right. */
-.screening__paper-footer {
-  justify-content: space-between;
-  container: paper-footer / inline-size;
+/* Information about the paper reads first; the actions close the card,
+   starting on the text column. Narrow, they fall into an even grid. */
+.screening__paper-body {
+  container: paper-body / inline-size;
 }
 
 .screening__paper-actions {
-  margin-inline-start: auto;
+  margin-block-start: 0.25rem;
 }
 
-@container paper-footer (max-width: 46rem) {
-  /* Pull back by the borderless buttons' padding, so the first icon lines
-     up with the status icon above it. */
+@container paper-body (max-width: 34rem) {
   .screening__paper-actions {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
-    gap: 0;
-    inline-size: calc(100% + 0.75rem);
-    margin-inline-start: -0.75rem;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: 0.5rem 0.75rem;
   }
 
-  /* Each action fills its column from the left, so the rows line up as a
-     grid rather than wrapping ragged. */
   .screening__paper-actions .button {
     justify-content: flex-start;
   }
