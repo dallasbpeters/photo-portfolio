@@ -157,14 +157,6 @@
   .result-article__header {
     flex-wrap: wrap;
   }
-
-  .result-article .button-group {
-    flex-wrap: wrap;
-  }
-
-  .result-article .button-group__item {
-    flex: 1 1 auto;
-  }
 }
 
 .results-browser,

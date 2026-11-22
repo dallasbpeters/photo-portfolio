@@ -138,3 +138,43 @@
   --button-group-item-border: 0 solid var(--color-error);
   --button-group-item-icon-color: var(--color-error);
 }
+
+/*
+ * Not room for every segment in a row: the group stacks, full width, inside
+ * whatever container holds it (the study's middle column is a size
+ * container). Corners and dividers follow the stack: top and bottom, not
+ * left and right.
+ */
+@container (max-width: 32rem) {
+  .button-group {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .button-group__item {
+    flex: none;
+    width: 100%;
+    border-radius: 0;
+  }
+
+  .button-group__item:first-child {
+    border-start-start-radius: var(--button-group-radius);
+    border-start-end-radius: var(--button-group-radius);
+  }
+
+  .button-group__item:last-child {
+    border-end-start-radius: var(--button-group-radius);
+    border-end-end-radius: var(--button-group-radius);
+  }
+
+  .button-group--dividers .button-group__item + .button-group__item {
+    border-block-start: 1px solid
+      color-mix(
+        in oklch,
+        var(--button-group-color, currentColor) 35%,
+        transparent
+      );
+    border-inline-start: 0;
+  }
+}

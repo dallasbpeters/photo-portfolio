@@ -1,3 +1,4 @@
+import CheckmarkCircle02Icon from "@hugeicons-pro/core-stroke-sharp/CheckmarkCircle02Icon";
 import PencilIcon from "@hugeicons-pro/core-stroke-sharp/PencilIcon";
 import ViewIcon from "@hugeicons-pro/core-stroke-sharp/ViewIcon";
 import { useId, useState } from "react";
@@ -15,6 +16,7 @@ import { Input } from "../kit/Input";
 import { Select } from "../kit/Select";
 import { Text } from "../kit/Text";
 import { Textarea } from "../kit/Textarea";
+import { useToast } from "../kit/Toast";
 import { type Finding, FindingBody } from "./EvidenceFindings";
 import { Glyph } from "./Glyph";
 import { previewInfo, ResultPreview } from "./ResultPreview";
@@ -26,6 +28,41 @@ import {
   toggleIn,
   type UpdateStudy,
 } from "./useStudy";
+
+/**
+ * Shows where the result stands: marked, it reads "Reviewed" with a check
+ * and a second press takes the mark off again. Each press is confirmed.
+ */
+function ReviewToggle({
+  label,
+  onChange,
+  reviewed,
+}: {
+  label: string;
+  onChange: (reviewed: boolean) => void;
+  reviewed: boolean;
+}) {
+  const { toast } = useToast();
+  return (
+    <Button
+      aria-pressed={reviewed}
+      leadingIcon={
+        reviewed ? <Glyph icon={CheckmarkCircle02Icon} /> : undefined
+      }
+      onClick={() => {
+        onChange(!reviewed);
+        toast(
+          reviewed
+            ? `${label} is no longer marked reviewed.`
+            : `${label} marked reviewed.`
+        );
+      }}
+      variant={reviewed ? "ghost" : "positive"}
+    >
+      {reviewed ? "Reviewed" : "Mark Reviewed"}
+    </Button>
+  );
+}
 
 export function ResultDetail({
   row,
@@ -229,13 +266,11 @@ export function ResultDetail({
           <Card title="Parsing issue">{row.issue}</Card>
         )}
         <div className="result-actions">
-          <Button
-            aria-pressed={eligible}
-            onClick={() => review("reviewed")}
-            variant="positive"
-          >
-            Mark Reviewed
-          </Button>
+          <ReviewToggle
+            label={label}
+            onChange={(on) => review(on ? "reviewed" : "reset")}
+            reviewed={eligible}
+          />
           <ButtonGroup label="Result actions">
             <ButtonGroupItem
               aria-pressed={excluded}
