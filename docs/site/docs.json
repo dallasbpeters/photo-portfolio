@@ -120,5 +120,8 @@
   "fonts": {
     "family": "Geist",
     "weight": 400
+  },
+  "styling": {
+    "codeblocks": "dark"
   }
 }
