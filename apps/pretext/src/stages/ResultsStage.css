@@ -22,6 +22,10 @@
 
 /* Actions sit at the right edge, where the eye ends up moving forward;
    a heading beside them stays at the left. */
+.result-actions--end,
+.result-actions--split {
+  inline-size: 100%;
+}
 .result-actions--end {
   justify-content: flex-end;
 }

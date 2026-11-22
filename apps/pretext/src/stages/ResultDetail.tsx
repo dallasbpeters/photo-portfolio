@@ -261,7 +261,7 @@ export function ResultDetail({
         <Text as="h2" variant="h4">
           {selectedFindingId ? "Finding" : "Findings"} for {label}
         </Text>
-        <Button disabled={!eligible} onClick={generate}>
+        <Button disabled={!eligible} onClick={generate} variant="ghost">
           Generate Finding
         </Button>
         <Button
