@@ -72,26 +72,11 @@
   align-items: center;
 }
 
-/* Information about the paper reads first; the actions close the card,
-   starting on the text column. Narrow, they fall into an even grid. */
-.screening__paper-body {
-  container: paper-body / inline-size;
-}
-
+/* Information about the paper reads first; the actions close the card in
+   one row on the text column, wrapping only when they truly do not fit. */
 .screening__paper-actions {
+  gap: 0.25rem 1.25rem;
   margin-block-start: 0.25rem;
-}
-
-@container paper-body (max-width: 34rem) {
-  .screening__paper-actions {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-    gap: 0.5rem 0.75rem;
-  }
-
-  .screening__paper-actions .button {
-    justify-content: flex-start;
-  }
 }
 
 .screening__score {
@@ -166,4 +151,10 @@
   margin-block-start: -0.75rem;
   background: var(--color-background);
   border-block-end: 1px solid var(--color-border);
+}
+
+/* Borderless, so no side padding: each label starts where its icon does,
+   the first on the text edge, and the spacing is the gap alone. */
+:root .screening__paper-actions .button {
+  padding-inline: 0;
 }
