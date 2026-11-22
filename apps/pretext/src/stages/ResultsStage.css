@@ -52,24 +52,54 @@
   inline-size: 100%;
 }
 
-.result-management {
-  display: grid;
-  gap: 1rem;
+.dialog.result-management-dialog {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(calc(100% - 2rem), 44rem);
+  overflow: hidden;
 }
 
-.result-management > div {
+.result-management-dialog .dialog__title {
+  padding-inline-end: 2.5rem;
+}
+
+.result-management-dialog .dialog__content {
   display: grid;
-  grid-template-columns: 1fr auto auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.75rem;
+  min-height: 0;
+}
+
+.result-management {
+  padding: 0.25rem;
+  margin: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.result-management > li {
+  display: grid;
+  grid-template-columns: minmax(6rem, 1fr) minmax(0, 2fr) auto auto;
   gap: 0.5rem;
   align-items: center;
+  padding-block: 0.5rem;
+  border-block-start: 1px solid var(--color-border);
 }
 
-.result-management > div > .checkbox {
-  grid-column: 1 / -1;
-}
-
-.result-management .select {
+.result-management .checkbox {
   min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 38rem) {
+  .result-management > li {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  .result-management .select {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
 }
 
 .results-workspace .tabs__panel {
