@@ -24,7 +24,12 @@
     "weight": 400
   },
   "styling": {
-    "codeblocks": "dark"
+    "codeblocks": {
+      "theme": {
+        "light": "github-dark",
+        "dark": "github-dark"
+      }
+    }
   },
   "seo": {
     "organization": {
@@ -44,5 +49,16 @@
         "pages": ["components/pretext", "components/viaskai"]
       }
     ]
+  },
+  "contextual": {
+    "options": [
+      "copy",
+      "assistant",
+      "view",
+      "chatgpt",
+      "claude",
+      "mcp"
+    ],
+    "display": "header"
   }
 }
