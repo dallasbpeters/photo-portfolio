@@ -50,10 +50,10 @@
   --button-primary-background: var(--kit-hnp52d, #08009d);
   --button-primary-color: var(--kit-xoaop8, #faf8f5);
   --button-primary-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --button-primary-font-size: 13px;
+  --button-primary-font-size: 14px;
   --button-primary-font-weight: 600;
   --button-primary-line-height: 1;
-  --button-primary-padding: 12px 16px;
+  --button-primary-padding: 8px 12px;
   --button-primary-radius: 8px;
   --button-primary-border: 1px solid var(--kit-hnp52d, #08009d);
   --button-primary-border-top-width: 1px;
@@ -154,10 +154,10 @@
   --button-ghost-background: var(--kit-hqrhrk, #f2f0ed);
   --button-ghost-color: var(--kit-18u0jwu, #020402);
   --button-ghost-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --button-ghost-font-size: 13px;
+  --button-ghost-font-size: 14px;
   --button-ghost-font-weight: 600;
   --button-ghost-line-height: 1.25;
-  --button-ghost-padding: 12px 16px;
+  --button-ghost-padding: 8px 12px;
   --button-ghost-radius: 8px;
   --button-ghost-border: 1px solid #c6c6c6;
   --button-ghost-border-top-width: 1px;
@@ -256,10 +256,10 @@
   --button-secondary-background: var(--kit-hz1nhj, #00ab8c);
   --button-secondary-color: var(--kit-18u0jwu, #020402);
   --button-secondary-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --button-secondary-font-size: 13px;
+  --button-secondary-font-size: 14px;
   --button-secondary-font-weight: 600;
   --button-secondary-line-height: 1.25;
-  --button-secondary-padding: 12px 16px;
+  --button-secondary-padding: 8px 12px;
   --button-secondary-radius: 8px;
   --button-secondary-border: 0px solid var(--kit-hz1nhj, #00ab8c);
   --button-secondary-border-top-width: 0px;
@@ -414,7 +414,7 @@
   --button-danger-font-size: 13px;
   --button-danger-font-weight: 600;
   --button-danger-line-height: 1.25;
-  --button-danger-padding: 12px 16px;
+  --button-danger-padding: 8px 12px;
   --button-danger-radius: 8px;
   --button-danger-border: 1px solid var(--kit-1cvj5cy, #a7002a);
   --button-danger-border-top-width: 1px;
@@ -516,7 +516,7 @@
   --button-positive-font-size: 13px;
   --button-positive-font-weight: 500;
   --button-positive-line-height: 1;
-  --button-positive-padding: 12px 16px;
+  --button-positive-padding: 8px 12px;
   --button-positive-radius: 8px;
   --button-positive-border: 1px solid var(--kit-uv4dhm, #006733);
   --button-positive-border-top-width: 1px;
@@ -526,7 +526,7 @@
   --button-positive-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--kit-uv4dhm, #006733) 48%, transparent);
   --button-positive-icon-color: var(--kit-xoaop8, #faf8f5);
   --button-positive-icon-size: 17px;
-  --button-positive-hover-background: var(--kit-15n1ybb, #00a36d);
+  --button-positive-hover-background: #1f724f;
   --button-positive-focus-ring-color: currentColor;
   --button-positive-focus-ring-width: 2px;
 
@@ -571,7 +571,7 @@
   --buttonGroup-article-actions-line-height: 1.25;
   --buttonGroup-article-actions-padding: 0px 0px;
   --buttonGroup-article-actions-radius: 8px;
-  --buttonGroup-article-actions-border: 1px solid var(--kit-yr89bp, #e3e1de);
+  --buttonGroup-article-actions-border: 1px solid #a7a7a6;
   --buttonGroup-article-actions-border-top-width: 1px;
   --buttonGroup-article-actions-border-left-width: 1px;
   --buttonGroup-article-actions-border-right-width: 1px;
@@ -610,20 +610,20 @@
 
 .buttonGroup-article-actions__body-1 {
   --buttonGroup-article-actions__body-1-background: #ffffff00;
-  --buttonGroup-article-actions__body-1-color: var(--kit-1cvj5cy, #a7002a);
+  --buttonGroup-article-actions__body-1-color: var(--kit-18u0jwu, #020402);
   --buttonGroup-article-actions__body-1-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
   --buttonGroup-article-actions__body-1-font-size: 13px;
   --buttonGroup-article-actions__body-1-font-weight: 600;
   --buttonGroup-article-actions__body-1-line-height: 1.25;
-  --buttonGroup-article-actions__body-1-padding: 10px 18px;
+  --buttonGroup-article-actions__body-1-padding: 8px 12px;
   --buttonGroup-article-actions__body-1-radius: 0px;
-  --buttonGroup-article-actions__body-1-border: 0px solid var(--kit-1cvj5cy, #a7002a);
+  --buttonGroup-article-actions__body-1-border: 0px solid transparent;
   --buttonGroup-article-actions__body-1-border-top-width: 0px;
   --buttonGroup-article-actions__body-1-border-left-width: 0px;
   --buttonGroup-article-actions__body-1-border-right-width: 0px;
   --buttonGroup-article-actions__body-1-border-bottom-width: 0px;
   --buttonGroup-article-actions__body-1-shadow: none;
-  --buttonGroup-article-actions__body-1-icon-color: var(--kit-1cvj5cy, #a7002a);
+  --buttonGroup-article-actions__body-1-icon-color: var(--kit-18u0jwu, #020402);
   --buttonGroup-article-actions__body-1-icon-size: 17px;
   --buttonGroup-article-actions__body-1-hover-background: var(--kit-hqrhrk, #f2f0ed);
   --buttonGroup-article-actions__body-1-focus-ring-color: currentColor;
@@ -657,8 +657,6 @@
   outline: var(--buttonGroup-article-actions__body-1-focus-ring-width, 2px) solid var(--buttonGroup-article-actions__body-1-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
-.buttonGroup-article-actions__body-1 { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
-.buttonGroup-article-actions__body-1__icon { flex: none; color: var(--buttonGroup-article-actions__body-1-icon-color, currentColor); }
 .buttonGroup-article-actions__body-2 {
   --buttonGroup-article-actions__body-2-background: #ffffff00;
   --buttonGroup-article-actions__body-2-color: var(--kit-18u0jwu, #020402);
@@ -666,7 +664,7 @@
   --buttonGroup-article-actions__body-2-font-size: 13px;
   --buttonGroup-article-actions__body-2-font-weight: 600;
   --buttonGroup-article-actions__body-2-line-height: 1.25;
-  --buttonGroup-article-actions__body-2-padding: 10px 18px;
+  --buttonGroup-article-actions__body-2-padding: 8px 12px;
   --buttonGroup-article-actions__body-2-radius: 0px;
   --buttonGroup-article-actions__body-2-border: 0px solid var(--kit-yr89bp, #e3e1de);
   --buttonGroup-article-actions__body-2-border-top-width: 0px;
@@ -708,8 +706,6 @@
   outline: var(--buttonGroup-article-actions__body-2-focus-ring-width, 2px) solid var(--buttonGroup-article-actions__body-2-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
-.buttonGroup-article-actions__body-2 { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
-.buttonGroup-article-actions__body-2__icon { flex: none; color: var(--buttonGroup-article-actions__body-2-icon-color, currentColor); }
 .buttonGroup-article-actions__body-3 {
   --buttonGroup-article-actions__body-3-background: #ffffff00;
   --buttonGroup-article-actions__body-3-color: var(--kit-18u0jwu, #020402);
@@ -717,7 +713,7 @@
   --buttonGroup-article-actions__body-3-font-size: 13px;
   --buttonGroup-article-actions__body-3-font-weight: 600;
   --buttonGroup-article-actions__body-3-line-height: 1.25;
-  --buttonGroup-article-actions__body-3-padding: 10px 18px;
+  --buttonGroup-article-actions__body-3-padding: 8px 12px;
   --buttonGroup-article-actions__body-3-radius: 0px;
   --buttonGroup-article-actions__body-3-border: 0px solid var(--kit-yr89bp, #e3e1de);
   --buttonGroup-article-actions__body-3-border-top-width: 0px;
@@ -759,8 +755,6 @@
   outline: var(--buttonGroup-article-actions__body-3-focus-ring-width, 2px) solid var(--buttonGroup-article-actions__body-3-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
-.buttonGroup-article-actions__body-3 { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
-.buttonGroup-article-actions__body-3__icon { flex: none; color: var(--buttonGroup-article-actions__body-3-icon-color, currentColor); }
 }
 .bk-pretex-t {
 .badge-active {
@@ -2067,10 +2061,10 @@
   --card-sign-in-to-pretext__footer-1-background: var(--kit-hnp52d, #08009d);
   --card-sign-in-to-pretext__footer-1-color: var(--kit-xoaop8, #faf8f5);
   --card-sign-in-to-pretext__footer-1-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --card-sign-in-to-pretext__footer-1-font-size: 13px;
+  --card-sign-in-to-pretext__footer-1-font-size: 14px;
   --card-sign-in-to-pretext__footer-1-font-weight: 600;
   --card-sign-in-to-pretext__footer-1-line-height: 1;
-  --card-sign-in-to-pretext__footer-1-padding: 12px 16px;
+  --card-sign-in-to-pretext__footer-1-padding: 8px 12px;
   --card-sign-in-to-pretext__footer-1-radius: 8px;
   --card-sign-in-to-pretext__footer-1-border: 1px solid var(--kit-hnp52d, #08009d);
   --card-sign-in-to-pretext__footer-1-border-top-width: 1px;
@@ -3064,10 +3058,10 @@
   --panel-primary__footer-1-background: var(--kit-hnp52d, #08009d);
   --panel-primary__footer-1-color: var(--kit-xoaop8, #faf8f5);
   --panel-primary__footer-1-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --panel-primary__footer-1-font-size: 13px;
+  --panel-primary__footer-1-font-size: 14px;
   --panel-primary__footer-1-font-weight: 600;
   --panel-primary__footer-1-line-height: 1;
-  --panel-primary__footer-1-padding: 12px 16px;
+  --panel-primary__footer-1-padding: 8px 12px;
   --panel-primary__footer-1-radius: 8px;
   --panel-primary__footer-1-border: 1px solid var(--kit-hnp52d, #08009d);
   --panel-primary__footer-1-border-top-width: 1px;
@@ -3114,10 +3108,10 @@
   --panel-primary__hide-1-background: var(--kit-hqrhrk, #f2f0ed);
   --panel-primary__hide-1-color: var(--kit-18u0jwu, #020402);
   --panel-primary__hide-1-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --panel-primary__hide-1-font-size: 13px;
+  --panel-primary__hide-1-font-size: 14px;
   --panel-primary__hide-1-font-weight: 600;
   --panel-primary__hide-1-line-height: 1.25;
-  --panel-primary__hide-1-padding: 12px 16px;
+  --panel-primary__hide-1-padding: 8px 12px;
   --panel-primary__hide-1-radius: 8px;
   --panel-primary__hide-1-border: 1px solid #c6c6c6;
   --panel-primary__hide-1-border-top-width: 1px;
@@ -3159,9 +3153,9 @@
   outline: var(--panel-primary__hide-1-focus-ring-width, 2px) solid var(--panel-primary__hide-1-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
-.panel-primary__hide-1 { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
+.panel-primary__hide-1 { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
 .panel-primary__hide-1__icon { flex: none; color: var(--panel-primary__hide-1-icon-color, currentColor); }
-.panel-primary__hide-1 { padding: 12px; }
+.panel-primary__hide-1 { padding: 8px; }
 }
 .bk-pretex-t {
 .panel-workspace-panel {
@@ -3316,10 +3310,10 @@
   --panel-workspace-panel__footer-1-background: var(--kit-hnp52d, #08009d);
   --panel-workspace-panel__footer-1-color: var(--kit-xoaop8, #faf8f5);
   --panel-workspace-panel__footer-1-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --panel-workspace-panel__footer-1-font-size: 13px;
+  --panel-workspace-panel__footer-1-font-size: 14px;
   --panel-workspace-panel__footer-1-font-weight: 600;
   --panel-workspace-panel__footer-1-line-height: 1;
-  --panel-workspace-panel__footer-1-padding: 12px 16px;
+  --panel-workspace-panel__footer-1-padding: 8px 12px;
   --panel-workspace-panel__footer-1-radius: 8px;
   --panel-workspace-panel__footer-1-border: 1px solid var(--kit-hnp52d, #08009d);
   --panel-workspace-panel__footer-1-border-top-width: 1px;
@@ -3366,10 +3360,10 @@
   --panel-workspace-panel__hide-1-background: var(--kit-hqrhrk, #f2f0ed);
   --panel-workspace-panel__hide-1-color: var(--kit-18u0jwu, #020402);
   --panel-workspace-panel__hide-1-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --panel-workspace-panel__hide-1-font-size: 13px;
+  --panel-workspace-panel__hide-1-font-size: 14px;
   --panel-workspace-panel__hide-1-font-weight: 600;
   --panel-workspace-panel__hide-1-line-height: 1.25;
-  --panel-workspace-panel__hide-1-padding: 12px 16px;
+  --panel-workspace-panel__hide-1-padding: 8px 12px;
   --panel-workspace-panel__hide-1-radius: 8px;
   --panel-workspace-panel__hide-1-border: 1px solid var(--kit-yr89bp, #e3e1de);
   --panel-workspace-panel__hide-1-border-top-width: 1px;
@@ -3411,9 +3405,9 @@
   outline: var(--panel-workspace-panel__hide-1-focus-ring-width, 2px) solid var(--panel-workspace-panel__hide-1-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
-.panel-workspace-panel__hide-1 { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
+.panel-workspace-panel__hide-1 { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
 .panel-workspace-panel__hide-1__icon { flex: none; color: var(--panel-workspace-panel__hide-1-icon-color, currentColor); }
-.panel-workspace-panel__hide-1 { padding: 12px; }
+.panel-workspace-panel__hide-1 { padding: 8px; }
 }
 .bk-pretex-t {
 .progress-primary {
@@ -4845,10 +4839,10 @@
   --button-primary-background: var(--kit-hnp52d, #08009d);
   --button-primary-color: var(--kit-xoaop8, #faf8f5);
   --button-primary-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --button-primary-font-size: 13px;
+  --button-primary-font-size: 14px;
   --button-primary-font-weight: 600;
   --button-primary-line-height: 1;
-  --button-primary-padding: 12px 16px;
+  --button-primary-padding: 8px 12px;
   --button-primary-radius: 8px;
   --button-primary-border: 1px solid var(--kit-hnp52d, #08009d);
   --button-primary-border-top-width: 1px;
@@ -4949,10 +4943,10 @@
   --button-ghost-background: var(--kit-hqrhrk, #f2f0ed);
   --button-ghost-color: var(--kit-18u0jwu, #020402);
   --button-ghost-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --button-ghost-font-size: 13px;
+  --button-ghost-font-size: 14px;
   --button-ghost-font-weight: 600;
   --button-ghost-line-height: 1.25;
-  --button-ghost-padding: 12px 16px;
+  --button-ghost-padding: 8px 12px;
   --button-ghost-radius: 8px;
   --button-ghost-border: 1px solid #c6c6c6;
   --button-ghost-border-top-width: 1px;
@@ -5051,10 +5045,10 @@
   --button-secondary-background: var(--kit-hz1nhj, #00ab8c);
   --button-secondary-color: var(--kit-18u0jwu, #020402);
   --button-secondary-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --button-secondary-font-size: 13px;
+  --button-secondary-font-size: 14px;
   --button-secondary-font-weight: 600;
   --button-secondary-line-height: 1.25;
-  --button-secondary-padding: 12px 16px;
+  --button-secondary-padding: 8px 12px;
   --button-secondary-radius: 8px;
   --button-secondary-border: 0px solid var(--kit-hz1nhj, #00ab8c);
   --button-secondary-border-top-width: 0px;
@@ -5209,7 +5203,7 @@
   --button-danger-font-size: 13px;
   --button-danger-font-weight: 600;
   --button-danger-line-height: 1.25;
-  --button-danger-padding: 12px 16px;
+  --button-danger-padding: 8px 12px;
   --button-danger-radius: 8px;
   --button-danger-border: 1px solid var(--kit-1cvj5cy, #a7002a);
   --button-danger-border-top-width: 1px;
@@ -5311,7 +5305,7 @@
   --button-positive-font-size: 13px;
   --button-positive-font-weight: 500;
   --button-positive-line-height: 1;
-  --button-positive-padding: 12px 16px;
+  --button-positive-padding: 8px 12px;
   --button-positive-radius: 8px;
   --button-positive-border: 1px solid var(--kit-uv4dhm, #006733);
   --button-positive-border-top-width: 1px;
@@ -5321,7 +5315,7 @@
   --button-positive-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--kit-uv4dhm, #006733) 48%, transparent);
   --button-positive-icon-color: var(--kit-xoaop8, #faf8f5);
   --button-positive-icon-size: 17px;
-  --button-positive-hover-background: var(--kit-15n1ybb, #00a36d);
+  --button-positive-hover-background: #1f724f;
   --button-positive-focus-ring-color: currentColor;
   --button-positive-focus-ring-width: 2px;
 
@@ -5366,7 +5360,7 @@
   --buttonGroup-article-actions-line-height: 1.25;
   --buttonGroup-article-actions-padding: 0px 0px;
   --buttonGroup-article-actions-radius: 8px;
-  --buttonGroup-article-actions-border: 1px solid var(--kit-yr89bp, #e3e1de);
+  --buttonGroup-article-actions-border: 1px solid #a7a7a6;
   --buttonGroup-article-actions-border-top-width: 1px;
   --buttonGroup-article-actions-border-left-width: 1px;
   --buttonGroup-article-actions-border-right-width: 1px;
@@ -5405,20 +5399,20 @@
 
 .buttonGroup-article-actions__body-1 {
   --buttonGroup-article-actions__body-1-background: #ffffff00;
-  --buttonGroup-article-actions__body-1-color: var(--kit-1cvj5cy, #a7002a);
+  --buttonGroup-article-actions__body-1-color: var(--kit-18u0jwu, #020402);
   --buttonGroup-article-actions__body-1-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
   --buttonGroup-article-actions__body-1-font-size: 13px;
   --buttonGroup-article-actions__body-1-font-weight: 600;
   --buttonGroup-article-actions__body-1-line-height: 1.25;
-  --buttonGroup-article-actions__body-1-padding: 10px 18px;
+  --buttonGroup-article-actions__body-1-padding: 8px 12px;
   --buttonGroup-article-actions__body-1-radius: 0px;
-  --buttonGroup-article-actions__body-1-border: 0px solid var(--kit-1cvj5cy, #a7002a);
+  --buttonGroup-article-actions__body-1-border: 0px solid transparent;
   --buttonGroup-article-actions__body-1-border-top-width: 0px;
   --buttonGroup-article-actions__body-1-border-left-width: 0px;
   --buttonGroup-article-actions__body-1-border-right-width: 0px;
   --buttonGroup-article-actions__body-1-border-bottom-width: 0px;
   --buttonGroup-article-actions__body-1-shadow: none;
-  --buttonGroup-article-actions__body-1-icon-color: var(--kit-1cvj5cy, #a7002a);
+  --buttonGroup-article-actions__body-1-icon-color: var(--kit-18u0jwu, #020402);
   --buttonGroup-article-actions__body-1-icon-size: 17px;
   --buttonGroup-article-actions__body-1-hover-background: var(--kit-hqrhrk, #f2f0ed);
   --buttonGroup-article-actions__body-1-focus-ring-color: currentColor;
@@ -5452,8 +5446,6 @@
   outline: var(--buttonGroup-article-actions__body-1-focus-ring-width, 2px) solid var(--buttonGroup-article-actions__body-1-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
-.buttonGroup-article-actions__body-1 { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
-.buttonGroup-article-actions__body-1__icon { flex: none; color: var(--buttonGroup-article-actions__body-1-icon-color, currentColor); }
 .buttonGroup-article-actions__body-2 {
   --buttonGroup-article-actions__body-2-background: #ffffff00;
   --buttonGroup-article-actions__body-2-color: var(--kit-18u0jwu, #020402);
@@ -5461,7 +5453,7 @@
   --buttonGroup-article-actions__body-2-font-size: 13px;
   --buttonGroup-article-actions__body-2-font-weight: 600;
   --buttonGroup-article-actions__body-2-line-height: 1.25;
-  --buttonGroup-article-actions__body-2-padding: 10px 18px;
+  --buttonGroup-article-actions__body-2-padding: 8px 12px;
   --buttonGroup-article-actions__body-2-radius: 0px;
   --buttonGroup-article-actions__body-2-border: 0px solid var(--kit-yr89bp, #e3e1de);
   --buttonGroup-article-actions__body-2-border-top-width: 0px;
@@ -5503,8 +5495,6 @@
   outline: var(--buttonGroup-article-actions__body-2-focus-ring-width, 2px) solid var(--buttonGroup-article-actions__body-2-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
-.buttonGroup-article-actions__body-2 { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
-.buttonGroup-article-actions__body-2__icon { flex: none; color: var(--buttonGroup-article-actions__body-2-icon-color, currentColor); }
 .buttonGroup-article-actions__body-3 {
   --buttonGroup-article-actions__body-3-background: #ffffff00;
   --buttonGroup-article-actions__body-3-color: var(--kit-18u0jwu, #020402);
@@ -5512,7 +5502,7 @@
   --buttonGroup-article-actions__body-3-font-size: 13px;
   --buttonGroup-article-actions__body-3-font-weight: 600;
   --buttonGroup-article-actions__body-3-line-height: 1.25;
-  --buttonGroup-article-actions__body-3-padding: 10px 18px;
+  --buttonGroup-article-actions__body-3-padding: 8px 12px;
   --buttonGroup-article-actions__body-3-radius: 0px;
   --buttonGroup-article-actions__body-3-border: 0px solid var(--kit-yr89bp, #e3e1de);
   --buttonGroup-article-actions__body-3-border-top-width: 0px;
@@ -5554,8 +5544,6 @@
   outline: var(--buttonGroup-article-actions__body-3-focus-ring-width, 2px) solid var(--buttonGroup-article-actions__body-3-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
-.buttonGroup-article-actions__body-3 { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
-.buttonGroup-article-actions__body-3__icon { flex: none; color: var(--buttonGroup-article-actions__body-3-icon-color, currentColor); }
 }
 .bk-viaskai {
 .badge-active {
@@ -6862,10 +6850,10 @@
   --card-sign-in-to-pretext__footer-1-background: var(--kit-hnp52d, #08009d);
   --card-sign-in-to-pretext__footer-1-color: var(--kit-xoaop8, #faf8f5);
   --card-sign-in-to-pretext__footer-1-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --card-sign-in-to-pretext__footer-1-font-size: 13px;
+  --card-sign-in-to-pretext__footer-1-font-size: 14px;
   --card-sign-in-to-pretext__footer-1-font-weight: 600;
   --card-sign-in-to-pretext__footer-1-line-height: 1;
-  --card-sign-in-to-pretext__footer-1-padding: 12px 16px;
+  --card-sign-in-to-pretext__footer-1-padding: 8px 12px;
   --card-sign-in-to-pretext__footer-1-radius: 8px;
   --card-sign-in-to-pretext__footer-1-border: 1px solid var(--kit-hnp52d, #08009d);
   --card-sign-in-to-pretext__footer-1-border-top-width: 1px;
@@ -7859,10 +7847,10 @@
   --panel-primary__footer-1-background: var(--kit-hnp52d, #08009d);
   --panel-primary__footer-1-color: var(--kit-xoaop8, #faf8f5);
   --panel-primary__footer-1-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --panel-primary__footer-1-font-size: 13px;
+  --panel-primary__footer-1-font-size: 14px;
   --panel-primary__footer-1-font-weight: 600;
   --panel-primary__footer-1-line-height: 1;
-  --panel-primary__footer-1-padding: 12px 16px;
+  --panel-primary__footer-1-padding: 8px 12px;
   --panel-primary__footer-1-radius: 8px;
   --panel-primary__footer-1-border: 1px solid var(--kit-hnp52d, #08009d);
   --panel-primary__footer-1-border-top-width: 1px;
@@ -7909,10 +7897,10 @@
   --panel-primary__hide-1-background: var(--kit-hqrhrk, #f2f0ed);
   --panel-primary__hide-1-color: var(--kit-18u0jwu, #020402);
   --panel-primary__hide-1-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --panel-primary__hide-1-font-size: 13px;
+  --panel-primary__hide-1-font-size: 14px;
   --panel-primary__hide-1-font-weight: 600;
   --panel-primary__hide-1-line-height: 1.25;
-  --panel-primary__hide-1-padding: 12px 16px;
+  --panel-primary__hide-1-padding: 8px 12px;
   --panel-primary__hide-1-radius: 8px;
   --panel-primary__hide-1-border: 1px solid #c6c6c6;
   --panel-primary__hide-1-border-top-width: 1px;
@@ -7954,9 +7942,9 @@
   outline: var(--panel-primary__hide-1-focus-ring-width, 2px) solid var(--panel-primary__hide-1-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
-.panel-primary__hide-1 { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
+.panel-primary__hide-1 { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
 .panel-primary__hide-1__icon { flex: none; color: var(--panel-primary__hide-1-icon-color, currentColor); }
-.panel-primary__hide-1 { padding: 12px; }
+.panel-primary__hide-1 { padding: 8px; }
 }
 .bk-viaskai {
 .panel-workspace-panel {
@@ -8111,10 +8099,10 @@
   --panel-workspace-panel__footer-1-background: var(--kit-hnp52d, #08009d);
   --panel-workspace-panel__footer-1-color: var(--kit-xoaop8, #faf8f5);
   --panel-workspace-panel__footer-1-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --panel-workspace-panel__footer-1-font-size: 13px;
+  --panel-workspace-panel__footer-1-font-size: 14px;
   --panel-workspace-panel__footer-1-font-weight: 600;
   --panel-workspace-panel__footer-1-line-height: 1;
-  --panel-workspace-panel__footer-1-padding: 12px 16px;
+  --panel-workspace-panel__footer-1-padding: 8px 12px;
   --panel-workspace-panel__footer-1-radius: 8px;
   --panel-workspace-panel__footer-1-border: 1px solid var(--kit-hnp52d, #08009d);
   --panel-workspace-panel__footer-1-border-top-width: 1px;
@@ -8161,10 +8149,10 @@
   --panel-workspace-panel__hide-1-background: var(--kit-hqrhrk, #f2f0ed);
   --panel-workspace-panel__hide-1-color: var(--kit-18u0jwu, #020402);
   --panel-workspace-panel__hide-1-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --panel-workspace-panel__hide-1-font-size: 13px;
+  --panel-workspace-panel__hide-1-font-size: 14px;
   --panel-workspace-panel__hide-1-font-weight: 600;
   --panel-workspace-panel__hide-1-line-height: 1.25;
-  --panel-workspace-panel__hide-1-padding: 12px 16px;
+  --panel-workspace-panel__hide-1-padding: 8px 12px;
   --panel-workspace-panel__hide-1-radius: 8px;
   --panel-workspace-panel__hide-1-border: 1px solid var(--kit-yr89bp, #e3e1de);
   --panel-workspace-panel__hide-1-border-top-width: 1px;
@@ -8206,9 +8194,9 @@
   outline: var(--panel-workspace-panel__hide-1-focus-ring-width, 2px) solid var(--panel-workspace-panel__hide-1-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
-.panel-workspace-panel__hide-1 { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
+.panel-workspace-panel__hide-1 { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
 .panel-workspace-panel__hide-1__icon { flex: none; color: var(--panel-workspace-panel__hide-1-icon-color, currentColor); }
-.panel-workspace-panel__hide-1 { padding: 12px; }
+.panel-workspace-panel__hide-1 { padding: 8px; }
 }
 .bk-viaskai {
 .progress-primary {
