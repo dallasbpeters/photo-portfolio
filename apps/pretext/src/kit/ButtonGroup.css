@@ -45,7 +45,7 @@
 }
 
 .button-group__item {
-  --button-group-item-background: transparent;
+  --button-group-item-background: var(--color-field);
   --button-group-item-color: var(--color-ink);
   --button-group-item-font-family: var(--font-primary);
   --button-group-item-font-size: var(--control-font-size, 15px);
