@@ -40,55 +40,21 @@
         "tab": "Guide",
         "pages": [
           {
-            "group": "Get started",
-            "pages": ["index", "guide/quickstart"]
-          },
-          {
-            "group": "Sites and photos",
-            "pages": ["guide/photos", "guide/site-settings"]
-          },
-          {
             "group": "Studio",
             "pages": [
+              "index",
+              "guide/quickstart",
+              "guide/photos",
+              "guide/site-settings",
+              "developers/overview",
+              "developers/local-setup",
               "guide/canvas",
               "guide/brand-kits",
               "guide/proposals-contracts-invoices",
               "guide/design-reviews",
+              "developers/api",
               "guide/mcp"
             ]
-          }
-        ]
-      },
-      {
-        "tab": "Developers",
-        "groups": [
-          {
-            "group": "Get started",
-            "pages": ["developers/overview", "developers/local-setup"]
-          },
-          {
-            "group": "Operations",
-            "pages": [
-              "developers/databases",
-              "developers/deploying",
-              "developers/testing"
-            ]
-          }
-        ]
-      },
-      {
-        "tab": "API reference",
-        "groups": [
-          {
-            "group": "Overview",
-            "pages": ["developers/api"]
-          },
-          {
-            "group": "Endpoints",
-            "openapi": {
-              "source": "/openapi.json",
-              "directory": "api-reference"
-            }
           }
         ]
       },
