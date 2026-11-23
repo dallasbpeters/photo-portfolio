@@ -2,7 +2,7 @@
 /* The popup is portaled outside the trigger wrapper. Both own the same tokens. */
 .select,
 .select__list {
-  --select-background: var(--color-background);
+  --select-background: var(--color-field);
   --select-color: var(--color-ink);
   --select-font-family: var(--font-primary);
   --select-font-size: 14px;
