@@ -2684,7 +2684,7 @@
 }
 .bk-pretex-t {
 .select-primary {
-  --select-primary-background: var(--kit-field, #f2f0ec);
+  --select-primary-background: #fefcf9;
   --select-primary-color: var(--kit-18u0jwu, #020402);
   --select-primary-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
   --select-primary-font-size: 13px;
@@ -7474,7 +7474,7 @@
 }
 .bk-viaskai {
 .select-primary {
-  --select-primary-background: var(--kit-field, #f2f0ec);
+  --select-primary-background: #fefcf9;
   --select-primary-color: var(--kit-18u0jwu, #020402);
   --select-primary-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
   --select-primary-font-size: 13px;
