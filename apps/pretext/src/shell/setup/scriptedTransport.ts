@@ -1,6 +1,15 @@
 import type { ChatTransport, UIMessage, UIMessageChunk } from "ai";
-import { answersFrom, TOOL_FOR } from "./setupMessages";
-import { DONE_MESSAGE, fillAsk, nextStep, STEPS } from "./setupScript";
+import { isStaticToolUIPart } from "ai";
+import { answersFrom, KICKOFF, stepOf, TOOL_FOR } from "./setupMessages";
+import {
+  type Answers,
+  DONE_MESSAGE,
+  fillAsk,
+  nextStep,
+  STEPS,
+  type Step,
+} from "./setupScript";
+import { acknowledge, OPENING, replyTo, stageIntro } from "./setupTalk";
 
 /**
  * The assistant, scripted. It stands where a model would: given the
@@ -25,20 +34,61 @@ const wait = (ms: number, signal?: AbortSignal) =>
     });
   });
 
-async function reply(
-  messages: UIMessage[],
+/** What the user typed last, when the last message is theirs. */
+const typed = (message: UIMessage | undefined) =>
+  message?.role === "user"
+    ? message.parts
+        .flatMap((p) => (p.type === "text" ? [p.text] : []))
+        .join(" ")
+    : null;
+
+/** The step whose answer came in last: the latest answered tool call. */
+const justAnswered = (message: UIMessage | undefined) => {
+  const part = message?.parts
+    .filter(isStaticToolUIPart)
+    .filter((p) => p.state === "output-available")
+    .at(-1);
+  return part ? stepOf(part) : undefined;
+};
+
+const askFor = (step: Step | null, answers: Answers) => {
+  if (!step) {
+    return [DONE_MESSAGE];
+  }
+  return [stageIntro(step), fillAsk(step, answers)].filter(
+    (line): line is string => Boolean(line)
+  );
+};
+
+/**
+ * What the assistant says next, as separate paragraphs: the first is about
+ * what came before (a word on the answer, or a reply to what was typed),
+ * the last asks the question that's due.
+ */
+const linesFor = (messages: UIMessage[], step: Step | null) => {
+  const answers = answersFrom(messages);
+  const last = messages.at(-1);
+  const text = typed(last);
+  if (text === KICKOFF) {
+    return [OPENING, ...askFor(step, answers)];
+  }
+  if (text !== null) {
+    const answer = replyTo(text, step);
+    return step ? [answer, `So: ${fillAsk(step, answers)}`] : [answer];
+  }
+  const answered = justAnswered(last);
+  return [
+    ...(answered ? [acknowledge(answered, answers)] : []),
+    ...askFor(step, answers),
+  ];
+};
+
+async function stream(
+  text: string,
   emit: (chunk: UIMessageChunk) => void,
   signal?: AbortSignal
 ) {
-  const answers = answersFrom(messages);
-  const at = nextStep(answers);
-  const step = at < 0 ? null : STEPS[at];
-  const text = step ? fillAsk(step, answers) : DONE_MESSAGE;
-  const id = `text-${step?.id ?? "done"}-${Date.now()}`;
-
-  emit({ type: "start" });
-  emit({ type: "start-step" });
-  await wait(THINKING_MS, signal);
+  const id = `text-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
   emit({ id, type: "text-start" });
   for (const word of text.split(WORDS)) {
     emit({ delta: word, id, type: "text-delta" });
@@ -46,6 +96,22 @@ async function reply(
     await wait(WORD_MS, signal);
   }
   emit({ id, type: "text-end" });
+}
+
+async function reply(
+  messages: UIMessage[],
+  emit: (chunk: UIMessageChunk) => void,
+  signal?: AbortSignal
+) {
+  const at = nextStep(answersFrom(messages));
+  const step = at < 0 ? null : STEPS[at];
+  emit({ type: "start" });
+  emit({ type: "start-step" });
+  for (const line of linesFor(messages, step)) {
+    // biome-ignore lint/performance/noAwaitInLoops: one paragraph, then the next
+    await wait(THINKING_MS, signal);
+    await stream(line, emit, signal);
+  }
   if (step) {
     emit({
       input: { step: step.id },

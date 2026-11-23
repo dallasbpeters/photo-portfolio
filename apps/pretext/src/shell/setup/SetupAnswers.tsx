@@ -1,16 +1,14 @@
-import ArrowUp02Icon from "@hugeicons-pro/core-stroke-sharp/ArrowUp02Icon";
 import Cancel01Icon from "@hugeicons-pro/core-stroke-sharp/Cancel01Icon";
 import Tick02Icon from "@hugeicons-pro/core-stroke-sharp/Tick02Icon";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "../../kit/Button";
 import { Checkbox } from "../../kit/Checkbox";
 import { Input } from "../../kit/Input";
 import { Progress } from "../../kit/Progress";
-import { Select } from "../../kit/Select";
-import { Textarea } from "../../kit/Textarea";
 import { Upload } from "../../kit/Upload";
 import type { FindingStatus } from "../../stages/useStudy";
 import { AppIcon } from "../AppIcon";
+import { ATTACH_EVENT } from "./SetupComposer";
 import {
   CHAPTER_TYPES,
   type DraftingAnswer,
@@ -25,67 +23,6 @@ import {
 const PARSE_MS = 1400;
 
 type Answer = (value: unknown) => void;
-
-/** Typed answers: one line, or a paragraph; Enter sends a line. */
-export function TextAnswer({
-  check,
-  onAnswer,
-  step,
-}: {
-  check?: (value: string) => string | null;
-  onAnswer: Answer;
-  step: Step;
-}) {
-  const [draft, setDraft] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const form = useRef<HTMLFormElement>(null);
-  useEffect(() => {
-    form.current?.querySelector<HTMLElement>("input, textarea")?.focus();
-  }, []);
-  const submit = (event?: FormEvent) => {
-    event?.preventDefault();
-    const value = draft.trim();
-    const problem = check?.(value) ?? null;
-    setError(problem);
-    if (value && !problem) {
-      onAnswer(value);
-    }
-  };
-  return (
-    <form className="setup__form" noValidate onSubmit={submit} ref={form}>
-      {step.multiline ? (
-        <Textarea
-          label={step.label}
-          onValueChange={setDraft}
-          placeholder={step.placeholder}
-          rows={3}
-          value={draft}
-        />
-      ) : (
-        <Input
-          error={error}
-          label={step.label}
-          onValueChange={setDraft}
-          placeholder={step.placeholder}
-          value={draft}
-          variant="text-field"
-        />
-      )}
-      {step.skippable ? (
-        <Button onClick={() => onAnswer(null)} variant="no-border-text">
-          Skip
-        </Button>
-      ) : null}
-      <Button
-        aria-label="Send"
-        disabled={!draft.trim()}
-        leadingIcon={<AppIcon icon={ArrowUp02Icon} />}
-        type="submit"
-        variant="ghost"
-      />
-    </form>
-  );
-}
 
 export function ChoiceAnswer({
   onAnswer,
@@ -140,6 +77,15 @@ export function UploadAnswer({
     ]);
     setReading(true);
   };
+  // Files from the chat bar's + land here, as if dropped in.
+  const addRef = useRef(add);
+  addRef.current = add;
+  useEffect(() => {
+    const take = (event: Event) =>
+      addRef.current((event as CustomEvent<File[]>).detail);
+    window.addEventListener(ATTACH_EVENT, take);
+    return () => window.removeEventListener(ATTACH_EVENT, take);
+  }, []);
   return (
     <div className="setup__upload">
       <Upload
@@ -281,6 +227,63 @@ export function TopicsAnswer({ onAnswer }: { onAnswer: Answer }) {
 }
 
 /** Several questions at once: the drafting choices, as one small form. */
+const CLOSING_BRACKET = /\)$/;
+
+/** How each drafting option reads as a card: a short name, then a note. */
+const CHAPTER_TEXT = Object.fromEntries(
+  CHAPTER_TYPES.map(({ label, value }) => {
+    const [name = label, note = ""] = label.split(" (");
+    return [value, { name, note: note.replace(CLOSING_BRACKET, "") }];
+  })
+);
+const VOICE_TEXT: Record<string, { name: string; note: string }> = {
+  "first-person": { name: "\u201cI\u201d", note: "First person" },
+  "first-plural": { name: "\u201cwe\u201d", note: "First person plural" },
+  passive: { name: "\u201cthis study\u201d", note: "Passive, the default" },
+};
+
+/** One choice as a row of cards, a radio group underneath. */
+function OptionCards({
+  legend,
+  name,
+  onChange,
+  options,
+  value,
+}: {
+  legend: string;
+  name: string;
+  onChange: (value: string) => void;
+  options: { name: string; note: string; value: string }[];
+  value: string;
+}) {
+  return (
+    <fieldset className="setup__group">
+      <legend className="setup__legend">{legend}</legend>
+      <div className="setup__options">
+        {options.map((o) => (
+          <label className="setup__option" key={o.value}>
+            <input
+              checked={value === o.value}
+              className="setup__option-input"
+              name={name}
+              onChange={() => onChange(o.value)}
+              type="radio"
+              value={o.value}
+            />
+            <span className="setup__option-name">
+              {value === o.value ? <AppIcon icon={Tick02Icon} /> : null}
+              {o.name}
+            </span>
+            {o.note ? (
+              <span className="setup__option-note">{o.note}</span>
+            ) : null}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 export function FormAnswer({ onAnswer }: { onAnswer: Answer }) {
   const [value, setValue] = useState<DraftingAnswer>({
     chapterType: CHAPTER_TYPES[0].value,
@@ -289,38 +292,43 @@ export function FormAnswer({ onAnswer }: { onAnswer: Answer }) {
   });
   return (
     <form
-      className="setup__fieldset"
+      className="setup__drafting"
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
         onAnswer({ ...value, institution: value.institution.trim() });
       }}
     >
-      <Select
-        label="Chapter type"
-        onValueChange={(chapterType) => setValue({ ...value, chapterType })}
-        options={CHAPTER_TYPES.map(({ label, value: v }) => ({
-          label,
+      <OptionCards
+        legend="Chapter type"
+        name="chapterType"
+        onChange={(chapterType) => setValue({ ...value, chapterType })}
+        options={CHAPTER_TYPES.map(({ value: v }) => ({
+          ...(CHAPTER_TEXT[v] ?? { name: v, note: "" }),
           value: v,
         }))}
-        showLabel
         value={value.chapterType}
       />
-      <Select
-        label="Voice"
-        onValueChange={(voice) => setValue({ ...value, voice })}
-        options={VOICES.map(({ label, value: v }) => ({ label, value: v }))}
-        showLabel
+      <OptionCards
+        legend="Voice"
+        name="voice"
+        onChange={(voice) => setValue({ ...value, voice })}
+        options={VOICES.map(({ label, value: v }) => ({
+          ...(VOICE_TEXT[v] ?? { name: label, note: "" }),
+          value: v,
+        }))}
         value={value.voice}
       />
-      <Input
-        label="Institution (optional)"
-        onValueChange={(institution) => setValue({ ...value, institution })}
-        placeholder="e.g. University of Leeds"
-        showLabel
-        value={value.institution}
-        variant="text-field"
-      />
+      <fieldset className="setup__group">
+        <legend className="setup__legend">Institution, if any</legend>
+        <Input
+          label="Institution"
+          onValueChange={(institution) => setValue({ ...value, institution })}
+          placeholder="e.g. University of Leeds"
+          value={value.institution}
+          variant="text-field"
+        />
+      </fieldset>
       <div className="setup__choices">
         <Button type="submit" variant="ghost">
           Save choices

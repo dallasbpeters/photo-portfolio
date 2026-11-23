@@ -42,52 +42,59 @@ export interface Step {
   placeholder?: string;
   skippable?: boolean;
   stage: string;
+  /** Why it's asked: the answer when someone asks the assistant. */
+  why: string;
 }
 
 export const STEPS: readonly Step[] = [
   {
-    ask: "Hi. I'll set up your first project with you, one stage at a time; it takes a few minutes, and you can leave and come back. What's the study called? A trial or project code works well.",
+    ask: "What's the study called? A trial or project code works well.",
     id: "name",
     kind: "text",
     label: "Project name",
     placeholder: "e.g. LMX-402 Phase II",
     stage: "Project",
+    why: "The name is how the project shows in your list and on everything it exports. A trial or study code is usually clearest, and you can rename it later.",
   },
   {
-    ask: "Thanks. What kind of study is {name}?",
+    ask: "What kind of study is {name}?",
     choices: STUDY_TYPES,
     id: "type",
     kind: "choice",
     label: "Study type",
     stage: "Project",
+    why: "The study type decides how I read the results: what counts as the primary end point, and which reporting checklist the draft follows.",
   },
   {
-    ask: "What are you writing from it?",
+    ask: "And what are you writing from it?",
     choices: ["Journal article", "Thesis chapter", "Conference abstract"],
     id: "manuscript",
     kind: "choice",
     label: "Manuscript",
     stage: "Project",
+    why: "The manuscript sets the sections, the length, and how much background I go looking for.",
   },
   {
-    ask: "Now Data Ingestion. Upload the analysed results: tables and figures in Word or RTF, or figure images. I'll read them as they arrive.",
+    ask: "Upload the analysed results: tables and figures in Word or RTF, or figure images. Drop them in, or use the + below. I'll read them as they arrive.",
     fileCategory: "results",
     id: "results",
     kind: "upload",
     label: "Results",
     stage: "Data Ingestion",
+    why: "These are the numbers the manuscript reports. I read every table and figure and note what each one shows, so nothing is written that the data doesn't support.",
   },
   {
-    ask: "And the study protocol or a synopsis of its objectives and design. It tells me what the results are measuring.",
+    ask: "Now the study protocol, or a synopsis of its objectives and design.",
     fileCategory: "context",
     id: "context",
     kind: "upload",
     label: "Study context",
     skippable: true,
     stage: "Data Ingestion",
+    why: "The protocol tells me what the study set out to measure, so I can tell a primary result from an exploratory one and catch numbers that don't match the plan.",
   },
   {
-    ask: "Anything I should know when reading them? Abbreviations, a table to ignore, a population that matters most.",
+    ask: "Anything I should know when reading them? Abbreviations, a table to treat with care, the population that matters most. Type it below, or skip.",
     id: "notes",
     kind: "text",
     label: "Notes for reading",
@@ -96,6 +103,7 @@ export const STEPS: readonly Step[] = [
       "e.g. Treat Table 3 as exploratory; ITT is the primary population.",
     skippable: true,
     stage: "Data Ingestion",
+    why: "Notes change how I read a table: which population is primary, what an abbreviation means, what to treat as exploratory.",
   },
   {
     ask: "From your tables I've drafted these key findings. Approve the ones that are right; rejected ones stay out of the manuscript.",
@@ -103,20 +111,23 @@ export const STEPS: readonly Step[] = [
     kind: "findings",
     label: "Key findings",
     stage: "Results & Findings",
+    why: "Key findings are the claims the draft will make. Approving one means you stand behind it; I won't write a result you've rejected.",
   },
   {
-    ask: "For Evidence Screening, these are the background topics I'd search the literature for. Keep the ones you want.",
+    ask: "These are the background topics I'd search the literature for. Keep the ones you want.",
     id: "topics",
     kind: "topics",
     label: "Background topics",
     stage: "Evidence Screening",
+    why: "Background topics are what I search the literature for, to write the introduction and to set your results against other work in the discussion.",
   },
   {
-    ask: "Last, a few choices for Manuscript Drafting.",
+    ask: "Last, a few choices about the draft itself.",
     id: "drafting",
     kind: "form",
     label: "Drafting",
     stage: "Manuscript Drafting",
+    why: "These set the shape and the voice of the draft. You can change them later, in Manuscript Drafting.",
   },
 ];
 

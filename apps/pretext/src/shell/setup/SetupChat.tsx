@@ -5,17 +5,18 @@ import {
   type ToolUIPart,
   type UIMessage,
 } from "ai";
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { Button } from "../../kit/Button";
 import { useProjects } from "../../navigation";
 import { nameProblem } from "../ProjectDialogs";
 import {
   ChoiceAnswer,
   FindingsAnswer,
   FormAnswer,
-  TextAnswer,
   TopicsAnswer,
   UploadAnswer,
 } from "./SetupAnswers";
+import { SetupComposer } from "./SetupComposer";
 import { scriptedTransport } from "./scriptedTransport";
 import { answersFrom, KICKOFF, settled, stepOf } from "./setupMessages";
 import {
@@ -34,7 +35,6 @@ function AnswerFor({
   onAnswer: (value: unknown) => void;
   step: Step;
 }) {
-  const { projects } = useProjects();
   switch (step.kind) {
     case "choice":
       return <ChoiceAnswer onAnswer={onAnswer} step={step} />;
@@ -47,17 +47,14 @@ function AnswerFor({
     case "form":
       return <FormAnswer onAnswer={onAnswer} />;
     default:
-      return (
-        <TextAnswer
-          check={
-            step.id === "name"
-              ? (value) => nameProblem(projects, value)
-              : undefined
-          }
-          onAnswer={onAnswer}
-          step={step}
-        />
-      );
+      // Written answers go in the chat bar; only a Skip is offered here.
+      return step.skippable ? (
+        <div className="setup__choices">
+          <Button onClick={() => onAnswer(null)} variant="ghost">
+            Skip for now
+          </Button>
+        </div>
+      ) : null;
   }
 }
 
@@ -76,13 +73,26 @@ function lines(messages: readonly UIMessage[], answers: Answers) {
   const out: ReactNode[] = [];
   let stage: string | undefined;
   for (const message of messages) {
-    if (message.role !== "assistant") {
+    if (message.role === "user") {
+      const text = message.parts
+        .flatMap((p) => (p.type === "text" ? [p.text] : []))
+        .join(" ");
+      if (text && text !== KICKOFF) {
+        out.push(
+          <li className="setup__message setup__message--you" key={message.id}>
+            {text}
+          </li>
+        );
+      }
       continue;
     }
     message.parts.forEach((part, i) => {
       const key = `${message.id}-${i}`;
       if (part.type === "text") {
-        const step = stepFor(message.parts, i, answers);
+        // A paragraph followed by another is about what came before (a word
+        // on the last answer): the stage heading waits for the question.
+        const before = message.parts[i + 1]?.type === "text";
+        const step = before ? undefined : stepFor(message.parts, i, answers);
         if (step && step.stage !== stage) {
           ({ stage } = step);
           out.push(
@@ -130,7 +140,7 @@ const openCall = (messages: readonly UIMessage[]) => {
  * setup store as it settles, so it resumes on any page.
  */
 export function SetupChat() {
-  const { accountId } = useProjects();
+  const { accountId, projects } = useProjects();
   const stored = useSetup();
   const { addToolOutput, messages, sendMessage, setMessages, status, stop } =
     useChat({
@@ -191,9 +201,34 @@ export function SetupChat() {
     status === "ready" ? openCall(messages) : undefined;
   const step = open ? stepOf(open) : undefined;
   const lastPart = messages.at(-1)?.parts.at(-1);
-  const typing =
-    status === "submitted" ||
-    (status === "streaming" && lastPart?.type !== "text");
+  // Dots while the assistant thinks, including between its paragraphs.
+  const writing = lastPart?.type === "text" && lastPart.state === "streaming";
+  const typing = status === "submitted" || (status === "streaming" && !writing);
+  const [error, setError] = useState<string | null>(null);
+  const answerWith = (output: unknown) => {
+    if (!open) {
+      return;
+    }
+    setError(null);
+    addToolOutput({
+      output,
+      tool: open.type.slice("tool-".length),
+      toolCallId: open.toolCallId,
+    });
+  };
+  // Typed text answers a written question, or goes to the assistant.
+  const send = (text: string) => {
+    if (step?.kind === "text") {
+      const problem = step.id === "name" ? nameProblem(projects, text) : null;
+      setError(problem);
+      if (!problem) {
+        answerWith(text);
+      }
+      return;
+    }
+    setError(null);
+    sendMessage({ text });
+  };
 
   return (
     <div className="setup__chat">
@@ -210,21 +245,17 @@ export function SetupChat() {
           </li>
         ) : null}
       </ol>
-      {open && step ? (
+      {open && step && !(step.kind === "text" && !step.skippable) ? (
         <div className="setup__answer">
-          <AnswerFor
-            key={open.toolCallId}
-            onAnswer={(output) =>
-              addToolOutput({
-                output,
-                tool: open.type.slice("tool-".length),
-                toolCallId: open.toolCallId,
-              })
-            }
-            step={step}
-          />
+          <AnswerFor key={open.toolCallId} onAnswer={answerWith} step={step} />
         </div>
       ) : null}
+      <SetupComposer
+        busy={status !== "ready"}
+        error={error}
+        onSend={send}
+        step={step}
+      />
     </div>
   );
 }
