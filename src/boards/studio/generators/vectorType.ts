@@ -1,4 +1,6 @@
 import type { Font } from "opentype.js";
+import { parseFontRef } from "../../../../config/fontRef";
+import { apiBase, jsonHeaders } from "../../../services/portfolioService";
 import { OUTLINE_FONTS } from "./outlineFonts";
 
 /**
@@ -82,3 +84,60 @@ export const textPath = (font: Font, text: string, size: number): string =>
 /** How wide a run of text sets at a size. */
 export const textWidth = (font: Font, text: string, size: number): number =>
   font.getAdvanceWidth(text, size);
+
+const failed = new Set<string>();
+
+/** A face's file from the site's outline service (as the editor's text uses). */
+const loadRemote = async (key: string, ref: string, weight: number) => {
+  loading.add(key);
+  try {
+    const query = new URLSearchParams({
+      italic: "0",
+      outlineFont: ref,
+      weight: String(weight),
+    });
+    const res = await fetch(`${apiBase()}/api/brand-kits?${query}`, {
+      headers: jsonHeaders(),
+    });
+    const type = res.headers.get("content-type") ?? "";
+    if (!res.ok || type.includes("text/html") || type.includes("json")) {
+      throw new Error(`No outline file for ${ref}`);
+    }
+    const { parse } = await import("opentype.js");
+    loaded.set(key, parse(await res.arrayBuffer()));
+    document.fonts.dispatchEvent(new Event("loadingdone"));
+  } catch {
+    // Remembered, so a face that can't be outlined (an Adobe one, whose
+    // licence forbids reading the file) isn't asked for again and again.
+    failed.add(key);
+  } finally {
+    loading.delete(key);
+  }
+};
+
+/**
+ * Any face the site's picker offers, as outlines: one of the bundled faces
+ * by name, or a font ref (brand, Google, Fontshare) read through the outline
+ * service. Null while it loads; the stand-in when it can't be outlined.
+ */
+export const outlineFontFor = (value: string, weight: number): Font | null => {
+  if (value in OUTLINE_FONTS || !parseFontRef(value)) {
+    return fontFor(value in OUTLINE_FONTS ? value : "DM Sans", weight);
+  }
+  const key = `${value}|${weight}`;
+  const font = loaded.get(key);
+  if (font) {
+    return font;
+  }
+  if (failed.has(key)) {
+    return fontFor("DM Sans", weight);
+  }
+  if (!loading.has(key)) {
+    void loadRemote(key, value, weight);
+  }
+  return null;
+};
+
+/** Whether a face couldn't be outlined, and the stand-in is drawn instead. */
+export const outlineFontFailed = (value: string, weight: number) =>
+  failed.has(`${value}|${weight}`);

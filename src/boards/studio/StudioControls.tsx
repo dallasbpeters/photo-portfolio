@@ -6,6 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { BoardFontPicker } from "../BoardFontPicker";
 import { ColorWell } from "../ColorWell";
 import { ColorsField } from "./ColorsField";
 import { colorsOf } from "./chosenColors";
@@ -14,6 +15,32 @@ import { type FromFrame, ImagePick } from "./ImagePick";
 import { LettersField } from "./LettersField";
 import { newSeed } from "./rng";
 import type { StudioParam, StudioValues } from "./types";
+
+/**
+ * A typeface from the site's picker: brand faces, Google Fonts, Fontshare.
+ * "Board default" there means the setting's own default here.
+ */
+function FontField({
+  fallback,
+  label,
+  onChange,
+  value,
+}: {
+  fallback: string;
+  label: string;
+  onChange: (ref: string) => void;
+  value: unknown;
+}) {
+  return (
+    <div className="studio__field">
+      <span>{label}</span>
+      <BoardFontPicker
+        onChange={(ref) => onChange(ref ?? fallback)}
+        value={typeof value === "string" && value ? value : null}
+      />
+    </div>
+  );
+}
 
 /** One control per setting, drawn from the tool's schema. */
 export function StudioControls({
@@ -125,6 +152,16 @@ export function StudioControls({
             );
           case "tiles":
             return null;
+          case "font":
+            return (
+              <FontField
+                fallback={p.default}
+                key={p.key}
+                label={p.label}
+                onChange={(ref) => onChange(p.key, ref)}
+                value={v}
+              />
+            );
           case "text":
             return (
               // biome-ignore lint/a11y/noLabelWithoutControl: the control is inside, a field or a text box

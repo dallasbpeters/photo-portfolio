@@ -1,7 +1,6 @@
 import type { StudioParam, StudioValues } from "../types";
 import { numOr } from "./cellField";
 import { colourParams, groundParams, isOneOf } from "./patternCommon";
-import { OUTLINE_FAMILIES } from "./vectorType";
 
 /**
  * The Shapes tool's settings, grouped as the panel lists them: the shape,
@@ -74,8 +73,7 @@ export const SHAPES_PARAMS: StudioParam[] = [
     default: "DM Sans",
     key: "font",
     label: "Font",
-    options: OUTLINE_FAMILIES.map((f) => ({ label: f, value: f })),
-    type: "select",
+    type: "font",
     when: isShape("text"),
   },
   {

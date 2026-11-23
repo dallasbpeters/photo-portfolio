@@ -42,6 +42,11 @@ export type StudioParam = (
   | { key: string; label: string; of: string; type: "letters" }
   | { key: string; label: string; type: "image" }
   /**
+   * A typeface from the site's picker (BoardFontPicker): a brand face, any
+   * Google Fonts or Fontshare family, stored as a font ref (config/fontRef).
+   */
+  | { default: string; key: string; label: string; type: "font" }
+  /**
    * The colours a tool draws with, picked one by one. Stored comma-joined;
    * empty means the brand's first `count`. Replaces the palette the tool sees.
    */

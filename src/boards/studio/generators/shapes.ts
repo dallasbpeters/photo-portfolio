@@ -5,7 +5,7 @@ import { faded } from "./mosaicFeather";
 import { groundOf, pt } from "./patternCommon";
 import { drawPrims, type Prim, primsDoc } from "./prims";
 import { SHAPES_BG, SHAPES_LOOKS, SHAPES_PARAMS } from "./shapesParams";
-import { fontFor, textWidth } from "./vectorType";
+import { outlineFontFor, textWidth } from "./vectorType";
 
 /**
  * Shapes: one shape, repeated along a path — a spiral, a ring, a line, a
@@ -218,7 +218,7 @@ const textOf = (v: StudioValues) => {
  * has loaded; the preview redraws when it arrives.
  */
 const textUnits = (v: StudioValues): ((index: number) => string) | null => {
-  const font = fontFor(
+  const font = outlineFontFor(
     String(v.font || "DM Sans"),
     Number(v.fontWeight) || 800
   );
