@@ -43,17 +43,6 @@
   border-block-end: 1px solid var(--color-border);
 }
 
-/* Below the toolbar now, the instructions measure their own width for the
-   one-column tips layout. */
-.study__instructions {
-  flex: none;
-  container: study-top / inline-size;
-}
-
-.study[data-contracted] .study__instructions {
-  display: none;
-}
-
 .study__body {
   display: grid;
   flex: 1 1 auto;
@@ -118,41 +107,11 @@
   }
 }
 
-/* The manual link sits at the right of the Instructions strip, clear of the chevron. */
-.study__instructions .accordion__extra {
-  justify-self: end;
-  margin-inline-end: 2.5rem;
-}
-
-.study__manual-link {
-  display: inline-flex;
-  gap: 0.375rem;
-  align-items: center;
-}
-
-.study__instructions .stage-guidance {
-  padding-block-start: 0.75rem;
-}
-
 /* Room for the half of each panel's collapse button that sits over the gap. */
 @media (min-width: 761px) {
   .study__body {
     column-gap: calc(var(--study-gutter) + 0.75rem);
   }
-}
-
-/* Closed, the Instructions strip says what opening it shows. */
-.study__instructions-hint {
-  margin-inline-start: 0.5rem;
-  font-style: italic;
-  font-weight: 400;
-  color: var(--muted);
-}
-
-.study__instructions
-  .accordion__trigger[aria-expanded="true"]
-  .study__instructions-hint {
-  display: none;
 }
 
 /* Evidence Screening's category tabs scroll sideways rather than wrap. */

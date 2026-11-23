@@ -1,8 +1,4 @@
-import BookOpen01Icon from "@hugeicons-pro/core-stroke-sharp/BookOpen01Icon";
-import InfoIcon from "@hugeicons-pro/core-stroke-sharp/InfoIcon";
 import { useEffect, useRef, useState } from "react";
-import { Accordion } from "./kit/Accordion";
-import { Link } from "./kit/Link";
 import { Tabs } from "./kit/Tabs";
 import { stages } from "./navigation";
 import { ResearchStage } from "./ResearchStage";
@@ -13,19 +9,13 @@ import {
 } from "./stages/DraftingPanels";
 import { EvidencePanel, evidenceFindings } from "./stages/EvidenceFindings";
 import type { ReviewItem } from "./stages/FullTextLibrary";
-import { Glyph } from "./stages/Glyph";
 import { PaperToolbar } from "./stages/PaperToolbar";
 import { ResultsStage } from "./stages/ResultsStage";
 import { ScreeningProgressPanel } from "./stages/ScreeningProgressPanel";
 import { ScreeningStage } from "./stages/ScreeningStage";
 import { StageStepper, useFoldedStages } from "./stages/StageStepper";
+import { StageSteps } from "./stages/StageSteps";
 import { StudyLeftPanel, StudyRightPanel } from "./stages/StudyPanels";
-import {
-  hasGuidance,
-  STAGE_TIPS,
-  StageGuidance,
-  StudyTips,
-} from "./stages/StudyTips";
 import { useStudy } from "./stages/useStudy";
 import "./stages/Study.css";
 
@@ -33,15 +23,6 @@ const NARROW = "(max-width: 760px)";
 /** Scroll past this and the strip contracts; back above the lower mark, it opens. */
 const CONTRACT_AT = 80;
 const EXPAND_AT = 8;
-
-/** What to do on each stage, in the order of `stages`. */
-const INSTRUCTIONS = [
-  "Upload the Study Results and the Study Context: both are required. The SAP and supplemental files are optional but sharpen the extraction.",
-  "Check every parsed result against the source tables, resolve the parsing issues, and mark the rest reviewed.",
-  "Search the literature for each key finding, then shortlist or exclude each paper.",
-  "Read each shortlisted paper, link the passages that support or contradict a key finding, and draft how your results compare.",
-  "Draft each manuscript section, then submit the manuscript for co-author review.",
-];
 
 function isNarrow() {
   try {
@@ -112,61 +93,6 @@ function useSidePanelHeight(root: React.RefObject<HTMLDivElement | null>) {
     measure();
     return () => cancelAnimationFrame(frame);
   }, [root]);
-}
-
-/** "Instructions", and while closed a hint at what opening it shows. */
-function InstructionsTitle({ stage }: { stage: number }) {
-  return (
-    <>
-      Instructions
-      <span className="study__instructions-hint">
-        — tips for {stages[stage][0]}, click to expand
-      </span>
-    </>
-  );
-}
-
-function StageInstructions({ stage }: { stage: number }) {
-  const [, , slug] = stages[stage];
-  // Every stage takes its Tips and Watch out from the user manual.
-  if (hasGuidance(slug)) {
-    return (
-      <Accordion
-        className="study__instructions"
-        defaultValue={[]}
-        items={[
-          {
-            details: <StageGuidance chapterId={slug} />,
-            leadingIcon: <Glyph icon={InfoIcon} />,
-            summary: (
-              <Link className="study__manual-link" href={`#/help/${slug}`}>
-                <Glyph icon={BookOpen01Icon} />
-                Read more in the user manual
-              </Link>
-            ),
-            title: <InstructionsTitle stage={stage} />,
-            value: "instructions",
-          },
-        ]}
-      />
-    );
-  }
-  const tips = STAGE_TIPS[stage];
-  return (
-    <Accordion
-      className="study__instructions"
-      defaultValue={tips ? [] : ["instructions"]}
-      items={[
-        {
-          details: tips ? <StudyTips tips={tips} /> : INSTRUCTIONS[stage],
-          leadingIcon: <Glyph icon={InfoIcon} />,
-          summary: undefined,
-          title: <InstructionsTitle stage={stage} />,
-          value: "instructions",
-        },
-      ]}
-    />
-  );
 }
 
 type StudyApi = ReturnType<typeof useStudy>;
@@ -352,8 +278,12 @@ export function Study({ project, stage }: { project: string; stage: number }) {
           stage={stage}
           state={state}
         />
+        <StageSteps
+          chapterId={stages[stage][2]}
+          contracted={contracted}
+          key={stage}
+        />
       </div>
-      <StageInstructions key={stage} stage={stage} />
       {stage === 2 && groups.length > 1 ? (
         <Tabs
           aria-label="Result categories"
