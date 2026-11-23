@@ -42,9 +42,7 @@
     "groups": [
       {
         "group": "Overview",
-        "pages": [
-          "components/index"
-        ]
+        "pages": ["components/index"]
       },
       {
         "group": "Brands",
@@ -57,14 +55,7 @@
     ]
   },
   "contextual": {
-    "options": [
-      "copy",
-      "assistant",
-      "view",
-      "chatgpt",
-      "claude",
-      "mcp"
-    ],
+    "options": ["copy", "assistant", "view", "chatgpt", "claude", "mcp"],
     "display": "header"
   }
 }

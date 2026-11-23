@@ -1437,10 +1437,10 @@
 .bk-pretext {
 .tag-needs-full-text {
   --tag-needs-full-text-background: #0300641f;
-  --tag-needs-full-text-color: var(--kit-18u0jwu, #020402);
+  --tag-needs-full-text-color: var(--kit-hnp52d, #08009d);
   --tag-needs-full-text-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --tag-needs-full-text-font-size: 11px;
-  --tag-needs-full-text-font-weight: 400;
+  --tag-needs-full-text-font-weight: 600;
   --tag-needs-full-text-line-height: 1.25;
   --tag-needs-full-text-padding: 2px 6px;
   --tag-needs-full-text-radius: 4px;
@@ -1477,7 +1477,7 @@
 }
 .bk-pretext {
 .tag-ready-to-review {
-  --tag-ready-to-review-background: #00673321;
+  --tag-ready-to-review-background: #3fa73254;
   --tag-ready-to-review-color: var(--kit-18u0jwu, #020402);
   --tag-ready-to-review-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --tag-ready-to-review-font-size: 11px;
@@ -1559,7 +1559,7 @@
 }
 .bk-pretext {
 .tag-reviewed {
-  --tag-reviewed-background: #00673326;
+  --tag-reviewed-background: #3fa73254;
   --tag-reviewed-color: var(--kit-18u0jwu, #020402);
   --tag-reviewed-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --tag-reviewed-font-size: 11px;
@@ -1848,7 +1848,7 @@
 }
 .bk-pretext {
 .tag-mark-reviewed {
-  --tag-mark-reviewed-background: #34db7b4d;
+  --tag-mark-reviewed-background: #3b8d3e4d;
   --tag-mark-reviewed-color: #015127;
   --tag-mark-reviewed-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --tag-mark-reviewed-font-size: 11px;
@@ -3123,7 +3123,7 @@
 .table-primary tbody > tr:nth-child(2) > td:nth-child(2) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: var(--kit-13autsx, #636861); border: 0px solid transparent; border-radius: 4px; color: var(--kit-xoaop8, #faf8f5); font-size: 11px; font-weight: 600; line-height: 1; padding-block: 4px; padding-inline: 10px; }
 .table-primary tbody > tr:nth-child(1) > td:nth-child(3) { --table-primary-tint: var(--kit-18u0jwu, #020402); }
 .table-primary tbody > tr:nth-child(1) > td:nth-child(3) .table-primary__item-label svg { width: 16px; height: 16px; color: var(--kit-uv4dhm, #006733); }
-.table-primary tbody > tr:nth-child(1) > td:nth-child(3) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: #00673321; border: 1px solid transparent; border-radius: 4px; color: var(--kit-18u0jwu, #020402); font-size: 11px; font-weight: 600; line-height: 1.25; padding-block: 2px; padding-inline: 6px; }
+.table-primary tbody > tr:nth-child(1) > td:nth-child(3) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: #3fa73254; border: 1px solid transparent; border-radius: 4px; color: var(--kit-18u0jwu, #020402); font-size: 11px; font-weight: 600; line-height: 1.25; padding-block: 2px; padding-inline: 6px; }
 .table-primary tbody > tr:nth-child(2) > td:nth-child(3) { --table-primary-tint: var(--kit-hnp52d, #08009d); }
 .table-primary tbody > tr:nth-child(2) > td:nth-child(3) .table-primary__item-label svg { width: 16px; height: 16px; color: var(--kit-hnp52d, #08009d); }
 .table-primary tbody > tr:nth-child(2) > td:nth-child(3) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: #03006414; border: 1px solid transparent; border-radius: 4px; color: var(--kit-hnp52d, #08009d); font-size: 11px; font-weight: 600; line-height: 1.25; padding-block: 2px; padding-inline: 6px; }
@@ -3735,7 +3735,7 @@
 .panel-workspace-panel__body-5__lead { flex: 1 1 8rem; min-width: 0; }
 
 .panel-workspace-panel__body-5__item-1 {
-  --panel-workspace-panel__body-5__item-1-background: #00673321;
+  --panel-workspace-panel__body-5__item-1-background: #3fa73254;
   --panel-workspace-panel__body-5__item-1-color: var(--kit-18u0jwu, #020402);
   --panel-workspace-panel__body-5__item-1-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --panel-workspace-panel__body-5__item-1-font-size: 11px;
@@ -7090,10 +7090,10 @@
 .bk-viaskai {
 .tag-needs-full-text {
   --tag-needs-full-text-background: #0300641f;
-  --tag-needs-full-text-color: var(--kit-18u0jwu, #020402);
+  --tag-needs-full-text-color: var(--kit-hnp52d, #08009d);
   --tag-needs-full-text-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
   --tag-needs-full-text-font-size: 11px;
-  --tag-needs-full-text-font-weight: 400;
+  --tag-needs-full-text-font-weight: 600;
   --tag-needs-full-text-line-height: 1.25;
   --tag-needs-full-text-padding: 2px 6px;
   --tag-needs-full-text-radius: 4px;
@@ -7130,7 +7130,7 @@
 }
 .bk-viaskai {
 .tag-ready-to-review {
-  --tag-ready-to-review-background: #00673321;
+  --tag-ready-to-review-background: #3fa73254;
   --tag-ready-to-review-color: var(--kit-18u0jwu, #020402);
   --tag-ready-to-review-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
   --tag-ready-to-review-font-size: 11px;
@@ -7212,7 +7212,7 @@
 }
 .bk-viaskai {
 .tag-reviewed {
-  --tag-reviewed-background: #00673326;
+  --tag-reviewed-background: #3fa73254;
   --tag-reviewed-color: var(--kit-18u0jwu, #020402);
   --tag-reviewed-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
   --tag-reviewed-font-size: 11px;
@@ -7501,7 +7501,7 @@
 }
 .bk-viaskai {
 .tag-mark-reviewed {
-  --tag-mark-reviewed-background: #34db7b4d;
+  --tag-mark-reviewed-background: #3b8d3e4d;
   --tag-mark-reviewed-color: #015127;
   --tag-mark-reviewed-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
   --tag-mark-reviewed-font-size: 11px;
@@ -8776,7 +8776,7 @@
 .table-primary tbody > tr:nth-child(2) > td:nth-child(2) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: var(--kit-13autsx, #636861); border: 0px solid transparent; border-radius: 4px; color: var(--kit-xoaop8, #faf8f5); font-size: 11px; font-weight: 600; line-height: 1; padding-block: 4px; padding-inline: 10px; }
 .table-primary tbody > tr:nth-child(1) > td:nth-child(3) { --table-primary-tint: var(--kit-18u0jwu, #020402); }
 .table-primary tbody > tr:nth-child(1) > td:nth-child(3) .table-primary__item-label svg { width: 16px; height: 16px; color: var(--kit-uv4dhm, #006733); }
-.table-primary tbody > tr:nth-child(1) > td:nth-child(3) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: #00673321; border: 1px solid transparent; border-radius: 4px; color: var(--kit-18u0jwu, #020402); font-size: 11px; font-weight: 600; line-height: 1.25; padding-block: 2px; padding-inline: 6px; }
+.table-primary tbody > tr:nth-child(1) > td:nth-child(3) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: #3fa73254; border: 1px solid transparent; border-radius: 4px; color: var(--kit-18u0jwu, #020402); font-size: 11px; font-weight: 600; line-height: 1.25; padding-block: 2px; padding-inline: 6px; }
 .table-primary tbody > tr:nth-child(2) > td:nth-child(3) { --table-primary-tint: var(--kit-hnp52d, #08009d); }
 .table-primary tbody > tr:nth-child(2) > td:nth-child(3) .table-primary__item-label svg { width: 16px; height: 16px; color: var(--kit-hnp52d, #08009d); }
 .table-primary tbody > tr:nth-child(2) > td:nth-child(3) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: #03006414; border: 1px solid transparent; border-radius: 4px; color: var(--kit-hnp52d, #08009d); font-size: 11px; font-weight: 600; line-height: 1.25; padding-block: 2px; padding-inline: 6px; }
@@ -9388,7 +9388,7 @@
 .panel-workspace-panel__body-5__lead { flex: 1 1 8rem; min-width: 0; }
 
 .panel-workspace-panel__body-5__item-1 {
-  --panel-workspace-panel__body-5__item-1-background: #00673321;
+  --panel-workspace-panel__body-5__item-1-background: #3fa73254;
   --panel-workspace-panel__body-5__item-1-color: var(--kit-18u0jwu, #020402);
   --panel-workspace-panel__body-5__item-1-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
   --panel-workspace-panel__body-5__item-1-font-size: 11px;

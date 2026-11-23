@@ -62,9 +62,7 @@
         "groups": [
           {
             "group": "Overview",
-            "pages": [
-              "components/index"
-            ]
+            "pages": ["components/index"]
           },
           {
             "group": "Brands",
