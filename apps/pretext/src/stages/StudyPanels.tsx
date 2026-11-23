@@ -89,8 +89,9 @@ function ExtractedContent({
     <>
       <ul className="extracted-content-list">
         {rows.map((row, i) => (
-          <li data-current={viewing === row.id ? "" : undefined} key={row.id}>
+          <li data-result-id={row.id} key={row.id}>
             <ListItem
+              current={Boolean(onView) && viewing === row.id}
               divider={false}
               icon={
                 <Glyph

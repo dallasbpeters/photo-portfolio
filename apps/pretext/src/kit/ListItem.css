@@ -29,6 +29,7 @@
 }
 
 .list-item__label {
+  position: relative;
   display: inline-flex;
   flex-shrink: 0;
   gap: 6px;
@@ -47,8 +48,25 @@
   border-radius: 0;
 }
 
-.list-item__label:hover {
-  border-color: currentColor;
+/* The target reaches 40px tall without moving the rows apart. */
+button.list-item__label::before {
+  position: absolute;
+  inset: -12px -4px;
+  content: "";
+}
+
+button.list-item__label:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--color-muted-ink);
+  text-underline-offset: 3px;
+}
+
+/* The item open now: ink, underlined in ink. */
+button.list-item__label[aria-current="true"] {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+  text-underline-offset: 3px;
 }
 
 .list-item__label:focus-visible {

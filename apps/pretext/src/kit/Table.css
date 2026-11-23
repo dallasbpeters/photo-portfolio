@@ -59,6 +59,7 @@
      (a cell's height is its minimum). */
   height: 3.625rem;
   padding: 8px 12px;
+  font-variant-numeric: tabular-nums;
   vertical-align: middle;
   text-align: start;
   border-bottom: var(--table-rule);

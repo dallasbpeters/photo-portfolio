@@ -59,6 +59,7 @@
   gap: 1rem;
   align-items: center;
   padding-block: 0.4rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .result-figure meter {

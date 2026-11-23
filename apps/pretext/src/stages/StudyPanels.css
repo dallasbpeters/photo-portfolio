@@ -119,11 +119,3 @@
 .study-panel .button {
   --button-line-height: 1.25;
 }
-
-/* The table or figure open in the page: its name reads in full weight,
-   with an underline, so the list shows where you are. */
-.extracted-content-list > li[data-current] .list-item__label {
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}

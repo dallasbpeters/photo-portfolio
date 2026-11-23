@@ -8,6 +8,8 @@ export interface ListItemProps {
   /** Supporting text under the label. */
   children?: ReactNode;
   className?: string;
+  /** Marks the item that is open now (aria-current). */
+  current?: boolean;
   /** Render the closing rule after the item. */
   divider?: boolean;
   /** Replaces the default table icon; pass null for none. */
@@ -43,6 +45,7 @@ function TableIcon() {
 export function ListItem({
   children,
   className,
+  current = false,
   divider = true,
   icon = <TableIcon />,
   label,
@@ -65,7 +68,12 @@ export function ListItem({
   return (
     <div className={classes.filter(Boolean).join(" ")}>
       {onSelect ? (
-        <button className="list-item__label" onClick={onSelect} type="button">
+        <button
+          aria-current={current ? "true" : undefined}
+          className="list-item__label"
+          onClick={onSelect}
+          type="button"
+        >
           {labelContent}
         </button>
       ) : (

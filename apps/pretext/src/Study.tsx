@@ -376,6 +376,18 @@ export function Study({ project, stage }: { project: string; stage: number }) {
       setViewing(null);
     }
   }, [stage]);
+  /** Back to the steps; focus returns to the item that opened the view. */
+  const closeResult = () => {
+    const id = viewing;
+    setViewing(null);
+    requestAnimationFrame(() => {
+      document
+        .querySelector<HTMLElement>(
+          `[data-result-id="${id}"] .list-item__label`
+        )
+        ?.focus();
+    });
+  };
   const viewResult = (id: string) => {
     setViewing(id);
     window.scrollTo({ top: 0 });
@@ -494,7 +506,7 @@ export function Study({ project, stage }: { project: string; stage: number }) {
             {viewing ? (
               <IngestionResultView
                 id={viewing}
-                onBack={() => setViewing(null)}
+                onBack={closeResult}
                 project={project}
                 state={state}
               />

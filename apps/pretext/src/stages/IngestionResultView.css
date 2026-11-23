@@ -18,3 +18,12 @@
   display: flex;
   justify-content: flex-end;
 }
+
+.result-view__head h1 {
+  text-wrap: balance;
+}
+
+/* Focus lands here on open; only a keyboard user needs the ring. */
+.result-view__head:focus:not(:focus-visible) {
+  outline: none;
+}
