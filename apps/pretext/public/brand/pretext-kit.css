@@ -58,7 +58,7 @@
   --button-font-size: 13px;
   --button-font-weight: 500;
   --button-line-height: 1;
-  --button-padding: 12px 16px;
+  --button-padding: 8px 12px;
   --button-radius: 8px;
   --button-border: 1px solid var(--color-primary);
   --button-border-top-width: 1px;
@@ -80,7 +80,7 @@
   --button-font-size: 13px;
   --button-font-weight: 500;
   --button-line-height: 1;
-  --button-padding: 12px 16px;
+  --button-padding: 8px 12px;
   --button-radius: 8px;
   --button-border: 1px solid var(--color-primary);
   --button-border-top-width: 1px;
@@ -103,7 +103,7 @@
   --button-font-size: 13px;
   --button-font-weight: 500;
   --button-line-height: 1.25;
-  --button-padding: 12px 16px;
+  --button-padding: 8px 12px;
   --button-radius: 8px;
   --button-border: 1px solid var(--color-border);
   --button-border-top-width: 1px;
@@ -124,7 +124,7 @@
   --button-font-size: 13px;
   --button-font-weight: 500;
   --button-line-height: 1.25;
-  --button-padding: 12px 16px;
+  --button-padding: 8px 12px;
   --button-radius: 8px;
   --button-border: 1px solid var(--color-border);
   --button-border-top-width: 1px;
@@ -146,7 +146,7 @@
   --button-font-size: 13px;
   --button-font-weight: 500;
   --button-line-height: 1.25;
-  --button-padding: 12px 16px;
+  --button-padding: 8px 12px;
   --button-radius: 8px;
   --button-border: 0 solid var(--color-mint);
   --button-border-top-width: 0;
@@ -188,7 +188,7 @@
   --button-font-size: 13px;
   --button-font-weight: 500;
   --button-line-height: 1.25;
-  --button-padding: 12px 16px;
+  --button-padding: 8px 12px;
   --button-radius: 6px;
   --button-border: none;
   --button-border-top-width: 1px;
@@ -208,7 +208,7 @@
   --button-font-size: 13px;
   --button-font-weight: 500;
   --button-line-height: 1.25;
-  --button-padding: 12px 16px;
+  --button-padding: 8px 12px;
   --button-radius: 8px;
   --button-border: 1px solid var(--color-error);
   --button-border-top-width: 1px;
@@ -250,7 +250,7 @@
   --button-font-size: 13px;
   --button-font-weight: 500;
   --button-line-height: 1;
-  --button-padding: 12px 16px;
+  --button-padding: 8px 12px;
   --button-radius: 8px;
   --button-border: 1px solid var(--color-green);
   --button-border-top-width: 1px;
