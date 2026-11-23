@@ -1,0 +1,33 @@
+/* Theme colour swatches on the kit page: a chip, then what it is for. */
+.color-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 1rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.color-gallery__item {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.color-gallery__chip {
+  display: block;
+  height: 4rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+}
+
+.color-gallery__text {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.color-gallery__value {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted-ink);
+  overflow-wrap: anywhere;
+}

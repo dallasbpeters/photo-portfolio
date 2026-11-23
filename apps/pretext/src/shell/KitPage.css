@@ -72,3 +72,8 @@
   padding: 3px;
   overflow-x: auto;
 }
+
+/* The card a component sits on: as wide as the column, no wider. */
+.kit-page__card {
+  min-width: 0;
+}

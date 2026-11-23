@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import { useState } from "react";
+import { Card } from "../kit/Card";
 import { Input } from "../kit/Input";
 import { Link } from "../kit/Link";
 import { Text } from "../kit/Text";
@@ -11,6 +12,7 @@ import { ButtonGallery } from "./ButtonGallery";
 import { ButtonGroupGallery } from "./ButtonGroupGallery";
 import { CardGallery } from "./CardGallery";
 import { CheckboxGallery } from "./CheckboxGallery";
+import { ColorGallery } from "./ColorGallery";
 import { DialogGallery } from "./DialogGallery";
 import { DividerGallery } from "./DividerGallery";
 import { IconGallery } from "./IconGallery";
@@ -35,12 +37,13 @@ import { UploadGallery } from "./UploadGallery";
 
 interface KitSection {
   Gallery: ComponentType;
-  group: "Actions" | "Forms" | "Status" | "Surfaces" | "Type";
+  group: "Theme" | "Actions" | "Forms" | "Status" | "Surfaces" | "Type";
   name: string;
 }
 
 /** Every gallery in src/gallery, grouped the way the brand-kit doc reads. */
 export const KIT_SECTIONS: KitSection[] = [
+  { Gallery: ColorGallery, group: "Theme", name: "Colours" },
   { Gallery: ButtonGallery, group: "Actions", name: "Button" },
   { Gallery: ButtonGroupGallery, group: "Actions", name: "Button Group" },
   { Gallery: LinkGallery, group: "Actions", name: "Link" },
@@ -140,9 +143,13 @@ export function KitPage() {
               <Text id={`${slug(name)}-title`} variant="h2">
                 {name}
               </Text>
-              <div className="kit-page__gallery">
-                <Gallery />
-              </div>
+              {/* Each component on its own card, so its edges and the ground
+                  it sits on read the same for every one. */}
+              <Card className="kit-page__card">
+                <div className="kit-page__gallery">
+                  <Gallery />
+                </div>
+              </Card>
             </section>
           ))}
         </div>
