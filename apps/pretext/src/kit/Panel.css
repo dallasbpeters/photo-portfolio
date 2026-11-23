@@ -13,7 +13,7 @@
   --panel-border: 1px solid var(--color-border);
   --panel-shadow: 0 0 0 2px color-mix(in oklch, oklch(0% 0 0) 8%, transparent);
   --panel-header-font-weight: 600;
-  --panel-header-padding: 16px 24px;
+  --panel-header-padding: 24px;
   --panel-header-align: center;
   --panel-body-padding: 24px 24px;
   --panel-footer-padding: 20px 24px;
@@ -47,7 +47,7 @@
 .panel--workspace {
   --panel-padding: 0 0;
   --panel-border: 1px solid var(--color-border);
-  --panel-header-padding: 12px 24px;
+  --panel-header-padding: 24px 16px 8px 24px;
   --panel-header-align: flex-start;
   --panel-body-padding: 0 24px;
   --panel-footer-padding: 16px 24px;
@@ -310,7 +310,7 @@
 
   /* Keep content clear of the half of the button that sits over the panel. */
   .panel[data-toggle-side="right"]:has(.panel__toggle[data-panel-open])
-  .panel__surface {
+    .panel__surface {
     padding-inline-end: 0.625rem;
   }
 

@@ -16,8 +16,8 @@
 .result-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: center;
+  gap: 0.45rem;
+  align-items: start;
 }
 
 /* Actions sit at the right edge, where the eye ends up moving forward;
@@ -160,7 +160,7 @@
 .result-article__header {
   display: flex;
   gap: 0.75rem;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
 }
 

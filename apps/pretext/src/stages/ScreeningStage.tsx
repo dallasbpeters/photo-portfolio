@@ -9,9 +9,9 @@ import ViewIcon from "@hugeicons-pro/core-stroke-sharp/ViewIcon";
 import { useState } from "react";
 import { Badge } from "../kit/Badge";
 import { Button } from "../kit/Button";
+import { ButtonGroup, ButtonGroupItem } from "../kit/ButtonGroup";
 import { Card } from "../kit/Card";
 import { Input } from "../kit/Input";
-import { Tabs } from "../kit/Tabs";
 import { Tag } from "../kit/Tag";
 import { Text } from "../kit/Text";
 import { useToast } from "../kit/Toast";
@@ -243,6 +243,12 @@ export function ScreeningStage({
   const shortlist = papers.filter(
     (paper) => statuses[paper.id] === "shortlisted"
   );
+  // How many each view would show, on its button.
+  const viewCounts: Record<string, number> = {
+    "All Results": papers.length,
+    Recommended: recommendations.length,
+    Shortlisted: shortlist.length,
+  };
   let results = papers;
   if (view === "Recommended") {
     results = recommendations;
@@ -252,9 +258,6 @@ export function ScreeningStage({
   const visible = results
     .filter((paper) => matches(paper, query))
     .sort((a, b) => b.score - a.score);
-  const count = (s: PaperStatus) =>
-    papers.filter((p) => statuses[p.id] === s).length;
-
   const setStatuses = (ids: string[], next: PaperStatus, message: string) => {
     const before = Object.fromEntries(ids.map((id) => [id, statuses[id]]));
     update((s) =>
@@ -351,18 +354,18 @@ export function ScreeningStage({
               <Text as="h2" variant="section-heading">
                 <Glyph icon={FilterIcon} /> Evidence Screening Results
               </Text>
-              <Text variant="small">
-                {recommendations.length} Recommendations · {papers.length} All
-                Results · {shortlist.length} Shortlisted · {count("excluded")}{" "}
-                Excluded
-              </Text>
             </div>
-            <Tabs
-              aria-label="Evidence results"
-              onValueChange={setView}
-              tabs={resultViews}
-              value={view}
-            />
+            <ButtonGroup label="Evidence results">
+              {resultViews.map((name) => (
+                <ButtonGroupItem
+                  aria-pressed={view === name}
+                  key={name}
+                  onClick={() => setView(name)}
+                >
+                  {name} ({viewCounts[name] ?? 0})
+                </ButtonGroupItem>
+              ))}
+            </ButtonGroup>
           </header>
           <div className="screening__filters">
             <Input

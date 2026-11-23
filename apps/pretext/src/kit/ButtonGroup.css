@@ -51,7 +51,7 @@
   --button-group-item-font-size: var(--control-font-size, 15px);
   --button-group-item-font-weight: var(--control-font-weight, 500);
   --button-group-item-line-height: 1.25;
-  --button-group-item-padding: 10px 18px;
+  --button-group-item-padding: 12px 18px;
   --button-group-item-radius: 0;
   --button-group-item-border: 0 solid var(--color-border);
   --button-group-item-shadow: none;
@@ -171,4 +171,12 @@
       );
     border-inline-start: 0;
   }
+}
+
+/* A group used to choose between views: the chosen one is marked by a
+   light ink tint and its weight, not the primary (that's the current
+   stage's alone). aria-pressed carries the same to a screen reader. */
+.button-group__item[aria-pressed="true"] {
+  font-weight: 600;
+  background: color-mix(in srgb, var(--color-ink) 8%, transparent);
 }

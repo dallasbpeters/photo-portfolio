@@ -94,6 +94,7 @@
   --button-shadow: 0 0 0 3px color-mix(in oklch, oklch(0% 0 0) 7%, transparent);
   --button-icon-color: var(--color-ink);
   --button-focus-ring-color: currentColor;
+  --button-hover-shadow: 0 0 0 2px var(--color-neutral-ring);
 }
 
 /* Button · Ghost Danger: the ghost button's border and shadow, red text. */
