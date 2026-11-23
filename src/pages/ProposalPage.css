@@ -721,6 +721,11 @@
   margin-block-start: 2rem;
 }
 
+/*
+ * The site's brand kit, when it names one, draws these two buttons
+ * (--site-button-*, --site-button-secondary-*: config/siteComponents.ts).
+ * Every value falls back to the sheet's own look.
+ */
 .proposal-page__accept,
 .proposal-page__pdf {
   display: inline-flex;
@@ -740,12 +745,27 @@
 
 /* On the accent block the button is the block's own ink, filled. */
 .proposal-page__accept {
-  color: var(--sheet-accent);
-  background: var(--sheet-on-accent);
-  border: 0;
+  padding: var(--site-button-padding, 0 1.5rem);
+  font-family: var(--site-button-font-family, inherit);
+  font-size: var(--site-button-font-size, var(--type-small));
+  font-weight: var(--site-button-font-weight, 600);
+  color: var(--site-button-color, var(--sheet-accent));
+  background: var(--site-button-background, var(--sheet-on-accent));
+  border: var(--site-button-border, 0);
+  border-radius: var(--site-button-radius, var(--radius-pill));
+  box-shadow: var(--site-button-shadow, none);
 }
 
 .proposal-page__accept:hover:not(:disabled) {
+  color: var(--site-button-hover-color, var(--site-button-color));
+  background: var(
+    --site-button-hover-background,
+    var(--site-button-background, var(--sheet-on-accent))
+  );
+  border-color: var(
+    --site-button-hover-border-color,
+    var(--site-button-border-color, transparent)
+  );
   opacity: 0.9;
 }
 
@@ -755,13 +775,30 @@
 }
 
 .proposal-page__pdf {
-  color: var(--sheet-band-ink);
-  background: transparent;
-  border: 1px solid var(--sheet-band-rule);
+  padding: var(--site-button-secondary-padding, 0 1.5rem);
+  font-family: var(--site-button-secondary-font-family, inherit);
+  font-size: var(--site-button-secondary-font-size, var(--type-small));
+  font-weight: var(--site-button-secondary-font-weight, 600);
+  color: var(--site-button-secondary-color, var(--sheet-band-ink));
+  background: var(--site-button-secondary-background, transparent);
+  border: var(--site-button-secondary-border, 1px solid var(--sheet-band-rule));
+  border-radius: var(--site-button-secondary-radius, var(--radius-pill));
+  box-shadow: var(--site-button-secondary-shadow, none);
 }
 
 .proposal-page__pdf:hover:not(:disabled) {
-  border-color: var(--sheet-band-ink);
+  color: var(
+    --site-button-secondary-hover-color,
+    var(--site-button-secondary-color, var(--sheet-band-ink))
+  );
+  background: var(
+    --site-button-secondary-hover-background,
+    var(--site-button-secondary-background, transparent)
+  );
+  border-color: var(
+    --site-button-secondary-hover-border-color,
+    var(--sheet-band-ink)
+  );
 }
 
 .proposal-page__accept:active:not(:disabled),

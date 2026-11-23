@@ -32,6 +32,7 @@ import {
   SelectValue,
 } from "../ui/select";
 import { PinColorFields } from "./PinColorFields";
+import { SiteKitField } from "./SiteKitField";
 
 const labelClass = "text-sm uppercase tracking-widest text-white/90";
 const _inputClass =
@@ -188,6 +189,14 @@ export function SiteSettingsPanel() {
               </div>
             ))}
           </div>
+
+          <SiteKitField
+            labelClass={labelClass}
+            onChange={(brandKitId) =>
+              setDraft((d) => ({ ...d, theme: { ...d.theme, brandKitId } }))
+            }
+            value={draft.theme.brandKitId}
+          />
 
           <div className="space-y-4">
             <h3 className={labelClass}>Colors</h3>

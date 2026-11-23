@@ -1,5 +1,9 @@
 import type { BrandKitDoc } from "../../config/brandKit.js";
 import { facesOf, familyOf } from "../../config/designMd.js";
+import {
+  type SiteComponents,
+  siteComponentsOf,
+} from "../../config/siteComponents.js";
 import type { SiteFace, SiteTypography } from "../../config/siteType.js";
 import { loadKit } from "./brandKitStore.js";
 import { getSql } from "./db.js";
@@ -38,19 +42,33 @@ export const typographyOf = (kit: {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Null when no kit is named, it is gone, or it cannot be read just now. */
-export const loadSiteTypography = async (
+/** What the site's kit gives it: its type and its components. */
+export interface SiteKit {
+  components: SiteComponents | null;
+  typography: SiteTypography | null;
+}
+
+const NO_KIT: SiteKit = { components: null, typography: null };
+
+/** Nothing when no kit is named, it is gone, or it cannot be read just now. */
+export const loadSiteKit = async (
   brandKitId: string | null | undefined
-): Promise<SiteTypography | null> => {
+): Promise<SiteKit> => {
   if (!(brandKitId && UUID.test(brandKitId))) {
-    return null;
+    return NO_KIT;
   }
   try {
     const kit = await loadKit(getSql(), brandKitId);
-    return kit ? typographyOf(kit) : null;
+    if (!kit) {
+      return NO_KIT;
+    }
+    return {
+      components: siteComponentsOf(kit),
+      typography: typographyOf(kit),
+    };
   } catch (e) {
-    // Type from the theme's own fonts beats no site.
-    console.error("[site typography]", e);
-    return null;
+    // The theme's own fonts and the pages' own buttons beat no site.
+    console.error("[site kit]", e);
+    return NO_KIT;
   }
 };

@@ -115,12 +115,63 @@
   border-radius: var(--radius-pill);
 }
 
+/*
+ * The site's brand kit, when it names one, draws the buttons and fields
+ * (--site-button-*, --site-input-*: config/siteComponents.ts). Every value
+ * falls back to this page's own look.
+ */
+.review-feedback__open,
+.review-feedback__cancel {
+  padding: var(--site-button-secondary-padding, 0 calc(var(--spacing) * 4));
+  font-family: var(--site-button-secondary-font-family, inherit);
+  font-size: var(--site-button-secondary-font-size, var(--text-xs-ui));
+  font-weight: var(--site-button-secondary-font-weight, inherit);
+  color: var(--site-button-secondary-color, var(--foreground));
+  background: var(--site-button-secondary-background, transparent);
+  border: var(
+    --site-button-secondary-border,
+    1px solid color-mix(in oklch, var(--foreground) 30%, transparent)
+  );
+  border-radius: var(--site-button-secondary-radius, var(--radius-pill));
+}
+
+.review-feedback__open:hover:not(:disabled),
+.review-feedback__cancel:hover:not(:disabled) {
+  color: var(
+    --site-button-secondary-hover-color,
+    var(--site-button-secondary-color, var(--foreground))
+  );
+  background: var(
+    --site-button-secondary-hover-background,
+    var(--site-button-secondary-background, transparent)
+  );
+}
+
 .review-feedback__tool[aria-pressed="true"],
 .review-feedback__post,
 .review-lock__button {
-  color: #fff;
-  background: #2f6fd6;
-  border-color: #2f6fd6;
+  color: var(--site-button-color, #fff);
+  background: var(--site-button-background, #2f6fd6);
+  border: var(--site-button-border, 1px solid #2f6fd6);
+}
+
+.review-feedback__post,
+.review-lock__button {
+  padding: var(--site-button-padding, 0 calc(var(--spacing) * 4));
+  font-family: var(--site-button-font-family, inherit);
+  font-size: var(--site-button-font-size, var(--text-xs-ui));
+  font-weight: var(--site-button-font-weight, inherit);
+  border-radius: var(--site-button-radius, var(--radius-pill));
+  box-shadow: var(--site-button-shadow, none);
+}
+
+.review-feedback__post:hover:not(:disabled),
+.review-lock__button:hover:not(:disabled) {
+  color: var(--site-button-hover-color, var(--site-button-color, #fff));
+  background: var(
+    --site-button-hover-background,
+    var(--site-button-background, #2f6fd6)
+  );
 }
 
 .review-feedback__open:disabled,
@@ -155,12 +206,41 @@
 .review-feedback__name,
 .review-lock__input {
   width: 100%;
-  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  padding: var(
+    --site-input-padding,
+    calc(var(--spacing) * 2) calc(var(--spacing) * 3)
+  );
   font: inherit;
-  color: inherit;
-  background: transparent;
-  border: 1px solid color-mix(in oklch, var(--foreground) 25%, transparent);
-  border-radius: var(--radius-inner);
+  font-family: var(--site-input-font-family, inherit);
+  font-size: var(--site-input-font-size, inherit);
+  color: var(--site-input-color, inherit);
+  background: var(--site-input-background, transparent);
+  border: var(
+    --site-input-border,
+    1px solid color-mix(in oklch, var(--foreground) 25%, transparent)
+  );
+  border-radius: var(--site-input-radius, var(--radius-inner));
+}
+
+.review-feedback__text:hover,
+.review-feedback__name:hover,
+.review-lock__input:hover {
+  background: var(
+    --site-input-hover-background,
+    var(--site-input-background, transparent)
+  );
+}
+
+.review-feedback__text:focus-visible,
+.review-feedback__name:focus-visible,
+.review-lock__input:focus-visible {
+  outline: var(--site-input-focus-ring-width, 2px) solid
+    var(--site-input-focus-ring-color, var(--color-ring));
+  outline-offset: 2px;
+  border-color: var(
+    --site-input-focus-border-color,
+    color-mix(in oklch, var(--foreground) 25%, transparent)
+  );
 }
 
 .review-feedback__error,

@@ -74,6 +74,28 @@ const applyTypography = (settings: ResolvedSiteSettings): void => {
   loadFontRef(typography?.body?.ref);
 };
 
+/** The --site-* variables the last kit set, to clear. */
+let componentVars: string[] = [];
+
+/**
+ * The brand kit's buttons and input (config/siteComponents.ts), as
+ * variables the public pages read over their own looks. With no kit, the
+ * variables it set last time are removed and the pages look as they did.
+ */
+const applyComponents = (settings: ResolvedSiteSettings): void => {
+  const root = document.documentElement;
+  const vars = settings.components?.vars ?? {};
+  for (const name of componentVars) {
+    if (!(name in vars)) {
+      root.style.removeProperty(name);
+    }
+  }
+  for (const [name, value] of Object.entries(vars)) {
+    root.style.setProperty(name, value);
+  }
+  componentVars = Object.keys(vars);
+};
+
 const applyTheme = (settings: ResolvedSiteSettings): void => {
   const { theme } = settings;
   const root = document.documentElement;
@@ -118,6 +140,7 @@ const applyTheme = (settings: ResolvedSiteSettings): void => {
   void loadFont(theme.displayFont);
 
   applyTypography(settings);
+  applyComponents(settings);
 
   document
     .querySelector('meta[name="theme-color"]')

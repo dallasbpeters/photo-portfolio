@@ -16,7 +16,7 @@ import {
   readSiteSettingsRow,
   type SiteSettingsWrite,
 } from "./_lib/siteSettingsStore.js";
-import { loadSiteTypography } from "./_lib/siteTypography.js";
+import { loadSiteKit } from "./_lib/siteTypography.js";
 
 const MAX_TEXT = 200;
 const COLOR_KEYS = ["background", "foreground", "accent"] as const;
@@ -72,16 +72,13 @@ const themeError = (themeInput: Record<string, unknown>): string | null => {
   return null;
 };
 
-/** The saved settings, with the typography of the kit the theme names. */
+/** The saved settings, with the type and components of the theme's kit. */
 const readSettings = async (site: SiteConfig) => {
   const settings = resolveSiteSettings(
     site,
     await readSiteSettingsRow(site.key)
   );
-  return {
-    ...settings,
-    typography: await loadSiteTypography(settings.theme.brandKitId),
-  };
+  return { ...settings, ...(await loadSiteKit(settings.theme.brandKitId)) };
 };
 
 const handleGet = async (

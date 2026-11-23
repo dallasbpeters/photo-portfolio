@@ -1,3 +1,4 @@
+import type { SiteComponents } from "./siteComponents.js";
 import type { SiteConfig } from "./sites.js";
 import type { SiteTypography } from "./siteType.js";
 import { DEFAULT_THEME, normalizeTheme, type SiteTheme } from "./theme.js";
@@ -16,6 +17,11 @@ export interface EditableSiteFields {
 
 /** What GET /api/site-settings returns and the client renders from. */
 export type ResolvedSiteSettings = EditableSiteFields & {
+  /**
+   * The button and input looks of the brand kit the theme names
+   * (config/siteComponents.ts). Null with no kit.
+   */
+  components: SiteComponents | null;
   siteKey: string;
   theme: SiteTheme;
   /**
@@ -59,6 +65,7 @@ export const resolveSiteSettings = (
   const fallbackTheme = DEFAULT_THEME[site.key] ?? DEFAULT_THEME.addison;
 
   return {
+    components: null,
     heroTitle: text(row?.hero_title, site.heroTitle),
     instagramHandle: text(row?.instagram_handle, site.instagramHandle),
     instagramUrl: text(row?.instagram_url, site.instagramUrl),
