@@ -29,7 +29,9 @@
 .stage-ask__message {
   max-width: 44rem;
   padding: 0.625rem 0.875rem;
-  line-height: 1.5;
+  font-size: var(--body-font-size, 13px);
+  font-weight: var(--body-font-weight, 500);
+  line-height: 1.45;
   border-radius: 8px;
 }
 

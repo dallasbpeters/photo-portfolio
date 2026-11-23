@@ -200,6 +200,25 @@ function controlType(rules: readonly string[]) {
   });
 }
 
+const bodyKeys = [
+  ["size", /--text-font-size:\s*([^;]+);/],
+  ["weight", /--text-font-weight:\s*([^;]+);/],
+  ["line-height", /--text-line-height:\s*([^;]+);/],
+] as const;
+
+/**
+ * The kit's Body text style as --body-font-*, for running text the app sets
+ * itself (the setup chat, the ask bar's answers), so it reads like every
+ * other paragraph on the site.
+ */
+function bodyType(rules: readonly string[]) {
+  const body = rules.find((rule) => rule.startsWith(":root .text--body {"));
+  return bodyKeys.flatMap(([name, key]) => {
+    const value = body?.match(key)?.[1];
+    return value ? [`  --body-font-${name}: ${value};`] : [];
+  });
+}
+
 /** The font-family value the given rules set most often. */
 function mostUsedFace(rules: readonly string[]) {
   const faces = new Map<string, number>();
@@ -296,7 +315,7 @@ export function brandStyles(sources: string[], fonts: string[]) {
   if (primary) {
     colors.push(`  --font-primary: ${primary};`);
   }
-  colors.push(...controlType(rules), ...labelType(rules));
+  colors.push(...controlType(rules), ...labelType(rules), ...bodyType(rules));
   const label = mostUsedFace(rules.filter((rule) => labelRule.test(rule)));
   if (label) {
     colors.push(`  --font-label: ${label};`);

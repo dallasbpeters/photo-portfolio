@@ -34,6 +34,17 @@ export function SetupSheet({ compact = false }: { compact?: boolean }) {
     go(projectPath(project.id));
   };
 
+  // In the drawer, no summary box: the chat bar already says the step.
+  // Create project appears on its own, as the next step, once it's due.
+  if (compact) {
+    return done ? (
+      <div className="setup__create">
+        <Button leadingIcon={<AppIcon icon={FolderAddIcon} />} onClick={create}>
+          Create project
+        </Button>
+      </div>
+    ) : null;
+  }
   return (
     <Panel
       className="setup__sheet"
@@ -51,7 +62,7 @@ export function SetupSheet({ compact = false }: { compact?: boolean }) {
       title="Your project"
       variant="workspace"
     >
-      {compact ? null : (
+      {
         <div className="setup__sections">
           {STAGES.map(({ stage, steps }) => (
             <section className="setup__section" key={stage}>
@@ -86,7 +97,7 @@ export function SetupSheet({ compact = false }: { compact?: boolean }) {
             </section>
           ))}
         </div>
-      )}
+      }
     </Panel>
   );
 }
