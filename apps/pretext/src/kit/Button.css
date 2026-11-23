@@ -85,6 +85,12 @@
   height: var(--button-icon-size);
 }
 
+/* On hover an icon takes the words' colour, so a hover that changes one
+   never leaves the other behind. */
+.button:hover:not(:disabled) .button__icon {
+  color: currentColor;
+}
+
 /* Button · Ghost */
 .button--ghost {
   --button-background: transparent;

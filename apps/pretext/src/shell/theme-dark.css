@@ -4,15 +4,15 @@
  * flipped; the neutrals keep their faint warmth.
  */
 :root[data-theme="dark"] {
-  --color-background: oklch(17% 0.008 265);
-  --color-surface: oklch(21% 0.009 265);
-  --color-ink: oklch(95% 0.004 265);
-  --color-muted: oklch(90% 0.006 265);
-  --color-muted-ink: oklch(78% 0.008 265);
-  --color-border: oklch(34% 0.01 265);
-  --color-neutral: oklch(40% 0.01 265);
-  --color-disabled-border: oklch(32% 0.01 265);
-  --color-field: oklch(25% 0.01 265);
+  --color-background: oklch(18% 0.009 70);
+  --color-surface: oklch(22% 0.01 70);
+  --color-ink: oklch(89% 0.014 80);
+  --color-muted: oklch(83% 0.012 78);
+  --color-muted-ink: oklch(73% 0.012 75);
+  --color-border: oklch(35% 0.011 70);
+  --color-neutral: oklch(41% 0.011 70);
+  --color-disabled-border: oklch(31% 0.01 70);
+  --color-field: oklch(25% 0.011 70);
   --color-primary: oklch(74% 0.13 265);
   --color-info: oklch(78% 0.12 245);
   --color-green: oklch(74% 0.14 152);
@@ -38,7 +38,7 @@
 }
 
 :root[data-theme="dark"] .table {
-  --table-head-background: oklch(28% 0.012 265);
+  --table-head-background: oklch(28% 0.012 70);
   --table-head-color: var(--color-ink);
   --table-lead-color: var(--color-ink);
 }
@@ -51,8 +51,8 @@
 
 :root[data-theme="dark"] .button--positive,
 :root[data-theme="dark"] .button--secondary {
-  --button-color: oklch(17% 0.008 265);
-  --button-icon-color: oklch(17% 0.008 265);
+  --button-color: oklch(17% 0.008 70);
+  --button-icon-color: oklch(17% 0.008 70);
 }
 
 /*
@@ -144,6 +144,36 @@
 
 :root[data-theme="dark"] .upload {
   --upload-border: 1px solid var(--color-border);
+}
+
+/* Hovers: the kit's are fixed for a light page. On the dark page the
+   primary lifts lighter instead of sinking, and the ghost takes a step up
+   from its own ground instead of turning near-white. */
+:root[data-theme="dark"] .button:where(:not([class*="button--"])) {
+  --button-hover-background: oklch(
+    from var(--color-primary) calc(l + 0.07) c h
+  );
+  --button-hover-border-color: oklch(
+    from var(--color-primary) calc(l + 0.07) c h
+  );
+}
+
+:root[data-theme="dark"] .button--ghost {
+  --button-hover-background: var(--color-border);
+}
+
+:root[data-theme="dark"] .button--danger {
+  --button-hover-background: oklch(from var(--color-error) calc(l + 0.07) c h);
+}
+
+:root[data-theme="dark"] .button--positive {
+  --button-hover-background: oklch(from var(--color-green) calc(l + 0.07) c h);
+}
+
+/* A skeleton is a placeholder, not content: barely above its ground. */
+:root[data-theme="dark"] .skeleton {
+  --skeleton-background: var(--color-field);
+  --skeleton-color: var(--color-muted-ink);
 }
 
 /* The top bar is dark in both themes. It is drawn from the light theme's
