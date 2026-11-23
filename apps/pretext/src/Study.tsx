@@ -14,6 +14,7 @@ import {
 import { EvidencePanel, evidenceFindings } from "./stages/EvidenceFindings";
 import type { ReviewItem } from "./stages/FullTextLibrary";
 import { Glyph } from "./stages/Glyph";
+import { IngestionResultView } from "./stages/IngestionResultView";
 import { PaperToolbar } from "./stages/PaperToolbar";
 import { ResultsStage } from "./stages/ResultsStage";
 import { ScreeningProgressPanel } from "./stages/ScreeningProgressPanel";
@@ -208,6 +209,8 @@ interface StudySideLeftProps {
   onOpenChange: (open: boolean) => void;
   onReviewItem: (item: ReviewItem) => void;
   onSelectFinding: (id: string) => void;
+  /** Opens an extracted table or figure in the page (Data Ingestion). */
+  onView: (id: string) => void;
   open: boolean;
   project: string;
   reviewItem: ReviewItem;
@@ -215,6 +218,7 @@ interface StudySideLeftProps {
   stage: number;
   state: StudyApi["state"];
   update: StudyApi["update"];
+  viewing: string | null;
 }
 
 /** The left column: what the stage reads from. */
@@ -249,12 +253,14 @@ function StudySideLeft(props: StudySideLeftProps) {
     <StudyLeftPanel
       onOpenChange={onOpenChange}
       onReviewItem={props.onReviewItem}
+      onView={props.onView}
       open={open}
       project={project}
       reviewItem={props.reviewItem}
       stage={stage}
       state={state}
       update={props.update}
+      viewing={props.viewing}
     />
   );
 }
@@ -362,6 +368,18 @@ export function Study({ project, stage }: { project: string; stage: number }) {
     setDraftView(view);
     window.scrollTo({ top: 0 });
   };
+  // A table or figure opened from Extracted Content (Data Ingestion).
+  const [viewing, setViewing] = useState<string | null>(null);
+  // Coming back to Data Ingestion shows the steps, not the last table.
+  useEffect(() => {
+    if (stage !== 0) {
+      setViewing(null);
+    }
+  }, [stage]);
+  const viewResult = (id: string) => {
+    setViewing(id);
+    window.scrollTo({ top: 0 });
+  };
   const selectFinding = (id: string) => {
     setSelectedFinding(id);
     window.scrollTo({ top: 0 });
@@ -371,6 +389,31 @@ export function Study({ project, stage }: { project: string; stage: number }) {
     }
   };
 
+  // The stage's own page; Data Ingestion swaps it for an opened table.
+  const stageBody =
+    stage === 2 ? (
+      <ScreeningStage
+        background={background}
+        finding={finding}
+        key={scope}
+        project={project}
+        scope={scope}
+        scopeName={scopeName}
+        state={state}
+        topic={topic}
+        update={update}
+      />
+    ) : (
+      <ResearchStage
+        draftView={draftView}
+        onDraftView={showDraftView}
+        project={project}
+        reviewItem={reviewItem}
+        stage={stage}
+        state={state}
+        update={update}
+      />
+    );
   return (
     <div className="study" data-contracted={contracted || undefined} ref={root}>
       <div className="study__top">
@@ -429,6 +472,7 @@ export function Study({ project, stage }: { project: string; stage: number }) {
               onOpenChange={setLeftOpen}
               onReviewItem={setReviewItem}
               onSelectFinding={selectFinding}
+              onView={viewResult}
               open={leftOpen}
               project={project}
               reviewItem={reviewItem}
@@ -443,31 +487,19 @@ export function Study({ project, stage }: { project: string; stage: number }) {
               stage={stage}
               state={state}
               update={update}
+              viewing={viewing}
             />
           </div>
           <main className="study__main" ref={main} tabIndex={-1}>
-            {stage === 2 ? (
-              <ScreeningStage
-                background={background}
-                finding={finding}
-                key={scope}
+            {viewing ? (
+              <IngestionResultView
+                id={viewing}
+                onBack={() => setViewing(null)}
                 project={project}
-                scope={scope}
-                scopeName={scopeName}
                 state={state}
-                topic={topic}
-                update={update}
               />
             ) : (
-              <ResearchStage
-                draftView={draftView}
-                onDraftView={showDraftView}
-                project={project}
-                reviewItem={reviewItem}
-                stage={stage}
-                state={state}
-                update={update}
-              />
+              stageBody
             )}
           </main>
           <div className="study__side study__side--right" data-open={rightOpen}>

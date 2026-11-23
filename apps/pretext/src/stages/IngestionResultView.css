@@ -1,0 +1,20 @@
+/* A table or figure opened from Extracted Content, in the page. */
+.result-view {
+  display: grid;
+  gap: 1rem;
+}
+
+.result-view__back {
+  display: flex;
+}
+
+.result-view__head {
+  display: grid;
+  gap: 0.25rem;
+}
+
+/* Actions at the right, where moving forward goes. */
+.result-view__actions {
+  display: flex;
+  justify-content: flex-end;
+}

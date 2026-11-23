@@ -58,13 +58,18 @@ const plural = (n: number, one: string, many = `${one}s`) =>
 /* ---------- left panel: what the stage works on ---------- */
 
 function ExtractedContent({
+  onView,
   project,
   stage,
   state,
+  viewing,
 }: {
+  /** On Data Ingestion: opens the item in the page instead of a dialog. */
+  onView?: (id: string) => void;
   project: string;
   stage: number;
   state: StudyState;
+  viewing?: string | null;
 }) {
   const [detail, setDetail] = useState<number | null>(null);
   const parsed = state.files.some(
@@ -84,7 +89,7 @@ function ExtractedContent({
     <>
       <ul className="extracted-content-list">
         {rows.map((row, i) => (
-          <li key={row.id}>
+          <li data-current={viewing === row.id ? "" : undefined} key={row.id}>
             <ListItem
               divider={false}
               icon={
@@ -94,7 +99,7 @@ function ExtractedContent({
                 />
               }
               label={state.resultLabels[row.id] || row.label}
-              onSelect={() => setDetail(i)}
+              onSelect={() => (onView ? onView(row.id) : setDetail(i))}
             >
               {name(i)}
             </ListItem>
@@ -185,6 +190,8 @@ const LEFT_TITLES = [
 ];
 
 export function StudyLeftPanel({
+  onView,
+  viewing,
   reviewItem,
   onReviewItem,
   update,
@@ -199,6 +206,8 @@ export function StudyLeftPanel({
   reviewItem: ReviewItem;
   onReviewItem: (item: ReviewItem) => void;
   update: UpdateStudy;
+  onView?: (id: string) => void;
+  viewing?: string | null;
 }) {
   if (stage === 3) {
     return (
@@ -220,7 +229,13 @@ export function StudyLeftPanel({
   );
   if (stage <= 1) {
     content = (
-      <ExtractedContent project={project} stage={stage} state={state} />
+      <ExtractedContent
+        onView={stage === 0 ? onView : undefined}
+        project={project}
+        stage={stage}
+        state={state}
+        viewing={viewing}
+      />
     );
     count = state.resultOrder.length;
     const tables = state.resultOrder.filter(
