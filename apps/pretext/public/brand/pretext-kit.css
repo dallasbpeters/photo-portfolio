@@ -1,4 +1,4 @@
-/* Brand kit revision: 7950f2aecee31d95f40bc5129699e9bfed5be34d66c748c958b5873ceec34ce6 */
+/* Brand kit revision: 5758559807ae2851d76ad2007797f7693f5becd4176a59e12a02c3360f99aeff */
 /* Generated from the Pretex[t] brand kit. */
 @import url("https://fonts.googleapis.com/css?family=Geist:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 @import url("https://api.fontshare.com/v2/css?f[]=general-sans%40100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900&display=swap");
@@ -18,7 +18,7 @@
   --color-error: oklch(46.096% 0.185013 19.602);
   --color-green: oklch(45.0184% 0.11727 152.453);
   --color-muted-ink: oklch(51.0686% 0.012472 136.601);
-  --color-warning: oklch(63.117% 0.141373 43.755);
+  --color-warning: oklch(64.6412% 0.167293 43.97);
   --color-onbright: oklch(10.0082% 0.01201 144.613);
   --color-info: oklch(63.0873% 0.140618 244.907);
   --color-neutral: oklch(93.3679% 0.005459 95.103);
@@ -34,7 +34,7 @@
   --kit-error: oklch(46.096% 0.185013 19.602);
   --kit-green: oklch(45.0184% 0.11727 152.453);
   --kit-muted-ink: oklch(51.0686% 0.012472 136.601);
-  --kit-warning: oklch(63.117% 0.141373 43.755);
+  --kit-warning: oklch(64.6412% 0.167293 43.97);
   --kit-onbright: oklch(10.0082% 0.01201 144.613);
   --kit-info: oklch(63.0873% 0.140618 244.907);
   --kit-neutral: oklch(93.3679% 0.005459 95.103);
