@@ -1,6 +1,6 @@
 {
   "theme": "mint",
-  "name": "Photo portfolio and studio",
+  "name": "dallaspeters.com",
   "colors": {
     "primary": "#0730E9",
     "light": "#A7B8F4",
@@ -100,7 +100,10 @@
           },
           {
             "group": "Brands",
-            "pages": ["components/pretex-t", "components/viaskai"]
+            "pages": [
+              "components/pretext",
+              "components/viaskai"
+            ]
           }
         ],
         "tab": "Components"
@@ -109,7 +112,7 @@
   },
   "background": {
     "color": {
-      "light": "#F7F6ED",
+      "light": "#FFFFFE",
       "dark": "#232321"
     }
   },
@@ -118,7 +121,7 @@
     "dark": "/docs/site/images/dpd-logo-white.svg"
   },
   "fonts": {
-    "family": "Geist",
+    "family": "Figtree",
     "weight": 400
   },
   "styling": {
