@@ -5,10 +5,16 @@
  * a scrim over the board.
  */
 
+/*
+ * Above the board and its wires, below menus and colour pickers (which the
+ * paint wells open over it). Below the window's own title area when the app
+ * runs as an installed window, so the window buttons never sit on the tools.
+ * Nothing in it is page text to select: a drag is for the drawing.
+ */
 .svg-editor {
   position: fixed;
-  inset: 0;
-  z-index: 60;
+  inset: env(titlebar-area-height, 0px) 0 0 0;
+  z-index: calc(var(--z-wires) + 50);
   display: grid;
   grid-template-areas:
     "bar bar bar"
@@ -18,6 +24,7 @@
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
   color: var(--board-ink);
+  user-select: none;
   background: var(--board-ground);
 }
 
@@ -294,4 +301,11 @@
   border: 1px solid color-mix(in oklch, var(--board-ink) 30%, transparent);
   border-radius: var(--radius-sm);
   box-shadow: 0 4px 16px oklch(0% 0 0 / 0.2);
+}
+
+/* Fields stay selectable, so their text can be edited. */
+.svg-editor input,
+.svg-editor textarea,
+.svg-editor select {
+  user-select: text;
 }

@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { SvgEditor } from "./SvgEditor";
 import { onOpenSvgEditor, type SvgEditorRequest } from "./svgEditorEvents";
 
 /**
- * Where the SVG editor lives: once, beside the canvas, not inside it. Inside
- * the canvas's transformed layer it would pan and zoom with the board while
- * its own pointer maths assumed it did not. It opens over the item's place
- * on screen, measured when it opens, so it reads as editing in place.
+ * Where the SVG editor lives: once, beside the canvas, not inside it, and
+ * rendered at the top of the page. It opens full screen over the board.
  */
 export function SvgEditorHost() {
   const [open, setOpen] = useState<
@@ -24,13 +23,16 @@ export function SvgEditorHost() {
   if (!open) {
     return null;
   }
-  return (
+  // At the top of the page, not in the board's own layers, so nothing of
+  // the board (its name, its panels, its wires) can sit over the editor.
+  return createPortal(
     <SvgEditor
       itemId={open.itemId}
       key={open.itemId}
       onClose={() => setOpen(null)}
       rect={open.rect}
       url={open.url}
-    />
+    />,
+    document.body
   );
 }
