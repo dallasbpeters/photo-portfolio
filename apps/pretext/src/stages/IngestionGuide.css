@@ -1,0 +1,165 @@
+/*
+ * The ingestion guide: steps down a line, one open at a time. Done steps
+ * are a tick and a line of what they hold; later ones wait, faint.
+ */
+.guide__steps {
+  --mark: 1.75rem;
+
+  position: relative;
+  display: grid;
+  gap: 0.25rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.guide__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--mark) minmax(0, 1fr) auto;
+  gap: 0.875rem;
+  align-items: center;
+  padding-block: 0.5rem;
+}
+
+/* The line joining one step's mark to the next. */
+.guide__step:not(:last-child)::after {
+  position: absolute;
+  inset-block: calc(0.5rem + var(--mark)) -0.25rem;
+  inset-inline-start: calc(var(--mark) / 2);
+  width: 1px;
+  content: "";
+  background: var(--color-border);
+}
+
+.guide__step[data-state="done"]::after {
+  background: var(--color-ink);
+}
+
+.guide__mark {
+  display: inline-grid;
+  place-items: center;
+  width: var(--mark);
+  height: var(--mark);
+  font-family: var(--font-label);
+  font-size: var(--status-font-size, 11px);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted-ink);
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+}
+
+.guide__step[data-state="done"] .guide__mark,
+.guide__step[data-state="ready"] .guide__mark {
+  color: var(--color-background);
+  background: var(--color-green);
+  border-color: var(--color-green);
+}
+
+/* The open step: the one thing to do now. */
+.guide__step[data-state="open"],
+.guide__step[data-state="ready"] {
+  align-items: start;
+  padding-block: 0.75rem 1rem;
+}
+
+.guide__step[data-state="open"] .guide__mark {
+  color: var(--color-background);
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+}
+
+.guide__open {
+  display: grid;
+  grid-column: 2 / -1;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.guide__count {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: var(--status-font-size, 11px);
+  color: var(--color-muted-ink);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.guide__title {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+.guide__lead {
+  margin: 0;
+  color: var(--color-muted-ink);
+}
+
+.guide__info {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  color: var(--color-muted-ink);
+  cursor: help;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+}
+
+.guide__info:hover,
+.guide__info:focus-visible {
+  color: var(--color-ink);
+}
+
+.guide__info:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+.guide__line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.625rem;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.guide__summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-muted-ink);
+  white-space: nowrap;
+}
+
+.guide__step[data-state="later"] .guide__line {
+  color: var(--color-muted-ink);
+}
+
+.guide__optional {
+  font-family: var(--font-label);
+  font-size: var(--status-font-size, 11px);
+  color: var(--color-muted-ink);
+}
+
+.guide__notes {
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* Actions at the right, where moving forward goes. */
+.guide__actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.guide__actions:empty {
+  display: none;
+}

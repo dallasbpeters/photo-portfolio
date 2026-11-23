@@ -5,10 +5,11 @@ import { Card } from "../kit/Card";
 import { Checkbox } from "../kit/Checkbox";
 import { Progress } from "../kit/Progress";
 import { Text } from "../kit/Text";
-import { Textarea } from "../kit/Textarea";
 import { useToast } from "../kit/Toast";
 import { FileActions, useFileSelection } from "./FileSelection";
-import { IntakeDrop, type Sorted } from "./IntakeDrop";
+import { IngestionGuide } from "./IngestionGuide";
+import type { Sorted } from "./IntakeDrop";
+import { StageAsk } from "./StageAsk";
 import {
   type FileSection,
   fileSections,
@@ -163,9 +164,11 @@ function SectionCard({
 }
 
 export function IngestionStage({
+  project,
   state,
   update,
 }: {
+  project: string;
   state: StudyState;
   update: UpdateStudy;
 }) {
@@ -208,15 +211,17 @@ export function IngestionStage({
       <header className="stage-head">
         <Text variant="h1">Data Ingestion</Text>
         <Text variant="lead">
-          Upload the study documentation. Pretext extracts and parses the
-          tables, figures and listings automatically.
+          Four short steps set the study up. Pretext reads every table and
+          figure as it arrives.
         </Text>
         <div className="stage-head__badges">
           {/* Green, as a parsed file's tick is: done. Blue is kept for the
               stage you're on. */}
-          <Badge variant="success">
-            {parsed} {parsed === 1 ? "document" : "documents"} parsed
-          </Badge>
+          {parsed ? (
+            <Badge variant="success">
+              {parsed} {parsed === 1 ? "document" : "documents"} parsed
+            </Badge>
+          ) : null}
           {uploading(state) ? <Badge variant="info">Uploading…</Badge> : null}
           {failed ? (
             <Badge variant="error">
@@ -232,33 +237,38 @@ export function IngestionStage({
           review them in Results &amp; Findings. You can still add files here.
         </Card>
       ) : null}
-      <IntakeDrop onAdd={addSorted} />
-      <div className="ingestion__grid">
-        {fileSections.map((section) => (
-          <SectionCard
-            files={state.files.filter((f) => f.category === section.id)}
-            key={section.id}
-            onSelect={selection.select}
-            section={section}
-            selected={selection.ids}
-          />
-        ))}
-      </div>
-      <Card title="Additional Instruction">
-        <Text>
-          Provide any other context, instructions, or guidance that should be
-          relied on for this manuscript.
-        </Text>
-        <Textarea
-          description="Anything the parser or the drafting assistant should know about this study."
-          label="Additional instructions"
-          onValueChange={(notes) => update((s) => ({ ...s, notes }))}
-          placeholder="e.g. Report IC50 values in nM throughout."
-          rows={3}
-          showLabel
-          value={state.notes}
-        />
-      </Card>
+      <IngestionGuide
+        onAdd={addSorted}
+        project={project}
+        state={state}
+        update={update}
+      />
+      <StageAsk
+        chapterId="ingestion"
+        placeholder="Ask about this step, e.g. what counts as study context?"
+      />
+      {state.files.length ? (
+        <section aria-label="Your documents" className="ingestion__documents">
+          <Text as="h2" variant="h4">
+            Your documents
+          </Text>
+          <div className="ingestion__grid">
+            {fileSections
+              .filter((section) =>
+                state.files.some((f) => f.category === section.id)
+              )
+              .map((section) => (
+                <SectionCard
+                  files={state.files.filter((f) => f.category === section.id)}
+                  key={section.id}
+                  onSelect={selection.select}
+                  section={section}
+                  selected={selection.ids}
+                />
+              ))}
+          </div>
+        </section>
+      ) : null}
       <FileActions
         clear={selection.clear}
         selected={selection.selected}

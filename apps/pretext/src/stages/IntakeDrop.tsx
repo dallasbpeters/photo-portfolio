@@ -50,7 +50,17 @@ const TYPES = fileSections.map(({ id, title }) => ({
   value: id,
 }));
 
-export function IntakeDrop({ onAdd }: { onAdd: (files: Sorted[]) => void }) {
+export function IntakeDrop({
+  framed = true,
+  onAdd,
+  prompt = "Click to upload or drag and drop",
+}: {
+  /** In its own card; off when it sits inside a guided step. */
+  framed?: boolean;
+  onAdd: (files: Sorted[]) => void;
+  /** What the drop zone says. */
+  prompt?: string;
+}) {
   const [pending, setPending] = useState<Pending[]>([]);
   const queue = (files: File[]) =>
     setPending((was) => [
@@ -66,87 +76,93 @@ export function IntakeDrop({ onAdd }: { onAdd: (files: Sorted[]) => void }) {
     setPending([]);
   };
   const count = pending.length;
+  const body = (
+    <div className="intake__body">
+      <Upload
+        accept={ACCEPT}
+        label="Upload study documents"
+        multiple
+        onFilesSelected={queue}
+        showFileNames={false}
+      >
+        {prompt}
+      </Upload>
+      <Label>DOCX, RTF, text-only PDF or images · up to 50 MB each</Label>
+      {count ? (
+        <section
+          aria-label="What are these documents?"
+          className="intake__sort"
+        >
+          <h3 className="intake__question">
+            What {count === 1 ? "is this document" : "are these documents"}?
+          </h3>
+          <ul className="intake__files">
+            {pending.map((p) => (
+              <li className="intake__file" key={p.id}>
+                <span className="intake__file-text">
+                  <strong className="intake__file-name">{p.file.name}</strong>
+                  <small className="intake__file-detail">
+                    {formatSize(p.file.size)}
+                  </small>
+                </span>
+                <Select
+                  label={`Type of ${p.file.name}`}
+                  onValueChange={(category) =>
+                    setPending((was) =>
+                      was.map((x) =>
+                        x.id === p.id
+                          ? { ...x, category: category as FileCategory }
+                          : x
+                      )
+                    )
+                  }
+                  options={TYPES}
+                  value={p.category}
+                />
+                <Button
+                  aria-label={`Don't add ${p.file.name}`}
+                  leadingIcon={<Glyph icon={Cancel01Icon} />}
+                  onClick={() =>
+                    setPending((was) => was.filter((x) => x.id !== p.id))
+                  }
+                  variant="no-border"
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      <div className="intake__actions">
+        <Button
+          leadingIcon={<Glyph icon={FolderCloudIcon} />}
+          onClick={() =>
+            queue([new File(["sample"], "SharePoint_Protocol_Synopsis.docx")])
+          }
+          variant="no-border"
+        >
+          Import from SharePoint
+        </Button>
+        {count ? (
+          <>
+            <Button onClick={() => setPending([])} variant="no-border-text">
+              Clear
+            </Button>
+            <Button onClick={add} variant="ghost">
+              Add {count} {count === 1 ? "document" : "documents"}
+            </Button>
+          </>
+        ) : null}
+      </div>
+    </div>
+  );
+  if (!framed) {
+    return body;
+  }
   return (
     <Card className="intake" title="Add documents">
       Drop every study document here, all at once. Pretext asks what each one
       is, with a guess from its name, and files it in the right section.
-      <div className="intake__body">
-        <Upload
-          accept={ACCEPT}
-          label="Upload study documents"
-          multiple
-          onFilesSelected={queue}
-          showFileNames={false}
-        >
-          Click to upload or drag and drop
-        </Upload>
-        <Label>DOCX, RTF, text-only PDF or images · up to 50 MB each</Label>
-        {count ? (
-          <section
-            aria-label="What are these documents?"
-            className="intake__sort"
-          >
-            <h3 className="intake__question">
-              What {count === 1 ? "is this document" : "are these documents"}?
-            </h3>
-            <ul className="intake__files">
-              {pending.map((p) => (
-                <li className="intake__file" key={p.id}>
-                  <span className="intake__file-text">
-                    <strong className="intake__file-name">{p.file.name}</strong>
-                    <small className="intake__file-detail">
-                      {formatSize(p.file.size)}
-                    </small>
-                  </span>
-                  <Select
-                    label={`Type of ${p.file.name}`}
-                    onValueChange={(category) =>
-                      setPending((was) =>
-                        was.map((x) =>
-                          x.id === p.id
-                            ? { ...x, category: category as FileCategory }
-                            : x
-                        )
-                      )
-                    }
-                    options={TYPES}
-                    value={p.category}
-                  />
-                  <Button
-                    aria-label={`Don't add ${p.file.name}`}
-                    leadingIcon={<Glyph icon={Cancel01Icon} />}
-                    onClick={() =>
-                      setPending((was) => was.filter((x) => x.id !== p.id))
-                    }
-                    variant="no-border"
-                  />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-        <div className="intake__actions">
-          <Button
-            leadingIcon={<Glyph icon={FolderCloudIcon} />}
-            onClick={() =>
-              queue([new File(["sample"], "SharePoint_Protocol_Synopsis.docx")])
-            }
-            variant="no-border"
-          >
-            Import from SharePoint
-          </Button>
-          {count ? (
-            <>
-              <Button onClick={() => setPending([])} variant="no-border-text">
-                Clear
-              </Button>
-              <Button onClick={add} variant="ghost">
-                Add {count} {count === 1 ? "document" : "documents"}
-              </Button>
-            </>
-          ) : null}
-        </div>
-      </div>
+      {body}
     </Card>
   );
 }

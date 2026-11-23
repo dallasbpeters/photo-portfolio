@@ -26,7 +26,7 @@ export function ResearchStage({
   const props = { project, state, update };
   switch (stage) {
     case 0:
-      return <IngestionStage state={state} update={update} />;
+      return <IngestionStage project={project} state={state} update={update} />;
     case 3:
       return <FullTextStage {...props} reviewItem={reviewItem} />;
     default:

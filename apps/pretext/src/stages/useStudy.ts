@@ -80,6 +80,8 @@ export interface StudyState {
   searchLog: SearchEntry[];
   sections: Record<SectionId, string>;
   setup: DraftingSetup;
+  /** Optional ingestion steps passed over (IngestionGuide), by step id. */
+  skippedSteps?: string[];
   submitted: boolean;
   topicEvidence: Record<string, Record<string, PaperStatus>>;
 }

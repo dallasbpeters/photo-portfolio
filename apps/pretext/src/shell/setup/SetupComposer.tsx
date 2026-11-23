@@ -4,6 +4,7 @@ import Mic01Icon from "@hugeicons-pro/core-stroke-sharp/Mic01Icon";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { AppIcon } from "../AppIcon";
 import { STEPS, type Step } from "./setupScript";
+import "./SetupComposer.css";
 
 /**
  * The chat bar: one box at the foot of the conversation. What's typed
