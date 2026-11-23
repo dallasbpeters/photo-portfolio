@@ -412,7 +412,13 @@ export type SectionId = (typeof manuscriptSections)[number]["id"];
 export interface DraftingSetup {
   chapterNumber: string;
   chapterType: string;
+  citationStyle: string;
+  /** Approved findings this manuscript leaves out. */
+  excludedFindings: string[];
+  /** Accepted background topics this manuscript leaves out. */
+  excludedTopics: string[];
   institution: string;
+  spelling: string;
   voice: string;
 }
 
@@ -437,10 +443,25 @@ export const voices = [
   { label: 'First person plural / "we"', value: "first-plural" },
 ] as const;
 
+export const spellings = [
+  { label: "UK English", value: "uk" },
+  { label: "US English", value: "us" },
+] as const;
+
+export const citationStyles = [
+  { label: "Vancouver", value: "vancouver" },
+  { label: "APA 7th", value: "apa" },
+  { label: "Harvard", value: "harvard" },
+] as const;
+
 export const defaultSetup: DraftingSetup = {
   chapterNumber: "1",
   chapterType: "study",
+  citationStyle: "vancouver",
+  excludedFindings: [],
+  excludedTopics: [],
   institution: "",
+  spelling: "uk",
   voice: "passive",
 };
 

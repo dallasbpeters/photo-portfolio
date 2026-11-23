@@ -1,4 +1,5 @@
 import AiMagicIcon from "@hugeicons-pro/core-stroke-sharp/AiMagicIcon";
+import ArrowRight01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowRight01Icon";
 import Download04Icon from "@hugeicons-pro/core-stroke-sharp/Download04Icon";
 import Edit02Icon from "@hugeicons-pro/core-stroke-sharp/Edit02Icon";
 import FloppyDiskIcon from "@hugeicons-pro/core-stroke-sharp/FloppyDiskIcon";
@@ -6,6 +7,7 @@ import NoteEditIcon from "@hugeicons-pro/core-stroke-sharp/NoteEditIcon";
 import Sent02Icon from "@hugeicons-pro/core-stroke-sharp/Sent02Icon";
 import Share08Icon from "@hugeicons-pro/core-stroke-sharp/Share08Icon";
 import { useEffect, useState } from "react";
+import { Accordion } from "../kit/Accordion";
 import { Badge } from "../kit/Badge";
 import { Button } from "../kit/Button";
 import {
@@ -17,7 +19,6 @@ import {
 import { Card } from "../kit/Card";
 import { Dialog } from "../kit/Dialog";
 import { Link } from "../kit/Link";
-import { ListItem } from "../kit/ListItem";
 import { Tag } from "../kit/Tag";
 import { Text } from "../kit/Text";
 import { Textarea } from "../kit/Textarea";
@@ -27,6 +28,7 @@ import { DraftingSetupView } from "./DraftingSetup";
 import { downloadText } from "./downloadText";
 import { Glyph } from "./Glyph";
 import { SkeletonRows, StageLocked } from "./StageParts";
+import { StageTip } from "./StudyTips";
 import {
   aiDrafts,
   DRAFTED_WORDS,
@@ -101,9 +103,12 @@ function SectionEditor({
   update: UpdateStudy;
 }) {
   const { toast } = useToast();
-  const [generating, setGenerating] = useState(false);
+  // While drafting: the text it replaces, which Undo puts back.
+  const [replacing, setReplacing] = useState<string | null>(null);
+  const generating = replacing !== null;
+  const text = state.sections[id];
   useEffect(() => {
-    if (!generating) {
+    if (replacing === null) {
       return;
     }
     const timer = window.setTimeout(() => {
@@ -111,12 +116,22 @@ function SectionEditor({
         ...s,
         sections: { ...s.sections, [id]: aiDrafts[id] },
       }));
-      setGenerating(false);
+      setReplacing(null);
+      if (replacing) {
+        toast(`${title} redrafted. Your earlier text was replaced.`, {
+          actionLabel: "Undo",
+          onAction: () =>
+            update((s) => ({
+              ...s,
+              sections: { ...s.sections, [id]: replacing },
+            })),
+        });
+        return;
+      }
       toast(`${title} drafted. Check it against your findings before use.`);
     }, AI_MS);
     return () => window.clearTimeout(timer);
-  }, [generating, id, title, toast, update]);
-  const text = state.sections[id];
+  }, [replacing, id, title, toast, update]);
   const words = wordCount(text);
   const set = (value: string) =>
     update((s) => ({ ...s, sections: { ...s.sections, [id]: value } }));
@@ -133,7 +148,7 @@ function SectionEditor({
           <Button
             disabled={generating}
             leadingIcon={icon(AiMagicIcon)}
-            onClick={() => setGenerating(true)}
+            onClick={() => setReplacing(text ?? "")}
             variant="ghost"
           >
             {text ? "Redraft with AI" : "Draft with AI"}
@@ -172,37 +187,105 @@ function SectionEditor({
   );
 }
 
+/** What each section is written from. */
+const SECTION_SOURCES: Record<SectionId, string> = {
+  discussion:
+    "Key findings with an interpretation, set against the literature you linked.",
+  introduction: "Your Study Context and the background topics you included.",
+  methods: "The study design and analysis described in your Study Context.",
+  results: "Every finding you included, with its tables and figures.",
+  summary: "The Results and Discussion, once both are drafted.",
+};
+
+/**
+ * The chapter's sections, one open at a time and all closed to begin with:
+ * each says what it is written from and offers to generate or write it.
+ */
 function ManuscriptPlan({
   onView,
   state,
+  update,
 }: {
   onView: (view: DraftView) => void;
   state: StudyState;
+  update: UpdateStudy;
 }) {
+  const { toast } = useToast();
+  const generate = (id: SectionId, title: string) => {
+    const before = state.sections[id];
+    update((s) => ({ ...s, sections: { ...s.sections, [id]: aiDrafts[id] } }));
+    toast(
+      before
+        ? `${title} regenerated. Your earlier text was replaced.`
+        : `${title} drafted. Check it against your findings.`,
+      before
+        ? {
+            actionLabel: "Undo",
+            onAction: () =>
+              update((s) => ({
+                ...s,
+                sections: { ...s.sections, [id]: before },
+              })),
+          }
+        : undefined
+    );
+  };
   return (
-    <Card title={`Thesis Chapter ${state.setup.chapterNumber || "–"}`}>
-      <ol className="drafting__plan">
-        {manuscriptSections.map((m) => {
+    <div className="drafting__section">
+      <Text as="h2" variant="h3">
+        Thesis Chapter {state.setup.chapterNumber || "–"}
+      </Text>
+      <StageTip id="drafting-plan">
+        Draft sections in any order. The Chapter Summary reads best once the
+        Results and Discussion are drafted.
+      </StageTip>
+      <Accordion
+        defaultValue={[]}
+        items={manuscriptSections.map((m) => {
           const words = wordCount(state.sections[m.id]);
-          return (
-            <li key={m.id}>
-              <ListItem
-                divider={false}
-                label={m.title}
-                onSelect={() => onView(m.id)}
-              >
-                {words} words
-              </ListItem>
+          return {
+            details: (
+              <div className="drafting__section">
+                <Text variant="small">{SECTION_SOURCES[m.id]}</Text>
+                <div className="drafting__actions">
+                  <Button
+                    leadingIcon={icon(Edit02Icon)}
+                    onClick={() => onView(m.id)}
+                    variant="no-border-text"
+                  >
+                    {words ? "Open section" : "Write manually"}
+                  </Button>
+                  <Button
+                    leadingIcon={icon(AiMagicIcon)}
+                    onClick={() => generate(m.id, m.title)}
+                    variant="ghost"
+                  >
+                    {words ? "Regenerate" : "Generate section"}
+                  </Button>
+                </div>
+              </div>
+            ),
+            summary: (
               <Tag
                 variant={words >= DRAFTED_WORDS ? "reviewed" : "not-reviewed"}
               >
-                {words >= DRAFTED_WORDS ? "Drafted" : "Not drafted"}
+                {words >= DRAFTED_WORDS ? "Drafted" : `${words} words`}
               </Tag>
-            </li>
-          );
+            ),
+            title: m.title,
+            value: m.id,
+          };
         })}
-      </ol>
-    </Card>
+      />
+      <div className="drafting__actions">
+        <Button
+          onClick={() => onView(manuscriptSections[0].id)}
+          trailingIcon={icon(ArrowRight01Icon)}
+        >
+          Continue to manuscript
+        </Button>
+      </div>
+    </div>
   );
 }
 
@@ -264,7 +347,7 @@ export function DraftingStage({
     </header>
   );
   if (view === "setup") {
-    return <DraftingSetupView state={state} update={update} />;
+    return <DraftingSetupView onView={onView} state={state} update={update} />;
   }
   if (state.submitted) {
     return (
@@ -289,7 +372,7 @@ export function DraftingStage({
     return (
       <div className="drafting">
         {head}
-        <ManuscriptPlan onView={onView} state={state} />
+        <ManuscriptPlan onView={onView} state={state} update={update} />
       </div>
     );
   }
@@ -395,6 +478,10 @@ export function DraftingStage({
           {blocker}
         </Text>
       ) : null}
+      <StageTip id="drafting-section">
+        Write here, or choose Draft with AI for a first version to edit.
+        Clearing or redrafting a section can be undone from its notice.
+      </StageTip>
       <SectionEditor
         id={section}
         key={section}

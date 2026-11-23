@@ -20,9 +20,11 @@
   text-align: start;
 }
 
-.drafting-nav__item[data-kind="section"][aria-current="page"] {
-  color: var(--color-primary);
-  background: color-mix(in oklch, var(--color-primary) 10%, transparent);
+/* Where you are: weight and an ink tint, not a fill. Blue is the stage's. */
+.drafting-nav__item[aria-current="page"] {
+  font-weight: 600;
+  color: var(--color-ink);
+  background: color-mix(in oklch, var(--color-ink) 8%, transparent);
 }
 
 .drafting-nav__add {

@@ -52,48 +52,8 @@
   text-decoration: underline;
 }
 .full-text__filters {
-  display: grid;
-  grid-template-columns: repeat(3, max-content);
-  gap: 0.375rem;
-  align-items: center;
-  justify-content: start;
-  min-width: 0;
-  padding: 0;
-  margin: 0;
-  border: 0;
-}
-
-.full-text__filters .button {
-  gap: 0.25rem;
-  min-block-size: 1.625rem;
-  padding: 0.1875rem 0.375rem;
-  font-size: 0.875rem;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-
-.full-text__filters .button__icon svg {
-  width: 0.75rem;
-  height: 0.75rem;
-}
-
-@container paper-library (max-width: 14.5rem) {
-  .full-text__filters {
-    gap: 0.25rem;
-    margin-inline: -0.75rem;
-  }
-  .full-text__filters .button {
-    gap: 0.125rem;
-    padding-inline: 0.1875rem;
-  }
-}
-
-@container paper-library (max-width: 11rem) {
-  .full-text__filters .button {
-    flex-direction: column;
-    gap: 0;
-    padding-block: 0.0625rem;
-  }
+  justify-self: start;
+  max-inline-size: 100%;
 }
 
 /* Read like a page: centred, about 70 characters to a line. */
@@ -114,25 +74,194 @@
   border-bottom: 1px solid var(--line);
 }
 
+/* The article: paragraphs a line apart, open leading, headings tight to the
+   text they head. */
+.full-text__body {
+  position: relative;
+  display: grid;
+  gap: 2rem;
+}
+
 .full-text__passage {
   display: grid;
-  gap: 0.5rem;
+  gap: 0.75rem;
 }
 
-/* Article text reads at full width: regular weight, 16px, open leading. */
-.full-text__passage > .text--body-serif,
-.full-text__evidence .text--body-serif {
+.full-text__passage-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.full-text__passage-head .text.text--h4 {
+  --text-line-height: 1.3;
+}
+
+/* Two classes, so these win over the kit's own .text--body-serif. */
+.text.full-text__para,
+.full-text__quote .text,
+.link-dialog__quote .text {
   --text-font-size: 1rem;
   --text-font-weight: 400;
-  --text-line-height: 1.6;
+  --text-line-height: 1.7;
+
+  margin: 0;
 }
 
-.full-text__passage-meta,
-.full-text__link-form {
+.full-text__passage-meta {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
   align-items: center;
+}
+
+/* The two highlights. Yellow: Pretext suggests it. Blue: the reviewer linked
+   it. Tints, not fills, so the text reads through them in either theme. */
+.full-text,
+.link-dialog {
+  --highlight-suggested: color-mix(
+    in oklch,
+    oklch(88% 0.16 95) 60%,
+    transparent
+  );
+  --highlight-suggested-line: oklch(70% 0.15 85);
+  --highlight-linked: color-mix(in oklch, var(--color-info) 22%, transparent);
+}
+
+.full-text__mark {
+  padding-block: 0.1em;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 0.125rem;
+  box-decoration-break: clone;
+}
+
+.full-text__mark[data-kind="suggested"] {
+  text-decoration: underline dashed var(--highlight-suggested-line);
+  text-underline-offset: 0.25em;
+  background: var(--highlight-suggested);
+}
+
+.full-text__mark[data-kind="linked"],
+.full-text__para[data-linked] {
+  background: var(--highlight-linked);
+}
+
+.full-text__mark:hover {
+  outline: 1px solid var(--color-border);
+}
+
+.full-text__mark:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 1px;
+}
+
+.full-text__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  align-items: center;
+}
+
+.full-text__key {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.875rem;
+  color: var(--color-ink);
+}
+
+.full-text__key::before {
+  inline-size: 1.25rem;
+  block-size: 0.875rem;
+  content: "";
+  border-radius: 0.125rem;
+}
+
+.full-text__key[data-kind="suggested"]::before {
+  background: var(--highlight-suggested);
+  border-block-end: 1px dashed var(--highlight-suggested-line);
+}
+
+.full-text__key[data-kind="linked"]::before {
+  background: var(--highlight-linked);
+}
+
+.full-text__key + .text {
+  margin-inline-start: auto;
+}
+
+/* Under a selection: the one way to link it. It sits above the page, so it
+   earns its shadow. */
+.full-text__selection {
+  position: absolute;
+  z-index: 2;
+  padding: 0.25rem;
+  background: var(--color-surface, var(--color-background));
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  box-shadow: 0 0.25rem 0.75rem
+    color-mix(in oklch, var(--color-ink) 14%, transparent);
+  transform: translateX(-50%);
+}
+
+.full-text__foot,
+.full-text__row-actions,
+.link-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.full-text__foot {
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.full-text__evidence-head {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.full-text__quote,
+.link-dialog__quote {
+  padding: 0.75rem 1rem;
+  margin: 0;
+  border-radius: 0.375rem;
+}
+
+.full-text__quote,
+.link-dialog__quote[data-kind="linked"] {
+  background: var(--highlight-linked);
+}
+
+.link-dialog__quote[data-kind="suggested"] {
+  background: var(--highlight-suggested);
+}
+
+.link-dialog__body,
+.link-dialog__findings {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.link-dialog__findings {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.link-dialog__findings legend {
+  padding: 0;
+  margin-block-end: 0.5rem;
+}
+
+.dialog.link-dialog {
+  width: min(36rem, calc(100% - 2rem));
 }
 
 .full-text__evidence {
@@ -155,8 +284,7 @@
 
 .full-text__link {
   display: grid;
-  gap: 0.35rem;
-  justify-items: start;
+  gap: 0.5rem;
   padding-bottom: 0.75rem;
   border-bottom: 1px solid var(--line);
 }
@@ -226,7 +354,6 @@
 }
 .full-text__passage {
   overflow-wrap: anywhere;
-  white-space: pre-line;
 }
 
 .dialog.add-review-paper {

@@ -51,7 +51,6 @@
   align-items: center;
 }
 
-.drafting__plan,
 .drafting__references {
   display: grid;
   gap: 0.5rem;
@@ -59,17 +58,26 @@
   margin: 0;
 }
 
-.drafting__plan {
-  list-style: none;
-}
-
-.drafting__plan li {
-  display: flex;
-  gap: 0.75rem;
-  align-items: center;
-  justify-content: space-between;
-}
-
 .drafting__references {
   padding-inline-start: 1.25rem;
+}
+
+/* A screen's actions sit at its right edge; the one filled action is last. */
+.drafting__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.drafting__section {
+  display: grid;
+  gap: 0.75rem;
+  padding-block: 0.5rem;
+}
+
+/* Submit stays at the right edge, also when the toolbar wraps. */
+.drafting__toolbar > :last-child {
+  margin-inline-start: auto;
 }

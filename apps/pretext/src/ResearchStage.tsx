@@ -9,6 +9,7 @@ import type { StudyState, UpdateStudy } from "./stages/useStudy";
 export function ResearchStage({
   draftView,
   onDraftView,
+  onReviewItem,
   reviewItem,
   project,
   stage,
@@ -17,6 +18,7 @@ export function ResearchStage({
 }: {
   draftView: DraftView;
   onDraftView: (view: DraftView) => void;
+  onReviewItem: (item: ReviewItem) => void;
   reviewItem: ReviewItem;
   project: string;
   stage: number;
@@ -28,7 +30,13 @@ export function ResearchStage({
     case 0:
       return <IngestionStage project={project} state={state} update={update} />;
     case 3:
-      return <FullTextStage {...props} reviewItem={reviewItem} />;
+      return (
+        <FullTextStage
+          {...props}
+          onReviewItem={onReviewItem}
+          reviewItem={reviewItem}
+        />
+      );
     default:
       return <DraftingStage {...props} onView={onDraftView} view={draftView} />;
   }

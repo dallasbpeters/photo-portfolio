@@ -5,6 +5,10 @@ export interface PaperPassage {
   findingIds?: string[];
   heading: string;
   id: string;
+  /** The article section the passage was taken from, when it was. */
+  sectionId?: string;
+  /** Suggested by Pretext's scan, not chosen by the reviewer. */
+  suggested?: boolean;
   text: string;
   topicIds?: string[];
 }
@@ -111,8 +115,10 @@ export function scanPassages(
       if (hits.length) {
         matches.push({
           findingIds: hits.filter((h) => h.finding).map((h) => h.id),
-          heading: "Relevant passage",
+          heading: section.heading,
           id: `${section.id}-match-${index}`,
+          sectionId: section.id,
+          suggested: true,
           text: text.trim(),
           topicIds: hits.filter((h) => !h.finding).map((h) => h.id),
         });

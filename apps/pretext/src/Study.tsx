@@ -419,6 +419,7 @@ export function Study({ project, stage }: { project: string; stage: number }) {
       <ResearchStage
         draftView={draftView}
         onDraftView={showDraftView}
+        onReviewItem={setReviewItem}
         project={project}
         reviewItem={reviewItem}
         stage={stage}

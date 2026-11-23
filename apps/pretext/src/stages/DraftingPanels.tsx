@@ -86,10 +86,6 @@ function NavButton({
   onSelect: () => void;
   primary?: boolean;
 }) {
-  let variant: "primary" | "no-border-text" = "no-border-text";
-  if (primary && active) {
-    variant = "primary";
-  }
   return (
     <Button
       aria-current={active ? "page" : undefined}
@@ -97,7 +93,7 @@ function NavButton({
       data-kind={primary ? "step" : "section"}
       leadingIcon={<Glyph icon={icon} />}
       onClick={onSelect}
-      variant={variant}
+      variant="no-border-text"
     >
       {children}
     </Button>
@@ -326,7 +322,7 @@ export function DraftingStatusPanel({
             onClick={() =>
               toast("Reviewer Response opens once comments are imported.")
             }
-            variant="secondary"
+            variant="ghost"
           >
             Begin Reviewer Response
           </Button>

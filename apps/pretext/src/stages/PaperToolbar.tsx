@@ -11,6 +11,7 @@ import { useToast } from "../kit/Toast";
 import { Glyph } from "./Glyph";
 import { PaperFavourite } from "./PaperFavourite";
 import { articleSections, scanPassages } from "./paperReview";
+import { isSuggestion, paperPassagesOf } from "./passages";
 import {
   approvedFindings,
   reviewPapers,
@@ -43,7 +44,7 @@ export function PaperToolbar({
   const index = list.findIndex((p) => p.id === paper?.id);
   const favourite = !!paper && state.favouritePapers.includes(paper.id);
   const reviewed = !!paper && state.readPapers.includes(paper.id);
-  const passages = (paper && state.paperPassages[paper.id]) ?? [];
+  const passages = paper ? paperPassagesOf(paper, state) : [];
   const findings = approvedFindings(state);
   const topics = state.backgroundTopics.filter((t) => t.accepted);
   const links = state.links.filter((l) => l.paperId === paper?.id);
@@ -52,10 +53,10 @@ export function PaperToolbar({
     ...links.map((l) => l.findingId),
   ]);
   const topicIds = new Set(passages.flatMap((p) => p.topicIds ?? []));
-  const count = new Set([
-    ...passages.map((p) => p.id),
-    ...links.map((l) => l.passageId),
-  ]).size;
+  const linkedIds = new Set(links.map((l) => l.passageId));
+  const suggested = passages.filter(
+    (p) => isSuggestion(p) && !linkedIds.has(p.id)
+  ).length;
   const add = () => {
     if (!paper) {
       return;
@@ -69,7 +70,10 @@ export function PaperToolbar({
       ...s,
       paperPassages: {
         ...s.paperPassages,
-        [paper.id]: [...(s.paperPassages[paper.id] ?? []), passage],
+        [paper.id]: [
+          ...(s.paperPassages[paper.id] ?? paperPassagesOf(paper, s)),
+          passage,
+        ],
       },
     }));
     setOpen(false);
@@ -85,8 +89,13 @@ export function PaperToolbar({
       paperPassages: {
         ...s.paperPassages,
         [paper.id]: [
-          ...(s.paperPassages[paper.id] ?? []).filter((p) => !ids.has(p.id)),
-          ...matches,
+          // Scanning again replaces the suggestions not yet confirmed.
+          ...(s.paperPassages[paper.id] ?? []).filter(
+            (p) =>
+              !(ids.has(p.id) || isSuggestion(p)) ||
+              s.links.some((l) => l.passageId === p.id)
+          ),
+          ...matches.filter((m) => !s.links.some((l) => l.passageId === m.id)),
         ],
       },
     }));
@@ -124,10 +133,10 @@ export function PaperToolbar({
         </Button>
       </div>
       <Text variant="small">
-        {count} {count === 1 ? "passage" : "passages"} ·{" "}
+        {suggested} suggested · {linkedIds.size} linked ·{" "}
         {findings.filter((f) => findingIds.has(f.id)).length}/{findings.length}{" "}
         findings · {topics.filter((t) => topicIds.has(t.id)).length}/
-        {topics.length} topics shown
+        {topics.length} topics
       </Text>
       <div className="full-text__actions">
         <PaperFavourite

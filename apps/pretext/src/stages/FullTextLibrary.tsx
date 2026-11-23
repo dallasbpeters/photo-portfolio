@@ -2,7 +2,7 @@ import FileValidationIcon from "@hugeicons-pro/core-stroke-sharp/FileValidationI
 import Link01Icon from "@hugeicons-pro/core-stroke-sharp/Link01Icon";
 import StarIcon from "@hugeicons-pro/core-stroke-sharp/StarIcon";
 import { useState } from "react";
-import { Button } from "../kit/Button";
+import { ButtonGroup, ButtonGroupItem } from "../kit/ButtonGroup";
 import { ListItem } from "../kit/ListItem";
 import { Panel } from "../kit/Panel";
 import { Tabs } from "../kit/Tabs";
@@ -81,9 +81,9 @@ export function FullTextLibrary({
                   state={state}
                   update={update}
                 />
-                <fieldset
-                  aria-label="Filter papers"
+                <ButtonGroup
                   className="full-text__filters"
+                  label="Filter papers"
                 >
                   {[
                     {
@@ -105,17 +105,16 @@ export function FullTextLibrary({
                       setPressed: setFavourites,
                     },
                   ].map(({ label, icon, pressed, setPressed }) => (
-                    <Button
+                    <ButtonGroupItem
                       aria-pressed={pressed}
+                      icon={<Glyph icon={icon} />}
                       key={label}
-                      leadingIcon={<Glyph icon={icon} />}
                       onClick={() => setPressed((previous) => !previous)}
-                      variant={pressed ? "primary" : "ghost"}
                     >
                       {label}
-                    </Button>
+                    </ButtonGroupItem>
                   ))}
-                </fieldset>
+                </ButtonGroup>
                 {visible.length ? (
                   <ul className="full-text__items">
                     {visible.map((p) => (

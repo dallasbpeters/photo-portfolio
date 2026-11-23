@@ -1,5 +1,8 @@
 import Alert02Icon from "@hugeicons-pro/core-stroke-sharp/Alert02Icon";
 import BulbIcon from "@hugeicons-pro/core-stroke-sharp/BulbIcon";
+import Cancel01Icon from "@hugeicons-pro/core-stroke-sharp/Cancel01Icon";
+import { type ReactNode, useState } from "react";
+import { Button } from "../kit/Button";
 import { Card } from "../kit/Card";
 import { chapters } from "../shell/manualChapters";
 import { Glyph } from "./Glyph";
@@ -133,3 +136,53 @@ export function StageGuidance({ chapterId }: { chapterId: string }) {
 
 export const hasGuidance = (chapterId: string) =>
   chapters.some((c) => c.id === chapterId);
+
+const DISMISSED_KEY = "pretext-dismissed-tips";
+
+function dismissedTips(): string[] {
+  try {
+    return JSON.parse(localStorage.getItem(DISMISSED_KEY) ?? "[]") as string[];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * One short tip, shown where the thing it describes happens, until it is
+ * dismissed. Dismissal is remembered (here in the browser; in the product,
+ * against the account, with a way to show tips again).
+ */
+export function StageTip({
+  children,
+  id,
+}: {
+  children: ReactNode;
+  id: string;
+}) {
+  const [hidden, setHidden] = useState(() => dismissedTips().includes(id));
+  if (hidden) {
+    return null;
+  }
+  return (
+    <div className="stage-tip" role="note">
+      <Glyph className="stage-tip__icon" icon={BulbIcon} />
+      <p className="stage-tip__text">{children}</p>
+      <Button
+        aria-label="Dismiss tip"
+        leadingIcon={<Glyph icon={Cancel01Icon} />}
+        onClick={() => {
+          try {
+            localStorage.setItem(
+              DISMISSED_KEY,
+              JSON.stringify([...new Set([...dismissedTips(), id])])
+            );
+          } catch {
+            // Private mode: the tip is hidden for this visit only.
+          }
+          setHidden(true);
+        }}
+        variant="no-border-text"
+      />
+    </div>
+  );
+}
