@@ -1,4 +1,4 @@
-/* Brand kit revision: 098bf5c7cf19ded86bb17a24fb24cab9ce1a1de9eb27ceb2993c52a750db3423 */
+/* Brand kit revision: 5be12dbbdb368d6cf0e03d54ec5df59a5d54bea635123cdd52225417d4c4b6e9 */
 /* Generated from the Pretex[t] brand kit. */
 @import url("https://fonts.googleapis.com/css?family=Geist:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 @import url("https://api.fontshare.com/v2/css?f[]=general-sans%40100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900&display=swap");
@@ -290,6 +290,26 @@
   --badge-border-bottom-width: 0;
   --badge-shadow: none;
   --badge-icon-color: var(--color-success);
+  --badge-icon-size: 13px;
+  --badge-focus-ring-color: currentColor;
+  --badge-focus-ring-width: 2px;
+}
+:root .badge--count {
+  --badge-background: var(--color-border);
+  --badge-color: var(--color-ink);
+  --badge-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
+  --badge-font-size: 11px;
+  --badge-font-weight: 600;
+  --badge-line-height: 1;
+  --badge-padding: 4px 10px;
+  --badge-radius: 4px;
+  --badge-border: 0 solid transparent;
+  --badge-border-top-width: 0;
+  --badge-border-left-width: 0;
+  --badge-border-right-width: 0;
+  --badge-border-bottom-width: 0;
+  --badge-shadow: none;
+  --badge-icon-color: var(--color-muted-ink);
   --badge-icon-size: 13px;
   --badge-focus-ring-color: currentColor;
   --badge-focus-ring-width: 2px;
@@ -1174,8 +1194,8 @@
 .panel-workspace-panel__items:not([data-layout="row"]) > .panel-workspace-panel__lead { flex: none; }
 
 .panel__count {
-  --panel-workspace-panel__header-1-background: var(--color-primary);
-  --panel-workspace-panel__header-1-color: var(--color-background);
+  --panel-workspace-panel__header-1-background: var(--color-border);
+  --panel-workspace-panel__header-1-color: var(--color-ink);
   --panel-workspace-panel__header-1-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --panel-workspace-panel__header-1-font-size: 11px;
   --panel-workspace-panel__header-1-font-weight: 600;
@@ -1188,7 +1208,7 @@
   --panel-workspace-panel__header-1-border-right-width: 0;
   --panel-workspace-panel__header-1-border-bottom-width: 0;
   --panel-workspace-panel__header-1-shadow: none;
-  --panel-workspace-panel__header-1-icon-color: var(--color-success);
+  --panel-workspace-panel__header-1-icon-color: var(--color-muted-ink);
   --panel-workspace-panel__header-1-icon-size: 13px;
   --panel-workspace-panel__header-1-focus-ring-color: currentColor;
   --panel-workspace-panel__header-1-focus-ring-width: 2px;
