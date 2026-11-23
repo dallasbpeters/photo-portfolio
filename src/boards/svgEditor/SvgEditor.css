@@ -108,6 +108,11 @@
   cursor: crosshair;
 }
 
+/* The text cursor only while the Text tool is on, so it says which is. */
+.svg-editor__canvas[data-tool="text"] {
+  cursor: text;
+}
+
 .svg-editor__message {
   position: absolute;
   inset: 0;
