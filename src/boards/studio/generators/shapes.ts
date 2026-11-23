@@ -5,6 +5,7 @@ import { faded } from "./mosaicFeather";
 import { groundOf, pt } from "./patternCommon";
 import { drawPrims, type Prim, primsDoc } from "./prims";
 import { SHAPES_BG, SHAPES_LOOKS, SHAPES_PARAMS } from "./shapesParams";
+import { fontFor, textWidth } from "./vectorType";
 
 /**
  * Shapes: one shape, repeated along a path — a spiral, a ring, a line, a
@@ -169,6 +170,8 @@ interface Copy {
   colour: string;
   /** Mirrored across its own upright: every other copy, by choice. */
   flip: boolean;
+  /** Its place in the run, for one letter per copy. */
+  index: number;
   opacity: number;
   size: number;
   x: number;
@@ -200,6 +203,45 @@ const facingOf = (v: StudioValues) => {
     return v.face;
   }
   return v.follow === true ? "along" : "none";
+};
+
+const textOf = (v: StudioValues) => {
+  const text = String(v.text ?? "PRETEXT").trim();
+  return text || "PRETEXT";
+};
+
+/**
+ * Text as a shape: set in an outline face (vectorType.ts), centred on the
+ * copy's point at about the size of the other shapes, so it turns, sizes
+ * and repeats like them and stays vector. Whole on every copy, or one
+ * letter per copy, spelling the text along the path. Null until the face
+ * has loaded; the preview redraws when it arrives.
+ */
+const textUnits = (v: StudioValues): ((index: number) => string) | null => {
+  const font = fontFor(
+    String(v.font || "DM Sans"),
+    Number(v.fontWeight) || 800
+  );
+  if (!font) {
+    return null;
+  }
+  const em = 2 * (numOr(v.textSize, 100) / 100);
+  const text = textOf(v);
+  const letters = [...text.replace(/\s+/g, "")];
+  const cache = new Map<string, string>();
+  const setOf = (run: string) => {
+    const had = cache.get(run);
+    if (had !== undefined) {
+      return had;
+    }
+    const w = textWidth(font, run, em);
+    const d = font.getPath(run, -w / 2, em * 0.35, em).toPathData(3);
+    cache.set(run, d);
+    return d;
+  };
+  return v.letters === "each"
+    ? (index) => setOf(letters[index % Math.max(1, letters.length)] ?? "")
+    : () => setOf(text);
 };
 
 /** Where each copy goes, how it's turned, sized and coloured. */
@@ -272,6 +314,7 @@ const copiesOf = (v: StudioValues, ctx: RenderContext): Copy[] => {
         numOr(v.rotation, 0) * DEG + turned + (rand() - 0.5) * jitter * Math.PI,
       colour: colourOf(v, ctx, i, st),
       flip: alternate === "mirror" && odd,
+      index: i,
       opacity:
         lerp(
           numOr(v.opacityFrom, 100),
@@ -408,7 +451,13 @@ const linesOf = (
 };
 
 export const shapesOf = (v: StudioValues, ctx: RenderContext): Prim[] => {
-  const unit = (UNIT[String(v.shape)] ?? UNIT.square)(numOr(v.sides, 6));
+  const isText = v.shape === "text";
+  const texts = isText ? textUnits(v) : null;
+  if (isText && !texts) {
+    return [];
+  }
+  const plain = (UNIT[String(v.shape)] ?? UNIT.square)(numOr(v.sides, 6));
+  const unitAt = (index: number) => texts?.(index) ?? plain;
   const line = v.shape === "line";
   const style = line ? "outline" : String(v.style || "fill");
   const sw = numOr(v.weight, 2);
@@ -433,7 +482,7 @@ export const shapesOf = (v: StudioValues, ctx: RenderContext): Prim[] => {
     const edge = style === "both" ? faded(ink, c.opacity) : paint;
     const mx = c.flip ? -sx : sx;
     return {
-      d: unit,
+      d: unitAt(c.index),
       fill: style === "outline" ? null : paint,
       m: [
         a * mx,

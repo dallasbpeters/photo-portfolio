@@ -15,6 +15,9 @@ const ctx = {
   width: 400,
 };
 
+/** Numbers in path data. */
+const NUMBERS = /-?\d+(\.\d+)?/g;
+
 /** A colour whose alpha is 0. */
 const CLEAR = /00$/;
 
@@ -257,5 +260,48 @@ describe("Shapes instances", () => {
       .filter((p) => p.t === "path" && p.m)
       .map((p) => (p.t === "path" && p.m ? Math.sign(p.m[0] ?? 1) : 0));
     expect(flips.slice(0, 4)).toEqual([1, -1, 1, -1]);
+  });
+});
+
+describe("Shapes text", () => {
+  it("sets the text in the chosen face, whole or one letter per copy", async () => {
+    const { fontReady } = await import("./vectorType");
+    expect(await fontReady("DM Sans", 800)).not.toBeNull();
+    const whole = shapesOf(
+      values(shapesTool, { count: 4, shape: "text", text: "AB", twist: 0 }),
+      ctx
+    );
+    const ds = whole.map((p) => (p.t === "path" ? p.d : ""));
+    expect(ds.every((d) => d.length > 20)).toBe(true);
+    expect(new Set(ds).size).toBe(1);
+    const each = shapesOf(
+      values(shapesTool, {
+        count: 4,
+        letters: "each",
+        shape: "text",
+        text: "AB",
+        twist: 0,
+      }),
+      ctx
+    ).map((p) => (p.t === "path" ? p.d : ""));
+    expect(each[0]).toBe(each[2]);
+    expect(each[0]).not.toBe(each[1]);
+  });
+
+  it("sizes the text by its own setting", async () => {
+    const { fontReady } = await import("./vectorType");
+    await fontReady("DM Sans", 800);
+    const width = (textSize: number) => {
+      const [p] = shapesOf(
+        values(shapesTool, { count: 1, shape: "text", text: "W", textSize }),
+        ctx
+      );
+      const xs = (p?.t === "path" ? p.d : "")
+        .match(NUMBERS)
+        ?.filter((_, i) => i % 2 === 0)
+        .map(Number) ?? [0];
+      return Math.max(...xs) - Math.min(...xs);
+    };
+    expect(width(200)).toBeGreaterThan(width(100) * 1.8);
   });
 });

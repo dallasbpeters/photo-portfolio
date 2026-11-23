@@ -1,6 +1,7 @@
 import type { StudioParam, StudioValues } from "../types";
 import { numOr } from "./cellField";
 import { colourParams, groundParams, isOneOf } from "./patternCommon";
+import { OUTLINE_FAMILIES } from "./vectorType";
 
 /**
  * The Shapes tool's settings, grouped as the panel lists them: the shape,
@@ -58,8 +59,49 @@ export const SHAPES_PARAMS: StudioParam[] = [
       { label: "Petal", value: "petal" },
       { label: "Bar", value: "bar" },
       { label: "Line", value: "line" },
+      { label: "Text", value: "text" },
     ],
     type: "select",
+  },
+  {
+    default: "PRETEXT",
+    key: "text",
+    label: "Text",
+    type: "text",
+    when: isShape("text"),
+  },
+  {
+    default: "DM Sans",
+    key: "font",
+    label: "Font",
+    options: OUTLINE_FAMILIES.map((f) => ({ label: f, value: f })),
+    type: "select",
+    when: isShape("text"),
+  },
+  {
+    default: "800",
+    key: "fontWeight",
+    label: "Font weight",
+    options: [
+      { label: "Regular", value: "400" },
+      { label: "Bold", value: "700" },
+      { label: "Extra bold", value: "800" },
+      { label: "Black", value: "900" },
+    ],
+    type: "select",
+    when: isShape("text"),
+  },
+  range("textSize", "Text size (%)", 100, 10, 400, 5, isShape("text")),
+  {
+    default: "whole",
+    key: "letters",
+    label: "On each copy",
+    options: [
+      { label: "The whole text", value: "whole" },
+      { label: "One letter (spells it along)", value: "each" },
+    ],
+    type: "select",
+    when: isShape("text"),
   },
   range(
     "sides",
@@ -450,6 +492,38 @@ export const SHAPES_LOOKS: { name: string; values: StudioValues }[] = [
       sizeTo: 5,
       turns: 2.5,
       twist: 0,
+    },
+  },
+  {
+    name: "Words round a ring",
+    values: {
+      colourBy: "blend",
+      count: 24,
+      face: "along",
+      letters: "each",
+      path: "ring",
+      shape: "text",
+      sizeFrom: 9,
+      sizeTo: 9,
+      spread: 75,
+      text: "PRETEXT · REVIEW · ",
+      twist: 0,
+    },
+  },
+  {
+    name: "Word tunnel",
+    values: {
+      colourBy: "blend",
+      count: 22,
+      path: "centre",
+      shape: "text",
+      sizeCurve: -0.4,
+      sizeFrom: 90,
+      sizeTo: 6,
+      style: "outline",
+      text: "PRETEXT",
+      twist: 6,
+      weight: 1.5,
     },
   },
 ];
