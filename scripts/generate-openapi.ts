@@ -44,6 +44,9 @@ const OUT_YAML = path.join(ROOT, "openapi.yaml");
 // A copy under `public/`, so the deployed site serves the document itself,
 // and Bruno's sync can fetch it from the dev server.
 const OUT_DOCS = path.join(ROOT, "public", "openapi.json");
+// A copy beside the Mintlify site, which reads it from the repo. The repo is
+// private, so a raw.githubusercontent.com link to the root copy is a 404.
+const OUT_MINTLIFY = path.join(ROOT, "docs", "site", "openapi.json");
 
 const METHODS = ["get", "post", "put", "patch", "delete"] as const;
 type Method = (typeof METHODS)[number];
@@ -281,6 +284,7 @@ const document = {
 writeFileSync(OUT_JSON, `${JSON.stringify(document, null, 2)}\n`);
 mkdirSync(path.dirname(OUT_DOCS), { recursive: true });
 writeFileSync(OUT_DOCS, `${JSON.stringify(document, null, 2)}\n`);
+writeFileSync(OUT_MINTLIFY, `${JSON.stringify(document, null, 2)}\n`);
 writeFileSync(
   OUT_YAML,
   stringify(document, { aliasDuplicateObjects: false, lineWidth: 0 })

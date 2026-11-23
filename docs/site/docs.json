@@ -86,7 +86,7 @@
           {
             "group": "Endpoints",
             "openapi": {
-              "source": "https://raw.githubusercontent.com/Dallas-Peters-Design-Co/photo-portfolio/main/openapi.json",
+              "source": "/openapi.json",
               "directory": "api-reference"
             }
           }
