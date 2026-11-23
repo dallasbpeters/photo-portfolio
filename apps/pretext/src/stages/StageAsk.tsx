@@ -32,6 +32,13 @@ export function StageAsk({
   const [draft, setDraft] = useState("");
   const field = useRef<HTMLTextAreaElement>(null);
   const busy = status !== "ready";
+  const log = useRef<HTMLOListElement>(null);
+
+  // A new question or answer scrolls into view above the bar.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: scroll on each new message
+  useEffect(() => {
+    log.current?.lastElementChild?.scrollIntoView({ block: "nearest" });
+  }, [messages.length, status]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: resize on each change of the text
   useEffect(() => {
@@ -60,9 +67,15 @@ export function StageAsk({
   const shown = messages.slice(-6);
 
   return (
-    <section aria-label="Ask about this page" className="stage-ask">
+    <>
+      {/* The answers sit in the page above the bar, never over the page. */}
       {shown.length ? (
-        <ol aria-live="polite" className="stage-ask__log">
+        <ol
+          aria-label="Answers from the manual"
+          aria-live="polite"
+          className="stage-ask__log"
+          ref={log}
+        >
           {shown.map((m) => (
             <li
               className={`stage-ask__message stage-ask__message--${m.role === "user" ? "you" : "manual"}`}
@@ -78,42 +91,44 @@ export function StageAsk({
           ) : null}
         </ol>
       ) : null}
-      <form
-        className="setup-composer__box"
-        onSubmit={(event) => {
-          event.preventDefault();
-          send();
-        }}
-      >
-        <label className="setup-composer__label" htmlFor={`ask-${chapterId}`}>
-          Ask about this page
-        </label>
-        <textarea
-          className="setup-composer__field"
-          id={`ask-${chapterId}`}
-          onChange={(event) => setDraft(event.target.value)}
-          onKeyDown={onKeyDown}
-          placeholder={placeholder}
-          ref={field}
-          rows={1}
-          value={draft}
-        />
-        <div className="setup-composer__bar">
-          <span className="setup-composer__step">
-            Answers from the user manual
-          </span>
-          <span className="setup-composer__end">
-            <button
-              aria-label="Ask"
-              className="setup-composer__send"
-              disabled={!draft.trim() || busy}
-              type="submit"
-            >
-              <AppIcon icon={ArrowUp02Icon} />
-            </button>
-          </span>
-        </div>
-      </form>
-    </section>
+      <section aria-label="Ask about this page" className="stage-ask">
+        <form
+          className="setup-composer__box"
+          onSubmit={(event) => {
+            event.preventDefault();
+            send();
+          }}
+        >
+          <label className="setup-composer__label" htmlFor={`ask-${chapterId}`}>
+            Ask about this page
+          </label>
+          <textarea
+            className="setup-composer__field"
+            id={`ask-${chapterId}`}
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={onKeyDown}
+            placeholder={placeholder}
+            ref={field}
+            rows={1}
+            value={draft}
+          />
+          <div className="setup-composer__bar">
+            <span className="setup-composer__step">
+              Answers from the user manual
+            </span>
+            <span className="setup-composer__end">
+              <button
+                aria-label="Ask"
+                className="setup-composer__send"
+                disabled={!draft.trim() || busy}
+                type="submit"
+              >
+                <AppIcon icon={ArrowUp02Icon} />
+              </button>
+            </span>
+          </div>
+        </form>
+      </section>
+    </>
   );
 }

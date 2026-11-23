@@ -1,20 +1,13 @@
 /*
- * Ask about this page: answers above, the chat bar below. It stays in view
- * at the foot of the window, over the page, the width of the column it's
- * in, so it lines up with everything above it.
+ * Ask about this page: the chat bar stays in view at the foot of the
+ * window, the width of the column it's in. Only the bar floats; the answers
+ * sit in the page above it, so they never cover the page.
  */
 .stage-ask {
   position: sticky;
   inset-block-end: 1rem;
   z-index: 3;
   display: grid;
-  gap: 0.75rem;
-}
-
-/* The answers scroll within themselves rather than climb the page. */
-.stage-ask__log {
-  max-height: 40dvh;
-  overflow-y: auto;
 }
 
 .stage-ask__log {
@@ -27,11 +20,14 @@
 }
 
 .stage-ask__message {
+  /* Scrolled to above the bar that floats at the foot of the window. */
   max-width: 44rem;
   padding: 0.625rem 0.875rem;
   font-size: var(--body-font-size, 13px);
   font-weight: var(--body-font-weight, 500);
   line-height: 1.45;
+  /* Scrolled to above the bar that floats at the foot of the window. */
+  scroll-margin-block-end: 10rem;
   border-radius: 8px;
 }
 
