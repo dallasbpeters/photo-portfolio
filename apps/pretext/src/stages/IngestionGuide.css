@@ -184,3 +184,9 @@
 .guide__actions:empty {
   display: none;
 }
+
+/* A done row is as tall as its mark: the Change button (2.5rem) overhangs
+   it evenly, so the mark, the name and the button share one centre. */
+.guide__step[data-state="done"] > .button {
+  margin-block: calc((var(--mark) - 2.5rem) / 2);
+}

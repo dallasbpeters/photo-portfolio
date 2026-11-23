@@ -243,10 +243,6 @@ export function IngestionStage({
         state={state}
         update={update}
       />
-      <StageAsk
-        chapterId="ingestion"
-        placeholder="Ask about this step, e.g. what counts as study context?"
-      />
       {state.files.length ? (
         <section aria-label="Your documents" className="ingestion__documents">
           <Text as="h2" variant="h4">
@@ -269,6 +265,10 @@ export function IngestionStage({
           </div>
         </section>
       ) : null}
+      <StageAsk
+        chapterId="ingestion"
+        placeholder="Ask about this step, e.g. what counts as study context?"
+      />
       <FileActions
         clear={selection.clear}
         selected={selection.selected}
