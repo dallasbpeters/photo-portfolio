@@ -1,7 +1,8 @@
-import type paper from "paper";
+import paper from "paper";
 import { afterEach, describe, expect, it } from "vitest";
 import { SvgEditorEngine } from "./engine";
 import { groupsToMasks, masksToGroups } from "./svgMasks";
+import { selectedSegments, selectPointsIn } from "./tools";
 
 /**
  * The SVG editor's document, in a real canvas: what loads, what the
@@ -142,6 +143,32 @@ describe("SvgEditorEngine, the file's shape", () => {
     e.exitTo(0);
     e.selectAll();
     expect(e.selectedTop).toHaveLength(1);
+  });
+});
+
+describe("points and text", () => {
+  it("selects the points inside a box, across paths", () => {
+    const e = open(TWO_SQUARES);
+    // Red is 10–50, blue 30–70: this box holds red's corner at (50, 50)
+    // and blue's at (30, 30), and no other point.
+    selectPointsIn(e.root, new paper.Rectangle(25, 25, 30, 30));
+    const picked = selectedSegments(e.scope.project)
+      .map((s) => `${Math.round(s.point.x)},${Math.round(s.point.y)}`)
+      .sort();
+    expect(picked).toEqual(["30,30", "50,50"]);
+  });
+
+  it("keeps the picker's font ref on text, for Convert to outlines", () => {
+    const e = open(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><text x="10" y="50" font-size="20">Hi</text></svg>`
+    );
+    const [text] = e.root.children;
+    e.select(text);
+    e.setTextFont("g:Plus Jakarta Sans");
+    expect((text as paper.PointText).fontFamily).toBe("Plus Jakarta Sans");
+    expect(text.data.fontRef).toBe("g:Plus Jakarta Sans");
+    e.undo();
+    expect(e.root.children[0].data.fontRef).toBeUndefined();
   });
 });
 

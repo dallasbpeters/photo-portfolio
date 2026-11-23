@@ -1,5 +1,6 @@
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { BoardFontPicker } from "../BoardFontPicker";
 import { ColorWell } from "../ColorWell";
 import { isTransparent } from "../drawing/drawing";
 import type { BooleanOp, Paint, SvgEditorEngine } from "./engine";
@@ -24,17 +25,6 @@ const BOOLEANS: { label: string; op: BooleanOp; title: string }[] = [
   },
   { label: "Exclude", op: "exclude", title: "Keep only where they don't" },
   { label: "Divide", op: "divide", title: "Cut them into separate pieces" },
-];
-
-/** Families offered for text; any other name can be typed. */
-const FONT_CHOICES = [
-  "Sentient",
-  "Plus Jakarta Sans",
-  "Space Mono",
-  "Archivo",
-  "Public Sans",
-  "Georgia, serif",
-  "Helvetica, Arial, sans-serif",
 ];
 
 const FONT_WEIGHTS: [string, string][] = [
@@ -70,22 +60,15 @@ export function SvgEditorPanel({
       {text ? (
         <section className="svg-editor-panel__section">
           <p className="svg-editor-panel__heading">Font</p>
-          <label className="svg-editor-panel__field svg-editor-panel__field--wide">
-            <span>Family</span>
-            <input
-              className="svg-editor-panel__number"
-              list="svg-editor-fonts"
-              onChange={(e) =>
-                engine.setTextStyle({ fontFamily: e.target.value })
-              }
-              value={String(text.fontFamily ?? "")}
-            />
-            <datalist id="svg-editor-fonts">
-              {FONT_CHOICES.map((family) => (
-                <option key={family} value={family} />
-              ))}
-            </datalist>
-          </label>
+          {/* The same font picker as the board's text and the Studio. */}
+          <BoardFontPicker
+            onChange={(value) => engine.setTextFont(value)}
+            value={
+              typeof text.data?.fontRef === "string"
+                ? text.data.fontRef
+                : String(text.fontFamily ?? "") || null
+            }
+          />
           <label className="svg-editor-panel__field">
             <span>Size</span>
             <input

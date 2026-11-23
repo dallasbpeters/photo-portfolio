@@ -101,7 +101,11 @@ export const textToPath = async (
   text: paper.PointText
 ): Promise<paper.CompoundPath | string> => {
   const family = String(text.fontFamily ?? "");
-  const source = outlineSourceFor(family);
+  // The picker's own ref when the font was chosen here; else a guess from
+  // the family name, for text that came in with the file.
+  const chosen = text.data?.fontRef;
+  const source =
+    typeof chosen === "string" && chosen ? chosen : outlineSourceFor(family);
   const font = source
     ? await outlineFontReady(source, weightOf(text.fontWeight))
     : null;

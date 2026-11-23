@@ -261,10 +261,6 @@
   font-size: 0.8125rem;
 }
 
-.svg-editor-panel__field--wide {
-  grid-template-columns: 1fr 9rem;
-}
-
 .svg-editor-panel__number {
   box-sizing: border-box;
   width: 100%;

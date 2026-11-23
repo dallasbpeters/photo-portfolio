@@ -139,8 +139,10 @@ const grabFor = (
   event: paper.ToolEvent
 ): Grab | null => {
   if (hit.type === "segment") {
-    if (!event.modifiers.shift) {
-      for (const segment of hit.segment.path.segments) {
+    // A press on a point already selected keeps the others, so the whole
+    // selection can be dragged; on another point it starts a new selection.
+    if (!(event.modifiers.shift || hit.segment.selected)) {
+      for (const segment of selectedSegments(engine.scope.project)) {
         segment.selected = false;
       }
     }
@@ -174,13 +176,33 @@ const dragHandle = (
   }
 };
 
+/** Every selected point in the document, in every path. */
+export const selectedSegments = (project: paper.Project): paper.Segment[] =>
+  (project.getItems({ class: paper.Path }) as paper.Path[]).flatMap((path) =>
+    path.segments.filter((segment) => segment.selected)
+  );
+
+/** The points inside `box`, in every path under `root`, selected. */
+export const selectPointsIn = (root: paper.Item, box: paper.Rectangle) => {
+  const paths = root.getItems({ class: paper.Path }) as paper.Path[];
+  for (const path of paths) {
+    if (!(path.visible && box.intersects(path.bounds))) {
+      continue;
+    }
+    for (const segment of path.segments) {
+      if (box.contains(segment.point)) {
+        segment.selected = true;
+      }
+    }
+  }
+};
+
 const dragGrab = (grab: Grab, event: paper.ToolEvent) => {
   if (grab.kind === "point") {
-    const { path } = grab.segment;
-    for (const segment of path.segments) {
-      if (segment.selected) {
-        segment.point = segment.point.add(event.delta);
-      }
+    // Every selected point moves together, across paths, as a box-selection
+    // of several points is dragged as one.
+    for (const segment of selectedSegments(grab.segment.path.project)) {
+      segment.point = segment.point.add(event.delta);
     }
   } else if (grab.kind === "path") {
     grab.path.position = grab.path.position.add(event.delta);
@@ -273,16 +295,23 @@ function directTool(engine: SvgEditorEngine) {
   const tool = new scope.Tool();
   let grab: Grab | null = null;
   let changed = false;
+  // A drag from empty space: the box whose points get selected.
+  let marquee: paper.Path | null = null;
+  let boxing = false;
 
   tool.onMouseDown = (event: paper.ToolEvent) => {
     changed = false;
     grab = null;
+    boxing = false;
     const hit = scope.project.hitTest(
       event.point,
       hitOptions(scope, { handles: true, segments: true })
     );
     if (!hit) {
-      scope.project.deselectAll();
+      if (!event.modifiers.shift) {
+        scope.project.deselectAll();
+      }
+      boxing = true;
       engine.notify();
       return;
     }
@@ -302,6 +331,11 @@ function directTool(engine: SvgEditorEngine) {
   };
 
   tool.onMouseDrag = (event: paper.ToolEvent) => {
+    if (boxing) {
+      marquee?.remove();
+      marquee = drawMarquee(scope, event);
+      return;
+    }
     if (!grab) {
       return;
     }
@@ -313,6 +347,13 @@ function directTool(engine: SvgEditorEngine) {
   };
 
   tool.onMouseUp = () => {
+    if (marquee) {
+      const box = marquee.bounds;
+      marquee.remove();
+      marquee = null;
+      selectPointsIn(engine.root, box);
+    }
+    boxing = false;
     grab = null;
     engine.notify();
   };

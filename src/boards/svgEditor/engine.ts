@@ -1,4 +1,6 @@
 import paper from "paper";
+import { parseFontRef } from "../../../config/fontRef.js";
+import { loadFontRefReady } from "../../theme/remoteFonts";
 import { textToPath } from "./outlineText";
 import {
   groupsToMasks,
@@ -245,7 +247,11 @@ export class SvgEditorEngine {
     this.scope.activate();
   }
 
+  /** Set once the editor has closed, for work that finishes after. */
+  private readonly life: { closed: boolean } = { closed: false };
+
   destroy() {
+    this.life.closed = true;
     this.scope.project.clear();
     this.scope.view.remove();
   }
@@ -443,6 +449,31 @@ export class SvgEditorEngine {
     const items = this.selectedTop;
     const [only] = items;
     return items.length === 1 && only instanceof paper.PointText ? only : null;
+  }
+
+  /**
+   * Sets the selected text's font from the app's font picker: a font ref
+   * ("g:Plus Jakarta Sans", "f:satoshi:Satoshi") or a family name. The ref
+   * is kept on the text, so Convert to outlines reads that exact face, and
+   * the face is loaded so the canvas draws it.
+   */
+  setTextFont(value: string | null) {
+    const { text } = this;
+    if (!(text && value)) {
+      return;
+    }
+    this.checkpoint();
+    text.fontFamily = parseFontRef(value)?.family ?? value;
+    text.data.fontRef = value;
+    this.notify();
+    void loadFontRefReady(value).then(() => {
+      // Drawn again once the face has arrived, if the editor is still open.
+      if (this.life.closed) {
+        return;
+      }
+      this.scope.view.update();
+      this.notify();
+    });
   }
 
   /** Sets the selected text's family, size or weight. */
