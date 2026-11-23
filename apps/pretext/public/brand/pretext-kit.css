@@ -1,4 +1,4 @@
-/* Brand kit revision: 5758559807ae2851d76ad2007797f7693f5becd4176a59e12a02c3360f99aeff */
+/* Brand kit revision: e5714eb4944547d4cf9d8bb231dadef4cf945343feb5244566a0bce42ddb836a */
 /* Generated from the Pretex[t] brand kit. */
 @import url("https://fonts.googleapis.com/css?family=Geist:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 @import url("https://api.fontshare.com/v2/css?f[]=general-sans%40100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900&display=swap");
@@ -18,9 +18,9 @@
   --color-error: oklch(46.096% 0.185013 19.602);
   --color-green: oklch(45.0184% 0.11727 152.453);
   --color-muted-ink: oklch(51.0686% 0.012472 136.601);
-  --color-warning: oklch(64.6412% 0.167293 43.97);
-  --color-onbright: oklch(10.0082% 0.01201 144.613);
+  --color-warning: oklch(62.9837% 0.169158 43.899);
   --color-info: oklch(63.0873% 0.140618 244.907);
+  --color-onbright: oklch(10.0082% 0.01201 144.613);
   --color-neutral: oklch(93.3679% 0.005459 95.103);
   --kit-primary: oklch(31.687% 0.21628 265.592);
   --kit-background: oklch(97.9827% 0.00452 78.298);
@@ -34,9 +34,9 @@
   --kit-error: oklch(46.096% 0.185013 19.602);
   --kit-green: oklch(45.0184% 0.11727 152.453);
   --kit-muted-ink: oklch(51.0686% 0.012472 136.601);
-  --kit-warning: oklch(64.6412% 0.167293 43.97);
-  --kit-onbright: oklch(10.0082% 0.01201 144.613);
+  --kit-warning: oklch(62.9837% 0.169158 43.899);
   --kit-info: oklch(63.0873% 0.140618 244.907);
+  --kit-onbright: oklch(10.0082% 0.01201 144.613);
   --kit-neutral: oklch(93.3679% 0.005459 95.103);
   --color-primary-ring: oklch(from var(--color-primary) l c h / 48%);
   --font-primary: "General Sans", ui-sans-serif, system-ui, sans-serif;
@@ -356,7 +356,7 @@
 }
 :root .badge--warning {
   --badge-background: var(--color-warning);
-  --badge-color: var(--color-onbright);
+  --badge-color: var(--color-field);
   --badge-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --badge-font-size: 11px;
   --badge-font-weight: 600;
@@ -369,7 +369,7 @@
   --badge-border-right-width: 0;
   --badge-border-bottom-width: 0;
   --badge-shadow: none;
-  --badge-icon-color: var(--color-onbright);
+  --badge-icon-color: var(--color-field);
   --badge-icon-size: 13px;
   --badge-focus-ring-color: currentColor;
   --badge-focus-ring-width: 2px;
@@ -635,7 +635,7 @@
   --tag-focus-ring-width: 2px;
 }
 :root .tag--excluded {
-  --tag-background: oklch(46.096% 0.185013 19.602 / 0.12157);
+  --tag-background: oklch(66.6525% 0.190809 33.714 / 0.18824);
   --tag-color: var(--color-ink);
   --tag-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --tag-font-size: 11px;
@@ -649,13 +649,13 @@
   --tag-border-right-width: 1px;
   --tag-border-bottom-width: 1px;
   --tag-shadow: none;
-  --tag-icon-color: var(--color-error);
+  --tag-icon-color: oklch(46.0703% 0.184815 21.089);
   --tag-icon-size: 16px;
   --tag-focus-ring-color: currentColor;
   --tag-focus-ring-width: 2px;
 }
 :root .tag--needs-attention {
-  --tag-background: oklch(63.117% 0.141373 43.755 / 0.16863);
+  --tag-background: oklch(69.1434% 0.184208 43.799 / 0.21961);
   --tag-color: var(--color-ink);
   --tag-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --tag-font-size: 11px;

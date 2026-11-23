@@ -92,12 +92,7 @@
 }
 
 .button-group--dividers .button-group__item + .button-group__item {
-  border-inline-start: 1px solid
-    color-mix(
-      in oklch,
-      var(--button-group-color, currentColor) 35%,
-      transparent
-    );
+  border-inline-start: 1px solid var(--color-border);
 }
 
 .button-group__item:hover:not(:disabled) {
