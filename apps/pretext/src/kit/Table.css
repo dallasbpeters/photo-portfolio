@@ -82,6 +82,15 @@
   border-block-end: 0;
 }
 
+/* A row that opens on click (onRowClick): the pointer says so. */
+.table__row--link {
+  cursor: pointer;
+}
+
+.table__row--link:hover > .table__td {
+  background: var(--color-surface);
+}
+
 .table__empty {
   padding: 16px 12px;
   text-align: center;

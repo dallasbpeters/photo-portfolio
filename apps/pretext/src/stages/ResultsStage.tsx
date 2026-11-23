@@ -5,7 +5,6 @@ import { type ReactNode, type RefObject, useState } from "react";
 import { Accordion } from "../kit/Accordion";
 import { Button } from "../kit/Button";
 import { Card } from "../kit/Card";
-import { Checkbox } from "../kit/Checkbox";
 import { Dialog } from "../kit/Dialog";
 import { Divider } from "../kit/Divider";
 import { ListItem } from "../kit/ListItem";
@@ -30,7 +29,6 @@ import {
   resultStatus,
   type StudyState,
   setDone,
-  toggleIn,
   type UpdateStudy,
 } from "./useStudy";
 import "./ResultsStage.css";
@@ -67,7 +65,6 @@ export function ResultsStage({
     () => !window.matchMedia("(max-width: 760px)").matches
   );
   const [findingExpanded, setFindingExpanded] = useState(true);
-  const [selected, setSelected] = useState<string[]>([]);
   const [manage, setManage] = useState(false);
   const [category, setCategory] = useState("all");
   const rows = state.resultOrder.flatMap((id) => rowById.get(id) ?? []);
@@ -92,9 +89,6 @@ export function ResultsStage({
   const source = state.files.find(
     (f) => f.category === "results" && f.status === "parsed"
   );
-  const allSelected =
-    reviewed > 0 &&
-    rows.every((r) => !eligible(r.id) || selected.includes(r.id));
   function generate(ids: string[]) {
     const records = rows
       .filter((r) => ids.includes(r.id) && eligible(r.id))
@@ -153,7 +147,6 @@ export function ResultsStage({
       setFindingId(first.id);
       setFindingExpanded(true);
     }
-    setSelected([]);
     setView("findings");
     setChooserOpen(true);
   }
@@ -188,8 +181,8 @@ export function ResultsStage({
   }
 
   const resultsTitle = `Results (${shownRows.length})`;
-  const reviewedIds = rows.filter((r) => eligible(r.id)).map((r) => r.id);
-  const selection = selected.filter(eligible);
+  // Findings come from the reviewed results in the category shown.
+  const reviewedIds = shownRows.filter((r) => eligible(r.id)).map((r) => r.id);
   const resultsList = (
     <div className="results-browser">
       <div className="result-actions">
@@ -197,21 +190,19 @@ export function ResultsStage({
         <Tag variant="excluded">Excluded</Tag>
         <Tag variant="not-reviewed">Not reviewed</Tag>
       </div>
-      {/* The one way to make findings: from the chosen results if any were
-          chosen in Manage results, otherwise from every reviewed result. */}
+      {/* The one way to make findings: from the reviewed results in the
+          category shown, so a category tab is how to choose a few. */}
       <Button
         disabled={!reviewedIds.length}
         leadingIcon={<Glyph icon={AiChat02Icon} />}
-        onClick={() => synthesise(selection.length ? selection : reviewedIds)}
+        onClick={() => synthesise(reviewedIds)}
         variant="ghost"
       >
-        {selection.length
-          ? `Generate findings (${selection.length} chosen)`
-          : `Generate findings (${reviewedIds.length} reviewed)`}
+        {`Generate findings (${reviewedIds.length} reviewed)`}
       </Button>
       <Text className="results-browser__hint" variant="small">
         {reviewedIds.length
-          ? "From every reviewed result, or only the ones you choose in Manage results."
+          ? "From the reviewed results in the category shown."
           : "Mark results reviewed to generate findings from them."}
       </Text>
       <ul className="results-browser__list">
@@ -300,22 +291,32 @@ export function ResultsStage({
   const panelContent = reviewingFinding ? findingsList : resultsList;
   return (
     <>
-      {categories.length > 1 ? (
-        <Tabs
-          aria-label="Result categories"
-          className="study__groups"
-          onValueChange={(value) => {
-            setCategory(value);
-            setFocus(null);
-            setFindingId("");
-          }}
-          tabs={[
-            { label: "All Results", value: "all" },
-            ...categories.map(([value, label]) => ({ label, value })),
-          ]}
-          value={category}
-        />
-      ) : null}
+      <div className="results-categories">
+        {categories.length > 1 ? (
+          <Tabs
+            aria-label="Result categories"
+            className="study__groups"
+            onValueChange={(value) => {
+              setCategory(value);
+              setFocus(null);
+              setFindingId("");
+            }}
+            tabs={[
+              { label: "All Results", value: "all" },
+              ...categories.map(([value, label]) => ({ label, value })),
+            ]}
+            value={category}
+          />
+        ) : null}
+        {/* Beside the labels it manages: what each result is filed under. */}
+        <Button
+          leadingIcon={<Glyph icon={Settings02Icon} />}
+          onClick={() => setManage(true)}
+          variant="ghost"
+        >
+          Manage categories
+        </Button>
+      </div>
       <div className="study__body results-workspace">
         <aside
           aria-label="Results and findings browser"
@@ -358,24 +359,15 @@ export function ResultsStage({
           <Panel
             className="study-panel"
             footer={
-              <>
-                <Button
-                  leadingIcon={<Glyph icon={Settings02Icon} />}
-                  onClick={() => setManage(true)}
-                  variant="ghost"
-                >
-                  Manage results
-                </Button>
-                <Button
-                  disabled={!approved.length}
-                  onClick={() => {
-                    update((s) => setDone(s, 1, true));
-                    go(projectPath(project, "evidence"));
-                  }}
-                >
-                  Continue to Evidence Screening
-                </Button>
-              </>
+              <Button
+                disabled={!approved.length}
+                onClick={() => {
+                  update((s) => setDone(s, 1, true));
+                  go(projectPath(project, "evidence"));
+                }}
+              >
+                Continue to Evidence Screening
+              </Button>
             }
             title="Workspace"
             variant="workspace"
@@ -432,28 +424,14 @@ export function ResultsStage({
           open={manage}
           showActions={false}
           showCloseButton
-          title="Manage results"
+          title="Manage categories"
         >
-          <Checkbox
-            checked={allSelected}
-            disabled={!reviewedIds.length}
-            indeterminate={selection.length > 0 && !allSelected}
-            onCheckedChange={(on) => setSelected(on ? reviewedIds : [])}
-          >
-            Select all reviewed results
-          </Checkbox>
-          <ul aria-label="Results to manage" className="result-management">
+          <ul aria-label="Result categories" className="result-management">
             {rows.map((r, i) => (
               <li key={r.id}>
-                <Checkbox
-                  checked={selection.includes(r.id)}
-                  disabled={!eligible(r.id)}
-                  onCheckedChange={(on) =>
-                    setSelected((ids) => toggleIn(ids, r.id, on))
-                  }
-                >
+                <span className="result-management__label">
                   {state.resultLabels[r.id] || r.label}
-                </Checkbox>
+                </span>
                 <Select
                   label={`Category for ${state.resultLabels[r.id] || r.label}`}
                   onValueChange={(value) =>

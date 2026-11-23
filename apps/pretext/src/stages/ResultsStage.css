@@ -100,9 +100,26 @@
   border-block-start: 1px solid var(--color-border);
 }
 
-.result-management .checkbox {
+.result-management__label {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+/* The category tabs, with Manage categories at the row's end. */
+.results-categories {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.results-categories > .study__groups {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.results-categories > .button {
+  flex: none;
+  margin-inline-start: auto;
 }
 
 @media (max-width: 38rem) {

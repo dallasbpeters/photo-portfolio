@@ -461,6 +461,17 @@
   border-inline-start: 1px solid var(--color-border);
 }
 
+/*
+ * Open, the dock pushes the page over rather than covering it, so the page
+ * stays in view beside the conversation. On a narrow screen there is no
+ * room for both, and it covers the page as a sheet.
+ */
+@media (width >= 64rem) {
+  .app-shell:has(> .setup-dock) {
+    padding-inline-end: 28rem;
+  }
+}
+
 .setup-dock__head {
   display: flex;
   gap: 0.25rem;

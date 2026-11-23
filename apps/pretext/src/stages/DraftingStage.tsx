@@ -339,7 +339,7 @@ export function DraftingStage({
               toast("Manuscript exported as plain text.");
             }}
           >
-            Export
+            Export manuscript
           </ButtonGroupItem>
           <ButtonGroupItem icon={icon(Share08Icon)} onClick={share}>
             Share

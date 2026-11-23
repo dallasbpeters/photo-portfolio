@@ -143,3 +143,34 @@
 .login-card__field .login-card__input:focus-visible {
   outline: none;
 }
+
+/* The submit button's working sign: a ring that turns, or pulses when the
+   reader has asked for less motion. */
+.login-card__spinner {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: login-card-spin 0.8s linear infinite;
+}
+
+@keyframes login-card-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-card__spinner {
+    border-inline-end-color: currentColor;
+    animation: login-card-pulse 1.2s ease-in-out infinite;
+  }
+}
+
+@keyframes login-card-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}

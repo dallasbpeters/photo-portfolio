@@ -73,7 +73,7 @@
         },
         {
           "title": "Export search log",
-          "body": "To record your search strategy, for example for a methods section or a reporting checklist, choose Export search log (CSV) in the right panel. The file lists every successful search in the project, for findings and topics, with the database, date, query, and counts of papers retrieved, screened, shortlisted, and included. Papers you added by hand are listed too, one row each, with \"Added by hand\" as the database."
+          "body": "To record your search strategy, for example for a methods section or a reporting checklist, choose Export search log in the right panel. The file lists every successful search in the project, for findings and topics, with the database, date, query, and counts of papers retrieved, screened, shortlisted, and included. Papers you added by hand are listed too, one row each, with \"Added by hand\" as the database."
         },
         {
           "title": "Background Topics",

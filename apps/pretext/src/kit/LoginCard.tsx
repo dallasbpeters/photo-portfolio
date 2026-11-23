@@ -158,7 +158,19 @@ export function LoginCard({
           ) : null}
         </div>
         <div className="login-card__actions">
-          <Button disabled={submitting} type="submit" variant="primary">
+          {/* While signing in, a small turning ring beside the words says
+              the button is still working, not stuck. */}
+          <Button
+            aria-busy={submitting || undefined}
+            disabled={submitting}
+            leadingIcon={
+              submitting ? (
+                <span aria-hidden="true" className="login-card__spinner" />
+              ) : undefined
+            }
+            type="submit"
+            variant="primary"
+          >
             {submitLabel}
           </Button>
           <button

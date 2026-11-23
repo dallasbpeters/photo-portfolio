@@ -79,7 +79,7 @@ interface ToastData {
 }
 
 function ToastList() {
-  const { toasts } = BaseToast.useToastManager<ToastData>();
+  const { close, toasts } = BaseToast.useToastManager<ToastData>();
   return toasts.map((toast) => {
     const variant = toast.data?.variant ?? "primary";
     return (
@@ -96,7 +96,12 @@ function ToastList() {
         {toast.data?.actionLabel ? (
           <BaseToast.Action
             className="toast__action"
-            onClick={toast.data.onAction}
+            // The action is done once: Undo puts things back, then the
+            // toast goes, so it can't be pressed a second time.
+            onClick={() => {
+              toast.data?.onAction?.();
+              close(toast.id);
+            }}
           >
             {toast.data.actionLabel}
           </BaseToast.Action>
@@ -133,10 +138,16 @@ export interface ShowToastOptions {
   actionLabel?: string;
   onAction?: () => void;
   priority?: "low" | "high";
-  /** ms before auto-dismiss; 0 keeps it until closed. */
+  /**
+   * ms before auto-dismiss; 0 keeps it until closed. A toast with an action
+   * (Undo) stays up to a minute, so the action is there to reach.
+   */
   timeout?: number;
   variant?: ToastVariant;
 }
+
+/** How long a toast with an action stays, unless it is closed first. */
+export const ACTION_TOAST_TIMEOUT = 60_000;
 
 /** Inside <ToastProvider>: toast("Saved") shows a toast and returns its id. */
 export function useToast() {
@@ -150,7 +161,9 @@ export function useToast() {
       },
       description: message,
       priority: options.priority,
-      timeout: options.timeout,
+      timeout:
+        options.timeout ??
+        (options.actionLabel ? ACTION_TOAST_TIMEOUT : undefined),
     });
   return { close: manager.close, toast };
 }

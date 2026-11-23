@@ -12,6 +12,7 @@ import { Panel } from "../kit/Panel";
 import { Tag } from "../kit/Tag";
 import { Text } from "../kit/Text";
 import { Textarea } from "../kit/Textarea";
+import { useToast } from "../kit/Toast";
 import { go, projectPath } from "../navigation";
 import { Glyph } from "./Glyph";
 import "./ScreeningProgressPanel.css";
@@ -146,6 +147,22 @@ export function ScreeningProgressPanel({
   onOpenChange: (next: boolean) => void;
 }) {
   const decisions = Object.values(topicStatuses(state, topicId));
+  const { toast } = useToast();
+  // Clearing keeps what it cleared, so the toast's Undo puts it back.
+  const clearEvidence = () => {
+    const cleared = topicStatuses(state, topicId);
+    update((s) => setTopicStatuses(s, topicId, {}));
+    toast("Topic evidence cleared.", {
+      actionLabel: "Undo",
+      onAction: () =>
+        update((s) =>
+          setTopicStatuses(s, topicId, {
+            ...cleared,
+            ...topicStatuses(s, topicId),
+          })
+        ),
+    });
+  };
   const count = (status: string) =>
     decisions.filter((value) => value === status).length;
   const pending =
@@ -159,12 +176,13 @@ export function ScreeningProgressPanel({
       className="study-panel study-panel--right screening-progress"
       headerAction={
         <Button
-          aria-label="Export search log (CSV)"
           leadingIcon={<Glyph icon={FileDownloadIcon} />}
           onClick={() => exportSearchLog(state.searchLog)}
-          title="Export search log (CSV): database, date, query and record counts for searches across findings and topics"
+          title="A CSV of every search across findings and topics: database, date, query and record counts"
           variant="ghost"
-        />
+        >
+          Export search log
+        </Button>
       }
       onOpenChange={onOpenChange}
       open={open}
@@ -210,7 +228,7 @@ export function ScreeningProgressPanel({
           <Dialog
             confirmLabel="Clear evidence"
             description={topicName}
-            onConfirm={() => update((s) => setTopicStatuses(s, topicId, {}))}
+            onConfirm={clearEvidence}
             title="Clear evidence for this topic?"
             trigger={
               <Button

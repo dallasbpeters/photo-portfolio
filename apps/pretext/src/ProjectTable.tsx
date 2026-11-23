@@ -29,6 +29,10 @@ const STATUS_BADGE: Record<Project["status"], BadgeVariant> = {
   "In-Progress": "active",
 };
 
+/** The row's action, said once at its end: the name is already in the row. */
+const openLabel = (project: Project) =>
+  project.status === "Complete" ? "Open" : "Continue";
+
 const stageSlug = (project: Project) =>
   stages[Math.min(Math.max(project.step, 1), stages.length) - 1][2];
 
@@ -133,13 +137,14 @@ function columns(actions: ProjectRowActions): TableColumn<Project>[] {
       cell: (project) => (
         <span className="project-table__actions">
           <Button
+            aria-label={`${openLabel(project)} ${project.name}`}
             className="project-table__open"
             disabled={project.status === "Archived"}
             onClick={() => go(projectPath(project.id, stageSlug(project)))}
             trailingIcon={<AppIcon icon={ArrowRight01Icon} />}
             variant="no-border"
           >
-            {`${project.status === "Complete" ? "Open" : "Continue"} ${project.name}`}
+            {openLabel(project)}
           </Button>
           <RowMenu actions={actions} project={project} />
         </span>
@@ -166,6 +171,12 @@ export function ProjectTable({
         columns={columns(actions)}
         empty={empty}
         getRowKey={(project) => project.id}
+        // A click anywhere on a row opens the project, as its Continue does.
+        onRowClick={(project) => {
+          if (project.status !== "Archived") {
+            go(projectPath(project.id, stageSlug(project)));
+          }
+        }}
         rows={projects}
       />
     </div>

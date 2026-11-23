@@ -1,4 +1,9 @@
-import type { ComponentPropsWithoutRef, Key, ReactNode } from "react";
+import type {
+  ComponentPropsWithoutRef,
+  Key,
+  MouseEvent,
+  ReactNode,
+} from "react";
 import "./Table.css";
 
 export const TABLE_VARIANTS = ["primary"] as const;
@@ -19,9 +24,21 @@ export interface TableProps<Row> {
   /** Shown in a single full-width row when there are no rows. */
   empty?: ReactNode;
   getRowKey: (row: Row, index: number) => Key;
+  /**
+   * Makes a whole row a target: a click anywhere on it that isn't on one of
+   * its own controls. Keep a button in the row that does the same, for the
+   * keyboard and screen readers; the row click is a shortcut for a pointer.
+   */
+  onRowClick?: (row: Row) => void;
   rows: Row[];
   variant?: TableVariant;
 }
+
+const OWN_CONTROLS = "a, button, input, select, textarea, label, [role=menu]";
+
+const fromRowItself = (event: MouseEvent<HTMLElement>) =>
+  !(event.target as Element).closest(OWN_CONTROLS) &&
+  window.getSelection()?.isCollapsed !== false;
 
 /** Table from the brand kit: dark header row, ruled body. */
 export function Table<Row>({
@@ -30,6 +47,7 @@ export function Table<Row>({
   columns,
   empty = "Nothing here yet.",
   getRowKey,
+  onRowClick,
   rows,
   variant = "primary",
 }: TableProps<Row>) {
@@ -58,7 +76,23 @@ export function Table<Row>({
           </tr>
         ) : (
           rows.map((row, index) => (
-            <tr className="table__row" key={getRowKey(row, index)}>
+            // The row's own button is the keyboard path; a row click is a
+            // pointer shortcut to the same place.
+            <tr
+              className={
+                onRowClick ? "table__row table__row--link" : "table__row"
+              }
+              key={getRowKey(row, index)}
+              onClick={
+                onRowClick
+                  ? (event) => {
+                      if (fromRowItself(event)) {
+                        onRowClick(row);
+                      }
+                    }
+                  : undefined
+              }
+            >
               {columns.map((column) => (
                 <td className="table__td" key={column.key}>
                   {column.cell(row)}
