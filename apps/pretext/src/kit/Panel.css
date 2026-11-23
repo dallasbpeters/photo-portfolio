@@ -307,7 +307,7 @@
 
   /* Keep content clear of the half of the button that sits over the panel. */
   .panel[data-toggle-side="right"]:has(.panel__toggle[data-panel-open])
-    .panel__surface {
+  .panel__surface {
     --panel-header-padding: 24px 32px 12px 12px;
     padding-inline-end: 0rem;
   }
