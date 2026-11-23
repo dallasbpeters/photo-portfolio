@@ -1,4 +1,4 @@
-/* Brand kit revision: 8014fcbe5b2defa514bdf437a25fc6a0b92e02e28c0b363b285421828a93d4c1 */
+/* Brand kit revision: 098bf5c7cf19ded86bb17a24fb24cab9ce1a1de9eb27ceb2993c52a750db3423 */
 /* Generated from the Pretex[t] brand kit. */
 @import url("https://fonts.googleapis.com/css?family=Geist:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 @import url("https://api.fontshare.com/v2/css?f[]=general-sans%40100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900&display=swap");
@@ -6,11 +6,11 @@
 @import url("https://api.fontshare.com/v2/css?f[]=sentient%40100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900&display=swap");
 :root {
   --font-f1dkruyp: "Geist", ui-sans-serif, system-ui, sans-serif;
-  --color-primary: oklch(22.9092% 0.156385 265.58);
+  --color-primary: oklch(31.687% 0.21628 265.592);
   --color-background: oklch(97.9827% 0.00452 78.298);
   --color-muted: oklch(30.6143% 0.012658 140.468);
   --color-ink: oklch(10.0082% 0.01201 144.613);
-  --color-surface: oklch(98.8783% 0.00451 78.298);
+  --color-surface: oklch(95.5842% 0.004548 78.298);
   --color-border: oklch(91.0459% 0.004603 78.297);
   --color-field: oklch(95.5567% 0.005749 84.566);
   --color-mint: oklch(66.1062% 0.126201 173.617);
@@ -22,11 +22,11 @@
   --color-onbright: oklch(10.0082% 0.01201 144.613);
   --color-info: oklch(63.0873% 0.140618 244.907);
   --color-neutral: oklch(93.3679% 0.005459 95.103);
-  --kit-primary: oklch(22.9092% 0.156385 265.58);
+  --kit-primary: oklch(31.687% 0.21628 265.592);
   --kit-background: oklch(97.9827% 0.00452 78.298);
   --kit-muted: oklch(30.6143% 0.012658 140.468);
   --kit-ink: oklch(10.0082% 0.01201 144.613);
-  --kit-surface: oklch(98.8783% 0.00451 78.298);
+  --kit-surface: oklch(95.5842% 0.004548 78.298);
   --kit-border: oklch(91.0459% 0.004603 78.297);
   --kit-field: oklch(95.5567% 0.005749 84.566);
   --kit-mint: oklch(66.1062% 0.126201 173.617);
@@ -515,14 +515,14 @@
   --badge-focus-ring-width: 2px;
 }
 :root .tag--needs-full-text {
-  --tag-background: transparent;
+  --tag-background: oklch(22.9092% 0.156385 265.58 / 0.12157);
   --tag-color: var(--color-ink);
   --tag-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --tag-font-size: 11px;
   --tag-font-weight: 400;
   --tag-line-height: 1.25;
-  --tag-padding: 0 0;
-  --tag-radius: 0;
+  --tag-padding: 2px 6px;
+  --tag-radius: 4px;
   --tag-border: 1px solid transparent;
   --tag-border-top-width: 1px;
   --tag-border-left-width: 1px;
