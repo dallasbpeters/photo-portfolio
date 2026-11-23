@@ -19,6 +19,8 @@
       "!skills",
       "!openapi.json",
       "!openapi.yaml",
+      "!public/openapi.json",
+      "!docs/site/openapi.json",
       "!bruno",
       // The docs' Components tab, written by `pnpm docs:components` and by
       // its hourly workflow, which does not format: same reason as above.

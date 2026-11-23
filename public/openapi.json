@@ -20,7 +20,9 @@
             "type": "string"
           }
         },
-        "required": ["error"],
+        "required": [
+          "error"
+        ],
         "additionalProperties": false,
         "description": "Every failing endpoint answers with this shape."
       },
@@ -243,7 +245,9 @@
           }
         ],
         "summary": "Generate an image from a prompt, optionally from a source image.",
-        "tags": ["ai"]
+        "tags": [
+          "ai"
+        ]
       }
     },
     "/api/ai/icon-webhook": {
@@ -277,7 +281,9 @@
         },
         "security": [],
         "summary": "Delivery callback for a queued icon generation.",
-        "tags": ["ai"]
+        "tags": [
+          "ai"
+        ]
       }
     },
     "/api/ai/icon": {
@@ -298,7 +304,9 @@
                     "type": "string"
                   }
                 },
-                "required": ["prompt"],
+                "required": [
+                  "prompt"
+                ],
                 "additionalProperties": false
               }
             }
@@ -352,7 +360,9 @@
           }
         ],
         "summary": "Generate an SVG icon.",
-        "tags": ["ai"]
+        "tags": [
+          "ai"
+        ]
       }
     },
     "/api/auth/change-password": {
@@ -373,7 +383,10 @@
                     "minLength": 8
                   }
                 },
-                "required": ["currentPassword", "newPassword"],
+                "required": [
+                  "currentPassword",
+                  "newPassword"
+                ],
                 "additionalProperties": false
               }
             }
@@ -420,7 +433,9 @@
           }
         ],
         "summary": "Change the signed-in user's password.",
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/api/auth/forgot-password": {
@@ -440,7 +455,9 @@
                     "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
                   }
                 },
-                "required": ["email"],
+                "required": [
+                  "email"
+                ],
                 "additionalProperties": false
               }
             }
@@ -473,7 +490,9 @@
         },
         "security": [],
         "summary": "Send a reset link.",
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/api/auth/google": {
@@ -491,7 +510,9 @@
                     "description": "Google ID token."
                   }
                 },
-                "required": ["credential"],
+                "required": [
+                  "credential"
+                ],
                 "additionalProperties": false
               }
             }
@@ -531,7 +552,9 @@
         },
         "security": [],
         "summary": "Exchange a Google credential for a bearer token.",
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/api/auth/login": {
@@ -581,7 +604,9 @@
         },
         "security": [],
         "summary": "Exchange credentials for a bearer token.",
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/api/auth/me": {
@@ -635,7 +660,9 @@
           }
         ],
         "summary": "The signed-in user.",
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/api/auth/register": {
@@ -685,7 +712,9 @@
         },
         "security": [],
         "summary": "Create the first admin. Closed once one exists.",
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/api/auth/reset-password": {
@@ -706,7 +735,10 @@
                     "type": "string"
                   }
                 },
-                "required": ["password", "token"],
+                "required": [
+                  "password",
+                  "token"
+                ],
                 "additionalProperties": false
               }
             }
@@ -739,7 +771,9 @@
         },
         "security": [],
         "summary": "Set a new password from a reset token.",
-        "tags": ["auth"]
+        "tags": [
+          "auth"
+        ]
       }
     },
     "/api/boards/{id}": {
@@ -790,7 +824,9 @@
         },
         "security": [],
         "summary": "One board, with items and wires.",
-        "tags": ["boards"]
+        "tags": [
+          "boards"
+        ]
       },
       "patch": {
         "operationId": "patch_api_boards__id_",
@@ -862,7 +898,9 @@
           }
         ],
         "summary": "Save a board. Absent keys are left alone.",
-        "tags": ["boards"]
+        "tags": [
+          "boards"
+        ]
       },
       "delete": {
         "operationId": "delete_api_boards__id_",
@@ -917,7 +955,9 @@
           }
         ],
         "summary": "Delete a board.",
-        "tags": ["boards"]
+        "tags": [
+          "boards"
+        ]
       }
     },
     "/api/boards/{id}/comments": {
@@ -970,7 +1010,9 @@
         },
         "security": [],
         "summary": "Comments on a board.",
-        "tags": ["boards"]
+        "tags": [
+          "boards"
+        ]
       },
       "post": {
         "operationId": "post_api_boards__id__comments",
@@ -1003,7 +1045,9 @@
                     "type": "string"
                   }
                 },
-                "required": ["body"],
+                "required": [
+                  "body"
+                ],
                 "additionalProperties": false
               }
             }
@@ -1043,7 +1087,9 @@
         },
         "security": [],
         "summary": "Leave a comment. Open on a published board.",
-        "tags": ["boards"]
+        "tags": [
+          "boards"
+        ]
       }
     },
     "/api/boards/{id}/comments/{commentId}": {
@@ -1134,7 +1180,9 @@
           }
         ],
         "summary": "Edit or resolve a comment.",
-        "tags": ["boards"]
+        "tags": [
+          "boards"
+        ]
       }
     },
     "/api/boards/{id}/dataset": {
@@ -1163,7 +1211,9 @@
                       "format": "uri"
                     }
                   },
-                  "required": ["url"],
+                  "required": [
+                    "url"
+                  ],
                   "additionalProperties": false
                 }
               }
@@ -1206,7 +1256,9 @@
           }
         ],
         "summary": "Export the board's images and prompts as a training dataset.",
-        "tags": ["boards"]
+        "tags": [
+          "boards"
+        ]
       }
     },
     "/api/boards/{id}/export": {
@@ -1235,7 +1287,9 @@
                       "format": "uri"
                     }
                   },
-                  "required": ["url"],
+                  "required": [
+                    "url"
+                  ],
                   "additionalProperties": false
                 }
               }
@@ -1278,7 +1332,9 @@
           }
         ],
         "summary": "Export the board as a single image.",
-        "tags": ["boards"]
+        "tags": [
+          "boards"
+        ]
       }
     },
     "/api/boards/{id}/result": {
@@ -1322,7 +1378,9 @@
         },
         "security": [],
         "summary": "GET /api/boards/{id}/result",
-        "tags": ["boards"],
+        "tags": [
+          "boards"
+        ],
         "x-undocumented": true
       }
     },
@@ -1351,7 +1409,9 @@
                     "type": "string"
                   }
                 },
-                "required": ["itemId"],
+                "required": [
+                  "itemId"
+                ],
                 "additionalProperties": false
               }
             }
@@ -1405,7 +1465,9 @@
           }
         ],
         "summary": "Run a node in the board's graph.",
-        "tags": ["boards"]
+        "tags": [
+          "boards"
+        ]
       }
     },
     "/api/boards/{id}/run/browserRendered": {
@@ -1449,7 +1511,9 @@
         },
         "security": [],
         "summary": "GET /api/boards/{id}/run/browserRendered",
-        "tags": ["boards"],
+        "tags": [
+          "boards"
+        ],
         "x-undocumented": true
       }
     },
@@ -1494,7 +1558,9 @@
         },
         "security": [],
         "summary": "GET /api/boards/{id}/run/bundle.test",
-        "tags": ["boards"],
+        "tags": [
+          "boards"
+        ],
         "x-undocumented": true
       }
     },
@@ -1539,7 +1605,9 @@
         },
         "security": [],
         "summary": "GET /api/boards/{id}/run/bundle",
-        "tags": ["boards"],
+        "tags": [
+          "boards"
+        ],
         "x-undocumented": true
       }
     },
@@ -1584,7 +1652,9 @@
         },
         "security": [],
         "summary": "GET /api/boards/{id}/run/capabilities",
-        "tags": ["boards"],
+        "tags": [
+          "boards"
+        ],
         "x-undocumented": true
       }
     },
@@ -1629,7 +1699,9 @@
         },
         "security": [],
         "summary": "GET /api/boards/{id}/run/expand",
-        "tags": ["boards"],
+        "tags": [
+          "boards"
+        ],
         "x-undocumented": true
       }
     },
@@ -1674,7 +1746,9 @@
         },
         "security": [],
         "summary": "GET /api/boards/{id}/run/fingerprint",
-        "tags": ["boards"],
+        "tags": [
+          "boards"
+        ],
         "x-undocumented": true
       }
     },
@@ -1719,7 +1793,9 @@
         },
         "security": [],
         "summary": "GET /api/boards/{id}/run/inputs",
-        "tags": ["boards"],
+        "tags": [
+          "boards"
+        ],
         "x-undocumented": true
       }
     },
@@ -1764,7 +1840,9 @@
         },
         "security": [],
         "summary": "GET /api/boards/{id}/run/outputs",
-        "tags": ["boards"],
+        "tags": [
+          "boards"
+        ],
         "x-undocumented": true
       }
     },
@@ -1809,7 +1887,9 @@
         },
         "security": [],
         "summary": "GET /api/boards/{id}/run/prepare",
-        "tags": ["boards"],
+        "tags": [
+          "boards"
+        ],
         "x-undocumented": true
       }
     },
@@ -1854,7 +1934,9 @@
         },
         "security": [],
         "summary": "GET /api/boards/{id}/run/refusals.test",
-        "tags": ["boards"],
+        "tags": [
+          "boards"
+        ],
         "x-undocumented": true
       }
     },
@@ -1899,7 +1981,9 @@
         },
         "security": [],
         "summary": "GET /api/boards/{id}/run/refusals",
-        "tags": ["boards"],
+        "tags": [
+          "boards"
+        ],
         "x-undocumented": true
       }
     },
@@ -1944,7 +2028,9 @@
         },
         "security": [],
         "summary": "GET /api/boards/{id}/run/replies",
-        "tags": ["boards"],
+        "tags": [
+          "boards"
+        ],
         "x-undocumented": true
       }
     },
@@ -1989,7 +2075,9 @@
         },
         "security": [],
         "summary": "GET /api/boards/{id}/run/results",
-        "tags": ["boards"],
+        "tags": [
+          "boards"
+        ],
         "x-undocumented": true
       }
     },
@@ -2034,7 +2122,9 @@
         },
         "security": [],
         "summary": "GET /api/boards/{id}/run/rows",
-        "tags": ["boards"],
+        "tags": [
+          "boards"
+        ],
         "x-undocumented": true
       }
     },
@@ -2079,7 +2169,9 @@
         },
         "security": [],
         "summary": "GET /api/boards/{id}/run/shaderBatch.test",
-        "tags": ["boards"],
+        "tags": [
+          "boards"
+        ],
         "x-undocumented": true
       }
     },
@@ -2107,7 +2199,9 @@
                     "type": "string"
                   }
                 },
-                "required": ["svg"],
+                "required": [
+                  "svg"
+                ],
                 "additionalProperties": false
               }
             }
@@ -2126,7 +2220,9 @@
                       "format": "uri"
                     }
                   },
-                  "required": ["url"],
+                  "required": [
+                    "url"
+                  ],
                   "additionalProperties": false
                 }
               }
@@ -2169,7 +2265,9 @@
           }
         ],
         "summary": "Store an SVG and return a URL for it.",
-        "tags": ["boards"]
+        "tags": [
+          "boards"
+        ]
       }
     },
     "/api/boards/{id}/version": {
@@ -2204,7 +2302,10 @@
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                     }
                   },
-                  "required": ["createdAt", "id"],
+                  "required": [
+                    "createdAt",
+                    "id"
+                  ],
                   "additionalProperties": false
                 }
               }
@@ -2247,7 +2348,9 @@
           }
         ],
         "summary": "Snapshot the board so it can be restored.",
-        "tags": ["boards"]
+        "tags": [
+          "boards"
+        ]
       }
     },
     "/api/boards/{id}/video": {
@@ -2291,7 +2394,9 @@
         },
         "security": [],
         "summary": "GET /api/boards/{id}/video",
-        "tags": ["boards"],
+        "tags": [
+          "boards"
+        ],
         "x-undocumented": true
       }
     },
@@ -2311,7 +2416,9 @@
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   }
                 },
-                "required": ["boardId"],
+                "required": [
+                  "boardId"
+                ],
                 "additionalProperties": false
               }
             }
@@ -2365,7 +2472,9 @@
           }
         ],
         "summary": "Take ownership of a board created before accounts existed.",
-        "tags": ["boards"]
+        "tags": [
+          "boards"
+        ]
       }
     },
     "/api/boards": {
@@ -2422,7 +2531,9 @@
           }
         ],
         "summary": "Every board, without its graph.",
-        "tags": ["boards"]
+        "tags": [
+          "boards"
+        ]
       },
       "post": {
         "operationId": "post_api_boards",
@@ -2484,7 +2595,9 @@
           }
         ],
         "summary": "Create a board.",
-        "tags": ["boards"]
+        "tags": [
+          "boards"
+        ]
       }
     },
     "/api/boards/print-pdf": {
@@ -2518,7 +2631,9 @@
         },
         "security": [],
         "summary": "POST /api/boards/print-pdf",
-        "tags": ["boards"],
+        "tags": [
+          "boards"
+        ],
         "x-undocumented": true
       }
     },
@@ -2553,7 +2668,9 @@
         },
         "security": [],
         "summary": "GET /api/boards/printPdf.node.test",
-        "tags": ["boards"],
+        "tags": [
+          "boards"
+        ],
         "x-undocumented": true
       }
     },
@@ -2598,7 +2715,9 @@
         },
         "security": [],
         "summary": "GET /api/brand-kits/{id}",
-        "tags": ["brand-kits"],
+        "tags": [
+          "brand-kits"
+        ],
         "x-undocumented": true
       },
       "patch": {
@@ -2641,7 +2760,9 @@
         },
         "security": [],
         "summary": "PATCH /api/brand-kits/{id}",
-        "tags": ["brand-kits"],
+        "tags": [
+          "brand-kits"
+        ],
         "x-undocumented": true
       },
       "delete": {
@@ -2684,7 +2805,9 @@
         },
         "security": [],
         "summary": "DELETE /api/brand-kits/{id}",
-        "tags": ["brand-kits"],
+        "tags": [
+          "brand-kits"
+        ],
         "x-undocumented": true
       }
     },
@@ -2719,7 +2842,9 @@
         },
         "security": [],
         "summary": "GET /api/brand-kits/creativeCopy.node.test",
-        "tags": ["brand-kits"],
+        "tags": [
+          "brand-kits"
+        ],
         "x-undocumented": true
       }
     },
@@ -2754,7 +2879,9 @@
         },
         "security": [],
         "summary": "GET /api/brand-kits/fontCatalog.node.test",
-        "tags": ["brand-kits"],
+        "tags": [
+          "brand-kits"
+        ],
         "x-undocumented": true
       }
     },
@@ -2789,7 +2916,9 @@
         },
         "security": [],
         "summary": "GET /api/brand-kits",
-        "tags": ["brand-kits"],
+        "tags": [
+          "brand-kits"
+        ],
         "x-undocumented": true
       },
       "post": {
@@ -2822,7 +2951,9 @@
         },
         "security": [],
         "summary": "POST /api/brand-kits",
-        "tags": ["brand-kits"],
+        "tags": [
+          "brand-kits"
+        ],
         "x-undocumented": true
       }
     },
@@ -2857,7 +2988,9 @@
         },
         "security": [],
         "summary": "GET /api/brand-kits/savedLooks.node.test",
-        "tags": ["brand-kits"],
+        "tags": [
+          "brand-kits"
+        ],
         "x-undocumented": true
       }
     },
@@ -2892,7 +3025,9 @@
         },
         "security": [],
         "summary": "Finish connecting Canva.",
-        "tags": ["canva"]
+        "tags": [
+          "canva"
+        ]
       }
     },
     "/api/canva/connect": {
@@ -2940,7 +3075,9 @@
           }
         ],
         "summary": "Begin connecting Canva.",
-        "tags": ["canva"]
+        "tags": [
+          "canva"
+        ]
       }
     },
     "/api/canva/send": {
@@ -2964,7 +3101,10 @@
                     "type": "string"
                   }
                 },
-                "required": ["imageUrls", "templateId"],
+                "required": [
+                  "imageUrls",
+                  "templateId"
+                ],
                 "additionalProperties": false
               }
             }
@@ -3011,7 +3151,9 @@
           }
         ],
         "summary": "Push images into a Canva design.",
-        "tags": ["canva"]
+        "tags": [
+          "canva"
+        ]
       }
     },
     "/api/canva/status": {
@@ -3065,7 +3207,9 @@
           }
         ],
         "summary": "Whether Canva is connected, and until when.",
-        "tags": ["canva"]
+        "tags": [
+          "canva"
+        ]
       }
     },
     "/api/canva/templates": {
@@ -3084,7 +3228,9 @@
                       "items": {}
                     }
                   },
-                  "required": ["templates"],
+                  "required": [
+                    "templates"
+                  ],
                   "additionalProperties": false
                 }
               }
@@ -3127,7 +3273,9 @@
           }
         ],
         "summary": "Brand templates available to the connected account.",
-        "tags": ["canva"]
+        "tags": [
+          "canva"
+        ]
       }
     },
     "/api/canva/templates/{id}": {
@@ -3184,7 +3332,9 @@
           }
         ],
         "summary": "One brand template, with its data fields.",
-        "tags": ["canva"]
+        "tags": [
+          "canva"
+        ]
       }
     },
     "/api/categories/{id}": {
@@ -3241,7 +3391,9 @@
           }
         ],
         "summary": "Delete a category. Fails while photographs still use it.",
-        "tags": ["categories"]
+        "tags": [
+          "categories"
+        ]
       }
     },
     "/api/categories": {
@@ -3284,7 +3436,9 @@
         },
         "security": [],
         "summary": "Every category, in sort order.",
-        "tags": ["categories"]
+        "tags": [
+          "categories"
+        ]
       },
       "post": {
         "operationId": "post_api_categories",
@@ -3346,7 +3500,9 @@
           }
         ],
         "summary": "Create a category.",
-        "tags": ["categories"]
+        "tags": [
+          "categories"
+        ]
       }
     },
     "/api/claude-status": {
@@ -3380,7 +3536,9 @@
         },
         "security": [],
         "summary": "GET /api/claude-status",
-        "tags": ["claude-status"],
+        "tags": [
+          "claude-status"
+        ],
         "x-undocumented": true
       }
     },
@@ -3425,7 +3583,9 @@
         },
         "security": [],
         "summary": "GET /api/collections/{id}",
-        "tags": ["collections"],
+        "tags": [
+          "collections"
+        ],
         "x-undocumented": true
       },
       "patch": {
@@ -3468,7 +3628,9 @@
         },
         "security": [],
         "summary": "PATCH /api/collections/{id}",
-        "tags": ["collections"],
+        "tags": [
+          "collections"
+        ],
         "x-undocumented": true
       },
       "post": {
@@ -3511,7 +3673,9 @@
         },
         "security": [],
         "summary": "POST /api/collections/{id}",
-        "tags": ["collections"],
+        "tags": [
+          "collections"
+        ],
         "x-undocumented": true
       },
       "delete": {
@@ -3554,7 +3718,9 @@
         },
         "security": [],
         "summary": "DELETE /api/collections/{id}",
-        "tags": ["collections"],
+        "tags": [
+          "collections"
+        ],
         "x-undocumented": true
       }
     },
@@ -3589,7 +3755,9 @@
         },
         "security": [],
         "summary": "GET /api/collections",
-        "tags": ["collections"],
+        "tags": [
+          "collections"
+        ],
         "x-undocumented": true
       },
       "post": {
@@ -3622,7 +3790,9 @@
         },
         "security": [],
         "summary": "POST /api/collections",
-        "tags": ["collections"],
+        "tags": [
+          "collections"
+        ],
         "x-undocumented": true
       }
     },
@@ -3667,7 +3837,9 @@
         },
         "security": [],
         "summary": "GET /api/contracts/{id}",
-        "tags": ["contracts"],
+        "tags": [
+          "contracts"
+        ],
         "x-undocumented": true
       },
       "post": {
@@ -3710,7 +3882,9 @@
         },
         "security": [],
         "summary": "POST /api/contracts/{id}",
-        "tags": ["contracts"],
+        "tags": [
+          "contracts"
+        ],
         "x-undocumented": true
       },
       "delete": {
@@ -3753,7 +3927,9 @@
         },
         "security": [],
         "summary": "DELETE /api/contracts/{id}",
-        "tags": ["contracts"],
+        "tags": [
+          "contracts"
+        ],
         "x-undocumented": true
       }
     },
@@ -3798,7 +3974,9 @@
         },
         "security": [],
         "summary": "POST /api/contracts/{id}/pdf",
-        "tags": ["contracts"],
+        "tags": [
+          "contracts"
+        ],
         "x-undocumented": true
       }
     },
@@ -3833,7 +4011,9 @@
         },
         "security": [],
         "summary": "GET /api/contracts/contracts.node.test",
-        "tags": ["contracts"],
+        "tags": [
+          "contracts"
+        ],
         "x-undocumented": true
       }
     },
@@ -3891,7 +4071,9 @@
           }
         ],
         "summary": "Past challenges and their entries.",
-        "tags": ["daily-challenge"]
+        "tags": [
+          "daily-challenge"
+        ]
       },
       "put": {
         "operationId": "put_api_daily-challenge_history",
@@ -3946,7 +4128,9 @@
           }
         ],
         "summary": "Edit a past journal entry.",
-        "tags": ["daily-challenge"]
+        "tags": [
+          "daily-challenge"
+        ]
       },
       "delete": {
         "operationId": "delete_api_daily-challenge_history",
@@ -3991,7 +4175,9 @@
           }
         ],
         "summary": "Delete a journal entry.",
-        "tags": ["daily-challenge"]
+        "tags": [
+          "daily-challenge"
+        ]
       }
     },
     "/api/daily-challenge": {
@@ -4045,7 +4231,9 @@
           }
         ],
         "summary": "Today's challenge and its journal entry.",
-        "tags": ["daily-challenge"]
+        "tags": [
+          "daily-challenge"
+        ]
       },
       "post": {
         "operationId": "post_api_daily-challenge",
@@ -4097,7 +4285,9 @@
           }
         ],
         "summary": "Draw a different inspiration photograph for today.",
-        "tags": ["daily-challenge"]
+        "tags": [
+          "daily-challenge"
+        ]
       },
       "put": {
         "operationId": "put_api_daily-challenge",
@@ -4159,7 +4349,9 @@
           }
         ],
         "summary": "Save today's journal entry.",
-        "tags": ["daily-challenge"]
+        "tags": [
+          "daily-challenge"
+        ]
       }
     },
     "/api/elements/{id}": {
@@ -4184,11 +4376,17 @@
                 "properties": {
                   "coverUrl": {
                     "description": "The key image, and what a wired element hands over.",
-                    "type": ["string", "null"]
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "description": {
                     "description": "Substance, not a note — it travels into the prompt.",
-                    "type": ["string", "null"]
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "imageUrls": {
                     "type": "array",
@@ -4253,7 +4451,9 @@
           }
         ],
         "summary": "Update an element.",
-        "tags": ["elements"]
+        "tags": [
+          "elements"
+        ]
       },
       "delete": {
         "operationId": "delete_api_elements__id_",
@@ -4308,7 +4508,9 @@
           }
         ],
         "summary": "Delete an element.",
-        "tags": ["elements"]
+        "tags": [
+          "elements"
+        ]
       }
     },
     "/api/elements": {
@@ -4365,7 +4567,9 @@
           }
         ],
         "summary": "Saved elements.",
-        "tags": ["elements"]
+        "tags": [
+          "elements"
+        ]
       },
       "post": {
         "operationId": "post_api_elements",
@@ -4427,7 +4631,9 @@
           }
         ],
         "summary": "Save an element.",
-        "tags": ["elements"]
+        "tags": [
+          "elements"
+        ]
       }
     },
     "/api/fal/library": {
@@ -4481,7 +4687,9 @@
           }
         ],
         "summary": "The fal account's own generation history, as a library.",
-        "tags": ["fal"]
+        "tags": [
+          "fal"
+        ]
       },
       "post": {
         "operationId": "post_api_fal_library",
@@ -4533,7 +4741,9 @@
           }
         ],
         "summary": "Page through the library.",
-        "tags": ["fal"]
+        "tags": [
+          "fal"
+        ]
       }
     },
     "/api/framer/page": {
@@ -4551,7 +4761,9 @@
                     "format": "uri"
                   }
                 },
-                "required": ["url"],
+                "required": [
+                  "url"
+                ],
                 "additionalProperties": false
               }
             }
@@ -4572,10 +4784,16 @@
                       }
                     },
                     "title": {
-                      "type": ["string", "null"]
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
-                  "required": ["images", "title"],
+                  "required": [
+                    "images",
+                    "title"
+                  ],
                   "additionalProperties": false
                 }
               }
@@ -4618,7 +4836,9 @@
           }
         ],
         "summary": "Read the images off a published Framer page.",
-        "tags": ["framer"]
+        "tags": [
+          "framer"
+        ]
       }
     },
     "/api/google/picker-config": {
@@ -4672,7 +4892,9 @@
           }
         ],
         "summary": "What the Google Drive picker needs to open.",
-        "tags": ["google"]
+        "tags": [
+          "google"
+        ]
       }
     },
     "/api/invoices/{id}": {
@@ -4716,7 +4938,9 @@
         },
         "security": [],
         "summary": "PATCH /api/invoices/{id}",
-        "tags": ["invoices"],
+        "tags": [
+          "invoices"
+        ],
         "x-undocumented": true
       },
       "delete": {
@@ -4759,7 +4983,9 @@
         },
         "security": [],
         "summary": "DELETE /api/invoices/{id}",
-        "tags": ["invoices"],
+        "tags": [
+          "invoices"
+        ],
         "x-undocumented": true
       },
       "post": {
@@ -4802,7 +5028,9 @@
         },
         "security": [],
         "summary": "POST /api/invoices/{id}",
-        "tags": ["invoices"],
+        "tags": [
+          "invoices"
+        ],
         "x-undocumented": true
       }
     },
@@ -4837,7 +5065,9 @@
         },
         "security": [],
         "summary": "GET /api/invoices",
-        "tags": ["invoices"],
+        "tags": [
+          "invoices"
+        ],
         "x-undocumented": true
       },
       "post": {
@@ -4870,7 +5100,9 @@
         },
         "security": [],
         "summary": "POST /api/invoices",
-        "tags": ["invoices"],
+        "tags": [
+          "invoices"
+        ],
         "x-undocumented": true
       }
     },
@@ -4905,7 +5137,9 @@
         },
         "security": [],
         "summary": "GET /api/lightroom/albums",
-        "tags": ["lightroom"],
+        "tags": [
+          "lightroom"
+        ],
         "x-undocumented": true
       }
     },
@@ -4940,7 +5174,9 @@
         },
         "security": [],
         "summary": "GET /api/lightroom/assets",
-        "tags": ["lightroom"],
+        "tags": [
+          "lightroom"
+        ],
         "x-undocumented": true
       }
     },
@@ -4975,7 +5211,9 @@
         },
         "security": [],
         "summary": "GET /api/lightroom/callback",
-        "tags": ["lightroom"],
+        "tags": [
+          "lightroom"
+        ],
         "x-undocumented": true
       }
     },
@@ -5010,7 +5248,9 @@
         },
         "security": [],
         "summary": "GET /api/lightroom/connect",
-        "tags": ["lightroom"],
+        "tags": [
+          "lightroom"
+        ],
         "x-undocumented": true
       }
     },
@@ -5045,7 +5285,9 @@
         },
         "security": [],
         "summary": "GET /api/lightroom/credentials",
-        "tags": ["lightroom"],
+        "tags": [
+          "lightroom"
+        ],
         "x-undocumented": true
       },
       "put": {
@@ -5078,7 +5320,9 @@
         },
         "security": [],
         "summary": "PUT /api/lightroom/credentials",
-        "tags": ["lightroom"],
+        "tags": [
+          "lightroom"
+        ],
         "x-undocumented": true
       },
       "delete": {
@@ -5111,7 +5355,9 @@
         },
         "security": [],
         "summary": "DELETE /api/lightroom/credentials",
-        "tags": ["lightroom"],
+        "tags": [
+          "lightroom"
+        ],
         "x-undocumented": true
       }
     },
@@ -5146,7 +5392,9 @@
         },
         "security": [],
         "summary": "POST /api/lightroom/disconnect",
-        "tags": ["lightroom"],
+        "tags": [
+          "lightroom"
+        ],
         "x-undocumented": true
       }
     },
@@ -5181,7 +5429,9 @@
         },
         "security": [],
         "summary": "POST /api/lightroom/import",
-        "tags": ["lightroom"],
+        "tags": [
+          "lightroom"
+        ],
         "x-undocumented": true
       }
     },
@@ -5216,7 +5466,9 @@
         },
         "security": [],
         "summary": "GET /api/lightroom/status",
-        "tags": ["lightroom"],
+        "tags": [
+          "lightroom"
+        ],
         "x-undocumented": true
       }
     },
@@ -5251,7 +5503,9 @@
         },
         "security": [],
         "summary": "GET /api/lightroom/thumb",
-        "tags": ["lightroom"],
+        "tags": [
+          "lightroom"
+        ],
         "x-undocumented": true
       }
     },
@@ -5285,7 +5539,9 @@
         },
         "security": [],
         "summary": "PWA manifest for this site (JSON).",
-        "tags": ["manifest"]
+        "tags": [
+          "manifest"
+        ]
       }
     },
     "/api/mcp/{key}": {
@@ -5329,7 +5585,9 @@
         },
         "security": [],
         "summary": "GET /api/mcp/{key}",
-        "tags": ["mcp"],
+        "tags": [
+          "mcp"
+        ],
         "x-undocumented": true
       },
       "delete": {
@@ -5372,7 +5630,9 @@
         },
         "security": [],
         "summary": "DELETE /api/mcp/{key}",
-        "tags": ["mcp"],
+        "tags": [
+          "mcp"
+        ],
         "x-undocumented": true
       },
       "post": {
@@ -5415,7 +5675,9 @@
         },
         "security": [],
         "summary": "POST /api/mcp/{key}",
-        "tags": ["mcp"],
+        "tags": [
+          "mcp"
+        ],
         "x-undocumented": true
       }
     },
@@ -5450,7 +5712,9 @@
         },
         "security": [],
         "summary": "GET /api/mcp/brandTools.node.test",
-        "tags": ["mcp"],
+        "tags": [
+          "mcp"
+        ],
         "x-undocumented": true
       }
     },
@@ -5485,7 +5749,9 @@
         },
         "security": [],
         "summary": "GET /api/mcp/mcp.node.test",
-        "tags": ["mcp"],
+        "tags": [
+          "mcp"
+        ],
         "x-undocumented": true
       }
     },
@@ -5518,7 +5784,10 @@
                   },
                   "imageParam": {
                     "type": "string",
-                    "enum": ["image_url", "image_urls"]
+                    "enum": [
+                      "image_url",
+                      "image_urls"
+                    ]
                   },
                   "input": {
                     "type": "string",
@@ -5534,20 +5803,35 @@
                         "type": "object",
                         "properties": {
                           "endpoint": {
-                            "type": ["string", "null"]
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "imageEndpoint": {
-                            "type": ["string", "null"]
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "path": {
                             "description": "URL to the safetensors weights.",
-                            "type": ["string", "null"]
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           },
                           "scale": {
-                            "type": ["number", "null"]
+                            "type": [
+                              "number",
+                              "null"
+                            ]
                           },
                           "trigger": {
-                            "type": ["string", "null"]
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
@@ -5626,7 +5910,9 @@
           }
         ],
         "summary": "Update a model.",
-        "tags": ["models"]
+        "tags": [
+          "models"
+        ]
       },
       "delete": {
         "operationId": "delete_api_models__id_",
@@ -5681,7 +5967,9 @@
           }
         ],
         "summary": "Delete a model.",
-        "tags": ["models"]
+        "tags": [
+          "models"
+        ]
       }
     },
     "/api/models": {
@@ -5724,7 +6012,9 @@
         },
         "security": [],
         "summary": "Models a Generate node may ask for.",
-        "tags": ["models"]
+        "tags": [
+          "models"
+        ]
       },
       "post": {
         "operationId": "post_api_models",
@@ -5786,7 +6076,9 @@
           }
         ],
         "summary": "Add a model.",
-        "tags": ["models"]
+        "tags": [
+          "models"
+        ]
       }
     },
     "/api/models/train": {
@@ -5820,7 +6112,9 @@
         },
         "security": [],
         "summary": "POST /api/models/train",
-        "tags": ["models"],
+        "tags": [
+          "models"
+        ],
         "x-undocumented": true
       }
     },
@@ -5855,7 +6149,9 @@
         },
         "security": [],
         "summary": "POST /api/models/training",
-        "tags": ["models"],
+        "tags": [
+          "models"
+        ],
         "x-undocumented": true
       }
     },
@@ -5890,7 +6186,9 @@
         },
         "security": [],
         "summary": "GET /api/notifications",
-        "tags": ["notifications"],
+        "tags": [
+          "notifications"
+        ],
         "x-undocumented": true
       },
       "post": {
@@ -5923,7 +6221,9 @@
         },
         "security": [],
         "summary": "POST /api/notifications",
-        "tags": ["notifications"],
+        "tags": [
+          "notifications"
+        ],
         "x-undocumented": true
       }
     },
@@ -5958,7 +6258,9 @@
         },
         "security": [],
         "summary": "GET /api/notifications/push",
-        "tags": ["notifications"],
+        "tags": [
+          "notifications"
+        ],
         "x-undocumented": true
       },
       "post": {
@@ -5991,7 +6293,9 @@
         },
         "security": [],
         "summary": "POST /api/notifications/push",
-        "tags": ["notifications"],
+        "tags": [
+          "notifications"
+        ],
         "x-undocumented": true
       },
       "delete": {
@@ -6024,7 +6328,9 @@
         },
         "security": [],
         "summary": "DELETE /api/notifications/push",
-        "tags": ["notifications"],
+        "tags": [
+          "notifications"
+        ],
         "x-undocumented": true
       }
     },
@@ -6075,7 +6381,9 @@
         },
         "security": [],
         "summary": "One page, with body.",
-        "tags": ["pages"]
+        "tags": [
+          "pages"
+        ]
       },
       "patch": {
         "operationId": "patch_api_pages__slug_",
@@ -6097,7 +6405,10 @@
                 "type": "object",
                 "properties": {
                   "icon": {
-                    "type": ["string", "null"]
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "slug": {
                     "type": "string",
@@ -6106,7 +6417,10 @@
                   },
                   "status": {
                     "type": "string",
-                    "enum": ["draft", "published"]
+                    "enum": [
+                      "draft",
+                      "published"
+                    ]
                   },
                   "title": {
                     "type": "string",
@@ -6166,7 +6480,9 @@
           }
         ],
         "summary": "Update a page.",
-        "tags": ["pages"]
+        "tags": [
+          "pages"
+        ]
       },
       "delete": {
         "operationId": "delete_api_pages__slug_",
@@ -6221,7 +6537,9 @@
           }
         ],
         "summary": "Delete a page.",
-        "tags": ["pages"]
+        "tags": [
+          "pages"
+        ]
       }
     },
     "/api/pages": {
@@ -6265,7 +6583,9 @@
         },
         "security": [],
         "summary": "Page summaries for the navigation.",
-        "tags": ["pages"]
+        "tags": [
+          "pages"
+        ]
       },
       "post": {
         "operationId": "post_api_pages",
@@ -6327,7 +6647,9 @@
           }
         ],
         "summary": "Create a page.",
-        "tags": ["pages"]
+        "tags": [
+          "pages"
+        ]
       }
     },
     "/api/photos/{id}": {
@@ -6402,7 +6724,9 @@
           }
         ],
         "summary": "Update a photograph.",
-        "tags": ["photos"]
+        "tags": [
+          "photos"
+        ]
       },
       "delete": {
         "operationId": "delete_api_photos__id_",
@@ -6457,7 +6781,9 @@
           }
         ],
         "summary": "Delete a photograph.",
-        "tags": ["photos"]
+        "tags": [
+          "photos"
+        ]
       }
     },
     "/api/photos/{id}/reset": {
@@ -6521,7 +6847,9 @@
           }
         ],
         "summary": "Restore the pre-edit original.",
-        "tags": ["photos"]
+        "tags": [
+          "photos"
+        ]
       }
     },
     "/api/photos/{id}/rotate": {
@@ -6585,7 +6913,9 @@
           }
         ],
         "summary": "Rotate a photograph 90 degrees.",
-        "tags": ["photos"]
+        "tags": [
+          "photos"
+        ]
       }
     },
     "/api/photos/batch-delete": {
@@ -6642,7 +6972,9 @@
           }
         ],
         "summary": "Delete several photographs at once.",
-        "tags": ["photos"]
+        "tags": [
+          "photos"
+        ]
       }
     },
     "/api/photos/batch": {
@@ -6671,7 +7003,10 @@
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   }
                 },
-                "required": ["photoIds", "categoryId"],
+                "required": [
+                  "photoIds",
+                  "categoryId"
+                ],
                 "additionalProperties": false
               }
             }
@@ -6718,7 +7053,9 @@
           }
         ],
         "summary": "Set the category on several photographs.",
-        "tags": ["photos"]
+        "tags": [
+          "photos"
+        ]
       }
     },
     "/api/photos": {
@@ -6762,7 +7099,9 @@
         },
         "security": [],
         "summary": "The photograph library.",
-        "tags": ["photos"]
+        "tags": [
+          "photos"
+        ]
       },
       "post": {
         "operationId": "post_api_photos",
@@ -6824,7 +7163,9 @@
           }
         ],
         "summary": "Add a photograph. Inserted at the top; every other order shifts.",
-        "tags": ["photos"]
+        "tags": [
+          "photos"
+        ]
       }
     },
     "/api/photos/reorder": {
@@ -6892,7 +7233,9 @@
           }
         ],
         "summary": "Reorder the library.",
-        "tags": ["photos"]
+        "tags": [
+          "photos"
+        ]
       }
     },
     "/api/pinterest/board": {
@@ -6911,7 +7254,9 @@
                     "format": "uri"
                   }
                 },
-                "required": ["url"],
+                "required": [
+                  "url"
+                ],
                 "additionalProperties": false
               }
             }
@@ -6965,7 +7310,9 @@
           }
         ],
         "summary": "Read the pins off a public Pinterest board.",
-        "tags": ["pinterest"]
+        "tags": [
+          "pinterest"
+        ]
       }
     },
     "/api/pinterest/pin": {
@@ -6983,7 +7330,9 @@
                     "format": "uri"
                   }
                 },
-                "required": ["url"],
+                "required": [
+                  "url"
+                ],
                 "additionalProperties": false
               }
             }
@@ -7037,7 +7386,9 @@
           }
         ],
         "summary": "Read one pin.",
-        "tags": ["pinterest"]
+        "tags": [
+          "pinterest"
+        ]
       }
     },
     "/api/proposals/{slug}": {
@@ -7081,7 +7432,9 @@
         },
         "security": [],
         "summary": "GET /api/proposals/{slug}",
-        "tags": ["proposals"],
+        "tags": [
+          "proposals"
+        ],
         "x-undocumented": true
       },
       "patch": {
@@ -7124,7 +7477,9 @@
         },
         "security": [],
         "summary": "PATCH /api/proposals/{slug}",
-        "tags": ["proposals"],
+        "tags": [
+          "proposals"
+        ],
         "x-undocumented": true
       },
       "delete": {
@@ -7167,7 +7522,9 @@
         },
         "security": [],
         "summary": "DELETE /api/proposals/{slug}",
-        "tags": ["proposals"],
+        "tags": [
+          "proposals"
+        ],
         "x-undocumented": true
       }
     },
@@ -7212,7 +7569,9 @@
         },
         "security": [],
         "summary": "GET /api/proposals/{slug}/accept.node.test",
-        "tags": ["proposals"],
+        "tags": [
+          "proposals"
+        ],
         "x-undocumented": true
       }
     },
@@ -7257,7 +7616,9 @@
         },
         "security": [],
         "summary": "POST /api/proposals/{slug}/accept",
-        "tags": ["proposals"],
+        "tags": [
+          "proposals"
+        ],
         "x-undocumented": true
       }
     },
@@ -7302,7 +7663,9 @@
         },
         "security": [],
         "summary": "GET /api/proposals/{slug}/invoices",
-        "tags": ["proposals"],
+        "tags": [
+          "proposals"
+        ],
         "x-undocumented": true
       },
       "post": {
@@ -7345,7 +7708,9 @@
         },
         "security": [],
         "summary": "POST /api/proposals/{slug}/invoices",
-        "tags": ["proposals"],
+        "tags": [
+          "proposals"
+        ],
         "x-undocumented": true
       }
     },
@@ -7390,7 +7755,9 @@
         },
         "security": [],
         "summary": "GET /api/proposals/{slug}/pdf.node.test",
-        "tags": ["proposals"],
+        "tags": [
+          "proposals"
+        ],
         "x-undocumented": true
       }
     },
@@ -7435,7 +7802,9 @@
         },
         "security": [],
         "summary": "POST /api/proposals/{slug}/pdf",
-        "tags": ["proposals"],
+        "tags": [
+          "proposals"
+        ],
         "x-undocumented": true
       }
     },
@@ -7480,7 +7849,9 @@
         },
         "security": [],
         "summary": "GET /api/proposals/{slug}/send.node.test",
-        "tags": ["proposals"],
+        "tags": [
+          "proposals"
+        ],
         "x-undocumented": true
       }
     },
@@ -7525,7 +7896,9 @@
         },
         "security": [],
         "summary": "POST /api/proposals/{slug}/send",
-        "tags": ["proposals"],
+        "tags": [
+          "proposals"
+        ],
         "x-undocumented": true
       }
     },
@@ -7560,7 +7933,9 @@
         },
         "security": [],
         "summary": "GET /api/proposals",
-        "tags": ["proposals"],
+        "tags": [
+          "proposals"
+        ],
         "x-undocumented": true
       },
       "post": {
@@ -7593,7 +7968,9 @@
         },
         "security": [],
         "summary": "POST /api/proposals",
-        "tags": ["proposals"],
+        "tags": [
+          "proposals"
+        ],
         "x-undocumented": true
       }
     },
@@ -7638,7 +8015,9 @@
         },
         "security": [],
         "summary": "GET /api/recipes/{id}",
-        "tags": ["recipes"],
+        "tags": [
+          "recipes"
+        ],
         "x-undocumented": true
       },
       "patch": {
@@ -7681,7 +8060,9 @@
         },
         "security": [],
         "summary": "PATCH /api/recipes/{id}",
-        "tags": ["recipes"],
+        "tags": [
+          "recipes"
+        ],
         "x-undocumented": true
       },
       "delete": {
@@ -7724,7 +8105,9 @@
         },
         "security": [],
         "summary": "DELETE /api/recipes/{id}",
-        "tags": ["recipes"],
+        "tags": [
+          "recipes"
+        ],
         "x-undocumented": true
       }
     },
@@ -7769,7 +8152,9 @@
         },
         "security": [],
         "summary": "POST /api/recipes/{id}/place",
-        "tags": ["recipes"],
+        "tags": [
+          "recipes"
+        ],
         "x-undocumented": true
       }
     },
@@ -7804,7 +8189,9 @@
         },
         "security": [],
         "summary": "GET /api/recipes",
-        "tags": ["recipes"],
+        "tags": [
+          "recipes"
+        ],
         "x-undocumented": true
       },
       "post": {
@@ -7837,7 +8224,9 @@
         },
         "security": [],
         "summary": "POST /api/recipes",
-        "tags": ["recipes"],
+        "tags": [
+          "recipes"
+        ],
         "x-undocumented": true
       }
     },
@@ -7882,7 +8271,9 @@
         },
         "security": [],
         "summary": "POST /api/reviews/{slug}",
-        "tags": ["reviews"],
+        "tags": [
+          "reviews"
+        ],
         "x-undocumented": true
       },
       "get": {
@@ -7925,7 +8316,9 @@
         },
         "security": [],
         "summary": "GET /api/reviews/{slug}",
-        "tags": ["reviews"],
+        "tags": [
+          "reviews"
+        ],
         "x-undocumented": true
       },
       "delete": {
@@ -7968,7 +8361,9 @@
         },
         "security": [],
         "summary": "DELETE /api/reviews/{slug}",
-        "tags": ["reviews"],
+        "tags": [
+          "reviews"
+        ],
         "x-undocumented": true
       },
       "patch": {
@@ -8011,7 +8406,9 @@
         },
         "security": [],
         "summary": "PATCH /api/reviews/{slug}",
-        "tags": ["reviews"],
+        "tags": [
+          "reviews"
+        ],
         "x-undocumented": true
       }
     },
@@ -8056,7 +8453,9 @@
         },
         "security": [],
         "summary": "DELETE /api/reviews/{slug}/feedback",
-        "tags": ["reviews"],
+        "tags": [
+          "reviews"
+        ],
         "x-undocumented": true
       },
       "post": {
@@ -8099,7 +8498,9 @@
         },
         "security": [],
         "summary": "POST /api/reviews/{slug}/feedback",
-        "tags": ["reviews"],
+        "tags": [
+          "reviews"
+        ],
         "x-undocumented": true
       },
       "patch": {
@@ -8142,7 +8543,9 @@
         },
         "security": [],
         "summary": "PATCH /api/reviews/{slug}/feedback",
-        "tags": ["reviews"],
+        "tags": [
+          "reviews"
+        ],
         "x-undocumented": true
       }
     },
@@ -8187,7 +8590,9 @@
         },
         "security": [],
         "summary": "GET /api/reviews/{slug}/pdf.node.test",
-        "tags": ["reviews"],
+        "tags": [
+          "reviews"
+        ],
         "x-undocumented": true
       }
     },
@@ -8232,7 +8637,9 @@
         },
         "security": [],
         "summary": "POST /api/reviews/{slug}/pdf",
-        "tags": ["reviews"],
+        "tags": [
+          "reviews"
+        ],
         "x-undocumented": true
       }
     },
@@ -8277,7 +8684,9 @@
         },
         "security": [],
         "summary": "POST /api/reviews/{slug}/send",
-        "tags": ["reviews"],
+        "tags": [
+          "reviews"
+        ],
         "x-undocumented": true
       }
     },
@@ -8312,7 +8721,9 @@
         },
         "security": [],
         "summary": "POST /api/reviews/audit",
-        "tags": ["reviews"],
+        "tags": [
+          "reviews"
+        ],
         "x-undocumented": true
       }
     },
@@ -8347,7 +8758,9 @@
         },
         "security": [],
         "summary": "POST /api/reviews/browse",
-        "tags": ["reviews"],
+        "tags": [
+          "reviews"
+        ],
         "x-undocumented": true
       }
     },
@@ -8382,7 +8795,9 @@
         },
         "security": [],
         "summary": "POST /api/reviews/capture",
-        "tags": ["reviews"],
+        "tags": [
+          "reviews"
+        ],
         "x-undocumented": true
       }
     },
@@ -8417,7 +8832,9 @@
         },
         "security": [],
         "summary": "POST /api/reviews/explore",
-        "tags": ["reviews"],
+        "tags": [
+          "reviews"
+        ],
         "x-undocumented": true
       },
       "get": {
@@ -8450,7 +8867,9 @@
         },
         "security": [],
         "summary": "GET /api/reviews/explore",
-        "tags": ["reviews"],
+        "tags": [
+          "reviews"
+        ],
         "x-undocumented": true
       }
     },
@@ -8485,7 +8904,9 @@
         },
         "security": [],
         "summary": "GET /api/reviews",
-        "tags": ["reviews"],
+        "tags": [
+          "reviews"
+        ],
         "x-undocumented": true
       },
       "post": {
@@ -8518,7 +8939,9 @@
         },
         "security": [],
         "summary": "POST /api/reviews",
-        "tags": ["reviews"],
+        "tags": [
+          "reviews"
+        ],
         "x-undocumented": true
       }
     },
@@ -8553,7 +8976,9 @@
         },
         "security": [],
         "summary": "GET /api/reviews/reviewAccess.node.test",
-        "tags": ["reviews"],
+        "tags": [
+          "reviews"
+        ],
         "x-undocumented": true
       }
     },
@@ -8587,7 +9012,9 @@
         },
         "security": [],
         "summary": "robots.txt for this site (text/plain).",
-        "tags": ["robots"]
+        "tags": [
+          "robots"
+        ]
       }
     },
     "/api/shell": {
@@ -8621,7 +9048,9 @@
         },
         "security": [],
         "summary": "Pre-rendered HTML shell (text/html).",
-        "tags": ["shell"]
+        "tags": [
+          "shell"
+        ]
       }
     },
     "/api/site-settings": {
@@ -8662,7 +9091,9 @@
         },
         "security": [],
         "summary": "Editable branding and theme for this site.",
-        "tags": ["site-settings"]
+        "tags": [
+          "site-settings"
+        ]
       },
       "patch": {
         "operationId": "patch_api_site-settings",
@@ -8724,7 +9155,9 @@
           }
         ],
         "summary": "Save branding and theme.",
-        "tags": ["site-settings"]
+        "tags": [
+          "site-settings"
+        ]
       }
     },
     "/api/sitemap": {
@@ -8757,7 +9190,9 @@
         },
         "security": [],
         "summary": "sitemap.xml for this site (application/xml).",
-        "tags": ["sitemap"]
+        "tags": [
+          "sitemap"
+        ]
       }
     },
     "/api/sites/provision": {
@@ -8776,7 +9211,9 @@
                       "items": {}
                     }
                   },
-                  "required": ["projects"],
+                  "required": [
+                    "projects"
+                  ],
                   "additionalProperties": false
                 }
               }
@@ -8819,7 +9256,9 @@
           }
         ],
         "summary": "Vercel projects this token can see.",
-        "tags": ["sites"]
+        "tags": [
+          "sites"
+        ]
       },
       "post": {
         "operationId": "post_api_sites_provision",
@@ -8838,7 +9277,9 @@
                     "type": "string"
                   }
                 },
-                "required": ["name"],
+                "required": [
+                  "name"
+                ],
                 "additionalProperties": false
               }
             }
@@ -8892,7 +9333,9 @@
           }
         ],
         "summary": "Create a Vercel project and a Neon database for a new site.",
-        "tags": ["sites"]
+        "tags": [
+          "sites"
+        ]
       }
     },
     "/api/sites/setup": {
@@ -8909,7 +9352,9 @@
                     "type": "string"
                   }
                 },
-                "required": ["projectId"],
+                "required": [
+                  "projectId"
+                ],
                 "additionalProperties": false
               }
             }
@@ -8956,7 +9401,9 @@
           }
         ],
         "summary": "Run first-time setup against a provisioned site.",
-        "tags": ["sites"]
+        "tags": [
+          "sites"
+        ]
       }
     },
     "/api/unsplash/search": {
@@ -8977,7 +9424,9 @@
                       }
                     }
                   },
-                  "required": ["results"],
+                  "required": [
+                    "results"
+                  ],
                   "additionalProperties": false
                 }
               }
@@ -9020,7 +9469,9 @@
           }
         ],
         "summary": "Search Unsplash. Takes `?q=`.",
-        "tags": ["unsplash"]
+        "tags": [
+          "unsplash"
+        ]
       },
       "post": {
         "description": "Unsplash's terms require reporting that a photograph was used. Fire and forget — crediting must not stand between the image and the board.",
@@ -9036,7 +9487,9 @@
                     "type": "string"
                   }
                 },
-                "required": ["downloadLocation"],
+                "required": [
+                  "downloadLocation"
+                ],
                 "additionalProperties": false
               }
             }
@@ -9069,7 +9522,9 @@
         },
         "security": [],
         "summary": "Report a download to Unsplash.",
-        "tags": ["unsplash"]
+        "tags": [
+          "unsplash"
+        ]
       }
     },
     "/api/upload": {
@@ -9124,7 +9579,9 @@
           }
         ],
         "summary": "Upload an image to blob storage.",
-        "tags": ["upload"]
+        "tags": [
+          "upload"
+        ]
       }
     },
     "/api/webhooks/resend": {
@@ -9158,7 +9615,9 @@
         },
         "security": [],
         "summary": "POST /api/webhooks/resend",
-        "tags": ["webhooks"],
+        "tags": [
+          "webhooks"
+        ],
         "x-undocumented": true
       }
     },
@@ -9193,7 +9652,9 @@
         },
         "security": [],
         "summary": "POST /api/webhooks/stripe",
-        "tags": ["webhooks"],
+        "tags": [
+          "webhooks"
+        ],
         "x-undocumented": true
       }
     },
@@ -9228,7 +9689,9 @@
         },
         "security": [],
         "summary": "GET /api/webhooks/webhooks.node.test",
-        "tags": ["webhooks"],
+        "tags": [
+          "webhooks"
+        ],
         "x-undocumented": true
       }
     }
