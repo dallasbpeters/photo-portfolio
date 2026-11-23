@@ -1,0 +1,74 @@
+/* The one drop zone, and the question it asks of each file. */
+.intake__body {
+  display: grid;
+  gap: 0.75rem;
+  margin-block-start: 1rem;
+}
+
+.intake__sort {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.intake__question {
+  margin: 0;
+  font-size: var(--control-font-size, 13px);
+  font-weight: 600;
+}
+
+.intake__files {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.intake__file {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 16rem) auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding-block: 0.5rem;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.intake__file-text {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.intake__file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.intake__file-detail {
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted-ink);
+}
+
+/* Actions at the right, where moving forward goes. */
+.intake__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.intake__actions > :first-child {
+  margin-inline-end: auto;
+}
+
+@media (max-width: 40rem) {
+  .intake__file {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .intake__file .select {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}

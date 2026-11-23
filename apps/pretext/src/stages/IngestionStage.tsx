@@ -1,6 +1,5 @@
 import Cancel01Icon from "@hugeicons-pro/core-stroke-sharp/Cancel01Icon";
 import Delete02Icon from "@hugeicons-pro/core-stroke-sharp/Delete02Icon";
-import FolderCloudIcon from "@hugeicons-pro/core-stroke-sharp/FolderCloudIcon";
 import RefreshIcon from "@hugeicons-pro/core-stroke-sharp/RefreshIcon";
 import { useEffect, useState } from "react";
 import { Badge } from "../kit/Badge";
@@ -12,8 +11,8 @@ import { Progress } from "../kit/Progress";
 import { Text } from "../kit/Text";
 import { Textarea } from "../kit/Textarea";
 import { useToast } from "../kit/Toast";
-import { Upload } from "../kit/Upload";
 import { Glyph } from "./Glyph";
+import { IntakeDrop, type Sorted } from "./IntakeDrop";
 import {
   type FileSection,
   fileSections,
@@ -22,7 +21,6 @@ import {
 } from "./studyData";
 import { type StudyState, type UpdateStudy, uploading } from "./useStudy";
 import "./IngestionStage.css";
-import { Label } from "../kit/Label";
 
 /** Break long file names after _ . or -, not mid-word: each gets a zero-width space after it. */
 const NAME_BREAKS = /([_.-])/g;
@@ -30,7 +28,6 @@ const NAME_BREAKS = /([_.-])/g;
 const MAX_BYTES = 50 * 1_048_576;
 const TICK_MS = 280;
 const STEP = 18;
-const ACCEPT = ".docx,.doc,.rtf,.pdf,.txt,.png,.jpg,.jpeg";
 
 function parsedDetail(file: StudyFile) {
   if (file.category === "results") {
@@ -147,26 +144,6 @@ function SectionCard({
 }) {
   const { toast } = useToast();
   const [selected, setSelected] = useState<string[]>([]);
-  const add = (chosen: File[]) => {
-    update((s) => ({
-      ...s,
-      files: [
-        ...s.files,
-        ...chosen.map((f) => ({
-          category: section.id,
-          detail: "Queued",
-          id: crypto.randomUUID(),
-          name: f.name,
-          progress: 0,
-          size: f.size,
-          status: "uploading" as const,
-        })),
-      ],
-    }));
-    toast(
-      `${chosen.length} ${chosen.length === 1 ? "file" : "files"} added to ${section.title}.`
-    );
-  };
   const remove = (file: StudyFile) => {
     update((s) => ({ ...s, files: s.files.filter((f) => f.id !== file.id) }));
     toast(`Removed ${file.name}.`, {
@@ -221,38 +198,10 @@ function SectionCard({
             </ul>
           ) : (
             <Text as="p" className="ingestion__empty" variant="small">
-              No files yet.
+              No files yet. Add them above.
             </Text>
           )}
-          <Upload
-            accept={ACCEPT}
-            label={`Upload files to ${section.title}`}
-            multiple
-            onFilesSelected={add}
-            showFileNames={false}
-          >
-            Click to upload or drag and drop
-          </Upload>
-          <Label>DOCX, RTF, text-only PDF or images · up to 50 MB</Label>
           <div className="ingestion__section-actions">
-            <Button
-              leadingIcon={<Glyph icon={FolderCloudIcon} />}
-              onClick={() =>
-                toast("SharePoint is not connected in this demo.", {
-                  actionLabel: "Use sample file",
-                  onAction: () =>
-                    add([
-                      new File(
-                        ["sample"],
-                        `SharePoint_${section.id}_export.docx`
-                      ),
-                    ]),
-                })
-              }
-              variant="ghost"
-            >
-              Import from SharePoint
-            </Button>
             {selectedFiles.length ? (
               <Button
                 leadingIcon={<Glyph icon={Delete02Icon} />}
@@ -302,6 +251,36 @@ export function IngestionStage({
   update: UpdateStudy;
 }) {
   useUploadSimulation(state, update);
+  const { toast } = useToast();
+  // Files from the one drop zone, each into the section it was said to be.
+  const addSorted = (sorted: Sorted[]) => {
+    update((s) => ({
+      ...s,
+      files: [
+        ...s.files,
+        ...sorted.map(({ category, file }) => ({
+          category,
+          detail: "Queued",
+          id: crypto.randomUUID(),
+          name: file.name,
+          progress: 0,
+          size: file.size,
+          status: "uploading" as const,
+        })),
+      ],
+    }));
+    const into = fileSections
+      .map((section) => ({
+        n: sorted.filter((x) => x.category === section.id).length,
+        title: section.title,
+      }))
+      .filter(({ n }) => n > 0)
+      .map(({ n, title }) => `${n} to ${title}`)
+      .join(", ");
+    toast(
+      `Added ${sorted.length} ${sorted.length === 1 ? "file" : "files"}: ${into}.`
+    );
+  };
   const parsed = state.files.filter((f) => f.status === "parsed").length;
   const failed = state.files.filter((f) => f.status === "error").length;
   return (
@@ -333,6 +312,7 @@ export function IngestionStage({
           review them in Results &amp; Findings. You can still add files here.
         </Card>
       ) : null}
+      <IntakeDrop onAdd={addSorted} />
       <div className="ingestion__grid">
         {fileSections.map((section) => (
           <SectionCard
