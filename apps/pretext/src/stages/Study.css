@@ -39,6 +39,12 @@ html:has(.study) {
   overflow-anchor: none;
 }
 
+/* The height the folded strip gave up, kept at the page's foot (useFoldRoom
+   in Study.tsx) so the page's length doesn't change as it folds. */
+.study[data-contracted] {
+  padding-block-end: calc(var(--study-gutter) + var(--study-fold-room, 0px));
+}
+
 .study__top {
   position: sticky;
   inset-block-start: 0;

@@ -1,6 +1,6 @@
 import BookOpen01Icon from "@hugeicons-pro/core-stroke-sharp/BookOpen01Icon";
 import InfoIcon from "@hugeicons-pro/core-stroke-sharp/InfoIcon";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Accordion } from "./kit/Accordion";
 import { Link } from "./kit/Link";
 import { Tabs } from "./kit/Tabs";
@@ -66,6 +66,34 @@ function useScrolledPast() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
   return past;
+}
+
+/**
+ * Folding the strip shortens the page. On a page only a little taller than
+ * the window, that pulls the scroll position back above the mark that
+ * unfolds it, and the strip folds and unfolds in a loop. So while folded,
+ * the page keeps the height the fold took, as room at its foot: its length
+ * never changes, and neither does the scroll position.
+ */
+function useFoldRoom(
+  root: React.RefObject<HTMLDivElement | null>,
+  contracted: boolean
+) {
+  const openTop = useRef(0);
+  useLayoutEffect(() => {
+    const study = root.current;
+    const body = study?.querySelector<HTMLElement>(".study__body");
+    if (!(study && body)) {
+      return;
+    }
+    if (!contracted) {
+      study.style.removeProperty("--study-fold-room");
+      openTop.current = body.offsetTop;
+      return;
+    }
+    const room = Math.max(0, openTop.current - body.offsetTop);
+    study.style.setProperty("--study-fold-room", `${room}px`);
+  }, [root, contracted]);
 }
 
 /**
@@ -321,6 +349,7 @@ export function Study({ project, stage }: { project: string; stage: number }) {
   useSidePanelHeight(root);
   const [folded, setFolded] = useFoldedStages();
   const contracted = folded || scrolled;
+  useFoldRoom(root, contracted);
   const toggle = () => {
     if (contracted) {
       setFolded(false);
