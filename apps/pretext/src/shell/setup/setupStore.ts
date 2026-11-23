@@ -1,5 +1,7 @@
+import type { UIMessage } from "ai";
 import { useSyncExternalStore } from "react";
 import { useProjects } from "../../navigation";
+import { answersFrom, messagesFrom, reopen } from "./setupMessages";
 import type { Answers } from "./setupScript";
 
 /**
@@ -8,14 +10,25 @@ import type { Answers } from "./setupScript";
  */
 
 export interface SetupProgress {
-  answers: Answers;
+  /** The conversation; the answers are read out of it (setupMessages). */
+  messages: UIMessage[];
   /** The panel is open (it stays open across pages until closed). */
   open: boolean;
+  /**
+   * Counts changes made outside the chat (Change, finish), so an open chat
+   * knows to take the stored conversation over its own.
+   */
+  revision: number;
   /** Started and not yet finished: the launcher shows while this is true. */
   started: boolean;
 }
 
-const EMPTY: SetupProgress = { answers: {}, open: false, started: false };
+const EMPTY: SetupProgress = {
+  messages: [],
+  open: false,
+  revision: 0,
+  started: false,
+};
 const listeners = new Set<() => void>();
 const cache = new Map<string, SetupProgress>();
 
@@ -30,7 +43,16 @@ function read(accountId: string): SetupProgress {
   try {
     const raw = localStorage.getItem(keyFor(accountId));
     if (raw) {
-      value = { ...EMPTY, ...(JSON.parse(raw) as Partial<SetupProgress>) };
+      const saved = JSON.parse(raw) as Partial<SetupProgress> & {
+        answers?: Answers;
+      };
+      // Saved before the chat kept messages: rebuild them from the answers.
+      const { answers, messages, ...rest } = saved;
+      value = {
+        ...EMPTY,
+        ...rest,
+        messages: messages ?? messagesFrom(answers ?? {}),
+      };
     }
   } catch {
     // Unreadable: start again.
@@ -64,19 +86,19 @@ export function useSetup() {
     write(accountId, change(read(accountId)));
   return {
     ...progress,
-    answer: (id: string, value: unknown) =>
-      set((p) => ({ ...p, answers: { ...p.answers, [id]: value } })),
+    answers: answersFrom(progress.messages),
     /** Back to a step: it and everything after it are asked again. */
-    back: (ids: readonly string[]) =>
+    back: (stepId: string) =>
       set((p) => ({
         ...p,
-        answers: Object.fromEntries(
-          Object.entries(p.answers).filter(([id]) => !ids.includes(id))
-        ) as Answers,
+        messages: reopen(p.messages, stepId),
+        revision: p.revision + 1,
       })),
     /** Starts a setup, or carries on with the one under way; panel closed. */
     begin: () => set((p) => ({ ...p, open: false, started: true })),
-    finish: () => write(accountId, EMPTY),
+    finish: () => set((p) => ({ ...EMPTY, revision: p.revision + 1 })),
+    /** The chat keeps its conversation here as it settles. */
+    keep: (messages: UIMessage[]) => set((p) => ({ ...p, messages })),
     setOpen: (open: boolean) =>
       set((p) => ({ ...p, open, started: p.started || open })),
   };

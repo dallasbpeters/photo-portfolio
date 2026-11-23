@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useChat } from "@ai-sdk/react";
+import {
+  isStaticToolUIPart,
+  lastAssistantMessageIsCompleteWithToolCalls,
+  type ToolUIPart,
+  type UIMessage,
+} from "ai";
+import { type ReactNode, useEffect, useRef } from "react";
 import { useProjects } from "../../navigation";
 import { nameProblem } from "../ProjectDialogs";
 import {
@@ -9,19 +16,16 @@ import {
   TopicsAnswer,
   UploadAnswer,
 } from "./SetupAnswers";
+import { scriptedTransport } from "./scriptedTransport";
+import { answersFrom, KICKOFF, settled, stepOf } from "./setupMessages";
 import {
-  answered,
-  DONE_MESSAGE,
-  fillAsk,
+  type Answers,
   nextStep,
   STEPS,
   type Step,
   saidFor,
 } from "./setupScript";
 import { useSetup } from "./setupStore";
-
-/** How long the assistant "types" before a new question shows. */
-const TYPING_MS = 650;
 
 function AnswerFor({
   onAnswer,
@@ -57,28 +61,125 @@ function AnswerFor({
   }
 }
 
+/** The step a reply is about: its question's tool call, or the one due. */
+function stepFor(parts: UIMessage["parts"], from: number, answers: Answers) {
+  const call = parts.slice(from).find(isStaticToolUIPart);
+  if (call) {
+    return stepOf(call);
+  }
+  const at = nextStep(answers);
+  return at < 0 ? undefined : STEPS[at];
+}
+
+/** The log's lines: the assistant's words, what you said, stage headings. */
+function lines(messages: readonly UIMessage[], answers: Answers) {
+  const out: ReactNode[] = [];
+  let stage: string | undefined;
+  for (const message of messages) {
+    if (message.role !== "assistant") {
+      continue;
+    }
+    message.parts.forEach((part, i) => {
+      const key = `${message.id}-${i}`;
+      if (part.type === "text") {
+        const step = stepFor(message.parts, i, answers);
+        if (step && step.stage !== stage) {
+          ({ stage } = step);
+          out.push(
+            <li className="setup__stage" key={`${key}-stage`}>
+              {stage}
+            </li>
+          );
+        }
+        out.push(
+          <li className="setup__message setup__message--assistant" key={key}>
+            {part.text}
+          </li>
+        );
+        return;
+      }
+      const step =
+        isStaticToolUIPart(part) && part.state === "output-available"
+          ? stepOf(part)
+          : undefined;
+      if (step) {
+        out.push(
+          <li className="setup__message setup__message--you" key={key}>
+            {saidFor(step, answers)}
+          </li>
+        );
+      }
+    });
+  }
+  return out;
+}
+
+/** The question waiting on you: the last tool call with no answer yet. */
+const openCall = (messages: readonly UIMessage[]) => {
+  const part = messages.at(-1)?.parts.at(-1);
+  return part && isStaticToolUIPart(part) && part.state === "input-available"
+    ? part
+    : undefined;
+};
+
 /**
- * The conversation, rebuilt from the saved answers: each answered step is the
- * assistant's question and what was said, then the question now open. Only a
- * question reached in this visit "types"; one reached earlier just shows.
+ * The conversation, on the AI SDK's chat. The assistant is scripted (see
+ * scriptedTransport): each question streams in as text, then a tool call
+ * that shows the kit control for its answer. Answering sends the tool's
+ * result, and the chat carries on by itself. The conversation is kept in the
+ * setup store as it settles, so it resumes on any page.
  */
 export function SetupChat() {
-  const { answer, answers } = useSetup();
-  const at = nextStep(answers);
-  const done = at < 0;
-  const [shown, setShown] = useState(at);
-  const typing = !done && shown !== at;
+  const { accountId } = useProjects();
+  const stored = useSetup();
+  const { addToolOutput, messages, sendMessage, setMessages, status, stop } =
+    useChat({
+      id: `pretext-setup-${accountId}`,
+      messages: stored.messages,
+      transport: scriptedTransport,
+    });
+  const answers = answersFrom(messages);
+  const applied = useRef(stored.revision);
   const log = useRef<HTMLOListElement>(null);
 
+  // A change made outside the chat (Change on the sheet) replaces the
+  // conversation; otherwise the chat's settled conversation is kept.
   useEffect(() => {
-    if (shown === at) {
+    if (applied.current !== stored.revision) {
+      applied.current = stored.revision;
+      stop();
+      setMessages(stored.messages);
       return;
     }
-    const timer = window.setTimeout(() => setShown(at), TYPING_MS);
-    return () => window.clearTimeout(timer);
-  }, [at, shown]);
+    if (
+      status === "ready" &&
+      messages !== stored.messages &&
+      settled(messages)
+    ) {
+      stored.keep(messages);
+    }
+  });
 
-  // The newest message stays in view; only the log scrolls, never the page.
+  // Start the conversation, or pick up where it stopped: whenever the chat
+  // is idle and it is the assistant's turn: after the kick-off, after each
+  // answer, and on arriving at a setup left part-way.
+  useEffect(() => {
+    if (status !== "ready") {
+      return;
+    }
+    if (messages.length === 0) {
+      sendMessage({ text: KICKOFF });
+      return;
+    }
+    if (
+      messages.at(-1)?.role === "user" ||
+      lastAssistantMessageIsCompleteWithToolCalls({ messages })
+    ) {
+      sendMessage();
+    }
+  }, [messages, sendMessage, status]);
+
+  // The newest line stays in view; only the log scrolls, never the page.
   useEffect(() => {
     const list = log.current;
     if (list) {
@@ -86,38 +187,18 @@ export function SetupChat() {
     }
   });
 
-  const step = done ? null : STEPS[at];
-  const visible = STEPS.filter((s) => answered(answers, s) || s === step);
+  const open: ToolUIPart | undefined =
+    status === "ready" ? openCall(messages) : undefined;
+  const step = open ? stepOf(open) : undefined;
+  const lastPart = messages.at(-1)?.parts.at(-1);
+  const typing =
+    status === "submitted" ||
+    (status === "streaming" && lastPart?.type !== "text");
+
   return (
     <div className="setup__chat">
       <ol aria-live="polite" className="setup__log" ref={log}>
-        {visible.map((s, i) => {
-          const heading = visible[i - 1]?.stage === s.stage ? null : s.stage;
-          const open = s === step;
-          return [
-            heading ? (
-              <li className="setup__stage" key={`stage-${s.id}`}>
-                {heading}
-              </li>
-            ) : null,
-            open && typing ? null : (
-              <li
-                className="setup__message setup__message--assistant"
-                key={`ask-${s.id}`}
-              >
-                {fillAsk(s, answers)}
-              </li>
-            ),
-            open ? null : (
-              <li
-                className="setup__message setup__message--you"
-                key={`said-${s.id}`}
-              >
-                {saidFor(s, answers)}
-              </li>
-            ),
-          ];
-        })}
+        {lines(messages, answers)}
         {typing ? (
           <li
             aria-label="The assistant is typing"
@@ -128,17 +209,18 @@ export function SetupChat() {
             <span />
           </li>
         ) : null}
-        {done ? (
-          <li className="setup__message setup__message--assistant">
-            {DONE_MESSAGE}
-          </li>
-        ) : null}
       </ol>
-      {step && !typing ? (
+      {open && step ? (
         <div className="setup__answer">
           <AnswerFor
-            key={step.id}
-            onAnswer={(value) => answer(step.id, value)}
+            key={open.toolCallId}
+            onAnswer={(output) =>
+              addToolOutput({
+                output,
+                tool: open.type.slice("tool-".length),
+                toolCallId: open.toolCallId,
+              })
+            }
             step={step}
           />
         </div>

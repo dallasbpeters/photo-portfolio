@@ -64,11 +64,7 @@ export function SetupSheet({ compact = false }: { compact?: boolean }) {
                         {filled ? (
                           <Button
                             className="setup__change"
-                            onClick={() =>
-                              back(
-                                STEPS.slice(STEPS.indexOf(s)).map((x) => x.id)
-                              )
-                            }
+                            onClick={() => back(s.id)}
                             variant="no-border-text"
                           >
                             Change
