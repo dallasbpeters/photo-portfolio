@@ -1,7 +1,9 @@
+import AiMagicIcon from "@hugeicons-pro/core-stroke-sharp/AiMagicIcon";
 import { useEffect } from "react";
 import { Button } from "../kit/Button";
-import { Panel } from "../kit/Panel";
+import { Text } from "../kit/Text";
 import { go } from "../navigation";
+import { AppIcon } from "./AppIcon";
 import { SetupChat } from "./setup/SetupChat";
 import { SetupSheet } from "./setup/SetupSheet";
 import { useSetup } from "./setup/setupStore";
@@ -21,19 +23,17 @@ export function SetupAssistant() {
 
   return (
     <main className="setup">
-      <Panel
-        className="setup__panel"
-        collapsible={false}
-        headerAction={
+      <section aria-label="Setup assistant" className="setup__main">
+        <header className="setup__head">
+          <Text as="h1" variant="h4">
+            <AppIcon icon={AiMagicIcon} /> Set up a project
+          </Text>
           <Button onClick={() => go("/dashboard")} variant="no-border-text">
             Continue later
           </Button>
-        }
-        title="Set up a project"
-        variant="workspace"
-      >
+        </header>
         <SetupChat />
-      </Panel>
+      </section>
       <SetupSheet />
     </main>
   );
