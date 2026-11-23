@@ -10,6 +10,10 @@ import {
 } from "react";
 import { newItemId } from "../../config/proposal.js";
 import type { MarkKind, ReviewMark } from "../../config/review.js";
+import type {
+  NoteStatus,
+  ReviewDecisions,
+} from "../../config/reviewDecision.js";
 import type { ReviewFeedback } from "../../config/reviewFeedback.js";
 import { ReviewMarks } from "../components/review/ReviewMarkup";
 import { reviewsApi } from "../services/reviewService";
@@ -43,7 +47,7 @@ export const CLIENT_INK = { "--review-accent": "#2f6fd6" } as CSSProperties;
 
 const AUTHOR_KEY = "review-author";
 
-const savedAuthor = (): string => {
+export const savedAuthor = (): string => {
   try {
     return window.localStorage.getItem(AUTHOR_KEY) ?? "";
   } catch {
@@ -51,7 +55,7 @@ const savedAuthor = (): string => {
   }
 };
 
-const keepAuthor = (name: string) => {
+export const keepAuthor = (name: string) => {
   try {
     window.localStorage.setItem(AUTHOR_KEY, name);
   } catch {
@@ -68,10 +72,25 @@ interface Draft {
 }
 
 interface FeedbackState {
+  /** Sets or clears (null) one note's decision. */
+  decide: (
+    pinId: string,
+    status: NoteStatus | null,
+    by: string
+  ) => Promise<void>;
+  /** What the client decided on each numbered note. */
+  decisions: ReviewDecisions;
   /** The comment being written, and what's drawn for it so far. */
   draft: Draft | null;
   feedback: ReviewFeedback[];
   post: (body: string, author: string) => Promise<void>;
+  /** A comment on one numbered note, beside its decision. */
+  postOnNote: (
+    pinId: string,
+    screenId: string,
+    body: string,
+    author: string
+  ) => Promise<void>;
   setDraft: (draft: Draft | null) => void;
   slug: string;
 }
@@ -81,14 +100,45 @@ const Feedback = createContext<FeedbackState | null>(null);
 export function FeedbackProvider({
   children,
   initial,
+  initialDecisions = {},
   slug,
 }: {
   children: ReactNode;
   initial: ReviewFeedback[];
+  initialDecisions?: ReviewDecisions;
   slug: string;
 }) {
   const [feedback, setFeedback] = useState(initial);
+  const [decisions, setDecisions] = useState(initialDecisions);
   const [draft, setDraft] = useState<Draft | null>(null);
+  const decide = async (
+    pinId: string,
+    status: NoteStatus | null,
+    by: string
+  ) => {
+    const saved = await reviewsApi.decide(slug, { by, pinId, status });
+    setDecisions((was) => {
+      const { [pinId]: _gone, ...rest } = was;
+      return saved ? { ...rest, [pinId]: saved } : rest;
+    });
+  };
+  const postOnNote = async (
+    pinId: string,
+    screenId: string,
+    body: string,
+    author: string
+  ) => {
+    const saved = await reviewsApi.comment(slug, {
+      author,
+      body,
+      marks: [],
+      pinId,
+      screenId,
+      x: null,
+      y: null,
+    });
+    setFeedback((was) => [...was, saved]);
+  };
   const post = async (body: string, author: string) => {
     if (!draft) {
       return;
@@ -105,13 +155,24 @@ export function FeedbackProvider({
     setDraft(null);
   };
   return (
-    <Feedback.Provider value={{ draft, feedback, post, setDraft, slug }}>
+    <Feedback.Provider
+      value={{
+        decide,
+        decisions,
+        draft,
+        feedback,
+        post,
+        postOnNote,
+        setDraft,
+        slug,
+      }}
+    >
       {children}
     </Feedback.Provider>
   );
 }
 
-const useFeedback = () => useContext(Feedback);
+export const useFeedback = () => useContext(Feedback);
 
 /** A, B, … Z, then AA: the client's pins, told apart from the numbered notes. */
 const letter = (i: number): string =>
@@ -119,8 +180,9 @@ const letter = (i: number): string =>
     ? String.fromCharCode(65 + i)
     : `${letter(Math.floor(i / 26) - 1)}${letter(i % 26)}`;
 
+/** A screen's own comments: those on one of its notes are shown there. */
 const pinned = (feedback: ReviewFeedback[], screenId: string) =>
-  feedback.filter((f) => f.screenId === screenId);
+  feedback.filter((f) => f.screenId === screenId && !f.pinId);
 
 /** The client's markup and pins over a screenshot, and where they draw new ones. */
 export function ClientLayer({

@@ -91,6 +91,7 @@ const REVIEW: ReviewRecord = {
   clientEmail: null,
   clientName: "Acme",
   createdAt: "2026-11-13T00:00:00.000Z",
+  decisions: {},
   doc: { ...DEFAULT_REVIEW_DOC, merge: MERGE },
   feedback: [],
   hasPassword: true,

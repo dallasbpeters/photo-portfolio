@@ -8503,6 +8503,51 @@
         ],
         "x-undocumented": true
       },
+      "put": {
+        "description": "Not yet described in schemas/routes.ts — path and method were read from the handler.",
+        "operationId": "put_api_reviews__slug__feedback",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "4XX": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "summary": "PUT /api/reviews/{slug}/feedback",
+        "tags": [
+          "reviews"
+        ],
+        "x-undocumented": true
+      },
       "patch": {
         "description": "Not yet described in schemas/routes.ts — path and method were read from the handler.",
         "operationId": "patch_api_reviews__slug__feedback",

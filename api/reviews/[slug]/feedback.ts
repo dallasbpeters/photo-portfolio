@@ -1,4 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { numberPins, sanitizeReviewDoc } from "../../../config/review.js";
+import { cleanDecision, decisionKey } from "../../../config/reviewDecision.js";
 import {
   cleanFeedback,
   feedbackOf,
@@ -17,6 +19,9 @@ import { accessOf, passOf, passValid } from "../../_lib/reviewAccess.js";
  *           they have its pass when it has a password), or the designer
  *   PATCH   { id, resolved }: the designer only
  *   DELETE  ?id=: the designer only
+ *   PUT     { pinId, status, by }: what the client decided on one numbered
+ *           note (config/reviewDecision.ts); status null clears it. The same
+ *           people who may comment
  *
  * Added in one statement that appends to the stored list, so two people
  * commenting at once both land, and the designer saving the review at the
@@ -118,6 +123,58 @@ const change = async (
     : res.status(200).json(next.find((f) => f.id === id));
 };
 
+/**
+ * One note's decision, set or cleared in one statement on that key alone, so
+ * two people deciding different notes at once both land.
+ */
+const decide = async (
+  sql: Sql,
+  req: VercelRequest,
+  res: VercelResponse,
+  row: Row,
+  fromDesigner: boolean
+) => {
+  const body = parseJsonBody(req.body);
+  const pinId = decisionKey(body.pinId);
+  const known = numberPins(sanitizeReviewDoc(row.doc)).some(
+    ({ pin }) => pin.id === pinId
+  );
+  if (!(pinId && known)) {
+    return res.status(404).json({ error: "That note isn't in this review" });
+  }
+  if (body.status === null) {
+    await sql`
+      UPDATE reviews
+      SET doc = jsonb_set(
+        doc,
+        '{decisions}',
+        COALESCE(doc -> 'decisions', '{}'::jsonb) - ${pinId}::text
+      )
+      WHERE id = ${row.id}
+    `;
+    return res.status(200).json(null);
+  }
+  const decision = cleanDecision({
+    at: new Date().toISOString(),
+    by: fromDesigner && !body.by ? "Dallas" : body.by,
+    status: body.status,
+  });
+  if (!decision) {
+    return res.status(400).json({ error: "Choose Accepted or Not doing" });
+  }
+  await sql`
+    UPDATE reviews
+    SET doc = jsonb_set(
+      doc,
+      '{decisions}',
+      COALESCE(doc -> 'decisions', '{}'::jsonb)
+        || jsonb_build_object(${pinId}::text, ${JSON.stringify(decision)}::jsonb)
+    )
+    WHERE id = ${row.id}
+  `;
+  return res.status(200).json(decision);
+};
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (handleCors(req, res)) {
     return;
@@ -140,12 +197,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         ? await add(sql, req, res, row, Boolean(user))
         : res.status(401).json({ error: "Enter the review's password first" });
     }
+    if (req.method === "PUT") {
+      return mayComment(req, row, user)
+        ? await decide(sql, req, res, row, Boolean(user))
+        : res.status(401).json({ error: "Enter the review's password first" });
+    }
     if (req.method === "PATCH" || req.method === "DELETE") {
       return user
         ? await change(sql, req, res, row)
         : res.status(401).json({ error: "Unauthorized" });
     }
-    res.setHeader("Allow", "POST, PATCH, DELETE");
+    res.setHeader("Allow", "POST, PUT, PATCH, DELETE");
     return res.status(405).json({ error: "Method not allowed" });
   } catch (e) {
     console.error(e);

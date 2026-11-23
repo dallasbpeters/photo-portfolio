@@ -82,7 +82,7 @@ export function ReviewPage() {
     }
   }, [review, settings.ownerName]);
 
-  return (
+  const page = (
     <div
       className="page doc-shell review-page"
       style={reviewAccentStyle(settings.theme)}
@@ -109,12 +109,23 @@ export function ReviewPage() {
           />
         )}
         {state === "ready" && review && (
-          <FeedbackProvider initial={review.feedback} slug={review.slug}>
-            <ReviewSheet ownerName={settings.ownerName} review={review} />
-          </FeedbackProvider>
+          <ReviewSheet ownerName={settings.ownerName} review={review} />
         )}
       </main>
     </div>
+  );
+  // The sidebar's spreadsheet export reads the answers given on the page, so
+  // the comments and decisions are held above both.
+  return state === "ready" && review ? (
+    <FeedbackProvider
+      initial={review.feedback}
+      initialDecisions={review.decisions}
+      slug={review.slug}
+    >
+      {page}
+    </FeedbackProvider>
+  ) : (
+    page
   );
 }
 
@@ -369,7 +380,11 @@ function Screen({
         <h2 className="doc-band__title">{screen.title || "Screen"}</h2>
         <div className="doc-band__body">
           {isRichTextEmpty(screen.note) ? null : <Prose text={screen.note} />}
-          <Notes firstNumber={firstNumber} pins={screen.pins} />
+          <Notes
+            firstNumber={firstNumber}
+            pins={screen.pins}
+            screenId={screen.id}
+          />
         </div>
         <ScreenComments screenId={screen.id} />
       </section>
@@ -474,6 +489,7 @@ function Screen({
           firstNumber={firstNumber}
           onPick={showPin}
           pins={screen.pins}
+          screenId={screen.id}
           shown={shown}
         />
       </div>

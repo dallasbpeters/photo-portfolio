@@ -10,6 +10,10 @@ import {
   sanitizeReviewDoc,
 } from "../../config/review.js";
 import {
+  decisionsOf,
+  type ReviewDecisions,
+} from "../../config/reviewDecision.js";
+import {
   feedbackOf,
   type ReviewFeedback,
 } from "../../config/reviewFeedback.js";
@@ -46,6 +50,8 @@ export interface ReviewDto {
   clientEmail: string | null;
   clientName: string;
   createdAt: string;
+  /** What the client decided on each numbered note (config/reviewDecision.ts). */
+  decisions: ReviewDecisions;
   /** The brand's design system page on the docs site, when it has one. */
   designSystemUrl: string | null;
   doc: ReviewDoc;
@@ -61,7 +67,10 @@ export interface ReviewDto {
   updatedAt: string;
 }
 
-export type ReviewSummaryDto = Omit<ReviewDto, "doc" | "feedback"> & {
+export type ReviewSummaryDto = Omit<
+  ReviewDto,
+  "decisions" | "doc" | "feedback"
+> & {
   /** The board it is synced with, from its doc; null when there is none. */
   boardId: string | null;
   /** How many screens and notes it holds, for the list. */
@@ -86,6 +95,7 @@ export const rowToReviewDto = (row: ReviewRow): ReviewDto => ({
   clientEmail: row.client_email ?? null,
   clientName: row.client_name,
   createdAt: toIso(row.created_at),
+  decisions: decisionsOf(row.doc),
   designSystemUrl:
     row.kit_name && row.kit_has_components && getSite().key === DOCS_SITE_KEY
       ? designSystemUrl(row.kit_name)
@@ -111,7 +121,12 @@ export const forVisitor = (dto: ReviewDto): ReviewDto => ({
 });
 
 export const rowToReviewSummary = (row: ReviewRow): ReviewSummaryDto => {
-  const { doc, feedback: _feedback, ...rest } = rowToReviewDto(row);
+  const {
+    decisions: _decisions,
+    doc,
+    feedback: _feedback,
+    ...rest
+  } = rowToReviewDto(row);
   return {
     ...rest,
     boardId: doc.boardId,

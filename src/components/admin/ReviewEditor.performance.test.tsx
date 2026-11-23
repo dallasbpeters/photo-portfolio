@@ -43,6 +43,7 @@ const review: ReviewRecord = {
   clientEmail: null,
   clientName: "",
   createdAt: "2026-11-17T00:00:00Z",
+  decisions: {},
   doc: {
     ...DEFAULT_REVIEW_DOC,
     screens: Array.from({ length: 8 }, (_, s) => ({

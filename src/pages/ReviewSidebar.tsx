@@ -5,6 +5,7 @@ import { PIN_KINDS, PIN_LABELS } from "../../config/review.js";
 import { prioritizedFixes } from "../../config/reviewPriorities.js";
 import type { ReviewRecord } from "../services/reviewService";
 import { type DocEntry, DocSidebar } from "./DocShell";
+import { ReviewExcelButton } from "./ReviewExcelButton";
 import { ReviewPdfButton } from "./ReviewPdfButton";
 import { LOGO_PATH, LOGO_TRANSFORM, LOGO_VIEW_BOX } from "./siteLogo";
 
@@ -100,7 +101,10 @@ export function ReviewSidebar({
                 ← The review
               </Link>
             ) : (
-              <ReviewPdfButton slug={review.slug} />
+              <>
+                <ReviewPdfButton slug={review.slug} />
+                <ReviewExcelButton review={review} />
+              </>
             )}
             {!onMerge && hasMergeWriteup(review.doc.merge) ? (
               <Link

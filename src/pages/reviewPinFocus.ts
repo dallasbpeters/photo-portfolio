@@ -37,7 +37,7 @@ export function showNoteInList(note: HTMLElement): void {
 }
 
 const OWN_CONTROLS =
-  "a, button, input, select, textarea, label, summary, .review-page__concept";
+  "a, button, input, select, textarea, label, summary, .review-page__concept, .note-response";
 
 /**
  * A click inside a note that was meant for something in it: a link, a

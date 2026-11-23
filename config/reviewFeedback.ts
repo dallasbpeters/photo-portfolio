@@ -19,6 +19,8 @@ export interface ReviewFeedback {
   id: string;
   /** The client's own boxes, arrows and strokes, in the screen's fractions. */
   marks: ReviewMark[];
+  /** The numbered note it answers; empty when it isn't about one. */
+  pinId: string;
   /** Answered or dealt with; still shown, set back. */
   resolved: boolean;
   /** The screen it's about; empty for a comment on the review as a whole. */
@@ -66,6 +68,7 @@ export const cleanFeedback = (v: unknown): ReviewFeedback | null => {
       : created.toISOString(),
     id: str(raw.id, 64) || newItemId(),
     marks,
+    pinId: str(raw.pinId, 64),
     resolved: raw.resolved === true,
     screenId: str(raw.screenId, 64),
     x: x !== null && y !== null ? x : null,

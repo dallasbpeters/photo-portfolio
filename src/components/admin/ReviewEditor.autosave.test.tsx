@@ -64,6 +64,7 @@ const REVIEW: ReviewRecord = {
   clientEmail: null,
   clientName: "",
   createdAt: "2026-10-18T00:00:00Z",
+  decisions: {},
   doc: {
     boardId: null,
     brief: "",

@@ -115,11 +115,19 @@ export const passOf = (req: {
 export const keepPrivate = (
   stored: unknown,
   password: unknown
-): { access?: ReviewAccess; feedback?: unknown } => {
-  const out: { access?: ReviewAccess; feedback?: unknown } = {};
-  const feedback = (stored as { feedback?: unknown } | null)?.feedback;
-  if (Array.isArray(feedback)) {
-    out.feedback = feedback;
+): { access?: ReviewAccess; decisions?: unknown; feedback?: unknown } => {
+  const out: {
+    access?: ReviewAccess;
+    decisions?: unknown;
+    feedback?: unknown;
+  } = {};
+  const kept = stored as { decisions?: unknown; feedback?: unknown } | null;
+  if (Array.isArray(kept?.feedback)) {
+    out.feedback = kept.feedback;
+  }
+  // The client's decision on each note, kept as their comments are.
+  if (typeof kept?.decisions === "object" && kept.decisions !== null) {
+    out.decisions = kept.decisions;
   }
   if (typeof password === "string" && password !== "") {
     out.access = hashPassword(password);

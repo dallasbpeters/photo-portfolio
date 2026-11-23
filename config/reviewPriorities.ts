@@ -23,7 +23,7 @@ export interface PrioritizedFix {
   title: string;
 }
 
-const PRIORITY_BY_KIND: Partial<Record<PinKind, ReviewFixPriority>> = {
+export const PRIORITY_BY_KIND: Partial<Record<PinKind, ReviewFixPriority>> = {
   accessibility: "must-fix",
   issue: "must-fix",
   recommendation: "recommended",

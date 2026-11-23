@@ -9,6 +9,7 @@ import { PIN_LABELS, type ReviewScreen } from "../../config/review.js";
 import { PageContent } from "../cms/PageContent";
 import { PinWcagLinks } from "../components/review/PinWcagLinks";
 import { ReviewConceptPreview } from "../components/review/ReviewConceptPreview";
+import { NoteResponse } from "./ReviewNoteResponse";
 import { isClickInsideNote } from "./reviewPinFocus";
 
 export const noteId = (id: string): string => `note-${id}`;
@@ -23,11 +24,14 @@ export function Notes({
   firstNumber,
   onPick,
   pins,
+  screenId,
   shown,
 }: {
   firstNumber: number;
   onPick?: (id: string) => void;
   pins: ReviewScreen["pins"];
+  /** The screen the notes are on; given, each note takes the client's answer. */
+  screenId?: string;
   shown?: string | null;
 }) {
   return (
@@ -83,6 +87,9 @@ export function Notes({
               {pin.concepts?.map((concept) => (
                 <ReviewConceptPreview concept={concept} key={concept.id} />
               ))}
+              {screenId === undefined || pin.kind === "praise" ? null : (
+                <NoteResponse pinId={pin.id} screenId={screenId} />
+              )}
             </div>
           </li>
         );

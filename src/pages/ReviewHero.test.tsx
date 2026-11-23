@@ -15,6 +15,7 @@ const REVIEW: ReviewRecord = {
   clientEmail: null,
   clientName: "Viask.ai",
   createdAt: "2026-11-13T00:00:00.000Z",
+  decisions: {},
   designSystemUrl: "https://docs.example.com/components/pretext",
   doc: DEFAULT_REVIEW_DOC,
   feedback: [],

@@ -9,6 +9,11 @@ import type {
 import type { UxAudit } from "../../config/reviewAudit.js";
 import type { BriefCoverage } from "../../config/reviewBrief.js";
 import type { ReferenceCheck } from "../../config/reviewChecks.js";
+import type {
+  NoteStatus,
+  ReviewDecision,
+  ReviewDecisions,
+} from "../../config/reviewDecision.js";
 import type { ReviewFeedback } from "../../config/reviewFeedback.js";
 import type { AuditTopic, AuditTopicKey } from "../../config/reviewTopics.js";
 import { apiBase, jsonHeaders, readPageError } from "./portfolioService";
@@ -36,6 +41,8 @@ export interface ReviewSummary {
 
 // The board link travels in the doc (doc.boardId) on a full record.
 export type ReviewRecord = Omit<ReviewSummary, "boardId" | "counts"> & {
+  /** What the client decided on each numbered note. */
+  decisions: ReviewDecisions;
   /** The brand's design system page on the docs site, when it has one. */
   designSystemUrl?: string | null;
   doc: ReviewDoc;
@@ -63,7 +70,8 @@ export class ReviewLockedError extends Error {
 export type FeedbackInput = Pick<
   ReviewFeedback,
   "author" | "body" | "marks" | "screenId" | "x" | "y"
->;
+> &
+  Partial<Pick<ReviewFeedback, "pinId">>;
 
 export type ReviewInput = Partial<
   Pick<
@@ -218,6 +226,29 @@ export const reviewsApi = {
         method: "POST",
       }),
       "Could not create review"
+    ),
+
+  /**
+   * Sets what the client decided on one note, or clears it (status null).
+   * Anyone who can comment on the review can, and the designer.
+   */
+  decide: async (
+    slug: string,
+    input: { by: string; pinId: string; status: NoteStatus | null }
+  ): Promise<ReviewDecision | null> =>
+    json(
+      await fetch(
+        `${reviewsPath()}/${encodeURIComponent(slug)}/feedback?decision=1`,
+        {
+          body: JSON.stringify(input),
+          headers: {
+            ...(jsonHeaders() as Record<string, string>),
+            ...passHeaders(slug),
+          },
+          method: "PUT",
+        }
+      ),
+      "Couldn't save that decision"
     ),
 
   get: async (slug: string): Promise<ReviewRecord> => {

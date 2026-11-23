@@ -1,0 +1,108 @@
+/*
+ * The client's answer under each numbered note (ReviewNoteResponse.tsx).
+ * Quiet until used: two outline buttons and a text button. A chosen answer
+ * fills, green for Accepted and the page's ink for Not doing, so the note's
+ * state reads at a glance as the list scrolls past.
+ */
+
+.note-response {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  margin-block-start: calc(var(--spacing) * 3);
+}
+
+.note-response__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  align-items: center;
+}
+
+.note-response__choices {
+  display: flex;
+  gap: calc(var(--spacing) * 1);
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.note-response__legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.note-response__choice {
+  min-height: calc(var(--spacing) * 8);
+  padding-inline: calc(var(--spacing) * 3);
+  font: inherit;
+  font-size: var(--text-xs-ui);
+  color: var(--sheet-ink, var(--foreground));
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid color-mix(in oklch, var(--foreground) 30%, transparent);
+  border-radius: var(--site-button-secondary-radius, var(--radius-pill));
+}
+
+.note-response__choice:hover:not(:disabled) {
+  border-color: color-mix(in oklch, var(--foreground) 60%, transparent);
+}
+
+.note-response__choice:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.note-response__choice--accepted[aria-pressed="true"] {
+  color: #fff;
+  background: oklch(52% 0.13 150);
+  border-color: oklch(52% 0.13 150);
+}
+
+.note-response__choice--not-doing[aria-pressed="true"] {
+  color: var(--sheet, var(--background));
+  background: var(--sheet-ink, var(--foreground));
+  border-color: var(--sheet-ink, var(--foreground));
+}
+
+.note-response__by {
+  font-size: var(--text-xs-ui);
+  color: var(--sheet-ink-soft, var(--foreground));
+}
+
+.note-response__comment {
+  padding: 0;
+  font: inherit;
+  font-size: var(--text-xs-ui);
+  color: var(--sheet-ink, var(--foreground));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.note-response__list {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.note-response__item {
+  font-size: var(--text-xs-ui);
+  white-space: pre-wrap;
+}
+
+.note-response__author {
+  font-weight: 600;
+}
+
+.note-response__form {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
