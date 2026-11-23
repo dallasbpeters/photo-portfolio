@@ -310,7 +310,9 @@ export function IngestionStage({
           tables, figures and listings automatically.
         </Text>
         <div className="stage-head__badges">
-          <Badge variant="active">
+          {/* Green, as a parsed file's tick is: done. Blue is kept for the
+              stage you're on. */}
+          <Badge variant="success">
             {parsed} {parsed === 1 ? "document" : "documents"} parsed
           </Badge>
           {uploading(state) ? <Badge variant="info">Uploading…</Badge> : null}
