@@ -177,8 +177,10 @@
   border: 0;
 }
 
+/* A legend sits outside its fieldset's gap, so it keeps its own space. */
 .setup__legend {
   padding: 0;
+  margin-block-end: 0.5rem;
   font-family: var(--font-label);
   font-size: var(--status-font-size, 11px);
   color: var(--color-muted-ink);
