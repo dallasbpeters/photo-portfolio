@@ -15,7 +15,13 @@ import type { SvgEditorEngine } from "./engine";
  * - rect / ellipse: drag out a shape (shift for a square or a circle).
  */
 
-export type ToolName = "select" | "direct" | "pen" | "rect" | "ellipse";
+export type ToolName =
+  | "select"
+  | "direct"
+  | "pen"
+  | "rect"
+  | "ellipse"
+  | "text";
 
 export interface ToolStyle {
   fill: string | null;
@@ -475,14 +481,67 @@ function shapeTool(
   return tool;
 }
 
+/** The text under a point, if any. */
+export const textAt = (
+  engine: SvgEditorEngine,
+  point: paper.Point
+): paper.PointText | null => {
+  const { scope } = engine;
+  const hit = scope.project.hitTest(point, {
+    fill: true,
+    stroke: true,
+    tolerance: 4 / scope.view.zoom,
+  });
+  return hit?.item instanceof paper.PointText ? hit.item : null;
+};
+
+/**
+ * Text: a click on text edits it, a click anywhere else places new text
+ * there and edits that. The typing happens in a field over the canvas
+ * (SvgEditor's TextField); this tool only says where.
+ */
+function textTool(
+  engine: SvgEditorEngine,
+  style: () => ToolStyle,
+  edit: (text: paper.PointText, isNew: boolean) => void
+) {
+  const { scope } = engine;
+  const tool = new scope.Tool();
+  tool.onMouseDown = (event: paper.ToolEvent) => {
+    const existing = textAt(engine, event.point);
+    if (existing) {
+      engine.select(existing);
+      edit(existing, false);
+      return;
+    }
+    engine.checkpoint();
+    scope.project.deselectAll();
+    const { fill } = style();
+    const text = new paper.PointText({
+      content: "",
+      fillColor: new paper.Color(fill ?? "#111111"),
+      fontFamily: "Georgia, serif",
+      // A size that reads on the artboard whatever its units.
+      fontSize: Math.max(12, Math.round(engine.frame.height / 8)),
+      point: event.point,
+    });
+    engine.root.addChild(text);
+    text.selected = true;
+    edit(text, true);
+  };
+  return tool;
+}
+
 /** All the tools for one engine, by name. */
 export const createTools = (
   engine: SvgEditorEngine,
-  style: () => ToolStyle
+  style: () => ToolStyle,
+  editText: (text: paper.PointText, isNew: boolean) => void
 ): Record<ToolName, paper.Tool> => ({
   direct: directTool(engine),
   ellipse: shapeTool(engine, "ellipse", style),
   pen: penTool(engine, style),
   rect: shapeTool(engine, "rect", style),
   select: selectTool(engine),
+  text: textTool(engine, style, editText),
 });

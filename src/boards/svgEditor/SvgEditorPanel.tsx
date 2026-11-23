@@ -25,6 +25,24 @@ const BOOLEANS: { label: string; op: BooleanOp; title: string }[] = [
   { label: "Divide", op: "divide", title: "Cut them into separate pieces" },
 ];
 
+/** Families offered for text; any other name can be typed. */
+const FONT_CHOICES = [
+  "Sentient",
+  "Plus Jakarta Sans",
+  "Space Mono",
+  "Archivo",
+  "Public Sans",
+  "Georgia, serif",
+  "Helvetica, Arial, sans-serif",
+];
+
+const FONT_WEIGHTS: [string, string][] = [
+  ["normal", "Regular"],
+  ["500", "Medium"],
+  ["600", "Semibold"],
+  ["bold", "Bold"],
+];
+
 const paintOrNull = (value: string): string | null =>
   !value || isTransparent(value) || value === "none" ? null : value;
 
@@ -45,8 +63,58 @@ export function SvgEditorPanel({
       onFailed(message);
     }
   };
+  const { text } = engine;
   return (
     <div className="svg-editor-panel">
+      {text ? (
+        <section className="svg-editor-panel__section">
+          <p className="svg-editor-panel__heading">Font</p>
+          <label className="svg-editor-panel__field svg-editor-panel__field--wide">
+            <span>Family</span>
+            <input
+              className="svg-editor-panel__number"
+              list="svg-editor-fonts"
+              onChange={(e) =>
+                engine.setTextStyle({ fontFamily: e.target.value })
+              }
+              value={String(text.fontFamily ?? "")}
+            />
+            <datalist id="svg-editor-fonts">
+              {FONT_CHOICES.map((family) => (
+                <option key={family} value={family} />
+              ))}
+            </datalist>
+          </label>
+          <label className="svg-editor-panel__field">
+            <span>Size</span>
+            <input
+              className="svg-editor-panel__number"
+              min={1}
+              onChange={(e) =>
+                engine.setTextStyle({ fontSize: Number(e.target.value) })
+              }
+              type="number"
+              value={Math.round(Number(text.fontSize) || 0)}
+            />
+          </label>
+          <label className="svg-editor-panel__field">
+            <span>Weight</span>
+            <select
+              className="svg-editor-panel__number"
+              onChange={(e) =>
+                engine.setTextStyle({ fontWeight: e.target.value })
+              }
+              value={String(text.fontWeight ?? "normal")}
+            >
+              {FONT_WEIGHTS.map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </section>
+      ) : null}
       {paint ? (
         <section className="svg-editor-panel__section">
           <p className="svg-editor-panel__heading">Paint</p>

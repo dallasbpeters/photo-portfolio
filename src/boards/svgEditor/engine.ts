@@ -437,6 +437,36 @@ export class SvgEditorEngine {
     };
   }
 
+  /** The one selected item when it is text, for the Font controls. */
+  get text(): paper.PointText | null {
+    const items = this.selectedTop;
+    const [only] = items;
+    return items.length === 1 && only instanceof paper.PointText ? only : null;
+  }
+
+  /** Sets the selected text's family, size or weight. */
+  setTextStyle(patch: {
+    fontFamily?: string;
+    fontSize?: number;
+    fontWeight?: string;
+  }) {
+    const { text } = this;
+    if (!text) {
+      return;
+    }
+    this.checkpoint();
+    if (patch.fontFamily !== undefined) {
+      text.fontFamily = patch.fontFamily;
+    }
+    if (patch.fontSize !== undefined && patch.fontSize > 0) {
+      text.fontSize = patch.fontSize;
+    }
+    if (patch.fontWeight !== undefined) {
+      text.fontWeight = patch.fontWeight;
+    }
+    this.notify();
+  }
+
   /** Sets fill, stroke or stroke width on every selected shape. */
   setPaint(patch: Partial<Paint>) {
     const items = this.selectedTop;

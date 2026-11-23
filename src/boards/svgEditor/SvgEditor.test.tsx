@@ -76,4 +76,58 @@ describe("SvgEditor", () => {
     expect(saved.documentElement.getAttribute("viewBox")).toBe("0 0 200 200");
     expect(saved.querySelectorAll("path, rect, circle")).toHaveLength(1);
   });
+
+  it("places text with the Text tool and saves it", async () => {
+    saveSvgEdit.mockClear();
+    host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    await act(() => {
+      root?.render(
+        <div style={{ height: 600, position: "relative", width: 900 }}>
+          <SvgEditor itemId="item-2" onClose={() => undefined} url={URL_OF} />
+        </div>
+      );
+    });
+    await flush();
+    await flush();
+    await act(() => button("Text")?.click());
+    const canvas = document.querySelector(
+      ".svg-editor__canvas"
+    ) as HTMLCanvasElement;
+    const box = canvas.getBoundingClientRect();
+    const at = {
+      bubbles: true,
+      clientX: box.left + box.width / 2,
+      clientY: box.top + box.height / 2,
+      pointerId: 1,
+    };
+    await act(() => {
+      canvas.dispatchEvent(new PointerEvent("pointerdown", at));
+      canvas.dispatchEvent(new MouseEvent("mousedown", at));
+      window.dispatchEvent(new PointerEvent("pointerup", at));
+      window.dispatchEvent(new MouseEvent("mouseup", at));
+    });
+    await flush();
+    const field = document.querySelector(
+      ".svg-editor__text-field"
+    ) as HTMLTextAreaElement | null;
+    expect(field).not.toBeNull();
+    await act(() => {
+      Object.getOwnPropertyDescriptor(
+        HTMLTextAreaElement.prototype,
+        "value"
+      )?.set?.call(field, "Hello");
+      field?.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await act(() => {
+      field?.dispatchEvent(
+        new KeyboardEvent("keydown", { bubbles: true, key: "Enter" })
+      );
+    });
+    await act(() => button("Save")?.click());
+    await flush();
+    const [, svg] = saveSvgEdit.mock.calls[0] ?? [];
+    expect(svg).toContain(">Hello<");
+  });
 });

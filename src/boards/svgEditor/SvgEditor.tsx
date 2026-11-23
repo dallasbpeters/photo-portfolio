@@ -1,12 +1,12 @@
 import paper from "paper";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { saveSvgEdit } from "../io/svgEditEvents";
 import { type Paint, SvgEditorEngine } from "./engine";
 import { SvgEditorLayers } from "./SvgEditorLayers";
 import { SvgEditorPanel } from "./SvgEditorPanel";
-import { createTools, type ToolName, togglePointAt } from "./tools";
+import { createTools, type ToolName, textAt, togglePointAt } from "./tools";
 import "./SvgEditor.css";
 
 /**
@@ -30,6 +30,7 @@ const TOOLS: { key: string; label: string; name: ToolName; title: string }[] = [
   { key: "p", label: "Pen", name: "pen", title: "Draw Bézier paths (P)" },
   { key: "r", label: "Rect", name: "rect", title: "Rectangle (R)" },
   { key: "e", label: "Ellipse", name: "ellipse", title: "Ellipse (E)" },
+  { key: "t", label: "Text", name: "text", title: "Text: click to type (T)" },
 ];
 
 const ZOOM_STEP = 1.1;
@@ -101,6 +102,18 @@ export function SvgEditor({
   const [zoom, setZoom] = useState(1);
   // Bumped on every change the layers list shows (selection, order, groups).
   const [, setRevision] = useState(0);
+  // The text being typed into, and what it said before, to put back on Escape.
+  const [editing, setEditing] = useState<{
+    before: string;
+    isNew: boolean;
+    text: paper.PointText;
+  } | null>(null);
+  const startEditing = useCallback((text: paper.PointText, isNew: boolean) => {
+    if (!isNew) {
+      engineRef.current?.checkpoint();
+    }
+    setEditing({ before: text.content, isNew, text });
+  }, []);
 
   // Load the file and start the engine on the stage's canvas.
   useEffect(() => {
@@ -137,7 +150,11 @@ export function SvgEditor({
           created.resize(stage.clientWidth, stage.clientHeight);
           created.fit();
         }
-        toolsRef.current = createTools(engine, () => styleRef.current);
+        toolsRef.current = createTools(
+          engine,
+          () => styleRef.current,
+          startEditing
+        );
         toolsRef.current.select.activate();
         engine.subscribe(() => {
           const { current } = engineRef;
@@ -165,7 +182,7 @@ export function SvgEditor({
       engine?.destroy();
       engineRef.current = null;
     };
-  }, [url]);
+  }, [url, startEditing]);
 
   const chooseTool = (name: ToolName) => {
     const tools = toolsRef.current;
@@ -324,6 +341,12 @@ export function SvgEditor({
       togglePointAt(engine, at);
       return;
     }
+    const text = textAt(engine, at);
+    if (text && (tool === "select" || tool === "text")) {
+      engine.select(text);
+      startEditing(text, false);
+      return;
+    }
     if (tool === "select") {
       const hit = engine.scope.project.hitTest(at, {
         fill: true,
@@ -436,6 +459,13 @@ export function SvgEditor({
           onWheel={onWheel}
           ref={canvasRef}
         />
+        {editing && engine ? (
+          <TextField
+            editing={editing}
+            engine={engine}
+            onDone={() => setEditing(null)}
+          />
+        ) : null}
       </div>
 
       <aside aria-label="Paint and actions" className="svg-editor__side">
@@ -467,3 +497,64 @@ const deletePoints = (engine: SvgEditorEngine) => {
   }
   engine.notify();
 };
+
+/**
+ * The field text is typed into, just under the text on the canvas. What is
+ * typed shows on the canvas as it is typed. Enter keeps it (Shift+Enter is
+ * a new line), Escape puts it back; empty new text is removed.
+ */
+function TextField({
+  editing,
+  engine,
+  onDone,
+}: {
+  editing: { before: string; isNew: boolean; text: paper.PointText };
+  engine: SvgEditorEngine;
+  onDone: () => void;
+}) {
+  const { before, text } = editing;
+  const [value, setValue] = useState(text.content);
+  // Blur follows Enter and Escape as the field goes; finish only once.
+  const done = useRef<{ finished: boolean }>({ finished: false });
+  const at = engine.scope.view.projectToView(text.bounds.bottomLeft);
+  const finish = (keep: boolean) => {
+    if (done.current.finished) {
+      return;
+    }
+    done.current.finished = true;
+    if (!keep) {
+      text.content = before;
+    }
+    if (text.content.trim() === "") {
+      text.remove();
+    }
+    engine.notify();
+    onDone();
+  };
+  return (
+    <textarea
+      aria-label="Text"
+      autoFocus
+      className="svg-editor__text-field"
+      onBlur={() => finish(true)}
+      onChange={(event) => {
+        setValue(event.target.value);
+        text.content = event.target.value;
+        engine.notify();
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" && !event.shiftKey) {
+          event.preventDefault();
+          finish(true);
+        } else if (event.key === "Escape") {
+          event.preventDefault();
+          finish(false);
+        }
+      }}
+      placeholder="Type here"
+      rows={Math.max(1, value.split("\n").length)}
+      style={{ left: Math.max(4, at.x), top: at.y + 6 }}
+      value={value}
+    />
+  );
+}
