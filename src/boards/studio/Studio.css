@@ -88,15 +88,26 @@
   overflow-y: auto;
 }
 
+/*
+ * The picture stays at the top while the settings scroll under it: you
+ * design by watching it. Its ground is solid under the checkerboard, and a
+ * band of the panel's colour round it hides the settings as they pass.
+ */
 .studio__preview {
-  position: relative;
+  position: sticky;
+  inset-block-start: calc(var(--spacing) * -3);
+  z-index: 2;
   display: grid;
   flex: none;
   place-items: center;
   height: var(--studio-preview-h, 15rem);
   padding: calc(var(--spacing) * 2);
   overflow: hidden;
-  background-color: color-mix(in oklch, var(--color-board-ink) 6%, transparent);
+  background-color: color-mix(
+    in oklch,
+    var(--color-board-ink) 6%,
+    var(--color-board-panel)
+  );
   background-image:
     linear-gradient(
       45deg,
@@ -117,6 +128,7 @@
     8px 8px;
   background-size: 16px 16px;
   border-radius: var(--radius-control);
+  box-shadow: 0 0 0 calc(var(--spacing) * 3) var(--color-board-panel);
 
   & img,
   & > canvas:not(.studio__paint-layer) {
