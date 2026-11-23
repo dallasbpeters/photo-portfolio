@@ -346,7 +346,10 @@ export async function liveStyles() {
       components: { source: { css: string } }[];
     }[];
   };
-  const kit = kits.find(({ slug }) => slug === "pretex-t");
+  // "pretex-t" until the feed's slug change (config/docsSite.ts) is live.
+  const kit = kits.find(
+    ({ slug }) => slug === "pretext" || slug === "pretex-t"
+  );
   if (!kit?.components.length) {
     throw new Error("Pretex[t] is missing from the component feed");
   }

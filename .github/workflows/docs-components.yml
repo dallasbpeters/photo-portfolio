@@ -1,6 +1,7 @@
 name: Docs components
 
-# Rebuilds the docs site's Components tab from the brand kits, so a kit's
+# Rebuilds the component pages from the brand kits, on the docs site's
+# Components tab and on the components site (docs/components-site), so a kit's
 # component styles show up in the docs without anyone running a script.
 # Reads the feed on www.dallaspeters.com (/api/brand-kits?docs=components),
 # which needs the DOCS_FEED_KEY secret, then
@@ -64,7 +65,7 @@ jobs:
       - name: Commit changed pages
         if: steps.changes.outputs.changed == 'true'
         run: |
-          git add docs/site
+          git add docs/site docs/components-site
           if git diff --cached --quiet; then
             echo "No component changes."
             exit 0

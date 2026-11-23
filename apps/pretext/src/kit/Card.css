@@ -1,4 +1,4 @@
-/* Card, from the brand kit (docs/site/components/pretex-t.mdx, "Card · *").
+/* Card, from the brand kit (docs/site/components/pretext.mdx, "Card · *").
    The base block carries "Card · Card"; each modifier only overrides
    custom properties. */
 .card {

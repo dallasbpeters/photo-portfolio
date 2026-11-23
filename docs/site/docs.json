@@ -66,10 +66,7 @@
           },
           {
             "group": "Brands",
-            "pages": [
-              "components/pretext",
-              "components/viaskai"
-            ]
+            "pages": ["components/pretext", "components/viaskai"]
           }
         ],
         "tab": "Components"

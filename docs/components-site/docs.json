@@ -1,0 +1,48 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "Dallas Peters Design components",
+  "description": "Brand kit components as React and CSS, ready to copy, each scanned for accessibility.",
+  "colors": {
+    "primary": "#0730E9",
+    "light": "#A7B8F4",
+    "dark": "#041045"
+  },
+  "logo": {
+    "light": "/images/dpd-logo.svg",
+    "dark": "/images/dpd-logo-white.svg"
+  },
+  "favicon": "/favicon.svg",
+  "background": {
+    "color": {
+      "light": "#FFFFFE",
+      "dark": "#232321"
+    }
+  },
+  "fonts": {
+    "family": "Figtree",
+    "weight": 400
+  },
+  "styling": {
+    "codeblocks": "dark"
+  },
+  "seo": {
+    "organization": {
+      "name": "Dallas Peters Design",
+      "legalName": "Dallas Peters Design",
+      "url": "https://dallaspeters.com"
+    }
+  },
+  "navigation": {
+    "groups": [
+      {
+        "group": "Overview",
+        "pages": ["components/index"]
+      },
+      {
+        "group": "Brands",
+        "pages": ["components/pretext", "components/viaskai"]
+      }
+    ]
+  }
+}

@@ -8,10 +8,12 @@ export const DOCS_ORIGIN = "https://docs.dallaspeters.com";
 export const DOCS_SITE_KEY = "dallas-images";
 
 const WORD = /[a-z0-9]+/g;
+/** Marks inside a word, not between words: "Pretex[t]" is "pretext". */
+const IN_WORD = /[[\]'’]/g;
 
 /** A kit's page name on the docs site, from its name. */
 export const docsSlugOf = (name: string): string =>
-  name.toLowerCase().match(WORD)?.join("-") || "brand";
+  name.toLowerCase().replace(IN_WORD, "").match(WORD)?.join("-") || "brand";
 
 /** The kit's design system page. */
 export const designSystemUrl = (kitName: string): string =>
