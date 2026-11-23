@@ -125,11 +125,17 @@
   }
 }
 
+/* It scrolls, which clips: the room at its sides and foot keeps the
+   buttons' shadow rings whole, and the negative margin keeps it in line. */
 .setup__answer {
   max-height: 55dvh;
-  padding-block-start: 1rem;
+  padding: 1rem 6px 6px;
+  margin-inline: -6px;
   overflow-y: auto;
-  border-block-start: 1px solid var(--color-border);
+  /* The rule above it, drawn inside the room so it lines up with the log. */
+  background:
+    linear-gradient(var(--color-border), var(--color-border)) 6px 0 /
+    calc(100% - 12px) 1px no-repeat;
 }
 
 /* Choices and actions sit at the right, where actions go. */
