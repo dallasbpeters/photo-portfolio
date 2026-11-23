@@ -141,3 +141,27 @@ export const outlineFontFor = (value: string, weight: number): Font | null => {
 /** Whether a face couldn't be outlined, and the stand-in is drawn instead. */
 export const outlineFontFailed = (value: string, weight: number) =>
   failed.has(`${value}|${weight}`);
+
+/**
+ * Any face the picker offers, as outlines, waiting for it to load: a bundled
+ * face by name, or a font ref read through the outline service. Null when it
+ * can't be outlined (an Adobe face, or a name that isn't a face) — never a
+ * stand-in, since a caller drawing words for good wants the real face or to
+ * be told.
+ */
+export const outlineFontReady = async (
+  value: string,
+  weight: number
+): Promise<Font | null> => {
+  if (value in OUTLINE_FONTS) {
+    return fontReady(value, weight);
+  }
+  if (!parseFontRef(value)) {
+    return null;
+  }
+  const key = `${value}|${weight}`;
+  if (!(loaded.has(key) || failed.has(key))) {
+    await loadRemote(key, value, weight);
+  }
+  return loaded.get(key) ?? null;
+};

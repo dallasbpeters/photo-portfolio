@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ColorWell } from "../ColorWell";
 import { isTransparent } from "../drawing/drawing";
@@ -113,6 +114,35 @@ export function SvgEditorPanel({
               ))}
             </select>
           </label>
+        </section>
+      ) : null}
+      {engine.hasText ? (
+        <section className="svg-editor-panel__section">
+          <Button
+            onClick={async () => {
+              const { converted, missing } = await engine.outlineText();
+              if (missing.length > 0) {
+                toast.error(
+                  `Couldn't find ${missing.join(", ")} to outline. That text is left as text.`
+                );
+              } else if (converted > 0) {
+                toast.success(
+                  converted === 1
+                    ? "Text turned into shapes"
+                    : `${converted} texts turned into shapes`
+                );
+              }
+            }}
+            size="xs"
+            title="Turn the text into shapes, so it looks the same wherever the SVG is shown. It can't be retyped after."
+            variant="outline"
+          >
+            Convert to outlines
+          </Button>
+          <p className="svg-editor-panel__hint">
+            On the board, live text only shows in its font where that font is
+            installed. Outlines look the same everywhere.
+          </p>
         </section>
       ) : null}
       {paint ? (

@@ -1,4 +1,5 @@
 import paper from "paper";
+import { textToPath } from "./outlineText";
 import {
   groupsToMasks,
   MASK_BODY_PREFIX,
@@ -465,6 +466,49 @@ export class SvgEditorEngine {
       text.fontWeight = patch.fontWeight;
     }
     this.notify();
+  }
+
+  /** Whether the selection has text in it, at any depth. */
+  get hasText(): boolean {
+    return this.selectedTop.some(
+      (item) =>
+        item instanceof paper.PointText ||
+        item.getItems({ class: paper.PointText }).length > 0
+    );
+  }
+
+  /**
+   * The selected text, and the text inside selected groups, turned into
+   * shapes. Returns the families that couldn't be found; their text is
+   * left as text.
+   */
+  async outlineText(): Promise<{ converted: number; missing: string[] }> {
+    const texts = this.selectedTop.flatMap((item) =>
+      item instanceof paper.PointText
+        ? [item]
+        : (item.getItems({ class: paper.PointText }) as paper.PointText[])
+    );
+    if (texts.length === 0) {
+      return { converted: 0, missing: [] };
+    }
+    const results = await Promise.all(texts.map((text) => textToPath(text)));
+    this.checkpoint();
+    const missing = new Set<string>();
+    let converted = 0;
+    this.scope.project.deselectAll();
+    results.forEach((result, i) => {
+      const text = texts[i];
+      if (typeof result === "string") {
+        missing.add(result);
+        return;
+      }
+      result.insertAbove(text);
+      text.remove();
+      result.selected = true;
+      converted += 1;
+    });
+    this.notify();
+    return { converted, missing: [...missing] };
   }
 
   /** Sets fill, stroke or stroke width on every selected shape. */
