@@ -145,7 +145,19 @@ export function FindingsAnswer({ onAnswer }: { onAnswer: Answer }) {
     <div className="setup__cards">
       {findings.map((f) => (
         <article className="setup__card" data-status={decided[f.id]} key={f.id}>
-          <span className="setup__card-label">{f.label}</span>
+          <span className="setup__card-head">
+            <span className="setup__card-label">{f.label}</span>
+            {decided[f.id] ? (
+              <span className="setup__card-status">
+                <AppIcon
+                  icon={
+                    decided[f.id] === "approved" ? Tick02Icon : Cancel01Icon
+                  }
+                />
+                {decided[f.id] === "approved" ? "Approved" : "Rejected"}
+              </span>
+            ) : null}
+          </span>
           <p>{f.text}</p>
           <div className="setup__choices">
             <Button
@@ -178,12 +190,16 @@ export function FindingsAnswer({ onAnswer }: { onAnswer: Answer }) {
         >
           Approve all
         </Button>
+        {/* Any decision is enough to go on: the rest stay pending, for
+            Results & Findings. */}
         <Button
-          disabled={Object.keys(decided).length < findings.length}
+          disabled={Object.keys(decided).length === 0}
           onClick={() => onAnswer(decided)}
           variant="ghost"
         >
-          Continue
+          {Object.keys(decided).length < findings.length
+            ? `Continue, ${findings.length - Object.keys(decided).length} left pending`
+            : "Continue"}
         </Button>
       </div>
     </div>
