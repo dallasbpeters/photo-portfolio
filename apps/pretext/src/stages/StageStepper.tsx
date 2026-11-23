@@ -2,6 +2,7 @@ import ArrowDown01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowDown01Icon";
 import ArrowLeft01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowLeft01Icon";
 import ArrowRight01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowRight01Icon";
 import ArrowUp01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowUp01Icon";
+import Tick02Icon from "@hugeicons-pro/core-stroke-sharp/Tick02Icon";
 import Undo02Icon from "@hugeicons-pro/core-stroke-sharp/Undo02Icon";
 import { type ReactNode, useState } from "react";
 import { Badge, type BadgeVariant } from "../kit/Badge";
@@ -79,10 +80,16 @@ export function useFoldedStages() {
   return [folded, set] as const;
 }
 
+/** The stop's mark: a tick once done, else its number. */
+const mark = (variant: BadgeVariant, n: number) =>
+  variant === "current-stage-complete" ? <Glyph icon={Tick02Icon} /> : n;
+
 /**
- * The five stages across the top of the workspace. Open, each stage is a
- * card: its name, what it is for, and where it stands. Reduced, each card
- * contracts to a kit Badge with the same status, in one short row.
+ * The five stages as one line that runs forward, left to right, to an
+ * arrow: solid up to the stage you're on, faint beyond it. Each stage is a
+ * stop with its name; open, it also says what it's for and where it stands.
+ * Folded (by choice, remembered) or once the page is scrolled, only the
+ * line, the stops and their names stay.
  */
 export function StageStepper({
   contracted,
@@ -105,62 +112,53 @@ export function StageStepper({
       className="stage-stepper"
       data-contracted={contracted || undefined}
     >
-      <ol className="stage-stepper__badges">
-        {stages.map(([title, , id], i) => {
+      <ol className="stage-stepper__list">
+        {stages.map(([title, body, id], i) => {
           const [variant, label] = stepBadge(state, i, stage);
+          const flagged = i === 1 && issues > 0;
           return (
-            <li key={id}>
+            <li
+              className="stage-stepper__item"
+              data-reached={i <= stage ? "" : undefined}
+              data-status={variant}
+              key={id}
+            >
               <a
                 aria-current={i === stage ? "step" : undefined}
                 aria-label={`${title}: ${label}`}
-                className="stage-stepper__badge"
+                className="stage-stepper__link"
                 href={projectPath(project, id)}
               >
-                <Badge variant={variant}>{title}</Badge>
+                <span aria-hidden="true" className="stage-stepper__dot">
+                  {mark(variant, i + 1)}
+                </span>
+                <span className="stage-stepper__head">
+                  <strong className="stage-stepper__title">{title}</strong>
+                  {flagged ? (
+                    <Badge
+                      aria-label={`${issues} open ${issues === 1 ? "issue" : "issues"}`}
+                      variant="warning"
+                    >
+                      {issues}
+                    </Badge>
+                  ) : null}
+                </span>
+                {contracted ? null : (
+                  <>
+                    <span className="stage-stepper__body">{body}</span>
+                    <span className="stage-stepper__status">
+                      <Badge variant={variant}>{label}</Badge>
+                    </span>
+                  </>
+                )}
               </a>
             </li>
           );
         })}
       </ol>
-      <div className="stage-stepper__cards">
-        <ol className="stage-stepper__list">
-          {stages.map(([title, body, id], i) => {
-            const [variant, label] = stepBadge(state, i, stage);
-            const flagged = i === 1 && issues > 0;
-            return (
-              <li
-                className="stage-stepper__item"
-                data-status={variant}
-                key={id}
-              >
-                <a
-                  aria-current={i === stage ? "step" : undefined}
-                  className="stage-stepper__link"
-                  href={projectPath(project, id)}
-                  tabIndex={contracted ? -1 : undefined}
-                >
-                  <span className="stage-stepper__head">
-                    <strong className="stage-stepper__title">{title}</strong>
-                    {flagged ? (
-                      <Badge
-                        aria-label={`${issues} open ${issues === 1 ? "issue" : "issues"}`}
-                        variant="warning"
-                      >
-                        {issues}
-                      </Badge>
-                    ) : null}
-                  </span>
-                  <span className="stage-stepper__body">{body}</span>
-                  <Badge variant={variant}>{label}</Badge>
-                </a>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
       <button
         aria-expanded={!contracted}
-        aria-label={contracted ? "Show stage cards" : "Fold stage cards"}
+        aria-label={contracted ? "Show stage details" : "Hide stage details"}
         className="stage-stepper__toggle"
         onClick={onToggle}
         type="button"

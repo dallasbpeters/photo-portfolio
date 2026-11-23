@@ -1,9 +1,11 @@
 /*
- * The stage strip across the top of the workspace (study-top container).
- * Open: five cards in one row and a fold button at the end. Reduced: each
- * card contracts to a kit Badge in one short row.
+ * The stage strip across the top of the workspace: five stops on one line
+ * that runs forward to an arrow. Solid up to the stage you're on, faint
+ * after it. Folded, only the line, the stops and their names stay.
  */
 .stage-stepper {
+  --stop: 1.5rem;
+
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.75rem;
@@ -11,98 +13,145 @@
   min-width: 0;
 }
 
-/* Cards and badges share one cell, so folding one into the other is a
-   cross-fade in place: the cards close up as the badges fade in. */
-.stage-stepper__cards,
-.stage-stepper__badges {
-  grid-area: 1 / 1;
-}
-
-.stage-stepper__cards {
-  display: grid;
-  grid-template-rows: 1fr;
-  min-width: 0;
-  transition:
-    grid-template-rows 220ms ease,
-    opacity 160ms ease,
-    visibility 0s;
-}
-
 .stage-stepper__list {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0.75rem;
-  min-height: 0;
-  /* Room for the cards' 4px ring inside the clip the fold animation needs. */
-  padding: 4px;
-  margin: -4px;
-  overflow: hidden;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 1rem;
+  padding: 0 1rem 0 0;
+  margin: 0;
   list-style: none;
 }
 
+/* The arrowhead the line runs into, after the last stage. */
+.stage-stepper__list::after {
+  position: absolute;
+  inset-block-start: calc(var(--stop) / 2 - 4px);
+  inset-inline-end: 0.125rem;
+  width: 8px;
+  height: 8px;
+  content: "";
+  border-block-start: 1px solid var(--color-border);
+  border-inline-end: 1px solid var(--color-border);
+  transform: rotate(45deg);
+}
+
 .stage-stepper__item {
-  display: flex;
+  position: relative;
   min-width: 0;
+}
+
+/* Each stage draws the line from its stop on to the next one: solid where
+   it's been reached, faint ahead. The last runs on to the arrow. */
+.stage-stepper__item::after {
+  position: absolute;
+  inset-block-start: calc(var(--stop) / 2);
+  inset-inline: calc(var(--stop) + 0.375rem) -0.625rem;
+  height: 1px;
+  content: "";
+  background: var(--color-border);
+}
+
+.stage-stepper__item:last-child::after {
+  inset-inline-end: -0.875rem;
+}
+
+.stage-stepper__item[data-reached]:has(+ [data-reached])::after {
+  background: var(--color-ink);
 }
 
 .stage-stepper__link {
-  box-sizing: border-box;
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 0.5rem;
-  align-items: flex-start;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 0.375rem;
+  justify-items: start;
   min-width: 0;
-  padding: 1rem 1.1rem 1.15rem;
-  color: var(--muted);
+  color: var(--color-ink);
   text-decoration: none;
-  background: var(--color-background);
-  border: 1px solid var(--line);
   border-radius: 6px;
 }
 
-.stage-stepper__link:hover {
-  box-shadow: 0 0 0 4px
-    color-mix(in oklch, var(--color-primary) 18%, transparent);
-}
-
-.stage-stepper__link[aria-current="step"] {
-  box-shadow: 0 0 0 4px
-    color-mix(in oklch, var(--color-primary) 18%, transparent);
-}
-
 .stage-stepper__link:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 2px;
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+/* The stop: a number, a tick once complete; filled to where you are. */
+.stage-stepper__dot {
+  display: inline-grid;
+  place-items: center;
+  width: var(--stop);
+  height: var(--stop);
+  font-family: var(--font-label);
+  font-size: var(--status-font-size, 11px);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted-ink);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+}
+
+.stage-stepper__item[data-status="ready-to-open"] .stage-stepper__dot {
+  color: var(--color-ink);
+  border-color: var(--color-ink);
+}
+
+.stage-stepper__item[data-status="current-stage-complete"] .stage-stepper__dot {
+  color: var(--color-background);
+  background: var(--color-green);
+  border-color: var(--color-green);
+}
+
+/* Blue is only ever the stage you're on. */
+.stage-stepper__link[aria-current="step"] .stage-stepper__dot {
+  color: var(--color-background);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--color-primary) 20%, transparent);
 }
 
 .stage-stepper__head {
   display: flex;
-  gap: 0.5rem;
-  align-items: flex-start;
-  justify-content: space-between;
-  width: 100%;
+  gap: 0.375rem;
+  align-items: center;
+  min-width: 0;
 }
 
 .stage-stepper__title {
-  font-size: 1rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--control-font-size, 13px);
   font-weight: 600;
-  color: var(--ink);
+  white-space: nowrap;
 }
 
-.stage-stepper__link[aria-current="step"] .stage-stepper__title,
-.stage-stepper__link:not([aria-current]) .stage-stepper__title {
-  color: var(--ink);
+.stage-stepper__item[data-status="not-yet-available"] .stage-stepper__title {
+  color: var(--color-muted-ink);
+}
+
+.stage-stepper__link:hover .stage-stepper__title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .stage-stepper__body {
-  font-size: 0.875rem;
-  line-height: 1.3;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--color-muted-ink);
 }
 
-.stage-stepper__link .badge {
+.stage-stepper__status {
+  display: flex;
   max-width: 100%;
-  margin-top: 0.25rem;
+}
+
+/* A long status wraps inside its own stage rather than running on into
+   the next. */
+.stage-stepper__status .badge {
+  max-width: 100%;
   text-align: start;
   white-space: normal;
 }
@@ -110,148 +159,56 @@
 .stage-stepper__toggle {
   display: inline-grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
-  color: var(--ink);
-  cursor: pointer;
-  background: var(--color-background);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-}
-
-.stage-stepper__toggle:hover {
-  box-shadow: 0 0 0 4px
-    color-mix(in oklch, var(--color-primary) 18%, transparent);
-}
-
-.stage-stepper__toggle:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 2px;
-}
-
-/* Reduced: the cards close to nothing and the badges row takes their place. */
-.stage-stepper__badges {
-  display: flex;
-  visibility: hidden;
-  flex-wrap: nowrap;
-  gap: 0.375rem;
-  align-items: center;
-  align-self: center;
-  min-width: 0;
-  padding: 3px;
-  margin: -3px;
-  overflow-x: auto;
-  list-style: none;
-  scrollbar-width: none;
-  opacity: 0;
-  translate: 0 -0.25rem;
-  transition:
-    opacity 160ms ease,
-    translate 160ms ease,
-    visibility 0s 160ms;
-}
-
-.stage-stepper[data-contracted] .stage-stepper__cards {
-  visibility: hidden;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition:
-    grid-template-rows 220ms ease,
-    opacity 160ms ease,
-    visibility 0s 220ms;
-}
-
-.stage-stepper[data-contracted] .stage-stepper__badges {
-  visibility: visible;
-  opacity: 1;
-  translate: 0 0;
-  transition:
-    opacity 160ms ease 80ms,
-    translate 160ms ease 80ms,
-    visibility 0s;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .stage-stepper__cards,
-  .stage-stepper__badges {
-    transition: none;
-  }
-}
-
-.stage-stepper[data-contracted] .stage-stepper__toggle {
   width: 1.875rem;
   height: 1.875rem;
-}
-
-/* Badges share the row: the current one keeps its full name, the others
-   shorten with an ellipsis before the row would overflow. */
-.stage-stepper__badges > li {
-  flex: 0 1 auto;
-  min-width: 2.75rem;
-}
-
-.stage-stepper__badges > li:has([aria-current="step"]) {
-  flex: none;
-}
-
-.stage-stepper__badge {
-  display: flex;
-  max-width: 100%;
-  text-decoration: none;
+  padding: 0;
+  color: var(--color-ink);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--color-border);
   border-radius: 999px;
 }
 
-.stage-stepper__badge .badge {
-  min-width: 0;
-  max-width: 100%;
+.stage-stepper__toggle:hover {
+  background: color-mix(in srgb, var(--color-ink) 6%, transparent);
 }
 
-.stage-stepper__badge .badge > span:last-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* The current stage carries the same ring as the current card. */
-.stage-stepper__badge[aria-current="step"] .badge {
-  box-shadow: 0 0 0 4px
-    color-mix(in oklch, var(--color-primary) 18%, transparent);
-}
-
-.stage-stepper__badge:focus-visible {
-  outline: 2px solid var(--blue);
+.stage-stepper__toggle:focus-visible {
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
-/* A narrower strip: tighter cards, no description. */
-@container study-top (max-width: 64rem) {
+/* Narrow: the stops stack, and the line runs down beside them. */
+@container study-top (max-width: 44rem) {
+  .stage-stepper__list {
+    grid-auto-flow: row;
+    gap: 0.625rem;
+    padding: 0;
+  }
+
+  .stage-stepper__list::after {
+    display: none;
+  }
+
+  .stage-stepper__item::after {
+    inset-block: calc(var(--stop) + 0.25rem) -0.5rem;
+    inset-inline: calc(var(--stop) / 2) auto;
+    width: 1px;
+    height: auto;
+  }
+
+  .stage-stepper__item:last-child::after {
+    display: none;
+  }
+
   .stage-stepper__link {
-    padding: 0.75rem 0.8rem;
+    grid-template-columns: var(--stop) minmax(0, 1fr);
+    column-gap: 0.625rem;
+    align-items: center;
   }
 
-  .stage-stepper__body {
-    display: none;
+  .stage-stepper__body,
+  .stage-stepper__status {
+    grid-column: 2;
   }
-}
-
-/* Too narrow for five cards: the badges only. */
-@container study-top (max-width: 40rem) {
-  .stage-stepper__cards,
-  .stage-stepper__toggle {
-    display: none;
-  }
-
-  .stage-stepper__badges {
-    visibility: visible;
-    opacity: 1;
-    translate: none;
-  }
-}
-
-/* A stage not yet open reads as out of reach: its title and description in
-   the muted ink. After the title rules above, at the same weight. */
-.stage-stepper__item[data-status="not-yet-available"] .stage-stepper__title,
-.stage-stepper__item[data-status="not-yet-available"] .stage-stepper__body {
-  color: var(--color-muted-ink);
 }
