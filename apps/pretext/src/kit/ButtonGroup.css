@@ -51,7 +51,7 @@
   --button-group-item-font-size: var(--control-font-size, 15px);
   --button-group-item-font-weight: var(--control-font-weight, 500);
   --button-group-item-line-height: 1.25;
-  --button-group-item-padding: 12px 18px;
+  --button-group-item-padding: 8px 12px;
   --button-group-item-radius: 0;
   --button-group-item-border: 0 solid var(--color-border);
   --button-group-item-shadow: none;

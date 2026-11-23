@@ -1,4 +1,4 @@
-/* Brand kit revision: 8eb17a70bc689db6affea72c2cf646bc3e84b6a2901bdcbb4743065839635d60 */
+/* Brand kit revision: 4614829e2221146dd4267e5c2efc88d94a936c64807a99fa353902fc4ab00576 */
 /* Generated from the Pretex[t] brand kit. */
 @import url("https://fonts.googleapis.com/css?family=Plus+Jakarta+Sans:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 @import url("https://fonts.googleapis.com/css?family=Space+Mono:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
@@ -6,12 +6,12 @@
 :root {
   --font-f1dkruyp: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --color-primary: oklch(31.687% 0.21628 265.592);
-  --color-background: oklch(96.9827% 0.00652 78.298);
+  --color-background: oklch(96.9827% 0.00452 78.298);
   --color-muted: oklch(30.6143% 0.012658 140.468);
   --color-ink: oklch(10.0082% 0.01201 144.613);
   --color-surface: oklch(98.5842% 0.004548 78.298);
-  --color-border: oklch(91.0459% 0.004603 78.297);
-  --color-field: oklch(99% 0.005749 84.566);
+  --color-border: oklch(90.0459% 0.004603 78.297);
+  --color-field: oklch(99.5567% 0.005749 84.566);
   --color-mint: oklch(66.1062% 0.126201 173.617);
   --color-success: oklch(63.1793% 0.140802 160.945);
   --color-error: oklch(46.096% 0.185013 19.602);
@@ -22,10 +22,10 @@
   --color-onbright: oklch(10.0082% 0.01201 144.613);
   --color-neutral: oklch(93.3679% 0.005459 95.103);
   --kit-primary: oklch(31.687% 0.21628 265.592);
-  --kit-background: oklch(90.9827% 0.00452 78.298);
+  --kit-background: oklch(97.9827% 0.00452 78.298);
   --kit-muted: oklch(30.6143% 0.012658 140.468);
   --kit-ink: oklch(10.0082% 0.01201 144.613);
-  --kit-surface: oklch(98.5842% 0.004548 78.298);
+  --kit-surface: oklch(95.5842% 0.004548 78.298);
   --kit-border: oklch(91.0459% 0.004603 78.297);
   --kit-field: oklch(95.5567% 0.005749 84.566);
   --kit-mint: oklch(66.1062% 0.126201 173.617);
@@ -43,6 +43,9 @@
   --control-font-weight: 500;
   --status-font-size: 11px;
   --status-font-weight: 600;
+  --body-font-size: 13px;
+  --body-font-weight: 500;
+  --body-font-line-height: 1.25;
   --font-label: "Space Mono", ui-sans-serif, system-ui, sans-serif;
 }
 :root .button:where(:not([class*="button--"])):hover:not(:disabled) {
@@ -55,7 +58,7 @@
   --button-font-size: 13px;
   --button-font-weight: 500;
   --button-line-height: 1;
-  --button-padding: 12px 16px;
+  --button-padding: 8px 12px;
   --button-radius: 8px;
   --button-border: 1px solid var(--color-primary);
   --button-border-top-width: 1px;
@@ -77,7 +80,7 @@
   --button-font-size: 13px;
   --button-font-weight: 500;
   --button-line-height: 1;
-  --button-padding: 12px 16px;
+  --button-padding: 8px 12px;
   --button-radius: 8px;
   --button-border: 1px solid var(--color-primary);
   --button-border-top-width: 1px;
@@ -94,13 +97,13 @@
   --button-focus-ring-width: 2px;
 }
 :root .button--ghost {
-  --button-background: var(--color-field);
+  --button-background: var(--color-surface);
   --button-color: var(--color-ink);
   --button-font-family: var(--font-f1dkruyp);
   --button-font-size: 13px;
   --button-font-weight: 500;
   --button-line-height: 1.25;
-  --button-padding: 12px 16px;
+  --button-padding: 8px 12px;
   --button-radius: 8px;
   --button-border: 1px solid var(--color-border);
   --button-border-top-width: 1px;
@@ -115,13 +118,13 @@
   --button-focus-ring-width: 2px;
 }
 :root .button--ghost-dark {
-  --button-background: transparent;
+  --button-background: var(--color-field);
   --button-color: var(--color-background);
   --button-font-family: var(--font-f1dkruyp);
   --button-font-size: 13px;
   --button-font-weight: 500;
   --button-line-height: 1.25;
-  --button-padding: 12px 16px;
+  --button-padding: 8px 12px;
   --button-radius: 8px;
   --button-border: 1px solid var(--color-border);
   --button-border-top-width: 1px;
@@ -143,7 +146,7 @@
   --button-font-size: 13px;
   --button-font-weight: 500;
   --button-line-height: 1.25;
-  --button-padding: 12px 16px;
+  --button-padding: 8px 12px;
   --button-radius: 8px;
   --button-border: 0 solid var(--color-mint);
   --button-border-top-width: 0;
@@ -185,7 +188,7 @@
   --button-font-size: 13px;
   --button-font-weight: 500;
   --button-line-height: 1.25;
-  --button-padding: 12px 16px;
+  --button-padding: 8px 12px;
   --button-radius: 6px;
   --button-border: none;
   --button-border-top-width: 1px;
@@ -205,7 +208,7 @@
   --button-font-size: 13px;
   --button-font-weight: 500;
   --button-line-height: 1.25;
-  --button-padding: 12px 16px;
+  --button-padding: 8px 12px;
   --button-radius: 8px;
   --button-border: 1px solid var(--color-error);
   --button-border-top-width: 1px;
@@ -247,7 +250,7 @@
   --button-font-size: 13px;
   --button-font-weight: 500;
   --button-line-height: 1;
-  --button-padding: 12px 16px;
+  --button-padding: 8px 12px;
   --button-radius: 8px;
   --button-border: 1px solid var(--color-green);
   --button-border-top-width: 1px;
@@ -932,7 +935,7 @@
   --menu-focus-ring-width: 2px;
 }
 :root .input--search {
-  --input-background: var(--color-field);
+  --input-background: oklch(100% 0 0);
   --input-color: var(--color-ink);
   --input-font-family: var(--font-f1dkruyp);
   --input-font-size: 13px;
@@ -958,7 +961,7 @@
 :root .input--email,
 :root .input--password,
 :root .input--text-field {
-  --input-background: var(--color-field);
+  --input-background: oklch(100% 0 0);
   --input-color: var(--color-ink);
   --input-font-family: var(--font-f1dkruyp);
   --input-font-size: 13px;
@@ -969,7 +972,6 @@
   --input-focus-color: var(--color-muted);
 }
 :root .input--email {
-  --input-background: var(--color-field);
   --input-radius: 6px;
   --input-border: 1px solid var(--color-border);
   --input-border-top-width: 1px;
@@ -985,7 +987,6 @@
   --input-focus-ring-width: 2px;
 }
 :root .input--password {
-  --input-background: var(--color-field);
   --input-radius: 6px;
   --input-border: 1px solid var(--color-border);
   --input-border-top-width: 1px;
@@ -1001,7 +1002,6 @@
   --input-focus-ring-width: 2px;
 }
 :root .input--text-field {
-  --input-background: var(--color-field);
   --input-radius: 6px;
   --input-border: 1px solid var(--color-border);
   --input-border-top-width: 1px;
@@ -1706,7 +1706,7 @@
   --link-focus-ring-width: 2px;
 }
 :root .skeleton {
-  --skeleton-background: var(--color-border);
+  --skeleton-background: var(--color-muted);
   --skeleton-color: var(--color-muted);
   --skeleton-font-family: var(--font-f1dkruyp);
   --skeleton-font-size: 12px;

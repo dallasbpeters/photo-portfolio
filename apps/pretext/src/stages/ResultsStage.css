@@ -17,7 +17,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.45rem;
-  align-items: start;
+  align-items: center;
 }
 
 /* Actions sit at the right edge, where the eye ends up moving forward;
