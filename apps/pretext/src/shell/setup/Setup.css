@@ -13,29 +13,45 @@
   margin-inline: auto;
 }
 
-.setup__main {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: 1rem;
+/* The conversation sits in the kit's panel, filling the page's height. */
+.setup__panel {
+  align-items: stretch;
   height: calc(100dvh - 9rem);
 }
 
-.setup__head {
+.setup__panel .panel__inner {
   display: flex;
-  gap: 1rem;
-  align-items: center;
-  justify-content: space-between;
+  min-height: 0;
 }
 
-.setup__head .text {
-  display: inline-flex;
-  gap: 0.5rem;
-  align-items: center;
+.setup__panel .panel__surface {
+  height: 100%;
+  min-height: 0;
+}
+
+.setup__panel .panel__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-block-end: 24px;
+}
+
+.setup__panel .panel__content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* The kit's panel stretches its buttons to the side's width; here they stay
+   their own size, in a row at the right. */
+.setup__panel .panel__surface .button {
+  inline-size: auto;
 }
 
 /* The conversation: the log scrolls, the answer stays below it. */
 .setup__chat {
   display: grid;
+  flex: 1 1 auto;
   grid-template-rows: minmax(0, 1fr) auto;
   gap: 1rem;
   min-height: 0;
