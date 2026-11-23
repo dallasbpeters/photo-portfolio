@@ -3,6 +3,7 @@ import Cancel01Icon from "@hugeicons-pro/core-stroke-sharp/Cancel01Icon";
 import FileDownloadIcon from "@hugeicons-pro/core-stroke-sharp/FileDownloadIcon";
 import FilterIcon from "@hugeicons-pro/core-stroke-sharp/FilterIcon";
 import InfoIcon from "@hugeicons-pro/core-stroke-sharp/InfoIcon";
+import Tick02Icon from "@hugeicons-pro/core-stroke-sharp/Tick02Icon";
 import Undo02Icon from "@hugeicons-pro/core-stroke-sharp/Undo02Icon";
 import ViewIcon from "@hugeicons-pro/core-stroke-sharp/ViewIcon";
 import { useState } from "react";
@@ -202,6 +203,21 @@ export function ScreeningStage({
   update: UpdateStudy;
 }) {
   const { toast } = useToast();
+  /** Accepts the proposed topic, or declines it, which removes it. */
+  const decideTopic = (accept: boolean) => {
+    if (!topic) {
+      return;
+    }
+    update((s) => ({
+      ...s,
+      backgroundTopics: accept
+        ? s.backgroundTopics.map((t) =>
+            t.id === topic.id ? { ...t, accepted: true } : t
+          )
+        : s.backgroundTopics.filter((t) => t.id !== topic.id),
+    }));
+    toast(accept ? `${topic.title} accepted.` : `${topic.title} declined.`);
+  };
   const [query, setQuery] = useState("");
   const [view, setView] = useState(resultViews[0]);
   const statuses = topicStatuses(state, scope);
@@ -296,6 +312,29 @@ export function ScreeningStage({
             {topic?.title ?? "Background topics"}
           </Text>
           <Text>{topic?.description}</Text>
+          {topic && !topic.accepted ? (
+            <div className="screening__decide">
+              <Text variant="small">
+                Proposed from your findings. Accept it to search the literature
+                for it, or decline to remove it.
+              </Text>
+              <div className="screening__decide-actions">
+                <Button
+                  leadingIcon={<Glyph icon={Cancel01Icon} />}
+                  onClick={() => decideTopic(false)}
+                  variant="ghost-danger"
+                >
+                  Decline
+                </Button>
+                <Button
+                  leadingIcon={<Glyph icon={Tick02Icon} />}
+                  onClick={() => decideTopic(true)}
+                >
+                  Accept topic
+                </Button>
+              </div>
+            </div>
+          ) : null}
         </header>
       ) : (
         <EvidenceDetail finding={finding} project={project} />

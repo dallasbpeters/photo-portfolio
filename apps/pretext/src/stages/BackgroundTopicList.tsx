@@ -2,8 +2,8 @@ import AddCircleIcon from "@hugeicons-pro/core-stroke-sharp/AddCircleIcon";
 import AiMagicIcon from "@hugeicons-pro/core-stroke-sharp/AiMagicIcon";
 import Delete02Icon from "@hugeicons-pro/core-stroke-sharp/Delete02Icon";
 import PencilIcon from "@hugeicons-pro/core-stroke-sharp/PencilIcon";
-import Tick02Icon from "@hugeicons-pro/core-stroke-sharp/Tick02Icon";
 import { type ReactNode, useState } from "react";
+import { Badge } from "../kit/Badge";
 import { Button } from "../kit/Button";
 import { Card } from "../kit/Card";
 import { Dialog } from "../kit/Dialog";
@@ -133,22 +133,12 @@ export function BackgroundTopicList({
                 {counts(topic.id).papersShortlisted} shortlisted
               </Text>
             ) : null}
-            {!topic.accepted && (
-              <Button
-                className="topic-card__accept"
-                leadingIcon={<Glyph icon={Tick02Icon} />}
-                onClick={() =>
-                  update((s) => ({
-                    ...s,
-                    backgroundTopics: s.backgroundTopics.map((t) =>
-                      t.id === topic.id ? { ...t, accepted: true } : t
-                    ),
-                  }))
-                }
-                variant="ghost"
-              >
-                Accept
-              </Button>
+            {topic.accepted ? null : (
+              // Decided in the centre pane, where the topic can be read in
+              // full; the card only says it is waiting.
+              <Badge className="topic-card__status" variant="optional">
+                Proposed
+              </Badge>
             )}
           </div>
         </Card>
