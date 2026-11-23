@@ -23,6 +23,7 @@ export function SetupAssistant() {
 
   return (
     <main className="setup">
+      <SetupSheet />
       <section aria-label="Setup assistant" className="setup__main">
         <header className="setup__head">
           <Text as="h1" variant="h4">
@@ -34,7 +35,6 @@ export function SetupAssistant() {
         </header>
         <SetupChat />
       </section>
-      <SetupSheet />
     </main>
   );
 }

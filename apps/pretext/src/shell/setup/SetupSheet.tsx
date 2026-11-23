@@ -1,7 +1,7 @@
 import FolderAddIcon from "@hugeicons-pro/core-stroke-sharp/FolderAddIcon";
 import Tick02Icon from "@hugeicons-pro/core-stroke-sharp/Tick02Icon";
 import { Button } from "../../kit/Button";
-import { Text } from "../../kit/Text";
+import { Panel } from "../../kit/Panel";
 import { useToast } from "../../kit/Toast";
 import { go, projectPath, useProjects } from "../../navigation";
 import { saveStudy } from "../../stages/useStudy";
@@ -35,15 +35,22 @@ export function SetupSheet({ compact = false }: { compact?: boolean }) {
   };
 
   return (
-    <aside aria-label="Your project" className="setup__sheet">
-      <div className="setup__sheet-head">
-        <Text as="h2" variant="section-heading">
-          Your project
-        </Text>
-        <span className="setup__count">
-          {count} of {STEPS.length}
-        </span>
-      </div>
+    <Panel
+      className="setup__sheet"
+      collapsible={false}
+      count={`${count} of ${STEPS.length}`}
+      footer={
+        <Button
+          disabled={!done}
+          leadingIcon={<AppIcon icon={FolderAddIcon} />}
+          onClick={create}
+        >
+          Create project
+        </Button>
+      }
+      title="Your project"
+      variant="workspace"
+    >
       {compact ? null : (
         <div className="setup__sections">
           {STAGES.map(({ stage, steps }) => (
@@ -80,15 +87,6 @@ export function SetupSheet({ compact = false }: { compact?: boolean }) {
           ))}
         </div>
       )}
-      <div className="setup__create">
-        <Button
-          disabled={!done}
-          leadingIcon={<AppIcon icon={FolderAddIcon} />}
-          onClick={create}
-        >
-          Create project
-        </Button>
-      </div>
-    </aside>
+    </Panel>
   );
 }
