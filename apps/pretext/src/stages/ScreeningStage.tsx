@@ -308,16 +308,11 @@ export function ScreeningStage({
     <div className="screening">
       {background ? (
         <header className="evidence-list">
-          <Text as="h1" variant="h4">
-            {topic?.title ?? "Background topics"}
-          </Text>
-          <Text>{topic?.description}</Text>
-          {topic && !topic.accepted ? (
-            <div className="screening__decide">
-              <Text variant="small">
-                Proposed from your findings. Accept it to search the literature
-                for it, or decline to remove it.
-              </Text>
+          <div className="screening__topic-head">
+            <Text as="h1" variant="h4">
+              {topic?.title ?? "Background topics"}
+            </Text>
+            {topic && !topic.accepted ? (
               <div className="screening__decide-actions">
                 <Button
                   leadingIcon={<Glyph icon={Cancel01Icon} />}
@@ -333,8 +328,15 @@ export function ScreeningStage({
                   Accept topic
                 </Button>
               </div>
-            </div>
+            ) : null}
+          </div>
+          {topic && !topic.accepted ? (
+            <Text className="screening__decide-note" variant="small">
+              Proposed from your findings. Accept it to search the literature
+              for it, or decline to remove it.
+            </Text>
           ) : null}
+          <Text>{topic?.description}</Text>
         </header>
       ) : (
         <EvidenceDetail finding={finding} project={project} />
