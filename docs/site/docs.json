@@ -1,6 +1,6 @@
 {
   "theme": "mint",
-  "name": "Photo portfolio and studio",
+  "name": "dallaspeters.com",
   "colors": {
     "primary": "#0730E9",
     "light": "#A7B8F4",
@@ -100,7 +100,10 @@
           },
           {
             "group": "Brands",
-            "pages": ["components/pretex-t", "components/viaskai"]
+            "pages": [
+              "components/pretext",
+              "components/viaskai"
+            ]
           }
         ],
         "tab": "Components"
