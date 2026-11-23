@@ -4,6 +4,7 @@ import type { ImageTool } from "../types";
 import { contoursTool } from "./contours";
 import { packCircles, packingTool } from "./packing";
 import { radialTool } from "./radial";
+import { bend, mix, shapesOf, shapesTool } from "./shapes";
 import { tilesTool } from "./tiles";
 import { warpGridTool } from "./warpGrid";
 
@@ -13,6 +14,9 @@ const ctx = {
   palette: ["#112233", "#445566", "#778899"],
   width: 400,
 };
+
+/** A colour whose alpha is 0. */
+const CLEAR = /00$/;
 
 const parse = (svg: string) =>
   new DOMParser().parseFromString(svg, "image/svg+xml");
@@ -133,5 +137,71 @@ describe("Radial sunflower", () => {
     expect(
       parse(radialTool.render(v, ctx)).querySelectorAll("circle")
     ).toHaveLength(250);
+  });
+});
+
+describe("Shapes", () => {
+  const centres = (v: Record<string, unknown>) =>
+    shapesOf(values(shapesTool, v), ctx).map((p) =>
+      p.t === "path" && p.m ? [p.m[4] ?? 0, p.m[5] ?? 0] : [0, 0]
+    );
+
+  it("draws as many copies as asked, each turned a step on", () => {
+    const prims = shapesOf(values(shapesTool, { count: 30, twist: 10 }), ctx);
+    expect(prims).toHaveLength(30);
+    const angle = (i: number) => {
+      const p = prims[i];
+      return p?.t === "path" && p.m ? Math.atan2(p.m[1] ?? 0, p.m[0] ?? 1) : 0;
+    };
+    expect(((angle(1) - angle(0)) * 180) / Math.PI).toBeCloseTo(10, 5);
+  });
+
+  it("swings the path to the sides by the amplitude", () => {
+    const flat = centres({ amplitude: 0, count: 21, path: "line" });
+    const wavy = centres({ amplitude: 80, count: 21, path: "line" });
+    expect(new Set(flat.map(([, y]) => y.toFixed(3))).size).toBe(1);
+    expect(new Set(wavy.map(([, y]) => y.toFixed(3))).size).toBeGreaterThan(5);
+  });
+
+  it("turns the whole path by the direction", () => {
+    const down = centres({ count: 11, direction: 90, path: "line" });
+    expect(new Set(down.map(([x]) => x.toFixed(3))).size).toBe(1);
+  });
+
+  it("stacks every copy on one point", () => {
+    const stack = centres({ count: 12, path: "centre" });
+    expect(new Set(stack.map(([x, y]) => `${x},${y}`)).size).toBe(1);
+  });
+});
+
+describe("Shapes curves and depth", () => {
+  it("bends evenly at 0, holds back above, rushes below", () => {
+    expect(bend(0.5, 0)).toBeCloseTo(0.5);
+    expect(bend(0.5, 0.8)).toBeLessThan(0.5);
+    expect(bend(0.5, -0.8)).toBeGreaterThan(0.5);
+    for (const c of [-1, -0.3, 0, 0.4, 1]) {
+      expect(bend(0, c)).toBeCloseTo(0);
+      expect(bend(1, c)).toBeCloseTo(1);
+    }
+  });
+
+  it("mixes colours", () => {
+    expect(mix("#000000", "#ffffff", 0.5)).toBe("#808080");
+  });
+
+  it("stacks depth layers behind every copy", () => {
+    const flat = shapesOf(values(shapesTool, { count: 5, depth: 0 }), ctx);
+    const deep = shapesOf(values(shapesTool, { count: 5, depth: 6 }), ctx);
+    expect(flat).toHaveLength(5);
+    expect(deep).toHaveLength(5 * 7);
+  });
+
+  it("fades from the start opacity to the end", () => {
+    const prims = shapesOf(
+      values(shapesTool, { count: 3, opacityFrom: 100, opacityTo: 0 }),
+      ctx
+    );
+    const last = prims.at(-1);
+    expect(last?.t === "path" ? last.fill : "").toMatch(CLEAR);
   });
 });

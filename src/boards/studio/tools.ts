@@ -14,6 +14,7 @@ import { packingTool } from "./generators/packing";
 import { patternTool } from "./generators/pattern";
 import { pixelFieldTool } from "./generators/pixelField";
 import { radialTool } from "./generators/radial";
+import { shapesTool } from "./generators/shapes";
 import { tilesTool } from "./generators/tiles";
 import { typeEchoTool } from "./generators/typeEcho";
 import { warpGridTool } from "./generators/warpGrid";
@@ -35,6 +36,7 @@ export const IMAGE_TOOLS: ImageTool[] = [
   halftoneTool,
   typeEchoTool,
   radialTool,
+  shapesTool,
   lineWavesTool,
   isoBlocksTool,
   tilesTool,
