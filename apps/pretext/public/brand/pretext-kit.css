@@ -1,4 +1,4 @@
-/* Brand kit revision: 9bdc079aa487149cb506c2b5423f1b3397ced8afc90020a8edca97f86ac67c97 */
+/* Brand kit revision: e19a2befdcf8b5d8b5cd73f67ea4c57b0d5f2f00b56662a8dc94fe8859707a56 */
 /* Generated from the Pretex[t] brand kit. */
 @import url("https://fonts.googleapis.com/css?family=Plus+Jakarta+Sans:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 @import url("https://fonts.googleapis.com/css?family=Space+Mono:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
@@ -9,11 +9,11 @@
   --color-background: oklch(97.9827% 0.00452 78.298);
   --color-muted: oklch(30.6143% 0.012658 140.468);
   --color-ink: oklch(10.0082% 0.01201 144.613);
-  --color-surface: oklch(95.5842% 0.004548 78.298);
   --color-field: oklch(95.5567% 0.005749 84.566);
   --color-mint: oklch(66.1062% 0.126201 173.617);
   --color-error: oklch(46.096% 0.185013 19.602);
   --color-green: oklch(45.0184% 0.11727 152.453);
+  --color-surface: oklch(95.5842% 0.004548 78.298);
   --color-border: oklch(91.0459% 0.004603 78.297);
   --color-success: oklch(63.1793% 0.140802 160.945);
   --color-muted-ink: oklch(51.0686% 0.012472 136.601);
@@ -24,11 +24,11 @@
   --kit-background: oklch(97.9827% 0.00452 78.298);
   --kit-muted: oklch(30.6143% 0.012658 140.468);
   --kit-ink: oklch(10.0082% 0.01201 144.613);
-  --kit-surface: oklch(95.5842% 0.004548 78.298);
   --kit-field: oklch(95.5567% 0.005749 84.566);
   --kit-mint: oklch(66.1062% 0.126201 173.617);
   --kit-error: oklch(46.096% 0.185013 19.602);
   --kit-green: oklch(45.0184% 0.11727 152.453);
+  --kit-surface: oklch(95.5842% 0.004548 78.298);
   --kit-border: oklch(91.0459% 0.004603 78.297);
   --kit-success: oklch(63.1793% 0.140802 160.945);
   --kit-muted-ink: oklch(51.0686% 0.012472 136.601);
@@ -92,7 +92,7 @@
   --button-focus-ring-width: 2px;
 }
 :root .button--ghost {
-  --button-background: var(--color-surface);
+  --button-background: var(--color-field);
   --button-color: var(--color-ink);
   --button-font-family: var(--font-f1dkruyp);
   --button-font-size: 14px;
@@ -108,7 +108,7 @@
   --button-shadow: 0 0 0 3px color-mix(in oklch, oklch(0% 0 0) 7%, transparent);
   --button-icon-color: var(--color-ink);
   --button-icon-size: 17px;
-  --button-hover-background: oklch(83.1041% 0.009321 134.883);
+  --button-hover-background: oklch(94.3089% 0 0);
   --button-focus-ring-color: currentColor;
   --button-focus-ring-width: 2px;
 }
@@ -2017,7 +2017,7 @@
 
 .panel-workspace-panel__body-11 { flex: 1 1 auto; min-width: 0; }
 .panel-workspace-panel__footer-1 {
-  --panel-workspace-panel__footer-1-background: var(--color-surface);
+  --panel-workspace-panel__footer-1-background: var(--color-field);
   --panel-workspace-panel__footer-1-color: var(--color-ink);
   --panel-workspace-panel__footer-1-font-family: var(--font-f1dkruyp);
   --panel-workspace-panel__footer-1-font-size: 14px;
@@ -2033,7 +2033,7 @@
   --panel-workspace-panel__footer-1-shadow: 0 0 0 3px color-mix(in oklch, oklch(0% 0 0) 7%, transparent);
   --panel-workspace-panel__footer-1-icon-color: var(--color-ink);
   --panel-workspace-panel__footer-1-icon-size: 17px;
-  --panel-workspace-panel__footer-1-hover-background: oklch(83.1041% 0.009321 134.883);
+  --panel-workspace-panel__footer-1-hover-background: oklch(94.3089% 0 0);
   --panel-workspace-panel__footer-1-focus-ring-color: currentColor;
   --panel-workspace-panel__footer-1-focus-ring-width: 2px;
 
@@ -2120,7 +2120,7 @@
 .panel-workspace-panel__footer-2 { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
 .panel-workspace-panel__footer-2__icon { flex: none; color: var(--panel-workspace-panel__footer-2-icon-color, currentColor); }
 .panel__toggle {
-  --panel-workspace-panel__hide-1-background: var(--color-surface);
+  --panel-workspace-panel__hide-1-background: var(--color-field);
   --panel-workspace-panel__hide-1-color: var(--color-ink);
   --panel-workspace-panel__hide-1-font-family: var(--font-f1dkruyp);
   --panel-workspace-panel__hide-1-font-size: 14px;
@@ -2136,7 +2136,7 @@
   --panel-workspace-panel__hide-1-shadow: 0 0 0 3px color-mix(in oklch, oklch(0% 0 0) 7%, transparent);
   --panel-workspace-panel__hide-1-icon-color: var(--color-ink);
   --panel-workspace-panel__hide-1-icon-size: 17px;
-  --panel-workspace-panel__hide-1-hover-background: oklch(83.1041% 0.009321 134.883);
+  --panel-workspace-panel__hide-1-hover-background: oklch(94.3089% 0 0);
   --panel-workspace-panel__hide-1-focus-ring-color: currentColor;
   --panel-workspace-panel__hide-1-focus-ring-width: 2px;
 

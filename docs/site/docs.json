@@ -62,11 +62,17 @@
         "groups": [
           {
             "group": "Overview",
-            "pages": ["components/index"]
+            "pages": [
+              "components/index"
+            ]
           },
           {
             "group": "Brands",
-            "pages": ["components/pretext", "components/viaskai"]
+            "pages": [
+              "components/dallaspeters-com",
+              "components/pretext",
+              "components/viaskai"
+            ]
           }
         ],
         "tab": "Components"
