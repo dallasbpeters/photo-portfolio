@@ -76,6 +76,12 @@
   border: 0;
 }
 
+.accordion__trigger:not([data-disabled]):hover {
+  text-decoration: underline;
+  text-decoration-color: var(--color-muted-ink);
+  text-underline-offset: 3px;
+}
+
 .accordion__trigger:focus-visible {
   outline: var(--accordion-focus-ring-width) solid
     var(--accordion-focus-ring-color);

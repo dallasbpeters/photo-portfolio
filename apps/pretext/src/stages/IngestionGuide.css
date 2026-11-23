@@ -25,13 +25,14 @@
 }
 
 /*
- * The line joining the marks runs the whole height of each step, through
- * the gap below it, so it meets the next mark wherever that sits; the
- * marks sit on top of it. The first starts at its mark, the last ends there.
+ * The line joining the marks comes in two halves per step, so its colour
+ * changes only under a mark: ::before runs in from the top to the mark's
+ * centre, coloured by the step above; ::after runs on from the centre,
+ * through the gap, coloured by this step. Done steps draw it in ink.
  */
+.guide__step::before,
 .guide__step::after {
   position: absolute;
-  inset-block: 0 -0.25rem;
   inset-inline-start: calc(var(--mark) / 2 - 0.5px);
   z-index: 0;
   width: 1px;
@@ -39,16 +40,22 @@
   background: var(--color-border);
 }
 
-.guide__step:first-child::after {
-  inset-block-start: calc(var(--pad) + var(--mark) / 2);
-}
-
-.guide__step:last-child::after {
-  inset-block: 0 auto;
+.guide__step::before {
+  inset-block-start: 0;
   height: calc(var(--pad) + var(--mark) / 2);
 }
 
-.guide__step[data-state="done"]::after {
+.guide__step::after {
+  inset-block: calc(var(--pad) + var(--mark) / 2) -0.25rem;
+}
+
+.guide__step:first-child::before,
+.guide__step:last-child::after {
+  content: none;
+}
+
+.guide__step[data-state="done"]::after,
+.guide__step[data-state="done"] + .guide__step::before {
   background: var(--color-ink);
 }
 

@@ -101,6 +101,14 @@
   border: none;
 }
 
+a.navbar__brand {
+  transition: opacity 150ms ease-out;
+}
+
+a.navbar__brand:hover {
+  opacity: 0.75;
+}
+
 .navbar__link:hover {
   color: var(--navbar-link-hover-color);
 }

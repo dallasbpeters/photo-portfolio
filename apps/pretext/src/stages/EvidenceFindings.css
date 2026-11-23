@@ -153,6 +153,11 @@
   background: none;
   border: 0;
 }
+.finding-summary__title:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--color-muted-ink);
+  text-underline-offset: 0.2em;
+}
 .finding-summary__title[aria-current] {
   text-decoration: underline;
   text-decoration-color: var(--color-primary);

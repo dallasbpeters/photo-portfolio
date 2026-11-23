@@ -50,6 +50,11 @@
   cursor: inherit;
 }
 
+.checkbox:not(.checkbox--disabled):hover .checkbox__input {
+  border-radius: 3px;
+  box-shadow: 0 0 0 4px color-mix(in oklch, var(--color-ink) 8%, transparent);
+}
+
 .checkbox:focus-within {
   color: var(--checkbox-focus-color);
   outline: var(--checkbox-focus-ring-width) solid

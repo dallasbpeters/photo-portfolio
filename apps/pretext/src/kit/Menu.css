@@ -55,6 +55,11 @@
   background: color-mix(in oklch, currentColor 8%, transparent);
 }
 
+/* A text trigger darkens a step on hover, over whatever its fill is. */
+.menu:not(.menu--icon, [data-disabled]):hover {
+  background: color-mix(in oklch, var(--color-ink) 5%, var(--menu-background));
+}
+
 .menu[data-popup-open],
 .menu:focus-visible {
   outline: var(--menu-focus-ring-width) solid var(--menu-accent);
