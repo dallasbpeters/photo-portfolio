@@ -1,6 +1,6 @@
 /* Text area, from the brand kit ("Text area · Enter your message" is the base). */
 .textarea {
-  --textarea-background: var(--color-surface);
+  --textarea-background: oklch(100% 0 0);
   --textarea-color: var(--color-ink);
   --textarea-font-family: var(--font-primary);
   --textarea-font-size: 14px;

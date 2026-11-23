@@ -1,6 +1,6 @@
 /* Input, from the brand kit ("Input · Search" is the base). */
 .input {
-  --input-background: var(--color-background);
+  --input-background: oklch(100% 0 0);
   --input-color: var(--color-ink);
   --input-font-family: var(--font-primary);
   --input-font-size: 14px;

@@ -330,10 +330,10 @@ export function brandStyles(sources: string[], fonts: string[]) {
 }
 
 /** The Pretex[t] kit as the app's stylesheet, built from the live feed. */
-export async function liveStyles() {
+export async function liveStyles(feedKey = process.env.DOCS_FEED_KEY) {
   // The feed is not public (it carries the kit under NDA): send its key.
   const response = await fetch(feed, {
-    headers: { "x-docs-feed-key": process.env.DOCS_FEED_KEY ?? "" },
+    headers: { "x-docs-feed-key": feedKey ?? "" },
     signal: AbortSignal.timeout(5000),
   });
   if (!response.ok) {
@@ -359,13 +359,19 @@ export async function liveStyles() {
   );
 }
 
-export function pretextBrandKit(): Plugin {
+/**
+ * The kit for the dev server and the build. `feedKey` comes from the env
+ * files (vite.config.ts): Vite does not put .env.local into process.env, and
+ * without the key the feed answers 401 and the app silently runs on the
+ * saved copy, however stale.
+ */
+export function pretextBrandKit(feedKey?: string): Plugin {
   let isBuild = false;
   let expires = 0;
   let pending: Promise<void> | undefined;
   async function refresh() {
     try {
-      const css = await liveStyles();
+      const css = await liveStyles(feedKey || process.env.DOCS_FEED_KEY);
       const revision = createHash("sha256").update(css).digest("hex");
       const marker = `/* Brand kit revision: ${revision} */`;
       const saved = await readFile(savedSheet, "utf8").catch(() => "");

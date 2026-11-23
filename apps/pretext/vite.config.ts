@@ -10,7 +10,7 @@ export default defineConfig(({ mode }) => ({
   css: { devSourcemap: true },
   optimizeDeps: { include: ["pdfjs-dist"] },
   plugins: [
-    pretextBrandKit(),
+    pretextBrandKit(loadEnv(mode, process.cwd(), "DOCS_").DOCS_FEED_KEY),
     localAuth(
       resolve(".local/auth"),
       loadEnv(mode, process.cwd(), ["RESEND_", "PRETEXT_"])
