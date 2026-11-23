@@ -152,14 +152,25 @@
     border-radius: 0;
   }
 
+  /* Stacked, the first item rounds its top and the last its bottom. The
+     side rules above round the other corners and are stronger than the
+     reset on .button-group__item, so each corner is set here outright. */
   .button-group__item:first-child {
     border-start-start-radius: var(--button-group-radius);
     border-start-end-radius: var(--button-group-radius);
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
   }
 
   .button-group__item:last-child {
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
     border-end-start-radius: var(--button-group-radius);
     border-end-end-radius: var(--button-group-radius);
+  }
+
+  .button-group__item:only-child {
+    border-radius: var(--button-group-radius);
   }
 
   .button-group--dividers .button-group__item + .button-group__item {
