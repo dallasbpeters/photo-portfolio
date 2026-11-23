@@ -389,11 +389,20 @@
   font: inherit;
   font-size: var(--control-font-size, 13px);
   font-weight: var(--control-font-weight, 500);
-  color: var(--color-ink);
+  color: var(--color-background);
   cursor: pointer;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background: var(--color-ink);
+  border: 1px solid var(--color-ink);
   border-radius: 999px;
+}
+
+/* On the black launcher, the count is a softer light. */
+.setup-dock__launcher .setup__count {
+  color: color-mix(in srgb, var(--color-background) 65%, transparent);
+}
+
+.setup-dock__launcher:hover {
+  background: color-mix(in srgb, var(--color-ink) 85%, var(--color-background));
 }
 
 .setup-dock__launcher:focus-visible {
