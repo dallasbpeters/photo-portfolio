@@ -25,7 +25,7 @@
   --kit-background: oklch(97.9827% 0.00452 78.298);
   --kit-muted: oklch(30.6143% 0.012658 140.468);
   --kit-ink: oklch(10.0082% 0.01201 144.613);
-  --kit-surface: oklch(95.5842% 0.004548 78.298);
+  --kit-surface: oklch(98.8842% 0.004548 78.298);
   --kit-border: oklch(91.0459% 0.004603 78.297);
   --kit-field: oklch(95.5567% 0.005749 84.566);
   --kit-mint: oklch(66.1062% 0.126201 173.617);
@@ -230,7 +230,7 @@
   --button-font-size: 13px;
   --button-font-weight: 500;
   --button-line-height: 1.25;
-  --button-padding: 12px 12px;
+  --button-padding: 8px 12px;
   --button-radius: 6px;
   --button-border: none;
   --button-border-top-width: 1px;
