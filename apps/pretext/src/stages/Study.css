@@ -29,6 +29,16 @@
  */
 /* The stage strip stays in view: it sticks to the window's top, folded to
    its badges once the stage has scrolled (Study.tsx). */
+/*
+ * The strip folds once the page is scrolled, which shortens the page. With
+ * scroll anchoring on, Chrome then pulls the scroll position back by the
+ * same amount, below the mark that unfolds it, and the strip folds and
+ * unfolds over and over. Off, the scroll position stays where it was put.
+ */
+html:has(.study) {
+  overflow-anchor: none;
+}
+
 .study__top {
   position: sticky;
   inset-block-start: 0;
