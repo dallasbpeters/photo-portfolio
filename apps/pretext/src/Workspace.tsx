@@ -1,6 +1,6 @@
 import ArrowLeft01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowLeft01Icon";
 import { useDevMode } from "@rolemodel/dev-overlay/activation";
-import { lazy, Suspense, useMemo } from "react";
+import { lazy, type ReactElement, Suspense, useMemo } from "react";
 import { authClient } from "./auth";
 import { Dashboard, Login } from "./EntryScreens";
 import { Button } from "./kit/Button";
@@ -21,6 +21,7 @@ import { Study } from "./Study";
 import { AppHeader } from "./shell/AppHeader";
 import { AppIcon } from "./shell/AppIcon";
 import { Manual } from "./shell/Manual";
+import { SetupAssistant } from "./shell/SetupAssistant";
 
 const Inspector = lazy(() =>
   import("@rolemodel/dev-overlay/react").then(({ DevOverlay }) => ({
@@ -51,6 +52,12 @@ function NotFound({ message }: { message: string }) {
     </main>
   );
 }
+
+/** Screens that need nothing from the route but their name. */
+const PAGES: Record<string, (() => ReactElement) | undefined> = {
+  dashboard: () => <Dashboard />,
+  setup: () => <SetupAssistant />,
+};
 
 export function Workspace() {
   const session = authClient.useSession();
@@ -130,8 +137,9 @@ function WorkspaceContent({
   let content = (
     <NotFound message="That address doesn't match a screen in this demo." />
   );
-  if (area === "dashboard") {
-    content = <Dashboard />;
+  const page = PAGES[area];
+  if (page) {
+    content = page();
   } else if (area === "help") {
     content = <Manual chapter={encoded} key={encoded} />;
   } else if (isKit) {

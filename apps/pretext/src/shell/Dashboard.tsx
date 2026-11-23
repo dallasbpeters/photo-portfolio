@@ -1,4 +1,5 @@
 import Add01Icon from "@hugeicons-pro/core-stroke-sharp/Add01Icon";
+import AiMagicIcon from "@hugeicons-pro/core-stroke-sharp/AiMagicIcon";
 import FilterRemoveIcon from "@hugeicons-pro/core-stroke-sharp/FilterRemoveIcon";
 import FolderAddIcon from "@hugeicons-pro/core-stroke-sharp/FolderAddIcon";
 import RefreshIcon from "@hugeicons-pro/core-stroke-sharp/RefreshIcon";
@@ -169,12 +170,21 @@ export function Dashboard() {
             Manage manuscripts from study context through draft-ready results.
           </Text>
         </div>
-        <Button
-          leadingIcon={<AppIcon icon={Add01Icon} />}
-          onClick={() => setCreating(true)}
-        >
-          New project
-        </Button>
+        <div className="dashboard__actions">
+          <Button
+            leadingIcon={<AppIcon icon={AiMagicIcon} />}
+            onClick={() => go("/setup")}
+            variant="ghost"
+          >
+            Set up with the assistant
+          </Button>
+          <Button
+            leadingIcon={<AppIcon icon={Add01Icon} />}
+            onClick={() => setCreating(true)}
+          >
+            New project
+          </Button>
+        </div>
       </div>
       <ul aria-label="Project summary" className="dashboard__metrics">
         {metrics.map(([value, label]) => (

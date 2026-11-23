@@ -12,14 +12,18 @@ import { type Project, useProjects } from "../navigation";
 import { AppIcon } from "./AppIcon";
 import "./ProjectDialogs.css";
 
-const STUDY_TYPES = [
+export const STUDY_TYPES = [
   "Randomised controlled trial",
   "Observational cohort",
   "Lab based project",
   "Systematic review",
 ] as const;
 
-function nameProblem(projects: Project[], name: string, exceptId?: string) {
+export function nameProblem(
+  projects: Project[],
+  name: string,
+  exceptId?: string
+) {
   if (!name.trim()) {
     return "Give the project a name.";
   }
