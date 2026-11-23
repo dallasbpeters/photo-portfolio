@@ -26,7 +26,7 @@
   --kit-muted: oklch(30.6143% 0.012658 140.468);
   --kit-ink: oklch(10.0082% 0.01201 144.613);
   --kit-surface: oklch(98.8842% 0.004548 78.298);
-  --kit-border: oklch(91.0459% 0.004603 78.297);
+  --kit-border: oklch(88.0459% 0.004603 78.297);
   --kit-field: oklch(95.5567% 0.005749 84.566);
   --kit-mint: oklch(66.1062% 0.126201 173.617);
   --kit-success: oklch(63.1793% 0.140802 160.945);
@@ -1706,7 +1706,7 @@
   --link-focus-ring-width: 2px;
 }
 :root .skeleton {
-  --skeleton-background: var(--color-muted);
+  --skeleton-background: var(--color-border);
   --skeleton-color: var(--color-muted);
   --skeleton-font-family: var(--font-f1dkruyp);
   --skeleton-font-size: 12px;
