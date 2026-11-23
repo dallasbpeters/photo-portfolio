@@ -109,7 +109,7 @@
   },
   "background": {
     "color": {
-      "light": "#F7F6ED",
+      "light": "#FFFFFE",
       "dark": "#232321"
     }
   },
@@ -118,7 +118,7 @@
     "dark": "/docs/site/images/dpd-logo-white.svg"
   },
   "fonts": {
-    "family": "Geist",
+    "family": "Figtree",
     "weight": 400
   },
   "styling": {
