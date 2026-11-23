@@ -40,7 +40,7 @@ function stepBadge(
       (f) => f.status === "pending" && !state.excluded.includes(f.resultId)
     ).length;
     if (pending) {
-      return ["active", `Current stage · ${pending} findings pending review`];
+      return ["active", `${pending} findings pending review`];
     }
   }
   if (stage === current) {
@@ -129,11 +129,14 @@ export function StageStepper({
                 className="stage-stepper__link"
                 href={projectPath(project, id)}
               >
-                <span aria-hidden="true" className="stage-stepper__dot">
-                  {mark(variant, i + 1)}
-                </span>
                 <span className="stage-stepper__head">
+                  <span aria-hidden="true" className="stage-stepper__dot">
+                    {mark(variant, i + 1)}
+                  </span>
                   <strong className="stage-stepper__title">{title}</strong>
+                  {i === stage ? (
+                    <Badge variant="active">In progress</Badge>
+                  ) : null}
                   {flagged ? (
                     <Badge
                       aria-label={`${issues} open ${issues === 1 ? "issue" : "issues"}`}
@@ -144,14 +147,17 @@ export function StageStepper({
                   ) : null}
                 </span>
                 {contracted ? null : (
-                  <>
-                    <span className="stage-stepper__body">{body}</span>
-                    <span className="stage-stepper__status">
-                      <Badge variant={variant}>{label}</Badge>
-                    </span>
-                  </>
+                  <span className="stage-stepper__body">
+                    {body}
+                    {/* The current stage's badge says In progress; anything
+                        more (findings pending) is said here. */}
+                    {label === "In progress" ? null : (
+                      <span className="stage-stepper__status">{label}</span>
+                    )}
+                  </span>
                 )}
               </a>
+              <span aria-hidden="true" className="stage-stepper__rail" />
             </li>
           );
         })}
