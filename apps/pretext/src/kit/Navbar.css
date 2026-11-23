@@ -8,7 +8,7 @@
   --navbar-line-height: 1.25;
   --navbar-padding: 0 0;
   --navbar-radius: 0;
-  --navbar-border: 0 solid oklch(75.9419% 0.011504 149.81);
+  --navbar-border: 0 solid oklch(75.9419% 0.011504 149.81 / 10%);
   --navbar-shadow: none;
   --navbar-logo-height: 39px;
   --navbar-link-color: var(--color-background);
@@ -16,7 +16,7 @@
   --navbar-button-color: var(--color-background);
   --navbar-button-border: 1px solid var(--color-muted-ink);
   --navbar-button-shadow: 0 0 0 3px
-    color-mix(in oklch, var(--color-background) 7%, transparent);
+    color-mix(in oklch, var(--color-background) 2%, transparent);
   --navbar-button-hover-background: oklch(95.2131% 0 0);
   --navbar-avatar-background: oklch(55.5133% 0.150077 265.477);
   --navbar-avatar-color: oklch(92.4005% 0.012228 96.431);
@@ -127,7 +127,7 @@
   white-space: nowrap;
   cursor: pointer;
   background: transparent;
-  border: var(--navbar-button-border);
+  border: none;
   border-radius: 8px;
   box-shadow: var(--navbar-button-shadow);
 }

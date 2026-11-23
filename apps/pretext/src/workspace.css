@@ -10,7 +10,7 @@
      three columns all start and end on it. */
   --shell-gutter: 1.25rem;
   --shell-column-gap: 3rem;
-  --surface: var(--color-background);
+  --surface: var(--color-surface);
   --ink: var(--color-ink);
   --muted: var(--color-muted-ink);
   --teal: var(--color-mint);
@@ -22,7 +22,7 @@
   font-family: var(--font-primary);
   font-synthesis: none;
   color: var(--ink);
-  background: var(--surface);
+  background: var(--color-background);
 }
 * {
   box-sizing: border-box;
