@@ -4,17 +4,19 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { saveSvgEdit } from "../io/svgEditEvents";
 import { type Paint, SvgEditorEngine } from "./engine";
+import { SvgEditorLayers } from "./SvgEditorLayers";
 import { SvgEditorPanel } from "./SvgEditorPanel";
 import { createTools, type ToolName, togglePointAt } from "./tools";
 import "./SvgEditor.css";
 
 /**
- * An SVG edited where it sits on the board.
+ * An SVG, edited full screen.
  *
- * Opens over the item at the item's size (SvgEditorHost measures it), with
- * the tools above it and the paint and actions beside it. Save writes the
- * file back onto the item through the same path the Colours panel uses
- * (io/svgEditEvents.ts), so a node keeps the edit as a new version.
+ * The tools across the top, the layers of the group being worked in on the
+ * left, the drawing in the middle on its artboard, its paint and the
+ * actions on the right. Save writes the file back onto the item through the
+ * same path the Colours panel uses (io/svgEditEvents.ts), so a node keeps
+ * the edit as a new version.
  */
 
 const TOOLS: { key: string; label: string; name: ToolName; title: string }[] = [
@@ -30,20 +32,7 @@ const TOOLS: { key: string; label: string; name: ToolName; title: string }[] = [
   { key: "e", label: "Ellipse", name: "ellipse", title: "Ellipse (E)" },
 ];
 
-/** Smallest stage, so a small icon on the board can still be worked on. */
-const MIN_STAGE = 320;
 const ZOOM_STEP = 1.1;
-
-const stageBox = (rect: DOMRect) => {
-  const width = Math.max(rect.width, MIN_STAGE);
-  const height = Math.max(rect.height, MIN_STAGE);
-  return {
-    height,
-    left: Math.max(8, rect.left - (width - rect.width) / 2),
-    top: Math.max(56, rect.top - (height - rect.height) / 2),
-    width,
-  };
-};
 
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
@@ -79,12 +68,12 @@ const shortcutFor = (
 export function SvgEditor({
   itemId,
   onClose,
-  rect,
   url,
 }: {
   itemId: string;
   onClose: () => void;
-  rect: DOMRect;
+  /** Where the item was on screen; the editor no longer needs it. */
+  rect?: DOMRect;
   url: string;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -102,7 +91,16 @@ export function SvgEditor({
     stroke: null as string | null,
     strokeWidth: 1,
   });
-  const box = stageBox(rect);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [artboard, setArtboard] = useState<{
+    height: number;
+    left: number;
+    top: number;
+    width: number;
+  } | null>(null);
+  const [zoom, setZoom] = useState(1);
+  // Bumped on every change the layers list shows (selection, order, groups).
+  const [, setRevision] = useState(0);
 
   // Load the file and start the engine on the stage's canvas.
   useEffect(() => {
@@ -119,6 +117,26 @@ export function SvgEditor({
         }
         engine = new SvgEditorEngine(canvas, svg);
         engineRef.current = engine;
+        const created = engine;
+        // The artboard is drawn as a box behind the canvas, kept on the
+        // file's frame as the view zooms and scrolls.
+        created.onView(() => {
+          const { view } = created.scope;
+          const a = view.projectToView(created.frame.topLeft);
+          const b = view.projectToView(created.frame.bottomRight);
+          setArtboard({
+            height: b.y - a.y,
+            left: a.x,
+            top: a.y,
+            width: b.x - a.x,
+          });
+          setZoom(view.zoom);
+        });
+        const stage = stageRef.current;
+        if (stage) {
+          created.resize(stage.clientWidth, stage.clientHeight);
+          created.fit();
+        }
         toolsRef.current = createTools(engine, () => styleRef.current);
         toolsRef.current.select.activate();
         engine.subscribe(() => {
@@ -136,6 +154,7 @@ export function SvgEditor({
             };
           }
           setCount(current.selectedTop.length);
+          setRevision((n) => n + 1);
           setHistory({ redo: current.canRedo, undo: current.canUndo });
         });
         setState("ready");
@@ -192,6 +211,10 @@ export function SvgEditor({
     if (active.selection.length > 0) {
       active.clearSelection();
       active.notify();
+      return;
+    }
+    if (active.path.length > 0) {
+      active.exitTo();
       return;
     }
     close();
@@ -276,122 +299,105 @@ export function SvgEditor({
     const { view } = engine.scope;
     if (event.ctrlKey || event.metaKey) {
       const factor = event.deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP;
-      const at = view.viewToProject(
-        new paper.Point(event.nativeEvent.offsetX, event.nativeEvent.offsetY)
-      );
-      const before = view.zoom;
-      view.zoom = Math.min(Math.max(before * factor, 0.05), 64);
-      view.center = at.add(
-        view.center.subtract(at).multiply(before / view.zoom)
-      );
-    } else {
-      view.center = view.center.add(
-        new paper.Point(event.deltaX, event.deltaY).divide(view.zoom)
-      );
-    }
-  };
-
-  const onDoubleClick = (event: React.MouseEvent<HTMLCanvasElement>) => {
-    const engine = engineRef.current;
-    if (engine && tool === "direct") {
-      togglePointAt(
-        engine,
-        engine.scope.view.viewToProject(
+      engine.zoomAt(
+        view.zoom * factor,
+        view.viewToProject(
           new paper.Point(event.nativeEvent.offsetX, event.nativeEvent.offsetY)
         )
       );
+    } else {
+      engine.panBy(new paper.Point(event.deltaX, event.deltaY));
     }
   };
 
+  // Double-click: with Points, a point turns smooth or corner; with Select,
+  // a group is entered so its own shapes can be picked.
+  const onDoubleClick = (event: React.MouseEvent<HTMLCanvasElement>) => {
+    const engine = engineRef.current;
+    if (!engine) {
+      return;
+    }
+    const at = engine.scope.view.viewToProject(
+      new paper.Point(event.nativeEvent.offsetX, event.nativeEvent.offsetY)
+    );
+    if (tool === "direct") {
+      togglePointAt(engine, at);
+      return;
+    }
+    if (tool === "select") {
+      const hit = engine.scope.project.hitTest(at, {
+        fill: true,
+        stroke: true,
+        tolerance: 4 / engine.scope.view.zoom,
+      });
+      const item = hit ? engine.pickable(hit.item) : null;
+      if (item) {
+        engine.enter(item);
+      }
+    }
+  };
+
+  // The canvas fills the stage, and follows it when the window resizes.
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) {
+      return;
+    }
+    const observer = new ResizeObserver(() => {
+      engineRef.current?.resize(stage.clientWidth, stage.clientHeight);
+    });
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, []);
+
   const engine = engineRef.current;
+  const ready = engine && state === "ready";
   return (
     <div className="svg-editor">
-      <div className="svg-editor__scrim" />
-      <div
-        aria-label="SVG tools"
-        className="svg-editor__bar"
-        role="toolbar"
-        style={{ left: box.left, top: box.top - 48 }}
-      >
-        {TOOLS.map((t) => (
+      <header className="svg-editor__bar">
+        <div aria-label="Tools" className="svg-editor__tools" role="toolbar">
+          {TOOLS.map((t) => (
+            <Button
+              aria-pressed={tool === t.name}
+              key={t.name}
+              onClick={() => chooseTool(t.name)}
+              size="xs"
+              title={t.title}
+              variant={tool === t.name ? "selected" : "ghost"}
+            >
+              {t.label}
+            </Button>
+          ))}
+          <span className="svg-editor__divider" />
           <Button
-            aria-pressed={tool === t.name}
-            key={t.name}
-            onClick={() => chooseTool(t.name)}
+            disabled={!history.undo}
+            onClick={() => engine?.undo()}
             size="xs"
-            title={t.title}
-            variant={tool === t.name ? "selected" : "ghost"}
+            title="Undo (⌘Z)"
+            variant="ghost"
           >
-            {t.label}
+            Undo
           </Button>
-        ))}
-        <span className="svg-editor__divider" />
-        <Button
-          disabled={!history.undo}
-          onClick={() => engine?.undo()}
-          size="xs"
-          title="Undo (⌘Z)"
-          variant="ghost"
-        >
-          Undo
-        </Button>
-        <Button
-          disabled={!history.redo}
-          onClick={() => engine?.redo()}
-          size="xs"
-          title="Redo (⇧⌘Z)"
-          variant="ghost"
-        >
-          Redo
-        </Button>
-        <Button
-          onClick={() => engine?.fit()}
-          size="xs"
-          title="Fit the drawing to the frame"
-          variant="ghost"
-        >
-          Fit
-        </Button>
-      </div>
-
-      <div
-        className="svg-editor__stage"
-        style={{
-          height: box.height,
-          left: box.left,
-          top: box.top,
-          width: box.width,
-        }}
-      >
-        {state === "failed" ? (
-          <p className="svg-editor__message">
-            This SVG couldn't be read, so it can't be edited here.
-          </p>
-        ) : null}
-        <canvas
-          className="svg-editor__canvas"
-          data-tool={tool}
-          height={box.height}
-          onDoubleClick={onDoubleClick}
-          onWheel={onWheel}
-          ref={canvasRef}
-          width={box.width}
-        />
-      </div>
-
-      <aside
-        aria-label="SVG paint and actions"
-        className="svg-editor__side"
-        style={sidePlacement(box)}
-      >
-        {engine && state === "ready" ? (
-          <SvgEditorPanel
-            count={count}
-            engine={engine}
-            onFailed={(message) => toast.error(message)}
-            paint={paint}
-          />
-        ) : null}
+          <Button
+            disabled={!history.redo}
+            onClick={() => engine?.redo()}
+            size="xs"
+            title="Redo (⇧⌘Z)"
+            variant="ghost"
+          >
+            Redo
+          </Button>
+          <span className="svg-editor__divider" />
+          <Button
+            onClick={() => engine?.fit()}
+            size="xs"
+            title="Fit the drawing to the window"
+            variant="ghost"
+          >
+            Fit
+          </Button>
+          <span className="svg-editor__zoom">{Math.round(zoom * 100)}%</span>
+        </div>
         <div className="svg-editor__actions">
           <Button onClick={close} size="sm" variant="ghost">
             Cancel
@@ -404,21 +410,47 @@ export function SvgEditor({
             {saving ? "Saving…" : "Save"}
           </Button>
         </div>
+      </header>
+
+      <aside aria-label="Layers" className="svg-editor__layers">
+        {ready ? <SvgEditorLayers engine={engine} /> : null}
+      </aside>
+
+      <div className="svg-editor__stage" ref={stageRef}>
+        {artboard ? (
+          <div
+            aria-hidden="true"
+            className="svg-editor__artboard"
+            style={artboard}
+          />
+        ) : null}
+        {state === "failed" ? (
+          <p className="svg-editor__message">
+            This SVG couldn't be read, so it can't be edited here.
+          </p>
+        ) : null}
+        <canvas
+          className="svg-editor__canvas"
+          data-tool={tool}
+          onDoubleClick={onDoubleClick}
+          onWheel={onWheel}
+          ref={canvasRef}
+        />
+      </div>
+
+      <aside aria-label="Paint and actions" className="svg-editor__side">
+        {ready ? (
+          <SvgEditorPanel
+            count={count}
+            engine={engine}
+            onFailed={(message) => toast.error(message)}
+            paint={paint}
+          />
+        ) : null}
       </aside>
     </div>
   );
 }
-
-/** Beside the stage on the right, or the left when there's no room. */
-const SIDE_WIDTH = 248;
-const sidePlacement = (box: ReturnType<typeof stageBox>) => {
-  const right = box.left + box.width + 12;
-  const fits = right + SIDE_WIDTH < window.innerWidth - 8;
-  return {
-    left: fits ? right : Math.max(8, box.left - SIDE_WIDTH - 12),
-    top: box.top,
-  };
-};
 
 /** Removes the selected points of the selected paths (the point tool). */
 const deletePoints = (engine: SvgEditorEngine) => {

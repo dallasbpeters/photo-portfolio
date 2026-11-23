@@ -116,6 +116,35 @@ describe("SvgEditorEngine", () => {
   });
 });
 
+describe("SvgEditorEngine, the file's shape", () => {
+  it("loads a file whose size disagrees with its viewBox without stretching", () => {
+    const e =
+      open(`<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 200 100">
+  <rect x="0" y="0" width="200" height="100" fill="#ff0000"/>
+</svg>`);
+    const [rect] = e.root.children;
+    expect(Math.round(rect.bounds.width)).toBe(200);
+    expect(Math.round(rect.bounds.height)).toBe(100);
+    const out = parse(e.toSvg());
+    expect(out.getAttribute("width")).toBe("100");
+    expect(out.getAttribute("viewBox")).toBe("0 0 200 100");
+  });
+
+  it("works inside a group after entering it, and backs out", () => {
+    const e =
+      open(`<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+  <g><rect x="0" y="0" width="10" height="10"/><rect x="20" y="0" width="10" height="10"/></g>
+</svg>`);
+    const [group] = e.root.children;
+    expect(e.enter(group)).toBe(true);
+    e.selectAll();
+    expect(e.selectedTop).toHaveLength(2);
+    e.exitTo(0);
+    e.selectAll();
+    expect(e.selectedTop).toHaveLength(1);
+  });
+});
+
 describe("svgMasks", () => {
   it("round-trips a mask through named groups", () => {
     const grouped = masksToGroups(MASKED);

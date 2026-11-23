@@ -34,6 +34,8 @@ export interface Paint {
 /** A mask's shapes are shown this faded while editing, so the body reads. */
 const MASK_PREVIEW_OPACITY = 0.35;
 const HISTORY_LIMIT = 100;
+/** How much of the window the drawing fills when fitted. */
+const FIT_MARGIN = 0.85;
 const NUMBER = /^-?\d+(\.\d+)?/;
 
 const lengthOf = (value: string | null): number | null => {
@@ -57,6 +59,27 @@ const frameOf = (svg: string): paper.Rectangle => {
   const width = lengthOf(root.getAttribute("width")) ?? 512;
   const height = lengthOf(root.getAttribute("height")) ?? 512;
   return new paper.Rectangle(0, 0, width, height);
+};
+
+/**
+ * The file with its width and height set to its viewBox, so it loads in its
+ * own units. paper.js maps a viewBox onto the width and height and ignores
+ * preserveAspectRatio, so a file whose two disagree came in squashed. The
+ * real width and height go back on save.
+ */
+const inOwnUnits = (svg: string, frame: paper.Rectangle): string => {
+  const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
+  const root = doc.documentElement;
+  if (doc.querySelector("parsererror") || root.localName !== "svg") {
+    return svg;
+  }
+  root.setAttribute("width", `${frame.width}`);
+  root.setAttribute("height", `${frame.height}`);
+  root.setAttribute(
+    "viewBox",
+    `${frame.x} ${frame.y} ${frame.width} ${frame.height}`
+  );
+  return new XMLSerializer().serializeToString(doc);
 };
 
 const isMaskSource = (item: paper.Item) =>
@@ -143,10 +166,13 @@ export class SvgEditorEngine {
     ).documentElement;
     this.originalWidth = root.getAttribute("width");
     this.originalHeight = root.getAttribute("height");
-    const imported = this.scope.project.importSVG(masksToGroups(svg), {
-      expandShapes: true,
-      insert: true,
-    });
+    const imported = this.scope.project.importSVG(
+      inOwnUnits(masksToGroups(svg), this.frame),
+      {
+        expandShapes: true,
+        insert: true,
+      }
+    );
     // paper.js clips an imported file to its frame with a rectangle of its
     // own. It is not part of the drawing (the frame is written back on save),
     // and left in it would be picked, combined and clipped like a shape.
@@ -159,14 +185,59 @@ export class SvgEditorEngine {
   }
 
   /** The SVG in the view, filling the canvas: the item's size on the board. */
+  /** The drawing in the view with a margin round it, as on opening. */
   fit() {
     const { view } = this.scope;
-    const scale = Math.min(
-      view.viewSize.width / this.frame.width,
-      view.viewSize.height / this.frame.height
-    );
+    // Nothing to fit into yet (a stage not laid out): keep the zoom.
+    if (view.viewSize.width <= 0 || view.viewSize.height <= 0) {
+      return;
+    }
+    const scale =
+      Math.min(
+        view.viewSize.width / this.frame.width,
+        view.viewSize.height / this.frame.height
+      ) * FIT_MARGIN;
     view.zoom = scale;
     view.center = this.frame.center;
+    this.viewChanged();
+  }
+
+  /** The canvas changed size (the window did). */
+  resize(width: number, height: number) {
+    if (width <= 0 || height <= 0) {
+      return;
+    }
+    this.scope.view.viewSize = new paper.Size(width, height);
+    this.viewChanged();
+  }
+
+  /** Zoom to `zoom`, keeping the project point `at` under the pointer. */
+  zoomAt(zoom: number, at: paper.Point) {
+    const { view } = this.scope;
+    const before = view.zoom;
+    view.zoom = Math.min(Math.max(zoom, 0.05), 64);
+    view.center = at.add(view.center.subtract(at).multiply(before / view.zoom));
+    this.viewChanged();
+  }
+
+  panBy(delta: paper.Point) {
+    const { view } = this.scope;
+    view.center = view.center.add(delta.divide(view.zoom));
+    this.viewChanged();
+  }
+
+  private readonly viewListeners = new Set<() => void>();
+
+  /** Called when the zoom or the scroll changes, for the artboard frame. */
+  onView(listener: () => void): () => void {
+    this.viewListeners.add(listener);
+    return () => this.viewListeners.delete(listener);
+  }
+
+  private viewChanged() {
+    for (const listener of this.viewListeners) {
+      listener();
+    }
   }
 
   activate() {
@@ -228,18 +299,54 @@ export class SvgEditorEngine {
   private restore(json: string) {
     this.scope.project.clear();
     this.scope.project.importJSON(json);
+    // The groups entered were replaced by copies; start again from the top.
+    this.inside = [];
     this.notify();
   }
 
   // ---- Selection -----------------------------------------------------
 
-  /** The items a click picks: the children of the top-level group. */
-  get root(): paper.Item {
+  /** Groups entered by double-click, outermost first (see enter). */
+  private inside: paper.Item[] = [];
+
+  /** The document's own top: the imported file's group, or the layer. */
+  get documentRoot(): paper.Item {
     const layer = this.scope.project.activeLayer;
     const first = layer.firstChild;
     return first instanceof paper.Group && layer.children.length === 1
       ? first
       : layer;
+  }
+
+  /**
+   * The items a click picks: the children of the group being worked inside,
+   * or of the document's top when none has been entered.
+   */
+  get root(): paper.Item {
+    return this.inside.at(-1) ?? this.documentRoot;
+  }
+
+  /** The groups entered, outermost first, for a breadcrumb. */
+  get path(): paper.Item[] {
+    return [...this.inside];
+  }
+
+  /** Works inside a group: its children become what a click selects. */
+  enter(group: paper.Item) {
+    if (!(group instanceof paper.Group) || group.children.length === 0) {
+      return false;
+    }
+    this.scope.project.deselectAll();
+    this.inside.push(group);
+    this.notify();
+    return true;
+  }
+
+  /** Back out to `depth` groups deep (0 is the document's top). */
+  exitTo(depth = this.inside.length - 1) {
+    this.inside = this.inside.slice(0, Math.max(0, depth));
+    this.scope.project.deselectAll();
+    this.notify();
   }
 
   /**
@@ -250,6 +357,9 @@ export class SvgEditorEngine {
   pickable(hit: paper.Item, deep = false): paper.Item | null {
     if (deep) {
       return isPathLike(hit) ? hit : null;
+    }
+    if (!hit.isDescendant(this.root)) {
+      return null;
     }
     let item: paper.Item | null = hit;
     while (item?.parent && item.parent !== this.root) {
@@ -308,9 +418,16 @@ export class SvgEditorEngine {
     if (!first) {
       return null;
     }
+    // For a group, the first shape in it that is painted: not a clip path,
+    // which has no paint of its own, and not an empty helper shape.
     const shape = isPathLike(first)
       ? first
-      : (first.getItem({ class: paper.PathItem }) as paper.PathItem | null);
+      : (first.getItem({
+          match: (item: paper.Item) =>
+            isPathLike(item) &&
+            !item.clipMask &&
+            Boolean(item.fillColor || item.strokeColor),
+        }) as paper.PathItem | null);
     const source = shape ?? first;
     return {
       fill: colorString(source.fillColor),
