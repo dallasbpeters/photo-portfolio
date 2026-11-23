@@ -80,6 +80,14 @@
   align-items: center;
 }
 
+/* Which search found it sits at the bar's far end. */
+.screening__meta > .screening__found {
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+  margin: 0 0 0 auto;
+}
+
 /* Information about the paper reads first; the actions close the card in
    one row on the text column, wrapping only when they truly do not fit. */
 .screening__paper-actions {

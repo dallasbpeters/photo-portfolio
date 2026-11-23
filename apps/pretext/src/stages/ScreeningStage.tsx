@@ -86,11 +86,8 @@ function PaperRow({
                     .join(" | ")}
             </Text>
             {paper.manual ? null : <Text variant="small">{paper.authors}</Text>}
-            {paper.manual ? null : (
-              <Text className="screening__found" variant="small">
-                Found by: <Badge variant="optional">Query {foundBy}</Badge>
-              </Text>
-            )}
+            {/* One bar across: where it stands and how well it matches,
+                then which search found it, at the far end. */}
             <div className="screening__meta">
               <Tag variant={status} />
               {paper.aiSuggested ? (
@@ -116,6 +113,11 @@ function PaperRow({
                     />
                   </Tooltip>
                 </span>
+              )}
+              {paper.manual ? null : (
+                <Text className="screening__found" variant="small">
+                  Found by: <Badge variant="optional">Query {foundBy}</Badge>
+                </Text>
               )}
             </div>
             <PaperInsight paper={paper} scopeName={scopeName} />
