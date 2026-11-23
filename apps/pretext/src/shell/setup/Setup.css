@@ -3,20 +3,26 @@
  * page. Colour only where it means something: your answers in the primary,
  * the assistant in the surface, answered fields ticked in green.
  */
+/* Laid out like a study: the panel at the page's left edge, at the same
+   width and gutter, and the conversation centred in the rest. */
 .setup {
+  --setup-gutter: var(--shell-gutter, 1.25rem);
+
+  box-sizing: border-box;
   display: grid;
-  grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
-  gap: 2rem;
+  grid-template-columns: clamp(15rem, 22vw, 24rem) minmax(0, 1fr);
+  gap: var(--setup-gutter);
   align-items: start;
-  max-width: 68rem;
-  padding: 2rem;
-  margin-inline: auto;
+  padding: var(--setup-gutter);
 }
 
 .setup__main {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   gap: 1rem;
+  justify-self: center;
+  width: 100%;
+  max-width: 46rem;
   height: calc(100dvh - 9rem);
 }
 
@@ -277,7 +283,6 @@
 @media (max-width: 48rem) {
   .setup {
     grid-template-columns: minmax(0, 1fr);
-    padding: 1rem;
   }
 
   .setup__sheet {
