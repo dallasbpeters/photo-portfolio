@@ -293,7 +293,7 @@ export function ResultDetail({
             {finding && f.id === selectedFindingId ? (
               // The selected finding in full, in its own card: badges, text
               // and rationale belong to it, not to the result below.
-              <FindingBody finding={finding} />
+              <FindingBody finding={finding} showDecision={false} />
             ) : (
               <Text>{f.text}</Text>
             )}

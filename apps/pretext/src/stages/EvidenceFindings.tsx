@@ -349,19 +349,31 @@ function ScannableParagraph({
  * groups on one rhythm — 8px inside a group, 24px between them — so the
  * spacing says what belongs together.
  */
-export function FindingBody({ finding }: { finding: Finding }) {
+export function FindingBody({
+  finding,
+  showDecision = true,
+}: {
+  finding: Finding;
+  /**
+   * Approved and Key, as badges. Off where the card already shows the
+   * finding's status and its Key control, so neither is said twice.
+   */
+  showDecision?: boolean;
+}) {
   const paragraphs = finding.text.split("\n\n");
   return (
     <div className="finding-body">
       <div className="finding-body__meta">
         <div className="evidence-badges">
-          <Badge variant="success">Approved</Badge>
+          {showDecision ? <Badge variant="success">Approved</Badge> : null}
           {finding.ai === true && (
             <Badge aria-label="AI generated" variant="ai" />
           )}
-          <Badge icon={StarIcon} variant="info">
-            Key
-          </Badge>
+          {showDecision ? (
+            <Badge icon={StarIcon} variant="info">
+              Key
+            </Badge>
+          ) : null}
           {finding.ai === true && (
             <Badge icon={AiSparklesIcon} variant="optional">
               Descriptive
