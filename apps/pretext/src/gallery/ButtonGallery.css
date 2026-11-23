@@ -28,8 +28,9 @@
   padding: 12px;
 }
 
+/* A dark ground in both themes: the kit's own ink, not the page's. */
 .button-gallery__cell--dark {
-  background: var(--color-ink);
+  background: var(--kit-ink, var(--color-ink));
   border-radius: 8px;
 }
 
@@ -39,5 +40,5 @@
 }
 
 .button-gallery__cell--dark .button-gallery__label {
-  color: var(--color-background);
+  color: var(--kit-background, var(--color-background));
 }

@@ -114,6 +114,17 @@
   --select-color: var(--color-ink);
 }
 
+/* A link made for a dark ground stays light: the page colour it used goes
+   dark with the page. */
+:root[data-theme="dark"] .link--on-dark {
+  --link-color: var(--kit-background);
+}
+
+/* Mark Reviewed writes in a fixed dark green, gone on the dark page. */
+:root[data-theme="dark"] .tag--mark-reviewed {
+  --tag-color: var(--color-green);
+}
+
 /*
  * Edges the kit draws in a fixed light grey: on the dark page they glare,
  * so they take the page's own border colour.
