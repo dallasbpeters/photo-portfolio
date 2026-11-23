@@ -1,0 +1,33 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npx -y pnpm@11.28.7 config set //npm.hugeicons.com/:_authToken \"$HUGEICONS_TOKEN\" && npx -y pnpm@11.28.7 config set //npm.pkg.github.com/:_authToken \"$GITHUB_PACKAGES_TOKEN\" && npx -y pnpm@11.28.7 install --frozen-lockfile",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ../../src/lib/oklch.ts",
+  "rewrites": [
+    {
+      "source": "/api/auth/:path*",
+      "destination": "/api/auth/[...path]"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'self' https://dallaspeters.com https://*.dallaspeters.com https://addisonsphotos.com https://*.addisonsphotos.com https://cyansphotos.com https://*.cyansphotos.com http://localhost:* http://127.0.0.1:*"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    }
+  ]
+}

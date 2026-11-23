@@ -17,7 +17,11 @@ In the local dev server, saving `public/brand/pretext-kit.css` or a component st
 
 ## Deploy
 
-Run `sh deploy.sh` here with the Vercel CLI signed into the Dallas team. The script builds locally and deploys the frontend and auth function to the separate `pretext-review-app` project. The inspector loads on activation. Component source lookup is available on the local Vite dev server.
+Pushing to `main` deploys Pretext. The Vercel project `pretext-review-app` is linked to GitHub with `apps/pretext` as its Root Directory, and `vercel.json` here holds the install and build. A push that changes nothing under `apps/pretext` is skipped.
+
+The install needs two tokens on the Vercel project: `HUGEICONS_TOKEN` for the icon registry and `GITHUB_PACKAGES_TOKEN`, a GitHub token that can read packages, for `@rolemodel/dev-overlay`.
+
+To deploy the working tree without pushing, run `sh deploy.sh` with the Vercel CLI signed into the Dallas team.
 
 ## Reviewer accounts
 
