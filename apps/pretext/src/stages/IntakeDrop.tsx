@@ -1,6 +1,7 @@
 import Cancel01Icon from "@hugeicons-pro/core-stroke-sharp/Cancel01Icon";
+import File01Icon from "@hugeicons-pro/core-stroke-sharp/File01Icon";
 import FolderCloudIcon from "@hugeicons-pro/core-stroke-sharp/FolderCloudIcon";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Button } from "../kit/Button";
 import { Card } from "../kit/Card";
 import { Label } from "../kit/Label";
@@ -51,10 +52,13 @@ const TYPES = fileSections.map(({ id, title }) => ({
 }));
 
 export function IntakeDrop({
+  actions,
   framed = true,
   onAdd,
   prompt = "Click to upload or drag and drop",
 }: {
+  /** More actions for the same row, before Clear and Add (Skip, Done). */
+  actions?: ReactNode;
   /** In its own card; off when it sits inside a guided step. */
   framed?: boolean;
   onAdd: (files: Sorted[]) => void;
@@ -99,6 +103,9 @@ export function IntakeDrop({
           <ul className="intake__files">
             {pending.map((p) => (
               <li className="intake__file" key={p.id}>
+                <span aria-hidden="true" className="intake__file-icon">
+                  <Glyph icon={File01Icon} />
+                </span>
                 <span className="intake__file-text">
                   <strong className="intake__file-name">{p.file.name}</strong>
                   <small className="intake__file-detail">
@@ -142,6 +149,7 @@ export function IntakeDrop({
         >
           Import from SharePoint
         </Button>
+        {actions}
         {count ? (
           <>
             <Button onClick={() => setPending([])} variant="no-border-text">

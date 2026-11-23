@@ -1,6 +1,6 @@
 import InformationCircleIcon from "@hugeicons-pro/core-stroke-sharp/InformationCircleIcon";
 import Tick02Icon from "@hugeicons-pro/core-stroke-sharp/Tick02Icon";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Button } from "../kit/Button";
 import { Textarea } from "../kit/Textarea";
 import { Tooltip } from "../kit/Tooltip";
@@ -104,10 +104,13 @@ function Info({ text }: { text: string }) {
 }
 
 function NotesStep({
+  actions,
   onDone,
   state,
   update,
 }: {
+  /** Skip or Done, in the same row as Save. */
+  actions: ReactNode;
   onDone: () => void;
   state: StudyState;
   update: UpdateStudy;
@@ -123,6 +126,7 @@ function NotesStep({
         value={draft}
       />
       <div className="guide__actions">
+        {actions}
         <Button
           disabled={!draft.trim()}
           onClick={() => {
@@ -168,6 +172,23 @@ export function IngestionGuide({
     }));
     setEditing(step.id);
   };
+
+  // Done (when changing a step) and Skip (for an optional one): in the
+  // step's own row of actions, beside Clear and Add, not a row of their own.
+  const stepActions = (step: GuideStep) => (
+    <>
+      {editing ? (
+        <Button onClick={() => setEditing(null)} variant="no-border-text">
+          Done
+        </Button>
+      ) : null}
+      {step.optional && !editing ? (
+        <Button onClick={() => skip(step)} variant="no-border-text">
+          Skip for now
+        </Button>
+      ) : null}
+    </>
+  );
 
   return (
     <section aria-label="Set up the study" className="guide">
@@ -225,6 +246,7 @@ export function IngestionGuide({
                 <p className="guide__lead">{step.lead}</p>
                 {step.categories ? (
                   <IntakeDrop
+                    actions={stepActions(step)}
                     framed={false}
                     onAdd={(sorted) => {
                       onAdd(sorted);
@@ -234,26 +256,12 @@ export function IngestionGuide({
                   />
                 ) : (
                   <NotesStep
+                    actions={stepActions(step)}
                     onDone={() => setEditing(null)}
                     state={state}
                     update={update}
                   />
                 )}
-                <div className="guide__actions">
-                  {editing ? (
-                    <Button
-                      onClick={() => setEditing(null)}
-                      variant="no-border-text"
-                    >
-                      Done
-                    </Button>
-                  ) : null}
-                  {step.optional && !editing ? (
-                    <Button onClick={() => skip(step)} variant="no-border-text">
-                      Skip for now
-                    </Button>
-                  ) : null}
-                </div>
               </div>
             </li>
           );
