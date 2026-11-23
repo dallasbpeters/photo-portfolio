@@ -17,6 +17,7 @@ import { handleCors } from "../_lib/cors.js";
 import { readCopyRequest, writeCopy } from "../_lib/creativeCopy.js";
 import { brandImage, readImageRequest } from "../_lib/creativeImage.js";
 import { getSql } from "../_lib/db.js";
+import { DOCS_FEED_HEADER, hasDocsFeedKey } from "../_lib/docsFeedKey.js";
 import { isFalConfigured } from "../_lib/fal.js";
 import {
   adobeKitFamilies,
@@ -76,9 +77,14 @@ async function handleGet(
   req: VercelRequest,
   res: VercelResponse
 ) {
-  // The docs site's component pages: public by design (see _lib/componentDocs.ts).
+  // The docs site's component pages. Client work under NDA, so only a
+  // signed-in owner or a reader with the feed key gets it, and nothing caches
+  // it where another visitor could be served the copy.
   if (req.query.docs === "components") {
-    res.setHeader("Cache-Control", "public, s-maxage=300");
+    if (!(user || hasDocsFeedKey(req.headers[DOCS_FEED_HEADER]))) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+    res.setHeader("Cache-Control", "private, no-store");
     return res.status(200).json({ kits: await componentDocs(sql) });
   }
   if (!user) {

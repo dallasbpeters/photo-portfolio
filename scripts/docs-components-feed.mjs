@@ -5,8 +5,10 @@ import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "..");
 const origin = process.env.DOCS_FEED_ORIGIN ?? "https://www.dallaspeters.com";
+// The feed is not public: it carries client work under NDA.
 const response = await fetch(
-  `${origin}/api/brand-kits?docs=components&build=${Date.now()}`
+  `${origin}/api/brand-kits?docs=components&build=${Date.now()}`,
+  { headers: { "x-docs-feed-key": process.env.DOCS_FEED_KEY ?? "" } }
 );
 if (!response.ok) {
   throw new Error(`Component feed returned ${response.status}`);

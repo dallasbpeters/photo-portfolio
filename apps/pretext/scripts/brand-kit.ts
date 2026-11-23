@@ -331,7 +331,11 @@ export function brandStyles(sources: string[], fonts: string[]) {
 
 /** The Pretex[t] kit as the app's stylesheet, built from the live feed. */
 export async function liveStyles() {
-  const response = await fetch(feed, { signal: AbortSignal.timeout(5000) });
+  // The feed is not public (it carries the kit under NDA): send its key.
+  const response = await fetch(feed, {
+    headers: { "x-docs-feed-key": process.env.DOCS_FEED_KEY ?? "" },
+    signal: AbortSignal.timeout(5000),
+  });
   if (!response.ok) {
     throw new Error(`Brand kit returned HTTP ${response.status}`);
   }

@@ -307,7 +307,10 @@ const readFeed = async () => {
   // The public endpoint is CDN-cached for visitors. Each scheduled build must
   // read the latest kit, including a change saved just before this run.
   const url = `${ORIGIN}/api/brand-kits?docs=components&build=${Date.now()}`;
-  const res = await fetch(url);
+  // The feed is not public: it carries client work under NDA.
+  const res = await fetch(url, {
+    headers: { "x-docs-feed-key": process.env.DOCS_FEED_KEY ?? "" },
+  });
   if (!res.ok) {
     throw new Error(`${url} answered ${res.status}`);
   }

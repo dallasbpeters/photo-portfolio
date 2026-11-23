@@ -125,9 +125,10 @@ function WorkspaceContent({
 
   const isKit = area === "kit";
   const entryPage = ENTRY_AREAS.includes(area) ? `/${area}` : null;
-  const isEntry = !(signed || isKit) || entryPage;
+  // The kit shows Pretext's components, which are under NDA: signed in only.
+  const isEntry = !signed || entryPage;
 
-  if (isPending && !(entryPage || isKit)) {
+  if (isPending && !entryPage) {
     return (
       <main aria-busy="true" className="shell-page">
         <Skeleton height={32} width="40%" />

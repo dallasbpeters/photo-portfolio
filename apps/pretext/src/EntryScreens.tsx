@@ -4,7 +4,6 @@ import { authClient } from "./auth";
 import { Button } from "./kit/Button";
 import { Card } from "./kit/Card";
 import { Input } from "./kit/Input";
-import { Link } from "./kit/Link";
 import { LoginCard, type LoginCredentials } from "./kit/LoginCard";
 import { Text } from "./kit/Text";
 import { go } from "./navigation";
@@ -235,10 +234,6 @@ export function Login({ page, enter }: { page: string; enter: () => void }) {
       <section aria-label="Account" className="entry-screen__panel">
         {panel}
       </section>
-      <Text className="entry-screen__footer" variant="small">
-        Browsing the components?{" "}
-        <Link href="#/kit">Open the component kit</Link>
-      </Text>
     </main>
   );
 }

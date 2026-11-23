@@ -2,7 +2,8 @@ name: Docs components
 
 # Rebuilds the docs site's Components tab from the brand kits, so a kit's
 # component styles show up in the docs without anyone running a script.
-# Reads the public feed on www.dallaspeters.com (/api/brand-kits?docs=components)
+# Reads the feed on www.dallaspeters.com (/api/brand-kits?docs=components),
+# which needs the DOCS_FEED_KEY secret, then
 # scans each component for accessibility (axe-core in Chromium), and commits
 # only when a page changed; Mintlify deploys from that commit.
 on:
@@ -26,6 +27,8 @@ jobs:
       - name: Check for component changes
         id: changes
         run: node scripts/docs-components-feed.mjs
+        env:
+          DOCS_FEED_KEY: ${{ secrets.DOCS_FEED_KEY }}
 
       - uses: pnpm/action-setup@v6
         if: steps.changes.outputs.changed == 'true'
