@@ -13,6 +13,7 @@ import {
   parseFontRef,
 } from "../../config/fontRef.js";
 import { jsxToHtml } from "../../config/jsxToHtml.js";
+import { darkGroundFor } from "../../config/previewGround.js";
 import type { ReviewConceptElement } from "../../config/reviewConcept.js";
 import { ICON_COMPONENTS } from "../../src/cms/iconMap.js";
 import { loadKits } from "./brandKitStore.js";
@@ -121,8 +122,11 @@ export const componentDocs = async (
                   )
               )
             : undefined;
+        // A clear style with light text is drawn on the kit's darkest
+        // colour, so the preview shows it and the scan measures it there.
         const previewBackground =
-          navbar && styleSample(navbar, kit.resolvedDoc).background;
+          (navbar && styleSample(navbar, kit.resolvedDoc).background) ||
+          darkGroundFor(sample, kit.resolvedDoc.palette);
         return {
           ...(previewBackground ? { previewBackground } : {}),
           html: jsxToHtml(source.preview),
