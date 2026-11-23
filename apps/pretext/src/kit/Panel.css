@@ -308,13 +308,13 @@
   /* Keep content clear of the half of the button that sits over the panel. */
   .panel[data-toggle-side="right"]:has(.panel__toggle[data-panel-open])
     .panel__surface {
-    --panel-header-padding: 24px 24px 12px 12px;
+    --panel-header-padding: 24px 32px 12px 12px;
     padding-inline-end: 0rem;
   }
 
   .panel[data-toggle-side="left"]:has(.panel__toggle[data-panel-open])
     .panel__surface {
-    --panel-header-padding: 24px 12px 12px 24px;
+    --panel-header-padding: 24px 12px 12px 32px;
     padding-inline-start: 0rem;
   }
 }
