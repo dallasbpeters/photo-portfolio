@@ -11,4 +11,3 @@
 electron/
 electron-builder.yml
 client_secret_*.json
-apps/pretext/
