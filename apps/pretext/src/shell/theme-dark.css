@@ -55,12 +55,16 @@
   --button-icon-color: oklch(17% 0.008 265);
 }
 
-:root[data-theme="dark"] .badge--warning {
-  --badge-color: var(--color-warning);
-}
-
+/*
+ * Badges are filled, and on the dark page the fills get lighter, so a badge
+ * whose words were the page's ink went light-on-light. Every bright fill
+ * takes the dark page colour for its words and icon instead.
+ */
+:root[data-theme="dark"] .badge--ai,
+:root[data-theme="dark"] .badge--warning,
 :root[data-theme="dark"] .badge--info:not(.app-header__project-type) {
-  --badge-color: var(--color-info);
+  --badge-color: var(--color-background);
+  --badge-icon-color: var(--color-background);
 }
 
 :root[data-theme="dark"] .link {
@@ -84,6 +88,51 @@
 :root[data-theme="dark"] .panel__progress-label,
 :root[data-theme="dark"] .panel__progress-value {
   color: var(--color-muted-ink);
+}
+
+/*
+ * Fields: the kit draws inputs, text areas and selects on a fixed white with
+ * a fixed grey edge. On the dark page they take the field ground and the
+ * page's own edges, so the light ink written in them can be read.
+ */
+:root[data-theme="dark"] .input,
+:root[data-theme="dark"] .textarea,
+:root[data-theme="dark"] .select,
+:root[data-theme="dark"] .select__list {
+  --input-background: var(--color-field);
+  --input-hover-background: var(--color-surface);
+  --input-hover-border-color: var(--color-muted-ink);
+  --input-border: 1px solid var(--color-border);
+  --input-icon-color: var(--color-muted-ink);
+  --input-color: var(--color-ink);
+  --textarea-background: var(--color-field);
+  --textarea-border: 1px solid var(--color-border);
+  --textarea-color: var(--color-ink);
+  --select-background: var(--color-field);
+  --select-hover-background: var(--color-surface);
+  --select-border: 1px solid var(--color-border);
+  --select-color: var(--color-ink);
+}
+
+/*
+ * Edges the kit draws in a fixed light grey: on the dark page they glare,
+ * so they take the page's own border colour.
+ */
+:root[data-theme="dark"] .button-group {
+  --button-group-border: 1px solid var(--color-border);
+}
+
+:root[data-theme="dark"] .button--ghost {
+  --button-border: 1px solid var(--color-border);
+}
+
+:root[data-theme="dark"] .panel {
+  --panel-border: 1px solid var(--color-border);
+  --panel-workspace-panel-border: 1px solid var(--color-border);
+}
+
+:root[data-theme="dark"] .upload {
+  --upload-border: 1px solid var(--color-border);
 }
 
 /* The top bar is dark in both themes. It is drawn from the light theme's
