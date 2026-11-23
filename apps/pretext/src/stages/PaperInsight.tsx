@@ -1,4 +1,3 @@
-import { Card } from "../kit/Card";
 import { Text } from "../kit/Text";
 import type { Paper } from "./studyData";
 import "./PaperInsight.css";
@@ -61,27 +60,26 @@ export function PaperInsight({
           Extracted {when}
         </Text>
       </figure>
-      <Card
-        className="paper-insight__note"
-        title="Why this was recommended"
-        variant="border-left-primary"
-      >
-        {why}
+      {/* A note, not a box: a label and its text, no bar down the side. */}
+      <section className="paper-insight__note">
+        <Text className="paper-insight__label" variant="label">
+          Why this was recommended
+        </Text>
+        <p className="paper-insight__text">{why}</p>
         <Text className="paper-insight__when" variant="small">
           Generated {when}
         </Text>
-      </Card>
+      </section>
       {caution ? (
-        <Card
-          className="paper-insight__note"
-          title="Caution"
-          variant="border-left-warning"
-        >
-          {caution}
+        <section className="paper-insight__note" data-tone="caution">
+          <Text className="paper-insight__label" variant="label">
+            Caution
+          </Text>
+          <p className="paper-insight__text">{caution}</p>
           <Text className="paper-insight__when" variant="small">
             Generated {when}
           </Text>
-        </Card>
+        </section>
       ) : null}
     </div>
   );

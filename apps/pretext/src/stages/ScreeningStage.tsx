@@ -119,10 +119,21 @@ function PaperRow({
               )}
             </div>
             <PaperInsight paper={paper} scopeName={scopeName} />
-            {open ? (
-              <Text className="screening__abstract" variant="body-serif">
-                {paper.abstract}
-              </Text>
+            {/* Kept in the page and opened by height, so it slides open;
+                inert while shut, so it isn't reached or read. */}
+            {paper.abstract ? (
+              <div
+                className="screening__abstract-wrap"
+                data-open={open ? "" : undefined}
+                id={`abstract-${paper.id}`}
+                inert={!open}
+              >
+                <div className="screening__abstract-inner">
+                  <Text className="screening__abstract" variant="body-serif">
+                    {paper.abstract}
+                  </Text>
+                </div>
+              </div>
             ) : null}
             <div className="screening__paper-actions">
               {status === "needs-full-text" ? (
@@ -141,6 +152,7 @@ function PaperRow({
               ) : null}
               {paper.abstract ? (
                 <Button
+                  aria-controls={`abstract-${paper.id}`}
                   aria-expanded={open}
                   leadingIcon={<Glyph icon={ViewIcon} />}
                   onClick={() => setOpen(!open)}

@@ -29,11 +29,20 @@
   --text-line-height: 1.5rem;
 }
 
-.screening .paper-insight .paper-insight__note {
-  --card-body-size: 1rem;
-  --card-line-height: 1.5rem;
-
+.paper-insight__note {
+  display: grid;
   gap: 0.25rem;
+}
+
+.paper-insight__text {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+/* A caution is said in the warning colour, on its label, not a bar. */
+.paper-insight__note[data-tone="caution"] .paper-insight__label {
+  color: var(--color-warning, var(--color-error));
 }
 
 .paper-insight__when {
