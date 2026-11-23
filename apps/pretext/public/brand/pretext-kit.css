@@ -1,4 +1,4 @@
-/* Brand kit revision: 5be12dbbdb368d6cf0e03d54ec5df59a5d54bea635123cdd52225417d4c4b6e9 */
+/* Brand kit revision: 7950f2aecee31d95f40bc5129699e9bfed5be34d66c748c958b5873ceec34ce6 */
 /* Generated from the Pretex[t] brand kit. */
 @import url("https://fonts.googleapis.com/css?family=Geist:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 @import url("https://api.fontshare.com/v2/css?f[]=general-sans%40100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900&display=swap");
@@ -264,13 +264,13 @@
   --button-group-font-weight: 500;
   --button-group-line-height: 1.25;
   --button-group-padding: 0 0;
-  --button-group-radius: 6px;
+  --button-group-radius: 8px;
   --button-group-border: 1px solid var(--color-border);
   --button-group-border-top-width: 1px;
   --button-group-border-left-width: 1px;
   --button-group-border-right-width: 1px;
   --button-group-border-bottom-width: 1px;
-  --button-group-shadow: none;
+  --button-group-shadow: 0 0 0 3px color-mix(in oklch, oklch(0% 0 0) 7%, transparent);
   --button-group-focus-ring-color: currentColor;
   --button-group-focus-ring-width: 2px;
 }

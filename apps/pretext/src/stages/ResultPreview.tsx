@@ -136,28 +136,27 @@ export function ResultPreview({ row }: { row: ResultRow }) {
   const table = previewInfo(row);
   if (table) {
     return (
-      <Card title={row.label}>
-        <div className="results-stack">
-          <div className="results-table-scroll">
-            <Table
-              caption={row.title}
-              columns={table.headers.map((header, i) => ({
-                cell: (line: string[]) => line[i],
-                header,
-                key: header,
-              }))}
-              getRowKey={(line) => line[0]}
-              rows={table.rows}
-            />
-          </div>
-          <Text variant="label">Footnotes</Text>
-          <ol>
-            {table.notes.map((note) => (
-              <li key={note}>{note}</li>
-            ))}
-          </ol>
+      // The table draws its own frame; a card round it would be a second.
+      <div className="results-stack">
+        <div className="results-table-scroll">
+          <Table
+            caption={row.title}
+            columns={table.headers.map((header, i) => ({
+              cell: (line: string[]) => line[i],
+              header,
+              key: header,
+            }))}
+            getRowKey={(line) => line[0]}
+            rows={table.rows}
+          />
         </div>
-      </Card>
+        <Text variant="label">Footnotes</Text>
+        <ol>
+          {table.notes.map((note) => (
+            <li key={note}>{note}</li>
+          ))}
+        </ol>
+      </div>
     );
   }
   if (row.kind === "table") {
