@@ -38,6 +38,7 @@
   }
 
   .study__side--right[data-open="false"] .study-panel {
+    --panel-header-padding: 24px 12px 12px 24px;
     justify-content: flex-end;
   }
 
