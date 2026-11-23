@@ -11,7 +11,7 @@
   --color-ink: oklch(10.0082% 0.01201 144.613);
   --color-surface: oklch(98.5842% 0.004548 78.298);
   --color-border: oklch(90.0459% 0.004603 78.297);
-  --color-field: oklch(99.5567% 0.005749 84.566);
+  --color-field: oklch(100% 0 0);
   --color-mint: oklch(66.1062% 0.126201 173.617);
   --color-success: oklch(63.1793% 0.140802 160.945);
   --color-error: oklch(46.096% 0.185013 19.602);
@@ -97,7 +97,7 @@
   --button-focus-ring-width: 2px;
 }
 :root .button--ghost {
-  --button-background: var(--color-surface);
+  --button-background: var(--color-field);
   --button-color: var(--color-ink);
   --button-font-family: var(--font-f1dkruyp);
   --button-font-size: 13px;
@@ -110,7 +110,7 @@
   --button-border-left-width: 1px;
   --button-border-right-width: 1px;
   --button-border-bottom-width: 1px;
-  --button-shadow: 0 0 0 3px color-mix(in oklch, oklch(0% 0 0) 7%, transparent);
+  --button-shadow: 0 0 0 3px color-mix(in oklch, oklch(0% 0 0) 4%, transparent);
   --button-icon-color: var(--color-ink);
   --button-icon-size: 17px;
   --button-hover-background: var(--color-field);

@@ -110,6 +110,7 @@
 
 .accordion__panel {
   height: var(--accordion-panel-height);
+  margin-block-start: 0.5rem;
   overflow: clip;
   transition: height 220ms ease;
 }

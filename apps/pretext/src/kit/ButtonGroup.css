@@ -178,5 +178,5 @@
    stage's alone). aria-pressed carries the same to a screen reader. */
 .button-group__item[aria-pressed="true"] {
   font-weight: 600;
-  background: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  background: color-mix(in srgb, var(--color-muted) 8%, transparent);
 }
