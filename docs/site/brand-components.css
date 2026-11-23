@@ -885,7 +885,7 @@
 .bk-pretex-t {
 .badge-ai {
   --badge-ai-background: var(--kit-hz1nhj, #00ab8c);
-  --badge-ai-color: var(--kit-field, #f2f0ec);
+  --badge-ai-color: var(--kit-18u0jwu, #020402);
   --badge-ai-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --badge-ai-font-size: 11px;
   --badge-ai-font-weight: 600;
@@ -898,7 +898,7 @@
   --badge-ai-border-right-width: 0px;
   --badge-ai-border-bottom-width: 0px;
   --badge-ai-shadow: none;
-  --badge-ai-icon-color: var(--kit-field, #f2f0ec);
+  --badge-ai-icon-color: var(--kit-18u0jwu, #020402);
   --badge-ai-icon-size: 13px;
   --badge-ai-focus-ring-color: currentColor;
   --badge-ai-focus-ring-width: 2px;
@@ -926,7 +926,7 @@
 .bk-pretex-t {
 .badge-warning {
   --badge-warning-background: var(--kit-1krkxs8, #d95f1f);
-  --badge-warning-color: var(--kit-field, #f2f0ec);
+  --badge-warning-color: var(--kit-18u0jwu, #020402);
   --badge-warning-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --badge-warning-font-size: 11px;
   --badge-warning-font-weight: 600;
@@ -939,7 +939,7 @@
   --badge-warning-border-right-width: 0px;
   --badge-warning-border-bottom-width: 0px;
   --badge-warning-shadow: none;
-  --badge-warning-icon-color: var(--kit-field, #f2f0ec);
+  --badge-warning-icon-color: var(--kit-18u0jwu, #020402);
   --badge-warning-icon-size: 13px;
   --badge-warning-focus-ring-color: currentColor;
   --badge-warning-focus-ring-width: 2px;
@@ -1690,7 +1690,7 @@
 .bk-pretex-t {
 .card-disabled {
   --card-disabled-background: #ffffff00;
-  --card-disabled-color: #3a3f39d4;
+  --card-disabled-color: var(--kit-l6h2ze, #2c312b);
   --card-disabled-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
   --card-disabled-font-size: 14px;
   --card-disabled-font-weight: 500;
@@ -5675,7 +5675,7 @@
 .bk-viaskai {
 .badge-ai {
   --badge-ai-background: var(--kit-hz1nhj, #00ab8c);
-  --badge-ai-color: var(--kit-field, #f2f0ec);
+  --badge-ai-color: var(--kit-18u0jwu, #020402);
   --badge-ai-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
   --badge-ai-font-size: 11px;
   --badge-ai-font-weight: 600;
@@ -5688,7 +5688,7 @@
   --badge-ai-border-right-width: 0px;
   --badge-ai-border-bottom-width: 0px;
   --badge-ai-shadow: none;
-  --badge-ai-icon-color: var(--kit-field, #f2f0ec);
+  --badge-ai-icon-color: var(--kit-18u0jwu, #020402);
   --badge-ai-icon-size: 13px;
   --badge-ai-focus-ring-color: currentColor;
   --badge-ai-focus-ring-width: 2px;
@@ -5716,7 +5716,7 @@
 .bk-viaskai {
 .badge-warning {
   --badge-warning-background: var(--kit-1krkxs8, #d95f1f);
-  --badge-warning-color: var(--kit-field, #f2f0ec);
+  --badge-warning-color: var(--kit-18u0jwu, #020402);
   --badge-warning-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
   --badge-warning-font-size: 11px;
   --badge-warning-font-weight: 600;
@@ -5729,7 +5729,7 @@
   --badge-warning-border-right-width: 0px;
   --badge-warning-border-bottom-width: 0px;
   --badge-warning-shadow: none;
-  --badge-warning-icon-color: var(--kit-field, #f2f0ec);
+  --badge-warning-icon-color: var(--kit-18u0jwu, #020402);
   --badge-warning-icon-size: 13px;
   --badge-warning-focus-ring-color: currentColor;
   --badge-warning-focus-ring-width: 2px;
@@ -6480,7 +6480,7 @@
 .bk-viaskai {
 .card-disabled {
   --card-disabled-background: #ffffff00;
-  --card-disabled-color: #3a3f39d4;
+  --card-disabled-color: var(--kit-l6h2ze, #2c312b);
   --card-disabled-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
   --card-disabled-font-size: 14px;
   --card-disabled-font-weight: 500;
