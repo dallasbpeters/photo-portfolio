@@ -205,3 +205,57 @@ describe("Shapes curves and depth", () => {
     expect(last?.t === "path" ? last.fill : "").toMatch(CLEAR);
   });
 });
+
+describe("Shapes instances", () => {
+  const paths = (more: Record<string, unknown>) =>
+    shapesOf(values(shapesTool, { count: 10, twist: 0, ...more }), ctx);
+  const lines = (more: Record<string, unknown>) =>
+    paths(more).filter((p) => p.t === "path" && p.stroke && !p.m);
+  const segments = (more: Record<string, unknown>) =>
+    lines(more).reduce(
+      (n, p) => n + (p.t === "path" ? (p.d.match(/M/g) ?? []).length : 0),
+      0
+    );
+
+  it("connects the copies in a chain, a loop, to the centre and as a web", () => {
+    expect(segments({ connect: "chain" })).toBe(9);
+    expect(segments({ connect: "loop" })).toBe(10);
+    expect(segments({ connect: "centre" })).toBe(10);
+    expect(segments({ connect: "web", skip: 3 })).toBe(10);
+    expect(lines({ connect: "none" })).toHaveLength(0);
+  });
+
+  it("draws the lines behind the shapes unless asked otherwise", () => {
+    const behind = paths({ connect: "chain" });
+    expect(behind[0]?.t === "path" && behind[0].m).toBeFalsy();
+    const last = paths({ connect: "chain", connectFront: true }).at(-1);
+    expect(last?.t === "path" && last.m).toBeFalsy();
+  });
+
+  it("repeats the set round the centre, and mirrors it", () => {
+    const shapes = (more: Record<string, unknown>) =>
+      paths(more).filter((p) => p.t === "path" && p.m).length;
+    expect(shapes({ symmetry: 4 })).toBe(40);
+    expect(shapes({ mirror: true, symmetry: 3 })).toBe(60);
+  });
+
+  it("turns each copy toward the centre", () => {
+    const ring = paths({ face: "centre", path: "ring", rotation: 0 });
+    for (const p of ring) {
+      if (p.t !== "path" || !p.m) {
+        continue;
+      }
+      const [a = 1, b = 0, , , x = 0, y = 0] = p.m;
+      const facing = Math.atan2(b, a);
+      const toCentre = Math.atan2(ctx.height / 2 - y, ctx.width / 2 - x);
+      expect(Math.cos(facing - toCentre)).toBeCloseTo(1, 3);
+    }
+  });
+
+  it("mirrors every other copy", () => {
+    const flips = paths({ alternate: "mirror", rotation: 0 })
+      .filter((p) => p.t === "path" && p.m)
+      .map((p) => (p.t === "path" && p.m ? Math.sign(p.m[0] ?? 1) : 0));
+    expect(flips.slice(0, 4)).toEqual([1, -1, 1, -1]);
+  });
+});

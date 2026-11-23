@@ -2,7 +2,7 @@ import { pick, rng } from "../rng";
 import type { ImageTool, RenderContext, StudioValues } from "../types";
 import { numOr } from "./cellField";
 import { faded } from "./mosaicFeather";
-import { groundOf } from "./patternCommon";
+import { groundOf, pt } from "./patternCommon";
 import { drawPrims, type Prim, primsDoc } from "./prims";
 import { SHAPES_BG, SHAPES_LOOKS, SHAPES_PARAMS } from "./shapesParams";
 
@@ -167,11 +167,40 @@ const colourOf = (
 interface Copy {
   angle: number;
   colour: string;
+  /** Mirrored across its own upright: every other copy, by choice. */
+  flip: boolean;
   opacity: number;
   size: number;
   x: number;
   y: number;
 }
+
+/** Which way a copy faces, on top of its rotation and turn. */
+const FACING: Record<
+  string,
+  (o: {
+    along: number;
+    rand: () => number;
+    x: number;
+    y: number;
+    cx: number;
+    cy: number;
+  }) => number
+> = {
+  along: ({ along }) => along,
+  away: ({ cx, cy, x, y }) => Math.atan2(y - cy, x - cx),
+  centre: ({ cx, cy, x, y }) => Math.atan2(cy - y, cx - x),
+  none: () => 0,
+  random: ({ rand }) => rand() * TAU,
+};
+
+/** The facing chosen, reading the older "Face along the path" setting too. */
+const facingOf = (v: StudioValues) => {
+  if (typeof v.face === "string" && v.face in FACING) {
+    return v.face;
+  }
+  return v.follow === true ? "along" : "none";
+};
 
 /** Where each copy goes, how it's turned, sized and coloured. */
 const copiesOf = (v: StudioValues, ctx: RenderContext): Copy[] => {
@@ -195,14 +224,22 @@ const copiesOf = (v: StudioValues, ctx: RenderContext): Copy[] => {
   const to = (numOr(v.sizeTo, 12) / 100) * (short / 2);
   const jitter = numOr(v.jitter, 0) / 100;
   const steps = Math.round(numOr(v.steps, 0));
+  // Trim: only this stretch of the path is used.
+  const trimFrom = numOr(v.trimFrom, 0) / 100;
+  const trimTo = numOr(v.trimTo, 100) / 100;
+  const rock = numOr(v.rock, 0) * DEG;
+  const rockWaves = numOr(v.rockWaves, 3);
+  const alternate = String(v.alternate || "none");
+  const face = FACING[facingOf(v)] ?? FACING.none;
   const rand = rng(Number(v.seed) || 1);
+  const turnRand = rng((Number(v.seed) || 1) + 31);
   const cos = Math.cos(direction);
   const sin = Math.sin(direction);
 
   return Array.from({ length: n }, (_, i) => {
     const t = n === 1 ? 0.5 : i / (path.closed ? n : n - 1);
     const st = snap(t, steps);
-    const along = bend(t, numOr(v.spacingCurve, 0));
+    const along = lerp(trimFrom, trimTo, bend(t, numOr(v.spacingCurve, 0)));
     const p = path.at(along);
     // Which way the path runs here, for the swing and for facing along it.
     const ahead = path.at(Math.min(1, along + 1e-3));
@@ -215,13 +252,26 @@ const copiesOf = (v: StudioValues, ctx: RenderContext): Copy[] => {
     const wobble = jitter * reach * 0.15;
     const lx = p[0] - dy * swing + (rand() - 0.5) * wobble;
     const ly = p[1] + dx * swing + (rand() - 0.5) * wobble;
+    const x = cx + lx * cos - ly * sin;
+    const y = cy + lx * sin + ly * cos;
+    const odd = i % 2 === 1;
     const turned =
       twist * (n - 1) * bend(st, numOr(v.twistCurve, 0)) +
-      (v.follow === true ? Math.atan2(dy, dx) + direction : 0);
+      face({
+        along: Math.atan2(dy, dx) + direction,
+        cx,
+        cy,
+        rand: turnRand,
+        x,
+        y,
+      }) +
+      rock * Math.sin(TAU * rockWaves * t) +
+      (alternate === "turn" && odd ? Math.PI : 0);
     return {
       angle:
         numOr(v.rotation, 0) * DEG + turned + (rand() - 0.5) * jitter * Math.PI,
       colour: colourOf(v, ctx, i, st),
+      flip: alternate === "mirror" && odd,
       opacity:
         lerp(
           numOr(v.opacityFrom, 100),
@@ -233,10 +283,128 @@ const copiesOf = (v: StudioValues, ctx: RenderContext): Copy[] => {
         lerp(from, to, bend(st, numOr(v.sizeCurve, 0))) *
           (1 + (rand() - 0.5) * jitter)
       ),
-      x: cx + lx * cos - ly * sin,
-      y: cy + lx * sin + ly * cos,
+      x,
+      y,
     };
   });
+};
+
+/**
+ * Symmetry: the whole set turned about the centre, n ways, and mirrored
+ * across the upright through it if asked. Each set is kept apart, so lines
+ * that connect the copies join within a set, not across them.
+ */
+const symmetric = (
+  v: StudioValues,
+  ctx: RenderContext,
+  copies: Copy[]
+): Copy[][] => {
+  const ways = Math.max(1, Math.round(numOr(v.symmetry, 1)));
+  const cx = (numOr(v.cx, 50) / 100) * ctx.width;
+  const cy = (numOr(v.cy, 50) / 100) * ctx.height;
+  const sets: Copy[][] = [];
+  for (let k = 0; k < ways; k += 1) {
+    const a = (TAU * k) / ways;
+    const c = Math.cos(a);
+    const s = Math.sin(a);
+    sets.push(
+      copies.map((p) => ({
+        ...p,
+        angle: p.angle + a,
+        x: cx + (p.x - cx) * c - (p.y - cy) * s,
+        y: cy + (p.x - cx) * s + (p.y - cy) * c,
+      }))
+    );
+  }
+  if (v.mirror === true) {
+    for (const set of [...sets]) {
+      sets.push(
+        set.map((p) => ({
+          ...p,
+          angle: Math.PI - p.angle,
+          flip: !p.flip,
+          x: 2 * cx - p.x,
+        }))
+      );
+    }
+  }
+  return sets;
+};
+
+/** A smooth curve through the points (Catmull-Rom, as cubic Béziers). */
+const smoothThrough = (pts: { x: number; y: number }[], closed: boolean) => {
+  const n = pts.length;
+  if (n < 2) {
+    return "";
+  }
+  const at = (i: number) =>
+    pts[closed ? (i + n) % n : Math.max(0, Math.min(n - 1, i))] ?? pts[0];
+  let d = `M${pt(pts[0].x, pts[0].y)}`;
+  const last = closed ? n : n - 1;
+  for (let i = 0; i < last; i += 1) {
+    const p0 = at(i - 1);
+    const p1 = at(i);
+    const p2 = at(i + 1);
+    const p3 = at(i + 2);
+    d += `C${pt(p1.x + (p2.x - p0.x) / 6, p1.y + (p2.y - p0.y) / 6)} ${pt(p2.x - (p3.x - p1.x) / 6, p2.y - (p3.y - p1.y) / 6)} ${pt(p2.x, p2.y)}`;
+  }
+  return closed ? `${d}Z` : d;
+};
+
+/** Lines that connect the copies of one set: [from, to] pairs, or a curve. */
+const connections = (
+  v: StudioValues,
+  ctx: RenderContext,
+  set: Copy[]
+): { colour: string; d: string }[] => {
+  const mode = String(v.connect || "none");
+  const n = set.length;
+  if (mode === "none" || n < 2) {
+    return [];
+  }
+  const ink = ctx.palette.at(-1) ?? "#000000";
+  const byCopy = v.connectColour === "copies";
+  const opacity = numOr(v.connectOpacity, 100) / 100;
+  const tone = (c: Copy) => faded(byCopy ? c.colour : ink, opacity);
+  const segment = (a: Copy, b: Copy) => ({
+    colour: tone(a),
+    d: `M${pt(a.x, a.y)}L${pt(b.x, b.y)}`,
+  });
+  if (mode === "smooth") {
+    return [{ colour: tone(set[0]), d: smoothThrough(set, false) }];
+  }
+  if (mode === "centre") {
+    const cx = (numOr(v.cx, 50) / 100) * ctx.width;
+    const cy = (numOr(v.cy, 50) / 100) * ctx.height;
+    const middle = { ...set[0], x: cx, y: cy };
+    return set
+      .map((c) => segment(middle, c))
+      .map((s, i) => ({
+        ...s,
+        colour: tone(set[i] ?? set[0]),
+      }));
+  }
+  const skip = mode === "web" ? Math.max(1, Math.round(numOr(v.skip, 7))) : 1;
+  const pairs = mode === "chain" ? n - 1 : n;
+  return Array.from({ length: pairs }, (_, i) =>
+    segment(set[i] ?? set[0], set[(i + skip) % n] ?? set[0])
+  );
+};
+
+/** Connecting lines as paths: one per colour, as few as the colours allow. */
+const linesOf = (
+  v: StudioValues,
+  ctx: RenderContext,
+  sets: Copy[][]
+): Prim[] => {
+  const sw = numOr(v.connectWeight, 1.5);
+  const byColour = new Map<string, string>();
+  for (const set of sets) {
+    for (const { colour, d } of connections(v, ctx, set)) {
+      byColour.set(colour, (byColour.get(colour) ?? "") + d);
+    }
+  }
+  return [...byColour].map(([stroke, d]) => ({ d, stroke, sw, t: "path" }));
 };
 
 export const shapesOf = (v: StudioValues, ctx: RenderContext): Prim[] => {
@@ -253,6 +421,9 @@ export const shapesOf = (v: StudioValues, ctx: RenderContext): Prim[] => {
   const depthAngle = numOr(v.depthAngle, 135) * DEG;
   const shade = numOr(v.shade, 45) / 100;
   const ink = ctx.palette.at(-1) ?? "#000000";
+  // Offset from its point: the shape sits this far out along its own
+  // length (its upright), so turning swings it round the point like a fan.
+  const offset = numOr(v.offset, 0) / 100;
 
   const shapeAt = (c: Copy, x: number, y: number, colour: string): Prim => {
     const a = Math.cos(c.angle) * c.size;
@@ -260,10 +431,18 @@ export const shapesOf = (v: StudioValues, ctx: RenderContext): Prim[] => {
     const paint = faded(colour, c.opacity);
     // Filled and outlined: the outline in the last colour, as an ink line.
     const edge = style === "both" ? faded(ink, c.opacity) : paint;
+    const mx = c.flip ? -sx : sx;
     return {
       d: unit,
       fill: style === "outline" ? null : paint,
-      m: [a * sx, b * sx, -b * sy, a * sy, x, y],
+      m: [
+        a * mx,
+        b * mx,
+        -b * sy,
+        a * sy,
+        x - b * offset * sy,
+        y + a * offset * sy,
+      ],
       stroke: style === "fill" ? null : edge,
       // Drawn inside the shape's own scale: the weight is divided back out.
       sw: sw / c.size,
@@ -271,7 +450,7 @@ export const shapesOf = (v: StudioValues, ctx: RenderContext): Prim[] => {
     };
   };
 
-  return copiesOf(v, ctx).flatMap((c) => {
+  const solid = (c: Copy): Prim[] => {
     // Depth: the shape stacked back along an angle, darker the further
     // back, so each copy stands up as a solid.
     const back: Prim[] = [];
@@ -287,7 +466,14 @@ export const shapesOf = (v: StudioValues, ctx: RenderContext): Prim[] => {
       );
     }
     return [...back, shapeAt(c, c.x, c.y, c.colour)];
-  });
+  };
+
+  const sets = symmetric(v, ctx, copiesOf(v, ctx));
+  const shapes = v.hideShapes === true ? [] : sets.flat().flatMap(solid);
+  const lines = linesOf(v, ctx, sets);
+  return v.connectFront === true
+    ? [...shapes, ...lines]
+    : [...lines, ...shapes];
 };
 
 export const shapesTool: ImageTool = {
