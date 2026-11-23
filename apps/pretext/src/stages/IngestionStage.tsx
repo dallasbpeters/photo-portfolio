@@ -122,12 +122,15 @@ function FileRowView({
             Retry
           </Button>
         ) : null}
-        <Button
-          aria-label={`Remove ${file.name}`}
-          leadingIcon={<Glyph icon={Cancel01Icon} />}
-          onClick={onRemove}
-          variant="no-border-danger"
-        />
+        {/* Removing is offered once the file is picked, not on every row. */}
+        {selected ? (
+          <Button
+            aria-label={`Remove ${file.name}`}
+            leadingIcon={<Glyph icon={Cancel01Icon} />}
+            onClick={onRemove}
+            variant="no-border-danger"
+          />
+        ) : null}
       </div>
     </li>
   );
