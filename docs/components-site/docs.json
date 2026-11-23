@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "Dallas Peters Design components",
-  "description": "Brand kit components as React and CSS, ready to copy, each scanned for accessibility.",
+  "description": "Brand kit components as React and CSS, ready to copy. Each one is scanned for accessibility.",
   "colors": {
     "primary": "#0730E9",
     "light": "#A7B8F4",
