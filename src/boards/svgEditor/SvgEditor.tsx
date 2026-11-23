@@ -463,7 +463,11 @@ export function SvgEditor({
           <TextField
             editing={editing}
             engine={engine}
-            onDone={() => setEditing(null)}
+            onDone={() => {
+              setEditing(null);
+              // Done typing: back to Select, so the next drag moves things.
+              chooseTool("select");
+            }}
           />
         ) : null}
       </div>

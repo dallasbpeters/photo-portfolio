@@ -507,11 +507,15 @@ function textTool(
 ) {
   const { scope } = engine;
   const tool = new scope.Tool();
+  // Text pressed on: a drag moves it, a click without a drag edits it.
+  let pressed: paper.PointText | null = null;
+  let moved = false;
   tool.onMouseDown = (event: paper.ToolEvent) => {
     const existing = textAt(engine, event.point);
+    moved = false;
+    pressed = existing;
     if (existing) {
       engine.select(existing);
-      edit(existing, false);
       return;
     }
     engine.checkpoint();
@@ -528,6 +532,23 @@ function textTool(
     engine.root.addChild(text);
     text.selected = true;
     edit(text, true);
+  };
+  tool.onMouseDrag = (event: paper.ToolEvent) => {
+    if (!pressed) {
+      return;
+    }
+    if (!moved) {
+      engine.checkpoint();
+      moved = true;
+    }
+    pressed.position = pressed.position.add(event.delta);
+  };
+  tool.onMouseUp = () => {
+    if (pressed && !moved) {
+      edit(pressed, false);
+    }
+    pressed = null;
+    engine.notify();
   };
   return tool;
 }

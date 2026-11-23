@@ -125,6 +125,8 @@ describe("SvgEditor", () => {
         new KeyboardEvent("keydown", { bubbles: true, key: "Enter" })
       );
     });
+    // Done typing: back to Select, so the next drag moves the text.
+    expect(button("Select")?.getAttribute("aria-pressed")).toBe("true");
     await act(() => button("Save")?.click());
     await flush();
     const [, svg] = saveSvgEdit.mock.calls[0] ?? [];
