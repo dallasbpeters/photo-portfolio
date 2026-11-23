@@ -1,4 +1,4 @@
-/* Brand kit revision: e5714eb4944547d4cf9d8bb231dadef4cf945343feb5244566a0bce42ddb836a */
+/* Brand kit revision: 04e20973db4d44b4bdd8bab123484a085105b1c00818846f61cd08a6b35df58c */
 /* Generated from the Pretex[t] brand kit. */
 @import url("https://fonts.googleapis.com/css?family=Geist:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 @import url("https://api.fontshare.com/v2/css?f[]=general-sans%40100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900&display=swap");
@@ -675,8 +675,8 @@
   --tag-focus-ring-width: 2px;
 }
 :root .tag--mark-reviewed {
-  --tag-background: oklch(45.0184% 0.11727 152.453 / 0.1098);
-  --tag-color: var(--color-ink);
+  --tag-background: oklch(78.718% 0.189567 152.506 / 0.30196);
+  --tag-color: oklch(38.1324% 0.098765 152.448);
   --tag-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --tag-font-size: 11px;
   --tag-font-weight: 600;
