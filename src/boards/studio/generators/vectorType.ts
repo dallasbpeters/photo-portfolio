@@ -165,3 +165,40 @@ export const outlineFontReady = async (
   }
   return loaded.get(key) ?? null;
 };
+
+/**
+ * A face's own file, for packing into an SVG so a picture of it draws the
+ * face (an SVG shown as an image can't load fonts from anywhere else). The
+ * same faces as outlineFontReady: bundled by name, or a font ref through
+ * the outline service. Null when there is no file to read.
+ */
+export const outlineFontFile = async (
+  value: string,
+  weight: number
+): Promise<ArrayBuffer | null> => {
+  try {
+    if (value in OUTLINE_FONTS) {
+      const file = fileFor(value, weight);
+      const res = file ? await fetch(file[1]) : null;
+      return res?.ok ? await res.arrayBuffer() : null;
+    }
+    if (!parseFontRef(value)) {
+      return null;
+    }
+    const query = new URLSearchParams({
+      italic: "0",
+      outlineFont: value,
+      weight: String(weight),
+    });
+    const res = await fetch(`${apiBase()}/api/brand-kits?${query}`, {
+      headers: jsonHeaders(),
+    });
+    const type = res.headers.get("content-type") ?? "";
+    if (!res.ok || type.includes("text/html") || type.includes("json")) {
+      return null;
+    }
+    return await res.arrayBuffer();
+  } catch {
+    return null;
+  }
+};

@@ -1,7 +1,8 @@
 import paper from "paper";
 import { parseFontRef } from "../../../config/fontRef.js";
 import { loadFontRefReady } from "../../theme/remoteFonts";
-import { textToPath } from "./outlineText";
+import { outlineSourceFor, textToPath } from "./outlineText";
+import { tagTextFonts, textFontRefs } from "./svgFonts";
 import {
   groupsToMasks,
   MASK_BODY_PREFIX,
@@ -184,7 +185,40 @@ export class SvgEditorEngine {
       imported.clipped = false;
     }
     this.fadeMaskSources(true);
+    this.adoptTextFonts(svg);
     this.fit();
+  }
+
+  /** Every text in the document, in the order the file writes them. */
+  private get texts(): paper.PointText[] {
+    return this.scope.project.getItems({
+      class: paper.PointText,
+    }) as paper.PointText[];
+  }
+
+  /**
+   * Each text's font, from the file's notes (or a guess from its family
+   * for a file not saved here), loaded so the canvas draws the real face.
+   */
+  private adoptTextFonts(svg: string) {
+    const refs = textFontRefs(svg);
+    const { texts } = this;
+    const wanted = new Set<string>();
+    texts.forEach((text, i) => {
+      const ref =
+        refs[i] ?? outlineSourceFor(String(text.fontFamily ?? "")) ?? null;
+      if (ref) {
+        text.data.fontRef = ref;
+        wanted.add(ref);
+      }
+    });
+    for (const ref of wanted) {
+      void loadFontRefReady(ref).then(() => {
+        if (!this.life.closed) {
+          this.scope.view.update();
+        }
+      });
+    }
   }
 
   /** The SVG in the view, filling the canvas: the item's size on the board. */
@@ -802,6 +836,13 @@ export class SvgEditorEngine {
     element.setAttribute(
       "height",
       this.originalHeight ?? `${this.frame.height}`
+    );
+    // Which font each text is in, so the file reopens in the same faces.
+    tagTextFonts(
+      element,
+      this.texts.map((text) =>
+        typeof text.data.fontRef === "string" ? text.data.fontRef : null
+      )
     );
     return groupsToMasks(new XMLSerializer().serializeToString(element));
   }

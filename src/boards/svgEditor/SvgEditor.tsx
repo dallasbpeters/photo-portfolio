@@ -6,6 +6,7 @@ import { saveSvgEdit } from "../io/svgEditEvents";
 import { type Paint, SvgEditorEngine } from "./engine";
 import { SvgEditorLayers } from "./SvgEditorLayers";
 import { SvgEditorPanel } from "./SvgEditorPanel";
+import { embedTextFonts } from "./svgFonts";
 import { createTools, type ToolName, textAt, togglePointAt } from "./tools";
 import "./SvgEditor.css";
 
@@ -269,7 +270,8 @@ export function SvgEditor({
     }
     setSaving(true);
     try {
-      await saveSvgEdit(itemId, engine.toSvg());
+      // The text's faces packed in, so the board's picture of it draws them.
+      await saveSvgEdit(itemId, await embedTextFonts(engine.toSvg()));
       toast.success("SVG saved");
       onClose();
     } catch (e) {

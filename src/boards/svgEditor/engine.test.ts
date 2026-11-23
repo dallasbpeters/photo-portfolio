@@ -1,6 +1,7 @@
 import paper from "paper";
 import { afterEach, describe, expect, it } from "vitest";
 import { SvgEditorEngine } from "./engine";
+import { embedTextFonts } from "./svgFonts";
 import { groupsToMasks, masksToGroups } from "./svgMasks";
 import { selectedSegments, selectPointsIn } from "./tools";
 
@@ -18,6 +19,8 @@ const MASKED = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"
   <defs><mask id="m"><rect x="0" y="0" width="50" height="100" fill="#fff"/></mask></defs>
   <rect x="0" y="0" width="100" height="100" fill="#00ff00" mask="url(#m)"/>
 </svg>`;
+
+const PACKED_FONT = /data:font\/woff2?;base64,/;
 
 let canvas: HTMLCanvasElement | null = null;
 let engine: SvgEditorEngine | null = null;
@@ -169,6 +172,38 @@ describe("points and text", () => {
     expect(text.data.fontRef).toBe("g:Plus Jakarta Sans");
     e.undo();
     expect(e.root.children[0].data.fontRef).toBeUndefined();
+  });
+});
+
+describe("fonts through save and reopen", () => {
+  const TEXT = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100" viewBox="0 0 200 100"><text x="10" y="60" font-size="40">Hi</text></svg>`;
+
+  it("keeps the chosen font when the file is reopened", () => {
+    const e = open(TEXT);
+    e.select(e.root.children[0]);
+    e.setTextFont("Archivo");
+    const saved = e.toSvg();
+    expect(saved).toContain('data-font-ref="Archivo"');
+    e.destroy();
+    const again = open(saved);
+    const [text] = again.scope.project.getItems({
+      class: paper.PointText,
+    }) as paper.PointText[];
+    expect(text.data.fontRef).toBe("Archivo");
+    expect(text.fontFamily).toBe("Archivo");
+  });
+
+  it("packs the font into the file, so a picture of it draws the face", async () => {
+    const e = open(TEXT);
+    e.select(e.root.children[0]);
+    e.setTextFont("Archivo");
+    const packed = await embedTextFonts(e.toSvg());
+    expect(packed).toContain("@font-face");
+    expect(packed).toContain('font-family:"Archivo"');
+    expect(packed).toMatch(PACKED_FONT);
+    // Packing twice replaces the fonts rather than adding a second copy.
+    const twice = await embedTextFonts(packed);
+    expect(twice.match(/@font-face/g)).toHaveLength(1);
   });
 });
 
