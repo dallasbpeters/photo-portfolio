@@ -20,6 +20,7 @@ import { SvgColours } from "./panels/SvgColours";
 import { ToolPicker } from "./panels/ToolPicker";
 import { ToolPrompt } from "./panels/ToolPrompt";
 import { useAnchoredPanel } from "./panels/useAnchoredPanel";
+import { openSvgEditor } from "./svgEditor/svgEditorEvents";
 import { imageOf, toolContextOf } from "./tools/itemContext";
 import { asksForWords, blockedReason, toolsForKind } from "./tools/registry";
 import type { Tool } from "./tools/types";
@@ -169,6 +170,38 @@ function SvgColoursTool({
         </div>
       ) : null}
     </>
+  );
+}
+
+/**
+ * The SVG editor, opened over this item: points, curves, paint, clipping,
+ * masking and boolean operations, edited where the picture sits. Only for
+ * an SVG; a raster has "Edit by hand" instead.
+ */
+function EditSvgButton({
+  anchor,
+  item,
+}: {
+  anchor: RefObject<HTMLElement | null>;
+  item: BoardItem;
+}) {
+  const url = imageOf(item);
+  if (!(url && isSvgUrl(url))) {
+    return null;
+  }
+  return (
+    <Button
+      onClick={() => {
+        if (anchor.current) {
+          openSvgEditor({ anchor: anchor.current, itemId: item.id, url });
+        }
+      }}
+      size="xs"
+      title="Edit this SVG here: points, curves, paint, clip, mask, combine"
+      variant="ghost"
+    >
+      Edit SVG
+    </Button>
   );
 }
 
@@ -419,6 +452,7 @@ export function BoardToolBar({
         {shown?.noun === "clip" ? null : (
           <EditorButton itemId={item.id} onOpen={onOpenInEditor} />
         )}
+        <EditSvgButton anchor={anchor} item={item} />
         <SvgColoursTool above={above} item={item} onPatch={onPatch} />
         {applicable.length > 0 ? (
           <Button

@@ -1,0 +1,152 @@
+/*
+ * The SVG editor, over its item on the board (SvgEditor.tsx).
+ *
+ * It sits above the board, so it is one of the few things here with depth:
+ * a scrim to say the board is waiting, and the stage, bar and panel on it.
+ * The stage is paper — the drawing is judged against it — and the chrome
+ * stays out of its way, above it and beside it, never on it.
+ */
+
+.svg-editor {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.svg-editor__scrim {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklch, var(--board-ground) 70%, transparent);
+}
+
+.svg-editor__stage {
+  position: absolute;
+  overflow: hidden;
+  outline: 1px solid color-mix(in oklch, var(--board-ink) 18%, transparent);
+  background: var(--board-surface);
+  box-shadow: 0 8px 32px oklch(0% 0 0 / 0.18);
+}
+
+.svg-editor__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: default;
+}
+
+.svg-editor__canvas[data-tool="pen"],
+.svg-editor__canvas[data-tool="rect"],
+.svg-editor__canvas[data-tool="ellipse"] {
+  cursor: crosshair;
+}
+
+.svg-editor__message {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--board-ink);
+  text-align: center;
+}
+
+.svg-editor__bar {
+  position: absolute;
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  height: 2.5rem;
+  padding: 0 0.375rem;
+  background: var(--board-panel);
+  border: 1px solid color-mix(in oklch, var(--board-ink) 14%, transparent);
+  border-radius: var(--radius-md);
+}
+
+.svg-editor__divider {
+  align-self: stretch;
+  width: 1px;
+  margin: 0.5rem 0.25rem;
+  background: color-mix(in oklch, var(--board-ink) 14%, transparent);
+}
+
+.svg-editor__side {
+  position: absolute;
+  box-sizing: border-box;
+  display: grid;
+  gap: 0.75rem;
+  width: 248px;
+  max-height: calc(100dvh - 16px);
+  padding: 0.75rem;
+  overflow-y: auto;
+  background: var(--board-panel);
+  border: 1px solid color-mix(in oklch, var(--board-ink) 14%, transparent);
+  border-radius: var(--radius-md);
+}
+
+.svg-editor__actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  padding-top: 0.75rem;
+  border-top: 1px solid color-mix(in oklch, var(--board-ink) 10%, transparent);
+}
+
+.svg-editor-panel {
+  display: grid;
+  gap: 1rem;
+}
+
+.svg-editor-panel__section {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.svg-editor-panel__heading {
+  margin: 0;
+  font-family: var(--font-display, var(--font-sans));
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: color-mix(in oklch, var(--board-ink) 70%, transparent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.svg-editor-panel__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+
+.svg-editor-panel__field {
+  display: grid;
+  grid-template-columns: 1fr 5rem;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.8125rem;
+  color: var(--board-ink);
+}
+
+.svg-editor-panel__number {
+  box-sizing: border-box;
+  width: 100%;
+  height: 1.875rem;
+  padding: 0 0.5rem;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  background: var(--board-surface);
+  border: 1px solid color-mix(in oklch, var(--board-ink) 20%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+.svg-editor-panel__hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: color-mix(in oklch, var(--board-ink) 70%, transparent);
+}

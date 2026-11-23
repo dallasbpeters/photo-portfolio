@@ -1,0 +1,134 @@
+import type paper from "paper";
+import { afterEach, describe, expect, it } from "vitest";
+import { SvgEditorEngine } from "./engine";
+import { groupsToMasks, masksToGroups } from "./svgMasks";
+
+/**
+ * The SVG editor's document, in a real canvas: what loads, what the
+ * commands make of it, and what is written back.
+ */
+
+const TWO_SQUARES = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+  <rect x="10" y="10" width="40" height="40" fill="#ff0000"/>
+  <rect x="30" y="30" width="40" height="40" fill="#0000ff"/>
+</svg>`;
+
+const MASKED = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+  <defs><mask id="m"><rect x="0" y="0" width="50" height="100" fill="#fff"/></mask></defs>
+  <rect x="0" y="0" width="100" height="100" fill="#00ff00" mask="url(#m)"/>
+</svg>`;
+
+let canvas: HTMLCanvasElement | null = null;
+let engine: SvgEditorEngine | null = null;
+
+const open = (svg: string) => {
+  canvas = document.createElement("canvas");
+  canvas.width = 200;
+  canvas.height = 200;
+  document.body.append(canvas);
+  engine = new SvgEditorEngine(canvas, svg);
+  return engine;
+};
+
+const parse = (svg: string) =>
+  new DOMParser().parseFromString(svg, "image/svg+xml").documentElement;
+
+afterEach(() => {
+  engine?.destroy();
+  canvas?.remove();
+  engine = null;
+  canvas = null;
+});
+
+describe("SvgEditorEngine", () => {
+  it("writes the file back in its own frame and size", () => {
+    const root = parse(open(TWO_SQUARES).toSvg());
+    expect(root.getAttribute("viewBox")).toBe("0 0 100 100");
+    expect(root.getAttribute("width")).toBe("100");
+    expect(root.querySelectorAll("path, rect")).toHaveLength(2);
+  });
+
+  it("unites two shapes into one path", () => {
+    const e = open(TWO_SQUARES);
+    e.selectAll();
+    expect(e.selectedTop).toHaveLength(2);
+    expect(e.combine("unite")).toBe(true);
+    expect(e.selectedTop).toHaveLength(1);
+    expect(parse(e.toSvg()).querySelectorAll("path, rect")).toHaveLength(1);
+  });
+
+  it("subtract takes the top shape away from the bottom one", () => {
+    const e = open(TWO_SQUARES);
+    e.selectAll();
+    e.combine("subtract");
+    const [shape] = e.selectedTop;
+    // The red square, less the blue square's corner.
+    expect(Math.round(shape.bounds.width)).toBe(40);
+    expect(Math.round((shape as paper.Path).area)).toBe(1600 - 400);
+  });
+
+  it("divide leaves separate pieces", () => {
+    const e = open(TWO_SQUARES);
+    e.selectAll();
+    e.combine("divide");
+    expect(e.selectedTop.length).toBe(3);
+  });
+
+  it("clips with the top shape and releases back to the shapes", () => {
+    const e = open(TWO_SQUARES);
+    e.selectAll();
+    expect(e.clip()).toBe(true);
+    expect(parse(e.toSvg()).querySelector("clipPath")).not.toBeNull();
+    expect(e.release()).toBe(true);
+    expect(e.selectedTop).toHaveLength(2);
+  });
+
+  it("keeps an opacity mask through editing", () => {
+    const out = parse(open(MASKED).toSvg());
+    const mask = out.querySelector("mask");
+    expect(mask).not.toBeNull();
+    const masked = out.querySelector("[mask]");
+    expect(masked?.getAttribute("mask")).toBe(`url(#${mask?.id})`);
+    // Shown faded while editing, written at its real opacity.
+    expect(mask?.querySelector("[opacity]")).toBeNull();
+  });
+
+  it("makes a mask from a selection, then undoes it", () => {
+    const e = open(TWO_SQUARES);
+    e.selectAll();
+    expect(e.mask()).toBe(true);
+    expect(parse(e.toSvg()).querySelector("mask")).not.toBeNull();
+    e.undo();
+    expect(parse(e.toSvg()).querySelector("mask")).toBeNull();
+    e.redo();
+    expect(parse(e.toSvg()).querySelector("mask")).not.toBeNull();
+  });
+
+  it("changes the fill of the selected shape only", () => {
+    const e = open(TWO_SQUARES);
+    const [, blue] = e.root.children;
+    e.select(blue);
+    e.setPaint({ fill: "#00ff00" });
+    const fills = [...parse(e.toSvg()).querySelectorAll("path, rect")].map(
+      (el) => el.getAttribute("fill")
+    );
+    expect(fills).toEqual(["#ff0000", "#00ff00"]);
+  });
+});
+
+describe("svgMasks", () => {
+  it("round-trips a mask through named groups", () => {
+    const grouped = masksToGroups(MASKED);
+    expect(grouped).not.toContain("<mask");
+    expect(grouped).toContain("svgedit-mask-src-1");
+    const back = parse(groupsToMasks(grouped));
+    expect(back.querySelector("mask rect")).not.toBeNull();
+    expect(back.querySelector("[mask]")?.getAttribute("fill")).toBe("#00ff00");
+  });
+
+  it("leaves an SVG without masks alone", () => {
+    expect(
+      parse(masksToGroups(TWO_SQUARES)).querySelectorAll("rect")
+    ).toHaveLength(2);
+  });
+});

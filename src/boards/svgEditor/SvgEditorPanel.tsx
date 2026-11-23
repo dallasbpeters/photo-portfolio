@@ -1,0 +1,211 @@
+import { Button } from "@/components/ui/button";
+import { ColorWell } from "../ColorWell";
+import { isTransparent } from "../drawing/drawing";
+import type { BooleanOp, Paint, SvgEditorEngine } from "./engine";
+
+/**
+ * The editor's side panel: the selected shapes' paint, then what can be
+ * done with them. Each control is there only when it can act on the
+ * selection, so the panel says what is possible without greyed-out rows.
+ */
+
+const BOOLEANS: { label: string; op: BooleanOp; title: string }[] = [
+  { label: "Unite", op: "unite", title: "Join the shapes into one" },
+  {
+    label: "Subtract",
+    op: "subtract",
+    title: "Take the shapes above away from the bottom one",
+  },
+  {
+    label: "Intersect",
+    op: "intersect",
+    title: "Keep only where they overlap",
+  },
+  { label: "Exclude", op: "exclude", title: "Keep only where they don't" },
+  { label: "Divide", op: "divide", title: "Cut them into separate pieces" },
+];
+
+const paintOrNull = (value: string): string | null =>
+  !value || isTransparent(value) || value === "none" ? null : value;
+
+export function SvgEditorPanel({
+  count,
+  engine,
+  onFailed,
+  paint,
+}: {
+  /** How many items are selected, at the level a click selects them. */
+  count: number;
+  engine: SvgEditorEngine;
+  onFailed: (message: string) => void;
+  paint: Paint | null;
+}) {
+  const run = (done: boolean, message: string) => {
+    if (!done) {
+      onFailed(message);
+    }
+  };
+  return (
+    <div className="svg-editor-panel">
+      {paint ? (
+        <section className="svg-editor-panel__section">
+          <p className="svg-editor-panel__heading">Paint</p>
+          <ColorWell
+            allowNone
+            label="Fill"
+            noVars
+            onChange={(fill) => engine.setPaint({ fill: paintOrNull(fill) })}
+            value={paint.fill ?? "transparent"}
+          />
+          <ColorWell
+            allowNone
+            label="Stroke"
+            noVars
+            onChange={(stroke) =>
+              engine.setPaint({ stroke: paintOrNull(stroke) })
+            }
+            value={paint.stroke ?? "transparent"}
+          />
+          <label className="svg-editor-panel__field">
+            <span>Stroke width</span>
+            <input
+              className="svg-editor-panel__number"
+              min={0}
+              onChange={(e) =>
+                engine.setPaint({ strokeWidth: Number(e.target.value) || 0 })
+              }
+              step={0.5}
+              type="number"
+              value={Number(paint.strokeWidth.toFixed(2))}
+            />
+          </label>
+          <label className="svg-editor-panel__field">
+            <span>Opacity</span>
+            <input
+              className="svg-editor-panel__number"
+              max={100}
+              min={0}
+              onChange={(e) =>
+                engine.setPaint({ opacity: Number(e.target.value) / 100 })
+              }
+              type="number"
+              value={Math.round(paint.opacity * 100)}
+            />
+          </label>
+        </section>
+      ) : (
+        <p className="svg-editor-panel__hint">
+          Select a shape to change its fill and stroke. Shift-click adds to the
+          selection.
+        </p>
+      )}
+
+      {count >= 2 ? (
+        <section className="svg-editor-panel__section">
+          <p className="svg-editor-panel__heading">Combine</p>
+          <div className="svg-editor-panel__grid">
+            {BOOLEANS.map(({ label, op, title }) => (
+              <Button
+                key={op}
+                onClick={() =>
+                  run(engine.combine(op), "Combine works on paths only")
+                }
+                size="xs"
+                title={title}
+                variant="outline"
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {count > 0 ? (
+        <section className="svg-editor-panel__section">
+          <p className="svg-editor-panel__heading">Clip and mask</p>
+          <div className="svg-editor-panel__grid">
+            {count >= 2 ? (
+              <>
+                <Button
+                  onClick={() =>
+                    run(engine.clip(), "The top shape has to be a path to clip")
+                  }
+                  size="xs"
+                  title="The top shape cuts the rest to its outline"
+                  variant="outline"
+                >
+                  Clip
+                </Button>
+                <Button
+                  onClick={() => run(engine.mask(), "Select two or more")}
+                  size="xs"
+                  title="The top item shows the rest where it is light"
+                  variant="outline"
+                >
+                  Mask
+                </Button>
+              </>
+            ) : null}
+            <Button
+              onClick={() =>
+                run(engine.release(), "Select a clipped or masked group")
+              }
+              size="xs"
+              title="Take the clip or mask off, keeping the shapes"
+              variant="outline"
+            >
+              Release
+            </Button>
+          </div>
+        </section>
+      ) : null}
+
+      {count > 0 ? (
+        <section className="svg-editor-panel__section">
+          <p className="svg-editor-panel__heading">Arrange</p>
+          <div className="svg-editor-panel__grid">
+            <Button
+              onClick={() => engine.forward()}
+              size="xs"
+              variant="outline"
+            >
+              Forward
+            </Button>
+            <Button
+              onClick={() => engine.backward()}
+              size="xs"
+              variant="outline"
+            >
+              Backward
+            </Button>
+            {count >= 2 ? (
+              <Button
+                onClick={() => engine.group()}
+                size="xs"
+                variant="outline"
+              >
+                Group
+              </Button>
+            ) : (
+              <Button
+                onClick={() => engine.ungroup()}
+                size="xs"
+                variant="outline"
+              >
+                Ungroup
+              </Button>
+            )}
+            <Button
+              onClick={() => engine.deleteSelection()}
+              size="xs"
+              variant="outline"
+            >
+              Delete
+            </Button>
+          </div>
+        </section>
+      ) : null}
+    </div>
+  );
+}

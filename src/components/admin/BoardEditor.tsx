@@ -25,6 +25,7 @@ import { useVideoNode, useVideoRunner } from "../../boards/hooks/useVideoNode";
 import { CommentsPanel } from "../../boards/panels/CommentsPanel";
 import { ElementModal } from "../../boards/panels/ElementModal";
 import { InsertPalette } from "../../boards/panels/InsertPalette";
+import { SvgEditorHost } from "../../boards/svgEditor/SvgEditorHost";
 import type { BoardComment } from "../../services/comments";
 import type {
   Board,
@@ -494,6 +495,7 @@ export function BoardEditor({
           </AnimatePresence>
 
           {editorNode}
+          <SvgEditorHost />
 
           {elementDraft ? (
             <ElementModal

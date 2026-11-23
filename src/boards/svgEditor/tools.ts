@@ -1,0 +1,488 @@
+import paper from "paper";
+import type { SvgEditorEngine } from "./engine";
+
+/**
+ * The pointer tools, each a paper.js Tool on the engine's scope:
+ *
+ * - select: click picks the outermost item (shift adds), drag moves it, a
+ *   corner handle scales it from the opposite corner (shift keeps the
+ *   proportions), a drag on empty space draws a selection box.
+ * - direct: picks one path and its points; drag a point or a handle, click a
+ *   curve with Alt to add a point there, double-click a point to switch it
+ *   between smooth and corner, Delete removes the selected points.
+ * - pen: click for a corner, drag for a curve; click the first point to
+ *   close the shape, Enter or Escape to leave it open.
+ * - rect / ellipse: drag out a shape (shift for a square or a circle).
+ */
+
+export type ToolName = "select" | "direct" | "pen" | "rect" | "ellipse";
+
+export interface ToolStyle {
+  fill: string | null;
+  stroke: string | null;
+  strokeWidth: number;
+}
+
+const OPPOSITE: Record<string, string> = {
+  "bottom-left": "topRight",
+  "bottom-right": "topLeft",
+  "top-left": "bottomRight",
+  "top-right": "bottomLeft",
+};
+
+const hitOptions = (scope: paper.PaperScope, extra = {}) => ({
+  fill: true,
+  stroke: true,
+  tolerance: 4 / scope.view.zoom,
+  ...extra,
+});
+
+const applyStyle = (item: paper.Item, style: ToolStyle) => {
+  item.fillColor = style.fill ? new paper.Color(style.fill) : null;
+  item.strokeColor = style.stroke ? new paper.Color(style.stroke) : null;
+  item.strokeWidth = style.stroke ? style.strokeWidth : 0;
+};
+
+const MIN_SCALE_SIZE = 1e-3;
+
+const moveSelection = (engine: SvgEditorEngine, delta: paper.Point) => {
+  for (const item of engine.selectedTop) {
+    item.position = item.position.add(delta);
+  }
+};
+
+/** The box from the fixed corner to the pointer; shift keeps the proportions. */
+const scaleTarget = (
+  event: paper.ToolEvent,
+  from: paper.Point,
+  start: paper.Rectangle
+): paper.Rectangle => {
+  const d = event.point.subtract(from);
+  if (!event.modifiers.shift || start.width === 0 || start.height === 0) {
+    return new paper.Rectangle(from, event.point);
+  }
+  const factor = Math.max(
+    Math.abs(d.x) / start.width,
+    Math.abs(d.y) / start.height
+  );
+  const corner = from.add(
+    new paper.Point(
+      (Math.sign(d.x) || 1) * start.width * factor,
+      (Math.sign(d.y) || 1) * start.height * factor
+    )
+  );
+  return new paper.Rectangle(from, corner);
+};
+
+const scaleSelection = (
+  engine: SvgEditorEngine,
+  event: paper.ToolEvent,
+  from: paper.Point,
+  start: paper.Rectangle
+) => {
+  const items = engine.selectedTop;
+  const [first, ...rest] = items;
+  if (!first) {
+    return;
+  }
+  let current = first.bounds;
+  for (const item of rest) {
+    current = current.unite(item.bounds);
+  }
+  const target = scaleTarget(event, from, start);
+  if (
+    current.width < MIN_SCALE_SIZE ||
+    current.height < MIN_SCALE_SIZE ||
+    target.width < MIN_SCALE_SIZE ||
+    target.height < MIN_SCALE_SIZE
+  ) {
+    return;
+  }
+  const sx = target.width / current.width;
+  const sy = target.height / current.height;
+  for (const item of items) {
+    item.scale(sx, sy, from);
+  }
+};
+
+const drawMarquee = (
+  scope: paper.PaperScope,
+  event: paper.ToolEvent
+): paper.Path => {
+  const box = new paper.Path.Rectangle(
+    new paper.Rectangle(event.downPoint, event.point)
+  );
+  const unit = 1 / scope.view.zoom;
+  box.strokeColor = new paper.Color("#041045");
+  box.strokeWidth = unit;
+  box.dashArray = [4 * unit, 4 * unit];
+  box.fillColor = null;
+  return box;
+};
+
+type Grab =
+  | { kind: "point"; segment: paper.Segment }
+  | { kind: "handle-in" | "handle-out"; segment: paper.Segment }
+  | { kind: "path"; path: paper.Path | paper.CompoundPath };
+
+/** What a press on `hit` in `path` takes hold of, with the direct tool. */
+const grabFor = (
+  engine: SvgEditorEngine,
+  hit: paper.HitResult,
+  path: paper.Path | paper.CompoundPath,
+  event: paper.ToolEvent
+): Grab | null => {
+  if (hit.type === "segment") {
+    if (!event.modifiers.shift) {
+      for (const segment of hit.segment.path.segments) {
+        segment.selected = false;
+      }
+    }
+    hit.segment.selected = true;
+    return { kind: "point", segment: hit.segment };
+  }
+  if (hit.type === "handle-in" || hit.type === "handle-out") {
+    return { kind: hit.type, segment: hit.segment };
+  }
+  if (hit.type === "stroke" && event.modifiers.alt && hit.location) {
+    engine.checkpoint();
+    const added = (hit.item as paper.Path).divideAt(hit.location);
+    return added
+      ? { kind: "point", segment: (hit.item as paper.Path).segments[0] }
+      : null;
+  }
+  return { kind: "path", path };
+};
+
+/** Moves one handle; the other follows mirrored unless Alt breaks them. */
+const dragHandle = (
+  segment: paper.Segment,
+  side: "handle-in" | "handle-out",
+  event: paper.ToolEvent
+) => {
+  const moved = side === "handle-in" ? "handleIn" : "handleOut";
+  const other = side === "handle-in" ? "handleOut" : "handleIn";
+  segment[moved] = segment[moved].add(event.delta);
+  if (!(event.modifiers.alt || segment[other].isZero())) {
+    segment[other] = segment[moved].multiply(-1);
+  }
+};
+
+const dragGrab = (grab: Grab, event: paper.ToolEvent) => {
+  if (grab.kind === "point") {
+    const { path } = grab.segment;
+    for (const segment of path.segments) {
+      if (segment.selected) {
+        segment.point = segment.point.add(event.delta);
+      }
+    }
+  } else if (grab.kind === "path") {
+    grab.path.position = grab.path.position.add(event.delta);
+  } else {
+    dragHandle(grab.segment, grab.kind, event);
+  }
+};
+
+function selectTool(engine: SvgEditorEngine) {
+  const { scope } = engine;
+  const tool = new scope.Tool();
+  let mode: "move" | "scale" | "marquee" | null = null;
+  let changed = false;
+  let marquee: paper.Path | null = null;
+  let scaleFrom: paper.Point | null = null;
+  let scaleStart: paper.Rectangle | null = null;
+
+  tool.onMouseDown = (event: paper.ToolEvent) => {
+    changed = false;
+    const selected = engine.selectedTop;
+    // A corner of the selection's box scales it.
+    for (const item of selected) {
+      const hit = item.hitTest(
+        event.point,
+        hitOptions(scope, { bounds: true, fill: false, stroke: false })
+      );
+      if (hit?.type === "bounds" && OPPOSITE[hit.name]) {
+        mode = "scale";
+        scaleStart = item.bounds.clone();
+        scaleFrom = item.bounds[
+          OPPOSITE[hit.name] as keyof paper.Rectangle
+        ] as paper.Point;
+        engine.checkpoint();
+        return;
+      }
+    }
+    const hit = scope.project.hitTest(event.point, hitOptions(scope));
+    const item = hit ? engine.pickable(hit.item) : null;
+    if (item) {
+      if (event.modifiers.shift) {
+        item.selected = !item.selected;
+      } else if (!item.selected) {
+        engine.select(item);
+      }
+      mode = "move";
+      engine.notify();
+      return;
+    }
+    if (!event.modifiers.shift) {
+      scope.project.deselectAll();
+    }
+    mode = "marquee";
+    engine.notify();
+  };
+
+  tool.onMouseDrag = (event: paper.ToolEvent) => {
+    if (mode === "move") {
+      if (!changed) {
+        engine.checkpoint();
+        changed = true;
+      }
+      moveSelection(engine, event.delta);
+    } else if (mode === "scale" && scaleFrom && scaleStart) {
+      scaleSelection(engine, event, scaleFrom, scaleStart);
+    } else if (mode === "marquee") {
+      marquee?.remove();
+      marquee = drawMarquee(scope, event);
+    }
+  };
+
+  tool.onMouseUp = () => {
+    if (mode === "marquee" && marquee) {
+      const box = marquee.bounds;
+      marquee.remove();
+      marquee = null;
+      for (const child of engine.root.children) {
+        if (box.intersects(child.bounds)) {
+          child.selected = true;
+        }
+      }
+    }
+    mode = null;
+    engine.notify();
+  };
+  return tool;
+}
+
+function directTool(engine: SvgEditorEngine) {
+  const { scope } = engine;
+  const tool = new scope.Tool();
+  let grab: Grab | null = null;
+  let changed = false;
+
+  tool.onMouseDown = (event: paper.ToolEvent) => {
+    changed = false;
+    grab = null;
+    const hit = scope.project.hitTest(
+      event.point,
+      hitOptions(scope, { handles: true, segments: true })
+    );
+    if (!hit) {
+      scope.project.deselectAll();
+      engine.notify();
+      return;
+    }
+    const path = engine.pickable(hit.item, true) as
+      | paper.Path
+      | paper.CompoundPath
+      | null;
+    if (!path) {
+      return;
+    }
+    if (!path.selected) {
+      scope.project.deselectAll();
+      path.selected = true;
+    }
+    grab = grabFor(engine, hit, path, event);
+    engine.notify();
+  };
+
+  tool.onMouseDrag = (event: paper.ToolEvent) => {
+    if (!grab) {
+      return;
+    }
+    if (!changed) {
+      engine.checkpoint();
+      changed = true;
+    }
+    dragGrab(grab, event);
+  };
+
+  tool.onMouseUp = () => {
+    grab = null;
+    engine.notify();
+  };
+
+  tool.onKeyDown = (event: paper.KeyEvent) => {
+    if (event.key !== "delete" && event.key !== "backspace") {
+      return;
+    }
+    const segments = (scope.project.selectedItems as paper.Item[])
+      .flatMap((item) => (item instanceof paper.Path ? item.segments : []))
+      .filter((segment) => segment.selected);
+    if (segments.length === 0) {
+      return;
+    }
+    engine.checkpoint();
+    for (const segment of segments) {
+      segment.remove();
+    }
+    engine.notify();
+  };
+  return tool;
+}
+
+/** Smooth ↔ corner, for the point double-clicked with the point tool. */
+export const togglePointAt = (
+  engine: SvgEditorEngine,
+  point: paper.Point
+): boolean => {
+  const { scope } = engine;
+  const hit = scope.project.hitTest(
+    point,
+    hitOptions(scope, { fill: false, segments: true, stroke: false })
+  );
+  if (hit?.type !== "segment") {
+    return false;
+  }
+  engine.checkpoint();
+  const { segment } = hit;
+  if (segment.handleIn.isZero() && segment.handleOut.isZero()) {
+    segment.smooth({ type: "catmull-rom" });
+  } else {
+    segment.handleIn = new paper.Point(0, 0);
+    segment.handleOut = new paper.Point(0, 0);
+  }
+  engine.notify();
+  return true;
+};
+
+function penTool(engine: SvgEditorEngine, style: () => ToolStyle) {
+  const { scope } = engine;
+  const tool = new scope.Tool();
+  let path: paper.Path | null = null;
+  let current: paper.Segment | null = null;
+
+  const finish = () => {
+    if (path && path.segments.length < 2) {
+      path.remove();
+    }
+    path = null;
+    current = null;
+    engine.notify();
+  };
+
+  tool.onMouseDown = (event: paper.ToolEvent) => {
+    if (path) {
+      const first = path.firstSegment;
+      const closeEnough =
+        path.segments.length > 2 &&
+        first.point.getDistance(event.point) < 8 / scope.view.zoom;
+      if (closeEnough) {
+        path.closed = true;
+        current = first;
+        return;
+      }
+      path.add(event.point);
+      current = path.lastSegment;
+      return;
+    }
+    engine.checkpoint();
+    scope.project.deselectAll();
+    path = new paper.Path();
+    applyStyle(path, style());
+    if (!(path.fillColor || path.strokeColor)) {
+      path.strokeColor = new paper.Color("#111111");
+      path.strokeWidth = 1;
+    }
+    engine.root.addChild(path);
+    path.add(event.point);
+    path.selected = true;
+    current = path.lastSegment;
+  };
+
+  // Dragging pulls a curve's handles out of the point, mirrored either side.
+  tool.onMouseDrag = (event: paper.ToolEvent) => {
+    if (!current) {
+      return;
+    }
+    const out = event.point.subtract(current.point);
+    current.handleOut = out;
+    current.handleIn = out.multiply(-1);
+  };
+
+  tool.onMouseUp = () => {
+    if (path?.closed) {
+      finish();
+    }
+  };
+
+  tool.onKeyDown = (event: paper.KeyEvent) => {
+    if (event.key === "enter" || event.key === "escape") {
+      finish();
+    }
+  };
+
+  // Switching away leaves the path as drawn (see SvgEditor's tool change).
+  (tool as paper.Tool & { finish?: () => void }).finish = finish;
+  return tool;
+}
+
+function shapeTool(
+  engine: SvgEditorEngine,
+  kind: "rect" | "ellipse",
+  style: () => ToolStyle
+) {
+  const { scope } = engine;
+  const tool = new scope.Tool();
+  let shape: paper.Path | null = null;
+
+  tool.onMouseDown = () => {
+    engine.checkpoint();
+    scope.project.deselectAll();
+  };
+
+  tool.onMouseDrag = (event: paper.ToolEvent) => {
+    shape?.remove();
+    let to = event.point;
+    if (event.modifiers.shift) {
+      const d = event.point.subtract(event.downPoint);
+      const side = Math.max(Math.abs(d.x), Math.abs(d.y));
+      to = event.downPoint.add(
+        new paper.Point(
+          (Math.sign(d.x) || 1) * side,
+          (Math.sign(d.y) || 1) * side
+        )
+      );
+    }
+    const box = new paper.Rectangle(event.downPoint, to);
+    shape =
+      kind === "rect"
+        ? new paper.Path.Rectangle(box)
+        : new paper.Path.Ellipse(box);
+    applyStyle(shape, style());
+    if (!(shape.fillColor || shape.strokeColor)) {
+      shape.fillColor = new paper.Color("#111111");
+    }
+    engine.root.addChild(shape);
+  };
+
+  tool.onMouseUp = () => {
+    if (shape) {
+      shape.selected = true;
+    }
+    shape = null;
+    engine.notify();
+  };
+  return tool;
+}
+
+/** All the tools for one engine, by name. */
+export const createTools = (
+  engine: SvgEditorEngine,
+  style: () => ToolStyle
+): Record<ToolName, paper.Tool> => ({
+  direct: directTool(engine),
+  ellipse: shapeTool(engine, "ellipse", style),
+  pen: penTool(engine, style),
+  rect: shapeTool(engine, "rect", style),
+  select: selectTool(engine),
+});

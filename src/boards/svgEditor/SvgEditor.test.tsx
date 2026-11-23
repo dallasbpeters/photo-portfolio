@@ -1,0 +1,79 @@
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+/**
+ * The SVG editor as it opens over an item: it loads the file, the panel
+ * follows the selection, Combine works from the panel, and Save hands the
+ * file to the board's save.
+ */
+
+const saveSvgEdit = vi.fn(async (_id: string, _svg: string) => undefined);
+vi.mock("../io/svgEditEvents", () => ({ saveSvgEdit }));
+vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
+
+const { SvgEditor } = await import("./SvgEditor");
+
+const SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <rect x="20" y="20" width="100" height="100" fill="#ff5500"/>
+  <circle cx="120" cy="120" r="60" fill="#041045"/>
+</svg>`;
+const URL_OF = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(SVG)}`;
+
+let root: Root | null = null;
+let host: HTMLDivElement | null = null;
+
+const flush = () =>
+  act(() => new Promise<void>((resolve) => setTimeout(resolve, 50)));
+
+const button = (label: string) =>
+  [...document.querySelectorAll("button")].find(
+    (b) => b.textContent === label
+  ) as HTMLButtonElement | undefined;
+
+afterEach(async () => {
+  await act(() => root?.unmount());
+  host?.remove();
+});
+
+describe("SvgEditor", () => {
+  it("edits an SVG and saves it back", async () => {
+    host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    await act(() => {
+      root?.render(
+        <SvgEditor
+          itemId="item-1"
+          onClose={() => undefined}
+          rect={new DOMRect(300, 120, 360, 360)}
+          url={URL_OF}
+        />
+      );
+    });
+    await flush();
+    await flush();
+    expect(document.querySelector(".svg-editor__canvas")).not.toBeNull();
+    expect(document.body.textContent).toContain("Select a shape");
+
+    // ⌘A selects both shapes; the panel offers to combine them.
+    await act(() => {
+      window.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "a", metaKey: true })
+      );
+    });
+    expect(button("Unite")).toBeTruthy();
+    expect(document.body.textContent).toContain("Paint");
+
+    await act(() => button("Unite")?.click());
+    expect(button("Unite")).toBeUndefined();
+
+    await act(() => button("Save")?.click());
+    await flush();
+    const [id, svg] = saveSvgEdit.mock.calls[0] ?? [];
+    expect(id).toBe("item-1");
+    const saved = new DOMParser().parseFromString(svg ?? "", "image/svg+xml");
+    expect(saved.documentElement.getAttribute("viewBox")).toBe("0 0 200 200");
+    expect(saved.querySelectorAll("path, rect, circle")).toHaveLength(1);
+  });
+});
