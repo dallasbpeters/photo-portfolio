@@ -108,6 +108,12 @@
   color: inherit;
 }
 
+/* The box draws the focus ring (.input:focus-within). The field inside it
+   must not draw the page's own :focus-visible ring too, or it shows twice. */
+.input > .input__field:focus-visible {
+  outline: none;
+}
+
 .input__field::placeholder {
   color: inherit;
   opacity: 0.6;

@@ -97,3 +97,9 @@
   background: color-mix(in oklch, currentColor 8%, transparent);
   border-radius: 999px;
 }
+
+/* The upload draws the focus ring (:focus-within); the input inside must not
+   draw the page's own :focus-visible ring too, or it shows twice. */
+.upload .upload__input:focus-visible {
+  outline: none;
+}

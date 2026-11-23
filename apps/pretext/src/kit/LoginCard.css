@@ -137,3 +137,9 @@
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
+
+/* The login-card__field draws the focus ring (:focus-within); the input inside must not
+   draw the page's own :focus-visible ring too, or it shows twice. */
+.login-card__field .login-card__input:focus-visible {
+  outline: none;
+}

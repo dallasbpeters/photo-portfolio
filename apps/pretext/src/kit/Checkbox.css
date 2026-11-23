@@ -66,3 +66,9 @@
   cursor: not-allowed;
   opacity: 0.5;
 }
+
+/* The checkbox draws the focus ring (:focus-within); the input inside must not
+   draw the page's own :focus-visible ring too, or it shows twice. */
+.checkbox .checkbox__input:focus-visible {
+  outline: none;
+}
