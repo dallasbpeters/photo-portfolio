@@ -288,3 +288,9 @@
   padding-inline-start: 1.25rem;
   margin: 0;
 }
+
+/* The Proposed label is as wide as its word, not the card. */
+.topic-card .topic-card__status {
+  justify-self: start;
+  width: fit-content;
+}
