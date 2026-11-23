@@ -79,7 +79,8 @@
 }
 
 /* The two ways to start a project, side by side at the right. */
-.dashboard__actions {
+/* After `.dashboard__head > div`, which stacks the title block. */
+.dashboard__head > .dashboard__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
