@@ -1,17 +1,13 @@
-import Cancel01Icon from "@hugeicons-pro/core-stroke-sharp/Cancel01Icon";
-import Delete02Icon from "@hugeicons-pro/core-stroke-sharp/Delete02Icon";
-import RefreshIcon from "@hugeicons-pro/core-stroke-sharp/RefreshIcon";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Badge } from "../kit/Badge";
 import { Button } from "../kit/Button";
 import { Card } from "../kit/Card";
 import { Checkbox } from "../kit/Checkbox";
-import { Dialog } from "../kit/Dialog";
 import { Progress } from "../kit/Progress";
 import { Text } from "../kit/Text";
 import { Textarea } from "../kit/Textarea";
 import { useToast } from "../kit/Toast";
-import { Glyph } from "./Glyph";
+import { FileActions, useFileSelection } from "./FileSelection";
 import { IntakeDrop, type Sorted } from "./IntakeDrop";
 import {
   type FileSection,
@@ -77,17 +73,13 @@ function FileRowView({
   file,
   selected,
   onSelectedChange,
-  onRemove,
-  onRetry,
 }: {
   file: StudyFile;
   selected: boolean;
   onSelectedChange: (selected: boolean) => void;
-  onRemove: () => void;
-  onRetry: () => void;
 }) {
   return (
-    <li className="ingestion__file">
+    <li className="ingestion__file" data-selected={selected ? "" : undefined}>
       <Checkbox
         aria-label={`Select ${file.name}`}
         checked={selected}
@@ -95,7 +87,7 @@ function FileRowView({
       />
       <div className="ingestion__file-text">
         <strong className="ingestion__file-name">
-          {file.name.replace(NAME_BREAKS, "$1​")}
+          {file.name.replace(NAME_BREAKS, "$1\u200b")}
         </strong>
         <small className="ingestion__file-detail">
           {formatSize(file.size)} · {file.detail}
@@ -108,70 +100,23 @@ function FileRowView({
           />
         ) : null}
       </div>
-      <div className="ingestion__file-actions">
-        {file.status === "error" && file.size <= MAX_BYTES ? (
-          <Button
-            aria-label={`Retry ${file.name}`}
-            leadingIcon={<Glyph icon={RefreshIcon} />}
-            onClick={onRetry}
-            variant="no-border"
-          >
-            Retry
-          </Button>
-        ) : null}
-        {/* Removing is offered once the file is picked, not on every row. */}
-        {selected ? (
-          <Button
-            aria-label={`Remove ${file.name}`}
-            leadingIcon={<Glyph icon={Cancel01Icon} />}
-            onClick={onRemove}
-            variant="no-border-danger"
-          />
-        ) : null}
-      </div>
     </li>
   );
 }
 
 function SectionCard({
-  section,
   files,
-  update,
+  onSelect,
+  section,
+  selected,
 }: {
-  section: FileSection;
   files: StudyFile[];
-  update: UpdateStudy;
+  /** Ticks or unticks these files. */
+  onSelect: (ids: string[], on: boolean) => void;
+  section: FileSection;
+  selected: ReadonlySet<string>;
 }) {
-  const { toast } = useToast();
-  const [selected, setSelected] = useState<string[]>([]);
-  const remove = (file: StudyFile) => {
-    update((s) => ({ ...s, files: s.files.filter((f) => f.id !== file.id) }));
-    toast(`Removed ${file.name}.`, {
-      actionLabel: "Undo",
-      onAction: () => update((s) => ({ ...s, files: [...s.files, file] })),
-    });
-  };
-  const retry = (file: StudyFile) =>
-    update((s) => ({
-      ...s,
-      files: s.files.map((f) =>
-        f.id === file.id
-          ? { ...f, detail: "Retrying…", progress: 0, status: "uploading" }
-          : f
-      ),
-    }));
-  const selectedFiles = files.filter((file) => selected.includes(file.id));
-  const deleteSelected = () => {
-    const ids = new Set(selectedFiles.map((file) => file.id));
-    update((s) => ({
-      ...s,
-      files: s.files.filter((file) => !ids.has(file.id)),
-    }));
-    setSelected([]);
-    toast(
-      `Removed ${selectedFiles.length} ${selectedFiles.length === 1 ? "file" : "files"}.`
-    );
-  };
+  const all = files.length > 0 && files.every((f) => selected.has(f.id));
   return (
     <Card
       className="ingestion__section"
@@ -183,16 +128,8 @@ function SectionCard({
                 <FileRowView
                   file={f}
                   key={f.id}
-                  onRemove={() => remove(f)}
-                  onRetry={() => retry(f)}
-                  onSelectedChange={(checked) =>
-                    setSelected((current) =>
-                      checked
-                        ? [...new Set([...current, f.id])]
-                        : current.filter((id) => id !== f.id)
-                    )
-                  }
-                  selected={selected.includes(f.id)}
+                  onSelectedChange={(on) => onSelect([f.id], on)}
+                  selected={selected.has(f.id)}
                 />
               ))}
             </ul>
@@ -201,39 +138,21 @@ function SectionCard({
               No files yet. Add them above.
             </Text>
           )}
-          <div className="ingestion__section-actions">
-            {selectedFiles.length ? (
+          {files.length > 1 ? (
+            <div className="ingestion__section-actions">
               <Button
-                leadingIcon={<Glyph icon={Delete02Icon} />}
-                onClick={deleteSelected}
-                variant="no-border-danger"
-              >
-                Delete selected ({selectedFiles.length})
-              </Button>
-            ) : null}
-            {files.length > 1 ? (
-              <Dialog
-                confirmLabel="Remove all"
-                description={`All ${files.length} files in ${section.title} will be removed from this study.`}
-                onConfirm={() => {
-                  update((s) => ({
-                    ...s,
-                    files: s.files.filter((f) => f.category !== section.id),
-                  }));
-                  toast(`Cleared ${section.title}.`);
-                }}
-                title={`Remove all files from ${section.title}?`}
-                trigger={
-                  <Button
-                    leadingIcon={<Glyph icon={Delete02Icon} />}
-                    variant="no-border-danger"
-                  >
-                    Remove all ({files.length})
-                  </Button>
+                onClick={() =>
+                  onSelect(
+                    files.map((f) => f.id),
+                    !all
+                  )
                 }
-              />
-            ) : null}
-          </div>
+                variant="no-border-text"
+              >
+                {all ? "Select none" : `Select all (${files.length})`}
+              </Button>
+            </div>
+          ) : null}
         </div>
       }
       title={section.title}
@@ -252,6 +171,7 @@ export function IngestionStage({
 }) {
   useUploadSimulation(state, update);
   const { toast } = useToast();
+  const selection = useFileSelection(state.files);
   // Files from the one drop zone, each into the section it was said to be.
   const addSorted = (sorted: Sorted[]) => {
     update((s) => ({
@@ -318,8 +238,9 @@ export function IngestionStage({
           <SectionCard
             files={state.files.filter((f) => f.category === section.id)}
             key={section.id}
+            onSelect={selection.select}
             section={section}
-            update={update}
+            selected={selection.ids}
           />
         ))}
       </div>
@@ -338,6 +259,11 @@ export function IngestionStage({
           value={state.notes}
         />
       </Card>
+      <FileActions
+        clear={selection.clear}
+        selected={selection.selected}
+        update={update}
+      />
     </div>
   );
 }

@@ -1,0 +1,91 @@
+/* Black, at the foot of the page, centred: it reads as a tool held over
+   the page while a selection lasts, and goes when the selection does. */
+.selection-bar {
+  position: fixed;
+  inset-block-end: 1.25rem;
+  inset-inline-start: 50%;
+  z-index: 45;
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  max-width: calc(100vw - 2.5rem);
+  padding: 0.375rem 0.375rem 0.375rem 1.125rem;
+  color: var(--color-background);
+  background: var(--color-ink);
+  border-radius: 999px;
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--color-ink) 25%, transparent);
+  transform: translateX(-50%);
+}
+
+.selection-bar__count {
+  font-size: var(--control-font-size, 13px);
+  font-weight: var(--control-font-weight, 500);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.selection-bar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+/* Actions on the bar: light on black, no fill until hovered. */
+.selection-bar__action {
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+  height: 2.25rem;
+  padding: 0 0.875rem;
+  font: inherit;
+  font-size: var(--control-font-size, 13px);
+  font-weight: var(--control-font-weight, 500);
+  color: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+}
+
+.selection-bar__action:hover,
+.selection-bar__clear:hover {
+  background: color-mix(in srgb, var(--color-background) 14%, transparent);
+}
+
+.selection-bar__action--danger {
+  color: color-mix(in srgb, var(--color-error) 55%, var(--color-background));
+}
+
+.selection-bar__action:focus-visible,
+.selection-bar__clear:focus-visible {
+  outline: 2px solid var(--color-background);
+  outline-offset: 2px;
+}
+
+.selection-bar__clear {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+}
+
+/* The kit menu as a bar action: its own look stays in its popup. */
+.selection-bar .menu.selection-bar__action {
+  min-height: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.selection-bar .menu.selection-bar__action:hover {
+  background: color-mix(in srgb, var(--color-background) 14%, transparent);
+}
