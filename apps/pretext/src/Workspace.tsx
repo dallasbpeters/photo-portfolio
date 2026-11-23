@@ -22,6 +22,7 @@ import { AppHeader } from "./shell/AppHeader";
 import { AppIcon } from "./shell/AppIcon";
 import { Manual } from "./shell/Manual";
 import { SetupAssistant } from "./shell/SetupAssistant";
+import { SetupDock } from "./shell/setup/SetupDock";
 
 const Inspector = lazy(() =>
   import("@rolemodel/dev-overlay/react").then(({ DevOverlay }) => ({
@@ -190,6 +191,7 @@ function WorkspaceContent({
             user={session?.user}
           />
           {content}
+          <SetupDock />
         </div>
       )}
       {inspectorEnabled ? (

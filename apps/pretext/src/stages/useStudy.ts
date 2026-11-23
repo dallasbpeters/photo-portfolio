@@ -330,6 +330,22 @@ function load(project: string, storageKey: string): StudyState {
   return seedStudy(project);
 }
 
+/** Writes a project's study state before it is first opened (setup). */
+export function saveStudy(
+  accountId: string,
+  project: string,
+  state: StudyState
+) {
+  try {
+    localStorage.setItem(
+      `${STORAGE_PREFIX}${accountId}:${project}`,
+      JSON.stringify(state)
+    );
+  } catch {
+    // Storage unavailable: the project opens from its seed instead.
+  }
+}
+
 /** Study state for one project, kept in memory and mirrored to localStorage. */
 export function useStudy(project: string) {
   const { accountId } = useProjects();

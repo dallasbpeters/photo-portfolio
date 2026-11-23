@@ -1,0 +1,362 @@
+/*
+ * The setup assistant, at full size (#/setup) and in the dock on every other
+ * page. Colour only where it means something: your answers in the primary,
+ * the assistant in the surface, answered fields ticked in green.
+ */
+.setup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+  gap: 2rem;
+  align-items: start;
+  max-width: 68rem;
+  padding: 2rem;
+  margin-inline: auto;
+}
+
+.setup__main {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 1rem;
+  height: calc(100dvh - 9rem);
+}
+
+.setup__head {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.setup__head .text {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+/* The conversation: the log scrolls, the answer stays below it. */
+.setup__chat {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 1rem;
+  min-height: 0;
+}
+
+.setup__log {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0;
+  margin: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.setup__stage {
+  padding-block-start: 0.75rem;
+  font-family: var(--font-label);
+  font-size: var(--status-font-size, 11px);
+  color: var(--color-muted-ink);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.setup__message {
+  max-width: 34rem;
+  padding: 0.75rem 1rem;
+  line-height: 1.5;
+  border-radius: 8px;
+}
+
+.setup__message--assistant {
+  align-self: flex-start;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.setup__message--you {
+  align-self: flex-end;
+  color: var(--color-background);
+  background: var(--color-primary);
+}
+
+.setup__typing {
+  display: inline-flex;
+  gap: 0.3rem;
+  align-items: center;
+}
+
+.setup__typing span {
+  width: 0.4rem;
+  height: 0.4rem;
+  background: var(--color-muted-ink);
+  border-radius: 50%;
+  animation: setup-typing 900ms ease-in-out infinite;
+}
+
+.setup__typing span:nth-child(2) {
+  animation-delay: 150ms;
+}
+
+.setup__typing span:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+@keyframes setup-typing {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .setup__typing span {
+    animation: none;
+  }
+}
+
+.setup__answer {
+  max-height: 55dvh;
+  padding-block-start: 1rem;
+  overflow-y: auto;
+  border-block-start: 1px solid var(--color-border);
+}
+
+/* Choices and actions sit at the right, where actions go. */
+.setup__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: flex-end;
+}
+
+.setup__form {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-end;
+}
+
+.setup__form > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.setup__upload,
+.setup__cards,
+.setup__fieldset {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.setup__files,
+.setup__topics {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.setup__files li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: center;
+}
+
+.setup__file-detail {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  color: var(--color-green);
+}
+
+.setup__card {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.setup__card[data-status="approved"] {
+  border-color: var(--color-green);
+}
+
+.setup__card[data-status="rejected"] {
+  border-color: var(--color-error);
+}
+
+.setup__card p {
+  margin: 0;
+}
+
+.setup__card-label {
+  font-family: var(--font-label);
+  font-size: var(--status-font-size, 11px);
+  color: var(--color-muted-ink);
+}
+
+.setup__topic-note {
+  display: block;
+  padding-inline-start: 1.75rem;
+  font-size: 0.8125rem;
+  color: var(--color-muted-ink);
+}
+
+/* The project it builds. */
+.setup__sheet {
+  position: sticky;
+  inset-block-start: 1rem;
+  display: grid;
+  gap: 1rem;
+  max-height: calc(100dvh - 9rem);
+  padding: 1.25rem;
+  overflow-y: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.setup__sheet-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.setup__count {
+  font-family: var(--font-label);
+  font-size: var(--status-font-size, 11px);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted-ink);
+}
+
+.setup__sections {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.setup__section h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.setup__fields {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.setup__field dt {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  font-size: 0.8125rem;
+  color: var(--color-muted-ink);
+}
+
+.setup__field[data-filled] dt {
+  color: var(--color-green);
+}
+
+.setup__field dd {
+  margin: 0.25rem 0 0;
+  color: var(--color-muted-ink);
+  overflow-wrap: anywhere;
+}
+
+.setup__field[data-filled] dd {
+  color: var(--color-ink);
+}
+
+:root .setup__field .setup__change {
+  --button-padding: 0;
+
+  margin-inline-start: auto;
+}
+
+.setup__create {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 48rem) {
+  .setup {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1rem;
+  }
+
+  .setup__sheet {
+    position: static;
+    max-height: none;
+  }
+}
+
+/* The dock: a launcher at the corner, then a panel beside the page. */
+.setup-dock__launcher {
+  position: fixed;
+  inset-block-end: 1.25rem;
+  inset-inline-start: 1.25rem;
+  z-index: 40;
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.625rem 1rem;
+  font: inherit;
+  font-size: var(--control-font-size, 13px);
+  font-weight: var(--control-font-weight, 500);
+  color: var(--color-ink);
+  cursor: pointer;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+}
+
+.setup-dock__launcher:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.setup-dock {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: 40;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 1rem;
+  width: min(100%, 28rem);
+  padding: 1rem;
+  background: var(--color-background);
+  border-inline-start: 1px solid var(--color-border);
+}
+
+.setup-dock__head {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.setup-dock__title {
+  display: inline-flex;
+  flex: 1 1 auto;
+  gap: 0.5rem;
+  align-items: center;
+  font-weight: 600;
+}
+
+.setup-dock .setup__sheet {
+  position: static;
+  max-height: none;
+}
+
+.setup-dock .setup__message {
+  max-width: 22rem;
+}
