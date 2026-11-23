@@ -1,4 +1,5 @@
 import { blobsTool } from "./generators/blobs";
+import { contoursTool } from "./generators/contours";
 import { ditherTool } from "./generators/dither";
 import { flowTool } from "./generators/flow";
 import { gradientTool } from "./generators/gradient";
@@ -9,10 +10,13 @@ import { lineWavesTool } from "./generators/lineWaves";
 import { liquidTool } from "./generators/liquid";
 import { meshTool } from "./generators/mesh";
 import { mosaicTool } from "./generators/mosaic";
+import { packingTool } from "./generators/packing";
 import { patternTool } from "./generators/pattern";
 import { pixelFieldTool } from "./generators/pixelField";
 import { radialTool } from "./generators/radial";
+import { tilesTool } from "./generators/tiles";
 import { typeEchoTool } from "./generators/typeEcho";
+import { warpGridTool } from "./generators/warpGrid";
 import { withCompositing } from "./imageComposite";
 import type { ImageTool, StudioParam, StudioValues } from "./types";
 
@@ -33,6 +37,10 @@ export const IMAGE_TOOLS: ImageTool[] = [
   radialTool,
   lineWavesTool,
   isoBlocksTool,
+  tilesTool,
+  contoursTool,
+  warpGridTool,
+  packingTool,
 ].map(withCompositing);
 
 /** Neutral colours for when no brand is chosen. */

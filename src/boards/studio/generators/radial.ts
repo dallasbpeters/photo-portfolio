@@ -156,6 +156,33 @@ const petals = (v: StudioValues, ctx: RenderContext, s: Setup): Prim[] => {
   return out;
 };
 
+/** The golden angle: each seed turned this far from the last never lines up. */
+const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+
+/** Seeds in a sunflower head: one spiral, at the golden angle (Vogel's). */
+const sunflower = (v: StudioValues, ctx: RenderContext, s: Setup): Prim[] => {
+  const out: Prim[] = [];
+  const seeds = Math.max(10, Math.round(numOr(v.seeds, 600)));
+  const spacing = s.outer / Math.sqrt(seeds);
+  const size = (spacing * numOr(v.width, 50)) / 100;
+  for (let i = 0; i < seeds; i += 1) {
+    const r = spacing * Math.sqrt(i + 0.5);
+    if (r < s.inner) {
+      continue;
+    }
+    const a = i * GOLDEN + s.twist;
+    const t = r / s.outer;
+    out.push({
+      fill: colourAt(v, ctx, i, t),
+      r: size * (v.grow === false ? 0.5 : 0.2 + 0.4 * t),
+      t: "circle",
+      x: s.cx + Math.cos(a) * r,
+      y: s.cy + Math.sin(a) * r,
+    });
+  }
+  return out;
+};
+
 const MODES: Record<
   string,
   (v: StudioValues, ctx: RenderContext, s: Setup) => Prim[]
@@ -165,6 +192,7 @@ const MODES: Record<
   petals,
   rings,
   spokes,
+  sunflower,
 };
 
 const shapesOf = (v: StudioValues, ctx: RenderContext): Prim[] =>
@@ -180,7 +208,7 @@ const isMode =
 
 export const radialTool: ImageTool = {
   blurb:
-    "Patterns about a centre: rings, a sunburst, spokes, dots on rings or a rosette of petals; the centre can sit off the edge. Goes in as an SVG.",
+    "Patterns about a centre: rings, a sunburst, spokes, dots on rings, a rosette of petals or a sunflower spiral; the centre can sit off the edge. Goes in as an SVG.",
   draw: (g, v, ctx) => drawPrims(g, shapesOf(v, ctx), ctx, groundOf(v)),
   id: "radial",
   kind: "image",
@@ -194,6 +222,10 @@ export const radialTool: ImageTool = {
     {
       name: "Dot rings",
       values: { count: 48, mode: "dots", rings: 14, twist: 6 },
+    },
+    {
+      name: "Sunflower",
+      values: { falloff: 30, mode: "sunflower", seeds: 900, width: 80 },
     },
     {
       name: "Rosette",
@@ -212,6 +244,7 @@ export const radialTool: ImageTool = {
         { label: "Spokes", value: "spokes" },
         { label: "Dots on rings", value: "dots" },
         { label: "Petals", value: "petals" },
+        { label: "Sunflower spiral", value: "sunflower" },
       ],
       type: "select",
     },
@@ -222,6 +255,17 @@ export const radialTool: ImageTool = {
       max: 180,
       min: 2,
       type: "range",
+      when: (v) => !isMode("sunflower")(v),
+    },
+    {
+      default: 600,
+      key: "seeds",
+      label: "Seeds",
+      max: 3000,
+      min: 10,
+      step: 10,
+      type: "range",
+      when: isMode("sunflower"),
     },
     {
       default: 8,
@@ -239,7 +283,7 @@ export const radialTool: ImageTool = {
       max: 100,
       min: 5,
       type: "range",
-      when: isMode("burst", "dots", "petals"),
+      when: isMode("burst", "dots", "petals", "sunflower"),
     },
     {
       default: 3,
@@ -303,7 +347,7 @@ export const radialTool: ImageTool = {
       key: "grow",
       label: "Dots grow outward",
       type: "checkbox",
-      when: isMode("dots"),
+      when: isMode("dots", "sunflower"),
     },
     {
       count: 2,
