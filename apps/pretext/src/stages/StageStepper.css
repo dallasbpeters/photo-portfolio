@@ -158,12 +158,15 @@
   color: var(--color-ink);
 }
 
+/* Centred on the row of stops, and adding no height to it, so the strip
+   keeps the same space above and below. */
 .stage-stepper__toggle {
   display: inline-grid;
   place-items: center;
   width: 1.875rem;
   height: 1.875rem;
   padding: 0;
+  margin-block: calc((var(--stop) - 1.875rem) / 2);
   color: var(--color-ink);
   cursor: pointer;
   background: transparent;
