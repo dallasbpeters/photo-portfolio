@@ -3,7 +3,6 @@ import ArrowRight01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowRight01Icon"
 import Download04Icon from "@hugeicons-pro/core-stroke-sharp/Download04Icon";
 import Edit02Icon from "@hugeicons-pro/core-stroke-sharp/Edit02Icon";
 import FloppyDiskIcon from "@hugeicons-pro/core-stroke-sharp/FloppyDiskIcon";
-import Sent02Icon from "@hugeicons-pro/core-stroke-sharp/Sent02Icon";
 import Share08Icon from "@hugeicons-pro/core-stroke-sharp/Share08Icon";
 import { useState } from "react";
 import { Badge } from "../kit/Badge";
@@ -15,7 +14,6 @@ import {
   ResetIcon,
 } from "../kit/ButtonGroup";
 import { Card } from "../kit/Card";
-import { Dialog } from "../kit/Dialog";
 import { Tag } from "../kit/Tag";
 import { Text } from "../kit/Text";
 import { useToast } from "../kit/Toast";
@@ -38,7 +36,6 @@ import {
   draftedSections,
   type StudyState,
   setDone,
-  stageBlocker,
   type UpdateStudy,
 } from "./useStudy";
 import "./DraftingStage.css";
@@ -202,7 +199,6 @@ export function DraftingStage({
   const { toast } = useToast();
   const [saved, setSaved] = useState<string | null>(null);
   const drafted = draftedSections(state).length;
-  const blocker = stageBlocker(state, 4);
   const head = (
     <header className="stage-head">
       <Text variant="h1">Manuscript Drafting</Text>
@@ -319,30 +315,7 @@ export function DraftingStage({
             </ButtonGroupItem>
           )}
         </ButtonGroup>
-        <Dialog
-          confirmLabel="Submit"
-          description={`All ${manuscriptSections.length} sections will be sent to your co-authors for review. You can reopen the draft afterwards.`}
-          onConfirm={() => {
-            update((s) => ({ ...setDone(s, 4, true), submitted: true }));
-            toast("Manuscript submitted for co-author review.");
-          }}
-          title="Submit the manuscript?"
-          trigger={
-            <Button
-              disabled={blocker !== null}
-              leadingIcon={icon(Sent02Icon)}
-              variant="positive"
-            >
-              Submit manuscript
-            </Button>
-          }
-        />
       </div>
-      {blocker ? (
-        <Text className="drafting__hint" variant="small">
-          {blocker}
-        </Text>
-      ) : null}
       <StageTip id="drafting-section">
         Every section reads in order here. Start writing or Generate now on an
         empty section; Edit manuscript changes any of them.

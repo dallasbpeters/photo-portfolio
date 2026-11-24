@@ -5,6 +5,7 @@ import { Button } from "./kit/Button";
 import { Card } from "./kit/Card";
 import { Input } from "./kit/Input";
 import { LoginCard, type LoginCredentials } from "./kit/LoginCard";
+import { ProcessSequence } from "./kit/ProcessSequence";
 import { Text } from "./kit/Text";
 import { go } from "./navigation";
 import { ResetPassword } from "./ResetPassword";
@@ -230,6 +231,7 @@ export function Login({ page, enter }: { page: string; enter: () => void }) {
         <Text variant="lead">
           Scientific writing, LLM-assisted, fully traceable.
         </Text>
+        <ProcessSequence className="entry-screen__process" />
       </div>
       <section aria-label="Account" className="entry-screen__panel">
         {panel}

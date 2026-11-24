@@ -501,8 +501,36 @@ export const aiDrafts: Record<SectionId, string> = {
 
 const WHITESPACE = /\s+/;
 
-export const wordCount = (text: string | undefined) =>
-  text?.trim() ? text.trim().split(WHITESPACE).length : 0;
+const BLOCK_END = /<\/(p|h[1-6]|li|blockquote)>|<br\s*\/?>/gi;
+const TAG = /<[^>]+>/g;
+const BLANK_RUNS = /\n{3,}/g;
+const ENTITIES: Record<string, string> = {
+  "&#39;": "'",
+  "&amp;": "&",
+  "&gt;": ">",
+  "&lt;": "<",
+  "&nbsp;": " ",
+  "&quot;": '"',
+};
+const ENTITY = /&(amp|lt|gt|quot|nbsp|#39);/g;
+
+/**
+ * A section's text without its formatting. Sections are written in the
+ * rich-text editor and saved as HTML; text written before that is plain and
+ * passes through unchanged.
+ */
+export const plainText = (text: string | undefined): string =>
+  (text ?? "")
+    .replace(BLOCK_END, "\n\n")
+    .replace(TAG, "")
+    .replace(ENTITY, (entity) => ENTITIES[entity] ?? entity)
+    .replace(BLANK_RUNS, "\n\n")
+    .trim();
+
+export const wordCount = (text: string | undefined) => {
+  const plain = plainText(text);
+  return plain ? plain.split(WHITESPACE).length : 0;
+};
 
 /** A section counts as drafted once it has this many words. */
 export const DRAFTED_WORDS = 20;

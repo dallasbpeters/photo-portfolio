@@ -174,15 +174,19 @@ export function ScreeningProgressPanel({
   return (
     <Panel
       className="study-panel study-panel--right screening-progress"
-      headerAction={
-        <Button
-          leadingIcon={<Glyph icon={FileDownloadIcon} />}
-          onClick={() => exportSearchLog(state.searchLog)}
-          title="A CSV of every search across findings and topics: database, date, query and record counts"
-          variant="ghost"
-        >
-          Export search log
-        </Button>
+      // In the footer, with every other panel's actions; the header holds
+      // only the title.
+      footer={
+        <div className="study-panel__actions">
+          <Button
+            leadingIcon={<Glyph icon={FileDownloadIcon} />}
+            onClick={() => exportSearchLog(state.searchLog)}
+            title="A CSV of every search across findings and topics: database, date, query and record counts"
+            variant="ghost"
+          >
+            Export search log
+          </Button>
+        </div>
       }
       onOpenChange={onOpenChange}
       open={open}

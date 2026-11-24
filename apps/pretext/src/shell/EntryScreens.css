@@ -23,6 +23,41 @@
   width: min(100%, 28rem);
 }
 
+.entry-screen__process {
+  margin-top: 1.5rem;
+}
+
+/* Wide screens: two halves, as Pretext has it. Brand and the process on
+   the left, on the page colour; the form on the right, on the surface. */
+@media (width >= 60rem) {
+  .entry-screen {
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    align-content: stretch;
+    padding: 0;
+  }
+
+  .entry-screen__identity {
+    align-content: start;
+    justify-self: stretch;
+    width: auto;
+    padding: 5rem 3rem;
+  }
+
+  .entry-screen__panel {
+    align-content: center;
+    justify-items: center;
+    justify-self: stretch;
+    width: auto;
+    padding: 3rem;
+    background: var(--color-surface);
+  }
+
+  .entry-screen__panel > * {
+    width: min(100%, 28rem);
+  }
+}
+
 .entry-screen__identity .brand-logo {
   width: auto;
   max-width: 100%;

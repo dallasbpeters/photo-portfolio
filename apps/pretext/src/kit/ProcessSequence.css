@@ -1,0 +1,117 @@
+/* The sign-in screen's animation: what Pretext does, in four steps. */
+.process-sequence {
+  display: grid;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 40rem;
+  margin: 0;
+}
+
+.process-sequence__art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.process-sequence__piece {
+  opacity: 0.6;
+  fill: var(--color-muted-ink);
+}
+
+.process-sequence__thread {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-opacity: 0.45;
+  stroke-width: 1.25;
+}
+
+.process-sequence__thread--warm {
+  stroke: var(--color-warning);
+}
+
+.process-sequence__line {
+  fill: var(--color-primary);
+}
+
+.process-sequence__line--warm {
+  fill: var(--color-warning);
+}
+
+.process-sequence__line--dropped {
+  fill: var(--color-muted-ink);
+}
+
+.process-sequence__check {
+  fill: none;
+  stroke: var(--color-green);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.process-sequence__screen {
+  fill: var(--color-warning);
+}
+
+.process-sequence__page {
+  fill: var(--color-surface);
+  stroke: var(--color-border);
+}
+
+.process-sequence__heading {
+  fill: var(--color-ink);
+}
+
+.process-sequence__caption {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.process-sequence__steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.process-sequence__step {
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+  font-size: 0.8125rem;
+  color: var(--color-muted-ink);
+  transition: color 200ms ease-out;
+}
+
+.process-sequence__step[aria-current="step"] {
+  color: var(--color-ink);
+}
+
+.process-sequence__number {
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  transition-timing-function: ease-out;
+  transition-duration: 200ms;
+  transition-property: background-color, border-color, color;
+}
+
+.process-sequence__step[aria-current="step"] .process-sequence__number {
+  color: var(--color-background);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.process-sequence__detail {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-muted-ink);
+}

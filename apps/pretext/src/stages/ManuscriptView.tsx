@@ -6,6 +6,7 @@ import { Badge } from "../kit/Badge";
 import { Button } from "../kit/Button";
 import { Dialog } from "../kit/Dialog";
 import { Link } from "../kit/Link";
+import { RichTextEditor, toEditorHtml } from "../kit/RichTextEditor";
 import { Text } from "../kit/Text";
 import { Textarea } from "../kit/Textarea";
 import { useToast } from "../kit/Toast";
@@ -37,7 +38,6 @@ import "./ManuscriptView.css";
  */
 
 const AI_MS = 900;
-const PARAGRAPH_BREAK = /\n{2,}/;
 
 interface SectionStatus {
   /** Why Generate now is unavailable, or null when it can run. */
@@ -257,10 +257,9 @@ function ManuscriptSection({
         <Text as="h4" variant="section-heading">
           Review generated section
         </Text>
-        <Textarea
+        <RichTextEditor
           label={`Proposed ${title}`}
           onValueChange={setProposal}
-          rows={5}
           showLabel
           value={proposal}
         />
@@ -275,13 +274,12 @@ function ManuscriptSection({
   } else if (editing) {
     body = (
       <div className="manuscript__edit">
-        <Textarea
+        <RichTextEditor
           description={`${words} words · a section counts as drafted at ${DRAFTED_WORDS}`}
           id={`manuscript-text-${id}`}
           label={title}
           onValueChange={set}
           placeholder={`Write the ${title.toLowerCase()}…`}
-          rows={7}
           value={text}
         />
         {id === "discussion" ? (
@@ -290,7 +288,14 @@ function ManuscriptSection({
               disabled={!interpretations.length}
               leadingIcon={<Glyph icon={NoteEditIcon} />}
               onClick={() => {
-                set([text, ...interpretations].filter(Boolean).join("\n\n"));
+                set(
+                  [
+                    toEditorHtml(text),
+                    ...interpretations.map((i) => toEditorHtml(i ?? "")),
+                  ]
+                    .filter(Boolean)
+                    .join("")
+                );
                 toast(
                   `${interpretations.length} interpretation(s) inserted from Full Text Review.`
                 );
@@ -305,16 +310,12 @@ function ManuscriptSection({
     );
   } else if (text) {
     body = (
-      <div className="manuscript__prose">
-        {text
-          .split(PARAGRAPH_BREAK)
-          .filter(Boolean)
-          .map((paragraph) => (
-            <Text key={paragraph} variant="body-serif">
-              {paragraph}
-            </Text>
-          ))}
-      </div>
+      <RichTextEditor
+        className="manuscript__prose"
+        editable={false}
+        label={title}
+        value={text}
+      />
     );
   }
 

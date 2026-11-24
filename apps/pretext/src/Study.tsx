@@ -300,6 +300,7 @@ function StudySideRight(props: StudySideRightProps) {
         open={open}
         project={project}
         state={state}
+        update={update}
       />
     );
   }

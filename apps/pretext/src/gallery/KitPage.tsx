@@ -23,7 +23,9 @@ import { ListItemGallery } from "./ListItemGallery";
 import { MenuGallery } from "./MenuGallery";
 import { NavbarGallery } from "./NavbarGallery";
 import { PanelGallery } from "./PanelGallery";
+import { ProcessSequenceGallery } from "./ProcessSequenceGallery";
 import { ProgressGallery } from "./ProgressGallery";
+import { RichTextEditorGallery } from "./RichTextEditorGallery";
 import { SelectGallery } from "./SelectGallery";
 import { SkeletonGallery } from "./SkeletonGallery";
 import { TableGallery } from "./TableGallery";
@@ -50,6 +52,7 @@ export const KIT_SECTIONS: KitSection[] = [
   { Gallery: MenuGallery, group: "Actions", name: "Menu" },
   { Gallery: InputGallery, group: "Forms", name: "Input" },
   { Gallery: TextareaGallery, group: "Forms", name: "Textarea" },
+  { Gallery: RichTextEditorGallery, group: "Forms", name: "Rich Text Editor" },
   { Gallery: CheckboxGallery, group: "Forms", name: "Checkbox" },
   { Gallery: SelectGallery, group: "Forms", name: "Select" },
   { Gallery: UploadGallery, group: "Forms", name: "Upload" },
@@ -71,6 +74,11 @@ export const KIT_SECTIONS: KitSection[] = [
   { Gallery: ListItemGallery, group: "Surfaces", name: "List Item" },
   { Gallery: NavbarGallery, group: "Surfaces", name: "Navbar" },
   { Gallery: DividerGallery, group: "Surfaces", name: "Divider" },
+  {
+    Gallery: ProcessSequenceGallery,
+    group: "Surfaces",
+    name: "Process Sequence",
+  },
   { Gallery: TextGallery, group: "Type", name: "Text" },
 ];
 

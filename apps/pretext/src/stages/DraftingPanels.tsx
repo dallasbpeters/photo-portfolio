@@ -7,10 +7,12 @@ import File01Icon from "@hugeicons-pro/core-stroke-sharp/File01Icon";
 import FileEditIcon from "@hugeicons-pro/core-stroke-sharp/FileEditIcon";
 import LeftToRightListNumberIcon from "@hugeicons-pro/core-stroke-sharp/LeftToRightListNumberIcon";
 import Mail01Icon from "@hugeicons-pro/core-stroke-sharp/Mail01Icon";
+import Sent02Icon from "@hugeicons-pro/core-stroke-sharp/Sent02Icon";
 import SlidersHorizontalIcon from "@hugeicons-pro/core-stroke-sharp/SlidersHorizontalIcon";
 import Tick02Icon from "@hugeicons-pro/core-stroke-sharp/Tick02Icon";
 import { Button } from "../kit/Button";
 import { Card } from "../kit/Card";
+import { Dialog } from "../kit/Dialog";
 import { Divider } from "../kit/Divider";
 import { Menu, type MenuItem } from "../kit/Menu";
 import { Panel } from "../kit/Panel";
@@ -25,6 +27,7 @@ import {
   type Manuscript,
   manuscriptSections,
   manuscriptsFor,
+  plainText,
   type SectionId,
   wordCount,
 } from "./studyData";
@@ -32,6 +35,8 @@ import {
   approvedFindings,
   draftedSections,
   type StudyState,
+  setDone,
+  stageBlocker,
   type UpdateStudy,
 } from "./useStudy";
 import "./DraftingPanels.css";
@@ -68,7 +73,7 @@ export function manuscriptText(project: string, state: StudyState) {
   return [
     `${project} · Thesis Chapter ${state.setup.chapterNumber}`,
     ...manuscriptSections.map(
-      (m) => `\n${m.title}\n\n${state.sections[m.id] ?? ""}`
+      (m) => `\n${m.title}\n\n${plainText(state.sections[m.id])}`
     ),
   ].join("\n");
 }
@@ -259,11 +264,61 @@ export function DraftingNavPanel({
   );
 }
 
+/**
+ * Sends the manuscript to co-authors: the page's one filled action, in the
+ * right panel beside export, as Pretext has it.
+ */
+function SubmitManuscript({
+  state,
+  update,
+}: {
+  state: StudyState;
+  update: UpdateStudy;
+}) {
+  const { toast } = useToast();
+  const blocker = stageBlocker(state, 4);
+  if (state.submitted) {
+    return null;
+  }
+  return (
+    <>
+      <Dialog
+        confirmLabel="Submit"
+        description={`All ${manuscriptSections.length} sections will be sent to your co-authors for review. You can reopen the draft afterwards.`}
+        onConfirm={() => {
+          update((s) => ({ ...setDone(s, 4, true), submitted: true }));
+          toast("Manuscript submitted for co-author review.");
+        }}
+        title="Submit the manuscript?"
+        trigger={
+          <Button
+            disabled={blocker !== null}
+            leadingIcon={<Glyph icon={Sent02Icon} />}
+            variant="positive"
+          >
+            Submit manuscript
+          </Button>
+        }
+      />
+      {blocker ? (
+        <Text className="study-panel__empty" variant="small">
+          {blocker}
+        </Text>
+      ) : null}
+    </>
+  );
+}
+
 export function DraftingStatusPanel({
   project,
   state,
+  update,
   ...panel
-}: PanelState & { project: string; state: StudyState }) {
+}: PanelState & {
+  project: string;
+  state: StudyState;
+  update: UpdateStudy;
+}) {
   const { toast } = useToast();
   const findings = approvedFindings(state);
   const interpreted = findings.filter((f) =>
@@ -312,6 +367,7 @@ export function DraftingStatusPanel({
           >
             Export Manuscript Draft
           </Button>
+          <SubmitManuscript state={state} update={update} />
           <Card className="drafting-status__reviews" title="Reviews received?">
             Start a review round for this manuscript version to address the
             reviewers' comments and revise it into a new version.
