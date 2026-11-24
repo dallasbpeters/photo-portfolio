@@ -1,13 +1,14 @@
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
+import { ProcessSheet } from "./ProcessSheet";
 import "./ProcessSequence.css";
 
 /**
- * What Pretext does, as one loop: scattered pieces (boxes: results, papers,
- * protocol) are collected into a stack, assembled into lines of text that
- * write themselves in and are checked, screened (some kept, some set aside),
- * and the kept lines set onto one exported page. For the sign-in screen.
- * With reduced motion it holds on the finished page.
+ * What Pretext does, as one loop, told with the same small blocks
+ * throughout: scattered blocks are collected into a stack, fly out of it
+ * to assemble lines (each checked), the lines are screened (some kept, some
+ * set aside), and the kept lines land on a printed page and become text.
+ * For the sign-in screen. With reduced motion it holds on the printed page.
  */
 
 export const PROCESS_STEPS = [
@@ -17,79 +18,133 @@ export const PROCESS_STEPS = [
   { detail: "One traceable manuscript", label: "Export the document" },
 ] as const;
 
+/** How long each step holds; the page holds longest, to be read. */
+const STEP_MS = [3000, 3800, 3200, 6400] as const;
 const LAST_STEP = PROCESS_STEPS.length - 1;
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-/* ---------------------------------------------------------------- pieces */
+/* ---------------------------------------------------------------- layout */
 
-const BOX = { gap: 8, height: 20, width: 30 };
-const STACK = { columns: 3, x: 40, y: 118 };
-
-/** Where each box starts, scattered and tilted, before it is collected. */
-const PIECES = [
-  { from: [-40, 10, -18], id: "b1" },
-  { from: [150, -20, 12], id: "b2" },
-  { from: [230, 60, -8], id: "b3" },
-  { from: [-30, 150, 20], id: "b4" },
-  { from: [210, 190, -14], id: "b5" },
-  { from: [120, 340, 9], id: "b6" },
-  { from: [-50, 280, -22], id: "b7" },
-  { from: [250, 300, 16], id: "b8" },
-  { from: [60, -40, -6], id: "b9" },
-  { from: [180, 380, -12], id: "b10" },
-  { from: [10, 380, 14], id: "b11" },
-  { from: [260, 120, -16], id: "b12" },
+/** The rows the blocks assemble into; `keep` is what screening keeps. */
+const ROWS = [
+  { accent: false, blocks: 17, id: "r1", keep: true },
+  { accent: false, blocks: 12, id: "r2", keep: false },
+  { accent: true, blocks: 15, id: "r3", keep: true },
+  { accent: false, blocks: 18, id: "r4", keep: true },
+  { accent: false, blocks: 10, id: "r5", keep: false },
+  { accent: false, blocks: 16, id: "r6", keep: true },
+  { accent: true, blocks: 14, id: "r7", keep: true },
+  { accent: false, blocks: 11, id: "r8", keep: false },
 ] as const;
 
-/** Its place in the stack: three across, four down. */
-const stackSpot = (i: number) => ({
-  x: STACK.x + (i % STACK.columns) * (BOX.width + BOX.gap),
-  y: STACK.y + Math.floor(i / STACK.columns) * (BOX.height + BOX.gap),
+type Row = (typeof ROWS)[number];
+
+const BLOCKS = ROWS.flatMap((row, r) =>
+  Array.from({ length: row.blocks }, (_, c) => ({
+    c,
+    id: `${row.id}-${c}`,
+    r,
+    row,
+  }))
+);
+
+/** Collected: one tidy stack, in the middle. */
+const STACK = { columns: 15, gap: 6, size: 18, x: 223, y: 210 };
+/** Assembled: rows across the middle. */
+const ROW_BLOCK = { gap: 6, height: 12, width: 20 };
+const ROW_X = 290;
+const ROW_Y = 132;
+const ROW_GAP = 54;
+const rowY = (r: number) => ROW_Y + r * ROW_GAP;
+const rowEnd = (row: Row) =>
+  ROW_X + row.blocks * (ROW_BLOCK.width + ROW_BLOCK.gap) - ROW_BLOCK.gap;
+
+/** The printed sheet: A4, 1 : √2. */
+const SHEET = { height: 610, width: 431, x: 185, y: 15 };
+/** Where the kept rows land on the sheet, as lines of text. */
+const SHEET_TEXT = { gap: 17, top: 196, width: 335, x: 48 };
+const keptBefore = (r: number) =>
+  ROWS.slice(0, r).filter((row) => row.keep).length;
+
+/** A scattered starting place for block `i`: spread, tilted, repeatable. */
+const noise = (n: number) => {
+  const x = Math.sin(n * 12.9898) * 43_758.5453;
+  return x - Math.floor(x);
+};
+const scatter = (i: number) => ({
+  rotate: Math.round(noise(i + 0.5) * 90 - 45),
+  x: Math.round(noise(i + 0.1) * 760 + 10),
+  y: Math.round(noise(i + 0.3) * 600 + 10),
 });
-const STACK_RIGHT = STACK.x + STACK.columns * (BOX.width + BOX.gap);
 
-/* ----------------------------------------------------------------- lines */
+type Block = (typeof BLOCKS)[number];
 
-/** Each line is a few words; `keep` is what screening keeps. */
-const LINES = [
-  { accent: false, id: "l1", keep: true, words: [64, 38, 72] },
-  { accent: false, id: "l2", keep: false, words: [48, 90] },
-  { accent: true, id: "l3", keep: true, words: [80, 30, 60] },
-  { accent: false, id: "l4", keep: true, words: [56, 70, 44] },
-  { accent: false, id: "l5", keep: false, words: [92, 40] },
-  { accent: false, id: "l6", keep: true, words: [40, 62, 58] },
-  { accent: true, id: "l7", keep: true, words: [70, 48, 52] },
-  { accent: false, id: "l8", keep: false, words: [60, 74] },
-] as const;
+/** Where a block is, how big, and how visible, at a step. */
+const blockAt = (block: Block, i: number, step: number) => {
+  const { c, r, row } = block;
+  if (step === 0) {
+    return {
+      height: STACK.size,
+      opacity: 1,
+      rotate: 0,
+      width: STACK.size,
+      x: STACK.x + (i % STACK.columns) * (STACK.size + STACK.gap),
+      y: STACK.y + Math.floor(i / STACK.columns) * (STACK.size + STACK.gap),
+    };
+  }
+  if (step === 3) {
+    // Kept rows land on the sheet as a line of words, then dissolve into it.
+    const line = keptBefore(r);
+    const width = (SHEET_TEXT.width - (row.blocks - 1) * 3) / row.blocks;
+    return {
+      height: 5,
+      opacity: 0,
+      rotate: 0,
+      width,
+      x: SHEET.x + SHEET_TEXT.x + c * (width + 3),
+      y: SHEET.y + SHEET_TEXT.top + line * SHEET_TEXT.gap,
+    };
+  }
+  const dropped = step === 2 && !row.keep;
+  return {
+    height: ROW_BLOCK.height,
+    opacity: dropped ? 0.22 : 1,
+    rotate: 0,
+    width: ROW_BLOCK.width,
+    x: ROW_X + c * (ROW_BLOCK.width + ROW_BLOCK.gap) - (dropped ? 14 : 0),
+    y: rowY(r),
+  };
+};
 
-type Line = (typeof LINES)[number];
+const blockTone = (block: Block, step: number) => {
+  if (step === 0) {
+    return "process-sequence__block";
+  }
+  if (step === 2 && !block.row.keep) {
+    return "process-sequence__block process-sequence__block--dropped";
+  }
+  return block.row.accent
+    ? "process-sequence__block process-sequence__block--accent"
+    : "process-sequence__block process-sequence__block--set";
+};
 
-const WORD_GAP = 7;
-const LINE_X = 330;
-const LINE_TOP = 72;
-const LINE_GAP = 32;
-const lineY = (i: number) => LINE_TOP + i * LINE_GAP;
-const lineLength = (line: Line) =>
-  line.words.reduce((sum, w) => sum + w + WORD_GAP, -WORD_GAP);
-
-/** Each word's left edge within its line. */
-const wordStarts = (line: Line) =>
-  line.words.map((_, j) =>
-    line.words.slice(0, j).reduce((sum, w) => sum + w + WORD_GAP, 0)
-  );
-
-/** The exported page, and where kept lines sit on it. */
-const PAGE = { height: 300, width: 260, x: 310, y: 40 };
-const keptIndex = (i: number) =>
-  LINES.slice(0, i).filter((line) => line.keep).length;
-
-const thread = (i: number) => {
-  const fromY = STACK.y + 6 + i * 11;
-  const y = lineY(i) + 2;
-  return `M ${STACK_RIGHT + 4} ${fromY} C ${STACK_RIGHT + 80} ${fromY}, ${LINE_X - 90} ${y}, ${LINE_X - 10} ${y}`;
+/** When a block moves at a step: one after another, in reading order. */
+const blockDelay = (block: Block, i: number, step: number) => {
+  if (step === 0) {
+    return (i % 23) * 0.025;
+  }
+  if (step === 1) {
+    return block.r * 0.12 + block.c * 0.035;
+  }
+  if (step === 3) {
+    return block.row.keep ? keptBefore(block.r) * 0.08 + block.c * 0.012 : 0;
+  }
+  return 0;
 };
 
 interface PartProps {
+  /** Counts loops, so the blocks fly in afresh each time round. */
+  cycle: number;
   duration: number;
   reduced: boolean;
   step: number;
@@ -97,167 +152,58 @@ interface PartProps {
 
 /* ----------------------------------------------------------------- parts */
 
-/** Step 1: boxes fly in, straighten, and stack up. */
-function Pieces({ duration, step }: PartProps) {
-  return PIECES.map((piece, i) => {
-    const spot = stackSpot(i);
+function Blocks({ cycle, duration, step }: PartProps) {
+  return BLOCKS.map((block, i) => {
+    const start = scatter(i);
+    const target = blockAt(block, i, step);
+    // On the sheet a block shows for a moment, then the text takes its place.
+    const animate =
+      step === 3 && block.row.keep ? { ...target, opacity: [1, 1, 0] } : target;
     return (
-      <motion.g
-        animate={{
-          opacity: step >= 3 ? 0 : 1,
-          rotate: 0,
-          scale: step >= 3 ? 0.8 : 1,
-          x: spot.x,
-          y: spot.y,
-        }}
+      <motion.rect
+        animate={animate}
+        className={blockTone(block, step)}
         initial={{
+          height: STACK.size,
           opacity: 0,
-          rotate: piece.from[2],
-          scale: 1,
-          x: piece.from[0],
-          y: piece.from[1],
+          rotate: start.rotate,
+          width: STACK.size,
+          x: start.x,
+          y: start.y,
         }}
-        // Remounted each time the loop comes back to step 1, so they fly in again.
-        key={`${piece.id}-${step === 0 ? "in" : "held"}`}
+        // Remounted each loop, so the blocks fly in from scattered again.
+        key={`${block.id}-${cycle}`}
+        rx={2}
         style={{ transformBox: "fill-box", transformOrigin: "center" }}
-        transition={{ delay: step === 0 ? i * 0.07 : 0, duration, ease: EASE }}
-      >
-        <rect
-          className="process-sequence__box"
-          height={BOX.height}
-          rx={3}
-          width={BOX.width}
-        />
-        <rect
-          className="process-sequence__box-mark"
-          height={3}
-          rx={1.5}
-          width={BOX.width - 12 - (i % 3) * 4}
-          x={6}
-          y={6}
-        />
-        <rect
-          className="process-sequence__box-mark"
-          height={3}
-          rx={1.5}
-          width={BOX.width - 16}
-          x={6}
-          y={12}
-        />
-      </motion.g>
+        transition={{
+          delay: blockDelay(block, i, step),
+          duration,
+          ease: EASE,
+          opacity:
+            step === 3 && block.row.keep
+              ? { delay: 0.4 + keptBefore(block.r) * 0.08, duration: 1.2 }
+              : { duration: duration / 2 },
+        }}
+      />
     );
   });
 }
 
-/** Step 2: a thread from the stack to each line, with text flowing along it. */
-function Threads({ duration, reduced, step }: PartProps) {
-  const shown = step >= 1 && step < 3;
-  return LINES.map((line, i) => {
-    const d = thread(i);
-    const tone = line.accent ? " process-sequence__thread--accent" : "";
-    return (
-      <g key={line.id}>
-        <motion.path
-          animate={{ opacity: shown ? 1 : 0, pathLength: shown ? 1 : 0 }}
-          className={`process-sequence__thread${tone}`}
-          d={d}
-          initial={false}
-          transition={{ delay: shown ? i * 0.05 : 0, duration, ease: EASE }}
-        />
-        <motion.path
-          animate={
-            shown && !reduced
-              ? { opacity: 1, strokeDashoffset: [0, -28] }
-              : { opacity: 0, strokeDashoffset: 0 }
-          }
-          className={`process-sequence__flow${tone}`}
-          d={d}
-          initial={false}
-          transition={{
-            opacity: { delay: shown ? 0.5 + i * 0.05 : 0, duration: 0.4 },
-            strokeDashoffset: {
-              duration: 1.1,
-              ease: "linear",
-              repeat: Number.POSITIVE_INFINITY,
-            },
-          }}
-        />
-      </g>
-    );
-  });
-}
-
-/** Where a line is at a step: on its row, set aside by the screen, or on the page. */
-const lineAt = (line: Line, i: number, step: number) => {
-  const dropped = step >= 2 && !line.keep;
-  if (step >= 3 && line.keep) {
-    const set = keptIndex(i);
-    return { dropped, opacity: 1, x: PAGE.x + 26, y: PAGE.y + 70 + set * 34 };
-  }
-  let opacity = 0;
-  if (step >= 1 && step < 3) {
-    opacity = dropped ? 0.25 : 1;
-  }
-  return { dropped, opacity, x: dropped ? LINE_X - 10 : LINE_X, y: lineY(i) };
-};
-
-const wordTone = (line: Line, dropped: boolean) => {
-  if (dropped) {
-    return " process-sequence__word--dropped";
-  }
-  return line.accent ? " process-sequence__word--accent" : "";
-};
-
-/** Steps 2–4: lines write themselves in word by word, are screened, then set. */
-function Lines({ duration, step }: PartProps) {
-  const written = step >= 1;
-  return LINES.map((line, i) => {
-    const { dropped, ...place } = lineAt(line, i, step);
-    const starts = wordStarts(line);
-    return (
-      <motion.g
-        animate={place}
-        initial={false}
-        key={line.id}
-        transition={{ delay: step === 3 ? i * 0.05 : 0, duration, ease: EASE }}
-      >
-        {line.words.map((width, j) => (
-          <motion.rect
-            animate={{ width: written ? width : 0 }}
-            className={`process-sequence__word${wordTone(line, dropped)}`}
-            height={5}
-            initial={false}
-            key={`${line.id}-${starts[j]}`}
-            rx={2.5}
-            transition={{
-              delay: written && step === 1 ? 0.35 + i * 0.09 + j * 0.14 : 0,
-              duration: duration * 0.6,
-              ease: "easeOut",
-            }}
-            x={starts[j]}
-            y={0}
-          />
-        ))}
-      </motion.g>
-    );
-  });
-}
-
-/** Step 2: a check beside each line once it is written. */
+/** Step 2: a check at the end of each row once it is built. */
 function Checks({ duration, step }: PartProps) {
-  return LINES.map((line, i) => {
-    const shown = step >= 1 && step < 3 && !(step >= 2 && !line.keep);
-    const x = LINE_X + lineLength(line) + 14;
-    const y = lineY(i) + 3;
+  return ROWS.map((row, r) => {
+    const shown = (step === 1 || step === 2) && !(step === 2 && !row.keep);
+    const x = rowEnd(row) + 14;
+    const y = rowY(r) + 4;
     return (
       <motion.path
         animate={{ opacity: shown ? 1 : 0, pathLength: shown ? 1 : 0 }}
         className="process-sequence__check"
-        d={`M ${x} ${y} l 4 4 l 8 -9`}
+        d={`M ${x} ${y} l 4 4 l 9 -10`}
         initial={false}
-        key={line.id}
+        key={row.id}
         transition={{
-          delay: shown && step === 1 ? 1.1 + i * 0.09 : 0,
+          delay: shown && step === 1 ? 0.7 + r * 0.12 : 0,
           duration: duration / 2,
         }}
       />
@@ -265,7 +211,7 @@ function Checks({ duration, step }: PartProps) {
   });
 }
 
-/** Step 3: the screen passing down the lines. */
+/** Step 3: the screen passing down the rows. */
 function Screen({ reduced, step }: PartProps) {
   const sweeping = step === 2 && !reduced;
   return (
@@ -274,61 +220,59 @@ function Screen({ reduced, step }: PartProps) {
         sweeping
           ? {
               opacity: [0, 1, 1, 0],
-              y: [LINE_TOP - 18, lineY(LINES.length - 1) + 18],
+              y: [ROW_Y - 20, rowY(ROWS.length - 1) + 26],
             }
-          : { opacity: 0, y: LINE_TOP - 18 }
+          : { opacity: 0, y: ROW_Y - 20 }
       }
       className="process-sequence__screen"
       height={3}
       initial={false}
       rx={1.5}
       transition={{ duration: sweeping ? 1.8 : 0, ease: "easeInOut" }}
-      width={300}
-      x={LINE_X - 20}
+      width={500}
+      x={ROW_X - 24}
     />
   );
 }
 
-/** Step 4: the page the kept lines are set on. */
-function Page({ duration, step }: PartProps) {
-  const shown = step >= 3;
+/** Step 4: the printed sheet. Its text is revealed top to bottom. */
+function Sheet({ duration, reduced, step }: PartProps) {
+  const shown = step === 3;
   return (
     <motion.g
-      animate={{ opacity: shown ? 1 : 0, y: shown ? 0 : 18 }}
+      animate={{ opacity: shown ? 1 : 0, y: shown ? 0 : 24 }}
       initial={false}
       transition={{ duration, ease: EASE }}
     >
       <rect
-        className="process-sequence__page"
-        height={PAGE.height}
-        rx={8}
-        width={PAGE.width}
-        x={PAGE.x}
-        y={PAGE.y}
+        className="process-sequence__paper"
+        filter="url(#process-sequence-shadow)"
+        height={SHEET.height}
+        width={SHEET.width}
+        x={SHEET.x}
+        y={SHEET.y}
       />
-      <rect
-        className="process-sequence__heading"
-        height={9}
-        rx={2}
-        width={120}
-        x={PAGE.x + 26}
-        y={PAGE.y + 32}
-      />
-      <rect
-        className="process-sequence__tag"
-        height={20}
-        rx={4}
-        width={52}
-        x={PAGE.x + PAGE.width - 70}
-        y={PAGE.y + PAGE.height - 36}
-      />
-      <text
-        className="process-sequence__tag-text"
-        x={PAGE.x + PAGE.width - 44}
-        y={PAGE.y + PAGE.height - 22}
+      <foreignObject
+        height={SHEET.height}
+        width={SHEET.width}
+        x={SHEET.x}
+        y={SHEET.y}
       >
-        DOCX
-      </text>
+        <motion.div
+          animate={{
+            clipPath: shown ? "inset(0% 0% 0% 0%)" : "inset(0% 0% 100% 0%)",
+          }}
+          className="process-sequence__print"
+          initial={false}
+          transition={{
+            delay: shown && !reduced ? 0.6 : 0,
+            duration: shown && !reduced ? 1.8 : 0,
+            ease: "easeInOut",
+          }}
+        >
+          <ProcessSheet />
+        </motion.div>
+      </foreignObject>
     </motion.g>
   );
 }
@@ -339,17 +283,15 @@ export interface ProcessSequenceProps {
   className?: string;
   /** Hold on one step (0–3) instead of playing the loop. */
   step?: number;
-  /** How long each step holds, in milliseconds. */
-  stepMs?: number;
 }
 
 export function ProcessSequence({
   className,
   step: heldStep,
-  stepMs = 3600,
 }: ProcessSequenceProps) {
   const reduced = useReducedMotion() ?? false;
   const [playing, setPlaying] = useState(0);
+  const [cycle, setCycle] = useState(0);
   const held = heldStep ?? (reduced ? LAST_STEP : null);
   const step = held ?? playing;
 
@@ -357,15 +299,17 @@ export function ProcessSequence({
     if (held !== null) {
       return;
     }
-    const timer = window.setInterval(
-      () => setPlaying((s) => (s + 1) % PROCESS_STEPS.length),
-      stepMs
-    );
-    return () => window.clearInterval(timer);
-  }, [held, stepMs]);
+    const timer = window.setTimeout(() => {
+      if (playing === LAST_STEP) {
+        setCycle((n) => n + 1);
+      }
+      setPlaying((s) => (s + 1) % PROCESS_STEPS.length);
+    }, STEP_MS[playing] ?? STEP_MS[0]);
+    return () => window.clearTimeout(timer);
+  }, [held, playing]);
 
   const current = PROCESS_STEPS[step] ?? PROCESS_STEPS[0];
-  const parts = { duration: reduced ? 0 : 0.9, reduced, step };
+  const parts = { cycle, duration: reduced ? 0 : 0.9, reduced, step };
 
   return (
     <figure
@@ -376,13 +320,36 @@ export function ProcessSequence({
       <svg
         aria-label={`How Pretext works: ${PROCESS_STEPS.map((s) => s.label.toLowerCase()).join(", ")}.`}
         className="process-sequence__art"
+        preserveAspectRatio="xMidYMid meet"
         role="img"
-        viewBox="0 0 640 380"
+        viewBox="0 0 800 640"
       >
-        <Threads {...parts} />
-        <Pieces {...parts} />
-        <Page {...parts} />
-        <Lines {...parts} />
+        <defs>
+          <filter
+            height="130%"
+            id="process-sequence-shadow"
+            width="130%"
+            x="-15%"
+            y="-10%"
+          >
+            <feDropShadow
+              dx="0"
+              dy="1"
+              floodColor="#000"
+              floodOpacity="0.12"
+              stdDeviation="1"
+            />
+            <feDropShadow
+              dx="0"
+              dy="14"
+              floodColor="#000"
+              floodOpacity="0.18"
+              stdDeviation="16"
+            />
+          </filter>
+        </defs>
+        <Sheet {...parts} />
+        <Blocks {...parts} />
         <Checks {...parts} />
         <Screen {...parts} />
       </svg>

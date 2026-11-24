@@ -36,19 +36,27 @@
     gap: 0;
     align-content: stretch;
     align-items: stretch;
+    height: 100svh;
+    min-height: 0;
     padding: 0;
   }
 
+  /* The left half is the animation's: brand at the top, the process
+     filling everything below it. */
   .entry-screen__identity {
-    align-content: start;
+    box-sizing: border-box;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    align-content: stretch;
     justify-self: stretch;
     width: auto;
-    padding: 5rem 4rem;
+    height: 100svh;
+    padding: 3.5rem 3.5rem 2.5rem;
   }
 
   .entry-screen__process {
     max-width: none;
-    margin-top: 2.5rem;
+    height: 100%;
+    margin-top: 1rem;
   }
 
   /* The kit's white (the field white the text area uses), whatever the
@@ -70,7 +78,7 @@
     justify-items: center;
     justify-self: stretch;
     width: auto;
-    min-height: 100svh;
+    height: 100svh;
     padding: 3rem;
     color-scheme: light;
     background: oklch(100% 0 0);

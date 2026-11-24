@@ -1,68 +1,44 @@
-/* The sign-in screen's animation: what Pretext does, in four steps. Blue
-   is the kit's primary; the accent is its secondary, mint. */
+/* The sign-in screen's animation: what Pretext does, in four steps. Blocks
+   are the kit's primary, the accent its secondary (mint). The sheet is
+   paper: white and printed in dark ink, whatever the theme. */
 .process-sequence {
   display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
   gap: 1.5rem;
   width: 100%;
-  max-width: 48rem;
+  min-height: 0;
   margin: 0;
 }
 
 .process-sequence__art {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  min-height: 0;
   overflow: visible;
 }
 
-.process-sequence__box {
-  fill: var(--color-field);
-  stroke: var(--color-border);
-  stroke-width: 1;
-}
-
-.process-sequence__box-mark {
-  opacity: 0.55;
+.process-sequence__block {
   fill: var(--color-muted-ink);
+  transition: fill 400ms ease-out;
 }
 
-.process-sequence__thread,
-.process-sequence__flow {
-  fill: none;
-  stroke: var(--color-primary);
-}
-
-.process-sequence__thread {
-  stroke-opacity: 0.25;
-  stroke-width: 1.25;
-}
-
-.process-sequence__flow {
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-dasharray: 6 8;
-}
-
-.process-sequence__thread--accent {
-  stroke: var(--color-mint);
-}
-
-.process-sequence__word {
+.process-sequence__block--set {
   fill: var(--color-primary);
 }
 
-.process-sequence__word--accent {
+.process-sequence__block--accent {
   fill: var(--color-mint);
 }
 
-.process-sequence__word--dropped {
+.process-sequence__block--dropped {
   fill: var(--color-muted-ink);
 }
 
 .process-sequence__check {
   fill: none;
   stroke: var(--color-mint);
-  stroke-width: 2;
+  stroke-width: 2.25;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -71,27 +47,155 @@
   fill: var(--color-mint);
 }
 
-.process-sequence__page {
-  fill: var(--color-field);
-  stroke: var(--color-border);
+.process-sequence__paper {
+  fill: oklch(99.4% 0.003 85);
 }
 
-.process-sequence__heading {
-  fill: var(--color-ink);
+.process-sequence__print {
+  width: 100%;
+  height: 100%;
 }
 
-.process-sequence__tag {
-  fill: var(--color-mint);
+/* --- The printed page ---------------------------------------------------- */
+
+.process-sheet {
+  --sheet-ink: oklch(21% 0.012 80);
+  --sheet-muted: oklch(45% 0.01 80);
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 38px 48px 34px;
+  font-family: Sentient, Georgia, "Times New Roman", serif;
+  font-size: 10.5px;
+  font-optical-sizing: auto;
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
+  font-variant-numeric: oldstyle-nums proportional-nums;
+  -webkit-font-smoothing: antialiased;
+  line-height: 17px;
+  color: var(--sheet-ink);
+  text-rendering: optimizelegibility;
 }
 
-.process-sequence__tag-text {
-  font-family: var(--font-label);
+.process-sheet__running {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 6px;
+  margin-bottom: 34px;
+  font-size: 9px;
+  font-variant-caps: all-small-caps;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--sheet-muted);
+  letter-spacing: 0.08em;
+  border-bottom: 0.5px solid var(--sheet-muted);
+}
+
+.process-sheet__title {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 500;
+  line-height: 27px;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+.process-sheet__byline {
+  margin: 10px 0 26px;
+  font-size: 10.5px;
+  font-style: italic;
+  color: var(--sheet-muted);
+}
+
+.process-sheet__section {
+  margin: 0 0 6px;
+  font-size: 11.5px;
+  font-weight: 400;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.07em;
+}
+
+.process-sheet__text {
+  margin: 0;
+  text-align: justify;
+  hyphens: auto;
+  text-wrap: pretty;
+  hanging-punctuation: first last;
+}
+
+.process-sheet__text + .process-sheet__text {
+  text-indent: 1.4em;
+}
+
+.process-sheet sup {
+  font-size: 0.66em;
+  font-variant-numeric: lining-nums;
+  line-height: 0;
+  vertical-align: 0.5em;
+}
+
+.process-sheet__notes {
+  padding-top: 5px;
+  margin-top: auto;
+  font-size: 9px;
+  line-height: 12px;
+  color: var(--sheet-muted);
+  border-top: 0.5px solid var(--sheet-muted);
+}
+
+.process-sheet__table {
+  margin: 20px 0 0;
   font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-anchor: middle;
-  fill: var(--color-ink);
+  line-height: 14px;
 }
+
+.process-sheet__table figcaption {
+  margin-bottom: 6px;
+  font-style: italic;
+}
+
+.process-sheet__label {
+  font-style: normal;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+}
+
+/* Booktabs: a heavy rule above and below, a light one under the header,
+   no verticals. */
+.process-sheet__table table {
+  width: 100%;
+  font-variant-numeric: lining-nums tabular-nums;
+  border-collapse: collapse;
+  border-top: 1px solid var(--sheet-ink);
+  border-bottom: 1px solid var(--sheet-ink);
+}
+
+/* Printed, not the app's tables: no fills, no borders but the rules below. */
+.process-sheet__table th,
+.process-sheet__table td {
+  padding: 3px 0;
+  font-weight: 400;
+  color: inherit;
+  text-align: right;
+  background: none;
+  border: 0;
+}
+
+.process-sheet__table thead th {
+  border-bottom: 0.5px solid var(--sheet-ink);
+}
+
+.process-sheet__table tbody th {
+  text-align: left;
+}
+
+.process-sheet__notes p {
+  margin: 0;
+}
+
+/* --- Caption ------------------------------------------------------------- */
 
 .process-sequence__caption {
   display: grid;
