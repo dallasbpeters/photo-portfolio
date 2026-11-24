@@ -79,10 +79,10 @@ describe("SvgEditorEngine", () => {
     expect(e.selectedTop.length).toBe(3);
   });
 
-  it("clips with the top shape and releases back to the shapes", () => {
+  it("clips with the top shape and releases back to the shapes", async () => {
     const e = open(TWO_SQUARES);
     e.selectAll();
-    expect(e.clip()).toBe(true);
+    expect(await e.clip()).toBeNull();
     expect(parse(e.toSvg()).querySelector("clipPath")).not.toBeNull();
     expect(e.release()).toBe(true);
     expect(e.selectedTop).toHaveLength(2);
@@ -270,6 +270,27 @@ describe("artboard, align and images", () => {
     e.select(blue);
     e.align("bottom");
     expect(Math.round(blue.bounds.bottom)).toBe(100);
+  });
+
+  it("cuts an image to a word: text on top, then Clip", async () => {
+    const url = new URL("/mockups/book-front/uv.png", location.origin).href;
+    const e = open(TWO_SQUARES);
+    await e.placeImage(url);
+    e.select(e.root.lastChild);
+    const word = new paper.PointText({
+      content: "Hi",
+      fontFamily: "Archivo",
+      fontSize: 40,
+      point: [20, 70],
+    });
+    word.data.fontRef = "Archivo";
+    e.root.addChild(word);
+    e.select(word, true);
+    expect(await e.clip()).toBeNull();
+    const out = parse(e.toSvg());
+    expect(out.querySelector("clipPath path")).not.toBeNull();
+    expect(out.querySelector("text")).toBeNull();
+    expect(out.querySelector("[clip-path] image, image")).not.toBeNull();
   });
 
   it("places a linked image, packs it on save, and links it again on open", async () => {

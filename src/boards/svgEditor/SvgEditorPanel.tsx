@@ -221,11 +221,14 @@ export function SvgEditorPanel({
             {count >= 2 ? (
               <>
                 <Button
-                  onClick={() =>
-                    run(engine.clip(), "The top shape has to be a path to clip")
-                  }
+                  onClick={async () => {
+                    const problem = await engine.clip();
+                    if (problem) {
+                      onFailed(problem);
+                    }
+                  }}
                   size="xs"
-                  title="The top shape cuts the rest to its outline"
+                  title="The top shape or text cuts the rest to its outline: put text over an image and Clip to fill the letters with it"
                   variant="outline"
                 >
                   Clip

@@ -157,6 +157,29 @@ const divideAll = (
   );
 };
 
+/**
+ * Every shape in a group as one compound path, for cutting with: a clip
+ * takes a single outline, and an outlined word is one shape per letter.
+ * Null when the group holds anything that isn't a shape.
+ */
+const joinedOutline = (group: paper.Group): paper.CompoundPath | null => {
+  const shapes = group.getItems({
+    match: (item: paper.Item) =>
+      isPathLike(item) && !(item.parent instanceof paper.CompoundPath),
+  }) as (paper.Path | paper.CompoundPath)[];
+  const others = group.getItems({
+    match: (item: paper.Item) =>
+      !(item instanceof paper.Group || isPathLike(item)),
+  });
+  if (shapes.length === 0 || others.length > 0) {
+    return null;
+  }
+  return new paper.CompoundPath({
+    insert: false,
+    pathData: shapes.map((shape) => shape.pathData).join(" "),
+  });
+};
+
 export class SvgEditorEngine {
   readonly scope: paper.PaperScope;
   /** The file's frame in its own units: what is written back as viewBox. */
@@ -886,19 +909,42 @@ export class SvgEditorEngine {
   // ---- Clipping and masking ------------------------------------------
 
   /** The top selected shape clips the rest: a clipping group. */
-  clip() {
+  /**
+   * The top selected item cuts the rest to its outline: a clipping group.
+   * The top can be a shape, an outlined word (a group of letters), or live
+   * text, which is turned into letters first, so an image can be cut to a
+   * word. Returns what went wrong, or null.
+   */
+  async clip(): Promise<string | null> {
     const items = this.sortedSelection();
-    const clipper = items.at(-1);
-    if (items.length < 2 || !clipper || !isPathLike(clipper)) {
-      return false;
+    const top = items.at(-1);
+    if (items.length < 2 || !top) {
+      return "Select the item to cut and, on top, the shape or text to cut it with";
+    }
+    let cutter: paper.PathItem | null = isPathLike(top) ? top : null;
+    if (top instanceof paper.PointText) {
+      const letters = await textToPath(top);
+      if (typeof letters === "string") {
+        return `Couldn't find ${letters} to cut with. Choose another font, or outline the text first.`;
+      }
+      cutter = joinedOutline(letters);
+    } else if (top instanceof paper.Group) {
+      cutter = joinedOutline(top);
+    }
+    if (!cutter) {
+      return "The top item has to be a shape, a word or text to clip with";
     }
     this.checkpoint();
     const group = new paper.Group();
-    group.insertAbove(clipper);
-    group.addChildren([clipper, ...items.slice(0, -1)]);
+    group.insertAbove(top);
+    if (cutter !== top) {
+      cutter.copyAttributes(top, false);
+      top.remove();
+    }
+    group.addChildren([cutter, ...items.slice(0, -1)]);
     group.clipped = true;
     this.select(group);
-    return true;
+    return null;
   }
 
   /** The top selected item masks the rest by its lightness, as SVG masks do. */
