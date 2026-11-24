@@ -4,7 +4,11 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { toNodeHandler } from "better-auth/node";
 import type { Connect, Plugin } from "vite";
-import { createPretextAuth, sendResetEmail } from "../server/auth.ts";
+import {
+  createPretextAuth,
+  mailFromOf,
+  sendResetEmail,
+} from "../server/auth.ts";
 
 export async function openLocalAuth(
   directory: string,
@@ -33,19 +37,17 @@ export async function openLocalAuth(
       secret: readFileSync(secretFile, "utf8"),
     },
     async (email, url) => {
-      if (env.RESEND_API_KEY && env.PRETEXT_EMAIL_FROM) {
-        await sendResetEmail(
-          env.RESEND_API_KEY,
-          env.PRETEXT_EMAIL_FROM,
-          email,
-          url
-        );
+      const from = mailFromOf(env);
+      if (env.RESEND_API_KEY && from) {
+        await sendResetEmail(env.RESEND_API_KEY, from, email, url);
         return;
       }
-      writeFileSync(
-        join(directory, `reset-${randomUUID()}.txt`),
-        `To: ${email}\n\n${url}\n`,
-        { mode: 0o600 }
+      // No mail set up: the link goes to a file, and the terminal says so,
+      // rather than the reset looking sent when nothing was.
+      const file = join(directory, `reset-${randomUUID()}.txt`);
+      writeFileSync(file, `To: ${email}\n\n${url}\n`, { mode: 0o600 });
+      console.warn(
+        `Pretext: no RESEND_API_KEY and sender address, so the reset link for ${email} was written to ${file}`
       );
     }
   );

@@ -1,5 +1,5 @@
 import { Pool } from "pg";
-import { createPretextAuth, sendResetEmail } from "./auth.ts";
+import { createPretextAuth, mailFromOf, sendResetEmail } from "./auth.ts";
 
 function required(name: string) {
   const value = process.env[name]?.trim();
@@ -14,7 +14,7 @@ export function productionAuth() {
   const secret = required("BETTER_AUTH_SECRET");
   // Mail is optional: without it sign-in works and only password reset fails.
   const apiKey = process.env.RESEND_API_KEY?.trim();
-  const from = process.env.PRETEXT_EMAIL_FROM?.trim();
+  const from = mailFromOf(process.env);
   const database = new Pool({
     connectionString: required("PRETEXT_DATABASE_URL"),
     max: 3,
@@ -24,7 +24,7 @@ export function productionAuth() {
     (email, url) => {
       if (!(apiKey && from)) {
         throw new Error(
-          "Set RESEND_API_KEY and PRETEXT_EMAIL_FROM to send reset emails."
+          "Set RESEND_API_KEY and PRETEXT_EMAIL_FROM (or RESEND_FROM_EMAIL) to send reset emails."
         );
       }
       return sendResetEmail(apiKey, from, email, url);

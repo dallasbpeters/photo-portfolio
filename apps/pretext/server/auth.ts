@@ -46,6 +46,18 @@ export function createPretextAuth(
   });
 }
 
+/**
+ * The address reset emails come from. PRETEXT_EMAIL_FROM is the name the
+ * app was built with; RESEND_FROM_EMAIL and RESEND_FROM are accepted too,
+ * because they are the names Resend's own guides use and the ones set.
+ */
+export const mailFromOf = (
+  env: Record<string, string | undefined>
+): string | undefined =>
+  [env.PRETEXT_EMAIL_FROM, env.RESEND_FROM_EMAIL, env.RESEND_FROM]
+    .map((value) => value?.trim())
+    .find(Boolean);
+
 export async function sendResetEmail(
   apiKey: string,
   from: string,
@@ -66,6 +78,14 @@ export async function sendResetEmail(
     method: "POST",
   });
   if (!response.ok) {
-    throw new Error("Pretext password reset email delivery failed.");
+    // Resend says why (an unverified sender domain, a bad key): pass it on,
+    // so the failure is fixable from the log rather than a guess.
+    const reason = await response.text().catch(() => "");
+    console.error(
+      `Pretext reset email to ${email} refused by Resend (${response.status}): ${reason}`
+    );
+    throw new Error(
+      `Pretext password reset email delivery failed (${response.status}).`
+    );
   }
 }
