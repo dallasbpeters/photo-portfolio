@@ -53,9 +53,8 @@ const DESK_FAR = 80;
 
 /** When a piece leaves, collecting and assembling: in reading order. */
 const arrivalAt = (order: number, count: number) => (order / count) * SPREAD;
-/** The sheet's outline draws in, then the paper fills it. */
-const OUTLINE = 0.55;
-const PAPER_AT = 0.35;
+/** How far the finished page turns: a printout lying on a desk. */
+const PAGE_TILT = -1.6;
 /** When line `k` of the page wipes in, and its pieces fade into it. */
 const lineAt = (k: number) => 0.7 + k * 0.1;
 
@@ -172,9 +171,22 @@ function Screen({ scene, step }: PartProps) {
 }
 
 /**
- * The printed sheet: HTML, so it takes the kit's elevation shadow. Each
- * line of its text is under a strip of paper that slides away, left to
- * right, as that line's pieces fade into it.
+ * Sheets under the page, bottom first: each turned and nudged a little
+ * differently, as a stack of printouts lies. Dealt in before the page.
+ */
+const UNDER = [
+  { rotate: 4.5, x: 10, y: 8 },
+  { rotate: -3.5, x: -9, y: 12 },
+  { rotate: 1.8, x: 5, y: 4 },
+] as const;
+const DEAL_GAP = 0.09;
+const DEAL_DROP = 18;
+
+/**
+ * The printed page on its stack: HTML, so it takes the layered shadow. The
+ * sheets are dealt in one by one, the page last. Each line of the page's
+ * text is under a strip of paper that slides away, left to right, as that
+ * line's pieces fade into it.
  */
 function Sheet({
   pageRef,
@@ -188,55 +200,56 @@ function Sheet({
   const shown = step === STEP.export;
   const lines = scene.rows.flatMap((row) => (row.line ? [row.line] : []));
   const wiped = shown || reduced;
+  const deal = (i: number) => ({
+    delay: shown && !reduced ? i * DEAL_GAP : 0,
+    duration: shown && !reduced ? 0.5 : 0,
+    ease: EASE,
+  });
   return (
     <motion.g
       animate={{ opacity: shown ? 1 : 0 }}
       initial={false}
       transition={{ duration: shown || reduced ? 0 : DURATION / 2 }}
     >
-      {/* The page is drawn in: its edge first, round the sheet, then the
-          paper fills it. */}
-      <motion.rect
-        animate={{ pathLength: shown ? 1 : 0 }}
-        className="process-sequence__outline"
-        height={SHEET.height}
-        initial={false}
-        transition={{
-          duration: shown && !reduced ? OUTLINE : 0,
-          ease: "easeInOut",
-        }}
-        width={SHEET.width}
-        x={SHEET.x}
-        y={SHEET.y}
-      />
       <foreignObject
         height={SHEET.height + DESK + DESK_FAR}
         width={SHEET.width + DESK + DESK_FAR}
         x={SHEET.x - DESK}
         y={SHEET.y - DESK}
       >
-        <motion.div
-          animate={{ opacity: shown ? 1 : 0 }}
-          className="process-sequence__desk"
-          initial={false}
-          transition={{
-            delay: shown && !reduced ? PAPER_AT : 0,
-            duration: shown && !reduced ? 0.4 : 0,
-          }}
-        >
-          <div className="process-sequence__paper-sheet" ref={pageRef}>
+        <div className="process-sequence__desk">
+          {UNDER.map((sheet, i) => (
+            <motion.div
+              animate={
+                shown
+                  ? { opacity: 1, rotate: sheet.rotate, x: sheet.x, y: sheet.y }
+                  : { opacity: 0, rotate: 0, x: 0, y: DEAL_DROP }
+              }
+              aria-hidden="true"
+              className="process-sequence__under"
+              initial={false}
+              key={sheet.rotate}
+              transition={deal(i)}
+            />
+          ))}
+          <motion.div
+            animate={
+              shown ? { opacity: 1, y: 0 } : { opacity: 0, y: DEAL_DROP }
+            }
+            className="process-sequence__paper-sheet"
+            initial={false}
+            ref={pageRef}
+            transition={deal(UNDER.length)}
+          >
             <ProcessSheet />
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
       </foreignObject>
-      {/* The strips arrive with the paper, not before it. */}
+      {/* The strips arrive with the page, not before it. */}
       <motion.g
         animate={{ opacity: shown ? 1 : 0 }}
         initial={false}
-        transition={{
-          delay: shown && !reduced ? PAPER_AT : 0,
-          duration: shown && !reduced ? 0.4 : 0,
-        }}
+        transition={deal(UNDER.length)}
       >
         {lines.map((line, k) => (
           <motion.rect
@@ -305,22 +318,43 @@ export function ProcessSequence({
   const pageRef = useRef<HTMLDivElement>(null);
   const held = heldStep ?? (reduced ? STEP.export : null);
   const { cycle, step } = useLoop(held, Boolean(lines));
+  const stepRef = useRef(step);
+  stepRef.current = step;
+  const remeasure = useRef<(() => void) | null>(null);
 
-  // The page's lines and words, measured once its type has loaded.
+  // The page's lines and words, measured while the page lies level: the
+  // finished page is tilted, and a tilted line's box is not where its words
+  // are. Measured again once the type has loaded, at the next level step.
+  const stale = useRef(true);
   useEffect(() => {
-    let alive = true;
     const measure = () => {
       const page = pageRef.current;
-      if (alive && page) {
+      if (page && stale.current && stepRef.current !== STEP.export) {
+        stale.current = false;
         setLines(measurePageLines(page, SHEET));
       }
     };
     measure();
-    document.fonts?.ready.then(measure).catch(() => undefined);
+    let alive = true;
+    document.fonts?.ready
+      .then(() => {
+        if (alive) {
+          stale.current = true;
+          measure();
+        }
+      })
+      .catch(() => undefined);
+    remeasure.current = measure;
     return () => {
       alive = false;
     };
   }, []);
+  // Each time the page lies level again, a measurement still owed is taken.
+  useEffect(() => {
+    if (step !== STEP.export) {
+      remeasure.current?.();
+    }
+  }, [step]);
 
   const scene = useMemo<Scene>(() => {
     const rows = lines?.length ? planRows(lines) : [];
@@ -345,15 +379,24 @@ export function ProcessSequence({
         role="img"
         viewBox={`0 0 ${VIEW.width} ${VIEW.height}`}
       >
-        <Sheet {...parts} pageRef={pageRef} reduced={reduced} />
-        {/* With reduced motion the page simply shows: nothing moves over it. */}
-        {reduced ? null : (
-          <>
-            <Pieces {...parts} />
-            <Checks {...parts} />
-            <Screen {...parts} />
-          </>
-        )}
+        {/* The page and its pieces turn together, so every piece still
+            lands on its words. */}
+        <motion.g
+          animate={{ rotate: step === STEP.export ? PAGE_TILT : 0 }}
+          initial={false}
+          style={{ originX: 0.5, originY: 0.5, transformBox: "fill-box" }}
+          transition={{ duration: reduced ? 0 : DURATION, ease: EASE }}
+        >
+          <Sheet {...parts} pageRef={pageRef} reduced={reduced} />
+          {/* With reduced motion the page simply shows: nothing moves over it. */}
+          {reduced ? null : (
+            <>
+              <Pieces {...parts} />
+              <Checks {...parts} />
+              <Screen {...parts} />
+            </>
+          )}
+        </motion.g>
       </svg>
     </figure>
   );

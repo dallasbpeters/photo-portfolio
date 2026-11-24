@@ -72,7 +72,9 @@
 
   /* The left half is the animation's: brand at the top, the process
      filling everything below it. */
+  /* Clips the drawing where it runs past the left half. */
   .entry-screen__identity {
+    position: relative;
     box-sizing: border-box;
     grid-template-rows: auto auto minmax(0, 1fr);
     align-content: stretch;
@@ -80,14 +82,26 @@
     width: auto;
     height: 100svh;
     padding: clamp(1.5rem, 3vw, 3rem);
+    overflow: hidden;
   }
 
   .entry-screen__process {
+    position: relative;
     max-width: none;
     height: 100%;
     max-height: none;
     aspect-ratio: auto;
     margin-top: 0;
+  }
+
+  /* Larger than its space and pushed left, so the left half's edge crops
+     the stack of pages a little: it reads as a desk that goes on. */
+  .entry-screen__process .process-sequence__art {
+    position: absolute;
+    top: -4%;
+    left: -34%;
+    width: 128%;
+    height: 118%;
   }
 
   /* The kit's white (the field white the text area uses), whatever the

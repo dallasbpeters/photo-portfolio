@@ -14,13 +14,14 @@ import type { PageLine } from "./processLines";
 /** The steps, in order. */
 export const STEP = { assemble: 1, collect: 0, export: 3, screen: 2 } as const;
 
-export const VIEW = { height: 640, width: 800 } as const;
+/** Portrait, near the page's own shape, so the page fills the panel. */
+export const VIEW = { height: 660, width: 560 } as const;
 /** The printed sheet: A4, 1 : √2, in the middle of the scene. */
-export const SHEET = { height: 610, width: 431, x: 185, y: 15 } as const;
+export const SHEET = { height: 610, width: 431, x: 64.5, y: 25 } as const;
 
 /** The side of a box in the opening stack, and of every piece's square. */
-export const BOX = 14;
-const BOX_GAP = 4;
+export const BOX = 24;
+const BOX_GAP = 5;
 /** A drafted row's height. */
 const BAR_HEIGHT = 5;
 /** A piece on the page, as a share of its line's height. */

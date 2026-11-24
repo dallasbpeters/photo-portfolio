@@ -45,6 +45,7 @@
 
 /* The margin round the sheet, so its shadow isn't cut off. */
 .process-sequence__desk {
+  position: relative;
   box-sizing: border-box;
   width: 100%;
   height: 100%;
@@ -55,15 +56,13 @@
 /* A sheet lying on a desk under one soft light, up and to the left: a
    dark, tight contact shadow at the edge, then each layer further, softer,
    fainter and a little more down and to the right, as real light falls
-   off. Drawn in the kit's shadow colour. */
-.process-sequence__paper-sheet {
+   off. Drawn in the kit's shadow colour. No border: paper has none. */
+.process-sequence__paper-sheet,
+.process-sequence__under {
   --ink: var(--shadow-color, 25.83% 0.0045 131.41);
 
-  width: 100%;
-  height: 100%;
   background: var(--paper);
   box-shadow:
-    0 0 0 0.5px oklch(var(--ink) / 0.06),
     0 0.5px 0.75px oklch(var(--ink) / 0.12),
     0.25px 1px 2px -0.5px oklch(var(--ink) / 0.1),
     0.75px 3px 5px -1px oklch(var(--ink) / 0.08),
@@ -73,11 +72,16 @@
     10px 48px 72px -14px oklch(var(--ink) / 0.03);
 }
 
-/* The sheet's edge, drawn round before the paper fills it. */
-.process-sequence__outline {
-  fill: none;
-  stroke: var(--color-muted-ink);
-  stroke-width: 1;
+.process-sequence__paper-sheet {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* The sheets under the page, in the same place: each turned by motion. */
+.process-sequence__under {
+  position: absolute;
+  inset: 40px 80px 80px 40px;
 }
 
 /* Covers a line of the page's text until its pieces fade into it. */
