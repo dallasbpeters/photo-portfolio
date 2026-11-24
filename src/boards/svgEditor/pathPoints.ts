@@ -88,6 +88,19 @@ export const addPointAt = (
   return after.segment1;
 };
 
+/**
+ * The paths selected with the Points tool, which a drag on one of them moves
+ * together. A compound path's own pieces go with it, not twice.
+ */
+export const selectedPaths = (
+  project: paper.Project
+): (paper.Path | paper.CompoundPath)[] =>
+  (project.selectedItems as paper.Item[]).filter(
+    (item): item is paper.Path | paper.CompoundPath =>
+      (item instanceof paper.Path || item instanceof paper.CompoundPath) &&
+      !(item.parent instanceof paper.CompoundPath && item.parent.selected)
+  );
+
 // ---- The cue -----------------------------------------------------------
 
 const cues = new WeakMap<HTMLCanvasElement, HTMLSpanElement>();

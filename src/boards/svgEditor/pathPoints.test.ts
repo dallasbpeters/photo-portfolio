@@ -186,6 +186,37 @@ describe("the Points tool", () => {
   });
 });
 
+describe("several paths with the Points tool", () => {
+  const TWO = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+  <rect x="10" y="10" width="30" height="30" fill="#ff0000"/>
+  <rect x="60" y="60" width="30" height="30" fill="#0000ff"/>
+</svg>`;
+
+  it("Shift-click adds a path, and a drag moves them together", () => {
+    const e = open(TWO);
+    const { direct } = createTools(
+      e,
+      () => ({ fill: null, stroke: "#000000", strokeWidth: 1 }),
+      () => undefined
+    );
+    const [red, blue] = e.scope.project.getItems({
+      class: paper.Path,
+    }) as paper.Path[];
+    const press = new paper.Point(25, 25);
+    direct.onMouseDown?.(toolEvent(press));
+    direct.onMouseUp?.(toolEvent(press));
+    const shiftAt = new paper.Point(75, 75);
+    direct.onMouseDown?.(toolEvent(shiftAt, shiftAt, { shift: true }));
+    direct.onMouseUp?.(toolEvent(shiftAt, shiftAt, { shift: true }));
+    expect(red.selected && blue.selected).toBe(true);
+    const to = shiftAt.add(new paper.Point(5, 0));
+    direct.onMouseDown?.(toolEvent(shiftAt));
+    direct.onMouseDrag?.(toolEvent(to, shiftAt));
+    expect(red.bounds.x).toBeCloseTo(15);
+    expect(blue.bounds.x).toBeCloseTo(65);
+  });
+});
+
 describe("the Pen", () => {
   it("adds a point to the selected path instead of starting a new one", () => {
     const e = open(SQUARE);

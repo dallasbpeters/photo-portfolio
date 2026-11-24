@@ -4,6 +4,7 @@ import {
   addPointAt,
   hideAddCueOnOtherTools,
   insertSpotAt,
+  selectedPaths,
   showAddCue,
 } from "./pathPoints";
 
@@ -235,7 +236,9 @@ const dragGrab = (grab: Grab, event: paper.ToolEvent, delta: paper.Point) => {
       segment.point = segment.point.add(delta);
     }
   } else if (grab.kind === "path") {
-    grab.path.position = grab.path.position.add(delta);
+    for (const path of selectedPaths(grab.path.project)) {
+      path.position = path.position.add(delta);
+    }
   } else {
     dragHandle(grab.segment, grab.kind, event);
   }
@@ -364,10 +367,10 @@ function directTool(engine: SvgEditorEngine) {
     if (!path) {
       return;
     }
-    if (!path.selected) {
+    if (!(path.selected || event.modifiers.shift)) {
       scope.project.deselectAll();
-      path.selected = true;
     }
+    path.selected = true;
     grab = grabFor(engine, hit, path, event);
     engine.notify();
   };

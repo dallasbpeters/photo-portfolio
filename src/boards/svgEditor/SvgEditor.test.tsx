@@ -113,7 +113,8 @@ describe("SvgEditor", () => {
       canvas.dispatchEvent(new PointerEvent("pointerdown", at));
       canvas.dispatchEvent(new MouseEvent("mousedown", at));
       window.dispatchEvent(new PointerEvent("pointerup", at));
-      window.dispatchEvent(new MouseEvent("mouseup", at));
+      // Released where paper.js hears it, or it thinks the button is still down.
+      canvas.dispatchEvent(new MouseEvent("mouseup", at));
     });
     await flush();
     const field = document.querySelector(
@@ -138,6 +139,54 @@ describe("SvgEditor", () => {
     await flush();
     const [, svg] = saveSvgEdit.mock.calls[0] ?? [];
     expect(svg).toContain(">Hello<");
+  });
+
+  it("Shift-click adds a second shape to the selection", async () => {
+    host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    await act(() => {
+      root?.render(
+        <div style={{ height: 600, position: "relative", width: 900 }}>
+          <SvgEditor itemId="item-4" onClose={() => undefined} url={URL_OF} />
+        </div>
+      );
+    });
+    await flush();
+    await flush();
+    const canvas = document.querySelector(
+      ".svg-editor__canvas"
+    ) as HTMLCanvasElement;
+    const frame = (
+      document.querySelector(".svg-editor__artboard") as HTMLElement
+    ).getBoundingClientRect();
+    // A click at (x, y) in the file's own 200 × 200 units.
+    const click = (x: number, y: number, shiftKey = false) => {
+      const at = {
+        bubbles: true,
+        button: 0,
+        clientX: frame.left + (x / 200) * frame.width,
+        clientY: frame.top + (y / 200) * frame.height,
+        shiftKey,
+      };
+      canvas.dispatchEvent(new MouseEvent("mousedown", at));
+      // paper.js hears the release on the document, where it bubbles to.
+      canvas.dispatchEvent(new MouseEvent("mouseup", at));
+    };
+    const shift = (type: "keydown" | "keyup") =>
+      document.body.dispatchEvent(
+        new KeyboardEvent(type, { bubbles: true, key: "Shift", shiftKey: true })
+      );
+    await act(() => click(40, 40));
+    expect(document.body.textContent).toContain("Paint");
+    expect(button("Unite")).toBeUndefined();
+    // Shift held as a person holds it: pressed on the keyboard first.
+    await act(() => {
+      shift("keydown");
+      click(160, 160, true);
+      shift("keyup");
+    });
+    expect(button("Unite")).toBeTruthy();
   });
 
   it("moves the tool bar by its grip and remembers where", async () => {

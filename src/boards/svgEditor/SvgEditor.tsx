@@ -88,8 +88,10 @@ const isTyping = (target: EventTarget | null) =>
   (target.isContentEditable ||
     ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
 
-/** Keys meant for a field or an open dialog, not for the editor. */
-const ignoresKeys = (target: EventTarget | null) =>
+/** Keys left alone: a field's, a dialog's, and the modifiers paper.js reads. */
+const MODIFIER_KEYS = new Set(["Alt", "Control", "Meta", "Shift"]);
+const ignoresKeys = (event: KeyboardEvent, target = event.target) =>
+  MODIFIER_KEYS.has(event.key) ||
   isTyping(target) ||
   (target instanceof Element && target.closest('[role="dialog"]') !== null);
 
@@ -357,7 +359,7 @@ export function SvgEditor({
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const engine = engineRef.current;
-      if (!engine || ignoresKeys(event.target)) {
+      if (!engine || ignoresKeys(event)) {
         return;
       }
       event.stopPropagation();
