@@ -1,9 +1,16 @@
 /**
  * The lines of the sign-in animation's printed page, measured where the
  * browser actually set them: each title, heading, paragraph line, table row
- * and note, as a box in the drawing's own units. The blocks are built from
- * these, so each row of blocks is one line of the page and lands on it.
+ * and note, and every word on it, as boxes in the drawing's own units. The
+ * animation's pieces are cut from these, so each row of pieces is one line
+ * of the page and each piece spans real words of it.
  */
+
+export interface PageWord {
+  width: number;
+  /** Its left edge, in the drawing's units. */
+  x: number;
+}
 
 export interface PageLine {
   /** Headings and the title are the accent colour; text is the primary. */
@@ -11,13 +18,15 @@ export interface PageLine {
   height: number;
   id: string;
   width: number;
+  /** The line's words, left to right. */
+  words: PageWord[];
   x: number;
   y: number;
 }
 
-/** Elements whose text is set in lines; a table row and the running head count as one. */
-const SET_AS_LINES = "h3, h4, p, figcaption";
-const SET_AS_ONE = "header, tr";
+/** Each of these sets its text in lines; a table row and the running head are one line each. */
+const SET = "header, tr, h3, h4, p, figcaption";
+const WORD = /\S+/g;
 
 interface Box {
   bottom: number;
@@ -29,7 +38,7 @@ interface Box {
 /**
  * A box on the screen in the drawing's units, measured from the page's own
  * top-left corner. The sheet slides while hidden; measured against itself,
- * a line is where it is printed, wherever the sheet happens to be.
+ * a word is where it is printed, wherever the sheet happens to be.
  */
 const toDrawing = (
   page: DOMRect,
@@ -45,34 +54,41 @@ const toDrawing = (
   };
 };
 
-/** One box per line of an element's text: its line rects, joined by row. */
-const linesOf = (element: Element): DOMRect[] => {
+/** Every word box in an element, on the screen. A hyphenated word gives two. */
+const wordRects = (element: Element): DOMRect[] => {
+  const rects: DOMRect[] = [];
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
-  range.selectNodeContents(element);
-  const rows = new Map<number, DOMRect>();
-  for (const rect of range.getClientRects()) {
-    if (rect.width < 1) {
-      continue;
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    for (const match of (node.textContent ?? "").matchAll(WORD)) {
+      range.setStart(node, match.index);
+      range.setEnd(node, match.index + match[0].length);
+      for (const rect of range.getClientRects()) {
+        if (rect.width >= 1) {
+          rects.push(rect);
+        }
+      }
     }
-    const key = Math.round(rect.top + rect.height / 2);
-    const near = [...rows.keys()].find(
-      (k) => Math.abs(k - key) < rect.height / 2
-    );
-    const at = near ?? key;
-    const was = rows.get(at);
-    rows.set(
-      at,
-      was
-        ? new DOMRect(
-            Math.min(was.left, rect.left),
-            Math.min(was.top, rect.top),
-            Math.max(was.right, rect.right) - Math.min(was.left, rect.left),
-            Math.max(was.bottom, rect.bottom) - Math.min(was.top, rect.top)
-          )
-        : rect
-    );
   }
-  return [...rows.values()].sort((a, b) => a.top - b.top);
+  return rects;
+};
+
+/** Word boxes grouped into lines by where they sit on the page. */
+const groupIntoLines = (boxes: Box[]): Box[][] => {
+  const lines: Box[][] = [];
+  for (const box of [...boxes].sort((a, b) => a.top - b.top)) {
+    const middle = (box.top + box.bottom) / 2;
+    const line = lines.find((l) => {
+      const [first] = l;
+      return first ? middle > first.top && middle < first.bottom : false;
+    });
+    if (line) {
+      line.push(box);
+    } else {
+      lines.push([box]);
+    }
+  }
+  return lines;
 };
 
 export const measurePageLines = (
@@ -81,35 +97,36 @@ export const measurePageLines = (
   origin: { width: number; x: number; y: number }
 ): PageLine[] => {
   const pageBox = page.getBoundingClientRect();
-  const found: { accent: boolean; rect: DOMRect }[] = [];
-  for (const element of page.querySelectorAll(
-    `${SET_AS_LINES}, ${SET_AS_ONE}`
-  )) {
+  const found: Omit<PageLine, "id">[] = [];
+  for (const element of page.querySelectorAll(SET)) {
+    // A paragraph inside a table row or the running head is already counted.
+    if (element.parentElement?.closest(SET)) {
+      continue;
+    }
     const accent = element.matches("h3, h4");
-    if (element.matches(SET_AS_ONE)) {
-      found.push({ accent, rect: element.getBoundingClientRect() });
-      continue;
-    }
-    // A paragraph inside a table row or header is already counted.
-    if (element.closest(SET_AS_ONE)) {
-      continue;
-    }
-    for (const rect of linesOf(element)) {
-      found.push({ accent, rect });
+    const boxes = wordRects(element).map((rect) =>
+      toDrawing(pageBox, origin, rect)
+    );
+    for (const line of groupIntoLines(boxes)) {
+      const words = line
+        .sort((a, b) => a.left - b.left)
+        .map((b) => ({ width: b.right - b.left, x: b.left }));
+      const left = Math.min(...line.map((b) => b.left));
+      const right = Math.max(...line.map((b) => b.right));
+      const top = Math.min(...line.map((b) => b.top));
+      const bottom = Math.max(...line.map((b) => b.bottom));
+      found.push({
+        accent,
+        height: bottom - top,
+        width: right - left,
+        words,
+        x: left,
+        y: top,
+      });
     }
   }
   return found
-    .map(({ accent, rect }, i) => {
-      const box = toDrawing(pageBox, origin, rect);
-      return {
-        accent,
-        height: box.bottom - box.top,
-        id: `line-${i}`,
-        width: box.right - box.left,
-        x: box.left,
-        y: box.top,
-      };
-    })
     .filter((line) => line.width > 2 && line.height > 2)
-    .sort((a, b) => a.y - b.y || a.x - b.x);
+    .sort((a, b) => a.y - b.y || a.x - b.x)
+    .map((line, i) => ({ ...line, id: `line-${i}` }));
 };

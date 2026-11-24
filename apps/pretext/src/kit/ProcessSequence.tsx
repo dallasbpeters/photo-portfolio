@@ -1,17 +1,34 @@
 import { motion, useReducedMotion } from "motion/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { ProcessSheet } from "./ProcessSheet";
 import { measurePageLines, type PageLine } from "./processLines";
+import {
+  BOX,
+  draftMiddle,
+  lastPieceOrder,
+  type PiecePlan,
+  planPieces,
+  planRows,
+  type RowPlan,
+  SHEET,
+  STEP,
+  startOf,
+  targetAt,
+  VIEW,
+} from "./processPlan";
 import "./ProcessSequence.css";
 
 /**
- * What Pretext does, as one loop, told with blocks that are the page's own
- * lines. Each row of blocks is one line of the finished page, as long as
- * that line: scattered blocks are collected into a stack, fly out to build
- * the rows (each checked), the rows are screened (the extra ones dropped),
- * and the kept rows land on their lines of a printed page and turn into
- * the text, line by line. For the sign-in screen. With reduced motion it
- * holds on the printed page.
+ * What Pretext does, as one loop, told with pieces that are the page's own
+ * words. Boxes are collected into a stack; they fly out and stretch into
+ * the rows of a draft, each the length of a line of the page, and each row
+ * is checked; the rows are screened (the extra ones dropped); and the kept
+ * rows land on their lines of a printed page and turn into the text, line
+ * by line. For the sign-in screen, on wide screens only.
+ *
+ * About seventy pieces, each moved only by transform and opacity, so the
+ * browser animates them without laying anything out. The loop pauses while
+ * the tab is hidden. With reduced motion it shows the printed page, still.
  */
 
 export const PROCESS_STEPS = [
@@ -22,268 +39,116 @@ export const PROCESS_STEPS = [
 ] as const;
 
 /** How long each step holds; the page holds longest, to be read. */
-const STEP_MS = [3400, 4400, 3200, 7600] as const;
-const LAST_STEP = PROCESS_STEPS.length - 1;
+const STEP_MS = [3200, 4000, 3200, 7600] as const;
 const EASE = [0.22, 1, 0.36, 1] as const;
+const DURATION = 0.9;
+/** Every piece's move starts within this long of the first. */
+const SPREAD = 1.4;
+/** Between one row's move and the next, when the rows move together. */
+const ROW_STAGGER = 0.03;
+/** How far the margin round the sheet reaches: room for its shadow. */
+const DESK = 40;
 
-const VIEW = { height: 640, width: 800 };
-/** The printed sheet: A4, 1 : √2, in the middle of the scene. */
-const SHEET = { height: 610, width: 431, x: 185, y: 15 };
-
-/* ------------------------------------------------------------------ rows */
-
-interface RowPlan {
-  accent: boolean;
-  /** How many blocks build it. */
-  blocks: number;
-  id: string;
-  /** Kept rows are lines of the page; the rest are screened out. */
-  line: PageLine | null;
-  width: number;
-  x: number;
-}
-
-const BLOCK = { gap: 2, height: 8, target: 18 };
-/** After which kept lines an extra row is drafted, to be screened out. */
-const EXTRA_AFTER = [3, 8, 13, 19] as const;
-const EXTRA_WIDTHS = [0.62, 0.84, 0.48, 0.7] as const;
-
-const planRows = (lines: PageLine[]): RowPlan[] => {
-  const textX = Math.min(...lines.map((l) => l.x));
-  const textWidth = Math.max(...lines.map((l) => l.x + l.width)) - textX;
-  const rows: RowPlan[] = [];
-  lines.forEach((line, i) => {
-    rows.push({
-      accent: line.accent,
-      blocks: Math.max(2, Math.round(line.width / BLOCK.target)),
-      id: line.id,
-      line,
-      width: line.width,
-      x: line.x,
-    });
-    const extra = EXTRA_AFTER.indexOf(i as (typeof EXTRA_AFTER)[number]);
-    if (extra >= 0) {
-      const width = textWidth * (EXTRA_WIDTHS[extra] ?? 0.6);
-      rows.push({
-        accent: false,
-        blocks: Math.round(width / BLOCK.target),
-        id: `extra-${extra}`,
-        line: null,
-        width,
-        x: textX,
-      });
-    }
-  });
-  return rows;
-};
-
-/** The drafted rows, evenly down the middle of the scene. */
-const draftY = (r: number, count: number) => {
-  const gap = Math.min(24, (VIEW.height - 80) / count);
-  return (VIEW.height - (count - 1) * gap) / 2 + r * gap;
-};
-
-interface BlockPlan {
-  /** Its place in its row. */
-  c: number;
-  id: string;
-  /** Its place in reading order, across every row. */
-  order: number;
-  r: number;
-  row: RowPlan;
-}
-
-const planBlocks = (rows: RowPlan[]): BlockPlan[] => {
-  const starts = rows.map((_, r) =>
-    rows.slice(0, r).reduce((n, row) => n + row.blocks, 0)
-  );
-  return rows.flatMap((row, r) =>
-    Array.from({ length: row.blocks }, (_, c) => ({
-      c,
-      id: `${row.id}-${c}`,
-      order: (starts[r] ?? 0) + c,
-      r,
-      row,
-    }))
-  );
-};
-
-/* ----------------------------------------------------------------- where */
-
-const STACK = { gap: 2, size: 11 };
-
-const noise = (n: number) => {
-  const x = Math.sin(n * 12.9898) * 43_758.5453;
-  return x - Math.floor(x);
-};
-
-/** A scattered starting place for block `i`: spread, tilted, repeatable. */
-const scatter = (i: number) => ({
-  rotate: Math.round(noise(i + 0.5) * 90 - 45),
-  x: Math.round(noise(i + 0.1) * (VIEW.width - 20) + 10),
-  y: Math.round(noise(i + 0.3) * (VIEW.height - 20) + 10),
-});
-
-/** Block `i` of `count` in the collected stack: one tidy grid, centred. */
-const stackSpot = (i: number, count: number) => {
-  const columns = Math.ceil(Math.sqrt(count * 1.8));
-  const rows = Math.ceil(count / columns);
-  const step = STACK.size + STACK.gap;
-  return {
-    x: (VIEW.width - columns * step) / 2 + (i % columns) * step,
-    y: (VIEW.height - rows * step) / 2 + Math.floor(i / columns) * step,
-  };
-};
-
-/** A block's slice of its row: the row's width shared out, gaps between. */
-const slice = (row: RowPlan, c: number, x: number, width: number) => {
-  const w = (width - (row.blocks - 1) * BLOCK.gap) / row.blocks;
-  return { width: w, x: x + c * (w + BLOCK.gap) };
-};
+/** When a piece leaves, collecting and assembling: in reading order. */
+const arrivalAt = (order: number, count: number) => (order / count) * SPREAD;
+/** When line `k` of the page wipes in, and its pieces fade into it. */
+const lineAt = (k: number) => 0.9 + k * 0.11;
 
 interface Scene {
-  blocks: BlockPlan[];
-  /** Kept rows, in page order: the line each wipes in at. */
-  kept: Map<string, number>;
+  /** Each row's last piece, so its check follows it. */
+  lastOrder: Map<number, number>;
+  /** Each kept row's index among the page's lines. */
+  lineIndex: Map<string, number>;
+  pieces: PiecePlan[];
   rows: RowPlan[];
 }
 
-const blockAt = (block: BlockPlan, scene: Scene, step: number) => {
-  const { row } = block;
-  if (step === 0) {
-    const spot = stackSpot(block.order, scene.blocks.length);
-    return { height: STACK.size, opacity: 1, width: STACK.size, ...spot };
-  }
-  if (step === 3) {
-    // On its line of the page, at the height of the text it becomes.
-    if (!row.line) {
-      return {
-        height: BLOCK.height,
-        opacity: 0,
-        ...slice(row, block.c, row.x, row.width),
-        y: 0,
-      };
-    }
-    const height = Math.max(4, row.line.height * 0.42);
-    return {
-      height,
-      opacity: 1,
-      ...slice(row, block.c, row.line.x, row.line.width),
-      y: row.line.y + (row.line.height - height) / 2,
-    };
-  }
-  const dropped = step === 2 && !row.line;
-  const { width, x } = slice(row, block.c, row.x, row.width);
-  return {
-    height: BLOCK.height,
-    opacity: dropped ? 0.2 : 1,
-    width,
-    x: x - (dropped ? 16 : 0),
-    y: draftY(block.r, scene.rows.length),
-  };
-};
-
-const toneOf = (row: RowPlan, step: number) => {
-  if (step === 0) {
-    return "process-sequence__block";
-  }
-  if (step === 2 && !row.line) {
-    return "process-sequence__block process-sequence__block--dropped";
-  }
-  return row.accent
-    ? "process-sequence__block process-sequence__block--accent"
-    : "process-sequence__block process-sequence__block--set";
-};
-
-/** When line `k` of the page wipes in, and its blocks fade into it. */
-const lineAt = (k: number) => 0.9 + k * 0.11;
-
-/* ----------------------------------------------------------------- parts */
-
 interface PartProps {
   cycle: number;
-  duration: number;
-  reduced: boolean;
   scene: Scene;
   step: number;
 }
 
-function Blocks({ cycle, duration, scene, step }: PartProps) {
-  return scene.blocks.map((block) => {
-    const start = scatter(block.order);
-    const target = blockAt(block, scene, step);
-    const k = scene.kept.get(block.row.id);
-    const morphing = step === 3 && k !== undefined;
+const toneOf = (row: RowPlan, step: number) => {
+  const screenedOut = step === STEP.screen && !row.line;
+  if (step === STEP.collect || screenedOut) {
+    return "process-sequence__piece";
+  }
+  return row.accent
+    ? "process-sequence__piece process-sequence__piece--accent"
+    : "process-sequence__piece process-sequence__piece--set";
+};
+
+function Pieces({ cycle, scene, step }: PartProps) {
+  const count = scene.pieces.length;
+  return scene.pieces.map((piece) => {
+    const target = targetAt(piece, count, scene.rows.length, step);
+    const k = scene.lineIndex.get(piece.row.id);
+    const morphing = step === STEP.export && k !== undefined;
     const delay =
-      step === 0 || step === 1
-        ? block.order * (1.6 / scene.blocks.length)
-        : block.r * 0.03;
+      step <= STEP.assemble
+        ? arrivalAt(piece.order, count)
+        : piece.r * ROW_STAGGER;
     return (
       <motion.rect
-        animate={{
-          ...target,
-          opacity: morphing ? [1, 1, 0] : target.opacity,
-          rotate: 0,
-          scale: 1,
-        }}
-        className={toneOf(block.row, step)}
-        initial={{
-          height: STACK.size,
-          opacity: 0,
-          rotate: start.rotate,
-          scale: 0.4,
-          width: STACK.size,
-          x: start.x,
-          y: start.y,
-        }}
-        // Remounted each loop, so the blocks fly in from scattered again.
-        key={`${block.id}-${cycle}`}
-        style={{ transformBox: "fill-box", transformOrigin: "center" }}
+        // Spread into plain objects: motion's types take open style objects.
+        animate={morphing ? { ...target, opacity: [1, 1, 0] } : { ...target }}
+        className={toneOf(piece.row, step)}
+        height={BOX}
+        initial={{ ...startOf(piece, count) }}
+        // Remounted each loop, so the boxes come in from the ring again.
+        key={`${piece.id}-${cycle}`}
+        // Motion sets the origin itself on SVG; a CSS transform-origin is
+        // overwritten. Scaling from the left middle keeps each bar's left
+        // edge where the plan puts it.
+        style={{ originX: 0, originY: 0.5, transformBox: "fill-box" }}
         transition={{
           delay,
-          duration,
+          duration: DURATION,
           ease: EASE,
           opacity: morphing
             ? { delay: lineAt(k), duration: 0.5, times: [0, 0.4, 1] }
-            : { delay, duration: duration / 2 },
+            : { delay, duration: DURATION / 2 },
         }}
+        width={BOX}
       />
     );
   });
 }
 
-/** Step 2: a check at the end of each row once it is built. */
-function Checks({ duration, scene, step }: PartProps) {
-  const perBlock = 1.6 / scene.blocks.length;
+/** A check at the end of each row once its last piece lands; faded, not drawn. */
+function Checks({ scene, step }: PartProps) {
+  const count = scene.pieces.length;
   return scene.rows.map((row, r) => {
-    const shown = (step === 1 || step === 2) && !(step === 2 && !row.line);
-    const last = scene.blocks.reduce(
-      (at, block) => (block.r === r ? block.order : at),
-      0
-    );
+    const shown =
+      step === STEP.assemble || (step === STEP.screen && row.line !== null);
     const x = row.x + row.width + 10;
-    const y = draftY(r, scene.rows.length) + 4;
+    const y = draftMiddle(r, scene.rows.length);
     return (
       <motion.path
-        animate={{ opacity: shown ? 1 : 0, pathLength: shown ? 1 : 0 }}
+        animate={{ opacity: shown ? 1 : 0, scale: shown ? 1 : 0.6 }}
         className="process-sequence__check"
         d={`M ${x} ${y - 1} l 3 3 l 7 -8`}
         initial={false}
         key={row.id}
+        style={{ originX: 0.5, originY: 0.5, transformBox: "fill-box" }}
         transition={{
-          delay: shown && step === 1 ? last * perBlock + 0.6 : 0,
-          duration: duration / 2,
+          delay:
+            shown && step === STEP.assemble
+              ? arrivalAt(scene.lastOrder.get(r) ?? 0, count) + 0.6
+              : 0,
+          duration: DURATION / 2,
         }}
       />
     );
   });
 }
 
-/** Step 3: the screen passing down the rows. */
-function Screen({ reduced, scene, step }: PartProps) {
-  const sweeping = step === 2 && !reduced;
-  const top = draftY(0, scene.rows.length) - 14;
-  const bottom = draftY(scene.rows.length - 1, scene.rows.length) + 18;
+/** The screen passing down the rows. */
+function Screen({ scene, step }: PartProps) {
+  const sweeping = step === STEP.screen;
+  const top = draftMiddle(0, scene.rows.length) - 18;
+  const bottom = draftMiddle(scene.rows.length - 1, scene.rows.length) + 14;
   return (
     <motion.rect
       animate={
@@ -302,69 +167,90 @@ function Screen({ reduced, scene, step }: PartProps) {
 }
 
 /**
- * Step 4: the printed sheet. Each line of its text is under a cover of
- * paper that wipes away, left to right, as that line's blocks fade.
+ * The printed sheet: HTML, so it takes the kit's elevation shadow. Each
+ * line of its text is under a strip of paper that slides away, left to
+ * right, as that line's pieces fade into it.
  */
 function Sheet({
-  duration,
   pageRef,
   reduced,
   scene,
   step,
-}: PartProps & { pageRef: React.RefObject<HTMLDivElement | null> }) {
-  const shown = step === 3;
-  const lines = scene.rows.filter((row) => row.line);
+}: PartProps & {
+  pageRef: RefObject<HTMLDivElement | null>;
+  reduced: boolean;
+}) {
+  const shown = step === STEP.export;
+  const lines = scene.rows.flatMap((row) => (row.line ? [row.line] : []));
+  const wiped = shown || reduced;
   return (
     <motion.g
       animate={{ opacity: shown ? 1 : 0, y: shown ? 0 : 24 }}
       initial={false}
-      transition={{ duration, ease: EASE }}
+      transition={{ duration: reduced ? 0 : DURATION, ease: EASE }}
     >
-      <rect
-        className="process-sequence__paper"
-        filter="url(#process-sequence-shadow)"
-        height={SHEET.height}
-        width={SHEET.width}
-        x={SHEET.x}
-        y={SHEET.y}
-      />
       <foreignObject
-        height={SHEET.height}
-        width={SHEET.width}
-        x={SHEET.x}
-        y={SHEET.y}
+        height={SHEET.height + DESK * 2}
+        width={SHEET.width + DESK * 2}
+        x={SHEET.x - DESK}
+        y={SHEET.y - DESK}
       >
-        <div className="process-sequence__print" ref={pageRef}>
-          <ProcessSheet />
+        <div className="process-sequence__desk">
+          <div className="process-sequence__paper-sheet" ref={pageRef}>
+            <ProcessSheet />
+          </div>
         </div>
       </foreignObject>
-      {lines.map((row, k) => {
-        const line = row.line as PageLine;
-        const wiped = shown || reduced;
-        return (
-          <motion.rect
-            animate={{
-              width: wiped ? 0 : line.width + 4,
-              x: wiped ? line.x + line.width + 2 : line.x - 2,
-            }}
-            className="process-sequence__paper"
-            height={line.height + 2}
-            initial={false}
-            key={row.id}
-            transition={{
-              delay: shown && !reduced ? lineAt(k) + 0.15 : 0,
-              duration: shown && !reduced ? 0.45 : 0,
-              ease: "easeInOut",
-            }}
-            y={line.y - 1}
-          />
-        );
-      })}
+      {lines.map((line, k) => (
+        <motion.rect
+          animate={{ scaleX: wiped ? 0 : 1 }}
+          className="process-sequence__strip"
+          height={line.height + 2}
+          initial={false}
+          key={line.id}
+          style={{ originX: 1, originY: 0.5, transformBox: "fill-box" }}
+          transition={{
+            // Back in place only once the sheet has faded out, so the text
+            // doesn't vanish while the page is still showing.
+            delay: shown ? lineAt(k) + 0.15 : DURATION,
+            duration: shown ? 0.45 : 0,
+            ease: "easeInOut",
+          }}
+          width={line.width + 4}
+          x={line.x - 2}
+          y={line.y - 1}
+        />
+      ))}
     </motion.g>
   );
 }
 
-/* ------------------------------------------------------------- component */
+/** Steps on, one at a time, but not while the tab is hidden. */
+const useLoop = (held: number | null, ready: boolean) => {
+  const [playing, setPlaying] = useState(0);
+  const [cycle, setCycle] = useState(0);
+  const [visible, setVisible] = useState(
+    () => typeof document === "undefined" || !document.hidden
+  );
+  useEffect(() => {
+    const onChange = () => setVisible(!document.hidden);
+    document.addEventListener("visibilitychange", onChange);
+    return () => document.removeEventListener("visibilitychange", onChange);
+  }, []);
+  useEffect(() => {
+    if (held !== null || !ready || !visible) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      if (playing === STEP.export) {
+        setCycle((n) => n + 1);
+      }
+      setPlaying((s) => (s + 1) % PROCESS_STEPS.length);
+    }, STEP_MS[playing] ?? STEP_MS[0]);
+    return () => window.clearTimeout(timer);
+  }, [held, playing, ready, visible]);
+  return { cycle, step: held ?? playing };
+};
 
 export interface ProcessSequenceProps {
   className?: string;
@@ -377,14 +263,12 @@ export function ProcessSequence({
   step: heldStep,
 }: ProcessSequenceProps) {
   const reduced = useReducedMotion() ?? false;
-  const [playing, setPlaying] = useState(0);
-  const [cycle, setCycle] = useState(0);
   const [lines, setLines] = useState<PageLine[] | null>(null);
   const pageRef = useRef<HTMLDivElement>(null);
-  const held = heldStep ?? (reduced ? LAST_STEP : null);
-  const step = held ?? playing;
+  const held = heldStep ?? (reduced ? STEP.export : null);
+  const { cycle, step } = useLoop(held, Boolean(lines));
 
-  // The page's lines, measured once its type has loaded.
+  // The page's lines and words, measured once its type has loaded.
   useEffect(() => {
     let alive = true;
     const measure = () => {
@@ -400,33 +284,15 @@ export function ProcessSequence({
     };
   }, []);
 
-  useEffect(() => {
-    if (held !== null || !lines) {
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      if (playing === LAST_STEP) {
-        setCycle((n) => n + 1);
-      }
-      setPlaying((s) => (s + 1) % PROCESS_STEPS.length);
-    }, STEP_MS[playing] ?? STEP_MS[0]);
-    return () => window.clearTimeout(timer);
-  }, [held, lines, playing]);
-
   const scene = useMemo<Scene>(() => {
     const rows = lines?.length ? planRows(lines) : [];
-    const kept = new Map(
+    const pieces = planPieces(rows);
+    const lineIndex = new Map(
       rows.filter((row) => row.line).map((row, k) => [row.id, k] as const)
     );
-    return { blocks: planBlocks(rows), kept, rows };
+    return { lastOrder: lastPieceOrder(pieces), lineIndex, pieces, rows };
   }, [lines]);
-  const parts = {
-    cycle,
-    duration: reduced ? 0 : 0.9,
-    reduced,
-    scene,
-    step,
-  };
+  const parts = { cycle, scene, step };
 
   return (
     <figure
@@ -441,34 +307,15 @@ export function ProcessSequence({
         role="img"
         viewBox={`0 0 ${VIEW.width} ${VIEW.height}`}
       >
-        <defs>
-          <filter
-            height="130%"
-            id="process-sequence-shadow"
-            width="130%"
-            x="-15%"
-            y="-10%"
-          >
-            <feDropShadow
-              dx="0"
-              dy="1"
-              floodColor="#000"
-              floodOpacity="0.12"
-              stdDeviation="1"
-            />
-            <feDropShadow
-              dx="0"
-              dy="14"
-              floodColor="#000"
-              floodOpacity="0.18"
-              stdDeviation="16"
-            />
-          </filter>
-        </defs>
-        <Sheet {...parts} pageRef={pageRef} />
-        <Blocks {...parts} />
-        <Checks {...parts} />
-        <Screen {...parts} />
+        <Sheet {...parts} pageRef={pageRef} reduced={reduced} />
+        {/* With reduced motion the page simply shows: nothing moves over it. */}
+        {reduced ? null : (
+          <>
+            <Pieces {...parts} />
+            <Checks {...parts} />
+            <Screen {...parts} />
+          </>
+        )}
       </svg>
     </figure>
   );

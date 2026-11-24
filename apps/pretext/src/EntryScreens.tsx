@@ -1,12 +1,11 @@
 import ArrowLeft01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowLeft01Icon";
-import { type ChangeEvent, useState } from "react";
+import { type ChangeEvent, lazy, Suspense, useEffect, useState } from "react";
 import { authClient } from "./auth";
 import { Button } from "./kit/Button";
 import { Card } from "./kit/Card";
 import { Input } from "./kit/Input";
 import { LoginCard, type LoginCredentials } from "./kit/LoginCard";
 import { Logo } from "./kit/Logo";
-import { ProcessSequence } from "./kit/ProcessSequence";
 import { Text } from "./kit/Text";
 import { go } from "./navigation";
 import { ResetPassword } from "./ResetPassword";
@@ -17,6 +16,32 @@ import "./shell/EntryScreens.css";
 export function Dashboard() {
   return <ShellDashboard />;
 }
+
+/**
+ * The process animation, loaded only where it is shown: the split sign-in
+ * page on a wide screen. A phone never downloads it or the motion library.
+ */
+const ProcessSequence = lazy(() =>
+  import("./kit/ProcessSequence").then(({ ProcessSequence: Sequence }) => ({
+    default: Sequence,
+  }))
+);
+
+/** The width at which the sign-in page splits in two (EntryScreens.css). */
+const WIDE = "(width >= 60rem)";
+
+const useWide = () => {
+  const [wide, setWide] = useState(
+    () => typeof window !== "undefined" && window.matchMedia(WIDE).matches
+  );
+  useEffect(() => {
+    const query = window.matchMedia(WIDE);
+    const onChange = () => setWide(query.matches);
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
+  return wide;
+};
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -209,6 +234,7 @@ function RequestAccess() {
 }
 
 export function Login({ page, enter }: { page: string; enter: () => void }) {
+  const wide = useWide();
   let panel = <SignIn enter={enter} />;
   if (page === "/reset") {
     panel = <ResetPassword />;
@@ -223,7 +249,11 @@ export function Login({ page, enter }: { page: string; enter: () => void }) {
         <Text variant="lead">
           Scientific writing, LLM-assisted, fully traceable.
         </Text>
-        <ProcessSequence className="entry-screen__process" />
+        {wide ? (
+          <Suspense fallback={null}>
+            <ProcessSequence className="entry-screen__process" />
+          </Suspense>
+        ) : null}
       </div>
       <section aria-label="Account" className="entry-screen__panel">
         {panel}
