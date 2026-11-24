@@ -148,7 +148,10 @@ const pushEdges = (into: Edge[], target: Target, min: number, size: number) => {
  * exactly the cost the per-frame path is trying to avoid paying repeatedly.
  */
 export const buildSnapIndex = (
-  items: readonly BoardItem[],
+  items: readonly Pick<
+    BoardItem,
+    "height" | "id" | "kind" | "width" | "x" | "y"
+  >[],
   options: SnapIndexOptions = {}
 ): SnapIndex => {
   const skip = new Set(options.exclude ?? []);

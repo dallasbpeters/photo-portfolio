@@ -8,6 +8,7 @@ import {
   showAddCue,
 } from "./pathPoints";
 import { rotateZoneAt, showRotateCue, startRotation } from "./rotate";
+import { startGuidedMove } from "./smartGuides";
 
 /**
  * The pointer tools, each a paper.js Tool on the engine's scope:
@@ -15,7 +16,8 @@ import { rotateZoneAt, showRotateCue, startRotation } from "./rotate";
  * - select: click picks the outermost item (shift adds), drag moves it, a
  *   corner handle scales it from the opposite corner (shift keeps the
  *   proportions), just outside a corner turns it (rotate.ts), a drag on
- *   empty space draws a selection box.
+ *   empty space draws a selection box. Moves snap to smart guides
+ *   (smartGuides.ts); ⌘ or Ctrl moves freely.
  * - direct: picks one path and its points; drag a point or a handle, click
  *   the path's outline to add a point (pathPoints.ts), double-click a point
  *   for smooth or corner, Delete removes the selected points.
@@ -89,12 +91,6 @@ export const createDragSteps = () => {
       return step;
     },
   };
-};
-
-const moveSelection = (engine: SvgEditorEngine, delta: paper.Point) => {
-  for (const item of engine.selectedTop) {
-    item.position = item.position.add(delta);
-  }
 };
 
 /** The box from the fixed corner to the pointer; shift keeps the proportions. */
@@ -251,6 +247,8 @@ function selectTool(engine: SvgEditorEngine) {
   const tool = new scope.Tool();
   let mode: "move" | "scale" | "rotate" | "marquee" | null = null;
   let turn: ((event: paper.ToolEvent) => void) | null = null;
+  let guided: ReturnType<typeof startGuidedMove> | null = null;
+  let offset = new paper.Point(0, 0);
   let changed = false;
   let marquee: paper.Path | null = null;
   let scaleFrom: paper.Point | null = null;
@@ -307,8 +305,11 @@ function selectTool(engine: SvgEditorEngine) {
       if (!changed) {
         engine.checkpoint();
         changed = true;
+        guided = startGuidedMove(engine);
+        offset = new paper.Point(0, 0);
       }
-      moveSelection(engine, steps.step(event));
+      offset = offset.add(steps.step(event));
+      guided?.move(offset, event.modifiers.command);
     } else if (mode === "scale" && scaleFrom && scaleStart) {
       scaleSelection(engine, event, scaleFrom, scaleStart);
     } else if (mode === "rotate") {
@@ -332,6 +333,8 @@ function selectTool(engine: SvgEditorEngine) {
     }
     mode = null;
     turn = null;
+    guided?.end();
+    guided = null;
     engine.notify();
   };
 
