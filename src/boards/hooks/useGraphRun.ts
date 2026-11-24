@@ -4,6 +4,7 @@ import {
   descendantsOf,
   type GraphItem,
   type GraphWire,
+  loopMessage,
   topologicalOrder,
 } from "../../../config/graph.js";
 import { isRunnableNodeType } from "../../../config/nodeTypes.js";
@@ -395,7 +396,7 @@ export function useGraphRun({
 
     const ordered = topologicalOrder(graphItems, graphWires);
     if (!ordered.order) {
-      setError("Those connections form a loop, which cannot run.");
+      setError(loopMessage(graphItems, graphWires));
       return;
     }
 

@@ -392,13 +392,16 @@ export const topologicalOrder = (
     }
   }
 
-  if (order.length === items.length) {
+  // Counted by distinct id. The same item listed twice is one node, not a loop:
+  // counting the list made a duplicated item fail every save with "Those
+  // connections form a loop", on a board that had no loop to find.
+  if (order.length === indegree.size) {
     return { cycle: null, order };
   }
 
   const settled = new Set(order);
   return {
-    cycle: items.map((item) => item.id).filter((id) => !settled.has(id)),
+    cycle: [...indegree.keys()].filter((id) => !settled.has(id)),
     order: null,
   };
 };
@@ -407,6 +410,55 @@ export const hasCycle = (
   items: readonly GraphItem[],
   wires: readonly GraphWire[]
 ): boolean => topologicalOrder(items, wires).order === null;
+
+/**
+ * The items actually on a loop, or empty when there is none.
+ *
+ * Kahn's leftovers include everything downstream of a loop as well as the loop
+ * itself. Trimming the ones that feed nothing still left, again and again,
+ * leaves only the items a wire has to be taken from to break it.
+ */
+export const loopOf = (
+  items: readonly GraphItem[],
+  wires: readonly GraphWire[]
+): string[] => {
+  const left = new Set(topologicalOrder(items, wires).cycle ?? []);
+  let trimmed = true;
+  while (trimmed) {
+    trimmed = false;
+    for (const id of left) {
+      const feedsLeft = wires.some(
+        (wire) => wire.sourceItemId === id && left.has(wire.targetItemId)
+      );
+      if (!feedsLeft) {
+        left.delete(id);
+        trimmed = true;
+      }
+    }
+  }
+  return [...left];
+};
+
+/** What a person is told when a board's wires go round in a loop. */
+export const loopMessage = (
+  items: readonly GraphItem[],
+  wires: readonly GraphWire[]
+): string => {
+  const loop = new Set(loopOf(items, wires));
+  const names = [
+    ...new Set(
+      items
+        .filter((item) => loop.has(item.id))
+        .map((item) =>
+          item.kind === "op"
+            ? (nodeTypeFor(item.nodeType)?.label ?? "node")
+            : item.kind
+        )
+    ),
+  ];
+  const through = names.length > 0 ? ` through ${names.join(", ")}` : "";
+  return `Those connections form a loop${through}, which cannot run. Take away one wire in the loop.`;
+};
 
 /**
  * Every item feeding this one, by the input port it arrives on.

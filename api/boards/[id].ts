@@ -4,6 +4,7 @@ import {
   checkWire,
   type GraphItem,
   hasCycle,
+  loopMessage,
   withWire,
 } from "../../config/graph.js";
 import { getBearerUser, getSessionUser } from "../_lib/auth.js";
@@ -310,7 +311,7 @@ function resolveWires(
   );
 
   if (hasCycle(graphItems, wires)) {
-    return { error: "Those connections form a loop, which cannot run." };
+    return { error: loopMessage(graphItems, wires) };
   }
   return { wires };
 }
