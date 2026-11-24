@@ -44,7 +44,8 @@ describe("frameFileNames", () => {
 describe("svgOfPng", () => {
   it("holds the picture at the frame's size", () => {
     const svg = svgOfPng(new Uint8Array([1, 2, 3]), 1080, 1350);
-    expect(svg).toContain('width="1080" height="1350"');
+    expect(svg).toContain('height="1350"');
+    expect(svg).toContain('width="1080"');
     expect(svg).toContain('viewBox="0 0 1080 1350"');
     expect(svg).toContain("data:image/png;base64,AQID");
   });

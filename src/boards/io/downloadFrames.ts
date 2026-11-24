@@ -78,10 +78,12 @@ export const svgOfPng = (
   const h = Math.round(height);
   const data = `data:image/png;base64,${base64Of(png)}`;
   const name = title?.trim();
-  const named = name
-    ? ` role="img" aria-labelledby="title"><title id="title">${xmlText(name)}</title`
-    : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"${named}><image width="${w}" height="${h}" preserveAspectRatio="none" href="${data}" xlink:href="${data}"/></svg>`;
+  // Attributes in the same order the SVG editor saves them: namespaces
+  // first, then A to Z.
+  const labelled = name ? ' aria-labelledby="title"' : "";
+  const role = name ? ' role="img"' : "";
+  const titled = name ? `<title id="title">${xmlText(name)}</title>` : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"${labelled} height="${h}"${role} viewBox="0 0 ${w} ${h}" width="${w}">${titled}<image height="${h}" href="${data}" preserveAspectRatio="none" width="${w}" xlink:href="${data}"/></svg>`;
 };
 
 /**

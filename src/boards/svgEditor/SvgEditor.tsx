@@ -114,10 +114,13 @@ const shortcutFor = (
 };
 
 export function SvgEditor({
+  defaultTitle,
   itemId,
   onClose,
   url,
 }: {
+  /** The name a file with no title starts with: its frame's title. */
+  defaultTitle?: string | null;
   itemId: string;
   onClose: () => void;
   /** Where the item was on screen; the editor no longer needs it. */
@@ -173,6 +176,8 @@ export function SvgEditor({
     setEditing({ before: text.content, isNew, text });
   }, []);
 
+  // Read once, when the file loads; a frame renamed later doesn't rename it.
+  const defaultTitleRef = useRef(defaultTitle);
   // Load the file and start the engine on the stage's canvas.
   useEffect(() => {
     let alive = true;
@@ -187,6 +192,9 @@ export function SvgEditor({
           return;
         }
         engine = new SvgEditorEngine(canvas, svg);
+        if (!engine.title && defaultTitleRef.current) {
+          engine.setTitle(defaultTitleRef.current);
+        }
         engineRef.current = engine;
         const created = engine;
         // The artboard is drawn as a box behind the canvas, kept on the

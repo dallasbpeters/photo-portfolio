@@ -54,6 +54,31 @@ const tidyElement = (element: Element) => {
   }
 };
 
+/** Namespace declarations first, then the rest from A to Z. */
+const attributeOrder = (a: Attr, b: Attr) => {
+  const aNs = a.name === "xmlns" || a.name.startsWith("xmlns:");
+  const bNs = b.name === "xmlns" || b.name.startsWith("xmlns:");
+  if (aNs !== bNs) {
+    return aNs ? -1 : 1;
+  }
+  return a.name.localeCompare(b.name);
+};
+
+/**
+ * Writes the attributes back in a fixed order, so the same drawing always
+ * saves as the same text and a diff shows only what changed. Attr nodes are
+ * moved whole, which keeps namespaced ones (xlink:href) intact.
+ */
+const sortAttributes = (element: Element) => {
+  const sorted = [...element.attributes].sort(attributeOrder);
+  for (const attr of sorted) {
+    element.removeAttributeNode(attr);
+  }
+  for (const attr of sorted) {
+    element.setAttributeNodeNS(attr);
+  }
+};
+
 /** Cleans an exported SVG in place, and names it with `title`. */
 export const tidySvg = (root: SVGSVGElement, title: string | null) => {
   for (const element of [root, ...root.querySelectorAll("*")]) {
@@ -72,6 +97,9 @@ export const tidySvg = (root: SVGSVGElement, title: string | null) => {
     root.setAttribute("role", "img");
   } else {
     root.removeAttribute("role");
+  }
+  for (const element of [root, ...root.querySelectorAll("*")]) {
+    sortAttributes(element);
   }
 };
 

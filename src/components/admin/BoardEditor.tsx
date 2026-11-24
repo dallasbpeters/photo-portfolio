@@ -495,7 +495,7 @@ export function BoardEditor({
           </AnimatePresence>
 
           {editorNode}
-          <SvgEditorHost />
+          <SvgEditorHost items={items} />
 
           {elementDraft ? (
             <ElementModal

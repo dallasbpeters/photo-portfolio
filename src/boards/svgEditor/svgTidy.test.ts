@@ -45,4 +45,34 @@ describe("tidySvg", () => {
     expect(titles).toHaveLength(1);
     expect(titles[0]?.textContent).toBe("Pretext on dark");
   });
+
+  it("writes attributes in order, namespaces first", () => {
+    const root = parse(
+      `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="2" viewBox="0 0 2 2" height="2"><image y="0" xlink:href="a.png" x="0" height="1" width="1"/></svg>`
+    );
+    tidySvg(root, null);
+    const names = (el: Element) => [...el.attributes].map((a) => a.name);
+    expect(names(root)).toEqual([
+      "xmlns",
+      "xmlns:xlink",
+      "height",
+      "viewBox",
+      "width",
+    ]);
+    const image = root.querySelector("image");
+    expect(names(image as Element)).toEqual([
+      "height",
+      "width",
+      "x",
+      "xlink:href",
+      "y",
+    ]);
+    expect(image?.getAttributeNS("http://www.w3.org/1999/xlink", "href")).toBe(
+      "a.png"
+    );
+    const text = new XMLSerializer().serializeToString(root);
+    expect(text.startsWith('<svg xmlns="http://www.w3.org/2000/svg"')).toBe(
+      true
+    );
+  });
 });
