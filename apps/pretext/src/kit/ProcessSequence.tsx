@@ -49,12 +49,28 @@ const BLOCKS = ROWS.flatMap((row, r) =>
 );
 
 /** Collected: one tidy stack, in the middle. */
-const STACK = { columns: 15, gap: 6, size: 18, x: 223, y: 210 };
+const VIEW = { height: 640, width: 800 };
+const STACK_COLUMNS = 15;
+const STACK_GAP = 2;
+const STACK_SIZE = 18;
+const STACK_ROWS = Math.ceil(BLOCKS.length / STACK_COLUMNS);
+const STACK = {
+  columns: STACK_COLUMNS,
+  gap: STACK_GAP,
+  size: STACK_SIZE,
+  x: (VIEW.width - (STACK_COLUMNS * (STACK_SIZE + STACK_GAP) - STACK_GAP)) / 2,
+  y: (VIEW.height - (STACK_ROWS * (STACK_SIZE + STACK_GAP) - STACK_GAP)) / 2,
+};
 /** Assembled: rows across the middle. */
-const ROW_BLOCK = { gap: 6, height: 12, width: 20 };
-const ROW_X = 290;
-const ROW_Y = 132;
-const ROW_GAP = 54;
+const ROW_BLOCK = { gap: 2, height: 12, width: 22 };
+const LONGEST_ROW = Math.max(...ROWS.map((row) => row.blocks));
+const ROWS_WIDTH =
+  LONGEST_ROW * (ROW_BLOCK.width + ROW_BLOCK.gap) - ROW_BLOCK.gap;
+/** The rows, as a group, sit in the middle of the scene. */
+const ROW_X = (VIEW.width - ROWS_WIDTH) / 2;
+const ROW_GAP = 30;
+const ROW_Y =
+  (VIEW.height - ((ROWS.length - 1) * ROW_GAP + ROW_BLOCK.height)) / 2;
 const rowY = (r: number) => ROW_Y + r * ROW_GAP;
 const rowEnd = (row: Row) =>
   ROW_X + row.blocks * (ROW_BLOCK.width + ROW_BLOCK.gap) - ROW_BLOCK.gap;
@@ -173,7 +189,7 @@ function Blocks({ cycle, duration, step }: PartProps) {
         }}
         // Remounted each loop, so the blocks fly in from scattered again.
         key={`${block.id}-${cycle}`}
-        rx={2}
+        rx={0}
         style={{ transformBox: "fill-box", transformOrigin: "center" }}
         transition={{
           delay: blockDelay(block, i, step),
@@ -229,7 +245,7 @@ function Screen({ reduced, step }: PartProps) {
       initial={false}
       rx={1.5}
       transition={{ duration: sweeping ? 1.8 : 0, ease: "easeInOut" }}
-      width={500}
+      width={ROWS_WIDTH + 48}
       x={ROW_X - 24}
     />
   );
@@ -322,7 +338,7 @@ export function ProcessSequence({
         className="process-sequence__art"
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        viewBox="0 0 800 640"
+        viewBox={`0 0 ${VIEW.width} ${VIEW.height}`}
       >
         <defs>
           <filter
