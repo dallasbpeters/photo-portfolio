@@ -425,7 +425,7 @@ export function SvgEditor({
       <header className="svg-editor__bar">
         <div
           aria-label="Tools"
-          className="board-panel board-panel--top-right board-header"
+          className="board-panel board-panel--bottom-left board-header"
           role="toolbar"
         >
           {TOOLS.map((t) => (
@@ -438,7 +438,6 @@ export function SvgEditor({
               variant={tool === t.name ? "selected" : "ghost"}
             >
               <HugeiconsIcon icon={AlignSelectionIcon} size={14} />
-              {t.label}
             </Button>
           ))}
           <span className="svg-editor__divider" />
