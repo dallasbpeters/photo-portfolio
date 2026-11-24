@@ -3,8 +3,6 @@
    paper: white and printed in dark ink, whatever the theme. */
 .process-sequence {
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto;
-  gap: 1.5rem;
   width: 100%;
   min-height: 0;
   margin: 0;
@@ -193,59 +191,4 @@
 
 .process-sheet__notes p {
   margin: 0;
-}
-
-/* --- Caption ------------------------------------------------------------- */
-
-.process-sequence__caption {
-  display: grid;
-  gap: 0.5rem;
-}
-
-.process-sequence__steps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem 1.25rem;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.process-sequence__step {
-  display: inline-flex;
-  gap: 0.5rem;
-  align-items: center;
-  font-size: 0.875rem;
-  color: var(--color-muted-ink);
-  transition: color 200ms ease-out;
-}
-
-.process-sequence__step[aria-current="step"] {
-  color: var(--color-ink);
-}
-
-.process-sequence__number {
-  display: inline-grid;
-  place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-  border: 1px solid var(--color-border);
-  border-radius: 4px;
-  transition-timing-function: ease-out;
-  transition-duration: 200ms;
-  transition-property: background-color, border-color, color;
-}
-
-.process-sequence__step[aria-current="step"] .process-sequence__number {
-  color: var(--color-background);
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-}
-
-.process-sequence__detail {
-  margin: 0;
-  font-size: 0.9375rem;
-  color: var(--color-muted-ink);
 }

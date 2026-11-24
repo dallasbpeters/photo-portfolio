@@ -23,8 +23,17 @@
   width: min(100%, 28rem);
 }
 
+/* Narrow screens: the brand and the process stack over the form. The
+   drawing keeps its shape (5 : 4) and takes the full width, but never more
+   than about half the screen's height. */
+.entry-screen__identity {
+  width: min(100%, 40rem);
+}
+
 .entry-screen__process {
-  margin-top: 1.5rem;
+  max-height: 46svh;
+  aspect-ratio: 5 / 4;
+  margin-top: 0.5rem;
 }
 
 /* Wide screens: two halves, as Pretext has it. Brand and the process on
@@ -50,13 +59,15 @@
     justify-self: stretch;
     width: auto;
     height: 100svh;
-    padding: 3.5rem 3.5rem 2.5rem;
+    padding: clamp(1.5rem, 3vw, 3rem);
   }
 
   .entry-screen__process {
     max-width: none;
     height: 100%;
-    margin-top: 1rem;
+    max-height: none;
+    aspect-ratio: auto;
+    margin-top: 0;
   }
 
   /* The kit's white (the field white the text area uses), whatever the

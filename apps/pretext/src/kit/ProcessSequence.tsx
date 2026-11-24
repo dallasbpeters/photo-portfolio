@@ -19,7 +19,7 @@ export const PROCESS_STEPS = [
 ] as const;
 
 /** How long each step holds; the page holds longest, to be read. */
-const STEP_MS = [3000, 3800, 3200, 6400] as const;
+const STEP_MS = [3400, 4000, 3200, 6400] as const;
 const LAST_STEP = PROCESS_STEPS.length - 1;
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -51,8 +51,8 @@ const BLOCKS = ROWS.flatMap((row, r) =>
 /** Collected: one tidy stack, in the middle. */
 const VIEW = { height: 640, width: 800 };
 const STACK_COLUMNS = 15;
-const STACK_GAP = 2;
-const STACK_SIZE = 18;
+const STACK_GAP = 3;
+const STACK_SIZE = 24;
 const STACK_ROWS = Math.ceil(BLOCKS.length / STACK_COLUMNS);
 const STACK = {
   columns: STACK_COLUMNS,
@@ -62,13 +62,13 @@ const STACK = {
   y: (VIEW.height - (STACK_ROWS * (STACK_SIZE + STACK_GAP) - STACK_GAP)) / 2,
 };
 /** Assembled: rows across the middle. */
-const ROW_BLOCK = { gap: 2, height: 12, width: 22 };
+const ROW_BLOCK = { gap: 3, height: 15, width: 28 };
 const LONGEST_ROW = Math.max(...ROWS.map((row) => row.blocks));
 const ROWS_WIDTH =
   LONGEST_ROW * (ROW_BLOCK.width + ROW_BLOCK.gap) - ROW_BLOCK.gap;
 /** The rows, as a group, sit in the middle of the scene. */
 const ROW_X = (VIEW.width - ROWS_WIDTH) / 2;
-const ROW_GAP = 30;
+const ROW_GAP = 40;
 const ROW_Y =
   (VIEW.height - ((ROWS.length - 1) * ROW_GAP + ROW_BLOCK.height)) / 2;
 const rowY = (r: number) => ROW_Y + r * ROW_GAP;
@@ -145,12 +145,17 @@ const blockTone = (block: Block, step: number) => {
 };
 
 /** When a block moves at a step: one after another, in reading order. */
+/** Blocks move one after another, in reading order, this far apart. */
+const STAGGER = 0.013;
+
+/** The index of the last block in each row, so its check follows it. */
+const ROW_LAST = ROWS.map((_, r) =>
+  BLOCKS.reduce((last, block, i) => (block.r === r ? i : last), 0)
+);
+
 const blockDelay = (block: Block, i: number, step: number) => {
-  if (step === 0) {
-    return (i % 23) * 0.025;
-  }
-  if (step === 1) {
-    return block.r * 0.12 + block.c * 0.035;
+  if (step === 0 || step === 1) {
+    return i * STAGGER;
   }
   if (step === 3) {
     return block.row.keep ? keptBefore(block.r) * 0.08 + block.c * 0.012 : 0;
@@ -174,7 +179,9 @@ function Blocks({ cycle, duration, step }: PartProps) {
     const target = blockAt(block, i, step);
     // On the sheet a block shows for a moment, then the text takes its place.
     const animate =
-      step === 3 && block.row.keep ? { ...target, opacity: [1, 1, 0] } : target;
+      step === 3 && block.row.keep
+        ? { ...target, opacity: [1, 1, 0], scale: 1 }
+        : { ...target, scale: 1 };
     return (
       <motion.rect
         animate={animate}
@@ -183,6 +190,7 @@ function Blocks({ cycle, duration, step }: PartProps) {
           height: STACK.size,
           opacity: 0,
           rotate: start.rotate,
+          scale: 0.4,
           width: STACK.size,
           x: start.x,
           y: start.y,
@@ -198,7 +206,8 @@ function Blocks({ cycle, duration, step }: PartProps) {
           opacity:
             step === 3 && block.row.keep
               ? { delay: 0.4 + keptBefore(block.r) * 0.08, duration: 1.2 }
-              : { duration: duration / 2 },
+              : // Each block appears as its turn comes, not all at once.
+                { delay: blockDelay(block, i, step), duration: duration / 2 },
         }}
       />
     );
@@ -219,7 +228,7 @@ function Checks({ duration, step }: PartProps) {
         initial={false}
         key={row.id}
         transition={{
-          delay: shown && step === 1 ? 0.7 + r * 0.12 : 0,
+          delay: shown && step === 1 ? ROW_LAST[r] * STAGGER + 0.7 : 0,
           duration: duration / 2,
         }}
       />
@@ -324,7 +333,6 @@ export function ProcessSequence({
     return () => window.clearTimeout(timer);
   }, [held, playing]);
 
-  const current = PROCESS_STEPS[step] ?? PROCESS_STEPS[0];
   const parts = { cycle, duration: reduced ? 0 : 0.9, reduced, step };
 
   return (
@@ -369,29 +377,6 @@ export function ProcessSequence({
         <Checks {...parts} />
         <Screen {...parts} />
       </svg>
-      <figcaption className="process-sequence__caption">
-        <ol className="process-sequence__steps">
-          {PROCESS_STEPS.map((s, i) => (
-            <li
-              aria-current={i === step ? "step" : undefined}
-              className="process-sequence__step"
-              key={s.label}
-            >
-              <span className="process-sequence__number">{i + 1}</span>
-              <span>{s.label}</span>
-            </li>
-          ))}
-        </ol>
-        <motion.p
-          animate={{ opacity: 1, y: 0 }}
-          className="process-sequence__detail"
-          initial={{ opacity: 0, y: 4 }}
-          key={current.label}
-          transition={{ duration: reduced ? 0 : 0.4 }}
-        >
-          {current.detail}
-        </motion.p>
-      </figcaption>
     </figure>
   );
 }
