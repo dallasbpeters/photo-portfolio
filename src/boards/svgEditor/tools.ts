@@ -51,6 +51,37 @@ const applyStyle = (item: paper.Item, style: ToolStyle) => {
 
 const MIN_SCALE_SIZE = 1e-3;
 
+/**
+ * A drag turned into steps. With Shift the whole drag, from where it
+ * started, is held to the nearest of across, up and down, or 45°, as in
+ * any drawing app; letting go of Shift mid-drag frees it again.
+ */
+export const createDragSteps = () => {
+  let applied = new paper.Point(0, 0);
+  const lock = (v: paper.Point): paper.Point => {
+    if (v.isZero()) {
+      return v;
+    }
+    const angle = Math.round(v.angle / 45) * 45;
+    const dir = new paper.Point({ angle, length: 1 });
+    return dir.multiply(v.x * dir.x + v.y * dir.y);
+  };
+  return {
+    /** Starts a new drag. */
+    reset() {
+      applied = new paper.Point(0, 0);
+    },
+    /** How far to move now, so the total is where the drag says. */
+    step(event: paper.ToolEvent): paper.Point {
+      const raw = event.point.subtract(event.downPoint);
+      const total = event.modifiers.shift ? lock(raw) : raw;
+      const step = total.subtract(applied);
+      applied = total;
+      return step;
+    },
+  };
+};
+
 const moveSelection = (engine: SvgEditorEngine, delta: paper.Point) => {
   for (const item of engine.selectedTop) {
     item.position = item.position.add(delta);
@@ -197,15 +228,15 @@ export const selectPointsIn = (root: paper.Item, box: paper.Rectangle) => {
   }
 };
 
-const dragGrab = (grab: Grab, event: paper.ToolEvent) => {
+const dragGrab = (grab: Grab, event: paper.ToolEvent, delta: paper.Point) => {
   if (grab.kind === "point") {
     // Every selected point moves together, across paths, as a box-selection
     // of several points is dragged as one.
     for (const segment of selectedSegments(grab.segment.path.project)) {
-      segment.point = segment.point.add(event.delta);
+      segment.point = segment.point.add(delta);
     }
   } else if (grab.kind === "path") {
-    grab.path.position = grab.path.position.add(event.delta);
+    grab.path.position = grab.path.position.add(delta);
   } else {
     dragHandle(grab.segment, grab.kind, event);
   }
@@ -220,7 +251,9 @@ function selectTool(engine: SvgEditorEngine) {
   let scaleFrom: paper.Point | null = null;
   let scaleStart: paper.Rectangle | null = null;
 
+  const steps = createDragSteps();
   tool.onMouseDown = (event: paper.ToolEvent) => {
+    steps.reset();
     changed = false;
     const selected = engine.selectedTop;
     // A corner of the selection's box scales it.
@@ -264,7 +297,7 @@ function selectTool(engine: SvgEditorEngine) {
         engine.checkpoint();
         changed = true;
       }
-      moveSelection(engine, event.delta);
+      moveSelection(engine, steps.step(event));
     } else if (mode === "scale" && scaleFrom && scaleStart) {
       scaleSelection(engine, event, scaleFrom, scaleStart);
     } else if (mode === "marquee") {
@@ -299,7 +332,9 @@ function directTool(engine: SvgEditorEngine) {
   let marquee: paper.Path | null = null;
   let boxing = false;
 
+  const steps = createDragSteps();
   tool.onMouseDown = (event: paper.ToolEvent) => {
+    steps.reset();
     changed = false;
     grab = null;
     boxing = false;
@@ -343,7 +378,7 @@ function directTool(engine: SvgEditorEngine) {
       engine.checkpoint();
       changed = true;
     }
-    dragGrab(grab, event);
+    dragGrab(grab, event, steps.step(event));
   };
 
   tool.onMouseUp = () => {
@@ -551,7 +586,9 @@ function textTool(
   // Text pressed on: a drag moves it, a click without a drag edits it.
   let pressed: paper.PointText | null = null;
   let moved = false;
+  const steps = createDragSteps();
   tool.onMouseDown = (event: paper.ToolEvent) => {
+    steps.reset();
     const existing = textAt(engine, event.point);
     moved = false;
     pressed = existing;
@@ -582,7 +619,7 @@ function textTool(
       engine.checkpoint();
       moved = true;
     }
-    pressed.position = pressed.position.add(event.delta);
+    pressed.position = pressed.position.add(steps.step(event));
   };
   tool.onMouseUp = () => {
     if (pressed && !moved) {

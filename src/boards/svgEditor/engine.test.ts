@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { SvgEditorEngine } from "./engine";
 import { embedTextFonts } from "./svgFonts";
 import { groupsToMasks, masksToGroups } from "./svgMasks";
-import { selectedSegments, selectPointsIn } from "./tools";
+import { createDragSteps, selectedSegments, selectPointsIn } from "./tools";
 
 /**
  * The SVG editor's document, in a real canvas: what loads, what the
@@ -215,6 +215,28 @@ describe("fonts through save and reopen", () => {
     // Packing twice replaces the fonts rather than adding a second copy.
     const twice = await embedTextFonts(packed);
     expect(twice.match(/@font-face/g)).toHaveLength(1);
+  });
+});
+
+describe("Shift holds a drag straight", () => {
+  const drag = (x: number, y: number, shift: boolean) =>
+    ({
+      downPoint: new paper.Point(0, 0),
+      modifiers: { shift },
+      point: new paper.Point(x, y),
+    }) as unknown as paper.ToolEvent;
+
+  it("locks to across, up and down, or 45°, and frees it without Shift", () => {
+    const steps = createDragSteps();
+    // Mostly across: held level.
+    const moved = steps.step(drag(100, 12, true));
+    expect([Math.round(moved.x), Math.round(moved.y)]).toEqual([100, 0]);
+    // Swung near the diagonal: held at 45°, from where the drag started.
+    const at45 = moved.add(steps.step(drag(90, 80, true)));
+    expect(Math.round(at45.x)).toBe(Math.round(at45.y));
+    // Shift let go: back under the pointer.
+    const free = at45.add(steps.step(drag(90, 80, false)));
+    expect([Math.round(free.x), Math.round(free.y)]).toEqual([90, 80]);
   });
 });
 
