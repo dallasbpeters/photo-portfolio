@@ -1,7 +1,9 @@
+import { GripVertical } from "lucide-react";
 import paper from "paper";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { useDraggablePanel } from "../hooks/useDraggablePanel";
 import { saveSvgEdit } from "../io/svgEditEvents";
 import { type Paint, SvgEditorEngine } from "./engine";
 import { SvgEditorLayers } from "./SvgEditorLayers";
@@ -137,6 +139,17 @@ export function SvgEditor({
     strokeWidth: 1,
   });
   const stageRef = useRef<HTMLDivElement>(null);
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const drag = useDraggablePanel("svg-editor-tools:position");
+  // Kept on screen when the window shrinks. Read through a ref, so the
+  // listener isn't added again on every render.
+  const fitToolbar = useRef(drag.fit);
+  fitToolbar.current = drag.fit;
+  useEffect(() => {
+    const onResize = () => fitToolbar.current(toolbarRef.current);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
   const [artboard, setArtboard] = useState<{
     height: number;
     left: number;
@@ -425,9 +438,26 @@ export function SvgEditor({
       <header className="svg-editor__bar">
         <div
           aria-label="Tools"
-          className="board-panel board-panel--bottom-left board-header"
+          className={[
+            "board-panel board-panel--bottom-left board-header svg-editor__toolbar",
+            drag.dragging ? "board-header--dragging" : "",
+          ].join(" ")}
+          ref={toolbarRef}
           role="toolbar"
+          style={drag.style}
         >
+          {/* Moved by its grip, as the board's own bar is: anywhere on
+              screen, remembered, double-click to put it back. */}
+          {/* biome-ignore lint/a11y/noStaticElementInteractions: a pointer drag handle; the bar works where it is */}
+          {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: as above */}
+          <span
+            className="board-header__grip"
+            onDoubleClick={drag.reset}
+            title="Drag to move · double-click to reset"
+            {...drag.handleProps}
+          >
+            <GripVertical aria-hidden size={16} />
+          </span>
           {TOOLS.map((t) => (
             <Button
               aria-label={t.label}

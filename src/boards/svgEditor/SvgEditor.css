@@ -305,3 +305,12 @@
 .svg-editor select {
   user-select: text;
 }
+
+/* The tool bar floats over the editor and can be dragged by its grip (like
+   the board's own bar); until it is moved it sits at the top left. */
+.svg-editor__toolbar {
+  position: fixed;
+  top: calc(env(titlebar-area-height, 0px) + 0.375rem);
+  left: 0.75rem;
+  z-index: 1;
+}

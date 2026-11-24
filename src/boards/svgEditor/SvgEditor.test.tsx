@@ -139,4 +139,43 @@ describe("SvgEditor", () => {
     const [, svg] = saveSvgEdit.mock.calls[0] ?? [];
     expect(svg).toContain(">Hello<");
   });
+
+  it("moves the tool bar by its grip and remembers where", async () => {
+    localStorage.removeItem("svg-editor-tools:position");
+    host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    await act(() => {
+      root?.render(
+        <SvgEditor itemId="item-3" onClose={() => undefined} url={URL_OF} />
+      );
+    });
+    await flush();
+    const bar = document.querySelector(".svg-editor__toolbar") as HTMLElement;
+    const grip = bar.querySelector(".board-header__grip") as HTMLElement;
+    const from = grip.getBoundingClientRect();
+    const at = (x: number, y: number) => ({
+      bubbles: true,
+      button: 0,
+      clientX: x,
+      clientY: y,
+      pointerId: 1,
+    });
+    await act(() => {
+      grip.dispatchEvent(
+        new PointerEvent("pointerdown", at(from.left + 2, from.top + 2))
+      );
+      window.dispatchEvent(
+        new PointerEvent("pointermove", at(from.left + 302, from.top + 202))
+      );
+      window.dispatchEvent(
+        new PointerEvent("pointerup", at(from.left + 302, from.top + 202))
+      );
+    });
+    const moved = bar.getBoundingClientRect();
+    expect(Math.round(moved.left - from.left)).toBeGreaterThan(250);
+    expect(Math.round(moved.top - from.top)).toBeGreaterThan(150);
+    expect(localStorage.getItem("svg-editor-tools:position")).not.toBeNull();
+    localStorage.removeItem("svg-editor-tools:position");
+  });
 });
