@@ -7,7 +7,6 @@ import NoteEditIcon from "@hugeicons-pro/core-stroke-sharp/NoteEditIcon";
 import Sent02Icon from "@hugeicons-pro/core-stroke-sharp/Sent02Icon";
 import Share08Icon from "@hugeicons-pro/core-stroke-sharp/Share08Icon";
 import { useEffect, useState } from "react";
-import { Accordion } from "../kit/Accordion";
 import { Badge } from "../kit/Badge";
 import { Button } from "../kit/Button";
 import {
@@ -23,6 +22,7 @@ import { Tag } from "../kit/Tag";
 import { Text } from "../kit/Text";
 import { Textarea } from "../kit/Textarea";
 import { useToast } from "../kit/Toast";
+import { AccordionStack } from "./AccordionStack";
 import { citedPapers, type DraftView, manuscriptText } from "./DraftingPanels";
 import { DraftingSetupView } from "./DraftingSetup";
 import { downloadText } from "./downloadText";
@@ -239,8 +239,7 @@ function ManuscriptPlan({
         Draft sections in any order. The Chapter Summary reads best once the
         Results and Discussion are drafted.
       </StageTip>
-      <Accordion
-        defaultValue={[]}
+      <AccordionStack
         items={manuscriptSections.map((m) => {
           const words = wordCount(state.sections[m.id]);
           return {

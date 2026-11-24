@@ -1,12 +1,12 @@
 import ArrowRight01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowRight01Icon";
 import File01Icon from "@hugeicons-pro/core-stroke-sharp/File01Icon";
 import type { ReactNode } from "react";
-import { Accordion } from "../kit/Accordion";
 import { Button } from "../kit/Button";
 import { Checkbox } from "../kit/Checkbox";
 import { Input } from "../kit/Input";
 import { Select } from "../kit/Select";
 import { Text } from "../kit/Text";
+import { AccordionStack } from "./AccordionStack";
 import type { DraftView } from "./DraftingPanels";
 import { Glyph } from "./Glyph";
 import { StageTip } from "./StudyTips";
@@ -175,8 +175,7 @@ export function DraftingSetupView({
         Settle these before drafting. You can come back to Drafting Setup at any
         time.
       </StageTip>
-      <Accordion
-        defaultValue={[]}
+      <AccordionStack
         items={[
           {
             details: <TypeAndTarget set={set} setup={setup} />,

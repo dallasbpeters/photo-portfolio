@@ -181,6 +181,30 @@ const joinedOutline = (group: paper.Group): paper.CompoundPath | null => {
   });
 };
 
+/**
+ * A group that only wraps the whole drawing (as most exported files have,
+ * one or two deep) makes the whole drawing one item: every click picks it,
+ * so nothing inside can be selected beside anything else. Such a group adds
+ * nothing of its own, so its children move up into its place.
+ */
+const isPlainWrapper = (item: paper.Item | null): item is paper.Group =>
+  item instanceof paper.Group &&
+  !item.clipped &&
+  !item.name &&
+  item.opacity === 1 &&
+  item.blendMode === "normal" &&
+  item.matrix.isIdentity() &&
+  !item.data?.grouped &&
+  item.children.length > 0;
+
+const unwrapPlainGroups = (root: paper.Item) => {
+  while (root.children.length === 1 && isPlainWrapper(root.firstChild)) {
+    const wrapper = root.firstChild;
+    root.insertChildren(wrapper.index, [...wrapper.children]);
+    wrapper.remove();
+  }
+};
+
 export class SvgEditorEngine {
   readonly scope: paper.PaperScope;
   /** The file's frame in its own units: what is written back as viewBox. */
@@ -220,6 +244,7 @@ export class SvgEditorEngine {
       imported.firstChild?.remove();
       imported.clipped = false;
     }
+    unwrapPlainGroups(this.documentRoot);
     this.fadeMaskSources(true);
     this.adoptTextFonts(svg);
     this.fit();
@@ -847,6 +872,8 @@ export class SvgEditorEngine {
     }
     this.checkpoint();
     const group = new paper.Group();
+    // Made here on purpose: kept as a group when the file is reopened.
+    group.data.grouped = true;
     group.insertAbove(top);
     group.addChildren(items);
     this.select(group);

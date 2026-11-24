@@ -138,7 +138,7 @@ describe("SvgEditorEngine, the file's shape", () => {
   it("works inside a group after entering it, and backs out", () => {
     const e =
       open(`<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
-  <g><rect x="0" y="0" width="10" height="10"/><rect x="20" y="0" width="10" height="10"/></g>
+  <g id="pair"><rect x="0" y="0" width="10" height="10"/><rect x="20" y="0" width="10" height="10"/></g>
 </svg>`);
     const [group] = e.root.children;
     expect(e.enter(group)).toBe(true);
@@ -147,6 +147,31 @@ describe("SvgEditorEngine, the file's shape", () => {
     e.exitTo(0);
     e.selectAll();
     expect(e.selectedTop).toHaveLength(1);
+  });
+});
+
+describe("wrapped files", () => {
+  it("opens a drawing wrapped in plain groups with each shape selectable", () => {
+    const e =
+      open(`<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+  <g fill="none" stroke-width="none"><g><rect x="0" y="0" width="10" height="10" fill="#000"/><rect x="20" y="0" width="10" height="10" fill="#000"/></g></g>
+</svg>`);
+    expect(e.root.children).toHaveLength(2);
+    const [a, b] = e.root.children;
+    e.select(a);
+    e.select(b, true);
+    expect(e.selectedTop).toHaveLength(2);
+  });
+
+  it("keeps a group made with Group when the file is reopened", () => {
+    const first = open(TWO_SQUARES);
+    first.selectAll();
+    first.group();
+    const saved = first.toSvg();
+    first.destroy();
+    canvas?.remove();
+    const e = open(saved);
+    expect(e.root.children).toHaveLength(1);
   });
 });
 
