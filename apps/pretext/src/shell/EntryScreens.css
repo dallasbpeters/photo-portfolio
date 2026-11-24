@@ -102,8 +102,6 @@
     color-scheme: light;
     background: oklch(100% 0 0);
     border-left: 1px solid var(--kit-border);
-    /* Cast onto the animation's half, so the white side sits above it. */
-    box-shadow: -24px 0 48px -24px oklch(0% 0 0 / 0.22);
   }
 
   .entry-screen__panel > * {

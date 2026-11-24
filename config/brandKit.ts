@@ -18,6 +18,7 @@ import { type ConceptStyle, cleanConceptStyles } from "./conceptStyle.js";
 import { isAdobeKitId, isFontFamilyName, isFontRef } from "./fontRef.js";
 import { cleanGuidePosts, type GuidePost } from "./guideSocialPosts.js";
 import { cleanKitShaders, type KitShader } from "./kitShaders.js";
+import { type KitShadows, sanitizeKitShadows } from "./kitShadows.js";
 import { PALETTE_ID } from "./paletteBinding.js";
 import { type SiteScan, sanitizeScans, sanitizeWebsites } from "./siteScan.js";
 import { TYPEFACE_ID, typefaceIds } from "./typefaceBinding.js";
@@ -209,6 +210,8 @@ export interface BrandKitDoc {
   scans: SiteScan[];
   /** Named shader stacks, placed on boards from the Brand panel. */
   shaders: KitShader[];
+  /** The shadow colour and named shadows (config/kitShadows.ts), or none. */
+  shadows: KitShadows | null;
   socialPosts: GuidePost[];
   typefaces: TypefaceEntry[];
   /** Named text styles and spacing steps (config/typeScale.ts), or none. */
@@ -233,6 +236,7 @@ export const EMPTY_KIT: BrandKitDoc = {
   references: [],
   scans: [],
   shaders: [],
+  shadows: null,
   socialPosts: [],
   typefaces: [],
   typeScale: null,
@@ -413,6 +417,7 @@ export const sanitizeKitDoc = (input: unknown): BrandKitDoc => {
     references: sanitizeReferences(raw.references),
     scans: sanitizeScans(raw.scans),
     shaders: cleanKitShaders(raw.shaders),
+    shadows: sanitizeKitShadows(raw.shadows),
     socialPosts: cleanGuidePosts(raw.socialPosts),
     typefaces: asArray(raw.typefaces)
       .map((entry) => {
@@ -482,6 +487,7 @@ export const resolveKitDoc = (
       child.references.length > 0 ? child.references : parent.references,
     scans: child.websites.length > 0 ? child.scans : parent.scans,
     shaders: child.shaders.length > 0 ? child.shaders : parent.shaders,
+    shadows: child.shadows ?? parent.shadows,
     socialPosts: child.socialPosts,
     typefaces: child.typefaces.length > 0 ? child.typefaces : parent.typefaces,
     typeScale: child.typeScale ?? parent.typeScale,
@@ -515,6 +521,7 @@ export const inheritedParts = (
       child[key].length === 0 && parent[key].length > 0,
     ]),
     ["type scale", !child.typeScale && Boolean(parent.typeScale)],
+    ["shadows", !child.shadows && Boolean(parent.shadows)],
     ["look", !child.look && Boolean(parent.look)],
     ["voice", !child.voice.trim() && Boolean(parent.voice.trim())],
     [

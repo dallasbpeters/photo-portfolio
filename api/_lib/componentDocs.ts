@@ -13,6 +13,7 @@ import {
   parseFontRef,
 } from "../../config/fontRef.js";
 import { jsxToHtml } from "../../config/jsxToHtml.js";
+import type { KitShadows } from "../../config/kitShadows.js";
 import { darkGroundFor } from "../../config/previewGround.js";
 import type { ReviewConceptElement } from "../../config/reviewConcept.js";
 import { ICON_COMPONENTS } from "../../src/cms/iconMap.js";
@@ -42,8 +43,12 @@ export interface ComponentDocsKit {
   /** Stylesheets for the brand typefaces the components use. */
   fonts: string[];
   name: string;
+  /** The kit's shadow colour and named shadows (config/kitShadows.ts). */
+  shadows: KitShadows | null;
   /** The page's file name: the kit's name in lower-case words. */
   slug: string;
+  /** The kit's spacing steps in px, smallest first (config/typeScale.ts). */
+  spacing: number[];
   updatedAt: string;
 }
 
@@ -140,7 +145,9 @@ export const componentDocs = async (
         components,
         fonts: [...fonts],
         name: kit.name,
+        shadows: kit.resolvedDoc.shadows,
         slug,
+        spacing: kit.resolvedDoc.typeScale?.spacing ?? [],
         updatedAt: kit.updatedAt,
       };
     })

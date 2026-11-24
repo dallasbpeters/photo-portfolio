@@ -28,6 +28,7 @@ import { BrandKitLogoLink } from "./BrandKitLogoLink";
 import { BrandKitPaletteLink, usePaletteSource } from "./BrandKitPaletteLink";
 import { FormatPreviews, PalettePreview } from "./BrandKitPreviews";
 import { BrandKitShaders } from "./BrandKitShaders";
+import { BrandKitShadows } from "./BrandKitShadows";
 import { BrandSources } from "./BrandKitWebsites";
 import { useConfirm } from "./ConfirmProvider";
 import { EditorBlock, useCollapsedBlocks } from "./EditorBlock";
@@ -323,6 +324,11 @@ export function KitEditor({
             kitId={kit.id}
             setDoc={setDoc}
           />
+        )}
+        {block(
+          "shadows",
+          "Shadows",
+          <BrandKitShadows doc={doc} effective={effective} onChange={setDoc} />
         )}
         {block(
           "shaders",

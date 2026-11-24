@@ -1,0 +1,47 @@
+/* The kit's shadows: each previewed on a card beside its name and value. */
+.brand-kit-shadows__field {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.brand-kit-shadows__list {
+  display: grid;
+  gap: 1rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.brand-kit-shadows__item {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.brand-kit-shadows__preview {
+  width: 5rem;
+  height: 5rem;
+  background: oklch(100% 0 0);
+  border-radius: 0.5rem;
+}
+
+.brand-kit-shadows__fields {
+  display: grid;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.brand-kit-shadows__value {
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem;
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: inherit;
+  resize: vertical;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+}
