@@ -1,5 +1,5 @@
 import paper from "paper";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { SvgEditorEngine } from "./engine";
 import { embedTextFonts } from "./svgFonts";
 import { groupsToMasks, masksToGroups } from "./svgMasks";
@@ -191,6 +191,17 @@ describe("fonts through save and reopen", () => {
     }) as paper.PointText[];
     expect(text.data.fontRef).toBe("Archivo");
     expect(text.fontFamily).toBe("Archivo");
+  });
+
+  it("loads the face at its new weight, so bold draws in the font", async () => {
+    const load = vi.spyOn(document.fonts, "load");
+    const e = open(TEXT);
+    e.select(e.root.children[0]);
+    e.setTextFont("Archivo");
+    e.setTextStyle({ fontWeight: "bold" });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(load).toHaveBeenCalledWith('bold 32px "Archivo"', "Hi");
+    load.mockRestore();
   });
 
   it("packs the font into the file, so a picture of it draws the face", async () => {

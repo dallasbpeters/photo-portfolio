@@ -430,6 +430,7 @@ export function SvgEditor({
         >
           {TOOLS.map((t) => (
             <Button
+              aria-label={t.label}
               aria-pressed={tool === t.name}
               key={t.name}
               onClick={() => chooseTool(t.name)}
@@ -442,6 +443,7 @@ export function SvgEditor({
           ))}
           <span className="svg-editor__divider" />
           <Button
+            aria-label="Undo"
             disabled={!history.undo}
             onClick={() => engine?.undo()}
             size="xs"
@@ -451,6 +453,7 @@ export function SvgEditor({
             <HugeiconsIcon icon={Undo02Icon} size={14} />
           </Button>
           <Button
+            aria-label="Redo"
             disabled={!history.redo}
             onClick={() => engine?.redo()}
             size="xs"
@@ -461,6 +464,7 @@ export function SvgEditor({
           </Button>
           <span className="svg-editor__divider" />
           <Button
+            aria-label="Fit"
             onClick={() => engine?.fit()}
             size="xs"
             title="Fit the drawing to the window"

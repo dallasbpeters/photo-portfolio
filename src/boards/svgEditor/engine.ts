@@ -197,28 +197,49 @@ export class SvgEditorEngine {
   }
 
   /**
+   * The text's face at its weight, fetched and then drawn. A font's
+   * stylesheet only declares its weights; the browser downloads one when a
+   * page element uses it, and a canvas doesn't count, so without this a
+   * bold (or any weight not yet on the page) drew in a fallback face.
+   */
+  private loadFace(text: paper.PointText) {
+    const ref =
+      typeof text.data.fontRef === "string" ? text.data.fontRef : null;
+    const family = String(text.fontFamily ?? "");
+    const weight = String(text.fontWeight ?? "normal");
+    void (ref ? loadFontRefReady(ref) : Promise.resolve(false))
+      .then(() =>
+        family
+          ? document.fonts.load(
+              `${weight} 32px "${family}"`,
+              text.content || "a"
+            )
+          : []
+      )
+      .catch(() => [])
+      .then(() => {
+        if (!this.life.closed) {
+          this.scope.view.update();
+          this.notify();
+        }
+      });
+  }
+
+  /**
    * Each text's font, from the file's notes (or a guess from its family
    * for a file not saved here), loaded so the canvas draws the real face.
    */
   private adoptTextFonts(svg: string) {
     const refs = textFontRefs(svg);
     const { texts } = this;
-    const wanted = new Set<string>();
     texts.forEach((text, i) => {
       const ref =
         refs[i] ?? outlineSourceFor(String(text.fontFamily ?? "")) ?? null;
       if (ref) {
         text.data.fontRef = ref;
-        wanted.add(ref);
       }
+      this.loadFace(text);
     });
-    for (const ref of wanted) {
-      void loadFontRefReady(ref).then(() => {
-        if (!this.life.closed) {
-          this.scope.view.update();
-        }
-      });
-    }
   }
 
   /** The SVG in the view, filling the canvas: the item's size on the board. */
@@ -500,14 +521,7 @@ export class SvgEditorEngine {
     text.fontFamily = parseFontRef(value)?.family ?? value;
     text.data.fontRef = value;
     this.notify();
-    void loadFontRefReady(value).then(() => {
-      // Drawn again once the face has arrived, if the editor is still open.
-      if (this.life.closed) {
-        return;
-      }
-      this.scope.view.update();
-      this.notify();
-    });
+    this.loadFace(text);
   }
 
   /** Sets the selected text's family, size or weight. */
@@ -531,6 +545,10 @@ export class SvgEditorEngine {
       text.fontWeight = patch.fontWeight;
     }
     this.notify();
+    // A new weight (or family) is a face the page may not have yet.
+    if (patch.fontWeight !== undefined || patch.fontFamily !== undefined) {
+      this.loadFace(text);
+    }
   }
 
   /** Whether the selection has text in it, at any depth. */

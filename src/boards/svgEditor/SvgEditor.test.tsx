@@ -1,6 +1,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { page } from "vitest/browser";
 
 /**
  * The SVG editor as it opens over an item: it loads the file, the panel
@@ -26,10 +27,16 @@ let host: HTMLDivElement | null = null;
 const flush = () =>
   act(() => new Promise<void>((resolve) => setTimeout(resolve, 50)));
 
+/** A button by its words, or by its label when it is an icon. */
 const button = (label: string) =>
   [...document.querySelectorAll("button")].find(
-    (b) => b.textContent === label
+    (b) => b.textContent === label || b.getAttribute("aria-label") === label
   ) as HTMLButtonElement | undefined;
+
+// A desktop window: in a narrow one the side panels cover the stage.
+beforeEach(async () => {
+  await page.viewport(1280, 800);
+});
 
 afterEach(async () => {
   await act(() => root?.unmount());
