@@ -120,6 +120,14 @@
   cursor: copy;
 }
 
+/* Just outside a corner of the selection, where a drag turns it (rotate.ts). */
+.svg-editor__canvas[data-rotating="true"] {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 15a8 8 0 0 1 13-9' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M19 2v5h-5' stroke='%23fff' stroke-width='4'/%3E%3Cpath d='M5 15a8 8 0 0 1 13-9' stroke='%23041045' stroke-width='1.75'/%3E%3Cpath d='M19 2v5h-5' stroke='%23041045' stroke-width='1.75'/%3E%3C/g%3E%3C/svg%3E")
+    12 12,
+    grab;
+}
+
 /* The point a click there would add, drawn as paper.js draws a point. */
 .svg-editor__add-cue {
   position: absolute;

@@ -189,7 +189,8 @@ export function SvgEditorPanel({
       ) : (
         <p className="svg-editor-panel__hint">
           Select a shape to change its fill and stroke. Shift-click adds to the
-          selection.
+          selection. Drag just outside a corner to rotate; Shift turns in 15°
+          steps.
         </p>
       )}
 

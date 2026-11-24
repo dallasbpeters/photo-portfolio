@@ -7,13 +7,15 @@ import {
   selectedPaths,
   showAddCue,
 } from "./pathPoints";
+import { rotateZoneAt, showRotateCue, startRotation } from "./rotate";
 
 /**
  * The pointer tools, each a paper.js Tool on the engine's scope:
  *
  * - select: click picks the outermost item (shift adds), drag moves it, a
  *   corner handle scales it from the opposite corner (shift keeps the
- *   proportions), a drag on empty space draws a selection box.
+ *   proportions), just outside a corner turns it (rotate.ts), a drag on
+ *   empty space draws a selection box.
  * - direct: picks one path and its points; drag a point or a handle, click
  *   the path's outline to add a point (pathPoints.ts), double-click a point
  *   for smooth or corner, Delete removes the selected points.
@@ -247,7 +249,8 @@ const dragGrab = (grab: Grab, event: paper.ToolEvent, delta: paper.Point) => {
 function selectTool(engine: SvgEditorEngine) {
   const { scope } = engine;
   const tool = new scope.Tool();
-  let mode: "move" | "scale" | "marquee" | null = null;
+  let mode: "move" | "scale" | "rotate" | "marquee" | null = null;
+  let turn: ((event: paper.ToolEvent) => void) | null = null;
   let changed = false;
   let marquee: paper.Path | null = null;
   let scaleFrom: paper.Point | null = null;
@@ -273,6 +276,12 @@ function selectTool(engine: SvgEditorEngine) {
         engine.checkpoint();
         return;
       }
+    }
+    if (rotateZoneAt(engine, event.point)) {
+      mode = "rotate";
+      engine.checkpoint();
+      turn = startRotation(engine, event.point);
+      return;
     }
     const hit = scope.project.hitTest(event.point, hitOptions(scope));
     const item = hit ? engine.pickable(hit.item) : null;
@@ -302,6 +311,8 @@ function selectTool(engine: SvgEditorEngine) {
       moveSelection(engine, steps.step(event));
     } else if (mode === "scale" && scaleFrom && scaleStart) {
       scaleSelection(engine, event, scaleFrom, scaleStart);
+    } else if (mode === "rotate") {
+      turn?.(event);
     } else if (mode === "marquee") {
       marquee?.remove();
       marquee = drawMarquee(scope, event);
@@ -320,7 +331,13 @@ function selectTool(engine: SvgEditorEngine) {
       }
     }
     mode = null;
+    turn = null;
     engine.notify();
+  };
+
+  tool.onMouseMove = (event: paper.ToolEvent) => {
+    showAddCue(engine, null);
+    showRotateCue(engine, rotateZoneAt(engine, event.point));
   };
   return tool;
 }
