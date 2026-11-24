@@ -6,11 +6,12 @@ import { Button } from "@/components/ui/button";
 import { useDraggablePanel } from "../hooks/useDraggablePanel";
 import { saveSvgEdit } from "../io/svgEditEvents";
 import { type Paint, SvgEditorEngine } from "./engine";
+import { togglePointAt } from "./pathPoints";
 import { SvgEditorLayers } from "./SvgEditorLayers";
 import { SvgEditorPanel } from "./SvgEditorPanel";
 import { embedTextFonts } from "./svgFonts";
 import { packImages } from "./svgImages";
-import { createTools, textAt, togglePointAt } from "./tools";
+import { createTools, textAt } from "./tools";
 import "./SvgEditor.css";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {

@@ -115,6 +115,27 @@
   cursor: crosshair;
 }
 
+/* Over a path's outline where a click adds a point (pathPoints.ts). */
+.svg-editor__canvas[data-adding="true"] {
+  cursor: copy;
+}
+
+/* The point a click there would add, drawn as paper.js draws a point. */
+.svg-editor__add-cue {
+  position: absolute;
+  top: -0.25rem;
+  left: -0.25rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  pointer-events: none;
+  background: var(--board-surface);
+  border: 1px solid var(--board-ink);
+}
+
+.svg-editor__add-cue[hidden] {
+  display: none;
+}
+
 /* The text cursor only while the Text tool is on, so it says which is. */
 .svg-editor__canvas[data-tool="text"] {
   cursor: text;

@@ -1,5 +1,11 @@
 import paper from "paper";
 import type { SvgEditorEngine } from "./engine";
+import {
+  addPointAt,
+  hideAddCueOnOtherTools,
+  insertSpotAt,
+  showAddCue,
+} from "./pathPoints";
 
 /**
  * The pointer tools, each a paper.js Tool on the engine's scope:
@@ -7,9 +13,9 @@ import type { SvgEditorEngine } from "./engine";
  * - select: click picks the outermost item (shift adds), drag moves it, a
  *   corner handle scales it from the opposite corner (shift keeps the
  *   proportions), a drag on empty space draws a selection box.
- * - direct: picks one path and its points; drag a point or a handle, click a
- *   curve with Alt to add a point there, double-click a point to switch it
- *   between smooth and corner, Delete removes the selected points.
+ * - direct: picks one path and its points; drag a point or a handle, click
+ *   the path's outline to add a point (pathPoints.ts), double-click a point
+ *   for smooth or corner, Delete removes the selected points.
  * - pen: click for a corner, drag for a curve; click the first point to
  *   close the shape, Enter or Escape to leave it open.
  * - rect / ellipse: drag out a shape (shift for a square or a circle).
@@ -183,13 +189,6 @@ const grabFor = (
   if (hit.type === "handle-in" || hit.type === "handle-out") {
     return { kind: hit.type, segment: hit.segment };
   }
-  if (hit.type === "stroke" && event.modifiers.alt && hit.location) {
-    engine.checkpoint();
-    const added = (hit.item as paper.Path).divideAt(hit.location);
-    return added
-      ? { kind: "point", segment: (hit.item as paper.Path).segments[0] }
-      : null;
-  }
   return { kind: "path", path };
 };
 
@@ -338,6 +337,14 @@ function directTool(engine: SvgEditorEngine) {
     changed = false;
     grab = null;
     boxing = false;
+    const spot = insertSpotAt(engine, event.point, event.modifiers.alt);
+    if (spot) {
+      const segment = addPointAt(engine, spot);
+      grab = segment ? { kind: "point", segment } : null;
+      // Adding the point was the undo step; a drag that follows joins it.
+      changed = true;
+      return;
+    }
     const hit = scope.project.hitTest(
       event.point,
       hitOptions(scope, { handles: true, segments: true })
@@ -381,6 +388,9 @@ function directTool(engine: SvgEditorEngine) {
     dragGrab(grab, event, steps.step(event));
   };
 
+  tool.onMouseMove = (event: paper.ToolEvent) =>
+    showAddCue(engine, insertSpotAt(engine, event.point, event.modifiers.alt));
+
   tool.onMouseUp = () => {
     if (marquee) {
       const box = marquee.bounds;
@@ -412,31 +422,6 @@ function directTool(engine: SvgEditorEngine) {
   return tool;
 }
 
-/** Smooth ↔ corner, for the point double-clicked with the point tool. */
-export const togglePointAt = (
-  engine: SvgEditorEngine,
-  point: paper.Point
-): boolean => {
-  const { scope } = engine;
-  const hit = scope.project.hitTest(
-    point,
-    hitOptions(scope, { fill: false, segments: true, stroke: false })
-  );
-  if (hit?.type !== "segment") {
-    return false;
-  }
-  engine.checkpoint();
-  const { segment } = hit;
-  if (segment.handleIn.isZero() && segment.handleOut.isZero()) {
-    segment.smooth({ type: "catmull-rom" });
-  } else {
-    segment.handleIn = new paper.Point(0, 0);
-    segment.handleOut = new paper.Point(0, 0);
-  }
-  engine.notify();
-  return true;
-};
-
 function penTool(engine: SvgEditorEngine, style: () => ToolStyle) {
   const { scope } = engine;
   const tool = new scope.Tool();
@@ -467,6 +452,11 @@ function penTool(engine: SvgEditorEngine, style: () => ToolStyle) {
       current = path.lastSegment;
       return;
     }
+    const spot = insertSpotAt(engine, event.point);
+    if (spot) {
+      addPointAt(engine, spot);
+      return;
+    }
     engine.checkpoint();
     scope.project.deselectAll();
     path = new paper.Path();
@@ -490,6 +480,9 @@ function penTool(engine: SvgEditorEngine, style: () => ToolStyle) {
     current.handleOut = out;
     current.handleIn = out.multiply(-1);
   };
+
+  tool.onMouseMove = (event: paper.ToolEvent) =>
+    showAddCue(engine, path ? null : insertSpotAt(engine, event.point));
 
   tool.onMouseUp = () => {
     if (path?.closed) {
@@ -636,11 +629,15 @@ export const createTools = (
   engine: SvgEditorEngine,
   style: () => ToolStyle,
   editText: (text: paper.PointText, isNew: boolean) => void
-): Record<ToolName, paper.Tool> => ({
-  direct: directTool(engine),
-  ellipse: shapeTool(engine, "ellipse", style),
-  pen: penTool(engine, style),
-  rect: shapeTool(engine, "rect", style),
-  select: selectTool(engine),
-  text: textTool(engine, style, editText),
-});
+): Record<ToolName, paper.Tool> => {
+  const tools = {
+    direct: directTool(engine),
+    ellipse: shapeTool(engine, "ellipse", style),
+    pen: penTool(engine, style),
+    rect: shapeTool(engine, "rect", style),
+    select: selectTool(engine),
+    text: textTool(engine, style, editText),
+  };
+  hideAddCueOnOtherTools(engine, Object.values(tools));
+  return tools;
+};
