@@ -2,6 +2,7 @@ import paper from "paper";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SvgEditorEngine } from "./engine";
 import { embedTextFonts } from "./svgFonts";
+import { imagesToLinks, packImages } from "./svgImages";
 import { groupsToMasks, masksToGroups } from "./svgMasks";
 import { createDragSteps, selectedSegments, selectPointsIn } from "./tools";
 
@@ -237,6 +238,53 @@ describe("Shift holds a drag straight", () => {
     // Shift let go: back under the pointer.
     const free = at45.add(steps.step(drag(90, 80, false)));
     expect([Math.round(free.x), Math.round(free.y)]).toEqual([90, 80]);
+  });
+});
+
+describe("artboard, align and images", () => {
+  it("changes the viewBox, keeps the size in proportion, and undoes", () => {
+    const e = open(TWO_SQUARES);
+    e.setFrame({ width: 200 });
+    let out = parse(e.toSvg());
+    expect(out.getAttribute("viewBox")).toBe("0 0 200 100");
+    expect(out.getAttribute("width")).toBe("200");
+    e.undo();
+    out = parse(e.toSvg());
+    expect(out.getAttribute("viewBox")).toBe("0 0 100 100");
+    expect(out.getAttribute("width")).toBe("100");
+  });
+
+  it("fits the artboard round the drawing", () => {
+    const e = open(TWO_SQUARES);
+    e.fitFrameToDrawing();
+    expect(parse(e.toSvg()).getAttribute("viewBox")).toBe("10 10 60 60");
+  });
+
+  it("aligns two shapes on their left edges, and one to the artboard", () => {
+    const e = open(TWO_SQUARES);
+    e.selectAll();
+    e.align("left");
+    const [red, blue] = e.root.children;
+    expect(Math.round(red.bounds.left)).toBe(10);
+    expect(Math.round(blue.bounds.left)).toBe(10);
+    e.select(blue);
+    e.align("bottom");
+    expect(Math.round(blue.bounds.bottom)).toBe(100);
+  });
+
+  it("places a linked image, packs it on save, and links it again on open", async () => {
+    const url = new URL("/mockups/book-front/uv.png", location.origin).href;
+    const e = open(TWO_SQUARES);
+    expect(await e.placeImage(url)).toBe(true);
+    const linked = e.toSvg();
+    expect(linked).toContain(`href="${url}"`);
+    const packed = await packImages(linked);
+    const image = parse(packed).querySelector("image");
+    expect(image?.getAttribute("href")?.startsWith("data:")).toBe(true);
+    expect(image?.getAttribute("data-href")).toBe(url);
+    expect(
+      parse(imagesToLinks(packed)).querySelector("image")?.getAttribute("href")
+    ).toBe(url);
   });
 });
 

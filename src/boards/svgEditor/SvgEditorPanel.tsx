@@ -3,7 +3,8 @@ import { Button } from "@/components/ui/button";
 import { BoardFontPicker } from "../BoardFontPicker";
 import { ColorWell } from "../ColorWell";
 import { isTransparent } from "../drawing/drawing";
-import type { BooleanOp, Paint, SvgEditorEngine } from "./engine";
+import type { AlignEdge, BooleanOp, Paint, SvgEditorEngine } from "./engine";
+import { SvgEditorDocument } from "./SvgEditorDocument";
 
 /**
  * The editor's side panel: the selected shapes' paint, then what can be
@@ -25,6 +26,16 @@ const BOOLEANS: { label: string; op: BooleanOp; title: string }[] = [
   },
   { label: "Exclude", op: "exclude", title: "Keep only where they don't" },
   { label: "Divide", op: "divide", title: "Cut them into separate pieces" },
+];
+
+/** Edges and centres, across then down, as the buttons read. */
+const ALIGNS: [AlignEdge, string][] = [
+  ["left", "Left"],
+  ["center", "Centre"],
+  ["right", "Right"],
+  ["top", "Top"],
+  ["middle", "Middle"],
+  ["bottom", "Bottom"],
 ];
 
 const FONT_WEIGHTS: [string, string][] = [
@@ -57,6 +68,7 @@ export function SvgEditorPanel({
   const { text } = engine;
   return (
     <div className="svg-editor-panel">
+      <SvgEditorDocument engine={engine} />
       {text ? (
         <section className="svg-editor-panel__section">
           <p className="svg-editor-panel__heading">Font</p>
@@ -244,6 +256,24 @@ export function SvgEditorPanel({
 
       {count > 0 ? (
         <section className="svg-editor-panel__section">
+          <p className="svg-editor-panel__heading">Align</p>
+          <div className="svg-editor-panel__grid svg-editor-panel__grid--three">
+            {ALIGNS.map(([edge, label]) => (
+              <Button
+                key={edge}
+                onClick={() => engine.align(edge)}
+                size="xs"
+                title={
+                  count >= 2
+                    ? `Align ${label.toLowerCase()} edges of the selection`
+                    : `Align ${label.toLowerCase()} to the artboard`
+                }
+                variant="outline"
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
           <p className="svg-editor-panel__heading">Arrange</p>
           <div className="svg-editor-panel__grid">
             <Button

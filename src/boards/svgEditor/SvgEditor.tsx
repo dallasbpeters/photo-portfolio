@@ -9,6 +9,7 @@ import { type Paint, SvgEditorEngine } from "./engine";
 import { SvgEditorLayers } from "./SvgEditorLayers";
 import { SvgEditorPanel } from "./SvgEditorPanel";
 import { embedTextFonts } from "./svgFonts";
+import { packImages } from "./svgImages";
 import { createTools, textAt, togglePointAt } from "./tools";
 import "./SvgEditor.css";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -327,7 +328,12 @@ export function SvgEditor({
     setSaving(true);
     try {
       // The text's faces packed in, so the board's picture of it draws them.
-      await saveSvgEdit(itemId, await embedTextFonts(engine.toSvg()));
+      // Fonts and linked images packed in, so the board's picture of the
+      // file draws them; the links are kept for reopening.
+      await saveSvgEdit(
+        itemId,
+        await embedTextFonts(await packImages(engine.toSvg()))
+      );
       toast.success("SVG saved");
       onClose();
     } catch (e) {

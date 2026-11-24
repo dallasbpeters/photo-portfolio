@@ -314,3 +314,22 @@
   left: 0.75rem;
   z-index: 1;
 }
+
+.svg-editor-panel__grid--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.svg-editor-panel__field--short {
+  grid-template-columns: 1.25rem 1fr;
+}
+
+/* The file picker is opened by its button; the input itself is not shown. */
+.svg-editor-panel__file {
+  display: none;
+}
+
+.svg-editor-panel__link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.375rem;
+}

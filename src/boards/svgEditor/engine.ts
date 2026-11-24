@@ -3,6 +3,7 @@ import { parseFontRef } from "../../../config/fontRef.js";
 import { loadFontRefReady } from "../../theme/remoteFonts";
 import { outlineSourceFor, textToPath } from "./outlineText";
 import { tagTextFonts, textFontRefs } from "./svgFonts";
+import { imagesToLinks } from "./svgImages";
 import {
   groupsToMasks,
   MASK_BODY_PREFIX,
@@ -20,6 +21,14 @@ import {
  * file is written from that graph on save, so what is saved is exactly what
  * was on screen — no second model to keep in step.
  */
+
+export type AlignEdge =
+  | "left"
+  | "center"
+  | "right"
+  | "top"
+  | "middle"
+  | "bottom";
 
 export type BooleanOp =
   | "unite"
@@ -151,9 +160,9 @@ const divideAll = (
 export class SvgEditorEngine {
   readonly scope: paper.PaperScope;
   /** The file's frame in its own units: what is written back as viewBox. */
-  readonly frame: paper.Rectangle;
-  private readonly originalWidth: string | null;
-  private readonly originalHeight: string | null;
+  frame: paper.Rectangle;
+  private originalWidth: string | null;
+  private originalHeight: string | null;
   private readonly past: string[] = [];
   private future: string[] = [];
   private readonly listeners = new Set<() => void>();
@@ -171,7 +180,7 @@ export class SvgEditorEngine {
     this.originalWidth = root.getAttribute("width");
     this.originalHeight = root.getAttribute("height");
     const imported = this.scope.project.importSVG(
-      inOwnUnits(masksToGroups(svg), this.frame),
+      inOwnUnits(masksToGroups(imagesToLinks(svg)), this.frame),
       {
         expandShapes: true,
         insert: true,
@@ -260,6 +269,56 @@ export class SvgEditorEngine {
     this.viewChanged();
   }
 
+  /**
+   * A new viewBox. The file's width and height follow it in proportion when
+   * they are plain numbers (so the picture keeps its scale), and are left
+   * alone when they are a percentage or another unit.
+   */
+  setFrame(next: { height?: number; width?: number; x?: number; y?: number }) {
+    const width = next.width ?? this.frame.width;
+    const height = next.height ?? this.frame.height;
+    if (!(width > 0 && height > 0)) {
+      return;
+    }
+    this.checkpoint();
+    const scaleSize = (value: string | null, ratio: number) => {
+      const n = Number(value);
+      return value !== null && Number.isFinite(n) && n > 0
+        ? String(Math.round(n * ratio * 100) / 100)
+        : value;
+    };
+    this.originalWidth = scaleSize(
+      this.originalWidth,
+      width / this.frame.width
+    );
+    this.originalHeight = scaleSize(
+      this.originalHeight,
+      height / this.frame.height
+    );
+    this.frame = new paper.Rectangle(
+      next.x ?? this.frame.x,
+      next.y ?? this.frame.y,
+      width,
+      height
+    );
+    this.viewChanged();
+    this.notify();
+  }
+
+  /** The viewBox drawn tight round what is in the drawing. */
+  fitFrameToDrawing() {
+    const bounds = this.documentRoot.strokeBounds;
+    if (bounds.width > 0 && bounds.height > 0) {
+      const round = (n: number) => Math.round(n * 100) / 100;
+      this.setFrame({
+        height: round(bounds.height),
+        width: round(bounds.width),
+        x: round(bounds.x),
+        y: round(bounds.y),
+      });
+    }
+  }
+
   /** The canvas changed size (the window did). */
   resize(width: number, height: number) {
     if (width <= 0 || height <= 0) {
@@ -326,8 +385,19 @@ export class SvgEditorEngine {
   // ---- History -------------------------------------------------------
 
   /** Records the document as it is now, before a change is made to it. */
+  /** The document, its frame and its size, as one undo step. */
+  private snapshot(): string {
+    const { height, width, x, y } = this.frame;
+    return JSON.stringify({
+      frame: [x, y, width, height],
+      height: this.originalHeight,
+      project: this.scope.project.exportJSON(),
+      width: this.originalWidth,
+    });
+  }
+
   checkpoint() {
-    this.past.push(this.scope.project.exportJSON());
+    this.past.push(this.snapshot());
     if (this.past.length > HISTORY_LIMIT) {
       this.past.shift();
     }
@@ -345,7 +415,7 @@ export class SvgEditorEngine {
   undo() {
     const previous = this.past.pop();
     if (previous) {
-      this.future.push(this.scope.project.exportJSON());
+      this.future.push(this.snapshot());
       this.restore(previous);
     }
   }
@@ -353,14 +423,24 @@ export class SvgEditorEngine {
   redo() {
     const next = this.future.pop();
     if (next) {
-      this.past.push(this.scope.project.exportJSON());
+      this.past.push(this.snapshot());
       this.restore(next);
     }
   }
 
-  private restore(json: string) {
+  private restore(snapshot: string) {
+    const step = JSON.parse(snapshot) as {
+      frame: [number, number, number, number];
+      height: string | null;
+      project: string;
+      width: string | null;
+    };
     this.scope.project.clear();
-    this.scope.project.importJSON(json);
+    this.scope.project.importJSON(step.project);
+    this.frame = new paper.Rectangle(...step.frame);
+    this.originalWidth = step.width;
+    this.originalHeight = step.height;
+    this.viewChanged();
     // The groups entered were replaced by copies; start again from the top.
     this.inside = [];
     this.notify();
@@ -623,6 +703,73 @@ export class SvgEditorEngine {
 
   // ---- Arrange -------------------------------------------------------
 
+  /**
+   * An image placed in the middle of the artboard, linked to its address
+   * (hosted on the board's storage, or anywhere else): at most half the
+   * artboard wide, and selected. Resolves once it has loaded.
+   */
+  placeImage(url: string): Promise<boolean> {
+    return new Promise((resolve) => {
+      const raster = new paper.Raster({
+        crossOrigin: "anonymous",
+        insert: false,
+      });
+      raster.onLoad = () => {
+        if (this.life.closed) {
+          resolve(false);
+          return;
+        }
+        this.checkpoint();
+        const most = this.frame.width / 2;
+        if (raster.width > most) {
+          raster.scale(most / raster.width);
+        }
+        raster.position = this.frame.center;
+        raster.data.href = url;
+        this.root.addChild(raster);
+        this.select(raster);
+        resolve(true);
+      };
+      raster.onError = () => resolve(false);
+      raster.source = url;
+    });
+  }
+
+  /**
+   * Lines the selected items up on one edge or centre: of the box round all
+   * of them when two or more are selected, of the artboard when one is.
+   */
+  align(edge: AlignEdge) {
+    const items = this.selectedTop;
+    if (items.length === 0) {
+      return;
+    }
+    const target =
+      items.length === 1
+        ? this.frame
+        : items
+            .slice(1)
+            .reduce((box, item) => box.unite(item.bounds), items[0].bounds);
+    this.checkpoint();
+    for (const item of items) {
+      const b = item.bounds;
+      const shift = new paper.Point(
+        {
+          center: target.center.x - b.center.x,
+          left: target.left - b.left,
+          right: target.right - b.right,
+        }[edge as "left" | "center" | "right"] ?? 0,
+        {
+          bottom: target.bottom - b.bottom,
+          middle: target.center.y - b.center.y,
+          top: target.top - b.top,
+        }[edge as "top" | "middle" | "bottom"] ?? 0
+      );
+      item.position = item.position.add(shift);
+    }
+    this.notify();
+  }
+
   deleteSelection() {
     const items = this.selectedTop;
     if (items.length === 0) {
@@ -837,9 +984,12 @@ export class SvgEditorEngine {
     const selected = [...(this.scope.project.selectedItems as paper.Item[])];
     this.scope.project.deselectAll();
     this.fadeMaskSources(false);
+    // Images are written as links (their hosted address), not packed in;
+    // saving packs them for the board (svgImages.ts) and keeps the link.
     const element = this.scope.project.exportSVG({
       asString: false,
       bounds: this.frame,
+      embedImages: false,
     }) as SVGSVGElement;
     this.fadeMaskSources(true);
     for (const item of selected) {
