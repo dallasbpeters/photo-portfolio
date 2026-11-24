@@ -17,7 +17,7 @@ export function ProcessSequenceGallery() {
           <span className="form-gallery__label">playing (default)</span>
         </li>
         {PROCESS_STEPS.map((s, i) => (
-          <li className="form-gallery__cell" key={s.label}>
+          <li className="form-gallery__cell" key={s}>
             <ProcessSequence step={i} />
             <span className="form-gallery__label">step={i}</span>
           </li>

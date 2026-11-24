@@ -6,6 +6,13 @@
   height: auto;
 }
 
+/* A little larger on the sign-in page than in the top bar. */
+.entry-screen__identity .brand-logo {
+  width: auto;
+  max-width: 100%;
+  height: 3.25rem;
+}
+
 .entry-screen {
   display: grid;
   gap: 1.5rem;
@@ -84,6 +91,7 @@
     --color-neutral: var(--kit-neutral);
     --color-primary: var(--kit-primary);
     --color-info: var(--kit-info);
+    position: relative;
 
     align-content: center;
     justify-items: center;
@@ -93,6 +101,9 @@
     padding: 3rem;
     color-scheme: light;
     background: oklch(100% 0 0);
+    border-left: 1px solid var(--kit-border);
+    /* Cast onto the animation's half, so the white side sits above it. */
+    box-shadow: -24px 0 48px -24px oklch(0% 0 0 / 0.22);
   }
 
   .entry-screen__panel > * {

@@ -3,6 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
 
+import { DEFAULT_SPACING, tokenDefinitions, tokenize } from "./kitTokens.ts";
 import { oklchPaints } from "./oklch.ts";
 
 const feed = "https://www.dallaspeters.com/api/brand-kits?docs=components";
@@ -228,7 +229,12 @@ function mostUsedFace(rules: readonly string[]) {
   return [...faces].sort((a, b) => b[1] - a[1])[0]?.[0];
 }
 
-export function brandStyles(sources: string[], fonts: string[]) {
+export function brandStyles(
+  sources: string[],
+  fonts: string[],
+  /** The kit's spacing steps in px (its type scale), when the feed sends them. */
+  spacing: number[] = DEFAULT_SPACING
+) {
   const palette = new Map<string, string>();
   const rules: string[] = [];
   let ring = "oklch(from var(--color-primary) l c h / 48%)";
@@ -320,11 +326,17 @@ export function brandStyles(sources: string[], fonts: string[]) {
   if (label) {
     colors.push(`  --font-label: ${label};`);
   }
+  // The app's type and spacing tokens; every size below is written in them,
+  // or in rem: the kit's px never reach the stylesheet (kitTokens.ts).
+  colors.push(...tokenDefinitions(spacing));
   const imports = fonts.map((url) => `@import url(${JSON.stringify(url)});`);
   return [
     "/* Generated from the Pretex[t] brand kit. */",
     ...imports,
-    [`:root {\n${colors.join("\n")}\n}`, ...rules].join("\n"),
+    tokenize(
+      [`:root {\n${colors.join("\n")}\n}`, ...rules].join("\n"),
+      spacing
+    ),
     "",
   ].join("\n");
 }
@@ -344,6 +356,7 @@ export async function liveStyles(feedKey = process.env.DOCS_FEED_KEY) {
       slug: string;
       fonts: string[];
       components: { source: { css: string } }[];
+      typeScale?: { spacing?: number[] } | null;
     }[];
   };
   // "pretex-t" until the feed's slug change (config/docsSite.ts) is live.
@@ -353,9 +366,11 @@ export async function liveStyles(feedKey = process.env.DOCS_FEED_KEY) {
   if (!kit?.components.length) {
     throw new Error("Pretex[t] is missing from the component feed");
   }
+  const spacing = kit.typeScale?.spacing?.filter((n) => n > 0);
   return brandStyles(
     kit.components.map(({ source }) => source.css),
-    kit.fonts
+    kit.fonts,
+    spacing?.length ? spacing : DEFAULT_SPACING
   );
 }
 

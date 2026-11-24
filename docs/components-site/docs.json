@@ -51,6 +51,10 @@
           "components/pretext",
           "components/viaskai"
         ]
+      },
+      {
+        "group": "Code components",
+        "pages": ["components/pretext-logo"]
       }
     ]
   },

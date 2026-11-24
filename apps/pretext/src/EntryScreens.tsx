@@ -5,12 +5,12 @@ import { Button } from "./kit/Button";
 import { Card } from "./kit/Card";
 import { Input } from "./kit/Input";
 import { LoginCard, type LoginCredentials } from "./kit/LoginCard";
+import { Logo } from "./kit/Logo";
 import { ProcessSequence } from "./kit/ProcessSequence";
 import { Text } from "./kit/Text";
 import { go } from "./navigation";
 import { ResetPassword } from "./ResetPassword";
 import { AppIcon } from "./shell/AppIcon";
-import { BRAND_LOGO_SIZES } from "./shell/brandLogoSizes";
 import { Dashboard as ShellDashboard } from "./shell/Dashboard";
 import "./shell/EntryScreens.css";
 
@@ -20,20 +20,12 @@ export function Dashboard() {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/**
+ * The wordmark, from the kit's Logo. Its ink follows the theme; `dark` fixes
+ * it light for the top bar, which is dark in both themes.
+ */
 export function BrandLogo({ dark = false }: { dark?: boolean }) {
-  const name = dark ? "pretext-on-dark" : "pretext-on-light";
-  const size = BRAND_LOGO_SIZES[name];
-  return (
-    <img
-      alt="Pretex[t]"
-      className="brand-logo"
-      // The artwork's own proportions (pnpm logos), so the space is held at
-      // the right shape before the file loads.
-      height={Math.round((320 * size.height) / size.width)}
-      src={`/brand/${name}.svg`}
-      width={320}
-    />
-  );
+  return <Logo className="brand-logo" tone={dark ? "on-dark" : "auto"} />;
 }
 
 export function validateCredentials({

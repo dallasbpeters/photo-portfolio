@@ -54,14 +54,16 @@
   border-radius: 4px;
 }
 
+/* Tints of the primary, not --color-muted: in this kit that is a dark
+   text colour, and as a fill it turned the buttons black. */
 .rich-text__tool:hover:not(:disabled) {
   color: var(--color-ink);
-  background: var(--color-muted);
+  background: color-mix(in oklch, var(--color-primary) 8%, transparent);
 }
 
 .rich-text__tool[aria-pressed="true"] {
   color: var(--color-primary);
-  background: var(--color-muted);
+  background: color-mix(in oklch, var(--color-primary) 14%, transparent);
 }
 
 .rich-text__tool:disabled {
