@@ -348,6 +348,21 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+/* A row of three toggles with its name above: line ends, line corners. */
+.svg-editor-panel__choice {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.svg-editor-panel__choice-label {
+  padding: 0;
+  font-size: 0.8125rem;
+}
+
 .svg-editor-panel__field--short {
   grid-template-columns: 1.25rem 1fr;
 }

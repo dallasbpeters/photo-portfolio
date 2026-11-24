@@ -5,6 +5,7 @@ import { ColorWell } from "../ColorWell";
 import { isTransparent } from "../drawing/drawing";
 import type { AlignEdge, BooleanOp, Paint, SvgEditorEngine } from "./engine";
 import { SvgEditorDocument } from "./SvgEditorDocument";
+import { SvgEditorShapeStyle } from "./SvgEditorShapeStyle";
 
 /**
  * The editor's side panel: the selected shapes' paint, then what can be
@@ -172,6 +173,7 @@ export function SvgEditorPanel({
               value={Number(paint.strokeWidth.toFixed(2))}
             />
           </label>
+          <SvgEditorShapeStyle engine={engine} />
           <label className="svg-editor-panel__field">
             <span>Opacity</span>
             <input
