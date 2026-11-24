@@ -3,7 +3,7 @@
   --tooltip-background: oklch(3.0377% 0.021049 264.052);
   --tooltip-color: oklch(98.1359% 0.001064 197.139);
   --tooltip-font-family: var(--font-primary);
-  --tooltip-font-size: 14px;
+  --tooltip-font-size: 0.875rem;
   --tooltip-font-weight: 500;
   --tooltip-line-height: 1;
   --tooltip-padding: 10px 16px;

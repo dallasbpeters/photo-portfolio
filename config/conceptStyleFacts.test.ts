@@ -31,7 +31,7 @@ describe("component style facts", () => {
       { color: "#ffffff", label: "Text", value: "#ffffff" },
       { label: "Corners", value: "pill" },
       { label: "Padding", value: "11px × 18px" },
-      { label: "Type", value: "14px semibold" },
+      { label: "Type", value: "0.875rem semibold" },
       { label: "Shadow", value: "soft" },
       { label: "Hover", value: "fill #2d31a6" },
     ]);
@@ -39,7 +39,7 @@ describe("component style facts", () => {
 
   it("goes into DESIGN.md as one line per style", () => {
     expect(styleLines([primary])[0]).toBe(
-      "- **Button / Primary**: fill #3538cd; text #ffffff; corners pill; padding 11px × 18px; type 14px semibold; shadow soft; hover fill #2d31a6."
+      "- **Button / Primary**: fill #3538cd; text #ffffff; corners pill; padding 11px × 18px; type 0.875rem semibold; shadow soft; hover fill #2d31a6."
     );
     const md = designMd({
       doc: { ...EMPTY_KIT, componentStyles: [primary] },

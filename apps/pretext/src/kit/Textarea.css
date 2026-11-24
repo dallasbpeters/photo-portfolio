@@ -3,7 +3,7 @@
   --textarea-background: oklch(100% 0 0);
   --textarea-color: var(--color-ink);
   --textarea-font-family: var(--font-primary);
-  --textarea-font-size: 14px;
+  --textarea-font-size: 0.875rem;
   --textarea-font-weight: 500;
   --textarea-line-height: 1.25;
   --textarea-padding: 8px 12px;
@@ -68,7 +68,7 @@
 .textarea-field__message {
   margin: 0;
   font-family: var(--font-primary);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.25;
   color: var(--color-muted-ink);

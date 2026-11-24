@@ -111,8 +111,8 @@
 - Any `color:` that's a near-duplicate of a `background-color:` (low contrast risk)
 
 ### WCAG Contrast (reference)
-- Normal text (< 18px or < 14px bold): 4.5:1 minimum
-- Large text (>= 18px or >= 14px bold): 3:1 minimum
+- Normal text (< 18px or < 0.875rem bold): 4.5:1 minimum
+- Large text (>= 18px or >= 0.875rem bold): 3:1 minimum
 - UI components and graphical objects: 3:1 minimum
 
 ## 5. Spacing & Layout

@@ -4,9 +4,9 @@ const html = `<!doctype html><html><head><title>Fixture</title><style>
   :root{--brand-ink:#0b1112;--brand-paper:#f0e7d2;--token-6f08dd7e-87b0:#c63b2e;--framer-text-color:#000}
   body{margin:0;font:18px/1.6 Georgia;background:var(--brand-paper);color:var(--brand-ink)}
   header{display:flex;padding:16px 32px;background:#0b1112}
-  header a{color:#f0e7d2;font:600 14px Arial}
+  header a{color:#f0e7d2;font:600 0.875rem Arial}
   h1{font:700 64px/1.05 Arial}
-  .btn{display:inline-block;padding:12px 24px;border-radius:4px;background:#c63b2e;color:#f0e7d2;font:700 14px Arial}
+  .btn{display:inline-block;padding:12px 24px;border-radius:4px;background:#c63b2e;color:#f0e7d2;font:700 0.875rem Arial}
 </style></head><body>
 <header><nav><a aria-label="Home" href="/"><svg viewBox="0 0 40 20" width="80" height="40"><rect width="40" height="20" fill="var(--brand-x, var(--token-6f08dd7e-87b0, #123456))" onclick="alert(1)"/></svg></a><a href="/books">Books</a></nav></header>
 <h1 onclick="window.parent.__ran = true">Centrifuge</h1>

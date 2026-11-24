@@ -7,7 +7,7 @@
   --button-group-background: transparent;
   --button-group-color: var(--color-ink);
   --button-group-font-family: var(--font-primary);
-  --button-group-font-size: 14px;
+  --button-group-font-size: 0.875rem;
   --button-group-font-weight: 400;
   --button-group-line-height: 1.25;
   --button-group-padding: 0 0;

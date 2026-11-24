@@ -407,7 +407,7 @@
    * The micro ladder: instrument type, below the scale above.
    *
    * Seven steps because seven were already in use — the board's chrome and the
-   * pages' micro-caps had accumulated 8, 9, 10, 11, 12, 13 and 14px written as
+   * pages' micro-caps had accumulated 8, 9, 10, 11, 12, 13 and 0.875rem written as
    * literals across 111 call sites, and `.label` a 10px one of its own. They are
    * gathered here unchanged rather than flattened: collapsing them is a visible
    * redesign of every panel on the board, and this file is the place a raw value

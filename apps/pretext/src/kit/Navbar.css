@@ -3,7 +3,7 @@
   --navbar-background: var(--color-ink);
   --navbar-color: oklch(24.4862% 0.038771 264.354);
   --navbar-font-family: var(--font-primary);
-  --navbar-font-size: 14px;
+  --navbar-font-size: 0.875rem;
   --navbar-font-weight: 400;
   --navbar-line-height: 1.25;
   --navbar-padding: 0 0;

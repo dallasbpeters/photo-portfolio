@@ -3,7 +3,7 @@
   --upload-background: var(--color-background);
   --upload-color: var(--color-muted);
   --upload-font-family: var(--font-primary);
-  --upload-font-size: 14px;
+  --upload-font-size: 0.875rem;
   --upload-font-weight: 500;
   --upload-line-height: 1.25;
   --upload-padding: 22px 12px;

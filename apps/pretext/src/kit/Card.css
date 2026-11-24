@@ -5,7 +5,7 @@
   --card-background: var(--color-surface);
   --card-color: oklch(0% 0 0);
   --card-font-family: var(--font-primary);
-  --card-font-size: 16px;
+  --card-font-size: var(--font-large);
   --card-font-weight: 500;
   --card-line-height: 1.3;
   --card-padding: 16px 16px;
@@ -16,10 +16,10 @@
   --card-border-right-width: 1px;
   --card-border-bottom-width: 1px;
   --card-shadow: 0 0 0 2px color-mix(in oklch, oklch(0% 0 0) 5%, transparent);
-  --card-body-size: 14px;
+  --card-body-size: 0.875rem;
   --card-title-weight: 600;
   --card-icon-color: oklch(55.5133% 0.150077 265.477);
-  --card-icon-size: 20px;
+  --card-icon-size: 1.25rem;
   --card-flex: initial;
   --card-focus-ring-color: currentColor;
   --card-focus-ring-width: 2px;
@@ -82,7 +82,7 @@
 
 .card--sign-in {
   --card-color: var(--color-ink);
-  --card-font-size: 20px;
+  --card-font-size: 1.25rem;
   --card-padding: 36px 36px;
   --card-body-size: 17px;
 }
@@ -124,7 +124,7 @@
 .card__slots {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--font-medium);
   min-width: 0;
 }
 

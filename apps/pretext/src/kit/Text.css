@@ -50,32 +50,32 @@
 .text--h2 {
   --text-color: var(--color-ink);
   --text-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
-  --text-font-size: 27px;
+  --text-font-size: 1.6875rem;
   --text-font-weight: 700;
 }
 
 .text--h3 {
   --text-color: var(--color-ink);
   --text-font-family: "Sentient", ui-sans-serif, system-ui, sans-serif;
-  --text-font-size: 23px;
+  --text-font-size: var(--font-x-large);
   --text-font-weight: 700;
 }
 
 .text--h4 {
   --text-color: var(--color-ink);
   --text-font-family: "Sentient", ui-sans-serif, system-ui, sans-serif;
-  --text-font-size: 20px;
+  --text-font-size: 1.25rem;
   --text-font-weight: 700;
 }
 
 .text--lead {
   --text-color: var(--color-ink);
-  --text-font-size: 18px;
+  --text-font-size: 1.125rem;
 }
 
 .text--section-heading {
   --text-color: var(--color-ink);
-  --text-font-size: 18px;
+  --text-font-size: 1.125rem;
   --text-font-weight: 600;
 }
 
@@ -86,11 +86,11 @@
 
 .text--small {
   --text-color: var(--color-muted-ink);
-  --text-font-size: 14px;
+  --text-font-size: 0.875rem;
 }
 
 .text--label {
   --text-color: var(--color-muted-ink);
-  --text-font-size: 14px;
+  --text-font-size: 0.875rem;
   --text-line-height: 1;
 }

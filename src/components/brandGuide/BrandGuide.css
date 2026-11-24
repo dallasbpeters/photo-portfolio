@@ -95,7 +95,7 @@
 }
 
 /*
- * Nothing on the guide is set below 12px; small labels sit at 14px because
+ * Nothing on the guide is set below 12px; small labels sit at 0.875rem because
  * a brand's face is often condensed, and condensed type reads smaller.
  */
 

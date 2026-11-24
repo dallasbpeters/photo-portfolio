@@ -3,7 +3,7 @@
   --checkbox-background: transparent;
   --checkbox-color: var(--color-ink);
   --checkbox-font-family: var(--font-primary);
-  --checkbox-font-size: 14px;
+  --checkbox-font-size: 0.875rem;
   --checkbox-font-weight: 500;
   --checkbox-line-height: 1.25;
   --checkbox-padding: 0 0;

@@ -122,7 +122,7 @@
   padding: 4px 10px;
   /* The kit's badge and tag face (--font-label, from api/brand-kit). */
   font-family: var(--font-label, inherit);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   line-height: 1;
   color: var(--table-tint);
@@ -146,7 +146,7 @@
   display: inline-flex;
   gap: 0.35em;
   align-items: center;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.25;
   color: var(--table-color);

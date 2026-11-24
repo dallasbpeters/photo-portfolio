@@ -7,11 +7,11 @@
   --button-background: var(--color-primary);
   --button-color: var(--color-background);
   --button-font-family: var(--font-primary);
-  --button-font-size: 15px;
+  --button-font-size: 0.875rem;
   --button-font-weight: 500;
   --button-line-height: 1;
-  --button-padding: 4px 12px;
-  --button-radius: 8px;
+  --button-padding: 10px 12px;
+  --button-radius: 4px;
   --button-border: 1px solid var(--color-primary);
   --button-border-top-width: 1px;
   --button-border-left-width: 1px;
@@ -22,7 +22,7 @@
   --button-icon-size: 17px;
   --button-focus-ring-color: var(--color-primary);
   --button-focus-ring-width: 2px;
-  --button-scale: 1.005;
+  --button-scale: 1.003;
 
   box-sizing: border-box;
   display: inline-flex;
@@ -51,7 +51,7 @@
     color 150ms ease-out,
     border-color 150ms ease-out,
     box-shadow 150ms ease-out,
-    scale 150ms ease-out;
+    scale 200ms ease-in-out;
 }
 
 .button:hover:not(:disabled) {

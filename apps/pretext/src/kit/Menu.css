@@ -5,7 +5,7 @@
   --menu-background: var(--color-surface);
   --menu-color: var(--color-ink);
   --menu-font-family: var(--font-primary);
-  --menu-font-size: 14px;
+  --menu-font-size: 0.875rem;
   --menu-font-weight: 500;
   --menu-line-height: 1.25;
   --menu-padding: 8px 8px;

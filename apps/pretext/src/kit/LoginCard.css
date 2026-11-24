@@ -19,7 +19,7 @@
 .login-card__label {
   margin: 0;
   font-family: var(--font-primary);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   line-height: 1;
   color: var(--color-muted-ink);
@@ -30,7 +30,7 @@
   --login-card-field-color: var(--color-ink);
   --login-card-field-border: 1px solid var(--color-border);
   --login-card-field-icon-color: var(--color-muted);
-  --login-card-field-icon-size: 16px;
+  --login-card-field-icon-size: 0.875rem;
   --login-card-field-focus-color: var(--color-muted);
   --login-card-field-focus-border-color: var(--color-primary);
   --login-card-field-focus-ring-color: var(--color-primary);
@@ -85,7 +85,7 @@
 
 .login-card__error {
   margin: 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.25;
   color: var(--color-warning);
@@ -115,10 +115,11 @@
 }
 
 .login-card__link {
+  --button-font-size: 0.875rem;
   align-self: flex-start;
   padding: 0;
   font-family: var(--font-primary);
-  font-size: 16px;
+  font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.25;
   color: var(--color-primary);

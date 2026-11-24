@@ -6,13 +6,13 @@
   --accordion-font-size: 16px;
   --accordion-font-weight: 600;
   --accordion-line-height: 1.35;
-  --accordion-padding: 8px 14px;
+  --accordion-padding: 8px 0.875rem;
   --accordion-radius: 6px;
   --accordion-border: 1px solid var(--color-border);
   --accordion-shadow: 0 0 0 2px
     color-mix(in oklch, var(--color-ink) 3%, transparent);
   --accordion-details-color: var(--color-muted);
-  --accordion-details-font-size: 14px;
+  --accordion-details-font-size: 0.875rem;
   --accordion-details-font-weight: 500;
   --accordion-details-line-height: 1.25;
   --accordion-focus-ring-color: currentColor;

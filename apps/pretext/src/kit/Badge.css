@@ -1,6 +1,6 @@
 .badge {
   --badge-font-family: var(--font-primary);
-  --badge-font-size: 14px;
+  --badge-font-size: 0.875rem;
   --badge-line-height: 1;
   --badge-padding: 4px 10px;
   --badge-radius: 8px;

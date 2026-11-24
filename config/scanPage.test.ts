@@ -15,10 +15,10 @@ describe("scanPage", () => {
     style.dataset.scan = "";
     style.textContent = `
       header{display:flex;padding:16px 32px;background:#0b1112}
-      header a{color:#f0e7d2;font:600 14px Arial;text-transform:uppercase}
+      header a{color:#f0e7d2;font:600 0.875rem Arial;text-transform:uppercase}
       h1{font:700 64px/1.05 Arial}
       p{font:400 18px/1.6 Georgia;margin:0 0 16px}
-      .btn{display:inline-block;padding:12px 24px;border-radius:4px;font:700 14px Arial}
+      .btn{display:inline-block;padding:12px 24px;border-radius:4px;font:700 0.875rem Arial}
       .btn-primary{background:oklch(0.55 0.17 30);color:#f0e7d2}
       .btn-ghost{border:2px solid #0b1112;color:#0b1112}
       input{padding:10px;border:1px solid #928b7f;border-radius:4px}`;

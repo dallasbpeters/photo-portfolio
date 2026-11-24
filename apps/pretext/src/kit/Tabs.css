@@ -3,7 +3,7 @@
   --tabs-background: transparent;
   --tabs-color: var(--color-ink);
   --tabs-font-family: var(--font-primary);
-  --tabs-font-size: 14px;
+  --tabs-font-size: 0.875rem;
   --tabs-font-weight: 500;
   --tabs-line-height: 2.4;
   --tabs-padding: 0 0;

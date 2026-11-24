@@ -78,13 +78,12 @@
 }
 
 .study-summary__row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr;
   gap: 6px 12px;
-  align-items: center;
-  justify-content: space-between;
+  align-items: start;
   padding: 10px 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   border-bottom: 1px solid var(--line);
 }
 

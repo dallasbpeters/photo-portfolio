@@ -135,7 +135,7 @@ const LADDER: {
   },
 ];
 
-/** Tighter leading as type gets larger: 1.6 at 14px down to 1.05 by 60px. */
+/** Tighter leading as type gets larger: 1.6 at 0.875rem down to 1.05 by 60px. */
 export const leadingFor = (size: number) =>
   round(Math.min(1.6, Math.max(1.05, 1.6 - (size - 14) * 0.012)), 0.05);
 

@@ -97,7 +97,7 @@
   border-radius: 0;
 }
 .table-projects td:nth-child(5) {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: oklch(34.8133% 0.005695 179.394);
 }
 .table-projects > tbody > tr:last-child > td {

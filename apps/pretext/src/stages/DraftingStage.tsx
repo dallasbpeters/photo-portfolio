@@ -17,7 +17,6 @@ import {
 } from "../kit/ButtonGroup";
 import { Card } from "../kit/Card";
 import { Dialog } from "../kit/Dialog";
-import { Link } from "../kit/Link";
 import { Tag } from "../kit/Tag";
 import { Text } from "../kit/Text";
 import { Textarea } from "../kit/Textarea";
@@ -67,7 +66,6 @@ function Submitted({
     <Card
       footer={
         <div className="stage-actions">
-          <Link href="#/dashboard">Back to your projects</Link>
           <Button
             leadingIcon={icon(Edit02Icon)}
             onClick={() =>

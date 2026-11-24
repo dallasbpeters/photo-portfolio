@@ -27,12 +27,12 @@ const FONT =
   "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
 /** Paragraph, heading, list item and label attributes for content HTML. */
-export const P = `style="margin:0 0 14px;font-family:${FONT};font-size:15px;line-height:1.65;color:${EMAIL_INK}"`;
+export const P = `style="margin:0 0 0.875rem;font-family:${FONT};font-size:15px;line-height:1.65;color:${EMAIL_INK}"`;
 export const H = `style="margin:28px 0 10px;font-family:${FONT};font-size:20px;line-height:1.25;font-weight:800;letter-spacing:-0.02em;color:${EMAIL_INK}"`;
 export const H3 = `style="margin:18px 0 6px;font-family:${FONT};font-size:15px;line-height:1.3;font-weight:600;color:${EMAIL_INK}"`;
 export const LI = `style="margin:0 0 6px;font-family:${FONT};font-size:15px;line-height:1.55;color:${EMAIL_INK}"`;
 export const LABEL = `style="margin:0 0 6px;font-family:${FONT};font-size:11px;line-height:1.4;letter-spacing:0.14em;text-transform:uppercase;color:${EMAIL_INK_SOFT}"`;
-export const SOFT = `style="margin:0 0 14px;font-family:${FONT};font-size:13px;line-height:1.55;color:${EMAIL_INK_SOFT}"`;
+export const SOFT = `style="margin:0 0 0.875rem;font-family:${FONT};font-size:13px;line-height:1.55;color:${EMAIL_INK_SOFT}"`;
 
 export const button = (href: string, label: string): string =>
   `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 22px"><tr><td style="background:${EMAIL_INK};border-radius:4px"><a href="${escapeHtml(href)}" style="display:inline-block;padding:13px 22px;font-family:${FONT};font-size:12px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:#ffffff;text-decoration:none">${escapeHtml(label)}</a></td></tr></table>`;

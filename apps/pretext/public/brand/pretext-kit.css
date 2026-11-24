@@ -1,15 +1,15 @@
-/* Brand kit revision: 0bf48c2a55c7af5f7344d81f3167e17098607ce96bb8ced1c3e430b6d611e849 */
+/* Brand kit revision: 1e5f6c4f74cf648e828e1ae53347dc3db7da42ce4273943602e6a6d28507c39a */
 /* Generated from the Pretex[t] brand kit. */
 @import url("https://fonts.googleapis.com/css?family=Plus+Jakarta+Sans:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 @import url("https://fonts.googleapis.com/css?family=Space+Mono:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
-@import url("https://api.fontshare.com/v2/css?f[]=sentient%40100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900&display=swap");
+@import url("https://fonts.googleapis.com/css?family=Merriweather:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 :root {
   --font-f1dkruyp: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --color-primary: oklch(31.687% 0.21628 265.592);
   --color-background: oklch(97.9827% 0.00452 78.298);
   --color-muted: oklch(30.6143% 0.012658 140.468);
   --color-ink: oklch(10.0082% 0.01201 144.613);
-  --color-field: oklch(99.5567% 0.005749 84.566);
+  --color-field: oklch(95.5567% 0.005749 84.566);
   --color-info: oklch(63.0873% 0.140618 244.907);
   --color-mint: oklch(66.1062% 0.126201 173.617);
   --color-error: oklch(46.096% 0.185013 19.602);
@@ -20,11 +20,12 @@
   --color-muted-ink: oklch(51.0686% 0.012472 136.601);
   --color-warning: oklch(62.9837% 0.169158 43.899);
   --color-onbright: oklch(10.0082% 0.01201 144.613);
+  --font-f471fiq: "Merriweather", ui-sans-serif, system-ui, sans-serif;
   --kit-primary: oklch(31.687% 0.21628 265.592);
   --kit-background: oklch(97.9827% 0.00452 78.298);
   --kit-muted: oklch(30.6143% 0.012658 140.468);
   --kit-ink: oklch(10.0082% 0.01201 144.613);
-  --kit-field: oklch(99.5567% 0.005749 84.566);
+  --kit-field: oklch(95.5567% 0.005749 84.566);
   --kit-info: oklch(63.0873% 0.140618 244.907);
   --kit-mint: oklch(66.1062% 0.126201 173.617);
   --kit-error: oklch(46.096% 0.185013 19.602);
@@ -108,7 +109,7 @@
   --button-shadow: 0 0 0 3px color-mix(in oklch, oklch(0% 0 0) 7%, transparent);
   --button-icon-color: var(--color-ink);
   --button-icon-size: 17px;
-  --button-hover-background: oklch(97.9827% 0.00452 78.298);
+  --button-hover-background: oklch(94.3089% 0 0);
   --button-focus-icon-color: var(--color-ink);
   --button-focus-ring-color: var(--color-muted);
   --button-focus-ring-width: 2px;
@@ -1100,7 +1101,7 @@
   --select-border-right-width: 1px;
   --select-border-bottom-width: 1px;
   --select-shadow: 0 0 0 0 color-mix(in oklch, oklch(0% 0 0) 10%, transparent);
-  --select-hover-background: var(--color-field);
+  --select-hover-background: var(--color-surface);
   --select-hover-border-color: var(--color-primary);
   --select-focus-border-color: var(--color-primary);
   --select-focus-ring-color: var(--color-primary);
@@ -2310,10 +2311,10 @@
   --tooltip-focus-ring-width: 2px;
 }
 :root .divider {
-  --divider-background: oklch(65.9651% 0.001458 106.439);
-  --divider-color: oklch(86.9944% 0 0);
+  --divider-background: var(--color-border);
   --divider-font-family: var(--font-f1dkruyp);
-  --divider-font-size: 12px;
+  --divider-color: var(--color-border);
+  --divider-font-family: var(--font-f1dkruyp);
   --divider-font-weight: 400;
   --divider-line-height: 1.25;
   --divider-padding: 0 0;
@@ -2577,7 +2578,7 @@
 :root .text--h1 {
   --text-background: transparent;
   --text-color: var(--color-ink);
-  --text-font-family: "Sentient", ui-sans-serif, system-ui, sans-serif;
+  --text-font-family: var(--font-f471fiq);
   --text-font-size: 32px;
   --text-font-weight: 700;
   --text-line-height: 1.25;
@@ -2613,7 +2614,7 @@
 :root .text--h3 {
   --text-background: transparent;
   --text-color: var(--color-ink);
-  --text-font-family: "Sentient", ui-sans-serif, system-ui, sans-serif;
+  --text-font-family: var(--font-f471fiq);
   --text-font-size: 24px;
   --text-font-weight: 700;
   --text-line-height: 1.25;
@@ -2631,7 +2632,7 @@
 :root .text--h4 {
   --text-background: transparent;
   --text-color: var(--color-ink);
-  --text-font-family: "Sentient", ui-sans-serif, system-ui, sans-serif;
+  --text-font-family: var(--font-f471fiq);
   --text-font-size: 22px;
   --text-font-weight: 700;
   --text-line-height: 1.25;
@@ -2703,7 +2704,7 @@
 :root .text--body-serif {
   --text-background: transparent;
   --text-color: var(--color-ink);
-  --text-font-family: "Sentient", ui-sans-serif, system-ui, sans-serif;
+  --text-font-family: var(--font-f471fiq);
   --text-font-size: 15px;
   --text-font-weight: 400;
   --text-line-height: 1.25;

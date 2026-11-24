@@ -3,7 +3,7 @@
   --input-background: oklch(100% 0 0);
   --input-color: var(--color-ink);
   --input-font-family: var(--font-primary);
-  --input-font-size: 14px;
+  --input-font-size: 0.875rem;
   --input-font-weight: 500;
   --input-line-height: 1.25;
   --input-padding: 8px 12px;
@@ -62,7 +62,7 @@
 .input--text-field {
   --input-shadow: 0 0 0 0 color-mix(in oklch, oklch(0% 0 0) 10%, transparent);
   --input-icon-color: oklch(46.3613% 0.011367 93.708);
-  --input-icon-size: 19px;
+  --input-icon-size: 1.1875rem;
   --input-hover-border-color: var(--color-primary);
 }
 
@@ -137,7 +137,7 @@
 .input-field__message {
   margin: 0;
   font-family: var(--font-primary);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.25;
   color: var(--color-muted-ink);

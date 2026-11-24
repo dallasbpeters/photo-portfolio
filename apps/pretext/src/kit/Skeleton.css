@@ -3,7 +3,7 @@
   --skeleton-background: oklch(98.95% 0 0);
   --skeleton-color: var(--color-muted);
   --skeleton-font-family: var(--font-primary);
-  --skeleton-font-size: 14px;
+  --skeleton-font-size: 0.875rem;
   --skeleton-font-weight: 400;
   --skeleton-line-height: 1.15;
   --skeleton-padding: 0 4px;

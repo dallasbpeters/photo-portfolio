@@ -5,18 +5,18 @@
   --panel-background: var(--color-surface);
   --panel-color: var(--color-ink);
   --panel-font-family: var(--font-primary);
-  --panel-font-size: 23px;
+  --panel-font-size: var(--font-x-large);
   --panel-font-weight: 400;
   --panel-line-height: 1.25;
   --panel-padding: 0 1px;
-  --panel-radius: 8px;
+  --panel-radius: 0.5rem;
   --panel-border: 1px solid var(--color-border);
   --panel-shadow: 0 0 0 2px color-mix(in oklch, oklch(0% 0 0) 8%, transparent);
   --panel-header-font-weight: 600;
-  --panel-header-padding: 24px;
+  --panel-header-padding: 1.5rem;
   --panel-header-align: center;
-  --panel-body-padding: 0.75rem;
-  --panel-footer-padding: 20px 12px;
+  --panel-body-padding: 1rem;
+  --panel-footer-padding: 1.4rem 0.875rem;
   --panel-slots-gap: 0;
   --panel-divider: 1px solid color-mix(in oklch, currentColor 14%, transparent);
   --panel-toggle-border: 1px solid var(--color-border);
@@ -33,7 +33,7 @@
 
   box-sizing: border-box;
   display: flex;
-  gap: 8px;
+  gap: 0.5rem;
   align-items: flex-start;
   width: 100%;
   min-width: 0;
@@ -47,11 +47,11 @@
 .panel--workspace {
   --panel-padding: 0 0;
   --panel-border: 1px solid var(--color-border);
-  --panel-header-padding: 24px 16px 8px 24px;
+  --panel-header-padding: 1rem 1rem 0.5rem 1.5rem;
   --panel-header-align: flex-start;
-  --panel-body-padding: 0 0.75rem;
-  --panel-footer-padding: 16px 12px;
-  --panel-slots-gap: 12px;
+  --panel-body-padding: 0 1rem;
+  --panel-footer-padding: 1rem 1rem;
+  --panel-slots-gap: 0.875rem;
   --panel-divider: none;
   --panel-toggle-border: 1px solid var(--color-border);
 }
@@ -98,7 +98,7 @@
 
 .panel__header {
   flex-flow: row wrap;
-  gap: 8px;
+  gap: 0.5rem;
   align-items: var(--panel-header-align);
   padding: var(--panel-header-padding);
   border-block-end: 1px solid var(--color-border);
@@ -106,14 +106,14 @@
 
 .panel__body {
   flex-direction: column;
-  gap: 12px;
+  gap: 0.875rem;
   padding: var(--panel-body-padding);
 }
 
 .panel__footer {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
+  gap: 0.5rem;
   align-items: stretch;
   padding: var(--panel-footer-padding);
 }
@@ -128,6 +128,7 @@
   min-width: 0;
   margin: 0;
   font: inherit;
+  font-size: var(--font-x-large);
   font-weight: var(--panel-header-font-weight, bolder);
 }
 
@@ -139,14 +140,14 @@
   align-items: center;
   justify-content: center;
   padding: 4px 10px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   line-height: 1;
   color: var(--panel-accent);
   white-space: nowrap;
   background: transparent;
   border: 2px solid var(--panel-accent);
-  border-radius: 8px;
+  border-radius: 0.5rem;
 }
 
 .panel__count-icon {
@@ -161,7 +162,7 @@
   gap: 0.5em;
   width: 100%;
   min-width: 8rem;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   line-height: 1;
   color: var(--panel-muted);
@@ -194,7 +195,7 @@
 
 .panel__content {
   min-width: 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
 }
 
@@ -208,7 +209,7 @@
 
 .panel__action {
   box-sizing: border-box;
-  padding: 12px 16px;
+  padding: 0.875rem 1rem;
   font-family: inherit;
   font-size: 15px;
   font-weight: 500;
@@ -217,7 +218,7 @@
   cursor: pointer;
   background: var(--panel-accent);
   border: 1px solid var(--panel-accent);
-  border-radius: 8px;
+  border-radius: 0.5rem;
   box-shadow: 0 0 0 2px var(--color-primary-ring);
 }
 
@@ -237,12 +238,12 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  padding: 12px;
+  padding: 0.875rem;
   color: var(--color-ink);
   cursor: pointer;
   background: transparent;
   border: var(--panel-toggle-border);
-  border-radius: 8px;
+  border-radius: 0.5rem;
   box-shadow: var(--panel-toggle-shadow);
 }
 
@@ -308,13 +309,13 @@
   /* Keep content clear of the half of the button that sits over the panel. */
   .panel[data-toggle-side="right"]:has(.panel__toggle[data-panel-open])
   .panel__surface {
-    --panel-header-padding: 24px 32px 12px 12px;
+    --panel-header-padding: 1rem 2rem 0.875rem 0.875rem;
     padding-inline-end: 0rem;
   }
 
   .panel[data-toggle-side="left"]:has(.panel__toggle[data-panel-open])
     .panel__surface {
-    --panel-header-padding: 24px 12px 12px 32px;
+    --panel-header-padding: 1rem 0.875rem 0.875rem 2rem;
     padding-inline-start: 0rem;
   }
 }

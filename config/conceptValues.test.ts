@@ -7,7 +7,7 @@ it("keeps a line height typed as a multiple", () => {
 });
 
 it("turns a line height typed in pixels into the multiple", () => {
-  // 21px at 14px type is 1.5, not the largest multiple.
+  // 21px at 0.875rem type is 1.5, not the largest multiple.
   expect(lineHeightFrom(21, 14)).toBe(1.5);
   expect(lineHeightFrom(24, 14)).toBe(1.7);
   // More pixels than the largest multiple gives is still the largest.

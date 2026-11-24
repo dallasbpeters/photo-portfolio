@@ -155,8 +155,8 @@
   position: absolute;
   right: 2px;
   bottom: 2px;
-  width: 14px;
-  height: 14px;
+  width: 0.875rem;
+  height: 0.875rem;
   touch-action: none;
   cursor: nwse-resize;
   background: linear-gradient(
@@ -549,8 +549,8 @@
   right: -6px;
   display: grid;
   place-items: center;
-  width: 14px;
-  height: 14px;
+  width: 0.875rem;
+  height: 0.875rem;
   color: var(--color-board-panel);
   background: var(--color-board-ink);
   border-radius: 50%;
@@ -697,8 +697,8 @@
   right: -6px;
   display: grid;
   place-items: center;
-  width: 14px;
-  height: 14px;
+  width: 0.875rem;
+  height: 0.875rem;
   color: var(--color-board-surface);
   background: var(--color-board-ink);
   border-radius: 50%;

@@ -289,12 +289,12 @@
   position: absolute;
   top: 2px;
   right: 2px;
-  min-width: 14px;
-  height: 14px;
+  min-width: 0.875rem;
+  height: 0.875rem;
   padding-inline: 3px;
   font-size: 9px;
   font-variant-numeric: tabular-nums;
-  line-height: 14px;
+  line-height: 0.875rem;
   color: var(--color-board-panel);
   text-align: center;
   background: var(--color-board-ink);

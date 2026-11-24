@@ -108,7 +108,7 @@ describe("card shadow and icon settings", () => {
 
   it("draws no shadow at zero opacity, and a soft one when none is stored", () => {
     expect(shadowCss(SHADOW_PRESETS.none)).toBe("none");
-    expect(shadowCss()).toContain("14px");
+    expect(shadowCss()).toContain("0.875rem");
   });
 
   it("keeps a card's icon size and color", () => {

@@ -1,6 +1,6 @@
 /*
  * A paper's screening notes, inside the paper card, so rules not boxes.
- * One rhythm on a 4px grid: reading text 16px on 24px, small text 14px on
+ * One rhythm on a 4px grid: reading text 16px on 24px, small text 0.875rem on
  * 20px; 4px between a label and its text, 16px between blocks.
  */
 .screening .screening__paper-body .text--small {

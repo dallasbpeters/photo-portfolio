@@ -5,7 +5,7 @@
   --select-background: oklch(100% 0 0);
   --select-color: var(--color-ink);
   --select-font-family: var(--font-primary);
-  --select-font-size: 14px;
+  --select-font-size: 0.875rem;
   --select-font-weight: 500;
   --select-line-height: 1.25;
   --select-padding: 8px 12px;

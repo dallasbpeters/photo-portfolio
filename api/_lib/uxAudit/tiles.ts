@@ -31,7 +31,7 @@ export interface Tile {
   top: number;
 }
 
-/** Wide enough to read a 14px body line at desktop; half that for a phone. */
+/** Wide enough to read a 0.875rem body line at desktop; half that for a phone. */
 const WIDTHS = { desktop: 1000, mobile: 500 } as const;
 const TILE_HEIGHT = 1300;
 /**

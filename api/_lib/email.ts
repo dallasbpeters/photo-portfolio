@@ -93,7 +93,7 @@ export const passwordResetEmail = (
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#0a0a0a;border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:40px;">
             <tr>
               <td>
-                <h1 style="margin:0 0 24px;color:#fff;font-size:14px;font-weight:300;letter-spacing:0.3em;text-transform:uppercase;">
+                <h1 style="margin:0 0 24px;color:#fff;font-size:0.875rem;font-weight:300;letter-spacing:0.3em;text-transform:uppercase;">
                   ${escapeHtml(site.name)}
                 </h1>
                 <p style="margin:0 0 24px;color:rgba(255,255,255,0.7);font-size:15px;line-height:1.6;">
@@ -101,7 +101,7 @@ export const passwordResetEmail = (
                   ${expiresMinutes} minutes and can only be used once.
                 </p>
                 <a href="${escapeHtml(resetUrl)}"
-                   style="display:inline-block;background:#fff;color:#000;text-decoration:none;padding:14px 28px;border-radius:4px;font-size:11px;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;">
+                   style="display:inline-block;background:#fff;color:#000;text-decoration:none;padding:0.875rem 28px;border-radius:4px;font-size:11px;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;">
                   Reset password
                 </a>
                 <p style="margin:32px 0 0;color:rgba(255,255,255,0.35);font-size:12px;line-height:1.6;">

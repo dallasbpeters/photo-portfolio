@@ -4,8 +4,8 @@
  * drawn as a 1px block of that colour.
  */
 .divider {
-  --divider-background: var(--color-neutral);
-  --divider-color: var(--color-neutral);
+  --divider-background: var(--color-border);
+  --divider-color: var(--color-border);
   --divider-thickness: 1px;
   --divider-radius: 0;
 

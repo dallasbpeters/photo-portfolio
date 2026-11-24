@@ -3,7 +3,7 @@
   --tag-background: transparent;
   --tag-color: var(--color-ink);
   --tag-font-family: var(--font-primary);
-  --tag-font-size: 14px;
+  --tag-font-size: 0.875rem;
   --tag-font-weight: 500;
   --tag-line-height: 1.25;
   --tag-padding: 0 0;

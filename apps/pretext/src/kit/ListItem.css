@@ -2,7 +2,7 @@
 .list-item {
   --list-item-color: var(--color-ink);
   --list-item-font-family: var(--font-primary);
-  --list-item-font-size: 14px;
+  --list-item-font-size: 0.875rem;
   --list-item-font-weight: 400;
   --list-item-line-height: 1.25;
   --list-item-label-color: var(--color-primary);
@@ -37,7 +37,7 @@
   justify-content: center;
   padding: 0;
   font-family: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   line-height: 1;
   color: var(--list-item-label-color);
@@ -88,7 +88,7 @@ button.list-item__label[aria-current="true"] {
 
 .list-item__text {
   margin: 0;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.25;
   color: var(--list-item-text-color);
