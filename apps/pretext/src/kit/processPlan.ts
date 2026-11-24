@@ -28,8 +28,6 @@ export const SHEET_MIDDLE = {
 
 /** The side of every piece's square: a mark the size of a capital. */
 export const BOX = 9;
-/** How far a square slides in from as it appears. */
-const ARRIVE = 14;
 /** A bar's height while it is a draft of its line, as a share of the line. */
 const BAR_SHARE_OF_LINE = 0.32;
 /** Roughly how long a piece is, in drawing units, before it is split. */
@@ -43,6 +41,8 @@ export interface PiecePlan {
   /** An overhanging piece the screen drops; it is no word of the page. */
   extra: boolean;
   id: string;
+  /** Its place on its line: 0 is the line's first piece. */
+  index: number;
   line: PageLine;
   /** The line's index on the page: when it turns into text. */
   lineIndex: number;
@@ -108,7 +108,14 @@ export const planPieces = (lines: PageLine[]): PiecePlan[] => {
       cuts.push({ extra: true, width: extra, x: line.width + EXTRA_GAP });
     }
     return cuts.map((cut, j) => {
-      const piece = { ...cut, id: `${line.id}-${j}`, line, lineIndex, order };
+      const piece = {
+        ...cut,
+        id: `${line.id}-${j}`,
+        index: j,
+        line,
+        lineIndex,
+        order,
+      };
       order += 1;
       return piece;
     });
@@ -142,11 +149,40 @@ const atPlace = (piece: PiecePlan): Target => ({
   y: squareTop(piece.line.y + piece.line.height / 2),
 });
 
-/** Where a square comes from: a little before its place, unseen. */
-export const startOf = (piece: PiecePlan): Target => {
-  const place = atPlace(piece);
-  return { ...place, opacity: 0, x: place.x - ARRIVE };
+/** Before it is written: at its place, unseen. It appears; it doesn't travel. */
+export const startOf = (piece: PiecePlan): Target => ({
+  ...atPlace(piece),
+  opacity: 0,
+});
+
+/** A repeatable 0–1 value for `n`: the same page writes the same way. */
+const noise = (n: number) => {
+  const x = Math.sin(n * 12.9898) * 43_758.5453;
+  return x - Math.floor(x);
 };
+
+/**
+ * When a piece is written, within `span` seconds. A page isn't written in
+ * a sweep: roughly top to bottom, but each line starts at an uneven time,
+ * its words come in a quick run at an uneven pace, and now and then a
+ * piece is added later, on a second pass.
+ */
+export const writtenAt = (
+  piece: PiecePlan,
+  lineCount: number,
+  span: number
+): number => {
+  const k = piece.lineIndex;
+  const roughly = (k / Math.max(1, lineCount)) * span * 0.45;
+  const lineStart = roughly + noise(k * 3.1 + 0.7) * span * 0.45;
+  const word = piece.index * (0.04 + noise(piece.order) * 0.1);
+  const later = noise(piece.order + 9.3) > 0.9 ? span * 0.35 : 0;
+  return Math.min(span, lineStart + word + later);
+};
+
+/** When a piece stretches into its bar: unevenly, within `span` seconds. */
+export const stretchedAt = (piece: PiecePlan, span: number): number =>
+  noise(piece.order * 1.7 + 4.2) * span;
 
 export const targetAt = (piece: PiecePlan, step: number): Target => {
   if (step === STEP.collect) {

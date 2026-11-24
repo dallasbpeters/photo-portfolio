@@ -17,8 +17,10 @@ import {
   SHEET_MIDDLE,
   STEP,
   startOf,
+  stretchedAt,
   targetAt,
   VIEW,
+  writtenAt,
 } from "./processPlan";
 import "./ProcessSequence.css";
 
@@ -44,17 +46,22 @@ export const PROCESS_STEPS = [
 ] as const;
 
 /** How long each step holds; the page holds longest, to be read. */
-const STEP_MS = [2900, 2400, 2200, 6800] as const;
+const STEP_MS = [3000, 2200, 2200, 6800] as const;
 /** One easing for everything that settles: fast, then slowing into place. */
 const SETTLE = [0.22, 1, 0.36, 1] as const;
 /** Three speeds, no more. */
 const QUICK = 0.35;
 const BASE = 0.6;
 const SLOW = 0.9;
+/**
+ * With a bleed, the drawing is cropped close round the page, top to just
+ * short of its foot, so the page is larger and runs off the bottom.
+ */
+const ZOOMED_HEIGHT = 590;
 /** How far the whole scene is turned: a printout lying on a desk. */
 const TILT = -1.6;
 /** How long writing the page out takes, square after square. */
-const BUILD = 1.8;
+const BUILD = 2.2;
 /** How long the squares take, together, to stretch into their bars. */
 const STRETCH = 0.9;
 /** How long the screen takes to pass down the page. */
@@ -106,13 +113,12 @@ const toneOf = (piece: PiecePlan, step: number) => {
 
 /** When a piece moves at a step. */
 const delayOf = (piece: PiecePlan, scene: Scene, step: number) => {
-  const count = scene.pieces.length;
   if (step === STEP.collect) {
-    // The page written out, piece after piece, in reading order.
-    return (piece.order / count) * BUILD;
+    // Written as a page is: in uneven bursts, roughly downwards.
+    return writtenAt(piece, scene.lines.length, BUILD);
   }
   if (step === STEP.assemble) {
-    return (piece.order / count) * STRETCH;
+    return stretchedAt(piece, STRETCH);
   }
   if (step === STEP.screen && piece.extra) {
     // As the screen passes its line.
@@ -161,7 +167,11 @@ function Pieces({ cycle, scene, step }: PartProps) {
                 delay,
                 duration: step === STEP.collect ? QUICK : BASE,
                 ease: SETTLE,
-                opacity: { delay, duration: QUICK },
+                // Written, a mark simply appears.
+                opacity: {
+                  delay,
+                  duration: step === STEP.collect ? 0.08 : QUICK,
+                },
               }
         }
         width={BOX}
@@ -396,7 +406,7 @@ export function ProcessSequence({
         role="img"
         viewBox={
           bleed
-            ? `${SHEET.x + bleed} 0 ${VIEW.width - SHEET.x - bleed} ${VIEW.height}`
+            ? `${SHEET.x + bleed} ${SHEET.y - 6} ${VIEW.width - SHEET.x - bleed} ${ZOOMED_HEIGHT}`
             : `0 0 ${VIEW.width} ${VIEW.height}`
         }
       >
