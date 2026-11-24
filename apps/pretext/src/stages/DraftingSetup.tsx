@@ -1,11 +1,12 @@
 import ArrowRight01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowRight01Icon";
 import File01Icon from "@hugeicons-pro/core-stroke-sharp/File01Icon";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { Button } from "../kit/Button";
 import { Checkbox } from "../kit/Checkbox";
 import { Input } from "../kit/Input";
 import { Select } from "../kit/Select";
 import { Text } from "../kit/Text";
+import { Textarea } from "../kit/Textarea";
 import { AccordionStack } from "./AccordionStack";
 import type { DraftView } from "./DraftingPanels";
 import { Glyph } from "./Glyph";
@@ -13,6 +14,7 @@ import { StageTip } from "./StudyTips";
 import {
   chapterTypes,
   citationStyles,
+  contributionRoleOptions,
   type DraftingSetup,
   spellings,
   voices,
@@ -114,6 +116,72 @@ function TypeAndTarget({
   );
 }
 
+/**
+ * Thesis Context: the questions the chapter answers and the roles that were
+ * yours. Nothing is ticked to begin with, and no section can be generated
+ * until a role is: the Statement of Contribution is built from these.
+ */
+function ThesisContext({
+  set,
+  setup,
+}: {
+  set: (change: Partial<DraftingSetup>) => void;
+  setup: DraftingSetup;
+}) {
+  return (
+    <div className="drafting-setup__fields">
+      <Textarea
+        description="Start from the objectives in your Study Context; check and edit them."
+        label="Research questions"
+        onValueChange={(researchQuestions) => set({ researchQuestions })}
+        placeholder="What this chapter sets out to answer"
+        rows={3}
+        showLabel
+        value={setup.researchQuestions}
+      />
+      <div className="drafting-setup__field">
+        <Text as="h3" variant="section-heading">
+          Your contribution
+        </Text>
+        <Text className="drafting-setup__hint" variant="small">
+          Tick only the roles that were genuinely yours. They build the
+          Statement of Contribution.
+        </Text>
+        <div className="drafting-setup__choices">
+          {contributionRoleOptions.map((role) => {
+            const on = setup.contributionRoles.includes(role.value);
+            return (
+              <Checkbox
+                checked={on}
+                key={role.value}
+                onCheckedChange={() =>
+                  set({
+                    contributionRoles: toggle(
+                      setup.contributionRoles,
+                      role.value,
+                      on
+                    ),
+                  })
+                }
+              >
+                {role.label}
+              </Checkbox>
+            );
+          })}
+        </div>
+      </div>
+      <Textarea
+        label="Contribution note"
+        onValueChange={(contributionNote) => set({ contributionNote })}
+        placeholder="Optional: anything the roles don't say."
+        rows={2}
+        showLabel
+        value={setup.contributionNote}
+      />
+    </div>
+  );
+}
+
 function Choices({
   empty,
   excluded,
@@ -154,6 +222,11 @@ export function DraftingSetupView({
   update: UpdateStudy;
 }) {
   const { setup } = state;
+  // Thesis Context opens by itself while no role is ticked. Read once, so
+  // ticking the first role doesn't snap it shut.
+  const [defaultOpen] = useState(() =>
+    setup.contributionRoles.length ? [] : ["thesis"]
+  );
   const set = (change: Partial<DraftingSetup>) =>
     update((s) => ({ ...s, setup: { ...s.setup, ...change } }));
   const findings = approvedFindings(state);
@@ -176,6 +249,7 @@ export function DraftingSetupView({
         time.
       </StageTip>
       <AccordionStack
+        defaultOpen={defaultOpen}
         items={[
           {
             details: <TypeAndTarget set={set} setup={setup} />,
@@ -190,6 +264,19 @@ export function DraftingSetupView({
             value: "type",
           },
           {
+            details: <ThesisContext set={set} setup={setup} />,
+            leadingIcon: <Step letter="B" />,
+            summary: (
+              <Summary>
+                {setup.contributionRoles.length
+                  ? `${setup.contributionRoles.length} contribution role${setup.contributionRoles.length === 1 ? "" : "s"}`
+                  : "No contribution role ticked"}
+              </Summary>
+            ),
+            title: "Thesis Context",
+            value: "thesis",
+          },
+          {
             details: (
               <Choices
                 empty="No approved findings yet. Approve findings in Results & Findings."
@@ -202,7 +289,7 @@ export function DraftingSetupView({
                 }
               />
             ),
-            leadingIcon: <Step letter="B" />,
+            leadingIcon: <Step letter="C" />,
             summary: (
               <Summary>
                 {included(findings, setup.excludedFindings)} of{" "}
@@ -223,7 +310,7 @@ export function DraftingSetupView({
                 }
               />
             ),
-            leadingIcon: <Step letter="C" />,
+            leadingIcon: <Step letter="D" />,
             summary: (
               <Summary>
                 {included(topics, setup.excludedTopics)} of {topics.length}{" "}
@@ -273,7 +360,7 @@ export function DraftingSetupView({
                 />
               </div>
             ),
-            leadingIcon: <Step letter="D" />,
+            leadingIcon: <Step letter="E" />,
             summary: (
               <Summary>
                 {labelOf(spellings, setup.spelling)} ·{" "}

@@ -413,11 +413,17 @@ export interface DraftingSetup {
   chapterNumber: string;
   chapterType: string;
   citationStyle: string;
+  /** Free text that goes into the Statement of Contribution. */
+  contributionNote: string;
+  /** The roles ticked under Your contribution in Thesis Context. */
+  contributionRoles: string[];
   /** Approved findings this manuscript leaves out. */
   excludedFindings: string[];
   /** Accepted background topics this manuscript leaves out. */
   excludedTopics: string[];
   institution: string;
+  /** Starts from the Study Context objectives; checked and edited here. */
+  researchQuestions: string;
   spelling: string;
   voice: string;
 }
@@ -448,6 +454,18 @@ export const spellings = [
   { label: "US English", value: "us" },
 ] as const;
 
+/**
+ * The roles under Your contribution in Thesis Context. Nothing is ticked to
+ * begin with: Pretext never assumes a contribution.
+ */
+export const contributionRoleOptions = [
+  { label: "Conceived and designed the study", value: "design" },
+  { label: "Collected the data", value: "collection" },
+  { label: "Analysed the data", value: "analysis" },
+  { label: "Interpreted the results", value: "interpretation" },
+  { label: "Wrote this chapter", value: "writing" },
+] as const;
+
 export const citationStyles = [
   { label: "Vancouver", value: "vancouver" },
   { label: "APA 7th", value: "apa" },
@@ -458,9 +476,12 @@ export const defaultSetup: DraftingSetup = {
   chapterNumber: "1",
   chapterType: "study",
   citationStyle: "vancouver",
+  contributionNote: "",
+  contributionRoles: [],
   excludedFindings: [],
   excludedTopics: [],
   institution: "",
+  researchQuestions: "",
   spelling: "uk",
   voice: "passive",
 };

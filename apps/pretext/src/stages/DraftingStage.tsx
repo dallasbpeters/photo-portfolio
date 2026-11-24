@@ -3,10 +3,9 @@ import ArrowRight01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowRight01Icon"
 import Download04Icon from "@hugeicons-pro/core-stroke-sharp/Download04Icon";
 import Edit02Icon from "@hugeicons-pro/core-stroke-sharp/Edit02Icon";
 import FloppyDiskIcon from "@hugeicons-pro/core-stroke-sharp/FloppyDiskIcon";
-import NoteEditIcon from "@hugeicons-pro/core-stroke-sharp/NoteEditIcon";
 import Sent02Icon from "@hugeicons-pro/core-stroke-sharp/Sent02Icon";
 import Share08Icon from "@hugeicons-pro/core-stroke-sharp/Share08Icon";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Badge } from "../kit/Badge";
 import { Button } from "../kit/Button";
 import {
@@ -19,14 +18,14 @@ import { Card } from "../kit/Card";
 import { Dialog } from "../kit/Dialog";
 import { Tag } from "../kit/Tag";
 import { Text } from "../kit/Text";
-import { Textarea } from "../kit/Textarea";
 import { useToast } from "../kit/Toast";
 import { AccordionStack } from "./AccordionStack";
-import { citedPapers, type DraftView, manuscriptText } from "./DraftingPanels";
+import { type DraftView, manuscriptText } from "./DraftingPanels";
 import { DraftingSetupView } from "./DraftingSetup";
 import { downloadText } from "./downloadText";
 import { Glyph } from "./Glyph";
-import { SkeletonRows, StageLocked } from "./StageParts";
+import { ManuscriptView } from "./ManuscriptView";
+import { StageLocked } from "./StageParts";
 import { StageTip } from "./StudyTips";
 import {
   aiDrafts,
@@ -36,9 +35,7 @@ import {
   wordCount,
 } from "./studyData";
 import {
-  approvedFindings,
   draftedSections,
-  reviewPapers,
   type StudyState,
   setDone,
   stageBlocker,
@@ -46,7 +43,6 @@ import {
 } from "./useStudy";
 import "./DraftingStage.css";
 
-const AI_MS = 900;
 const icon = (svg: typeof FloppyDiskIcon) => <Glyph icon={svg} />;
 
 function Submitted({
@@ -86,102 +82,6 @@ function Submitted({
     >
       {`${project}: ${manuscriptSections.length} sections, ${words} words, ${state.links.length} linked passages. Co-authors were notified and comments will appear under Reviewer Response.`}
     </Card>
-  );
-}
-
-function SectionEditor({
-  id,
-  title,
-  state,
-  update,
-}: {
-  id: SectionId;
-  title: string;
-  state: StudyState;
-  update: UpdateStudy;
-}) {
-  const { toast } = useToast();
-  // While drafting: the text it replaces, which Undo puts back.
-  const [replacing, setReplacing] = useState<string | null>(null);
-  const generating = replacing !== null;
-  const text = state.sections[id];
-  useEffect(() => {
-    if (replacing === null) {
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      update((s) => ({
-        ...s,
-        sections: { ...s.sections, [id]: aiDrafts[id] },
-      }));
-      setReplacing(null);
-      if (replacing) {
-        toast(`${title} redrafted. Your earlier text was replaced.`, {
-          actionLabel: "Undo",
-          onAction: () =>
-            update((s) => ({
-              ...s,
-              sections: { ...s.sections, [id]: replacing },
-            })),
-        });
-        return;
-      }
-      toast(`${title} drafted. Check it against your findings before use.`);
-    }, AI_MS);
-    return () => window.clearTimeout(timer);
-  }, [replacing, id, title, toast, update]);
-  const words = wordCount(text);
-  const set = (value: string) =>
-    update((s) => ({ ...s, sections: { ...s.sections, [id]: value } }));
-  const interpretations = approvedFindings(state)
-    .map((f) => state.interpretations[f.id])
-    .filter(Boolean);
-  return (
-    <div className="drafting__editor">
-      <div className="drafting__editor-head">
-        <Tag variant={words >= DRAFTED_WORDS ? "reviewed" : "not-reviewed"}>
-          {words >= DRAFTED_WORDS ? "Drafted" : "Not drafted"}
-        </Tag>
-        <div className="stage-actions">
-          <Button
-            disabled={generating}
-            leadingIcon={icon(AiMagicIcon)}
-            onClick={() => setReplacing(text ?? "")}
-            variant="ghost"
-          >
-            {text ? "Redraft with AI" : "Draft with AI"}
-          </Button>
-          {id === "discussion" ? (
-            <Button
-              disabled={!interpretations.length}
-              leadingIcon={icon(NoteEditIcon)}
-              onClick={() => {
-                set([text, ...interpretations].filter(Boolean).join("\n\n"));
-                toast(
-                  `${interpretations.length} interpretation(s) inserted from Full Text Review.`
-                );
-              }}
-              variant="no-border"
-            >
-              Insert interpretations
-            </Button>
-          ) : null}
-        </div>
-      </div>
-      {generating ? (
-        <SkeletonRows label={`Drafting ${title}`} rows={3} />
-      ) : (
-        <Textarea
-          description={`${words} words · a section counts as drafted at ${DRAFTED_WORDS}`}
-          label={title}
-          onValueChange={set}
-          placeholder={`Write the ${title.toLowerCase()}…`}
-          rows={9}
-          showLabel
-          value={text}
-        />
-      )}
-    </div>
   );
 }
 
@@ -286,30 +186,6 @@ function ManuscriptPlan({
   );
 }
 
-function References({ state }: { state: StudyState }) {
-  const cited = citedPapers(state);
-  const list = reviewPapers(state).filter((p) => cited.includes(p.id));
-  if (!list.length) {
-    return (
-      <Text>
-        No cited references yet. Link a passage to a finding in Full Text Review
-        and its paper is cited here.
-      </Text>
-    );
-  }
-  return (
-    <ol className="drafting__references">
-      {list.map((p) => (
-        <li key={p.id}>
-          <Text variant="body-serif">
-            {p.authors} ({p.year ?? "n.d."}). {p.title}. <em>{p.journal}</em>.
-          </Text>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
 export function DraftingStage({
   onView,
   project,
@@ -373,17 +249,7 @@ export function DraftingStage({
       </div>
     );
   }
-  if (view === "references") {
-    return (
-      <div className="drafting">
-        {head}
-        <References state={state} />
-      </div>
-    );
-  }
   const section = view;
-  const title =
-    manuscriptSections.find((m) => m.id === section)?.title ?? section;
   const save = () => {
     const time = new Date().toLocaleTimeString([], {
       hour: "numeric",
@@ -433,23 +299,25 @@ export function DraftingStage({
           >
             Add Linked Figure
           </ButtonGroupItem>
-          <ButtonGroupItem
-            icon={<ResetIcon />}
-            onClick={() => {
-              const before = state.sections;
-              update((s) => ({
-                ...s,
-                sections: { ...s.sections, [section]: "" },
-              }));
-              toast("Section cleared.", {
-                actionLabel: "Undo",
-                onAction: () => update((s) => ({ ...s, sections: before })),
-              });
-            }}
-            tone="danger"
-          >
-            Clear section
-          </ButtonGroupItem>
+          {section === "references" ? null : (
+            <ButtonGroupItem
+              icon={<ResetIcon />}
+              onClick={() => {
+                const before = state.sections;
+                update((s) => ({
+                  ...s,
+                  sections: { ...s.sections, [section]: "" },
+                }));
+                toast("Section cleared.", {
+                  actionLabel: "Undo",
+                  onAction: () => update((s) => ({ ...s, sections: before })),
+                });
+              }}
+              tone="danger"
+            >
+              Clear section
+            </ButtonGroupItem>
+          )}
         </ButtonGroup>
         <Dialog
           confirmLabel="Submit"
@@ -476,14 +344,13 @@ export function DraftingStage({
         </Text>
       ) : null}
       <StageTip id="drafting-section">
-        Write here, or choose Draft with AI for a first version to edit.
-        Clearing or redrafting a section can be undone from its notice.
+        Every section reads in order here. Start writing or Generate now on an
+        empty section; Edit manuscript changes any of them.
       </StageTip>
-      <SectionEditor
-        id={section}
-        key={section}
+      <ManuscriptView
+        focus={section}
+        onView={onView}
         state={state}
-        title={title}
         update={update}
       />
     </div>

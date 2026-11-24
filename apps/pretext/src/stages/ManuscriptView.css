@@ -1,0 +1,92 @@
+.manuscript {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.manuscript__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+/* At the right edge, also when the header wraps onto two lines. */
+.manuscript__head-actions {
+  margin-inline-start: auto;
+}
+
+.manuscript__page {
+  display: grid;
+  gap: 0;
+  padding: 0.5rem 2rem 2rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+}
+
+.manuscript__statement,
+.manuscript__section {
+  display: grid;
+  gap: 0.75rem;
+  padding-block: 1.75rem;
+  scroll-margin-top: 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.manuscript__section-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.manuscript__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  color: var(--color-muted-ink);
+}
+
+.manuscript__count {
+  font-variant-numeric: tabular-nums;
+}
+
+.manuscript__note {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: start;
+  color: var(--color-muted-ink);
+}
+
+.manuscript__empty {
+  padding: 1.25rem 1.5rem;
+  color: var(--color-muted-ink);
+  border: 1px dashed var(--color-border);
+  border-radius: 0.5rem;
+}
+
+.manuscript__prose,
+.manuscript__edit,
+.manuscript__proposal,
+.manuscript__history {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.manuscript__history-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.manuscript__references {
+  display: grid;
+  gap: 0.5rem;
+  padding-inline-start: 1.25rem;
+  margin: 0;
+}
