@@ -1,8 +1,34 @@
-/* Brand kit revision: 79f1e4288d6556a9b5e77e36ba0ca850db7efbe2fbe259b83b0662be7036a645 */
+/* Brand kit revision: f6390d354d6110fc671e9ddde46ef5713f65635e9b97b65ee4d8aa7c2ca7cb74 */
 /* Generated from the Pretex[t] brand kit. */
 @import url("https://fonts.googleapis.com/css?family=Plus+Jakarta+Sans:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 @import url("https://fonts.googleapis.com/css?family=Space+Mono:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 @import url("https://fonts.googleapis.com/css?family=Merriweather:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
+
+:root {
+  --shadow-color: 25.83% 0.0045 131.41;
+  --shadow-elevation-low:
+    0px 0.3px 0.3px oklch(var(--shadow-color) / 0.28),
+    0px 0.4px 0.4px -1.6px oklch(var(--shadow-color) / 0.24),
+    -0.1px 1px 1px -3.1px oklch(var(--shadow-color) / 0.2);
+  --shadow-elevation-medium:
+    0px 0.3px 0.3px oklch(var(--shadow-color) / 0.23),
+    0px 0.6px 0.6px -0.8px oklch(var(--shadow-color) / 0.21),
+    -0.1px 1.2px 1.2px -1.6px oklch(var(--shadow-color) / 0.19),
+    -0.1px 2.6px 2.7px -2.4px oklch(var(--shadow-color) / 0.18),
+    -0.3px 5.1px 5.2px -3.1px oklch(var(--shadow-color) / 0.16);
+  --shadow-elevation-high:
+    0px 0.3px 0.3px oklch(var(--shadow-color) / 0.22),
+    0px 0.9px 0.9px -0.3px oklch(var(--shadow-color) / 0.21),
+    -0.1px 1.5px 1.5px -0.7px oklch(var(--shadow-color) / 0.2),
+    -0.1px 2.2px 2.3px -1px oklch(var(--shadow-color) / 0.19),
+    -0.2px 3.4px 3.5px -1.4px oklch(var(--shadow-color) / 0.18),
+    -0.3px 5px 5.1px -1.7px oklch(var(--shadow-color) / 0.17),
+    -0.4px 7.3px 7.5px -2.1px oklch(var(--shadow-color) / 0.16),
+    -0.5px 10.5px 10.8px -2.4px oklch(var(--shadow-color) / 0.15),
+    -0.7px 14.6px 15px -2.8px oklch(var(--shadow-color) / 0.14),
+    -1px 19.9px 20.5px -3.1px oklch(var(--shadow-color) / 0.14);
+}
+
 :root {
   --font-f1dkruyp: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --color-primary: oklch(31.687% 0.21628 265.592);
@@ -19,7 +45,6 @@
   --color-success: oklch(63.1793% 0.140802 160.945);
   --color-muted-ink: oklch(51.0686% 0.012472 136.601);
   --color-warning: oklch(62.9837% 0.169158 43.899);
-  --color-onbright: oklch(10.0082% 0.01201 144.613);
   --font-f471fiq: "Merriweather", ui-sans-serif, system-ui, sans-serif;
   --kit-primary: oklch(31.687% 0.21628 265.592);
   --kit-background: oklch(97.9827% 0.00452 78.298);
@@ -35,7 +60,6 @@
   --kit-success: oklch(63.1793% 0.140802 160.945);
   --kit-muted-ink: oklch(51.0686% 0.012472 136.601);
   --kit-warning: oklch(62.9837% 0.169158 43.899);
-  --kit-onbright: oklch(10.0082% 0.01201 144.613);
   --color-primary-ring: oklch(from var(--color-primary) l c h / 18%);
   --font-primary: var(--font-f1dkruyp);
   --control-font-size: var(--font-small);
@@ -448,7 +472,7 @@
   --badge-border-right-width: 0;
   --badge-border-bottom-width: 0;
   --badge-shadow: none;
-  --badge-icon-color: var(--color-onbright);
+  --badge-icon-color: var(--color-field);
   --badge-icon-size: var(--font-medium);
   --badge-focus-ring-color: currentColor;
   --badge-focus-ring-width: 0.125rem;
@@ -569,7 +593,7 @@
   --tag-border-bottom-width: 0.0625rem;
   --tag-shadow: none;
   --tag-icon-color: var(--color-primary);
-  --tag-icon-size: 1rem;
+  --tag-icon-size: 0.75rem;
   --tag-focus-ring-color: currentColor;
   --tag-focus-ring-width: 0.125rem;
 }
@@ -589,7 +613,7 @@
   --tag-border-bottom-width: 0.0625rem;
   --tag-shadow: none;
   --tag-icon-color: var(--color-green);
-  --tag-icon-size: 1rem;
+  --tag-icon-size: 0.75rem;
   --tag-focus-ring-color: currentColor;
   --tag-focus-ring-width: 0.125rem;
 }
@@ -609,7 +633,7 @@
   --tag-border-bottom-width: 0.0625rem;
   --tag-shadow: none;
   --tag-icon-color: var(--color-muted-ink);
-  --tag-icon-size: 1rem;
+  --tag-icon-size: 0.8125rem;
   --tag-focus-ring-color: currentColor;
   --tag-focus-ring-width: 0.125rem;
 }
@@ -629,7 +653,7 @@
   --tag-border-bottom-width: 0.0625rem;
   --tag-shadow: none;
   --tag-icon-color: var(--color-green);
-  --tag-icon-size: 1rem;
+  --tag-icon-size: 0.8125rem;
   --tag-focus-ring-color: currentColor;
   --tag-focus-ring-width: 0.125rem;
 }
@@ -649,7 +673,7 @@
   --tag-border-bottom-width: 0.0625rem;
   --tag-shadow: none;
   --tag-icon-color: var(--color-primary);
-  --tag-icon-size: 1rem;
+  --tag-icon-size: 0.8125rem;
   --tag-focus-ring-color: currentColor;
   --tag-focus-ring-width: 0.125rem;
 }
@@ -689,7 +713,7 @@
   --tag-border-bottom-width: 0.0625rem;
   --tag-shadow: none;
   --tag-icon-color: oklch(46.0703% 0.184815 21.089);
-  --tag-icon-size: 1rem;
+  --tag-icon-size: 0.8125rem;
   --tag-focus-ring-color: currentColor;
   --tag-focus-ring-width: 0.125rem;
 }
@@ -729,7 +753,7 @@
   --tag-border-bottom-width: 0.0625rem;
   --tag-shadow: none;
   --tag-icon-color: var(--color-warning);
-  --tag-icon-size: 1rem;
+  --tag-icon-size: 0.8125rem;
   --tag-focus-ring-color: currentColor;
   --tag-focus-ring-width: 0.125rem;
 }
@@ -769,7 +793,7 @@
   --tag-border-bottom-width: 0.0625rem;
   --tag-shadow: none;
   --tag-icon-color: var(--color-green);
-  --tag-icon-size: 0.8125rem;
+  --tag-icon-size: 0.6875rem;
   --tag-focus-ring-color: currentColor;
   --tag-focus-ring-width: 0.125rem;
 }
@@ -1526,7 +1550,7 @@
   --panel-workspace-panel__body-5__item-1-border-bottom-width: 0.0625rem;
   --panel-workspace-panel__body-5__item-1-shadow: none;
   --panel-workspace-panel__body-5__item-1-icon-color: var(--color-green);
-  --panel-workspace-panel__body-5__item-1-icon-size: 1rem;
+  --panel-workspace-panel__body-5__item-1-icon-size: 0.75rem;
   --panel-workspace-panel__body-5__item-1-focus-ring-color: currentColor;
   --panel-workspace-panel__body-5__item-1-focus-ring-width: 0.125rem;
 
@@ -1565,7 +1589,7 @@
   --panel-workspace-panel__body-5__item-2-border-bottom-width: 0.0625rem;
   --panel-workspace-panel__body-5__item-2-shadow: none;
   --panel-workspace-panel__body-5__item-2-icon-color: oklch(46.0703% 0.184815 21.089);
-  --panel-workspace-panel__body-5__item-2-icon-size: 1rem;
+  --panel-workspace-panel__body-5__item-2-icon-size: 0.8125rem;
   --panel-workspace-panel__body-5__item-2-focus-ring-color: currentColor;
   --panel-workspace-panel__body-5__item-2-focus-ring-width: 0.125rem;
 
@@ -1604,7 +1628,7 @@
   --panel-workspace-panel__body-5__item-3-border-bottom-width: 0.0625rem;
   --panel-workspace-panel__body-5__item-3-shadow: none;
   --panel-workspace-panel__body-5__item-3-icon-color: var(--color-muted-ink);
-  --panel-workspace-panel__body-5__item-3-icon-size: 1rem;
+  --panel-workspace-panel__body-5__item-3-icon-size: 0.8125rem;
   --panel-workspace-panel__body-5__item-3-focus-ring-color: currentColor;
   --panel-workspace-panel__body-5__item-3-focus-ring-width: 0.125rem;
 

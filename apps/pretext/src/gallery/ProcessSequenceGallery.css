@@ -1,0 +1,4 @@
+/* The sign-in animation fills its container, so each example gets one. */
+.process-gallery__frame {
+  aspect-ratio: 1;
+}

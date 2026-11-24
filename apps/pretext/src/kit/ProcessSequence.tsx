@@ -1,320 +1,240 @@
 import { motion, useReducedMotion } from "motion/react";
+import { useEffect, useState } from "react";
 import {
-  type RefObject,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import { ProcessSheet } from "./ProcessSheet";
-import { measurePageLines, type PageLine } from "./processLines";
-import {
-  BOX,
-  type PiecePlan,
-  planPieces,
-  SHEET,
-  SHEET_MIDDLE,
+  AXIS_Y,
+  FIGURE,
+  foundAt,
+  noise,
+  PAGE,
+  PAGE_LINES,
+  PLOT,
+  PLOT_MIDDLE,
+  POOLED,
+  rowY,
   STEP,
-  startOf,
-  stretchedAt,
-  targetAt,
+  STUDIES,
+  type Study,
+  toX,
   VIEW,
-  writtenAt,
-} from "./processPlan";
+} from "./forestPlan";
 import "./ProcessSequence.css";
 
 /**
- * What Pretext does, as one loop. Boxes drop into a stack; they fly out and
- * stretch into bars lying over the real words of a page that isn't there
- * yet; a screen passes and drops the pieces that don't belong; then the
- * paper arrives under the bars and each bar becomes its words: it grows to
- * the height of the type and clears, and the words show through exactly
- * where it lay. For the sign-in screen, on wide screens only.
+ * What Pretext does, as a forest plot drawn on blueprint paper. Studies
+ * are found one by one, in uneven bursts; their intervals are drawn as
+ * they are checked; a screen passes and sets aside the studies that don't
+ * qualify; the pooled result lands as a diamond. Then a page comes up
+ * under the plot and the plot settles onto it as a figure, with its
+ * caption and the text round it: the finished document.
  *
- * About seventy pieces, each moved only by transform and opacity. The text
- * shows through windows the size of the bars (a clip), so there is one
- * shape per word group from box to type. The loop pauses while the tab is
- * hidden. With reduced motion it shows the printed page, still.
+ * The parts move only by transform and opacity; colours are set by the
+ * step in CSS. The loop pauses while the tab is hidden; with reduced
+ * motion the finished page shows, still.
  */
 
 export const PROCESS_STEPS = [
-  "Collect the pieces",
-  "Assemble and check",
+  "Collect the studies",
+  "Check each one",
   "Screen the evidence",
   "Export the document",
 ] as const;
 
-/** How long each step holds; the page holds longest, to be read. */
-const STEP_MS = [3000, 2200, 2200, 6800] as const;
+/** How long each step holds, then the clear before the next loop. */
+const STEP_MS = [2800, 1800, 2600, 5200, 700] as const;
 /** One easing for everything that settles: fast, then slowing into place. */
 const SETTLE = [0.22, 1, 0.36, 1] as const;
-/** Three speeds, no more. */
 const QUICK = 0.35;
 const BASE = 0.6;
 const SLOW = 0.9;
-/**
- * With a bleed, the drawing is cropped close round the page, top to just
- * short of its foot, so the page is larger and runs off the bottom.
- */
-const ZOOMED_HEIGHT = 590;
-/** How far the whole scene is turned: a printout lying on a desk. */
-const TILT = -1.6;
-/** How long writing the page out takes, square after square. */
-const BUILD = 2.2;
-/** How long the squares take, together, to stretch into their bars. */
-const STRETCH = 0.9;
-/** How long the screen takes to pass down the page. */
-const SWEEP = 1.4;
-/** How far the margin round the sheet reaches: room for its shadow. */
-const DESK = 40;
-/** More room below and right, where the light throws the shadow. */
-const DESK_FAR = 80;
+/** How long finding the studies takes, all told. */
+const FIND = 2.1;
+/** How long the screen takes to pass down the plot. */
+const SWEEP = 1.3;
+/** When the diamond lands, once the screen has passed. */
+const POOL_AT = SWEEP + 0.2;
+const STEP_NAMES = ["collect", "check", "screen", "export", "clear"] as const;
 
-/**
- * Sheets under the page, bottom first: each turned and nudged a little
- * differently, as a stack of printouts lies. Dealt in before the page.
- */
-const UNDER = [
-  { rotate: 4.5, x: 10, y: 8 },
-  { rotate: -3.5, x: -9, y: 12 },
-  { rotate: 1.8, x: 5, y: 4 },
-] as const;
-const DEAL_GAP = 0.08;
-const DEAL_DROP = 14;
-/** The page settles, then its lines start turning into text. */
-const PAPER_AT = 0.15;
-const lineAt = (k: number) => 0.75 + k * 0.08;
+/** Snap to the end state, or ease there after `delay` seconds. */
+const timing = (instant: boolean, delay = 0, duration = BASE) =>
+  instant ? { duration: 0 } : { delay, duration, ease: SETTLE };
 
-interface Scene {
-  firstY: number;
-  lastY: number;
-  lines: PageLine[];
-  pieces: PiecePlan[];
-}
-
-interface PartProps {
-  cycle: number;
-  scene: Scene;
+interface RowProps {
+  i: number;
+  instant: boolean;
   step: number;
+  study: Study;
 }
 
-const toneOf = (piece: PiecePlan, step: number) => {
+function StudyRow({ i, instant, step, study }: RowProps) {
+  const y = rowY(i);
+  const x = toX(study.effect);
+  const found = step < STEP.clear;
+  const drawn = step >= STEP.check && step < STEP.clear;
+  const out = study.excluded && step >= STEP.screen && step < STEP.clear;
+  let rowDelay = 0;
   if (step === STEP.collect) {
-    return "process-sequence__piece";
+    rowDelay = foundAt(i, FIND);
+  } else if (step === STEP.screen) {
+    // As the screen passes its row.
+    rowDelay = ((y - PLOT.top) / (AXIS_Y - PLOT.top)) * SWEEP;
   }
-  if (piece.extra && step >= STEP.screen) {
-    return "process-sequence__piece process-sequence__piece--dropped";
-  }
-  return piece.line.accent
-    ? "process-sequence__piece process-sequence__piece--accent"
-    : "process-sequence__piece process-sequence__piece--set";
-};
-
-/** When a piece moves at a step. */
-const delayOf = (piece: PiecePlan, scene: Scene, step: number) => {
-  if (step === STEP.collect) {
-    // Written as a page is: in uneven bursts, roughly downwards.
-    return writtenAt(piece, scene.lines.length, BUILD);
-  }
-  if (step === STEP.assemble) {
-    return stretchedAt(piece, STRETCH);
-  }
-  if (step === STEP.screen && piece.extra) {
-    // As the screen passes its line.
-    const span = scene.lastY - scene.firstY || 1;
-    return ((piece.line.y - scene.firstY) / span) * SWEEP;
-  }
-  return 0;
-};
-
-function Pieces({ cycle, scene, step }: PartProps) {
-  return scene.pieces.map((piece) => {
-    const target = targetAt(piece, step);
-    const becoming = step === STEP.export && !piece.extra;
-    const delay = delayOf(piece, scene, step);
-    const typeHeight = piece.line.height;
-    return (
-      <motion.rect
-        animate={
-          becoming
-            ? {
-                ...target,
-                // It grows to the height of its words and clears.
-                opacity: [1, 1, 0],
-                scaleY: [target.scaleY, typeHeight / BOX, typeHeight / BOX],
-              }
-            : { ...target }
-        }
-        className={toneOf(piece, step)}
-        height={BOX}
-        initial={{ ...startOf(piece) }}
-        // Remounted each loop, so the page is written out again.
-        key={`${piece.id}-${cycle}`}
-        // Motion sets the origin itself on SVG (a CSS transform-origin is
-        // overwritten). From the left middle, a bar's left edge and middle
-        // stay where the plan puts them as it stretches.
-        style={{ originX: 0, originY: 0.5, transformBox: "fill-box" }}
-        transition={
-          becoming
-            ? {
-                delay: lineAt(piece.lineIndex),
-                duration: BASE,
-                ease: SETTLE,
-                times: [0, 0.45, 1],
-              }
-            : {
-                delay,
-                duration: step === STEP.collect ? QUICK : BASE,
-                ease: SETTLE,
-                // Written, a mark simply appears.
-                opacity: {
-                  delay,
-                  duration: step === STEP.collect ? 0.08 : QUICK,
-                },
-              }
-        }
-        width={BOX}
+  return (
+    <motion.g
+      animate={{ opacity: out ? 0.22 : 1 }}
+      className={out ? "process-sequence__row is-out" : "process-sequence__row"}
+      initial={false}
+      transition={timing(instant, rowDelay, QUICK)}
+    >
+      <motion.text
+        animate={{ opacity: found ? 1 : 0 }}
+        className="process-sequence__label"
+        initial={false}
+        transition={timing(instant, rowDelay, 0.1)}
+        x={PLOT.labelX}
+        y={y + 4}
+      >
+        {study.label}
+      </motion.text>
+      <motion.line
+        animate={{ scaleX: drawn ? 1 : 0 }}
+        className="process-sequence__interval"
+        initial={false}
+        style={{ originX: 0.5, transformBox: "fill-box" }}
+        transition={timing(
+          instant,
+          step === STEP.check ? noise(i * 1.7) * 0.8 : 0
+        )}
+        x1={toX(study.effect - study.half)}
+        x2={toX(study.effect + study.half)}
+        y1={y}
+        y2={y}
       />
-    );
-  });
+      <motion.rect
+        animate={{ opacity: found ? 1 : 0 }}
+        className="process-sequence__estimate"
+        height={study.size}
+        initial={false}
+        transition={timing(instant, rowDelay, 0.08)}
+        width={study.size}
+        x={x - study.size / 2}
+        y={y - study.size / 2}
+      />
+    </motion.g>
+  );
 }
 
-/** The screen passing down the page. */
-function Screen({ scene, step }: PartProps) {
+/** The axis, the line of no effect, and what each side favours. */
+function Frame() {
+  const zero = toX(0);
+  return (
+    <g>
+      <line
+        className="process-sequence__zero"
+        x1={zero}
+        x2={zero}
+        y1={PLOT.top - 6}
+        y2={AXIS_Y}
+      />
+      <line
+        className="process-sequence__axis"
+        x1={PLOT.left}
+        x2={PLOT.right}
+        y1={AXIS_Y}
+        y2={AXIS_Y}
+      />
+      <text className="process-sequence__caption" x={PLOT.left} y={AXIS_Y + 18}>
+        favours early
+      </text>
+      <text
+        className="process-sequence__caption"
+        textAnchor="end"
+        x={PLOT.right}
+        y={AXIS_Y + 18}
+      >
+        favours late
+      </text>
+    </g>
+  );
+}
+
+function Diamond({ instant, step }: { instant: boolean; step: number }) {
+  const pooled = step >= STEP.screen && step < STEP.clear;
+  const left = toX(POOLED.effect - POOLED.half);
+  const right = toX(POOLED.effect + POOLED.half);
+  const middle = toX(POOLED.effect);
+  const { y } = POOLED;
+  return (
+    <motion.path
+      animate={{ opacity: pooled ? 1 : 0, scaleY: pooled ? 1 : 0 }}
+      className="process-sequence__pooled"
+      d={`M${left},${y} L${middle},${y - 9} L${right},${y} L${middle},${y + 9}Z`}
+      initial={false}
+      style={{ originY: 0.5, transformBox: "fill-box" }}
+      transition={timing(instant, step === STEP.screen ? POOL_AT : 0)}
+    />
+  );
+}
+
+/** The screen passing down the plot. */
+function Screen({ step }: { step: number }) {
   const sweeping = step === STEP.screen;
-  const top = scene.firstY - 10;
-  const bottom = scene.lastY + 18;
   return (
     <motion.rect
       animate={
         sweeping
-          ? { opacity: [0, 1, 1, 0], y: [top, bottom] }
-          : { opacity: 0, y: top }
+          ? { opacity: [0, 1, 1, 0], y: [PLOT.top - 10, AXIS_Y] }
+          : { opacity: 0, y: PLOT.top - 10 }
       }
       className="process-sequence__screen"
       height={2}
       initial={false}
       transition={{ duration: sweeping ? SWEEP : 0, ease: "easeInOut" }}
-      width={SHEET.width - 40}
-      x={SHEET.x + 20}
+      width={PLOT.right - PLOT.labelX + 12}
+      x={PLOT.labelX - 6}
     />
   );
 }
 
-/**
- * The windows the text shows through: one per word group, each opening
- * from its bar's middle to the full height of its words as the bar clears.
- */
-function Windows({
-  clipId,
-  reduced,
-  scene,
-  step,
-}: PartProps & { clipId: string; reduced: boolean }) {
-  const open = step === STEP.export;
-  return (
-    <clipPath id={clipId}>
-      {scene.pieces
-        .filter((piece) => !piece.extra)
-        .map((piece) => {
-          const { line } = piece;
-          const middle = line.y + line.height / 2;
-          return (
-            <motion.rect
-              animate={
-                open
-                  ? { attrY: line.y - 2, height: line.height + 4 }
-                  : { attrY: middle, height: 0 }
-              }
-              initial={false}
-              key={piece.id}
-              transition={
-                open && !reduced
-                  ? {
-                      delay: lineAt(piece.lineIndex) + 0.08,
-                      duration: BASE,
-                      ease: SETTLE,
-                    }
-                  : // Closed again only once the page has faded out.
-                    { delay: open ? 0 : SLOW, duration: 0 }
-              }
-              width={piece.width + 2}
-              x={line.x + piece.x - 1}
-            />
-          );
-        })}
-    </clipPath>
-  );
-}
-
-/** The paper, its stack, and (through the windows) its words. */
-function Sheet({
-  clipId,
-  reduced,
-  step,
-}: Pick<PartProps, "step"> & { clipId: string; reduced: boolean }) {
+/** The page the plot settles onto, and its text round the figure. */
+function Page({ instant, step }: { instant: boolean; step: number }) {
   const shown = step === STEP.export;
-  const timed = (delay: number, duration: number) => ({
-    delay: shown && !reduced ? delay : 0,
-    duration: shown && !reduced ? duration : 0,
-    ease: SETTLE,
-  });
-  const box = {
-    height: SHEET.height + DESK + DESK_FAR,
-    width: SHEET.width + DESK + DESK_FAR,
-    x: SHEET.x - DESK,
-    y: SHEET.y - DESK,
-  };
   return (
-    <motion.g
-      animate={{ opacity: shown ? 1 : 0 }}
-      initial={false}
-      transition={{ duration: shown || reduced ? 0 : BASE }}
-    >
-      <foreignObject {...box}>
-        <div className="process-sequence__desk">
-          {UNDER.map((sheet, i) => (
-            <motion.div
-              animate={
-                shown
-                  ? { opacity: 1, rotate: sheet.rotate, x: sheet.x, y: sheet.y }
-                  : { opacity: 0, rotate: 0, x: 0, y: DEAL_DROP }
-              }
-              aria-hidden="true"
-              className="process-sequence__under"
-              initial={false}
-              key={sheet.rotate}
-              transition={timed(i * DEAL_GAP, BASE)}
-            />
-          ))}
-          {/* The page itself: paper and rules, its type held back. */}
-          <motion.div
-            animate={{ opacity: shown ? 1 : 0 }}
-            className="process-sequence__paper-sheet"
-            initial={false}
-            transition={timed(PAPER_AT, QUICK)}
-          >
-            <ProcessSheet variant="rules" />
-          </motion.div>
-        </div>
-      </foreignObject>
-      {/* The type, only where a window is open. */}
-      <foreignObject {...box} clipPath={`url(#${clipId})`}>
-        <div className="process-sequence__desk">
-          <div className="process-sequence__type">
-            <ProcessSheet variant="type" />
-          </div>
-        </div>
-      </foreignObject>
-    </motion.g>
+    <>
+      <motion.rect
+        animate={{ opacity: shown ? 1 : 0, y: shown ? 0 : 24 }}
+        className="process-sequence__page"
+        height={PAGE.height}
+        initial={false}
+        transition={timing(instant, 0, SLOW)}
+        width={PAGE.width}
+        x={PAGE.x}
+        y={PAGE.y}
+      />
+      {PAGE_LINES.map((line, k) => (
+        <motion.rect
+          animate={{ opacity: shown ? 1 : 0, scaleX: shown ? 1 : 0 }}
+          className={
+            line.accent
+              ? "process-sequence__rule process-sequence__rule--accent"
+              : "process-sequence__rule"
+          }
+          height={line.accent ? 6 : 4}
+          initial={false}
+          key={`${line.x}-${line.y}`}
+          style={{ originX: 0, transformBox: "fill-box" }}
+          transition={timing(instant, shown ? 0.7 + k * 0.07 : 0, BASE)}
+          width={line.width}
+          x={line.x}
+          y={line.y}
+        />
+      ))}
+    </>
   );
 }
 
 /** Steps on, one at a time, but not while the tab is hidden. */
-const useLoop = (held: number | null, ready: boolean) => {
+const useLoop = (held: number | null) => {
   const [playing, setPlaying] = useState(0);
-  const [cycle, setCycle] = useState(0);
   const [visible, setVisible] = useState(
     () => typeof document === "undefined" || !document.hidden
   );
@@ -324,119 +244,80 @@ const useLoop = (held: number | null, ready: boolean) => {
     return () => document.removeEventListener("visibilitychange", onChange);
   }, []);
   useEffect(() => {
-    if (held !== null || !ready || !visible) {
+    if (held !== null || !visible) {
       return;
     }
-    const timer = window.setTimeout(() => {
-      if (playing === STEP.export) {
-        setCycle((n) => n + 1);
-      }
-      setPlaying((s) => (s + 1) % PROCESS_STEPS.length);
-    }, STEP_MS[playing] ?? STEP_MS[0]);
+    const timer = window.setTimeout(
+      () => setPlaying((s) => (s + 1) % STEP_MS.length),
+      STEP_MS[playing] ?? STEP_MS[0]
+    );
     return () => window.clearTimeout(timer);
-  }, [held, playing, ready, visible]);
-  return { cycle, step: held ?? playing };
-};
-
-/** The page's lines and words, measured on a level, hidden copy. */
-const useMeasuredLines = (pageRef: RefObject<HTMLDivElement | null>) => {
-  const [lines, setLines] = useState<PageLine[] | null>(null);
-  useEffect(() => {
-    let alive = true;
-    const measure = () => {
-      const page = pageRef.current;
-      if (alive && page) {
-        setLines(measurePageLines(page, SHEET));
-      }
-    };
-    measure();
-    document.fonts?.ready.then(measure).catch(() => undefined);
-    return () => {
-      alive = false;
-    };
-  }, [pageRef]);
-  return lines;
+  }, [held, playing, visible]);
+  return held ?? playing;
 };
 
 export interface ProcessSequenceProps {
-  /**
-   * How much of the page's left edge runs out of the drawing, in drawing
-   * units (the page is 431 wide). The drawing then sits against its left
-   * edge, so a container that clips there crops the stack by this much.
-   */
-  bleed?: number;
   className?: string;
   /** Hold on one step (0–3) instead of playing the loop. */
   step?: number;
 }
 
 export function ProcessSequence({
-  bleed = 0,
   className,
   step: heldStep,
 }: ProcessSequenceProps) {
   const reduced = useReducedMotion() ?? false;
-  const pageRef = useRef<HTMLDivElement>(null);
-  const lines = useMeasuredLines(pageRef);
-  const held = heldStep ?? (reduced ? STEP.export : null);
-  const { cycle, step } = useLoop(held, Boolean(lines));
-  const clipId = `process-type-${useId().replace(/:/g, "")}`;
-
-  const scene = useMemo<Scene>(() => {
-    const measured = lines ?? [];
-    return {
-      firstY: measured[0]?.y ?? SHEET.y,
-      lastY: measured.at(-1)?.y ?? SHEET.y + SHEET.height,
-      lines: measured,
-      pieces: planPieces(measured),
-    };
-  }, [lines]);
-  const parts = { cycle, scene, step };
+  const step = useLoop(heldStep ?? (reduced ? STEP.export : null));
+  const instant = reduced || heldStep !== undefined;
+  const onPage = step === STEP.export;
+  const cleared = step === STEP.clear;
+  // The plot shrinks about its middle onto the figure's place on the page.
+  const figure = onPage
+    ? {
+        opacity: 1,
+        scale: FIGURE.scale,
+        x: FIGURE.x - PLOT_MIDDLE.x,
+        y: FIGURE.y - PLOT_MIDDLE.y,
+      }
+    : { opacity: cleared ? 0 : 1, scale: 1, x: 0, y: 0 };
 
   return (
     <figure
       className={
         className ? `process-sequence ${className}` : "process-sequence"
       }
+      data-step={STEP_NAMES[step]}
     >
       <svg
         aria-label={`How Pretext works: ${PROCESS_STEPS.join(", ").toLowerCase()}.`}
         className="process-sequence__art"
-        preserveAspectRatio={bleed ? "xMinYMid meet" : "xMidYMid meet"}
         role="img"
-        viewBox={
-          bleed
-            ? `${SHEET.x + bleed} ${SHEET.y - 6} ${VIEW.width - SHEET.x - bleed} ${ZOOMED_HEIGHT}`
-            : `0 0 ${VIEW.width} ${VIEW.height}`
-        }
+        viewBox={`0 0 ${VIEW.width} ${VIEW.height}`}
       >
-        {/* A level, hidden copy of the page, measured for its lines. */}
-        <foreignObject
-          className="process-sequence__measure"
-          height={SHEET.height}
-          width={SHEET.width}
-          x={SHEET.x}
-          y={SHEET.y}
+        <Page instant={instant} step={step} />
+        <motion.g
+          animate={figure}
+          initial={false}
+          style={{ originX: 0.5, originY: 0.5, transformBox: "fill-box" }}
+          transition={
+            cleared
+              ? timing(instant, 0, QUICK)
+              : timing(instant, onPage ? 0.15 : 0, SLOW)
+          }
         >
-          <div className="process-sequence__type" ref={pageRef}>
-            <ProcessSheet variant="type" />
-          </div>
-        </foreignObject>
-        <defs>
-          <Windows {...parts} clipId={clipId} reduced={reduced} />
-        </defs>
-        {/* The whole scene lies at one slight angle, from the start: the
-            page, its type and its pieces turn together. */}
-        <g transform={`rotate(${TILT} ${SHEET_MIDDLE.x} ${SHEET_MIDDLE.y})`}>
-          <Sheet clipId={clipId} reduced={reduced} step={step} />
-          {/* With reduced motion the page simply shows: nothing moves. */}
-          {reduced ? null : (
-            <>
-              <Pieces {...parts} />
-              <Screen {...parts} />
-            </>
-          )}
-        </g>
+          <Frame />
+          {STUDIES.map((study, i) => (
+            <StudyRow
+              i={i}
+              instant={instant}
+              key={study.label}
+              step={step}
+              study={study}
+            />
+          ))}
+          <Diamond instant={instant} step={step} />
+          {instant ? null : <Screen step={step} />}
+        </motion.g>
       </svg>
     </figure>
   );

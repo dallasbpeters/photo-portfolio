@@ -7,7 +7,7 @@
 }
 
 /* A little larger on the sign-in page than in the top bar. */
-.entry-screen__identity .brand-logo {
+.entry-screen__brand .brand-logo {
   width: auto;
   max-width: 100%;
   height: 3.25rem;
@@ -23,13 +23,17 @@
   background: var(--panel);
 }
 
-/* Narrow screens: the brand sits over the form, the same width and on the
-   same left edge. (No animation: it loads on wide screens only.) */
-.entry-screen__identity,
+/* The brand sits over the form, the same width and on the same left edge,
+   at every size. (The animation loads on wide screens only.) */
 .entry-screen__panel {
   display: grid;
-  gap: 0.75rem;
+  gap: var(--space-8);
   width: min(100%, 28rem);
+}
+
+.entry-screen__brand {
+  display: grid;
+  gap: var(--space-4);
 }
 
 /* Fields one per line, then the actions side by side, with clear room
@@ -45,12 +49,11 @@
   flex-basis: 100%;
 }
 
-/* Wide screens: two halves, as Pretext has it. Brand and the process on
-   the left, on the page colour; the form on the right, on white from edge
-   to edge. */
+/* Wide screens: two equal halves. The process on the left; the brand and the
+   form on the right, on paper from edge to edge. */
 @media (width >= 60rem) {
   .entry-screen {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 0;
     align-content: stretch;
     align-items: stretch;
@@ -59,43 +62,12 @@
     padding: 0;
   }
 
-  /* The left half is the animation's: brand at the top, the process
-     filling everything below it. */
-  /* Clips the drawing where it runs past the left half. */
-  /* The desk the pages lie on: the kit's background with most of its
-     colour taken out, so the pages, not the ground, carry the warmth. */
-  .entry-screen__identity {
-    --entry-pad: clamp(1.5rem, 3vw, 3rem);
-
-    position: relative;
-    box-sizing: border-box;
-    grid-template-rows: auto auto minmax(0, 1fr);
-    align-content: stretch;
+  /* The left half is the animation's alone, edge to edge; it brings its
+     own ground (the kit's blue, ruled as blueprint paper). */
+  .entry-screen__art {
     justify-self: stretch;
-    width: auto;
     height: 100svh;
-
-    padding: var(--entry-pad);
     overflow: hidden;
-    background: oklch(
-      from var(--color-background) calc(l - 0.012) calc(c * 0.25) h
-    );
-  }
-
-  .entry-screen__process {
-    position: relative;
-    max-width: none;
-    height: 100%;
-    margin-top: 0;
-  }
-
-  /* Runs out to the left half's edge, which crops the stack by the
-     component's bleed: a sliver of the page, the same at any size. */
-  .entry-screen__process .process-sequence__art {
-    position: absolute;
-    inset: 0 0 0 calc(-1 * var(--entry-pad));
-    width: calc(100% + var(--entry-pad));
-    height: 100%;
   }
 
   /* Paper-coloured, whatever the theme. Inside it the light theme's tokens apply, as in the top bar,

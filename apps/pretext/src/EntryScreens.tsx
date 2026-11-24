@@ -244,18 +244,21 @@ export function Login({ page, enter }: { page: string; enter: () => void }) {
   }
   return (
     <main className="entry-screen">
-      <div className="entry-screen__identity">
-        <BrandLogo />
-        <Text variant="lead">
-          Scientific writing, LLM-assisted, fully traceable.
-        </Text>
-        {wide ? (
+      {wide ? (
+        <div className="entry-screen__art">
           <Suspense fallback={null}>
-            <ProcessSequence bleed={22} className="entry-screen__process" />
+            <ProcessSequence />
           </Suspense>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
       <section aria-label="Account" className="entry-screen__panel">
+        <div className="entry-screen__brand">
+          {/* The panel is paper in both themes, so the ink is fixed dark. */}
+          <Logo className="brand-logo" tone="on-light" />
+          <Text variant="lead">
+            Scientific writing, LLM-assisted, fully traceable.
+          </Text>
+        </div>
         {panel}
       </section>
     </main>

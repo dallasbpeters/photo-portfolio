@@ -1,301 +1,114 @@
-/* The sign-in screen's animation: what Pretext does, in four steps. Pieces
-   are the kit's primary, the accent its secondary (mint). The sheet is
-   paper: white and printed in dark ink, whatever the theme. Colour changes
-   snap; only transform and opacity animate. */
+/* The sign-in screen's animation: a forest plot on blueprint paper, the
+   kit's primary blue ruled with a fine grid and a firmer one every five.
+   On the blue the plot is drawn in paper white, the pooled result in the
+   kit's secondary (mint). When it settles onto the page it is printed in
+   ink and primary. Only transform and opacity animate; colours ease. */
 .process-sequence {
+  --blue: var(--kit-primary, var(--color-primary));
+  --mint: var(--kit-mint, var(--color-mint));
   --paper: oklch(99.4% 0.003 85);
+  --ink: var(--kit-ink, var(--color-ink));
+  --line: oklch(100% 0 0 / 7%);
+  --line-firm: oklch(100% 0 0 / 14%);
+  --cell: var(--space-7);
 
+  position: relative;
   display: grid;
+  place-items: center;
   width: 100%;
+  height: 100%;
   min-height: 0;
   margin: 0;
+  background-color: var(--blue);
+  background-image:
+    linear-gradient(var(--line-firm) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-firm) 1px, transparent 1px),
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-position: center;
+  background-size:
+    calc(var(--cell) * 5) calc(var(--cell) * 5),
+    calc(var(--cell) * 5) calc(var(--cell) * 5),
+    var(--cell) var(--cell),
+    var(--cell) var(--cell);
 }
 
 .process-sequence__art {
+  position: absolute;
+  inset: var(--space-8);
   display: block;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  overflow: visible;
+  width: calc(100% - 2 * var(--space-8));
+  height: calc(100% - 2 * var(--space-8));
 }
 
-/* A piece is written in ink, a black square; as it stretches into its bar
-   it takes the kit's primary (text) or secondary (headings). The colour
-   eases with the stretch, so the two read as one change. */
-.process-sequence__piece {
-  fill: var(--color-ink);
+.process-sequence__label,
+.process-sequence__caption {
+  font-family: var(--font-label);
+  font-variant-numeric: tabular-nums;
+  fill: var(--paper);
   transition: fill 450ms ease-out;
 }
 
-.process-sequence__piece--set {
-  fill: var(--color-primary);
+.process-sequence__label {
+  font-size: 12px;
 }
 
-.process-sequence__piece--accent {
-  fill: var(--color-mint);
+.process-sequence__caption {
+  font-size: 11px;
+  opacity: 0.7;
 }
 
-.process-sequence__piece--dropped {
-  fill: var(--color-muted-ink);
+.process-sequence__estimate {
+  fill: var(--paper);
+  transition: fill 450ms ease-out;
 }
 
+.process-sequence__interval,
+.process-sequence__axis,
+.process-sequence__zero {
+  stroke: var(--paper);
+  stroke-width: 1.5;
+  transition: stroke 450ms ease-out;
+}
+
+.process-sequence__zero {
+  opacity: 0.6;
+  stroke-dasharray: 3 4;
+}
+
+.process-sequence__pooled,
 .process-sequence__screen {
-  fill: var(--color-mint);
+  fill: var(--mint);
 }
 
-/* The margin round the sheet, so its shadow isn't cut off. */
-.process-sequence__desk {
-  position: relative;
-  box-sizing: border-box;
-  width: 100%;
-  height: 100%;
-  /* DESK above and left, DESK_FAR below and right (ProcessSequence.tsx). */
-  padding: 40px 80px 80px 40px;
+/* The page and its text. */
+.process-sequence__page {
+  fill: var(--paper);
 }
 
-/* Paper lying flat on a desk, as a lamp up and to the left lights it.
-   Flat paper throws almost no shadow: a thin dark line where it meets the
-   desk and a faint, close shadow just below. What makes it read as paper
-   is the light across it, brightest by the lamp and falling off away from
-   it, and the sheets lower in the stack sitting in a little less light. */
-.process-sequence__paper-sheet,
-.process-sequence__under {
-  --ink: var(--shadow-color, 25.83% 0.0045 131.41);
-
-  background: linear-gradient(
-    160deg,
-    oklch(99.7% 0.003 85) 0%,
-    var(--paper) 45%,
-    oklch(97.6% 0.004 80) 100%
-  );
-  box-shadow:
-    0 0.5px 0.5px oklch(var(--ink) / 0.22),
-    0.5px 1.5px 2px oklch(var(--ink) / 0.07),
-    1px 4px 8px -2px oklch(var(--ink) / 0.06);
+.process-sequence__rule {
+  fill: oklch(from var(--ink) l c h / 22%);
 }
 
-.process-sequence__under {
-  background: linear-gradient(
-    160deg,
-    oklch(98.8% 0.003 85) 0%,
-    oklch(97.4% 0.004 82) 55%,
-    oklch(95.8% 0.005 80) 100%
-  );
+.process-sequence__rule--accent {
+  fill: var(--blue);
 }
 
-.process-sequence__paper-sheet {
-  position: relative;
-  width: 100%;
-  height: 100%;
+/* On the page, the plot is printed: ink and primary on paper. */
+[data-step="export"] .process-sequence__label,
+[data-step="export"] .process-sequence__caption {
+  fill: var(--ink);
 }
 
-/* The sheets under the page, in the same place: each turned by motion. */
-.process-sequence__under {
-  position: absolute;
-  inset: 40px 80px 80px 40px;
+[data-step="export"] .process-sequence__estimate {
+  fill: var(--blue);
 }
 
-/* The type layer: the same page, without paper, under the windows. */
-.process-sequence__type {
-  width: 100%;
-  height: 100%;
+[data-step="export"] .process-sequence__interval {
+  stroke: var(--blue);
 }
 
-/* The level copy measured for its lines: laid out, never seen. */
-.process-sequence__measure {
-  visibility: hidden;
-}
-
-/* --- The printed page ---------------------------------------------------- */
-
-.process-sheet {
-  --sheet-ink: oklch(21% 0.012 80);
-  --sheet-muted: oklch(45% 0.01 80);
-
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  height: 100%;
-  padding: 38px 48px 34px;
-  /* The kit's headline face (Merriweather), as the kit stylesheet sets and
-     loads it, fallbacks included. */
-  font-family: var(--font-f471fiq);
-  font-size: 10.5px;
-  font-optical-sizing: auto;
-  font-kerning: normal;
-  font-variant-ligatures: common-ligatures;
-  font-variant-numeric: oldstyle-nums proportional-nums;
-  -webkit-font-smoothing: antialiased;
-  line-height: 17px;
-  color: var(--sheet-ink);
-  text-rendering: optimizelegibility;
-}
-
-.process-sheet__running {
-  display: flex;
-  justify-content: space-between;
-  padding-bottom: 6px;
-  margin-bottom: 34px;
-  font-size: 9px;
-  font-variant-caps: all-small-caps;
-  font-variant-numeric: lining-nums tabular-nums;
-  color: var(--sheet-muted);
-  letter-spacing: 0.08em;
-  border-bottom: 0.5px solid var(--sheet-muted);
-}
-
-.process-sheet__title {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 26px;
-  letter-spacing: -0.005em;
-  text-wrap: balance;
-}
-
-.process-sheet__byline {
-  margin: 10px 0 26px;
-  font-size: 10.5px;
-  font-style: italic;
-  color: var(--sheet-muted);
-}
-
-.process-sheet__section {
-  margin: 0 0 6px;
-  font-size: 11.5px;
-  font-weight: 400;
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.07em;
-}
-
-.process-sheet__text {
-  margin: 0;
-  text-align: justify;
-  hyphens: auto;
-  text-wrap: pretty;
-  hanging-punctuation: first last;
-}
-
-.process-sheet__text + .process-sheet__text {
-  text-indent: 1.4em;
-}
-
-.process-sheet sup {
-  font-size: 0.66em;
-  font-variant-numeric: lining-nums;
-  line-height: 0;
-  vertical-align: 0.5em;
-}
-
-.process-sheet__notes {
-  padding-top: 5px;
-  margin-top: auto;
-  margin-bottom: 0;
-  font-size: 9px;
-  line-height: 12px;
-  color: var(--sheet-muted);
-  border-top: 0.5px solid var(--sheet-muted);
-}
-
-.process-sheet__table {
-  margin: 14px 0 0;
-  font-size: 10px;
-  line-height: 14px;
-}
-
-.process-sheet__table figcaption {
-  margin-bottom: 6px;
-  font-style: italic;
-}
-
-.process-sheet__label {
-  font-style: normal;
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.06em;
-}
-
-/* Booktabs: a heavy rule above and below, a light one under the header,
-   no verticals. */
-.process-sheet__table table {
-  width: 100%;
-  font-variant-numeric: lining-nums tabular-nums;
-  border-collapse: collapse;
-  border-top: 1px solid var(--sheet-ink);
-  border-bottom: 1px solid var(--sheet-ink);
-}
-
-/* Printed, not the app's tables: no fills, no borders but the rules below. */
-.process-sheet__table th,
-.process-sheet__table td {
-  padding: 3px 0;
-  font-weight: 400;
-  color: inherit;
-  text-align: right;
-  background: none;
-  border: 0;
-}
-
-.process-sheet__table thead th {
-  border-bottom: 0.5px solid var(--sheet-ink);
-}
-
-.process-sheet__table tbody th {
-  text-align: left;
-}
-
-.process-sheet__notes p {
-  margin: 0;
-}
-
-/* Figure 4.3: a column chart in the page's ink. */
-.process-sheet__figure {
-  margin: 12px 0 0;
-  font-size: 9.5px;
-  line-height: 13px;
-}
-
-.process-sheet__chart {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 10px;
-  align-items: end;
-  height: 40px;
-  padding: 0 4px;
-  border-bottom: 1px solid var(--sheet-ink);
-}
-
-.process-sheet__chart-bar {
-  display: block;
-  background: var(--sheet-ink);
-}
-
-.process-sheet__axis {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 10px;
-  padding: 3px 4px 0;
-  margin: 0 0 4px;
-  color: var(--sheet-muted);
-  text-align: center;
-}
-
-.process-sheet__figure figcaption {
-  font-style: italic;
-}
-
-/* The two layers of the page. "rules": paper and rules, type held back.
-   "type": the words, without the rules (they are on the paper below). */
-.process-sheet--rules,
-.process-sheet--rules * {
-  color: transparent;
-}
-
-.process-sheet--rules .process-sheet__chart-bar {
-  background: transparent;
-}
-
-.process-sheet--type,
-.process-sheet--type * {
-  border-color: transparent;
+[data-step="export"] .process-sequence__axis,
+[data-step="export"] .process-sequence__zero {
+  stroke: var(--ink);
 }

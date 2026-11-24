@@ -1,7 +1,12 @@
+import { DocumentIntro } from "../kit/DocumentIntro";
 import { PROCESS_STEPS, ProcessSequence } from "../kit/ProcessSequence";
 import "./FormGallery.css";
+import "./ProcessSequenceGallery.css";
 
-/** The sign-in animation, playing, and held on each of its four steps. */
+/**
+ * The sign-in animation, playing and held on each of its steps, and the
+ * longer intro that ends on the printed page, kept for a marketing page.
+ */
 export function ProcessSequenceGallery() {
   return (
     <section
@@ -13,15 +18,25 @@ export function ProcessSequenceGallery() {
       </h2>
       <ul className="form-gallery__grid">
         <li className="form-gallery__cell">
-          <ProcessSequence />
+          <div className="process-gallery__frame">
+            <ProcessSequence />
+          </div>
           <span className="form-gallery__label">playing (default)</span>
         </li>
         {PROCESS_STEPS.map((s, i) => (
           <li className="form-gallery__cell" key={s}>
-            <ProcessSequence step={i} />
+            <div className="process-gallery__frame">
+              <ProcessSequence step={i} />
+            </div>
             <span className="form-gallery__label">step={i}</span>
           </li>
         ))}
+        <li className="form-gallery__cell">
+          <DocumentIntro />
+          <span className="form-gallery__label">
+            DocumentIntro: ends on the printed page (marketing)
+          </span>
+        </li>
       </ul>
     </section>
   );

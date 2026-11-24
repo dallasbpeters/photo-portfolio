@@ -49,6 +49,7 @@
   },
   "editor.codeActionsOnSave": {
     "source.fixAll.biome": "explicit",
+    "source.action.useSortedAttributes.biome": "explicit",
     "source.organizeImports.biome": "explicit"
   },
   // Tailwind v4 puts its configuration in CSS: @theme, @custom-variant, @apply
