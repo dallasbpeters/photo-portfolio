@@ -74,6 +74,7 @@
      filling everything below it. */
   /* Clips the drawing where it runs past the left half. */
   .entry-screen__identity {
+    --entry-pad: clamp(1.5rem, 3vw, 3rem);
     position: relative;
     box-sizing: border-box;
     grid-template-rows: auto auto minmax(0, 1fr);
@@ -81,7 +82,8 @@
     justify-self: stretch;
     width: auto;
     height: 100svh;
-    padding: clamp(1.5rem, 3vw, 3rem);
+
+    padding: var(--entry-pad);
     overflow: hidden;
   }
 
@@ -94,18 +96,16 @@
     margin-top: 0;
   }
 
-  /* Larger than its space and pushed left, so the left half's edge crops
-     the stack of pages a little: it reads as a desk that goes on. */
+  /* Runs out to the left half's edge, which crops the stack by the
+     component's bleed: a sliver of the page, the same at any size. */
   .entry-screen__process .process-sequence__art {
     position: absolute;
-    top: -4%;
-    left: -34%;
-    width: 128%;
-    height: 118%;
+    inset: 0 0 0 calc(-1 * var(--entry-pad));
+    width: calc(100% + var(--entry-pad));
+    height: 100%;
   }
 
-  /* The kit's white (the field white the text area uses), whatever the
-     theme. Inside it the light theme's tokens apply, as in the top bar,
+  /* Paper-coloured, whatever the theme. Inside it the light theme's tokens apply, as in the top bar,
      so the form reads on white in dark mode too. */
   .entry-screen__panel {
     --color-background: var(--kit-background);
@@ -127,7 +127,8 @@
     height: 100svh;
     padding: 3rem;
     color-scheme: light;
-    background: oklch(100% 0 0);
+    /* The page's paper, so the form sits on the same stock. */
+    background: oklch(99.4% 0.003 85);
     border-left: 1px solid var(--kit-border);
   }
 

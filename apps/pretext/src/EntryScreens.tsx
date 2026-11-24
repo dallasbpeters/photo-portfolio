@@ -251,7 +251,7 @@ export function Login({ page, enter }: { page: string; enter: () => void }) {
         </Text>
         {wide ? (
           <Suspense fallback={null}>
-            <ProcessSequence className="entry-screen__process" />
+            <ProcessSequence bleed={22} className="entry-screen__process" />
           </Suspense>
         ) : null}
       </div>

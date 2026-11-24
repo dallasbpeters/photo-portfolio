@@ -304,12 +304,19 @@ const useLoop = (held: number | null, ready: boolean) => {
 };
 
 export interface ProcessSequenceProps {
+  /**
+   * How much of the page's left edge runs out of the drawing, in drawing
+   * units (the page is 431 wide). The drawing then sits against its left
+   * edge, so a container that clips there crops the stack by this much.
+   */
+  bleed?: number;
   className?: string;
   /** Hold on one step (0–3) instead of playing the loop. */
   step?: number;
 }
 
 export function ProcessSequence({
+  bleed = 0,
   className,
   step: heldStep,
 }: ProcessSequenceProps) {
@@ -375,9 +382,13 @@ export function ProcessSequence({
       <svg
         aria-label={`How Pretext works: ${PROCESS_STEPS.join(", ").toLowerCase()}.`}
         className="process-sequence__art"
-        preserveAspectRatio="xMidYMid meet"
+        preserveAspectRatio={bleed ? "xMinYMid meet" : "xMidYMid meet"}
         role="img"
-        viewBox={`0 0 ${VIEW.width} ${VIEW.height}`}
+        viewBox={
+          bleed
+            ? `${SHEET.x + bleed} 0 ${VIEW.width - SHEET.x - bleed} ${VIEW.height}`
+            : `0 0 ${VIEW.width} ${VIEW.height}`
+        }
       >
         {/* The page and its pieces turn together, so every piece still
             lands on its words. */}

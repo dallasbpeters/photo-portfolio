@@ -53,23 +53,34 @@
   padding: 40px 80px 80px 40px;
 }
 
-/* A sheet lying on a desk under one soft light, up and to the left: a
-   dark, tight contact shadow at the edge, then each layer further, softer,
-   fainter and a little more down and to the right, as real light falls
-   off. Drawn in the kit's shadow colour. No border: paper has none. */
+/* Paper lying flat on a desk, as a lamp up and to the left lights it.
+   Flat paper throws almost no shadow: a thin dark line where it meets the
+   desk and a faint, close shadow just below. What makes it read as paper
+   is the light across it, brightest by the lamp and falling off away from
+   it, and the sheets lower in the stack sitting in a little less light. */
 .process-sequence__paper-sheet,
 .process-sequence__under {
   --ink: var(--shadow-color, 25.83% 0.0045 131.41);
 
-  background: var(--paper);
+  background: linear-gradient(
+    160deg,
+    oklch(99.7% 0.003 85) 0%,
+    var(--paper) 45%,
+    oklch(97.6% 0.004 80) 100%
+  );
   box-shadow:
-    0 0.5px 0.75px oklch(var(--ink) / 0.12),
-    0.25px 1px 2px -0.5px oklch(var(--ink) / 0.1),
-    0.75px 3px 5px -1px oklch(var(--ink) / 0.08),
-    1.5px 7px 11px -2px oklch(var(--ink) / 0.065),
-    3px 14px 22px -4px oklch(var(--ink) / 0.05),
-    6px 28px 42px -8px oklch(var(--ink) / 0.04),
-    10px 48px 72px -14px oklch(var(--ink) / 0.03);
+    0 0.5px 0.5px oklch(var(--ink) / 0.22),
+    0.5px 1.5px 2px oklch(var(--ink) / 0.07),
+    1px 4px 8px -2px oklch(var(--ink) / 0.06);
+}
+
+.process-sequence__under {
+  background: linear-gradient(
+    160deg,
+    oklch(98.8% 0.003 85) 0%,
+    oklch(97.4% 0.004 82) 55%,
+    oklch(95.8% 0.005 80) 100%
+  );
 }
 
 .process-sequence__paper-sheet {
