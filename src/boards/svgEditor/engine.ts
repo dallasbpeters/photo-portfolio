@@ -11,6 +11,7 @@ import {
   MASK_SOURCE_PREFIX,
   masksToGroups,
 } from "./svgMasks";
+import { tidySvg, titleOf } from "./svgTidy";
 
 /**
  * The SVG editor's document: one SVG held in a paper.js scope, with the
@@ -186,6 +187,8 @@ export class SvgEditorEngine {
   frame: paper.Rectangle;
   private originalWidth: string | null;
   private originalHeight: string | null;
+  /** The file's <title>, written back on save so it keeps its name. */
+  private readonly title: string | null;
   private readonly past: string[] = [];
   private future: string[] = [];
   private readonly listeners = new Set<() => void>();
@@ -202,6 +205,7 @@ export class SvgEditorEngine {
     ).documentElement;
     this.originalWidth = root.getAttribute("width");
     this.originalHeight = root.getAttribute("height");
+    this.title = titleOf(root);
     const imported = this.scope.project.importSVG(
       inOwnUnits(masksToGroups(imagesToLinks(svg)), this.frame),
       {
@@ -1058,6 +1062,7 @@ export class SvgEditorEngine {
         typeof text.data.fontRef === "string" ? text.data.fontRef : null
       )
     );
+    tidySvg(element, this.title);
     return groupsToMasks(new XMLSerializer().serializeToString(element));
   }
 }

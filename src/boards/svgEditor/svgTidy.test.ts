@@ -1,0 +1,38 @@
+import { describe, expect, it } from "vitest";
+import { tidySvg, titleOf } from "./svgTidy";
+
+const parse = (svg: string) =>
+  new DOMParser().parseFromString(svg, "image/svg+xml")
+    .documentElement as unknown as SVGSVGElement;
+
+describe("tidySvg", () => {
+  it("takes out values SVG does not accept, and keeps the paint", () => {
+    const root = parse(
+      `<svg xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="none" stroke-width="none" font-size="none" stroke-dasharray="" style="mix-blend-mode: normal"><path d="M0 0H1" fill="#020402" stroke="none" stroke-width="1.6" stroke-linejoin="round"/><path d="M0 0H1" fill="#00ab8b" stroke="#00ab8b" stroke-width="0.79"/></g></svg>`
+    );
+    tidySvg(root, null);
+    const group = root.querySelector("g");
+    expect(group?.getAttribute("fill")).toBe("none");
+    expect(group?.getAttribute("stroke")).toBe("none");
+    expect(group?.hasAttribute("stroke-width")).toBe(false);
+    expect(group?.hasAttribute("font-size")).toBe(false);
+    expect(group?.hasAttribute("stroke-dasharray")).toBe(false);
+    expect(group?.hasAttribute("style")).toBe(false);
+    const [plain, stroked] = root.querySelectorAll("path");
+    expect(plain?.getAttribute("fill")).toBe("#020402");
+    expect(plain?.hasAttribute("stroke-width")).toBe(false);
+    expect(plain?.hasAttribute("stroke-linejoin")).toBe(false);
+    expect(stroked?.getAttribute("stroke-width")).toBe("0.79");
+  });
+
+  it("writes the file's title back", () => {
+    const source = parse(
+      `<svg xmlns="http://www.w3.org/2000/svg"><title>Pretex[t]</title></svg>`
+    );
+    const root = parse(`<svg xmlns="http://www.w3.org/2000/svg"><g/></svg>`);
+    tidySvg(root, titleOf(source));
+    expect(root.firstElementChild?.tagName).toBe("title");
+    expect(root.firstElementChild?.textContent).toBe("Pretex[t]");
+    expect(root.getAttribute("role")).toBe("img");
+  });
+});
