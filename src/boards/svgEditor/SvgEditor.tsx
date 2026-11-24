@@ -25,7 +25,7 @@ import Undo02Icon from "@hugeicons-pro/core-stroke-sharp/Undo02Icon";
 type ToolName = "select" | "direct" | "pen" | "rect" | "ellipse" | "text";
 
 interface ToolItem {
-  icon?: typeof AlignSelectionIcon;
+  icon: typeof AlignSelectionIcon; // <-- Uses the exact IconSvgObject type from your Pro icons
   key: string;
   label: string;
   name: ToolName;
@@ -437,7 +437,7 @@ export function SvgEditor({
               title={t.title}
               variant={tool === t.name ? "selected" : "ghost"}
             >
-              <HugeiconsIcon icon={AlignSelectionIcon} size={14} />
+              <HugeiconsIcon icon={t.icon} size={14} />
             </Button>
           ))}
           <span className="svg-editor__divider" />
