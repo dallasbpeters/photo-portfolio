@@ -4,9 +4,18 @@
  * hyphenated text, an indented second paragraph, a footnote under a short
  * rule. Generic text: the sign-in page is public.
  */
-export function ProcessSheet() {
+export function ProcessSheet({
+  variant,
+}: {
+  /**
+   * The page in two layers, laid out the same: "rules" is the paper's lines
+   * with the type held back; "type" is the words alone, shown through the
+   * animation's windows.
+   */
+  variant: "rules" | "type";
+}) {
   return (
-    <div className="process-sheet" lang="en-GB">
+    <div className={`process-sheet process-sheet--${variant}`} lang="en-GB">
       <header className="process-sheet__running">
         <span>Chapter 4 · Results</span>
         <span>47</span>

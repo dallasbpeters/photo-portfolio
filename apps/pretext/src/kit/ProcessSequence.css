@@ -31,14 +31,6 @@
   fill: var(--color-mint);
 }
 
-.process-sequence__check {
-  fill: none;
-  stroke: var(--color-mint);
-  stroke-width: 2.25;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 .process-sequence__screen {
   fill: var(--color-mint);
 }
@@ -95,9 +87,15 @@
   inset: 40px 80px 80px 40px;
 }
 
-/* Covers a line of the page's text until its pieces fade into it. */
-.process-sequence__strip {
-  fill: var(--paper);
+/* The type layer: the same page, without paper, under the windows. */
+.process-sequence__type {
+  width: 100%;
+  height: 100%;
+}
+
+/* The level copy measured for its lines: laid out, never seen. */
+.process-sequence__measure {
+  visibility: hidden;
 }
 
 /* --- The printed page ---------------------------------------------------- */
@@ -239,4 +237,16 @@
 
 .process-sheet__notes p {
   margin: 0;
+}
+
+/* The two layers of the page. "rules": paper and rules, type held back.
+   "type": the words, without the rules (they are on the paper below). */
+.process-sheet--rules,
+.process-sheet--rules * {
+  color: transparent;
+}
+
+.process-sheet--type,
+.process-sheet--type * {
+  border-color: transparent;
 }
