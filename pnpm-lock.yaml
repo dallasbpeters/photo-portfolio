@@ -206,6 +206,9 @@ importers:
       '@hugeicons-pro/core-solid-standard':
         specifier: ^4.4.0
         version: 4.4.0
+      '@hugeicons-pro/core-stroke-sharp':
+        specifier: ^4.4.0
+        version: 4.4.0
       '@hugeicons-pro/core-stroke-standard':
         specifier: ^4.3.4
         version: 4.3.4
@@ -1840,6 +1843,9 @@ packages:
 
   '@hugeicons-pro/core-solid-standard@4.4.0':
     resolution: {integrity: sha512-NsMQqZJMRNc7ozr4SbmAkQqFMqijRZ414GhQzpMmbPI81JsBWBvUPqRBWo/eJra1G8b3RoDPGwHe/WHaEVImow==}
+
+  '@hugeicons-pro/core-stroke-sharp@4.4.0':
+    resolution: {integrity: sha512-6EjN/Xl9XFo97KzH/8aG5mrC8lQf8HpCKEA+cGC/jz6SQfVH6SumQtAItqg5ANf17dPe/4M/l1cmO8fQqTDaVw==}
 
   '@hugeicons-pro/core-stroke-standard@4.3.4':
     resolution: {integrity: sha512-DW01XxnfGhMF/5Fcs/aIMU6/u4yoPFrI9zhskgyXDG/FbtBiy9py+p6v8fKNZgVWbNsV7B+EccY5/uGBDfVkdA==}
@@ -9283,6 +9289,8 @@ snapshots:
       zod: 4.6.7
 
   '@hugeicons-pro/core-solid-standard@4.4.0': {}
+
+  '@hugeicons-pro/core-stroke-sharp@4.4.0': {}
 
   '@hugeicons-pro/core-stroke-standard@4.3.4': {}
 

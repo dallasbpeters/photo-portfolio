@@ -22,6 +22,7 @@
   --button-icon-size: 17px;
   --button-focus-ring-color: var(--color-primary);
   --button-focus-ring-width: 2px;
+  --button-scale: 1.005;
 
   box-sizing: border-box;
   display: inline-flex;
@@ -49,13 +50,21 @@
     background-color 150ms ease-out,
     color 150ms ease-out,
     border-color 150ms ease-out,
-    box-shadow 150ms ease-out;
+    box-shadow 150ms ease-out,
+    scale 150ms ease-out;
 }
 
 .button:hover:not(:disabled) {
   color: var(--button-hover-color, var(--button-color));
   background-color: var(--button-hover-background, var(--button-background));
   box-shadow: var(--button-hover-shadow, var(--button-shadow));
+  transform: scale(var(--button-scale));
+}
+.button:active:not(:disabled) {
+  color: var(--button-hover-color, var(--button-color));
+  background-color: var(--button-hover-background, var(--button-background));
+  box-shadow: var(--button-hover-shadow, var(--button-shadow));
+  transform: scale(0.995);
 }
 
 @media (prefers-reduced-motion: reduce) {

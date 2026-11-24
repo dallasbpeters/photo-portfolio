@@ -146,7 +146,7 @@
   padding: 0;
   overflow: hidden;
   -webkit-line-clamp: 3;
-  font: inherit;
+  line-height: 1.5;
   color: inherit;
   text-align: start;
   cursor: pointer;
@@ -159,9 +159,8 @@
   text-underline-offset: 0.2em;
 }
 .finding-summary__title[aria-current] {
-  text-decoration: underline;
-  text-decoration-color: var(--color-primary);
-  text-underline-offset: 0.2em;
+  color: var(--color-primary);
+  text-decoration: none;
 }
 .finding-summary__search {
   color: var(--color-muted-ink);

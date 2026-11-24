@@ -9,7 +9,7 @@
   --color-background: oklch(97.9827% 0.00452 78.298);
   --color-muted: oklch(30.6143% 0.012658 140.468);
   --color-ink: oklch(10.0082% 0.01201 144.613);
-  --color-field: oklch(95.5567% 0.005749 84.566);
+  --color-field: oklch(99.5567% 0.005749 84.566);
   --color-info: oklch(63.0873% 0.140618 244.907);
   --color-mint: oklch(66.1062% 0.126201 173.617);
   --color-error: oklch(46.096% 0.185013 19.602);
@@ -24,7 +24,7 @@
   --kit-background: oklch(97.9827% 0.00452 78.298);
   --kit-muted: oklch(30.6143% 0.012658 140.468);
   --kit-ink: oklch(10.0082% 0.01201 144.613);
-  --kit-field: oklch(95.5567% 0.005749 84.566);
+  --kit-field: oklch(99.5567% 0.005749 84.566);
   --kit-info: oklch(63.0873% 0.140618 244.907);
   --kit-mint: oklch(66.1062% 0.126201 173.617);
   --kit-error: oklch(46.096% 0.185013 19.602);
@@ -108,7 +108,7 @@
   --button-shadow: 0 0 0 3px color-mix(in oklch, oklch(0% 0 0) 7%, transparent);
   --button-icon-color: var(--color-ink);
   --button-icon-size: 17px;
-  --button-hover-background: oklch(94.3089% 0 0);
+  --button-hover-background: oklch(97.9827% 0.00452 78.298);
   --button-focus-icon-color: var(--color-ink);
   --button-focus-ring-color: var(--color-muted);
   --button-focus-ring-width: 2px;
@@ -1100,7 +1100,7 @@
   --select-border-right-width: 1px;
   --select-border-bottom-width: 1px;
   --select-shadow: 0 0 0 0 color-mix(in oklch, oklch(0% 0 0) 10%, transparent);
-  --select-hover-background: var(--color-surface);
+  --select-hover-background: var(--color-field);
   --select-hover-border-color: var(--color-primary);
   --select-focus-border-color: var(--color-primary);
   --select-focus-ring-color: var(--color-primary);

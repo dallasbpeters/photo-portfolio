@@ -7,31 +7,74 @@ import { type Paint, SvgEditorEngine } from "./engine";
 import { SvgEditorLayers } from "./SvgEditorLayers";
 import { SvgEditorPanel } from "./SvgEditorPanel";
 import { embedTextFonts } from "./svgFonts";
-import { createTools, type ToolName, textAt, togglePointAt } from "./tools";
+import { createTools, textAt, togglePointAt } from "./tools";
 import "./SvgEditor.css";
+import { HugeiconsIcon } from "@hugeicons/react";
+import {
+  AlignSelectionIcon,
+  EaseCurveControlPointsIcon,
+  OvalIcon,
+  PenTool01Icon,
+  SquareIcon,
+  TextFontIcon,
+} from "@hugeicons-pro/core-stroke-sharp";
+import FitToScreenIcon from "@hugeicons-pro/core-stroke-sharp/FitToScreenIcon";
+import Redo02Icon from "@hugeicons-pro/core-stroke-sharp/Redo02Icon";
+import Undo02Icon from "@hugeicons-pro/core-stroke-sharp/Undo02Icon";
 
-/**
- * An SVG, edited full screen.
- *
- * The tools across the top, the layers of the group being worked in on the
- * left, the drawing in the middle on its artboard, its paint and the
- * actions on the right. Save writes the file back onto the item through the
- * same path the Colours panel uses (io/svgEditEvents.ts), so a node keeps
- * the edit as a new version.
- */
+type ToolName = "select" | "direct" | "pen" | "rect" | "ellipse" | "text";
 
-const TOOLS: { key: string; label: string; name: ToolName; title: string }[] = [
-  { key: "v", label: "Select", name: "select", title: "Select and move (V)" },
+interface ToolItem {
+  icon?: typeof AlignSelectionIcon;
+  key: string;
+  label: string;
+  name: ToolName;
+  title: string;
+}
+
+const TOOLS: ToolItem[] = [
   {
+    icon: AlignSelectionIcon,
+    key: "v",
+    label: "Select",
+    name: "select",
+    title: "Select and move (V)",
+  },
+  {
+    icon: EaseCurveControlPointsIcon,
     key: "a",
     label: "Points",
     name: "direct",
     title: "Edit points and curves (A)",
   },
-  { key: "p", label: "Pen", name: "pen", title: "Draw Bézier paths (P)" },
-  { key: "r", label: "Rect", name: "rect", title: "Rectangle (R)" },
-  { key: "e", label: "Ellipse", name: "ellipse", title: "Ellipse (E)" },
-  { key: "t", label: "Text", name: "text", title: "Text: click to type (T)" },
+  {
+    icon: PenTool01Icon,
+    key: "p",
+    label: "Pen",
+    name: "pen",
+    title: "Draw Bézier paths (P)",
+  },
+  {
+    icon: SquareIcon,
+    key: "r",
+    label: "Rect",
+    name: "rect",
+    title: "Rectangle (R)",
+  },
+  {
+    icon: OvalIcon,
+    key: "e",
+    label: "Ellipse",
+    name: "ellipse",
+    title: "Ellipse (E)",
+  },
+  {
+    icon: TextFontIcon,
+    key: "t",
+    label: "Text",
+    name: "text",
+    title: "Text: click to type (T)",
+  },
 ];
 
 const ZOOM_STEP = 1.1;
@@ -380,7 +423,11 @@ export function SvgEditor({
   return (
     <div className="svg-editor">
       <header className="svg-editor__bar">
-        <div aria-label="Tools" className="svg-editor__tools" role="toolbar">
+        <div
+          aria-label="Tools"
+          className="board-panel board-panel--top-right board-header"
+          role="toolbar"
+        >
           {TOOLS.map((t) => (
             <Button
               aria-pressed={tool === t.name}
@@ -390,6 +437,7 @@ export function SvgEditor({
               title={t.title}
               variant={tool === t.name ? "selected" : "ghost"}
             >
+              <HugeiconsIcon icon={AlignSelectionIcon} size={14} />
               {t.label}
             </Button>
           ))}
@@ -401,7 +449,7 @@ export function SvgEditor({
             title="Undo (⌘Z)"
             variant="ghost"
           >
-            Undo
+            <HugeiconsIcon icon={Undo02Icon} size={14} />
           </Button>
           <Button
             disabled={!history.redo}
@@ -410,7 +458,7 @@ export function SvgEditor({
             title="Redo (⇧⌘Z)"
             variant="ghost"
           >
-            Redo
+            <HugeiconsIcon icon={Redo02Icon} size={14} />
           </Button>
           <span className="svg-editor__divider" />
           <Button
@@ -419,7 +467,7 @@ export function SvgEditor({
             title="Fit the drawing to the window"
             variant="ghost"
           >
-            Fit
+            <HugeiconsIcon icon={FitToScreenIcon} size={14} />
           </Button>
           <span className="svg-editor__zoom">{Math.round(zoom * 100)}%</span>
         </div>
