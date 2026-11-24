@@ -245,8 +245,8 @@
   --button-primary-diasabled-background: #2a50c00f;
   --button-primary-diasabled-color: var(--kit-l6h2ze, #2c312b);
   --button-primary-diasabled-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --button-primary-diasabled-font-size: 13px;
-  --button-primary-diasabled-font-weight: 500;
+  --button-primary-diasabled-font-size: 14px;
+  --button-primary-diasabled-font-weight: 600;
   --button-primary-diasabled-line-height: 1;
   --button-primary-diasabled-padding: 12px 16px;
   --button-primary-diasabled-radius: 8px;
@@ -350,7 +350,7 @@
   --button-ghost-dark-background: #ffffff00;
   --button-ghost-dark-color: #ffffff;
   --button-ghost-dark-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --button-ghost-dark-font-size: 13px;
+  --button-ghost-dark-font-size: 14px;
   --button-ghost-dark-font-weight: 600;
   --button-ghost-dark-line-height: 1.25;
   --button-ghost-dark-padding: 12px 16px;
@@ -454,7 +454,7 @@
   --button-no-border-background: transparent;
   --button-no-border-color: var(--kit-hnp52d, #08009d);
   --button-no-border-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --button-no-border-font-size: 13px;
+  --button-no-border-font-size: 14px;
   --button-no-border-font-weight: 600;
   --button-no-border-line-height: 1;
   --button-no-border-padding: 0px 0px;
@@ -505,7 +505,7 @@
   --button-no-border-danger-background: transparent;
   --button-no-border-danger-color: var(--kit-1cvj5cy, #a7002a);
   --button-no-border-danger-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --button-no-border-danger-font-size: 13px;
+  --button-no-border-danger-font-size: 14px;
   --button-no-border-danger-font-weight: 600;
   --button-no-border-danger-line-height: 1.25;
   --button-no-border-danger-padding: 12px 16px;
@@ -556,7 +556,7 @@
   --button-danger-background: var(--kit-1cvj5cy, #a7002a);
   --button-danger-color: var(--kit-xoaop8, #faf8f5);
   --button-danger-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --button-danger-font-size: 13px;
+  --button-danger-font-size: 14px;
   --button-danger-font-weight: 600;
   --button-danger-line-height: 1.25;
   --button-danger-padding: 8px 12px;
@@ -607,7 +607,7 @@
   --button-no-border-text-background: transparent;
   --button-no-border-text-color: var(--kit-18u0jwu, #020402);
   --button-no-border-text-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --button-no-border-text-font-size: 13px;
+  --button-no-border-text-font-size: 14px;
   --button-no-border-text-font-weight: 600;
   --button-no-border-text-line-height: 1.25;
   --button-no-border-text-padding: 12px 12px;
@@ -658,8 +658,8 @@
   --button-positive-background: var(--kit-uv4dhm, #006733);
   --button-positive-color: var(--kit-xoaop8, #faf8f5);
   --button-positive-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --button-positive-font-size: 13px;
-  --button-positive-font-weight: 500;
+  --button-positive-font-size: 14px;
+  --button-positive-font-weight: 600;
   --button-positive-line-height: 1;
   --button-positive-padding: 8px 12px;
   --button-positive-radius: 8px;
@@ -703,7 +703,7 @@
   outline: var(--button-positive-focus-ring-width, 2px) solid var(--button-positive-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
-.button-positive { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
+.button-positive { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
 .button-positive__icon { flex: none; color: var(--button-positive-icon-color, currentColor); }
 }
 .bk-pretext {
@@ -2381,8 +2381,8 @@
   --card-sign-in-to-pretext__footer-2-background: transparent;
   --card-sign-in-to-pretext__footer-2-color: var(--kit-hnp52d, #08009d);
   --card-sign-in-to-pretext__footer-2-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --card-sign-in-to-pretext__footer-2-font-size: 13px;
-  --card-sign-in-to-pretext__footer-2-font-weight: 500;
+  --card-sign-in-to-pretext__footer-2-font-size: 14px;
+  --card-sign-in-to-pretext__footer-2-font-weight: 600;
   --card-sign-in-to-pretext__footer-2-line-height: 1.25;
   --card-sign-in-to-pretext__footer-2-padding: 0px 0px;
   --card-sign-in-to-pretext__footer-2-radius: 0px;
@@ -3129,7 +3129,7 @@
 .table-primary tbody > tr:nth-child(2) > td:nth-child(3) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: #03006414; border: 1px solid transparent; border-radius: 4px; color: var(--kit-hnp52d, #08009d); font-size: 11px; font-weight: 600; line-height: 1.25; padding-block: 2px; padding-inline: 6px; }
 .table-primary td:nth-child(4) { --table-primary-tint: var(--kit-hnp52d, #08009d); }
 .table-primary td:nth-child(4) .table-primary__item-label svg { width: 17px; height: 17px; color: var(--kit-hnp52d, #08009d); }
-.table-primary td:nth-child(4) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: transparent; border: none; border-radius: 0px; color: var(--kit-hnp52d, #08009d); font-size: 13px; font-weight: 600; line-height: 1; padding-block: 0px; padding-inline: 0px; }
+.table-primary td:nth-child(4) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: transparent; border: none; border-radius: 0px; color: var(--kit-hnp52d, #08009d); font-size: 14px; font-weight: 600; line-height: 1; padding-block: 0px; padding-inline: 0px; }
 .table-primary > tbody > tr:last-child > td { border-block-end: 0 !important; }
 }
 .bk-pretext {
@@ -4465,8 +4465,8 @@
   --link-background: transparent;
   --link-color: var(--kit-hnp52d, #08009d);
   --link-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --link-font-size: 13px;
-  --link-font-weight: 500;
+  --link-font-size: 14px;
+  --link-font-weight: 600;
   --link-line-height: 1.25;
   --link-padding: 0px 0px;
   --link-radius: 0px;
@@ -4516,7 +4516,7 @@
   --link-on-dark-background: transparent;
   --link-on-dark-color: var(--kit-xoaop8, #faf8f5);
   --link-on-dark-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --link-on-dark-font-size: 13px;
+  --link-on-dark-font-size: 14px;
   --link-on-dark-font-weight: 600;
   --link-on-dark-line-height: 1.25;
   --link-on-dark-padding: 0px 0px;
@@ -4695,7 +4695,7 @@
   --navbar-primary__body-1-background: transparent;
   --navbar-primary__body-1-color: var(--kit-xoaop8, #faf8f5);
   --navbar-primary__body-1-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --navbar-primary__body-1-font-size: 13px;
+  --navbar-primary__body-1-font-size: 14px;
   --navbar-primary__body-1-font-weight: 600;
   --navbar-primary__body-1-line-height: 1.25;
   --navbar-primary__body-1-padding: 0px 0px;
@@ -4744,7 +4744,7 @@
   --navbar-primary__body-2-background: transparent;
   --navbar-primary__body-2-color: var(--kit-xoaop8, #faf8f5);
   --navbar-primary__body-2-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --navbar-primary__body-2-font-size: 13px;
+  --navbar-primary__body-2-font-size: 14px;
   --navbar-primary__body-2-font-weight: 600;
   --navbar-primary__body-2-line-height: 1.25;
   --navbar-primary__body-2-padding: 0px 0px;
@@ -4793,7 +4793,7 @@
   --navbar-primary__body-3-background: transparent;
   --navbar-primary__body-3-color: var(--kit-xoaop8, #faf8f5);
   --navbar-primary__body-3-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --navbar-primary__body-3-font-size: 13px;
+  --navbar-primary__body-3-font-size: 14px;
   --navbar-primary__body-3-font-weight: 600;
   --navbar-primary__body-3-line-height: 1.25;
   --navbar-primary__body-3-padding: 0px 0px;
@@ -4842,7 +4842,7 @@
   --navbar-primary__footer-1-background: #ffffff00;
   --navbar-primary__footer-1-color: #ffffff;
   --navbar-primary__footer-1-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --navbar-primary__footer-1-font-size: 13px;
+  --navbar-primary__footer-1-font-size: 14px;
   --navbar-primary__footer-1-font-weight: 600;
   --navbar-primary__footer-1-line-height: 1.25;
   --navbar-primary__footer-1-padding: 12px 16px;
@@ -4887,13 +4887,13 @@
   outline: var(--navbar-primary__footer-1-focus-ring-width, 2px) solid var(--navbar-primary__footer-1-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
-.navbar-primary__footer-1 { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
+.navbar-primary__footer-1 { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
 .navbar-primary__footer-1__icon { flex: none; color: var(--navbar-primary__footer-1-icon-color, currentColor); }
 .navbar-primary__footer-2 {
   --navbar-primary__footer-2-background: transparent;
   --navbar-primary__footer-2-color: var(--kit-xoaop8, #faf8f5);
   --navbar-primary__footer-2-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --navbar-primary__footer-2-font-size: 13px;
+  --navbar-primary__footer-2-font-size: 14px;
   --navbar-primary__footer-2-font-weight: 600;
   --navbar-primary__footer-2-line-height: 1.25;
   --navbar-primary__footer-2-padding: 0px 0px;
@@ -5898,8 +5898,8 @@
   --button-primary-diasabled-background: #2a50c00f;
   --button-primary-diasabled-color: var(--kit-l6h2ze, #2c312b);
   --button-primary-diasabled-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --button-primary-diasabled-font-size: 13px;
-  --button-primary-diasabled-font-weight: 500;
+  --button-primary-diasabled-font-size: 14px;
+  --button-primary-diasabled-font-weight: 600;
   --button-primary-diasabled-line-height: 1;
   --button-primary-diasabled-padding: 12px 16px;
   --button-primary-diasabled-radius: 8px;
@@ -6003,7 +6003,7 @@
   --button-ghost-dark-background: #ffffff00;
   --button-ghost-dark-color: #ffffff;
   --button-ghost-dark-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --button-ghost-dark-font-size: 13px;
+  --button-ghost-dark-font-size: 14px;
   --button-ghost-dark-font-weight: 600;
   --button-ghost-dark-line-height: 1.25;
   --button-ghost-dark-padding: 12px 16px;
@@ -6107,7 +6107,7 @@
   --button-no-border-background: transparent;
   --button-no-border-color: var(--kit-hnp52d, #08009d);
   --button-no-border-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --button-no-border-font-size: 13px;
+  --button-no-border-font-size: 14px;
   --button-no-border-font-weight: 600;
   --button-no-border-line-height: 1;
   --button-no-border-padding: 0px 0px;
@@ -6158,7 +6158,7 @@
   --button-no-border-danger-background: transparent;
   --button-no-border-danger-color: var(--kit-1cvj5cy, #a7002a);
   --button-no-border-danger-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --button-no-border-danger-font-size: 13px;
+  --button-no-border-danger-font-size: 14px;
   --button-no-border-danger-font-weight: 600;
   --button-no-border-danger-line-height: 1.25;
   --button-no-border-danger-padding: 12px 16px;
@@ -6209,7 +6209,7 @@
   --button-danger-background: var(--kit-1cvj5cy, #a7002a);
   --button-danger-color: var(--kit-xoaop8, #faf8f5);
   --button-danger-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --button-danger-font-size: 13px;
+  --button-danger-font-size: 14px;
   --button-danger-font-weight: 600;
   --button-danger-line-height: 1.25;
   --button-danger-padding: 8px 12px;
@@ -6260,7 +6260,7 @@
   --button-no-border-text-background: transparent;
   --button-no-border-text-color: var(--kit-18u0jwu, #020402);
   --button-no-border-text-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --button-no-border-text-font-size: 13px;
+  --button-no-border-text-font-size: 14px;
   --button-no-border-text-font-weight: 600;
   --button-no-border-text-line-height: 1.25;
   --button-no-border-text-padding: 12px 12px;
@@ -6311,8 +6311,8 @@
   --button-positive-background: var(--kit-uv4dhm, #006733);
   --button-positive-color: var(--kit-xoaop8, #faf8f5);
   --button-positive-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --button-positive-font-size: 13px;
-  --button-positive-font-weight: 500;
+  --button-positive-font-size: 14px;
+  --button-positive-font-weight: 600;
   --button-positive-line-height: 1;
   --button-positive-padding: 8px 12px;
   --button-positive-radius: 8px;
@@ -6356,7 +6356,7 @@
   outline: var(--button-positive-focus-ring-width, 2px) solid var(--button-positive-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
-.button-positive { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
+.button-positive { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
 .button-positive__icon { flex: none; color: var(--button-positive-icon-color, currentColor); }
 }
 .bk-viaskai {
@@ -8034,8 +8034,8 @@
   --card-sign-in-to-pretext__footer-2-background: transparent;
   --card-sign-in-to-pretext__footer-2-color: var(--kit-hnp52d, #08009d);
   --card-sign-in-to-pretext__footer-2-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --card-sign-in-to-pretext__footer-2-font-size: 13px;
-  --card-sign-in-to-pretext__footer-2-font-weight: 500;
+  --card-sign-in-to-pretext__footer-2-font-size: 14px;
+  --card-sign-in-to-pretext__footer-2-font-weight: 600;
   --card-sign-in-to-pretext__footer-2-line-height: 1.25;
   --card-sign-in-to-pretext__footer-2-padding: 0px 0px;
   --card-sign-in-to-pretext__footer-2-radius: 0px;
@@ -8782,7 +8782,7 @@
 .table-primary tbody > tr:nth-child(2) > td:nth-child(3) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: #03006414; border: 1px solid transparent; border-radius: 4px; color: var(--kit-hnp52d, #08009d); font-size: 11px; font-weight: 600; line-height: 1.25; padding-block: 2px; padding-inline: 6px; }
 .table-primary td:nth-child(4) { --table-primary-tint: var(--kit-hnp52d, #08009d); }
 .table-primary td:nth-child(4) .table-primary__item-label svg { width: 17px; height: 17px; color: var(--kit-hnp52d, #08009d); }
-.table-primary td:nth-child(4) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: transparent; border: none; border-radius: 0px; color: var(--kit-hnp52d, #08009d); font-size: 13px; font-weight: 600; line-height: 1; padding-block: 0px; padding-inline: 0px; }
+.table-primary td:nth-child(4) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: transparent; border: none; border-radius: 0px; color: var(--kit-hnp52d, #08009d); font-size: 14px; font-weight: 600; line-height: 1; padding-block: 0px; padding-inline: 0px; }
 .table-primary > tbody > tr:last-child > td { border-block-end: 0 !important; }
 }
 .bk-viaskai {
@@ -10118,8 +10118,8 @@
   --link-background: transparent;
   --link-color: var(--kit-hnp52d, #08009d);
   --link-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --link-font-size: 13px;
-  --link-font-weight: 500;
+  --link-font-size: 14px;
+  --link-font-weight: 600;
   --link-line-height: 1.25;
   --link-padding: 0px 0px;
   --link-radius: 0px;
@@ -10169,7 +10169,7 @@
   --link-on-dark-background: transparent;
   --link-on-dark-color: var(--kit-xoaop8, #faf8f5);
   --link-on-dark-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --link-on-dark-font-size: 13px;
+  --link-on-dark-font-size: 14px;
   --link-on-dark-font-weight: 600;
   --link-on-dark-line-height: 1.25;
   --link-on-dark-padding: 0px 0px;
@@ -10348,7 +10348,7 @@
   --navbar-primary__body-1-background: transparent;
   --navbar-primary__body-1-color: var(--kit-xoaop8, #faf8f5);
   --navbar-primary__body-1-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --navbar-primary__body-1-font-size: 13px;
+  --navbar-primary__body-1-font-size: 14px;
   --navbar-primary__body-1-font-weight: 600;
   --navbar-primary__body-1-line-height: 1.25;
   --navbar-primary__body-1-padding: 0px 0px;
@@ -10397,7 +10397,7 @@
   --navbar-primary__body-2-background: transparent;
   --navbar-primary__body-2-color: var(--kit-xoaop8, #faf8f5);
   --navbar-primary__body-2-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --navbar-primary__body-2-font-size: 13px;
+  --navbar-primary__body-2-font-size: 14px;
   --navbar-primary__body-2-font-weight: 600;
   --navbar-primary__body-2-line-height: 1.25;
   --navbar-primary__body-2-padding: 0px 0px;
@@ -10446,7 +10446,7 @@
   --navbar-primary__body-3-background: transparent;
   --navbar-primary__body-3-color: var(--kit-xoaop8, #faf8f5);
   --navbar-primary__body-3-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --navbar-primary__body-3-font-size: 13px;
+  --navbar-primary__body-3-font-size: 14px;
   --navbar-primary__body-3-font-weight: 600;
   --navbar-primary__body-3-line-height: 1.25;
   --navbar-primary__body-3-padding: 0px 0px;
@@ -10495,7 +10495,7 @@
   --navbar-primary__footer-1-background: #ffffff00;
   --navbar-primary__footer-1-color: #ffffff;
   --navbar-primary__footer-1-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --navbar-primary__footer-1-font-size: 13px;
+  --navbar-primary__footer-1-font-size: 14px;
   --navbar-primary__footer-1-font-weight: 600;
   --navbar-primary__footer-1-line-height: 1.25;
   --navbar-primary__footer-1-padding: 12px 16px;
@@ -10540,13 +10540,13 @@
   outline: var(--navbar-primary__footer-1-focus-ring-width, 2px) solid var(--navbar-primary__footer-1-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
-.navbar-primary__footer-1 { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
+.navbar-primary__footer-1 { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
 .navbar-primary__footer-1__icon { flex: none; color: var(--navbar-primary__footer-1-icon-color, currentColor); }
 .navbar-primary__footer-2 {
   --navbar-primary__footer-2-background: transparent;
   --navbar-primary__footer-2-color: var(--kit-xoaop8, #faf8f5);
   --navbar-primary__footer-2-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
-  --navbar-primary__footer-2-font-size: 13px;
+  --navbar-primary__footer-2-font-size: 14px;
   --navbar-primary__footer-2-font-weight: 600;
   --navbar-primary__footer-2-line-height: 1.25;
   --navbar-primary__footer-2-padding: 0px 0px;
