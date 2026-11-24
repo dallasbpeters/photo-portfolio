@@ -53,16 +53,35 @@ const base64Of = (bytes: Uint8Array): string => {
   return btoa(text);
 };
 
-/** The picture as an SVG at the frame's real size (its export width). */
+const XML_SPECIAL = /[&<>"]/g;
+const XML_ENTITY: Record<string, string> = {
+  '"': "&quot;",
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+};
+const xmlText = (text: string): string =>
+  text.replace(XML_SPECIAL, (c) => XML_ENTITY[c] ?? c);
+
+/**
+ * The picture as an SVG at the frame's real size (its export width). The
+ * frame's title is the file's <title>: the name a design tool shows for it
+ * and a screen reader reads.
+ */
 export const svgOfPng = (
   png: Uint8Array,
   width: number,
-  height: number
+  height: number,
+  title?: string | null
 ): string => {
   const w = Math.round(width);
   const h = Math.round(height);
   const data = `data:image/png;base64,${base64Of(png)}`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><image width="${w}" height="${h}" preserveAspectRatio="none" href="${data}" xlink:href="${data}"/></svg>`;
+  const name = title?.trim();
+  const named = name
+    ? ` role="img" aria-labelledby="title"><title id="title">${xmlText(name)}</title`
+    : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"${named}><image width="${w}" height="${h}" preserveAspectRatio="none" href="${data}" xlink:href="${data}"/></svg>`;
 };
 
 /**
@@ -93,7 +112,8 @@ export const frameFiles = async (
             svgOfPng(
               png,
               exportWidthFor(frame),
-              (exportWidthFor(frame) * frame.height) / frame.width
+              (exportWidthFor(frame) * frame.height) / frame.width,
+              frame.body
             )
           ),
           name: `svg/${name}.svg`,

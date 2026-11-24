@@ -35,4 +35,14 @@ describe("tidySvg", () => {
     expect(root.firstElementChild?.textContent).toBe("Pretex[t]");
     expect(root.getAttribute("role")).toBe("img");
   });
+
+  it("replaces an old title with the new name", () => {
+    const root = parse(
+      `<svg xmlns="http://www.w3.org/2000/svg"><title>Old</title><g/></svg>`
+    );
+    tidySvg(root, "Pretext on dark");
+    const titles = root.querySelectorAll("title");
+    expect(titles).toHaveLength(1);
+    expect(titles[0]?.textContent).toBe("Pretext on dark");
+  });
 });

@@ -87,6 +87,31 @@ export function SvgEditorDocument({ engine }: { engine: SvgEditorEngine }) {
   return (
     <>
       <section className="svg-editor-panel__section">
+        <label className="svg-editor-panel__field">
+          <span>Name</span>
+          <input
+            className="svg-editor-panel__number"
+            // Set when the field is left or Enter is pressed, like the
+            // artboard's fields, so each key isn't its own change.
+            defaultValue={engine.title}
+            key={engine.title}
+            onBlur={(e) => {
+              if (e.target.value.trim() !== engine.title) {
+                engine.setTitle(e.target.value);
+              }
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                (e.target as HTMLInputElement).blur();
+              }
+            }}
+            placeholder="Saved as the file's title"
+            type="text"
+          />
+        </label>
+      </section>
+
+      <section className="svg-editor-panel__section">
         <p className="svg-editor-panel__heading">Artboard (viewBox)</p>
         <div className="svg-editor-panel__grid">
           <FrameField

@@ -54,12 +54,15 @@ const tidyElement = (element: Element) => {
   }
 };
 
-/** Cleans an exported SVG in place, and names it when it had a title. */
+/** Cleans an exported SVG in place, and names it with `title`. */
 export const tidySvg = (root: SVGSVGElement, title: string | null) => {
   for (const element of [root, ...root.querySelectorAll("*")]) {
     tidyElement(element);
   }
-  if (title && !root.querySelector(":scope > title")) {
+  for (const old of root.querySelectorAll(":scope > title")) {
+    old.remove();
+  }
+  if (title) {
     const node = root.ownerDocument.createElementNS(
       "http://www.w3.org/2000/svg",
       "title"
@@ -67,6 +70,8 @@ export const tidySvg = (root: SVGSVGElement, title: string | null) => {
     node.textContent = title;
     root.prepend(node);
     root.setAttribute("role", "img");
+  } else {
+    root.removeAttribute("role");
   }
 };
 

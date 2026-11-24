@@ -211,8 +211,8 @@ export class SvgEditorEngine {
   frame: paper.Rectangle;
   private originalWidth: string | null;
   private originalHeight: string | null;
-  /** The file's <title>, written back on save so it keeps its name. */
-  private readonly title: string | null;
+  /** The file's name, written back as its <title>. */
+  private name: string | null;
   private readonly past: string[] = [];
   private future: string[] = [];
   private readonly listeners = new Set<() => void>();
@@ -229,7 +229,7 @@ export class SvgEditorEngine {
     ).documentElement;
     this.originalWidth = root.getAttribute("width");
     this.originalHeight = root.getAttribute("height");
-    this.title = titleOf(root);
+    this.name = titleOf(root);
     const imported = this.scope.project.importSVG(
       inOwnUnits(masksToGroups(imagesToLinks(svg)), this.frame),
       {
@@ -518,6 +518,16 @@ export class SvgEditorEngine {
    */
   get root(): paper.Item {
     return this.inside.at(-1) ?? this.documentRoot;
+  }
+
+  /** The file's name: its <title>, what a design tool and a screen reader call it. */
+  get title(): string {
+    return this.name ?? "";
+  }
+
+  setTitle(title: string) {
+    this.name = title.trim() || null;
+    this.notify();
   }
 
   /** The groups entered, outermost first, for a breadcrumb. */
@@ -1089,7 +1099,7 @@ export class SvgEditorEngine {
         typeof text.data.fontRef === "string" ? text.data.fontRef : null
       )
     );
-    tidySvg(element, this.title);
+    tidySvg(element, this.name);
     return groupsToMasks(new XMLSerializer().serializeToString(element));
   }
 }

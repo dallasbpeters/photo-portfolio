@@ -48,4 +48,11 @@ describe("svgOfPng", () => {
     expect(svg).toContain('viewBox="0 0 1080 1350"');
     expect(svg).toContain("data:image/png;base64,AQID");
   });
+
+  it("names the file with the frame's title", () => {
+    const svg = svgOfPng(new Uint8Array([1]), 10, 10, "Logo & mark");
+    const root = new DOMParser().parseFromString(svg, "image/svg+xml");
+    expect(root.querySelector("parsererror")).toBeNull();
+    expect(root.querySelector("title")?.textContent).toBe("Logo & mark");
+  });
 });
