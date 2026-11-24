@@ -51,6 +51,9 @@ describe("Convert to outlines", () => {
     // paper.js writes a shared fill on the group around the shape.
     expect(path?.closest("[fill]")?.getAttribute("fill")).toBe("#ff0000");
     const [shape] = e.selectedTop;
+    // A group named after the words, one shape per letter.
+    expect(shape.name).toBe("Hi");
+    expect(shape.children).toHaveLength(2);
     // Starts at the text's x, sits on its baseline.
     expect(shape.bounds.left).toBeGreaterThan(18);
     expect(shape.bounds.left).toBeLessThan(30);

@@ -94,12 +94,14 @@ const lineStart = (text: paper.PointText, width: number): number => {
 };
 
 /**
- * One text as a compound path in its place, painted as it was. Returns the
- * family it couldn't find instead, when it couldn't.
+ * One text as shapes in its place, painted as it was: a group named after
+ * the words, holding one compound path per letter, so each letter can be
+ * picked and changed on its own (holes, like the inside of an o, stay
+ * holes). Returns the family it couldn't find instead, when it couldn't.
  */
 export const textToPath = async (
   text: paper.PointText
-): Promise<paper.CompoundPath | string> => {
+): Promise<paper.Group | string> => {
   const family = String(text.fontFamily ?? "");
   // The picker's own ref when the font was chosen here; else a guess from
   // the family name, for text that came in with the file.
@@ -114,21 +116,34 @@ export const textToPath = async (
   }
   const size = Number(text.fontSize) || 12;
   const leading = Number(text.leading) || size * 1.2;
-  const data = text.content
-    .split("\n")
-    .map((line, i) => {
-      const width = font.getAdvanceWidth(line, size);
-      return font
-        .getPath(line, lineStart(text, width), i * leading, size)
-        .toPathData(3);
-    })
-    .join(" ");
-  const shape = new paper.CompoundPath({ insert: false, pathData: data });
-  shape.fillColor = text.fillColor;
-  shape.strokeColor = text.strokeColor;
-  shape.strokeWidth = text.strokeWidth;
-  shape.opacity = text.opacity;
+  const letters: paper.CompoundPath[] = [];
+  text.content.split("\n").forEach((line, i) => {
+    const width = font.getAdvanceWidth(line, size);
+    // One path per glyph, kerning applied, laid out as the line is.
+    const glyphs = font.getPaths(
+      line,
+      lineStart(text, width),
+      i * leading,
+      size
+    );
+    for (const glyph of glyphs) {
+      const data = glyph.toPathData(3);
+      // A space has no outline to draw.
+      if (data) {
+        letters.push(new paper.CompoundPath({ insert: false, pathData: data }));
+      }
+    }
+  });
+  const word = new paper.Group({
+    children: letters,
+    insert: false,
+    name: text.content.replace(SPACES, " ").trim().slice(0, 40),
+  });
+  word.fillColor = text.fillColor;
+  word.strokeColor = text.strokeColor;
+  word.strokeWidth = text.strokeWidth;
+  word.opacity = text.opacity;
   // The text's own place, turn and scale.
-  shape.transform(text.matrix);
-  return shape;
+  word.transform(text.matrix);
+  return word;
 };
