@@ -22,9 +22,9 @@ export const SHEET = { height: 610, width: 431, x: 185, y: 15 } as const;
 export const BOX = 14;
 const BOX_GAP = 4;
 /** A drafted row's height. */
-const BAR_HEIGHT = 8;
+const BAR_HEIGHT = 5;
 /** A piece on the page, as a share of its line's height. */
-const BAR_SHARE_OF_LINE = 0.42;
+const BAR_SHARE_OF_LINE = 0.28;
 /** How much wider than tall the stack is. */
 const STACK_ASPECT = 1.6;
 /** Roughly how long a piece is, in drawing units, before it is split. */

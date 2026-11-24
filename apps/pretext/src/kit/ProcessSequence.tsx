@@ -39,7 +39,7 @@ export const PROCESS_STEPS = [
 ] as const;
 
 /** How long each step holds; the page holds longest, to be read. */
-const STEP_MS = [3200, 4000, 3200, 7600] as const;
+const STEP_MS = [3200, 3800, 2400, 7600] as const;
 const EASE = [0.22, 1, 0.36, 1] as const;
 const DURATION = 0.9;
 /** Every piece's move starts within this long of the first. */
@@ -48,11 +48,16 @@ const SPREAD = 1.4;
 const ROW_STAGGER = 0.03;
 /** How far the margin round the sheet reaches: room for its shadow. */
 const DESK = 40;
+/** More room below and right, where the light throws the shadow. */
+const DESK_FAR = 80;
 
 /** When a piece leaves, collecting and assembling: in reading order. */
 const arrivalAt = (order: number, count: number) => (order / count) * SPREAD;
+/** The sheet's outline draws in, then the paper fills it. */
+const OUTLINE = 0.55;
+const PAPER_AT = 0.35;
 /** When line `k` of the page wipes in, and its pieces fade into it. */
-const lineAt = (k: number) => 0.9 + k * 0.11;
+const lineAt = (k: number) => 0.7 + k * 0.1;
 
 interface Scene {
   /** Each row's last piece, so its check follows it. */
@@ -185,42 +190,75 @@ function Sheet({
   const wiped = shown || reduced;
   return (
     <motion.g
-      animate={{ opacity: shown ? 1 : 0, y: shown ? 0 : 24 }}
+      animate={{ opacity: shown ? 1 : 0 }}
       initial={false}
-      transition={{ duration: reduced ? 0 : DURATION, ease: EASE }}
+      transition={{ duration: shown || reduced ? 0 : DURATION / 2 }}
     >
+      {/* The page is drawn in: its edge first, round the sheet, then the
+          paper fills it. */}
+      <motion.rect
+        animate={{ pathLength: shown ? 1 : 0 }}
+        className="process-sequence__outline"
+        height={SHEET.height}
+        initial={false}
+        transition={{
+          duration: shown && !reduced ? OUTLINE : 0,
+          ease: "easeInOut",
+        }}
+        width={SHEET.width}
+        x={SHEET.x}
+        y={SHEET.y}
+      />
       <foreignObject
-        height={SHEET.height + DESK * 2}
-        width={SHEET.width + DESK * 2}
+        height={SHEET.height + DESK + DESK_FAR}
+        width={SHEET.width + DESK + DESK_FAR}
         x={SHEET.x - DESK}
         y={SHEET.y - DESK}
       >
-        <div className="process-sequence__desk">
+        <motion.div
+          animate={{ opacity: shown ? 1 : 0 }}
+          className="process-sequence__desk"
+          initial={false}
+          transition={{
+            delay: shown && !reduced ? PAPER_AT : 0,
+            duration: shown && !reduced ? 0.4 : 0,
+          }}
+        >
           <div className="process-sequence__paper-sheet" ref={pageRef}>
             <ProcessSheet />
           </div>
-        </div>
+        </motion.div>
       </foreignObject>
-      {lines.map((line, k) => (
-        <motion.rect
-          animate={{ scaleX: wiped ? 0 : 1 }}
-          className="process-sequence__strip"
-          height={line.height + 2}
-          initial={false}
-          key={line.id}
-          style={{ originX: 1, originY: 0.5, transformBox: "fill-box" }}
-          transition={{
-            // Back in place only once the sheet has faded out, so the text
-            // doesn't vanish while the page is still showing.
-            delay: shown ? lineAt(k) + 0.15 : DURATION,
-            duration: shown ? 0.45 : 0,
-            ease: "easeInOut",
-          }}
-          width={line.width + 4}
-          x={line.x - 2}
-          y={line.y - 1}
-        />
-      ))}
+      {/* The strips arrive with the paper, not before it. */}
+      <motion.g
+        animate={{ opacity: shown ? 1 : 0 }}
+        initial={false}
+        transition={{
+          delay: shown && !reduced ? PAPER_AT : 0,
+          duration: shown && !reduced ? 0.4 : 0,
+        }}
+      >
+        {lines.map((line, k) => (
+          <motion.rect
+            animate={{ scaleX: wiped ? 0 : 1 }}
+            className="process-sequence__strip"
+            height={line.height + 2}
+            initial={false}
+            key={line.id}
+            style={{ originX: 1, originY: 0.5, transformBox: "fill-box" }}
+            transition={{
+              // Back in place only once the sheet has faded out, so the text
+              // doesn't vanish while the page is still showing.
+              delay: shown ? lineAt(k) + 0.15 : DURATION,
+              duration: shown ? 0.45 : 0,
+              ease: "easeInOut",
+            }}
+            width={line.width + 4}
+            x={line.x - 2}
+            y={line.y - 1}
+          />
+        ))}
+      </motion.g>
     </motion.g>
   );
 }
