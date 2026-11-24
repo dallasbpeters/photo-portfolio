@@ -62,8 +62,11 @@
   /* The left half is the animation's: brand at the top, the process
      filling everything below it. */
   /* Clips the drawing where it runs past the left half. */
+  /* The desk the pages lie on: the kit's background with most of its
+     colour taken out, so the pages, not the ground, carry the warmth. */
   .entry-screen__identity {
     --entry-pad: clamp(1.5rem, 3vw, 3rem);
+
     position: relative;
     box-sizing: border-box;
     grid-template-rows: auto auto minmax(0, 1fr);
@@ -74,6 +77,9 @@
 
     padding: var(--entry-pad);
     overflow: hidden;
+    background: oklch(
+      from var(--color-background) calc(l - 0.012) calc(c * 0.25) h
+    );
   }
 
   .entry-screen__process {

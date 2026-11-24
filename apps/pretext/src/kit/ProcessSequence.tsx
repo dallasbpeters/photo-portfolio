@@ -16,7 +16,6 @@ import {
   SHEET,
   SHEET_MIDDLE,
   STEP,
-  stackColumns,
   startOf,
   targetAt,
   VIEW,
@@ -45,7 +44,7 @@ export const PROCESS_STEPS = [
 ] as const;
 
 /** How long each step holds; the page holds longest, to be read. */
-const STEP_MS = [2600, 3000, 2200, 6800] as const;
+const STEP_MS = [2900, 2400, 2200, 6800] as const;
 /** One easing for everything that settles: fast, then slowing into place. */
 const SETTLE = [0.22, 1, 0.36, 1] as const;
 /** Three speeds, no more. */
@@ -54,6 +53,10 @@ const BASE = 0.6;
 const SLOW = 0.9;
 /** How far the whole scene is turned: a printout lying on a desk. */
 const TILT = -1.6;
+/** How long writing the page out takes, square after square. */
+const BUILD = 1.8;
+/** How long the squares take, together, to stretch into their bars. */
+const STRETCH = 0.9;
 /** How long the screen takes to pass down the page. */
 const SWEEP = 1.4;
 /** How far the margin round the sheet reaches: room for its shadow. */
@@ -90,8 +93,11 @@ interface PartProps {
 }
 
 const toneOf = (piece: PiecePlan, step: number) => {
-  if (step === STEP.collect || (piece.extra && step >= STEP.screen)) {
+  if (step === STEP.collect) {
     return "process-sequence__piece";
+  }
+  if (piece.extra && step >= STEP.screen) {
+    return "process-sequence__piece process-sequence__piece--dropped";
   }
   return piece.line.accent
     ? "process-sequence__piece process-sequence__piece--accent"
@@ -102,14 +108,11 @@ const toneOf = (piece: PiecePlan, step: number) => {
 const delayOf = (piece: PiecePlan, scene: Scene, step: number) => {
   const count = scene.pieces.length;
   if (step === STEP.collect) {
-    // Row by row, like a grid filling in.
-    const columns = stackColumns(count);
-    return (
-      Math.floor(piece.order / columns) * 0.07 + (piece.order % columns) * 0.015
-    );
+    // The page written out, piece after piece, in reading order.
+    return (piece.order / count) * BUILD;
   }
   if (step === STEP.assemble) {
-    return (piece.order / count) * 1.0;
+    return (piece.order / count) * STRETCH;
   }
   if (step === STEP.screen && piece.extra) {
     // As the screen passes its line.
@@ -120,9 +123,8 @@ const delayOf = (piece: PiecePlan, scene: Scene, step: number) => {
 };
 
 function Pieces({ cycle, scene, step }: PartProps) {
-  const count = scene.pieces.length;
   return scene.pieces.map((piece) => {
-    const target = targetAt(piece, count, step);
+    const target = targetAt(piece, step);
     const becoming = step === STEP.export && !piece.extra;
     const delay = delayOf(piece, scene, step);
     const typeHeight = piece.line.height;
@@ -140,8 +142,8 @@ function Pieces({ cycle, scene, step }: PartProps) {
         }
         className={toneOf(piece, step)}
         height={BOX}
-        initial={{ ...startOf(piece, count) }}
-        // Remounted each loop, so the boxes drop into the stack again.
+        initial={{ ...startOf(piece) }}
+        // Remounted each loop, so the page is written out again.
         key={`${piece.id}-${cycle}`}
         // Motion sets the origin itself on SVG (a CSS transform-origin is
         // overwritten). From the left middle, a bar's left edge and middle
@@ -157,7 +159,7 @@ function Pieces({ cycle, scene, step }: PartProps) {
               }
             : {
                 delay,
-                duration: step === STEP.assemble ? SLOW : BASE,
+                duration: step === STEP.collect ? QUICK : BASE,
                 ease: SETTLE,
                 opacity: { delay, duration: QUICK },
               }

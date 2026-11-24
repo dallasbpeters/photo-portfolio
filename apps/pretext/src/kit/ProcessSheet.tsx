@@ -1,9 +1,20 @@
 /**
  * The printed page the sign-in animation ends on: a chapter page set as it
  * would be printed. Old-style figures, real small caps, justified and
- * hyphenated text, an indented second paragraph, a footnote under a short
- * rule. Generic text: the sign-in page is public.
+ * hyphenated text, an indented second paragraph, a table, a bar chart, and
+ * a footnote under a short rule. Generic text: the sign-in page is public.
  */
+
+/** Days to walking independently, by day of first mobilisation. */
+const CHART = [
+  { day: "1", days: 10 },
+  { day: "2", days: 11 },
+  { day: "3", days: 13 },
+  { day: "4", days: 16 },
+  { day: "5", days: 18 },
+  { day: "6", days: 21 },
+] as const;
+const CHART_MAX = 21;
 export function ProcessSheet({
   variant,
 }: {
@@ -71,6 +82,26 @@ export function ProcessSheet({
             </tr>
           </tbody>
         </table>
+      </figure>
+      <figure className="process-sheet__figure">
+        <div aria-hidden="true" className="process-sheet__chart">
+          {CHART.map((bar) => (
+            <span
+              className="process-sheet__chart-bar"
+              key={bar.day}
+              style={{ height: `${(bar.days / CHART_MAX) * 100}%` }}
+            />
+          ))}
+        </div>
+        <p aria-hidden="true" className="process-sheet__axis">
+          {CHART.map((bar) => (
+            <span key={bar.day}>Day {bar.day}</span>
+          ))}
+        </p>
+        <figcaption>
+          <span className="process-sheet__label">Figure 4.3</span> Days to
+          walking, by day of first mobilisation
+        </figcaption>
       </figure>
       <footer className="process-sheet__notes">
         <p>

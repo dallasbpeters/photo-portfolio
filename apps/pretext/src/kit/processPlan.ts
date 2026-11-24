@@ -5,10 +5,12 @@ import type { PageLine } from "./processLines";
  * once from the measured page. Pure geometry, no React: the component only
  * hands these targets to motion.
  *
- * A piece is one square, BOX on a side. In the stack it is a box; then it
- * stretches into a bar lying exactly over real words of a line of the page,
- * where it stays until it becomes those words. A few extra pieces overhang
- * the ends of lines: the screen drops them.
+ * A piece is one square, BOX on a side. The page is built from the start:
+ * each square appears at its own place, at the start of the words it will
+ * be, in reading order; then it stretches into a bar lying exactly over
+ * those words (or a chart's bar, its full height), where it stays until it
+ * becomes them. A few extra pieces overhang the ends of lines: the screen
+ * drops them.
  */
 
 /** The steps, in order. */
@@ -24,13 +26,12 @@ export const SHEET_MIDDLE = {
   y: SHEET.y + SHEET.height / 2,
 } as const;
 
-/** The side of a box in the stack, and of every piece's square. */
-export const BOX = 22;
-const BOX_GAP = 5;
+/** The side of every piece's square: a mark the size of a capital. */
+export const BOX = 9;
+/** How far a square slides in from as it appears. */
+const ARRIVE = 14;
 /** A bar's height while it is a draft of its line, as a share of the line. */
 const BAR_SHARE_OF_LINE = 0.32;
-/** How much wider than tall the stack is. */
-const STACK_ASPECT = 1.4;
 /** Roughly how long a piece is, in drawing units, before it is split. */
 const PIECE_LENGTH = 85;
 const MAX_PIECES_PER_ROW = 4;
@@ -114,24 +115,6 @@ export const planPieces = (lines: PageLine[]): PiecePlan[] => {
   });
 };
 
-/** The stack's columns for `count` boxes. */
-export const stackColumns = (count: number) =>
-  Math.ceil(Math.sqrt(count * STACK_ASPECT));
-
-/** Box `i` of `count` in the stack: one grid, centred on the page. */
-const stackSpot = (i: number, count: number) => {
-  const columns = stackColumns(count);
-  const rows = Math.ceil(count / columns);
-  const step = BOX + BOX_GAP;
-  return {
-    x: SHEET_MIDDLE.x - (columns * step - BOX_GAP) / 2 + (i % columns) * step,
-    y:
-      SHEET_MIDDLE.y -
-      (rows * step - BOX_GAP) / 2 +
-      Math.floor(i / columns) * step,
-  };
-};
-
 /** The square's top for a bar of `height` centred on `middle`. */
 const squareTop = (middle: number) => middle - BOX / 2;
 
@@ -144,28 +127,30 @@ export const onLine = (piece: PiecePlan, height: number): Target => ({
   y: squareTop(piece.line.y + piece.line.height / 2),
 });
 
-/** A draft bar's height on a line. */
+/** A draft bar's height on a line; a chart's bar stands its full height. */
 export const barHeight = (line: PageLine) =>
-  Math.max(3, line.height * BAR_SHARE_OF_LINE);
+  line.kind === "chart"
+    ? line.height
+    : Math.max(3, line.height * BAR_SHARE_OF_LINE);
 
-/** Where a box waits before it drops into the stack: just above its place. */
-export const startOf = (piece: PiecePlan, count: number): Target => {
-  const spot = stackSpot(piece.order, count);
-  return { opacity: 0, scaleX: 1, scaleY: 1, x: spot.x, y: spot.y - 14 };
+/** A piece as a square at the start of its words. */
+const atPlace = (piece: PiecePlan): Target => ({
+  opacity: 1,
+  scaleX: 1,
+  scaleY: 1,
+  x: piece.line.x + piece.x,
+  y: squareTop(piece.line.y + piece.line.height / 2),
+});
+
+/** Where a square comes from: a little before its place, unseen. */
+export const startOf = (piece: PiecePlan): Target => {
+  const place = atPlace(piece);
+  return { ...place, opacity: 0, x: place.x - ARRIVE };
 };
 
-export const targetAt = (
-  piece: PiecePlan,
-  count: number,
-  step: number
-): Target => {
+export const targetAt = (piece: PiecePlan, step: number): Target => {
   if (step === STEP.collect) {
-    return {
-      opacity: 1,
-      scaleX: 1,
-      scaleY: 1,
-      ...stackSpot(piece.order, count),
-    };
+    return atPlace(piece);
   }
   const bar = onLine(piece, barHeight(piece.line));
   if (piece.extra && step >= STEP.screen) {

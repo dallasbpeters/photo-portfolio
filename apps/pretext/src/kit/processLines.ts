@@ -17,6 +17,8 @@ export interface PageLine {
   accent: boolean;
   height: number;
   id: string;
+  /** A line of text, or one bar of a chart (built bottom up, full height). */
+  kind: "text" | "chart";
   width: number;
   /** The line's words, left to right. */
   words: PageWord[];
@@ -91,6 +93,9 @@ const groupIntoLines = (boxes: Box[]): Box[][] => {
   return lines;
 };
 
+const readAt = (line: Omit<PageLine, "id">) =>
+  line.kind === "chart" ? line.y + line.height : line.y;
+
 export const measurePageLines = (
   page: HTMLElement,
   /** Where the page sits in the drawing, and how wide it is there. */
@@ -98,6 +103,19 @@ export const measurePageLines = (
 ): PageLine[] => {
   const pageBox = page.getBoundingClientRect();
   const found: Omit<PageLine, "id">[] = [];
+  // Each bar of a chart is a piece of its own, its full height.
+  for (const bar of page.querySelectorAll(".process-sheet__chart-bar")) {
+    const box = toDrawing(pageBox, origin, bar.getBoundingClientRect());
+    found.push({
+      accent: false,
+      height: box.bottom - box.top,
+      kind: "chart",
+      width: box.right - box.left,
+      words: [{ width: box.right - box.left, x: box.left }],
+      x: box.left,
+      y: box.top,
+    });
+  }
   for (const element of page.querySelectorAll(SET)) {
     // A paragraph inside a table row or the running head is already counted.
     if (element.parentElement?.closest(SET)) {
@@ -118,6 +136,7 @@ export const measurePageLines = (
       found.push({
         accent,
         height: bottom - top,
+        kind: "text",
         width: right - left,
         words,
         x: left,
@@ -125,8 +144,12 @@ export const measurePageLines = (
       });
     }
   }
-  return found
-    .filter((line) => line.width > 2 && line.height > 2)
-    .sort((a, b) => a.y - b.y || a.x - b.x)
-    .map((line, i) => ({ ...line, id: `line-${i}` }));
+  return (
+    found
+      .filter((line) => line.width > 2 && line.height > 2)
+      // Reading order. A chart's bars stand on one baseline: ordered by it,
+      // they are read left to right, not tallest first.
+      .sort((a, b) => readAt(a) - readAt(b) || a.x - b.x)
+      .map((line, i) => ({ ...line, id: `line-${i}` }))
+  );
 };

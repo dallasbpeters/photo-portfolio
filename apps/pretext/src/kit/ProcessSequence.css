@@ -19,8 +19,12 @@
   overflow: visible;
 }
 
+/* A piece is written in ink, a black square; as it stretches into its bar
+   it takes the kit's primary (text) or secondary (headings). The colour
+   eases with the stretch, so the two read as one change. */
 .process-sequence__piece {
-  fill: var(--color-muted-ink);
+  fill: var(--color-ink);
+  transition: fill 450ms ease-out;
 }
 
 .process-sequence__piece--set {
@@ -29,6 +33,10 @@
 
 .process-sequence__piece--accent {
   fill: var(--color-mint);
+}
+
+.process-sequence__piece--dropped {
+  fill: var(--color-muted-ink);
 }
 
 .process-sequence__screen {
@@ -183,6 +191,7 @@
 .process-sheet__notes {
   padding-top: 5px;
   margin-top: auto;
+  margin-bottom: 0;
   font-size: 9px;
   line-height: 12px;
   color: var(--sheet-muted);
@@ -190,7 +199,7 @@
 }
 
 .process-sheet__table {
-  margin: 20px 0 0;
+  margin: 14px 0 0;
   font-size: 10px;
   line-height: 14px;
 }
@@ -239,11 +248,51 @@
   margin: 0;
 }
 
+/* Figure 4.3: a column chart in the page's ink. */
+.process-sheet__figure {
+  margin: 12px 0 0;
+  font-size: 9.5px;
+  line-height: 13px;
+}
+
+.process-sheet__chart {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  align-items: end;
+  height: 40px;
+  padding: 0 4px;
+  border-bottom: 1px solid var(--sheet-ink);
+}
+
+.process-sheet__chart-bar {
+  display: block;
+  background: var(--sheet-ink);
+}
+
+.process-sheet__axis {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  padding: 3px 4px 0;
+  margin: 0 0 4px;
+  color: var(--sheet-muted);
+  text-align: center;
+}
+
+.process-sheet__figure figcaption {
+  font-style: italic;
+}
+
 /* The two layers of the page. "rules": paper and rules, type held back.
    "type": the words, without the rules (they are on the paper below). */
 .process-sheet--rules,
 .process-sheet--rules * {
   color: transparent;
+}
+
+.process-sheet--rules .process-sheet__chart-bar {
+  background: transparent;
 }
 
 .process-sheet--type,
