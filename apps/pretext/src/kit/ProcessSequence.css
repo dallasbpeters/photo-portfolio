@@ -1,9 +1,10 @@
-/* The sign-in screen's animation: what Pretext does, in four steps. */
+/* The sign-in screen's animation: what Pretext does, in four steps. Blue
+   is the kit's primary; the accent is its secondary, mint. */
 .process-sequence {
   display: grid;
-  gap: 1.25rem;
+  gap: 1.5rem;
   width: 100%;
-  max-width: 40rem;
+  max-width: 48rem;
   margin: 0;
 }
 
@@ -14,52 +15,81 @@
   overflow: visible;
 }
 
-.process-sequence__piece {
-  opacity: 0.6;
+.process-sequence__box {
+  fill: var(--color-field);
+  stroke: var(--color-border);
+  stroke-width: 1;
+}
+
+.process-sequence__box-mark {
+  opacity: 0.55;
   fill: var(--color-muted-ink);
 }
 
-.process-sequence__thread {
+.process-sequence__thread,
+.process-sequence__flow {
   fill: none;
   stroke: var(--color-primary);
-  stroke-opacity: 0.45;
+}
+
+.process-sequence__thread {
+  stroke-opacity: 0.25;
   stroke-width: 1.25;
 }
 
-.process-sequence__thread--warm {
-  stroke: var(--color-warning);
+.process-sequence__flow {
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 6 8;
 }
 
-.process-sequence__line {
+.process-sequence__thread--accent {
+  stroke: var(--color-mint);
+}
+
+.process-sequence__word {
   fill: var(--color-primary);
 }
 
-.process-sequence__line--warm {
-  fill: var(--color-warning);
+.process-sequence__word--accent {
+  fill: var(--color-mint);
 }
 
-.process-sequence__line--dropped {
+.process-sequence__word--dropped {
   fill: var(--color-muted-ink);
 }
 
 .process-sequence__check {
   fill: none;
-  stroke: var(--color-green);
+  stroke: var(--color-mint);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .process-sequence__screen {
-  fill: var(--color-warning);
+  fill: var(--color-mint);
 }
 
 .process-sequence__page {
-  fill: var(--color-surface);
+  fill: var(--color-field);
   stroke: var(--color-border);
 }
 
 .process-sequence__heading {
+  fill: var(--color-ink);
+}
+
+.process-sequence__tag {
+  fill: var(--color-mint);
+}
+
+.process-sequence__tag-text {
+  font-family: var(--font-label);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-anchor: middle;
   fill: var(--color-ink);
 }
 
@@ -71,7 +101,7 @@
 .process-sequence__steps {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1rem;
+  gap: 0.375rem 1.25rem;
   padding: 0;
   margin: 0;
   list-style: none;
@@ -79,9 +109,9 @@
 
 .process-sequence__step {
   display: inline-flex;
-  gap: 0.375rem;
+  gap: 0.5rem;
   align-items: center;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   color: var(--color-muted-ink);
   transition: color 200ms ease-out;
 }
@@ -93,12 +123,12 @@
 .process-sequence__number {
   display: inline-grid;
   place-items: center;
-  width: 1.25rem;
-  height: 1.25rem;
-  font-size: 0.6875rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   border: 1px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: 4px;
   transition-timing-function: ease-out;
   transition-duration: 200ms;
   transition-property: background-color, border-color, color;
@@ -112,6 +142,6 @@
 
 .process-sequence__detail {
   margin: 0;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   color: var(--color-muted-ink);
 }

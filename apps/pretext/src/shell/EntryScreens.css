@@ -28,12 +28,14 @@
 }
 
 /* Wide screens: two halves, as Pretext has it. Brand and the process on
-   the left, on the page colour; the form on the right, on the surface. */
+   the left, on the page colour; the form on the right, on white from edge
+   to edge. */
 @media (width >= 60rem) {
   .entry-screen {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     gap: 0;
     align-content: stretch;
+    align-items: stretch;
     padding: 0;
   }
 
@@ -41,37 +43,40 @@
     align-content: start;
     justify-self: stretch;
     width: auto;
-    padding: 5rem 3rem;
+    padding: 5rem 4rem;
   }
 
+  .entry-screen__process {
+    max-width: none;
+    margin-top: 2.5rem;
+  }
+
+  /* The kit's white (the field white the text area uses), whatever the
+     theme. Inside it the light theme's tokens apply, as in the top bar,
+     so the form reads on white in dark mode too. */
   .entry-screen__panel {
+    --color-background: var(--kit-background);
+    --color-surface: var(--kit-surface);
+    --color-field: oklch(100% 0 0);
+    --color-ink: var(--kit-ink);
+    --color-muted: var(--kit-muted);
+    --color-muted-ink: var(--kit-muted-ink);
+    --color-border: var(--kit-border);
+    --color-neutral: var(--kit-neutral);
+    --color-primary: var(--kit-primary);
+    --color-info: var(--kit-info);
+
     align-content: center;
     justify-items: center;
     justify-self: stretch;
     width: auto;
+    min-height: 100svh;
     padding: 3rem;
-    background: var(--color-surface);
+    color-scheme: light;
+    background: oklch(100% 0 0);
   }
 
   .entry-screen__panel > * {
     width: min(100%, 28rem);
   }
-}
-
-.entry-screen__identity .brand-logo {
-  width: auto;
-  max-width: 100%;
-  height: 3.25rem;
-}
-
-.entry-screen__form {
-  display: grid;
-  gap: 0.85rem;
-}
-
-.entry-screen__hint-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
 }
