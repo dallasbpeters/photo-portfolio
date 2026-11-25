@@ -623,13 +623,20 @@ export function BoardCanvas({
   // is being edited — the node's own fields handle their own keys.
   useDeleteKey(removeSelected, !(readOnly || editingId));
   // ⇧A: the selection into an auto-layout stack (stack/stackCommands.ts).
-  const stackSelected = useCallback(() => {
-    const made = makeStack(items, [...selection]);
-    if (made) {
-      onChange(made.items);
-      setSelection(new Set([made.id]));
-    }
-  }, [items, onChange, selection]);
+  const stackIds = useCallback(
+    (ids: string[]) => {
+      const made = makeStack(items, ids);
+      if (made) {
+        onChange(made.items);
+        setSelection(new Set([made.id]));
+      }
+    },
+    [items, onChange]
+  );
+  const stackSelected = useCallback(
+    () => stackIds([...selection]),
+    [selection, stackIds]
+  );
   useStackKey(stackSelected, !(readOnly || editingId));
   // ⌘C, ⌘X and ⌘V for items, and pasting a picture or an image address.
   useBoardClipboard({
@@ -1316,6 +1323,9 @@ export function BoardCanvas({
         }
         onSendToBack={closing(onSendToBack)}
         onSendToCanva={closing(onSendToCanva)}
+        onStack={closing((chosen: BoardItem[]) =>
+          stackIds(chosen.map((i) => i.id))
+        )}
         onVectorize={(itemId) => {
           onVectorize?.(itemId);
           setMenu(null);

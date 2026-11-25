@@ -1,0 +1,43 @@
+/*
+ * The floating auto-layout panel. Fixed to the window, top right until it is
+ * dragged somewhere else (useDraggablePanel then sets left and top).
+ */
+.panel-surface.stack-panel {
+  position: fixed;
+  top: 5rem;
+  right: 1rem;
+  z-index: var(--z-menu);
+  display: flex;
+  flex-direction: column;
+  width: 20rem;
+  max-height: calc(100vh - 6rem);
+  color: var(--color-board-ink);
+}
+
+.stack-panel[style*="left"] {
+  right: auto;
+}
+
+.stack-panel--dragging {
+  user-select: none;
+}
+
+.stack-panel__head {
+  cursor: grab;
+}
+
+.stack-panel--dragging .stack-panel__head {
+  cursor: grabbing;
+}
+
+.stack-panel__body {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 3);
+  overflow-y: auto;
+}
+
+.stack-panel__actions {
+  display: flex;
+  justify-content: flex-end;
+}

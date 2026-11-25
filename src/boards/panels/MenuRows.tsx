@@ -5,6 +5,7 @@ import ArrowUp01Icon from "@hugeicons-pro/core-stroke-standard/ArrowUp01Icon";
 import Download01Icon from "@hugeicons-pro/core-stroke-standard/Download01Icon";
 import FrameIcon from "@hugeicons-pro/core-stroke-standard/FrameIcon";
 import Image01Icon from "@hugeicons-pro/core-stroke-standard/Image01Icon";
+import LayoutTwoRowIcon from "@hugeicons-pro/core-stroke-standard/LayoutTwoRowIcon";
 import PenTool01Icon from "@hugeicons-pro/core-stroke-standard/PenTool01Icon";
 import RepeatIcon from "@hugeicons-pro/core-stroke-standard/RepeatIcon";
 import type { BoardItem, BoardWire } from "../../types";
@@ -254,9 +255,30 @@ function SingleItemRows({
 }
 
 /** What a selection can be turned into. */
-function GroupRows({ count, onGroup }: { count: number; onGroup: () => void }) {
+function GroupRows({
+  count,
+  onGroup,
+  onStack,
+  selection,
+}: {
+  count: number;
+  onGroup: () => void;
+  /** Into an auto-layout stack (stack/stackCommands.ts). */
+  onStack?: (items: BoardItem[]) => void;
+  selection: BoardItem[];
+}) {
   return (
     <>
+      {onStack ? (
+        <button
+          className={rowClass}
+          onClick={() => onStack(selection)}
+          type="button"
+        >
+          <HugeiconsIcon aria-hidden icon={LayoutTwoRowIcon} size={14} />
+          <span>Add auto layout (⇧A)</span>
+        </button>
+      ) : null}
       <button className={rowClass} onClick={onGroup} type="button">
         <HugeiconsIcon aria-hidden icon={FrameIcon} size={14} />
         <span>
@@ -293,6 +315,7 @@ export function MenuRows({
   onProofMark,
   onSendToCanva,
   onSendToBack,
+  onStack,
   onTools,
   onVectorize,
   wires,
@@ -321,6 +344,8 @@ export function MenuRows({
   onProofMark?: (itemId: string) => void;
   onSendToCanva?: (item: BoardItem) => void;
   onSendToBack: (itemId: string) => void;
+  /** Puts the selection into an auto-layout stack (⇧A). */
+  onStack?: (items: BoardItem[]) => void;
   /** Opens the tool picker on the one selected item. Absent, the row is too. */
   onTools?: (item: BoardItem) => void;
   onVectorize?: (itemId: string) => void;
@@ -375,6 +400,8 @@ export function MenuRows({
         <GroupRows
           count={selection.length}
           onGroup={() => onGroup(selection)}
+          onStack={onStack}
+          selection={selection}
         />
       ) : null}
 

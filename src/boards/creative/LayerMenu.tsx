@@ -1,0 +1,151 @@
+import { HugeiconsIcon } from "@hugeicons/react";
+import LayoutTwoRowIcon from "@hugeicons-pro/core-stroke-standard/LayoutTwoRowIcon";
+import { Sparkle } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import type { BoardItem } from "../../types";
+import { useAnchoredPanel } from "../hooks/useAnchoredPanel";
+import { isStack } from "../stack/stackCommands";
+import "./LayerMenu.css";
+
+/**
+ * The frame editor's right-click menu on a layer: auto layout on or off, and
+ * the Shader Builder. A right-click on a layer outside the selection selects
+ * that layer first, as in any drawing app.
+ */
+
+interface Open {
+  at: { x: number; y: number };
+  ids: string[];
+}
+
+function Menu({
+  at,
+  layers,
+  onClose,
+  onShader,
+  onStack,
+  onUnstack,
+}: {
+  at: { x: number; y: number };
+  layers: BoardItem[];
+  onClose: () => void;
+  onShader: () => void;
+  onStack: () => void;
+  onUnstack: (id: string) => void;
+}) {
+  const { ref, style } = useAnchoredPanel(at);
+  const [only] = layers;
+  const stack = layers.length === 1 && only && isStack(only) ? only : null;
+  const run = (fn: () => void) => () => {
+    fn();
+    onClose();
+  };
+  return createPortal(
+    <div data-surface="board">
+      <button
+        aria-label="Dismiss"
+        className="panel-scrim layer-menu__scrim"
+        onClick={onClose}
+        onContextMenu={(e) => {
+          e.preventDefault();
+          onClose();
+        }}
+        tabIndex={-1}
+        type="button"
+      />
+      <div
+        className="panel-surface panel-popover layer-menu"
+        ref={ref}
+        style={style}
+      >
+        <button className="panel-row" onClick={run(onStack)} type="button">
+          <HugeiconsIcon aria-hidden icon={LayoutTwoRowIcon} size={14} />
+          <span>Add auto layout (⇧A)</span>
+        </button>
+        {stack ? (
+          <button
+            className="panel-row"
+            onClick={run(() => onUnstack(stack.id))}
+            type="button"
+          >
+            <HugeiconsIcon aria-hidden icon={LayoutTwoRowIcon} size={14} />
+            <span>Remove auto layout</span>
+          </button>
+        ) : null}
+        <button className="panel-row" onClick={run(onShader)} type="button">
+          <Sparkle aria-hidden size={14} />
+          <span>Run through a shader (⇧H)</span>
+        </button>
+      </div>
+    </div>,
+    document.body
+  );
+}
+
+export const useLayerMenu = ({
+  layers,
+  onSelect,
+  onShader,
+  onStack,
+  onUnstack,
+  selectedIds,
+}: {
+  layers: BoardItem[];
+  onSelect: (ids: string[]) => void;
+  onShader: () => void;
+  /** Stacks the selection; called after the right-clicked layer is selected. */
+  onStack: (ids: string[]) => void;
+  onUnstack: (id: string) => void;
+  selectedIds: readonly string[];
+}) => {
+  const [open, setOpen] = useState<Open | null>(null);
+
+  // Read through a ref by the listener below, which is added once.
+  const latest = useRef({ onSelect, selectedIds });
+  latest.current = { onSelect, selectedIds };
+
+  const onContextMenu = (e: MouseEvent) => {
+    const target = e.target as HTMLElement;
+    // Only on the artboard: a field or a panel keeps the browser's own menu.
+    if (!target.closest?.(".creative__stage")) {
+      return;
+    }
+    const hit = target
+      .closest("[data-layer-id]")
+      ?.getAttribute("data-layer-id");
+    let ids = [...latest.current.selectedIds];
+    if (hit && !ids.includes(hit)) {
+      ids = [hit];
+      latest.current.onSelect(ids);
+    }
+    if (ids.length === 0) {
+      return;
+    }
+    e.preventDefault();
+    setOpen({ at: { x: e.clientX, y: e.clientY }, ids });
+  };
+
+  // On the document rather than the editor's element, which is a dialog and
+  // takes no handlers of its own; the artboard check above scopes it.
+  const handler = useRef(onContextMenu);
+  handler.current = onContextMenu;
+  useEffect(() => {
+    const listen = (e: MouseEvent) => handler.current(e);
+    document.addEventListener("contextmenu", listen);
+    return () => document.removeEventListener("contextmenu", listen);
+  }, []);
+
+  const menu = open ? (
+    <Menu
+      at={open.at}
+      layers={layers.filter((l) => open.ids.includes(l.id))}
+      onClose={() => setOpen(null)}
+      onShader={onShader}
+      onStack={() => onStack(open.ids)}
+      onUnstack={onUnstack}
+    />
+  ) : null;
+
+  return { menu };
+};

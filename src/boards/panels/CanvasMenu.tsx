@@ -85,6 +85,8 @@ interface CanvasMenuProps {
   onSendToBack: (itemId: string) => void;
   /** Sends one item's picture into a Canva design. */
   onSendToCanva?: (item: BoardItem) => void;
+  /** Puts the selection into an auto-layout stack. */
+  onStack?: (items: BoardItem[]) => void;
   /** Runs the Recraft vectorizer on a placed image, via a fresh node. */
   onVectorize?: (itemId: string) => void;
   wires: BoardWire[];
@@ -107,6 +109,7 @@ export function CanvasMenu({
   onSaveRecipe,
   onSendToCanva,
   onSendToBack,
+  onStack,
   onVectorize,
   wires,
 }: CanvasMenuProps) {
@@ -304,6 +307,7 @@ export function CanvasMenu({
         }
         onSendToBack={onSendToBack}
         onSendToCanva={onSendToCanva}
+        onStack={onStack}
         onTools={
           onRunTool ? (item) => setPicking({ for: menu, item }) : undefined
         }

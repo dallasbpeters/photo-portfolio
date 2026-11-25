@@ -40,7 +40,7 @@ export interface EditorOps {
   shape: (tool: ShapeTool) => void;
   some: boolean;
   /** ⇧A: the chosen layers into an auto-layout stack (stack/stackCommands.ts). */
-  stack: () => void;
+  stack: (ids?: string[]) => void;
   text: (role: "body" | "headline") => void;
   textStyle: (fn: (s: TextStyle | null) => Partial<TextStyle>) => void;
   toBoard: (group: BoardItem[]) => void;
@@ -253,7 +253,7 @@ export const editorCommandList = (ops: EditorOps): Command[] => {
       id: "stack",
       keys: ["shift+a"],
       label: "Add auto layout (stack the layers)",
-      run: stack,
+      run: () => stack(),
     },
     {
       enabled: chosen.filter(isVectorShape).length > 1,

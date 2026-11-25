@@ -317,11 +317,8 @@ export const useEditorCommands = ({
   };
 
   /** ⇧A: the chosen layers into an auto-layout stack (stack/stackCommands.ts). */
-  const stack = () => {
-    const made = makeStack(
-      live.current,
-      chosen.map((l) => l.id)
-    );
+  const stack = (ids: string[] = chosen.map((l) => l.id)) => {
+    const made = makeStack(live.current, ids);
     if (made) {
       write(made.items);
       selection.setIds([made.id]);

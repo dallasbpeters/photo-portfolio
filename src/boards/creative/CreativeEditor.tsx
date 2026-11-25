@@ -28,6 +28,7 @@ import { EditorOverlays } from "./EditorOverlays";
 import { ExportMenu } from "./ExportMenu";
 import { frameSizeOf, frameStudioProps, useFrameStudio } from "./frameStudio";
 import { GenerateImage } from "./GenerateImage";
+import { useLayerMenu } from "./LayerMenu";
 import { LayersList } from "./LayersList";
 import { MultiBar } from "./MultiBar";
 import { PanelEdge } from "./PanelEdge";
@@ -136,6 +137,17 @@ export function CreativeEditor({
     },
   });
   const { chosen, patch, patchMany } = cmd;
+  const layerMenu = useLayerMenu({
+    layers,
+    onSelect: selection.setIds,
+    onShader: () => setStudio("shader"),
+    onStack: (ids) => {
+      selection.setIds(ids);
+      cmd.stack(ids);
+    },
+    onUnstack: (id) => cmd.removeMany([id]),
+    selectedIds: selection.ids,
+  });
   const comps = useComponents({
     frame,
     items,
@@ -193,6 +205,7 @@ export function CreativeEditor({
       role="dialog"
       style={panelWidths.style}
     >
+      {layerMenu.menu}
       <PanelEdge panels={panelWidths} side="left" />
       <PanelEdge panels={panelWidths} side="right" />
       <header className="creative__header">
@@ -350,7 +363,7 @@ export function CreativeEditor({
             onGroupVectors={cmd.vector.group}
             onPatch={patchMany}
             onShader={() => setStudio("shader")}
-            onStack={cmd.stack}
+            onStack={() => cmd.stack()}
             onToBoard={() => cmd.toBoard(chosen)}
           />
         ) : null}
