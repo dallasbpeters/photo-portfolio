@@ -1,9 +1,23 @@
-import { memo, useMemo } from "react";
+import {
+  memo,
+  type RefObject,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { BoardItem } from "../../types";
 import { LayerBody } from "../creative/ArtboardLayers";
 import { opacityCss } from "../creative/layerOpacity";
 import { rotateCss, rotationOf } from "../creative/rotate";
-import { type BrandComponent, expandInstance, instanceOf } from "./model";
+import { measureText, textFitOf } from "../creative/textFit";
+import { textFontReady } from "../creative/textFontReady";
+import {
+  type BrandComponent,
+  expandInstance,
+  instanceOf,
+  type TextSize,
+} from "./model";
 import { useComponentDefs } from "./store";
 import "../creative/CreativeEditor.css";
 import "../itemBodies.css";
@@ -50,10 +64,13 @@ export function InstanceLayers({
   // Worked out once per change, not per render: every inner text layer
   // re-measures itself whenever its style object is new, and a board of
   // thirty instances re-rendering while zooming made that a lot of layout.
+  const [measured, setMeasured] = useState<Record<string, TextSize>>({});
   const layers = useMemo(
-    () => expandInstance(item, component),
-    [component, item]
+    () => expandInstance(item, component, measured),
+    [component, item, measured]
   );
+  const fields = useRef(new Map<string, HTMLElement>());
+  useMeasuredText(layers, fields, setMeasured);
   return (
     <div className="instance">
       {layers.map((layer) => (
@@ -74,7 +91,14 @@ export function InstanceLayers({
             item={layer}
             onDone={noop}
             onTextChange={noop}
-            textRef={(el) => textRef?.(layer.id, el)}
+            textRef={(el) => {
+              if (el) {
+                fields.current.set(layer.id, el);
+              } else {
+                fields.current.delete(layer.id);
+              }
+              textRef?.(layer.id, el);
+            }}
           />
         </div>
       ))}
@@ -83,3 +107,48 @@ export function InstanceLayers({
 }
 
 const noop = () => undefined;
+
+/** Below a pixel is rounding; measuring again for it would never settle. */
+const SETTLED = 1;
+
+/**
+ * Texts in an auto layout measured from their words on the page, so a copy
+ * with longer words than the component (a property changed) grows to fit
+ * them instead of cutting them off. The sizes go back into the layout; a
+ * second pass measures the same, and it stops.
+ */
+const useMeasuredText = (
+  layers: BoardItem[],
+  fields: RefObject<Map<string, HTMLElement>>,
+  setMeasured: (
+    fn: (was: Record<string, TextSize>) => Record<string, TextSize>
+  ) => void
+) => {
+  useLayoutEffect(() => {
+    let alive = true;
+    for (const layer of layers) {
+      const fit = textFitOf(layer);
+      const el = fields.current.get(layer.id);
+      if (fit === "fixed" || !(el instanceof HTMLTextAreaElement)) {
+        continue;
+      }
+      void textFontReady(el, layer).then((ready) => {
+        const size = ready && alive ? measureText(el, fit, layer.width) : null;
+        if (!size) {
+          return;
+        }
+        const next: TextSize = fit === "both" ? size : { height: size.height };
+        const same =
+          Math.abs(next.height - layer.height) < SETTLED &&
+          (next.width === undefined ||
+            Math.abs(next.width - layer.width) < SETTLED);
+        if (!same) {
+          setMeasured((was) => ({ ...was, [layer.id]: next }));
+        }
+      });
+    }
+    return () => {
+      alive = false;
+    };
+  }, [fields, layers, setMeasured]);
+};

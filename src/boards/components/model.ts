@@ -328,10 +328,10 @@ export const expandInstance = (
  * where its text wraps and how its items sit, as resizing the stack does in
  * the frame editor; the type and the padding keep their size.
  */
-/** A text's box as measured from its words. */
+/** A text's box as measured from its words; width only where it hugs them. */
 export interface TextSize {
   height: number;
-  width: number;
+  width?: number;
 }
 
 /**
@@ -349,16 +349,13 @@ const fillsCopy = (
 };
 
 /** A text's measured size, where the page has measured it. */
-const measuredSize = (
-  layer: ComponentLayer,
-  size: TextSize | undefined
-): Partial<TextSize> => {
-  if (!size) {
-    return {};
-  }
-  const hugs = bag(layer.config)?.autosize === "both";
-  return hugs ? size : { height: size.height };
-};
+const measuredSize = (size: TextSize | undefined): Partial<TextSize> =>
+  size
+    ? {
+        height: size.height,
+        ...(size.width === undefined ? {} : { width: size.width }),
+      }
+    : {};
 
 const laidOutInstance = (
   item: BoardItem,
@@ -405,7 +402,7 @@ const laidOutInstance = (
       y: item.y + layer.y,
       z: item.z,
       ...(isOuter ? { height: item.height } : {}),
-      ...measuredSize(layer, measured?.[idOf(layer.lid)]),
+      ...measuredSize(measured?.[idOf(layer.lid)]),
     };
   });
   return layoutStacks(healStacks(drawn));
