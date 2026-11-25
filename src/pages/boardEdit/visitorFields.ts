@@ -1,5 +1,10 @@
 import { containedBy } from "../../../config/graph";
 import {
+  isVisitorText,
+  TEXT_FIELD,
+  visitorLabelOf,
+} from "../../../config/visitorText";
+import {
   type BrandComponent,
   instanceOf,
   propValue,
@@ -7,9 +12,10 @@ import {
 import type { BoardItem } from "../../types";
 
 /**
- * What a visitor may change on a board, grouped by frame: the text settings
- * the component copies on it expose (overridable, of type text), as the
- * server allows them (api/_lib/boardVisitorEdit.ts).
+ * What a visitor may change on a board, grouped by frame: text layers
+ * switched to "Visitors can edit", and the text settings the component
+ * copies on it expose (overridable, of type text), as the server allows them
+ * (api/_lib/boardVisitorEdit.ts).
  */
 
 export interface VisitorField {
@@ -32,6 +38,17 @@ const fieldsOf = (
   components: BrandComponent[]
 ): VisitorField[] =>
   instances.flatMap((item) => {
+    if (isVisitorText(item)) {
+      return [
+        {
+          component: "Text",
+          itemId: item.id,
+          label: visitorLabelOf(item),
+          propId: TEXT_FIELD,
+          value: item.body ?? "",
+        },
+      ];
+    }
     const instance = instanceOf(item);
     const component = components.find((c) => c.id === instance?.component);
     if (!(instance && component)) {
@@ -55,7 +72,9 @@ export const visitorFields = (
   items: BoardItem[],
   components: BrandComponent[]
 ): VisitorFieldGroup[] => {
-  const instances = items.filter((i) => i.kind === "component");
+  const instances = items.filter(
+    (i) => i.kind === "component" || isVisitorText(i)
+  );
   const frames = items.filter((i) => i.kind === "frame").sort(reading);
   const placed = new Set<string>();
   const groups = frames.map((frame) => {

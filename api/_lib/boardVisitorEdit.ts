@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { isVisitorText, TEXT_FIELD } from "../../config/visitorText.js";
 import { loadItems } from "./boardItemsStore.js";
 import { keepBaseline, recordVersion } from "./boardVersions.js";
 import { componentsUsedBy } from "./brandComponents.js";
@@ -13,9 +14,10 @@ import { passwordMatches, type ReviewAccess } from "./reviewAccess.js";
  * current hash, which the page keeps and sends with each edit; changing the
  * password ends every pass given for the old one.
  *
- * What a visitor may change is what the board's frames expose: the text
- * settings of the component copies on it, as their components allow
- * (overridable, of type text). Nothing else on the board is theirs to touch.
+ * What a visitor may change is what the board's frames expose: the words of
+ * text layers switched to "Visitors can edit" (config/visitorText.ts), and
+ * the text settings of the component copies on it, as their components
+ * allow (overridable, of type text). Nothing else on the board is theirs.
  * Each edit is kept in the board's history with the name they gave.
  */
 
@@ -117,7 +119,14 @@ export const applyVisitorChanges = async (
 ): Promise<number> => {
   const items = await loadItems(sql, boardId);
   const components = await componentsUsedBy(sql, items);
+  const isOpenText = (change: VisitorChange): boolean => {
+    const item = items.find((i) => i.id === change.itemId);
+    return Boolean(item && change.propId === TEXT_FIELD && isVisitorText(item));
+  };
   const allowed = (change: VisitorChange): boolean => {
+    if (isOpenText(change)) {
+      return true;
+    }
     const item = items.find((i) => i.id === change.itemId);
     const componentId = bag(item?.config)?.component;
     const component = components.find((c) => c.id === componentId);
@@ -134,7 +143,14 @@ export const applyVisitorChanges = async (
   }
   await keepBaseline(sql, boardId);
   for (const change of applied) {
-    // biome-ignore lint/performance/noAwaitInLoops: the HTTP driver has no batch; a visitor saves a few fields at a time
+    if (isOpenText(change)) {
+      // biome-ignore lint/performance/noAwaitInLoops: the HTTP driver has no batch; a visitor saves a few fields at a time
+      await sql`
+        UPDATE board_items SET body = ${change.value}
+        WHERE id = ${change.itemId} AND board_id = ${boardId}
+      `;
+      continue;
+    }
     await sql`
       UPDATE board_items
       SET config = jsonb_set(

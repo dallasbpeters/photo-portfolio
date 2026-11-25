@@ -24,6 +24,7 @@ import {
   textStyleCss,
   WEIGHT_CHOICES,
 } from "../../../config/textStyle";
+import { isVisitorText, withVisitorText } from "../../../config/visitorText";
 import {
   Select,
   SelectContent,
@@ -279,6 +280,17 @@ export function ContextBar({
         <>
           <TextControls item={item} onPatch={onPatch} />
           <TextFitControl item={item} onPatch={onPatch} />
+          <IconButton
+            label="Visitors with the board's edit password can change these words"
+            onClick={() =>
+              onPatch({
+                config: withVisitorText(item, !isVisitorText(item)),
+              })
+            }
+            pressed={isVisitorText(item)}
+          >
+            Visitors can edit
+          </IconButton>
           {onOutline ? (
             <IconButton
               label="Convert text to a vector shape (⇧⌘O)"

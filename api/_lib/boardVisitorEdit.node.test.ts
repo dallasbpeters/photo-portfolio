@@ -53,3 +53,19 @@ describe("what a visitor sends", () => {
     expect(cleanAuthor(7)).toBeNull();
   });
 });
+
+describe("a text layer's switch", () => {
+  it("is on only for text marked for visitors", async () => {
+    const { isVisitorText, withVisitorText } = await import(
+      "../../config/visitorText.js"
+    );
+    const text = { body: "Start here", config: null, kind: "text" };
+    const on = withVisitorText(text, true);
+    expect(isVisitorText({ ...text, config: on })).toBe(true);
+    expect(on.visitorLabel).toBe("Start here");
+    expect(
+      isVisitorText({ ...text, config: withVisitorText(text, false) })
+    ).toBe(false);
+    expect(isVisitorText({ config: on, kind: "drawing" })).toBe(false);
+  });
+});

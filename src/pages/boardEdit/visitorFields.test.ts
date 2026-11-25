@@ -115,3 +115,29 @@ it("lists each frame's exposed text, with its current words", () => {
   // A copy that sets nothing shows the component's own words.
   expect(groups[1]?.fields[0]?.value).toBe("Title");
 });
+
+it("lists a text layer switched to Visitors can edit, by its kept name", () => {
+  const text: BoardItem = {
+    ...base,
+    body: "Start with the way you quote today",
+    config: { visitorEdit: true, visitorLabel: "Headline" },
+    height: 40,
+    id: "t1",
+    kind: "text",
+    width: 300,
+    x: 20,
+    y: 20,
+    z: 2,
+  };
+  const closed: BoardItem = { ...text, config: null, id: "t2" };
+  const [group] = visitorFields([frame("f1", "Page 1", 0), text, closed], []);
+  expect(group?.fields).toEqual([
+    {
+      component: "Text",
+      itemId: "t1",
+      label: "Headline",
+      propId: "body",
+      value: "Start with the way you quote today",
+    },
+  ]);
+});
