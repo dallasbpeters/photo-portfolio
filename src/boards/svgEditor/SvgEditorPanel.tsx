@@ -5,6 +5,7 @@ import { ColorWell } from "../ColorWell";
 import { isTransparent } from "../drawing/drawing";
 import type { AlignEdge, BooleanOp, Paint, SvgEditorEngine } from "./engine";
 import { SvgEditorDocument } from "./SvgEditorDocument";
+import { SvgEditorPoints } from "./SvgEditorPoints";
 import { SvgEditorShapeStyle } from "./SvgEditorShapeStyle";
 
 /**
@@ -54,12 +55,15 @@ export function SvgEditorPanel({
   engine,
   onFailed,
   paint,
+  points = 0,
 }: {
   /** How many items are selected, at the level a click selects them. */
   count: number;
   engine: SvgEditorEngine;
   onFailed: (message: string) => void;
   paint: Paint | null;
+  /** Points picked with the Points tool. */
+  points?: number;
 }) {
   const run = (done: boolean, message: string) => {
     if (!done) {
@@ -70,6 +74,7 @@ export function SvgEditorPanel({
   return (
     <div className="svg-editor-panel">
       <SvgEditorDocument engine={engine} />
+      <SvgEditorPoints engine={engine} points={points} />
       {text ? (
         <section className="svg-editor-panel__section">
           <p className="svg-editor-panel__heading">Font</p>
@@ -192,7 +197,8 @@ export function SvgEditorPanel({
         <p className="svg-editor-panel__hint">
           Select a shape to change its fill and stroke. Shift-click adds to the
           selection. Drag just outside a corner to rotate; Shift turns in 15°
-          steps.
+          steps. With Points, C cuts a path at the selected points and ⌘J joins
+          two end points.
         </p>
       )}
 

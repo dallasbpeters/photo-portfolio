@@ -9,9 +9,10 @@ import { type Paint, SvgEditorEngine } from "./engine";
 import { togglePointAt } from "./pathPoints";
 import { SvgEditorLayers } from "./SvgEditorLayers";
 import { SvgEditorPanel } from "./SvgEditorPanel";
+import { joinPoints, splitAtPoints } from "./splitJoin";
 import { embedTextFonts } from "./svgFonts";
 import { packImages } from "./svgImages";
-import { createTools, textAt } from "./tools";
+import { createTools, selectedSegments, textAt } from "./tools";
 import "./SvgEditor.css";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
@@ -111,6 +112,11 @@ const shortcutFor = (
       return () => engine.selectAll();
     case "s":
       return onSave;
+    case "j":
+      // Join the two selected end points, as Illustrator's ⌘J.
+      return () => {
+        joinPoints(engine);
+      };
     default:
       return;
   }
@@ -136,6 +142,8 @@ export function SvgEditor({
   const [tool, setTool] = useState<ToolName>("select");
   const [paint, setPaint] = useState<Paint | null>(null);
   const [count, setCount] = useState(0);
+  /** Points picked with the Points tool, for Split and Join. */
+  const [points, setPoints] = useState(0);
   const [history, setHistory] = useState({ redo: false, undo: false });
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
   const [saving, setSaving] = useState(false);
@@ -240,6 +248,7 @@ export function SvgEditor({
             };
           }
           setCount(current.selectedTop.length);
+          setPoints(selectedSegments(current.scope.project).length);
           setRevision((n) => n + 1);
           setHistory({ redo: current.canRedo, undo: current.canUndo });
         });
@@ -323,6 +332,11 @@ export function SvgEditor({
       return;
     }
     if (mod) {
+      return;
+    }
+    // C cuts the path at the selected points, as Illustrator's scissors.
+    if (key === "c" && tool === "direct") {
+      splitAtPoints(active);
       return;
     }
     const match = TOOLS.find((t) => t.key === key);
@@ -579,6 +593,7 @@ export function SvgEditor({
             engine={engine}
             onFailed={(message) => toast.error(message)}
             paint={paint}
+            points={points}
           />
         ) : null}
       </aside>
