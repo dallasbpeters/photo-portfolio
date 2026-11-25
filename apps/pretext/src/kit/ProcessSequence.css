@@ -9,8 +9,8 @@
   --cut: var(--kit-error, var(--color-error));
   --muted: var(--kit-muted-ink, var(--color-muted-ink));
   --ink: var(--kit-ink, var(--color-ink));
-  --line: oklch(100% 0 0 / 12%);
-  --line-firm: oklch(100% 0 0 / 24%);
+  --line: oklch(100% 0 0 / 19%);
+  --line-firm: oklch(100% 0 0 / 28%);
 
   position: relative;
   width: 100%;
@@ -53,8 +53,8 @@
 .process-sequence__word,
 .process-sequence__body {
   font-family: var(--font-f471fiq, "Merriweather", serif);
-  font-size: 1.1875rem;
-  line-height: calc(var(--cell) * 2);
+  font-size: 1.3875rem;
+  line-height: calc(var(--cell) * 2.1);
 }
 
 .process-sequence__word {
