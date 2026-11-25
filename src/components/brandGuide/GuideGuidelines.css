@@ -1,0 +1,39 @@
+.guide-guidelines {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 2rem 1.5rem;
+}
+
+.guide-guidelines__page {
+  min-width: 0;
+  margin: 0;
+  break-inside: avoid;
+}
+
+.guide-guidelines__page img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--guide-rule);
+}
+
+.guide-guidelines__caption {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  padding-top: 0.5rem;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--guide-muted);
+}
+
+.guide-guidelines__caption a {
+  color: var(--guide-ink);
+}
+
+.guide-guidelines__note {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--guide-muted);
+}

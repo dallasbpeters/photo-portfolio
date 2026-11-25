@@ -5,6 +5,7 @@ import { DEFAULT_PALETTE, defaultsOf } from "../tools";
 import { brandCopyOf, unshout } from "./brandCopy";
 import { BRAND_LAYOUTS, brandLayoutsTool } from "./brandLayouts";
 import { DECOR_OPTIONS } from "./decor";
+import { GUIDE_LAYOUTS, guideLayoutsTool } from "./guideLayouts";
 import { contrast, rolesFor, wrapLines } from "./layoutKit";
 import { wordFor } from "./layoutTool";
 import { MORE_LAYOUTS } from "./moreLayouts";
@@ -53,6 +54,7 @@ describe("layout tools", () => {
   const cases = [
     { layouts: [...SOCIAL_LAYOUTS, ...MORE_LAYOUTS], tool: socialLayoutsTool },
     { layouts: BRAND_LAYOUTS, tool: brandLayoutsTool },
+    { layouts: GUIDE_LAYOUTS, tool: guideLayoutsTool },
   ];
 
   it("draws every layout as valid SVG at every shape, with its words in", async () => {
@@ -118,6 +120,7 @@ const KIT = {
       { label: "unruly-light-on-dark.svg", url: "https://x.test/light.svg" },
     ],
     onBrand: ["https://x.test/glyph.svg", "https://x.test/cover.jpg"],
+    palette: [],
     references: [
       {
         body: "Back cover.\nHEADLINE: AI reveals what organizations actually are.",
@@ -223,7 +226,7 @@ describe("long headlines and part colours", () => {
     { height: 396, width: 1584 },
     { height: 1080, width: 1920 },
   ];
-  const tools = [socialLayoutsTool, brandLayoutsTool];
+  const tools = [socialLayoutsTool, brandLayoutsTool, guideLayoutsTool];
   const idsOf = (tool: typeof socialLayoutsTool) => {
     const p = tool.params.find((x) => x.key === "layout");
     return p?.type === "select" ? p.options.map((o) => o.value) : [];

@@ -3,6 +3,7 @@ import { compositionOnBoard } from "../composition";
 import { fontReady } from "../generators/vectorType";
 import { DEFAULT_PALETTE, defaultsOf } from "../tools";
 import { brandLayoutsTool } from "./brandLayouts";
+import { guideLayoutsTool } from "./guideLayouts";
 import { layoutFrame } from "./layoutFrame";
 import { layoutFontsReady } from "./layoutTool";
 import { socialLayoutsTool } from "./socialLayouts";
@@ -22,7 +23,11 @@ describe("layouts as designed frames", () => {
   it("turns every layout into layers: its words as text, the picture, the ground", async () => {
     await fontReady("DM Sans", 800);
     await fontReady("DM Sans", 400);
-    const jobs = [socialLayoutsTool, brandLayoutsTool].flatMap((tool) =>
+    const jobs = [
+      socialLayoutsTool,
+      brandLayoutsTool,
+      guideLayoutsTool,
+    ].flatMap((tool) =>
       layoutsOf(tool).map(async (layout) => {
         const values = {
           ...defaultsOf(tool.params),

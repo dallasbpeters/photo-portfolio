@@ -21,6 +21,7 @@ import { typeEchoTool } from "./generators/typeEcho";
 import { warpGridTool } from "./generators/warpGrid";
 import { withCompositing } from "./imageComposite";
 import { brandLayoutsTool } from "./layouts/brandLayouts";
+import { guideLayoutsTool } from "./layouts/guideLayouts";
 import { socialLayoutsTool } from "./layouts/socialLayouts";
 import type { ImageTool, StudioParam, StudioValues } from "./types";
 
@@ -50,7 +51,7 @@ export const IMAGE_TOOLS: ImageTool[] = [
 ]
   .map(withCompositing)
   // Layouts have a picture of their own to place, not one to composite over.
-  .concat([socialLayoutsTool, brandLayoutsTool]);
+  .concat([socialLayoutsTool, brandLayoutsTool, guideLayoutsTool]);
 
 /** Neutral colours for when no brand is chosen. */
 export interface StudioToolInfo {

@@ -15,8 +15,24 @@ import { avatarLogo } from "../socialBrand";
  * the layout's own sample stands in.
  */
 
+/** A kit colour by name, for the guideline pages that label them. */
+export interface NamedColour {
+  name: string;
+  value: string;
+}
+
+/** One step of the kit's type scale, for the typography page. */
+export interface GuideTypeStyle {
+  face: "body" | "headline";
+  name: string;
+  size: number;
+  weight: number;
+}
+
 export interface BrandCopy {
   bodyFont: string | null;
+  /** The kit's colours with their names (the guideline colour page). */
+  colours?: NamedColour[];
   cta: string | null;
   handle: string;
   headFont: string | null;
@@ -34,6 +50,10 @@ export interface BrandCopy {
   sentences: string[];
   site: string;
   tagline: string | null;
+  /** The kit's type scale, largest first (the typography page). */
+  typeStyles?: GuideTypeStyle[];
+  /** The kit's voice, whole (the voice page). */
+  voice?: string;
 }
 
 const NOT_HANDLE = /[^a-z0-9_]/g;
@@ -148,6 +168,10 @@ export const brandCopyOf = (kit: BrandKit): BrandCopy => {
   const handle = kit.name.toLowerCase().replace(NOT_HANDLE, "") || "yourbrand";
   return {
     bodyFont: faceFor(kit, BODY_ROLE),
+    colours: doc.palette.map(({ name, value }) => ({
+      name: name?.trim() || value,
+      value: value.toLowerCase(),
+    })),
     cta: marks.CTA ?? scannedCta(kit),
     handle,
     headFont: faceFor(kit, HEAD_ROLE),
@@ -161,6 +185,10 @@ export const brandCopyOf = (kit: BrandKit): BrandCopy => {
     sentences: sentences.filter((s) => s !== tagline),
     site: siteOf(doc.websites) ?? `${handle}.com`,
     tagline,
+    typeStyles: (doc.typeScale?.styles ?? [])
+      .map(({ face, name, size, weight }) => ({ face, name, size, weight }))
+      .sort((a, b) => b.size - a.size),
+    voice: doc.voice.trim(),
   };
 };
 

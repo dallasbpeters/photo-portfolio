@@ -8,6 +8,7 @@ import {
   ComponentSection,
   ShaderSection,
 } from "../components/brandGuide/GuideComponents";
+import { GuideGuidelines } from "../components/brandGuide/GuideGuidelines";
 import {
   ColourSection,
   ImagerySection,
@@ -26,7 +27,7 @@ import { DocSidebar } from "./DocShell";
 
 /**
  * A brand kit as a guide: one page with Foundation, Colour, Type, Logo,
- * Imagery and References, set in the brand's own colours and type, in the
+ * Imagery, guideline pages and References, set in the brand's own colours and type, in the
  * document frame the client review uses (DocShell). Every value copies on
  * click. At /admin/brand-kits/:kitId/guide; it prints.
  */
@@ -39,6 +40,7 @@ const SECTIONS = [
   ["shaders", "Shaders"],
   ["logo", "Logo"],
   ["imagery", "Imagery"],
+  ["guidelines", "Guideline pages"],
   ["social-posts", "Social posts"],
   ["references", "References"],
 ] as const;
@@ -225,6 +227,11 @@ export function BrandGuidePage() {
         <section className="doc-band" id="imagery">
           <h2 className="doc-band__title">Imagery</h2>
           <ImagerySection doc={doc} />
+        </section>
+
+        <section className="doc-band" id="guidelines">
+          <h2 className="doc-band__title">Guideline pages</h2>
+          <GuideGuidelines kit={kit} />
         </section>
 
         <section className="doc-band" id="social-posts">
