@@ -13,7 +13,7 @@ body.custom-cursor-active * {
 }
 
 .board {
-  cursor: none;
+  cursor: none !important;
 }
 
 /*
