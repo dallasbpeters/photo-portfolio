@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { toast } from "sonner";
 import type { BoardItem, BoardWire } from "../../types";
 import { selectedItems } from "../geometry/selectionModel";
 import { isBoardDrop } from "../io/isVideo";
@@ -8,6 +9,7 @@ import {
   holdClip,
   pasteOnBoard,
 } from "../io/itemClipboard";
+import { isPictureAt } from "../io/looksLikePicture";
 import { isTyping } from "./isTyping";
 
 /** A pasted address worth treating as an image. No whitespace: one URL, not prose. */
@@ -108,13 +110,22 @@ export const useBoardClipboard = (props: BoardClipboard): void => {
         return;
       }
       // No bitmap, but an address is the other way an image gets copied:
-      // "copy image address" puts only text on the clipboard. Any http(s)
-      // URL is taken, since plenty of image URLs have no extension; one that
-      // isn't an image shows as a broken item and can be deleted.
+      // "copy image address" puts only text on the clipboard. Plenty of image
+      // URLs have no extension, so the address is loaded to see: a picture
+      // goes on the board; a web page (a Linear issue, a doc) does not, where
+      // it used to land as a broken picture, hidden behind a design.
       const text = e.clipboardData?.getData("text/plain")?.trim();
-      if (text && p.onDropImage && HTTP_URL.test(text)) {
+      const drop = p.onDropImage;
+      if (text && drop && HTTP_URL.test(text)) {
         e.preventDefault();
-        p.onDropImage({ url: text }, p.viewCentre());
+        const at = p.viewCentre();
+        void isPictureAt(text).then((ok) => {
+          if (ok) {
+            drop({ url: text }, at);
+          } else {
+            toast.message("That link isn't a picture, so it wasn't added");
+          }
+        });
       }
     };
     window.addEventListener("copy", onCopy);

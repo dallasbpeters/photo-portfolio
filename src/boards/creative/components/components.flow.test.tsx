@@ -51,6 +51,9 @@ vi.mock("../../../components/admin/ConfirmProvider", () => ({
 }));
 
 const { CreativeEditor } = await import("../CreativeEditor");
+const { ComponentEditorHost } = await import(
+  "../../components/ComponentEditorHost"
+);
 
 let root: Root | null = null;
 let host: HTMLDivElement | null = null;
@@ -132,18 +135,21 @@ function Harness() {
   latest = items;
   openFrame = setFrameId;
   return (
-    <CreativeEditor
-      frameId={frameId}
-      items={items}
-      key={frameId}
-      onChange={setItems}
-      onClose={() => undefined}
-    />
+    <>
+      <CreativeEditor
+        frameId={frameId}
+        items={items}
+        key={frameId}
+        onChange={setItems}
+        onClose={() => undefined}
+      />
+      <ComponentEditorHost />
+    </>
   );
 }
 
 const button = (text: string) => {
-  const found = [...document.querySelectorAll("button")].find((b) =>
+  const found = [...scope().querySelectorAll("button")].find((b) =>
     (b.textContent ?? "").trim().includes(text)
   );
   if (!found) {
@@ -152,13 +158,16 @@ const button = (text: string) => {
   return found;
 };
 const expose = (text: string) =>
-  [
-    ...document.querySelectorAll<HTMLElement>(".components__expose button"),
-  ].find((b) => (b.textContent ?? "").trim() === text) as HTMLElement;
+  [...scope().querySelectorAll<HTMLElement>(".components__expose button")].find(
+    (b) => (b.textContent ?? "").trim() === text
+  ) as HTMLElement;
 const settle = () =>
   act(async () => await new Promise((r) => setTimeout(r, 30)));
+/** The component's own screen while it is open, else the page. */
+const scope = (): ParentNode =>
+  document.querySelector(".component-screen") ?? document;
 const rows = () => [
-  ...document.querySelectorAll<HTMLElement>(".creative__layer-row"),
+  ...scope().querySelectorAll<HTMLElement>(".creative__layer-row"),
 ];
 const instances = () => latest.filter((i) => i.kind === "component");
 
@@ -201,7 +210,7 @@ it("makes, exposes, places and sets a component like Figma", async () => {
   act(() => boxRow?.click());
   act(() => expose("Fill").click());
   act(() =>
-    (document.querySelector(".components__done") as HTMLElement).click()
+    (scope().querySelector(".components__done") as HTMLElement).click()
   );
   await settle();
   expect(saved[0]?.props.map((p) => [p.name, p.type])).toEqual([

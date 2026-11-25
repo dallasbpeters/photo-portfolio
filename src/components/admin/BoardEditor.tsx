@@ -11,6 +11,7 @@ import { BoardProviders } from "../../boards/BoardProviders";
 import { SocialBrandSync } from "../../boards/brand/SocialBrandSync";
 import { FloatingTools } from "../../boards/canvas/FloatingTools";
 import { useColorVarsDoc } from "../../boards/colorVars/ColorVarsContext";
+import { ComponentEditorHost } from "../../boards/components/ComponentEditorHost";
 import type { DrawStyle } from "../../boards/drawing/DrawToolbar";
 import {
   DEFAULT_STROKE,
@@ -497,6 +498,7 @@ export function BoardEditor({
 
           {editorNode}
           <SvgEditorHost items={items} />
+          <ComponentEditorHost />
 
           {elementDraft ? (
             <ElementModal

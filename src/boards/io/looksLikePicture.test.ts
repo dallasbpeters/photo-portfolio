@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { looksLikePicture } from "./looksLikePicture";
+import { isPictureAt, looksLikePicture } from "./looksLikePicture";
 
 it("knows a stored file or a picture address from a web page", () => {
   expect(
@@ -13,4 +13,11 @@ it("knows a stored file or a picture address from a web page", () => {
     )
   ).toBe(false);
   expect(looksLikePicture(null)).toBe(false);
+});
+
+it("loads a pasted link to see whether it is a picture", async () => {
+  // A page (the test server's own) is not; a picture without an extension
+  // in its address is.
+  expect(await isPictureAt(`${location.origin}/`)).toBe(false);
+  expect(await isPictureAt(`${location.origin}/500.png?v=1`)).toBe(true);
 });

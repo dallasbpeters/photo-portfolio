@@ -15,7 +15,12 @@
  * Shared by the browser and the server, so it uses no browser or Node globals.
  */
 
-import { layoutStack, type StackMove } from "./stackFlow.js";
+import {
+  itemSizing,
+  layoutStack,
+  type StackMove,
+  stackSizing,
+} from "./stackFlow.js";
 
 export type StackDirection = "horizontal" | "vertical";
 export type StackAlign = "center" | "end" | "start";
@@ -297,22 +302,100 @@ export const layoutStacks = <T extends StackItem>(items: T[]): T[] => {
   }
 
   const order = innerFirst(claimOnce(stacks));
-
   const byId = new Map<string, StackItem>(items.map((i) => [i.id, i]));
   let changed = false;
-  for (const s of order) {
-    const self = byId.get(s.item.id) ?? s.item;
-    for (const [id, move] of layoutStack(self, s.config, byId)) {
-      const current = byId.get(id);
-      if (current && changes(current, move)) {
-        byId.set(id, { ...current, ...move });
-        changed = true;
+  // A stack filling its parent takes the size the parent gives it, which is
+  // only known once the parent is laid out; its own text then wraps to that
+  // size and changes its height, which the parent stacks. So the passes go
+  // round until nothing moves, a few times at most.
+  for (let pass = 0; pass < PASSES; pass += 1) {
+    const filled = filledSides(order, byId);
+    let moved = false;
+    for (const s of order) {
+      const self = byId.get(s.item.id) ?? s.item;
+      const config = effectiveConfig(s.config, filled.get(s.item.id), byId);
+      for (const [id, move] of layoutStack(self, config, byId)) {
+        const current = byId.get(id);
+        if (current && changes(current, move)) {
+          byId.set(id, { ...current, ...move });
+          moved = true;
+        }
       }
+    }
+    changed ||= moved;
+    if (!moved) {
+      break;
     }
   }
   return changed
     ? items.map((item) => (byId.get(item.id) ?? item) as T)
     : items;
+};
+
+/** Enough rounds for a stack in a stack in a stack to settle. */
+const PASSES = 4;
+
+/** Which sides of each stack its parent sizes, by filling it. */
+const filledSides = <T extends StackItem>(
+  order: Laid<T>[],
+  byId: ReadonlyMap<string, StackItem>
+): Map<string, { h: boolean; w: boolean }> => {
+  const filled = new Map<string, { h: boolean; w: boolean }>();
+  for (const s of order) {
+    const along = s.config.direction === "vertical" ? "h" : "w";
+    const mainFixed =
+      stackSizing(s.config, along) === "fixed" ||
+      fillsAlong(s.config, byId, along);
+    for (const id of s.config.children) {
+      const kid = byId.get(id);
+      if (!(kid && stackOf(kid))) {
+        continue;
+      }
+      const fills = (side: "h" | "w") =>
+        itemSizing(s.config, kid, side) === "fill" &&
+        (side !== along || mainFixed);
+      filled.set(id, { h: fills("h"), w: fills("w") });
+    }
+  }
+  return filled;
+};
+
+/** Whether anything in the stack fills along it. */
+const fillsAlong = (
+  config: StackConfig,
+  byId: ReadonlyMap<string, StackItem>,
+  along: "h" | "w"
+): boolean =>
+  config.children.some((id) => {
+    const kid = byId.get(id);
+    return kid ? itemSizing(config, kid, along) === "fill" : false;
+  });
+
+/**
+ * A stack as it is laid out: a side its parent fills, or a side something
+ * inside it fills along, keeps its size rather than hugging (as in Figma: a
+ * hugging row whose text is set to fill keeps its width, and the text takes
+ * the room left).
+ */
+const effectiveConfig = (
+  config: StackConfig,
+  filled: { h: boolean; w: boolean } | undefined,
+  byId: ReadonlyMap<string, StackItem>
+): StackConfig => {
+  const along = config.direction === "vertical" ? "h" : "w";
+  const key = (side: "h" | "w") => (side === "w" ? "sizeW" : "sizeH");
+  const next = { ...config };
+  for (const side of ["h", "w"] as const) {
+    const byParent = filled?.[side] === true;
+    const byKids =
+      side === along && config[key(side)] === undefined
+        ? fillsAlong(config, byId, side)
+        : false;
+    if (byParent || byKids) {
+      next[key(side)] = "fixed";
+    }
+  }
+  return next;
 };
 
 /** The stack holding an item, if any. */

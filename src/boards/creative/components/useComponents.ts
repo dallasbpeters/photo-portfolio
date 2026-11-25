@@ -78,14 +78,45 @@ interface Editing {
   props: ComponentProp[];
 }
 
+/** The open layers saved as the component, with the properties still set. */
+const saveOpened = (
+  open: BoardItem[],
+  frame: BoardItem,
+  editing: Editing,
+  keepPlacement: boolean
+): Promise<BrandComponent> => {
+  const { component } = editing;
+  const lids = new Set(open.map((l) => editLinkOf(l)?.l));
+  const draft = draftFrom(
+    open,
+    frame,
+    component.name,
+    editing.props
+      .map((p) => ({ ...p, more: p.more?.filter((t) => lids.has(t.lid)) }))
+      .filter((p) => lids.has(p.lid)),
+    (l) => editLinkOf(l)?.l ?? null
+  );
+  return componentsApi.save({
+    ...draft,
+    id: component.id,
+    ...(keepPlacement ? { placement: component.placement } : {}),
+  });
+};
+
 export const useComponents = ({
   frame,
   items,
+  keepPlacement = false,
   onChange,
   select,
 }: {
   frame: BoardItem | undefined;
   items: BoardItem[];
+  /**
+   * Saved without moving where new copies go: a component's own screen
+   * (ComponentEditorHost) isn't the frame it was made in.
+   */
+  keepPlacement?: boolean;
   onChange: (next: BoardItem[]) => void;
   select: (ids: string[]) => void;
 }) => {
@@ -414,22 +445,7 @@ export const useComponents = ({
       let { component } = editing;
       if (save && open.length > 0) {
         try {
-          const lids = new Set(open.map((l) => editLinkOf(l)?.l));
-          component = await componentsApi.save({
-            ...draftFrom(
-              open,
-              frame,
-              component.name,
-              editing.props
-                .map((p) => ({
-                  ...p,
-                  more: p.more?.filter((t) => lids.has(t.lid)),
-                }))
-                .filter((p) => lids.has(p.lid)),
-              (l) => editLinkOf(l)?.l ?? null
-            ),
-            id: component.id,
-          });
+          component = await saveOpened(open, frame, editing, keepPlacement);
           keep([component]);
         } catch (e) {
           toast.error(e instanceof Error ? e.message : "Couldn't save it");
@@ -473,7 +489,7 @@ export const useComponents = ({
           );
       }
     },
-    [editing, frame, keep, onChange, select]
+    [editing, frame, keep, keepPlacement, onChange, select]
   );
 
   const remove = useCallback(

@@ -43,6 +43,9 @@ vi.mock("../../../components/admin/ConfirmProvider", () => ({
 }));
 
 const { CreativeEditor } = await import("../CreativeEditor");
+const { ComponentEditorHost } = await import(
+  "../../components/ComponentEditorHost"
+);
 
 let root: Root | null = null;
 let host: HTMLDivElement | null = null;
@@ -105,17 +108,20 @@ function Harness() {
   const [items, setItems] = useState(start);
   latest = items;
   return (
-    <CreativeEditor
-      frameId="fa"
-      items={items}
-      onChange={setItems}
-      onClose={() => undefined}
-    />
+    <>
+      <CreativeEditor
+        frameId="fa"
+        items={items}
+        onChange={setItems}
+        onClose={() => undefined}
+      />
+      <ComponentEditorHost />
+    </>
   );
 }
 
 const button = (text: string) => {
-  const found = [...document.querySelectorAll("button")].find((b) =>
+  const found = [...scope().querySelectorAll("button")].find((b) =>
     (b.textContent ?? "").trim().includes(text)
   );
   if (!found) {
@@ -125,8 +131,11 @@ const button = (text: string) => {
 };
 const settle = () =>
   act(async () => await new Promise((r) => setTimeout(r, 30)));
+/** The component's own screen while it is open, else the page. */
+const scope = (): ParentNode =>
+  document.querySelector(".component-screen") ?? document;
 const rows = () => [
-  ...document.querySelectorAll<HTMLElement>(".creative__layer-row"),
+  ...scope().querySelectorAll<HTMLElement>(".creative__layer-row"),
 ];
 
 it("offers the outer auto layout's fill, open and on a copy", async () => {
@@ -162,7 +171,7 @@ it("offers the outer auto layout's fill, open and on a copy", async () => {
   const auto = rows().find((r) => r.textContent?.includes("Auto layout"));
   act(() => auto?.click());
   const expose = [
-    ...document.querySelectorAll<HTMLElement>(".components__expose button"),
+    ...scope().querySelectorAll<HTMLElement>(".components__expose button"),
   ].map((b) => (b.textContent ?? "").trim());
   expect(expose).toContain("Fill");
   expect(expose).toContain("Outline");

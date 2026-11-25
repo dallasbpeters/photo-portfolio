@@ -54,9 +54,12 @@ import "./Components.css";
 export function ComponentsSection({
   chosen,
   comps,
+  onEdit = comps.startEdit,
 }: {
   chosen: BoardItem[];
   comps: ReturnType<typeof useComponents>;
+  /** Opens a copy's component: in its own screen, or in place there. */
+  onEdit?: (item: BoardItem) => void;
 }) {
   const kitDoc = useActiveBrand()?.kit?.resolvedDoc ?? null;
   if (comps.editing) {
@@ -137,7 +140,7 @@ export function ComponentsSection({
             {only ? (
               <button
                 className="creative__add"
-                onClick={() => comps.startEdit(only)}
+                onClick={() => onEdit(only)}
                 title="Open the component to change it; every copy follows"
                 type="button"
               >

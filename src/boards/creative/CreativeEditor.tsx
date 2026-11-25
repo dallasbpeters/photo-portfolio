@@ -23,6 +23,7 @@ import { Artboard } from "./Artboard";
 import { BrandPanel } from "./BrandPanel";
 import { ContextBar } from "./ContextBar";
 import { ComponentsSection } from "./components/ComponentsSection";
+import { useComponentScreen } from "./components/componentScreen";
 import { useComponents } from "./components/useComponents";
 import { layersOf, newImage, newShape } from "./creativeModel";
 import { EditorOverlays } from "./EditorOverlays";
@@ -47,6 +48,12 @@ import "./CreativeEditor.css";
  */
 
 export interface CreativeEditorProps {
+  /**
+   * The copy this editor opens for editing, as a component's own screen
+   * (ComponentEditorHost): it opens the copy at once and closes when the
+   * editing ends, Done or Cancel.
+   */
+  componentScreen?: string;
   frameId: string;
   items: BoardItem[];
   onAddComposition?: (composition: StudioComposition) => void;
@@ -81,6 +88,7 @@ const backgroundOf = (
 };
 
 export function CreativeEditor({
+  componentScreen,
   frameId,
   items,
   onChange,
@@ -152,18 +160,29 @@ export function CreativeEditor({
   const comps = useComponents({
     frame,
     items,
+    keepPlacement: Boolean(componentScreen),
     onChange,
     select: selection.setIds,
+  });
+  const screen = useComponentScreen({
+    comps,
+    copyId: componentScreen,
+    items,
+    onClose,
+    panels: panelWidths,
   });
 
   // Keys, caught before the board's own so a Delete here never reaches the
   // board's selection. Esc lets go of the selection, then closes the editor.
   useShortcuts(cmd.commands, {
     onEscape: () =>
-      selection.primary || chosen.length ? setSelectedId(null) : onClose(),
+      selection.primary || chosen.length
+        ? setSelectedId(null)
+        : screen.finish(),
     // The palette and sheet close themselves; the Studio closes on Esc here.
     onPausedEscape: () => (overlay ? setOverlay(null) : setStudio(null)),
-    paused: overlay !== null || studio !== null,
+    // A component's own screen over this one has the keys while it is open.
+    paused: overlay !== null || studio !== null || screen.paused,
   });
 
   if (!frame) {
@@ -201,10 +220,10 @@ export function CreativeEditor({
     <div
       aria-label={`Design ${name}`}
       aria-modal
-      className={panelWidths.className}
+      className={screen.className}
       data-frame-editor=""
       role="dialog"
-      style={panelWidths.style}
+      style={screen.style}
     >
       {layerMenu.menu}
       <StackPanelFor
@@ -267,7 +286,7 @@ export function CreativeEditor({
           />
           <button
             className="creative__button creative__button--primary"
-            onClick={onClose}
+            onClick={screen.finish}
             type="button"
           >
             <X size={15} />
@@ -350,7 +369,7 @@ export function CreativeEditor({
         <p className="creative__hint">
           Drop image files on the artboard to add them.
         </p>
-        <ComponentsSection chosen={chosen} comps={comps} />
+        <ComponentsSection chosen={chosen} comps={comps} onEdit={screen.open} />
         <p className="creative__label">Layers</p>
         <LayersList
           layers={layers}
@@ -406,7 +425,7 @@ export function CreativeEditor({
           onCopyMoved={cmd.copyMoved}
           onDropFiles={onDropFiles}
           onEditText={setEditingId}
-          onOpenComponent={comps.startEdit}
+          onOpenComponent={screen.open}
           onSelect={selection.select}
           onSelectMany={selection.setIds}
           onTextChange={(id, body) => patch(id, { body })}
