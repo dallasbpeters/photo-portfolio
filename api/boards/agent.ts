@@ -119,8 +119,8 @@ const answer = async (res: VercelResponse, sql: Sql, call: AgentCall) => {
     await streamAgentReply({
       messages,
       mode,
-      onCost: (cents) =>
-        recordCall(sql, { boardId, caller, cents, mode }).catch(
+      onUsage: (usage) =>
+        recordCall(sql, { boardId, caller, mode, usage }).catch(
           (e: unknown) => {
             console.error("[canvas agent] could not record the call", e);
           }

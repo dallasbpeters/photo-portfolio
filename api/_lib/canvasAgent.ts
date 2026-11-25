@@ -102,15 +102,42 @@ export const visitorLimit = async (
   return null;
 };
 
+/** What one reply used, as it is kept (db/patches/055). */
+export interface CallUsage {
+  cacheRead: number;
+  cacheWrite: number;
+  cents: number;
+  input: number;
+  model: string;
+  output: number;
+}
+
 export const recordCall = async (
   sql: Sql,
-  call: { boardId: string; caller: string; cents: number; mode: AgentMode }
+  call: { boardId: string; caller: string; mode: AgentMode; usage: CallUsage }
 ): Promise<void> => {
+  const u = call.usage;
   await sql`
-    INSERT INTO board_agent_calls (board_id, mode, caller, cents)
-    VALUES (${call.boardId}, ${call.mode}, ${call.caller}, ${call.cents})
+    INSERT INTO board_agent_calls (
+      board_id, mode, caller, model, input_tokens, output_tokens,
+      cache_read_tokens, cache_write_tokens, cents
+    )
+    VALUES (
+      ${call.boardId}, ${call.mode}, ${call.caller}, ${u.model}, ${u.input},
+      ${u.output}, ${u.cacheRead}, ${u.cacheWrite}, ${u.cents}
+    )
   `;
 };
+
+/** The AI SDK's count of a finished reply, as kept. */
+export const usageOf = (usage: LanguageModelUsage): CallUsage => ({
+  cacheRead: usage.inputTokenDetails.cacheReadTokens ?? 0,
+  cacheWrite: usage.inputTokenDetails.cacheWriteTokens ?? 0,
+  cents: centsOfUsage(usage),
+  input: usage.inputTokenDetails.noCacheTokens ?? usage.inputTokens ?? 0,
+  model: AGENT_MODEL,
+  output: usage.outputTokens ?? 0,
+});
 
 /** The agent's tools for the AI SDK: schemas only, run in the browser. */
 const toolSet = (mode: AgentMode) =>
@@ -143,12 +170,12 @@ export const centsOfUsage = (usage: LanguageModelUsage): number =>
 export const streamAgentReply = async ({
   messages,
   mode,
-  onCost,
+  onUsage,
   response,
 }: {
   messages: UIMessage[];
   mode: AgentMode;
-  onCost: (cents: number) => Promise<void>;
+  onUsage: (usage: CallUsage) => Promise<void>;
   response: ServerResponse;
 }): Promise<void> => {
   // Vercel's identity where federation is set up (every deployment); an
@@ -165,7 +192,7 @@ export const streamAgentReply = async ({
     maxOutputTokens: 16_000,
     messages: await convertToModelMessages(messages, { tools }),
     model: anthropic(AGENT_MODEL),
-    onFinish: ({ totalUsage }) => onCost(centsOfUsage(totalUsage)),
+    onFinish: ({ totalUsage }) => onUsage(usageOf(totalUsage)),
     providerOptions: {
       anthropic: {
         // The tools and system prompt are the same every request, so they

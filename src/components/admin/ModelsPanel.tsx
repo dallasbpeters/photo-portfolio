@@ -15,6 +15,7 @@ import {
 import { useConfirm } from "./ConfirmProvider";
 import { ModelForm } from "./ModelForm";
 import { ModelRow } from "./ModelRow";
+import { UsageSection } from "./UsageSection";
 
 /**
  * The models a Generate node may use, editable without code.
@@ -163,6 +164,10 @@ export function ModelsPanel() {
           ))}
         </AdminList>
       )}
+
+      {/* What the models cost to run: the Claude tokens the board assistant
+          used, here rather than on a page of its own. */}
+      <UsageSection />
     </AdminListPage>
   );
 }

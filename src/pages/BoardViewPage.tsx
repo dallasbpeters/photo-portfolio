@@ -24,6 +24,7 @@ import { type BoardComment, commentsApi } from "../services/comments";
 import { boardsApi } from "../services/portfolioService";
 import { useSiteSettings } from "../theme/SiteSettingsProvider";
 import type { Board, BoardItem, BoardWire } from "../types";
+import { useFreshWhileEditing } from "./boardEdit/useFreshWhileEditing";
 import { useVisitorEdit } from "./boardEdit/useVisitorEdit";
 import { VisitorEditPanel } from "./boardEdit/VisitorEditPanel";
 import { DownloadFramesMenu } from "./DownloadFramesMenu";
@@ -273,6 +274,12 @@ export function BoardViewPage() {
   const [comments, setComments] = useState<BoardComment[]>([]);
   const [showComments, setShowComments] = useState(false);
   const visitorEdit = useVisitorEdit(slug);
+  const reloadBoard = useCallback(() => {
+    if (slug) {
+      boardsApi.get(slug).then(setBoard, () => undefined);
+    }
+  }, [slug]);
+  useFreshWhileEditing(visitorEdit.open, reloadBoard);
   const [commentMode, setCommentMode] = useState(false);
   const [commentTarget, setCommentTarget] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
