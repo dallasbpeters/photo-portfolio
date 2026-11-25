@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { MAX_COMMENT_BODY, MAX_COMMENT_NAME } from "../../../config/comments";
+import { PlainTextEditor } from "../PlainTextEditor";
 import "./CommentDialog.css";
 
 interface CommentDialogProps {
@@ -68,16 +69,15 @@ export function CommentDialog({
               value={name}
             />
           </label>
-          <label className="comment-dialog__field-group">
+          <div className="comment-dialog__field-group">
             <span className="comment-dialog__label">Comment</span>
-            <textarea
+            <PlainTextEditor
               className="comment-dialog__field comment-dialog__field--multiline"
-              maxLength={MAX_COMMENT_BODY}
-              onChange={(e) => setBody(e.target.value)}
-              placeholder="What would you change about this one?"
+              label="Comment: what would you change about this one?"
+              onChange={(next) => setBody(next.slice(0, MAX_COMMENT_BODY))}
               value={body}
             />
-          </label>
+          </div>
         </div>
 
         <footer className="comment-dialog__footer">

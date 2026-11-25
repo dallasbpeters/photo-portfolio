@@ -123,3 +123,26 @@ it("unlocks with the password, then saves a changed field under a name", async (
   act(() => root.unmount());
   host.remove();
 });
+
+it("asks no password on a board open to anyone with the link", () => {
+  passed = null;
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  act(() =>
+    root.render(
+      <VisitorEditPanel
+        board="open-board"
+        components={[component]}
+        items={items}
+        onClose={() => undefined}
+        onSaved={() => undefined}
+        openToAll
+      />
+    )
+  );
+  expect(host.querySelector("input[type=password]")).toBeNull();
+  expect(host.querySelector('[aria-label="Title in Page 1"]')).not.toBeNull();
+  act(() => root.unmount());
+  host.remove();
+});

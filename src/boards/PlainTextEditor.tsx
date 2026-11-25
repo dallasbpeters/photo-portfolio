@@ -2,9 +2,10 @@ import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 
 /**
- * A TipTap editor for one of a board's words: paragraphs and line breaks,
- * nothing else, since the words are drawn by the frame in its own type. What
- * comes out is plain text, a line per paragraph, as the component stores it.
+ * A TipTap editor for plain words: paragraphs and line breaks, nothing
+ * else. What comes out is plain text, a line per paragraph. Used where a
+ * visitor writes: a board's exposed words (VisitorEditPanel) and a comment
+ * (CommentDialog).
  */
 
 const docOf = (text: string) => ({
@@ -15,11 +16,14 @@ const docOf = (text: string) => ({
   type: "doc",
 });
 
-export function VisitorTextEditor({
+export function PlainTextEditor({
+  className,
   label,
   onChange,
   value,
 }: {
+  /** The editable area's class, for the surface it sits on. */
+  className: string;
   label: string;
   onChange: (next: string) => void;
   value: string;
@@ -27,7 +31,12 @@ export function VisitorTextEditor({
   const editor = useEditor({
     content: docOf(value),
     editorProps: {
-      attributes: { "aria-label": label, class: "visitor-edit__text" },
+      attributes: {
+        "aria-label": label,
+        "aria-multiline": "true",
+        class: className,
+        role: "textbox",
+      },
     },
     extensions: [
       StarterKit.configure({

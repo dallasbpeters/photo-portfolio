@@ -6,6 +6,7 @@ import {
   boardHistoryApi,
 } from "../../../services/boardHistory";
 import { Button } from "../../ui/button";
+import { Checkbox } from "../../ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -111,6 +112,7 @@ export function BoardHistory({ boardId }: { boardId: string | null }) {
   const [open, setOpen] = useState(false);
   const [versions, setVersions] = useState<BoardVersion[] | null>(null);
   const [editable, setEditable] = useState(false);
+  const [openToAll, setOpenToAll] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
 
   const load = useCallback(() => {
@@ -122,6 +124,7 @@ export function BoardHistory({ boardId }: { boardId: string | null }) {
       .then((out) => {
         setVersions(out.versions);
         setEditable(out.editable);
+        setOpenToAll(out.open === true);
       })
       .catch(() => setVersions([]));
   }, [boardId]);
@@ -165,11 +168,42 @@ export function BoardHistory({ boardId }: { boardId: string | null }) {
               what is there now is kept first, so a restore can be undone.
             </DialogDescription>
           </DialogHeader>
-          <EditPassword
-            boardId={boardId}
-            editable={editable}
-            onChange={setEditable}
-          />
+          <label className="board-history__open" htmlFor="board-edit-open">
+            <Checkbox
+              checked={openToAll}
+              id="board-edit-open"
+              onChange={(event) => {
+                const on = event.currentTarget.checked;
+                boardHistoryApi
+                  .setOpen(boardId, on)
+                  .then((out) => {
+                    setOpenToAll(out.open);
+                    setEditable(false);
+                    toast.success(
+                      out.open
+                        ? "Anyone with the link can edit what it exposes"
+                        : "Editing is off"
+                    );
+                  })
+                  .catch((e: unknown) =>
+                    toast.error(
+                      e instanceof Error ? e.message : "Couldn't change it"
+                    )
+                  );
+              }}
+            />
+            Anyone with the link can edit, no password
+          </label>
+          {openToAll ? null : (
+            <EditPassword
+              boardId={boardId}
+              editable={editable}
+              onChange={(next) => {
+                setEditable(next);
+                setOpenToAll(false);
+              }}
+            />
+          )}
           {versions === null ? (
             <p className="board-history__note">Loading…</p>
           ) : null}

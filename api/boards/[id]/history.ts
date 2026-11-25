@@ -10,6 +10,7 @@ import {
   applyVisitorChanges,
   boardPassValid,
   cleanAuthor,
+  isOpenBoard,
   parseChanges,
   unlockBoard,
 } from "../../_lib/boardVisitorEdit.js";
@@ -27,6 +28,7 @@ import { hashPassword, passwordProblem } from "../../_lib/reviewAccess.js";
  *   POST unlock             a visitor's password, for a pass
  *   POST save               a visitor's changes, with their pass and name
  *   POST password           the owner sets the edit password, or clears it
+ *   POST open               the owner lets anyone with the link edit, or not
  *   POST restore            the owner puts a version back
  *
  * The board is named by id or by its published slug, as the board route does.
@@ -68,6 +70,7 @@ async function ownerGet(sql: Sql, board: Row, req: VercelRequest) {
   return {
     body: {
       editable: accessOfBoard(board.edit_access) !== null,
+      open: isOpenBoard(board.edit_access),
       versions: await listVersions(sql, board.id),
     },
     status: 200,
@@ -79,9 +82,13 @@ async function visitorPost(
   board: Row,
   body: Record<string, unknown>
 ) {
+  const open = isOpenBoard(board.edit_access);
   const access = accessOfBoard(board.edit_access);
-  if (!(board.is_public && access)) {
+  if (!(board.is_public && (open || access))) {
     return { body: { error: "This board isn't open for edits" }, status: 403 };
+  }
+  if (!access) {
+    return await saveVisitor(sql, board, body);
   }
   if (body.action === "unlock") {
     const pass = unlockBoard(body.password, board.id, access);
@@ -92,6 +99,15 @@ async function visitorPost(
   if (!boardPassValid(body.pass, board.id, access)) {
     return { body: { error: "Enter the board's password first" }, status: 401 };
   }
+  return await saveVisitor(sql, board, body);
+}
+
+/** A visitor's changes, once they may make them. */
+async function saveVisitor(
+  sql: Sql,
+  board: Row,
+  body: Record<string, unknown>
+) {
   const author = cleanAuthor(body.author);
   if (!author) {
     return { body: { error: "Say who is making the change" }, status: 400 };
@@ -109,6 +125,15 @@ async function visitorPost(
 }
 
 async function ownerPost(sql: Sql, board: Row, body: Record<string, unknown>) {
+  if (body.action === "open") {
+    const on = body.open === true;
+    await sql`
+      UPDATE boards
+      SET edit_access = ${on ? JSON.stringify({ open: true }) : null}::jsonb
+      WHERE id = ${board.id}
+    `;
+    return { body: { editable: false, open: on }, status: 200 };
+  }
   if (body.action === "password") {
     if (body.password === null) {
       await sql`UPDATE boards SET edit_access = NULL WHERE id = ${board.id}`;
@@ -137,6 +162,19 @@ async function ownerPost(sql: Sql, board: Row, body: Record<string, unknown>) {
   return { body: { error: "Unknown action" }, status: 400 };
 }
 
+/** The actions only the board's owner may take. */
+const OWNER_ACTIONS = new Set(["open", "password", "restore"]);
+
+/** What a visitor's page needs: may they edit, and without a password? */
+const editStateOf = (board: Row) => {
+  const open = isOpenBoard(board.edit_access);
+  return {
+    editable:
+      board.is_public && (open || accessOfBoard(board.edit_access) !== null),
+    open: board.is_public && open,
+  };
+};
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (handleCors(req, res)) {
     return;
@@ -156,10 +194,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     if (req.method === "GET") {
       if (req.query.part === "edit") {
-        return res.status(200).json({
-          editable:
-            board.is_public && accessOfBoard(board.edit_access) !== null,
-        });
+        return res.status(200).json(editStateOf(board));
       }
       if (!owner) {
         return res.status(401).json({ error: "Unauthorized" });
@@ -169,8 +204,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     if (req.method === "POST") {
       const body = parseJsonBody(req.body);
-      const ownerAction =
-        body.action === "password" || body.action === "restore";
+      const ownerAction = OWNER_ACTIONS.has(String(body.action));
       if (ownerAction && !owner) {
         return res.status(401).json({ error: "Unauthorized" });
       }

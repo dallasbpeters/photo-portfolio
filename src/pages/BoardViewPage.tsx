@@ -533,6 +533,7 @@ export function BoardViewPage() {
             items={board.items ?? []}
             onClose={visitorEdit.close}
             onSaved={async () => setBoard(await boardsApi.get(slug))}
+            openToAll={visitorEdit.openToAll}
           />
         ) : null}
 

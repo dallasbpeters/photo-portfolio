@@ -2,9 +2,9 @@ import { useId, useState } from "react";
 import { toast } from "sonner";
 import { ColorWell } from "../../boards/ColorWell";
 import type { BrandComponent } from "../../boards/components/model";
+import { PlainTextEditor } from "../../boards/PlainTextEditor";
 import { boardHistoryApi, boardPass } from "../../services/boardHistory";
 import type { BoardItem } from "../../types";
-import { VisitorTextEditor } from "./VisitorTextEditor";
 import { fieldKey, visitorFields } from "./visitorFields";
 import "./VisitorEditPanel.css";
 
@@ -95,16 +95,21 @@ export function VisitorEditPanel({
   items,
   onClose,
   onSaved,
+  openToAll = false,
 }: {
   /** The board's published slug. */
   board: string;
+  /** Open to anyone with the link: no password asked. */
+  openToAll?: boolean;
   components: BrandComponent[];
   items: BoardItem[];
   onClose: () => void;
   onSaved: () => Promise<void> | void;
 }) {
   const nameId = useId();
-  const [unlocked, setUnlocked] = useState(() => Boolean(boardPass(board)));
+  const [unlocked, setUnlocked] = useState(
+    () => openToAll || Boolean(boardPass(board))
+  );
   const [author, setAuthor] = useState(storedAuthor);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
@@ -201,7 +206,8 @@ export function VisitorEditPanel({
                         value={drafts[fieldKey(f)] ?? f.value}
                       />
                     ) : (
-                      <VisitorTextEditor
+                      <PlainTextEditor
+                        className="visitor-edit__text"
                         label={`${f.label} in ${g.name}`}
                         onChange={(next) =>
                           setDrafts((d) => ({ ...d, [fieldKey(f)]: next }))

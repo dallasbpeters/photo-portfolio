@@ -15,6 +15,15 @@
   right: calc(var(--spacing) * 4);
   width: calc(var(--spacing) * 80);
   max-height: calc(100% - 6rem);
+  /* Dark, as the comment dialog is: its words are set white. */
+  color: #fff;
+  background: var(--color-admin-panel);
+  border-color: color-mix(in oklch, #fff 15%, transparent);
+}
+
+.comments-panel .panel-header {
+  color: #fff;
+  border-bottom-color: color-mix(in oklch, #fff 10%, transparent);
 }
 
 .comments-panel__header-title {
@@ -22,7 +31,7 @@
   gap: calc(var(--spacing) * 1.5);
   align-items: center;
   font-size: var(--text-micro-xs);
-  color: color-mix(in oklch, var(--color-board-ink) 70%, transparent);
+  color: color-mix(in oklch, #fff 70%, transparent);
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro-caps);
 }
@@ -85,7 +94,7 @@
   margin-block-start: calc(var(--spacing) * 0.5);
   font-size: var(--text-micro-md);
   line-height: 1.625;
-  color: var(--color-board-ink);
+  color: color-mix(in oklch, #fff 85%, transparent);
   overflow-wrap: break-word;
 }
 

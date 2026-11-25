@@ -62,3 +62,10 @@
   font-size: var(--text-sm);
   opacity: 0.7;
 }
+
+.board-history__open {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  font-size: var(--text-sm);
+}

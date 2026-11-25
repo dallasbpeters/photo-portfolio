@@ -122,7 +122,15 @@
 .comment-dialog__field--multiline {
   min-height: calc(var(--spacing) * 24);
   line-height: 1.625;
-  resize: vertical;
+}
+
+/* A TipTap editor (PlainTextEditor): its paragraphs sit flush. */
+.comment-dialog__field--multiline p {
+  margin: 0;
+}
+
+.comment-dialog__field--multiline:focus-visible {
+  border-color: color-mix(in oklch, #fff 40%, transparent);
 }
 
 .comment-dialog__footer {

@@ -68,13 +68,20 @@ const keepPass = (board: string, pass: string | null) => {
 };
 
 export const boardHistoryApi = {
-  /** Whether visitors may edit this published board. False if it can't say. */
-  editable: async (board: string): Promise<boolean> => {
+  /**
+   * Whether visitors may edit this published board, and whether without a
+   * password (open to anyone with the link). Neither, if it can't say.
+   */
+  editable: async (
+    board: string
+  ): Promise<{ editable: boolean; open: boolean }> => {
     try {
-      return (await call<{ editable: boolean }>(board, { query: "?part=edit" }))
-        .editable;
+      const out = await call<{ editable: boolean; open?: boolean }>(board, {
+        query: "?part=edit",
+      });
+      return { editable: out.editable, open: out.open === true };
     } catch {
-      return false;
+      return { editable: false, open: false };
     }
   },
   forgetPass: (board: string) => keepPass(board, null),
@@ -86,6 +93,9 @@ export const boardHistoryApi = {
     call<{ applied: number; updatedAt: string }>(board, {
       body: { action: "save", author, changes, pass: boardPass(board) },
     }),
+  /** Anyone with the link may edit, with no password; or not. */
+  setOpen: (board: string, open: boolean) =>
+    call<{ open: boolean }>(board, { body: { action: "open", open } }),
   setPassword: (board: string, password: string | null) =>
     call<{ editable: boolean }>(board, {
       body: { action: "password", password },
@@ -101,7 +111,10 @@ export const boardHistoryApi = {
       query: `?version=${encodeURIComponent(versionId)}`,
     }),
   versions: (board: string) =>
-    call<{ editable: boolean; versions: BoardVersion[] }>(board, {
-      query: "?part=versions",
-    }),
+    call<{ editable: boolean; open?: boolean; versions: BoardVersion[] }>(
+      board,
+      {
+        query: "?part=versions",
+      }
+    ),
 };

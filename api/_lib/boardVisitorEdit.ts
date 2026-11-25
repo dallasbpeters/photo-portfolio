@@ -41,6 +41,9 @@ const bag = (v: unknown): Record<string, unknown> | null =>
     ? (v as Record<string, unknown>)
     : null;
 
+/** Open to anyone with the link, no password: `{ "open": true }`. */
+export const isOpenBoard = (raw: unknown): boolean => bag(raw)?.open === true;
+
 export const accessOfBoard = (raw: unknown): ReviewAccess | null => {
   const o = bag(raw);
   return typeof o?.hash === "string" && typeof o.salt === "string"
