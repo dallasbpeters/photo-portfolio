@@ -3,6 +3,7 @@ import {
   Copy,
   Download,
   ImageIcon,
+  LayoutTemplate,
   PaintBucket,
   Plus,
   RefreshCw,
@@ -18,6 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { paletteFor } from "./chosenColors";
+import type { StudioComposition } from "./composition";
 import { useBrandCopy } from "./layouts/brandCopy";
 import { PresetBar } from "./PresetBar";
 import { saveBlob, svgToPngBlob } from "./render";
@@ -30,6 +32,7 @@ import { usePaintTiles } from "./TilePaint";
 import { defaultsOf } from "./tools";
 import type { ImageTool, StudioRecipe, StudioValues } from "./types";
 import { useBrandPicture } from "./useBrandPicture";
+import { useLayoutFrame } from "./useLayoutFrame";
 
 /**
  * One image generator: live preview, size, its settings, and the ways out
@@ -152,6 +155,7 @@ export function ImageToolView({
   editing,
   frame,
   onAdd,
+  onAddComposition,
   onResize,
   onResizeReset,
   onValues,
@@ -165,6 +169,8 @@ export function ImageToolView({
   /** Working for a frame in the editor: its size first, and a background button. */
   frame?: StudioFrame;
   onAdd: (file: File, recipe: StudioRecipe) => Promise<void> | void;
+  /** Layout tools: put the layout on the board as a designed frame. */
+  onAddComposition?: (composition: StudioComposition) => void;
   onResize?: (e: React.PointerEvent<HTMLElement>) => void;
   onResizeReset?: () => void;
   onValues: (values: StudioValues) => void;
@@ -251,6 +257,17 @@ export function ImageToolView({
     }),
     [brand, size, shownImage, paletteKey]
   );
+  const { addFrame, mainClass } = useLayoutFrame({
+    brand,
+    brandSource: fromBrand.source,
+    ctx,
+    editing: Boolean(editing),
+    imageUrl,
+    onAddComposition,
+    source,
+    tool,
+    values,
+  });
   // Built when it's wanted (the board, a download), not on every change:
   // the preview draws itself (StudioPreview).
   const svgNow = () => tool.render(values, ctx);
@@ -382,11 +399,17 @@ export function ImageToolView({
         values={values}
       />
       <div className="studio__actions">
-        <button
-          className="studio__button studio__button--primary"
-          onClick={() => void add()}
-          type="button"
-        >
+        {addFrame ? (
+          <button
+            className="studio__button studio__button--primary"
+            onClick={() => void addFrame()}
+            title="A frame of editable layers: words, shapes, the picture"
+            type="button"
+          >
+            <LayoutTemplate size={14} /> Add as frame
+          </button>
+        ) : null}
+        <button className={mainClass} onClick={() => void add()} type="button">
           <PrimaryLabel editing={editing} where={where} />
         </button>
         {frame && !editing?.fill ? (

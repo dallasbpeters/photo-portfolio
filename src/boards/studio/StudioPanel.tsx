@@ -184,6 +184,7 @@ export function StudioPanel({
         frame={frame}
         key={tool.id}
         onAdd={onAdd}
+        onAddComposition={onAddComposition}
         onResize={size.startResize}
         onResizeReset={size.reset}
         onValues={(values) => {

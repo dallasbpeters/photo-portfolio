@@ -1,6 +1,7 @@
 import type { Font } from "opentype.js";
 import { hex, rgb } from "../generators/recolour";
 import type { RenderContext, StudioParam, StudioValues } from "../types";
+import { note, quietly, raw } from "./tape";
 
 /**
  * What the layout tools (social posts, brand sheets) are built from: type set
@@ -13,10 +14,17 @@ import type { RenderContext, StudioParam, StudioValues } from "../types";
 
 export interface Roles {
   accent: string;
+  /** A colour picked for one part, over the role it would take. */
+  button?: string;
+  buttonInk?: string;
+  decor?: string;
   ground: string;
+  head?: string;
   ink: string;
+  kicker?: string;
   /** The ink, quietened: captions, handles, rules. */
   muted: string;
+  text?: string;
 }
 
 const luminance = (colour: string): number => {
@@ -102,7 +110,8 @@ export const rolesFor = (palette: string[], theme: string): Roles => {
 };
 
 /** The roles for a layout's settings: its theme, or the three colours picked. */
-export const rolesOf = (palette: string[], v: StudioValues): Roles =>
+/** The theme's roles, before any part's own colour is put over them. */
+const themeRoles = (palette: string[], v: StudioValues): Roles =>
   v.theme === "picked"
     ? rolesFor(
         [
@@ -113,6 +122,58 @@ export const rolesOf = (palette: string[], v: StudioValues): Roles =>
         "picked"
       )
     : rolesFor(palette, String(v.theme || "light"));
+
+/** Each part's own colour setting, and the role it starts from. */
+export const PART_COLOURS = [
+  { key: "bgColour", label: "Background", role: "ground" },
+  { key: "headColour", label: "Headline", role: "head" },
+  { key: "kickerColour", label: "Small line", role: "kicker" },
+  { key: "bodyColour", label: "Body text", role: "text" },
+  { key: "buttonColour", label: "Button", role: "button" },
+  { key: "buttonInkColour", label: "Button text", role: "buttonInk" },
+  { key: "decorColour", label: "Decoration", role: "decor" },
+] as const;
+
+const HEX = /^#[\da-f]{6}(?:[\da-f]{2})?$/i;
+
+/** The roles for a layout: its theme, with any part's own colour put over. */
+export const rolesOf = (palette: string[], v: StudioValues): Roles => {
+  const roles = themeRoles(palette, v);
+  const own = (key: string) => {
+    const value = v[key];
+    return typeof value === "string" && HEX.test(value) ? value : undefined;
+  };
+  const ground = own("bgColour") ?? roles.ground;
+  const parts: Partial<Roles> = {};
+  for (const { key, role } of PART_COLOURS) {
+    const value = own(key);
+    if (value && role !== "ground") {
+      parts[role] = value;
+    }
+  }
+  return {
+    ...roles,
+    ...parts,
+    ground,
+    // The quiet ink is mixed toward whatever the ground now is.
+    muted: mixed(roles.ink, ground, 0.38),
+  };
+};
+
+/** What a part is drawn in when it has no colour of its own (shown in its well). */
+const autoColour = (role: string) => (v: StudioValues, palette: string[]) => {
+  const r = themeRoles(palette, v);
+  const auto: Record<string, string> = {
+    button: r.accent,
+    buttonInk: r.ground,
+    decor: r.accent,
+    ground: r.ground,
+    head: r.ink,
+    kicker: r.accent,
+    text: r.muted,
+  };
+  return auto[role] ?? r.ink;
+};
 
 const picked = (v: StudioValues) => v.theme === "picked";
 
@@ -130,10 +191,19 @@ export const colourParams: StudioParam[] = [
       { label: "Light ground", value: "light" },
       { label: "Dark ground", value: "dark" },
       { label: "Brand colour ground", value: "brand" },
-      { label: "Pick them", value: "picked" },
     ],
     type: "select",
   },
+  // Then any part in a colour of its own; Auto puts it back on the theme's.
+  ...PART_COLOURS.map(
+    ({ key, label, role }): StudioParam => ({
+      auto: autoColour(role),
+      default: "",
+      key,
+      label,
+      type: "color",
+    })
+  ),
   {
     default: PAPER,
     key: "groundColour",
@@ -164,6 +234,11 @@ const r1 = (n: number) => Math.round(n * 10) / 10;
 export interface TextStyle {
   align?: "center" | "left" | "right";
   fill: string;
+  /**
+   * Never left out: a headline. It comes down to a quarter of its size to
+   * fit, and past that is set at that size anyway rather than vanish.
+   */
+  keep?: boolean;
   /** Line spacing as a multiple of the size. */
   lead?: number;
   /** Tallest the block may be; the size comes down until it fits. */
@@ -193,6 +268,8 @@ const SHRINK = 0.92;
 const SMALLEST = 6;
 /** The least of its size a block is set at before it is left out. */
 const GIVE_UP = 0.5;
+/** The least of its size a kept block (a headline) is brought down to. */
+const KEEP_FLOOR = 0.25;
 
 /** Words broken into lines no wider than `width`, keeping given line breaks. */
 export const wrapLines = (
@@ -251,13 +328,21 @@ export const setText = (
     (style.maxLines !== undefined && fit.lines.length > style.maxLines) ||
     (style.maxH !== undefined && fit.h > style.maxH) ||
     fit.lines.some((l) => fit.measure(l) > style.w);
-  while (tooBig() && size > SMALLEST) {
-    size *= SHRINK;
+  const floor = Math.max(
+    SMALLEST,
+    style.keep ? style.size * KEEP_FLOOR : SMALLEST
+  );
+  while (tooBig() && size > floor) {
+    size = Math.max(floor, size * SHRINK);
     fit = setAt(font, text, style, size);
+    if (size === floor) {
+      break;
+    }
   }
-  // Brought down past half its size, a line is no longer the thing the layout
-  // meant (a caption becomes fine print): leave it out rather than squeeze it.
-  if (tooBig() || size < style.size * GIVE_UP) {
+  // Brought down past half its size, a caption is no longer the thing the
+  // layout meant (it becomes fine print): left out rather than squeezed. A
+  // headline is kept, at its floor if it must be: the post is about it.
+  if (!style.keep && (tooBig() || size < style.size * GIVE_UP)) {
     return NONE;
   }
   const d = fit.lines
@@ -273,10 +358,27 @@ export const setText = (
       return font.getPath(line, x, y, size, fit.options).toPathData(1);
     })
     .join("");
+  const mark = d
+    ? note({
+        align: style.align ?? "left",
+        fill: style.fill,
+        font,
+        h: fit.h,
+        kind: "text",
+        lead: style.lead ?? 1.15,
+        size,
+        text: style.upper ? text.toUpperCase() : text,
+        track: style.track ?? 0,
+        upper: Boolean(style.upper),
+        w: style.w,
+        x: style.x,
+        y: style.y,
+      })
+    : "";
   return {
     h: fit.h,
     size,
-    svg: d ? `<path d="${d}" fill="${style.fill}"/>` : "",
+    svg: d ? `${mark}<path d="${d}" fill="${style.fill}"/>` : "",
   };
 };
 
@@ -290,10 +392,10 @@ export const rect = (
   fill: string,
   radius = 0
 ): string =>
-  `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(Math.max(0, w))}" height="${r1(Math.max(0, h))}"${radius ? ` rx="${r1(radius)}"` : ""} fill="${fill}"/>`;
+  `${note({ fill, h, kind: "rect", radius, w, x, y })}<rect x="${r1(x)}" y="${r1(y)}" width="${r1(Math.max(0, w))}" height="${r1(Math.max(0, h))}"${radius ? ` rx="${r1(radius)}"` : ""} fill="${fill}"/>`;
 
 export const circle = (x: number, y: number, r: number, fill: string) =>
-  `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r)}" fill="${fill}"/>`;
+  `${note({ fill, kind: "circle", r, x, y })}<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r)}" fill="${fill}"/>`;
 
 /** A five-point star centred on (x, y). */
 export const star = (x: number, y: number, r: number, fill: string) => {
@@ -303,7 +405,7 @@ export const star = (x: number, y: number, r: number, fill: string) => {
     const rr = i % 2 === 0 ? r : r * 0.45;
     pts.push(`${r1(x + Math.cos(a) * rr)},${r1(y + Math.sin(a) * rr)}`);
   }
-  return `<polygon points="${pts.join(" ")}" fill="${fill}"/>`;
+  return `${note({ fill, kind: "star", r, x, y })}<polygon points="${pts.join(" ")}" fill="${fill}"/>`;
 };
 
 /* -------------------------------------------------------------- picture */
@@ -379,6 +481,18 @@ export const photo = (
   radius = 0,
   fit: Fit = "cover"
 ): string => {
+  const mark = note({ empty, fit, kind: "photo", radius, shape, ...box });
+  return mark + quietly(() => drawPhoto(image, box, empty, shape, radius, fit));
+};
+
+const drawPhoto = (
+  image: Picture | null,
+  box: { h: number; w: number; x: number; y: number },
+  empty: string,
+  shape: "circle" | "rect",
+  radius: number,
+  fit: Fit
+): string => {
   const url = image ? cropped(image, box.w, box.h, fit) : null;
   if (!url) {
     return shape === "circle"
@@ -403,7 +517,9 @@ export const scrim = (
   colour: string
 ): string => {
   const id = idOf("scrim", box);
-  return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${colour}" stop-opacity="0"/><stop offset="1" stop-color="${colour}" stop-opacity="0.82"/></linearGradient></defs>${rect(box.x, box.y, box.w, box.h, `url(#${id})`)}`;
+  return raw(
+    `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${colour}" stop-opacity="0"/><stop offset="1" stop-color="${colour}" stop-opacity="0.82"/></linearGradient></defs>${quietly(() => rect(box.x, box.y, box.w, box.h, `url(#${id})`))}`
+  );
 };
 
 /** A text setting, trimmed, or its default when cleared. */

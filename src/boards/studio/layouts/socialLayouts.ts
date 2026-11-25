@@ -2,6 +2,7 @@ import { photo, rect, said, scrim, setText, star } from "./layoutKit";
 import { footer, kicker, stack } from "./layoutParts";
 import { type Layout, type LayoutKit, layoutsTool, pill } from "./layoutTool";
 import { MORE_LAYOUTS } from "./moreLayouts";
+import { raw } from "./tape";
 
 const quote: (k: LayoutKit) => string = (k) => {
   const { c, m, u, W, H } = k;
@@ -17,7 +18,8 @@ const quote: (k: LayoutKit) => string = (k) => {
     y: m - u * 6,
   });
   const words = setText(k.head, said(k.v, "headline"), {
-    fill: c.ink,
+    fill: k.c.head ?? c.ink,
+    keep: true,
     lead: 1.08,
     maxH: H - y - m - u * 16,
     size: u * 10,
@@ -29,7 +31,7 @@ const quote: (k: LayoutKit) => string = (k) => {
     k.body,
     said(k.v, "body") && `\u2014 ${said(k.v, "body")}`,
     {
-      fill: c.muted,
+      fill: k.c.text ?? c.muted,
       maxLines: 2,
       size: u * 3.6,
       w,
@@ -46,17 +48,18 @@ const announce: (k: LayoutKit) => string = (k) => {
   const top = kicker(k, m, m, w);
   const headY = m + (top.h ? top.h + u * 4 : 0);
   const head = setText(k.head, said(k.v, "headline"), {
-    fill: c.ink,
+    fill: k.c.head ?? c.ink,
+    keep: true,
     lead: 1.02,
     // Clear of the button along the foot.
-    maxH: Math.min(H * 0.48, H - m - u * 11.2 - headY),
+    maxH: H - m - u * 11.2 - headY,
     size: u * 14,
     w,
     x: m,
     y: headY,
   });
   const body = setText(k.body, said(k.v, "body"), {
-    fill: c.muted,
+    fill: k.c.text ?? c.muted,
     lead: 1.35,
     maxH: H - m - u * 11.2 - (headY + head.h + u * 4),
     maxLines: k.wide ? 2 : 4,
@@ -103,16 +106,24 @@ const photoFull: (k: LayoutKit) => string = (k) => {
   const shade = scrim({ h: H * 0.6, w: W, x: 0, y: H * 0.4 }, "#000000");
   const w = k.wide ? W * 0.6 : W - m * 2;
   const style = {
-    fill: "#ffffff",
+    fill: k.c.head ?? "#ffffff",
     lead: 1.04,
-    maxH: H * 0.34,
+    maxH: H * 0.6,
     size: u * 11,
     w,
     x: m,
   };
-  const first = setText(k.head, said(k.v, "headline"), { ...style, y: 0 });
+  const first = setText(k.head, said(k.v, "headline"), {
+    keep: true,
+    ...style,
+    y: 0,
+  });
   const headY = H - m - u * 6 - first.h;
-  const head = setText(k.head, said(k.v, "headline"), { ...style, y: headY });
+  const head = setText(k.head, said(k.v, "headline"), {
+    keep: true,
+    ...style,
+    y: headY,
+  });
   // On a photo the accent can't be trusted to show; white can.
   const top = kicker(k, m, headY - u * 7, w, "#ffffffcc");
   return pic + shade + top.svg + head.svg + footer(k, "#ffffffcc");
@@ -134,7 +145,7 @@ const event: (k: LayoutKit) => string = (k) => {
   const block = rect(m, m, side, side, c.accent);
   const date = setText(k.head, said(k.v, "kicker"), {
     align: "center",
-    fill: c.ground,
+    fill: k.c.kicker ?? c.ground,
     lead: 1,
     maxH: side - u * 6,
     size: u * 8,
@@ -147,7 +158,8 @@ const event: (k: LayoutKit) => string = (k) => {
   const y = k.wide ? m : m + side + u * 6;
   const w = W - x - m;
   const head = setText(k.head, said(k.v, "headline"), {
-    fill: c.ink,
+    fill: k.c.head ?? c.ink,
+    keep: true,
     lead: 1.04,
     maxH: H - y - m - u * 22,
     size: u * 10,
@@ -156,7 +168,7 @@ const event: (k: LayoutKit) => string = (k) => {
     y,
   });
   const where = setText(k.body, said(k.v, "body"), {
-    fill: c.muted,
+    fill: k.c.text ?? c.muted,
     lead: 1.35,
     maxLines: 3,
     size: u * 3.6,
@@ -175,6 +187,7 @@ const testimonial: (k: LayoutKit) => string = (k) => {
   ).join("");
   const words = setText(k.head, `“${said(k.v, "headline")}”`, {
     fill: c.ink,
+    keep: true,
     lead: 1.12,
     maxH: H - m * 2 - u * 30,
     size: u * 7.6,
@@ -191,7 +204,7 @@ const testimonial: (k: LayoutKit) => string = (k) => {
     "circle"
   );
   const name = setText(k.body, said(k.v, "body"), {
-    fill: c.ink,
+    fill: k.c.text ?? c.ink,
     maxLines: 1,
     size: u * 3.6,
     w: W - m * 2 - face - u * 4,
@@ -213,7 +226,7 @@ const carousel: (k: LayoutKit) => string = (k) => {
   const { c, m, u, W, H } = k;
   const index = setText(k.body, said(k.v, "kicker"), {
     align: "right",
-    fill: c.muted,
+    fill: k.c.kicker ?? c.muted,
     maxLines: 1,
     size: u * 3,
     track: 0.08,
@@ -222,7 +235,8 @@ const carousel: (k: LayoutKit) => string = (k) => {
     y: m,
   });
   const head = setText(k.head, said(k.v, "headline"), {
-    fill: c.ink,
+    fill: k.c.head ?? c.ink,
+    keep: true,
     lead: 1,
     maxH: Math.min(H * 0.56, H - m * 2 - u * 22),
     size: u * 16,
@@ -231,7 +245,7 @@ const carousel: (k: LayoutKit) => string = (k) => {
     y: m + u * 14,
   });
   const body = setText(k.body, said(k.v, "body"), {
-    fill: c.muted,
+    fill: k.c.text ?? c.muted,
     lead: 1.35,
     maxH: H - m - u * 7 - (m + u * 14 + head.h + u * 4),
     maxLines: 3,
@@ -246,7 +260,9 @@ const carousel: (k: LayoutKit) => string = (k) => {
   const ax = W - m - u * 6;
   const ay = H - m - size * 0.4;
   const arrow = label
-    ? `<path d="M${ax} ${ay}h${u * 5}m-${u * 1.8} -${u * 1.8}l${u * 1.8} ${u * 1.8}l-${u * 1.8} ${u * 1.8}" stroke="${c.accent}" stroke-width="${u * 0.6}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
+    ? raw(
+        `<path d="M${ax} ${ay}h${u * 5}m-${u * 1.8} -${u * 1.8}l${u * 1.8} ${u * 1.8}l-${u * 1.8} ${u * 1.8}" stroke="${c.accent}" stroke-width="${u * 0.6}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
+      )
     : "";
   const swipe = setText(k.body, label, {
     fill: c.accent,

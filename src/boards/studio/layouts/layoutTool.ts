@@ -1,6 +1,6 @@
 import type { Font } from "opentype.js";
 import { numOr } from "../generators/cellField";
-import { outlineFontFor } from "../generators/vectorType";
+import { outlineFontFor, outlineFontReady } from "../generators/vectorType";
 import { svgDoc } from "../rng";
 import type {
   ImageTool,
@@ -11,6 +11,7 @@ import type {
 import type { BrandCopy } from "./brandCopy";
 import { DECOR_OPTIONS, decor } from "./decor";
 import { colourParams, type Roles, rect, rolesOf, setText } from "./layoutKit";
+import { faceOf, quietly, raw } from "./tape";
 
 /**
  * What a layout tool is made of: the measured canvas and brand a layout draws
@@ -87,7 +88,9 @@ export const wordFor = (
   if (brand) {
     fromBrand = own && field in own ? own[field] : brandWords(brand)[field];
   }
-  return String(fromBrand ?? layout?.words[field] ?? "").trim();
+  const sample =
+    layout?.words[field] ?? (field === "handle" ? "@yourbrand" : "");
+  return String(fromBrand ?? sample).trim();
 };
 
 /** How much wider than tall a banner's type is measured as, at most. */
@@ -96,6 +99,38 @@ const WIDE = 1.8;
 const LANDSCAPE = 1.4;
 const DEFAULT_FACE = "DM Sans";
 const DEFAULT_WEIGHT = 800;
+
+/**
+ * Waits for a layout's faces, for a drawing that has to have its words (a
+ * frame made from it): until a face loads, its text isn't drawn at all.
+ */
+export const layoutFontsReady = async (
+  v: StudioValues,
+  brand: BrandCopy | null
+): Promise<void> => {
+  const weight = Number(v.headWeight) || brand?.headWeight || DEFAULT_WEIGHT;
+  const faces: [string, number][] = [
+    [String(v.headFont || brand?.headFont || DEFAULT_FACE), weight],
+    [String(v.bodyFont || brand?.bodyFont || DEFAULT_FACE), 400],
+  ];
+  await Promise.all(
+    faces.map(async ([family, w]) => {
+      // A face that can't be outlined draws in the stand-in: wait for that.
+      if (!(await outlineFontReady(family, w))) {
+        await outlineFontReady(DEFAULT_FACE, w);
+      }
+    })
+  );
+};
+
+/** A face for drawing, remembered as the face it stands for (tape.ts). */
+const faced = (family: string, weight: number) => {
+  const font = outlineFontFor(family, weight);
+  if (font) {
+    faceOf.set(font, { family, weight });
+  }
+  return font;
+};
 
 export const kitOf = (
   v: StudioValues,
@@ -119,17 +154,11 @@ export const kitOf = (
   }
   const weight = Number(v.headWeight) || brand?.headWeight || DEFAULT_WEIGHT;
   return {
-    body: outlineFontFor(
-      String(v.bodyFont || brand?.bodyFont || DEFAULT_FACE),
-      400
-    ),
+    body: faced(String(v.bodyFont || brand?.bodyFont || DEFAULT_FACE), 400),
     brand,
     c: rolesOf(ctx.palette, v),
     H,
-    head: outlineFontFor(
-      String(v.headFont || brand?.headFont || DEFAULT_FACE),
-      weight
-    ),
+    head: faced(String(v.headFont || brand?.headFont || DEFAULT_FACE), weight),
     headUpper,
     image: ctx.image,
     m: u * 7,
@@ -153,19 +182,22 @@ export const pill = (
   if (!(k.body && label)) {
     return { svg: "", w: 0 };
   }
+  // A button in a colour of its own, when one is picked.
+  const back = k.c.button ?? fill;
+  const front = k.c.buttonInk ?? ink;
   const size = k.u * 3.4;
   const textW = k.body.getAdvanceWidth(label, size);
   const h = size * 2.4;
   const w = textW + size * 2.6;
   const text = setText(k.body, label, {
     align: "center",
-    fill: ink,
+    fill: front,
     size,
     w,
     x,
     y: y + (h - size) / 2 - size * 0.12,
   });
-  return { svg: rect(x, y, w, h, fill, h / 2) + text.svg, w };
+  return { svg: rect(x, y, w, h, back, h / 2) + text.svg, w };
 };
 
 const HINT = "Empty: the brand's words. A space: hidden.";
@@ -324,15 +356,20 @@ export const layoutsTool = (spec: {
     render: (v, ctx) => {
       const layout = find(v);
       const k = kitOf(v, ctx, layout);
-      const behind = decor(v.decor, {
-        accent: k.c.accent,
-        ground: k.c.ground,
-        H: ctx.height,
-        ink: k.c.ink,
-        m: k.m,
-        u: k.u,
-        W: ctx.width,
-      });
+      // Decorations go to a frame as one piece of SVG, not as many shapes.
+      const behind = raw(
+        quietly(() =>
+          decor(v.decor, {
+            accent: k.c.decor ?? k.c.accent,
+            ground: k.c.ground,
+            H: ctx.height,
+            ink: k.c.ink,
+            m: k.m,
+            u: k.u,
+            W: ctx.width,
+          })
+        )
+      );
       return svgDoc(
         ctx.width,
         ctx.height,

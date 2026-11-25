@@ -22,7 +22,8 @@ const poster = (k: LayoutKit) => {
   const { c, m, u, W, H } = k;
   const top = kicker(k, m, m, W - m * 2);
   const head = setText(k.head, said(k.v, "headline"), {
-    fill: c.ink,
+    fill: k.c.head ?? c.ink,
+    keep: true,
     lead: 0.9,
     maxH: H - m * 2 - top.h - u * 14,
     size: u * 26,
@@ -36,7 +37,7 @@ const poster = (k: LayoutKit) => {
 const stat = (k: LayoutKit) => {
   const { c, m, u, W, H } = k;
   const num = setText(k.head, said(k.v, "kicker"), {
-    fill: c.accent,
+    fill: k.c.kicker ?? c.accent,
     lead: 0.9,
     maxLines: 1,
     size: u * 34,
@@ -45,16 +46,17 @@ const stat = (k: LayoutKit) => {
     y: m + u * 4,
   });
   const label = setText(k.head, said(k.v, "headline"), {
-    fill: c.ink,
+    fill: k.c.head ?? c.ink,
+    keep: true,
     lead: 1.05,
-    maxH: H * 0.3,
+    maxH: H * 0.45,
     size: u * 7,
     w: W - m * 2,
     x: m,
     y: m + u * 6 + num.h + u * 4,
   });
   const body = setText(k.body, said(k.v, "body"), {
-    fill: c.muted,
+    fill: k.c.text ?? c.muted,
     lead: 1.35,
     maxH: H - m - u * 8 - (m + u * 14 + num.h + label.h),
     size: u * 3.4,
@@ -69,9 +71,10 @@ const list = (k: LayoutKit) => {
   const { c, m, u, W, H } = k;
   const top = kicker(k, m, m, W - m * 2);
   const head = setText(k.head, said(k.v, "headline"), {
-    fill: c.ink,
+    fill: k.c.head ?? c.ink,
+    keep: true,
     lead: 1.05,
-    maxH: H * 0.3,
+    maxH: H * 0.42,
     size: u * 9,
     w: W - m * 2,
     x: m,
@@ -120,7 +123,7 @@ const offer = (k: LayoutKit) => {
     circle(cx, cy, r, c.accent) +
     setText(k.head, said(k.v, "kicker"), {
       align: "center",
-      fill: c.ground,
+      fill: k.c.kicker ?? c.ground,
       lead: 0.95,
       maxH: r * 1.2,
       size: r * 0.42,
@@ -129,7 +132,8 @@ const offer = (k: LayoutKit) => {
       y: cy - r * 0.42,
     }).svg;
   const head = setText(k.head, said(k.v, "headline"), {
-    fill: c.ink,
+    fill: k.c.head ?? c.ink,
+    keep: true,
     lead: 1.02,
     maxH: H - m * 2 - r * 2 - u * 22,
     size: u * 12,
@@ -138,7 +142,7 @@ const offer = (k: LayoutKit) => {
     y: m + r * 2 + u * 4,
   });
   const body = setText(k.body, said(k.v, "body"), {
-    fill: c.muted,
+    fill: k.c.text ?? c.muted,
     lead: 1.35,
     maxLines: 3,
     size: u * 3.6,
@@ -163,9 +167,10 @@ const logoCard = (k: LayoutKit) => {
   );
   const line = setText(k.head, said(k.v, "headline"), {
     align: "center",
-    fill: c.ink,
+    fill: k.c.head ?? c.ink,
+    keep: true,
     lead: 1.1,
-    maxH: H * 0.25,
+    maxH: H * 0.4,
     size: u * 6,
     w: W - m * 4,
     x: m * 2,
@@ -185,7 +190,8 @@ const polaroid = (k: LayoutKit) => {
     photo(k.image, { h: side, w: side, x, y }, c.muted);
   const caption = setText(k.body, said(k.v, "headline"), {
     align: "center",
-    fill: "#1a1a1a",
+    fill: k.c.head ?? "#1a1a1a",
+    keep: true,
     maxLines: 2,
     size: u * 4.6,
     w: side,
@@ -209,7 +215,8 @@ const roundPhoto = (k: LayoutKit) => {
   const y = k.wide ? m : m + d + u * 6;
   const head = setText(k.head, said(k.v, "headline"), {
     align: k.wide ? "left" : "center",
-    fill: c.ink,
+    fill: k.c.head ?? c.ink,
+    keep: true,
     lead: 1.05,
     maxH: H - y - m - u * 12,
     size: u * 8,
@@ -219,7 +226,7 @@ const roundPhoto = (k: LayoutKit) => {
   });
   const body = setText(k.body, said(k.v, "body"), {
     align: k.wide ? "left" : "center",
-    fill: c.muted,
+    fill: k.c.text ?? c.muted,
     lead: 1.35,
     maxLines: 3,
     size: u * 3.4,
@@ -237,7 +244,8 @@ const band = (k: LayoutKit) => {
   const top = kicker(k, m, bandY - u * 9, W - m * 2, c.ink);
   const head = setText(k.head, said(k.v, "headline"), {
     align: "center",
-    fill: c.ground,
+    fill: k.c.head ?? c.ground,
+    keep: true,
     lead: 1,
     maxH: bandH - u * 8,
     size: u * 12,
@@ -247,7 +255,8 @@ const band = (k: LayoutKit) => {
   });
   const fitted = setText(k.head, said(k.v, "headline"), {
     align: "center",
-    fill: c.ground,
+    fill: k.c.head ?? c.ground,
+    keep: true,
     lead: 1,
     maxH: bandH - u * 8,
     size: head.size || u * 12,

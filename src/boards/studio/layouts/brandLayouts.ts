@@ -1,6 +1,7 @@
 import type { StudioValues } from "../types";
 import { contrast, photo, rect, said, setText } from "./layoutKit";
 import { type Layout, type LayoutKit, layoutsTool, pill } from "./layoutTool";
+import { raw } from "./tape";
 
 /**
  * Brand Layouts: the sheets a brand is handed over on (a brand board, a
@@ -43,7 +44,9 @@ const swatches = (
       // A swatch the colour of the ground would vanish into it: edge it.
       const edge =
         contrast(colour, k.c.ground) < EDGE_BELOW
-          ? `<rect x="${x}" y="${box.y}" width="${w}" height="${box.h}" fill="none" stroke="${k.c.muted}" stroke-width="${Math.max(1, k.u * 0.2)}"/>`
+          ? raw(
+              `<rect x="${x}" y="${box.y}" width="${w}" height="${box.h}" fill="none" stroke="${k.c.muted}" stroke-width="${Math.max(1, k.u * 0.2)}"/>`
+            )
           : "";
       return rect(x, box.y, w, box.h, colour) + edge + label.svg;
     })
@@ -57,7 +60,8 @@ const wideBoard = (k: LayoutKit) => {
   const { c, m, u, W, H, v } = k;
   const half = W * 0.42;
   const name = setText(k.head, said(v, "headline"), {
-    fill: c.ink,
+    fill: k.c.head ?? c.ink,
+    keep: true,
     lead: 1,
     maxH: H * 0.45,
     size: u * 11,
@@ -66,7 +70,7 @@ const wideBoard = (k: LayoutKit) => {
     y: m,
   });
   const tagline = setText(k.body, said(v, "body"), {
-    fill: c.muted,
+    fill: k.c.text ?? c.muted,
     maxH: H - m * 2 - name.h - u * 3,
     size: u * 3.4,
     w: half - m,
@@ -92,7 +96,8 @@ const board: (k: LayoutKit) => string = (k) => {
     "contain"
   );
   const name = setText(k.head, said(v, "headline"), {
-    fill: c.ink,
+    fill: k.c.head ?? c.ink,
+    keep: true,
     lead: 1,
     maxH: logo,
     size: u * 11,
@@ -101,7 +106,7 @@ const board: (k: LayoutKit) => string = (k) => {
     y: m,
   });
   const tagline = setText(k.body, said(v, "body"), {
-    fill: c.muted,
+    fill: k.c.text ?? c.muted,
     maxLines: 2,
     size: u * 3.4,
     w: W - m * 3 - logo,
@@ -151,16 +156,17 @@ const card: (k: LayoutKit) => string = (k) => {
   );
   const textW = W - m * 3 - logo;
   const name = setText(k.head, said(v, "headline"), {
-    fill: c.ink,
+    fill: k.c.head ?? c.ink,
+    keep: true,
     lead: 1.02,
-    maxLines: 2,
+    maxH: H * 0.34,
     size: u * 10,
     w: textW,
     x: m + u * 2,
     y: m,
   });
   const title = setText(k.body, said(v, "kicker"), {
-    fill: c.accent,
+    fill: k.c.kicker ?? c.accent,
     maxLines: 1,
     size: u * 4,
     track: 0.1,
@@ -172,7 +178,7 @@ const card: (k: LayoutKit) => string = (k) => {
   // Down at the foot, but never up into the title on a short card.
   const contactY = Math.max(H - m - H * 0.4, m + name.h + title.h + u * 12);
   const contact = setText(k.body, said(v, "body"), {
-    fill: c.muted,
+    fill: k.c.text ?? c.muted,
     lead: 1.4,
     maxH: H - m - u * 6 - contactY,
     size: u * 4.6,
@@ -204,8 +210,9 @@ const letterhead: (k: LayoutKit) => string = (k) => {
     "contain"
   );
   const name = setText(k.head, said(v, "headline"), {
-    fill: c.ink,
-    maxLines: 1,
+    fill: k.c.head ?? c.ink,
+    keep: true,
+    maxH: u * 11,
     size: u * 5,
     w: W - m * 2 - logo - u * 4,
     x: m + logo + u * 4,
@@ -219,7 +226,7 @@ const letterhead: (k: LayoutKit) => string = (k) => {
     c.accent
   );
   const body = setText(k.body, said(v, "kicker"), {
-    fill: c.muted,
+    fill: k.c.kicker ?? c.muted,
     lead: 1.5,
     maxH: H - m - u * 12 - (m + logo + u * 12),
     size: u * 2.8,
@@ -235,7 +242,7 @@ const letterhead: (k: LayoutKit) => string = (k) => {
     c.muted
   );
   const contact = setText(k.body, said(v, "body").replace(/\n/g, "  ·  "), {
-    fill: c.muted,
+    fill: k.c.text ?? c.muted,
     maxLines: 2,
     size: u * 2.4,
     w: W - m * 2,
@@ -250,7 +257,8 @@ const lockup: (k: LayoutKit) => string = (k) => {
   const fullLogo = Math.min(W, H) * 0.3;
   const name = setText(k.head, said(v, "headline"), {
     align: "center",
-    fill: c.ink,
+    fill: k.c.head ?? c.ink,
+    keep: true,
     maxLines: k.wide ? 1 : 2,
     size: u * 11,
     w: W * 0.8,
@@ -271,7 +279,8 @@ const lockup: (k: LayoutKit) => string = (k) => {
   );
   const placed = setText(k.head, said(v, "headline"), {
     align: "center",
-    fill: c.ink,
+    fill: k.c.head ?? c.ink,
+    keep: true,
     maxLines: k.wide ? 1 : 2,
     size: u * 11,
     w: W * 0.8,
@@ -280,7 +289,7 @@ const lockup: (k: LayoutKit) => string = (k) => {
   });
   const tagline = setText(k.body, said(v, "body"), {
     align: "center",
-    fill: c.muted,
+    fill: k.c.text ?? c.muted,
     maxLines: 2,
     size: u * 3.2,
     track: 0.12,

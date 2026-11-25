@@ -213,3 +213,75 @@ describe("brand copy", () => {
     );
   });
 });
+
+describe("long headlines and part colours", () => {
+  const LONG =
+    "A much longer headline that keeps going well past what this slot was drawn for, to see what it does";
+  const shapes = [
+    { height: 1080, width: 1080 },
+    { height: 1920, width: 1080 },
+    { height: 396, width: 1584 },
+    { height: 1080, width: 1920 },
+  ];
+  const tools = [socialLayoutsTool, brandLayoutsTool];
+  const idsOf = (tool: typeof socialLayoutsTool) => {
+    const p = tool.params.find((x) => x.key === "layout");
+    return p?.type === "select" ? p.options.map((o) => o.value) : [];
+  };
+
+  it("keeps a long headline in every layout at every shape, smaller, never gone", async () => {
+    await fontReady("DM Sans", 800);
+    await fontReady("DM Sans", 400);
+    for (const tool of tools) {
+      for (const layout of idsOf(tool)) {
+        for (const size of shapes) {
+          const ctx = { ...size, image: null, palette: DEFAULT_PALETTE };
+          const base = { ...defaultsOf(tool.params), layout };
+          expect(
+            tool.render({ ...base, headline: LONG }, ctx),
+            `${layout} ${size.width}×${size.height}`
+          ).not.toBe(tool.render({ ...base, headline: " " }, ctx));
+        }
+      }
+    }
+  });
+
+  it("draws each part in its own colour when one is picked, the theme's when not", async () => {
+    await fontReady("DM Sans", 800);
+    await fontReady("DM Sans", 400);
+    const ctx = {
+      height: 1080,
+      image: null,
+      palette: DEFAULT_PALETTE,
+      width: 1080,
+    };
+    const v = {
+      ...defaultsOf(socialLayoutsTool.params),
+      bgColour: "#101010",
+      bodyColour: "#202020",
+      buttonColour: "#303030",
+      buttonInkColour: "#404040",
+      decor: "frame",
+      decorColour: "#505050",
+      headColour: "#606060",
+      kickerColour: "#707070",
+      layout: "announce",
+    };
+    const svg = socialLayoutsTool.render(v, ctx);
+    for (const colour of [
+      "#101010",
+      "#202020",
+      "#303030",
+      "#404040",
+      "#505050",
+      "#606060",
+      "#707070",
+    ]) {
+      expect(svg, colour).toContain(colour);
+    }
+    const auto = socialLayoutsTool.params.find((p) => p.key === "headColour");
+    expect(
+      auto?.type === "color" && auto.auto?.({ theme: "dark" }, DEFAULT_PALETTE)
+    ).toBe(rolesFor(DEFAULT_PALETTE, "dark").ink);
+  });
+});

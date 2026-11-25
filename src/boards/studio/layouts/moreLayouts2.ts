@@ -1,6 +1,7 @@
 import { circle, photo, rect, said, scrim, setText } from "./layoutKit";
 import { footer } from "./layoutParts";
 import { type LayoutKit, pill } from "./layoutTool";
+import { raw } from "./tape";
 
 /**
  * The second half of the extra layouts (moreLayouts.ts lists them all):
@@ -26,6 +27,7 @@ export const thisThat = (k: LayoutKit) => {
     setText(k.head, word, {
       align: "center",
       fill: ink,
+      keep: true,
       lead: 1,
       maxH: H * 0.4,
       size: u * 12,
@@ -35,7 +37,7 @@ export const thisThat = (k: LayoutKit) => {
     }).svg;
   const ask = setText(k.body, said(k.v, "kicker"), {
     align: "center",
-    fill: c.muted,
+    fill: k.c.kicker ?? c.muted,
     maxLines: 1,
     size: u * 3.2,
     track: 0.12,
@@ -76,9 +78,10 @@ export const qa = (k: LayoutKit) => {
     });
   const x = m + u * 16;
   const q = setText(k.head, said(k.v, "headline"), {
-    fill: c.ink,
+    fill: k.c.head ?? c.ink,
+    keep: true,
     lead: 1.08,
-    maxH: H * 0.36,
+    maxH: H * 0.48,
     size: u * 7.6,
     w: W - x - m,
     x,
@@ -86,7 +89,7 @@ export const qa = (k: LayoutKit) => {
   });
   const ay = m + Math.max(u * 18, q.h + u * 8);
   const a = setText(k.body, said(k.v, "body"), {
-    fill: c.muted,
+    fill: k.c.text ?? c.muted,
     lead: 1.4,
     maxH: H - ay - m - u * 8,
     size: u * 4,
@@ -101,7 +104,7 @@ export const soon = (k: LayoutKit) => {
   const { c, m, u, W, H } = k;
   const top = setText(k.body, said(k.v, "kicker"), {
     align: "center",
-    fill: c.accent,
+    fill: k.c.kicker ?? c.accent,
     maxLines: 1,
     size: u * 3.6,
     track: 0.3,
@@ -112,7 +115,8 @@ export const soon = (k: LayoutKit) => {
   });
   const head = setText(k.head, said(k.v, "headline"), {
     align: "center",
-    fill: c.ink,
+    fill: k.c.head ?? c.ink,
+    keep: true,
     lead: 0.95,
     maxH: H * 0.3,
     size: u * 18,
@@ -122,7 +126,7 @@ export const soon = (k: LayoutKit) => {
   });
   const body = setText(k.body, said(k.v, "body"), {
     align: "center",
-    fill: c.muted,
+    fill: k.c.text ?? c.muted,
     lead: 1.35,
     maxLines: 2,
     size: u * 3.4,
@@ -137,16 +141,22 @@ export const hiring = (k: LayoutKit) => {
   const { c, m, u, W, H } = k;
   const tag = pill(k, said(k.v, "kicker"), m, m, c.accent, c.ground);
   const head = setText(k.head, said(k.v, "headline"), {
-    fill: c.ink,
+    fill: k.c.head ?? c.ink,
+    keep: true,
     lead: 1.02,
-    maxH: H * 0.3,
+    maxH: H * 0.42,
     size: u * 11,
     w: W - m * 2,
     x: m,
     y: m + u * 14,
   });
-  const items = lines(said(k.v, "body")).slice(0, 4);
   const y0 = m + u * 20 + head.h;
+  // As many as fit above the button: a long title pushes the list down.
+  const fits = Math.floor((H - m - u * 11 - y0) / (u * 7));
+  const items = lines(said(k.v, "body")).slice(
+    0,
+    Math.max(0, Math.min(4, fits))
+  );
   const rows = items
     .map(
       (item, i) =>
@@ -182,18 +192,20 @@ export const magazine = (k: LayoutKit) => {
     x: m,
     y: m * 0.7,
   });
-  const lineY = H - m - u * 26;
+  // Clear of the masthead, however tall it came out.
+  const lineY = Math.max(H - m - u * 26, m * 0.7 + mast.h + u * 4);
   const head = setText(k.head, said(k.v, "headline"), {
-    fill: "#ffffff",
+    fill: k.c.head ?? "#ffffff",
+    keep: true,
     lead: 1,
-    maxH: u * 18,
+    maxH: H * 0.34,
     size: u * 8,
     w: W * 0.7,
     x: m,
     y: lineY,
   });
   const sub = setText(k.body, said(k.v, "body"), {
-    fill: "#ffffffcc",
+    fill: k.c.text ?? "#ffffffcc",
     maxLines: 2,
     size: u * 3.2,
     w: W * 0.7,
@@ -215,10 +227,12 @@ export const ticket = (k: LayoutKit) => {
     rect(x, y, w, h, c.accent, u * 2.4) +
     circle(x + stub, y, notch, c.ground) +
     circle(x + stub, y + h, notch, c.ground) +
-    `<path d="M${x + stub} ${y + notch * 1.4}V${y + h - notch * 1.4}" stroke="${c.ground}" stroke-width="${u * 0.5}" stroke-dasharray="${u * 1.6} ${u * 1.4}"/>`;
+    raw(
+      `<path d="M${x + stub} ${y + notch * 1.4}V${y + h - notch * 1.4}" stroke="${c.ground}" stroke-width="${u * 0.5}" stroke-dasharray="${u * 1.6} ${u * 1.4}"/>`
+    );
   const date = setText(k.head, said(k.v, "kicker"), {
     align: "center",
-    fill: c.ground,
+    fill: k.c.kicker ?? c.ground,
     lead: 1,
     maxH: h - u * 10,
     size: u * 8,
@@ -228,7 +242,8 @@ export const ticket = (k: LayoutKit) => {
     y: y + u * 6,
   });
   const head = setText(k.head, said(k.v, "headline"), {
-    fill: c.ground,
+    fill: k.c.head ?? c.ground,
+    keep: true,
     lead: 1.02,
     maxH: h * 0.55,
     size: u * 8,
@@ -237,7 +252,7 @@ export const ticket = (k: LayoutKit) => {
     y: y + u * 5,
   });
   const where = setText(k.body, said(k.v, "body"), {
-    fill: c.ground,
+    fill: k.c.text ?? c.ground,
     maxLines: 2,
     size: u * 3.2,
     w: w - stub - u * 10,

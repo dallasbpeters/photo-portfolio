@@ -26,7 +26,17 @@ export type StudioParam = (
       options: { label: string; value: string }[];
       type: "select";
     }
-  | { default: string; key: string; label: string; type: "color" }
+  | {
+      /**
+       * With it, the setting may be empty ("Auto"): this is the colour then
+       * drawn, shown in the well, with a button to go back to it.
+       */
+      auto?: (values: StudioValues, palette: string[]) => string;
+      default: string;
+      key: string;
+      label: string;
+      type: "color";
+    }
   | { default: boolean; key: string; label: string; type: "checkbox" }
   | { key: string; label: string; type: "seed" }
   | {

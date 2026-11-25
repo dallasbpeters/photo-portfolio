@@ -39,7 +39,7 @@ export const kicker = (
   fill = k.c.accent
 ) =>
   setText(k.body, said(k.v, "kicker"), {
-    fill,
+    fill: k.c.kicker ?? fill,
     maxLines: 2,
     size: k.u * 3,
     track: 0.12,
@@ -59,7 +59,8 @@ export const stack = (
   const top = kicker(k, box.x, box.y, box.w);
   const headY = box.y + (top.h ? top.h + u * 3 : 0);
   const head = setText(k.head, said(k.v, "headline"), {
-    fill: c.ink,
+    fill: k.c.head ?? c.ink,
+    keep: true,
     lead: 1.05,
     maxH: box.h - (headY - box.y) - u * 10,
     size: headSize,
@@ -68,7 +69,7 @@ export const stack = (
     y: headY,
   });
   const body = setText(k.body, said(k.v, "body"), {
-    fill: c.muted,
+    fill: k.c.text ?? c.muted,
     lead: 1.35,
     maxH: box.y + box.h - (headY + head.h + u * 3),
     size: u * 3.4,

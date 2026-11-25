@@ -1,5 +1,6 @@
 import { ArrowRight, Dices, RotateCcw, X } from "lucide-react";
 import { useId } from "react";
+import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -187,10 +188,22 @@ export function StudioControls({
                   onChange={(c) => onChange(p.key, c)}
                   value={String(
                     v ||
+                      p.auto?.(values, palette) ||
                       (p.key === "bg" ? palette.at(-1) : palette[0]) ||
                       "#000000"
                   )}
                 />
+                {p.auto ? (
+                  <Button
+                    disabled={!v}
+                    onClick={() => onChange(p.key, "")}
+                    size="xs"
+                    title="Back to the theme's colour"
+                    variant="outline"
+                  >
+                    Auto
+                  </Button>
+                ) : null}
               </div>
             );
           case "colors":
