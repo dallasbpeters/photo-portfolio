@@ -770,6 +770,21 @@ button.creative-export__item:hover:not(:disabled) {
   box-shadow: inset 0 2px 0 oklch(65% 0.2 255);
 }
 
+.creative__layer-drop--after {
+  box-shadow: inset 0 -2px 0 oklch(65% 0.2 255);
+}
+
+/* Dropping into an auto layout: the whole row lights up. */
+.creative__layer-drop--into {
+  border-radius: var(--radius-control);
+  box-shadow: inset 0 0 0 2px oklch(65% 0.2 255);
+}
+
+/* A stack's items sit under it, indented one step per level. */
+.creative__layers > li {
+  padding-left: calc(var(--layer-depth, 0) * 0.875rem);
+}
+
 /* Drag a side panel's inner edge to resize it; double-click to reset. */
 .creative--rail-hidden .creative__rail,
 .creative--side-hidden .brand-panel {

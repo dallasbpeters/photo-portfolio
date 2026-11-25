@@ -347,7 +347,7 @@ export function CreativeEditor({
         <p className="creative__label">Layers</p>
         <LayersList
           layers={layers}
-          onReorder={cmd.restack}
+          onDrop={cmd.dropInList}
           onSelect={selection.select}
           selectedIds={selection.ids}
         />

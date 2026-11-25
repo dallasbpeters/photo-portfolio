@@ -3,10 +3,12 @@ import {
   Component as ComponentIcon,
   GripVertical,
   ImageIcon,
+  Rows3,
   Square,
   Type,
 } from "lucide-react";
 import {
+  type CSSProperties,
   type PointerEvent as ReactPointerEvent,
   useRef,
   useState,
@@ -14,6 +16,8 @@ import {
 import type { BoardItem } from "../../types";
 import { instanceOf } from "../components/model";
 import { componentById } from "../components/store";
+import { isStack } from "../stack/stackCommands";
+import { type LayerDrop, type LayerNode, layerTree } from "../stack/stackTree";
 import { layerKind } from "./creativeModel";
 
 /** The frame's layers, front first, as a design tool lists them. */
@@ -32,6 +36,9 @@ const SHAPE_NAMES: Record<string, string> = {
 };
 
 const labelOf = (item: BoardItem): string => {
+  if (isStack(item)) {
+    return "Auto layout";
+  }
   const kind = layerKind(item);
   if (kind === "text") {
     return (item.body ?? "").split("\n")[0]?.slice(0, 40) || "Text";
@@ -48,6 +55,9 @@ const labelOf = (item: BoardItem): string => {
 };
 
 const IconFor = ({ item }: { item: BoardItem }) => {
+  if (isStack(item)) {
+    return <Rows3 size={13} />;
+  }
   const kind = layerKind(item);
   if (kind === "text") {
     return <Type size={13} />;
@@ -67,25 +77,44 @@ const IconFor = ({ item }: { item: BoardItem }) => {
 
 /** How far a press must travel before it is a drag rather than a click. */
 const DRAG_PX = 4;
+/** On a stack's row, the part above this share drops beside it, not into it. */
+const INTO_FROM = 0.3;
 
 interface ListDrag {
-  /** The layer they would land in front of, or null for the back. */
-  before: string | null;
+  /** Where the dragged layers would land. */
+  drop: LayerDrop;
   /** The layers being moved: the pressed one, or the whole selection. */
   ids: string[];
   moved: boolean;
   startY: number;
 }
 
+/** The tree as the rows it draws, each with its depth. */
+const rowsOf = (nodes: LayerNode[]): LayerNode[] =>
+  nodes.flatMap((node) => [node, ...rowsOf(node.children)]);
+
+/** The class a row's item takes while a drop is aimed at it. */
+const dropClassFor = (drop: LayerDrop | undefined, id: string) => {
+  if (!drop || drop.kind === "end" || drop.id !== id) {
+    return;
+  }
+  if (drop.kind === "into") {
+    return "creative__layer-drop creative__layer-drop--into";
+  }
+  return drop.kind === "after"
+    ? "creative__layer-drop creative__layer-drop--after"
+    : "creative__layer-drop";
+};
+
 export function LayersList({
   layers,
-  onReorder,
+  onDrop,
   onSelect,
   selectedIds,
 }: {
   layers: BoardItem[];
-  /** Drop the dragged layers in front of `before` (null: at the back). */
-  onReorder: (ids: string[], before: string | null) => void;
+  /** Moves the dragged layers: beside a row, into a stack, or to the back. */
+  onDrop: (ids: string[], drop: LayerDrop) => void;
   /** Shift or ⌘ adds or removes a layer instead of picking only it. */
   onSelect: (id: string, additive: boolean) => void;
   selectedIds: string[];
@@ -98,19 +127,28 @@ export function LayersList({
   if (layers.length === 0) {
     return <p className="creative__hint">Nothing on this frame yet.</p>;
   }
-  const frontFirst = [...layers].reverse();
+  const rows = rowsOf(layerTree(layers));
 
-  /** The row a pointer is over decides where the drop goes: above its middle
-   *  lands in front of it, below lands behind it. */
-  const targetAt = (y: number): string | null => {
-    const rows = [...(listRef.current?.querySelectorAll("[data-row]") ?? [])];
-    for (const row of rows) {
-      const r = row.getBoundingClientRect();
-      if (y < r.top + r.height / 2) {
-        return row.getAttribute("data-row");
+  /**
+   * The row a pointer is over decides the drop: its upper half lands in front
+   * of it, its lower half behind it, and most of a stack's row puts the
+   * layers into the stack.
+   */
+  const dropAt = (y: number): LayerDrop => {
+    const els = [...(listRef.current?.querySelectorAll("[data-row]") ?? [])];
+    for (const el of els) {
+      const r = el.getBoundingClientRect();
+      if (y > r.bottom) {
+        continue;
       }
+      const id = el.getAttribute("data-row") ?? "";
+      const share = (y - r.top) / Math.max(r.height, 1);
+      if (el.hasAttribute("data-stack") && share >= INTO_FROM) {
+        return { id, kind: "into" };
+      }
+      return { id, kind: share < 0.5 ? "before" : "after" };
     }
-    return null;
+    return { kind: "end" };
   };
 
   const press = (e: ReactPointerEvent, id: string) => {
@@ -123,7 +161,7 @@ export function LayersList({
       // A pointer the browser doesn't know (synthetic, or already gone).
     }
     setDrag({
-      before: null,
+      drop: { kind: "end" },
       ids:
         selectedIds.length > 1 && selectedIds.includes(id) ? selectedIds : [id],
       moved: false,
@@ -136,19 +174,18 @@ export function LayersList({
       return;
     }
     const moved = drag.moved || Math.abs(e.clientY - drag.startY) > DRAG_PX;
-    setDrag({ ...drag, before: targetAt(e.clientY), moved });
+    setDrag({ ...drag, drop: dropAt(e.clientY), moved });
   };
 
   const release = () => {
     if (drag?.moved) {
       justDragged.current = true;
-      onReorder(drag.ids, drag.before);
+      onDrop(drag.ids, drag.drop);
     }
     setDrag(null);
   };
 
-  const dropLine = drag?.moved ? drag.before : undefined;
-  const dropAtEnd = Boolean(drag?.moved) && drag?.before === null;
+  const aimed = drag?.moved ? drag.drop : undefined;
   return (
     <ul
       className={
@@ -158,11 +195,13 @@ export function LayersList({
       }
       ref={listRef}
     >
-      {frontFirst.map((item) => (
+      {rows.map(({ depth, item }) => (
         <li
-          className={dropLine === item.id ? "creative__layer-drop" : undefined}
+          className={dropClassFor(aimed, item.id)}
           data-row={item.id}
+          data-stack={isStack(item) ? "" : undefined}
           key={item.id}
+          style={{ "--layer-depth": depth } as CSSProperties}
         >
           <button
             aria-pressed={selectedIds.includes(item.id)}
@@ -182,7 +221,11 @@ export function LayersList({
             onPointerDown={(e) => press(e, item.id)}
             onPointerMove={move}
             onPointerUp={release}
-            title="Drag to reorder · ⌥↑ / ⌥↓ to move"
+            title={
+              isStack(item)
+                ? "Auto layout · drop layers on it to put them in"
+                : "Drag to reorder, or onto an auto layout to put it in"
+            }
             type="button"
           >
             <GripVertical
@@ -198,7 +241,7 @@ export function LayersList({
       <li
         aria-hidden
         className={
-          dropAtEnd
+          aimed?.kind === "end"
             ? "creative__layer-drop creative__layer-drop--end"
             : undefined
         }

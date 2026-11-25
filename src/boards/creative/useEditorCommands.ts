@@ -17,6 +17,7 @@ import {
   layersForFrame,
 } from "../io/itemClipboard";
 import { makeStack, stacksOnCopies } from "../stack/stackCommands";
+import { dropLayers, type LayerDrop } from "../stack/stackTree";
 import { applyTypeScale } from "./applyTypeScale";
 import {
   duplicate,
@@ -178,6 +179,13 @@ export const useEditorCommands = ({
     patchMany(
       new Map([...reorder(layers, id, how)].map(([key, z]) => [key, { z }]))
     );
+  /** A drop in the layers list: beside a row, into a stack, or to the back. */
+  const dropInList = (ids: string[], drop: LayerDrop) => {
+    const patches = dropLayers(layers, ids, drop);
+    if (patches) {
+      patchMany(patches);
+    }
+  };
   const restack = (ids: string[], before: string | null) =>
     patchMany(
       new Map(
@@ -367,6 +375,7 @@ export const useEditorCommands = ({
     commands,
     copyMany,
     copyMoved,
+    dropInList,
     one,
     order,
     /** ⇧⌘O, also the Vector button on a text layer's bar. */

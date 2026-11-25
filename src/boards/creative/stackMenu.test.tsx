@@ -69,7 +69,11 @@ const rect: BoardItem = {
 
 let latest: BoardItem[] = [];
 function Harness() {
-  const [items, setItems] = useState([frame, rect]);
+  const [items, setItems] = useState([
+    frame,
+    rect,
+    { ...rect, id: "b", x: 300, y: 300, z: 2 },
+  ]);
   latest = items;
   return (
     <CreativeEditor
@@ -194,5 +198,37 @@ describe("auto layout in the frame editor", () => {
     act(() => button("Across")?.click());
     const after = latest.find((i) => stackOf(i));
     expect(after && stackOf(after)?.direction).toBe("horizontal");
+
+    // The stack is a group in the layers list; drag "b" onto it to put it in.
+    const row = (id: string) =>
+      document.querySelector(`[data-row="${id}"]`) as HTMLElement;
+    const stackId = after?.id ?? "";
+    expect(row(stackId).hasAttribute("data-stack")).toBe(true);
+    expect(row("a").style.getPropertyValue("--layer-depth")).toBe("1");
+    const grab = row("b").querySelector("button") as HTMLButtonElement;
+    const target = row(stackId).getBoundingClientRect();
+    const from2 = grab.getBoundingClientRect();
+    const p = (y: number) => ({
+      bubbles: true,
+      button: 0,
+      clientX: from2.left + 20,
+      clientY: y,
+      pointerId: 2,
+    });
+    act(() => {
+      grab.dispatchEvent(new PointerEvent("pointerdown", p(from2.top + 5)));
+    });
+    act(() => {
+      grab.dispatchEvent(
+        new PointerEvent("pointermove", p(target.top + target.height * 0.7))
+      );
+    });
+    act(() => {
+      grab.dispatchEvent(
+        new PointerEvent("pointerup", p(target.top + target.height * 0.7))
+      );
+    });
+    const grouped = latest.find((i) => i.id === stackId);
+    expect(grouped && stackOf(grouped)?.children).toEqual(["a", "b"]);
   });
 });
