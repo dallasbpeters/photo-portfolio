@@ -38,10 +38,10 @@ import { BoardFontPicker } from "./BoardFontPicker";
 import { ColorWell } from "./ColorWell";
 import { outlineTextLayer } from "./creative/textOutlines";
 import { isTransparent, NO_FILL } from "./drawing/drawing";
-import { PANEL_GAP } from "./geometry/panelPlacement";
 import { useTextFont } from "./hooks/useTextFont";
 import { useAnchoredPanel } from "./panels/useAnchoredPanel";
 import "./BoardTextTools.css";
+import { uprightChrome } from "./geometry/uprightChrome";
 
 /**
  * How a selected text or note item is set.
@@ -229,12 +229,7 @@ export function BoardTextTools({
       }`}
       onPointerDown={(e) => e.stopPropagation()}
       ref={panelRef}
-      style={{
-        // The gap is written after the counter-scale so it is measured in the
-        // scale that survives it — ten screen pixels at 20% zoom and at 300%,
-        // rather than ten canvas units that shrink to two.
-        transform: `${chromeScale.transform} translateY(${above ? -PANEL_GAP : PANEL_GAP}px)`,
-      }}
+      style={uprightChrome(item, chromeScale.transform, above)}
     >
       {showMore ? (
         <div className="board-text-tools__detail">

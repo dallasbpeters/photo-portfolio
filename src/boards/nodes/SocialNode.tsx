@@ -13,11 +13,11 @@ import {
   SelectValue,
 } from "../../components/ui/select";
 import type { BoardItem } from "../../types";
-import { PANEL_GAP } from "../geometry/panelPlacement";
 import { useAnchoredPanel } from "../panels/useAnchoredPanel";
 import { SocialPreview } from "../studio/SocialPreview";
 import { SavedSocialBrand, savedSocialBrand } from "../studio/socialBrand";
 import "./SocialNode.css";
+import { uprightChrome } from "../geometry/uprightChrome";
 
 /**
  * A Social Preview node: the mock-up and nothing else.
@@ -96,9 +96,7 @@ export function SocialToolBar({
       }`}
       onPointerDown={(e) => e.stopPropagation()}
       ref={panelRef}
-      style={{
-        transform: `${chromeScale.transform} translateY(${above ? -PANEL_GAP : PANEL_GAP}px)`,
-      }}
+      style={uprightChrome(item, chromeScale.transform, above)}
     >
       <Select
         items={LABELS}

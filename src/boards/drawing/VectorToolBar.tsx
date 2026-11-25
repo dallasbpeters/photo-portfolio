@@ -1,10 +1,10 @@
 import type { RefObject } from "react";
 import { Button } from "@/components/ui/button";
 import type { BoardItem } from "../../types";
-import { PANEL_GAP } from "../geometry/panelPlacement";
 import { useAnchoredPanel } from "../panels/useAnchoredPanel";
 import { fitVectorBox, isVectorShape, ungroupVector } from "./vectorEdit";
 import "./VectorToolBar.css";
+import { uprightChrome } from "../geometry/uprightChrome";
 
 /**
  * Over a selected vector shape on the board (text converted to outlines):
@@ -37,9 +37,7 @@ export function VectorToolBar({
       className={`vector-toolbar ${above ? "vector-toolbar--above" : "vector-toolbar--below"}`}
       onPointerDown={(e) => e.stopPropagation()}
       ref={panelRef}
-      style={{
-        transform: `${chromeScale.transform} translateY(${above ? -PANEL_GAP : PANEL_GAP}px)`,
-      }}
+      style={uprightChrome(item, chromeScale.transform, above)}
     >
       <Button
         onClick={() => onPatch(fitVectorBox(item))}

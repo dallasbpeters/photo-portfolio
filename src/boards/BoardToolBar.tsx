@@ -7,7 +7,6 @@ import { FrameLogoButton } from "./brand/FrameLogoButton";
 import { FrameSocialPosts } from "./brand/FrameSocialPosts";
 import { tintOf } from "./creative/imageAnchor";
 import { useFrameActions } from "./FrameOpenContext";
-import { PANEL_GAP } from "./geometry/panelPlacement";
 import {
   FALLBACK_EDITOR,
   useVectorEditorName,
@@ -25,6 +24,7 @@ import { imageOf, toolContextOf } from "./tools/itemContext";
 import { asksForWords, blockedReason, toolsForKind } from "./tools/registry";
 import type { Tool } from "./tools/types";
 import "./BoardToolBar.css";
+import { uprightChrome } from "./geometry/uprightChrome";
 
 /**
  * The tools for the item you have selected, on the item.
@@ -374,12 +374,7 @@ export function BoardToolBar({
       }`}
       onPointerDown={(e) => e.stopPropagation()}
       ref={panelRef}
-      style={{
-        // The gap is applied after the counter-scale so it is measured in the
-        // scale that survives it — ten screen pixels at any zoom, rather than
-        // ten canvas units that shrink to two.
-        transform: `${chromeScale.transform} translateY(${above ? -PANEL_GAP : PANEL_GAP}px)`,
-      }}
+      style={uprightChrome(item, chromeScale.transform, above)}
     >
       {/* The bar stays put while a panel is open, and the panel hangs off it.
           Swapping the bar *for* the panel changed this element's height, which
