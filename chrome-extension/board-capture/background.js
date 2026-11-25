@@ -146,7 +146,8 @@ const stitch = async (tab, whole) => {
     out = new OffscreenCanvas(canvas.width, Math.round(done * scale));
     out.getContext("2d").drawImage(canvas, 0, 0);
   }
-  const blob = await out.convertToBlob({ quality: 0.88, type: "image/jpeg" });
+  // Near-lossless: small type in a screenshot smears at lower qualities.
+  const blob = await out.convertToBlob({ quality: 0.95, type: "image/jpeg" });
   const bytes = new Uint8Array(await blob.arrayBuffer());
   let binary = "";
   const CHUNK = 0x80_00;
@@ -162,7 +163,7 @@ const visible = async (tab) => {
   await wait(BETWEEN_SHOTS_MS * 2);
   const shot = await chrome.tabs.captureVisibleTab(tab.windowId, {
     format: "jpeg",
-    quality: 88,
+    quality: 95,
   });
   const bitmap = await createImageBitmap(await (await fetch(shot)).blob());
   const size = { height: bitmap.height, width: bitmap.width };

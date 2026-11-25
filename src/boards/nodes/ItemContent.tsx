@@ -200,6 +200,7 @@ export function ItemContent({
       <BrowserNode
         item={item}
         onConfigChange={onConfigChange ?? (() => undefined)}
+        onPlaceImage={onSendVersions}
         readOnly={readOnly}
       />
     );

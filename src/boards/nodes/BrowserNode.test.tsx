@@ -1,6 +1,7 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { page } from "vitest/browser";
 import type { BoardItem } from "../../types";
 
 const step = vi.fn();
@@ -15,6 +16,15 @@ vi.mock("../../theme/SiteSettingsProvider", () => ({
 }));
 
 const { BrowserNode } = await import("./BrowserNode");
+
+/** Opens the window bar's Tools menu and picks an entry by its name. */
+const pick = async (name: string | RegExp) => {
+  await page.getByRole("button", { name: "Tools" }).click();
+  await page
+    .getByRole("menuitem", { name })
+    .or(page.getByRole("menuitemradio", { name }))
+    .click();
+};
 
 /** A 1×1 picture, so the preview has something to load. */
 const PIXEL =
@@ -126,10 +136,7 @@ describe("BrowserNode", () => {
     });
     expect(document.querySelector(".browser-node__page-shot")).not.toBeNull();
 
-    const shoot = [...(host?.querySelectorAll("button") ?? [])].find((b) =>
-      b.textContent?.includes("Screenshot")
-    ) as HTMLButtonElement;
-    act(() => shoot.click());
+    await pick("Screenshot this page");
     await settle();
     expect(current()).toMatchObject({
       captureUrl: "https://blob.example.com/shot.png",
@@ -146,13 +153,7 @@ describe("BrowserNode", () => {
       username: "dallas@example.com",
     });
     const { current } = mount({});
-    act(() =>
-      (
-        document.querySelector(
-          'button[aria-label="Add a login"]'
-        ) as HTMLButtonElement
-      ).click()
-    );
+    await pick("Add a login…");
     const fill = (label: string, value: string) => {
       const el = host?.querySelector(
         `input[aria-label="${label}"]`
@@ -218,7 +219,7 @@ describe("BrowserNode", () => {
     ).not.toBeNull();
   });
 
-  it("reshapes an arrow with the Edit tool", () => {
+  it("reshapes an arrow with the Edit tool", async () => {
     const { current } = mount({
       captureHeight: 1000,
       captureUrl: "https://blob.example.com/shot.png",
@@ -235,10 +236,7 @@ describe("BrowserNode", () => {
       ],
       pageUrl: "https://app.example.com/home",
     });
-    const edit = host?.querySelector<HTMLButtonElement>(
-      'button[aria-label^="Edit:"]'
-    );
-    act(() => edit?.click());
+    await pick("Edit");
     const mark = host?.querySelector(".review-markup__mark");
     act(() => {
       mark?.dispatchEvent(new MouseEvent("click", { bubbles: true }));

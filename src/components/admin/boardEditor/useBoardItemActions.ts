@@ -16,6 +16,7 @@ import { downloadBlob } from "../../../boards/io/downloadImage";
 import { newItemId } from "../../../boards/io/newItemId";
 import { shaderFrameInput } from "../../../boards/io/shaderFrameInput";
 import { outputImageOf } from "../../../boards/itemOutput";
+import { captureImageItem } from "../../../boards/nodes/captureImage";
 import { isShaderConfig } from "../../../boards/shaders/shaderConfig";
 import { type BoardComment, commentsApi } from "../../../services/comments";
 import { portfolioService } from "../../../services/portfolioService";
@@ -123,6 +124,13 @@ export const useBoardItemActions = (deps: BoardItemActionDeps) => {
    */
   const sendVersions = (itemId: string) => {
     const node = items.find((item) => item.id === itemId);
+    // A browser node's "version" is its screenshot, put out at full size.
+    const shot = node ? captureImageItem(node, items) : null;
+    if (shot) {
+      change([...items, shot]);
+      toast.success("Screenshot added as a picture");
+      return;
+    }
     const versions = node?.result?.history ?? [];
     if (versions.length === 0) {
       return;

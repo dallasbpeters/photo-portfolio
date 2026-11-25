@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Board Capture",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Screenshots the page you're on onto your open board, and saves any image you right-click to one of your collections.",
   "action": {
     "default_popup": "popup.html",

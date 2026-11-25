@@ -274,3 +274,144 @@
 .browser-node__surface--select {
   cursor: default;
 }
+
+/*
+ * The window bar, dressed as Safari's (BrowserChrome.tsx): the window
+ * buttons, back and forward, the address centred in a rounded field, and
+ * one menu of tools at the right.
+ */
+.browser-chrome {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  gap: 12px;
+  min-height: 40px;
+  padding: 6px 10px;
+  background: color-mix(
+    in oklch,
+    var(--color-board-ink) 5%,
+    var(--color-board-panel)
+  );
+}
+
+.browser-chrome__lights {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+
+.browser-chrome__light {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.18);
+}
+
+.browser-chrome__light--close {
+  background: #ff5f57;
+}
+
+.browser-chrome__light--min {
+  background: #febc2e;
+}
+
+.browser-chrome__light--max {
+  background: #28c840;
+}
+
+.browser-chrome__arrows {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+
+.browser-chrome__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-inner);
+}
+
+.browser-chrome__arrow:disabled {
+  cursor: default;
+  opacity: 0.3;
+}
+
+.browser-chrome__address {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  width: min(100%, 440px);
+  min-width: 0;
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+  background: color-mix(
+    in oklch,
+    var(--color-board-ink) 8%,
+    var(--color-board-surface)
+  );
+  border-radius: var(--radius-inner);
+}
+
+.browser-chrome__lock {
+  flex: none;
+  opacity: 0.55;
+}
+
+.browser-chrome__host {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.browser-chrome__form {
+  flex: 1;
+  min-width: 0;
+}
+
+.browser-chrome__input {
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  outline: none;
+  background: transparent;
+  border: 0;
+}
+
+.browser-chrome__input:focus {
+  text-align: left;
+}
+
+.browser-chrome__menu {
+  display: flex;
+  align-items: center;
+}
+
+.browser-chrome__menu > button {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  height: 26px;
+  padding: 0 6px;
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 18%, transparent);
+  border-radius: var(--radius-inner);
+}
+
+.browser-chrome__spacer {
+  width: 26px;
+}

@@ -1,34 +1,18 @@
-import { HugeiconsIcon } from "@hugeicons/react";
-import ArrowLeft01Icon from "@hugeicons-pro/core-stroke-standard/ArrowLeft01Icon";
-import Camera01Icon from "@hugeicons-pro/core-stroke-standard/Camera01Icon";
-import LockKeyIcon from "@hugeicons-pro/core-stroke-standard/LockKeyIcon";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import {
   type BrowserNodeConfig,
-  type BrowserViewport,
   browserConfigOf,
 } from "../../../config/nodes/browser.js";
 import { reviewAccentStyle } from "../../components/review/ReviewMarkup";
 import { browserApi } from "../../services/browserService";
 import { useSiteSettings } from "../../theme/SiteSettingsProvider";
 import type { BoardItem } from "../../types";
-import {
-  BrowserMarkup,
-  BrowserNotes,
-  type MarkupTool,
-  MarkupTools,
-} from "./BrowserMarkup";
+import { BrowseChrome, ShotChrome } from "./BrowserChrome";
+import { BrowserMarkup, BrowserNotes, type MarkupTool } from "./BrowserMarkup";
 import { canBrowseLive, LiveBrowser } from "./LiveBrowser";
 import { type BrowserSession, useBrowserSession } from "./useBrowserSession";
 import "../../components/review/reviewMarkup.css";
 import "./BrowserNode.css";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 
 /**
  * A browser on the board (config/nodes/browser.ts).
@@ -48,18 +32,16 @@ import {
 
 const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
 
-const VIEWPORT_ITEMS = [
-  { label: "Desktop", value: "desktop" },
-  { label: "Phone", value: "mobile" },
-];
-
 export function BrowserNode({
   item,
   onConfigChange,
+  onPlaceImage,
   readOnly,
 }: {
   item: BoardItem;
   onConfigChange: (config: Record<string, unknown>) => void;
+  /** Puts the screenshot on the board as a full-size picture of its own. */
+  onPlaceImage?: () => void;
   readOnly: boolean;
 }) {
   const cfg = browserConfigOf(item.config);
@@ -102,19 +84,19 @@ export function BrowserNode({
 
   return (
     <div className="browser-node" style={reviewAccentStyle(settings.theme)}>
-      <div className="browser-node__bar">
+      <div className="browser-node__bar browser-chrome">
         {showMarkup ? (
-          <MarkupBar
+          <ShotChrome
             cfg={cfg}
             onBrowse={() => setBrowsing(true)}
+            onPlaceImage={onPlaceImage}
             onTool={setTool}
             readOnly={readOnly}
             tool={tool}
           />
         ) : (
-          <BrowseBar
+          <BrowseChrome
             cfg={cfg}
-            loginOpen={loginOpen}
             onLogin={() => setLoginOpen((was) => !was)}
             readOnly={readOnly}
             session={session}
@@ -180,136 +162,6 @@ export function BrowserNode({
   );
 }
 
-function MarkupBar({
-  cfg,
-  onBrowse,
-  onTool,
-  readOnly,
-  tool,
-}: {
-  cfg: BrowserNodeConfig;
-  onBrowse: () => void;
-  onTool: (tool: MarkupTool) => void;
-  readOnly: boolean;
-  tool: MarkupTool;
-}) {
-  return (
-    <>
-      {readOnly ? null : <MarkupTools onTool={onTool} tool={tool} />}
-      <span className="browser-node__page" title={cfg.pageUrl}>
-        {cfg.title || cfg.pageUrl}
-      </span>
-      {readOnly ? null : (
-        <button
-          className="browser-node__button"
-          onClick={onBrowse}
-          onPointerDown={stop}
-          type="button"
-        >
-          Browse again
-        </button>
-      )}
-    </>
-  );
-}
-
-function BrowseBar({
-  cfg,
-  loginOpen,
-  onLogin,
-  readOnly,
-  session,
-}: {
-  cfg: BrowserNodeConfig;
-  loginOpen: boolean;
-  onLogin: () => void;
-  readOnly: boolean;
-  session: BrowserSession;
-}) {
-  const busy = session.busy !== null;
-  const who = cfg.loginUser ? `Signed in as ${cfg.loginUser}` : "Add a login";
-  return (
-    <>
-      <button
-        aria-label="Back"
-        className="browser-node__icon"
-        disabled={!session.canGoBack || busy}
-        onClick={session.goBack}
-        onPointerDown={stop}
-        type="button"
-      >
-        <HugeiconsIcon aria-hidden icon={ArrowLeft01Icon} size={14} />
-      </button>
-      <form className="browser-node__address" onSubmit={session.open}>
-        <input
-          aria-label="Address"
-          className="browser-node__url"
-          disabled={readOnly}
-          onChange={(e) => session.setAddress(e.target.value)}
-          onPointerDown={stop}
-          placeholder="https://"
-          value={session.address}
-        />
-      </form>
-      <Select
-        disabled={readOnly || busy}
-        items={VIEWPORT_ITEMS}
-        onValueChange={(next) => {
-          if (next !== null) {
-            session.setViewport(next as BrowserViewport);
-          }
-        }}
-        value={cfg.viewport}
-      >
-        <SelectTrigger
-          aria-label="Width"
-          disabled={readOnly || busy}
-          onPointerDown={stop}
-          size="sm"
-          tone="board"
-          width="fit"
-        >
-          <SelectValue />
-        </SelectTrigger>
-        {/* Portalled, but React still bubbles its events up this tree to the
-            node; stopped here as the trigger is. */}
-        <SelectContent onPointerDown={stop}>
-          {VIEWPORT_ITEMS.map((v) => (
-            <SelectItem key={v.value} value={v.value}>
-              {v.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      <button
-        aria-expanded={loginOpen}
-        aria-label={who}
-        className="browser-node__icon"
-        data-on={cfg.loginUser ? "" : undefined}
-        disabled={readOnly}
-        onClick={onLogin}
-        onPointerDown={stop}
-        title={who}
-        type="button"
-      >
-        <HugeiconsIcon aria-hidden icon={LockKeyIcon} size={14} />
-      </button>
-      <button
-        className="browser-node__button browser-node__button--primary"
-        disabled={readOnly || busy || !(cfg.pageUrl || session.preview)}
-        onClick={() => {
-          session.screenshot().catch(() => undefined);
-        }}
-        onPointerDown={stop}
-        type="button"
-      >
-        <HugeiconsIcon aria-hidden icon={Camera01Icon} size={14} />
-        Screenshot
-      </button>
-    </>
-  );
-}
-
 function PageView({
   cfg,
   readOnly,
@@ -353,8 +205,8 @@ function PageView({
         </button>
       ) : (
         <p>
-          Enter an address above. Add a login with the lock if the site needs
-          one.
+          Enter an address above. If the site needs a login, add one from the
+          Tools menu.
         </p>
       )}
     </div>
