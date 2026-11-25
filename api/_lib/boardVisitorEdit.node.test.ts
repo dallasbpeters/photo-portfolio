@@ -117,3 +117,12 @@ describe("what a visitor may change on a component copy", () => {
     expect(change("locked", "No")).toBe(false);
   });
 });
+
+describe("a board open to anyone with the link", () => {
+  it("is open only when marked so", async () => {
+    const { isOpenBoard } = await import("./boardVisitorEdit.js");
+    expect(isOpenBoard({ open: true })).toBe(true);
+    expect(isOpenBoard({ hash: "h", salt: "s" })).toBe(false);
+    expect(isOpenBoard(null)).toBe(false);
+  });
+});

@@ -60,5 +60,9 @@ it("places a kit shader on the board from the Brand panel", async () => {
   (
     host.querySelector('[title="Brand glow — add to board"]') as HTMLElement
   ).click();
-  expect(onAddShader).toHaveBeenCalledWith({ layers: shader.layers });
+  // Placed linked to the kit's shader, so a change to it can follow.
+  expect(onAddShader).toHaveBeenCalledWith({
+    kitShaderId: shader.id,
+    layers: shader.layers,
+  });
 });
