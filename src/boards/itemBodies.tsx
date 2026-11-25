@@ -298,6 +298,8 @@ export function itemBoxClassName(item: BoardItem, isSelected: boolean) {
     isText ? "" : "board-item--fixed",
     isSelected ? "board-item--selected" : "",
     bare ? "board-item--bare" : "",
+    // A browser is drawn as a window: its corners round like Safari's.
+    item.nodeType === "browser" ? "board-item--window" : "",
   ]
     .filter(Boolean)
     .join(" ");

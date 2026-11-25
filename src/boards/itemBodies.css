@@ -207,6 +207,11 @@
   outline: 0;
 }
 
+/* A browser node, drawn as a Safari window, rounds as one. */
+.board-item--window {
+  border-radius: var(--radius-window);
+}
+
 /*
  * A frame's own address, offered on the frame.
  *
