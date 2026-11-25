@@ -189,6 +189,43 @@ describe("SvgEditor", () => {
     expect(button("Unite")).toBeTruthy();
   });
 
+  it("opens in place over its item, with the drawer and a turning tool bar", async () => {
+    localStorage.removeItem("svg-editor-tools:down");
+    host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    const at = new DOMRect(300, 160, 360, 360);
+    await act(() => {
+      root?.render(
+        <SvgEditor
+          itemId="item-5"
+          onClose={() => undefined}
+          rect={at}
+          url={URL_OF}
+        />
+      );
+    });
+    await flush();
+    await flush();
+    // The file's 200 × 200 frame lies exactly over the item on the board.
+    const board = (
+      document.querySelector(".svg-editor__artboard") as HTMLElement
+    ).getBoundingClientRect();
+    expect(Math.round(board.left)).toBe(300);
+    expect(Math.round(board.width)).toBe(360);
+    // Paint, effects and layers are in the drawer, on two tabs.
+    const drawer = document.querySelector(".svg-editor-drawer") as HTMLElement;
+    expect(drawer.textContent).toContain("Paint & effects");
+    await act(() => button("Layers")?.click());
+    expect(drawer.querySelector(".svg-editor-layers")).not.toBeNull();
+    // Save is on the tool bar, which turns to run down the screen.
+    const bar = document.querySelector(".svg-editor__toolbar") as HTMLElement;
+    expect(bar.textContent).toContain("Save");
+    await act(() => button("Run the tools down")?.click());
+    expect(bar.classList.contains("svg-editor__toolbar--down")).toBe(true);
+    localStorage.removeItem("svg-editor-tools:down");
+  });
+
   it("moves the tool bar by its grip and remembers where", async () => {
     localStorage.removeItem("svg-editor-tools:position");
     host = document.createElement("div");

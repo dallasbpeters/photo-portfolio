@@ -324,6 +324,31 @@ export class SvgEditorEngine {
   }
 
   /**
+   * The view set so the file's frame lies over `box` (in the canvas's own
+   * pixels): the drawing opens exactly where its item is on the board.
+   */
+  placeOver(box: { height: number; width: number; x: number; y: number }) {
+    const { view } = this.scope;
+    if (view.viewSize.width <= 0 || view.viewSize.height <= 0) {
+      return;
+    }
+    const zoom = Math.min(
+      box.width / this.frame.width,
+      box.height / this.frame.height
+    );
+    view.zoom = zoom;
+    const want = new paper.Point(box.x + box.width / 2, box.y + box.height / 2);
+    const middle = new paper.Point(
+      view.viewSize.width / 2,
+      view.viewSize.height / 2
+    );
+    view.center = this.frame.center.subtract(
+      want.subtract(middle).divide(zoom)
+    );
+    this.viewChanged();
+  }
+
+  /**
    * A new viewBox. The file's width and height follow it in proportion when
    * they are plain numbers (so the picture keeps its scale), and are left
    * alone when they are a percentage or another unit.

@@ -6,7 +6,6 @@ import { isTransparent } from "../drawing/drawing";
 import type { AlignEdge, BooleanOp, Paint, SvgEditorEngine } from "./engine";
 import { SvgEditorDocument } from "./SvgEditorDocument";
 import { SvgEditorEffects } from "./SvgEditorEffects";
-import { SvgEditorPoints } from "./SvgEditorPoints";
 import { SvgEditorShapeStyle } from "./SvgEditorShapeStyle";
 
 /**
@@ -56,15 +55,12 @@ export function SvgEditorPanel({
   engine,
   onFailed,
   paint,
-  points = 0,
 }: {
   /** How many items are selected, at the level a click selects them. */
   count: number;
   engine: SvgEditorEngine;
   onFailed: (message: string) => void;
   paint: Paint | null;
-  /** Points picked with the Points tool. */
-  points?: number;
 }) {
   const run = (done: boolean, message: string) => {
     if (!done) {
@@ -75,7 +71,6 @@ export function SvgEditorPanel({
   return (
     <div className="svg-editor-panel">
       <SvgEditorDocument engine={engine} />
-      <SvgEditorPoints engine={engine} points={points} />
       {text ? (
         <section className="svg-editor-panel__section">
           <p className="svg-editor-panel__heading">Font</p>

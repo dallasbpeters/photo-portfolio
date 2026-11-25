@@ -1,4 +1,4 @@
-import { GripVertical } from "lucide-react";
+import { GripVertical, RotateCw } from "lucide-react";
 import paper from "paper";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -7,8 +7,10 @@ import { useDraggablePanel } from "../hooks/useDraggablePanel";
 import { saveSvgEdit } from "../io/svgEditEvents";
 import { type Paint, SvgEditorEngine } from "./engine";
 import { togglePointAt } from "./pathPoints";
+import { SvgEditorDrawer } from "./SvgEditorDrawer";
 import { SvgEditorLayers } from "./SvgEditorLayers";
 import { SvgEditorPanel } from "./SvgEditorPanel";
+import { SvgEditorPointTools } from "./SvgEditorPointTools";
 import { joinPoints, splitAtPoints } from "./splitJoin";
 import { embedTextFonts } from "./svgFonts";
 import { packImages } from "./svgImages";
@@ -83,6 +85,9 @@ const TOOLS: ToolItem[] = [
 ];
 
 const ZOOM_STEP = 1.1;
+const TOOLS_DOWN = "svg-editor-tools:down";
+/** Smaller than this on the board, the drawing opens fitted to the window. */
+const MIN_IN_PLACE = 160;
 
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
@@ -126,13 +131,14 @@ export function SvgEditor({
   defaultTitle,
   itemId,
   onClose,
+  rect,
   url,
 }: {
   /** The name a file with no title starts with: its frame's title. */
   defaultTitle?: string | null;
   itemId: string;
   onClose: () => void;
-  /** Where the item was on screen; the editor no longer needs it. */
+  /** Where the item is on screen: the drawing opens over it, in place. */
   rect?: DOMRect;
   url: string;
 }) {
@@ -156,6 +162,17 @@ export function SvgEditor({
   const stageRef = useRef<HTMLDivElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
   const drag = useDraggablePanel("svg-editor-tools:position");
+  // The tool bar runs across or down the screen, as it was left.
+  const [across, setAcross] = useState(
+    () => localStorage.getItem(TOOLS_DOWN) === null
+  );
+  useEffect(() => {
+    if (across) {
+      localStorage.removeItem(TOOLS_DOWN);
+    } else {
+      localStorage.setItem(TOOLS_DOWN, "1");
+    }
+  }, [across]);
   // Kept on screen when the window shrinks. Read through a ref, so the
   // listener isn't added again on every render.
   const fitToolbar = useRef(drag.fit);
@@ -189,6 +206,8 @@ export function SvgEditor({
 
   // Read once, when the file loads; a frame renamed later doesn't rename it.
   const defaultTitleRef = useRef(defaultTitle);
+  // Read once, when the file loads: where the item was on the board.
+  const rectRef = useRef(rect);
   // Load the file and start the engine on the stage's canvas.
   useEffect(() => {
     let alive = true;
@@ -225,7 +244,20 @@ export function SvgEditor({
         const stage = stageRef.current;
         if (stage) {
           created.resize(stage.clientWidth, stage.clientHeight);
-          created.fit();
+          // In place: the drawing opens exactly over the item on the board,
+          // unless the board is zoomed out too far to work on it there.
+          const box = stage.getBoundingClientRect();
+          const at = rectRef.current;
+          if (at && Math.min(at.width, at.height) >= MIN_IN_PLACE) {
+            created.placeOver({
+              height: at.height,
+              width: at.width,
+              x: at.left - box.left,
+              y: at.top - box.top,
+            });
+          } else {
+            created.fit();
+          }
         }
         toolsRef.current = createTools(
           engine,
@@ -466,75 +498,90 @@ export function SvgEditor({
   const ready = engine && state === "ready";
   return (
     <div className="svg-editor">
-      <header className="svg-editor__bar">
-        <div
-          aria-label="Tools"
-          className={[
-            "board-panel board-panel--bottom-left board-header svg-editor__toolbar",
-            drag.dragging ? "board-header--dragging" : "",
-          ].join(" ")}
-          ref={toolbarRef}
-          role="toolbar"
-          style={drag.style}
-        >
-          {/* Moved by its grip, as the board's own bar is: anywhere on
+      <div
+        aria-label="Tools"
+        className={[
+          "board-panel board-panel--bottom-left board-header svg-editor__toolbar",
+          across ? "" : "svg-editor__toolbar--down",
+          drag.dragging ? "board-header--dragging" : "",
+        ].join(" ")}
+        ref={toolbarRef}
+        role="toolbar"
+        style={drag.style}
+      >
+        {/* Moved by its grip, as the board's own bar is: anywhere on
               screen, remembered, double-click to put it back. */}
-          {/* biome-ignore lint/a11y/noStaticElementInteractions: a pointer drag handle; the bar works where it is */}
-          {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: as above */}
-          <span
-            className="board-header__grip"
-            onDoubleClick={drag.reset}
-            title="Drag to move · double-click to reset"
-            {...drag.handleProps}
-          >
-            <GripVertical aria-hidden size={16} />
-          </span>
-          {TOOLS.map((t) => (
-            <Button
-              aria-label={t.label}
-              aria-pressed={tool === t.name}
-              key={t.name}
-              onClick={() => chooseTool(t.name)}
-              size="xs"
-              title={t.title}
-              variant={tool === t.name ? "selected" : "ghost"}
-            >
-              <HugeiconsIcon icon={t.icon} size={14} />
-            </Button>
-          ))}
-          <span className="svg-editor__divider" />
+        {/* biome-ignore lint/a11y/noStaticElementInteractions: a pointer drag handle; the bar works where it is */}
+        {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: as above */}
+        <span
+          className="board-header__grip"
+          onDoubleClick={drag.reset}
+          title="Drag to move · double-click to reset"
+          {...drag.handleProps}
+        >
+          <GripVertical aria-hidden size={16} />
+        </span>
+        {TOOLS.map((t) => (
           <Button
-            aria-label="Undo"
-            disabled={!history.undo}
-            onClick={() => engine?.undo()}
+            aria-label={t.label}
+            aria-pressed={tool === t.name}
+            key={t.name}
+            onClick={() => chooseTool(t.name)}
             size="xs"
-            title="Undo (⌘Z)"
-            variant="ghost"
+            title={t.title}
+            variant={tool === t.name ? "selected" : "ghost"}
           >
-            <HugeiconsIcon icon={Undo02Icon} size={14} />
+            <HugeiconsIcon icon={t.icon} size={14} />
           </Button>
-          <Button
-            aria-label="Redo"
-            disabled={!history.redo}
-            onClick={() => engine?.redo()}
-            size="xs"
-            title="Redo (⇧⌘Z)"
-            variant="ghost"
-          >
-            <HugeiconsIcon icon={Redo02Icon} size={14} />
-          </Button>
-          <span className="svg-editor__divider" />
-          <Button
-            aria-label="Fit"
-            onClick={() => engine?.fit()}
-            size="xs"
-            title="Fit the drawing to the window"
-            variant="ghost"
-          >
-            <HugeiconsIcon icon={FitToScreenIcon} size={14} />
-          </Button>
-          <span className="svg-editor__zoom">{Math.round(zoom * 100)}%</span>
-        </div>
+        ))}
+        <span className="svg-editor__divider" />
+        <Button
+          aria-label="Undo"
+          disabled={!history.undo}
+          onClick={() => engine?.undo()}
+          size="xs"
+          title="Undo (⌘Z)"
+          variant="ghost"
+        >
+          <HugeiconsIcon icon={Undo02Icon} size={14} />
+        </Button>
+        <Button
+          aria-label="Redo"
+          disabled={!history.redo}
+          onClick={() => engine?.redo()}
+          size="xs"
+          title="Redo (⇧⌘Z)"
+          variant="ghost"
+        >
+          <HugeiconsIcon icon={Redo02Icon} size={14} />
+        </Button>
+        <span className="svg-editor__divider" />
+        <Button
+          aria-label="Fit"
+          onClick={() => engine?.fit()}
+          size="xs"
+          title="Fit the drawing to the window"
+          variant="ghost"
+        >
+          <HugeiconsIcon icon={FitToScreenIcon} size={14} />
+        </Button>
+        <span className="svg-editor__zoom">{Math.round(zoom * 100)}%</span>
+        <span className="svg-editor__divider" />
+        <SvgEditorPointTools engine={engine} points={points} tool={tool} />
+        <Button
+          aria-label={across ? "Run the tools down" : "Run the tools across"}
+          onClick={() => setAcross((was) => !was)}
+          size="xs"
+          title={
+            across
+              ? "Run the tools down the screen"
+              : "Run the tools across the screen"
+          }
+          variant="ghost"
+        >
+          <RotateCw aria-hidden size={14} />
+        </Button>
+        <span className="svg-editor__divider" />
         <div className="svg-editor__actions">
           <Button onClick={close} size="sm" variant="ghost">
             Cancel
@@ -547,11 +594,7 @@ export function SvgEditor({
             {saving ? "Saving…" : "Save"}
           </Button>
         </div>
-      </header>
-
-      <aside aria-label="Layers" className="svg-editor__layers">
-        {ready ? <SvgEditorLayers engine={engine} /> : null}
-      </aside>
+      </div>
 
       <div className="svg-editor__stage" ref={stageRef}>
         {artboard ? (
@@ -586,17 +629,20 @@ export function SvgEditor({
         ) : null}
       </div>
 
-      <aside aria-label="Paint and actions" className="svg-editor__side">
-        {ready ? (
-          <SvgEditorPanel
-            count={count}
-            engine={engine}
-            onFailed={(message) => toast.error(message)}
-            paint={paint}
-            points={points}
-          />
-        ) : null}
-      </aside>
+      {ready ? (
+        <SvgEditorDrawer
+          edit={
+            <SvgEditorPanel
+              count={count}
+              engine={engine}
+              onFailed={(message) => toast.error(message)}
+              paint={paint}
+            />
+          }
+          layers={<SvgEditorLayers engine={engine} />}
+          title={engine.title || defaultTitle || "Drawing"}
+        />
+      ) : null}
     </div>
   );
 }
