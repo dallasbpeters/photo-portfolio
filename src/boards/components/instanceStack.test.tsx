@@ -1,5 +1,5 @@
 import "../../index.css";
-import { act } from "react";
+import { act, Profiler } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, it } from "vitest";
 import { BLANK_ITEM } from "../../components/admin/boardEditor/placement";
@@ -104,4 +104,46 @@ it("fills the copy with the outer box and grows text to its words", async () => 
   expect(outer?.style.height).toBe("260px");
   expect(outer?.style.width).toBe("300px");
   expect(Number.parseFloat(text?.style.height ?? "0")).toBeGreaterThan(48);
+});
+
+it("settles: a copy stops measuring, even where the layout sizes the text", async () => {
+  // Saved hugging its words, but the stack fills it across: the two sizes
+  // never agree, which once measured forever and froze the board.
+  const mismatched: BrandComponent = {
+    ...component,
+    layers: component.layers.map((l) =>
+      l.lid === "t" ? { ...l, config: { autosize: "both" } } : l
+    ),
+  };
+  // And a component with no stack, whose measurements are never used.
+  const plain: BrandComponent = {
+    ...component,
+    id: "c2",
+    layers: component.layers.filter((l) => l.lid === "t"),
+  };
+  let renders = 0;
+  host = document.createElement("div");
+  host.style.cssText = "position:relative;width:600px;height:300px";
+  document.body.append(host);
+  root = createRoot(host);
+  act(() =>
+    root?.render(
+      <Profiler
+        id="copies"
+        onRender={() => {
+          renders += 1;
+        }}
+      >
+        <InstanceLayers component={mismatched} item={copy} />
+        <InstanceLayers component={plain} item={{ ...copy, id: "copy2" }} />
+      </Profiler>
+    )
+  );
+  const wait = () => act(() => new Promise((r) => setTimeout(r, 500)));
+  await wait();
+  const settled = renders;
+  await wait();
+  await wait();
+  expect(renders).toBe(settled);
+  expect(settled).toBeLessThan(20);
 });

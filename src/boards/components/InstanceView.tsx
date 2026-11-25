@@ -70,7 +70,12 @@ export function InstanceLayers({
     [component, item, measured]
   );
   const fields = useRef(new Map<string, HTMLElement>());
-  useMeasuredText(layers, fields, setMeasured);
+  useMeasuredText(
+    component.layers.some((l) => l.config?.stack),
+    layers,
+    fields,
+    setMeasured
+  );
   return (
     <div className="instance">
       {layers.map((layer) => (
@@ -117,7 +122,14 @@ const SETTLED = 1;
  * them instead of cutting them off. The sizes go back into the layout; a
  * second pass measures the same, and it stops.
  */
+const sameSize = (a: TextSize | undefined, b: TextSize): boolean =>
+  a !== undefined &&
+  Math.abs(a.height - b.height) < SETTLED &&
+  Math.abs((a.width ?? 0) - (b.width ?? 0)) < SETTLED;
+
 const useMeasuredText = (
+  /** Only a copy laid out by an auto layout uses what is measured. */
+  active: boolean,
   layers: BoardItem[],
   fields: RefObject<Map<string, HTMLElement>>,
   setMeasured: (
@@ -125,6 +137,9 @@ const useMeasuredText = (
   ) => void
 ) => {
   useLayoutEffect(() => {
+    if (!active) {
+      return;
+    }
     let alive = true;
     for (const layer of layers) {
       const fit = textFitOf(layer);
@@ -138,17 +153,16 @@ const useMeasuredText = (
           return;
         }
         const next: TextSize = fit === "both" ? size : { height: size.height };
-        const same =
-          Math.abs(next.height - layer.height) < SETTLED &&
-          (next.width === undefined ||
-            Math.abs(next.width - layer.width) < SETTLED);
-        if (!same) {
-          setMeasured((was) => ({ ...was, [layer.id]: next }));
-        }
+        // Settled against what was measured before, not the layer: the layout
+        // may size a text otherwise (filling a stack), and comparing with the
+        // layer then never agreed and measured again forever.
+        setMeasured((was) =>
+          sameSize(was[layer.id], next) ? was : { ...was, [layer.id]: next }
+        );
       });
     }
     return () => {
       alive = false;
     };
-  }, [fields, layers, setMeasured]);
+  }, [active, fields, layers, setMeasured]);
 };
