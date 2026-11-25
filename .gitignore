@@ -71,3 +71,5 @@ db/0*.sql
 /Claude outputs/
 # Skills that agent tools install locally.
 /skills/
+.impeccable/review/desktop.png
+.impeccable/review/mobile.png
