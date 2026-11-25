@@ -242,8 +242,17 @@ describe("auto layout in the frame editor", () => {
       document.querySelector(`[data-row="${id}"]`) as HTMLElement;
     const stackId = after?.id ?? "";
     expect(row(stackId).hasAttribute("data-stack")).toBe(true);
+    // It starts closed; its fold opens it to list what it holds.
+    expect(row("a")).toBeNull();
+    act(() =>
+      (
+        row(stackId).querySelector(".creative__layer-fold") as HTMLButtonElement
+      ).click()
+    );
     expect(row("a").style.getPropertyValue("--layer-depth")).toBe("1");
-    const grab = row("b").querySelector("button") as HTMLButtonElement;
+    const grab = row("b").querySelector(
+      ".creative__layer-row"
+    ) as HTMLButtonElement;
     const target = row(stackId).getBoundingClientRect();
     const from2 = grab.getBoundingClientRect();
     const p = (y: number) => ({
@@ -271,7 +280,9 @@ describe("auto layout in the frame editor", () => {
 
     // An item a stack holds gets its own sizing in the panel.
     // The first click after a drag is the drag's own, and is ignored.
-    const rowA = row("a").querySelector("button") as HTMLButtonElement;
+    const rowA = row("a").querySelector(
+      ".creative__layer-row"
+    ) as HTMLButtonElement;
     act(() => rowA.click());
     act(() => rowA.click());
     const itemPanel = document.querySelector(".stack-panel") as HTMLElement;

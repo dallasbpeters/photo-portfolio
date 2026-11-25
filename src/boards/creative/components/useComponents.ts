@@ -3,13 +3,13 @@ import { toast } from "sonner";
 import { useConfirm } from "../../../components/admin/ConfirmProvider";
 import type { BoardItem } from "../../../types";
 import { useActiveBrand } from "../../brand/ActiveBrand";
+import { fieldValue } from "../../components/fields";
 import { syncKitLogos } from "../../components/logoSync";
 import {
   type BrandComponent,
   type ComponentProp,
   draftFrom,
   expandInstance,
-  fieldValue,
   instanceOf,
   newInstance,
   type PropField,
@@ -18,8 +18,8 @@ import {
   resolvedLayers,
   sets,
   stackChildrenAs,
-  startingProps,
 } from "../../components/model";
+import { startingProps } from "../../components/startingProps";
 import { rememberComponents, useComponentDefs } from "../../components/store";
 import { newItemId } from "../../io/newItemId";
 import { healStacks } from "../../stack/stackCommands";

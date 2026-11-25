@@ -99,3 +99,35 @@ describe("resizing a stack by hand", () => {
     expect(next?.sizeH).toBeUndefined();
   });
 });
+
+describe("a layer dropped on itself", () => {
+  it("moves nothing: a click that wandered a few pixels", () => {
+    const { items } = board();
+    expect(dropLayers(items, ["a"], { id: "a", kind: "after" })).toBeNull();
+    expect(dropLayers(items, ["b"], { id: "b", kind: "before" })).toBeNull();
+  });
+});
+
+describe("a layer two stacks both claim", () => {
+  it("is listed once", () => {
+    const { id, items } = board();
+    const other = makeStack(
+      items.filter((i) => i.id === "c"),
+      ["c"]
+    );
+    if (!other) {
+      throw new Error("no stack");
+    }
+    const [second] = other.items.filter((i) => i.id !== "c");
+    if (!second) {
+      throw new Error("no stack");
+    }
+    const config = second.config as { stack: { children: string[] } };
+    config.stack.children = ["c", "a"];
+    const rows = (nodes: ReturnType<typeof layerTree>): string[] =>
+      nodes.flatMap((n) => [n.item.id, ...rows(n.children)]);
+    const ids = rows(layerTree([...items, second]));
+    expect(ids.filter((x) => x === "a")).toHaveLength(1);
+    expect(ids).toContain(id);
+  });
+});

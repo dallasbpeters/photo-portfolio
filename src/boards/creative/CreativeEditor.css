@@ -782,7 +782,32 @@ button.creative-export__item:hover:not(:disabled) {
 
 /* A stack's items sit under it, indented one step per level. */
 .creative__layers > li {
+  display: flex;
+  align-items: center;
   padding-left: calc(var(--layer-depth, 0) * 0.875rem);
+}
+
+/* A stack's fold: open to list its items, closed to keep the list short. */
+.creative__layer-fold {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.75rem;
+  color: inherit;
+  opacity: 0.6;
+}
+
+.creative__layer-fold svg {
+  transition: transform 120ms ease-out;
+}
+
+.creative__layer-fold[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+
+.creative__layer-fold:hover {
+  opacity: 1;
 }
 
 /* Drag a side panel's inner edge to resize it; double-click to reset. */
@@ -887,4 +912,10 @@ button.creative-export__item:hover:not(:disabled) {
     color-mix(in oklch, var(--color-board-ink) 15%, transparent);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-xl);
+}
+
+.creative__layers > li > .creative__layer-row {
+  flex: 1;
+  width: auto;
+  min-width: 0;
 }

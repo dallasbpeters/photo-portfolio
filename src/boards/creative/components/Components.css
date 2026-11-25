@@ -81,6 +81,8 @@
   font-size: 0.75rem;
   font-weight: 600;
   color: oklch(72% 0.17 300);
+  cursor: pointer;
+  list-style: none;
 }
 
 .components__prop {
@@ -176,4 +178,23 @@
   flex: none;
   width: auto;
   max-width: 9rem;
+}
+
+/* The copy's settings fold away under its name. */
+.components__title::-webkit-details-marker {
+  display: none;
+}
+
+.components__fold {
+  margin-left: auto;
+  opacity: 0.6;
+  transition: transform 120ms ease-out;
+}
+
+.components__panel:not([open]) .components__fold {
+  transform: rotate(-90deg);
+}
+
+.components__panel[open] > .components__title {
+  margin-bottom: calc(var(--spacing) * 0.5);
 }

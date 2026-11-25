@@ -30,16 +30,16 @@ const holderOf = (layers: readonly BoardItem[], id: string): BoardItem | null =>
 export const layerTree = (layers: readonly BoardItem[]): LayerNode[] => {
   const byId = new Map(layers.map((l) => [l.id, l]));
   const claimed = new Set(layers.flatMap((l) => stackOf(l)?.children ?? []));
-  const nodeOf = (item: BoardItem, depth: number, seen: Set<string>) => {
-    const stack = stackOf(item);
+  // Each layer is listed once: a layer two stacks both claim stays under the
+  // first, rather than showing twice and answering to two rows.
+  const placed = new Set<string>();
+  const nodeOf = (item: BoardItem, depth: number): LayerNode => {
+    placed.add(item.id);
     const children: LayerNode[] = [];
-    if (stack && !seen.has(item.id)) {
-      const inner = new Set(seen).add(item.id);
-      for (const id of stack.children) {
-        const child = byId.get(id);
-        if (child) {
-          children.push(nodeOf(child, depth + 1, inner));
-        }
+    for (const id of stackOf(item)?.children ?? []) {
+      const child = byId.get(id);
+      if (child && !placed.has(id)) {
+        children.push(nodeOf(child, depth + 1));
       }
     }
     return { children, depth, item };
@@ -47,7 +47,7 @@ export const layerTree = (layers: readonly BoardItem[]): LayerNode[] => {
   return [...layers]
     .filter((l) => !claimed.has(l.id))
     .sort((a, b) => b.z - a.z)
-    .map((l) => nodeOf(l, 0, new Set()));
+    .map((l) => nodeOf(l, 0));
 };
 
 /** An item and everything a stack of it holds, nested stacks included. */
@@ -148,6 +148,12 @@ export const dropLayers = (
   const moving = ids.filter((id) => !inMoved.has(id));
   const block = new Set(moving.flatMap((id) => blockOf(layers, id)));
 
+  // Dropped on itself (a click that wandered a few pixels), or into a stack
+  // it holds: nothing moves. Landing beside its own row used to send it to
+  // the end of its stack.
+  if (drop.kind !== "end" && block.has(drop.id)) {
+    return null;
+  }
   const parent = dropParent(layers, drop);
   if (parent && block.has(parent.id)) {
     return null;

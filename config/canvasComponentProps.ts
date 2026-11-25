@@ -14,9 +14,12 @@ const FIELDS = new Set([
   "body",
   "color",
   "fill",
+  "image",
   "stroke",
   "tint",
 ]);
+
+const TYPES = new Set(["color", "image", "text"]);
 
 /** A property's shared targets: well-formed ones only, a few hundred at most. */
 const moreOf = (
@@ -51,7 +54,7 @@ export const cleanProps = (value: unknown): ComponentProp[] =>
         LAYER_ID.test(o.lid) &&
         typeof o.field === "string" &&
         FIELDS.has(o.field) &&
-        (o.type === "text" || o.type === "color")
+        TYPES.has(o.type as string)
     )
     .map((o) => ({
       field: o.field as PropField,

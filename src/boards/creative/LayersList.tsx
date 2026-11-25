@@ -1,4 +1,5 @@
 import {
+  ChevronRight,
   Circle,
   Component as ComponentIcon,
   GripVertical,
@@ -17,7 +18,12 @@ import type { BoardItem } from "../../types";
 import { instanceOf } from "../components/model";
 import { componentById } from "../components/store";
 import { isStack } from "../stack/stackCommands";
-import { type LayerDrop, type LayerNode, layerTree } from "../stack/stackTree";
+import {
+  blockOf,
+  type LayerDrop,
+  type LayerNode,
+  layerTree,
+} from "../stack/stackTree";
 import { layerKind } from "./creativeModel";
 
 /** The frame's layers, front first, as a design tool lists them. */
@@ -76,7 +82,7 @@ const IconFor = ({ item }: { item: BoardItem }) => {
 };
 
 /** How far a press must travel before it is a drag rather than a click. */
-const DRAG_PX = 4;
+const DRAG_PX = 6;
 /** On a stack's row, the part above this share drops beside it, not into it. */
 const INTO_FROM = 0.3;
 
@@ -89,9 +95,20 @@ interface ListDrag {
   startY: number;
 }
 
-/** The tree as the rows it draws, each with its depth. */
-const rowsOf = (nodes: LayerNode[]): LayerNode[] =>
-  nodes.flatMap((node) => [node, ...rowsOf(node.children)]);
+/** The tree as the rows it draws, each with its depth: a closed stack's items hidden. */
+const rowsOf = (nodes: LayerNode[], open: ReadonlySet<string>): LayerNode[] =>
+  nodes.flatMap((node) =>
+    open.has(node.item.id) ? [node, ...rowsOf(node.children, open)] : [node]
+  );
+
+/** The stacks holding any of these layers, at every level: kept open. */
+const holdersOf = (nodes: LayerNode[], ids: ReadonlySet<string>): string[] =>
+  nodes.flatMap((node) => {
+    const inner = holdersOf(node.children, ids);
+    const holds =
+      inner.length > 0 || node.children.some((c) => ids.has(c.item.id));
+    return holds ? [node.item.id, ...inner] : inner;
+  });
 
 /** The class a row's item takes while a drop is aimed at it. */
 const dropClassFor = (drop: LayerDrop | undefined, id: string) => {
@@ -121,13 +138,23 @@ export function LayersList({
 }) {
   const listRef = useRef<HTMLUListElement>(null);
   const [drag, setDrag] = useState<ListDrag | null>(null);
+  // Stacks opened or closed by hand; the rest start closed, unless they hold
+  // a selected layer.
+  const [shown, setShown] = useState<Record<string, boolean>>({});
   // A drag ends in a click on the row it started from; that click is not a pick.
   const justDragged = useRef<boolean>(false);
 
   if (layers.length === 0) {
     return <p className="creative__hint">Nothing on this frame yet.</p>;
   }
-  const rows = rowsOf(layerTree(layers));
+  const tree = layerTree(layers);
+  const holding = new Set(holdersOf(tree, new Set(selectedIds)));
+  const open = new Set(
+    layers.filter((l) => shown[l.id] ?? holding.has(l.id)).map((l) => l.id)
+  );
+  const rows = rowsOf(tree, open);
+  const toggle = (id: string) =>
+    setShown((was) => ({ ...was, [id]: !open.has(id) }));
 
   /**
    * The row a pointer is over decides the drop: its upper half lands in front
@@ -180,7 +207,14 @@ export function LayersList({
   const release = () => {
     if (drag?.moved) {
       justDragged.current = true;
-      onDrop(drag.ids, drag.drop);
+      // Let go over the layers it started from: a click, not a move.
+      const own = new Set(drag.ids.flatMap((id) => blockOf(layers, id)));
+      const { drop } = drag;
+      if (drop.kind !== "end" && own.has(drop.id)) {
+        justDragged.current = false;
+      } else {
+        onDrop(drag.ids, drop);
+      }
     }
     setDrag(null);
   };
@@ -195,7 +229,7 @@ export function LayersList({
       }
       ref={listRef}
     >
-      {rows.map(({ depth, item }) => (
+      {rows.map(({ children, depth, item }) => (
         <li
           className={dropClassFor(aimed, item.id)}
           data-row={item.id}
@@ -203,6 +237,19 @@ export function LayersList({
           key={item.id}
           style={{ "--layer-depth": depth } as CSSProperties}
         >
+          {children.length > 0 ? (
+            <button
+              aria-expanded={open.has(item.id)}
+              aria-label={`${open.has(item.id) ? "Close" : "Open"} ${labelOf(item)}`}
+              className="creative__layer-fold"
+              onClick={() => toggle(item.id)}
+              type="button"
+            >
+              <ChevronRight aria-hidden size={12} />
+            </button>
+          ) : (
+            <span aria-hidden className="creative__layer-fold" />
+          )}
           <button
             aria-pressed={selectedIds.includes(item.id)}
             className={

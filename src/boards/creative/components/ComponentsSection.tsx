@@ -1,7 +1,9 @@
 import {
   Boxes,
   Check,
+  ChevronDown,
   Component as ComponentIcon,
+  Image as ImageIcon,
   Palette,
   PencilRuler,
   Plus,
@@ -19,18 +21,20 @@ import {
   SelectValue,
 } from "../../../components/ui/select";
 import type { BoardItem } from "../../../types";
+import { useActiveBrand } from "../../brand/ActiveBrand";
 import { ColorWell } from "../../ColorWell";
+import { FIELDS_OF } from "../../components/fields";
 import {
   alikeOf,
   type BrandComponent,
   type ComponentProp,
-  FIELDS_OF,
   instanceOf,
-  layerLabel,
   propValue,
   sets,
   targetsOf,
 } from "../../components/model";
+import { layerLabel } from "../../components/startingProps";
+import { BrandImagePick } from "./BrandImagePick";
 import { editLinkOf, type useComponents } from "./useComponents";
 import "./Components.css";
 
@@ -54,6 +58,7 @@ export function ComponentsSection({
   chosen: BoardItem[];
   comps: ReturnType<typeof useComponents>;
 }) {
+  const kitDoc = useActiveBrand()?.kit?.resolvedDoc ?? null;
   if (comps.editing) {
     return <EditingSection chosen={chosen} comps={comps} />;
   }
@@ -72,11 +77,12 @@ export function ComponentsSection({
         Components{comps.kitName ? ` · ${comps.kitName}` : ""}
       </p>
       {component ? (
-        <div className="components__panel">
-          <p className="components__title">
+        <details className="components__panel" open>
+          <summary className="components__title">
             <ComponentIcon size={13} /> {component.name}
             {chosen.length > 1 ? ` · ${chosen.length} copies` : ""}
-          </p>
+            <ChevronDown className="components__fold" size={13} />
+          </summary>
           {component.props
             .filter((prop) => prop.overridable !== false)
             .map((prop) => {
@@ -85,6 +91,19 @@ export function ComponentsSection({
               );
               const mixed = new Set(values).size > 1;
               const value = mixed ? "" : (values[0] ?? "");
+              if (prop.type === "image") {
+                return (
+                  <div className="components__prop" key={prop.id}>
+                    <BrandImagePick
+                      doc={kitDoc}
+                      label={prop.name}
+                      mixed={mixed}
+                      onChange={(url) => comps.setProp(chosen, prop.id, url)}
+                      value={value || values[0] || ""}
+                    />
+                  </div>
+                );
+              }
               return prop.type === "text" ? (
                 <label className="components__prop" key={prop.id}>
                   <span>{prop.name}</span>
@@ -147,7 +166,7 @@ export function ComponentsSection({
               </button>
             ) : null}
           </div>
-        </div>
+        </details>
       ) : null}
       {comps.kitName ? (
         <>
@@ -242,11 +261,7 @@ function EditingSection({
         <ul className="components__list">
           {editing.props.map((prop) => (
             <li className="components__row components__row--prop" key={prop.id}>
-              {prop.type === "text" ? (
-                <Type size={13} />
-              ) : (
-                <Palette size={13} />
-              )}
+              <PropIcon type={prop.type} />
               <input
                 aria-label="Property name"
                 className="creative__input components__name"
@@ -381,7 +396,7 @@ function AddProperty({
               }
               type="button"
             >
-              {type === "text" ? <Type size={13} /> : <Palette size={13} />}
+              <PropIcon type={type} />
               <span>
                 {layerLabel(layer)} · {label}
                 {count > 1 ? ` · ${count} layers` : ""}
@@ -399,6 +414,14 @@ function AddProperty({
       </ul>
     </details>
   );
+}
+
+/** What a property sets: words, a picture or a colour. */
+function PropIcon({ type }: { type: ComponentProp["type"] }) {
+  if (type === "text") {
+    return <Type size={13} />;
+  }
+  return type === "image" ? <ImageIcon size={13} /> : <Palette size={13} />;
 }
 
 /**

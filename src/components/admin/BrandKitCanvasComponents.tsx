@@ -1,4 +1,4 @@
-import { Copy, Palette, Trash2, Type } from "lucide-react";
+import { Copy, Image as ImageIcon, Palette, Trash2, Type } from "lucide-react";
 import {
   type Dispatch,
   type ReactNode,
@@ -84,6 +84,23 @@ function Preview({ component }: { component: BrandComponent }) {
   );
 }
 
+const KIND_NAME: Record<ComponentProp["type"], string> = {
+  color: "Colour",
+  image: "Picture",
+  text: "Text",
+};
+
+function KindIcon({ type }: { type: ComponentProp["type"] }) {
+  if (type === "text") {
+    return <Type aria-hidden size={13} />;
+  }
+  return type === "image" ? (
+    <ImageIcon aria-hidden size={13} />
+  ) : (
+    <Palette aria-hidden size={13} />
+  );
+}
+
 function PropRow({
   brandDoc,
   component,
@@ -101,12 +118,8 @@ function PropRow({
   return (
     <li className="kit-canvas-components__prop">
       <span className="kit-canvas-components__prop-kind">
-        {prop.type === "text" ? (
-          <Type aria-hidden size={13} />
-        ) : (
-          <Palette aria-hidden size={13} />
-        )}
-        {prop.type === "text" ? "Text" : "Colour"}
+        <KindIcon type={prop.type} />
+        {KIND_NAME[prop.type]}
         {sets > 1 ? ` · sets ${sets} layers` : ""}
       </span>
       <Input
@@ -118,6 +131,15 @@ function PropRow({
         size="sm"
         value={prop.name}
       />
+      {prop.type === "image" ? (
+        <img
+          alt={prop.name}
+          className="kit-canvas-components__picture"
+          height={48}
+          src={value}
+          width={48}
+        />
+      ) : null}
       {prop.type === "text" ? (
         <textarea
           aria-label={`${prop.name} starting text`}
@@ -128,7 +150,8 @@ function PropRow({
           rows={Math.min(4, Math.max(1, value.split("\n").length))}
           value={value}
         />
-      ) : (
+      ) : null}
+      {prop.type === "color" ? (
         <ConceptColorField
           ariaLabel={`${prop.name} starting colour`}
           brandDoc={brandDoc}
@@ -138,7 +161,7 @@ function PropRow({
           }
           value={value || "#000000"}
         />
-      )}
+      ) : null}
       <label className="kit-canvas-components__override" htmlFor={overrideId}>
         <Checkbox
           aria-label={`Allow ${prop.name} to be changed on copies`}

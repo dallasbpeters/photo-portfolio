@@ -1,9 +1,5 @@
-import {
-  type BrandComponent,
-  type ComponentProp,
-  targetsOf,
-  withField,
-} from "./model";
+import { withField } from "./fields";
+import { type BrandComponent, type ComponentProp, targetsOf } from "./model";
 
 /**
  * Changes to a canvas component made from the brand kit's page, without

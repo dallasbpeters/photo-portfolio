@@ -1,0 +1,105 @@
+/* A component's Picture property (BrandImagePick.tsx). */
+.image-pick {
+  display: grid;
+  gap: var(--spacing);
+}
+
+.image-pick__current {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  width: 100%;
+  padding: var(--spacing);
+  font-size: 0.75rem;
+  color: inherit;
+  text-align: left;
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 14%, transparent);
+  border-radius: var(--radius-control);
+}
+
+.image-pick__current:hover {
+  background: color-mix(in oklch, var(--color-board-ink) 6%, transparent);
+}
+
+/* A checked ground, so a transparent logo or SVG reads as a shape. */
+.image-pick__thumb,
+.image-pick__tile {
+  background:
+    repeating-conic-gradient(
+      color-mix(in oklch, var(--color-board-ink) 8%, transparent) 0 25%,
+      transparent 0 50%
+    )
+    0 0 / 10px 10px;
+}
+
+.image-pick__thumb {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  overflow: hidden;
+  border-radius: calc(var(--radius-control) - 2px);
+}
+
+.image-pick__thumb img,
+.image-pick__tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.image-pick__name {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.image-pick__name small {
+  font-size: 0.6875rem;
+  opacity: 0.6;
+}
+
+.image-pick__chevron {
+  flex: none;
+  opacity: 0.6;
+}
+
+.image-pick__current[aria-expanded="true"] .image-pick__chevron {
+  transform: rotate(180deg);
+}
+
+.image-pick__groups {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.image-pick__group {
+  display: grid;
+  gap: var(--spacing);
+}
+
+.image-pick__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--spacing);
+}
+
+.image-pick__tile {
+  aspect-ratio: 1;
+  padding: 4px;
+  overflow: hidden;
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 12%, transparent);
+  border-radius: var(--radius-control);
+}
+
+.image-pick__tile:hover {
+  border-color: color-mix(in oklch, var(--color-board-ink) 40%, transparent);
+}
+
+.image-pick__tile[aria-pressed="true"] {
+  border-color: oklch(60% 0.2 300);
+  box-shadow: 0 0 0 1px oklch(60% 0.2 300);
+}

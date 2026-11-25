@@ -102,3 +102,9 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.kit-canvas-components__picture {
+  width: 3rem;
+  height: 3rem;
+  object-fit: contain;
+}

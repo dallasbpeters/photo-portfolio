@@ -3,6 +3,7 @@ import type { TextStyle } from "../../../config/textStyle";
 import type { BoardItem } from "../../types";
 import { newItemId } from "../io/newItemId";
 import { healStacks } from "../stack/stackCommands";
+import { FIELDS_OF, fieldValue, withField } from "./fields";
 
 /**
  * Brand components, Figma style: a group of frame-editor layers saved with a
@@ -36,6 +37,7 @@ export type PropField =
   | "body"
   | "color"
   | "fill"
+  | "image"
   | "stroke"
   | "tint";
 
@@ -59,7 +61,7 @@ export interface ComponentProp {
   name: string;
   /** Whether copies of this component may change this value. */
   overridable?: boolean;
-  type: "color" | "text";
+  type: "color" | "image" | "text";
 }
 
 /** Every layer field a property sets. */
@@ -73,8 +75,12 @@ export const sets = (prop: ComponentProp, lid: string, field: PropField) =>
   targetsOf(prop).some((t) => t.lid === lid && t.field === field);
 
 /** The type of value a field holds. */
-export const typeOfField = (field: PropField): ComponentProp["type"] =>
-  field === "body" ? "text" : "color";
+export const typeOfField = (field: PropField): ComponentProp["type"] => {
+  if (field === "body") {
+    return "text";
+  }
+  return field === "image" ? "image" : "color";
+};
 
 export interface BrandComponent {
   height: number;
@@ -123,64 +129,6 @@ export const instanceOf = (item: BoardItem): Instance | null => {
     props,
     ...(typeof o.opacity === "number" ? { opacity: o.opacity } : {}),
   };
-};
-
-/** The fields each kind of layer can expose, with their property type. */
-export const FIELDS_OF: Record<
-  string,
-  { field: PropField; label: string; type: ComponentProp["type"] }[]
-> = {
-  drawing: [
-    { field: "fill", label: "Fill", type: "color" },
-    { field: "stroke", label: "Outline", type: "color" },
-  ],
-  note: [
-    { field: "body", label: "Text", type: "text" },
-    { field: "color", label: "Text colour", type: "color" },
-    { field: "background", label: "Box colour", type: "color" },
-  ],
-  // A picture recoloured to one colour, its shape kept (imageAnchor.tintOf).
-  photo: [{ field: "tint", label: "Colour", type: "color" }],
-  reference: [{ field: "tint", label: "Colour", type: "color" }],
-  text: [
-    { field: "body", label: "Text", type: "text" },
-    { field: "color", label: "Text colour", type: "color" },
-    { field: "background", label: "Box colour", type: "color" },
-  ],
-};
-
-type FieldHolder = Pick<ComponentLayer, "body" | "config" | "textStyle">;
-
-export const fieldValue = (
-  layer: FieldHolder,
-  field: PropField
-): string | undefined => {
-  if (field === "body") {
-    return layer.body ?? undefined;
-  }
-  if (field === "color" || field === "background") {
-    const v = layer.textStyle?.[field];
-    return typeof v === "string" ? v : undefined;
-  }
-  const v = bag(layer.config)?.[field];
-  return typeof v === "string" ? v : undefined;
-};
-
-export const withField = <T extends FieldHolder>(
-  layer: T,
-  field: PropField,
-  value: string
-): T => {
-  if (field === "body") {
-    return { ...layer, body: value };
-  }
-  if (field === "color" || field === "background") {
-    return {
-      ...layer,
-      textStyle: { ...(layer.textStyle ?? {}), [field]: value } as TextStyle,
-    };
-  }
-  return { ...layer, config: { ...(layer.config ?? {}), [field]: value } };
 };
 
 /** A property's value on an instance: its own, else the component's. */
@@ -418,39 +366,6 @@ export const expandAll = (
     const component = instance ? lookup(instance.component) : null;
     return component ? expandInstance(item, component) : [item];
   });
-
-const SPACES = /\s+/;
-
-/** A short label for a component layer: its first words, or its shape. */
-export const layerLabel = (
-  layer: Pick<ComponentLayer, "body" | "config" | "kind">
-) => {
-  if (layer.body?.trim()) {
-    const words = layer.body.trim().split(SPACES).slice(0, 3).join(" ");
-    return words.length > 24 ? `${words.slice(0, 24)}…` : words;
-  }
-  const tool = bag(layer.config)?.tool;
-  if (layer.kind === "drawing") {
-    return tool === "ellipse" ? "Ellipse" : "Shape";
-  }
-  return "Picture";
-};
-
-/**
- * The properties a new component starts with: each text layer's words, so
- * every copy can say something different from the moment it's made.
- */
-export const startingProps = (draft: Draft): ComponentProp[] =>
-  draft.layers
-    .filter((l) => (l.kind === "text" || l.kind === "note") && l.body !== null)
-    .map((l, k) => ({
-      field: "body" as const,
-      id: `text${k + 1}`,
-      lid: l.lid,
-      name: layerLabel(l),
-      overridable: true,
-      type: "text" as const,
-    }));
 
 /**
  * A component whose layers each have their own id. A layer duplicated while

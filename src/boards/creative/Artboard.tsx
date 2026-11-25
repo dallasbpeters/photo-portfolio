@@ -10,6 +10,7 @@ import { GroupOutline, LayerBody } from "./ArtboardLayers";
 import type { Box } from "./creativeModel";
 import { FrameGuides } from "./FrameGuides";
 import { opacityCss } from "./layerOpacity";
+import { pickTarget, usePickLevel } from "./pickLevel";
 import { type ResizeDrag, resizeStep } from "./resize";
 import { dragAngle, rotateCss, rotationOf, toLocal } from "./rotate";
 import { type Handle, SelectionBox } from "./SelectionBox";
@@ -121,6 +122,12 @@ export function Artboard({
     bottom.y + bottom.height >= frame.y + frame.height
       ? bottom
       : null;
+  const [pickLevel, setPickLevel] = usePickLevel();
+  /** What a click on this layer picks: it, or the auto layout around it. */
+  const pickOf = (item: BoardItem): BoardItem => {
+    const id = pickTarget(layers, item.id, selectedIds, pickLevel);
+    return layers.find((l) => l.id === id) ?? item;
+  };
   const group = useGroupDrag({
     backgroundId: background?.id ?? null,
     boardRef,
@@ -165,10 +172,11 @@ export function Artboard({
 
   const begin = (
     e: ReactPointerEvent,
-    item: BoardItem,
+    pressed: BoardItem,
     handle: Handle | "rotate" | null,
     passThrough = false
   ) => {
+    const item = handle === null && !passThrough ? pickOf(pressed) : pressed;
     if (e.button !== 0 || editingId === item.id) {
       return;
     }
@@ -332,7 +340,7 @@ export function Artboard({
       // gets it, as in a design tool.
       const under = layerUnder(e.clientX, e.clientY);
       if (under) {
-        onSelect(under);
+        onSelect(pickTarget(layers, under, selectedIds, pickLevel));
       }
     } else if (drag?.kind === "rotate" && live?.rotation !== undefined) {
       onCommit(drag.id, { rotation: live.rotation });
@@ -511,7 +519,7 @@ export function Artboard({
           <FrameGuides frame={frame} onCommit={onCommit} scale={scale} />
         </div>
       </div>
-      <ZoomBar view={view} />
+      <ZoomBar onPick={setPickLevel} pick={pickLevel} view={view} />
     </div>
   );
 }
