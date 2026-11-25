@@ -351,8 +351,8 @@ importers:
         specifier: ^4.22.1
         version: 4.22.1(supports-color@10.2.2)
       shaders:
-        specifier: ^3.2.475
-        version: 3.2.475(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^4.0.7
+        version: 4.0.7(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       sharp:
         specifier: ^0.35.5
         version: 0.35.5(@types/node@26.6.5)
@@ -7323,8 +7323,8 @@ packages:
     engines: {node: '>=20.18.1'}
     hasBin: true
 
-  shaders@3.2.475:
-    resolution: {integrity: sha512-oq/HaYrt7HwOWq/k6nYOy+jsY4Cu/1K0QJeBB3h9872mVhient/qMtPxg4LgWPnc4QlIEDj3XBAB5SEV2OxT6g==}
+  shaders@4.0.7:
+    resolution: {integrity: sha512-v/EQv2U6TQccRuoWX0D5lhkJsIizigCRVadsavY8olKLwb4uhHFi+JlIREEMYD4pvywjLnwVpMNpTtJgzR/FwQ==}
     hasBin: true
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
@@ -14823,7 +14823,7 @@ snapshots:
       - babel-plugin-macros
       - supports-color
 
-  shaders@3.2.475(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  shaders@4.0.7(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       typegpu: 0.12.3
     optionalDependencies:
