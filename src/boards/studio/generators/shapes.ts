@@ -5,7 +5,7 @@ import { faded } from "./mosaicFeather";
 import { groundOf, pt } from "./patternCommon";
 import { drawPrims, type Prim, primsDoc } from "./prims";
 import { SHAPES_BG, SHAPES_LOOKS, SHAPES_PARAMS } from "./shapesParams";
-import { outlineFontFor, textWidth } from "./vectorType";
+import { outlineFontFor, textWidth, trackingOf } from "./vectorType";
 
 /**
  * Shapes: one shape, repeated along a path — a spiral, a ring, a line, a
@@ -226,6 +226,7 @@ const textUnits = (v: StudioValues): ((index: number) => string) | null => {
     return null;
   }
   const em = 2 * (numOr(v.textSize, 100) / 100);
+  const track = trackingOf(v.textTracking);
   const text = textOf(v);
   const letters = [...text.replace(/\s+/g, "")];
   const cache = new Map<string, string>();
@@ -234,8 +235,10 @@ const textUnits = (v: StudioValues): ((index: number) => string) | null => {
     if (had !== undefined) {
       return had;
     }
-    const w = textWidth(font, run, em);
-    const d = font.getPath(run, -w / 2, em * 0.35, em).toPathData(3);
+    const w = textWidth(font, run, em, track);
+    const d = font
+      .getPath(run, -w / 2, em * 0.35, em, { letterSpacing: track })
+      .toPathData(3);
     cache.set(run, d);
     return d;
   };

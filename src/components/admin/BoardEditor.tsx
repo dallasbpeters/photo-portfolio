@@ -1,11 +1,12 @@
 import { AnimatePresence } from "motion/react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import {
   DEFAULT_IMAGE_HEIGHT,
   DEFAULT_IMAGE_WIDTH,
 } from "../../../config/canvas.js";
+import { OwnerAgentPanel } from "../../boards/agent/OwnerAgentPanel";
 import { BoardCanvas } from "../../boards/BoardCanvas";
 import { BoardProviders } from "../../boards/BoardProviders";
 import { SocialBrandSync } from "../../boards/brand/SocialBrandSync";
@@ -94,6 +95,8 @@ export function BoardEditor({
   const [isPublishing, setIsPublishing] = useState(false);
   const [comments, setComments] = useState<BoardComment[]>([]);
   const [showComments, setShowComments] = useState(false);
+  const [showAgent, setShowAgent] = useState(false);
+  const selectionRef = useRef<string[]>([]);
   const [isInserting, setIsInserting] = useState(false);
   /**
    * The selection waiting to be named, or null. Held here, not in the modal:
@@ -328,8 +331,10 @@ export function BoardEditor({
             onClose={() => void close(onClose)}
             onPublish={() => void publish(!board?.isPublic)}
             onRun={() => void graphRun.runBoard()}
+            onToggleAgent={() => setShowAgent((open) => !open)}
             onToggleComments={() => setShowComments((open) => !open)}
             publicUrl={publicUrl}
+            showAgent={showAgent}
             showComments={showComments}
           />
         </BoardHeaderPanel>
@@ -411,6 +416,7 @@ export function BoardEditor({
               onVectorize={itemTools.vectorize}
               onWiresChange={changeWires}
               recipeUses={uses}
+              selectionRef={selectionRef}
               viewCentreRef={viewCentreRef}
               wires={wires}
             />
@@ -424,6 +430,18 @@ export function BoardEditor({
             onImportSvg={importSvg}
             pendingSvg={pendingSvg}
           />
+
+          {showAgent ? (
+            <OwnerAgentPanel
+              boardId={boardId}
+              change={change}
+              changeWires={changeWires}
+              onClose={() => setShowAgent(false)}
+              pending={pending}
+              runNode={runNode}
+              selectionRef={selectionRef}
+            />
+          ) : null}
 
           {showComments ? (
             <CommentsPanel

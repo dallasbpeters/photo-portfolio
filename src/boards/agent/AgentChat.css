@@ -1,0 +1,32 @@
+/*
+ * The frame around the canvas agent's conversation: the log takes the
+ * height that is left, and the actions sit under it, at the right.
+ * The conversation itself is AI Elements (src/components/ai-elements).
+ */
+
+.agent-chat {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  color: var(--color-board-ink);
+}
+
+.agent-chat__error {
+  margin: 0;
+  font-size: var(--text-micro-xl);
+  color: var(--destructive);
+}
+
+.agent-chat__actions {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  justify-content: flex-end;
+  padding: 0 calc(var(--spacing) * 3) calc(var(--spacing) * 2);
+}
+
+/* Inside the visitor edit panel, the log has a height of its own. */
+.visitor-edit .agent-chat {
+  flex: none;
+  height: 22rem;
+}

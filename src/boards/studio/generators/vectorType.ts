@@ -78,12 +78,27 @@ export const fontReady = async (
 };
 
 /** A run of text as SVG path data, its baseline at (0, 0). */
-export const textPath = (font: Font, text: string, size: number): string =>
-  font.getPath(text, 0, 0, size).toPathData(2);
+export const textPath = (
+  font: Font,
+  text: string,
+  size: number,
+  /** Letter spacing in em. */
+  tracking = 0
+): string =>
+  font.getPath(text, 0, 0, size, { letterSpacing: tracking }).toPathData(2);
 
 /** How wide a run of text sets at a size. */
-export const textWidth = (font: Font, text: string, size: number): number =>
-  font.getAdvanceWidth(text, size);
+export const textWidth = (
+  font: Font,
+  text: string,
+  size: number,
+  /** Letter spacing in em. */
+  tracking = 0
+): number => font.getAdvanceWidth(text, size, { letterSpacing: tracking });
+
+/** A "Letter spacing" setting (thousandths of an em) as em, kept sane. */
+export const trackingOf = (value: unknown): number =>
+  Math.max(-300, Math.min(600, Number(value) || 0)) / 1000;
 
 const failed = new Set<string>();
 

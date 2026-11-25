@@ -262,6 +262,25 @@ export interface SetText {
 }
 
 const NONE: SetText = { h: 0, size: 0, svg: "" };
+
+/**
+ * Extra letter spacing, in em, carried on a face rather than passed to every
+ * setText: the layouts set their own spacing per line (wide small capitals,
+ * tight headlines), and the Studio's setting adds to all of it at once.
+ */
+const EXTRA_TRACK = Symbol("extra letter spacing");
+type Tracked = Font & { [EXTRA_TRACK]?: number };
+
+/** The face, set with `em` more letter spacing than each layout asks for. */
+export const withTrack = (font: Font | null, em: number): Font | null =>
+  font && em
+    ? (Object.assign(Object.create(font) as Font, {
+        [EXTRA_TRACK]: em,
+      }) as Font)
+    : font;
+
+const trackOf = (font: Font, s: TextStyle): number =>
+  (s.track ?? 0) + ((font as Tracked)[EXTRA_TRACK] ?? 0);
 const SPACES = /\s+/;
 /** Each step down when a block doesn't fit. */
 const SHRINK = 0.92;
@@ -300,7 +319,7 @@ const metricsOf = (font: Font, size: number) => ({
 });
 
 const setAt = (font: Font, text: string, s: TextStyle, size: number) => {
-  const options = { letterSpacing: s.track ?? 0 };
+  const options = { letterSpacing: trackOf(font, s) };
   const measure = (t: string) => font.getAdvanceWidth(t, size, options);
   const lines = wrapLines(measure, s.upper ? text.toUpperCase() : text, s.w);
   const lead = size * (s.lead ?? 1.15);
@@ -368,7 +387,7 @@ export const setText = (
         lead: style.lead ?? 1.15,
         size,
         text: style.upper ? text.toUpperCase() : text,
-        track: style.track ?? 0,
+        track: trackOf(font, style),
         upper: Boolean(style.upper),
         w: style.w,
         x: style.x,

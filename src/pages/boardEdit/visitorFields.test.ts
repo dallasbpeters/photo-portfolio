@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { BrandComponent } from "../../boards/components/model";
 import type { BoardItem } from "../../types";
 import { visitorFields } from "./visitorFields";
@@ -150,4 +150,49 @@ it("lists a text layer switched to Visitors can edit, by its kept name", () => {
       value: "Start with the way you quote today",
     },
   ]);
+});
+
+describe("the colours a visitor picks from", () => {
+  it("offers the board's named colours first, then the colours in use, each once", async () => {
+    const { swatchesFor } = await import("./VisitorEditPanel");
+    const out = swatchesFor(
+      [{ name: "Navy", value: "#041045" }],
+      [
+        {
+          fields: [
+            {
+              component: "Card",
+              itemId: "a",
+              label: "Ground",
+              propId: "bg",
+              type: "color",
+              value: "#041045",
+            },
+            {
+              component: "Card",
+              itemId: "a",
+              label: "Ink",
+              propId: "ink",
+              type: "color",
+              value: "#FF6B4A",
+            },
+            {
+              component: "Card",
+              itemId: "a",
+              label: "Title",
+              propId: "t",
+              type: "text",
+              value: "#hashtag",
+            },
+          ],
+          id: "f",
+          name: "Frame",
+        },
+      ]
+    );
+    expect(out).toEqual([
+      { color: "#041045", title: "Navy" },
+      { color: "#FF6B4A", title: "Card · Ink" },
+    ]);
+  });
 });

@@ -1,0 +1,176 @@
+/*
+ * AI Elements, in the board's ink (see conversation.tsx).
+ *
+ * A log, not a chat app: no bubbles, no avatars. What was asked is set in
+ * full ink above a hairline, what the agent said in a quieter ink, and each
+ * tool call is a row with its state at the right. Colour only for a failure.
+ */
+
+.ai-conversation {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: hidden;
+}
+
+.ai-conversation__content {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 3);
+}
+
+.ai-conversation__empty {
+  font-size: var(--text-micro-xl);
+  line-height: 1.45;
+  color: color-mix(in oklch, var(--color-board-ink) 55%, transparent);
+}
+
+.ai-conversation__empty-title {
+  margin: 0 0 var(--spacing);
+  color: var(--color-board-ink);
+}
+
+.ai-conversation__scroll {
+  position: absolute;
+  bottom: calc(var(--spacing) * 2);
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: calc(var(--spacing) * 9);
+  height: calc(var(--spacing) * 9);
+  color: var(--color-board-ink);
+  cursor: pointer;
+  background: var(--color-board-panel);
+  border: 1px solid color-mix(in oklch, var(--color-board-ink) 20%, transparent);
+  border-radius: var(--radius-control);
+  transform: translateX(-50%);
+}
+
+.ai-message {
+  font-size: var(--text-micro-xl);
+  line-height: 1.45;
+  color: var(--color-board-ink);
+  overflow-wrap: anywhere;
+}
+
+.ai-message--user {
+  padding-top: calc(var(--spacing) * 2);
+  font-weight: 600;
+  white-space: pre-wrap;
+  border-top: 1px solid
+    color-mix(in oklch, var(--color-board-ink) 12%, transparent);
+}
+
+.ai-message--assistant {
+  color: color-mix(in oklch, var(--color-board-ink) 82%, transparent);
+}
+
+.ai-message__content {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 1.5);
+}
+
+.ai-message__response p {
+  margin: 0;
+}
+
+.ai-message__response p + p {
+  margin-top: var(--spacing);
+}
+
+.ai-tool {
+  font-size: var(--text-micro-md);
+  color: color-mix(in oklch, var(--color-board-ink) 65%, transparent);
+}
+
+.ai-tool__header {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  justify-content: space-between;
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.ai-tool__state {
+  font-variant-numeric: tabular-nums;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-micro);
+}
+
+.ai-tool__header[data-tool-state="output-error"] .ai-tool__state {
+  color: var(--destructive);
+}
+
+.ai-tool__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing);
+  padding-top: var(--spacing);
+}
+
+.ai-tool__label {
+  margin: 0;
+  font-size: var(--text-micro-xs);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-micro-caps);
+}
+
+.ai-tool__code {
+  max-height: 12rem;
+  padding: var(--spacing);
+  margin: 0;
+  overflow: auto;
+  font-family: inherit;
+  font-size: var(--text-micro-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: pre-wrap;
+  background: color-mix(in oklch, var(--color-board-ink) 5%, transparent);
+  border-radius: var(--radius-control);
+}
+
+.ai-tool__code--error {
+  color: var(--destructive);
+}
+
+.ai-prompt {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 1.5);
+  padding: calc(var(--spacing) * 3);
+  border-top: 1px solid
+    color-mix(in oklch, var(--color-board-ink) 12%, transparent);
+}
+
+.ai-prompt__textarea {
+  width: 100%;
+  padding: calc(var(--spacing) * 2);
+  font: inherit;
+  font-size: var(--text-micro-xl);
+  color: var(--color-board-ink);
+  resize: vertical;
+  background: var(--color-board-surface);
+  border: 1px solid color-mix(in oklch, var(--color-board-ink) 20%, transparent);
+  border-radius: var(--radius-control);
+}
+
+.ai-prompt__textarea:focus-visible {
+  outline: 2px solid
+    color-mix(in oklch, var(--color-board-ink) 40%, transparent);
+  outline-offset: 1px;
+}
+
+.ai-prompt__footer {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  justify-content: flex-end;
+}

@@ -339,3 +339,27 @@ describe("ToolPicker — the prompt step", () => {
     expect(picked).toEqual([]);
   });
 });
+
+describe("a picker sized to what the item can use", () => {
+  it("shows one tool as one row: no search, no tabs", async () => {
+    const el = await open({ kind: "frame" as BoardItemKind });
+    expect(el.querySelector(".tool-picker__input")).toBeNull();
+    expect(el.querySelector(".tool-picker__footer")).toBeNull();
+    expect(el.querySelectorAll(".tool-picker__row")).toHaveLength(1);
+  });
+
+  it("goes straight to asking for words when that one tool needs them", async () => {
+    const el = await open({
+      context: { hasImage: false, hasMask: false, hasPrompt: false },
+      kind: "frame" as BoardItemKind,
+    });
+    expect(el.querySelector(".tool-picker__row")).toBeNull();
+    expect(el.querySelector("textarea, input")).not.toBeNull();
+  });
+
+  it("keeps search and tabs for an image, which has many tools in two groups", async () => {
+    const el = await open();
+    expect(el.querySelector(".tool-picker__input")).not.toBeNull();
+    expect(el.querySelector(".tool-picker__footer")).not.toBeNull();
+  });
+});

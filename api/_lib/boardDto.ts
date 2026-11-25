@@ -146,8 +146,9 @@ export const rowToBoardDto = (
   sources?: BoardSourceRow[],
   recipeUses?: BoardRecipeUseDto[]
 ): BoardDto => ({
-  // Admin only: the owner's working colours, nothing a visitor needs.
-  ...(row.color_vars === undefined || options.isPublicReader
+  // The board's named colours: the owner works with them, and a visitor
+  // editing a colour picks from them (VisitorEditPanel). Only names and hex.
+  ...(row.color_vars === undefined
     ? {}
     : { colorVars: parseColorVars(row.color_vars) ?? [] }),
   coverUrl: row.cover_url,

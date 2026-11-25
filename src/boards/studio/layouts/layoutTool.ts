@@ -10,7 +10,14 @@ import type {
 } from "../types";
 import type { BrandCopy } from "./brandCopy";
 import { DECOR_OPTIONS, decor } from "./decor";
-import { colourParams, type Roles, rect, rolesOf, setText } from "./layoutKit";
+import {
+  colourParams,
+  type Roles,
+  rect,
+  rolesOf,
+  setText,
+  withTrack,
+} from "./layoutKit";
 import { faceOf, quietly, raw } from "./tape";
 
 /**
@@ -154,11 +161,17 @@ export const kitOf = (
   }
   const weight = Number(v.headWeight) || brand?.headWeight || DEFAULT_WEIGHT;
   return {
-    body: faced(String(v.bodyFont || brand?.bodyFont || DEFAULT_FACE), 400),
+    body: withTrack(
+      faced(String(v.bodyFont || brand?.bodyFont || DEFAULT_FACE), 400),
+      numOr(v.bodyTrack, 0) / 1000
+    ),
     brand,
     c: rolesOf(ctx.palette, v),
     H,
-    head: faced(String(v.headFont || brand?.headFont || DEFAULT_FACE), weight),
+    head: withTrack(
+      faced(String(v.headFont || brand?.headFont || DEFAULT_FACE), weight),
+      numOr(v.headTrack, 0) / 1000
+    ),
     headUpper,
     image: ctx.image,
     m: u * 7,
@@ -203,6 +216,20 @@ export const pill = (
 const HINT = "Empty: the brand's words. A space: hidden.";
 
 /** The words, type and picture every layout tool has. */
+/**
+ * Letter spacing added to every line the layout sets in that face, in
+ * thousandths of an em (Flow Text's unit): 0 keeps the layout's own.
+ */
+const tracking = (key: string, label: string): StudioParam => ({
+  default: 0,
+  key,
+  label,
+  max: 400,
+  min: -100,
+  step: 5,
+  type: "range",
+});
+
 export const copyParams = (
   find: (v: StudioValues) => Layout | undefined,
   pictureLabel = "Photo"
@@ -260,6 +287,7 @@ export const copyParams = (
       ],
       type: "select",
     },
+    tracking("headTrack", "Headline letter spacing"),
     {
       brandRole: "body",
       default: "",
@@ -267,6 +295,7 @@ export const copyParams = (
       label: "Body font",
       type: "font",
     },
+    tracking("bodyTrack", "Body letter spacing"),
     {
       default: 100,
       key: "scale",

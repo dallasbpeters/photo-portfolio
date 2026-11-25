@@ -90,6 +90,7 @@ export const SHAPES_PARAMS: StudioParam[] = [
     when: isShape("text"),
   },
   range("textSize", "Text size (%)", 100, 10, 400, 5, isShape("text")),
+  range("textTracking", "Letter spacing", 0, -300, 600, 5, isShape("text")),
   {
     default: "whole",
     key: "letters",

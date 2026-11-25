@@ -194,7 +194,12 @@ export default defineConfig(({ mode }) => {
       // Nothing in that directory is source, so none of it is worth watching.
       // A predicate rather than a glob: chokidar 4 dropped glob support in
       // `ignored`, so "**/.codegraph/**" is matched literally and never fires.
-      watch: { ignored: (file: string) => file.includes("/.codegraph/") },
+      // .rm-vault too: every Claude session rewrites its session file there
+      // after each step, and each write reloaded the page.
+      watch: {
+        ignored: (file: string) =>
+          file.includes("/.codegraph/") || file.includes("/.rm-vault/"),
+      },
     },
   };
 });

@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { toast } from "sonner";
+import { VisitorAgent } from "../../boards/agent/VisitorAgent";
 import { ColorWell } from "../../boards/ColorWell";
 import type { BrandComponent } from "../../boards/components/model";
 import { RichTextField } from "../../boards/richText/RichTextField";
@@ -25,6 +26,35 @@ const saveLabel = (saving: boolean, count: number): string => {
     return "No changes yet";
   }
   return count === 1 ? "Save 1 change" : `Save ${count} changes`;
+};
+
+/**
+ * The colours a visitor picks from: the board's named colours first, then
+ * the colours its fields already use (the brand's, as the owner set them),
+ * each once.
+ */
+export const swatchesFor = (
+  colours: { name: string; value: string }[],
+  groups: ReturnType<typeof visitorFields>
+): { color: string; title: string }[] => {
+  const seen = new Set<string>();
+  const out: { color: string; title: string }[] = [];
+  const add = (color: string, title: string) => {
+    const key = color.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      out.push({ color, title });
+    }
+  };
+  for (const c of colours) {
+    add(c.value, c.name);
+  }
+  for (const f of groups.flatMap((g) => g.fields)) {
+    if (f.type === "color" && f.value.startsWith("#")) {
+      add(f.value, `${f.component} · ${f.label}`);
+    }
+  }
+  return out;
 };
 
 const storedAuthor = (): string => {
@@ -91,6 +121,7 @@ function Unlock({
 
 export function VisitorEditPanel({
   board,
+  colours = [],
   components,
   items,
   onClose,
@@ -99,6 +130,8 @@ export function VisitorEditPanel({
 }: {
   /** The board's published slug. */
   board: string;
+  /** The board's named colours, offered in every colour picker here. */
+  colours?: { name: string; value: string }[];
   /** Open to anyone with the link: no password asked. */
   openToAll?: boolean;
   components: BrandComponent[];
@@ -114,6 +147,7 @@ export function VisitorEditPanel({
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const groups = visitorFields(items, components);
+  const swatches = swatchesFor(colours, groups);
   const changes = groups
     .flatMap((g) => g.fields)
     .filter((f) => {
@@ -200,9 +234,11 @@ export function VisitorEditPanel({
                     {f.type === "color" ? (
                       <ColorWell
                         label={`${f.label} in ${g.name}`}
+                        noVars
                         onChange={(next) =>
                           setDrafts((d) => ({ ...d, [fieldKey(f)]: next }))
                         }
+                        swatches={swatches}
                         value={drafts[fieldKey(f)] ?? f.value}
                       />
                     ) : (
@@ -219,6 +255,15 @@ export function VisitorEditPanel({
                 ))}
               </section>
             ))}
+            {groups.length > 0 ? (
+              <VisitorAgent
+                author={author.trim()}
+                board={board}
+                components={components}
+                items={items}
+                onSaved={onSaved}
+              />
+            ) : null}
           </div>
           <footer className="visitor-edit__foot">
             <button

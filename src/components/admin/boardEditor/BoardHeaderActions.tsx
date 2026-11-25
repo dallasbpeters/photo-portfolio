@@ -1,3 +1,4 @@
+import BubbleChatIcon from "@hugeicons-pro/core-stroke-standard/BubbleChatIcon";
 import Cancel01Icon from "@hugeicons-pro/core-stroke-standard/Cancel01Icon";
 import Comment01Icon from "@hugeicons-pro/core-stroke-standard/Comment01Icon";
 import Globe02Icon from "@hugeicons-pro/core-stroke-standard/Globe02Icon";
@@ -31,9 +32,11 @@ export function BoardHeaderActions({
   onClose,
   onPublish,
   onRun,
+  onToggleAgent,
   onToggleComments,
   items,
   publicUrl,
+  showAgent = false,
   showComments,
 }: {
   /** The board, for the review its browser nodes publish to. */
@@ -47,10 +50,13 @@ export function BoardHeaderActions({
   onClose: () => void;
   onPublish: () => void;
   onRun: () => void;
+  /** Opens the canvas agent; absent where there is none. */
+  onToggleAgent?: () => void;
   onToggleComments: () => void;
   /** The board's items, so each frame can offer its link. */
   items: BoardItem[];
   publicUrl: string | null;
+  showAgent?: boolean;
   showComments: boolean;
 }) {
   return (
@@ -63,6 +69,14 @@ export function BoardHeaderActions({
           icon={isRunning ? StopIcon : PlayIcon}
           label={isRunning ? "Cancel the run" : "Run the board"}
           onClick={isRunning ? onCancelRun : onRun}
+        />
+      ) : null}
+      {onToggleAgent ? (
+        <HeaderIcon
+          icon={BubbleChatIcon}
+          label={showAgent ? "Hide the assistant" : "Ask the assistant"}
+          onClick={onToggleAgent}
+          pressed={showAgent}
         />
       ) : null}
       <HeaderIcon

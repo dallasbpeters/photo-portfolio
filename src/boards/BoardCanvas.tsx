@@ -5,6 +5,7 @@ import { findOutputPort, withWire } from "../../config/graph.js";
 import type { PortType } from "../../config/nodeTypes.js";
 import type { BoardComment } from "../services/comments";
 import type { BoardItem, BoardWire, CopyTarget } from "../types";
+import { reportSelection } from "./agent/reportSelection";
 import { BoardItemView } from "./BoardItemView";
 import { CanvasChrome } from "./canvas/CanvasChrome";
 import { markFromStroke } from "./canvas/markFromStroke";
@@ -205,11 +206,8 @@ interface BoardCanvasProps {
   /** Keeps a selection as a reusable way of working. */
   onSaveRecipe?: (items: BoardItem[], name: string) => void;
   /**
-   * The item currently selected, or null.
-   *
-   * Reported up so the editor can offer controls for it — a drawing's colours
-   * are edited by the same toolbar that set them, which only works if the
-   * toolbar knows what is selected.
+   * The item currently selected, or null. Reported up so the editor can offer
+   * controls for it: a drawing's colours are edited by the toolbar that set them.
    */
   onSelectionChange?: (item: BoardItem | null) => void;
   /** Sends one item to the very back of the stack, above the frames. */
@@ -226,6 +224,8 @@ interface BoardCanvasProps {
   readOnly?: boolean;
   /** The recipe groups on this board, so their outlines can be drawn. */
   recipeUses?: RecipeGroupViewProps["uses"];
+  /** Every selected item's id, for the canvas agent's "these". */
+  selectionRef?: { current: string[] };
   /**
    * Filled with a getter for the middle of what is currently on screen.
    *
@@ -317,6 +317,7 @@ export function BoardCanvas({
   onEditImage,
   onSendToCanva,
   onSelectionChange,
+  selectionRef,
   onSendVersions,
   comments,
   commentMode,
@@ -341,10 +342,8 @@ export function BoardCanvas({
   // while the ref inside it is stable — the memoised handlers depend on this.
   const panHeld = panning.heldRef;
   /**
-   * Which items are selected, by index. A list rather than one index: several
-   * can be picked with a marquee or with shift, and dragging any moves the
-   * whole set. One selection is a list of length one, so every read is the
-   * same shape.
+   * Which items are selected: several can be picked with a marquee or with
+   * shift, and dragging any moves the whole set.
    */
   const [selection, setSelection] = useState<Selection>(EMPTY_SELECTION);
   const framed = useFrameLocks(items, selection, setSelection);
@@ -436,6 +435,7 @@ export function BoardCanvas({
   // it would re-announce the selection on each keystroke.
   const selectedRef = useRef(selectedItem);
   selectedRef.current = selectedItem;
+  reportSelection(selectionRef, selection);
   const selectedId = selectedItem?.id ?? null;
   useEffect(() => {
     // selectedId is what makes this fire, and reading it here rather than

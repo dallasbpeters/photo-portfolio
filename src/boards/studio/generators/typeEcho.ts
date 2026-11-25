@@ -3,7 +3,13 @@ import { numOr } from "./cellField";
 import { faded } from "./mosaicFeather";
 import { drawPrims, type Prim, primsDoc } from "./prims";
 import { hex, rgb } from "./recolour";
-import { fontFor, OUTLINE_FAMILIES, textPath, textWidth } from "./vectorType";
+import {
+  fontFor,
+  OUTLINE_FAMILIES,
+  textPath,
+  textWidth,
+  trackingOf,
+} from "./vectorType";
 
 /**
  * Type Echo: a word repeated in steps, each copy moved on, squashed and
@@ -107,19 +113,20 @@ const shapesOf = (v: StudioValues, W: number, H: number): Prim[] => {
   if (!font) {
     return [];
   }
+  const track = trackingOf(v.tracking);
   const word = String(v.text ?? "HOURS");
   const last = String(v.landing ?? "").trim() || word;
   const wide = Math.max(
-    textWidth(font, word, 100),
-    textWidth(font, last, 100),
+    textWidth(font, word, 100, track),
+    textWidth(font, last, 100, track),
     1
   );
   const size = ((W * 0.9) / wide) * 100 * (numOr(v.scale, 100) / 100);
-  const layout = { H, size, textW: textWidth(font, last, size), W };
+  const layout = { H, size, textW: textWidth(font, last, size, track), W };
   const outline = v.style === "outline";
   const paths = new Map<string, string>();
   const pathOf = (text: string) => {
-    const had = paths.get(text) ?? textPath(font, text, size);
+    const had = paths.get(text) ?? textPath(font, text, size, track);
     paths.set(text, had);
     return had;
   };
@@ -188,6 +195,15 @@ export const typeEchoTool: ImageTool = {
         { label: "Black", value: "900" },
       ],
       type: "select",
+    },
+    {
+      default: 0,
+      key: "tracking",
+      label: "Letter spacing",
+      max: 600,
+      min: -300,
+      step: 5,
+      type: "range",
     },
     {
       default: 100,

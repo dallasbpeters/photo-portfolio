@@ -187,14 +187,17 @@ function ToolRow({
 /** All / Transform / AI. Built from TOOL_GROUPS, so a new group is a new tab. */
 function GroupTabs({
   group,
+  groups,
   onChange,
 }: {
   group: ToolGroup | null;
+  /** Only the groups this item has tools in. */
+  groups: readonly ToolGroup[];
   onChange: (next: ToolGroup | null) => void;
 }) {
   return (
     <div className="tool-picker__footer">
-      {[null, ...TOOL_GROUPS].map((candidate) => (
+      {[null, ...groups].map((candidate) => (
         <Button
           key={candidate ?? "all"}
           onClick={() => onChange(candidate)}
@@ -244,6 +247,9 @@ const collecting = (context: ToolPickerContext): ToolPickerContext => ({
   hasPrompt: true,
 });
 
+/** Below this many tools, a search box is more to read than to scan. */
+const SEARCH_FROM = 7;
+
 /** The picker's own chrome. */
 const SHELL = "panel-surface tool-picker";
 
@@ -258,7 +264,25 @@ export function ToolPicker({
   const [group, setGroup] = useState<ToolGroup | null>(null);
   const [cursor, setCursor] = useState(0);
   /** The tool waiting for words, or null while the list is being browsed. */
-  const [pending, setPending] = useState<Tool | null>(null);
+  // What this item can use at all, before any search or tab narrows it. The
+  // chrome is sized to it: one tool needs no tabs and no search, and a tool
+  // that only waits for words goes straight to asking for them.
+  const available = useMemo(
+    () => rowsFor(kind, "", null, context),
+    [kind, context]
+  );
+  const only =
+    available.length === 1 &&
+    available[0]?.blocked === null &&
+    asksForWords(available[0].tool, context.hasPrompt)
+      ? available[0].tool
+      : null;
+  const groups = TOOL_GROUPS.filter((g) =>
+    available.some((row) => row.tool.group === g)
+  );
+  const showSearch = available.length >= SEARCH_FROM;
+  const showTabs = groups.length > 1;
+  const [pending, setPending] = useState<Tool | null>(only);
   const listId = useId();
 
   const rows = useMemo(
@@ -334,7 +358,8 @@ export function ToolPicker({
     return (
       <div className={cn(SHELL, className)}>
         <ToolPrompt
-          onCancel={() => setPending(null)}
+          // With nothing else to choose, going back means closing.
+          onCancel={only ? onClose : () => setPending(null)}
           onSubmit={(words, config) => onPick(pending, words, config)}
           tool={pending}
         />
@@ -349,48 +374,59 @@ export function ToolPicker({
       // needs to turn it off. Concatenated classes would leave both.
       className={cn(SHELL, className)}
     >
-      <div className="tool-picker__search">
-        <HugeiconsIcon
-          aria-hidden
-          className="tool-picker__search-icon"
-          icon={Search01Icon}
-          size={14}
-        />
-        <input
-          // Autofocused: the picker opens in response to an explicit gesture,
-          // and typing is how it is meant to be driven.
-          aria-activedescendant={active >= 0 ? rowId(active) : undefined}
-          aria-controls={listId}
-          aria-expanded
-          aria-label="Search tools"
-          autoComplete="off"
-          autoFocus
-          className="tool-picker__input"
-          onChange={(event) => {
-            setQuery(event.target.value);
+      {showSearch ? (
+        <div className="tool-picker__search">
+          <HugeiconsIcon
+            aria-hidden
+            className="tool-picker__search-icon"
+            icon={Search01Icon}
+            size={14}
+          />
+          <input
+            // Autofocused: the picker opens in response to an explicit gesture,
+            // and typing is how it is meant to be driven.
+            aria-activedescendant={active >= 0 ? rowId(active) : undefined}
+            aria-controls={listId}
+            aria-expanded
+            aria-label="Search tools"
+            autoComplete="off"
+            autoFocus
+            className="tool-picker__input"
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setCursor(0);
+            }}
+            onKeyDown={onKeyDown}
+            placeholder="Search tools…"
+            role="combobox"
+            type="text"
+            value={query}
+          />
+        </div>
+      ) : null}
+
+      {showTabs ? (
+        <GroupTabs
+          group={group}
+          groups={groups}
+          onChange={(next) => {
+            setGroup(next);
             setCursor(0);
           }}
-          onKeyDown={onKeyDown}
-          placeholder="Search tools…"
-          role="combobox"
-          type="text"
-          value={query}
         />
-      </div>
-
-      <GroupTabs
-        group={group}
-        onChange={(next) => {
-          setGroup(next);
-          setCursor(0);
-        }}
-      />
+      ) : null}
 
       <div
+        aria-activedescendant={
+          !showSearch && active >= 0 ? rowId(active) : undefined
+        }
         aria-label="Tools"
+        autoFocus={!showSearch}
         className="tool-picker__list"
         id={listId}
+        onKeyDown={showSearch ? undefined : onKeyDown}
         role="listbox"
+        tabIndex={showSearch ? undefined : 0}
       >
         {rows.length === 0 ? (
           <p className="tool-picker__empty">No tools match “{query}”.</p>
