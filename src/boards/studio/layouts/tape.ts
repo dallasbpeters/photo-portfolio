@@ -49,10 +49,46 @@ export type Op =
       x: number;
       y: number;
     }
-  | { kind: "svg"; svg: string };
+  | { kind: "svg"; svg: string }
+  /** The parts noted until the matching end go in one auto-layout stack. */
+  | { gap: number; kind: "stackStart"; w: number; x: number; y: number }
+  | { kind: "stackEnd" };
 
 let tape: Op[] | null = null;
 let quiet = 0;
+/** Where a part drawn inside `shifted` really sits: its offset on the page. */
+let shift = { x: 0, y: 0 };
+
+const shiftOp = (op: Op): Op => {
+  if (!(shift.x || shift.y)) {
+    return op;
+  }
+  if (op.kind === "svg") {
+    return {
+      kind: "svg",
+      svg: `<g transform="translate(${shift.x} ${shift.y})">${op.svg}</g>`,
+    };
+  }
+  if (op.kind === "stackEnd") {
+    return op;
+  }
+  return { ...op, x: op.x + shift.x, y: op.y + shift.y };
+};
+
+/**
+ * A drawing set somewhere else on the page: drawn from its own origin, moved
+ * to (dx, dy), and its parts noted where they land, so a piece drawn inside
+ * another (a business card on a guideline page) still becomes layers.
+ */
+export const shifted = (dx: number, dy: number, draw: () => string): string => {
+  const was = shift;
+  shift = { x: was.x + dx, y: was.y + dy };
+  try {
+    return `<g transform="translate(${dx} ${dy})">${draw()}</g>`;
+  } finally {
+    shift = was;
+  }
+};
 
 /**
  * Notes a part, while a frame is being made from a layout, and returns a
@@ -65,7 +101,7 @@ export const note = (op: Op): string => {
   if (!tape || quiet > 0) {
     return "";
   }
-  tape.push(op);
+  tape.push(shiftOp(op));
   return `<!--part:${tape.length - 1}-->`;
 };
 
@@ -78,6 +114,20 @@ export const quietly = <T>(draw: () => T): T => {
     quiet -= 1;
   }
 };
+
+/**
+ * Parts that read as one column (a running head, a title, its words) drawn
+ * so a frame made from them holds them in an auto-layout stack: edit a line
+ * and the ones under it move down (config/stackLayout.ts).
+ */
+export const stacked = (
+  box: { w: number; x: number; y: number },
+  gap: number,
+  draw: () => string
+): string =>
+  note({ gap, kind: "stackStart", ...box }) +
+  draw() +
+  note({ kind: "stackEnd" });
 
 /** SVG with no layer of its own: noted as it is, and returned to draw. */
 export const raw = (svg: string): string =>

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { BoardItem } from "../types";
+import { FrameGuidePage } from "./brand/FrameGuidePage";
 import { FrameLogoButton } from "./brand/FrameLogoButton";
 import { FrameSocialPosts } from "./brand/FrameSocialPosts";
 import { tintOf } from "./creative/imageAnchor";
@@ -398,6 +399,7 @@ export function BoardToolBar({
          */}
         <FrameLinkButton href={frameHref} />
         <FrameLogoButton item={item} />
+        <FrameGuidePage item={item} />
         <FrameSocialPosts item={item} />
         {isRunning ? (
           <span className="board-toolbar__status">Working…</span>

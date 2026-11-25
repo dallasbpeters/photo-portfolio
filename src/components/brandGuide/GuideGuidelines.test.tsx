@@ -1,82 +1,112 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { expect, it } from "vitest";
+import { MemoryRouter } from "react-router-dom";
+import { expect, it, vi } from "vitest";
 import "../../index.css";
 import "./BrandGuide.css";
 import { EMPTY_KIT } from "../../../config/brandKit.js";
-import { GUIDE_LAYOUTS } from "../../boards/studio/layouts/guideLayouts";
 import type { BrandKit } from "../../services/brandKitService";
-import { GuideGuidelines } from "./GuideGuidelines";
-import { drawGuide, guidePdf, themeFor } from "./guidePages";
-import { guideTheme } from "./guideTheme";
+import type { BoardItem } from "../../types";
+import { BLANK_ITEM } from "../admin/boardEditor/placement";
+
+const frame = {
+  ...BLANK_ITEM,
+  body: "Guidelines cover",
+  height: 900,
+  id: "f1",
+  kind: "frame",
+  width: 1600,
+  x: 0,
+  y: 0,
+  z: 0,
+} as BoardItem;
+const words = {
+  ...BLANK_ITEM,
+  body: "The **brand** book",
+  fontSize: 80,
+  height: 200,
+  id: "t1",
+  kind: "text",
+  width: 1000,
+  x: 100,
+  y: 100,
+  z: 1,
+} as BoardItem;
+
+vi.mock("../../services/portfolioService", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  boardsApi: {
+    get: (id: string) =>
+      Promise.resolve({ id, items: [frame, words], title: "Guide" }),
+  },
+}));
+
+const { GuideGuidelines } = await import("./GuideGuidelines");
+const { pointsOf, themeFor } = await import("./guidePages");
 
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
 const palette = [
-  ["Primary", "#0048b0", "button"],
-  ["Accent", "#00c298", "accent"],
-  ["Ink", "#d6d6d6", "ink"],
-  ["Background", "#101010", "background"],
-].map(([name = "", value = "", role = ""]) => ({ name, role, value }));
+  { name: "Ink", role: "ink", value: "#d6d6d6" },
+  { name: "Background", role: "background", value: "#101010" },
+];
 
-const kit = {
-  id: "k1",
-  name: "dallaspeters.com",
-  resolvedDoc: {
-    ...EMPTY_KIT,
-    palette,
-    voice: "Straight to the point. No small talk. Tell it like it is.",
-    websites: ["https://dallaspeters.com"],
-  },
-  updatedAt: "2026-11-25",
-  version: 1,
-} as unknown as BrandKit;
+const kitWith = (guidelinePages: { boardId: string; frameId: string }[]) =>
+  ({
+    id: "k1",
+    name: "dallaspeters.com",
+    resolvedDoc: { ...EMPTY_KIT, guidelinePages, palette },
+    updatedAt: "2026-11-25",
+    version: 1,
+  }) as unknown as BrandKit;
 
-it("reads a dark kit as dark, a light one as light", () => {
-  expect(themeFor(kit)).toBe("dark");
-  const light = {
-    ...kit,
-    resolvedDoc: {
-      ...kit.resolvedDoc,
-      palette: [{ name: "Background", role: "background", value: "#fafafa" }],
-    },
-  } as BrandKit;
-  expect(themeFor(light)).toBe("light");
+const mount = (kit: BrandKit) => {
+  const host = document.createElement("div");
+  document.body.append(host);
+  act(() =>
+    createRoot(host).render(
+      <MemoryRouter>
+        <GuideGuidelines kit={kit} />
+      </MemoryRouter>
+    )
+  );
+  return host;
+};
+
+it("reads a dark kit as dark", () => {
+  expect(themeFor(kitWith([]))).toBe("dark");
 });
 
-it("shows every guideline page, drawn from the kit, on the brand guide", async () => {
-  const host = document.createElement("div");
-  Object.assign(host.style, guideTheme(kit.resolvedDoc.palette));
-  host.style.cssText += ";padding:24px;width:1100px;background:var(--guide-bg)";
-  document.body.style.margin = "0";
-  document.body.append(host);
-  act(() => createRoot(host).render(<GuideGuidelines kit={kit} />));
-  await expect
-    .poll(() => host.querySelectorAll("img").length, { timeout: 15_000 })
-    .toBe(GUIDE_LAYOUTS.length);
-  const colour = host.querySelector<HTMLImageElement>(
-    'img[alt^="Colour page"]'
-  );
-  const svg = decodeURIComponent(colour?.src.split(",")[1] ?? "");
-  for (const { value } of palette) {
-    expect(svg).toContain(`fill="${value}"`);
-  }
+it("offers to make the pages when the kit has none", () => {
+  const host = mount(kitWith([]));
+  expect(host.textContent).toContain("Make the guideline pages");
   host.remove();
 });
 
-it("puts every page and the print files in one PDF, the print files at paper size", async () => {
-  const { pages, print } = await drawGuide(kit);
-  expect(print.map((p) => [p.pt.w, p.pt.h])).toEqual([
-    [252, 144],
-    [252, 144],
-    [612, 792],
-  ]);
-  const pdf = await guidePdf(pages, print);
-  const text = new TextDecoder("latin1").decode(await pdf.arrayBuffer());
-  expect(text.startsWith("%PDF-1.4")).toBe(true);
-  expect(text).toContain(`/Count ${pages.length + print.length}`);
-  expect(text).toContain("/MediaBox [0 0 252.00 144.00]");
-  expect(text).toContain("/MediaBox [0 0 612.00 792.00]");
-}, 60_000);
+it("shows each page live from its frame, as HTML, not a picture", async () => {
+  const host = mount(kitWith([{ boardId: "b1", frameId: "f1" }]));
+  await expect
+    .poll(() => host.querySelector(".guide-guidelines__live .present__layer"))
+    .not.toBeNull();
+  // The words are text on the page, their bold a real <strong>.
+  expect(
+    host.querySelector(".guide-guidelines__live strong")?.textContent
+  ).toBe("brand");
+  expect(host.querySelector(".guide-guidelines__live img")).toBeNull();
+  expect(host.textContent).toContain("Edit them on the board");
+  host.remove();
+});
+
+it("prints the print files at their paper size, pages at 96 dpi", () => {
+  expect(pointsOf({ ...frame, height: 600, width: 1050 })).toEqual({
+    height: 144,
+    width: 252,
+  });
+  expect(pointsOf({ ...frame, height: 3300, width: 2550 })).toEqual({
+    height: 792,
+    width: 612,
+  });
+  expect(pointsOf(frame)).toEqual({ height: 675, width: 1200 });
+});

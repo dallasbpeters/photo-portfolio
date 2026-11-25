@@ -1,16 +1,22 @@
-import { Download } from "lucide-react";
+import { Download, PenLine, RefreshCw } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
-import useSWR from "swr";
+import useSWR, { useSWRConfig } from "swr";
+import { type GuidePage, pageKey } from "../../../config/guidePages";
+import { FrameSlide } from "../../boards/present/FrameSlide";
 import type { BrandKit } from "../../services/brandKitService";
-import { drawGuide, type GuidePage, guidePdf, PAGE } from "./guidePages";
+import { boardsApi } from "../../services/portfolioService";
+import { guidePdf, type LiveFrame, layersFor } from "./guidePages";
+import { makeGuidePages } from "./makeGuidePages";
 import "./GuideGuidelines.css";
 
 /**
- * The brand's guideline pages, drawn by the Studio's Brand Guidelines layouts
- * from this kit, so the guide shows the same pages a board gets from Add as
- * frame. Landscape, in the kit's dark or light, as its background says. One
- * button takes all of them, and the print files, as a single PDF.
+ * The brand's guideline pages, live: each is a frame on a board, drawn here
+ * as HTML from that frame's own layers (the present view's FrameSlide), so
+ * an edit on the board is what the guide shows. Until they exist, a button
+ * makes them from the Studio's Brand Guidelines layouts. One button takes
+ * them all as a PDF.
  */
 
 const NOT_FILE = /[^\w.-]+/g;
@@ -27,92 +33,136 @@ const save = (blob: Blob, name: string) => {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 };
 
-function PdfButton({
-  kit,
-  pages,
-  print,
-}: {
-  kit: BrandKit;
-  pages: GuidePage[];
-  print: GuidePage[];
-}) {
-  const [busy, setBusy] = useState(false);
-  const download = async () => {
-    setBusy(true);
+/** The boards the pages are on, read once each, kept fresh. */
+const useLiveFrames = (pages: GuidePage[]) => {
+  const ids = [...new Set(pages.map((p) => p.boardId))];
+  const { data, error } = useSWR(
+    ids.length ? ["guide-pages", ...ids] : null,
+    () => Promise.all(ids.map((id) => boardsApi.get(id))),
+    { refreshInterval: 10_000, revalidateOnFocus: true }
+  );
+  const frames = pages.flatMap((page): (LiveFrame & GuidePage)[] => {
+    const board = data?.find((b) => b.id === page.boardId);
+    const items = board?.items ?? [];
+    const frame = items.find((i) => i.id === page.frameId);
+    return frame ? [{ ...page, frame, items }] : [];
+  });
+  return { error, frames, loading: !(data || error) && ids.length > 0 };
+};
+
+function MakePages({ kit, again }: { again: boolean; kit: BrandKit }) {
+  const { mutate } = useSWRConfig();
+  const [progress, setProgress] = useState<string | null>(null);
+  const make = async () => {
+    setProgress("Starting…");
     try {
-      save(await guidePdf(pages, print), fileName(kit, "brand-guidelines.pdf"));
+      await makeGuidePages(kit, (done, total) =>
+        setProgress(`Making page ${Math.min(done + 1, total)} of ${total}…`)
+      );
+      await mutate(["kit", kit.id]);
+      toast.success("Guideline pages made: edit them on their board");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Couldn't make the PDF");
+      toast.error(e instanceof Error ? e.message : "Couldn't make the pages");
     } finally {
-      setBusy(false);
+      setProgress(null);
     }
   };
   return (
     <button
       className="guide-guidelines__pdf"
-      disabled={busy}
+      disabled={progress !== null}
+      onClick={() => void make()}
+      title={
+        again
+          ? "Makes a fresh set on a new board; the current board is kept"
+          : undefined
+      }
+      type="button"
+    >
+      <RefreshCw aria-hidden size={14} />
+      {progress ?? (again ? "Make new pages" : "Make the guideline pages")}
+    </button>
+  );
+}
+
+function PdfButton({ frames, kit }: { frames: LiveFrame[]; kit: BrandKit }) {
+  const [busy, setBusy] = useState<string | null>(null);
+  const download = async () => {
+    setBusy("Making the PDF…");
+    try {
+      const pdf = await guidePdf(frames, (done, total) =>
+        setBusy(`Page ${done + 1} of ${total}…`)
+      );
+      save(pdf, fileName(kit, "brand-guidelines.pdf"));
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't make the PDF");
+    } finally {
+      setBusy(null);
+    }
+  };
+  return (
+    <button
+      className="guide-guidelines__pdf"
+      disabled={busy !== null || frames.length === 0}
       onClick={() => void download()}
       type="button"
     >
       <Download aria-hidden size={14} />
-      {busy ? "Making the PDF…" : "Download all as PDF"}
+      {busy ?? "Download all as PDF"}
     </button>
   );
 }
 
 export function GuideGuidelines({ kit }: { kit: BrandKit }) {
-  const { data, error } = useSWR(
-    ["guide-guidelines", kit.id, kit.version, kit.updatedAt],
-    () => drawGuide(kit),
-    { revalidateOnFocus: false, revalidateOnReconnect: false }
-  );
-  if (error) {
-    return <p role="status">Couldn’t draw the guideline pages.</p>;
+  const pages = kit.resolvedDoc.guidelinePages;
+  const { error, frames, loading } = useLiveFrames(pages);
+  if (pages.length === 0) {
+    return (
+      <div className="guide-guidelines">
+        <div className="guide-guidelines__bar">
+          <p>
+            No guideline pages yet. They are made as frames on a board of their
+            own: a cover, the logo, colour, type, voice, two split pages, the
+            business card and the letterhead, then the print files. Edit any of
+            them there; this page shows them as they are.
+          </p>
+          <MakePages again={false} kit={kit} />
+        </div>
+      </div>
+    );
   }
-  if (!data) {
-    return <p role="status">Drawing the guideline pages…</p>;
-  }
-  const { pages, print } = data;
+  const [first] = pages;
   return (
     <div className="guide-guidelines">
       <div className="guide-guidelines__bar">
         <p>
-          {pages.length} pages, then the print files: the business card front
-          and back at 3.5 × 2 in and the letterhead at 8.5 × 11 in.
+          {frames.length} pages, live from their board.{" "}
+          {first ? (
+            <Link to={`/admin/boards/${first.boardId}`}>
+              <PenLine aria-hidden size={12} /> Edit them on the board
+            </Link>
+          ) : null}
         </p>
-        <PdfButton kit={kit} pages={pages} print={print} />
+        <span className="guide-guidelines__actions">
+          <MakePages again kit={kit} />
+          <PdfButton frames={frames} kit={kit} />
+        </span>
       </div>
-      {pages.map((page, i) => (
-        <figure className="guide-guidelines__page" key={page.id}>
-          <img
-            alt={`${page.label}, page ${i + 1}`}
-            height={PAGE.h}
-            src={page.url}
-            width={PAGE.w}
-          />
+      {loading ? <p role="status">Loading the pages…</p> : null}
+      {error ? <p role="status">Couldn’t load the pages’ board.</p> : null}
+      {frames.map((f) => (
+        <figure className="guide-guidelines__page" key={pageKey(f)}>
+          <div
+            className="guide-guidelines__live"
+            style={{ aspectRatio: `${f.frame.width} / ${f.frame.height}` }}
+          >
+            <FrameSlide frame={f.frame} layers={layersFor(f)} />
+          </div>
           <figcaption className="guide-guidelines__caption">
-            <span>{page.label}</span>
-            <a download={fileName(kit, `${page.id}.svg`)} href={page.url}>
-              SVG
-            </a>
+            <span>{f.frame.body}</span>
           </figcaption>
         </figure>
       ))}
-      <ul className="guide-guidelines__print">
-        {print.map((page) => (
-          <li key={page.id}>
-            <span>{page.label}</span>
-            <a download={fileName(kit, `${page.id}.svg`)} href={page.url}>
-              SVG
-            </a>
-          </li>
-        ))}
-      </ul>
-      <p className="guide-guidelines__note">
-        Made in the Studio: Layouts › Brand Guidelines, and Brand Layouts for
-        the card and letterhead. Add as frame puts any page on a board as
-        editable layers.
-      </p>
     </div>
   );
 }

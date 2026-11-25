@@ -1,7 +1,7 @@
 import type { Font } from "opentype.js";
 import { hex, rgb } from "../generators/recolour";
 import type { RenderContext, StudioParam, StudioValues } from "../types";
-import { note, quietly, raw } from "./tape";
+import { faceOf, note, quietly, raw } from "./tape";
 
 /**
  * What the layout tools (social posts, brand sheets) are built from: type set
@@ -272,12 +272,21 @@ const EXTRA_TRACK = Symbol("extra letter spacing");
 type Tracked = Font & { [EXTRA_TRACK]?: number };
 
 /** The face, set with `em` more letter spacing than each layout asks for. */
-export const withTrack = (font: Font | null, em: number): Font | null =>
-  font && em
-    ? (Object.assign(Object.create(font) as Font, {
-        [EXTRA_TRACK]: em,
-      }) as Font)
-    : font;
+export const withTrack = (font: Font | null, em: number): Font | null => {
+  if (!(font && em)) {
+    return font;
+  }
+  const tracked = Object.assign(Object.create(font) as Font, {
+    [EXTRA_TRACK]: em,
+  }) as Font;
+  // The face it stands for goes with it: a frame made from the layout sets
+  // its text layers in that face and weight (tape.ts, layoutFrame.ts).
+  const face = faceOf.get(font);
+  if (face) {
+    faceOf.set(tracked, face);
+  }
+  return tracked;
+};
 
 const trackOf = (font: Font, s: TextStyle): number =>
   (s.track ?? 0) + ((font as Tracked)[EXTRA_TRACK] ?? 0);

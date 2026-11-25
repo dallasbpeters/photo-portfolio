@@ -3,6 +3,7 @@ import type { BrandCopy } from "./brandCopy";
 import {
   type Box,
   folio,
+  logoScaleOf,
   pageBody,
   pageTitle,
   runningHead,
@@ -15,7 +16,7 @@ import {
   letterhead,
   type PrintWords,
 } from "./printLayouts";
-import { quietly, raw } from "./tape";
+import { raw, shifted } from "./tape";
 
 /**
  * The stationery pages of the brand guidelines: the business card, front and
@@ -75,22 +76,36 @@ export const stationeryWords = (k: LayoutKit): PrintWords => {
 /** A kit for a piece drawn at its own size, in the page's colours and type. */
 const pieceKit = (k: LayoutKit, w: number, h: number): LayoutKit => {
   const u = Math.min(w, h * 1.8) / 100;
-  return { ...k, H: h, m: u * 7, u, W: w, wide: w / h > 1.4 };
+  // The page's Logo size carries into the pieces' own logo settings.
+  const s = logoScaleOf(k.v);
+  const v = {
+    ...k.v,
+    backLogoSize: Math.min(70, 40 * s),
+    letterLogo: Math.min(25, 9 * s),
+    logoSize: Math.min(60, 26 * s),
+  };
+  return { ...k, H: h, m: u * 7, u, v, W: w, wide: w / h > 1.4 };
 };
 
-/** A piece scaled into a box, its edge hairlined so it stands off the page. */
+/**
+ * A piece drawn into a box on the page at the box's own size: every size in
+ * it is measured from its canvas, so it comes out as it prints, only smaller,
+ * and each of its parts is a layer of the page (shifted, tape.ts).
+ */
 const placed = (
   k: LayoutKit,
   box: Box,
-  size: { h: number; w: number },
   draw: (pk: LayoutKit) => string,
   ground: string
 ) => {
-  const pk = pieceKit(k, size.w, size.h);
-  const inner = quietly(() => rect(0, 0, size.w, size.h, ground) + draw(pk));
+  const pk = pieceKit(k, box.w, box.h);
   const edge = Math.max(1, k.u * 0.12);
-  return raw(
-    `<svg x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" viewBox="0 0 ${size.w} ${size.h}">${inner}</svg><rect x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" fill="none" stroke="${k.c.muted}" stroke-width="${edge}"/>`
+  return (
+    rect(box.x, box.y, box.w, box.h, ground) +
+    shifted(box.x, box.y, () => draw(pk)) +
+    raw(
+      `<rect x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" fill="none" stroke="${k.c.muted}" stroke-width="${edge}"/>`
+    )
   );
 };
 
@@ -154,12 +169,11 @@ export const cardPage = (k: LayoutKit): string => {
   }
   return (
     top.svg +
-    placed(k, frontBox, CARD, (pk) => cardFront(pk, words), c.ground) +
+    placed(k, frontBox, (pk) => cardFront(pk, words), c.ground) +
     caption(k, "Front · 3.5 × 2 in", frontBox) +
     placed(
       k,
       backBox,
-      CARD,
       (pk) => cardBack(pk, { ...words, name: k.brand?.name ?? words.name }),
       c.accent
     ) +
@@ -192,7 +206,6 @@ export const letterPage = (k: LayoutKit): string => {
       placed(
         k,
         sheet,
-        LETTER,
         (pk) => letterhead(withLetter(pk), letterWords),
         c.ground
       ) +
@@ -215,7 +228,6 @@ export const letterPage = (k: LayoutKit): string => {
     placed(
       k,
       sheet,
-      LETTER,
       (pk) => letterhead(withLetter(pk), letterWords),
       c.ground
     ) +

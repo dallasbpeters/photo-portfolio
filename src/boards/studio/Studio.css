@@ -1068,3 +1068,13 @@
   font-weight: 400;
   pointer-events: none;
 }
+
+/* The SVG preview pinned to the box too, so the whole picture always fits
+   inside it: as a grid item at 100% height it took its own pixel height,
+   ran past the box, and showed only the top of a tall page. */
+.studio__preview > img {
+  position: absolute;
+  inset: calc(var(--spacing) * 2);
+  width: calc(100% - var(--spacing) * 4);
+  height: calc(100% - var(--spacing) * 4);
+}

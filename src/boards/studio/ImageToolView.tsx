@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   Check,
   Copy,
   Download,
@@ -18,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useAddGuidePage } from "../brand/FrameGuidePage";
 import { paletteFor } from "./chosenColors";
 import type { StudioComposition } from "./composition";
 import { LookTiles } from "./LookTiles";
@@ -259,13 +261,15 @@ export function ImageToolView({
     }),
     [brand, size, shownImage, paletteKey]
   );
-  const { addFrame, mainClass } = useLayoutFrame({
+  const onGuide = useAddGuidePage();
+  const { addFrame, addToGuide, mainClass } = useLayoutFrame({
     brand,
     brandSource: fromBrand.source,
     ctx,
     editing: Boolean(editing),
     imageUrl,
     onAddComposition,
+    onGuide,
     source,
     tool,
     values,
@@ -417,6 +421,16 @@ export function ImageToolView({
             type="button"
           >
             <LayoutTemplate size={14} /> Add as frame
+          </button>
+        ) : null}
+        {addToGuide ? (
+          <button
+            className="studio__button"
+            onClick={() => void addToGuide()}
+            title="Adds it as a frame and shows that frame on the brand guide page, live"
+            type="button"
+          >
+            <BookOpen size={14} /> Add to brand guide
           </button>
         ) : null}
         <button className={mainClass} onClick={() => void add()} type="button">

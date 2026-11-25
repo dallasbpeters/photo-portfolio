@@ -40,6 +40,7 @@ export const useLayoutFrame = ({
   editing,
   imageUrl,
   onAddComposition,
+  onGuide,
   source,
   tool,
   values,
@@ -52,17 +53,22 @@ export const useLayoutFrame = ({
   editing: boolean;
   imageUrl: string | null;
   onAddComposition?: (composition: StudioComposition) => void;
+  /** Puts a placed frame on the brand guide; null without a brand or board. */
+  onGuide?: ((frameId: string) => void) | null;
   source: string | null;
   tool: ImageTool;
   values: StudioValues;
 }): {
   addFrame: (() => Promise<void>) | null;
+  /** Add as frame, then put the frame on the brand guide: guideline layouts. */
+  addToGuide: (() => Promise<void>) | null;
   /** The picture button's class: it steps back when a frame is the main way out. */
   mainClass: string;
 } => {
   if (!(onAddComposition && tool.group === "Layouts" && !editing)) {
     return {
       addFrame: null,
+      addToGuide: null,
       mainClass: "studio__button studio__button--primary",
     };
   }
@@ -70,7 +76,7 @@ export const useLayoutFrame = ({
     hosted: imageUrl ? source : brandSource,
     local: imageUrl,
   };
-  const addFrame = async () => {
+  const addFrame = async (onPlaced?: (frameId: string) => void) => {
     try {
       await layoutFontsReady(values, brand);
       const layout = tool.params.find((p) => p.key === "layout");
@@ -86,11 +92,20 @@ export const useLayoutFrame = ({
         upload,
         values,
       });
-      onAddComposition(composition);
-      toast.success("Added as a frame: double-click it to edit its layers");
+      onAddComposition({ ...composition, onPlaced });
+      toast.success(
+        onPlaced
+          ? "Added as a frame and to the brand guide"
+          : "Added as a frame: double-click it to edit its layers"
+      );
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Couldn't make the frame");
     }
   };
-  return { addFrame, mainClass: "studio__button" };
+  return {
+    addFrame: () => addFrame(),
+    addToGuide:
+      onGuide && tool.id === "guide-layouts" ? () => addFrame(onGuide) : null,
+    mainClass: "studio__button",
+  };
 };

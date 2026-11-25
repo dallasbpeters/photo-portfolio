@@ -16,6 +16,7 @@
 import { describePalette } from "./colourWords.js";
 import { type ConceptStyle, cleanConceptStyles } from "./conceptStyle.js";
 import { isAdobeKitId, isFontFamilyName, isFontRef } from "./fontRef.js";
+import { cleanGuidePages, type GuidePage } from "./guidePages.js";
 import { cleanGuidePosts, type GuidePost } from "./guideSocialPosts.js";
 import { cleanKitShaders, type KitShader } from "./kitShaders.js";
 import { type KitShadows, sanitizeKitShadows } from "./kitShadows.js";
@@ -180,6 +181,8 @@ export interface BrandKitDoc {
   componentStyles: ConceptStyle[];
   /** Another kit whose styles this one follows (kitComponentLink.ts). */
   componentsFrom: string | null;
+  /** The guideline pages: frames on a board, shown live in the guide. */
+  guidelinePages: GuidePage[];
   /**
    * The collection that is this brand's image library: photography, product
    * shots, past work. A link rather than a copy, so the library is managed
@@ -226,6 +229,7 @@ export const EMPTY_KIT: BrandKitDoc = {
   canvasComponentOrder: [],
   componentStyles: [],
   componentsFrom: null,
+  guidelinePages: [],
   libraryCollectionId: null,
   logos: [],
   look: null,
@@ -342,6 +346,7 @@ export const sanitizeKitDoc = (input: unknown): BrandKitDoc => {
       typeof raw.componentsFrom === "string" && UUID.test(raw.componentsFrom)
         ? raw.componentsFrom.toLowerCase()
         : null,
+    guidelinePages: cleanGuidePages(raw.guidelinePages),
     libraryCollectionId:
       typeof raw.libraryCollectionId === "string" &&
       UUID.test(raw.libraryCollectionId)
@@ -475,6 +480,7 @@ export const resolveKitDoc = (
         ? child.componentStyles
         : parent.componentStyles,
     componentsFrom: child.componentsFrom ?? parent.componentsFrom,
+    guidelinePages: child.guidelinePages,
     libraryCollectionId:
       child.libraryCollectionId ?? parent.libraryCollectionId,
     logos: child.logos.length > 0 ? child.logos : parent.logos,

@@ -71,8 +71,12 @@ export const useFrameDesign = (
     const next = [...current, ...group];
     live.current = next;
     change(next);
+    const frameId = group[0]?.id;
+    if (frameId) {
+      composition.onPlaced?.(frameId);
+    }
     if (openFrame) {
-      setDesigning(group[0]?.id ?? null);
+      setDesigning(frameId ?? null);
     }
   };
   useEffect(() => onOpenStudio((toolId) => setStudio(toolId)), []);

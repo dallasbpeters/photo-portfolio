@@ -131,12 +131,17 @@ export const layoutFontsReady = async (
 };
 
 /** A face for drawing, remembered as the face it stands for (tape.ts). */
-const faced = (family: string, weight: number) => {
+const faced = (family: string, weight: number): Font | null => {
   const font = outlineFontFor(family, weight);
-  if (font) {
-    faceOf.set(font, { family, weight });
+  if (!font) {
+    return null;
   }
-  return font;
+  // A face of its own for each role: when the headline and the body both
+  // stand in with the same loaded outline, each still says what it stands
+  // for, rather than the last one set speaking for both.
+  const own = Object.create(font) as Font;
+  faceOf.set(own, { family, weight });
+  return own;
 };
 
 export const kitOf = (

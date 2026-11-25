@@ -1,8 +1,10 @@
 import { MAX_FONT_SIZE, MIN_FONT_SIZE } from "../../../../config/canvas";
 import { isFontRef } from "../../../../config/fontRef";
+import { newStack } from "../../../../config/stackLayout";
 import { BLANK_ITEM } from "../../../components/admin/boardEditor/placement";
 import type { BoardItem } from "../../../types";
 import type { DrawingConfig } from "../../drawing/drawing";
+import { NO_FILL } from "../../drawing/drawing";
 import { newItemId } from "../../io/newItemId";
 import type { StudioComposition } from "../composition";
 import { OUTLINE_FONTS } from "../generators/outlineFonts";
@@ -92,6 +94,36 @@ const textItem = (op: Extract<Op, { kind: "text" }>): Item => {
   };
 };
 
+type StackStart = Extract<Op, { kind: "stackStart" }>;
+
+/**
+ * The auto-layout box round a column of parts: no fill, no border, its
+ * children lined up down it at the gap the layout set them (stackLayout.ts).
+ */
+const stackBox = (op: StackStart, children: string[]): BoardItem => {
+  const stack = {
+    ...newStack(children),
+    gap: Math.round(op.gap),
+    padding: { bottom: 0, left: 0, right: 0, top: 0 },
+  };
+  return {
+    ...BLANK_ITEM,
+    // As wide as its words' layers are (TEXT_ROOM), so none wraps afresh.
+    ...round({ height: 1, width: op.w * TEXT_ROOM, x: op.x, y: op.y }),
+    config: {
+      fill: NO_FILL,
+      radius: 0,
+      stack,
+      stroke: "#00000000",
+      strokeWidth: 0,
+      tool: "rect",
+    },
+    id: newItemId(),
+    kind: "drawing",
+    z: 0,
+  } as BoardItem;
+};
+
 /** One drawn part as a layer, or null for SVG (gathered separately). */
 const itemOf = (op: Op, pictureUrl: string | null): Item | null => {
   switch (op.kind) {
@@ -157,8 +189,15 @@ export const layoutFrame = async ({
 }): Promise<StudioComposition> => {
   const ops = recording(() => tool.render(values, ctx));
   const whole = { height: ctx.height, width: ctx.width, x: 0, y: 0 };
+  // Each layer, in its place in the stack. Ids are given now, so a stack
+  // can list the layers it holds.
+  const runs: Promise<BoardItem>[] = [];
+  const add = (item: Item | Promise<Item>) => {
+    const id = newItemId();
+    runs.push(Promise.resolve(item).then((it) => ({ ...it, id, z: 0 })));
+    return id;
+  };
   // Consecutive SVG pieces become one layer, in their place in the stack.
-  const runs: (Item | Promise<Item>)[] = [];
   let svg = "";
   const flush = () => {
     if (!svg) {
@@ -166,28 +205,44 @@ export const layoutFrame = async ({
     }
     const doc = svgDoc(ctx.width, ctx.height, svg);
     svg = "";
-    runs.push(
+    add(
       upload(
         new File([doc], "layout-decoration.svg", { type: "image/svg+xml" })
       ).then((url) => picture(whole, url, {}))
     );
   };
+  // Open auto-layout stacks: where their box goes, and what they hold.
+  const open: { at: number; children: string[]; op: StackStart }[] = [];
   for (const op of ops) {
     if (op.kind === "svg") {
       svg += op.svg;
       continue;
     }
     flush();
+    if (op.kind === "stackStart") {
+      // A placeholder now, so the box sits under what it holds.
+      open.push({ at: runs.length, children: [], op });
+      runs.push(Promise.resolve({} as BoardItem));
+      continue;
+    }
+    if (op.kind === "stackEnd") {
+      const done = open.pop();
+      if (done) {
+        runs[done.at] = Promise.resolve(stackBox(done.op, done.children));
+      }
+      continue;
+    }
     const item = itemOf(op, pictureUrl);
     if (item) {
-      runs.push(item);
+      const id = add(item);
+      open.at(-1)?.children.push(id);
     }
   }
   flush();
-  const items = await Promise.all(runs);
+  const items = (await Promise.all(runs)).filter((i) => i.kind);
   return {
     height: ctx.height,
-    items: items.map((item, z) => ({ ...item, id: newItemId(), z })),
+    items: items.map((item, z) => ({ ...item, z })),
     title,
     width: ctx.width,
   };

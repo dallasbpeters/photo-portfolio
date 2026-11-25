@@ -2,7 +2,7 @@ import { rgb } from "../generators/recolour";
 import type { NamedColour } from "./brandCopy";
 import { contrast, photo, rect, said, setText } from "./layoutKit";
 import type { LayoutKit } from "./layoutTool";
-import { raw } from "./tape";
+import { raw, stacked } from "./tape";
 
 /**
  * The parts brand guideline pages are made of: the colour grid (swatches
@@ -159,7 +159,7 @@ export const pageBody = (k: LayoutKit, box: Box, align?: "left" | "right") =>
     fill: k.c.text ?? k.c.muted,
     lead: 1.45,
     maxH: box.h,
-    size: k.u * 3.2,
+    size: k.u * 2.8,
     w: box.w,
     x: box.x,
     y: box.y,
@@ -192,7 +192,8 @@ export const logoTile = (
   ground: string,
   marked: boolean
 ) => {
-  const side = Math.min(tile.w, tile.h) * 0.5;
+  // Half the tile by default; the Logo size setting takes it up or down.
+  const side = Math.min(tile.w, tile.h) * Math.min(0.9, 0.5 * logoScaleOf(k.v));
   const logo = {
     h: side,
     w: side,
@@ -216,3 +217,34 @@ export const logoTile = (
 /** A face's name, less where it loads from ("g:Bebas Neue" → "Bebas Neue"). */
 export const faceName = (ref: unknown): string =>
   String(ref || "DM Sans").replace(FACE_SOURCE, "");
+
+/** The Logo size setting as a multiple: 1 is the page's own size. */
+export const logoScaleOf = (v: Record<string, unknown>): number => {
+  const n = Number(v.logoScale);
+  return Number.isFinite(n) && n > 0 ? Math.min(3, Math.max(0.25, n / 100)) : 1;
+};
+
+/** Words in a column: running head, title, body, folio at the foot. */
+export const column = (k: LayoutKit, box: Box, titleSize: number) => {
+  const { u } = k;
+  const head = runningHead(k, box.x, box.y, box.w);
+  const titleY = box.y + (head.h ? head.h + u * 3 : 0);
+  const footY = box.y + box.h - u * 5;
+  const title = pageTitle(
+    k,
+    { h: (footY - titleY) * 0.42, w: box.w, x: box.x, y: titleY },
+    titleSize
+  );
+  const bodyY = titleY + title.h + u * 4;
+  const body = pageBody(k, {
+    h: footY - u * 4 - bodyY,
+    w: box.w,
+    x: box.x,
+    y: bodyY,
+  });
+  // On a frame the head, title and words are one auto-layout column.
+  return (
+    stacked(box, u * 3.5, () => head.svg + title.svg + body.svg) +
+    folio(k, { h: 0, w: box.w, x: box.x, y: footY })
+  );
+};

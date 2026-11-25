@@ -1,11 +1,13 @@
 import type { StudioParam, StudioValues } from "../types";
 import type { GuideTypeStyle } from "./brandCopy";
+import { LOGO_PARAMS, logoPage } from "./guideLogo";
 import {
   type Box,
   colourGrid,
+  column,
   faceName,
   folio,
-  logoTile,
+  logoScaleOf,
   pageBody,
   pageTitle,
   runningHead,
@@ -19,6 +21,7 @@ import {
 } from "./guidePrint";
 import { photo, rect, setText } from "./layoutKit";
 import { type Layout, type LayoutKit, layoutsTool } from "./layoutTool";
+import { stacked } from "./tape";
 
 /**
  * Brand Guidelines: the pages a brand book is made of (a cover, the logo,
@@ -55,7 +58,25 @@ const coverBar = (k: LayoutKit): string => {
 const isCover = (v: StudioValues) => v.layout === "guide-cover";
 
 /** The cover's own settings: where its band of colour goes, and how thick. */
+/** Pages that show the logo, for its size setting. */
+const HAS_LOGO = new Set([
+  "guide-cover",
+  "guide-logo",
+  "guide-card",
+  "guide-letterhead",
+]);
+
 const COVER_PARAMS: StudioParam[] = [
+  {
+    default: 100,
+    key: "logoScale",
+    label: "Logo size (%)",
+    max: 300,
+    min: 25,
+    step: 5,
+    type: "range",
+    when: (v) => HAS_LOGO.has(String(v.layout)),
+  },
   {
     default: "top",
     key: "coverBar",
@@ -85,7 +106,7 @@ const COVER_PARAMS: StudioParam[] = [
 
 const cover: (k: LayoutKit) => string = (k) => {
   const { c, m, u, W, H } = k;
-  const logo = u * (k.wide ? 14 : 18);
+  const logo = u * (k.wide ? 14 : 18) * logoScaleOf(k.v);
   const mark = photo(
     k.image,
     { h: logo, w: logo, x: W - m - logo, y: m },
@@ -128,8 +149,11 @@ const cover: (k: LayoutKit) => string = (k) => {
     bar +
     mark +
     head.svg +
-    title.svg +
-    tagline.svg +
+    stacked(
+      { w: titleW, x: m, y: titleY },
+      u * 3,
+      () => title.svg + tagline.svg
+    ) +
     folio(k, { h: 0, w: W - m * 2, x: m, y: footY })
   );
 };
@@ -146,33 +170,11 @@ const colour: (k: LayoutKit) => string = (k) => {
     u * 8
   );
   return (
-    head.svg + title.svg + colourGrid(k, { h: H - headH, w: W, x: 0, y: headH })
-  );
-};
-
-/** Words in a column: running head, title, body, folio at the foot. */
-const column = (k: LayoutKit, box: Box, titleSize: number) => {
-  const { u } = k;
-  const head = runningHead(k, box.x, box.y, box.w);
-  const titleY = box.y + (head.h ? head.h + u * 3 : 0);
-  const footY = box.y + box.h - u * 5;
-  const title = pageTitle(
-    k,
-    { h: (footY - titleY) * 0.55, w: box.w, x: box.x, y: titleY },
-    titleSize
-  );
-  const bodyY = titleY + title.h + u * 4;
-  const body = pageBody(k, {
-    h: footY - u * 4 - bodyY,
-    w: box.w,
-    x: box.x,
-    y: bodyY,
-  });
-  return (
-    head.svg +
-    title.svg +
-    body.svg +
-    folio(k, { h: 0, w: box.w, x: box.x, y: footY })
+    stacked(
+      { w: W - m * 2, x: m, y: m * 0.7 },
+      u * 2,
+      () => head.svg + title.svg
+    ) + colourGrid(k, { h: H - headH, w: W, x: 0, y: headH })
   );
 };
 
@@ -193,51 +195,6 @@ const split =
     const box = { h: H - m * 2, w: W - panelW - m * 2, x: textX, y: m };
     return panel + column(k, box, u * (k.wide ? 9 : 8));
   };
-
-const HEX6 = /^#[\da-f]{6}$/i;
-
-const saturationOf = (hex: string) => {
-  const n = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
-  return (Math.max(...n) - Math.min(...n)) / 255;
-};
-
-/**
- * The third logo tile: the boldest kit colour that is neither the ground nor
- * the accent (a light logo would vanish on the ink), or the quiet ink.
- */
-const thirdTile = (k: LayoutKit) =>
-  [...k.palette]
-    .filter((p) => HEX6.test(p))
-    .filter((p) => p !== k.c.ground && p !== k.c.accent)
-    .map((p) => ({ p, s: saturationOf(p) }))
-    .sort((a, b) => b.s - a.s)[0]?.p ?? k.c.muted;
-
-/** The logo on the ground, the accent and a third colour, tiles touching. */
-const logo: (k: LayoutKit) => string = (k) => {
-  const { c, m, u, W, H } = k;
-  const area = k.wide
-    ? { h: H, w: W * 0.6, x: 0, y: 0 }
-    : { h: H * 0.58, w: W, x: 0, y: 0 };
-  const main = k.wide
-    ? { ...area, w: area.w * 0.62 }
-    : { ...area, h: area.h * 0.62 };
-  const rest = k.wide
-    ? { h: area.h / 2, w: area.w - main.w, x: main.w, y: 0 }
-    : { h: area.h - main.h, w: area.w / 2, x: 0, y: main.h };
-  const second = { ...rest };
-  const third = k.wide ? { ...rest, y: rest.h } : { ...rest, x: rest.w };
-  const tiles =
-    logoTile(k, main, c.ground === c.ink ? c.muted : c.ground, true) +
-    logoTile(k, second, c.accent, false) +
-    logoTile(k, third, thirdTile(k), false);
-  const edge = k.wide
-    ? rect(main.w - 0.5, 0, Math.max(1, u * 0.15), H, c.muted)
-    : rect(0, main.h - 0.5, W, Math.max(1, u * 0.15), c.muted);
-  const box = k.wide
-    ? { h: H - m * 2, w: W - area.w - m * 2, x: area.w + m, y: m }
-    : { h: H - area.h - m * 1.6, w: W - m * 2, x: m, y: area.h + m * 0.8 };
-  return tiles + edge + column(k, box, u * 8);
-};
 
 /** The kit's scale, or a plain one so the page still shows a hierarchy. */
 const STAND_IN: GuideTypeStyle[] = [
@@ -365,8 +322,7 @@ const typography: (k: LayoutKit) => string = (k) => {
       y: top,
     });
     return (
-      head.svg +
-      title.svg +
+      stacked({ w: W - m * 2, x: m, y: m }, u * 2, () => head.svg + title.svg) +
       rule +
       specimen(k, box(0), "head") +
       specimen(k, box(1), "body") +
@@ -376,8 +332,7 @@ const typography: (k: LayoutKit) => string = (k) => {
   const col = (W - m * 3) / 2;
   const specH = (bottom - top) * 0.46;
   return (
-    head.svg +
-    title.svg +
+    stacked({ w: W - m * 2, x: m, y: m }, u * 2, () => head.svg + title.svg) +
     rule +
     specimen(k, { h: specH, w: col, x: m, y: top }, "head") +
     specimen(k, { h: specH, w: col, x: m * 2 + col, y: top }, "body") +
@@ -463,7 +418,7 @@ export const GUIDE_LAYOUTS: Layout[] = [
   },
   {
     brand: () => ({ body: null, headline: null, kicker: null }),
-    draw: logo,
+    draw: logoPage,
     id: "guide-logo",
     label: "Logo page",
     picture: "logo",
@@ -563,7 +518,7 @@ export const GUIDE_LAYOUTS: Layout[] = [
 export const guideLayoutsTool = layoutsTool({
   blurb:
     "Brand guideline pages from the kit: a cover, the logo, a full colour grid, typography, voice, picture-and-words pages split left or right, the business card and the letterhead.",
-  extraParams: [...COVER_PARAMS, ...STATIONERY_PARAMS],
+  extraParams: [...COVER_PARAMS, ...LOGO_PARAMS, ...STATIONERY_PARAMS],
   id: "guide-layouts",
   layouts: GUIDE_LAYOUTS,
   name: "Brand Guidelines",

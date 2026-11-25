@@ -146,3 +146,40 @@ describe("layouts as designed frames", () => {
     ).resolves.toBeUndefined();
   });
 });
+
+describe("guideline pages as auto layouts", () => {
+  it("holds a page's words in a stack that lays out on the board", async () => {
+    const { layoutStacks, stackOf } = await import(
+      "../../../../config/stackLayout"
+    );
+    await fontReady("DM Sans", 800);
+    await fontReady("DM Sans", 400);
+    const c = await layoutFrame({
+      ctx: { height: 900, image: null, palette: DEFAULT_PALETTE, width: 1600 },
+      pictureUrl: null,
+      title: "Story",
+      tool: guideLayoutsTool,
+      upload,
+      values: {
+        ...defaultsOf(guideLayoutsTool.params),
+        layout: "guide-split-left",
+      },
+    });
+    const box = c.items.find((i) => stackOf(i));
+    const stack = box ? stackOf(box) : null;
+    expect(stack?.direction).toBe("vertical");
+    const kids = c.items.filter((i) => stack?.children.includes(i.id));
+    expect(kids.length).toBeGreaterThanOrEqual(3);
+    expect(kids.every((k) => k.kind === "text")).toBe(true);
+    // The box sits under what it holds.
+    expect(Math.min(...kids.map((k) => k.z))).toBeGreaterThan(box?.z ?? 0);
+    // On the board, with new ids, the stack still finds its children.
+    const placed = compositionOnBoard(c, { x: 0, y: 0 }, []);
+    const placedBox = placed.find((i) => stackOf(i));
+    const ids = stackOf(placedBox as never)?.children ?? [];
+    expect(ids.every((id) => placed.some((i) => i.id === id))).toBe(true);
+    const laid = layoutStacks(placed);
+    const ys = ids.map((id) => laid.find((i) => i.id === id)?.y ?? 0);
+    expect([...ys].sort((a, b) => a - b)).toEqual(ys);
+  });
+});

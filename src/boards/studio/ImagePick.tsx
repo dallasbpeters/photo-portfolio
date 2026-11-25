@@ -10,10 +10,12 @@ import {
 } from "@/components/ui/select";
 import { useCollectionImages } from "../../hooks/useCollectionImages";
 import { useCollections } from "../../hooks/useCollections";
+import { useActiveBrand } from "../brand/ActiveBrand";
 import { hideFromShelf, restoreShelf, useShelf } from "./imageShelf";
 
-/** Where the grid's pictures come from: the board, or a collection's id. */
+/** Where the grid's pictures come from: the board, the brand's logos, or a collection's id. */
 const BOARD = "board";
+const LOGOS = "brand-logos";
 
 /**
  * Choosing a picture for a Studio tool: one just generated, one on the board,
@@ -41,6 +43,50 @@ const toLocal = async (url: string): Promise<string> => {
   return URL.createObjectURL(await res.blob());
 };
 
+/** Where the pictures come from: the board, the brand's logos, or a collection. */
+function SourceSelect({
+  collections,
+  from,
+  hasLogos,
+  onChange,
+}: {
+  collections: { id: string; name: string }[];
+  from: string;
+  hasLogos: boolean;
+  onChange: (next: string) => void;
+}) {
+  if (collections.length === 0 && !hasLogos) {
+    return null;
+  }
+  const items = [
+    { label: "Board and generated", value: BOARD },
+    ...(hasLogos ? [{ label: "Brand logos", value: LOGOS }] : []),
+    ...collections.map((c) => ({ label: c.name, value: c.id })),
+  ];
+  return (
+    <Select
+      items={items}
+      onValueChange={(next) => {
+        if (next !== null) {
+          onChange(next);
+        }
+      }}
+      value={from}
+    >
+      <SelectTrigger aria-label="Pictures from" size="sm" tone="board">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {items.map((item) => (
+          <SelectItem key={item.value} value={item.value}>
+            {item.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
 export function ImagePick({
   current,
   selectedImage,
@@ -63,11 +109,19 @@ export function ImagePick({
   const { hidden, urls: board } = useShelf();
   const { collections } = useCollections();
   const [from, setFrom] = useState(BOARD);
+  // The active brand kit's logos, each a choice: a dark and a light one, a
+  // mark and a wordmark.
+  const logos = useActiveBrand()?.kit?.resolvedDoc.logos ?? [];
   const { images: saved, isLoading: savedLoading } = useCollectionImages(
-    from === BOARD ? null : from
+    from === BOARD || from === LOGOS ? null : from
   );
   const inCollection = from !== BOARD;
-  const shelf = inCollection ? saved.map((item) => item.url) : board;
+  let shelf = board;
+  if (from === LOGOS) {
+    shelf = logos.map((logo) => logo.url);
+  } else if (inCollection) {
+    shelf = saved.map((item) => item.url);
+  }
   const [chosen, setChosen] = useState<string | null>(null);
   // Every picture, in one row that scrolls sideways (Studio.css).
   const shown = shelf;
@@ -102,32 +156,12 @@ export function ImagePick({
   return (
     <div className="studio__field studio-pick">
       <span>{label}</span>
-      {collections.length > 0 ? (
-        <Select
-          items={[
-            { label: "Board and generated", value: BOARD },
-            ...collections.map((c) => ({ label: c.name, value: c.id })),
-          ]}
-          onValueChange={(next) => {
-            if (next !== null) {
-              setFrom(next);
-            }
-          }}
-          value={from}
-        >
-          <SelectTrigger aria-label="Pictures from" size="sm" tone="board">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={BOARD}>Board and generated</SelectItem>
-            {collections.map((c) => (
-              <SelectItem key={c.id} value={c.id}>
-                {c.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      ) : null}
+      <SourceSelect
+        collections={collections}
+        from={from}
+        hasLogos={logos.length > 0}
+        onChange={setFrom}
+      />
       <div className="studio-pick__grid">
         <label className="studio-pick__upload" title="Upload a picture">
           {current && !chosen ? (

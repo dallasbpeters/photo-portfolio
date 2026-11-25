@@ -1,6 +1,7 @@
 import type { Font } from "opentype.js";
 import { describe, expect, it } from "vitest";
 import { setText, withTrack } from "./layoutKit";
+import { faceOf } from "./tape";
 
 /** A face where each letter is half an em wide, plus its letter spacing. */
 const face = {
@@ -27,5 +28,13 @@ describe("letter spacing on the Studio's templates", () => {
     const plain = setText(face, "abcdefghij klmnopqrs", style);
     const spaced = setText(withTrack(face, 0.2), "abcdefghij klmnopqrs", style);
     expect(spaced.h).toBeGreaterThan(plain.h);
+  });
+
+  it("keeps the face it stands for, so a frame made from it keeps its font", () => {
+    faceOf.set(face, { family: "g:Bebas Neue", weight: 700 });
+    expect(faceOf.get(withTrack(face, -0.04) as Font)).toEqual({
+      family: "g:Bebas Neue",
+      weight: 700,
+    });
   });
 });

@@ -91,3 +91,28 @@
 .guide-guidelines__print a {
   color: var(--guide-ink);
 }
+
+.guide-guidelines__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.guide-guidelines__bar a {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  color: var(--guide-ink);
+}
+
+/* A page drawn live from its frame (FrameSlide), at the frame's shape. */
+.guide-guidelines__live {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--guide-rule);
+}
+
+.guide-guidelines__live .present__frame-board {
+  box-shadow: none;
+}
