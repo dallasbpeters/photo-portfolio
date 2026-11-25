@@ -56,3 +56,14 @@
   width: var(--border-hairline);
   background: color-mix(in oklch, var(--color-board-ink) 15%, transparent);
 }
+
+.stack-controls__choices {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.125rem;
+}
+
+.stack-controls__note {
+  margin: 0;
+  color: color-mix(in oklch, var(--color-board-ink) 60%, transparent);
+}

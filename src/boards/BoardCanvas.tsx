@@ -65,7 +65,8 @@ import { BOARD_IMAGE_TYPE } from "./itemOutput";
 import { resizePageFrame } from "./pages/resizePageFrame";
 import { CanvasMenu, type CanvasMenuTarget } from "./panels/CanvasMenu";
 import { PortMenu, type PortTarget } from "./panels/PortMenu";
-import { makeStack } from "./stack/stackCommands";
+import { StackPanelFor } from "./stack/StackPanel";
+import { makeStack, sizedByHand } from "./stack/stackCommands";
 import { useStackKey } from "./stack/useStackKey";
 import { useBoardTools } from "./tools/useBoardTools";
 import { WireLayer } from "./WireLayer";
@@ -920,6 +921,7 @@ export function BoardCanvas({
             ? {
                 ...it,
                 ...(pageDesign ? { config: { ...it.config, pageDesign } } : {}),
+                ...sizedByHand(g.originalItem, sized),
                 height: sized.height,
                 width: sized.width,
                 x: sized.x,
@@ -1296,6 +1298,12 @@ export function BoardCanvas({
           })}
         </div>
       </div>
+      <StackPanelFor
+        item={selectedItem}
+        items={items}
+        onChange={onChange}
+        readOnly={readOnly}
+      />
       <CanvasMenu
         items={items}
         menu={menu}

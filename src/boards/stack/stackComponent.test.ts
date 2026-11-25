@@ -159,3 +159,19 @@ describe("a copy of a component with an auto layout", () => {
     expect(drawn.find((l) => l.id === "copy~t2")?.width).toBe(420);
   });
 });
+
+describe("item sizing inside a component", () => {
+  it("follows its item from board id to layer id", () => {
+    const config = {
+      stack: {
+        children: ["x1"],
+        items: { gone: { w: "fill" }, x1: { w: "hug" } },
+      },
+    };
+    const lids = new Map([["x1", "la"]]);
+    const saved = stackChildrenAs(config, (id) => lids.get(id));
+    expect((saved.stack as { items: unknown }).items).toEqual({
+      la: { w: "hug" },
+    });
+  });
+});

@@ -84,3 +84,18 @@ describe("layers list as a tree", () => {
     expect(dropLayers(items, [id], { id: "a", kind: "before" })).toBeNull();
   });
 });
+
+describe("resizing a stack by hand", () => {
+  it("makes the dragged side keep its size", async () => {
+    const { sizedByHand } = await import("./stackCommands");
+    const { id, items } = board();
+    const stack = items.find((i) => i.id === id) as BoardItem;
+    const patch = sizedByHand(stack, {
+      height: stack.height,
+      width: stack.width + 100,
+    });
+    const next = stackOf({ ...stack, ...patch } as BoardItem);
+    expect(next?.sizeW).toBe("fixed");
+    expect(next?.sizeH).toBeUndefined();
+  });
+});

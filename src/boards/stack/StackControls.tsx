@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button";
 import {
   DEFAULT_SHADOW,
   type StackAlign,
@@ -11,6 +10,8 @@ import type { BoardItem } from "../../types";
 import { ColorWell } from "../ColorWell";
 import { type DrawingConfig, isTransparent, NO_FILL } from "../drawing/drawing";
 import { sideWidthOf } from "../drawing/shapePaint";
+import { StackSizeRows } from "./StackSizing";
+import { Toggle } from "./StackToggle";
 import "./StackControls.css";
 
 /**
@@ -66,31 +67,6 @@ function NumberField({
         value={Math.round(value * 10) / 10}
       />
     </label>
-  );
-}
-
-function Toggle({
-  children,
-  label,
-  onClick,
-  pressed,
-}: {
-  children: string;
-  label?: string;
-  onClick: () => void;
-  pressed: boolean;
-}) {
-  return (
-    <Button
-      aria-pressed={pressed}
-      onClick={onClick}
-      size="xs"
-      title={label}
-      type="button"
-      variant={pressed ? "selected" : "ghost"}
-    >
-      {children}
-    </Button>
   );
 }
 
@@ -170,6 +146,8 @@ export function StackControls({
           value={stack.gap}
         />
       </fieldset>
+
+      <StackSizeRows setLayout={setLayout} stack={stack} />
 
       <fieldset className="stack-controls__row">
         <legend className="stack-controls__heading">Padding</legend>

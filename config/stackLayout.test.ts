@@ -160,6 +160,66 @@ describe("layoutStacks", () => {
     expect(out.find((i) => i.id === "a")?.z).toBe(6);
   });
 
+  it("keeps a stack's width when it was set by hand, with three items across", () => {
+    const shape = (id: string) => ({
+      ...text(id, 0, 0, 50, 40),
+      kind: "component",
+    });
+    const out = layoutStacks([
+      shape("a"),
+      shape("b"),
+      shape("c"),
+      box(
+        "s",
+        {
+          children: ["a", "b", "c"],
+          direction: "horizontal",
+          gap: 10,
+          justify: "between",
+          padding: { bottom: 0, left: 0, right: 0, top: 0 },
+          sizeW: "fixed",
+        },
+        400
+      ),
+    ]);
+    expect(at(out, "s")?.width).toBe(400);
+    expect(at(out, "c")?.x).toBe(100 + 350);
+    expect(at(out, "b")?.x).toBe(100 + 175);
+  });
+
+  it("lets a text hug its words, and an item fill the room left", () => {
+    const out = layoutStacks([
+      text("t", 0, 0, 80, 20),
+      { ...text("f", 0, 0, 50, 20), kind: "component" },
+      box(
+        "s",
+        {
+          children: ["t", "f"],
+          direction: "horizontal",
+          gap: 0,
+          items: { f: { w: "fill" }, t: { w: "hug" } },
+          padding: { bottom: 0, left: 0, right: 0, top: 0 },
+          sizeW: "fixed",
+        },
+        300
+      ),
+    ]);
+    const fit = out.find((i) => i.id === "t")?.config as { autosize?: string };
+    expect(fit.autosize).toBe("both");
+    expect(at(out, "t")?.width).toBe(80);
+    expect(at(out, "f")?.width).toBe(220);
+  });
+
+  it("hugs its words down a stack when set to hug, instead of filling", () => {
+    const out = layoutStacks([
+      text("t", 0, 0, 80, 20),
+      box("s", { children: ["t"], items: { t: { w: "hug" } } }, 400),
+    ]);
+    expect(at(out, "t")?.width).toBe(80);
+    const fit = out.find((i) => i.id === "t")?.config as { autosize?: string };
+    expect(fit.autosize).toBe("both");
+  });
+
   it("returns the same array when nothing moves", () => {
     const once = layoutStacks([
       text("a", 0, 0, 10, 10),

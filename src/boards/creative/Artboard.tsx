@@ -5,6 +5,7 @@ import {
 } from "react";
 import { stackHolding } from "../../../config/stackLayout";
 import type { BoardItem } from "../../types";
+import { sizedByHand } from "../stack/stackCommands";
 import { GroupOutline, LayerBody } from "./ArtboardLayers";
 import type { Box } from "./creativeModel";
 import { FrameGuides } from "./FrameGuides";
@@ -287,6 +288,12 @@ export function Artboard({
     return null;
   };
 
+  /** A stack resized by hand keeps that size (stack/stackCommands.ts). */
+  const stackResize = (d: Drag, box: Box): Partial<BoardItem> => {
+    const item = layers.find((l) => l.id === d.id);
+    return d.kind === "resize" && item ? sizedByHand(item, box) : {};
+  };
+
   /** A move or resize lands; a ⌥-move drops a copy there instead. */
   const commitBox = (
     d: Drag,
@@ -309,6 +316,7 @@ export function Artboard({
       y: Math.round(box.y),
       ...(fontSize === null ? {} : { fontSize }),
       ...widthSetBy(d, box, layers),
+      ...stackResize(d, box),
     });
   };
 

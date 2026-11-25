@@ -471,7 +471,20 @@ export const stackChildrenAs = (
   const children = stack.children
     .map((id) => (typeof id === "string" ? idOf(id) : undefined))
     .filter((id): id is string => id !== undefined);
-  return { ...config, stack: { ...stack, children } };
+  // Each item's sizing is kept by the same id, so it moves with it.
+  const sized = bag(stack.items);
+  const items = sized
+    ? Object.fromEntries(
+        Object.entries(sized).flatMap(([id, v]) => {
+          const next = idOf(id);
+          return next ? [[next, v]] : [];
+        })
+      )
+    : undefined;
+  return {
+    ...config,
+    stack: { ...stack, children, ...(items ? { items } : {}) },
+  };
 };
 
 export const draftFrom = (

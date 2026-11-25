@@ -208,3 +208,28 @@ export const healStacks = (items: BoardItem[]): BoardItem[] => {
     };
   });
 };
+
+/**
+ * A stack resized by hand keeps the size it was given: a side that was
+ * dragged stops hugging its items. Without this the layout put the hugged
+ * size straight back, and the stack snapped back as it was let go.
+ */
+export const sizedByHand = (
+  item: BoardItem,
+  box: { height: number; width: number }
+): Partial<BoardItem> => {
+  const stack = stackOf(item);
+  if (!stack) {
+    return {};
+  }
+  const next: Partial<StackConfig> = {};
+  if (Math.abs(box.width - item.width) >= 1) {
+    next.sizeW = "fixed";
+  }
+  if (Math.abs(box.height - item.height) >= 1) {
+    next.sizeH = "fixed";
+  }
+  return Object.keys(next).length > 0
+    ? { config: { ...item.config, stack: { ...stack, ...next } } }
+    : {};
+};

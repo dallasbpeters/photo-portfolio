@@ -2,9 +2,11 @@ import { GripVertical, X } from "lucide-react";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
+import { stackHolding, stackOf } from "../../../config/stackLayout";
 import type { BoardItem } from "../../types";
 import { useDraggablePanel } from "../hooks/useDraggablePanel";
 import { StackControls } from "./StackControls";
+import { ItemSizeRows } from "./StackSizing";
 import { isStack } from "./stackCommands";
 import "./StackPanel.css";
 
@@ -18,18 +20,24 @@ import "./StackPanel.css";
  */
 export function StackPanel({
   item,
-  onPatch,
+  items,
+  onPatchItem,
   onRemove,
 }: {
+  /** The one selected item: a stack, or an item a stack holds. */
   item: BoardItem | null | undefined;
-  onPatch: (patch: Partial<BoardItem>) => void;
+  items: readonly BoardItem[];
+  onPatchItem: (id: string, patch: Partial<BoardItem>) => void;
   /** Takes the auto layout off; the items stay where they are. */
-  onRemove?: () => void;
+  onRemove?: (stackId: string) => void;
 }) {
   const drag = useDraggablePanel("stack-panel:position");
-  // Closed for this stack only: selecting another opens it again.
+  // Closed for this item only: selecting another opens it again.
   const [closedFor, setClosedFor] = useState<string | null>(null);
-  if (!(item && isStack(item)) || closedFor === item.id) {
+  const holderItem = item ? stackHolding(items, item.id) : null;
+  const holderConfig = holderItem ? stackOf(holderItem) : null;
+  const own = item && isStack(item);
+  if (!item || closedFor === item.id || !(own || holderConfig)) {
     return null;
   }
   return createPortal(
@@ -66,11 +74,23 @@ export function StackPanel({
         {/* Any empty spot in the panel drags it too, not only the header:
             the controls themselves are left alone (useDraggablePanel). */}
         <div className="stack-panel__body" {...drag.handleProps}>
-          <StackControls item={item} onPatch={onPatch} />
-          {onRemove ? (
+          {holderItem && holderConfig ? (
+            <ItemSizeRows
+              holder={{ config: holderConfig, item: holderItem }}
+              item={item}
+              onPatchHolder={(patch) => onPatchItem(holderItem.id, patch)}
+            />
+          ) : null}
+          {own ? (
+            <StackControls
+              item={item}
+              onPatch={(patch) => onPatchItem(item.id, patch)}
+            />
+          ) : null}
+          {own && onRemove ? (
             <div className="stack-panel__actions">
               <Button
-                onClick={onRemove}
+                onClick={() => onRemove(item.id)}
                 size="xs"
                 title="Take the auto layout off. The items stay where they are."
                 type="button"
@@ -84,5 +104,38 @@ export function StackPanel({
       </aside>
     </div>,
     document.body
+  );
+}
+
+/**
+ * The panel where a whole list of items is changed at once (the board, the
+ * frame editor): a change to one item is written into the list.
+ */
+export function StackPanelFor({
+  count = 1,
+  item,
+  items,
+  onChange,
+  readOnly = false,
+}: {
+  /** How many items are selected: the panel is for one. */
+  count?: number;
+  item: BoardItem | null | undefined;
+  items: BoardItem[];
+  onChange: (next: BoardItem[]) => void;
+  readOnly?: boolean;
+}) {
+  if (readOnly || count !== 1) {
+    return null;
+  }
+  return (
+    <StackPanel
+      item={item}
+      items={items}
+      onPatchItem={(id, patch) =>
+        onChange(items.map((i) => (i.id === id ? { ...i, ...patch } : i)))
+      }
+      onRemove={(id) => onChange(items.filter((i) => i.id !== id))}
+    />
   );
 }

@@ -17,6 +17,7 @@ import { isDrawingConfig } from "../drawing/drawing";
 import { requestHistory } from "../hooks/historyRequest";
 import { BrandDock } from "../panels/BrandDock";
 import { useShortcuts } from "../shortcuts/useShortcuts";
+import { StackPanelFor } from "../stack/StackPanel";
 import type { StudioComposition } from "../studio/composition";
 import { Artboard } from "./Artboard";
 import { BrandPanel } from "./BrandPanel";
@@ -206,6 +207,12 @@ export function CreativeEditor({
       style={panelWidths.style}
     >
       {layerMenu.menu}
+      <StackPanelFor
+        count={chosen.length}
+        item={selected}
+        items={items}
+        onChange={onChange}
+      />
       <PanelEdge panels={panelWidths} side="left" />
       <PanelEdge panels={panelWidths} side="right" />
       <header className="creative__header">

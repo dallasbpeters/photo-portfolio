@@ -268,5 +268,19 @@ describe("auto layout in the frame editor", () => {
     });
     const grouped = latest.find((i) => i.id === stackId);
     expect(grouped && stackOf(grouped)?.children).toEqual(["a", "b"]);
+
+    // An item a stack holds gets its own sizing in the panel.
+    // The first click after a drag is the drag's own, and is ignored.
+    const rowA = row("a").querySelector("button") as HTMLButtonElement;
+    act(() => rowA.click());
+    act(() => rowA.click());
+    const itemPanel = document.querySelector(".stack-panel") as HTMLElement;
+    expect(itemPanel.textContent).toContain("In auto layout");
+    const fill = [...itemPanel.querySelectorAll("button")].find(
+      (b) => b.textContent === "Fill"
+    ) as HTMLButtonElement;
+    act(() => fill.click());
+    const sized = latest.find((i) => i.id === stackId);
+    expect(sized && stackOf(sized)?.items?.a?.w).toBe("fill");
   });
 });
