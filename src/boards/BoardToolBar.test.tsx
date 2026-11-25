@@ -319,7 +319,8 @@ describe("a Clip node's bar", () => {
     const labels = [...el.querySelectorAll("button")].map((b) =>
       b.textContent?.trim()
     );
-    expect(labels).toEqual(["Save"]);
+    // Saving and a link: both work for an mp4; editing it doesn't.
+    expect(labels).toEqual(["Save", "Copy link"]);
     expect(buttonSaying(el, "Save")?.title).toBe("Save this clip");
   });
 

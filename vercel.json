@@ -41,6 +41,10 @@
   ],
   "rewrites": [
     {
+      "source": "/i/:item",
+      "destination": "/api/boards/image?item=:item"
+    },
+    {
       "source": "/robots.txt",
       "destination": "/api/robots"
     },

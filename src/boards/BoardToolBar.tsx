@@ -25,6 +25,7 @@ import { asksForWords, blockedReason, toolsForKind } from "./tools/registry";
 import type { Tool } from "./tools/types";
 import "./BoardToolBar.css";
 import { uprightChrome } from "./geometry/uprightChrome";
+import { ImageLinkButton } from "./ImageLinkButton";
 
 /**
  * The tools for the item you have selected, on the item.
@@ -430,6 +431,7 @@ export function BoardToolBar({
          * have finished rather than started.
          */}
         <SaveImageButton shown={shown} />
+        <ImageLinkButton item={item} shown={Boolean(shown)} />
         {/* Beside the AI tools rather than buried in the picker: the choice
             between describing a change and making it by hand is the first one,
             not one of thirty. Only for items that have a picture to open. */}
