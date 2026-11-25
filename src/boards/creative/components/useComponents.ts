@@ -23,6 +23,7 @@ import { startingProps } from "../../components/startingProps";
 import { rememberComponents, useComponentDefs } from "../../components/store";
 import { newItemId } from "../../io/newItemId";
 import { healStacks } from "../../stack/stackCommands";
+import { blockOf } from "../../stack/stackTree";
 import { componentsApi } from "./componentsApi";
 import { useComponentProps } from "./useComponentProps";
 
@@ -142,10 +143,15 @@ export const useComponents = ({
       : null);
 
   const make = useCallback(
-    async (chosen: BoardItem[]) => {
-      if (!(frame && kitId) || chosen.length === 0) {
+    async (picked: BoardItem[]) => {
+      if (!(frame && kitId) || picked.length === 0) {
         return;
       }
+      // An auto layout brings the layers it holds, at every level.
+      const wanted = new Set(
+        picked.flatMap((l) => blockOf(latest.current, l.id))
+      );
+      const chosen = latest.current.filter((l) => wanted.has(l.id));
       if (chosen.some((l) => l.kind === "component")) {
         toast.error("A component can't hold another component yet.");
         return;

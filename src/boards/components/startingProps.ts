@@ -17,15 +17,25 @@ export const layerLabel = (
     return words.length > 24 ? `${words.slice(0, 24)}…` : words;
   }
   const tool = layer.config?.tool;
+  if (layer.kind === "drawing" && layer.config?.stack) {
+    return "Auto layout";
+  }
   if (layer.kind === "drawing") {
     return tool === "ellipse" ? "Ellipse" : "Shape";
   }
   return "Picture";
 };
 
+/** The auto layout around everything else: the biggest one. */
+const outerStack = (draft: Draft): ComponentLayer | undefined =>
+  draft.layers
+    .filter((l) => l.kind === "drawing" && l.config?.stack)
+    .sort((a, b) => b.width * b.height - a.width * a.height)[0];
+
 /**
- * The properties a new component starts with: each text layer's words, so
- * every copy can say something different from the moment it's made.
+ * The properties a new component starts with: each text layer's words, each
+ * picture, and the fill of the auto layout it is built on, so every copy can
+ * say, show and be coloured differently from the moment it's made.
  */
 export const startingProps = (draft: Draft): ComponentProp[] => [
   ...draft.layers
@@ -48,6 +58,20 @@ export const startingProps = (draft: Draft): ComponentProp[] => [
       overridable: true,
       type: "image" as const,
     })),
+  ...[outerStack(draft)].flatMap((l) =>
+    typeof l?.config?.fill === "string"
+      ? [
+          {
+            field: "fill" as const,
+            id: "fill1",
+            lid: l.lid,
+            name: "Fill",
+            overridable: true,
+            type: "color" as const,
+          },
+        ]
+      : []
+  ),
 ];
 
 const PICTURED = new Set(["photo", "reference"]);
