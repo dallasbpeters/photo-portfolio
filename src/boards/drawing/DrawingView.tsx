@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { type CSSProperties, useId } from "react";
 import {
   CORNER_RADIUS,
   type DrawingConfig,
@@ -228,6 +228,17 @@ function BoxShape({
   );
 }
 
+/** An auto-layout box's shadow, drawn outside the box. */
+const shadowOf = (config: DrawingConfig): CSSProperties | undefined => {
+  const shadow = config.stack?.shadow;
+  return shadow
+    ? {
+        filter: `drop-shadow(${shadow.x}px ${shadow.y}px ${shadow.blur / 2}px ${shadow.color})`,
+        overflow: "visible",
+      }
+    : undefined;
+};
+
 export function DrawingView({ config, height, width }: DrawingViewProps) {
   // Ids for this shape's picture fill and border clip: unique on the page,
   // since every shape on the board is its own SVG with its own defs.
@@ -256,6 +267,7 @@ export function DrawingView({ config, height, width }: DrawingViewProps) {
     <svg
       className="drawing-view"
       opacity={opacity}
+      style={shadowOf(config)}
       viewBox={viewBoxOf(width, height)}
     >
       <title>Drawing</title>

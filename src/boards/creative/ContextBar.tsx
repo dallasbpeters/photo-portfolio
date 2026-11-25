@@ -36,6 +36,8 @@ import { useActiveBrand } from "../brand/ActiveBrand";
 import { ColorWell } from "../ColorWell";
 import { isDrawingConfig } from "../drawing/drawing";
 import { isVectorShape } from "../drawing/vectorEdit";
+import { StackControls } from "../stack/StackControls";
+import { isStack } from "../stack/stackCommands";
 import { Field, num } from "./barFields";
 import { type Box, layerKind, type Reorder } from "./creativeModel";
 import { ImageControls } from "./ImageControls";
@@ -284,7 +286,8 @@ export function ContextBar({
           ) : null}
         </>
       ) : null}
-      {kind === "shape" && isDrawingConfig(item.config) ? (
+      {isStack(item) ? <StackControls item={item} onPatch={onPatch} /> : null}
+      {kind === "shape" && isDrawingConfig(item.config) && !isStack(item) ? (
         <ShapeControls
           config={item.config}
           onFillFromStudio={onFillFromStudio}

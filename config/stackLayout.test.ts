@@ -1,0 +1,134 @@
+import { describe, expect, it } from "vitest";
+import {
+  layoutStacks,
+  newStack,
+  parseStack,
+  type StackConfig,
+} from "./stackLayout";
+
+const text = (
+  id: string,
+  x: number,
+  y: number,
+  width: number,
+  height: number
+) => ({
+  config: null,
+  height,
+  id,
+  kind: "text",
+  width,
+  x,
+  y,
+});
+const box = (
+  id: string,
+  stack: Partial<StackConfig> & { children: string[] }
+) => ({
+  config: {
+    fill: null,
+    stack: { ...newStack(stack.children), ...stack },
+    stroke: "#000",
+    strokeWidth: 0,
+    tool: "rect",
+  },
+  height: 10,
+  id,
+  kind: "drawing",
+  width: 10,
+  x: 100,
+  y: 200,
+});
+
+const at = (
+  items: { id: string; x: number; y: number; width: number; height: number }[],
+  id: string
+) => {
+  const found = items.find((i) => i.id === id);
+  return (
+    found && {
+      height: found.height,
+      width: found.width,
+      x: found.x,
+      y: found.y,
+    }
+  );
+};
+
+describe("layoutStacks", () => {
+  it("stacks text down with gap and padding, and hugs it", () => {
+    const items = [
+      text("a", 0, 0, 120, 30),
+      text("b", 500, 500, 80, 20),
+      box("s", {
+        children: ["a", "b"],
+        gap: 10,
+        padding: { bottom: 4, left: 8, right: 8, top: 6 },
+      }),
+    ];
+    const out = layoutStacks(items);
+    expect(at(out, "a")).toMatchObject({ x: 108, y: 206 });
+    expect(at(out, "b")).toMatchObject({ x: 108, y: 246 });
+    expect(at(out, "s")).toEqual({
+      height: 6 + 30 + 10 + 20 + 4,
+      width: 8 + 120 + 8,
+      x: 100,
+      y: 200,
+    });
+  });
+
+  it("runs across and centres on the cross axis", () => {
+    const items = [
+      text("a", 0, 0, 50, 40),
+      text("b", 0, 0, 30, 20),
+      box("s", {
+        align: "center",
+        children: ["a", "b"],
+        direction: "horizontal",
+        gap: 5,
+        padding: { bottom: 0, left: 0, right: 0, top: 0 },
+      }),
+    ];
+    const out = layoutStacks(items);
+    expect(at(out, "b")).toMatchObject({ x: 155, y: 210 });
+    expect(at(out, "s")).toMatchObject({ height: 40, width: 85 });
+  });
+
+  it("lays out an inner stack before the outer one stacks it", () => {
+    const items = [
+      text("a", 0, 0, 40, 10),
+      box("inner", {
+        children: ["a"],
+        padding: { bottom: 5, left: 5, right: 5, top: 5 },
+      }),
+      text("b", 0, 0, 40, 10),
+      box("outer", {
+        children: ["inner", "b"],
+        gap: 0,
+        padding: { bottom: 0, left: 0, right: 0, top: 0 },
+      }),
+    ];
+    const out = layoutStacks(items);
+    expect(at(out, "inner")).toMatchObject({ height: 20, width: 50 });
+    expect(at(out, "b")).toMatchObject({ y: 220 });
+  });
+
+  it("returns the same array when nothing moves", () => {
+    const once = layoutStacks([
+      text("a", 0, 0, 10, 10),
+      box("s", { children: ["a"] }),
+    ]);
+    expect(layoutStacks(once)).toBe(once);
+  });
+
+  it("drops a deleted child and keeps an item in one stack only", () => {
+    const parsed = parseStack({ children: ["a", "a", 7, "gone"] });
+    expect(parsed?.children).toEqual(["a", "gone"]);
+    const out = layoutStacks([
+      text("a", 0, 0, 10, 10),
+      box("s1", { children: ["a"] }),
+      box("s2", { children: ["a"] }),
+    ]);
+    expect(at(out, "s2")).toMatchObject({ height: 10, width: 10 });
+  });
+});

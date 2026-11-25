@@ -5,6 +5,7 @@ import {
 } from "../../config/nodes/bundle.js";
 import { nodeTypeFor, type SettingDef } from "../../config/nodeTypes.js";
 import { cleanSocialBrand } from "../../config/socialPreview.js";
+import { parseStack } from "../../config/stackLayout.js";
 import { UUID_RE } from "./boardItemParse.js";
 import { componentOf, layerPaint, parseStudioRecipe } from "./layerConfig.js";
 import { clamp, num, text } from "./values.js";
@@ -464,6 +465,11 @@ export const parseDrawingConfig = (
   }
 
   Object.assign(config, componentOf(o));
+  // Auto layout (config/stackLayout.ts): the items this box stacks.
+  const stack = parseStack(o.stack);
+  if (stack && (tool === "rect" || tool === "rounded")) {
+    config.stack = stack;
+  }
   if (Array.isArray(o.points)) {
     config.points = o.points
       .slice(0, MAX_DRAW_POINTS)

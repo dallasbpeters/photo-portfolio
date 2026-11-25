@@ -1,3 +1,4 @@
+import type { StackConfig } from "../../../config/stackLayout";
 /**
  * Marks made by hand on the board: freehand strokes and simple shapes.
  *
@@ -73,6 +74,8 @@ export interface DrawingConfig {
   radius?: number;
   /** Polygon sides or star points. */
   sides?: number;
+  /** Rect and rounded only: an auto-layout box (config/stackLayout.ts). */
+  stack?: StackConfig;
   stroke: string;
   /** Zero draws no outline. */
   strokeWidth: number;

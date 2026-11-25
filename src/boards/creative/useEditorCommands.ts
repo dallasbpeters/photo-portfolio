@@ -16,6 +16,7 @@ import {
   holdClip,
   layersForFrame,
 } from "../io/itemClipboard";
+import { makeStack, stacksOnCopies } from "../stack/stackCommands";
 import { applyTypeScale } from "./applyTypeScale";
 import {
   duplicate,
@@ -112,8 +113,9 @@ export const useEditorCommands = ({
       const copy = duplicate(layer, [...into, ...copies]);
       copies.push(stepOn ? copy : { ...copy, x: layer.x, y: layer.y });
     }
-    write([...into, ...copies]);
-    selection.setIds(copies.map((c) => c.id));
+    const moved = stacksOnCopies(group, copies);
+    write([...into, ...moved]);
+    selection.setIds(moved.map((c) => c.id));
   };
   /**
    * ⌘C and ⌘X: the layers on the clipboard the board shares (io/
@@ -163,8 +165,12 @@ export const useEditorCommands = ({
         y: layer.y + dy,
       });
     }
-    write([...live.current, ...copies]);
-    selection.setIds(copies.map((c) => c.id));
+    const moved = stacksOnCopies(
+      layers.filter((l) => ids.includes(l.id)),
+      copies
+    );
+    write([...live.current, ...moved]);
+    selection.setIds(moved.map((c) => c.id));
   };
   const order = (id: string, how: Reorder) =>
     patchMany(
@@ -329,6 +335,16 @@ export const useEditorCommands = ({
     setEditingId,
     shape,
     some,
+    stack: () => {
+      const made = makeStack(
+        live.current,
+        chosen.map((l) => l.id)
+      );
+      if (made) {
+        write(made.items);
+        selection.setIds([made.id]);
+      }
+    },
     text,
     textStyle,
     toBoard,

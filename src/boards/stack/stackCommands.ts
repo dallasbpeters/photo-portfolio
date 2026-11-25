@@ -1,0 +1,131 @@
+import {
+  layoutStacks,
+  newStack,
+  type StackConfig,
+  stackOf,
+} from "../../../config/stackLayout";
+import { BLANK_ITEM } from "../../components/admin/boardEditor/placement";
+import type { BoardItem } from "../../types";
+import { type DrawingConfig, NO_FILL } from "../drawing/drawing";
+import { newItemId } from "../io/newItemId";
+
+/**
+ * Making and unmaking auto-layout stacks (config/stackLayout.ts).
+ *
+ * A stack is a box shape that holds items in order. Made from a selection, it
+ * takes them in reading order — top to bottom, or left to right when they are
+ * spread across more than down — and sits one step below the lowest of them,
+ * so its fill is behind them and nothing else moves in the stacking order.
+ */
+
+/** Items a stack can hold: anything with a box, except frames and stacks' own. */
+const stackable = (item: BoardItem): boolean => item.kind !== "frame";
+
+export const isStack = (item: BoardItem | null | undefined): boolean =>
+  item ? stackOf(item) !== null : false;
+
+/**
+ * The board with the chosen items put into a new stack, and the stack's id.
+ *
+ * Null when fewer than one item can go in.
+ */
+export const makeStack = (
+  items: BoardItem[],
+  ids: readonly string[]
+): { id: string; items: BoardItem[] } | null => {
+  const chosen = items.filter(
+    (item) => ids.includes(item.id) && stackable(item)
+  );
+  if (chosen.length === 0) {
+    return null;
+  }
+  const left = Math.min(...chosen.map((i) => i.x));
+  const top = Math.min(...chosen.map((i) => i.y));
+  const right = Math.max(...chosen.map((i) => i.x + i.width));
+  const bottom = Math.max(...chosen.map((i) => i.y + i.height));
+  const across = right - left > (bottom - top) * 1.5 && chosen.length > 1;
+  const ordered = [...chosen].sort((a, b) =>
+    across ? a.x - b.x || a.y - b.y : a.y - b.y || a.x - b.x
+  );
+
+  const stack: StackConfig = {
+    ...newStack(ordered.map((i) => i.id)),
+    direction: across ? "horizontal" : "vertical",
+  };
+  const config: DrawingConfig = {
+    fill: NO_FILL,
+    radius: 0,
+    stack,
+    stroke: "#00000000",
+    strokeWidth: 0,
+    tool: "rect",
+  };
+  const z = Math.min(...chosen.map((i) => i.z));
+  const id = newItemId();
+  const box: BoardItem = {
+    ...BLANK_ITEM,
+    config: config as unknown as Record<string, unknown>,
+    height: bottom - top + stack.padding.top + stack.padding.bottom,
+    id,
+    kind: "drawing",
+    rotation: 0,
+    textStyle: null,
+    width: right - left + stack.padding.left + stack.padding.right,
+    x: left - stack.padding.left,
+    y: top - stack.padding.top,
+    z,
+  } as BoardItem;
+  const lifted = items.map((item) =>
+    item.z >= z ? { ...item, z: item.z + 1 } : item
+  );
+  return { id, items: layoutStacks([...lifted, box]) };
+};
+
+/** The stack's settings with a change, written back as the item's config. */
+export const withStack = (
+  item: BoardItem,
+  patch: Partial<StackConfig>
+): Partial<BoardItem> => {
+  const current = stackOf(item);
+  if (!current) {
+    return {};
+  }
+  return {
+    config: { ...item.config, stack: { ...current, ...patch } },
+  };
+};
+
+/**
+ * Copies with their stacks pointed at the copies.
+ *
+ * Copying mints new ids, and a copied stack still listing the old ones would
+ * pull the originals into it. `idMap` is old id to new; a child that was not
+ * copied with its stack is left out of the copy.
+ */
+export const remapStacks = (
+  copies: BoardItem[],
+  idMap: ReadonlyMap<string, string>
+): BoardItem[] =>
+  copies.map((copy) => {
+    const stack = stackOf(copy);
+    if (!stack) {
+      return copy;
+    }
+    const children = stack.children
+      .map((id) => idMap.get(id))
+      .filter((id): id is string => id !== undefined);
+    return {
+      ...copy,
+      config: { ...copy.config, stack: { ...stack, children } },
+    };
+  });
+
+/** `copies[i]` is a copy of `originals[i]`: their stacks pointed at the copies. */
+export const stacksOnCopies = (
+  originals: readonly BoardItem[],
+  copies: BoardItem[]
+): BoardItem[] =>
+  remapStacks(
+    copies,
+    new Map(originals.map((o, i) => [o.id, copies[i]?.id ?? o.id]))
+  );

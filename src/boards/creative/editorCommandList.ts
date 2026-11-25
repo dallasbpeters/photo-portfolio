@@ -39,6 +39,8 @@ export interface EditorOps {
   setEditingId: (id: string | null) => void;
   shape: (tool: ShapeTool) => void;
   some: boolean;
+  /** ⇧A: the chosen layers into an auto-layout stack (stack/stackCommands.ts). */
+  stack: () => void;
   text: (role: "body" | "headline") => void;
   textStyle: (fn: (s: TextStyle | null) => Partial<TextStyle>) => void;
   toBoard: (group: BoardItem[]) => void;
@@ -65,6 +67,7 @@ export const editorCommandList = (ops: EditorOps): Command[] => {
     setEditingId,
     shape,
     some,
+    stack,
     text,
     toBoard,
     ui,
@@ -236,6 +239,14 @@ export const editorCommandList = (ops: EditorOps): Command[] => {
       id: "vector-fit",
       label: "Fit the box to the vector shape",
       run: vector.fit,
+    },
+    {
+      enabled: some,
+      group: "Edit",
+      id: "stack",
+      keys: ["shift+a"],
+      label: "Add auto layout (stack the layers)",
+      run: stack,
     },
     {
       enabled: chosen.filter(isVectorShape).length > 1,

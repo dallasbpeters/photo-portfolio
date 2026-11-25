@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { layoutStacks } from "../../../../config/stackLayout";
 import type { DrawTool } from "../../../boards/drawing/drawing";
 import { shadersShapedToFrames } from "../../../boards/geometry/shaderShape";
 import type { useBoardHistory } from "../../../boards/hooks/useBoardHistory";
@@ -255,7 +256,7 @@ export const useBoardDocument = (deps: BoardDocumentDeps) => {
   const change = useCallback(
     (next: BoardItem[]) => {
       remember();
-      const kept = dropComposites(next);
+      const kept = layoutStacks(dropComposites(next));
       // Held now, so an undo before the re-render sees this edit.
       pending.current = { ...pending.current, items: kept };
       setItems(kept);

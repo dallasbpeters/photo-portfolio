@@ -65,6 +65,8 @@ import { BOARD_IMAGE_TYPE } from "./itemOutput";
 import { resizePageFrame } from "./pages/resizePageFrame";
 import { CanvasMenu, type CanvasMenuTarget } from "./panels/CanvasMenu";
 import { PortMenu, type PortTarget } from "./panels/PortMenu";
+import { makeStack } from "./stack/stackCommands";
+import { useStackKey } from "./stack/useStackKey";
 import { useBoardTools } from "./tools/useBoardTools";
 import { WireLayer } from "./WireLayer";
 import "./BoardCanvas.css";
@@ -620,6 +622,15 @@ export function BoardCanvas({
   // Not while a visitor is looking at a published board, and not while a node
   // is being edited — the node's own fields handle their own keys.
   useDeleteKey(removeSelected, !(readOnly || editingId));
+  // ⇧A: the selection into an auto-layout stack (stack/stackCommands.ts).
+  const stackSelected = useCallback(() => {
+    const made = makeStack(items, [...selection]);
+    if (made) {
+      onChange(made.items);
+      setSelection(new Set([made.id]));
+    }
+  }, [items, onChange, selection]);
+  useStackKey(stackSelected, !(readOnly || editingId));
   // ⌘C, ⌘X and ⌘V for items, and pasting a picture or an image address.
   useBoardClipboard({
     enabled: !(readOnly || editingId),

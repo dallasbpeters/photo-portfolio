@@ -1,5 +1,6 @@
 import { containedBy } from "../../../config/graph.js";
 import type { BoardItem, BoardWire } from "../../types";
+import { remapStacks } from "../stack/stackCommands";
 import { newItemId } from "./newItemId";
 
 /**
@@ -117,7 +118,7 @@ export const copyOfFrames = (
   }));
 
   return {
-    items: copiedItems,
+    items: remapStacks(copiedItems, idMap),
     severed: frameSummary(frames, items, wires).severed,
     wires: copiedWires,
   };

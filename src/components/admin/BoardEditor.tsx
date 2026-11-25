@@ -56,6 +56,7 @@ import { useLiveFrameRenders } from "./boardEditor/useLiveFrameRenders";
 import { useProofMark } from "./boardEditor/useProofMark";
 import { useRecipes } from "./boardEditor/useRecipes";
 import { useSelectedItem } from "./boardEditor/useSelectedItem";
+import { useStackedItems } from "./boardEditor/useStackedItems";
 
 /**
  * Full-screen board editor. Saves on a debounce rather than behind a button:
@@ -72,7 +73,7 @@ export function BoardEditor({
   const navigate = useNavigate();
   const { dropPoint, viewCentreRef } = useDropPoint();
   const [board, setBoard] = useState<Board | null>(null);
-  const [items, setItems] = useState<BoardItem[]>([]);
+  const [items, setItems] = useStackedItems();
   const [wires, setWires] = useState<BoardWire[]>([]);
   const [sources, setSources] = useState<BoardSource[]>([]);
   const [photos, setPhotos] = useState<Photo[]>([]);

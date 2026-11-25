@@ -3,6 +3,7 @@ import type { BoardItem } from "../types";
 import { BoardTextTools } from "./BoardTextTools";
 import { VectorToolBar } from "./drawing/VectorToolBar";
 import { SocialToolBar } from "./nodes/SocialNode";
+import { StackToolBar } from "./stack/StackToolBar";
 
 /**
  * The bar a kind of item brings when it's the one selected: text its type
@@ -44,6 +45,13 @@ export function KindTools({
         chromeScale={chromeScale}
         item={item}
         onPatch={onPatch}
+      />
+      <StackToolBar
+        anchor={anchor}
+        chromeScale={chromeScale}
+        item={item}
+        onPatch={onPatch}
+        onReplace={onReplace}
       />
       <VectorToolBar
         anchor={anchor}
