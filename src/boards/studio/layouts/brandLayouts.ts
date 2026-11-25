@@ -88,7 +88,8 @@ const board: (k: LayoutKit) => string = (k) => {
     { h: logo, w: logo, x: W - m - logo, y: m },
     c.accent,
     "rect",
-    u * 2
+    u * 2,
+    "contain"
   );
   const name = setText(k.head, said(v, "headline"), {
     fill: c.ink,
@@ -145,7 +146,8 @@ const card: (k: LayoutKit) => string = (k) => {
     { h: logo, w: logo, x: W - m - logo, y: m },
     c.muted,
     "rect",
-    u * 2
+    u * 2,
+    "contain"
   );
   const textW = W - m * 3 - logo;
   const name = setText(k.head, said(v, "headline"), {
@@ -198,7 +200,8 @@ const letterhead: (k: LayoutKit) => string = (k) => {
     { h: logo, w: logo, x: m, y: m },
     c.accent,
     "rect",
-    u
+    u,
+    "contain"
   );
   const name = setText(k.head, said(v, "headline"), {
     fill: c.ink,
@@ -262,7 +265,9 @@ const lockup: (k: LayoutKit) => string = (k) => {
     k.image,
     { h: logo, w: logo, x: (W - logo) / 2, y: top },
     c.accent,
-    "circle"
+    "circle",
+    0,
+    "contain"
   );
   const placed = setText(k.head, said(v, "headline"), {
     align: "center",
@@ -299,18 +304,27 @@ const lockup: (k: LayoutKit) => string = (k) => {
 
 export const BRAND_LAYOUTS: Layout[] = [
   {
+    brand: (b) => ({ body: b.tagline, headline: b.name }),
     draw: board,
     id: "brand-board",
     label: "Brand board",
+    picture: "logo",
     words: {
       body: "Fine-art landscape photography from the Upper Midwest.",
       headline: "Northlight Studio",
     },
   },
   {
+    brand: (b) => ({
+      body: null,
+      handle: b.site,
+      headline: null,
+      kicker: null,
+    }),
     draw: card,
     id: "business-card",
     label: "Business card",
+    picture: "logo",
     words: {
       body: "hello@northlight.studio\n(612) 555-0142",
       headline: "Avery Lund",
@@ -318,9 +332,15 @@ export const BRAND_LAYOUTS: Layout[] = [
     },
   },
   {
+    brand: (b) => ({
+      body: `${b.name}\n${b.site}`,
+      headline: b.name,
+      kicker: null,
+    }),
     draw: letterhead,
     id: "letterhead",
     label: "Letterhead",
+    picture: "logo",
     words: {
       body: "Northlight Studio\n214 Harbor Street, Duluth MN\nnorthlight.studio",
       headline: "Northlight Studio",
@@ -329,9 +349,11 @@ export const BRAND_LAYOUTS: Layout[] = [
     },
   },
   {
+    brand: (b) => ({ body: b.tagline, cta: null, headline: b.name }),
     draw: lockup,
     id: "lockup",
     label: "Logo lockup",
+    picture: "logo",
     words: {
       body: "Photographs of the north",
       headline: "Northlight Studio",

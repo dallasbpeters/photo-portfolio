@@ -1,4 +1,5 @@
 import { ArrowRight, Dices, RotateCcw, X } from "lucide-react";
+import { useId } from "react";
 import {
   Select,
   SelectContent,
@@ -13,6 +14,7 @@ import { colorsOf } from "./chosenColors";
 import { replacementsOf } from "./generators/recolour";
 import { type FromFrame, ImagePick } from "./ImagePick";
 import { LettersField } from "./LettersField";
+import type { BrandCopy } from "./layouts/brandCopy";
 import { newSeed } from "./rng";
 import type { StudioParam, StudioValues } from "./types";
 
@@ -21,29 +23,89 @@ import type { StudioParam, StudioValues } from "./types";
  * "Board default" there means the setting's own default here.
  */
 function FontField({
+  brandFace,
   fallback,
   label,
   onChange,
   value,
 }: {
+  /** The brand's face for this role: what an empty setting draws with. */
+  brandFace?: string | null;
   fallback: string;
   label: string;
   onChange: (ref: string) => void;
   value: unknown;
 }) {
+  const chosen = typeof value === "string" && value ? value : null;
   return (
     <div className="studio__field">
       <span>{label}</span>
       <BoardFontPicker
         onChange={(ref) => onChange(ref ?? fallback)}
-        value={typeof value === "string" && value ? value : null}
+        value={chosen ?? brandFace ?? null}
       />
+    </div>
+  );
+}
+
+type TextParam = Extract<StudioParam, { type: "text" }>;
+
+/** Longest a one-line field and a text box may be, when a setting sets none. */
+const FIELD_MAX = 24;
+const BOX_MAX = 200;
+const BOX_MAX_ROWS = 5;
+
+/**
+ * Words: a field, or a text box for more than one line. Empty shows what it
+ * stands for (the brand's words), greyed.
+ */
+function TextField({
+  brand,
+  onChange,
+  param,
+  value,
+  values,
+}: {
+  brand: BrandCopy | null;
+  onChange: (next: string) => void;
+  param: TextParam;
+  value: unknown;
+  values: StudioValues;
+}) {
+  const id = useId();
+  const text = String(value ?? "");
+  const placeholder = param.placeholder?.(values, brand);
+  return (
+    <div className="studio__field">
+      <label htmlFor={id}>{param.label}</label>
+      {param.multiline ? (
+        <textarea
+          className="studio__input studio__input--lines"
+          id={id}
+          maxLength={param.maxLength ?? BOX_MAX}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          rows={Math.min(BOX_MAX_ROWS, text.split("\n").length + 1)}
+          value={text}
+        />
+      ) : (
+        <input
+          className="studio__input"
+          id={id}
+          maxLength={param.maxLength ?? FIELD_MAX}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          type="text"
+          value={text}
+        />
+      )}
     </div>
   );
 }
 
 /** One control per setting, drawn from the tool's schema. */
 export function StudioControls({
+  brand = null,
   fromFrame,
   image,
   selectedImage,
@@ -54,6 +116,8 @@ export function StudioControls({
   sources = [],
   values,
 }: {
+  /** The board's brand: what empty words and fonts stand for. */
+  brand?: BrandCopy | null;
   /** The frame editor's selection, offered as a picture (ImagePick). */
   fromFrame?: FromFrame;
   selectedImage?: string | null;
@@ -155,6 +219,9 @@ export function StudioControls({
           case "font":
             return (
               <FontField
+                brandFace={
+                  p.brandRole === "head" ? brand?.headFont : brand?.bodyFont
+                }
                 fallback={p.default}
                 key={p.key}
                 label={p.label}
@@ -164,27 +231,14 @@ export function StudioControls({
             );
           case "text":
             return (
-              // biome-ignore lint/a11y/noLabelWithoutControl: the control is inside, a field or a text box
-              <label className="studio__field" key={p.key}>
-                <span>{p.label}</span>
-                {p.multiline ? (
-                  <textarea
-                    className="studio__input studio__input--lines"
-                    maxLength={200}
-                    onChange={(e) => onChange(p.key, e.target.value)}
-                    rows={Math.min(5, String(v ?? "").split("\n").length + 1)}
-                    value={String(v ?? "")}
-                  />
-                ) : (
-                  <input
-                    className="studio__input"
-                    maxLength={24}
-                    onChange={(e) => onChange(p.key, e.target.value)}
-                    type="text"
-                    value={String(v ?? "")}
-                  />
-                )}
-              </label>
+              <TextField
+                brand={brand}
+                key={p.key}
+                onChange={(next) => onChange(p.key, next)}
+                param={p}
+                value={v}
+                values={values}
+              />
             );
           case "letters":
             return (

@@ -1,0 +1,171 @@
+import { useMemo } from "react";
+import type { BrandKit } from "../../../services/brandKitService";
+import { useActiveBrand } from "../../brand/ActiveBrand";
+import { avatarLogo } from "../socialBrand";
+
+/**
+ * What the layouts can say and set in, read from the board's brand kit, so
+ * an ad starts in the brand's own words and type rather than in samples.
+ *
+ * Read from what a kit actually holds: its name and website; the tagline
+ * and button wording its site scan found (the nav's line, the primary
+ * button's label); lines marked HEADLINE:, TAGLINE: or CTA: in its notes or
+ * voice; its voice's sentences; its typefaces by role and its type scale;
+ * its logos and on-brand pictures. Anything a kit lacks is left null and
+ * the layout's own sample stands in.
+ */
+
+export interface BrandCopy {
+  bodyFont: string | null;
+  cta: string | null;
+  handle: string;
+  headFont: string | null;
+  headline: string | null;
+  /** Headlines set in capitals, as the kit's type scale says. */
+  headUpper: boolean;
+  headWeight: number | null;
+  /** A logo that reads on a dark ground, when the kit labels one. */
+  logoOnDark: string | null;
+  logoUrl: string | null;
+  name: string;
+  /** An on-brand picture (a photograph, not a vector glyph). */
+  photoUrl: string | null;
+  /** Sentences from the brand's voice, for body copy and quotes. */
+  sentences: string[];
+  site: string;
+  tagline: string | null;
+}
+
+const NOT_HANDLE = /[^a-z0-9_]/g;
+const WWW = /^www\./;
+const SENTENCE = /(?<=[.!?])\s+|\n+/;
+const MARKED = /^\s*(HEADLINE|TAGLINE|CTA)\s*:\s*(.+)$/gim;
+const MARKED_LINE = /^\s*(?:HEADLINE|TAGLINE|CTA|BODY|BIO)\s*:/i;
+const PHOTO = /\.(?:jpe?g|png|webp|avif)(?:$|[?#])/i;
+const ON_DARK = /on[ -]?dark|white|reverse|knock/i;
+const HEAD_ROLE = /title|headline|heading|display/i;
+const BODY_ROLE = /body|text|paragraph/i;
+/** Adobe Fonts faces can't be outlined (their licence forbids reading them). */
+const ADOBE = /^a:/;
+const MIN_SENTENCE = 18;
+const MAX_SENTENCE = 140;
+const MAX_TAGLINE = 90;
+
+/** "EXPLORE THE BOOK" → "Explore the book": scanned labels are often styled caps. */
+export const unshout = (text: string): string => {
+  const t = text.trim().replace(/\s+/g, " ");
+  if (t !== t.toUpperCase() || t === t.toLowerCase()) {
+    return t;
+  }
+  const lower = t.toLowerCase();
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
+};
+
+/** Sentences fit for a layout: whole, not too short, not too long. */
+export const sentencesOf = (text: string): string[] =>
+  text
+    .split(SENTENCE)
+    .map((s) => s.trim())
+    .filter(
+      (s) =>
+        s.length >= MIN_SENTENCE &&
+        s.length <= MAX_SENTENCE &&
+        !MARKED_LINE.test(s) &&
+        !s.includes("http")
+    );
+
+const marked = (texts: string[]) => {
+  const found: Partial<Record<string, string>> = {};
+  for (const text of texts) {
+    for (const match of text.matchAll(MARKED)) {
+      const [, key = "", value = ""] = match;
+      found[key.toUpperCase()] ??= value.trim();
+    }
+  }
+  return found;
+};
+
+/** The nav's line on the brand's site, less the brand's own name. */
+const scannedTagline = (kit: BrandKit): string | null => {
+  for (const scan of kit.resolvedDoc.scans) {
+    const nav = scan.components.find((c) => c.name === "nav")?.sample ?? "";
+    const name = kit.name.trim().toLowerCase();
+    let line = nav.trim();
+    if (line.toLowerCase().startsWith(name)) {
+      line = line.slice(name.length).trim();
+    }
+    if (line.split(" ").length >= 3 && line.length <= MAX_TAGLINE) {
+      return unshout(line);
+    }
+  }
+  return null;
+};
+
+const scannedCta = (kit: BrandKit): string | null => {
+  for (const scan of kit.resolvedDoc.scans) {
+    const button = scan.components.find((c) => c.name === "button-primary");
+    if (button?.sample && button.sample.length <= 28) {
+      return unshout(button.sample);
+    }
+  }
+  return null;
+};
+
+/** The face for a role: an outlinable one first, the kit's first last. */
+const faceFor = (kit: BrandKit, role: RegExp): string | null => {
+  const faces = kit.resolvedDoc.typefaces.filter((f) => f.ref);
+  const pick =
+    faces.find((f) => role.test(f.role) && !ADOBE.test(f.ref ?? "")) ??
+    faces.find((f) => !ADOBE.test(f.ref ?? "")) ??
+    faces.find((f) => role.test(f.role)) ??
+    faces[0];
+  return pick?.ref ?? null;
+};
+
+const siteOf = (websites: string[]): string | null => {
+  const [first] = websites;
+  if (!first) {
+    return null;
+  }
+  try {
+    return new URL(first).hostname.replace(WWW, "");
+  } catch {
+    return first.replace(WWW, "");
+  }
+};
+
+export const brandCopyOf = (kit: BrandKit): BrandCopy => {
+  const doc = kit.resolvedDoc;
+  const notes = [doc.voice, ...doc.references.map((r) => r.body)];
+  const marks = marked(notes);
+  const sentences = sentencesOf(doc.voice);
+  const tagline =
+    marks.TAGLINE ??
+    scannedTagline(kit) ??
+    sentences.find((s) => s.length <= MAX_TAGLINE) ??
+    null;
+  const headStyle = doc.typeScale?.styles.find((s) => s.face === "headline");
+  const handle = kit.name.toLowerCase().replace(NOT_HANDLE, "") || "yourbrand";
+  return {
+    bodyFont: faceFor(kit, BODY_ROLE),
+    cta: marks.CTA ?? scannedCta(kit),
+    handle,
+    headFont: faceFor(kit, HEAD_ROLE),
+    headline: marks.HEADLINE ?? tagline,
+    headUpper: headStyle?.case === "uppercase",
+    headWeight: headStyle?.weight ?? null,
+    logoOnDark: doc.logos.find((l) => ON_DARK.test(l.label))?.url ?? null,
+    logoUrl: avatarLogo(doc.logos),
+    name: kit.name,
+    photoUrl: doc.onBrand.find((url) => PHOTO.test(url)) ?? null,
+    sentences: sentences.filter((s) => s !== tagline),
+    site: siteOf(doc.websites) ?? `${handle}.com`,
+    tagline,
+  };
+};
+
+/** The board's chosen brand, as the layouts use it; null with none chosen. */
+export const useBrandCopy = (): BrandCopy | null => {
+  const kit = useActiveBrand()?.kit;
+  return useMemo(() => (kit ? brandCopyOf(kit) : null), [kit]);
+};

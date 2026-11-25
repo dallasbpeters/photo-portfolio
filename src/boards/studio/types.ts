@@ -1,3 +1,5 @@
+import type { BrandCopy } from "./layouts/brandCopy";
+
 /**
  * The Studio: small generators for backgrounds, patterns, shapes and
  * colour, each a pure function of its settings and the brand's palette.
@@ -31,8 +33,12 @@ export type StudioParam = (
       default: string;
       key: string;
       label: string;
+      /** The longest it may be; 24 for a field, 200 for a box, without it. */
+      maxLength?: number;
       /** More than one line (a text box rather than a field). */
       multiline?: boolean;
+      /** What an empty field stands for, shown greyed in it (the brand's words). */
+      placeholder?: (values: StudioValues, brand: BrandCopy | null) => string;
       type: "text";
     }
   /**
@@ -45,7 +51,14 @@ export type StudioParam = (
    * A typeface from the site's picker (BoardFontPicker): a brand face, any
    * Google Fonts or Fontshare family, stored as a font ref (config/fontRef).
    */
-  | { default: string; key: string; label: string; type: "font" }
+  | {
+      /** Empty means the brand's face for this role, shown in the picker. */
+      brandRole?: "body" | "head";
+      default: string;
+      key: string;
+      label: string;
+      type: "font";
+    }
   /**
    * The colours a tool draws with, picked one by one. Stored comma-joined;
    * empty means the brand's first `count`. Replaces the palette the tool sees.
@@ -99,6 +112,8 @@ export const recipeOf = (config: unknown): StudioRecipe | null => {
 };
 
 export interface RenderContext {
+  /** The board's chosen brand, for tools that set its words and type. */
+  brand?: BrandCopy | null;
   height: number;
   /** For tools that read a picture (Mosaic): the image, already decoded. */
   image: HTMLImageElement | ImageBitmap | null;
@@ -109,6 +124,8 @@ export interface RenderContext {
 
 export interface ImageTool {
   blurb: string;
+  /** The picture a tool starts with when none is chosen: the brand's own. */
+  brandImage?: (values: StudioValues, brand: BrandCopy | null) => string | null;
   /** Plain-text CSS for the result, for tools where that is meaningful. */
   css?: (values: StudioValues, ctx: RenderContext) => string | null;
   /**

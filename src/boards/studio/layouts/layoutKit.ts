@@ -309,13 +309,22 @@ export const star = (x: number, y: number, r: number, fill: string) => {
 /* -------------------------------------------------------------- picture */
 
 type Picture = NonNullable<RenderContext["image"]>;
+export type Fit = "contain" | "cover";
 const crops = new WeakMap<Picture, Map<string, string>>();
 
-/** The picture cover-cropped to w×h, as a data URL (kept per size). */
-const cropped = (image: Picture, w: number, h: number): string | null => {
+/**
+ * The picture cover-cropped to w×h (or, `contain`, fitted whole inside it
+ * with its transparency kept: a logo), as a data URL kept per size.
+ */
+const cropped = (
+  image: Picture,
+  w: number,
+  h: number,
+  fit: Fit = "cover"
+): string | null => {
   const width = Math.max(1, Math.round(w));
   const height = Math.max(1, Math.round(h));
-  const key = `${width}x${height}`;
+  const key = `${width}x${height}${fit}`;
   const kept = crops.get(image) ?? new Map<string, string>();
   crops.set(image, kept);
   const had = kept.get(key);
@@ -333,7 +342,10 @@ const cropped = (image: Picture, w: number, h: number): string | null => {
     image instanceof HTMLImageElement ? image.naturalWidth : image.width;
   const ih =
     image instanceof HTMLImageElement ? image.naturalHeight : image.height;
-  const scale = Math.max(width / iw, height / ih);
+  const scale =
+    fit === "contain"
+      ? Math.min(width / iw, height / ih)
+      : Math.max(width / iw, height / ih);
   g.drawImage(
     image,
     (width - iw * scale) / 2,
@@ -341,7 +353,10 @@ const cropped = (image: Picture, w: number, h: number): string | null => {
     iw * scale,
     ih * scale
   );
-  const url = canvas.toDataURL("image/jpeg", 0.92);
+  const url =
+    fit === "contain"
+      ? canvas.toDataURL("image/png")
+      : canvas.toDataURL("image/jpeg", 0.92);
   kept.set(key, url);
   return url;
 };
@@ -361,16 +376,17 @@ export const photo = (
   box: { h: number; w: number; x: number; y: number },
   empty: string,
   shape: "circle" | "rect" = "rect",
-  radius = 0
+  radius = 0,
+  fit: Fit = "cover"
 ): string => {
-  const url = image ? cropped(image, box.w, box.h) : null;
+  const url = image ? cropped(image, box.w, box.h, fit) : null;
   if (!url) {
     return shape === "circle"
       ? circle(box.x + box.w / 2, box.y + box.h / 2, box.w / 2, empty)
       : rect(box.x, box.y, box.w, box.h, empty, radius);
   }
   const img = `<image x="${r1(box.x)}" y="${r1(box.y)}" width="${r1(box.w)}" height="${r1(box.h)}" preserveAspectRatio="none" href="${url}"/>`;
-  if (shape === "rect" && !radius) {
+  if ((shape === "rect" && !radius) || fit === "contain") {
     return img;
   }
   const id = idOf(`clip-${shape}`, box);

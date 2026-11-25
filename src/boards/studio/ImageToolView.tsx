@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { paletteFor } from "./chosenColors";
+import { useBrandCopy } from "./layouts/brandCopy";
 import { PresetBar } from "./PresetBar";
 import { saveBlob, svgToPngBlob } from "./render";
 import { newSeed } from "./rng";
@@ -28,6 +29,7 @@ import { recipeFor, sizeIndexFor, sizesWith } from "./studioRecipe";
 import { usePaintTiles } from "./TilePaint";
 import { defaultsOf } from "./tools";
 import type { ImageTool, StudioRecipe, StudioValues } from "./types";
+import { useBrandPicture } from "./useBrandPicture";
 
 /**
  * One image generator: live preview, size, its settings, and the ways out
@@ -87,6 +89,37 @@ const offeredSizes = (
     ...own("This frame", frame?.size),
     ...SIZES,
   ];
+};
+
+/** Whether the picture is in use (Systems Flow can work from text). */
+const usesImage = (tool: ImageTool, values: StudioValues) =>
+  tool.params.some((p) => p.type === "image" && (!p.when || p.when(values)));
+
+/** The made picture as a file: SVG for a vector tool, PNG otherwise. */
+const fileFor = async (
+  tool: ImageTool,
+  svg: string,
+  size: { h: number; w: number },
+  fileName: string
+): Promise<File> =>
+  tool.vector
+    ? new File([svg], `${fileName}.svg`, { type: "image/svg+xml" })
+    : new File([await svgToPngBlob(svg, size.w, size.h)], `${fileName}.png`, {
+        type: "image/png",
+      });
+
+/** Taking the picture from the frame, when the frame can give one. */
+const fromFrameOf = (frame: StudioFrame | undefined) => {
+  if (!frame?.snapshot) {
+    return;
+  }
+  return {
+    label: frame.selectionCount
+      ? `Selection (${frame.selectionCount})`
+      : "Whole frame",
+    take: frame.snapshot,
+    takeInPlace: frame.snapshotInPlace,
+  };
 };
 
 /** What the main button says. */
@@ -200,16 +233,23 @@ export function ImageToolView({
     values,
   });
 
+  // With no picture chosen, a tool may start from the brand's own.
+  const brand = useBrandCopy();
+  const fromBrand = useBrandPicture(
+    imageUrl ? null : (tool.brandImage?.(values, brand) ?? null)
+  );
+  const shownImage = image ?? fromBrand.image;
   // A tool with its own colour pickers draws with those, not the brand's set.
   const paletteKey = paletteFor(tool.params, values, palette).join();
   const ctx = useMemo(
     () => ({
+      brand,
       height: size.h,
-      image,
+      image: shownImage,
       palette: paletteKey.split(","),
       width: size.w,
     }),
-    [size, image, paletteKey]
+    [brand, size, shownImage, paletteKey]
   );
   // Built when it's wanted (the board, a download), not on every change:
   // the preview draws itself (StudioPreview).
@@ -260,24 +300,10 @@ export function ImageToolView({
 
   const add = async (asBackground = false) => {
     try {
-      const svg = svgNow();
-      const file = tool.vector
-        ? new File([svg], `${fileName}.svg`, { type: "image/svg+xml" })
-        : new File(
-            [await svgToPngBlob(svg, size.w, size.h)],
-            `${fileName}.png`,
-            {
-              type: "image/png",
-            }
-          );
+      const file = await fileFor(tool, svgNow(), size, fileName);
       const recipe = await recipeFor(tool.id, values, size, {
-        // Only when the picture is in use (Systems Flow can work from text).
-        local: tool.params.some(
-          (p) => p.type === "image" && (!p.when || p.when(values))
-        )
-          ? imageUrl
-          : null,
-        source,
+        local: usesImage(tool, values) ? imageUrl : null,
+        source: imageUrl ? source : (fromBrand.source ?? source),
       });
       await place(file, recipe, asBackground);
     } catch (e) {
@@ -333,17 +359,8 @@ export function ImageToolView({
         values={values}
       />
       <StudioControls
-        fromFrame={
-          frame?.snapshot
-            ? {
-                label: frame.selectionCount
-                  ? `Selection (${frame.selectionCount})`
-                  : "Whole frame",
-                take: frame.snapshot,
-                takeInPlace: frame.snapshotInPlace,
-              }
-            : undefined
-        }
+        brand={brand}
+        fromFrame={fromFrameOf(frame)}
         image={imageUrl}
         onChange={set}
         onImage={(url, from, taken) => {

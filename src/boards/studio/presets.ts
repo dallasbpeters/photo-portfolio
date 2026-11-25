@@ -101,7 +101,17 @@ export const usePresets = (tool: string) => {
 };
 
 /** The settings a tool was last left at in this browser, across Studio opens. */
-const lastKey = (tool: string) => `board-studio:last:${tool}`;
+/**
+ * Tools whose remembered settings were from an older shape, read under a new
+ * name so they start clean: the layouts once kept their sample words and
+ * fonts as settings, which would now hide the brand's own.
+ */
+const REMEMBERED_AS: Record<string, string> = {
+  "brand-layouts": "brand-layouts@2",
+  "social-layouts": "social-layouts@2",
+};
+const lastKey = (tool: string) =>
+  `board-studio:last:${REMEMBERED_AS[tool] ?? tool}`;
 
 export const lastValues = (tool: string): StudioValues | undefined => {
   try {

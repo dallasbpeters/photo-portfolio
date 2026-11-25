@@ -1,51 +1,7 @@
 import { photo, rect, said, scrim, setText, star } from "./layoutKit";
+import { footer, kicker, stack } from "./layoutParts";
 import { type Layout, type LayoutKit, layoutsTool, pill } from "./layoutTool";
-
-/**
- * Social Layouts: post layouts (a quote card, an announcement, a photo with a
- * caption, an event, a testimonial, a carousel cover) set in the brand's
- * colours and type, at whatever size the Studio is making. Everything is
- * vector except the picture, so it goes in as an SVG and stays editable as a
- * recipe: open it again and change the words.
- */
-
-/** The handle along the foot, and a short accent rule beside it. */
-const footer = (
-  k: LayoutKit,
-  ink = k.c.muted,
-  align: "left" | "right" = "left"
-) => {
-  const size = k.u * 2.8;
-  const y = k.H - k.m - size;
-  const handle = setText(k.body, said(k.v, "handle"), {
-    align,
-    fill: ink,
-    maxLines: 1,
-    size,
-    w: k.W - k.m * 2,
-    x: k.m,
-    y,
-  });
-  return handle.svg;
-};
-
-const kicker = (
-  k: LayoutKit,
-  x: number,
-  y: number,
-  w: number,
-  fill = k.c.accent
-) =>
-  setText(k.body, said(k.v, "kicker"), {
-    fill,
-    maxLines: 2,
-    size: k.u * 3,
-    track: 0.12,
-    upper: true,
-    w,
-    x,
-    y,
-  });
+import { MORE_LAYOUTS } from "./moreLayouts";
 
 const quote: (k: LayoutKit) => string = (k) => {
   const { c, m, u, W, H } = k;
@@ -120,36 +76,6 @@ const announce: (k: LayoutKit) => string = (k) => {
     y: H - m - u * 5.6,
   });
   return top.svg + head.svg + body.svg + cta.svg + handle.svg;
-};
-
-/** Text stacked from the top of a box: kicker, headline, body. */
-const stack = (
-  k: LayoutKit,
-  box: { h: number; w: number; x: number; y: number },
-  headSize: number
-) => {
-  const { c, u } = k;
-  const top = kicker(k, box.x, box.y, box.w);
-  const headY = box.y + (top.h ? top.h + u * 3 : 0);
-  const head = setText(k.head, said(k.v, "headline"), {
-    fill: c.ink,
-    lead: 1.05,
-    maxH: box.h - (headY - box.y) - u * 10,
-    size: headSize,
-    w: box.w,
-    x: box.x,
-    y: headY,
-  });
-  const body = setText(k.body, said(k.v, "body"), {
-    fill: c.muted,
-    lead: 1.35,
-    maxH: box.y + box.h - (headY + head.h + u * 3),
-    size: u * 3.4,
-    w: box.w,
-    x: box.x,
-    y: headY + head.h + u * 3,
-  });
-  return top.svg + head.svg + body.svg;
 };
 
 const photoTop: (k: LayoutKit) => string = (k) => {
@@ -346,6 +272,7 @@ export const SOCIAL_LAYOUTS: Layout[] = [
     },
   },
   {
+    brand: (b) => ({ body: b.name, headline: b.sentences[0] ?? b.tagline }),
     draw: quote,
     id: "quote",
     label: "Quote card",
@@ -355,9 +282,11 @@ export const SOCIAL_LAYOUTS: Layout[] = [
     },
   },
   {
+    brand: (b) => ({ headline: b.tagline ?? b.headline }),
     draw: photoTop,
     id: "photo-caption",
     label: "Photo and caption",
+    picture: "photo",
     words: {
       body: "Shot at first light on the north shore, the morning the fog lifted.",
       headline: "Low tide, Lake Superior",
@@ -368,12 +297,14 @@ export const SOCIAL_LAYOUTS: Layout[] = [
     draw: photoFull,
     id: "photo-full",
     label: "Full-bleed photo",
+    picture: "photo",
     words: { headline: "Where the light goes at dusk", kicker: "Series 04" },
   },
   {
     draw: split,
     id: "split",
     label: "Split: words and photo",
+    picture: "photo",
     words: {
       body: "A slow walk through the city's oldest market, one frame at a time.",
       headline: "Saturday at the market",
@@ -381,6 +312,7 @@ export const SOCIAL_LAYOUTS: Layout[] = [
     },
   },
   {
+    brand: (b) => ({ body: null, cta: b.cta, headline: null, kicker: null }),
     draw: event,
     id: "event",
     label: "Event",
@@ -392,6 +324,7 @@ export const SOCIAL_LAYOUTS: Layout[] = [
     },
   },
   {
+    brand: () => ({ body: null, headline: null }),
     draw: testimonial,
     id: "testimonial",
     label: "Testimonial",
@@ -402,6 +335,7 @@ export const SOCIAL_LAYOUTS: Layout[] = [
     },
   },
   {
+    brand: () => ({ cta: null, kicker: null }),
     draw: carousel,
     id: "carousel",
     label: "Carousel cover",
@@ -418,6 +352,6 @@ export const socialLayoutsTool = layoutsTool({
   blurb:
     "Post layouts (announcement, quote, photo and caption, event, testimonial, carousel cover) in the brand's colours and type, at any size. Words stay editable.",
   id: "social-layouts",
-  layouts: SOCIAL_LAYOUTS,
+  layouts: [...SOCIAL_LAYOUTS, ...MORE_LAYOUTS],
   name: "Social Layouts",
 });

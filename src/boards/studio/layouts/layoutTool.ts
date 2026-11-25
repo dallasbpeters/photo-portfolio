@@ -1,6 +1,6 @@
 import type { Font } from "opentype.js";
 import { numOr } from "../generators/cellField";
-import { fontFor, OUTLINE_FAMILIES } from "../generators/vectorType";
+import { outlineFontFor } from "../generators/vectorType";
 import { svgDoc } from "../rng";
 import type {
   ImageTool,
@@ -8,19 +8,29 @@ import type {
   StudioParam,
   StudioValues,
 } from "../types";
+import type { BrandCopy } from "./brandCopy";
+import { DECOR_OPTIONS, decor } from "./decor";
 import { colourParams, type Roles, rect, rolesOf, setText } from "./layoutKit";
 
 /**
  * What a layout tool is made of: the measured canvas and brand a layout draws
  * with (LayoutKit), the settings every layout tool shares, and the tool built
  * from a list of layouts (Social Layouts, Brand Layouts).
+ *
+ * Words come from three places, first found wins: what was typed; the
+ * brand's own words for that line (brandCopy.ts); the layout's sample. An
+ * empty field shows, greyed, what it stands for. A field holding only a
+ * space hides that line.
  */
 
 export interface LayoutKit {
   body: Font | null;
+  brand: BrandCopy | null;
   c: Roles;
   H: number;
   head: Font | null;
+  /** Headlines in capitals (the brand's type scale, or the setting). */
+  headUpper: boolean;
   image: RenderContext["image"];
   /** The margin. */
   m: number;
@@ -28,33 +38,104 @@ export interface LayoutKit {
   palette: string[];
   /** One hundredth of the short side: every size is in these. */
   u: number;
+  /** The settings, with each line of copy resolved to the words it shows. */
   v: StudioValues;
   W: number;
   /** Landscape enough to set the parts side by side. */
   wide: boolean;
 }
 
+export const FIELDS = ["kicker", "headline", "body", "cta", "handle"] as const;
+export type Field = (typeof FIELDS)[number];
+type Words = Partial<Record<Field, string | null | undefined>>;
+
+/** A layout, the words it starts with, and the brand's words it prefers. */
+export interface Layout {
+  /** The brand's words for its lines, where they suit this layout. */
+  brand?: (b: BrandCopy) => Words;
+  draw: (k: LayoutKit) => string;
+  id: string;
+  label: string;
+  /** The picture it starts with: the brand's logo or its photograph. */
+  picture?: "logo" | "photo";
+  words: StudioValues;
+}
+
+/** The brand's words for each line, wherever a layout doesn't say otherwise. */
+const brandWords = (b: BrandCopy): Words => ({
+  body: b.sentences[0],
+  cta: b.cta,
+  handle: b.site,
+  headline: b.headline,
+  kicker: b.name,
+});
+
+/** One line's words, and whether they came from what was typed. */
+export const wordFor = (
+  layout: Layout | undefined,
+  field: Field,
+  typed: unknown,
+  brand: BrandCopy | null
+): string => {
+  if (typeof typed === "string" && typed !== "") {
+    return typed.trim();
+  }
+  // A layout's own mapping wins, null included: null means "this layout's
+  // sample, not the brand's generic line" (an event's date, a review).
+  const own = brand ? layout?.brand?.(brand) : undefined;
+  let fromBrand: string | null | undefined = null;
+  if (brand) {
+    fromBrand = own && field in own ? own[field] : brandWords(brand)[field];
+  }
+  return String(fromBrand ?? layout?.words[field] ?? "").trim();
+};
+
 /** How much wider than tall a banner's type is measured as, at most. */
 const WIDE = 1.8;
 /** Wider than this, a layout sets its parts side by side. */
 const LANDSCAPE = 1.4;
+const DEFAULT_FACE = "DM Sans";
+const DEFAULT_WEIGHT = 800;
 
-export const kitOf = (v: StudioValues, ctx: RenderContext): LayoutKit => {
+export const kitOf = (
+  v: StudioValues,
+  ctx: RenderContext,
+  layout?: Layout
+): LayoutKit => {
   const { width: W, height: H } = ctx;
+  const brand = ctx.brand ?? null;
   // A banner's short side alone sets its type too small to read at the size
   // it is seen, so a wide canvas counts as up to 1.8 times its height.
   const u = Math.min(W, H * WIDE) / 100;
   const scale = numOr(v.scale, 100) / 100;
+  const words: Record<string, string> = Object.fromEntries(
+    FIELDS.map((f) => [f, wordFor(layout, f, v[f], brand)])
+  );
+  const headUpper = v.headCase
+    ? v.headCase === "upper"
+    : Boolean(brand?.headUpper);
+  if (headUpper) {
+    words.headline = words.headline.toUpperCase();
+  }
+  const weight = Number(v.headWeight) || brand?.headWeight || DEFAULT_WEIGHT;
   return {
-    body: fontFor(String(v.bodyFont || "DM Sans"), 400),
+    body: outlineFontFor(
+      String(v.bodyFont || brand?.bodyFont || DEFAULT_FACE),
+      400
+    ),
+    brand,
     c: rolesOf(ctx.palette, v),
     H,
-    head: fontFor(String(v.headFont || "DM Sans"), Number(v.headWeight) || 800),
+    head: outlineFontFor(
+      String(v.headFont || brand?.headFont || DEFAULT_FACE),
+      weight
+    ),
+    headUpper,
     image: ctx.image,
     m: u * 7,
     palette: ctx.palette,
     u: u * scale,
-    v,
+    v: { ...v, ...words },
     W,
     wide: W / H > LANDSCAPE,
   };
@@ -87,90 +168,119 @@ export const pill = (
   return { svg: rect(x, y, w, h, fill, h / 2) + text.svg, w };
 };
 
-/** A layout, and the words it starts with so it reads as itself. */
-export interface Layout {
-  draw: (k: LayoutKit) => string;
-  id: string;
-  label: string;
-  words: StudioValues;
-}
-
-const fontOptions = OUTLINE_FAMILIES.map((f) => ({ label: f, value: f }));
+const HINT = "Empty: the brand's words. A space: hidden.";
 
 /** The words, type and picture every layout tool has. */
 export const copyParams = (
-  first: StudioValues,
+  find: (v: StudioValues) => Layout | undefined,
   pictureLabel = "Photo"
-): StudioParam[] => [
-  {
-    default: String(first.kicker ?? ""),
-    key: "kicker",
-    label: "Small line (title, date, page; the letter on a letterhead)",
+): StudioParam[] => {
+  const text = (key: Field, label: string, long = false): StudioParam => ({
+    default: "",
+    key,
+    label: `${label}`,
+    maxLength: long ? 280 : 60,
+    multiline: long,
+    placeholder: (v, brand) => wordFor(find(v), key, "", brand) || HINT,
     type: "text",
-  },
-  {
-    default: String(first.headline ?? ""),
-    key: "headline",
-    label: "Headline",
-    multiline: true,
-    type: "text",
-  },
-  {
-    default: String(first.body ?? ""),
-    key: "body",
-    label: "Body (or name, or place)",
-    multiline: true,
-    type: "text",
-  },
-  {
-    default: String(first.cta ?? ""),
-    key: "cta",
-    label: "Button",
-    type: "text",
-  },
-  {
-    default: "@yourbrand",
-    key: "handle",
-    label: "Handle or site",
-    type: "text",
-  },
-  { key: "picture", label: pictureLabel, type: "image" },
-  {
-    default: "DM Sans",
-    key: "headFont",
-    label: "Headline font",
-    options: fontOptions,
-    type: "select",
-  },
-  {
-    default: "800",
-    key: "headWeight",
-    label: "Headline weight",
-    options: [
-      { label: "Regular", value: "400" },
-      { label: "Bold", value: "700" },
-      { label: "Extra bold", value: "800" },
-      { label: "Black", value: "900" },
-    ],
-    type: "select",
-  },
-  {
-    default: "DM Sans",
-    key: "bodyFont",
-    label: "Body font",
-    options: fontOptions,
-    type: "select",
-  },
-  {
-    default: 100,
-    key: "scale",
-    label: "Type size (%)",
-    max: 140,
-    min: 60,
-    type: "range",
-  },
-  ...colourParams,
-];
+  });
+  return [
+    text(
+      "kicker",
+      "Small line (title, date, page; a letterhead's letter)",
+      true
+    ),
+    text("headline", "Headline", true),
+    text("body", "Body (or name, or place)", true),
+    text("cta", "Button"),
+    text("handle", "Handle or site"),
+    { key: "picture", label: pictureLabel, type: "image" },
+    {
+      brandRole: "head",
+      default: "",
+      key: "headFont",
+      label: "Headline font",
+      type: "font",
+    },
+    {
+      default: "",
+      key: "headWeight",
+      label: "Headline weight",
+      options: [
+        { label: "The brand's", value: "" },
+        { label: "Light", value: "300" },
+        { label: "Regular", value: "400" },
+        { label: "Medium", value: "500" },
+        { label: "Bold", value: "700" },
+        { label: "Extra bold", value: "800" },
+        { label: "Black", value: "900" },
+      ],
+      type: "select",
+    },
+    {
+      default: "",
+      key: "headCase",
+      label: "Headline case",
+      options: [
+        { label: "The brand's", value: "" },
+        { label: "As typed", value: "none" },
+        { label: "Capitals", value: "upper" },
+      ],
+      type: "select",
+    },
+    {
+      brandRole: "body",
+      default: "",
+      key: "bodyFont",
+      label: "Body font",
+      type: "font",
+    },
+    {
+      default: 100,
+      key: "scale",
+      label: "Type size (%)",
+      max: 140,
+      min: 60,
+      type: "range",
+    },
+    {
+      default: "none",
+      key: "decor",
+      label: "Decoration",
+      options: DECOR_OPTIONS,
+      type: "select",
+    },
+    ...colourParams,
+  ];
+};
+
+/** Starting points: each layout, then each again in other dress. */
+const looksOf = (layouts: Layout[]) => {
+  const plain = layouts.map((l) => ({
+    name: l.label,
+    values: { layout: l.id },
+  }));
+  const dress = [
+    { decor: "dots", label: "dark, dot grid", theme: "dark" },
+    { decor: "blob", label: "brand colour", theme: "brand" },
+    { decor: "frame", label: "framed", theme: "light" },
+    { decor: "stripes", label: "dark, stripes", theme: "dark" },
+    { decor: "grid", label: "line grid", theme: "light" },
+    { decor: "arc", label: "brand colour, arc", theme: "brand" },
+  ];
+  const dressed = layouts.map((l, i) => {
+    const d = dress[i % dress.length] ?? {
+      decor: "none",
+      label: "",
+      theme: "light",
+    };
+    return {
+      name: `${l.label}, ${d.label}`,
+      values: { decor: d.decor, layout: l.id, theme: d.theme },
+    };
+  });
+  return [...plain, ...dressed];
+};
 
 export const layoutsTool = (spec: {
   blurb: string;
@@ -184,14 +294,22 @@ export const layoutsTool = (spec: {
     spec.layouts.find((l) => l.id === v.layout) ?? first;
   return {
     blurb: spec.blurb,
+    brandImage: (v, brand) => {
+      const want = find(v)?.picture;
+      if (!(brand && want)) {
+        return null;
+      }
+      if (want === "photo") {
+        return brand.photoUrl;
+      }
+      return v.theme === "dark" && brand.logoOnDark
+        ? brand.logoOnDark
+        : brand.logoUrl;
+    },
     group: "Layouts",
     id: spec.id,
     kind: "image",
-    // Each layout as a starting point, with words that suit it.
-    looks: spec.layouts.map((l) => ({
-      name: l.label,
-      values: { cta: "", kicker: "", ...l.words, layout: l.id },
-    })),
+    looks: looksOf(spec.layouts),
     name: spec.name,
     params: [
       {
@@ -201,15 +319,26 @@ export const layoutsTool = (spec: {
         options: spec.layouts.map((l) => ({ label: l.label, value: l.id })),
         type: "select",
       },
-      ...copyParams(first?.words ?? {}, spec.pictureLabel),
+      ...copyParams(find, spec.pictureLabel),
     ],
     render: (v, ctx) => {
-      const k = kitOf(v, ctx);
-      const body = find(v)?.draw(k) ?? "";
+      const layout = find(v);
+      const k = kitOf(v, ctx, layout);
+      const behind = decor(v.decor, {
+        accent: k.c.accent,
+        ground: k.c.ground,
+        H: ctx.height,
+        ink: k.c.ink,
+        m: k.m,
+        u: k.u,
+        W: ctx.width,
+      });
       return svgDoc(
         ctx.width,
         ctx.height,
-        rect(0, 0, ctx.width, ctx.height, k.c.ground) + body
+        rect(0, 0, ctx.width, ctx.height, k.c.ground) +
+          behind +
+          (layout?.draw(k) ?? "")
       );
     },
     vector: true,

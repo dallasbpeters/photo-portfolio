@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
+import type { BrandKit } from "../../../services/brandKitService";
 import { fontReady } from "../generators/vectorType";
 import { DEFAULT_PALETTE, defaultsOf } from "../tools";
+import { brandCopyOf, unshout } from "./brandCopy";
 import { BRAND_LAYOUTS, brandLayoutsTool } from "./brandLayouts";
+import { DECOR_OPTIONS } from "./decor";
 import { contrast, rolesFor, wrapLines } from "./layoutKit";
+import { wordFor } from "./layoutTool";
+import { MORE_LAYOUTS } from "./moreLayouts";
 import { SOCIAL_LAYOUTS, socialLayoutsTool } from "./socialLayouts";
 
 const parse = (svg: string) =>
@@ -46,7 +51,7 @@ describe("wrapLines", () => {
 
 describe("layout tools", () => {
   const cases = [
-    { layouts: SOCIAL_LAYOUTS, tool: socialLayoutsTool },
+    { layouts: [...SOCIAL_LAYOUTS, ...MORE_LAYOUTS], tool: socialLayoutsTool },
     { layouts: BRAND_LAYOUTS, tool: brandLayoutsTool },
   ];
 
@@ -76,12 +81,135 @@ describe("layout tools", () => {
     }
   });
 
-  it("lists under Layouts, one look per layout", () => {
+  it("lists under Layouts, each layout as a look and again dressed", () => {
     for (const { layouts, tool } of cases) {
       expect(tool.group).toBe("Layouts");
-      expect(tool.looks?.map((l) => l.values.layout)).toEqual(
-        layouts.map((l) => l.id)
-      );
+      for (const l of layouts) {
+        const looks = tool.looks?.filter((x) => x.values.layout === l.id);
+        expect(looks?.length, l.id).toBe(2);
+      }
     }
+    expect(SOCIAL_LAYOUTS.length + MORE_LAYOUTS.length).toBeGreaterThanOrEqual(
+      22
+    );
+  });
+
+  it("draws every decoration", async () => {
+    await fontReady("DM Sans", 800);
+    const ctx = {
+      height: 600,
+      image: null,
+      palette: DEFAULT_PALETTE,
+      width: 600,
+    };
+    for (const { value } of DECOR_OPTIONS) {
+      const v = { ...defaultsOf(socialLayoutsTool.params), decor: value };
+      const doc = parse(socialLayoutsTool.render(v, ctx));
+      expect(doc.querySelector("parsererror"), value).toBeNull();
+    }
+  });
+});
+
+const KIT = {
+  name: "Unruly Chain",
+  resolvedDoc: {
+    logos: [
+      { label: "unruly-dark.svg", url: "https://x.test/dark.svg" },
+      { label: "unruly-light-on-dark.svg", url: "https://x.test/light.svg" },
+    ],
+    onBrand: ["https://x.test/glyph.svg", "https://x.test/cover.jpg"],
+    references: [
+      {
+        body: "Back cover.\nHEADLINE: AI reveals what organizations actually are.",
+      },
+    ],
+    scans: [
+      {
+        components: [
+          { name: "button-primary", sample: "EXPLORE THE BOOK" },
+          {
+            name: "nav",
+            sample: "UNRULY CHAIN BOOKS FOR A MORE INTERESTING TOMORROW",
+          },
+        ],
+      },
+    ],
+    typefaces: [
+      { name: "Alt Gothic", ref: "a:kit:alt-gothic", role: "headline" },
+      { name: "Public Sans", ref: "g:Public Sans", role: "body" },
+    ],
+    typeScale: {
+      styles: [{ case: "uppercase", face: "headline", weight: 900 }],
+    },
+    voice:
+      "These are published under the Unruly Chain imprint. The unifying thread is institutional authority losing its monopoly on competence.",
+    websites: ["https://www.unrulychain.com"],
+  },
+} as unknown as BrandKit;
+
+describe("brand copy", () => {
+  const b = brandCopyOf(KIT);
+
+  it("reads the brand's words, type and pictures from its kit", () => {
+    expect(b.tagline).toBe("Books for a more interesting tomorrow");
+    expect(b.cta).toBe("Explore the book");
+    expect(b.headline).toBe("AI reveals what organizations actually are.");
+    expect(b.site).toBe("unrulychain.com");
+    expect(b.sentences[0]?.startsWith("These are published")).toBe(true);
+    // An Adobe face can't be outlined: the kit's Google face sets it instead.
+    expect(b.headFont).toBe("g:Public Sans");
+    expect(b.bodyFont).toBe("g:Public Sans");
+    expect([b.headUpper, b.headWeight]).toEqual([true, 900]);
+    expect(b.logoUrl).toBe("https://x.test/dark.svg");
+    expect(b.logoOnDark).toBe("https://x.test/light.svg");
+    expect(b.photoUrl).toBe("https://x.test/cover.jpg");
+    expect(unshout("EXPLORE THE BOOK")).toBe("Explore the book");
+  });
+
+  it("fills empty lines with the brand's words; typed words win; a space hides", () => {
+    const announce = SOCIAL_LAYOUTS.find((l) => l.id === "announce");
+    const event = SOCIAL_LAYOUTS.find((l) => l.id === "event");
+    expect(wordFor(announce, "headline", "", b)).toBe(b.headline);
+    expect(wordFor(announce, "cta", "", b)).toBe("Explore the book");
+    expect(wordFor(announce, "handle", "", b)).toBe("unrulychain.com");
+    expect(wordFor(announce, "headline", "Typed", b)).toBe("Typed");
+    expect(wordFor(announce, "kicker", " ", b)).toBe("");
+    // An event's date is the layout's own sample, not the brand's name.
+    expect(wordFor(event, "kicker", "", b)).toBe(event?.words.kicker);
+    expect(wordFor(announce, "headline", "", null)).toBe(
+      announce?.words.headline
+    );
+  });
+
+  it("starts brand sheets on the logo and photo layouts on the photograph", () => {
+    const v = { ...defaultsOf(brandLayoutsTool.params) };
+    expect(brandLayoutsTool.brandImage?.(v, b)).toBe(b.logoUrl);
+    expect(brandLayoutsTool.brandImage?.({ ...v, theme: "dark" }, b)).toBe(
+      b.logoOnDark
+    );
+    expect(socialLayoutsTool.brandImage?.({ layout: "photo-full" }, b)).toBe(
+      b.photoUrl
+    );
+    expect(socialLayoutsTool.brandImage?.({ layout: "quote" }, b)).toBeNull();
+  });
+
+  it("draws with the brand's words, in capitals as its type scale says", async () => {
+    await fontReady("DM Sans", 800);
+    const ctx = {
+      brand: { ...b, headFont: "DM Sans" },
+      height: 600,
+      image: null,
+      palette: DEFAULT_PALETTE,
+      width: 600,
+    };
+    const v = { ...defaultsOf(socialLayoutsTool.params), layout: "announce" };
+    const withBrand = socialLayoutsTool.render(v, ctx);
+    expect(withBrand).not.toBe(
+      socialLayoutsTool.render(v, { ...ctx, brand: null })
+    );
+    const headline = socialLayoutsTool.params.find((p) => p.key === "headline");
+    expect(headline?.type === "text" ? headline.placeholder?.(v, b) : "").toBe(
+      b.headline
+    );
   });
 });
