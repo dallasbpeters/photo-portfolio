@@ -19,6 +19,8 @@ import { tilesTool } from "./generators/tiles";
 import { typeEchoTool } from "./generators/typeEcho";
 import { warpGridTool } from "./generators/warpGrid";
 import { withCompositing } from "./imageComposite";
+import { brandLayoutsTool } from "./layouts/brandLayouts";
+import { socialLayoutsTool } from "./layouts/socialLayouts";
 import type { ImageTool, StudioParam, StudioValues } from "./types";
 
 /** Every image tool in the Studio, in the order the panel lists them. */
@@ -43,21 +45,24 @@ export const IMAGE_TOOLS: ImageTool[] = [
   contoursTool,
   warpGridTool,
   packingTool,
-].map(withCompositing);
+]
+  .map(withCompositing)
+  // Layouts have a picture of their own to place, not one to composite over.
+  .concat([socialLayoutsTool, brandLayoutsTool]);
 
 /** Neutral colours for when no brand is chosen. */
 export interface StudioToolInfo {
   blurb: string;
-  group: "Colour" | "Images" | "Shaders" | "Type";
+  group: "Colour" | "Images" | "Layouts" | "Shaders" | "Type";
   id: string;
   name: string;
 }
 
 /** Every tool, for the Studio's list and the insert palette. */
 export const STUDIO_TOOLS: StudioToolInfo[] = [
-  ...IMAGE_TOOLS.map(({ blurb, id, name }) => ({
+  ...IMAGE_TOOLS.map(({ blurb, group, id, name }) => ({
     blurb,
-    group: "Images" as const,
+    group: group ?? ("Images" as const),
     id,
     name,
   })),

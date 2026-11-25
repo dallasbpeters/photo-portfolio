@@ -35,7 +35,7 @@ import "./Studio.css";
  * chosen; palettes can be saved back to the brand kit.
  */
 
-const GROUPS = ["Images", "Shaders", "Colour", "Type"] as const;
+const GROUPS = ["Images", "Layouts", "Shaders", "Colour", "Type"] as const;
 
 const DOCKS: { Icon: typeof PanelLeft; id: Dock; label: string }[] = [
   { Icon: PanelLeft, id: "left", label: "Dock on the left" },

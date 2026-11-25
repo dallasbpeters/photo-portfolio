@@ -59,6 +59,12 @@
   flex-direction: column;
   gap: 2px;
   padding: calc(var(--spacing) * 2);
+  /*
+   * The list takes the height the preview and settings give it and scrolls,
+   * rather than setting the panel's height itself: otherwise a long list
+   * holds the panel tall and dragging the preview's corner moves nothing.
+   */
+  contain: size;
   overflow-y: auto;
   border-right: var(--border-hairline) solid
     color-mix(in oklch, var(--color-board-ink) 10%, transparent);

@@ -40,6 +40,9 @@ export const SIZES = [
   { h: 1350, label: "Portrait 1080×1350", w: 1080 },
   { h: 1920, label: "Story 1080×1920", w: 1080 },
   { h: 1080, label: "Wide 1920×1080", w: 1920 },
+  // Print, at 300 dpi: for the brand sheets (Brand Layouts).
+  { h: 600, label: "Business card 3.5×2 in", w: 1050 },
+  { h: 3300, label: "Letter 8.5×11 in", w: 2550 },
   { h: 2048, label: "Large square 2048", w: 2048 },
   // The profile and page banners (config/socialSizes.ts has the rest).
   { h: 396, label: "LinkedIn profile banner 1584×396", w: 1584 },

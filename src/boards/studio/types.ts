@@ -121,6 +121,8 @@ export interface ImageTool {
     values: StudioValues,
     ctx: RenderContext
   ) => void;
+  /** Listed under its own heading in the Studio; "Images" without one. */
+  group?: "Layouts";
   id: string;
   kind: "image";
   /**
