@@ -1,0 +1,5 @@
+/* A component's own screen (ComponentEditorHost.tsx): a wrapper only, the
+   frame editor inside it covers the window. */
+.component-screen {
+  display: contents;
+}

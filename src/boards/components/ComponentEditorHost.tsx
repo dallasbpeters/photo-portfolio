@@ -11,6 +11,7 @@ import {
 } from "./componentEditorEvents";
 import { newInstance } from "./model";
 import { componentById } from "./store";
+import "./ComponentEditorHost.css";
 
 /**
  * A component in an editor screen of its own, over everything, as the SVG
