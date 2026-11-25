@@ -1,3 +1,4 @@
+import type { StudioParam, StudioValues } from "../types";
 import type { GuideTypeStyle } from "./brandCopy";
 import {
   type Box,
@@ -29,6 +30,59 @@ import { type Layout, type LayoutKit, layoutsTool } from "./layoutTool";
  * split pages turning the same parts to face either way.
  */
 
+/**
+ * The cover's band of colour: along the top by default, or the bottom, or a
+ * side, or none, as thick as set, in the Decoration colour when one is
+ * picked (the accent otherwise).
+ */
+const coverBar = (k: LayoutKit): string => {
+  const { c, u, W, H, v } = k;
+  const place = String(v.coverBar || "top");
+  const t = u * (Number(v.coverBarSize) || 1.2);
+  const fill = c.decor ?? c.accent;
+  if (place === "bottom") {
+    return rect(0, H - t, W, t, fill);
+  }
+  if (place === "left") {
+    return rect(0, 0, t, H, fill);
+  }
+  if (place === "right") {
+    return rect(W - t, 0, t, H, fill);
+  }
+  return place === "none" ? "" : rect(0, 0, W, t, fill);
+};
+
+const isCover = (v: StudioValues) => v.layout === "guide-cover";
+
+/** The cover's own settings: where its band of colour goes, and how thick. */
+const COVER_PARAMS: StudioParam[] = [
+  {
+    default: "top",
+    key: "coverBar",
+    label: "Colour band",
+    options: [
+      { label: "Top edge", value: "top" },
+      { label: "Bottom edge", value: "bottom" },
+      { label: "Left edge", value: "left" },
+      { label: "Right edge", value: "right" },
+      { label: "None", value: "none" },
+    ],
+    type: "select",
+    when: isCover,
+  },
+  {
+    default: 1.2,
+    key: "coverBarSize",
+    label: "Band thickness",
+    // Past the margin's width it runs into the cover's words.
+    max: 6,
+    min: 0.4,
+    step: 0.2,
+    type: "range",
+    when: isCover,
+  },
+];
+
 const cover: (k: LayoutKit) => string = (k) => {
   const { c, m, u, W, H } = k;
   const logo = u * (k.wide ? 14 : 18);
@@ -44,7 +98,6 @@ const cover: (k: LayoutKit) => string = (k) => {
   const titleW = k.wide ? W * 0.7 : W - m * 2;
   const footY = H - m - u * 5;
   // The name sits low on the page, its tagline under it, over the folio.
-  const probe = pageTitle(k, { h: H * 0.45, w: titleW, x: m, y: 0 }, u * 16);
   const body = setText(k.body, k.v.body ? String(k.v.body) : "", {
     fill: k.c.text ?? c.muted,
     lead: 1.35,
@@ -54,15 +107,13 @@ const cover: (k: LayoutKit) => string = (k) => {
     x: m,
     y: 0,
   });
-  const titleY = Math.max(
-    m + head.h + u * 4,
-    footY - u * 4 - body.h - u * 3 - probe.h
-  );
-  const title = pageTitle(
-    k,
-    { h: H * 0.45, w: titleW, x: m, y: titleY },
-    u * 16
-  );
+  // The name comes down in size until it, the tagline and the head all fit
+  // above the folio: a long name never pushes the tagline onto the rule.
+  const top = m + head.h + u * 4;
+  const room = Math.min(H * 0.45, footY - u * 7 - body.h - top);
+  const probe = pageTitle(k, { h: room, w: titleW, x: m, y: 0 }, u * 16);
+  const titleY = Math.max(top, footY - u * 4 - body.h - u * 3 - probe.h);
+  const title = pageTitle(k, { h: room, w: titleW, x: m, y: titleY }, u * 16);
   const tagline = setText(k.body, String(k.v.body ?? ""), {
     fill: k.c.text ?? c.muted,
     lead: 1.35,
@@ -72,7 +123,7 @@ const cover: (k: LayoutKit) => string = (k) => {
     x: m,
     y: titleY + title.h + u * 3,
   });
-  const bar = rect(0, 0, W, u * 1.2, c.accent);
+  const bar = coverBar(k);
   return (
     bar +
     mark +
@@ -512,7 +563,7 @@ export const GUIDE_LAYOUTS: Layout[] = [
 export const guideLayoutsTool = layoutsTool({
   blurb:
     "Brand guideline pages from the kit: a cover, the logo, a full colour grid, typography, voice, picture-and-words pages split left or right, the business card and the letterhead.",
-  extraParams: STATIONERY_PARAMS,
+  extraParams: [...COVER_PARAMS, ...STATIONERY_PARAMS],
   id: "guide-layouts",
   layouts: GUIDE_LAYOUTS,
   name: "Brand Guidelines",

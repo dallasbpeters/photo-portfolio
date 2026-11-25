@@ -136,3 +136,51 @@ describe("brand guideline pages", () => {
     expect(shapes.length).toBeGreaterThanOrEqual(COLOURS.length);
   });
 });
+
+describe("the cover's colour band", () => {
+  const ctx = {
+    brand,
+    height: 1080,
+    image: null,
+    palette: COLOURS.map((c) => c.value),
+    width: 1920,
+  };
+  const bands = (v: Record<string, unknown>) =>
+    [
+      ...parse(
+        guideLayoutsTool.render(
+          {
+            ...defaultsOf(guideLayoutsTool.params),
+            layout: "guide-cover",
+            ...v,
+          },
+          ctx
+        )
+      ).querySelectorAll("rect"),
+    ]
+      .filter(
+        (r) =>
+          Number(r.getAttribute("width")) === 1920 ||
+          Number(r.getAttribute("height")) === 1080
+      )
+      .filter(
+        (r) =>
+          !(
+            Number(r.getAttribute("width")) === 1920 &&
+            Number(r.getAttribute("height")) === 1080
+          )
+      );
+
+  it("moves, thickens, recolours and hides with its settings", async () => {
+    await fontReady("DM Sans", 800);
+    await fontReady("DM Sans", 400);
+    const [top] = bands({});
+    expect(Number(top?.getAttribute("y"))).toBe(0);
+    const [left] = bands({ coverBar: "left", coverBarSize: 4 });
+    expect(Number(left?.getAttribute("height"))).toBe(1080);
+    expect(Number(left?.getAttribute("width"))).toBeCloseTo(4 * 19.2, 0);
+    const [coloured] = bands({ decorColour: "#ff00aa" });
+    expect(coloured?.getAttribute("fill")).toBe("#ff00aa");
+    expect(bands({ coverBar: "none" })).toHaveLength(0);
+  });
+});
