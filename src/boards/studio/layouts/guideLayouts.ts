@@ -9,6 +9,13 @@ import {
   pageTitle,
   runningHead,
 } from "./guideParts";
+import {
+  cardPage,
+  GUIDE_CARD,
+  GUIDE_LETTER,
+  letterPage,
+  STATIONERY_PARAMS,
+} from "./guidePrint";
 import { photo, rect, setText } from "./layoutKit";
 import { type Layout, type LayoutKit, layoutsTool } from "./layoutTool";
 
@@ -476,11 +483,36 @@ export const GUIDE_LAYOUTS: Layout[] = [
       kicker: "06 · Photography",
     },
   },
+  {
+    brand: () => ({ body: null, headline: null, kicker: null }),
+    draw: cardPage,
+    id: GUIDE_CARD,
+    label: "Business card page",
+    picture: "logo",
+    words: {
+      body: "Printed at 3.5 × 2 in. The front carries the person; the back carries the brand.",
+      headline: "Business card",
+      kicker: "07 · Stationery",
+    },
+  },
+  {
+    brand: () => ({ body: null, headline: null, kicker: null }),
+    draw: letterPage,
+    id: GUIDE_LETTER,
+    label: "Letterhead page",
+    picture: "logo",
+    words: {
+      body: "Letter or A4. The logo and name head the page, a rule sets them off, and the contact lines sit in the footer.",
+      headline: "Letterhead",
+      kicker: "08 · Stationery",
+    },
+  },
 ];
 
 export const guideLayoutsTool = layoutsTool({
   blurb:
-    "Brand guideline pages from the kit: a cover, the logo, a full colour grid, typography, voice, and picture-and-words pages split left or right.",
+    "Brand guideline pages from the kit: a cover, the logo, a full colour grid, typography, voice, picture-and-words pages split left or right, the business card and the letterhead.",
+  extraParams: STATIONERY_PARAMS,
   id: "guide-layouts",
   layouts: GUIDE_LAYOUTS,
   name: "Brand Guidelines",

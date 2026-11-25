@@ -51,6 +51,8 @@ describe("brand guideline pages", () => {
       "guide-voice",
       "guide-split-left",
       "guide-split-right",
+      "guide-card",
+      "guide-letterhead",
     ]);
     expect(guideLayoutsTool.group).toBe("Layouts");
   });

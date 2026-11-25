@@ -1,6 +1,16 @@
 import type { StudioValues } from "../types";
 import { contrast, photo, rect, said, setText } from "./layoutKit";
 import { type Layout, type LayoutKit, layoutsTool, pill } from "./layoutTool";
+import {
+  CARD_BACK,
+  CARD_FRONT,
+  cardBack,
+  cardFront,
+  LETTERHEAD,
+  letterhead,
+  PRINT_PARAMS,
+  PRINT_SECTIONS,
+} from "./printLayouts";
 import { raw } from "./tape";
 
 /**
@@ -142,116 +152,6 @@ const board: (k: LayoutKit) => string = (k) => {
   );
 };
 
-const card: (k: LayoutKit) => string = (k) => {
-  const { c, m, u, W, H, v } = k;
-  const bar = rect(0, 0, u * 3, H, c.accent);
-  const logo = u * 24;
-  const mark = photo(
-    k.image,
-    { h: logo, w: logo, x: W - m - logo, y: m },
-    c.muted,
-    "rect",
-    u * 2,
-    "contain"
-  );
-  const textW = W - m * 3 - logo;
-  const name = setText(k.head, said(v, "headline"), {
-    fill: k.c.head ?? c.ink,
-    keep: true,
-    lead: 1.02,
-    maxH: H * 0.34,
-    size: u * 10,
-    w: textW,
-    x: m + u * 2,
-    y: m,
-  });
-  const title = setText(k.body, said(v, "kicker"), {
-    fill: k.c.kicker ?? c.accent,
-    maxLines: 1,
-    size: u * 4,
-    track: 0.1,
-    upper: true,
-    w: textW,
-    x: m + u * 2,
-    y: m + name.h + u * 4,
-  });
-  // Down at the foot, but never up into the title on a short card.
-  const contactY = Math.max(H - m - H * 0.4, m + name.h + title.h + u * 12);
-  const contact = setText(k.body, said(v, "body"), {
-    fill: k.c.text ?? c.muted,
-    lead: 1.4,
-    maxH: H - m - u * 6 - contactY,
-    size: u * 4.6,
-    w: W - m * 2 - u * 2,
-    x: m + u * 2,
-    y: contactY,
-  });
-  const site = setText(k.body, said(v, "handle"), {
-    align: "right",
-    fill: c.ink,
-    maxLines: 1,
-    size: u * 4.6,
-    w: W - m * 2,
-    x: m,
-    y: H - m - u * 4.6,
-  });
-  return bar + mark + name.svg + title.svg + contact.svg + site.svg;
-};
-
-const letterhead: (k: LayoutKit) => string = (k) => {
-  const { c, m, u, W, H, v } = k;
-  const logo = u * 12;
-  const mark = photo(
-    k.image,
-    { h: logo, w: logo, x: m, y: m },
-    c.accent,
-    "rect",
-    u,
-    "contain"
-  );
-  const name = setText(k.head, said(v, "headline"), {
-    fill: k.c.head ?? c.ink,
-    keep: true,
-    maxH: u * 11,
-    size: u * 5,
-    w: W - m * 2 - logo - u * 4,
-    x: m + logo + u * 4,
-    y: m + logo / 2 - u * 3,
-  });
-  const rule = rect(
-    m,
-    m + logo + u * 4,
-    W - m * 2,
-    Math.max(1, u * 0.3),
-    c.accent
-  );
-  const body = setText(k.body, said(v, "kicker"), {
-    fill: k.c.kicker ?? c.muted,
-    lead: 1.5,
-    maxH: H - m - u * 12 - (m + logo + u * 12),
-    size: u * 2.8,
-    w: W - m * 2,
-    x: m,
-    y: m + logo + u * 12,
-  });
-  const footRule = rect(
-    m,
-    H - m - u * 9,
-    W - m * 2,
-    Math.max(1, u * 0.15),
-    c.muted
-  );
-  const contact = setText(k.body, said(v, "body").replace(/\n/g, "  ·  "), {
-    fill: k.c.text ?? c.muted,
-    maxLines: 2,
-    size: u * 2.4,
-    w: W - m * 2,
-    x: m,
-    y: H - m - u * 6,
-  });
-  return mark + name.svg + rule + body.svg + footRule + contact.svg;
-};
-
 const lockup: (k: LayoutKit) => string = (k) => {
   const { c, u, W, H, v } = k;
   const fullLogo = Math.min(W, H) * 0.3;
@@ -325,33 +225,39 @@ export const BRAND_LAYOUTS: Layout[] = [
   },
   {
     brand: (b) => ({
-      body: null,
+      body: b.tagline,
       handle: b.site,
       headline: null,
       kicker: null,
     }),
-    draw: card,
-    id: "business-card",
-    label: "Business card",
+    draw: (k) => cardFront(k),
+    id: CARD_FRONT,
+    label: "Business card, front",
     picture: "logo",
     words: {
-      body: "hello@northlight.studio\n(612) 555-0142",
+      body: "Photographs of the north",
       headline: "Avery Lund",
       kicker: "Photographer",
     },
   },
   {
-    brand: (b) => ({
-      body: `${b.name}\n${b.site}`,
-      headline: b.name,
-      kicker: null,
-    }),
-    draw: letterhead,
-    id: "letterhead",
+    brand: (b) => ({ body: b.tagline, handle: b.site, headline: b.name }),
+    draw: (k) => cardBack(k),
+    id: CARD_BACK,
+    label: "Business card, back",
+    picture: "logo",
+    words: {
+      body: "Photographs of the north",
+      headline: "Northlight Studio",
+    },
+  },
+  {
+    brand: (b) => ({ handle: b.site, headline: b.name, kicker: null }),
+    draw: (k) => letterhead(k),
+    id: LETTERHEAD,
     label: "Letterhead",
     picture: "logo",
     words: {
-      body: "Northlight Studio\n214 Harbor Street, Duluth MN\nnorthlight.studio",
       headline: "Northlight Studio",
       kicker:
         "Dear Jordan,\n\nThank you for the commission. The prints are on their way and should arrive by Friday.\n\nWith thanks,\nAvery",
@@ -372,9 +278,11 @@ export const BRAND_LAYOUTS: Layout[] = [
 
 export const brandLayoutsTool = layoutsTool({
   blurb:
-    "Brand sheets from the kit's colours and type: a brand board, a business card, a letterhead, a logo lockup. The photo setting is the logo.",
+    "Brand sheets from the kit's colours and type: a brand board, a business card front and back (3.5 × 2 in), a letterhead (Letter or A4), a logo lockup. The photo setting is the logo.",
+  extraParams: PRINT_PARAMS,
   id: "brand-layouts",
   layouts: BRAND_LAYOUTS,
   name: "Brand Layouts",
   pictureLabel: "Logo",
+  sections: PRINT_SECTIONS,
 });

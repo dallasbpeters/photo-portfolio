@@ -316,10 +316,13 @@ const looksOf = (layouts: Layout[]) => {
 
 export const layoutsTool = (spec: {
   blurb: string;
+  /** Settings for some of the layouts only (each with its own `when`). */
+  extraParams?: StudioParam[];
   id: string;
   layouts: Layout[];
   name: string;
   pictureLabel?: string;
+  sections?: ImageTool["sections"];
 }): ImageTool => {
   const [first] = spec.layouts;
   const find = (v: StudioValues) =>
@@ -352,6 +355,7 @@ export const layoutsTool = (spec: {
         type: "select",
       },
       ...copyParams(find, spec.pictureLabel),
+      ...(spec.extraParams ?? []),
     ],
     render: (v, ctx) => {
       const layout = find(v);
@@ -378,6 +382,7 @@ export const layoutsTool = (spec: {
           (layout?.draw(k) ?? "")
       );
     },
+    sections: spec.sections,
     vector: true,
   };
 };
