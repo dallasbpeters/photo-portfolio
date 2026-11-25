@@ -1,6 +1,8 @@
+import { layoutStacks } from "../../../config/stackLayout";
 import type { TextStyle } from "../../../config/textStyle";
 import type { BoardItem } from "../../types";
 import { newItemId } from "../io/newItemId";
+import { healStacks } from "../stack/stackCommands";
 
 /**
  * Brand components, Figma style: a group of frame-editor layers saved with a
@@ -288,6 +290,9 @@ export const expandInstance = (
   component: BrandComponent
 ): BoardItem[] => {
   const instance = instanceOf(item);
+  if (component.layers.some((l) => bag(l.config)?.stack)) {
+    return laidOutInstance(item, component);
+  }
   const { k, sx, sy } = scaleOf(item, component);
   return resolvedLayers(component, instance?.props ?? {}).map((layer) => ({
     body: layer.body,
@@ -312,6 +317,58 @@ export const expandInstance = (
     y: item.y + layer.y * sy,
     z: item.z,
   }));
+};
+
+/**
+ * A copy of a component with an auto layout in it: drawn at the component's
+ * own size, never scaled, with its outer stack as wide as the copy and laid
+ * out again (config/stackLayout.ts). Making a copy wider or narrower changes
+ * where its text wraps and how its items sit, as resizing the stack does in
+ * the frame editor; the type and the padding keep their size.
+ */
+const laidOutInstance = (
+  item: BoardItem,
+  component: BrandComponent
+): BoardItem[] => {
+  const instance = instanceOf(item);
+  const idOf = (lid: string) => innerId(item.id, lid);
+  const layers = resolvedLayers(component, instance?.props ?? {});
+  const area = (l: ComponentLayer) => l.width * l.height;
+  const [outer] = layers
+    .filter((l) => bag(l.config)?.stack)
+    .sort((a, b) => area(b) - area(a));
+  const drawn: BoardItem[] = layers.map((layer) => {
+    const config = scaledConfig(layer.config, 1, instance?.opacity);
+    const isOuter = layer.lid === outer?.lid;
+    return {
+      body: layer.body,
+      config: config
+        ? stackChildrenAs(config, (lid) =>
+            layers.some((l) => l.lid === lid) ? idOf(lid) : undefined
+          )
+        : null,
+      creditName: null,
+      creditUrl: null,
+      fontSize: layer.fontSize,
+      height: layer.height,
+      id: idOf(layer.lid),
+      imageUrl: layer.imageUrl,
+      kind: layer.kind,
+      nodeType: null,
+      photoId: null,
+      result: null,
+      rotation: layer.rotation ?? 0,
+      runError: null,
+      runState: null,
+      textStyle: layer.textStyle ?? null,
+      thumbUrl: layer.thumbUrl,
+      width: isOuter ? item.width : layer.width,
+      x: item.x + layer.x,
+      y: item.y + layer.y,
+      z: item.z,
+    };
+  });
+  return layoutStacks(healStacks(drawn));
 };
 
 /** Layers with every instance replaced by what it draws. */

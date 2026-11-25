@@ -163,3 +163,48 @@ export const stacksOnCopies = (
     copies,
     new Map(originals.map((o, i) => [o.id, copies[i]?.id ?? o.id]))
   );
+
+/**
+ * Stacks that hold nothing given back the layers sitting inside their box.
+ *
+ * A component saved before its stack kept its items by layer id lost the
+ * list, and the stack then held nothing: the gap did nothing and the text
+ * was free to scale. The layers are still where the stack placed them, so
+ * the ones whose middle is inside the box are taken back, in reading order.
+ */
+export const healStacks = (items: BoardItem[]): BoardItem[] => {
+  const held = new Set(items.flatMap((i) => stackOf(i)?.children ?? []));
+  return items.map((item) => {
+    const stack = stackOf(item);
+    if (!stack || stack.children.length > 0) {
+      return item;
+    }
+    const inside = items.filter((other) => {
+      if (other.id === item.id || held.has(other.id) || isStack(other)) {
+        return false;
+      }
+      const cx = other.x + other.width / 2;
+      const cy = other.y + other.height / 2;
+      return (
+        cx >= item.x &&
+        cx <= item.x + item.width &&
+        cy >= item.y &&
+        cy <= item.y + item.height
+      );
+    });
+    if (inside.length === 0) {
+      return item;
+    }
+    const across = stack.direction === "horizontal";
+    const children = inside
+      .sort((a, b) => (across ? a.x - b.x : a.y - b.y))
+      .map((i) => i.id);
+    for (const id of children) {
+      held.add(id);
+    }
+    return {
+      ...item,
+      config: { ...item.config, stack: { ...stack, children } },
+    };
+  });
+};

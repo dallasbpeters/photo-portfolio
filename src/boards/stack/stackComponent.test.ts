@@ -65,3 +65,97 @@ describe("auto layout inside a component", () => {
     ]);
   });
 });
+
+describe("a copy of a component with an auto layout", () => {
+  const component = {
+    height: 120,
+    id: "c1",
+    kitId: "k",
+    layers: [
+      {
+        body: null,
+        config: {
+          fill: null,
+          stack: {
+            align: "start",
+            children: ["t1", "t2"],
+            direction: "vertical",
+            gap: 10,
+            padding: { bottom: 10, left: 10, right: 10, top: 10 },
+            shadow: null,
+          },
+          stroke: "#000",
+          strokeWidth: 0,
+          tool: "rect",
+        },
+        fontSize: null,
+        height: 120,
+        imageUrl: null,
+        kind: "drawing" as const,
+        lid: "s",
+        thumbUrl: null,
+        width: 220,
+        x: 0,
+        y: 0,
+      },
+      ...["t1", "t2"].map((lid, i) => ({
+        body: lid,
+        config: null,
+        fontSize: 20,
+        height: 40,
+        imageUrl: null,
+        kind: "text" as const,
+        lid,
+        thumbUrl: null,
+        width: 200,
+        x: 10,
+        y: 10 + i * 50,
+      })),
+    ],
+    name: "Card",
+    placement: {},
+    props: [],
+    updatedAt: "",
+    width: 220,
+  };
+  const copy = {
+    ...BLANK_ITEM,
+    config: { component: "c1", props: {} },
+    height: 240,
+    id: "copy",
+    kind: "component",
+    width: 440,
+    x: 0,
+    y: 0,
+    z: 1,
+  } as BoardItem;
+
+  it("is laid out wider, not scaled: the type keeps its size", async () => {
+    const { expandInstance } = await import("../components/model");
+    const drawn = expandInstance(copy, component);
+    const text = drawn.find((l) => l.id === "copy~t1");
+    expect(text?.fontSize).toBe(20);
+    expect(text?.width).toBe(420);
+    expect(drawn.find((l) => l.id === "copy~s")?.width).toBe(440);
+  });
+
+  it("takes back the layers in its box when the list was lost", async () => {
+    const { expandInstance } = await import("../components/model");
+    const lost = {
+      ...component,
+      layers: component.layers.map((l) =>
+        l.lid === "s"
+          ? {
+              ...l,
+              config: {
+                ...l.config,
+                stack: { ...(l.config?.stack as object), children: [] },
+              },
+            }
+          : l
+      ),
+    };
+    const drawn = expandInstance(copy, lost);
+    expect(drawn.find((l) => l.id === "copy~t2")?.width).toBe(420);
+  });
+});

@@ -171,6 +171,15 @@ describe("auto layout in the frame editor", () => {
       window.dispatchEvent(
         new PointerEvent("pointermove", at(from.left - 300, from.top + 210))
       );
+    });
+    // Mid-drag it still floats: a class lost while dragging dropped it to the
+    // page's left edge, where it could not be moved.
+    const during = document.querySelector(".stack-panel") as HTMLElement;
+    expect(getComputedStyle(during).position).toBe("fixed");
+    expect(Math.round(during.getBoundingClientRect().left - from.left)).toBe(
+      -340
+    );
+    act(() => {
       window.dispatchEvent(
         new PointerEvent("pointerup", at(from.left - 300, from.top + 210))
       );

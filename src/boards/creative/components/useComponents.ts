@@ -22,6 +22,7 @@ import {
 } from "../../components/model";
 import { rememberComponents, useComponentDefs } from "../../components/store";
 import { newItemId } from "../../io/newItemId";
+import { healStacks } from "../../stack/stackCommands";
 import { componentsApi } from "./componentsApi";
 import { useComponentProps } from "./useComponentProps";
 
@@ -310,7 +311,10 @@ export const useComponents = ({
           : l
       );
       setStash({ component, instance: item, props: component.props });
-      onChange([...latest.current.filter((i) => i.id !== item.id), ...opened]);
+      onChange([
+        ...latest.current.filter((i) => i.id !== item.id),
+        ...healStacks(opened),
+      ]);
       select([]);
     },
     [editing, lookup, onChange, select]

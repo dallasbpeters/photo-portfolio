@@ -36,7 +36,13 @@ export function StackPanel({
     <div data-surface="board">
       <aside
         aria-label="Auto layout"
-        className={`panel-surface stack-panel${drag.dragging ? "stack-panel--dragging" : ""}`}
+        className={[
+          "panel-surface",
+          "stack-panel",
+          drag.dragging ? "stack-panel--dragging" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
         onPointerDown={(e) => e.stopPropagation()}
         style={drag.style}
       >
