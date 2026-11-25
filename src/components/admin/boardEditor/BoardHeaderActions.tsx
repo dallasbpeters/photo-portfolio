@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import ThemeToggle from "../../ThemeToggle";
 import "./boardEditorChrome.css";
 import type { Board, BoardItem } from "../../../types";
+import { BoardHistory } from "./BoardHistory";
 import { FrameLinks } from "./FrameLinks";
 import { HeaderIcon } from "./HeaderIcon";
 import { PublishReview } from "./PublishReview";
@@ -97,6 +98,8 @@ export function BoardHeaderActions({
       <PublishReview board={board} items={items} />
       {/* Who else may open it, and whether they may change it. */}
       <ShareBoard boardId={board?.id ?? null} />
+      {/* Every change and who made it; the password visitors edit with. */}
+      <BoardHistory boardId={board?.id ?? null} />
       <HeaderIcon
         disabled={isPublishing}
         icon={Globe02Icon}

@@ -1,0 +1,144 @@
+/* A visitor changing a published board's words (VisitorEditPanel.tsx):
+   docked on the right like the comments, on the board's own dark ground. */
+
+.visitor-edit {
+  position: fixed;
+  top: calc(var(--spacing) * 24);
+  right: calc(var(--spacing) * 4);
+  bottom: calc(var(--spacing) * 4);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  width: min(24rem, calc(100vw - var(--spacing) * 8));
+  color: var(--color-board-ink);
+  background: var(--color-board-panel);
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 14%, transparent);
+  border-radius: var(--radius-lg);
+}
+
+.visitor-edit__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  font-size: 0.875rem;
+  border-bottom: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 10%, transparent);
+}
+
+.visitor-edit__close {
+  width: 2rem;
+  height: 2rem;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: inherit;
+  opacity: 0.6;
+}
+
+.visitor-edit__close:hover {
+  opacity: 1;
+}
+
+.visitor-edit__body,
+.visitor-edit__unlock {
+  display: grid;
+  flex: 1;
+  gap: calc(var(--spacing) * 3);
+  align-content: start;
+  padding: calc(var(--spacing) * 4);
+  overflow-y: auto;
+}
+
+.visitor-edit__group {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  padding-top: calc(var(--spacing) * 4);
+  border-top: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 10%, transparent);
+}
+
+.visitor-edit__frame {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.visitor-edit__field {
+  display: grid;
+  gap: calc(var(--spacing) * 1.5);
+}
+
+.visitor-edit__label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: color-mix(in oklch, var(--color-board-ink) 65%, transparent);
+}
+
+.visitor-edit__label small {
+  font-size: inherit;
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+.visitor-edit__input,
+.visitor-edit__text {
+  width: 100%;
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2.5);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: inherit;
+  background: color-mix(in oklch, var(--color-board-ink) 5%, transparent);
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 16%, transparent);
+  border-radius: 0.5rem;
+}
+
+.visitor-edit__text {
+  min-height: 2.5rem;
+}
+
+.visitor-edit__text p {
+  margin: 0;
+}
+
+.visitor-edit__input:focus-visible,
+.visitor-edit__text:focus-visible {
+  outline: 2px solid var(--color-board-ink);
+  outline-offset: 1px;
+}
+
+.visitor-edit__hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  opacity: 0.7;
+}
+
+.visitor-edit__error {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: oklch(0.7 0.19 22);
+}
+
+.visitor-edit__foot {
+  display: flex;
+  justify-content: flex-end;
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  border-top: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 10%, transparent);
+}
+
+.visitor-edit__button {
+  min-height: 2.5rem;
+  padding: 0 calc(var(--spacing) * 4);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-board-panel);
+  background: var(--color-board-ink);
+  border-radius: 0.5rem;
+}
+
+.visitor-edit__button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}

@@ -1,0 +1,64 @@
+/* The History dialog: the edit password, then every kept version. */
+.board-history__access {
+  display: grid;
+  gap: calc(var(--spacing) * 1.5);
+}
+
+.board-history__access-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+}
+
+.board-history__list {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+  max-height: 50vh;
+  padding: calc(var(--spacing) * 3) 0 0;
+  margin: 0;
+  overflow-y: auto;
+  list-style: none;
+  border-block-start: 1px solid
+    color-mix(in oklch, currentColor 12%, transparent);
+}
+
+.board-history__version {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  padding-block: calc(var(--spacing) * 1.5);
+}
+
+.board-history__what {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.board-history__when {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.board-history__who,
+.board-history__detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  opacity: 0.7;
+}
+
+.board-history__current {
+  padding-inline: calc(var(--spacing) * 3);
+  font-size: var(--text-xs);
+  opacity: 0.6;
+}
+
+.board-history__note {
+  margin: 0;
+  font-size: var(--text-sm);
+  opacity: 0.7;
+}

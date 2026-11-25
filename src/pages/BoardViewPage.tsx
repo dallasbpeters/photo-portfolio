@@ -24,6 +24,8 @@ import { type BoardComment, commentsApi } from "../services/comments";
 import { boardsApi } from "../services/portfolioService";
 import { useSiteSettings } from "../theme/SiteSettingsProvider";
 import type { Board, BoardItem, BoardWire } from "../types";
+import { useVisitorEdit } from "./boardEdit/useVisitorEdit";
+import { VisitorEditPanel } from "./boardEdit/VisitorEditPanel";
 import { DownloadFramesMenu } from "./DownloadFramesMenu";
 
 const NOT_SLUG = /[^a-z0-9]+/g;
@@ -124,12 +126,15 @@ function PublishedActions({
   board,
   commentMode,
   commentCount,
+  onEdit,
   onToggleCommentMode,
   onToggleComments,
 }: {
   board: Board;
   commentMode: boolean;
   commentCount: number;
+  /** Opens the visitor edit panel, when the board takes edits. */
+  onEdit?: (() => void) | null;
   onToggleCommentMode: () => void;
   onToggleComments: () => void;
 }) {
@@ -143,6 +148,15 @@ function PublishedActions({
           onPdf={() => void downloadFramesPdf(board)}
           onPick={(density) => void downloadAllFrames(board, density)}
         />
+      ) : null}
+      {onEdit ? (
+        <button
+          className="board-view-page__action"
+          onClick={onEdit}
+          type="button"
+        >
+          Edit
+        </button>
       ) : null}
       <button
         className={
@@ -195,11 +209,60 @@ const liveFrame = (frame: BoardItem | null, items: BoardItem[]) =>
     ? { frame, layers: layersOf(frame, items) }
     : null;
 
+/** The pictures the frame viewer pages through for the open frame. */
+const framedItems = (
+  frame: BoardItem | null,
+  items: BoardItem[],
+  localRender: { frameId: string; key: string; url: string } | null
+): BoardItem[] => {
+  if (!frame) {
+    return [];
+  }
+  if (isDesignFrame(frame, items)) {
+    const local =
+      localRender?.frameId === frame.id &&
+      localRender.key === frameKeyOf(frame, items)
+        ? localRender.url
+        : null;
+    const url = local ?? currentFrameRender(frame, items);
+    if (url) {
+      return [{ ...frame, imageUrl: url }];
+    }
+  }
+  // Only what has a picture: a frame may also hold a note or a prompt node,
+  // and paging onto one of those would look like the viewer breaking.
+  return containedBy(frame, items).filter((item) =>
+    Boolean(currentImageUrl(item))
+  );
+};
+
 /** Download on a designed frame's own page: the frame, drawn as one picture. */
 const frameDownloadFor = (frame: BoardItem | null, items: BoardItem[]) =>
   frame && liveFrame(frame, items)
     ? () => void downloadFrame(frame, items)
     : null;
+
+/** The board's own address, for the links a frame shares. */
+const boardUrlFor = (slug: string | undefined) =>
+  slug ? `${window.location.origin}/board/${slug}` : null;
+
+/** The item a comment is being written on, if there is one. */
+const itemById = (items: BoardItem[], id: string | null) =>
+  id ? items.find((item) => item.id === id) : undefined;
+
+const findOpenFrame = (frames: BoardItem[], frameSlug: string | undefined) =>
+  frameSlug
+    ? (frameForSlug(
+        frames.map((frame) => ({ id: frame.id, name: frame.body })),
+        frameSlug
+      ) ?? null)
+    : null;
+
+const frameById = (frames: BoardItem[], id: string | undefined) =>
+  id ? (frames.find((frame) => frame.id === id) ?? null) : null;
+
+const frameKeyFor = (frame: BoardItem | null, items: BoardItem[]) =>
+  frame ? frameKeyOf(frame, items) : null;
 
 export function BoardViewPage() {
   const { frameSlug, slug } = useParams<{ frameSlug?: string; slug: string }>();
@@ -209,6 +272,7 @@ export function BoardViewPage() {
   const [error, setError] = useState<string | null>(null);
   const [comments, setComments] = useState<BoardComment[]>([]);
   const [showComments, setShowComments] = useState(false);
+  const visitorEdit = useVisitorEdit(slug);
   const [commentMode, setCommentMode] = useState(false);
   const [commentTarget, setCommentTarget] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -313,21 +377,11 @@ export function BoardViewPage() {
     [items]
   );
   const openFrame = useMemo(
-    () =>
-      frameSlug
-        ? (frameForSlug(
-            frames.map((frame) => ({ id: frame.id, name: frame.body })),
-            frameSlug
-          ) ?? null)
-        : null,
+    () => findOpenFrame(frames, frameSlug),
     [frames, frameSlug]
   );
-  const selectedFrame = openFrame
-    ? (frames.find((frame) => frame.id === openFrame.id) ?? null)
-    : null;
-  const selectedFrameKey = selectedFrame
-    ? frameKeyOf(selectedFrame, items)
-    : null;
+  const selectedFrame = frameById(frames, openFrame?.id);
+  const selectedFrameKey = frameKeyFor(selectedFrame, items);
   // Drawn here at twice the frame's size, so it is sharp on any screen; the
   // stored render (the frame's own size) shows until it is ready.
   useEffect(() => {
@@ -361,27 +415,10 @@ export function BoardViewPage() {
     };
   }, [items, selectedFrame, selectedFrameKey]);
 
-  const framed = useMemo(() => {
-    const frame = openFrame && frames.find((one) => one.id === openFrame.id);
-    if (!frame) {
-      return [];
-    }
-    if (isDesignFrame(frame, items)) {
-      const url =
-        (localFrameRender?.frameId === frame.id &&
-        localFrameRender.key === frameKeyOf(frame, items)
-          ? localFrameRender.url
-          : null) ?? currentFrameRender(frame, items);
-      if (url) {
-        return [{ ...frame, imageUrl: url }];
-      }
-    }
-    // Only what has a picture: a frame may also hold a note or a prompt node,
-    // and paging onto one of those would look like the viewer breaking.
-    return containedBy(frame, items).filter((item) =>
-      Boolean(currentImageUrl(item))
-    );
-  }, [items, frames, localFrameRender, openFrame]);
+  const framed = useMemo(
+    () => framedItems(selectedFrame, items, localFrameRender),
+    [items, localFrameRender, selectedFrame]
+  );
 
   const openFrameSlug = useCallback(
     (frameId: string) => {
@@ -413,9 +450,8 @@ export function BoardViewPage() {
     );
   }
 
-  const targetItem = commentTarget
-    ? board?.items?.find((item) => item.id === commentTarget)
-    : undefined;
+  const targetItem = itemById(items, commentTarget);
+  const boardUrl = boardUrlFor(slug);
 
   return (
     // `board-fixed` pins the canvas to the dark board palette. A published board
@@ -436,6 +472,7 @@ export function BoardViewPage() {
               board={board}
               commentCount={comments.length}
               commentMode={commentMode}
+              onEdit={visitorEdit.editable ? visitorEdit.toggle : null}
               onToggleCommentMode={() => setCommentMode((mode) => !mode)}
               onToggleComments={() => setShowComments((open) => !open)}
             />
@@ -447,19 +484,10 @@ export function BoardViewPage() {
         {/* Frames on a published board open as their own view; the provider is
             what tells them so. See FrameOpenContext. */}
         <FrameOpenProvider
-          downloadFor={(frameId) => {
-            const frame = items.find((i) => i.id === frameId);
-            return frame && isDesignFrame(frame, items)
-              ? () => void downloadFrame(frame, items)
-              : null;
-          }}
-          linkFor={(frameId) =>
-            frameLink(
-              slug ? `${window.location.origin}/board/${slug}` : null,
-              items,
-              frameId
-            )
+          downloadFor={(frameId) =>
+            frameDownloadFor(items.find((i) => i.id === frameId) ?? null, items)
           }
+          linkFor={(frameId) => frameLink(boardUrl, items, frameId)}
           onOpenFrame={openFrameSlug}
         >
           <BoardCanvas
@@ -489,20 +517,22 @@ export function BoardViewPage() {
           <FrameViewer
             index={Math.min(shownIndex, Math.max(framed.length - 1, 0))}
             items={framed}
-            link={
-              slug
-                ? frameLink(
-                    `${window.location.origin}/board/${slug}`,
-                    items,
-                    openFrame.id
-                  )
-                : null
-            }
+            link={frameLink(boardUrl, items, openFrame.id)}
             live={liveFrame(selectedFrame, items)}
             name={openFrame.name?.trim() || "Frame"}
             onClose={closeFrame}
             onDownload={frameDownloadFor(selectedFrame, items)}
             onIndex={setShownIndex}
+          />
+        ) : null}
+
+        {visitorEdit.open && board && slug ? (
+          <VisitorEditPanel
+            board={slug}
+            components={board.components ?? []}
+            items={board.items ?? []}
+            onClose={visitorEdit.close}
+            onSaved={async () => setBoard(await boardsApi.get(slug))}
           />
         ) : null}
 
