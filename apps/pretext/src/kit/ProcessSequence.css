@@ -1,31 +1,30 @@
-/* The sign-in screen's animation: a forest plot on blueprint paper, the
-   kit's primary blue ruled with a fine grid and a firmer one every five.
-   On the blue the plot is drawn in paper white, the pooled result in the
-   kit's secondary (mint). When it settles onto the page it is printed in
-   ink and primary. Only transform and opacity animate; colours ease. */
+/* The sign-in animation: the kit's primary blue, ruled with a fine grid
+   and a firmer line every five cells. Words sit on whole cells of it, a
+   line of text two cells tall. Every move is a CSS animation with its own
+   delay, so one cycle is one mount; a held step pauses them all at once. */
 .process-sequence {
   --blue: var(--kit-primary, var(--color-primary));
-  --mint: var(--kit-mint, var(--color-mint));
-  --paper: oklch(99.4% 0.003 85);
+  --paper: oklch(97.2% 0.009 85);
+  --mark: var(--kit-mint, var(--color-mint));
+  --cut: var(--kit-error, var(--color-error));
+  --muted: var(--kit-muted-ink, var(--color-muted-ink));
   --ink: var(--kit-ink, var(--color-ink));
-  --line: oklch(100% 0 0 / 7%);
-  --line-firm: oklch(100% 0 0 / 14%);
-  --cell: var(--space-7);
+  --line: oklch(100% 0 0 / 12%);
+  --line-firm: oklch(100% 0 0 / 24%);
 
   position: relative;
-  display: grid;
-  place-items: center;
   width: 100%;
   height: 100%;
   min-height: 0;
   margin: 0;
+  overflow: hidden;
   background-color: var(--blue);
   background-image:
     linear-gradient(var(--line-firm) 1px, transparent 1px),
     linear-gradient(90deg, var(--line-firm) 1px, transparent 1px),
     linear-gradient(var(--line) 1px, transparent 1px),
     linear-gradient(90deg, var(--line) 1px, transparent 1px);
-  background-position: center;
+  background-position: 0 0;
   background-size:
     calc(var(--cell) * 5) calc(var(--cell) * 5),
     calc(var(--cell) * 5) calc(var(--cell) * 5),
@@ -33,82 +32,502 @@
     var(--cell) var(--cell);
 }
 
-.process-sequence__art {
+.process-sequence__caption {
   position: absolute;
-  inset: var(--space-8);
-  display: block;
-  width: calc(100% - 2 * var(--space-8));
-  height: calc(100% - 2 * var(--space-8));
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
 }
 
-.process-sequence__label,
-.process-sequence__caption {
-  font-family: var(--font-label);
-  font-variant-numeric: tabular-nums;
-  fill: var(--paper);
-  transition: fill 450ms ease-out;
+.process-sequence__measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
+/* Body text, on the grid and on the page: two cells to a line. */
+.process-sequence__word,
+.process-sequence__body {
+  font-family: var(--font-f471fiq, "Merriweather", serif);
+  font-size: 1.1875rem;
+  line-height: calc(var(--cell) * 2);
+}
+
+.process-sequence__word {
+  white-space: nowrap;
+}
+
+.process-sequence__probe {
+  display: inline-block;
+}
+
+/* The finished page, set as a journal article: a masthead, the headline,
+   a row of key figures between rules, then the body. Every block is a
+   whole number of cells tall, so the page stays on the grid. */
+.process-sequence__sheet {
+  box-sizing: border-box;
+  padding: calc(var(--cell) * 3);
+  color: var(--ink);
+}
+
+.process-sequence__masthead {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: calc(var(--cell) * 2);
+  box-shadow: inset 0 -2px var(--blue);
+}
+
+/* The publication's name is set in the kit's primary. */
+.process-sequence__masthead > :first-child {
+  color: var(--blue);
+}
+
+.process-sequence__kicker,
 .process-sequence__label {
-  font-size: 12px;
+  font-family: var(--font-label, ui-monospace, monospace);
+  font-size: 0.6875rem;
+  line-height: calc(var(--cell) * 2);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 
-.process-sequence__caption {
-  font-size: 11px;
-  opacity: 0.7;
+.process-sequence__headline {
+  margin: 0 0 calc(var(--cell) * 2);
+  font-family: var(--font-f471fiq, "Merriweather", serif);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: calc(var(--cell) * 3);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
-.process-sequence__estimate {
-  fill: var(--paper);
-  transition: fill 450ms ease-out;
+.process-sequence__stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--cell);
+  padding: var(--cell) 0;
+  margin: 0 0 calc(var(--cell) * 2);
+  /* A hairline above the figures, the primary's heavier rule below. */
+  box-shadow:
+    inset 0 1px oklch(from var(--ink) l c h / 18%),
+    inset 0 -3px var(--blue);
 }
 
-.process-sequence__interval,
-.process-sequence__axis,
-.process-sequence__zero {
-  stroke: var(--paper);
-  stroke-width: 1.5;
-  transition: stroke 450ms ease-out;
+.process-sequence__stat {
+  display: grid;
 }
 
-.process-sequence__zero {
+.process-sequence__value {
+  font-family: var(--font-f471fiq, "Merriweather", serif);
+  font-size: 1.625rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: calc(var(--cell) * 3);
+  color: var(--blue);
+  white-space: nowrap;
+}
+
+.process-sequence__body {
+  margin: 0;
+}
+
+/* On the sheet the body is only a place holder: the travelling words are
+   the text. */
+.process-sequence__paper .process-sequence__body {
+  visibility: hidden;
+}
+
+/* Each line of the page rises into view from its own baseline once the
+   sheet has opened, and drops away when it closes. */
+.process-sequence__rise {
+  display: block;
+  overflow: hidden;
+}
+
+.process-sequence__rise > span {
+  display: inline-block;
+  animation: process-sequence-rise-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1)
+    calc(var(--ship) + 0.5s + var(--n) * 0.07s) both;
+}
+
+.process-sequence__stage {
+  position: absolute;
+  inset: 0;
+}
+
+.process-sequence[data-held] * {
+  animation-play-state: paused !important;
+}
+
+/* The sheet: it opens out from the paragraph's own box to the page. */
+.process-sequence__paper {
+  position: absolute;
+  background: var(--paper);
+  animation: process-sequence-paper 1.1s cubic-bezier(0.65, 0, 0.25, 1)
+    var(--ship) both;
+}
+
+@keyframes process-sequence-paper {
+  from {
+    opacity: 0;
+    clip-path: var(--from);
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 1;
+    clip-path: inset(0);
+  }
+}
+
+/* A word: it sits where it was found, then moves to its place in the
+   paragraph. White on the blue; ink once it is highlighted or on paper. */
+.process-sequence__word {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: white;
+  isolation: isolate;
+  translate: var(--sx) var(--sy);
+  animation:
+    process-sequence-move 1.1s cubic-bezier(0.65, 0, 0.25, 1) var(--move) both,
+    process-sequence-ink 0.4s ease var(--ink) both;
+}
+
+.process-sequence__word[data-kind="cut"] {
+  animation: process-sequence-dim 0.25s ease var(--edit) both;
+}
+
+@keyframes process-sequence-move {
+  from {
+    translate: var(--sx) var(--sy);
+  }
+
+  to {
+    translate: var(--px) var(--py);
+  }
+}
+
+@keyframes process-sequence-ink {
+  from {
+    color: white;
+  }
+
+  to {
+    color: var(--ink);
+  }
+}
+
+@keyframes process-sequence-dim {
+  from {
+    color: white;
+  }
+
+  to {
+    color: oklch(100% 0 0 / 55%);
+  }
+}
+
+/* Each letter appears when its word arrives, shows random glyphs while it
+   scrambles (data-show, set by the script), then settles on its own. Its
+   own glyph keeps holding the space, so the word never changes width. */
+.process-sequence__glyphs {
+  display: inline-block;
+}
+
+.process-sequence__letter {
+  position: relative;
+  display: inline-block;
+  opacity: 0;
+  animation: process-sequence-show 0.01s linear var(--in) forwards;
+}
+
+/* Only a struck-out word leaves; the rest stay on the finished page. */
+.process-sequence__word[data-kind="cut"] .process-sequence__letter {
+  animation:
+    process-sequence-show 0.01s linear var(--in) forwards,
+    process-sequence-hide 0.01s linear var(--gone) forwards;
+}
+
+.process-sequence__letter[data-show] {
+  -webkit-text-fill-color: transparent;
+}
+
+.process-sequence__letter[data-show]::after {
+  position: absolute;
+  inset: 0;
+  -webkit-text-fill-color: currentColor;
+  text-align: center;
+  content: attr(data-show);
   opacity: 0.6;
-  stroke-dasharray: 3 4;
 }
 
-.process-sequence__pooled,
-.process-sequence__screen {
-  fill: var(--mint);
+@keyframes process-sequence-show {
+  to {
+    opacity: 1;
+  }
 }
 
-/* The page and its text. */
-.process-sequence__page {
-  fill: var(--paper);
+@keyframes process-sequence-hide {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
 }
 
-.process-sequence__rule {
-  fill: oklch(from var(--ink) l c h / 22%);
+/* The page's own lines rise into view from their baseline. */
+@keyframes process-sequence-rise-in {
+  from {
+    transform: translateY(100%);
+  }
+
+  to {
+    transform: none;
+  }
 }
 
-.process-sequence__rule--accent {
-  fill: var(--blue);
+/* Struck out: a line is drawn through the word, then it leaves. */
+.process-sequence__slash {
+  position: absolute;
+  top: 50%;
+  right: -3px;
+  left: -3px;
+  height: 2px;
+  background: var(--cut);
+  transform: scaleX(0);
+  transform-origin: left center;
+  animation:
+    process-sequence-slash 0.24s ease-out var(--edit) forwards,
+    process-sequence-slash-out 0.24s ease-in calc(var(--edit) + 0.6s) forwards;
 }
 
-/* On the page, the plot is printed: ink and primary on paper. */
-[data-step="export"] .process-sequence__label,
-[data-step="export"] .process-sequence__caption {
-  fill: var(--ink);
+@keyframes process-sequence-slash {
+  to {
+    transform: scaleX(1);
+  }
 }
 
-[data-step="export"] .process-sequence__estimate {
-  fill: var(--blue);
+@keyframes process-sequence-slash-out {
+  from {
+    transform: scaleX(1);
+    transform-origin: right center;
+  }
+
+  to {
+    transform: scaleX(0);
+    transform-origin: right center;
+  }
 }
 
-[data-step="export"] .process-sequence__interval {
-  stroke: var(--blue);
+/* Highlighted: mint wipes in behind the word, left to right, and stays. */
+.process-sequence__mark {
+  position: absolute;
+  inset: 4px -4px;
+  z-index: -1;
+  background: var(--mark);
+  clip-path: inset(0 100% 0 0);
+  animation: process-sequence-mark 0.3s ease-out var(--edit) forwards;
 }
 
-[data-step="export"] .process-sequence__axis,
-[data-step="export"] .process-sequence__zero {
+@keyframes process-sequence-mark {
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* The scan: one line passes down the paragraph. */
+.process-sequence__scan {
+  position: absolute;
+  pointer-events: none;
+}
+
+.process-sequence__scan::before {
+  position: absolute;
+  top: 0;
+  right: calc(var(--cell) * -1);
+  left: calc(var(--cell) * -1);
+  height: 2px;
+  content: "";
+  background: var(--mark);
+  opacity: 0;
+  animation: process-sequence-scan 1.4s cubic-bezier(0.45, 0, 0.55, 1)
+    var(--scan) both;
+}
+
+@keyframes process-sequence-scan {
+  from {
+    opacity: 0;
+    translate: 0 0;
+  }
+
+  8%,
+  92% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    translate: 0 var(--h);
+  }
+}
+
+/* The check: a mint disc, then the tick is drawn on it. */
+.process-sequence__check {
+  position: absolute;
+  width: calc(var(--cell) * 2);
+  height: calc(var(--cell) * 2);
+  overflow: visible;
+  transform: scale(0);
+  animation: process-sequence-pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2)
+    var(--check) forwards;
+}
+
+.process-sequence__check circle {
+  fill: var(--mark);
+}
+
+.process-sequence__check path {
+  fill: none;
   stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: process-sequence-tick 0.35s ease-out calc(var(--check) + 0.2s)
+    forwards;
+}
+
+@keyframes process-sequence-pop {
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes process-sequence-tick {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* The assistant, at work: a pulse while it thinks and one line saying what
+   it is doing now. Each line rises in, holds for its beat, and leaves
+   upward; the last stays, and the pulse settles once the page is ready. */
+.process-sequence__status {
+  position: absolute;
+  bottom: var(--cell);
+  left: calc(var(--cell) * 2);
+  display: flex;
+  gap: var(--cell);
+  align-items: center;
+  height: calc(var(--cell) * 2);
+  font-family: var(--font-label, ui-monospace, monospace);
+  font-size: 0.75rem;
+  color: white;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.process-sequence__thinking {
+  display: flex;
+  gap: 4px;
+}
+
+.process-sequence__thinking > span {
+  width: 6px;
+  height: 6px;
+  background: var(--mark);
+  border-radius: 50%;
+  animation:
+    process-sequence-think 1.2s ease-in-out infinite,
+    process-sequence-settle 0.3s ease-out var(--done) forwards;
+}
+
+.process-sequence__thinking > span:nth-child(2) {
+  animation-delay: 0.15s, var(--done);
+}
+
+.process-sequence__thinking > span:nth-child(3) {
+  animation-delay: 0.3s, var(--done);
+}
+
+@keyframes process-sequence-think {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(2px);
+  }
+
+  40% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes process-sequence-settle {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.process-sequence__says {
+  position: relative;
+  display: block;
+  width: calc(var(--cell) * 30);
+  height: calc(var(--cell) * 2);
+  overflow: hidden;
+  line-height: calc(var(--cell) * 2);
+  white-space: nowrap;
+}
+
+.process-sequence__says > span {
+  position: absolute;
+  inset: 0;
+  transform: translateY(100%);
+  animation: process-sequence-say var(--len) linear var(--from) both;
+}
+
+.process-sequence__says > span:last-child {
+  animation: process-sequence-say-last var(--len) linear var(--from) both;
+}
+
+@keyframes process-sequence-say {
+  from {
+    transform: translateY(100%);
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  8%,
+  92% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0);
+  }
+
+  to {
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes process-sequence-say-last {
+  from {
+    transform: translateY(100%);
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  8%,
+  to {
+    transform: none;
+  }
 }

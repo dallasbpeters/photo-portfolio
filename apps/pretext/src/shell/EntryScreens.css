@@ -49,29 +49,32 @@
   flex-basis: 100%;
 }
 
-/* Wide screens: two equal halves. The process on the left; the brand and the
-   form on the right, on paper from edge to edge. */
-@media (width >= 60rem) {
+/* Tablet and wider: the form takes a little over a third, on paper; the
+   animation takes the rest, inset from the edges with rounded corners. The
+   third never gets narrower than the form needs. */
+@media (width >= 48rem) {
   .entry-screen {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(24rem, 38%) minmax(0, 1fr);
     gap: 0;
     align-content: stretch;
     align-items: stretch;
     height: 100svh;
     min-height: 0;
     padding: 0;
+    /* The page's paper, under the form and around the animation. */
+    background: oklch(99.4% 0.003 85);
   }
 
-  /* The left half is the animation's alone, edge to edge; it brings its
-     own ground (the kit's blue, ruled as blueprint paper). */
   .entry-screen__art {
     justify-self: stretch;
-    height: 100svh;
+    height: calc(100svh - 2 * var(--space-6));
+    margin: var(--space-6) var(--space-6) var(--space-6) 0;
     overflow: hidden;
+    border-radius: 1rem;
   }
 
-  /* Paper-coloured, whatever the theme. Inside it the light theme's tokens apply, as in the top bar,
-     so the form reads on white in dark mode too. */
+  /* Paper-coloured, whatever the theme. Inside it the light theme's tokens
+     apply, as in the top bar, so the form reads on white in dark mode too. */
   .entry-screen__panel {
     --color-background: var(--kit-background);
     --color-surface: var(--kit-surface);
@@ -90,11 +93,9 @@
     justify-self: stretch;
     width: auto;
     height: 100svh;
-    padding: 3rem;
+    padding: 2.5rem;
+    overflow-y: auto;
     color-scheme: light;
-    /* The page's paper, so the form sits on the same stock. */
-    background: oklch(99.4% 0.003 85);
-    border-left: 1px solid var(--kit-border);
   }
 
   .entry-screen__panel > * {

@@ -1,324 +1,528 @@
-import { motion, useReducedMotion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useReducedMotion } from "motion/react";
 import {
-  AXIS_Y,
-  FIGURE,
-  foundAt,
-  noise,
-  PAGE,
-  PAGE_LINES,
-  PLOT,
-  PLOT_MIDDLE,
-  POOLED,
-  rowY,
-  STEP,
-  STUDIES,
-  type Study,
-  toX,
-  VIEW,
-} from "./forestPlan";
+  type CSSProperties,
+  type RefObject,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import "./ProcessSequence.css";
+import { SCRAMBLE, useScramble } from "./processScramble";
 
-/**
- * What Pretext does, as a forest plot drawn on blueprint paper. Studies
- * are found one by one, in uneven bursts; their intervals are drawn as
- * they are checked; a screen passes and sets aside the studies that don't
- * qualify; the pooled result lands as a diamond. Then a page comes up
- * under the plot and the plot settles onto it as a figure, with its
- * caption and the text round it: the finished document.
- *
- * The parts move only by transform and opacity; colours are set by the
- * step in CSS. The loop pauses while the tab is hidden; with reduced
- * motion the finished page shows, still.
- */
-
-export const PROCESS_STEPS = [
-  "Collect the studies",
-  "Check each one",
-  "Screen the evidence",
-  "Export the document",
-] as const;
-
-/** How long each step holds, then the clear before the next loop. */
-const STEP_MS = [2800, 1800, 2600, 5200, 700] as const;
-/** One easing for everything that settles: fast, then slowing into place. */
-const SETTLE = [0.22, 1, 0.36, 1] as const;
-const QUICK = 0.35;
-const BASE = 0.6;
-const SLOW = 0.9;
-/** How long finding the studies takes, all told. */
-const FIND = 2.1;
-/** How long the screen takes to pass down the plot. */
-const SWEEP = 1.3;
-/** When the diamond lands, once the screen has passed. */
-const POOL_AT = SWEEP + 0.2;
-const STEP_NAMES = ["collect", "check", "screen", "export", "clear"] as const;
-
-/** Snap to the end state, or ease there after `delay` seconds. */
-const timing = (instant: boolean, delay = 0, duration = BASE) =>
-  instant ? { duration: 0 } : { delay, duration, ease: SETTLE };
-
-interface RowProps {
-  i: number;
-  instant: boolean;
-  step: number;
-  study: Study;
-}
-
-function StudyRow({ i, instant, step, study }: RowProps) {
-  const y = rowY(i);
-  const x = toX(study.effect);
-  const found = step < STEP.clear;
-  const drawn = step >= STEP.check && step < STEP.clear;
-  const out = study.excluded && step >= STEP.screen && step < STEP.clear;
-  let rowDelay = 0;
-  if (step === STEP.collect) {
-    rowDelay = foundAt(i, FIND);
-  } else if (step === STEP.screen) {
-    // As the screen passes its row.
-    rowDelay = ((y - PLOT.top) / (AXIS_Y - PLOT.top)) * SWEEP;
-  }
-  return (
-    <motion.g
-      animate={{ opacity: out ? 0.22 : 1 }}
-      className={out ? "process-sequence__row is-out" : "process-sequence__row"}
-      initial={false}
-      transition={timing(instant, rowDelay, QUICK)}
-    >
-      <motion.text
-        animate={{ opacity: found ? 1 : 0 }}
-        className="process-sequence__label"
-        initial={false}
-        transition={timing(instant, rowDelay, 0.1)}
-        x={PLOT.labelX}
-        y={y + 4}
-      >
-        {study.label}
-      </motion.text>
-      <motion.line
-        animate={{ scaleX: drawn ? 1 : 0 }}
-        className="process-sequence__interval"
-        initial={false}
-        style={{ originX: 0.5, transformBox: "fill-box" }}
-        transition={timing(
-          instant,
-          step === STEP.check ? noise(i * 1.7) * 0.8 : 0
-        )}
-        x1={toX(study.effect - study.half)}
-        x2={toX(study.effect + study.half)}
-        y1={y}
-        y2={y}
-      />
-      <motion.rect
-        animate={{ opacity: found ? 1 : 0 }}
-        className="process-sequence__estimate"
-        height={study.size}
-        initial={false}
-        transition={timing(instant, rowDelay, 0.08)}
-        width={study.size}
-        x={x - study.size / 2}
-        y={y - study.size / 2}
-      />
-    </motion.g>
-  );
-}
-
-/** The axis, the line of no effect, and what each side favours. */
-function Frame() {
-  const zero = toX(0);
-  return (
-    <g>
-      <line
-        className="process-sequence__zero"
-        x1={zero}
-        x2={zero}
-        y1={PLOT.top - 6}
-        y2={AXIS_Y}
-      />
-      <line
-        className="process-sequence__axis"
-        x1={PLOT.left}
-        x2={PLOT.right}
-        y1={AXIS_Y}
-        y2={AXIS_Y}
-      />
-      <text className="process-sequence__caption" x={PLOT.left} y={AXIS_Y + 18}>
-        favours early
-      </text>
-      <text
-        className="process-sequence__caption"
-        textAnchor="end"
-        x={PLOT.right}
-        y={AXIS_Y + 18}
-      >
-        favours late
-      </text>
-    </g>
-  );
-}
-
-function Diamond({ instant, step }: { instant: boolean; step: number }) {
-  const pooled = step >= STEP.screen && step < STEP.clear;
-  const left = toX(POOLED.effect - POOLED.half);
-  const right = toX(POOLED.effect + POOLED.half);
-  const middle = toX(POOLED.effect);
-  const { y } = POOLED;
-  return (
-    <motion.path
-      animate={{ opacity: pooled ? 1 : 0, scaleY: pooled ? 1 : 0 }}
-      className="process-sequence__pooled"
-      d={`M${left},${y} L${middle},${y - 9} L${right},${y} L${middle},${y + 9}Z`}
-      initial={false}
-      style={{ originY: 0.5, transformBox: "fill-box" }}
-      transition={timing(instant, step === STEP.screen ? POOL_AT : 0)}
-    />
-  );
-}
-
-/** The screen passing down the plot. */
-function Screen({ step }: { step: number }) {
-  const sweeping = step === STEP.screen;
-  return (
-    <motion.rect
-      animate={
-        sweeping
-          ? { opacity: [0, 1, 1, 0], y: [PLOT.top - 10, AXIS_Y] }
-          : { opacity: 0, y: PLOT.top - 10 }
-      }
-      className="process-sequence__screen"
-      height={2}
-      initial={false}
-      transition={{ duration: sweeping ? SWEEP : 0, ease: "easeInOut" }}
-      width={PLOT.right - PLOT.labelX + 12}
-      x={PLOT.labelX - 6}
-    />
-  );
-}
-
-/** The page the plot settles onto, and its text round the figure. */
-function Page({ instant, step }: { instant: boolean; step: number }) {
-  const shown = step === STEP.export;
-  return (
-    <>
-      <motion.rect
-        animate={{ opacity: shown ? 1 : 0, y: shown ? 0 : 24 }}
-        className="process-sequence__page"
-        height={PAGE.height}
-        initial={false}
-        transition={timing(instant, 0, SLOW)}
-        width={PAGE.width}
-        x={PAGE.x}
-        y={PAGE.y}
-      />
-      {PAGE_LINES.map((line, k) => (
-        <motion.rect
-          animate={{ opacity: shown ? 1 : 0, scaleX: shown ? 1 : 0 }}
-          className={
-            line.accent
-              ? "process-sequence__rule process-sequence__rule--accent"
-              : "process-sequence__rule"
-          }
-          height={line.accent ? 6 : 4}
-          initial={false}
-          key={`${line.x}-${line.y}`}
-          style={{ originX: 0, transformBox: "fill-box" }}
-          transition={timing(instant, shown ? 0.7 + k * 0.07 : 0, BASE)}
-          width={line.width}
-          x={line.x}
-          y={line.y}
-        />
-      ))}
-    </>
-  );
-}
-
-/** Steps on, one at a time, but not while the tab is hidden. */
-const useLoop = (held: number | null) => {
-  const [playing, setPlaying] = useState(0);
-  const [visible, setVisible] = useState(
-    () => typeof document === "undefined" || !document.hidden
-  );
-  useEffect(() => {
-    const onChange = () => setVisible(!document.hidden);
-    document.addEventListener("visibilitychange", onChange);
-    return () => document.removeEventListener("visibilitychange", onChange);
-  }, []);
-  useEffect(() => {
-    if (held !== null || !visible) {
-      return;
-    }
-    const timer = window.setTimeout(
-      () => setPlaying((s) => (s + 1) % STEP_MS.length),
-      STEP_MS[playing] ?? STEP_MS[0]
-    );
-    return () => window.clearTimeout(timer);
-  }, [held, playing, visible]);
-  return held ?? playing;
-};
+/** The four beats of the story, for the gallery and the caption. */
+export const PROCESS_STEPS = ["Collect", "Edit", "Assemble", "Ship"];
 
 export interface ProcessSequenceProps {
   className?: string;
-  /** Hold on one step (0–3) instead of playing the loop. */
+  /** Hold on one beat (0–3) instead of playing. */
   step?: number;
 }
 
-export function ProcessSequence({
-  className,
-  step: heldStep,
-}: ProcessSequenceProps) {
-  const reduced = useReducedMotion() ?? false;
-  const step = useLoop(heldStep ?? (reduced ? STEP.export : null));
-  const instant = reduced || heldStep !== undefined;
-  const onPage = step === STEP.export;
-  const cleared = step === STEP.clear;
-  // The plot shrinks about its middle onto the figure's place on the page.
-  const figure = onPage
-    ? {
-        opacity: 1,
-        scale: FIGURE.scale,
-        x: FIGURE.x - PLOT_MIDDLE.x,
-        y: FIGURE.y - PLOT_MIDDLE.y,
+/** One cell of the blueprint grid, in px. A line of body text is two. */
+const CELL = 14;
+const LINE = CELL * 2;
+/** The widest the page gets, in cells. */
+const PAGE_CELLS = 40;
+
+type Kind = "cut" | "keep" | "mark";
+
+interface Source {
+  kind: Kind;
+  text: string;
+}
+
+/** The body paragraph, in reading order. A trailing * marks a highlight. */
+const PARAGRAPH: Source[] = (
+  "Import your search, screen* every record and read the full text in one " +
+  "place. Pretext drafts* each section with you, and every sentence links* " +
+  "back to the paper it came from."
+)
+  .split(" ")
+  .map((w) =>
+    w.endsWith("*")
+      ? { kind: "mark", text: w.slice(0, -1) }
+      : { kind: "keep", text: w }
+  );
+
+/** Words that are collected, then struck out. */
+const CUTS: Source[] = [
+  "maybe",
+  "roughly",
+  "obviously",
+  "very",
+  "some",
+  "basically",
+].map((text) => ({ kind: "cut", text }));
+
+const SOURCES = [...PARAGRAPH, ...CUTS];
+const MARKS = PARAGRAPH.flatMap((w, i) => (w.kind === "mark" ? [i] : []));
+const CUT_AT = CUTS.map((_, i) => PARAGRAPH.length + i);
+
+/** The edits, in order: cuts and highlights, interleaved. */
+const EDITS = [
+  CUT_AT[0],
+  MARKS[0],
+  CUT_AT[1],
+  CUT_AT[2],
+  MARKS[1],
+  CUT_AT[3],
+  CUT_AT[4],
+  MARKS[2],
+  CUT_AT[5],
+];
+
+/** The page around the paragraph: its masthead, headline and figures. */
+const STATS = [
+  ["6", "Stages"],
+  ["1,284", "Screened"],
+  ["62", "Included"],
+  ["100%", "Cited"],
+];
+
+/** Today, as the page's dateline: the article is written the day you sign in. */
+const TODAY = new Date().toLocaleDateString("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+/**
+ * What the assistant says it is doing, beat by beat, on the grid's bottom
+ * edge: [from, to, words]. The last line stays.
+ */
+const STATUS: [number, number, string][] = [
+  [0.3, 7.4, "Reading 39 sources"],
+  [7.4, 11.6, "Cutting hedges, flagging claims"],
+  [11.6, 14.0, "Assembling the paragraph"],
+  [14.0, 16.6, "Checking each claim against its paper"],
+  [16.6, 23.4, "Ready · every sentence cited"],
+];
+
+/** The timeline, in seconds. It plays once and ends on the page. */
+const T = {
+  check: 16.0,
+  edit: 7.6,
+  editEach: 0.4,
+  in: 0.5,
+  inEach: 0.16,
+  letter: 0.03,
+  move: 11.8,
+  moveEach: 0.03,
+  scan: 14.2,
+  ship: 16.8,
+};
+
+/** Where each held step freezes the timeline. */
+const HOLD = [7.2, 11.6, 15.0, 22.0];
+
+/** A repeatable 0–1 value for a seed. */
+const noise = (n: number) => {
+  const x = Math.sin(n * 127.1 + 311.7) * 43_758.5453;
+  return x - Math.floor(x);
+};
+
+const s = (n: number) => `${n.toFixed(3)}s`;
+const px = (n: number) => `${Math.round(n)}px`;
+const vars = (v: Record<string, string | number>) => v as CSSProperties;
+
+interface Metrics {
+  pageHeight: number;
+  pageWidth: number;
+  /** The paragraph's box inside the page. */
+  para: { h: number; w: number; x: number; y: number };
+  /** Each paragraph word's place inside the page. */
+  places: { x: number; y: number }[];
+  /** Each source word's width. */
+  widths: number[];
+}
+
+interface Box {
+  h: number;
+  w: number;
+  x: number;
+  y: number;
+}
+
+const overlaps = (a: Box, b: Box) =>
+  a.x < b.x + b.w + CELL &&
+  b.x < a.x + a.w + CELL &&
+  a.y < b.y + b.h &&
+  b.y < a.y + a.h;
+
+/** Scatter the words over the figure on whole cells, without overlap. */
+const scatter = (
+  widths: number[],
+  width: number,
+  height: number,
+  seed: number
+) => {
+  const placed: Box[] = [];
+  const cols = Math.floor(width / CELL);
+  const rows = Math.floor(height / LINE);
+  return widths.map((w, i) => {
+    const span = Math.ceil(w / CELL) + 1;
+    let box: Box = { h: LINE, w: span * CELL, x: 0, y: 0 };
+    for (let tries = 0; tries < 300; tries += 1) {
+      const col =
+        2 + Math.floor(noise(seed + i * 31 + tries * 7) * (cols - span - 4));
+      const row =
+        1 + Math.floor(noise(seed + i * 17 + tries * 13 + 5) * (rows - 4));
+      box = { h: LINE, w: span * CELL, x: col * CELL, y: row * LINE };
+      if (!placed.some((p) => overlaps(p, box))) {
+        break;
       }
-    : { opacity: cleared ? 0 : 1, scale: 1, x: 0, y: 0 };
+    }
+    placed.push(box);
+    return { x: box.x + CELL / 2, y: box.y };
+  });
+};
+
+const useSize = (ref: RefObject<HTMLElement | null>) => {
+  const [size, setSize] = useState({ height: 0, width: 0 });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) {
+      return;
+    }
+    const observer = new ResizeObserver(([entry]) => {
+      const { height, width } = entry.contentRect;
+      setSize({ height: Math.round(height), width: Math.round(width) });
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref]);
+  return size;
+};
+
+/** A line of the page that rises into view once the sheet has formed. */
+function Rise({
+  as: Tag = "span",
+  children,
+  className,
+  n,
+}: {
+  as?: "h3" | "p" | "span";
+  children: React.ReactNode;
+  className: string;
+  n: number;
+}) {
+  return (
+    <Tag className={`${className} process-sequence__rise`}>
+      <span style={vars({ "--n": n })}>{children}</span>
+    </Tag>
+  );
+}
+
+/**
+ * The finished page. The same markup is laid out twice: hidden, to measure
+ * where each word belongs, and on the sheet, where the body's own words are
+ * kept invisible so the travelling words land exactly on them.
+ */
+function Sheet({ width }: { width: number }) {
+  return (
+    <div className="process-sequence__sheet" style={{ width: px(width) }}>
+      <div className="process-sequence__masthead">
+        <Rise className="process-sequence__kicker" n={0}>
+          Your workspace
+        </Rise>
+        <Rise className="process-sequence__kicker" n={1}>
+          {TODAY}
+        </Rise>
+      </div>
+      <Rise as="h3" className="process-sequence__headline" n={2}>
+        From search results to a manuscript you can trace
+      </Rise>
+      <dl className="process-sequence__stats">
+        {STATS.map(([value, label], i) => (
+          <div className="process-sequence__stat" key={label}>
+            <Rise className="process-sequence__value" n={3 + i}>
+              {value}
+            </Rise>
+            <Rise className="process-sequence__label" n={4 + i}>
+              {label}
+            </Rise>
+          </div>
+        ))}
+      </dl>
+      <p className="process-sequence__body" data-para>
+        {PARAGRAPH.map((w, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: words repeat; their place is who they are.
+          <span key={i}>
+            <span className="process-sequence__probe" data-i={i}>
+              {w.text}
+            </span>{" "}
+          </span>
+        ))}
+      </p>
+    </div>
+  );
+}
+
+/**
+ * The sign-in animation. Words are collected onto a blueprint grid, each
+ * rising letter by letter into view. Some are struck out and some
+ * highlighted. The rest come together as a paragraph, which is scanned and
+ * checked, and then a page forms around it: collect, edit, assemble, ship.
+ */
+export function ProcessSequence({ className, step }: ProcessSequenceProps) {
+  const figure = useRef<HTMLElement>(null);
+  const measure = useRef<HTMLDivElement>(null);
+  const size = useSize(figure);
+  const reduced = useReducedMotion();
+  const held = step !== undefined || reduced === true;
+  const at = held ? HOLD[Math.min(step ?? 3, 3)] : 0;
+  const [metrics, setMetrics] = useState<Metrics | null>(null);
+
+  const pageWidth =
+    Math.max(24, Math.min(PAGE_CELLS, Math.floor(size.width / CELL) - 4)) *
+    CELL;
+
+  // Measure the page in its own fonts, once they have loaded.
+  useLayoutEffect(() => {
+    const root = measure.current;
+    if (!root || size.width === 0) {
+      return;
+    }
+    let live = true;
+    const read = () => {
+      const sheet = root.querySelector<HTMLElement>(".process-sequence__sheet");
+      const para = root.querySelector<HTMLElement>("[data-para]");
+      if (!(live && sheet && para)) {
+        return;
+      }
+      const origin = sheet.getBoundingClientRect();
+      const words = [...root.querySelectorAll<HTMLElement>("[data-i]")];
+      const box = para.getBoundingClientRect();
+      setMetrics({
+        pageHeight: Math.ceil(sheet.offsetHeight / CELL) * CELL,
+        pageWidth,
+        para: {
+          h: box.height,
+          w: box.width,
+          x: box.left - origin.left,
+          y: box.top - origin.top,
+        },
+        places: words.slice(0, PARAGRAPH.length).map((w) => {
+          const r = w.getBoundingClientRect();
+          return { x: r.left - origin.left, y: r.top - origin.top };
+        }),
+        widths: words.map((w) => w.offsetWidth),
+      });
+    };
+    read();
+    // A word measured in the fallback font is narrower than the real one, so
+    // the paragraph would overlap. Load each face the page uses, then measure
+    // again; and again whenever any font finishes loading later.
+    const { fonts } = document;
+    const faces = [
+      ...root.querySelectorAll<HTMLElement>(
+        ".process-sequence__body, .process-sequence__headline, .process-sequence__value, .process-sequence__kicker"
+      ),
+    ].map((el) => {
+      const style = getComputedStyle(el);
+      return `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    });
+    Promise.all(faces.map((face) => fonts?.load(face)))
+      .catch(() => undefined)
+      .then(read);
+    fonts?.addEventListener("loadingdone", read);
+    // Anything else that moves the measured page — its stylesheet arriving
+    // after the script, a late font swap — changes the size of the sheet or
+    // of a word, so watch those too and measure again.
+    const watcher = new ResizeObserver(() => read());
+    for (const el of root.querySelectorAll(
+      ".process-sequence__sheet, [data-i]"
+    )) {
+      watcher.observe(el);
+    }
+    return () => {
+      live = false;
+      fonts?.removeEventListener("loadingdone", read);
+      watcher.disconnect();
+    };
+  }, [pageWidth, size.width]);
+
+  const layout = useMemo(() => {
+    if (!metrics || size.width === 0) {
+      return null;
+    }
+    const cols = Math.floor(size.width / CELL);
+    const rows = Math.floor(size.height / CELL);
+    const pageCols = metrics.pageWidth / CELL;
+    const pageRows = metrics.pageHeight / CELL;
+    const page = {
+      x: Math.floor((cols - pageCols) / 2) * CELL,
+      y: Math.max(1, Math.floor((rows - pageRows) / 2)) * CELL,
+    };
+    const spots = scatter(metrics.widths, size.width, size.height, 0);
+    return { page, spots };
+  }, [metrics, size]);
+
+  // The order the words arrive in, shuffled.
+  const arrival = useMemo(() => {
+    const order = SOURCES.map((_, i) => i);
+    order.sort((a, b) => noise(7 + a) - noise(7 + b));
+    const when: number[] = [];
+    for (const [k, i] of order.entries()) {
+      when[i] = T.in + k * T.inEach;
+    }
+    return when;
+  }, []);
+
+  // A held step shows that moment: every delay is moved back by it.
+  const time = (n: number) => s(n - at);
+
+  const stage = useRef<HTMLDivElement>(null);
+  useScramble(stage, held ? at : null, Boolean(layout && metrics));
+
+  const renderWord = (w: Source, i: number) => {
+    if (!(layout && metrics)) {
+      return null;
+    }
+    const edit = T.edit + Math.max(0, EDITS.indexOf(i)) * T.editEach;
+    const spot = layout.spots[i];
+    const place = metrics.places[i] ?? { x: 0, y: 0 };
+    // Only a struck-out word leaves; the rest stay on the page.
+    const out = w.kind === "cut" ? edit + 0.55 : null;
+    return (
+      <span
+        className="process-sequence__word"
+        data-kind={w.kind}
+        // biome-ignore lint/suspicious/noArrayIndexKey: words repeat; their place is who they are.
+        key={i}
+        style={vars({
+          "--edit": time(edit),
+          "--ink": time(w.kind === "mark" ? edit + 0.15 : T.ship + 0.2),
+          "--move": time(T.move + i * T.moveEach),
+          "--px": px(place.x + layout.page.x),
+          "--py": px(place.y + layout.page.y),
+          "--sx": px(spot.x),
+          "--sy": px(spot.y),
+        })}
+      >
+        {w.kind === "mark" ? <span className="process-sequence__mark" /> : null}
+        <span className="process-sequence__glyphs">
+          {[...w.text].map((ch, j) => (
+            <span
+              className="process-sequence__letter"
+              data-in={arrival[i]}
+              data-out={out ?? undefined}
+              data-settle={arrival[i] + SCRAMBLE.lead + j * SCRAMBLE.each}
+              // biome-ignore lint/suspicious/noArrayIndexKey: letters repeat; their place is who they are.
+              key={j}
+              style={vars({
+                "--in": time(arrival[i]),
+                ...(out === null ? {} : { "--gone": time(out + SCRAMBLE.out) }),
+              })}
+            >
+              {ch}
+            </span>
+          ))}
+        </span>
+        {w.kind === "cut" ? <span className="process-sequence__slash" /> : null}
+      </span>
+    );
+  };
+
+  const para = metrics?.para;
+  const below = metrics && para ? metrics.pageHeight - para.y - para.h : 0;
 
   return (
     <figure
-      className={
-        className ? `process-sequence ${className}` : "process-sequence"
-      }
-      data-step={STEP_NAMES[step]}
+      className={["process-sequence", className].filter(Boolean).join(" ")}
+      data-held={held ? "" : undefined}
+      ref={figure}
+      style={vars({ "--cell": `${CELL}px` })}
     >
-      <svg
-        aria-label={`How Pretext works: ${PROCESS_STEPS.join(", ").toLowerCase()}.`}
-        className="process-sequence__art"
-        role="img"
-        viewBox={`0 0 ${VIEW.width} ${VIEW.height}`}
-      >
-        <Page instant={instant} step={step} />
-        <motion.g
-          animate={figure}
-          initial={false}
-          style={{ originX: 0.5, originY: 0.5, transformBox: "fill-box" }}
-          transition={
-            cleared
-              ? timing(instant, 0, QUICK)
-              : timing(instant, onPage ? 0.15 : 0, SLOW)
-          }
-        >
-          <Frame />
-          {STUDIES.map((study, i) => (
-            <StudyRow
-              i={i}
-              instant={instant}
-              key={study.label}
-              step={step}
-              study={study}
-            />
-          ))}
-          <Diamond instant={instant} step={step} />
-          {instant ? null : <Screen step={step} />}
-        </motion.g>
-      </svg>
+      <figcaption className="process-sequence__caption">
+        Words are collected, edited, assembled into a paragraph, checked, and
+        shipped as a finished page.
+      </figcaption>
+
+      <div aria-hidden className="process-sequence__measure" ref={measure}>
+        <Sheet width={pageWidth} />
+        {CUTS.map((w, i) => (
+          <span
+            className="process-sequence__probe"
+            data-i={PARAGRAPH.length + i}
+            key={w.text}
+          >
+            {w.text}
+          </span>
+        ))}
+      </div>
+
+      {layout && metrics && para ? (
+        <div aria-hidden className="process-sequence__stage" ref={stage}>
+          <div
+            className="process-sequence__paper"
+            style={vars({
+              "--from": `inset(${px(para.y)} ${px(para.x)} ${px(below)} ${px(
+                para.x
+              )})`,
+              "--ship": time(T.ship),
+              height: px(metrics.pageHeight),
+              left: px(layout.page.x),
+              top: px(layout.page.y),
+              width: px(metrics.pageWidth),
+            })}
+          >
+            <Sheet width={metrics.pageWidth} />
+          </div>
+          <div
+            className="process-sequence__scan"
+            style={vars({
+              "--h": px(para.h),
+              "--scan": time(T.scan),
+              height: px(para.h),
+              left: px(layout.page.x + para.x),
+              top: px(layout.page.y + para.y),
+              width: px(para.w),
+            })}
+          />
+          {SOURCES.map(renderWord)}
+          <svg
+            aria-hidden
+            className="process-sequence__check"
+            style={vars({
+              "--check": time(T.check),
+              left: px(layout.page.x + metrics.pageWidth - CELL * 2.5),
+              top: px(layout.page.y + para.y),
+            })}
+            viewBox="0 0 28 28"
+          >
+            <circle cx="14" cy="14" r="13" />
+            <path d="M8 14.5l4 4 8-9" pathLength={1} />
+          </svg>
+          <div
+            className="process-sequence__status"
+            style={vars({
+              "--done": time(STATUS.at(-1)?.[0] ?? T.ship),
+            })}
+          >
+            <span className="process-sequence__thinking">
+              <span />
+              <span />
+              <span />
+            </span>
+            <span className="process-sequence__says">
+              {STATUS.map(([from, to, words]) => (
+                <span
+                  key={words}
+                  style={vars({
+                    "--from": time(from),
+                    "--len": s(to - from),
+                  })}
+                >
+                  {words}
+                </span>
+              ))}
+            </span>
+          </div>
+        </div>
+      ) : null}
     </figure>
   );
 }

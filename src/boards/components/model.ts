@@ -287,11 +287,13 @@ export const innerId = (instanceId: string, lid: string) =>
  */
 export const expandInstance = (
   item: BoardItem,
-  component: BrandComponent
+  component: BrandComponent,
+  /** Text sizes measured on the page, by inner id (InstanceView). */
+  measured?: Readonly<Record<string, TextSize>>
 ): BoardItem[] => {
   const instance = instanceOf(item);
   if (component.layers.some((l) => bag(l.config)?.stack)) {
-    return laidOutInstance(item, component);
+    return laidOutInstance(item, component, measured);
   }
   const { k, sx, sy } = scaleOf(item, component);
   return resolvedLayers(component, instance?.props ?? {}).map((layer) => ({
@@ -326,9 +328,42 @@ export const expandInstance = (
  * where its text wraps and how its items sit, as resizing the stack does in
  * the frame editor; the type and the padding keep their size.
  */
+/** A text's box as measured from its words. */
+export interface TextSize {
+  height: number;
+  width: number;
+}
+
+/**
+ * The outer stack fills the copy, whatever its content: its fill, border and
+ * shadow are the copy's edges, as the component's own wrapper.
+ */
+const fillsCopy = (
+  config: Record<string, unknown> | null,
+  isOuter: boolean
+): Record<string, unknown> | null => {
+  const stack = bag(config?.stack);
+  return isOuter && config && stack
+    ? { ...config, stack: { ...stack, sizeH: "fixed", sizeW: "fixed" } }
+    : config;
+};
+
+/** A text's measured size, where the page has measured it. */
+const measuredSize = (
+  layer: ComponentLayer,
+  size: TextSize | undefined
+): Partial<TextSize> => {
+  if (!size) {
+    return {};
+  }
+  const hugs = bag(layer.config)?.autosize === "both";
+  return hugs ? size : { height: size.height };
+};
+
 const laidOutInstance = (
   item: BoardItem,
-  component: BrandComponent
+  component: BrandComponent,
+  measured?: Readonly<Record<string, TextSize>>
 ): BoardItem[] => {
   const instance = instanceOf(item);
   const idOf = (lid: string) => innerId(item.id, lid);
@@ -338,8 +373,11 @@ const laidOutInstance = (
     .filter((l) => bag(l.config)?.stack)
     .sort((a, b) => area(b) - area(a));
   const drawn: BoardItem[] = layers.map((layer) => {
-    const config = scaledConfig(layer.config, 1, instance?.opacity);
     const isOuter = layer.lid === outer?.lid;
+    const config = fillsCopy(
+      scaledConfig(layer.config, 1, instance?.opacity),
+      isOuter
+    );
     return {
       body: layer.body,
       config: config
@@ -366,6 +404,8 @@ const laidOutInstance = (
       x: item.x + layer.x,
       y: item.y + layer.y,
       z: item.z,
+      ...(isOuter ? { height: item.height } : {}),
+      ...measuredSize(layer, measured?.[idOf(layer.lid)]),
     };
   });
   return layoutStacks(healStacks(drawn));

@@ -19,7 +19,7 @@ export function Dashboard() {
 
 /**
  * The process animation, loaded only where it is shown: the split sign-in
- * page on a wide screen. A phone never downloads it or the motion library.
+ * page on a tablet or wider. A phone never downloads it.
  */
 const ProcessSequence = lazy(() =>
   import("./kit/ProcessSequence").then(({ ProcessSequence: Sequence }) => ({
@@ -28,7 +28,7 @@ const ProcessSequence = lazy(() =>
 );
 
 /** The width at which the sign-in page splits in two (EntryScreens.css). */
-const WIDE = "(width >= 60rem)";
+const WIDE = "(width >= 48rem)";
 
 const useWide = () => {
   const [wide, setWide] = useState(
@@ -244,13 +244,6 @@ export function Login({ page, enter }: { page: string; enter: () => void }) {
   }
   return (
     <main className="entry-screen">
-      {wide ? (
-        <div className="entry-screen__art">
-          <Suspense fallback={null}>
-            <ProcessSequence />
-          </Suspense>
-        </div>
-      ) : null}
       <section aria-label="Account" className="entry-screen__panel">
         <div className="entry-screen__brand">
           {/* The panel is paper in both themes, so the ink is fixed dark. */}
@@ -261,6 +254,13 @@ export function Login({ page, enter }: { page: string; enter: () => void }) {
         </div>
         {panel}
       </section>
+      {wide ? (
+        <div className="entry-screen__art">
+          <Suspense fallback={null}>
+            <ProcessSequence />
+          </Suspense>
+        </div>
+      ) : null}
     </main>
   );
 }
