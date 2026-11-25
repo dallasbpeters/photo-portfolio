@@ -60,14 +60,25 @@
   align-items: center;
 }
 
-.setup-composer__icon,
-.setup-composer__send {
+.setup-composer__icon {
   display: inline-grid;
   place-items: center;
   width: 2rem;
   height: 2rem;
   padding: 0;
   color: var(--color-ink);
+  cursor: pointer;
+  background-color: var(--color-field);
+  border: 0;
+  border-radius: 999px;
+}
+.setup-composer__send {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: var(--color-surface);
   cursor: pointer;
   background-color: var(--color-primary);
   border: 0;
