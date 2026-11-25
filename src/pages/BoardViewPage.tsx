@@ -14,6 +14,7 @@ import { downloadableFrames, frameFiles } from "../boards/io/downloadFrames";
 import { downloadBlob, downloadNamed } from "../boards/io/downloadImage";
 import { renderFrameAt } from "../boards/io/frameRender";
 import { currentFrameRender, frameKeyOf } from "../boards/io/frameRenderKey";
+import { framesPdf } from "../boards/io/framesPdf";
 import { currentImageUrl } from "../boards/itemOutput";
 import { CommentDialog } from "../boards/panels/CommentDialog";
 import { CommentsPanel } from "../boards/panels/CommentsPanel";
@@ -41,6 +42,34 @@ const downloadFrame = async (frame: BoardItem, items: BoardItem[]) => {
     toast.dismiss(id);
   } catch {
     toast.error("Couldn't draw that frame. Try again in a moment.", { id });
+  }
+};
+
+/** Every designed frame as one PDF, a page per frame, in reading order. */
+const downloadFramesPdf = async (board: Board) => {
+  const id = toast.loading("Preparing the PDF…");
+  try {
+    const { failed, pdf } = await framesPdf(board.items ?? [], (done, total) =>
+      toast.loading(
+        `Preparing page ${Math.min(done + 1, total)} of ${total}…`,
+        {
+          id,
+        }
+      )
+    );
+    if (!pdf) {
+      toast.error("Couldn't draw the pages. Try again in a moment.", { id });
+      return;
+    }
+    downloadNamed(pdf, `${slugOrTitle(board)}.pdf`);
+    toast.success(
+      failed.length > 0
+        ? `Downloaded. Couldn't draw: ${failed.join(", ")}.`
+        : "PDF downloaded",
+      { id }
+    );
+  } catch {
+    toast.error("Couldn't prepare the PDF. Try again in a moment.", { id });
   }
 };
 
@@ -111,6 +140,7 @@ function PublishedActions({
       {frameCount > 0 ? (
         <DownloadFramesMenu
           count={frameCount}
+          onPdf={() => void downloadFramesPdf(board)}
           onPick={(density) => void downloadAllFrames(board, density)}
         />
       ) : null}

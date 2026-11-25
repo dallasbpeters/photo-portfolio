@@ -15,9 +15,12 @@ const DENSITIES = [
 
 export function DownloadFramesMenu({
   count,
+  onPdf,
   onPick,
 }: {
   count: number;
+  /** Every frame as one PDF, a page each. */
+  onPdf?: () => void;
   onPick: (density: number) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -52,11 +55,11 @@ export function DownloadFramesMenu({
         aria-haspopup="menu"
         className="board-view-page__action board-view-page__action--primary"
         onClick={() => setOpen((v) => !v)}
-        title="Every designed frame, as PNG and SVG, in one zip"
+        title="Every designed frame: as one PDF, or as PNG and SVG in a zip"
         type="button"
       >
         <Download aria-hidden size={12} />
-        Download frames ({count})
+        Download ({count})
         <ChevronDown aria-hidden size={12} />
       </button>
       {open ? (
@@ -79,6 +82,20 @@ export function DownloadFramesMenu({
               <small>{d.hint}</small>
             </button>
           ))}
+          {onPdf ? (
+            <button
+              className="board-view-page__size"
+              onClick={() => {
+                setOpen(false);
+                onPdf();
+              }}
+              role="menuitem"
+              type="button"
+            >
+              <strong>PDF · {count === 1 ? "1 page" : `${count} pages`}</strong>
+              <small>Every frame, a page each, in reading order</small>
+            </button>
+          ) : null}
         </div>
       ) : null}
     </div>

@@ -24,6 +24,12 @@ const concat = (parts: Uint8Array[]): Uint8Array => {
 export interface PdfPage {
   height: number;
   jpeg: Uint8Array;
+  /**
+   * The page's printed size in points (1/72 inch), where it has one: a
+   * Letter frame prints at 8.5 × 11 inches whatever its picture's pixels.
+   * Absent, the pixels set it at 96 dpi.
+   */
+  size?: { height: number; width: number };
   width: number;
 }
 
@@ -67,8 +73,8 @@ export const slidesPdf = (pages: PdfPage[]): Blob => {
     ),
   ];
   pages.forEach((page, i) => {
-    const w = (page.width * 0.75).toFixed(2);
-    const h = (page.height * 0.75).toFixed(2);
+    const w = (page.size?.width ?? page.width * 0.75).toFixed(2);
+    const h = (page.size?.height ?? page.height * 0.75).toFixed(2);
     const content = bytes(`q ${w} 0 0 ${h} 0 0 cm /Im0 Do Q`);
     objects.push(
       bytes(
