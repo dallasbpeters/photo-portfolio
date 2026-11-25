@@ -17,6 +17,7 @@ import {
   placeIn,
   resolvedLayers,
   sets,
+  stackChildrenAs,
   startingProps,
 } from "../../components/model";
 import { rememberComponents, useComponentDefs } from "../../components/store";
@@ -296,8 +297,20 @@ export const useComponents = ({
           { c: component.id, i: item.id, l: layer.lid }
         )
       );
+      // Auto layouts inside list their items by layer id: back to board ids.
+      const idOfLid = new Map(
+        layers.map((l) => [editLinkOf(l)?.l ?? "", l.id])
+      );
+      const opened = layers.map((l) =>
+        l.config
+          ? {
+              ...l,
+              config: stackChildrenAs(l.config, (lid) => idOfLid.get(lid)),
+            }
+          : l
+      );
       setStash({ component, instance: item, props: component.props });
-      onChange([...latest.current.filter((i) => i.id !== item.id), ...layers]);
+      onChange([...latest.current.filter((i) => i.id !== item.id), ...opened]);
       select([]);
     },
     [editing, lookup, onChange, select]

@@ -64,6 +64,8 @@ export interface ArtboardProps {
   onCopyMoved: (ids: string[], dx: number, dy: number) => void;
   onDropFiles?: (files: File[], point: { x: number; y: number }) => void;
   onEditText: (id: string | null) => void;
+  /** A double-click on a component opens its layers to edit (useComponents). */
+  onOpenComponent?: (item: BoardItem) => void;
   /** Picks a layer; `additive` (Shift or ⌘) adds or removes it instead. */
   onSelect: (id: string | null, additive?: boolean) => void;
   onSelectMany: (ids: string[]) => void;
@@ -86,6 +88,7 @@ export function Artboard({
   onCommit,
   onDropFiles,
   onEditText,
+  onOpenComponent,
   onCommitMany,
   onCopyMoved,
   onSelect,
@@ -365,6 +368,10 @@ export function Artboard({
           });
         }}
         onPointerDown={(e) => {
+          // A right-click keeps the selection: its menu acts on all of it.
+          if (e.button !== 0) {
+            return;
+          }
           onSelect(null);
           onEditText(null);
           // Dragging from around the artboard draws a selection box too.
@@ -409,6 +416,8 @@ export function Artboard({
                   onDoubleClick={() => {
                     if (item.kind === "text" || item.kind === "note") {
                       onEditText(item.id);
+                    } else if (item.kind === "component") {
+                      onOpenComponent?.(item);
                     }
                   }}
                   onPointerDown={(e) => begin(e, item, null)}
@@ -445,6 +454,8 @@ export function Artboard({
                 onDoubleClick={() => {
                   if (selected.kind === "text" || selected.kind === "note") {
                     onEditText(selected.id);
+                  } else if (selected.kind === "component") {
+                    onOpenComponent?.(selected);
                   }
                 }}
                 rotation={angleOf(selected)}

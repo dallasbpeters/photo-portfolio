@@ -399,6 +399,7 @@ export function CreativeEditor({
           onCopyMoved={cmd.copyMoved}
           onDropFiles={onDropFiles}
           onEditText={setEditingId}
+          onOpenComponent={comps.startEdit}
           onSelect={selection.select}
           onSelectMany={selection.setIds}
           onTextChange={(id, body) => patch(id, { body })}

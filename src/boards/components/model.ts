@@ -398,6 +398,25 @@ export const withUniqueLids = <
 };
 
 /** A component from layers in a frame, back to front. */
+/**
+ * A config whose auto layout (config/stackLayout.ts) lists its items under
+ * other ids: board ids to layer ids when a component is saved, and back when
+ * it is opened to edit. Items with no new id are dropped from the list.
+ */
+export const stackChildrenAs = (
+  config: Record<string, unknown>,
+  idOf: (id: string) => string | undefined
+): Record<string, unknown> => {
+  const stack = bag(config.stack);
+  if (!(stack && Array.isArray(stack.children))) {
+    return config;
+  }
+  const children = stack.children
+    .map((id) => (typeof id === "string" ? idOf(id) : undefined))
+    .filter((id): id is string => id !== undefined);
+  return { ...config, stack: { ...stack, children } };
+};
+
 export const draftFrom = (
   layers: BoardItem[],
   frame: Pick<BoardItem, "height" | "width" | "x" | "y">,
@@ -410,18 +429,27 @@ export const draftFrom = (
   const width = Math.max(...layers.map((l) => l.x + l.width)) - x;
   const height = Math.max(...layers.map((l) => l.y + l.height)) - y;
   const ordered = [...layers].sort((a, b) => a.z - b.z);
+  const lids = new Map(
+    ordered.map((item) => [
+      item.id,
+      lidOf(item) ?? newItemId().replaceAll("-", "").slice(0, 12),
+    ])
+  );
   return withUniqueLids({
     height,
     layers: ordered.map((item) => {
       const { component: _link, ...config } = item.config ?? {};
+      // An auto layout lists its items by board id; a component keeps them
+      // by layer id, which is what survives the next edit.
+      const kept = stackChildrenAs(config, (id) => lids.get(id));
       return {
         body: item.body,
-        config: Object.keys(config).length > 0 ? config : null,
+        config: Object.keys(kept).length > 0 ? kept : null,
         fontSize: item.fontSize,
         height: item.height,
         imageUrl: item.imageUrl,
         kind: item.kind,
-        lid: lidOf(item) ?? newItemId().replaceAll("-", "").slice(0, 12),
+        lid: lids.get(item.id) ?? "",
         rotation: item.rotation ?? 0,
         textStyle: item.textStyle ?? null,
         thumbUrl: item.thumbUrl,

@@ -25,6 +25,36 @@ export const isStack = (item: BoardItem | null | undefined): boolean =>
   item ? stackOf(item) !== null : false;
 
 /**
+ * The component-edit link the chosen layers share, for a stack made inside a
+ * component being edited: the box joins the component and is saved with it,
+ * as a layer of its own. Null outside an edit, or across two components.
+ */
+const editLinkShared = (
+  chosen: BoardItem[]
+): Record<string, unknown> | null => {
+  const links = chosen.map((item) =>
+    item.kind === "component"
+      ? null
+      : ((item.config as { component?: unknown } | null)?.component as
+          | { c?: unknown; i?: unknown }
+          | undefined)
+  );
+  const [first] = links;
+  if (
+    !(first && typeof first.c === "string" && typeof first.i === "string") ||
+    links.some((l) => l?.i !== first.i)
+  ) {
+    return null;
+  }
+  return {
+    base: {},
+    c: first.c,
+    i: first.i,
+    l: newItemId().replaceAll("-", "").slice(0, 12),
+  };
+};
+
+/**
  * The board with the chosen items put into a new stack, and the stack's id.
  *
  * Null when fewer than one item can go in.
@@ -62,9 +92,13 @@ export const makeStack = (
   };
   const z = Math.min(...chosen.map((i) => i.z));
   const id = newItemId();
+  const link = editLinkShared(chosen);
   const box: BoardItem = {
     ...BLANK_ITEM,
-    config: config as unknown as Record<string, unknown>,
+    config: {
+      ...(config as unknown as Record<string, unknown>),
+      ...(link ? { component: link } : {}),
+    },
     height: bottom - top + stack.padding.top + stack.padding.bottom,
     id,
     kind: "drawing",

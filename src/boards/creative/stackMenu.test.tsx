@@ -91,6 +91,35 @@ const button = (text: string) =>
   ) as HTMLButtonElement | undefined;
 
 describe("auto layout in the frame editor", () => {
+  it("right-click on one of two selected layers stacks both", () => {
+    host = document.createElement("div");
+    host.style.cssText = "width:1200px;height:800px";
+    document.body.append(host);
+    root = createRoot(host);
+    act(() => root?.render(<Harness />));
+    const rows = [...document.querySelectorAll(".creative__layer-row")];
+    act(() => (rows[0] as HTMLButtonElement).click());
+    act(() =>
+      rows[1]?.dispatchEvent(
+        new MouseEvent("click", { bubbles: true, shiftKey: true })
+      )
+    );
+    const layer = document.querySelector('[data-layer-id="a"]') as Element;
+    const at = { bubbles: true, button: 2, clientX: 300, clientY: 300 };
+    act(() => {
+      layer.dispatchEvent(new PointerEvent("pointerdown", at));
+      layer.dispatchEvent(
+        new MouseEvent("contextmenu", { ...at, cancelable: true })
+      );
+    });
+    act(() => button("Add auto layout")?.click());
+    const stack = latest.find((i) => stackOf(i));
+    expect(stack && [...(stackOf(stack)?.children ?? [])].sort()).toEqual([
+      "a",
+      "b",
+    ]);
+  });
+
   it("is added from the right-click menu and set in a floating panel", () => {
     host = document.createElement("div");
     host.style.cssText = "width:1200px;height:800px";
