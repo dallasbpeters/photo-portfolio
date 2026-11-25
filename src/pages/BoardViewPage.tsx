@@ -1,7 +1,7 @@
 import "./BoardViewPage.css";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { toast } from "sonner";
+import { Toaster, toast } from "sonner";
 import { frameForSlug, frameSlugs } from "../../config/frameSlug";
 import { containedBy } from "../../config/graph";
 import { nodeTypeFor } from "../../config/nodeTypes";
@@ -193,6 +193,12 @@ function PublishedActions({
 const liveFrame = (frame: BoardItem | null, items: BoardItem[]) =>
   frame && isDesignFrame(frame, items)
     ? { frame, layers: layersOf(frame, items) }
+    : null;
+
+/** Download on a designed frame's own page: the frame, drawn as one picture. */
+const frameDownloadFor = (frame: BoardItem | null, items: BoardItem[]) =>
+  frame && liveFrame(frame, items)
+    ? () => void downloadFrame(frame, items)
     : null;
 
 export function BoardViewPage() {
@@ -417,6 +423,8 @@ export function BoardViewPage() {
     // it was shared whatever their machine prefers. The light/dark switch is for
     // the editor, which is a surface you work on rather than a page you are sent.
     <div className="board-fixed board-view-page">
+      {/* A download takes a while and can fail: a visitor sees both. */}
+      <Toaster position="top-center" theme="dark" />
       <header className="row board-view-page__bar row--between row--wrap">
         <div className="board-view-page__identity">
           <h1 className="board-view-page__title">{board?.title ?? "Board"}</h1>
@@ -493,6 +501,7 @@ export function BoardViewPage() {
             live={liveFrame(selectedFrame, items)}
             name={openFrame.name?.trim() || "Frame"}
             onClose={closeFrame}
+            onDownload={frameDownloadFor(selectedFrame, items)}
             onIndex={setShownIndex}
           />
         ) : null}

@@ -4,6 +4,7 @@ import { layoutStacks } from "../../../../config/stackLayout";
 import type { DrawTool } from "../../../boards/drawing/drawing";
 import { shadersShapedToFrames } from "../../../boards/geometry/shaderShape";
 import type { useBoardHistory } from "../../../boards/hooks/useBoardHistory";
+import { looksLikePicture } from "../../../boards/io/looksLikePicture";
 import { useBeforeSiteReload } from "../../../hooks/beforeSiteReload";
 import type { BoardComment } from "../../../services/comments";
 import { commentsApi } from "../../../services/comments";
@@ -166,10 +167,14 @@ export const useBoardDocument = (deps: BoardDocumentDeps) => {
       const savingWires = override?.wires ?? wires;
       // The first image on the board becomes its cover, so the list has
       // something to show without asking anyone to choose.
+      // A pasted web address is a picture item too, broken; a stored file
+      // or an address that names a picture is chosen before it.
+      const pictured = saving.filter(
+        (i) => (i.kind === "photo" || i.kind === "reference") && i.imageUrl
+      );
       const coverUrl =
-        saving.find(
-          (i) => (i.kind === "photo" || i.kind === "reference") && i.imageUrl
-        )?.imageUrl ?? undefined;
+        (pictured.find((i) => looksLikePicture(i.imageUrl)) ?? pictured[0])
+          ?.imageUrl ?? undefined;
       const run = saveChain.current.then(async () => {
         setIsSaving(true);
         try {

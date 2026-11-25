@@ -75,6 +75,20 @@ const sizedSvg = async (url: string): Promise<HTMLImageElement> => {
   }
 };
 
+/** How long a picture may take before the frame is drawn without it. */
+const PICTURE_WAIT_MS = 20_000;
+
+const withinTime = <T>(work: Promise<T>): Promise<T> =>
+  Promise.race([
+    work,
+    new Promise<T>((_, reject) =>
+      setTimeout(
+        () => reject(new Error("The picture took too long")),
+        PICTURE_WAIT_MS
+      )
+    ),
+  ]);
+
 export const loadImage = async (url: string): Promise<HTMLImageElement> => {
   if (SVG_URL.test(url)) {
     try {
@@ -335,13 +349,17 @@ export const renderCreative = async (
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   }
   // Pictures first, all at once, so the layers can then be drawn in order.
+  // One that won't load (a web page pasted as a picture, a file since
+  // deleted) is left out, as the board shows it broken, rather than failing
+  // the whole frame: a PDF of two pages came out as nothing at all.
+  const loaded = await Promise.allSettled(
+    layers
+      .map((item) => currentImageUrl(item) ?? fillImageOf(item.config))
+      .filter((url): url is string => Boolean(url))
+      .map(async (url) => [url, await withinTime(loadImage(url))] as const)
+  );
   const pictures = new Map(
-    await Promise.all(
-      layers
-        .map((item) => currentImageUrl(item) ?? fillImageOf(item.config))
-        .filter((url): url is string => Boolean(url))
-        .map(async (url) => [url, await loadImage(url)] as const)
-    )
+    loaded.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []))
   );
   const fonts = layers
     .filter((item) => item.kind === "text" || item.kind === "note")

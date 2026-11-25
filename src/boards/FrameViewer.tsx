@@ -59,6 +59,12 @@ export interface FrameViewerProps {
   /** The frame's own name, for the caption and the document title. */
   name: string;
   onClose: () => void;
+  /**
+   * Saves a designed frame drawn as one picture. With it, Download saves
+   * the frame as it is shown, not the first picture inside it (which for a
+   * pasted web address was a link to that page).
+   */
+  onDownload?: (() => void) | null;
   /** Moves within the frame. The caller owns the index so the URL can follow. */
   onIndex: (index: number) => void;
 }
@@ -128,6 +134,7 @@ export function FrameViewer({
   live = null,
   name,
   onClose,
+  onDownload = null,
   onIndex,
 }: FrameViewerProps) {
   const count = items.length;
@@ -222,16 +229,22 @@ export function FrameViewer({
           <span className="frame-viewer__actions">
             {/* The address bar already holds this, but somebody looking at a
                 picture is not looking at the address bar. */}
-            {shownUrl ? (
+            {onDownload || shownUrl ? (
               <button
                 aria-label="Download this image"
                 className="frame-viewer__button"
-                onClick={() =>
-                  void downloadImage(
-                    shownUrl,
-                    count > 1 ? `${name} ${index + 1}` : name
-                  )
-                }
+                onClick={() => {
+                  if (onDownload) {
+                    onDownload();
+                    return;
+                  }
+                  if (shownUrl) {
+                    void downloadImage(
+                      shownUrl,
+                      count > 1 ? `${name} ${index + 1}` : name
+                    );
+                  }
+                }}
                 title="Download"
                 type="button"
               >
