@@ -120,6 +120,77 @@ describe("auto layout in the frame editor", () => {
     const body = panel?.querySelector(".stack-panel__body") as HTMLElement;
     expect(body.scrollWidth).toBeLessThanOrEqual(body.clientWidth + 1);
 
+    // Dragged by its header: it goes where it is put, and stays there.
+    localStorage.removeItem("stack-panel:position");
+    const head = panel?.querySelector(".stack-panel__head") as HTMLElement;
+    const from = (panel as HTMLElement).getBoundingClientRect();
+    const at = (x: number, y: number) => ({
+      bubbles: true,
+      button: 0,
+      clientX: x,
+      clientY: y,
+      pointerId: 1,
+    });
+    act(() => {
+      head.dispatchEvent(
+        new PointerEvent("pointerdown", at(from.left + 40, from.top + 10))
+      );
+      window.dispatchEvent(
+        new PointerEvent("pointermove", at(from.left - 300, from.top + 210))
+      );
+      window.dispatchEvent(
+        new PointerEvent("pointerup", at(from.left - 300, from.top + 210))
+      );
+    });
+    const moved = (
+      document.querySelector(".stack-panel") as HTMLElement
+    ).getBoundingClientRect();
+    expect(Math.round(moved.left - from.left)).toBe(-340);
+    expect(Math.round(moved.top - from.top)).toBe(200);
+
+    // Grabbed by an empty spot in the body, not only the header.
+    const body2 = document.querySelector(".stack-panel__body") as HTMLElement;
+    const before = moved;
+    act(() => {
+      body2.dispatchEvent(
+        new PointerEvent("pointerdown", at(before.left + 5, before.top + 60))
+      );
+      window.dispatchEvent(
+        new PointerEvent("pointermove", at(before.left + 105, before.top + 60))
+      );
+      window.dispatchEvent(
+        new PointerEvent("pointerup", at(before.left + 105, before.top + 60))
+      );
+    });
+    const again = (
+      document.querySelector(".stack-panel") as HTMLElement
+    ).getBoundingClientRect();
+    expect(Math.round(again.left - before.left)).toBe(100);
+
+    // A border width for each side, not one for all four.
+    const field = (heading: string, label: string) => {
+      const set = [...document.querySelectorAll(".stack-controls__row")].find(
+        (f) => f.querySelector("legend")?.textContent === heading
+      );
+      return [...(set?.querySelectorAll(".stack-controls__field") ?? [])]
+        .find((f) => f.textContent?.startsWith(label))
+        ?.querySelector("input") as HTMLInputElement;
+    };
+    const type = (input: HTMLInputElement, value: string) =>
+      act(() => {
+        Object.getOwnPropertyDescriptor(
+          HTMLInputElement.prototype,
+          "value"
+        )?.set?.call(input, value);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+    type(field("Border width", "Bottom"), "6");
+    type(field("Border width", "Left"), "2");
+    const bordered = latest.find((i) => stackOf(i));
+    expect(
+      (bordered?.config as { borderWidths?: unknown } | undefined)?.borderWidths
+    ).toEqual({ bottom: 6, left: 2, right: 0, top: 0 });
+
     act(() => button("Across")?.click());
     const after = latest.find((i) => stackOf(i));
     expect(after && stackOf(after)?.direction).toBe("horizontal");

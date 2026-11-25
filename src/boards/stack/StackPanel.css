@@ -1,11 +1,13 @@
 /*
- * The floating auto-layout panel. Fixed to the window, top right until it is
- * dragged somewhere else (useDraggablePanel then sets left and top).
+ * The floating auto-layout panel. Fixed to the window until it is dragged
+ * somewhere else (useDraggablePanel then sets left and top). It first opens
+ * left of the frame editor's side panel, so it covers neither that panel nor
+ * the middle of the design.
  */
 .panel-surface.stack-panel {
   position: fixed;
-  top: 5rem;
-  right: 1rem;
+  top: 6rem;
+  right: 23rem;
   z-index: var(--z-menu);
   display: flex;
   flex-direction: column;
@@ -14,7 +16,7 @@
   color: var(--color-board-ink);
 }
 
-.stack-panel[style*="left"] {
+.panel-surface.stack-panel[style*="left"] {
   right: auto;
 }
 

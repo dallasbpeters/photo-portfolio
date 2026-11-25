@@ -223,3 +223,20 @@ describe("scalePath", () => {
     );
   });
 });
+
+describe("border widths side by side", () => {
+  it("draws each side at its own width, and none where it is zero", async () => {
+    const { borderStrips } = await import("./shapePaint");
+    const widths = { bottom: 6, left: 2, right: 0, top: 0 };
+    const strips = borderStrips(
+      ["top", "left", "right", "bottom"],
+      100,
+      50,
+      (side) => widths[side]
+    );
+    expect(strips).toEqual([
+      { h: 50, w: 2, x: 0, y: 0 },
+      { h: 6, w: 100, x: 0, y: 44 },
+    ]);
+  });
+});

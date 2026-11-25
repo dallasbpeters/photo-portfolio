@@ -10,6 +10,7 @@ import {
 import type { BoardItem } from "../../types";
 import { ColorWell } from "../ColorWell";
 import { type DrawingConfig, isTransparent, NO_FILL } from "../drawing/drawing";
+import { sideWidthOf } from "../drawing/shapePaint";
 import "./StackControls.css";
 
 /**
@@ -116,6 +117,21 @@ export function StackControls({
   const setLayout = (layout: Partial<StackConfig>) => write({}, layout);
   const setPadding = (side: keyof StackPadding, value: number) =>
     setLayout({ padding: { ...stack.padding, [side]: value } });
+  const borderOf = (side: keyof StackPadding) => sideWidthOf(config, side);
+  const borders = {
+    bottom: borderOf("bottom"),
+    left: borderOf("left"),
+    right: borderOf("right"),
+    top: borderOf("top"),
+  };
+  /** Each side its own width; a width with no colour brings one. */
+  const setBorder = (next: Record<keyof StackPadding, number>) =>
+    write({
+      borderSides: undefined,
+      borderWidths: next,
+      stroke: isTransparent(config.stroke) ? FIRST_BORDER : config.stroke,
+      strokeWidth: Math.max(...Object.values(next)),
+    });
   const setShadow = (patch: Partial<StackShadow>) =>
     setLayout({ shadow: { ...(stack.shadow ?? DEFAULT_SHADOW), ...patch } });
 
@@ -204,23 +220,29 @@ export function StackControls({
           />
         </span>
         <NumberField
-          label="Border width"
-          onChange={(strokeWidth) =>
-            // A width with no colour draws nothing, so it brings one.
-            write({
-              stroke: isTransparent(config.stroke)
-                ? FIRST_BORDER
-                : config.stroke,
-              strokeWidth,
-            })
-          }
-          value={config.strokeWidth}
-        />
-        <NumberField
           label="Corners"
           onChange={(radius) => write({ radius })}
           value={config.radius ?? 0}
         />
+      </fieldset>
+
+      <fieldset className="stack-controls__row">
+        <legend className="stack-controls__heading">Border width</legend>
+        <NumberField
+          label="All"
+          onChange={(all) =>
+            setBorder({ bottom: all, left: all, right: all, top: all })
+          }
+          value={borderOf("top")}
+        />
+        {SIDES.map((side) => (
+          <NumberField
+            key={side}
+            label={SIDE_LABEL[side]}
+            onChange={(value) => setBorder({ ...borders, [side]: value })}
+            value={borderOf(side)}
+          />
+        ))}
       </fieldset>
 
       <fieldset className="stack-controls__row">

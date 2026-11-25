@@ -30,10 +30,38 @@ export const borderSidesOf = (
   return BORDER_SIDES.filter((s) => config.borderSides?.includes(s));
 };
 
-/** True when a box's border runs along some sides and not others. */
+/** A box's border widths set side by side, when they are. */
+const sideWidthsOf = (
+  config: Pick<DrawingConfig, "borderWidths" | "tool">
+): Partial<Record<BorderSide, number>> | null =>
+  isBoxTool(config.tool) && config.borderWidths ? config.borderWidths : null;
+
+/**
+ * How wide the border is along one side: its own width when the sides are
+ * set one by one, the shape's stroke width otherwise.
+ */
+export const sideWidthOf = (
+  config: Pick<DrawingConfig, "borderWidths" | "strokeWidth" | "tool">,
+  side: BorderSide
+): number => {
+  const own = sideWidthsOf(config)?.[side];
+  return Math.max(0, typeof own === "number" ? own : config.strokeWidth);
+};
+
+/** The widest side of the border: zero means there is none to draw. */
+export const widestBorder = (
+  config: Pick<DrawingConfig, "borderWidths" | "strokeWidth" | "tool">
+): number => Math.max(...BORDER_SIDES.map((s) => sideWidthOf(config, s)));
+
+/**
+ * True when a box's border is drawn side by side: along some sides and not
+ * others, or with a width of its own on each.
+ */
 export const isPartialBorder = (
-  config: Pick<DrawingConfig, "borderSides" | "tool">
-): boolean => borderSidesOf(config).length < BORDER_SIDES.length;
+  config: Pick<DrawingConfig, "borderSides" | "borderWidths" | "tool">
+): boolean =>
+  sideWidthsOf(config) !== null ||
+  borderSidesOf(config).length < BORDER_SIDES.length;
 
 export interface Strip {
   h: number;
@@ -42,21 +70,25 @@ export interface Strip {
   y: number;
 }
 
-/** The border as bands just inside the box's edges, one per side. */
+/**
+ * The border as bands just inside the box's edges, one per side. `width` is
+ * one width for every side, or each side's own.
+ */
 export const borderStrips = (
   sides: BorderSide[],
   w: number,
   h: number,
-  width: number
+  width: number | ((side: BorderSide) => number)
 ): Strip[] => {
-  const t = Math.min(width, w, h);
-  const at: Record<BorderSide, Strip> = {
-    bottom: { h: t, w, x: 0, y: h - t },
-    left: { h, w: t, x: 0, y: 0 },
-    right: { h, w: t, x: w - t, y: 0 },
-    top: { h: t, w, x: 0, y: 0 },
+  const of = (side: BorderSide) =>
+    Math.min(typeof width === "number" ? width : width(side), w, h);
+  const strip: Record<BorderSide, (t: number) => Strip> = {
+    bottom: (t) => ({ h: t, w, x: 0, y: h - t }),
+    left: (t) => ({ h, w: t, x: 0, y: 0 }),
+    right: (t) => ({ h, w: t, x: w - t, y: 0 }),
+    top: (t) => ({ h: t, w, x: 0, y: 0 }),
   };
-  return t > 0 ? sides.map((s) => at[s]) : [];
+  return sides.filter((s) => of(s) > 0).map((s) => strip[s](of(s)));
 };
 
 /** The Studio picture a shape is filled with, if it has one. */

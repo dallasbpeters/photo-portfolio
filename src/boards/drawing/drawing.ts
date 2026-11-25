@@ -55,6 +55,9 @@ export interface DrawingConfig {
   /** Rect and rounded only: the sides the border runs along (shapePaint.ts);
    *  absent is all four. */
   borderSides?: ("top" | "right" | "bottom" | "left")[];
+  /** Rect and rounded only: each side's border width, in canvas units, when
+   *  the sides are set one by one (shapePaint.ts). Absent: strokeWidth. */
+  borderWidths?: Partial<Record<"top" | "right" | "bottom" | "left", number>>;
   /**
    * Vector only: the outline's SVG path, absolute commands only (M L Q C Z),
    * drawn in a viewWidth × viewHeight box and stretched with the layer.

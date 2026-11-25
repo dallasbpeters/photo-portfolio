@@ -11,6 +11,7 @@ import {
   borderStrips,
   fillImageOf,
   isPartialBorder,
+  sideWidthOf,
 } from "./shapePaint";
 import { type ShapeGeometry, shapeGeometry } from "./shapes";
 import "./DrawingView.css";
@@ -175,7 +176,9 @@ function BoxShape({
   const line = !partial && strokeWidth > 0 ? config.stroke : "none";
   const layers = fills(paint);
   const strips = partial
-    ? borderStrips(borderSidesOf(config), width, height, strokeWidth)
+    ? borderStrips(borderSidesOf(config), width, height, (side) =>
+        sideWidthOf(config, side)
+      )
     : [];
   return (
     <>

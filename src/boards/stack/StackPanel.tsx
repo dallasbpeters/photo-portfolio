@@ -10,7 +10,7 @@ import "./StackPanel.css";
 
 /**
  * The auto-layout settings for a selected stack, in a panel of their own that
- * floats over everything and is dragged by its header. Where it was left is
+ * floats over everything and is dragged by its header or any empty spot in it. Where it was left is
  * remembered in this browser. On the board and in the frame editor alike.
  *
  * Put on the page's body rather than inside the item: a board item is scaled
@@ -57,7 +57,9 @@ export function StackPanel({
             <X size={14} />
           </button>
         </header>
-        <div className="stack-panel__body">
+        {/* Any empty spot in the panel drags it too, not only the header:
+            the controls themselves are left alone (useDraggablePanel). */}
+        <div className="stack-panel__body" {...drag.handleProps}>
           <StackControls item={item} onPatch={onPatch} />
           {onRemove ? (
             <div className="stack-panel__actions">

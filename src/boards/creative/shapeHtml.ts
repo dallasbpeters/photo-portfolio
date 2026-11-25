@@ -4,6 +4,8 @@ import {
   borderSidesOf,
   fillImageOf,
   isPartialBorder,
+  sideWidthOf,
+  widestBorder,
 } from "../drawing/shapePaint";
 import { type ShapeGeometry, shapeGeometry } from "../drawing/shapes";
 import { escapeHtml, px, styleOf } from "./htmlBits";
@@ -43,22 +45,29 @@ const pathShapeHtml = (
 };
 
 /** A box's border as inset shadows: all round, or one per side it runs along. */
-const borderShadow = (config: DrawingConfig, stroke: number): string | null => {
-  if (stroke <= 0 || isTransparent(config.stroke)) {
+const borderShadow = (
+  config: DrawingConfig,
+  stroke: number,
+  scale: number
+): string | null => {
+  if (widestBorder(config) <= 0 || isTransparent(config.stroke)) {
     return null;
   }
-  const w = px(stroke);
-  const offsets: Record<BorderSide, string> = {
-    bottom: `0 -${w}`,
-    left: `${w} 0`,
-    right: `-${w} 0`,
-    top: `0 ${w}`,
+  const offsets: Record<BorderSide, (w: string) => string> = {
+    bottom: (w) => `0 -${w}`,
+    left: (w) => `${w} 0`,
+    right: (w) => `-${w} 0`,
+    top: (w) => `0 ${w}`,
   };
   return isPartialBorder(config)
     ? borderSidesOf(config)
-        .map((side) => `inset ${offsets[side]} 0 0 ${config.stroke}`)
+        .filter((side) => sideWidthOf(config, side) > 0)
+        .map(
+          (side) =>
+            `inset ${offsets[side](px(sideWidthOf(config, side) * scale))} 0 0 ${config.stroke}`
+        )
         .join(", ") || null
-    : `inset 0 0 0 ${w} ${config.stroke}`;
+    : `inset 0 0 0 ${px(stroke)} ${config.stroke}`;
 };
 
 export const shapeHtml = (
@@ -104,7 +113,7 @@ export const shapeHtml = (
       "background-position": picture ? "center" : null,
       "background-size": picture ? "cover" : null,
       "border-radius": radius === "0px" ? null : radius,
-      "box-shadow": borderShadow(config, stroke),
+      "box-shadow": borderShadow(config, stroke, scale),
       opacity,
     })
   )}"></div>`;

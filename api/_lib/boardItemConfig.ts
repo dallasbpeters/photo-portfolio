@@ -416,6 +416,23 @@ const shapeAppearance = (
   return appearance;
 };
 
+/** Each side's border width, when a box's sides are set one by one. */
+const borderWidthsOf = (
+  widths: unknown
+): { borderWidths?: Record<string, number> } => {
+  if (typeof widths !== "object" || widths === null) {
+    return {};
+  }
+  const kept: Record<string, number> = {};
+  for (const side of BORDER_SIDES) {
+    const w = (widths as Record<string, unknown>)[side];
+    if (isFiniteNumber(w)) {
+      kept[side] = clamp(w, 0, 200);
+    }
+  }
+  return Object.keys(kept).length > 0 ? { borderWidths: kept } : {};
+};
+
 export const parseDrawingConfig = (
   raw: unknown
 ): Record<string, unknown> | null => {
@@ -444,6 +461,7 @@ export const parseDrawingConfig = (
       (o.borderSides as unknown[]).includes(s)
     );
   }
+  Object.assign(config, borderWidthsOf(o.borderWidths));
   const fillImage = text(o.fillImage, 2000);
   if (fillImage?.startsWith("https://")) {
     config.fillImage = fillImage;

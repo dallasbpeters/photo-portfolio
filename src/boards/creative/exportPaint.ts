@@ -4,6 +4,8 @@ import {
   borderSidesOf,
   borderStrips,
   isPartialBorder,
+  sideWidthOf,
+  widestBorder,
 } from "../drawing/shapePaint";
 import { type ShapeGeometry, shapeGeometry } from "../drawing/shapes";
 import { anchorFractions, anchorOf, type Fit, fitOf } from "./imageAnchor";
@@ -178,7 +180,7 @@ export const drawShape = (
     );
   }
   paintInside(ctx, path, config, picture, w, h);
-  if (stroke <= 0 || isTransparent(config.stroke)) {
+  if (widestBorder(config) <= 0 || isTransparent(config.stroke)) {
     return;
   }
   if (!partial) {
@@ -190,7 +192,12 @@ export const drawShape = (
   ctx.save();
   ctx.clip(path);
   ctx.fillStyle = config.stroke;
-  for (const s of borderStrips(borderSidesOf(config), w, h, stroke)) {
+  for (const s of borderStrips(
+    borderSidesOf(config),
+    w,
+    h,
+    (side) => sideWidthOf(config, side) * scale
+  )) {
     ctx.fillRect(s.x, s.y, s.w, s.h);
   }
   ctx.restore();
