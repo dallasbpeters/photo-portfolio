@@ -74,7 +74,10 @@
           },
           {
             "group": "Code components",
-            "pages": ["components/pretext-logo"]
+            "pages": [
+              "components/pretext-logo",
+              "components/pretext-process-sequence"
+            ]
           }
         ],
         "tab": "Components"

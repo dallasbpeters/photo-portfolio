@@ -34,6 +34,18 @@ const KitPage = lazy(() =>
   import("./gallery/KitPage").then(({ KitPage: Page }) => ({ default: Page }))
 );
 
+/**
+ * The sign-in animation on its own, filling the window: the docs site frames
+ * it (components.dallaspeters.com, allowed by vercel.json's frame-ancestors).
+ * It is the same animation the sign-in page shows to anyone, so it needs no
+ * sign-in either.
+ */
+const ProcessSequence = lazy(() =>
+  import("./kit/ProcessSequence").then(({ ProcessSequence: Sequence }) => ({
+    default: Sequence,
+  }))
+);
+
 const ENTRY_AREAS = ["login", "signup", "reset"];
 
 function NotFound({ message }: { message: string }) {
@@ -127,6 +139,16 @@ function WorkspaceContent({
   const entryPage = ENTRY_AREAS.includes(area) ? `/${area}` : null;
   // The kit shows Pretext's components, which are under NDA: signed in only.
   const isEntry = !signed || entryPage;
+
+  if (area === "process") {
+    return (
+      <main className="process-embed">
+        <Suspense fallback={null}>
+          <ProcessSequence />
+        </Suspense>
+      </main>
+    );
+  }
 
   if (isPending && !entryPage) {
     return (

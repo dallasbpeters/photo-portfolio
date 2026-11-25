@@ -102,3 +102,9 @@
     width: min(100%, 28rem);
   }
 }
+
+/* The animation alone, for the docs site's frame (Workspace.tsx). */
+.process-embed {
+  height: 100svh;
+  overflow: hidden;
+}
