@@ -7,6 +7,7 @@ import {
   SelectValue,
 } from "../../components/ui/select";
 import { ColorWell } from "../ColorWell";
+import { ShapeControl } from "./ShapeControl";
 import type { ControlType, ShaderProp } from "./shaderConfig";
 import "./Control.css";
 
@@ -275,6 +276,9 @@ const CONTROLS: Partial<
   position: PositionControl,
   range: RangeControl,
   select: SelectControl,
+  shape: ({ current, onChange, prop }) => (
+    <ShapeControl current={current} label={prop.label} onChange={onChange} />
+  ),
 };
 
 export function Control({ onChange, prop, value }: ControlProps) {

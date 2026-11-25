@@ -28,6 +28,7 @@ export type ControlType =
   | "position"
   | "origin"
   | "gradient-stops"
+  | "shape"
   | "unsupported";
 
 export interface SelectOption {
@@ -117,7 +118,14 @@ const SUPPORTED: ReadonlySet<string> = new Set([
   "position",
   "origin",
   "gradient-stops",
+  "shape",
 ]);
+
+/**
+ * Props the panel never shows: the library's working copies of `shape`,
+ * filled in from it at render time (shapes.ts), not set by hand.
+ */
+const DERIVED = new Set(["shapeSdfUrl", "shapeType"]);
 
 const asControl = (raw: unknown): ControlType => {
   // Some parameters declare several, most specific first: ["range", "map"].
@@ -175,9 +183,9 @@ const toMeta = (entry: {
   category: entry.category ?? "Other",
   description: entry.description ?? "",
   name: entry.name,
-  props: Object.entries(entry.definition?.props ?? {}).map(([key, def]) =>
-    toProp(key, def)
-  ),
+  props: Object.entries(entry.definition?.props ?? {})
+    .filter(([key]) => !DERIVED.has(key))
+    .map(([key, def]) => toProp(key, def)),
   requiresChild: entry.requiresChild === true,
 });
 

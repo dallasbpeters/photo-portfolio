@@ -1,5 +1,6 @@
 import { ShaderView } from "../shaders/ShaderView";
-import type { ShaderConfig } from "../shaders/shaderConfig";
+import { normalizeLayers, type ShaderConfig } from "../shaders/shaderConfig";
+import { resolveShapes } from "../shaders/shapes";
 import { type OffscreenSize, renderOffscreen } from "./renderOffscreen";
 
 /**
@@ -66,8 +67,10 @@ export const renderShaderStack = async (
     typeof size === "number"
       ? { height: size, width: size }
       : (size ?? (await shaderExportSize(imageUrl)));
+  // SVG shapes made first: an offscreen render can't wait on them itself.
+  const layers = await resolveShapes(normalizeLayers(config.layers));
   return await renderOffscreen(
-    <ShaderView config={config} imageUrl={imageUrl} />,
+    <ShaderView config={{ ...config, layers }} imageUrl={imageUrl} />,
     at
   );
 };

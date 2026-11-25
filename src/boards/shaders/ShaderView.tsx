@@ -10,6 +10,7 @@ import {
   withImage,
 } from "./shaderConfig";
 import { activeLayers } from "./shaderStack";
+import { useShapes } from "./shapes";
 import "./ShaderView.css";
 
 /**
@@ -91,13 +92,16 @@ export function ShaderView({ config, imageUrl, onAddSource }: ShaderViewProps) {
   const isOnScreen = useIsOnScreen(frame);
   // Recomputing these on a render that only toggles visibility is wasted, and
   // both walk the whole tree.
-  const layers = useMemo(
+  const stacked = useMemo(
     () =>
       activeLayers(
         withImage(normalizeLayers(config.layers), imageUrl, config.imageFit)
       ),
     [config.layers, config.imageFit, imageUrl]
   );
+  // An SVG shape's distance field is made in the browser; until it is, the
+  // effect would draw its default sphere and then jump.
+  const { layers, pending } = useShapes(stacked);
   const Shader = componentFor("Shader");
 
   const framed = (content: ReactNode) => (
@@ -133,6 +137,10 @@ export function ShaderView({ config, imageUrl, onAddSource }: ShaderViewProps) {
         ) : null}
       </div>
     );
+  }
+
+  if (pending) {
+    return framed(<div className="shader-view__state">Reading the shape…</div>);
   }
 
   if (typeof Shader !== "function") {
