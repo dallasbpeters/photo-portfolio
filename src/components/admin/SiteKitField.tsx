@@ -14,7 +14,12 @@ const NO_KIT = "none";
 const ROLE_LABELS = {
   button: "Main button",
   "button-secondary": "Second button",
+  card: "Card",
   input: "Text field",
+  link: "Link",
+  select: "Dropdown",
+  tabs: "Tabs",
+  tag: "Tag",
 } as const;
 
 /**

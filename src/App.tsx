@@ -5,6 +5,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { ExtensionCollections } from "./components/ExtensionCollections";
 import { HomePage } from "./pages/HomePage";
 import { SiteSettingsProvider } from "./theme/SiteSettingsProvider";
+import { SiteUiMarker } from "./theme/SiteUiMarker";
 
 /**
  * Only the gallery ships in the entry bundle.
@@ -69,6 +70,7 @@ export default function App() {
   return (
     <SiteSettingsProvider>
       <BrowserRouter>
+        <SiteUiMarker />
         <Suspense fallback={<RouteFallback />}>
           <Routes>
             <Route element={<HomePage />} path="/" />

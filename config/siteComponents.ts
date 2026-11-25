@@ -7,25 +7,43 @@ import type { ConceptStyle } from "./conceptStyle.js";
  * A site's components, taken from a brand kit.
  *
  * The site names a kit (theme.brandKitId, chosen in Site settings). The
- * kit's main button, second button and text input are drawn the way
- * the docs draw them (config/componentSource.ts), and the custom properties
- * at the top of each are handed to the public pages renamed —
- *
- *   --site-button-*, --site-button-secondary-*, --site-input-*
- *
- * — for example --site-button-background or --site-input-radius. Each page
- * reads them with its own look as the fallback, so a site with no kit, or a
- * kit without one of these, looks as it did.
- *
- * Links are left out on purpose: a kit's link is coloured for its own
- * ground, and the photo sites set their text on black.
+ * kit's main button, second button, text field, tag, tabs, card and link
+ * are drawn the way the docs draw them (config/componentSource.ts), and the
+ * custom properties at the top of each are handed to the public pages
+ * renamed — --site-button-*, --site-button-secondary-*, --site-input-*,
+ * --site-tag-*, --site-tabs-*, --site-card-*, --site-link-* — for example
+ * --site-button-background or --site-input-radius. The whole public site
+ * reads them (src/theme/siteKit.css) with its own look as the fallback, so a
+ * site with no kit, or a kit without one of these, looks as it did.
  */
 
 export const SITE_COMPONENT_ROLES = [
   "button",
   "button-secondary",
   "input",
+  "select",
+  "tag",
+  "tabs",
+  "card",
+  "link",
 ] as const;
+
+/** The kinds of kit style each of the simple roles is taken from, in order. */
+const KINDS_OF: Partial<Record<SiteComponentRole, ConceptStyle["kind"][]>> = {
+  card: ["card", "panel"],
+  link: ["link"],
+  select: ["select"],
+  tabs: ["tabs", "buttonGroup"],
+  tag: ["tag", "badge"],
+};
+
+/** Roles drawn as words in a box: set in the kit's case, not the page's. */
+const CASED: SiteComponentRole[] = [
+  "button",
+  "button-secondary",
+  "tag",
+  "tabs",
+];
 export type SiteComponentRole = (typeof SITE_COMPONENT_ROLES)[number];
 
 export interface SiteComponents {
@@ -82,12 +100,26 @@ export const pickRoles = (
   if (button) {
     picked.button = button;
   }
-  if (secondary) {
-    picked["button-secondary"] = secondary;
+  // A kit with one button: the outlined buttons take it too, rather than
+  // keeping the page's own look beside the kit's.
+  const second = secondary ?? button;
+  if (second) {
+    picked["button-secondary"] = second;
   }
   const input = first(inputs, light, () => true);
   if (input) {
     picked.input = input;
+  }
+  for (const [role, kinds] of Object.entries(KINDS_OF) as [
+    SiteComponentRole,
+    ConceptStyle["kind"][],
+  ][]) {
+    const found = kinds
+      .map((kind) => first(usable(styles, kind), light, () => true))
+      .find(Boolean);
+    if (found) {
+      picked[role] = found;
+    }
   }
   return picked;
 };
@@ -133,6 +165,11 @@ export const siteComponentsOf = (kit: {
       style.name
     );
     Object.assign(vars, roleVars(css, className, role));
+    // The kit's own case and spacing, over the pages' uppercase labels.
+    if (CASED.includes(role)) {
+      vars[`--site-${role}-transform`] = "none";
+      vars[`--site-${role}-tracking`] = "normal";
+    }
     roles[role] = style.name;
   }
   if (Object.keys(vars).length === 0) {

@@ -163,6 +163,8 @@ function Button({
         })
       )}
       data-slot="button"
+      // Read by the public site's kit styles (src/theme/siteKit.css).
+      data-variant={variant ?? "outline"}
       {...props}
     />
   );

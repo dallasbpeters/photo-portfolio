@@ -1,0 +1,190 @@
+/*
+ * The brand kit's components across the public site (config/siteComponents.ts
+ * picks them; SiteSettingsProvider sets their --site-* values on the root).
+ *
+ * Each rule waits on two marks on the root: `data-site-ui` (not the admin, not
+ * the board editor) and `data-kit-<role>` (the kit has that part). Where the
+ * kit has nothing to give, the page keeps its own look. Selectors are flat,
+ * one rule each: nesting miscounts specificity here.
+ */
+
+/* Buttons: the main one on solid buttons, the second one on outlined. */
+:root[data-site-ui][data-kit-button]
+[data-slot="button"][data-variant="default"],
+:root[data-site-ui][data-kit-button] .site-kit-button {
+  padding: var(--site-button-padding);
+  font-family: var(--site-button-font-family, inherit);
+  font-size: var(--site-button-font-size, inherit);
+  font-weight: var(--site-button-font-weight, inherit);
+  line-height: var(--site-button-line-height, inherit);
+  color: var(--site-button-color, inherit);
+  text-transform: var(--site-button-transform);
+  letter-spacing: var(--site-button-tracking);
+  background: var(--site-button-background, transparent);
+  border: var(--site-button-border);
+  border-radius: var(--site-button-radius);
+  box-shadow: var(--site-button-shadow);
+}
+
+:root[data-site-ui][data-kit-button]
+  [data-slot="button"][data-variant="default"]:hover,
+:root[data-site-ui][data-kit-button] .site-kit-button:hover {
+  color: var(--site-button-hover-color, var(--site-button-color, inherit));
+  background: var(
+    --site-button-hover-background,
+    var(--site-button-background, transparent)
+  );
+}
+
+:root[data-site-ui][data-kit-button-secondary]
+  [data-slot="button"]:is([data-variant="outline"], [data-variant="selected"]),
+:root[data-site-ui][data-kit-button-secondary] .board-view-page__action,
+:root[data-site-ui][data-kit-button-secondary] .photo-page__back,
+:root[data-site-ui][data-kit-button-secondary] .content-page__back,
+:root[data-site-ui][data-kit-button-secondary] .reset-password-page__cta {
+  padding: var(--site-button-secondary-padding);
+  font-family: var(--site-button-secondary-font-family, inherit);
+  font-size: var(--site-button-secondary-font-size, inherit);
+  font-weight: var(--site-button-secondary-font-weight, inherit);
+  line-height: var(--site-button-secondary-line-height, inherit);
+  color: var(--site-button-secondary-color, inherit);
+  text-transform: var(--site-button-secondary-transform);
+  letter-spacing: var(--site-button-secondary-tracking);
+  background: var(--site-button-secondary-background, transparent);
+  border: var(--site-button-secondary-border);
+  border-radius: var(--site-button-secondary-radius);
+  box-shadow: var(--site-button-secondary-shadow);
+}
+
+:root[data-site-ui][data-kit-button-secondary]
+  [data-slot="button"]:is(
+    [data-variant="outline"],
+    [data-variant="selected"]
+  ):hover,
+:root[data-site-ui][data-kit-button-secondary] .board-view-page__action:hover,
+:root[data-site-ui][data-kit-button-secondary] .photo-page__back:hover,
+:root[data-site-ui][data-kit-button-secondary] .content-page__back:hover,
+:root[data-site-ui][data-kit-button-secondary] .reset-password-page__cta:hover {
+  color: var(
+    --site-button-secondary-hover-color,
+    var(--site-button-secondary-color, inherit)
+  );
+  background: var(
+    --site-button-secondary-hover-background,
+    var(--site-button-secondary-background, transparent)
+  );
+}
+
+/* Text fields. */
+:root[data-site-ui][data-kit-input] [data-slot="input"],
+:root[data-site-ui][data-kit-input] .proposal-page__sig-input,
+:root[data-site-ui][data-kit-input] .site-kit-input {
+  padding: var(--site-input-padding);
+  font-family: var(--site-input-font-family, inherit);
+  font-size: var(--site-input-font-size, inherit);
+  font-weight: var(--site-input-font-weight, inherit);
+  line-height: var(--site-input-line-height, inherit);
+  color: var(--site-input-color, inherit);
+  background: var(--site-input-background, transparent);
+  border: var(--site-input-border);
+  border-radius: var(--site-input-radius);
+  box-shadow: var(--site-input-shadow);
+}
+
+:root[data-site-ui][data-kit-input] [data-slot="input"]:focus-visible,
+:root[data-site-ui][data-kit-input] .proposal-page__sig-input:focus-visible {
+  outline: var(--site-input-focus-ring-width, 2px) solid
+    var(--site-input-focus-ring-color, currentColor);
+  outline-offset: 2px;
+}
+
+/* Dropdowns. */
+:root[data-site-ui][data-kit-select] [data-slot="select-trigger"],
+:root[data-site-ui][data-kit-select] .site-kit-select {
+  padding: var(--site-select-padding);
+  font-family: var(--site-select-font-family, inherit);
+  font-size: var(--site-select-font-size, inherit);
+  font-weight: var(--site-select-font-weight, inherit);
+  line-height: var(--site-select-line-height, inherit);
+  color: var(--site-select-color, inherit);
+  background: var(--site-select-background, transparent);
+  border: var(--site-select-border);
+  border-radius: var(--site-select-radius);
+  box-shadow: var(--site-select-shadow);
+}
+
+:root[data-site-ui][data-kit-select] [data-slot="select-trigger"]:hover {
+  background: var(
+    --site-select-hover-background,
+    var(--site-select-background, transparent)
+  );
+}
+
+/* Tabs: the home page's filter bar. */
+:root[data-site-ui][data-kit-tabs] .home-page__filter-bar.row {
+  background: var(--site-tabs-background, transparent);
+  border: var(--site-tabs-border);
+  border-radius: var(--site-tabs-radius);
+  box-shadow: var(--site-tabs-shadow);
+}
+
+:root[data-site-ui][data-kit-tabs] .home-page__filter.label {
+  font-family: var(--site-tabs-font-family, inherit);
+  font-size: var(--site-tabs-font-size, inherit);
+  font-weight: var(--site-tabs-font-weight, inherit);
+  color: var(--site-tabs-color, inherit);
+  text-transform: var(--site-tabs-transform);
+  letter-spacing: var(--site-tabs-tracking);
+  opacity: 0.7;
+}
+
+:root[data-site-ui][data-kit-tabs] .home-page__filter.label:hover {
+  color: var(--site-tabs-hover-color, var(--site-tabs-color, inherit));
+  opacity: 1;
+}
+
+:root[data-site-ui][data-kit-tabs]
+  .home-page__filter.home-page__filter--current {
+  color: var(--site-tabs-accent, var(--site-tabs-color, inherit));
+  opacity: 1;
+}
+
+/* Tags: the tagline and a photo's category. */
+:root[data-site-ui][data-kit-tag] .home-page__tagline.label,
+:root[data-site-ui][data-kit-tag] .photo-page__category {
+  padding: var(--site-tag-padding);
+  font-family: var(--site-tag-font-family, inherit);
+  font-size: var(--site-tag-font-size, inherit);
+  font-weight: var(--site-tag-font-weight, inherit);
+  color: var(--site-tag-color, inherit);
+  text-transform: var(--site-tag-transform);
+  letter-spacing: var(--site-tag-tracking);
+  background: var(--site-tag-background, transparent);
+  border: var(--site-tag-border);
+  border-radius: var(--site-tag-radius);
+}
+
+/* Links. */
+:root[data-site-ui][data-kit-link] .quiet-link,
+:root[data-site-ui][data-kit-link] .home-page__social,
+:root[data-site-ui][data-kit-link] .home-page__admin-link {
+  font-family: var(--site-link-font-family, inherit);
+  color: var(--site-link-color, inherit);
+}
+
+:root[data-site-ui][data-kit-link] .quiet-link:hover,
+:root[data-site-ui][data-kit-link] .home-page__social:hover,
+:root[data-site-ui][data-kit-link] .home-page__admin-link:hover {
+  color: var(--site-link-hover-color, var(--site-link-color, inherit));
+}
+
+/* Cards. */
+:root[data-site-ui][data-kit-card] .doc-shell__card,
+:root[data-site-ui][data-kit-card] .site-kit-card {
+  padding: var(--site-card-padding);
+  color: var(--site-card-color, inherit);
+  background: var(--site-card-background, transparent);
+  border: var(--site-card-border);
+  border-radius: var(--site-card-radius);
+  box-shadow: var(--site-card-shadow);
+}

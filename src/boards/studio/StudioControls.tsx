@@ -276,10 +276,11 @@ export function StudioControls({
         );
       case "seed":
         return (
-          <div className="studio__field" key={p.key}>
+          <div className="studio__field studio__field--seed" key={p.key}>
             <span>{p.label}</span>
             <input
-              className="studio__input studio__input--num"
+              aria-label={p.label}
+              className="studio__number"
               onChange={(e) => onChange(p.key, Number(e.target.value) || 1)}
               type="number"
               value={Number(v)}

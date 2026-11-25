@@ -29,8 +29,24 @@ describe("pickRoles", () => {
       style("input", "Error"),
     ]);
     expect(picked.button?.name).toBe("Ghost dark");
-    expect(picked["button-secondary"]).toBeUndefined();
+    // One button: the outlined buttons take it too.
+    expect(picked["button-secondary"]?.name).toBe("Ghost dark");
     expect(picked.input).toBeUndefined();
+  });
+
+  it("takes a dropdown, a tag (or a badge), tabs, a card and a link", () => {
+    const picked = pickRoles([
+      style("select", "Primary"),
+      style("badge", "Status"),
+      style("tabs", "Main"),
+      style("card", "Plain"),
+      style("link", "Body"),
+    ]);
+    expect(picked.select?.name).toBe("Primary");
+    expect(picked.tag?.name).toBe("Status");
+    expect(picked.tabs?.name).toBe("Main");
+    expect(picked.card?.name).toBe("Plain");
+    expect(picked.link?.name).toBe("Body");
   });
 
   it("gives nothing for a kit with no components", () => {

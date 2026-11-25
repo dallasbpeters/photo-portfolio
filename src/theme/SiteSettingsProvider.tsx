@@ -7,6 +7,7 @@ import {
   useMemo,
   useState,
 } from "react";
+import { SITE_COMPONENT_ROLES } from "../../config/siteComponents";
 import {
   defaultSiteSettings,
   type ResolvedSiteSettings,
@@ -94,6 +95,12 @@ const applyComponents = (settings: ResolvedSiteSettings): void => {
     root.style.setProperty(name, value);
   }
   componentVars = Object.keys(vars);
+  // Which parts the kit has, so src/theme/siteKit.css restyles only those
+  // and leaves a page's own look where the kit has nothing to give.
+  const roles = settings.components?.roles ?? {};
+  for (const role of SITE_COMPONENT_ROLES) {
+    root.toggleAttribute(`data-kit-${role}`, Boolean(roles[role]));
+  }
 };
 
 const applyTheme = (settings: ResolvedSiteSettings): void => {
