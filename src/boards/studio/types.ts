@@ -85,9 +85,37 @@ export type StudioParam = (
    */
   | { key: string; label: string; type: "tiles" }
 ) & {
+  /**
+   * The folding section it is listed in (ImageTool.sections, by id); above
+   * every section, without it.
+   */
+  section?: string;
   /** Shown only when this is true of the settings; always, without it. */
   when?: (values: StudioValues) => boolean;
 };
+
+/**
+ * A folding section of a tool's settings, as Pryzm lays its panel out: a
+ * title, a line on what it does, and an Enable switch (a checkbox setting,
+ * by key) that the rest of the section waits on.
+ */
+export interface StudioSection {
+  blurb?: string;
+  /** The checkbox setting that turns the section on; always on without it. */
+  enable?: string;
+  id: string;
+  /** Open when the panel first shows it. */
+  open?: boolean;
+  title: string;
+}
+
+/** A ready-made starting point (ImageTool.looks). */
+export interface StudioLook {
+  /** Shown as picture tiles under this heading; in the list, without it. */
+  group?: string;
+  name: string;
+  values: StudioValues;
+}
 
 export type StudioValues = Record<string, boolean | number | string | null>;
 
@@ -156,11 +184,13 @@ export interface ImageTool {
    * Ready-made starting points, listed with the saved settings: each is the
    * tool's defaults with these values on top, so it looks the same each time.
    */
-  looks?: { name: string; values: StudioValues }[];
+  looks?: StudioLook[];
   name: string;
   params: StudioParam[];
   /** An SVG document for the size asked. Deterministic for a given seed. */
   render: (values: StudioValues, ctx: RenderContext) => string;
+  /** Folding sections the settings are grouped in (StudioParam.section). */
+  sections?: StudioSection[];
   /** The colours a "remap" setting lists, for these settings. */
   sources?: (values: StudioValues, ctx: RenderContext) => string[];
   /**

@@ -17,7 +17,8 @@ import { type FromFrame, ImagePick } from "./ImagePick";
 import { LettersField } from "./LettersField";
 import type { BrandCopy } from "./layouts/brandCopy";
 import { newSeed } from "./rng";
-import type { StudioParam, StudioValues } from "./types";
+import { RangeField, SectionFold, SwitchField } from "./StudioFields";
+import type { StudioParam, StudioSection, StudioValues } from "./types";
 
 /**
  * A typeface from the site's picker: brand faces, Google Fonts, Fontshare.
@@ -114,6 +115,7 @@ export function StudioControls({
   onImage,
   palette,
   params,
+  sections = [],
   sources = [],
   values,
 }: {
@@ -128,185 +130,203 @@ export function StudioControls({
   onImage: (url: string, source?: string, inPlace?: boolean) => void;
   palette: string[];
   params: StudioParam[];
+  /** Folding sections the settings are grouped in (StudioParam.section). */
+  sections?: StudioSection[];
   /** The colours a "remap" setting lists (the tool's `sources`). */
   sources?: string[];
   values: StudioValues;
 }) {
   const shown = params.filter((p) => !p.when || p.when(values));
+  const settingValue = (p: StudioParam) =>
+    values[p.key] ?? ("default" in p ? p.default : null);
+  const known = new Set(sections.map((s) => s.id));
+  const field = (p: StudioParam) => {
+    const v = settingValue(p);
+    switch (p.type) {
+      case "range":
+        return (
+          <RangeField
+            key={p.key}
+            label={p.label}
+            max={p.max}
+            min={p.min}
+            onChange={(next) => onChange(p.key, next)}
+            step={p.step}
+            value={Number(v)}
+          />
+        );
+      case "select":
+        return (
+          <div className="studio__field studio__field--select" key={p.key}>
+            <span>{p.label}</span>
+            <Select
+              items={p.options}
+              onValueChange={(next) => {
+                if (next !== null) {
+                  onChange(p.key, next);
+                }
+              }}
+              value={String(v)}
+            >
+              <SelectTrigger aria-label={p.label} size="sm" tone="board">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {p.options.map((o) => (
+                  <SelectItem key={o.value} value={o.value}>
+                    {o.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        );
+      case "color":
+        return (
+          <div className="studio__field" key={p.key}>
+            <span>{p.label}</span>
+            <ColorWell
+              label={p.label}
+              onChange={(c) => onChange(p.key, c)}
+              value={String(
+                v ||
+                  p.auto?.(values, palette) ||
+                  (p.key === "bg" ? palette.at(-1) : palette[0]) ||
+                  "#000000"
+              )}
+            />
+            {p.auto ? (
+              <Button
+                disabled={!v}
+                onClick={() => onChange(p.key, "")}
+                size="xs"
+                title="Back to the theme's colour"
+                variant="outline"
+              >
+                Auto
+              </Button>
+            ) : null}
+          </div>
+        );
+      case "colors":
+        return (
+          <ColorsField
+            key={p.key}
+            label={p.label}
+            max={p.max}
+            onChange={(next) => onChange(p.key, next)}
+            palette={palette}
+            value={colorsOf(v, palette, p.count)}
+          />
+        );
+      case "remap":
+        return (
+          <RemapField
+            key={p.key}
+            label={p.label}
+            onChange={(next) => onChange(p.key, next)}
+            sources={sources}
+            value={v}
+          />
+        );
+      case "tiles":
+        return null;
+      case "font":
+        return (
+          <FontField
+            brandFace={
+              p.brandRole === "head" ? brand?.headFont : brand?.bodyFont
+            }
+            fallback={p.default}
+            key={p.key}
+            label={p.label}
+            onChange={(ref) => onChange(p.key, ref)}
+            value={v}
+          />
+        );
+      case "text":
+        return (
+          <TextField
+            brand={brand}
+            key={p.key}
+            onChange={(next) => onChange(p.key, next)}
+            param={p}
+            value={v}
+            values={values}
+          />
+        );
+      case "letters":
+        return (
+          <LettersField
+            key={p.key}
+            label={p.label}
+            onChange={(next) => onChange(p.key, next)}
+            text={String(values[p.of] ?? "")}
+            value={String(v ?? "")}
+          />
+        );
+      case "checkbox":
+        return (
+          <SwitchField
+            checked={Boolean(v)}
+            key={p.key}
+            label={p.label}
+            onChange={(next) => onChange(p.key, next)}
+          />
+        );
+      case "seed":
+        return (
+          <div className="studio__field" key={p.key}>
+            <span>{p.label}</span>
+            <input
+              className="studio__input studio__input--num"
+              onChange={(e) => onChange(p.key, Number(e.target.value) || 1)}
+              type="number"
+              value={Number(v)}
+            />
+            <button
+              aria-label="New seed"
+              className="studio__icon"
+              onClick={() => onChange(p.key, newSeed())}
+              title="New variation"
+              type="button"
+            >
+              <Dices size={15} />
+            </button>
+          </div>
+        );
+      default:
+        return (
+          <ImagePick
+            current={image}
+            fromFrame={fromFrame}
+            key={p.key}
+            label={p.label}
+            onPick={onImage}
+            selectedImage={selectedImage}
+          />
+        );
+    }
+  };
   return (
     <div className="studio__controls">
-      {shown.map((p) => {
-        const v = values[p.key] ?? ("default" in p ? p.default : null);
-        switch (p.type) {
-          case "range":
-            return (
-              <label className="studio__field" key={p.key}>
-                <span>{p.label}</span>
-                <input
-                  max={p.max}
-                  min={p.min}
-                  onChange={(e) => onChange(p.key, Number(e.target.value))}
-                  step={p.step ?? 1}
-                  type="range"
-                  value={Number(v)}
-                />
-                <output>{Number(v)}</output>
-              </label>
-            );
-          case "select":
-            return (
-              <div className="studio__field" key={p.key}>
-                <span>{p.label}</span>
-                <Select
-                  items={p.options}
-                  onValueChange={(next) => {
-                    if (next !== null) {
-                      onChange(p.key, next);
-                    }
-                  }}
-                  value={String(v)}
-                >
-                  <SelectTrigger aria-label={p.label} size="sm" tone="board">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {p.options.map((o) => (
-                      <SelectItem key={o.value} value={o.value}>
-                        {o.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            );
-          case "color":
-            return (
-              <div className="studio__field" key={p.key}>
-                <span>{p.label}</span>
-                <ColorWell
-                  label={p.label}
-                  onChange={(c) => onChange(p.key, c)}
-                  value={String(
-                    v ||
-                      p.auto?.(values, palette) ||
-                      (p.key === "bg" ? palette.at(-1) : palette[0]) ||
-                      "#000000"
-                  )}
-                />
-                {p.auto ? (
-                  <Button
-                    disabled={!v}
-                    onClick={() => onChange(p.key, "")}
-                    size="xs"
-                    title="Back to the theme's colour"
-                    variant="outline"
-                  >
-                    Auto
-                  </Button>
-                ) : null}
-              </div>
-            );
-          case "colors":
-            return (
-              <ColorsField
-                key={p.key}
-                label={p.label}
-                max={p.max}
-                onChange={(next) => onChange(p.key, next)}
-                palette={palette}
-                value={colorsOf(v, palette, p.count)}
-              />
-            );
-          case "remap":
-            return (
-              <RemapField
-                key={p.key}
-                label={p.label}
-                onChange={(next) => onChange(p.key, next)}
-                sources={sources}
-                value={v}
-              />
-            );
-          case "tiles":
-            return null;
-          case "font":
-            return (
-              <FontField
-                brandFace={
-                  p.brandRole === "head" ? brand?.headFont : brand?.bodyFont
-                }
-                fallback={p.default}
-                key={p.key}
-                label={p.label}
-                onChange={(ref) => onChange(p.key, ref)}
-                value={v}
-              />
-            );
-          case "text":
-            return (
-              <TextField
-                brand={brand}
-                key={p.key}
-                onChange={(next) => onChange(p.key, next)}
-                param={p}
-                value={v}
-                values={values}
-              />
-            );
-          case "letters":
-            return (
-              <LettersField
-                key={p.key}
-                label={p.label}
-                onChange={(next) => onChange(p.key, next)}
-                text={String(values[p.of] ?? "")}
-                value={String(v ?? "")}
-              />
-            );
-          case "checkbox":
-            return (
-              <label className="studio__check" key={p.key}>
-                <input
-                  checked={Boolean(v)}
-                  onChange={(e) => onChange(p.key, e.target.checked)}
-                  type="checkbox"
-                />
-                {p.label}
-              </label>
-            );
-          case "seed":
-            return (
-              <div className="studio__field" key={p.key}>
-                <span>{p.label}</span>
-                <input
-                  className="studio__input studio__input--num"
-                  onChange={(e) => onChange(p.key, Number(e.target.value) || 1)}
-                  type="number"
-                  value={Number(v)}
-                />
-                <button
-                  aria-label="New seed"
-                  className="studio__icon"
-                  onClick={() => onChange(p.key, newSeed())}
-                  title="New variation"
-                  type="button"
-                >
-                  <Dices size={15} />
-                </button>
-              </div>
-            );
-          default:
-            return (
-              <ImagePick
-                current={image}
-                fromFrame={fromFrame}
-                key={p.key}
-                label={p.label}
-                onPick={onImage}
-                selectedImage={selectedImage}
-              />
-            );
-        }
+      {shown.filter((p) => !(p.section && known.has(p.section))).map(field)}
+      {sections.map((s) => {
+        const enable = s.enable
+          ? params.find((p) => p.key === s.enable)
+          : undefined;
+        return (
+          <SectionFold
+            enabled={enable ? Boolean(settingValue(enable)) : true}
+            key={s.id}
+            onEnable={(next) => s.enable && onChange(s.enable, next)}
+            section={s}
+          >
+            {shown
+              .filter((p) => p.section === s.id && p.key !== s.enable)
+              .map(field)}
+          </SectionFold>
+        );
       })}
     </div>
   );

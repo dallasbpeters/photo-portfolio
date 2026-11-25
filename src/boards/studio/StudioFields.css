@@ -1,0 +1,235 @@
+/* The Studio panel's controls (StudioFields.tsx), laid out like Pryzm's
+   props: name, a number box, the slider; switches; folding sections. */
+
+.studio__field--range {
+  grid-template-columns: 7rem 4.25rem minmax(0, 1fr);
+}
+
+.studio__field--select {
+  grid-template-columns: 7rem minmax(0, 1fr);
+}
+
+.studio__field--select > :last-child {
+  width: 100%;
+}
+
+.studio__field--switch {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.studio__number {
+  width: 100%;
+  height: calc(var(--spacing) * 8);
+  padding-inline: calc(var(--spacing) * 2);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  text-align: center;
+  background: color-mix(in oklch, var(--color-board-ink) 5%, transparent);
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 16%, transparent);
+  border-radius: var(--radius-control);
+}
+
+.studio__number:focus-visible {
+  outline: 2px solid var(--color-board-ink);
+  outline-offset: 1px;
+}
+
+/* A thin track filled up to the thumb, and a round thumb to grab. */
+.studio__slider,
+.studio__field input[type="range"] {
+  width: 100%;
+  height: 1.25rem;
+  margin: 0;
+  appearance: none;
+  cursor: pointer;
+  background: transparent;
+}
+
+.studio__slider::-webkit-slider-runnable-track,
+.studio__field input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  background: linear-gradient(
+    to right,
+    var(--color-board-ink) 0 var(--fill, 0%),
+    color-mix(in oklch, var(--color-board-ink) 14%, transparent) var(--fill, 0%)
+  );
+  border-radius: 999px;
+}
+
+.studio__slider::-moz-range-track,
+.studio__field input[type="range"]::-moz-range-track {
+  height: 4px;
+  background: color-mix(in oklch, var(--color-board-ink) 14%, transparent);
+  border-radius: 999px;
+}
+
+.studio__slider::-moz-range-progress,
+.studio__field input[type="range"]::-moz-range-progress {
+  height: 4px;
+  background: var(--color-board-ink);
+  border-radius: 999px;
+}
+
+.studio__slider::-webkit-slider-thumb,
+.studio__field input[type="range"]::-webkit-slider-thumb {
+  width: 1rem;
+  height: 1rem;
+  margin-top: calc(2px - 0.5rem);
+  appearance: none;
+  background: var(--color-board-panel);
+  border: 1.5px solid var(--color-board-ink);
+  border-radius: 50%;
+}
+
+.studio__slider::-moz-range-thumb,
+.studio__field input[type="range"]::-moz-range-thumb {
+  width: 0.875rem;
+  height: 0.875rem;
+  background: var(--color-board-panel);
+  border: 1.5px solid var(--color-board-ink);
+  border-radius: 50%;
+}
+
+.studio__slider:focus-visible {
+  outline: 2px solid var(--color-board-ink);
+  outline-offset: 2px;
+  border-radius: var(--radius-control);
+}
+
+/* On and off. */
+.studio__switch {
+  position: relative;
+  width: 2.25rem;
+  height: 1.25rem;
+  padding: 0;
+  cursor: pointer;
+  background: color-mix(in oklch, var(--color-board-ink) 18%, transparent);
+  border-radius: 999px;
+  transition: background 120ms ease-out;
+}
+
+.studio__switch[aria-checked="true"] {
+  background: var(--color-board-ink);
+}
+
+.studio__switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(1.25rem - 4px);
+  height: calc(1.25rem - 4px);
+  background: var(--color-board-panel);
+  border-radius: 50%;
+  transition: transform 120ms ease-out;
+}
+
+.studio__switch[aria-checked="true"] .studio__switch-knob {
+  transform: translateX(1rem);
+}
+
+.studio__switch:focus-visible {
+  outline: 2px solid var(--color-board-ink);
+  outline-offset: 2px;
+}
+
+/* A section that folds: a rule above, the title and a chevron. */
+.studio-section {
+  border-top: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 12%, transparent);
+}
+
+.studio-section__head {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  padding-block: calc(var(--spacing) * 3);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.studio-section__head::-webkit-details-marker {
+  display: none;
+}
+
+/* A section whose switch is on says so while folded. */
+.studio-section__on {
+  width: 6px;
+  height: 6px;
+  background: var(--color-board-ink);
+  border-radius: 50%;
+}
+
+.studio-section__chevron {
+  margin-left: auto;
+  opacity: 0.6;
+  transition: transform 120ms ease-out;
+}
+
+.studio-section[open] .studio-section__chevron {
+  transform: rotate(180deg);
+}
+
+.studio-section__body {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  padding-bottom: calc(var(--spacing) * 3);
+}
+
+.studio-section__blurb {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: color-mix(in oklch, var(--color-board-ink) 60%, transparent);
+}
+
+/* Ready-made looks as picture tiles (LookTiles.tsx). */
+.studio-looks {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+}
+
+.studio-looks__group {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.studio-looks__title {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.studio-looks__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr));
+  gap: calc(var(--spacing) * 2);
+}
+
+.studio-looks__tile {
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 12%, transparent);
+  border-radius: calc(var(--radius-control) * 2);
+}
+
+.studio-looks__tile canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.studio-looks__tile:hover {
+  border-color: color-mix(in oklch, var(--color-board-ink) 45%, transparent);
+}
+
+.studio-looks__tile[aria-pressed="true"] {
+  outline: 2px solid var(--color-board-ink);
+  outline-offset: 1px;
+}

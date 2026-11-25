@@ -1,3 +1,4 @@
+import { backdropTool } from "./generators/backdrop";
 import { blobsTool } from "./generators/blobs";
 import { contoursTool } from "./generators/contours";
 import { ditherTool } from "./generators/dither";
@@ -25,6 +26,7 @@ import type { ImageTool, StudioParam, StudioValues } from "./types";
 
 /** Every image tool in the Studio, in the order the panel lists them. */
 export const IMAGE_TOOLS: ImageTool[] = [
+  backdropTool,
   meshTool,
   liquidTool,
   patternTool,

@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/select";
 import { paletteFor } from "./chosenColors";
 import type { StudioComposition } from "./composition";
+import { LookTiles } from "./LookTiles";
 import { useBrandCopy } from "./layouts/brandCopy";
 import { PresetBar } from "./PresetBar";
 import { saveBlob, svgToPngBlob } from "./render";
@@ -345,7 +346,7 @@ export function ImageToolView({
       </div>
       {paint.bar}
       <p className="studio__blurb">{tool.blurb}</p>
-      <div className="studio__field">
+      <div className="studio__field studio__field--select">
         <span>Size</span>
         <Select
           items={sizes.map((s, i) => ({ label: s.label, value: String(i) }))}
@@ -370,9 +371,16 @@ export function ImageToolView({
       </div>
       <PresetBar
         defaults={defaultsOf(tool.params)}
-        looks={tool.looks}
+        looks={tool.looks?.filter((l) => !l.group)}
         onLoad={onValues}
         tool={tool.id}
+        values={values}
+      />
+      <LookTiles
+        ctx={ctx}
+        defaults={defaultsOf(tool.params)}
+        onLoad={onValues}
+        tool={tool}
         values={values}
       />
       <StudioControls
@@ -394,6 +402,7 @@ export function ImageToolView({
         }}
         palette={palette}
         params={tool.params}
+        sections={tool.sections}
         selectedImage={selectedImage}
         sources={sources}
         values={values}
