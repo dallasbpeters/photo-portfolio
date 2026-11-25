@@ -3,6 +3,7 @@ import {
   type RefObject,
   useState,
 } from "react";
+import { stackHolding } from "../../../config/stackLayout";
 import type { BoardItem } from "../../types";
 import type { Box } from "./creativeModel";
 import { resized } from "./resize";
@@ -144,7 +145,11 @@ export const useGroupDrag = ({
    * (Shift frees it); sides stretch one way.
    */
   const startScale = (e: ReactPointerEvent, handle: Handle) => {
-    const chosen = layers.filter((l) => selectedIds.includes(l.id));
+    // An item an auto layout holds is left to its stack, which places it and
+    // never scales it: only the stack's own box takes part.
+    const chosen = layers.filter(
+      (l) => selectedIds.includes(l.id) && !stackHolding(layers, l.id)
+    );
     const union = unionOf(chosen.map(boxOf));
     if (!union) {
       return;

@@ -3,6 +3,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { stackHolding } from "../../../config/stackLayout";
 import type { BoardItem } from "../../types";
 import { GroupOutline, LayerBody } from "./ArtboardLayers";
 import type { Box } from "./creativeModel";
@@ -259,6 +260,8 @@ export function Artboard({
       dx: local.dx,
       dy: local.dy,
       frame,
+      // In an auto layout the stack sizes the text; its type never scales.
+      inStack: stackHolding(layers, drag.id) !== null,
       inset,
       others,
       shift: e.shiftKey,

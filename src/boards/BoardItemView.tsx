@@ -4,6 +4,7 @@ import { type RefObject, useEffect, useRef } from "react";
 import type { BoardItem } from "../types";
 import { BoardToolBar } from "./BoardToolBar";
 import { opacityCss } from "./creative/layerOpacity";
+import { useFitText } from "./creative/useFitText";
 import type { ResizeHandle } from "./geometry/alignmentGuides";
 import { nearestInput } from "./geometry/portGeometry";
 import { fitsContent, useAutoHeight } from "./hooks/useAutoHeight";
@@ -335,6 +336,9 @@ export function BoardItemView({
   const boxRef = useAutoHeight(item, readOnly, onPatch);
 
   const fieldRef = useEditingCaret(isEditing);
+  // A text set to fit its words (always, inside an auto layout) resizes its
+  // box here as it does in the frame editor, so it never hangs out.
+  useFitText(fieldRef, item, isWritable && !readOnly ? onPatch : undefined);
 
   const { handleDragHover, handleDragLeave } = useNearestInputDrop(
     item,

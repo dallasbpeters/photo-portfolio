@@ -158,6 +158,8 @@ export const resizeStep = (
     dx: number;
     dy: number;
     frame: Box;
+    /** Held by an auto layout: the type keeps its size whatever the box. */
+    inStack?: boolean;
     /** Margins inside the box round what's drawn (visibleEdges.ts). */
     inset?: Insets | null;
     others: Box[];
@@ -182,7 +184,7 @@ export const resizeStep = (
   // Text scales its type with a corner drag, as a design tool does; an edge
   // drag only changes where it wraps.
   const fontSize =
-    isText && corner && drag.originFont
+    isText && corner && !m.inStack && drag.originFont
       ? Math.max(
           8,
           Math.round((drag.originFont * box.width) / drag.origin.width)

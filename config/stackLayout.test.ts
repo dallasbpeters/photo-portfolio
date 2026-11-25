@@ -23,7 +23,8 @@ const text = (
 });
 const box = (
   id: string,
-  stack: Partial<StackConfig> & { children: string[] }
+  stack: Partial<StackConfig> & { children: string[] },
+  width = 10
 ) => ({
   config: {
     fill: null,
@@ -35,7 +36,7 @@ const box = (
   height: 10,
   id,
   kind: "drawing",
-  width: 10,
+  width,
   x: 100,
   y: 200,
 });
@@ -60,11 +61,15 @@ describe("layoutStacks", () => {
     const items = [
       text("a", 0, 0, 120, 30),
       text("b", 500, 500, 80, 20),
-      box("s", {
-        children: ["a", "b"],
-        gap: 10,
-        padding: { bottom: 4, left: 8, right: 8, top: 6 },
-      }),
+      box(
+        "s",
+        {
+          children: ["a", "b"],
+          gap: 10,
+          padding: { bottom: 4, left: 8, right: 8, top: 6 },
+        },
+        136
+      ),
     ];
     const out = layoutStacks(items);
     expect(at(out, "a")).toMatchObject({ x: 108, y: 206 });
@@ -97,10 +102,14 @@ describe("layoutStacks", () => {
   it("lays out an inner stack before the outer one stacks it", () => {
     const items = [
       text("a", 0, 0, 40, 10),
-      box("inner", {
-        children: ["a"],
-        padding: { bottom: 5, left: 5, right: 5, top: 5 },
-      }),
+      box(
+        "inner",
+        {
+          children: ["a"],
+          padding: { bottom: 5, left: 5, right: 5, top: 5 },
+        },
+        50
+      ),
       text("b", 0, 0, 40, 10),
       box("outer", {
         children: ["inner", "b"],
@@ -111,6 +120,44 @@ describe("layoutStacks", () => {
     const out = layoutStacks(items);
     expect(at(out, "inner")).toMatchObject({ height: 20, width: 50 });
     expect(at(out, "b")).toMatchObject({ y: 220 });
+  });
+
+  it("stretches text to the inside width and makes it fit its words", () => {
+    const out = layoutStacks([
+      text("a", 0, 0, 60, 30),
+      text("b", 0, 0, 200, 20),
+      box(
+        "s",
+        {
+          children: ["a", "b"],
+          padding: { bottom: 0, left: 10, right: 10, top: 0 },
+        },
+        300
+      ),
+    ]);
+    expect(at(out, "a")?.width).toBe(280);
+    expect(at(out, "b")?.width).toBe(280);
+    expect(at(out, "s")?.width).toBe(300);
+    const fit = out.find((i) => i.id === "a")?.config as { autosize?: string };
+    expect(fit.autosize).toBe("height");
+  });
+
+  it("lets text hug its words in a stack that runs across", () => {
+    const out = layoutStacks([
+      text("a", 0, 0, 60, 30),
+      box("s", { children: ["a"], direction: "horizontal" }),
+    ]);
+    const fit = out.find((i) => i.id === "a")?.config as { autosize?: string };
+    expect(fit.autosize).toBe("both");
+    expect(at(out, "a")?.width).toBe(60);
+  });
+
+  it("keeps a stack's items in front of its box", () => {
+    const out = layoutStacks([
+      { ...text("a", 0, 0, 60, 30), z: 1 },
+      { ...box("s", { children: ["a"] }, 80), z: 5 },
+    ]);
+    expect(out.find((i) => i.id === "a")?.z).toBe(6);
   });
 
   it("returns the same array when nothing moves", () => {
