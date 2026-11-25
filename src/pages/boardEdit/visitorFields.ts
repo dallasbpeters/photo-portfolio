@@ -13,8 +13,8 @@ import type { BoardItem } from "../../types";
 
 /**
  * What a visitor may change on a board, grouped by frame: text layers
- * switched to "Visitors can edit", and the text settings the component
- * copies on it expose (overridable, of type text), as the server allows them
+ * switched to "Visitors can edit", and the text and colour settings the
+ * component copies on it expose (overridable), as the server allows them
  * (api/_lib/boardVisitorEdit.ts).
  */
 
@@ -24,6 +24,8 @@ export interface VisitorField {
   itemId: string;
   label: string;
   propId: string;
+  /** Words in a text editor, or a colour in a picker. */
+  type: "color" | "text";
   value: string;
 }
 
@@ -45,6 +47,7 @@ const fieldsOf = (
           itemId: item.id,
           label: visitorLabelOf(item),
           propId: TEXT_FIELD,
+          type: "text" as const,
           value: item.body ?? "",
         },
       ];
@@ -55,12 +58,16 @@ const fieldsOf = (
       return [];
     }
     return component.props
-      .filter((p) => p.type === "text" && p.overridable !== false)
+      .filter(
+        (p) =>
+          (p.type === "text" || p.type === "color") && p.overridable !== false
+      )
       .map((p) => ({
         component: component.name,
         itemId: item.id,
         label: p.name,
         propId: p.id,
+        type: p.type === "color" ? ("color" as const) : ("text" as const),
         value: propValue(component, p, instance.props),
       }));
   });

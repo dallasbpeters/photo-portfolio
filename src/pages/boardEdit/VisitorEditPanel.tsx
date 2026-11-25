@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { toast } from "sonner";
+import { ColorWell } from "../../boards/ColorWell";
 import type { BrandComponent } from "../../boards/components/model";
 import { boardHistoryApi, boardPass } from "../../services/boardHistory";
 import type { BoardItem } from "../../types";
@@ -191,13 +192,23 @@ export function VisitorEditPanel({
                       {f.label}
                       <small> · {f.component}</small>
                     </span>
-                    <VisitorTextEditor
-                      label={`${f.label} in ${g.name}`}
-                      onChange={(next) =>
-                        setDrafts((d) => ({ ...d, [fieldKey(f)]: next }))
-                      }
-                      value={f.value}
-                    />
+                    {f.type === "color" ? (
+                      <ColorWell
+                        label={`${f.label} in ${g.name}`}
+                        onChange={(next) =>
+                          setDrafts((d) => ({ ...d, [fieldKey(f)]: next }))
+                        }
+                        value={drafts[fieldKey(f)] ?? f.value}
+                      />
+                    ) : (
+                      <VisitorTextEditor
+                        label={`${f.label} in ${g.name}`}
+                        onChange={(next) =>
+                          setDrafts((d) => ({ ...d, [fieldKey(f)]: next }))
+                        }
+                        value={f.value}
+                      />
+                    )}
                   </div>
                 ))}
               </section>

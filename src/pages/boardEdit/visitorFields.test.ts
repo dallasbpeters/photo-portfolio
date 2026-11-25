@@ -87,7 +87,7 @@ const copy = (id: string, x: number, title?: string): BoardItem => ({
   z: 1,
 });
 
-it("lists each frame's exposed text, with its current words", () => {
+it("lists each frame's exposed text and colours, with their current values", () => {
   const groups = visitorFields(
     [
       frame("f1", "Page 1", 0),
@@ -109,7 +109,16 @@ it("lists each frame's exposed text, with its current words", () => {
       itemId: "a",
       label: "Title",
       propId: "title",
+      type: "text",
       value: "Review the request",
+    },
+    {
+      component: "FigureCaption",
+      itemId: "a",
+      label: "Ink",
+      propId: "ink",
+      type: "color",
+      value: "",
     },
   ]);
   // A copy that sets nothing shows the component's own words.
@@ -137,6 +146,7 @@ it("lists a text layer switched to Visitors can edit, by its kept name", () => {
       itemId: "t1",
       label: "Headline",
       propId: "body",
+      type: "text",
       value: "Start with the way you quote today",
     },
   ]);

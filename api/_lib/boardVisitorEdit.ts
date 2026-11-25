@@ -16,14 +16,17 @@ import { passwordMatches, type ReviewAccess } from "./reviewAccess.js";
  *
  * What a visitor may change is what the board's frames expose: the words of
  * text layers switched to "Visitors can edit" (config/visitorText.ts), and
- * the text settings of the component copies on it, as their components
- * allow (overridable, of type text). Nothing else on the board is theirs.
+ * the text and colour settings of the component copies on it, as their
+ * components allow (overridable; a colour as plain hex). Nothing else on the
+ * board is theirs.
  * Each edit is kept in the board's history with the name they gave.
  */
 
 type Sql = ReturnType<typeof getSql>;
 
 export const MAX_AUTHOR = 60;
+/** A colour a visitor may set: plain hex, nothing a page could run. */
+const HEX_COLOUR = /^#[\da-f]{6}([\da-f]{2})?$/i;
 export const MAX_VALUE = 4000;
 const MAX_CHANGES = 100;
 
@@ -106,6 +109,40 @@ export const cleanAuthor = (raw: unknown): string | null => {
   return name ? name.slice(0, MAX_AUTHOR) : null;
 };
 
+type Rule = (change: VisitorChange) => boolean;
+
+/**
+ * Which changes a visitor may make on these items: the words of a text layer
+ * switched on for them, or an exposed text or colour setting of a component
+ * copy (a colour as plain hex only).
+ */
+export const visitorRules = (
+  items: { config?: unknown; id: string; kind: string }[],
+  components: {
+    id: string;
+    props: { id: string; overridable?: boolean; type: string }[];
+  }[]
+): { allowed: Rule; isOpenText: Rule } => {
+  const isOpenText: Rule = (change) => {
+    const item = items.find((i) => i.id === change.itemId);
+    return Boolean(item && change.propId === TEXT_FIELD && isVisitorText(item));
+  };
+  const allowed: Rule = (change) => {
+    if (isOpenText(change)) {
+      return true;
+    }
+    const item = items.find((i) => i.id === change.itemId);
+    const componentId = bag(item?.config)?.component;
+    const component = components.find((c) => c.id === componentId);
+    const prop = component?.props.find((p) => p.id === change.propId);
+    const fits =
+      prop?.type === "text" ||
+      (prop?.type === "color" && HEX_COLOUR.test(change.value));
+    return item?.kind === "component" && fits && prop?.overridable !== false;
+  };
+  return { allowed, isOpenText };
+};
+
 /**
  * Applies a visitor's changes: each must be an exposed text setting of a
  * component copy on this board. Returns how many were applied; those that
@@ -119,24 +156,7 @@ export const applyVisitorChanges = async (
 ): Promise<number> => {
   const items = await loadItems(sql, boardId);
   const components = await componentsUsedBy(sql, items);
-  const isOpenText = (change: VisitorChange): boolean => {
-    const item = items.find((i) => i.id === change.itemId);
-    return Boolean(item && change.propId === TEXT_FIELD && isVisitorText(item));
-  };
-  const allowed = (change: VisitorChange): boolean => {
-    if (isOpenText(change)) {
-      return true;
-    }
-    const item = items.find((i) => i.id === change.itemId);
-    const componentId = bag(item?.config)?.component;
-    const component = components.find((c) => c.id === componentId);
-    const prop = component?.props.find((p) => p.id === change.propId);
-    return (
-      item?.kind === "component" &&
-      prop?.type === "text" &&
-      prop.overridable !== false
-    );
-  };
+  const { allowed, isOpenText } = visitorRules(items, components);
   const applied = changes.filter(allowed);
   if (applied.length === 0) {
     return 0;

@@ -90,3 +90,30 @@ describe("saving a text layer opened to visitors", () => {
     });
   });
 });
+
+describe("what a visitor may change on a component copy", () => {
+  it("takes its text and a plain hex colour, and nothing else", async () => {
+    const { visitorRules } = await import("./boardVisitorEdit.js");
+    const { allowed } = visitorRules(
+      [{ config: { component: "c1" }, id: "copy", kind: "component" }],
+      [
+        {
+          id: "c1",
+          props: [
+            { id: "title", type: "text" },
+            { id: "ink", type: "color" },
+            { id: "logo", type: "image" },
+            { id: "locked", overridable: false, type: "text" },
+          ],
+        },
+      ]
+    );
+    const change = (propId: string, value: string) =>
+      allowed({ itemId: "copy", propId, value });
+    expect(change("title", "New words")).toBe(true);
+    expect(change("ink", "#0048b0")).toBe(true);
+    expect(change("ink", "red; background:url(x)")).toBe(false);
+    expect(change("logo", "https://example.com/x.png")).toBe(false);
+    expect(change("locked", "No")).toBe(false);
+  });
+});
