@@ -88,6 +88,8 @@ export function MultiBar({
   onDuplicate,
   onGroupVectors,
   onPatch,
+  onShader,
+  onStack,
   onToBoard,
 }: {
   layers: BoardItem[];
@@ -97,6 +99,10 @@ export function MultiBar({
   /** Joins the selected vector shapes into one (⌘G). */
   onGroupVectors?: () => void;
   onPatch: (patches: Map<string, Partial<BoardItem>>) => void;
+  /** Opens the Studio's Shader Builder on the selection (⇧H). */
+  onShader?: () => void;
+  /** Puts the selection into an auto-layout stack (⇧A). */
+  onStack?: () => void;
   onToBoard: () => void;
 }) {
   const few = layers.length < 3;
@@ -110,6 +116,19 @@ export function MultiBar({
       {onGroupVectors && layers.filter(isVectorShape).length > 1 ? (
         <Icon label="Group into one vector shape (⌘G)" onClick={onGroupVectors}>
           Group
+        </Icon>
+      ) : null}
+      {onStack ? (
+        <Icon label="Auto layout: stack them in a box (⇧A)" onClick={onStack}>
+          Stack
+        </Icon>
+      ) : null}
+      {onShader ? (
+        <Icon
+          label="Run them through a shader in the Studio (⇧H)"
+          onClick={onShader}
+        >
+          Shader
         </Icon>
       ) : null}
       <span className="creative__divider" />

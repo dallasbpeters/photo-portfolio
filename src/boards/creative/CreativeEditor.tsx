@@ -127,6 +127,7 @@ export function CreativeEditor({
     ui: {
       close: onClose,
       openPalette: () => setOverlay("palette"),
+      openShader: () => setStudio("shader"),
       openShortcuts: () => setOverlay("shortcuts"),
       openStudio: () => setStudio("gradient"),
       toggleGenerate: () => setShowGenerate((v) => !v),
@@ -348,6 +349,8 @@ export function CreativeEditor({
             onDuplicate={() => cmd.copyMany(chosen)}
             onGroupVectors={cmd.vector.group}
             onPatch={patchMany}
+            onShader={() => setStudio("shader")}
+            onStack={cmd.stack}
             onToBoard={() => cmd.toBoard(chosen)}
           />
         ) : null}
@@ -362,6 +365,7 @@ export function CreativeEditor({
             onOutline={cmd.outline}
             onPatch={(next) => patch(selected.id, next)}
             onReorder={(how) => cmd.order(selected.id, how)}
+            onShader={() => setStudio("shader")}
             onToBoard={() => cmd.toBoard([selected])}
             onVector={cmd.vector}
           />

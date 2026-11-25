@@ -15,6 +15,7 @@ import { SchemeTool } from "./color/SchemeTool";
 import type { StudioComposition } from "./composition";
 import { ImageToolView, type StudioEditing } from "./ImageToolView";
 import { lastValues, rememberValues } from "./presets";
+import { SHADER_TOOL_ID, ShaderTool } from "./shader/ShaderTool";
 import {
   DEFAULT_PALETTE,
   defaultsOf,
@@ -34,7 +35,7 @@ import "./Studio.css";
  * chosen; palettes can be saved back to the brand kit.
  */
 
-const GROUPS = ["Images", "Colour", "Type"] as const;
+const GROUPS = ["Images", "Shaders", "Colour", "Type"] as const;
 
 const DOCKS: { Icon: typeof PanelLeft; id: Dock; label: string }[] = [
   { Icon: PanelLeft, id: "left", label: "Dock on the left" },
@@ -148,6 +149,16 @@ export function StudioPanel({
     }
     if (toolId === "scheme") {
       return <SchemeTool onAdd={onAdd} selectedImage={selectedImage} />;
+    }
+    if (toolId === SHADER_TOOL_ID) {
+      return (
+        <ShaderTool
+          editing={editing}
+          frame={frame}
+          onAdd={onAdd}
+          selectedImage={selectedImage}
+        />
+      );
     }
     if (toolId === "type-scale") {
       return (

@@ -48,7 +48,7 @@ export const IMAGE_TOOLS: ImageTool[] = [
 /** Neutral colours for when no brand is chosen. */
 export interface StudioToolInfo {
   blurb: string;
-  group: "Colour" | "Images" | "Type";
+  group: "Colour" | "Images" | "Shaders" | "Type";
   id: string;
   name: string;
 }
@@ -88,6 +88,13 @@ export const STUDIO_TOOLS: StudioToolInfo[] = [
     group: "Type",
     id: "type-scale",
     name: "Type & Spacing Scale",
+  },
+  {
+    blurb:
+      "The shader library in the Studio: run the selected layers (text, shapes, pictures) or any picture through a stack of shaders, then add it to the frame.",
+    group: "Shaders",
+    id: "shader",
+    name: "Shader Builder",
   },
 ];
 

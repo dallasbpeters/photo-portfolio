@@ -1,0 +1,244 @@
+import { ImageIcon, Layers } from "lucide-react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { useActiveBrand } from "../../brand/ActiveBrand";
+import { KitShaderPreview, shaderConfigOf } from "../../brand/KitShaderPreview";
+import { renderShaderStack } from "../../canvas/renderShaderStack";
+import { ShaderControls } from "../../shaders/ShaderControls";
+import { ShaderView } from "../../shaders/ShaderView";
+import { isShaderConfig, type ShaderConfig } from "../../shaders/shaderConfig";
+import { ImagePick } from "../ImagePick";
+import type { StudioEditing } from "../ImageToolView";
+import type { StudioFrame } from "../StudioPanel";
+import type { StudioRecipe } from "../types";
+import "./ShaderTool.css";
+
+/**
+ * Shaders in the Studio: anything in the frame run through the shader library.
+ *
+ * The input is a picture of what is selected in the frame editor (text,
+ * shapes, pictures, a component, a stack), taken again each time it is
+ * picked, or any picture the Studio can pick. The stack is built here with
+ * the board's own shader controls, from nothing or from one of the brand's
+ * saved shaders, and lands in the frame as a picture that keeps its stack,
+ * so "Edit in Studio" opens it as it was.
+ */
+
+export const SHADER_TOOL_ID = "shader";
+
+const EMPTY: ShaderConfig = { imageFit: "contain", layers: [] };
+const FALLBACK = { h: 1200, w: 1200 };
+
+/** The stack a Studio shader picture was made with. */
+const stackOf = (recipe: StudioRecipe | null | undefined): ShaderConfig => {
+  const raw = recipe?.values.stack;
+  if (typeof raw !== "string") {
+    return EMPTY;
+  }
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return isShaderConfig(parsed) ? parsed : EMPTY;
+  } catch {
+    return EMPTY;
+  }
+};
+
+/** A picture's pixel size, read once it loads. */
+const useNaturalSize = (url: string | null) => {
+  const [size, setSize] = useState<{ h: number; w: number } | null>(null);
+  useEffect(() => {
+    if (!url) {
+      setSize(null);
+      return;
+    }
+    const img = new Image();
+    img.onload = () => setSize({ h: img.naturalHeight, w: img.naturalWidth });
+    img.src = url;
+  }, [url]);
+  return size;
+};
+
+export function ShaderTool({
+  editing,
+  frame,
+  onAdd,
+  selectedImage,
+}: {
+  editing?: StudioEditing;
+  frame?: StudioFrame;
+  onAdd: (file: File, recipe?: StudioRecipe) => Promise<void> | void;
+  selectedImage?: string | null;
+}) {
+  const brand = useActiveBrand();
+  const saved = brand?.kit?.resolvedDoc.shaders ?? [];
+  const [config, setConfig] = useState<ShaderConfig>(() =>
+    stackOf(editing?.recipe)
+  );
+  const [source, setSource] = useState<string | null>(selectedImage ?? null);
+  const [inPlace, setInPlace] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const natural = useNaturalSize(source);
+
+  // Opened over a selection in the frame: that selection is the input.
+  const snapshot = frame?.snapshot;
+  const selected = (frame?.selectionCount ?? 0) > 0;
+  useEffect(() => {
+    if (!(snapshot && selected)) {
+      return;
+    }
+    let live = true;
+    snapshot()
+      .then((blob) => {
+        if (live) {
+          setSource(URL.createObjectURL(blob));
+          setInPlace(false);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [snapshot, selected]);
+
+  const size = (inPlace ? frame?.size : null) ?? natural ?? FALLBACK;
+  const recipe = (): StudioRecipe => ({
+    image: null,
+    size,
+    tool: SHADER_TOOL_ID,
+    values: { stack: JSON.stringify(config) },
+  });
+
+  const render = async () => {
+    const blob = await renderShaderStack(config, source, {
+      height: size.h,
+      width: size.w,
+    });
+    return new File([blob], "shader.png", { type: "image/png" });
+  };
+
+  const run = async (to: (file: File, made: StudioRecipe) => unknown) => {
+    setBusy(true);
+    try {
+      await to(await render(), recipe());
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't draw the shader");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const replacing = editing?.recipe?.tool === SHADER_TOOL_ID;
+  const add = () => {
+    if (replacing && editing) {
+      return run(editing.onReplace);
+    }
+    if (inPlace && frame?.onOver) {
+      return run(frame.onOver);
+    }
+    return run(onAdd);
+  };
+
+  const fromFrame = snapshot
+    ? {
+        label: selected
+          ? `Selection (${frame?.selectionCount})`
+          : "Whole frame",
+        take: snapshot,
+        takeInPlace: frame?.snapshotInPlace,
+      }
+    : undefined;
+
+  let addLabel = busy ? "Drawing…" : "Add to the board";
+  if (!busy && replacing) {
+    addLabel = "Update the layer";
+  } else if (!busy && frame) {
+    addLabel = "Add to frame";
+  }
+
+  return (
+    <div className="shader-tool">
+      <p className="studio__blurb">
+        Run anything through a shader. Select layers in the frame (text, shapes,
+        pictures) and they are the input; or pick any picture.
+      </p>
+      <div
+        className="studio__preview shader-tool__preview"
+        style={{ aspectRatio: `${size.w} / ${size.h}` }}
+      >
+        <ShaderView config={config} imageUrl={source} />
+      </div>
+
+      <ImagePick
+        current={source}
+        fromFrame={fromFrame}
+        label="Input"
+        onPick={(url, _from, place) => {
+          setSource(url);
+          setInPlace(Boolean(place));
+        }}
+        selectedImage={selectedImage}
+      />
+
+      {saved.length > 0 ? (
+        <section className="shader-tool__library">
+          <span className="shader-tool__heading">
+            <Layers size={13} /> {brand?.kit?.name} shaders
+          </span>
+          <div className="shader-tool__saved">
+            {saved.map((shader) => (
+              <button
+                className="shader-tool__tile"
+                key={shader.id}
+                onClick={() => setConfig(shaderConfigOf(shader))}
+                title={`Start from ${shader.name}`}
+                type="button"
+              >
+                <KitShaderPreview shader={shader} />
+                <span className="shader-tool__tile-name">{shader.name}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      <section className="shader-tool__library">
+        <span className="shader-tool__heading">Shader stack</span>
+        <ShaderControls
+          config={config}
+          imageUrl={source}
+          onChange={setConfig}
+        />
+      </section>
+
+      <div className="studio__actions">
+        <button
+          className="studio__button studio__button--primary"
+          disabled={busy || config.layers.length === 0}
+          onClick={() => void add()}
+          type="button"
+        >
+          {addLabel}
+        </button>
+        {frame && !replacing ? (
+          <button
+            className="studio__button"
+            disabled={busy || config.layers.length === 0}
+            onClick={() => void run(frame.onBackground)}
+            title="Fills the frame, behind every layer"
+            type="button"
+          >
+            <ImageIcon size={14} /> Set as background
+          </button>
+        ) : null}
+        <button
+          className="studio__button"
+          disabled={config.layers.length === 0}
+          onClick={() => setConfig(EMPTY)}
+          type="button"
+        >
+          Clear
+        </button>
+      </div>
+    </div>
+  );
+}

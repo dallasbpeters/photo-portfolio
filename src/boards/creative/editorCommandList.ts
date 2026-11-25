@@ -174,6 +174,13 @@ export const editorCommandList = (ops: EditorOps): Command[] => {
     },
     {
       group: "Add",
+      id: "shader",
+      keys: ["shift+h"],
+      label: "Run the selection through a shader (Studio)",
+      run: ui.openShader,
+    },
+    {
+      group: "Add",
       id: "paste",
       keys: ["mod+v"],
       label: "Paste layers",

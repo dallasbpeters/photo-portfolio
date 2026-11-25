@@ -1,0 +1,58 @@
+/* The Studio's shader tool: preview, input, saved shaders, the stack. */
+.shader-tool {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 2.5);
+}
+
+.shader-tool__preview {
+  height: auto;
+  max-height: var(--studio-preview-h, 15rem);
+}
+
+.shader-tool__library {
+  display: grid;
+  gap: calc(var(--spacing) * 1.5);
+}
+
+.shader-tool__heading {
+  display: inline-flex;
+  gap: var(--spacing);
+  align-items: center;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: color-mix(in oklch, var(--color-board-ink) 60%, transparent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.shader-tool__saved {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: var(--spacing);
+}
+
+.shader-tool__tile {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  font: inherit;
+  font-size: 0.6875rem;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 15%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+.shader-tool__tile:hover {
+  border-color: color-mix(in oklch, var(--color-board-ink) 40%, transparent);
+}
+
+.shader-tool__tile-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

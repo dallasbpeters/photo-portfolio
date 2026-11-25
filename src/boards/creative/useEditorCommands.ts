@@ -45,6 +45,8 @@ import { outlineTextLayer } from "./textOutlines";
 export interface EditorUi {
   close: () => void;
   openPalette: () => void;
+  /** The Studio's Shader Builder, with the selection as its input. */
+  openShader: () => void;
   openShortcuts: () => void;
   openStudio: () => void;
   toggleGenerate: () => void;
@@ -314,6 +316,17 @@ export const useEditorCommands = ({
     },
   };
 
+  /** ⇧A: the chosen layers into an auto-layout stack (stack/stackCommands.ts). */
+  const stack = () => {
+    const made = makeStack(
+      live.current,
+      chosen.map((l) => l.id)
+    );
+    if (made) {
+      write(made.items);
+      selection.setIds([made.id]);
+    }
+  };
   const commands = editorCommandList({
     align,
     background,
@@ -335,16 +348,7 @@ export const useEditorCommands = ({
     setEditingId,
     shape,
     some,
-    stack: () => {
-      const made = makeStack(
-        live.current,
-        chosen.map((l) => l.id)
-      );
-      if (made) {
-        write(made.items);
-        selection.setIds([made.id]);
-      }
-    },
+    stack,
     text,
     textStyle,
     toBoard,
@@ -375,6 +379,7 @@ export const useEditorCommands = ({
     removeMany,
     restack,
     shape,
+    stack,
     text,
     toBoard,
     vector,

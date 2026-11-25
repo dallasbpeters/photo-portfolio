@@ -13,6 +13,7 @@ import {
   LogOut,
   Maximize,
   Palette,
+  Sparkle,
   Trash2,
 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -66,6 +67,8 @@ interface ContextBarProps {
   onOutline?: () => void;
   onPatch: (patch: Partial<BoardItem>) => void;
   onReorder: (how: Reorder) => void;
+  /** Opens the Studio's Shader Builder on this layer (⇧H). */
+  onShader?: () => void;
   /** Off the frame and back onto the board. */
   onToBoard: () => void;
   /** A vector shape's box fitted to it, or the shape split into letters. */
@@ -265,6 +268,7 @@ export function ContextBar({
   onOutline,
   onPatch,
   onReorder,
+  onShader,
   onToBoard,
   onVector,
 }: ContextBarProps) {
@@ -315,6 +319,16 @@ export function ContextBar({
           type="button"
         >
           <Palette size={15} /> Edit in Studio
+        </button>
+      ) : null}
+      {onShader ? (
+        <button
+          className="creative__icon creative__icon--label"
+          onClick={onShader}
+          title="Run this layer through a shader in the Studio (⇧H)"
+          type="button"
+        >
+          <Sparkle size={15} /> Shader
         </button>
       ) : null}
       {kind === "image" ? (

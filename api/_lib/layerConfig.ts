@@ -23,8 +23,14 @@ import { clamp, text } from "./values.js";
  */
 const MAX_SETTINGS = 120;
 const MAX_SETTING_TEXT = 500;
-/** A mosaic's hand-painted tiles: a few thousand short entries. */
-const LONG_SETTINGS: Record<string, number> = { painted: 80_000 };
+/**
+ * Settings longer than most: a mosaic's hand-painted tiles (a few thousand
+ * short entries), and a Studio shader's layers as JSON (studio/shader).
+ */
+const LONG_SETTINGS: Record<string, number> = {
+  painted: 80_000,
+  stack: 20_000,
+};
 // A 24×36 poster at print size is 7200×10800.
 const MAX_SIDE = 16_000;
 const TOOL_ID = /^[a-z][a-z0-9-]{0,39}$/;
