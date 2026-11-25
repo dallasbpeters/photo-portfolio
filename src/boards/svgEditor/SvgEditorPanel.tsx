@@ -5,6 +5,7 @@ import { ColorWell } from "../ColorWell";
 import { isTransparent } from "../drawing/drawing";
 import type { AlignEdge, BooleanOp, Paint, SvgEditorEngine } from "./engine";
 import { SvgEditorDocument } from "./SvgEditorDocument";
+import { SvgEditorEffects } from "./SvgEditorEffects";
 import { SvgEditorPoints } from "./SvgEditorPoints";
 import { SvgEditorShapeStyle } from "./SvgEditorShapeStyle";
 
@@ -201,6 +202,8 @@ export function SvgEditorPanel({
           two end points.
         </p>
       )}
+
+      <SvgEditorEffects engine={engine} />
 
       {count >= 2 ? (
         <section className="svg-editor-panel__section">

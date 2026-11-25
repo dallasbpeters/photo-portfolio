@@ -1,6 +1,7 @@
 import paper from "paper";
 import { parseFontRef } from "../../../config/fontRef.js";
 import { loadFontRefReady } from "../../theme/remoteFonts";
+import { installEffectsPreview, writeFilters } from "./effects";
 import { outlineSourceFor, textToPath } from "./outlineText";
 import { tagTextFonts, textFontRefs } from "./svgFonts";
 import { imagesToLinks } from "./svgImages";
@@ -218,6 +219,7 @@ export class SvgEditorEngine {
   private readonly listeners = new Set<() => void>();
 
   constructor(canvas: HTMLCanvasElement, svg: string) {
+    installEffectsPreview();
     this.scope = new paper.PaperScope();
     this.scope.setup(canvas);
     this.scope.settings.handleSize = 7;
@@ -1099,6 +1101,8 @@ export class SvgEditorEngine {
         typeof text.data.fontRef === "string" ? text.data.fontRef : null
       )
     );
+    // Blur, grain, dither and posterize, as real filters (effects.ts).
+    writeFilters(element);
     tidySvg(element, this.name);
     return groupsToMasks(new XMLSerializer().serializeToString(element));
   }
