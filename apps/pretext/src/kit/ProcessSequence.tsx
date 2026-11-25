@@ -10,11 +10,23 @@ import {
 } from "react";
 import "./ProcessSequence.css";
 import { SCRAMBLE, useScramble } from "./processScramble";
+import {
+  noise,
+  PROCESS_TEXT,
+  type ProcessText,
+  type Source,
+  sourcesOf,
+  timelineOf,
+} from "./processStory";
 
 /** The four beats of the story, for the gallery and the caption. */
 export const PROCESS_STEPS = ["Collect", "Edit", "Assemble", "Ship"];
 
-export interface ProcessSequenceProps {
+/**
+ * Everything the animation says is a prop; leave one out and it falls back
+ * to PROCESS_TEXT (./processStory). The timing fits itself to however many words there are.
+ */
+export interface ProcessSequenceProps extends Partial<ProcessText> {
   className?: string;
   /** Hold on one beat (0–3) instead of playing. */
   step?: number;
@@ -25,103 +37,6 @@ const CELL = 14;
 const LINE = CELL * 2;
 /** The widest the page gets, in cells. */
 const PAGE_CELLS = 40;
-
-type Kind = "cut" | "keep" | "mark";
-
-interface Source {
-  kind: Kind;
-  text: string;
-}
-
-/** The body paragraph, in reading order. A trailing * marks a highlight. */
-const PARAGRAPH: Source[] = (
-  "Import your search, screen* every record and read the full text in one " +
-  "place. Pretext drafts* each section with you, and every sentence links* " +
-  "back to the paper it came from."
-)
-  .split(" ")
-  .map((w) =>
-    w.endsWith("*")
-      ? { kind: "mark", text: w.slice(0, -1) }
-      : { kind: "keep", text: w }
-  );
-
-/** Words that are collected, then struck out. */
-const CUTS: Source[] = [
-  "maybe",
-  "roughly",
-  "obviously",
-  "very",
-  "some",
-  "basically",
-].map((text) => ({ kind: "cut", text }));
-
-const SOURCES = [...PARAGRAPH, ...CUTS];
-const MARKS = PARAGRAPH.flatMap((w, i) => (w.kind === "mark" ? [i] : []));
-const CUT_AT = CUTS.map((_, i) => PARAGRAPH.length + i);
-
-/** The edits, in order: cuts and highlights, interleaved. */
-const EDITS = [
-  CUT_AT[0],
-  MARKS[0],
-  CUT_AT[1],
-  CUT_AT[2],
-  MARKS[1],
-  CUT_AT[3],
-  CUT_AT[4],
-  MARKS[2],
-  CUT_AT[5],
-];
-
-/** The page around the paragraph: its masthead, headline and figures. */
-const STATS = [
-  ["6", "Stages"],
-  ["1,284", "Screened"],
-  ["62", "Included"],
-  ["100%", "Cited"],
-];
-
-/** Today, as the page's dateline: the article is written the day you sign in. */
-const TODAY = new Date().toLocaleDateString("en-GB", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-});
-
-/**
- * What the assistant says it is doing, beat by beat, on the grid's bottom
- * edge: [from, to, words]. The last line stays.
- */
-const STATUS: [number, number, string][] = [
-  [0.3, 7.4, "Reading 39 sources"],
-  [7.4, 11.6, "Cutting hedges, flagging claims"],
-  [11.6, 14.0, "Assembling the paragraph"],
-  [14.0, 16.6, "Checking each claim against its paper"],
-  [16.6, 23.4, "Ready · every sentence cited"],
-];
-
-/** The timeline, in seconds. It plays once and ends on the page. */
-const T = {
-  check: 16.0,
-  edit: 7.6,
-  editEach: 0.4,
-  in: 0.5,
-  inEach: 0.16,
-  letter: 0.03,
-  move: 11.8,
-  moveEach: 0.03,
-  scan: 14.2,
-  ship: 16.8,
-};
-
-/** Where each held step freezes the timeline. */
-const HOLD = [7.2, 11.6, 15.0, 22.0];
-
-/** A repeatable 0–1 value for a seed. */
-const noise = (n: number) => {
-  const x = Math.sin(n * 127.1 + 311.7) * 43_758.5453;
-  return x - Math.floor(x);
-};
 
 const s = (n: number) => `${n.toFixed(3)}s`;
 const px = (n: number) => `${Math.round(n)}px`;
@@ -220,34 +135,46 @@ function Rise({
  * where each word belongs, and on the sheet, where the body's own words are
  * kept invisible so the travelling words land exactly on them.
  */
-function Sheet({ width }: { width: number }) {
+function Sheet({
+  date,
+  paragraph,
+  text,
+  width,
+}: {
+  date: string;
+  paragraph: Source[];
+  text: ProcessText;
+  width: number;
+}) {
   return (
     <div className="process-sequence__sheet" style={{ width: px(width) }}>
       <div className="process-sequence__masthead">
         <Rise className="process-sequence__kicker" n={0}>
-          Your workspace
+          {text.kicker}
         </Rise>
         <Rise className="process-sequence__kicker" n={1}>
-          {TODAY}
+          {date}
         </Rise>
       </div>
       <Rise as="h3" className="process-sequence__headline" n={2}>
-        From search results to a manuscript you can trace
+        {text.headline}
       </Rise>
-      <dl className="process-sequence__stats">
-        {STATS.map(([value, label], i) => (
-          <div className="process-sequence__stat" key={label}>
-            <Rise className="process-sequence__value" n={3 + i}>
-              {value}
-            </Rise>
-            <Rise className="process-sequence__label" n={4 + i}>
-              {label}
-            </Rise>
-          </div>
-        ))}
-      </dl>
+      {text.stats.length > 0 ? (
+        <dl className="process-sequence__stats">
+          {text.stats.map(({ label, value }, i) => (
+            <div className="process-sequence__stat" key={label}>
+              <Rise className="process-sequence__value" n={3 + i}>
+                {value}
+              </Rise>
+              <Rise className="process-sequence__label" n={4 + i}>
+                {label}
+              </Rise>
+            </div>
+          ))}
+        </dl>
+      ) : null}
       <p className="process-sequence__body" data-para>
-        {PARAGRAPH.map((w, i) => (
+        {paragraph.map((w, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: words repeat; their place is who they are.
           <span key={i}>
             <span className="process-sequence__probe" data-i={i}>
@@ -266,13 +193,59 @@ function Sheet({ width }: { width: number }) {
  * highlighted. The rest come together as a paragraph, which is scanned and
  * checked, and then a page forms around it: collect, edit, assemble, ship.
  */
-export function ProcessSequence({ className, step }: ProcessSequenceProps) {
+export function ProcessSequence({
+  className,
+  step,
+  ...given
+}: ProcessSequenceProps) {
+  const text: ProcessText = { ...PROCESS_TEXT, ...given };
+  const { body, cuts, highlights } = text;
+  // Keyed by content, so a caller's inline arrays don't rebuild it.
+  const wordsKey = JSON.stringify([body, cuts, highlights]);
+  const {
+    edits: EDITS,
+    paragraph: PARAGRAPH,
+    sources: SOURCES,
+  } = useMemo(() => {
+    const [b, c, h] = JSON.parse(wordsKey) as [string, string[], string[]];
+    return sourcesOf({ ...PROCESS_TEXT, body: b, cuts: c, highlights: h });
+  }, [wordsKey]);
+  const CUTS = SOURCES.slice(PARAGRAPH.length);
+  const { T, beats, hold } = timelineOf(
+    SOURCES.length,
+    PARAGRAPH.length,
+    EDITS.length
+  );
+  const date =
+    text.date ??
+    new Date().toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+  const { status } = text;
+  const STATUS = [
+    status.collect.replace("{count}", String(SOURCES.length)),
+    status.edit,
+    status.assemble,
+    status.check,
+    status.ready,
+  ].map((words, i) => [...beats[i], words] as [number, number, string]);
+  // The page is measured again whenever any of its words change.
+  const textKey = JSON.stringify([
+    text.kicker,
+    date,
+    text.headline,
+    text.stats,
+    body,
+    cuts,
+  ]);
   const figure = useRef<HTMLElement>(null);
   const measure = useRef<HTMLDivElement>(null);
   const size = useSize(figure);
   const reduced = useReducedMotion();
   const held = step !== undefined || reduced === true;
-  const at = held ? HOLD[Math.min(step ?? 3, 3)] : 0;
+  const at = held ? hold[Math.min(step ?? 3, 3)] : 0;
   const [metrics, setMetrics] = useState<Metrics | null>(null);
 
   const pageWidth =
@@ -280,6 +253,7 @@ export function ProcessSequence({ className, step }: ProcessSequenceProps) {
     CELL;
 
   // Measure the page in its own fonts, once they have loaded.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: textKey stands for the words the sheet lays out.
   useLayoutEffect(() => {
     const root = measure.current;
     if (!root || size.width === 0) {
@@ -342,7 +316,7 @@ export function ProcessSequence({ className, step }: ProcessSequenceProps) {
       fonts?.removeEventListener("loadingdone", read);
       watcher.disconnect();
     };
-  }, [pageWidth, size.width]);
+  }, [pageWidth, size.width, PARAGRAPH.length, textKey]);
 
   const layout = useMemo(() => {
     if (!metrics || size.width === 0) {
@@ -369,7 +343,7 @@ export function ProcessSequence({ className, step }: ProcessSequenceProps) {
       when[i] = T.in + k * T.inEach;
     }
     return when;
-  }, []);
+  }, [SOURCES, T.in, T.inEach]);
 
   // A held step shows that moment: every delay is moved back by it.
   const time = (n: number) => s(n - at);
@@ -442,12 +416,18 @@ export function ProcessSequence({ className, step }: ProcessSequenceProps) {
       </figcaption>
 
       <div aria-hidden className="process-sequence__measure" ref={measure}>
-        <Sheet width={pageWidth} />
+        <Sheet
+          date={date}
+          paragraph={PARAGRAPH}
+          text={text}
+          width={pageWidth}
+        />
         {CUTS.map((w, i) => (
           <span
             className="process-sequence__probe"
             data-i={PARAGRAPH.length + i}
-            key={w.text}
+            // biome-ignore lint/suspicious/noArrayIndexKey: two cuts may be the same word.
+            key={i}
           >
             {w.text}
           </span>
@@ -469,7 +449,12 @@ export function ProcessSequence({ className, step }: ProcessSequenceProps) {
               width: px(metrics.pageWidth),
             })}
           >
-            <Sheet width={metrics.pageWidth} />
+            <Sheet
+              date={date}
+              paragraph={PARAGRAPH}
+              text={text}
+              width={metrics.pageWidth}
+            />
           </div>
           <div
             className="process-sequence__scan"
@@ -510,7 +495,7 @@ export function ProcessSequence({ className, step }: ProcessSequenceProps) {
             <span className="process-sequence__says">
               {STATUS.map(([from, to, words]) => (
                 <span
-                  key={words}
+                  key={from}
                   style={vars({
                     "--from": time(from),
                     "--len": s(to - from),

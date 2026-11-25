@@ -472,6 +472,36 @@
   }
 }
 
+/* The page slides over as the dock slides in, together, and back again
+   when it closes. */
+.app-shell {
+  transition: padding-inline-end 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.setup-dock {
+  animation: setup-dock-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes setup-dock-in {
+  from {
+    transform: translateX(100%);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell {
+    transition: none;
+  }
+
+  .setup-dock {
+    animation: none;
+  }
+}
+
 .setup-dock__head {
   display: flex;
   gap: 0.25rem;

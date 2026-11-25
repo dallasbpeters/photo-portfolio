@@ -31,7 +31,7 @@ const STATUS_BADGE: Record<Project["status"], BadgeVariant> = {
 
 /** The row's action, said once at its end: the name is already in the row. */
 const openLabel = (project: Project) =>
-  project.status === "Complete" ? "Open" : "Continue";
+  project.status === "Complete" ? "Open " : "Continue ";
 
 const stageSlug = (project: Project) =>
   stages[Math.min(Math.max(project.step, 1), stages.length) - 1][2];
@@ -144,7 +144,7 @@ function columns(actions: ProjectRowActions): TableColumn<Project>[] {
             trailingIcon={<AppIcon icon={ArrowRight01Icon} />}
             variant="no-border"
           >
-            {openLabel(project)}
+            {openLabel(project) + project.name}
           </Button>
           <RowMenu actions={actions} project={project} />
         </span>
