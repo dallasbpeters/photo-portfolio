@@ -11,7 +11,8 @@ import { SvgEditorDrawer } from "./SvgEditorDrawer";
 import { SvgEditorLayers } from "./SvgEditorLayers";
 import { SvgEditorPanel } from "./SvgEditorPanel";
 import { SvgEditorPointTools } from "./SvgEditorPointTools";
-import { joinPoints, splitAtPoints } from "./splitJoin";
+import { shortcutFor } from "./shortcuts";
+import { splitAtPoints } from "./splitJoin";
 import { embedTextFonts } from "./svgFonts";
 import { packImages } from "./svgImages";
 import { createTools, selectedSegments, textAt } from "./tools";
@@ -100,32 +101,6 @@ const ignoresKeys = (event: KeyboardEvent, target = event.target) =>
   MODIFIER_KEYS.has(event.key) ||
   isTyping(target) ||
   (target instanceof Element && target.closest('[role="dialog"]') !== null);
-
-/** The ⌘/Ctrl shortcut for a key, if it has one. */
-const shortcutFor = (
-  engine: SvgEditorEngine,
-  key: string,
-  shift: boolean,
-  onSave: () => void
-): (() => void) | undefined => {
-  switch (key) {
-    case "z":
-      return shift ? () => engine.redo() : () => engine.undo();
-    case "g":
-      return shift ? () => engine.ungroup() : () => engine.group();
-    case "a":
-      return () => engine.selectAll();
-    case "s":
-      return onSave;
-    case "j":
-      // Join the two selected end points, as Illustrator's ⌘J.
-      return () => {
-        joinPoints(engine);
-      };
-    default:
-      return;
-  }
-};
 
 export function SvgEditor({
   defaultTitle,

@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { BoardFontPicker } from "../BoardFontPicker";
 import { ColorWell } from "../ColorWell";
 import { isTransparent } from "../drawing/drawing";
+import { duplicateSelection } from "./duplicate";
 import type { AlignEdge, BooleanOp, Paint, SvgEditorEngine } from "./engine";
 import { SvgEditorDocument } from "./SvgEditorDocument";
 import { SvgEditorEffects } from "./SvgEditorEffects";
@@ -317,6 +318,14 @@ export function SvgEditorPanel({
                 Ungroup
               </Button>
             )}
+            <Button
+              onClick={() => duplicateSelection(engine)}
+              size="xs"
+              title="Duplicate (⌘D)"
+              variant="outline"
+            >
+              Duplicate
+            </Button>
             <Button
               onClick={() => engine.deleteSelection()}
               size="xs"
