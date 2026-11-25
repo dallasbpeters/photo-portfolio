@@ -54,6 +54,17 @@ const editLinkShared = (
   };
 };
 
+/** True when the items' middles spread further across than down. */
+const runsAcross = (items: BoardItem[]): boolean => {
+  if (items.length < 2) {
+    return false;
+  }
+  const xs = items.map((i) => i.x + i.width / 2);
+  const ys = items.map((i) => i.y + i.height / 2);
+  const spread = (v: number[]) => Math.max(...v) - Math.min(...v);
+  return spread(xs) > spread(ys);
+};
+
 /**
  * The board with the chosen items put into a new stack, and the stack's id.
  *
@@ -73,7 +84,10 @@ export const makeStack = (
   const top = Math.min(...chosen.map((i) => i.y));
   const right = Math.max(...chosen.map((i) => i.x + i.width));
   const bottom = Math.max(...chosen.map((i) => i.y + i.height));
-  const across = right - left > (bottom - top) * 1.5 && chosen.length > 1;
+  // Which way the items run, from their middles rather than their outer box:
+  // two wide text boxes one above the other made a box wider than tall, and
+  // were laid side by side, the second pushed off to the right.
+  const across = runsAcross(chosen);
   const ordered = [...chosen].sort((a, b) =>
     across ? a.x - b.x || a.y - b.y : a.y - b.y || a.x - b.x
   );

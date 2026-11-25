@@ -48,3 +48,37 @@ describe("makeStack", () => {
     expect(copyS && stackOf(copyS)?.children).toEqual(["a2"]);
   });
 });
+
+describe("which way a new stack runs", () => {
+  const wide = (id: string, x: number, y: number): BoardItem =>
+    ({
+      ...BLANK_ITEM,
+      body: id,
+      height: 34,
+      id,
+      kind: "text",
+      width: 320,
+      x,
+      y,
+      z: 1,
+    }) as BoardItem;
+
+  it("runs down for wide texts one above the other", () => {
+    const made = makeStack(
+      [wide("a", 200, 200), wide("b", 200, 300)],
+      ["a", "b"]
+    );
+    const stack = made?.items.find((i) => i.id === made.id);
+    expect(stack && stackOf(stack)?.direction).toBe("vertical");
+    expect(made?.items.find((i) => i.id === "b")?.x).toBe(200);
+  });
+
+  it("runs across for items side by side", () => {
+    const made = makeStack(
+      [wide("a", 0, 200), wide("b", 400, 210)],
+      ["a", "b"]
+    );
+    const stack = made?.items.find((i) => i.id === made.id);
+    expect(stack && stackOf(stack)?.direction).toBe("horizontal");
+  });
+});
