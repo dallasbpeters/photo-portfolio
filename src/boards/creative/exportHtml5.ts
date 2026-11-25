@@ -9,6 +9,7 @@ import type { BoardItem } from "../../types";
 import { isDrawingConfig } from "../drawing/drawing";
 import { fillImageOf } from "../drawing/shapePaint";
 import { currentImageUrl } from "../itemOutput";
+import { richHtml } from "../richText/richHtml";
 import type { Box } from "./creativeModel";
 import { exportLayers } from "./exportLayers";
 import { escapeHtml, px, styleOf } from "./htmlBits";
@@ -77,7 +78,7 @@ export const textHtml = (
       "white-space": "pre-wrap",
       ...effectRules(look, scale),
     })
-  )}">${escapeHtml(body)}</div>`;
+  )}">${richHtml(body)}</div>`;
 
 export const imageHtml = (
   src: string,

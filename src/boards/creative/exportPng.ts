@@ -1,9 +1,11 @@
 import { sizeFromTitle } from "../../../config/adLayout";
+import { isRich } from "../../../config/richText";
 import type { BoardItem } from "../../types";
 import { isDrawingConfig } from "../drawing/drawing";
 import { fillImageOf } from "../drawing/shapePaint";
 import { currentImageUrl } from "../itemOutput";
 import type { Box } from "./creativeModel";
+import { drawRich } from "./drawRich";
 import { exportLayers } from "./exportLayers";
 import { drawCover, drawShape, drawTinted } from "./exportPaint";
 import { anchorFractions, anchorOf, fitOf, tintOf } from "./imageAnchor";
@@ -209,6 +211,28 @@ const drawText = (
   const descent = metrics.fontBoundingBoxDescent ?? size * 0.2;
   // Half-leading, as CSS centres the font's content area in the line box.
   const baseline = (lineHeight - ascent - descent) / 2 + ascent;
+  if (isRich(item.body)) {
+    drawRich(ctx, {
+      base: {
+        family: css.fontFamily,
+        size,
+        style: css.fontStyle,
+        weight: css.fontWeight,
+      },
+      baseline,
+      body: item.body ?? "",
+      fill: css.color,
+      inner,
+      lineHeight,
+      outline,
+      pad,
+      padTop,
+      textAlign: align,
+      transform: TRANSFORMS[css.textTransform],
+      w,
+    });
+    return;
+  }
   wrap(ctx, body, inner).forEach((line, i) => {
     const y = padTop + i * lineHeight + baseline;
     if (outline) {

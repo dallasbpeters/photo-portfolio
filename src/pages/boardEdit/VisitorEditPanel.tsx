@@ -2,7 +2,7 @@ import { useId, useState } from "react";
 import { toast } from "sonner";
 import { ColorWell } from "../../boards/ColorWell";
 import type { BrandComponent } from "../../boards/components/model";
-import { PlainTextEditor } from "../../boards/PlainTextEditor";
+import { RichTextField } from "../../boards/richText/RichTextField";
 import { boardHistoryApi, boardPass } from "../../services/boardHistory";
 import type { BoardItem } from "../../types";
 import { fieldKey, visitorFields } from "./visitorFields";
@@ -206,7 +206,7 @@ export function VisitorEditPanel({
                         value={drafts[fieldKey(f)] ?? f.value}
                       />
                     ) : (
-                      <PlainTextEditor
+                      <RichTextField
                         className="visitor-edit__text"
                         label={`${f.label} in ${g.name}`}
                         onChange={(next) =>

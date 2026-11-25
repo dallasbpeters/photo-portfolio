@@ -1,0 +1,156 @@
+/*
+ * Rich text on a text layer (RichWords.tsx) and in its editor
+ * (RichTextField.tsx). A line is a block; a list item hangs its marker in
+ * the first em of the line, so wrapped words line up under the first word.
+ */
+
+.rich-words__line {
+  display: block;
+  min-height: 1lh;
+}
+
+.rich-words__item {
+  display: grid;
+  grid-template-columns: 1.1em minmax(0, 1fr);
+}
+
+.rich-words__marker {
+  font-variant-numeric: tabular-nums;
+}
+
+.rich-words__line a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* The layer as shown: drawn over its text box, which still sets the size. */
+.rich-words {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+  pointer-events: none;
+}
+
+/* The editor: the same words, editable, with its toolbar. */
+.rich-field {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+}
+
+.rich-field__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  align-items: center;
+}
+
+.rich-field__tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-inner);
+}
+
+.rich-field__tool:hover {
+  background: color-mix(in oklch, currentcolor 10%, transparent);
+}
+
+.rich-field__tool[aria-pressed="true"] {
+  background: color-mix(in oklch, currentcolor 18%, transparent);
+}
+
+.rich-field__tool:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.rich-field__divider {
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: color-mix(in oklch, currentcolor 20%, transparent);
+}
+
+.rich-field__content p {
+  margin: 0;
+}
+
+.rich-field__content ul,
+.rich-field__content ol {
+  padding-left: 1.1em;
+  margin: 0;
+}
+
+/* The base styles strip list markers; an editor of lists needs them back. */
+.rich-field__content ul {
+  list-style: disc;
+}
+
+.rich-field__content ol {
+  list-style: decimal;
+}
+
+.rich-field__content a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.rich-field__content:focus {
+  outline: none;
+}
+
+/* Inline, on the layer: the toolbar floats just above the box it edits. */
+.rich-field--inline {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.rich-field--inline .rich-field__toolbar {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  z-index: 5;
+  padding: 2px;
+  margin-bottom: 6px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--color-board-surface);
+  text-transform: none;
+  letter-spacing: 0;
+  white-space: nowrap;
+  background: var(--color-board-ink);
+  border-radius: var(--radius-control);
+  transform: scale(calc(1 / var(--s, 1)));
+  transform-origin: bottom left;
+}
+
+.rich-field--inline .rich-field__content {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.rich-field__link input {
+  width: 160px;
+  height: 24px;
+  padding: 0 6px;
+  font: inherit;
+  color: inherit;
+  background: color-mix(in oklch, currentcolor 8%, transparent);
+  border: var(--border-hairline) solid
+    color-mix(in oklch, currentcolor 25%, transparent);
+  border-radius: var(--radius-inner);
+}

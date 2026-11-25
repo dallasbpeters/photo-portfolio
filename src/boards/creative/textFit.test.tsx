@@ -143,7 +143,7 @@ it("hugs a line without wrapping its last word", async () => {
 });
 
 it("lets the text box being edited take its own clicks", async () => {
-  // Triple-click and drag-select need the press to reach the textarea
+  // Triple-click and drag-select need the press to reach the editor
   // untouched; the board used to take it for a marquee and cancel it.
   await render([frame, text("fixed", "Select these words")]);
   const layer = host?.querySelector('[data-layer-id="t"]') as HTMLElement;
@@ -151,8 +151,12 @@ it("lets the text box being edited take its own clicks", async () => {
     layer.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
   });
   await act(async () => await new Promise((r) => setTimeout(r, 30)));
-  const area = host?.querySelector("textarea") as HTMLTextAreaElement;
-  expect(area.readOnly).toBe(false);
+  // Typing is in the rich text editor laid over the box, toolbar and all.
+  const editor = host?.querySelector(
+    '.rich-field [role="textbox"]'
+  ) as HTMLElement;
+  expect(editor?.isContentEditable).toBe(true);
+  expect(host?.querySelector('[aria-label="Bold"]')).not.toBeNull();
   const press = new PointerEvent("pointerdown", {
     bubbles: true,
     button: 0,
@@ -162,12 +166,9 @@ it("lets the text box being edited take its own clicks", async () => {
     pointerId: 1,
   });
   act(() => {
-    area.dispatchEvent(press);
+    editor.dispatchEvent(press);
   });
   await act(async () => await new Promise((r) => setTimeout(r, 30)));
   expect(press.defaultPrevented).toBe(false);
-  expect(
-    (host?.querySelector("textarea") as HTMLTextAreaElement | null)?.readOnly
-  ).toBe(false);
-  expect(getComputedStyle(area).userSelect).toBe("text");
+  expect(host?.querySelector('.rich-field [role="textbox"]')).not.toBeNull();
 });

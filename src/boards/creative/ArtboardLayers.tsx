@@ -1,82 +1,20 @@
-import { useRef } from "react";
-import { textStyleCss } from "../../../config/textStyle";
 import type { BoardItem } from "../../types";
 import { InstanceView } from "../components/InstanceView";
 import { DrawingView } from "../drawing/DrawingView";
 import { isDrawingConfig } from "../drawing/drawing";
-import { useTextFont } from "../hooks/useTextFont";
-import { useVerticalAlign } from "../hooks/useVerticalAlign";
 import { currentImageUrl } from "../itemOutput";
 import type { Box } from "./creativeModel";
 import { fitOf, objectPositionOf, tintOf } from "./imageAnchor";
 import { imageRadius } from "./imageRadius";
+import { LayerText } from "./LayerText";
 import { HANDLES, type Handle } from "./SelectionBox";
 import { TintedPicture } from "./TintedPicture";
-import { textFitOf } from "./textFit";
-import { useFitText } from "./useFitText";
 
 /**
  * What the artboard draws for each layer (text, shape or picture), and the
  * outline around a multiple selection. Split from Artboard.tsx, which keeps
  * the pointer handling.
  */
-
-function LayerText({
-  editing,
-  item,
-  onChange,
-  onDone,
-  onFit,
-  textRef,
-}: {
-  editing: boolean;
-  item: BoardItem;
-  onChange: (body: string) => void;
-  onDone: () => void;
-  onFit?: (patch: Partial<BoardItem>) => void;
-  textRef: (el: HTMLElement | null) => void;
-}) {
-  useTextFont(item.textStyle);
-  const own = useRef<HTMLTextAreaElement | null>(null);
-  useVerticalAlign(own, item);
-  useFitText(own, item, onFit);
-  const fit = textFitOf(item);
-  return (
-    <textarea
-      className="creative__text text-body text-body--plain"
-      onBlur={onDone}
-      onChange={(e) => onChange(e.target.value)}
-      onKeyDown={(e) => {
-        if (e.key === "Escape") {
-          e.currentTarget.blur();
-        }
-      }}
-      // While typing, the press is the text box's: placing the caret,
-      // drag-selecting, double and triple clicks. Let up to the board, it was
-      // taken for a marquee, cancelled and captured, so none of them worked.
-      onPointerDown={(e) => {
-        if (editing) {
-          e.stopPropagation();
-        }
-      }}
-      readOnly={!editing}
-      ref={(el) => {
-        own.current = el;
-        textRef(el);
-        if (el && editing && document.activeElement !== el) {
-          el.focus();
-          el.select();
-        }
-      }}
-      style={{
-        ...textStyleCss(item),
-        pointerEvents: editing ? "auto" : "none",
-      }}
-      value={item.body ?? ""}
-      wrap={fit === "both" ? "off" : "soft"}
-    />
-  );
-}
 
 export function LayerBody({
   editing,
