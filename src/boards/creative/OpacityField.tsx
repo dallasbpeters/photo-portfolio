@@ -1,3 +1,4 @@
+import { Blend } from "lucide-react";
 /**
  * Opacity for the frame editor's bars: a slider for feel and a percentage to
  * type an exact value. `value` is 0 to 1; null when the selected layers
@@ -12,8 +13,8 @@ export function OpacityField({
 }) {
   const percent = value === null ? "" : Math.round(value * 100);
   return (
-    <label className="creative__field">
-      <span>Opacity</span>
+    <label className="creative__field" title="Opacity">
+      <Blend aria-hidden size={14} />
       <input
         aria-label="Opacity"
         className="creative__range"
@@ -39,7 +40,6 @@ export function OpacityField({
         type="number"
         value={percent}
       />
-      <span aria-hidden="true">%</span>
     </label>
   );
 }

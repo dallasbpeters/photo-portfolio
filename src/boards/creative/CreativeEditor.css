@@ -171,35 +171,71 @@
 }
 
 /*
- * One row, always the same height, whatever is selected. It used to wrap, so
- * a text layer's longer bar took two or three rows and an empty selection
- * one: the stage below changed height with every click and the artboard
- * rescaled and jumped. Controls past the edge scroll sideways instead. Its
- * pickers open in portals (ColorWell), so the scrolling doesn't clip them.
+ * The selected layer's controls, floating over the top of the stage. Out of
+ * the grid, so the stage never changes height whatever is selected and the
+ * artboard holds still. It wraps to a second row rather than scrolling, so
+ * no control sits out of sight past the edge. Its pickers open in portals
+ * (ColorWell), so the panel doesn't clip them.
  */
-.creative__bar {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: calc(var(--spacing) * 2);
-  align-items: center;
-  /* Without this the one long row sets the column's width, not the screen. */
-  min-width: 0;
-  height: calc(var(--spacing) * 13);
-  padding: 0 calc(var(--spacing) * 4);
-  overflow: auto hidden;
-  font-size: 0.75rem;
-  white-space: nowrap;
-  scrollbar-width: thin;
-  border-bottom: var(--border-hairline) solid
-    color-mix(in oklch, var(--color-board-ink) 12%, transparent);
-
-  & > * {
-    flex: none;
-  }
+.creative__main {
+  position: relative;
 }
 
+.creative__bar {
+  position: absolute;
+  top: calc(var(--spacing) * 3);
+  left: 50%;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 1.5);
+  align-items: center;
+  justify-content: center;
+  width: max-content;
+  max-width: calc(100% - var(--spacing) * 6);
+  padding: calc(var(--spacing) * 1.5);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  background: var(--color-board-panel);
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 14%, transparent);
+  border-radius: calc(var(--radius-control) * 1.5);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
+  translate: -50% 0;
+}
+
+.creative__bar > * {
+  flex: none;
+}
+
+/* With nothing selected, a quiet hint where the bar would be: no panel. */
 .creative__bar--empty {
+  white-space: normal;
+  pointer-events: none;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
   opacity: 0.55;
+}
+
+/* A field named by an icon: the name kept for screen readers. */
+.creative__field-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.creative__field > svg {
+  flex: none;
+  opacity: 0.6;
+}
+
+/* Rotation: a slider and the angle beside it. */
+.creative__range--angle {
+  width: 5rem;
 }
 
 .creative__field {
@@ -229,12 +265,12 @@
 }
 
 .creative__input--num {
-  width: 4.5rem;
+  width: 3.25rem;
   font-variant-numeric: tabular-nums;
 }
 
 .creative__range {
-  width: 6rem;
+  width: 4.5rem;
 }
 
 .creative__group {

@@ -221,5 +221,20 @@ export const parseTextConfig = (raw: unknown): Bag | null => {
     ...opacityOf(o),
     ...componentOf(o),
     ...(autosize ? { autosize } : {}),
+    ...visitorOf(o),
   });
+};
+
+const NUL = /\0/g;
+
+/** Words opened to visitors with the board's edit password (config/visitorText.ts). */
+const visitorOf = (o: Bag | null): Bag => {
+  if (o?.visitorEdit !== true) {
+    return {};
+  }
+  const label =
+    typeof o.visitorLabel === "string"
+      ? o.visitorLabel.replace(NUL, "").trim().slice(0, 40)
+      : "";
+  return { visitorEdit: true, ...(label ? { visitorLabel: label } : {}) };
 };

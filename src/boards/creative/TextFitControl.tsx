@@ -1,20 +1,23 @@
+import { Lock, Shrink, UnfoldVertical } from "lucide-react";
+import type { ReactNode } from "react";
 import type { BoardItem } from "../../types";
 import { type TextFit, textFitOf } from "./textFit";
 
-const CHOICES: { label: string; title: string; value: TextFit }[] = [
+const CHOICES: { icon: ReactNode; title: string; value: TextFit }[] = [
   {
-    label: "Fixed",
-    title: "The box stays the size you drew it",
+    icon: <Lock size={14} />,
+    title: "Fixed size: the box stays the size you drew it",
     value: "fixed",
   },
   {
-    label: "Fit height",
-    title: "Keep the width; the box grows and shrinks to the lines",
+    icon: <UnfoldVertical size={15} />,
+    title:
+      "Auto height: keep the width; the box grows and shrinks to the lines",
     value: "height",
   },
   {
-    label: "Fit text",
-    title: "The box hugs the text both ways, a line per paragraph",
+    icon: <Shrink size={14} />,
+    title: "Hug the text: the box fits the words both ways",
     value: "both",
   },
 ];
@@ -30,10 +33,10 @@ export function TextFitControl({
   const fit = textFitOf(item);
   return (
     <span className="creative__field">
-      <span>Box</span>
       <span className="creative-fit">
         {CHOICES.map((c) => (
           <button
+            aria-label={c.title}
             aria-pressed={fit === c.value}
             className="creative-fit__option"
             key={c.value}
@@ -48,7 +51,7 @@ export function TextFitControl({
             title={c.title}
             type="button"
           >
-            {c.label}
+            {c.icon}
           </button>
         ))}
       </span>

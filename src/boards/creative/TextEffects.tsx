@@ -2,6 +2,8 @@ import {
   AlignVerticalJustifyCenter,
   AlignVerticalJustifyEnd,
   AlignVerticalJustifyStart,
+  SquareDashedText,
+  TypeOutline,
 } from "lucide-react";
 import type { TextStyle } from "../../../config/textStyle";
 import { ColorWell } from "../ColorWell";
@@ -34,6 +36,7 @@ export function TextEffects({
   return (
     <>
       <button
+        aria-label={outlined ? "Remove the outline" : "Outline the text"}
         aria-pressed={outlined}
         className="creative__icon"
         onClick={() =>
@@ -46,7 +49,7 @@ export function TextEffects({
         title={outlined ? "Remove the outline" : "Outline the text"}
         type="button"
       >
-        Outline
+        <TypeOutline size={15} />
       </button>
       {outlined ? (
         <>
@@ -71,6 +74,9 @@ export function TextEffects({
         </>
       ) : null}
       <button
+        aria-label={
+          boxed ? "Remove the box behind the text" : "Put a box behind the text"
+        }
         aria-pressed={boxed}
         className="creative__icon"
         onClick={() =>
@@ -93,7 +99,7 @@ export function TextEffects({
         }
         type="button"
       >
-        Box
+        <SquareDashedText size={15} />
       </button>
       {boxed ? (
         <>

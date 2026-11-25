@@ -1,4 +1,5 @@
 import {
+  ALargeSmall,
   AlignCenterHorizontal,
   AlignCenterVertical,
   AlignEndHorizontal,
@@ -9,12 +10,24 @@ import {
   ArrowDownToLine,
   ArrowUp,
   ArrowUpToLine,
+  Bold,
+  CaseUpper,
   Copy,
+  Italic,
+  LetterText,
+  ListChevronsUpDown,
   LogOut,
   Maximize,
   Palette,
+  PenTool,
+  RotateCw,
+  Scan,
+  Space,
   Sparkle,
   Trash2,
+  Type,
+  Ungroup,
+  UserPen,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { MAX_FONT_SIZE, MIN_FONT_SIZE } from "../../../config/canvas";
@@ -121,13 +134,13 @@ export function TextControls({
   const accent = kit?.palette[0]?.value ?? "#111111";
   return (
     <>
-      <Field label="Font">
+      <Field icon={<Type size={14} />} label="Font">
         <BoardFontPicker
           onChange={(family) => set({ family })}
           value={style?.family ?? null}
         />
       </Field>
-      <Field label="Size">
+      <Field icon={<ALargeSmall size={15} />} label="Size">
         <input
           className="creative__input creative__input--num"
           max={MAX_FONT_SIZE}
@@ -144,7 +157,7 @@ export function TextControls({
           value={css.fontSize}
         />
       </Field>
-      <Field label="Weight">
+      <Field icon={<Bold size={14} />} label="Weight">
         <Select
           items={WEIGHT_CHOICES}
           onValueChange={(value) => {
@@ -188,7 +201,7 @@ export function TextControls({
           onClick={() => set({ italic: style?.italic ? null : true })}
           pressed={Boolean(style?.italic)}
         >
-          <em>I</em>
+          <Italic size={15} />
         </IconButton>
         <IconButton
           label="Uppercase"
@@ -199,10 +212,10 @@ export function TextControls({
           }
           pressed={style?.transform === "uppercase"}
         >
-          AA
+          <CaseUpper size={15} />
         </IconButton>
       </div>
-      <Field label="Line">
+      <Field icon={<ListChevronsUpDown size={15} />} label="Line height">
         <input
           className="creative__input creative__input--num"
           max={3}
@@ -214,7 +227,7 @@ export function TextControls({
         />
       </Field>
       {/* Tracking in thousandths of an em, as type tools count it. */}
-      <Field label="Tracking">
+      <Field icon={<Space size={15} />} label="Tracking">
         <input
           aria-label="Tracking slider"
           className="creative__range"
@@ -251,7 +264,7 @@ export function TextControls({
         }
         pressed={style?.kerning !== "none"}
       >
-        Kern
+        <LetterText size={15} />
       </IconButton>
       <TextEffects accent={accent} onSet={set} style={style} />
     </>
@@ -278,8 +291,6 @@ export function ContextBar({
     <div className="creative__bar">
       {kind === "text" ? (
         <>
-          <TextControls item={item} onPatch={onPatch} />
-          <TextFitControl item={item} onPatch={onPatch} />
           <IconButton
             label="Visitors with the board's edit password can change these words"
             onClick={() =>
@@ -289,14 +300,16 @@ export function ContextBar({
             }
             pressed={isVisitorText(item)}
           >
-            Visitors can edit
+            <UserPen size={15} />
           </IconButton>
+          <TextControls item={item} onPatch={onPatch} />
+          <TextFitControl item={item} onPatch={onPatch} />
           {onOutline ? (
             <IconButton
               label="Convert text to a vector shape (⇧⌘O)"
               onClick={onOutline}
             >
-              To vector
+              <PenTool size={15} />
             </IconButton>
           ) : null}
         </>
@@ -311,35 +324,31 @@ export function ContextBar({
       {onVector && isVectorShape(item) ? (
         <>
           <IconButton label="Fit the box to the shape" onClick={onVector.fit}>
-            Fit box
+            <Scan size={15} />
           </IconButton>
           <IconButton
             label="Ungroup into letters (⇧⌘G)"
             onClick={onVector.ungroup}
           >
-            Ungroup
+            <Ungroup size={15} />
           </IconButton>
         </>
       ) : null}
       {onEditInStudio && kind !== "shape" ? (
-        <button
-          className="creative__icon creative__icon--label"
+        <IconButton
+          label="Edit in the Studio: open it with its settings, change it, and update it here"
           onClick={onEditInStudio}
-          title="Open it in the Studio with its settings, change it, and update it here"
-          type="button"
         >
-          <Palette size={15} /> Edit in Studio
-        </button>
+          <Palette size={15} />
+        </IconButton>
       ) : null}
       {onShader ? (
-        <button
-          className="creative__icon creative__icon--label"
+        <IconButton
+          label="Run this layer through a shader in the Studio (⇧H)"
           onClick={onShader}
-          title="Run this layer through a shader in the Studio (⇧H)"
-          type="button"
         >
-          <Sparkle size={15} /> Shader
-        </button>
+          <Sparkle size={15} />
+        </IconButton>
       ) : null}
       {kind === "image" ? (
         <ImageControls item={item} onPatch={onPatch} />
@@ -403,8 +412,21 @@ export function ContextBar({
           <Maximize size={15} />
         </IconButton>
       </div>
-      <Field label="Rotate">
+      <Field icon={<RotateCw size={14} />} label="Rotate">
         <input
+          aria-label="Rotate slider"
+          className="creative__range creative__range--angle"
+          max={180}
+          min={-180}
+          onChange={(e) =>
+            onPatch({ rotation: normalizeAngle(num(e.target.value, 0)) })
+          }
+          step={1}
+          type="range"
+          value={rotationOf(item)}
+        />
+        <input
+          aria-label="Rotate degrees"
           className="creative__input creative__input--num"
           max={180}
           min={-180}

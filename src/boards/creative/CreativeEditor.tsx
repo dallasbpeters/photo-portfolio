@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useRef, useState } from "react";
 import { sizeFromTitle } from "../../../config/adLayout";
+import { isVisitorText, withVisitorText } from "../../../config/visitorText";
 import type { BoardItem } from "../../types";
 import { useActiveBrand } from "../brand/ActiveBrand";
 import { ColorWell } from "../ColorWell";
@@ -155,6 +156,10 @@ export function CreativeEditor({
       cmd.stack(ids);
     },
     onUnstack: (id) => cmd.removeMany([id]),
+    onVisitorText: (item) =>
+      cmd.patch(item.id, {
+        config: withVisitorText(item, !isVisitorText(item)),
+      }),
     selectedIds: selection.ids,
   });
   const comps = useComponents({

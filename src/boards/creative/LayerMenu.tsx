@@ -1,18 +1,30 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import LayoutTwoRowIcon from "@hugeicons-pro/core-stroke-standard/LayoutTwoRowIcon";
-import { Sparkle } from "lucide-react";
+import { PencilLine, Sparkle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { isVisitorText } from "../../../config/visitorText";
 import type { BoardItem } from "../../types";
 import { useAnchoredPanel } from "../hooks/useAnchoredPanel";
 import { isStack } from "../stack/stackCommands";
 import "./LayerMenu.css";
 
 /**
- * The frame editor's right-click menu on a layer: auto layout on or off, and
- * the Shader Builder. A right-click on a layer outside the selection selects
+ * The frame editor's right-click menu on a layer: auto layout on or off,
+ * opening a text layer to visitors, and the Shader Builder. A right-click on a layer outside the selection selects
  * that layer first, as in any drawing app.
  */
+
+/** The id of the layer drawn on top at a point of the screen, if any. */
+const layerAt = (x: number, y: number): string | null => {
+  for (const el of document.elementsFromPoint(x, y)) {
+    const id = el.closest("[data-layer-id]")?.getAttribute("data-layer-id");
+    if (id) {
+      return id;
+    }
+  }
+  return null;
+};
 
 interface Open {
   at: { x: number; y: number };
@@ -26,6 +38,7 @@ function Menu({
   onShader,
   onStack,
   onUnstack,
+  onVisitorText,
 }: {
   at: { x: number; y: number };
   layers: BoardItem[];
@@ -33,10 +46,17 @@ function Menu({
   onShader: () => void;
   onStack: () => void;
   onUnstack: (id: string) => void;
+  onVisitorText: (item: BoardItem) => void;
 }) {
   const { ref, style } = useAnchoredPanel(at);
   const [only] = layers;
   const stack = layers.length === 1 && only && isStack(only) ? only : null;
+  const text =
+    layers.length === 1 &&
+    only &&
+    (only.kind === "text" || only.kind === "note")
+      ? only
+      : null;
   const run = (fn: () => void) => () => {
     fn();
     onClose();
@@ -73,6 +93,21 @@ function Menu({
             <span>Remove auto layout</span>
           </button>
         ) : null}
+        {text ? (
+          <button
+            aria-pressed={isVisitorText(text)}
+            className="panel-row"
+            onClick={run(() => onVisitorText(text))}
+            type="button"
+          >
+            <PencilLine aria-hidden size={14} />
+            <span>
+              {isVisitorText(text)
+                ? "Visitors can edit · turn off"
+                : "Let visitors edit these words"}
+            </span>
+          </button>
+        ) : null}
         <button className="panel-row" onClick={run(onShader)} type="button">
           <Sparkle aria-hidden size={14} />
           <span>Run through a shader (⇧H)</span>
@@ -89,6 +124,7 @@ export const useLayerMenu = ({
   onShader,
   onStack,
   onUnstack,
+  onVisitorText,
   selectedIds,
 }: {
   layers: BoardItem[];
@@ -97,6 +133,8 @@ export const useLayerMenu = ({
   /** Stacks the selection; called after the right-clicked layer is selected. */
   onStack: (ids: string[]) => void;
   onUnstack: (id: string) => void;
+  /** Opens a text layer's words to visitors with the edit password, or closes them. */
+  onVisitorText: (item: BoardItem) => void;
   selectedIds: readonly string[];
 }) => {
   const [open, setOpen] = useState<Open | null>(null);
@@ -111,11 +149,14 @@ export const useLayerMenu = ({
     if (!target.closest?.(".creative__stage")) {
       return;
     }
-    const hit = target
-      .closest("[data-layer-id]")
-      ?.getAttribute("data-layer-id");
+    // The layer drawn on top at the pointer, even under the selection's box:
+    // a right-click on words inside a picked auto layout is about the words.
+    const hit =
+      layerAt(e.clientX, e.clientY) ??
+      target.closest("[data-layer-id]")?.getAttribute("data-layer-id") ??
+      null;
     let ids = [...latest.current.selectedIds];
-    if (hit && !ids.includes(hit)) {
+    if (hit !== null && !ids.includes(hit)) {
       ids = [hit];
       latest.current.onSelect(ids);
     }
@@ -144,6 +185,7 @@ export const useLayerMenu = ({
       onShader={onShader}
       onStack={() => onStack(open.ids)}
       onUnstack={onUnstack}
+      onVisitorText={onVisitorText}
     />
   ) : null;
 

@@ -285,7 +285,7 @@ describe("frame editor shortcuts", () => {
     render([frame, mosaic]);
     act(() => (rows()[0] as HTMLButtonElement).click());
     const edit = [...document.querySelectorAll("button")].find((b) =>
-      b.textContent?.includes("Edit in Studio")
+      b.getAttribute("aria-label")?.startsWith("Edit in the Studio")
     );
     expect(edit).toBeTruthy();
     act(() => edit?.click());

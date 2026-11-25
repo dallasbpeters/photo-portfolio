@@ -69,3 +69,24 @@ describe("a text layer's switch", () => {
     expect(isVisitorText({ config: on, kind: "drawing" })).toBe(false);
   });
 });
+
+describe("saving a text layer opened to visitors", () => {
+  it("keeps the switch and its name through the save", async () => {
+    const { parseIncomingItem } = await import("./boardItemParse.js");
+    const saved = parseIncomingItem({
+      body: "Start with the way you quote today",
+      config: { visitorEdit: true, visitorLabel: "Headline" },
+      height: 40,
+      id: "0b9f3c1e-6b8a-4e3c-9f55-2c1d4e5f6a70",
+      kind: "text",
+      width: 300,
+      x: 0,
+      y: 0,
+      z: 1,
+    });
+    expect(saved?.config).toMatchObject({
+      visitorEdit: true,
+      visitorLabel: "Headline",
+    });
+  });
+});
