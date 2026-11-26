@@ -1,13 +1,6 @@
 import { Crosshair, Frame, ImageUp, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useCollectionImages } from "../../hooks/useCollectionImages";
 import { useCollections } from "../../hooks/useCollections";
 import { useActiveBrand } from "../brand/ActiveBrand";
@@ -43,14 +36,17 @@ const toLocal = async (url: string): Promise<string> => {
   return URL.createObjectURL(await res.blob());
 };
 
-/** Where the pictures come from: the board, the brand's logos, or a collection. */
+/**
+ * Where the pictures come from, each a button in plain sight: the board, the
+ * brand's logos, and every collection by name, with how many it holds.
+ */
 function SourceSelect({
   collections,
   from,
   hasLogos,
   onChange,
 }: {
-  collections: { id: string; name: string }[];
+  collections: { id: string; itemCount?: number; name: string }[];
   from: string;
   hasLogos: boolean;
   onChange: (next: string) => void;
@@ -59,31 +55,27 @@ function SourceSelect({
     return null;
   }
   const items = [
-    { label: "Board and generated", value: BOARD },
-    ...(hasLogos ? [{ label: "Brand logos", value: LOGOS }] : []),
-    ...collections.map((c) => ({ label: c.name, value: c.id })),
+    { label: "Board", value: BOARD },
+    ...(hasLogos ? [{ label: "Logos", value: LOGOS }] : []),
+    ...collections.map((c) => ({
+      label: c.itemCount === undefined ? c.name : `${c.name} · ${c.itemCount}`,
+      value: c.id,
+    })),
   ];
   return (
-    <Select
-      items={items}
-      onValueChange={(next) => {
-        if (next !== null) {
-          onChange(next);
-        }
-      }}
-      value={from}
-    >
-      <SelectTrigger aria-label="Pictures from" size="sm" tone="board">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {items.map((item) => (
-          <SelectItem key={item.value} value={item.value}>
-            {item.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <fieldset aria-label="Pictures from" className="studio-pick__sources">
+      {items.map((item) => (
+        <button
+          aria-pressed={from === item.value}
+          className="studio-pick__source"
+          key={item.value}
+          onClick={() => onChange(item.value)}
+          type="button"
+        >
+          {item.label}
+        </button>
+      ))}
+    </fieldset>
   );
 }
 

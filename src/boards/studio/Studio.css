@@ -458,6 +458,40 @@
   align-items: start;
 }
 
+/* Where the pictures come from: the board, the logos and each collection,
+   all in sight. The one in use is filled with ink. */
+.studio-pick__sources {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2;
+  gap: var(--spacing);
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.studio-pick__source {
+  padding: var(--spacing) calc(var(--spacing) * 2.5);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in oklch, var(--color-board-ink) 70%, transparent);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid color-mix(in oklch, var(--color-board-ink) 20%, transparent);
+  border-radius: var(--radius-control);
+}
+
+.studio-pick__source:hover {
+  border-color: color-mix(in oklch, var(--color-board-ink) 50%, transparent);
+}
+
+.studio-pick__source[aria-pressed="true"] {
+  color: var(--color-board-panel);
+  background: var(--color-board-ink);
+  border-color: var(--color-board-ink);
+}
+
 /* One row beside the label, scrolled sideways, so the panel's height never
    depends on how many pictures there are. Room around each for the chosen
    picture's outline and a picture's remove button, which the scroll would

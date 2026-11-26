@@ -1,7 +1,12 @@
 import type { StudioParam, StudioValues } from "../types";
 import type { GuideTypeStyle } from "./brandCopy";
 import { COLORS_SECTION, colorBlock, colorParams } from "./colorBlock";
-import { PAGE_PARAMS, PAGE_SECTION, withChrome } from "./guideChrome";
+import {
+  GUIDE_MEASURES,
+  PAGE_PARAMS,
+  PAGE_SECTION,
+  withChrome,
+} from "./guideChrome";
 import { LOGO_PARAMS, logoPage } from "./guideLogo";
 import { DIVIDER_PARAMS, MORE_GUIDE_LAYOUTS } from "./guideMore";
 import {
@@ -13,6 +18,7 @@ import {
   pageBody,
   pageTitle,
   runningHead,
+  splitShare,
 } from "./guideParts";
 import {
   cardPage,
@@ -203,8 +209,7 @@ const split =
   (side: "left" | "right"): ((k: LayoutKit) => string) =>
   (k) => {
     const { c, m, u, W, H } = k;
-    const share = k.wide ? 0.5 : 0.44;
-    const panelW = W * share;
+    const panelW = W * splitShare(k);
     const panelX = side === "left" ? 0 : W - panelW;
     const panel = photo(
       k.image,
@@ -425,119 +430,122 @@ const voiceOf = (text: string | undefined): string | null => {
   return end > 0 ? cut.slice(0, end + 1) : `${cut.trimEnd()}…`;
 };
 
-export const GUIDE_LAYOUTS: Layout[] = withChrome([
-  {
-    brand: (b) => ({ body: b.tagline, headline: b.name, kicker: null }),
-    draw: cover,
-    id: "guide-cover",
-    label: "Guidelines cover",
-    picture: "logo",
-    words: {
-      body: "Fine-art landscape photography from the Upper Midwest.",
-      headline: "Northlight Studio",
-      kicker: "Brand guidelines · 2026",
+export const GUIDE_LAYOUTS: Layout[] = withChrome(
+  [
+    {
+      brand: (b) => ({ body: b.tagline, headline: b.name, kicker: null }),
+      draw: cover,
+      id: "guide-cover",
+      label: "Guidelines cover",
+      picture: "logo",
+      words: {
+        body: "Fine-art landscape photography from the Upper Midwest.",
+        headline: "Northlight Studio",
+        kicker: "Brand guidelines · 2026",
+      },
     },
-  },
-  {
-    brand: () => ({ body: null, headline: null, kicker: null }),
-    draw: logoPage,
-    id: "guide-logo",
-    label: "Logo page",
-    picture: "logo",
-    words: {
-      body: "Keep clear space around the mark. Set it on the brand's own colors; never on a busy picture.",
-      headline: "The mark",
-      kicker: "01 · Logo",
+    {
+      brand: () => ({ body: null, headline: null, kicker: null }),
+      draw: logoPage,
+      id: "guide-logo",
+      label: "Logo page",
+      picture: "logo",
+      words: {
+        body: "Keep clear space around the mark. Set it on the brand's own colors; never on a busy picture.",
+        headline: "The mark",
+        kicker: "01 · Logo",
+      },
     },
-  },
-  {
-    brand: () => ({ headline: null, kicker: null }),
-    draw: color,
-    id: "guide-color",
-    label: "Color page",
-    words: { headline: "Color", kicker: "02 · Palette" },
-  },
-  {
-    brand: () => ({ headline: null, kicker: null }),
-    draw: typography,
-    id: "guide-type",
-    label: "Typography page",
-    words: { headline: "Typography", kicker: "03 · Type" },
-  },
-  {
-    brand: (b) => ({
-      body: voiceOf(b.voice),
-      headline: b.headline,
-      kicker: null,
-    }),
-    draw: voice,
-    id: "guide-voice",
-    label: "Voice page",
-    words: {
-      body: "Plain words, short sentences. We describe the light and the place, and let the picture do the rest. Never breathless, never salesy.",
-      headline: "We say what we saw.",
-      kicker: "04 · Voice",
+    {
+      brand: () => ({ headline: null, kicker: null }),
+      draw: color,
+      id: "guide-color",
+      label: "Color page",
+      words: { headline: "Color", kicker: "02 · Palette" },
     },
-  },
-  {
-    brand: (b) => ({
-      body: b.sentences.slice(0, 2).join(" ") || b.tagline,
-      headline: null,
-      kicker: null,
-    }),
-    draw: split("left"),
-    id: "guide-split-left",
-    label: "Picture left, words right",
-    picture: "photo",
-    words: {
-      body: "Every photograph starts with a walk. We go back to the same shore in every season and wait for the light to say something new.",
-      headline: "Who we are",
-      kicker: "05 · Story",
+    {
+      brand: () => ({ headline: null, kicker: null }),
+      draw: typography,
+      id: "guide-type",
+      label: "Typography page",
+      words: { headline: "Typography", kicker: "03 · Type" },
     },
-  },
-  {
-    brand: (b) => ({
-      body: b.sentences.slice(2, 4).join(" ") || null,
-      headline: null,
-      kicker: null,
-    }),
-    draw: split("right"),
-    id: "guide-split-right",
-    label: "Words left, picture right",
-    picture: "photo",
-    words: {
-      body: "Natural light, real places, room to breathe. Crop for the horizon, not for the subject; leave the sky its share of the frame.",
-      headline: "Imagery",
-      kicker: "06 · Photography",
+    {
+      brand: (b) => ({
+        body: voiceOf(b.voice),
+        headline: b.headline,
+        kicker: null,
+      }),
+      draw: voice,
+      id: "guide-voice",
+      label: "Voice page",
+      words: {
+        body: "Plain words, short sentences. We describe the light and the place, and let the picture do the rest. Never breathless, never salesy.",
+        headline: "We say what we saw.",
+        kicker: "04 · Voice",
+      },
     },
-  },
-  {
-    brand: () => ({ body: null, headline: null, kicker: null }),
-    draw: cardPage,
-    id: GUIDE_CARD,
-    label: "Business card page",
-    picture: "logo",
-    words: {
-      body: "Printed at 3.5 × 2 in. The front carries the person; the back carries the brand.",
-      headline: "Business card",
-      kicker: "07 · Stationery",
+    {
+      brand: (b) => ({
+        body: b.sentences.slice(0, 2).join(" ") || b.tagline,
+        headline: null,
+        kicker: null,
+      }),
+      draw: split("left"),
+      id: "guide-split-left",
+      label: "Picture left, words right",
+      picture: "photo",
+      words: {
+        body: "Every photograph starts with a walk. We go back to the same shore in every season and wait for the light to say something new.",
+        headline: "Who we are",
+        kicker: "05 · Story",
+      },
     },
-  },
-  {
-    brand: () => ({ body: null, headline: null, kicker: null }),
-    draw: letterPage,
-    id: GUIDE_LETTER,
-    label: "Letterhead page",
-    picture: "logo",
-    words: {
-      body: "Letter or A4. The logo and name head the page, a rule sets them off, and the contact lines sit in the footer.",
-      headline: "Letterhead",
-      kicker: "08 · Stationery",
+    {
+      brand: (b) => ({
+        body: b.sentences.slice(2, 4).join(" ") || null,
+        headline: null,
+        kicker: null,
+      }),
+      draw: split("right"),
+      id: "guide-split-right",
+      label: "Words left, picture right",
+      picture: "photo",
+      words: {
+        body: "Natural light, real places, room to breathe. Crop for the horizon, not for the subject; leave the sky its share of the frame.",
+        headline: "Imagery",
+        kicker: "06 · Photography",
+      },
     },
-  },
-  ...MORE_GUIDE_LAYOUTS,
-  ...RULE_LAYOUTS,
-]);
+    {
+      brand: () => ({ body: null, headline: null, kicker: null }),
+      draw: cardPage,
+      id: GUIDE_CARD,
+      label: "Business card page",
+      picture: "logo",
+      words: {
+        body: "Printed at 3.5 × 2 in. The front carries the person; the back carries the brand.",
+        headline: "Business card",
+        kicker: "07 · Stationery",
+      },
+    },
+    {
+      brand: () => ({ body: null, headline: null, kicker: null }),
+      draw: letterPage,
+      id: GUIDE_LETTER,
+      label: "Letterhead page",
+      picture: "logo",
+      words: {
+        body: "Letter or A4. The logo and name head the page, a rule sets them off, and the contact lines sit in the footer.",
+        headline: "Letterhead",
+        kicker: "08 · Stationery",
+      },
+    },
+    ...MORE_GUIDE_LAYOUTS,
+    ...RULE_LAYOUTS,
+  ],
+  GUIDE_MEASURES
+);
 
 export const guideLayoutsTool = layoutsTool({
   blurb:

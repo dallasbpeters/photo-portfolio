@@ -52,6 +52,9 @@ export const guideColors = (k: LayoutKit): NamedColor[] => {
 export const inkOn = (color: string): string =>
   contrast(WHITE, color) >= contrast(BLACK, color) ? WHITE : BLACK;
 
+/** The share of a split page the picture takes. */
+export const splitShare = (k: LayoutKit) => (k.wide ? 0.5 : 0.44);
+
 /** The small line over a page's title: its number and section. */
 export const runningHead = (k: LayoutKit, x: number, y: number, w: number) =>
   setText(k.body, said(k.v, "kicker"), {
