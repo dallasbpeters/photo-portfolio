@@ -115,7 +115,6 @@
   position: relative;
   width: 100%;
   overflow: hidden;
-  border: 1px solid var(--guide-rule);
 }
 
 .guide-guidelines__live .present__frame-board {
