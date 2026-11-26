@@ -148,9 +148,6 @@ export function GuideGuidelines({ kit }: { kit: BrandKit }) {
           >
             <FrameSlide frame={f.frame} layers={layersFor(f)} />
           </div>
-          <figcaption className="guide-guidelines__caption">
-            <span>{f.frame.body}</span>
-          </figcaption>
         </figure>
       ))}
     </div>

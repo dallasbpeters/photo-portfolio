@@ -283,7 +283,7 @@
 .doc-band--no-padding {
   display: flex;
   flex-direction: column;
-  gap: calc(var(--spacing) * 5);
+  gap: 0;
   padding: 0;
   scroll-margin-top: calc(var(--spacing) * 4);
   border-block-end: 1px solid var(--doc-rule);
