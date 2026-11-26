@@ -173,7 +173,9 @@ describe("brand copy", () => {
     const announce = SOCIAL_LAYOUTS.find((l) => l.id === "announce");
     const event = SOCIAL_LAYOUTS.find((l) => l.id === "event");
     expect(wordFor(announce, "headline", "", b)).toBe(b.headline);
-    expect(wordFor(announce, "cta", "", b)).toBe("Explore the book");
+    // No button unless one is typed: it is a picture, never a link.
+    expect(wordFor(announce, "cta", "", b)).toBe("");
+    expect(wordFor(announce, "cta", "Shop", b)).toBe("Shop");
     expect(wordFor(announce, "handle", "", b)).toBe("unrulychain.com");
     expect(wordFor(announce, "headline", "Typed", b)).toBe("Typed");
     expect(wordFor(announce, "kicker", " ", b)).toBe("");
@@ -264,6 +266,7 @@ describe("long headlines and part colors", () => {
       bodyColor: "#202020",
       buttonColor: "#303030",
       buttonInkColor: "#404040",
+      cta: "Shop the drop",
       decor: "frame",
       decorColor: "#505050",
       headColor: "#606060",

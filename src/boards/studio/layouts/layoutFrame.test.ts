@@ -123,7 +123,11 @@ describe("layouts as designed frames", () => {
         title: layout,
         tool: socialLayoutsTool,
         upload,
-        values: { ...defaultsOf(socialLayoutsTool.params), layout },
+        values: {
+          ...defaultsOf(socialLayoutsTool.params),
+          cta: "Shop the drop",
+          layout,
+        },
       });
     const announce = await make("announce");
     const label = announce.items.findIndex((i) => i.body === "Shop the drop");

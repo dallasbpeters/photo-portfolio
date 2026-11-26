@@ -101,6 +101,11 @@ export const wordFor = (
   if (typeof typed === "string" && typed !== "") {
     return typed.trim();
   }
+  // A button only where one was typed: it is part of a picture, so it can't
+  // be clicked anywhere it goes, and nobody should get one they didn't ask for.
+  if (field === "cta") {
+    return "";
+  }
   // A layout's own mapping wins, null included: null means "this layout's
   // sample, not the brand's generic line" (an event's date, a review).
   const own = brand ? layout?.brand?.(brand) : undefined;
@@ -277,7 +282,15 @@ export const copyParams = (
     ),
     text("headline", "Headline", true),
     text("body", "Body (or name, or place)", true),
-    text("cta", "Button"),
+    {
+      default: "",
+      key: "cta",
+      label: "Button (only if typed)",
+      maxLength: 60,
+      placeholder: () =>
+        "Empty: no button. It is drawn in the picture, not a link.",
+      type: "text",
+    },
     text("handle", "Handle or site"),
     { key: "picture", label: pictureLabel, type: "image" },
     { key: "photos", label: "More photos", max: MAX_PHOTOS, type: "photos" },
