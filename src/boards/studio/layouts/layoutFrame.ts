@@ -1,6 +1,7 @@
 import { MAX_FONT_SIZE, MIN_FONT_SIZE } from "../../../../config/canvas";
 import { isFontRef } from "../../../../config/fontRef";
 import { newStack } from "../../../../config/stackLayout";
+import { findFont } from "../../../../config/theme";
 import { BLANK_ITEM } from "../../../components/admin/boardEditor/placement";
 import type { BoardItem } from "../../../types";
 import type { DrawingConfig } from "../../drawing/drawing";
@@ -59,6 +60,12 @@ const picture = (box: Box, url: string, config: Record<string, unknown>) => ({
 const familyOf = (family: string): string | null => {
   if (isFontRef(family)) {
     return family;
+  }
+  // One of the site's own families ("plus-jakarta-sans"), as the board names
+  // it: dropped here before, so those words fell back to the board's face.
+  const own = findFont(family);
+  if (own) {
+    return own.id;
   }
   return family in OUTLINE_FONTS ? `g:${family}` : null;
 };
