@@ -6,19 +6,23 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { studioPickOf } from "./layouts/studioBackground";
-import { lastValues } from "./presets";
+import { lastValues, usePresets } from "./presets";
 import { defaultsOf, IMAGE_TOOLS } from "./tools";
 import type { StudioValues } from "./types";
 
 /**
  * A picture from another Studio tool, for a layout to draw under itself: the
- * tool, then which of its pictures. "As you last left it" is whatever was
- * last made in that tool on this computer, taken now and kept, so changing
- * the tool later doesn't change the card.
+ * tool, then which of its pictures — its defaults, how it was last left on
+ * this computer (when it has been used), each saved setting for it, and its
+ * ready-made looks. Taken now and kept, so changing the tool later doesn't
+ * change the card.
  */
 
 const NONE = "none";
+const DEFAULT = "default";
 const LAST = "last";
+const SAVED = "saved:";
+const LOOK = "look:";
 
 /** The tools that make pictures, not the layout tools themselves. */
 const PICTURE_TOOLS = IMAGE_TOOLS.filter((t) => t.group !== "Layouts");
@@ -38,18 +42,38 @@ export function StudioPictureField({
   const pick = studioPickOf(value);
   const tool = PICTURE_TOOLS.find((t) => t.id === pick?.tool);
   const looks = tool?.looks ?? [];
-  // Which look the picked values are, when they are one; otherwise "last".
-  const lookIndex = looks.findIndex(
-    (l) => pick && JSON.stringify(l.values) === JSON.stringify(pick.values)
-  );
+  const { presets } = usePresets(tool?.id ?? "");
+  const last = tool ? lastValues(tool.id) : undefined;
   const toolItems = [
     { label: "None", value: NONE },
     ...PICTURE_TOOLS.map((t) => ({ label: t.name, value: t.id })),
   ];
-  const lookItems = [
-    { label: "As you last left it", value: LAST },
-    ...looks.map((l, i) => ({ label: l.name, value: String(i) })),
-  ];
+  /** Each choice and the settings it stands for. */
+  const choices = tool
+    ? [
+        { label: "Default", value: DEFAULT, values: {} },
+        ...(last
+          ? [{ label: "As you last left it", value: LAST, values: last }]
+          : []),
+        ...presets.map((p) => ({
+          label: `Saved: ${p.name}`,
+          value: `${SAVED}${p.id}`,
+          values: p.values,
+        })),
+        ...looks.map((l, i) => ({
+          label: l.name,
+          value: `${LOOK}${i}`,
+          values: l.values,
+        })),
+      ].map((c) => ({
+        ...c,
+        values: { ...defaultsOf(tool.params), ...c.values },
+      }))
+    : [];
+  // The choice the picked settings are; the first when none matches.
+  const same = (a: StudioValues) =>
+    pick !== null && JSON.stringify(a) === JSON.stringify(pick.values);
+  const chosen = choices.find((c) => same(c.values))?.value ?? DEFAULT;
 
   const pickTool = (id: string | null) => {
     if (id === null) {
@@ -65,15 +89,11 @@ export function StudioPictureField({
     );
   };
 
-  const pickLook = (which: string | null) => {
-    if (!tool || which === null) {
-      return;
+  const pickChoice = (which: string | null) => {
+    const choice = choices.find((c) => c.value === which);
+    if (tool && choice) {
+      onChange(stored(tool.id, choice.values));
     }
-    const look = which === LAST ? null : looks[Number(which)];
-    const values = look
-      ? { ...defaultsOf(tool.params), ...look.values }
-      : { ...defaultsOf(tool.params), ...lastValues(tool.id) };
-    onChange(stored(tool.id, values));
   };
 
   return (
@@ -101,15 +121,15 @@ export function StudioPictureField({
         <div className="studio__field">
           <span>Which picture</span>
           <Select
-            items={lookItems}
-            onValueChange={pickLook}
-            value={lookIndex >= 0 ? String(lookIndex) : LAST}
+            items={choices.map((c) => ({ label: c.label, value: c.value }))}
+            onValueChange={pickChoice}
+            value={chosen}
           >
             <SelectTrigger aria-label="Which picture" size="sm" tone="board">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {lookItems.map((item) => (
+              {choices.map((item) => (
                 <SelectItem key={item.value} value={item.value}>
                   {item.label}
                 </SelectItem>
@@ -117,6 +137,12 @@ export function StudioPictureField({
             </SelectContent>
           </Select>
         </div>
+      ) : null}
+      {tool ? (
+        <p className="studio__blurb">
+          To change this picture, set it in {tool.name}, then come back and pick
+          "As you last left it", or save it there and pick it here.
+        </p>
       ) : null}
     </>
   );
