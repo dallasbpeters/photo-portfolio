@@ -61,7 +61,11 @@ export function FrameLogoButton({ item }: { item: BoardItem }) {
         : item.body?.trim() || "Logo";
       await brandKitsApi.save(kit.id, {
         ...kit.doc,
-        logos: [...base, { clearSpace: 0, label, minWidth: 0, rules: "", url }],
+        logos: [
+          ...base,
+          // The same starting numbers as an upload; the kit editor sets them.
+          { clearSpace: 0.5, label, minWidth: 24, rules: "", url },
+        ],
       });
       await mutate((key) => Array.isArray(key) && key[0] === "brand-kits");
       toast.success(`${label} added to ${kit.name}'s logos`);

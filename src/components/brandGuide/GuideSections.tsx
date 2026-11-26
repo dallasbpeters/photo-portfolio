@@ -15,6 +15,7 @@ import { loadFontRef } from "../../theme/remoteFonts";
 import { facesFor, familyFor } from "../typeScale/faces";
 import { colorName, inkOn, valuesOf } from "./guideModel";
 import { readableOn } from "./guideTheme";
+import { LogoConstruction } from "./LogoConstruction";
 import { useLogoTone } from "./logoTone";
 
 /** The sections of a brand guide, each a function of the kit's document. */
@@ -229,29 +230,34 @@ export function LogoSection({ doc }: { doc: BrandKitDoc }) {
     dark: readableOn("#ffffff", colors),
     light: readableOn("#000000", colors),
   };
+  // The first logo is the primary mark: its construction leads the section.
+  const [primary] = doc.logos;
   return (
-    <div className="guide-logos">
-      {doc.logos.map((logo) => (
-        <article className="guide-logos__entry" key={logo.url}>
-          <ToneLogo grounds={grounds} logo={logo} />
-          <footer className="guide-logos__meta">
-            <strong>{logo.label || "Logo"}</strong>
-            {logo.minWidth ? <span>Min width {logo.minWidth}px</span> : null}
-            {logo.clearSpace ? (
-              <span>
-                Clear space {Math.round(logo.clearSpace * 100)}% of width
-              </span>
+    <>
+      {primary ? <LogoConstruction grounds={grounds} logo={primary} /> : null}
+      <div className="guide-logos">
+        {doc.logos.map((logo) => (
+          <article className="guide-logos__entry" key={logo.url}>
+            <ToneLogo grounds={grounds} logo={logo} />
+            <footer className="guide-logos__meta">
+              <strong>{logo.label || "Logo"}</strong>
+              {logo.minWidth ? <span>Min width {logo.minWidth}px</span> : null}
+              {logo.clearSpace ? (
+                <span>
+                  Clear space {Math.round(logo.clearSpace * 100)}% of width
+                </span>
+              ) : null}
+              <a className="guide-download" download href={logo.url}>
+                <Download size={12} /> Download
+              </a>
+            </footer>
+            {logo.rules ? (
+              <p className="guide-logos__rules">{logo.rules}</p>
             ) : null}
-            <a className="guide-download" download href={logo.url}>
-              <Download size={12} /> Download
-            </a>
-          </footer>
-          {logo.rules ? (
-            <p className="guide-logos__rules">{logo.rules}</p>
-          ) : null}
-        </article>
-      ))}
-    </div>
+          </article>
+        ))}
+      </div>
+    </>
   );
 }
 

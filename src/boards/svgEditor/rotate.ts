@@ -10,7 +10,7 @@ import type { SvgEditorEngine } from "./engine";
 /** How far outside a corner the pointer can be and still turn, in screen px. */
 const RING = 20;
 /** Closer than this is the corner's own handle, which scales. */
-const HANDLE = 5;
+export const HANDLE = 5;
 const SNAP_DEGREES = 15;
 const CORNERS = ["topLeft", "topRight", "bottomLeft", "bottomRight"] as const;
 

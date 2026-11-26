@@ -8,6 +8,7 @@ import {
   showAddCue,
 } from "./pathPoints";
 import { rotateZoneAt, showRotateCue, startRotation } from "./rotate";
+import { grabCorner, scaleSelection } from "./scale";
 import { startGuidedMove } from "./smartGuides";
 
 /**
@@ -40,13 +41,6 @@ export interface ToolStyle {
   strokeWidth: number;
 }
 
-const OPPOSITE: Record<string, string> = {
-  "bottom-left": "topRight",
-  "bottom-right": "topLeft",
-  "top-left": "bottomRight",
-  "top-right": "bottomLeft",
-};
-
 const hitOptions = (scope: paper.PaperScope, extra = {}) => ({
   fill: true,
   stroke: true,
@@ -59,8 +53,6 @@ const applyStyle = (item: paper.Item, style: ToolStyle) => {
   item.strokeColor = style.stroke ? new paper.Color(style.stroke) : null;
   item.strokeWidth = style.stroke ? style.strokeWidth : 0;
 };
-
-const MIN_SCALE_SIZE = 1e-3;
 
 /**
  * A drag turned into steps. With Shift the whole drag, from where it
@@ -91,60 +83,6 @@ export const createDragSteps = () => {
       return step;
     },
   };
-};
-
-/** The box from the fixed corner to the pointer; shift keeps the proportions. */
-const scaleTarget = (
-  event: paper.ToolEvent,
-  from: paper.Point,
-  start: paper.Rectangle
-): paper.Rectangle => {
-  const d = event.point.subtract(from);
-  if (!event.modifiers.shift || start.width === 0 || start.height === 0) {
-    return new paper.Rectangle(from, event.point);
-  }
-  const factor = Math.max(
-    Math.abs(d.x) / start.width,
-    Math.abs(d.y) / start.height
-  );
-  const corner = from.add(
-    new paper.Point(
-      (Math.sign(d.x) || 1) * start.width * factor,
-      (Math.sign(d.y) || 1) * start.height * factor
-    )
-  );
-  return new paper.Rectangle(from, corner);
-};
-
-const scaleSelection = (
-  engine: SvgEditorEngine,
-  event: paper.ToolEvent,
-  from: paper.Point,
-  start: paper.Rectangle
-) => {
-  const items = engine.selectedTop;
-  const [first, ...rest] = items;
-  if (!first) {
-    return;
-  }
-  let current = first.bounds;
-  for (const item of rest) {
-    current = current.unite(item.bounds);
-  }
-  const target = scaleTarget(event, from, start);
-  if (
-    current.width < MIN_SCALE_SIZE ||
-    current.height < MIN_SCALE_SIZE ||
-    target.width < MIN_SCALE_SIZE ||
-    target.height < MIN_SCALE_SIZE
-  ) {
-    return;
-  }
-  const sx = target.width / current.width;
-  const sy = target.height / current.height;
-  for (const item of items) {
-    item.scale(sx, sy, from);
-  }
 };
 
 const drawMarquee = (
@@ -258,22 +196,14 @@ function selectTool(engine: SvgEditorEngine) {
   tool.onMouseDown = (event: paper.ToolEvent) => {
     steps.reset();
     changed = false;
-    const selected = engine.selectedTop;
-    // A corner of the selection's box scales it.
-    for (const item of selected) {
-      const hit = item.hitTest(
-        event.point,
-        hitOptions(scope, { bounds: true, fill: false, stroke: false })
-      );
-      if (hit?.type === "bounds" && OPPOSITE[hit.name]) {
-        mode = "scale";
-        scaleStart = item.bounds.clone();
-        scaleFrom = item.bounds[
-          OPPOSITE[hit.name] as keyof paper.Rectangle
-        ] as paper.Point;
-        engine.checkpoint();
-        return;
-      }
+    // A corner of the whole selection's box scales it (scale.ts).
+    const grabbed = grabCorner(engine, event.point);
+    if (grabbed) {
+      mode = "scale";
+      scaleStart = grabbed.box;
+      scaleFrom = grabbed.from;
+      engine.checkpoint();
+      return;
     }
     if (rotateZoneAt(engine, event.point)) {
       mode = "rotate";

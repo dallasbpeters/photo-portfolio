@@ -370,9 +370,24 @@
 
 .brand-kit__logo {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   gap: calc(var(--spacing) * 2);
   align-items: center;
+}
+
+/* Clear space and min width, under the label, side by side. */
+.brand-kit__logo-sizes {
+  display: flex;
+  grid-column: 2 / -1;
+  gap: calc(var(--spacing) * 3);
+  font-size: 0.75rem;
+}
+
+.brand-kit__logo-sizes label {
+  display: grid;
+  gap: var(--spacing);
+  max-width: calc(var(--spacing) * 40);
+  font-variant-numeric: tabular-nums;
 }
 
 .brand-kit__logo-image {

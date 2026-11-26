@@ -2,7 +2,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import Delete02Icon from "@hugeicons-pro/core-stroke-standard/Delete02Icon";
 import PlusSignIcon from "@hugeicons-pro/core-stroke-standard/PlusSignIcon";
 import { GripVertical } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { toast } from "sonner";
 import type { BrandKitDoc } from "../../../config/brandKit.js";
 import {
@@ -226,6 +226,7 @@ export function LogoEditor({
   onProof?: (logo: LogoEntry) => void;
 }) {
   const [isUploading, setIsUploading] = useState(false);
+  const idBase = useId();
 
   const upload = async (file: File) => {
     setIsUploading(true);
@@ -276,6 +277,61 @@ export function LogoEditor({
                 placeholder="Primary mark"
                 value={logo.label}
               />
+              {/* The two numbers the guide, the logo stamp and the brand
+                  check measure the mark against. */}
+              <div className="brand-kit__logo-sizes">
+                <label htmlFor={`${idBase}-clear-${index}`}>
+                  <span>Clear space (% of width)</span>
+                  <Input
+                    id={`${idBase}-clear-${index}`}
+                    max={400}
+                    min={0}
+                    onChange={(e) =>
+                      onChange({
+                        ...doc,
+                        logos: doc.logos.map((l, i) =>
+                          i === index
+                            ? {
+                                ...l,
+                                clearSpace:
+                                  Math.max(0, Number(e.target.value) || 0) /
+                                  100,
+                              }
+                            : l
+                        ),
+                      })
+                    }
+                    step={5}
+                    type="number"
+                    value={Math.round(logo.clearSpace * 100)}
+                  />
+                </label>
+                <label htmlFor={`${idBase}-min-${index}`}>
+                  <span>Min width (px)</span>
+                  <Input
+                    id={`${idBase}-min-${index}`}
+                    min={0}
+                    onChange={(e) =>
+                      onChange({
+                        ...doc,
+                        logos: doc.logos.map((l, i) =>
+                          i === index
+                            ? {
+                                ...l,
+                                minWidth: Math.max(
+                                  0,
+                                  Number(e.target.value) || 0
+                                ),
+                              }
+                            : l
+                        ),
+                      })
+                    }
+                    type="number"
+                    value={logo.minWidth}
+                  />
+                </label>
+              </div>
               {/* Puts the mark through the sizes, grounds and surfaces it is
                   really met at, and marks where the minWidth typed two fields
                   away actually falls. Only once the kit exists: a sheet is

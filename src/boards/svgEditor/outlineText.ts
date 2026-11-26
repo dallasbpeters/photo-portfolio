@@ -43,9 +43,18 @@ const SPACES = /\s+/g;
 
 const WEIGHTS: Record<string, number> = { bold: 700, normal: 400 };
 
-/** The first family in a CSS list, without quotes. */
+/**
+ * The site's own faces carry a suffix in their CSS name ("Inter Variable",
+ * "Exposure[0]") that no font service knows them by.
+ */
+const SITE_SUFFIX = /(?:\s+Variable|\[\d+\])$/i;
+
+/** The first family in a CSS list, without quotes or the site's suffix. */
 const firstFamily = (family: string): string =>
-  (family.split(",")[0] ?? "").trim().replace(QUOTES, "");
+  (family.split(",")[0] ?? "")
+    .trim()
+    .replace(QUOTES, "")
+    .replace(SITE_SUFFIX, "");
 
 /** What the outline service is asked for: a bundled name or a font ref. */
 export const outlineSourceFor = (family: string): string | null => {

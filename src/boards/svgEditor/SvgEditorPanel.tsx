@@ -9,6 +9,7 @@ import { SvgEditorDocument } from "./SvgEditorDocument";
 import { SvgEditorEffects } from "./SvgEditorEffects";
 import { SvgEditorRotate } from "./SvgEditorRotate";
 import { SvgEditorShapeStyle } from "./SvgEditorShapeStyle";
+import { setKeepProportions, useKeepProportions } from "./scale";
 
 /**
  * The editor's side panel: the selected shapes' paint, then what can be
@@ -51,6 +52,28 @@ const FONT_WEIGHTS: [string, string][] = [
 
 const paintOrNull = (value: string): string | null =>
   !value || isTransparent(value) || value === "none" ? null : value;
+
+/** Whether a corner drag keeps the selection's proportions (scale.ts). */
+function KeepProportions() {
+  const keep = useKeepProportions();
+  return (
+    <section className="svg-editor-panel__section">
+      <p className="svg-editor-panel__heading">Scale</p>
+      <label className="svg-editor-panel__field">
+        <input
+          checked={keep}
+          onChange={(e) => setKeepProportions(e.target.checked)}
+          type="checkbox"
+        />
+        <span>Keep proportions</span>
+      </label>
+      <p className="svg-editor-panel__hint">
+        Drag a corner of the selection. Hold Shift to do the opposite for one
+        drag.
+      </p>
+    </section>
+  );
+}
 
 export function SvgEditorPanel({
   count,
@@ -150,6 +173,7 @@ export function SvgEditorPanel({
           <SvgEditorRotate engine={engine} />
         </section>
       ) : null}
+      {count > 0 ? <KeepProportions /> : null}
       {paint ? (
         <section className="svg-editor-panel__section">
           <p className="svg-editor-panel__heading">Paint</p>
