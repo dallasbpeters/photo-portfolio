@@ -86,7 +86,7 @@ export const logoPage = (k: LayoutKit): string => {
     : { h: H * 0.58, w: W, x: 0, y: 0 };
   const count = Math.min(3, Math.max(1, Number(v.logoTiles) || 3));
   const colors = tileColors(k);
-  const space = v.logoSpace !== false;
+  const space = v.logoSpace === true;
   const tiles = tilesIn(area, count, k.wide)
     .map((tile, i) =>
       logoTile(k, tile, colors[i] ?? c.ground, space && i === 0)
@@ -128,7 +128,8 @@ export const LOGO_PARAMS: StudioParam[] = [
   tileParam(1),
   tileParam(2),
   {
-    default: true,
+    // Off unless asked: the logo shows clean, with no lines around it.
+    default: false,
     key: "logoSpace",
     label: "Show clear space",
     type: "checkbox",

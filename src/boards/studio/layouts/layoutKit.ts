@@ -147,7 +147,7 @@ export const PART_COLORS = [
   { key: "bodyColor", label: "Body text", role: "text" },
   { key: "buttonColor", label: "Button", role: "button" },
   { key: "buttonInkColor", label: "Button text", role: "buttonInk" },
-  { key: "decorColor", label: "Decoration", role: "decor" },
+  { key: "decorColor", label: "Decoration and quote marks", role: "decor" },
 ] as const;
 
 const HEX = /^#[\da-f]{6}(?:[\da-f]{2})?$/i;

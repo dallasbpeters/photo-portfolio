@@ -146,18 +146,39 @@ const lockup: (k: LayoutKit) => string = (k) => {
     x: W * 0.1,
     y: 0,
   });
-  // The logo gives way on a short canvas so the name and tagline still fit.
-  const logo = Math.max(0, Math.min(fullLogo, H - k.m * 2 - name.h - u * 16));
-  const total = logo + u * 6 + name.h + u * 10;
-  const top = (H - total) / 2;
-  const mark = photo(
-    k.image,
-    { h: logo, w: logo, x: (W - logo) / 2, y: top },
-    c.accent,
-    "circle",
-    0,
-    "contain"
-  );
+  const taglineStyle = {
+    align: "center" as const,
+    fill: k.c.text ?? c.muted,
+    maxLines: 2,
+    size: u * 3.2,
+    track: 0.12,
+    upper: true,
+    w: W * 0.8,
+    x: W * 0.1,
+  };
+  // Measured first (nothing measured reaches the drawing), so the logo,
+  // name, tagline and button stack as one block, centred, never overlapping.
+  const tagH = setText(k.body, said(v, "body"), { ...taglineStyle, y: 0 }).h;
+  const button = said(v, "cta");
+  const buttonW = button ? pill(k, button, 0, 0, c.accent, c.ground).w : 0;
+  const buttonH = button ? u * 3.4 * 2.4 : 0;
+  const below =
+    name.h + (tagH ? u * 3 + tagH : 0) + (button ? u * 5 + buttonH : 0);
+  // The logo gives way on a short canvas so everything under it still fits.
+  const logo = Math.max(0, Math.min(fullLogo, H - k.m * 2 - below - u * 6));
+  const total = (logo ? logo + u * 6 : 0) + below;
+  const top = Math.max(k.m * 0.5, (H - total) / 2);
+  const mark = logo
+    ? photo(
+        k.image,
+        { h: logo, w: logo, x: (W - logo) / 2, y: top },
+        c.accent,
+        "circle",
+        0,
+        "contain"
+      )
+    : "";
+  const nameY = top + (logo ? logo + u * 6 : 0);
   const placed = setText(k.head, said(v, "headline"), {
     align: "center",
     fill: k.c.head ?? c.ink,
@@ -166,25 +187,19 @@ const lockup: (k: LayoutKit) => string = (k) => {
     size: u * 11,
     w: W * 0.8,
     x: W * 0.1,
-    y: top + logo + u * 6,
+    y: nameY,
   });
+  const tagY = nameY + placed.h + u * 3;
   const tagline = setText(k.body, said(v, "body"), {
-    align: "center",
-    fill: k.c.text ?? c.muted,
-    maxLines: 2,
-    size: u * 3.2,
-    track: 0.12,
-    upper: true,
-    w: W * 0.8,
-    x: W * 0.1,
-    y: top + logo + u * 9 + placed.h,
+    ...taglineStyle,
+    y: tagY,
   });
-  const cta = said(v, "cta")
+  const cta = button
     ? pill(
         k,
-        said(v, "cta"),
-        W / 2 - u * 10,
-        H - k.m - u * 8.2,
+        button,
+        (W - buttonW) / 2,
+        tagY + (tagline.h ? tagline.h + u * 5 : u * 2),
         c.accent,
         c.ground
       )

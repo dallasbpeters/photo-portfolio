@@ -12,7 +12,8 @@ const quote: (k: LayoutKit) => string = (k) => {
   const y = k.wide ? m : m + u * 20;
   const w = W - x - m;
   const mark = setText(k.head, "\u201c", {
-    fill: c.accent,
+    // A decoration: the Decoration color when one is picked, the accent when not.
+    fill: c.decor ?? c.accent,
     size: u * 32,
     w: W,
     x: m - u,

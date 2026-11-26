@@ -1,6 +1,7 @@
 import { BLANK_ITEM } from "../../components/admin/boardEditor/placement";
 import type { BoardItem } from "../../types";
 import { newItemId } from "../io/newItemId";
+import type { StudioRecipe } from "./types";
 
 /** Editable layers made in Studio, positioned relative to their own origin. */
 export interface StudioComposition {
@@ -8,6 +9,8 @@ export interface StudioComposition {
   items: BoardItem[];
   /** Told the frame's id once it is on the board (Add to brand guide). */
   onPlaced?: (frameId: string) => void;
+  /** How a layout made it, kept on the frame so the Studio can reopen it. */
+  recipe?: StudioRecipe;
   title: string;
   width: number;
 }
@@ -41,7 +44,10 @@ export const compositionOnBoard = (
     ...BLANK_ITEM,
     ...point,
     body: composition.title,
-    config: { designed: true },
+    config: {
+      designed: true,
+      ...(composition.recipe ? { studio: composition.recipe } : {}),
+    },
     height: composition.height,
     id: newItemId(),
     kind: "frame",

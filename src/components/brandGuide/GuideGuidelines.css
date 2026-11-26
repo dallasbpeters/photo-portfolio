@@ -1,7 +1,8 @@
+/* One page per row, the full width: a guideline page is read, not browsed. */
 .guide-guidelines {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
-  gap: 2rem 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3rem;
 }
 
 .guide-guidelines__page {
@@ -10,7 +11,9 @@
   break-inside: avoid;
 }
 
-.guide-guidelines__page img {
+/* A page that is a picture; never the pictures inside a live page, which
+   fill their own boxes. */
+.guide-guidelines__page > img {
   display: block;
   width: 100%;
   height: auto;

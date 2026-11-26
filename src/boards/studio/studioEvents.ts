@@ -19,3 +19,23 @@ export const onOpenStudio = (
   window.addEventListener(EVENT, listener);
   return () => window.removeEventListener(EVENT, listener);
 };
+
+const FRAME_EVENT = "board-studio-frame";
+
+/** The Studio, opened on a frame a layout made, to change and rebuild it. */
+export const openStudioOnFrame = (frameId: string): void => {
+  window.dispatchEvent(new CustomEvent(FRAME_EVENT, { detail: { frameId } }));
+};
+
+export const onOpenStudioOnFrame = (
+  handler: (frameId: string) => void
+): (() => void) => {
+  const listener = (e: Event) => {
+    const id = (e as CustomEvent<{ frameId?: string }>).detail?.frameId;
+    if (id) {
+      handler(id);
+    }
+  };
+  window.addEventListener(FRAME_EVENT, listener);
+  return () => window.removeEventListener(FRAME_EVENT, listener);
+};

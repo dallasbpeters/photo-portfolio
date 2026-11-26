@@ -4,10 +4,6 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { Toaster, toast } from "sonner";
 import useSWR from "swr";
 import { parseFontRef } from "../../config/fontRef.js";
-import {
-  ComponentSection,
-  ShaderSection,
-} from "../components/brandGuide/GuideComponents";
 import { GuideGuidelines } from "../components/brandGuide/GuideGuidelines";
 import {
   ColorSection,
@@ -16,6 +12,7 @@ import {
   ReferenceSection,
   TypeSection,
 } from "../components/brandGuide/GuideSections";
+import { ShaderSection } from "../components/brandGuide/GuideShaders";
 import { GuideSocialPosts } from "../components/brandGuide/GuideSocialPosts";
 import { brandFaces } from "../components/brandGuide/guideModel";
 import { guideTheme } from "../components/brandGuide/guideTheme";
@@ -36,7 +33,6 @@ const SECTIONS = [
   ["foundation", "Foundation"],
   ["color", "Color"],
   ["type", "Type"],
-  ["components", "Components"],
   ["shaders", "Shaders"],
   ["logo", "Logo"],
   ["imagery", "Imagery"],
@@ -205,11 +201,6 @@ export function BrandGuidePage() {
         <section className="doc-band" id="type">
           <h2 className="doc-band__title">Type</h2>
           <TypeSection doc={doc} />
-        </section>
-
-        <section className="doc-band" id="components">
-          <h2 className="doc-band__title">Components</h2>
-          <ComponentSection doc={doc} />
         </section>
 
         {doc.shaders.length > 0 ? (

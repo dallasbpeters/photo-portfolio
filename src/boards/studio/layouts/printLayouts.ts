@@ -232,13 +232,7 @@ export const cardFront = (k: LayoutKit, words = printWords(k)): string => {
     y: contactY,
   });
   const logo = L ? photo(k.image, logoBox, c.muted, "rect", 0, "contain") : "";
-  const backdrop = studioBackground(
-    k,
-    { h: H, w: W, x: 0, y: 0 },
-    "cardBg",
-    "cardBgOpacity"
-  );
-  return backdrop + cardBar(k) + logo + name.svg + title.svg + lines.svg;
+  return cardBar(k) + logo + name.svg + title.svg + lines.svg;
 };
 
 /** The color the back is printed in: ink, ground, or the accent. */

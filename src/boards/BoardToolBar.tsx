@@ -20,6 +20,7 @@ import { SvgColors } from "./panels/SvgColors";
 import { ToolPicker } from "./panels/ToolPicker";
 import { ToolPrompt } from "./panels/ToolPrompt";
 import { useAnchoredPanel } from "./panels/useAnchoredPanel";
+import { FrameStudioButton } from "./studio/FrameStudioButton";
 import { openSvgEditor } from "./svgEditor/svgEditorEvents";
 import { imageOf, toolContextOf } from "./tools/itemContext";
 import { asksForWords, blockedReason, toolsForKind } from "./tools/registry";
@@ -399,6 +400,7 @@ export function BoardToolBar({
          */}
         <FrameLinkButton href={frameHref} />
         <FrameLogoButton item={item} />
+        <FrameStudioButton item={item} />
         <FrameGuidePage item={item} />
         <FrameSocialPosts item={item} />
         {isRunning ? (

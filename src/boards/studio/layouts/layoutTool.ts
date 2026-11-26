@@ -24,6 +24,7 @@ import {
   withTrack,
 } from "./layoutKit";
 import { type PictureStyle, withPictureStyle } from "./pictureStyle";
+import { studioBackground } from "./studioBackground";
 import { faceOf, quietly, raw } from "./tape";
 
 /**
@@ -361,12 +362,30 @@ export const copyParams = (
 /** The Style section: room around the page, and how photographs are dressed. */
 export const STYLE_SECTION = {
   blurb:
-    "Room around the page, and the corners and border of the photographs (logos are left as they are).",
+    "A Studio picture behind the page, the room around it, and the corners and border of the photographs (logos are left as they are).",
   id: "style",
+  open: true,
   title: "Style",
 };
 
 const STYLE_PARAMS: StudioParam[] = [
+  {
+    key: "cardBg",
+    label: "Background (a Studio picture)",
+    section: "style",
+    type: "studio",
+  },
+  {
+    default: 100,
+    key: "cardBgOpacity",
+    label: "Background opacity (%)",
+    max: 100,
+    min: 0,
+    section: "style",
+    step: 5,
+    type: "range",
+    when: (v) => Boolean(v.cardBg),
+  },
   {
     default: 100,
     key: "padding",
@@ -518,6 +537,15 @@ export const layoutsTool = (spec: {
         ctx.width,
         ctx.height,
         rect(0, 0, ctx.width, ctx.height, k.c.ground) +
+          // A card's back paints its own ground, then this picture over it.
+          (v.layout === "business-card-back"
+            ? ""
+            : studioBackground(
+                k,
+                { h: ctx.height, w: ctx.width, x: 0, y: 0 },
+                "cardBg",
+                "cardBgOpacity"
+              )) +
           behind +
           withPictureStyle(pictureStyleOf(k), () => layout?.draw(k) ?? "")
       );

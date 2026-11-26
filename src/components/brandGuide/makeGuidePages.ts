@@ -107,14 +107,25 @@ export const makeGuidePages = async (
     };
     // biome-ignore lint/performance/noAwaitInLoops: each page waits on its faces and uploads its decorations; one at a time keeps the order and the uploads few
     await layoutFontsReady(values, brand);
-    const composition = await layoutFrame({
+    const pictureUrl = job.tool.brandImage?.(values, brand) ?? null;
+    const made = await layoutFrame({
       ctx: { brand, height: job.h, image: null, palette, width: job.w },
-      pictureUrl: job.tool.brandImage?.(values, brand) ?? null,
+      pictureUrl,
       title: `${kit.name} · ${job.label}`,
       tool: job.tool,
       upload,
       values,
     });
+    // Kept on the frame, so "Edit in Studio" reopens the page as it was made.
+    const composition = {
+      ...made,
+      recipe: {
+        image: pictureUrl,
+        size: { h: job.h, w: job.w },
+        tool: job.tool.id,
+        values,
+      },
+    };
     const placed = compositionOnBoard(
       composition,
       spot(i, job, printTop),

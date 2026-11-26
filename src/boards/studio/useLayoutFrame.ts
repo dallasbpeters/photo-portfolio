@@ -43,6 +43,7 @@ export const useLayoutFrame = ({
   onGuide,
   source,
   tool,
+  updating = false,
   values,
 }: {
   brand: BrandCopy | null;
@@ -57,6 +58,8 @@ export const useLayoutFrame = ({
   onGuide?: ((frameId: string) => void) | null;
   source: string | null;
   tool: ImageTool;
+  /** Rebuilding a frame reopened from the board, not adding a new one. */
+  updating?: boolean;
   values: StudioValues;
 }): {
   addFrame: (() => Promise<void>) | null;
@@ -84,20 +87,30 @@ export const useLayoutFrame = ({
         layout?.type === "select"
           ? layout.options.find((o) => o.value === values.layout)?.label
           : undefined;
+      const pictureUrl = await lastingPicture(picture.hosted, picture.local);
       const composition = await layoutFrame({
         ctx,
-        pictureUrl: await lastingPicture(picture.hosted, picture.local),
+        pictureUrl,
         title: `${label ?? tool.name} ${ctx.width}×${ctx.height}`,
         tool,
         upload,
         values,
       });
-      onAddComposition({ ...composition, onPlaced });
-      toast.success(
-        onPlaced
-          ? "Added as a frame and to the brand guide"
-          : "Added as a frame: double-click it to edit its layers"
-      );
+      // How it was made, so "Edit in Studio" on the frame reopens it as it was.
+      const recipe = {
+        image: pictureUrl,
+        size: { h: ctx.height, w: ctx.width },
+        tool: tool.id,
+        values,
+      };
+      onAddComposition({ ...composition, onPlaced, recipe });
+      let said = "Added as a frame: double-click it to edit its layers";
+      if (updating) {
+        said = "Frame updated";
+      } else if (onPlaced) {
+        said = "Added as a frame and to the brand guide";
+      }
+      toast.success(said);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Couldn't make the frame");
     }
@@ -105,7 +118,10 @@ export const useLayoutFrame = ({
   return {
     addFrame: () => addFrame(),
     addToGuide:
-      onGuide && tool.id === "guide-layouts" ? () => addFrame(onGuide) : null,
+      // Rebuilding a frame keeps it where it is, on the guide or not.
+      onGuide && tool.id === "guide-layouts" && !updating
+        ? () => addFrame(onGuide)
+        : null,
     mainClass: "studio__button",
   };
 };

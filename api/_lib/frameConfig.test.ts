@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { parseFrameConfig } from "./frameConfig.js";
 
 it("keeps a designed frame's flattened picture through a save", () => {
@@ -25,4 +25,32 @@ it("refuses a picture that isn't a public https address", () => {
       parseFrameConfig({ designed: true, renderKey: "k", renderUrl })
     ).toEqual({ designed: true });
   }
+});
+
+describe("a frame's Studio settings", () => {
+  it("keeps how a layout made it, long settings included", () => {
+    const photos = Array.from(
+      { length: 8 },
+      (_, i) => `https://b.test/portfolio/photo-${i}-${"x".repeat(60)}.jpg`
+    ).join(",");
+    const config = parseFrameConfig({
+      designed: true,
+      studio: {
+        image: "https://b.test/logo.svg",
+        size: { h: 900, w: 1600 },
+        tool: "guide-layouts",
+        values: { layout: "guide-type", photos, theme: "dark" },
+      },
+    });
+    expect(config?.studio).toEqual({
+      image: "https://b.test/logo.svg",
+      size: { h: 900, w: 1600 },
+      tool: "guide-layouts",
+      values: { layout: "guide-type", photos, theme: "dark" },
+    });
+  });
+
+  it("drops a recipe that isn't one", () => {
+    expect(parseFrameConfig({ studio: { tool: "Bad!" } })).toBeNull();
+  });
 });

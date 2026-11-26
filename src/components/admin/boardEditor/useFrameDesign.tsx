@@ -22,8 +22,13 @@ import {
   BoardImagesContext,
   boardImages,
 } from "../../../boards/studio/imageShelf";
+import { replaceFrameLayers } from "../../../boards/studio/replaceFrame";
 import { StudioPanel } from "../../../boards/studio/StudioPanel";
-import { onOpenStudio } from "../../../boards/studio/studioEvents";
+import {
+  onOpenStudio,
+  onOpenStudioOnFrame,
+} from "../../../boards/studio/studioEvents";
+import { recipeOf } from "../../../boards/studio/types";
 import { portfolioService } from "../../../services/portfolioService";
 import type { BoardItem } from "../../../types";
 import { useAdFrames } from "./useAdFrames";
@@ -78,6 +83,8 @@ export const useFrameDesign = (
   const [pageMode, setPageMode] = useState(false);
   // The Studio, opened from the insert palette by event (studioEvents.ts).
   const [studio, setStudio] = useState<string | null>(null);
+  // A frame a layout made, reopened in the Studio to change and rebuild.
+  const [studioFrame, setStudioFrame] = useState<string | null>(null);
   const live = useRef(items);
   live.current = items;
   const addComposition = (
@@ -102,7 +109,48 @@ export const useFrameDesign = (
       setDesigning(frameId ?? null);
     }
   };
-  useEffect(() => onOpenStudio((toolId) => setStudio(toolId)), []);
+  useEffect(
+    () =>
+      onOpenStudio((toolId) => {
+        setStudioFrame(null);
+        setStudio(toolId);
+      }),
+    []
+  );
+  useEffect(
+    () =>
+      onOpenStudioOnFrame((frameId) => {
+        const recipe = recipeOf(
+          live.current.find((item) => item.id === frameId)?.config
+        );
+        if (recipe) {
+          setStudioFrame(frameId);
+          setStudio(recipe.tool);
+        }
+      }),
+    []
+  );
+  const frameRecipe = studioFrame
+    ? recipeOf(items.find((item) => item.id === studioFrame)?.config)
+    : null;
+  const frameEditing =
+    studioFrame && frameRecipe
+      ? {
+          frame: {
+            onReplace: (composition: StudioComposition) => {
+              const next = replaceFrameLayers(
+                live.current,
+                studioFrame,
+                composition
+              );
+              live.current = next;
+              change(next);
+            },
+          },
+          onReplace: () => undefined,
+          recipe: frameRecipe,
+        }
+      : undefined;
   const editingFrame = items.find((item) => item.id === designing);
   let designer: ReactNode = null;
   if (editingFrame && (pageMode || pageDesignOf(editingFrame.config))) {
@@ -157,7 +205,10 @@ export const useFrameDesign = (
     : null;
   const studioPanel = studio ? (
     <StudioPanel
+      editing={frameEditing}
       initialTool={studio}
+      // A fresh panel per frame reopened, so its settings load.
+      key={studioFrame ?? "studio"}
       onAdd={(file) => {
         // Where a dropped file goes: a free spot near the middle of the view.
         const point = dropPoint?.(items, 480, 480) ?? { x: 0, y: 0 };
@@ -184,7 +235,10 @@ export const useFrameDesign = (
             }
           : undefined
       }
-      onClose={() => setStudio(null)}
+      onClose={() => {
+        setStudio(null);
+        setStudioFrame(null);
+      }}
       selectedImage={selectedImage}
     />
   ) : null;

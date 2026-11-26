@@ -1,5 +1,6 @@
 import { cleanPageDesign } from "../../config/pageDesign.js";
 import { isSocialPreviewId } from "../../config/socialPreview.js";
+import { parseStudioRecipe } from "./layerConfig.js";
 import { text } from "./values.js";
 
 /**
@@ -32,6 +33,7 @@ export const parseFrameConfig = (
     renderKey?: unknown;
     renderUrl?: unknown;
     socialPreview?: unknown;
+    studio?: unknown;
   };
   const config: Record<string, unknown> = {};
   const pageDesign = cleanPageDesign(source.pageDesign);
@@ -51,6 +53,11 @@ export const parseFrameConfig = (
   if (renderUrl?.startsWith("https://") && renderKey) {
     config.renderUrl = renderUrl;
     config.renderKey = renderKey;
+  }
+  // How a Studio layout made the frame, so "Edit in Studio" reopens it.
+  const studio = parseStudioRecipe(source.studio);
+  if (studio) {
+    config.studio = studio;
   }
   if (isSocialPreviewId(source.socialPreview)) {
     config.socialPreview = source.socialPreview;

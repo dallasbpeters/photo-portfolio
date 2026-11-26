@@ -80,6 +80,11 @@ const loadImage = (url: string): Promise<HTMLImageElement> =>
 export interface StudioEditing {
   /** A shape's fill: every tool fills it, and there's no background button. */
   fill?: boolean;
+  /**
+   * A frame made from a layout, reopened: "Update the frame" rebuilds its
+   * layers in place from these settings.
+   */
+  frame?: { onReplace: (composition: StudioComposition) => void };
   onReplace: (file: File, recipe: StudioRecipe) => void;
   recipe: StudioRecipe | null;
   /** Offered first among the sizes: the shape's own, in the frame's pixels. */
@@ -131,6 +136,54 @@ const fromFrameOf = (frame: StudioFrame | undefined) => {
   };
 };
 
+/** Where a made picture goes, and saying so. */
+const placeMade = async (
+  file: File,
+  recipe: StudioRecipe,
+  {
+    asBackground,
+    editing,
+    frame,
+    inPlace,
+    onAdd,
+    size,
+    toolName,
+    where,
+  }: {
+    asBackground: boolean;
+    editing: StudioEditing | undefined;
+    frame: StudioFrame | undefined;
+    inPlace: boolean;
+    onAdd: (file: File, recipe: StudioRecipe) => Promise<void> | void;
+    size: { h: number; w: number };
+    toolName: string;
+    where: string;
+  }
+) => {
+  if (editing && !asBackground) {
+    editing.onReplace(file, recipe);
+    toast.success(
+      editing.fill ? `${toolName} fills the shape` : `${toolName} updated`
+    );
+    return;
+  }
+  if (asBackground && frame) {
+    await frame.onBackground(file, recipe);
+    toast.success(`${toolName} set as the frame's background`);
+    return;
+  }
+  // Made at the frame's size (or from the selection in place): it goes
+  // over the whole frame, exactly, rather than fitted inside it.
+  const frameSized = frame?.size?.w === size.w && frame?.size?.h === size.h;
+  if ((inPlace || frameSized) && frame?.onOver) {
+    await frame.onOver(file, recipe);
+    toast.success(`${toolName} placed over the whole frame`);
+    return;
+  }
+  await onAdd(file, recipe);
+  toast.success(`${toolName} added to the ${where}`);
+};
+
 /** What the main button says. */
 function PrimaryLabel({
   editing,
@@ -154,6 +207,63 @@ function PrimaryLabel({
     <>
       <Plus size={14} /> Add to {where}
     </>
+  );
+}
+
+type LayoutFrame = ReturnType<typeof useLayoutFrame>;
+
+/** A layout tool's ways onto the board: as a frame, and onto the guide. */
+function LayoutButtons({
+  addFrame,
+  addToGuide,
+  updating,
+}: {
+  addFrame: LayoutFrame["addFrame"];
+  addToGuide: LayoutFrame["addToGuide"];
+  updating: boolean;
+}) {
+  return (
+    <>
+      {addFrame ? (
+        <button
+          className="studio__button studio__button--primary"
+          onClick={() => void addFrame()}
+          title="A frame of editable layers: words, shapes, the picture"
+          type="button"
+        >
+          <LayoutTemplate size={14} />{" "}
+          {updating ? "Update the frame" : "Add as frame"}
+        </button>
+      ) : null}
+      {addToGuide ? (
+        <button
+          className="studio__button"
+          onClick={() => void addToGuide()}
+          title="Adds it as a frame and shows that frame on the brand guide page, live"
+          type="button"
+        >
+          <BookOpen size={14} /> Add to brand guide
+        </button>
+      ) : null}
+    </>
+  );
+}
+
+/** Copies the tool's CSS, and says so for a moment. */
+function CssButton({ css }: { css: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      className="studio__button"
+      onClick={() => {
+        void navigator.clipboard?.writeText(css);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+      }}
+      type="button"
+    >
+      {copied ? <Check size={14} /> : <Copy size={14} />} CSS
+    </button>
   );
 }
 
@@ -201,7 +311,6 @@ export function ImageToolView({
   const [image, setImage] = useState<HTMLImageElement | null>(null);
   // Picked as the selection in place: it goes back over the frame exactly.
   const [inPlace, setInPlace] = useState(false);
-  const [copied, setCopied] = useState(false);
 
   // Editing: the picture it was made from, fetched to a local copy so its
   // pixels can be read (ImagePick does the same).
@@ -289,12 +398,14 @@ export function ImageToolView({
     brand,
     brandSource: fromBrand.source,
     ctx,
-    editing: Boolean(editing),
+    // A reopened frame is rebuilt, not a picture swapped: it keeps Add as frame.
+    editing: Boolean(editing) && !editing?.frame,
     imageUrl,
-    onAddComposition,
+    onAddComposition: editing?.frame?.onReplace ?? onAddComposition,
     onGuide,
     source,
     tool,
+    updating: Boolean(editing?.frame),
     values,
   });
   // Built when it's wanted (the board, a download), not on every change:
@@ -314,35 +425,6 @@ export function ImageToolView({
   };
 
   const where = frame ? "frame" : "board";
-  /** Where a made picture goes, and saying so. */
-  const place = async (
-    file: File,
-    recipe: StudioRecipe,
-    asBackground: boolean
-  ) => {
-    if (editing && !asBackground) {
-      editing.onReplace(file, recipe);
-      toast.success(
-        editing.fill ? `${tool.name} fills the shape` : `${tool.name} updated`
-      );
-      return;
-    }
-    if (asBackground && frame) {
-      await frame.onBackground(file, recipe);
-      toast.success(`${tool.name} set as the frame's background`);
-      return;
-    }
-    // Made at the frame's size (or from the selection in place): it goes
-    // over the whole frame, exactly, rather than fitted inside it.
-    const frameSized = frame?.size?.w === size.w && frame?.size?.h === size.h;
-    if ((inPlace || frameSized) && frame?.onOver) {
-      await frame.onOver(file, recipe);
-      toast.success(`${tool.name} placed over the whole frame`);
-      return;
-    }
-    await onAdd(file, recipe);
-    toast.success(`${tool.name} added to the ${where}`);
-  };
 
   const add = async (asBackground = false) => {
     try {
@@ -351,7 +433,16 @@ export function ImageToolView({
         local: usesImage(tool, values) ? imageUrl : null,
         source: imageUrl ? source : (fromBrand.source ?? source),
       });
-      await place(file, recipe, asBackground);
+      await placeMade(file, recipe, {
+        asBackground,
+        editing,
+        frame,
+        inPlace,
+        onAdd,
+        size,
+        toolName: tool.name,
+        where,
+      });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Couldn't add it");
     }
@@ -436,29 +527,20 @@ export function ImageToolView({
         values={values}
       />
       <div className="studio__actions">
-        {addFrame ? (
+        <LayoutButtons
+          addFrame={addFrame}
+          addToGuide={addToGuide}
+          updating={Boolean(editing?.frame)}
+        />
+        {editing?.frame ? null : (
           <button
-            className="studio__button studio__button--primary"
-            onClick={() => void addFrame()}
-            title="A frame of editable layers: words, shapes, the picture"
+            className={mainClass}
+            onClick={() => void add()}
             type="button"
           >
-            <LayoutTemplate size={14} /> Add as frame
+            <PrimaryLabel editing={editing} where={where} />
           </button>
-        ) : null}
-        {addToGuide ? (
-          <button
-            className="studio__button"
-            onClick={() => void addToGuide()}
-            title="Adds it as a frame and shows that frame on the brand guide page, live"
-            type="button"
-          >
-            <BookOpen size={14} /> Add to brand guide
-          </button>
-        ) : null}
-        <button className={mainClass} onClick={() => void add()} type="button">
-          <PrimaryLabel editing={editing} where={where} />
-        </button>
+        )}
         {frame && !editing?.fill ? (
           <button
             className="studio__button"
@@ -497,19 +579,7 @@ export function ImageToolView({
         >
           <Download size={14} /> SVG
         </button>
-        {css ? (
-          <button
-            className="studio__button"
-            onClick={() => {
-              void navigator.clipboard?.writeText(css);
-              setCopied(true);
-              setTimeout(() => setCopied(false), 1500);
-            }}
-            type="button"
-          >
-            {copied ? <Check size={14} /> : <Copy size={14} />} CSS
-          </button>
-        ) : null}
+        {css ? <CssButton css={css} /> : null}
       </div>
     </>
   );

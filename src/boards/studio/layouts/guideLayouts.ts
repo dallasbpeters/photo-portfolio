@@ -369,7 +369,8 @@ const voice: (k: LayoutKit) => string = (k) => {
   const head = runningHead(k, m, m, W - m * 2);
   const top = m + (head.h ? head.h + u * 3 : 0);
   const mark = setText(k.head, "“", {
-    fill: c.accent,
+    // A decoration: the Decoration color when one is picked, the accent when not.
+    fill: c.decor ?? c.accent,
     size: u * 24,
     w: u * 20,
     x: m - u,
@@ -441,7 +442,7 @@ export const GUIDE_LAYOUTS: Layout[] = [
     label: "Logo page",
     picture: "logo",
     words: {
-      body: "Keep the dashed space around the mark clear. Set it on the brand's own colors; never on a busy picture.",
+      body: "Keep clear space around the mark. Set it on the brand's own colors; never on a busy picture.",
       headline: "The mark",
       kicker: "01 · Logo",
     },

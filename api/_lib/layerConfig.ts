@@ -28,7 +28,11 @@ const MAX_SETTING_TEXT = 500;
  * short entries), and a Studio shader's layers as JSON (studio/shader).
  */
 const LONG_SETTINGS: Record<string, number> = {
+  // A layout's card background: another tool's settings, as JSON.
+  cardBg: 20_000,
   painted: 80_000,
+  // A layout's "More photos": up to eight addresses, comma-joined.
+  photos: 8000,
   stack: 20_000,
 };
 // A 24×36 poster at print size is 7200×10800.
