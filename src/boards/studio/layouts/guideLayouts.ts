@@ -2,6 +2,7 @@ import type { StudioParam, StudioValues } from "../types";
 import type { GuideTypeStyle } from "./brandCopy";
 import { COLORS_SECTION, colorBlock, colorParams } from "./colorBlock";
 import { LOGO_PARAMS, logoPage } from "./guideLogo";
+import { MORE_GUIDE_LAYOUTS } from "./guideMore";
 import {
   type Box,
   column,
@@ -532,6 +533,7 @@ export const GUIDE_LAYOUTS: Layout[] = [
       kicker: "08 · Stationery",
     },
   },
+  ...MORE_GUIDE_LAYOUTS,
 ];
 
 export const guideLayoutsTool = layoutsTool({

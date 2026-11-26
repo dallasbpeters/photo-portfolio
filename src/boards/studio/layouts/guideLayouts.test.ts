@@ -61,6 +61,12 @@ describe("brand guideline pages", () => {
       "guide-split-right",
       "guide-card",
       "guide-letterhead",
+      "guide-divider",
+      "guide-contents",
+      "guide-typeface",
+      "guide-proportions",
+      "guide-values",
+      "guide-photography",
     ]);
     expect(guideLayoutsTool.group).toBe("Layouts");
   });

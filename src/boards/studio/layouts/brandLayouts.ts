@@ -1,4 +1,5 @@
 import { parseFontRef } from "../../../../config/fontRef";
+import { numOr } from "../generators/cellField";
 import { COLORS_SECTION, colorBlock, colorParams } from "./colorBlock";
 import { photo, rect, said, setText } from "./layoutKit";
 import {
@@ -135,13 +136,17 @@ const board: (k: LayoutKit) => string = (k) => {
 
 const lockup: (k: LayoutKit) => string = (k) => {
   const { c, u, W, H, v } = k;
-  const fullLogo = Math.min(W, H) * 0.3;
+  // The logo is the lockup: centred, as large as the setting asks. Its box
+  // is wide, since most marks are wordmarks; the logo fits inside it whole.
+  const scale = Math.max(0.1, numOr(v.lockupLogo, 100) / 100);
+  const logoW = Math.min(W * 0.9, W * 0.5 * scale);
+  const fullLogo = Math.min(H * 0.8, H * 0.38 * scale);
   const name = setText(k.head, said(v, "headline"), {
     align: "center",
     fill: k.c.head ?? c.ink,
     keep: true,
     maxLines: k.wide ? 1 : 2,
-    size: u * 11,
+    size: u * 7,
     w: W * 0.8,
     x: W * 0.1,
     y: 0,
@@ -150,7 +155,7 @@ const lockup: (k: LayoutKit) => string = (k) => {
     align: "center" as const,
     fill: k.c.text ?? c.muted,
     maxLines: 2,
-    size: u * 3.2,
+    size: u * 2.6,
     track: 0.12,
     upper: true,
     w: W * 0.8,
@@ -165,15 +170,16 @@ const lockup: (k: LayoutKit) => string = (k) => {
   const below =
     name.h + (tagH ? u * 3 + tagH : 0) + (button ? u * 5 + buttonH : 0);
   // The logo gives way on a short canvas so everything under it still fits.
-  const logo = Math.max(0, Math.min(fullLogo, H - k.m * 2 - below - u * 6));
+  const logo = Math.max(0, Math.min(fullLogo, H - k.m - below - u * 6));
+  const markW = fullLogo > 0 ? logoW * (logo / fullLogo) : 0;
   const total = (logo ? logo + u * 6 : 0) + below;
   const top = Math.max(k.m * 0.5, (H - total) / 2);
   const mark = logo
     ? photo(
         k.image,
-        { h: logo, w: logo, x: (W - logo) / 2, y: top },
+        { h: logo, w: markW, x: (W - markW) / 2, y: top },
         c.accent,
-        "circle",
+        "rect",
         0,
         "contain"
       )
@@ -184,7 +190,7 @@ const lockup: (k: LayoutKit) => string = (k) => {
     fill: k.c.head ?? c.ink,
     keep: true,
     maxLines: k.wide ? 1 : 2,
-    size: u * 11,
+    size: u * 7,
     w: W * 0.8,
     x: W * 0.1,
     y: nameY,
@@ -286,6 +292,16 @@ export const brandLayoutsTool = layoutsTool({
   blurb:
     "Brand sheets from the kit's colors and type: a brand board, a business card front and back (3.5 × 2 in), a letterhead (Letter or A4), a logo lockup. The photo setting is the logo.",
   extraParams: [
+    {
+      default: 100,
+      key: "lockupLogo",
+      label: "Logo size (%)",
+      max: 250,
+      min: 20,
+      step: 5,
+      type: "range",
+      when: (v) => v.layout === "lockup",
+    },
     ...colorParams((v) => !v.layout || v.layout === "brand-board", "rows"),
     ...PRINT_PARAMS,
   ],
