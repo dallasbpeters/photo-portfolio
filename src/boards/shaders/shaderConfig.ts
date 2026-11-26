@@ -274,7 +274,12 @@ export const newLayer = (name: string, seedSource = true): ShaderLayer => {
   return layer;
 };
 
+/**
+ * A new shader: a wired picture fills it (cover). Stacks saved without a fit
+ * keep contain (withImage's default), so boards made before look the same.
+ */
 export const newShaderConfig = (name: string): ShaderConfig => ({
+  imageFit: "cover",
   layers: [newLayer(name)],
 });
 

@@ -27,6 +27,7 @@ import { useVideoNode, useVideoRunner } from "../../boards/hooks/useVideoNode";
 import { CommentsPanel } from "../../boards/panels/CommentsPanel";
 import { ElementModal } from "../../boards/panels/ElementModal";
 import { InsertPalette } from "../../boards/panels/InsertPalette";
+import type { ShaderConfig } from "../../boards/shaders/shaderConfig";
 import { SvgEditorHost } from "../../boards/svgEditor/SvgEditorHost";
 import type { BoardComment } from "../../services/comments";
 import type {
@@ -223,12 +224,17 @@ export function BoardEditor({
     change,
     items,
   });
+  // The Studio's live shaders go through the vector tools, made below.
+  const addShaderRef = useRef<
+    ((stack: ShaderConfig, fromItemId: string | null) => void) | null
+  >(null);
   const frameDesign = useFrameDesign(
     items,
     change,
     dropFiles,
     dropPoint,
-    selection.item
+    selection.item,
+    (stack, fromItemId) => addShaderRef.current?.(stack, fromItemId)
   );
   const {
     addDrawing,
@@ -268,16 +274,19 @@ export function BoardEditor({
     wires,
   });
 
-  const { editorNode, itemTools, openEditor } = useBoardVectorTools({
-    boardId,
-    graphRun,
-    items,
-    pending,
-    save,
-    setIsDirty,
-    setItems,
-    setWires,
-  });
+  const { addShaderStack, editorNode, itemTools, openEditor } =
+    useBoardVectorTools({
+      boardId,
+      graphRun,
+      items,
+      pending,
+      save,
+      setIsDirty,
+      setItems,
+      setWires,
+    });
+  addShaderRef.current = (stack, fromItemId) =>
+    void addShaderStack(stack, fromItemId);
   const framePreviews = useLiveFrameRenders({
     items,
     pending,

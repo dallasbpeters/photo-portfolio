@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import type { TypeScale } from "../../../config/typeScale.js";
 import { useActiveBrand } from "../brand/ActiveBrand";
 import { useDraggablePanel } from "../hooks/useDraggablePanel";
+import type { ShaderConfig } from "../shaders/shaderConfig";
 import { PaletteTool } from "./color/PaletteTool";
 import { RampTool } from "./color/RampTool";
 import { SchemeTool } from "./color/SchemeTool";
@@ -98,6 +99,7 @@ export function StudioPanel({
   onAdd,
   onAddComposition,
   onAddMany,
+  onAddShader,
   selectedImage,
   onClose,
 }: {
@@ -112,6 +114,11 @@ export function StudioPanel({
   onAddMany?: (files: File[]) => void;
   /** Inserts editable layers from a type or layout tool. */
   onAddComposition?: (composition: StudioComposition) => void;
+  /**
+   * On the board: places a shader stack as a live shader, wired to the board
+   * picture at `input` when it is one (the Shader Builder).
+   */
+  onAddShader?: (stack: ShaderConfig, input: string | null) => void;
   /** The selected canvas image, for Studio tools that take a picture as input. */
   selectedImage?: string | null;
   onAdd: (file: File, recipe?: StudioRecipe) => Promise<void> | void;
@@ -156,6 +163,7 @@ export function StudioPanel({
           editing={editing}
           frame={frame}
           onAdd={onAdd}
+          onAddLive={onAddShader}
           selectedImage={selectedImage}
         />
       );

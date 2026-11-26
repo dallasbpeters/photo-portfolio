@@ -20,13 +20,16 @@ import "./ShaderTool.css";
  * shapes, pictures, a component, a stack), taken again each time it is
  * picked, or any picture the Studio can pick. The stack is built here with
  * the board's own shader controls, from nothing or from one of the brand's
- * saved shaders, and lands in the frame as a picture that keeps its stack,
+ * saved shaders. On the board it lands as a live shader, wired to the board
+ * picture it was made from; in a frame, as a picture that keeps its stack,
  * so "Edit in Studio" opens it as it was.
  */
 
 export const SHADER_TOOL_ID = "shader";
 
-const EMPTY: ShaderConfig = { imageFit: "contain", layers: [] };
+// Cover, like a shader placed from a picture's menu (useBoardVectorTools):
+// the picture fills the shader, which is what a shader on the board is for.
+const EMPTY: ShaderConfig = { imageFit: "cover", layers: [] };
 const FALLBACK = { h: 1200, w: 1200 };
 
 /** The stack a Studio shader picture was made with. */
@@ -62,11 +65,14 @@ export function ShaderTool({
   editing,
   frame,
   onAdd,
+  onAddLive,
   selectedImage,
 }: {
   editing?: StudioEditing;
   frame?: StudioFrame;
   onAdd: (file: File, recipe?: StudioRecipe) => Promise<void> | void;
+  /** On the board: the stack placed live, with the input's lasting address. */
+  onAddLive?: (stack: ShaderConfig, input: string | null) => void;
   selectedImage?: string | null;
 }) {
   const brand = useActiveBrand();
@@ -75,6 +81,9 @@ export function ShaderTool({
     stackOf(editing?.recipe)
   );
   const [source, setSource] = useState<string | null>(selectedImage ?? null);
+  // Where the input lives, when it lasts (a board picture): what a live
+  // shader is wired to. Null for an upload or a drawing of the frame.
+  const [lasting, setLasting] = useState<string | null>(selectedImage ?? null);
   const [inPlace, setInPlace] = useState(false);
   const [busy, setBusy] = useState(false);
   const natural = useNaturalSize(source);
@@ -91,6 +100,7 @@ export function ShaderTool({
       .then((blob) => {
         if (live) {
           setSource(URL.createObjectURL(blob));
+          setLasting(null);
           setInPlace(false);
         }
       })
@@ -135,6 +145,11 @@ export function ShaderTool({
     if (inPlace && frame?.onOver) {
       return run(frame.onOver);
     }
+    // On the board, and from a board picture or none: live, not a picture.
+    if (onAddLive && !frame && (lasting || !source)) {
+      onAddLive(config, lasting);
+      return;
+    }
     return run(onAdd);
   };
 
@@ -172,8 +187,9 @@ export function ShaderTool({
         current={source}
         fromFrame={fromFrame}
         label="Input"
-        onPick={(url, _from, place) => {
+        onPick={(url, from, place) => {
           setSource(url);
+          setLasting(from ?? null);
           setInPlace(Boolean(place));
         }}
         selectedImage={selectedImage}

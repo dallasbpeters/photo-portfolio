@@ -2,7 +2,7 @@ import { Check, Copy, Download, Plus, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { ColorWell } from "../../ColorWell";
-import { saveBlob, svgToPngBlob } from "../render";
+import { saveBlob } from "../render";
 import { type Ramp, rampOf, rampsCss, rampsJson, STEPS, slug } from "./ramp";
 import { swatchesSvg } from "./swatches";
 
@@ -77,10 +77,10 @@ export function RampTool({
       ramps.map((r) => ({ colors: r.colors, label: r.name, steps: [...STEPS] }))
     );
 
-  const add = async () => {
-    const { h, svg, w } = chart();
-    const png = await svgToPngBlob(svg, w, h);
-    onAdd(new File([png], "color-ramps.png", { type: "image/png" }));
+  const add = () => {
+    // The SVG itself, so the chart stays sharp at any size and can be edited.
+    const { svg } = chart();
+    onAdd(new File([svg], "color-ramps.svg", { type: "image/svg+xml" }));
     toast.success("Color ramps added to the board");
   };
 

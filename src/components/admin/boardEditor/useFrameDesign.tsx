@@ -13,6 +13,7 @@ import { frameSvg } from "../../../boards/creative/exportSvg";
 import { markDesigned } from "../../../boards/geometry/frameLock";
 import { pickImages } from "../../../boards/itemImages";
 import { selectedIndex } from "../../../boards/itemOutput";
+import type { ShaderConfig } from "../../../boards/shaders/shaderConfig";
 import {
   compositionOnBoard,
   type StudioComposition,
@@ -26,6 +27,21 @@ import { onOpenStudio } from "../../../boards/studio/studioEvents";
 import { portfolioService } from "../../../services/portfolioService";
 import type { BoardItem } from "../../../types";
 import { useAdFrames } from "./useAdFrames";
+
+/** The board item whose picture is at this address, if one is. */
+const itemShowing = (
+  items: BoardItem[],
+  url: string | null
+): BoardItem | undefined =>
+  url
+    ? items.find(
+        (item) =>
+          item.imageUrl === url ||
+          item.thumbUrl === url ||
+          item.config?.renderUrl === url ||
+          pickImages(item.result).some((picked) => picked.url === url)
+      )
+    : undefined;
 
 const PageCanvasEditor = lazy(() =>
   import("../../../boards/pages/PageCanvasEditor").then((m) => ({
@@ -42,14 +58,20 @@ const PageCanvasEditor = lazy(() =>
 export const useFrameDesign = (
   items: BoardItem[],
   change: (next: BoardItem[]) => void,
-  dropFiles: (files: File[], point: { x: number; y: number }) => unknown,
+  dropFiles: (
+    files: File[],
+    point: { x: number; y: number },
+    options?: { keepSvg?: boolean }
+  ) => unknown,
   /** A free spot near the middle of the screen (useDropPoint). */
   dropPoint?: (
     list: BoardItem[],
     width: number,
     height: number
   ) => { x: number; y: number },
-  selectedItem?: BoardItem | null
+  selectedItem?: BoardItem | null,
+  /** Places a Studio shader stack live, wired to a board item when given. */
+  addShader?: (stack: ShaderConfig, fromItemId: string | null) => void
 ) => {
   const { duplicateFrame, fitFrame, resetScale } = useAdFrames(items, change);
   const [designing, setDesigning] = useState<string | null>(null);
@@ -139,13 +161,29 @@ export const useFrameDesign = (
       onAdd={(file) => {
         // Where a dropped file goes: a free spot near the middle of the view.
         const point = dropPoint?.(items, 480, 480) ?? { x: 0, y: 0 };
-        void dropFiles([file], { x: point.x + 240, y: point.y + 240 });
+        // The Studio made it SVG on purpose: no "keep it vector?" question.
+        void dropFiles(
+          [file],
+          { x: point.x + 240, y: point.y + 240 },
+          { keepSvg: true }
+        );
       }}
       onAddComposition={addComposition}
       onAddMany={(files) => {
         const point = dropPoint?.(items, 480, 480) ?? { x: 0, y: 0 };
         void dropFiles(files, { x: point.x + 240, y: point.y + 240 });
       }}
+      onAddShader={
+        addShader
+          ? (stack, input) => {
+              const from =
+                input && input === selectedImage
+                  ? selectedItem
+                  : itemShowing(items, input);
+              addShader(stack, from?.id ?? null);
+            }
+          : undefined
+      }
       onClose={() => setStudio(null)}
       selectedImage={selectedImage}
     />

@@ -17,6 +17,7 @@ import { newItemId } from "../../../boards/io/newItemId";
 import { onSvgEdit } from "../../../boards/io/svgEditEvents";
 import { outputImageOf } from "../../../boards/itemOutput";
 import { withNewResult } from "../../../boards/run/runStore";
+import type { ShaderConfig } from "../../../boards/shaders/shaderConfig";
 import { boardsApi } from "../../../services/portfolioService";
 import type { BoardItem, BoardItemResult, BoardWire } from "../../../types";
 import { BLANK_ITEM, PORT_SPAWN_GAP } from "./placement";
@@ -240,7 +241,10 @@ export const useBoardVectorTools = (deps: BoardVectorDeps) => {
    *
    * Nothing is run and nothing is spent: a shader draws live in the browser.
    */
-  const addEffectsTo = async (itemId: string) => {
+  const addEffectsTo = async (
+    itemId: string,
+    stack: ShaderConfig = { imageFit: "cover", layers: [] }
+  ) => {
     const source = pending.current.items.find((item) => item.id === itemId);
     if (!(source && outputImageOf(source, pending.current.items))) {
       toast.error("That item has no picture to put effects on");
@@ -257,7 +261,7 @@ export const useBoardVectorTools = (deps: BoardVectorDeps) => {
     const height = Math.max(120, Math.round(source.height * k));
     const shader: BoardItem = {
       ...BLANK_ITEM,
-      config: { imageFit: "cover", layers: [] },
+      config: stack as unknown as Record<string, unknown>,
       height,
       id: newItemId(),
       kind: "shader",
@@ -287,7 +291,49 @@ export const useBoardVectorTools = (deps: BoardVectorDeps) => {
     }
   };
 
+  /**
+   * A shader stack made in the Studio, placed live: wired to the board
+   * picture it was made from, or on its own to the right of everything when
+   * it had none.
+   */
+  const addShaderStack = async (
+    stack: ShaderConfig,
+    fromItemId: string | null
+  ) => {
+    if (fromItemId) {
+      await addEffectsTo(fromItemId, stack);
+      return;
+    }
+    const { items: now, wires } = pending.current;
+    const right = now.length
+      ? Math.max(...now.map((item) => item.x + item.width))
+      : 0;
+    const top = now.length ? Math.min(...now.map((item) => item.y)) : 0;
+    const shader: BoardItem = {
+      ...BLANK_ITEM,
+      config: stack as unknown as Record<string, unknown>,
+      height: DEFAULT_SHADER_HEIGHT,
+      id: newItemId(),
+      kind: "shader",
+      width: DEFAULT_SHADER_WIDTH,
+      x: Math.round(right + PORT_SPAWN_GAP),
+      y: Math.round(top),
+      z: now.length + 1,
+    };
+    const nextItems = [...now, shader];
+    setItems(nextItems);
+    setIsDirty(true);
+    try {
+      await save({ items: nextItems, wires });
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not add the shader"
+      );
+    }
+  };
+
   return {
+    addShaderStack,
     editorNode,
     /** The right-click tools on one item, each by its id. */
     itemTools: {

@@ -23,7 +23,7 @@ import { contrastRatio } from "../../../../config/theme.js";
 import { formatOklch, hexToOklch } from "../../../lib/oklch";
 import { ColorWell } from "../../ColorWell";
 import { ImagePick } from "../ImagePick";
-import { saveBlob, svgToPngBlob } from "../render";
+import { saveBlob } from "../render";
 import { GroupLightnessControls } from "./GroupLightnessControls";
 import { paletteFromUrl } from "./harmony";
 import { SchemeContrast } from "./SchemeContrast";
@@ -223,10 +223,10 @@ function SchemeBuilder({
     }
   };
 
-  const add = async () => {
-    const { h, svg, w } = swatchesSvg([{ colors: displayed }]);
-    const png = await svgToPngBlob(svg, w, h);
-    onAdd(new File([png], "palette.png", { type: "image/png" }));
+  const add = () => {
+    // The SVG itself, so the swatches stay sharp at any size.
+    const { svg } = swatchesSvg([{ colors: displayed }]);
+    onAdd(new File([svg], "palette.svg", { type: "image/svg+xml" }));
     toast.success("Palette added to the board");
   };
 

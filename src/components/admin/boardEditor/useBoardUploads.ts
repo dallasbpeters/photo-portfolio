@@ -238,15 +238,21 @@ export const useBoardUploads = (deps: BoardUploadDeps) => {
     point: { x: number; y: number };
   } | null>(null);
 
-  const dropFiles = async (files: File[], point: { x: number; y: number }) => {
-    // An SVG gets a say — vector or raster is the dragger's call, not ours.
+  const dropFiles = async (
+    files: File[],
+    point: { x: number; y: number },
+    /** Already decided (the Studio's vector output): kept SVG, unasked. */
+    options?: { keepSvg?: boolean }
+  ) => {
+    // An SVG gets a say — vector or raster is the dragger's call, not ours —
+    // unless whoever made it has said already.
     // A PSD gets no say: nothing can draw one, so it is flattened or it is
     // nothing. A clip becomes a Clip node. Everything else goes straight in.
-    const svgs = files.filter(isSvgFile);
+    const svgs = options?.keepSvg ? [] : files.filter(isSvgFile);
     const psds = files.filter(isPsdFile);
     const clips = files.filter(isVideoFile);
     const rest = files.filter(
-      (file) => !(isSvgFile(file) || isPsdFile(file) || isVideoFile(file))
+      (file) => !(svgs.includes(file) || isPsdFile(file) || isVideoFile(file))
     );
     if (svgs.length > 0) {
       setPendingSvg({ files: svgs, point });
