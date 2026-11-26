@@ -220,8 +220,7 @@ export function BrandGuidePage() {
           <ImagerySection doc={doc} />
         </section>
 
-        <section className="doc-band" id="guidelines">
-          <h2 className="doc-band__title">Guideline pages</h2>
+        <section className="doc-band--no-padding" id="guidelines">
           <GuideGuidelines kit={kit} />
         </section>
 

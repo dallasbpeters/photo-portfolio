@@ -280,6 +280,15 @@
   border-block-end: 1px solid var(--doc-rule);
 }
 
+.doc-band--no-padding {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing) * 5);
+  padding: 0;
+  scroll-margin-top: calc(var(--spacing) * 4);
+  border-block-end: 1px solid var(--doc-rule);
+}
+
 .doc-band--last {
   border-block-end: 0;
 }

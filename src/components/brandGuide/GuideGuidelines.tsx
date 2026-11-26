@@ -1,6 +1,5 @@
-import { Download, PenLine, RefreshCw } from "lucide-react";
+import { Download, RefreshCw } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import useSWR, { useSWRConfig } from "swr";
 import { type GuidePage, pageKey } from "../../../config/guidePages";
@@ -131,20 +130,11 @@ export function GuideGuidelines({ kit }: { kit: BrandKit }) {
       </div>
     );
   }
-  const [first] = pages;
+
   return (
     <div className="guide-guidelines">
       <div className="guide-guidelines__bar">
-        <p>
-          {frames.length} pages, live from their board.{" "}
-          {first ? (
-            <Link to={`/admin/boards/${first.boardId}`}>
-              <PenLine aria-hidden size={12} /> Edit them on the board
-            </Link>
-          ) : null}
-        </p>
         <span className="guide-guidelines__actions">
-          <MakePages again kit={kit} />
           <PdfButton frames={frames} kit={kit} />
         </span>
       </div>
