@@ -12,7 +12,8 @@ const SAVED = "/brand/pretext-kit.css";
 export default {
   async fetch(request: Request) {
     try {
-      return new Response(await liveStyles(), {
+      const { css } = await liveStyles();
+      return new Response(css, {
         headers: {
           "Cache-Control": "public, max-age=0, must-revalidate",
           "CDN-Cache-Control":
