@@ -3,7 +3,7 @@ import type { ComponentLayer, ComponentProp, PropField } from "./model";
 
 /**
  * The fields of a component's layers that a property can set, and reading
- * and writing them: a layer's words, its picture, or one of its colours.
+ * and writing them: a layer's words, its picture, or one of its colors.
  */
 
 const bag = (v: unknown): Record<string, unknown> | null =>
@@ -24,17 +24,17 @@ export const FIELDS_OF: Record<
   ],
   note: [
     { field: "body", label: "Text", type: "text" },
-    { field: "color", label: "Text colour", type: "color" },
-    { field: "background", label: "Box colour", type: "color" },
+    { field: "color", label: "Text color", type: "color" },
+    { field: "background", label: "Box color", type: "color" },
   ],
   // The picture itself (any of the brand's, an SVG included), or the
-  // picture recoloured to one colour, its shape kept (imageAnchor.tintOf).
-  photo: [PICTURE, { field: "tint", label: "Colour", type: "color" }],
-  reference: [PICTURE, { field: "tint", label: "Colour", type: "color" }],
+  // picture recolored to one color, its shape kept (imageAnchor.tintOf).
+  photo: [PICTURE, { field: "tint", label: "Color", type: "color" }],
+  reference: [PICTURE, { field: "tint", label: "Color", type: "color" }],
   text: [
     { field: "body", label: "Text", type: "text" },
-    { field: "color", label: "Text colour", type: "color" },
-    { field: "background", label: "Box colour", type: "color" },
+    { field: "color", label: "Text color", type: "color" },
+    { field: "background", label: "Box color", type: "color" },
   ],
 };
 

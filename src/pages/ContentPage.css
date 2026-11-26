@@ -9,7 +9,7 @@
  * Everything it does state is in tokens, so a site themed light in the database
  * reads correctly; the utilities this replaced hard-coded `text-white/90` and
  * `border-white/5`, which were right only because every site happens to be dark
- * today. The draft banner's amber is the exception and stays a fixed colour —
+ * today. The draft banner's amber is the exception and stays a fixed color —
  * see the note there.
  */
 
@@ -105,8 +105,8 @@
  * to be unmistakable at a glance: this is the same page at the same URL a
  * visitor would get a 404 from.
  *
- * Amber from the palette rather than a theme colour, and that is deliberate.
- * The other colours here follow the site so a light site reads; this one must
+ * Amber from the palette rather than a theme color, and that is deliberate.
+ * The other colors here follow the site so a light site reads; this one must
  * not, because it is a warning about the page rather than part of it, and a
  * warning that reads as the site's own accent is not a warning.
  */

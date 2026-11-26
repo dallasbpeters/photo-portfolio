@@ -23,7 +23,7 @@ import "./FloatingTools.css";
  * Two placements, because two shapes. The brush and mask controls are a strip
  * of buttons and sit along the bottom. The shader panel is a panel: fifteen to
  * twenty controls across several groups, and anchored to the bottom it ran out
- * of room before reaching the last of them — the ink colours rendered correctly
+ * of room before reaching the last of them — the ink colors rendered correctly
  * and simply could not be scrolled to. It gets a full-height column down the
  * right, which has space for all of them and leaves the picture visible beside
  * it.

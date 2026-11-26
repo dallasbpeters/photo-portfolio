@@ -2,9 +2,9 @@ import sharp from "sharp";
 import type { Tile } from "./tiles.js";
 
 /**
- * Screens as people with colour-blindness see them, for the accessibility
- * pass: the top of each screen, re-coloured for each of the three common
- * kinds, so "is meaning carried by colour alone" is checked against a
+ * Screens as people with color-blindness see them, for the accessibility
+ * pass: the top of each screen, re-colored for each of the three common
+ * kinds, so "is meaning carried by color alone" is checked against a
  * picture rather than guessed.
  *
  * Machado, Oliveira & Fernandes (2009) at full severity, applied to the
@@ -45,7 +45,7 @@ export const VISION_KINDS: { label: string; matrix: Matrix }[] = [
   },
 ];
 
-/** At most this many screens are re-coloured: three pictures each. */
+/** At most this many screens are re-colored: three pictures each. */
 const MAX_SCREENS = 6;
 
 export interface VisionTile {
@@ -53,8 +53,8 @@ export interface VisionTile {
   label: string;
 }
 
-/** The top tile of the first screens, once per kind of colour-blindness. */
-export const colourBlindTiles = async (
+/** The top tile of the first screens, once per kind of color-blindness. */
+export const colorBlindTiles = async (
   byScreen: Map<string, Tile[]>
 ): Promise<VisionTile[]> => {
   const tops = [...byScreen.values()]

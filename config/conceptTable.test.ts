@@ -39,7 +39,7 @@ describe("cleaning a table", () => {
     });
   });
 
-  it("drops an unknown cell type and a bad colour", () => {
+  it("drops an unknown cell type and a bad color", () => {
     const table = cleanTable({
       columns: [{ color: "red", kind: "video", label: "X" }],
       rows: [],
@@ -101,7 +101,7 @@ describe("editing a table", () => {
 });
 
 describe("table borders", () => {
-  it("keeps border settings, clamped, and drops a bad line style or colour", () => {
+  it("keeps border settings, clamped, and drops a bad line style or color", () => {
     const table = cleanTable({
       borders: { color: "#ff0000", lines: "grid", outline: true, width: 9 },
       columns: [{ kind: "text", label: "A" }],
@@ -155,7 +155,7 @@ describe("review fixes", () => {
   });
 });
 
-describe("icon and button cells, and header colours", () => {
+describe("icon and button cells, and header colors", () => {
   const heart = [["path", { d: "M1 1h2" }]] as [
     string,
     Record<string, string>,
@@ -188,7 +188,7 @@ describe("icon and button cells, and header colours", () => {
     expect(table?.icons).toEqual({ FavouriteIcon: heart });
   });
 
-  it("keeps header colours as hex only", () => {
+  it("keeps header colors as hex only", () => {
     expect(
       cleanTable({ ...base, header: { background: "#f2f4f7", color: "nope" } })
         ?.header
@@ -223,7 +223,7 @@ describe("column order and header None", () => {
     ]);
   });
 
-  it("clears a header colour set to None, so the table's own shows", () => {
+  it("clears a header color set to None, so the table's own shows", () => {
     const red = updateHeader(DEFAULT_TABLE, { color: "#ff0000" });
     expect(updateHeader(red, { color: "transparent" }).header).toEqual({});
   });

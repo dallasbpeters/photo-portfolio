@@ -49,7 +49,7 @@ export const FLOW_PARAMS: StudioParam[] = [
   },
   {
     key: "charColors",
-    label: "Letter colours",
+    label: "Letter colors",
     of: "text",
     type: "letters",
     when: isText,
@@ -202,14 +202,14 @@ export const FLOW_PARAMS: StudioParam[] = [
   {
     count: 3,
     key: "colors",
-    label: "Type colours (dark to bright)",
+    label: "Type colors (dark to bright)",
     max: 5,
     type: "colors",
   },
   {
     count: 3,
     key: "scatter",
-    label: "Scatter colours",
+    label: "Scatter colors",
     max: 5,
     type: "colors",
   },

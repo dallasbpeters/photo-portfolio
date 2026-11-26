@@ -18,7 +18,7 @@
 }
 
 /* A concept table, in the editor's preview and on the review page alike.
-   Colours come from the element (currentColor) and, for tags and chips, from
+   Colors come from the element (currentColor) and, for tags and chips, from
    the column's tint. */
 /* Separate borders, spaced 0: every line is drawn inside its own cell.
    Collapsed borders put half of each outer line outside the table's box,
@@ -46,14 +46,14 @@
 .concept-table th {
   font-size: 0.85em;
   font-weight: 600;
-  /* The header's own text colour when set, else a softer table ink. */
+  /* The header's own text color when set, else a softer table ink. */
   color: var(
     --concept-head-ink,
     color-mix(in srgb, currentColor 65%, transparent)
   );
 }
 
-/* Lines: between rows, or around every cell; colour and width come from
+/* Lines: between rows, or around every cell; color and width come from
    the table's settings through --concept-line and --concept-line-width. */
 .concept-table[data-lines="rows"] :is(th, td) {
   border-bottom: var(--concept-line-width) solid var(--concept-line);

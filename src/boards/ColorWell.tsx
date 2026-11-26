@@ -38,10 +38,10 @@ interface ColorWellProps {
   allowNone?: boolean;
   /** Offer alpha; false for values stored as plain six-digit hex. */
   alpha?: boolean;
-  /** Store a named paint in fields that support CSS colours. */
+  /** Store a named paint in fields that support CSS colors. */
   bindPalette?: boolean;
   label: string;
-  /** Leave out the board's colour variables (a variable's own well). */
+  /** Leave out the board's color variables (a variable's own well). */
   noVars?: boolean;
   onChange: (color: string) => void;
   swatches?: OklchPickerProps["swatches"];
@@ -79,8 +79,8 @@ export function ColorWell({
   const paint = assigned?.color ?? binding?.[2] ?? value;
   const linked = noVars || !vars ? null : varFor(value, vars.vars);
   const [at, setAt] = useState<{ left: number; top: number } | null>(null);
-  // The board's brand colours replace the picker's stock presets, so the
-  // palette is one click away wherever a colour is chosen.
+  // The board's brand colors replace the picker's stock presets, so the
+  // palette is one click away wherever a color is chosen.
 
   const clear = isTransparent(value);
   const canSample = typeof window !== "undefined" && "EyeDropper" in window;

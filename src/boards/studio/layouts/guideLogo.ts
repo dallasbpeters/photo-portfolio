@@ -4,11 +4,11 @@ import { type Roles, rect, rolesOf } from "./layoutKit";
 import type { LayoutKit } from "./layoutTool";
 
 /**
- * The guidelines' logo page: the logo on tiles of colour, touching, the
+ * The guidelines' logo page: the logo on tiles of color, touching, the
  * first with its clear space marked, and the words beside them. How many
- * tiles, the colour of each, and whether the clear space shows are settings;
+ * tiles, the color of each, and whether the clear space shows are settings;
  * on Auto the tiles take the ground, the accent and the kit's boldest other
- * colour.
+ * color.
  */
 
 export const GUIDE_LOGO = "guide-logo";
@@ -21,14 +21,14 @@ const saturationOf = (hex: string) => {
   return (Math.max(...n) - Math.min(...n)) / 255;
 };
 
-/** The boldest kit colour that is neither the ground nor the accent. */
+/** The boldest kit color that is neither the ground nor the accent. */
 const boldest = (palette: string[], c: Roles) =>
   [...palette]
     .filter((p) => HEX6.test(p) && p !== c.ground && p !== c.accent)
     .map((p) => ({ p, s: saturationOf(p) }))
     .sort((a, b) => b.s - a.s)[0]?.p ?? c.muted;
 
-/** Each tile's colour on Auto. */
+/** Each tile's color on Auto. */
 const autoTiles = (palette: string[], c: Roles): string[] => [
   c.ground === c.ink ? c.muted : c.ground,
   c.accent,
@@ -37,7 +37,7 @@ const autoTiles = (palette: string[], c: Roles): string[] => [
 
 const TILE_KEYS = ["logoTile1", "logoTile2", "logoTile3"] as const;
 
-const tileColours = (k: LayoutKit): string[] => {
+const tileColors = (k: LayoutKit): string[] => {
   const auto = autoTiles(k.palette, k.c);
   return TILE_KEYS.map((key, i) => {
     const own = k.v[key];
@@ -85,11 +85,11 @@ export const logoPage = (k: LayoutKit): string => {
     ? { h: H, w: W * 0.6, x: 0, y: 0 }
     : { h: H * 0.58, w: W, x: 0, y: 0 };
   const count = Math.min(3, Math.max(1, Number(v.logoTiles) || 3));
-  const colours = tileColours(k);
+  const colors = tileColors(k);
   const space = v.logoSpace !== false;
   const tiles = tilesIn(area, count, k.wide)
     .map((tile, i) =>
-      logoTile(k, tile, colours[i] ?? c.ground, space && i === 0)
+      logoTile(k, tile, colors[i] ?? c.ground, space && i === 0)
     )
     .join("");
   const edge = k.wide
@@ -105,7 +105,7 @@ const tileParam = (i: number): StudioParam => ({
   auto: (v, palette) => autoTiles(palette, rolesOf(palette, v))[i] ?? "",
   default: "",
   key: TILE_KEYS[i] ?? "logoTile1",
-  label: `Tile ${i + 1} colour`,
+  label: `Tile ${i + 1} color`,
   type: "color",
   when: (v) => isLogoPage(v) && (Number(v.logoTiles) || 3) > i,
 });

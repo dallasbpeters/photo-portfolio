@@ -7,24 +7,24 @@ import {
 } from "../../../lib/oklch";
 
 /**
- * Palette Builder: a palette grown from one colour (the anchor) in OKLCH, so
+ * Palette Builder: a palette grown from one color (the anchor) in OKLCH, so
  * "as light as" and "as vivid as" mean what the eye sees.
  *
  * Three choices shape it:
  *
- *   model    what the colours are for (see MODELS)
+ *   model    what the colors are for (see MODELS)
  *   hues     where the other hues sit: fanned beside the anchor, spread
  *            round the wheel, or split between the anchor and its opposite
  *   neutrals how many of the companions become quiet, tinted greys
  *
  * Everything is a pure function of the options, so the same settings always
- * give the same palette, and a locked colour is simply kept where it is.
+ * give the same palette, and a locked color is simply kept where it is.
  */
 
 export const MODELS = [
   {
     blurb:
-      "Every colour as light and as vivid as the anchor, so none outweighs another. For categories and tags.",
+      "Every color as light and as vivid as the anchor, so none outweighs another. For categories and tags.",
     id: "balance",
     label: "Balance",
   },
@@ -42,7 +42,7 @@ export const MODELS = [
   },
   {
     blurb:
-      "A working set for a layout: the anchor, then colours stepping from deep to pale to set it on.",
+      "A working set for a layout: the anchor, then colors stepping from deep to pale to set it on.",
     id: "composition",
     label: "Composition",
   },
@@ -65,13 +65,13 @@ export type SchemeModel = (typeof MODELS)[number]["id"];
 export const HUE_MODES = [
   {
     blurb:
-      "Colours sit beside the anchor on the wheel. A wider spread fans them further.",
+      "Colors sit beside the anchor on the wheel. A wider spread fans them further.",
     id: "nearby",
     label: "Nearby",
   },
   {
     blurb:
-      "Colours are distributed around the wheel. A full spread gives equal spacing.",
+      "Colors are distributed around the wheel. A full spread gives equal spacing.",
     id: "spread",
     label: "Spread",
   },
@@ -86,17 +86,17 @@ export type HueMode = (typeof HUE_MODES)[number]["id"];
 
 export interface SchemeOptions {
   anchor: string;
-  /** 2–9 colours, the anchor included. */
+  /** 2–9 colors, the anchor included. */
   count: number;
   hues: HueMode;
-  /** Colours kept as they are, by position; the anchor is position 0. */
+  /** Colors kept as they are, by position; the anchor is position 0. */
   locked?: (string | null)[];
   /**
-   * Colours set by hand, by position: whichever of lightness, chroma and hue
+   * Colors set by hand, by position: whichever of lightness, chroma and hue
    * is given replaces what the settings would make. The anchor has none.
    */
   manual?: (Manual | null)[];
-  /** Brings every colour that isn't locked down to the least vivid one. */
+  /** Brings every color that isn't locked down to the least vivid one. */
   matchChroma: boolean;
   model: SchemeModel;
   /** 0–3 of the companions replaced by tinted greys. */
@@ -124,7 +124,7 @@ const turn = (h: number) => ((h % 360) + 360) % 360;
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, v));
 
-/** How far each colour's hue sits from the anchor's, anchor first (0). */
+/** How far each color's hue sits from the anchor's, anchor first (0). */
 export const hueOffsets = (
   count: number,
   hues: HueMode,
@@ -152,7 +152,7 @@ export const hueOffsets = (
 
 /**
  * The lightness a hue is most itself at: yellow high, blue and violet low.
- * Two bumps fitted by eye to where sRGB's most vivid colours sit.
+ * Two bumps fitted by eye to where sRGB's most vivid colors sit.
  */
 const naturalLightness = (h: number): number => {
   const rad = (turn(h) * Math.PI) / 180;
@@ -266,14 +266,14 @@ export const buildScheme = (options: SchemeOptions): string[] => {
   const count = Math.round(clamp(options.count, 2, MAX_PALETTE));
   const isRamp =
     options.model === "sequential" || options.model === "diverging";
-  let colours: Oklch[];
+  let colors: Oklch[];
   if (options.model === "sequential") {
-    colours = sequential(base, count, options.spread);
+    colors = sequential(base, count, options.spread);
   } else if (options.model === "diverging") {
-    colours = diverging(base, count, options.hues, options.spread);
+    colors = diverging(base, count, options.hues, options.spread);
   } else {
     const offsets = hueOffsets(count, options.hues, options.spread);
-    colours = offsets.map((offset, i) =>
+    colors = offsets.map((offset, i) =>
       i === 0
         ? base
         : companion(
@@ -290,12 +290,12 @@ export const buildScheme = (options: SchemeOptions): string[] => {
     ? 0
     : Math.round(clamp(options.neutrals, 0, Math.min(3, count - 1)));
   const isNeutral = (i: number) => i >= count - neutrals;
-  // A colour set by hand takes its own numbers over the model's (and over
+  // A color set by hand takes its own numbers over the model's (and over
   // being a neutral); the anchor is never set this way.
-  const hands = colours.map((c, i) =>
+  const hands = colors.map((c, i) =>
     c === base ? null : (options.manual?.[i] ?? null)
   );
-  colours = colours.map((c, i) => {
+  colors = colors.map((c, i) => {
     const hand = hands[i];
     const made = isNeutral(i) ? neutral(base, i - (count - neutrals)) : c;
     if (hand) {
@@ -307,11 +307,11 @@ export const buildScheme = (options: SchemeOptions): string[] => {
   const kept = (i: number) => options.locked?.[i] ?? null;
   if (options.matchChroma) {
     // A chroma set by hand stays as set.
-    const free = colours.filter(
+    const free = colors.filter(
       (_, i) => !(isNeutral(i) || kept(i) || typeof hands[i]?.c === "number")
     );
     const lowest = Math.min(...free.map((c) => c.c));
-    colours = colours.map((c, i) =>
+    colors = colors.map((c, i) =>
       isNeutral(i) ||
       kept(i) ||
       typeof hands[i]?.c === "number" ||
@@ -320,7 +320,7 @@ export const buildScheme = (options: SchemeOptions): string[] => {
         : toSrgbGamut({ ...c, c: lowest })
     );
   }
-  return colours.map((c, i) => {
+  return colors.map((c, i) => {
     if (kept(i)) {
       return kept(i) as string;
     }
@@ -331,14 +331,14 @@ export const buildScheme = (options: SchemeOptions): string[] => {
 };
 
 /*
- * Colour vision: how a colour looks with one kind of cone missing. The
+ * Color vision: how a color looks with one kind of cone missing. The
  * matrices are Viénot, Brettel and Mollon's (1999) for protanopia and
  * deuteranopia and the usual companion for tritanopia, applied in linear
- * light. Good for spotting two colours that collapse into one; not a
+ * light. Good for spotting two colors that collapse into one; not a
  * clinical simulation.
  */
 export const VISIONS = [
-  { id: "none", label: "Full colour" },
+  { id: "none", label: "Full color" },
   { id: "protanopia", label: "Protanopia" },
   { id: "deuteranopia", label: "Deuteranopia" },
   { id: "tritanopia", label: "Tritanopia" },

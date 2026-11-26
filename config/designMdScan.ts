@@ -47,7 +47,7 @@ export interface ScanTokens {
   spacing: string[];
   /** Type steps to add beside the kit's headline and body. */
   typography: string[];
-  /** Colour tokens the scanned components point at. */
+  /** Color tokens the scanned components point at. */
   used: Set<string>;
 }
 
@@ -71,7 +71,7 @@ const typeLines = (scan: SiteScan, taken: Set<string>): string[] =>
       return props.length > 0 ? [`  ${t.name}:`, ...props] : [];
     });
 
-/** One component's properties as YAML lines, noting which colours it uses. */
+/** One component's properties as YAML lines, noting which colors it uses. */
 const componentProps = (
   style: ScannedStyle,
   palette: ColorToken[],

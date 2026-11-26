@@ -10,7 +10,7 @@ import { FIELDS_OF, fieldValue, withField } from "./fields";
  * brand, placed on a board as ONE item (kind "component") that is drawn from
  * the component. The layers inside can't be touched from an instance; what an
  * instance may change is what the component exposes as properties: a layer's
- * text (an input) or one of its colours (a colour picker). Change the
+ * text (an input) or one of its colors (a color picker). Change the
  * component and every instance changes, because each is drawn from it.
  */
 
@@ -41,15 +41,15 @@ export type PropField =
   | "stroke"
   | "tint";
 
-/** One layer's text or colour that a property sets. */
+/** One layer's text or color that a property sets. */
 export interface PropTarget {
   field: PropField;
   lid: string;
 }
 
 /**
- * Something an instance may set: a layer's text or one of its colours, and
- * any number of others that share it (`more`): one Colour that recolours the
+ * Something an instance may set: a layer's text or one of its colors, and
+ * any number of others that share it (`more`): one Color that recolors the
  * mark, the rule and the label together.
  */
 export interface ComponentProp {
@@ -163,8 +163,8 @@ export const resolvedLayers = (
 
 /**
  * The layers like this one: the same field, set to the same value, not yet
- * set by any property. Exposing a colour on one tile of a mark takes in
- * every tile the same colour, so the mark changes colour as one.
+ * set by any property. Exposing a color on one tile of a mark takes in
+ * every tile the same color, so the mark changes color as one.
  */
 export const alikeOf = (
   component: Pick<BrandComponent, "layers" | "props">,

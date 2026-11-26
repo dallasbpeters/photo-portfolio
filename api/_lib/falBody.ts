@@ -174,7 +174,7 @@ export const applyEndpointQuirks = (
    *
    * Taken from the parameters first and the prompt second. The prompt used to
    * be the only source — the hexes were scraped back out of it — and that
-   * stopped working the moment prompts started describing colours in words
+   * stopped working the moment prompts started describing colors in words
    * instead of listing them, which they now do because a model that letters
    * well drew the hex codes onto the picture. The scrape stays as a fallback
    * for a prompt somebody typed hex into by hand.

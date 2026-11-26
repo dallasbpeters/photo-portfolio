@@ -1,4 +1,4 @@
-/* Theme colour swatches on the kit page: a chip, then what it is for. */
+/* Theme color swatches on the kit page: a chip, then what it is for. */
 .color-gallery {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));

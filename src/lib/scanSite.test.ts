@@ -50,7 +50,7 @@ describe("scanSite", () => {
     expect(document.querySelector("iframe")).toBeNull();
   });
 
-  it("reads the colour theme from CSS variables, leaving builder plumbing out", async () => {
+  it("reads the color theme from CSS variables, leaving builder plumbing out", async () => {
     const { colors } = await scanSite("unrulychain.com");
     const byValue = new Map(colors.map((c) => [c.value, c]));
     expect(byValue.get("#f0e7d2")?.role).toBe("background");
@@ -59,7 +59,7 @@ describe("scanSite", () => {
     expect(colors.some((c) => c.name.startsWith("--framer-"))).toBe(false);
   });
 
-  it("takes the logo from the link home as a clean SVG in its own colours", async () => {
+  it("takes the logo from the link home as a clean SVG in its own colors", async () => {
     const { logo } = await scanSite("unrulychain.com");
     expect(logo?.kind).toBe("svg");
     const svg = logo?.kind === "svg" ? logo.svg : "";

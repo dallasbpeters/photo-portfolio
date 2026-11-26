@@ -46,7 +46,7 @@ export function ProgressBar({
 
 /**
  * A progress element: its label and percentage over the bar. The element's
- * fill colour is the track, so the box around them stays clear.
+ * fill color is the track, so the box around them stays clear.
  */
 export function ConceptProgressPreview({
   element,

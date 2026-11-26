@@ -25,7 +25,7 @@
 
 /*
  * Stage strip and instructions, full width above the three columns: a
- * toolbar on the surface colour, edge to edge, ruled off underneath.
+ * toolbar on the surface color, edge to edge, ruled off underneath.
  */
 /* The stage strip stays in view: it sticks to the window's top, folded to
    its badges once the stage has scrolled (Study.tsx). */

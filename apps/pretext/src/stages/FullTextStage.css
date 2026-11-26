@@ -395,7 +395,7 @@
   border-block-start: 1px solid var(--color-border);
 }
 
-/* Citation numbers: small, raised, in the accent colour, with room either side. */
+/* Citation numbers: small, raised, in the accent color, with room either side. */
 .article-text__cite {
   margin-inline: 0.15em 0.1em;
   font-family: var(--font-primary);

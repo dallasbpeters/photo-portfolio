@@ -5,7 +5,7 @@
  * each heading on the left and its words on the right. This file holds what
  * is the review's own: its hero, its screens, its notes.
  *
- * On screen it takes the site's own colours; on paper it is a white sheet
+ * On screen it takes the site's own colors; on paper it is a white sheet
  * (see the print rules at the end).
  */
 
@@ -328,7 +328,7 @@
 /*
  * The phone around a mobile capture, after a current iPhone: a thin even
  * bezel, the screen to the very top with the camera's pill floating over it
- * (as a real one does), and slim side buttons in the frame's own colour.
+ * (as a real one does), and slim side buttons in the frame's own color.
  * Every size is in em of a font-size taken from the phone's own width
  * (5cqi = 1/20 of it), so it keeps its proportions at any width.
  */
@@ -417,7 +417,7 @@
   display: none;
 }
 
-/* The side buttons: slim, in the frame's colour, just proud of its edge. */
+/* The side buttons: slim, in the frame's color, just proud of its edge. */
 .review-page__phone-button {
   position: absolute;
   width: 0.3em;
@@ -553,7 +553,7 @@
 
 /*
  * The pin a note pointed at, or the one just clicked: a little larger, with
- * a halo in its own colour that pulses twice and then rests, so it can still
+ * a halo in its own color that pulses twice and then rests, so it can still
  * be found on a busy screenshot once the scrolling has stopped.
  */
 .review-page__pin--shown {
@@ -611,7 +611,7 @@
 }
 
 /*
- * Each kind of note in its colour from the site settings (reviewAccentStyle),
+ * Each kind of note in its color from the site settings (reviewAccentStyle),
  * with its number and ring in black or white, whichever reads on it — on the
  * picture, in the list and in the key alike.
  */

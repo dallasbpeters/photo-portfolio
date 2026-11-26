@@ -20,7 +20,7 @@ import type { BrandKit } from "../../services/brandKitService";
  * The brand a board is being worked in.
  *
  * Chosen in the Brand panel and remembered per board in this browser, so
- * opening the Bird Creek board brings Bird Creek's colours back to every colour
+ * opening the Bird Creek board brings Bird Creek's colors back to every color
  * picker without a step. It is a working preference rather than part of the
  * board: a board can hold work for several brands, and switching shouldn't
  * write a save.

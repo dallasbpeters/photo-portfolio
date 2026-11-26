@@ -41,8 +41,8 @@ interface DrawingViewProps {
 
 /** How a closed shape is painted, worked out once for whichever outline. */
 interface Paint {
-  /** The colour fill, or "none". */
-  colour: string;
+  /** The color fill, or "none". */
+  color: string;
   /** The id of the picture pattern, when there's a Studio picture. */
   pictureId: string | null;
 }
@@ -81,9 +81,9 @@ function PictureDefs({
   );
 }
 
-/** The colour, then the picture over it where the shape is filled. */
+/** The color, then the picture over it where the shape is filled. */
 const fills = (paint: Paint): string[] =>
-  paint.pictureId ? [paint.colour, `url(#${paint.pictureId})`] : [paint.colour];
+  paint.pictureId ? [paint.color, `url(#${paint.pictureId})`] : [paint.color];
 
 function FreehandView({ config, height, width }: DrawingViewProps) {
   const unitPoints = config.points ?? [];
@@ -253,7 +253,7 @@ export function DrawingView({ config, height, width }: DrawingViewProps) {
   const paint: Paint = {
     // A fully transparent fill is the default and means "no fill"; passing it
     // to SVG as a color would work but "none" is what it actually is.
-    colour: isTransparent(config.fill) ? "none" : (config.fill ?? "none"),
+    color: isTransparent(config.fill) ? "none" : (config.fill ?? "none"),
     pictureId: picture ? `shape-fill-${uid}` : null,
   };
   const opacity =

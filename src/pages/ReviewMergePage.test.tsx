@@ -44,9 +44,9 @@ const MERGE: BrandMerge = {
   comparison: [
     {
       a: "Navy and white",
-      aspect: "Colour",
+      aspect: "Color",
       b: "Orange and black",
-      takeaway: "Pick one lead colour",
+      takeaway: "Pick one lead color",
     },
   ],
   generatedAt: "2026-11-16T00:00:00.000Z",
@@ -185,7 +185,7 @@ it("asks for the review's password, then shows the writeup", async () => {
   expect(logos).toHaveLength(1);
   expect(logos[0]?.alt).toBe("RoleModel logo");
   expect(box.querySelector(".merge-page__table tbody th")?.textContent).toBe(
-    "Colour"
+    "Color"
   );
   expect(box.querySelector('#overview a[href="#option-2"]')?.textContent).toBe(
     "Acme, by RoleModel"

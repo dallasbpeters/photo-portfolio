@@ -85,7 +85,7 @@ export const cleanIcon = (
 };
 
 /**
- * Kinds drawn as a box, with an editable border (colour or none, width) and
+ * Kinds drawn as a box, with an editable border (color or none, width) and
  * shadow: the controls, the surfaces and the pills.
  */
 const BOX_KINDS = new Set<ReviewConceptElementKind>([

@@ -19,7 +19,7 @@ export const r2 = (n: number): number => Math.round(n * 100) / 100;
 export const esc = (s: string): string =>
   s.replace(/[<>&"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
-/** Picks the n-th colour of a palette, wrapping. */
+/** Picks the n-th color of a palette, wrapping. */
 export const pick = (palette: string[], i: number): string =>
   palette[((i % palette.length) + palette.length) % palette.length] ??
   "#000000";

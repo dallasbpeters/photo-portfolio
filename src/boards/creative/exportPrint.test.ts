@@ -54,7 +54,7 @@ describe("print export", () => {
     expect(printSpecFor(a2).bleedIn).toBeCloseTo(3 / 25.4, 5);
   });
 
-  it("prints the current bound fill and keeps equal custom colours independent", async () => {
+  it("prints the current bound fill and keeps equal custom colors independent", async () => {
     const scope = document.createElement("div");
     scope.dataset.boardPalette = "";
     scope.style.setProperty("--kit-example-info", "#127766");

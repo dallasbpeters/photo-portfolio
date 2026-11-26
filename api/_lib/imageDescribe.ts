@@ -3,12 +3,12 @@ import { describeWithClaude } from "./claudeVision.js";
 import { getDb, schema } from "./orm.js";
 
 /**
- * Images described once, in words and colours, so a library can be searched
+ * Images described once, in words and colors, so a library can be searched
  * the way people look for references: "warm amber", "brutalist type",
  * "#041045", "moody interior".
  *
  * A photo and a collection item each get a short description (mood, style,
- * subject, setting, materials) and up to six dominant colours. Written by
+ * subject, setting, materials) and up to six dominant colors. Written by
  * Claude Haiku (claudeVision.ts) after a save, and for what was saved
  * before by repeating `describePending` until nothing is left.
  */
@@ -18,7 +18,7 @@ const SYSTEM =
 
 const PROMPT = `Describe this image for search. Return {"description": string, "colors": string[]}.
 description: 25-60 words, comma-separated phrases: the mood, the visual style or movement, the subject, setting, materials, lighting, typography if any, and the medium (photo, 3D render, illustration, poster, packaging, UI…). Plain words people would search with.
-colors: its 3-6 most prominent colours as lower-case #rrggbb, most prominent first.`;
+colors: its 3-6 most prominent colors as lower-case #rrggbb, most prominent first.`;
 
 const HEX = /^#[0-9a-f]{6}$/;
 const MAX_DESCRIPTION = 600;

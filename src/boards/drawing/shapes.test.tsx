@@ -132,7 +132,7 @@ describe("path shapes", () => {
     ).not.toThrow();
   });
 
-  it("adds a line in the brand colour from the frame editor", () => {
+  it("adds a line in the brand color from the frame editor", () => {
     const frame = { height: 1080, width: 1080, x: 0, y: 0 };
     const item = newShape(frame, [], "arrow", "#c63b2e");
     const cfg = item.config as unknown as DrawingConfig;
@@ -182,7 +182,7 @@ describe("a shape's border sides and Studio fill", () => {
     done();
   });
 
-  it("fills with a Studio picture over the colour", () => {
+  it("fills with a Studio picture over the color", () => {
     const { done, host } = mount({
       ...banner,
       fillImage: "https://blob.example/grad.png",

@@ -213,7 +213,7 @@ export const DEFAULT_PROPOSAL_DOC: ProposalDoc = {
       id: "section-expect",
     },
     {
-      body: "Design should look like it was made by someone who understood the product and the people using it, not like it came out of a template. That means starting from what your users actually need to trust you, and only then choosing colour, type and layout.\n\nFor products in serious fields the brand has to read as rigorous first and modern second. I'll push back on anything that trades credibility for trend.\n\nI build in the tools your team will keep using afterwards. A design system you can't maintain is a liability, so I hand over tokens, components and a short guide, not just pictures.",
+      body: "Design should look like it was made by someone who understood the product and the people using it, not like it came out of a template. That means starting from what your users actually need to trust you, and only then choosing color, type and layout.\n\nFor products in serious fields the brand has to read as rigorous first and modern second. I'll push back on anything that trades credibility for trend.\n\nI build in the tools your team will keep using afterwards. A design system you can't maintain is a liability, so I hand over tokens, components and a short guide, not just pictures.",
       heading: "Approach to design",
       id: "section-approach",
     },

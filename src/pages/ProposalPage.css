@@ -5,7 +5,7 @@
  * contract does. Everything on the sheet is ink on paper except the accent,
  * which is spent in four places only: the rule across the top, the section
  * numbers, the recommended option's marker, and the Accept button. A palette
- * in which everything is coloured says nothing.
+ * in which everything is colored says nothing.
  *
  * Type comes from the site settings: the title, headings, lede and fees take
  * the display font, everything else the sans. The scale is set here rather
@@ -16,7 +16,7 @@
  * in one column at a reading measure, and everything — prose, options,
  * add-ons, terms — keeps to that column, so the right edge never jumps.
  *
- * Colours that depend on the accent (--sheet-accent, --sheet-accent-ink,
+ * Colors that depend on the accent (--sheet-accent, --sheet-accent-ink,
  * --sheet-on-accent) are set on the root by proposalAccentStyle, which works
  * out the readable versions by arithmetic.
  */
@@ -27,7 +27,7 @@
   --sheet-ink-soft: #66635b;
   --sheet-rule: #e2dfd6;
   /*
-   * The signing block's colours: a solid block of the accent, with whichever
+   * The signing block's colors: a solid block of the accent, with whichever
    * ink reads on it (--sheet-on-accent, black or white) for text and lines.
    */
   --sheet-band-ink: var(--sheet-on-accent);
@@ -126,7 +126,7 @@
 /* The sheet */
 
 .proposal-page__sheet {
-  /* The CMS renderer colours itself from --foreground; on paper that is ink. */
+  /* The CMS renderer colors itself from --foreground; on paper that is ink. */
   --foreground: var(--sheet-ink);
 
   position: relative;

@@ -73,7 +73,7 @@
     border-radius: 1rem;
   }
 
-  /* Paper-coloured, whatever the theme. Inside it the light theme's tokens
+  /* Paper-colored, whatever the theme. Inside it the light theme's tokens
      apply, as in the top bar, so the form reads on white in dark mode too. */
   .entry-screen__panel {
     --color-background: var(--kit-background);

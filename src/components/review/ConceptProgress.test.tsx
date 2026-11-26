@@ -39,7 +39,7 @@ afterEach(() => {
 const draw = (element: ReviewConceptElement) =>
   act(() => root.render(<ReviewConceptElementView element={element} />));
 
-it("draws a progress element as a bar filled to its value, in its colours", () => {
+it("draws a progress element as a bar filled to its value, in its colors", () => {
   draw({
     ...createConceptElement("progress"),
     accentColor: "#ff0000",

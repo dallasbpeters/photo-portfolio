@@ -1,12 +1,7 @@
 import { pick, r2 } from "../rng";
 import type { ImageTool, RenderContext, StudioValues } from "../types";
 import { numOr } from "./cellField";
-import {
-  byColour,
-  colourParams,
-  groundOf,
-  groundParams,
-} from "./patternCommon";
+import { byColor, colorParams, groundOf, groundParams } from "./patternCommon";
 import { drawPrims, type Prim, primsDoc } from "./prims";
 import { noise2 } from "./smoothNoise";
 
@@ -114,13 +109,13 @@ const shapesOf = (v: StudioValues, ctx: RenderContext): Prim[] => {
   const levels = Math.max(2, Math.round(numOr(v.levels, 18)));
   const every = Math.round(numOr(v.every, 5));
   const sw = numOr(v.weight, 1.5);
-  const banded = v.colourBy === "bands";
-  const thin = byColour();
-  const heavy = byColour();
+  const banded = v.colorBy === "bands";
+  const thin = byColor();
+  const heavy = byColor();
   const at = (col: number, row: number) => heights[row * (cols + 1) + col] ?? 0;
   for (let k = 1; k < levels; k += 1) {
     const level = k / levels;
-    const colour = pick(ctx.palette, banded ? k : 0);
+    const color = pick(ctx.palette, banded ? k : 0);
     const into = every > 0 && k % every === 0 ? heavy : thin;
     let d = "";
     for (let row = 0; row < rows - 1; row += 1) {
@@ -140,19 +135,19 @@ const shapesOf = (v: StudioValues, ctx: RenderContext): Prim[] => {
       }
     }
     if (d) {
-      into.add(colour, d);
+      into.add(color, d);
     }
   }
   return [
-    ...thin.entries().map(({ colour, d }) => ({
+    ...thin.entries().map(({ color, d }) => ({
       d,
-      stroke: colour,
+      stroke: color,
       sw,
       t: "path" as const,
     })),
-    ...heavy.entries().map(({ colour, d }) => ({
+    ...heavy.entries().map(({ color, d }) => ({
       d,
-      stroke: colour,
+      stroke: color,
       sw: sw * 2.2,
       t: "path" as const,
     })),
@@ -169,8 +164,8 @@ export const contoursTool: ImageTool = {
     { name: "Survey map", values: {} },
     { name: "Wobbly rings", values: { every: 0, levels: 24, rings: 70 } },
     {
-      name: "Bands of colour",
-      values: { colourBy: "bands", every: 0, levels: 12, weight: 3 },
+      name: "Bands of color",
+      values: { colorBy: "bands", every: 0, levels: 12, weight: 3 },
     },
     {
       name: "Fine and dense",
@@ -240,11 +235,11 @@ export const contoursTool: ImageTool = {
     },
     {
       default: "one",
-      key: "colourBy",
-      label: "Colour",
+      key: "colorBy",
+      label: "Color",
       options: [
-        { label: "One colour", value: "one" },
-        { label: "Bands (the colours below)", value: "bands" },
+        { label: "One color", value: "one" },
+        { label: "Bands (the colors below)", value: "bands" },
       ],
       type: "select",
     },
@@ -256,7 +251,7 @@ export const contoursTool: ImageTool = {
       min: 30,
       type: "range",
     },
-    ...colourParams(3, "Colours"),
+    ...colorParams(3, "Colors"),
     ...groundParams(BG),
   ],
   render: (v, ctx) => primsDoc(shapesOf(v, ctx), ctx, ground(v)),

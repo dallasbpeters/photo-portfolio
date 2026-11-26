@@ -95,7 +95,7 @@ function PrintChoices({
         />
         Crop marks
       </label>
-      <label title="Converts every colour and picture to CMYK, for presses that want it. Type and shapes stay vector.">
+      <label title="Converts every color and picture to CMYK, for presses that want it. Type and shapes stay vector.">
         <input
           checked={value.cmyk}
           onChange={(e) => onChange({ ...value, cmyk: e.target.checked })}

@@ -5,7 +5,7 @@ import { defaultsOf } from "./tools";
 
 const BRAND = ["#f55c3e", "#efe6d2", "#0a4212", "#0a1112"];
 
-describe("picked colours", () => {
+describe("picked colors", () => {
   it("start as the brand's first few, and become whatever is picked", () => {
     expect(colorsOf("", BRAND, 3)).toEqual(BRAND.slice(0, 3));
     expect(colorsOf("#112233,nope,#abc", BRAND, 3)).toEqual([

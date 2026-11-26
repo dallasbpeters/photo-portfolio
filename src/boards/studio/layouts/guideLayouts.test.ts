@@ -5,7 +5,7 @@ import type { BrandCopy } from "./brandCopy";
 import { GUIDE_LAYOUTS, guideLayoutsTool } from "./guideLayouts";
 import { layoutFrame } from "./layoutFrame";
 
-const COLOURS = [
+const COLORS = [
   { name: "Primary", value: "#0048b0" },
   { name: "Accent", value: "#00c298" },
   { name: "Ink", value: "#d6d6d6" },
@@ -15,7 +15,15 @@ const COLOURS = [
 
 const brand: BrandCopy = {
   bodyFont: null,
-  colours: COLOURS,
+  colors: COLORS,
+  contact: {
+    address: null,
+    company: "Dallas Peters Design",
+    email: "studio@dallaspeters.com",
+    name: "Dallas Peters",
+    phone: null,
+    title: "Designer",
+  },
   cta: null,
   handle: "dallaspeters",
   headFont: null,
@@ -42,11 +50,11 @@ const parse = (svg: string) =>
   new DOMParser().parseFromString(svg, "image/svg+xml");
 
 describe("brand guideline pages", () => {
-  it("has a cover, logo, colour, type, voice, and left and right splits", () => {
+  it("has a cover, logo, color, type, voice, and left and right splits", () => {
     expect(GUIDE_LAYOUTS.map((l) => l.id)).toEqual([
       "guide-cover",
       "guide-logo",
-      "guide-colour",
+      "guide-color",
       "guide-type",
       "guide-voice",
       "guide-split-left",
@@ -57,27 +65,27 @@ describe("brand guideline pages", () => {
     expect(guideLayoutsTool.group).toBe("Layouts");
   });
 
-  it("fills the colour page with the kit's swatches: touching, square, to the edges", async () => {
+  it("fills the color page with the kit's swatches: touching, square, to the edges", async () => {
     await fontReady("DM Sans", 800);
     await fontReady("DM Sans", 400);
     for (const size of SHAPES) {
       const v = {
         ...defaultsOf(guideLayoutsTool.params),
-        layout: "guide-colour",
+        layout: "guide-color",
       };
       const ctx = {
         ...size,
         brand,
         image: null,
-        palette: COLOURS.map((c) => c.value),
+        palette: COLORS.map((c) => c.value),
       };
       const doc = parse(guideLayoutsTool.render(v, ctx));
       const swatches = [...doc.querySelectorAll("rect")].filter((r) =>
-        COLOURS.some((c) => c.value === r.getAttribute("fill"))
+        COLORS.some((c) => c.value === r.getAttribute("fill"))
       );
-      // The ground is one of the colours too; the swatches are the rest.
+      // The ground is one of the colors too; the swatches are the rest.
       const cells = swatches.filter((r) => Number(r.getAttribute("y")) > 0);
-      expect(cells.length, `${size.width}`).toBe(COLOURS.length);
+      expect(cells.length, `${size.width}`).toBe(COLORS.length);
       for (const r of cells) {
         expect(r.hasAttribute("rx")).toBe(false);
       }
@@ -115,34 +123,34 @@ describe("brand guideline pages", () => {
         brand,
         height: 1080,
         image: null,
-        palette: COLOURS.map((x) => x.value),
+        palette: COLORS.map((x) => x.value),
         width: 1920,
       },
       pictureUrl: null,
-      title: "Colour",
+      title: "Color",
       tool: guideLayoutsTool,
       upload: () => Promise.resolve("https://blob.test/x.svg"),
       values: {
         ...defaultsOf(guideLayoutsTool.params),
-        layout: "guide-colour",
+        layout: "guide-color",
       },
     });
     const bodies = c.items.filter((i) => i.kind === "text").map((i) => i.body);
-    for (const { name, value } of COLOURS) {
+    for (const { name, value } of COLORS) {
       expect(bodies).toContain(name);
       expect(bodies.some((b) => b?.startsWith(value.toUpperCase()))).toBe(true);
     }
     const shapes = c.items.filter((i) => i.kind !== "text");
-    expect(shapes.length).toBeGreaterThanOrEqual(COLOURS.length);
+    expect(shapes.length).toBeGreaterThanOrEqual(COLORS.length);
   });
 });
 
-describe("the cover's colour band", () => {
+describe("the cover's color band", () => {
   const ctx = {
     brand,
     height: 1080,
     image: null,
-    palette: COLOURS.map((c) => c.value),
+    palette: COLORS.map((c) => c.value),
     width: 1920,
   };
   const bands = (v: Record<string, unknown>) =>
@@ -171,7 +179,7 @@ describe("the cover's colour band", () => {
           )
       );
 
-  it("moves, thickens, recolours and hides with its settings", async () => {
+  it("moves, thickens, recolors and hides with its settings", async () => {
     await fontReady("DM Sans", 800);
     await fontReady("DM Sans", 400);
     const [top] = bands({});
@@ -179,8 +187,99 @@ describe("the cover's colour band", () => {
     const [left] = bands({ coverBar: "left", coverBarSize: 4 });
     expect(Number(left?.getAttribute("height"))).toBe(1080);
     expect(Number(left?.getAttribute("width"))).toBeCloseTo(4 * 19.2, 0);
-    const [coloured] = bands({ decorColour: "#ff00aa" });
-    expect(coloured?.getAttribute("fill")).toBe("#ff00aa");
+    const [colored] = bands({ decorColor: "#ff00aa" });
+    expect(colored?.getAttribute("fill")).toBe("#ff00aa");
     expect(bands({ coverBar: "none" })).toHaveLength(0);
+  });
+});
+
+describe("the business card page's own settings", () => {
+  const ctx = {
+    brand,
+    height: 900,
+    image: null,
+    palette: COLORS.map((c) => c.value),
+    width: 1600,
+  };
+  const draw = (v: Record<string, unknown>) =>
+    guideLayoutsTool.render(
+      { ...defaultsOf(guideLayoutsTool.params), layout: "guide-card", ...v },
+      ctx
+    );
+
+  it("offers every card setting on the card page, and none elsewhere", () => {
+    const shown = (layout: string) =>
+      guideLayoutsTool.params
+        .filter((p) => !p.when || p.when({ layout }))
+        .map((p) => p.key);
+    for (const key of [
+      "cardName",
+      "cardTitle",
+      "cardColor",
+      "email",
+      "showEmail",
+      "printAlign",
+      "logoPlace",
+      "logoSize",
+      "cardBar",
+      "backGround",
+      "backLogoSize",
+    ]) {
+      expect(shown("guide-card"), key).toContain(key);
+      expect(shown("guide-cover"), key).not.toContain(key);
+    }
+    expect(shown("guide-letterhead")).toContain("headerLayout");
+    expect(shown("guide-card")).not.toContain("headerLayout");
+  });
+
+  it("draws the card as set: its color, its lines, its back", async () => {
+    await fontReady("DM Sans", 800);
+    await fontReady("DM Sans", 400);
+    const plain = draw({});
+    expect(draw({ cardColor: "#123456" })).toContain('fill="#123456"');
+    expect(draw({ showEmail: false })).not.toBe(plain);
+    expect(draw({ printAlign: "center" })).not.toBe(plain);
+    expect(draw({ cardBar: "top" })).not.toBe(plain);
+    expect(draw({ backGround: "ink" })).not.toBe(plain);
+  });
+});
+
+describe("a brand's contact lines", () => {
+  it("reads them from the kit's references, and leaves the rest empty", async () => {
+    const { EMPTY_KIT } = await import("../../../../config/brandKit");
+    const { brandCopyOf } = await import("./brandCopy");
+    const kit = {
+      name: "viaskai",
+      resolvedDoc: {
+        ...EMPTY_KIT,
+        references: [
+          {
+            body: "NAME: Vin Gokhale\nTITLE: Founder\nCOMPANY: Viaskai Ltd\nEMAIL: founder@viask.ai",
+            date: "",
+            id: "r",
+            source: "",
+            title: "Contact",
+          },
+        ],
+      },
+    } as never;
+    const b = brandCopyOf(kit);
+    expect(b.contact).toEqual({
+      address: null,
+      company: "Viaskai Ltd",
+      email: "founder@viask.ai",
+      name: "Vin Gokhale",
+      phone: null,
+      title: "Founder",
+    });
+    const { stationeryWords } = await import("./guidePrint");
+    const words = stationeryWords({ brand: b, v: {} } as never);
+    expect(words).toMatchObject({
+      address: "",
+      email: "founder@viask.ai",
+      name: "Vin Gokhale",
+      phone: "",
+      title: "Founder",
+    });
   });
 });

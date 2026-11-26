@@ -3,7 +3,7 @@ import { cleanHover } from "./conceptHover.js";
 import { cleanConcept } from "./reviewConcept.js";
 
 describe("hover", () => {
-  it("keeps colours and a shadow, and drops anything else", () => {
+  it("keeps colors and a shadow, and drops anything else", () => {
     expect(
       cleanHover({
         background: "#ff0000",
@@ -29,7 +29,7 @@ describe("hover", () => {
   });
 });
 
-it("keeps a hover icon colour", () => {
+it("keeps a hover icon color", () => {
   expect(cleanHover({ iconColor: "#ff0000" })).toEqual({
     iconColor: "#ff0000",
   });

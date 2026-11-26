@@ -26,7 +26,7 @@ const setupOf = (v: StudioValues): Setup => {
   };
 };
 
-const colourOf = (
+const colorOf = (
   v: StudioValues,
   ctx: RenderContext,
   c: number,
@@ -34,7 +34,7 @@ const colourOf = (
   h: number,
   levels: number
 ) => {
-  if (v.colour === "height") {
+  if (v.color === "height") {
     return pick(
       ctx.palette,
       Math.min(
@@ -43,7 +43,7 @@ const colourOf = (
       )
     );
   }
-  if (v.colour === "across") {
+  if (v.color === "across") {
     return pick(ctx.palette, Math.floor((c / cols) * ctx.palette.length));
   }
   return pick(ctx.palette, 0);
@@ -82,7 +82,7 @@ const blocksOf = (v: StudioValues, ctx: RenderContext): Prim[] => {
       : (heights[r * s.cols + c] ?? 0);
   const look = {
     dark: 1 - numOr(v.shading, 35) / 100,
-    edge: v.edges === true ? String(v.edgeColour || "#00000055") : null,
+    edge: v.edges === true ? String(v.edgeColor || "#00000055") : null,
   };
   // Back to front from wherever the viewer stands: farthest columns first.
   const cells: [number, number, number][] = [];
@@ -100,7 +100,7 @@ const blocksOf = (v: StudioValues, ctx: RenderContext): Prim[] => {
       c,
       r,
       heightAt,
-      colourOf(v, ctx, c, s.cols, heightAt(c, r), s.levels),
+      colorOf(v, ctx, c, s.cols, heightAt(c, r), s.levels),
       look,
       v.stacked !== false
     )
@@ -117,14 +117,14 @@ export const isoBlocksTool: ImageTool = {
   id: "iso-blocks",
   kind: "image",
   looks: [
-    { name: "Built type", values: { colour: "across" } },
+    { name: "Built type", values: { color: "across" } },
     {
       name: "Face on, from above",
-      values: { colour: "across", tilt: 55, turn: 0 },
+      values: { color: "across", tilt: 55, turn: 0 },
     },
     {
       name: "Low and turned",
-      values: { colour: "across", tilt: 22, turn: 20 },
+      values: { color: "across", tilt: 22, turn: 20 },
     },
     {
       name: "Skyline from noise",
@@ -138,8 +138,8 @@ export const isoBlocksTool: ImageTool = {
       },
     },
     {
-      name: "Flat blocks, colour across",
-      values: { colour: "across", levels: 1, stacked: false },
+      name: "Flat blocks, color across",
+      values: { color: "across", levels: 1, stacked: false },
     },
     {
       name: "Picture in relief",
@@ -238,16 +238,16 @@ export const isoBlocksTool: ImageTool = {
     },
     {
       default: "across",
-      key: "colour",
-      label: "Colour by",
+      key: "color",
+      label: "Color by",
       options: [
         { label: "Height", value: "height" },
         { label: "Across", value: "across" },
-        { label: "One colour", value: "one" },
+        { label: "One color", value: "one" },
       ],
       type: "select",
     },
-    { count: 4, key: "colors", label: "Colours", max: 8, type: "colors" },
+    { count: 4, key: "colors", label: "Colors", max: 8, type: "colors" },
     {
       default: false,
       key: "edges",
@@ -256,7 +256,7 @@ export const isoBlocksTool: ImageTool = {
     },
     {
       default: "#00000055",
-      key: "edgeColour",
+      key: "edgeColor",
       label: "Outline",
       type: "color",
       when: (v) => v.edges === true,

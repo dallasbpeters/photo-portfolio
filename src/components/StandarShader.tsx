@@ -64,7 +64,7 @@ const isStaticRenderer = typeof requestAnimationFrame !== "function";
 interface MarkPath {
   /** Outline in the mark's own square coordinate space. */
   d: string;
-  /** Which of the two brand colours fills this path. */
+  /** Which of the two brand colors fills this path. */
   tone: "blue" | "ink";
 }
 
@@ -75,7 +75,7 @@ interface Mark {
 }
 
 /**
- * The bearing mark. Only its alpha reaches the shader — the fill colours are
+ * The bearing mark. Only its alpha reaches the shader — the fill colors are
  * there so the same glyph can be drawn on its own elsewhere.
  */
 const mark: Mark = {

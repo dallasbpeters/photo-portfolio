@@ -16,8 +16,8 @@ import { passwordMatches, type ReviewAccess } from "./reviewAccess.js";
  *
  * What a visitor may change is what the board's frames expose: the words of
  * text layers switched to "Visitors can edit" (config/visitorText.ts), and
- * the text and colour settings of the component copies on it, as their
- * components allow (overridable; a colour as plain hex). Nothing else on the
+ * the text and color settings of the component copies on it, as their
+ * components allow (overridable; a color as plain hex). Nothing else on the
  * board is theirs.
  * Each edit is kept in the board's history with the name they gave.
  */
@@ -25,8 +25,8 @@ import { passwordMatches, type ReviewAccess } from "./reviewAccess.js";
 type Sql = ReturnType<typeof getSql>;
 
 export const MAX_AUTHOR = 60;
-/** A colour a visitor may set: plain hex, nothing a page could run. */
-const HEX_COLOUR = /^#[\da-f]{6}([\da-f]{2})?$/i;
+/** A color a visitor may set: plain hex, nothing a page could run. */
+const HEX_COLOR = /^#[\da-f]{6}([\da-f]{2})?$/i;
 export const MAX_VALUE = 4000;
 const MAX_CHANGES = 100;
 
@@ -116,8 +116,8 @@ type Rule = (change: VisitorChange) => boolean;
 
 /**
  * Which changes a visitor may make on these items: the words of a text layer
- * switched on for them, or an exposed text or colour setting of a component
- * copy (a colour as plain hex only).
+ * switched on for them, or an exposed text or color setting of a component
+ * copy (a color as plain hex only).
  */
 export const visitorRules = (
   items: { config?: unknown; id: string; kind: string }[],
@@ -140,7 +140,7 @@ export const visitorRules = (
     const prop = component?.props.find((p) => p.id === change.propId);
     const fits =
       prop?.type === "text" ||
-      (prop?.type === "color" && HEX_COLOUR.test(change.value));
+      (prop?.type === "color" && HEX_COLOR.test(change.value));
     return item?.kind === "component" && fits && prop?.overridable !== false;
   };
   return { allowed, isOpenText };

@@ -17,7 +17,7 @@ import { parseFontRef } from "./fontRef.js";
 /**
  * A brand kit as a DESIGN.md: the open format (google-labs-code/design.md)
  * that tells coding and design agents how a brand looks. Tokens go in the YAML
- * front matter (colours, type, the primary button); the prose sections carry
+ * front matter (colors, type, the primary button); the prose sections carry
  * what tokens can't: the voice, how the logo is used, what imagery is and
  * isn't on brand, and the decisions and feedback in the kit's references.
  *
@@ -91,7 +91,7 @@ const BODY_ROLE = /body|text|copy|paragraph/i;
 const isNeutral = (p: PaletteEntry) =>
   NEUTRAL.test(`${p.role} ${p.name}`) || saturation(p.value) < 0.08;
 
-/** The brand's main colour: the first that is neither neutral nor a signal. */
+/** The brand's main color: the first that is neither neutral nor a signal. */
 const accentOf = (palette: PaletteEntry[]) =>
   palette.find((p) => !(isNeutral(p) || SIGNAL.test(`${p.role} ${p.name}`)));
 
@@ -128,7 +128,7 @@ export const familyOf = (face: TypefaceEntry) =>
   parseFontRef(face.ref)?.family ?? face.name;
 
 /**
- * Token names for the palette: the main brand colour is `primary`, the spec's
+ * Token names for the palette: the main brand color is `primary`, the spec's
  * name for it, and the rest go by their role or name.
  */
 const colorTokenNames = (palette: PaletteEntry[]): string[] => {
@@ -140,7 +140,7 @@ const colorTokenNames = (palette: PaletteEntry[]): string[] => {
   return named.map((n, i) => (palette[i] === accent ? "primary" : n));
 };
 
-/** The palette colour that reads best on `bg`, else black or white. */
+/** The palette color that reads best on `bg`, else black or white. */
 const textOn = (
   bg: PaletteEntry,
   palette: PaletteEntry[],
@@ -261,12 +261,12 @@ const frontMatter = (kit: DesignMdKit): Tokens => {
     doc.palette.forEach((p, i) => {
       const token = colorNames[i] ?? "";
       const isButton = p === accent && !scanned.hasPrimaryButton;
-      // A colour a scanned component already uses needs no block of its own.
+      // A color a scanned component already uses needs no block of its own.
       if (!isButton && scanned.used.has(token)) {
         return;
       }
-      // The main colour is the primary button (unless the site supplied one);
-      // every other colour is a colour block, with the brand colour that
+      // The main color is the primary button (unless the site supplied one);
+      // every other color is a color block, with the brand color that
       // reads best on it as text.
       lines.push(isButton ? "  button-primary:" : `  block-${token}:`);
       lines.push(`    backgroundColor: "{colors.${token}}"`);
@@ -303,7 +303,7 @@ const colors = (doc: BrandKitDoc, names: string[]): string[] => {
     "## Colors",
     "",
     ...doc.palette.map((p, i) => {
-      const what = [p.role, p === accent ? "the main brand colour" : ""]
+      const what = [p.role, p === accent ? "the main brand color" : ""]
         .filter(Boolean)
         .join(", ");
       return `- **${p.name || names[i]}** \`${p.value}\` (\`{colors.${names[i]}}\`)${what ? `: ${what}` : ""}`;
@@ -371,12 +371,12 @@ const components = (doc: BrandKitDoc): string[] => {
     ...(accentOf(doc.palette) &&
     !doc.scans[0]?.components.some((c) => c.name === "button-primary")
       ? [
-          "- **Primary button**: the main brand colour, with whichever brand colour reads on it at 4.5:1 or better, set in the body face.",
+          "- **Primary button**: the main brand color, with whichever brand color reads on it at 4.5:1 or better, set in the body face.",
         ]
       : []),
     ...(doc.palette.length > 0
       ? [
-          "- **Colour blocks** (`block-*`): brand colours as filled areas, with the brand colour that reads best on each for text.",
+          "- **Color blocks** (`block-*`): brand colors as filled areas, with the brand color that reads best on each for text.",
         ]
       : []),
   ];
@@ -427,7 +427,7 @@ const imagery = (doc: BrandKitDoc): string[] => {
 const dosAndDonts = (doc: BrandKitDoc): string[] => {
   const dos = [
     accentOf(doc.palette)
-      ? "Lead with the main brand colour; let neutrals carry the rest."
+      ? "Lead with the main brand color; let neutrals carry the rest."
       : "",
     doc.typefaces.length > 0 ? "Set type only in the brand faces above." : "",
     ...doc.logos
@@ -438,10 +438,8 @@ const dosAndDonts = (doc: BrandKitDoc): string[] => {
       ),
   ].filter(Boolean);
   const donts = [
-    doc.palette.length > 0
-      ? "Don't introduce colours outside the palette."
-      : "",
-    "Don't redraw, recolour, stretch or add effects to the logo.",
+    doc.palette.length > 0 ? "Don't introduce colors outside the palette." : "",
+    "Don't redraw, recolor, stretch or add effects to the logo.",
     doc.offBrand.length > 0
       ? 'Don\'t use imagery like the "Not this" examples.'
       : "",

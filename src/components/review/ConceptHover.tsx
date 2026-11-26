@@ -5,7 +5,7 @@ import "./ConceptHover.css";
 
 /**
  * An element's hover and focus looks, around whatever draws it: a wrapper that
- * takes no space and carries the state colours as custom properties. Tabs
+ * takes no space and carries the state colors as custom properties. Tabs
  * handle their own state treatment.
  */
 export function ConceptHover({

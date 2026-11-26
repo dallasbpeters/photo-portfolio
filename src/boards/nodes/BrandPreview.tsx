@@ -11,12 +11,12 @@ import "./BrandPreview.css";
  * brand kit that silently shapes a generation in ways nobody can read is the
  * "guidelines nobody applies" problem in a new costume. On the board that
  * matters more, not less — the node is a name and a dropdown, and without this
- * there is no way to tell a kit with six colours from an empty one, or to notice
+ * there is no way to tell a kit with six colors from an empty one, or to notice
  * that the wire has been carrying nothing for an hour.
  *
  * Read from the *resolved* document, so a sub-brand shows what it actually
  * contributes with its parent folded in — which is what the run will send. The
- * swatch row and the quoted line are the two halves people check: the colours at
+ * swatch row and the quoted line are the two halves people check: the colors at
  * a glance, and the words when they are wondering why a generation drifted.
  */
 
@@ -107,7 +107,7 @@ export function BrandPreview({
             <span
               className="brand-preview__swatch"
               // Keyed by position: a palette entry has no identity but where it
-              // sits, and two entries may hold the same colour.
+              // sits, and two entries may hold the same color.
               // biome-ignore lint/suspicious/noArrayIndexKey: position is the identity here
               key={index}
               style={{ background: entry.value }}
@@ -136,7 +136,7 @@ export function BrandPreview({
               }`}
               key={logo.url}
               // Clicking the chosen one clears it: stamping is opt-in, and a
-              // brand wired in for its colours alone should not gain a logo
+              // brand wired in for its colors alone should not gain a logo
               // that cannot be removed.
               onClick={() => onPickLogo(chosen === logo.url ? null : logo.url)}
               onPointerDown={(event) => event.stopPropagation()}

@@ -38,7 +38,7 @@ describe("outlineSourceFor", () => {
 });
 
 describe("Convert to outlines", () => {
-  it("turns text into shapes where the text was, in its colour", async () => {
+  it("turns text into shapes where the text was, in its color", async () => {
     const e = open(svgWith("Archivo"));
     e.selectAll();
     expect(e.hasText).toBe(true);

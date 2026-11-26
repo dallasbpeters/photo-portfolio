@@ -6,14 +6,14 @@ import {
   scannedLogoLabel,
 } from "./scanTheme";
 
-describe("scanned colours into the palette", () => {
-  it("names a colour from its variable, or from what the site uses it for", () => {
+describe("scanned colors into the palette", () => {
+  it("names a color from its variable, or from what the site uses it for", () => {
     expect(nameOfVariable("--color-brand-primary")).toBe("Brand primary");
     expect(nameOfVariable("--token-6f08dd7e-87b0-4c61")).toBeNull();
     expect(nameOfVariable("--c-3a70b3ff")).toBeNull();
   });
 
-  it("adds new colours after the kit's own, each once, in order of use", () => {
+  it("adds new colors after the kit's own, each once, in order of use", () => {
     const palette = [{ name: "Ink", role: "text", value: "#0b1112" }];
     const out = paletteWithScan(palette, [
       {

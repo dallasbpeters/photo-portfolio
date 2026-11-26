@@ -5,7 +5,7 @@
 -- appears in the nav, it carries packages and prices rather than free prose,
 -- and it is labelled for a client rather than for the site. It points at a
 -- brand kit (031) when one exists for that client, which is what lets the
--- public page pick up the client's accent colour without the kit itself ever
+-- public page pick up the client's accent color without the kit itself ever
 -- leaving the admin.
 --
 -- The body is one JSONB document, bounded by config/proposal.ts, for the same

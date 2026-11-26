@@ -10,7 +10,7 @@ import { outlineFontFor, textWidth, trackingOf } from "./vectorType";
 /**
  * Shapes: one shape, repeated along a path — a spiral, a ring, a line, a
  * grid, looping curves, a rose, or stacked on one point. Along the copies,
- * the turn, size, spacing, colour and opacity each change by their own
+ * the turn, size, spacing, color and opacity each change by their own
  * curve (bend), can move in steps, and each copy can stand up with depth.
  * The path swings to either side and turns as a whole. Vector.
  */
@@ -129,7 +129,7 @@ const snap = (t: number, steps: number) =>
 const rgbOf = (hex: string) =>
   [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) || 0);
 
-/** Two colours mixed, k of the way from a to b. */
+/** Two colors mixed, k of the way from a to b. */
 export const mix = (a: string, b: string, k: number): string =>
   `#${rgbOf(a)
     .map((v, i) =>
@@ -139,15 +139,10 @@ export const mix = (a: string, b: string, k: number): string =>
     )
     .join("")}`;
 
-const colourOf = (
-  v: StudioValues,
-  ctx: RenderContext,
-  i: number,
-  t: number
-) => {
+const colorOf = (v: StudioValues, ctx: RenderContext, i: number, t: number) => {
   const n = Math.max(1, ctx.palette.length);
-  const at = bend(t, numOr(v.colourCurve, 0));
-  switch (String(v.colourBy || "step")) {
+  const at = bend(t, numOr(v.colorCurve, 0));
+  switch (String(v.colorBy || "step")) {
     case "one":
       return pick(ctx.palette, 0);
     case "along":
@@ -167,7 +162,7 @@ const colourOf = (
 
 interface Copy {
   angle: number;
-  colour: string;
+  color: string;
   /** Mirrored across its own upright: every other copy, by choice. */
   flip: boolean;
   /** Its place in the run, for one letter per copy. */
@@ -247,7 +242,7 @@ const textUnits = (v: StudioValues): ((index: number) => string) | null => {
     : () => setOf(text);
 };
 
-/** Where each copy goes, how it's turned, sized and coloured. */
+/** Where each copy goes, how it's turned, sized and colored. */
 const copiesOf = (v: StudioValues, ctx: RenderContext): Copy[] => {
   const n = Math.max(1, Math.round(numOr(v.count, 120)));
   const short = Math.min(ctx.width, ctx.height);
@@ -315,7 +310,7 @@ const copiesOf = (v: StudioValues, ctx: RenderContext): Copy[] => {
     return {
       angle:
         numOr(v.rotation, 0) * DEG + turned + (rand() - 0.5) * jitter * Math.PI,
-      colour: colourOf(v, ctx, i, st),
+      color: colorOf(v, ctx, i, st),
       flip: alternate === "mirror" && odd,
       index: i,
       opacity:
@@ -402,22 +397,22 @@ const connections = (
   v: StudioValues,
   ctx: RenderContext,
   set: Copy[]
-): { colour: string; d: string }[] => {
+): { color: string; d: string }[] => {
   const mode = String(v.connect || "none");
   const n = set.length;
   if (mode === "none" || n < 2) {
     return [];
   }
   const ink = ctx.palette.at(-1) ?? "#000000";
-  const byCopy = v.connectColour === "copies";
+  const byCopy = v.connectColor === "copies";
   const opacity = numOr(v.connectOpacity, 100) / 100;
-  const tone = (c: Copy) => faded(byCopy ? c.colour : ink, opacity);
+  const tone = (c: Copy) => faded(byCopy ? c.color : ink, opacity);
   const segment = (a: Copy, b: Copy) => ({
-    colour: tone(a),
+    color: tone(a),
     d: `M${pt(a.x, a.y)}L${pt(b.x, b.y)}`,
   });
   if (mode === "smooth") {
-    return [{ colour: tone(set[0]), d: smoothThrough(set, false) }];
+    return [{ color: tone(set[0]), d: smoothThrough(set, false) }];
   }
   if (mode === "centre") {
     const cx = (numOr(v.cx, 50) / 100) * ctx.width;
@@ -427,7 +422,7 @@ const connections = (
       .map((c) => segment(middle, c))
       .map((s, i) => ({
         ...s,
-        colour: tone(set[i] ?? set[0]),
+        color: tone(set[i] ?? set[0]),
       }));
   }
   const skip = mode === "web" ? Math.max(1, Math.round(numOr(v.skip, 7))) : 1;
@@ -437,20 +432,20 @@ const connections = (
   );
 };
 
-/** Connecting lines as paths: one per colour, as few as the colours allow. */
+/** Connecting lines as paths: one per color, as few as the colors allow. */
 const linesOf = (
   v: StudioValues,
   ctx: RenderContext,
   sets: Copy[][]
 ): Prim[] => {
   const sw = numOr(v.connectWeight, 1.5);
-  const byColour = new Map<string, string>();
+  const byColor = new Map<string, string>();
   for (const set of sets) {
-    for (const { colour, d } of connections(v, ctx, set)) {
-      byColour.set(colour, (byColour.get(colour) ?? "") + d);
+    for (const { color, d } of connections(v, ctx, set)) {
+      byColor.set(color, (byColor.get(color) ?? "") + d);
     }
   }
-  return [...byColour].map(([stroke, d]) => ({ d, stroke, sw, t: "path" }));
+  return [...byColor].map(([stroke, d]) => ({ d, stroke, sw, t: "path" }));
 };
 
 export const shapesOf = (v: StudioValues, ctx: RenderContext): Prim[] => {
@@ -477,11 +472,11 @@ export const shapesOf = (v: StudioValues, ctx: RenderContext): Prim[] => {
   // length (its upright), so turning swings it round the point like a fan.
   const offset = numOr(v.offset, 0) / 100;
 
-  const shapeAt = (c: Copy, x: number, y: number, colour: string): Prim => {
+  const shapeAt = (c: Copy, x: number, y: number, color: string): Prim => {
     const a = Math.cos(c.angle) * c.size;
     const b = Math.sin(c.angle) * c.size;
-    const paint = faded(colour, c.opacity);
-    // Filled and outlined: the outline in the last colour, as an ink line.
+    const paint = faded(color, c.opacity);
+    // Filled and outlined: the outline in the last color, as an ink line.
     const edge = style === "both" ? faded(ink, c.opacity) : paint;
     const mx = c.flip ? -sx : sx;
     return {
@@ -513,11 +508,11 @@ export const shapesOf = (v: StudioValues, ctx: RenderContext): Prim[] => {
           c,
           c.x + Math.cos(depthAngle) * d,
           c.y + Math.sin(depthAngle) * d,
-          mix(c.colour, "#000000", shade * (0.4 + (0.6 * layer) / layers))
+          mix(c.color, "#000000", shade * (0.4 + (0.6 * layer) / layers))
         )
       );
     }
-    return [...back, shapeAt(c, c.x, c.y, c.colour)];
+    return [...back, shapeAt(c, c.x, c.y, c.color)];
   };
 
   const sets = symmetric(v, ctx, copiesOf(v, ctx));
@@ -530,7 +525,7 @@ export const shapesOf = (v: StudioValues, ctx: RenderContext): Prim[] => {
 
 export const shapesTool: ImageTool = {
   blurb:
-    "One shape repeated along a spiral, ring, line, grid, loops or a rose. Turn, size, spacing, colour and fade each change along the copies by their own curve; give them depth, steps and a swing. Goes in as an SVG.",
+    "One shape repeated along a spiral, ring, line, grid, loops or a rose. Turn, size, spacing, color and fade each change along the copies by their own curve; give them depth, steps and a swing. Goes in as an SVG.",
   draw: (g, v, ctx) => drawPrims(g, shapesOf(v, ctx), ctx, ground(v)),
   id: "shapes",
   kind: "image",

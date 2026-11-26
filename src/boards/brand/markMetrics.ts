@@ -160,14 +160,14 @@ export const legibilityAt = (
 };
 
 /**
- * The ratio between two colours' relative luminance, as WCAG defines it.
+ * The ratio between two colors' relative luminance, as WCAG defines it.
  *
  * Included because contrast is the other thing on a proof sheet that is
  * arithmetic rather than taste, and because a brand palette's own pairs are
  * exactly what nobody checks: a mark that is legible on white and invisible on
- * the brand's second colour is a fault in the palette, not in the mark.
+ * the brand's second color is a fault in the palette, not in the mark.
  *
- * Returns 1 for a colour it cannot read, which reads as "no contrast" — the
+ * Returns 1 for a color it cannot read, which reads as "no contrast" — the
  * safe direction, since it fails rather than passing silently.
  */
 const CHANNEL_MAX = 255;

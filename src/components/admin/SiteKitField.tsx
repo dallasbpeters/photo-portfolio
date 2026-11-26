@@ -25,7 +25,7 @@ const ROLE_LABELS = {
 /**
  * The brand kit the public pages are drawn from: its faces and type scale,
  * its main and second buttons and its text field (config/siteType.ts,
- * config/siteComponents.ts). Its colours are offered as swatches below.
+ * config/siteComponents.ts). Its colors are offered as swatches below.
  */
 export function SiteKitField({
   labelClass,
@@ -76,8 +76,8 @@ export function SiteKitField({
       {kit ? (
         <div className="space-y-1 text-sm text-white/80">
           <p>
-            Fonts and type sizes come from {kit.name}. Its colours are the
-            swatches in each colour picker.
+            Fonts and type sizes come from {kit.name}. Its colors are the
+            swatches in each color picker.
           </p>
           {used.length > 0 ? (
             <ul className="space-y-1">
@@ -96,7 +96,7 @@ export function SiteKitField({
         </div>
       ) : (
         <p className="text-sm text-white/80">
-          The pages use the fonts and colours set here, and their own buttons.
+          The pages use the fonts and colors set here, and their own buttons.
         </p>
       )}
     </div>

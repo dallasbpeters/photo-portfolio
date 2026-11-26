@@ -33,8 +33,8 @@ describe("proposal accent", () => {
     expect(dark["--sheet-signature-filter"]).toBe("invert(1)");
   });
 
-  it("falls back when the setting is not a colour", () => {
-    const style = proposalAccentStyle("not-a-colour") as Record<string, string>;
+  it("falls back when the setting is not a color", () => {
+    const style = proposalAccentStyle("not-a-color") as Record<string, string>;
     expect(style["--sheet-accent"]).toBe("#7c7f01");
   });
 });

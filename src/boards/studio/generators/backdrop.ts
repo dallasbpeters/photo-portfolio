@@ -6,14 +6,14 @@ import type {
   StudioValues,
 } from "../types";
 import { type BackdropFrame, backdropLimit, paintBackdrop } from "./backdropGl";
-import { BACKDROP_COLOURS } from "./backdropShader";
-import { numberOr, oklabOf, rgbOf } from "./liquidColour";
+import { BACKDROP_COLORS } from "./backdropShader";
+import { numberOr, oklabOf, rgbOf } from "./liquidColor";
 import { luma } from "./mesh";
 
 /**
  * Background Studio: a gradient worked out on the GPU, after Pryzm's studio,
  * with passes laid over it in sections that each switch on: optics,
- * pixelate, dither, halftone, ASCII and grain. The colours are the brand's
+ * pixelate, dither, halftone, ASCII and grain. The colors are the brand's
  * unless picked.
  *
  * The file carries the picture as WebP inside the SVG, drawn no larger than
@@ -54,8 +54,8 @@ const TONES = [
 ] as const;
 
 const GROUNDS = [
-  ["dark", "Darkest colour"],
-  ["light", "Lightest colour"],
+  ["dark", "Darkest color"],
+  ["light", "Lightest color"],
   ["black", "Black"],
   ["white", "White"],
 ] as const;
@@ -97,8 +97,8 @@ const PARAMS: StudioParam[] = [
   {
     count: 5,
     key: "colors",
-    label: "Colours",
-    max: BACKDROP_COLOURS,
+    label: "Colors",
+    max: BACKDROP_COLORS,
     section: "gradient",
     type: "colors",
   },
@@ -252,15 +252,15 @@ const groundOf = (choice: string, palette: string[]): string => {
   return grounds[choice] ?? "#000000";
 };
 
-/** Everything the shader needs for these settings and colours. */
+/** Everything the shader needs for these settings and colors. */
 export const backdropFrame = (
   v: StudioValues,
   palette: string[]
 ): BackdropFrame => {
-  const colours = palette.slice(0, BACKDROP_COLOURS);
+  const colors = palette.slice(0, BACKDROP_COLORS);
   const random = rng(numberOr(v.seed, 1) || 1);
   const seed = [random(), random(), random(), random()] as const;
-  const points = colours.map(
+  const points = colors.map(
     () => [0.15 + random() * 0.7, 0.15 + random() * 0.7] as [number, number]
   );
   const halftone = flag(v, "halftone");
@@ -275,7 +275,7 @@ export const backdropFrame = (
     angle: (num(v, "angle") / 360) * TAU,
     ascii: { on: ascii, size: num(v, "asciiSize") },
     blur: num(v, "softness"),
-    colours: colours.map(oklabOf),
+    colors: colors.map(oklabOf),
     contrast: num(v, "contrast"),
     detail: num(v, "detail"),
     dither: {
@@ -305,7 +305,7 @@ export const backdropFrame = (
   };
 };
 
-/** Without WebGL: the colours as a plain linear gradient. */
+/** Without WebGL: the colors as a plain linear gradient. */
 const fallback = (g: CanvasRenderingContext2D, palette: string[]) => {
   const { height, width } = g.canvas;
   const fill = g.createLinearGradient(0, 0, width, height);
@@ -342,7 +342,7 @@ const look = (
 
 export const backdropTool: ImageTool = {
   blurb:
-    "Gradients from the GPU in the brand's colours, with optics, pixel looks and grain laid over them.",
+    "Gradients from the GPU in the brand's colors, with optics, pixel looks and grain laid over them.",
   draw: (g, v, ctx) => {
     const { height, width } = g.canvas;
     const picture = paintBackdrop(backdropFrame(v, ctx.palette), width, height);
@@ -455,26 +455,26 @@ export const backdropTool: ImageTool = {
   sections: [
     { id: "gradient", open: true, title: "Gradient" },
     {
-      blurb: "Softness blurs the colour; aberration splits red and blue apart.",
+      blurb: "Softness blurs the color; aberration splits red and blue apart.",
       id: "optics",
       title: "Optics",
     },
     {
-      blurb: "Big square cells of one colour each.",
+      blurb: "Big square cells of one color each.",
       enable: "pixelate",
       id: "pixelate",
       title: "Pixelate",
     },
     {
       blurb:
-        "Quantize the colour with an ordered, white noise or blue noise pattern.",
+        "Quantize the color with an ordered, white noise or blue noise pattern.",
       enable: "dither",
       id: "dither",
       title: "Dither",
     },
     {
       blurb:
-        "Print-style dot grids. Luma drives dot size, or use Uniform grid for fixed-size coloured dots.",
+        "Print-style dot grids. Luma drives dot size, or use Uniform grid for fixed-size colored dots.",
       enable: "halftone",
       id: "halftone",
       title: "Halftone",

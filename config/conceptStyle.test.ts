@@ -172,7 +172,7 @@ describe("kits and reviews", () => {
 });
 
 describe("review fixes", () => {
-  it("keeps a card's own icon size and colour when its style sets none", () => {
+  it("keeps a card's own icon size and color when its style sets none", () => {
     const card = cleanConcept({
       elements: [
         {
@@ -191,7 +191,7 @@ describe("review fixes", () => {
     expect(drawn).toMatchObject({ iconColor: "#00ff00", iconSize: 50 });
   });
 
-  it("lets a style hold an icon size and colour", () => {
+  it("lets a style hold an icon size and color", () => {
     const [style] = cleanConceptStyles([
       {
         id: "c",
@@ -338,7 +338,7 @@ describe("table cells that follow kit styles", () => {
     ).toMatchObject({ background: "#ecfdf3", radius: 999 });
   });
 
-  it("leaves a column set to Custom in its own colour", () => {
+  it("leaves a column set to Custom in its own color", () => {
     expect(
       styleElement(table(CUSTOM_CELL_STYLE), [pill]).table?.columns[0]?.look
     ).toBeUndefined();

@@ -7,7 +7,7 @@ import "./ai-elements.css";
  * AI Elements' Tool (elements.ai-sdk.dev), vendored: one tool call as a row
  * that says what it is and how it went, opening to show what was sent and
  * what came back. The state is words at the right, in tabular figures;
- * colour only for an error, the state worth noticing.
+ * color only for an error, the state worth noticing.
  */
 
 export type ToolPart = ToolUIPart | DynamicToolUIPart;

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { defaultsOf } from "../tools";
 import type { StudioValues } from "../types";
 import { liquidTool } from "./liquid";
-import { hexOfOklab, oklabOf } from "./liquidColour";
+import { hexOfOklab, oklabOf } from "./liquidColor";
 import { LIQUID_LOOKS, liquidLimit } from "./liquidGl";
 
 const PALETTE = ["#041045", "#1e3dff", "#8fd6e8", "#f6f4ef"];
@@ -44,7 +44,7 @@ describe("Liquid Gradients", () => {
     const [, a, b] = oklabOf("#808080");
     expect(Math.abs(a)).toBeLessThan(1e-4);
     expect(Math.abs(b)).toBeLessThan(1e-4);
-    // The short form and an alpha on the end read as the same colour.
+    // The short form and an alpha on the end read as the same color.
     expect(oklabOf("#fff")).toEqual(oklabOf("#ffffff80"));
     for (const hex of ["#041045", "#1e3dff", "#ff6b4a", "#808080"]) {
       expect(hexOfOklab(oklabOf(hex))).toBe(hex);
@@ -52,7 +52,7 @@ describe("Liquid Gradients", () => {
   });
 
   for (const look of LIQUID_LOOKS) {
-    it(`${look}: one colour in is that colour out, everywhere`, () => {
+    it(`${look}: one color in is that color out, everywhere`, () => {
       const data = pixels({ look }, ["#ff6b4a"]);
       for (let at = 0; at < data.length; at += 4) {
         expect(Math.abs((data[at] ?? 0) - 0xff)).toBeLessThanOrEqual(2);
@@ -86,7 +86,7 @@ describe("Liquid Gradients", () => {
     });
   }
 
-  it("uses every colour it is given, not just the middle of the ramp", () => {
+  it("uses every color it is given, not just the middle of the ramp", () => {
     const data = pixels({ look: "silk", seed: 42 });
     const near = (hex: string) => {
       const want = [1, 3, 5].map((i) =>
@@ -100,8 +100,8 @@ describe("Liquid Gradients", () => {
       }
       return false;
     };
-    for (const colour of PALETTE) {
-      expect(near(colour), colour).toBe(true);
+    for (const color of PALETTE) {
+      expect(near(color), color).toBe(true);
     }
   });
 
@@ -174,7 +174,7 @@ describe("Liquid Gradients", () => {
   });
 
   it("scale makes the features larger, not more of them", () => {
-    // Zoomed right in on silk, a small patch is nearly one colour; zoomed
+    // Zoomed right in on silk, a small patch is nearly one color; zoomed
     // out, the same patch runs through many.
     const spread = (scale: number) => {
       const data = pixels({ look: "silk", scale, seed: 3, soft: 100 });

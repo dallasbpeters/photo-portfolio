@@ -4,13 +4,13 @@ import { inkOn } from "./harmony";
 import { hueSpacing } from "./scheme";
 
 /**
- * The hue wheel: every colour sits on the ring at its hue, and is dragged
+ * The hue wheel: every color sits on the ring at its hue, and is dragged
  * round it to set that hue by hand. The anchor's handle turns the whole
- * palette (the others are made from it); any other handle moves that colour
+ * palette (the others are made from it); any other handle moves that color
  * alone and holds it there until it's double-clicked back.
  *
  * Hue 0 is at the top and hues run clockwise, as the ring's own gradient
- * does, so a handle always sits on its colour.
+ * does, so a handle always sits on its color.
  */
 
 const RING = Array.from(
@@ -19,7 +19,7 @@ const RING = Array.from(
 ).join(", ");
 
 export interface HueHandle {
-  /** Can't be dragged: a neutral, a locked colour, a step of a ramp. */
+  /** Can't be dragged: a neutral, a locked color, a step of a ramp. */
   fixed?: boolean;
   /** Its hue was set by hand. */
   held?: boolean;
@@ -99,7 +99,7 @@ export function HueMap({
         {handles.map((handle, i) => {
           const h = handle.hue ?? hueOf(handle.hex);
           const name =
-            handle.label || (handle.isAnchor ? "Anchor" : `Colour ${i + 1}`);
+            handle.label || (handle.isAnchor ? "Anchor" : `Color ${i + 1}`);
           return (
             <button
               aria-label={`${name} on the hue wheel`}

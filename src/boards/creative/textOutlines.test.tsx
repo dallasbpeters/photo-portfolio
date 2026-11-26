@@ -36,7 +36,7 @@ const layer = (over: Partial<BoardItem> = {}): BoardItem =>
     ...over,
   }) as BoardItem;
 
-it("turns a text layer into its letters, in place, in its colour", async () => {
+it("turns a text layer into its letters, in place, in its color", async () => {
   const face = new FontFace("Inter", `url(${interBold})`, { weight: "700" });
   document.fonts.add(await face.load());
   const bytes = await (await fetch(interBold)).arrayBuffer();

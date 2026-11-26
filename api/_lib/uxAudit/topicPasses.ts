@@ -17,7 +17,7 @@ import {
   tileContent,
 } from "./audit.js";
 import { COVERAGE_INSTRUCTIONS } from "./briefPrompt.js";
-import { colourBlindTiles } from "./colourBlind.js";
+import { colorBlindTiles } from "./colorBlind.js";
 import { tileEachScreen } from "./tiles.js";
 
 /**
@@ -26,8 +26,8 @@ import { tileEachScreen } from "./tiles.js";
  * separate requests beside the main audit, so the slowest stays inside one
  * function's time.
  *
- * The accessibility pass also sees the screens as people with colour-
- * blindness do (colourBlind.ts); colour, type and the developer rules also
+ * The accessibility pass also sees the screens as people with color-
+ * blindness do (colorBlind.ts); color, type and the developer rules also
  * read each screen's measured styles (config/pageStyles.ts), so the values
  * they name are the app's own.
  */
@@ -37,15 +37,15 @@ const COVERAGE_OUTPUT_TOKENS = 12_000;
 
 const FOCUS: Record<AuditTopicKey, string> = {
   accessibility:
-    "Accessibility, WCAG 2.2 AA: contrast of text and controls (name the colours and the ratio you estimate), focus visibility, target sizes, labels, and above all whether meaning is carried by colour alone. The re-coloured pictures after the screens show the top of key screens as people with protanopia, deuteranopia and tritanopia see them: say exactly what merges or disappears for each (status pills, links, charts, errors, selected states) and what to add (a label, icon, pattern or weight) so it survives.",
-  colour:
-    "Colour: the palette in use, how consistently each colour carries one meaning (action, status, selection, emphasis), contrast between text and its ground, accent spend, and where colour fights the content. Name the actual values from the measured styles when given.",
+    "Accessibility, WCAG 2.2 AA: contrast of text and controls (name the colors and the ratio you estimate), focus visibility, target sizes, labels, and above all whether meaning is carried by color alone. The re-colored pictures after the screens show the top of key screens as people with protanopia, deuteranopia and tritanopia see them: say exactly what merges or disappears for each (status pills, links, charts, errors, selected states) and what to add (a label, icon, pattern or weight) so it survives.",
+  color:
+    "Color: the palette in use, how consistently each color carries one meaning (action, status, selection, emphasis), contrast between text and its ground, accent spend, and where color fights the content. Name the actual values from the measured styles when given.",
   hierarchy:
     "Visual hierarchy and layout: what the eye reads first on each screen and whether that is what matters, grouping, alignment, spacing rhythm, density, and consistency of page structure across screens.",
   interactions:
     "Interactions and states: buttons, links, inputs, menus, pills and toggles — whether each looks like what it does, and whether hover, focus, active, selected, disabled, loading, empty and error states exist and are consistent. Where a state cannot be seen in a screenshot, say which screen and control should be checked.",
   rules:
-    'Rules a developer can apply: from the measured styles and the screens, write the design rules the app should follow, one point each with priority "rule" — the colour tokens and what each is for, what each pill colour means, corner radius per component size, border and divider style, type scale and weights, button styles (primary, secondary, quiet) and spacing steps. Give exact values (hex or rgb, px) taken from the measurements, and where the app uses several values for one job, name the one to keep and the ones to retire. Then add must-fix or recommended points for inconsistencies.',
+    'Rules a developer can apply: from the measured styles and the screens, write the design rules the app should follow, one point each with priority "rule" — the color tokens and what each is for, what each pill color means, corner radius per component size, border and divider style, type scale and weights, button styles (primary, secondary, quiet) and spacing steps. Give exact values (hex or rgb, px) taken from the measurements, and where the app uses several values for one job, name the one to keep and the ones to retire. Then add must-fix or recommended points for inconsistencies.',
   type: "Typography: typefaces, weights and sizes in use and whether they form a clear scale, line length and leading, readability at the sizes used, and consistency of headings, labels and body across screens. Name the measured values when given.",
   usability:
     "Usability and key flows: walk each flow the brief names, step by step across the screens that show it. Say where a person would hesitate, get lost or make a mistake, what is missing between steps, and what would make the flow faster or clearer. Name each flow the brief lists that no screen shows.",
@@ -94,7 +94,7 @@ const parseReply = (reply: string): unknown => {
 };
 
 const usesStyles = (topic: AuditTopicKey): boolean =>
-  topic === "colour" || topic === "type" || topic === "rules";
+  topic === "color" || topic === "type" || topic === "rules";
 
 /** The brief's coverage: each thing it asks for, and whether the screens show it. */
 export const runCoveragePass = async ({
@@ -147,7 +147,7 @@ export const runTopicPass = async ({
     : "No measured styles for these screens; judge values from the pictures and say they are estimates.";
   const content: Block[] = tileContent(all, title, extra, brief);
   if (topic === "accessibility") {
-    const vision = await colourBlindTiles(byScreen);
+    const vision = await colorBlindTiles(byScreen);
     // Before the closing instruction, which tileContent puts last.
     content.splice(
       content.length - 1,

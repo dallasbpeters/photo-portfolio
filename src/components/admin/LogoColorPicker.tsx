@@ -5,22 +5,22 @@ import { ColorWell } from "../../boards/ColorWell";
 import type { BrandKit } from "../../services/brandKitService";
 
 /**
- * The colours for a new logo board: picked swatches, or the kit's.
+ * The colors for a new logo board: picked swatches, or the kit's.
  *
- * Native colour inputs dressed as swatches, the same control the brand kit
- * editor uses, so picking a colour here feels like picking one there. With a
+ * Native color inputs dressed as swatches, the same control the brand kit
+ * editor uses, so picking a color here feels like picking one there. With a
  * kit chosen the swatches become read-only: the Brand node carries the kit's
  * palette exactly, and a second set picked here would only compete with it.
  */
 
-/** Enough to constrain a mark; a logo with more colours than this is rare. */
+/** Enough to constrain a mark; a logo with more colors than this is rare. */
 export const MAX_LOGO_COLORS = 5;
 
 /**
  * What a new swatch starts as: the next of these not already picked.
  *
  * Visible on the dialog's black, and different from each other, so adding two
- * swatches shows two colours to change rather than two identical dark squares.
+ * swatches shows two colors to change rather than two identical dark squares.
  */
 const STARTERS = ["#1f4d2b", "#f5efe0", "#c8553d", "#2b4c7e", "#e9b44c"];
 
@@ -59,7 +59,7 @@ export function LogoColorPicker({
         <p className="admin-note">
           {palette.length > 0
             ? `From ${kit.name}. Edit them in Brand kits.`
-            : `${kit.name} has no colours yet. Add them in Brand kits.`}
+            : `${kit.name} has no colors yet. Add them in Brand kits.`}
         </p>
       </div>
     );
@@ -72,17 +72,17 @@ export function LogoColorPicker({
     <div className="logo-colors">
       <ul className="logo-colors__list">
         {colors.map((color, index) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: a swatch has no identity but its place — two may share a colour
+          // biome-ignore lint/suspicious/noArrayIndexKey: a swatch has no identity but its place — two may share a color
           <li className="logo-colors__item" key={`color-${index}`}>
             <ColorWell
               alpha={false}
-              label={`Colour ${index + 1}`}
+              label={`Color ${index + 1}`}
               onChange={(next) => set(index, next)}
               value={color}
             />
             <span className="logo-colors__hex">{color}</span>
             <button
-              aria-label={`Remove colour ${index + 1}`}
+              aria-label={`Remove color ${index + 1}`}
               className="logo-colors__remove"
               onClick={() => onChange(colors.filter((_, i) => i !== index))}
               type="button"
@@ -94,7 +94,7 @@ export function LogoColorPicker({
         {colors.length < MAX_LOGO_COLORS ? (
           <li className="logo-colors__item">
             <button
-              aria-label="Add a colour"
+              aria-label="Add a color"
               className="logo-colors__swatch logo-colors__add"
               onClick={() => onChange([...colors, nextSwatch(colors)])}
               type="button"

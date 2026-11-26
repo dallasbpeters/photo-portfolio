@@ -2,11 +2,11 @@ import type { BoardItem } from "../../types";
 import { ColorWell } from "../ColorWell";
 import { ANCHORS, type Anchor, anchorOf, fitOf, tintOf } from "./imageAnchor";
 import { imageRadius } from "./imageRadius";
-import { SvgColoursButton } from "./SvgColoursButton";
+import { SvgColorsButton } from "./SvgColorsButton";
 
 /**
  * A picture layer's own settings in the bar: rounded corners, cover or
- * contain, one colour instead of its own (a mark recoloured), and where the picture sits when its box is a different shape (a
+ * contain, one color instead of its own (a mark recolored), and where the picture sits when its box is a different shape (a
  * 3×3 grid, top left to bottom right; see imageAnchor.ts).
  */
 
@@ -34,7 +34,7 @@ export function ImageControls({
     onPatch({ config: { ...(item.config ?? {}), ...next } });
   return (
     <>
-      <SvgColoursButton item={item} onPatch={onPatch} />
+      <SvgColorsButton item={item} onPatch={onPatch} />
       <label className="creative__field">
         <span>Corners</span>
         <input
@@ -70,11 +70,11 @@ export function ImageControls({
         </span>
       </span>
       <span className="creative__field">
-        <span>Colour</span>
+        <span>Color</span>
         <span className="creative-fit">
           <ColorWell
             bindPalette
-            label="Picture colour"
+            label="Picture color"
             onChange={(c) => set({ tint: c })}
             value={tintOf(item) ?? "#ffffff"}
           />
@@ -82,7 +82,7 @@ export function ImageControls({
             aria-pressed={tintOf(item) === null}
             className="creative-fit__option"
             onClick={() => set({ tint: null })}
-            title="The picture's own colours"
+            title="The picture's own colors"
             type="button"
           >
             Own

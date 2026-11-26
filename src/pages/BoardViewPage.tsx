@@ -536,7 +536,7 @@ export function BoardViewPage() {
         {visitorEdit.open && board && slug ? (
           <VisitorEditPanel
             board={slug}
-            colours={board.colorVars ?? []}
+            colors={board.colorVars ?? []}
             components={board.components ?? []}
             items={board.items ?? []}
             onClose={visitorEdit.close}

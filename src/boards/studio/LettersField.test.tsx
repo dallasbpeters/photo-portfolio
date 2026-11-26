@@ -3,13 +3,13 @@ import { createRoot } from "react-dom/client";
 import { expect, it } from "vitest";
 import { LettersField } from "./LettersField";
 
-/** A colour for each letter: one well per letter, one colour each. */
+/** A color for each letter: one well per letter, one color each. */
 function Harness({ out }: { out: { value: string } }) {
   const [value, setValue] = useState("");
   out.value = value;
   return (
     <LettersField
-      label="Letter colours"
+      label="Letter colors"
       onChange={setValue}
       text={"20\n27"}
       value={value}
@@ -20,8 +20,8 @@ function Harness({ out }: { out: { value: string } }) {
 const cells = (host: HTMLElement) =>
   host.querySelectorAll<HTMLElement>(".studio-letters__cell");
 
-/** Opens a letter's well and types a colour into the picker. */
-const colour = async (host: HTMLElement, i: number, hex: string) => {
+/** Opens a letter's well and types a color into the picker. */
+const color = async (host: HTMLElement, i: number, hex: string) => {
   await act(async () =>
     cells(host)
       [i]?.querySelector<HTMLButtonElement>(".color-well__swatch")
@@ -43,20 +43,20 @@ const colour = async (host: HTMLElement, i: number, hex: string) => {
   );
 };
 
-it("gives each letter its own single colour, and puts one back", async () => {
+it("gives each letter its own single color, and puts one back", async () => {
   const host = document.createElement("div");
   document.body.append(host);
   const out = { value: "" };
   const root = createRoot(host);
   await act(async () => root.render(<Harness out={out} />));
 
-  await colour(host, 1, "#ff0000"); // the "0"
-  await colour(host, 3, "#0000ff"); // the "7" (text index 4, after the break)
+  await color(host, 1, "#ff0000"); // the "0"
+  await color(host, 3, "#0000ff"); // the "7" (text index 4, after the break)
   expect(out.value).toBe(",#ff0000,,,#0000ff");
   expect(cells(host)[0]?.dataset.own).toBeUndefined();
   expect(cells(host)[1]?.dataset.own).toBe("");
 
-  // The cross puts a letter back to the type colours.
+  // The cross puts a letter back to the type colors.
   await act(async () =>
     cells(host)[1]
       ?.querySelector<HTMLButtonElement>(".studio-letters__clear")

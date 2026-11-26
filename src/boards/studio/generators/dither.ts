@@ -209,16 +209,9 @@ const eachCell = (v: StudioValues, ctx: RenderContext, emit: TileEmit) => {
         ? ((matrix[r % matrix.length]?.[c % matrix.length] ?? 0) + 0.5) /
           matrix.length ** 2
         : rand();
-      const colour = t > cut ? fadeCell(fade, c, r, ink) : null;
-      if (colour) {
-        emit(
-          "square",
-          c * g.cell + inset,
-          r * g.cell + inset,
-          s,
-          colour,
-          false
-        );
+      const color = t > cut ? fadeCell(fade, c, r, ink) : null;
+      if (color) {
+        emit("square", c * g.cell + inset, r * g.cell + inset, s, color, false);
       }
     }
   }
@@ -250,7 +243,7 @@ export const ditherTool: ImageTool = {
         contrast: 120,
         gap: 0,
         levels: 9,
-        lineColour: "#ffffff26",
+        lineColor: "#ffffff26",
         patches: "even",
         seed: 4,
         source: "fade",
@@ -265,7 +258,7 @@ export const ditherTool: ImageTool = {
         contrast: 120,
         gap: 0,
         levels: 9,
-        lineColour: "#ffffff26",
+        lineColor: "#ffffff26",
         patches: "even",
         source: "picture",
       },
@@ -275,7 +268,7 @@ export const ditherTool: ImageTool = {
       values: {
         bg: "#0c2a2e",
         ink: "#8fd6e8",
-        lineColour: "#8fd6e833",
+        lineColor: "#8fd6e833",
         seed: 5,
       },
     },
@@ -289,7 +282,7 @@ export const ditherTool: ImageTool = {
         gap: 30,
         ink: "#8fd6e8",
         levels: 7,
-        lineColour: "#8fd6e822",
+        lineColor: "#8fd6e822",
         patches: "even",
         source: "picture",
       },
@@ -405,7 +398,7 @@ export const ditherTool: ImageTool = {
       min: 0,
       type: "range",
     },
-    ...gridParams({ lineColour: "#ffffff30", lines: true, lineWidth: 1 }),
+    ...gridParams({ lineColor: "#ffffff30", lines: true, lineWidth: 1 }),
     ...FADE_PARAMS,
     { default: "#ffffff", key: "ink", label: "Cells", type: "color" },
     {
@@ -429,8 +422,8 @@ export const ditherTool: ImageTool = {
     const parts: string[] = groundPaint
       ? [`<rect width="${ctx.width}" height="${ctx.height}" ${groundPaint}/>`]
       : [];
-    const grid = eachCell(v, ctx, (_k, x, y, s, colour) => {
-      const fill = paintOf(colour);
+    const grid = eachCell(v, ctx, (_k, x, y, s, color) => {
+      const fill = paintOf(color);
       if (fill) {
         parts.push(
           `<rect x="${r2(x)}" y="${r2(y)}" width="${r2(s)}" height="${r2(s)}" ${fill}/>`

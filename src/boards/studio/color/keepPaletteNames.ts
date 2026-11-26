@@ -2,14 +2,14 @@ import type { PaletteEntry } from "../../../../config/brandKit.js";
 import { paletteIds } from "../../../../config/paletteBinding.js";
 
 /**
- * New colours saved into a kit's palette, the kit keeping its names.
+ * New colors saved into a kit's palette, the kit keeping its names.
  *
  * A palette's names and roles are what the kit's styles and components are
- * written against ("Primary" is the button colour), so a save changes the
- * colours and keeps those: each place keeps the name and role it had.
- * `loaded` (the entries the colours came from, maybe another kit's) only
- * names a place the kit had nothing in. Colours the kit had past the end of
- * the new ones stay too: different semantic roles can share a colour.
+ * written against ("Primary" is the button color), so a save changes the
+ * colors and keeps those: each place keeps the name and role it had.
+ * `loaded` (the entries the colors came from, maybe another kit's) only
+ * names a place the kit had nothing in. Colors the kit had past the end of
+ * the new ones stay too: different semantic roles can share a color.
  */
 export const keepPaletteNames = (
   target: PaletteEntry[],

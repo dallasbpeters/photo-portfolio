@@ -8,7 +8,7 @@ const palette = [
 ];
 
 describe("darkGroundFor", () => {
-  it("puts a clear component with light text on the kit's darkest colour", () => {
+  it("puts a clear component with light text on the kit's darkest color", () => {
     expect(
       darkGroundFor(
         { background: "#ffffff00", color: "var(--kit-xoaop8, #faf8f5)" },

@@ -98,8 +98,8 @@ export const drawCard = (
   ];
   ctx.font = `${Math.round(size * 0.017)}px ${MONO}`;
   ctx.textBaseline = "top";
-  rows.forEach(([text, colour], index) => {
-    ctx.fillStyle = colour;
+  rows.forEach(([text, color], index) => {
+    ctx.fillStyle = color;
     ctx.fillText(text, left + pad, ruleY + pad * 0.4 + index * size * 0.026);
   });
 
@@ -148,8 +148,8 @@ export const drawFavicon = (
 
   // The three dots, which is what makes it read as a window at a glance.
   const dots = ["#ff5f57", "#febc2e", "#28c840"];
-  dots.forEach((colour, index) => {
-    ctx.fillStyle = colour;
+  dots.forEach((color, index) => {
+    ctx.fillStyle = color;
     ctx.beginPath();
     ctx.arc(
       left + size * 0.035 + index * size * 0.028,
@@ -253,10 +253,10 @@ export const drawFavicon = (
  * The mark on three photographs it did not choose.
  *
  * Panels rather than one image, because the comparison *is* the tile: the same
- * mark at the same size against dark, light and colour, side by side, where a
+ * mark at the same size against dark, light and color, side by side, where a
  * weakness shows as a difference rather than as a feeling.
  *
- * The mark is drawn as it is, with no plate behind it and no recolouring. A
+ * The mark is drawn as it is, with no plate behind it and no recoloring. A
  * plate would be the answer to the question this tile asks, and answering it
  * here would mean the sheet never asks it.
  */

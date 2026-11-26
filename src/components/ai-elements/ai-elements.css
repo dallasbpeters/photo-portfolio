@@ -3,7 +3,7 @@
  *
  * A log, not a chat app: no bubbles, no avatars. What was asked is set in
  * full ink above a hairline, what the agent said in a quieter ink, and each
- * tool call is a row with its state at the right. Colour only for a failure.
+ * tool call is a row with its state at the right. Color only for a failure.
  */
 
 .ai-conversation {

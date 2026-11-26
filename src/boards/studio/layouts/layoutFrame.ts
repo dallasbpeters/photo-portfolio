@@ -15,7 +15,7 @@ import { faceOf, type Op, recording } from "./tape";
 /**
  * A layout made into a designed frame: the same drawing, run with the tape
  * on (tape.ts), its parts turned into the board's own layers. Words become
- * text layers in the face, size, colour and spacing they were drawn in, so
+ * text layers in the face, size, color and spacing they were drawn in, so
  * they can be edited in the frame; boxes, circles and stars become shapes;
  * the picture a picture layer; a decoration or gradient one SVG layer.
  */

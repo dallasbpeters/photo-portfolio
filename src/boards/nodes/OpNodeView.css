@@ -9,13 +9,13 @@
  * Three of the variables here once named nothing: `--radius-xs`,
  * `--color-text-muted` and `--letter-spacing-widest` have never existed in this
  * project. An unknown custom property makes the whole declaration invalid, so
- * the corners were square, the title had no tracking, and its colour fell back
+ * the corners were square, the title had no tracking, and its color fell back
  * to whatever it inherited — which on light paper was near-white type on
  * near-white ground. The real names are used below; `--muted-foreground` and
  * `--border` follow the board because [data-surface="board"] re-points them in
  * index.css.
  *
- * Everything is stated in board tokens, never in a fixed colour, because the
+ * Everything is stated in board tokens, never in a fixed color, because the
  * same node renders on paper in the editor and on black once the board is
  * published — see `.board-fixed`.
  */
@@ -35,7 +35,7 @@
  *
  * Behind the node and bleeding past its edge, so a running node is obvious from
  * far enough out that its text is not readable. The angle is animated by
- * `--gradient-angle`; the colours are the one place in the node that are not
+ * `--gradient-angle`; the colors are the one place in the node that are not
  * board tokens, because they are a light source rather than a surface.
  */
 .op-node-view__glow {
@@ -153,7 +153,7 @@
 /*
  * What the node is doing.
  *
- * A modifier per state rather than a colour passed in from TypeScript: the
+ * A modifier per state rather than a color passed in from TypeScript: the
  * states are a closed set the registry already knows, and a class per one keeps
  * the palette in the stylesheet where the rest of the palette is.
  */
@@ -161,7 +161,7 @@
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  /* The word it replaced is on the title attribute; this is only the colour. */
+  /* The word it replaced is on the title attribute; this is only the color. */
   color: color-mix(in oklch, var(--color-board-ink) 25%, transparent);
 }
 
@@ -241,7 +241,7 @@
  *
  * Three kinds, and they are genuinely different: a note about how the node is
  * wired, a warning about a result that arrived but is not what was wanted, and
- * an error from a run that failed. Set apart by colour alone — no icon strip, no
+ * an error from a run that failed. Set apart by color alone — no icon strip, no
  * tinted panel — because these sit among controls and must not out-shout them.
  */
 .op-node-view__notice {

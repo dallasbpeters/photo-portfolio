@@ -1,10 +1,10 @@
 import type { CSSProperties } from "react";
 
 /**
- * The selected colour as three dials: lightness, chroma and hue, each on a track
+ * The selected color as three dials: lightness, chroma and hue, each on a track
  * painted with what moving along it gives, the other two held where they
  * are. Kept as numbers, not read back from the hex, so a grey remembers its
- * hue and turning the chroma back up brings the same colour back.
+ * hue and turning the chroma back up brings the same color back.
  */
 
 export interface Lch {
@@ -61,7 +61,7 @@ export function SchemeDials({
   onChange,
   value,
 }: {
-  /** Whose dials these are: "Anchor", "Colour 3". */
+  /** Whose dials these are: "Anchor", "Color 3". */
   name: string;
   lightnessFromGroup?: boolean;
   onChange: (next: Lch) => void;

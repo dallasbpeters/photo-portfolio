@@ -43,10 +43,10 @@ import "./Components.css";
  *
  * - nothing special selected: the brand's components (click to place one)
  *   and Make component from the selection;
- * - an instance selected: its properties (an input for text, a colour
- *   picker for colours), and Edit component, Reset, Detach;
+ * - an instance selected: its properties (an input for text, a color
+ *   picker for colors), and Edit component, Reset, Detach;
  * - a component open for editing: Done and Cancel, its properties, and for
- *   the selected layer, which of its text or colours to expose.
+ *   the selected layer, which of its text or colors to expose.
  *
  * Kept in the rail rather than over the artboard so selecting never changes
  * the artboard's height (a bar coming and going made it jump).
@@ -258,7 +258,7 @@ function EditingSection({
       {editing.props.length === 0 ? (
         <p className="creative__hint">
           Select a layer of the component to let each copy change its text or
-          colours.
+          colors.
         </p>
       ) : (
         <ul className="components__list">
@@ -341,7 +341,7 @@ function EditingSection({
 }
 
 /**
- * Every layer's text and colours that aren't properties yet, each one click
+ * Every layer's text and colors that aren't properties yet, each one click
  * from becoming one. Open while the component has none, so the first thing
  * an instance shows is what can be made settable.
  */
@@ -353,7 +353,7 @@ function AddProperty({
   component: BrandComponent;
 }) {
   // Each field not set by a property yet, with the layers like it folded in:
-  // six tiles the same colour are one choice, not six.
+  // six tiles the same color are one choice, not six.
   const seen = new Set<string>();
   const options = component.layers.flatMap((layer) =>
     (FIELDS_OF[layer.kind] ?? [])
@@ -419,7 +419,7 @@ function AddProperty({
   );
 }
 
-/** What a property sets: words, a picture or a colour. */
+/** What a property sets: words, a picture or a color. */
 function PropIcon({ type }: { type: ComponentProp["type"] }) {
   if (type === "text") {
     return <Type size={13} />;
@@ -429,7 +429,7 @@ function PropIcon({ type }: { type: ComponentProp["type"] }) {
 
 /**
  * Sharing an existing property instead of making a new one: the mark's
- * colour set by the same Colour as the label.
+ * color set by the same Color as the label.
  */
 function JoinSelect({
   onJoin,

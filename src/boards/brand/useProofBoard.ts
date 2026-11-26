@@ -26,7 +26,7 @@ import { drawProofSheet, proofBoardTitle, proofItems } from "./buildProofBoard";
  * `width="100%" height="100%"` — which is what a designer's export tool
  * produces — has no intrinsic size at all. The element reports zero, every
  * canvas built from `mark.width x mark.height` comes out empty, and each tile
- * that recolours the mark draws nothing. That is one bug wearing five masks:
+ * that recolors the mark draws nothing. That is one bug wearing five masks:
  * the app icon, the knockout, the relief, the cap and the lanyard all went
  * through the same missing number.
  *

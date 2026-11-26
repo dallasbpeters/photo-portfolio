@@ -5,7 +5,7 @@ import { paintOf } from "./mosaicSvg";
 /**
  * Simple shapes, drawn two ways: as an SVG (the file that goes on the board)
  * and straight onto the preview canvas, so a tool builds its picture once.
- * Colours may carry alpha (#rrggbbaa).
+ * Colors may carry alpha (#rrggbbaa).
  */
 export type Prim =
   | { fill: string; r: number; t: "circle"; x: number; y: number }
@@ -27,19 +27,19 @@ export type Prim =
       t: "path";
     };
 
-const strokeOf = (colour: string | null | undefined, width = 1) => {
-  if (!colour) {
+const strokeOf = (color: string | null | undefined, width = 1) => {
+  if (!color) {
     return "";
   }
-  const paint = paintOf(colour);
+  const paint = paintOf(color);
   if (!paint) {
     return "";
   }
   return ` ${paint.replace("fill=", "stroke=").replace("fill-opacity=", "stroke-opacity=")} stroke-width="${r2(width)}" stroke-linejoin="round" stroke-linecap="round"`;
 };
 
-const fillOf = (colour: string | null | undefined) =>
-  colour ? (paintOf(colour) ?? 'fill="none"') : 'fill="none"';
+const fillOf = (color: string | null | undefined) =>
+  color ? (paintOf(color) ?? 'fill="none"') : 'fill="none"';
 
 const primSvg = (p: Prim, index: number): string => {
   if (p.t === "circle") {
@@ -62,7 +62,7 @@ const primSvg = (p: Prim, index: number): string => {
   return `${def}<path${clip} d="${p.d}"${m} ${fillOf(p.fill)}${strokeOf(p.stroke, p.sw)}/>`;
 };
 
-/** The shapes as an SVG document, over a ground colour if there is one. */
+/** The shapes as an SVG document, over a ground color if there is one. */
 export const primsDoc = (
   prims: Prim[],
   ctx: RenderContext,

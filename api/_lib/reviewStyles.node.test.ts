@@ -117,7 +117,7 @@ it("resolves each live page's brand without applying another page's kit", async 
   expect(loadKit).toHaveBeenCalledTimes(2);
 });
 
-it("refreshes a published colour binding while preserving a literal of the same old colour", async () => {
+it("refreshes a published color binding while preserving a literal of the same old color", async () => {
   loadKit.mockResolvedValueOnce({
     resolvedDoc: {
       ...EMPTY_KIT,

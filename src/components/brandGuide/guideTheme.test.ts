@@ -45,7 +45,7 @@ describe("brand guide theme", () => {
     });
   });
 
-  it("keeps empty and single-colour kits readable", () => {
+  it("keeps empty and single-color kits readable", () => {
     for (const palette of [[], [entry("neutral", "#cccccc")]]) {
       const theme = guideTheme(palette) as Record<string, string>;
       expect(
@@ -58,7 +58,7 @@ describe("brand guide theme", () => {
     expect(readableOn("#182437", ["#eee5cc"])).toBe("#eee5cc");
   });
 
-  it("applies kit colours to the actual document and buttons and updates with the kit", () => {
+  it("applies kit colors to the actual document and buttons and updates with the kit", () => {
     const root = document.createElement("div");
     root.className = "doc-shell guide";
     const button = document.createElement("button");

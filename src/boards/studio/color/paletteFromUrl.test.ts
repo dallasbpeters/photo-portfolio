@@ -3,7 +3,7 @@ import { paletteFromUrl } from "./harmony";
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
-const twoColourPicture = (): string => {
+const twoColorPicture = (): string => {
   const canvas = document.createElement("canvas");
   canvas.width = 40;
   canvas.height = 20;
@@ -16,8 +16,8 @@ const twoColourPicture = (): string => {
 };
 
 describe("paletteFromUrl", () => {
-  it("reads a picture's main colours as hex", async () => {
-    const found = await paletteFromUrl(twoColourPicture(), 2);
+  it("reads a picture's main colors as hex", async () => {
+    const found = await paletteFromUrl(twoColorPicture(), 2);
     expect(found.length).toBeGreaterThan(0);
     for (const hex of found) {
       expect(hex).toMatch(HEX);

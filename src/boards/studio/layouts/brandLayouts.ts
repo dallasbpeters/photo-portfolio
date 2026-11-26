@@ -8,24 +8,23 @@ import {
   cardFront,
   LETTERHEAD,
   letterhead,
-  PRINT_PARAMS,
-  PRINT_SECTIONS,
 } from "./printLayouts";
+import { PRINT_PARAMS, PRINT_SECTIONS } from "./printParams";
 import { raw } from "./tape";
 
 /**
  * Brand Layouts: the sheets a brand is handed over on (a brand board, a
  * business card, a letterhead, a logo lockup), set from the brand kit's
- * colours and type. The picture setting is the logo.
+ * colors and type. The picture setting is the logo.
  */
 
 const MAX_SWATCHES = 6;
 /** Contrast with the ground under which a swatch needs an edge to show. */
 const EDGE_BELOW = 1.3;
 
-/** Whichever of the ground and the ink reads better on a colour. */
-const labelOn = (k: LayoutKit, colour: string) =>
-  contrast(k.c.ink, colour) >= contrast(k.c.ground, colour)
+/** Whichever of the ground and the ink reads better on a color. */
+const labelOn = (k: LayoutKit, color: string) =>
+  contrast(k.c.ink, color) >= contrast(k.c.ground, color)
     ? k.c.ink
     : k.c.ground;
 
@@ -33,17 +32,17 @@ const swatches = (
   k: LayoutKit,
   box: { h: number; w: number; x: number; y: number }
 ) => {
-  const colours = [...new Set(k.palette)].slice(0, MAX_SWATCHES);
-  if (!colours.length) {
+  const colors = [...new Set(k.palette)].slice(0, MAX_SWATCHES);
+  if (!colors.length) {
     return "";
   }
   const gap = k.u * 1.4;
-  const w = (box.w - gap * (colours.length - 1)) / colours.length;
-  return colours
-    .map((colour, i) => {
+  const w = (box.w - gap * (colors.length - 1)) / colors.length;
+  return colors
+    .map((color, i) => {
       const x = box.x + i * (w + gap);
-      const label = setText(k.body, colour.toUpperCase(), {
-        fill: labelOn(k, colour),
+      const label = setText(k.body, color.toUpperCase(), {
+        fill: labelOn(k, color),
         maxLines: 1,
         size: k.u * 2.4,
         track: 0.04,
@@ -51,21 +50,21 @@ const swatches = (
         x: x + k.u * 1.5,
         y: box.y + box.h - k.u * 4.4,
       });
-      // A swatch the colour of the ground would vanish into it: edge it.
+      // A swatch the color of the ground would vanish into it: edge it.
       const edge =
-        contrast(colour, k.c.ground) < EDGE_BELOW
+        contrast(color, k.c.ground) < EDGE_BELOW
           ? raw(
               `<rect x="${x}" y="${box.y}" width="${w}" height="${box.h}" fill="none" stroke="${k.c.muted}" stroke-width="${Math.max(1, k.u * 0.2)}"/>`
             )
           : "";
-      return rect(x, box.y, w, box.h, colour) + edge + label.svg;
+      return rect(x, box.y, w, box.h, color) + edge + label.svg;
     })
     .join("");
 };
 
 const fontName = (v: StudioValues, key: string) => String(v[key] || "DM Sans");
 
-/** A banner-shaped board: the name on the left, the colours across the right. */
+/** A banner-shaped board: the name on the left, the colors across the right. */
 const wideBoard = (k: LayoutKit) => {
   const { c, m, u, W, H, v } = k;
   const half = W * 0.42;
@@ -224,11 +223,13 @@ export const BRAND_LAYOUTS: Layout[] = [
     },
   },
   {
+    // The brand's person, never a sample name: a kit without one leaves the
+    // line empty to type in.
     brand: (b) => ({
       body: b.tagline,
       handle: b.site,
-      headline: null,
-      kicker: null,
+      headline: b.contact?.name ?? "",
+      kicker: b.contact?.title ?? "",
     }),
     draw: (k) => cardFront(k),
     id: CARD_FRONT,
@@ -241,7 +242,11 @@ export const BRAND_LAYOUTS: Layout[] = [
     },
   },
   {
-    brand: (b) => ({ body: b.tagline, handle: b.site, headline: b.name }),
+    brand: (b) => ({
+      body: b.tagline,
+      handle: b.site,
+      headline: b.contact?.company ?? b.name,
+    }),
     draw: (k) => cardBack(k),
     id: CARD_BACK,
     label: "Business card, back",
@@ -252,7 +257,11 @@ export const BRAND_LAYOUTS: Layout[] = [
     },
   },
   {
-    brand: (b) => ({ handle: b.site, headline: b.name, kicker: null }),
+    brand: (b) => ({
+      handle: b.site,
+      headline: b.contact?.company ?? b.name,
+      kicker: null,
+    }),
     draw: (k) => letterhead(k),
     id: LETTERHEAD,
     label: "Letterhead",
@@ -278,7 +287,7 @@ export const BRAND_LAYOUTS: Layout[] = [
 
 export const brandLayoutsTool = layoutsTool({
   blurb:
-    "Brand sheets from the kit's colours and type: a brand board, a business card front and back (3.5 × 2 in), a letterhead (Letter or A4), a logo lockup. The photo setting is the logo.",
+    "Brand sheets from the kit's colors and type: a brand board, a business card front and back (3.5 × 2 in), a letterhead (Letter or A4), a logo lockup. The photo setting is the logo.",
   extraParams: PRINT_PARAMS,
   id: "brand-layouts",
   layouts: BRAND_LAYOUTS,

@@ -1,6 +1,6 @@
 /**
- * A brand's shadows: one shadow colour and the named shadows drawn in it,
- * the way an elevation scale is written in CSS. The colour is stored as an
+ * A brand's shadows: one shadow color and the named shadows drawn in it,
+ * the way an elevation scale is written in CSS. The color is stored as an
  * OKLCH triple ("25.83% 0.0045 131.41") so each layer can set its own alpha:
  * `oklch(var(--shadow-color) / 0.2)`.
  *

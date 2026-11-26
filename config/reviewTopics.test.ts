@@ -10,7 +10,7 @@ describe("a deep audit's topic passes", () => {
       {
         points: [
           {
-            detail: "Pills use colour alone",
+            detail: "Pills use color alone",
             priority: "must-fix",
             screens: ["Shortlist"],
             title: "Status pills",
@@ -20,13 +20,13 @@ describe("a deep audit's topic passes", () => {
         ],
         summary: "Mostly fine.",
       },
-      "Colour"
+      "Color"
     );
     expect(topic?.points.map((p) => p.priority)).toEqual([
       "must-fix",
       "recommended",
     ]);
-    expect(cleanAuditTopic({ points: [] }, "Colour")).toBeNull();
+    expect(cleanAuditTopic({ points: [] }, "Color")).toBeNull();
   });
 
   it("become sections of the review, marked so a redo replaces them", () => {
@@ -39,24 +39,24 @@ describe("a deep audit's topic passes", () => {
               detail: "Use #0f766e for actions only.",
               priority: "rule" as const,
               screens: [],
-              title: "Action colour",
+              title: "Action color",
             },
             {
               detail: "Add a label.",
               priority: "must-fix" as const,
               screens: ["Search"],
-              title: "Colour-only status",
+              title: "Color-only status",
             },
           ],
           summary: "Two jobs share one teal.",
-          title: "Colour",
+          title: "Color",
         },
       ],
     };
     const merged = mergeAudit(DEFAULT_REVIEW_DOC, audit);
-    const colour = merged.sections.find((s) => s.title === "Colour");
-    expect(colour?.fromAudit).toBe(true);
-    const body = JSON.stringify(colour?.body);
+    const color = merged.sections.find((s) => s.title === "Color");
+    expect(color?.fromAudit).toBe(true);
+    const body = JSON.stringify(color?.body);
     expect(body).toContain("Must fix");
     expect(body).toContain("Seen on: Search.");
     expect(body.indexOf("Must fix")).toBeLessThan(body.indexOf("Rules"));

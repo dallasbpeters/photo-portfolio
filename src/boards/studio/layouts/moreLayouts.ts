@@ -5,7 +5,7 @@ import { hiring, magazine, qa, soon, thisThat, ticket } from "./moreLayouts2";
 
 /**
  * More post layouts: big type, a number, a list, an offer, a logo card, a
- * framed or round photo, a colour band, this-or-that, a question, coming
+ * framed or round photo, a color band, this-or-that, a question, coming
  * soon, a job post, a magazine cover and a ticket. Same words and settings
  * as the first set (socialLayouts.ts), so switching keeps what was typed.
  */
@@ -349,7 +349,7 @@ export const MORE_LAYOUTS: Layout[] = [
     brand: (b) => ({ cta: b.cta, headline: b.headline }),
     draw: band,
     id: "band",
-    label: "Colour band",
+    label: "Color band",
     words: {
       cta: "Learn more",
       headline: "Something new is here",

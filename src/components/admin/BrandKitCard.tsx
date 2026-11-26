@@ -19,7 +19,7 @@ function kitMeta(kit: BrandKit): string {
   const version =
     kit.version === null
       ? "No version yet"
-      : `v${kit.version} · ${kit.resolvedDoc.palette.length} colours`;
+      : `v${kit.version} · ${kit.resolvedDoc.palette.length} colors`;
   const inherits =
     kit.inherited.length > 0 ? ` · inherits ${kit.inherited.length}` : "";
   return `${version}${inherits}`;

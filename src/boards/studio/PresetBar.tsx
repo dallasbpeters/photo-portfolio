@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/select";
 import { useConfirm } from "../../components/admin/ConfirmProvider";
 import { lookOf, presetsApi, usePresets } from "./presets";
-import type { StudioValues } from "./types";
+import { type StudioValues, withColorKeys } from "./types";
 
 /**
  * Saved settings for the open tool: pick one to load it, save the current
@@ -108,7 +108,7 @@ export function PresetBar({
             const p = presets.find((x) => x.id === picked);
             if (p) {
               // Settings that belong to this picture (its painted tiles) stay.
-              onLoad({ ...values, ...lookOf(p.values) });
+              onLoad({ ...values, ...lookOf(withColorKeys(p.values)) });
             }
           }}
           value={current?.id ?? null}

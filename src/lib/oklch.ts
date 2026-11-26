@@ -1,9 +1,9 @@
 /**
- * OKLCH ⇄ sRGB hex, for the colour pickers.
+ * OKLCH ⇄ sRGB hex, for the color pickers.
  *
  * Pickers work in OKLCH (lightness, chroma, hue), where equal steps look like
- * equal changes, and hand back hex so every stored colour stays a plain value
- * every renderer, export and validator already understands. A colour outside
+ * equal changes, and hand back hex so every stored color stays a plain value
+ * every renderer, export and validator already understands. A color outside
  * sRGB is brought in by lowering chroma at the same lightness and hue, which
  * is how CSS Color 4 gamut-maps.
  *
@@ -64,7 +64,7 @@ export const hexToOklch = (hex: string): Oklch | null => {
   return { a: rgb[3], c: c < 1e-4 ? 0 : c, h: c < 1e-4 ? 0 : h, l: L };
 };
 
-/** Linear sRGB for an OKLCH colour; may fall outside 0–1. */
+/** Linear sRGB for an OKLCH color; may fall outside 0–1. */
 const oklchToLinear = ({ c, h, l }: Oklch): [number, number, number] => {
   const rad = (h * Math.PI) / 180;
   const A = c * Math.cos(rad);
@@ -85,7 +85,7 @@ const inGamut = (rgb: number[]) => rgb.every((v) => v >= -EPS && v <= 1 + EPS);
 export const isInSrgb = (color: Oklch): boolean =>
   inGamut(oklchToLinear(color));
 
-/** The colour with chroma lowered just enough to fit sRGB. */
+/** The color with chroma lowered just enough to fit sRGB. */
 export const toSrgbGamut = (color: Oklch): Oklch => {
   if (isInSrgb(color)) {
     return color;

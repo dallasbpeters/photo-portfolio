@@ -10,7 +10,7 @@ export type TileEmit = (
   x: number,
   y: number,
   s: number,
-  colour: string,
+  color: string,
   flip: boolean
 ) => void;
 
@@ -23,19 +23,19 @@ interface Paint {
   r: number;
 }
 const paintCache = new Map<string, Paint>();
-const paintOfColour = (colour: string): Paint => {
-  let c = paintCache.get(colour);
+const paintOfColor = (color: string): Paint => {
+  let c = paintCache.get(color);
   if (!c) {
-    const n = (i: number) => Number.parseInt(colour.slice(i, i + 2), 16) || 0;
-    const [r, g, b] = colour.length >= 7 ? [n(1), n(3), n(5)] : [0, 0, 0];
-    const a = colour.length === 9 ? n(7) / 255 : 1;
+    const n = (i: number) => Number.parseInt(color.slice(i, i + 2), 16) || 0;
+    const [r, g, b] = color.length >= 7 ? [n(1), n(3), n(5)] : [0, 0, 0];
+    const a = color.length === 9 ? n(7) / 255 : 1;
     // Little-endian, as every browser lays ImageData out: R first.
     const packed = 255 * 2 ** 24 + b * 2 ** 16 + g * 2 ** 8 + r;
     c = { a, b, g, packed, r };
     if (paintCache.size > 65_536) {
       paintCache.clear();
     }
-    paintCache.set(colour, c);
+    paintCache.set(color, c);
   }
   return c;
 };
@@ -178,7 +178,7 @@ const buffersFor = (n: number) => {
 /**
  * The preview: every tile written straight into the canvas's pixels at the
  * size it's shown, then put on screen in one go. Tens of thousands of canvas
- * calls, each parsing a colour, cost more than the tiles themselves.
+ * calls, each parsing a color, cost more than the tiles themselves.
  *
  * Tiles never overlap, so each pixel's share of every tile touching it is
  * simply added up, then laid over the background once. Blending the tiles
@@ -188,7 +188,7 @@ const buffersFor = (n: number) => {
 export const drawPixels = (
   g: CanvasRenderingContext2D,
   ctx: RenderContext,
-  /** The background colour, or null for none. */
+  /** The background color, or null for none. */
   ground: string | null,
   each: (emit: TileEmit) => void
 ) => {
@@ -244,8 +244,8 @@ export const drawPixels = (
   // Every tile is the same size, so only its offset into its first pixel
   // (in quarters) and its flip change: sixteen-odd coverages per redraw.
   const local = new Map<number, { cover: Float32Array; w: number }>();
-  each((kind, x, y, s, colour, flip) => {
-    const p = paintOfColour(colour);
+  each((kind, x, y, s, color, flip) => {
+    const p = paintOfColor(color);
     if (p.a <= 0.002) {
       return;
     }
@@ -270,7 +270,7 @@ export const drawPixels = (
     }
     add(x0, y0, hit.cover, hit.w, p);
   });
-  const back = ground ? paintOfColour(ground) : null;
+  const back = ground ? paintOfColor(ground) : null;
   for (let at = 0; at < n; at += 1) {
     if (full[at]) {
       continue;

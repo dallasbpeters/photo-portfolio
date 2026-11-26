@@ -11,8 +11,8 @@ import {
  *
  * A kit can name another kit as where its components come from
  * (`componentsFrom`). While it has no styles of its own, it uses that kit's,
- * drawn in its own colours and type: each colour the source's palette names
- * becomes the colour in the same role here (else the same place), and each
+ * drawn in its own colors and type: each color the source's palette names
+ * becomes the color in the same role here (else the same place), and each
  * brand typeface the same. A change to the source's styles shows here next
  * time the kits are read. "Make them this brand's" copies them in, and the
  * link stops mattering.
@@ -33,7 +33,7 @@ const counterpart = <T extends { role: string }>(
   return byRole ?? to[index];
 };
 
-const colourMap = (from: PaletteEntry[], to: PaletteEntry[]) => {
+const colorMap = (from: PaletteEntry[], to: PaletteEntry[]) => {
   const map = new Map<string, string>();
   const sourceIds = paletteIds(from);
   const targetIds = paletteIds(to);
@@ -65,23 +65,23 @@ const faceMap = (from: TypefaceEntry[], to: TypefaceEntry[]) => {
   return map;
 };
 
-/** Every colour and brand face in a value, carried across. */
+/** Every color and brand face in a value, carried across. */
 const carry = (
   value: unknown,
-  colours: Map<string, string>,
+  colors: Map<string, string>,
   faces: Map<string, string>
 ): unknown => {
   if (typeof value === "string") {
     const binding = parsePaletteToken(value);
     if (binding) {
-      return colours.get(binding[1]) ?? value;
+      return colors.get(binding[1]) ?? value;
     }
     const hex = HEX.exec(value);
-    const to = hex ? colours.get(`#${hex[1]?.toLowerCase()}`) : undefined;
+    const to = hex ? colors.get(`#${hex[1]?.toLowerCase()}`) : undefined;
     return to ? `${to}${hex?.[2] ?? ""}` : value;
   }
   if (Array.isArray(value)) {
-    return value.map((v) => carry(v, colours, faces));
+    return value.map((v) => carry(v, colors, faces));
   }
   if (!value || typeof value !== "object") {
     return value;
@@ -91,7 +91,7 @@ const carry = (
     out[key] =
       key === "fontRef" && typeof v === "string"
         ? (faces.get(v) ?? v)
-        : carry(v, colours, faces);
+        : carry(v, colors, faces);
   }
   return out;
 };
@@ -102,11 +102,11 @@ export const carryStyles = (
   from: BrandKitDoc,
   to: BrandKitDoc
 ): ConceptStyle[] => {
-  const colours = colourMap(from.palette, to.palette);
+  const colors = colorMap(from.palette, to.palette);
   const faces = faceMap(from.typefaces, to.typefaces);
   return styles.map((style) => ({
     ...style,
-    look: carry(style.look, colours, faces) as ConceptStyle["look"],
+    look: carry(style.look, colors, faces) as ConceptStyle["look"],
   }));
 };
 
@@ -128,7 +128,7 @@ export const withLinkedComponents = (
 
 /**
  * A resolved kit with the linked kit's palette in, when it follows one and
- * has no colours of its own; else as it was. A change to the source's colours
+ * has no colors of its own; else as it was. A change to the source's colors
  * shows here next time the kits are read; "Make them this brand's" copies them
  * in. Applied before the component link, so linked styles carry into these.
  */

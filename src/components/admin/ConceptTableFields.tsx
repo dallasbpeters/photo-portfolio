@@ -184,7 +184,7 @@ function CellInput({
 /**
  * A tinted column's look: a kit Badge or Button style its cells follow
  * (tags and chips take badges, buttons take buttons), or, while it follows
- * none, its own colour and a button column's solid or outline.
+ * none, its own color and a button column's solid or outline.
  */
 function ColumnLook({
   brandDoc,
@@ -289,7 +289,7 @@ function ColumnLook({
 }
 
 /**
- * A table's columns (name, type, colour) and its rows, cell by cell. Every
+ * A table's columns (name, type, color) and its rows, cell by cell. Every
  * edit goes through the pure functions in conceptTable.ts.
  */
 export function ConceptTableFields({

@@ -3,7 +3,7 @@
  *
  * Three tiers, and the boundary between them is the whole strategy:
  *
- * 1. **Tokens** — the `@theme` block in index.css. Colours, spacing, type
+ * 1. **Tokens** — the `@theme` block in index.css. Colors, spacing, type
  *    scale, radii. The only place a raw value is invented.
  * 2. **Primitives** — this file. Named for what a thing *is*, composed by
  *    blocks, never edited to suit one caller.
@@ -15,7 +15,7 @@
  * rule that stops a shared stylesheet becoming a second utility framework with
  * worse names — which is the failure mode of exactly this refactor.
  *
- * Everything here is stated in tokens, never in a literal colour. The public
+ * Everything here is stated in tokens, never in a literal color. The public
  * sites are themed per site from the database — background, foreground and
  * accent are all editable — and the pages presently hard-code `text-white/90`
  * and `border-white/10`, which is correct only because every site happens to
@@ -217,7 +217,7 @@
  *
  * Width and style as longhands, never the `border-block-start` shorthand — the
  * shorthand resets `border-color` to `currentcolor`, so a block that sets it
- * alongside `.hairline` silently throws the hairline's colour away and draws the
+ * alongside `.hairline` silently throws the hairline's color away and draws the
  * rule in whatever the text happens to be. That is exactly what the first
  * converted page did.
  */

@@ -84,7 +84,7 @@ export const psdToPng = async (file: File): Promise<File> => {
     });
   } catch (cause) {
     // The reason is kept rather than swallowed: "could not be read" covers a
-    // corrupt file, an unsupported colour mode and a truncated download, and
+    // corrupt file, an unsupported color mode and a truncated download, and
     // only the original says which.
     throw new Error("That Photoshop file could not be read", { cause });
   }

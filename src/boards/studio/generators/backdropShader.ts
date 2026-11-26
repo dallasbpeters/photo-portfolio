@@ -8,7 +8,7 @@
  * dot is the same share of the frame at 300 pixels and at 3000.
  */
 
-export const BACKDROP_COLOURS = 8;
+export const BACKDROP_COLORS = 8;
 
 export const VERTEX_SOURCE =
   "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
@@ -82,7 +82,7 @@ vec3 ramp(float t){
 
 float shaped(float t){ return clamp((t - .5) * uContrast + .5, 0., 1.); }
 
-// The colour, in OKLab, at a point of the piece (centred, short side 1).
+// The color, in OKLab, at a point of the piece (centred, short side 1).
 vec3 field(vec2 p){
   vec2 q = turn(p, uAngle) * uScale;
   vec2 s = (uSeed.xy - .5) * 20.;
@@ -93,11 +93,11 @@ vec3 field(vec2 p){
   q = turn(q, uFlow * 3. * exp(-length(q) * 1.5) + uFlow * ph * .25);
   if (uShape < .5) return ramp(shaped(.5 + q.x));
   if (uShape < 1.5) return ramp(shaped(length(q) * 1.4));
-  // Conic, mirrored: round from the first colour to the last and back, so
+  // Conic, mirrored: round from the first color to the last and back, so
   // there is no seam where the turn ends.
   if (uShape < 2.5) return ramp(shaped(abs(fract(atan(q.y, q.x) / TAU + uSeed.z) * 2. - 1.)));
   if (uShape < 3.5) {
-    // Mesh: each colour pulled from a point of its own, blended by nearness.
+    // Mesh: each color pulled from a point of its own, blended by nearness.
     vec3 sum = vec3(0.); float w = 0.;
     for (int k = 0; k < 8; k++) {
       if (float(k) >= uCount) break;
@@ -129,7 +129,7 @@ vec2 toPiece(vec2 px){ return (px - .5 * uRes) / min(uRes.x, uRes.y); }
 
 // Optics: softness as a blur round the point, aberration as the red and blue
 // read a little out from it, away from the middle.
-vec3 colourAt(vec2 px){
+vec3 colorAt(vec2 px){
   vec2 p = toPiece(px);
   vec3 c = toSrgb(field(p));
   if (uBlur > 0.) {
@@ -157,7 +157,7 @@ vec3 halftone(vec2 px){
   vec2 g = turn(px, -uToneAngle);
   vec2 cell = floor(g / s);
   vec2 mid = (cell + .5) * s;
-  vec3 c = colourAt(turn(mid, uToneAngle));
+  vec3 c = colorAt(turn(mid, uToneAngle));
   float r = uTone < 1.5 ? .5 * s * 1.2 * sqrt(luma(c)) : .38 * s;
   float d = length(g - mid);
   return mix(c, uGround, smoothstep(r - .75, r + .75, d));
@@ -180,7 +180,7 @@ float glyph(float i){
 vec3 ascii(vec2 px){
   float s = max(4., uAsciiSize * unit());
   vec2 cell = floor(px / s);
-  vec3 c = colourAt((cell + .5) * s);
+  vec3 c = colorAt((cell + .5) * s);
   vec2 uv = (px - cell * s) / s;
   float col = floor(uv.x * 5.);
   float row = 4. - floor(uv.y * 6.);
@@ -225,7 +225,7 @@ void main(){
   vec3 c;
   if (uTone > .5) c = halftone(px);
   else if (uAscii > .5) c = ascii(px);
-  else c = colourAt(px);
+  else c = colorAt(px);
   if (uDither > .5) {
     float n = max(uLevels - 1., 1.);
     c = floor(c * n + threshold(gl_FragCoord.xy)) / n;

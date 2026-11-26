@@ -23,7 +23,7 @@ import { motion } from "motion/react";
  * red is now literally the delete badge's red — one constant, used by the wire
  * and by the badge drawn on it, so the two cannot drift into almost-matching
  * reds. And the sending blue is the resting blue lifted rather than a new hue: a
- * wire that changes colour while it works reads as a different wire.
+ * wire that changes color while it works reads as a different wire.
  *
  * Hover was previously the resting blue at 0.8 alpha, which over this canvas is
  * the resting blue. That is why hovering appeared to do nothing.

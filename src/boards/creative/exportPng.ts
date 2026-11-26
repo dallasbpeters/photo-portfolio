@@ -18,7 +18,7 @@ import { rotationOf } from "./rotate";
  *
  * Drawn layer by layer onto a canvas rather than screenshotting the DOM, so
  * the result is the ad's own resolution (1080×1920 for a Story frame) however
- * small it looks on screen. Text takes its colour, font and padding from the
+ * small it looks on screen. Text takes its color, font and padding from the
  * element the editor rendered, so what exports is what was on screen.
  */
 
@@ -152,7 +152,7 @@ const drawTextBox = (
   ctx.fill(box);
 };
 
-/** The outline's width and colour, or null when the text has none. */
+/** The outline's width and color, or null when the text has none. */
 const outlineOf = (css: CSSStyleDeclaration, scale: number) => {
   const width =
     Number.parseFloat(css.getPropertyValue("-webkit-text-stroke-width")) *
@@ -250,7 +250,7 @@ const drawText = (
 /**
  * A layer's box for print, in frame units: grown out past every frame edge it
  * touches by the bleed, so a background, a full-bleed picture or a band of
- * colour runs off the trim instead of stopping at it and leaving a white
+ * color runs off the trim instead of stopping at it and leaving a white
  * sliver when the cut wanders. A turned layer keeps its box.
  */
 export const bleedBox = (

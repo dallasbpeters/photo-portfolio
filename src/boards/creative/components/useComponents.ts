@@ -34,7 +34,7 @@ import { useComponentProps } from "./useComponentProps";
  * An instance sets the properties the component exposes; nothing else inside
  * it can be changed from the instance. To change the component itself, Edit
  * component opens its layers in place: change anything, expose layers' text
- * or colours as properties, and Done saves it (every instance redraws) and
+ * or colors as properties, and Done saves it (every instance redraws) and
  * closes it back into the instance.
  *
  * While editing, the open layers carry a link (config.component: c, i, l) so

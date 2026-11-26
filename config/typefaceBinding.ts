@@ -2,7 +2,7 @@ import type { TypefaceEntry } from "./brandKit.js";
 
 /**
  * Font variables: a component's typeface tied to one of its kit's
- * typefaces, as a colour is tied to a palette entry (paletteBinding.ts).
+ * typefaces, as a color is tied to a palette entry (paletteBinding.ts).
  *
  * The element keeps `fontVar`, the typeface's id, beside `fontRef`, the
  * face it resolves to now. `fontRef` is the portable fallback, refreshed

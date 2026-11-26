@@ -39,13 +39,8 @@ const setupOf = (v: StudioValues, ctx: RenderContext): Setup => {
   };
 };
 
-/** A colour for the n-th band, fading outward by `falloff`. */
-const colourAt = (
-  v: StudioValues,
-  ctx: RenderContext,
-  i: number,
-  t: number
-) => {
+/** A color for the n-th band, fading outward by `falloff`. */
+const colorAt = (v: StudioValues, ctx: RenderContext, i: number, t: number) => {
   const base = pick(ctx.palette, i);
   const k = 1 - (numOr(v.falloff, 0) / 100) * t;
   return faded(base, Math.max(0, k));
@@ -72,7 +67,7 @@ const rings = (v: StudioValues, ctx: RenderContext, s: Setup): Prim[] => {
   // Largest first, so each smaller disc sits on the one before.
   for (let i = s.n - 1; i >= 0; i -= 1) {
     out.push({
-      fill: colourAt(v, ctx, i, i / s.n),
+      fill: colorAt(v, ctx, i, i / s.n),
       r: s.inner + step * (i + 1),
       t: "circle",
       x: s.cx,
@@ -88,7 +83,7 @@ const burst = (v: StudioValues, ctx: RenderContext, s: Setup): Prim[] => {
   const each = (Math.PI * 2) / s.n;
   for (let i = 0; i < s.n; i += 1) {
     const a0 = s.twist + i * each;
-    out.push(wedge(s, a0, a0 + each * share, colourAt(v, ctx, i, 0)));
+    out.push(wedge(s, a0, a0 + each * share, colorAt(v, ctx, i, 0)));
   }
   return out;
 };
@@ -101,7 +96,7 @@ const spokes = (v: StudioValues, ctx: RenderContext, s: Setup): Prim[] => {
     const a = s.twist + i * each;
     out.push({
       d: `M${r2(s.cx + Math.cos(a) * s.inner)} ${r2(s.cy + Math.sin(a) * s.inner)}L${r2(s.cx + Math.cos(a) * s.outer)} ${r2(s.cy + Math.sin(a) * s.outer)}`,
-      stroke: colourAt(v, ctx, i, 0),
+      stroke: colorAt(v, ctx, i, 0),
       sw,
       t: "path",
     });
@@ -122,7 +117,7 @@ const dots = (v: StudioValues, ctx: RenderContext, s: Setup): Prim[] => {
       const a =
         i * each + s.twist * k + (v.scatter === true ? jitter() * each : 0);
       out.push({
-        fill: colourAt(v, ctx, k + i, k / ringsN),
+        fill: colorAt(v, ctx, k + i, k / ringsN),
         r: size * (v.grow === false ? 1 : 0.3 + (0.7 * k) / ringsN),
         t: "circle",
         x: s.cx + Math.cos(a) * r,
@@ -148,7 +143,7 @@ const petals = (v: StudioValues, ctx: RenderContext, s: Setup): Prim[] => {
       const centre = `${r2(s.cx)} ${r2(s.cy)}`;
       out.push({
         d: `M${centre}Q${pt(mid, -Math.PI / 2)} ${pt(len, 0)}Q${pt(mid, Math.PI / 2)} ${centre}Z`,
-        fill: colourAt(v, ctx, k, k / ringsN),
+        fill: colorAt(v, ctx, k, k / ringsN),
         t: "path",
       });
     }
@@ -173,7 +168,7 @@ const sunflower = (v: StudioValues, ctx: RenderContext, s: Setup): Prim[] => {
     const a = i * GOLDEN + s.twist;
     const t = r / s.outer;
     out.push({
-      fill: colourAt(v, ctx, i, t),
+      fill: colorAt(v, ctx, i, t),
       r: size * (v.grow === false ? 0.5 : 0.2 + 0.4 * t),
       t: "circle",
       x: s.cx + Math.cos(a) * r,
@@ -352,7 +347,7 @@ export const radialTool: ImageTool = {
     {
       count: 2,
       key: "colors",
-      label: "Colours (alternate)",
+      label: "Colors (alternate)",
       max: 8,
       type: "colors",
     },

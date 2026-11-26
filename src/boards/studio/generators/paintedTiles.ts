@@ -1,9 +1,9 @@
 /**
- * Tiles coloured by hand on a mosaic, over whatever colour mode is chosen.
+ * Tiles colored by hand on a mosaic, over whatever color mode is chosen.
  *
- * Stored on the setting as `col.row#colour` entries, comma-joined (the
- * colour may carry transparency, #rrggbbaa; fully clear hides the tile). Kept
- * by column and row, so the paint stays put through gap, shape and colour
+ * Stored on the setting as `col.row#color` entries, comma-joined (the
+ * color may carry transparency, #rrggbbaa; fully clear hides the tile). Kept
+ * by column and row, so the paint stays put through gap, shape and color
  * changes; changing how many tiles go across moves it with the grid.
  */
 
@@ -26,18 +26,18 @@ export const paintedOf = (value: unknown): Map<string, string> => {
 };
 
 export const paintedText = (painted: Map<string, string>): string =>
-  [...painted].map(([key, colour]) => `${key}${colour}`).join(",");
+  [...painted].map(([key, color]) => `${key}${color}`).join(",");
 
-/** The setting with one tile painted, or put back when `colour` is null. */
+/** The setting with one tile painted, or put back when `color` is null. */
 export const withTile = (
   value: unknown,
   col: number,
   row: number,
-  colour: string | null
+  color: string | null
 ): string => {
   const painted = paintedOf(value);
-  if (colour) {
-    painted.set(tileKey(col, row), colour.toLowerCase());
+  if (color) {
+    painted.set(tileKey(col, row), color.toLowerCase());
   } else {
     painted.delete(tileKey(col, row));
   }

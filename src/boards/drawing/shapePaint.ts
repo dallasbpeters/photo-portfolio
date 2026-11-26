@@ -1,7 +1,7 @@
 import type { DrawingConfig } from "./drawing";
 
 /**
- * What a shape is painted with beyond a flat colour: a border on only some
+ * What a shape is painted with beyond a flat color: a border on only some
  * of its sides, and a picture from the Studio as its fill.
  *
  * Kept apart from drawing.ts and shared, because the board and editor (SVG),

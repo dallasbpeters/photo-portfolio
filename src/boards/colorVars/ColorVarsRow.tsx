@@ -8,8 +8,8 @@ import { useColorVars } from "./useColorVars";
 import "./ColorVars.css";
 
 /**
- * The board's colour variables inside a colour picker: click one to use it
- * (keeping the colour's own transparency), save the colour as a new one, or
+ * The board's color variables inside a color picker: click one to use it
+ * (keeping the color's own transparency), save the color as a new one, or
  * open the list to change them.
  */
 export function ColorVarsRow({
@@ -18,7 +18,7 @@ export function ColorVarsRow({
   bindPalette = false,
   value,
 }: {
-  onChange: (colour: string) => void;
+  onChange: (color: string) => void;
   bindPalette?: boolean;
   onManage?: () => void;
   value: string;
@@ -60,24 +60,24 @@ export function ColorVarsRow({
         ))}
         {current || !normalHex(value) ? null : (
           <button
-            aria-label="Save this colour as a variable"
+            aria-label="Save this color as a variable"
             className="color-vars-row__tool"
             onClick={() => {
               if (ctx.add(value)) {
                 manage();
               }
             }}
-            title="Save this colour as a variable"
+            title="Save this color as a variable"
             type="button"
           >
             <Plus size={12} />
           </button>
         )}
         <button
-          aria-label="Edit colour variables"
+          aria-label="Edit color variables"
           className="color-vars-row__tool"
           onClick={manage}
-          title="Edit colour variables"
+          title="Edit color variables"
           type="button"
         >
           <SlidersHorizontal size={12} />

@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
-  colourName,
+  colorName,
   groupPalette,
   inkOn,
   paperAndInk,
   valuesOf,
 } from "./guideModel";
 
-describe("brand guide colours", () => {
+describe("brand guide colors", () => {
   it("sorts a palette into brand, neutral and signal, in the kit's order", () => {
     const groups = groupPalette([
       { name: "cobalt", role: "primary", value: "#1e3dff" },
@@ -40,16 +40,16 @@ describe("brand guide colours", () => {
     ).toEqual({ ink: null, paper: null });
   });
 
-  it("names colours imported from CSS as a person would", () => {
+  it("names colors imported from CSS as a person would", () => {
     const named = (name: string) =>
-      colourName({ name, role: "", value: "#000000" });
+      colorName({ name, role: "", value: "#000000" });
     expect(named("op-color-primary-original")).toBe("Primary");
     expect(named("op-color-alerts-warning-original")).toBe("Alerts warning");
     expect(named("--brand-blue")).toBe("Brand blue");
     expect(named("Cobalt")).toBe("Cobalt");
   });
 
-  it("gives each colour's values in every format", () => {
+  it("gives each color's values in every format", () => {
     expect(valuesOf("#1e3dff")).toEqual({
       hex: "#1E3DFF",
       oklch: "oklch(50.2% 0.28 266.1)",

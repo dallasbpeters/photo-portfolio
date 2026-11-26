@@ -25,10 +25,10 @@
 }
 
 /*
- * The line joining the marks comes in two halves per step, so its colour
+ * The line joining the marks comes in two halves per step, so its color
  * changes only under a mark: ::before runs in from the top to the mark's
- * centre, coloured by the step above; ::after runs on from the centre,
- * through the gap, coloured by this step. Done steps draw it in ink.
+ * centre, colored by the step above; ::after runs on from the centre,
+ * through the gap, colored by this step. Done steps draw it in ink.
  */
 .guide__step::before,
 .guide__step::after {

@@ -10,8 +10,8 @@ import { colorVector } from "./halftoneGl";
  * point about the photo editor.
  *
  * Deliberately a sibling of halftoneGl.ts rather than a caller of it. That
- * shader resolves a photograph to two colours, which is a conversion; this one
- * overprints a screen on artwork that already has its own colour, which is a
+ * shader resolves a photograph to two colors, which is a conversion; this one
+ * overprints a screen on artwork that already has its own color, which is a
  * texture. Sharing the code would mean one of them lying about what it does.
  * What is shared is `colorVector`, because parsing a hex is parsing a hex.
  *
@@ -26,10 +26,10 @@ import { colorVector } from "./halftoneGl";
  *   milliseconds on the main thread; doing it per paint is what made ten
  *   halftone nodes freeze the board.
  *
- * One decision of its own: the clamp is nearest-colour in luma-weighted RGB,
+ * One decision of its own: the clamp is nearest-color in luma-weighted RGB,
  * not a gradient map. A gradient map ramps by brightness, so two hues of equal
  * brightness — a brick red field and a forest green one, which is exactly this
- * palette — collapse onto the same swatch. Nearest-colour keeps them apart.
+ * palette — collapse onto the same swatch. Nearest-color keeps them apart.
  */
 
 export class CoverGlError extends Error {}
@@ -122,7 +122,7 @@ void main(){
 
     if (dot_ > 0.) {
         // Multiplied at part strength rather than replacing the pixel: this is
-        // an overprint on colour that is already right, not a two-tone
+        // an overprint on color that is already right, not a two-tone
         // conversion. halftoneGl does the conversion.
         vec2 cell = floor(gl_FragCoord.xy / dot_);
         float coverage = pow(clamp(1. - dot(col, LUMA), 0., 1.), gamma);
@@ -236,7 +236,7 @@ const prepare = (canvas: HTMLCanvasElement): Prepared => {
  *
  * Padded rather than sized: a `vec3[6]` uniform wants six values whatever
  * `palN` says, and an under-filled array reads whatever the slot held last —
- * a stray swatch that only appears after a six-colour cover has been drawn once.
+ * a stray swatch that only appears after a six-color cover has been drawn once.
  */
 const paletteUniform = (palette: readonly string[]): Float32Array => {
   const out = new Float32Array(MAX_PALETTE * 3);

@@ -1,7 +1,7 @@
 import { Plus, X } from "lucide-react";
 import { ColorWell } from "../ColorWell";
 
-/** A row of colour wells, one per colour the tool draws with. */
+/** A row of color wells, one per color the tool draws with. */
 export function ColorsField({
   label,
   max,
@@ -11,7 +11,7 @@ export function ColorsField({
 }: {
   label: string;
   max: number;
-  /** The colours, comma-joined. */
+  /** The colors, comma-joined. */
   onChange: (next: string) => void;
   palette: string[];
   value: string[];
@@ -22,7 +22,7 @@ export function ColorsField({
       <span>{label}</span>
       <div className="studio-colors__row">
         {value.map((c, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: a colour's place is its identity; two can be the same colour
+          // biome-ignore lint/suspicious/noArrayIndexKey: a color's place is its identity; two can be the same color
           <span className="studio-colors__well" key={i}>
             <ColorWell
               label={`${label} ${i + 1}`}
@@ -33,7 +33,7 @@ export function ColorsField({
             />
             {value.length > 2 ? (
               <button
-                aria-label={`Remove colour ${i + 1}`}
+                aria-label={`Remove color ${i + 1}`}
                 className="studio-colors__remove"
                 onClick={() => save(value.filter((_, j) => j !== i))}
                 type="button"
@@ -45,7 +45,7 @@ export function ColorsField({
         ))}
         {value.length < max ? (
           <button
-            aria-label="Add a colour"
+            aria-label="Add a color"
             className="studio__icon"
             onClick={() =>
               save([
@@ -53,7 +53,7 @@ export function ColorsField({
                 palette[value.length % palette.length] ?? "#000000",
               ])
             }
-            title="Add a colour"
+            title="Add a color"
             type="button"
           >
             <Plus size={14} />

@@ -1,11 +1,11 @@
 import { esc, r2 } from "../rng";
 import type { StudioValues } from "../types";
-import { hexOfOklab, numberOr, rampBetween } from "./liquidColour";
+import { hexOfOklab, numberOr, rampBetween } from "./liquidColor";
 import type { LiquidFrame } from "./liquidGl";
 
 /**
  * The two Liquid looks that need no shader: Aura and Mesh are soft discs of
- * colour, which SVG draws itself with radial gradients and a blur. The file
+ * color, which SVG draws itself with radial gradients and a blur. The file
  * is a few kilobytes at any size, where a picture of the same thing is
  * megabytes, so these never carry a raster.
  *
@@ -24,7 +24,7 @@ const FADE_REACH = 3.9;
 const TAU = Math.PI * 2;
 
 interface Disc {
-  colour: string;
+  color: string;
   /** In pixels, from the piece's top left. */
   cx: number;
   cy: number;
@@ -50,7 +50,7 @@ export const discsOf = (
     const px = (x - 0.5) * asp + swing * Math.cos(ph);
     const py = y - 0.5 + swing * Math.sin(ph);
     return {
-      colour: hexOfOklab(frame.colours[i] ?? [0, 0, 0]),
+      color: hexOfOklab(frame.colors[i] ?? [0, 0, 0]),
       cx: width / 2 + (px * cos - py * sin) * unit,
       cy: height / 2 + (px * sin + py * cos) * unit,
       r: ((size * reach) / frame.scale) * unit,
@@ -66,15 +66,15 @@ const FADE_FLOOR = Math.exp(-FADE_REACH);
 const fadeAt = (t: number) =>
   (Math.exp(-FADE_REACH * t * t) - FADE_FLOOR) / (1 - FADE_FLOOR);
 
-/** The ground the discs sit on: the first colour. */
+/** The ground the discs sit on: the first color. */
 export const groundOf = (frame: LiquidFrame): string =>
-  hexOfOklab(frame.colours[0] ?? [0, 0, 0]);
+  hexOfOklab(frame.colors[0] ?? [0, 0, 0]);
 
 /** Mesh blurs its discs together; Aura's fade is already soft. */
 export const blurOf = (frame: LiquidFrame, height: number): number =>
   frame.look === "mesh" ? (0.01 + 0.05 * frame.soft) * height : 0;
 
-/** Aura lays its lights over the first colour; Mesh is every colour as a disc. */
+/** Aura lays its lights over the first color; Mesh is every color as a disc. */
 const shownDiscs = (frame: LiquidFrame, discs: Disc[]) =>
   frame.look === "mesh" ? discs : discs.slice(1);
 
@@ -93,7 +93,7 @@ export const discsSvg = (
           { length: FADE_STOPS },
           (_, k) => {
             const t = k / (FADE_STOPS - 1);
-            return `<stop offset="${r2(t * 100)}%" stop-color="${esc(d.colour)}" stop-opacity="${r2(fadeAt(t))}"/>`;
+            return `<stop offset="${r2(t * 100)}%" stop-color="${esc(d.color)}" stop-opacity="${r2(fadeAt(t))}"/>`;
           }
         ).join("")}</radialGradient>`
     )
@@ -108,7 +108,7 @@ export const discsSvg = (
         `<circle cx="${r2(d.cx)}" cy="${r2(d.cy)}" r="${r2(d.r)}" fill="url(#d${i})"/>`
     )
     .join("");
-  // The ground runs past the edge so the blur has colour to sample there.
+  // The ground runs past the edge so the blur has color to sample there.
   const ground = `<rect x="${-m}" y="${-m}" width="${width + 2 * m}" height="${height + 2 * m}" fill="${esc(groundOf(frame))}"/>`;
   return {
     body: `<g${blur > 0 ? ' filter="url(#b)"' : ""}>${ground}${shapes}</g>`,
@@ -135,7 +135,7 @@ export const drawDiscs = (
       const alpha = Math.round(fadeAt(t) * 255)
         .toString(16)
         .padStart(2, "0");
-      fill.addColorStop(t, `${d.colour}${alpha}`);
+      fill.addColorStop(t, `${d.color}${alpha}`);
     }
     g.fillStyle = fill;
     g.fillRect(d.cx - d.r, d.cy - d.r, d.r * 2, d.r * 2);
@@ -145,10 +145,10 @@ export const drawDiscs = (
 
 /** A ramp through the palette as plain stops, for a browser without WebGL. */
 export const rampSvg = (palette: string[], steps = 5): string => {
-  const colours =
+  const colors =
     palette.length > 1 ? palette : [palette[0] ?? "#000", palette[0] ?? "#000"];
-  const stops = colours.flatMap((c, i) => {
-    const next = colours[i + 1];
+  const stops = colors.flatMap((c, i) => {
+    const next = colors[i + 1];
     return next ? rampBetween(c, next, steps).slice(0, steps - 1) : [c];
   });
   return `<linearGradient id="l" x1="0" y1="0" x2="1" y2="1">${stops

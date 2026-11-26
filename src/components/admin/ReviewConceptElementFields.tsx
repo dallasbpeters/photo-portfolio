@@ -484,7 +484,7 @@ export function ReviewConceptElementFields({
   handle?: ReactNode;
   /**
    * The brand kit's style editor: only the look (type, box, border, shadow,
-   * colour, a table's header and borders), none of the content.
+   * color, a table's header and borders), none of the content.
    */
   lookOnly?: boolean;
   /** All controls for a component nested in a kit component's slots. */

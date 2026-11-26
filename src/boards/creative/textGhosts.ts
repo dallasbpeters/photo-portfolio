@@ -17,7 +17,7 @@ export const withTextGhosts = async <T>(
   items: BoardItem[],
   run: (textElementFor: (id: string) => HTMLElement | null) => Promise<T>
 ): Promise<T> => {
-  // Inside the editor where there is one, so board colour tokens resolve.
+  // Inside the editor where there is one, so board color tokens resolve.
   const parent = document.querySelector(".creative") ?? document.body;
   const holder = document.createElement("div");
   holder.setAttribute("aria-hidden", "true");

@@ -7,13 +7,13 @@
  *
  * A kit is a governing document, not a moodboard. The bounds below are chosen so
  * that every part of it can be shown at once and checked against in one pass; a
- * "palette" of eighty colours constrains nothing, and eighty on-brand references
+ * "palette" of eighty colors constrains nothing, and eighty on-brand references
  * are a board that has been filed in the wrong place.
  *
  * Dependency-free and free of browser and Node globals, like every module here.
  */
 
-import { describePalette } from "./colourWords.js";
+import { describePalette } from "./colorWords.js";
 import { type ConceptStyle, cleanConceptStyles } from "./conceptStyle.js";
 import { isAdobeKitId, isFontFamilyName, isFontRef } from "./fontRef.js";
 import { cleanGuidePages, type GuidePage } from "./guidePages.js";
@@ -25,7 +25,7 @@ import { type SiteScan, sanitizeScans, sanitizeWebsites } from "./siteScan.js";
 import { TYPEFACE_ID, typefaceIds } from "./typefaceBinding.js";
 import { sanitizeTypeScale, type TypeScale } from "./typeScale.js";
 
-/** Six-digit hex, the one colour notation this app writes and reads. */
+/** Six-digit hex, the one color notation this app writes and reads. */
 export const HEX = /^#[0-9a-f]{6}$/i;
 
 export const MAX_PALETTE = 24;
@@ -145,7 +145,7 @@ export interface LookRef {
 }
 
 /**
- * Something worth knowing about the brand that isn't a colour or a file: a
+ * Something worth knowing about the brand that isn't a color or a file: a
  * decision, a note from a call, client feedback, a link to the source note.
  * Kept as dated plain text so it reads the same in the panel, on the canvas
  * and to Claude through the site connector.
@@ -213,7 +213,7 @@ export interface BrandKitDoc {
   scans: SiteScan[];
   /** Named shader stacks, placed on boards from the Brand panel. */
   shaders: KitShader[];
-  /** The shadow colour and named shadows (config/kitShadows.ts), or none. */
+  /** The shadow color and named shadows (config/kitShadows.ts), or none. */
   shadows: KitShadows | null;
   socialPosts: GuidePost[];
   typefaces: TypefaceEntry[];
@@ -248,7 +248,7 @@ export const EMPTY_KIT: BrandKitDoc = {
   websites: [],
 };
 
-export const isHexColour = (value: unknown): value is string =>
+export const isHexColor = (value: unknown): value is string =>
   typeof value === "string" && HEX.test(value.trim());
 
 /**
@@ -268,13 +268,13 @@ export const kitPromptText = (doc: BrandKitDoc): string => {
      * `using only these colors: #2e84f5, #ffcd75` went into prompts verbatim and
      * the models that letter well drew the hex codes across the picture — a
      * prompt is a description, and a hex triplet is a string of characters
-     * before it is a colour. The exact values still reach `color_palette` on the
+     * before it is a color. The exact values still reach `color_palette` on the
      * endpoints that take one, where they are a real constraint rather than
-     * prose. See config/colourWords.ts.
+     * prose. See config/colorWords.ts.
      */
     const said = describePalette(doc.palette.map((entry) => entry.value));
     if (said) {
-      parts.push(`a colour palette of ${said}`);
+      parts.push(`a color palette of ${said}`);
     }
   }
   if (doc.voice.trim()) {
@@ -294,8 +294,8 @@ export const kitPromptText = (doc: BrandKitDoc): string => {
  *
  * Everything is clamped rather than rejected. A kit is a governing document
  * someone is part-way through writing, and refusing the whole save because the
- * twenty-fifth colour is one too many loses the other twenty-four. What cannot
- * be salvaged is dropped: a colour that is not a six-digit hex has no meaning to
+ * twenty-fifth color is one too many loses the other twenty-four. What cannot
+ * be salvaged is dropped: a color that is not a six-digit hex has no meaning to
  * clamp toward.
  *
  * Image URLs are *not* validated here. They have to be ours — copied into blob
@@ -413,7 +413,7 @@ export const sanitizeKitDoc = (input: unknown): BrandKitDoc => {
             typeof e.value === "string" ? e.value.trim().toLowerCase() : "",
         };
       })
-      .filter((entry) => isHexColour(entry.value))
+      .filter((entry) => isHexColor(entry.value))
       .slice(0, MAX_PALETTE),
     paletteFrom:
       typeof raw.paletteFrom === "string" && UUID.test(raw.paletteFrom)
@@ -453,12 +453,12 @@ export const sanitizeKitDoc = (input: unknown): BrandKitDoc => {
  * A sub-brand's document, resolved against its parent.
  *
  * Part by part, not field by field. A sub-brand that states a palette replaces
- * its parent's wholesale rather than having its colours merged in — a palette
+ * its parent's wholesale rather than having its colors merged in — a palette
  * assembled from two brands is a palette nobody chose, and the whole point of a
  * kit is that somebody chose it.
  *
  * So each part is inherited only when the child leaves it empty, which is also
- * what makes the common case work: a sub-brand that overrides one accent colour
+ * what makes the common case work: a sub-brand that overrides one accent color
  * and nothing else still carries the parent's voice, typefaces and grade.
  *
  * `voice` is the one text field, and an empty string is "not stated" rather than
@@ -541,26 +541,26 @@ export const inheritedParts = (
 };
 
 /**
- * The colours in a pasted stylesheet.
+ * The colors in a pasted stylesheet.
  *
- * Written because a brand's colours almost always already exist as CSS
+ * Written because a brand's colors almost always already exist as CSS
  * somewhere — a tokens file, a theme block, a component's variables — and
  * retyping six hex codes into six fields is how one of them ends up wrong.
  *
  * Custom properties are read as *named* entries, because the name is the useful
- * half: `--brand-ink: #101a2b` knows both what the colour is and what it is
+ * half: `--brand-ink: #101a2b` knows both what the color is and what it is
  * for, which is exactly the pair a palette entry holds. Bare hexes elsewhere in
  * the snippet are taken too, unnamed, since a snippet is as likely to be a
  * fragment of a rule as a token block.
  *
  * Duplicates collapse on value, keeping the first name seen: a token file
- * usually states a colour once and then aliases it, and the alias is the less
+ * usually states a color once and then aliases it, and the alias is the less
  * descriptive name.
  */
 const CSS_CUSTOM_PROPERTY = /--([\w-]+)\s*:\s*(#[0-9a-fA-F]{3,8})\b/g;
 const CSS_BARE_HEX = /#[0-9a-fA-F]{6}\b/g;
 
-/** `#abc` and `#abcd` mean the same colour as their doubled form. */
+/** `#abc` and `#abcd` mean the same color as their doubled form. */
 const expandHex = (hex: string): string | null => {
   const body = hex.slice(1).toLowerCase();
   if (body.length === 3 || body.length === 4) {

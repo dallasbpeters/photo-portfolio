@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { itemImageUrl } from "./itemImage";
+import { itemImageUrl } from "./itemImage.js";
 
 /** Which picture an item's public image link serves. */
 

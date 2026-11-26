@@ -11,7 +11,7 @@ import type { ReviewDto } from "./reviews.js";
 
 type Sql = ReturnType<typeof getSql>;
 
-/** Colours and typefaces as the kit has them now. */
+/** Colors and typefaces as the kit has them now. */
 const refreshFromKit = <T>(value: T, kit: BrandKitDoc | undefined): T =>
   refreshTypefaceRefs(
     refreshPalettePaints(value, kit?.palette ?? []),

@@ -14,7 +14,7 @@
   --ink: var(--color-ink);
   --muted: var(--color-muted-ink);
   --teal: var(--color-mint);
-  /* One border colour everywhere: the kit's Border. */
+  /* One border color everywhere: the kit's Border. */
   --line: var(--color-border);
   --panel: var(--color-surface);
   --blue: var(--color-primary);

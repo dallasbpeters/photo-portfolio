@@ -28,7 +28,7 @@ it("dithers more cells on as the tone gets brighter", () => {
   expect(at(100)).toBe(1600);
 });
 
-it("lays the share of boxes asked for, in the box colour", async () => {
+it("lays the share of boxes asked for, in the box color", async () => {
   const src = document.createElement("canvas");
   src.width = 10;
   src.height = 10;

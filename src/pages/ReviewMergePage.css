@@ -1,6 +1,6 @@
 /*
  * A brand merge writeup (ReviewMergePage.tsx), in the review's frame and
- * colours: laid out as a case study — the title very large, a cover picture
+ * colors: laid out as a case study — the title very large, a cover picture
  * with an accent rule under it, bands of two columns divided by hairlines,
  * small caps labels, dash lists, and the recommendation set apart as a
  * quote.
@@ -303,4 +303,17 @@
     padding: calc(var(--spacing) * 1) 0;
     border: 0;
   }
+}
+
+/* Read by screen readers, not shown: the comparison's first column head. */
+.merge-page__hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  white-space: nowrap;
+  border: 0;
+  clip-path: inset(50%);
 }

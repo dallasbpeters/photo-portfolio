@@ -33,7 +33,7 @@ const FIELDS: {
     step: 5,
   },
   {
-    hint: "Tones per colour, scattered: 2 is two-tone. 0 is off",
+    hint: "Tones per color, scattered: 2 is two-tone. 0 is off",
     key: "dither",
     label: "Dither",
     max: 16,
@@ -41,7 +41,7 @@ const FIELDS: {
     step: 1,
   },
   {
-    hint: "Tones per colour, in flat bands. 0 is off",
+    hint: "Tones per color, in flat bands. 0 is off",
     key: "posterize",
     label: "Posterize",
     max: 16,

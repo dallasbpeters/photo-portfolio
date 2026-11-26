@@ -3,10 +3,10 @@ import type { StudioParam, StudioValues } from "../types";
 
 /**
  * Settings and helpers the drawn-pattern tools share (Tiles, Contours, Warp
- * Grid, Packing): the colours, the ground under the pattern, a seed.
+ * Grid, Packing): the colors, the ground under the pattern, a seed.
  */
 
-export const colourParams = (count: number, label: string): StudioParam[] => [
+export const colorParams = (count: number, label: string): StudioParam[] => [
   { count, key: "colors", label, max: 8, type: "colors" },
 ];
 
@@ -45,16 +45,16 @@ export const pt = (x: number, y: number) => `${r2(x)} ${r2(y)}`;
 export const lineThrough = (points: readonly [number, number][]) =>
   points.map(([x, y], i) => `${i === 0 ? "M" : "L"}${pt(x, y)}`).join("");
 
-/** Collects path data by colour, so each colour is one path in the file. */
-export const byColour = () => {
+/** Collects path data by color, so each color is one path in the file. */
+export const byColor = () => {
   const paths = new Map<string, string[]>();
   return {
-    add: (colour: string, d: string) => {
-      const list = paths.get(colour) ?? [];
+    add: (color: string, d: string) => {
+      const list = paths.get(color) ?? [];
       list.push(d);
-      paths.set(colour, list);
+      paths.set(color, list);
     },
     entries: () =>
-      [...paths].map(([colour, parts]) => ({ colour, d: parts.join("") })),
+      [...paths].map(([color, parts]) => ({ color, d: parts.join("") })),
   };
 };

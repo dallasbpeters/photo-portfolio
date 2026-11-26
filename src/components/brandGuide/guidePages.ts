@@ -18,7 +18,7 @@ const HEX6 = /^#[\da-f]{6}$/i;
 const BACKGROUND = /background|ground|canvas/i;
 const POINTS = 72;
 
-/** Dark when the kit's background colour is darker than mid. */
+/** Dark when the kit's background color is darker than mid. */
 export const themeFor = (kit: BrandKit): "dark" | "light" => {
   const ground = kit.resolvedDoc.palette.find((p) =>
     BACKGROUND.test(`${p.role} ${p.name}`)

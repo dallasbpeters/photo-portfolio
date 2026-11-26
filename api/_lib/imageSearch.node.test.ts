@@ -3,14 +3,14 @@ import { parseDescription } from "./imageDescribe.js";
 import { parseQuery, scoreImage } from "./imageSearch.js";
 
 describe("image search", () => {
-  it("reads colours and words out of a query", () => {
+  it("reads colors and words out of a query", () => {
     expect(parseQuery("Navy #FFBF00 moody poster 041045 add")).toEqual({
-      colours: ["#0b1f4b", "#ffbf00", "#041045"],
+      colors: ["#0b1f4b", "#ffbf00", "#041045"],
       words: ["navy", "moody", "poster", "add"],
     });
   });
 
-  it("ranks by words matched and colours near", () => {
+  it("ranks by words matched and colors near", () => {
     const q = parseQuery("moody #041045");
     const navyMoody = scoreImage(
       { colors: ["#0a1450"], description: "moody night street", title: null },

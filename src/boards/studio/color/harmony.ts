@@ -1,9 +1,9 @@
 import { hexToOklch, oklchToHex, toSrgbGamut } from "../../../lib/oklch";
 
 /**
- * Palettes, after Coolors: generate a set, keep the colours you like locked,
- * generate again around them. Hues come from a colour-wheel harmony anchored on
- * the first locked colour (or a random hue); lightness is spread so a palette
+ * Palettes, after Coolors: generate a set, keep the colors you like locked,
+ * generate again around them. Hues come from a color-wheel harmony anchored on
+ * the first locked color (or a random hue); lightness is spread so a palette
  * always has a light, a dark and something between.
  */
 
@@ -39,7 +39,7 @@ const shuffled = <T>(items: T[], rand: () => number): T[] => {
 };
 
 /**
- * A palette of `slots.length` colours; a slot holding a colour is locked and
+ * A palette of `slots.length` colors; a slot holding a color is locked and
  * comes back unchanged.
  */
 export const generatePalette = (
@@ -70,7 +70,7 @@ export const generatePalette = (
     const h = offsets
       ? baseHue + (offsets[k % offsets.length] ?? 0) + (rand() - 0.5) * 10
       : rand() * 360;
-    // Very light and very dark colours read as neutrals; keep their chroma low.
+    // Very light and very dark colors read as neutrals; keep their chroma low.
     const room = Math.sin(Math.PI * l);
     const c =
       harmony === "monochrome"
@@ -99,7 +99,7 @@ const nearestCentre = (p: Rgb, centres: Rgb[]) => {
 };
 
 /**
- * The main colours among the pixels: k-means, started from pixels spread
+ * The main colors among the pixels: k-means, started from pixels spread
  * through the list, light to dark in the result.
  */
 export const mainColors = (px: Rgb[], count: number): string[] => {
@@ -130,7 +130,7 @@ export const mainColors = (px: Rgb[], count: number): string[] => {
   );
 };
 
-/** The picture's main colours, from a 64px copy of it. */
+/** The picture's main colors, from a 64px copy of it. */
 export const paletteFromImage = (
   image: CanvasImageSource,
   count: number
@@ -154,11 +154,11 @@ export const paletteFromImage = (
   return mainColors(px, count);
 };
 
-/** Black or white, whichever reads on the colour. */
+/** Black or white, whichever reads on the color. */
 export const inkOn = (color: string): string =>
   (hexToOklch(color)?.l ?? 0) > 0.62 ? "#111111" : "#ffffff";
 
-/** A picture's main colours, read from its address (a local or board URL). */
+/** A picture's main colors, read from its address (a local or board URL). */
 export const paletteFromUrl = (url: string, count: number): Promise<string[]> =>
   new Promise((resolve, reject) => {
     const img = new Image();

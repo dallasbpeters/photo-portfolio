@@ -1,11 +1,11 @@
 /**
- * Recolouring by remapping, the way Illustrator's Recolor Artwork works: the
- * picture's colours are boiled down to a few main ones, each is listed with a
- * colour to replace it, and every tile takes the replacement for whichever
- * main colour it is closest to.
+ * Recoloring by remapping, the way Illustrator's Recolor Artwork works: the
+ * picture's colors are boiled down to a few main ones, each is listed with a
+ * color to replace it, and every tile takes the replacement for whichever
+ * main color it is closest to.
  *
- * The main colours come from k-means over the mosaic's own tiles, seeded
- * from brightness quantiles so the same picture gives the same colours every
+ * The main colors come from k-means over the mosaic's own tiles, seeded
+ * from brightness quantiles so the same picture gives the same colors every
  * time (a random start would reshuffle the list as you work). They're listed
  * dark to light, and the replacements are kept by position in that list.
  */
@@ -37,11 +37,11 @@ export const luma = (r: number, g: number, b: number): number =>
 const distance = (a: Rgb, b: Rgb) =>
   (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
 
-/** Which of the colours a pixel is closest to. */
-export const closest = (pixel: Rgb, colours: Rgb[]): number => {
+/** Which of the colors a pixel is closest to. */
+export const closest = (pixel: Rgb, colors: Rgb[]): number => {
   let best = 0;
   let bestD = Number.POSITIVE_INFINITY;
-  colours.forEach((c, i) => {
+  colors.forEach((c, i) => {
     const d = distance(pixel, c);
     if (d < bestD) {
       bestD = d;
@@ -53,8 +53,8 @@ export const closest = (pixel: Rgb, colours: Rgb[]): number => {
 
 const ROUNDS = 10;
 
-/** The `count` main colours of RGBA pixel data, dark to light. */
-export const mainColours = (data: Uint8ClampedArray, count: number): Rgb[] => {
+/** The `count` main colors of RGBA pixel data, dark to light. */
+export const mainColors = (data: Uint8ClampedArray, count: number): Rgb[] => {
   const pixels: Rgb[] = [];
   for (let i = 0; i + 2 < data.length; i += 4) {
     pixels.push([data[i] ?? 0, data[i + 1] ?? 0, data[i + 2] ?? 0]);
@@ -79,24 +79,24 @@ export const mainColours = (data: Uint8ClampedArray, count: number): Rgb[] => {
         s[3] += 1;
       }
     }
-    // A colour no tile is nearest to keeps its place rather than vanishing,
+    // A color no tile is nearest to keeps its place rather than vanishing,
     // so the list (and the replacements set against it) stays put.
     centres = centres.map((c, i) => {
       const [r = 0, g = 0, b = 0, n = 0] = sums[i] ?? [];
       return n > 0 ? [r / n, g / n, b / n] : c;
     });
   }
-  // Two starting points can settle on the same colour; list it once.
+  // Two starting points can settle on the same color; list it once.
   const unique = new Map(centres.map((c) => [hex(...c), c]));
   return [...unique.values()].sort((a, b) => luma(...a) - luma(...b));
 };
 
-/** #rgb, #rrggbb, or #rrggbbaa for a colour with transparency. */
+/** #rgb, #rrggbb, or #rrggbbaa for a color with transparency. */
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 
 /**
  * The replacements, stored comma-joined by position; an empty place keeps
- * that colour as it is.
+ * that color as it is.
  */
 export const replacementsOf = (value: unknown, count: number): string[] => {
   const parts = typeof value === "string" ? value.split(",") : [];
@@ -106,11 +106,11 @@ export const replacementsOf = (value: unknown, count: number): string[] => {
   });
 };
 
-/** Each tile's fill: the replacement for its nearest main colour. */
+/** Each tile's fill: the replacement for its nearest main color. */
 export const remapper = (
-  colours: Rgb[],
+  colors: Rgb[],
   replacements: string[]
 ): ((r: number, g: number, b: number) => string) => {
-  const fills = colours.map((c, i) => replacements[i] || hex(...c));
-  return (r, g, b) => fills[closest([r, g, b], colours)] ?? hex(r, g, b);
+  const fills = colors.map((c, i) => replacements[i] || hex(...c));
+  return (r, g, b) => fills[closest([r, g, b], colors)] ?? hex(r, g, b);
 };

@@ -91,7 +91,7 @@ CREATE TABLE IF NOT EXISTS brand_verdicts (
   -- points at is gone.
   kit_version INTEGER NOT NULL,
   passed BOOLEAN NOT NULL,
-  /* Each finding says whether it was measured or judged — colour distance is
+  /* Each finding says whether it was measured or judged — color distance is
      arithmetic, mood is a model's opinion, and an override is a very different
      act depending on which one you are overruling. */
   findings JSONB NOT NULL DEFAULT '[]'::jsonb,

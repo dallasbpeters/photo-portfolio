@@ -326,8 +326,8 @@ export const useBoardDocument = (deps: BoardDocumentDeps) => {
    * is a picture of its settings, and changing them left the render it had
    * already made sitting in `renderUrl`. The run short-circuits on that URL, so
    * the node came back with the picture it drew before the change and the
-   * settings appeared to do nothing at all — the colour picker most visibly,
-   * because a colour is the change you expect to see immediately.
+   * settings appeared to do nothing at all — the color picker most visibly,
+   * because a color is the change you expect to see immediately.
    *
    * Safe against the run's own write-back, which stores `renderUrl` through
    * setItems directly rather than through here, so nothing wipes the URL in the
@@ -413,7 +413,7 @@ export const useBoardDocument = (deps: BoardDocumentDeps) => {
   };
 
   /**
-   * The board's colour variables: shown at once, written as a detail (like a
+   * The board's color variables: shown at once, written as a detail (like a
    * rename) so it never waits on the canvas save.
    */
   const pendingColors = useRef<Board["colorVars"]>(undefined);
@@ -432,7 +432,7 @@ export const useBoardDocument = (deps: BoardDocumentDeps) => {
         return true;
       } catch (err) {
         toast.error(
-          err instanceof Error ? err.message : "Couldn't save the colours"
+          err instanceof Error ? err.message : "Couldn't save the colors"
         );
         return false;
       }

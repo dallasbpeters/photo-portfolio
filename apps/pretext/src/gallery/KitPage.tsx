@@ -45,7 +45,7 @@ interface KitSection {
 
 /** Every gallery in src/gallery, grouped the way the brand-kit doc reads. */
 export const KIT_SECTIONS: KitSection[] = [
-  { Gallery: ColorGallery, group: "Theme", name: "Colours" },
+  { Gallery: ColorGallery, group: "Theme", name: "Colors" },
   { Gallery: ButtonGallery, group: "Actions", name: "Button" },
   { Gallery: ButtonGroupGallery, group: "Actions", name: "Button Group" },
   { Gallery: LinkGallery, group: "Actions", name: "Link" },

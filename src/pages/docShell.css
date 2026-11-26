@@ -4,7 +4,7 @@
  * mark, numbered contents that follow the reader and a box of actions, and
  * beside it the document in full-width bands split by hairlines.
  *
- * Each page sets the colours and faces it is read in:
+ * Each page sets the colors and faces it is read in:
  *   --doc-bg, --doc-ink, --doc-ink-soft, --doc-rule, --doc-accent
  *   --doc-head-font (headings), and optionally --doc-sidebar (its width).
  * On a narrow window the column is a bar above the document.

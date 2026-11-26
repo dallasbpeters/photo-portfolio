@@ -7,11 +7,11 @@ import { type ColorVar, rgbOf, varFor } from "./colorVars";
 import { useColorVars } from "./useColorVars";
 import "./ColorVars.css";
 
-/** How long a colour has to sit still before the board follows it. */
+/** How long a color has to sit still before the board follows it. */
 const SETTLE_MS = 350;
 
 /**
- * One variable: its colour, its name, and a way to drop it. The colour is
+ * One variable: its color, its name, and a way to drop it. The color is
  * held here while it's being dragged and handed on once it settles, so a
  * drag is one change to the board rather than a hundred.
  */
@@ -44,7 +44,7 @@ function VarRow({ v }: { v: ColorVar }) {
     <li className="color-vars__row">
       <ColorWell
         alpha={false}
-        label={`${v.name} colour`}
+        label={`${v.name} color`}
         noVars
         onChange={pick}
         value={draft}
@@ -62,7 +62,7 @@ function VarRow({ v }: { v: ColorVar }) {
         aria-label={`Remove ${v.name}`}
         className="color-vars__icon"
         onClick={() => ctx.remove(v.id)}
-        title="Remove the variable (the colours stay where they are)"
+        title="Remove the variable (the colors stay where they are)"
         type="button"
       >
         <Trash2 size={13} />
@@ -71,7 +71,7 @@ function VarRow({ v }: { v: ColorVar }) {
   );
 }
 
-/** The board's colour variables, to name, change and add to. */
+/** The board's color variables, to name, change and add to. */
 export function ColorVarsDialog({ brand }: { brand: string[] }) {
   const ctx = useColorVars();
   const kit = useActiveBrand()?.kit?.resolvedDoc.palette ?? [];
@@ -90,19 +90,19 @@ export function ColorVarsDialog({ brand }: { brand: string[] }) {
   return createPortal(
     <>
       <button
-        aria-label="Close colour variables"
+        aria-label="Close color variables"
         className="color-vars__scrim"
         onClick={ctx.close}
         type="button"
       />
       <div
-        aria-label="Colour variables"
+        aria-label="Color variables"
         className="color-vars"
         onPointerDown={(e) => e.stopPropagation()}
         role="dialog"
       >
         <header className="color-vars__head">
-          <strong>Colour variables</strong>
+          <strong>Color variables</strong>
           <button
             aria-label="Close"
             className="color-vars__icon"
@@ -113,7 +113,7 @@ export function ColorVarsDialog({ brand }: { brand: string[] }) {
           </button>
         </header>
         <p className="color-vars__note">
-          Change a colour here and every layer on this board in that colour
+          Change a color here and every layer on this board in that color
           changes with it: text, shapes, frames, components and Studio pictures.
         </p>
         {ctx.vars.length > 0 ? (
@@ -127,7 +127,7 @@ export function ColorVarsDialog({ brand }: { brand: string[] }) {
         )}
         <footer className="color-vars__foot">
           <button className="color-vars__add" onClick={addOne} type="button">
-            <Plus size={13} /> Add colour
+            <Plus size={13} /> Add color
           </button>
           {unused.length > 0 ? (
             <button

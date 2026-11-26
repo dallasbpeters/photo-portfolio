@@ -38,12 +38,12 @@ import {
 
 /** What somebody fills in before the board is made. */
 export interface LogoBrief {
-  /** A brand kit to wire in, for its colours and voice. Optional. */
+  /** A brand kit to wire in, for its colors and voice. Optional. */
   brandKitId: string | null;
   /**
-   * Hex colours picked for the mark, sent through a Palette node so a model
+   * Hex colors picked for the mark, sent through a Palette node so a model
    * that takes a real palette gets one. Ignored when a kit is wired — the kit
-   * already says its colours exactly.
+   * already says its colors exactly.
    */
   colors: string[];
   /** What the business does, who it is for, anything that should show. */
@@ -112,7 +112,7 @@ export const directionLines = (styles: readonly LogoStyleId[]): string =>
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
-/** The picked colours worth sending: valid, distinct, and only without a kit. */
+/** The picked colors worth sending: valid, distinct, and only without a kit. */
 export const paletteOf = (brief: LogoBrief): string[] =>
   brief.brandKitId
     ? []

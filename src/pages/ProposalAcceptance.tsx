@@ -200,7 +200,7 @@ export const formatDate = (iso: string): string => {
  *
  * The file is drawn as an image, dark as exported, and inverted to white when
  * the block's ink is white (--sheet-signature-filter, from the accent). A CSS
- * mask would take any colour, but Chrome's PDF output draws a faint box
+ * mask would take any color, but Chrome's PDF output draws a faint box
  * around a masked element.
  */
 export function DesignerSignature({

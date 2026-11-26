@@ -7,11 +7,11 @@ import {
 import type { BrandKitDto } from "./brandKitStore.js";
 
 /**
- * A board's kit colours as the kits have them now.
+ * A board's kit colors as the kits have them now.
  *
- * On a board a colour is saved as `var(--kit-<kitId>-<paletteId>, #hex)`.
+ * On a board a color is saved as `var(--kit-<kitId>-<paletteId>, #hex)`.
  * The editor sets those variables from every kit, so it shows the kit's
- * current colour; a published board can't read kits, so it fell back to the
+ * current color; a published board can't read kits, so it fell back to the
  * hex saved with the layer, and a palette change after that (a new primary)
  * showed on the board but never on its published page. This rewrites the
  * fallbacks before the board is sent, so both agree.
@@ -40,6 +40,6 @@ export const withKitPaints = <T>(
   });
 };
 
-/** Whether anything in it is tied to a kit colour (so kits are worth loading). */
+/** Whether anything in it is tied to a kit color (so kits are worth loading). */
 export const usesKitPaints = (value: unknown): boolean =>
   JSON.stringify(value).includes("var(--kit-");

@@ -143,8 +143,8 @@ const markOf = (
   };
 };
 
-const colourOf = (v: StudioValues, ctx: RenderContext, t: number): string => {
-  if (v.colour === "tones") {
+const colorOf = (v: StudioValues, ctx: RenderContext, t: number): string => {
+  if (v.color === "tones") {
     const n = ctx.palette.length;
     return pick(ctx.palette, Math.min(n - 1, Math.floor(t * n)));
   }
@@ -172,7 +172,7 @@ const marksOf = (v: StudioValues, ctx: RenderContext): Prim[] => {
     const size = lo + (hi - lo) * t;
     const col = Math.floor((x / ctx.width) * s.cols);
     const row = Math.floor((y / ctx.height) * s.rows);
-    const fill = fadeCell(fade, col, row, colourOf(v, ctx, t));
+    const fill = fadeCell(fade, col, row, colorOf(v, ctx, t));
     if (fill && size > 0.02) {
       out.push(markOf(dot, x, y, size, s, fill));
     }
@@ -212,7 +212,7 @@ export const halftoneTool: ImageTool = {
     {
       name: "Burst from the centre",
       values: {
-        colour: "tones",
+        color: "tones",
         columns: 46,
         dot: "diamond",
         source: "radial",
@@ -273,11 +273,11 @@ export const halftoneTool: ImageTool = {
     ...FADE_PARAMS,
     {
       default: "one",
-      key: "colour",
-      label: "Colour",
+      key: "color",
+      label: "Color",
       options: [
-        { label: "One colour", value: "one" },
-        { label: "By tone (the colours below)", value: "tones" },
+        { label: "One color", value: "one" },
+        { label: "By tone (the colors below)", value: "tones" },
       ],
       type: "select",
     },
@@ -286,15 +286,15 @@ export const halftoneTool: ImageTool = {
       key: "ink",
       label: "Marks",
       type: "color",
-      when: (v) => v.colour !== "tones",
+      when: (v) => v.color !== "tones",
     },
     {
       count: 4,
       key: "colors",
-      label: "Colours, light to strong",
+      label: "Colors, light to strong",
       max: 8,
       type: "colors",
-      when: (v) => v.colour === "tones",
+      when: (v) => v.color === "tones",
     },
     {
       default: true,

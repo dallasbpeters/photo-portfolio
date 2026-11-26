@@ -36,7 +36,7 @@ export interface ProposalRow {
 }
 
 export interface ProposalBrand {
-  /** The colour the public page uses for its accents, or null to use the site's. */
+  /** The color the public page uses for its accents, or null to use the site's. */
   accent: string | null;
   name: string;
 }
@@ -86,7 +86,7 @@ const HEX = /^#[0-9a-f]{6}$/i;
 /**
  * The kit's accent, in this order: the entry whose role says "accent", then
  * "primary", then the first entry at all. A kit may not name roles the way
- * this expects, so none of these is required — a kit with no usable colour
+ * this expects, so none of these is required — a kit with no usable color
  * simply leaves the page on the site's own accent.
  */
 export const pickAccent = (palette: unknown): string | null => {

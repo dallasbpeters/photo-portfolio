@@ -38,14 +38,14 @@ const BUTTON = {
   name: "Primary",
 } as unknown as ConceptStyle;
 
-test("a linked style is drawn in this brand's colours and type, by role", () => {
+test("a linked style is drawn in this brand's colors and type, by role", () => {
   const [style] = carryStyles([BUTTON], ROLEMODEL, PRETEXT);
   expect(style?.id).toBe("s1");
   expect(style?.look).toMatchObject({
     background: "#009387",
     color: "#f6f0e0",
     fontRef: "g:Figtree",
-    // Transparency stays with the colour it was on.
+    // Transparency stays with the color it was on.
     hover: { background: "#00938780" },
   });
 });
@@ -62,7 +62,7 @@ test("a kit with its own styles doesn't follow the link", () => {
   ).toMatchObject({ background: "#009387" });
 });
 
-test("a kit with no colours follows the linked kit's palette; its own win", () => {
+test("a kit with no colors follows the linked kit's palette; its own win", () => {
   const sourceId = "11111111-1111-4111-8111-111111111111";
   const source = {
     ...EMPTY_KIT,

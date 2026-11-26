@@ -17,7 +17,7 @@ export const usePaletteSource = (
 
 /**
  * Follow another brand's palette, as a kit can follow its components
- * (config/kitComponentLink.ts). While this kit has no colours of its own it
+ * (config/kitComponentLink.ts). While this kit has no colors of its own it
  * uses the other's, and a change there shows here. "Make them this brand's"
  * copies them in to change, and the link stops mattering.
  */
@@ -51,8 +51,8 @@ export function BrandKitPaletteLink({
       />
       {following && source ? (
         <p className="brand-kit__hint">
-          Following {source.name}'s {count} {count === 1 ? "colour" : "colours"}
-          . A change there shows here.{" "}
+          Following {source.name}'s {count} {count === 1 ? "color" : "colors"}.
+          A change there shows here.{" "}
           <Button
             onClick={() =>
               onChange({
@@ -71,7 +71,7 @@ export function BrandKitPaletteLink({
       ) : null}
       {source && !following ? (
         <p className="brand-kit__hint">
-          This brand has colours of its own, so {source.name}'s are not used.
+          This brand has colors of its own, so {source.name}'s are not used.
           Remove them to follow {source.name}.
         </p>
       ) : null}

@@ -27,7 +27,7 @@ describe("oklch", () => {
     expect(red?.h).toBeCloseTo(29.23, 1);
   });
 
-  it("brings an out-of-gamut colour into sRGB by lowering chroma", () => {
+  it("brings an out-of-gamut color into sRGB by lowering chroma", () => {
     const hex = oklchToHex({ a: 1, c: 0.4, h: 145, l: 0.7 });
     expect(hex).toHaveLength(7);
     expect(hexToOklch(hex)?.h).toBeCloseTo(145, 0);

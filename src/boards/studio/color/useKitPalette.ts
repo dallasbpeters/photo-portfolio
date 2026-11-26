@@ -47,7 +47,7 @@ export const useKitPalette = () => {
 
   /**
    * Saves a palette over the kit's. The kit keeps its names and roles, place
-   * by place (keepPaletteNames.ts); `byPlace`, the entries the colours were
+   * by place (keepPaletteNames.ts); `byPlace`, the entries the colors were
    * loaded from, only names a place the kit had nothing in.
    */
   const save = (values: string[], byPlace?: PaletteEntry[] | null) =>
@@ -55,7 +55,7 @@ export const useKitPalette = () => {
 
   /**
    * Saves a palette into any kit, not only the board's: how one brand's
-   * colours are carried to another. The colours change; the target keeps its
+   * colors are carried to another. The colors change; the target keeps its
    * own names and roles, which its styles are written against.
    */
   const saveTo = (

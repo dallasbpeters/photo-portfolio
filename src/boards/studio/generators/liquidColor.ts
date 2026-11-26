@@ -1,5 +1,5 @@
 /**
- * Colour arithmetic for Liquid Gradients: hex in, OKLab out and back.
+ * Color arithmetic for Liquid Gradients: hex in, OKLab out and back.
  *
  * Mixing in OKLab is what keeps a blend clean: half way from blue to yellow
  * is a green, not the grey that mixing the sRGB numbers gives.
@@ -10,8 +10,8 @@ const HEX = /^#(?<hex>[\da-f]{3}|[\da-f]{6}|[\da-f]{8})$/iu;
 export type Triple = [number, number, number];
 
 /** `#rgb`, `#rrggbb` or `#rrggbbaa` as three 0–1 floats (black if neither). */
-export const rgbOf = (colour: string): Triple => {
-  const raw = colour.trim().match(HEX)?.groups?.hex ?? "000000";
+export const rgbOf = (color: string): Triple => {
+  const raw = color.trim().match(HEX)?.groups?.hex ?? "000000";
   const full =
     raw.length === 3 ? [...raw].map((c) => c + c).join("") : raw.slice(0, 6);
   return [0, 2, 4].map(
@@ -27,9 +27,9 @@ const gamma = (c: number) => {
   return x <= 0.003_130_8 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055;
 };
 
-/** A colour in OKLab. */
-export const oklabOf = (colour: string): Triple => {
-  const [r, g, b] = rgbOf(colour).map(linear) as Triple;
+/** A color in OKLab. */
+export const oklabOf = (color: string): Triple => {
+  const [r, g, b] = rgbOf(color).map(linear) as Triple;
   const l = Math.cbrt(
     0.412_221_470_8 * r + 0.536_332_536_3 * g + 0.051_445_992_9 * b
   );
@@ -51,7 +51,7 @@ const hex2 = (c: number) =>
     .toString(16)
     .padStart(2, "0");
 
-/** An OKLab colour back as `#rrggbb`, clipped to what sRGB can show. */
+/** An OKLab color back as `#rrggbb`, clipped to what sRGB can show. */
 export const hexOfOklab = ([L, a, b]: Triple): string => {
   const l = (L + 0.396_337_777_4 * a + 0.215_803_757_3 * b) ** 3;
   const m = (L - 0.105_561_345_8 * a - 0.063_854_172_8 * b) ** 3;
@@ -59,7 +59,7 @@ export const hexOfOklab = ([L, a, b]: Triple): string => {
   return `#${hex2(4.076_741_662_1 * l - 3.307_711_591_3 * m + 0.230_969_929_2 * s)}${hex2(-1.268_438_004_6 * l + 2.609_757_401_1 * m - 0.341_319_396_5 * s)}${hex2(-0.004_196_086_3 * l - 0.703_418_614_7 * m + 1.707_614_701 * s)}`;
 };
 
-/** `steps` colours from `from` to `to`, mixed in OKLab, both ends included. */
+/** `steps` colors from `from` to `to`, mixed in OKLab, both ends included. */
 export const rampBetween = (
   from: string,
   to: string,

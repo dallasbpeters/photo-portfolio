@@ -106,7 +106,7 @@ interface BoardCanvasProps {
   commentMode?: boolean;
   /** Comments on the board's items, shown as badges and in the sidebar. */
   comments?: BoardComment[];
-  /** Colours and weight the next mark is drawn with. */
+  /** Colors and weight the next mark is drawn with. */
   drawStyle?: { fill: string; stroke: string; strokeWidth: number };
   /** The active drawing tool, or null when the pointer selects and pans. */
   drawTool?: DrawTool | null;
@@ -207,7 +207,7 @@ interface BoardCanvasProps {
   onSaveRecipe?: (items: BoardItem[], name: string) => void;
   /**
    * The item currently selected, or null. Reported up so the editor can offer
-   * controls for it: a drawing's colours are edited by the toolbar that set them.
+   * controls for it: a drawing's colors are edited by the toolbar that set them.
    */
   onSelectionChange?: (item: BoardItem | null) => void;
   /** Sends one item to the very back of the stack, above the frames. */

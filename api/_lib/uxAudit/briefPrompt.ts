@@ -23,7 +23,7 @@ export const siteBriefRules = (brief: string): string =>
 The client's brief for this review is given after the screens. It sets the scope. Hold the whole audit to it:
 - Cover every area, flow, topic and question it names. Where it asks for a deliverable in a particular shape (for example must-fix versus recommended), shape "recommendations" that way and start each title with its group, e.g. "Must fix: …" or "Recommended: …".
 - Respect what it says must stay, such as a logo or wordmark that is kept: never recommend changing it, and where a finding touches it, say it stays.
-- Where it asks for rules a developer can apply (colours, what each component or pill means, corner radius, spacing, type), give them as concrete recommendations naming the values seen on the screens.`
+- Where it asks for rules a developer can apply (colors, what each component or pill means, corner radius, spacing, type), give them as concrete recommendations naming the values seen on the screens.`
     : "";
 
 /**
@@ -44,7 +44,7 @@ export const screenBriefRules = (brief: string): string =>
   brief
     ? `
 
-The client's brief for this review is given after the screens. Where this screen shows something it asks about (an area or flow, a topic such as colour-blind accessibility, a rule a developer needs), cover it in the findings. Never recommend changing anything the brief says must stay.`
+The client's brief for this review is given after the screens. Where this screen shows something it asks about (an area or flow, a topic such as color-blind accessibility, a rule a developer needs), cover it in the findings. Never recommend changing anything the brief says must stay.`
     : "";
 
 /** The brief itself, placed after the tiles and before the manifest. */

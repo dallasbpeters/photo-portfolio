@@ -4,8 +4,8 @@ import type { StudioValues } from "../types";
  * Systems Flow in motion (a video, io/hyperframes), after the AI Services
  * page on rolemodelsoftware.com: a funnel runs behind the whole piece. On
  * the side the flow comes from, a wide loose cloud of pixels in the scatter
- * colours (hours) drifts in; it narrows into a cone, picking up speed and
- * the type's colours, and leaves the throat as a tight bundle of ordered
+ * colors (hours) drifts in; it narrows into a cone, picking up speed and
+ * the type's colors, and leaves the throat as a tight bundle of ordered
  * lanes (assets). The letters sit in front and fill as the flow runs past
  * them, then stay filled.
  *
@@ -69,12 +69,12 @@ const randomsAt = (c: number, r: number, seed: number) => {
   };
 };
 
-/** The colour at `a` of its own opacity, so a see-through colour stays so. */
-export const withAlpha = (colour: string, a: number) => {
+/** The color at `a` of its own opacity, so a see-through color stays so. */
+export const withAlpha = (color: string, a: number) => {
   const own =
-    colour.length === 9 ? Number.parseInt(colour.slice(7, 9), 16) / 255 : 1;
+    color.length === 9 ? Number.parseInt(color.slice(7, 9), 16) / 255 : 1;
   const k = Math.max(0, Math.min(1, a * own));
-  return `${colour.slice(0, 7)}${Math.round(k * 255)
+  return `${color.slice(0, 7)}${Math.round(k * 255)
     .toString(16)
     .padStart(2, "0")}`;
 };
@@ -198,7 +198,7 @@ const placeAt = (u: number): number => {
 interface Pixel {
   across: number;
   along: number;
-  colour: string;
+  color: string;
   /** How long a trail it leaves, in cells. */
   trail: number;
 }
@@ -235,13 +235,13 @@ const pixelOf = (
   const across = acrossOf(funnel, along, h(3) * 2 - 1, h(4) * 2 - 1);
   const warm = smooth((along - 0.25) / 0.45);
   const palette = h(5) < warm ? f.shape : f.loose;
-  const colour =
+  const color =
     palette[Math.floor(h(6) * palette.length)] ?? f.shape.at(-1) ?? "#ffffff";
   const brightness = 0.55 + 0.45 * smooth((along - MOUTH) / (THROAT - MOUTH));
   return {
     across,
     along,
-    colour: withAlpha(colour, brightness),
+    color: withAlpha(color, brightness),
     trail: Math.round(paceAt(along) * 1.6),
   };
 };
@@ -251,7 +251,7 @@ const trailCells = (
   f: FlowShape,
   p: Pixel,
   span: number,
-  put: (c: number, r: number, colour: string) => void
+  put: (c: number, r: number, color: string) => void
 ) => {
   if (p.across < 0 || p.across >= 1) {
     return;
@@ -260,7 +260,7 @@ const trailCells = (
     const along = p.along - t / span;
     if (along >= 0 && along < 1) {
       const [c, r] = cellOf(f, along, p.across);
-      put(c, r, t === 0 ? p.colour : withAlpha(p.colour, 0.5 / t));
+      put(c, r, t === 0 ? p.color : withAlpha(p.color, 0.5 / t));
     }
   }
 };
@@ -288,7 +288,7 @@ const letterCells = (
   f: FlowShape,
   m: FlowMotion,
   seed: number,
-  put: (c: number, r: number, colour: string) => void
+  put: (c: number, r: number, color: string) => void
 ) => {
   for (let r = 0; r < f.rows; r += 1) {
     for (let c = 0; c < f.cols; c += 1) {
@@ -313,7 +313,7 @@ export const movingCells = (
   f: FlowShape,
   m: FlowMotion,
   seed: number,
-  put: (c: number, r: number, colour: string) => void
+  put: (c: number, r: number, color: string) => void
 ): void => {
   const funnel = funnelOf(f);
   const across = runsAcross(f);

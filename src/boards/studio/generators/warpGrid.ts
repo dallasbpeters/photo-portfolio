@@ -2,7 +2,7 @@ import { pick } from "../rng";
 import type { ImageTool, RenderContext, StudioValues } from "../types";
 import { numOr } from "./cellField";
 import {
-  colourParams,
+  colorParams,
   groundOf,
   groundParams,
   isOneOf,
@@ -311,7 +311,7 @@ export const warpGridTool: ImageTool = {
       type: "range",
       when: isOneOf("pattern", "lines", "dots"),
     },
-    ...colourParams(2, "Colours"),
+    ...colorParams(2, "Colors"),
     ...groundParams(BG),
   ],
   render: (v, ctx) => primsDoc(shapesOf(v, ctx), ctx, ground(v)),

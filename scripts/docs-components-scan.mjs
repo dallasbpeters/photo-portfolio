@@ -45,7 +45,7 @@ const resultOf = (raw) => ({
     helpUrl: rule.helpUrl.replace(QUERY_STRING, ""),
     id: rule.id,
     impact: rule.impact,
-    // Colour contrast says by how much; the rest say how many elements.
+    // Color contrast says by how much; the rest say how many elements.
     nodes: rule.nodes.map((node) => {
       const data = node.any.find((check) => check.data?.contrastRatio)?.data;
       return data

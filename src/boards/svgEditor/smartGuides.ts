@@ -12,7 +12,7 @@ import type { SvgEditorEngine } from "./engine";
  * without snapping.
  */
 
-/** The board's guide colour, so a guide looks the same in both places. */
+/** The board's guide color, so a guide looks the same in both places. */
 const guideColor = (engine: SvgEditorEngine): paper.Color => {
   const canvas = engine.scope.view.element;
   const value = canvas

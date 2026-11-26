@@ -13,7 +13,7 @@ export interface PageWord {
 }
 
 export interface PageLine {
-  /** Headings and the title are the accent colour; text is the primary. */
+  /** Headings and the title are the accent color; text is the primary. */
   accent: boolean;
   height: number;
   id: string;

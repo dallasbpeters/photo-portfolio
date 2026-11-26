@@ -2,16 +2,16 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ColorWell } from "../ColorWell";
-import { recolourSvg, type SvgColour, svgColoursOf } from "../io/svgColors";
+import { recolorSvg, type SvgColor, svgColorsOf } from "../io/svgColors";
 import { saveSvgEdit } from "../io/svgEditEvents";
-import "./SvgColours.css";
+import "./SvgColors.css";
 
 /**
- * The colours of an SVG on the board, each one changeable: every place a
- * colour is used changes together, and Apply saves the recoloured file back
+ * The colors of an SVG on the board, each one changeable: every place a
+ * color is used changes together, and Apply saves the recolored file back
  * onto the item (as a new version, on a node that keeps versions).
  */
-export function SvgColours({
+export function SvgColors({
   itemId,
   onClose,
   onTint,
@@ -23,15 +23,15 @@ export function SvgColours({
   /** Sets the picture's tint, or takes it off (null). */
   onTint?: (tint: string | null) => void;
   /**
-   * The one colour the picture is drawn in instead of its own (set in the
-   * frame editor). While it's on, the SVG's own colours don't show.
+   * The one color the picture is drawn in instead of its own (set in the
+   * frame editor). While it's on, the SVG's own colors don't show.
    */
   tint?: string | null;
   url: string;
 }) {
   const [svg, setSvg] = useState<string | null>(null);
-  const [colours, setColours] = useState<SvgColour[]>([]);
-  // Old colour → new, for the ones changed so far.
+  const [colors, setColors] = useState<SvgColor[]>([]);
+  // Old color → new, for the ones changed so far.
   const [changes, setChanges] = useState<Map<string, string>>(new Map());
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -47,7 +47,7 @@ export function SvgColours({
       .then((text) => {
         if (alive) {
           setSvg(text);
-          setColours(svgColoursOf(text));
+          setColors(svgColorsOf(text));
         }
       })
       .catch(() => alive && setFailed(true));
@@ -62,8 +62,8 @@ export function SvgColours({
     }
     setBusy(true);
     try {
-      await saveSvgEdit(itemId, recolourSvg(svg, changes));
-      toast.success("Colours changed");
+      await saveSvgEdit(itemId, recolorSvg(svg, changes));
+      toast.success("Colors changed");
       onClose();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Couldn't save it");
@@ -72,51 +72,51 @@ export function SvgColours({
     }
   };
 
-  // Tinted: the picture is one colour over its shape, so that colour is the
-  // one to change, and its own colours wait underneath.
+  // Tinted: the picture is one color over its shape, so that color is the
+  // one to change, and its own colors wait underneath.
   if (tint && onTint) {
     return (
-      <div className="svg-colours">
-        <div className="svg-colours__row">
+      <div className="svg-colors">
+        <div className="svg-colors__row">
           <ColorWell label="Tint" onChange={onTint} value={tint} />
-          <span className="svg-colours__hex">{tint.toUpperCase()}</span>
-          <span className="svg-colours__count">whole picture</span>
+          <span className="svg-colors__hex">{tint.toUpperCase()}</span>
+          <span className="svg-colors__count">whole picture</span>
         </div>
-        <p className="svg-colours__hint">
-          This picture is drawn in one colour (a tint). Take the tint off to see
-          and change the SVG's own colours.
+        <p className="svg-colors__hint">
+          This picture is drawn in one color (a tint). Take the tint off to see
+          and change the SVG's own colors.
         </p>
-        <div className="svg-colours__actions">
+        <div className="svg-colors__actions">
           <Button onClick={onClose} size="xs" variant="ghost">
             Done
           </Button>
           <Button onClick={() => onTint(null)} size="xs">
-            Use its own colours
+            Use its own colors
           </Button>
         </div>
       </div>
     );
   }
   if (failed) {
-    return <p className="svg-colours__note">The SVG couldn't be read.</p>;
+    return <p className="svg-colors__note">The SVG couldn't be read.</p>;
   }
   if (svg === null) {
-    return <p className="svg-colours__note">Reading the colours…</p>;
+    return <p className="svg-colors__note">Reading the colors…</p>;
   }
-  if (colours.length === 0) {
+  if (colors.length === 0) {
     return (
-      <p className="svg-colours__note">
-        No colours set in this SVG: it's drawn in the default black.
+      <p className="svg-colors__note">
+        No colors set in this SVG: it's drawn in the default black.
       </p>
     );
   }
   return (
-    <div className="svg-colours">
-      <ul className="svg-colours__list">
-        {colours.map((c, i) => (
-          <li className="svg-colours__row" key={c.hex}>
+    <div className="svg-colors">
+      <ul className="svg-colors__list">
+        {colors.map((c, i) => (
+          <li className="svg-colors__row" key={c.hex}>
             <ColorWell
-              label={`Colour ${i + 1}`}
+              label={`Color ${i + 1}`}
               onChange={(next) =>
                 setChanges((was) => {
                   const out = new Map(was);
@@ -130,16 +130,16 @@ export function SvgColours({
               }
               value={changes.get(c.hex) ?? c.hex}
             />
-            <span className="svg-colours__hex">
+            <span className="svg-colors__hex">
               {(changes.get(c.hex) ?? c.hex).toUpperCase()}
             </span>
-            <span className="svg-colours__count">
+            <span className="svg-colors__count">
               {c.count === 1 ? "1 place" : `${c.count} places`}
             </span>
           </li>
         ))}
       </ul>
-      <div className="svg-colours__actions">
+      <div className="svg-colors__actions">
         <Button onClick={onClose} size="xs" variant="ghost">
           Cancel
         </Button>

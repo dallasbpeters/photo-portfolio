@@ -2,18 +2,18 @@ import type { NodeType } from "../nodeTypes.js";
 import { OUTPUT_PORT_KEY } from "../ports.js";
 
 /**
- * A picture traced into a layered SVG, in the browser, with the colours
+ * A picture traced into a layered SVG, in the browser, with the colors
  * you ask for.
  *
  * The Vectorize tool sends a picture to Recraft's vectoriser, which is built
  * for flat illustration: it quantises to a handful of fills and offers no
  * say in how many. A cover with halftone grain and a spiral of twenty
  * stripes comes back as six shapes. This node traces here instead — a
- * colour count up to 256, a detail dial, a blur for taming grain — and
- * hands over a real SVG that opens in Affinity with one layer per colour.
+ * color count up to 256, a detail dial, a blur for taming grain — and
+ * hands over a real SVG that opens in Affinity with one layer per color.
  *
  * It is a tracer, not a vectoriser that understands pictures: it fits
- * curves to regions of similar colour. Flat art with hard edges traces
+ * curves to regions of similar color. Flat art with hard edges traces
  * cleanly; a photograph traces into a posterised painting, which is a
  * look, not a fault. Grain is the thing to decide about — blur it out for
  * clean shapes, or keep it and accept a large file.
@@ -50,7 +50,7 @@ export const TRACE: NodeType = {
       default: 32,
       key: "colors",
       kind: "number",
-      label: "Colours",
+      label: "Colors",
       max: 256,
       min: 2,
       step: 1,
@@ -113,8 +113,8 @@ export const TRACE: NodeType = {
     },
     {
       /*
-       * Stacked draws each colour's shapes over the ones before, which
-       * gives clean edges and a file that is easy to recolour; cut-out
+       * Stacked draws each color's shapes over the ones before, which
+       * gives clean edges and a file that is easy to recolor; cut-out
        * makes every shape its own island, which some tools prefer.
        */
       default: "stacked",

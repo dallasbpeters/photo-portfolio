@@ -1,8 +1,8 @@
 import { rng, svgDoc } from "../rng";
 import type { ImageTool, RenderContext, StudioValues } from "../types";
-import { numberOr, oklabOf } from "./liquidColour";
+import { numberOr, oklabOf } from "./liquidColor";
 import {
-  LIQUID_COLOURS,
+  LIQUID_COLORS,
   LIQUID_LOOKS,
   type LiquidFrame,
   type LiquidLook,
@@ -21,13 +21,13 @@ import {
 import { grain } from "./mesh";
 
 /**
- * Liquid Gradients: colour that looks poured rather than drawn, in the
- * brand's colours. Four looks: Silk and Marble from a shader (liquidGl.ts),
+ * Liquid Gradients: color that looks poured rather than drawn, in the
+ * brand's colors. Four looks: Silk and Marble from a shader (liquidGl.ts),
  * Aura and Mesh as plain SVG discs (liquidSvg.ts).
  *
  * The file is kept light. Aura and Mesh are vector through and through. Silk
  * and Marble have to carry a picture, so it is WebP, drawn no larger than
- * `RASTER` on a side and stretched: poured colour has no fine detail to lose,
+ * `RASTER` on a side and stretched: poured color has no fine detail to lose,
  * and a 24×36 poster as PNG would be a hundred megabytes. The grain and the
  * adjustments go over the top as SVG filters, so they add nothing to the
  * file and stay one pixel fine at any size.
@@ -48,7 +48,7 @@ const lookOf = (v: StudioValues): LiquidLook =>
 const isShader = (look: LiquidLook) => look === "silk" || look === "marble";
 
 /**
- * A point per colour, spread round the middle so no colour is left out of
+ * A point per color, spread round the middle so no color is left out of
  * the frame: its place, its size, and where on its orbit it starts.
  */
 const pointsOf = (count: number, random: () => number) => {
@@ -65,21 +65,21 @@ const pointsOf = (count: number, random: () => number) => {
   });
 };
 
-/** Everything a look needs for these settings and colours. */
+/** Everything a look needs for these settings and colors. */
 export const liquidFrame = (
   v: StudioValues,
   palette: string[]
 ): LiquidFrame => {
-  const colours = palette.slice(0, LIQUID_COLOURS);
+  const colors = palette.slice(0, LIQUID_COLORS);
   const random = rng(numberOr(v.seed, 1) || 1);
   const seed = [random(), random(), random(), random()] as LiquidFrame["seed"];
   const phase = numberOr(v.moment, 0) / 100 + numberOr(v.liquidPhase, 0);
   return {
     angle: (numberOr(v.angle, 0) / 360) * TAU,
-    colours: colours.map(oklabOf),
+    colors: colors.map(oklabOf),
     look: lookOf(v),
     phase: ((phase % 1) + 1) % 1,
-    points: pointsOf(colours.length, random),
+    points: pointsOf(colors.length, random),
     // The slider is how big the features are; the maths wants how many fit.
     scale: 1 / Math.max(0.05, numberOr(v.scale, 100) / 100),
     seed,
@@ -131,7 +131,7 @@ const drawGrain = (g: CanvasRenderingContext2D, amount: number) => {
   g.restore();
 };
 
-/** A scratch canvas the preview draws colour on before adjusting it. */
+/** A scratch canvas the preview draws color on before adjusting it. */
 let scratch: HTMLCanvasElement | null = null;
 const scratchFor = (width: number, height: number) => {
   scratch ??= document.createElement("canvas");
@@ -142,8 +142,8 @@ const scratchFor = (width: number, height: number) => {
   return scratch;
 };
 
-/** The colour of the preview, before grain, onto `g`. */
-const drawColour = (
+/** The color of the preview, before grain, onto `g`. */
+const drawColor = (
   g: CanvasRenderingContext2D,
   frame: LiquidFrame,
   palette: string[]
@@ -185,8 +185,8 @@ const encoded = (canvas: HTMLCanvasElement) => {
   return webp.startsWith(WEBP_PREFIX) ? webp : canvas.toDataURL("image/png");
 };
 
-/** The colour part of the file: a picture for the shader looks, discs else. */
-const colourSvg = (
+/** The color part of the file: a picture for the shader looks, discs else. */
+const colorSvg = (
   frame: LiquidFrame,
   ctx: RenderContext
 ): { body: string; defs: string } => {
@@ -218,19 +218,19 @@ const range = (
 
 export const liquidTool: ImageTool = {
   blurb:
-    "Colour that looks poured: silk folds, marble veins, soft auras and blended mesh, in the brand colours.",
+    "Color that looks poured: silk folds, marble veins, soft auras and blended mesh, in the brand colors.",
   draw: (g, v, ctx) => {
     const { height, width } = g.canvas;
     const frame = liquidFrame(v, ctx.palette);
     const adjust = adjustOf(v);
     if (isPlain(adjust)) {
-      drawColour(g, frame, ctx.palette);
+      drawColor(g, frame, ctx.palette);
     } else {
       const under = scratchFor(width, height);
       const ug = under.getContext("2d");
       if (ug) {
         ug.clearRect(0, 0, width, height);
-        drawColour(ug, frame, ctx.palette);
+        drawColor(ug, frame, ctx.palette);
         g.save();
         g.filter = adjustCss(adjust);
         g.drawImage(under, 0, 0);
@@ -273,16 +273,16 @@ export const liquidTool: ImageTool = {
       options: [
         { label: "Silk (flowing folds)", value: "silk" },
         { label: "Marble (veins)", value: "marble" },
-        { label: "Aura (soft lights on the first colour)", value: "aura" },
-        { label: "Mesh (colours blended from points)", value: "mesh" },
+        { label: "Aura (soft lights on the first color)", value: "aura" },
+        { label: "Mesh (colors blended from points)", value: "mesh" },
       ],
       type: "select",
     },
     {
       count: 4,
       key: "colors",
-      label: "Colours",
-      max: LIQUID_COLOURS,
+      label: "Colors",
+      max: LIQUID_COLORS,
       type: "colors",
     },
     { key: "seed", label: "Seed", type: "seed" },
@@ -301,16 +301,16 @@ export const liquidTool: ImageTool = {
     const { height: h, width: w } = ctx;
     const amount = numberOr(v.grain, 0);
     const adjust = adjustOf(v);
-    const colour = colourSvg(liquidFrame(v, ctx.palette), ctx);
+    const color = colorSvg(liquidFrame(v, ctx.palette), ctx);
     const adjusted = isPlain(adjust)
-      ? colour.body
-      : `<g filter="url(#a)">${colour.body}</g>`;
+      ? color.body
+      : `<g filter="url(#a)">${color.body}</g>`;
     const grained =
       amount > 0 ? `<rect width="${w}" height="${h}" filter="url(#g)"/>` : "";
     return svgDoc(
       w,
       h,
-      `<defs>${colour.defs}${adjustSvg(adjust)}${grain(amount)}</defs>${adjusted}${grained}`
+      `<defs>${color.defs}${adjustSvg(adjust)}${grain(amount)}</defs>${adjusted}${grained}`
     );
   },
 };

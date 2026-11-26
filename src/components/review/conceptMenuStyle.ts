@@ -7,8 +7,8 @@ const TINT = "color-mix(in srgb, var(--menu-ink) 10%, transparent)";
 const FAINT_LINE = "color-mix(in srgb, var(--menu-ink) 15%, transparent)";
 
 /** A list cannot be see-through: it opens over whatever is below. */
-const solid = (colour: string | undefined): string =>
-  !colour || colour === "transparent" ? "#ffffff" : colour;
+const solid = (color: string | undefined): string =>
+  !color || color === "transparent" ? "#ffffff" : color;
 
 /**
  * What a select's or dropdown menu's open list wears, as props for the

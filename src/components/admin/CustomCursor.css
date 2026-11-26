@@ -19,7 +19,7 @@ body.custom-cursor-active * {
 /*
  * The real cursor, back again, wherever aiming precisely is the whole point.
  *
- * A colour picker is chosen by eye against a gradient: the drawn cursor is a
+ * A color picker is chosen by eye against a gradient: the drawn cursor is a
  * large arrow with a name label beside it, and at z-index 9999 it sits over the
  * picker and covers the very pixel being chosen. Hiding the native cursor as
  * well left nothing to aim with at all.

@@ -92,7 +92,7 @@ describe("saving a text layer opened to visitors", () => {
 });
 
 describe("what a visitor may change on a component copy", () => {
-  it("takes its text and a plain hex colour, and nothing else", async () => {
+  it("takes its text and a plain hex color, and nothing else", async () => {
     const { visitorRules } = await import("./boardVisitorEdit.js");
     const { allowed } = visitorRules(
       [{ config: { component: "c1" }, id: "copy", kind: "component" }],

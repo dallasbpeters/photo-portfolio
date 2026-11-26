@@ -12,7 +12,7 @@ import { ColorWell } from "../ColorWell";
  * The outline around text and the box behind it, for the frame editor's
  * context bar. Each starts with a toggle, so turning one on gives a sensible
  * look straight away: a thin dark outline, or a box in the brand's first
- * colour with a little padding. Widths and padding are in em, so they keep
+ * color with a little padding. Widths and padding are in em, so they keep
  * their proportion when the text is resized.
  */
 
@@ -26,7 +26,7 @@ export function TextEffects({
   onSet,
   style,
 }: {
-  /** The colour a new box behind the text starts in. */
+  /** The color a new box behind the text starts in. */
   accent: string;
   onSet: (next: Partial<TextStyle>) => void;
   style: TextStyle | null;
@@ -55,7 +55,7 @@ export function TextEffects({
         <>
           <ColorWell
             bindPalette
-            label="Outline colour"
+            label="Outline color"
             onChange={(outline) => onSet({ outline })}
             value={style?.outline ?? "#000000"}
           />
@@ -105,7 +105,7 @@ export function TextEffects({
         <>
           <ColorWell
             bindPalette
-            label="Box colour"
+            label="Box color"
             onChange={(background) => onSet({ background })}
             value={style?.background ?? accent}
           />

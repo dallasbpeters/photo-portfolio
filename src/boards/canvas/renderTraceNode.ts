@@ -7,12 +7,12 @@ import { loadImage } from "./halftoneGl";
  * Rendering a Trace node to an SVG file.
  *
  * imagetracer.js (src/vendor) does the work: quantise the pixels to a
- * palette, find the region of each colour, fit lines and quadratic curves
+ * palette, find the region of each color, fit lines and quadratic curves
  * to its edges, write a <path> per region. This file reads the settings,
  * sizes the picture, and puts the tracer's coordinates back at the
  * picture's own scale so the SVG is the size the picture was.
  *
- * Synchronous and on the main thread. A 1400-pixel trace at 32 colours is
+ * Synchronous and on the main thread. A 1400-pixel trace at 32 colors is
  * one to three seconds, which the flush's toast covers; a worker would be
  * the next step if this ever traces a batch of twenty.
  */
@@ -107,9 +107,7 @@ export const renderTrace = async (
   const pixels = pixelsOf(image, longest);
   const svg = ImageTracer.imagedataToSVG(pixels, traceOptionsFrom(config));
   if (!svg.includes("<path")) {
-    throw new TraceError(
-      "Nothing traced — the picture may be one flat colour."
-    );
+    throw new TraceError("Nothing traced — the picture may be one flat color.");
   }
   const sized = atOriginalSize(svg, image.naturalWidth, image.naturalHeight);
   return new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n${sized}`], {

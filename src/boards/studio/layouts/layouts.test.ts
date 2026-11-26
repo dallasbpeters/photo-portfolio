@@ -20,8 +20,8 @@ const SIZES = [
   { height: 396, width: 1584 },
 ];
 
-describe("layout colours", () => {
-  it("never sets the text in a colour that can't be read on its ground", () => {
+describe("layout colors", () => {
+  it("never sets the text in a color that can't be read on its ground", () => {
     for (const theme of ["light", "dark", "brand"]) {
       const c = rolesFor(DEFAULT_PALETTE, theme);
       expect(contrast(c.ink, c.ground)).toBeGreaterThanOrEqual(4.5);
@@ -29,7 +29,7 @@ describe("layout colours", () => {
     }
   });
 
-  it("takes picked colours in the order given", () => {
+  it("takes picked colors in the order given", () => {
     const c = rolesFor(["#111111", "#eeeeee", "#ff0000"], "picked");
     expect([c.ground, c.ink, c.accent]).toEqual([
       "#111111",
@@ -217,7 +217,7 @@ describe("brand copy", () => {
   });
 });
 
-describe("long headlines and part colours", () => {
+describe("long headlines and part colors", () => {
   const LONG =
     "A much longer headline that keeps going well past what this slot was drawn for, to see what it does";
   const shapes = [
@@ -249,7 +249,7 @@ describe("long headlines and part colours", () => {
     }
   });
 
-  it("draws each part in its own colour when one is picked, the theme's when not", async () => {
+  it("draws each part in its own color when one is picked, the theme's when not", async () => {
     await fontReady("DM Sans", 800);
     await fontReady("DM Sans", 400);
     const ctx = {
@@ -260,18 +260,18 @@ describe("long headlines and part colours", () => {
     };
     const v = {
       ...defaultsOf(socialLayoutsTool.params),
-      bgColour: "#101010",
-      bodyColour: "#202020",
-      buttonColour: "#303030",
-      buttonInkColour: "#404040",
+      bgColor: "#101010",
+      bodyColor: "#202020",
+      buttonColor: "#303030",
+      buttonInkColor: "#404040",
       decor: "frame",
-      decorColour: "#505050",
-      headColour: "#606060",
-      kickerColour: "#707070",
+      decorColor: "#505050",
+      headColor: "#606060",
+      kickerColor: "#707070",
       layout: "announce",
     };
     const svg = socialLayoutsTool.render(v, ctx);
-    for (const colour of [
+    for (const color of [
       "#101010",
       "#202020",
       "#303030",
@@ -280,9 +280,9 @@ describe("long headlines and part colours", () => {
       "#606060",
       "#707070",
     ]) {
-      expect(svg, colour).toContain(colour);
+      expect(svg, color).toContain(color);
     }
-    const auto = socialLayoutsTool.params.find((p) => p.key === "headColour");
+    const auto = socialLayoutsTool.params.find((p) => p.key === "headColor");
     expect(
       auto?.type === "color" && auto.auto?.({ theme: "dark" }, DEFAULT_PALETTE)
     ).toBe(rolesFor(DEFAULT_PALETTE, "dark").ink);

@@ -8,7 +8,7 @@ import { covers, rolesOf } from "./roles";
 
 /**
  * A design checked against its brand kit, scored out of ten per category the
- * way a reviewer would: colours from the palette, type in the brand's fonts,
+ * way a reviewer would: colors from the palette, type in the brand's fonts,
  * text big enough and contrasting enough at the ad's real size, nothing
  * crowding the edges or the logo, the logo present and legible, no off-brand
  * pictures, and copy short enough to read in a glance.
@@ -17,7 +17,7 @@ import { covers, rolesOf } from "./roles";
  */
 
 export type CheckCategory =
-  | "colour"
+  | "color"
   | "copy"
   | "imagery"
   | "layout"
@@ -30,7 +30,7 @@ export const CATEGORIES: { id: CheckCategory; label: string }[] = [
   { id: "readability", label: "Readability" },
   { id: "layout", label: "Layout" },
   { id: "typography", label: "Typography" },
-  { id: "colour", label: "Colour" },
+  { id: "color", label: "Color" },
   { id: "logo", label: "Logo" },
   { id: "imagery", label: "Imagery" },
 ];
@@ -50,7 +50,7 @@ export interface CheckResult {
 
 const PENALTY = { error: 3, warn: 1.5 };
 
-/* ---- colour maths ---- */
+/* ---- color maths ---- */
 
 const channel = (hex: string, i: number) => {
   const v = Number.parseInt(hex.replace("#", "").slice(i, i + 2), 16) / 255;
@@ -114,13 +114,13 @@ const grow = (b: Box, by: number): Box => ({
 
 const solid = (hex: string) => hex.slice(0, 7);
 
-/** The colour behind a point, from the shapes under a layer; null if a picture or nothing. */
+/** The color behind a point, from the shapes under a layer; null if a picture or nothing. */
 const groundUnder = (layer: BoardItem, layers: BoardItem[]): string | null => {
   const p = centre(layer);
   const below = layers
     .filter((l) => l.z < layer.z && contains(l, p))
     .sort((a, b) => b.z - a.z);
-  let colour: string | null = null;
+  let color: string | null = null;
   const stack: { alpha: number; fill: string }[] = [];
   for (const l of below) {
     if (l.kind === "drawing" && isDrawingConfig(l.config)) {
@@ -131,21 +131,21 @@ const groundUnder = (layer: BoardItem, layers: BoardItem[]): string | null => {
       const alpha = l.config.opacity ?? 1;
       stack.push({ alpha, fill: solid(fill) });
       if (alpha >= 1) {
-        colour = solid(fill);
+        color = solid(fill);
         break;
       }
     } else if (currentImageUrl(l)) {
       return null;
     }
   }
-  if (!colour) {
+  if (!color) {
     return null;
   }
   // Paint the translucent shapes above the solid one, bottom up.
   return stack
     .slice(0, -1)
     .reverse()
-    .reduce((acc, s) => blend(s.fill, acc, s.alpha), colour);
+    .reduce((acc, s) => blend(s.fill, acc, s.alpha), color);
 };
 
 const SPACES = /\s+/;
@@ -228,7 +228,7 @@ const checkText = (ctx: Ctx, t: BoardItem, brandRefs: Set<string>): void => {
     add(
       "readability",
       "warn",
-      "Text has no colour set, so it follows the board's theme.",
+      "Text has no color set, so it follows the board's theme.",
       t
     );
     return;
@@ -270,24 +270,24 @@ const checkType = (ctx: Ctx): void => {
   }
 };
 
-/** Every colour a layer paints with: fill, outline, text. */
-const coloursOf = (l: BoardItem): string[] => {
-  const colours: string[] = [];
+/** Every color a layer paints with: fill, outline, text. */
+const colorsOf = (l: BoardItem): string[] => {
+  const colors: string[] = [];
   if (l.kind === "drawing" && isDrawingConfig(l.config)) {
     if (l.config.fill && !isTransparent(l.config.fill)) {
-      colours.push(solid(l.config.fill));
+      colors.push(solid(l.config.fill));
     }
     if (l.config.strokeWidth > 0 && !isTransparent(l.config.stroke)) {
-      colours.push(solid(l.config.stroke));
+      colors.push(solid(l.config.stroke));
     }
   }
   if (l.textStyle?.color) {
-    colours.push(solid(l.textStyle.color));
+    colors.push(solid(l.textStyle.color));
   }
-  return colours;
+  return colors;
 };
 
-const checkColour = (ctx: Ctx): void => {
+const checkColor = (ctx: Ctx): void => {
   const { add, doc, layers } = ctx;
   const palette = (doc?.palette ?? []).map((p) => p.value);
   if (palette.length === 0) {
@@ -295,10 +295,10 @@ const checkColour = (ctx: Ctx): void => {
   }
   const allowed = [...palette, "#ffffff", "#000000"];
   for (const l of layers) {
-    for (const c of coloursOf(l)) {
+    for (const c of colorsOf(l)) {
       if (!allowed.some((a) => distance(a, c) < 0.035)) {
         add(
-          "colour",
+          "color",
           "warn",
           `${c.toUpperCase()} isn't in the brand palette.`,
           l
@@ -422,7 +422,7 @@ export const checkFrame = (
   const ctx: Ctx = { add, doc, exportScale, frame, layers, roles, texts, u };
   checkCopy(ctx);
   checkType(ctx);
-  checkColour(ctx);
+  checkColor(ctx);
   checkLayout(ctx);
   checkLogo(ctx);
   checkImagery(ctx);

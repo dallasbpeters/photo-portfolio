@@ -262,7 +262,7 @@
   gap: 0.75rem;
   align-items: center;
 }
-/* The counts are supporting detail, so muted; beats the kit's own colour. */
+/* The counts are supporting detail, so muted; beats the kit's own color. */
 :root .finding-summary__search.text {
   color: var(--color-muted-ink);
 }

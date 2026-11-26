@@ -5,7 +5,7 @@ import type { ReviewConceptElementKind } from "./reviewConcept.js";
  * The open list of a select or dropdown menu: its fill, text, edge and
  * corners, and the row under the pointer. Each is optional; without it the
  * list follows the element itself (its fill, text, border and corners), and
- * the highlighted row is a soft tint of the text colour.
+ * the highlighted row is a soft tint of the text color.
  */
 export interface ConceptMenuLook {
   background?: string;

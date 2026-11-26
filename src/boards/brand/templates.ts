@@ -63,13 +63,13 @@ export interface Template {
   crop?: Rect;
   id: string;
   image: string;
-  /** Recolour the mark to this before placing it, when the surface demands. */
+  /** Recolor the mark to this before placing it, when the surface demands. */
   ink?: string;
   label: string;
-  /** How much of the mark's colour survives the blend. */
+  /** How much of the mark's color survives the blend. */
   opacity?: number;
   /**
-   * Paint the area this colour before the mark goes on it.
+   * Paint the area this color before the mark goes on it.
    *
    * For a mockup shipped with its own demo artwork already printed on the
    * surface. Without a plate the sample cover shows around whatever the mark

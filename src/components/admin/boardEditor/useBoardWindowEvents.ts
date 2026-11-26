@@ -171,7 +171,7 @@ export const useBoardWindowEvents = (deps: BoardWindowDeps) => {
       }
       // Undo and redo. Ignored while typing: a field has its own undo, and
       // stealing it would make editing a prompt lose the prompt rather than
-      // the last character. A slider or colour well isn't typing.
+      // the last character. A slider or color well isn't typing.
       if (
         (e.metaKey || e.ctrlKey) &&
         e.key.toLowerCase() === "z" &&

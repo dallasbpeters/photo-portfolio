@@ -3,8 +3,8 @@ import type { ImageTool } from "../types";
 
 /**
  * Soft mesh gradient backgrounds, after Background Studio and Sfumato: a
- * few large blurred colour fields over a ground colour, with optional film
- * grain. All colours come from the brand unless the ground is set.
+ * few large blurred color fields over a ground color, with optional film
+ * grain. All colors come from the brand unless the ground is set.
  */
 
 /** The film-grain filter (`#g`), or nothing at 0. Shared with liquid.ts. */
@@ -14,17 +14,17 @@ export const grain = (amount: number) =>
     : `<filter id="g" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope="${r2(amount / 100)}"/></feComponentTransfer></filter>`;
 
 export const meshTool: ImageTool = {
-  blurb: "Soft, blurred colour fields from the brand palette, with grain.",
+  blurb: "Soft, blurred color fields from the brand palette, with grain.",
   id: "mesh",
   kind: "image",
   name: "Gradient Backgrounds",
   params: [
-    { count: 5, key: "colors", label: "Colours", max: 8, type: "colors" },
+    { count: 5, key: "colors", label: "Colors", max: 8, type: "colors" },
     { key: "seed", label: "Seed", type: "seed" },
     {
       default: 5,
       key: "points",
-      label: "Colour fields",
+      label: "Color fields",
       max: 9,
       min: 2,
       type: "range",
@@ -58,7 +58,7 @@ export const meshTool: ImageTool = {
       key: "ground",
       label: "Ground",
       options: [
-        { label: "First brand colour", value: "first" },
+        { label: "First brand color", value: "first" },
         { label: "Lightest", value: "light" },
         { label: "Darkest", value: "dark" },
       ],

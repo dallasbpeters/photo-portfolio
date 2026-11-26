@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { applyTransform, rotatedSize } from "./export";
 
 /**
- * A 400x200 source with four distinctly coloured quadrants.
+ * A 400x200 source with four distinctly colored quadrants.
  *
- * The colours matter more than the dimensions: a transposed canvas or an
+ * The colors matter more than the dimensions: a transposed canvas or an
  * off-centre draw still produces a plausible-looking image, and only sampling a
  * known quadrant catches it. The bug this file was written for returned a
  * correctly-sized-looking canvas full of the wrong pixels.
@@ -30,15 +30,15 @@ const makeSource = (): HTMLCanvasElement => {
     [QUADRANTS.bottomLeft, 0, 100],
     [QUADRANTS.bottomRight, 200, 100],
   ];
-  for (const [colour, x, y] of cells) {
-    ctx.fillStyle = colour;
+  for (const [color, x, y] of cells) {
+    ctx.fillStyle = color;
     ctx.fillRect(x, y, 200, 100);
   }
   return canvas;
 };
 
-/** The colour at the centre of a canvas, as `#rrggbb`. */
-const centreColour = (canvas: HTMLCanvasElement): string => {
+/** The color at the centre of a canvas, as `#rrggbb`. */
+const centreColor = (canvas: HTMLCanvasElement): string => {
   const ctx = canvas.getContext("2d");
   if (!ctx) {
     throw new Error("no 2d context");
@@ -94,7 +94,7 @@ describe("applyTransform", () => {
       rotation: 0,
     });
     expect([out.width, out.height]).toEqual([200, 100]);
-    expect(centreColour(out)).toBe(QUADRANTS.topRight);
+    expect(centreColor(out)).toBe(QUADRANTS.topRight);
   });
 
   it("crops the bottom-left quadrant, not some other one", () => {
@@ -103,7 +103,7 @@ describe("applyTransform", () => {
       rotation: 0,
     });
     expect([out.width, out.height]).toEqual([200, 100]);
-    expect(centreColour(out)).toBe(QUADRANTS.bottomLeft);
+    expect(centreColor(out)).toBe(QUADRANTS.bottomLeft);
   });
 
   it("crops the bottom-right quadrant, not some other one", () => {
@@ -111,7 +111,7 @@ describe("applyTransform", () => {
       crop: { height: 0.5, width: 0.5, x: 0.5, y: 0.5 },
       rotation: 0,
     });
-    expect(centreColour(out)).toBe(QUADRANTS.bottomRight);
+    expect(centreColor(out)).toBe(QUADRANTS.bottomRight);
   });
 
   it("swaps the canvas dimensions for a quarter turn", () => {
@@ -127,7 +127,7 @@ describe("applyTransform", () => {
       crop: { height: 0.5, width: 0.5, x: 0.5, y: 0 },
       rotation: 90,
     });
-    expect(centreColour(out)).toBe(QUADRANTS.topLeft);
+    expect(centreColor(out)).toBe(QUADRANTS.topLeft);
   });
 
   it("never returns a zero-sized canvas for a vanishingly small crop", () => {

@@ -57,8 +57,8 @@
   padding-block-start: env(safe-area-inset-top, 0px);
   background-color: color-mix(in oklch, var(--background) 80%, transparent);
   border-block-end-style: solid;
-  /* Width and style as longhands so `.hairline`'s colour survives: the
-     `border-block-end` shorthand would reset the omitted colour to
+  /* Width and style as longhands so `.hairline`'s color survives: the
+     `border-block-end` shorthand would reset the omitted color to
      currentColor, which on this bar is the title's near-white. */
   border-block-end-width: 1px;
   -webkit-backdrop-filter: blur(12px);

@@ -16,7 +16,7 @@ import { downloadImage } from "./io/downloadImage";
 import { isVideoUrl } from "./io/isVideo";
 import { saveTargetOf } from "./io/saveTarget";
 import { isSvgUrl } from "./io/svgRaster";
-import { SvgColours } from "./panels/SvgColours";
+import { SvgColors } from "./panels/SvgColors";
 import { ToolPicker } from "./panels/ToolPicker";
 import { ToolPrompt } from "./panels/ToolPrompt";
 import { useAnchoredPanel } from "./panels/useAnchoredPanel";
@@ -71,7 +71,7 @@ interface BoardToolBarProps {
   onEditManually?: () => void;
   /** Hands the picture to the desktop vector editor. See useAffinityBridge. */
   onOpenInEditor?: (itemId: string) => void;
-  /** Changes the item (a picture's tint, from its Colours panel). */
+  /** Changes the item (a picture's tint, from its Colors panel). */
   onPatch?: (patch: Partial<BoardItem>) => void;
   /** Runs the tool. The words come from the picker when the tool needs them. */
   onRun: (
@@ -120,11 +120,11 @@ function EditorButton({
 }
 
 /**
- * An SVG's own colours, changed on the item rather than in a vector app.
+ * An SVG's own colors, changed on the item rather than in a vector app.
  * Answers "should I exist" itself (only for an SVG), and hangs its panel off
  * the bar on the bar's side, as the tool picker does.
  */
-function SvgColoursTool({
+function SvgColorsTool({
   above,
   item,
   onPatch,
@@ -144,10 +144,10 @@ function SvgColoursTool({
         aria-expanded={open}
         onClick={() => setOpen((was) => !was)}
         size="xs"
-        title="Change the colours this SVG is drawn in"
+        title="Change the colors this SVG is drawn in"
         variant="ghost"
       >
-        Colours
+        Colors
       </Button>
       {open ? (
         <div
@@ -157,7 +157,7 @@ function SvgColoursTool({
               : "board-toolbar__panel--below"
           }`}
         >
-          <SvgColours
+          <SvgColors
             itemId={item.id}
             onClose={() => setOpen(false)}
             onTint={
@@ -452,7 +452,7 @@ export function BoardToolBar({
           <EditorButton itemId={item.id} onOpen={onOpenInEditor} />
         )}
         <EditSvgButton anchor={anchor} item={item} />
-        <SvgColoursTool above={above} item={item} onPatch={onPatch} />
+        <SvgColorsTool above={above} item={item} onPatch={onPatch} />
         {applicable.length > 0 ? (
           <Button
             aria-expanded={picking || pending !== null}

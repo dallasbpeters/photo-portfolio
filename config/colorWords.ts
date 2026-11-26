@@ -1,13 +1,13 @@
-import { colourDistance, hexToRgb, type Rgb } from "./brandCheck.js";
+import { colorDistance, hexToRgb, type Rgb } from "./brandCheck.js";
 
 /**
- * Colours as words, because a hex code in a prompt gets drawn.
+ * Colors as words, because a hex code in a prompt gets drawn.
  *
  * `using only these colors: #2e84f5, #ffcd75` was going into prompts verbatim,
  * and the models that are good at text obliged: pictures came back with the hex
  * strings lettered across them. It is an obvious failure in hindsight — a prompt
  * is a description, and `#2e84f5` is a string of characters before it is a
- * colour.
+ * color.
  *
  * Naming them is also simply better instruction. Diffusion models have no
  * reliable notion of a hex triplet; "bright blue" is a concept they have seen a
@@ -54,7 +54,7 @@ const toHsl = ({ b, g, r }: Rgb): Hsl => {
  *
  * Common words rather than precise ones: "vermilion" is more accurate than
  * "orange" and much less useful to a model. Each entry is the upper bound of its
- * band, walked in order, so the table reads as the colour wheel does.
+ * band, walked in order, so the table reads as the color wheel does.
  */
 const HUES: readonly { name: string; upTo: number }[] = [
   { name: "red", upTo: 12 },
@@ -81,7 +81,7 @@ const hueName = (h: number): string => {
 };
 
 /**
- * A colour with almost no saturation is a neutral, and naming its hue is a lie.
+ * A color with almost no saturation is a neutral, and naming its hue is a lie.
  *
  * "very dark blue" for #1a1a1c is both wrong and misleading — a model will
  * produce something visibly blue. The greys get their own vocabulary.
@@ -111,12 +111,12 @@ const neutralName = (l: number): string => {
 };
 
 /**
- * One colour, described.
+ * One color, described.
  *
  * Lightness first, then saturation, then hue — "pale muted blue" — which is the
  * order English puts them in and so the order a model has seen them in.
  */
-export const describeColour = (hex: string): string | null => {
+export const describeColor = (hex: string): string | null => {
   const rgb = hexToRgb(hex);
   if (!rgb) {
     return null;
@@ -161,10 +161,10 @@ export const describeColour = (hex: string): string | null => {
 };
 
 /**
- * How different two colours must be to be worth naming separately.
+ * How different two colors must be to be worth naming separately.
  *
  * On the same redmean scale `brandCheck` uses, and deliberately small: the
- * choice of *word* does most of the collapsing, since two colours that describe
+ * choice of *word* does most of the collapsing, since two colors that describe
  * the same way are the same instruction however far apart they measure. This
  * only catches the near-identical pairs a tokens file is full of — three steps
  * of one blue, a hairline apart — that happen to land on different words.
@@ -179,13 +179,13 @@ const DISTINCT_ENOUGH = 12;
  * The most a described palette will list.
  *
  * Six is already more than a model will hold. A tokens file can easily produce
- * twenty-four, and a prompt ending in a wall of colour names crowds out the
+ * twenty-four, and a prompt ending in a wall of color names crowds out the
  * subject — which is the other half of why pictures were coming back wrong.
  */
 export const MAX_DESCRIBED = 6;
 
 /**
- * A palette as a phrase, keeping the colours that differ from each other.
+ * A palette as a phrase, keeping the colors that differ from each other.
  *
  * Order is preserved rather than sorted: a brand lists its primary first, and
  * that is the one a model should weigh most.
@@ -197,16 +197,16 @@ export const describePalette = (hexes: readonly string[]): string => {
       break;
     }
     const rgb = hexToRgb(hex);
-    const word = describeColour(hex);
+    const word = describeColor(hex);
     if (!(rgb && word)) {
       continue;
     }
-    // The word first, because two colours described alike are one instruction
+    // The word first, because two colors described alike are one instruction
     // however far apart they measure — "blue, blue" reads as emphasis nobody
     // asked for. Then distance, for near-identical values that name differently.
     const alreadySaid = kept.some((seen) => seen.word === word);
     const tooClose = kept.some(
-      (seen) => colourDistance(seen.rgb, rgb) < DISTINCT_ENOUGH
+      (seen) => colorDistance(seen.rgb, rgb) < DISTINCT_ENOUGH
     );
     if (alreadySaid || tooClose) {
       continue;

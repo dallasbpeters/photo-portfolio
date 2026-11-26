@@ -62,7 +62,7 @@ const HEAD_WEIGHT_ITEMS = weightItems(WEIGHTS);
 
 /**
  * The look `.type-scale select` gave the native controls: compact, tinted from
- * the current colour, so the triggers sit level with the number inputs.
+ * the current color, so the triggers sit level with the number inputs.
  */
 const SAMPLES: Record<string, string> = {
   body: "Body copy sets the pace for everything else on the page, so it should read without effort at length.",

@@ -1,5 +1,5 @@
 /*
- * Dark theme: the kit's colour tokens redrawn for a dark page, switched on
+ * Dark theme: the kit's color tokens redrawn for a dark page, switched on
  * from the account menu (data-theme="dark" on <html>). Same hues, lightness
  * flipped; the neutrals keep their faint warmth.
  */
@@ -30,7 +30,7 @@
 }
 
 /*
- * Components whose kit styles set a colour outright rather than through a
+ * Components whose kit styles set a color outright rather than through a
  * token: each is pointed back at the tokens for the dark page.
  */
 :root[data-theme="dark"] .card {
@@ -58,7 +58,7 @@
 /*
  * Badges are filled, and on the dark page the fills get lighter, so a badge
  * whose words were the page's ink went light-on-light. Every bright fill
- * takes the dark page colour for its words and icon instead.
+ * takes the dark page color for its words and icon instead.
  */
 :root[data-theme="dark"] .badge--ai,
 :root[data-theme="dark"] .badge--warning,
@@ -114,7 +114,7 @@
   --select-color: var(--color-ink);
 }
 
-/* A link made for a dark ground stays light: the page colour it used goes
+/* A link made for a dark ground stays light: the page color it used goes
    dark with the page. */
 :root[data-theme="dark"] .link--on-dark {
   --link-color: var(--kit-background);
@@ -127,7 +127,7 @@
 
 /*
  * Edges the kit draws in a fixed light grey: on the dark page they glare,
- * so they take the page's own border colour.
+ * so they take the page's own border color.
  */
 :root[data-theme="dark"] .button-group {
   --button-group-border: 1px solid var(--color-border);

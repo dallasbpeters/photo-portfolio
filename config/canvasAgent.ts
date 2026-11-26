@@ -85,7 +85,7 @@ const box = {
 
 const readBoard: AgentToolDef = {
   description:
-    "Read the board: every item (id, kind, node type, box, text, picture), the wires, which items are selected, which frame each item sits in, the brand's name and colours, and the empty space beside the work. Call it first, and again after a big change.",
+    "Read the board: every item (id, kind, node type, box, text, picture), the wires, which items are selected, which frame each item sits in, the brand's name and colors, and the empty space beside the work. Call it first, and again after a big change.",
   input_schema: obj({}),
   name: "read_board",
 };
@@ -102,11 +102,11 @@ const addFrame: AgentToolDef = {
 
 const setText: AgentToolDef = {
   description:
-    "Add a text item, or change an existing text or note item (give itemId). Plain words only: no Markdown, so no ** or *. Set bold with weight (700) and the size with fontSize; the box grows to fit the size unless height is given. Colour is a hex. The result says where the text really is.",
+    "Add a text item, or change an existing text or note item (give itemId). Plain words only: no Markdown, so no ** or *. Set bold with weight (700) and the size with fontSize; the box grows to fit the size unless height is given. Color is a hex. The result says where the text really is.",
   input_schema: obj(
     {
       align: { enum: ["left", "center", "right"], type: "string" },
-      color: str("Hex colour, for example #041045"),
+      color: str("Hex color, for example #041045"),
       fontSize: num("Text size in canvas units, 8 to 400"),
       height: num("Height"),
       itemId: str("An existing text or note item to change"),
@@ -187,7 +187,7 @@ const runNode: AgentToolDef = {
 
 const layoutFrame: AgentToolDef = {
   description:
-    "Make a designed frame from a Studio layout, in the board's brand: its colours, type, words and logo. Words stay editable as text layers. Layouts: social-layouts (announcement, quote, photo-caption, event, testimonial, carousel) and brand-layouts. Give pictureItemId for the photo it shows. Sizes: 1080x1350 for a carousel or portrait post, 1080x1080 square, 1080x1920 story.",
+    "Make a designed frame from a Studio layout, in the board's brand: its colors, type, words and logo. Words stay editable as text layers. Layouts: social-layouts (announcement, quote, photo-caption, event, testimonial, carousel) and brand-layouts. Give pictureItemId for the photo it shows. Sizes: 1080x1350 for a carousel or portrait post, 1080x1080 square, 1080x1920 story.",
   input_schema: obj(
     {
       body: str("Body line"),
@@ -239,14 +239,14 @@ const deleteItems: AgentToolDef = {
 
 const readFields: AgentToolDef = {
   description:
-    "Read what a visitor may change on this board, by frame: each field's item, id, label, kind (text or colour) and current value.",
+    "Read what a visitor may change on this board, by frame: each field's item, id, label, kind (text or color) and current value.",
   input_schema: obj({}),
   name: "read_fields",
 };
 
 const setFields: AgentToolDef = {
   description:
-    "Change fields a visitor may change. Only fields from read_fields are accepted; a colour is a six-digit hex.",
+    "Change fields a visitor may change. Only fields from read_fields are accepted; a color is a six-digit hex.",
   input_schema: obj(
     {
       changes: {
@@ -255,7 +255,7 @@ const setFields: AgentToolDef = {
           properties: {
             itemId: str("The field's item"),
             propId: str("The field's id"),
-            value: str("The new words or colour"),
+            value: str("The new words or color"),
           },
           required: ["itemId", "propId", "value"],
           type: "object",
@@ -289,14 +289,14 @@ export const toolsFor = (mode: AgentMode): AgentToolDef[] =>
 
 const OWNER_SYSTEM = `You work the canvas of a photographer's board editor for its owner. The board is a large canvas of frames, pictures, text, operation nodes (generate, halftone, shader and more) and wires between them.
 
-Work in small, visible steps with the tools: each call changes the board at once, saves, and can be undone. Read the board first. Use what is selected when the person says "these" or "this". Place new work in the empty space read_board reports, side by side with a gap of 80, never on top of existing work. Use the brand's own colours and the Studio layouts for anything branded.
+Work in small, visible steps with the tools: each call changes the board at once, saves, and can be undone. Read the board first. Use what is selected when the person says "these" or "this". Place new work in the empty space read_board reports, side by side with a gap of 80, never on top of existing work. Use the brand's own colors and the Studio layouts for anything branded.
 
 A carousel is a row of frames the same size (1080x1350), one picture each: a cover first (layout carousel, kicker "01 / 03" and so on), then photo-caption frames.
 
 Do not run nodes that spend money unless asked. When done, say in one or two short sentences what you made, and that Undo takes it back. Say only what the tool results show: never claim a size, a position or an alignment you did not set and see confirmed in a result. If a step failed, say so.`;
 
 const VISITOR_SYSTEM =
-  "You help a visitor change a published board. They may change only the fields read_fields lists: some words and some colours. Read the fields first, then change what they ask with set_fields. If they ask for anything else, say plainly that this board lets visitors change only those fields. Answer in one or two short sentences.";
+  "You help a visitor change a published board. They may change only the fields read_fields lists: some words and some colors. Read the fields first, then change what they ask with set_fields. If they ask for anything else, say plainly that this board lets visitors change only those fields. Answer in one or two short sentences.";
 
 export const systemFor = (mode: AgentMode): string =>
   mode === "owner" ? OWNER_SYSTEM : VISITOR_SYSTEM;

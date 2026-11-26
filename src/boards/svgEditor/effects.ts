@@ -16,11 +16,11 @@ import type { SvgEditorEngine } from "./engine";
 export interface Effects {
   /** Blur radius, in the file's units. 0 is off. */
   blur?: number;
-  /** Dither: the tones each colour is cut to, with noise to spread them. 0 is off. */
+  /** Dither: the tones each color is cut to, with noise to spread them. 0 is off. */
   dither?: number;
   /** Grain: film noise, 0–1. */
   grain?: number;
-  /** Posterize: the tones each colour is cut to, cleanly. 0 is off. */
+  /** Posterize: the tones each color is cut to, cleanly. 0 is off. */
   posterize?: number;
 }
 
@@ -57,7 +57,7 @@ export const effectsOf = (
 
 const num = (n: number) => Number(n.toFixed(4));
 
-/** Every colour cut to `levels` tones. */
+/** Every color cut to `levels` tones. */
 const steps = (levels: number) =>
   Array.from({ length: levels }, (_, i) => num(i / (levels - 1))).join(" ");
 

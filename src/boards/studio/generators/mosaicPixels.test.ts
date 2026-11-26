@@ -4,7 +4,7 @@ import { mosaicTool } from "./mosaic";
 /**
  * The Studio previews a mosaic by writing its pixels straight onto a canvas
  * rather than decoding the SVG. The two have to show the same picture: each
- * tile's centre is the same colour in both, painted tiles included.
+ * tile's centre is the same color in both, painted tiles included.
  */
 it.each(["square", "circle", "hex"])(
   "draws the same %s tiles as the SVG it puts on the board",
@@ -25,7 +25,7 @@ it.each(["square", "circle", "hex"])(
       width: 600,
     };
     const v = {
-      colour: "photo",
+      color: "photo",
       columns: 6,
       gap: 10,
       painted: "0.0#ff0000",
@@ -82,7 +82,7 @@ it("keeps every gap the same width at a preview size", async () => {
   const g = c.getContext("2d") as CanvasRenderingContext2D;
   mosaicTool.draw?.(
     g,
-    { colour: "photo", columns: 97, gap: 8, tile: "square" },
+    { color: "photo", columns: 97, gap: 8, tile: "square" },
     ctx
   );
   const row = g.getImageData(0, 200, 437, 1).data;

@@ -96,7 +96,7 @@ export const dropComposites = (list: BoardItem[]): BoardItem[] =>
     }
     // A halftone is a picture of its settings and its wired image, so any edit
     // can invalidate it for exactly the reason a composite can. Left behind, a
-    // stale render would export yesterday's colours while the node on screen
+    // stale render would export yesterday's colors while the node on screen
     // showed today's.
     if (
       item.nodeType === "standard" &&

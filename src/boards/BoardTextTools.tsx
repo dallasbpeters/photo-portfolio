@@ -313,7 +313,7 @@ export function BoardTextTools({
             the alpha to zero in the picker to hand it back. */}
         <ColorWell
           bindPalette
-          label="Text colour"
+          label="Text color"
           onChange={(color) =>
             set({ color: isTransparent(color) ? null : color })
           }

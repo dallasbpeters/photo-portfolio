@@ -2,7 +2,7 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it } from "vitest";
 import type { BoardItem } from "../../types";
-import { SvgColoursButton } from "./SvgColoursButton";
+import { SvgColorsButton } from "./SvgColorsButton";
 
 const SVG =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect fill='%23ff0000' width='4' height='4'/%3E%3C/svg%3E";
@@ -10,13 +10,13 @@ const SVG =
 const layer = (imageUrl: string) =>
   ({ id: "a", imageUrl, kind: "reference" }) as unknown as BoardItem;
 
-it("offers Colours for an SVG layer only, and lists its colours", async () => {
+it("offers Colors for an SVG layer only, and lists its colors", async () => {
   const host = document.createElement("div");
   document.body.append(host);
   const root = createRoot(host);
   act(() =>
     root.render(
-      <SvgColoursButton
+      <SvgColorsButton
         item={layer("https://b/a.png")}
         onPatch={() => undefined}
       />
@@ -25,12 +25,10 @@ it("offers Colours for an SVG layer only, and lists its colours", async () => {
   expect(host.querySelector("button")).toBeNull();
 
   act(() =>
-    root.render(
-      <SvgColoursButton item={layer(SVG)} onPatch={() => undefined} />
-    )
+    root.render(<SvgColorsButton item={layer(SVG)} onPatch={() => undefined} />)
   );
   const button = host.querySelector("button") as HTMLElement;
-  expect(button.textContent).toContain("Colours");
+  expect(button.textContent).toContain("Colors");
   await act(async () => {
     button.click();
     await new Promise((r) => setTimeout(r, 100));
@@ -50,7 +48,7 @@ it("edits the tint when the picture has one, and can take it off", async () => {
   const tinted = { ...layer(SVG), config: { tint: "#2f7cf6" } } as BoardItem;
   act(() =>
     root.render(
-      <SvgColoursButton item={tinted} onPatch={(p) => patches.push(p)} />
+      <SvgColorsButton item={tinted} onPatch={(p) => patches.push(p)} />
     )
   );
   await act(async () => {
@@ -63,7 +61,7 @@ it("edits the tint when the picture has one, and can take it off", async () => {
   act(() =>
     (
       [...panel.querySelectorAll("button")].find((b) =>
-        b.textContent?.includes("Use its own colours")
+        b.textContent?.includes("Use its own colors")
       ) as HTMLElement
     ).click()
   );

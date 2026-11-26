@@ -1,5 +1,5 @@
 /* A tabs element, in the editor's preview and on the review page alike.
-   Every colour and size falls back to the look tabs had before they were
+   Every color and size falls back to the look tabs had before they were
    settings. */
 .concept-tabs {
   position: relative;
@@ -50,8 +50,8 @@
   }
 }
 
-/* A tab that is not the current one, under the pointer: the hover colour,
-   else the active colour, so it reads as reachable. */
+/* A tab that is not the current one, under the pointer: the hover color,
+   else the active color, so it reads as reachable. */
 .concept-tabs__tab:not([aria-current]) {
   transition: color 120ms ease-out;
 }

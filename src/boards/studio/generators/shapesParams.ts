@@ -1,10 +1,10 @@
 import type { StudioParam, StudioValues } from "../types";
 import { numOr } from "./cellField";
-import { colourParams, groundParams, isOneOf } from "./patternCommon";
+import { colorParams, groundParams, isOneOf } from "./patternCommon";
 
 /**
  * The Shapes tool's settings, grouped as the panel lists them: the shape,
- * the path it repeats along, how it turns, how it grows, colour and fade,
+ * the path it repeats along, how it turns, how it grows, color and fade,
  * depth. Every "curve" bends a change along the copies: 0 is even, above 0
  * holds back and rushes at the end, below 0 rushes first and settles.
  */
@@ -210,20 +210,20 @@ export const SHAPES_PARAMS: StudioParam[] = [
   ),
   {
     default: "step",
-    key: "colourBy",
-    label: "Colour",
+    key: "colorBy",
+    label: "Color",
     options: [
       { label: "Each copy in turn", value: "step" },
       { label: "Blend along the copies", value: "blend" },
       { label: "Bands along the copies", value: "along" },
-      { label: "One colour", value: "one" },
+      { label: "One color", value: "one" },
     ],
     type: "select",
   },
   curve(
-    "colourCurve",
-    "Colour curve",
-    isOneOf("colourBy", "step", "blend", "along")
+    "colorCurve",
+    "Color curve",
+    isOneOf("colorBy", "step", "blend", "along")
   ),
   range("opacityFrom", "Opacity at the start (%)", 100, 0, 100),
   range("opacityTo", "Opacity at the end (%)", 100, 0, 100),
@@ -264,10 +264,10 @@ export const SHAPES_PARAMS: StudioParam[] = [
   ),
   {
     default: "one",
-    key: "connectColour",
-    label: "Connecting line colour",
+    key: "connectColor",
+    label: "Connecting line color",
     options: [
-      { label: "The last colour (ink)", value: "one" },
+      { label: "The last color (ink)", value: "one" },
       { label: "Each copy's own", value: "copies" },
     ],
     type: "select",
@@ -303,7 +303,7 @@ export const SHAPES_PARAMS: StudioParam[] = [
   range("jitter", "Jitter", 0, 0, 100),
   range("cx", "Centre across (%)", 50, -50, 150),
   range("cy", "Centre down (%)", 50, -50, 150),
-  ...colourParams(4, "Colours"),
+  ...colorParams(4, "Colors"),
   ...groundParams(SHAPES_BG),
 ];
 
@@ -324,7 +324,7 @@ export const SHAPES_LOOKS: { name: string; values: StudioValues }[] = [
   {
     name: "Stacked blocks",
     values: {
-      colourBy: "blend",
+      colorBy: "blend",
       count: 9,
       depth: 24,
       depthLength: 10,
@@ -339,7 +339,7 @@ export const SHAPES_LOOKS: { name: string; values: StudioValues }[] = [
   {
     name: "Bars that bunch",
     values: {
-      colourBy: "blend",
+      colorBy: "blend",
       count: 18,
       direction: 90,
       opacityFrom: 100,
@@ -388,7 +388,7 @@ export const SHAPES_LOOKS: { name: string; values: StudioValues }[] = [
   {
     name: "Rose of petals",
     values: {
-      colourBy: "along",
+      colorBy: "along",
       count: 260,
       face: "along",
       path: "rose",
@@ -402,7 +402,7 @@ export const SHAPES_LOOKS: { name: string; values: StudioValues }[] = [
   {
     name: "Stepped spiral",
     values: {
-      colourBy: "blend",
+      colorBy: "blend",
       count: 90,
       depth: 8,
       depthLength: 3,
@@ -417,9 +417,9 @@ export const SHAPES_LOOKS: { name: string; values: StudioValues }[] = [
   {
     name: "String art",
     values: {
-      colourBy: "blend",
+      colorBy: "blend",
       connect: "web",
-      connectColour: "copies",
+      connectColor: "copies",
       connectWeight: 0.75,
       count: 90,
       path: "ring",
@@ -433,7 +433,7 @@ export const SHAPES_LOOKS: { name: string; values: StudioValues }[] = [
   {
     name: "Fan of petals",
     values: {
-      colourBy: "along",
+      colorBy: "along",
       count: 18,
       face: "away",
       offset: 100,
@@ -449,7 +449,7 @@ export const SHAPES_LOOKS: { name: string; values: StudioValues }[] = [
   {
     name: "Kaleidoscope",
     values: {
-      colourBy: "blend",
+      colorBy: "blend",
       count: 40,
       face: "along",
       mirror: true,
@@ -496,7 +496,7 @@ export const SHAPES_LOOKS: { name: string; values: StudioValues }[] = [
   {
     name: "Words round a ring",
     values: {
-      colourBy: "blend",
+      colorBy: "blend",
       count: 24,
       face: "along",
       letters: "each",
@@ -512,7 +512,7 @@ export const SHAPES_LOOKS: { name: string; values: StudioValues }[] = [
   {
     name: "Word tunnel",
     values: {
-      colourBy: "blend",
+      colorBy: "blend",
       count: 22,
       path: "centre",
       shape: "text",

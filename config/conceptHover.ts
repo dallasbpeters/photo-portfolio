@@ -2,15 +2,15 @@ import { isConceptPaint } from "./conceptColor.js";
 import { type ConceptShadow, cleanShadow } from "./conceptShadow.js";
 
 /**
- * How an element changes under the pointer: fill, text, border colour and
+ * How an element changes under the pointer: fill, text, border color and
  * shadow. Each is optional — what is not set stays as it is. Tabs use only
- * the text colour, for the tabs that are not the current one.
+ * the text color, for the tabs that are not the current one.
  */
 export interface ConceptHover {
   background?: string;
   borderColor?: string;
   color?: string;
-  /** Cards and inputs with an icon: the icon's colour. */
+  /** Cards and inputs with an icon: the icon's color. */
   iconColor?: string;
   shadow?: ConceptShadow;
 }

@@ -13,7 +13,7 @@ import type { BoardItem } from "../../types";
 
 /**
  * What a visitor may change on a board, grouped by frame: text layers
- * switched to "Visitors can edit", and the text and colour settings the
+ * switched to "Visitors can edit", and the text and color settings the
  * component copies on it expose (overridable), as the server allows them
  * (api/_lib/boardVisitorEdit.ts).
  */
@@ -24,7 +24,7 @@ export interface VisitorField {
   itemId: string;
   label: string;
   propId: string;
-  /** Words in a text editor, or a colour in a picker. */
+  /** Words in a text editor, or a color in a picker. */
   type: "color" | "text";
   value: string;
 }

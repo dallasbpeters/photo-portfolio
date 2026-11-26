@@ -47,10 +47,10 @@ const scanFor = (doc: BrandKitDoc, url: string) =>
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 
 /** What a scan added, for the toast. */
-const findingsNote = (components: number, colours: number, logos: number) => {
+const findingsNote = (components: number, colors: number, logos: number) => {
   const parts = [plural(components, "component")];
-  if (colours > 0) {
-    parts.push(`${plural(colours, "new colour")} for the palette`);
+  if (colors > 0) {
+    parts.push(`${plural(colors, "new color")} for the palette`);
   }
   if (logos > 0) {
     parts.push(logos === 1 ? "the logo" : plural(logos, "logo"));
@@ -170,7 +170,7 @@ export function WebsitesEditor({
 
   /**
    * Scans the sites, one at a time, then puts every result on the kit: the
-   * components for the DESIGN.md, the colour variables added to the palette
+   * components for the DESIGN.md, the color variables added to the palette
    * and the logo added to the logos (each once, never replacing).
    */
   const scan = async (urls: string[]) => {
@@ -261,7 +261,7 @@ export function WebsitesEditor({
       <p className="brand-kit__hint">
         Scanning reads the buttons, links, inputs, cards, nav, type, corner
         radii and spacing each site draws, for the DESIGN.md below. It also adds
-        the site's colour variables to the palette and its logo to the logos,
+        the site's color variables to the palette and its logo to the logos,
         without replacing what's there.
       </p>
     </div>

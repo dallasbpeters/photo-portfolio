@@ -1,4 +1,4 @@
--- How a board's text is set: family, weight, colour, alignment and the rest.
+-- How a board's text is set: family, weight, color, alignment and the rest.
 --
 -- One JSONB column rather than a column per property. The full reasoning lives
 -- beside the code that reads and writes it, in config/textStyle.ts; the short
@@ -23,4 +23,4 @@
 ALTER TABLE board_items ADD COLUMN IF NOT EXISTS text_style JSONB;
 
 COMMENT ON COLUMN board_items.text_style IS
-  'Font family, weight, colour, alignment, line-height, letter-spacing, italic and transform for a text or note item. NULL means the defaults for the kind.';
+  'Font family, weight, color, alignment, line-height, letter-spacing, italic and transform for a text or note item. NULL means the defaults for the kind.';

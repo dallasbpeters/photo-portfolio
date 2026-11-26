@@ -16,20 +16,20 @@ import { paintedOf, tileKey } from "./paintedTiles";
 import {
   hex,
   luma,
-  mainColours,
+  mainColors,
   remapper,
   replacementsOf,
   rgb,
-} from "./recolour";
+} from "./recolor";
 
 /**
  * A picture as a tile mosaic, after Mozayk: the image is averaged into a grid
  * and each cell drawn as a square, circle, diamond, triangle or hexagon.
  *
- * Colour: the photo's own; recoloured, where the picture's main colours are
- * listed and each swapped for one you choose (recolour.ts); each tile snapped
- * to the nearest picked colour; by brightness, darkest tiles to the darkest
- * picked colour, in bands; or the same as a smooth gradient map.
+ * Color: the photo's own; recolored, where the picture's main colors are
+ * listed and each swapped for one you choose (recolor.ts); each tile snapped
+ * to the nearest picked color; by brightness, darkest tiles to the darkest
+ * picked color, in bands; or the same as a smooth gradient map.
  */
 
 const byLuma = (palette: string[]) =>
@@ -39,11 +39,11 @@ const byLuma = (palette: string[]) =>
     return luma(ar, ag, ab) - luma(br, bg, bb);
   });
 
-/** A brightness, 0 to 1, as one of the colours: dark to light, in bands. */
+/** A brightness, 0 to 1, as one of the colors: dark to light, in bands. */
 const band = (t: number, ramp: string[]) =>
   ramp[Math.min(ramp.length - 1, Math.floor(t * ramp.length))] ?? "#000000";
 
-/** A brightness, 0 to 1, blended smoothly along the colours. */
+/** A brightness, 0 to 1, blended smoothly along the colors. */
 const blend = (t: number, ramp: string[]) => {
   if (ramp.length < 2) {
     return ramp[0] ?? "#000000";
@@ -56,8 +56,8 @@ const blend = (t: number, ramp: string[]) => {
   return hex(ar + (br - ar) * f, ag + (bg - ag) * f, ab + (bb - ab) * f);
 };
 
-/** How a tile's averaged colour becomes its fill, for the chosen mode. */
-const colourer = (
+/** How a tile's averaged color becomes its fill, for the chosen mode. */
+const colorer = (
   mode: string,
   palette: string[],
   invert: boolean
@@ -73,10 +73,10 @@ const colourer = (
   return hex;
 };
 
-/** Earlier settings had a "Snap to brand colours" box rather than a mode. */
+/** Earlier settings had a "Snap to brand colors" box rather than a mode. */
 const modeOf = (v: Record<string, unknown>) => {
-  if (typeof v.colour === "string" && v.colour) {
-    return v.colour;
+  if (typeof v.color === "string" && v.color) {
+    return v.color;
   }
   return v.brand ? "nearest" : "photo";
 };
@@ -153,7 +153,7 @@ const gridOf = (
   const cell = w / cols;
   const rows = Math.max(1, Math.round(h / cell));
   // Sampled once per picture and grid: every repaint (a painted tile, a
-  // colour) used to re-draw the whole photo onto the grid first.
+  // color) used to re-draw the whole photo onto the grid first.
   const byImage =
     samples.get(image) ?? new Map<string, Uint8ClampedArray | null>();
   samples.set(image, byImage);
@@ -178,27 +178,27 @@ const gridOf = (
 
 const samples = new WeakMap<object, Map<string, Uint8ClampedArray | null>>();
 
-/** The picture's main colours, once per sampled grid and count. */
-const coloursCache = new WeakMap<
+/** The picture's main colors, once per sampled grid and count. */
+const colorsCache = new WeakMap<
   Uint8ClampedArray,
-  Map<number, ReturnType<typeof mainColours>>
+  Map<number, ReturnType<typeof mainColors>>
 >();
-const mainColoursOf = (data: Uint8ClampedArray, count: number) => {
-  const byCount = coloursCache.get(data) ?? new Map();
-  coloursCache.set(data, byCount);
+const mainColorsOf = (data: Uint8ClampedArray, count: number) => {
+  const byCount = colorsCache.get(data) ?? new Map();
+  colorsCache.set(data, byCount);
   if (!byCount.has(count)) {
-    byCount.set(count, mainColours(data, count));
+    byCount.set(count, mainColors(data, count));
   }
-  return byCount.get(count) as ReturnType<typeof mainColours>;
+  return byCount.get(count) as ReturnType<typeof mainColors>;
 };
 
 const countOf = (v: StudioValues) =>
   Math.max(2, Math.min(12, Number(v.count) || 5));
 
 /**
- * Each tile's colour before any painting, worked out once per picture and
- * colour settings: dragging the gap or changing the tile shape redraws
- * without colouring tens of thousands of tiles again.
+ * Each tile's color before any painting, worked out once per picture and
+ * color settings: dragging the gap or changing the tile shape redraws
+ * without coloring tens of thousands of tiles again.
  */
 const fillsCache = new WeakMap<Uint8ClampedArray, Map<string, string[]>>();
 const fillsOf = (
@@ -220,17 +220,17 @@ const fillsOf = (
   if (kept) {
     return kept;
   }
-  const colour =
+  const color =
     mode === "remap"
       ? remapper(
-          mainColoursOf(data, countOf(v)),
+          mainColorsOf(data, countOf(v)),
           replacementsOf(v.remap, countOf(v))
         )
-      : colourer(mode, ctx.palette, Boolean(v.invert));
+      : colorer(mode, ctx.palette, Boolean(v.invert));
   const out = new Array<string>(n);
   for (let t = 0; t < n; t += 1) {
     const i = t * 4;
-    out[t] = colour(data[i] ?? 0, data[i + 1] ?? 0, data[i + 2] ?? 0);
+    out[t] = color(data[i] ?? 0, data[i + 1] ?? 0, data[i + 2] ?? 0);
   }
   if (byKey.size > 8) {
     byKey.clear();
@@ -240,7 +240,7 @@ const fillsOf = (
 };
 
 /**
- * Every tile of the mosaic, in order: its shape, box and colour. Shared by the
+ * Every tile of the mosaic, in order: its shape, box and color. Shared by the
  * SVG (what goes on the board) and the preview, which draws the same tiles
  * straight onto a canvas instead of building and decoding an SVG each time.
  */
@@ -252,7 +252,7 @@ const eachTile = (
     x: number,
     y: number,
     s: number,
-    colour: string,
+    color: string,
     flip: boolean
   ) => void
 ) => {
@@ -270,11 +270,11 @@ const eachTile = (
   const fade = featherOf(data, cols, rows, Number(v.feather) || 0);
   const toEdge = edgeFadeOf(v, cols, rows);
   /**
-   * A tile's colour, or null for none: where the picture is see-through (a
+   * A tile's color, or null for none: where the picture is see-through (a
    * selection drawn from the frame, a cut-out) there's no tile unless one's
    * been painted, and feathered edges have fewer and fainter ones.
    */
-  const colourAt = (col: number, row: number): string | null => {
+  const colorAt = (col: number, row: number): string | null => {
     const at = row * cols + col;
     const mine = painted.size > 0 ? painted.get(tileKey(col, row)) : undefined;
     if (mine) {
@@ -293,10 +293,10 @@ const eachTile = (
   };
   for (let row = 0; row < rows; row += 1) {
     for (let col = 0; col < cols; col += 1) {
-      const colour = colourAt(col, row);
-      if (colour) {
+      const color = colorAt(col, row);
+      if (color) {
         const flip = (col + row) % 2 === 0;
-        emit(kind, col * cell + inset, row * cell + inset, s, colour, flip);
+        emit(kind, col * cell + inset, row * cell + inset, s, color, flip);
       }
     }
   }
@@ -304,7 +304,7 @@ const eachTile = (
 
 export const mosaicTool: ImageTool = {
   blurb:
-    "A picture rebuilt from tiles: in its own colours, snapped to yours, or recoloured by brightness. Goes in as an SVG.",
+    "A picture rebuilt from tiles: in its own colors, snapped to yours, or recolored by brightness. Goes in as an SVG.",
   draw: (g, v, ctx) => {
     drawPixels(
       g,
@@ -368,21 +368,21 @@ export const mosaicTool: ImageTool = {
     ...GRID_PARAMS,
     {
       default: "photo",
-      key: "colour",
-      label: "Colour",
+      key: "color",
+      label: "Color",
       options: [
         { label: "Photo's own", value: "photo" },
-        { label: "Recolour (swap each colour)", value: "remap" },
+        { label: "Recolor (swap each color)", value: "remap" },
         { label: "By brightness", value: "tones" },
         { label: "Gradient map", value: "blend" },
-        { label: "Nearest picked colour", value: "nearest" },
+        { label: "Nearest picked color", value: "nearest" },
       ],
       type: "select",
     },
     {
       default: 5,
       key: "count",
-      label: "Colours in the picture",
+      label: "Colors in the picture",
       max: 12,
       min: 2,
       type: "range",
@@ -397,7 +397,7 @@ export const mosaicTool: ImageTool = {
     {
       count: 4,
       key: "colors",
-      label: "Colours",
+      label: "Colors",
       max: 8,
       type: "colors",
       when: (v) => ["tones", "blend", "nearest"].includes(modeOf(v)),
@@ -405,7 +405,7 @@ export const mosaicTool: ImageTool = {
     {
       default: false,
       key: "invert",
-      label: "Light tiles get the dark colours",
+      label: "Light tiles get the dark colors",
       type: "checkbox",
       when: (v) => ["tones", "blend"].includes(modeOf(v)),
     },
@@ -439,8 +439,8 @@ export const mosaicTool: ImageTool = {
       );
     }
     const tiles: string[] = [];
-    eachTile(v, ctx, (kind, x, y, s, colour, flip) => {
-      const fill = paintOf(colour);
+    eachTile(v, ctx, (kind, x, y, s, color, flip) => {
+      const fill = paintOf(color);
       if (fill) {
         tiles.push(shape(kind, x, y, s, fill, flip));
       }
@@ -448,11 +448,11 @@ export const mosaicTool: ImageTool = {
     const lines = gridSvg(gridFrom(columnsOf(v), ctx), linesLook(v), ctx);
     return svgDoc(w, h, `${groundRect}${tiles.join("")}${lines}`);
   },
-  /** The picture's main colours, dark to light, for the Swap list. */
+  /** The picture's main colors, dark to light, for the Swap list. */
   sources: (v, ctx) => {
     const grid = modeOf(v) === "remap" ? gridOf(v, ctx) : null;
     return grid
-      ? mainColoursOf(grid.data, countOf(v)).map((c) => hex(...c))
+      ? mainColorsOf(grid.data, countOf(v)).map((c) => hex(...c))
       : [];
   },
   vector: true,

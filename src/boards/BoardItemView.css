@@ -44,7 +44,7 @@
 }
 
 /*
- * An input, which reads as the board's own colour until a wire is in flight.
+ * An input, which reads as the board's own color until a wire is in flight.
  *
  * Three states rather than two, and the middle one matters: while a wire is
  * being dragged, a port that *cannot* accept it dims instead of lighting up, so
@@ -168,7 +168,7 @@
  *
  * Straddling the corner, so it reads as attached to the item rather than as
  * part of its content. Amber because it is a count of things waiting, not a
- * fault. amber-300 on black — a fixed pair, since the badge keeps its colour
+ * fault. amber-300 on black — a fixed pair, since the badge keeps its color
  * whichever way the board inverts.
  */
 .board-item__comment-count {

@@ -188,7 +188,7 @@ export const ungroupVector = (item: BoardItem): BoardItem[] => {
  * Several vector shapes as one layer: the inverse of ungroup. Each path is
  * put into the board's units, moved to the shared box and joined, so the
  * letters stay exactly where they are. One fill for the whole, the first
- * shape's: a vector layer has one colour. Null when fewer than two can be
+ * shape's: a vector layer has one color. Null when fewer than two can be
  * joined (a rotated shape keeps its own layer).
  */
 export const groupVectors = (layers: BoardItem[]): BoardItem | null => {

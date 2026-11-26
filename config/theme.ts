@@ -334,11 +334,11 @@ export interface SiteTheme {
 }
 
 /**
- * Note colours a site starts with: a different hue per kind, so an issue
+ * Note colors a site starts with: a different hue per kind, so an issue
  * and a compliment are told apart at a glance.
  */
 export const DEFAULT_PIN_COLORS: Record<PinKind, string> = {
-  // Violet: no other kind's hue, and not a traffic-light colour, so it reads
+  // Violet: no other kind's hue, and not a traffic-light color, so it reads
   // as a category of finding rather than a grade.
   accessibility: "#7c3aed",
   issue: "#dc2626",
@@ -405,7 +405,7 @@ export const contrastRatio = (a: string, b: string): number => {
 
 /**
  * Black or white, whichever reads better on `fill`: the number and ring on a
- * note, and any ink set on a coloured ground.
+ * note, and any ink set on a colored ground.
  */
 export const inkOn = (fill: string): string =>
   contrastRatio(fill, "#ffffff") >= contrastRatio(fill, "#111111")

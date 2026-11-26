@@ -23,7 +23,7 @@ import { parseJsonBody } from "../_lib/parseBody.js";
  *
  * Also, here because the project is at Vercel's function limit:
  *   GET  ?search=warm amber poster → images from the library and every
- *        collection, by colour and mood (_lib/imageSearch.ts)
+ *        collection, by color and mood (_lib/imageSearch.ts)
  *   POST { action: "describe" }    → the next few undescribed images
  *        described; { described, left } (_lib/imageDescribe.ts)
  */

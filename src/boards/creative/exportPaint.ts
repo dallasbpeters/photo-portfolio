@@ -12,12 +12,12 @@ import { anchorFractions, anchorOf, type Fit, fitOf } from "./imageAnchor";
 
 /**
  * Shapes and pictures drawn onto the export's canvas (exportPng.ts): a shape
- * with its colour, Studio picture fill and border, and a picture cropped or
+ * with its color, Studio picture fill and border, and a picture cropped or
  * tinted as the board shows it.
  */
 
 /**
- * A closed shape's inside: its colour, then its Studio picture (cropped to
+ * A closed shape's inside: its color, then its Studio picture (cropped to
  * cover the box) where the shape is.
  */
 const paintInside = (
@@ -66,7 +66,7 @@ const drawPathShape = (
   }
 };
 
-/** A picture in one colour: drawn on its own, then filled where it shows. */
+/** A picture in one color: drawn on its own, then filled where it shows. */
 export const drawTinted = (
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement,

@@ -2,7 +2,7 @@ import { esc, svgDoc } from "../rng";
 import { inkOn } from "./harmony";
 
 /**
- * Rows of colour chips with their hex values, as an SVG for the board: a
+ * Rows of color chips with their hex values, as an SVG for the board: a
  * palette is one row, a set of ramps is one row per ramp.
  */
 

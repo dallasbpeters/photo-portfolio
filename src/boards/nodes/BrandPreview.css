@@ -27,7 +27,7 @@
   width: calc(var(--spacing) * 4);
   height: calc(var(--spacing) * 4);
   border-radius: var(--radius-control);
-  /* A hairline of the board's ink, so a white or near-white brand colour is
+  /* A hairline of the board's ink, so a white or near-white brand color is
      still a visible swatch rather than a hole in the card. */
   box-shadow: inset 0 0 0 var(--border-hairline)
     color-mix(in oklch, var(--color-board-ink) 20%, transparent);

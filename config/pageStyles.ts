@@ -1,5 +1,5 @@
 /**
- * A captured page's real styles: the colours, corner radii, borders and type
+ * A captured page's real styles: the colors, corner radii, borders and type
  * it uses, most used first, and what its buttons and pills look like. The
  * sign-in agent measures them in the live page as it takes each screenshot
  * (agents/audit/agent/tools/capture_screen.ts runs PAGE_STYLES_JS, its twin)
@@ -138,7 +138,7 @@ const line = (label: string, list: StyleCount[]): string =>
 export const describeStyles = (title: string, s: PageStyles): string =>
   [
     `Screen "${title}" — measured in the live page (value (times used)):`,
-    line("Text colours", s.text),
+    line("Text colors", s.text),
     line("Backgrounds", s.backgrounds),
     line("Borders", s.borders),
     line("Corner radii", s.radii),

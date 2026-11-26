@@ -84,10 +84,10 @@ export const imageSizeFor = (width: number, height: number): string => {
 const SYSTEM = `You write one prompt for an image model, for a picture that goes into a brand's ad or design.
 Reply with the prompt only: one paragraph, no preamble, no quotes, under 120 words.
 - Follow the request for what the picture shows. Never add products, people, places, claims or numbers it doesn't ask for.
-- Match the on-brand pictures first: their medium and technique (painted, printed, drawn, photographed), brushwork or texture, light, colour, composition and mood. Name the medium plainly at the start of the prompt.
+- Match the on-brand pictures first: their medium and technique (painted, printed, drawn, photographed), brushwork or texture, light, color, composition and mood. Name the medium plainly at the start of the prompt.
 - Where the written notes and the on-brand pictures disagree about medium or style, follow the pictures. Notes about past tools, files or experiments are history, not direction.
 - Steer clear of what the off-brand pictures show.
-- Describe colours in words, never as hex codes.
+- Describe colors in words, never as hex codes.
 - No words, letters, logos or watermarks in the picture: type and logo are set over it afterwards.
 - Leave calm, uncluttered space where a headline could sit.`;
 
@@ -148,7 +148,7 @@ const writePrompt = async (
     return prompt ? prompt.slice(0, MAX_PROMPT) : plainPrompt(doc, req);
   } catch (e) {
     // Claude is a refinement, not a requirement: without it the request and
-    // the kit's own description still make a brand-coloured picture.
+    // the kit's own description still make a brand-colored picture.
     console.warn("[brand-kits] image prompt fell back", e);
     return plainPrompt(doc, req);
   }

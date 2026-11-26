@@ -33,12 +33,12 @@ export interface MockupSources {
 }
 
 /**
- * The colour along the cover's spine edge, as a hex string.
+ * The color along the cover's spine edge, as a hex string.
  *
  * The left three per cent of the cover, averaged. On a Poster that is the
  * band and the ground; on a Horizon the ground; on a finished cover from
  * anywhere else it is whatever runs to the spine, which is what a printed
- * back would be if nobody designed one. The commonest colour there, so a
+ * back would be if nobody designed one. The commonest color there, so a
  * spiral crossing the edge does not average to mud.
  */
 /** A pixel's bin: 16 levels a channel, so near-identical pixels count together. */
@@ -57,8 +57,8 @@ export const edgeColorOf = (cover: HTMLImageElement): string => {
   }
   ctx.drawImage(cover, 0, 0, w, cover.naturalHeight, 0, 0, w, h);
   const d = ctx.getImageData(0, 0, w, h).data;
-  // The commonest colour, not the mean: a spiral crossing the edge averages
-  // to mud, while the ground it sits on is the colour that occurs most.
+  // The commonest color, not the mean: a spiral crossing the edge averages
+  // to mud, while the ground it sits on is the color that occurs most.
   const counts = new Map<number, number>();
   for (let i = 0; i < d.length; i += 4) {
     const key = binOf(d[i], d[i + 1], d[i + 2]);
@@ -73,7 +73,7 @@ export const edgeColorOf = (cover: HTMLImageElement): string => {
     }
   }
   // The average of the pixels in the winning bin, so the result is a real
-  // colour from the cover and not the bin's centre.
+  // color from the cover and not the bin's centre.
   let r = 0;
   let g = 0;
   let b = 0;
@@ -116,7 +116,7 @@ export const renderMockup = async (
   ]);
   const [trimW, trimH] = TRIMS[isTrim(config.trim) ? config.trim : "6x9"];
   const spine =
-    config.back === "colour"
+    config.back === "color"
       ? readColor(config.spine, "#293341")
       : edgeColorOf(cover);
   const canvas = await renderTemplate(template.base, [cover, ...others], {

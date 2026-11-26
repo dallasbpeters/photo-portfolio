@@ -275,7 +275,7 @@
   align-items: end;
 }
 
-/* A tinted column's colour, and a button column's style beside it. */
+/* A tinted column's color, and a button column's style beside it. */
 .review-concepts__table-tint {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));

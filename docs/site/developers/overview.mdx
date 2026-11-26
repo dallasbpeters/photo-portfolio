@@ -1,8 +1,8 @@
 ---
-title: "Developer overview: architecture and repository map"
-description: "How one codebase runs three photo sites and the studio: a Vite React SPA, Vercel serverless functions, a Neon database per site, and site resolution."
-sidebarTitle: "Overview"
-keywords: ["architecture", "repository map", "Vite", "React", "Vercel", "serverless functions", "Neon", "Drizzle", "VITE_SITE", "SITE", "resolveSite"]
+title: 'Developer overview: architecture and repository map'
+description: 'How one codebase runs three photo sites and the studio: a Vite React SPA, Vercel serverless functions, a Neon database per site, and site resolution.'
+sidebarTitle: 'Overview'
+keywords: ['architecture', 'repository map', 'Vite', 'React', 'Vercel', 'serverless functions', 'Neon', 'Drizzle', 'VITE_SITE', 'SITE', 'resolveSite']
 ---
 
 This page describes how the codebase is put together for developers. One repository runs three photography sites (`addison`, `cyan` and `dallas-images`) and the private studio behind them. It covers the front end and back end, how each deployment knows which site it is, how the databases are split, and where things live in the repository.
@@ -11,11 +11,11 @@ This page describes how the codebase is put together for developers. One reposit
 
 The project has three layers, and every site runs the same code in each of them.
 
-| Layer | What it is | Where |
-| --- | --- | --- |
-| Front end | A single-page app built with Vite, React 19, react-router-dom 7 and Tailwind CSS v4. UI primitives are shadcn on Base UI. | `src/` |
-| Back end | Vercel serverless functions in TypeScript, laid out with Vercel file routing. Shared server code lives in `api/_lib/`, which is not a route. | `api/` |
-| Database | Neon Postgres, one database per site. Drizzle (`getDb()`) is the typed query layer; older endpoints still use raw SQL through `getSql()`. | `db/`, `api/_lib/orm.ts`, `api/_lib/db.ts` |
+| Layer     | What it is                                                                                                                                   | Where                                      |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Front end | A single-page app built with Vite, React 19, react-router-dom 7 and Tailwind CSS v4. UI primitives are shadcn on Base UI.                    | `src/`                                     |
+| Back end  | Vercel serverless functions in TypeScript, laid out with Vercel file routing. Shared server code lives in `api/_lib/`, which is not a route. | `api/`                                     |
+| Database  | Neon Postgres, one database per site. Drizzle (`getDb()`) is the typed query layer; older endpoints still use raw SQL through `getSql()`.    | `db/`, `api/_lib/orm.ts`, `api/_lib/db.ts` |
 
 Code that both the browser and the server need, such as site configuration, node types, the review model and theme rules, lives in `config/`. Server-side relative imports use `.js` extensions because the serverless functions run as real ESM; `pnpm check:esm` enforces this for `api/` and `db/`.
 
@@ -32,20 +32,16 @@ A deployment learns which site it is from two environment variables:
 
 Both values go through `resolveSite()` in `config/sites.ts`, which looks the key up in the `SITES` table. The match is exact after trimming whitespace.
 
-<Warning>
-An unmatched key does not fail. `resolveSite()` falls back to the default site's configuration and keeps the unknown key, so a typo shows up as the wrong branding rather than as an error. The deployed keys are `addison`, `cyan` and `dallas-images`.
-</Warning>
+<Warning>An unmatched key does not fail. `resolveSite()` falls back to the default site's configuration and keeps the unknown key, so a typo shows up as the wrong branding rather than as an error. The deployed keys are `addison`, `cyan` and `dallas-images`.</Warning>
 
 On the server, `getSite()` in `api/_lib/site.ts` layers `SITE_*` environment variables over the resolved site with `applySiteOverrides()`. This is how a site created from the admin, which has no entry in `config/sites.ts`, gets its own name, domain, origins and email sender. Unset variables keep the compiled value.
 
 There are two layers of site identity:
 
 - **Identity and security** (`siteConfig` in `src/site.ts`): canonical domain, CORS origins and the email From address. It is fixed at build time and not editable at runtime.
-- **Content and theme** (`useSiteSettings()`): name, tagline, colours, fonts and the shader background, loaded from `/api/site-settings` and edited by an admin in **Settings**. See [Site settings](/guide/site-settings).
+- **Content and theme** (`useSiteSettings()`): name, tagline, colors, fonts and the shader background, loaded from `/api/site-settings` and edited by an admin in **Settings**. See [Site settings](/guide/site-settings).
 
-<Note>
-Locally, `scripts/dev-stack.mjs` copies `VITE_SITE` into `SITE`, so `pnpm dev`, `pnpm dev:addison` and `pnpm dev:cyan` set both from one value.
-</Note>
+<Note>Locally, `scripts/dev-stack.mjs` copies `VITE_SITE` into `SITE`, so `pnpm dev`, `pnpm dev:addison` and `pnpm dev:cyan` set both from one value.</Note>
 
 ## Repository map
 

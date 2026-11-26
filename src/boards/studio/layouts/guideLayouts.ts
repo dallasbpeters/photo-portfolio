@@ -3,7 +3,7 @@ import type { GuideTypeStyle } from "./brandCopy";
 import { LOGO_PARAMS, logoPage } from "./guideLogo";
 import {
   type Box,
-  colourGrid,
+  colorGrid,
   column,
   faceName,
   folio,
@@ -18,6 +18,7 @@ import {
   GUIDE_LETTER,
   letterPage,
   STATIONERY_PARAMS,
+  STATIONERY_SECTIONS,
 } from "./guidePrint";
 import { photo, rect, setText } from "./layoutKit";
 import { type Layout, type LayoutKit, layoutsTool } from "./layoutTool";
@@ -25,17 +26,17 @@ import { stacked } from "./tape";
 
 /**
  * Brand Guidelines: the pages a brand book is made of (a cover, the logo,
- * the colour, the type, the voice, and pages split left and right between a
+ * the color, the type, the voice, and pages split left and right between a
  * picture and words), set from the brand kit as the social posts are.
  *
  * Drawn on the pattern brand books share: a numbered running head over each
- * page's title, the colour page as one unbroken block of swatches, and the
+ * page's title, the color page as one unbroken block of swatches, and the
  * split pages turning the same parts to face either way.
  */
 
 /**
- * The cover's band of colour: along the top by default, or the bottom, or a
- * side, or none, as thick as set, in the Decoration colour when one is
+ * The cover's band of color: along the top by default, or the bottom, or a
+ * side, or none, as thick as set, in the Decoration color when one is
  * picked (the accent otherwise).
  */
 const coverBar = (k: LayoutKit): string => {
@@ -57,14 +58,9 @@ const coverBar = (k: LayoutKit): string => {
 
 const isCover = (v: StudioValues) => v.layout === "guide-cover";
 
-/** The cover's own settings: where its band of colour goes, and how thick. */
+/** The cover's own settings: where its band of color goes, and how thick. */
 /** Pages that show the logo, for its size setting. */
-const HAS_LOGO = new Set([
-  "guide-cover",
-  "guide-logo",
-  "guide-card",
-  "guide-letterhead",
-]);
+const HAS_LOGO = new Set(["guide-cover", "guide-logo"]);
 
 const COVER_PARAMS: StudioParam[] = [
   {
@@ -80,7 +76,7 @@ const COVER_PARAMS: StudioParam[] = [
   {
     default: "top",
     key: "coverBar",
-    label: "Colour band",
+    label: "Color band",
     options: [
       { label: "Top edge", value: "top" },
       { label: "Bottom edge", value: "bottom" },
@@ -158,8 +154,8 @@ const cover: (k: LayoutKit) => string = (k) => {
   );
 };
 
-/** The colour page: a narrow head, then the palette to every edge. */
-const colour: (k: LayoutKit) => string = (k) => {
+/** The color page: a narrow head, then the palette to every edge. */
+const color: (k: LayoutKit) => string = (k) => {
   const { m, u, W, H } = k;
   const headH = Math.max(u * 18, H * (k.wide ? 0.22 : 0.17));
   const head = runningHead(k, m, m * 0.7, W - m * 2);
@@ -174,11 +170,11 @@ const colour: (k: LayoutKit) => string = (k) => {
       { w: W - m * 2, x: m, y: m * 0.7 },
       u * 2,
       () => head.svg + title.svg
-    ) + colourGrid(k, { h: H - headH, w: W, x: 0, y: headH })
+    ) + colorGrid(k, { h: H - headH, w: W, x: 0, y: headH })
   );
 };
 
-/** A picture (or a block of the brand colour) on one side, words on the other. */
+/** A picture (or a block of the brand color) on one side, words on the other. */
 const split =
   (side: "left" | "right"): ((k: LayoutKit) => string) =>
   (k) => {
@@ -423,17 +419,17 @@ export const GUIDE_LAYOUTS: Layout[] = [
     label: "Logo page",
     picture: "logo",
     words: {
-      body: "Keep the dashed space around the mark clear. Set it on the brand's own colours; never on a busy picture.",
+      body: "Keep the dashed space around the mark clear. Set it on the brand's own colors; never on a busy picture.",
       headline: "The mark",
       kicker: "01 · Logo",
     },
   },
   {
     brand: () => ({ headline: null, kicker: null }),
-    draw: colour,
-    id: "guide-colour",
-    label: "Colour page",
-    words: { headline: "Colour", kicker: "02 · Palette" },
+    draw: color,
+    id: "guide-color",
+    label: "Color page",
+    words: { headline: "Color", kicker: "02 · Palette" },
   },
   {
     brand: () => ({ headline: null, kicker: null }),
@@ -517,10 +513,11 @@ export const GUIDE_LAYOUTS: Layout[] = [
 
 export const guideLayoutsTool = layoutsTool({
   blurb:
-    "Brand guideline pages from the kit: a cover, the logo, a full colour grid, typography, voice, picture-and-words pages split left or right, the business card and the letterhead.",
+    "Brand guideline pages from the kit: a cover, the logo, a full color grid, typography, voice, picture-and-words pages split left or right, the business card and the letterhead.",
   extraParams: [...COVER_PARAMS, ...LOGO_PARAMS, ...STATIONERY_PARAMS],
   id: "guide-layouts",
   layouts: GUIDE_LAYOUTS,
   name: "Brand Guidelines",
   pictureLabel: "Logo or photo",
+  sections: STATIONERY_SECTIONS,
 });

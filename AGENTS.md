@@ -309,7 +309,7 @@ readout, count, coordinate and hex value.
 Sizes are fixed `rem`, not fluid. This is a product UI; a control that changes
 size with the viewport is a control that has moved.
 
-### Colour
+### Color
 
 Keep the OKLCH tokens. Two changes:
 
@@ -318,9 +318,9 @@ Keep the OKLCH tokens. Two changes:
   `#041045`, a deep navy, around 265°. Carry a chroma of 0.006–0.012 through
   the greys. It is below the threshold of being noticed and above the threshold
   of being felt.
-- **Spend accent at 10%, not 40%.** Colour means _state_ — running, failed,
+- **Spend accent at 10%, not 40%.** Color means _state_ — running, failed,
   selected, wired — and nothing else. It works because it is rare. A palette in
-  which everything is coloured says nothing.
+  which everything is colored says nothing.
 
 ### Design Principles
 

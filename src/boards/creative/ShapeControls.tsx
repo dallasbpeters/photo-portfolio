@@ -29,8 +29,8 @@ const SIDE_ICON: Record<BorderSide, typeof PanelTop> = {
 const FIRST_BORDER = 8;
 
 /**
- * Paint for a shape: its fill (a colour, or a picture from the Studio over
- * it), its border (colour, weight, and for a box, which sides), and the
+ * Paint for a shape: its fill (a color, or a picture from the Studio over
+ * it), its border (color, weight, and for a box, which sides), and the
  * shape's own settings (sides, points, corners).
  */
 export function ShapeControls({

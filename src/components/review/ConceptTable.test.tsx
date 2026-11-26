@@ -111,7 +111,7 @@ it("edits a two-line cell in two boxes and adds a row", async () => {
   expect(preview().querySelectorAll("tbody tr")).toHaveLength(3);
 });
 
-it("draws grid lines, an outline, or no lines, in the chosen width and colour", () => {
+it("draws grid lines, an outline, or no lines, in the chosen width and color", () => {
   const draw = (borders: object) =>
     act(() =>
       root.render(
@@ -153,7 +153,7 @@ it("draws grid lines, an outline, or no lines, in the chosen width and colour", 
   ).toBe("none");
 });
 
-it("draws icon and button cells and the header's colours", () => {
+it("draws icon and button cells and the header's colors", () => {
   act(() =>
     root.render(
       <ReviewConceptElementView

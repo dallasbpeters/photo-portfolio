@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
  * Two things here are deliberate, because their absence is what drove 60 call
  * sites to re-skin this component by hand:
  *
- * 1. Colours come from `--btn-*` custom properties rather than literal classes.
+ * 1. Colors come from `--btn-*` custom properties rather than literal classes.
  *    Buttons are painted on two surfaces — the dark admin chrome and the board
  *    editor's inverting paper — and a surface sets those variables once for
  *    everything inside it (see `index.css`). A button never needs to know which
@@ -108,7 +108,7 @@ const buttonVariants = cva(
       tone: {
         /**
          * A toggle whose "on" state is worth seeing across a grid — today the
-         * homepage-slideshow star. It colours from `aria-pressed`, which the
+         * homepage-slideshow star. It colors from `aria-pressed`, which the
          * button must already carry for screen readers, so the state is stated
          * once instead of once for assistive tech and again in a ternary.
          */

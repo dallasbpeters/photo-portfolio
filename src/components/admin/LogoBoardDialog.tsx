@@ -41,7 +41,7 @@ import "./LogoBoardDialog.css";
  * The brief for a new logo board.
  *
  * Only what the board can't guess: the name, what it is for, which directions
- * to start, and optionally a brand kit to pull colours from. Everything after
+ * to start, and optionally a brand kit to pull colors from. Everything after
  * this happens on the board — the prompt, the model and the count are all
  * ordinary node settings there, editable like any others.
  *
@@ -179,7 +179,7 @@ export function LogoBoardDialog({
             <span className="admin-label admin-label--quiet">Brand kit</span>
             <Select
               items={[
-                { label: "None — pick colours below", value: "" },
+                { label: "None — pick colors below", value: "" },
                 ...kits.map((kit) => ({ label: kit.name, value: kit.id })),
               ]}
               name="brandKitId"
@@ -194,7 +194,7 @@ export function LogoBoardDialog({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">None — pick colours below</SelectItem>
+                <SelectItem value="">None — pick colors below</SelectItem>
                 {kits.map((kit) => (
                   <SelectItem key={kit.id} value={kit.id}>
                     {kit.name}
@@ -205,7 +205,7 @@ export function LogoBoardDialog({
           </label>
 
           <div className="logo-board-dialog__field">
-            <span className="admin-label admin-label--quiet">Colours</span>
+            <span className="admin-label admin-label--quiet">Colors</span>
             <LogoColorPicker
               colors={colors}
               kit={kits.find((kit) => kit.id === brandKitId) ?? null}

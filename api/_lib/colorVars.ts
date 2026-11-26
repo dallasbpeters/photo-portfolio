@@ -1,5 +1,5 @@
 /**
- * A board's colour variables as they may be stored: a short list of
+ * A board's color variables as they may be stored: a short list of
  * { id, name, value } with a plain six-digit hex value. Anything else is
  * dropped, so one bad entry cannot cost the rest.
  */
@@ -34,7 +34,7 @@ export const parseColorVars = (value: unknown): ColorVarDto[] | null => {
     const name =
       typeof v.name === "string" && v.name.trim()
         ? v.name.trim().slice(0, 40)
-        : "Colour";
+        : "Color";
     out.push({ id: v.id, name, value: v.value.toLowerCase() });
   }
   return out;

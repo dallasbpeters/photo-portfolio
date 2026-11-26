@@ -76,7 +76,7 @@ describe("designMd", () => {
     );
     expect(front).toContain("fontFamily: Public Sans");
     expect(front).toContain('backgroundColor: "{colors.primary}"');
-    // Every other colour is a block, so no token is left unused.
+    // Every other color is a block, so no token is left unused.
     expect(front).toContain(
       'block-parchment:\n    backgroundColor: "{colors.parchment}"\n    textColor: "{colors.ink}"'
     );

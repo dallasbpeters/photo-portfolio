@@ -12,9 +12,9 @@ import { ShaderPanel } from "./ShaderPanel";
  * inserted node has none of them and every caller resolves a missing setting to
  * "". That is a string, so the guard meant to fall back to the declared default
  * passed it straight through: the ink swatch drew the "no fill" chequerboard
- * and its picker opened on white, neither being the colour the node was using
+ * and its picker opened on white, neither being the color the node was using
  * to render. Nothing was broken about the picker itself — it was being told the
- * node had no colour.
+ * node had no color.
  */
 
 let host: HTMLDivElement | null = null;
@@ -123,7 +123,7 @@ describe("the halftone's settings before anyone touches them", () => {
     expect(swatch?.getAttribute("style")).not.toContain("linear-gradient");
   });
 
-  it("still shows a colour that has been chosen", async () => {
+  it("still shows a color that has been chosen", async () => {
     // The fallback must not outrank a real stored value.
     await mount({ ink: "#ff0000" });
     const swatch = wellFor("Ink")?.querySelector("span");
@@ -134,7 +134,7 @@ describe("the halftone's settings before anyone touches them", () => {
     await mount({});
     wellFor("Ink")?.click();
     await flush();
-    // The OKLCH picker shows the colour it opened on as hex under its field.
+    // The OKLCH picker shows the color it opened on as hex under its field.
     expect(document.querySelector(".oklch__hex")?.textContent).toContain(
       "#27444d"
     );

@@ -1,13 +1,13 @@
 /**
- * A rendered page's colour theme and logo, read the way scanPage.mjs reads
+ * A rendered page's color theme and logo, read the way scanPage.mjs reads
  * its components: plain browser JavaScript run against `win` (the admin's
  * sandboxed frame, src/lib/scanSite.ts), each function carrying its helpers
  * inside so it can also be handed to Playwright's page.evaluate().
  */
 
 /**
- * The page's colour variables: every custom property whose value is a
- * colour, from the page's own CSS (its <style> blocks, any stylesheet the
+ * The page's color variables: every custom property whose value is a
+ * color, from the page's own CSS (its <style> blocks, any stylesheet the
  * browser lets this read, and `extraCss`, the linked stylesheets the server
  * fetched, since a sandboxed frame can't read those itself). Values are the
  * browser's own, so a variable made of other variables resolves; each comes
@@ -51,7 +51,7 @@ export function scanColors(win = window, extraCss = "") {
     }
   }
   texts.push(extraCss);
-  // Builders like Framer set most colours in style attributes on elements.
+  // Builders like Framer set most colors in style attributes on elements.
   for (const el of [...doc.querySelectorAll("[style*='var(']")].slice(
     0,
     8000
@@ -125,7 +125,7 @@ export function scanColors(win = window, extraCss = "") {
 /**
  * The site's logo: the mark in the link home, or anything labelled a logo,
  * near the top of the page. An <img> comes back as its address; an inline
- * <svg> as markup with the colours the page gave it written in (they often
+ * <svg> as markup with the colors the page gave it written in (they often
  * come from the page's CSS, which a copy on its own wouldn't have), any
  * <use> it borrows from filled in, and nothing that runs.
  */
@@ -203,7 +203,7 @@ export function scanLogo(win = window) {
     return src ? { alt: label, kind: "img", src } : null;
   }
 
-  // An inline SVG: borrowed <use> parts filled in, page colours written in.
+  // An inline SVG: borrowed <use> parts filled in, page colors written in.
   const copy = chosen.cloneNode(true);
   const originals = [chosen, ...chosen.querySelectorAll("*")];
   const copies = [copy, ...copy.querySelectorAll("*")];
@@ -255,9 +255,9 @@ export function scanLogo(win = window) {
     }
     use.replaceWith(g);
   }
-  // Colours that come from the page's variables (fill="var(--a, var(--b,
+  // Colors that come from the page's variables (fill="var(--a, var(--b,
   // blue))"), resolved against the site's theme rather than one spot's
-  // override, so the chosen keeps its own colours as a file.
+  // override, so the chosen keeps its own colors as a file.
   const rootCs = win.getComputedStyle(doc.documentElement);
   // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: a small bracket-matching parser, clearer in one piece
   const resolveVars = (value, depth) => {

@@ -1,11 +1,11 @@
-import { rgb } from "../generators/recolour";
-import type { NamedColour } from "./brandCopy";
+import { rgb } from "../generators/recolor";
+import type { NamedColor } from "./brandCopy";
 import { contrast, photo, rect, said, setText } from "./layoutKit";
 import type { LayoutKit } from "./layoutTool";
 import { raw, stacked } from "./tape";
 
 /**
- * The parts brand guideline pages are made of: the colour grid (swatches
+ * The parts brand guideline pages are made of: the color grid (swatches
  * touching, square-cornered, each with its name and values), the page's
  * running heads, and a logo set in a tile with its clear space marked.
  */
@@ -25,14 +25,14 @@ const FACE_SOURCE = /^[a-z]:/;
 const WHITE = "#ffffff";
 const BLACK = "#111111";
 
-/** The kit's colours by name; the palette, numbered, when there is no kit. */
-export const guideColours = (k: LayoutKit): NamedColour[] => {
-  const named = (k.brand?.colours ?? []).filter((c) => HEX6.test(c.value));
+/** The kit's colors by name; the palette, numbered, when there is no kit. */
+export const guideColors = (k: LayoutKit): NamedColor[] => {
+  const named = (k.brand?.colors ?? []).filter((c) => HEX6.test(c.value));
   const list = named.length
     ? named
     : k.palette
         .filter((c) => HEX6.test(c))
-        .map((value, i) => ({ name: `Colour ${i + 1}`, value }));
+        .map((value, i) => ({ name: `Color ${i + 1}`, value }));
   const seen = new Set<string>();
   return list
     .filter((c) => {
@@ -46,19 +46,19 @@ export const guideColours = (k: LayoutKit): NamedColour[] => {
     .slice(0, MAX_SWATCHES);
 };
 
-/** White or near-black, whichever reads harder on a colour. */
-export const inkOn = (colour: string): string =>
-  contrast(WHITE, colour) >= contrast(BLACK, colour) ? WHITE : BLACK;
+/** White or near-black, whichever reads harder on a color. */
+export const inkOn = (color: string): string =>
+  contrast(WHITE, color) >= contrast(BLACK, color) ? WHITE : BLACK;
 
 /** How many columns make the cells nearest to square in a box. */
 const columnsFor = (n: number, box: Box) =>
   Math.min(n, Math.max(1, Math.round(Math.sqrt((n * box.w) / box.h))));
 
-const swatch = (k: LayoutKit, colour: NamedColour, cell: Box, last: Box) => {
-  const on = inkOn(colour.value);
+const swatch = (k: LayoutKit, color: NamedColor, cell: Box, last: Box) => {
+  const on = inkOn(color.value);
   const pad = Math.max(k.u * 1.6, Math.min(cell.w, cell.h) * 0.07);
   const w = cell.w - pad * 2;
-  const name = setText(k.body, colour.name, {
+  const name = setText(k.body, color.name, {
     fill: on,
     lead: 1.1,
     maxLines: 2,
@@ -67,11 +67,11 @@ const swatch = (k: LayoutKit, colour: NamedColour, cell: Box, last: Box) => {
     x: cell.x + pad,
     y: cell.y + pad,
   });
-  const [r = 0, g = 0, b = 0] = rgb(colour.value);
+  const [r = 0, g = 0, b = 0] = rgb(color.value);
   const valueSize = k.u * 2.1;
   const values = setText(
     k.body,
-    `${colour.value.toUpperCase()}\nRGB ${r} ${g} ${b}`,
+    `${color.value.toUpperCase()}\nRGB ${r} ${g} ${b}`,
     {
       fill: on,
       lead: 1.3,
@@ -85,25 +85,25 @@ const swatch = (k: LayoutKit, colour: NamedColour, cell: Box, last: Box) => {
   );
   // A hair over the next cell, so no seam of ground shows between them.
   return (
-    rect(cell.x, cell.y, last.w, last.h, colour.value) + name.svg + values.svg
+    rect(cell.x, cell.y, last.w, last.h, color.value) + name.svg + values.svg
   );
 };
 
 /**
- * The palette as one block of colour filling the box: no gap, no corners.
+ * The palette as one block of color filling the box: no gap, no corners.
  * The last row's cells widen to close the row.
  */
-export const colourGrid = (k: LayoutKit, box: Box): string => {
-  const colours = guideColours(k);
-  const n = colours.length;
+export const colorGrid = (k: LayoutKit, box: Box): string => {
+  const colors = guideColors(k);
+  const n = colors.length;
   if (!n) {
     return rect(box.x, box.y, box.w, box.h, k.c.muted);
   }
   const cols = columnsFor(n, box);
   const rows = Math.ceil(n / cols);
   const h = box.h / rows;
-  return colours
-    .map((colour, i) => {
+  return colors
+    .map((color, i) => {
       const row = Math.floor(i / cols);
       const inRow = row === rows - 1 ? n - row * cols : cols;
       const col = i - row * cols;
@@ -115,7 +115,7 @@ export const colourGrid = (k: LayoutKit, box: Box): string => {
         x: cell.x,
         y: cell.y,
       };
-      return swatch(k, colour, cell, over);
+      return swatch(k, color, cell, over);
     })
     .join("");
 };
@@ -183,7 +183,7 @@ export const folio = (k: LayoutKit, box: Box) => {
 };
 
 /**
- * The logo in a tile of colour, fitted with clear space around it, and the
+ * The logo in a tile of color, fitted with clear space around it, and the
  * clear space drawn as a dashed box on the first tile.
  */
 export const logoTile = (

@@ -3,7 +3,7 @@ import { Text } from "../kit/Text";
 import "./ColorGallery.css";
 
 /**
- * The theme's colours as swatches: each token's name, the variable to use
+ * The theme's colors as swatches: each token's name, the variable to use
  * and the value it has right now. Read from the page rather than listed
  * here, so it shows the kit as loaded (and the dark theme when it is on).
  */
@@ -52,7 +52,7 @@ export function ColorGallery() {
     };
   }, []);
   return (
-    <ul aria-label="Theme colours" className="color-gallery">
+    <ul aria-label="Theme colors" className="color-gallery">
       {TOKENS.filter(({ name }) => values[name] !== "").map(
         ({ name, role }) => (
           <li className="color-gallery__item" key={name}>

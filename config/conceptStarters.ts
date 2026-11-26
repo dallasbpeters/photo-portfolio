@@ -10,8 +10,8 @@ import type {
 import { contrastRatio, inkOn } from "./theme.js";
 
 /**
- * Where new elements start: the kit's palette colour for a role, and the
- * starting look of the kinds that need more than colour and type.
+ * Where new elements start: the kit's palette color for a role, and the
+ * starting look of the kinds that need more than color and type.
  */
 
 export const paletteColor = (
@@ -49,13 +49,13 @@ export const tableFromKit = (brandDoc?: BrandKitDoc | null): ConceptTable => {
     : { ...DEFAULT_TABLE, columns };
 };
 
-/** WCAG AA for normal text: what a starting colour must reach on its fill. */
+/** WCAG AA for normal text: what a starting color must reach on its fill. */
 const READABLE = 4.5;
 
 /**
- * The first of the kit's colours for these roles that can be read on
+ * The first of the kit's colors for these roles that can be read on
  * `ground`, then its ink, then the fallback; failing all, black or white.
- * A kit's accent is often a light colour (a pale yellow), and a badge set in
+ * A kit's accent is often a light color (a pale yellow), and a badge set in
  * it on a light fill came out all but white.
  */
 export const readableColor = (
@@ -98,7 +98,7 @@ export const badgeLook = (
 };
 
 /**
- * A tag starts as a quiet chip: no fill colour of its own, plain ink, a thin
+ * A tag starts as a quiet chip: no fill color of its own, plain ink, a thin
  * grey edge and small square-ish corners, so it reads as a label, not a state.
  */
 export const tagLook = (
@@ -138,7 +138,7 @@ export const progressLook = (
  */
 /**
  * A panel's close control for its hide slot: an icon-only button, so it has
- * every button setting (fill, border, corners, shadow, padding, icon colour
+ * every button setting (fill, border, corners, shadow, padding, icon color
  * and size, hover) and can follow a kit button style. A clear round chevron to start.
  */
 export const closeButton = (
@@ -149,7 +149,7 @@ export const closeButton = (
   brandDoc?: BrandKitDoc | null
 ): ReviewConceptElement => {
   // Clear, in the kit's ink, on whatever the panel is: a kit's "surface"
-  // can be a brand colour (one was orange), and a close control filled with
+  // can be a brand color (one was orange), and a close control filled with
   // it shouted louder than the panel's own content. The kit sets its own in
   // the panel style's close slot.
   const ground = paletteColor(brandDoc, ["background", "paper"], "#ffffff");

@@ -9,7 +9,7 @@ export function roleLabel(role: string) {
   return role.charAt(0).toUpperCase() + role.slice(1);
 }
 
-/** Keep authored kit names. On transfer, match status colours by role first. */
+/** Keep authored kit names. On transfer, match status colors by role first. */
 export function schemePalette(
   target: PaletteEntry[],
   source: PaletteEntry[],

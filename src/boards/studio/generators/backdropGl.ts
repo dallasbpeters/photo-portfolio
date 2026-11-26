@@ -1,5 +1,5 @@
 import {
-  BACKDROP_COLOURS,
+  BACKDROP_COLORS,
   FRAGMENT_SOURCE,
   UNIFORMS,
   type Uniform,
@@ -22,8 +22,8 @@ export interface BackdropFrame {
   angle: number;
   ascii: { on: boolean; size: number };
   blur: number;
-  /** The colours as OKLab triples. */
-  colours: [number, number, number][];
+  /** The colors as OKLab triples. */
+  colors: [number, number, number][];
   contrast: number;
   detail: number;
   dither: { levels: number; mode: number; size: number };
@@ -34,7 +34,7 @@ export interface BackdropFrame {
   halftone: { angle: number; mode: number; size: number };
   phase: number;
   pixelate: number;
-  /** A point per colour for the mesh shape, 0 to 1 over the piece. */
+  /** A point per color for the mesh shape, 0 to 1 over the piece. */
   points: [number, number][];
   scale: number;
   seed: [number, number, number, number];
@@ -132,8 +132,8 @@ export const backdropLimit = (): number => ready()?.limit ?? 0;
 
 /** `rows` as one flat list of `width` numbers each, the last row repeated. */
 const padded = (rows: number[][], width: number): Float32Array => {
-  const out = new Float32Array(BACKDROP_COLOURS * width);
-  for (let i = 0; i < BACKDROP_COLOURS; i += 1) {
+  const out = new Float32Array(BACKDROP_COLORS * width);
+  for (let i = 0; i < BACKDROP_COLORS; i += 1) {
     const row = rows[Math.min(i, rows.length - 1)] ?? [];
     for (let k = 0; k < width; k += 1) {
       out[i * width + k] = row[k] ?? 0;
@@ -148,11 +148,11 @@ const setAll = (
   f: BackdropFrame
 ) => {
   const one = (u: Uniform, v: number) => gl.uniform1f(at[u], v);
-  gl.uniform3fv(at.uLab, padded(f.colours, 3));
+  gl.uniform3fv(at.uLab, padded(f.colors, 3));
   gl.uniform2fv(at.uPts, padded(f.points, 2));
   gl.uniform4fv(at.uSeed, f.seed);
   gl.uniform3fv(at.uGround, f.ground);
-  one("uCount", Math.min(BACKDROP_COLOURS, f.colours.length));
+  one("uCount", Math.min(BACKDROP_COLORS, f.colors.length));
   one("uShape", f.shape);
   one("uAngle", f.angle);
   one("uWarp", f.warp);
@@ -188,7 +188,7 @@ export const paintBackdrop = (
   height: number
 ): HTMLCanvasElement | null => {
   const made = ready();
-  if (!made || frame.colours.length === 0) {
+  if (!made || frame.colors.length === 0) {
     return null;
   }
   const { at, canvas, gl } = made;

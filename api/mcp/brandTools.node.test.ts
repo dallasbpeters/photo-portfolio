@@ -126,7 +126,7 @@ describe("brand tools on the connector", () => {
         date: "2026-10-30",
         kit: "Bird Creek",
         source: "Almanac: notes/bird-creek.md",
-        title: "CTA colour",
+        title: "CTA color",
       },
       ctx
     );
@@ -136,7 +136,7 @@ describe("brand tools on the connector", () => {
       references: 2,
     });
     const doc = writes[0]?.doc as { references: { title: string }[] };
-    expect(doc.references.map((r) => r.title)).toEqual(["CTA colour", "Older"]);
+    expect(doc.references.map((r) => r.title)).toEqual(["CTA color", "Older"]);
   });
 
   it("skips an exact duplicate", async () => {
@@ -150,7 +150,7 @@ describe("brand tools on the connector", () => {
             date: "2026-10-30",
             id: "r1",
             source: "s",
-            title: "CTA colour",
+            title: "CTA color",
           },
         ],
       };
@@ -161,7 +161,7 @@ describe("brand tools on the connector", () => {
         date: "2026-10-30",
         kit: "Bird Creek",
         source: "s",
-        title: "cta colour",
+        title: "cta color",
       },
       ctx
     );
@@ -206,7 +206,7 @@ describe("brand tools on the connector", () => {
     expect(tool("get_design_md").writes).toBeFalsy();
   });
 
-  it("replaces a palette as a new version, dropping what isn't a colour", async () => {
+  it("replaces a palette as a new version, dropping what isn't a color", async () => {
     const out = (await tool("set_brand_palette").run(
       {
         kit: "Bird Creek Roofing",

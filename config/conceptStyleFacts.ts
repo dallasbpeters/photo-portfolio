@@ -7,7 +7,7 @@ import type { ConceptStyle } from "./conceptStyle.js";
  * the same thing about it.
  */
 export interface StyleFact {
-  /** A colour to show beside the value, when the fact is one. */
+  /** A color to show beside the value, when the fact is one. */
   color?: string;
   label: string;
   value: string;
@@ -36,7 +36,7 @@ export const styleTitle = (style: ConceptStyle): string =>
 type Look = ConceptStyle["look"];
 type Fact = (look: Look) => StyleFact | null;
 
-const colour = (label: string, value?: string): StyleFact | null =>
+const colorFact = (label: string, value?: string): StyleFact | null =>
   value && value !== "transparent" ? { color: value, label, value } : null;
 
 const hoverParts = ({ hover }: Look): string[] =>
@@ -63,8 +63,8 @@ const focusParts = ({ focus }: Look): string[] =>
 
 /** One per fact, in the order they read; each says nothing when unset. */
 const FACTS: Fact[] = [
-  ({ background }) => colour("Fill", background),
-  ({ color }) => colour("Text", color),
+  ({ background }) => colorFact("Fill", background),
+  ({ color }) => colorFact("Text", color),
   ({ borderColor, borderWidth }) =>
     borderColor && borderColor !== "transparent"
       ? {
@@ -95,7 +95,7 @@ const FACTS: Fact[] = [
     shadow && shadow.opacity > 0
       ? { label: "Shadow", value: presetOf(shadow) ?? "custom" }
       : null,
-  ({ accentColor }) => colour("Accent", accentColor),
+  ({ accentColor }) => colorFact("Accent", accentColor),
   (look) => {
     const parts = hoverParts(look);
     return parts.length > 0

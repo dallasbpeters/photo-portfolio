@@ -26,10 +26,10 @@ import "./ConceptTablePreview.css";
 
 const ICON_SUFFIX = /Icon$/;
 
-/** Lines with no colour of their own: a faint tint of the text colour. */
+/** Lines with no color of their own: a faint tint of the text color. */
 const DEFAULT_LINE = "color-mix(in srgb, currentColor 14%, transparent)";
 
-/** A tinted column's colour (tag, chips, icon, button): its own, or the text's. */
+/** A tinted column's color (tag, chips, icon, button): its own, or the text's. */
 const tintOf = (column: ConceptTableColumn): string =>
   column.look?.color ?? column.color ?? "currentColor";
 
@@ -51,7 +51,7 @@ const lookStyle = (look?: ConceptCellLook): CSSProperties =>
   look
     ? {
         background: look.background,
-        // A kit style with no border colour draws none, as the kit does:
+        // A kit style with no border color draws none, as the kit does:
         // the cell's own 1px outline made its buttons 2px taller.
         border: lookBorder(look),
         borderRadius: look.radius,

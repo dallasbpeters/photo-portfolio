@@ -41,10 +41,10 @@ export const fitted = (
 /** Fills the whole canvas, which is how every tile starts. */
 export const ground = (
   ctx: CanvasRenderingContext2D,
-  colour: string,
+  color: string,
   size: { height: number; width: number }
 ): void => {
-  ctx.fillStyle = colour;
+  ctx.fillStyle = color;
   ctx.fillRect(0, 0, size.width, size.height);
 };
 
@@ -52,7 +52,7 @@ export const ground = (
  * Whether the artwork has anything to knock out.
  *
  * A mark is usually a shape on transparency, and several tiles depend on that:
- * recolouring, knocking out, printing in one ink. Plenty of real artwork is
+ * recoloring, knocking out, printing in one ink. Plenty of real artwork is
  * not — a logo exported as a poster, a lockup saved with its own background —
  * and for those the whole rectangle is opaque.
  *
@@ -86,13 +86,13 @@ export const hasTransparency = (
 };
 
 /**
- * Whether recolouring the artwork would still leave a mark.
+ * Whether recoloring the artwork would still leave a mark.
  *
- * `inked` replaces every colour inside the shape with one, which is the right
+ * `inked` replaces every color inside the shape with one, which is the right
  * answer for the artwork it was written for — a single-ink mark on
  * transparency, where the ink is arbitrary and the shape is the whole design.
  *
- * It is the wrong answer for artwork whose colours *are* the design. Knock a
+ * It is the wrong answer for artwork whose colors *are* the design. Knock a
  * red plate carrying a portrait down to one ink and the plate and the portrait
  * become the same white rectangle: the app icon, the knockout and every
  * surface tile came back as a solid block with a wordmark beside it. Nothing
@@ -100,7 +100,7 @@ export const hasTransparency = (
  * and that is exactly why it has to be caught here, where the question is
  * whether one ink can say what the mark says.
  *
- * Answered by spread, not by counting colours. Sampled opaque pixels whose
+ * Answered by spread, not by counting colors. Sampled opaque pixels whose
  * channels stay within a narrow band are one ink plus its anti-aliasing; a
  * mark with a plate and a figure on it spreads across the whole range, and no
  * single ink can hold both.
@@ -123,7 +123,7 @@ export const isOneInk = (
   const high = [0, 0, 0];
   for (let at = 0; at < data.length; at += 4) {
     // Only solid pixels. A soft edge is every value between the ink and
-    // nothing, so counting it would call every mark multi-coloured.
+    // nothing, so counting it would call every mark multi-colored.
     if ((data[at + 3] ?? 0) < 250) {
       continue;
     }
@@ -139,26 +139,26 @@ export const isOneInk = (
 };
 
 /**
- * The mark, recoloured to a single ink — or left alone if it cannot be.
+ * The mark, recolored to a single ink — or left alone if it cannot be.
  *
  * Drawn through its own alpha rather than by filtering: `source-in` keeps the
- * shape and replaces every colour in it, which is what "the mark in one
- * colour" means. A CSS filter would shift the colours it already has, and a
- * two-colour mark would come back as two different wrong colours.
+ * shape and replaces every color in it, which is what "the mark in one
+ * color" means. A CSS filter would shift the colors it already has, and a
+ * two-color mark would come back as two different wrong colors.
  *
  * Opaque artwork is returned untouched, and that is the important case. Fill
  * through the alpha of something with no transparency and every pixel is
  * inside the shape, so the tile becomes a solid rectangle — which is what an
  * app icon, a knockout and every drawn surface did the first time this met a
- * logo saved as a poster rather than as a mark. A block of colour is not a
- * failed recolour, it is a picture of nothing.
+ * logo saved as a poster rather than as a mark. A block of color is not a
+ * failed recolor, it is a picture of nothing.
  *
- * Composited on an offscreen canvas so the recolour cannot reach the tile
+ * Composited on an offscreen canvas so the recolor cannot reach the tile
  * behind it.
  */
 export const inked = (
   mark: CanvasImageSource & { height: number; width: number },
-  colour: string
+  color: string
 ): CanvasImageSource & { height: number; width: number } => {
   if (!(hasTransparency(mark) && isOneInk(mark))) {
     return mark;
@@ -172,7 +172,7 @@ export const inked = (
   }
   ctx.drawImage(mark, 0, 0);
   ctx.globalCompositeOperation = "source-in";
-  ctx.fillStyle = colour;
+  ctx.fillStyle = color;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   return canvas;
 };
@@ -182,9 +182,9 @@ export const caption = (
   ctx: CanvasRenderingContext2D,
   text: string,
   size: { height: number; width: number },
-  colour = "#8a8a8a"
+  color = "#8a8a8a"
 ): void => {
-  ctx.fillStyle = colour;
+  ctx.fillStyle = color;
   ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
   ctx.textBaseline = "top";
   ctx.fillText(text.toUpperCase(), 16, 14, size.width - 32);

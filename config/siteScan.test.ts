@@ -43,7 +43,7 @@ describe("siteScan", () => {
     expect(scan?.rounded).toEqual(["4px", "1em"]);
   });
 
-  it("points a scanned colour at the palette when it's (nearly) the same", () => {
+  it("points a scanned color at the palette when it's (nearly) the same", () => {
     const palette = [{ token: "primary", value: "#c63b2e" }];
     expect(colorRef("#c13e2e", palette)).toBe("{colors.primary}");
     expect(colorRef("#1a2024", palette)).toBe("#1a2024");

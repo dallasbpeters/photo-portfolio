@@ -34,7 +34,7 @@ const pathShapeHtml = (
   const head = shape.head
     ? `<path d="${shape.head}" fill="${escapeHtml(config.stroke)}"/>`
     : "";
-  // A Studio picture: a pattern covering the box, painted over the colour.
+  // A Studio picture: a pattern covering the box, painted over the color.
   const id = `fill-${Math.random().toString(36).slice(2, 9)}`;
   const art =
     picture && shape.closed

@@ -8,7 +8,7 @@ import type {
 
 /**
  * A tool's ready-made looks as small pictures under their group's heading,
- * as Pryzm's Effects list shows them: each drawn live in the brand's colours,
+ * as Pryzm's Effects list shows them: each drawn live in the brand's colors,
  * a click loads it. Only looks with a group are shown here; the rest stay in
  * the presets list.
  */
@@ -58,7 +58,7 @@ function LookTile({
   );
 }
 
-/** What a look leaves as it was: the colours and the seed. */
+/** What a look leaves as it was: the colors and the seed. */
 const KEPT = new Set(["colors", "seed"]);
 
 /** Whether these settings are the look's, laid over the defaults. */
@@ -99,7 +99,7 @@ export function LookTiles({
             {grouped
               .filter((l) => l.group === name)
               .map((l) => {
-                // A look keeps the colours and seed already chosen.
+                // A look keeps the colors and seed already chosen.
                 const shown = {
                   ...defaults,
                   ...l.values,

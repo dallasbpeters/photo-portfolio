@@ -1,5 +1,5 @@
 /*
- * The drawing toolbar: tool, colour, fill and stroke weight.
+ * The drawing toolbar: tool, color, fill and stroke weight.
  *
  * The same floating strip as the board's zoom chrome — border, translucent
  * ground and blur are deliberately identical, because they are two halves of
@@ -84,7 +84,7 @@
   background: color-mix(in oklch, var(--color-board-ink) 10%, transparent);
 }
 
-/* A labelled colour well. Two of them, so "which colour" never has to be
+/* A labelled color well. Two of them, so "which color" never has to be
    guessed from a lone swatch. */
 .draw-toolbar__well {
   display: flex;

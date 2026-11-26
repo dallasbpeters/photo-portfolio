@@ -249,7 +249,7 @@ export function ImageToolView({
     imageUrl ? null : (tool.brandImage?.(values, brand) ?? null)
   );
   const shownImage = image ?? fromBrand.image;
-  // A tool with its own colour pickers draws with those, not the brand's set.
+  // A tool with its own color pickers draws with those, not the brand's set.
   const paletteKey = paletteFor(tool.params, values, palette).join();
   const ctx = useMemo(
     () => ({

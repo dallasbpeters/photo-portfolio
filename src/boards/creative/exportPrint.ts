@@ -50,7 +50,7 @@ export const printSpecFor = (frame: BoardItem): PrintSpec => {
 /**
  * The print PDF, made on the server: the sheet goes as HTML and comes back
  * with the trim and bleed boxes set. The final pass outlines the text and
- * applies the requested print colour space before download.
+ * applies the requested print color space before download.
  */
 export const exportPrintPdf = async (
   frame: BoardItem,

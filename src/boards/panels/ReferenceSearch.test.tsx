@@ -27,7 +27,7 @@ vi.mock("../../services/libraryService", () => ({
 
 const { ReferenceSearch } = await import("./ReferenceSearch");
 
-it("searches by colour and mood, and places a hit", async () => {
+it("searches by color and mood, and places a hit", async () => {
   const onInsert = vi.fn();
   const host = document.createElement("div");
   document.body.append(host);

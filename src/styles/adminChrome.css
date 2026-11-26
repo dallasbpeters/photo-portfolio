@@ -5,7 +5,7 @@
  * now. The board inverts with the theme (`--color-board-*`); a published page
  * is branded per site (`--foreground`, `--accent`); the admin chrome is dark
  * whatever the machine prefers, which is why index.css states its button
- * colours as literal whites rather than as `--foreground`.
+ * colors as literal whites rather than as `--foreground`.
  *
  * So white and black appear here as literals, deliberately, for that same
  * reason: a token that followed the light/dark switch would turn every one of
@@ -342,7 +342,7 @@
  *
  * Three tones, and they mean three different kinds of thing rather than three
  * severities: what a model *is*, what it is *for*, and whether it is *on*. So
- * they are named after that rather than after their colours.
+ * they are named after that rather than after their colors.
  */
 .admin-chip {
   padding-block: calc(var(--spacing) * 0.5);

@@ -38,7 +38,7 @@ import { boardSummary, emptySpot } from "./boardSummary";
  */
 
 export interface OwnerToolContext {
-  brand: { colours: string[]; name: string } | null;
+  brand: { colors: string[]; name: string } | null;
   change: (next: BoardItem[]) => void;
   changeWires: (next: BoardWire[]) => void;
   makeLayoutFrame: (
@@ -124,7 +124,7 @@ const LINE_BOX = 1.4;
 const styleOf = (input: Input, was: BoardItem["textStyle"], bold: boolean) => {
   const color = typeof input.color === "string" ? input.color : null;
   if (color && !HEX.test(color)) {
-    throw new Error("A colour is a hex such as #041045");
+    throw new Error("A color is a hex such as #041045");
   }
   const weight =
     typeof input.weight === "number"

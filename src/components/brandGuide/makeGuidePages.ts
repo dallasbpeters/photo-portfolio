@@ -67,9 +67,7 @@ const jobsFor = (): Job[] => [
   ...PRINT_PIECES.map((p) => ({
     ...p,
     tool: brandLayoutsTool,
-    // A card is a person's: its name and title start as places to fill.
-    values:
-      p.id === CARD_FRONT ? { headline: "Your Name", kicker: "Title" } : {},
+    values: {},
   })),
 ];
 

@@ -8,8 +8,8 @@ import { proofTilesFor } from "./proofTiles";
  * Drawing the sheet.
  *
  * Pixels are awkward to assert and mostly not worth it, so these pin the three
- * things that are: the placement rule every tile shares, the recolour that
- * "the mark in one colour" depends on, and that every kind in the plan draws
+ * things that are: the placement rule every tile shares, the recolor that
+ * "the mark in one color" depends on, and that every kind in the plan draws
  * something rather than a blank square. The last is the one that catches a
  * tile added to the plan and forgotten in the renderer.
  */
@@ -34,7 +34,7 @@ const markOf = (width = 100, height = 60): HTMLCanvasElement => {
   return canvas;
 };
 
-/** How much of a canvas is not the colour it started as. */
+/** How much of a canvas is not the color it started as. */
 const painted = (canvas: HTMLCanvasElement): number => {
   const ctx = canvas.getContext("2d");
   const { data } = ctx?.getImageData(0, 0, canvas.width, canvas.height) ?? {
@@ -97,11 +97,11 @@ describe("fitted", () => {
 });
 
 describe("inked", () => {
-  it("replaces every colour in the mark, keeping its shape", () => {
-    // source-in rather than a filter: a filter shifts the colours a mark
-    // already has, so a two-colour mark comes back as two wrong colours.
-    const recoloured = inked(markOf(20, 20), "#ff0000") as HTMLCanvasElement;
-    const ctx = recoloured.getContext("2d");
+  it("replaces every color in the mark, keeping its shape", () => {
+    // source-in rather than a filter: a filter shifts the colors a mark
+    // already has, so a two-color mark comes back as two wrong colors.
+    const recolored = inked(markOf(20, 20), "#ff0000") as HTMLCanvasElement;
+    const ctx = recolored.getContext("2d");
     const pixel = ctx?.getImageData(10, 10, 1, 1).data;
     expect([pixel?.[0], pixel?.[1], pixel?.[2]]).toEqual([255, 0, 0]);
   });
@@ -126,8 +126,8 @@ describe("inked", () => {
   });
 
   it("leaves the transparent parts transparent", () => {
-    const recoloured = inked(markOf(20, 20), "#ff0000") as HTMLCanvasElement;
-    const alpha = recoloured.getContext("2d")?.getImageData(1, 1, 1, 1).data[3];
+    const recolored = inked(markOf(20, 20), "#ff0000") as HTMLCanvasElement;
+    const alpha = recolored.getContext("2d")?.getImageData(1, 1, 1, 1).data[3];
     expect(alpha).toBe(0);
   });
 });

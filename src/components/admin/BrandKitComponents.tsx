@@ -324,7 +324,7 @@ function StyleEditor({
  * concepts, which follow it from then on (config/conceptStyle.ts).
  *
  * A sub-brand with none of its own uses its parent's, and any kit can
- * follow another kit's, drawn in its own colours and type
+ * follow another kit's, drawn in its own colors and type
  * (config/kitComponentLink.ts); "Make them this brand's" copies them in to
  * change.
  */
@@ -437,7 +437,7 @@ export function BrandKitComponents({
       {inherited.length > 0 ? (
         <p className="brand-kit__hint">
           {following && source
-            ? `Following ${source.name}'s ${inherited.length} ${inherited.length === 1 ? "style" : "styles"}, in this brand's colours and type. A change there shows here.`
+            ? `Following ${source.name}'s ${inherited.length} ${inherited.length === 1 ? "style" : "styles"}, in this brand's colors and type. A change there shows here.`
             : `Using the parent brand's ${inherited.length} ${inherited.length === 1 ? "style" : "styles"}.`}{" "}
           <Button
             onClick={() =>

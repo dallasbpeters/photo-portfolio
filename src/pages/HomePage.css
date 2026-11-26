@@ -23,7 +23,7 @@
  *
  * Two things deliberately not carried over, both recorded at the rule that
  * would have held them: a `max-w-10xl` that never existed, and hover states
- * that were the same colour as their base.
+ * that were the same color as their base.
  */
 
 .home-page {
@@ -32,7 +32,7 @@
   font-family: var(--font-sans);
 }
 
-/* Ink on paper, inverted — the site's own two colours rather than the literal
+/* Ink on paper, inverted — the site's own two colors rather than the literal
    white-on-black this was, so a light-themed site selects legibly. */
 .home-page::selection,
 .home-page ::selection {
@@ -323,7 +323,7 @@
   padding-inline: calc(var(--spacing) * 8);
   background-color: color-mix(in oklch, var(--background) 90%, transparent);
   border-style: solid;
-  /* Longhands, not `border: 1px solid`: the shorthand would reset the colour to
+  /* Longhands, not `border: 1px solid`: the shorthand would reset the color to
      `currentcolor` and take the hairline off `.hairline`. */
   border-width: 1px;
   border-radius: var(--radius-surface);

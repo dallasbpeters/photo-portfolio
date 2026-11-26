@@ -8,13 +8,13 @@ describe("cleanCoverage", () => {
     expect(
       cleanCoverage([
         { item: " Export ", status: "covered", where: "Export screen" },
-        { item: "Colour blindness", status: "maybe" },
+        { item: "Color blindness", status: "maybe" },
         { item: "", status: "covered" },
         "nonsense",
       ])
     ).toEqual([
       { item: "Export", status: "covered", where: "Export screen" },
-      { item: "Colour blindness", status: "missing", where: "" },
+      { item: "Color blindness", status: "missing", where: "" },
     ]);
   });
 });

@@ -11,7 +11,7 @@ import { componentOf, layerPaint, parseStudioRecipe } from "./layerConfig.js";
 import { clamp, num, text } from "./values.js";
 
 /**
- * Three, six or eight digits — the forms a colour arrives in.
+ * Three, six or eight digits — the forms a color arrives in.
  *
  * Hoisted because this runs per setting, per item, per save, and a regex
  * rebuilt on every one of those is work for nothing.
@@ -80,7 +80,7 @@ const choiceStored = (setting: ChoiceSetting, value: unknown): string => {
   }
   if (setting.kind === "color") {
     // Coerced to the default rather than refused, like every other continuous
-    // value that arrives from a client: a malformed colour is a swatch nobody
+    // value that arrives from a client: a malformed color is a swatch nobody
     // set, not a reason to lose the rest of the save.
     return HEX_COLOR.test(trimmed) ? trimmed : setting.default;
   }

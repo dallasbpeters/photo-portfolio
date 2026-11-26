@@ -86,7 +86,7 @@ export const imageHtml = (
   radius = 0,
   position?: string,
   fit: Fit = "cover",
-  /** One colour, cut to the picture's shape (imageAnchor.tintOf). */
+  /** One color, cut to the picture's shape (imageAnchor.tintOf). */
   tint: string | null = null
 ): string =>
   tint

@@ -1,5 +1,5 @@
 /*
- * A brand guide, in the brand's own colours and type: --guide-bg and
+ * A brand guide, in the brand's own colors and type: --guide-bg and
  * --guide-ink follow palette roles, with fallbacks for incomplete kits.
  * Fonts follow the kit’s headline and body roles.
  */
@@ -99,16 +99,16 @@
  * a brand's face is often condensed, and condensed type reads smaller.
  */
 
-/* Colour */
+/* Color */
 
-.guide-colours {
+.guide-colors {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
   overflow: hidden;
   border-radius: 1rem;
 }
 
-.guide-colour {
+.guide-color {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -117,7 +117,7 @@
   padding: 1.25rem;
 }
 
-.guide-colour__head {
+.guide-color__head {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
@@ -126,7 +126,7 @@
   color: var(--on);
 }
 
-.guide-colour__name {
+.guide-color__name {
   font-family: var(--guide-head-font, inherit);
   font-size: 1.375rem;
   font-weight: 700;
@@ -134,7 +134,7 @@
   overflow-wrap: anywhere;
 }
 
-.guide-colour__role {
+.guide-color__role {
   font-size: 0.875rem;
   text-transform: uppercase;
   letter-spacing: 0.14em;
@@ -142,7 +142,7 @@
   opacity: 0.75;
 }
 
-.guide-colour__values {
+.guide-color__values {
   display: grid;
   gap: 0.25rem;
 }
@@ -390,7 +390,7 @@
   .guide .doc-band {
     break-inside: avoid-page;
   }
-  .guide-colour,
+  .guide-color,
   .guide-hero__strip span {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;

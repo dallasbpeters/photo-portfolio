@@ -19,7 +19,7 @@ import {
 import { ReviewConceptElementView } from "./ReviewConceptElementView";
 import "./ReviewConceptPreview.css";
 
-/** The concept's frame: its layout, colours and face. */
+/** The concept's frame: its layout, colors and face. */
 export const conceptFrameStyle = (concept: ReviewConcept): CSSProperties =>
   ({
     alignItems: ALIGN_ITEMS[concept.align],

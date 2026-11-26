@@ -43,7 +43,7 @@ const { StudioPanel } = await import("../StudioPanel");
 const HEX = /^#[0-9a-f]{6}$/;
 
 describe("Color ramps", () => {
-  it("gives eleven steps, light to dark, with the colour itself at its step", () => {
+  it("gives eleven steps, light to dark, with the color itself at its step", () => {
     const ramp = rampOf("#c63b2e", "mahogany", { hueShift: 0, saturation: 1 });
     expect(ramp?.colors).toHaveLength(STEPS.length);
     expect(ramp?.colors[ramp.baseIndex]).toBe("#c63b2e");
@@ -76,7 +76,7 @@ describe("Color ramps", () => {
 });
 
 describe("Palette generator", () => {
-  it("keeps locked colours and fills the rest", () => {
+  it("keeps locked colors and fills the rest", () => {
     let n = 0;
     const rand = () => {
       n = (n * 9301 + 49_297) % 233_280;
@@ -96,7 +96,7 @@ describe("Palette generator", () => {
     }
   });
 
-  it("finds a picture's main colours", () => {
+  it("finds a picture's main colors", () => {
     const px: [number, number, number][] = [
       ...Array.from(
         { length: 50 },
@@ -111,7 +111,7 @@ describe("Palette generator", () => {
   });
 });
 
-describe("Studio colour tools", () => {
+describe("Studio color tools", () => {
   let host: HTMLDivElement | null = null;
   let root: Root | null = null;
   afterEach(() => {
@@ -150,10 +150,10 @@ describe("Studio colour tools", () => {
     expect(after[1]).not.toBe("EFE6D2");
   });
 
-  it("saves the palette to the kit, keeping names of colours it already had", async () => {
+  it("saves the palette to the kit, keeping names of colors it already had", async () => {
     const el = mount(<PaletteTool onAdd={() => undefined} />);
     act(() =>
-      (el.querySelector('[aria-label="Add a colour"]') as HTMLElement).click()
+      (el.querySelector('[aria-label="Add a color"]') as HTMLElement).click()
     );
     await act(async () => {
       button(el, "Save to Unruly Chain").click();
@@ -174,7 +174,7 @@ describe("Studio colour tools", () => {
     expect(doc.palette[2]?.value).toMatch(HEX);
   });
 
-  it("shows a ramp per brand colour in the Studio", () => {
+  it("shows a ramp per brand color in the Studio", () => {
     const el = mount(
       <StudioPanel
         initialTool="ramps"

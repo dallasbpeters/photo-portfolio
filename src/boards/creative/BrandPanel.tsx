@@ -228,8 +228,8 @@ export function BrandPanel({
           </button>
         </div>
         <p className="creative__hint">
-          Rebuilds this frame from the brand's colours, fonts, logo and
-          pictures, keeping its copy and image.
+          Rebuilds this frame from the brand's colors, fonts, logo and pictures,
+          keeping its copy and image.
         </p>
         <button
           className="creative__button"
@@ -311,7 +311,7 @@ export function BrandPanel({
         ) : null}
         {doc ? null : (
           <p className="creative__hint">
-            Choose a brand to check against its colours, fonts and logo.
+            Choose a brand to check against its colors, fonts and logo.
           </p>
         )}
       </section>

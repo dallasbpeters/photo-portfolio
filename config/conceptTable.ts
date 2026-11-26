@@ -21,7 +21,7 @@ import { type CellIcons, cleanItemIcons } from "./tableItemIcons.js";
  *
  *   text     one line
  *   stacked  "Main line\nSmaller line" — a name over an email
- *   tag      one coloured label
+ *   tag      one colored label
  *   chips    "Design, Web" — several small labels
  *   icon     an icon's name ("FavouriteIcon"); its drawing is kept in
  *            `icons`, so the public page draws it without the library
@@ -70,10 +70,10 @@ export interface ConceptCellLook extends ReturnType<typeof cleanIcon> {
 export type { CellIcons } from "./tableItemIcons.js";
 
 export interface ConceptTableColumn {
-  /** Button columns: filled with the colour, or outlined in it. */
+  /** Button columns: filled with the color, or outlined in it. */
   buttonStyle?: ButtonStyle;
   cells?: Record<number, TableCellStyle>;
-  /** Tag, chip, icon and button colour, as hex. */
+  /** Tag, chip, icon and button color, as hex. */
   color?: string;
   /** Decorative icons for each row in this column. */
   itemIcons?: Record<number, CellIcons>;
@@ -110,7 +110,7 @@ export function cellStyleKinds(kind: ConceptCellKind): readonly string[] {
 export type TableLines = "none" | "rows" | "grid";
 
 export interface ConceptTableBorders {
-  /** Hex; without one, lines are a faint tint of the text colour. */
+  /** Hex; without one, lines are a faint tint of the text color. */
   color?: string;
   lines: TableLines;
   /** A box around the whole table. */
@@ -119,7 +119,7 @@ export interface ConceptTableBorders {
   width: number;
 }
 
-/** The header row's own colours; without them it takes the table's. */
+/** The header row's own colors; without them it takes the table's. */
 export interface ConceptTableHeader {
   background?: string;
   color?: string;
@@ -177,7 +177,7 @@ export const DEFAULT_TABLE: ConceptTable = {
 const text = (value: unknown, max: number): string =>
   typeof value === "string" ? value.slice(0, max) : "";
 
-/** `{ [key]: value }` when the value is a hex colour, else nothing. */
+/** `{ [key]: value }` when the value is a hex color, else nothing. */
 const optionalHex = <K extends string>(
   key: K,
   value: unknown
@@ -203,7 +203,7 @@ const num = <K extends string>(
     ? ({ [key]: Math.min(max, Math.max(min, value)) } as Record<K, number>)
     : {};
 
-/** A cell look, checked on its own terms: colours, sizes and a shadow. */
+/** A cell look, checked on its own terms: colors, sizes and a shadow. */
 const cleanCellLook = (value: unknown): ConceptCellLook | undefined => {
   if (!value || typeof value !== "object") {
     return undefined;
@@ -520,7 +520,7 @@ export const updateBorders = (
 });
 
 /**
- * Sets a header colour. Anything but hex (the picker's None is
+ * Sets a header color. Anything but hex (the picker's None is
  * "transparent") clears it, so the header falls back to the table's own.
  */
 export const updateHeader = (

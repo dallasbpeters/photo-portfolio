@@ -5,7 +5,7 @@ import { useEffect } from "react";
  * the tab comes back into view while it is open.
  *
  * The published page loads the board once. The owner changing what visitors
- * may edit (a text layer switched off, a component's colour opened) then
+ * may edit (a text layer switched off, a component's color opened) then
  * never reached a page already open, so the panel kept offering fields the
  * board no longer exposed, and saving them did nothing.
  */

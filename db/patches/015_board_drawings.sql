@@ -2,7 +2,7 @@
 --
 -- One kind rather than several. A pen stroke, a brush stroke, a rectangle and
 -- an ellipse differ only in how they are drawn and what they store in config —
--- they are all a coloured mark occupying a box on the canvas, and giving each
+-- they are all a colored mark occupying a box on the canvas, and giving each
 -- its own kind would mean four near-identical branches everywhere a kind is
 -- switched on, for no gain.
 --
@@ -31,7 +31,7 @@ EXCEPTION
   WHEN check_violation THEN NULL;
 END $$;
 
-/* A drawing is defined entirely by its config — the shape, its colours, and
+/* A drawing is defined entirely by its config — the shape, its colors, and
    for a freehand stroke the points themselves. Without one there is nothing to
    render, so an empty drawing is malformed rather than merely blank. */
 DO $$

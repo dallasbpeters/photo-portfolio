@@ -85,7 +85,7 @@ function Preview({ component }: { component: BrandComponent }) {
 }
 
 const KIND_NAME: Record<ComponentProp["type"], string> = {
-  color: "Colour",
+  color: "Color",
   image: "Picture",
   text: "Text",
 };
@@ -153,7 +153,7 @@ function PropRow({
       ) : null}
       {prop.type === "color" ? (
         <ConceptColorField
-          ariaLabel={`${prop.name} starting colour`}
+          ariaLabel={`${prop.name} starting color`}
           brandDoc={brandDoc}
           label="Starts as"
           onChange={(next) =>
@@ -333,7 +333,7 @@ function ComponentCard({
           ) : (
             <p className="brand-kit__hint">
               No properties yet. On a board, select a copy and choose Add
-              property to let each copy change a text or a colour.
+              property to let each copy change a text or a color.
             </p>
           ))}
       </div>
@@ -372,7 +372,7 @@ export function BrandKitCanvasComponents({
   setDoc,
 }: {
   doc: BrandKitDoc;
-  /** The kit as it resolves: its palette, for the colour choices. */
+  /** The kit as it resolves: its palette, for the color choices. */
   effective: BrandKitDoc;
   kitId: string;
   setDoc: SetDoc;

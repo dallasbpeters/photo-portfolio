@@ -5,7 +5,7 @@
  * zooms, and a viewer that moved with it would be a panel rather than a way of
  * looking at something.
  *
- * Stated in fixed colours rather than board tokens, unlike the rest of
+ * Stated in fixed colors rather than board tokens, unlike the rest of
  * src/boards. The board inverts between the editor's paper and a published
  * board's black; a viewer that inverted with it would show a photograph on white
  * in one place and on black in the other. A picture is looked at on a dark
@@ -108,8 +108,8 @@
  * The disc is the whole point of them looking different from the bar's buttons.
  * A bare white glyph is only visible over a dark picture, and the boards this
  * gets used on are full of white shirts on cream — the arrows were sitting
- * invisibly on top of them. Any single glyph colour has the same problem
- * somewhere, because the thing behind it is a photograph and can be any colour
+ * invisibly on top of them. Any single glyph color has the same problem
+ * somewhere, because the thing behind it is a photograph and can be any color
  * at all. So the button brings its own ground: a light disc, a near-black
  * arrow, and a shadow to lift it off whatever it happens to be over. Contrast
  * stops depending on the picture.

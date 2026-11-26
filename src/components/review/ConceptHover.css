@@ -33,8 +33,8 @@
   box-shadow: var(--hover-shadow) !important;
 }
 
-/* An icon inside the element (a card's, an input's): its own colour on hover.
-   Icons draw in currentColor (ConceptIcon), so the svg's colour is enough. */
+/* An icon inside the element (a card's, an input's): its own color on hover.
+   Icons draw in currentColor (ConceptIcon), so the svg's color is enough. */
 .concept-hover[data-focus-bg]:focus-within > * {
   background: var(--focus-bg) !important;
 }

@@ -24,7 +24,7 @@ export interface MergeBrand {
   voice: string;
 }
 
-/** One row of the side-by-side: voice, audience, colour… */
+/** One row of the side-by-side: voice, audience, color… */
 export interface MergeAspect {
   a: string;
   aspect: string;

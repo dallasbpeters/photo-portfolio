@@ -117,7 +117,7 @@ function Brands({ merge }: { merge: BrandMerge }) {
           <thead>
             <tr>
               <th scope="col">
-                <span className="sr-only">Aspect</span>
+                <span className="merge-page__hidden">Aspect</span>
               </th>
               <th scope="col">{brands?.[0].name ?? "Brand A"}</th>
               <th scope="col">{brands?.[1].name ?? "Brand B"}</th>

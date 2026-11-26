@@ -83,7 +83,7 @@ export function SettingField({
    * to "". That is a string, so a `typeof value === "string"` guard passes it
    * straight through and the declared default is never reached: the halftone's
    * ink swatch rendered the "no fill" chequerboard and its picker opened on
-   * white, neither of which was the colour the node was actually using.
+   * white, neither of which was the color the node was actually using.
    *
    * Only for settings that declare a default. A text setting has none, and an
    * empty one is a field somebody cleared rather than a field never set.

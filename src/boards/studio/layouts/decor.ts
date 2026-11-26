@@ -1,4 +1,4 @@
-import { hex, rgb } from "../generators/recolour";
+import { hex, rgb } from "../generators/recolor";
 import { circle, rect } from "./layoutKit";
 
 /**
@@ -43,19 +43,19 @@ const DECOR: Record<string, (d: DecorBox) => string> = {
   dots: ({ ink, ground, H, u, W }) => {
     const step = u * 4.4;
     const out: string[] = [];
-    const colour = tint(ink, ground, 0.82);
+    const color = tint(ink, ground, 0.82);
     for (let y = step / 2; y < H; y += step) {
       for (let x = step / 2; x < W; x += step) {
         out.push(`M${r1(x)} ${r1(y)}h0.01`);
       }
     }
-    return `<path d="${out.join("")}" stroke="${colour}" stroke-width="${r1(u * 0.7)}" stroke-linecap="round"/>`;
+    return `<path d="${out.join("")}" stroke="${color}" stroke-width="${r1(u * 0.7)}" stroke-linecap="round"/>`;
   },
   frame: ({ accent, H, m, u, W }) =>
     `<rect x="${r1(m * 0.5)}" y="${r1(m * 0.5)}" width="${r1(W - m)}" height="${r1(H - m)}" fill="none" stroke="${accent}" stroke-width="${r1(u * 0.5)}"/>`,
   grid: ({ ink, ground, H, u, W }) => {
     const step = Math.min(W, H) / 8;
-    const colour = tint(ink, ground, 0.86);
+    const color = tint(ink, ground, 0.86);
     const lines: string[] = [];
     for (let x = step; x < W; x += step) {
       lines.push(`M${r1(x)} 0V${r1(H)}`);
@@ -63,17 +63,17 @@ const DECOR: Record<string, (d: DecorBox) => string> = {
     for (let y = step; y < H; y += step) {
       lines.push(`M0 ${r1(y)}H${r1(W)}`);
     }
-    return `<path d="${lines.join("")}" stroke="${colour}" stroke-width="${r1(Math.max(1, u * 0.15))}" fill="none"/>`;
+    return `<path d="${lines.join("")}" stroke="${color}" stroke-width="${r1(Math.max(1, u * 0.15))}" fill="none"/>`;
   },
   stripes: ({ accent, ground, H, u, W }) => {
-    const colour = tint(accent, ground, 0.5);
+    const color = tint(accent, ground, 0.5);
     const w = u * 1.6;
     const band = Math.min(W, H) * 0.3;
     const out: string[] = [];
     for (let i = 0; i < 6; i += 1) {
       const x = W - band + i * w * 2.2;
       out.push(
-        `<polygon points="${r1(x)},0 ${r1(x + w)},0 ${r1(x + w - band)},${r1(band)} ${r1(x - band)},${r1(band)}" fill="${colour}"/>`
+        `<polygon points="${r1(x)},0 ${r1(x + w)},0 ${r1(x + w - band)},${r1(band)} ${r1(x - band)},${r1(band)}" fill="${color}"/>`
       );
     }
     return out.join("");

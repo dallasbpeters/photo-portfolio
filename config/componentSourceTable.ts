@@ -18,7 +18,7 @@ import { tableItemIcon } from "./tableItemIcons.js";
  * A table for componentSource, drawn as the app draws one
  * (src/components/review/ConceptTablePreview): each column's cells by their
  * type — tags, chips, buttons, two-line text, progress — in the column's
- * colour, or in the brand kit badge or button style the column follows.
+ * color, or in the brand kit badge or button style the column follows.
  *
  * In a body `@@` stands for the block's class; in CSS `&` does.
  */
@@ -134,7 +134,7 @@ const linesCss = (el: ReviewConceptElement): string => {
   return rules.join("\n");
 };
 
-/** Each tinted column's colour, and its kit style's look on its cells. */
+/** Each tinted column's color, and its kit style's look on its cells. */
 function cellRules(column: ConceptTableColumn, cell: string) {
   const rules = [`${cell} { --&-tint: ${tintOf(column)}; }`];
   if (column.kind === "icon") {

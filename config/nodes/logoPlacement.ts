@@ -2,7 +2,7 @@
  * Where a brand's logo goes on a picture, and how big.
  *
  * A brand mark is *composited*, not described. Asked to draw a logo, a model
- * redraws it — different letterforms, a warped mark, colours it liked better —
+ * redraws it — different letterforms, a warped mark, colors it liked better —
  * which is the exact failure a brand kit exists to prevent. The clear space and
  * minimum width stored against each logo are guidelines about an object that
  * must arrive intact, so the only faithful way to honour them is to place the

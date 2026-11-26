@@ -26,7 +26,7 @@ export const footer = (
 /**
  * Social Layouts: post layouts (a quote card, an announcement, a photo with a
  * caption, an event, a testimonial, a carousel cover) set in the brand's
- * colours and type, at whatever size the Studio is making. Everything is
+ * colors and type, at whatever size the Studio is making. Everything is
  * vector except the picture, so it goes in as an SVG and stays editable as a
  * recipe: open it again and change the words.
  */

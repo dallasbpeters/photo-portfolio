@@ -17,13 +17,13 @@ import "./reviewMarkup.css";
  *
  * One SVG in the image's own coordinates (its pixel width and height), laid
  * over the picture and stretched with it, so a box drawn around a button stays
- * around that button at any size. Everything is in the site's accent colour —
+ * around that button at any size. Everything is in the site's accent color —
  * see reviewAccentStyle — so a review reads as coming from this studio rather
  * than from a generic annotation tool.
  */
 
 /**
- * The CSS variables every review surface reads its colours from.
+ * The CSS variables every review surface reads its colors from.
  *
  * Set on the review's root element from the site settings, rather than relying
  * on the global --accent, which the admin chrome and the board both redefine.
@@ -34,10 +34,10 @@ export const reviewAccentStyle = (theme: {
   accent: string;
   pinColors?: Partial<Record<PinKind, string>>;
 }): CSSProperties => {
-  const colour = isHexColor(theme.accent) ? theme.accent : "#7c7f01";
+  const color = isHexColor(theme.accent) ? theme.accent : "#7c7f01";
   const style: Record<string, string> = {
-    "--review-accent": colour,
-    "--review-on-accent": inkOn(colour),
+    "--review-accent": color,
+    "--review-on-accent": inkOn(color),
   };
   for (const kind of PIN_KINDS) {
     const given = theme.pinColors?.[kind];

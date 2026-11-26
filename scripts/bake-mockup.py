@@ -24,7 +24,7 @@ photograph.
 The third picture is the UV map: for every canvas pixel, which point of the
 cover lands there. It carries the Smart Object's transform *and* its warp mesh,
 so a curled page or a bowed spine is reproduced rather than approximated with
-a flat quad. Encoded as 12 bits per axis across a PNG's colour channels.
+a flat quad. Encoded as 12 bits per axis across a PNG's color channels.
 
 The renderer (src/boards/canvas/mockupTemplate.ts) then does one texture
 lookup and one multiply-add per pixel, which is nothing.
@@ -313,7 +313,7 @@ def encode_uv(uv):
     """
     u and v as 12 bits each across R, G and B; alpha always opaque.
 
-    Not across the alpha channel: a browser premultiplies a PNG's colour by
+    Not across the alpha channel: a browser premultiplies a PNG's color by
     its alpha on decode and divides it back out on read, and at low alpha that
     round trip destroys the low bits. Twelve bits is a step of 1/4096 of the
     cover — half a pixel of a 2048-wide sample — which is below what bilinear
@@ -433,13 +433,13 @@ def main():
         im = Image.fromarray((arr * 255).round().astype(np.uint8), "RGB").resize((ow, oh), Image.LANCZOS)
         im.save(os.path.join(out_dir, name), quality=quality, subsampling=0)
 
-    # A cover that carries none of its colour through is a bake that replaced
+    # A cover that carries none of its color through is a bake that replaced
     # nothing — the tell-tale of a Smart Object the render never reached.
     inside = uv[..., 0] >= 0
     from scipy import ndimage as ndi  # noqa: E402
     b_small = np.asarray(Image.fromarray((B * 255).astype(np.uint8)).resize((ow, oh)))
     carried = float(b_small[inside].mean() / 255) if inside.any() else 0.0
-    print(f"cover colour carried through: {carried:.2f} (expect > 0.5)")
+    print(f"cover color carried through: {carried:.2f} (expect > 0.5)")
     if carried < 0.2:
         sys.exit("The cover Smart Object was not replaced — nothing of the cover reaches the output.")
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { paletteComposition } from "./paletteComposition";
 
 describe("paletteComposition", () => {
-  it("places one vector swatch per colour, labelled, with no pictures", () => {
+  it("places one vector swatch per color, labelled, with no pictures", () => {
     const out = paletteComposition(["#0a1f44", "#f4c430"], ["Primary", ""]);
     const swatches = out.items.filter(
       (i) => i.kind === "drawing" && (i.config as { radius?: number }).radius

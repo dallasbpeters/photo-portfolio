@@ -2,7 +2,7 @@ import type { StudioParam, StudioValues } from "./types";
 
 const HEX = /^#[0-9a-f]{3,8}$/i;
 
-/** The colours a "colors" setting holds, or the brand's first few. */
+/** The colors a "colors" setting holds, or the brand's first few. */
 export const colorsOf = (
   value: unknown,
   palette: string[],
@@ -21,7 +21,7 @@ export const colorsOf = (
   );
 };
 
-/** The palette a tool should draw with: its own picked colours, if it has any. */
+/** The palette a tool should draw with: its own picked colors, if it has any. */
 export const paletteFor = (
   params: StudioParam[],
   values: StudioValues,

@@ -12,17 +12,17 @@ import {
 import { paintOf } from "./mosaicSvg";
 
 /**
- * Grid Boxes: a picture under a grid, with cells of solid colour laid over
+ * Grid Boxes: a picture under a grid, with cells of solid color laid over
  * it. Some cells show the picture, some are plain ground, some are boxes of
- * colour: scattered, gathered into one pixel blob with fragments breaking off
+ * color: scattered, gathered into one pixel blob with fragments breaking off
  * its edge, or placed where the picture is brightest.
  */
 
-type Cell = { colour: string } | "ground" | "photo";
+type Cell = { color: string } | "ground" | "photo";
 
 const photoCache = new WeakMap<object, Map<string, HTMLCanvasElement>>();
 
-/** The picture covering the piece: black and white or its own colours. */
+/** The picture covering the piece: black and white or its own colors. */
 const photoOf = (v: StudioValues, ctx: RenderContext) => {
   const { image } = ctx;
   if (!image) {
@@ -167,14 +167,14 @@ const cellsOf = (v: StudioValues, ctx: RenderContext) => {
   const grid = gridFrom(Math.max(2, Number(v.columns) || 6), ctx);
   const { cols, rows } = grid;
   const boxes = boxesOf(v, ctx, cols, rows);
-  const colours = colorsOf(v.colors, ctx.palette, 1);
+  const colors = colorsOf(v.colors, ctx.palette, 1);
   const photoShare = Math.max(0, Math.min(100, numOr(v.photoShare, 50))) / 100;
   const rand = rng((Number(v.seed) || 1) + 11);
   const cells: Cell[] = boxes.map((isBox) => {
     const a = rand();
     const b = rand();
     if (isBox) {
-      return { colour: pick(colours, Math.floor(b * colours.length)) };
+      return { color: pick(colors, Math.floor(b * colors.length)) };
     }
     return a < photoShare ? "photo" : "ground";
   });
@@ -185,7 +185,7 @@ const groundOf = (v: StudioValues) => String(v.ground || "#1c1c1e");
 
 export const gridBoxesTool: ImageTool = {
   blurb:
-    "A picture under a grid, with boxes of colour over some cells and plain ground over others: scattered, one pixel blob breaking apart, or on the brightest parts.",
+    "A picture under a grid, with boxes of color over some cells and plain ground over others: scattered, one pixel blob breaking apart, or on the brightest parts.",
   draw: (g, v, ctx) => {
     const { height: H, width: W } = g.canvas;
     const kx = W / ctx.width;
@@ -206,7 +206,7 @@ export const gridBoxesTool: ImageTool = {
       const c = i % grid.cols;
       const r = (i - c) / grid.cols;
       g.fillStyle =
-        cell === "ground" || cell === "photo" ? groundOf(v) : cell.colour;
+        cell === "ground" || cell === "photo" ? groundOf(v) : cell.color;
       // Rounded out to whole pixels so neighbouring boxes meet without seams.
       const x0 = Math.round(c * grid.cell * kx);
       const y0 = Math.round(r * grid.cell * ky);
@@ -248,7 +248,7 @@ export const gridBoxesTool: ImageTool = {
       label: "Picture in",
       options: [
         { label: "Black and white", value: "bw" },
-        { label: "Its own colours", value: "own" },
+        { label: "Its own colors", value: "own" },
       ],
       type: "select",
     },
@@ -313,7 +313,7 @@ export const gridBoxesTool: ImageTool = {
       min: 0,
       type: "range",
     },
-    { count: 1, key: "colors", label: "Box colours", max: 6, type: "colors" },
+    { count: 1, key: "colors", label: "Box colors", max: 6, type: "colors" },
     { default: "#1c1c1e", key: "ground", label: "Ground", type: "color" },
     ...gridParams({ crosses: true }),
     { key: "seed", label: "Variation", type: "seed" },
@@ -338,9 +338,7 @@ export const gridBoxesTool: ImageTool = {
       }
       const c = i % grid.cols;
       const r = (i - c) / grid.cols;
-      const fill = paintOf(
-        typeof cell === "object" ? cell.colour : groundOf(v)
-      );
+      const fill = paintOf(typeof cell === "object" ? cell.color : groundOf(v));
       // A hair over size, so boxes side by side show no seam between them,
       // and cut at the picture's edges: the last row can run past the
       // bottom (rows are rounded), which left a strip of dark cells hanging

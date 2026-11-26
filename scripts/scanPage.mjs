@@ -4,15 +4,15 @@
  * Plain browser JavaScript with nothing from outside its own body, because
  * Playwright serialises it into the page. The admin calls it with a sandboxed
  * frame's window instead (src/lib/scanSite.ts), so every DOM read goes
- * through `win`. Colours come back as #rrggbb (via a 1×1 canvas,
- * so oklch() and named colours convert too), sizes as computed pixels.
+ * through `win`. Colors come back as #rrggbb (via a 1×1 canvas,
+ * so oklch() and named colors convert too), sizes as computed pixels.
  */
 
 // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: serialised into the page by page.evaluate, so it has to carry its helpers inside
 export function scanPage(win = window) {
   const doc = win.document;
   const css = (el) => win.getComputedStyle(el);
-  // The canvas belongs to whichever page runs this; it only converts colours.
+  // The canvas belongs to whichever page runs this; it only converts colors.
   const canvas = document.createElement("canvas");
   canvas.width = 1;
   canvas.height = 1;
@@ -163,7 +163,7 @@ export function scanPage(win = window) {
     }
   };
 
-  // Buttons: filled in a brand colour first, then filled, then outlined.
+  // Buttons: filled in a brand color first, then filled, then outlined.
   const buttonEls = pick(
     'button, [role="button"], input[type="submit"], input[type="button"], a[class*="btn" i], a[class*="button" i], a[class*="cta" i]',
     (el) => {

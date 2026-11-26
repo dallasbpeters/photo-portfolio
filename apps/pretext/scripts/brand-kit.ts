@@ -307,7 +307,7 @@ export function brandStyles(
     rules.push(`${selector} {\n${properties.join("\n")}\n}`);
   }
   const colors = Array.from(palette, ([key, value]) => `  ${key}: ${value};`);
-  // Only colours go to --kit-*; fonts have their own --font-* names.
+  // Only colors go to --kit-*; fonts have their own --font-* names.
   // The kit's own values under a second name, which the dark theme leaves
   // alone, for the parts that stay light in both themes (the top bar).
   colors.push(

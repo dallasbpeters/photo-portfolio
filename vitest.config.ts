@@ -117,7 +117,7 @@ export default defineConfig({
           // the database nor the network, so they run in this browser like any other.
           // config/ is here for the same reason api/ is: these modules are the shared
           // truth both the browser and the functions read, they are dependency-free by
-          // construction, and the arithmetic in them — colour distance deciding what
+          // construction, and the arithmetic in them — color distance deciding what
           // counts as off-brand — is exactly the kind that fails quietly and in the
           // direction nobody checks.
           exclude: ["**/node_modules/**", "**/*.node.test.ts"],

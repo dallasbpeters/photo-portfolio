@@ -1,5 +1,5 @@
 /*
- * A colour swatch that opens a picker.
+ * A color swatch that opens a picker.
  *
  * The picker is portalled to the body, so the two halves of this file are not
  * nested: the well sits inline wherever it was placed, and the picker is
@@ -20,13 +20,13 @@
 }
 
 /*
- * The colour itself, over a chequerboard.
+ * The color itself, over a chequerboard.
  *
  * The board is painted inline because it is only drawn when the value is clear
  * — a transparent swatch on a plain ground reads as black, which is a different
- * colour rather than no colour.
+ * color rather than no color.
  */
-/* A colour that's one of the board's variables: a small corner mark. */
+/* A color that's one of the board's variables: a small corner mark. */
 .color-well__swatch[data-var] {
   position: relative;
 }
@@ -72,9 +72,9 @@
 }
 
 /*
- * Sampling a colour from the screen.
+ * Sampling a color from the screen.
  *
- * Beats matching by eye when the colour wanted is already on the board. Absent
+ * Beats matching by eye when the color wanted is already on the board. Absent
  * rather than disabled where the browser has no sampler — see the call site.
  */
 .color-well__sample {

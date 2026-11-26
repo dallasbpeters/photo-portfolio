@@ -10,7 +10,7 @@ import { unsplashApi } from "../../services/portfolioService";
  * that, because a flat rectangle has no texture to lose the mark in.
  *
  * Three moods rather than three pretty pictures, and the moods are the test:
- * dark, light, and one with colour flying around. A mark that reads on all
+ * dark, light, and one with color flying around. A mark that reads on all
  * three is safe anywhere; one that vanishes on the light frame needs a plate
  * behind it, and the sheet should say so rather than flatter it.
  *
@@ -35,7 +35,7 @@ export interface PhotoGround {
 const MOODS: readonly { label: string; query: string }[] = [
   { label: "Dark", query: "dark water texture abstract" },
   { label: "Light", query: "soft natural light bokeh" },
-  { label: "Colour", query: "prism light leak gradient" },
+  { label: "Color", query: "prism light leak gradient" },
 ];
 
 /**

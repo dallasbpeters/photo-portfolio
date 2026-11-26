@@ -241,7 +241,7 @@ describe("border and shadow on every box", () => {
   });
 });
 
-describe("colours with alpha", () => {
+describe("colors with alpha", () => {
   it("keeps #rrggbbaa and #rgba, and still drops anything else", () => {
     const [box, short, bad] = cleanConcept({
       elements: [
@@ -257,7 +257,7 @@ describe("colours with alpha", () => {
 });
 
 describe("toast action and close", () => {
-  it("keeps a toast's action, its colour and the close choice, on toasts only", () => {
+  it("keeps a toast's action, its color and the close choice, on toasts only", () => {
     const [toast, text] = cleanConcept({
       elements: [
         {
@@ -280,7 +280,7 @@ describe("toast action and close", () => {
 });
 
 describe("progress bars", () => {
-  it("keeps a bar's value, height and colour, clamped, and only on progress", () => {
+  it("keeps a bar's value, height and color, clamped, and only on progress", () => {
     const [bar, text] = cleanConcept({
       elements: [
         {

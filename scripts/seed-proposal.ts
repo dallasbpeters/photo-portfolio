@@ -93,7 +93,7 @@ const doc: ProposalDoc = sanitizeProposalDoc({
       id: "pkg-launch",
       includes: [
         "Everything in the audit",
-        "Refined visual identity for Pretext: colour, type, logo lockup and a usage sheet",
+        "Refined visual identity for Pretext: color, type, logo lockup and a usage sheet",
         "Early-access landing page, designed in Figma and ready for your developer",
         "Product screenshot set and two to three hero mockups",
         "Launch asset kit: LinkedIn carousel, OG image, email header, one-page PDF for partners",
@@ -126,7 +126,7 @@ const doc: ProposalDoc = sanitizeProposalDoc({
     },
   ],
   summary:
-    "Pretext is an AI-assisted authoring platform that takes a study from data through to a publication-ready manuscript, for pharma medical writing teams, communications agencies and academic researchers. It's in development, with early access for development partners planned before the end of the year.\n\nYou asked for two things: promotional material for the launch, and a professional opinion on the product's current look, branding and colour choices. Those are really three pieces of work (a brand and UI review, a visual identity for Pretext, and the launch material itself), so the options below are built up in that order.",
+    "Pretext is an AI-assisted authoring platform that takes a study from data through to a publication-ready manuscript, for pharma medical writing teams, communications agencies and academic researchers. It's in development, with early access for development partners planned before the end of the year.\n\nYou asked for two things: promotional material for the launch, and a professional opinion on the product's current look, branding and color choices. Those are really three pieces of work (a brand and UI review, a visual identity for Pretext, and the launch material itself), so the options below are built up in that order.",
   validUntil: "2026-11-15",
 });
 

@@ -97,7 +97,7 @@
 /*
  * The picture stays at the top while the settings scroll under it: you
  * design by watching it. Its ground is solid under the checkerboard, and a
- * band of the panel's colour round it hides the settings as they pass.
+ * band of the panel's color round it hides the settings as they pass.
  */
 .studio__preview {
   position: sticky;
@@ -537,7 +537,7 @@
   color: color-mix(in oklch, var(--color-board-ink) 55%, transparent);
 }
 
-/* A tool's colours, each its own well. */
+/* A tool's colors, each its own well. */
 .studio-colors {
   grid-template-columns: 8rem minmax(0, 1fr);
 }
@@ -572,7 +572,7 @@
   }
 }
 
-/* Recolour: the picture's colour, an arrow, and what it becomes. */
+/* Recolor: the picture's color, an arrow, and what it becomes. */
 .studio-remap {
   grid-template-columns: 8rem minmax(0, 1fr);
   align-items: start;
@@ -668,7 +668,7 @@
   resize: vertical;
 }
 
-/* Colouring single letters: the colour, then the text as buttons. */
+/* Coloring single letters: the color, then the text as buttons. */
 .studio-letters__body {
   display: grid;
   gap: var(--spacing);
@@ -696,7 +696,7 @@
   line-height: 1;
 }
 
-/* Back to the type colours: a small cross on the well's corner. */
+/* Back to the type colors: a small cross on the well's corner. */
 .studio-letters__clear {
   position: absolute;
   top: -4px;
@@ -781,7 +781,7 @@
 
 /*
  * The hue wheel (color/SchemeHueMap.tsx): a ring of every hue with a handle
- * per colour, dragged round it. The ring is a disc with its middle covered.
+ * per color, dragged round it. The ring is a disc with its middle covered.
  */
 .studio-hue {
   width: 16rem;
@@ -851,7 +851,7 @@
     outline-offset: 2px;
   }
 
-  /* The anchor: every other colour is made from it. */
+  /* The anchor: every other color is made from it. */
   &[data-anchor] {
     width: 2.125rem;
     height: 2.125rem;
@@ -926,7 +926,7 @@
   font-weight: 700;
 }
 
-/* The track is the colour itself; the thumb a bar that reads on any of it. */
+/* The track is the color itself; the thumb a bar that reads on any of it. */
 .studio-dials__track {
   grid-column: 1 / -1;
   width: 100%;
@@ -959,7 +959,7 @@
   }
 }
 
-/* Palette Builder: picking a colour to set by hand. */
+/* Palette Builder: picking a color to set by hand. */
 .studio-palette__pick {
   position: absolute;
   inset: 0;
@@ -980,7 +980,7 @@
   position: relative;
 }
 
-/* The picked colour: a bar along its top, in its own ink. */
+/* The picked color: a bar along its top, in its own ink. */
 .studio-palette__swatch[data-selected]::after {
   position: absolute;
   inset: 0 0 auto;

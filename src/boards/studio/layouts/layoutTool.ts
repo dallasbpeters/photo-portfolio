@@ -11,7 +11,7 @@ import type {
 import type { BrandCopy } from "./brandCopy";
 import { DECOR_OPTIONS, decor } from "./decor";
 import {
-  colourParams,
+  colorParams,
   type Roles,
   rect,
   rolesOf,
@@ -200,7 +200,7 @@ export const pill = (
   if (!(k.body && label)) {
     return { svg: "", w: 0 };
   }
-  // A button in a colour of its own, when one is picked.
+  // A button in a color of its own, when one is picked.
   const back = k.c.button ?? fill;
   const front = k.c.buttonInk ?? ink;
   const size = k.u * 3.4;
@@ -316,7 +316,7 @@ export const copyParams = (
       options: DECOR_OPTIONS,
       type: "select",
     },
-    ...colourParams,
+    ...colorParams,
   ];
 };
 
@@ -328,11 +328,11 @@ const looksOf = (layouts: Layout[]) => {
   }));
   const dress = [
     { decor: "dots", label: "dark, dot grid", theme: "dark" },
-    { decor: "blob", label: "brand colour", theme: "brand" },
+    { decor: "blob", label: "brand color", theme: "brand" },
     { decor: "frame", label: "framed", theme: "light" },
     { decor: "stripes", label: "dark, stripes", theme: "dark" },
     { decor: "grid", label: "line grid", theme: "light" },
-    { decor: "arc", label: "brand colour, arc", theme: "brand" },
+    { decor: "arc", label: "brand color, arc", theme: "brand" },
   ];
   const dressed = layouts.map((l, i) => {
     const d = dress[i % dress.length] ?? {

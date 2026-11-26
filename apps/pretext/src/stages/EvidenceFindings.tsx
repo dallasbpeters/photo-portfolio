@@ -108,7 +108,7 @@ function Star() {
   );
 }
 /** Has search (a magnifier) or has shortlisted (a bookmark): an icon as
- *  well as a colour, so the two read apart without colour. */
+ *  well as a color, so the two read apart without color. */
 function Dot({ shortlist = false }: { shortlist?: boolean }) {
   return (
     <Glyph

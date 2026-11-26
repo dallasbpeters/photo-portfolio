@@ -23,8 +23,8 @@ export const GRID_PARAMS: StudioParam[] = [
   },
   {
     default: "#ffffff33",
-    key: "lineColour",
-    label: "Line colour",
+    key: "lineColor",
+    label: "Line color",
     type: "color",
     when: (v) => v.lines === true,
   },
@@ -39,8 +39,8 @@ export const GRID_PARAMS: StudioParam[] = [
   },
   {
     default: "#ffffffaa",
-    key: "crossColour",
-    label: "Crosshair colour",
+    key: "crossColor",
+    label: "Crosshair color",
     type: "color",
     when: (v) => v.crosses === true,
   },
@@ -78,12 +78,12 @@ export const gridFrom = (cols: number, ctx: RenderContext): Grid => {
 };
 
 const HEX = /^#[0-9a-f]{6}([0-9a-f]{2})?$/i;
-const colourOr = (value: unknown, fallback: string) =>
+const colorOr = (value: unknown, fallback: string) =>
   typeof value === "string" && HEX.test(value) ? value : fallback;
 
 interface Look {
-  cross: { colour: string; size: number; weight: number } | null;
-  line: { colour: string; weight: number } | null;
+  cross: { color: string; size: number; weight: number } | null;
+  line: { color: string; weight: number } | null;
 }
 
 /** What to draw, or null for neither. */
@@ -94,14 +94,14 @@ export const linesLook = (v: StudioValues): Look | null => {
     cross:
       v.crosses === true
         ? {
-            colour: colourOr(v.crossColour, "#ffffffaa"),
+            color: colorOr(v.crossColor, "#ffffffaa"),
             size: Math.max(4, Number(v.crossSize) || 18) / 100,
             weight: weight * 1.5,
           }
         : null,
     line:
       v.lines === true
-        ? { colour: colourOr(v.lineColour, "#ffffff33"), weight }
+        ? { color: colorOr(v.lineColor, "#ffffff33"), weight }
         : null,
   };
   return look.cross || look.line ? look : null;
@@ -113,11 +113,11 @@ const positions = (g: Grid) => ({
   ys: Array.from({ length: g.rows - 1 }, (_, i) => (i + 1) * g.cell),
 });
 
-const strokeOf = (colour: string, weight: number): string => {
+const strokeOf = (color: string, weight: number): string => {
   const alpha =
-    colour.length === 9 ? Number.parseInt(colour.slice(7, 9), 16) / 255 : 1;
+    color.length === 9 ? Number.parseInt(color.slice(7, 9), 16) / 255 : 1;
   const opacity = alpha < 0.998 ? ` stroke-opacity="${r2(alpha)}"` : "";
-  return `fill="none" stroke="${colour.slice(0, 7)}" stroke-width="${r2(weight)}"${opacity}`;
+  return `fill="none" stroke="${color.slice(0, 7)}" stroke-width="${r2(weight)}"${opacity}`;
 };
 
 /** The lines and crosshairs as SVG, to go over the tiles. */
@@ -137,7 +137,7 @@ export const gridSvg = (
       ...ys.map((y) => `M0 ${r2(y)}H${r2(ctx.width)}`),
     ].join("");
     parts.push(
-      `<path d="${d}" ${strokeOf(look.line.colour, look.line.weight)}/>`
+      `<path d="${d}" ${strokeOf(look.line.color, look.line.weight)}/>`
     );
   }
   if (look.cross) {
@@ -151,7 +151,7 @@ export const gridSvg = (
       )
       .join("");
     parts.push(
-      `<path d="${d}" ${strokeOf(look.cross.colour, look.cross.weight)}/>`
+      `<path d="${d}" ${strokeOf(look.cross.color, look.cross.weight)}/>`
     );
   }
   return parts.join("");
@@ -171,7 +171,7 @@ export const drawGrid = (
   c.save();
   c.scale(c.canvas.width / ctx.width, c.canvas.height / ctx.height);
   if (look.line) {
-    c.strokeStyle = look.line.colour;
+    c.strokeStyle = look.line.color;
     c.lineWidth = look.line.weight;
     c.beginPath();
     for (const x of xs) {
@@ -186,7 +186,7 @@ export const drawGrid = (
   }
   if (look.cross) {
     const arm = g.cell * look.cross.size;
-    c.strokeStyle = look.cross.colour;
+    c.strokeStyle = look.cross.color;
     c.lineWidth = look.cross.weight;
     c.beginPath();
     for (const x of xs) {

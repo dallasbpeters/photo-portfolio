@@ -40,7 +40,7 @@ type Patch = Partial<ReviewConceptElement>;
 
 const CUSTOM = "custom";
 
-/** The optional icon of a card or an input: which one, how big, what colour. */
+/** The optional icon of a card or an input: which one, how big, what color. */
 export function ElementIconGroup({
   brandDoc,
   element,
@@ -206,7 +206,7 @@ export function ShadowGroup({
   );
 }
 
-/** A checkbox's box: its checked colour and its size. */
+/** A checkbox's box: its checked color and its size. */
 export function CheckboxGroup({
   brandDoc,
   element,
@@ -244,7 +244,7 @@ export function CheckboxGroup({
   );
 }
 
-/** Tabs: the active tab's indicator and colour, the others' colour, height. */
+/** Tabs: the active tab's indicator and color, the others' color, height. */
 export function TabsGroup({
   brandDoc,
   element,
@@ -308,7 +308,7 @@ export function TabsGroup({
   );
 }
 
-/** A toast's action (label and colour; none when empty) and its close button. */
+/** A toast's action (label and color; none when empty) and its close button. */
 export function ToastGroup({
   brandDoc,
   element,
@@ -363,7 +363,7 @@ export function ToastGroup({
 
 /**
  * A progress bar: how far along (content, so not in a kit style), the bar's
- * colour and height, and whether the percentage shows. The track is the
+ * color and height, and whether the percentage shows. The track is the
  * Color group's fill.
  */
 export function ProgressGroup({
@@ -437,8 +437,8 @@ const HOVER_SHADOWS = [
 ];
 
 /**
- * How the element changes under the pointer. "None" leaves a colour as it
- * is; a tab row offers only the text colour, for the tabs not selected.
+ * How the element changes under the pointer. "None" leaves a color as it
+ * is; a tab row offers only the text color, for the tabs not selected.
  */
 export function HoverGroup({
   brandDoc,

@@ -38,9 +38,9 @@ import { useKitPalette } from "./useKitPalette";
 import { lchOf, useScheme } from "./useScheme";
 
 /**
- * Palette Builder: a palette grown from one colour. Pick the anchor, say what
+ * Palette Builder: a palette grown from one color. Pick the anchor, say what
  * the palette is for (the model), where its other hues sit and how many of
- * them are neutrals. Click any colour to set it by hand with the dials or
+ * them are neutrals. Click any color to set it by hand with the dials or
  * the hue wheel, sync it back to the anchor, or lock it as it is. Save it as the brand's palette, put it on the board, or copy it
  * out as hex, OKLCH or CSS.
  */
@@ -133,7 +133,7 @@ function SchemeBuilder({
   const { entries, kit, kits, saving, updateFor } = useKitPalette();
   const scheme = useScheme(entries[0]?.value, storageKey);
   // Where Save writes and Load reads: the board's brand to start with, any
-  // kit after. Changing it keeps the colours, so one brand's palette can be
+  // kit after. Changing it keeps the colors, so one brand's palette can be
   // loaded, the kit switched, and saved into another.
   const [targetId, setTargetId] = useState(kit?.id ?? "");
   const target =
@@ -198,7 +198,7 @@ function SchemeBuilder({
     }
   };
   const selectedRole = roles[selected] ?? "";
-  const nameOf = (i: number) => (i === anchorAt ? "Anchor" : `Colour ${i + 1}`);
+  const nameOf = (i: number) => (i === anchorAt ? "Anchor" : `Color ${i + 1}`);
 
   const swatchInk = (hex: string) =>
     contrastRatio(hex, "#ffffff") >= 4.5 ? "#ffffff" : "#000000";
@@ -210,7 +210,7 @@ function SchemeBuilder({
   };
 
   /**
-   * A picture's main colours, loaded like the brand's: the first becomes the
+   * A picture's main colors, loaded like the brand's: the first becomes the
    * anchor, the rest are held as found, each then editable on the wheel and
    * the dials.
    */
@@ -313,10 +313,10 @@ function SchemeBuilder({
             <strong>{nameOf(selected)}</strong>
             <ColorWell
               alpha={false}
-              label={`${nameOf(selected)} colour`}
+              label={`${nameOf(selected)} color`}
               onChange={(hex) => {
                 const { c, h, l } = lchOf(hex);
-                scheme.setColour(selected, { c, h, l });
+                scheme.setColor(selected, { c, h, l });
               }}
               value={colors[selected] ?? scheme.anchor}
             />
@@ -324,7 +324,7 @@ function SchemeBuilder({
               <button
                 className="studio__button"
                 onClick={() => scheme.release(selected)}
-                title="This colour follows the anchor and the settings again"
+                title="This color follows the anchor and the settings again"
                 type="button"
               >
                 <Link2 size={14} /> Sync to anchor
@@ -336,7 +336,7 @@ function SchemeBuilder({
                 onChange={(e) => scheme.setIndividual(e.target.checked)}
                 type="checkbox"
               />
-              Individual colours
+              Individual colors
             </label>
           </div>
           <label className="studio__field">
@@ -429,7 +429,7 @@ function SchemeBuilder({
           <SchemeDials
             lightnessFromGroup={Boolean(ramp)}
             name={nameOf(selected)}
-            onChange={(next) => scheme.setColour(selected, next)}
+            onChange={(next) => scheme.setColor(selected, next)}
             value={scheme.selectedLch}
           />
           <ImagePick
@@ -446,8 +446,8 @@ function SchemeBuilder({
         </div>
         <HueMap
           handles={colors.map((hex, i) => ({
-            // The anchor always turns. Another colour moves when single
-            // colours are on and it isn't locked.
+            // The anchor always turns. Another color moves when single
+            // colors are on and it isn't locked.
             fixed: i !== anchorAt && (!scheme.individual || Boolean(locked[i])),
             held: scheme.held(i) && !arrangement.members[i],
             hex,
@@ -461,7 +461,7 @@ function SchemeBuilder({
           }))}
           onHue={(i, h) => {
             scheme.select(i);
-            scheme.setColour(i, { h });
+            scheme.setColor(i, { h });
           }}
           onRelease={scheme.release}
         />
@@ -498,13 +498,13 @@ function SchemeBuilder({
             onClick={() =>
               scheme.loadBrand(target.resolvedDoc.palette, target.id)
             }
-            title="Loads that kit's colours, with their names, to edit or save into another kit"
+            title="Loads that kit's colors, with their names, to edit or save into another kit"
             type="button"
           >
             <FolderOpen size={14} />{" "}
             {target.id === kit?.id
-              ? "Load brand colours"
-              : `Load ${target.name} colours`}
+              ? "Load brand colors"
+              : `Load ${target.name} colors`}
           </button>
         ) : null}
         <button

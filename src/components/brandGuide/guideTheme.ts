@@ -7,7 +7,7 @@ const words = (value: string) =>
   value.toLowerCase().replace(/[-_]+/g, " ").trim();
 
 /** Explicit roles win over names and palette-order fallbacks. */
-const colourFor = (palette: PaletteEntry[], roles: string[]) => {
+const colorFor = (palette: PaletteEntry[], roles: string[]) => {
   for (const field of ["role", "name"] as const) {
     for (const role of roles) {
       const match = palette.find((entry) => words(entry[field]) === role);
@@ -18,7 +18,7 @@ const colourFor = (palette: PaletteEntry[], roles: string[]) => {
   }
 };
 
-/** Prefer a readable kit colour; black/white are only for incomplete palettes. */
+/** Prefer a readable kit color; black/white are only for incomplete palettes. */
 export const readableOn = (background: string, candidates: string[]) => {
   const ranked = [...new Set(candidates)].sort(
     (a, b) => contrastRatio(background, b) - contrastRatio(background, a)
@@ -35,21 +35,21 @@ export const readableOn = (background: string, candidates: string[]) => {
 
 /** Guide-only tokens: never change the site's or canvas's theme. */
 export const guideTheme = (palette: PaletteEntry[]): CSSProperties => {
-  const colours = palette.map((entry) => entry.value);
+  const colors = palette.map((entry) => entry.value);
   const neutrals = paperAndInk(palette);
   const background =
-    colourFor(palette, ["background", "bg", "paper", "surface", "base"]) ??
+    colorFor(palette, ["background", "bg", "paper", "surface", "base"]) ??
     neutrals.paper ??
     "#f6f6f3";
   const ink =
-    colourFor(palette, ["ink", "text", "foreground", "body text"]) ??
-    readableOn(background, colours);
+    colorFor(palette, ["ink", "text", "foreground", "body text"]) ??
+    readableOn(background, colors);
   const accent =
-    colourFor(palette, ["accent", "primary", "brand"]) ??
+    colorFor(palette, ["accent", "primary", "brand"]) ??
     groupPalette(palette).brand[0]?.value ??
     ink;
   const button =
-    colourFor(palette, ["button", "button background", "button fill", "cta"]) ??
+    colorFor(palette, ["button", "button background", "button fill", "cta"]) ??
     accent;
   return {
     "--guide-accent": accent,
@@ -58,21 +58,21 @@ export const guideTheme = (palette: PaletteEntry[]): CSSProperties => {
     "--guide-bg": background,
     "--guide-button": button,
     "--guide-button-ink":
-      colourFor(palette, [
+      colorFor(palette, [
         "button text",
         "button ink",
         "on primary",
         "on accent",
-      ]) ?? readableOn(button, [ink, background, ...colours]),
+      ]) ?? readableOn(button, [ink, background, ...colors]),
     "--guide-ink": ink,
     "--guide-muted":
-      colourFor(palette, ["muted text", "secondary text"]) ??
+      colorFor(palette, ["muted text", "secondary text"]) ??
       "color-mix(in oklch, var(--guide-ink) 70%, var(--guide-bg))",
     "--guide-rule":
-      colourFor(palette, ["border", "line", "rule"]) ??
+      colorFor(palette, ["border", "line", "rule"]) ??
       "color-mix(in oklch, var(--guide-ink) 18%, var(--guide-bg))",
     "--guide-signal":
-      colourFor(palette, ["error", "danger", "negative"]) ?? accent,
-    "--guide-surface": colourFor(palette, ["surface", "panel"]) ?? background,
+      colorFor(palette, ["error", "danger", "negative"]) ?? accent,
+    "--guide-surface": colorFor(palette, ["surface", "panel"]) ?? background,
   } as CSSProperties;
 };

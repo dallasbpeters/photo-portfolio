@@ -78,7 +78,7 @@ const groundOf = (v: StudioValues) =>
   v.fill === false ? null : String(v.bg || "#0c2a2e");
 
 const inkOf = (v: StudioValues, ctx: RenderContext, i: number, n: number) =>
-  v.colour === "bands"
+  v.color === "bands"
     ? pick(ctx.palette, Math.floor((i / n) * ctx.palette.length))
     : String(v.ink || "#f3e9a3");
 
@@ -150,7 +150,7 @@ export const lineWavesTool: ImageTool = {
     },
     {
       name: "Brand bands",
-      values: { colour: "bands", hidden: true, lines: 40, stroke: 4 },
+      values: { color: "bands", hidden: true, lines: 40, stroke: 4 },
     },
   ],
   name: "Line Waves",
@@ -215,11 +215,11 @@ export const lineWavesTool: ImageTool = {
     },
     {
       default: "one",
-      key: "colour",
-      label: "Colour",
+      key: "color",
+      label: "Color",
       options: [
-        { label: "One colour", value: "one" },
-        { label: "Bands (the colours below)", value: "bands" },
+        { label: "One color", value: "one" },
+        { label: "Bands (the colors below)", value: "bands" },
       ],
       type: "select",
     },
@@ -228,15 +228,15 @@ export const lineWavesTool: ImageTool = {
       key: "ink",
       label: "Lines",
       type: "color",
-      when: (v) => v.colour !== "bands",
+      when: (v) => v.color !== "bands",
     },
     {
       count: 4,
       key: "colors",
-      label: "Colours",
+      label: "Colors",
       max: 8,
       type: "colors",
-      when: (v) => v.colour === "bands",
+      when: (v) => v.color === "bands",
     },
     {
       default: true,

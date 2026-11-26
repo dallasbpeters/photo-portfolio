@@ -55,7 +55,7 @@
 }
 
 /* Tints of the primary, not --color-muted: in this kit that is a dark
-   text colour, and as a fill it turned the buttons black. */
+   text color, and as a fill it turned the buttons black. */
 .rich-text__tool:hover:not(:disabled) {
   color: var(--color-ink);
   background: color-mix(in oklch, var(--color-primary) 8%, transparent);

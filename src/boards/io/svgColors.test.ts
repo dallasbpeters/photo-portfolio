@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeColour, recolourSvg, svgColoursOf } from "./svgColors";
+import { normalizeColor, recolorSvg, svgColorsOf } from "./svgColors";
 import { onSvgEdit, saveSvgEdit } from "./svgEditEvents";
 
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">
@@ -11,9 +11,9 @@ const SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">
   <path d="M1 1" fill='#0000ff80'/>
 </svg>`;
 
-describe("svgColoursOf", () => {
-  it("finds each colour once, however it's spelled, most used first", () => {
-    expect(svgColoursOf(SVG)).toEqual([
+describe("svgColorsOf", () => {
+  it("finds each color once, however it's spelled, most used first", () => {
+    expect(svgColorsOf(SVG)).toEqual([
       { count: 3, hex: "#ff0000" },
       { count: 1, hex: "#0000ff" },
       { count: 1, hex: "#00ff00" },
@@ -29,16 +29,16 @@ describe("svgColoursOf", () => {
       "inherit",
       "nope",
     ]) {
-      expect(normalizeColour(value)).toBeNull();
+      expect(normalizeColor(value)).toBeNull();
     }
-    expect(normalizeColour("#F00")).toBe("#ff0000");
+    expect(normalizeColor("#F00")).toBe("#ff0000");
   });
 });
 
-describe("recolourSvg", () => {
-  it("changes every spelling of a colour and nothing else", () => {
-    const out = recolourSvg(SVG, new Map([["#ff0000", "#123456"]]));
-    expect(svgColoursOf(out).map((c) => c.hex)).toEqual([
+describe("recolorSvg", () => {
+  it("changes every spelling of a color and nothing else", () => {
+    const out = recolorSvg(SVG, new Map([["#ff0000", "#123456"]]));
+    expect(svgColorsOf(out).map((c) => c.hex)).toEqual([
       "#123456",
       "#0000ff",
       "#00ff00",

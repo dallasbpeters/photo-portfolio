@@ -8,16 +8,16 @@ import { ColorVarsDialog } from "./ColorVarsDialog";
 import {
   type ColorVar,
   nameFor,
-  recolourItems,
+  recolorItems,
   rgbOf,
   varFor,
 } from "./colorVars";
-import { recolourComponents, redrawStudioLayers } from "./followThrough";
+import { recolorComponents, redrawStudioLayers } from "./followThrough";
 import { ColorVarsContext, type ColorVarsValue } from "./useColorVars";
 
 /**
- * The board's colour variables, for every colour picker on it: pick one to
- * use it, change one and every layer with that colour changes too
+ * The board's color variables, for every color picker on it: pick one to
+ * use it, change one and every layer with that color changes too
  * (colorVars.ts), along with the components and Studio pictures using it.
  */
 
@@ -53,7 +53,7 @@ const followThrough = async (
       change(latest().map((i) => (i.id === oldId ? next : i)));
     const [pictures, components] = await Promise.all([
       redrawStudioLayers(latest(), ids, refs.palette.current, swap),
-      recolourComponents(latest(), from, to, id),
+      recolorComponents(latest(), from, to, id),
     ]);
     const done = [
       plural(pictures, "Studio picture"),
@@ -69,25 +69,25 @@ const followThrough = async (
   }
 };
 
-/** Changes a variable's colour, and that colour across the board. */
+/** Changes a variable's color, and that color across the board. */
 const setValueOf = (
   refs: Refs,
   vars: ColorVar[],
   id: string,
-  colour: string
+  color: string
 ) => {
   const was = vars.find((v) => v.id === id);
-  const to = rgbOf(colour);
+  const to = rgbOf(color);
   if (!(was && to) || rgbOf(was.value) === to) {
     return;
   }
   const clash = vars.find((v) => v.id !== id && rgbOf(v.value) === to);
   if (clash) {
-    toast.error(`${clash.name} is already that colour`);
+    toast.error(`${clash.name} is already that color`);
     return;
   }
   const { change, latest, save } = refs.doc.current;
-  const { changed, items } = recolourItems(latest(), was.value, to, id);
+  const { changed, items } = recolorItems(latest(), was.value, to, id);
   if (changed.length > 0) {
     change(items);
   }
@@ -98,8 +98,8 @@ const setValueOf = (
 const valueFor = (vars: ColorVar[], refs: Refs): ColorVarsValue => {
   const save = (next: ColorVar[]) => void refs.doc.current.save(next);
   return {
-    add: (colour, name) => {
-      const rgb = rgbOf(colour);
+    add: (color, name) => {
+      const rgb = rgbOf(color);
       if (!rgb) {
         return null;
       }
@@ -109,7 +109,7 @@ const valueFor = (vars: ColorVar[], refs: Refs): ColorVarsValue => {
       }
       const made = {
         id: newItemId(),
-        name: nameFor(name ?? "Colour", vars),
+        name: nameFor(name ?? "Color", vars),
         value: rgb,
       };
       save([...vars, made]);
@@ -142,7 +142,7 @@ const valueFor = (vars: ColorVar[], refs: Refs): ColorVarsValue => {
             : v
         )
       ),
-    setValue: (id, colour) => setValueOf(refs, vars, id, colour),
+    setValue: (id, color) => setValueOf(refs, vars, id, color),
     vars,
   };
 };

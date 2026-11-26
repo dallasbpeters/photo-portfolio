@@ -137,7 +137,7 @@
 
 .photo-page__exif {
   /*
-   * Width and style only, so `.hairline` keeps the colour. The `border-block-
+   * Width and style only, so `.hairline` keeps the color. The `border-block-
    * start: 1px solid` shorthand would reset it to `currentcolor` — the rules
    * carry equal specificity and this file loads after the primitives.
    */
@@ -146,7 +146,7 @@
   margin-block-start: calc(var(--spacing) * 8);
   border-block-start-style: solid;
   /*
-   * Width and style only, so `.hairline` keeps the colour. The `border-block-
+   * Width and style only, so `.hairline` keeps the color. The `border-block-
    * start: 1px solid` shorthand would reset it to `currentcolor` — the rules
    * carry equal specificity and this file loads after the primitives.
    */

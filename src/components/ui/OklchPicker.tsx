@@ -10,12 +10,12 @@ import {
 import "./OklchPicker.css";
 
 /**
- * The colour picker, in OKLCH.
+ * The color picker, in OKLCH.
  *
  * A plane of lightness (up) by chroma (across) at the chosen hue, with the
- * colours sRGB can't show dimmed; a hue strip; an alpha strip when alpha is
+ * colors sRGB can't show dimmed; a hue strip; an alpha strip when alpha is
  * allowed; a field that takes `oklch(…)` or hex; and the swatches on offer.
- * Hands back hex (gamut-mapped), so every stored colour stays a plain value.
+ * Hands back hex (gamut-mapped), so every stored color stays a plain value.
  */
 
 const MAX_C = 0.37;
@@ -23,7 +23,7 @@ const PLANE_W = 224;
 const PLANE_H = 150;
 
 export interface OklchPickerProps {
-  /** Show the alpha strip; when false every colour is opaque. */
+  /** Show the alpha strip; when false every color is opaque. */
   alpha?: boolean;
   onChange: (hex: string) => void;
   selectedToken?: string;
@@ -63,7 +63,7 @@ function Plane({
         image.data[i] = Number.parseInt(hex.slice(1, 3), 16);
         image.data[i + 1] = Number.parseInt(hex.slice(3, 5), 16);
         image.data[i + 2] = Number.parseInt(hex.slice(5, 7), 16);
-        // Outside sRGB: shown as its nearest in-gamut colour, faded, so the
+        // Outside sRGB: shown as its nearest in-gamut color, faded, so the
         // reachable shape of the hue is visible.
         image.data[i + 3] = isInSrgb(c) ? 255 : 70;
       }

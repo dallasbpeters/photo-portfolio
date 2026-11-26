@@ -13,7 +13,7 @@ import { AdminCard, AdminFrame } from "./AdminFrame";
  *   AdminListRow    a row: title, a quiet line under it, a status, actions
  *   AdminRowAction  an icon button at a row's end (edit, delete, open)
  *   AdminRowLink    a text link at a row's end ("View")
- *   AdminStatus     a small-caps status word, coloured by what it means
+ *   AdminStatus     a small-caps status word, colored by what it means
  *   AdminEmpty      the sentence shown when the list has nothing in it
  *
  * A screen never draws its own page header, list card or row: it composes

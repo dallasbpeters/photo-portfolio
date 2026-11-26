@@ -44,7 +44,7 @@ describe("copying a concept", () => {
   });
 });
 
-describe("starting colours", () => {
+describe("starting colors", () => {
   it("never sets a badge in a light accent it can't be read on", async () => {
     const { badgeLook } = await import("./conceptStarters.js");
     const { contrastRatio } = await import("./theme.js");

@@ -46,7 +46,7 @@ export const asBackground = (
   const lowest = Math.min(frame.z, ...layers.map((l) => l.z));
   const z = background ? background.z + 1 : lowest - 1;
   // Everything at or above that z steps up one, so the picture sits under
-  // the type and shapes but over the background colour.
+  // the type and shapes but over the background color.
   const lift = new Map(
     background
       ? layers

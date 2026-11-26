@@ -1,16 +1,16 @@
 import { getDb, schema } from "./orm.js";
 
 /**
- * Searching the library and collections by colour and mood.
+ * Searching the library and collections by color and mood.
  *
- * A query is words and colours: "#041045", "navy", "warm amber poster",
- * "moody interior". Colours are hex codes or colour words; the rest are
+ * A query is words and colors: "#041045", "navy", "warm amber poster",
+ * "moody interior". Colors are hex codes or color words; the rest are
  * words, matched against each image's description (imageDescribe.ts), title
  * and alt text. An image scores for each word it has and for how close its
- * colours come to each colour asked for; the best come first.
+ * colors come to each color asked for; the best come first.
  *
  * Scored in memory: a library is hundreds or a few thousand images, and the
- * colour distance is easier to get right here than in SQL.
+ * color distance is easier to get right here than in SQL.
  */
 
 export interface ImageHit {
@@ -29,12 +29,12 @@ const HEX = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
 const WORD = /[a-z0-9#]+/gi;
 const DIGIT = /\d/;
 const MAX_HITS = 60;
-/** Two colours this close (out of ~442) count as the same. */
+/** Two colors this close (out of ~442) count as the same. */
 const NEAR = 60;
 const FAR = 160;
 
-/** Colour words people search with, as a representative colour. */
-const COLOUR_WORDS: Record<string, string> = {
+/** Color words people search with, as a representative color. */
+const COLOR_WORDS: Record<string, string> = {
   amber: "#ffbf00",
   beige: "#e8dcc4",
   black: "#111111",
@@ -78,7 +78,7 @@ const rgb = (hex: string): [number, number, number] => {
   ];
 };
 
-/** Distance between two colours, weighted toward how the eye sees them. */
+/** Distance between two colors, weighted toward how the eye sees them. */
 const distance = (a: string, b: string): number => {
   const [r1, g1, b1] = rgb(a);
   const [r2, g2, b2] = rgb(b);
@@ -92,24 +92,24 @@ const distance = (a: string, b: string): number => {
   );
 };
 
-/** The query as the colours it names and the words it asks for. */
+/** The query as the colors it names and the words it asks for. */
 export const parseQuery = (
   q: string
-): { colours: string[]; words: string[] } => {
-  const colours: string[] = [];
+): { colors: string[]; words: string[] } => {
+  const colors: string[] = [];
   const words: string[] = [];
   for (const token of q.toLowerCase().match(WORD) ?? []) {
     if (HEX.test(token) && (token.startsWith("#") || DIGIT.test(token))) {
-      colours.push(token.startsWith("#") ? token : `#${token}`);
-    } else if (COLOUR_WORDS[token]) {
-      colours.push(COLOUR_WORDS[token] as string);
+      colors.push(token.startsWith("#") ? token : `#${token}`);
+    } else if (COLOR_WORDS[token]) {
+      colors.push(COLOR_WORDS[token] as string);
       // The word itself also counts: "navy blazer" is in the description.
       words.push(token);
     } else if (token.length > 1) {
       words.push(token);
     }
   }
-  return { colours, words };
+  return { colors, words };
 };
 
 /** How well one image answers the query; 0 is not at all. */
@@ -117,7 +117,7 @@ export const scoreImage = (
   image: Pick<ImageHit, "colors" | "description" | "title"> & {
     alt?: string | null;
   },
-  query: { colours: string[]; words: string[] }
+  query: { colors: string[]; words: string[] }
 ): number => {
   const text = [image.description, image.title, image.alt]
     .filter(Boolean)
@@ -129,13 +129,13 @@ export const scoreImage = (
       score += 2;
     }
   }
-  for (const colour of query.colours) {
-    // The closest of the image's colours, earlier ones (more prominent)
+  for (const color of query.colors) {
+    // The closest of the image's colors, earlier ones (more prominent)
     // counting a little more.
     const best = Math.max(
       0,
       ...image.colors.map((c, i) => {
-        const d = distance(colour, c);
+        const d = distance(color, c);
         const close = d <= NEAR ? 1 : Math.max(0, (FAR - d) / (FAR - NEAR));
         return close * (1 - i * 0.08);
       })
@@ -147,7 +147,7 @@ export const scoreImage = (
 
 export const searchImages = async (q: string): Promise<ImageHit[]> => {
   const query = parseQuery(q);
-  if (query.words.length === 0 && query.colours.length === 0) {
+  if (query.words.length === 0 && query.colors.length === 0) {
     return [];
   }
   const db = getDb();

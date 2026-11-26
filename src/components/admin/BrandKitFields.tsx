@@ -6,7 +6,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import type { BrandKitDoc } from "../../../config/brandKit.js";
 import {
-  isHexColour,
+  isHexColor,
   type LogoEntry,
   MAX_LOGOS,
   MAX_PALETTE,
@@ -37,7 +37,7 @@ import {
 import "./BrandKitsPanel.css";
 
 /**
- * The parts of a kit somebody types into: look, colours, logos, typefaces.
+ * The parts of a kit somebody types into: look, colors, logos, typefaces.
  *
  * Split out of BrandKitsPanel, which was over the 500-line ceiling and failing
  * CI. The seam is editing: everything here takes a document and a setter and
@@ -146,11 +146,11 @@ export function LookPicker({
 }
 
 /**
- * Colours out of a pasted stylesheet.
+ * Colors out of a pasted stylesheet.
  *
- * A brand's colours almost always already exist as CSS — a tokens file, a theme
+ * A brand's colors almost always already exist as CSS — a tokens file, a theme
  * block — and retyping six hex codes into six fields is how one of them ends up
- * wrong. Custom property names come across as the colour's name, because
+ * wrong. Custom property names come across as the color's name, because
  * `--brand-ink: #101a2b` already knows both halves of a palette entry.
  *
  * Added to the palette rather than replacing it, and deduplicated against what
@@ -172,7 +172,7 @@ export function CssImport({
   return (
     <div className="stack stack--snug">
       <textarea
-        aria-label="CSS to read colours from"
+        aria-label="CSS to read colors from"
         className="admin-control brand-kit__css"
         onChange={(e) => setCss(e.target.value)}
         placeholder={
@@ -198,7 +198,7 @@ export function CssImport({
           type="button"
           variant="outline"
         >
-          Add {fresh.length || ""} colour{fresh.length === 1 ? "" : "s"}
+          Add {fresh.length || ""} color{fresh.length === 1 ? "" : "s"}
         </Button>
       </div>
     </div>
@@ -350,7 +350,7 @@ const PALETTE_ROLES = [
   ["decorative", "Decorative / other"],
 ] as const;
 
-/** One colour row: what it is, what it is for, and the colour itself. */
+/** One color row: what it is, what it is for, and the color itself. */
 export function PaletteEditor({
   doc,
   onChange,
@@ -370,8 +370,8 @@ export function PaletteEditor({
         i === index ? { ...entry, ...patch } : entry
       ),
     });
-  /* Order matters: the first brand colour is the kit's accent everywhere it
-     is used, and the guide shows colours in this order. Drag a row by its
+  /* Order matters: the first brand color is the kit's accent everywhere it
+     is used, and the guide shows colors in this order. Drag a row by its
      handle, or focus the handle and use the arrow keys. */
   const move = (from: number, to: number) => {
     if (to < 0 || to >= doc.palette.length || from === to) {
@@ -391,7 +391,7 @@ export function PaletteEditor({
         // biome-ignore lint/a11y/noNoninteractiveElementInteractions: same
         <div
           className="brand-kit__row brand-kit__row--sortable"
-          // biome-ignore lint/suspicious/noArrayIndexKey: a palette entry has no identity but its position — two colours may share a value and a name, and keying on content collapsed two new entries into one
+          // biome-ignore lint/suspicious/noArrayIndexKey: a palette entry has no identity but its position — two colors may share a value and a name, and keying on content collapsed two new entries into one
           key={`palette-${index}`}
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
@@ -420,13 +420,13 @@ export function PaletteEditor({
           </button>
           <ColorWell
             alpha={false}
-            label="Colour"
+            label="Color"
             onChange={(value) => set(index, { value })}
             swatches={paletteSwatches(doc.palette)}
-            value={isHexColour(entry.value) ? entry.value : "#000000"}
+            value={isHexColor(entry.value) ? entry.value : "#000000"}
           />
           <Input
-            aria-label="Colour name"
+            aria-label="Color name"
             onChange={(e) => set(index, { name: e.target.value })}
             placeholder="Ink"
             value={entry.name}
@@ -443,7 +443,7 @@ export function PaletteEditor({
                 : ""
             }
           >
-            <SelectTrigger aria-label="Colour role">
+            <SelectTrigger aria-label="Color role">
               <SelectValue placeholder="Choose role" />
             </SelectTrigger>
             <SelectContent>
@@ -493,11 +493,11 @@ export function PaletteEditor({
           variant="outline"
         >
           <HugeiconsIcon icon={PlusSignIcon} size={14} />
-          Add colour
+          Add color
         </Button>
       ) : (
         <p className="brand-kit__empty-note">
-          {MAX_PALETTE} colours is the most a kit can constrain anything with.
+          {MAX_PALETTE} colors is the most a kit can constrain anything with.
         </p>
       )}
     </div>

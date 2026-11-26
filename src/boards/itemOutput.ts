@@ -1,7 +1,7 @@
 import { containedBy } from "../../config/graph.js";
 import { bundleHeldImages } from "../../config/nodes/bundle.js";
 import { DEFAULT_PLACEHOLDER } from "../../config/nodes/iterate.js";
-import { HEX_COLOUR } from "../../config/nodes/palette.js";
+import { HEX_COLOR } from "../../config/nodes/palette.js";
 import { renderedUrlOf } from "../../config/nodes/rendered.js";
 import type { BoardItem, BoardWire } from "../types";
 import { bundleWired } from "./bundleWires";
@@ -233,7 +233,7 @@ export const paletteOutputsOf = (config: Record<string, unknown>): string[] => {
   // only this color: #5ccde9" says what to do with it, and reads the same way
   // as the together form so switching between them changes the number of
   // prompts rather than their grammar.
-  return (raw.match(HEX_COLOUR) ?? []).map(
+  return (raw.match(HEX_COLOR) ?? []).map(
     (hex) => `using ${strict} this color: ${hex}`
   );
 };
@@ -242,7 +242,7 @@ export const paletteTextOf = (
   config: Record<string, unknown>
 ): string | null => {
   const raw = typeof config.colors === "string" ? config.colors : "";
-  const colors = raw.match(HEX_COLOUR);
+  const colors = raw.match(HEX_COLOR);
   if (!colors || colors.length === 0) {
     return null;
   }

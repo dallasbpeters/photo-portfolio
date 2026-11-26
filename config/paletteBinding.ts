@@ -8,7 +8,7 @@ export const parsePaletteToken = (value: string) => TOKEN.exec(value);
 export const paintFallback = (value: string) =>
   parsePaletteToken(value)?.[2] ?? value;
 
-/** Legacy palettes have no ids. Derive one without using the changing colour. */
+/** Legacy palettes have no ids. Derive one without using the changing color. */
 export function paletteIds(entries: PaletteEntry[]): string[] {
   const used = new Set(entries.flatMap((e) => (e.id ? [e.id] : [])));
   return entries.map((entry) => {

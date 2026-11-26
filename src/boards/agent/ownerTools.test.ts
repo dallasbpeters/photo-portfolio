@@ -21,7 +21,7 @@ const item = (over: Partial<BoardItem>): BoardItem => ({
 const boardOf = (items: BoardItem[], wires: BoardWire[] = []) => {
   const graph = { items, wires };
   const ctx: OwnerToolContext = {
-    brand: { colours: ["#041045"], name: "Test" },
+    brand: { colors: ["#041045"], name: "Test" },
     change: (next) => {
       graph.items = next;
     },
@@ -96,7 +96,7 @@ describe("the owner's tools", () => {
     ).rejects.toThrow("https");
   });
 
-  it("changes the words of a text item and refuses a bad colour", async () => {
+  it("changes the words of a text item and refuses a bad color", async () => {
     const { ctx, graph } = boardOf([
       item({ body: "Old", id: "t", kind: "text" }),
     ]);

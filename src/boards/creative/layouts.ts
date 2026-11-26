@@ -20,7 +20,7 @@ import {
 import type { Roles } from "./roles";
 
 /**
- * Starter layouts for an ad, built from the brand: its colours, its fonts,
+ * Starter layouts for an ad, built from the brand: its colors, its fonts,
  * its logo, its pictures, and whatever copy and image the frame already has.
  * Every size is laid out in proportion to the frame, and wide frames split
  * left/right where tall ones split top/bottom, so one layout reads at any of
@@ -31,7 +31,7 @@ export const LAYOUTS = [
   { id: "split", label: "Split · image + copy" },
   { id: "fullbleed", label: "Full-bleed image" },
   { id: "centered", label: "Centred type" },
-  { id: "block", label: "Colour block" },
+  { id: "block", label: "Color block" },
   ...BENTO_LAYOUTS,
 ] as const;
 

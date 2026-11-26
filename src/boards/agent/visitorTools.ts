@@ -50,7 +50,7 @@ const setFields = async (ctx: VisitorToolContext, input: unknown) => {
       );
     }
     if (field.type === "color" && !HEX.test(c.value)) {
-      throw new Error("A colour is a six-digit hex such as #041045");
+      throw new Error("A color is a six-digit hex such as #041045");
     }
     changes.push({
       itemId: field.itemId,

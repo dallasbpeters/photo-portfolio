@@ -26,7 +26,7 @@ describe("proofTilesFor", () => {
   });
 
   it("leads with the two tests a mark must not fail", () => {
-    // Size and colourlessness come before anything about this brand in
+    // Size and colorlessness come before anything about this brand in
     // particular, because they are the ones that are not a matter of taste.
     const [first, second] = proofTilesFor(EMPTY_KIT);
     expect(first.kind).toBe("scale");
@@ -40,12 +40,12 @@ describe("proofTilesFor", () => {
     expect(grounds).toEqual(["#ffffff", "#000000"]);
   });
 
-  it("asks the brand's own ground once, not once per colour", () => {
+  it("asks the brand's own ground once, not once per color", () => {
     /*
      * A square per palette entry filled most of the sheet with near-identical
      * pictures. A sheet a client scrolls past is worth less than a shorter one
      * they read, and black and white already ask the contrast question — this
-     * asks it again only on the colour the brand leads with.
+     * asks it again only on the color the brand leads with.
      */
     const tiles = proofTilesFor(
       kit([
@@ -59,7 +59,7 @@ describe("proofTilesFor", () => {
     expect(contrast[0].label).toBe("Ink");
   });
 
-  it("falls back to the hex when a colour was never named", () => {
+  it("falls back to the hex when a color was never named", () => {
     const tiles = proofTilesFor(
       kit([{ name: "", role: "", value: "#abcdef" }])
     );

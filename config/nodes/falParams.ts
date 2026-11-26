@@ -24,7 +24,7 @@ import { QUALITY_OPENAI, QUALITY_STEPS, SIZE_AS_ASPECT } from "./generation.js";
  */
 export interface GenerationParams {
   /**
-   * The exact colours a wired Brand or Palette node is asking for.
+   * The exact colors a wired Brand or Palette node is asking for.
    *
    * Hex, deliberately, and separate from the prompt: the prompt *describes* the
    * palette because a hex code in a prompt gets lettered onto the picture, while

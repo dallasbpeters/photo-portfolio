@@ -340,7 +340,7 @@ export function CreativeEditor({
             aria-pressed={studio !== null}
             className="creative__add"
             onClick={() => setStudio((v) => (v ? null : "gradient"))}
-            title="Backgrounds, patterns, shapes, colour and type (⇧S)"
+            title="Backgrounds, patterns, shapes, color and type (⇧S)"
             type="button"
           >
             <Palette size={16} /> Studio

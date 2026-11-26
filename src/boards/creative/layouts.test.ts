@@ -70,16 +70,16 @@ describe("layouts", () => {
 });
 
 describe("brand check", () => {
-  it("passes typography, colour and logo on a layout built from the kit", () => {
+  it("passes typography, color and logo on a layout built from the kit", () => {
     const items = build("split");
     const result = checkFrame(story, items, kit, 2);
     expect(result.scores.typography).toBe(10);
-    expect(result.scores.colour).toBe(10);
+    expect(result.scores.color).toBe(10);
     expect(result.scores.logo).toBe(10);
     expect(result.score).toBeGreaterThan(8);
   });
 
-  it("flags off-brand colour, fonts, low contrast and a missing logo", () => {
+  it("flags off-brand color, fonts, low contrast and a missing logo", () => {
     const items = build("centered").filter(
       (i) => i.imageUrl !== "https://blob/logo.svg"
     );

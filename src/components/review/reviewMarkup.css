@@ -1,10 +1,10 @@
 /*
  * Review markup and pins, shared by the admin editor and the client page.
  *
- * Every colour comes from --review-accent (the site's accent, set on the
+ * Every color comes from --review-accent (the site's accent, set on the
  * review's root by reviewAccentStyle) and --review-on-accent, the ink that
  * reads on it. Note kinds are told apart by fill and ring, not by hue, so the
- * whole review stays in one colour and still reads in greyscale.
+ * whole review stays in one color and still reads in greyscale.
  */
 
 .review-markup {

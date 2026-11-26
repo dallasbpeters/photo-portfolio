@@ -13,7 +13,7 @@ import type { ScannedColor, ScannedLogo } from "./scanTheme";
  * its address, and the same scanner the command-line scan uses reads what
  * the browser drew. Nothing from the scanned site runs.
  *
- * Alongside the components it reads the site's colour theme (its CSS
+ * Alongside the components it reads the site's color theme (its CSS
  * variables, including those in linked stylesheets the server fetched) and
  * its logo (scripts/scanBrand.mjs), for the kit's palette and logos.
  *

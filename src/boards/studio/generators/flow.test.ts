@@ -88,7 +88,7 @@ it("spreads the letters apart with letter spacing, still centred", () => {
   expect(Math.abs(wide.left - wide.right)).toBeLessThan(12);
 });
 
-const colourBox = (
+const colorBox = (
   values: Record<string, unknown>,
   test: (r: number, g: number, b: number) => boolean
 ) => {
@@ -123,29 +123,29 @@ const yellow = (r: number, g: number, b: number) =>
   r > 150 && g > 130 && b < 100;
 
 it("sets the text over several lines", () => {
-  const one = colourBox({ text: "2027" }, yellow);
-  const two = colourBox({ text: "20\n27" }, yellow);
+  const one = colorBox({ text: "2027" }, yellow);
+  const two = colorBox({ text: "20\n27" }, yellow);
   // Two lines: taller and narrower than one.
   expect(two.y1 - two.y0).toBeGreaterThan((one.y1 - one.y0) * 1.5);
   expect(two.x1 - two.x0).toBeLessThan(one.x1 - one.x0);
 });
 
-it("colours single letters", () => {
+it("colors single letters", () => {
   // Second line's "2" in blue; everything else stays yellow.
   const blue = (r: number, _g: number, b: number) => b > 180 && r < 80;
-  const box = colourBox({ charColors: ",,,#2a84f8", text: "20\n27" }, blue);
+  const box = colorBox({ charColors: ",,,#2a84f8", text: "20\n27" }, blue);
   // The blue letter is on the second line, on the left.
   expect(box.y0).toBeGreaterThan(140);
   expect(box.x1).toBeLessThan(170);
 });
 
-it("gives a letter several colours of its own", () => {
+it("gives a letter several colors of its own", () => {
   // The "2" on the second line in blue and red: both show, only there.
   const blue = (r: number, _g: number, b: number) => b > 180 && r < 80;
   const red = (r: number, g: number, b: number) => r > 180 && g < 80 && b < 80;
   const values = { charColors: ",,,#2a84f8|#e02020", text: "20\n27" };
-  const inBlue = colourBox(values, blue);
-  const inRed = colourBox(values, red);
+  const inBlue = colorBox(values, blue);
+  const inRed = colorBox(values, red);
   expect(inBlue.x1).toBeGreaterThan(0);
   expect(inRed.x1).toBeGreaterThan(0);
   expect(inRed.y0).toBeGreaterThan(140);
@@ -276,7 +276,7 @@ it("makes the flow from a picture's shape instead of text", async () => {
   expect(leftYellow).toBe(0);
 });
 
-it("keeps a see-through type colour see-through", () => {
+it("keeps a see-through type color see-through", () => {
   const canvas = document.createElement("canvas");
   canvas.width = 300;
   canvas.height = 300;
@@ -292,7 +292,7 @@ it("keeps a see-through type colour see-through", () => {
       scatter: "#3a73b340",
       text: "I",
     },
-    // The Studio hands the tool's own colours over as the palette.
+    // The Studio hands the tool's own colors over as the palette.
     { height: 900, image: null, palette: ["#d9bd1c40"], width: 900 }
   );
   const { data } = g.getImageData(0, 0, 300, 300);
@@ -300,7 +300,7 @@ it("keeps a see-through type colour see-through", () => {
   for (let i = 3; i < data.length; i += 4) {
     most = Math.max(most, data[i] ?? 0);
   }
-  // A quarter-opaque colour never comes out more than a quarter opaque.
+  // A quarter-opaque color never comes out more than a quarter opaque.
   expect(most).toBeGreaterThan(0);
   expect(most).toBeLessThanOrEqual(66);
 });

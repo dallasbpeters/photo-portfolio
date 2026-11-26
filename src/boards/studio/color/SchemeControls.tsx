@@ -129,7 +129,7 @@ export function SchemeControls({
       />
       <p className="studio__blurb">{model?.blurb}</p>
       <Slider
-        label="Colour count"
+        label="Color count"
         max={MAX_PALETTE}
         min={2}
         onChange={(count) => onChange({ count })}
@@ -166,10 +166,10 @@ export function SchemeControls({
           onChange={(e) => onChange({ matchChroma: e.target.checked })}
           type="checkbox"
         />
-        Match lowest chroma: every unlocked colour as quiet as the quietest
+        Match lowest chroma: every unlocked color as quiet as the quietest
       </label>
       <div className="studio__field">
-        <span>Colour vision</span>
+        <span>Color vision</span>
         <Select
           items={VISIONS.map((v) => ({ label: v.label, value: v.id }))}
           onValueChange={(next) => {
@@ -179,7 +179,7 @@ export function SchemeControls({
           }}
           value={vision}
         >
-          <SelectTrigger aria-label="Colour vision" size="sm" tone="board">
+          <SelectTrigger aria-label="Color vision" size="sm" tone="board">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

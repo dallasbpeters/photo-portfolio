@@ -1,6 +1,6 @@
 /*
  * The setup assistant, at full size (#/setup) and in the dock on every other
- * page. Colour only where it means something: your answers in the primary,
+ * page. Color only where it means something: your answers in the primary,
  * the assistant in the surface, answered fields ticked in green.
  */
 /* Laid out like a study: the panel at the page's left edge, at the same
@@ -319,7 +319,7 @@
   color: var(--color-error);
 }
 
-/* The chosen button stays pressed: tinted in its own colour. */
+/* The chosen button stays pressed: tinted in its own color. */
 .setup__card .button[aria-pressed="true"] {
   --button-background: color-mix(in srgb, currentColor 12%, transparent);
 }

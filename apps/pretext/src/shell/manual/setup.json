@@ -29,7 +29,7 @@
         },
         {
           "title": "Project spelling",
-          "body": "When you create a project, choose its Spelling: \"UK English (randomised, colour)\" or \"US English (randomized, color)\". This is required. Pretext uses it for everything it writes in the project, and each new manuscript starts from it; a manuscript can choose its own spelling in Drafting Setup."
+          "body": "When you create a project, choose its Spelling: \"UK English (randomised, color)\" or \"US English (randomized, color)\". This is required. Pretext uses it for everything it writes in the project, and each new manuscript starts from it; a manuscript can choose its own spelling in Drafting Setup."
         },
         {
           "title": "Manage team",

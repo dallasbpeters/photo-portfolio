@@ -177,7 +177,7 @@ const serve = async (req: VercelRequest, res: VercelResponse) => {
         brandLogo: brandLogoOf(itemId, rows, wireRows),
         item,
         model,
-        /* The exact colours, for the endpoints that take a real palette. The
+        /* The exact colors, for the endpoints that take a real palette. The
            words for every other model are already in the prompt. */
         palette: paletteHexesOf(itemId, rows, toGraphWires(wireRows)),
         // Per variation, because an Iterate node upstream gives each run its

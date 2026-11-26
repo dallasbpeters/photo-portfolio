@@ -10,8 +10,8 @@ import { instanceOf } from "../../components/model";
 /**
  * Components end to end in the real frame editor, the way Figma does them:
  * make one from two layers (they become one instance), open it, expose the
- * label's text and the box's colour, place it in another frame, and set those
- * there with an input and a colour picker. The layers inside an instance
+ * label's text and the box's color, place it in another frame, and set those
+ * there with an input and a color picker. The layers inside an instance
  * aren't reachable; the instance moves as one thing.
  */
 
@@ -197,7 +197,7 @@ it("makes, exposes, places and sets a component like Figma", async () => {
   });
   expect(rows()).toHaveLength(1);
 
-  // Open it, expose the label's text and the box's colour, done.
+  // Open it, expose the label's text and the box's color, done.
   act(() => button("Edit component").click());
   await settle();
   const open = () => rows();
@@ -244,7 +244,7 @@ it("makes, exposes, places and sets a component like Figma", async () => {
     `[data-layer-id="${inB().id}"] textarea`
   ) as HTMLTextAreaElement;
   expect(drawn.value).toBe("Mission");
-  // The colour is a picker.
+  // The color is a picker.
   expect(document.querySelector(".components__prop--color")).not.toBeNull();
   // One layer in the list: the instance, nothing inside it.
   expect(rows()).toHaveLength(1);

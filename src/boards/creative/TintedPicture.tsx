@@ -1,7 +1,7 @@
 import { type Fit, tintCss } from "./imageAnchor";
 
 /**
- * A picture drawn in one colour: the colour, masked by the picture, so its
+ * A picture drawn in one color: the color, masked by the picture, so its
  * shape (and anything see-through) is kept. Takes the place of the <img>
  * wherever a picture layer has a tint (imageAnchor.tintOf).
  */

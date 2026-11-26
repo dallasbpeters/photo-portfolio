@@ -18,7 +18,7 @@ const ctx = {
 /** Numbers in path data. */
 const NUMBERS = /-?\d+(\.\d+)?/g;
 
-/** A colour whose alpha is 0. */
+/** A color whose alpha is 0. */
 const CLEAR = /00$/;
 
 const parse = (svg: string) =>
@@ -49,7 +49,7 @@ describe("Packing", () => {
     }
   });
 
-  it("draws one shape per circle, in the chosen colours", () => {
+  it("draws one shape per circle, in the chosen colors", () => {
     const v = values(packingTool, { count: 120, fill: false });
     const doc = parse(packingTool.render(v, ctx));
     expect(doc.querySelectorAll("circle")).toHaveLength(
@@ -62,7 +62,7 @@ describe("Packing", () => {
 });
 
 describe("Tiles", () => {
-  it("lays one motif in every square, as one path per colour", () => {
+  it("lays one motif in every square, as one path per color", () => {
     const v = values(tilesTool, { cells: 8, fill: false, mode: "triangles" });
     const doc = parse(tilesTool.render(v, ctx));
     const paths = [...doc.querySelectorAll("path")];
@@ -188,7 +188,7 @@ describe("Shapes curves and depth", () => {
     }
   });
 
-  it("mixes colours", () => {
+  it("mixes colors", () => {
     expect(mix("#000000", "#ffffff", 0.5)).toBe("#808080");
   });
 

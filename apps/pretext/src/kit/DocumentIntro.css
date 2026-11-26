@@ -1,6 +1,6 @@
 /* The marketing intro: what Pretext does, in four steps, ending on the printed page. Pieces
    are the kit's primary, the accent its secondary (mint). The sheet is
-   paper: white and printed in dark ink, whatever the theme. Colour changes
+   paper: white and printed in dark ink, whatever the theme. Color changes
    snap; only transform and opacity animate. */
 .document-intro {
   --paper: oklch(99.4% 0.003 85);
@@ -20,7 +20,7 @@
 }
 
 /* A piece is written in ink, a black square; as it stretches into its bar
-   it takes the kit's primary (text) or secondary (headings). The colour
+   it takes the kit's primary (text) or secondary (headings). The color
    eases with the stretch, so the two read as one change. */
 .document-intro__piece {
   fill: var(--color-ink);

@@ -3,21 +3,21 @@ import { r2 } from "../rng";
 /**
  * A tile's fill as SVG attributes, or null for a tile that's fully clear.
  *
- * A colour with transparency (#rrggbbaa, from the pickers) is written as a
+ * A color with transparency (#rrggbbaa, from the pickers) is written as a
  * plain fill and a fill-opacity, which every SVG reader understands (Canva and
  * Illustrator included), rather than the eight-digit hex browsers accept. A
  * clear tile is left out of the file altogether.
  */
-export const paintOf = (colour: string): string | null => {
-  if (colour.length === 9) {
-    const alpha = Number.parseInt(colour.slice(7, 9), 16) / 255;
+export const paintOf = (color: string): string | null => {
+  if (color.length === 9) {
+    const alpha = Number.parseInt(color.slice(7, 9), 16) / 255;
     if (alpha <= 0.002) {
       return null;
     }
-    const base = `fill="${colour.slice(0, 7)}"`;
+    const base = `fill="${color.slice(0, 7)}"`;
     return alpha >= 0.998 ? base : `${base} fill-opacity="${r2(alpha)}"`;
   }
-  return `fill="${colour}"`;
+  return `fill="${color}"`;
 };
 
 export const shape = (

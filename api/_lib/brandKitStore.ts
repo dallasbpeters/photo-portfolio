@@ -151,7 +151,7 @@ export const loadKits = async (sql: Sql): Promise<BrandKitDto[]> => {
 /**
  * A kit following another's palette or components (config/kitComponentLink.ts)
  * with them in: one hop, from each source's own resolved document, never
- * itself. The palette first, so linked styles carry into these colours.
+ * itself. The palette first, so linked styles carry into these colors.
  */
 const linkComponents = (
   kit: BrandKitDto,
@@ -164,7 +164,7 @@ const linkComponents = (
   if (!(palette || components)) {
     return kit;
   }
-  const coloured = withLinkedPalette(
+  const colored = withLinkedPalette(
     kit.doc,
     kit.resolvedDoc,
     palette?.resolvedDoc ?? null
@@ -173,7 +173,7 @@ const linkComponents = (
     ...kit,
     resolvedDoc: withLinkedComponents(
       kit.doc,
-      coloured,
+      colored,
       components?.resolvedDoc ?? null
     ),
   };

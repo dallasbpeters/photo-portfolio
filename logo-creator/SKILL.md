@@ -21,12 +21,12 @@ Design logos the way a designer runs a first round: a tight brief, several disti
 
 ## Models — pick deliberately
 
-| `--model` | Model | Use for |
-|---|---|---|
-| `recraft` (default) | Recraft v4 Pro · Vector | Marks and symbols. Returns real SVG, so no tracing. |
-| `ideogram` | Ideogram v3 | Anything with lettering: wordmarks, lettermarks, emblems with the name. Honours exact colours. |
-| `recraft-fast` | Recraft v4.1 · Vector | Cheap first-round vector drafts. |
-| `nano` | Nano Banana Pro | Last resort. Weak at marks; invents letters. |
+| `--model`           | Model                   | Use for                                                                                       |
+| ------------------- | ----------------------- | --------------------------------------------------------------------------------------------- |
+| `recraft` (default) | Recraft v4 Pro · Vector | Marks and symbols. Returns real SVG, so no tracing.                                           |
+| `ideogram`          | Ideogram v3             | Anything with lettering: wordmarks, lettermarks, emblems with the name. Honours exact colors. |
+| `recraft-fast`      | Recraft v4.1 · Vector   | Cheap first-round vector drafts.                                                              |
+| `nano`              | Nano Banana Pro         | Last resort. Weak at marks; invents letters.                                                  |
 
 Rule of thumb: run `recraft` for symbol directions and `ideogram` for type directions in the same round, rather than forcing one model to do both.
 
@@ -35,6 +35,7 @@ Rule of thumb: run `recraft` for symbol directions and `ideogram` for type direc
 ```
 .skill-archive/logo-creator/<yyyy-mm-dd>-<name>/
 ```
+
 Gitignored. Copy approved finals wherever the user wants them.
 
 ## Workflow
@@ -42,9 +43,10 @@ Gitignored. Copy approved finals wherever the user wants them.
 ### 1. Brief (one round of questions, then go)
 
 Ask only what changes the output, in one message:
+
 - Name, exactly as it should be spelled.
 - What it's for and who it's for, in a sentence.
-- Colours: hex values, a brand kit, or "you pick".
+- Colors: hex values, a brand kit, or "you pick".
 - Anything to avoid or include (existing marks, competitors, symbols).
 
 Infer the rest. Don't ask about aspect ratio (logos are judged square first) or style (that's what directions are for). If the user already gave enough, skip the questions.
@@ -68,9 +70,10 @@ Files land as `<direction>-NN.svg|png`; nothing is overwritten. Each run rebuild
 ### 3. Review before showing anything (required)
 
 Read `contact-sheet.png` yourself. Cut anything that:
+
 - misspells or mangles the name, or adds letters/words that weren't asked for;
 - is a picture or illustration rather than a mark (scenery, mockups, photos);
-- won't survive at 32px (fine detail, thin strokes, more than ~3 colours);
+- won't survive at 32px (fine detail, thin strokes, more than ~3 colors);
 - duplicates another candidate closely;
 - uses gradients, shadows or 3D when the brief said flat.
 
@@ -104,7 +107,7 @@ List the final files (SVG, transparent PNG, cropped PNG), where they are, and co
 
 ## Prompting notes
 
-- Say what it *is*, not adjectives: "a fox head built from three triangles" beats "clever modern fox logo".
+- Say what it _is_, not adjectives: "a fox head built from three triangles" beats "clever modern fox logo".
 - Name the exact text and nothing else; extra words invite extra lettering.
 - One idea per mark. If the brief has two symbols, make them separate directions.
 - For lettering, prefer Ideogram and keep the name short in the prompt, in quotes.

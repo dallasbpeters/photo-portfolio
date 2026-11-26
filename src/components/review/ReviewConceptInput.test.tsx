@@ -128,7 +128,7 @@ it("draws a badge with its fill, text color and border", () => {
   expect(badge.borderTopColor).toBe("rgb(255, 0, 0)");
 });
 
-it("draws a checkbox in its accent colour and box size", () => {
+it("draws a checkbox in its accent color and box size", () => {
   act(() =>
     root.render(
       <ReviewConceptElementView
@@ -179,7 +179,7 @@ it("draws a button's border and shadow, and keeps a field's faint outline until 
   expect(field.boxShadow).toBe("none");
 });
 
-it("draws tabs with their indicator, active and inactive colours and height", () => {
+it("draws tabs with their indicator, active and inactive colors and height", () => {
   act(() =>
     root.render(
       <ReviewConceptElementView
@@ -233,7 +233,7 @@ it("puts a tab element's side padding on each tab, not the row", () => {
   expect(tab.paddingRight).toBe("20px");
 });
 
-it("draws a toast's action in its colour and a close button, each optional", () => {
+it("draws a toast's action in its color and a close button, each optional", () => {
   const toast = createConceptElement("toast");
   act(() =>
     root.render(
@@ -281,7 +281,7 @@ it("changes a button's fill and text under the pointer, and only then", async ()
   await userEvent.unhover(button);
 });
 
-it("colours a tab that is not selected under the pointer", async () => {
+it("colors a tab that is not selected under the pointer", async () => {
   act(() =>
     root.render(
       <ReviewConceptElementView
@@ -302,7 +302,7 @@ it("colours a tab that is not selected under the pointer", async () => {
   await userEvent.unhover(other);
 });
 
-it("colours a card's icon, and changes it under the pointer", async () => {
+it("colors a card's icon, and changes it under the pointer", async () => {
   act(() =>
     root.render(
       <ReviewConceptElementView

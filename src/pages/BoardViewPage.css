@@ -3,7 +3,7 @@
  *
  * The chrome is stated in `--board-ink`, not `--foreground`. `.board-fixed`
  * pins a published board to the dark board palette whatever the visitor's
- * machine prefers, so the writing colour on this page belongs to the board
+ * machine prefers, so the writing color on this page belongs to the board
  * rather than to the site — which is exactly what the `text-white/*` and
  * `border-white/*` utilities meant and had no way to say.
  *

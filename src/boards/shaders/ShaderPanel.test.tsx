@@ -68,7 +68,7 @@ const mount = async (node: React.ReactNode): Promise<HTMLElement> => {
 /**
  * Every control a settings surface has put on screen.
  *
- * Counted by label rather than by input, because a colour setting renders as a
+ * Counted by label rather than by input, because a color setting renders as a
  * swatch button and a select as a listbox — counting `input` elements silently
  * missed seven of them and made a complete panel look short.
  */

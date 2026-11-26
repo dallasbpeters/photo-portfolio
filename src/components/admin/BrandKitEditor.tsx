@@ -56,7 +56,7 @@ import "./BrandKitsPanel.css";
  * been made against it (writeKitEdit), and starts a new one after that.
  *
  * Before this, local-until-Save lost a kit: a whole brand built up, a click
- * on "Back to kits", and a card still reading "0 colours". Saving on its own
+ * on "Back to kits", and a card still reading "0 colors". Saving on its own
  * closes that, and the browser still asks on unload while a save is pending.
  */
 
@@ -237,7 +237,7 @@ export function KitEditor({
           {/* What the kit contributes to a generation (see kitPromptText). */}
           <PanelGroup title="What this sends to a model">
             <p className="brand-kit__prompt">
-              {prompt || "Nothing yet — add a colour or a line of voice."}
+              {prompt || "Nothing yet — add a color or a line of voice."}
             </p>
           </PanelGroup>
         </>
@@ -265,7 +265,7 @@ export function KitEditor({
           "Preview",
           <div className="stack stack--mid">
             <section className="stack stack--snug">
-              <h3 className="admin-caps">Colours</h3>
+              <h3 className="admin-caps">Colors</h3>
               <PalettePreview doc={effective} />
             </section>
             <section className="stack stack--snug">
@@ -284,7 +284,7 @@ export function KitEditor({
         )}
         {block(
           "css",
-          "Colours from CSS",
+          "Colors from CSS",
           <CssImport doc={doc} onChange={setDoc} />
         )}
         {block(

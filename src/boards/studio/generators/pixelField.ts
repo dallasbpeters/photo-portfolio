@@ -4,11 +4,11 @@ import { numOr } from "./cellField";
 import { edgeFadeOf, FADE_PARAMS, fadeCell } from "./edgeFade";
 import { fieldOf, fieldParams, rowsFor } from "./field";
 import { drawPrims, type Prim, primsDoc } from "./prims";
-import { hex, rgb } from "./recolour";
+import { hex, rgb } from "./recolor";
 
 /**
- * Pixel Field: a coarse grid of big cells coloured from a soft source
- * (blobs, a gradient, noise, a picture, text) through a colour ramp, each
+ * Pixel Field: a coarse grid of big cells colored from a soft source
+ * (blobs, a gradient, noise, a picture, text) through a color ramp, each
  * cell solid or drawn as a texture: vertical or horizontal line screens,
  * dots or wavy lines. The low-resolution heat-map poster (Jacqueline Casey's
  * MIT posters, data-driven identity work). Vector.
@@ -16,7 +16,7 @@ import { hex, rgb } from "./recolour";
 
 type Style = "dots" | "hlines" | "solid" | "vlines" | "waves";
 
-/** A value 0–1 through the ramp of colours, low to high. */
+/** A value 0–1 through the ramp of colors, low to high. */
 const ramp = (stops: string[], t: number, steps: number): string => {
   const n = stops.length;
   if (n === 0) {
@@ -35,7 +35,7 @@ const ramp = (stops: string[], t: number, steps: number): string => {
 };
 
 interface Cell {
-  colour: string;
+  color: string;
   h: number;
   t: number;
   w: number;
@@ -48,7 +48,7 @@ const texture = (cell: Cell, v: StudioValues, style: Style): Prim[] => {
   const n = Math.max(1, Math.round(numOr(v.density, 6)));
   const fill = numOr(v.ink, 60) / 100;
   const k = v.weightByValue === false ? fill : fill * (0.25 + 0.75 * cell.t);
-  const { colour: c, h, w, x, y } = cell;
+  const { color: c, h, w, x, y } = cell;
   const out: Prim[] = [];
   if (style === "vlines" || style === "hlines") {
     const along = style === "vlines" ? w : h;
@@ -112,13 +112,13 @@ const shapesOf = (v: StudioValues, ctx: RenderContext): Prim[] => {
   for (let r = 0; r < rows; r += 1) {
     for (let c = 0; c < cols; c += 1) {
       const t = field[r * cols + c] ?? 0;
-      const colour =
+      const color =
         t < cut ? null : fadeCell(fade, c, r, ramp(ctx.palette, t, steps));
-      if (!colour) {
+      if (!color) {
         continue;
       }
       const cell = {
-        colour,
+        color,
         h: h - gap,
         t,
         w: w - gap,
@@ -127,7 +127,7 @@ const shapesOf = (v: StudioValues, ctx: RenderContext): Prim[] => {
       };
       if (style === "solid") {
         out.push({
-          fill: colour,
+          fill: color,
           pts: [
             cell.x,
             cell.y,
@@ -153,7 +153,7 @@ const groundOf = (v: StudioValues) =>
 
 export const pixelFieldTool: ImageTool = {
   blurb:
-    "Big cells coloured from soft blobs, a gradient, noise, a picture or text through a colour ramp, solid or as line screens, dots or wavy lines. The low-res heat-map poster. Goes in as an SVG.",
+    "Big cells colored from soft blobs, a gradient, noise, a picture or text through a color ramp, solid or as line screens, dots or wavy lines. The low-res heat-map poster. Goes in as an SVG.",
   draw: (g, v, ctx) => drawPrims(g, shapesOf(v, ctx), ctx, groundOf(v)),
   id: "pixel-field",
   kind: "image",
@@ -184,7 +184,7 @@ export const pixelFieldTool: ImageTool = {
       values: { columns: 24, density: 3, style: "dots" },
     },
     {
-      name: "Two-colour pixels",
+      name: "Two-color pixels",
       values: {
         columns: 28,
         cutoff: 50,
@@ -259,7 +259,7 @@ export const pixelFieldTool: ImageTool = {
     {
       default: 0,
       key: "steps",
-      label: "Colour steps (0 = smooth)",
+      label: "Color steps (0 = smooth)",
       max: 12,
       min: 0,
       type: "range",
@@ -284,7 +284,7 @@ export const pixelFieldTool: ImageTool = {
     {
       count: 4,
       key: "colors",
-      label: "Colour ramp, low to high",
+      label: "Color ramp, low to high",
       max: 8,
       type: "colors",
     },

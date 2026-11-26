@@ -10,7 +10,7 @@ import {
 } from "../components/brandGuide/GuideComponents";
 import { GuideGuidelines } from "../components/brandGuide/GuideGuidelines";
 import {
-  ColourSection,
+  ColorSection,
   ImagerySection,
   LogoSection,
   ReferenceSection,
@@ -26,15 +26,15 @@ import "../components/brandGuide/BrandGuide.css";
 import { DocSidebar } from "./DocShell";
 
 /**
- * A brand kit as a guide: one page with Foundation, Colour, Type, Logo,
- * Imagery, guideline pages and References, set in the brand's own colours and type, in the
+ * A brand kit as a guide: one page with Foundation, Color, Type, Logo,
+ * Imagery, guideline pages and References, set in the brand's own colors and type, in the
  * document frame the client review uses (DocShell). Every value copies on
  * click. At /admin/brand-kits/:kitId/guide; it prints.
  */
 
 const SECTIONS = [
   ["foundation", "Foundation"],
-  ["colour", "Colour"],
+  ["color", "Color"],
   ["type", "Type"],
   ["components", "Components"],
   ["shaders", "Shaders"],
@@ -159,7 +159,7 @@ export function BrandGuidePage() {
           <p className="doc-shell__colophon">
             {kit.parentName
               ? `A sub-brand of ${kit.parentName}`
-              : "Set in the brand's own colours and type"}
+              : "Set in the brand's own colors and type"}
           </p>
         }
         head={
@@ -197,9 +197,9 @@ export function BrandGuidePage() {
           </div>
         </section>
 
-        <section className="doc-band" id="colour">
-          <h2 className="doc-band__title">Colour</h2>
-          <ColourSection doc={doc} />
+        <section className="doc-band" id="color">
+          <h2 className="doc-band__title">Color</h2>
+          <ColorSection doc={doc} />
         </section>
 
         <section className="doc-band" id="type">

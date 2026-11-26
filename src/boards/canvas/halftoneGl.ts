@@ -1,5 +1,5 @@
 /**
- * A photograph resolved to two brand colours by an ordered dither.
+ * A photograph resolved to two brand colors by an ordered dither.
  *
  * Lifted from the `<halftone-image>` element on the brand site, where it has
  * been in production and correct. Using the same shader here is the point: the
@@ -9,7 +9,7 @@
  * It also answers, by not having them, the four faults the shader library's
  * Halftone had here:
  *
- * - **Two colours, both chosen.** `mix(paper, ink, …)` takes both ends, so
+ * - **Two colors, both chosen.** `mix(paper, ink, …)` takes both ends, so
  *   inverting is swapping them. The library exposed only the dark end in the
  *   mode that worked, and two attempts to map the light end failed because its
  *   dot size is derived from the brightness it is handed.
@@ -207,7 +207,7 @@ const prepare = (canvas: HTMLCanvasElement): Prepared => {
  * Draws `image` into `canvas`, at whatever size the canvas already is.
  *
  * The shader is compiled once per canvas and the picture uploaded once per
- * canvas — changing a colour or the dot pitch sets four uniforms and redraws,
+ * canvas — changing a color or the dot pitch sets four uniforms and redraws,
  * which is the whole cost of dragging a slider.
  */
 export const paintHalftone = (

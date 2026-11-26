@@ -51,7 +51,7 @@ import { VIDEO } from "./nodes/video.js";
 import { WRAP } from "./nodes/wrap.js";
 import { OUTPUT_PORT_KEY } from "./ports.js";
 
-/** What travels down a wire. A new one is an entry here plus a handle colour. */
+/** What travels down a wire. A new one is an entry here plus a handle color. */
 export type PortType = "image" | "text" | "video";
 
 export interface Port {

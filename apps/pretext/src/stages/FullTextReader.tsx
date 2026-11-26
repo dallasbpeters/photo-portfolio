@@ -155,7 +155,7 @@ function SectionText({ marks, text }: { marks: Mark[]; text: string }) {
   });
 }
 
-/** The two highlight colours, and how to make the second. */
+/** The two highlight colors, and how to make the second. */
 function Legend() {
   return (
     <div className="full-text__legend">

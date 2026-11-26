@@ -16,7 +16,7 @@ import { useFitText } from "./useFitText";
  * (useFitText), places its words vertically (useVerticalAlign) and what the
  * exports read the type from. It holds the words as they read, marks gone.
  * Rich words are drawn over it in the same type, and the box's own glyphs
- * are made see-through (never its colour, which the exports read).
+ * are made see-through (never its color, which the exports read).
  *
  * Typing is done in a TipTap editor laid over the box, with a toolbar above
  * it: bold, italic, lists, links.
@@ -95,7 +95,7 @@ export function LayerText({
         style={{
           ...textStyleCss(item),
           pointerEvents: "none",
-          // See-through glyphs, its colour kept for the exports to read.
+          // See-through glyphs, its color kept for the exports to read.
           ...(hidden ? { WebkitTextFillColor: "transparent" } : {}),
         }}
         tabIndex={-1}

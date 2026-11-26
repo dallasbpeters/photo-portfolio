@@ -64,7 +64,7 @@ export interface DrawingConfig {
    */
   d?: string;
   fill: string | null;
-  /** A Studio picture filling the shape, over the fill colour. */
+  /** A Studio picture filling the shape, over the fill color. */
   fillImage?: string;
   /** Star only: the inner points' distance from the centre, 0.1–0.95. */
   innerRatio?: number;

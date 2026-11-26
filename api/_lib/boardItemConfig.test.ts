@@ -196,7 +196,7 @@ describe("a picture's and text layer's own settings", () => {
         image: "javascript:alert(1)",
         size: { h: 1080, w: 1080 },
         tool: "mosaic",
-        values: { bad: { nested: true }, colour: "remap", columns: 48 },
+        values: { bad: { nested: true }, color: "remap", columns: 48 },
       },
     });
     expect(kept).toEqual({
@@ -204,7 +204,7 @@ describe("a picture's and text layer's own settings", () => {
         image: null,
         size: { h: 1080, w: 1080 },
         tool: "mosaic",
-        values: { colour: "remap", columns: 48 },
+        values: { color: "remap", columns: 48 },
       },
     });
     expect(parseImageConfig({ studio: { tool: "Bad Tool!" } })).toBeNull();

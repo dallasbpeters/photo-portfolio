@@ -29,12 +29,12 @@ const saveLabel = (saving: boolean, count: number): string => {
 };
 
 /**
- * The colours a visitor picks from: the board's named colours first, then
- * the colours its fields already use (the brand's, as the owner set them),
+ * The colors a visitor picks from: the board's named colors first, then
+ * the colors its fields already use (the brand's, as the owner set them),
  * each once.
  */
 export const swatchesFor = (
-  colours: { name: string; value: string }[],
+  colors: { name: string; value: string }[],
   groups: ReturnType<typeof visitorFields>
 ): { color: string; title: string }[] => {
   const seen = new Set<string>();
@@ -46,7 +46,7 @@ export const swatchesFor = (
       out.push({ color, title });
     }
   };
-  for (const c of colours) {
+  for (const c of colors) {
     add(c.value, c.name);
   }
   for (const f of groups.flatMap((g) => g.fields)) {
@@ -121,7 +121,7 @@ function Unlock({
 
 export function VisitorEditPanel({
   board,
-  colours = [],
+  colors = [],
   components,
   items,
   onClose,
@@ -130,8 +130,8 @@ export function VisitorEditPanel({
 }: {
   /** The board's published slug. */
   board: string;
-  /** The board's named colours, offered in every colour picker here. */
-  colours?: { name: string; value: string }[];
+  /** The board's named colors, offered in every color picker here. */
+  colors?: { name: string; value: string }[];
   /** Open to anyone with the link: no password asked. */
   openToAll?: boolean;
   components: BrandComponent[];
@@ -147,7 +147,7 @@ export function VisitorEditPanel({
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const groups = visitorFields(items, components);
-  const swatches = swatchesFor(colours, groups);
+  const swatches = swatchesFor(colors, groups);
   const changes = groups
     .flatMap((g) => g.fields)
     .filter((f) => {

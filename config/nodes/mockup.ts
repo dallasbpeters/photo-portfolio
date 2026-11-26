@@ -37,7 +37,7 @@ export const MOCKUP: NodeType = {
       /*
        * The print wrap, for the templates that show the back of the book.
        * Its back panel is cut out by the trim below; without it the back is
-       * the spine colour, which is what a blank proof looks like.
+       * the spine color, which is what a blank proof looks like.
        */
       arity: "one",
       key: "wrap",
@@ -99,9 +99,9 @@ export const MOCKUP: NodeType = {
     {
       /*
        * What a back panel or spine strip shows when no wrap is wired. Off the
-       * cover, it takes the colour along the cover's spine edge — the band
-       * colour on a Poster, the ground on a Horizon — so a cream cover gets a
-       * cream back rather than somebody else's navy. "Colour" uses the one
+       * cover, it takes the color along the cover's spine edge — the band
+       * color on a Poster, the ground on a Horizon — so a cream cover gets a
+       * cream back rather than somebody else's navy. "Color" uses the one
        * below, for a proof in a deliberate ink.
        */
       default: "cover",
@@ -109,22 +109,22 @@ export const MOCKUP: NodeType = {
       kind: "select",
       label: "Back & spine",
       optionLabels: {
-        colour: "The colour below",
+        color: "The color below",
         cover: "From the cover's edge",
       },
-      options: ["cover", "colour"],
+      options: ["cover", "color"],
       panel: true,
     },
     {
       /*
-       * The colour of a back panel or spine when Back & spine is "colour". A
+       * The color of a back panel or spine when Back & spine is "color". A
        * spine strip on these mockups is a few dozen pixels wide, too narrow
-       * for type to read, so it is a colour rather than a slice of the wrap.
+       * for type to read, so it is a color rather than a slice of the wrap.
        */
       default: "#293341",
       key: "spine",
       kind: "color",
-      label: "Colour",
+      label: "Color",
       panel: true,
     },
   ],

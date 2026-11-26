@@ -232,7 +232,7 @@
   background: color-mix(in oklch, var(--color-board-ink) 10%, transparent);
 }
 
-/* Already the panel's colour, so hovering only lifts the ground. */
+/* Already the panel's color, so hovering only lifts the ground. */
 .panel-icon-button--plain {
   color: color-mix(in oklch, var(--color-board-ink) 70%, transparent);
 }

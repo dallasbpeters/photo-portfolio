@@ -286,14 +286,14 @@ export function BoardEditor({
     wires,
   });
 
-  const colours = useColorVarsDoc(
+  const colors = useColorVarsDoc(
     board?.colorVars,
     pending,
     change,
     saveColorVars
   );
   return (
-    <BoardProviders boardId={boardId} colours={colours}>
+    <BoardProviders boardId={boardId} colors={colors}>
       <SocialBrandSync change={change} items={items} />
       {/* `text-board-ink` establishes the board's own writing color for
           everything inside. Without it the subtree inherits the *site's*

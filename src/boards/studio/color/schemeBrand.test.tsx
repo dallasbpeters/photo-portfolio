@@ -4,7 +4,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 /**
- * The brand's own colours loaded into the Palette Builder, one changed, and
+ * The brand's own colors loaded into the Palette Builder, one changed, and
  * saved back: the others exactly as they were, and every name kept.
  */
 
@@ -40,7 +40,7 @@ vi.mock("../../../services/brandKitService", () => ({
 
 beforeEach(() => localStorage.removeItem("studio:scheme:kit-1"));
 
-it("loads the brand's colours, changes one, and saves them back named", async () => {
+it("loads the brand's colors, changes one, and saves them back named", async () => {
   const { SchemeTool } = await import("./SchemeTool");
   const host = document.createElement("div");
   document.body.append(host);
@@ -59,19 +59,17 @@ it("loads the brand's colours, changes one, and saves them back named", async ()
       (b) => `#${b.textContent?.toLowerCase()}`
     );
 
-  press("Load brand colours");
+  press("Load brand colors");
   expect(hexes()).toEqual(PALETTE.map((p) => p.value));
   expect(host.textContent).toContain("Leaf");
 
-  // Change the third colour with its colour well.
+  // Change the third color with its color well.
   act(() =>
-    (host.querySelector('[aria-label="Edit colour 3"]') as HTMLElement).click()
+    (host.querySelector('[aria-label="Edit color 3"]') as HTMLElement).click()
   );
   // The well opens the OKLCH picker; its text field takes a hex value.
   act(() =>
-    (
-      host.querySelector('[aria-label="Colour 3 colour"]') as HTMLElement
-    ).click()
+    (host.querySelector('[aria-label="color 3 color"]') as HTMLElement).click()
   );
   const field = document.querySelector(".oklch__text") as HTMLInputElement;
   const setter = Object.getOwnPropertyDescriptor(
@@ -125,12 +123,12 @@ it("keeps shared tone, independent wheel hues, variable identities and bar order
   const root = createRoot(host);
   act(() => root.render(<SchemeTool onAdd={() => undefined} />));
   try {
-    await page.getByRole("button", { name: "Load brand colours" }).click();
+    await page.getByRole("button", { name: "Load brand colors" }).click();
     const group = page.getByLabelText("Hue group");
     await group.fill("Status");
     await userEvent.keyboard("{Enter}");
     await page
-      .getByRole("button", { exact: true, name: "Edit colour 3" })
+      .getByRole("button", { exact: true, name: "Edit color 3" })
       .click();
     await page.getByLabelText("Swatch name").fill("Approved");
     await page.getByLabelText("Semantic role").fill("approved");
@@ -180,7 +178,7 @@ it("edits the group's lightness endpoints and saves evenly spaced shades of its 
   const root = createRoot(host);
   act(() => root.render(<SchemeTool onAdd={() => undefined} />));
   try {
-    await page.getByRole("button", { name: "Load brand colours" }).click();
+    await page.getByRole("button", { name: "Load brand colors" }).click();
     const group = page.getByLabelText("Hue group");
     const assign = async (label: string) => {
       await page.getByRole("button", { exact: true, name: label }).click();
@@ -188,8 +186,8 @@ it("edits the group's lightness endpoints and saves evenly spaced shades of its 
       await userEvent.keyboard("{Enter}");
     };
     await assign("Edit anchor, primary");
-    await assign("Edit colour 2, text");
-    await assign("Edit colour 3");
+    await assign("Edit color 2, text");
+    await assign("Edit color 3");
     await page.getByLabelText("Same-hue lightness ramp").click();
     await page.getByLabelText("Minimum lightness", { exact: true }).fill("30");
     await page.getByLabelText("Maximum lightness", { exact: true }).fill("80");

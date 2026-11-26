@@ -9,7 +9,7 @@ const HEX = /#([0-9a-f]{6})([0-9a-f]{2})?(?![0-9a-f])/gi;
 /** Text lighter than this reads as made for a dark ground. */
 const LIGHT_TEXT = 0.5;
 
-/** The last hex colour in a value: `var(--kit-x, #faf8f5)` is `#faf8f5`. */
+/** The last hex color in a value: `var(--kit-x, #faf8f5)` is `#faf8f5`. */
 const hexOf = (value: string | undefined) => {
   const found = [...(value ?? "").matchAll(HEX)].at(-1);
   return found ? { alpha: found[2], rgb: found[1] } : null;
@@ -20,7 +20,7 @@ const channel = (byte: number) => {
   return c <= 0.040_45 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 };
 
-/** WCAG relative luminance of a six-digit hex colour, 0 to 1. */
+/** WCAG relative luminance of a six-digit hex color, 0 to 1. */
 const luminance = (rgb: string) => {
   const [r, g, b] = [0, 2, 4].map((i) =>
     channel(Number.parseInt(rgb.slice(i, i + 2), 16))
@@ -36,7 +36,7 @@ const isClear = (background: string | undefined) => {
 };
 
 /**
- * The kit's darkest colour, when the component is clear and its text is
+ * The kit's darkest color, when the component is clear and its text is
  * light; otherwise undefined, and the preview keeps the page's ground.
  */
 export const darkGroundFor = (

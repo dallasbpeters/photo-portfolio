@@ -14,11 +14,11 @@ const kit = (over: Partial<typeof EMPTY_KIT> = {}) => ({
 });
 
 describe("sanitizeKitDoc — clamps rather than rejects", () => {
-  it("keeps the colours it can and drops only what has no meaning", () => {
+  it("keeps the colors it can and drops only what has no meaning", () => {
     const doc = sanitizeKitDoc({
       palette: [
         { name: "Ink", role: "surface", value: "#101A2B" },
-        { name: "Broken", role: "", value: "not-a-colour" },
+        { name: "Broken", role: "", value: "not-a-color" },
         { name: "Signal", role: "accent", value: "#4ade80" },
       ],
     });
@@ -113,7 +113,7 @@ describe("resolveKitDoc — a sub-brand against its parent", () => {
       palette: [{ name: "Own", role: "accent", value: "#ff0000" }],
     });
     const resolved = resolveKitDoc(child, parent);
-    // One colour, the child's — not two from both brands.
+    // One color, the child's — not two from both brands.
     expect(resolved.palette).toHaveLength(1);
     expect(resolved.palette[0]?.value).toBe("#ff0000");
   });
@@ -149,8 +149,8 @@ describe("resolveKitDoc — a sub-brand against its parent", () => {
   });
 });
 
-describe("paletteFromCss — colours out of a pasted stylesheet", () => {
-  it("reads a custom property's name as the colour's name", () => {
+describe("paletteFromCss — colors out of a pasted stylesheet", () => {
+  it("reads a custom property's name as the color's name", () => {
     const found = paletteFromCss(":root { --brand-ink: #101a2b; }");
     expect(found).toEqual([{ name: "brand-ink", role: "", value: "#101a2b" }]);
   });
@@ -161,7 +161,7 @@ describe("paletteFromCss — colours out of a pasted stylesheet", () => {
     ]);
   });
 
-  it("drops the alpha off an eight-digit hex rather than the colour", () => {
+  it("drops the alpha off an eight-digit hex rather than the color", () => {
     expect(paletteFromCss("--a: #101a2b80;").map((e) => e.value)).toEqual([
       "#101a2b",
     ]);
@@ -188,7 +188,7 @@ describe("paletteFromCss — colours out of a pasted stylesheet", () => {
     expect(paletteFromCss(css)).toHaveLength(MAX_PALETTE);
   });
 
-  it("finds nothing in a snippet with no colours", () => {
+  it("finds nothing in a snippet with no colors", () => {
     expect(paletteFromCss("a { margin: 0 }")).toEqual([]);
   });
 });
@@ -214,7 +214,7 @@ describe("library and references", () => {
           date: "2026-10-31",
           id: "a",
           source: "Obsidian: Bird Creek",
-          title: "CTA colour",
+          title: "CTA color",
         },
         { body: "", title: "" },
         { body: "x".repeat(5000), date: "Oct 31", title: "Long" },
@@ -224,7 +224,7 @@ describe("library and references", () => {
     expect(refs[0]).toMatchObject({
       date: "2026-10-31",
       id: "a",
-      title: "CTA colour",
+      title: "CTA color",
     });
     expect(refs[1]?.body).toHaveLength(4000);
     expect(refs[1]?.date).toBe("");

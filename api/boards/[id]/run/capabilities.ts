@@ -281,7 +281,7 @@ export const produce = async (
      */
     brandLogo?: BrandLogo | null;
     /**
-     * The exact colours a wired Brand or Palette node is asking for.
+     * The exact colors a wired Brand or Palette node is asking for.
      *
      * Hex, because `color_palette` wants numbers — the prompt beside it
      * describes the same palette in words, since a hex code in a prompt gets

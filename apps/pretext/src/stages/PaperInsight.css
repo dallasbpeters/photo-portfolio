@@ -40,7 +40,7 @@
   line-height: 1.5rem;
 }
 
-/* A caution is said in the warning colour, on its label, not a bar. */
+/* A caution is said in the warning color, on its label, not a bar. */
 .paper-insight__note[data-tone="caution"] .paper-insight__label {
   color: var(--color-warning, var(--color-error));
 }

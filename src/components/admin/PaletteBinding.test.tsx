@@ -16,7 +16,7 @@ import {
 import { cleanElement } from "../../../config/reviewConcept.js";
 import { ConceptColorField } from "./ReviewConceptBrand";
 
-it("remembers the selected variable when equal colours diverge, including after copy and reopen", async () => {
+it("remembers the selected variable when equal colors diverge, including after copy and reopen", async () => {
   const palette = [
     { name: "Accent", role: "primary", value: "#334455" },
     { name: "Info", role: "info", value: "#334455" },

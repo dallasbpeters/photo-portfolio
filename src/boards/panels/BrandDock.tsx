@@ -19,11 +19,11 @@ import { ReferenceSearch } from "./ReferenceSearch";
 import "./BrandDock.css";
 
 /**
- * The board's Brand panel: the active brand's colours, logos, image library
+ * The board's Brand panel: the active brand's colors, logos, image library
  * and references, ready to grab while working.
  *
- * Choosing a brand here also gives every colour picker on the board that
- * brand's palette as its swatches (see ActiveBrand). Colours copy their hex on
+ * Choosing a brand here also gives every color picker on the board that
+ * brand's palette as its swatches (see ActiveBrand). Colors copy their hex on
  * click; logos and library images drop onto the board as image items.
  */
 
@@ -205,7 +205,7 @@ export function BrandDock({
           <ReferenceSearch onInsert={onInsert} />
 
           <section>
-            <h4 className="brand-dock__label">Colours</h4>
+            <h4 className="brand-dock__label">Colors</h4>
             {doc.palette.length > 0 ? (
               <div className="brand-dock__swatches">
                 {doc.palette.map((p) => (
@@ -221,7 +221,7 @@ export function BrandDock({
                 ))}
               </div>
             ) : (
-              <p className="brand-dock__empty">No colours in this kit yet.</p>
+              <p className="brand-dock__empty">No colors in this kit yet.</p>
             )}
           </section>
 
@@ -346,8 +346,8 @@ export function BrandDock({
         <div className="brand-dock__body">
           <ReferenceSearch onInsert={onInsert} />
           <p className="brand-dock__empty">
-            Pick a brand to see its colours, logos and library here. Its colours
-            also become the swatches in every colour picker on this board.
+            Pick a brand to see its colors, logos and library here. Its colors
+            also become the swatches in every color picker on this board.
           </p>
         </div>
       )}

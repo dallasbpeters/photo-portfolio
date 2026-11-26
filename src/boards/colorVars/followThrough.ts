@@ -6,12 +6,12 @@ import { paletteFor } from "../studio/chosenColors";
 import { svgToPngBlob } from "../studio/render";
 import { IMAGE_TOOLS } from "../studio/tools";
 import { type ImageTool, recipeOf, type StudioRecipe } from "../studio/types";
-import { recoloured } from "./colorVars";
+import { recolored } from "./colorVars";
 
 /**
- * What a colour change has to reach beyond the board's own items: the
+ * What a color change has to reach beyond the board's own items: the
  * components its instances are drawn from, and the pictures the Studio made
- * from recipes that use the colour.
+ * from recipes that use the color.
  */
 
 const componentIdsOn = (items: BoardItem[]): string[] => [
@@ -24,7 +24,7 @@ const componentIdsOn = (items: BoardItem[]): string[] => [
 ];
 
 /** Every component placed on the board that uses `from`, saved with `to`. */
-export const recolourComponents = async (
+export const recolorComponents = async (
   items: BoardItem[],
   from: string,
   to: string,
@@ -36,7 +36,7 @@ export const recolourComponents = async (
       return [];
     }
     const was = { layers: def.layers, props: def.props };
-    const next = recoloured(was, from, to, variableId);
+    const next = recolored(was, from, to, variableId);
     return next === was
       ? []
       : [

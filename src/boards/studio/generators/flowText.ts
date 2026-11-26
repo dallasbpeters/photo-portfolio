@@ -72,9 +72,9 @@ const leadingOf = (v: StudioValues) =>
 
 /**
  * The text drawn on a canvas `W` × `H`, fitted and placed, a line at a time
- * and a letter at a time. Each letter is drawn in a colour that names it
+ * and a letter at a time. Each letter is drawn in a color that names it
  * (red = its place in the text + 1), so the grid can tell which letter each
- * pixel belongs to and colour it on its own.
+ * pixel belongs to and color it on its own.
  */
 const drawText = (
   g: CanvasRenderingContext2D,

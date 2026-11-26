@@ -13,7 +13,7 @@ import { LOOKS } from "../../editor/presets";
 import { useCollectionImages } from "../../hooks/useCollectionImages";
 import { loadFontRef } from "../../theme/remoteFonts";
 import { facesFor, familyFor } from "../typeScale/faces";
-import { colourName, inkOn, valuesOf } from "./guideModel";
+import { colorName, inkOn, valuesOf } from "./guideModel";
 import { readableOn } from "./guideTheme";
 import { useLogoTone } from "./logoTone";
 
@@ -40,7 +40,7 @@ function CopyValue({ label, value }: { label: string; value: string }) {
   );
 }
 
-function ColourCard({
+function ColorCard({
   entry,
   palette,
 }: {
@@ -50,7 +50,7 @@ function ColourCard({
   const v = valuesOf(entry.value);
   return (
     <article
-      className="guide-colour"
+      className="guide-color"
       style={{
         background: entry.value,
         ["--on" as string]: readableOn(
@@ -59,13 +59,13 @@ function ColourCard({
         ),
       }}
     >
-      <header className="guide-colour__head">
-        <h3 className="guide-colour__name">{colourName(entry) || v.hex}</h3>
+      <header className="guide-color__head">
+        <h3 className="guide-color__name">{colorName(entry) || v.hex}</h3>
         {entry.role ? (
-          <span className="guide-colour__role">{entry.role}</span>
+          <span className="guide-color__role">{entry.role}</span>
         ) : null}
       </header>
-      <div className="guide-colour__values">
+      <div className="guide-color__values">
         <CopyValue label="HEX" value={v.hex} />
         <CopyValue label="RGB" value={v.rgb} />
         <CopyValue label="OKLCH" value={v.oklch} />
@@ -74,14 +74,14 @@ function ColourCard({
   );
 }
 
-export function ColourSection({ doc }: { doc: BrandKitDoc }) {
+export function ColorSection({ doc }: { doc: BrandKitDoc }) {
   if (doc.palette.length === 0) {
-    return <p className="guide-empty">No colours in this kit yet.</p>;
+    return <p className="guide-empty">No colors in this kit yet.</p>;
   }
   return (
-    <div className="guide-colours">
+    <div className="guide-colors">
       {doc.palette.map((entry) => (
-        <ColourCard
+        <ColorCard
           entry={entry}
           key={entry.value + entry.name}
           palette={doc.palette}
@@ -224,10 +224,10 @@ export function LogoSection({ doc }: { doc: BrandKitDoc }) {
   if (doc.logos.length === 0) {
     return <p className="guide-empty">No logos in this kit yet.</p>;
   }
-  const colours = doc.palette.map((entry) => entry.value);
+  const colors = doc.palette.map((entry) => entry.value);
   const grounds = {
-    dark: readableOn("#ffffff", colours),
-    light: readableOn("#000000", colours),
+    dark: readableOn("#ffffff", colors),
+    light: readableOn("#000000", colors),
   };
   return (
     <div className="guide-logos">

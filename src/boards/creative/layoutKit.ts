@@ -9,7 +9,7 @@ import type { Box } from "./creativeModel";
 
 /**
  * What every starter layout is built from (layouts.ts, bento.ts): the brand's
- * colours, faces and pictures, the copy, and a stack that lays items out one
+ * colors, faces and pictures, the copy, and a stack that lays items out one
  * after another in z order.
  */
 

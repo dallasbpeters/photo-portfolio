@@ -27,7 +27,7 @@ export const MAX_KIT_SHADERS = 24;
 const MAX_NAME = 80;
 const MAX_DEPTH = 6;
 const MAX_LAYERS = 48;
-/** A layer's props as JSON: colours, numbers, a picture's address. */
+/** A layer's props as JSON: colors, numbers, a picture's address. */
 const MAX_PROPS_CHARS = 6000;
 const SHADER_NAME = /^[A-Za-z][A-Za-z0-9]{0,59}$/;
 const LAYER_ID = /^[\w-]{1,40}$/;

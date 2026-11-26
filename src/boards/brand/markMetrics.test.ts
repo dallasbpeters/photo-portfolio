@@ -133,7 +133,7 @@ describe("contrastRatio", () => {
     expect(contrastRatio("ffffff", "000000")).toBeCloseTo(21, 2);
   });
 
-  it("fails closed on a colour it cannot read", () => {
+  it("fails closed on a color it cannot read", () => {
     // 1 reads as "no contrast", so an unreadable value is refused rather than
     // quietly passing.
     expect(contrastRatio("rebeccapurple", "#ffffff")).toBe(1);

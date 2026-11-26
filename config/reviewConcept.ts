@@ -159,8 +159,8 @@ export type ReviewConceptIcon = string;
 export interface ReviewConceptElement {
   accentColor?: string;
   /**
-   * Checkboxes: the checked box's colour (CSS accent-color). Toasts: the
-   * action's colour.
+   * Checkboxes: the checked box's color (CSS accent-color). Toasts: the
+   * action's color.
    */
   accordionExpanded?: boolean;
   avatarInitials?: string;
@@ -171,7 +171,7 @@ export interface ReviewConceptElement {
   /** Cards only: the body's type size. The title uses `fontSize`. */
   bodySize?: number;
   borderBottomWidth?: number;
-  /** Badges and cards: the outline colour; "transparent" draws none. */
+  /** Badges and cards: the outline color; "transparent" draws none. */
   borderColor?: string;
   borderLeftWidth?: number;
   borderRightWidth?: number;
@@ -220,8 +220,8 @@ export interface ReviewConceptElement {
   /** How it changes under the pointer (see conceptHover.ts). */
   hover?: ConceptHover;
   /**
-   * The icon's colour and size (both icons, where there are two); default to
-   * the text colour, and to 1.5× type on a card, type size elsewhere.
+   * The icon's color and size (both icons, where there are two); default to
+   * the text color, and to 1.5× type on a card, type size elsewhere.
    */
   iconColor?: string;
   /** Buttons, badges and tags: an icon after the text (a chevron, a ×). */
@@ -273,7 +273,7 @@ export interface ReviewConceptElement {
   styleId?: string;
   summaryIconName?: ReviewConceptIcon;
   summaryIconSvg?: ConceptIconSvg;
-  /** Tabs only: indicator, active and inactive colours, height. */
+  /** Tabs only: indicator, active and inactive colors, height. */
   tabLook?: ConceptTabLook;
   /** Tables only: typed columns and rows (see conceptTable.ts). */
   table?: ConceptTable;
@@ -293,7 +293,7 @@ export interface ReviewConceptElement {
 /**
  * An element's look, as opposed to its content: what a brand kit component
  * style sets. `tableBorders` and `tableHeader` stand for a table's borders and
- * header colours, which live inside `table`.
+ * header colors, which live inside `table`.
  */
 export const PANEL_HEADER_STYLE_KEYS = [
   "headerTypeface",

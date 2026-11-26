@@ -97,7 +97,7 @@ describe("buildLogoBoard", () => {
     expect(generate?.config?.size).toBe("square_hd");
   });
 
-  it("appends picked colours to every prompt through Iterate's suffix", () => {
+  it("appends picked colors to every prompt through Iterate's suffix", () => {
     const { items, wires } = buildLogoBoard(brief());
     const palette = byType(items, "palette");
     expect(palette?.config?.colors).toBe("#1f4d2b, #f5efe0");
@@ -138,7 +138,7 @@ describe("buildLogoBoard", () => {
     }
   });
 
-  it("skips the palette with no valid colours, and dedupes the rest", () => {
+  it("skips the palette with no valid colors, and dedupes the rest", () => {
     const none = buildLogoBoard(brief({ colors: ["", "green"] }));
     expect(byType(none.items, "palette")).toBeUndefined();
     expect(paletteOf(brief({ colors: ["#AABBCC", "#aabbcc"] }))).toEqual([

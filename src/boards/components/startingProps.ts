@@ -35,7 +35,7 @@ const outerStack = (draft: Draft): ComponentLayer | undefined =>
 /**
  * The properties a new component starts with: each text layer's words, each
  * picture, and the fill of the auto layout it is built on, so every copy can
- * say, show and be coloured differently from the moment it's made.
+ * say, show and be colored differently from the moment it's made.
  */
 export const startingProps = (draft: Draft): ComponentProp[] => [
   ...draft.layers

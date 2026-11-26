@@ -2,17 +2,17 @@ import { RotateCcw, X } from "lucide-react";
 import { ColorWell } from "../ColorWell";
 
 /**
- * A colour for each letter of the text: every letter has its own well, so
+ * A color for each letter of the text: every letter has its own well, so
  * the 2 can be blue and the 7 orange. A letter left alone keeps the type
- * colours. Kept as a comma list in step with the text, one entry per letter
- * (empty where it keeps the type colours); an entry may also hold several
- * colours joined by "|", which the tool draws from in turn.
+ * colors. Kept as a comma list in step with the text, one entry per letter
+ * (empty where it keeps the type colors); an entry may also hold several
+ * colors joined by "|", which the tool draws from in turn.
  */
 
 /** A space shown as a dot, so it can be found. */
 const shown = (ch: string): string => (ch === " " ? "·" : ch);
 
-/** No colour of its own: the well shows see-through. */
+/** No color of its own: the well shows see-through. */
 const NONE = "#00000000";
 
 export function LettersField({
@@ -28,9 +28,9 @@ export function LettersField({
 }) {
   const chars = [...text];
   const entries = value.split(",");
-  const set = (i: number, colour: string) => {
+  const set = (i: number, color: string) => {
     const next = chars.map((_, k) => entries[k] ?? "");
-    next[i] = colour;
+    next[i] = color;
     // Trailing blanks are dropped so an untouched text stores nothing.
     while (next.length > 0 && !next.at(-1)) {
       next.pop();
@@ -71,10 +71,10 @@ export function LettersField({
                   />
                   {own ? (
                     <button
-                      aria-label={`Letter ${shown(ch)} back to the type colours`}
+                      aria-label={`Letter ${shown(ch)} back to the type colors`}
                       className="studio-letters__clear"
                       onClick={() => set(i, "")}
-                      title="Back to the type colours"
+                      title="Back to the type colors"
                       type="button"
                     >
                       <X size={10} />
@@ -90,7 +90,7 @@ export function LettersField({
             <button
               className="studio__button"
               onClick={() => onChange("")}
-              title="Every letter back to the type colours"
+              title="Every letter back to the type colors"
               type="button"
             >
               <RotateCcw size={13} /> Reset letters

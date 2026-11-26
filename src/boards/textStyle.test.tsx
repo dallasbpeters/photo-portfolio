@@ -130,7 +130,7 @@ describe("defaults — an item nobody has styled", () => {
     expect(textStyleCss(target("text")).fontWeight).toBe(300);
   });
 
-  it("says nothing about colour, family or alignment", () => {
+  it("says nothing about color, family or alignment", () => {
     // Omitted rather than defaulted: the ink inverts with the board's theme,
     // the family follows the site's, and `start` is not the same answer as
     // `left`. Naming any of them here would pin an unstyled board to whatever
@@ -221,7 +221,7 @@ describe("normalizeTextStyle — the save and load round trip", () => {
     expect(normalizeTextStyle({ family: "biorhyme" })).toBeNull();
   });
 
-  it("refuses anything that is not a hex colour", () => {
+  it("refuses anything that is not a hex color", () => {
     expect(normalizeTextStyle({ color: "red" })).toBeNull();
     expect(normalizeTextStyle({ color: "url(evil)" })).toBeNull();
     expect(normalizeTextStyle({ color: "#FF00AA" })?.color).toBe("#ff00aa");

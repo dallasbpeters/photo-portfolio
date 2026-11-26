@@ -6,7 +6,7 @@ import { type ImageHit, imagesApi } from "../../services/libraryService";
 import type { BrandDockInsert } from "./BrandDock";
 
 /**
- * Finding references in the library and every collection by colour and
+ * Finding references in the library and every collection by color and
  * mood: "warm amber", "#041045", "brutalist poster". A click places one.
  * Images saved before search existed are described in the background; the
  * count says how many aren't searchable yet, with a button to do them now.
@@ -42,7 +42,7 @@ function Describe({ left, onDone }: { left: number; onDone: () => void }) {
   return (
     <p className="brand-dock__empty">
       {busy === null
-        ? `${left} image${left === 1 ? " isn't" : "s aren't"} searchable by colour and mood yet.`
+        ? `${left} image${left === 1 ? " isn't" : "s aren't"} searchable by color and mood yet.`
         : `Describing… ${busy} to go.`}{" "}
       {busy === null ? (
         <Button onClick={() => void run()} size="xs" variant="ghost">
@@ -89,7 +89,7 @@ export function ReferenceSearch({
     <section>
       <h4 className="brand-dock__label">Find references</h4>
       <Input
-        aria-label="Search references by colour or mood"
+        aria-label="Search references by color or mood"
         onChange={(e) => setQuery(e.target.value)}
         placeholder="warm amber, #041045, moody poster…"
         size="sm"

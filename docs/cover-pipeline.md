@@ -74,7 +74,7 @@ browser. That is the file KDP takes. Turn guides off first.
 Takes the Cover on `cover` — and the Print wrap on `wrap`, for templates
 that show the back of the book — and draws them into one of the bought
 Photoshop mockups from `src/templates`: the photograph, its shading and its
-warp, not a model of a book. Pick the template on the node; the spine colour
+warp, not a model of a book. Pick the template on the node; the spine color
 is a setting where a template shows one, and the trim tells it where the
 wrap's back panel is.
 
@@ -97,13 +97,13 @@ around 4000 px wide; the others are at 0.6.
 
 Any picture on the board — a cover, a variation from Generate, a single part —
 into a layered SVG, traced in the browser. The Vectorize tool sends the picture
-to Recraft, which reduces it to a handful of flat fills with no colour control;
-Trace has a **Colours** count (2–256), a **Detail** dial and a **Blur** for
-taming halftone grain, and writes one `<path>` per colour so the file opens in
+to Recraft, which reduces it to a handful of flat fills with no color control;
+Trace has a **Colors** count (2–256), a **Detail** dial and a **Blur** for
+taming halftone grain, and writes one `<path>` per color so the file opens in
 Affinity or Illustrator with real layers.
 
-- 32 colours, balanced, no blur is the poster look and ~1.5 MB for the art.
-- Raise colours to 64–96 to keep the spiral's gradients as visible bands;
+- 32 colors, balanced, no blur is the poster look and ~1.5 MB for the art.
+- Raise colors to 64–96 to keep the spiral's gradients as visible bands;
   files grow to several MB. Blur 1–2 removes grain and shrinks them again.
 - Trace at (px) caps the traced size; coordinates are scaled back so the SVG
   is the picture's own size.
@@ -122,7 +122,7 @@ frame plays as a slide.
 
 ## Iterating
 
-- Move a part on the frame, change a colour, retype the title: the run
+- Move a part on the frame, change a color, retype the title: the run
   re-renders only what changed downstream. Renders are cleared on any edit —
   `placement.dropComposites` — so nothing stale is ever run.
 - For variations of the art, put a Generate node (with the trained style) in

@@ -27,7 +27,7 @@ const ALIGNS: [StackAlign, string][] = [
 ];
 
 /**
- * The colour a border takes when a width is set with none: the brand ink,
+ * The color a border takes when a width is set with none: the brand ink,
  * which shows on the light editor where white would not.
  */
 const FIRST_BORDER = "#041045";
@@ -100,7 +100,7 @@ export function StackControls({
     right: borderOf("right"),
     top: borderOf("top"),
   };
-  /** Each side its own width; a width with no colour brings one. */
+  /** Each side its own width; a width with no color brings one. */
   const setBorder = (next: Record<keyof StackPadding, number>) =>
     write({
       borderSides: undefined,
@@ -254,9 +254,9 @@ export function StackControls({
               value={stack.shadow.blur}
             />
             <span className="stack-controls__field">
-              <span className="stack-controls__label">Colour</span>
+              <span className="stack-controls__label">Color</span>
               <ColorWell
-                label="Shadow colour"
+                label="Shadow color"
                 onChange={(color) => setShadow({ color })}
                 value={stack.shadow.color}
               />

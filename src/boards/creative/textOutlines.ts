@@ -17,7 +17,7 @@ import type { DrawingConfig } from "../drawing/drawing";
  * (api/_lib/outlineFont.ts), since browsers are given WOFF2, which
  * opentype.js can't read.
  *
- * Fill colour carries over; an outline stroke or a box behind the words does
+ * Fill color carries over; an outline stroke or a box behind the words does
  * not — the result is the letters.
  */
 
@@ -241,7 +241,7 @@ const hexOf = (color: string): string => {
 
 /**
  * The text layer as a vector drawing: same box, place, order and rotation,
- * its letters filled in its colour. Throws with a reason a person can act
+ * its letters filled in its color. Throws with a reason a person can act
  * on (an Adobe face, a font Google doesn't have).
  */
 export const outlineTextLayer = async (

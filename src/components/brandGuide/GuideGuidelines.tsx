@@ -122,7 +122,7 @@ export function GuideGuidelines({ kit }: { kit: BrandKit }) {
         <div className="guide-guidelines__bar">
           <p>
             No guideline pages yet. They are made as frames on a board of their
-            own: a cover, the logo, colour, type, voice, two split pages, the
+            own: a cover, the logo, color, type, voice, two split pages, the
             business card and the letterhead, then the print files. Edit any of
             them there; this page shows them as they are.
           </p>

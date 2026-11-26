@@ -33,13 +33,13 @@
 }
 
 /*
- * The colour input.
+ * The color input.
  *
  * A native `<input type="color">` rather than a custom picker: it is the one
  * control where the operating system's own eyedropper is available, and a kit's
- * colours usually already exist somewhere on screen.
+ * colors usually already exist somewhere on screen.
  */
-.brand-kit__colour {
+.brand-kit__color {
   width: calc(var(--spacing) * 10);
   height: calc(var(--spacing) * 8);
   cursor: pointer;
@@ -103,7 +103,7 @@
   color: color-mix(in oklch, #fff 40%, transparent);
 }
 
-/* The palette, as colour and nothing else. */
+/* The palette, as color and nothing else. */
 .brand-kit__swatches {
   display: flex;
   flex-wrap: wrap;
@@ -158,7 +158,7 @@
 
 /*
  * The mock itself. Its ground, ink and accent come from the kit at runtime,
- * so everything here is layout only — the colours are the thing being tested.
+ * so everything here is layout only — the colors are the thing being tested.
  */
 .brand-kit__preview-frame {
   display: flex;
@@ -260,7 +260,7 @@
 }
 
 /*
- * The look families, as a strip of their own signature colours.
+ * The look families, as a strip of their own signature colors.
  *
  * The same shape the photo editor's look strip uses, because it is the same
  * catalogue — a brand's grade and a photograph's grade are the same kind of
@@ -280,7 +280,7 @@
   height: calc(var(--spacing) * 8);
   font-size: var(--text-micro-xs);
   font-weight: 600;
-  /* Black on the family's own colour: every signature is a light, saturated
+  /* Black on the family's own color: every signature is a light, saturated
      tone, so one ink reads on all eight. */
   color: #000;
   border: calc(var(--border-hairline) * 2) solid transparent;
@@ -296,7 +296,7 @@
 }
 
 /* The open family, ringed rather than merely brighter — the strip is eight
-   saturated colours and brightness alone does not read as "selected". */
+   saturated colors and brightness alone does not read as "selected". */
 .brand-kit__family--on {
   border-color: #fff;
   opacity: 1;
@@ -462,7 +462,7 @@
 .brand-kit__unsaved {
   align-self: center;
   font-size: var(--text-micro-xs);
-  /* amber-300, the same warning colour .panel-warning uses on the board. */
+  /* amber-300, the same warning color .panel-warning uses on the board. */
   color: color-mix(in oklch, oklch(87.9% 0.169 91.605) 85%, transparent);
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro-caps);

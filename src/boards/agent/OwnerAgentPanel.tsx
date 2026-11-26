@@ -65,7 +65,7 @@ export function OwnerAgentPanel({
 
   const ctx = useMemo<OwnerToolContext>(
     () => ({
-      brand: kit ? { colours: palette, name: copy?.name ?? "" } : null,
+      brand: kit ? { colors: palette, name: copy?.name ?? "" } : null,
       change,
       changeWires,
       makeLayoutFrame: (input, graph) =>

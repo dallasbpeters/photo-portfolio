@@ -2,7 +2,7 @@ import type { NodeType } from "../nodeTypes.js";
 import { OUTPUT_PORT_KEY } from "../ports.js";
 
 /** Hex colors, however they were separated when written down. */
-export const HEX_COLOUR = /#[0-9a-f]{6}\b/gi;
+export const HEX_COLOR = /#[0-9a-f]{6}\b/gi;
 
 /**
  * The colors a generation is allowed to use.

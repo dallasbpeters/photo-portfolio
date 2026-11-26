@@ -246,7 +246,7 @@ export function BoardToolPanel({
           Prompt
         </Button>
         {/* Next to Palette rather than at the end: a brand kit is the same kind of
-          thing one rung up — a palette states colours, a brand states colours,
+          thing one rung up — a palette states colors, a brand states colors,
           voice, type and a look together. */}
         <Button
           onClick={() => onAddNode("brand")}

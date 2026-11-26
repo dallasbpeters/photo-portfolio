@@ -142,7 +142,7 @@ export function NodeHeader({
 
       {/* A pip rather than a word. The state used to be spelled out, which at
           the far end of the header competed with the model's name for the eye;
-          colour carries it, and the word stays as the title for a pointer. */}
+          color carries it, and the word stays as the title for a pointer. */}
       <span
         className={`op-node-view__state ${STATE_CLASS[state]}`}
         title={STATE_LABEL[state]}

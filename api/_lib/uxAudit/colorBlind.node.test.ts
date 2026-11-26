@@ -1,8 +1,8 @@
 import sharp from "sharp";
 import { expect, it } from "vitest";
-import { colourBlindTiles, VISION_KINDS } from "./colourBlind.js";
+import { colorBlindTiles, VISION_KINDS } from "./colorBlind.js";
 
-it("re-colours the top of each screen once per kind of colour-blindness", async () => {
+it("re-colors the top of each screen once per kind of color-blindness", async () => {
   const red = await sharp({
     create: {
       background: { b: 0, g: 0, r: 220 },
@@ -21,7 +21,7 @@ it("re-colours the top of each screen once per kind of colour-blindness", async 
     screenTitle: "Home",
     top: 0,
   };
-  const made = await colourBlindTiles(new Map([["s1", [tile]]]));
+  const made = await colorBlindTiles(new Map([["s1", [tile]]]));
   expect(made).toHaveLength(VISION_KINDS.length);
   expect(made[0]?.label).toContain('"Home"');
   // Red as protanopia sees it is no longer red.

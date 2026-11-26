@@ -31,7 +31,7 @@
       The theme, before the first paint.
 
       React cannot do this: by the time it mounts, the page has already been
-      drawn once in the wrong colours, which is the white flash every dark-mode
+      drawn once in the wrong colors, which is the white flash every dark-mode
       app is known for. Deliberately duplicates the few lines in src/theme/theme.ts
       rather than importing them — a module import is a round trip, and a round
       trip here is exactly the delay this exists to avoid. Keep the two in step.

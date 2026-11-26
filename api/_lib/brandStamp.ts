@@ -8,7 +8,7 @@ import { persistBytes } from "./persistGenerated.js";
  *
  * The whole point is that the mark is *not* drawn by a model. Asked to place a
  * logo, an image model redraws it — different letterforms, a warped device,
- * colours it preferred — and that is precisely the failure a brand kit exists to
+ * colors it preferred — and that is precisely the failure a brand kit exists to
  * prevent. So the picture is generated from the prompt, and then the logo file is
  * composited onto it, pixel for pixel.
  *

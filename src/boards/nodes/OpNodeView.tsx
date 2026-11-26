@@ -327,7 +327,7 @@ function NodeBody({
 
       {/* A Brand node shows the kit it will spend, for the same reason the
           halftone shows its render: the node is otherwise a name and a
-          dropdown, and there would be no way to tell a kit with six colours
+          dropdown, and there would be no way to tell a kit with six colors
           from an empty one. */}
       {item.nodeType === "brand" ? (
         <BrandPreview
@@ -425,7 +425,7 @@ function NodeBody({
               />
             );
           }
-          // The palette's colours are swatches rather than a text field — see
+          // The palette's colors are swatches rather than a text field — see
           // PaletteSwatches, which edits the very same stored string.
           if (item.nodeType === "palette" && setting.key === "colors") {
             return (

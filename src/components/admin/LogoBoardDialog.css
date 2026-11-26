@@ -98,7 +98,7 @@
   accent-color: #fff;
 }
 
-/* The colour row: swatches with their hex under them, then an add button. */
+/* The color row: swatches with their hex under them, then an add button. */
 .logo-colors {
   display: flex;
   flex-direction: column;
@@ -136,7 +136,7 @@
   border-radius: var(--radius-control);
 }
 
-/* The native control's own inner box, flattened so the colour fills it. */
+/* The native control's own inner box, flattened so the color fills it. */
 .logo-colors__swatch::-webkit-color-swatch-wrapper {
   padding: 0;
 }
@@ -176,7 +176,7 @@
   text-transform: none;
 }
 
-/* Small and in the corner, so it never sits on the colour being judged. */
+/* Small and in the corner, so it never sits on the color being judged. */
 .logo-colors__remove {
   position: absolute;
   top: calc(var(--spacing) * -1.5);

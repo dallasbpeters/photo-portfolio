@@ -90,21 +90,21 @@ export const edgeFadeOf = (v: StudioValues, cols: number, rows: number) => {
 };
 
 /**
- * A cell's colour under the fade: gone (null) where the dissolve has thinned
+ * A cell's color under the fade: gone (null) where the dissolve has thinned
  * it out, otherwise dimmed toward the edge. The same cells drop every redraw.
  */
 export const fadeCell = (
   fade: ((col: number, row: number) => number) | null,
   col: number,
   row: number,
-  colour: string
+  color: string
 ): string | null => {
   if (!fade) {
-    return colour;
+    return color;
   }
   const k = fade(col, row);
   if (k <= 0 || (k < 1 && tileNoise(col + 13, row + 29) > k)) {
     return null;
   }
-  return faded(colour, 0.45 + 0.55 * k);
+  return faded(color, 0.45 + 0.55 * k);
 };

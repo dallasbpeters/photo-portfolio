@@ -43,7 +43,7 @@ export interface ComponentDocsKit {
   /** Stylesheets for the brand typefaces the components use. */
   fonts: string[];
   name: string;
-  /** The kit's shadow colour and named shadows (config/kitShadows.ts). */
+  /** The kit's shadow color and named shadows (config/kitShadows.ts). */
   shadows: KitShadows | null;
   /** The page's file name: the kit's name in lower-case words. */
   slug: string;
@@ -80,7 +80,7 @@ export const componentDocs = async (
   const kits = await loadKits(sql);
   const taken = new Set<string>();
   // A kit following another's components gets its own page, drawn in its
-  // colours; a sub-brand merely inheriting its parent's doesn't.
+  // colors; a sub-brand merely inheriting its parent's doesn't.
   const ownOrLinked = (kit: (typeof kits)[number]) =>
     kit.doc.componentStyles.length > 0 || kit.doc.componentsFrom
       ? kit.resolvedDoc.componentStyles
@@ -128,7 +128,7 @@ export const componentDocs = async (
               )
             : undefined;
         // A clear style with light text is drawn on the kit's darkest
-        // colour, so the preview shows it and the scan measures it there.
+        // color, so the preview shows it and the scan measures it there.
         const previewBackground =
           (navbar && styleSample(navbar, kit.resolvedDoc).background) ||
           darkGroundFor(sample, kit.resolvedDoc.palette);

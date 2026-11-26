@@ -34,7 +34,7 @@ import { useKitPalette } from "./useKitPalette";
 
 /**
  * Palette Generator, after Coolors: press Space for a new palette, lock the
- * colours worth keeping, pick a harmony, or pull one from a photo. Save it as
+ * colors worth keeping, pick a harmony, or pull one from a photo. Save it as
  * the brand's palette, or put it on the board.
  */
 
@@ -161,7 +161,7 @@ export function PaletteTool({
     if (onAddComposition) {
       onAddComposition(paletteComposition(colors, roles));
       toast.success(
-        `${colors.length} colour swatch${colors.length === 1 ? "" : "es"} added to the board`
+        `${colors.length} color swatch${colors.length === 1 ? "" : "es"} added to the board`
       );
       return;
     }
@@ -227,14 +227,14 @@ export function PaletteTool({
             ) : null}
             <ColorWell
               alpha={false}
-              label={`Colour ${i + 1}`}
+              label={`Color ${i + 1}`}
               onChange={(hex) =>
                 setColors((was) => was.map((v, k) => (k === i ? hex : v)))
               }
               value={c}
             />
             <select
-              aria-label={`Role for colour ${i + 1}`}
+              aria-label={`Role for color ${i + 1}`}
               className="studio-palette__role"
               onChange={(event) =>
                 setRoles((was) =>
@@ -269,7 +269,7 @@ export function PaletteTool({
         ))}
         {colors.length < MAX ? (
           <button
-            aria-label="Add a colour"
+            aria-label="Add a color"
             className="studio-palette__more"
             onClick={() =>
               replace(generatePalette([...colors, null], harmony, rand))
@@ -281,7 +281,7 @@ export function PaletteTool({
         ) : null}
       </div>
       <p className="studio__blurb">
-        Press Space for a new palette. Locked colours stay put, and the harmony
+        Press Space for a new palette. Locked colors stay put, and the harmony
         turns around the first of them.
       </p>
       <div className="studio__controls">

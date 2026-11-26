@@ -11,7 +11,7 @@ import {
 /**
  * Bento layouts: the frame as a grid of rounded tiles, after the bento boxes
  * product sites use. One big picture, a tile of copy, the logo, the call to
- * action and a second picture or a colour, on the brand's paper. The grid
+ * action and a second picture or a color, on the brand's paper. The grid
  * changes with the frame's shape so it reads at every ad size.
  */
 

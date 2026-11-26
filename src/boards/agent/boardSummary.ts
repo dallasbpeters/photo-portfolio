@@ -61,7 +61,7 @@ const nodeCatalogue = () =>
 export const boardSummary = (
   graph: { items: BoardItem[]; wires: BoardWire[] },
   context: {
-    brand: { colours: string[]; name: string } | null;
+    brand: { colors: string[]; name: string } | null;
     selected: string[];
   }
 ) => {

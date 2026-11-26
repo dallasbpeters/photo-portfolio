@@ -112,7 +112,7 @@ export const newShape = (
   fill: string
 ): BoardItem => {
   const size = Math.round(unit(frame) * 0.4);
-  // A line is drawn in the colour, left to right, across a box just tall
+  // A line is drawn in the color, left to right, across a box just tall
   // enough to grab; every other shape is filled with it.
   const line = tool === "line" || tool === "arrow";
   const weight = Math.max(4, Math.round(size * 0.03));

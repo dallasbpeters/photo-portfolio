@@ -7,7 +7,7 @@ import { type Ramp, rampOf, rampsCss, rampsJson, STEPS, slug } from "./ramp";
 import { swatchesSvg } from "./swatches";
 
 /**
- * Color Ramps: every brand colour as a 50–950 scale, to copy into code as CSS
+ * Color Ramps: every brand color as a 50–950 scale, to copy into code as CSS
  * variables, a Tailwind theme or JSON, or to put on the board as a chart.
  */
 
@@ -163,9 +163,9 @@ export function RampTool({
         </div>
       </div>
       <p className="studio__blurb">
-        Tints and shades of each colour at shared OKLCH lightness steps, so a
-        300 is as light in every ramp. The outlined chip is the colour itself.
-        Click a chip to copy it.
+        Tints and shades of each color at shared OKLCH lightness steps, so a 300
+        is as light in every ramp. The outlined chip is the color itself. Click
+        a chip to copy it.
       </p>
       <div className="studio__controls">
         <label className="studio__field">
@@ -192,10 +192,10 @@ export function RampTool({
           <output>{Math.round(saturation * 100)}%</output>
         </label>
         <div className="studio__field">
-          <span>Another colour</span>
+          <span>Another color</span>
           <ColorWell
             alpha={false}
-            label="Colour to add"
+            label="Color to add"
             onChange={setPick}
             value={pick}
           />

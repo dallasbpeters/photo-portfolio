@@ -109,7 +109,7 @@ describe("componentSource cards, panels and tabs", () => {
     expect(source.css).not.toContain("@@");
   });
 
-  it("gives tabs their indicator, colours and height, and keeps the open tab", () => {
+  it("gives tabs their indicator, colors and height, and keeps the open tab", () => {
     const source = componentSource(
       one({
         kind: "tabs",

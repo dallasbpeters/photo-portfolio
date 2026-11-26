@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
-  colourDistance,
+  colorDistance,
   DEFAULT_TOLERANCE,
   hexToRgb,
   isFindingKind,
-  measureColours,
+  measureColors,
   nearestPaletteEntry,
   rgbToHex,
   scoreVerdict,
@@ -41,20 +41,20 @@ describe("hexToRgb / rgbToHex", () => {
   });
 });
 
-describe("colourDistance", () => {
-  it("is zero for a colour against itself", () => {
+describe("colorDistance", () => {
+  it("is zero for a color against itself", () => {
     const rgb = hexToRgb("#b8442a") as never;
-    expect(colourDistance(rgb, rgb)).toBe(0);
+    expect(colorDistance(rgb, rgb)).toBe(0);
   });
 
   it("is symmetric", () => {
     const a = hexToRgb("#101014") as never;
     const b = hexToRgb("#f5f0e8") as never;
-    expect(colourDistance(a, b)).toBeCloseTo(colourDistance(b, a), 10);
+    expect(colorDistance(a, b)).toBeCloseTo(colorDistance(b, a), 10);
   });
 
   it("puts black and white at the far end of the scale", () => {
-    const d = colourDistance(
+    const d = colorDistance(
       hexToRgb("#000000") as never,
       hexToRgb("#ffffff") as never
     );
@@ -66,11 +66,11 @@ describe("colourDistance", () => {
     // The regression that sent this to redmean: plain RGB distance called navy
     // and black further apart than two visibly different greens, which made the
     // tolerance control meaningless.
-    const greens = colourDistance(
+    const greens = colorDistance(
       hexToRgb("#2e7d32") as never,
       hexToRgb("#388e3c") as never
     );
-    const navyBlack = colourDistance(
+    const navyBlack = colorDistance(
       hexToRgb("#000080") as never,
       hexToRgb("#000000") as never
     );
@@ -99,9 +99,9 @@ describe("nearestPaletteEntry", () => {
   });
 });
 
-describe("measureColours", () => {
-  it("passes a colour inside tolerance and names what it matched", () => {
-    const [finding] = measureColours(["#b8442a"], PALETTE);
+describe("measureColors", () => {
+  it("passes a color inside tolerance and names what it matched", () => {
+    const [finding] = measureColors(["#b8442a"], PALETTE);
     expect(finding).toMatchObject({
       expected: "#b8442a",
       found: "#b8442a",
@@ -111,8 +111,8 @@ describe("measureColours", () => {
     });
   });
 
-  it("fails a colour outside tolerance and names the nearest entry (acc. 2.4)", () => {
-    const [finding] = measureColours(["#00ff00"], PALETTE);
+  it("fails a color outside tolerance and names the nearest entry (acc. 2.4)", () => {
+    const [finding] = measureColors(["#00ff00"], PALETTE);
     expect(finding?.severity).toBe("fail");
     expect(finding?.expected).toBeDefined();
     // The detail has to be actionable: the offending value and what it should
@@ -121,29 +121,29 @@ describe("measureColours", () => {
     expect(finding?.detail).toContain("nearest palette entry");
   });
 
-  it("marks every colour finding as measured, never judged", () => {
-    const findings = measureColours(["#00ff00", "#b8442a"], PALETTE);
+  it("marks every color finding as measured, never judged", () => {
+    const findings = measureColors(["#00ff00", "#b8442a"], PALETTE);
     expect(findings.every((f) => f.source === "measured")).toBe(true);
   });
 
   it("warns rather than passing when the palette is empty", () => {
-    // A kit that defines no colours cannot approve colours. Passing everything
+    // A kit that defines no colors cannot approve colors. Passing everything
     // silently is how a check becomes theatre.
-    const findings = measureColours(["#00ff00"], []);
+    const findings = measureColors(["#00ff00"], []);
     expect(findings).toHaveLength(1);
     expect(findings[0]).toMatchObject({ kind: "palette", severity: "warn" });
     expect(findings[0]?.detail).toContain("No palette defined");
   });
 
   it("respects a widened tolerance", () => {
-    const strict = measureColours(["#c04a30"], PALETTE, 1);
-    const loose = measureColours(["#c04a30"], PALETTE, DEFAULT_TOLERANCE);
+    const strict = measureColors(["#c04a30"], PALETTE, 1);
+    const loose = measureColors(["#c04a30"], PALETTE, DEFAULT_TOLERANCE);
     expect(strict[0]?.severity).toBe("fail");
     expect(loose[0]?.severity).toBe("pass");
   });
 
-  it("reports nothing when there are no dominant colours to weigh", () => {
-    expect(measureColours([], PALETTE)).toEqual([]);
+  it("reports nothing when there are no dominant colors to weigh", () => {
+    expect(measureColors([], PALETTE)).toEqual([]);
   });
 });
 

@@ -12,8 +12,8 @@ vi.mock("../brand/ActiveBrand", () => ({
 
 const { StudioPanel } = await import("./StudioPanel");
 
-/** How many different colours the preview holds: 1 is a blank canvas. */
-const coloursIn = (canvas: HTMLCanvasElement) => {
+/** How many different colors the preview holds: 1 is a blank canvas. */
+const colorsIn = (canvas: HTMLCanvasElement) => {
   const g = canvas.getContext("2d") as CanvasRenderingContext2D;
   const { data } = g.getImageData(0, 0, canvas.width, canvas.height);
   const seen = new Set<number>();
@@ -52,7 +52,7 @@ describe("Liquid Gradients in the Studio panel", () => {
     );
     const canvas = host.querySelector("canvas") as HTMLCanvasElement;
     expect(canvas).not.toBeNull();
-    await vi.waitFor(() => expect(coloursIn(canvas)).toBeGreaterThan(20));
+    await vi.waitFor(() => expect(colorsIn(canvas)).toBeGreaterThan(20));
     const silk = signature(canvas);
 
     // The Look menu is the shared Select: open it, then pick Marble.

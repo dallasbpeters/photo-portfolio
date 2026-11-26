@@ -3,18 +3,18 @@ import { useRef, useState } from "react";
 import type { BoardItem } from "../../types";
 import { isSvgUrl } from "../io/svgRaster";
 import { currentImageUrl } from "../itemOutput";
-import { SvgColours } from "../panels/SvgColours";
+import { SvgColors } from "../panels/SvgColors";
 import { tintOf } from "./imageAnchor";
 
 /**
- * "Colours" for a picture layer that's an SVG: the colours it's drawn in,
- * changed here in the frame editor (panels/SvgColours.tsx does the work).
+ * "Colors" for a picture layer that's an SVG: the colors it's drawn in,
+ * changed here in the frame editor (panels/SvgColors.tsx does the work).
  * Answers "should I exist" itself, so the bar gains no branch.
  *
  * The panel is placed on the window, under the button: the bar scrolls
  * sideways and would clip anything hung inside it.
  */
-export function SvgColoursButton({
+export function SvgColorsButton({
   item,
   onPatch,
 }: {
@@ -40,14 +40,14 @@ export function SvgColoursButton({
         className="creative__icon creative__icon--label"
         onClick={toggle}
         ref={button}
-        title="Change the colours this SVG is drawn in"
+        title="Change the colors this SVG is drawn in"
         type="button"
       >
-        <Pipette size={15} /> Colours
+        <Pipette size={15} /> Colors
       </button>
       {at ? (
         <div className="creative__popover" style={at}>
-          <SvgColours
+          <SvgColors
             itemId={item.id}
             onClose={() => setAt(null)}
             onTint={(tint) =>

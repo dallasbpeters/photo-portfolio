@@ -229,7 +229,7 @@ function GradientControl({ onChange, prop, current }: ResolvedControlProps) {
             <div className="control__row" key={index}>
               <ColorWell
                 alpha={false}
-                label={`Stop ${index + 1} colour`}
+                label={`Stop ${index + 1} color`}
                 onChange={(color) => {
                   const next = [...stops];
                   next[index] = { ...stop, color };

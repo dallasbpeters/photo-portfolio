@@ -10,7 +10,7 @@ import { resolvePublicUrl } from "./publicHost.js";
  * ever runs. See src/lib/scanSite.ts.
  *
  * The page's linked stylesheets come back too, as text: the scan reads the
- * site's colour variables from them, and a sandboxed frame can't read
+ * site's color variables from them, and a sandboxed frame can't read
  * another origin's stylesheet itself.
  */
 

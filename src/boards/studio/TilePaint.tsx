@@ -10,11 +10,11 @@ import {
 import type { StudioValues } from "./types";
 
 /**
- * Colouring single mosaic tiles by hand, on the preview.
+ * Coloring single mosaic tiles by hand, on the preview.
  *
- * Turn on Paint, pick a colour (transparency included; fully clear hides the
+ * Turn on Paint, pick a color (transparency included; fully clear hides the
  * tile), then click or drag across tiles. ⌥/Alt-drag, or the eraser, puts
- * tiles back to the colour the mosaic gives them.
+ * tiles back to the color the mosaic gives them.
  */
 
 interface Size {
@@ -77,7 +77,7 @@ export const usePaintTiles = ({
     };
   };
 
-  const drawTile = (col: number, row: number, colour: string | null) => {
+  const drawTile = (col: number, row: number, color: string | null) => {
     const ctx = layer.current?.getContext("2d");
     const s = stroke.current;
     if (!(ctx && s)) {
@@ -88,9 +88,9 @@ export const usePaintTiles = ({
     const x = (s.box.x + (col * cell + inset) * s.box.k) * dpr;
     const y = (s.box.y + (row * cell + inset) * s.box.k) * dpr;
     const side = Math.max(1, (cell - inset * 2) * s.box.k * dpr);
-    if (colour) {
+    if (color) {
       ctx.clearRect(x, y, side, side);
-      ctx.fillStyle = colour;
+      ctx.fillStyle = color;
       ctx.fillRect(x, y, side, side);
     } else {
       // Put back: shown as a hatch until the mosaic is rebuilt.
@@ -126,9 +126,9 @@ export const usePaintTiles = ({
     ) {
       return;
     }
-    const colour = erase || e.altKey ? null : brush.toLowerCase();
+    const color = erase || e.altKey ? null : brush.toLowerCase();
     for (const t of s.last ? between(s.last, tile) : [tile]) {
-      setTile(s.painted, t, colour);
+      setTile(s.painted, t, color);
     }
     s.last = tile;
   };
@@ -137,18 +137,18 @@ export const usePaintTiles = ({
   const setTile = (
     tiles: Map<string, string>,
     t: { col: number; row: number },
-    colour: string | null
+    color: string | null
   ) => {
     const { cols, rows } = geometry();
     if (t.col < 0 || t.row < 0 || t.col >= cols || t.row >= rows) {
       return;
     }
-    if (colour) {
-      tiles.set(tileKey(t.col, t.row), colour);
+    if (color) {
+      tiles.set(tileKey(t.col, t.row), color);
     } else {
       tiles.delete(tileKey(t.col, t.row));
     }
-    drawTile(t.col, t.row, colour);
+    drawTile(t.col, t.row, color);
   };
 
   const begin = (e: React.PointerEvent<HTMLElement>) => {
@@ -224,12 +224,12 @@ export const usePaintTiles = ({
             setOn(!(on && !erase));
             setErase(false);
           }}
-          title="Click or drag on the preview to colour tiles (⌥ to put them back)"
+          title="Click or drag on the preview to color tiles (⌥ to put them back)"
           type="button"
         >
           <Brush size={14} /> Paint
         </button>
-        <ColorWell label="Tile colour" onChange={setBrush} value={brush} />
+        <ColorWell label="Tile color" onChange={setBrush} value={brush} />
         <button
           aria-pressed={on && erase}
           className={
@@ -241,7 +241,7 @@ export const usePaintTiles = ({
             setOn(!(on && erase));
             setErase(true);
           }}
-          title="Put tiles back to the mosaic's colour"
+          title="Put tiles back to the mosaic's color"
           type="button"
         >
           <Eraser size={14} />

@@ -36,7 +36,7 @@ describe("the light palette", () => {
     expect(value("--foreground")).toBe("oklch(0.145 0 0)");
   });
 
-  it("does not paint the writing the same colour as the ground", () => {
+  it("does not paint the writing the same color as the ground", () => {
     // It did. Two `@theme` blocks set --color-background and --color-foreground
     // both to #ffffff, and only source order downstream saved it.
     expect(value("--background")).not.toBe(value("--foreground"));

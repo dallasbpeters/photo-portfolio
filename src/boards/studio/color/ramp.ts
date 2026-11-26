@@ -2,8 +2,8 @@ import { hexToOklch, oklchToHex, toSrgbGamut } from "../../../lib/oklch";
 
 /**
  * Tints and shades, 50 to 950, after Color Ramp Generator: each step is the
- * base colour at a set OKLCH lightness, so a 300 in one ramp is as light as a
- * 300 in the next. The base colour keeps its own value at the step nearest its
+ * base color at a set OKLCH lightness, so a 300 in one ramp is as light as a
+ * 300 in the next. The base color keeps its own value at the step nearest its
  * lightness, chroma eases off toward white and black the way pigment does,
  * and hue can drift (warmer lights, cooler darks) by a few degrees.
  */
@@ -18,7 +18,7 @@ const LIGHTNESS = [
 ];
 
 export interface Ramp {
-  /** Which step is the base colour itself. */
+  /** Which step is the base color itself. */
   baseIndex: number;
   colors: string[];
   name: string;

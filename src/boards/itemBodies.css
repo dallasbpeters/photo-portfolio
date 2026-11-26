@@ -10,7 +10,7 @@
  *
  * Dashed and deliberately empty-looking: a frame is a region rather than a
  * thing, and a solid card would read as content. The border is the selection
- * colour at half strength so it reads as scaffolding rather than as a picture.
+ * color at half strength so it reads as scaffolding rather than as a picture.
  */
 .frame-body {
   position: relative;

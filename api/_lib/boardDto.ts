@@ -146,8 +146,8 @@ export const rowToBoardDto = (
   sources?: BoardSourceRow[],
   recipeUses?: BoardRecipeUseDto[]
 ): BoardDto => ({
-  // The board's named colours: the owner works with them, and a visitor
-  // editing a colour picks from them (VisitorEditPanel). Only names and hex.
+  // The board's named colors: the owner works with them, and a visitor
+  // editing a color picks from them (VisitorEditPanel). Only names and hex.
   ...(row.color_vars === undefined
     ? {}
     : { colorVars: parseColorVars(row.color_vars) ?? [] }),

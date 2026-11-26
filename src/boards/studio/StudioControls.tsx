@@ -12,7 +12,7 @@ import { BoardFontPicker } from "../BoardFontPicker";
 import { ColorWell } from "../ColorWell";
 import { ColorsField } from "./ColorsField";
 import { colorsOf } from "./chosenColors";
-import { replacementsOf } from "./generators/recolour";
+import { replacementsOf } from "./generators/recolor";
 import { type FromFrame, ImagePick } from "./ImagePick";
 import { LettersField } from "./LettersField";
 import type { BrandCopy } from "./layouts/brandCopy";
@@ -132,7 +132,7 @@ export function StudioControls({
   params: StudioParam[];
   /** Folding sections the settings are grouped in (StudioParam.section). */
   sections?: StudioSection[];
-  /** The colours a "remap" setting lists (the tool's `sources`). */
+  /** The colors a "remap" setting lists (the tool's `sources`). */
   sources?: string[];
   values: StudioValues;
 }) {
@@ -200,7 +200,7 @@ export function StudioControls({
                 disabled={!v}
                 onClick={() => onChange(p.key, "")}
                 size="xs"
-                title="Back to the theme's colour"
+                title="Back to the theme's color"
                 variant="outline"
               >
                 Auto
@@ -334,8 +334,8 @@ export function StudioControls({
 }
 
 /**
- * Recolour: each of the picture's main colours, and the colour it becomes.
- * Untouched rows keep their colour; the arrow back puts one row, or all of
+ * Recolor: each of the picture's main colors, and the color it becomes.
+ * Untouched rows keep their color; the arrow back puts one row, or all of
  * them, back to the picture's own.
  */
 function RemapField({
@@ -358,7 +358,7 @@ function RemapField({
       <div className="studio__field">
         <span>{label}</span>
         <small className="studio-pick__empty">
-          Choose a picture to see its colours.
+          Choose a picture to see its colors.
         </small>
       </div>
     );
@@ -369,10 +369,10 @@ function RemapField({
         {label}
         {swaps.some(Boolean) ? (
           <button
-            aria-label="Put every colour back"
+            aria-label="Put every color back"
             className="studio__icon"
             onClick={() => onChange("")}
-            title="Put every colour back"
+            title="Put every color back"
             type="button"
           >
             <RotateCcw size={13} />
@@ -398,7 +398,7 @@ function RemapField({
                 aria-label={`Keep ${from}`}
                 className="studio__icon"
                 onClick={() => save(i, "")}
-                title="Keep the original colour"
+                title="Keep the original color"
                 type="button"
               >
                 <X size={12} />

@@ -24,11 +24,11 @@ import {
 
 /**
  * The Palette Builder's state: the anchor, the settings, and what's been
- * done to single colours (locked as they are, or set by hand).
+ * done to single colors (locked as they are, or set by hand).
  *
- * "Individual colours" is one switch over everything set by hand. Off, every
- * colour follows the anchor and the settings again; what was set is kept, so
- * switching it back on brings the hand-set colours back as they were.
+ * "Individual colors" is one switch over everything set by hand. Off, every
+ * color follows the anchor and the settings again; what was set is kept, so
+ * switching it back on brings the hand-set colors back as they were.
  */
 
 export type Settings = Omit<SchemeOptions, "anchor" | "locked" | "manual">;
@@ -60,7 +60,7 @@ export const lchOf = (hex: string): Lch => {
 /** What's kept between visits: everything the palette is made from. */
 interface Saved {
   arrangement: Arrangement;
-  /** The brand colours it was loaded from, by position: their names and roles. */
+  /** The brand colors it was loaded from, by position: their names and roles. */
   base: PaletteEntry[] | null;
   individual: boolean;
   lch: Lch;
@@ -87,7 +87,7 @@ const isLch = (v: unknown): v is Lch =>
   );
 
 /**
- * @param first       the colour a new palette starts from (the brand's first)
+ * @param first       the color a new palette starts from (the brand's first)
  * @param storageKey  where this palette is kept in the browser, so leaving
  *                    the tool (or closing the Studio) and coming back finds
  *                    it as it was; one per brand kit
@@ -151,7 +151,7 @@ export const useScheme = (first: string | undefined, storageKey: string) => {
   ]);
 
   /**
-   * The brand's own palette, loaded to be edited: its first colour is the
+   * The brand's own palette, loaded to be edited: its first color is the
    * anchor and every other one is set by hand to exactly what it is, so
    * nothing changes until something is changed. Names and roles are kept by
    * position, for saving back.
@@ -228,22 +228,22 @@ export const useScheme = (first: string | undefined, storageKey: string) => {
   const colors = individual
     ? alignedColors(generated, displayedMembers, locked)
     : generated;
-  // The colour the dials point at: the anchor unless another is picked (and
-  // single colours are on, and it's still there).
+  // The color the dials point at: the anchor unless another is picked (and
+  // single colors are on, and it's still there).
   const selected =
     individual && picked !== null && picked < colors.length && !locked[picked]
       ? picked
       : anchorAt;
 
-  /** The selected colour's numbers: what was set by hand over what it is. */
+  /** The selected color's numbers: what was set by hand over what it is. */
   const selectedLch: Lch =
     (individual && displayedMembers[selected]) ||
     (selected === anchorAt
       ? lch
       : { ...lchOf(colors[selected] ?? ""), ...(manual[selected] ?? {}) });
 
-  /** Sets some of a colour's lightness, chroma and hue. */
-  const setColour = (i: number, next: Manual) => {
+  /** Sets some of a color's lightness, chroma and hue. */
+  const setColor = (i: number, next: Manual) => {
     const clean = {
       ...next,
       ...(next.h === undefined ? {} : { h: turn(next.h) }),
@@ -336,10 +336,10 @@ export const useScheme = (first: string | undefined, storageKey: string) => {
     anchor,
     anchorAt,
     arrangement,
-    /** The brand colours this was loaded from, when it was. */
+    /** The brand colors this was loaded from, when it was. */
     base,
     colors,
-    /** True when this colour has been set by hand (and that's switched on). */
+    /** True when this color has been set by hand (and that's switched on). */
     held: (i: number) => individual && i !== anchorAt && Boolean(manual[i]),
     individual,
     loadBrand,
@@ -350,7 +350,7 @@ export const useScheme = (first: string | undefined, storageKey: string) => {
       setArrangement((was) => ({ ...was, order: next }));
     },
     order,
-    /** Gives a hand-set colour back to the anchor and the settings. */
+    /** Gives a hand-set color back to the anchor and the settings. */
     release: (i: number) =>
       setManual((was) => was.map((m, k) => (k === i ? null : m))),
     roles,
@@ -359,7 +359,7 @@ export const useScheme = (first: string | undefined, storageKey: string) => {
     selectedLch,
     setAnchor: (hex: string) => setLch(lchOf(hex)),
     setArrangement,
-    setColour,
+    setColor,
     setGroup,
     setIndividual,
     setRamp: (ramp: LightnessRamp | undefined) => {

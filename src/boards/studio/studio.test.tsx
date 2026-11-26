@@ -77,7 +77,7 @@ describe("Studio generators", () => {
     expect(photo).toContain('fill="#0000ff"');
     const snapped =
       mosaic?.render(
-        { ...values, colour: "nearest" },
+        { ...values, color: "nearest" },
         {
           ...ctx,
           height: 400,
@@ -90,7 +90,7 @@ describe("Studio generators", () => {
     expect(snapped).not.toContain('fill="#ff0000"');
   });
 
-  it("paints single tiles over the mosaic's colours, or hides them", async () => {
+  it("paints single tiles over the mosaic's colors, or hides them", async () => {
     const canvas = document.createElement("canvas");
     canvas.width = 40;
     canvas.height = 40;
@@ -112,7 +112,7 @@ describe("Studio generators", () => {
     expect(svg.match(/fill="#ff0000"/g)).toHaveLength(14);
   });
 
-  it("recolours a mosaic by swapping each of the picture's colours", async () => {
+  it("recolors a mosaic by swapping each of the picture's colors", async () => {
     const canvas = document.createElement("canvas");
     canvas.width = 40;
     canvas.height = 40;
@@ -125,7 +125,7 @@ describe("Studio generators", () => {
     const mosaic = IMAGE_TOOLS.find((t) => t.id === "mosaic");
     const values = {
       ...defaultsOf(mosaic?.params ?? []),
-      colour: "remap",
+      color: "remap",
       columns: 2,
       count: 2,
       gap: 0,
@@ -145,12 +145,12 @@ describe("Studio generators", () => {
     const clear = mosaic?.render({ ...values, remap: "#00ff0000," }, at) ?? "";
     expect(clear).not.toContain("#00ff00");
     expect(parse(clear).querySelectorAll("rect")).toHaveLength(2);
-    // The swap list only shows while recolouring.
+    // The swap list only shows while recoloring.
     const remap = mosaic?.params.find((p) => p.type === "remap");
-    expect(remap?.when?.({ ...values, colour: "photo" })).toBe(false);
+    expect(remap?.when?.({ ...values, color: "photo" })).toBe(false);
   });
 
-  it("recolours a mosaic by brightness, banded or blended, and can invert", async () => {
+  it("recolors a mosaic by brightness, banded or blended, and can invert", async () => {
     const canvas = document.createElement("canvas");
     canvas.width = 30;
     canvas.height = 10;
@@ -175,18 +175,18 @@ describe("Studio generators", () => {
       [...parse(svg).querySelectorAll("rect")].map((r) =>
         r.getAttribute("fill")
       );
-    expect(fills(draw({ ...base, colour: "tones" }))).toEqual([
+    expect(fills(draw({ ...base, color: "tones" }))).toEqual([
       "#112233",
       "#ddeeff",
       "#ddeeff",
     ]);
-    const [first] = fills(draw({ ...base, colour: "tones", invert: true }));
+    const [first] = fills(draw({ ...base, color: "tones", invert: true }));
     expect(first).toBe("#ddeeff");
-    const [, middle] = fills(draw({ ...base, colour: "blend" }));
+    const [, middle] = fills(draw({ ...base, color: "blend" }));
     expect(middle).not.toBe("#112233");
     expect(middle).not.toBe("#ddeeff");
     // No background unless asked: the tiles are all there is.
-    expect(fills(draw({ ...base, colour: "tones" }))).toHaveLength(3);
+    expect(fills(draw({ ...base, color: "tones" }))).toHaveLength(3);
     expect(fills(draw({ ...base, bg: "#000000", fill: true }))).toHaveLength(4);
   });
 });

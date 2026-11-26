@@ -30,12 +30,12 @@ import "./Studio.css";
 
 /**
  * The Studio: generators for backgrounds, patterns, shapes and gradients, and
- * colour tools for palettes and ramps, all in the active brand's colours.
+ * color tools for palettes and ramps, all in the active brand's colors.
  * Images are previewed live and land on the board as a PNG at the size
  * chosen; palettes can be saved back to the brand kit.
  */
 
-const GROUPS = ["Images", "Layouts", "Shaders", "Colour", "Type"] as const;
+const GROUPS = ["Images", "Layouts", "Shaders", "Color", "Type"] as const;
 
 const DOCKS: { Icon: typeof PanelLeft; id: Dock; label: string }[] = [
   { Icon: PanelLeft, id: "left", label: "Dock on the left" },

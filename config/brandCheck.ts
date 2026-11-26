@@ -5,9 +5,9 @@ import type { PaletteEntry } from "./brandKit.js";
  *
  * The check runs two passes and every finding says which one produced it.
  *
- * **Measured** findings are computed here: a candidate's dominant colours are
+ * **Measured** findings are computed here: a candidate's dominant colors are
  * compared to the palette by perceptual distance, and the answer is a number
- * anybody can re-derive. Colour compliance is the most checkable thing about an
+ * anybody can re-derive. Color compliance is the most checkable thing about an
  * image, and answering it with a language model would make the one exactly
  * computable finding the least trustworthy one in the report.
  *
@@ -60,10 +60,10 @@ export interface Verdict {
 }
 
 /**
- * How far a colour may sit from the palette before it is off-brand.
+ * How far a color may sit from the palette before it is off-brand.
  *
- * In the same units as `colourDistance` below. Ten is about the point where two
- * swatches stop reading as the same colour side by side; the setting exists
+ * In the same units as `colorDistance` below. Ten is about the point where two
+ * swatches stop reading as the same color side by side; the setting exists
  * because a photographic brand and a flat-vector brand genuinely disagree about
  * where that line is.
  */
@@ -103,7 +103,7 @@ export const rgbToHex = ({ b, g, r }: Rgb): string =>
     .join("")}`;
 
 /**
- * Perceptual distance between two colours.
+ * Perceptual distance between two colors.
  *
  * Redmean — a weighted Euclidean distance that tracks human perception far
  * better than raw RGB and costs a fraction of a full CIE conversion. Plain RGB
@@ -113,7 +113,7 @@ export const rgbToHex = ({ b, g, r }: Rgb): string =>
  * Scaled so the numbers read like the 0–100 range people expect from a
  * "percent different" control rather than the 0–765 a raw sum produces.
  */
-export const colourDistance = (a: Rgb, b: Rgb): number => {
+export const colorDistance = (a: Rgb, b: Rgb): number => {
   const rMean = (a.r + b.r) / 2;
   const dr = a.r - b.r;
   const dg = a.g - b.g;
@@ -132,9 +132,9 @@ export interface NearestMatch {
 }
 
 /**
- * The palette entry a colour is closest to, and how far off it is.
+ * The palette entry a color is closest to, and how far off it is.
  *
- * A null entry means the palette held nothing usable — not that the colour
+ * A null entry means the palette held nothing usable — not that the color
  * matched. The caller has to tell those apart, which is why this returns the
  * entry rather than a boolean.
  */
@@ -153,7 +153,7 @@ export const nearestPaletteEntry = (
     if (!candidate) {
       continue;
     }
-    const distance = colourDistance(rgb, candidate);
+    const distance = colorDistance(rgb, candidate);
     if (distance < bestDistance) {
       bestDistance = distance;
       best = entry;
@@ -163,13 +163,13 @@ export const nearestPaletteEntry = (
 };
 
 /**
- * The measured pass: every dominant colour weighed against the palette.
+ * The measured pass: every dominant color weighed against the palette.
  *
  * An empty palette produces one `warn` saying so, **not** a pass. A kit that
- * defines no colours cannot approve colours, and silently passing everything is
+ * defines no colors cannot approve colors, and silently passing everything is
  * how a check becomes theatre — the exact failure this feature exists to end.
  */
-export const measureColours = (
+export const measureColors = (
   dominant: readonly string[],
   palette: readonly PaletteEntry[],
   tolerance = DEFAULT_TOLERANCE
@@ -178,7 +178,7 @@ export const measureColours = (
     return [
       {
         detail:
-          "No palette defined on this brand kit, so colour was not checked.",
+          "No palette defined on this brand kit, so color was not checked.",
         kind: "palette",
         severity: "warn",
         source: "measured",

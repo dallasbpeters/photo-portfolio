@@ -11,7 +11,7 @@ import { OUTPUT_PORT_KEY } from "../ports.js";
  *
  * Wire the Cover node's output into `front`. The back can take a second
  * picture — a render, or the same artwork — or be left empty for a flat panel
- * in the band colour with the copy set on it. Spine text is set from the
+ * in the band color with the copy set on it. Spine text is set from the
  * settings here and drawn only when KDP allows it (79 pages and up).
  *
  * Rendered in the browser like Cover: the run stores the URL it produced —
@@ -33,7 +33,7 @@ export const WRAP: NodeType = {
       /*
        * Optional, and usually empty. A back cover is mostly copy, and copy on
        * a busy picture is copy nobody reads. Leaving this unwired gives a flat
-       * panel in the band colour, which is what most trade paperbacks do.
+       * panel in the band color, which is what most trade paperbacks do.
        */
       arity: "one",
       key: "back",
@@ -75,8 +75,8 @@ export const WRAP: NodeType = {
       kind: "select",
       label: "Paper",
       optionLabels: {
-        "color-premium": "Colour, premium",
-        "color-standard": "Colour, standard",
+        "color-premium": "Color, premium",
+        "color-standard": "Color, standard",
         cream: "Cream",
         white: "White",
       },

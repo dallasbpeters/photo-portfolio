@@ -6,7 +6,7 @@ import type { BoardItem } from "../../types";
  *
  * The bars build a change from one layer: its whole text style or drawing
  * settings with the edited value in it. Handed to every layer as is, that
- * would copy the first layer's font, colour and size onto all the others
+ * would copy the first layer's font, color and size onto all the others
  * when only one thing was touched. So the change is boiled down to what
  * actually differs from the layer it was built from, and only that is laid
  * over each layer's own settings.

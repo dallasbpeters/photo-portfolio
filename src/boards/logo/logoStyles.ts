@@ -10,7 +10,7 @@ export const LOGO_STYLES = [
     id: "minimal",
     label: "Minimal mark",
     prompt:
-      "minimalist flat logo mark, simple geometric shapes, clean lines, generous negative space, two colours at most",
+      "minimalist flat logo mark, simple geometric shapes, clean lines, generous negative space, two colors at most",
   },
   {
     id: "lettermark",
@@ -81,7 +81,7 @@ export const LOGO_MODELS = [
     vector: true,
   },
   {
-    hint: "Best with type: wordmarks and lettermarks. Uses your exact colours.",
+    hint: "Best with type: wordmarks and lettermarks. Uses your exact colors.",
     id: "fal-ai/ideogram/v3",
     label: "Ideogram v3",
     vector: false,

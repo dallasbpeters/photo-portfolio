@@ -15,8 +15,8 @@ import { avatarLogo } from "../socialBrand";
  * the layout's own sample stands in.
  */
 
-/** A kit colour by name, for the guideline pages that label them. */
-export interface NamedColour {
+/** A kit color by name, for the guideline pages that label them. */
+export interface NamedColor {
   name: string;
   value: string;
 }
@@ -29,10 +29,27 @@ export interface GuideTypeStyle {
   weight: number;
 }
 
+/**
+ * The person and business on the brand's stationery, from lines marked
+ * NAME:, TITLE:, COMPANY:, EMAIL:, PHONE: and ADDRESS: in its references or
+ * voice. Null for any the kit doesn't hold: those lines are left off a
+ * card, never filled with a sample.
+ */
+export interface BrandContact {
+  address: string | null;
+  company: string | null;
+  email: string | null;
+  name: string | null;
+  phone: string | null;
+  title: string | null;
+}
+
 export interface BrandCopy {
   bodyFont: string | null;
-  /** The kit's colours with their names (the guideline colour page). */
-  colours?: NamedColour[];
+  /** The kit's colors with their names (the guideline color page). */
+  colors?: NamedColor[];
+  /** Who the stationery is for (BrandContact). */
+  contact?: BrandContact;
   cta: string | null;
   handle: string;
   headFont: string | null;
@@ -59,8 +76,10 @@ export interface BrandCopy {
 const NOT_HANDLE = /[^a-z0-9_]/g;
 const WWW = /^www\./;
 const SENTENCE = /(?<=[.!?])\s+|\n+/;
-const MARKED = /^\s*(HEADLINE|TAGLINE|CTA)\s*:\s*(.+)$/gim;
-const MARKED_LINE = /^\s*(?:HEADLINE|TAGLINE|CTA|BODY|BIO)\s*:/i;
+const MARKED =
+  /^\s*(HEADLINE|TAGLINE|CTA|NAME|TITLE|COMPANY|EMAIL|PHONE|ADDRESS)\s*:\s*(.+)$/gim;
+const MARKED_LINE =
+  /^\s*(?:HEADLINE|TAGLINE|CTA|BODY|BIO|NAME|TITLE|COMPANY|EMAIL|PHONE|ADDRESS)\s*:/i;
 const PHOTO = /\.(?:jpe?g|png|webp|avif)(?:$|[?#])/i;
 const ON_DARK = /on[ -]?dark|white|reverse|knock/i;
 const HEAD_ROLE = /title|headline|heading|display/i;
@@ -168,10 +187,18 @@ export const brandCopyOf = (kit: BrandKit): BrandCopy => {
   const handle = kit.name.toLowerCase().replace(NOT_HANDLE, "") || "yourbrand";
   return {
     bodyFont: faceFor(kit, BODY_ROLE),
-    colours: doc.palette.map(({ name, value }) => ({
+    colors: doc.palette.map(({ name, value }) => ({
       name: name?.trim() || value,
       value: value.toLowerCase(),
     })),
+    contact: {
+      address: marks.ADDRESS ?? null,
+      company: marks.COMPANY ?? null,
+      email: marks.EMAIL ?? null,
+      name: marks.NAME ?? null,
+      phone: marks.PHONE ?? null,
+      title: marks.TITLE ?? null,
+    },
     cta: marks.CTA ?? scannedCta(kit),
     handle,
     headFont: faceFor(kit, HEAD_ROLE),

@@ -16,7 +16,7 @@ import type { getSql } from "./db.js";
 import { type McpTool, ToolError } from "./mcp.js";
 
 /**
- * Brand kits through the site connector: read a brand (colours, type, logos,
+ * Brand kits through the site connector: read a brand (colors, type, logos,
  * voice, look, library and references), and add or remove references.
  *
  * References are how notes reach a brand: Claude reads Dallas's Almanac notes
@@ -112,7 +112,7 @@ export const designMdOf = (kit: BrandKitDto): string =>
 
 const getDesignMd: McpTool<Ctx> = {
   description:
-    "One brand as a DESIGN.md file (the open google-labs-code/design.md format): colour and type tokens in YAML front matter, then the voice, colours, type, logo rules, on- and off-brand imagery, do's and don'ts, and references in Markdown. Write it into a project or notes as-is.",
+    "One brand as a DESIGN.md file (the open google-labs-code/design.md format): color and type tokens in YAML front matter, then the voice, colors, type, logo rules, on- and off-brand imagery, do's and don'ts, and references in Markdown. Write it into a project or notes as-is.",
   inputSchema: {
     properties: {
       kit: { description: "Brand kit name or id", type: "string" },
@@ -133,12 +133,12 @@ const getDesignMd: McpTool<Ctx> = {
 
 const setBrandPalette: McpTool<Ctx> = {
   description:
-    'Replace a brand kit\'s colour palette, in order: each colour a six-digit hex, with an optional name and role ("primary", "text", "surface"…). Saved as a new version of the kit, so the old palette stays in its history. For a sub-brand it sets the sub-brand\'s own palette.',
+    'Replace a brand kit\'s color palette, in order: each color a six-digit hex, with an optional name and role ("primary", "text", "surface"…). Saved as a new version of the kit, so the old palette stays in its history. For a sub-brand it sets the sub-brand\'s own palette.',
   inputSchema: {
     properties: {
       kit: { description: "Brand kit name or id", type: "string" },
       palette: {
-        description: `The new palette, at most ${MAX_PALETTE} colours`,
+        description: `The new palette, at most ${MAX_PALETTE} colors`,
         items: {
           properties: {
             name: { type: "string" },
@@ -158,11 +158,11 @@ const setBrandPalette: McpTool<Ctx> = {
   run: async (args, { sql }) => {
     const found = await findKit(sql, args.kit);
     const asked = Array.isArray(args.palette) ? args.palette.length : 0;
-    // The kit's own sanitiser decides what a colour is, so this tool can't
+    // The kit's own sanitiser decides what a color is, so this tool can't
     // store anything the admin wouldn't.
     const { palette } = sanitizeKitDoc({ palette: args.palette });
     if (palette.length === 0) {
-      throw new ToolError("No usable colours: give each one as #rrggbb.");
+      throw new ToolError("No usable colors: give each one as #rrggbb.");
     }
     const version = await writeKitVersion(sql, found.id, {
       ...found.doc,

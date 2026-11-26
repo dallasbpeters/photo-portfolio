@@ -71,7 +71,7 @@ export function ProposalPage() {
       <header className="page__body proposal-page__masthead">
         <Link className="proposal-page__wordmark" to="/">
           {/*
-            The mark inline, in the text colour: the favicon file carries its
+            The mark inline, in the text color: the favicon file carries its
             own fills (the brand blue, a dark-mode rule), which is right for a
             browser tab and wrong on the site's dark masthead, where it has
             to read in the foreground like the wordmark beside it.

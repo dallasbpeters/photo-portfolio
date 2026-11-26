@@ -4,11 +4,11 @@ import { pickerSeed } from "./ColorWell";
 import { isTransparent, NO_FILL } from "./drawing/drawing";
 
 /**
- * Why a fill colour could be picked and never appear.
+ * Why a fill color could be picked and never appear.
  *
  * NO_FILL is "#00000000" — a *sentinel* meaning "do not paint", not an alpha
  * anyone chose. Handing it to the picker started the alpha at zero, so every
- * colour picked came back as "#rrggbb00", which isTransparent() reads as no
+ * color picked came back as "#rrggbb00", which isTransparent() reads as no
  * paint. Pinned here because the failure is completely silent.
  */
 
@@ -30,12 +30,12 @@ describe("pickerSeed", () => {
     expect(pickerSeed("#ff000000")).toBe("#ffffff");
   });
 
-  it("leaves an existing colour exactly as it is", () => {
+  it("leaves an existing color exactly as it is", () => {
     expect(pickerSeed("#b8442a")).toBe("#b8442a");
     expect(pickerSeed("#b8442a80")).toBe("#b8442a80");
   });
 
-  it("is what makes a picked colour paint at all", () => {
+  it("is what makes a picked color paint at all", () => {
     expect(isTransparent(pickFrom(NO_FILL, 30))).toBe(true);
     const painted = pickFrom(pickerSeed(NO_FILL), 30);
     expect(isTransparent(painted)).toBe(false);
@@ -43,7 +43,7 @@ describe("pickerSeed", () => {
   });
 });
 
-describe("picked colours", () => {
+describe("picked colors", () => {
   it("carry alpha whenever it would otherwise be lost", () => {
     expect(pickFrom("#b8442a80", 30).slice(7)).toBe("80");
   });

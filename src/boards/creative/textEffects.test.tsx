@@ -6,7 +6,7 @@ import { textHtml } from "./exportHtml5";
 import { renderCreative } from "./exportPng";
 
 describe("text outline and box", () => {
-  it("stores an outline only with a colour and a width, and a box only with a colour", () => {
+  it("stores an outline only with a color and a width, and a box only with a color", () => {
     expect(
       normalizeTextStyle({ outline: "#FF0000", outlineWidth: 0.05 })
     ).toMatchObject({

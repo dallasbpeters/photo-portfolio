@@ -1,5 +1,5 @@
 /*
- * A palette's colours, as swatches rather than a field of hex codes.
+ * A palette's colors, as swatches rather than a field of hex codes.
  *
  * The text field stays below them and edits the very same stored string: a
  * palette is often pasted in from somewhere else, and a swatch grid with no way
@@ -73,7 +73,7 @@
 }
 
 /*
- * The same colours as text. Tabular figures so a column of hex codes lines up,
+ * The same colors as text. Tabular figures so a column of hex codes lines up,
  * which is the only reason this is not the body face.
  */
 .palette-swatches__field {

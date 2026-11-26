@@ -2,7 +2,7 @@ import "./PaletteSwatches.css";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Add01Icon from "@hugeicons-pro/core-stroke-standard/Add01Icon";
 import Cancel01Icon from "@hugeicons-pro/core-stroke-standard/Cancel01Icon";
-import { HEX_COLOUR } from "../../../config/nodes/palette.js";
+import { HEX_COLOR } from "../../../config/nodes/palette.js";
 import { ColorWell } from "../ColorWell";
 
 /**
@@ -16,10 +16,10 @@ import { ColorWell } from "../ColorWell";
  */
 
 /** A new swatch starts mid-grey: visibly there, and obviously not chosen yet. */
-const NEW_COLOUR = "#808080";
+const NEW_COLOR = "#808080";
 
 /** More than a palette. Past this it is a gradient, and no model honours it. */
-const MAX_COLOURS = 8;
+const MAX_COLORS = 8;
 
 interface PaletteSwatchesProps {
   onChange: (colors: string) => void;
@@ -28,7 +28,7 @@ interface PaletteSwatchesProps {
 }
 
 export function PaletteSwatches({ onChange, value }: PaletteSwatchesProps) {
-  const colors = value.match(HEX_COLOUR) ?? [];
+  const colors = value.match(HEX_COLOR) ?? [];
 
   const write = (next: string[]) => onChange(next.join(", "));
 
@@ -64,11 +64,11 @@ export function PaletteSwatches({ onChange, value }: PaletteSwatchesProps) {
           </div>
         ))}
 
-        {colors.length < MAX_COLOURS ? (
+        {colors.length < MAX_COLORS ? (
           <button
             aria-label="Add a color"
             className="palette-swatches__add"
-            onClick={() => write([...colors, NEW_COLOUR])}
+            onClick={() => write([...colors, NEW_COLOR])}
             onPointerDown={(e) => e.stopPropagation()}
             type="button"
           >

@@ -63,7 +63,7 @@ export const MERGE_SCHEMA = {
     },
     comparison: {
       description:
-        "Side by side, 6-10 rows: positioning, audience, voice, naming, logo, colour, type, imagery, and anything else that matters for this pair.",
+        "Side by side, 6-10 rows: positioning, audience, voice, naming, logo, color, type, imagery, and anything else that matters for this pair.",
       items: {
         additionalProperties: false,
         properties: {
@@ -89,7 +89,7 @@ export const MERGE_SCHEMA = {
           changes: { ...LIST, description: "What changes, 2-5 short items." },
           how: {
             description:
-              "How the merged brand would work: name, mark, colour, type, voice and how the two sit together. One paragraph.",
+              "How the merged brand would work: name, mark, color, type, voice and how the two sit together. One paragraph.",
             type: "string",
           },
           keeps: {

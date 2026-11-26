@@ -2,7 +2,7 @@ import type { BrandCopy } from "./layouts/brandCopy";
 
 /**
  * The Studio: small generators for backgrounds, patterns, shapes and
- * colour, each a pure function of its settings and the brand's palette.
+ * color, each a pure function of its settings and the brand's palette.
  *
  * An image tool is a schema of settings plus `render`, which returns an SVG
  * string for the size asked. The panel draws the controls from the schema,
@@ -28,7 +28,7 @@ export type StudioParam = (
     }
   | {
       /**
-       * With it, the setting may be empty ("Auto"): this is the colour then
+       * With it, the setting may be empty ("Auto"): this is the color then
        * drawn, shown in the well, with a button to go back to it.
        */
       auto?: (values: StudioValues, palette: string[]) => string;
@@ -52,8 +52,8 @@ export type StudioParam = (
       type: "text";
     }
   /**
-   * A colour for each letter of a text setting (`of`): a comma list in step
-   * with the text, empty where a letter keeps the tool's own colours.
+   * A color for each letter of a text setting (`of`): a comma list in step
+   * with the text, empty where a letter keeps the tool's own colors.
    */
   | { key: string; label: string; of: string; type: "letters" }
   | { key: string; label: string; type: "image" }
@@ -70,17 +70,17 @@ export type StudioParam = (
       type: "font";
     }
   /**
-   * The colours a tool draws with, picked one by one. Stored comma-joined;
+   * The colors a tool draws with, picked one by one. Stored comma-joined;
    * empty means the brand's first `count`. Replaces the palette the tool sees.
    */
   | { count: number; key: string; label: string; max: number; type: "colors" }
   /**
-   * Recolouring: the picture's main colours (the tool's `sources`), each with
-   * a colour to swap it for. Stored comma-joined by position; empty keeps it.
+   * Recoloring: the picture's main colors (the tool's `sources`), each with
+   * a color to swap it for. Stored comma-joined by position; empty keeps it.
    */
   | { key: string; label: string; type: "remap" }
   /**
-   * Tiles coloured one by one on the preview (paintedTiles.ts). Drawn by the
+   * Tiles colored one by one on the preview (paintedTiles.ts). Drawn by the
    * tool view, under the preview, since painting happens on the picture.
    */
   | { key: string; label: string; type: "tiles" }
@@ -131,6 +131,30 @@ export interface StudioRecipe {
   values: StudioValues;
 }
 
+const COLOUR = /colour/gi;
+/** A short token (a setting's name, an option's id), not a sentence. */
+const TOKEN = /^[\w-]{1,40}$/;
+const toColor = (s: string) =>
+  s.replace(COLOUR, (w) => {
+    if (w === w.toUpperCase()) {
+      return "COLOR";
+    }
+    return w[0] === "C" ? "Color" : "color";
+  });
+
+/**
+ * Settings saved before "colour" was spelled "color" everywhere (on a placed
+ * picture, in this browser, in a preset): their names and option ids read
+ * under the new spelling, so nothing saved loses its colors.
+ */
+export const withColorKeys = (values: StudioValues): StudioValues =>
+  Object.fromEntries(
+    Object.entries(values).map(([key, value]) => [
+      toColor(key),
+      typeof value === "string" && TOKEN.test(value) ? toColor(value) : value,
+    ])
+  );
+
 /** The recipe on a layer, if it came from the Studio. */
 export const recipeOf = (config: unknown): StudioRecipe | null => {
   const studio = (config as { studio?: unknown } | null)?.studio as
@@ -144,7 +168,7 @@ export const recipeOf = (config: unknown): StudioRecipe | null => {
         image: typeof studio.image === "string" ? studio.image : null,
         size: studio.size,
         tool: studio.tool,
-        values: studio.values,
+        values: withColorKeys(studio.values),
       }
     : null;
 };
@@ -155,7 +179,7 @@ export interface RenderContext {
   height: number;
   /** For tools that read a picture (Mosaic): the image, already decoded. */
   image: HTMLImageElement | ImageBitmap | null;
-  /** The active brand's colours, or a neutral default set. */
+  /** The active brand's colors, or a neutral default set. */
   palette: string[];
   width: number;
 }
@@ -191,7 +215,7 @@ export interface ImageTool {
   render: (values: StudioValues, ctx: RenderContext) => string;
   /** Folding sections the settings are grouped in (StudioParam.section). */
   sections?: StudioSection[];
-  /** The colours a "remap" setting lists, for these settings. */
+  /** The colors a "remap" setting lists, for these settings. */
   sources?: (values: StudioValues, ctx: RenderContext) => string[];
   /**
    * Added to a frame or the board as the SVG itself, so it stays vector and

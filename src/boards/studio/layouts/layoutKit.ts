@@ -1,12 +1,12 @@
 import type { Font } from "opentype.js";
-import { hex, rgb } from "../generators/recolour";
+import { hex, rgb } from "../generators/recolor";
 import type { RenderContext, StudioParam, StudioValues } from "../types";
 import { faceOf, note, quietly, raw } from "./tape";
 
 /**
  * What the layout tools (social posts, brand sheets) are built from: type set
  * as vector outlines in a box, a picture cropped into a box, plain blocks, and
- * the brand's colours sorted into the jobs a layout has for them.
+ * the brand's colors sorted into the jobs a layout has for them.
  *
  * Everything is measured from the canvas, so one layout serves every size the
  * Studio offers: a square post, a story, a banner.
@@ -14,7 +14,7 @@ import { faceOf, note, quietly, raw } from "./tape";
 
 export interface Roles {
   accent: string;
-  /** A colour picked for one part, over the role it would take. */
+  /** A color picked for one part, over the role it would take. */
   button?: string;
   buttonInk?: string;
   decor?: string;
@@ -27,8 +27,8 @@ export interface Roles {
   text?: string;
 }
 
-const luminance = (colour: string): number => {
-  const [r, g, b] = rgb(colour).map((n) => {
+const luminance = (color: string): number => {
+  const [r, g, b] = rgb(color).map((n) => {
     const c = n / 255;
     return c <= 0.040_45 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   });
@@ -40,8 +40,8 @@ export const contrast = (a: string, b: string): number => {
   return ((hi ?? 0) + 0.05) / ((lo ?? 0) + 0.05);
 };
 
-const saturation = (colour: string): number => {
-  const c = rgb(colour);
+const saturation = (color: string): number => {
+  const c = rgb(color);
   return (Math.max(...c) - Math.min(...c)) / 255;
 };
 
@@ -51,8 +51,8 @@ const mixed = (a: string, b: string, t: number): string => {
   return hex(r1 + (r2 - r1) * t, g1 + (g2 - g1) * t, b1 + (b2 - b1) * t);
 };
 
-/** A colour `rgb` can read: #rgb, #rrggbb or #rrggbbaa. */
-const HEX_COLOUR = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+/** A color `rgb` can read: #rgb, #rrggbb or #rrggbbaa. */
+const HEX_COLOR = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const PAPER = "#f6f4ef";
 const INK = "#0e1014";
 /** Below this an accent is too faint against its ground to carry anything. */
@@ -71,81 +71,81 @@ const withMuted = (r: Omit<Roles, "muted">): Roles => ({
 /**
  * The palette sorted into ground, text and accent for a theme.
  *
- * A brand's first three colours, taken in order, so often put coral type on
- * a blue ground that "auto" has to mean reading the colours, not counting
+ * A brand's first three colors, taken in order, so often put coral type on
+ * a blue ground that "auto" has to mean reading the colors, not counting
  * them: the ground is chosen, the text is whatever reads hardest against it,
- * and the accent is the most colourful one that still shows.
+ * and the accent is the most colorful one that still shows.
  */
 export const rolesFor = (palette: string[], theme: string): Roles => {
-  const colours = palette.filter((c) => HEX_COLOUR.test(c));
-  if (theme === "picked" && colours.length >= 2) {
-    const [ground = PAPER, ink = INK, accent = ink] = colours;
+  const colors = palette.filter((c) => HEX_COLOR.test(c));
+  if (theme === "picked" && colors.length >= 2) {
+    const [ground = PAPER, ink = INK, accent = ink] = colors;
     return withMuted({ accent, ground, ink });
   }
-  const byLight = [...colours].sort((a, b) => luminance(b) - luminance(a));
+  const byLight = [...colors].sort((a, b) => luminance(b) - luminance(a));
   const [lightest] = byLight;
   const darkest = byLight.at(-1);
   const light = lightest && luminance(lightest) > 0.7 ? lightest : PAPER;
   const dark = darkest && luminance(darkest) < 0.06 ? darkest : INK;
   if (theme === "dark") {
     return withMuted({
-      accent: accentOn(dark, colours, light),
+      accent: accentOn(dark, colors, light),
       ground: dark,
       ink: light,
     });
   }
   if (theme === "brand") {
     const ground =
-      [...colours].sort((a, b) => saturation(b) - saturation(a))[0] ?? dark;
+      [...colors].sort((a, b) => saturation(b) - saturation(a))[0] ?? dark;
     const ink =
       contrast(light, ground) >= contrast(dark, ground) ? light : dark;
-    const rest = colours.filter((c) => c !== ground);
+    const rest = colors.filter((c) => c !== ground);
     return withMuted({ accent: accentOn(ground, rest, ink), ground, ink });
   }
   return withMuted({
-    accent: accentOn(light, colours, dark),
+    accent: accentOn(light, colors, dark),
     ground: light,
     ink: dark,
   });
 };
 
-/** The roles for a layout's settings: its theme, or the three colours picked. */
-/** The theme's roles, before any part's own colour is put over them. */
+/** The roles for a layout's settings: its theme, or the three colors picked. */
+/** The theme's roles, before any part's own color is put over them. */
 const themeRoles = (palette: string[], v: StudioValues): Roles =>
   v.theme === "picked"
     ? rolesFor(
         [
-          String(v.groundColour || PAPER),
-          String(v.inkColour || INK),
-          String(v.accentColour || INK),
+          String(v.groundColor || PAPER),
+          String(v.inkColor || INK),
+          String(v.accentColor || INK),
         ],
         "picked"
       )
     : rolesFor(palette, String(v.theme || "light"));
 
-/** Each part's own colour setting, and the role it starts from. */
-export const PART_COLOURS = [
-  { key: "bgColour", label: "Background", role: "ground" },
-  { key: "headColour", label: "Headline", role: "head" },
-  { key: "kickerColour", label: "Small line", role: "kicker" },
-  { key: "bodyColour", label: "Body text", role: "text" },
-  { key: "buttonColour", label: "Button", role: "button" },
-  { key: "buttonInkColour", label: "Button text", role: "buttonInk" },
-  { key: "decorColour", label: "Decoration", role: "decor" },
+/** Each part's own color setting, and the role it starts from. */
+export const PART_COLORS = [
+  { key: "bgColor", label: "Background", role: "ground" },
+  { key: "headColor", label: "Headline", role: "head" },
+  { key: "kickerColor", label: "Small line", role: "kicker" },
+  { key: "bodyColor", label: "Body text", role: "text" },
+  { key: "buttonColor", label: "Button", role: "button" },
+  { key: "buttonInkColor", label: "Button text", role: "buttonInk" },
+  { key: "decorColor", label: "Decoration", role: "decor" },
 ] as const;
 
 const HEX = /^#[\da-f]{6}(?:[\da-f]{2})?$/i;
 
-/** The roles for a layout: its theme, with any part's own colour put over. */
+/** The roles for a layout: its theme, with any part's own color put over. */
 export const rolesOf = (palette: string[], v: StudioValues): Roles => {
   const roles = themeRoles(palette, v);
   const own = (key: string) => {
     const value = v[key];
     return typeof value === "string" && HEX.test(value) ? value : undefined;
   };
-  const ground = own("bgColour") ?? roles.ground;
+  const ground = own("bgColor") ?? roles.ground;
   const parts: Partial<Roles> = {};
-  for (const { key, role } of PART_COLOURS) {
+  for (const { key, role } of PART_COLORS) {
     const value = own(key);
     if (value && role !== "ground") {
       parts[role] = value;
@@ -160,8 +160,8 @@ export const rolesOf = (palette: string[], v: StudioValues): Roles => {
   };
 };
 
-/** What a part is drawn in when it has no colour of its own (shown in its well). */
-const autoColour = (role: string) => (v: StudioValues, palette: string[]) => {
+/** What a part is drawn in when it has no color of its own (shown in its well). */
+const autoColor = (role: string) => (v: StudioValues, palette: string[]) => {
   const r = themeRoles(palette, v);
   const auto: Record<string, string> = {
     button: r.accent,
@@ -178,26 +178,26 @@ const autoColour = (role: string) => (v: StudioValues, palette: string[]) => {
 const picked = (v: StudioValues) => v.theme === "picked";
 
 /**
- * The colour settings every layout shares. Three plain pickers rather than a
+ * The color settings every layout shares. Three plain pickers rather than a
  * "colors" list: a list replaces the palette the tool is handed, and the brand
  * sheets need the whole palette to show it.
  */
-export const colourParams: StudioParam[] = [
+export const colorParams: StudioParam[] = [
   {
     default: "light",
     key: "theme",
-    label: "Colours",
+    label: "Colors",
     options: [
       { label: "Light ground", value: "light" },
       { label: "Dark ground", value: "dark" },
-      { label: "Brand colour ground", value: "brand" },
+      { label: "Brand color ground", value: "brand" },
     ],
     type: "select",
   },
-  // Then any part in a colour of its own; Auto puts it back on the theme's.
-  ...PART_COLOURS.map(
+  // Then any part in a color of its own; Auto puts it back on the theme's.
+  ...PART_COLORS.map(
     ({ key, label, role }): StudioParam => ({
-      auto: autoColour(role),
+      auto: autoColor(role),
       default: "",
       key,
       label,
@@ -206,21 +206,21 @@ export const colourParams: StudioParam[] = [
   ),
   {
     default: PAPER,
-    key: "groundColour",
+    key: "groundColor",
     label: "Ground",
     type: "color",
     when: picked,
   },
   {
     default: INK,
-    key: "inkColour",
+    key: "inkColor",
     label: "Text",
     type: "color",
     when: picked,
   },
   {
     default: "#c2410c",
-    key: "accentColour",
+    key: "accentColor",
     label: "Accent",
     type: "color",
     when: picked,
@@ -542,11 +542,11 @@ const drawPhoto = (
 /** A dark wash up from the bottom of a box, so white type reads on a photo. */
 export const scrim = (
   box: { h: number; w: number; x: number; y: number },
-  colour: string
+  color: string
 ): string => {
   const id = idOf("scrim", box);
   return raw(
-    `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${colour}" stop-opacity="0"/><stop offset="1" stop-color="${colour}" stop-opacity="0.82"/></linearGradient></defs>${quietly(() => rect(box.x, box.y, box.w, box.h, `url(#${id})`))}`
+    `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity="0"/><stop offset="1" stop-color="${color}" stop-opacity="0.82"/></linearGradient></defs>${quietly(() => rect(box.x, box.y, box.w, box.h, `url(#${id})`))}`
   );
 };
 

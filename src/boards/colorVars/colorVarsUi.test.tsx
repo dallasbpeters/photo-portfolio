@@ -7,7 +7,7 @@ import { ColorVarsProvider } from "./ColorVarsContext";
 import type { ColorVar } from "./colorVars";
 import { useColorVars } from "./useColorVars";
 
-/** A colour picker on a board with variables, and changing one of them. */
+/** A color picker on a board with variables, and changing one of them. */
 const vars: ColorVar[] = [
   { id: "lime", name: "Lime", value: "#c5cf3a" },
   { id: "navy", name: "Navy", value: "#1e3dff" },
@@ -23,7 +23,7 @@ function Grab() {
   return null;
 }
 
-it("uses a variable from the picker and changes its colour everywhere", async () => {
+it("uses a variable from the picker and changes its color everywhere", async () => {
   const change = vi.fn();
   const save = vi.fn();
   const picked = vi.fn();
@@ -60,7 +60,7 @@ it("uses a variable from the picker and changes its colour everywhere", async ()
     vars[1],
   ]);
 
-  // Two variables can't become the same colour.
+  // Two variables can't become the same color.
   change.mockClear();
   await act(async () => api?.setValue("lime", "#1E3DFF"));
   expect(change).not.toHaveBeenCalled();

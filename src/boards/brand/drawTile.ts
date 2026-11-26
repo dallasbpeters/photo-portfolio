@@ -210,7 +210,7 @@ const drawEmboss: Draw = (ctx, mark) => {
 
 const drawAppIcon: Draw = (ctx, mark, tile) => {
   /*
-   * A neutral surround, because an icon is a shape before it is a colour.
+   * A neutral surround, because an icon is a shape before it is a color.
    *
    * The ground came from the kit's accent and so did the icon, so the two
    * matched exactly and the rounded square vanished: the tile was a field of
@@ -236,9 +236,9 @@ const drawAppIcon: Draw = (ctx, mark, tile) => {
   /*
    * The mark as it is, not knocked down to one ink.
    *
-   * An app icon is the one place the artwork is met in full colour at a size
+   * An app icon is the one place the artwork is met in full color at a size
    * nobody can enlarge, so flattening it here would answer the question the
-   * tile exists to ask. `inked` stands down on its own for multi-coloured
+   * tile exists to ask. `inked` stands down on its own for multi-colored
    * artwork now; the ink is still honoured for a mark that really is one.
    */
   ctx.drawImage(
@@ -368,7 +368,7 @@ const drawTemplate: Draw = (ctx, mark, tile, context) => {
  * The mark, as it is, on whatever ground the tile asked for.
  *
  * Serves the tiles whose whole test is the ground or a filter — greyscale,
- * squint, on black, on a palette colour — and stands in for any kind the
+ * squint, on black, on a palette color — and stands in for any kind the
  * table does not know. A tile added to the plan and forgotten here draws
  * something honest rather than a blank square or an exception that takes the
  * rest of the sheet with it.

@@ -4,7 +4,7 @@ import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import "./ConceptToastPreview.css";
 
 /**
- * A toast: its message, an optional action ("Undo") in the action colour,
+ * A toast: its message, an optional action ("Undo") in the action color,
  * and a close button unless it is turned off.
  */
 export function ConceptToastPreview({

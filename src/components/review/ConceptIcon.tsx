@@ -42,8 +42,8 @@ export function ConceptIcon({
     mappedIcon ??
     (libraryName ? library?.icons[libraryName] : undefined);
   return Icon ? (
-    // Drawn in currentColor and coloured by CSS, so a hover rule can change
-    // it; the library otherwise writes the colour into every stroke.
+    // Drawn in currentColor and colored by CSS, so a hover rule can change
+    // it; the library otherwise writes the color into every stroke.
     <HugeiconsIcon
       aria-hidden
       color="currentColor"

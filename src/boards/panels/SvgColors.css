@@ -1,5 +1,5 @@
-/* The colours of an SVG, in the panel that hangs off the item's tool bar. */
-.svg-colours {
+/* The colors of an SVG, in the panel that hangs off the item's tool bar. */
+.svg-colors {
   display: grid;
   gap: calc(var(--spacing) * 2);
   min-width: 15rem;
@@ -7,14 +7,14 @@
   color: var(--color-board-ink);
 }
 
-.svg-colours__list {
+.svg-colors__list {
   display: grid;
   gap: calc(var(--spacing) * 1.5);
   max-height: 18rem;
   overflow-y: auto;
 }
 
-.svg-colours__row {
+.svg-colors__row {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: calc(var(--spacing) * 2);
@@ -22,29 +22,29 @@
   font-size: 0.75rem;
 }
 
-.svg-colours__hex {
+.svg-colors__hex {
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.03em;
 }
 
-.svg-colours__count {
+.svg-colors__count {
   color: color-mix(in oklch, var(--color-board-ink) 55%, transparent);
 }
 
-.svg-colours__actions {
+.svg-colors__actions {
   display: flex;
   gap: var(--spacing);
   justify-content: flex-end;
 }
 
-.svg-colours__note {
+.svg-colors__note {
   max-width: 16rem;
   padding: calc(var(--spacing) * 3);
   font-size: 0.75rem;
   color: var(--color-board-ink);
 }
 
-.svg-colours__hint {
+.svg-colors__hint {
   max-width: 16rem;
   font-size: 0.6875rem;
   color: color-mix(in oklch, var(--color-board-ink) 60%, transparent);

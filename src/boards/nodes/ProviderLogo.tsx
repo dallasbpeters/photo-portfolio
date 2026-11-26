@@ -16,8 +16,8 @@ import "./ProviderLogo.css";
  * fal publishes these as white tiles with the mark already inset (see
  * scripts/fetch-provider-logos.py), so the asset *is* the tile — this component
  * only clips the corners and holds the size. That is also why there is no
- * background colour here: painting one behind an opaque white square would only
- * show at the rounded corners, as four coloured slivers.
+ * background color here: painting one behind an opaque white square would only
+ * show at the rounded corners, as four colored slivers.
  *
  * Where fal publishes no mark — Recraft, and fal's own utility endpoints — the
  * tile falls back to a monogram on the board's own surface, which is a legible

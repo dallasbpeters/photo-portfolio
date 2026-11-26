@@ -87,7 +87,7 @@ const copy = (id: string, x: number, title?: string): BoardItem => ({
   z: 1,
 });
 
-it("lists each frame's exposed text and colours, with their current values", () => {
+it("lists each frame's exposed text and colors, with their current values", () => {
   const groups = visitorFields(
     [
       frame("f1", "Page 1", 0),
@@ -152,8 +152,8 @@ it("lists a text layer switched to Visitors can edit, by its kept name", () => {
   ]);
 });
 
-describe("the colours a visitor picks from", () => {
-  it("offers the board's named colours first, then the colours in use, each once", async () => {
+describe("the colors a visitor picks from", () => {
+  it("offers the board's named colors first, then the colors in use, each once", async () => {
     const { swatchesFor } = await import("./VisitorEditPanel");
     const out = swatchesFor(
       [{ name: "Navy", value: "#041045" }],

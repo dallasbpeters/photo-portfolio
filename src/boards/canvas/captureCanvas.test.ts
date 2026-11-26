@@ -40,7 +40,7 @@ const host = (): HTMLDivElement => {
 };
 
 /** A canvas with something actually painted on it. */
-const painted = (w = 40, h = 30, colour = "#b8442a"): HTMLCanvasElement => {
+const painted = (w = 40, h = 30, color = "#b8442a"): HTMLCanvasElement => {
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
@@ -48,7 +48,7 @@ const painted = (w = 40, h = 30, colour = "#b8442a"): HTMLCanvasElement => {
   if (!ctx) {
     throw new Error("no 2d context — the browser runner is not working");
   }
-  ctx.fillStyle = colour;
+  ctx.fillStyle = color;
   ctx.fillRect(0, 0, w, h);
   return canvas;
 };

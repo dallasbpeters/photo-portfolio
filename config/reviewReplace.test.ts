@@ -26,7 +26,7 @@ const review = (): ReviewDoc => ({
       note: rich("Overall, we recommend less on this page."),
       pins: [
         {
-          body: rich("We recommend a larger button. We recommend one colour."),
+          body: rich("We recommend a larger button. We recommend one color."),
           id: "p1",
           kind: "recommendation",
           title: "We recommend a bigger button",

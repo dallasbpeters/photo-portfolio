@@ -157,7 +157,7 @@ lazy-loaded.
 compiled defaults first, then loads the saved settings from
 `/api/site-settings` and writes `--background`, `--foreground`, `--accent`
 and the font stacks onto `:root`. An admin edits them in **Settings**: name,
-tagline, colours, fonts, the shader background, and the colour of each kind
+tagline, colors, fonts, the shader background, and the color of each kind
 of review note.
 
 The site is a PWA (service worker, manifest from `/api/manifest`). Crawlers
@@ -212,11 +212,11 @@ replace area, restyle, remove background, vectorize, describe.
 **Other parts:**
 
 - **Studio** (`studio/`): generators for backgrounds, patterns, shapes and
-  gradients in the active brand's colours.
+  gradients in the active brand's colors.
 - **Creative editor** (`creative/`): opens a frame as a design with text,
   shapes, layers and snapping; exports PNG, print PDF, HTML5 or video.
 - **Drawing and masks** (`drawing/`), **shader effects** (`shaders/`),
-  **colour variables** (`colorVars/`), **components** (`components/`),
+  **color variables** (`colorVars/`), **components** (`components/`),
   **brand proofs and logo boards** (`brand/`, `logo/`).
 - **Import and export** (`io/`): the vector-editor bridge, CMYK PDF, Google
   Drive, HyperFrames.
@@ -582,7 +582,7 @@ Also:
   - The canvas design context ("machined, quiet, unfashionable") is in
     `AGENTS.md` and `.impeccable.md`. Public sites are themed from the
     database instead.
-- **Theme values are data.** Colours are stored as hex in `site_settings`
+- **Theme values are data.** Colors are stored as hex in `site_settings`
   and written to CSS variables at runtime, because Tailwind cannot generate
   classes from a database row.
 - **Client data:** services in `src/services/*` call `/api` with the bearer

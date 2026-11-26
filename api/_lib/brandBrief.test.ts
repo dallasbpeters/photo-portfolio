@@ -183,7 +183,7 @@ describe("resolving which logo a Brand node stamps", () => {
         clearSpace: 0.5,
         label: "Primary",
         minWidth: 120,
-        rules: "never recoloured",
+        rules: "never recolored",
         url: "https://blob/primary.svg",
       },
       {
@@ -297,7 +297,7 @@ describe("brandLogoOf", () => {
   });
 
   it("is null for a brand with no logo chosen", () => {
-    // A brand wired in for its colours alone contributes words and no stamp.
+    // A brand wired in for its colors alone contributes words and no stamp.
     const brand = row({ config: { brandKitId: KIT }, id: "brand-1" });
     const gen = row({ id: "gen-1", node_type: "generate" });
     expect(

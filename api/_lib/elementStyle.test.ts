@@ -412,7 +412,7 @@ describe("a wired prompt joins the typed one rather than replacing it", () => {
    * these colors: …" — so when a wired prompt replaced the typed one, wiring a
    * brand into a Generate node left it unable to say what the picture was *of*,
    * and the field on the node was disabled to match. Nothing threw; the run
-   * simply billed for a picture of nothing in the right colours.
+   * simply billed for a picture of nothing in the right colors.
    */
   it("puts the typed text first, then each wired part", () => {
     const jobs = jobsFor(

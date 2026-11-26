@@ -14,7 +14,7 @@ import { Input } from "../ui/input";
 import "./BrandKitShadows.css";
 
 /**
- * The kit's shadows: one colour (an OKLCH triple, so each layer sets its
+ * The kit's shadows: one color (an OKLCH triple, so each layer sets its
  * own alpha) and the named shadows drawn in it. Exported as --shadow-color
  * and --shadow-<name> (config/kitShadows.ts); each is previewed on a card.
  */
@@ -82,15 +82,15 @@ export function BrandKitShadows({
   return (
     <div className="stack stack--snug">
       <p className="brand-kit__hint">
-        One shadow colour and the shadows drawn in it. Exported as
-        --shadow-color and --shadow-name; write each layer's colour as
-        oklch(var(--shadow-color) / alpha).
+        One shadow color and the shadows drawn in it. Exported as --shadow-color
+        and --shadow-name; write each layer's color as oklch(var(--shadow-color)
+        / alpha).
         {inherited
           ? " These come from the parent brand: edit to make them this brand's."
           : ""}
       </p>
       <label className="brand-kit-shadows__field" htmlFor={colorId}>
-        <span className="admin-caps">Shadow colour (OKLCH, no oklch( ))</span>
+        <span className="admin-caps">Shadow color (OKLCH, no oklch( ))</span>
         <Input
           id={colorId}
           onChange={(e) => set({ ...shown, color: e.target.value })}

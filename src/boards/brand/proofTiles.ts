@@ -56,13 +56,13 @@ export type TileKind =
   | "surface";
 
 export interface ProofTile {
-  /** The colour behind the mark, when the tile has an opinion about one. */
+  /** The color behind the mark, when the tile has an opinion about one. */
   background?: string;
   /** Blur radius in pixels, for the squint test. */
   blur?: number;
   /** What this tile is asking, in the words a finding would use. */
   caption: string;
-  /** The mark's own colour, where a tile draws it rather than the artwork. */
+  /** The mark's own color, where a tile draws it rather than the artwork. */
   ink?: string;
   kind: TileKind;
   label: string;
@@ -92,7 +92,7 @@ const SQUINT_BLUR = 6;
  *
  * Order is the order they are read in, and it is deliberate: the two tests a
  * mark must not fail come first — does it hold at the sizes it will actually
- * be met at, and does it survive with the colour taken away — before anything
+ * be met at, and does it survive with the color taken away — before anything
  * about this particular brand's palette.
  *
  * A kit with no palette still gets a full sheet, minus the palette tiles. The
@@ -115,7 +115,7 @@ export const proofTilesFor = (
     },
     {
       caption:
-        "Colour removed. A mark that needs its palette to read is a mark that fails in print, in a fax, and on a laser printer.",
+        "Color removed. A mark that needs its palette to read is a mark that fails in print, in a fax, and on a laser printer.",
       kind: "greyscale",
       label: "Greyscale",
     },
@@ -155,7 +155,7 @@ export const proofTilesFor = (
     {
       background: accent,
       caption:
-        "Cropped to a rounded square, on the brand's own colour. A mark drawn to its edges loses its corners here.",
+        "Cropped to a rounded square, on the brand's own color. A mark drawn to its edges loses its corners here.",
       ink: "#ffffff",
       kind: "appicon",
       label: "App icon",
@@ -192,7 +192,7 @@ export const proofTilesFor = (
     },
     {
       caption:
-        "On three photographs it did not choose — dark, light, and one with colour flying about. A mark that reads on all three is safe anywhere; one that vanishes needs a plate behind it, and this is where that is decided.",
+        "On three photographs it did not choose — dark, light, and one with color flying about. A mark that reads on all three is safe anywhere; one that vanishes needs a plate behind it, and this is where that is decided.",
       kind: "onphoto",
       label: "On photo",
     },
@@ -263,7 +263,7 @@ export const proofTilesFor = (
    * A square per palette entry filled most of the sheet with near-identical
    * pictures, and a sheet a client scrolls past is worth less than a shorter
    * one they read. Black and white already ask the contrast question; this
-   * asks it once more on the colour the brand actually leads with.
+   * asks it once more on the color the brand actually leads with.
    */
   const [lead] = doc.palette;
   if (lead) {

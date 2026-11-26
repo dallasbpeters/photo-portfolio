@@ -2,8 +2,8 @@ import { pick, rng } from "../rng";
 import type { ImageTool, RenderContext, StudioValues } from "../types";
 import { numOr } from "./cellField";
 import {
-  byColour,
-  colourParams,
+  byColor,
+  colorParams,
   groundOf,
   groundParams,
   isOneOf,
@@ -22,8 +22,8 @@ const BG = "#f4efe6";
 const ground = groundOf(BG);
 
 interface Cell {
-  /** Which colour, by index into the palette. */
-  colour: number;
+  /** Which color, by index into the palette. */
+  color: number;
   /** Which way it's turned: 0 to 3. */
   turn: number;
   x: number;
@@ -46,7 +46,7 @@ const cellsOf = (v: StudioValues, ctx: RenderContext) => {
   const rows = Math.ceil(ctx.height / size);
   const rand = rng(Number(v.seed) || 1);
   const chance = numOr(v.chance, 50) / 100;
-  const colours = Math.max(1, ctx.palette.length);
+  const colors = Math.max(1, ctx.palette.length);
   const cells: Cell[] = [];
   for (let row = 0; row < rows; row += 1) {
     for (let col = 0; col < cols; col += 1) {
@@ -55,7 +55,7 @@ const cellsOf = (v: StudioValues, ctx: RenderContext) => {
       const base = (row + col) % 2;
       const spin = Math.floor(rand() * 4);
       cells.push({
-        colour: Math.floor(rand() * colours),
+        color: Math.floor(rand() * colors),
         turn: chance > 0 ? (base + flip * (1 + spin)) % 4 : base,
         x: col * size,
         y: row * size,
@@ -65,7 +65,7 @@ const cellsOf = (v: StudioValues, ctx: RenderContext) => {
   return { cells, size };
 };
 
-/** Line motifs: one stroked path per colour. */
+/** Line motifs: one stroked path per color. */
 const LINES: Record<string, (c: Cell, s: number) => string> = {
   arcs: (c, s) =>
     c.turn % 2 === 0
@@ -86,7 +86,7 @@ const corner = (c: Cell, s: number, turn: number): [number, number] => {
   return [c.x + (k === 1 || k === 2 ? s : 0), c.y + (k >= 2 ? s : 0)];
 };
 
-/** Filled motifs: one filled path per colour. */
+/** Filled motifs: one filled path per color. */
 const FILLS: Record<string, (c: Cell, s: number) => string> = {
   dots: (c, s) => {
     const r = s * [0.12, 0.25, 0.4, 0.25][c.turn];
@@ -113,26 +113,24 @@ const FILLS: Record<string, (c: Cell, s: number) => string> = {
 const shapesOf = (v: StudioValues, ctx: RenderContext): Prim[] => {
   const mode = String(v.mode || "arcs");
   const { cells, size } = cellsOf(v, ctx);
-  const paths = byColour();
+  const paths = byColor();
   const line = LINES[mode];
   if (line) {
-    // Lines take the first colour: the path, not the cell, is the motif.
-    const colour = pick(ctx.palette, 0);
+    // Lines take the first color: the path, not the cell, is the motif.
+    const color = pick(ctx.palette, 0);
     for (const c of cells) {
-      paths.add(colour, line(c, size));
+      paths.add(color, line(c, size));
     }
     const sw = (size * numOr(v.weight, 12)) / 100;
     return paths
       .entries()
-      .map(({ colour: stroke, d }) => ({ d, stroke, sw, t: "path" }));
+      .map(({ color: stroke, d }) => ({ d, stroke, sw, t: "path" }));
   }
   const fill = FILLS[mode] ?? FILLS.triangles;
   for (const c of cells) {
-    paths.add(pick(ctx.palette, c.colour), fill(c, size));
+    paths.add(pick(ctx.palette, c.color), fill(c, size));
   }
-  return paths
-    .entries()
-    .map(({ colour, d }) => ({ d, fill: colour, t: "path" }));
+  return paths.entries().map(({ color, d }) => ({ d, fill: color, t: "path" }));
 };
 
 const isLine = isOneOf("mode", "arcs", ...Object.keys(LINES));
@@ -191,7 +189,7 @@ export const tilesTool: ImageTool = {
       type: "range",
       when: isLine,
     },
-    ...colourParams(3, "Colours"),
+    ...colorParams(3, "Colors"),
     ...groundParams(BG),
   ],
   render: (v, ctx) => primsDoc(shapesOf(v, ctx), ctx, ground(v)),

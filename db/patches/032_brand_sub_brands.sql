@@ -7,7 +7,7 @@
 --
 -- Inheritance is resolved in config/brandKit.ts (`resolveKitDoc`), part by part:
 -- a sub-brand that states a palette replaces its parent's wholesale rather than
--- having colours merged in, because a palette assembled from two brands is a
+-- having colors merged in, because a palette assembled from two brands is a
 -- palette nobody chose. Nothing about it lives in SQL — the document is JSONB
 -- and always read whole, so resolution belongs where both the panel and the
 -- endpoint can share one answer.

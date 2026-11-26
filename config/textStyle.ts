@@ -1,6 +1,6 @@
 import { parsePaletteToken } from "./paletteBinding.js";
 /**
- * How a board's words are set: family, weight, colour, alignment and the rest.
+ * How a board's words are set: family, weight, color, alignment and the rest.
  *
  * Lives in config/ beside canvas.ts and theme.ts because both sides need the
  * same answer and must not disagree. The browser turns a stored style into CSS;
@@ -58,7 +58,7 @@ export const TEXT_TRANSFORMS: TextTransform[] = [
  */
 export interface TextStyle {
   align: TextAlign | null;
-  /** A box behind the words: its colour (`#rrggbbaa` for see-through). */
+  /** A box behind the words: its color (`#rrggbbaa` for see-through). */
   background?: string | null;
   /** The box's padding around the words, in em. */
   backgroundPadding?: number | null;
@@ -82,7 +82,7 @@ export interface TextStyle {
   letterSpacing: number | null;
   /** Unitless multiple of the font size, as CSS line-height. */
   lineHeight: number | null;
-  /** An outline drawn around each letter, outside it: its colour. */
+  /** An outline drawn around each letter, outside it: its color. */
   outline?: string | null;
   /** The outline's thickness, in em, so it scales with the type. */
   outlineWidth?: number | null;
@@ -191,7 +191,7 @@ const hexOf = (value: unknown): string | null =>
 /**
  * The outline and the box behind text, only when set: each key is present
  * only with a value, as kerning is, so older styles read back unchanged. An
- * outline needs both a colour and a width; a box needs a colour.
+ * outline needs both a color and a width; a box needs a color.
  */
 const effectsOf = (o: Record<string, unknown>): Partial<TextStyle> => {
   const out: Partial<TextStyle> = {};
@@ -324,7 +324,7 @@ export interface TextCss {
  *     Size, line-height and weight were literals in BoardItemView; they are
  *     literals here.
  *   - a property whose value comes from somewhere else is *omitted entirely*
- *     rather than given a default. Colour comes from `text-board-ink`, which
+ *     rather than given a default. Color comes from `text-board-ink`, which
  *     inverts with the board's theme — writing `#000000` here would nail every
  *     unstyled board to black the moment the lights went out. Family comes from
  *     the surface's `--font-sans`, which an admin can change without a deploy.

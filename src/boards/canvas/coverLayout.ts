@@ -32,7 +32,7 @@ export interface CoverWords {
 }
 
 export interface CoverColors {
-  /** Subtitle, on Poster only — Horizon sets it in the type colour at 85%. */
+  /** Subtitle, on Poster only — Horizon sets it in the type color at 85%. */
   accent: string;
   band: string;
   ink: string;
@@ -60,7 +60,7 @@ export interface Band {
   height: number;
 }
 
-/** A filled rectangle under the byline, in the band colour. Poster only. */
+/** A filled rectangle under the byline, in the band color. Poster only. */
 export interface Plate {
   fill: string;
   height: number;
@@ -122,7 +122,7 @@ const fitted = (
  * the title runs the full width of the trim, nearly bleed to bleed, on a
  * band that stops at 482; the subtitle is centred under it and overlaps the
  * top of the artwork; the byline sits right-aligned on a plate in the band
- * colour at the lower right. Measured off the PSD rather than guessed, so
+ * color at the lower right. Measured off the PSD rather than guessed, so
  * the node's cover and the designer's line up.
  */
 const POSTER = {
@@ -205,8 +205,8 @@ export const coverLayout = (
       baseline: M.subtitleBaseline,
       face: TITLE_FACE,
       // Poster puts the subtitle in the accent on a solid band, which is where
-      // a warm colour reads. Horizon sets it over artwork, where the accent
-      // would fight whatever is behind it, so it stays in the type colour and
+      // a warm color reads. Horizon sets it over artwork, where the accent
+      // would fight whatever is behind it, so it stays in the type color and
       // steps back on opacity instead.
       fill: horizon ? colors.ink : colors.accent,
       opacity: horizon ? 0.85 : 1,

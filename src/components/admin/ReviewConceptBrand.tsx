@@ -53,7 +53,7 @@ export const conceptFontPatch = (
 };
 
 /**
- * A colour from the brand palette or the swatch. With `allowNone`, "None"
+ * A color from the brand palette or the swatch. With `allowNone`, "None"
  * clears it (stored as "transparent"): no fill, no border.
  */
 export function ConceptColorField({

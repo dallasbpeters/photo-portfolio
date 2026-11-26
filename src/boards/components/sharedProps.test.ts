@@ -8,8 +8,8 @@ import {
 } from "./model";
 
 /**
- * Layers alike share a property: tiles of a mark in the same colour are set
- * by one Colour, and a picture's tint can share the label's colour.
+ * Layers alike share a property: tiles of a mark in the same color are set
+ * by one Color, and a picture's tint can share the label's color.
  */
 const layer = (lid: string, over: Partial<ComponentLayer>): ComponentLayer =>
   ({
@@ -51,7 +51,7 @@ const component = {
   width: 100,
 } as unknown as BrandComponent;
 
-it("finds the layers with the same colour, case aside", () => {
+it("finds the layers with the same color, case aside", () => {
   expect(alikeOf(component, "t1", "fill")).toEqual([
     { field: "fill", lid: "t2" },
   ]);
@@ -66,7 +66,7 @@ it("sets every layer a property is shared with", () => {
         id: "fill",
         lid: "t1",
         more: [{ field: "fill" as const, lid: "t2" }],
-        name: "Mark colour",
+        name: "Mark color",
         type: "color" as const,
       },
       {
@@ -74,7 +74,7 @@ it("sets every layer a property is shared with", () => {
         id: "ink",
         lid: "label",
         more: [{ field: "tint" as const, lid: "mark" }],
-        name: "Colour",
+        name: "Color",
         type: "color" as const,
       },
     ],

@@ -17,7 +17,7 @@ export interface IconProps
   variant?: IconVariant;
 }
 
-/** Icon frame from the brand kit: 4px padding, ink colour, no chrome. */
+/** Icon frame from the brand kit: 4px padding, ink color, no chrome. */
 export function Icon({
   children,
   className,

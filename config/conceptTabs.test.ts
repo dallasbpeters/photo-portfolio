@@ -4,7 +4,7 @@ import { cleanTabLook } from "./conceptTabs.js";
 import { cleanConcept } from "./reviewConcept.js";
 
 describe("tab look", () => {
-  it("keeps colours and clamps sizes", () => {
+  it("keeps colors and clamps sizes", () => {
     expect(
       cleanTabLook({
         activeColor: "#111111",

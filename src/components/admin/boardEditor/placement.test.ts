@@ -129,7 +129,7 @@ describe("dropComposites", () => {
 
   it("clears a halftone's render, for the same reason as a composite", () => {
     // A halftone is a picture of its settings and its wired image. Left behind,
-    // a stale render exports yesterday's colours while the node shows today's.
+    // a stale render exports yesterday's colors while the node shows today's.
     const node = item({
       config: { dots: "#27444D", renderUrl: "https://example.test/h.png" },
       id: "h",

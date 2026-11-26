@@ -38,7 +38,7 @@ picker for it, and **Refresh collections** after making a new one.
 
 - A dallaspeters.com tab must be open and signed in (any page). The site
   copies the picture into its own store, so it survives the original being
-  removed, and describes it for search by colour and mood.
+  removed, and describes it for search by color and mood.
 - The toolbar icon shows ✓ when it's saved and ! when it isn't.
 - After updating the extension (1.4.0 adds this), reload it in
   `chrome://extensions` and reload your dallaspeters.com tabs once.

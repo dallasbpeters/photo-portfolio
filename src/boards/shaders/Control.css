@@ -1,7 +1,7 @@
 /*
  * One shader parameter, in whichever shape its metadata asks for.
  *
- * Seven controls — range, colour, select, checkbox, position, origin, gradient
+ * Seven controls — range, color, select, checkbox, position, origin, gradient
  * — and they were seven copies of the same four declarations. They are one
  * block here: a label, a field, and two layouts. That is the whole reason to
  * group them, and the reason a new control type should not need a new
@@ -91,10 +91,10 @@
 }
 
 /*
- * A colour well.
+ * A color well.
  *
  * Transparent ground on purpose: the swatch is the value, and a background
- * behind it would sit inside the border and read as part of the colour.
+ * behind it would sit inside the border and read as part of the color.
  */
 .control__swatch {
   width: calc(var(--spacing) * 10);
@@ -111,7 +111,7 @@
   width: calc(var(--spacing) * 8);
 }
 
-/* Two fields side by side — x and y, or a stop's colour and position. */
+/* Two fields side by side — x and y, or a stop's color and position. */
 .control__pair {
   display: flex;
   gap: var(--spacing);

@@ -6,19 +6,19 @@ import type {
 import { formatOklch, hexToOklch } from "../../lib/oklch";
 
 /**
- * What the brand guide shows for a kit, worked out from the kit: colours
- * sorted into brand, neutral and signal groups by their role, each colour's
+ * What the brand guide shows for a kit, worked out from the kit: colors
+ * sorted into brand, neutral and signal groups by their role, each color's
  * values in every format a designer asks for, and which ink reads on it.
  */
 
-export type ColourGroup = "brand" | "neutral" | "signal";
+export type ColorGroup = "brand" | "neutral" | "signal";
 
 const NEUTRAL =
   /neutral|grey|gray|surface|background|bg|paper|ink|text|base|border|line|mist|stone|snow/i;
 const SIGNAL =
   /signal|success|warning|error|danger|alert|info|positive|negative|status/i;
 
-export const groupOf = (entry: PaletteEntry): ColourGroup => {
+export const groupOf = (entry: PaletteEntry): ColorGroup => {
   const words = `${entry.role} ${entry.name}`;
   if (SIGNAL.test(words)) {
     return "signal";
@@ -26,15 +26,15 @@ export const groupOf = (entry: PaletteEntry): ColourGroup => {
   if (NEUTRAL.test(words)) {
     return "neutral";
   }
-  // Untagged, but nearly colourless: a neutral whatever it's called.
+  // Untagged, but nearly colorless: a neutral whatever it's called.
   const c = hexToOklch(entry.value)?.c ?? 0;
   return c < 0.03 ? "neutral" : "brand";
 };
 
 export const groupPalette = (
   palette: PaletteEntry[]
-): Record<ColourGroup, PaletteEntry[]> => {
-  const groups: Record<ColourGroup, PaletteEntry[]> = {
+): Record<ColorGroup, PaletteEntry[]> => {
+  const groups: Record<ColorGroup, PaletteEntry[]> = {
     brand: [],
     neutral: [],
     signal: [],
@@ -46,13 +46,13 @@ export const groupPalette = (
   return groups;
 };
 
-export interface ColourValues {
+export interface ColorValues {
   hex: string;
   oklch: string;
   rgb: string;
 }
 
-export const valuesOf = (hex: string): ColourValues => {
+export const valuesOf = (hex: string): ColorValues => {
   const h = hex.replace("#", "").slice(0, 6);
   const n = (i: number) => Number.parseInt(h.slice(i, i + 2), 16);
   const oklch = hexToOklch(hex);
@@ -63,7 +63,7 @@ export const valuesOf = (hex: string): ColourValues => {
   };
 };
 
-/** Dark ink on light colours, light on dark, decided in OKLCH lightness. */
+/** Dark ink on light colors, light on dark, decided in OKLCH lightness. */
 export const inkOn = (hex: string): "dark" | "light" =>
   (hexToOklch(hex)?.l ?? 0) > 0.68 ? "dark" : "light";
 
@@ -113,11 +113,11 @@ const TOKEN_SUFFIX = /-(original|base|default)$/i;
 const DASHES = /[-_]+/g;
 
 /**
- * A colour's name as a person would say it. Kits imported from CSS carry the
+ * A color's name as a person would say it. Kits imported from CSS carry the
  * variable's name ("op-color-primary-original"), which reads as code and
  * wraps over three lines on a card.
  */
-export const colourName = (entry: PaletteEntry): string => {
+export const colorName = (entry: PaletteEntry): string => {
   const plain = entry.name
     .trim()
     .replace(TOKEN_PREFIX, "")

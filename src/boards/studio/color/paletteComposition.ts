@@ -4,8 +4,8 @@ import type { StudioComposition } from "../composition";
 
 /**
  * A palette placed on the board as vector swatches: one rounded block per
- * colour, filled with it, and its role and hex under it as live text. Shapes
- * and type, not a picture, so a swatch can be recoloured, resized, copied
+ * color, filled with it, and its role and hex under it as live text. Shapes
+ * and type, not a picture, so a swatch can be recolored, resized, copied
  * into a design, and exported sharp at any size.
  */
 

@@ -181,7 +181,7 @@ export function TextControls({
       </Field>
       <ColorWell
         bindPalette
-        label="Text colour"
+        label="Text color"
         onChange={(color) => set({ color })}
         value={style?.color ?? "#ffffff"}
       />

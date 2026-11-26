@@ -165,7 +165,7 @@ function PictureGrid({
  * Deliberately not the shadcn Dialog. That is built on `bg-background`, which
  * SiteSettingsProvider pins to the site's branded near-black on every page — so
  * on a board set to light it would open as a dark slab in the middle of a light
- * surface. This is board chrome, so it is painted in board colours.
+ * surface. This is board chrome, so it is painted in board colors.
  *
  * The pictures are shown rather than counted because choosing the key image is
  * part of naming the thing: it is what the panel will show and what the node

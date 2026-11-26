@@ -1,7 +1,7 @@
 import { pick, r2, rng } from "../rng";
 import type { ImageTool, RenderContext, StudioValues } from "../types";
 import { numOr } from "./cellField";
-import { colourParams, groundOf, groundParams, isOneOf } from "./patternCommon";
+import { colorParams, groundOf, groundParams, isOneOf } from "./patternCommon";
 import { drawPrims, type Prim, primsDoc } from "./prims";
 
 /**
@@ -81,15 +81,15 @@ const shapesOf = (v: StudioValues, ctx: RenderContext): Prim[] => {
   const shape = String(v.shape || "discs");
   const rand = rng((Number(v.seed) || 1) + 7);
   const sw = numOr(v.weight, 2);
-  const colourOf = () =>
+  const colorOf = () =>
     pick(ctx.palette, Math.floor(rand() * ctx.palette.length));
   return circles.flatMap((c): Prim[] => {
-    const colour = colourOf();
+    const color = colorOf();
     if (shape === "rings") {
       return [
         {
           d: ringPath(c, Math.max(0.1, c.r - sw / 2)),
-          stroke: colour,
+          stroke: color,
           sw,
           t: "path",
         },
@@ -99,7 +99,7 @@ const shapesOf = (v: StudioValues, ctx: RenderContext): Prim[] => {
       const step = Math.max(sw * 2, c.r / 4);
       const rings: Prim[] = [];
       for (let r = c.r - sw / 2; r > sw / 2; r -= step) {
-        rings.push({ d: ringPath(c, r), stroke: colour, sw, t: "path" });
+        rings.push({ d: ringPath(c, r), stroke: color, sw, t: "path" });
       }
       return rings;
     }
@@ -107,7 +107,7 @@ const shapesOf = (v: StudioValues, ctx: RenderContext): Prim[] => {
       const h = c.r / Math.SQRT2;
       return [
         {
-          fill: colour,
+          fill: color,
           pts: [
             c.x - h,
             c.y - h,
@@ -122,7 +122,7 @@ const shapesOf = (v: StudioValues, ctx: RenderContext): Prim[] => {
         },
       ];
     }
-    return [{ fill: colour, r: c.r, t: "circle", x: c.x, y: c.y }];
+    return [{ fill: color, r: c.r, t: "circle", x: c.x, y: c.y }];
   });
 };
 
@@ -208,7 +208,7 @@ export const packingTool: ImageTool = {
       label: "Keep inside the edges",
       type: "checkbox",
     },
-    ...colourParams(4, "Colours"),
+    ...colorParams(4, "Colors"),
     ...groundParams(BG),
   ],
   render: (v, ctx) => primsDoc(shapesOf(v, ctx), ctx, ground(v)),

@@ -34,7 +34,7 @@ const ROLE_NAMES: Record<string, string> = {
 
 /** A name a builder made up (a Framer token's id, a hash): no use as a name. */
 const MADE_UP = /^(token|var|c|color)?-?[0-9a-f]{6,}|[0-9a-f]{8}-[0-9a-f]{4}/i;
-const NAME_PREFIX = /^(color|colour|clr|c)-/;
+const NAME_PREFIX = /^(color|color|clr|c)-/;
 const DASHES = /^--/;
 const SEPARATORS = /[-_]+/g;
 const WWW = /^www\./;
@@ -50,9 +50,9 @@ export const nameOfVariable = (variable: string): string | null => {
 };
 
 /**
- * The scanned colours as palette entries joined onto the kit's: ones it
+ * The scanned colors as palette entries joined onto the kit's: ones it
  * already has (by value) skipped, the rest added in order of use up to the
- * palette's size. A colour without a readable variable name is named for
+ * palette's size. A color without a readable variable name is named for
  * what the site uses it for: "Text", "Background 2".
  */
 export const paletteWithScan = (

@@ -1,7 +1,7 @@
 /*
  * Divider family, from the brand-kit doc (Divider · Divider). The doc sets
- * the rule's colour as its background and `border: none`, so the line is
- * drawn as a 1px block of that colour.
+ * the rule's color as its background and `border: none`, so the line is
+ * drawn as a 1px block of that color.
  */
 .divider {
   --divider-background: var(--color-border);

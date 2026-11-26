@@ -16,7 +16,7 @@ logo board does with an Iterate node.
 Models (best first for logos):
   recraft       Recraft v4 Pro, draws real SVG. Default.
   recraft-fast  Recraft v4.1, cheaper vector drafts.
-  ideogram      Ideogram v3, best with lettering; takes exact colours.
+  ideogram      Ideogram v3, best with lettering; takes exact colors.
   nano          Nano Banana Pro. General image model, weak at marks.
 
 Files: OUT_DIR/<direction>[-<tag>]-NN.(svg|png). Never overwrites. Rebuilds
@@ -42,13 +42,13 @@ MODELS = {
 
 PRODUCTION = (
     "a single logo, centred, on a plain white background, no mockup, "
-    "no extra text beyond the name, crisp edges, flat colour"
+    "no extra text beyond the name, crisp edges, flat color"
 )
 NEGATIVE = "photo, mockup, 3d render, gradient, drop shadow, misspelled text, extra letters, watermark"
 
 # Fallback when the app's direction list is not on disk (skill used elsewhere).
 FALLBACK_DIRECTIONS = {
-    "minimal": "minimalist flat logo mark, simple geometric shapes, clean lines, generous negative space, two colours at most",
+    "minimal": "minimalist flat logo mark, simple geometric shapes, clean lines, generous negative space, two colors at most",
     "lettermark": "lettermark logo built from the brand's initials, custom modern letterforms, strong silhouette",
     "wordmark": "wordmark logo, the brand name set in distinctive custom typography, careful kerning, no icon",
     "abstract": "abstract geometric logo symbol, bold balanced composition, memorable at small sizes",
@@ -78,17 +78,17 @@ def load_directions():
     return FALLBACK_DIRECTIONS
 
 
-def rgb(hex_colour):
-    h = hex_colour.lstrip("#")
+def rgb(hex_color):
+    h = hex_color.lstrip("#")
     return {"r": int(h[0:2], 16), "g": int(h[2:4], 16), "b": int(h[4:6], 16)}
 
 
-def payload(model, prompt, colours, count):
+def payload(model, prompt, colors, count):
     """The request body for one call, in each endpoint's own vocabulary."""
     if model.startswith("fal-ai/recraft"):
         body = {"prompt": prompt, "image_size": "square_hd", "background_color": rgb("#ffffff")}
-        if colours:
-            body["colors"] = [rgb(c) for c in colours]
+        if colors:
+            body["colors"] = [rgb(c) for c in colors]
         return body, 1  # Recraft returns one image per call.
     if model == MODELS["ideogram"]:
         body = {
@@ -101,11 +101,11 @@ def payload(model, prompt, colours, count):
             # MagicPrompt rewrites the brief into a scene; logos want it literal.
             "expand_prompt": False,
         }
-        if colours:
-            body["color_palette"] = {"members": [{"rgb": rgb(c), "color_weight": 0.5} for c in colours]}
+        if colors:
+            body["color_palette"] = {"members": [{"rgb": rgb(c), "color_weight": 0.5} for c in colors]}
         return body, count
     body = {
-        "prompt": prompt + (f", using only these colours: {', '.join(colours)}" if colours else ""),
+        "prompt": prompt + (f", using only these colors: {', '.join(colors)}" if colors else ""),
         "num_images": count,
         "aspect_ratio": "1:1",
         "output_format": "png",
@@ -136,7 +136,7 @@ def main():
     unknown = [d for d in directions if d not in known]
     if unknown:
         sys.exit(f"Unknown direction(s): {', '.join(unknown)}. Known: {', '.join(known)}")
-    colours = [c.strip().lower() for c in args.colors.split(",") if re.fullmatch(r"#[0-9a-fA-F]{6}", c.strip())]
+    colors = [c.strip().lower() for c in args.colors.split(",") if re.fullmatch(r"#[0-9a-fA-F]{6}", c.strip())]
     model = MODELS[args.model]
     out_dir = Path(args.dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -147,7 +147,7 @@ def main():
         prompt = f"{args.brief.strip()}, style: {known[direction]}, {PRODUCTION}"
         remaining = args.count
         while remaining > 0:
-            body, returns = payload(model, prompt, colours, min(4, remaining))
+            body, returns = payload(model, prompt, colors, min(4, remaining))
             jobs.append((direction, body))
             remaining -= returns
 

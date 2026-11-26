@@ -3,8 +3,8 @@ import { createRoot } from "react-dom/client";
 import { beforeEach, expect, it, vi } from "vitest";
 
 /**
- * One brand's colours carried to another: loaded from the board's brand,
- * the kit picker switched, and saved into the other kit. The colours
+ * One brand's colors carried to another: loaded from the board's brand,
+ * the kit picker switched, and saved into the other kit. The colors
  * change; the other kit keeps its own names, and takes a name only where it
  * had none.
  */
@@ -43,7 +43,7 @@ vi.mock("../../../services/brandKitService", () => ({
 
 beforeEach(() => localStorage.removeItem("studio:scheme:kit-1"));
 
-it("carries one brand's colours into another kit", async () => {
+it("carries one brand's colors into another kit", async () => {
   const { SchemeTool } = await import("./SchemeTool");
   const host = document.createElement("div");
   document.body.append(host);
@@ -57,7 +57,7 @@ it("carries one brand's colours into another kit", async () => {
       ).click()
     );
 
-  press("Load brand colours");
+  press("Load brand colors");
   act(() =>
     (
       host.querySelector(

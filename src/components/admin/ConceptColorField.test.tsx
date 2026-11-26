@@ -22,7 +22,7 @@ function Field() {
   );
 }
 
-it("opens the OKLCH picker and takes a typed colour", async () => {
+it("opens the OKLCH picker and takes a typed color", async () => {
   const host = document.createElement("div");
   document.body.append(host);
   act(() => createRoot(host).render(<Field />));
@@ -33,7 +33,7 @@ it("opens the OKLCH picker and takes a typed colour", async () => {
   expect(
     document.querySelector('[aria-label="Lightness and chroma"]')
   ).not.toBeNull();
-  // Concept colours may be see-through: the alpha strip is offered.
+  // Concept colors may be see-through: the alpha strip is offered.
   expect(document.querySelector('[aria-label="Alpha"]')).not.toBeNull();
   const field = document.querySelector(".oklch__text") as HTMLInputElement;
   await userEvent.clear(field);

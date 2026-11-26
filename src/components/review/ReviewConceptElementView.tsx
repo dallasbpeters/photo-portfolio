@@ -162,7 +162,7 @@ function InputPreview({
 
 /**
  * A select drawn with the project's own Select, so it opens and reads the way
- * the site's menus do. The element's colours, type, padding and corners still
+ * the site's menus do. The element's colors, type, padding and corners still
  * apply: the preview shows the design, the component supplies the behaviour.
  */
 function SelectPreview({

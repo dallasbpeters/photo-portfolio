@@ -1,5 +1,5 @@
 import type { Prim } from "./prims";
-import { hex, rgb } from "./recolour";
+import { hex, rgb } from "./recolor";
 
 /**
  * Seeing a grid of stacked cubes from any side: turned about the vertical
@@ -105,8 +105,8 @@ export const viewFor = (
   };
 };
 
-const shade = (colour: string, k: number): string => {
-  const [r, g, b] = rgb(colour);
+const shade = (color: string, k: number): string => {
+  const [r, g, b] = rgb(color);
   return hex(r * k, g * k, b * k);
 };
 
@@ -129,7 +129,7 @@ const sidesOf = (
   z0: number,
   z1: number,
   heightAt: (c: number, r: number) => number,
-  colour: string,
+  color: string,
   look: Look,
   quad: (pts: [number, number, number][], fill: string) => Prim
 ): Prim[] => {
@@ -156,7 +156,7 @@ const sidesOf = (
           [x1, y1, z1],
           [x0, y0, z1],
         ],
-        shade(colour, k)
+        shade(color, k)
       )
     );
   }
@@ -178,7 +178,7 @@ export const columnFaces = (
   c: number,
   r: number,
   heightAt: (c: number, r: number) => number,
-  colour: string,
+  color: string,
   look: Look,
   stacked: boolean
 ): Prim[] => {
@@ -196,7 +196,7 @@ export const columnFaces = (
     t: "poly",
   });
   for (const [z0 = 0, z1 = 1] of steps) {
-    out.push(...sidesOf(v, c, r, z0, z1, heightAt, colour, look, quad));
+    out.push(...sidesOf(v, c, r, z0, z1, heightAt, color, look, quad));
     if (z1 === h) {
       out.push(
         quad(
@@ -206,7 +206,7 @@ export const columnFaces = (
             [c + 1, r + 1, z1],
             [c, r + 1, z1],
           ],
-          colour
+          color
         )
       );
     }

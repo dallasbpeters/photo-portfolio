@@ -10,7 +10,7 @@ afterEach(() => {
 });
 
 describe("measuring a page's styles", () => {
-  it("finds its colours, radii, buttons and pills in a real page", () => {
+  it("finds its colors, radii, buttons and pills in a real page", () => {
     document.body.innerHTML = `
       <main style="background: rgb(250, 250, 250); color: rgb(17, 17, 17)">
         <p>Some text</p>

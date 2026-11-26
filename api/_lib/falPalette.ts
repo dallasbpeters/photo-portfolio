@@ -1,7 +1,7 @@
-import { HEX_COLOUR } from "../../config/nodes/palette.js";
+import { HEX_COLOR } from "../../config/nodes/palette.js";
 
 /**
- * The one endpoint quirk that is about colour, kept apart from the request.
+ * The one endpoint quirk that is about color, kept apart from the request.
  *
  * Split out of fal.ts on size, and it is the right seam: everything here is
  * about reading hex codes back out of a prompt, and nothing about it knows that
@@ -36,7 +36,7 @@ const triplet = (hex: string): { b: number; g: number; r: number } | null => {
 /**
  * A palette from values handed to us, rather than scraped out of a prompt.
  *
- * The preferred source now: the prompt describes colours in words, because a
+ * The preferred source now: the prompt describes colors in words, because a
  * hex code in a prompt gets lettered onto the picture, so the numbers travel
  * beside it instead. Null for an empty list so the caller can fall back.
  *
@@ -69,7 +69,7 @@ export const paletteOf = (hexes: readonly string[]): FalPalette | null => {
 export const paletteFrom = (
   prompt: string
 ): { members: { rgb: { b: number; g: number; r: number } }[] } | null => {
-  const found = prompt.match(HEX_COLOUR);
+  const found = prompt.match(HEX_COLOR);
   if (!found || found.length === 0) {
     return null;
   }

@@ -34,11 +34,11 @@ it("draws lines between the tiles and crosshairs where they meet", async () => {
   const v = {
     ...defaultsOf(mosaicTool.params),
     columns: 4,
-    crossColour: "#ff0000",
+    crossColor: "#ff0000",
     crosses: true,
     crossSize: 20,
     fill: false,
-    lineColour: "#00ff00",
+    lineColor: "#00ff00",
     lines: true,
     lineWidth: 4,
   };

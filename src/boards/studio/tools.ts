@@ -53,10 +53,10 @@ export const IMAGE_TOOLS: ImageTool[] = [
   // Layouts have a picture of their own to place, not one to composite over.
   .concat([socialLayoutsTool, brandLayoutsTool, guideLayoutsTool]);
 
-/** Neutral colours for when no brand is chosen. */
+/** Neutral colors for when no brand is chosen. */
 export interface StudioToolInfo {
   blurb: string;
-  group: "Colour" | "Images" | "Layouts" | "Shaders" | "Type";
+  group: "Color" | "Images" | "Layouts" | "Shaders" | "Type";
   id: string;
   name: string;
 }
@@ -71,22 +71,22 @@ export const STUDIO_TOOLS: StudioToolInfo[] = [
   })),
   {
     blurb:
-      "Coolors-style palettes: Space for a new one, lock colours, harmonies, from a photo, save to the brand.",
-    group: "Colour",
+      "Coolors-style palettes: Space for a new one, lock colors, harmonies, from a photo, save to the brand.",
+    group: "Color",
     id: "palette",
     name: "Palette Generator",
   },
   {
     blurb:
-      "A palette grown from one colour in OKLCH: balanced, companion, sequential or diverging, with neutrals and a colour-vision check.",
-    group: "Colour",
+      "A palette grown from one color in OKLCH: balanced, companion, sequential or diverging, with neutrals and a color-vision check.",
+    group: "Color",
     id: "scheme",
     name: "Palette Builder",
   },
   {
     blurb:
-      "Tints and shades, 50 to 950, of every brand colour, as CSS, Tailwind or JSON.",
-    group: "Colour",
+      "Tints and shades, 50 to 950, of every brand color, as CSS, Tailwind or JSON.",
+    group: "Color",
     id: "ramps",
     name: "Color Ramps",
   },

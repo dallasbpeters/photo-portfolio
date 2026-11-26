@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { contrastRatio, isHexColor } from "../../config/theme.js";
 
 /**
- * The proposal's colours, from the site's accent.
+ * The proposal's colors, from the site's accent.
  *
  * The accent is used three ways, and each needs its own readable variant:
  *
@@ -56,11 +56,11 @@ export const accentInk = (accent: string): string => {
 };
 
 export const proposalAccentStyle = (accent: string): CSSProperties => {
-  const colour = isHexColor(accent) ? accent : FALLBACK;
-  const ink = onAccent(colour);
+  const color = isHexColor(accent) ? accent : FALLBACK;
+  const ink = onAccent(color);
   return {
-    "--sheet-accent": colour,
-    "--sheet-accent-ink": accentInk(colour),
+    "--sheet-accent": color,
+    "--sheet-accent-ink": accentInk(color),
     "--sheet-on-accent": ink,
     // A dark signature file, turned white where the block's ink is white.
     "--sheet-signature-filter": ink === "#ffffff" ? "invert(1)" : "none",

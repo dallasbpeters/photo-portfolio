@@ -189,7 +189,7 @@ const BASE_ENTRIES: Entry[] = [
   },
   {
     action: { kind: "node", nodeType: "trace" },
-    hint: "trace vector svg colours full colour posterize outline vectorize",
+    hint: "trace vector svg colors full color posterize outline vectorize",
     icon: PenTool01Icon,
     label: "Trace",
     section: "Nodes",

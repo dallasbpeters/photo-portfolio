@@ -10,7 +10,7 @@
  * The palette, in two blocks and no more.
  *
  * `:root` is light, `.dark` is dark, and `@theme inline` names them for
- * Tailwind. Nothing else declares a colour. This file used to carry two
+ * Tailwind. Nothing else declares a color. This file used to carry two
  * `@theme` blocks and two `:root` blocks between them, with `--foreground`
  * defined four times and `--color-background` and `--color-foreground` both
  * set to `#ffffff` — white text on white — before being overridden further
@@ -90,7 +90,7 @@
    *
    * A published site is branded and a visitor sees that whatever their machine
    * prefers. The board editor is a working surface rather than a page, so it is
-   * the one place that follows the light/dark switch. Four colours cover it:
+   * the one place that follows the light/dark switch. Four colors cover it:
    *
    *   ink      what is written on the board — text, hairlines, borders
    *   surface  pure ground, and the scrims laid over it
@@ -99,13 +99,13 @@
    *
    * They invert together, which is what let `text-white/70` become
    * `text-board-ink/70` mechanically: every one of those already meant "the
-   * writing colour" and had no way to say so.
+   * writing color" and had no way to say so.
    */
   --board-ink: oklch(0.145 0 0);
   --board-surface: oklch(1 0 0);
   --board-panel: oklch(0.985 0 0);
   /* Not pure white: the canvas is the largest area on screen, and a full-white
-     field behind coloured references is glare rather than neutrality. */
+     field behind colored references is glare rather than neutrality. */
   --board-ground: oklch(0.97 0 0);
 
   /* The grid is the ground with dots punched through it, so `--dot-bg` is the
@@ -236,9 +236,9 @@
 }
 
 @theme inline {
-  /* The button colours as theme colours (text-btn-fg, hover:bg-btn-hover-bg,
+  /* The button colors as theme colors (text-btn-fg, hover:bg-btn-hover-bg,
      ...), so Button needs no arbitrary values. Inline, so a surface that
-     re-points --btn-* (the board, data-surface="board") still recolours them. */
+     re-points --btn-* (the board, data-surface="board") still recolors them. */
   --color-btn-accent-fg: var(--btn-accent-fg);
   --color-btn-border: var(--btn-border);
   --color-btn-danger-border: var(--btn-danger-border);
@@ -322,7 +322,7 @@
 }
 
 /*
- * The photo editor's swatches, and everything else that needs a colour of its
+ * The photo editor's swatches, and everything else that needs a color of its
  * own rather than a role.
  *
  * These are not semantic and do not invert: they are the preset tints in
@@ -371,7 +371,7 @@
   --color-g-contrast: contrast-color(var(--color-g));
   --color-m-contrast: contrast-color(var(--color-m));
 
-  /* Only the grid's geometry. Its two colours follow the board, so they live
+  /* Only the grid's geometry. Its two colors follow the board, so they live
      with the board palette above. */
   --dot-size: 2px;
   --dot-space: 16px;

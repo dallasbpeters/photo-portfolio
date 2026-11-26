@@ -10,7 +10,7 @@
  * - No `align-items`, deliberately. Centring on a column axis shrinks children
  *   to their content width, so the canvas would stop filling the screen.
  * - `z-index` because this is fixed and overlays the admin behind it.
- * - The two colours, because `data-surface="board"` sets the `--btn-*` and ink
+ * - The two colors, because `data-surface="board"` sets the `--btn-*` and ink
  *   variables everything inside reads; without them the board paints itself in
  *   the site palette.
  */
@@ -62,7 +62,7 @@
  * tree throws all of it away, so closing the editor would land on a board that
  * had quietly reset itself.
  *
- * The cursor comes back for the same reason it does over a colour picker: the
+ * The cursor comes back for the same reason it does over a color picker: the
  * editor is cropping and dragging handles, all of which are aimed by eye, and
  * the drawn cursor is a large arrow with a name beside it.
  */

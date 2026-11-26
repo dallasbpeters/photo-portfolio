@@ -45,7 +45,7 @@ const listStatus = (proposal: ProposalSummary): string => {
   return proposal.sent ? "sent" : proposal.status;
 };
 
-/** The status, coloured by how far along it is: draft, published, sent, accepted. */
+/** The status, colored by how far along it is: draft, published, sent, accepted. */
 const statusTone = (
   proposal: ProposalSummary
 ): "done" | "draft" | "pending" | "ready" => {

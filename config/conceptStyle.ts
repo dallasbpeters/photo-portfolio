@@ -465,7 +465,7 @@ export const cellLookOf = (look: ConceptStyleLook): ConceptCellLook => ({
   shadow: look.shadow,
 });
 
-/** A column's `styleId` when it was set to its own colour on purpose. */
+/** A column's `styleId` when it was set to its own color on purpose. */
 export const CUSTOM_CELL_STYLE = "custom";
 
 /**

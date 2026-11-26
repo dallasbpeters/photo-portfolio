@@ -2,7 +2,7 @@ import type { ImageTool, StudioValues } from "../types";
 import { numOr } from "./cellField";
 import { faded } from "./mosaicFeather";
 import { drawPrims, type Prim, primsDoc } from "./prims";
-import { hex, rgb } from "./recolour";
+import { hex, rgb } from "./recolor";
 import {
   fontFor,
   OUTLINE_FAMILIES,
@@ -28,7 +28,7 @@ type Direction = "down" | "into" | "left" | "right" | "up";
 
 interface Copy {
   alpha: number;
-  colour: string;
+  color: string;
   sx: number;
   sy: number;
   text: string;
@@ -68,7 +68,7 @@ const moved = (
   return [x, y - off, 1, k];
 };
 
-/** Each copy's place, squash, colour and opacity, farthest first. */
+/** Each copy's place, squash, color and opacity, farthest first. */
 const copiesOf = (v: StudioValues, l: Layout): Copy[] => {
   const n = Math.max(1, Math.round(numOr(v.copies, 10)));
   const dir = String(v.direction || "up") as Direction;
@@ -94,9 +94,9 @@ const copiesOf = (v: StudioValues, l: Layout): Copy[] => {
     const near = String(v.echoNear || "#8fd6e8");
     out.push({
       alpha: i === 0 ? 1 : 1 - (1 - far) * t,
-      colour:
+      color:
         i === 0
-          ? String(v.landColour || "#c5cf3a")
+          ? String(v.landColor || "#c5cf3a")
           : mix(near, String(v.echoFar || "#2f86ff"), t),
       sx,
       sy,
@@ -131,14 +131,14 @@ const shapesOf = (v: StudioValues, W: number, H: number): Prim[] => {
     return had;
   };
   return copiesOf(v, layout).map((c, i, all) => {
-    const colour = faded(c.colour, c.alpha);
+    const color = faded(c.color, c.alpha);
     const echo = i < all.length - 1;
     const m = [c.sx, 0, 0, c.sy, c.x, c.y];
     if (outline && echo) {
       const sw = (size * numOr(v.outline, 2)) / 100 / Math.min(c.sx, c.sy);
-      return { d: pathOf(c.text), m, stroke: colour, sw, t: "path" };
+      return { d: pathOf(c.text), m, stroke: color, sw, t: "path" };
     }
-    return { d: pathOf(c.text), fill: colour, m, t: "path" };
+    return { d: pathOf(c.text), fill: color, m, t: "path" };
   });
 };
 
@@ -291,7 +291,7 @@ export const typeEchoTool: ImageTool = {
     },
     {
       default: "#c5cf3a",
-      key: "landColour",
+      key: "landColor",
       label: "Landing word",
       type: "color",
     },

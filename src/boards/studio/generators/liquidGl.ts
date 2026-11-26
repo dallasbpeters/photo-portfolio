@@ -1,6 +1,6 @@
 /**
  * The shader behind Liquid Gradients (liquid.ts): the Silk and Marble looks,
- * colour that looks poured, worked out per pixel on the GPU. Aura and Mesh
+ * color that looks poured, worked out per pixel on the GPU. Aura and Mesh
  * are plain SVG (liquidSvg.ts) and never come here.
  *
  * WebGL, not the shader library's WebGPU, for the reason halftoneGl.ts gives:
@@ -23,13 +23,13 @@
 /**
  * The longest side drawn in one go, whatever the GPU would allow. A 24×36
  * poster at 300 dpi is 78 million pixels: a GPU that agreed to draw it would
- * hand back a file too big to carry as text. The colour has no fine detail,
+ * hand back a file too big to carry as text. The color has no fine detail,
  * so past this it is drawn smaller and stretched (liquid.ts).
  */
 const LONGEST = 4096;
 
-/** How many colours the shader blends between, at most. */
-export const LIQUID_COLOURS = 6;
+/** How many colors the shader blends between, at most. */
+export const LIQUID_COLORS = 6;
 
 /** The four looks. The first two are the shader's; `look` counts them in this order. */
 export const LIQUID_LOOKS = ["silk", "marble", "aura", "mesh"] as const;
@@ -38,13 +38,13 @@ export type LiquidLook = (typeof LIQUID_LOOKS)[number];
 export interface LiquidFrame {
   /** The turn of the whole picture, in radians. */
   angle: number;
-  /** The colours as OKLab triples, blended there so mixes stay clean. */
-  colours: [number, number, number][];
+  /** The colors as OKLab triples, blended there so mixes stay clean. */
+  colors: [number, number, number][];
   look: LiquidLook;
   /** Where in the loop, 0 to 1. */
   phase: number;
   /**
-   * A point per colour, for the looks drawn as discs (liquidSvg.ts): x and y
+   * A point per color, for the looks drawn as discs (liquidSvg.ts): x and y
    * (0 to 1 over the piece), its size, and where on its orbit it starts.
    */
   points: [number, number, number, number][];
@@ -54,7 +54,7 @@ export interface LiquidFrame {
   seed: [number, number, number, number];
   /** 0 hard bands, 1 the softest blend. */
   soft: number;
-  /** How far the colour is pushed about; 0 is flat. */
+  /** How far the color is pushed about; 0 is flat. */
   warp: number;
 }
 
@@ -88,7 +88,7 @@ float fbm(vec2 p){
   return s;
 }
 
-// The colours as a ramp, 0 the first and 1 the last. Softness is how much of
+// The colors as a ramp, 0 the first and 1 the last. Softness is how much of
 // the way between two neighbours is spent blending: all of it, or a hairline.
 vec3 ramp(float t){
   float n = max(uCount - 1., 1.);
@@ -116,7 +116,7 @@ vec3 silk(vec2 p){
       cos(k * 1.1 * q.x - ph + uSeed.w * TAU + k * 2.3));
   }
   // One wave bent by another, so the bands run the whole ramp: averaging two
-  // waves instead pulled everything to the middle and lost the end colours.
+  // waves instead pulled everything to the middle and lost the end colors.
   float t = .5 + .5 * sin(q.x * .9 + q.y * .7 + .8 * sin(q.y * 1.3 - q.x * .4 + 1.7));
   return ramp(smoothstep(.04, .96, t));
 }
@@ -263,8 +263,8 @@ export const liquidLimit = (): number => ready()?.limit ?? 0;
 
 /** `count` entries of `width` numbers each, the last one repeated to fill. */
 const padded = (rows: number[][], width: number): Float32Array => {
-  const out = new Float32Array(LIQUID_COLOURS * width);
-  for (let i = 0; i < LIQUID_COLOURS; i += 1) {
+  const out = new Float32Array(LIQUID_COLORS * width);
+  for (let i = 0; i < LIQUID_COLORS; i += 1) {
     const row = rows[Math.min(i, rows.length - 1)] ?? [];
     for (let k = 0; k < width; k += 1) {
       out[i * width + k] = row[k] ?? 0;
@@ -284,7 +284,7 @@ export const paintLiquid = (
   height: number
 ): HTMLCanvasElement | null => {
   const made = ready();
-  if (!made || frame.colours.length === 0) {
+  if (!made || frame.colors.length === 0) {
     return null;
   }
   const { at, canvas, gl } = made;
@@ -296,10 +296,10 @@ export const paintLiquid = (
   }
   gl.viewport(0, 0, w, h);
   gl.uniform2f(at.uRes, w, h);
-  gl.uniform3fv(at.uLab, padded(frame.colours, 3));
+  gl.uniform3fv(at.uLab, padded(frame.colors, 3));
   gl.uniform1f(at.uAngle, frame.angle);
   gl.uniform4fv(at.uSeed, frame.seed);
-  gl.uniform1f(at.uCount, Math.min(LIQUID_COLOURS, frame.colours.length));
+  gl.uniform1f(at.uCount, Math.min(LIQUID_COLORS, frame.colors.length));
   gl.uniform1f(at.uLook, Math.max(0, LIQUID_LOOKS.indexOf(frame.look)));
   gl.uniform1f(at.uPhase, frame.phase);
   gl.uniform1f(at.uScale, frame.scale);

@@ -150,12 +150,12 @@ const HEX = /^#[0-9a-f]{6}$/i;
 const rgb = (hex: string) =>
   [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
 
-/** Close enough to read as the same colour (RGB distance). */
+/** Close enough to read as the same color (RGB distance). */
 const NEAR = 18;
 
 /**
- * A scanned colour as a token reference when the palette has it (or very
- * nearly), else the colour itself.
+ * A scanned color as a token reference when the palette has it (or very
+ * nearly), else the color itself.
  */
 export const colorRef = (
   value: string | undefined,

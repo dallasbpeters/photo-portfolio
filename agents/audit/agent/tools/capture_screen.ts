@@ -63,7 +63,7 @@ const PREPARE_PAGE_JS = `(async () => {
   return document.documentElement.scrollHeight;
 })()`;
 
-// The page's real styles: colours, radii, borders, type, buttons and pills.
+// The page's real styles: colors, radii, borders, type, buttons and pills.
 // Twin of PAGE_STYLES_JS in the site's config/pageStyles.ts, which cleans
 // and reads what this stores; change both together.
 const PAGE_STYLES_JS = `(() => {

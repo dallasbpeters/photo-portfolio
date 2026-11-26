@@ -241,7 +241,7 @@ export const dialogMarkup = (
   tag: "div",
 });
 
-/** A toast: its message, its action in the action colour, and a close. */
+/** A toast: its message, its action in the action color, and a close. */
 export const toastMarkup = (el: ReviewConceptElement): Markup => {
   const action = el.toastAction?.trim();
   return {

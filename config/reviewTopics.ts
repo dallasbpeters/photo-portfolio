@@ -6,12 +6,12 @@
  */
 
 export const AUDIT_TOPICS = [
-  { key: "colour", title: "Colour" },
+  { key: "color", title: "Color" },
   { key: "type", title: "Typography" },
   { key: "hierarchy", title: "Visual hierarchy and layout" },
   { key: "usability", title: "Usability and key flows" },
   { key: "interactions", title: "Interactions and states" },
-  { key: "accessibility", title: "Accessibility and colour blindness" },
+  { key: "accessibility", title: "Accessibility and color blindness" },
   { key: "rules", title: "Rules for developers" },
 ] as const;
 

@@ -24,7 +24,7 @@ import "./ReviewFeedback.css";
  * they like, with their own boxes, arrows, highlights and pen strokes drawn
  * on it (config/reviewFeedback.ts).
  *
- * Their markup is drawn in a second colour so it never reads as the
+ * Their markup is drawn in a second color so it never reads as the
  * designer's, and their pins are lettered (A, B, …) rather than numbered, so
  * "note 4" still only ever means the designer's note 4.
  *
@@ -42,7 +42,7 @@ const TOOLS: { id: DrawTool; label: string }[] = [
   { id: "pen", label: "Pen" },
 ];
 
-/** The client's markup colour: a blue that stays apart from any site accent. */
+/** The client's markup color: a blue that stays apart from any site accent. */
 export const CLIENT_INK = { "--review-accent": "#2f6fd6" } as CSSProperties;
 
 const AUTHOR_KEY = "review-author";

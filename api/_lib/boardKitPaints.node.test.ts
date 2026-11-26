@@ -14,21 +14,21 @@ const kit = {
 const old = `var(--kit-${kit.id}-hnp52d, #3f69db)`;
 
 describe("board kit paints", () => {
-  it("brings a saved fallback up to the kit's current colour", () => {
+  it("brings a saved fallback up to the kit's current color", () => {
     const items = [{ config: { layers: [{ fill: old }] } }];
     expect(withKitPaints(items, [kit])[0].config.layers[0].fill).toBe(
       `var(--kit-${kit.id}-hnp52d, #030064)`
     );
   });
 
-  it("leaves colours from kits it doesn't have, and plain colours, alone", () => {
+  it("leaves colors from kits it doesn't have, and plain colors, alone", () => {
     const items = [
       { color: "var(--kit-other-kit-hnp52d, #3f69db)", fill: "#123456" },
     ];
     expect(withKitPaints(items, [kit])).toBe(items);
   });
 
-  it("tells whether anything is tied to a kit colour", () => {
+  it("tells whether anything is tied to a kit color", () => {
     expect(usesKitPaints([{ fill: old }])).toBe(true);
     expect(usesKitPaints([{ fill: "#123456" }])).toBe(false);
   });

@@ -58,7 +58,7 @@ it("leaves out tiles where the picture is see-through", async () => {
   g.fillRect(0, 0, 20, 40);
   const image = await createImageBitmap(src);
   const svg = mosaicTool.render(
-    { colour: "photo", columns: 4, gap: 0, painted: "", tile: "square" },
+    { color: "photo", columns: 4, gap: 0, painted: "", tile: "square" },
     { height: 400, image, palette: ["#000000"], width: 400 }
   );
   // Only the left half: 2 of 4 columns, 4 rows.
@@ -75,7 +75,7 @@ it("fits the whole picture in when asked, leaving the rest without tiles", async
   const image = await createImageBitmap(src);
   const ctx = { height: 400, image, palette: ["#000000"], width: 400 };
   const base = {
-    colour: "photo",
+    color: "photo",
     columns: 8,
     gap: 0,
     painted: "",

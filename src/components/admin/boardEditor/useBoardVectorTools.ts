@@ -107,7 +107,7 @@ export const useBoardVectorTools = (deps: BoardVectorDeps) => {
   );
 
   const { openInAffinity } = useAffinityBridge(boardId, applyEditedSvg);
-  // An SVG recoloured on its item (panels/SvgColours.tsx): kept the same way
+  // An SVG recolored on its item (panels/SvgColors.tsx): kept the same way
   // an edit from the vector app is.
   useEffect(
     () =>

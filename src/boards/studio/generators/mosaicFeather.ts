@@ -98,13 +98,13 @@ export const tileNoise = (col: number, row: number): number => {
   return x - Math.floor(x);
 };
 
-/** The colour at a share of its own opacity. */
-export const faded = (colour: string, k: number): string => {
+/** The color at a share of its own opacity. */
+export const faded = (color: string, k: number): string => {
   if (k >= 1) {
-    return colour;
+    return color;
   }
   const own =
-    colour.length === 9 ? Number.parseInt(colour.slice(7, 9), 16) / 255 : 1;
+    color.length === 9 ? Number.parseInt(color.slice(7, 9), 16) / 255 : 1;
   const a = Math.round(Math.max(0, Math.min(1, own * k)) * 255);
-  return `${colour.slice(0, 7)}${a.toString(16).padStart(2, "0")}`;
+  return `${color.slice(0, 7)}${a.toString(16).padStart(2, "0")}`;
 };

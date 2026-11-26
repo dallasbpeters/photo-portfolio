@@ -23,7 +23,7 @@ export const onHistoryRequest = (
 };
 
 /**
- * Inputs whose own ⌘Z undoes typing. Sliders, colours and boxes have none, and
+ * Inputs whose own ⌘Z undoes typing. Sliders, colors and boxes have none, and
  * neither, usefully, does a number field: after setting a size or an angle the
  * field keeps focus, and ⌘Z there should undo the change, not a keystroke.
  */
@@ -40,7 +40,7 @@ const TEXT_INPUTS = new Set([
 /**
  * Whether focus is somewhere a person types, so ⌘Z belongs to the field.
  *
- * A slider, colour well or checkbox that still has focus after being used is
+ * A slider, color well or checkbox that still has focus after being used is
  * not: treating every input as typing is what made ⌘Z do nothing in the
  * creative editor right after touching a control.
  */

@@ -18,7 +18,7 @@ const PREVIEW_FORMATS = [
 ] as const;
 
 /**
- * A colour's contrast partner, picked by luminance rather than guessed.
+ * A color's contrast partner, picked by luminance rather than guessed.
  *
  * Rec. 601 luma, which is coarse but is only being asked to choose between black
  * and white. Sliced rather than shifted: the channels are already three pairs of
@@ -34,13 +34,13 @@ const readableOn = (hex: string): string => {
 };
 
 /**
- * The three colours a preview needs, from however many the kit has.
+ * The three colors a preview needs, from however many the kit has.
  *
- * A kit with one colour still has to render, so each falls back rather than the
+ * A kit with one color still has to render, so each falls back rather than the
  * preview disappearing — the point of the preview is to show what an unfinished
  * kit will look like.
  */
-const previewColours = (doc: BrandKitDoc) => {
+const previewColors = (doc: BrandKitDoc) => {
   const byRole = (want: string) =>
     doc.palette.find((entry) => entry.role.toLowerCase().includes(want))?.value;
   const [first, second] = doc.palette.map((entry) => entry.value);
@@ -52,12 +52,12 @@ const previewColours = (doc: BrandKitDoc) => {
 
 export function PalettePreview({ doc }: { doc: BrandKitDoc }) {
   if (doc.palette.length === 0) {
-    return <p className="brand-kit__empty-note">No colours yet.</p>;
+    return <p className="brand-kit__empty-note">No colors yet.</p>;
   }
   return (
     <ul className="brand-kit__swatches">
       {doc.palette.map((entry, index) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: a palette entry has no identity but its place in the list — two colours may be the same value with the same name, and keying on content gave two new entries the identical key "#000000-", which React reconciled into a stale extra swatch
+        // biome-ignore lint/suspicious/noArrayIndexKey: a palette entry has no identity but its place in the list — two colors may be the same value with the same name, and keying on content gave two new entries the identical key "#000000-", which React reconciled into a stale extra swatch
         <li key={`swatch-${index}`}>
           <span
             className="brand-kit__swatch"
@@ -85,7 +85,7 @@ export function FormatPreviews({
   doc: BrandKitDoc;
   name: string;
 }) {
-  const { accent, ground, ink } = previewColours(doc);
+  const { accent, ground, ink } = previewColors(doc);
   const wordmark = doc.logos[0]?.url ?? null;
   const face = doc.typefaces[0]?.name;
   return (

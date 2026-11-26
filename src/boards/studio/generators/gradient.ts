@@ -2,11 +2,11 @@ import { esc, pick, r2, svgDoc } from "../rng";
 import type { ImageTool, StudioValues } from "../types";
 
 /**
- * Linear, radial and conic gradients from brand colours, with the CSS to
+ * Linear, radial and conic gradients from brand colors, with the CSS to
  * paste.
  */
 
-/** The stops are the colours picked in the panel (see chosenColors.ts). */
+/** The stops are the colors picked in the panel (see chosenColors.ts). */
 const stopsOf = (_v: StudioValues, palette: string[]): string[] =>
   palette.length > 1
     ? palette
@@ -39,7 +39,7 @@ const conicImage = (w: number, h: number, colors: string[], angle: number) => {
 };
 
 export const gradientTool: ImageTool = {
-  blurb: "Linear, radial and conic gradients in brand colours, with CSS.",
+  blurb: "Linear, radial and conic gradients in brand colors, with CSS.",
   css: (v, { palette }) => {
     const colors = stopsOf(v, palette).join(", ");
     const angle = Number(v.angle) || 0;
@@ -74,7 +74,7 @@ export const gradientTool: ImageTool = {
       min: 0,
       type: "range",
     },
-    { count: 3, key: "colors", label: "Colours", max: 8, type: "colors" },
+    { count: 3, key: "colors", label: "Colors", max: 8, type: "colors" },
   ],
   render: (v, { height: h, palette, width: w }) => {
     const colors = stopsOf(v, palette).map(esc);

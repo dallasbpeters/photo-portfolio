@@ -1,5 +1,5 @@
 /**
- * A colour a concept stores: hex, with or without alpha — #rgb, #rgba,
+ * A color a concept stores: hex, with or without alpha — #rgb, #rgba,
  * #rrggbb or #rrggbbaa — so the OKLCH picker's alpha strip can be used.
  * One rule for elements, tables, tabs and shadows alike.
  */

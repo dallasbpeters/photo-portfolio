@@ -70,7 +70,7 @@ const authHeaders = async (): Promise<Record<string, string>> => {
  * The ux-audit skill's method and references, verbatim (vendor/, regenerated
  * by scripts/vendor-ux-audit.mjs). Identical on every call, so cached once.
  */
-const REFERENCE = `You are a senior UX/UI auditor at RoleModel Software preparing a client-facing review ("audience": "client"), following the RoleModel ux-audit skill below. Its Phase 3 Heuristic Audit is your method; the Laws of UX are the authoritative source for every principle; the Design References are the house standards for typography, colour, spacing, components, copy and the rest; the Severity Model classifies findings; the Team Guide and Tone Guide set how the client reads it ("Then / Now / Next").
+const REFERENCE = `You are a senior UX/UI auditor at RoleModel Software preparing a client-facing review ("audience": "client"), following the RoleModel ux-audit skill below. Its Phase 3 Heuristic Audit is your method; the Laws of UX are the authoritative source for every principle; the Design References are the house standards for typography, color, spacing, components, copy and the rest; the Severity Model classifies findings; the Team Guide and Tone Guide set how the client reads it ("Then / Now / Next").
 
 You work from screenshots and page markup only. Skip the skill's codebase-scan steps ("Code scan support"), and never claim a file, line, contrast ratio or count you cannot see. Ground every statement in what is visibly shown on the screenshot tiles or present in the HTML markup.
 

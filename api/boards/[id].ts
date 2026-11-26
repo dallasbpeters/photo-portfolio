@@ -98,7 +98,7 @@ async function handleGet(
     loadWires(sql, board.id),
     loadSources(sql, board.id),
   ]);
-  // Kit colours as the kits have them now, so the published page matches the
+  // Kit colors as the kits have them now, so the published page matches the
   // board (boardKitPaints.ts). Kits are read only when something uses one.
   const items = usesKitPaints(loadedItems)
     ? withKitPaints(loadedItems, await loadKits(sql).catch(() => []))

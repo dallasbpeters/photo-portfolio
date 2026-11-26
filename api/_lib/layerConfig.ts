@@ -34,7 +34,7 @@ const LONG_SETTINGS: Record<string, number> = {
 // A 24×36 poster at print size is 7200×10800.
 const MAX_SIDE = 16_000;
 const TOOL_ID = /^[a-z][a-z0-9-]{0,39}$/;
-/** A picture recoloured to one colour (imageAnchor.tintOf). */
+/** A picture recolored to one color (imageAnchor.tintOf). */
 const TINT = /^#[0-9a-f]{6}([0-9a-f]{2})?$/i;
 const KEY = /^[a-zA-Z][a-zA-Z0-9_-]{0,39}$/;
 
@@ -95,7 +95,7 @@ export const layerPaint = (v: unknown) =>
  * A layer's link to a brand component: which component (c), which copy of it
  * on the board (i), which of its layers (l), the component version it last
  * took (v), and the values that version gave it (base): text, font size,
- * colours, place. Anything malformed drops the link, which leaves an
+ * colors, place. Anything malformed drops the link, which leaves an
  * ordinary layer.
  */
 export const parseComponentLink = (raw: unknown): Bag | null => {
@@ -144,7 +144,7 @@ const MAX_PROPS = 40;
 
 /**
  * A placed component (kind "component"): which component, and the value set
- * for each of its properties (text, or a colour), by property id. Values not
+ * for each of its properties (text, or a color), by property id. Values not
  * set fall back to the component's own. Without a component it's nothing.
  */
 export const parseInstanceConfig = (raw: unknown): Bag | null => {

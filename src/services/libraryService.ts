@@ -138,7 +138,7 @@ export const collectionsApi = {
   },
 };
 
-/** An image found by colour and mood (api/_lib/imageSearch.ts). */
+/** An image found by color and mood (api/_lib/imageSearch.ts). */
 export interface ImageHit {
   colors: string[];
   description: string | null;
@@ -191,7 +191,7 @@ export const imagesApi = {
 let describing: ReturnType<typeof setTimeout> | null = null;
 /**
  * Describes what was just saved, a moment after the last save of a burst,
- * so it can be found by colour and mood. Runs in the background; a failure
+ * so it can be found by color and mood. Runs in the background; a failure
  * leaves the images to the next save or the panel's Describe button.
  */
 export const describeSoon = () => {

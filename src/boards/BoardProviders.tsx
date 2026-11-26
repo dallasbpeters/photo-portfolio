@@ -10,18 +10,18 @@ import { ModelsProvider } from "./ModelsContext";
 export function BoardProviders({
   boardId,
   children,
-  colours,
+  colors,
 }: {
   boardId: string;
   children: ReactNode;
-  /** The board's colour variables, where the board can be edited. */
-  colours?: ColorVarsDoc;
+  /** The board's color variables, where the board can be edited. */
+  colors?: ColorVarsDoc;
 }) {
   return (
     <ModelsProvider>
       <ActiveBrandProvider boardId={boardId}>
-        {colours ? (
-          <ColorVarsProvider doc={colours}>{children}</ColorVarsProvider>
+        {colors ? (
+          <ColorVarsProvider doc={colors}>{children}</ColorVarsProvider>
         ) : (
           children
         )}

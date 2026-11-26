@@ -4,7 +4,7 @@ import {
   jsonHeaders,
   readPageError,
 } from "../../services/portfolioService";
-import type { StudioValues } from "./types";
+import { type StudioValues, withColorKeys } from "./types";
 
 /**
  * Saved Studio settings: a tool's settings under a name, kept on the site
@@ -118,7 +118,7 @@ export const lastValues = (tool: string): StudioValues | undefined => {
     const raw = localStorage.getItem(lastKey(tool));
     const parsed: unknown = raw ? JSON.parse(raw) : null;
     return parsed && typeof parsed === "object" && !Array.isArray(parsed)
-      ? (parsed as StudioValues)
+      ? withColorKeys(parsed as StudioValues)
       : undefined;
   } catch {
     return undefined;

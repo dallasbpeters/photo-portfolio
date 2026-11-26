@@ -7,7 +7,7 @@ import { EMPTY_KIT } from "../../../config/brandKit.js";
 import type { BrandKit } from "../../services/brandKitService";
 
 /**
- * The board's Brand panel: picking a brand shows its colours, logos and
+ * The board's Brand panel: picking a brand shows its colors, logos and
  * references, remembers the choice for the board, and drops a logo onto the
  * board when it's clicked.
  */
@@ -45,7 +45,7 @@ const kit: BrandKit = {
         date: "2026-10-31",
         id: "r1",
         source: "Obsidian",
-        title: "CTA colour",
+        title: "CTA color",
       },
     ],
   },
@@ -159,7 +159,7 @@ describe("BrandDock", () => {
     expect(el.textContent).toContain("Pick a brand");
     await choose(el, "Bird Creek");
     expect(el.querySelectorAll(".brand-dock__swatch")).toHaveLength(2);
-    expect(el.textContent).toContain("CTA colour");
+    expect(el.textContent).toContain("CTA color");
     await flush();
     expect(
       el.querySelector('img[src="https://example.com/crew.jpg"]')
@@ -181,7 +181,7 @@ describe("BrandDock", () => {
     });
   });
 
-  it("gives the board's colour pickers the brand palette, remembered per board", async () => {
+  it("gives the board's color pickers the brand palette, remembered per board", async () => {
     const el = await render(
       <ActiveBrandProvider boardId="b3">
         <BrandDock onClose={vi.fn()} onInsert={vi.fn()} />

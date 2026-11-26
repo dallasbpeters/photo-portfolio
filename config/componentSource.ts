@@ -79,7 +79,7 @@ const slugOf = (kind: string, name: string): string[] => {
 const px = (n: number | undefined): string | undefined =>
   n === undefined ? undefined : `${n}px`;
 
-/** Kinds outlined by default, and how strongly (percent of the text colour). */
+/** Kinds outlined by default, and how strongly (percent of the text color). */
 const FAINT: Partial<Record<string, number>> = {
   card: 30,
   input: 25,
@@ -91,7 +91,7 @@ const FAINT: Partial<Record<string, number>> = {
 /** The look as custom properties, in a fixed order; unset ones are left out. */
 const tokensOf = (el: ReviewConceptElement): [string, string][] => {
   // As the app draws the box: a border and shadow only on kinds that take
-  // one, the form fields and cards outlined faintly when given no colour.
+  // one, the form fields and cards outlined faintly when given no color.
   const boxed = takesBox(el.kind);
   let border = "none";
   if (boxed && el.borderColor) {

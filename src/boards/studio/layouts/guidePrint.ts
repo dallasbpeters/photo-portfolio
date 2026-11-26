@@ -1,14 +1,12 @@
 import type { StudioParam, StudioValues } from "../types";
-import type { BrandCopy } from "./brandCopy";
 import {
   type Box,
   folio,
-  logoScaleOf,
   pageBody,
   pageTitle,
   runningHead,
 } from "./guideParts";
-import { rect, setText } from "./layoutKit";
+import { rect, rolesOf, setText } from "./layoutKit";
 import type { LayoutKit } from "./layoutTool";
 import {
   cardBack,
@@ -16,6 +14,7 @@ import {
   letterhead,
   type PrintWords,
 } from "./printLayouts";
+import { PRINT_PARAMS, PRINT_SECTIONS } from "./printParams";
 import { raw, shifted } from "./tape";
 
 /**
@@ -61,30 +60,53 @@ const line = (v: StudioValues, key: string, start: string) => {
 /** The words on the pieces: typed on the page, else the brand's, else samples. */
 export const stationeryWords = (k: LayoutKit): PrintWords => {
   const b = k.brand;
-  const site = b?.site ?? "northlight.studio";
+  const c = b?.contact;
+  // Typed on the page, else the brand's own, else (with no brand at all)
+  // the sample. A brand missing a line leaves it off: never a sample name.
+  const from = (key: string, own: string | null | undefined, sample: string) =>
+    line(k.v, key, b ? (own ?? "") : sample);
+  // A line switched off in the settings is left off the card.
+  const shown = (key: string, text: string) => (k.v[key] === false ? "" : text);
   return {
-    address: line(k.v, "address", SAMPLE.address),
-    email: line(k.v, "email", `hello@${site}`),
-    name: line(k.v, "cardName", SAMPLE.name),
-    phone: line(k.v, "phone", SAMPLE.phone),
-    site,
-    tagline: b?.tagline ?? "Photographs of the north",
-    title: line(k.v, "cardTitle", SAMPLE.title),
+    address: shown("showAddress", from("address", c?.address, SAMPLE.address)),
+    email: shown(
+      "showEmail",
+      from("email", c?.email, "hello@northlight.studio")
+    ),
+    name: from("cardName", c?.name, SAMPLE.name),
+    phone: shown("showPhone", from("phone", c?.phone, SAMPLE.phone)),
+    site: shown("showSite", b?.site ?? "northlight.studio"),
+    tagline: shown(
+      "showTagline",
+      b ? (b.tagline ?? "") : "Photographs of the north"
+    ),
+    title: shown("showTitle", from("cardTitle", c?.title, SAMPLE.title)),
   };
 };
 
-/** A kit for a piece drawn at its own size, in the page's colours and type. */
+const HEX = /^#[\da-f]{6}$/i;
+
+/** The card's own color, when one is set; the page's ground on Auto. */
+const cardColor = (k: LayoutKit): string => {
+  const own = k.v.cardColor;
+  return typeof own === "string" && HEX.test(own) ? own : k.c.ground;
+};
+
+/** A kit for a piece drawn at its own size, in the page's colors and type. */
 const pieceKit = (k: LayoutKit, w: number, h: number): LayoutKit => {
   const u = Math.min(w, h * 1.8) / 100;
-  // The page's Logo size carries into the pieces' own logo settings.
-  const s = logoScaleOf(k.v);
-  const v = {
-    ...k.v,
-    backLogoSize: Math.min(70, 40 * s),
-    letterLogo: Math.min(25, 9 * s),
-    logoSize: Math.min(60, 26 * s),
+  // The card's own colors for its words, over the page's.
+  const own = (key: string) => {
+    const value = k.v[key];
+    return typeof value === "string" && HEX.test(value) ? value : undefined;
   };
-  return { ...k, H: h, m: u * 7, u, v, W: w, wide: w / h > 1.4 };
+  const c = {
+    ...k.c,
+    head: own("cardNameColor") ?? k.c.head,
+    kicker: own("cardTitleColor") ?? k.c.kicker,
+    text: own("cardTextColor") ?? k.c.text,
+  };
+  return { ...k, c, H: h, m: u * 7, u, W: w, wide: w / h > 1.4 };
 };
 
 /**
@@ -169,12 +191,16 @@ export const cardPage = (k: LayoutKit): string => {
   }
   return (
     top.svg +
-    placed(k, frontBox, (pk) => cardFront(pk, words), c.ground) +
+    placed(k, frontBox, (pk) => cardFront(pk, words), cardColor(k)) +
     caption(k, "Front · 3.5 × 2 in", frontBox) +
     placed(
       k,
       backBox,
-      (pk) => cardBack(pk, { ...words, name: k.brand?.name ?? words.name }),
+      (pk) =>
+        cardBack(pk, {
+          ...words,
+          name: k.brand?.contact?.company ?? k.brand?.name ?? words.name,
+        }),
       c.accent
     ) +
     caption(k, "Back · 3.5 × 2 in", backBox)
@@ -184,7 +210,10 @@ export const cardPage = (k: LayoutKit): string => {
 export const letterPage = (k: LayoutKit): string => {
   const { c, m, u, W, H } = k;
   const words = stationeryWords(k);
-  const letterWords = { ...words, name: k.brand?.name ?? words.name };
+  const letterWords = {
+    ...words,
+    name: k.brand?.contact?.company ?? k.brand?.name ?? words.name,
+  };
   const aspect = LETTER.w / LETTER.h;
   const footY = H - m - u * 5;
   if (k.wide) {
@@ -237,23 +266,102 @@ export const letterPage = (k: LayoutKit): string => {
 };
 
 /** The lines the stationery pages print, typed on the page itself. */
-export const STATIONERY_PARAMS: StudioParam[] = (
-  [
-    ["cardName", "Name on the card", SAMPLE.name],
-    ["cardTitle", "Title on the card", SAMPLE.title],
-    ["email", "Email", "hello@your site"],
-    ["phone", "Phone", SAMPLE.phone],
-    ["address", "Address", SAMPLE.address],
-  ] as const
-).map(
-  ([key, label, start]): StudioParam => ({
+const isCardPage = (v: StudioValues) => v.layout === GUIDE_CARD;
+const isLetterPage = (v: StudioValues) => v.layout === GUIDE_LETTER;
+
+/** Which of Brand Layouts' print settings each stationery page takes. */
+const CARD_KEYS = new Set([
+  "showTitle",
+  "printAlign",
+  "logoPlace",
+  "logoSize",
+  "cardBar",
+  "showName",
+  "showTagline",
+  "backGround",
+  "backLogoSize",
+  "cardBackColor",
+]);
+const LETTER_KEYS = new Set([
+  "headerLayout",
+  "contactPlace",
+  "headRule",
+  "letterLogo",
+  "pageMargin",
+]);
+
+/**
+ * The card and letterhead settings of Brand Layouts (printLayouts.ts), on
+ * the guideline pages that show them: the card page has every card setting,
+ * front and back; the letterhead page every letterhead one; both the
+ * contact lines and which of them show.
+ */
+const PIECE_PARAMS: StudioParam[] = PRINT_PARAMS.map((p) => {
+  let when = isStationery;
+  if (CARD_KEYS.has(p.key)) {
+    when = isCardPage;
+  } else if (LETTER_KEYS.has(p.key)) {
+    when = isLetterPage;
+  }
+  return { ...p, when };
+});
+
+export const STATIONERY_SECTIONS = PRINT_SECTIONS;
+
+export const STATIONERY_PARAMS: StudioParam[] = [
+  ...(
+    [
+      ["cardName", "Name on the card", SAMPLE.name],
+      ["cardTitle", "Title on the card", SAMPLE.title],
+    ] as const
+  ).map(
+    ([key, label, start]): StudioParam => ({
+      default: "",
+      key,
+      label,
+      maxLength: 80,
+      placeholder: (_v, brand) =>
+        brand
+          ? (brand.contact?.[key === "cardName" ? "name" : "title"] ?? "")
+          : start,
+      section: "print",
+      type: "text",
+      when: isCardPage,
+    })
+  ),
+  {
+    auto: (v, palette) => rolesOf(palette, v).ground,
     default: "",
-    key,
-    label,
-    maxLength: 80,
-    placeholder: (_v, brand: BrandCopy | null) =>
-      key === "email" && brand ? `hello@${brand.site}` : start,
-    type: "text",
-    when: isStationery,
-  })
-);
+    key: "cardColor",
+    label: "Card color (front)",
+    section: "print",
+    type: "color",
+    when: isCardPage,
+  },
+  ...(
+    [
+      ["cardNameColor", "Name color", "head"],
+      ["cardTitleColor", "Title color", "kicker"],
+      ["cardTextColor", "Contact color", "text"],
+    ] as const
+  ).map(
+    ([key, label, role]): StudioParam => ({
+      auto: (v, palette) => {
+        const r = rolesOf(palette, v);
+        const auto = {
+          head: r.ink,
+          kicker: r.accent,
+          text: r.muted,
+        };
+        return auto[role];
+      },
+      default: "",
+      key,
+      label,
+      section: "print",
+      type: "color",
+      when: isCardPage,
+    })
+  ),
+  ...PIECE_PARAMS,
+];

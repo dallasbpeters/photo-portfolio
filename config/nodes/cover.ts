@@ -118,7 +118,7 @@ export const COVER: NodeType = {
       /*
        * Up to six hexes, comma separated. What `clamp` pulls toward.
        *
-       * Text rather than six colour wells: a palette is pasted from somewhere
+       * Text rather than six color wells: a palette is pasted from somewhere
        * else far more often than it is picked one swatch at a time, and this
        * is the same shape the Palette node already writes.
        */

@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it } from "vitest";
  * Seconds picker was: a value nobody could read.
  *
  * `[data-surface="board"]` already did this for buttons. These assertions say
- * it now does it for the rest, and they read the resolved colour out of
+ * it now does it for the rest, and they read the resolved color out of
  * Chromium rather than trusting the file, because the whole failure was a
  * variable that resolved somewhere other than where it appeared to.
  */
@@ -43,7 +43,7 @@ afterEach(() => {
 describe("a control on the board", () => {
   it("writes in the board's ink, not the admin's", () => {
     // `text-foreground` is what SelectTrigger uses. On the board it has to mean
-    // the board's writing colour or the control is illegible on the paper it is
+    // the board's writing color or the control is illegible on the paper it is
     // actually sitting on.
     const light = on("board", false);
     expect(varOf(light, "--foreground")).toBe(varOf(light, "--board-ink"));
@@ -56,7 +56,7 @@ describe("a control on the board", () => {
     expect(varOf(dark, "--foreground")).toBe(varOf(dark, "--board-ink"));
   });
 
-  it("puts its menus on the board's panel colour", () => {
+  it("puts its menus on the board's panel color", () => {
     // An open Select is `bg-popover text-popover-foreground`. A dark popover
     // over a light board is a hole in the canvas.
     const light = on("board", false);
@@ -72,7 +72,7 @@ describe("a control on the board", () => {
     expect(varOf(light, "--border")).toBe(varOf(light, "--input"));
   });
 
-  it("still has a quieter colour for secondary text", () => {
+  it("still has a quieter color for secondary text", () => {
     // `--muted-foreground` is the placeholder and the chevron. It must be
     // dimmer than the ink and still legible — mixed toward the surface rather
     // than set to a grey that only suits one of the two themes.

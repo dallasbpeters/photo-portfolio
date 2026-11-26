@@ -4,8 +4,8 @@
  * Same floating-strip treatment as DrawToolbar, which it sits beside. See the
  * note there on why the control radius is its own token.
  *
- * The two invert states keep their sky/rose palette as literal colours. They
- * are the one place on the board where colour carries the meaning rather than
+ * The two invert states keep their sky/rose palette as literal colors. They
+ * are the one place on the board where color carries the meaning rather than
  * decorating it — "painted = keep" against "painted = change" — and the theme
  * tokens are a single ink and ground, with nothing in them for an opposed pair.
  * Naming them here at least puts the pair in one place.

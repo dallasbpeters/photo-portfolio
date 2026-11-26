@@ -53,7 +53,7 @@ describe("buildScheme", () => {
     expect(hueOffsets(4, "spread", 360)).toEqual([0, 90, 180, 270]);
     const hues = make().map((c) => lch(c).h);
     for (const [i, h] of hues.entries()) {
-      // Within a few degrees: bringing a colour into sRGB can nudge its hue.
+      // Within a few degrees: bringing a color into sRGB can nudge its hue.
       expect(hueGap(h, (hues[0] ?? 0) + 90 * i)).toBeLessThan(12);
     }
   });
@@ -101,7 +101,7 @@ describe("buildScheme", () => {
     );
   });
 
-  it("takes a hue set by hand for one colour and leaves the rest", () => {
+  it("takes a hue set by hand for one color and leaves the rest", () => {
     const plain = make();
     const moved = make({ manual: [null, null, { h: 40 }] });
     expect(hueGap(lch(moved[2] ?? "").h, 40)).toBeLessThan(8);
@@ -111,7 +111,7 @@ describe("buildScheme", () => {
     expect(hueSpacing([350, 10, 180])).toBe(20);
   });
 
-  it("keeps a locked colour where it is", () => {
+  it("keeps a locked color where it is", () => {
     const out = make({ locked: [null, null, "#123456"], model: "companion" });
     expect(out[2]).toBe("#123456");
   });
@@ -201,10 +201,10 @@ describe("dialling a palette in", () => {
     });
   };
 
-  it("drags one colour round the wheel and leaves the others", async () => {
+  it("drags one color round the wheel and leaves the others", async () => {
     const { done, hexes, host } = await mount();
     const before = hexes();
-    dragTo(host, "Colour 3 on the hue wheel", 40);
+    dragTo(host, "Color 3 on the hue wheel", 40);
     const after = hexes();
     expect(hueGap(lch(after[2] ?? "").h, 40)).toBeLessThan(8);
     expect([after[0], after[1], after[3]]).toEqual([
@@ -216,7 +216,7 @@ describe("dialling a palette in", () => {
     act(() =>
       (
         host.querySelector(
-          '[aria-label="Colour 3 on the hue wheel"]'
+          '[aria-label="Color 3 on the hue wheel"]'
         ) as HTMLElement
       ).dispatchEvent(new MouseEvent("dblclick", { bubbles: true }))
     );
@@ -270,17 +270,17 @@ describe("dialling a palette in", () => {
     done();
   });
 
-  it("sets one colour by hand, syncs it back, and switches them all off", async () => {
+  it("sets one color by hand, syncs it back, and switches them all off", async () => {
     const { done, hexes, host } = await mount();
     const press = (label: string) =>
       act(() =>
         (host.querySelector(`[aria-label="${label}"]`) as HTMLElement).click()
       );
     const before = hexes();
-    press("Edit colour 2");
+    press("Edit color 2");
     const set = dial(host);
-    set("Colour 2 lightness", "30");
-    set("Colour 2 chroma", "0.05");
+    set("Color 2 lightness", "30");
+    set("Color 2 chroma", "0.05");
     const mine = lch(hexes()[1] ?? "");
     expect(mine.l).toBeCloseTo(0.3, 1);
     expect(mine.c).toBeLessThan(0.07);
@@ -290,13 +290,13 @@ describe("dialling a palette in", () => {
       before[3],
     ]);
     const byHand = hexes();
-    // Individual colours off: everything follows the anchor again...
+    // Individual colors off: everything follows the anchor again...
     const toggle = host.querySelector(
       ".studio-scheme__switch input"
     ) as HTMLElement;
     act(() => toggle.click());
     expect(hexes()).toEqual(before);
-    // ...and on again brings the hand-set colour back.
+    // ...and on again brings the hand-set color back.
     act(() => toggle.click());
     expect(hexes()).toEqual(byHand);
     // Sync to anchor lets go of just that one for good.
@@ -313,7 +313,7 @@ describe("dialling a palette in", () => {
 
   it("is as it was left after going to another tool and back", async () => {
     const first = await mount();
-    dragTo(first.host, "Colour 3 on the hue wheel", 40);
+    dragTo(first.host, "Color 3 on the hue wheel", 40);
     act(() =>
       (
         [...first.host.querySelectorAll("[role=radio]")].find(

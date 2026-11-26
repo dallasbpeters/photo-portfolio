@@ -3,12 +3,12 @@
  *
  * A template is three pictures and a few numbers, made once from a bought
  * Photoshop mockup by scripts/bake-mockup.py: `a` is the photograph with the
- * cover painted black, `b` is how much of the cover's colour reaches each
+ * cover painted black, `b` is how much of the cover's color reaches each
  * pixel, and `uv` says which point of the cover lands where — the Smart
  * Object's perspective and its warp mesh, resolved to 12 bits. The finished picture is
  * then, per pixel,
  *
- *     out = a + b · cover(uv)  (+ s · spineColour, + k · back(uvb), where shown)
+ *     out = a + b · cover(uv)  (+ s · spineColor, + k · back(uvb), where shown)
  *
  * which is one texture lookup and a multiply-add. All the shading the
  * mockup's author painted — the page curl, the sheen, the shadow across the
@@ -36,7 +36,7 @@ export interface MockupTemplateManifest {
   height: number;
   id: string;
   label: string;
-  /** True when the template has a spine strip that takes a colour. */
+  /** True when the template has a spine strip that takes a color. */
   spine: boolean;
   width: number;
 }
@@ -173,7 +173,7 @@ export const loadTemplate = (base: string): Promise<LoadedTemplate> => {
  * shown whole rather than stretched. A 6 × 9 cover on a book the mockup's
  * author drew at 0.70 is a 6% stretch, invisible in a photograph; a square
  * cover on the same book is not, and gets the whole picture with the edge
- * colour either side.
+ * color either side.
  */
 const STRETCH_TOLERANCE = 0.08;
 
@@ -183,7 +183,7 @@ const STRETCH_TOLERANCE = 0.08;
  * A template was warped for the book its author drew, which is rarely the
  * exact trim of the cover it is handed. Cropping cut the title off a 6 × 9
  * cover on a 0.70 book, so a near miss is stretched to fit — nothing lost —
- * and a far one is shown whole on the cover's own edge colour. Sampled at
+ * and a far one is shown whole on the cover's own edge color. Sampled at
  * twice the largest the cover will appear, so bilinear lookup below has
  * something to average.
  */
@@ -299,7 +299,7 @@ type Rgb = [number, number, number];
 interface Shading {
   /** The photograph with the covers black. */
   a: Uint8ClampedArray;
-  /** How much of the cover's colour reaches each pixel. */
+  /** How much of the cover's color reaches each pixel. */
   b: Uint8ClampedArray;
   /** The back cover's shading and map, where the template shows one. */
   back: {
@@ -313,20 +313,20 @@ interface Shading {
   covers: ImageData[];
   /** The spine strip's shading, where the template has one. */
   spine: Uint8ClampedArray | null;
-  spineColour: Rgb;
+  spineColor: Rgb;
   uv: Uint8ClampedArray;
 }
 
-/** Adds `shade · colour / 255` for one pixel into `into`. */
+/** Adds `shade · color / 255` for one pixel into `into`. */
 const addLit = (
   into: Rgb,
   lit: Uint8ClampedArray,
   p: number,
-  colour: Rgb
+  color: Rgb
 ): void => {
-  into[0] += (lit[p] * colour[0]) / 255;
-  into[1] += (lit[p + 1] * colour[1]) / 255;
-  into[2] += (lit[p + 2] * colour[2]) / 255;
+  into[0] += (lit[p] * color[0]) / 255;
+  into[1] += (lit[p + 1] * color[1]) / 255;
+  into[2] += (lit[p + 2] * color[2]) / 255;
 };
 
 /** The cover's contribution to pixel p, if the pixel is on a cover. */
@@ -342,7 +342,7 @@ const addCover = (into: Rgb, s: Shading, p: number, px: Rgb): void => {
   addLit(into, s.b, p, px);
 };
 
-/** The back cover's contribution: the wrap's back panel, or the spine colour. */
+/** The back cover's contribution: the wrap's back panel, or the spine color. */
 const addBack = (into: Rgb, s: Shading, p: number, px: Rgb): void => {
   if (!s.back) {
     return;
@@ -355,7 +355,7 @@ const addBack = (into: Rgb, s: Shading, p: number, px: Rgb): void => {
     sample(s.back.src, uvb[0], uvb[1], px);
     addLit(into, s.back.k, p, px);
   } else {
-    addLit(into, s.back.k, p, s.spineColour);
+    addLit(into, s.back.k, p, s.spineColor);
   }
 };
 
@@ -370,7 +370,7 @@ const shade = (s: Shading, width: number, height: number): ImageData => {
     into[1] = s.a[p + 1];
     into[2] = s.a[p + 2];
     if (s.spine) {
-      addLit(into, s.spine, p, s.spineColour);
+      addLit(into, s.spine, p, s.spineColor);
     }
     addCover(into, s, p, px);
     addBack(into, s, p, px);
@@ -388,7 +388,7 @@ const shade = (s: Shading, width: number, height: number): ImageData => {
  * Bilinear on the cover, because the UV map has sub-pixel precision and a
  * nearest lookup would show the cover's pixel grid as moiré across the warp.
  * Where the template shows a back cover, it takes the wrap's back panel when
- * a wrap is given and the spine colour otherwise.
+ * a wrap is given and the spine color otherwise.
  */
 export const renderTemplate = async (
   base: string,
@@ -437,7 +437,7 @@ export const renderTemplate = async (
       books: t.books?.data ?? null,
       covers: srcs,
       spine: t.s?.data ?? null,
-      spineColour: hexToRgb(options.spine),
+      spineColor: hexToRgb(options.spine),
       uv: t.uv.data,
     },
     width,

@@ -7,7 +7,7 @@ const PRETEXT = [
   { name: "Ink", role: "ink", value: "#000000" },
 ];
 
-test("another brand's colours change the colours, not the kit's names", () => {
+test("another brand's colors change the colors, not the kit's names", () => {
   const next = keepPaletteNames(
     PRETEXT,
     ["#009387", "#3D5A45"],
@@ -19,7 +19,7 @@ test("another brand's colours change the colours, not the kit's names", () => {
   expect(next).toEqual([
     { name: "Primary", role: "button", value: "#009387" },
     { name: "Accent", role: "decorative", value: "#3d5a45" },
-    // Past the new colours, the kit's own stay.
+    // Past the new colors, the kit's own stay.
     { name: "Ink", role: "ink", value: "#000000" },
   ]);
 });
@@ -33,7 +33,7 @@ test("a place the kit had nothing in takes the loaded name", () => {
   expect(next[1]).toEqual({ name: "Panel", role: "surface", value: "#222222" });
 });
 
-test("keeps a named variable even when another role uses the same colour", () => {
+test("keeps a named variable even when another role uses the same color", () => {
   const next = keepPaletteNames(PRETEXT, ["#000000"]);
   expect(next.map((e) => e.name)).toEqual(["Primary", "Accent", "Ink"]);
   expect(next[2]).toEqual(PRETEXT[2]);

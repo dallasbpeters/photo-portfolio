@@ -270,7 +270,7 @@ export function SiteSettingsPanel() {
                 />
                 <span>
                   {/* tabular-nums: these recompute on every pointer move while
-                      a colour picker is being dragged, and proportional digits
+                      a color picker is being dragged, and proportional digits
                       make the sentence jitter as the ratio changes. */}
                   {bodyContrast < AA_NORMAL ? (
                     <>

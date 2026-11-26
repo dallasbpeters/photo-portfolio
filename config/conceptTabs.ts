@@ -1,8 +1,8 @@
 import { isConceptPaint } from "./conceptColor.js";
 /**
  * A tabs element's look: the indicator under the active tab, the active and
- * inactive tab colours, and the row's height. Each is optional; without it
- * the tabs draw as before (text colour, a 2px line, the inactive ones
+ * inactive tab colors, and the row's height. Each is optional; without it
+ * the tabs draw as before (text color, a 2px line, the inactive ones
  * softer, height from the padding).
  */
 export interface ConceptTabLook {

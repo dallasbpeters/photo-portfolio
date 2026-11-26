@@ -237,7 +237,7 @@ export interface BoardItem {
   runError: string | null;
   runState: RunState | null;
   /**
-   * How a `text` or `note` item's words are set: family, weight, colour and the
+   * How a `text` or `note` item's words are set: family, weight, color and the
    * rest. Optional rather than required because an item built by a tool, or
    * returned by an older deploy, simply has none — and null on every property
    * renders exactly what the board rendered before any of this existed.
@@ -281,7 +281,7 @@ export interface BoardSource {
 }
 
 export interface Board {
-  /** Named colours kept on the board (src/boards/colorVars). */
+  /** Named colors kept on the board (src/boards/colorVars). */
   colorVars?: { id: string; name: string; value: string }[];
   /** The components its instances place (detail responses only). */
   components?: BrandComponent[];

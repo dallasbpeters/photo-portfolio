@@ -33,7 +33,7 @@ export const useComponentProps = (keep: (list: BrandComponent[]) => void) => {
 
   /**
    * A property added straight from an instance, without opening it. Layers
-   * like it (the same colour on the same kind of field) share it.
+   * like it (the same color on the same kind of field) share it.
    */
   const addProp = useCallback(
     (

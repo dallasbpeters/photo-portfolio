@@ -34,7 +34,7 @@ export interface ShapeGeometry {
   /** False for lines: nothing to fill. */
   closed: boolean;
   d: string;
-  /** The arrowhead, filled in the stroke colour. */
+  /** The arrowhead, filled in the stroke color. */
   head?: string;
 }
 

@@ -133,7 +133,7 @@ export interface BoardItemDto {
 }
 
 export interface BoardDto {
-  /** Admin only: the board's colour variables (src/boards/colorVars). */
+  /** Admin only: the board's color variables (src/boards/colorVars). */
   colorVars?: ColorVarDto[];
   coverUrl: string | null;
   createdAt: string;

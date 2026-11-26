@@ -59,11 +59,11 @@ const DIRS: Dir[] = ["left", "right", "top", "bottom"];
 const HEX = /^#[0-9a-f]{6}$/i;
 
 /**
- * Colours given to single letters: a comma list in step with the text, each
- * entry a letter's own colours (dark to bright) joined by "|", empty where a
- * letter keeps the type colours ("#a|#b|#c,,,#8fd6e8").
+ * Colors given to single letters: a comma list in step with the text, each
+ * entry a letter's own colors (dark to bright) joined by "|", empty where a
+ * letter keeps the type colors ("#a|#b|#c,,,#8fd6e8").
  */
-export const letterColoursOf = (value: unknown): Map<number, string[]> =>
+export const letterColorsOf = (value: unknown): Map<number, string[]> =>
   new Map(
     (typeof value === "string" ? value.split(",") : [])
       .map(
@@ -97,7 +97,7 @@ const setupOf = (v: StudioValues, ctx: RenderContext) => {
     c < cols &&
     r < rows &&
     (mask.cover[r * cols + c] ?? 0) > 0.5;
-  const letterColours = letterColoursOf(v.charColors);
+  const letterColors = letterColorsOf(v.charColors);
   const dir = DIRS.find((d) => d === v.flow) ?? "left";
   const drift = (Number(v.drift) || 0) / 100;
   const reachMax = Math.max(1, Math.round(cols * 0.25 * drift));
@@ -112,7 +112,7 @@ const setupOf = (v: StudioValues, ctx: RenderContext) => {
     inside,
     lanes: Math.max(0, Number(v.lanes) || 0),
     letter: mask.letter,
-    letterColours,
+    letterColors,
     loose: colorsOf(v.scatter, SCATTER, 3),
     order: (Number(v.order) || 0) / 100,
     reach: drift > 0 ? reachOf(inside, cols, rows, dir, reachMax) : null,
@@ -143,8 +143,8 @@ const letterPixel = (
 ): string | null => {
   const a = rand();
   const b = rand();
-  // A letter given its own colours draws from them, with the same lanes.
-  const shape = o.letterColours.get(o.letter[at] ?? -1) ?? o.shape;
+  // A letter given its own colors draws from them, with the same lanes.
+  const shape = o.letterColors.get(o.letter[at] ?? -1) ?? o.shape;
   const lane = o.lanes === 0 || r % (o.lanes + 1) !== o.lanes;
   const p = lane
     ? o.fill * (1 - o.order + o.order * along) + o.order * 0.15
@@ -218,7 +218,7 @@ export const cutOf = (o: Setup, margin: number): Uint8Array => {
   return cut;
 };
 
-/** A cell's colour: the type, the scatter round it, or (cut out) the field. */
+/** A cell's color: the type, the scatter round it, or (cut out) the field. */
 const pixelAt = (
   o: Setup,
   cut: Uint8Array | null,
@@ -237,7 +237,7 @@ const pixelAt = (
     : loosePixel(o, at, along, rand);
 };
 
-/** Every pixel of the piece: where it is and its colour. */
+/** Every pixel of the piece: where it is and its color. */
 const eachPixel = (v: StudioValues, ctx: RenderContext, emit: TileEmit) => {
   const o = setupOf(v, ctx);
   const cut =
@@ -246,14 +246,14 @@ const eachPixel = (v: StudioValues, ctx: RenderContext, emit: TileEmit) => {
   const seed = Number(v.seed) || 1;
   const fade = edgeFadeOf(v, o.cols, o.rows);
   const put = (c: number, r: number, own: string) => {
-    const colour = fadeCell(fade, c, r, own);
-    if (colour) {
+    const color = fadeCell(fade, c, r, own);
+    if (color) {
       emit(
         "square",
         c * o.cell + o.inset,
         r * o.cell + o.inset,
         s,
-        colour,
+        color,
         false
       );
     }
@@ -317,8 +317,8 @@ export const flowTool: ImageTool = {
     const parts: string[] = groundPaint
       ? [`<rect width="${ctx.width}" height="${ctx.height}" ${groundPaint}/>`]
       : [];
-    eachPixel(v, ctx, (_kind, x, y, s, colour) => {
-      const fill = paintOf(colour);
+    eachPixel(v, ctx, (_kind, x, y, s, color) => {
+      const fill = paintOf(color);
       if (fill) {
         parts.push(
           `<rect x="${r2(x)}" y="${r2(y)}" width="${r2(s)}" height="${r2(s)}" ${fill}/>`
