@@ -11,6 +11,7 @@ describe("creative copy", () => {
         body: "All-day battery.",
         cta: "See Lumen One",
         headline: "A laptop that lasts a workday.",
+        kicker: "",
       },
     ]);
     expect(parseVariants("no json here")).toEqual([]);

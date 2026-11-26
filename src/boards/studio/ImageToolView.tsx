@@ -38,6 +38,7 @@ import type { ImageTool, StudioRecipe, StudioValues } from "./types";
 import { useBrandPicture } from "./useBrandPicture";
 import { useLayoutFrame } from "./useLayoutFrame";
 import { usePhotos } from "./usePhotos";
+import { WriteForBrand } from "./WriteForBrand";
 
 /**
  * One image generator: live preview, size, its settings, and the ways out
@@ -493,6 +494,12 @@ export function ImageToolView({
         looks={tool.looks?.filter((l) => !l.group)}
         onLoad={onValues}
         tool={tool.id}
+        values={values}
+      />
+      <WriteForBrand
+        onValues={onValues}
+        size={size}
+        tool={tool}
         values={values}
       />
       <LookTiles

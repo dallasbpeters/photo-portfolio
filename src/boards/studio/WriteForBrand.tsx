@@ -1,0 +1,128 @@
+import { PenLine } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { brandKitsApi } from "../../services/brandKitService";
+import { useActiveBrand } from "../brand/ActiveBrand";
+import { useBrandCopy } from "./layouts/brandCopy";
+import type { ImageTool, StudioValues } from "./types";
+
+/**
+ * "Write for my brand": the layout's lines written by Claude in the chosen
+ * kit's voice, from what the kit knows (its name, tagline, site and voice
+ * notes), shaped to the layout (a date line, a stat, a review). Three takes
+ * come back, each a different angle; the first goes in, the others are a
+ * click away. A button is only written where one was already typed.
+ */
+
+interface Take {
+  angle: string;
+  body: string;
+  cta: string;
+  headline: string;
+  kicker?: string;
+}
+
+/** What the kit knows about itself, as lines for the brief. */
+const factsOf = (brand: ReturnType<typeof useBrandCopy>): string =>
+  brand
+    ? [
+        `Brand: ${brand.name}`,
+        brand.tagline ? `Tagline: ${brand.tagline}` : "",
+        brand.site ? `Site: ${brand.site}` : "",
+        ...brand.sentences.slice(0, 4).map((s) => `About: ${s}`),
+      ]
+        .filter(Boolean)
+        .join("\n")
+    : "";
+
+export function WriteForBrand({
+  onValues,
+  size,
+  tool,
+  values,
+}: {
+  onValues: (values: StudioValues) => void;
+  size: { h: number; w: number };
+  tool: ImageTool;
+  values: StudioValues;
+}) {
+  const kit = useActiveBrand()?.kit ?? null;
+  const brand = useBrandCopy();
+  const [takes, setTakes] = useState<Take[]>([]);
+  const [shown, setShown] = useState(-1);
+  const [busy, setBusy] = useState(false);
+  if (!(tool.writeBrief && kit)) {
+    return null;
+  }
+
+  const use = (take: Take, i: number) => {
+    setShown(i);
+    const typedCta = typeof values.cta === "string" && values.cta.trim();
+    onValues({
+      ...values,
+      body: take.body,
+      headline: take.headline,
+      kicker: take.kicker ?? "",
+      ...(typedCta ? { cta: take.cta || values.cta } : {}),
+    });
+  };
+
+  const write = async () => {
+    setBusy(true);
+    try {
+      const said = (key: string) =>
+        typeof values[key] === "string" ? String(values[key]) : "";
+      const got = await brandKitsApi.writeCopy(kit.id, {
+        brief: [factsOf(brand), tool.writeBrief?.(values) ?? ""]
+          .filter(Boolean)
+          .join("\n\n"),
+        current: {
+          body: said("body"),
+          cta: said("cta"),
+          headline: said("headline"),
+        },
+        language: "",
+        size: `${size.w}×${size.h}`,
+      });
+      setTakes(got);
+      const [first] = got;
+      if (first) {
+        use(first, 0);
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't write it");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="studio__field studio-write">
+      <span>Words</span>
+      <div className="studio-write__row">
+        <Button
+          disabled={busy}
+          onClick={() => void write()}
+          size="xs"
+          variant="outline"
+        >
+          <PenLine aria-hidden size={14} />
+          {busy ? "Writing…" : `Write for ${kit.name}`}
+        </Button>
+        {takes.map((take, i) => (
+          <Button
+            aria-pressed={shown === i}
+            key={`${take.angle}-${take.headline}`}
+            onClick={() => use(take, i)}
+            size="xs"
+            title={take.headline}
+            variant="header"
+          >
+            {take.angle || `Take ${i + 1}`}
+          </Button>
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -14,11 +14,13 @@ export interface CopySet {
   body: string;
   cta: string;
   headline: string;
+  /** The small line over the headline; empty when the brief asks for none. */
+  kicker: string;
 }
 
 export interface CopyRequest {
   brief: string;
-  current: Omit<CopySet, "angle">;
+  current: Omit<CopySet, "angle" | "kicker">;
   /** Target language name, e.g. "Deutsch". Empty keeps the brand's. */
   language: string;
   /** "1080×1920" — shorter copy for smaller ads. */
@@ -43,10 +45,12 @@ export const readCopyRequest = (body: Record<string, unknown>): CopyRequest => {
 };
 
 const SYSTEM = `You write display ad copy for a brand. Reply with JSON only, no prose, no code fences:
-{"variants":[{"angle":"","headline":"","body":"","cta":""}]}
+{"variants":[{"angle":"","kicker":"","headline":"","body":"","cta":""}]}
 Rules:
 - Write in the brand's voice exactly as described. Never invent claims, prices, numbers or offers that are not in the brief or the current copy.
 - Headline: at most 7 words. Body: at most 18 words. CTA: 2 to 4 words, a verb first.
+- Kicker: the small line over the headline, at most 5 words; only when the brief asks for one, otherwise "". Leave it "" rather than invent a date, a number or an offer.
+- Follow the brief's word counts where it gives them.
 - Each variant takes a clearly different angle; "angle" says which in under 8 words.
 - No emoji, no hashtags, no exclamation marks unless the voice asks for them.`;
 
@@ -102,6 +106,7 @@ export const parseVariants = (text: string): CopySet[] => {
         body: clamp(v.body, 300),
         cta: clamp(v.cta, 40),
         headline: clamp(v.headline, 120),
+        kicker: clamp(v.kicker, 60),
       }))
       .filter((v) => v.headline)
       .slice(0, 3);

@@ -16,6 +16,7 @@ import { SchemeTool } from "./color/SchemeTool";
 import type { StudioComposition } from "./composition";
 import { ImageToolView, type StudioEditing } from "./ImageToolView";
 import { lastValues, rememberValues } from "./presets";
+import { StudioBrandPick } from "./StudioBrandPick";
 import { SHADER_TOOL_ID, ShaderTool } from "./shader/ShaderTool";
 import {
   DEFAULT_PALETTE,
@@ -229,12 +230,8 @@ export function StudioPanel({
       <header className="studio__head" {...(docked ? {} : drag.handleProps)}>
         <GripVertical aria-hidden className="studio__grip" size={14} />
         <strong>Studio</strong>
-        <span className="studio__brand">
-          {frame ? `for ${frame.name}` : ""}
-          {frame && brand?.kit ? " · " : ""}
-          {brand?.kit ? `in ${brand.kit.name}` : ""}
-          {frame || brand?.kit ? "" : "no brand chosen"}
-        </span>
+        {frame ? <span className="studio__brand">for {frame.name}</span> : null}
+        <StudioBrandPick />
         {DOCKS.map(({ Icon, id, label }) => (
           <button
             aria-label={label}

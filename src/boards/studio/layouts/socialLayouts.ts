@@ -370,6 +370,7 @@ export const SOCIAL_LAYOUTS: Layout[] = [
 export const socialLayoutsTool = layoutsTool({
   blurb:
     "Post layouts (announcement, quote, photo and caption, event, testimonial, carousel cover) in the brand's colors and type, at any size. Words stay editable.",
+  brandOnly: true,
   id: "social-layouts",
   layouts: [...SOCIAL_LAYOUTS, ...MORE_LAYOUTS],
   name: "Social Layouts",

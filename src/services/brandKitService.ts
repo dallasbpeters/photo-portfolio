@@ -296,7 +296,13 @@ export const brandKitsApi = {
       size: string;
     }
   ): Promise<
-    { angle: string; body: string; cta: string; headline: string }[]
+    {
+      angle: string;
+      body: string;
+      cta: string;
+      headline: string;
+      kicker?: string;
+    }[]
   > => {
     const res = await fetch(`${apiBase()}/api/brand-kits`, {
       body: JSON.stringify({ action: "copy", kitId, ...req }),
@@ -312,6 +318,7 @@ export const brandKitsApi = {
         body: string;
         cta: string;
         headline: string;
+        kicker?: string;
       }[];
     };
     return json.variants;

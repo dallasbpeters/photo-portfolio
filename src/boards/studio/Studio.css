@@ -41,6 +41,20 @@
   opacity: 0.5;
 }
 
+/* The brand the Studio works in, chosen in its header. */
+.studio__brand-pick {
+  flex: 1;
+  min-width: 0;
+}
+
+/* "Write for my brand": the button, then each take's angle. */
+.studio-write__row {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2 / -1;
+  gap: var(--spacing);
+}
+
 .studio__brand {
   flex: 1;
   font-size: 0.75rem;

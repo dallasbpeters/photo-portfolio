@@ -263,4 +263,9 @@ export interface ImageTool {
    * unevenly from an SVG file).
    */
   vector?: boolean;
+  /**
+   * What this piece is, for the copy writer ("Write for my brand"): which
+   * lines it has and how long each should be. Layout tools only.
+   */
+  writeBrief?: (values: StudioValues) => string;
 }

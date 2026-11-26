@@ -97,7 +97,9 @@ export const wordFor = (
   layout: Layout | undefined,
   field: Field,
   typed: unknown,
-  brand: BrandCopy | null
+  brand: BrandCopy | null,
+  /** With a brand: a line the brand has no words for is left empty. */
+  brandOnly = false
 ): string => {
   if (typeof typed === "string" && typed !== "") {
     return typed.trim();
@@ -113,6 +115,11 @@ export const wordFor = (
   let fromBrand: string | null | undefined = null;
   if (brand) {
     fromBrand = own && field in own ? own[field] : brandWords(brand)[field];
+  }
+  // A brand's post never shows another business's sample words: the line
+  // stays empty for its own words (typed, or written for the brand).
+  if (brand && brandOnly && (fromBrand === null || fromBrand === undefined)) {
+    return "";
   }
   const sample =
     layout?.words[field] ?? (field === "handle" ? "@yourbrand" : "");
@@ -169,7 +176,8 @@ const faced = (family: string, weight: number): Font | null => {
 export const kitOf = (
   v: StudioValues,
   ctx: RenderContext,
-  layout?: Layout
+  layout?: Layout,
+  brandOnly = false
 ): LayoutKit => {
   const { width: W, height: H } = ctx;
   const brand = ctx.brand ?? null;
@@ -178,7 +186,7 @@ export const kitOf = (
   const u = Math.min(W, H * WIDE) / 100;
   const scale = numOr(v.scale, 100) / 100;
   const words: Record<string, string> = Object.fromEntries(
-    FIELDS.map((f) => [f, wordFor(layout, f, v[f], brand)])
+    FIELDS.map((f) => [f, wordFor(layout, f, v[f], brand, brandOnly)])
   );
   const headUpper = v.headCase
     ? v.headCase === "upper"
@@ -473,8 +481,32 @@ const looksOf = (layouts: Layout[]) => {
   return [...plain, ...dressed];
 };
 
+/** Runs of white space, folded to one in a brief. */
+const SPACES = /\s+/g;
+
+/** The copy writer's brief for a layout: what it is and each line's job. */
+const briefOf = (layout: Layout | undefined): string => {
+  if (!layout) {
+    return "";
+  }
+  const shape = (["kicker", "headline", "body"] as const)
+    .map((f) => {
+      const sample = String(layout.words[f] ?? "").trim();
+      return sample
+        ? `- ${f}: like "${sample.replace(SPACES, " ").slice(0, 90)}" (that job and length, in the brand's own words)`
+        : `- ${f}: none, leave ""`;
+    })
+    .join("\n");
+  return `A "${layout.label}" layout. Its lines, each shown with another business's sample for its job only:\n${shape}`;
+};
+
 export const layoutsTool = (spec: {
   blurb: string;
+  /**
+   * With a brand chosen, lines the brand has no words for are left empty
+   * rather than showing the layout's sample (another business's words).
+   */
+  brandOnly?: boolean;
   /** Settings for some of the layouts only (each with its own `when`). */
   extraParams?: StudioParam[];
   id: string;
@@ -518,7 +550,7 @@ export const layoutsTool = (spec: {
     ],
     render: (v, ctx) => {
       const layout = find(v);
-      const k = kitOf(v, ctx, layout);
+      const k = kitOf(v, ctx, layout, spec.brandOnly);
       // Decorations go to a frame as one piece of SVG, not as many shapes.
       const behind = raw(
         quietly(() =>
@@ -552,5 +584,6 @@ export const layoutsTool = (spec: {
     },
     sections: [...(spec.sections ?? []), DECOR_SECTION, STYLE_SECTION],
     vector: true,
+    writeBrief: (v) => briefOf(find(v)),
   };
 };
