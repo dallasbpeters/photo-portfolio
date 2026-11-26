@@ -9,7 +9,12 @@ import type {
   StudioValues,
 } from "../types";
 import type { BrandCopy } from "./brandCopy";
-import { DECOR_OPTIONS, decor } from "./decor";
+import {
+  DECOR_OPTIONS,
+  DECOR_PARAMS,
+  DECOR_SECTION,
+  decorLayer,
+} from "./decor";
 import {
   colorParams,
   type Roles,
@@ -331,8 +336,10 @@ export const copyParams = (
       key: "decor",
       label: "Decoration",
       options: DECOR_OPTIONS,
+      section: "decor",
       type: "select",
     },
+    ...DECOR_PARAMS,
     ...colorParams,
     ...STYLE_PARAMS,
   ];
@@ -483,7 +490,7 @@ export const layoutsTool = (spec: {
       // Decorations go to a frame as one piece of SVG, not as many shapes.
       const behind = raw(
         quietly(() =>
-          decor(v.decor, {
+          decorLayer(v, {
             accent: k.c.decor ?? k.c.accent,
             ground: k.c.ground,
             H: ctx.height,
@@ -502,7 +509,7 @@ export const layoutsTool = (spec: {
           withPictureStyle(pictureStyleOf(k), () => layout?.draw(k) ?? "")
       );
     },
-    sections: [...(spec.sections ?? []), STYLE_SECTION],
+    sections: [...(spec.sections ?? []), DECOR_SECTION, STYLE_SECTION],
     vector: true,
   };
 };

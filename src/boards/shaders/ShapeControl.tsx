@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Input } from "../../components/ui/input";
 import {
   Select,
@@ -8,6 +8,7 @@ import {
   SelectValue,
 } from "../../components/ui/select";
 import { useActiveBrand } from "../brand/ActiveBrand";
+import { BoardImagesContext } from "../studio/imageShelf";
 import { kindOf, parseShape, SHAPE_KINDS, type Shape } from "./shapes";
 import { sdfUrlForSvg } from "./svgSdf";
 
@@ -94,6 +95,15 @@ const useSvgCheck = (url: string) => {
     : { error: null, ready: false };
 };
 
+const FILE_NAME = /([^/?#]+)\.svg(?:[?#].*)?$/i;
+const UPLOAD_SUFFIX = /-[A-Za-z0-9]{20,}$/;
+
+/** A board SVG's name, from its file name, without the upload's suffix. */
+const svgName = (url: string, i: number): string => {
+  const file = decodeURIComponent(url.match(FILE_NAME)?.[1] ?? "");
+  return file.replace(UPLOAD_SUFFIX, "") || `SVG ${i + 1}`;
+};
+
 function SvgSource({
   onPick,
   url,
@@ -108,10 +118,15 @@ function SvgSource({
   const [typed, setTyped] = useState(url);
   useEffect(() => setTyped(url), [url]);
   const check = useSvgCheck(url);
+  // The brand's logos, then every SVG on the board (what the Studio made).
   const logoItems = logos.map((l) => ({
     label: l.label || "Logo",
     value: l.url,
   }));
+  const board = useContext(BoardImagesContext);
+  const boardItems = [...new Set(board)]
+    .filter((u) => SVG_FILE.test(u) && !logos.some((l) => l.url === u))
+    .map((u, i) => ({ label: svgName(u, i), value: u }));
   return (
     <div className="control--stacked">
       {logoItems.length > 0 ? (
@@ -136,6 +151,36 @@ function SvgSource({
             </SelectTrigger>
             <SelectContent onPointerDown={stop}>
               {logoItems.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </>
+      ) : null}
+      {boardItems.length > 0 ? (
+        <>
+          <span className="control__label">An SVG on the board</span>
+          <Select
+            items={boardItems}
+            onValueChange={(next) => {
+              if (typeof next === "string") {
+                onPick(next);
+              }
+            }}
+            value={boardItems.some((b) => b.value === url) ? url : ""}
+          >
+            <SelectTrigger
+              aria-label="An SVG on the board"
+              onPointerDown={stop}
+              size="sm"
+              tone="board"
+            >
+              <SelectValue placeholder="Pick an SVG" />
+            </SelectTrigger>
+            <SelectContent onPointerDown={stop}>
+              {boardItems.map((item) => (
                 <SelectItem key={item.value} value={item.value}>
                   {item.label}
                 </SelectItem>

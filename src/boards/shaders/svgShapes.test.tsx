@@ -175,4 +175,30 @@ describe("ShapeControl", () => {
     await act(() => new Promise((r) => setTimeout(r, 300)));
     expect(host.textContent).toContain("Shape made from this SVG");
   });
+
+  it("offers the SVGs on the board, by name, beside the address", async () => {
+    const { ShapeControl } = await import("./ShapeControl");
+    const { BoardImagesContext } = await import("../studio/imageShelf");
+    host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    const board = [
+      "https://b.test/portfolio/color-ramps-AbCdEfGhIjKlMnOpQrStUvWx.svg",
+      "https://b.test/portfolio/photo.jpg",
+    ];
+    act(() =>
+      root?.render(
+        <BoardImagesContext.Provider value={board}>
+          <ShapeControl
+            current={JSON.stringify({ type: "svg" })}
+            label="Shape"
+            onChange={() => undefined}
+          />
+        </BoardImagesContext.Provider>
+      )
+    );
+    const picker = host.querySelector('[aria-label="An SVG on the board"]');
+    expect(picker).not.toBeNull();
+    expect(host.textContent).toContain("Pick an SVG");
+  });
 });

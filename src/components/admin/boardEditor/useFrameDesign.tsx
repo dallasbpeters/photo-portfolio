@@ -218,6 +218,8 @@ export const useFrameDesign = (
       );
       return { height: frame.height, url, width: frame.width };
     },
+    /** Every picture on the board, for the pickers that offer them. */
+    pictures,
     resetScale,
   };
 };

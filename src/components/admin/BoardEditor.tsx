@@ -28,6 +28,7 @@ import { CommentsPanel } from "../../boards/panels/CommentsPanel";
 import { ElementModal } from "../../boards/panels/ElementModal";
 import { InsertPalette } from "../../boards/panels/InsertPalette";
 import type { ShaderConfig } from "../../boards/shaders/shaderConfig";
+import { BoardImagesContext } from "../../boards/studio/imageShelf";
 import { SvgEditorHost } from "../../boards/svgEditor/SvgEditorHost";
 import type { BoardComment } from "../../services/comments";
 import type {
@@ -351,18 +352,20 @@ export function BoardEditor({
         {/* The layer every board overlay belongs in. Named so a panel escaping
             its own transform has somewhere to escape to — see ElementsTab. */}
         <div className="board__overlays" data-board-overlays>
-          <FloatingTools
-            drawStyle={drawStyle}
-            drawTool={drawTool}
-            items={items}
-            onConfigChange={changeConfig}
-            onMaskChange={changeMask}
-            onStyle={setDrawStyle}
-            onTool={setDrawTool}
-            selected={selection.item}
-            shaderActions={shaderActions}
-            wires={wires}
-          />
+          <BoardImagesContext.Provider value={frameDesign.pictures}>
+            <FloatingTools
+              drawStyle={drawStyle}
+              drawTool={drawTool}
+              items={items}
+              onConfigChange={changeConfig}
+              onMaskChange={changeMask}
+              onStyle={setDrawStyle}
+              onTool={setDrawTool}
+              selected={selection.item}
+              shaderActions={shaderActions}
+              wires={wires}
+            />
+          </BoardImagesContext.Provider>
 
           <BoardToolPanel
             onAddFrame={addFrame}
