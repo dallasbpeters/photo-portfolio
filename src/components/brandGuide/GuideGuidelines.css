@@ -46,7 +46,8 @@
   grid-column: 1 / -1;
   gap: 1rem;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
+  padding: var(--spacing);
 }
 
 .guide-guidelines__bar p {
@@ -98,6 +99,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+  justify-content: flex-end;
+  padding: var(--spacing);
 }
 
 .guide-guidelines__bar a {
