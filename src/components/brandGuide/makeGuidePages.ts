@@ -140,8 +140,44 @@ export const makeGuidePages = async (
   onProgress?.(jobs.length, jobs.length);
   const board = await boardsApi.create(`${kit.name} — Brand guidelines`);
   await boardsApi.update(board.id, { items });
-  const pages = frames.map((frameId) => ({ boardId: board.id, frameId }));
+  const made = frames.map((frameId) => ({ boardId: board.id, frameId }));
   const fresh = await brandKitsApi.get(kit.id);
+  // The new set replaces the pages layouts made before; pages added to the
+  // guide by hand (a flyer, a post) stay, after it.
+  const kept = await handAdded(fresh.doc.guidelinePages, kit.name);
+  const pages = [...made, ...kept];
   await brandKitsApi.save(kit.id, { ...fresh.doc, guidelinePages: pages });
   return { boardId: board.id, pages };
+};
+
+/** Names a layout gives the frames it makes: its label, or the kit's · label. */
+const LAYOUT_LABELS = [
+  ...GUIDE_LAYOUTS.map((l) => l.label),
+  ...PRINT_PIECES.map((p) => p.label),
+];
+
+/** Whether a frame was made from a guideline or print layout. */
+const fromLayout = (frame: BoardItem, kitName: string): boolean => {
+  const tool = (frame.config?.studio as { tool?: unknown } | undefined)?.tool;
+  if (tool === guideLayoutsTool.id || tool === brandLayoutsTool.id) {
+    return true;
+  }
+  const name = (frame.body ?? "").replace(`${kitName} · `, "");
+  return LAYOUT_LABELS.some((label) => name.startsWith(label));
+};
+
+/** The guide's pages that weren't made from a layout, in their order. */
+const handAdded = async (
+  pages: GuidePage[],
+  kitName: string
+): Promise<GuidePage[]> => {
+  const ids = [...new Set(pages.map((p) => p.boardId))];
+  const boards = await Promise.all(
+    ids.map((id) => boardsApi.get(id).catch(() => null))
+  );
+  return pages.filter((page) => {
+    const board = boards.find((b) => b?.id === page.boardId);
+    const frame = board?.items?.find((i) => i.id === page.frameId);
+    return frame ? !fromLayout(frame, kitName) : false;
+  });
 };
