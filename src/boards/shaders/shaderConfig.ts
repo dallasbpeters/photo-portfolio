@@ -94,6 +94,13 @@ export interface ShaderLayer {
 /** How a wired picture fills the item: whole and letterboxed, or filling. */
 export type ImageFit = "contain" | "cover";
 
+/**
+ * How a wired picture sits in a shader that doesn't say: covering it, the
+ * way a picture fills its own frame on the board. Contain is the setting's
+ * other choice, for a picture that has to arrive whole.
+ */
+export const DEFAULT_FIT: ImageFit = "cover";
+
 export interface ShaderConfig {
   /** For the picture wired in; an ImageTexture layer has its own setting. */
   imageFit?: ImageFit;
@@ -274,12 +281,7 @@ export const newLayer = (name: string, seedSource = true): ShaderLayer => {
   return layer;
 };
 
-/**
- * A new shader: a wired picture fills it (cover). Stacks saved without a fit
- * keep contain (withImage's default), so boards made before look the same.
- */
 export const newShaderConfig = (name: string): ShaderConfig => ({
-  imageFit: "cover",
   layers: [newLayer(name)],
 });
 
@@ -346,22 +348,16 @@ export const bindImage = (layers: ShaderLayer[], url: string): ShaderLayer[] =>
 export const insertImage = (
   layers: ShaderLayer[],
   url: string,
-  fit: ImageFit = "contain"
+  fit: ImageFit = DEFAULT_FIT
 ): ShaderLayer[] => {
   const last = layers.at(-1);
   const image = {
     id: `wired-${IMAGE_LAYER}`,
     name: IMAGE_LAYER,
     /*
-     * `contain` rather than the library's default.
-     *
-     * ImageTexture defaults objectFit to "fill", which stretches the picture to
-     * the viewport — so a portrait wired into a square shader came out squashed,
-     * and nothing about the result said the aspect ratio had been thrown away.
-     *
-     * Contained rather than covered: a picture someone deliberately wired in
-     * should arrive whole, and silently cropping a third of it is the worse of
-     * the two failures.
+     * Set, rather than the library's default: ImageTexture defaults objectFit
+     * to "fill", which stretches the picture to the viewport, so a portrait
+     * wired into a square shader came out squashed.
      */
     props: { objectFit: fit, url },
   };
@@ -385,7 +381,7 @@ export const insertImage = (
 export const withImage = (
   layers: ShaderLayer[],
   imageUrl: string | null | undefined,
-  fit: ImageFit = "contain"
+  fit: ImageFit = DEFAULT_FIT
 ): ShaderLayer[] => {
   if (!imageUrl) {
     return layers;

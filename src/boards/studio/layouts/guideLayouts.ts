@@ -519,11 +519,11 @@ export const guideLayoutsTool = layoutsTool({
     ...COVER_PARAMS,
     ...LOGO_PARAMS,
     ...STATIONERY_PARAMS,
-    ...colorParams((v) => v.layout === "guide-color"),
+    ...colorParams((v) => v.layout === "guide-color", "grid"),
   ],
   id: "guide-layouts",
   layouts: GUIDE_LAYOUTS,
   name: "Brand Guidelines",
   pictureLabel: "Logo or photo",
-  sections: [...STATIONERY_SECTIONS, COLORS_SECTION],
+  sections: [COLORS_SECTION, ...STATIONERY_SECTIONS],
 });

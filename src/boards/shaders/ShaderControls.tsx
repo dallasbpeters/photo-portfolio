@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Control } from "./Control";
 import { EffectStack } from "./EffectStack";
 import {
+  DEFAULT_FIT,
   EFFECT_CATEGORIES,
   EFFECT_SHADERS,
   groupProps,
@@ -412,7 +413,7 @@ export function ShaderControls({
         ) : (
           <EffectStack
             chain={chain}
-            fit={config.imageFit ?? "contain"}
+            fit={config.imageFit ?? DEFAULT_FIT}
             onChange={(next) => put(layersOfChain(next))}
             onFitChange={(imageFit) => onChange({ ...config, imageFit })}
             onPick={setAdding}

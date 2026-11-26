@@ -179,12 +179,17 @@ export const COLORS_SECTION: StudioSection = {
   blurb:
     "Which colors the page shows, laid out as a grid, rows or columns, and what each swatch says.",
   id: "colors",
+  open: true,
   title: "Colors",
 };
 
-/** The Colors settings, shown while `when` holds (a page with swatches). */
+/**
+ * The Colors settings, shown while `when` holds (a page with swatches);
+ * `own` is that page's arrangement when the Layout setting is left alone.
+ */
 export const colorParams = (
-  when: (v: StudioValues) => boolean
+  when: (v: StudioValues) => boolean,
+  own: ColorArrangement
 ): StudioParam[] => [
   {
     count: MAX_SHOWN,
@@ -218,8 +223,8 @@ export const colorParams = (
     min: 0,
     section: "colors",
     type: "range",
-    when: (v) =>
-      v.colorLayout !== "rows" && v.colorLayout !== "columns" && when(v),
+    // Only while the colors are a grid: rows and columns have no columns to set.
+    when: (v) => when(v) && arrangementOf(v, own) === "grid",
   },
   {
     default: "values",

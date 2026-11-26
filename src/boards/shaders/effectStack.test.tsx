@@ -119,7 +119,7 @@ describe("the stack as a React component", () => {
     );
     expect(src).not.toContain("<Glass");
     expect(src).toContain(
-      '<ImageTexture objectFit="contain" url="https://example.test/pic.png" />'
+      '<ImageTexture objectFit="cover" url="https://example.test/pic.png" />'
     );
     expect(src).toContain("export default function Backdrop()");
   });

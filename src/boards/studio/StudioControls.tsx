@@ -328,6 +328,10 @@ export function StudioControls({
         const enable = s.enable
           ? params.find((p) => p.key === s.enable)
           : undefined;
+        // A section with nothing for this layout is left out, not shown empty.
+        if (!shown.some((p) => p.section === s.id)) {
+          return null;
+        }
         return (
           <SectionFold
             enabled={enable ? Boolean(settingValue(enable)) : true}

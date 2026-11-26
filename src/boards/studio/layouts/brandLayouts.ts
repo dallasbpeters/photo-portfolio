@@ -271,12 +271,12 @@ export const brandLayoutsTool = layoutsTool({
   blurb:
     "Brand sheets from the kit's colors and type: a brand board, a business card front and back (3.5 × 2 in), a letterhead (Letter or A4), a logo lockup. The photo setting is the logo.",
   extraParams: [
-    ...colorParams((v) => !v.layout || v.layout === "brand-board"),
+    ...colorParams((v) => !v.layout || v.layout === "brand-board", "rows"),
     ...PRINT_PARAMS,
   ],
   id: "brand-layouts",
   layouts: BRAND_LAYOUTS,
   name: "Brand Layouts",
   pictureLabel: "Logo",
-  sections: [...PRINT_SECTIONS, COLORS_SECTION],
+  sections: [COLORS_SECTION, ...PRINT_SECTIONS],
 });
