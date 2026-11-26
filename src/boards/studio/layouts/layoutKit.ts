@@ -55,6 +55,7 @@ const mixed = (a: string, b: string, t: number): string => {
 /** A color `rgb` can read: #rgb, #rrggbb or #rrggbbaa. */
 const HEX_COLOR = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const PAPER = "#f6f4ef";
+const SCRIM_ID_UNSAFE = /[^\da-z]/gi; // scrim ids carry their color
 const INK = "#0e1014";
 /** Below this an accent is too faint against its ground to carry anything. */
 const ACCENT_FLOOR = 2;
@@ -587,7 +588,7 @@ export const scrim = (
   box: { h: number; w: number; x: number; y: number },
   color: string
 ): string => {
-  const id = idOf("scrim", box);
+  const id = idOf(`scrim-${color.replace(SCRIM_ID_UNSAFE, "")}`, box);
   return raw(
     `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity="0"/><stop offset="1" stop-color="${color}" stop-opacity="0.82"/></linearGradient></defs>${quietly(() => rect(box.x, box.y, box.w, box.h, `url(#${id})`))}`
   );

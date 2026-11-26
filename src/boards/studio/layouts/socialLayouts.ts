@@ -1,5 +1,5 @@
 import { photo, rect, said, scrim, setText, star } from "./layoutKit";
-import { footer, kicker, stack } from "./layoutParts";
+import { footer, kicker, shadeOf, stack } from "./layoutParts";
 import { type Layout, type LayoutKit, layoutsTool, pill } from "./layoutTool";
 import { MORE_LAYOUTS } from "./moreLayouts";
 import { PHOTO_GRID } from "./photoGrid";
@@ -105,7 +105,7 @@ const photoTop: (k: LayoutKit) => string = (k) => {
 const photoFull: (k: LayoutKit) => string = (k) => {
   const { c, m, u, W, H } = k;
   const pic = photo(k.image, { h: H, w: W, x: 0, y: 0 }, c.ink);
-  const shade = scrim({ h: H * 0.6, w: W, x: 0, y: H * 0.4 }, "#000000");
+  const shade = scrim({ h: H * 0.6, w: W, x: 0, y: H * 0.4 }, shadeOf(k));
   const w = k.wide ? W * 0.6 : W - m * 2;
   const style = {
     fill: k.c.head ?? "#ffffff",
@@ -128,7 +128,7 @@ const photoFull: (k: LayoutKit) => string = (k) => {
   });
   // On a photo the accent can't be trusted to show; white can.
   const top = kicker(k, m, headY - u * 7, w, "#ffffffcc");
-  return pic + shade + top.svg + head.svg + footer(k, "#ffffffcc");
+  return pic + shade + top.svg + head.svg + footer(k, k.c.text ?? "#ffffffcc");
 };
 
 const split: (k: LayoutKit) => string = (k) => {
@@ -188,7 +188,7 @@ const testimonial: (k: LayoutKit) => string = (k) => {
     star(m + u * 2.4 + i * u * 5.6, m + u * 2.4, u * 2.4, c.accent)
   ).join("");
   const words = setText(k.head, `“${said(k.v, "headline")}”`, {
-    fill: c.ink,
+    fill: k.c.head ?? c.ink,
     keep: true,
     lead: 1.12,
     maxH: H - m * 2 - u * 30,

@@ -13,7 +13,8 @@ export const footer = (
   const y = k.H - k.m - size;
   const handle = setText(k.body, said(k.v, "handle"), {
     align,
-    fill: ink,
+    // The Body text color, when one is picked, takes the foot line too.
+    fill: k.c.text ?? ink,
     maxLines: 1,
     size,
     w: k.W - k.m * 2,
@@ -30,6 +31,18 @@ export const footer = (
  * vector except the picture, so it goes in as an SVG and stays editable as a
  * recipe: open it again and change the words.
  */
+
+const OWN_HEX = /^#[\da-f]{6}(?:[\da-f]{2})?$/i;
+
+/**
+ * The shade laid over a photo so words read on it: black, or the
+ * Background color when one is picked, since on a full-bleed photo the
+ * shade is the only ground there is to color.
+ */
+export const shadeOf = (k: LayoutKit): string => {
+  const own = k.v.bgColor;
+  return typeof own === "string" && OWN_HEX.test(own) ? own : "#000000";
+};
 
 export const kicker = (
   k: LayoutKit,

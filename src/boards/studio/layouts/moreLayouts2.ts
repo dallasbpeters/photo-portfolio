@@ -1,5 +1,5 @@
 import { circle, photo, rect, said, scrim, setText } from "./layoutKit";
-import { footer } from "./layoutParts";
+import { footer, shadeOf } from "./layoutParts";
 import { type LayoutKit, pill } from "./layoutTool";
 import { raw } from "./tape";
 
@@ -58,8 +58,8 @@ export const thisThat = (k: LayoutKit) => {
       y: H / 2 - u * 3.4,
     }).svg;
   return (
-    half(0, a, c.ground, c.ink) +
-    half(W / 2, b, c.accent, c.ground) +
+    half(0, a, c.ground, k.c.head ?? c.ink) +
+    half(W / 2, b, c.accent, k.c.head ?? c.ground) +
     ask.svg +
     vs
   );
@@ -139,7 +139,14 @@ export const soon = (k: LayoutKit) => {
 
 export const hiring = (k: LayoutKit) => {
   const { c, m, u, W, H } = k;
-  const tag = pill(k, said(k.v, "kicker"), m, m, c.accent, c.ground);
+  const tag = pill(
+    k,
+    said(k.v, "kicker"),
+    m,
+    m,
+    c.accent,
+    k.c.kicker ?? c.ground
+  );
   const head = setText(k.head, said(k.v, "headline"), {
     fill: k.c.head ?? c.ink,
     keep: true,
@@ -162,7 +169,7 @@ export const hiring = (k: LayoutKit) => {
       (item, i) =>
         rect(m, y0 + i * u * 7 + u * 1.6, u * 1.6, u * 1.6, c.accent) +
         setText(k.body, item, {
-          fill: c.ink,
+          fill: k.c.text ?? c.ink,
           maxLines: 1,
           size: u * 3.8,
           w: W - m * 2 - u * 5,
@@ -178,13 +185,13 @@ export const hiring = (k: LayoutKit) => {
 export const magazine = (k: LayoutKit) => {
   const { m, u, W, H } = k;
   const pic = photo(k.image, { h: H, w: W, x: 0, y: 0 }, k.c.accent);
-  const shade = scrim({ h: H * 0.5, w: W, x: 0, y: H * 0.5 }, "#000000");
+  const shade = scrim({ h: H * 0.5, w: W, x: 0, y: H * 0.5 }, shadeOf(k));
   // The masthead spans the cover whatever the name's length: sized to it.
   const title = said(k.v, "kicker").toUpperCase();
   const across = k.head ? k.head.getAdvanceWidth(title, 100) / 100 : 1;
   const mast = setText(k.head, title, {
     align: "center",
-    fill: "#ffffff",
+    fill: k.c.kicker ?? "#ffffff",
     lead: 0.9,
     maxLines: 1,
     size: Math.min(u * 22, ((W - m * 2) / Math.max(across, 0.01)) * 0.98),
