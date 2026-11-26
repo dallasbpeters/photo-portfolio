@@ -2,6 +2,7 @@ import type { LogoEntry } from "../../../config/brandKit.js";
 import { brandKitsApi } from "../../services/brandKitService";
 import { portfolioService } from "../../services/portfolioService";
 import { renderCreative } from "../creative/exportPng";
+import { layersSvg } from "../creative/exportSvg";
 import { withTextGhosts } from "../creative/textGhosts";
 import { withDpi } from "../io/pngDensity";
 import { type BrandComponent, expandInstance, newInstance } from "./model";
@@ -30,16 +31,29 @@ export const renderComponentPng = async (
   return await withDpi(png, 72 * DENSITY);
 };
 
-/** The component drawn and uploaded: the url a linked logo shows. */
+/** The component as a vector SVG, the way a logo is kept (exportSvg.ts). */
+export const renderComponentSvg = (
+  component: BrandComponent
+): Promise<string> => {
+  const instance = newInstance(component, { x: 0, y: 0 }, []);
+  const layers = expandInstance(instance, component);
+  const box = { height: component.height, width: component.width, x: 0, y: 0 };
+  return layersSvg(box, layers, component.name);
+};
+
+/**
+ * The component drawn and uploaded: the url a linked logo shows. An SVG, so
+ * the logo opens in the SVG editor and stays sharp at any size.
+ */
 export const componentLogoUrl = async (
   component: BrandComponent
 ): Promise<string> =>
   (
     await portfolioService.uploadImageFile(
       new File(
-        [await renderComponentPng(component)],
-        `${component.name || "logo"}.png`,
-        { type: "image/png" }
+        [await renderComponentSvg(component)],
+        `${component.name || "logo"}.svg`,
+        { type: "image/svg+xml" }
       ),
       undefined,
       "brand-kits/logos"

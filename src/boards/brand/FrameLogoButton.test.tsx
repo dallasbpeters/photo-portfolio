@@ -101,3 +101,51 @@ it("shows nothing on a plain frame", () => {
   );
   expect(host.querySelector("button")).toBeNull();
 });
+
+it("adds a picture on its own, not in a frame, as the file it is", async () => {
+  const saved: unknown[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((_url: string, init?: RequestInit) => {
+      if (init?.method === "PATCH") {
+        saved.push(JSON.parse(String(init.body)));
+      }
+      return Promise.resolve(Response.json(init?.method ? kit : [kit]));
+    })
+  );
+  localStorage.setItem("board-brand:b1", "k1");
+  const url =
+    "https://blob.example.com/boards/uploads/viaskai-logo-AbCdEfGhIjKlMnOpQrStUvWx.svg";
+  const picture = {
+    body: null,
+    config: null,
+    id: "p1",
+    imageUrl: url,
+    kind: "reference",
+    result: null,
+    thumbUrl: url,
+  } as unknown as BoardItem;
+  const frameImage = vi.fn();
+  const host = document.createElement("div");
+  document.body.append(host);
+  act(() =>
+    createRoot(host).render(
+      <ActiveBrandProvider boardId="b1">
+        <FrameOpenProvider frameImage={frameImage}>
+          <FrameLogoButton item={picture} />
+        </FrameOpenProvider>
+      </ActiveBrandProvider>
+    )
+  );
+  await vi.waitFor(() => {
+    expect(host.querySelector("button")?.textContent).toBe("Brand logo");
+  });
+  host.querySelector("button")?.click();
+  await vi.waitFor(() => expect(saved).toHaveLength(1));
+  // Not drawn again: the picture's own file, an SVG kept an SVG.
+  expect(frameImage).not.toHaveBeenCalled();
+  const {
+    doc: { logos },
+  } = saved[0] as { doc: { logos: { label: string; url: string }[] } };
+  expect(logos[1]).toMatchObject({ label: "viaskai-logo", url });
+});

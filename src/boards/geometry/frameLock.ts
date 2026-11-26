@@ -108,6 +108,13 @@ export const frameLocks = (items: BoardItem[]): Map<string, FrameLock> => {
       if (!DESIGN_KINDS.has(item.kind)) {
         continue;
       }
+      // A frame is held only by a bigger one. Dragged over each other, two
+      // frames can each have their centre in the other; held both ways, the
+      // selection lifted from one to the other and back without end, and the
+      // canvas froze (config/graph.ts containedBy keeps the same rule).
+      if (item.kind === "frame" && area(item) >= area(frame)) {
+        continue;
+      }
       const was = locks.get(item.id);
       if (!was) {
         locks.set(item.id, { clip: frame, owner: frame.id });

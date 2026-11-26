@@ -7,6 +7,7 @@ import { useDraggablePanel } from "../hooks/useDraggablePanel";
 import { saveSvgEdit } from "../io/svgEditEvents";
 import { type Paint, SvgEditorEngine } from "./engine";
 import { togglePointAt } from "./pathPoints";
+import { RotateHandle } from "./RotateHandle";
 import { SvgEditorDrawer } from "./SvgEditorDrawer";
 import { SvgEditorLayers } from "./SvgEditorLayers";
 import { SvgEditorPanel } from "./SvgEditorPanel";
@@ -202,8 +203,7 @@ export function SvgEditor({
         }
         engineRef.current = engine;
         const created = engine;
-        // The artboard is drawn as a box behind the canvas, kept on the
-        // file's frame as the view zooms and scrolls.
+        // The artboard: a box behind the canvas, on the file's frame.
         created.onView(() => {
           const { view } = created.scope;
           const a = view.projectToView(created.frame.topLeft);
@@ -219,8 +219,7 @@ export function SvgEditor({
         const stage = stageRef.current;
         if (stage) {
           created.resize(stage.clientWidth, stage.clientHeight);
-          // In place: the drawing opens exactly over the item on the board,
-          // unless the board is zoomed out too far to work on it there.
+          // Opens over the item on the board, unless zoomed out too far.
           const box = stage.getBoundingClientRect();
           const at = rectRef.current;
           if (at && Math.min(at.width, at.height) >= MIN_IN_PLACE) {
@@ -591,6 +590,7 @@ export function SvgEditor({
           onWheel={onWheel}
           ref={canvasRef}
         />
+        {engine && tool === "select" ? <RotateHandle engine={engine} /> : null}
         {editing && engine ? (
           <TextField
             editing={editing}

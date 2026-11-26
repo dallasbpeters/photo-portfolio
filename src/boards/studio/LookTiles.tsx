@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { REDRAW_EVENT } from "./generators/glKeeper";
 import type {
   ImageTool,
   RenderContext,
@@ -31,7 +32,14 @@ function LookTile({
   values: StudioValues;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const key = JSON.stringify([values, ctx.palette]);
+  // Drawn again when a GPU context the browser took back is ready (glKeeper).
+  const [gpu, setGpu] = useState(0);
+  useEffect(() => {
+    const again = () => setGpu((n) => n + 1);
+    window.addEventListener(REDRAW_EVENT, again);
+    return () => window.removeEventListener(REDRAW_EVENT, again);
+  }, []);
+  const key = JSON.stringify([values, ctx.palette, gpu]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: redrawn when what it shows changes, which `key` stands for
   useEffect(() => {
     const canvas = ref.current;

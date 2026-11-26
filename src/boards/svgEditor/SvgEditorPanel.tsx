@@ -7,6 +7,7 @@ import { duplicateSelection } from "./duplicate";
 import type { AlignEdge, BooleanOp, Paint, SvgEditorEngine } from "./engine";
 import { SvgEditorDocument } from "./SvgEditorDocument";
 import { SvgEditorEffects } from "./SvgEditorEffects";
+import { SvgEditorRotate } from "./SvgEditorRotate";
 import { SvgEditorShapeStyle } from "./SvgEditorShapeStyle";
 
 /**
@@ -143,6 +144,12 @@ export function SvgEditorPanel({
           </p>
         </section>
       ) : null}
+      {count > 0 ? (
+        <section className="svg-editor-panel__section">
+          <p className="svg-editor-panel__heading">Rotate</p>
+          <SvgEditorRotate engine={engine} />
+        </section>
+      ) : null}
       {paint ? (
         <section className="svg-editor-panel__section">
           <p className="svg-editor-panel__heading">Paint</p>
@@ -193,9 +200,9 @@ export function SvgEditorPanel({
       ) : (
         <p className="svg-editor-panel__hint">
           Select a shape to change its fill and stroke. Shift-click adds to the
-          selection. Drag just outside a corner to rotate; Shift turns in 15°
-          steps. With Points, C cuts a path at the selected points and ⌘J joins
-          two end points.
+          selection. Drag the round handle above a selection to rotate; Shift
+          turns in 15° steps. With Points, C cuts a path at the selected points
+          and ⌘J joins two end points.
         </p>
       )}
 

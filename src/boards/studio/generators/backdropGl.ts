@@ -5,6 +5,7 @@ import {
   type Uniform,
   VERTEX_SOURCE,
 } from "./backdropShader";
+import { glKeeper } from "./glKeeper";
 
 /**
  * Runs Background Studio's shader (backdropShader.ts) and hands the picture
@@ -118,14 +119,8 @@ const prepare = (): Prepared | null => {
   };
 };
 
-let shared: Prepared | null | undefined;
-
-const ready = (): Prepared | null => {
-  if (shared === undefined || shared?.gl.isContextLost()) {
-    shared = prepare();
-  }
-  return shared;
-};
+/** Made once, and again (sparingly) if the browser takes it back. */
+const ready = glKeeper(prepare);
 
 /** The longest side the picture can be drawn at here, or 0 without WebGL. */
 export const backdropLimit = (): number => ready()?.limit ?? 0;

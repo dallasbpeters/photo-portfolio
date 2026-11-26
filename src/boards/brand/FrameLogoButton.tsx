@@ -6,23 +6,39 @@ import { MAX_LOGOS } from "../../../config/brandKit.js";
 import { brandKitsApi } from "../../services/brandKitService";
 import type { BoardItem } from "../../types";
 import { useFrameActions } from "../FrameOpenContext";
+import { currentImageUrl } from "../itemOutput";
 import { useActiveBrand } from "./ActiveBrand";
 
 /**
- * On a selected designed frame: draws it as one picture and adds it to the
- * board's brand (the Brand panel's choice) as a logo, named after the frame.
- * Nothing for a plain frame, without a brand, or where frames can't be drawn.
+ * On a selected designed frame, or a picture: adds it to the board's brand
+ * (the Brand panel's choice) as a logo. A frame is drawn as a vector SVG
+ * named after it; a picture is added as the file it is, so an SVG stays an
+ * SVG. Nothing for a plain frame or other items, or without a brand.
  */
+const FILE_NAME = /[^/]+$/;
+const EXTENSION = /\.[a-z0-9]+$/i;
+const SUFFIX = /-[A-Za-z0-9]{20,}$/;
+
+/** A picture's name for the logo list: its label, else its file name. */
+const pictureLabel = (item: BoardItem, url: string): string => {
+  if (item.body?.trim()) {
+    return item.body.trim();
+  }
+  const file = decodeURIComponent(
+    url.split("?")[0]?.match(FILE_NAME)?.[0] ?? ""
+  );
+  // Blob storage adds a random suffix to every file name: not part of it.
+  return file.replace(EXTENSION, "").replace(SUFFIX, "") || "Logo";
+};
+
 export function FrameLogoButton({ item }: { item: BoardItem }) {
   const kit = useActiveBrand()?.kit ?? null;
   const { frameImage } = useFrameActions();
   const { mutate } = useSWRConfig();
   const [busy, setBusy] = useState(false);
-  if (
-    !(kit && frameImage) ||
-    item.kind !== "frame" ||
-    item.config?.designed !== true
-  ) {
+  const picture = item.kind === "frame" ? null : currentImageUrl(item);
+  const isFrame = item.kind === "frame" && item.config?.designed === true;
+  if (!(kit && (picture || (isFrame && frameImage)))) {
     return null;
   }
   const add = async () => {
@@ -36,8 +52,13 @@ export function FrameLogoButton({ item }: { item: BoardItem }) {
     }
     setBusy(true);
     try {
-      const { url } = await frameImage(item.id);
-      const label = item.body?.trim() || "Logo";
+      const url = picture ?? (await frameImage?.(item.id))?.url;
+      if (!url) {
+        throw new Error("There's no picture to add.");
+      }
+      const label = picture
+        ? pictureLabel(item, picture)
+        : item.body?.trim() || "Logo";
       await brandKitsApi.save(kit.id, {
         ...kit.doc,
         logos: [...base, { clearSpace: 0, label, minWidth: 0, rules: "", url }],
@@ -57,7 +78,11 @@ export function FrameLogoButton({ item }: { item: BoardItem }) {
       disabled={busy}
       onClick={() => void add()}
       size="xs"
-      title={`Draw this frame and add it to ${kit.name}'s logos`}
+      title={
+        picture
+          ? `Add this picture to ${kit.name}'s logos`
+          : `Draw this frame as an SVG and add it to ${kit.name}'s logos`
+      }
       variant="ghost"
     >
       {busy ? "Adding…" : "Brand logo"}

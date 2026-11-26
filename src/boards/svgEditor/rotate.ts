@@ -84,3 +84,62 @@ export const showRotateCue = (engine: SvgEditorEngine, on: boolean) => {
     delete canvas.dataset.rotating;
   }
 };
+
+/** The box round everything selected, or null with nothing selected. */
+export const selectionBounds = (
+  engine: SvgEditorEngine
+): paper.Rectangle | null => unionBounds(engine.selectedTop);
+
+/**
+ * Turns the selection by `degrees` about its centre, as one undoable step:
+ * the panel's buttons and angle field.
+ */
+export const rotateSelection = (engine: SvgEditorEngine, degrees: number) => {
+  const items = engine.selectedTop;
+  const box = unionBounds(items);
+  if (!(box && degrees)) {
+    return;
+  }
+  engine.checkpoint();
+  for (const item of items) {
+    item.rotate(degrees, box.center);
+  }
+  engine.notify();
+};
+
+/**
+ * Starts a turn from the rotate handle (RotateHandle.tsx), in screen
+ * pixels: returns the function that turns the selection to the pointer.
+ */
+export const startHandleTurn = (
+  engine: SvgEditorEngine,
+  pointer: { x: number; y: number }
+) => {
+  const items = engine.selectedTop;
+  const box = unionBounds(items);
+  if (!box) {
+    return null;
+  }
+  engine.checkpoint();
+  const { view } = engine.scope;
+  const centre = view.projectToView(box.center);
+  const angleTo = (p: { x: number; y: number }) =>
+    (Math.atan2(p.y - centre.y, p.x - centre.x) * 180) / Math.PI;
+  const startAngle = angleTo(pointer);
+  let applied = 0;
+  return (at: { x: number; y: number }, snap: boolean) => {
+    let total = angleTo(at) - startAngle;
+    if (snap) {
+      total = Math.round(total / SNAP_DEGREES) * SNAP_DEGREES;
+    }
+    const step = total - applied;
+    if (step === 0) {
+      return;
+    }
+    for (const item of items) {
+      item.rotate(step, box.center);
+    }
+    applied = total;
+    engine.notify();
+  };
+};

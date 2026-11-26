@@ -1,3 +1,5 @@
+import { glKeeper } from "./glKeeper";
+
 /**
  * The shader behind Liquid Gradients (liquid.ts): the Silk and Marble looks,
  * color that looks poured, worked out per pixel on the GPU. Aura and Mesh
@@ -247,16 +249,8 @@ const prepare = (): Prepared | null => {
   };
 };
 
-/** `undefined` until first asked for; `null` where WebGL is not to be had. */
-let shared: Prepared | null | undefined;
-
-const ready = (): Prepared | null => {
-  // A context the browser took back is gone for good: start again.
-  if (shared === undefined || shared?.gl.isContextLost()) {
-    shared = prepare();
-  }
-  return shared;
-};
+/** Made once, and again (sparingly) if the browser takes it back. */
+const ready = glKeeper(prepare);
 
 /** The longest side the picture can be drawn at here, or 0 without WebGL. */
 export const liquidLimit = (): number => ready()?.limit ?? 0;

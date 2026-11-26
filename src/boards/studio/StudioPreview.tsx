@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { REDRAW_EVENT } from "./generators/glKeeper";
 import { compositing } from "./imageComposite";
 import type { ImageTool, RenderContext, StudioValues } from "./types";
 
@@ -90,10 +91,15 @@ function CanvasPreview({
   // Redrawn when a font finishes loading: type drawn before it arrives
   // comes out in a stand-in face.
   const [fonts, setFonts] = useState(0);
+  // Also when a GPU context the browser took back is ready again (glKeeper).
   useEffect(() => {
     const done = () => setFonts((n) => n + 1);
     document.fonts.addEventListener("loadingdone", done);
-    return () => document.fonts.removeEventListener("loadingdone", done);
+    window.addEventListener(REDRAW_EVENT, done);
+    return () => {
+      document.fonts.removeEventListener("loadingdone", done);
+      window.removeEventListener(REDRAW_EVENT, done);
+    };
   }, []);
   const k = useResolution(ref, ctx.width, ctx.height);
   const pw = Math.max(1, Math.round(ctx.width * k));

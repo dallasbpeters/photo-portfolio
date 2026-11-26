@@ -9,6 +9,7 @@ import {
 } from "react";
 import { pageDesignOf } from "../../../../config/pageDesign.js";
 import { CreativeEditor } from "../../../boards/creative/CreativeEditor";
+import { frameSvg } from "../../../boards/creative/exportSvg";
 import { markDesigned } from "../../../boards/geometry/frameLock";
 import { pickImages } from "../../../boards/itemImages";
 import { selectedIndex } from "../../../boards/itemOutput";
@@ -22,8 +23,8 @@ import {
 } from "../../../boards/studio/imageShelf";
 import { StudioPanel } from "../../../boards/studio/StudioPanel";
 import { onOpenStudio } from "../../../boards/studio/studioEvents";
+import { portfolioService } from "../../../services/portfolioService";
 import type { BoardItem } from "../../../types";
-import { frameImage } from "../reviewMerge/mergeFrames";
 import { useAdFrames } from "./useAdFrames";
 
 const PageCanvasEditor = lazy(() =>
@@ -163,11 +164,21 @@ export const useFrameDesign = (
     duplicateFrame,
     fitFrame,
     /** A frame as one uploaded picture, from the board as it is now. */
-    frameImage: (frameId: string) => {
+    // A frame made the brand's logo is saved as a vector SVG, so it opens
+    // in the SVG editor and stays sharp at any size (exportSvg.ts).
+    frameImage: async (frameId: string) => {
       const frame = live.current.find((item) => item.id === frameId);
-      return frame
-        ? frameImage(frame, live.current)
-        : Promise.reject(new Error("That frame is gone."));
+      if (!frame) {
+        throw new Error("That frame is gone.");
+      }
+      const svg = await frameSvg(frame, live.current);
+      const name = `${(frame.body ?? "logo").trim() || "logo"}.svg`;
+      const { url } = await portfolioService.uploadImageFile(
+        new File([svg], name, { type: "image/svg+xml" }),
+        undefined,
+        "brand-kits/logos"
+      );
+      return { height: frame.height, url, width: frame.width };
     },
     resetScale,
   };
