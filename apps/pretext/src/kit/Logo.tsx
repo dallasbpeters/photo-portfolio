@@ -1,66 +1,36 @@
-import type { SVGProps } from "react";
+import type { ImgHTMLAttributes } from "react";
+import { useTheme } from "../shell/theme";
 import "./Logo.css";
 
 /**
- * The Pretex[t] wordmark, drawn inline from the brand artwork
- * (public/brand/pretext-on-light.svg and -on-dark.svg share these shapes).
- * "pre" and the brackets' "t" are ink; "tex[ ]" is the brand green. The ink
- * follows the theme: dark on a light page, light on a dark one. `tone`
- * fixes it for a surface that doesn't follow the theme.
+ * The Pretex[t] wordmark, from the brand kit: the kit's own SVG logos,
+ * synced into public/brand with the kit's styles (scripts/kitLogos.ts), so
+ * changing a logo in the kit changes it here. "auto" shows the logo for the
+ * page's theme; `tone` fixes it for a surface that doesn't follow the theme.
  */
 
 export const LOGO_TONES = ["auto", "on-light", "on-dark"] as const;
 export type LogoTone = (typeof LOGO_TONES)[number];
 
-/** The artwork's own proportions. */
-export const LOGO_VIEWBOX = { height: 423, width: 1636 } as const;
+/** The synced files, one for each ground. */
+export const LOGO_FILES = {
+  "on-dark": "/brand/kit-logo-on-dark.svg",
+  "on-light": "/brand/kit-logo-on-light.svg",
+} as const;
 
-const PATHS = [
-  {
-    d: "M154.99736,415.07562v-13.54011l-18.29082,-7.67188c-19.62939,-8.12426 -24.53649,-13.99151 -24.53649,-27.53162v-63.63598c12.4923,5.41585 25.87506,8.57469 38.36543,8.57469c76.28468,0 124.01813,-48.29124 124.01813,-127.27196c0,-63.18555 -38.81066,-108.76838 -92.34359,-108.76838c-24.98268,0 -51.74819,14.89334 -74.94708,41.52118v-34.30168l-12.04419,-7.21951l-72.26898,31.14089v13.54011l15.61369,4.96445c12.49038,4.06067 16.50607,10.83072 16.50607,31.13991v210.31627c0,14.44291 -4.01569,21.21199 -17.8456,27.53162l-16.95226,7.67188v13.54011zM154.99736,286.89988c-24.98268,0 -41.48875,-16.69992 -42.82731,-44.22959v-103.35253c11.59993,-13.99151 27.65885,-22.11382 43.71969,-22.11382c35.6883,0 56.65625,30.68851 56.65625,83.04236c0,51.45105 -23.19793,86.65358 -57.54863,86.65358z",
-    tone: "ink",
-  },
-  {
-    d: "M424.02325,319.19577v-13.888l-18.979,-7.869c-20.368,-8.333 -25.46,-14.351 -25.46,-28.239v-112.952c13.887,-17.59 27.775,-27.775 40.737,-27.775c15.276,0 24.071,6.481 38.421,28.238h14.813l6.482,-58.79c-12.036,-10.184 -27.312,-16.202 -42.125,-16.202c-23.609,0 -49.07,21.293 -63.421,50.921v-43.516l-12.499,-7.405l-74.992,32.403v13.426l16.202,5.092c12.961,3.703 17.127,11.109 17.127,32.404v104.156c0,15.739 -3.702,21.757 -17.127,28.239l-17.592,7.869v13.888z",
-    tone: "ink",
-  },
-  {
-    d: "M594.1598,324.33449c39.811,0 72.215,-13.423 98.139,-38.885l-13.425,-17.128c-19.442,12.499 -36.108,18.98 -57.864,18.98c-47.681,0 -76.382,-29.627 -76.382,-84.713v-4.631h152.3v-10.646c-0.926,-66.661 -41.663,-105.082 -103.23,-105.082c-65.272,0 -113.416,52.772 -113.416,122.21c0,76.844 43.514,119.895 113.878,119.895zM545.5538,173.42349c5.092,-43.977 21.294,-65.734 49.069,-65.734c25.923,0 42.125,24.535 42.589,63.883z",
-    tone: "ink",
-  },
-  {
-    d: "M1615.72833,7.92438v230.658h-67.2v-34.114h32.66v-164.209h-32.66v-32.335z",
-    tone: "accent",
-  },
-  {
-    d: "M1432.58833,239.26238h-67.71v-230.658h67.71v32.335h-32.9v164.209h32.9z",
-    tone: "accent",
-  },
-  {
-    d: "M834.88581,321.51867v0c-26.63733,0 -47.26667,-7.31067 -61.888,-21.932c-14.62133,-14.622 -21.932,-35.25133 -21.932,-61.888v0v-104.232h-40.824v-50.813h4.343c11.58133,0 20.55667,-3.04033 26.926,-9.121c6.37,-6.08 9.555,-14.91067 9.555,-26.492v0v-18.24h56.893v53.853h54.288v50.813h-54.288v101.192c0,7.81733 1.37533,14.47667 4.126,19.978c2.75067,5.50067 7.09367,9.69867 13.029,12.594c5.93533,2.89533 13.53567,4.343 22.801,4.343v0c2.02667,0 4.41533,-0.14467 7.166,-0.434c2.75,-0.28933 5.428,-0.579 8.034,-0.869v0v48.642c-4.05333,0.57933 -8.68567,1.15833 -13.897,1.737c-5.212,0.57933 -9.98933,0.869 -14.332,0.869z",
-    tone: "accent",
-  },
-  {
-    d: "M997.31376,324.31623v0c-24.32067,0 -45.60133,-5.50133 -63.842,-16.504c-18.24067,-11.002 -32.42767,-25.913 -42.561,-44.733c-10.134,-18.81933 -15.201,-39.66567 -15.201,-62.539v0c0,-23.742 5.13933,-44.80567 15.418,-63.191c10.278,-18.38533 24.32033,-32.93433 42.127,-43.647c17.806,-10.71267 37.71133,-16.069 59.716,-16.069v0c18.53,0 34.81633,3.04 48.859,9.12c14.042,6.08067 25.98533,14.47733 35.83,25.19c9.844,10.71267 17.37167,22.94533 22.583,36.698c5.212,13.75267 7.818,28.59133 7.818,44.516v0c0,4.05333 -0.21733,8.25167 -0.652,12.595c-0.434,4.34267 -1.23033,8.10633 -2.389,11.291v0h-182.406v-43.429h150.268l-26.926,20.412c2.60533,-13.31867 1.95367,-25.18967 -1.955,-35.613c-3.90867,-10.42333 -10.27833,-18.675 -19.109,-24.755c-8.83067,-6.08 -19.471,-9.12 -31.921,-9.12v0c-11.87067,0 -22.43867,2.96767 -31.704,8.903c-9.26467,5.93533 -16.28567,14.62133 -21.063,26.058c-4.77733,11.43667 -6.587,25.26167 -5.429,41.475v0c-1.158,14.47667 0.79633,27.28867 5.863,38.436c5.06667,11.14667 12.59467,19.76033 22.584,25.841c9.98867,6.08 21.49733,9.12 34.526,9.12v0c13.02933,0 24.104,-2.75067 33.224,-8.252c9.12067,-5.50067 16.28667,-12.88367 21.498,-22.149v0l46.036,22.584c-4.63267,11.29133 -11.871,21.28 -21.715,29.966c-9.844,8.686 -21.49767,15.49033 -34.961,20.413c-13.46333,4.922 -28.302,7.383 -44.516,7.383z",
-    tone: "accent",
-  },
-  {
-    d: "M1172.77069,318.04262h-66.882l82.517,-118.564l-82.952,-117.695h66.883l64.71,95.546h-29.967l64.711,-95.546h66.448l-82.517,117.695l82.083,118.564h-66.448l-63.842,-95.112h29.098z",
-    tone: "accent",
-  },
-  {
-    d: "M1513.69433,213.51838v0c-15.84867,0 -28.12267,-4.34967 -36.822,-13.049c-8.7,-8.69933 -13.05,-20.97333 -13.05,-36.822v0v-62.016h-24.289v-30.233h2.584c6.89067,0 12.231,-1.80867 16.021,-5.426c3.78933,-3.61733 5.684,-8.87133 5.684,-15.762v0v-10.853h33.851v32.041h32.3v30.233h-32.3v60.207c0,4.65133 0.81833,8.61367 2.455,11.887c1.636,3.27267 4.22,5.77033 7.752,7.493c3.53133,1.72267 8.05333,2.584 13.566,2.584v0c1.20533,0 2.62633,-0.086 4.263,-0.258c1.63667,-0.172 3.23033,-0.34433 4.781,-0.517v0v28.941c-2.412,0.34467 -5.16833,0.68933 -8.269,1.034c-3.10067,0.344 -5.943,0.516 -8.527,0.516z",
-    tone: "ink",
-  },
-] as const;
+/**
+ * The wordmark's proportions, for the room an image takes before it loads;
+ * CSS sizes it by height after, so a kit logo of another shape still fits.
+ */
+const ASPECT = 1636 / 423;
 
 export interface LogoProps
-  extends Omit<SVGProps<SVGSVGElement>, "children" | "viewBox"> {
+  extends Omit<ImgHTMLAttributes<HTMLImageElement>, "alt" | "src"> {
   /** Height in CSS pixels; the width follows the artwork. Defaults to 32. */
   height?: number;
   /** Accessible name. Defaults to "Pretex[t]". */
   title?: string;
-  /** "auto" follows the theme; the others fix the ink for one ground. */
+  /** "auto" follows the theme; the others fix the logo for one ground. */
   tone?: LogoTone;
 }
 
@@ -71,32 +41,16 @@ export function Logo({
   tone = "auto",
   ...rest
 }: LogoProps) {
-  const width = Math.round((height * LOGO_VIEWBOX.width) / LOGO_VIEWBOX.height);
-  const classes = ["logo"];
-  if (tone !== "auto") {
-    classes.push(`logo--${tone}`);
-  }
-  if (className) {
-    classes.push(className);
-  }
+  const theme = useTheme();
+  const ground = tone === "auto" ? `on-${theme}` : tone;
   return (
-    <svg
+    <img
       {...rest}
-      aria-label={title}
-      className={classes.join(" ")}
+      alt={title}
+      className={className ? `logo ${className}` : "logo"}
       height={height}
-      role="img"
-      viewBox={`0 0 ${LOGO_VIEWBOX.width} ${LOGO_VIEWBOX.height}`}
-      width={width}
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      {PATHS.map((path) => (
-        <path
-          className={`logo__${path.tone}`}
-          d={path.d}
-          key={path.d.slice(0, 24)}
-        />
-      ))}
-    </svg>
+      src={LOGO_FILES[ground as keyof typeof LOGO_FILES]}
+      width={Math.round(height * ASPECT)}
+    />
   );
 }

@@ -26,7 +26,8 @@ import type { getSql } from "./db.js";
  *
  * Public, unlike the rest of `/api/brand-kits`, because it is what the
  * public docs publish (scripts/docs-components.mjs turns it into pages). It
- * carries only the component styles — not the kit's voice, notes, logos or
+ * carries the component styles and the kit's SVG logos (what an app built
+ * on the kit draws its wordmark from) — not the kit's voice, notes or
  * references — and a kit without styles is not listed at all.
  */
 
@@ -42,6 +43,8 @@ export interface ComponentDocsKit {
   }[];
   /** Stylesheets for the brand typefaces the components use. */
   fonts: string[];
+  /** The kit's logos that are SVGs, by label, in the kit's order. */
+  logos: { label: string; url: string }[];
   name: string;
   /** The kit's shadow color and named shadows (config/kitShadows.ts). */
   shadows: KitShadows | null;
@@ -53,6 +56,8 @@ export interface ComponentDocsKit {
 }
 
 const slugOf = docsSlugOf;
+/** A logo file that is vector, by its address. */
+const SVG_FILE = /\.svg(?:$|[?#])/i;
 
 /** The site's icon set, by name: what the app draws a named icon with. */
 const iconDrawing = (name: string): ConceptIconSvg | undefined =>
@@ -144,6 +149,9 @@ export const componentDocs = async (
       return {
         components,
         fonts: [...fonts],
+        logos: kit.resolvedDoc.logos
+          .filter((logo) => SVG_FILE.test(logo.url))
+          .map(({ label, url }) => ({ label, url })),
         name: kit.name,
         shadows: kit.resolvedDoc.shadows,
         slug,

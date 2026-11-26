@@ -1,36 +1,10 @@
-/* Brand kit revision: f6390d354d6110fc671e9ddde46ef5713f65635e9b97b65ee4d8aa7c2ca7cb74 */
+/* Brand kit revision: 0c7c16d6fb92060f11efd4fc22cddbde8845e642b3b539a40d6b05abfc2957e5 */
 /* Generated from the Pretex[t] brand kit. */
-@import url("https://fonts.googleapis.com/css?family=Plus+Jakarta+Sans:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
+@import url("https://fonts.googleapis.com/css?family=Geist:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 @import url("https://fonts.googleapis.com/css?family=Space+Mono:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
-@import url("https://fonts.googleapis.com/css?family=Merriweather:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
-
+@import url("https://fonts.googleapis.com/css?family=Literata:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 :root {
-  --shadow-color: 25.83% 0.0045 131.41;
-  --shadow-elevation-low:
-    0px 0.3px 0.3px oklch(var(--shadow-color) / 0.28),
-    0px 0.4px 0.4px -1.6px oklch(var(--shadow-color) / 0.24),
-    -0.1px 1px 1px -3.1px oklch(var(--shadow-color) / 0.2);
-  --shadow-elevation-medium:
-    0px 0.3px 0.3px oklch(var(--shadow-color) / 0.23),
-    0px 0.6px 0.6px -0.8px oklch(var(--shadow-color) / 0.21),
-    -0.1px 1.2px 1.2px -1.6px oklch(var(--shadow-color) / 0.19),
-    -0.1px 2.6px 2.7px -2.4px oklch(var(--shadow-color) / 0.18),
-    -0.3px 5.1px 5.2px -3.1px oklch(var(--shadow-color) / 0.16);
-  --shadow-elevation-high:
-    0px 0.3px 0.3px oklch(var(--shadow-color) / 0.22),
-    0px 0.9px 0.9px -0.3px oklch(var(--shadow-color) / 0.21),
-    -0.1px 1.5px 1.5px -0.7px oklch(var(--shadow-color) / 0.2),
-    -0.1px 2.2px 2.3px -1px oklch(var(--shadow-color) / 0.19),
-    -0.2px 3.4px 3.5px -1.4px oklch(var(--shadow-color) / 0.18),
-    -0.3px 5px 5.1px -1.7px oklch(var(--shadow-color) / 0.17),
-    -0.4px 7.3px 7.5px -2.1px oklch(var(--shadow-color) / 0.16),
-    -0.5px 10.5px 10.8px -2.4px oklch(var(--shadow-color) / 0.15),
-    -0.7px 14.6px 15px -2.8px oklch(var(--shadow-color) / 0.14),
-    -1px 19.9px 20.5px -3.1px oklch(var(--shadow-color) / 0.14);
-}
-
-:root {
-  --font-f1dkruyp: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-f1dkruyp: "Geist", ui-sans-serif, system-ui, sans-serif;
   --color-primary: oklch(31.687% 0.21628 265.592);
   --color-background: oklch(97.9827% 0.00452 78.298);
   --color-muted: oklch(30.6143% 0.012658 140.468);
@@ -45,7 +19,7 @@
   --color-success: oklch(63.1793% 0.140802 160.945);
   --color-muted-ink: oklch(51.0686% 0.012472 136.601);
   --color-warning: oklch(62.9837% 0.169158 43.899);
-  --font-f471fiq: "Merriweather", ui-sans-serif, system-ui, sans-serif;
+  --font-f471fiq: "Literata", ui-sans-serif, system-ui, sans-serif;
   --kit-primary: oklch(31.687% 0.21628 265.592);
   --kit-background: oklch(97.9827% 0.00452 78.298);
   --kit-muted: oklch(30.6143% 0.012658 140.468);
@@ -1485,7 +1459,7 @@
 .panel-workspace-panel__body-5 {
   --panel-workspace-panel__body-5-background: transparent;
   --panel-workspace-panel__body-5-color: var(--color-ink);
-  --panel-workspace-panel__body-5-font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --panel-workspace-panel__body-5-font-family: var(--font-f1dkruyp);
   --panel-workspace-panel__body-5-font-size: var(--font-medium);
   --panel-workspace-panel__body-5-font-weight: 400;
   --panel-workspace-panel__body-5-line-height: 1.25;
@@ -1688,7 +1662,7 @@
 .panel-workspace-panel__body-7 {
   --panel-workspace-panel__body-7-background: transparent;
   --panel-workspace-panel__body-7-color: var(--color-ink);
-  --panel-workspace-panel__body-7-font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --panel-workspace-panel__body-7-font-family: var(--font-f1dkruyp);
   --panel-workspace-panel__body-7-font-size: var(--font-medium);
   --panel-workspace-panel__body-7-font-weight: 400;
   --panel-workspace-panel__body-7-line-height: 1.25;
@@ -2295,8 +2269,8 @@
   --link-focus-ring-width: 0.125rem;
 }
 :root .skeleton {
-  --skeleton-background: var(--color-muted);
-  --skeleton-color: var(--color-muted);
+  --skeleton-background: var(--color-border);
+  --skeleton-color: var(--color-border);
   --skeleton-font-family: var(--font-f1dkruyp);
   --skeleton-font-size: var(--font-small);
   --skeleton-font-weight: 400;

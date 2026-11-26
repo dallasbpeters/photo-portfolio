@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
 
 import { type KitShadows, shadowCss } from "../../../config/kitShadows.ts";
+import { type KitLogo, syncLogos } from "./kitLogos.ts";
 import { DEFAULT_SPACING, tokenDefinitions, tokenize } from "./kitTokens.ts";
 import { oklchPaints } from "./oklch.ts";
 
@@ -344,8 +345,13 @@ export function brandStyles(
   ].join("\n");
 }
 
-/** The Pretex[t] kit as the app's stylesheet, built from the live feed. */
-export async function liveStyles(feedKey = process.env.DOCS_FEED_KEY) {
+/**
+ * The Pretex[t] kit as the app's stylesheet, built from the live feed, and
+ * the kit's SVG logos for the app's <Logo> (scripts/kitLogos.ts).
+ */
+export async function liveStyles(
+  feedKey = process.env.DOCS_FEED_KEY
+): Promise<{ css: string; logos: KitLogo[] }> {
   // The feed is not public (it carries the kit under NDA): send its key.
   const response = await fetch(feed, {
     headers: { "x-docs-feed-key": feedKey ?? "" },
@@ -359,6 +365,7 @@ export async function liveStyles(feedKey = process.env.DOCS_FEED_KEY) {
       slug: string;
       fonts: string[];
       components: { source: { css: string } }[];
+      logos?: KitLogo[];
       shadows?: KitShadows | null;
       spacing?: number[];
     }[];
@@ -371,12 +378,13 @@ export async function liveStyles(feedKey = process.env.DOCS_FEED_KEY) {
     throw new Error("Pretex[t] is missing from the component feed");
   }
   const spacing = kit.spacing?.filter((n) => n > 0);
-  return brandStyles(
+  const css = brandStyles(
     kit.components.map(({ source }) => source.css),
     kit.fonts,
     spacing?.length ? spacing : DEFAULT_SPACING,
     shadowCss(kit.shadows ?? null)
   );
+  return { css, logos: kit.logos ?? [] };
 }
 
 /**
@@ -391,7 +399,14 @@ export function pretextBrandKit(feedKey?: string): Plugin {
   let pending: Promise<void> | undefined;
   async function refresh() {
     try {
-      const css = await liveStyles(feedKey || process.env.DOCS_FEED_KEY);
+      const { css, logos } = await liveStyles(
+        feedKey || process.env.DOCS_FEED_KEY
+      );
+      // The logos are their own step: a logo that won't load keeps the
+      // saved files and leaves the styles synced.
+      await syncLogos(logos).catch((error) =>
+        console.warn("Using saved Pretex[t] logos.", error)
+      );
       const revision = createHash("sha256").update(css).digest("hex");
       const marker = `/* Brand kit revision: ${revision} */`;
       const saved = await readFile(savedSheet, "utf8").catch(() => "");

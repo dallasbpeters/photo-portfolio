@@ -1,28 +1,8 @@
-/* The wordmark's two inks. The green is the same on both grounds; the ink
-   is dark on a light page and light on a dark one, as the brand files are. */
+/* The wordmark: the kit's SVG at its own proportions, sized by height. */
 .logo {
-  --logo-ink: #2c312b;
-  --logo-accent: #00ab8b;
-
   display: block;
   flex: none;
+  width: auto;
   max-width: 100%;
   height: auto;
-}
-
-:root[data-theme="dark"] .logo,
-.logo--on-dark {
-  --logo-ink: #f9f8f2;
-}
-
-:root[data-theme="dark"] .logo--on-light {
-  --logo-ink: #2c312b;
-}
-
-.logo__ink {
-  fill: var(--logo-ink);
-}
-
-.logo__accent {
-  fill: var(--logo-accent);
 }

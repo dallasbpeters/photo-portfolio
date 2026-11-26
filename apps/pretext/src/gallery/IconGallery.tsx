@@ -33,7 +33,7 @@ export function IconGallery() {
             <img
               alt=""
               height={21}
-              src="/brand/pretext-on-light.svg"
+              src="/brand/kit-logo-on-light.svg"
               width={80}
             />
           </Icon>
