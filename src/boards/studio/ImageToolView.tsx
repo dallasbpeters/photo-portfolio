@@ -33,7 +33,7 @@ import type { StudioFrame } from "./StudioPanel";
 import { StudioPreview } from "./StudioPreview";
 import { recipeFor, sizeIndexFor, sizesWith } from "./studioRecipe";
 import { usePaintTiles } from "./TilePaint";
-import { defaultsOf } from "./tools";
+import { defaultsOf, IMAGE_TOOLS } from "./tools";
 import type { ImageTool, StudioRecipe, StudioValues } from "./types";
 import { useBrandPicture } from "./useBrandPicture";
 import { useLayoutFrame } from "./useLayoutFrame";
@@ -261,9 +261,28 @@ export function ImageToolView({
       image: shownImage,
       images: photos,
       palette: paletteKey.split(","),
+      renderTool: (
+        id: string,
+        picked: StudioValues,
+        at: { h: number; w: number }
+      ) => {
+        const other = IMAGE_TOOLS.find((t) => t.id === id && t.id !== tool.id);
+        return other
+          ? other.render(
+              { ...defaultsOf(other.params), ...picked },
+              {
+                brand,
+                height: at.h,
+                image: null,
+                palette: paletteKey.split(","),
+                width: at.w,
+              }
+            )
+          : null;
+      },
       width: size.w,
     }),
-    [brand, size, shownImage, paletteKey, photos]
+    [brand, size, shownImage, paletteKey, photos, tool.id]
   );
   const onGuide = useAddGuidePage();
   const { addFrame, addToGuide, mainClass } = useLayoutFrame({

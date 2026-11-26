@@ -157,6 +157,27 @@ const cover: (k: LayoutKit) => string = (k) => {
 /** The color page: a narrow head, then the palette to every edge. */
 const color: (k: LayoutKit) => string = (k) => {
   const { m, u, W, H } = k;
+  const place = k.v.colorPlace;
+  // Beside the title: the words in a column, the colors the full height.
+  if (place === "right" || place === "left") {
+    const col = W * (k.wide ? 0.34 : 0.4);
+    const wordsX = place === "right" ? m : W - col + m;
+    const head = runningHead(k, wordsX, m, col - m * 2);
+    const top = m + (head.h ? head.h + u * 2 : 0);
+    const title = pageTitle(
+      k,
+      { h: H - top - m, w: col - m * 2, x: wordsX, y: top },
+      u * 8
+    );
+    const block = { h: H, w: W - col, x: place === "right" ? col : 0, y: 0 };
+    return (
+      stacked(
+        { w: col - m * 2, x: wordsX, y: m },
+        u * 2,
+        () => head.svg + title.svg
+      ) + colorBlock(k, block, "grid")
+    );
+  }
   const headH = Math.max(u * 18, H * (k.wide ? 0.22 : 0.17));
   const head = runningHead(k, m, m * 0.7, W - m * 2);
   const top = m * 0.7 + (head.h ? head.h + u * 2 : 0);
@@ -519,6 +540,19 @@ export const guideLayoutsTool = layoutsTool({
     ...COVER_PARAMS,
     ...LOGO_PARAMS,
     ...STATIONERY_PARAMS,
+    {
+      default: "",
+      key: "colorPlace",
+      label: "Colors go",
+      options: [
+        { label: "Below the title", value: "" },
+        { label: "Right side", value: "right" },
+        { label: "Left side", value: "left" },
+      ],
+      section: "colors",
+      type: "select",
+      when: (v) => v.layout === "guide-color",
+    },
     ...colorParams((v) => v.layout === "guide-color", "grid"),
   ],
   id: "guide-layouts",

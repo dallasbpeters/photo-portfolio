@@ -68,6 +68,11 @@ export type StudioParam = (
    */
   | { key: string; label: string; max: number; type: "photos" }
   /**
+   * A picture from another Studio tool, as JSON `{ tool, values }`
+   * (layouts/studioBackground.ts): a background for a card, say.
+   */
+  | { key: string; label: string; type: "studio" }
+  /**
    * A typeface from the site's picker (BoardFontPicker): a brand face, any
    * Google Fonts or Fontshare family, stored as a font ref (config/fontRef).
    */
@@ -207,6 +212,15 @@ export interface RenderContext {
   images?: (HTMLImageElement | ImageBitmap | null)[];
   /** The active brand's colors, or a neutral default set. */
   palette: string[];
+  /**
+   * Another image tool drawn at this size, as SVG, for a layout that puts
+   * a Studio picture under itself. Only where the Studio is to hand.
+   */
+  renderTool?: (
+    tool: string,
+    values: StudioValues,
+    size: { h: number; w: number }
+  ) => string | null;
   width: number;
 }
 

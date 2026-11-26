@@ -20,6 +20,7 @@ import { photoUrlsOf } from "./layouts/layoutFrame";
 import { PhotosField } from "./PhotosField";
 import { newSeed } from "./rng";
 import { RangeField, SectionFold, SwitchField } from "./StudioFields";
+import { StudioPictureField } from "./StudioPictureField";
 import type { StudioParam, StudioSection, StudioValues } from "./types";
 
 /**
@@ -219,6 +220,15 @@ export function StudioControls({
             onChange={(next) => onChange(p.key, next)}
             palette={palette}
             value={colorsOf(v, palette, p.count)}
+          />
+        );
+      case "studio":
+        return (
+          <StudioPictureField
+            key={p.key}
+            label={p.label}
+            onChange={(next) => onChange(p.key, next)}
+            value={v}
           />
         );
       case "photos":

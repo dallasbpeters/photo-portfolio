@@ -2,6 +2,7 @@ import { numOr } from "../generators/cellField";
 import { rgb } from "../generators/recolor";
 import type { StudioParam, StudioSection, StudioValues } from "../types";
 import type { NamedColor } from "./brandCopy";
+import { gridCells, spansOf } from "./colorGrid";
 import { type Box, guideColors, inkOn } from "./guideParts";
 import { rect, setText } from "./layoutKit";
 import type { LayoutKit } from "./layoutTool";
@@ -52,81 +53,97 @@ const arrangementOf = (
 const squarest = (n: number, box: Box) =>
   Math.min(n, Math.max(1, Math.round(Math.sqrt((n * box.w) / box.h))));
 
-/** Each color's cell: the grid's last row widens its cells to close it. */
-const cellsOf = (n: number, box: Box, cols: number): Box[] => {
-  const rows = Math.ceil(n / cols);
-  const h = box.h / rows;
-  return Array.from({ length: n }, (_, i) => {
-    const row = Math.floor(i / cols);
-    const inRow = row === rows - 1 ? n - row * cols : cols;
-    const w = box.w / inRow;
-    return { h, w, x: box.x + (i - row * cols) * w, y: box.y + row * h };
-  });
+/**
+ * How every swatch in a block is labelled, decided once from the smallest
+ * cell so all of them match: the name above the hex and RGB ("full"), the
+ * name above the hex ("pair"), or one line ("line"); and the text's scale.
+ */
+interface LabelFit {
+  mode: "full" | "line" | "pair";
+  pad: number;
+  scale: number;
+}
+
+const NAME = 2.8;
+const VALUE = 2.1;
+
+const labelFitOf = (
+  k: LayoutKit,
+  cells: Box[],
+  labels: Labels,
+  padding: number
+): LabelFit => {
+  const h = Math.min(...cells.map((c) => c.h));
+  const w = Math.min(...cells.map((c) => c.w));
+  const pad =
+    padding > 0 ? padding : Math.max(k.u * 1.6, Math.min(w, h) * 0.07);
+  const room = h - pad * 2;
+  const name = k.u * NAME;
+  const value = k.u * VALUE;
+  if (labels === "values" && room >= name * 1.1 + k.u + value * 2.6) {
+    return { mode: "full", pad, scale: 1 };
+  }
+  if (labels === "values" && room >= name * 1.1 + value * 1.4) {
+    return { mode: "pair", pad, scale: 1 };
+  }
+  // One line, the text shrunk to fit the shortest cell if it must.
+  return {
+    mode: "line",
+    pad: Math.min(pad, h * 0.3),
+    scale: Math.min(1, (h * 0.5) / name),
+  };
 };
 
-/** The words on a swatch: its name and values, its hex, or nothing. */
+/** The words on a swatch, as the block's label fit says. */
 const label = (
   k: LayoutKit,
   color: NamedColor,
   cell: Box,
   labels: Labels,
-  flat: boolean
+  fit: LabelFit
 ): string => {
   if (labels === "none") {
     return "";
   }
   const on = inkOn(color.value);
-  const short = Math.min(cell.w, cell.h);
-  const pad = Math.max(k.u * 1.6, short * 0.07);
+  const { pad } = fit;
+  const w = Math.max(0, cell.w - pad * 2);
+  const x = cell.x + pad;
   const hex = color.value.toUpperCase();
-  // A band too thin for two lines: one line, the name left, the hex right.
-  if (flat) {
-    const size = Math.min(k.u * 2.6, cell.h * 0.42);
-    const at = { fill: on, maxLines: 1, size, track: 0.04 };
-    const y = cell.y + (cell.h - size) / 2;
-    const half = cell.w / 2 - pad;
-    const left = labels === "values" ? color.name : hex;
-    const right = labels === "values" ? hex : "";
-    return (
-      setText(k.body, left, { ...at, w: half, x: cell.x + pad, y }).svg +
-      setText(k.body, right, {
-        ...at,
-        align: "right",
-        w: half,
-        x: cell.x + cell.w / 2,
-        y,
-      }).svg
-    );
-  }
-  const w = cell.w - pad * 2;
-  const valueSize = k.u * 2.1;
-  const [r = 0, g = 0, b = 0] = rgb(color.value);
-  const values = setText(
-    k.body,
-    labels === "values" ? `${hex}\nRGB ${r} ${g} ${b}` : hex,
-    {
-      fill: on,
-      lead: 1.3,
-      size: valueSize,
+  const name = k.u * NAME * fit.scale;
+  const value = k.u * VALUE * fit.scale;
+  const at = { fill: on, maxLines: 1, w, x };
+  if (fit.mode === "line") {
+    // The name and hex together when the label says both; the hex alone
+    // otherwise. Set at the value size, centred in the cell's height.
+    const words = labels === "values" ? `${color.name}  ${hex}` : hex;
+    return setText(k.body, words, {
+      ...at,
+      size: value * 1.2,
       track: 0.04,
-      w,
-      x: cell.x + pad,
-      y: cell.y + cell.h - pad - valueSize * (labels === "values" ? 2.4 : 1.2),
-    }
-  );
-  if (labels !== "values") {
-    return values.svg;
+      y: cell.y + (cell.h - value * 1.2) / 2,
+    }).svg;
   }
-  const name = setText(k.body, color.name, {
-    fill: on,
+  const top = setText(k.body, color.name, {
+    ...at,
     lead: 1.1,
-    maxLines: 2,
-    size: k.u * 2.8,
-    w,
-    x: cell.x + pad,
+    size: name,
     y: cell.y + pad,
   });
-  return name.svg + values.svg;
+  const [r = 0, g = 0, b = 0] = rgb(color.value);
+  const lines = fit.mode === "full" ? `${hex}\nRGB ${r} ${g} ${b}` : hex;
+  const values = setText(k.body, lines, {
+    ...at,
+    lead: 1.3,
+    maxLines: 2,
+    size: value,
+    track: 0.04,
+    y:
+      fit.mode === "full"
+        ? cell.y + cell.h - pad - value * 2.4
+        : cell.y + pad + name * 1.1 + value * 0.2,
+  });
+  return top.svg + values.svg;
 };
 
 /**
@@ -155,29 +172,61 @@ export const colorBlock = (
     k.v.colorLabels === "hex" || k.v.colorLabels === "none"
       ? k.v.colorLabels
       : "values";
-  const cells = cellsOf(n, box, cols);
-  const rows = Math.ceil(n / cols);
+  const { v } = k;
+  // Settings in tenths of a unit (u), like the Style section's.
+  const tenths = (key: string) => (Math.max(0, numOr(v[key], 0)) * k.u) / 10;
+  const gap = tenths("colorGap");
+  const radius = tenths("colorRadius");
+  const padding = tenths("colorPad");
+  const inset = (k.m * Math.max(0, numOr(v.colorInset, 0))) / 100;
+  const area = {
+    h: box.h - inset * 2,
+    w: box.w - inset * 2,
+    x: box.x + inset,
+    y: box.y + inset,
+  };
+  const spans = spansOf(v.colorSpans, n, cols);
+  const cells = gridCells(area, cols, spans, gap);
+  // Touching square swatches go a hair over the next, so no seam shows.
+  const seam = gap === 0 && radius === 0 ? 1 : 0;
+  const fit = labelFitOf(k, cells, labels, padding);
   return colors
     .map((color, i) => {
       const cell = cells[i] as Box;
-      const flat = cols === 1 && cell.h < k.u * 9;
-      // A hair over the next cell, so no seam of ground shows between them.
       const fill = rect(
         cell.x,
         cell.y,
-        cell.w + (cell.x + cell.w < box.x + box.w - 1 ? 1 : 0),
-        cell.h + (Math.floor(i / cols) < rows - 1 ? 1 : 0),
-        color.value
+        cell.w + (cell.x + cell.w < area.x + area.w - 1 ? seam : 0),
+        cell.h + (cell.y + cell.h < area.y + area.h - 1 ? seam : 0),
+        color.value,
+        Math.min(radius, cell.w / 2, cell.h / 2)
       );
-      return fill + label(k, color, cell, labels, flat);
+      return fill + label(k, color, cell, labels, fit);
     })
     .join("");
 };
 
+/** A Colors setting measured in tenths of a unit (u), 0 for none. */
+const tenthsParam = (
+  key: string,
+  title: string,
+  max: number,
+  when: (v: StudioValues) => boolean
+): StudioParam => ({
+  default: 0,
+  key,
+  label: title,
+  max,
+  min: 0,
+  section: "colors",
+  type: "range",
+  when,
+});
+
 /** The Colors section, for the layouts that show the palette. */
 export const COLORS_SECTION: StudioSection = {
   blurb:
-    "Which colors the page shows, laid out as a grid, rows or columns, and what each swatch says.",
+    "Which colors the page shows and where; a grid, rows or columns, with gaps, corners, padding and column spans; and what each swatch says.",
   id: "colors",
   open: true,
   title: "Colors",
@@ -225,6 +274,30 @@ export const colorParams = (
     type: "range",
     // Only while the colors are a grid: rows and columns have no columns to set.
     when: (v) => when(v) && arrangementOf(v, own) === "grid",
+  },
+  {
+    default: "",
+    key: "colorSpans",
+    label: "Column spans, in order (e.g. 2 1 1 2)",
+    maxLength: 120,
+    placeholder: () => "1 each",
+    section: "colors",
+    type: "text",
+    when: (v) => when(v) && arrangementOf(v, own) === "grid",
+  },
+  tenthsParam("colorGap", "Gap between swatches", 60, when),
+  tenthsParam("colorRadius", "Swatch corners", 60, when),
+  tenthsParam("colorPad", "Swatch padding (0 sizes it)", 80, when),
+  {
+    default: 0,
+    key: "colorInset",
+    label: "Inset from the edges (% of margin)",
+    max: 200,
+    min: 0,
+    section: "colors",
+    step: 5,
+    type: "range",
+    when,
   },
   {
     default: "values",

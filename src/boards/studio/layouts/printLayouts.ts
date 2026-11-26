@@ -9,6 +9,7 @@ import {
   setText,
 } from "./layoutKit";
 import type { LayoutKit } from "./layoutTool";
+import { studioBackground } from "./studioBackground";
 
 /**
  * Print pieces: a business card (front and back, 3.5 × 2 in) and a
@@ -26,7 +27,7 @@ export const CARD_FRONT = "business-card";
 export const CARD_BACK = "business-card-back";
 export const LETTERHEAD = "letterhead";
 
-const isCard = (v: StudioValues) =>
+export const isCard = (v: StudioValues) =>
   v.layout === CARD_FRONT || v.layout === CARD_BACK;
 export const isFront = (v: StudioValues) => v.layout === CARD_FRONT;
 export const isBack = (v: StudioValues) => v.layout === CARD_BACK;
@@ -97,8 +98,12 @@ export const printWords = (k: LayoutKit): PrintWords => {
 };
 
 type Align = "center" | "left";
-const alignOf = (v: StudioValues): Align =>
-  v.printAlign === "center" ? "center" : "left";
+const alignOf = (v: StudioValues): Align | "right" => {
+  if (v.printAlign === "center" || v.printAlign === "right") {
+    return v.printAlign;
+  }
+  return "left";
+};
 const percent = (v: StudioValues, key: string, start: number) => {
   const n = Number(v[key]);
   return Number.isFinite(n) && v[key] !== "" && v[key] !== null ? n : start;
@@ -132,6 +137,14 @@ const cardBar = (k: LayoutKit) => {
   return "";
 };
 
+/** How far down its room a block sits: the top, the middle, the foot. */
+const placeShare = (place: unknown): number => {
+  if (place === "middle") {
+    return 0.5;
+  }
+  return place === "bottom" ? 1 : 0;
+};
+
 /** The front: name, title, contact lines, and the logo where it was put. */
 export const cardFront = (k: LayoutKit, words = printWords(k)): string => {
   const { c, m, u, W, H, v } = k;
@@ -147,13 +160,17 @@ export const cardFront = (k: LayoutKit, words = printWords(k)): string => {
   const contactY = H - m - contactH;
   const titleSize = u * 3.2;
   const titleH = words.title ? titleSize * 1.4 : 0;
-  // Stacked over the name, the logo gives way so the name keeps its room.
-  const stacked = place === "top-left" || align === "center";
+  // The logo stands beside the name when it is on the side the words aren't;
+  // otherwise it stacks over the name and gives way so the name keeps room.
+  const besideLogo =
+    (align === "left" && place === "top-right") ||
+    (align === "right" && place === "top-left");
+  const stacked = !besideLogo;
   const L = stacked
     ? Math.max(0, Math.min(wanted, contactY - m - u * 18 - titleH))
     : wanted;
-  const besideLogo = align === "left" && place === "top-right";
   const nameW = besideLogo ? W - m * 3 - L : W - m * 2;
+  const nameX = besideLogo && align === "right" ? m * 2 + L : m;
   const logoBox = {
     h: L,
     w: L,
@@ -165,17 +182,32 @@ export const cardFront = (k: LayoutKit, words = printWords(k)): string => {
     })(),
     y: m,
   };
-  const nameY = m + (stacked && L ? L + u * 4 : 0);
-  const textAlign = align === "center" ? "center" : "left";
+  const textAlign = align;
+  // Where the name and title sit in the room between the logo and the
+  // contact lines: measured first, then placed.
+  const firstY = m + (stacked && L ? L + u * 4 : 0);
+  const measure = setText(k.head, words.name, {
+    fill: "#000",
+    keep: true,
+    lead: 1.02,
+    maxH: Math.max(u * 4, contactY - firstY - titleH - u * 6),
+    size: u * 8,
+    w: nameW,
+    x: 0,
+    y: 0,
+  });
+  const block = measure.h + (words.title ? u * 2 + titleH : 0);
+  const room = Math.max(0, contactY - u * 4 - firstY - block);
+  const nameY = firstY + room * placeShare(v.cardNamePlace);
   const name: SetText = setText(k.head, words.name, {
     align: textAlign,
     fill: c.head ?? c.ink,
     keep: true,
     lead: 1.02,
-    maxH: Math.max(u * 4, contactY - nameY - titleH - u * 6),
+    maxH: Math.max(u * 4, contactY - firstY - titleH - u * 6),
     size: u * 8,
     w: nameW,
-    x: m,
+    x: nameX,
     y: nameY,
   });
   const title = setText(k.body, words.title, {
@@ -186,7 +218,7 @@ export const cardFront = (k: LayoutKit, words = printWords(k)): string => {
     track: 0.12,
     upper: true,
     w: nameW,
-    x: m,
+    x: nameX,
     y: nameY + name.h + u * 2,
   });
   const lines = setText(k.body, contact, {
@@ -200,7 +232,13 @@ export const cardFront = (k: LayoutKit, words = printWords(k)): string => {
     y: contactY,
   });
   const logo = L ? photo(k.image, logoBox, c.muted, "rect", 0, "contain") : "";
-  return cardBar(k) + logo + name.svg + title.svg + lines.svg;
+  const backdrop = studioBackground(
+    k,
+    { h: H, w: W, x: 0, y: 0 },
+    "cardBg",
+    "cardBgOpacity"
+  );
+  return backdrop + cardBar(k) + logo + name.svg + title.svg + lines.svg;
 };
 
 /** The color the back is printed in: ink, ground, or the accent. */
@@ -240,7 +278,13 @@ export const cardBack = (k: LayoutKit, words = printWords(k)): string => {
   const belowH = below ? heightOf(k.body, below, tagSize, W * 0.8) : 0;
   const stackH =
     L + (nameH ? nameH + u * 4 : 0) + (belowH ? belowH + u * 3 : 0);
-  const top = Math.max(k.m * 0.5, (H - stackH) / 2);
+  // The logo and words in the middle, or at the top or foot of the card.
+  let top = Math.max(k.m * 0.5, (H - stackH) / 2);
+  if (v.backPlace === "top") {
+    top = k.m;
+  } else if (v.backPlace === "bottom") {
+    top = Math.max(k.m * 0.5, H - k.m - stackH);
+  }
   const logo = photo(
     k.image,
     { h: L, w: L, x: (W - L) / 2, y: top },
@@ -276,7 +320,13 @@ export const cardBack = (k: LayoutKit, words = printWords(k)): string => {
     x: W * 0.1,
     y: tagY,
   });
-  return rect(0, 0, W, H, ground) + logo + name.svg + tag.svg;
+  const backdrop = studioBackground(
+    k,
+    { h: H, w: W, x: 0, y: 0 },
+    "cardBg",
+    "cardBgOpacity"
+  );
+  return rect(0, 0, W, H, ground) + backdrop + logo + name.svg + tag.svg;
 };
 
 /* ----------------------------------------------------------- letterhead */

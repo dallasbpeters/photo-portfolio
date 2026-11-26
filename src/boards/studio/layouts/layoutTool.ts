@@ -50,6 +50,8 @@ export interface LayoutKit {
    * each with its slot (layoutKit.photo): where its address is found.
    */
   photos: { picture: NonNullable<RenderContext["image"]>; slot: number }[];
+  /** Another Studio tool drawn as SVG (RenderContext.renderTool). */
+  renderTool: RenderContext["renderTool"];
   /** One hundredth of the short side: every size is in these. */
   u: number;
   /** The settings, with each line of copy resolved to the words it shows. */
@@ -194,6 +196,7 @@ export const kitOf = (
     photos: [ctx.image, ...(ctx.images ?? [])].flatMap((picture, slot) =>
       picture ? [{ picture, slot }] : []
     ),
+    renderTool: ctx.renderTool,
     u: u * scale,
     v: { ...v, ...words },
     W,
