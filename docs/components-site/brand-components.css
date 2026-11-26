@@ -5848,7 +5848,7 @@
 .button-primary {
   --button-primary-background: var(--kit-hnp52d, #08009d);
   --button-primary-color: var(--kit-xoaop8, #faf8f5);
-  --button-primary-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --button-primary-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --button-primary-font-size: 14px;
   --button-primary-font-weight: 600;
   --button-primary-line-height: 1;
@@ -5900,7 +5900,7 @@
 .button-primary-diasabled {
   --button-primary-diasabled-background: #2a50c00f;
   --button-primary-diasabled-color: var(--kit-l6h2ze, #2c312b);
-  --button-primary-diasabled-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --button-primary-diasabled-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --button-primary-diasabled-font-size: 14px;
   --button-primary-diasabled-font-weight: 600;
   --button-primary-diasabled-line-height: 1;
@@ -5952,7 +5952,7 @@
 .button-ghost {
   --button-ghost-background: var(--kit-field, #f2f0ec);
   --button-ghost-color: var(--kit-18u0jwu, #020402);
-  --button-ghost-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --button-ghost-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --button-ghost-font-size: 14px;
   --button-ghost-font-weight: 600;
   --button-ghost-line-height: 1.25;
@@ -6005,7 +6005,7 @@
 .button-ghost-dark {
   --button-ghost-dark-background: #ffffff00;
   --button-ghost-dark-color: #ffffff;
-  --button-ghost-dark-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --button-ghost-dark-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --button-ghost-dark-font-size: 14px;
   --button-ghost-dark-font-weight: 600;
   --button-ghost-dark-line-height: 1.25;
@@ -6056,7 +6056,7 @@
 .button-secondary {
   --button-secondary-background: var(--kit-hz1nhj, #00ab8c);
   --button-secondary-color: var(--kit-18u0jwu, #020402);
-  --button-secondary-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --button-secondary-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --button-secondary-font-size: 14px;
   --button-secondary-font-weight: 600;
   --button-secondary-line-height: 1.25;
@@ -6109,7 +6109,7 @@
 .button-no-border {
   --button-no-border-background: transparent;
   --button-no-border-color: var(--kit-hnp52d, #08009d);
-  --button-no-border-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --button-no-border-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --button-no-border-font-size: 14px;
   --button-no-border-font-weight: 600;
   --button-no-border-line-height: 1;
@@ -6160,7 +6160,7 @@
 .button-no-border-danger {
   --button-no-border-danger-background: transparent;
   --button-no-border-danger-color: var(--kit-1cvj5cy, #a7002a);
-  --button-no-border-danger-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --button-no-border-danger-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --button-no-border-danger-font-size: 14px;
   --button-no-border-danger-font-weight: 600;
   --button-no-border-danger-line-height: 1.25;
@@ -6211,7 +6211,7 @@
 .button-danger {
   --button-danger-background: var(--kit-1cvj5cy, #a7002a);
   --button-danger-color: var(--kit-xoaop8, #faf8f5);
-  --button-danger-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --button-danger-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --button-danger-font-size: 14px;
   --button-danger-font-weight: 600;
   --button-danger-line-height: 1.25;
@@ -6262,7 +6262,7 @@
 .button-no-border-text {
   --button-no-border-text-background: transparent;
   --button-no-border-text-color: var(--kit-18u0jwu, #020402);
-  --button-no-border-text-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --button-no-border-text-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --button-no-border-text-font-size: 14px;
   --button-no-border-text-font-weight: 600;
   --button-no-border-text-line-height: 1.25;
@@ -6313,7 +6313,7 @@
 .button-positive {
   --button-positive-background: var(--kit-uv4dhm, #006733);
   --button-positive-color: var(--kit-xoaop8, #faf8f5);
-  --button-positive-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --button-positive-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --button-positive-font-size: 14px;
   --button-positive-font-weight: 600;
   --button-positive-line-height: 1;
@@ -6366,7 +6366,7 @@
 .buttonGroup-article-actions {
   --buttonGroup-article-actions-background: #ffffff00;
   --buttonGroup-article-actions-color: var(--kit-18u0jwu, #020402);
-  --buttonGroup-article-actions-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --buttonGroup-article-actions-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --buttonGroup-article-actions-font-size: 13px;
   --buttonGroup-article-actions-font-weight: 500;
   --buttonGroup-article-actions-line-height: 1.25;
@@ -6412,7 +6412,7 @@
 .buttonGroup-article-actions__body-1 {
   --buttonGroup-article-actions__body-1-background: var(--kit-field, #f2f0ec);
   --buttonGroup-article-actions__body-1-color: var(--kit-18u0jwu, #020402);
-  --buttonGroup-article-actions__body-1-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --buttonGroup-article-actions__body-1-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --buttonGroup-article-actions__body-1-font-size: 13px;
   --buttonGroup-article-actions__body-1-font-weight: 600;
   --buttonGroup-article-actions__body-1-line-height: 1.25;
@@ -6461,7 +6461,7 @@
 .buttonGroup-article-actions__body-2 {
   --buttonGroup-article-actions__body-2-background: var(--kit-field, #f2f0ec);
   --buttonGroup-article-actions__body-2-color: var(--kit-18u0jwu, #020402);
-  --buttonGroup-article-actions__body-2-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --buttonGroup-article-actions__body-2-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --buttonGroup-article-actions__body-2-font-size: 13px;
   --buttonGroup-article-actions__body-2-font-weight: 600;
   --buttonGroup-article-actions__body-2-line-height: 1.25;
@@ -6510,7 +6510,7 @@
 .buttonGroup-article-actions__body-3 {
   --buttonGroup-article-actions__body-3-background: var(--kit-field, #f2f0ec);
   --buttonGroup-article-actions__body-3-color: var(--kit-18u0jwu, #020402);
-  --buttonGroup-article-actions__body-3-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --buttonGroup-article-actions__body-3-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --buttonGroup-article-actions__body-3-font-size: 13px;
   --buttonGroup-article-actions__body-3-font-weight: 600;
   --buttonGroup-article-actions__body-3-line-height: 1.25;
@@ -7547,7 +7547,7 @@
 .card {
   --card-background: var(--kit-hqrhrk, #f2f0ed);
   --card-color: #000000;
-  --card-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --card-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --card-font-size: 14px;
   --card-font-weight: 500;
   --card-line-height: 1.3;
@@ -7614,7 +7614,7 @@
 .card-disabled {
   --card-disabled-background: #ffffff00;
   --card-disabled-color: var(--kit-l6h2ze, #2c312b);
-  --card-disabled-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --card-disabled-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --card-disabled-font-size: 14px;
   --card-disabled-font-weight: 500;
   --card-disabled-line-height: 1.3;
@@ -7681,7 +7681,7 @@
 .card-no-border {
   --card-no-border-background: transparent;
   --card-no-border-color: var(--kit-18u0jwu, #020402);
-  --card-no-border-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --card-no-border-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --card-no-border-font-size: 14px;
   --card-no-border-font-weight: 500;
   --card-no-border-line-height: 1.25;
@@ -7746,7 +7746,7 @@
 .card-sign-in-to-pretext {
   --card-sign-in-to-pretext-background: var(--kit-xoaop8, #faf8f5);
   --card-sign-in-to-pretext-color: var(--kit-18u0jwu, #020402);
-  --card-sign-in-to-pretext-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --card-sign-in-to-pretext-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --card-sign-in-to-pretext-font-size: 26px;
   --card-sign-in-to-pretext-font-weight: 500;
   --card-sign-in-to-pretext-line-height: 1.3;
@@ -7812,7 +7812,7 @@
 .card-sign-in-to-pretext__body-1 {
   --card-sign-in-to-pretext__body-1-background: transparent;
   --card-sign-in-to-pretext__body-1-color: var(--kit-13autsx, #636861);
-  --card-sign-in-to-pretext__body-1-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --card-sign-in-to-pretext__body-1-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --card-sign-in-to-pretext__body-1-font-size: 12px;
   --card-sign-in-to-pretext__body-1-font-weight: 600;
   --card-sign-in-to-pretext__body-1-line-height: 1;
@@ -7846,7 +7846,7 @@
 .card-sign-in-to-pretext__body-2 {
   --card-sign-in-to-pretext__body-2-background: #ffffff;
   --card-sign-in-to-pretext__body-2-color: var(--kit-18u0jwu, #020402);
-  --card-sign-in-to-pretext__body-2-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --card-sign-in-to-pretext__body-2-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --card-sign-in-to-pretext__body-2-font-size: 13px;
   --card-sign-in-to-pretext__body-2-font-weight: 600;
   --card-sign-in-to-pretext__body-2-line-height: 1;
@@ -7899,7 +7899,7 @@
 .card-sign-in-to-pretext__body-3 {
   --card-sign-in-to-pretext__body-3-background: transparent;
   --card-sign-in-to-pretext__body-3-color: var(--kit-13autsx, #636861);
-  --card-sign-in-to-pretext__body-3-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --card-sign-in-to-pretext__body-3-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --card-sign-in-to-pretext__body-3-font-size: 12px;
   --card-sign-in-to-pretext__body-3-font-weight: 600;
   --card-sign-in-to-pretext__body-3-line-height: 1;
@@ -7933,7 +7933,7 @@
 .card-sign-in-to-pretext__body-4 {
   --card-sign-in-to-pretext__body-4-background: #ffffff;
   --card-sign-in-to-pretext__body-4-color: var(--kit-18u0jwu, #020402);
-  --card-sign-in-to-pretext__body-4-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --card-sign-in-to-pretext__body-4-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --card-sign-in-to-pretext__body-4-font-size: 13px;
   --card-sign-in-to-pretext__body-4-font-weight: 600;
   --card-sign-in-to-pretext__body-4-line-height: 1;
@@ -7986,7 +7986,7 @@
 .card-sign-in-to-pretext__footer-1 {
   --card-sign-in-to-pretext__footer-1-background: var(--kit-hnp52d, #08009d);
   --card-sign-in-to-pretext__footer-1-color: var(--kit-xoaop8, #faf8f5);
-  --card-sign-in-to-pretext__footer-1-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --card-sign-in-to-pretext__footer-1-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --card-sign-in-to-pretext__footer-1-font-size: 14px;
   --card-sign-in-to-pretext__footer-1-font-weight: 600;
   --card-sign-in-to-pretext__footer-1-line-height: 1;
@@ -8036,7 +8036,7 @@
 .card-sign-in-to-pretext__footer-2 {
   --card-sign-in-to-pretext__footer-2-background: transparent;
   --card-sign-in-to-pretext__footer-2-color: var(--kit-hnp52d, #08009d);
-  --card-sign-in-to-pretext__footer-2-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --card-sign-in-to-pretext__footer-2-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --card-sign-in-to-pretext__footer-2-font-size: 14px;
   --card-sign-in-to-pretext__footer-2-font-weight: 600;
   --card-sign-in-to-pretext__footer-2-line-height: 1.25;
@@ -8087,7 +8087,7 @@
 .card-border-left-primary {
   --card-border-left-primary-background: #ffffff00;
   --card-border-left-primary-color: var(--kit-18u0jwu, #020402);
-  --card-border-left-primary-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --card-border-left-primary-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --card-border-left-primary-font-size: 14px;
   --card-border-left-primary-font-weight: 400;
   --card-border-left-primary-line-height: 1.25;
@@ -8153,7 +8153,7 @@
 .card-border-left-warning {
   --card-border-left-warning-background: #ffffff00;
   --card-border-left-warning-color: var(--kit-18u0jwu, #020402);
-  --card-border-left-warning-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --card-border-left-warning-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --card-border-left-warning-font-size: 14px;
   --card-border-left-warning-font-weight: 400;
   --card-border-left-warning-line-height: 1.25;
@@ -8219,7 +8219,7 @@
 .dialog {
   --dialog-background: var(--kit-hqrhrk, #f2f0ed);
   --dialog-color: var(--kit-18u0jwu, #020402);
-  --dialog-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --dialog-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --dialog-font-size: 14px;
   --dialog-font-weight: 500;
   --dialog-line-height: 1.25;
@@ -8261,7 +8261,7 @@
 .menu-dropdown-menu {
   --menu-dropdown-menu-background: var(--kit-hqrhrk, #f2f0ed);
   --menu-dropdown-menu-color: var(--kit-18u0jwu, #020402);
-  --menu-dropdown-menu-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --menu-dropdown-menu-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --menu-dropdown-menu-font-size: 13px;
   --menu-dropdown-menu-font-weight: 500;
   --menu-dropdown-menu-line-height: 1.25;
@@ -8305,7 +8305,7 @@
 .input-search {
   --input-search-background: #ffffff;
   --input-search-color: var(--kit-18u0jwu, #020402);
-  --input-search-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --input-search-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --input-search-font-size: 13px;
   --input-search-font-weight: 600;
   --input-search-line-height: 1.25;
@@ -8360,7 +8360,7 @@
 .input-enter-you-email-address {
   --input-enter-you-email-address-background: #ffffff;
   --input-enter-you-email-address-color: var(--kit-18u0jwu, #020402);
-  --input-enter-you-email-address-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --input-enter-you-email-address-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --input-enter-you-email-address-font-size: 13px;
   --input-enter-you-email-address-font-weight: 600;
   --input-enter-you-email-address-line-height: 1;
@@ -8415,7 +8415,7 @@
 .input-enter-your-password {
   --input-enter-your-password-background: #ffffff;
   --input-enter-your-password-color: var(--kit-18u0jwu, #020402);
-  --input-enter-your-password-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --input-enter-your-password-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --input-enter-your-password-font-size: 13px;
   --input-enter-your-password-font-weight: 600;
   --input-enter-your-password-line-height: 1;
@@ -8470,7 +8470,7 @@
 .input-text-field {
   --input-text-field-background: #ffffff;
   --input-text-field-color: var(--kit-18u0jwu, #020402);
-  --input-text-field-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --input-text-field-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --input-text-field-font-size: 13px;
   --input-text-field-font-weight: 600;
   --input-text-field-line-height: 1.25;
@@ -8519,7 +8519,7 @@
 .textarea-enter-your-message {
   --textarea-enter-your-message-background: #ffffff;
   --textarea-enter-your-message-color: var(--kit-18u0jwu, #020402);
-  --textarea-enter-your-message-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --textarea-enter-your-message-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --textarea-enter-your-message-font-size: 13px;
   --textarea-enter-your-message-font-weight: 600;
   --textarea-enter-your-message-line-height: 1.25;
@@ -8562,7 +8562,7 @@
 .checkbox-primary {
   --checkbox-primary-background: transparent;
   --checkbox-primary-color: var(--kit-18u0jwu, #020402);
-  --checkbox-primary-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --checkbox-primary-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --checkbox-primary-font-size: 13px;
   --checkbox-primary-font-weight: 500;
   --checkbox-primary-line-height: 1.25;
@@ -8609,7 +8609,7 @@
 .select-primary {
   --select-primary-background: #ffffff;
   --select-primary-color: var(--kit-18u0jwu, #020402);
-  --select-primary-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --select-primary-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --select-primary-font-size: 13px;
   --select-primary-font-weight: 500;
   --select-primary-line-height: 1.25;
@@ -8654,7 +8654,7 @@
   outline-offset: 2px;
 }
 .select-primary__positioner { z-index: 100; }
-.select-primary__list { box-sizing: border-box; z-index: 100; min-width: max(100%, 9rem); max-height: 16rem; overflow-y: auto; padding: 4px; background: var(--kit-hqrhrk, #f2f0ed); color: var(--kit-18u0jwu, #020402); border: 1px solid var(--kit-yr89bp, #e3e1de); border-radius: 6px; box-shadow: 0 8px 24px color-mix(in srgb, #000 16%, transparent); font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif); font-size: 13px; font-weight: 500; }
+.select-primary__list { box-sizing: border-box; z-index: 100; min-width: max(100%, 9rem); max-height: 16rem; overflow-y: auto; padding: 4px; background: var(--kit-hqrhrk, #f2f0ed); color: var(--kit-18u0jwu, #020402); border: 1px solid var(--kit-yr89bp, #e3e1de); border-radius: 6px; box-shadow: 0 8px 24px color-mix(in srgb, #000 16%, transparent); font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif); font-size: 13px; font-weight: 500; }
 .select-primary > .select-primary__list { position: absolute; top: calc(100% + 4px); left: 0; }
 .select-primary__item { box-sizing: border-box; display: flex; align-items: center; width: 100%; padding: 4px 8px; border: 0; border-radius: 4px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; outline: none; }
 .select-primary__item:hover, .select-primary__item:focus, .select-primary__item[data-highlighted] { background: color-mix(in srgb, var(--kit-18u0jwu, #020402) 10%, transparent); color: var(--kit-18u0jwu, #020402); }
@@ -8663,7 +8663,7 @@
 .tabs-primary {
   --tabs-primary-background: #ffffff00;
   --tabs-primary-color: var(--kit-18u0jwu, #020402);
-  --tabs-primary-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --tabs-primary-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --tabs-primary-font-size: 13px;
   --tabs-primary-font-weight: 500;
   --tabs-primary-line-height: 2.4;
@@ -8714,7 +8714,7 @@
 .table-primary {
   --table-primary-background: var(--kit-xoaop8, #faf8f5);
   --table-primary-color: var(--kit-18u0jwu, #020402);
-  --table-primary-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --table-primary-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --table-primary-font-size: 14px;
   --table-primary-font-weight: 500;
   --table-primary-line-height: 1.25;
@@ -8792,7 +8792,7 @@
 .toast-primary {
   --toast-primary-background: var(--kit-18u0jwu, #020402);
   --toast-primary-color: var(--kit-xoaop8, #faf8f5);
-  --toast-primary-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --toast-primary-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --toast-primary-font-size: 14px;
   --toast-primary-font-weight: 500;
   --toast-primary-line-height: 1.1;
@@ -8836,7 +8836,7 @@
 .panel-primary {
   --panel-primary-background: #ffffff;
   --panel-primary-color: var(--kit-18u0jwu, #020402);
-  --panel-primary-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --panel-primary-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --panel-primary-font-size: 21px;
   --panel-primary-font-weight: 400;
   --panel-primary-line-height: 1.25;
@@ -8941,7 +8941,7 @@
 .panel-primary__body-1 {
   --panel-primary__body-1-background: #acb3ad;
   --panel-primary__body-1-color: #373b3a;
-  --panel-primary__body-1-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --panel-primary__body-1-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --panel-primary__body-1-font-size: 13px;
   --panel-primary__body-1-font-weight: 600;
   --panel-primary__body-1-line-height: 1;
@@ -8983,7 +8983,7 @@
 .panel-primary__footer-1 {
   --panel-primary__footer-1-background: var(--kit-hnp52d, #08009d);
   --panel-primary__footer-1-color: var(--kit-xoaop8, #faf8f5);
-  --panel-primary__footer-1-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --panel-primary__footer-1-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --panel-primary__footer-1-font-size: 14px;
   --panel-primary__footer-1-font-weight: 600;
   --panel-primary__footer-1-line-height: 1;
@@ -9033,7 +9033,7 @@
 .panel-primary__hide-1 {
   --panel-primary__hide-1-background: var(--kit-field, #f2f0ec);
   --panel-primary__hide-1-color: var(--kit-18u0jwu, #020402);
-  --panel-primary__hide-1-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --panel-primary__hide-1-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --panel-primary__hide-1-font-size: 14px;
   --panel-primary__hide-1-font-weight: 600;
   --panel-primary__hide-1-line-height: 1.25;
@@ -9089,7 +9089,7 @@
 .panel-workspace-panel {
   --panel-workspace-panel-background: var(--kit-xoaop8, #faf8f5);
   --panel-workspace-panel-color: var(--kit-18u0jwu, #020402);
-  --panel-workspace-panel-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --panel-workspace-panel-font-size: 21px;
   --panel-workspace-panel-font-weight: 400;
   --panel-workspace-panel-line-height: 1.25;
@@ -9195,7 +9195,7 @@
 .panel-workspace-panel__body-1 {
   --panel-workspace-panel__body-1-background: transparent;
   --panel-workspace-panel__body-1-color: var(--kit-l6h2ze, #2c312b);
-  --panel-workspace-panel__body-1-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-1-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --panel-workspace-panel__body-1-font-size: 15px;
   --panel-workspace-panel__body-1-font-weight: 500;
   --panel-workspace-panel__body-1-line-height: 1.25;
@@ -9229,7 +9229,7 @@
 .panel-workspace-panel__body-2 {
   --panel-workspace-panel__body-2-background: #acb3ad;
   --panel-workspace-panel__body-2-color: #373b3a;
-  --panel-workspace-panel__body-2-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-2-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --panel-workspace-panel__body-2-font-size: 13px;
   --panel-workspace-panel__body-2-font-weight: 600;
   --panel-workspace-panel__body-2-line-height: 1;
@@ -9271,7 +9271,7 @@
 .panel-workspace-panel__body-3 {
   --panel-workspace-panel__body-3-background: transparent;
   --panel-workspace-panel__body-3-color: var(--kit-18u0jwu, #020402);
-  --panel-workspace-panel__body-3-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-3-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --panel-workspace-panel__body-3-font-size: 18px;
   --panel-workspace-panel__body-3-font-weight: 700;
   --panel-workspace-panel__body-3-line-height: 1.25;
@@ -9305,7 +9305,7 @@
 .panel-workspace-panel__body-4 {
   --panel-workspace-panel__body-4-background: #929291;
   --panel-workspace-panel__body-4-color: #d4d4d4;
-  --panel-workspace-panel__body-4-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-4-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --panel-workspace-panel__body-4-font-size: 12px;
   --panel-workspace-panel__body-4-font-weight: 400;
   --panel-workspace-panel__body-4-line-height: 1.25;
@@ -9341,7 +9341,7 @@
 .panel-workspace-panel__body-5 {
   --panel-workspace-panel__body-5-background: transparent;
   --panel-workspace-panel__body-5-color: var(--kit-18u0jwu, #020402);
-  --panel-workspace-panel__body-5-font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --panel-workspace-panel__body-5-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --panel-workspace-panel__body-5-font-size: 14px;
   --panel-workspace-panel__body-5-font-weight: 400;
   --panel-workspace-panel__body-5-line-height: 1.25;
@@ -9510,7 +9510,7 @@
 .panel-workspace-panel__body-6 {
   --panel-workspace-panel__body-6-background: transparent;
   --panel-workspace-panel__body-6-color: var(--kit-18u0jwu, #020402);
-  --panel-workspace-panel__body-6-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-6-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --panel-workspace-panel__body-6-font-size: 18px;
   --panel-workspace-panel__body-6-font-weight: 700;
   --panel-workspace-panel__body-6-line-height: 1.25;
@@ -9544,7 +9544,7 @@
 .panel-workspace-panel__body-7 {
   --panel-workspace-panel__body-7-background: transparent;
   --panel-workspace-panel__body-7-color: var(--kit-18u0jwu, #020402);
-  --panel-workspace-panel__body-7-font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --panel-workspace-panel__body-7-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --panel-workspace-panel__body-7-font-size: 14px;
   --panel-workspace-panel__body-7-font-weight: 400;
   --panel-workspace-panel__body-7-line-height: 1.25;
@@ -9715,7 +9715,7 @@
 .panel-workspace-panel__body-8 {
   --panel-workspace-panel__body-8-background: #929291;
   --panel-workspace-panel__body-8-color: #d4d4d4;
-  --panel-workspace-panel__body-8-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-8-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --panel-workspace-panel__body-8-font-size: 12px;
   --panel-workspace-panel__body-8-font-weight: 400;
   --panel-workspace-panel__body-8-line-height: 1.25;
@@ -9751,7 +9751,7 @@
 .panel-workspace-panel__body-9 {
   --panel-workspace-panel__body-9-background: transparent;
   --panel-workspace-panel__body-9-color: var(--kit-18u0jwu, #020402);
-  --panel-workspace-panel__body-9-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-9-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --panel-workspace-panel__body-9-font-size: 18px;
   --panel-workspace-panel__body-9-font-weight: 700;
   --panel-workspace-panel__body-9-line-height: 1.25;
@@ -9785,7 +9785,7 @@
 .panel-workspace-panel__body-10 {
   --panel-workspace-panel__body-10-background: var(--kit-hqrhrk, #f2f0ed);
   --panel-workspace-panel__body-10-color: #000000;
-  --panel-workspace-panel__body-10-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-10-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --panel-workspace-panel__body-10-font-size: 14px;
   --panel-workspace-panel__body-10-font-weight: 500;
   --panel-workspace-panel__body-10-line-height: 1.3;
@@ -9850,7 +9850,7 @@
 .panel-workspace-panel__body-11 {
   --panel-workspace-panel__body-11-background: var(--kit-hqrhrk, #f2f0ed);
   --panel-workspace-panel__body-11-color: #000000;
-  --panel-workspace-panel__body-11-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__body-11-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --panel-workspace-panel__body-11-font-size: 14px;
   --panel-workspace-panel__body-11-font-weight: 500;
   --panel-workspace-panel__body-11-line-height: 1.3;
@@ -9915,7 +9915,7 @@
 .panel-workspace-panel__footer-1 {
   --panel-workspace-panel__footer-1-background: var(--kit-field, #f2f0ec);
   --panel-workspace-panel__footer-1-color: var(--kit-18u0jwu, #020402);
-  --panel-workspace-panel__footer-1-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__footer-1-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --panel-workspace-panel__footer-1-font-size: 14px;
   --panel-workspace-panel__footer-1-font-weight: 600;
   --panel-workspace-panel__footer-1-line-height: 1.25;
@@ -9968,7 +9968,7 @@
 .panel-workspace-panel__footer-2 {
   --panel-workspace-panel__footer-2-background: var(--kit-hnp52d, #08009d);
   --panel-workspace-panel__footer-2-color: var(--kit-xoaop8, #faf8f5);
-  --panel-workspace-panel__footer-2-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__footer-2-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --panel-workspace-panel__footer-2-font-size: 14px;
   --panel-workspace-panel__footer-2-font-weight: 600;
   --panel-workspace-panel__footer-2-line-height: 1;
@@ -10020,7 +10020,7 @@
 .panel-workspace-panel__hide-1 {
   --panel-workspace-panel__hide-1-background: var(--kit-field, #f2f0ec);
   --panel-workspace-panel__hide-1-color: var(--kit-18u0jwu, #020402);
-  --panel-workspace-panel__hide-1-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --panel-workspace-panel__hide-1-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --panel-workspace-panel__hide-1-font-size: 14px;
   --panel-workspace-panel__hide-1-font-weight: 600;
   --panel-workspace-panel__hide-1-line-height: 1.25;
@@ -10076,7 +10076,7 @@
 .progress-primary {
   --progress-primary-background: #acb3ad;
   --progress-primary-color: #373b3a;
-  --progress-primary-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --progress-primary-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --progress-primary-font-size: 13px;
   --progress-primary-font-weight: 600;
   --progress-primary-line-height: 1;
@@ -10120,7 +10120,7 @@
 .link {
   --link-background: transparent;
   --link-color: var(--kit-hnp52d, #08009d);
-  --link-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --link-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --link-font-size: 14px;
   --link-font-weight: 600;
   --link-line-height: 1.25;
@@ -10171,7 +10171,7 @@
 .link-on-dark {
   --link-on-dark-background: transparent;
   --link-on-dark-color: var(--kit-xoaop8, #faf8f5);
-  --link-on-dark-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --link-on-dark-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --link-on-dark-font-size: 14px;
   --link-on-dark-font-weight: 600;
   --link-on-dark-line-height: 1.25;
@@ -10222,7 +10222,7 @@
 .skeleton-primary {
   --skeleton-primary-background: var(--kit-yr89bp, #e3e1de);
   --skeleton-primary-color: var(--kit-yr89bp, #e3e1de);
-  --skeleton-primary-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --skeleton-primary-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --skeleton-primary-font-size: 12px;
   --skeleton-primary-font-weight: 400;
   --skeleton-primary-line-height: 1.15;
@@ -10260,7 +10260,7 @@
 .navbar-primary {
   --navbar-primary-background: var(--kit-hnp52d, #08009d);
   --navbar-primary-color: #172033;
-  --navbar-primary-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --navbar-primary-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --navbar-primary-font-size: 12px;
   --navbar-primary-font-weight: 400;
   --navbar-primary-line-height: 1.25;
@@ -10314,7 +10314,7 @@
 .navbar-primary__header-1 {
   --navbar-primary__header-1-background: transparent;
   --navbar-primary__header-1-color: #172033;
-  --navbar-primary__header-1-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --navbar-primary__header-1-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --navbar-primary__header-1-font-size: 12px;
   --navbar-primary__header-1-font-weight: 400;
   --navbar-primary__header-1-line-height: 1.25;
@@ -10350,7 +10350,7 @@
 .navbar-primary__body-1 {
   --navbar-primary__body-1-background: transparent;
   --navbar-primary__body-1-color: var(--kit-xoaop8, #faf8f5);
-  --navbar-primary__body-1-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --navbar-primary__body-1-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --navbar-primary__body-1-font-size: 14px;
   --navbar-primary__body-1-font-weight: 600;
   --navbar-primary__body-1-line-height: 1.25;
@@ -10399,7 +10399,7 @@
 .navbar-primary__body-2 {
   --navbar-primary__body-2-background: transparent;
   --navbar-primary__body-2-color: var(--kit-xoaop8, #faf8f5);
-  --navbar-primary__body-2-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --navbar-primary__body-2-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --navbar-primary__body-2-font-size: 14px;
   --navbar-primary__body-2-font-weight: 600;
   --navbar-primary__body-2-line-height: 1.25;
@@ -10448,7 +10448,7 @@
 .navbar-primary__body-3 {
   --navbar-primary__body-3-background: transparent;
   --navbar-primary__body-3-color: var(--kit-xoaop8, #faf8f5);
-  --navbar-primary__body-3-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --navbar-primary__body-3-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --navbar-primary__body-3-font-size: 14px;
   --navbar-primary__body-3-font-weight: 600;
   --navbar-primary__body-3-line-height: 1.25;
@@ -10497,7 +10497,7 @@
 .navbar-primary__footer-1 {
   --navbar-primary__footer-1-background: #ffffff00;
   --navbar-primary__footer-1-color: #ffffff;
-  --navbar-primary__footer-1-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --navbar-primary__footer-1-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --navbar-primary__footer-1-font-size: 14px;
   --navbar-primary__footer-1-font-weight: 600;
   --navbar-primary__footer-1-line-height: 1.25;
@@ -10548,7 +10548,7 @@
 .navbar-primary__footer-2 {
   --navbar-primary__footer-2-background: transparent;
   --navbar-primary__footer-2-color: var(--kit-xoaop8, #faf8f5);
-  --navbar-primary__footer-2-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --navbar-primary__footer-2-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --navbar-primary__footer-2-font-size: 14px;
   --navbar-primary__footer-2-font-weight: 600;
   --navbar-primary__footer-2-line-height: 1.25;
@@ -10597,7 +10597,7 @@
 .navbar-primary__footer-3 {
   --navbar-primary__footer-3-background: #486dca;
   --navbar-primary__footer-3-color: var(--kit-xoaop8, #faf8f5);
-  --navbar-primary__footer-3-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --navbar-primary__footer-3-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --navbar-primary__footer-3-font-size: 15px;
   --navbar-primary__footer-3-font-weight: 600;
   --navbar-primary__footer-3-line-height: 1.25;
@@ -10636,7 +10636,7 @@
 .tooltip-primary {
   --tooltip-primary-background: #000001;
   --tooltip-primary-color: var(--kit-xoaop8, #faf8f5);
-  --tooltip-primary-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --tooltip-primary-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --tooltip-primary-font-size: 12px;
   --tooltip-primary-font-weight: 500;
   --tooltip-primary-line-height: 1;
@@ -10674,7 +10674,7 @@
 .divider {
   --divider-background: #929291;
   --divider-color: #d4d4d4;
-  --divider-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --divider-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --divider-font-size: 12px;
   --divider-font-weight: 400;
   --divider-line-height: 1.25;
@@ -10712,7 +10712,7 @@
 .avatar-primary {
   --avatar-primary-background: #486dca;
   --avatar-primary-color: var(--kit-xoaop8, #faf8f5);
-  --avatar-primary-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --avatar-primary-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --avatar-primary-font-size: 15px;
   --avatar-primary-font-weight: 600;
   --avatar-primary-line-height: 1.25;
@@ -10751,7 +10751,7 @@
 .accordion-primary {
   --accordion-primary-background: var(--kit-xoaop8, #faf8f5);
   --accordion-primary-color: var(--kit-18u0jwu, #020402);
-  --accordion-primary-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --accordion-primary-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --accordion-primary-font-size: 13px;
   --accordion-primary-font-weight: 500;
   --accordion-primary-line-height: 1.35;
@@ -10814,7 +10814,7 @@
 .accordion-primary__body-1 {
   --accordion-primary__body-1-background: transparent;
   --accordion-primary__body-1-color: var(--kit-l6h2ze, #2c312b);
-  --accordion-primary__body-1-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --accordion-primary__body-1-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --accordion-primary__body-1-font-size: 13px;
   --accordion-primary__body-1-font-weight: 500;
   --accordion-primary__body-1-line-height: 1.25;
@@ -10850,7 +10850,7 @@
 .upload-files {
   --upload-files-background: #ffffff;
   --upload-files-color: var(--kit-l6h2ze, #2c312b);
-  --upload-files-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --upload-files-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --upload-files-font-size: 13px;
   --upload-files-font-weight: 500;
   --upload-files-line-height: 1.25;
@@ -10892,7 +10892,7 @@
 .group-list-item {
   --group-list-item-background: transparent;
   --group-list-item-color: var(--kit-18u0jwu, #020402);
-  --group-list-item-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --group-list-item-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --group-list-item-font-size: 13px;
   --group-list-item-font-weight: 500;
   --group-list-item-line-height: 1.25;
@@ -10944,7 +10944,7 @@
 .group-list-item__item-1 {
   --group-list-item__item-1-background: transparent;
   --group-list-item__item-1-color: var(--kit-hnp52d, #08009d);
-  --group-list-item__item-1-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --group-list-item__item-1-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --group-list-item__item-1-font-size: 13px;
   --group-list-item__item-1-font-weight: 500;
   --group-list-item__item-1-line-height: 1;
@@ -10995,7 +10995,7 @@
 .group-list-item__item-2 {
   --group-list-item__item-2-background: transparent;
   --group-list-item__item-2-color: var(--kit-13autsx, #636861);
-  --group-list-item__item-2-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --group-list-item__item-2-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --group-list-item__item-2-font-size: 13px;
   --group-list-item__item-2-font-weight: 600;
   --group-list-item__item-2-line-height: 1.25;
@@ -11029,7 +11029,7 @@
 .group-list-item__item-3 {
   --group-list-item__item-3-background: var(--kit-13autsx, #636861);
   --group-list-item__item-3-color: #c0bebd;
-  --group-list-item__item-3-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --group-list-item__item-3-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --group-list-item__item-3-font-size: 12px;
   --group-list-item__item-3-font-weight: 400;
   --group-list-item__item-3-line-height: 1.25;
@@ -11211,7 +11211,7 @@
 .text-lead {
   --text-lead-background: transparent;
   --text-lead-color: var(--kit-18u0jwu, #020402);
-  --text-lead-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --text-lead-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --text-lead-font-size: 16px;
   --text-lead-font-weight: 500;
   --text-lead-line-height: 1.25;
@@ -11247,7 +11247,7 @@
 .text-section-heading {
   --text-section-heading-background: transparent;
   --text-section-heading-color: var(--kit-18u0jwu, #020402);
-  --text-section-heading-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --text-section-heading-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --text-section-heading-font-size: 18px;
   --text-section-heading-font-weight: 700;
   --text-section-heading-line-height: 1.25;
@@ -11283,7 +11283,7 @@
 .text-body {
   --text-body-background: transparent;
   --text-body-color: var(--kit-l6h2ze, #2c312b);
-  --text-body-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --text-body-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --text-body-font-size: 15px;
   --text-body-font-weight: 500;
   --text-body-line-height: 1.25;
@@ -11355,7 +11355,7 @@
 .text-small {
   --text-small-background: transparent;
   --text-small-color: var(--kit-13autsx, #636861);
-  --text-small-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --text-small-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --text-small-font-size: 13px;
   --text-small-font-weight: 600;
   --text-small-line-height: 1.25;
@@ -11391,7 +11391,7 @@
 .text-label {
   --text-label-background: transparent;
   --text-label-color: var(--kit-13autsx, #636861);
-  --text-label-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --text-label-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --text-label-font-size: 12px;
   --text-label-font-weight: 600;
   --text-label-line-height: 1;
@@ -11427,7 +11427,7 @@
 .icon-brand-icon {
   --icon-brand-icon-background: transparent;
   --icon-brand-icon-color: var(--kit-18u0jwu, #020402);
-  --icon-brand-icon-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --icon-brand-icon-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --icon-brand-icon-font-size: 12px;
   --icon-brand-icon-font-weight: 400;
   --icon-brand-icon-line-height: 1.25;
@@ -11463,7 +11463,7 @@
 .label {
   --label-background: transparent;
   --label-color: var(--kit-l6h2ze, #2c312b);
-  --label-font-family: var(--kit-font-f1dkruyp, "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif);
+  --label-font-family: var(--kit-font-f1dkruyp, "Space Mono", ui-sans-serif, system-ui, sans-serif);
   --label-font-size: 12px;
   --label-font-weight: 500;
   --label-line-height: 1.25;
