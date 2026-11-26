@@ -1,8 +1,9 @@
-import { photo, rect, said, scrim, setText, star } from "./layoutKit";
-import { footer, kicker, shadeOf, stack } from "./layoutParts";
+import { photo, rect, said, setText, star } from "./layoutKit";
+import { footer, kicker, stack } from "./layoutParts";
 import { type Layout, type LayoutKit, layoutsTool, pill } from "./layoutTool";
 import { MORE_LAYOUTS } from "./moreLayouts";
 import { PHOTO_GRID } from "./photoGrid";
+import { photoShade, SHADE_PARAMS, SHADE_SECTION } from "./photoShade";
 import { raw } from "./tape";
 
 const quote: (k: LayoutKit) => string = (k) => {
@@ -105,7 +106,7 @@ const photoTop: (k: LayoutKit) => string = (k) => {
 const photoFull: (k: LayoutKit) => string = (k) => {
   const { c, m, u, W, H } = k;
   const pic = photo(k.image, { h: H, w: W, x: 0, y: 0 }, c.ink);
-  const shade = scrim({ h: H * 0.6, w: W, x: 0, y: H * 0.4 }, shadeOf(k));
+  const shade = photoShade(k, 0.6);
   const w = k.wide ? W * 0.6 : W - m * 2;
   const style = {
     fill: k.c.head ?? "#ffffff",
@@ -120,15 +121,35 @@ const photoFull: (k: LayoutKit) => string = (k) => {
     ...style,
     y: 0,
   });
-  const headY = H - m - u * 6 - first.h;
+  // The body under the headline, above the foot line: measured first, so
+  // the headline sits on it however many lines it takes.
+  const bodyStyle = {
+    fill: k.c.text ?? "#ffffffdd",
+    lead: 1.4,
+    maxLines: 3,
+    size: u * 3.4,
+    w,
+    x: m,
+  };
+  const measured = setText(k.body, said(k.v, "body"), { ...bodyStyle, y: 0 });
+  const bodyY = H - m - u * 6 - measured.h;
+  const headY = bodyY - (measured.h ? u * 3 : 0) - first.h;
   const head = setText(k.head, said(k.v, "headline"), {
     keep: true,
     ...style,
     y: headY,
   });
+  const body = setText(k.body, said(k.v, "body"), { ...bodyStyle, y: bodyY });
   // On a photo the accent can't be trusted to show; white can.
   const top = kicker(k, m, headY - u * 7, w, "#ffffffcc");
-  return pic + shade + top.svg + head.svg + footer(k, k.c.text ?? "#ffffffcc");
+  return (
+    pic +
+    shade +
+    top.svg +
+    head.svg +
+    body.svg +
+    footer(k, k.c.text ?? "#ffffffcc")
+  );
 };
 
 const split: (k: LayoutKit) => string = (k) => {
@@ -316,7 +337,11 @@ export const SOCIAL_LAYOUTS: Layout[] = [
     id: "photo-full",
     label: "Full-bleed photo",
     picture: "photo",
-    words: { headline: "Where the light goes at dusk", kicker: "Series 04" },
+    words: {
+      body: "Twelve frames from one evening on the north shore.",
+      headline: "Where the light goes at dusk",
+      kicker: "Series 04",
+    },
   },
   PHOTO_GRID,
   {
@@ -371,7 +396,9 @@ export const socialLayoutsTool = layoutsTool({
   blurb:
     "Post layouts (announcement, quote, photo and caption, event, testimonial, carousel cover) in the brand's colors and type, at any size. Words stay editable.",
   brandOnly: true,
+  extraParams: SHADE_PARAMS,
   id: "social-layouts",
   layouts: [...SOCIAL_LAYOUTS, ...MORE_LAYOUTS],
   name: "Social Layouts",
+  sections: [SHADE_SECTION],
 });

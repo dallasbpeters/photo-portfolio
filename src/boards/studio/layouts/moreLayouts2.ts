@@ -1,6 +1,7 @@
-import { circle, photo, rect, said, scrim, setText } from "./layoutKit";
-import { footer, shadeOf } from "./layoutParts";
+import { circle, photo, rect, said, setText } from "./layoutKit";
+import { footer } from "./layoutParts";
 import { type LayoutKit, pill } from "./layoutTool";
+import { photoShade } from "./photoShade";
 import { raw } from "./tape";
 
 /**
@@ -185,7 +186,7 @@ export const hiring = (k: LayoutKit) => {
 export const magazine = (k: LayoutKit) => {
   const { m, u, W, H } = k;
   const pic = photo(k.image, { h: H, w: W, x: 0, y: 0 }, k.c.accent);
-  const shade = scrim({ h: H * 0.5, w: W, x: 0, y: H * 0.5 }, shadeOf(k));
+  const shade = photoShade(k, 0.5);
   // The masthead spans the cover whatever the name's length: sized to it.
   const title = said(k.v, "kicker").toUpperCase();
   const across = k.head ? k.head.getAdvanceWidth(title, 100) / 100 : 1;
