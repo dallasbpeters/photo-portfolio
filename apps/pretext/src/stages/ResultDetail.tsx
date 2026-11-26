@@ -160,7 +160,7 @@ function ReviewToggle({
             : `${label} marked reviewed.`
         );
       }}
-      variant={reviewed ? "ghost" : "ghost-positive"}
+      variant={reviewed ? "ghost" : "positive"}
     >
       {reviewed ? "Reviewed" : "Mark Reviewed"}
     </Button>
