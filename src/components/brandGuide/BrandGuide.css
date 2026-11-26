@@ -270,6 +270,7 @@
 }
 
 .guide-logo__clear {
+  --clear: 0.25in;
   padding: min(calc(var(--mark) * var(--clear, 0)), 30cqw);
   outline: 1px dashed color-mix(in oklch, var(--guide-accent) 60%, transparent);
   outline-offset: -1px;
