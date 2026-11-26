@@ -217,7 +217,6 @@
   & span {
     font-size: 0.875rem;
     color: var(--muted);
-    text-transform: uppercase;
     letter-spacing: 0.14em;
   }
 }
