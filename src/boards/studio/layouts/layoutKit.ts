@@ -1,6 +1,7 @@
 import type { Font } from "opentype.js";
 import { hex, rgb } from "../generators/recolor";
 import type { RenderContext, StudioParam, StudioValues } from "../types";
+import { dressOf } from "./pictureStyle";
 import { faceOf, note, quietly, raw } from "./tape";
 
 /**
@@ -109,19 +110,34 @@ export const rolesFor = (palette: string[], theme: string): Roles => {
   });
 };
 
-/** The roles for a layout's settings: its theme, or the three colors picked. */
-/** The theme's roles, before any part's own color is put over them. */
-const themeRoles = (palette: string[], v: StudioValues): Roles =>
-  v.theme === "picked"
-    ? rolesFor(
-        [
-          String(v.groundColor || PAPER),
-          String(v.inkColor || INK),
-          String(v.accentColor || INK),
-        ],
-        "picked"
-      )
-    : rolesFor(palette, String(v.theme || "light"));
+/**
+ * The theme's roles, before any part's own color is put over them. The
+ * brand's named accent (its kit says which color is the accent) is the
+ * accent wherever it shows on the ground; only then is one guessed.
+ */
+const themeRoles = (
+  palette: string[],
+  v: StudioValues,
+  brandAccent?: string | null
+): Roles => {
+  if (v.theme === "picked") {
+    return rolesFor(
+      [
+        String(v.groundColor || PAPER),
+        String(v.inkColor || INK),
+        String(v.accentColor || INK),
+      ],
+      "picked"
+    );
+  }
+  const roles = rolesFor(palette, String(v.theme || "light"));
+  const named =
+    brandAccent &&
+    HEX_COLOR.test(brandAccent) &&
+    brandAccent.toLowerCase() !== roles.ground.toLowerCase() &&
+    contrast(brandAccent, roles.ground) >= ACCENT_FLOOR;
+  return named ? { ...roles, accent: brandAccent } : roles;
+};
 
 /** Each part's own color setting, and the role it starts from. */
 export const PART_COLORS = [
@@ -137,8 +153,12 @@ export const PART_COLORS = [
 const HEX = /^#[\da-f]{6}(?:[\da-f]{2})?$/i;
 
 /** The roles for a layout: its theme, with any part's own color put over. */
-export const rolesOf = (palette: string[], v: StudioValues): Roles => {
-  const roles = themeRoles(palette, v);
+export const rolesOf = (
+  palette: string[],
+  v: StudioValues,
+  brandAccent?: string | null
+): Roles => {
+  const roles = themeRoles(palette, v, brandAccent);
   const own = (key: string) => {
     const value = v[key];
     return typeof value === "string" && HEX.test(value) ? value : undefined;
@@ -161,19 +181,25 @@ export const rolesOf = (palette: string[], v: StudioValues): Roles => {
 };
 
 /** What a part is drawn in when it has no color of its own (shown in its well). */
-const autoColor = (role: string) => (v: StudioValues, palette: string[]) => {
-  const r = themeRoles(palette, v);
-  const auto: Record<string, string> = {
-    button: r.accent,
-    buttonInk: r.ground,
-    decor: r.accent,
-    ground: r.ground,
-    head: r.ink,
-    kicker: r.accent,
-    text: r.muted,
+const autoColor =
+  (role: string) =>
+  (
+    v: StudioValues,
+    palette: string[],
+    brand?: { accent?: string | null } | null
+  ) => {
+    const r = themeRoles(palette, v, brand?.accent);
+    const auto: Record<string, string> = {
+      button: r.accent,
+      buttonInk: r.ground,
+      decor: r.accent,
+      ground: r.ground,
+      head: r.ink,
+      kicker: r.accent,
+      text: r.muted,
+    };
+    return auto[role] ?? r.ink;
   };
-  return auto[role] ?? r.ink;
-};
 
 const picked = (v: StudioValues) => v.theme === "picked";
 
@@ -507,10 +533,27 @@ export const photo = (
   empty: string,
   shape: "circle" | "rect" = "rect",
   radius = 0,
-  fit: Fit = "cover"
+  fit: Fit = "cover",
+  /** Which picture (LayoutKit.photos), for the frame it becomes. */
+  slot = 0
 ): string => {
-  const mark = note({ empty, fit, kind: "photo", radius, shape, ...box });
-  return mark + quietly(() => drawPhoto(image, box, empty, shape, radius, fit));
+  const dress = dressOf(box, shape, radius, fit, empty);
+  const mark = note({
+    ...dress.marks,
+    ...(slot > 0 ? { slot } : {}),
+    empty,
+    fit,
+    kind: "photo",
+    shape,
+    ...box,
+  });
+  const corners = dress.marks.radius;
+  return (
+    mark +
+    quietly(
+      () => drawPhoto(image, box, empty, shape, corners, fit) + dress.edge
+    )
+  );
 };
 
 const drawPhoto = (

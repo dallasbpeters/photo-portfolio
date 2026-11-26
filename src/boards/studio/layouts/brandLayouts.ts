@@ -1,6 +1,14 @@
-import type { StudioValues } from "../types";
+import { parseFontRef } from "../../../../config/fontRef";
+import { colorsOf } from "../chosenColors";
+import type { StudioParam } from "../types";
 import { contrast, photo, rect, said, setText } from "./layoutKit";
-import { type Layout, type LayoutKit, layoutsTool, pill } from "./layoutTool";
+import {
+  DEFAULT_FACE,
+  type Layout,
+  type LayoutKit,
+  layoutsTool,
+  pill,
+} from "./layoutTool";
 import {
   CARD_BACK,
   CARD_FRONT,
@@ -18,9 +26,12 @@ import { raw } from "./tape";
  * colors and type. The picture setting is the logo.
  */
 
-const MAX_SWATCHES = 6;
+/** The most colors a brand board lists. */
+const MAX_SWATCHES = 16;
 /** Contrast with the ground under which a swatch needs an edge to show. */
 const EDGE_BELOW = 1.3;
+/** A band's label, as a share of the band's height, at the most. */
+const LABEL_SHARE = 0.42;
 
 /** Whichever of the ground and the ink reads better on a color. */
 const labelOn = (k: LayoutKit, color: string) =>
@@ -28,66 +39,111 @@ const labelOn = (k: LayoutKit, color: string) =>
     ? k.c.ink
     : k.c.ground;
 
+/** The colors a board shows: the ones picked for it, or the brand's. */
+const shownColors = (k: LayoutKit): string[] => {
+  const brand = [...new Set(k.palette)];
+  return colorsOf(k.v.swatches, brand, MAX_SWATCHES).slice(0, MAX_SWATCHES);
+};
+
+/** A color's name in the brand kit, when it has one other than its hex. */
+const nameOf = (k: LayoutKit, color: string): string => {
+  const named = k.brand?.colors?.find(
+    (c) => c.value === color.toLowerCase() && c.name !== c.value
+  );
+  return named?.name ?? "";
+};
+
+/**
+ * The colors as bands, each the full width of the box, stacked to fill it:
+ * its hex at the left, its name in the kit at the right.
+ */
 const swatches = (
   k: LayoutKit,
   box: { h: number; w: number; x: number; y: number }
 ) => {
-  const colors = [...new Set(k.palette)].slice(0, MAX_SWATCHES);
-  if (!colors.length) {
+  const colors = shownColors(k);
+  if (!colors.length || box.h <= 0) {
     return "";
   }
-  const gap = k.u * 1.4;
-  const w = (box.w - gap * (colors.length - 1)) / colors.length;
+  const h = box.h / colors.length;
+  const size = Math.min(k.u * 2.6, h * LABEL_SHARE);
+  const inset = Math.max(k.m, k.u * 3);
   return colors
     .map((color, i) => {
-      const x = box.x + i * (w + gap);
-      const label = setText(k.body, color.toUpperCase(), {
-        fill: labelOn(k, color),
-        maxLines: 1,
-        size: k.u * 2.4,
-        track: 0.04,
-        w: w - k.u * 3,
-        x: x + k.u * 1.5,
-        y: box.y + box.h - k.u * 4.4,
+      const y = box.y + i * h;
+      const fill = labelOn(k, color);
+      const at = { maxLines: 1, size, track: 0.04, y: y + (h - size) / 2 };
+      const hex = setText(k.body, color.toUpperCase(), {
+        ...at,
+        fill,
+        w: box.w / 2 - inset,
+        x: box.x + inset,
       });
-      // A swatch the color of the ground would vanish into it: edge it.
+      const name = setText(k.body, nameOf(k, color), {
+        ...at,
+        align: "right",
+        fill,
+        w: box.w / 2 - inset,
+        x: box.x + box.w / 2,
+      });
+      // A band the color of the ground would vanish into it: edge it.
       const edge =
         contrast(color, k.c.ground) < EDGE_BELOW
           ? raw(
-              `<rect x="${x}" y="${box.y}" width="${w}" height="${box.h}" fill="none" stroke="${k.c.muted}" stroke-width="${Math.max(1, k.u * 0.2)}"/>`
+              `<rect x="${box.x}" y="${y}" width="${box.w}" height="${h}" fill="none" stroke="${k.c.muted}" stroke-width="${Math.max(1, k.u * 0.2)}"/>`
             )
           : "";
-      return rect(x, box.y, w, box.h, color) + edge + label.svg;
+      // A hair taller than its share, so no seam of ground shows between.
+      return rect(box.x, y, box.w, h + 0.5, color) + edge + hex.svg + name.svg;
     })
     .join("");
 };
 
-const fontName = (v: StudioValues, key: string) => String(v[key] || "DM Sans");
+/** The family a font setting names: the picked one, or the brand's. */
+export const fontName = (k: LayoutKit, role: "body" | "head"): string => {
+  const picked = role === "head" ? k.v.headFont : k.v.bodyFont;
+  const brand = role === "head" ? k.brand?.headFont : k.brand?.bodyFont;
+  const ref = String(picked || brand || DEFAULT_FACE);
+  return parseFontRef(ref)?.family ?? ref;
+};
 
-/** A banner-shaped board: the name on the left, the colors across the right. */
+/**
+ * A banner-shaped board: the logo, the name and the tagline on the left, the
+ * colors as bands across the right, running off its edges.
+ */
 const wideBoard = (k: LayoutKit) => {
   const { c, m, u, W, H, v } = k;
   const half = W * 0.42;
+  const logo = Math.min(u * 14, H * 0.22);
+  const mark = photo(
+    k.image,
+    { h: logo, w: logo, x: m, y: m },
+    c.accent,
+    "rect",
+    0,
+    "contain"
+  );
+  const top = m + (k.image ? logo + u * 4 : 0);
   const name = setText(k.head, said(v, "headline"), {
     fill: k.c.head ?? c.ink,
     keep: true,
     lead: 1,
-    maxH: H * 0.45,
+    maxH: (H - top - m) * 0.55,
     size: u * 11,
     w: half - m,
     x: m,
-    y: m,
+    y: top,
   });
   const tagline = setText(k.body, said(v, "body"), {
     fill: k.c.text ?? c.muted,
-    maxH: H - m * 2 - name.h - u * 3,
+    maxH: H - top - m - name.h - u * 3,
     size: u * 3.4,
     w: half - m,
     x: m,
-    y: m + name.h + u * 3,
+    y: top + name.h + u * 3,
   });
-  const box = { h: H - m * 2, w: W - half - m * 2, x: half + m, y: m };
-  return name.svg + tagline.svg + swatches(k, box);
+  const box = { h: H, w: W - half - m, x: half + m, y: 0 };
+  return mark + name.svg + tagline.svg + swatches(k, box);
 };
 
 const board: (k: LayoutKit) => string = (k) => {
@@ -145,9 +201,10 @@ const board: (k: LayoutKit) => string = (k) => {
     name.svg +
     tagline.svg +
     rule +
-    specimen(m, k.head, `Headlines · ${fontName(v, "headFont")}`) +
-    specimen(m * 2 + col, k.body, `Text · ${fontName(v, "bodyFont")}`) +
-    swatches(k, { h: H - swatchY - m, w: W - m * 2, x: m, y: swatchY })
+    specimen(m, k.head, `Headlines · ${fontName(k, "head")}`) +
+    specimen(m * 2 + col, k.body, `Text · ${fontName(k, "body")}`) +
+    // The colors run off the sheet's sides and foot.
+    swatches(k, { h: H - swatchY, w: W, x: 0, y: swatchY })
   );
 };
 
@@ -285,10 +342,21 @@ export const BRAND_LAYOUTS: Layout[] = [
   },
 ];
 
+/** The brand board's colors: the brand's to start, added to or swapped. */
+const SWATCHES_PARAM: StudioParam = {
+  count: MAX_SWATCHES,
+  key: "swatches",
+  label: "Colors shown",
+  max: MAX_SWATCHES,
+  shown: true,
+  type: "colors",
+  when: (v) => !v.layout || v.layout === "brand-board",
+};
+
 export const brandLayoutsTool = layoutsTool({
   blurb:
     "Brand sheets from the kit's colors and type: a brand board, a business card front and back (3.5 × 2 in), a letterhead (Letter or A4), a logo lockup. The photo setting is the logo.",
-  extraParams: PRINT_PARAMS,
+  extraParams: [SWATCHES_PARAM, ...PRINT_PARAMS],
   id: "brand-layouts",
   layouts: BRAND_LAYOUTS,
   name: "Brand Layouts",

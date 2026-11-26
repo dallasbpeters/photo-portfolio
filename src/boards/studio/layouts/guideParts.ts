@@ -1,3 +1,4 @@
+import { parseFontRef } from "../../../../config/fontRef";
 import { rgb } from "../generators/recolor";
 import type { NamedColor } from "./brandCopy";
 import { contrast, photo, rect, said, setText } from "./layoutKit";
@@ -215,8 +216,11 @@ export const logoTile = (
 };
 
 /** A face's name, less where it loads from ("g:Bebas Neue" → "Bebas Neue"). */
-export const faceName = (ref: unknown): string =>
-  String(ref || "DM Sans").replace(FACE_SOURCE, "");
+export const faceName = (ref: unknown): string => {
+  const named = String(ref || "DM Sans");
+  // A ref says where the face comes from ("f:slug:Family"): show the family.
+  return parseFontRef(named)?.family ?? named.replace(FACE_SOURCE, "");
+};
 
 /** The Logo size setting as a multiple: 1 is the page's own size. */
 export const logoScaleOf = (v: Record<string, unknown>): number => {

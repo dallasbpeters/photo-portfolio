@@ -16,6 +16,8 @@ import { replacementsOf } from "./generators/recolor";
 import { type FromFrame, ImagePick } from "./ImagePick";
 import { LettersField } from "./LettersField";
 import type { BrandCopy } from "./layouts/brandCopy";
+import { photoUrlsOf } from "./layouts/layoutFrame";
+import { PhotosField } from "./PhotosField";
 import { newSeed } from "./rng";
 import { RangeField, SectionFold, SwitchField } from "./StudioFields";
 import type { StudioParam, StudioSection, StudioValues } from "./types";
@@ -190,7 +192,7 @@ export function StudioControls({
               onChange={(c) => onChange(p.key, c)}
               value={String(
                 v ||
-                  p.auto?.(values, palette) ||
+                  p.auto?.(values, palette, brand) ||
                   (p.key === "bg" ? palette.at(-1) : palette[0]) ||
                   "#000000"
               )}
@@ -217,6 +219,16 @@ export function StudioControls({
             onChange={(next) => onChange(p.key, next)}
             palette={palette}
             value={colorsOf(v, palette, p.count)}
+          />
+        );
+      case "photos":
+        return (
+          <PhotosField
+            key={p.key}
+            label={p.label}
+            max={p.max}
+            onChange={(next) => onChange(p.key, next)}
+            value={photoUrlsOf({ photos: v })}
           />
         );
       case "remap":

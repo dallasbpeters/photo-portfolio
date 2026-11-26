@@ -131,8 +131,8 @@ export const PRINT_PARAMS: StudioParam[] = [
     when: isBack,
   },
   {
-    auto: (v, palette) => {
-      const r = rolesOf(palette, v);
+    auto: (v, palette, brand) => {
+      const r = rolesOf(palette, v, brand?.accent);
       return backGroundOf(r, String(v.backGround || "accent"));
     },
     default: "",

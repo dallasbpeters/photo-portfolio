@@ -24,6 +24,7 @@ import { paletteFor } from "./chosenColors";
 import type { StudioComposition } from "./composition";
 import { LookTiles } from "./LookTiles";
 import { useBrandCopy } from "./layouts/brandCopy";
+import { photoUrlsOf } from "./layouts/layoutFrame";
 import { PresetBar } from "./PresetBar";
 import { saveBlob, svgToPngBlob } from "./render";
 import { newSeed } from "./rng";
@@ -36,6 +37,7 @@ import { defaultsOf } from "./tools";
 import type { ImageTool, StudioRecipe, StudioValues } from "./types";
 import { useBrandPicture } from "./useBrandPicture";
 import { useLayoutFrame } from "./useLayoutFrame";
+import { usePhotos } from "./usePhotos";
 
 /**
  * One image generator: live preview, size, its settings, and the ways out
@@ -249,6 +251,7 @@ export function ImageToolView({
     imageUrl ? null : (tool.brandImage?.(values, brand) ?? null)
   );
   const shownImage = image ?? fromBrand.image;
+  const photos = usePhotos(photoUrlsOf(values));
   // A tool with its own color pickers draws with those, not the brand's set.
   const paletteKey = paletteFor(tool.params, values, palette).join();
   const ctx = useMemo(
@@ -256,10 +259,11 @@ export function ImageToolView({
       brand,
       height: size.h,
       image: shownImage,
+      images: photos,
       palette: paletteKey.split(","),
       width: size.w,
     }),
-    [brand, size, shownImage, paletteKey]
+    [brand, size, shownImage, paletteKey, photos]
   );
   const onGuide = useAddGuidePage();
   const { addFrame, addToGuide, mainClass } = useLayoutFrame({

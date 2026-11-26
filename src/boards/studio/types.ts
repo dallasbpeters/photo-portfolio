@@ -31,7 +31,12 @@ export type StudioParam = (
        * With it, the setting may be empty ("Auto"): this is the color then
        * drawn, shown in the well, with a button to go back to it.
        */
-      auto?: (values: StudioValues, palette: string[]) => string;
+      auto?: (
+        values: StudioValues,
+        palette: string[],
+        /** The board's brand: its named accent wins over a guessed one. */
+        brand?: { accent?: string | null } | null
+      ) => string;
       default: string;
       key: string;
       label: string;
@@ -58,6 +63,11 @@ export type StudioParam = (
   | { key: string; label: string; of: string; type: "letters" }
   | { key: string; label: string; type: "image" }
   /**
+   * More pictures beside the main one, picked from the board or a
+   * collection. Stored comma-joined, each at an address that lasts.
+   */
+  | { key: string; label: string; max: number; type: "photos" }
+  /**
    * A typeface from the site's picker (BoardFontPicker): a brand face, any
    * Google Fonts or Fontshare family, stored as a font ref (config/fontRef).
    */
@@ -73,7 +83,18 @@ export type StudioParam = (
    * The colors a tool draws with, picked one by one. Stored comma-joined;
    * empty means the brand's first `count`. Replaces the palette the tool sees.
    */
-  | { count: number; key: string; label: string; max: number; type: "colors" }
+  | {
+      count: number;
+      key: string;
+      label: string;
+      max: number;
+      /**
+       * Colors a layout shows (a brand board's swatches), not the colors it
+       * draws with: the tool's palette stays the brand's.
+       */
+      shown?: boolean;
+      type: "colors";
+    }
   /**
    * Recoloring: the picture's main colors (the tool's `sources`), each with
    * a color to swap it for. Stored comma-joined by position; empty keeps it.
@@ -179,6 +200,11 @@ export interface RenderContext {
   height: number;
   /** For tools that read a picture (Mosaic): the image, already decoded. */
   image: HTMLImageElement | ImageBitmap | null;
+  /**
+   * The "photos" setting's pictures, decoded, in its order: null where one
+   * is still loading or couldn't, so each keeps its place (layouts).
+   */
+  images?: (HTMLImageElement | ImageBitmap | null)[];
   /** The active brand's colors, or a neutral default set. */
   palette: string[];
   width: number;

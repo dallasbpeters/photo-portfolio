@@ -39,11 +39,16 @@ export type Op =
   | { fill: string; kind: "circle"; r: number; x: number; y: number }
   | { fill: string; kind: "star"; r: number; x: number; y: number }
   | {
+      /** A border laid inside the picture's edge, and its color. */
+      border?: number;
+      borderColor?: string;
       empty: string;
       fit: "contain" | "cover";
       h: number;
       kind: "photo";
       radius: number;
+      /** Which picture: 0 the main one, 1 on the first of the "photos". */
+      slot?: number;
       shape: "circle" | "rect";
       w: number;
       x: number;

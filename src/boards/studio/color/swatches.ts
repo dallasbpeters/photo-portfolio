@@ -15,7 +15,9 @@ export interface SwatchRow {
 
 const CHIP = 120;
 const LABEL = 180;
-const GAP = 8;
+/** Chips touch: a palette reads as one block of color, not a row of cards. */
+const GAP = 0;
+/** Room for the row labels, at the left only; the chips run to the edges. */
 const PAD = 40;
 
 /** One board-ready swatch. Kept separate from the palette sheet. */
@@ -33,12 +35,12 @@ export const swatchesSvg = (
 ): { h: number; svg: string; w: number } => {
   const labelled = rows.some((r) => r.label);
   const cols = Math.max(1, ...rows.map((r) => r.colors.length));
-  const left = PAD + (labelled ? LABEL : 0);
-  const w = left + cols * (CHIP + GAP) - GAP + PAD;
-  const h = PAD * 2 + rows.length * (CHIP + GAP) - GAP;
+  const left = labelled ? PAD + LABEL : 0;
+  const w = left + cols * (CHIP + GAP) - GAP;
+  const h = rows.length * (CHIP + GAP) - GAP;
   const body = rows
     .map((row, ri) => {
-      const y = PAD + ri * (CHIP + GAP);
+      const y = ri * (CHIP + GAP);
       const label = row.label
         ? `<text x="${PAD}" y="${y + CHIP / 2 + 6}" font-size="18" font-weight="600" fill="#111">${esc(row.label)}</text>`
         : "";
@@ -47,7 +49,7 @@ export const swatchesSvg = (
           const x = left + ci * (CHIP + GAP);
           const ink = inkOn(c);
           const step = row.steps?.[ci];
-          return `<rect x="${x}" y="${y}" width="${CHIP}" height="${CHIP}" rx="10" fill="${c}"/><text x="${x + 12}" y="${y + CHIP - 14}" font-size="14" fill="${ink}" font-family="ui-monospace,monospace">${c.toUpperCase()}</text>${step === undefined ? "" : `<text x="${x + 12}" y="${y + 26}" font-size="14" font-weight="600" fill="${ink}">${step}</text>`}`;
+          return `<rect x="${x}" y="${y}" width="${CHIP}" height="${CHIP}" fill="${c}"/><text x="${x + 12}" y="${y + CHIP - 14}" font-size="14" fill="${ink}" font-family="ui-monospace,monospace">${c.toUpperCase()}</text>${step === undefined ? "" : `<text x="${x + 12}" y="${y + 26}" font-size="14" font-weight="600" fill="${ink}">${step}</text>`}`;
         })
         .join("");
       return label + chips;

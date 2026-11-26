@@ -102,7 +102,8 @@ export const logoPage = (k: LayoutKit): string => {
 };
 
 const tileParam = (i: number): StudioParam => ({
-  auto: (v, palette) => autoTiles(palette, rolesOf(palette, v))[i] ?? "",
+  auto: (v, palette, brand) =>
+    autoTiles(palette, rolesOf(palette, v, brand?.accent))[i] ?? "",
   default: "",
   key: TILE_KEYS[i] ?? "logoTile1",
   label: `Tile ${i + 1} color`,

@@ -18,6 +18,7 @@ import {
   setText,
   withTrack,
 } from "./layoutKit";
+import { type PictureStyle, withPictureStyle } from "./pictureStyle";
 import { faceOf, quietly, raw } from "./tape";
 
 /**
@@ -44,6 +45,11 @@ export interface LayoutKit {
   m: number;
   /** The whole brand palette, for sheets that show it. */
   palette: string[];
+  /**
+   * Every picture there is, the main one first, then the "photos" setting's,
+   * each with its slot (layoutKit.photo): where its address is found.
+   */
+  photos: { picture: NonNullable<RenderContext["image"]>; slot: number }[];
   /** One hundredth of the short side: every size is in these. */
   u: number;
   /** The settings, with each line of copy resolved to the words it shows. */
@@ -104,7 +110,10 @@ export const wordFor = (
 const WIDE = 1.8;
 /** Wider than this, a layout sets its parts side by side. */
 const LANDSCAPE = 1.4;
-const DEFAULT_FACE = "DM Sans";
+const HEX = /^#[\da-f]{6}(?:[\da-f]{2})?$/i;
+/** The most pictures the "photos" setting holds, beside the main one. */
+export const MAX_PHOTOS = 8;
+export const DEFAULT_FACE = "DM Sans";
 const DEFAULT_WEIGHT = 800;
 
 /**
@@ -171,7 +180,7 @@ export const kitOf = (
       numOr(v.bodyTrack, 0) / 1000
     ),
     brand,
-    c: rolesOf(ctx.palette, v),
+    c: rolesOf(ctx.palette, v, brand?.accent),
     H,
     head: withTrack(
       faced(String(v.headFont || brand?.headFont || DEFAULT_FACE), weight),
@@ -179,8 +188,12 @@ export const kitOf = (
     ),
     headUpper,
     image: ctx.image,
-    m: u * 7,
+    // The margin, as the Style section's padding says.
+    m: (u * 7 * numOr(v.padding, 100)) / 100,
     palette: ctx.palette,
+    photos: [ctx.image, ...(ctx.images ?? [])].flatMap((picture, slot) =>
+      picture ? [{ picture, slot }] : []
+    ),
     u: u * scale,
     v: { ...v, ...words },
     W,
@@ -259,6 +272,7 @@ export const copyParams = (
     text("cta", "Button"),
     text("handle", "Handle or site"),
     { key: "picture", label: pictureLabel, type: "image" },
+    { key: "photos", label: "More photos", max: MAX_PHOTOS, type: "photos" },
     {
       brandRole: "head",
       default: "",
@@ -317,7 +331,76 @@ export const copyParams = (
       type: "select",
     },
     ...colorParams,
+    ...STYLE_PARAMS,
   ];
+};
+
+/** The Style section: room around the page, and how photographs are dressed. */
+export const STYLE_SECTION = {
+  blurb:
+    "Room around the page, and the corners and border of the photographs (logos are left as they are).",
+  id: "style",
+  title: "Style",
+};
+
+const STYLE_PARAMS: StudioParam[] = [
+  {
+    default: 100,
+    key: "padding",
+    label: "Padding (%)",
+    max: 250,
+    min: 0,
+    section: "style",
+    step: 5,
+    type: "range",
+  },
+  {
+    default: 0,
+    key: "picCorners",
+    label: "Photo corners (0 keeps the layout's)",
+    max: 50,
+    min: 0,
+    section: "style",
+    type: "range",
+  },
+  {
+    default: 15,
+    key: "picGap",
+    label: "Gap between photos",
+    max: 60,
+    min: 0,
+    section: "style",
+    type: "range",
+  },
+  {
+    default: 0,
+    key: "picBorder",
+    label: "Photo border",
+    max: 40,
+    min: 0,
+    section: "style",
+    type: "range",
+  },
+  {
+    auto: (v, palette, brand) => rolesOf(palette, v, brand?.accent).ink,
+    default: "",
+    key: "picBorderColor",
+    label: "Photo border color",
+    section: "style",
+    type: "color",
+    when: (v) => numOr(v.picBorder, 0) > 0,
+  },
+];
+
+/** The photographs' dress, from the Style settings (layoutKit.photo). */
+const pictureStyleOf = (k: LayoutKit): PictureStyle => {
+  const corners = numOr(k.v.picCorners, 0);
+  const color = String(k.v.picBorderColor || "");
+  return {
+    border: (numOr(k.v.picBorder, 0) * k.u) / 10,
+    borderColor: HEX.test(color) ? color : k.c.ink,
+    corners: corners > 0 ? corners / 100 : null,
+  };
 };
 
 /** Starting points: each layout, then each again in other dress. */
@@ -413,10 +496,10 @@ export const layoutsTool = (spec: {
         ctx.height,
         rect(0, 0, ctx.width, ctx.height, k.c.ground) +
           behind +
-          (layout?.draw(k) ?? "")
+          withPictureStyle(pictureStyleOf(k), () => layout?.draw(k) ?? "")
       );
     },
-    sections: spec.sections,
+    sections: [...(spec.sections ?? []), STYLE_SECTION],
     vector: true,
   };
 };

@@ -45,6 +45,8 @@ export interface BrandContact {
 }
 
 export interface BrandCopy {
+  /** The color the kit names its accent (by role, then by name), if any. */
+  accent?: string | null;
   bodyFont: string | null;
   /** The kit's colors with their names (the guideline color page). */
   colors?: NamedColor[];
@@ -161,6 +163,29 @@ const faceFor = (kit: BrandKit, role: RegExp): string | null => {
   return pick?.ref ?? null;
 };
 
+const SEPARATORS = /[-_]+/g;
+const ACCENT_WORDS = ["accent", "primary", "brand"];
+
+/**
+ * The palette color the kit calls its accent: a role first, then a name, as
+ * the brand guide page reads it (guideTheme.ts).
+ */
+const accentOf = (
+  palette: readonly { name?: string; role?: string; value: string }[]
+): string | null => {
+  const said = (text: string | undefined) =>
+    (text ?? "").toLowerCase().replace(SEPARATORS, " ").trim();
+  for (const field of ["role", "name"] as const) {
+    for (const word of ACCENT_WORDS) {
+      const match = palette.find((entry) => said(entry[field]) === word);
+      if (match) {
+        return match.value.toLowerCase();
+      }
+    }
+  }
+  return null;
+};
+
 const siteOf = (websites: string[]): string | null => {
   const [first] = websites;
   if (!first) {
@@ -186,6 +211,7 @@ export const brandCopyOf = (kit: BrandKit): BrandCopy => {
   const headStyle = doc.typeScale?.styles.find((s) => s.face === "headline");
   const handle = kit.name.toLowerCase().replace(NOT_HANDLE, "") || "yourbrand";
   return {
+    accent: accentOf(doc.palette),
     bodyFont: faceFor(kit, BODY_ROLE),
     colors: doc.palette.map(({ name, value }) => ({
       name: name?.trim() || value,

@@ -27,7 +27,7 @@ export const paletteFor = (
   values: StudioValues,
   palette: string[]
 ): string[] => {
-  const param = params.find((p) => p.type === "colors");
+  const param = params.find((p) => p.type === "colors" && !p.shown);
   return param && param.type === "colors"
     ? colorsOf(values[param.key], palette, param.count)
     : palette;

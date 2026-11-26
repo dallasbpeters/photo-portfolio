@@ -265,7 +265,8 @@ const specimen = (k: LayoutKit, box: Box, which: "body" | "head") => {
     k.body,
     `${which === "head" ? "Display" : "Text"} · ${faceName(ref || brandRef)}`,
     {
-      fill: k.c.accent,
+      // A small line, like the running head: the same color, not another.
+      fill: k.c.kicker ?? k.c.accent,
       maxLines: 1,
       size: k.u * 2.1,
       track: 0.1,

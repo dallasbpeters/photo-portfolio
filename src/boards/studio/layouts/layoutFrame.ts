@@ -125,7 +125,10 @@ const stackBox = (op: StackStart, children: string[]): BoardItem => {
 };
 
 /** One drawn part as a layer, or null for SVG (gathered separately). */
-const itemOf = (op: Op, pictureUrl: string | null): Item | null => {
+const itemOf = (
+  op: Op,
+  urlOf: (slot: number) => string | null
+): Item | Item[] | null => {
   switch (op.kind) {
     case "text":
       return textItem(op);
@@ -150,6 +153,7 @@ const itemOf = (op: Op, pictureUrl: string | null): Item | null => {
       );
     case "photo": {
       const box = { height: op.h, width: op.w, x: op.x, y: op.y };
+      const pictureUrl = urlOf(op.slot ?? 0);
       if (!pictureUrl) {
         return shape(box, {
           fill: op.empty,
@@ -158,15 +162,34 @@ const itemOf = (op: Op, pictureUrl: string | null): Item | null => {
         });
       }
       const radius = op.shape === "circle" ? op.w / 2 : op.radius;
-      return picture(box, pictureUrl, {
+      const pic = picture(box, pictureUrl, {
         ...(op.fit === "contain" ? { fit: "contain" } : {}),
         ...(radius > 0 ? { radius: Math.round(radius) } : {}),
       });
+      if (!op.border) {
+        return pic;
+      }
+      // The border as a shape of its own over the picture, to edit apart.
+      const edge = shape(box, {
+        fill: NO_FILL,
+        radius: op.radius,
+        stroke: op.borderColor ?? op.empty,
+        strokeWidth: Math.round(op.border),
+        tool: op.shape === "circle" ? "ellipse" : "rect",
+      });
+      return [pic, edge];
     }
     default:
       return null;
   }
 };
+
+/** The "photos" setting's addresses, in order. */
+export const photoUrlsOf = (values: StudioValues): string[] =>
+  String(values.photos ?? "")
+    .split(",")
+    .map((url) => url.trim())
+    .filter((url) => url.startsWith("https://") || url.startsWith("http://"));
 
 /**
  * The layout as a designed frame's layers. `pictureUrl` is the chosen
@@ -188,6 +211,10 @@ export const layoutFrame = async ({
   values: StudioValues;
 }): Promise<StudioComposition> => {
   const ops = recording(() => tool.render(values, ctx));
+  // The main picture is slot 0; the "photos" setting's follow, in order.
+  const more = photoUrlsOf(values);
+  const urlOf = (slot: number) =>
+    slot === 0 ? pictureUrl : (more[slot - 1] ?? null);
   const whole = { height: ctx.height, width: ctx.width, x: 0, y: 0 };
   // Each layer, in its place in the stack. Ids are given now, so a stack
   // can list the layers it holds.
@@ -232,8 +259,8 @@ export const layoutFrame = async ({
       }
       continue;
     }
-    const item = itemOf(op, pictureUrl);
-    if (item) {
+    const made = itemOf(op, urlOf);
+    for (const item of [made ?? []].flat()) {
       const id = add(item);
       open.at(-1)?.children.push(id);
     }

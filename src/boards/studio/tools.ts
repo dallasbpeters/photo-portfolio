@@ -127,7 +127,8 @@ export const defaultsOf = (params: StudioParam[]): StudioValues =>
         p.type === "colors" ||
         p.type === "remap" ||
         p.type === "tiles" ||
-        p.type === "letters"
+        p.type === "letters" ||
+        p.type === "photos"
       ) {
         return [p.key, ""];
       }

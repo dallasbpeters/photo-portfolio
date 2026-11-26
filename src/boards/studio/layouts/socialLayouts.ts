@@ -2,6 +2,7 @@ import { photo, rect, said, scrim, setText, star } from "./layoutKit";
 import { footer, kicker, stack } from "./layoutParts";
 import { type Layout, type LayoutKit, layoutsTool, pill } from "./layoutTool";
 import { MORE_LAYOUTS } from "./moreLayouts";
+import { PHOTO_GRID } from "./photoGrid";
 import { raw } from "./tape";
 
 const quote: (k: LayoutKit) => string = (k) => {
@@ -316,6 +317,7 @@ export const SOCIAL_LAYOUTS: Layout[] = [
     picture: "photo",
     words: { headline: "Where the light goes at dusk", kicker: "Series 04" },
   },
+  PHOTO_GRID,
   {
     draw: split,
     id: "split",
