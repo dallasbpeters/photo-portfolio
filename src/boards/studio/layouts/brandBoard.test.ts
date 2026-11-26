@@ -3,6 +3,7 @@ import { paletteFor } from "../chosenColors";
 import { fontReady } from "../generators/vectorType";
 import { DEFAULT_PALETTE, defaultsOf } from "../tools";
 import { brandLayoutsTool, fontName } from "./brandLayouts";
+import { colorBlock } from "./colorBlock";
 import { rolesOf } from "./layoutKit";
 import { kitOf } from "./layoutTool";
 
@@ -76,5 +77,44 @@ describe("accent", () => {
     expect(rolesOf(palette, { theme: "dark" }, "#020402").accent).toBe(
       "#ff6a13"
     );
+  });
+});
+
+describe("color layout", () => {
+  const SIDE = 1000;
+  const colors = ["#08009d", "#00ab8c", "#006733", "#636861"];
+  const k = (extra: Record<string, string | number>) =>
+    kitOf(
+      { ...values, swatches: colors.join(","), ...extra },
+      { height: SIDE, image: null, palette: DEFAULT_PALETTE, width: SIDE }
+    );
+  const box = { h: 400, w: SIDE, x: 0, y: 600 };
+  const fills = (svg: string) =>
+    new DOMParser()
+      .parseFromString(
+        `<svg xmlns="http://www.w3.org/2000/svg">${svg}</svg>`,
+        "image/svg+xml"
+      )
+      .querySelectorAll("rect");
+
+  it("lays the colors out as rows, columns or a grid of the asked width", () => {
+    const heights = (svg: string) =>
+      [...fills(svg)].map((r) => Math.round(Number(r.getAttribute("height"))));
+    expect(
+      heights(colorBlock(k({ colorLayout: "rows" }), box, "grid"))
+    ).toEqual([101, 101, 101, 100]);
+    expect(
+      heights(colorBlock(k({ colorLayout: "columns" }), box, "rows"))
+    ).toEqual([400, 400, 400, 400]);
+    expect(
+      heights(
+        colorBlock(k({ colorColumns: 2, colorLayout: "grid" }), box, "rows")
+      )
+    ).toEqual([201, 201, 200, 200]);
+  });
+
+  it("draws no outline around a swatch", () => {
+    const svg = colorBlock(k({ colorLabels: "none" }), box, "rows");
+    expect(svg).not.toContain('fill="none"');
   });
 });

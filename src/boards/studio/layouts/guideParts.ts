@@ -1,5 +1,4 @@
 import { parseFontRef } from "../../../../config/fontRef";
-import { rgb } from "../generators/recolor";
 import type { NamedColor } from "./brandCopy";
 import { contrast, photo, rect, said, setText } from "./layoutKit";
 import type { LayoutKit } from "./layoutTool";
@@ -50,76 +49,6 @@ export const guideColors = (k: LayoutKit): NamedColor[] => {
 /** White or near-black, whichever reads harder on a color. */
 export const inkOn = (color: string): string =>
   contrast(WHITE, color) >= contrast(BLACK, color) ? WHITE : BLACK;
-
-/** How many columns make the cells nearest to square in a box. */
-const columnsFor = (n: number, box: Box) =>
-  Math.min(n, Math.max(1, Math.round(Math.sqrt((n * box.w) / box.h))));
-
-const swatch = (k: LayoutKit, color: NamedColor, cell: Box, last: Box) => {
-  const on = inkOn(color.value);
-  const pad = Math.max(k.u * 1.6, Math.min(cell.w, cell.h) * 0.07);
-  const w = cell.w - pad * 2;
-  const name = setText(k.body, color.name, {
-    fill: on,
-    lead: 1.1,
-    maxLines: 2,
-    size: k.u * 2.8,
-    w,
-    x: cell.x + pad,
-    y: cell.y + pad,
-  });
-  const [r = 0, g = 0, b = 0] = rgb(color.value);
-  const valueSize = k.u * 2.1;
-  const values = setText(
-    k.body,
-    `${color.value.toUpperCase()}\nRGB ${r} ${g} ${b}`,
-    {
-      fill: on,
-      lead: 1.3,
-      maxH: Math.max(0, cell.h - pad * 2 - name.h - k.u),
-      size: valueSize,
-      track: 0.04,
-      w,
-      x: cell.x + pad,
-      y: cell.y + cell.h - pad - valueSize * 2.4,
-    }
-  );
-  // A hair over the next cell, so no seam of ground shows between them.
-  return (
-    rect(cell.x, cell.y, last.w, last.h, color.value) + name.svg + values.svg
-  );
-};
-
-/**
- * The palette as one block of color filling the box: no gap, no corners.
- * The last row's cells widen to close the row.
- */
-export const colorGrid = (k: LayoutKit, box: Box): string => {
-  const colors = guideColors(k);
-  const n = colors.length;
-  if (!n) {
-    return rect(box.x, box.y, box.w, box.h, k.c.muted);
-  }
-  const cols = columnsFor(n, box);
-  const rows = Math.ceil(n / cols);
-  const h = box.h / rows;
-  return colors
-    .map((color, i) => {
-      const row = Math.floor(i / cols);
-      const inRow = row === rows - 1 ? n - row * cols : cols;
-      const col = i - row * cols;
-      const w = box.w / inRow;
-      const cell = { h, w, x: box.x + col * w, y: box.y + row * h };
-      const over = {
-        h: row < rows - 1 ? h + 1 : h,
-        w: col < inRow - 1 ? w + 1 : w,
-        x: cell.x,
-        y: cell.y,
-      };
-      return swatch(k, color, cell, over);
-    })
-    .join("");
-};
 
 /** The small line over a page's title: its number and section. */
 export const runningHead = (k: LayoutKit, x: number, y: number, w: number) =>

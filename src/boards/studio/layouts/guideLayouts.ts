@@ -1,9 +1,9 @@
 import type { StudioParam, StudioValues } from "../types";
 import type { GuideTypeStyle } from "./brandCopy";
+import { COLORS_SECTION, colorBlock, colorParams } from "./colorBlock";
 import { LOGO_PARAMS, logoPage } from "./guideLogo";
 import {
   type Box,
-  colorGrid,
   column,
   faceName,
   folio,
@@ -170,7 +170,7 @@ const color: (k: LayoutKit) => string = (k) => {
       { w: W - m * 2, x: m, y: m * 0.7 },
       u * 2,
       () => head.svg + title.svg
-    ) + colorGrid(k, { h: H - headH, w: W, x: 0, y: headH })
+    ) + colorBlock(k, { h: H - headH, w: W, x: 0, y: headH }, "grid")
   );
 };
 
@@ -515,10 +515,15 @@ export const GUIDE_LAYOUTS: Layout[] = [
 export const guideLayoutsTool = layoutsTool({
   blurb:
     "Brand guideline pages from the kit: a cover, the logo, a full color grid, typography, voice, picture-and-words pages split left or right, the business card and the letterhead.",
-  extraParams: [...COVER_PARAMS, ...LOGO_PARAMS, ...STATIONERY_PARAMS],
+  extraParams: [
+    ...COVER_PARAMS,
+    ...LOGO_PARAMS,
+    ...STATIONERY_PARAMS,
+    ...colorParams((v) => v.layout === "guide-color"),
+  ],
   id: "guide-layouts",
   layouts: GUIDE_LAYOUTS,
   name: "Brand Guidelines",
   pictureLabel: "Logo or photo",
-  sections: STATIONERY_SECTIONS,
+  sections: [...STATIONERY_SECTIONS, COLORS_SECTION],
 });
