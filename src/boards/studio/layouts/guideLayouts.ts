@@ -1,8 +1,9 @@
 import type { StudioParam, StudioValues } from "../types";
 import type { GuideTypeStyle } from "./brandCopy";
 import { COLORS_SECTION, colorBlock, colorParams } from "./colorBlock";
+import { PAGE_PARAMS, PAGE_SECTION, withChrome } from "./guideChrome";
 import { LOGO_PARAMS, logoPage } from "./guideLogo";
-import { MORE_GUIDE_LAYOUTS } from "./guideMore";
+import { DIVIDER_PARAMS, MORE_GUIDE_LAYOUTS } from "./guideMore";
 import {
   type Box,
   column,
@@ -21,6 +22,7 @@ import {
   STATIONERY_PARAMS,
   STATIONERY_SECTIONS,
 } from "./guidePrint";
+import { RULE_LAYOUTS } from "./guideRules";
 import { photo, rect, setText } from "./layoutKit";
 import { type Layout, type LayoutKit, layoutsTool } from "./layoutTool";
 import { stacked } from "./tape";
@@ -423,7 +425,7 @@ const voiceOf = (text: string | undefined): string | null => {
   return end > 0 ? cut.slice(0, end + 1) : `${cut.trimEnd()}…`;
 };
 
-export const GUIDE_LAYOUTS: Layout[] = [
+export const GUIDE_LAYOUTS: Layout[] = withChrome([
   {
     brand: (b) => ({ body: b.tagline, headline: b.name, kicker: null }),
     draw: cover,
@@ -534,12 +536,15 @@ export const GUIDE_LAYOUTS: Layout[] = [
     },
   },
   ...MORE_GUIDE_LAYOUTS,
-];
+  ...RULE_LAYOUTS,
+]);
 
 export const guideLayoutsTool = layoutsTool({
   blurb:
     "Brand guideline pages from the kit: a cover, the logo, a full color grid, typography, voice, picture-and-words pages split left or right, the business card and the letterhead.",
   extraParams: [
+    ...PAGE_PARAMS,
+    ...DIVIDER_PARAMS,
     ...COVER_PARAMS,
     ...LOGO_PARAMS,
     ...STATIONERY_PARAMS,
@@ -562,5 +567,5 @@ export const guideLayoutsTool = layoutsTool({
   layouts: GUIDE_LAYOUTS,
   name: "Brand Guidelines",
   pictureLabel: "Logo or photo",
-  sections: [COLORS_SECTION, ...STATIONERY_SECTIONS],
+  sections: [PAGE_SECTION, COLORS_SECTION, ...STATIONERY_SECTIONS],
 });

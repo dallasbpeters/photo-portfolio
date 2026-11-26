@@ -1,4 +1,5 @@
 import { hex, rgb } from "../generators/recolor";
+import type { StudioParam } from "../types";
 import { shownColors } from "./colorBlock";
 import {
   type Box,
@@ -8,7 +9,7 @@ import {
   pageTitle,
   runningHead,
 } from "./guideParts";
-import { photo, rect, said, setText } from "./layoutKit";
+import { contrast, photo, rect, said, setText } from "./layoutKit";
 import type { Layout, LayoutKit } from "./layoutTool";
 import { stacked } from "./tape";
 
@@ -37,58 +38,104 @@ const tintOf = (color: string, t: number): string => {
 
 /* ---------------------------------------------------------------- divider */
 
-/**
- * A section opening: the brand color to every edge, the section's number
- * huge and its name under it, low on the page.
- */
-const divider = (k: LayoutKit): string => {
-  const { c, m, u, W, H } = k;
-  const ground = c.decor ?? c.accent;
-  const ink = inkOn(ground);
-  const number = setText(k.head, said(k.v, "kicker"), {
-    fill: ink,
+/** The ground a dark divider is set on: the brand's darkest role. */
+const darkGround = (k: LayoutKit): string =>
+  contrast("#ffffff", k.c.ink) > contrast("#ffffff", k.c.ground)
+    ? k.c.ink
+    : k.c.ground;
+
+/** The two lines of a divider, stacked from the foot of the page up. */
+const dividerLines = (
+  k: LayoutKit,
+  ink: { name: string; number: string },
+  sizes: { name: number; number: number },
+  upper: boolean
+): string => {
+  const { m, W, H } = k;
+  const style = (fill: string, size: number) => ({
+    fill,
     keep: true,
-    lead: 0.9,
-    maxLines: 1,
-    size: u * 26,
+    lead: 0.88,
+    maxLines: 2,
+    size,
+    track: upper ? -0.02 : 0,
+    upper,
     w: W - m * 2,
     x: m,
-    y: 0,
   });
   const name = setText(k.head, said(k.v, "headline"), {
-    fill: ink,
-    keep: true,
-    lead: 1,
-    maxLines: 2,
-    size: u * 9,
-    w: W - m * 2,
-    x: m,
+    ...style(ink.name, sizes.name),
     y: 0,
   });
   const nameY = H - m - name.h;
-  const numberY = nameY - u * 2 - number.h;
-  const placedNumber = setText(k.head, said(k.v, "kicker"), {
-    fill: ink,
-    keep: true,
-    lead: 0.9,
+  const number = setText(k.head, said(k.v, "kicker"), {
+    ...style(ink.number, sizes.number),
     maxLines: 1,
-    size: u * 26,
-    w: W - m * 2,
-    x: m,
-    y: numberY,
+    y: 0,
   });
-  const placedName = setText(k.head, said(k.v, "headline"), {
-    fill: ink,
-    keep: true,
-    lead: 1,
-    maxLines: 2,
-    size: u * 9,
-    w: W - m * 2,
-    x: m,
-    y: nameY,
-  });
-  return rect(0, 0, W, H, ground) + placedNumber.svg + placedName.svg;
+  const numberY = nameY - number.h;
+  return (
+    setText(k.head, said(k.v, "kicker"), {
+      ...style(ink.number, sizes.number),
+      maxLines: 1,
+      y: numberY,
+    }).svg +
+    setText(k.head, said(k.v, "headline"), {
+      ...style(ink.name, sizes.name),
+      y: nameY,
+    }).svg
+  );
 };
+
+/**
+ * A section opening. Dark (the default): the brand's darkest to every edge,
+ * the number and the name the same size, in capitals, in the accent, low on
+ * the left. Brand color: the accent to every edge, the number huge over the
+ * name.
+ */
+const divider = (k: LayoutKit): string => {
+  const { c, u, W, H } = k;
+  if (k.v.dividerStyle === "brand") {
+    const ground = c.decor ?? c.accent;
+    const ink = inkOn(ground);
+    return (
+      rect(0, 0, W, H, ground) +
+      dividerLines(
+        k,
+        { name: ink, number: ink },
+        { name: u * 9, number: u * 26 },
+        false
+      )
+    );
+  }
+  const ground = darkGround(k);
+  const lit = contrast(c.accent, ground) >= 3 ? c.accent : inkOn(ground);
+  const size = u * (k.wide ? 17 : 14);
+  return (
+    rect(0, 0, W, H, ground) +
+    dividerLines(
+      k,
+      { name: lit, number: lit },
+      { name: size, number: size },
+      true
+    )
+  );
+};
+
+export const DIVIDER_PARAMS: StudioParam[] = [
+  {
+    default: "",
+    key: "dividerStyle",
+    label: "Divider",
+    options: [
+      { label: "Dark, number and name alike", value: "" },
+      { label: "Brand color, big number", value: "brand" },
+    ],
+    section: "page",
+    type: "select",
+    when: (v) => v.layout === "guide-divider",
+  },
+];
 
 /* --------------------------------------------------------------- contents */
 

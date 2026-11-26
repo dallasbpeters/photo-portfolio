@@ -23,6 +23,8 @@ const HEX6 = /^#[\da-f]{6}$/i;
 /** A face reference's source prefix, such as "g:". */
 const FACE_SOURCE = /^[a-z]:/;
 const WHITE = "#ffffff";
+/** How much bigger a display title is set than the page's own. */
+const DISPLAY_SCALE = 1.8;
 const BLACK = "#111111";
 
 /** The kit's colors by name; the palette, numbered, when there is no kit. */
@@ -74,9 +76,10 @@ export const pageTitle = (
     align,
     fill: k.c.head ?? k.c.ink,
     keep: true,
-    lead: 1.02,
+    ...(k.v.titleStyle === "display"
+      ? { lead: 0.88, size: size * DISPLAY_SCALE, track: -0.02, upper: true }
+      : { lead: 1.02, size }),
     maxH: box.h,
-    size,
     w: box.w,
     x: box.x,
     y: box.y,

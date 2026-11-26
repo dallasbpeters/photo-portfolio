@@ -67,6 +67,8 @@ describe("brand guideline pages", () => {
       "guide-proportions",
       "guide-values",
       "guide-photography",
+      "guide-misuse",
+      "guide-closing",
     ]);
     expect(guideLayoutsTool.group).toBe("Layouts");
   });
