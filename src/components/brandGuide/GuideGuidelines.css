@@ -2,7 +2,6 @@
 .guide-guidelines {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 3rem;
 }
 
 .guide-guidelines__page {
