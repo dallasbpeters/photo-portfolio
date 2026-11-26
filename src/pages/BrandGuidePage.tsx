@@ -151,13 +151,6 @@ export function BrandGuidePage() {
         contents={SECTIONS.filter(
           ([id]) => id !== "shaders" || doc.shaders.length > 0
         ).map(([id, label]) => ({ id, label }))}
-        foot={
-          <p className="doc-shell__colophon">
-            {kit.parentName
-              ? `A sub-brand of ${kit.parentName}`
-              : "Set in the brand's own colors and type"}
-          </p>
-        }
         head={
           <>
             <Link className="doc-shell__back" to="/admin/brand-kits">
