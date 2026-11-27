@@ -8,8 +8,8 @@ import "./GuideBrandAnalysis.css";
  * opener in the brand's own colour with the contents, the audience as one
  * large sentence, the positioning claim on a dark field, the story beside a
  * photo, a page per value, personality as poles, the voice as headlines it
- * would write and lines it would and wouldn't, and the imagery beside the
- * brand's own pictures. Colour and type are left to the guide's own sections.
+ * would write and lines it would and wouldn't. The imagery brief, colour and
+ * type are left to the guide's own sections.
  */
 
 const pad = (n: number): string => String(n).padStart(2, "0");
@@ -262,29 +262,6 @@ const spreadsOf = (g: BrandGuidelines, photos: string[]): Spread[] => {
     });
   }
   pages.push(...voicePages(g));
-  if (g.imagery) {
-    pages.push({
-      body:
-        photos.length > 0 ? (
-          <div className="ba-imagery">
-            <div className="ba-imagery__text">
-              <h3 className="ba-title">Imagery</h3>
-              <p className={sized("ba-body", g.imagery, 420)}>{g.imagery}</p>
-            </div>
-            <div className="ba-imagery__grid">
-              {photos.slice(0, 3).map((src) => (
-                <Picture key={src} src={src} />
-              ))}
-            </div>
-          </div>
-        ) : (
-          <Statement label="Imagery" text={g.imagery} />
-        ),
-      ground: "surface",
-      key: "imagery",
-      section: "Imagery",
-    });
-  }
   return pages;
 };
 

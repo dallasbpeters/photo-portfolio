@@ -65,7 +65,7 @@ export function FrameSocialPosts({ item }: { item: BoardItem }) {
           p.platform === platform
       );
       return {
-        label: selected ? `Remove ${label} post` : `Add ${label} post`,
+        label: selected ? `Remove ${label}` : `Add ${label}`,
         selected,
         value: platform,
       };
@@ -95,7 +95,7 @@ export function FrameSocialPosts({ item }: { item: BoardItem }) {
       toast.success(
         remove
           ? `Social previews removed from ${kit.name}’s brand guide`
-          : `LinkedIn, X, and Facebook previews added to ${kit.name}’s brand guide`
+          : `All ${platforms.length} platform previews added to ${kit.name}’s brand guide`
       );
     } catch (error) {
       toast.error(
@@ -121,7 +121,7 @@ export function FrameSocialPosts({ item }: { item: BoardItem }) {
       await mutate(["kit", kit.id], saved, { revalidate: false });
       await mutate((k) => Array.isArray(k) && k[0] === "brand-kits");
       toast.success(
-        `${GUIDE_PLATFORMS[platform]} post ${remove ? "removed from" : "added to"} ${kit.name}’s brand guide`
+        `${GUIDE_PLATFORMS[platform]} ${remove ? "removed from" : "added to"} ${kit.name}’s brand guide`
       );
     } catch (error) {
       toast.error(

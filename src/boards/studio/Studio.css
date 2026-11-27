@@ -53,6 +53,15 @@
   flex-wrap: wrap;
   grid-column: 2 / -1;
   gap: var(--spacing);
+  min-width: 0;
+}
+
+/* A take's angle that is longer than the row is cut short, not run off it. */
+.studio-write__row > button {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .studio__brand {
@@ -106,6 +115,15 @@
   gap: calc(var(--spacing) * 2.5);
   padding: calc(var(--spacing) * 3);
   overflow-y: auto;
+}
+
+/*
+ * The settings scroll; they never squeeze. A row that grows (the takes from
+ * Write for my brand, wrapping onto three lines) keeps its height instead of
+ * being shrunk to fit and drawn over by the rows under it.
+ */
+.studio__main > * {
+  flex-shrink: 0;
 }
 
 /*

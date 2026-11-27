@@ -308,16 +308,25 @@ export function LogoSection({ doc }: { doc: BrandKitDoc }) {
 
 export function ImagerySection({ doc }: { doc: BrandKitDoc }) {
   const { images: library } = useCollectionImages(doc.libraryCollectionId);
+  // The written brief for photography (Write guidelines) leads the section.
+  const brief = doc.guidelines.imagery ? (
+    <p className="guide-lede guide-imagery__brief">{doc.guidelines.imagery}</p>
+  ) : null;
   if (
     doc.onBrand.length === 0 &&
     doc.offBrand.length === 0 &&
     library.length === 0
   ) {
-    return <p className="guide-empty">No imagery examples in this kit yet.</p>;
+    return (
+      brief ?? (
+        <p className="guide-empty">No imagery examples in this kit yet.</p>
+      )
+    );
   }
   const look = doc.look ? LOOKS.find((l) => l.id === doc.look?.id) : null;
   return (
     <>
+      {brief}
       {look ? (
         <p className="guide-lede">
           Photography is graded with <strong>{look.name}</strong> ({look.code})

@@ -399,39 +399,6 @@
   text-decoration-thickness: var(--border-hairline, 1px);
 }
 
-/* Imagery: the brief on the left, the brand's own pictures on the right. */
-
-.ba-imagery {
-  display: grid;
-  flex: 1;
-  grid-template-columns: 1fr 1.6fr;
-  min-height: 0;
-  margin-top: 2.4cqi;
-}
-
-.ba-imagery__text {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 3.2cqi;
-}
-
-.ba-imagery__grid {
-  display: grid;
-  grid-template-rows: 1fr 1fr;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 0.6cqi;
-  min-height: 0;
-}
-
-.ba-imagery__grid .ba-picture:first-child {
-  grid-row: span 2;
-}
-
-.ba-imagery__grid .ba-picture:only-child {
-  grid-column: span 2;
-}
-
 @media print {
   .ba-page {
     -webkit-print-color-adjust: exact;

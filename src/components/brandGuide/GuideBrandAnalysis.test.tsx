@@ -42,9 +42,10 @@ it("renders each part of the analysis as a block", () => {
     "Ship considered work.",
     "Supercharge everything!",
     "Craft, on a deadline.",
-    "Imagery",
   ]) {
     expect(text).toContain(part);
   }
+  // The imagery brief belongs to the guide's own Imagery section.
+  expect(text).not.toContain("Close and tactile.");
   act(() => host.remove());
 });

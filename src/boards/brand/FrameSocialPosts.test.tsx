@@ -86,9 +86,9 @@ it("selects the same frame for three platforms and removes one placement", async
       );
       await act(() => page.getByRole("option", { exact: true, name }).click());
     };
-    await pick("Add LinkedIn post");
-    await pick("Add X (Twitter) post");
-    await pick("Add Facebook post");
+    await pick("Add LinkedIn · Post");
+    await pick("Add X · Post");
+    await pick("Add Facebook · Post");
     await vi.waitFor(() =>
       expect(
         host.querySelectorAll('.social-mock__media img[alt="Launch artwork"]')
@@ -100,7 +100,7 @@ it("selects the same frame for three platforms and removes one placement", async
       "facebook-post",
     ]);
     expect(host.querySelector(".social-mock")?.textContent).toContain("Studio");
-    await pick("Remove X (Twitter) post");
+    await pick("Remove X · Post");
     await vi.waitFor(() =>
       expect(host.querySelectorAll("figure")).toHaveLength(2)
     );

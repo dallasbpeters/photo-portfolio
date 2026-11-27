@@ -1,10 +1,14 @@
-export const GUIDE_PLATFORMS = {
-  "facebook-post": "Facebook",
-  "linkedin-post": "LinkedIn",
-  "x-post": "X (Twitter)",
-} as const;
+import {
+  SOCIAL_PREVIEW_OPTIONS,
+  type SocialPreviewId,
+} from "./socialPreview.js";
 
-export type GuidePlatform = keyof typeof GUIDE_PLATFORMS;
+/** Every platform the Social Preview can draw, as "Instagram · Story / Reel". */
+export type GuidePlatform = Exclude<SocialPreviewId, "artwork">;
+
+export const GUIDE_PLATFORMS = Object.fromEntries(
+  SOCIAL_PREVIEW_OPTIONS.map((o) => [o.id, `${o.group} · ${o.label}`])
+) as Record<GuidePlatform, string>;
 export interface GuidePost {
   boardId: string;
   frameId: string;

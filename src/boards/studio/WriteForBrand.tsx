@@ -12,7 +12,7 @@ import type { ImageTool, StudioValues } from "./types";
  * kit's voice, from what the kit knows (its name, tagline, site and voice
  * notes), shaped to the layout (a date line, a stat, a review). Three takes
  * come back, each a different angle; the first goes in, the others are a
- * click away. A button is only written where one was already typed.
+ * click away. Every text field is filled, the handle from the kit's site.
  */
 
 interface Take {
@@ -56,15 +56,20 @@ export function WriteForBrand({
     return null;
   }
 
+  // Every text field is filled: the words from the take, the handle from
+  // the kit's own website (never one Claude makes up). A field the take
+  // leaves empty keeps what was there.
   const use = (take: Take, i: number) => {
     setShown(i);
-    const typedCta = typeof values.cta === "string" && values.cta.trim();
+    const kept = (key: string) =>
+      typeof values[key] === "string" ? String(values[key]) : "";
     onValues({
       ...values,
-      body: take.body,
-      headline: take.headline,
-      kicker: take.kicker ?? "",
-      ...(typedCta ? { cta: take.cta || values.cta } : {}),
+      body: take.body || kept("body"),
+      cta: take.cta || kept("cta"),
+      handle: kept("handle") || brand?.site || "",
+      headline: take.headline || kept("headline"),
+      kicker: take.kicker || kept("kicker"),
     });
   };
 
