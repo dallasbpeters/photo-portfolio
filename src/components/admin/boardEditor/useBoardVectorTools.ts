@@ -112,13 +112,20 @@ export const useBoardVectorTools = (deps: BoardVectorDeps) => {
   // an edit from the vector app is.
   useEffect(
     () =>
-      onSvgEdit(async (itemId, svg) => {
-        applyEditedSvg(
-          itemId,
-          await boardsApi.writebackSvg(boardId, itemId, svg)
-        );
-      }),
-    [applyEditedSvg, boardId]
+      onSvgEdit(
+        async (itemId, svg) => {
+          applyEditedSvg(
+            itemId,
+            await boardsApi.writebackSvg(boardId, itemId, svg)
+          );
+        },
+        // Only the board's own items. A component's own editor, open over
+        // the board, holds the temporary copies it is editing and answers
+        // for those itself; the board never saves one back as if it were a
+        // board item.
+        (itemId) => pending.current.items.some((item) => item.id === itemId)
+      ),
+    [applyEditedSvg, boardId, pending]
   );
   const { editorNode, openEditor } = useBoardImageEditor(
     boardId,
@@ -231,6 +238,63 @@ export const useBoardVectorTools = (deps: BoardVectorDeps) => {
     }
   };
 
+  /** The model that paints a flat design onto a real printed card. */
+  const CARD_MOCKUP_MODEL = "fal-ai/nano-banana/edit";
+  /** What the mockup model is told to make of the card's picture. */
+  const CARD_MOCKUP_PROMPT =
+    "Place this exact artwork onto a real printed business card, keeping the design unchanged. Photograph the card on a clean neutral surface in soft studio light, a slight drop shadow and shallow depth of field. Photorealistic, no text added.";
+
+  /**
+   * Mocks a card up as a real printed card, in one gesture.
+   *
+   * The same move as vectorize, aimed at a finished design rather than a
+   * placed photo: a Generate node set to an image-edit model, the card's
+   * picture wired into its image port and a mockup prompt on it, then a run.
+   * Works on anything with a picture — a business-card frame, a component
+   * placed on the board, or a node's result — through outputImageOf.
+   */
+  const mockupCard = async (itemId: string) => {
+    const source = pending.current.items.find((item) => item.id === itemId);
+    const url = source ? outputImageOf(source, pending.current.items) : null;
+    if (!(source && url)) {
+      toast.error("That item has no picture to mock up");
+      return;
+    }
+    const node: BoardItem = {
+      ...BLANK_ITEM,
+      config: { model: CARD_MOCKUP_MODEL, prompt: CARD_MOCKUP_PROMPT },
+      height: DEFAULT_NODE_HEIGHT,
+      id: newItemId(),
+      kind: "op",
+      nodeType: "generate",
+      runState: "idle",
+      width: DEFAULT_NODE_WIDTH,
+      x: source.x + source.width + PORT_SPAWN_GAP,
+      y: source.y + source.height / 2 - DEFAULT_NODE_HEIGHT / 2,
+      z: pending.current.items.length + 1,
+    };
+    const wire: BoardWire = {
+      id: newItemId(),
+      sourceItemId: source.id,
+      sourcePort: OUTPUT_PORT_KEY,
+      targetItemId: node.id,
+      targetPort: "image",
+    };
+    const nextItems = [...pending.current.items, node];
+    const nextWires = [...pending.current.wires, wire];
+    setItems(nextItems);
+    setWires(nextWires);
+    setIsDirty(true);
+    try {
+      await save({ items: nextItems, wires: nextWires });
+      await graphRun.runNode(node.id, false);
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not make the mockup"
+      );
+    }
+  };
+
   /**
    * Puts effects on a picture, in one gesture.
    *
@@ -338,6 +402,7 @@ export const useBoardVectorTools = (deps: BoardVectorDeps) => {
     /** The right-click tools on one item, each by its id. */
     itemTools: {
       addEffects: (id: string) => void addEffectsTo(id),
+      mockupCard: (id: string) => void mockupCard(id),
       openInAffinity: (id: string) => void openItemInAffinity(id),
       vectorize: (id: string) => void vectorizeItem(id),
     },

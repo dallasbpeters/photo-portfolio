@@ -168,6 +168,7 @@ function SingleItemRows({
   onAddEffects,
   onBringToFront,
   onExport,
+  onMockup,
   onOpenInAffinity,
   onProofMark,
   onSendToCanva,
@@ -180,6 +181,8 @@ function SingleItemRows({
   onAddEffects?: (itemId: string) => void;
   onBringToFront: (itemId: string) => void;
   onExport: (itemId: string) => void;
+  /** Wires a Generate node set to a mockup model to this picture. */
+  onMockup?: (itemId: string) => void;
   onOpenInAffinity?: (itemId: string) => void;
   /** Places a proof sheet for a Brand node's chosen mark on this board. */
   onProofMark?: (itemId: string) => void;
@@ -236,6 +239,7 @@ function SingleItemRows({
         canVectorize={Boolean(placedImage)}
         hasPicture={pickedImage}
         onAddEffects={onAddEffects}
+        onMockup={onMockup}
         onVectorize={onVectorize}
         picked={onlyPicked}
       />
@@ -307,6 +311,7 @@ export function MenuRows({
   onCopy,
   onDismiss,
   onExport,
+  onMockup,
   onGroup,
   onSaveElement,
   onSaveRecipe,
@@ -335,6 +340,8 @@ export function MenuRows({
   /** Closes the menu, for a row whose work outlives it. */
   onDismiss: () => void;
   onExport: (itemId: string) => void;
+  /** Wires a Generate node set to a mockup model to one item's picture. */
+  onMockup?: (itemId: string) => void;
   onGroup: (items: BoardItem[]) => void;
   onSaveElement: (items: BoardItem[]) => void;
   /** Absent on a board that cannot save one — a visitor, or a read-only view. */
@@ -389,6 +396,7 @@ export function MenuRows({
         onBringToFront={onBringToFront}
         onExport={onExport}
         onlyPicked={onlyPicked}
+        onMockup={onMockup}
         onOpenInAffinity={onOpenInAffinity}
         onProofMark={onProofMark}
         onSendToBack={onSendToBack}

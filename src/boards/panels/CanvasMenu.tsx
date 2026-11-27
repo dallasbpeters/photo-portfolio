@@ -66,6 +66,8 @@ interface CanvasMenuProps {
   /** Downloads everything the frame holds, as one archive. */
   onExport: (itemId: string) => void;
   onGroup: (items: BoardItem[]) => void;
+  /** Wires a Generate node set to a mockup model to one item's picture. */
+  onMockup?: (itemId: string) => void;
   onOpenInAffinity?: (itemId: string) => void;
   /** Places a proof sheet for a Brand node's mark on this board. */
   onProofMark?: (itemId: string) => void;
@@ -109,6 +111,7 @@ export function CanvasMenu({
   onSaveRecipe,
   onSendToCanva,
   onSendToBack,
+  onMockup,
   onStack,
   onVectorize,
   wires,
@@ -296,6 +299,7 @@ export function CanvasMenu({
         onDismiss={onDismiss}
         onExport={onExport}
         onGroup={onGroup}
+        onMockup={onMockup}
         onOpenInAffinity={onOpenInAffinity}
         onProofMark={onProofMark}
         onSaveElement={onSaveElement}

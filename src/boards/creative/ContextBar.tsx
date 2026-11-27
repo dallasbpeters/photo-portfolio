@@ -24,6 +24,7 @@ import {
   Scan,
   Space,
   Sparkle,
+  Spline,
   Trash2,
   Type,
   Ungroup,
@@ -74,6 +75,8 @@ interface ContextBarProps {
   onDuplicate: () => void;
   /** Opens a picture made in the Studio there again, to change it. */
   onEditInStudio?: () => void;
+  /** Opens the SVG editor over this layer. Only for an SVG picture. */
+  onEditSvg?: () => void;
   /** Opens the Studio to fill the selected shape. */
   onFillFromStudio?: () => void;
   /** Turns the text into vector outlines (⇧⌘O). */
@@ -277,6 +280,7 @@ export function ContextBar({
   onDelete,
   onDuplicate,
   onEditInStudio,
+  onEditSvg,
   onFillFromStudio,
   onOutline,
   onPatch,
@@ -348,6 +352,14 @@ export function ContextBar({
           onClick={onShader}
         >
           <Sparkle size={15} />
+        </IconButton>
+      ) : null}
+      {onEditSvg ? (
+        <IconButton
+          label="Edit this SVG here: points, curves, paint, clip, mask, combine"
+          onClick={onEditSvg}
+        >
+          <Spline size={15} />
         </IconButton>
       ) : null}
       {kind === "image" ? (

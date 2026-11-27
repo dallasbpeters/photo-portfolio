@@ -100,6 +100,12 @@ const SOURCE = {
 
 const SAMPLE = "Sphinx of black quartz, judge my vow.";
 const SAMPLE_FOR = { body: SAMPLE, headline: "The quick brown fox" } as const;
+/** The character set shown under each typeface's sample, one row per line. */
+const GLYPHS = [
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+  "abcdefghijklmnopqrstuvwxyz",
+  "0123456789 &@#%?!.,:;()",
+] as const;
 
 function Typeface({ face }: { face: TypefaceEntry }) {
   const ref = parseFontRef(face.ref);
@@ -125,6 +131,11 @@ function Typeface({ face }: { face: TypefaceEntry }) {
         <p className="guide-type__sample" style={{ fontFamily: family }}>
           {SAMPLE}
         </p>
+        <div className="guide-type__glyphs" style={{ fontFamily: family }}>
+          {GLYPHS.map((row) => (
+            <span key={row}>{row}</span>
+          ))}
+        </div>
         <div className="guide-type__weights">
           {weights.map((w) => (
             <span key={w} style={{ fontFamily: family, fontWeight: w }}>
@@ -138,6 +149,25 @@ function Typeface({ face }: { face: TypefaceEntry }) {
   );
 }
 
+const SENTENCE_END = /(?<=[.!?])\s+|\n+/;
+const WHITESPACE = /\s+/;
+const SHORT_PHRASE_WORDS = 6;
+
+/** The brand's own words from its voice, split into short and long phrases. */
+function brandPhrases(doc: BrandKitDoc): { long: string[]; short: string[] } {
+  const sentences = doc.voice
+    .split(SENTENCE_END)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const short: string[] = [];
+  const long: string[] = [];
+  for (const sentence of sentences) {
+    const words = sentence.split(WHITESPACE).length;
+    (words <= SHORT_PHRASE_WORDS ? short : long).push(sentence);
+  }
+  return { long, short };
+}
+
 /** The kit's type scale, each style set in its face. */
 function TypeScaleRows({ doc }: { doc: BrandKitDoc }) {
   const faces = facesFor(doc.typefaces);
@@ -145,25 +175,33 @@ function TypeScaleRows({ doc }: { doc: BrandKitDoc }) {
   if (styles.length === 0) {
     return null;
   }
+  const phrases = brandPhrases(doc);
   return (
     <div className="guide-scale">
-      {styles.map((s) => (
-        <div className="guide-scale__row" key={s.name}>
-          <div className="guide-scale__spec">
-            <strong>{s.name}</strong>
-            <span>
-              {s.size}px / {s.lineHeight} · {s.weight}
-              {s.tracking ? ` · ${s.tracking}em` : ""}
-            </span>
+      {styles.map((s, i) => {
+        // Big styles take a short brand phrase, body styles a longer one; the
+        // generic sample only when the brand has written neither.
+        const pool = s.face === "headline" ? phrases.short : phrases.long;
+        const sample =
+          pool.length > 0 ? pool[i % pool.length] : SAMPLE_FOR[s.face];
+        return (
+          <div className="guide-scale__row" key={s.name}>
+            <div className="guide-scale__spec">
+              <strong>{s.name}</strong>
+              <span>
+                {s.size}px / {s.lineHeight} · {s.weight}
+                {s.tracking ? ` · ${s.tracking}em` : ""}
+              </span>
+            </div>
+            <p
+              className="guide-scale__sample"
+              style={{ ...styleCss(s), fontFamily: familyFor(faces, s.face) }}
+            >
+              {sample}
+            </p>
           </div>
-          <p
-            className="guide-scale__sample"
-            style={{ ...styleCss(s), fontFamily: familyFor(faces, s.face) }}
-          >
-            {SAMPLE_FOR[s.face]}
-          </p>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

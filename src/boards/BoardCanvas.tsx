@@ -187,6 +187,8 @@ interface BoardCanvasProps {
   onExportItem?: (itemId: string) => void;
   onGroupIntoFrame?: (items: BoardItem[]) => void;
   onMaskStroke?: (itemId: string, stroke: MaskStroke) => void;
+  /** Wires a Generate node set to a mockup model to one item's picture. */
+  onMockup?: (itemId: string) => void;
   /**
    * Viewing rather than editing. Pan and zoom remain, since a published board
    * is still something you explore; selection, dragging and the item chrome go.
@@ -279,6 +281,24 @@ type Gesture =
     };
 
 /**
+ * Whether a press on the board draws rather than selects.
+ *
+ * The mask brush is a drawing gesture that ends somewhere else, so it is
+ * enabled by its own handler rather than by onDraw — which it never calls.
+ */
+function canDraw(
+  drawTool: BoardCanvasProps["drawTool"],
+  readOnly: boolean,
+  onDraw: BoardCanvasProps["onDraw"],
+  onMaskStroke: BoardCanvasProps["onMaskStroke"]
+): boolean {
+  if (drawTool === null || drawTool === undefined || readOnly) {
+    return false;
+  }
+  return Boolean(isMaskTool(drawTool) ? onMaskStroke : onDraw);
+}
+
+/**
  * The board surface: a fixed canvas you pan and zoom, with items dragged
  * directly on it.
  *
@@ -323,6 +343,7 @@ export function BoardCanvas({
   commentMode,
   onAddEffects,
   onCommentItem,
+  onMockup,
   onVectorize,
   onWiresChange,
   viewCentreRef = NO_VIEW_CENTRE,
@@ -457,12 +478,7 @@ export function BoardCanvas({
    */
   const [stroke, setStroke] = useState<Point[] | null>(null);
 
-  // The mask brush is a drawing gesture that ends somewhere else, so it is
-  // enabled by its own handler rather than by onDraw — which it never calls.
-  const isDrawing =
-    drawTool !== null &&
-    !readOnly &&
-    Boolean(isMaskTool(drawTool) ? onMaskStroke : onDraw);
+  const isDrawing = canDraw(drawTool, readOnly, onDraw, onMaskStroke);
 
   /**
    * The image a mask stroke belongs to: the topmost picture under its start.
@@ -1317,6 +1333,7 @@ export function BoardCanvas({
         onDismiss={() => setMenu(null)}
         onExport={closing(onExportItem)}
         onGroup={closing(onGroupIntoFrame)}
+        onMockup={closing(onMockup)}
         onOpenInAffinity={closing(onOpenInAffinity)}
         onProofMark={closing(onProofMark)}
         onRunTool={readOnly ? undefined : tools.run}

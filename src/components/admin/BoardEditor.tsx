@@ -413,6 +413,7 @@ export function BoardEditor({
               onExportItem={(itemId) => void exportItem(itemId)}
               onGroupIntoFrame={groupIntoFrame}
               onMaskStroke={addMaskStroke}
+              onMockup={itemTools.mockupCard}
               onOpenInAffinity={itemTools.openInAffinity}
               onProofMark={(id) => void proofMark(id)}
               onRemoveVersion={(itemId, index) =>

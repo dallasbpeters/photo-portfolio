@@ -8,18 +8,23 @@ import {
   Undo2,
   X,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { sizeFromTitle } from "../../../config/adLayout";
 import { isVisitorText, withVisitorText } from "../../../config/visitorText";
+import { portfolioService } from "../../services/portfolioService";
 import type { BoardItem } from "../../types";
 import { useActiveBrand } from "../brand/ActiveBrand";
 import { ColorWell } from "../ColorWell";
 import { isDrawingConfig } from "../drawing/drawing";
 import { requestHistory } from "../hooks/historyRequest";
+import { isSvgUrl } from "../io/affinity";
+import { onSvgEdit } from "../io/svgEditEvents";
 import { BrandDock } from "../panels/BrandDock";
 import { useShortcuts } from "../shortcuts/useShortcuts";
 import { StackPanelFor } from "../stack/StackPanel";
 import type { StudioComposition } from "../studio/composition";
+import { openSvgEditor } from "../svgEditor/svgEditorEvents";
+import { imageOf } from "../tools/itemContext";
 import { Artboard } from "./Artboard";
 import { BrandPanel } from "./BrandPanel";
 import { ContextBar } from "./ContextBar";
@@ -72,6 +77,28 @@ const aspectOf = (url: string): Promise<number> =>
     img.src = url;
   });
 
+/**
+ * An SVG edited inside a component's own editor, saved to storage so the
+ * layer can point at it. The component's own save (Done) carries that url
+ * into the component, so every copy follows — the board never sees the
+ * temporary layer as one of its items. A fresh name each time, so one edit
+ * never overwrites the picture another layer still shows.
+ */
+const uploadEditedSvg = async (
+  itemId: string,
+  svg: string
+): Promise<string> => {
+  const file = new File([svg], `svg-${itemId}-${Date.now()}.svg`, {
+    type: "image/svg+xml",
+  });
+  const { url } = await portfolioService.uploadImageFile(
+    file,
+    undefined,
+    "boards/uploads"
+  );
+  return url;
+};
+
 /** The bottom layer, when it is a shape covering the whole artboard. */
 const backgroundOf = (
   frame: BoardItem,
@@ -86,6 +113,22 @@ const backgroundOf = (
     bottom.y + bottom.height >= frame.y + frame.height
     ? bottom
     : null;
+};
+
+/** Opens the SVG editor on a layer that shows an SVG; none for any other. */
+const svgEditorFor = (layer: BoardItem): (() => void) | undefined => {
+  const url = imageOf(layer);
+  if (!(url && isSvgUrl(url))) {
+    return;
+  }
+  return () => {
+    const anchor = document.querySelector(
+      `[data-layer-id="${CSS.escape(layer.id)}"]`
+    );
+    if (anchor instanceof HTMLElement) {
+      openSvgEditor({ anchor, itemId: layer.id, url });
+    }
+  };
 };
 
 export function CreativeEditor({
@@ -176,6 +219,29 @@ export function CreativeEditor({
     onClose,
     panels: panelWidths,
   });
+
+  // An SVG edited on one of this component screen's temporary layers. The
+  // board answers for its own items; this editor answers only for the copies
+  // it holds, and puts the saved picture on the layer.
+  useEffect(
+    () =>
+      onSvgEdit(
+        async (itemId, svg) => {
+          const url = await uploadEditedSvg(itemId, svg);
+          onChange(
+            latestItems.current.map((item) =>
+              item.id === itemId
+                ? { ...item, imageUrl: url, thumbUrl: url }
+                : item
+            )
+          );
+        },
+        (itemId) =>
+          Boolean(componentScreen) &&
+          latestItems.current.some((item) => item.id === itemId)
+      ),
+    [componentScreen, onChange]
+  );
 
   // Keys, caught before the board's own so a Delete here never reaches the
   // board's selection. Esc lets go of the selection, then closes the editor.
@@ -405,6 +471,7 @@ export function CreativeEditor({
             onDelete={() => cmd.removeMany([selected.id])}
             onDuplicate={() => cmd.copyMany([selected])}
             onEditInStudio={studioEditorFor(selected)}
+            onEditSvg={svgEditorFor(selected)}
             onFillFromStudio={() => fillWithStudio(selected)}
             onOutline={cmd.outline}
             onPatch={(next) => patch(selected.id, next)}

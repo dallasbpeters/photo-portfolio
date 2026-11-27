@@ -28,10 +28,20 @@ export const saveSvgEdit = (itemId: string, svg: string): Promise<void> =>
   });
 
 export const onSvgEdit = (
-  handler: (itemId: string, svg: string) => Promise<void>
+  handler: (itemId: string, svg: string) => Promise<void>,
+  /**
+   * Which items this listener is responsible for. With several listeners
+   * on the page at once — the board and a component's own editor over it —
+   * each answers only for the items it holds, so one save is never handled
+   * twice. Left out, the listener answers for every item (the board's own).
+   */
+  owns?: (itemId: string) => boolean
 ): (() => void) => {
   const listener = (e: Event) => {
     const ask = (e as CustomEvent<Ask>).detail;
+    if (owns && !owns(ask.itemId)) {
+      return;
+    }
     claimed.add(ask.done);
     handler(ask.itemId, ask.svg).then(
       () => ask.done(),

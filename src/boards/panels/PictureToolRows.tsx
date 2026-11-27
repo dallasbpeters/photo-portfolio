@@ -1,4 +1,5 @@
 import { HugeiconsIcon } from "@hugeicons/react";
+import CreditCardIcon from "@hugeicons-pro/core-stroke-standard/CreditCardIcon";
 import MagicWand01Icon from "@hugeicons-pro/core-stroke-standard/MagicWand01Icon";
 import PaintBrush01Icon from "@hugeicons-pro/core-stroke-standard/PaintBrush01Icon";
 import type { BoardItem } from "../../types";
@@ -44,17 +45,28 @@ function VectorizeRow({ onVectorize }: { onVectorize: () => void }) {
   );
 }
 
+function MockupRow({ onMockup }: { onMockup: () => void }) {
+  return (
+    <button className={rowClass} onClick={onMockup} type="button">
+      <HugeiconsIcon aria-hidden icon={CreditCardIcon} size={14} />
+      <span>Mock up as a card</span>
+    </button>
+  );
+}
+
 /** The two things done *to* a picture: trace it, or put effects over it. */
 export function PictureToolRows({
   canVectorize,
   hasPicture,
   onAddEffects,
+  onMockup,
   onVectorize,
   picked,
 }: {
   canVectorize: boolean;
   hasPicture: boolean;
   onAddEffects?: (itemId: string) => void;
+  onMockup?: (itemId: string) => void;
   onVectorize?: (itemId: string) => void;
   picked: BoardItem | null;
 }) {
@@ -62,6 +74,9 @@ export function PictureToolRows({
     <>
       {picked && canVectorize && onVectorize ? (
         <VectorizeRow onVectorize={() => onVectorize(picked.id)} />
+      ) : null}
+      {picked && hasPicture && onMockup ? (
+        <MockupRow onMockup={() => onMockup(picked.id)} />
       ) : null}
       {canTakeEffects(picked, hasPicture, onAddEffects) && onAddEffects ? (
         <EffectsRow onAdd={() => onAddEffects(picked.id)} />
