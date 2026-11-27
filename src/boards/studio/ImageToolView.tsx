@@ -25,6 +25,7 @@ import type { StudioComposition } from "./composition";
 import { LookTiles } from "./LookTiles";
 import { useBrandCopy } from "./layouts/brandCopy";
 import { photoUrlsOf } from "./layouts/layoutFrame";
+import { renderPicked } from "./layouts/renderPicked";
 import { PresetBar } from "./PresetBar";
 import { saveBlob, svgToPngBlob } from "./render";
 import { newSeed } from "./rng";
@@ -33,7 +34,7 @@ import type { StudioFrame } from "./StudioPanel";
 import { StudioPreview } from "./StudioPreview";
 import { recipeFor, sizeIndexFor, sizesWith } from "./studioRecipe";
 import { usePaintTiles } from "./TilePaint";
-import { defaultsOf, IMAGE_TOOLS } from "./tools";
+import { defaultsOf } from "./tools";
 import type { ImageTool, StudioRecipe, StudioValues } from "./types";
 import { useBrandPicture } from "./useBrandPicture";
 import { useLayoutFrame } from "./useLayoutFrame";
@@ -375,24 +376,15 @@ export function ImageToolView({
         id: string,
         picked: StudioValues,
         at: { h: number; w: number }
-      ) => {
-        const other = IMAGE_TOOLS.find((t) => t.id === id && t.id !== tool.id);
-        return other
-          ? other.render(
-              { ...defaultsOf(other.params), ...picked },
-              {
-                brand,
-                height: at.h,
-                image: null,
-                palette: paletteKey.split(","),
-                width: at.w,
-              }
-            )
-          : null;
-      },
+      ) =>
+        renderPicked(id, picked, at, {
+          brand,
+          brandPalette: palette,
+          self: tool.id,
+        }),
       width: size.w,
     }),
-    [brand, size, shownImage, paletteKey, photos, tool.id]
+    [brand, size, shownImage, paletteKey, palette, photos, tool.id]
   );
   const onGuide = useAddGuidePage();
   const { addFrame, addToGuide, mainClass } = useLayoutFrame({

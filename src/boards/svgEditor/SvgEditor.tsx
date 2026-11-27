@@ -471,7 +471,6 @@ export function SvgEditor({
   const engine = engineRef.current;
   const ready = engine && state === "ready";
   return (
-    // Owns the keys while open: the editors under it stand aside (keysTaken).
     <div className="svg-editor" data-owns-keys="">
       <div
         aria-label="Tools"

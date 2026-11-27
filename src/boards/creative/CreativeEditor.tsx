@@ -78,11 +78,8 @@ const aspectOf = (url: string): Promise<number> =>
   });
 
 /**
- * An SVG edited inside a component's own editor, saved to storage so the
- * layer can point at it. The component's own save (Done) carries that url
- * into the component, so every copy follows — the board never sees the
- * temporary layer as one of its items. A fresh name each time, so one edit
- * never overwrites the picture another layer still shows.
+ * An SVG edited in a component's own editor, saved to storage for the layer
+ * to point at; Done carries it into the component. A fresh name each time.
  */
 const uploadEditedSvg = async (
   itemId: string,
