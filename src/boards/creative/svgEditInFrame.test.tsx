@@ -50,8 +50,10 @@ const svgLayer = {
   z: 1,
 } as BoardItem;
 
+let latest: BoardItem[] = [];
 function Harness() {
   const [items, setItems] = useState([frame, svgLayer]);
+  latest = items;
   return (
     <>
       <CreativeEditor
@@ -107,4 +109,32 @@ it("offers Edit SVG on the layer's right-click menu", async () => {
   expect(edit).toBeDefined();
   act(() => edit?.click());
   expect(await opened()).toBe(true);
+});
+
+it("deletes shapes inside the SVG, not the SVG from the frame", async () => {
+  const layer = await mount();
+  act(() => {
+    layer.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+  });
+  expect(await opened()).toBe(true);
+  const key = (init: KeyboardEventInit) =>
+    act(() => {
+      window.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          bubbles: true,
+          cancelable: true,
+          ...init,
+        })
+      );
+    });
+  // Everything in the SVG selected, then Delete.
+  key({ key: "a", metaKey: true });
+  key({ key: "Delete" });
+  await act(() => new Promise((r) => setTimeout(r, 100)));
+  // The layer is still in the frame, and the editor is still open.
+  expect(latest.some((i) => i.id === "s1")).toBe(true);
+  expect(document.querySelector(".svg-editor")).not.toBeNull();
+  expect(document.querySelector(".svg-editor")?.textContent ?? "").toContain(
+    "Select a shape"
+  );
 });

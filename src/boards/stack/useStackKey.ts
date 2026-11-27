@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { isTyping } from "../hooks/isTyping";
+import { keysTaken } from "../hooks/keysTaken";
 
 /**
  * ⇧A puts the selection into an auto-layout stack, as it does in Figma.
@@ -20,6 +21,7 @@ export const useStackKey = (wrap: () => void, enabled = true): void => {
         e.altKey ||
         e.code !== "KeyA" ||
         isTyping(e.target) ||
+        keysTaken() ||
         document.querySelector("[data-frame-editor]")
       ) {
         return;

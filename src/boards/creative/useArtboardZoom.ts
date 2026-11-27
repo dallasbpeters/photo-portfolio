@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { keysTaken } from "../hooks/keysTaken";
 import type { Box } from "./creativeModel";
 
 /**
@@ -167,7 +168,7 @@ export const useArtboardZoom = (
   // ⌘+ / ⌘− / ⌘0, before the browser zooms the whole page.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!(e.metaKey || e.ctrlKey) || e.altKey) {
+      if (!(e.metaKey || e.ctrlKey) || e.altKey || keysTaken()) {
         return;
       }
       if (e.key === "=" || e.key === "+") {

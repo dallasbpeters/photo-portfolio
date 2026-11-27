@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { isTyping } from "./isTyping";
+import { keysTaken } from "./keysTaken";
 
 /**
  * Delete and Backspace remove whatever is selected.
@@ -28,7 +29,7 @@ export const useDeleteKey = (remove: () => void, enabled = true): void => {
       if (e.key !== "Delete" && e.key !== "Backspace") {
         return;
       }
-      if (isTyping(e.target)) {
+      if (isTyping(e.target) || keysTaken()) {
         return;
       }
       // The frame editor open over the board owns the keyboard: its Delete

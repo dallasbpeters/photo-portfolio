@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { keysTaken } from "../hooks/keysTaken";
 import { type Command, commandFor, isTyping } from "./keys";
 
 /**
@@ -28,6 +29,10 @@ export const useShortcuts = (
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // An editor open over this one (the SVG editor) has the keys.
+      if (keysTaken()) {
+        return;
+      }
       const now = latest.current;
       if (now.paused && e.key === "Escape" && now.onPausedEscape) {
         e.preventDefault();
