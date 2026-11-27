@@ -14,9 +14,12 @@ import {
   SavedSocialBrand,
   socialBrandFor,
 } from "../../boards/studio/socialBrand";
+import { SocialCopy } from "../../boards/studio/socialCopy";
 import type { BrandKit } from "../../services/brandKitService";
 import { boardsApi } from "../../services/portfolioService";
 import type { BoardItem } from "../../types";
+import { GuidePostCaption } from "./GuidePostCaption";
+import { headlineOf } from "./postCopy";
 import "./GuideSocialPosts.css";
 
 function FramePicture({
@@ -64,7 +67,7 @@ function FramePicture({
   );
 }
 
-function SocialPost({ post }: { post: GuidePost }) {
+function SocialPost({ kit, post }: { kit: BrandKit; post: GuidePost }) {
   const { data: board, error } = useSWR(
     ["guide-social-board", post.boardId],
     () => boardsApi.get(post.boardId),
@@ -74,6 +77,8 @@ function SocialPost({ post }: { post: GuidePost }) {
   const frame = items.find((i) => i.id === post.frameId && i.kind === "frame");
   const page = pageDesignOf(frame?.config ?? null);
   const platform = GUIDE_PLATFORMS[post.platform];
+  const headline = headlineOf(frame, items);
+  const [typed, setTyped] = useState(post.caption ?? "");
   return (
     <figure className="guide-social__post">
       <figcaption className="guide-subhead">
@@ -81,21 +86,33 @@ function SocialPost({ post }: { post: GuidePost }) {
         {frame?.body ? ` · ${frame.body}` : null}
       </figcaption>
       {frame ? (
-        <SocialPreview
-          mediaAspectRatio={frame.width / frame.height}
-          platform={post.platform}
-        >
-          {page ? (
-            <PageDesignView fitToBounds page={page} />
-          ) : (
-            <FramePicture boardId={post.boardId} frame={frame} items={items} />
-          )}
-        </SocialPreview>
+        <SocialCopy.Provider value={typed.trim() || headline}>
+          <SocialPreview
+            mediaAspectRatio={frame.width / frame.height}
+            platform={post.platform}
+          >
+            {page ? (
+              <PageDesignView fitToBounds page={page} />
+            ) : (
+              <FramePicture
+                boardId={post.boardId}
+                frame={frame}
+                items={items}
+              />
+            )}
+          </SocialPreview>
+        </SocialCopy.Provider>
       ) : (
         <p role="status">
           {error || board ? "Source frame unavailable." : "Loading frame…"}
         </p>
       )}
+      <GuidePostCaption
+        headline={headline}
+        kit={kit}
+        onWords={setTyped}
+        post={post}
+      />
     </figure>
   );
 }
@@ -105,7 +122,7 @@ export function GuideSocialPosts({ kit }: { kit: BrandKit }) {
     <SavedSocialBrand.Provider value={socialBrandFor(kit)}>
       <div className="guide-social">
         {kit.resolvedDoc.socialPosts.map((post) => (
-          <SocialPost key={postKey(post)} post={post} />
+          <SocialPost key={postKey(post)} kit={kit} post={post} />
         ))}
       </div>
     </SavedSocialBrand.Provider>

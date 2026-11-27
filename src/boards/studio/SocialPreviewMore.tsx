@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useSocialBrand } from "./socialBrand";
+import { CopyText } from "./socialCopy";
 import { Avatar, Media, type Spec } from "./socialMockParts";
 import "./SocialPreviewMore.css";
 
@@ -122,7 +123,7 @@ function GooglePost({ art, spec }: { art: ReactNode; spec: Spec }) {
       </header>
       <Media sizeId={spec.size}>{art}</Media>
       <p className="social-mock__text social-mock__gbp-copy">
-        Your update goes here: an offer, an event or news.
+        <CopyText placeholder="Your update goes here: an offer, an event or news." />
       </p>
       <span className="social-mock__gbp-cta">Learn more</span>
     </article>

@@ -15,6 +15,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { SocialPreviewId } from "../../../config/socialPreview";
 import { isMorePreview, MORE_SPECS, moreMockFor } from "./SocialPreviewMore";
 import { BrandMark, useSocialBrand } from "./socialBrand";
+import { CopyText } from "./socialCopy";
 import { Avatar, Covers, Fit, Media, type Spec } from "./socialMockParts";
 import "./SocialPreview.css";
 
@@ -67,7 +68,8 @@ function InstagramPost({ art, spec }: { art: ReactNode; spec: Spec }) {
         <strong>1,024 likes</strong>
       </p>
       <p className="social-mock__line">
-        <strong>{handle}</strong> Your caption goes here…
+        <strong>{handle}</strong>{" "}
+        <CopyText placeholder="Your caption goes here…" />
       </p>
       <p className="social-mock__line social-mock__muted">2 hours ago</p>
     </article>
@@ -100,7 +102,9 @@ function Vertical({
           </div>
           <footer className="social-mock__over social-mock__over--bottom">
             <strong>@{handle}</strong>
-            <span>Your caption goes here… #hashtag</span>
+            <span>
+              <CopyText placeholder="Your caption goes here… #hashtag" />
+            </span>
             <span>
               <Music2 size={14} /> Original sound
             </span>
@@ -176,7 +180,9 @@ function FeedPost({
         </span>
         <MoreHorizontal className="social-mock__end" size={20} />
       </header>
-      <p className="social-mock__text">Your post text goes here…</p>
+      <p className="social-mock__text">
+        <CopyText placeholder="Your post text goes here…" />
+      </p>
       <Media radius={platform === "x" ? 16 : 0} sizeId={spec.size}>
         {art}
       </Media>
@@ -271,7 +277,9 @@ function YouTube({ art, spec }: { art: ReactNode; spec: Spec }) {
       <footer className="social-mock__video-meta">
         <Avatar size={36} />
         <span>
-          <strong>Your video title goes here</strong>
+          <strong>
+            <CopyText placeholder="Your video title goes here" />
+          </strong>
           <small>{name} · 12K views · 2 days ago</small>
         </span>
       </footer>
@@ -286,7 +294,9 @@ function Pin({ art, spec }: { art: ReactNode; spec: Spec }) {
       <Media radius={16} sizeId={spec.size}>
         {art}
       </Media>
-      <strong>Your pin title</strong>
+      <strong>
+        <CopyText placeholder="Your pin title" />
+      </strong>
       <span className="social-mock__pin-who">
         <Avatar size={24} /> {name}
       </span>

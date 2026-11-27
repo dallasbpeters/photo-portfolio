@@ -11,9 +11,17 @@ export const GUIDE_PLATFORMS = Object.fromEntries(
 ) as Record<GuidePlatform, string>;
 export interface GuidePost {
   boardId: string;
+  /**
+   * The post's words: the caption, or the title on YouTube and Pinterest.
+   * Absent until typed: the post shows the headline in its graphic.
+   */
+  caption?: string;
   frameId: string;
   platform: GuidePlatform;
 }
+
+/** Instagram's caption limit, the longest of the platforms shown. */
+export const MAX_CAPTION = 2200;
 
 const ID = /^[\w-]{1,100}$/;
 export const postKey = (post: GuidePost) =>
@@ -25,7 +33,7 @@ export function cleanGuidePosts(value: unknown): GuidePost[] {
     if (!item || typeof item !== "object") {
       continue;
     }
-    const { boardId, frameId, platform } = item;
+    const { boardId, caption, frameId, platform } = item;
     if (
       typeof boardId !== "string" ||
       !ID.test(boardId) ||
@@ -36,7 +44,14 @@ export function cleanGuidePosts(value: unknown): GuidePost[] {
     ) {
       continue;
     }
-    const post = { boardId, frameId, platform: platform as GuidePlatform };
+    const words =
+      typeof caption === "string" ? caption.trim().slice(0, MAX_CAPTION) : "";
+    const post: GuidePost = {
+      boardId,
+      frameId,
+      platform: platform as GuidePlatform,
+      ...(words ? { caption: words } : {}),
+    };
     posts.set(postKey(post), post);
   }
   return [...posts.values()];
