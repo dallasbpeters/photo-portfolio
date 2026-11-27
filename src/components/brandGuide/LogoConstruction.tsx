@@ -15,17 +15,56 @@ import { useLogoTone } from "./logoTone";
 
 /** The mark's height in grid units. */
 const HEIGHT = 8;
+/** What a mark's width-to-height is when nothing else can be read. */
+const DEFAULT_ASPECT = 2.5;
+/** Reads a `viewBox="minX minY w h"`, so an SVG with no width/height still has a shape. */
+const VIEW_BOX =
+  /viewBox\s*=\s*["']\s*[\d.-]+\s+[\d.-]+\s+([\d.]+)\s+([\d.]+)/i;
 
-/** The file's proportions, once it has loaded. */
+/** The viewBox proportions of an SVG with no intrinsic size, or null. */
+const aspectFromSvg = async (url: string): Promise<number | null> => {
+  try {
+    const text = await (await fetch(url)).text();
+    const [, w, h] = VIEW_BOX.exec(text) ?? [];
+    const width = Number(w);
+    const height = Number(h);
+    return width > 0 && height > 0 ? width / height : null;
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * The file's proportions, once it has loaded. An SVG saved with only a
+ * viewBox has no intrinsic width or height, so the browser reports zero;
+ * its viewBox is read instead, and a wide default stands in if even that
+ * is missing — the construction always has a shape to draw.
+ */
 const useAspect = (url: string): number | null => {
   const [aspect, setAspect] = useState<number | null>(null);
   useEffect(() => {
+    let live = true;
+    const settle = (value: number) => {
+      if (live) {
+        setAspect(value);
+      }
+    };
     const img = new Image();
-    img.onload = () =>
-      setAspect(
-        img.naturalHeight > 0 ? img.naturalWidth / img.naturalHeight : null
-      );
+    img.onload = () => {
+      const measured =
+        img.naturalHeight > 0 ? img.naturalWidth / img.naturalHeight : 0;
+      if (measured > 0) {
+        settle(measured);
+        return;
+      }
+      aspectFromSvg(url).then((fromSvg) => settle(fromSvg ?? DEFAULT_ASPECT));
+    };
+    img.onerror = () =>
+      aspectFromSvg(url).then((fromSvg) => settle(fromSvg ?? DEFAULT_ASPECT));
     img.src = url;
+    return () => {
+      live = false;
+    };
   }, [url]);
   return aspect;
 };
