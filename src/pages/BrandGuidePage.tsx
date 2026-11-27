@@ -3,9 +3,10 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Toaster, toast } from "sonner";
 import useSWR from "swr";
+import { hasGuidelines } from "../../config/brandGuidelines.js";
 import { parseFontRef } from "../../config/fontRef.js";
+import { GuideBrandAnalysis } from "../components/brandGuide/GuideBrandAnalysis";
 import { GuideGuidelines } from "../components/brandGuide/GuideGuidelines";
-import { GuideProse } from "../components/brandGuide/GuideProse";
 import {
   ColorSection,
   ImagerySection,
@@ -223,8 +224,12 @@ export function BrandGuidePage() {
 
         <section className="doc-band" id="guidelines-written">
           <h2 className="doc-band__title">Guidelines</h2>
-          {doc.guidelines.trim() ? (
-            <GuideProse text={doc.guidelines} />
+          {hasGuidelines(doc.guidelines) ? (
+            <GuideBrandAnalysis
+              accent={doc.palette[0]?.value ?? "var(--guide-ink)"}
+              guidelines={doc.guidelines}
+              photos={doc.onBrand}
+            />
           ) : (
             <p>
               No written guidelines yet. Choose Write guidelines to make them.

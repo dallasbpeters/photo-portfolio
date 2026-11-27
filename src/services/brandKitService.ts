@@ -1,3 +1,4 @@
+import type { BrandGuidelines } from "../../config/brandGuidelines.js";
 import type { BrandKitDoc } from "../../config/brandKit.js";
 import type { ConceptStyle } from "../../config/conceptStyle.js";
 import type {
@@ -330,7 +331,7 @@ export const brandKitsApi = {
    */
   writeGuidelines: async (
     id: string
-  ): Promise<{ guidelines: string; version: number | null }> => {
+  ): Promise<{ guidelines: BrandGuidelines; version: number | null }> => {
     const res = await fetch(`${apiBase()}/api/brand-kits`, {
       body: JSON.stringify({ action: "guidelines", kitId: id }),
       headers: jsonHeaders(),
@@ -342,7 +343,7 @@ export const brandKitsApi = {
       );
     }
     return (await res.json()) as {
-      guidelines: string;
+      guidelines: BrandGuidelines;
       version: number | null;
     };
   },

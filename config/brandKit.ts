@@ -13,6 +13,12 @@
  * Dependency-free and free of browser and Node globals, like every module here.
  */
 
+import {
+  type BrandGuidelines,
+  EMPTY_GUIDELINES,
+  hasGuidelines,
+  sanitizeGuidelines,
+} from "./brandGuidelines.js";
 import { describePalette } from "./colorWords.js";
 import { type ConceptStyle, cleanConceptStyles } from "./conceptStyle.js";
 import { isAdobeKitId, isFontFamilyName, isFontRef } from "./fontRef.js";
@@ -183,7 +189,7 @@ export interface BrandKitDoc {
   componentsFrom: string | null;
   /** The guideline pages: frames on a board, shown live in the guide. */
   guidelinePages: GuidePage[];
-  guidelines: string;
+  guidelines: BrandGuidelines;
   /**
    * The collection that is this brand's image library: photography, product
    * shots, past work. A link rather than a copy, so the library is managed
@@ -231,7 +237,7 @@ export const EMPTY_KIT: BrandKitDoc = {
   componentStyles: [],
   componentsFrom: null,
   guidelinePages: [],
-  guidelines: "",
+  guidelines: EMPTY_GUIDELINES,
   libraryCollectionId: null,
   logos: [],
   look: null,
@@ -349,7 +355,7 @@ export const sanitizeKitDoc = (input: unknown): BrandKitDoc => {
         ? raw.componentsFrom.toLowerCase()
         : null,
     guidelinePages: cleanGuidePages(raw.guidelinePages),
-    guidelines: clampText(raw.guidelines, 16_000),
+    guidelines: sanitizeGuidelines(raw.guidelines),
     libraryCollectionId:
       typeof raw.libraryCollectionId === "string" &&
       UUID.test(raw.libraryCollectionId)
@@ -455,18 +461,10 @@ export const sanitizeKitDoc = (input: unknown): BrandKitDoc => {
 /**
  * A sub-brand's document, resolved against its parent.
  *
- * Part by part, not field by field. A sub-brand that states a palette replaces
- * its parent's wholesale rather than having its colors merged in — a palette
- * assembled from two brands is a palette nobody chose, and the whole point of a
- * kit is that somebody chose it.
- *
- * So each part is inherited only when the child leaves it empty, which is also
- * what makes the common case work: a sub-brand that overrides one accent color
- * and nothing else still carries the parent's voice, typefaces and grade.
- *
- * `voice` is the one text field, and an empty string is "not stated" rather than
- * "deliberately silent" — a sub-brand wanting no voice at all is not a case
- * worth a flag, and clearing the field to inherit again is what people expect.
+ * Each part is inherited only when the child leaves it empty (a stated part
+ * replaces the parent's wholesale, never merged — a palette from two brands is
+ * one nobody chose), and an empty text field such as `voice` means "not
+ * stated" rather than deliberately blank.
  */
 export const resolveKitDoc = (
   child: BrandKitDoc,
@@ -484,7 +482,9 @@ export const resolveKitDoc = (
         : parent.componentStyles,
     componentsFrom: child.componentsFrom ?? parent.componentsFrom,
     guidelinePages: child.guidelinePages,
-    guidelines: child.guidelines.trim() ? child.guidelines : parent.guidelines,
+    guidelines: hasGuidelines(child.guidelines)
+      ? child.guidelines
+      : parent.guidelines,
     libraryCollectionId:
       child.libraryCollectionId ?? parent.libraryCollectionId,
     logos: child.logos.length > 0 ? child.logos : parent.logos,
