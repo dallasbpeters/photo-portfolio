@@ -7,6 +7,7 @@ import { handleCors } from "../../_lib/cors.js";
 import { getSql } from "../../_lib/db.js";
 import { type ItemRow, urlsFor } from "../../_lib/frameImages.js";
 import { parseJsonBody } from "../../_lib/parseBody.js";
+import { createPack, listPacks, revokePack } from "../../_lib/socialPacks.js";
 import { zipSync } from "../../_lib/zip.js";
 
 /**
@@ -51,6 +52,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const raw = req.query.id;
   const boardId = Array.isArray(raw) ? raw[0] : raw;
   const body = parseJsonBody(req.body);
+  if (boardId && typeof body.action === "string") {
+    return await packAction(boardId, body, res);
+  }
   const itemId = typeof body.itemId === "string" ? body.itemId : "";
   if (!(boardId && itemId)) {
     return res.status(400).json({ error: "A board and an item are required" });
@@ -142,5 +146,34 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(502).json({
       error: e instanceof Error ? e.message : "Could not build the archive",
     });
+  }
+}
+
+/** Social packs, here so they cost no function of their own (socialPacks.ts). */
+async function packAction(
+  boardId: string,
+  body: Record<string, unknown>,
+  res: VercelResponse
+) {
+  const sql = getSql();
+  try {
+    if (body.action === "pack") {
+      const out = await createPack(sql, boardId, body);
+      return "error" in out
+        ? res.status(out.status).json({ error: out.error })
+        : res.status(201).json(out);
+    }
+    if (body.action === "packs") {
+      return res.status(200).json(await listPacks(sql, boardId));
+    }
+    if (body.action === "revokePack") {
+      return (await revokePack(sql, boardId, body.token))
+        ? res.status(200).json({ ok: true })
+        : res.status(404).json({ error: "No such link on this board" });
+    }
+    return res.status(400).json({ error: "Unknown action" });
+  } catch (e) {
+    console.error(e);
+    return res.status(500).json({ error: "Could not save the social pack" });
   }
 }

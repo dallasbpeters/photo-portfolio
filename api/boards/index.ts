@@ -6,6 +6,7 @@ import { handleCors } from "../_lib/cors.js";
 import { getSql } from "../_lib/db.js";
 import { sanitizeText } from "../_lib/httpUrl.js";
 import { parseJsonBody } from "../_lib/parseBody.js";
+import { packByToken } from "../_lib/socialPacks.js";
 
 type Sql = ReturnType<typeof getSql>;
 type User = ReturnType<typeof getBearerUser>;
@@ -34,6 +35,15 @@ async function handleGet(
   req: VercelRequest,
   res: VercelResponse
 ) {
+  // A social pack's link: public, by its unguessable token, and never listed.
+  if (req.query.pack !== undefined) {
+    const pack = await packByToken(sql, req.query.pack);
+    res.setHeader("X-Robots-Tag", "noindex");
+    return pack
+      ? res.status(200).json(pack)
+      : res.status(404).json({ error: "This link isn't available" });
+  }
+
   // Boards are a planning surface, so the list is the admin's. Published boards
   // are read individually by slug, not enumerated — a public index would leak
   // every board title the moment one board was shared. A member gets only the

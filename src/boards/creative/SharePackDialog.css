@@ -1,0 +1,111 @@
+.share-pack__field {
+  display: grid;
+  gap: 0.375rem;
+  font-size: 0.75rem;
+  color: rgb(255 255 255 / 70%);
+}
+
+.share-pack__input,
+.share-pack__link {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.625rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  color: #fff;
+  background: transparent;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 0.25rem;
+}
+
+.share-pack__groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.25rem 1rem;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.share-pack__groups legend {
+  margin-bottom: 0.5rem;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: rgb(255 255 255 / 70%);
+}
+
+.share-pack__group {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.25rem;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.share-pack__group small {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  color: rgb(255 255 255 / 50%);
+}
+
+.share-pack__progress,
+.share-pack__ready {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.share-pack__done {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.share-pack__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.share-pack__links {
+  padding-top: 0.75rem;
+  border-top: 1px solid rgb(255 255 255 / 10%);
+}
+
+.share-pack__links h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: rgb(255 255 255 / 70%);
+}
+
+.share-pack__links ul {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.share-pack__sent {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.share-pack__sent span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.share-pack__group label {
+  cursor: pointer;
+}

@@ -2,9 +2,11 @@ import {
   Copy as CopyIcon,
   Languages,
   LayoutTemplate,
+  Send,
   Sparkles,
 } from "lucide-react";
 import { useState } from "react";
+import { useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { AD_SIZES, sizeFromTitle } from "../../../config/adLayout";
 import {
@@ -18,6 +20,8 @@ import { brandKitsApi } from "../../services/brandKitService";
 import type { BoardItem } from "../../types";
 import { useActiveBrand } from "../brand/ActiveBrand";
 import { copyFrameAtSizes } from "../io/adFrames";
+import { packSizesFor } from "../io/socialPack";
+import { socialBrandFor } from "../studio/socialBrand";
 import { CATEGORIES, checkFrame } from "./brandCheck";
 import { patchItems } from "./creativeModel";
 import { exportWidthFor } from "./exportPng";
@@ -30,6 +34,7 @@ import {
   type LayoutId,
 } from "./layouts";
 import { rolesOf } from "./roles";
+import { SharePackDialog } from "./SharePackDialog";
 import "./BrandPanel.css";
 
 /**
@@ -39,9 +44,8 @@ import "./BrandPanel.css";
  */
 
 const WORKING = "…";
-const LANGUAGES = ["English", "Español", "Français", "Deutsch", "日本語"];
 
-/** The feed and story sizes a campaign usually needs, one of each. */
+/** "Make every size" lays out the feed and story sizes a campaign needs. */
 const SOCIAL_SET = [
   "ig-square",
   "ig-portrait",
@@ -51,6 +55,7 @@ const SOCIAL_SET = [
   "x-post",
   "pin",
 ];
+const LANGUAGES = ["English", "Español", "Français", "Deutsch", "日本語"];
 
 interface Variant extends Copy {
   angle: string;
@@ -101,10 +106,10 @@ export function BrandPanel({
     toast.success("Layout applied. ⌘Z to undo.");
   };
 
-  const everySize = AD_SIZES.filter(
-    (s) =>
-      SOCIAL_SET.includes(s.id) && !(size && s.w === size.w && s.h === size.h)
-  );
+  const everySize = packSizesFor(frame, AD_SIZES, SOCIAL_SET);
+  const packSizes = packSizesFor(frame, AD_SIZES).length;
+  const { boardId } = useParams<{ boardId: string }>();
+  const [sharing, setSharing] = useState(false);
 
   const makeEverySize = () => {
     const out = copyFrameAtSizes(items, frame.id, everySize);
@@ -243,6 +248,27 @@ export function BrandPanel({
           portrait and story, Facebook, LinkedIn, X, Pinterest), laid out on the
           board beside it.
         </p>
+        <button
+          className="creative__button"
+          onClick={() => setSharing(true)}
+          type="button"
+        >
+          <Send size={14} /> Send social pack
+        </button>
+        <p className="creative__hint">
+          This design at all {packSizes} social sizes, on a link the client
+          opens to see each one as posted and download them. Or as a zip.
+        </p>
+        {sharing ? (
+          <SharePackDialog
+            boardId={boardId}
+            brand={kit?.resolvedDoc ? socialBrandFor(kit) : null}
+            frame={frame}
+            items={items}
+            onClose={() => setSharing(false)}
+            open
+          />
+        ) : null}
       </section>
 
       <section className="brand-panel__section">
