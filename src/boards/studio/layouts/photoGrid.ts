@@ -39,7 +39,8 @@ const grid = (
         }));
   const n = places.length;
   const gap = (numOr(k.v.picGap, 15) * k.u) / 10;
-  const cols = columnsFor(n, box.w, box.h);
+  const cols =
+    k.gridCols > 0 ? Math.min(n, k.gridCols) : columnsFor(n, box.w, box.h);
   const rows = Math.ceil(n / cols);
   const w = (box.w - gap * (cols - 1)) / cols;
   const h = (box.h - gap * (rows - 1)) / rows;

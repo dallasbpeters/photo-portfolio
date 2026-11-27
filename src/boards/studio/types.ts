@@ -210,6 +210,10 @@ export interface RenderContext {
    * is still loading or couldn't, so each keeps its place (layouts).
    */
   images?: (HTMLImageElement | ImageBitmap | null)[];
+  /** The brand's logo, decoded, for layouts that show it (Layout section). */
+  logo?: HTMLImageElement | ImageBitmap | null;
+  /** Where that logo lives, for the frame made from the layout. */
+  logoUrl?: string | null;
   /** The active brand's colors, or a neutral default set. */
   palette: string[];
   /**

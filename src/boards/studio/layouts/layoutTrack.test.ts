@@ -1,6 +1,7 @@
 import type { Font } from "opentype.js";
 import { describe, expect, it } from "vitest";
-import { setText, withTrack } from "./layoutKit";
+import { withTrack } from "./fontControls";
+import { setText } from "./layoutKit";
 import { faceOf } from "./tape";
 
 /** A face where each letter is half an em wide, plus its letter spacing. */

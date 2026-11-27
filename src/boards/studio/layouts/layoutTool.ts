@@ -15,15 +15,20 @@ import {
   DECOR_SECTION,
   decorLayer,
 } from "./decor";
+import { withTrack } from "./fontControls";
 import {
-  colorParams,
-  type Roles,
-  rect,
-  rolesOf,
-  setText,
-  withTrack,
-} from "./layoutKit";
-import { type PictureStyle, withPictureStyle } from "./pictureStyle";
+  controlledFaces,
+  gridColumns,
+  LAYOUT_PARAMS,
+  LAYOUT_SECTION,
+  logoMark,
+  photoShare,
+  pictureStyleOf,
+  STYLE_PARAMS,
+  STYLE_SECTION,
+} from "./layoutControls";
+import { colorParams, type Roles, rect, rolesOf, setText } from "./layoutKit";
+import { withPictureStyle } from "./pictureStyle";
 import { studioBackground } from "./studioBackground";
 import { faceOf, quietly, raw } from "./tape";
 
@@ -42,6 +47,8 @@ export interface LayoutKit {
   body: Font | null;
   brand: BrandCopy | null;
   c: Roles;
+  /** Photo grid columns from the Layout section, or 0 to let them fit. */
+  gridCols: number;
   H: number;
   head: Font | null;
   /** Headlines in capitals (the brand's type scale, or the setting). */
@@ -56,8 +63,12 @@ export interface LayoutKit {
    * each with its slot (layoutKit.photo): where its address is found.
    */
   photos: { picture: NonNullable<RenderContext["image"]>; slot: number }[];
+  /** How much bigger or smaller the photo area is (Layout section). */
+  picShare: number;
   /** Another Studio tool drawn as SVG (RenderContext.renderTool). */
   renderTool: RenderContext["renderTool"];
+  /** The body face at the small-line size: kickers and handles. */
+  small: Font | null;
   /** One hundredth of the short side: every size is in these. */
   u: number;
   /** The settings, with each line of copy resolved to the words it shows. */
@@ -130,7 +141,6 @@ export const wordFor = (
 const WIDE = 1.8;
 /** Wider than this, a layout sets its parts side by side. */
 const LANDSCAPE = 1.4;
-const HEX = /^#[\da-f]{6}(?:[\da-f]{2})?$/i;
 /** The most pictures the "photos" setting holds, beside the main one. */
 export const MAX_PHOTOS = 8;
 export const DEFAULT_FACE = "DM Sans";
@@ -195,18 +205,26 @@ export const kitOf = (
     words.headline = words.headline.toUpperCase();
   }
   const weight = Number(v.headWeight) || brand?.headWeight || DEFAULT_WEIGHT;
-  return {
-    body: withTrack(
-      faced(String(v.bodyFont || brand?.bodyFont || DEFAULT_FACE), 400),
-      numOr(v.bodyTrack, 0) / 1000
-    ),
-    brand,
-    c: rolesOf(ctx.palette, v, brand?.accent),
-    H,
-    head: withTrack(
+  // The faces after the Layout section: sizes, spacing, alignment.
+  const faces = controlledFaces(
+    v,
+    withTrack(
       faced(String(v.headFont || brand?.headFont || DEFAULT_FACE), weight),
       numOr(v.headTrack, 0) / 1000
     ),
+    withTrack(
+      faced(String(v.bodyFont || brand?.bodyFont || DEFAULT_FACE), 400),
+      numOr(v.bodyTrack, 0) / 1000
+    ),
+    u * scale
+  );
+  return {
+    body: faces.body,
+    brand,
+    c: rolesOf(ctx.palette, v, brand?.accent),
+    gridCols: gridColumns(v),
+    H,
+    head: faces.head,
     headUpper,
     image: ctx.image,
     // The margin, as the Style section's padding says.
@@ -215,7 +233,9 @@ export const kitOf = (
     photos: [ctx.image, ...(ctx.images ?? [])].flatMap((picture, slot) =>
       picture ? [{ picture, slot }] : []
     ),
+    picShare: photoShare(v),
     renderTool: ctx.renderTool,
+    small: faces.small,
     u: u * scale,
     v: { ...v, ...words },
     W,
@@ -363,94 +383,9 @@ export const copyParams = (
     },
     ...DECOR_PARAMS,
     ...colorParams,
+    ...LAYOUT_PARAMS,
     ...STYLE_PARAMS,
   ];
-};
-
-/** The Style section: room around the page, and how photographs are dressed. */
-export const STYLE_SECTION = {
-  blurb:
-    "A Studio picture behind the page, the room around it, and the corners and border of the photographs (logos are left as they are).",
-  id: "style",
-  open: true,
-  title: "Style",
-};
-
-const STYLE_PARAMS: StudioParam[] = [
-  {
-    key: "cardBg",
-    label: "Background (a Studio picture)",
-    section: "style",
-    type: "studio",
-  },
-  {
-    default: 100,
-    key: "cardBgOpacity",
-    label: "Background opacity (%)",
-    max: 100,
-    min: 0,
-    section: "style",
-    step: 5,
-    type: "range",
-    when: (v) => Boolean(v.cardBg),
-  },
-  {
-    default: 100,
-    key: "padding",
-    label: "Padding (%)",
-    max: 250,
-    min: 0,
-    section: "style",
-    step: 5,
-    type: "range",
-  },
-  {
-    default: 0,
-    key: "picCorners",
-    label: "Photo corners (0 keeps the layout's)",
-    max: 50,
-    min: 0,
-    section: "style",
-    type: "range",
-  },
-  {
-    default: 15,
-    key: "picGap",
-    label: "Gap between photos",
-    max: 60,
-    min: 0,
-    section: "style",
-    type: "range",
-  },
-  {
-    default: 0,
-    key: "picBorder",
-    label: "Photo border",
-    max: 40,
-    min: 0,
-    section: "style",
-    type: "range",
-  },
-  {
-    auto: (v, palette, brand) => rolesOf(palette, v, brand?.accent).ink,
-    default: "",
-    key: "picBorderColor",
-    label: "Photo border color",
-    section: "style",
-    type: "color",
-    when: (v) => numOr(v.picBorder, 0) > 0,
-  },
-];
-
-/** The photographs' dress, from the Style settings (layoutKit.photo). */
-const pictureStyleOf = (k: LayoutKit): PictureStyle => {
-  const corners = numOr(k.v.picCorners, 0);
-  const color = String(k.v.picBorderColor || "");
-  return {
-    border: (numOr(k.v.picBorder, 0) * k.u) / 10,
-    borderColor: HEX.test(color) ? color : k.c.ink,
-    corners: corners > 0 ? corners / 100 : null,
-  };
 };
 
 /** Starting points: each layout, then each again in other dress. */
@@ -579,10 +514,16 @@ export const layoutsTool = (spec: {
                 "cardBgOpacity"
               )) +
           behind +
-          withPictureStyle(pictureStyleOf(k), () => layout?.draw(k) ?? "")
+          withPictureStyle(pictureStyleOf(k), () => layout?.draw(k) ?? "") +
+          logoMark(k, ctx.logo ?? null)
       );
     },
-    sections: [...(spec.sections ?? []), DECOR_SECTION, STYLE_SECTION],
+    sections: [
+      ...(spec.sections ?? []),
+      LAYOUT_SECTION,
+      DECOR_SECTION,
+      STYLE_SECTION,
+    ],
     vector: true,
     writeBrief: (v) => briefOf(find(v)),
   };

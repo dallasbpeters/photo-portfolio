@@ -1,0 +1,306 @@
+import type { Font } from "opentype.js";
+import { numOr } from "../generators/cellField";
+import type { RenderContext, StudioParam, StudioValues } from "../types";
+import { type FontControls, withControls } from "./fontControls";
+import { photo, rolesOf } from "./layoutKit";
+import type { LayoutKit } from "./layoutTool";
+import type { PictureStyle } from "./pictureStyle";
+
+/**
+ * The Layout and Style settings that every layout template has.
+ *
+ * - Layout: the brand's logo on the post (on or off, its corner, its size),
+ *   a size for the headline, the body and the small lines, the line
+ *   spacing, the space between the parts, the alignment, the width of the
+ *   text column, the size of the photo, and the photo grid.
+ * - Style: a Studio picture behind the post, the photo corners and borders.
+ *
+ * The type settings go on the faces (fontControls.ts), so they change every
+ * line of every layout. The photo size and the grid are read by the layouts
+ * that have a photo area or a photo grid.
+ */
+
+export const LAYOUT_SECTION = {
+  blurb:
+    "Sizes and spacing for this template: the logo, each line of type, the gaps, the text column and the photos.",
+  id: "layout",
+  open: true,
+  title: "Layout",
+};
+
+export const STYLE_SECTION = {
+  blurb:
+    "A Studio picture behind the page, and the corners and border of the photographs (logos are left as they are).",
+  id: "style",
+  open: false,
+  title: "Style",
+};
+
+/** The slot a logo has in a frame made from the layout (layoutFrame.ts). */
+export const LOGO_SLOT = -1;
+
+const HEX = /^#[\da-f]{6}(?:[\da-f]{2})?$/i;
+
+const percent = (
+  key: string,
+  label: string,
+  min: number,
+  max: number,
+  step = 5
+): StudioParam => ({
+  default: 100,
+  key,
+  label,
+  max,
+  min,
+  section: "layout",
+  step,
+  type: "range",
+});
+
+const logoOn = (v: StudioValues) => Boolean(v.logoShow);
+
+const CORNERS = [
+  { label: "Top left", value: "top-left" },
+  { label: "Top center", value: "top-center" },
+  { label: "Top right", value: "top-right" },
+  { label: "Bottom left", value: "bottom-left" },
+  { label: "Bottom center", value: "bottom-center" },
+  { label: "Bottom right", value: "bottom-right" },
+];
+
+export const LAYOUT_PARAMS: StudioParam[] = [
+  {
+    default: false,
+    key: "logoShow",
+    label: "Logo on the post",
+    section: "layout",
+    type: "checkbox",
+  },
+  {
+    default: "top-right",
+    key: "logoCorner",
+    label: "Logo position",
+    options: CORNERS,
+    section: "layout",
+    type: "select",
+    when: logoOn,
+  },
+  {
+    default: 14,
+    key: "logoSize",
+    label: "Logo size (% of the short side)",
+    max: 60,
+    min: 3,
+    section: "layout",
+    type: "range",
+    when: logoOn,
+  },
+  {
+    default: "",
+    key: "textAlign",
+    label: "Text alignment",
+    options: [
+      { label: "The layout's", value: "" },
+      { label: "Left", value: "left" },
+      { label: "Center", value: "center" },
+      { label: "Right", value: "right" },
+    ],
+    section: "layout",
+    type: "select",
+  },
+  {
+    default: "",
+    key: "textPos",
+    label: "Text position",
+    options: [
+      { label: "The layout's", value: "" },
+      { label: "Top", value: "top" },
+      { label: "Middle", value: "middle" },
+      { label: "Bottom", value: "bottom" },
+    ],
+    section: "layout",
+    type: "select",
+  },
+  percent("headSize", "Headline size (%)", 40, 220),
+  percent("bodySize", "Body size (%)", 50, 200),
+  percent("smallSize", "Small line and handle size (%)", 50, 200),
+  percent("lineSpacing", "Line spacing (%)", 60, 180),
+  {
+    default: 0,
+    key: "partGap",
+    label: "Space between parts",
+    max: 20,
+    min: -4,
+    section: "layout",
+    step: 0.5,
+    type: "range",
+  },
+  percent("textWidth", "Text column width (%)", 30, 100),
+  {
+    default: 100,
+    key: "padding",
+    label: "Padding (%)",
+    max: 250,
+    min: 0,
+    section: "layout",
+    step: 5,
+    type: "range",
+  },
+  percent("photoSize", "Photo or logo size (%)", 40, 160),
+  {
+    default: 0,
+    key: "gridCols",
+    label: "Photo grid columns (0 sets them to fit)",
+    max: 8,
+    min: 0,
+    section: "layout",
+    type: "range",
+  },
+  {
+    default: 15,
+    key: "picGap",
+    label: "Gap between photos",
+    max: 60,
+    min: 0,
+    section: "layout",
+    type: "range",
+  },
+];
+
+export const STYLE_PARAMS: StudioParam[] = [
+  {
+    key: "cardBg",
+    label: "Background (a Studio picture)",
+    section: "style",
+    type: "studio",
+  },
+  {
+    default: 100,
+    key: "cardBgOpacity",
+    label: "Background opacity (%)",
+    max: 100,
+    min: 0,
+    section: "style",
+    step: 5,
+    type: "range",
+    when: (v) => Boolean(v.cardBg),
+  },
+  {
+    default: 0,
+    key: "picCorners",
+    label: "Photo corners (0 keeps the layout's)",
+    max: 50,
+    min: 0,
+    section: "style",
+    type: "range",
+  },
+  {
+    default: 0,
+    key: "picBorder",
+    label: "Photo border",
+    max: 40,
+    min: 0,
+    section: "style",
+    type: "range",
+  },
+  {
+    auto: (v, palette, brand) => rolesOf(palette, v, brand?.accent).ink,
+    default: "",
+    key: "picBorderColor",
+    label: "Photo border color",
+    section: "style",
+    type: "color",
+    when: (v) => numOr(v.picBorder, 0) > 0,
+  },
+];
+
+const share = (v: StudioValues, key: string) => numOr(v[key], 100) / 100;
+
+const ALIGNS = new Set(["center", "left", "right"]);
+
+/**
+ * The faces after the Layout settings. `u` is the kit's unit, for the space
+ * between parts.
+ */
+export const controlledFaces = (
+  v: StudioValues,
+  head: Font | null,
+  body: Font | null,
+  u: number
+): { body: Font | null; head: Font | null; small: Font | null } => {
+  const align = ALIGNS.has(String(v.textAlign))
+    ? (v.textAlign as FontControls["align"])
+    : undefined;
+  const shared: FontControls = {
+    align,
+    lead: share(v, "lineSpacing"),
+    space: numOr(v.partGap, 0) * u,
+  };
+  return {
+    body: withControls(body, {
+      ...shared,
+      measure: share(v, "textWidth"),
+      size: share(v, "bodySize"),
+    }),
+    head: withControls(head, {
+      ...shared,
+      measure: share(v, "textWidth"),
+      size: share(v, "headSize"),
+    }),
+    small: withControls(body, { ...shared, size: share(v, "smallSize") }),
+  };
+};
+
+/** How much bigger or smaller a layout draws its photo area. */
+export const photoShare = (v: StudioValues): number =>
+  Math.min(1.6, Math.max(0.4, share(v, "photoSize")));
+
+/** The columns the Photo grid setting asks for, or 0 to let them fit. */
+export const gridColumns = (v: StudioValues): number =>
+  Math.round(Math.max(0, numOr(v.gridCols, 0)));
+
+/** The photographs' dress, from the Style settings (layoutKit.photo). */
+export const pictureStyleOf = (k: LayoutKit): PictureStyle => {
+  const corners = numOr(k.v.picCorners, 0);
+  const color = String(k.v.picBorderColor || "");
+  return {
+    border: (numOr(k.v.picBorder, 0) * k.u) / 10,
+    borderColor: HEX.test(color) ? color : k.c.ink,
+    corners: corners > 0 ? corners / 100 : null,
+  };
+};
+
+type Picture = NonNullable<RenderContext["image"]>;
+
+const sizeOf = (p: Picture): { h: number; w: number } =>
+  "naturalWidth" in p
+    ? { h: p.naturalHeight || p.height, w: p.naturalWidth || p.width }
+    : { h: p.height, w: p.width };
+
+/**
+ * The brand's logo in the corner the settings ask for, its longest side
+ * at the size asked for. Nothing when it is switched off or not loaded yet.
+ */
+export const logoMark = (k: LayoutKit, logo: Picture | null): string => {
+  if (!(logo && k.v.logoShow)) {
+    return "";
+  }
+  const { h: nh, w: nw } = sizeOf(logo);
+  if (!(nw && nh)) {
+    return "";
+  }
+  // The kit's unit is a hundredth of the short side (before Type size).
+  const longest = (numOr(k.v.logoSize, 14) / 100) * Math.min(k.W, k.H);
+  const w = nw >= nh ? longest : (longest * nw) / nh;
+  const h = nw >= nh ? (longest * nh) / nw : longest;
+  const [row, col] = String(k.v.logoCorner || "top-right").split("-");
+  let x = k.m;
+  if (col === "center") {
+    x = (k.W - w) / 2;
+  } else if (col === "right") {
+    x = k.W - k.m - w;
+  }
+  const y = row === "bottom" ? k.H - k.m - h : k.m;
+  return photo(logo, { h, w, x, y }, "none", "rect", 0, "contain", LOGO_SLOT);
+};

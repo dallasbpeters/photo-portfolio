@@ -1,8 +1,9 @@
 import type { Font } from "opentype.js";
 import { hex, rgb } from "../generators/recolor";
 import type { RenderContext, StudioParam, StudioValues } from "../types";
+import { controlledStyle, controlsOf, spacedHeight } from "./fontControls";
 import { dressOf } from "./pictureStyle";
-import { faceOf, note, quietly, raw } from "./tape";
+import { note, quietly, raw } from "./tape";
 
 /**
  * What the layout tools (social posts, brand sheets) are built from: type set
@@ -290,33 +291,8 @@ export interface SetText {
 
 const NONE: SetText = { h: 0, size: 0, svg: "" };
 
-/**
- * Extra letter spacing, in em, carried on a face rather than passed to every
- * setText: the layouts set their own spacing per line (wide small capitals,
- * tight headlines), and the Studio's setting adds to all of it at once.
- */
-const EXTRA_TRACK = Symbol("extra letter spacing");
-type Tracked = Font & { [EXTRA_TRACK]?: number };
-
-/** The face, set with `em` more letter spacing than each layout asks for. */
-export const withTrack = (font: Font | null, em: number): Font | null => {
-  if (!(font && em)) {
-    return font;
-  }
-  const tracked = Object.assign(Object.create(font) as Font, {
-    [EXTRA_TRACK]: em,
-  }) as Font;
-  // The face it stands for goes with it: a frame made from the layout sets
-  // its text layers in that face and weight (tape.ts, layoutFrame.ts).
-  const face = faceOf.get(font);
-  if (face) {
-    faceOf.set(tracked, face);
-  }
-  return tracked;
-};
-
 const trackOf = (font: Font, s: TextStyle): number =>
-  (s.track ?? 0) + ((font as Tracked)[EXTRA_TRACK] ?? 0);
+  (s.track ?? 0) + (controlsOf(font).track ?? 0);
 const SPACES = /\s+/;
 /** Each step down when a block doesn't fit. */
 const SHRINK = 0.92;
@@ -372,11 +348,12 @@ const setAt = (font: Font, text: string, s: TextStyle, size: number) => {
 export const setText = (
   font: Font | null,
   text: string,
-  style: TextStyle
+  asked: TextStyle
 ): SetText => {
   if (!(font && text.trim())) {
     return NONE;
   }
+  const style = controlledStyle(font, asked);
   let { size } = style;
   let fit = setAt(font, text, style, size);
   const tooBig = () =>
@@ -431,7 +408,7 @@ export const setText = (
       })
     : "";
   return {
-    h: fit.h,
+    h: spacedHeight(font, fit.h),
     size,
     svg: d ? `${mark}<path d="${d}" fill="${style.fill}"/>` : "",
   };
@@ -541,7 +518,7 @@ export const photo = (
   const dress = dressOf(box, shape, radius, fit, empty);
   const mark = note({
     ...dress.marks,
-    ...(slot > 0 ? { slot } : {}),
+    ...(slot === 0 ? {} : { slot }),
     empty,
     fit,
     kind: "photo",
@@ -595,5 +572,11 @@ export const scrim = (
 };
 
 /** A text setting, trimmed, or its default when cleared. */
-export const said = (v: StudioValues, key: string): string =>
-  String(v[key] ?? "").trim();
+export const said = (v: StudioValues, key: string): string => {
+  const value: unknown = v[key];
+  return typeof value === "string" ||
+    typeof value === "number" ||
+    typeof value === "boolean"
+    ? String(value).trim()
+    : "";
+};

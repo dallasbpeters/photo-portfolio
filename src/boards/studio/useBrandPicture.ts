@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import type { BrandCopy } from "./layouts/brandCopy";
+import type { ImageTool, StudioValues } from "./types";
 
 /**
  * The picture a tool starts with when none has been chosen: the brand's
@@ -46,4 +48,22 @@ export const useBrandPicture = (
   return loaded && loaded.url === url
     ? { image: loaded.image, source: url }
     : { image: null, source: null };
+};
+
+/**
+ * The brand's logo, for a layout set to show it in a corner (the Layout
+ * section's "Logo on the post"). The logo for dark grounds on a dark theme.
+ */
+export const useBrandLogo = (
+  tool: ImageTool,
+  values: StudioValues,
+  brand: BrandCopy | null
+): { image: HTMLImageElement | null; source: string | null } => {
+  const wanted =
+    values.logoShow && tool.params.some((p) => p.key === "logoShow")
+      ? (((values.theme === "dark" && brand?.logoOnDark) || brand?.logoUrl) ??
+        null)
+      : null;
+  const { image, source } = useBrandPicture(wanted);
+  return useMemo(() => ({ image, source }), [image, source]);
 };

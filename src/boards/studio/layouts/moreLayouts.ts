@@ -1,5 +1,5 @@
 import { circle, photo, rect, said, setText } from "./layoutKit";
-import { footer, kicker } from "./layoutParts";
+import { footer, kicker, placed } from "./layoutParts";
 import { type Layout, type LayoutKit, pill } from "./layoutTool";
 import { hiring, magazine, qa, soon, thisThat, ticket } from "./moreLayouts2";
 
@@ -20,51 +20,62 @@ const lines = (text: string) =>
 
 const poster = (k: LayoutKit) => {
   const { c, m, u, W, H } = k;
-  const top = kicker(k, m, m, W - m * 2);
-  const head = setText(k.head, said(k.v, "headline"), {
-    fill: k.c.head ?? c.ink,
-    keep: true,
-    lead: 0.9,
-    maxH: H - m * 2 - top.h - u * 14,
-    size: u * 26,
-    w: W - m * 2,
-    x: m,
-    y: m + top.h + u * 5,
+  const words = placed(k, m, H - m * 2 - u * 9, (y0) => {
+    const top = kicker(k, m, y0, W - m * 2);
+    const headY = y0 + top.h + u * 5;
+    const head = setText(k.head, said(k.v, "headline"), {
+      fill: k.c.head ?? c.ink,
+      keep: true,
+      lead: 0.9,
+      maxH: H - m * 2 - top.h - u * 14,
+      size: u * 26,
+      w: W - m * 2,
+      x: m,
+      y: headY,
+    });
+    return { h: headY + head.h - y0, svg: top.svg + head.svg };
   });
-  return top.svg + head.svg + footer(k);
+  return words.svg + footer(k);
 };
 
 const stat = (k: LayoutKit) => {
   const { c, m, u, W, H } = k;
-  const num = setText(k.head, said(k.v, "kicker"), {
-    fill: k.c.kicker ?? c.accent,
-    lead: 0.9,
-    maxLines: 1,
-    size: u * 34,
-    w: W - m * 2,
-    x: m,
-    y: m + u * 4,
+  const words = placed(k, m, H - m * 2 - u * 8, (y0) => {
+    const num = setText(k.head, said(k.v, "kicker"), {
+      fill: k.c.kicker ?? c.accent,
+      lead: 0.9,
+      maxLines: 1,
+      size: u * 34,
+      w: W - m * 2,
+      x: m,
+      y: y0 + u * 4,
+    });
+    const label = setText(k.head, said(k.v, "headline"), {
+      fill: k.c.head ?? c.ink,
+      keep: true,
+      lead: 1.05,
+      maxH: H * 0.45,
+      size: u * 7,
+      w: W - m * 2,
+      x: m,
+      y: y0 + u * 6 + num.h + u * 4,
+    });
+    const bodyY = y0 + u * 14 + num.h + label.h;
+    const body = setText(k.body, said(k.v, "body"), {
+      fill: k.c.text ?? c.muted,
+      lead: 1.35,
+      maxH: H - m - u * 8 - (m + u * 14 + num.h + label.h),
+      size: u * 3.4,
+      w: W - m * 2,
+      x: m,
+      y: bodyY,
+    });
+    return {
+      h: (body.h ? bodyY + body.h : y0 + u * 10 + num.h + label.h) - y0,
+      svg: num.svg + label.svg + body.svg,
+    };
   });
-  const label = setText(k.head, said(k.v, "headline"), {
-    fill: k.c.head ?? c.ink,
-    keep: true,
-    lead: 1.05,
-    maxH: H * 0.45,
-    size: u * 7,
-    w: W - m * 2,
-    x: m,
-    y: m + u * 6 + num.h + u * 4,
-  });
-  const body = setText(k.body, said(k.v, "body"), {
-    fill: k.c.text ?? c.muted,
-    lead: 1.35,
-    maxH: H - m - u * 8 - (m + u * 14 + num.h + label.h),
-    size: u * 3.4,
-    w: W - m * 2,
-    x: m,
-    y: m + u * 14 + num.h + label.h,
-  });
-  return num.svg + label.svg + body.svg + footer(k);
+  return words.svg + footer(k);
 };
 
 const list = (k: LayoutKit) => {
@@ -131,32 +142,40 @@ const offer = (k: LayoutKit) => {
       x: cx - r * 0.8,
       y: cy - r * 0.42,
     }).svg;
-  const head = setText(k.head, said(k.v, "headline"), {
-    fill: k.c.head ?? c.ink,
-    keep: true,
-    lead: 1.02,
-    maxH: H - m * 2 - r * 2 - u * 22,
-    size: u * 12,
-    w: W - m * 2,
-    x: m,
-    y: m + r * 2 + u * 4,
-  });
-  const body = setText(k.body, said(k.v, "body"), {
-    fill: k.c.text ?? c.muted,
-    lead: 1.35,
-    maxLines: 3,
-    size: u * 3.6,
-    w: W - m * 2,
-    x: m,
-    y: m + r * 2 + u * 8 + head.h,
+  const start = m + r * 2 + u * 4;
+  const words = placed(k, start, H - m - u * 11 - start, (y0) => {
+    const head = setText(k.head, said(k.v, "headline"), {
+      fill: k.c.head ?? c.ink,
+      keep: true,
+      lead: 1.02,
+      maxH: H - m * 2 - r * 2 - u * 22,
+      size: u * 12,
+      w: W - m * 2,
+      x: m,
+      y: y0,
+    });
+    const bodyY = y0 + u * 4 + head.h;
+    const body = setText(k.body, said(k.v, "body"), {
+      fill: k.c.text ?? c.muted,
+      lead: 1.35,
+      maxLines: 3,
+      size: u * 3.6,
+      w: W - m * 2,
+      x: m,
+      y: bodyY,
+    });
+    return {
+      h: (body.h ? bodyY + body.h : y0 + head.h) - y0,
+      svg: head.svg + body.svg,
+    };
   });
   const cta = pill(k, said(k.v, "cta"), m, H - m - u * 8.2, c.ink, c.ground);
-  return badge + head.svg + body.svg + cta.svg;
+  return badge + words.svg + cta.svg;
 };
 
 const logoCard = (k: LayoutKit) => {
   const { c, m, u, W, H } = k;
-  const box = Math.min(W, H) * 0.34;
+  const box = Math.min(W, H) * 0.34 * k.picShare;
   const logo = photo(
     k.image,
     { h: box, w: box * 1.6, x: (W - box * 1.6) / 2, y: H * 0.42 - box },
@@ -181,7 +200,8 @@ const logoCard = (k: LayoutKit) => {
 
 const polaroid = (k: LayoutKit) => {
   const { c, m, u, W, H } = k;
-  const side = Math.min(W - m * 2, H - m * 2 - u * 26);
+  const side =
+    Math.min(W - m * 2, H - m * 2 - u * 26) * Math.min(1, k.picShare);
   const x = (W - side) / 2;
   const y = m + u * 3;
   const pad = u * 3;
@@ -204,7 +224,11 @@ const polaroid = (k: LayoutKit) => {
 
 const roundPhoto = (k: LayoutKit) => {
   const { c, m, u, W, H } = k;
-  const d = k.wide ? H - m * 2 : Math.min(W, H) * 0.52;
+  // Room is kept under it (or beside it on a banner) for the words.
+  const d = Math.min(
+    k.wide ? H - m * 2 : Math.min(W, H) * 0.72,
+    (k.wide ? H - m * 2 : Math.min(W, H) * 0.52) * k.picShare
+  );
   const pic = photo(
     k.image,
     { h: d, w: d, x: k.wide ? m : (W - d) / 2, y: m },

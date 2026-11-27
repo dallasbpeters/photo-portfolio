@@ -36,7 +36,7 @@ import { recipeFor, sizeIndexFor, sizesWith } from "./studioRecipe";
 import { usePaintTiles } from "./TilePaint";
 import { defaultsOf } from "./tools";
 import type { ImageTool, StudioRecipe, StudioValues } from "./types";
-import { useBrandPicture } from "./useBrandPicture";
+import { useBrandLogo, useBrandPicture } from "./useBrandPicture";
 import { useLayoutFrame } from "./useLayoutFrame";
 import { usePhotos } from "./usePhotos";
 import { WriteForBrand } from "./WriteForBrand";
@@ -362,6 +362,7 @@ export function ImageToolView({
     imageUrl ? null : (tool.brandImage?.(values, brand) ?? null)
   );
   const shownImage = image ?? fromBrand.image;
+  const logo = useBrandLogo(tool, values, brand);
   const photos = usePhotos(photoUrlsOf(values));
   // A tool with its own color pickers draws with those, not the brand's set.
   const paletteKey = paletteFor(tool.params, values, palette).join();
@@ -371,6 +372,8 @@ export function ImageToolView({
       height: size.h,
       image: shownImage,
       images: photos,
+      logo: logo.image,
+      logoUrl: logo.source,
       palette: paletteKey.split(","),
       renderTool: (
         id: string,
@@ -384,7 +387,7 @@ export function ImageToolView({
         }),
       width: size.w,
     }),
-    [brand, size, shownImage, paletteKey, palette, photos, tool.id]
+    [brand, size, shownImage, paletteKey, palette, photos, tool.id, logo]
   );
   const onGuide = useAddGuidePage();
   const { addFrame, addToGuide, mainClass } = useLayoutFrame({

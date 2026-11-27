@@ -11,6 +11,7 @@ import type { StudioComposition } from "../composition";
 import { OUTLINE_FONTS } from "../generators/outlineFonts";
 import { svgDoc } from "../rng";
 import type { ImageTool, RenderContext, StudioValues } from "../types";
+import { LOGO_SLOT } from "./layoutControls";
 import { faceOf, type Op, recording } from "./tape";
 
 /**
@@ -158,38 +159,49 @@ const itemOf = (
         { height: op.r * 2, width: op.r * 2, x: op.x - op.r, y: op.y - op.r },
         { fill: op.fill, innerRatio: 0.45, sides: 5, tool: "star" }
       );
-    case "photo": {
-      const box = { height: op.h, width: op.w, x: op.x, y: op.y };
-      const pictureUrl = urlOf(op.slot ?? 0);
-      if (!pictureUrl) {
-        return shape(box, {
-          fill: op.empty,
-          radius: op.radius,
-          tool: op.shape === "circle" ? "ellipse" : "rect",
-        });
-      }
-      const radius = op.shape === "circle" ? op.w / 2 : op.radius;
-      const pic = picture(box, pictureUrl, {
-        ...(op.fit === "contain" ? { fit: "contain" } : {}),
-        ...(radius > 0 ? { radius: Math.round(radius) } : {}),
-      });
-      if (!op.border) {
-        return pic;
-      }
-      // The border as a shape of its own over the picture, to edit apart.
-      const edge = shape(box, {
-        fill: NO_FILL,
-        radius: op.radius,
-        stroke: op.borderColor ?? op.empty,
-        strokeWidth: Math.round(op.border),
-        tool: op.shape === "circle" ? "ellipse" : "rect",
-      });
-      return [pic, edge];
-    }
+    case "photo":
+      return photoItem(op, urlOf);
     default:
       return null;
   }
 };
+
+/** A photo part: the picture, a placeholder box, or nothing for a lost logo. */
+function photoItem(
+  op: Extract<Op, { kind: "photo" }>,
+  urlOf: (slot: number) => string | null
+): Item | Item[] | null {
+  const box = { height: op.h, width: op.w, x: op.x, y: op.y };
+  const pictureUrl = urlOf(op.slot ?? 0);
+  // A logo that has no lasting address is left off, not drawn as a box.
+  if (!pictureUrl && op.slot === LOGO_SLOT) {
+    return null;
+  }
+  if (!pictureUrl) {
+    return shape(box, {
+      fill: op.empty,
+      radius: op.radius,
+      tool: op.shape === "circle" ? "ellipse" : "rect",
+    });
+  }
+  const radius = op.shape === "circle" ? op.w / 2 : op.radius;
+  const pic = picture(box, pictureUrl, {
+    ...(op.fit === "contain" ? { fit: "contain" } : {}),
+    ...(radius > 0 ? { radius: Math.round(radius) } : {}),
+  });
+  if (!op.border) {
+    return pic;
+  }
+  // The border as a shape of its own over the picture, to edit apart.
+  const edge = shape(box, {
+    fill: NO_FILL,
+    radius: op.radius,
+    stroke: op.borderColor ?? op.empty,
+    strokeWidth: Math.round(op.border),
+    tool: op.shape === "circle" ? "ellipse" : "rect",
+  });
+  return [pic, edge];
+}
 
 /** The "photos" setting's addresses, in order. */
 export const photoUrlsOf = (values: StudioValues): string[] =>
@@ -220,8 +232,12 @@ export const layoutFrame = async ({
   const ops = recording(() => tool.render(values, ctx));
   // The main picture is slot 0; the "photos" setting's follow, in order.
   const more = photoUrlsOf(values);
-  const urlOf = (slot: number) =>
-    slot === 0 ? pictureUrl : (more[slot - 1] ?? null);
+  const urlOf = (slot: number) => {
+    if (slot === LOGO_SLOT) {
+      return ctx.logoUrl ?? null;
+    }
+    return slot === 0 ? pictureUrl : (more[slot - 1] ?? null);
+  };
   const whole = { height: ctx.height, width: ctx.width, x: 0, y: 0 };
   // Each layer, in its place in the stack. Ids are given now, so a stack
   // can list the layers it holds.

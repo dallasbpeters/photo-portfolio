@@ -1,5 +1,6 @@
 import { said, setText } from "./layoutKit";
 import type { LayoutKit } from "./layoutTool";
+import { quietly } from "./tape";
 
 /** Parts several layouts set the same way: the foot line, the small line, a text stack. */
 
@@ -11,7 +12,7 @@ export const footer = (
 ) => {
   const size = k.u * 2.8;
   const y = k.H - k.m - size;
-  const handle = setText(k.body, said(k.v, "handle"), {
+  const handle = setText(k.small, said(k.v, "handle"), {
     align,
     // The Body text color, when one is picked, takes the foot line too.
     fill: k.c.text ?? ink,
@@ -51,7 +52,7 @@ export const kicker = (
   w: number,
   fill = k.c.accent
 ) =>
-  setText(k.body, said(k.v, "kicker"), {
+  setText(k.small, said(k.v, "kicker"), {
     fill: k.c.kicker ?? fill,
     maxLines: 2,
     size: k.u * 3,
@@ -62,8 +63,8 @@ export const kicker = (
     y,
   });
 
-/** Text stacked from the top of a box: kicker, headline, body. */
-export const stack = (
+/** Text stacked down from `y`: kicker, headline, body. */
+const stackAt = (
   k: LayoutKit,
   box: { h: number; w: number; x: number; y: number },
   headSize: number
@@ -81,14 +82,48 @@ export const stack = (
     x: box.x,
     y: headY,
   });
+  const bodyY = headY + head.h + (head.h ? u * 3 : 0);
   const body = setText(k.body, said(k.v, "body"), {
     fill: k.c.text ?? c.muted,
     lead: 1.35,
-    maxH: box.y + box.h - (headY + head.h + u * 3),
+    maxH: box.y + box.h - bodyY,
     size: u * 3.4,
     w: box.w,
     x: box.x,
-    y: headY + head.h + u * 3,
+    y: bodyY,
   });
-  return top.svg + head.svg + body.svg;
+  return {
+    h: bodyY + body.h - box.y,
+    svg: top.svg + head.svg + body.svg,
+  };
+};
+
+/**
+ * Text stacked in a box: kicker, headline, body. At the top of the box, or
+ * in its middle or at its foot when the Layout section says so.
+ */
+export const stack = (
+  k: LayoutKit,
+  box: { h: number; w: number; x: number; y: number },
+  headSize: number
+) => placed(k, box.y, box.h, (y) => stackAt(k, { ...box, y }, headSize)).svg;
+
+/**
+ * A block drawn down from the top of an area, moved to the middle or the
+ * foot of the area by the Layout section's "Text position". It is measured
+ * first without being recorded, then drawn where it goes.
+ */
+export const placed = (
+  k: LayoutKit,
+  y: number,
+  h: number,
+  draw: (y: number) => { h: number; svg: string }
+): { h: number; svg: string } => {
+  const where = String(k.v.textPos ?? "");
+  if (where !== "middle" && where !== "bottom") {
+    return draw(y);
+  }
+  const size = quietly(() => draw(y)).h;
+  const room = Math.max(0, h - size);
+  return draw(y + (where === "middle" ? room / 2 : room));
 };

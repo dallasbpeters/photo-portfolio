@@ -36,7 +36,7 @@ export const thisThat = (k: LayoutKit) => {
       x: x + m,
       y: H / 2 - u * 6,
     }).svg;
-  const ask = setText(k.body, said(k.v, "kicker"), {
+  const ask = setText(k.small, said(k.v, "kicker"), {
     align: "center",
     fill: k.c.kicker ?? c.muted,
     maxLines: 1,
@@ -103,7 +103,7 @@ export const qa = (k: LayoutKit) => {
 
 export const soon = (k: LayoutKit) => {
   const { c, m, u, W, H } = k;
-  const top = setText(k.body, said(k.v, "kicker"), {
+  const top = setText(k.small, said(k.v, "kicker"), {
     align: "center",
     fill: k.c.kicker ?? c.accent,
     maxLines: 1,
@@ -206,7 +206,8 @@ export const magazine = (k: LayoutKit) => {
     fill: k.c.head ?? "#ffffff",
     keep: true,
     lead: 1,
-    maxH: H * 0.34,
+    // Clear of the foot, with room for the line under it.
+    maxH: Math.min(H * 0.34, H - m - lineY - u * 8),
     size: u * 8,
     w: W * 0.7,
     x: m,

@@ -1,5 +1,5 @@
 import { photo, rect, said, setText, star } from "./layoutKit";
-import { footer, kicker, stack } from "./layoutParts";
+import { footer, kicker, placed, stack } from "./layoutParts";
 import { type Layout, type LayoutKit, layoutsTool, pill } from "./layoutTool";
 import { MORE_LAYOUTS } from "./moreLayouts";
 import { PHOTO_GRID } from "./photoGrid";
@@ -48,31 +48,39 @@ const quote: (k: LayoutKit) => string = (k) => {
 const announce: (k: LayoutKit) => string = (k) => {
   const { c, m, u, W, H } = k;
   const w = k.wide ? W * 0.62 : W - m * 2;
-  const top = kicker(k, m, m, w);
-  const headY = m + (top.h ? top.h + u * 4 : 0);
-  const head = setText(k.head, said(k.v, "headline"), {
-    fill: k.c.head ?? c.ink,
-    keep: true,
-    lead: 1.02,
-    // Clear of the button along the foot.
-    maxH: H - m - u * 11.2 - headY,
-    size: u * 14,
-    w,
-    x: m,
-    y: headY,
-  });
-  const body = setText(k.body, said(k.v, "body"), {
-    fill: k.c.text ?? c.muted,
-    lead: 1.35,
-    maxH: H - m - u * 11.2 - (headY + head.h + u * 4),
-    maxLines: k.wide ? 2 : 4,
-    size: u * 3.8,
-    w: Math.min(w, u * 80),
-    x: m,
-    y: headY + head.h + u * 4,
+  // Clear of the button along the foot.
+  const foot = H - m - u * 11.2;
+  const words = placed(k, m, foot - m, (y0) => {
+    const top = kicker(k, m, y0, w);
+    const headY = y0 + (top.h ? top.h + u * 4 : 0);
+    const head = setText(k.head, said(k.v, "headline"), {
+      fill: k.c.head ?? c.ink,
+      keep: true,
+      lead: 1.02,
+      maxH: foot - headY,
+      size: u * 14,
+      w,
+      x: m,
+      y: headY,
+    });
+    const bodyY = headY + head.h + u * 4;
+    const body = setText(k.body, said(k.v, "body"), {
+      fill: k.c.text ?? c.muted,
+      lead: 1.35,
+      maxH: foot - bodyY,
+      maxLines: k.wide ? 2 : 4,
+      size: u * 3.8,
+      w: Math.min(w, u * 80),
+      x: m,
+      y: bodyY,
+    });
+    return {
+      h: (body.h ? bodyY + body.h : headY + head.h) - y0,
+      svg: top.svg + head.svg + body.svg,
+    };
   });
   const cta = pill(k, said(k.v, "cta"), m, H - m - u * 8.2, c.accent, c.ground);
-  const handle = setText(k.body, said(k.v, "handle"), {
+  const handle = setText(k.small, said(k.v, "handle"), {
     align: "right",
     fill: c.muted,
     maxLines: 1,
@@ -81,18 +89,20 @@ const announce: (k: LayoutKit) => string = (k) => {
     x: m + cta.w + u * 4,
     y: H - m - u * 5.6,
   });
-  return top.svg + head.svg + body.svg + cta.svg + handle.svg;
+  return words.svg + cta.svg + handle.svg;
 };
 
 const photoTop: (k: LayoutKit) => string = (k) => {
   const { c, m, W, H, u } = k;
   const empty = c.muted;
   if (k.wide) {
-    const pic = photo(k.image, { h: H, w: W * 0.5, x: 0, y: 0 }, empty);
-    const box = { h: H - m * 2, w: W * 0.5 - m * 2, x: W * 0.5 + m, y: m };
+    // The Layout section's photo size moves the split.
+    const pw = W * Math.min(0.8, 0.5 * k.picShare);
+    const pic = photo(k.image, { h: H, w: pw, x: 0, y: 0 }, empty);
+    const box = { h: H - m * 2, w: W - pw - m * 2, x: pw + m, y: m };
     return pic + stack(k, box, u * 11);
   }
-  const ph = H * (H > W * 1.4 ? 0.58 : 0.55);
+  const ph = H * Math.min(0.85, (H > W * 1.4 ? 0.58 : 0.55) * k.picShare);
   const pic = photo(k.image, { h: ph, w: W, x: 0, y: 0 }, empty);
   const box = {
     h: H - ph - m * 2 - u * 5,
@@ -157,8 +167,9 @@ const split: (k: LayoutKit) => string = (k) => {
   if (H > W) {
     return photoTop(k);
   }
-  const pic = photo(k.image, { h: H, w: W / 2, x: W / 2, y: 0 }, c.accent);
-  const box = { h: H - m * 2 - u * 6, w: W / 2 - m * 2, x: m, y: m };
+  const pw = W * Math.min(0.8, 0.5 * k.picShare);
+  const pic = photo(k.image, { h: H, w: pw, x: W - pw, y: 0 }, c.accent);
+  const box = { h: H - m * 2 - u * 6, w: W - pw - m * 2, x: m, y: m };
   return pic + stack(k, box, u * 9) + footer(k);
 };
 
@@ -234,7 +245,7 @@ const testimonial: (k: LayoutKit) => string = (k) => {
     x: m + face + u * 4,
     y: footY + u * 1.6,
   });
-  const handle = setText(k.body, said(k.v, "handle"), {
+  const handle = setText(k.small, said(k.v, "handle"), {
     fill: c.muted,
     maxLines: 1,
     size: u * 2.8,
@@ -247,7 +258,7 @@ const testimonial: (k: LayoutKit) => string = (k) => {
 
 const carousel: (k: LayoutKit) => string = (k) => {
   const { c, m, u, W, H } = k;
-  const index = setText(k.body, said(k.v, "kicker"), {
+  const index = setText(k.small, said(k.v, "kicker"), {
     align: "right",
     fill: k.c.kicker ?? c.muted,
     maxLines: 1,
