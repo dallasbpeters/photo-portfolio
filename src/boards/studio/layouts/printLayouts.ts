@@ -145,10 +145,32 @@ const placeShare = (place: unknown): number => {
   return place === "bottom" ? 1 : 0;
 };
 
+/** A picked hex color under `key`, else the fallback. */
+const pickedInk = (v: LayoutKit["v"], key: string, fallback: string) => {
+  const value = v[key];
+  return typeof value === "string" && HEX6.test(value) ? value : fallback;
+};
+
+/**
+ * The front's colors. A card color of its own wins over the page ground
+ * (null when none is picked, so the page shows through as before); the lines
+ * each take their own color when one is picked, else the brand's role.
+ */
+const cardFrontInks = (k: LayoutKit) => {
+  const { c, v } = k;
+  return {
+    ground: pickedInk(v, "cardColor", "") || null,
+    name: pickedInk(v, "cardNameColor", c.head ?? c.ink),
+    text: pickedInk(v, "cardTextColor", c.text ?? c.muted),
+    title: pickedInk(v, "cardTitleColor", c.kicker ?? c.accent),
+  };
+};
+
 /** The front: name, title, contact lines, and the logo where it was put. */
 export const cardFront = (k: LayoutKit, words = printWords(k)): string => {
   const { c, m, u, W, H, v } = k;
   const align = alignOf(v);
+  const ink = cardFrontInks(k);
   const place = String(v.logoPlace || "top-right");
   const wanted = place === "none" ? 0 : (H * percent(v, "logoSize", 26)) / 100;
   const contactSize = u * 3.4;
@@ -201,7 +223,7 @@ export const cardFront = (k: LayoutKit, words = printWords(k)): string => {
   const nameY = firstY + room * placeShare(v.cardNamePlace);
   const name: SetText = setText(k.head, words.name, {
     align: textAlign,
-    fill: c.head ?? c.ink,
+    fill: ink.name,
     keep: true,
     lead: 1.02,
     maxH: Math.max(u * 4, contactY - firstY - titleH - u * 6),
@@ -212,7 +234,7 @@ export const cardFront = (k: LayoutKit, words = printWords(k)): string => {
   });
   const title = setText(k.body, words.title, {
     align: textAlign,
-    fill: c.kicker ?? c.accent,
+    fill: ink.title,
     maxLines: 1,
     size: titleSize,
     track: 0.12,
@@ -223,7 +245,7 @@ export const cardFront = (k: LayoutKit, words = printWords(k)): string => {
   });
   const lines = setText(k.body, contact, {
     align: textAlign,
-    fill: c.text ?? c.muted,
+    fill: ink.text,
     lead: 1.4,
     maxH: H - m - (nameY + name.h + title.h + u * 4),
     size: contactSize,
@@ -232,7 +254,8 @@ export const cardFront = (k: LayoutKit, words = printWords(k)): string => {
     y: contactY,
   });
   const logo = L ? photo(k.image, logoBox, c.muted, "rect", 0, "contain") : "";
-  return cardBar(k) + logo + name.svg + title.svg + lines.svg;
+  const ground = ink.ground ? rect(0, 0, W, H, ink.ground) : "";
+  return ground + cardBar(k) + logo + name.svg + title.svg + lines.svg;
 };
 
 /** The color the back is printed in: ink, ground, or the accent. */

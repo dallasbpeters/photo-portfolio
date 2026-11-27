@@ -299,35 +299,53 @@
   display: block;
   width: 100%;
   height: auto;
-  max-height: 32rem;
+  max-height: 34rem;
   overflow: visible;
 }
 
-.guide-construct__zone {
-  fill: color-mix(in oklch, var(--guide-accent) 10%, transparent);
+.guide-construct__band {
+  fill: color-mix(in oklch, var(--guide-accent) 18%, transparent);
 }
 
 .guide-construct__grid line {
-  stroke: color-mix(in oklch, currentcolor 18%, transparent);
+  stroke: color-mix(in oklch, currentcolor 10%, transparent);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.guide-construct__zone {
+  fill: none;
+  stroke: color-mix(in oklch, currentcolor 30%, transparent);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
 
 .guide-construct__mark {
   fill: none;
+  stroke: color-mix(in oklch, currentcolor 45%, transparent);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.guide-construct__dim {
   stroke: color-mix(in oklch, currentcolor 55%, transparent);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
 
-.guide-construct__rule {
-  fill: var(--guide-accent);
+.guide-construct__dim--acc {
+  stroke: var(--guide-accent);
 }
 
 .guide-construct__label {
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.06em;
-  fill: currentcolor;
+  letter-spacing: 0.04em;
+  fill: color-mix(in oklch, currentcolor 75%, transparent);
+}
+
+.guide-construct__label--acc {
+  fill: var(--guide-accent);
 }
 
 .guide-construct__caption {

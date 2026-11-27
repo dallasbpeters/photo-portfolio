@@ -5,26 +5,26 @@ import { useLogoTone } from "./logoTone";
 
 /**
  * The logo's construction, drawn the way brand books draw it: the mark on a
- * grid of x-units (x is an eighth of its height), the clear space round it
- * as a tinted zone, and rules along the edges giving each length in x — the
- * mark's height and width, the clear space on each side, and the whole.
+ * faint grid of x-units (x is an eighth of its height), the clear space round
+ * it as a tinted band, and thin ticked measure lines giving each length in x
+ * — the mark's own height and width in ink, the clear space in the accent.
  *
- * Every number comes from the artwork and the kit: the mark's own
- * proportions, measured from the file, and the clear space the kit sets
- * (a share of the mark's width), so the drawing is the rule, not a picture
- * of one.
+ * Every number comes from the artwork and the kit: the mark's proportions,
+ * measured from the file, and the clear space the kit sets (a share of the
+ * mark's width), so the drawing is the rule, not a picture of one.
  */
 
 /** The mark's height in x. */
 const HEIGHT_X = 8;
-/** Room round the drawing for the rules and their labels, in x. */
-const RULE_GAP = 1.4;
-const RULE = 0.28;
+/** Distance from the artwork edge to its measure line, in x. */
+const GAP = 1.3;
+/** Half-length of a measure line's end serif, in x. */
+const TICK = 0.42;
 
 /** A length in x, as a label: whole where it is, else to the half. */
 const inX = (n: number) => {
   const half = Math.round(n * 2) / 2;
-  return `${Number.isInteger(half) ? half : half.toFixed(1)}X`;
+  return `${Number.isInteger(half) ? half : half.toFixed(1)}x`;
 };
 
 /** The file's proportions, once it has loaded. */
@@ -41,66 +41,93 @@ const useAspect = (url: string): number | null => {
   return aspect;
 };
 
-/** A rule along one edge, with its length in x at the middle. */
-function Rule({
+/** A measure line with end serifs and its length in x set just outside it. */
+function Dimension({
+  accent,
   along,
   at,
   from,
   length,
-  side,
+  place,
   type,
 }: {
+  accent?: boolean;
   along: "x" | "y";
   at: number;
   from: number;
   length: number;
-  side: "after" | "before";
+  /** Which side of the line the label sits on. */
+  place: "above" | "below" | "left" | "right";
   /** The label's size, in the drawing's units. */
   type: number;
 }) {
-  const label = inX(length);
+  const line = accent
+    ? "guide-construct__dim guide-construct__dim--acc"
+    : "guide-construct__dim";
+  const label = accent
+    ? "guide-construct__label guide-construct__label--acc"
+    : "guide-construct__label";
+  const text = inX(length);
   if (along === "x") {
-    const textY = side === "before" ? at - type * 0.5 : at + RULE + type * 1.2;
+    const textY =
+      place === "below" ? at + TICK + type * 1.15 : at - TICK - type * 0.55;
     return (
       <g>
-        <rect
-          className="guide-construct__rule"
-          height={RULE}
-          width={length}
-          x={from}
-          y={at}
+        <line className={line} x1={from} x2={from + length} y1={at} y2={at} />
+        <line
+          className={line}
+          x1={from}
+          x2={from}
+          y1={at - TICK}
+          y2={at + TICK}
+        />
+        <line
+          className={line}
+          x1={from + length}
+          x2={from + length}
+          y1={at - TICK}
+          y2={at + TICK}
         />
         <text
-          className="guide-construct__label"
+          className={label}
           fontSize={type}
           textAnchor="middle"
           x={from + length / 2}
           y={textY}
         >
-          {label}
+          {text}
         </text>
       </g>
     );
   }
-  const textX = side === "before" ? at - type * 0.5 : at + RULE + type * 0.5;
+  const textX =
+    place === "left" ? at - TICK - type * 0.4 : at + TICK + type * 0.4;
   return (
     <g>
-      <rect
-        className="guide-construct__rule"
-        height={length}
-        width={RULE}
-        x={at}
-        y={from}
+      <line className={line} x1={at} x2={at} y1={from} y2={from + length} />
+      <line
+        className={line}
+        x1={at - TICK}
+        x2={at + TICK}
+        y1={from}
+        y2={from}
+      />
+      <line
+        className={line}
+        x1={at - TICK}
+        x2={at + TICK}
+        y1={from + length}
+        y2={from + length}
       />
       <text
-        className="guide-construct__label"
+        className={label}
         dominantBaseline="middle"
         fontSize={type}
-        textAnchor={side === "before" ? "end" : "start"}
+        textAnchor={place === "left" ? "end" : "start"}
         x={textX}
         y={from + length / 2}
       >
-        {label}
+        {text}
       </text>
     </g>
   );
@@ -127,17 +154,17 @@ export function LogoConstruction({
   const clear = Math.max(0, logo.clearSpace) * w;
   const zone = { h: h + clear * 2, w: w + clear * 2 };
   // Labels read at the same size however big the drawing is.
-  const type = Math.max(1.1, zone.w / 42);
-  const pad = RULE_GAP + type * 3.2;
+  const type = Math.max(1, zone.w / 52);
+  const pad = GAP + TICK + type * 2.4;
   const ox = pad;
   const oy = pad;
   const mark = { x: ox + clear, y: oy + clear };
   const width = zone.w + pad * 2;
   const height = zone.h + pad * 2;
-  // Grid lines every x across the zone, lined up on the mark's corner.
+  // Faint grid lines every x across the zone, lined up on the mark's corner.
   const startX = mark.x - Math.floor(clear);
   const startY = mark.y - Math.floor(clear);
-  const lines = [
+  const grid = [
     ...Array.from({ length: Math.floor(zone.w) + 2 }, (_, i) => startX + i)
       .filter((x) => x >= ox && x <= ox + zone.w)
       .map((x) => (
@@ -149,10 +176,10 @@ export function LogoConstruction({
         <line key={`r${y}`} x1={ox} x2={ox + zone.w} y1={y} y2={y} />
       )),
   ];
-  const top = oy - RULE_GAP;
-  const bottom = oy + zone.h + RULE_GAP - RULE;
-  const left = ox - RULE_GAP;
-  const right = ox + zone.w + RULE_GAP - RULE;
+  const cx = mark.x + w / 2;
+  const cy = mark.y + h / 2;
+  // The tinted band is the zone with the mark punched out (even-odd fill).
+  const band = `M${ox},${oy} h${zone.w} v${zone.h} h${-zone.w} Z M${mark.x},${mark.y} h${w} v${h} h${-w} Z`;
   return (
     <figure
       className="guide-construct"
@@ -164,6 +191,8 @@ export function LogoConstruction({
         role="img"
         viewBox={`0 0 ${width} ${height}`}
       >
+        <path className="guide-construct__band" d={band} fillRule="evenodd" />
+        <g className="guide-construct__grid">{grid}</g>
         <rect
           className="guide-construct__zone"
           height={zone.h}
@@ -171,7 +200,6 @@ export function LogoConstruction({
           x={ox}
           y={oy}
         />
-        <g className="guide-construct__grid">{lines}</g>
         <rect
           className="guide-construct__mark"
           height={h}
@@ -187,62 +215,48 @@ export function LogoConstruction({
           x={mark.x}
           y={mark.y}
         />
+        <Dimension
+          along="x"
+          at={mark.y + h + GAP}
+          from={mark.x}
+          length={w}
+          place="below"
+          type={type}
+        />
+        <Dimension
+          along="y"
+          at={mark.x - GAP}
+          from={mark.y}
+          length={h}
+          place="left"
+          type={type}
+        />
         {clear > 0 ? (
           <>
-            <Rule
-              along="x"
-              at={top}
-              from={ox}
-              length={clear}
-              side="before"
-              type={type}
-            />
-            <Rule
-              along="x"
-              at={top}
-              from={mark.x + w}
-              length={clear}
-              side="before"
-              type={type}
-            />
-            <Rule
+            <Dimension
+              accent
               along="y"
-              at={right}
+              at={cx}
               from={oy}
               length={clear}
-              side="after"
+              place="right"
+              type={type}
+            />
+            <Dimension
+              accent
+              along="x"
+              at={cy}
+              from={mark.x + w}
+              length={clear}
+              place="above"
               type={type}
             />
           </>
         ) : null}
-        <Rule
-          along="x"
-          at={top}
-          from={mark.x}
-          length={w}
-          side="before"
-          type={type}
-        />
-        <Rule
-          along="y"
-          at={left}
-          from={mark.y}
-          length={h}
-          side="before"
-          type={type}
-        />
-        <Rule
-          along="x"
-          at={bottom}
-          from={ox}
-          length={zone.w}
-          side="after"
-          type={type}
-        />
       </svg>
       <figcaption className="guide-construct__caption">
         {clear > 0
-          ? `Keep ${inX(clear)} clear on every side: ${Math.round(logo.clearSpace * 100)}% of the mark's width. x is an eighth of the mark's height.`
+          ? `Give the mark ${inX(clear)} of clear space on every side — ${Math.round(logo.clearSpace * 100)}% of its width. One x is an eighth of the mark's height.`
           : "No clear space set for this mark yet. Set it in the kit, under Logos."}
       </figcaption>
     </figure>
