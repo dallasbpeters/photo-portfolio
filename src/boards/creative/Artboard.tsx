@@ -74,6 +74,8 @@ export interface ArtboardProps {
   onSelectMany: (ids: string[]) => void;
   onTextChange: (id: string, body: string) => void;
   selectedIds: string[];
+  /** Opens an SVG layer in the SVG editor; undefined for any other layer. */
+  svgEditorFor?: (item: BoardItem) => (() => void) | undefined;
   textRef: (id: string, el: HTMLElement | null) => void;
 }
 
@@ -92,6 +94,7 @@ export function Artboard({
   onDropFiles,
   onEditText,
   onOpenComponent,
+  svgEditorFor,
   onCommitMany,
   onCopyMoved,
   onSelect,
@@ -435,6 +438,9 @@ export function Artboard({
                       onEditText(item.id);
                     } else if (item.kind === "component") {
                       onOpenComponent?.(item);
+                    } else {
+                      // An SVG opens in the SVG editor, over itself.
+                      svgEditorFor?.(item)?.();
                     }
                   }}
                   onPointerDown={(e) => begin(e, item, null)}
@@ -473,6 +479,8 @@ export function Artboard({
                     onEditText(selected.id);
                   } else if (selected.kind === "component") {
                     onOpenComponent?.(selected);
+                  } else {
+                    svgEditorFor?.(selected)?.();
                   }
                 }}
                 rotation={angleOf(selected)}

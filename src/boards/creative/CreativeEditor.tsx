@@ -210,6 +210,7 @@ export function CreativeEditor({
         config: withVisitorText(item, !isVisitorText(item)),
       }),
     selectedIds: selection.ids,
+    svgEditorFor,
   });
   const comps = useComponents({
     frame,
@@ -504,6 +505,7 @@ export function CreativeEditor({
           onSelectMany={selection.setIds}
           onTextChange={(id, body) => patch(id, { body })}
           selectedIds={selection.ids}
+          svgEditorFor={svgEditorFor}
           textRef={(id, el) => {
             if (el) {
               textEls.current.set(id, el);

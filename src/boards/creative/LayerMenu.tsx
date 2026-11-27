@@ -1,6 +1,6 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import LayoutTwoRowIcon from "@hugeicons-pro/core-stroke-standard/LayoutTwoRowIcon";
-import { PencilLine, Sparkle } from "lucide-react";
+import { PencilLine, Sparkle, Spline } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { isVisitorText } from "../../../config/visitorText";
@@ -33,6 +33,7 @@ interface Open {
 
 function Menu({
   at,
+  editSvg,
   layers,
   onClose,
   onShader,
@@ -41,6 +42,8 @@ function Menu({
   onVisitorText,
 }: {
   at: { x: number; y: number };
+  /** Opens the one layer, when it is an SVG, in the SVG editor. */
+  editSvg?: () => void;
   layers: BoardItem[];
   onClose: () => void;
   onShader: () => void;
@@ -108,6 +111,12 @@ function Menu({
             </span>
           </button>
         ) : null}
+        {editSvg ? (
+          <button className="panel-row" onClick={run(editSvg)} type="button">
+            <Spline aria-hidden size={14} />
+            <span>Edit SVG</span>
+          </button>
+        ) : null}
         <button className="panel-row" onClick={run(onShader)} type="button">
           <Sparkle aria-hidden size={14} />
           <span>Run through a shader (⇧H)</span>
@@ -126,6 +135,7 @@ export const useLayerMenu = ({
   onUnstack,
   onVisitorText,
   selectedIds,
+  svgEditorFor,
 }: {
   layers: BoardItem[];
   onSelect: (ids: string[]) => void;
@@ -136,6 +146,8 @@ export const useLayerMenu = ({
   /** Opens a text layer's words to visitors with the edit password, or closes them. */
   onVisitorText: (item: BoardItem) => void;
   selectedIds: readonly string[];
+  /** Opens an SVG layer in the SVG editor; undefined for any other layer. */
+  svgEditorFor?: (item: BoardItem) => (() => void) | undefined;
 }) => {
   const [open, setOpen] = useState<Open | null>(null);
 
@@ -177,10 +189,17 @@ export const useLayerMenu = ({
     return () => document.removeEventListener("contextmenu", listen);
   }, []);
 
+  const picked = open ? layers.filter((l) => open.ids.includes(l.id)) : [];
+  const [onlyPicked] = picked;
   const menu = open ? (
     <Menu
       at={open.at}
-      layers={layers.filter((l) => open.ids.includes(l.id))}
+      editSvg={
+        picked.length === 1 && onlyPicked
+          ? svgEditorFor?.(onlyPicked)
+          : undefined
+      }
+      layers={picked}
       onClose={() => setOpen(null)}
       onShader={onShader}
       onStack={() => onStack(open.ids)}
