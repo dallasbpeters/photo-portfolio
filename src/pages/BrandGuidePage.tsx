@@ -227,6 +227,7 @@ export function BrandGuidePage() {
           {hasGuidelines(doc.guidelines) ? (
             <GuideBrandAnalysis
               accent={doc.palette[0]?.value ?? "var(--guide-ink)"}
+              brand={kit.name}
               guidelines={doc.guidelines}
               photos={doc.onBrand}
             />

@@ -32,12 +32,13 @@ it("renders each part of the analysis as a block", () => {
   );
   const text = host.textContent ?? "";
   for (const part of [
-    "Who it's for",
+    "Who we serve",
     "The quiet craft layer.",
-    "The story",
+    "Where we come from",
     "Restraint",
     "Loud",
     "Quiet",
+    "Clearly",
     "Say less",
     "Ship considered work.",
     "Supercharge everything!",
