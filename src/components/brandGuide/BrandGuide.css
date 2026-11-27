@@ -283,7 +283,7 @@
 }
 
 .guide-logo__clear {
-  --clear: 0.25in;
+  --clear: 0;
   padding: min(calc(var(--mark) * var(--clear, 0)), 30cqw);
 
   & img {
@@ -367,6 +367,7 @@
 
 .guide-images {
   columns: 2;
+  gap: 0;
 
   & img {
     display: block;
