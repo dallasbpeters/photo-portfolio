@@ -73,3 +73,4 @@ db/0*.sql
 /skills/
 .impeccable/review/desktop.png
 .impeccable/review/mobile.png
+release-cyan/

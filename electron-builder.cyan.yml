@@ -1,0 +1,25 @@
+appId: com.cyansphotos.photos
+productName: CyansPhotos
+directories:
+  output: release-cyan
+  buildResources: electron
+files:
+  - electron/main.mjs
+  - electron/googleAuth.mjs
+  - electron/liveBrowser.mjs
+  - electron/preload.cjs
+  - scripts/affinity-bridge.mjs
+  - package.json
+  - "!node_modules/**/*"
+icon: electron/icon.png
+mac:
+  category: public.app-category.photography
+  identity: "RoleModel Software, Inc. (4UDYMLGB25)"
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: electron/entitlements.mac.plist
+  entitlementsInherit: electron/entitlements.mac.inherit.plist
+  notarize: false
+  target:
+    - target: dmg
+npmRebuild: false

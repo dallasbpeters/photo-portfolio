@@ -14,7 +14,15 @@ files:
 icon: electron/icon.png
 mac:
   category: public.app-category.photography
+  # Developer ID, for distribution outside the App Store. Only this cert in
+  # the keychain can sign for distribution; the app ships signed as RoleModel.
+  identity: "RoleModel Software, Inc. (4UDYMLGB25)"
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: electron/entitlements.mac.plist
+  entitlementsInherit: electron/entitlements.mac.inherit.plist
+  # Signing only; notarizing is a separate step that uploads to Apple.
+  notarize: false
   target:
-    - target: dir
-  identity: null
+    - target: dmg
 npmRebuild: false
