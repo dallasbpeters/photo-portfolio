@@ -3,6 +3,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { sizeFromTitle } from "../../../config/adLayout";
 import { stackHolding } from "../../../config/stackLayout";
 import type { BoardItem } from "../../types";
 import { sizedByHand } from "../stack/stackCommands";
@@ -521,5 +522,66 @@ export function Artboard({
       </div>
       <ZoomBar onPick={setPickLevel} pick={pickLevel} view={view} />
     </div>
+  );
+}
+
+/**
+ * The size readout in the editor title. In a component's own screen it is the
+ * artboard's editable width and height; on a normal frame it is the frame's
+ * fixed size, as before.
+ *
+ * The artboard is the working surface the component is drawn on. Resizing it
+ * gives more room round the component. It does not change the saved component —
+ * the component's size follows its layers.
+ */
+export function ArtboardSize({
+  componentScreen,
+  frame,
+  items,
+  onChange,
+}: {
+  componentScreen: string | undefined;
+  frame: BoardItem;
+  items: BoardItem[];
+  onChange: (next: BoardItem[]) => void;
+}) {
+  if (!componentScreen) {
+    const size = sizeFromTitle(frame.body);
+    return size ? (
+      <span>
+        {size.w}×{size.h}px
+      </span>
+    ) : null;
+  }
+  const resize = (next: { height?: number; width?: number }) =>
+    onChange(
+      items.map((item) => (item.id === frame.id ? { ...item, ...next } : item))
+    );
+  const clamp = (value: string) => Math.max(50, Math.round(Number(value) || 0));
+  return (
+    <span className="creative__artboard-size">
+      <label className="creative__artboard-field">
+        W
+        <input
+          aria-label="Artboard width"
+          className="creative__artboard-input"
+          min={50}
+          onChange={(e) => resize({ width: clamp(e.target.value) })}
+          type="number"
+          value={Math.round(frame.width)}
+        />
+      </label>
+      <label className="creative__artboard-field">
+        H
+        <input
+          aria-label="Artboard height"
+          className="creative__artboard-input"
+          min={50}
+          onChange={(e) => resize({ height: clamp(e.target.value) })}
+          type="number"
+          value={Math.round(frame.height)}
+        />
+      </label>
+    </span>
   );
 }

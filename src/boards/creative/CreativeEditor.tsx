@@ -25,7 +25,7 @@ import { StackPanelFor } from "../stack/StackPanel";
 import type { StudioComposition } from "../studio/composition";
 import { openSvgEditor } from "../svgEditor/svgEditorEvents";
 import { imageOf } from "../tools/itemContext";
-import { Artboard } from "./Artboard";
+import { Artboard, ArtboardSize } from "./Artboard";
 import { BrandPanel } from "./BrandPanel";
 import { ContextBar } from "./ContextBar";
 import { ComponentsSection } from "./components/ComponentsSection";
@@ -114,6 +114,12 @@ const backgroundOf = (
     ? bottom
     : null;
 };
+
+/** The background's fill colour, or transparent when there is none. */
+const backgroundFillOf = (background: BoardItem | null): string =>
+  background && isDrawingConfig(background.config)
+    ? (background.config.fill ?? "#00000000")
+    : "#00000000";
 
 /** Opens the SVG editor on a layer that shows an SVG; none for any other. */
 const svgEditorFor = (layer: BoardItem): (() => void) | undefined => {
@@ -260,7 +266,6 @@ export function CreativeEditor({
     return null;
   }
 
-  const size = sizeFromTitle(frame.body);
   const name = frame.body?.trim() || "Untitled frame";
   const setBackground = (fill: string) => {
     if (background && isDrawingConfig(background.config)) {
@@ -308,11 +313,12 @@ export function CreativeEditor({
       <header className="creative__header">
         <div className="creative__title">
           <strong>{name}</strong>
-          {size ? (
-            <span>
-              {size.w}×{size.h}px
-            </span>
-          ) : null}
+          <ArtboardSize
+            componentScreen={componentScreen}
+            frame={frame}
+            items={items}
+            onChange={onChange}
+          />
         </div>
         <div className="creative__actions">
           <PageBuilderButton
@@ -429,11 +435,7 @@ export function CreativeEditor({
             bindPalette
             label="Background"
             onChange={setBackground}
-            value={
-              background && isDrawingConfig(background.config)
-                ? (background.config.fill ?? "#00000000")
-                : "#00000000"
-            }
+            value={backgroundFillOf(background)}
           />
           <span>Background</span>
         </div>
@@ -551,7 +553,7 @@ export function CreativeEditor({
           selected: selection.ids,
           // Every frame has a size for the Studio: its ad size, or its own
           // shape at its export width, so a picture can match it exactly.
-          size: size ?? frameSizeOf(frame),
+          size: sizeFromTitle(frame.body) ?? frameSizeOf(frame),
           studio,
           swap: (oldId, next) => {
             // The latest board: the new picture uploads first, and the

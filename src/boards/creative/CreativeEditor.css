@@ -43,6 +43,33 @@
   }
 }
 
+.creative__artboard-size {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+}
+
+.creative__artboard-field {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 1);
+  align-items: center;
+  font-size: var(--text-sm-ui, 0.8125rem);
+  color: color-mix(in oklch, var(--color-board-ink) 55%, transparent);
+}
+
+.creative__artboard-input {
+  width: 3.5rem;
+  padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 1);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-board-ink);
+  text-align: right;
+  background: transparent;
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 20%, transparent);
+  border-radius: var(--radius-control);
+}
+
 .creative__actions {
   display: flex;
   gap: calc(var(--spacing) * 2);
