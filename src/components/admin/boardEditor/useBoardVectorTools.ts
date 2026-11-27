@@ -12,8 +12,11 @@ import { useBoardImageEditor } from "../../../boards/hooks/useBoardImageEditor";
 import { editorLabel } from "../../../boards/hooks/useVectorEditorName";
 import type { AffinityWriteback } from "../../../boards/io/affinity";
 import { bridgeAppName, isSvgUrl } from "../../../boards/io/affinity";
+import { withFrameRenders } from "../../../boards/io/frameRender";
+import { currentFrameRender } from "../../../boards/io/frameRenderKey";
 import { measureRaster } from "../../../boards/io/measureRaster";
 import { newItemId } from "../../../boards/io/newItemId";
+import { uploadFrameRender } from "../../../boards/io/shaderFrameInput";
 import { onSvgEdit } from "../../../boards/io/svgEditEvents";
 import { outputImageOf } from "../../../boards/itemOutput";
 import { withNewResult } from "../../../boards/run/runStore";
@@ -255,8 +258,32 @@ export const useBoardVectorTools = (deps: BoardVectorDeps) => {
    */
   const mockupCard = async (itemId: string) => {
     const source = pending.current.items.find((item) => item.id === itemId);
-    const url = source ? outputImageOf(source, pending.current.items) : null;
-    if (!(source && url)) {
+    if (!source) {
+      toast.error("That item has no picture to mock up");
+      return;
+    }
+    // A designed frame hands over one flattened picture, but only once it has
+    // been drawn. Draw and store it first, so any frame — even one of type and
+    // shapes alone — can be mocked up as the whole card, not one layer on it.
+    let { items: latest } = pending.current;
+    if (source.kind === "frame" && !currentFrameRender(source, latest)) {
+      try {
+        latest = await withFrameRenders(
+          [source],
+          latest,
+          uploadFrameRender,
+          (m) => toast.error(m)
+        );
+      } catch (err) {
+        toast.error(
+          err instanceof Error ? err.message : "Couldn't draw that frame"
+        );
+        return;
+      }
+    }
+    const resolved = latest.find((item) => item.id === itemId) ?? source;
+    const url = outputImageOf(resolved, latest);
+    if (!url) {
       toast.error("That item has no picture to mock up");
       return;
     }
@@ -271,7 +298,7 @@ export const useBoardVectorTools = (deps: BoardVectorDeps) => {
       width: DEFAULT_NODE_WIDTH,
       x: source.x + source.width + PORT_SPAWN_GAP,
       y: source.y + source.height / 2 - DEFAULT_NODE_HEIGHT / 2,
-      z: pending.current.items.length + 1,
+      z: latest.length + 1,
     };
     const wire: BoardWire = {
       id: newItemId(),
@@ -280,7 +307,7 @@ export const useBoardVectorTools = (deps: BoardVectorDeps) => {
       targetItemId: node.id,
       targetPort: "image",
     };
-    const nextItems = [...pending.current.items, node];
+    const nextItems = [...latest, node];
     const nextWires = [...pending.current.wires, wire];
     setItems(nextItems);
     setWires(nextWires);

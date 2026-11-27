@@ -75,7 +75,7 @@ export function PictureToolRows({
       {picked && canVectorize && onVectorize ? (
         <VectorizeRow onVectorize={() => onVectorize(picked.id)} />
       ) : null}
-      {picked && hasPicture && onMockup ? (
+      {picked && onMockup && (hasPicture || picked.kind === "frame") ? (
         <MockupRow onMockup={() => onMockup(picked.id)} />
       ) : null}
       {canTakeEffects(picked, hasPicture, onAddEffects) && onAddEffects ? (
