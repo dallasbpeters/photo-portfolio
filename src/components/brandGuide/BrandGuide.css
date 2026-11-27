@@ -200,7 +200,7 @@
 
 .guide-type__specimen {
   overflow: hidden;
-  font-size: clamp(9rem, 19vw, 17rem);
+  font-size: clamp(9rem, 14vw, 17rem);
   line-height: 1;
   color: var(--guide-accent-ink);
 }
