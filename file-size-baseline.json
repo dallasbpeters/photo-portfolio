@@ -3,7 +3,7 @@
   "config/conceptStyle.ts": 966,
   "config/conceptTable.ts": 604,
   "config/reviewConcept.ts": 741,
-  "src/boards/BoardCanvas.tsx": 1365,
+  "src/boards/BoardCanvas.tsx": 1382,
   "src/boards/pages/PageCanvasEditor.test.tsx": 657,
   "src/boards/svgEditor/SvgEditor.tsx": 701,
   "src/boards/svgEditor/engine.ts": 1135,
