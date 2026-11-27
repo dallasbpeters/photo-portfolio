@@ -361,10 +361,10 @@ export const setText = (
     (style.maxLines !== undefined && fit.lines.length > style.maxLines) ||
     (style.maxH !== undefined && fit.h > style.maxH) ||
     fit.lines.some((l) => fit.measure(l) > style.w);
-  const floor = Math.max(
-    SMALLEST,
-    style.size * (style.keep ? KEEP_FLOOR : GIVE_UP)
-  );
+  // An exact size from the Layout section is kept, not fitted.
+  const floor = style.exact
+    ? size
+    : Math.max(SMALLEST, style.size * (style.keep ? KEEP_FLOOR : GIVE_UP));
   while (tooBig() && size > floor) {
     size = Math.max(floor, size * SHRINK);
     fit = setAt(font, text, style, size);

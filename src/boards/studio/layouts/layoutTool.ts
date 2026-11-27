@@ -48,6 +48,8 @@ export interface LayoutKit {
   body: Font | null;
   brand: BrandCopy | null;
   c: Roles;
+  /** The headline face for parts that aren't the headline: a date, a number. */
+  display: Font | null;
   /** Photo grid columns from the Layout section, or 0 to let them fit. */
   gridCols: number;
   H: number;
@@ -66,6 +68,8 @@ export interface LayoutKit {
   photos: { picture: NonNullable<RenderContext["image"]>; slot: number }[];
   /** How much bigger or smaller the photo area is (Layout section). */
   picShare: number;
+  /** The body face for labels that aren't the body: a button. */
+  plain: Font | null;
   /** Another Studio tool drawn as SVG (RenderContext.renderTool). */
   renderTool: RenderContext["renderTool"];
   /** The body face at the small-line size: kickers and handles. */
@@ -223,6 +227,7 @@ export const kitOf = (
     body: faces.body,
     brand,
     c: rolesOf(ctx.palette, v, brand?.accent),
+    display: faces.display,
     gridCols: gridColumns(v),
     H,
     head: faces.head,
@@ -235,6 +240,7 @@ export const kitOf = (
       picture ? [{ picture, slot }] : []
     ),
     picShare: photoShare(v),
+    plain: faces.plain,
     renderTool: ctx.renderTool,
     small: faces.small,
     u: u * scale,
@@ -263,7 +269,7 @@ export const pill = (
   const textW = k.body.getAdvanceWidth(label, size);
   const h = size * 2.4;
   const w = textW + size * 2.6;
-  const text = setText(k.body, label, {
+  const text = setText(k.plain, label, {
     align: "center",
     fill: front,
     size,

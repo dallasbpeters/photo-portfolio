@@ -51,7 +51,7 @@ export const thisThat = (k: LayoutKit) => {
   });
   const vs =
     circle(W / 2, H / 2, u * 7, c.ground) +
-    setText(k.head, "or", {
+    setText(k.display, "or", {
       align: "center",
       fill: c.ink,
       maxLines: 1,
@@ -84,7 +84,7 @@ export const thisThat = (k: LayoutKit) => {
 export const qa = (k: LayoutKit) => {
   const { c, m, u, W, H } = k;
   const letter = (ch: string, y: number) =>
-    setText(k.head, ch, {
+    setText(k.display, ch, {
       fill: c.accent,
       maxLines: 1,
       size: u * 14,
@@ -205,7 +205,7 @@ export const magazine = (k: LayoutKit) => {
   // The masthead spans the cover whatever the name's length: sized to it.
   const title = said(k.v, "kicker").toUpperCase();
   const across = k.head ? k.head.getAdvanceWidth(title, 100) / 100 : 1;
-  const mast = setText(k.head, title, {
+  const mast = setText(k.display, title, {
     align: "center",
     fill: k.c.kicker ?? "#ffffff",
     lead: 0.9,
@@ -254,7 +254,7 @@ export const ticket = (k: LayoutKit) => {
     raw(
       `<path d="M${x + stub} ${y + notch * 1.4}V${y + h - notch * 1.4}" stroke="${c.ground}" stroke-width="${u * 0.5}" stroke-dasharray="${u * 1.6} ${u * 1.4}"/>`
     );
-  const date = setText(k.head, said(k.v, "kicker"), {
+  const date = setText(k.display, said(k.v, "kicker"), {
     align: "center",
     fill: k.c.kicker ?? c.ground,
     lead: 1,
@@ -283,7 +283,7 @@ export const ticket = (k: LayoutKit) => {
     x: x + stub + u * 5,
     y: y + u * 7 + head.h,
   });
-  const admit = setText(k.body, said(k.v, "cta"), {
+  const admit = setText(k.plain, said(k.v, "cta"), {
     fill: c.ground,
     maxLines: 1,
     size: u * 2.8,

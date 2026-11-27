@@ -57,10 +57,11 @@ describe("the Layout section", () => {
         "logoSize",
         "textAlign",
         "textPos",
-        "headSize",
-        "bodySize",
-        "smallSize",
-        "lineSpacing",
+        "headPx",
+        "headLead",
+        "bodyPx",
+        "bodyLead",
+        "smallPx",
         "partGap",
         "textWidth",
         "padding",
@@ -72,14 +73,32 @@ describe("the Layout section", () => {
     expect(tool.sections?.find((s) => s.id === "layout")?.open).toBe(true);
   });
 
-  it("sizes the headline, and leaves the layout as it was at 100%", () => {
-    const plain = textOf(opsOf({ layout: "announce" }), HEADLINE);
-    const smaller = textOf(
-      opsOf({ headSize: 50, layout: "announce" }),
-      HEADLINE
-    );
+  it("sets the headline and body at the exact size and line height asked", () => {
+    const ops = opsOf({
+      bodyLead: 1.6,
+      bodyPx: 30,
+      headLead: 0.9,
+      headPx: 64,
+      layout: "announce",
+    });
+    const head = textOf(ops, HEADLINE);
+    const body = textOf(ops, "Twelve new prints");
+    expect(head?.size).toBe(64);
+    expect(head?.lead).toBe(0.9);
+    expect(body?.size).toBe(30);
+    expect(body?.lead).toBe(1.6);
+  });
+
+  it("keeps an exact headline size even where the layout would fit it smaller", () => {
+    const head = textOf(opsOf({ headPx: 300, layout: "announce" }), HEADLINE);
+    expect(head?.size).toBe(300);
+  });
+
+  it("leaves dates, numbers and buttons at the layout's own size", () => {
+    const plain = textOf(opsOf({ layout: "event" }), "MAR");
+    const sized = textOf(opsOf({ headPx: 200, layout: "event" }), "MAR");
     expect(plain?.size).toBeGreaterThan(0);
-    expect(smaller?.size).toBeCloseTo((plain?.size ?? 0) / 2, 0);
+    expect(sized?.size).toBe(plain?.size);
   });
 
   it("centers the lines and narrows the column toward the middle", () => {

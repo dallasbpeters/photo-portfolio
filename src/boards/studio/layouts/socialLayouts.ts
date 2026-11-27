@@ -12,7 +12,7 @@ const quote: (k: LayoutKit) => string = (k) => {
   const x = k.wide ? m + u * 20 : m;
   const y = k.wide ? m : m + u * 20;
   const w = W - x - m;
-  const mark = setText(k.head, "\u201c", {
+  const mark = setText(k.display, "\u201c", {
     // A decoration: the Decoration color when one is picked, the accent when not.
     fill: c.decor ?? c.accent,
     size: u * 32,
@@ -177,7 +177,7 @@ const event: (k: LayoutKit) => string = (k) => {
   const { c, m, u, W, H } = k;
   const side = u * 28;
   const block = rect(m, m, side, side, c.accent);
-  const date = setText(k.head, said(k.v, "kicker"), {
+  const date = setText(k.display, said(k.v, "kicker"), {
     align: "center",
     fill: k.c.kicker ?? c.ground,
     lead: 1,
@@ -298,7 +298,7 @@ const carousel: (k: LayoutKit) => string = (k) => {
         `<path d="M${ax} ${ay}h${u * 5}m-${u * 1.8} -${u * 1.8}l${u * 1.8} ${u * 1.8}l-${u * 1.8} ${u * 1.8}" stroke="${c.accent}" stroke-width="${u * 0.6}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
       )
     : "";
-  const swipe = setText(k.body, label, {
+  const swipe = setText(k.plain, label, {
     fill: c.accent,
     maxLines: 1,
     size,

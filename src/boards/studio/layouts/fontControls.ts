@@ -15,8 +15,12 @@ export interface FontControls {
   align?: "center" | "left" | "right";
   /** Multiplies the line spacing. */
   lead?: number;
+  /** The line height exactly, as a multiple of the size. */
+  leading?: number;
   /** Multiplies the width of the text column. */
   measure?: number;
+  /** The type size exactly, in pixels: set at that size, not fitted. */
+  px?: number;
   /** Multiplies the type size. */
   size?: number;
   /** Space added under each block, in pixels. A negative value takes space away. */
@@ -71,7 +75,7 @@ export const controlledStyle = <
 >(
   font: Font,
   style: S
-): S => {
+): S & { exact: boolean } => {
   const c = controlsOf(font);
   // An alignment the layout asked for (a centred button label, a handle
   // set to the right) stays. Only lines that are left by default move.
@@ -87,8 +91,9 @@ export const controlledStyle = <
   return {
     ...style,
     align,
-    lead: (style.lead ?? 1.15) * (c.lead ?? 1),
-    size: style.size * (c.size ?? 1),
+    exact: c.px !== undefined,
+    lead: c.leading ?? (style.lead ?? 1.15) * (c.lead ?? 1),
+    size: c.px ?? style.size * (c.size ?? 1),
     w,
     x,
   };

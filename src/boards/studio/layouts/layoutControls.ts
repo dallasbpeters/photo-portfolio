@@ -58,6 +58,23 @@ const percent = (
   type: "range",
 });
 
+/** An exact value, 0 for the layout's own. */
+const exact = (
+  key: string,
+  label: string,
+  max: number,
+  step: number
+): StudioParam => ({
+  default: 0,
+  key,
+  label,
+  max,
+  min: 0,
+  section: "layout",
+  step,
+  type: "range",
+});
+
 const logoOn = (v: StudioValues) => Boolean(v.logoShow);
 
 const CORNERS = [
@@ -122,10 +139,11 @@ export const LAYOUT_PARAMS: StudioParam[] = [
     section: "layout",
     type: "select",
   },
-  percent("headSize", "Headline size (%)", 40, 220),
-  percent("bodySize", "Body size (%)", 50, 200),
-  percent("smallSize", "Small line and handle size (%)", 50, 200),
-  percent("lineSpacing", "Line spacing (%)", 60, 180),
+  exact("headPx", "Headline size (px, 0: the layout's)", 400, 1),
+  exact("headLead", "Headline line height (0: the layout's)", 3, 0.01),
+  exact("bodyPx", "Body size (px, 0: the layout's)", 200, 1),
+  exact("bodyLead", "Body line height (0: the layout's)", 3, 0.01),
+  exact("smallPx", "Small line and handle size (px, 0: the layout's)", 120, 1),
   {
     default: 0,
     key: "partGap",
@@ -228,27 +246,47 @@ export const controlledFaces = (
   head: Font | null,
   body: Font | null,
   u: number
-): { body: Font | null; head: Font | null; small: Font | null } => {
+): {
+  body: Font | null;
+  display: Font | null;
+  head: Font | null;
+  plain: Font | null;
+  small: Font | null;
+} => {
   const align = ALIGNS.has(String(v.textAlign))
     ? (v.textAlign as FontControls["align"])
     : undefined;
   const shared: FontControls = {
     align,
-    lead: share(v, "lineSpacing"),
     space: numOr(v.partGap, 0) * u,
+  };
+  // An exact size or line height, or undefined for the layout's own.
+  const set = (key: string) => {
+    const n = numOr(v[key], 0);
+    return n > 0 ? n : undefined;
   };
   return {
     body: withControls(body, {
       ...shared,
+      leading: set("bodyLead"),
       measure: share(v, "textWidth"),
-      size: share(v, "bodySize"),
+      px: set("bodyPx"),
     }),
+    // Display parts that aren't the headline (a date, a number, a
+    // masthead) and labels that aren't the body (a button): their own size.
+    display: withControls(head, shared),
     head: withControls(head, {
       ...shared,
+      leading: set("headLead"),
       measure: share(v, "textWidth"),
-      size: share(v, "headSize"),
+      px: set("headPx"),
     }),
-    small: withControls(body, { ...shared, size: share(v, "smallSize") }),
+    plain: withControls(body, shared),
+    small: withControls(body, {
+      ...shared,
+      leading: set("bodyLead"),
+      px: set("smallPx"),
+    }),
   };
 };
 

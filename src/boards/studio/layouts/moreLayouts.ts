@@ -41,7 +41,7 @@ const poster = (k: LayoutKit) => {
 const stat = (k: LayoutKit) => {
   const { c, m, u, W, H } = k;
   const words = placed(k, m, H - m * 2 - u * 8, (y0) => {
-    const num = setText(k.head, said(k.v, "kicker"), {
+    const num = setText(k.display, said(k.v, "kicker"), {
       fill: k.c.kicker ?? c.accent,
       lead: 0.9,
       maxLines: 1,
@@ -97,7 +97,7 @@ const list = (k: LayoutKit) => {
   const row = Math.min(u * 11, room / Math.max(1, items.length));
   const rows = items.map((item, i) => {
     const y = startY + i * row;
-    const n = setText(k.head, String(i + 1).padStart(2, "0"), {
+    const n = setText(k.display, String(i + 1).padStart(2, "0"), {
       fill: c.accent,
       maxLines: 1,
       size: Math.min(u * 5, row * 0.6),
@@ -132,7 +132,7 @@ const offer = (k: LayoutKit) => {
   const cy = m + r;
   const badge =
     circle(cx, cy, r, c.accent) +
-    setText(k.head, said(k.v, "kicker"), {
+    setText(k.display, said(k.v, "kicker"), {
       align: "center",
       fill: k.c.kicker ?? c.ground,
       lead: 0.95,
