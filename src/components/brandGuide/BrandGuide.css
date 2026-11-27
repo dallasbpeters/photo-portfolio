@@ -517,8 +517,6 @@
   aspect-ratio: 6 / 3;
   overflow: hidden;
   background: var(--guide-surface);
-  border: 1px solid var(--guide-rule);
-  border-radius: var(--radius-md);
 }
 
 .guide-shader__name {

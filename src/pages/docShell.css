@@ -269,7 +269,6 @@
   flex-direction: column;
   padding: var(--doc-band-pad) var(--doc-band-pad) 0 0;
   scroll-margin-top: calc(var(--spacing) * 4);
-  border-block-end: 1px solid var(--doc-rule);
 }
 
 .doc-band--no-padding {
