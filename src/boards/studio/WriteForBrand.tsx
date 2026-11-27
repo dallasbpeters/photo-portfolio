@@ -1,5 +1,5 @@
 import { PenLine } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { brandKitsApi } from "../../services/brandKitService";
@@ -52,6 +52,24 @@ export function WriteForBrand({
   const [takes, setTakes] = useState<Take[]>([]);
   const [shown, setShown] = useState(-1);
   const [busy, setBusy] = useState(false);
+  // Once words have been written here, a layout switched to with none of
+  // its own gets its own written too: words for one layout's job (a quote,
+  // a date) don't suit another's.
+  const [writing, setWriting] = useState(false);
+  const asked = useRef(new Set<string>());
+  const layout = String(values.layout ?? "");
+  const empty = !(values.headline || values.body);
+  const writeRef = useRef<() => Promise<void>>(async () => undefined);
+  // Only a change of layout starts this; the rest is read as it is then.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: on layout change only
+  useEffect(() => {
+    setTakes([]);
+    setShown(-1);
+    if (writing && empty && layout && !asked.current.has(layout)) {
+      asked.current.add(layout);
+      void writeRef.current();
+    }
+  }, [layout]);
   if (!(tool.writeBrief && kit)) {
     return null;
   }
@@ -75,6 +93,8 @@ export function WriteForBrand({
 
   const write = async () => {
     setBusy(true);
+    setWriting(true);
+    asked.current.add(layout);
     try {
       const said = (key: string) =>
         typeof values[key] === "string" ? String(values[key]) : "";
@@ -101,6 +121,8 @@ export function WriteForBrand({
       setBusy(false);
     }
   };
+
+  writeRef.current = write;
 
   return (
     <div className="studio__field studio-write">

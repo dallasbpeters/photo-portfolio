@@ -1,6 +1,7 @@
 import type { Font } from "opentype.js";
 import { hex, rgb } from "../generators/recolor";
 import type { RenderContext, StudioParam, StudioValues } from "../types";
+import { clipLines } from "./clipLines";
 import { controlledStyle, controlsOf, spacedHeight } from "./fontControls";
 import { dressOf } from "./pictureStyle";
 import { note, quietly, raw } from "./tape";
@@ -362,7 +363,7 @@ export const setText = (
     fit.lines.some((l) => fit.measure(l) > style.w);
   const floor = Math.max(
     SMALLEST,
-    style.keep ? style.size * KEEP_FLOOR : SMALLEST
+    style.size * (style.keep ? KEEP_FLOOR : GIVE_UP)
   );
   while (tooBig() && size > floor) {
     size = Math.max(floor, size * SHRINK);
@@ -371,11 +372,27 @@ export const setText = (
       break;
     }
   }
-  // Brought down past half its size, a caption is no longer the thing the
-  // layout meant (it becomes fine print): left out rather than squeezed. A
-  // headline is kept, at its floor if it must be: the post is about it.
-  if (!style.keep && (tooBig() || size < style.size * GIVE_UP)) {
-    return NONE;
+  // A caption comes down to half its size, no further (past that it is
+  // fine print). Still too long there, it is cut to the lines that fit,
+  // ending in an ellipsis. A headline is kept whole, at its floor if need be.
+  let shown = text;
+  if (!style.keep && tooBig()) {
+    const lines = clipLines(fit.lines, fit.measure, {
+      lead: fit.lead,
+      lineH: fit.h - (fit.lines.length - 1) * fit.lead,
+      maxH: style.maxH,
+      maxLines: style.maxLines,
+      w: style.w,
+    });
+    if (lines.length === 0) {
+      return NONE;
+    }
+    fit = {
+      ...fit,
+      h: fit.h - (fit.lines.length - lines.length) * fit.lead,
+      lines,
+    };
+    shown = lines.join(" ");
   }
   const d = fit.lines
     .map((line, i) => {
@@ -399,7 +416,7 @@ export const setText = (
         kind: "text",
         lead: style.lead ?? 1.15,
         size,
-        text: style.upper ? text.toUpperCase() : text,
+        text: style.upper ? shown.toUpperCase() : shown,
         track: trackOf(font, style),
         upper: Boolean(style.upper),
         w: style.w,

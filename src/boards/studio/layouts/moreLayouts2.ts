@@ -23,9 +23,8 @@ export const thisThat = (k: LayoutKit) => {
   const [a = "", b = ""] = said(k.v, "headline")
     .split(CHOICE_SPLIT)
     .filter(Boolean);
-  const half = (x: number, word: string, fill: string, ink: string) =>
-    rect(x, 0, W / 2, H, fill) +
-    setText(k.head, word, {
+  const half = (x: number, word: string, fill: string, ink: string) => {
+    const set = setText(k.head, word, {
       align: "center",
       fill: ink,
       keep: true,
@@ -35,7 +34,10 @@ export const thisThat = (k: LayoutKit) => {
       w: W / 2 - m * 2,
       x: x + m,
       y: H / 2 - u * 6,
-    }).svg;
+    });
+    return { h: set.h, svg: rect(x, 0, W / 2, H, fill) + set.svg };
+  };
+  const left = half(0, a, c.ground, k.c.head ?? c.ink);
   const ask = setText(k.small, said(k.v, "kicker"), {
     align: "center",
     fill: k.c.kicker ?? c.muted,
@@ -58,10 +60,23 @@ export const thisThat = (k: LayoutKit) => {
       x: W / 2 - u * 7,
       y: H / 2 - u * 3.4,
     }).svg;
+  // The body along the foot of the first half, clear of the handle.
+  const body = setText(k.body, said(k.v, "body"), {
+    fill: k.c.text ?? c.muted,
+    lead: 1.35,
+    maxH: H - m - u * 6 - Math.max(H * 0.72, H / 2 - u * 6 + left.h + u * 4),
+    maxLines: 3,
+    size: u * 3,
+    w: W / 2 - m * 2,
+    x: m,
+    // Under the first word, however tall it came out.
+    y: Math.max(H * 0.72, H / 2 - u * 6 + left.h + u * 4),
+  });
   return (
-    half(0, a, c.ground, k.c.head ?? c.ink) +
-    half(W / 2, b, c.accent, k.c.head ?? c.ground) +
+    left.svg +
+    half(W / 2, b, c.accent, k.c.head ?? c.ground).svg +
     ask.svg +
+    body.svg +
     vs
   );
 };

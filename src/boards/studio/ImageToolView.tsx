@@ -276,7 +276,7 @@ export function ImageToolView({
   onAddComposition,
   onResize,
   onResizeReset,
-  onValues,
+  onValues: onValuesIn,
   palette,
   selectedImage,
   tool,
@@ -298,6 +298,9 @@ export function ImageToolView({
   values: StudioValues | undefined;
 }) {
   const values = stored ?? defaultsOf(tool.params);
+  // A tool may carry some settings across a change (a layout's own words).
+  const onValues = (next: StudioValues) =>
+    onValuesIn(tool.adjust ? tool.adjust(values, next) : next);
   const offered = offeredSizes(editing, frame);
   const recipeNow = editing?.recipe ?? undefined;
   const sizes = sizesWith(offered, recipeNow);

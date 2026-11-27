@@ -195,13 +195,27 @@ const logoCard = (k: LayoutKit) => {
     x: m * 2,
     y: H * 0.42 + u * 6,
   });
-  return logo + line.svg + footer(k, c.muted, "right");
+  const bodyY = H * 0.42 + u * 6 + line.h + u * 3;
+  const body = setText(k.body, said(k.v, "body"), {
+    align: "center",
+    fill: k.c.text ?? c.muted,
+    lead: 1.35,
+    maxH: H - m - u * 6 - bodyY,
+    maxLines: 3,
+    size: u * 3.4,
+    w: W - m * 4,
+    x: m * 2,
+    y: bodyY,
+  });
+  return logo + line.svg + body.svg + footer(k, c.muted, "right");
 };
 
 const polaroid = (k: LayoutKit) => {
   const { c, m, u, W, H } = k;
+  // Room is kept under the card for the body, when there is one.
+  const below = said(k.v, "body") ? u * 12 : 0;
   const side =
-    Math.min(W - m * 2, H - m * 2 - u * 26) * Math.min(1, k.picShare);
+    Math.min(W - m * 2, H - m * 2 - u * 26 - below) * Math.min(1, k.picShare);
   const x = (W - side) / 2;
   const y = m + u * 3;
   const pad = u * 3;
@@ -218,7 +232,19 @@ const polaroid = (k: LayoutKit) => {
     x,
     y: y + side + u * 4,
   });
-  const turn = `<g transform="rotate(-2.5 ${W / 2} ${H / 2})">${card}${caption.svg}</g>`;
+  // The body under the card, off the tilt so it reads straight.
+  const note = setText(k.body, said(k.v, "body"), {
+    align: "center",
+    fill: k.c.text ?? c.muted,
+    lead: 1.35,
+    maxH: H - m - u * 4 - (y + side + pad + u * 20),
+    maxLines: 2,
+    size: u * 3.2,
+    w: W - m * 2,
+    x: m,
+    y: y + side + pad + u * 20,
+  });
+  const turn = `<g transform="rotate(-2.5 ${W / 2} ${H / 2})">${card}${caption.svg}</g>${note.svg}`;
   return turn + footer(k, c.muted, "right");
 };
 
@@ -288,13 +314,26 @@ const band = (k: LayoutKit) => {
     x: m,
     y: bandY + (bandH - head.h) / 2,
   });
+  const body = setText(k.body, said(k.v, "body"), {
+    align: "center",
+    fill: k.c.text ?? c.muted,
+    lead: 1.35,
+    maxH: H - m - u * 6 - (bandY + bandH + u * 5),
+    maxLines: 3,
+    size: u * 3.4,
+    w: W - m * 2,
+    x: m,
+    y: bandY + bandH + u * 5,
+  });
+  const ctaY = bandY + bandH + u * 5 + (body.h ? body.h + u * 4 : 0);
   const cta = said(k.v, "cta")
-    ? pill(k, said(k.v, "cta"), m, bandY + bandH + u * 5, c.ink, c.ground)
+    ? pill(k, said(k.v, "cta"), m, ctaY, c.ink, c.ground)
     : { svg: "" };
   return (
     rect(0, bandY, W, bandH, c.accent) +
     top.svg +
     fitted.svg +
+    body.svg +
     cta.svg +
     footer(k)
   );
@@ -348,7 +387,10 @@ export const MORE_LAYOUTS: Layout[] = [
     id: "logo-card",
     label: "Logo and tagline",
     picture: "logo",
-    words: { headline: "Made with care, built to last" },
+    words: {
+      body: "Small-batch prints, made by hand in our own studio.",
+      headline: "Made with care, built to last",
+    },
   },
   {
     brand: (b) => ({ headline: b.tagline }),
@@ -356,7 +398,10 @@ export const MORE_LAYOUTS: Layout[] = [
     id: "polaroid",
     label: "Framed photo",
     picture: "photo",
-    words: { headline: "Behind the scenes" },
+    words: {
+      body: "A first look at how the new series came together.",
+      headline: "Behind the scenes",
+    },
   },
   {
     brand: (b) => ({ body: b.sentences[0], headline: b.headline }),
@@ -375,6 +420,7 @@ export const MORE_LAYOUTS: Layout[] = [
     id: "band",
     label: "Color band",
     words: {
+      body: "A new way to order prints, ready this week.",
       cta: "Learn more",
       headline: "Something new is here",
       kicker: "Announcing",
@@ -385,7 +431,11 @@ export const MORE_LAYOUTS: Layout[] = [
     draw: thisThat,
     id: "this-that",
     label: "This or that",
-    words: { headline: "Coffee / Tea", kicker: "Pick one" },
+    words: {
+      body: "Tell us in the comments.",
+      headline: "Coffee / Tea",
+      kicker: "Pick one",
+    },
   },
   {
     brand: (b) => ({ body: b.sentences[0] ?? null, headline: null }),

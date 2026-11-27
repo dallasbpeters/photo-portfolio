@@ -28,6 +28,7 @@ import {
   STYLE_SECTION,
 } from "./layoutControls";
 import { colorParams, type Roles, rect, rolesOf, setText } from "./layoutKit";
+import { keepLayoutWords } from "./layoutWords";
 import { withPictureStyle } from "./pictureStyle";
 import { studioBackground } from "./studioBackground";
 import { faceOf, quietly, raw } from "./tape";
@@ -454,6 +455,7 @@ export const layoutsTool = (spec: {
   const find = (v: StudioValues) =>
     spec.layouts.find((l) => l.id === v.layout) ?? first;
   return {
+    adjust: keepLayoutWords,
     blurb: spec.blurb,
     brandImage: (v, brand) => {
       const want = find(v)?.picture;

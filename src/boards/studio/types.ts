@@ -229,6 +229,11 @@ export interface RenderContext {
 }
 
 export interface ImageTool {
+  /**
+   * The settings after a change, given the ones before it: a layout tool
+   * keeps each layout's own words, so switching layouts swaps them.
+   */
+  adjust?: (before: StudioValues, after: StudioValues) => StudioValues;
   blurb: string;
   /** The picture a tool starts with when none is chosen: the brand's own. */
   brandImage?: (values: StudioValues, brand: BrandCopy | null) => string | null;
