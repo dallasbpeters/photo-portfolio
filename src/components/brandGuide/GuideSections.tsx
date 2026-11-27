@@ -152,6 +152,7 @@ function Typeface({ face }: { face: TypefaceEntry }) {
 const SENTENCE_END = /(?<=[.!?])\s+|\n+/;
 const WHITESPACE = /\s+/;
 const SHORT_PHRASE_WORDS = 6;
+const ICON_WORD = /\bicon\b/i;
 
 /** The brand's own words from its voice, split into short and long phrases. */
 function brandPhrases(doc: BrandKitDoc): { long: string[]; short: string[] } {
@@ -267,8 +268,15 @@ export function LogoSection({ doc }: { doc: BrandKitDoc }) {
     dark: readableOn("#ffffff", colors),
     light: readableOn("#000000", colors),
   };
-  // The first logo is the primary mark: its construction leads the section.
-  const [primary] = doc.logos;
+  // The main logo leads the construction, not an icon: the first full logo
+  // (its label does not say "icon") that has clear space set, then any full
+  // logo, then anything with clear space, and only then the first of all.
+  const isIcon = (logo: LogoEntry) => ICON_WORD.test(logo.label);
+  const primary =
+    doc.logos.find((logo) => !isIcon(logo) && logo.clearSpace > 0) ??
+    doc.logos.find((logo) => !isIcon(logo)) ??
+    doc.logos.find((logo) => logo.clearSpace > 0) ??
+    doc.logos[0];
   return (
     <>
       {primary ? <LogoConstruction grounds={grounds} logo={primary} /> : null}
