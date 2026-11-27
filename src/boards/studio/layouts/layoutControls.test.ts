@@ -57,11 +57,6 @@ describe("the Layout section", () => {
         "logoSize",
         "textAlign",
         "textPos",
-        "headPx",
-        "headLead",
-        "bodyPx",
-        "bodyLead",
-        "smallPx",
         "partGap",
         "textWidth",
         "padding",
@@ -71,6 +66,27 @@ describe("the Layout section", () => {
       ])
     );
     expect(tool.sections?.find((s) => s.id === "layout")?.open).toBe(true);
+  });
+
+  it("puts each face, its exact size and line height together, first", () => {
+    const type = tool.params
+      .filter((p) => "section" in p && p.section === "type")
+      .map((p) => p.key);
+    expect(type).toEqual([
+      "headFont",
+      "headWeight",
+      "headCase",
+      "headPx",
+      "headLead",
+      "headTrack",
+      "bodyFont",
+      "bodyPx",
+      "bodyLead",
+      "bodyTrack",
+      "smallPx",
+      "scale",
+    ]);
+    expect(tool.sections?.[0]?.id).toBe("type");
   });
 
   it("sets the headline and body at the exact size and line height asked", () => {

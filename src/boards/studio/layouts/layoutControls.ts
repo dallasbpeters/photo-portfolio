@@ -28,6 +28,21 @@ export const LAYOUT_SECTION = {
   title: "Layout",
 };
 
+export const TYPE_SECTION = {
+  blurb:
+    "The faces, and the exact size and line height of each line of type. 0 keeps the layout's own.",
+  id: "type",
+  open: true,
+  title: "Type",
+};
+
+export const COLOR_SECTION = {
+  blurb: "The ground, each line of type, the button and the decoration.",
+  id: "colors",
+  open: true,
+  title: "Color",
+};
+
 export const STYLE_SECTION = {
   blurb:
     "A Studio picture behind the page, and the corners and border of the photographs (logos are left as they are).",
@@ -76,6 +91,22 @@ const exact = (
 });
 
 const logoOn = (v: StudioValues) => Boolean(v.logoShow);
+
+export const HEAD_SIZE: StudioParam[] = [
+  exact("headPx", "Headline size (px, 0: the layout's)", 400, 1),
+  exact("headLead", "Headline line height (0: the layout's)", 3, 0.01),
+];
+export const BODY_SIZE: StudioParam[] = [
+  exact("bodyPx", "Body size (px, 0: the layout's)", 200, 1),
+  exact("bodyLead", "Body line height (0: the layout's)", 3, 0.01),
+];
+export const SMALL_SIZE: StudioParam[] = [
+  exact("smallPx", "Small line and handle size (px, 0: the layout's)", 120, 1),
+];
+
+/** Settings put in the Type section, in the order given. */
+export const typeParams = (params: StudioParam[]): StudioParam[] =>
+  params.map((p) => ({ ...p, section: "type" }));
 
 const CORNERS = [
   { label: "Top left", value: "top-left" },
@@ -139,11 +170,6 @@ export const LAYOUT_PARAMS: StudioParam[] = [
     section: "layout",
     type: "select",
   },
-  exact("headPx", "Headline size (px, 0: the layout's)", 400, 1),
-  exact("headLead", "Headline line height (0: the layout's)", 3, 0.01),
-  exact("bodyPx", "Body size (px, 0: the layout's)", 200, 1),
-  exact("bodyLead", "Body line height (0: the layout's)", 3, 0.01),
-  exact("smallPx", "Small line and handle size (px, 0: the layout's)", 120, 1),
   {
     default: 0,
     key: "partGap",
