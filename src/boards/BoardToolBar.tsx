@@ -14,6 +14,7 @@ import {
 } from "./hooks/useVectorEditorName";
 import { downloadImage } from "./io/downloadImage";
 import { isVideoUrl } from "./io/isVideo";
+import { requestMockup } from "./io/mockupEvents";
 import { saveTargetOf } from "./io/saveTarget";
 import { isSvgUrl } from "./io/svgRaster";
 import { SvgColors } from "./panels/SvgColors";
@@ -204,6 +205,23 @@ function EditSvgButton({
       variant="ghost"
     >
       Edit SVG
+    </Button>
+  );
+}
+
+/** Mocks the item up as a real printed card: any frame, or any picture. */
+function MockupButton({ item }: { item: BoardItem }) {
+  if (!(item.kind === "frame" || imageOf(item))) {
+    return null;
+  }
+  return (
+    <Button
+      onClick={() => requestMockup(item.id)}
+      size="xs"
+      title="Mock up as a real printed card, on a desk in soft studio light"
+      variant="ghost"
+    >
+      Mockup
     </Button>
   );
 }
@@ -455,6 +473,7 @@ export function BoardToolBar({
         )}
         <EditSvgButton anchor={anchor} item={item} />
         <SvgColorsTool above={above} item={item} onPatch={onPatch} />
+        <MockupButton item={item} />
         {applicable.length > 0 ? (
           <Button
             aria-expanded={picking || pending !== null}
