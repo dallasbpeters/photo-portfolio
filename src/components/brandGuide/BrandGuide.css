@@ -193,8 +193,7 @@
 
 .guide-type {
   display: grid;
-  grid-template-columns: minmax(11rem, 22rem) 1fr;
-  gap: 2rem;
+  grid-template-columns: minmax(8rem, 17rem) 1fr;
   align-items: center;
   padding: 2rem;
   border: 1px solid var(--line);
