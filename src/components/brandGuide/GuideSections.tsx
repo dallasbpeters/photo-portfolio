@@ -68,7 +68,6 @@ function ColorCard({
       </header>
       <div className="guide-color__values">
         <CopyValue label="HEX" value={v.hex} />
-        <CopyValue label="RGB" value={v.rgb} />
         <CopyValue label="OKLCH" value={v.oklch} />
       </div>
     </article>

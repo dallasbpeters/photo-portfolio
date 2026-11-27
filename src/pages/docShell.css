@@ -11,11 +11,7 @@
  */
 
 .doc-shell {
-  --doc-band-pad: clamp(
-    calc(var(--spacing) * 6),
-    4vw,
-    calc(var(--spacing) * 12)
-  );
+  --doc-band-pad: 0;
 
   min-height: 100dvh;
   color: var(--doc-ink);
@@ -29,7 +25,6 @@
   flex-direction: column;
   gap: calc(var(--spacing) * 6);
   padding: calc(var(--spacing) * 6) var(--doc-band-pad);
-  border-block-end: 1px solid var(--doc-rule);
 }
 
 .doc-shell__head {
@@ -293,6 +288,7 @@
 }
 
 .doc-band__title {
+  padding-inline: var(--doc-band-pad);
   font-family: var(--doc-head-font);
   font-size: clamp(1.75rem, 5vw, 18.75rem);
   font-weight: 800;
