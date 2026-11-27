@@ -34,7 +34,10 @@ vi.mock("../../../hooks/useBrandKits", () => ({
   useBrandKits: () => ({ kits: [kit], refresh }),
 }));
 vi.mock("../../../services/brandKitService", () => ({
-  brandKitsApi: { save: (id: string, doc: unknown) => save(id, doc) },
+  brandKitsApi: {
+    get: () => Promise.resolve(kit),
+    save: (id: string, doc: unknown) => save(id, doc),
+  },
 }));
 
 const { PaletteTool } = await import("./PaletteTool");

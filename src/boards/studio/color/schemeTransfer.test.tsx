@@ -34,6 +34,7 @@ vi.mock("../../../hooks/useBrandKits", () => ({
 }));
 vi.mock("../../../services/brandKitService", () => ({
   brandKitsApi: {
+    get: (id: string) => Promise.resolve(KITS.find((k) => k.id === id)),
     save: (id: string, doc: { palette: unknown }) => {
       saved.push({ doc, id });
       return Promise.resolve();

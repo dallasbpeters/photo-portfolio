@@ -4,9 +4,12 @@ import { expect, it, vi } from "vitest";
 import { cleanKitShader } from "../../../config/kitShaders";
 import { useSaveKitShader } from "./useSaveKitShader";
 
-const { saveKit } = vi.hoisted(() => ({ saveKit: vi.fn() }));
+const { getKit, saveKit } = vi.hoisted(() => ({
+  getKit: vi.fn(),
+  saveKit: vi.fn(),
+}));
 vi.mock("../../services/brandKitService", () => ({
-  brandKitsApi: { save: saveKit },
+  brandKitsApi: { get: getKit, save: saveKit },
 }));
 vi.mock("./ActiveBrand", () => ({
   useActiveBrand: () => ({
@@ -31,6 +34,10 @@ it("packages the connected artwork inside PixelThrow for use away from the board
     return null;
   }
   try {
+    getKit.mockResolvedValue({
+      doc: { shaders: [] },
+      resolvedDoc: { shaders: [] },
+    });
     act(() => root.render(<Host />));
     await save?.(
       {

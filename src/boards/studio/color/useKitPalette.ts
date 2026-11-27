@@ -33,7 +33,11 @@ export const useKitPalette = () => {
     }
     setSaving(true);
     try {
-      await brandKitsApi.save(kit.id, { ...kit.doc, ...patch });
+      // Merge onto the server's current document, not the possibly stale
+      // active-brand copy: the save replaces the whole document, so a stale
+      // base silently drops anything saved to the kit since it was read.
+      const fresh = await brandKitsApi.get(kit.id);
+      await brandKitsApi.save(kit.id, { ...fresh.doc, ...patch });
       await refresh();
       toast.success(`Saved as ${kit.name}'s ${what}`);
       return true;
@@ -83,7 +87,10 @@ export const useKitPalette = () => {
   ): Promise<boolean> => {
     setSaving(true);
     try {
-      await brandKitsApi.save(target.id, { ...target.doc, ...patch });
+      // Merge onto the server's current document, not the possibly stale
+      // cached copy: the save replaces the whole document.
+      const fresh = await brandKitsApi.get(target.id);
+      await brandKitsApi.save(target.id, { ...fresh.doc, ...patch });
       await refresh();
       toast.success(`Saved as ${target.name}'s ${what}`);
       return true;

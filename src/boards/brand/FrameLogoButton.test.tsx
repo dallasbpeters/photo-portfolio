@@ -40,11 +40,14 @@ it("adds a designed frame to the board brand's logos", async () => {
   const saved: unknown[] = [];
   vi.stubGlobal(
     "fetch",
-    vi.fn((_url: string, init?: RequestInit) => {
+    vi.fn((url: string, init?: RequestInit) => {
       if (init?.method === "PATCH") {
         saved.push(JSON.parse(String(init.body)));
       }
-      return Promise.resolve(Response.json(init?.method ? kit : [kit]));
+      // A single-kit GET (the fetch-fresh before a save) returns one kit; the
+      // board's brand list returns an array.
+      const single = Boolean(init?.method) || url.endsWith("/k1");
+      return Promise.resolve(Response.json(single ? kit : [kit]));
     })
   );
   localStorage.setItem("board-brand:b1", "k1");
@@ -106,11 +109,14 @@ it("adds a picture on its own, not in a frame, as the file it is", async () => {
   const saved: unknown[] = [];
   vi.stubGlobal(
     "fetch",
-    vi.fn((_url: string, init?: RequestInit) => {
+    vi.fn((requestUrl: string, init?: RequestInit) => {
       if (init?.method === "PATCH") {
         saved.push(JSON.parse(String(init.body)));
       }
-      return Promise.resolve(Response.json(init?.method ? kit : [kit]));
+      // A single-kit GET (the fetch-fresh before a save) returns one kit; the
+      // board's brand list returns an array.
+      const single = Boolean(init?.method) || requestUrl.endsWith("/k1");
+      return Promise.resolve(Response.json(single ? kit : [kit]));
     })
   );
   localStorage.setItem("board-brand:b1", "k1");

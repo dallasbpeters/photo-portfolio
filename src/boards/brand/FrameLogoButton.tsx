@@ -59,10 +59,16 @@ export function FrameLogoButton({ item }: { item: BoardItem }) {
       const label = picture
         ? pictureLabel(item, picture)
         : item.body?.trim() || "Logo";
+      // Append onto the kit's current logos from the server, not the possibly
+      // stale active-brand copy: the save replaces the whole document, so a
+      // stale base silently drops anything saved to the kit since it was read.
+      const fresh = await brandKitsApi.get(kit.id);
+      const current =
+        fresh.doc.logos.length > 0 ? fresh.doc.logos : fresh.resolvedDoc.logos;
       await brandKitsApi.save(kit.id, {
-        ...kit.doc,
+        ...fresh.doc,
         logos: [
-          ...base,
+          ...current,
           // The same starting numbers as an upload; the kit editor sets them.
           { clearSpace: 0.5, label, minWidth: 24, rules: "", url },
         ],
