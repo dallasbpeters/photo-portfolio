@@ -331,6 +331,8 @@
  */
 
 .ba-scale {
+  --ba-scale-neutral: color-mix(in oklch, var(--ba-ink) 7%, var(--ba-ground));
+
   display: grid;
   grid-template-columns: subgrid;
   grid-row: 2 / 4;
@@ -407,7 +409,6 @@
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   grid-column: 6 / 11;
-  gap: 0.35cqi;
 }
 
 .ba-scale__word {
@@ -421,23 +422,26 @@
   color: var(--ba-ink);
 }
 
-.ba-scale__cell {
+/* One bar per trait: the brand's colour where it sits, fading to neutral. */
+.ba-scale__bar {
+  position: relative;
+  grid-column: 6 / 11;
   height: 3.2cqi;
-  border: var(--border-hairline, 1px) solid var(--ba-rule);
+  background: linear-gradient(
+    to right,
+    var(--ba-scale-neutral) 0%,
+    var(--ba-mark) var(--at),
+    var(--ba-scale-neutral) 100%
+  );
 }
 
-.ba-scale__cell:nth-child(4) {
-  border-color: var(--ba-muted);
-}
-
-.ba-scale__cell--path {
-  background: color-mix(in oklch, var(--ba-mark) 22%, var(--ba-ground));
-  border-color: color-mix(in oklch, var(--ba-mark) 35%, var(--ba-ground));
-}
-
-.ba-scale__cell--on {
-  background: var(--ba-mark);
-  border-color: var(--ba-mark);
+.ba-scale__bar::after {
+  position: absolute;
+  inset-block: -0.6cqi;
+  left: 50%;
+  width: var(--border-hairline, 1px);
+  content: "";
+  background: var(--ba-ink);
 }
 
 /* Voice: the headlines it would write, set as it would set them. */
@@ -461,9 +465,11 @@
   list-style: none;
 }
 
+.ba-headline:not(:first-child) {
+  border-top: var(--border-hairline, 1px) solid var(--ba-rule);
+}
 .ba-headline {
   padding: 1.2cqi 0;
-  border-top: var(--border-hairline, 1px) solid var(--ba-rule);
 }
 
 .ba-headline__text {
