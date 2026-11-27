@@ -1,6 +1,6 @@
 import type { BrandKitDoc } from "../../../config/brandKit.js";
 import { facesOf } from "../../../config/designMd.js";
-import { normalizeTextStyle } from "../../../config/textStyle";
+import { normalizeTextStyle, type TextStyle } from "../../../config/textStyle";
 import type { TypeScale, TypeStyle } from "../../../config/typeScale.js";
 import type { BoardItem } from "../../types";
 import type { Box } from "./creativeModel";
@@ -28,6 +28,48 @@ const pick = (scale: TypeScale, names: string[]): TypeStyle | undefined => {
     }
   }
   return undefined;
+};
+
+/** The scale's headline style: h1/display, else its largest. */
+const headlineOf = (scale: TypeScale): TypeStyle | undefined =>
+  pick(scale, ["h1", "display", "h2"]) ??
+  [...scale.styles].sort((a, b) => b.size - a.size)[0];
+
+/**
+ * A new text layer's starting style, drawn from the selected brand: its
+ * headline or body face, the matching scale style (weight, leading, tracking,
+ * case) and a size scaled to this frame — the same mapping applyTypeScale
+ * uses. Null when no brand, or the brand has no type scale, so the caller
+ * keeps its own generic default.
+ */
+export const brandTextStyle = (
+  role: "body" | "headline",
+  frame: Box,
+  doc: BrandKitDoc | null
+): { fontSize: number; textStyle: Partial<TextStyle> } | null => {
+  const scale = doc?.typeScale;
+  if (!scale?.styles.length) {
+    return null;
+  }
+  const body = pick(scale, ["body", "lead"]);
+  const headline = headlineOf(scale);
+  if (!(body && headline)) {
+    return null;
+  }
+  const s = role === "headline" ? headline : body;
+  const factor = (Math.min(frame.width, frame.height) * BODY_SHARE) / body.size;
+  const faces = facesOf(doc?.typefaces ?? []);
+  const face = s.face === "headline" ? faces.headline : faces.body;
+  return {
+    fontSize: Math.max(8, Math.round(s.size * factor)),
+    textStyle: {
+      family: face?.ref ?? null,
+      letterSpacing: s.tracking || null,
+      lineHeight: s.lineHeight,
+      transform: s.case === "none" ? null : s.case,
+      weight: s.weight,
+    },
+  };
 };
 
 export const applyTypeScale = (

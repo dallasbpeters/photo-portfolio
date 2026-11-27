@@ -199,7 +199,7 @@ export const useEditorCommands = ({
   };
   const text = (role: "body" | "headline") => {
     if (frame) {
-      add(newText(frame, items, role));
+      add(newText(frame, items, role, kitDoc));
     }
   };
   /**

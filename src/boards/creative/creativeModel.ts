@@ -1,9 +1,11 @@
+import type { BrandKitDoc } from "../../../config/brandKit.js";
 import { MAX_FONT_SIZE, MIN_FONT_SIZE } from "../../../config/canvas";
 import { containedBy } from "../../../config/graph";
 import { BLANK_ITEM } from "../../components/admin/boardEditor/placement";
 import type { BoardItem } from "../../types";
 import type { DrawingConfig } from "../drawing/drawing";
 import { newItemId } from "../io/newItemId";
+import { brandTextStyle } from "./applyTypeScale";
 
 /**
  * The creative editor's model: a frame is the artboard, and the board items
@@ -58,11 +60,16 @@ const clampFont = (size: number): number =>
 export const newText = (
   frame: Box,
   items: BoardItem[],
-  role: "body" | "headline" = "headline"
+  role: "body" | "headline" = "headline",
+  /** The selected brand, so new text starts in its face and scale. */
+  doc: BrandKitDoc | null = null
 ): BoardItem => {
-  const fontSize = clampFont(
-    unit(frame) * (role === "headline" ? 0.09 : 0.045)
-  );
+  // The brand's own face, weight, leading and size for this role, when a
+  // brand is selected and has a type scale; otherwise the generic default.
+  const brand = brandTextStyle(role, frame, doc);
+  const fontSize =
+    brand?.fontSize ??
+    clampFont(unit(frame) * (role === "headline" ? 0.09 : 0.045));
   const width = Math.round(frame.width * 0.7);
   const height = Math.round(fontSize * (role === "headline" ? 2.6 : 3.6));
   return {
@@ -76,12 +83,12 @@ export const newText = (
     textStyle: {
       align: "center",
       color: null,
-      family: null,
+      family: brand?.textStyle.family ?? null,
       italic: null,
-      letterSpacing: null,
-      lineHeight: 1.1,
-      transform: null,
-      weight: role === "headline" ? 700 : 400,
+      letterSpacing: brand?.textStyle.letterSpacing ?? null,
+      lineHeight: brand?.textStyle.lineHeight ?? 1.1,
+      transform: brand?.textStyle.transform ?? null,
+      weight: brand?.textStyle.weight ?? (role === "headline" ? 700 : 400),
     },
     width,
     x: Math.round(frame.x + (frame.width - width) / 2),
