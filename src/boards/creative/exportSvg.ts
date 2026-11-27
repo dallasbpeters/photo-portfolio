@@ -6,6 +6,7 @@ import { DrawingView } from "../drawing/DrawingView";
 import { isDrawingConfig } from "../drawing/drawing";
 import { isSvgUrl } from "../io/svgRaster";
 import { currentImageUrl } from "../itemOutput";
+import { isBrowserLayer, windowBarSvg, windowParts } from "./browserWindow";
 import { type Box, layersOf } from "./creativeModel";
 import { exportLayers } from "./exportLayers";
 import { fitOf } from "./imageAnchor";
@@ -102,6 +103,16 @@ const pictureSvg = async (item: BoardItem): Promise<string> => {
     }
   }
   return `<image href="${esc(url)}" width="${n(item.width)}" height="${n(item.height)}" preserveAspectRatio="${aspect}"/>`;
+};
+
+/** A browser node: its window bar, then its page from the top down. */
+const browserSvg = (item: BoardItem): string => {
+  const parts = windowParts(item, item.width);
+  const url = currentImageUrl(item);
+  const page = url
+    ? `<image href="${esc(url)}" y="${n(parts.bar)}" width="${n(item.width)}" height="${n(Math.max(0, item.height - parts.bar))}" preserveAspectRatio="xMidYMin slice"/>`
+    : "";
+  return windowBarSvg(parts, item.width) + page;
 };
 
 /** Words as text in their own face, line by line, as the board sets them. */
@@ -203,6 +214,8 @@ export const layersSvg = async (
         inner = textSvg(item, textElementFor(item.id));
       } else if (item.kind === "drawing") {
         inner = shapeSvg(item);
+      } else if (isBrowserLayer(item)) {
+        inner = browserSvg(item);
       } else {
         // biome-ignore lint/performance/noAwaitInLoops: in order, a picture at a time
         inner = await pictureSvg(item);

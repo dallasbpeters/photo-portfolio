@@ -4,6 +4,7 @@ import type { BoardItem } from "../../types";
 import { isDrawingConfig } from "../drawing/drawing";
 import { fillImageOf } from "../drawing/shapePaint";
 import { currentImageUrl } from "../itemOutput";
+import { drawWindowBar, isBrowserLayer, windowParts } from "./browserWindow";
 import type { Box } from "./creativeModel";
 import { drawRich } from "./drawRich";
 import { exportLayers } from "./exportLayers";
@@ -294,6 +295,31 @@ export const bleeds = (item: BoardItem): boolean => {
   );
 };
 
+/** A browser node: its window bar, then its page from the top down. */
+const drawBrowserWindow = (
+  ctx: CanvasRenderingContext2D,
+  item: BoardItem,
+  pictures: Map<string, HTMLImageElement>,
+  w: number,
+  h: number,
+  scale: number
+) => {
+  const parts = windowParts(item, item.width);
+  const radius = imageRadius(item) * scale;
+  if (radius > 0) {
+    const clip = new Path2D();
+    clip.roundRect(0, 0, w, h, Math.min(radius, w / 2, h / 2));
+    ctx.clip(clip);
+  }
+  drawWindowBar(ctx, parts, item.width, scale);
+  const picture = pictures.get(currentImageUrl(item) ?? "");
+  if (picture) {
+    const bar = parts.bar * scale;
+    ctx.translate(0, bar);
+    drawCover(ctx, picture, w, h - bar, { x: 0.5, y: 0 }, "cover");
+  }
+};
+
 /** One layer, drawn in place: the caller saves and restores the context. */
 const drawLayer = (
   ctx: CanvasRenderingContext2D,
@@ -325,6 +351,8 @@ const drawLayer = (
     );
   } else if (item.kind === "text" || item.kind === "note") {
     drawText(ctx, item, textElementFor(item.id), w, h, scale);
+  } else if (isBrowserLayer(item)) {
+    drawBrowserWindow(ctx, item, pictures, w, h, scale);
   } else {
     const picture = pictures.get(currentImageUrl(item) ?? "");
     if (picture) {

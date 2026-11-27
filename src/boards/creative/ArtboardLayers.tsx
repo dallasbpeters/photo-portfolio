@@ -3,6 +3,8 @@ import { InstanceView } from "../components/InstanceView";
 import { DrawingView } from "../drawing/DrawingView";
 import { isDrawingConfig } from "../drawing/drawing";
 import { currentImageUrl } from "../itemOutput";
+import { BrowserWindowLayer } from "./BrowserWindowLayer";
+import { isBrowserLayer } from "./browserWindow";
 import type { Box } from "./creativeModel";
 import { fitOf, objectPositionOf, tintOf } from "./imageAnchor";
 import { imageRadius } from "./imageRadius";
@@ -58,6 +60,9 @@ export function LayerBody({
         width={item.width}
       />
     );
+  }
+  if (isBrowserLayer(item)) {
+    return <BrowserWindowLayer item={item} />;
   }
   const url = currentImageUrl(item);
   const tint = tintOf(item);
