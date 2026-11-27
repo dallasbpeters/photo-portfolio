@@ -17,8 +17,6 @@ import "./GuideBrandAnalysis.css";
  * The imagery brief, colour and type are left to the guide's own sections.
  */
 
-const pad = (n: number): string => String(n).padStart(2, "0");
-
 const SENTENCE_END = /(?<=[.!?])\s+/;
 
 const sentences = (text: string): string[] =>
@@ -51,13 +49,11 @@ function Page({
   brand,
   children,
   ground,
-  number,
   section,
 }: {
   brand: string;
   children: ReactNode;
   ground: Ground;
-  number: number;
   section: string;
 }) {
   return (
@@ -65,7 +61,6 @@ function Page({
       <header className="ba-page__top">
         <span className="ba-page__brand">{brand}</span>
         <span className="ba-page__section">{section}</span>
-        <span className="ba-page__num">{pad(number)}</span>
       </header>
       <div className="ba-page__body">{children}</div>
     </section>
@@ -163,9 +158,8 @@ function ValueColumns({ values }: { values: BrandValue[] }) {
         className="ba-values"
         style={{ "--ba-count": columns } as CSSProperties}
       >
-        {values.map((v, i) => (
+        {values.map((v) => (
           <li className="ba-values__item" key={v.name}>
-            <span className="ba-values__num">{pad(i + 1)}</span>
             <h4 className="ba-values__name">{v.name}</h4>
             <p className={sized("ba-body ba-values__why", v.why, 200)}>
               {v.why}
@@ -179,12 +173,10 @@ function ValueColumns({ values }: { values: BrandValue[] }) {
 
 /** One value to a page beside a photo, the photo swapping sides. */
 function ValuePhoto({
-  count,
   index,
   photo,
   value,
 }: {
-  count: number;
   index: number;
   photo: string;
   value: BrandValue;
@@ -204,9 +196,6 @@ function ValuePhoto({
             : "ba-half-text ba-half-text--right"
         }
       >
-        <span className="ba-values__num">
-          {pad(index + 1)} / {pad(count)}
-        </span>
         <h4 className="ba-values__name ba-values__name--large">{value.name}</h4>
         <p className={sized("ba-body", value.why, 260)}>{value.why}</p>
       </div>
@@ -231,7 +220,6 @@ const valuePages = (g: BrandGuidelines, photos: string[]): Spread[] => {
   return g.values.map((v, i) => ({
     body: (
       <ValuePhoto
-        count={g.values.length}
         index={i}
         photo={photos[(i + 1) % photos.length] ?? photos[0]}
         value={v}
@@ -350,9 +338,8 @@ function Headlines({ lines }: { lines: string[] }) {
         </p>
       </div>
       <ol className="ba-headlines">
-        {lines.map((h, i) => (
+        {lines.map((h) => (
           <li className="ba-headline" key={h}>
-            <span className="ba-headline__num">{pad(i + 1)}</span>
             <span className={sized("ba-headline__text", h, 70)}>{h}</span>
           </li>
         ))}
@@ -441,13 +428,9 @@ const spreadsOf = (g: BrandGuidelines, photos: string[]): Spread[] => {
 };
 
 /** The sections in order, once each, for the opener's contents. */
-const contentsOf = (spreads: Spread[]) =>
-  spreads.reduce<{ name: string; page: number }[]>((list, s, i) => {
-    if (!list.some((c) => c.name === s.section)) {
-      list.push({ name: s.section, page: i + 2 });
-    }
-    return list;
-  }, []);
+const contentsOf = (spreads: Spread[]): string[] => [
+  ...new Set(spreads.map((s) => s.section)),
+];
 
 export function GuideBrandAnalysis({
   accent,
@@ -465,29 +448,20 @@ export function GuideBrandAnalysis({
   const spreads = spreadsOf(g, photos);
   return (
     <div className="brand-analysis" style={style}>
-      <Page brand={brand} ground="accent" number={1} section="Contents">
+      <Page brand={brand} ground="accent" section="Contents">
         <h3 className="ba-opener__title">
           Brand
           <br />
           guidelines
         </h3>
         <ol className="ba-contents">
-          {contentsOf(spreads).map((c) => (
-            <li key={c.name}>
-              <span>{c.name}</span>
-              <span className="ba-page__num">{pad(c.page)}</span>
-            </li>
+          {contentsOf(spreads).map((name) => (
+            <li key={name}>{name}</li>
           ))}
         </ol>
       </Page>
-      {spreads.map((s, i) => (
-        <Page
-          brand={brand}
-          ground={s.ground}
-          key={s.key}
-          number={i + 2}
-          section={s.section}
-        >
+      {spreads.map((s) => (
+        <Page brand={brand} ground={s.ground} key={s.key} section={s.section}>
           {s.body}
         </Page>
       ))}

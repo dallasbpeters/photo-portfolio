@@ -211,15 +211,6 @@ export function BrandGuidePage() {
               <p>{doc.voice}</p>
             </div>
           ) : null}
-          <div className="guide-hero__strip">
-            {doc.palette.map((p) => (
-              <span
-                key={p.value + p.name}
-                style={{ background: p.value }}
-                title={p.name}
-              />
-            ))}
-          </div>
         </section>
 
         <section className="doc-band" id="guidelines-written">

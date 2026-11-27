@@ -77,14 +77,8 @@
 }
 
 .ba-page__section {
-  grid-column: 7 / 12;
+  grid-column: 7 / 13;
   color: var(--ba-muted);
-}
-
-.ba-page__num {
-  grid-column: 12 / 13;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
 }
 
 .ba-page__body {
@@ -161,13 +155,10 @@
   padding: 0;
   margin: 0;
   font-size: var(--ba-t-body);
-  font-variant-numeric: tabular-nums;
   list-style: none;
 }
 
 .ba-contents li {
-  display: flex;
-  justify-content: space-between;
   padding: 0.6cqi 0;
   border-top: var(--border-hairline, 1px) solid var(--ba-rule);
 }
@@ -313,14 +304,6 @@
   gap: 1cqi;
   padding-top: 1cqi;
   border-top: var(--border-hairline, 1px) solid var(--ba-ink);
-}
-
-.ba-values__num {
-  font-size: var(--ba-t-label);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--ba-mark);
-  letter-spacing: 0.08em;
 }
 
 .ba-values__name {
@@ -479,18 +462,8 @@
 }
 
 .ba-headline {
-  display: grid;
-  grid-template-columns: 4cqi 1fr;
-  align-items: baseline;
   padding: 1.2cqi 0;
   border-top: var(--border-hairline, 1px) solid var(--ba-rule);
-}
-
-.ba-headline__num {
-  font-size: var(--ba-t-label);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--ba-mark);
 }
 
 .ba-headline__text {

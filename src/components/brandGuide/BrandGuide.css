@@ -86,18 +86,6 @@
   }
 }
 
-.guide-hero__strip {
-  display: flex;
-  height: 2rem;
-  margin-top: 3rem;
-  overflow: hidden;
-  box-shadow: inset 0 0 0 1px var(--line);
-
-  & span {
-    flex: 1;
-  }
-}
-
 /*
  * Nothing on the guide is set below 12px; small labels sit at 0.875rem because
  * a brand's face is often condensed, and condensed type reads smaller.
