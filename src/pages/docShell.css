@@ -268,7 +268,7 @@
   display: flex;
   flex-direction: column;
   gap: calc(var(--spacing) * 5);
-  padding: calc(var(--doc-band-pad) * 1.25) 0 0 0;
+  padding: var(--doc-band-pad) 0;
   scroll-margin-top: calc(var(--spacing) * 4);
   border-block-end: 1px solid var(--doc-rule);
 }
