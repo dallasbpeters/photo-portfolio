@@ -381,7 +381,7 @@
   font-family: var(--guide-head-font, inherit);
   font-size: calc(var(--ba-t-lede) * 0.85);
   font-weight: 600;
-  line-height: 1.05;
+  line-height: 1.5;
   white-space: nowrap;
 }
 
