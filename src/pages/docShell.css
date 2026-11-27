@@ -267,7 +267,6 @@
 .doc-band {
   display: flex;
   flex-direction: column;
-  gap: calc(var(--spacing) * 5);
   padding: var(--doc-band-pad) var(--doc-band-pad) 0 0;
   scroll-margin-top: calc(var(--spacing) * 4);
   border-block-end: 1px solid var(--doc-rule);
@@ -287,12 +286,14 @@
 }
 
 .doc-band__title {
-  padding-inline: var(--doc-band-pad);
+  padding: var(--doc-band-pad);
   font-family: var(--doc-head-font);
-  font-size: clamp(1.75rem, 5vw, 18.75rem);
-  font-weight: 800;
+  font-size: 1rem;
+  font-weight: 600;
   line-height: 1;
+  color: contrast-color(var(--guide-ink));
   letter-spacing: -0.02em;
+  background-color: var(--guide-ink);
 }
 
 .doc-band__body {
