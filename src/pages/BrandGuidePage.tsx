@@ -259,7 +259,6 @@ export function BrandGuidePage() {
 
         {doc.shaders.length > 0 ? (
           <section className="doc-band" id="shaders">
-            <h2 className="doc-band__title">Shaders</h2>
             <ShaderSection shaders={doc.shaders} />
           </section>
         ) : null}
