@@ -289,7 +289,7 @@ export function LogoSection({ doc }: { doc: BrandKitDoc }) {
               {logo.minWidth ? <span>Min width {logo.minWidth}px</span> : null}
               {logo.clearSpace ? (
                 <span>
-                  Clear space {Math.round(logo.clearSpace * 100)}% of width
+                  Clear space {Math.round(logo.clearSpace * 100)}% of height
                 </span>
               ) : null}
               <a className="guide-download" download href={logo.url}>

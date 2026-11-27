@@ -86,8 +86,10 @@ export function LogoConstruction({
   const ink = inkOn(ground) === "dark" ? "#111111" : "#ffffff";
   const w = HEIGHT * aspect;
   const h = HEIGHT;
-  // The kit writes clear space as a share of the mark's width; one unit.
-  const c = Math.max(0, logo.clearSpace) * w;
+  // Clear space is measured off the mark's height (its cap height), the way
+  // brand books do — a share of the width makes a wide wordmark demand an
+  // absurd margin, while a share of the height stays sane for any shape.
+  const c = Math.max(0, logo.clearSpace) * h;
   // A unit for the drawing's breathing room, even when no clear space is set.
   const u = c > 0 ? c : h * 0.2;
   // Grid lines run this far past the outer clear boundary, and the page has
@@ -172,7 +174,7 @@ export function LogoConstruction({
       </svg>
       <figcaption className="guide-construct__caption">
         {c > 0
-          ? `Keep one clear block of space on every side — ${Math.round(logo.clearSpace * 100)}% of the mark's width.`
+          ? `Keep one clear block of space on every side — ${Math.round(logo.clearSpace * 100)}% of the mark's height.`
           : "No clear space set for this mark yet. Set it in the kit, under Logos."}
       </figcaption>
     </figure>
