@@ -232,7 +232,6 @@
     overflow-y: auto;
     scrollbar-width: none;
     border-block-end: 0;
-    border-inline-end: 1px solid var(--doc-rule);
   }
 
   .doc-nav__list {
