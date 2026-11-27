@@ -51,7 +51,9 @@ export const isClaudeVisionConfigured = async (): Promise<boolean> =>
 export const describeWithClaude = async (
   imageUrls: string[],
   system: string,
-  prompt: string
+  prompt: string,
+  /** Reply ceiling; a reading needs little, written guidelines need more. */
+  maxTokens = 1024
 ): Promise<string> => {
   const token = await claudeToken();
   if (!token) {
@@ -59,7 +61,7 @@ export const describeWithClaude = async (
   }
   const res = await fetch(MESSAGES_URL, {
     body: JSON.stringify({
-      max_tokens: 1024,
+      max_tokens: maxTokens,
       messages: [
         {
           content: [

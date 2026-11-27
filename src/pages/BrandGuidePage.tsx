@@ -1,10 +1,11 @@
-import { ArrowLeft, FileText, Printer } from "lucide-react";
+import { ArrowLeft, FileText, PenLine, Printer } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Toaster, toast } from "sonner";
 import useSWR from "swr";
 import { parseFontRef } from "../../config/fontRef.js";
 import { GuideGuidelines } from "../components/brandGuide/GuideGuidelines";
+import { GuideProse } from "../components/brandGuide/GuideProse";
 import {
   ColorSection,
   ImagerySection,
@@ -31,6 +32,7 @@ import { DocSidebar } from "./DocShell";
 
 const SECTIONS = [
   ["foundation", "Foundation"],
+  ["guidelines-written", "Guidelines"],
   ["color", "Color"],
   ["type", "Type"],
   ["shaders", "Shaders"],
@@ -61,11 +63,34 @@ export function BrandGuidePage() {
   const { kitId } = useParams<{ kitId: string }>();
   const navigate = useNavigate();
   const [authed] = useState(() => Boolean(authStorage.getToken()));
-  const { data: kit, error } = useSWR(
+  const {
+    data: kit,
+    error,
+    mutate,
+  } = useSWR(
     authed && kitId ? ["kit", kitId] : null,
     () => brandKitsApi.get(kitId as string),
     { refreshInterval: 5000 }
   );
+  const [writingGuides, setWritingGuides] = useState(false);
+
+  const writeGuidelines = async () => {
+    if (!kit) {
+      return;
+    }
+    setWritingGuides(true);
+    try {
+      await brandKitsApi.writeGuidelines(kit.id);
+      await mutate();
+      toast.success("Guidelines written. They're on the page now.");
+    } catch (e) {
+      toast.error(
+        e instanceof Error ? e.message : "Couldn't write the guidelines"
+      );
+    } finally {
+      setWritingGuides(false);
+    }
+  };
 
   useEffect(() => {
     if (!authed) {
@@ -140,6 +165,16 @@ export function BrandGuidePage() {
               </button>
               <button
                 className="doc-shell__action doc-shell__action--quiet"
+                disabled={writingGuides}
+                onClick={() => void writeGuidelines()}
+                title="Have Claude write the brand's guidelines from this kit"
+                type="button"
+              >
+                <PenLine aria-hidden size={14} />{" "}
+                {writingGuides ? "Writing…" : "Write guidelines"}
+              </button>
+              <button
+                className="doc-shell__action doc-shell__action--quiet"
                 onClick={() => window.print()}
                 type="button"
               >
@@ -184,6 +219,17 @@ export function BrandGuidePage() {
               />
             ))}
           </div>
+        </section>
+
+        <section className="doc-band" id="guidelines-written">
+          <h2 className="doc-band__title">Guidelines</h2>
+          {doc.guidelines.trim() ? (
+            <GuideProse text={doc.guidelines} />
+          ) : (
+            <p>
+              No written guidelines yet. Choose Write guidelines to make them.
+            </p>
+          )}
         </section>
 
         <section className="doc-band" id="color">

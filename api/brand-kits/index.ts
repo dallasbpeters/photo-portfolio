@@ -11,6 +11,7 @@ import {
   listComponents,
   saveComponent,
 } from "../_lib/brandComponents.js";
+import { writeGuidelines } from "../_lib/brandGuidelines.js";
 import { loadKit, loadKits, writeKitVersion } from "../_lib/brandKitStore.js";
 import { componentDocs } from "../_lib/componentDocs.js";
 import { handleCors } from "../_lib/cors.js";
@@ -232,6 +233,39 @@ async function handleCopy(
   }
 }
 
+async function handleGuidelines(
+  sql: Sql,
+  body: Record<string, unknown>,
+  res: VercelResponse
+) {
+  const kitId = String(body.kitId ?? "");
+  const kit = UUID_RE.test(kitId) ? await loadKit(sql, kitId) : null;
+  if (!kit) {
+    return res.status(404).json({ error: "That brand kit wasn't found" });
+  }
+  try {
+    const guidelines = await writeGuidelines(kit);
+    // Stored on the kit's own document as a new version, not on the resolved
+    // one, so a parent's values are not copied into the child.
+    const written = await writeKitVersion(sql, kit.id, {
+      ...kit.doc,
+      guidelines,
+    });
+    if (!written) {
+      return res.status(500).json({ error: "Could not save the guidelines" });
+    }
+    return res.status(200).json({ guidelines, version: written.version });
+  } catch (e) {
+    console.error("[brand-kits] guidelines", e);
+    return res.status(502).json({
+      error:
+        e instanceof Error
+          ? e.message
+          : "Couldn't write the guidelines just now",
+    });
+  }
+}
+
 /**
  * The actions that work from a kit rather than create one: ad copy and
  * pictures for the creative editor, and keeping a logo a site scan found.
@@ -245,6 +279,11 @@ async function handleKitAction(
   // Ad copy in a kit's voice, for the creative editor (_lib/creativeCopy.ts).
   if (body.action === "copy") {
     await handleCopy(sql, body, res);
+    return true;
+  }
+  // The brand's guidelines, written by Claude (_lib/brandGuidelines.ts).
+  if (body.action === "guidelines") {
+    await handleGuidelines(sql, body, res);
     return true;
   }
   // A picture from the kit, for the creative editor (_lib/creativeImage.ts).

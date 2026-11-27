@@ -183,6 +183,7 @@ export interface BrandKitDoc {
   componentsFrom: string | null;
   /** The guideline pages: frames on a board, shown live in the guide. */
   guidelinePages: GuidePage[];
+  guidelines: string;
   /**
    * The collection that is this brand's image library: photography, product
    * shots, past work. A link rather than a copy, so the library is managed
@@ -230,6 +231,7 @@ export const EMPTY_KIT: BrandKitDoc = {
   componentStyles: [],
   componentsFrom: null,
   guidelinePages: [],
+  guidelines: "",
   libraryCollectionId: null,
   logos: [],
   look: null,
@@ -347,6 +349,7 @@ export const sanitizeKitDoc = (input: unknown): BrandKitDoc => {
         ? raw.componentsFrom.toLowerCase()
         : null,
     guidelinePages: cleanGuidePages(raw.guidelinePages),
+    guidelines: clampText(raw.guidelines, 16_000),
     libraryCollectionId:
       typeof raw.libraryCollectionId === "string" &&
       UUID.test(raw.libraryCollectionId)
@@ -481,6 +484,7 @@ export const resolveKitDoc = (
         : parent.componentStyles,
     componentsFrom: child.componentsFrom ?? parent.componentsFrom,
     guidelinePages: child.guidelinePages,
+    guidelines: child.guidelines.trim() ? child.guidelines : parent.guidelines,
     libraryCollectionId:
       child.libraryCollectionId ?? parent.libraryCollectionId,
     logos: child.logos.length > 0 ? child.logos : parent.logos,

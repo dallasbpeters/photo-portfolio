@@ -546,3 +546,29 @@
     break-inside: avoid;
   }
 }
+
+.guide-prose {
+  max-width: 44rem;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.guide-prose p {
+  margin: 0 0 1rem;
+}
+
+.guide-prose__subhead {
+  margin: 1.75rem 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.guide-prose__list {
+  padding-left: 1.25rem;
+  margin: 0 0 1rem;
+}
+
+.guide-prose__list li {
+  margin: 0 0 0.375rem;
+}

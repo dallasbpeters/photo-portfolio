@@ -323,4 +323,27 @@ export const brandKitsApi = {
     };
     return json.variants;
   },
+
+  /**
+   * Has Claude write the brand's guidelines from the kit, and saves them as a
+   * new version. Returns the written prose and the new version number.
+   */
+  writeGuidelines: async (
+    id: string
+  ): Promise<{ guidelines: string; version: number | null }> => {
+    const res = await fetch(`${apiBase()}/api/brand-kits`, {
+      body: JSON.stringify({ action: "guidelines", kitId: id }),
+      headers: jsonHeaders(),
+      method: "POST",
+    });
+    if (!res.ok) {
+      throw new Error(
+        await readPageError(res, "Couldn't write the guidelines")
+      );
+    }
+    return (await res.json()) as {
+      guidelines: string;
+      version: number | null;
+    };
+  },
 };
