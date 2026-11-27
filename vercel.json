@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "installCommand": "pnpm config set //npm.hugeicons.com/:_authToken \"$HUGEICONS_TOKEN\" && pnpm install",
-  "buildCommand": "{ [ \"$VERCEL_ENV\" != production ] || pnpm db:migrate; } && pnpm build",
+  "buildCommand": "{ [ \"$VERCEL_ENV\" != production ] || pnpm db:migrate; } && pnpm exec turbo run build",
   "headers": [
     {
       "source": "/(.*)",

@@ -1,0 +1,80 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "ui": "stream",
+  "globalDependencies": ["package.json", "pnpm-lock.yaml", "tsconfig.json"],
+  "tasks": {
+    "build": {
+      "env": ["VITE_SITE", "SITE", "HUGEICONS_TOKEN"],
+      "inputs": [
+        "src/**",
+        "config/**",
+        "public/**",
+        "index.html",
+        "vite.config.ts",
+        "postcss.config.*",
+        "tailwind.config.*",
+        "components.json"
+      ],
+      "outputs": ["dist/**"]
+    },
+    "build:addison": {
+      "env": ["VITE_SITE", "SITE", "HUGEICONS_TOKEN"],
+      "inputs": [
+        "src/**",
+        "config/**",
+        "public/**",
+        "index.html",
+        "vite.config.ts",
+        "postcss.config.*",
+        "tailwind.config.*",
+        "components.json"
+      ],
+      "outputs": ["dist/**"]
+    },
+    "build:cyan": {
+      "env": ["VITE_SITE", "SITE", "HUGEICONS_TOKEN"],
+      "inputs": [
+        "src/**",
+        "config/**",
+        "public/**",
+        "index.html",
+        "vite.config.ts",
+        "postcss.config.*",
+        "tailwind.config.*",
+        "components.json"
+      ],
+      "outputs": ["dist/**"]
+    },
+    "build:dallas-images": {
+      "env": ["VITE_SITE", "SITE", "HUGEICONS_TOKEN"],
+      "inputs": [
+        "src/**",
+        "config/**",
+        "public/**",
+        "index.html",
+        "vite.config.ts",
+        "postcss.config.*",
+        "tailwind.config.*",
+        "components.json"
+      ],
+      "outputs": ["dist/**"]
+    },
+    "lint": {
+      "inputs": [
+        "src/**",
+        "api/**",
+        "config/**",
+        "scripts/**",
+        "db/**",
+        ".oxlintrc.json",
+        "file-size-baseline.json"
+      ]
+    },
+    "lint:ui": {
+      "inputs": ["src/**", ".oxlintrc.json"]
+    },
+    "test": {
+      "inputs": ["src/**", "config/**", "api/**", "vitest.config.ts"]
+    }
+  }
+}
