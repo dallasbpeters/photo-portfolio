@@ -286,11 +286,9 @@ export function LogoSection({ doc }: { doc: BrandKitDoc }) {
             <ToneLogo grounds={grounds} logo={logo} />
             <footer className="guide-logos__meta">
               <strong>{logo.label || "Logo"}</strong>
-              {logo.minWidth ? <span>Min width {logo.minWidth}px</span> : null}
+              {logo.minWidth ? <span>Min {logo.minWidth}px</span> : null}
               {logo.clearSpace ? (
-                <span>
-                  Clear space {Math.round(logo.clearSpace * 100)}% of height
-                </span>
+                <span>Clear {Math.round(logo.clearSpace * 100)}%</span>
               ) : null}
               <a className="guide-download" download href={logo.url}>
                 <Download size={12} /> Download
