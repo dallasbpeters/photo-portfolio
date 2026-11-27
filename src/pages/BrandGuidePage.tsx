@@ -242,13 +242,6 @@ export function BrandGuidePage() {
           <TypeSection doc={doc} />
         </section>
 
-        {doc.shaders.length > 0 ? (
-          <section className="doc-band" id="shaders">
-            <h2 className="doc-band__title">Shaders</h2>
-            <ShaderSection shaders={doc.shaders} />
-          </section>
-        ) : null}
-
         <section className="doc-band" id="logo">
           <h2 className="doc-band__title">Logo</h2>
           <LogoSection doc={doc} />
@@ -258,6 +251,13 @@ export function BrandGuidePage() {
           <h2 className="doc-band__title">Imagery</h2>
           <ImagerySection doc={doc} />
         </section>
+
+        {doc.shaders.length > 0 ? (
+          <section className="doc-band" id="shaders">
+            <h2 className="doc-band__title">Shaders</h2>
+            <ShaderSection shaders={doc.shaders} />
+          </section>
+        ) : null}
 
         <section className="doc-band--no-padding" id="guidelines">
           <GuideGuidelines kit={kit} />

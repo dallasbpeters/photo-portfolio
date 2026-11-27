@@ -13,7 +13,6 @@ export function ShaderSection({ shaders }: { shaders: KitShader[] }) {
           <div className="guide-shader__preview">
             <KitShaderPreview shader={shader} />
           </div>
-          <h3 className="guide-shader__name">{shader.name}</h3>
         </article>
       ))}
     </div>
