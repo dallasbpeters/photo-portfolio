@@ -472,3 +472,15 @@
     color-mix(in oklch, currentcolor 25%, transparent);
   border-radius: var(--radius-inner);
 }
+
+/* Text angle: the typed number on its row, the slider under it. */
+.svg-editor-panel__angle {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.svg-editor-panel__slider {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--board-ink);
+}

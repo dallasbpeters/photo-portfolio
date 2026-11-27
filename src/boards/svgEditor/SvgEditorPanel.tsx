@@ -9,6 +9,7 @@ import { SvgEditorDocument } from "./SvgEditorDocument";
 import { SvgEditorEffects } from "./SvgEditorEffects";
 import { SvgEditorRotate } from "./SvgEditorRotate";
 import { SvgEditorShapeStyle } from "./SvgEditorShapeStyle";
+import { SvgEditorTextTransform } from "./SvgEditorTextTransform";
 import { setKeepProportions, useKeepProportions } from "./scale";
 
 /**
@@ -138,6 +139,7 @@ export function SvgEditorPanel({
           </label>
         </section>
       ) : null}
+      <SvgEditorTextTransform engine={engine} />
       {engine.hasText ? (
         <section className="svg-editor-panel__section">
           <Button
