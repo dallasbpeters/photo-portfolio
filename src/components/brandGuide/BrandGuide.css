@@ -42,6 +42,10 @@
   letter-spacing: 0.16em;
 }
 
+.guide-hero {
+  padding-block-start: 1rem;
+}
+
 .guide-eyebrow {
   font-size: 0.875rem;
   font-weight: 600;
@@ -188,7 +192,7 @@
 
 .guide-type {
   display: grid;
-  grid-template-columns: minmax(8rem, 14rem) 1fr;
+  grid-template-columns: minmax(11rem, 22rem) 1fr;
   gap: 2rem;
   align-items: center;
   padding: 2rem;
@@ -197,8 +201,9 @@
 }
 
 .guide-type__specimen {
-  font-size: clamp(5rem, 10vw, 9rem);
-  line-height: 1;
+  overflow: hidden;
+  font-size: clamp(9rem, 19vw, 17rem);
+  line-height: 0.82;
   color: var(--guide-accent-ink);
 }
 
@@ -223,6 +228,17 @@
   margin-top: 0.75rem;
   font-size: clamp(1.25rem, 2.4vw, 2rem);
   line-height: 1.25;
+}
+
+.guide-type__glyphs {
+  display: grid;
+  gap: 0.2rem;
+  margin-top: 1rem;
+  font-size: clamp(1rem, 1.9vw, 1.5rem);
+  line-height: 1.3;
+  color: var(--on);
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
 }
 
 .guide-type__weights {
@@ -302,49 +318,18 @@
   overflow: visible;
 }
 
-.guide-construct__band {
-  fill: color-mix(in oklch, var(--guide-accent) 18%, transparent);
-}
-
 .guide-construct__grid line {
-  stroke: color-mix(in oklch, currentcolor 10%, transparent);
+  stroke: color-mix(in oklch, currentcolor 12%, transparent);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
 
-.guide-construct__zone {
-  fill: none;
-  stroke: color-mix(in oklch, currentcolor 30%, transparent);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
+.guide-construct__clear {
+  fill: color-mix(in oklch, currentcolor 12%, transparent);
 }
 
-.guide-construct__mark {
-  fill: none;
-  stroke: color-mix(in oklch, currentcolor 45%, transparent);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
-
-.guide-construct__dim {
-  stroke: color-mix(in oklch, currentcolor 55%, transparent);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
-
-.guide-construct__dim--acc {
-  stroke: var(--guide-accent);
-}
-
-.guide-construct__label {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
-  fill: color-mix(in oklch, currentcolor 75%, transparent);
-}
-
-.guide-construct__label--acc {
-  fill: var(--guide-accent);
+.guide-construct__box {
+  fill: color-mix(in oklch, currentcolor 5%, transparent);
 }
 
 .guide-construct__caption {
