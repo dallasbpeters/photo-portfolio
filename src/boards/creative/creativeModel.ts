@@ -1,6 +1,7 @@
 import type { BrandKitDoc } from "../../../config/brandKit.js";
 import { MAX_FONT_SIZE, MIN_FONT_SIZE } from "../../../config/canvas";
 import { containedBy } from "../../../config/graph";
+import { browserConfigOf } from "../../../config/nodes/browser.js";
 import { BLANK_ITEM } from "../../components/admin/boardEditor/placement";
 import type { BoardItem } from "../../types";
 import type { DrawingConfig } from "../drawing/drawing";
@@ -26,7 +27,20 @@ export interface Box {
 /** The kinds the editor can place and style. */
 export type LayerKind = "component" | "image" | "shape" | "text";
 
+/**
+ * A browser node's screenshot, when it has one. A browser node set on a
+ * frame is a picture of a web page in the design: the frame shows, exports
+ * and publishes its screenshot like any other picture layer.
+ */
+export const browserShotOf = (item: BoardItem): string | null =>
+  item.kind === "op" && item.nodeType === "browser"
+    ? (browserConfigOf(item.config).capture?.url ?? null)
+    : null;
+
 export const layerKind = (item: BoardItem): LayerKind | null => {
+  if (browserShotOf(item)) {
+    return "image";
+  }
   if (item.kind === "text" || item.kind === "note") {
     return "text";
   }
@@ -46,7 +60,19 @@ export const layerKind = (item: BoardItem): LayerKind | null => {
 export const layersOf = (frame: BoardItem, items: BoardItem[]): BoardItem[] =>
   containedBy(frame, items)
     .filter((item) => layerKind(item) !== null)
+    .map(asLayer)
     .sort((a, b) => a.z - b.z);
+
+/**
+ * An item as the frame draws it. A browser node is drawn as its latest
+ * screenshot: always the latest, so a new screenshot shows at once.
+ */
+const asLayer = (item: BoardItem): BoardItem => {
+  const shot = browserShotOf(item);
+  return shot
+    ? { ...item, imageUrl: shot, result: null, thumbUrl: shot }
+    : item;
+};
 
 const topZ = (items: BoardItem[]): number =>
   Math.max(0, ...items.map((item) => item.z)) + 1;

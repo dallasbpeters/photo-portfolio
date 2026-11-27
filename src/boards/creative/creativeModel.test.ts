@@ -34,6 +34,35 @@ const frame = item({
 });
 
 describe("layers", () => {
+  it("take in a browser node as the picture of its screenshot", () => {
+    const shot = "https://example.com/shot.png";
+    const board = [
+      frame,
+      item({
+        config: { captureHeight: 800, captureUrl: shot, captureWidth: 1200 },
+        id: "browser",
+        kind: "op",
+        nodeType: "browser",
+        x: 1100,
+        y: 1100,
+        z: 3,
+      }),
+      // No screenshot yet: nothing to draw, so not a layer.
+      item({
+        config: {},
+        id: "blank",
+        kind: "op",
+        nodeType: "browser",
+        x: 1100,
+        y: 1100,
+      }),
+    ];
+    const [layer] = layersOf(frame, board);
+    expect(layersOf(frame, board)).toHaveLength(1);
+    expect(layer?.id).toBe("browser");
+    expect(layer?.imageUrl).toBe(shot);
+  });
+
   it("are the frame's own items, back to front", () => {
     const board = [
       frame,
