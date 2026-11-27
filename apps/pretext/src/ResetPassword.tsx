@@ -5,6 +5,7 @@ import { Card } from "./kit/Card";
 import { Input } from "./kit/Input";
 import { Text } from "./kit/Text";
 import { go } from "./navigation";
+import posthog from "./posthog";
 
 export function ResetPassword() {
   const [token] = useState(() =>
@@ -39,6 +40,9 @@ export function ResetPassword() {
       if (result.error) {
         setError(result.error.message || "Couldn’t reset your password.");
       } else {
+        posthog.capture(
+          token ? "password_reset_completed" : "password_reset_requested"
+        );
         setComplete(true);
       }
     } catch {

@@ -9,6 +9,7 @@ import { Badge, type BadgeVariant } from "../kit/Badge";
 import { Button } from "../kit/Button";
 import { useToast } from "../kit/Toast";
 import { projectPath, stages } from "../navigation";
+import posthog from "../posthog";
 import { Glyph } from "./Glyph";
 import {
   frontier,
@@ -199,6 +200,10 @@ export function StageFooter({
   };
   const complete = () => {
     update((s) => setDone(s, stage, true));
+    posthog.capture("stage_completed", {
+      stage_id: stages[stage][2],
+      stage_number: stage + 1,
+    });
     const nextStage = stage + 1 < stages.length ? stage + 1 : null;
     toast(`${stages[stage][0]} marked complete.`, {
       actionLabel:

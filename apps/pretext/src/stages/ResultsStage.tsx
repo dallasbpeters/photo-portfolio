@@ -15,6 +15,7 @@ import { Tabs } from "../kit/Tabs";
 import { Tag } from "../kit/Tag";
 import { Text } from "../kit/Text";
 import { go, projectPath } from "../navigation";
+import posthog from "../posthog";
 import { evidenceFindings } from "./EvidenceFindings";
 import { Glyph } from "./Glyph";
 import { ResultDetail } from "./ResultDetail";
@@ -99,6 +100,11 @@ export function ResultsStage({
         text: r.finding,
       }));
     update((s) => ({ ...s, findings: [...s.findings, ...records] }));
+    if (records.length) {
+      posthog.capture("findings_generated", {
+        finding_count: records.length,
+      });
+    }
     return records;
   }
   function move(id: string, target: string) {

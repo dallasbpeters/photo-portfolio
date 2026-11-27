@@ -6,6 +6,7 @@ import { Checkbox } from "../kit/Checkbox";
 import { Progress } from "../kit/Progress";
 import { Text } from "../kit/Text";
 import { useToast } from "../kit/Toast";
+import posthog from "../posthog";
 import { FileActions, useFileSelection } from "./FileSelection";
 import { IngestionGuide } from "./IngestionGuide";
 import type { Sorted } from "./IntakeDrop";
@@ -177,6 +178,11 @@ export function IngestionStage({
   const selection = useFileSelection(state.files);
   // Files from the one drop zone, each into the section it was said to be.
   const addSorted = (sorted: Sorted[]) => {
+    const categories = [...new Set(sorted.map(({ category }) => category))];
+    posthog.capture("documents_added", {
+      categories,
+      document_count: sorted.length,
+    });
     update((s) => ({
       ...s,
       files: [

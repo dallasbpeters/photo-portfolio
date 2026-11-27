@@ -17,6 +17,7 @@ import { Card } from "../kit/Card";
 import { Tag } from "../kit/Tag";
 import { Text } from "../kit/Text";
 import { useToast } from "../kit/Toast";
+import posthog from "../posthog";
 import { AccordionStack } from "./AccordionStack";
 import { type DraftView, manuscriptText } from "./DraftingPanels";
 import { DraftingSetupView } from "./DraftingSetup";
@@ -109,6 +110,10 @@ function ManuscriptPlan({
   const generate = (id: SectionId, title: string) => {
     const before = state.sections[id];
     update((s) => ({ ...s, sections: { ...s.sections, [id]: aiDrafts[id] } }));
+    posthog.capture("manuscript_section_generated", {
+      generation_type: before ? "regenerated" : "generated",
+      section_id: id,
+    });
     toast(
       before
         ? `${title} regenerated. Your earlier text was replaced.`
@@ -278,6 +283,9 @@ export function DraftingStage({
                 `${project.replace(/\s+/g, "_")}_manuscript.txt`,
                 manuscriptText(project, state)
               );
+              posthog.capture("manuscript_exported", {
+                drafted_section_count: drafted,
+              });
               toast("Manuscript exported as plain text.");
             }}
           >

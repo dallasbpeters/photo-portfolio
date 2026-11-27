@@ -8,6 +8,7 @@ import { LoginCard, type LoginCredentials } from "./kit/LoginCard";
 import { Logo } from "./kit/Logo";
 import { Text } from "./kit/Text";
 import { go } from "./navigation";
+import posthog from "./posthog";
 import { ResetPassword } from "./ResetPassword";
 import { AppIcon } from "./shell/AppIcon";
 import { Dashboard as ShellDashboard } from "./shell/Dashboard";
@@ -148,6 +149,7 @@ function RequestAccess() {
           result.error.message || "Couldn’t submit your request."
         );
       } else {
+        posthog.capture("access_requested");
         setSent(true);
       }
     } catch {

@@ -8,6 +8,7 @@ import "./shell/AppShell.css";
 import "./shell/theme-dark.css";
 import { Agentation } from "agentation";
 import { applyTheme } from "./shell/theme";
+import "./posthog";
 
 applyTheme();
 

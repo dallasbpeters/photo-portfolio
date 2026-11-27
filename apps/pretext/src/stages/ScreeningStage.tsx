@@ -16,6 +16,7 @@ import { Tag } from "../kit/Tag";
 import { Text } from "../kit/Text";
 import { useToast } from "../kit/Toast";
 import { Tooltip } from "../kit/Tooltip";
+import posthog from "../posthog";
 import type { BackgroundTopic } from "./backgroundTopics";
 import { EvidenceDetail, type evidenceFindings } from "./EvidenceFindings";
 import { Glyph } from "./Glyph";
@@ -280,6 +281,12 @@ export function ScreeningStage({
         ...Object.fromEntries(ids.map((id) => [id, next])),
       })
     );
+    if (next === "shortlisted") {
+      posthog.capture("paper_shortlisted", {
+        paper_count: ids.length,
+        scope_type: background ? "background" : "finding",
+      });
+    }
     toast(message, {
       actionLabel: "Undo",
       onAction: () =>

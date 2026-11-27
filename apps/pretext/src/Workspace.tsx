@@ -1,6 +1,13 @@
 import ArrowLeft01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowLeft01Icon";
 import { useDevMode } from "@rolemodel/dev-overlay/activation";
-import { lazy, type ReactElement, Suspense, useMemo } from "react";
+import {
+  lazy,
+  type ReactElement,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+} from "react";
 import { authClient } from "./auth";
 import { Dashboard, Login } from "./EntryScreens";
 import { Button } from "./kit/Button";
@@ -17,6 +24,7 @@ import {
   useProjects,
   useRoute,
 } from "./navigation";
+import posthog from "./posthog";
 import { Study } from "./Study";
 import { AppHeader } from "./shell/AppHeader";
 import { AppIcon } from "./shell/AppIcon";
@@ -102,6 +110,7 @@ async function signOut(toast: (message: string) => void) {
     toast("Couldn’t reach Pretext. Try signing out again.");
     return;
   }
+  posthog.reset();
   go("/login");
   toast("You have signed out.");
 }
@@ -116,7 +125,26 @@ function WorkspaceContent({
   const { projects } = useProjects();
   const { toast } = useToast();
   const { data: session, isPending, refetch } = sessionState;
-  const signed = Boolean(session?.user);
+  const identifiedUserId = useRef<string | undefined>(undefined);
+  const user = session?.user;
+
+  useEffect(() => {
+    if (!user?.id) {
+      return;
+    }
+
+    if (identifiedUserId.current && identifiedUserId.current !== user.id) {
+      posthog.reset();
+    }
+
+    posthog.identify(user.id, {
+      email: user.email,
+      name: user.name,
+    });
+    identifiedUserId.current = user.id;
+  }, [user?.email, user?.id, user?.name]);
+
+  const signed = Boolean(user);
   const [, requestedArea = "", encoded = "", step = ""] = route.split("/");
   const area =
     signed && requestedArea === "login" ? "dashboard" : requestedArea;

@@ -12,6 +12,7 @@ import { Text } from "../kit/Text";
 import { useToast } from "../kit/Toast";
 import { go, type Project, projectPath, useProjects } from "../navigation";
 import { ProjectTable, ProjectTableSkeleton } from "../ProjectTable";
+import posthog from "../posthog";
 import { AppIcon } from "./AppIcon";
 import {
   DeleteProjectDialog,
@@ -132,6 +133,7 @@ export function Dashboard() {
         actions={{
           onArchive: (project) => {
             store.archive(project.id);
+            posthog.capture("project_archived");
             toast(`${project.name} archived.`, {
               actionLabel: "Undo",
               onAction: () => store.restore(project.id),
@@ -141,6 +143,7 @@ export function Dashboard() {
           onRename: setRenaming,
           onRestore: (project) => {
             store.restore(project.id);
+            posthog.capture("project_restored");
             toast(`${project.name} restored.`);
           },
         }}
@@ -218,6 +221,9 @@ export function Dashboard() {
       <NewProjectDialog
         onCreate={(input) => {
           const project = store.add(input);
+          posthog.capture("project_created", {
+            project_count: all.length + 1,
+          });
           changeFilter("all");
           toast(`${project.name} created.`, {
             actionLabel: "Open",
@@ -245,6 +251,7 @@ export function Dashboard() {
         onDelete={() => {
           if (deleting) {
             const undo = store.remove(deleting.id);
+            posthog.capture("project_deleted");
             toast(`${deleting.name} deleted.`, {
               actionLabel: "Undo",
               onAction: undo,
