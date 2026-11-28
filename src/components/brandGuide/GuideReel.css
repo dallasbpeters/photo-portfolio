@@ -53,8 +53,8 @@
 .guide-reel__track--collage {
   box-sizing: border-box;
   /* The page's width, edge to edge, its first piece in line with the text. */
-  height: clamp(30rem, 70vh, 48rem);
-  padding-block: 3.5rem;
+  height: clamp(36rem, 85vh, 60rem);
+  padding-block: 5rem;
   padding-inline: var(--guide-main-start, 0) var(--guide-main-end, 0);
   margin-inline: calc(-1 * var(--guide-main-start, 0))
     calc(-1 * var(--guide-main-end, 0));
@@ -140,7 +140,7 @@
   .guide-reel__item:not([data-seen])
   .guide-reel__float {
   opacity: 0;
-  transform: translateY(3rem);
+  transform: translateY(1.25rem);
 }
 
 /* The caption is said under the row, for the piece in view. */
