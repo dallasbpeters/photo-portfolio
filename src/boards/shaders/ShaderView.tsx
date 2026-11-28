@@ -4,6 +4,7 @@ import * as ShaderComponents from "shaders/react";
 import { useIsOnScreen } from "../hooks/useIsOnScreen";
 import {
   isEffect,
+  liftCursorOverlays,
   normalizeLayers,
   type ShaderConfig,
   type ShaderLayer,
@@ -94,8 +95,11 @@ export function ShaderView({ config, imageUrl, onAddSource }: ShaderViewProps) {
   // both walk the whole tree.
   const stacked = useMemo(
     () =>
-      activeLayers(
-        withImage(normalizeLayers(config.layers), imageUrl, config.imageFit)
+      // Cursor layers above any picture, stacks saved before included.
+      liftCursorOverlays(
+        activeLayers(
+          withImage(normalizeLayers(config.layers), imageUrl, config.imageFit)
+        )
       ),
     [config.layers, config.imageFit, imageUrl]
   );

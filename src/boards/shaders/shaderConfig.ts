@@ -346,6 +346,29 @@ const isCursorOverlay = (layer: ShaderLayer): boolean =>
   !isEffect(layer.name) && shaderMeta(layer.name)?.category === "Interactive";
 
 /**
+ * Each group with its cursor layers above any picture in it.
+ *
+ * A picture over a ChromaFlow hides the flow. New stacks are built that way
+ * round (insertImage), but a stack saved before, to a kit or a board, still
+ * holds the picture on top. Drawn through here, it shows as meant without
+ * being saved again. Groups with no picture are left exactly as they are.
+ */
+export const liftCursorOverlays = (layers: ShaderLayer[]): ShaderLayer[] => {
+  const inner = layers.map((layer) =>
+    layer.children
+      ? { ...layer, children: liftCursorOverlays(layer.children) }
+      : layer
+  );
+  const lastImage = inner.map((l) => l.name).lastIndexOf(IMAGE_LAYER);
+  if (lastImage < 0) {
+    return inner;
+  }
+  const under = inner.filter((l, i) => !(i < lastImage && isCursorOverlay(l)));
+  const lifted = inner.filter((l, i) => i < lastImage && isCursorOverlay(l));
+  return lifted.length > 0 ? [...under, ...lifted] : inner;
+};
+
+/**
  * Puts the image where an effect will actually reach it: innermost.
  *
  * Following the last layer inwards lands inside every effect wrapping it, which
