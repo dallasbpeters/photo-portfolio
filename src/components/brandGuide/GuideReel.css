@@ -33,10 +33,61 @@
   scroll-snap-align: start;
 }
 
+.guide-reel__row {
+  display: flex;
+  flex: none;
+  gap: 1rem;
+  align-items: flex-end;
+}
+
 /* A slot's picture takes the row's height and its own width. */
-.guide-reel__item .hub-slot__picture {
+.guide-reel__row .hub-slot__picture {
   width: auto;
   height: var(--reel-h);
+}
+
+/*
+ * The collage (guideCollage.ts): a strip as tall as the section allows,
+ * each piece placed on it and drifting by its depth as the strip scrolls.
+ */
+.guide-reel__track--collage {
+  height: clamp(22rem, 60vw, 36rem);
+}
+
+.guide-reel__canvas {
+  position: relative;
+  flex: none;
+}
+
+.guide-reel__canvas .guide-reel__item {
+  position: absolute;
+}
+
+.guide-reel__float {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.guide-reel__canvas .guide-reel__float {
+  translate: calc(var(--p, 0) * var(--z, 0) * -1px) 0;
+  transition:
+    opacity 600ms ease-out,
+    transform 800ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.guide-reel__canvas .hub-slot,
+.guide-reel__canvas .hub-slot__picture {
+  width: 100%;
+  height: 100%;
+}
+
+/* Rising into place the first time each piece comes into view. */
+.guide-reel__track[data-moving]
+  .guide-reel__item:not([data-seen])
+  .guide-reel__float {
+  opacity: 0;
+  transform: translateY(3rem);
 }
 
 /* The caption is said under the row, for the piece in view. */

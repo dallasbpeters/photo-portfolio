@@ -178,3 +178,21 @@ export function SlotCaption({ slot }: { slot: GuideSlot }) {
   const { item } = useSlotItem(slot.boardId, slot.itemId);
   return <>{slot.caption ?? item?.body?.trim() ?? ""}</>;
 }
+
+/**
+ * Each filled slot's shape, width over height, from its item on its board:
+ * 4:3 until the board loads. The boards load under the same key as a
+ * single slot's, so nothing loads twice.
+ */
+export function useSlotRatios(slots: GuideSlot[]): number[] {
+  const boards = [...new Set(slots.map((s) => s.boardId))].sort();
+  const { data } = useSWR(
+    boards.length > 0 ? ["guide-slot-boards", ...boards] : null,
+    () => Promise.all(boards.map((id) => boardsApi.get(id)))
+  );
+  return slots.map((slot) => {
+    const board = data?.find((b) => b.id === slot.boardId);
+    const item = board?.items?.find((i) => i.id === slot.itemId);
+    return item && item.height > 0 ? item.width / item.height : 4 / 3;
+  });
+}

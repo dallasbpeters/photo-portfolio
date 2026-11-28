@@ -1,11 +1,14 @@
 import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
 import {
+  type CSSProperties,
   type ReactNode,
+  type RefObject,
   useCallback,
   useEffect,
   useRef,
   useState,
 } from "react";
+import { layoutCollage } from "./guideCollage";
 import "./GuideReel.css";
 
 /**
@@ -29,12 +32,104 @@ export interface ReelItem {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+/** The collage's height until the row is measured. */
+const COLLAGE_HEIGHT = 560;
+
+/** The row's height, measured, for laying out the collage at its size. */
+const useHeight = (row: RefObject<HTMLElement | null>, on: boolean) => {
+  const [height, setHeight] = useState(COLLAGE_HEIGHT);
+  useEffect(() => {
+    const el = row.current;
+    if (!(on && el)) {
+      return;
+    }
+    const measure = () => setHeight(el.clientHeight || COLLAGE_HEIGHT);
+    measure();
+    const seen = new ResizeObserver(measure);
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, [row, on]);
+  return height;
+};
+
+const stillWanted = () =>
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+
+/**
+ * The collage at depth. Each piece is told how far its middle is from the
+ * row's (--p), and drifts against the scroll by its depth (--z, in CSS), so
+ * the deeper pieces lag and the row reads as layers. Each also rises into
+ * place the first time it comes into view. Neither when motion is reduced.
+ */
+const useDepth = (
+  row: RefObject<HTMLElement | null>,
+  on: boolean,
+  count: number
+) => {
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new piece has to be watched and placed too
+  useEffect(() => {
+    const el = row.current;
+    if (!(on && el) || stillWanted()) {
+      return;
+    }
+    let frame = 0;
+    const place = () => {
+      frame = 0;
+      const box = el.getBoundingClientRect();
+      const middle = box.left + box.width / 2;
+      for (const piece of el.querySelectorAll<HTMLElement>(
+        "[data-reel-item]"
+      )) {
+        const r = piece.getBoundingClientRect();
+        piece.style.setProperty(
+          "--p",
+          String(Math.round(r.left + r.width / 2 - middle))
+        );
+      }
+    };
+    const onScroll = () => {
+      frame ||= requestAnimationFrame(place);
+    };
+    place();
+    el.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    const seen = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.setAttribute("data-seen", "");
+            seen.unobserve(entry.target);
+          }
+        }
+      },
+      { root: el, threshold: 0.15 }
+    );
+    el.setAttribute("data-moving", "");
+    for (const piece of el.querySelectorAll("[data-reel-item]")) {
+      seen.observe(piece);
+    }
+    return () => {
+      cancelAnimationFrame(frame);
+      el.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      seen.disconnect();
+    };
+  }, [row, on, count]);
+};
+
 export function GuideReel({
   items,
   label,
+  ratios,
   tail,
 }: {
   items: ReelItem[];
+  /**
+   * Each piece's shape, width over height. Given, the row is a staggered
+   * collage at depth (guideCollage.ts), as Perplexity's In-Use is; without
+   * it, a plain row.
+   */
+  ratios?: number[];
   /** What the row is, for a screen reader. */
   label: string;
   /** Shown after the pieces and not counted: how to add another. */
@@ -44,8 +139,12 @@ export function GuideReel({
   const [at, setAt] = useState(0);
   const [large, setLarge] = useState<number | null>(null);
   const count = items.length;
+  const height = useHeight(track, Boolean(ratios));
+  const collage = ratios ? layoutCollage(ratios, height) : null;
+  useDepth(track, Boolean(ratios), count);
 
   // The piece in view: the first whose middle is past the row's left edge.
+  // Pieces are found in order of where they sit, not of the list.
   const onScroll = useCallback(() => {
     const row = track.current;
     if (!row) {
@@ -69,9 +168,10 @@ export function GuideReel({
     if (!(row && piece)) {
       return;
     }
+    const edge = row.getBoundingClientRect().left;
     row.scrollTo({
       behavior: "smooth",
-      left: piece.offsetLeft - row.offsetLeft,
+      left: row.scrollLeft + piece.getBoundingClientRect().left - edge,
     });
     setAt(next);
   };
@@ -82,28 +182,52 @@ export function GuideReel({
       {/* A scrolling section takes focus by itself, and the arrow keys then scroll it. */}
       <section
         aria-label={label}
-        className="guide-reel__track"
+        className={
+          collage
+            ? "guide-reel__track guide-reel__track--collage"
+            : "guide-reel__track"
+        }
         onScroll={onScroll}
         ref={track}
       >
-        {items.map((item, i) => (
-          <div
-            className="guide-reel__item"
-            data-reel-item=""
-            key={item.id}
-            style={item.width ? { width: item.width } : undefined}
-          >
-            {item.node}
-            <button
-              aria-label={`View larger: ${item.label}`}
-              className="guide-reel__open"
-              onClick={() => setLarge(i)}
-              type="button"
-            >
-              <Maximize2 aria-hidden size={14} />
-            </button>
-          </div>
-        ))}
+        <div
+          className={collage ? "guide-reel__canvas" : "guide-reel__row"}
+          style={collage ? { height, width: collage.width } : undefined}
+        >
+          {items.map((item, i) => {
+            const place = collage?.pieces[i];
+            return (
+              <div
+                className="guide-reel__item"
+                data-reel-item=""
+                key={item.id}
+                style={
+                  place
+                    ? ({
+                        "--z": place.z,
+                        height: place.h,
+                        left: place.x,
+                        top: place.y,
+                        width: place.w,
+                      } as CSSProperties)
+                    : { width: item.width }
+                }
+              >
+                <div className="guide-reel__float">
+                  {item.node}
+                  <button
+                    aria-label={`View larger: ${item.label}`}
+                    className="guide-reel__open"
+                    onClick={() => setLarge(i)}
+                    type="button"
+                  >
+                    <Maximize2 aria-hidden size={14} />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
         {tail ? <div className="guide-reel__tail">{tail}</div> : null}
       </section>
       {count > 0 ? (

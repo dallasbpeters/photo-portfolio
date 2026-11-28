@@ -4,7 +4,12 @@ import { GUIDE_SLOTS } from "../../../config/guideSlots.js";
 import { LOOKS } from "../../editor/presets";
 import { useCollectionImages } from "../../hooks/useCollectionImages";
 import { PaletteFiles } from "./GuideColor";
-import { GuideSlotView, HubBlock, SlotCaption } from "./GuideHub";
+import {
+  GuideSlotView,
+  HubBlock,
+  SlotCaption,
+  useSlotRatios,
+} from "./GuideHub";
 import { GuideReel } from "./GuideReel";
 import { GuideSectionHead } from "./GuideShell";
 
@@ -150,6 +155,7 @@ export function InUseHub({ doc }: { doc: BrandKitDoc }) {
     return slot ? [slot] : [];
   });
   const next = IN_USE.find((id) => !filled.some((s) => s.slot === id));
+  const ratios = useSlotRatios(filled);
   return (
     <section className="guide-sec" id="in-use">
       <GuideSectionHead
@@ -164,6 +170,7 @@ export function InUseHub({ doc }: { doc: BrandKitDoc }) {
           node: <GuideSlotView doc={doc} ratio="auto" slot={slot.slot} />,
         }))}
         label="The brand in use"
+        ratios={ratios}
         tail={
           next ? <GuideSlotView doc={doc} ratio="auto" slot={next} /> : null
         }
