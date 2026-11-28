@@ -8,7 +8,7 @@ import {
 import type { BoardItem } from "../../types";
 import { useFrameActions } from "../FrameOpenContext";
 import {
-  dimMaskFor,
+  clipPathFor,
   frameLocks,
   isDesignFrame,
   liftToFrames,
@@ -53,11 +53,11 @@ export const useFrameLocks = (
       // The design frame itself opens too: a double-click on its own area,
       // or on a picture behind it that the frame's box sits over.
       return designFrame && isDesignFrame(item, items)
-        ? { isFrame: true, mask: null, open: () => designFrame(item.id) }
+        ? { clipPath: null, isFrame: true, open: () => designFrame(item.id) }
         : undefined;
     }
     return {
-      mask: dimMaskFor(item, lock.clip),
+      clipPath: clipPathFor(item, lock.clip),
       open: designFrame ? () => designFrame(lock.owner) : undefined,
     };
   };

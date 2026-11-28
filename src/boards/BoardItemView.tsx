@@ -60,7 +60,7 @@ interface BoardItemViewProps {
    * Set when it sits in a design frame: drawn clipped to it (frameLock.ts).
    * The design frame itself gets one too (isFrame), only for the double-click.
    */
-  inFrame?: { isFrame?: boolean; mask: string | null; open?: () => void };
+  inFrame?: { clipPath: string | null; isFrame?: boolean; open?: () => void };
   /** True while this item's text is being typed into. */
   isEditing: boolean;
   isSelected: boolean;
@@ -381,10 +381,7 @@ export function BoardItemView({
       onPointerMove={handleDragHover}
       ref={boxRef}
       style={{
-        // Past a design frame's edge: dimmed, not hidden (frameLock.ts).
-        ...(inFrame?.mask
-          ? { maskImage: inFrame.mask, maskSize: "100% 100%" }
-          : {}),
+        clipPath: inFrame?.clipPath ?? undefined,
         height: fitsContent(item, readOnly) ? "auto" : item.height,
         left: item.x,
         opacity: opacityCss(item),

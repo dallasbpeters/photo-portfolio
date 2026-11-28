@@ -73,7 +73,6 @@
   place-items: center;
   overflow: hidden;
   background: color-mix(in oklch, var(--guide-ink) 5%, var(--guide-bg));
-  border-radius: 0.75rem;
 }
 
 .hub-slot__picture > img {
@@ -221,7 +220,6 @@
     color-mix(in oklch, var(--guide-ink) 7%, var(--guide-bg))
       calc(var(--at) + 8%)
   );
-  border-radius: 999px;
 }
 
 .hub-trait__bar::after {
@@ -309,7 +307,6 @@
   aspect-ratio: 16 / 10;
   padding: 15%;
   border: 1px solid var(--guide-rule);
-  border-radius: 0.75rem;
 }
 
 .hub-logo__ground img {
@@ -344,7 +341,6 @@
   padding: 2rem;
   color: var(--guide-bg);
   background: var(--guide-ink);
-  border-radius: 0.75rem;
 }
 
 .hub-tester__bar {
@@ -372,7 +368,6 @@
   cursor: pointer;
   background: color-mix(in oklch, currentcolor 12%, transparent);
   border: 0;
-  border-radius: 999px;
 }
 
 .hub-pill[aria-pressed="true"] {
@@ -524,7 +519,6 @@
   width: 100%;
   aspect-ratio: 1;
   object-fit: cover;
-  border-radius: 0.5rem;
 }
 
 .hub-in-use {
@@ -624,7 +618,6 @@
   margin: 0;
   overflow: hidden;
   border: 1px solid var(--guide-rule);
-  border-radius: 0.75rem;
 }
 
 .hub-charset__big {
@@ -674,7 +667,6 @@
   aspect-ratio: 4 / 3;
   padding: 18%;
   border: 1px solid var(--guide-rule);
-  border-radius: 0.75rem;
 }
 
 .hub-ground__field img {
@@ -696,7 +688,6 @@
   align-items: flex-end;
   padding: 2rem;
   border: 1px solid var(--guide-rule);
-  border-radius: 0.75rem;
 }
 
 .hub-size {

@@ -3,7 +3,6 @@ import { BLANK_ITEM } from "../../components/admin/boardEditor/placement";
 import type { BoardItem } from "../../types";
 import {
   clipPathFor,
-  dimMaskFor,
   frameLocks,
   liftToFrames,
   markDesigned,
@@ -43,17 +42,14 @@ describe("frameLock", () => {
     expect(clipPathFor(box("in", "text", 10, 10, 10, 10), frame)).toBeNull();
   });
 
-  it("dims what hangs past the edge instead of hiding it, and keeps it locked", () => {
+  it("clips a stored member far past the edge, and keeps it locked", () => {
     const frame = box("f", "frame", 0, 0, 100, 100);
     const far = {
       ...box("p", "reference", 400, 400, 50, 50),
       config: { frame: "f" },
     };
     expect(frameLocks([frame, far]).get("p")?.owner).toBe("f");
-    const mask = decodeURIComponent(dimMaskFor(far, frame) ?? "");
-    expect(mask).toContain('fill-opacity="0.3"');
-    expect(mask).toContain("<polygon");
-    expect(dimMaskFor(box("in", "text", 10, 10, 10, 10), frame)).toBeNull();
+    expect(clipPathFor(far, frame)).toContain("polygon(");
   });
 
   it("leaves a frame that hasn't been designed alone, and marks one that has", () => {

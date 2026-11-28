@@ -12,8 +12,8 @@ import type { Selection } from "./selectionModel";
  * clipped, everything on it free to pick up, wire and run.
  *
  * Membership is the board's usual rule (see withinFrame): an item dropped on
- * a design frame joins it, and stays in it until it is ejected. What sits
- * past the frame's edge is dimmed, not hidden (dimMaskFor).
+ * a design frame joins it, and stays in it until it is ejected. On the board
+ * it is clipped to the frame's edges; the frame editor shows it past them.
  */
 
 export interface Rect {
@@ -205,22 +205,4 @@ export const clipPathFor = (item: BoardItem, clip: Rect): string | null => {
   return corners
     ? `polygon(${corners.map(([x, y]) => `${x}px ${y}px`).join(", ")})`
     : null;
-};
-
-/** How much of an item shows outside its frame: dim, never gone. */
-export const OUTSIDE_OPACITY = 0.3;
-
-/**
- * A CSS mask that keeps the part inside the frame whole and dims the rest,
- * so a layer moved past the edge is still there to see and to drag back.
- * Null when the item sits wholly inside the frame.
- */
-export const dimMaskFor = (item: BoardItem, clip: Rect): string | null => {
-  const corners = cornersIn(item, clip);
-  if (!corners) {
-    return null;
-  }
-  const points = corners.map(([x, y]) => `${x},${y}`).join(" ");
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${item.width}" height="${item.height}"><rect width="100%" height="100%" fill="#fff" fill-opacity="${OUTSIDE_OPACITY}"/><polygon points="${points}" fill="#fff"/></svg>`;
-  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 };
