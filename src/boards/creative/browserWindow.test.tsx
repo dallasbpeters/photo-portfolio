@@ -12,6 +12,7 @@ import { layersSvg } from "./exportSvg";
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
 const SHOT = "https://example.com/shot.png";
+const FULL_WIDTH_PAGE = /<image[^>]*width="1280" height="2400"/;
 
 const frame = {
   body: null,
@@ -81,5 +82,7 @@ it("writes the window into the frame's SVG", async () => {
   const svg = await layersSvg(frame, layersOf(frame, [frame, node]));
   expect(svg).toContain("example.com");
   expect(svg.match(/<circle/g)?.length).toBe(3);
-  expect(svg).toContain('preserveAspectRatio="xMidYMin slice"');
+  // The page at the full width (1280 wide, 2400 tall at 1280): never cut
+  // at its sides, only at its foot.
+  expect(svg).toMatch(FULL_WIDTH_PAGE);
 });

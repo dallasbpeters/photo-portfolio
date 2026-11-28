@@ -1,6 +1,6 @@
 import type { BoardItem } from "../../types";
 import { currentImageUrl } from "../itemOutput";
-import { windowParts } from "./browserWindow";
+import { pageHeight, windowParts } from "./browserWindow";
 import { imageRadius } from "./imageRadius";
 
 /**
@@ -54,7 +54,7 @@ export function BrowserWindowLayer({ item }: { item: BoardItem }) {
           alt=""
           className="creative__window-page"
           draggable={false}
-          height={Math.max(0, item.height - p.bar)}
+          height={pageHeight(item)}
           src={url}
           width={item.width}
         />

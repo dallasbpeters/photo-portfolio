@@ -4,7 +4,12 @@ import type { BoardItem } from "../../types";
 import { isDrawingConfig } from "../drawing/drawing";
 import { fillImageOf } from "../drawing/shapePaint";
 import { currentImageUrl } from "../itemOutput";
-import { drawWindowBar, isBrowserLayer, windowParts } from "./browserWindow";
+import {
+  drawWindowBar,
+  isBrowserLayer,
+  pageHeight,
+  windowParts,
+} from "./browserWindow";
 import type { Box } from "./creativeModel";
 import { drawRich } from "./drawRich";
 import { exportLayers } from "./exportLayers";
@@ -314,9 +319,12 @@ const drawBrowserWindow = (
   drawWindowBar(ctx, parts, item.width, scale);
   const picture = pictures.get(currentImageUrl(item) ?? "");
   if (picture) {
+    // At the full width, cut only at the foot (browserWindow.pageHeight).
     const bar = parts.bar * scale;
-    ctx.translate(0, bar);
-    drawCover(ctx, picture, w, h - bar, { x: 0.5, y: 0 }, "cover");
+    const room = new Path2D();
+    room.rect(0, bar, w, Math.max(0, h - bar));
+    ctx.clip(room);
+    ctx.drawImage(picture, 0, bar, w, pageHeight(item) * scale);
   }
 };
 

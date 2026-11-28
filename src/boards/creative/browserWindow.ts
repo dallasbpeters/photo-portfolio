@@ -28,6 +28,18 @@ const hostOf = (url: string): string => {
   }
 };
 
+/**
+ * How tall the page is drawn in a layer: at the layer's full width, in the
+ * capture's own proportions. Taller than the room under the bar, it is cut
+ * at its foot; a page is never cut at its sides.
+ */
+export const pageHeight = (item: BoardItem): number => {
+  const shot = browserConfigOf(item.config).capture;
+  return shot && shot.width > 0
+    ? (item.width * shot.height) / shot.width
+    : item.height;
+};
+
 export interface WindowParts {
   /** The bar's height: the page starts this far down. */
   bar: number;

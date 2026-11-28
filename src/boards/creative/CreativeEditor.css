@@ -433,13 +433,12 @@
   height: auto;
 }
 
+/* The page at its full width, cut only at its foot: never at its sides. */
 .creative__window-page {
   display: block;
-  flex: 1;
+  flex: none;
   width: 100%;
-  min-height: 0;
-  object-fit: cover;
-  object-position: top;
+  height: auto;
 }
 
 /* The selected layer's controls, above every layer (SelectionBox.tsx). The

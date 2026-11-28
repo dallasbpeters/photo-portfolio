@@ -6,7 +6,12 @@ import { DrawingView } from "../drawing/DrawingView";
 import { isDrawingConfig } from "../drawing/drawing";
 import { isSvgUrl } from "../io/svgRaster";
 import { currentImageUrl } from "../itemOutput";
-import { isBrowserLayer, windowBarSvg, windowParts } from "./browserWindow";
+import {
+  isBrowserLayer,
+  pageHeight,
+  windowBarSvg,
+  windowParts,
+} from "./browserWindow";
 import { type Box, layersOf } from "./creativeModel";
 import { exportLayers } from "./exportLayers";
 import { fitOf } from "./imageAnchor";
@@ -109,8 +114,11 @@ const pictureSvg = async (item: BoardItem): Promise<string> => {
 const browserSvg = (item: BoardItem): string => {
   const parts = windowParts(item, item.width);
   const url = currentImageUrl(item);
+  // At the full width, cut only at the foot (browserWindow.pageHeight).
+  const room = Math.max(0, item.height - parts.bar);
+  const clip = `browser-${item.id}`;
   const page = url
-    ? `<image href="${esc(url)}" y="${n(parts.bar)}" width="${n(item.width)}" height="${n(Math.max(0, item.height - parts.bar))}" preserveAspectRatio="xMidYMin slice"/>`
+    ? `<clipPath id="${esc(clip)}"><rect y="${n(parts.bar)}" width="${n(item.width)}" height="${n(room)}"/></clipPath><image clip-path="url(#${esc(clip)})" href="${esc(url)}" y="${n(parts.bar)}" width="${n(item.width)}" height="${n(pageHeight(item))}" preserveAspectRatio="none"/>`
     : "";
   return windowBarSvg(parts, item.width) + page;
 };
