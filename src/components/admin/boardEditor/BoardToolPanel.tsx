@@ -18,6 +18,7 @@ import TextIcon from "@hugeicons-pro/core-stroke-standard/TextIcon";
 import VideoReplayIcon from "@hugeicons-pro/core-stroke-standard/VideoReplayIcon";
 import { motion } from "motion/react";
 import { useState } from "react";
+import { Tooltip } from "../../../../apps/pretext/src/kit/Tooltip.js";
 import type { NodeTypeId } from "../../../../config/nodeTypes.js";
 import { BrandDock } from "../../../boards/panels/BrandDock";
 import type { ShaderConfig } from "../../../boards/shaders/shaderConfig";
@@ -83,165 +84,203 @@ export function BoardToolPanel({
         initial={{ opacity: 0, x: -100 }}
         transition={{ duration: 0.5 }}
       >
-        <Button
-          onClick={() => onAddWritable("note")}
-          stacked
-          type="button"
-          variant="noborder"
-        >
-          <HugeiconsIcon aria-hidden icon={NotebookIcon} size={14} />
-        </Button>
-        <Button
-          onClick={() => onAddWritable("text")}
-          stacked
-          type="button"
-          variant="noborder"
-        >
-          <HugeiconsIcon aria-hidden icon={TextIcon} size={14} />
-        </Button>
-        <Button
-          onClick={() => onTogglePicker()}
-          stacked
-          type="button"
-          variant="noborder"
-        >
-          <HugeiconsIcon aria-hidden icon={Image01Icon} size={14} />
-        </Button>
-        <Button
-          onClick={() => onTogglePicker("collections")}
-          stacked
-          title="Pictures saved in your collections"
-          type="button"
-          variant="noborder"
-        >
-          <HugeiconsIcon aria-hidden icon={FolderLibraryIcon} size={14} />
-        </Button>
-        <Button
-          aria-pressed={showBrand}
-          onClick={() => setShowBrand((v) => !v)}
-          stacked
-          type="button"
-          variant="noborder"
-        >
-          <HugeiconsIcon aria-hidden icon={PaintBoardIcon} size={14} />
-        </Button>
-        <Button
-          onClick={() => openStudio("gradient")}
-          stacked
-          title="Gradients, patterns, palettes, type scales and more"
-          type="button"
-          variant="noborder"
-        >
-          <HugeiconsIcon aria-hidden icon={ColorsIcon} size={14} />
-        </Button>
-        <Button
-          onClick={() => onAddNode("generate")}
-          stacked
-          type="button"
-          variant="noborder"
-        >
-          <HugeiconsIcon aria-hidden icon={SparklesIcon} size={14} />
-        </Button>
-        <Button
-          onClick={() => onAddNode("video")}
-          stacked
-          type="button"
-          variant="noborder"
-        >
-          <HugeiconsIcon aria-hidden icon={VideoReplayIcon} size={14} />
-        </Button>
-        {/* Beside Video, which it feeds: a clip of your own to rework or extend.
+        <Tooltip content="Add Note" side="right">
+          <Button
+            onClick={() => onAddWritable("note")}
+            stacked
+            type="button"
+            variant="noborder"
+          >
+            <HugeiconsIcon aria-hidden icon={NotebookIcon} size={14} />
+          </Button>
+        </Tooltip>
+        <Tooltip content="Add Text" side="right">
+          <Button
+            onClick={() => onAddWritable("text")}
+            stacked
+            type="button"
+            variant="noborder"
+          >
+            <HugeiconsIcon aria-hidden icon={TextIcon} size={14} />
+          </Button>
+        </Tooltip>
+        <Tooltip content="Add Image" side="right">
+          <Button
+            onClick={() => onTogglePicker()}
+            stacked
+            type="button"
+            variant="noborder"
+          >
+            <HugeiconsIcon aria-hidden icon={Image01Icon} size={14} />
+          </Button>
+        </Tooltip>
+        <Tooltip content="Collections" side="right">
+          <Button
+            onClick={() => onTogglePicker("collections")}
+            stacked
+            title="Pictures saved in your collections"
+            type="button"
+            variant="noborder"
+          >
+            <HugeiconsIcon aria-hidden icon={FolderLibraryIcon} size={14} />
+          </Button>
+        </Tooltip>
+        <Tooltip content="Brands" side="right">
+          <Button
+            aria-pressed={showBrand}
+            onClick={() => setShowBrand((v) => !v)}
+            stacked
+            type="button"
+            variant="noborder"
+          >
+            <HugeiconsIcon aria-hidden icon={PaintBoardIcon} size={14} />
+          </Button>
+        </Tooltip>
+        <Tooltip content="Studio" side="right">
+          <Button
+            onClick={() => openStudio("gradient")}
+            stacked
+            title="Gradients, patterns, palettes, type scales and more"
+            type="button"
+            variant="noborder"
+          >
+            <HugeiconsIcon aria-hidden icon={ColorsIcon} size={14} />
+          </Button>
+        </Tooltip>
+        <Tooltip content="Generate" side="right">
+          <Button
+            onClick={() => onAddNode("generate")}
+            stacked
+            type="button"
+            variant="noborder"
+          >
+            <HugeiconsIcon aria-hidden icon={SparklesIcon} size={14} />
+          </Button>
+        </Tooltip>
+        <Tooltip content="Video" side="right">
+          <Button
+            onClick={() => onAddNode("video")}
+            stacked
+            type="button"
+            variant="noborder"
+          >
+            <HugeiconsIcon aria-hidden icon={VideoReplayIcon} size={14} />
+          </Button>
+        </Tooltip>
+        <Tooltip content="Clip" side="right">
+          {/* Beside Video, which it feeds: a clip of your own to rework or extend.
           It arrives empty and takes its file on the node. */}
-        <Button
-          onClick={() => onAddNode("clip")}
-          stacked
-          type="button"
-          variant="noborder"
-        >
-          <HugeiconsIcon aria-hidden icon={Film01Icon} size={14} />
-        </Button>
+          <Button
+            onClick={() => onAddNode("clip")}
+            stacked
+            type="button"
+            variant="noborder"
+          >
+            <HugeiconsIcon aria-hidden icon={Film01Icon} size={14} />
+          </Button>
+        </Tooltip>
         {/* A real browser: sign in, click through a site, screenshot the
           page, then mark it up for a review. */}
-        <Button
-          onClick={() => onAddNode("browser")}
-          stacked
-          type="button"
-          variant="noborder"
-        >
-          <HugeiconsIcon aria-hidden icon={BrowserIcon} size={14} />
-        </Button>
-        <Button
-          onClick={() => onAddNode("describe")}
-          stacked
-          type="button"
-          variant="noborder"
-        >
-          <HugeiconsIcon aria-hidden icon={SearchVisualIcon} size={14} />
-        </Button>
-        <Button
-          onClick={() => onAddNode("join")}
-          stacked
-          type="button"
-          variant="noborder"
-        >
-          <HugeiconsIcon aria-hidden icon={LinkSquare01Icon} size={14} />
-        </Button>
+        <Tooltip content="Browser" side="right">
+          <Button
+            onClick={() => onAddNode("browser")}
+            stacked
+            type="button"
+            variant="noborder"
+          >
+            <HugeiconsIcon aria-hidden icon={BrowserIcon} size={14} />
+          </Button>
+        </Tooltip>
+        <Tooltip content="Search" side="right">
+          <Button
+            onClick={() => onAddNode("describe")}
+            stacked
+            type="button"
+            variant="noborder"
+          >
+            <HugeiconsIcon aria-hidden icon={SearchVisualIcon} size={14} />
+          </Button>
+        </Tooltip>
+        <Tooltip content="Combine" side="right">
+          <Button
+            onClick={() => onAddNode("join")}
+            stacked
+            type="button"
+            variant="noborder"
+          >
+            <HugeiconsIcon aria-hidden icon={LinkSquare01Icon} size={14} />
+          </Button>
+        </Tooltip>
         {/* Beside Combine: both gather what is wired in, and a Bundle is the
           one that keeps pictures, words and clips apart on their own ports. */}
-        <Button
-          onClick={() => onAddNode("bundle")}
-          stacked
-          type="button"
-          variant="noborder"
-        >
-          <HugeiconsIcon aria-hidden icon={PackageIcon} size={14} />
-        </Button>
-        <Button
-          onClick={() => onAddNode("iterate")}
-          stacked
-          type="button"
-          variant="noborder"
-        >
-          <HugeiconsIcon aria-hidden icon={RepeatIcon} size={14} />
-        </Button>
-        <Button
-          onClick={() => onAddNode("icon")}
-          stacked
-          type="button"
-          variant="noborder"
-        >
-          <HugeiconsIcon aria-hidden icon={MagicWand01Icon} size={14} />
-        </Button>
-        <Button
-          onClick={() => onAddNode("palette")}
-          stacked
-          type="button"
-          variant="noborder"
-        >
-          <HugeiconsIcon aria-hidden icon={PaintBoardIcon} size={14} />
-        </Button>
-        <Button
-          onClick={() => onAddNode("prompt")}
-          stacked
-          type="button"
-          variant="noborder"
-        >
-          <HugeiconsIcon aria-hidden icon={TextIcon} size={14} />
-        </Button>
+        <Tooltip content="Bundle" side="right">
+          <Button
+            onClick={() => onAddNode("bundle")}
+            stacked
+            type="button"
+            variant="noborder"
+          >
+            <HugeiconsIcon aria-hidden icon={PackageIcon} size={14} />
+          </Button>
+        </Tooltip>
+        <Tooltip content="Iterate" side="right">
+          <Button
+            onClick={() => onAddNode("iterate")}
+            stacked
+            type="button"
+            variant="noborder"
+          >
+            <HugeiconsIcon aria-hidden icon={RepeatIcon} size={14} />
+          </Button>
+        </Tooltip>
+        <Tooltip content="Icon" side="right">
+          <Button
+            onClick={() => onAddNode("icon")}
+            stacked
+            type="button"
+            variant="noborder"
+          >
+            <HugeiconsIcon aria-hidden icon={MagicWand01Icon} size={14} />
+          </Button>
+        </Tooltip>
+        <Tooltip content="Palette" side="right">
+          <Button
+            onClick={() => onAddNode("palette")}
+            stacked
+            type="button"
+            variant="noborder"
+          >
+            <HugeiconsIcon aria-hidden icon={PaintBoardIcon} size={14} />
+          </Button>
+        </Tooltip>
+        <Tooltip content="Text" side="right">
+          <Button
+            onClick={() => onAddNode("prompt")}
+            stacked
+            type="button"
+            variant="noborder"
+          >
+            <HugeiconsIcon aria-hidden icon={TextIcon} size={14} />
+          </Button>
+        </Tooltip>
         {/* Next to Palette rather than at the end: a brand kit is the same kind of
           thing one rung up — a palette states colors, a brand states colors,
           voice, type and a look together. */}
-        <Button
-          onClick={() => onAddNode("brand")}
-          stacked
-          type="button"
-          variant="noborder"
-        >
-          <HugeiconsIcon aria-hidden icon={PaintBucketIcon} size={14} />
-        </Button>
-        <Button onClick={onAddFrame} stacked type="button" variant="noborder">
-          <HugeiconsIcon aria-hidden icon={FrameIcon} size={14} />
-        </Button>
+        <Tooltip content="Brand" side="right">
+          <Button
+            onClick={() => onAddNode("brand")}
+            stacked
+            type="button"
+            variant="noborder"
+          >
+            <HugeiconsIcon aria-hidden icon={PaintBucketIcon} size={14} />
+          </Button>
+        </Tooltip>
+        <Tooltip content="Frame" side="right">
+          <Button onClick={onAddFrame} stacked type="button" variant="noborder">
+            <HugeiconsIcon aria-hidden icon={FrameIcon} size={14} />
+          </Button>
+        </Tooltip>
       </motion.div>
     </>
   );
