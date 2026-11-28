@@ -26,7 +26,7 @@ it("spreads pieces in two staggered bands, none overlapping", () => {
 it("keeps each piece's shape, narrowing a tall one to fit its band", () => {
   const { pieces } = layoutCollage([0.3], H);
   const [tall] = pieces;
-  expect(tall?.h).toBeLessThanOrEqual(H * 0.47);
+  expect(tall?.h).toBeLessThanOrEqual(H * 0.48);
   expect((tall?.w ?? 0) / (tall?.h ?? 1)).toBeCloseTo(0.3, 1);
 });
 

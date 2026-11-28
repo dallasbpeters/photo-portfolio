@@ -53,8 +53,9 @@
 .guide-reel__track--collage {
   box-sizing: border-box;
   /* The page's width, edge to edge, its first piece in line with the text. */
-  height: clamp(36rem, 85vh, 60rem);
-  padding-block: 5rem;
+  /* The whole window tall, and the pieces fill it. */
+  height: 100dvh;
+  padding-block: 3rem;
   padding-inline: var(--guide-main-start, 0) var(--guide-main-end, 0);
   margin-inline: calc(-1 * var(--guide-main-start, 0))
     calc(-1 * var(--guide-main-end, 0));
