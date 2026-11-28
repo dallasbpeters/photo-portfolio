@@ -5,6 +5,7 @@ import { cleanGuidePosts } from "../../../config/guideSocialPosts.js";
 import { SocialPreview } from "../../boards/studio/SocialPreview";
 import { SocialCopy } from "../../boards/studio/socialCopy";
 import type { BoardItem } from "../../types";
+import { postTitle } from "./GuideSocialPosts";
 import { headlineOf } from "./postCopy";
 
 (
@@ -79,4 +80,15 @@ it("shows the post's words in the mock-up instead of the placeholder", () => {
   );
   expect(host.textContent).toContain("Clinical trials, made clear");
   expect(host.textContent).not.toContain("Your caption goes here");
+});
+
+it("names a post once, not its platform twice", () => {
+  expect(
+    postTitle(
+      "LinkedIn · Profile banner",
+      "LinkedIn · Profile banner · 1584×396"
+    )
+  ).toBe("LinkedIn · Profile banner · 1584×396");
+  expect(postTitle("X · Post", "Launch")).toBe("X · Post · Launch");
+  expect(postTitle("X · Post", null)).toBe("X · Post");
 });

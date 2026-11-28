@@ -66,6 +66,21 @@ function FramePicture({
   );
 }
 
+/**
+ * The post's title: its platform, then the frame's name. A frame made for a
+ * platform is already named after it ("LinkedIn · Profile banner ·
+ * 1584×396"), so that name alone, not the platform twice.
+ */
+export const postTitle = (platform: string, frameName?: string | null) => {
+  const name = frameName?.trim() ?? "";
+  if (!name) {
+    return platform;
+  }
+  return name.toLowerCase().startsWith(platform.toLowerCase())
+    ? name
+    : `${platform} · ${name}`;
+};
+
 function SocialPost({ post }: { post: GuidePost }) {
   const { data: board, error } = useSWR(
     ["guide-social-board", post.boardId],
@@ -80,8 +95,7 @@ function SocialPost({ post }: { post: GuidePost }) {
   return (
     <figure className="guide-social__post">
       <figcaption className="guide-subhead">
-        {platform}
-        {frame?.body ? ` · ${frame.body}` : null}
+        {postTitle(platform, frame?.body)}
       </figcaption>
       {frame ? (
         <SocialCopy.Provider value={post.caption || headline}>
