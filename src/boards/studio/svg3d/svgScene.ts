@@ -4,6 +4,7 @@ import {
   type BufferGeometry,
   Color,
   DirectionalLight,
+  EdgesGeometry,
   Group,
   MathUtils,
   Mesh,
@@ -17,8 +18,12 @@ import {
   WebGLRenderer,
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
+import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeometry.js";
+import { Wireframe } from "three/examples/jsm/lines/Wireframe.js";
+import { WireframeGeometry2 } from "three/examples/jsm/lines/WireframeGeometry2.js";
 import type { Svg3dSettings } from "./settings";
-import { SHAPE_SIZE, svgSolid } from "./svgGeometry";
+import { SHAPE_SIZE, svgSolid, svgWireSolid } from "./svgGeometry";
 
 /**
  * The 3D SVG Studio's stage: one solid in a lit room, a camera on it.
@@ -30,6 +35,8 @@ import { SHAPE_SIZE, svgSolid } from "./svgGeometry";
  */
 
 const FOV = 30;
+/** Faces meeting at more than this, in degrees, draw a crease as an edge. */
+const EDGE_ANGLE = 20;
 /** The camera's distance that fits the shape at zoom 1, with some margin. */
 const FIT_DISTANCE =
   (SHAPE_SIZE * 0.62) / Math.tan(MathUtils.degToRad(FOV / 2));
@@ -42,12 +49,22 @@ export class Svg3dStage {
   private readonly key = new DirectionalLight(0xff_ff_ff, 1);
   private readonly material = new MeshPhysicalMaterial();
   private readonly mesh: Mesh;
+  /**
+   * The solid's mesh as lines, in world units so they keep their weight at
+   * any picture size (a 1px WebGL line all but vanishes in a big export).
+   */
+  private readonly wireMaterial = new LineMaterial({ worldUnits: true });
+  private readonly wire = new Wireframe(undefined, this.wireMaterial);
   private readonly pivot = new Group();
   private readonly scene = new Scene();
   private backdrop: Texture | null = null;
   private backdropUrl = "";
   private readonly bgColor = new Color();
   private built = "";
+  private full: BufferGeometry | null = null;
+  private simple: BufferGeometry | null = null;
+  private simpleBuilt = "";
+  private wireBuilt = "";
   private mode: Svg3dSettings["background"] = "color";
   /** Extra turn from dragging and spinning, in radians, on top of rotY. */
   spinY = 0;
@@ -68,20 +85,58 @@ export class Svg3dStage {
     this.scene.environment = this.env;
     this.key.position.set(3, 4, 5);
     this.mesh = new Mesh(undefined, this.material);
-    this.pivot.add(this.mesh);
+    this.pivot.add(this.mesh, this.wire);
     this.scene.add(this.ambient, this.key, this.pivot);
   }
 
-  /** Builds the solid again, only when the SVG, depth or bevel changed. */
-  setShape(svg: string, depth: number, bevel: number) {
-    const key = `${depth}|${bevel}|${svg}`;
-    if (key === this.built) {
+  /**
+   * The solid, and the lines. Each piece is built again only when what it
+   * is made from changed. The lines' mesh is a simpler copy of the solid
+   * (svgWireSolid); shown together, the solid takes that copy too, so the
+   * lines lie on its faces instead of inside its bevel.
+   */
+  setShape(
+    svg: string,
+    depth: number,
+    bevel: number,
+    wireStyle: Svg3dSettings["wireStyle"] = "mesh",
+    wireframe: Svg3dSettings["wireframe"] = "off"
+  ) {
+    const fullKey = `${depth}|${bevel}|${svg}`;
+    if (fullKey !== this.built) {
+      this.full?.dispose();
+      this.full = svgSolid(svg, { bevel, depth });
+      this.built = fullKey;
+    }
+    const lines = wireframe !== "off";
+    const simpleKey = `${depth}|${svg}`;
+    if (lines && simpleKey !== this.simpleBuilt) {
+      this.simple?.dispose();
+      this.simple = svgWireSolid(svg, depth);
+      this.simpleBuilt = simpleKey;
+    }
+    const onSimple = wireframe === "both" && wireStyle === "mesh";
+    const solid = (onSimple ? this.simple : this.full) ?? this.full;
+    if (solid && this.mesh.geometry !== solid) {
+      this.mesh.geometry = solid;
+    }
+    // Pushed back a hair under lines drawn on its own faces.
+    this.material.polygonOffset = lines;
+    this.material.polygonOffsetFactor = 1;
+    this.material.polygonOffsetUnits = 1;
+    const wireKey = `${wireStyle}|${onSimple}|${fullKey}|${simpleKey}`;
+    if (!lines || wireKey === this.wireBuilt) {
       return;
     }
-    const next: BufferGeometry = svgSolid(svg, { bevel, depth });
-    this.mesh.geometry.dispose();
-    this.mesh.geometry = next;
-    this.built = key;
+    this.wire.geometry.dispose();
+    if (wireStyle === "edges" && solid) {
+      const edges = new EdgesGeometry(solid, EDGE_ANGLE);
+      this.wire.geometry = new LineSegmentsGeometry().fromEdgesGeometry(edges);
+      edges.dispose();
+    } else if (this.simple) {
+      this.wire.geometry = new WireframeGeometry2(this.simple);
+    }
+    this.wireBuilt = wireKey;
   }
 
   /**
@@ -123,6 +178,10 @@ export class Svg3dStage {
     m.clearcoat = s.clearcoat;
     m.clearcoatRoughness = s.clearcoatRoughness;
     m.envMapIntensity = s.envIntensity;
+    this.mesh.visible = s.wireframe !== "wire";
+    this.wire.visible = s.wireframe !== "off";
+    this.wireMaterial.color.set(s.wireColor);
+    this.wireMaterial.linewidth = (s.wireWidth * SHAPE_SIZE) / 1000;
     this.ambient.intensity = s.ambient;
     this.key.intensity = s.directional;
     this.bgColor.set(s.bgColor);
@@ -144,6 +203,7 @@ export class Svg3dStage {
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / Math.max(1, height);
     this.camera.updateProjectionMatrix();
+    this.wireMaterial.resolution.set(width, height);
   }
 
   /**
@@ -182,6 +242,7 @@ export class Svg3dStage {
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
+    this.wireMaterial.resolution.set(width, height);
     this.render();
     const blob = await new Promise<Blob | null>((resolve) =>
       canvas.toBlob(resolve, "image/png")
@@ -196,8 +257,11 @@ export class Svg3dStage {
   }
 
   dispose() {
-    this.mesh.geometry.dispose();
+    this.full?.dispose();
+    this.simple?.dispose();
     this.material.dispose();
+    this.wire.geometry.dispose();
+    this.wireMaterial.dispose();
     this.backdrop?.dispose();
     this.env.dispose();
     this.renderer.dispose();

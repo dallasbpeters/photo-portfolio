@@ -5,12 +5,25 @@ import {
   SVG3D_LOOKS,
   type Svg3dBackground,
   type Svg3dSettings,
+  type Svg3dWire,
+  type Svg3dWireStyle,
 } from "./settings";
 
 const BACKGROUNDS: { id: Svg3dBackground; label: string }[] = [
   { id: "color", label: "Color" },
   { id: "picture", label: "Picture" },
   { id: "transparent", label: "Clear" },
+];
+
+const WIRES: { id: Svg3dWire; label: string }[] = [
+  { id: "off", label: "Solid" },
+  { id: "wire", label: "Wireframe" },
+  { id: "both", label: "Both" },
+];
+
+const WIRE_STYLES: { id: Svg3dWireStyle; label: string }[] = [
+  { id: "mesh", label: "Mesh" },
+  { id: "edges", label: "Edges" },
 ];
 
 /**
@@ -122,16 +135,71 @@ export function Svg3dControls({
             </button>
           ))}
         </div>
-        <div className="studio__field">
-          <span>Color</span>
-          <ColorWell
-            alpha={false}
-            label="Color"
-            onChange={(color) => onChange({ color })}
-            value={settings.color}
-          />
+        <div aria-label="Mesh" className="svg3d__sizes" role="radiogroup">
+          {WIRES.map((w) => (
+            <label className="svg3d__size" key={w.id}>
+              <input
+                checked={settings.wireframe === w.id}
+                className="svg3d__size-input"
+                name="svg3d-wireframe"
+                onChange={() => onChange({ wireframe: w.id })}
+                type="radio"
+                value={w.id}
+              />
+              {w.label}
+            </label>
+          ))}
         </div>
-        {sliders(MATERIAL)}
+        {settings.wireframe === "off" ? null : (
+          <>
+            <div aria-label="Lines" className="svg3d__sizes" role="radiogroup">
+              {WIRE_STYLES.map((w) => (
+                <label className="svg3d__size" key={w.id}>
+                  <input
+                    checked={settings.wireStyle === w.id}
+                    className="svg3d__size-input"
+                    name="svg3d-wire-style"
+                    onChange={() => onChange({ wireStyle: w.id })}
+                    type="radio"
+                    value={w.id}
+                  />
+                  {w.label}
+                </label>
+              ))}
+            </div>
+            <div className="studio__field">
+              <span>Line color</span>
+              <ColorWell
+                alpha={false}
+                label="Line color"
+                onChange={(wireColor) => onChange({ wireColor })}
+                value={settings.wireColor}
+              />
+            </div>
+            <RangeField
+              label="Line width"
+              max={40}
+              min={1}
+              onChange={(wireWidth) => onChange({ wireWidth })}
+              step={0.5}
+              value={settings.wireWidth}
+            />
+          </>
+        )}
+        {settings.wireframe === "wire" ? null : (
+          <>
+            <div className="studio__field">
+              <span>Color</span>
+              <ColorWell
+                alpha={false}
+                label="Color"
+                onChange={(color) => onChange({ color })}
+                value={settings.color}
+              />
+            </div>
+            {sliders(MATERIAL)}
+          </>
+        )}
       </SectionFold>
 
       <SectionFold

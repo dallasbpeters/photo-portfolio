@@ -131,3 +131,36 @@ describe("the stage", () => {
     });
   }
 });
+
+describe("the wireframe", () => {
+  it("reads its settings back, and falls back for anything else", () => {
+    const s = settingsFrom({
+      wireColor: "#112233",
+      wireframe: "both",
+      wireStyle: "edges",
+      wireWidth: 7,
+    });
+    expect([s.wireframe, s.wireStyle, s.wireColor, s.wireWidth]).toEqual([
+      "both",
+      "edges",
+      "#112233",
+      7,
+    ]);
+    const bad = settingsFrom({ wireframe: "maybe", wireStyle: "lace" });
+    expect([bad.wireframe, bad.wireStyle]).toEqual(["off", "mesh"]);
+  });
+
+  it("draws lines in place of the solid, or over it", () => {
+    const canvas = document.createElement("canvas");
+    const stage = new Svg3dStage(canvas);
+    stage.resize(64, 64);
+    for (const wireframe of ["wire", "both"] as const) {
+      for (const wireStyle of ["mesh", "edges"] as const) {
+        stage.setShape(SQUARE_WITH_HOLE, 0.1, 0.01, wireStyle, wireframe);
+        stage.apply({ ...SVG3D_DEFAULTS, wireframe, wireStyle });
+        stage.render();
+      }
+    }
+    stage.dispose();
+  });
+});

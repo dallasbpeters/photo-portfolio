@@ -104,7 +104,12 @@ const flipWinding = (geometry: BufferGeometry) => {
 /** The SVG as one centred solid, its larger side SHAPE_SIZE across. */
 export const svgSolid = (
   svgText: string,
-  { bevel, depth }: { bevel: number; depth: number }
+  {
+    bevel,
+    curveSegments = CURVE_SEGMENTS,
+    depth,
+    steps = 1,
+  }: { bevel: number; curveSegments?: number; depth: number; steps?: number }
 ): BufferGeometry => {
   const shapes = shapesOf(svgText);
   const b = boundsOf(shapes);
@@ -120,8 +125,9 @@ export const svgSolid = (
         bevelSegments: BEVEL_SEGMENTS,
         bevelSize,
         bevelThickness: bevelSize,
-        curveSegments: CURVE_SEGMENTS,
+        curveSegments,
         depth: Math.max(0.001, depth) * size,
+        steps,
       })
   );
   const merged = mergeGeometries(parts, false);
@@ -139,3 +145,20 @@ export const svgSolid = (
   merged.computeBoundingSphere();
   return merged;
 };
+
+/** Curve points and depth rings in the wireframe's simpler copy of the solid. */
+const WIRE_CURVE_SEGMENTS = 6;
+const WIRE_STEPS = 4;
+
+/**
+ * The solid for its wireframe: no bevel and fewer curve points, so the lines
+ * read as a mesh rather than a scribble where a bevel packs them tight, and
+ * rings round the sides, so its depth reads too.
+ */
+export const svgWireSolid = (svgText: string, depth: number): BufferGeometry =>
+  svgSolid(svgText, {
+    bevel: 0,
+    curveSegments: WIRE_CURVE_SEGMENTS,
+    depth,
+    steps: WIRE_STEPS,
+  });

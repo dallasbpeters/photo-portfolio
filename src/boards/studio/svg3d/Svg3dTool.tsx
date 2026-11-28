@@ -148,19 +148,32 @@ export function Svg3dTool({
     };
   }, []);
 
-  // A new SVG, depth or bevel builds the solid again.
+  // A new SVG, depth or bevel builds the solid again; a new line style, the
+  // lines.
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) {
       return;
     }
     try {
-      stage.setShape(svg, settings.depth, settings.bevel);
+      stage.setShape(
+        svg,
+        settings.depth,
+        settings.bevel,
+        settings.wireStyle,
+        settings.wireframe
+      );
       setProblem(null);
     } catch (e) {
       setProblem(e instanceof Error ? e.message : "Couldn't build that SVG.");
     }
-  }, [svg, settings.depth, settings.bevel]);
+  }, [
+    svg,
+    settings.depth,
+    settings.bevel,
+    settings.wireStyle,
+    settings.wireframe,
+  ]);
 
   const showBackdrop = settings.background === "picture" ? backdrop : null;
   useEffect(() => {
@@ -246,8 +259,8 @@ export function Svg3dTool({
   return (
     <div className="svg3d">
       <p className="studio__blurb">
-        Push an SVG out into a solid and light it in glass, chrome or gold. Drag
-        the preview to turn it.
+        Push an SVG out into a solid and light it in glass, chrome or gold, or
+        show it as a wireframe mesh. Drag the preview to turn it.
       </p>
       <div className="studio__preview svg3d__preview" ref={previewRef}>
         <div

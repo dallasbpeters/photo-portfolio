@@ -6,6 +6,12 @@
 
 export type Svg3dBackground = "transparent" | "color" | "picture";
 
+/** The solid alone, its mesh as lines alone, or the lines over the solid. */
+export type Svg3dWire = "off" | "wire" | "both";
+
+/** Every triangle of the mesh, or only the outline and sharp creases. */
+export type Svg3dWireStyle = "mesh" | "edges";
+
 export interface Svg3dSettings {
   /** Ambient light, 0–4. */
   ambient: number;
@@ -43,6 +49,12 @@ export interface Svg3dSettings {
   thickness: number;
   /** 0 is solid, 1 is clear glass. */
   transmission: number;
+  wireColor: string;
+  /** The mesh drawn as lines: off, alone, or over the solid. */
+  wireframe: Svg3dWire;
+  wireStyle: Svg3dWireStyle;
+  /** The lines' width, in thousandths of the shape's size. */
+  wireWidth: number;
   /** 1 fills the picture; smaller sits further back. */
   zoom: number;
 }
@@ -71,6 +83,10 @@ export const SVG3D_DEFAULTS: Svg3dSettings = {
   spin: 1,
   thickness: 0.4,
   transmission: 1,
+  wireColor: "#1e3dff",
+  wireframe: "off",
+  wireStyle: "mesh",
+  wireWidth: 10,
   zoom: 0.85,
 };
 
@@ -87,6 +103,7 @@ export const SVG3D_LOOKS: { name: string; settings: Partial<Svg3dSettings> }[] =
         metalness: 0,
         roughness: 0.05,
         transmission: 1,
+        wireframe: "off",
       },
     },
     {
@@ -99,6 +116,7 @@ export const SVG3D_LOOKS: { name: string; settings: Partial<Svg3dSettings> }[] =
         metalness: 1,
         roughness: 0.08,
         transmission: 0,
+        wireframe: "off",
       },
     },
     {
@@ -111,6 +129,7 @@ export const SVG3D_LOOKS: { name: string; settings: Partial<Svg3dSettings> }[] =
         metalness: 1,
         roughness: 0.22,
         transmission: 0,
+        wireframe: "off",
       },
     },
     {
@@ -123,6 +142,7 @@ export const SVG3D_LOOKS: { name: string; settings: Partial<Svg3dSettings> }[] =
         metalness: 0,
         roughness: 0.85,
         transmission: 0,
+        wireframe: "off",
       },
     },
     {
@@ -135,6 +155,7 @@ export const SVG3D_LOOKS: { name: string; settings: Partial<Svg3dSettings> }[] =
         metalness: 0,
         roughness: 0.3,
         transmission: 0,
+        wireframe: "off",
       },
     },
     {
@@ -147,6 +168,32 @@ export const SVG3D_LOOKS: { name: string; settings: Partial<Svg3dSettings> }[] =
         metalness: 0.9,
         roughness: 0.15,
         transmission: 0,
+        wireframe: "off",
+      },
+    },
+    {
+      name: "Wireframe",
+      settings: {
+        wireColor: "#1e3dff",
+        wireframe: "wire",
+        wireStyle: "mesh",
+        wireWidth: 10,
+      },
+    },
+    {
+      name: "Wire on clay",
+      settings: {
+        clearcoat: 0,
+        color: "#d9d4c7",
+        dispersion: 0,
+        iridescence: 0,
+        metalness: 0,
+        roughness: 0.85,
+        transmission: 0,
+        wireColor: "#1b1b1f",
+        wireframe: "both",
+        wireStyle: "mesh",
+        wireWidth: 10,
       },
     },
   ];
@@ -183,8 +230,22 @@ const settingValue = (
   if (typeof fallback === "boolean" && typeof value === "boolean") {
     return value;
   }
+  return stringSettingValue(key, fallback, value);
+};
+
+const stringSettingValue = (
+  key: string,
+  fallback: unknown,
+  value: unknown
+): unknown => {
   if (key === "background") {
     return value === "transparent" || value === "picture" ? value : "color";
+  }
+  if (key === "wireStyle") {
+    return value === "edges" ? "edges" : "mesh";
+  }
+  if (key === "wireframe") {
+    return value === "wire" || value === "both" ? value : "off";
   }
   if (key === "bgImage") {
     return typeof value === "string" && HTTPS.test(value) ? value : "";
