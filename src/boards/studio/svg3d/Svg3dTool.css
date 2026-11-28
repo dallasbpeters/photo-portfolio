@@ -179,3 +179,55 @@
   padding-block: var(--spacing);
   resize: vertical;
 }
+
+/* A kit shader behind the solid (ShaderBackdrop.tsx): under the clear stage. */
+.svg3d__backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.svg3d__shaders {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: var(--spacing);
+}
+
+.svg3d__shader {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  font: inherit;
+  font-size: 0.6875rem;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 15%, transparent);
+  border-radius: var(--radius-control);
+}
+
+.svg3d__shader[aria-pressed="true"] {
+  border-color: var(--color-board-ink);
+}
+
+.svg3d__shader-art {
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: calc(var(--radius-control) - 2px);
+}
+
+.svg3d__shader-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.svg3d__hint {
+  margin: 0;
+  font-size: 0.75rem;
+  opacity: 0.7;
+}

@@ -4,6 +4,8 @@ import { toast } from "sonner";
 import type { StudioEditing } from "../ImageToolView";
 import type { StudioFrame } from "../StudioPanel";
 import type { StudioRecipe } from "../types";
+import { overShader } from "./overShader";
+import { ShaderBackdrop, useKitStacks } from "./ShaderBackdrop";
 import { Svg3dControls } from "./Svg3dControls";
 import { Svg3dExports } from "./Svg3dExports";
 import { SvgSource } from "./SvgSource";
@@ -219,6 +221,13 @@ export function Svg3dTool({
     };
   };
 
+  // The kit shader picked as the background, while it is still in the kit.
+  const stacks = useKitStacks();
+  const backShader =
+    settings.background === "shader"
+      ? (stacks.find((x) => x.id === settings.bgShader) ?? null)
+      : null;
+
   const run = async (to: (file: File, made: StudioRecipe) => unknown) => {
     const stage = stageRef.current;
     if (!stage || problem) {
@@ -233,7 +242,11 @@ export function Svg3dTool({
       setSettings(pose);
       live.current = pose;
       stage.apply(pose);
-      const blob = await stage.snapshot(size.w, size.h);
+      const solid = await stage.snapshot(size.w, size.h);
+      // A shader behind: drawn at the picture's size, the solid over it.
+      const blob = backShader
+        ? await overShader(backShader, solid, size)
+        : solid;
       const file = new File([blob], "svg-3d.png", { type: "image/png" });
       await to(file, {
         image: null,
@@ -268,6 +281,7 @@ export function Svg3dTool({
           className="svg3d__frame"
           style={{ height: `${fit.h}px`, width: `${fit.w}px` }}
         >
+          {backShader ? <ShaderBackdrop shader={backShader} /> : null}
           <canvas
             aria-label="3D preview. Drag to turn."
             className="svg3d__canvas"

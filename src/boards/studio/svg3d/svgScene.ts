@@ -186,8 +186,11 @@ export class Svg3dStage {
     this.key.intensity = s.directional;
     this.bgColor.set(s.bgColor);
     this.mode = s.background;
+    // A shader behind is drawn under the stage, so the stage is clear there.
     this.scene.background =
-      s.background === "transparent" ? null : this.bgColor;
+      s.background === "transparent" || s.background === "shader"
+        ? null
+        : this.bgColor;
     this.pivot.rotation.set(
       MathUtils.degToRad(s.rotX) + this.tiltX,
       MathUtils.degToRad(s.rotY) + this.spinY,

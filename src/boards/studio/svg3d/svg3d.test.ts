@@ -177,3 +177,11 @@ describe("the GLB", () => {
     stage.dispose();
   });
 });
+
+describe("a shader behind", () => {
+  it("is kept as the background, by its kit id", () => {
+    const s = settingsFrom({ background: "shader", bgShader: "glow-1" });
+    expect([s.background, s.bgShader]).toEqual(["shader", "glow-1"]);
+    expect(settingsFrom({ bgShader: "<bad id>" }).bgShader).toBe("");
+  });
+});

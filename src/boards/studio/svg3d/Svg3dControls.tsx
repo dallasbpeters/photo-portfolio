@@ -1,6 +1,7 @@
 import { ColorWell } from "../../ColorWell";
 import { ImagePick } from "../ImagePick";
 import { RangeField, SectionFold, SwitchField } from "../StudioFields";
+import { ShaderBackdropPick } from "./ShaderBackdrop";
 import {
   SVG3D_LOOKS,
   type Svg3dBackground,
@@ -12,6 +13,7 @@ import {
 const BACKGROUNDS: { id: Svg3dBackground; label: string }[] = [
   { id: "color", label: "Color" },
   { id: "picture", label: "Picture" },
+  { id: "shader", label: "Shader" },
   { id: "transparent", label: "Clear" },
 ];
 
@@ -265,7 +267,14 @@ export function Svg3dControls({
             selectedImage={selectedImage}
           />
         ) : null}
-        {settings.background === "transparent" ? null : (
+        {settings.background === "shader" ? (
+          <ShaderBackdropPick
+            onPick={(bgShader) => onChange({ bgShader })}
+            picked={settings.bgShader}
+          />
+        ) : null}
+        {settings.background === "transparent" ||
+        settings.background === "shader" ? null : (
           <div className="studio__field">
             <span>Color</span>
             <ColorWell

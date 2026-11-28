@@ -4,7 +4,7 @@
  * picture made here keeps them on its recipe and opens again as it was.
  */
 
-export type Svg3dBackground = "transparent" | "color" | "picture";
+export type Svg3dBackground = "transparent" | "color" | "picture" | "shader";
 
 /** The solid alone, its mesh as lines alone, or the lines over the solid. */
 export type Svg3dWire = "off" | "wire" | "both";
@@ -25,6 +25,8 @@ export interface Svg3dSettings {
    * collection picture). Glass bends it, which is most of what glass is.
    */
   bgImage: string;
+  /** The brand kit shader played behind it, by id, when the background is one. */
+  bgShader: string;
   clearcoat: number;
   clearcoatRoughness: number;
   color: string;
@@ -66,6 +68,7 @@ export const SVG3D_DEFAULTS: Svg3dSettings = {
   bevel: 0.015,
   bgColor: "#f2f1ec",
   bgImage: "",
+  bgShader: "",
   clearcoat: 0.5,
   clearcoatRoughness: 0.05,
   color: "#ffffff",
@@ -200,6 +203,7 @@ export const SVG3D_LOOKS: { name: string; settings: Partial<Svg3dSettings> }[] =
 
 const HEX = /^#[\da-f]{6}$/i;
 const HTTPS = /^https:\/\//;
+const SHADER_ID = /^[\w-]{1,40}$/;
 
 /**
  * Settings read back off a recipe. Anything missing or the wrong type takes
@@ -233,22 +237,36 @@ const settingValue = (
   return stringSettingValue(key, fallback, value);
 };
 
+/** The settings that take one of a few words, each with what it falls back to. */
+const CHOICES: Record<string, { allowed: string[]; fallback: string }> = {
+  background: {
+    allowed: ["color", "picture", "shader", "transparent"],
+    fallback: "color",
+  },
+  wireframe: { allowed: ["off", "wire", "both"], fallback: "off" },
+  wireStyle: { allowed: ["mesh", "edges"], fallback: "mesh" },
+};
+
+/** The settings that take an address or an id, each its own pattern. */
+const PATTERNS: Record<string, RegExp> = {
+  bgImage: HTTPS,
+  bgShader: SHADER_ID,
+};
+
 const stringSettingValue = (
   key: string,
   fallback: unknown,
   value: unknown
 ): unknown => {
-  if (key === "background") {
-    return value === "transparent" || value === "picture" ? value : "color";
+  const choice = CHOICES[key];
+  if (choice) {
+    return typeof value === "string" && choice.allowed.includes(value)
+      ? value
+      : choice.fallback;
   }
-  if (key === "wireStyle") {
-    return value === "edges" ? "edges" : "mesh";
-  }
-  if (key === "wireframe") {
-    return value === "wire" || value === "both" ? value : "off";
-  }
-  if (key === "bgImage") {
-    return typeof value === "string" && HTTPS.test(value) ? value : "";
+  const pattern = PATTERNS[key];
+  if (pattern) {
+    return typeof value === "string" && pattern.test(value) ? value : "";
   }
   if (typeof value === "string" && HEX.test(value)) {
     return value;
