@@ -76,7 +76,6 @@ it("moves through the pieces sideways, says which is in view, opens one large", 
       "02 / 04"
     )
   );
-  await page.screenshot({ path: "zz-reel.png" });
   await userEvent.click(
     host.querySelector('[aria-label^="View larger"]') as Element
   );
