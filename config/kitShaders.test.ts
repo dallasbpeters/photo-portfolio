@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EMPTY_KIT, resolveKitDoc, sanitizeKitDoc } from "./brandKit";
-import { cleanKitShader, MAX_KIT_SHADERS } from "./kitShaders";
+import { cleanKitShader, isKitModel, MAX_KIT_SHADERS } from "./kitShaders";
 
 const glow = {
   id: "s1",
@@ -46,5 +46,42 @@ describe("kit shaders", () => {
     expect(resolveKitDoc(EMPTY_KIT, parent).shaders[0]?.name).toBe(
       "Brand glow"
     );
+  });
+});
+
+describe("a 3D piece from the 3D SVG Studio", () => {
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0h10v10z"/></svg>';
+
+  it("is kept with its SVG and settings, and no stack", () => {
+    const piece = cleanKitShader({
+      id: "m1",
+      layers: [{ id: "x", name: "Plasma", props: {} }],
+      model: { settings: { depth: 0.2, wireframe: "wire" }, svg },
+      name: "Glass mark",
+    });
+    expect(piece?.model).toEqual({
+      settings: { depth: 0.2, wireframe: "wire" },
+      svg,
+    });
+    expect(piece?.layers).toEqual([]);
+    expect(piece && isKitModel(piece)).toBe(true);
+  });
+
+  it("is dropped without a real SVG, or with too much", () => {
+    expect(
+      cleanKitShader({
+        id: "m",
+        model: { settings: {}, svg: "nope" },
+        name: "M",
+      })
+    ).toBeNull();
+    expect(
+      cleanKitShader({
+        id: "m",
+        model: { settings: {}, svg: `<svg>${"x".repeat(200_001)}</svg>` },
+        name: "M",
+      })
+    ).toBeNull();
   });
 });

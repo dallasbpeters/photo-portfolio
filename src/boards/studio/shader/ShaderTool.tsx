@@ -1,6 +1,7 @@
 import { ImageIcon, Layers } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { isKitModel } from "../../../../config/kitShaders.js";
 import { useActiveBrand } from "../../brand/ActiveBrand";
 import { KitShaderPreview, shaderConfigOf } from "../../brand/KitShaderPreview";
 import { renderShaderStack } from "../../canvas/renderShaderStack";
@@ -77,7 +78,10 @@ export function ShaderTool({
   selectedImage?: string | null;
 }) {
   const brand = useActiveBrand();
-  const saved = brand?.kit?.resolvedDoc.shaders ?? [];
+  // Stacks only: a 3D piece from the 3D SVG Studio has none to start from.
+  const saved = (brand?.kit?.resolvedDoc.shaders ?? []).filter(
+    (s) => !isKitModel(s)
+  );
   const [config, setConfig] = useState<ShaderConfig>(() =>
     stackOf(editing?.recipe)
   );

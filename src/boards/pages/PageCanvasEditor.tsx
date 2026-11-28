@@ -1,3 +1,4 @@
+import { isKitModel } from "../../../config/kitShaders.js";
 import { paletteProperties } from "../../../config/paletteBinding.js";
 import "@fontsource-variable/public-sans/wght.css";
 import "@fontsource/archivo/latin-600.css";
@@ -190,10 +191,12 @@ export function PageCanvasEditor({
             }}
             options={[
               { label: "Choose a shader…", value: NONE },
-              ...(doc?.shaders ?? []).map((s) => ({
-                label: `${s.name} · Kit`,
-                value: `kit:${s.id}`,
-              })),
+              ...(doc?.shaders ?? [])
+                .filter((s) => !isKitModel(s))
+                .map((s) => ({
+                  label: `${s.name} · Kit`,
+                  value: `kit:${s.id}`,
+                })),
               ...ALL_SHADERS.map((s) => ({ label: s.name, value: s.name })),
             ]}
             value={NONE}

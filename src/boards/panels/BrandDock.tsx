@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { KitShader } from "../../../config/kitShaders.js";
+import { isKitModel, type KitShader } from "../../../config/kitShaders.js";
 import { useCollectionImages } from "../../hooks/useCollectionImages";
 import { useActiveBrand } from "../brand/ActiveBrand";
 import { KitShaderPreview, shaderConfigOf } from "../brand/KitShaderPreview";
@@ -265,7 +265,11 @@ export function BrandDock({
             </section>
           ) : null}
 
-          <KitShaders onAddShader={onAddShader} shaders={doc.shaders} />
+          <KitShaders
+            onAddShader={onAddShader}
+            // A 3D piece is no stack to place: it lives in the guide.
+            shaders={doc.shaders.filter((s) => !isKitModel(s))}
+          />
 
           <MadeImages onInsert={onInsert} />
 

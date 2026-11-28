@@ -164,3 +164,16 @@ describe("the wireframe", () => {
     stage.dispose();
   });
 });
+
+describe("the GLB", () => {
+  it("is a binary glTF of the solid", async () => {
+    const stage = new Svg3dStage(document.createElement("canvas"));
+    stage.setShape(SQUARE_WITH_HOLE, 0.1, 0.01);
+    stage.apply(SVG3D_DEFAULTS);
+    const blob = await stage.glb();
+    const head = new Uint8Array(await blob.arrayBuffer()).slice(0, 4);
+    expect(new TextDecoder().decode(head)).toBe("glTF");
+    expect(blob.size).toBeGreaterThan(1000);
+    stage.dispose();
+  });
+});

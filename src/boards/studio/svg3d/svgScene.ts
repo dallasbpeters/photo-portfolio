@@ -256,6 +256,24 @@ export class Svg3dStage {
     return blob;
   }
 
+  /**
+   * The solid as a GLB file: its shape and its material (metal, glass,
+   * clearcoat, iridescence travel as glTF extensions), upright, without the
+   * room, the lights or the lines, which a 3D app brings its own of.
+   */
+  async glb(): Promise<Blob> {
+    const { GLTFExporter } = await import(
+      "three/examples/jsm/exporters/GLTFExporter.js"
+    );
+    const solid = new Mesh(this.full ?? this.mesh.geometry, this.material);
+    solid.name = "SVG solid";
+    const out = await new GLTFExporter().parseAsync(solid, { binary: true });
+    if (!(out instanceof ArrayBuffer)) {
+      throw new Error("The GLB could not be made.");
+    }
+    return new Blob([out], { type: "model/gltf-binary" });
+  }
+
   dispose() {
     this.full?.dispose();
     this.simple?.dispose();

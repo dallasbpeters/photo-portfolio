@@ -5,6 +5,7 @@ import type { StudioEditing } from "../ImageToolView";
 import type { StudioFrame } from "../StudioPanel";
 import type { StudioRecipe } from "../types";
 import { Svg3dControls } from "./Svg3dControls";
+import { Svg3dExports } from "./Svg3dExports";
 import { SvgSource } from "./SvgSource";
 import { SVG3D_DEFAULTS, type Svg3dSettings, settingsFrom } from "./settings";
 import { Svg3dStage } from "./svgScene";
@@ -341,6 +342,13 @@ export function Svg3dTool({
             <ImageIcon size={14} /> Set as background
           </button>
         ) : null}
+        <Svg3dExports
+          disabled={Boolean(problem)}
+          name={name}
+          settings={() => live.current}
+          stage={() => stageRef.current}
+          svg={svg}
+        />
         <button
           className="studio__button"
           onClick={() => {

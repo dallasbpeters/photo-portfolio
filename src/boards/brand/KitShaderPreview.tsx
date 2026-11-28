@@ -1,4 +1,5 @@
-import type { KitShader } from "../../../config/kitShaders.js";
+import { lazy, Suspense } from "react";
+import { isKitModel, type KitShader } from "../../../config/kitShaders.js";
 import { ShaderView } from "../shaders/ShaderView";
 import {
   DEFAULT_SOURCE,
@@ -35,8 +36,20 @@ const previewLayers = (layers: ShaderLayer[]): ShaderLayer[] =>
     return layer.children ? { ...layer, children } : layer;
   });
 
+/** Split off: only a kit with a 3D piece loads the 3D engine. */
+const KitModelPreview = lazy(() => import("./KitModelPreview"));
+
 /** A kit shader drawn live, small: a tile in the Brand panel or the kit editor. */
 export function KitShaderPreview({ shader }: { shader: KitShader }) {
+  if (isKitModel(shader)) {
+    return (
+      <span aria-hidden className="kit-shader-preview">
+        <Suspense fallback={null}>
+          <KitModelPreview model={shader.model} />
+        </Suspense>
+      </span>
+    );
+  }
   return (
     <span aria-hidden className="kit-shader-preview">
       <ShaderView
