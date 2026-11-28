@@ -1,4 +1,4 @@
-import { ArrowLeft, FileText, PenLine, Printer } from "lucide-react";
+import { FileText, PenLine, Printer } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Toaster, toast } from "sonner";
@@ -6,15 +6,30 @@ import useSWR from "swr";
 import { hasGuidelines } from "../../config/brandGuidelines.js";
 import { parseFontRef } from "../../config/fontRef.js";
 import { GuideBrandAnalysis } from "../components/brandGuide/GuideBrandAnalysis";
-import { GuideGuidelines } from "../components/brandGuide/GuideGuidelines";
 import {
-  ColorSection,
-  ImagerySection,
-  LogoSection,
-  ReferenceSection,
-  TypeSection,
-} from "../components/brandGuide/GuideSections";
+  ColorHub,
+  DownloadsHub,
+  ImageryHub,
+  InUseHub,
+} from "../components/brandGuide/GuideColorImagery";
+import {
+  StorySection,
+  ValuesSection,
+  VoiceSection,
+} from "../components/brandGuide/GuideFoundations";
+import { GuideGuidelines } from "../components/brandGuide/GuideGuidelines";
+import { GuideSlotView } from "../components/brandGuide/GuideHub";
+import { LogoHub, TypeHub } from "../components/brandGuide/GuideLogoType";
+import { ReferenceSection } from "../components/brandGuide/GuideSections";
 import { ShaderSection } from "../components/brandGuide/GuideShaders";
+import {
+  GuideBar,
+  GuideIndex,
+  type GuidePart,
+  GuidePartHead,
+  GuideRail,
+  GuideSectionHead,
+} from "../components/brandGuide/GuideShell";
 import { GuideSocialPosts } from "../components/brandGuide/GuideSocialPosts";
 import { brandFaces } from "../components/brandGuide/guideModel";
 import { guideTheme } from "../components/brandGuide/guideTheme";
@@ -22,27 +37,52 @@ import { brandKitsApi } from "../services/brandKitService";
 import { authStorage } from "../services/portfolioService";
 import { loadFontRef } from "../theme/remoteFonts";
 import "../components/brandGuide/BrandGuide.css";
-import { DocSidebar } from "./DocShell";
 
 /**
  * A brand kit as a guide: one page with Foundation, Color, Type, Logo,
  * Imagery, guideline pages and References, set in the brand's own colors and type, in the
- * document frame the client review uses (DocShell). Every value copies on
+ * brand-hub frame (GuideShell): a bar, a rail and three parts. Every value copies on
  * click. At /admin/brand-kits/:kitId/guide; it prints.
  */
 
-const SECTIONS = [
-  ["foundation", "Foundation"],
-  ["guidelines-written", "Guidelines"],
-  ["color", "Color"],
-  ["type", "Type"],
-  ["shaders", "Shaders"],
-  ["logo", "Logo"],
-  ["imagery", "Imagery"],
-  ["guidelines", "Guideline pages"],
-  ["social-posts", "Social posts"],
-  ["references", "References"],
-] as const;
+/** The logo variant made for a light ground, shown in the bar. */
+const LIGHT_LOGO = /light/i;
+
+/** The page in three parts, each listing its sections in reading order. */
+const guideParts = (hasShaders: boolean): GuidePart[] => [
+  {
+    id: "part-foundations",
+    label: "Foundations",
+    sections: [
+      { id: "story", label: "Story" },
+      { id: "values", label: "Values" },
+      { id: "voice", label: "Voice" },
+    ],
+  },
+  {
+    id: "part-identity",
+    label: "Identity",
+    sections: [
+      { id: "logo", label: "Logo" },
+      { id: "type", label: "Typography" },
+      { id: "color", label: "Color" },
+      { id: "imagery", label: "Imagery" },
+      ...(hasShaders ? [{ id: "shaders", label: "Shaders" }] : []),
+      { id: "in-use", label: "In use" },
+    ],
+  },
+  {
+    id: "part-resources",
+    label: "Resources",
+    sections: [
+      { id: "guidelines-written", label: "Guideline slides" },
+      { id: "guidelines", label: "Guideline pages" },
+      { id: "social-posts", label: "Social posts" },
+      { id: "downloads", label: "Downloads" },
+      { id: "references", label: "References" },
+    ],
+  },
+];
 
 const downloadDesignMd = async (kitId: string) => {
   try {
@@ -135,8 +175,12 @@ export function BrandGuidePage() {
     "--guide-head-font": stack(headline?.ref),
   } as React.CSSProperties;
 
+  const parts = guideParts(doc.shaders.length > 0);
+  const lightLogo =
+    doc.logos.find((l) => LIGHT_LOGO.test(l.label)) ?? doc.logos[0];
+
   return (
-    <div className="doc-shell guide" style={theme}>
+    <div className="doc-shell guide guide-shell" style={theme}>
       <Toaster
         position="top-center"
         toastOptions={{
@@ -148,73 +192,77 @@ export function BrandGuidePage() {
           },
         }}
       />
-      <DocSidebar
-        card={
+      <GuideBar
+        actions={
           <>
-            <p className="doc-shell__card-kicker">
-              Brand guide · v{kit.version ?? 0}
-            </p>
-            <p className="doc-shell__card-title">{kit.name}</p>
-            <div className="doc-shell__actions">
-              <button
-                className="doc-shell__action"
-                onClick={() => void downloadDesignMd(kit.id)}
-                title="The brand as DESIGN.md, for coding and design agents"
-                type="button"
-              >
-                <FileText aria-hidden size={14} /> DESIGN.md
-              </button>
-              <button
-                className="doc-shell__action doc-shell__action--quiet"
-                disabled={writingGuides}
-                onClick={() => void writeGuidelines()}
-                title="Have Claude write the brand's guidelines from this kit"
-                type="button"
-              >
-                <PenLine aria-hidden size={14} />{" "}
-                {writingGuides ? "Writing…" : "Write guidelines"}
-              </button>
-              <button
-                className="doc-shell__action doc-shell__action--quiet"
-                onClick={() => window.print()}
-                type="button"
-              >
-                <Printer aria-hidden size={14} /> Print or PDF
-              </button>
-            </div>
+            <button
+              className="guide-btn"
+              disabled={writingGuides}
+              onClick={() => void writeGuidelines()}
+              title="Have Claude write the brand's guidelines from this kit"
+              type="button"
+            >
+              <PenLine aria-hidden size={14} />
+              {writingGuides ? "Writing…" : "Write guidelines"}
+            </button>
+            <button
+              className="guide-btn"
+              onClick={() => window.print()}
+              type="button"
+            >
+              <Printer aria-hidden size={14} /> Print
+            </button>
+            <button
+              className="guide-btn guide-btn--fill"
+              onClick={() => void downloadDesignMd(kit.id)}
+              title="The brand as DESIGN.md, for coding and design agents"
+              type="button"
+            >
+              <FileText aria-hidden size={14} /> DESIGN.md
+            </button>
           </>
         }
-        contents={SECTIONS.filter(
-          ([id]) => id !== "shaders" || doc.shaders.length > 0
-        ).map(([id, label]) => ({ id, label }))}
-        head={
-          <>
-            <Link className="doc-shell__back" to="/admin/brand-kits">
-              <ArrowLeft aria-hidden size={14} /> Brand kits
-            </Link>
-            <p className="doc-shell__wordmark">{kit.name}</p>
-          </>
-        }
-        label="Brand guide"
+        logo={lightLogo?.url}
+        name={kit.name}
       />
+      <GuideRail parts={parts} />
 
-      <main className="doc-shell__main">
-        <section className="doc-band guide-hero" id="foundation">
-          <p className="guide-eyebrow">Brand guide</p>
+      <main className="guide-shell__main">
+        <section className="guide-hero" id="top">
+          <p className="guide-eyebrow">Brand guide · v{kit.version ?? 0}</p>
           <h1 className="guide-hero__name">{kit.name}</h1>
           {kit.parentName ? (
             <p className="guide-lede">A sub-brand of {kit.parentName}.</p>
           ) : null}
-          {doc.voice ? (
-            <div className="guide-voice">
-              <h2 className="guide-subhead">Voice</h2>
-              <p>{doc.voice}</p>
-            </div>
-          ) : null}
+          <GuideSlotView doc={doc} ratio="21 / 9" slot="cover" />
+          <GuideIndex parts={parts} />
         </section>
 
-        <section className="doc-band" id="guidelines-written">
-          <h2 className="doc-band__title">Guidelines</h2>
+        <GuidePartHead count={parts.length} index={0} part={parts[0]} />
+        <StorySection doc={doc} />
+        <ValuesSection doc={doc} />
+        <VoiceSection doc={doc} />
+
+        <GuidePartHead count={parts.length} index={1} part={parts[1]} />
+        <LogoHub doc={doc} />
+        <TypeHub doc={doc} />
+        <ColorHub brand={kit.name} doc={doc} />
+        <ImageryHub doc={doc} />
+        {doc.shaders.length > 0 ? (
+          <section className="guide-sec" id="shaders">
+            <GuideSectionHead title="Shaders" />
+            <ShaderSection shaders={doc.shaders} />
+          </section>
+        ) : null}
+        <InUseHub doc={doc} />
+
+        <GuidePartHead count={parts.length} index={2} part={parts[2]} />
+
+        <section className="guide-sec" id="guidelines-written">
+          <GuideSectionHead
+            intro="The guidelines as slides, ready to present."
+            title="Guideline slides"
+          />
           {hasGuidelines(doc.guidelines) ? (
             <GuideBrandAnalysis
               accent={doc.palette[0]?.value ?? "var(--guide-ink)"}
@@ -223,44 +271,22 @@ export function BrandGuidePage() {
               photos={doc.onBrand}
             />
           ) : (
-            <p>
+            <p className="guide-empty">
               No written guidelines yet. Choose Write guidelines to make them.
             </p>
           )}
         </section>
 
-        <section className="doc-band" id="color">
-          <h2 className="doc-band__title">Color</h2>
-          <ColorSection doc={doc} />
-        </section>
-
-        <section className="doc-band" id="type">
-          <h2 className="doc-band__title">Type</h2>
-          <TypeSection doc={doc} />
-        </section>
-
-        <section className="doc-band" id="logo">
-          <h2 className="doc-band__title">Logo</h2>
-          <LogoSection doc={doc} />
-        </section>
-
-        <section className="doc-band" id="imagery">
-          <h2 className="doc-band__title">Imagery</h2>
-          <ImagerySection doc={doc} />
-        </section>
-
-        {doc.shaders.length > 0 ? (
-          <section className="doc-band" id="shaders">
-            <ShaderSection shaders={doc.shaders} />
-          </section>
-        ) : null}
-
-        <section className="doc-band--no-padding" id="guidelines">
+        <section className="guide-sec" id="guidelines">
+          <GuideSectionHead
+            intro="The guidelines as pages, ready to present or print."
+            title="Guideline pages"
+          />
           <GuideGuidelines kit={kit} />
         </section>
 
-        <section className="doc-band" id="social-posts">
-          <h2 className="doc-band__title">Social posts</h2>
+        <section className="guide-sec" id="social-posts">
+          <GuideSectionHead title="Social posts" />
           {doc.socialPosts.length > 0 ? (
             <GuideSocialPosts kit={kit} />
           ) : (
@@ -274,8 +300,15 @@ export function BrandGuidePage() {
             </div>
           )}
         </section>
-        <section className="doc-band" id="references">
-          <h2 className="doc-band__title">References</h2>
+
+        <DownloadsHub
+          brand={kit.name}
+          doc={doc}
+          onDesignMd={() => void downloadDesignMd(kit.id)}
+        />
+
+        <section className="guide-sec" id="references">
+          <GuideSectionHead title="References" />
           <ReferenceSection doc={doc} />
         </section>
       </main>

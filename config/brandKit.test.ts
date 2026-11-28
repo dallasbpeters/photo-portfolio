@@ -3,10 +3,10 @@ import {
   EMPTY_KIT,
   inheritedParts,
   MAX_PALETTE,
-  paletteFromCss,
   resolveKitDoc,
   sanitizeKitDoc,
 } from "./brandKit";
+import { paletteFromCss } from "./paletteFromCss";
 
 const kit = (over: Partial<typeof EMPTY_KIT> = {}) => ({
   ...EMPTY_KIT,

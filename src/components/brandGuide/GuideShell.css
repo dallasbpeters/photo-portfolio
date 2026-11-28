@@ -1,0 +1,332 @@
+/*
+ * The brand guide's frame (GuideShell.tsx): a bar across the top, a rail of
+ * ticks down the left, and one long page of parts and sections between them.
+ * It is set in the kit's own colours and faces through the --guide-* tokens.
+ */
+
+.guide-shell {
+  --guide-bar-h: 4rem;
+  --guide-margin: 3.5rem;
+  --guide-rail-w: 4rem;
+
+  min-height: 100dvh;
+  color: var(--guide-ink);
+  background: var(--guide-bg);
+}
+
+/* The bar */
+
+.guide-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  height: var(--guide-bar-h);
+  padding-inline: 1.5rem var(--guide-margin);
+  background: var(--guide-bg);
+}
+
+.guide-bar__back {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  color: var(--guide-muted);
+}
+
+.guide-bar__back:hover {
+  color: var(--guide-ink);
+}
+
+.guide-bar__mark {
+  display: flex;
+  align-items: center;
+  margin-inline-end: auto;
+}
+
+.guide-bar__logo {
+  width: auto;
+  height: 1.5rem;
+}
+
+.guide-bar__name {
+  font-family: var(--doc-head-font);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.guide-bar__actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+/* A bar button: quiet by default, one filled per page. */
+.guide-btn {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  height: 2.25rem;
+  padding-inline: 1rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--guide-ink);
+  white-space: nowrap;
+  cursor: pointer;
+  background: color-mix(in oklch, var(--guide-ink) 6%, var(--guide-bg));
+  border: 0;
+  border-radius: 999px;
+  transition: background-color 150ms ease-out;
+}
+
+.guide-btn:hover:not(:disabled) {
+  background: color-mix(in oklch, var(--guide-ink) 12%, var(--guide-bg));
+}
+
+.guide-btn--fill {
+  color: var(--guide-bg);
+  background: var(--guide-ink);
+}
+
+.guide-btn--fill:hover:not(:disabled) {
+  background: color-mix(in oklch, var(--guide-ink) 82%, var(--guide-bg));
+}
+
+.guide-btn:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.guide-btn:focus-visible,
+.guide-rail__tick:focus-visible,
+.guide-index__link:focus-visible,
+.guide-index__summary:focus-visible {
+  outline: 2px solid var(--guide-accent-ink);
+  outline-offset: 2px;
+}
+
+/* The rail */
+
+.guide-rail {
+  position: fixed;
+  top: calc(var(--guide-bar-h) + 4rem);
+  left: 2.25rem;
+  z-index: 19;
+  display: none;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.guide-rail__part {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.guide-rail__tick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 1.5rem;
+  height: 0.75rem;
+}
+
+.guide-rail__tick::before {
+  width: 0.625rem;
+  height: 1px;
+  content: "";
+  background: color-mix(in oklch, var(--guide-ink) 30%, var(--guide-bg));
+  transition:
+    width 150ms ease-out,
+    background-color 150ms ease-out;
+}
+
+.guide-rail__tick:hover::before {
+  background: var(--guide-ink);
+}
+
+.guide-rail__tick[aria-current="location"]::before {
+  width: 1.5rem;
+  background: var(--guide-accent-ink);
+}
+
+/* The name of the section being read, set up the rail beside its tick. */
+.guide-rail__label {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 0.25rem);
+  display: none;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.guide-rail__tick[aria-current="location"] .guide-rail__label {
+  display: block;
+}
+
+/* The page */
+
+.guide-shell__main {
+  min-width: 0;
+  padding: var(--guide-bar-h) 1.25rem 10rem;
+}
+
+@media (min-width: 64rem) {
+  .guide-rail {
+    display: flex;
+  }
+
+  .guide-shell__main {
+    padding-inline: calc(var(--guide-rail-w) + 1rem) var(--guide-margin);
+  }
+}
+
+.guide-shell__main [id] {
+  scroll-margin-top: calc(var(--guide-bar-h) + 1rem);
+}
+
+/* The index */
+
+.guide-index {
+  margin-block: 3rem 0;
+  border-block-end: 1px solid var(--guide-rule);
+}
+
+.guide-index__part {
+  border-block-start: 1px solid var(--guide-rule);
+}
+
+.guide-index__summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-block: 0.875rem;
+  font-family: var(--doc-head-font);
+  font-size: 2.75rem;
+  line-height: 1.1;
+  cursor: pointer;
+  list-style: none;
+}
+
+.guide-index__summary::-webkit-details-marker {
+  display: none;
+}
+
+.guide-index__summary::after {
+  font-family: var(--guide-body-font, var(--font-sans));
+  font-size: 1.75rem;
+  font-weight: 300;
+  content: "+";
+}
+
+.guide-index__part[open] .guide-index__summary::after {
+  content: "−";
+}
+
+.guide-index__list {
+  padding: 0;
+  margin: 0 0 1.25rem;
+  list-style: none;
+  columns: 3;
+}
+
+.guide-index__link {
+  display: inline-block;
+  padding-block: 0.25rem;
+  font-size: 0.9375rem;
+}
+
+.guide-index__link:hover {
+  color: var(--guide-accent-ink);
+}
+
+/* A part */
+
+.guide-part {
+  padding-block-start: 0.75rem;
+  margin-block-start: 8rem;
+  border-block-start: 2px solid var(--guide-ink);
+}
+
+.guide-part__kicker {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--guide-muted);
+}
+
+.guide-part__title {
+  margin-block-start: 0.5rem;
+  font-family: var(--doc-head-font);
+  font-size: 4.5rem;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+/* A section */
+
+.guide-sec {
+  margin-block-start: 10rem;
+}
+
+.guide-sec__head {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 1.5rem;
+  margin-block-end: 4.5rem;
+}
+
+.guide-sec__title {
+  grid-column: 1 / -1;
+  font-family: var(--doc-head-font);
+  font-size: 5rem;
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+
+.guide-sec__intro {
+  grid-column: 1 / -1;
+  max-width: 32rem;
+  margin-block-start: 1.5rem;
+  font-family: var(--doc-head-font);
+  font-size: 1.3125rem;
+  line-height: 1.4;
+}
+
+@media (min-width: 64rem) {
+  .guide-sec__title {
+    grid-column: 1 / 8;
+    font-size: 8rem;
+  }
+
+  .guide-sec__intro {
+    grid-column: 7 / 11;
+    margin-block-start: 2.5rem;
+  }
+}
+
+@media print {
+  .guide-bar,
+  .guide-rail,
+  .guide-index {
+    display: none;
+  }
+
+  .guide-shell__main {
+    padding: 0;
+  }
+
+  .guide-sec,
+  .guide-part {
+    margin-block-start: 2rem;
+  }
+}

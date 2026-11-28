@@ -21,7 +21,7 @@ import type { BoardItem } from "../../types";
 import { headlineOf } from "./postCopy";
 import "./GuideSocialPosts.css";
 
-function FramePicture({
+export function FramePicture({
   frame,
   items,
   boardId,

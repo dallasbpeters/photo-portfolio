@@ -10,9 +10,9 @@ import {
   type LogoEntry,
   MAX_LOGOS,
   MAX_PALETTE,
-  paletteFromCss,
 } from "../../../config/brandKit.js";
 import { paletteIds } from "../../../config/paletteBinding.js";
+import { paletteFromCss } from "../../../config/paletteFromCss.js";
 import { paletteSwatches } from "../../boards/brand/ActiveBrand";
 import { ColorWell } from "../../boards/ColorWell";
 import { LOOK_FAMILIES, LOOKS } from "../../editor/presets";

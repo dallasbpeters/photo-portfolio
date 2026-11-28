@@ -1,0 +1,117 @@
+import type { ReactNode } from "react";
+import { toast } from "sonner";
+import useSWR from "swr";
+import type { BrandKitDoc } from "../../../config/brandKit.js";
+import { type GuideSlotId, slotLabel } from "../../../config/guideSlots.js";
+import { pageDesignOf } from "../../../config/pageDesign.js";
+import { PageDesignView } from "../../boards/pages/PageDesignView";
+import { imageOf } from "../../boards/tools/itemContext";
+import { boardsApi } from "../../services/portfolioService";
+import { FramePicture } from "./GuideSocialPosts";
+import "./GuideHub.css";
+
+/**
+ * The parts every section of the brand guide is built from: a block with its
+ * label on the left and its content on the right, a slot that shows a picture
+ * placed from a canvas, and copying a value with one click.
+ */
+
+export const copyText = (value: string, what = value) => {
+  void navigator.clipboard?.writeText(value);
+  toast.success(`${what} copied`);
+};
+
+/** A block in a section: a hairline above, its label left, content right. */
+export function HubBlock({
+  children,
+  label,
+  wide,
+}: {
+  children: ReactNode;
+  label: string;
+  /** Content that takes the whole width, its label above it. */
+  wide?: boolean;
+}) {
+  return (
+    <div className={wide ? "hub-block hub-block--wide" : "hub-block"}>
+      <h3 className="hub-block__label">{label}</h3>
+      <div className="hub-block__body">{children}</div>
+    </div>
+  );
+}
+
+function SlotPicture({ boardId, itemId }: { boardId: string; itemId: string }) {
+  // The same key as the social posts, so a board shown twice loads once.
+  const { data: board, error } = useSWR(
+    ["guide-social-board", boardId],
+    () => boardsApi.get(boardId),
+    { refreshInterval: 5000 }
+  );
+  const items = board?.items ?? [];
+  const item = items.find((i) => i.id === itemId);
+  if (!item) {
+    return (
+      <p className="hub-slot__status" role="status">
+        {error || board ? "The picture is no longer on its board." : "Loading…"}
+      </p>
+    );
+  }
+  if (item.kind === "frame") {
+    const page = pageDesignOf(item.config ?? null);
+    return page ? (
+      <PageDesignView fitToBounds page={page} />
+    ) : (
+      <FramePicture boardId={boardId} frame={item} items={items} />
+    );
+  }
+  const url = imageOf(item);
+  return url ? (
+    <img
+      alt={item.body || ""}
+      height={item.height}
+      loading="lazy"
+      src={url}
+      width={item.width}
+    />
+  ) : (
+    <p className="hub-slot__status">This item has no picture.</p>
+  );
+}
+
+/**
+ * A place for a picture from a canvas. Filled, it shows the item live from
+ * its board; empty, it says how to fill it, and is left out of print.
+ */
+export function GuideSlotView({
+  caption,
+  doc,
+  ratio = "16 / 9",
+  slot,
+}: {
+  caption?: string;
+  doc: BrandKitDoc;
+  /** The slot's shape, as a CSS aspect ratio. */
+  ratio?: string;
+  slot: GuideSlotId;
+}) {
+  const filled = doc.guideSlots.find((s) => s.slot === slot);
+  const words = filled?.caption ?? caption;
+  return (
+    <figure className={filled ? "hub-slot" : "hub-slot hub-slot--empty"}>
+      <div className="hub-slot__picture" style={{ aspectRatio: ratio }}>
+        {filled ? (
+          <SlotPicture boardId={filled.boardId} itemId={filled.itemId} />
+        ) : (
+          <p className="hub-slot__hint">
+            <strong>{slotLabel(slot)}</strong>
+            On a board, select a frame or a picture and choose Guide slot, then{" "}
+            {slotLabel(slot)}.
+          </p>
+        )}
+      </div>
+      {filled && words ? (
+        <figcaption className="hub-slot__caption">{words}</figcaption>
+      ) : null}
+    </figure>
+  );
+}

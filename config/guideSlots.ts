@@ -1,0 +1,75 @@
+/**
+ * The places on a brand guide that hold a picture from a canvas.
+ *
+ * Each section of the guide has its own slots: a cover under the brand's
+ * name, a photo beside the story, the logo or the type or the colours at
+ * work, four examples of the photography, and the brand in use. On a board,
+ * a frame or a picture is put into a slot from its toolbar (FrameGuideSlot),
+ * and the guide shows it live from that board, so changing the frame changes
+ * the guide. One item per slot: putting a second one in replaces the first.
+ */
+
+export const GUIDE_SLOTS = [
+  { id: "cover", label: "Cover", section: "Foundations" },
+  { id: "story", label: "Story", section: "Foundations" },
+  { id: "logo-in-use", label: "Logo in use", section: "Logo" },
+  { id: "type-in-use", label: "Type in use", section: "Typography" },
+  { id: "color-in-use", label: "Color in use", section: "Color" },
+  { id: "imagery-1", label: "Photo 1", section: "Imagery" },
+  { id: "imagery-2", label: "Photo 2", section: "Imagery" },
+  { id: "imagery-3", label: "Photo 3", section: "Imagery" },
+  { id: "imagery-4", label: "Photo 4", section: "Imagery" },
+  { id: "in-use-1", label: "In use, large", section: "In use" },
+  { id: "in-use-2", label: "In use 2", section: "In use" },
+  { id: "in-use-3", label: "In use 3", section: "In use" },
+] as const;
+
+export type GuideSlotId = (typeof GUIDE_SLOTS)[number]["id"];
+
+export interface GuideSlot {
+  boardId: string;
+  /** A line under the picture. Absent until typed: the item's name shows. */
+  caption?: string;
+  /** A frame, or an item that holds a picture, on that board. */
+  itemId: string;
+  slot: GuideSlotId;
+}
+
+const ID = /^[\w-]{1,100}$/;
+const MAX_CAPTION = 200;
+const SLOT_IDS = new Set<string>(GUIDE_SLOTS.map((s) => s.id));
+
+export const slotLabel = (id: GuideSlotId): string => {
+  const slot = GUIDE_SLOTS.find((s) => s.id === id);
+  return slot ? `${slot.section} · ${slot.label}` : id;
+};
+
+/** Well-formed slots only, one per slot id; the last one stated wins. */
+export function cleanGuideSlots(value: unknown): GuideSlot[] {
+  const slots = new Map<string, GuideSlot>();
+  for (const item of Array.isArray(value) ? value : []) {
+    if (!item || typeof item !== "object") {
+      continue;
+    }
+    const { boardId, caption, itemId, slot } = item as Record<string, unknown>;
+    if (
+      typeof boardId !== "string" ||
+      !ID.test(boardId) ||
+      typeof itemId !== "string" ||
+      !ID.test(itemId) ||
+      typeof slot !== "string" ||
+      !SLOT_IDS.has(slot)
+    ) {
+      continue;
+    }
+    const words =
+      typeof caption === "string" ? caption.trim().slice(0, MAX_CAPTION) : "";
+    slots.set(slot, {
+      boardId,
+      itemId,
+      slot: slot as GuideSlotId,
+      ...(words ? { caption: words } : {}),
+    });
+  }
+  return [...slots.values()];
+}
