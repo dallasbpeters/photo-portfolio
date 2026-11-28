@@ -3,8 +3,8 @@
  *
  * Each section of the guide has its own slots: a cover under the brand's
  * name, a photo beside the story, the logo or the type or the colours at
- * work, four examples of the photography, the stationery, and the brand in
- * use. On a board, a frame or a picture is put into a slot from its toolbar
+ * work, four examples of the photography, the stationery, and up to twelve
+ * pieces of the brand in use. On a board, a frame or a picture is put into a slot from its toolbar
  * (FrameGuideSlot), and the guide shows it live from that board, so changing
  * the frame changes the guide. One item per slot: putting a second one in replaces the first.
  */
@@ -27,9 +27,18 @@ export const GUIDE_SLOTS = [
   { id: "card-back", label: "Business card, back", section: "Stationery" },
   { id: "letterhead", label: "Letterhead", section: "Stationery" },
   { id: "envelope", label: "Envelope", section: "Stationery" },
-  { id: "in-use-1", label: "In use, large", section: "In use" },
+  { id: "in-use-1", label: "In use 1", section: "In use" },
   { id: "in-use-2", label: "In use 2", section: "In use" },
   { id: "in-use-3", label: "In use 3", section: "In use" },
+  { id: "in-use-4", label: "In use 4", section: "In use" },
+  { id: "in-use-5", label: "In use 5", section: "In use" },
+  { id: "in-use-6", label: "In use 6", section: "In use" },
+  { id: "in-use-7", label: "In use 7", section: "In use" },
+  { id: "in-use-8", label: "In use 8", section: "In use" },
+  { id: "in-use-9", label: "In use 9", section: "In use" },
+  { id: "in-use-10", label: "In use 10", section: "In use" },
+  { id: "in-use-11", label: "In use 11", section: "In use" },
+  { id: "in-use-12", label: "In use 12", section: "In use" },
 ] as const;
 
 export type GuideSlotId = (typeof GUIDE_SLOTS)[number]["id"];

@@ -19,6 +19,7 @@ import { SocialCopy } from "../../boards/studio/socialCopy";
 import type { BrandKit } from "../../services/brandKitService";
 import { boardsApi } from "../../services/portfolioService";
 import type { BoardItem } from "../../types";
+import { GuideReel } from "./GuideReel";
 import { headlineOf } from "./postCopy";
 import "./GuideSocialPosts.css";
 
@@ -133,14 +134,22 @@ function SocialPost({ post }: { post: GuidePost }) {
   );
 }
 
+/** Each post as wide as a phone shows it, side by side in the row. */
+const POST_WIDTH = "22rem";
+
 export function GuideSocialPosts({ kit }: { kit: BrandKit }) {
   return (
     <SavedSocialBrand.Provider value={socialBrandFor(kit)}>
-      <div className="guide-social">
-        {kit.resolvedDoc.socialPosts.map((post) => (
-          <SocialPost key={postKey(post)} post={post} />
-        ))}
-      </div>
+      <GuideReel
+        items={kit.resolvedDoc.socialPosts.map((post) => ({
+          caption: post.caption || GUIDE_PLATFORMS[post.platform],
+          id: postKey(post),
+          label: GUIDE_PLATFORMS[post.platform],
+          node: <SocialPost post={post} />,
+          width: POST_WIDTH,
+        }))}
+        label="Social posts"
+      />
     </SavedSocialBrand.Provider>
   );
 }

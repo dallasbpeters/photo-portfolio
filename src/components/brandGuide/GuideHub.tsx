@@ -114,7 +114,15 @@ function FilledSlot({
   const words = slot.caption ?? caption ?? item?.body?.trim();
   return (
     <figure className="hub-slot">
-      <div className="hub-slot__picture" style={{ aspectRatio: ratio }}>
+      <div
+        className="hub-slot__picture"
+        style={{
+          aspectRatio:
+            ratio === "auto"
+              ? `${item?.width ?? 16} / ${item?.height ?? 9}`
+              : ratio,
+        }}
+      >
         <SlotPicture
           boardId={slot.boardId}
           item={item}
@@ -141,7 +149,7 @@ export function GuideSlotView({
 }: {
   caption?: string;
   doc: BrandKitDoc;
-  /** The slot's shape, as a CSS aspect ratio. */
+  /** The slot's shape, as a CSS aspect ratio; "auto" takes the item's. */
   ratio?: string;
   slot: GuideSlotId;
 }) {
@@ -151,7 +159,10 @@ export function GuideSlotView({
   }
   return (
     <figure className="hub-slot hub-slot--empty">
-      <div className="hub-slot__picture" style={{ aspectRatio: ratio }}>
+      <div
+        className="hub-slot__picture"
+        style={{ aspectRatio: ratio === "auto" ? "4 / 3" : ratio }}
+      >
         <p className="hub-slot__hint">
           <strong>{slotLabel(slot)}</strong>
           On a board, select a frame or a picture and choose Guide slot, then{" "}
@@ -160,4 +171,10 @@ export function GuideSlotView({
       </div>
     </figure>
   );
+}
+
+/** What a filled slot is called: its typed caption, else its item's name. */
+export function SlotCaption({ slot }: { slot: GuideSlot }) {
+  const { item } = useSlotItem(slot.boardId, slot.itemId);
+  return <>{slot.caption ?? item?.body?.trim() ?? ""}</>;
 }

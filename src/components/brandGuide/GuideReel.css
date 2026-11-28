@@ -1,0 +1,218 @@
+/* A row of pieces moved through sideways (GuideReel.tsx). */
+.guide-reel {
+  --reel-h: 22rem;
+
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.guide-reel__track {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-end;
+  padding-block-end: 0.25rem;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.guide-reel__track::-webkit-scrollbar {
+  display: none;
+}
+
+.guide-reel__track:focus-visible {
+  outline: 2px solid var(--guide-ink);
+  outline-offset: 4px;
+}
+
+.guide-reel__item {
+  position: relative;
+  flex: none;
+  scroll-snap-align: start;
+}
+
+/* A slot's picture takes the row's height and its own width. */
+.guide-reel__item .hub-slot__picture {
+  width: auto;
+  height: var(--reel-h);
+}
+
+/* The caption is said under the row, for the piece in view. */
+.guide-reel__item .hub-slot__caption {
+  display: none;
+}
+
+.guide-reel__open {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  color: var(--guide-bg);
+  cursor: zoom-in;
+  background: color-mix(in oklch, var(--guide-ink) 70%, transparent);
+  border-radius: 999px;
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+
+.guide-reel__item:hover .guide-reel__open,
+.guide-reel__open:focus-visible {
+  opacity: 1;
+}
+
+.guide-reel__tail {
+  flex: none;
+  width: 18rem;
+}
+
+.guide-reel__tail .hub-slot__picture {
+  height: var(--reel-h);
+}
+
+.guide-reel__bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.5rem 1rem;
+  align-items: center;
+}
+
+.guide-reel__count {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--guide-muted);
+}
+
+.guide-reel__caption {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.guide-reel__steps {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.guide-reel__step {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  color: var(--guide-ink);
+  border: 1px solid var(--guide-rule);
+  border-radius: 999px;
+}
+
+.guide-reel__step:disabled {
+  opacity: 0.35;
+}
+
+.guide-reel__ticks {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 0.375rem;
+  align-items: flex-end;
+  height: 1rem;
+}
+
+.guide-reel__tick {
+  width: 2px;
+  height: 0.5rem;
+  padding: 0;
+  background: color-mix(in oklch, var(--guide-ink) 25%, transparent);
+  border: 0;
+}
+
+.guide-reel__tick[aria-current="true"] {
+  height: 1rem;
+  background: var(--guide-ink);
+}
+
+/* One piece, large, over the page. */
+.guide-reel-large {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 1rem;
+  place-items: center;
+  padding: 3rem;
+}
+
+.guide-reel-large__backdrop {
+  position: absolute;
+  inset: 0;
+  cursor: zoom-out;
+  background: color-mix(in oklch, var(--guide-bg) 94%, transparent);
+  border: 0;
+}
+
+.guide-reel-large__piece {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 72rem);
+  height: 100%;
+  min-height: 0;
+}
+
+.guide-reel-large__piece .hub-slot,
+.guide-reel-large__piece .hub-slot__picture {
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  max-height: calc(100vh - 9rem);
+}
+
+.guide-reel-large__piece .hub-slot__caption {
+  display: none;
+}
+
+.guide-reel-large__caption {
+  position: relative;
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.guide-reel-large__count {
+  font-variant-numeric: tabular-nums;
+  color: var(--guide-muted);
+}
+
+.guide-reel-large__close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  color: var(--guide-ink);
+  border: 1px solid var(--guide-rule);
+  border-radius: 999px;
+}
+
+@media print {
+  .guide-reel__track {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  .guide-reel__bar,
+  .guide-reel__open,
+  .guide-reel__tail {
+    display: none;
+  }
+}

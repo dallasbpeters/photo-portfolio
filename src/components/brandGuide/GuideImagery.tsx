@@ -1,9 +1,11 @@
 import { Download, FileText } from "lucide-react";
 import type { BrandKitDoc } from "../../../config/brandKit.js";
+import { GUIDE_SLOTS } from "../../../config/guideSlots.js";
 import { LOOKS } from "../../editor/presets";
 import { useCollectionImages } from "../../hooks/useCollectionImages";
 import { PaletteFiles } from "./GuideColor";
-import { GuideSlotView, HubBlock } from "./GuideHub";
+import { GuideSlotView, HubBlock, SlotCaption } from "./GuideHub";
+import { GuideReel } from "./GuideReel";
 import { GuideSectionHead } from "./GuideShell";
 
 /**
@@ -137,20 +139,35 @@ export function StationeryHub({ doc }: { doc: BrandKitDoc }) {
   );
 }
 
+/** The In use slots, in order (config/guideSlots.ts). */
+const IN_USE = GUIDE_SLOTS.filter((s) => s.section === "In use").map(
+  (s) => s.id
+);
+
 export function InUseHub({ doc }: { doc: BrandKitDoc }) {
+  const filled = IN_USE.flatMap((id) => {
+    const slot = doc.guideSlots.find((s) => s.slot === id);
+    return slot ? [slot] : [];
+  });
+  const next = IN_USE.find((id) => !filled.some((s) => s.slot === id));
   return (
     <section className="guide-sec" id="in-use">
       <GuideSectionHead
         intro="The foundations working together: the mark, the type, the colour and the pictures, at work."
         title="In use"
       />
-      <div className="hub-in-use">
-        <GuideSlotView doc={doc} slot="in-use-1" />
-        <div className="hub-in-use__pair">
-          <GuideSlotView doc={doc} ratio="4 / 5" slot="in-use-2" />
-          <GuideSlotView doc={doc} ratio="4 / 5" slot="in-use-3" />
-        </div>
-      </div>
+      <GuideReel
+        items={filled.map((slot, i) => ({
+          caption: <SlotCaption slot={slot} />,
+          id: slot.slot,
+          label: slot.caption ?? `In use ${i + 1}`,
+          node: <GuideSlotView doc={doc} ratio="auto" slot={slot.slot} />,
+        }))}
+        label="The brand in use"
+        tail={
+          next ? <GuideSlotView doc={doc} ratio="auto" slot={next} /> : null
+        }
+      />
     </section>
   );
 }
