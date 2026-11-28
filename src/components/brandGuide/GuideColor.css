@@ -98,12 +98,12 @@
 
 .hub-files {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   gap: 1.5rem;
 }
 
 .hub-file__preview {
-  height: 9.5rem;
+  height: 12.5rem;
   padding: 1rem;
   margin: 0 0 0.75rem;
   overflow: hidden;
