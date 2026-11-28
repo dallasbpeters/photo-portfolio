@@ -51,7 +51,52 @@
  * each piece placed on it and drifting by its depth as the strip scrolls.
  */
 .guide-reel__track--collage {
-  height: clamp(22rem, 60vw, 36rem);
+  box-sizing: border-box;
+  /* The page's width, edge to edge, its first piece in line with the text. */
+  height: clamp(30rem, 70vh, 48rem);
+  padding-block: 3.5rem;
+  padding-inline: var(--guide-main-start, 0) var(--guide-main-end, 0);
+  margin-inline: calc(-1 * var(--guide-main-start, 0))
+    calc(-1 * var(--guide-main-end, 0));
+  cursor: none;
+  user-select: none;
+  /* Snapping lines a piece up with the text, not the page's edge. */
+  scroll-padding-inline: var(--guide-main-start, 0) var(--guide-main-end, 0);
+  background: color-mix(in srgb, var(--guide-ink) 4%, var(--guide-bg));
+}
+
+.guide-reel__track--collage button {
+  cursor: pointer;
+}
+
+.guide-reel__track--collage[data-dragging] {
+  scroll-snap-type: none;
+}
+
+/* The pointer over the strip: a dot, larger while it drags. */
+.guide-reel__dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  width: 1.5rem;
+  height: 1.5rem;
+  pointer-events: none;
+  background: var(--guide-ink);
+  border-radius: 999px;
+  opacity: 0;
+  translate: -50% -50%;
+  transition:
+    opacity 150ms ease-out,
+    scale 150ms ease-out;
+}
+
+.guide-reel__dot[data-on] {
+  opacity: 1;
+}
+
+.guide-reel__dot[data-down] {
+  scale: 0.7;
 }
 
 .guide-reel__canvas {
@@ -80,6 +125,14 @@
 .guide-reel__canvas .hub-slot__picture {
   width: 100%;
   height: 100%;
+}
+
+/* Each piece a card on the ground. */
+.guide-reel__canvas .hub-slot__picture {
+  border-radius: 0.625rem;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.06),
+    0 12px 32px -8px rgb(0 0 0 / 0.18);
 }
 
 /* Rising into place the first time each piece comes into view. */
@@ -256,6 +309,10 @@
 }
 
 @media print {
+  .guide-reel__dot {
+    display: none;
+  }
+
   .guide-reel__track {
     flex-wrap: wrap;
     overflow: visible;

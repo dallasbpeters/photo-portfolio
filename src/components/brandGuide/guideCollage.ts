@@ -18,13 +18,13 @@ export interface CollagePiece {
 }
 
 /** Each piece's width, as a share of the strip's height, in turn. */
-const WIDTHS = [0.95, 0.5, 0.62, 0.42, 0.55, 0.38, 0.7, 0.46];
+const WIDTHS = [0.56, 0.36, 0.48, 0.3, 0.62, 0.34, 0.44, 0.4];
 /** How far down its band each piece sits, as a share of the band, in turn. */
-const DROPS = [0.1, 0.55, 0.25, 0.7, 0.05, 0.4, 0.2, 0.6];
+const DROPS = [0.15, 0.7, 0.35, 0.9, 0.05, 0.55, 0.25, 0.8];
 /** Each piece's depth, in turn. */
 const DEPTHS = [0.02, 0.06, 0.04, 0.08, 0.03, 0.07, 0.05, 0.02];
 /** Room between pieces, as a share of the strip's height. */
-const GAP = 0.06;
+const GAP = 0.09;
 /** The share of the strip one band may use, top and bottom. */
 const BAND = 0.47;
 

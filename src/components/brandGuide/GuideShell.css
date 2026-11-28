@@ -176,8 +176,13 @@
 /* The page */
 
 .guide-shell__main {
+  /* Named, so a full-width strip (GuideReel) can reach past them. */
+  --guide-main-start: 1.25rem;
+  --guide-main-end: 1.25rem;
+
   min-width: 0;
-  padding: var(--guide-bar-h) 1.25rem 10rem;
+  padding: var(--guide-bar-h) var(--guide-main-end) 10rem
+    var(--guide-main-start);
 }
 
 @media (min-width: 64rem) {
@@ -186,7 +191,8 @@
   }
 
   .guide-shell__main {
-    padding-inline: calc(var(--guide-rail-w) + 1rem) var(--guide-margin);
+    --guide-main-start: calc(var(--guide-rail-w) + 1rem);
+    --guide-main-end: var(--guide-margin);
   }
 }
 

@@ -43,13 +43,108 @@ const useHeight = (row: RefObject<HTMLElement | null>, on: boolean) => {
     if (!(on && el)) {
       return;
     }
-    const measure = () => setHeight(el.clientHeight || COLLAGE_HEIGHT);
+    // Inside its padding: the pieces float clear of the strip's edges.
+    const measure = () => {
+      const style = getComputedStyle(el);
+      const padding =
+        Number.parseFloat(style.paddingTop) +
+        Number.parseFloat(style.paddingBottom);
+      setHeight(el.clientHeight - padding || COLLAGE_HEIGHT);
+    };
     measure();
     const seen = new ResizeObserver(measure);
     seen.observe(el);
     return () => seen.disconnect();
   }, [row, on]);
   return height;
+};
+
+/** How far a press moves before it is a drag, not a click. */
+const DRAG_PX = 4;
+
+/**
+ * The collage dragged sideways with a mouse, as Perplexity's is, under a
+ * dot that follows the pointer. A press that moves is a drag and opens
+ * nothing; a press that stays is a click. Touch and trackpads scroll as
+ * they always do.
+ */
+const useDrag = (
+  row: RefObject<HTMLElement | null>,
+  dot: RefObject<HTMLElement | null>,
+  on: boolean
+) => {
+  useEffect(() => {
+    const el = row.current;
+    if (!(on && el)) {
+      return;
+    }
+    let press: { left: number; x: number } | null = null;
+    let dragged = false;
+    const showDot = (e: PointerEvent, shown: boolean) => {
+      const d = dot.current;
+      if (!d) {
+        return;
+      }
+      d.style.left = `${e.clientX}px`;
+      d.style.top = `${e.clientY}px`;
+      const overButton = Boolean((e.target as Element).closest?.("button"));
+      d.toggleAttribute("data-on", shown && !overButton);
+    };
+    const down = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || e.button !== 0) {
+        return;
+      }
+      if ((e.target as Element).closest?.("button")) {
+        return;
+      }
+      press = { left: el.scrollLeft, x: e.clientX };
+      dragged = false;
+      dot.current?.setAttribute("data-down", "");
+    };
+    const move = (e: PointerEvent) => {
+      showDot(e, true);
+      if (!press) {
+        return;
+      }
+      const dx = e.clientX - press.x;
+      if (!dragged && Math.abs(dx) > DRAG_PX) {
+        dragged = true;
+        el.setAttribute("data-dragging", "");
+        el.setPointerCapture?.(e.pointerId);
+      }
+      if (dragged) {
+        el.scrollLeft = press.left - dx;
+      }
+    };
+    const up = () => {
+      press = null;
+      el.removeAttribute("data-dragging");
+      dot.current?.removeAttribute("data-down");
+    };
+    // A drag that ends on a piece is not a click on it.
+    const click = (e: MouseEvent) => {
+      if (dragged) {
+        e.stopPropagation();
+        e.preventDefault();
+        dragged = false;
+      }
+    };
+    const leave = (e: PointerEvent) => showDot(e, false);
+    el.addEventListener("pointerdown", down);
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+    el.addEventListener("pointerleave", leave);
+    el.addEventListener("click", click, true);
+    return () => {
+      el.removeEventListener("pointerdown", down);
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerup", up);
+      el.removeEventListener("pointercancel", up);
+      el.removeEventListener("pointerleave", leave);
+      el.removeEventListener("click", click, true);
+    };
+  }, [row, dot, on]);
 };
 
 const stillWanted = () =>
@@ -142,6 +237,8 @@ export function GuideReel({
   const height = useHeight(track, Boolean(ratios));
   const collage = ratios ? layoutCollage(ratios, height) : null;
   useDepth(track, Boolean(ratios), count);
+  const dot = useRef<HTMLSpanElement>(null);
+  useDrag(track, dot, Boolean(ratios));
 
   // The piece in view: the first whose middle is past the row's left edge.
   // Pieces are found in order of where they sit, not of the list.
@@ -229,6 +326,9 @@ export function GuideReel({
           })}
         </div>
         {tail ? <div className="guide-reel__tail">{tail}</div> : null}
+        {collage ? (
+          <span aria-hidden className="guide-reel__dot" ref={dot} />
+        ) : null}
       </section>
       {count > 0 ? (
         <div className="guide-reel__bar">
