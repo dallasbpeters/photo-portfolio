@@ -49,6 +49,7 @@ import {
   selectedItems,
   soleSelected,
 } from "./geometry/selectionModel";
+import { settleMove } from "./geometry/settleMove";
 import {
   buildSnapIndex,
   type Box as SnapBox,
@@ -681,7 +682,7 @@ export function BoardCanvas({
     }
   }, [items, frameContent]);
 
-  /** Indices of the items a frame carries. Membership comes from graph.ts. */
+  /** Indices of the items a frame carries: see graph.ts withinFrame. */
   const containedIndices = useCallback(
     (frame: BoardItem): number[] => indicesWithin(frame, items),
     [items]
@@ -760,9 +761,7 @@ export function BoardCanvas({
       // something outside it selects that one instead, which is what every
       // canvas does and what stops a stray click scattering a careful set.
       const inSelection = selection.has(item.id);
-      // The gesture still carries indices: it is in flight for one drag and the
-      // array does not reorder underneath it except by raise-to-top, which it
-      // performs itself. Converting the gesture to ids is a separate change.
+      // Indices, not ids: the array does not reorder during one drag.
       const moving = inSelection
         ? items.reduce<number[]>((acc, candidate, i) => {
             if (selection.has(candidate.id)) {
@@ -788,9 +787,7 @@ export function BoardCanvas({
         kind: "move",
         originX: item.x,
         originY: item.y,
-        // Raised to the top only once the item is actually dragged — see
-        // onPointerMove. A plain click selects without reordering the stack,
-        // which is what the layers panel and the stack menu are for.
+        // Raised to the top only once it is really dragged: see onPointerMove.
         raised: false,
         startX: p.x,
         startY: p.y,
@@ -952,12 +949,9 @@ export function BoardCanvas({
 
   const endGesture = useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
-      // Released while dragging a wire: connect if it landed on a port it is
-      // allowed to land on, otherwise simply drop it. Abandoning a wire
-      // half-drawn is a thing people do constantly, and it should cost nothing.
+      // Released mid-wire: connect it to a port that takes it, else drop it.
       if (wiring.isDragging) {
-        // A press that went nowhere is a click, and a click asks what should
-        // come next rather than quietly cancelling.
+        // A press that went nowhere is a click: it asks what comes next.
         const clicked = wiring.end({ x: e.clientX, y: e.clientY });
         if (clicked && onCreateFromPort) {
           const source = items.find((item) => item.id === clicked.itemId);
@@ -973,14 +967,20 @@ export function BoardCanvas({
         }
         return;
       }
-      if (gesture.current.kind === "none") {
+      const g = gesture.current;
+      if (g.kind === "none") {
         view.onPointerUp(e);
         return;
       }
       gesture.current = { kind: "none" };
       setGuides(NO_GUIDES);
+      // A moved item keeps its frame, dropped anywhere (settleMove).
+      const settled = g.kind === "move" ? settleMove(items, g) : items;
+      if (settled !== items) {
+        onChange(settled);
+      }
     },
-    [items, onCreateFromPort, view, wiring]
+    [items, onChange, onCreateFromPort, view, wiring]
   );
 
   /**

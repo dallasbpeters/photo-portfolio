@@ -371,15 +371,27 @@
  * panned off to any side. (A grid item's margin counts towards what scrolls.)
  */
 
-/* The artboard in canvas units, scaled to fit. Clipped like an ad is. */
+/*
+ * The artboard in canvas units, scaled to fit. Not clipped: a layer moved
+ * past the edge stays in the design, so it stays in sight, dimmed by the
+ * veil, and can be dragged back. Exports are still cut at the edge.
+ */
 .creative__board {
   position: absolute;
   top: 0;
   left: 0;
-  overflow: hidden;
   background: var(--color-board-surface);
   box-shadow: 0 20px 60px rgb(0 0 0 / 0.35);
   transform-origin: 0 0;
+}
+
+/* Dims everything outside the artboard, layers past its edge included. */
+.creative__veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: 0 0 0 100000px
+    color-mix(in oklch, var(--color-board-panel) 70%, transparent);
 }
 
 .creative__layer {

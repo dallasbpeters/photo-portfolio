@@ -466,6 +466,7 @@ export function Artboard({
                 </div>
               );
             })}
+            <span aria-hidden className="creative__veil" />
             {selected && selectedBox && editingId !== selected.id ? (
               <SelectionBox
                 box={selectedBox}

@@ -22,6 +22,7 @@ export const num = (value: number | string): number => {
 };
 
 export const toBox = (row: BoardItemRow) => ({
+  config: row.config,
   height: num(row.height),
   id: row.id,
   kind: row.kind,

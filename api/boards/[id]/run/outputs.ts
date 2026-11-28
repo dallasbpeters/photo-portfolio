@@ -455,8 +455,7 @@ export const outputsOf = (
   if (typeof render === "string" && render) {
     return [render];
   }
-  // Resolved from geometry, exactly as the canvas resolves it — see
-  // containedBy for why membership is computed rather than stored.
+  // Resolved exactly as the canvas resolves it: see containedBy.
   return containedBy(toBox(row), rows.map(toBox))
     .map((box) => rows.find((candidate) => candidate.id === box.id))
     .map((contained) =>

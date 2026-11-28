@@ -61,8 +61,7 @@ export const contentBounds = (items: BoardItem[]) => {
  *
  * Indices rather than items because the callers reorder and rewrite by
  * position: dragging a frame moves everything on it, and an id would have to be
- * looked up again for each. Membership is computed from geometry, never stored —
- * see withinFrame for why.
+ * looked up again for each. What a frame holds: see withinFrame.
  */
 export const containedIndices = (
   frame: BoardItem,

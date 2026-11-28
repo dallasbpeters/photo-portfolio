@@ -71,6 +71,7 @@ export const urlsFor = (target: ItemRow, rows: ItemRow[]): string[] => {
         );
   }
   const box = (row: ItemRow) => ({
+    config: row.config,
     height: num(row.height),
     id: row.id,
     kind: row.kind,

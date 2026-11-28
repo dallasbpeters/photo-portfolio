@@ -4,15 +4,16 @@ import type { Selection } from "./selectionModel";
 
 /**
  * Design frames on the canvas: a frame holding a design is one object. What's
- * on it is clipped to its edges and can't be picked out on its own; pressing
+ * on it can't be picked out on its own; pressing
  * it picks up the frame, and the layers are edited in the frame editor.
  *
  * Only frames that have been designed (changed in the frame editor, which
  * marks them `config.designed`). Until then a frame is a plain group: nothing
  * clipped, everything on it free to pick up, wire and run.
  *
- * Membership is the board's usual rule (centre inside, see withinFrame), so an
- * item dragged onto a design frame joins it and is clipped from then on.
+ * Membership is the board's usual rule (see withinFrame): an item dropped on
+ * a design frame joins it, and stays in it until it is ejected. What sits
+ * past the frame's edge is dimmed, not hidden (dimMaskFor).
  */
 
 export interface Rect {
@@ -163,11 +164,11 @@ export const liftToFrames = (
 };
 
 /**
- * The clip as a CSS polygon in the item's own box, which is turned about its
+ * The frame's corners in the item's own box, which is turned about its
  * centre when the item is rotated, so the frame's edges stay put on screen.
- * Null when the item sits wholly inside the frame and needs no clip.
+ * Null when the item sits wholly inside the frame.
  */
-export const clipPathFor = (item: BoardItem, clip: Rect): string | null => {
+const cornersIn = (item: BoardItem, clip: Rect): [number, number][] | null => {
   const inside =
     item.x >= clip.x &&
     item.y >= clip.y &&
@@ -187,12 +188,39 @@ export const clipPathFor = (item: BoardItem, clip: Rect): string | null => {
     [clip.x + clip.width, clip.y + clip.height],
     [clip.x, clip.y + clip.height],
   ];
-  const points = corners.map(([px = 0, py = 0]) => {
+  const r = (n: number) => Math.round(n * 100) / 100;
+  return corners.map(([px = 0, py = 0]) => {
     const dx = px - cx;
     const dy = py - cy;
-    const x = dx * cos - dy * sin + item.width / 2;
-    const y = dx * sin + dy * cos + item.height / 2;
-    return `${Math.round(x * 100) / 100}px ${Math.round(y * 100) / 100}px`;
+    return [
+      r(dx * cos - dy * sin + item.width / 2),
+      r(dx * sin + dy * cos + item.height / 2),
+    ];
   });
-  return `polygon(${points.join(", ")})`;
+};
+
+/** The clip as a CSS polygon in the item's own box. Null when none is needed. */
+export const clipPathFor = (item: BoardItem, clip: Rect): string | null => {
+  const corners = cornersIn(item, clip);
+  return corners
+    ? `polygon(${corners.map(([x, y]) => `${x}px ${y}px`).join(", ")})`
+    : null;
+};
+
+/** How much of an item shows outside its frame: dim, never gone. */
+export const OUTSIDE_OPACITY = 0.3;
+
+/**
+ * A CSS mask that keeps the part inside the frame whole and dims the rest,
+ * so a layer moved past the edge is still there to see and to drag back.
+ * Null when the item sits wholly inside the frame.
+ */
+export const dimMaskFor = (item: BoardItem, clip: Rect): string | null => {
+  const corners = cornersIn(item, clip);
+  if (!corners) {
+    return null;
+  }
+  const points = corners.map(([x, y]) => `${x},${y}`).join(" ");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${item.width}" height="${item.height}"><rect width="100%" height="100%" fill="#fff" fill-opacity="${OUTSIDE_OPACITY}"/><polygon points="${points}" fill="#fff"/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 };

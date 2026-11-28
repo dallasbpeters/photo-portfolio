@@ -1,12 +1,14 @@
+import { NO_FRAME } from "../../../config/frameMembership.js";
 import type { BoardItem } from "../../types";
 import { clearSpotRightOf } from "../geometry/placement";
 import type { Box } from "./creativeModel";
 
 /**
- * Layers taken off a design frame and put back on the board: the same items,
- * moved to the nearest clear spot beside the frame, keeping their layout
- * relative to each other. A layer belongs to whichever frame its centre sits
- * in, so moving it out is all it takes for it to be a loose item again.
+ * Layers ejected from a design frame and put back on the board: the same
+ * items, moved to the nearest clear spot beside the frame, keeping their
+ * layout relative to each other. This is the one way out of a frame: each
+ * stores that no frame holds it (config/frameMembership.ts), so moving a
+ * layer past the frame's edge never takes it out.
  *
  * Every item counts as in the way, frames included: landing on this frame
  * would put the layers straight back in it, and landing on another would hand
@@ -42,7 +44,11 @@ export const sendToBoard = (
   return new Map(
     group.map((l) => [
       l.id,
-      { x: Math.round(l.x + dx), y: Math.round(l.y + dy) },
+      {
+        config: { ...(l.config ?? {}), frame: NO_FRAME },
+        x: Math.round(l.x + dx),
+        y: Math.round(l.y + dy),
+      },
     ])
   );
 };

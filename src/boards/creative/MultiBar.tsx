@@ -176,7 +176,7 @@ export function MultiBar({
         <Icon label="Duplicate all (⌘D)" onClick={onDuplicate}>
           <Copy size={15} />
         </Icon>
-        <Icon label="Move all to the board (⇧B)" onClick={onToBoard}>
+        <Icon label="Eject all from the frame (⇧B)" onClick={onToBoard}>
           <LogOut size={15} />
         </Icon>
         <Icon label="Delete all" onClick={onDelete}>

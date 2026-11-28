@@ -517,7 +517,7 @@ export function ContextBar({
         <IconButton label="Duplicate (⌘D)" onClick={onDuplicate}>
           <Copy size={15} />
         </IconButton>
-        <IconButton label="Move to the board (⇧B)" onClick={onToBoard}>
+        <IconButton label="Eject from the frame (⇧B)" onClick={onToBoard}>
           <LogOut size={15} />
         </IconButton>
         <IconButton label="Delete" onClick={onDelete}>

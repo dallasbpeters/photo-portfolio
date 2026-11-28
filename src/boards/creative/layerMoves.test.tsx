@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { Toaster } from "sonner";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
+import { holdLayers } from "../../../config/frameMembership";
 import type { BoardItem } from "../../types";
 import { CreativeEditor } from "./CreativeEditor";
 import { layerOpacity, opacityOf, withOpacity } from "./layerOpacity";
@@ -80,7 +81,8 @@ function Harness({ start }: { start: BoardItem[] }) {
       <CreativeEditor
         frameId="f"
         items={items}
-        onChange={setItems}
+        // As the board editor does (useFrameDesign): layers stay in the frame.
+        onChange={(next) => setItems((prev) => holdLayers(prev, next, "f"))}
         onClose={() => undefined}
       />
       <Toaster />
@@ -204,7 +206,7 @@ describe("⌥-drag", () => {
   });
 });
 
-describe("move to the board", () => {
+describe("eject from the frame", () => {
   it("takes a layer off the frame to a clear spot beside it", () => {
     render([frame, rect("a", 40, 1), rect("b", 300, 2)]);
     act(() =>
@@ -213,12 +215,13 @@ describe("move to the board", () => {
     act(() =>
       (
         document.querySelector(
-          '[aria-label="Move to the board (⇧B)"]'
+          '[aria-label="Eject from the frame (⇧B)"]'
         ) as HTMLElement
       ).click()
     );
     const moved = latest.find((i) => i.id === "b");
     expect(moved?.x).toBeGreaterThanOrEqual(frame.width);
+    expect(moved?.config?.frame).toBe("");
     expect(document.querySelector('[data-layer-id="b"]')).toBeNull();
     expect(document.querySelector('[data-layer-id="a"]')).not.toBeNull();
   });
@@ -235,7 +238,7 @@ describe("move to the board", () => {
 });
 
 describe("dragging near the edge", () => {
-  it("follows the pointer off the artboard, and lets it leave the design without a notice", async () => {
+  it("follows the pointer off the artboard, and keeps it in the design", async () => {
     render([frame, rect("a", 40, 1)]);
     act(() =>
       (document.querySelector(".creative__layer-row") as HTMLElement).click()
@@ -252,8 +255,9 @@ describe("dragging near the edge", () => {
     const a = latest.find((i) => i.id === "a");
     // Where the pointer took it, not stopped at the edge.
     expect(a?.x ?? 0).toBeGreaterThan(800);
-    // Out of the design now, so out of the editor, with nothing popping up.
-    expect(document.querySelector('[data-layer-id="a"]')).toBeNull();
+    // Still in the design: only Eject takes it out. Nothing pops up.
+    expect(document.querySelector('[data-layer-id="a"]')).not.toBeNull();
+    expect(a?.config?.frame).toBe("f");
     await new Promise((done) => setTimeout(done, 50));
     expect(document.body.textContent).not.toContain("Moved out of the frame");
   });

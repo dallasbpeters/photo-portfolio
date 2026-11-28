@@ -33,7 +33,7 @@
   }
 
   .hub-block__body {
-    grid-column: 4 / -1;
+    grid-column: 2 / -1;
   }
 
   .hub-block--wide .hub-block__label,

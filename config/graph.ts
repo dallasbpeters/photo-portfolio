@@ -21,6 +21,7 @@
  * the way of testing it, the day this project grows a test runner.
  */
 
+import { directlyHeld, heldWithin, withFrame } from "./frameMembership.js";
 import {
   FRAME_INPUTS,
   type InputPort,
@@ -82,6 +83,7 @@ export const inputPortsFor = (item: GraphItem): readonly InputPort[] => {
 
 /** Enough geometry to say what sits on what. */
 export interface GraphBox {
+  config?: unknown;
   height: number;
   id: string;
   kind: string;
@@ -91,86 +93,36 @@ export interface GraphBox {
 }
 
 /**
- * The items sitting on a frame.
+ * The items sitting on a frame. Shared by the canvas and the server, so a
+ * frame carries the same set it emits: two rules for "inside" would mean a
+ * frame that moves one set of pictures and runs another.
  *
- * Containment is computed from geometry rather than stored, so dropping
- * something onto a frame is all it takes to be part of it — there is no
- * membership to keep in sync as items are dragged around.
- *
- * Shared rather than duplicated because both halves need the same answer: the
- * canvas moves a frame's contents with it, and the server resolves a frame's
- * output port to the images inside it. Two implementations of "inside" would
- * mean a frame that carries one set of images and emits another.
- *
- * An item counts as inside when its *centre* is: overlapping a corner should
- * not capture something that visibly belongs elsewhere. Frames never contain
- * other frames — nesting would make containment ambiguous and the drag
- * recursive.
- */
-/** True when an item's centre falls inside a box. */
-const centredIn = (item: GraphBox, box: GraphBox): boolean => {
-  const cx = item.x + item.width / 2;
-  const cy = item.y + item.height / 2;
-  return (
-    cx >= box.x &&
-    cx <= box.x + box.width &&
-    cy >= box.y &&
-    cy <= box.y + box.height
-  );
-};
-
-/**
- * Everything sitting within a frame, nested frames and their contents included.
- *
- * The other question about a frame. `containedBy` answers "what does this frame
- * mean?" and stops at a nested group; this answers "what moves when I drag it?"
- * and does not — a frame dragged across the board has to take the group resting
- * on it, or the arrangement comes apart.
+ * Everything a frame holds, nested frames and their contents included: what
+ * moves when it is dragged. Membership is stored on each item once it has
+ * been dragged (config/frameMembership.ts), so an item stays in its frame
+ * outside the frame's edges and leaves only when ejected.
  */
 export const withinFrame = <T extends GraphBox>(
   frame: GraphBox,
   items: readonly T[]
-): T[] =>
-  items.filter((item) => item.id !== frame.id && centredIn(item, frame));
+): T[] => {
+  const all = withFrame(frame, items);
+  return items.filter((item) => heldWithin(item, frame, all));
+};
 
 /**
- * The items a frame owns: those inside it and inside no smaller frame within it.
- *
- * The innermost frame wins. Without that rule a frame spread across a board
- * claimed every picture on it, including the ones deliberately gathered into a
- * group of their own — so grouping five stickers and generating from that group
- * ran the whole board instead, and there was no way to say "these five, not
- * those forty".
- *
- * Membership is still geometric and still by centre, so an item is in exactly
- * one frame and dragging it from one to another is how it changes hands. What
- * nesting adds is that the closest frame is the one that means it.
+ * The items a frame owns directly: not frames, and not what a frame inside it
+ * holds. The innermost frame wins, so five stickers grouped in a small frame
+ * on a big one run as those five, not as the whole board.
  */
 export const containedBy = <T extends GraphBox>(
   frame: GraphBox,
   items: readonly T[]
 ): T[] => {
-  // Only a smaller frame is nested. Two frames the same size on the same
-  // spot (a reload once stacked frames this way) each have their centre in
-  // the other; counted as nested, each handed every item to the other and
-  // both opened blank in the frame editor while the board still drew it all.
-  const area = frame.width * frame.height;
-  const nested = items.filter(
-    (item) =>
-      item.kind === "frame" &&
-      item.id !== frame.id &&
-      item.width * item.height < area &&
-      centredIn(item, frame)
+  const all = withFrame(frame, items);
+  return items.filter(
+    (item) => item.kind !== "frame" && directlyHeld(item, frame, all)
   );
-  return items.filter((item) => {
-    if (item.id === frame.id || item.kind === "frame") {
-      return false;
-    }
-    if (!centredIn(item, frame)) {
-      return false;
-    }
-    return !nested.some((inner) => centredIn(item, inner));
-  });
 };
 
 export const findOutputPort = (item: GraphItem, key: string): Port | null =>

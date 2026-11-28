@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { holdLayers } from "../../../../config/frameMembership.js";
 import { pageDesignOf } from "../../../../config/pageDesign.js";
 import { CreativeEditor } from "../../../boards/creative/CreativeEditor";
 import { frameSvg } from "../../../boards/creative/exportSvg";
@@ -187,9 +188,12 @@ export const useFrameDesign = (
         items={items}
         key={designing}
         onAddComposition={(composition) => addComposition(composition, true)}
-        // Any change made here makes it a designed frame: one clipped object
-        // on the canvas from then on (frameLock.ts).
-        onChange={(next) => change(markDesigned(next, designing))}
+        // Any change made here makes it a designed frame: one object on the
+        // canvas from then on (frameLock.ts). Its layers stay in it wherever
+        // they are moved (frameMembership.ts).
+        onChange={(next) =>
+          change(holdLayers(items, markDesigned(next, designing), designing))
+        }
         onClose={() => setDesigning(null)}
         onDesignPage={() => setPageMode(true)}
         onDropFiles={(files, point) => void dropFiles(files, point)}

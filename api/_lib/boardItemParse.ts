@@ -260,6 +260,13 @@ export const parseIncomingItem = (raw: unknown): IncomingItem | null => {
   ) {
     return null;
   }
+  // The frame that holds the item (config/frameMembership.ts), kept for
+  // every kind: a uuid, or "" once ejected.
+  const frame = (o.config as { frame?: unknown } | null)?.frame;
+  const held =
+    typeof frame === "string" && (frame === "" || UUID_RE.test(frame))
+      ? { ...(config ?? {}), frame }
+      : config;
 
   const width = clamp(num(o.width, 320), MIN_STORED_SIDE, MAX_ITEM_SIDE);
   const height = clamp(num(o.height, 240), MIN_STORED_SIDE, MAX_ITEM_SIDE);
@@ -273,7 +280,7 @@ export const parseIncomingItem = (raw: unknown): IncomingItem | null => {
 
   return {
     body,
-    config,
+    config: held,
     creditName: text(o.creditName, 200),
     creditUrl: text(o.creditUrl, 2000),
     fontSize,
