@@ -90,7 +90,6 @@ export function BoardToolPanel({
           variant="noborder"
         >
           <HugeiconsIcon aria-hidden icon={NotebookIcon} size={14} />
-          Note
         </Button>
         <Button
           onClick={() => onAddWritable("text")}
@@ -99,7 +98,6 @@ export function BoardToolPanel({
           variant="noborder"
         >
           <HugeiconsIcon aria-hidden icon={TextIcon} size={14} />
-          Text
         </Button>
         <Button
           onClick={() => onTogglePicker()}
@@ -108,7 +106,6 @@ export function BoardToolPanel({
           variant="noborder"
         >
           <HugeiconsIcon aria-hidden icon={Image01Icon} size={14} />
-          Image
         </Button>
         <Button
           onClick={() => onTogglePicker("collections")}
@@ -118,7 +115,6 @@ export function BoardToolPanel({
           variant="noborder"
         >
           <HugeiconsIcon aria-hidden icon={FolderLibraryIcon} size={14} />
-          Collections
         </Button>
         <Button
           aria-pressed={showBrand}
@@ -128,7 +124,6 @@ export function BoardToolPanel({
           variant="noborder"
         >
           <HugeiconsIcon aria-hidden icon={PaintBoardIcon} size={14} />
-          Brand
         </Button>
         <Button
           onClick={() => openStudio("gradient")}
@@ -138,7 +133,6 @@ export function BoardToolPanel({
           variant="noborder"
         >
           <HugeiconsIcon aria-hidden icon={ColorsIcon} size={14} />
-          Studio
         </Button>
         <Button
           onClick={() => onAddNode("generate")}
@@ -156,7 +150,6 @@ export function BoardToolPanel({
           variant="noborder"
         >
           <HugeiconsIcon aria-hidden icon={VideoReplayIcon} size={14} />
-          Video
         </Button>
         {/* Beside Video, which it feeds: a clip of your own to rework or extend.
           It arrives empty and takes its file on the node. */}
@@ -167,7 +160,6 @@ export function BoardToolPanel({
           variant="noborder"
         >
           <HugeiconsIcon aria-hidden icon={Film01Icon} size={14} />
-          Clip
         </Button>
         {/* A real browser: sign in, click through a site, screenshot the
           page, then mark it up for a review. */}
@@ -178,7 +170,6 @@ export function BoardToolPanel({
           variant="noborder"
         >
           <HugeiconsIcon aria-hidden icon={BrowserIcon} size={14} />
-          Browser
         </Button>
         <Button
           onClick={() => onAddNode("describe")}
@@ -187,7 +178,6 @@ export function BoardToolPanel({
           variant="noborder"
         >
           <HugeiconsIcon aria-hidden icon={SearchVisualIcon} size={14} />
-          Analyse
         </Button>
         <Button
           onClick={() => onAddNode("join")}
@@ -196,7 +186,6 @@ export function BoardToolPanel({
           variant="noborder"
         >
           <HugeiconsIcon aria-hidden icon={LinkSquare01Icon} size={14} />
-          Combine
         </Button>
         {/* Beside Combine: both gather what is wired in, and a Bundle is the
           one that keeps pictures, words and clips apart on their own ports. */}
@@ -207,7 +196,6 @@ export function BoardToolPanel({
           variant="noborder"
         >
           <HugeiconsIcon aria-hidden icon={PackageIcon} size={14} />
-          Bundle
         </Button>
         <Button
           onClick={() => onAddNode("iterate")}
@@ -216,7 +204,6 @@ export function BoardToolPanel({
           variant="noborder"
         >
           <HugeiconsIcon aria-hidden icon={RepeatIcon} size={14} />
-          Iterate
         </Button>
         <Button
           onClick={() => onAddNode("icon")}
@@ -225,7 +212,6 @@ export function BoardToolPanel({
           variant="noborder"
         >
           <HugeiconsIcon aria-hidden icon={MagicWand01Icon} size={14} />
-          Icon
         </Button>
         <Button
           onClick={() => onAddNode("palette")}
@@ -234,7 +220,6 @@ export function BoardToolPanel({
           variant="noborder"
         >
           <HugeiconsIcon aria-hidden icon={PaintBoardIcon} size={14} />
-          Palette
         </Button>
         <Button
           onClick={() => onAddNode("prompt")}
@@ -243,7 +228,6 @@ export function BoardToolPanel({
           variant="noborder"
         >
           <HugeiconsIcon aria-hidden icon={TextIcon} size={14} />
-          Prompt
         </Button>
         {/* Next to Palette rather than at the end: a brand kit is the same kind of
           thing one rung up — a palette states colors, a brand states colors,
@@ -255,11 +239,9 @@ export function BoardToolPanel({
           variant="noborder"
         >
           <HugeiconsIcon aria-hidden icon={PaintBucketIcon} size={14} />
-          Brand
         </Button>
         <Button onClick={onAddFrame} stacked type="button" variant="noborder">
           <HugeiconsIcon aria-hidden icon={FrameIcon} size={14} />
-          Frame
         </Button>
       </motion.div>
     </>
