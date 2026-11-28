@@ -6,6 +6,7 @@ import { parseFontRef } from "../../../config/fontRef.js";
 import { styleCss } from "../../../config/typeScale.js";
 import { loadFontRef } from "../../theme/remoteFonts";
 import { facesFor, familyFor } from "../typeScale/faces";
+import { useAnimatedSvg } from "./animatedSvg";
 import { copyText, GuideSlotView, HubBlock } from "./GuideHub";
 import { GuideSectionHead } from "./GuideShell";
 import { CharacterSet, familyOf, TypeTester } from "./GuideTypeTools";
@@ -40,10 +41,24 @@ function LogoCard({
   const tone = useLogoTone(logo.label, logo.url);
   const ground = tone === "light" ? grounds.dark : grounds.light;
   const isSvg = logo.url.toLowerCase().includes(".svg");
+  const animated = useAnimatedSvg(logo.url);
   return (
     <figure className="hub-logo">
       <div className="hub-logo__ground" style={{ background: ground }}>
-        <img alt={logo.label} height={120} src={logo.url} width={240} />
+        {animated ? (
+          // An <object>, so the mark's own script runs and it plays when it
+          // comes into view. See animatedSvg.ts.
+          <object
+            aria-label={logo.label}
+            className="hub-logo__motion"
+            data={logo.url}
+            type="image/svg+xml"
+          >
+            <img alt={logo.label} height={120} src={logo.url} width={240} />
+          </object>
+        ) : (
+          <img alt={logo.label} height={120} src={logo.url} width={240} />
+        )}
       </div>
       <figcaption className="hub-logo__meta">
         <span className="hub-logo__name">{logo.label || "Logo"}</span>

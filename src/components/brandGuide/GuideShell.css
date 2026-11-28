@@ -5,7 +5,7 @@
  */
 
 .guide-shell {
-  --guide-bar-h: 4rem;
+  --guide-bar-h: 2.5rem;
   --guide-margin: 3.5rem;
   --guide-rail-w: 4rem;
 
@@ -287,8 +287,8 @@
 .guide-sec__title {
   grid-column: 1 / -1;
   font-family: var(--doc-head-font);
-  font-size: 5rem;
-  font-weight: 400;
+  font-size: 3rem;
+  font-weight: 700;
   line-height: 0.95;
   letter-spacing: -0.03em;
 }

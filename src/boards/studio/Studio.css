@@ -77,6 +77,34 @@
   overflow: hidden;
 }
 
+/* The tool list folded away: the tool takes the whole width. */
+.studio__body--folded {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.studio__tools[hidden] {
+  display: none;
+}
+
+/* The open tool's name in the header: it opens the tool list. */
+.studio__pick {
+  display: flex;
+  gap: calc(var(--spacing) * 1);
+  align-items: center;
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  border-radius: var(--radius-control);
+}
+
+.studio__pick:hover {
+  background: color-mix(in oklch, var(--color-board-ink) 8%, transparent);
+}
+
+.studio__pick[aria-expanded="true"] {
+  background: color-mix(in oklch, var(--color-board-ink) 14%, transparent);
+}
+
 .studio__tools {
   display: flex;
   flex-direction: column;

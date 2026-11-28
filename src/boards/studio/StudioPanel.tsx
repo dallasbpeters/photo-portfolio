@@ -1,4 +1,5 @@
 import {
+  ChevronDown,
   GripVertical,
   PanelLeft,
   PanelRight,
@@ -139,6 +140,9 @@ export function StudioPanel({
   const docked = dock.dock !== "float";
   const size = useStudioSize(drag.pin);
   const [toolId, setToolId] = useState(initialTool);
+  // The tool list folds away so the tool has the room; the header's button
+  // opens it, and picking a tool folds it again.
+  const [listOpen, setListOpen] = useState(false);
   const [byTool, setByTool] = useState<Record<string, StudioValues>>(() =>
     editing?.recipe ? { [editing.recipe.tool]: editing.recipe.values } : {}
   );
@@ -233,6 +237,16 @@ export function StudioPanel({
       <header className="studio__head" {...(docked ? {} : drag.handleProps)}>
         <GripVertical aria-hidden className="studio__grip" size={14} />
         <strong>Studio</strong>
+        <button
+          aria-expanded={listOpen}
+          className="studio__pick"
+          onClick={() => setListOpen((open) => !open)}
+          title={listOpen ? "Hide the tools" : "Show the tools"}
+          type="button"
+        >
+          {current?.name ?? "Tools"}
+          <ChevronDown aria-hidden size={14} />
+        </button>
         {frame ? <span className="studio__brand">for {frame.name}</span> : null}
         <StudioBrandPick />
         {DOCKS.map(({ Icon, id, label }) => (
@@ -257,8 +271,12 @@ export function StudioPanel({
           <X size={15} />
         </button>
       </header>
-      <div className="studio__body">
-        <nav className="studio__tools">
+      <div
+        className={
+          listOpen ? "studio__body" : "studio__body studio__body--folded"
+        }
+      >
+        <nav className="studio__tools" hidden={!listOpen}>
           {GROUPS.map((group) => (
             <div className="studio__group" key={group}>
               <span className="studio__group-label">{group}</span>
@@ -266,7 +284,10 @@ export function StudioPanel({
                 <button
                   aria-pressed={t.id === current?.id}
                   key={t.id}
-                  onClick={() => setToolId(t.id)}
+                  onClick={() => {
+                    setToolId(t.id);
+                    setListOpen(false);
+                  }}
                   title={t.blurb}
                   type="button"
                 >
