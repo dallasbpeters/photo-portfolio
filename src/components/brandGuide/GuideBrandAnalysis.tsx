@@ -260,15 +260,13 @@ const leanOf = (from: string, to: string, at: number) => {
   return { how, pole: step > MIDDLE ? to : from };
 };
 
-/** A cell's state: the step the brand is on, or between it and the middle. */
-const cellClass = (cell: number, step: number): string => {
-  if (cell === step) {
-    return "ba-scale__cell ba-scale__cell--on";
-  }
-  const between =
-    (cell > MIDDLE && cell < step) || (cell < MIDDLE && cell > step);
-  return between ? "ba-scale__cell ba-scale__cell--path" : "ba-scale__cell";
-};
+/**
+ * Where a 0 to 1 position lands on the bar, as a percentage. The bar is
+ * seven equal columns under the scale words, so 0 is the middle of the
+ * first column and 1 the middle of the last.
+ */
+const barAt = (at: number): string =>
+  `${(((Math.min(1, Math.max(0, at)) * (STEPS - 1) + 0.5) / STEPS) * 100).toFixed(1)}%`;
 
 function Traits({ traits }: { traits: BrandGuidelines["personality"] }) {
   return (
@@ -304,13 +302,10 @@ function Traits({ traits }: { traits: BrandGuidelines["personality"] }) {
               </span>
               <span
                 aria-label={`${lean.how} ${lean.pole}`}
-                className="ba-scale__cells"
+                className="ba-scale__bar"
                 role="img"
-              >
-                {SCALE.map((c, cell) => (
-                  <span className={cellClass(cell, step)} key={c.id} />
-                ))}
-              </span>
+                style={{ "--at": barAt(t.at) } as CSSProperties}
+              />
               <span
                 className={
                   step > MIDDLE

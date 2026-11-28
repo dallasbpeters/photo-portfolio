@@ -424,14 +424,17 @@
 
 /* One bar per trait: the brand's colour where it sits, fading to neutral. */
 .ba-scale__bar {
+  /* How far the colour fades out on each side of where the brand sits. */
+  --ba-scale-spread: 6%;
+
   position: relative;
   grid-column: 6 / 11;
   height: 3.2cqi;
   background: linear-gradient(
     to right,
-    var(--ba-scale-neutral) 0%,
+    var(--ba-scale-neutral) calc(var(--at) - var(--ba-scale-spread)),
     var(--ba-mark) var(--at),
-    var(--ba-scale-neutral) 100%
+    var(--ba-scale-neutral) calc(var(--at) + var(--ba-scale-spread))
   );
 }
 
