@@ -43,9 +43,21 @@ export const COLOR_SECTION = {
   title: "Color",
 };
 
+/**
+ * Its own open section, near the top: kept at the foot of a folded Style
+ * section, the Studio picture behind the page could not be found.
+ */
+export const BACKGROUND_SECTION = {
+  blurb:
+    "A Studio picture behind the page: Background Studio, a gradient, a pattern, any image tool, with its settings.",
+  id: "background",
+  open: true,
+  title: "Background",
+};
+
 export const STYLE_SECTION = {
   blurb:
-    "A Studio picture behind the page, and the corners and border of the photographs (logos are left as they are).",
+    "The corners and border of the photographs (logos are left as they are).",
   id: "style",
   open: false,
   title: "Style",
@@ -215,17 +227,17 @@ export const LAYOUT_PARAMS: StudioParam[] = [
 export const STYLE_PARAMS: StudioParam[] = [
   {
     key: "cardBg",
-    label: "Background (a Studio picture)",
-    section: "style",
+    label: "Studio picture",
+    section: "background",
     type: "studio",
   },
   {
     default: 100,
     key: "cardBgOpacity",
-    label: "Background opacity (%)",
+    label: "Opacity (%)",
     max: 100,
     min: 0,
-    section: "style",
+    section: "background",
     step: 5,
     type: "range",
     when: (v) => Boolean(v.cardBg),

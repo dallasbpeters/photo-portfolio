@@ -17,6 +17,7 @@ import {
 } from "./decor";
 import { withTrack } from "./fontControls";
 import {
+  BACKGROUND_SECTION,
   BODY_SIZE,
   COLOR_SECTION,
   controlledFaces,
@@ -574,6 +575,7 @@ export const layoutsTool = (spec: {
     sections: [
       TYPE_SECTION,
       COLOR_SECTION,
+      BACKGROUND_SECTION,
       LAYOUT_SECTION,
       ...(spec.sections ?? []),
       DECOR_SECTION,
