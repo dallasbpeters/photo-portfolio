@@ -24,6 +24,7 @@
   gap: 1rem;
   align-items: center;
   height: var(--guide-bar-h);
+  padding-block: 0.5rem;
   padding-inline: 1.5rem var(--guide-margin);
   background: var(--guide-bg);
 }
