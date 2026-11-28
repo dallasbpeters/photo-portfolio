@@ -648,6 +648,12 @@
 
 /* Logo: on grounds, and at its smallest */
 
+.hub-in-use__pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
 .hub-grounds {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
