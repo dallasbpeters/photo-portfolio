@@ -288,7 +288,7 @@
 .guide-sec__title {
   grid-column: 1 / -1;
   font-family: var(--doc-head-font);
-  font-size: 3rem;
+  font-size: 2rem;
   font-weight: 700;
   line-height: 0.95;
   letter-spacing: -0.03em;
