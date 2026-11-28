@@ -49,7 +49,19 @@ const useLiveFrames = (pages: GuidePage[]) => {
   return { error, frames, loading: !(data || error) && ids.length > 0 };
 };
 
-function MakePages({ kit, again }: { again: boolean; kit: BrandKit }) {
+/**
+ * Makes the guideline pages on a board of their own. Shown in the guide's
+ * bar while there are none, since the section itself is left out until then.
+ */
+export function MakePages({
+  again,
+  className = "guide-guidelines__pdf",
+  kit,
+}: {
+  again: boolean;
+  className?: string;
+  kit: BrandKit;
+}) {
   const { mutate } = useSWRConfig();
   const [progress, setProgress] = useState<string | null>(null);
   const make = async () => {
@@ -68,7 +80,7 @@ function MakePages({ kit, again }: { again: boolean; kit: BrandKit }) {
   };
   return (
     <button
-      className="guide-guidelines__pdf"
+      className={className}
       disabled={progress !== null}
       onClick={() => void make()}
       title={
@@ -115,20 +127,9 @@ function PdfButton({ frames, kit }: { frames: LiveFrame[]; kit: BrandKit }) {
 export function GuideGuidelines({ kit }: { kit: BrandKit }) {
   const pages = kit.resolvedDoc.guidelinePages;
   const { error, frames, loading } = useLiveFrames(pages);
+  // No pages, no section: the guide's bar offers to make them (MakePages).
   if (pages.length === 0) {
-    return (
-      <div className="guide-guidelines">
-        <div className="guide-guidelines__bar">
-          <p>
-            No guideline pages yet. They are made as frames on a board of their
-            own: a cover, the logo, color, type, voice, two split pages, the
-            business card and the letterhead, then the print files. Edit any of
-            them there; this page shows them as they are.
-          </p>
-          <MakePages again={false} kit={kit} />
-        </div>
-      </div>
-    );
+    return null;
   }
 
   return (

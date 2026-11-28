@@ -79,9 +79,10 @@ it("reads a dark kit as dark", () => {
   expect(themeFor(kitWith([]))).toBe("dark");
 });
 
-it("offers to make the pages when the kit has none", () => {
+it("shows nothing when the kit has no pages: the guide's bar makes them", () => {
   const host = mount(kitWith([]));
-  expect(host.textContent).toContain("Make the guideline pages");
+  expect(host.querySelector(".guide-guidelines")).toBeNull();
+  expect(host.textContent).toBe("");
   host.remove();
 });
 
@@ -95,7 +96,6 @@ it("shows each page live from its frame, as HTML, not a picture", async () => {
     host.querySelector(".guide-guidelines__live strong")?.textContent
   ).toBe("brand");
   expect(host.querySelector(".guide-guidelines__live img")).toBeNull();
-  expect(host.textContent).toContain("Edit them on the board");
   host.remove();
 });
 

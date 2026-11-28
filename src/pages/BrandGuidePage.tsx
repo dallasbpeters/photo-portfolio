@@ -10,7 +10,10 @@ import {
   ValuesSection,
   VoiceSection,
 } from "../components/brandGuide/GuideFoundations";
-import { GuideGuidelines } from "../components/brandGuide/GuideGuidelines";
+import {
+  GuideGuidelines,
+  MakePages,
+} from "../components/brandGuide/GuideGuidelines";
 import { GuideSlotView } from "../components/brandGuide/GuideHub";
 import {
   DownloadsHub,
@@ -48,7 +51,7 @@ import "../components/brandGuide/BrandGuide.css";
 const LIGHT_LOGO = /light/i;
 
 /** The page in three parts, each listing its sections in reading order. */
-const guideParts = (hasShaders: boolean): GuidePart[] => [
+const guideParts = (hasShaders: boolean, hasPages: boolean): GuidePart[] => [
   {
     id: "part-foundations",
     label: "Foundations",
@@ -75,7 +78,7 @@ const guideParts = (hasShaders: boolean): GuidePart[] => [
     id: "part-resources",
     label: "Resources",
     sections: [
-      { id: "guidelines", label: "Guideline pages" },
+      ...(hasPages ? [{ id: "guidelines", label: "Guideline pages" }] : []),
       { id: "social-posts", label: "Social posts" },
       { id: "downloads", label: "Downloads" },
       { id: "references", label: "References" },
@@ -174,7 +177,8 @@ export function BrandGuidePage() {
     "--guide-head-font": stack(headline?.ref),
   } as React.CSSProperties;
 
-  const parts = guideParts(doc.shaders.length > 0);
+  const hasPages = doc.guidelinePages.length > 0;
+  const parts = guideParts(doc.shaders.length > 0, hasPages);
   const lightLogo =
     doc.logos.find((l) => LIGHT_LOGO.test(l.label)) ?? doc.logos[0];
 
@@ -204,6 +208,9 @@ export function BrandGuidePage() {
               <PenLine aria-hidden size={14} />
               {writingGuides ? "Writing…" : "Write guidelines"}
             </button>
+            {hasPages ? null : (
+              <MakePages again={false} className="guide-btn" kit={kit} />
+            )}
             <button
               className="guide-btn"
               onClick={() => window.print()}
@@ -258,13 +265,15 @@ export function BrandGuidePage() {
 
         <GuidePartHead count={parts.length} index={2} part={parts[2]} />
 
-        <section className="guide-sec" id="guidelines">
-          <GuideSectionHead
-            intro="The guidelines as pages, ready to present or print."
-            title="Guideline pages"
-          />
-          <GuideGuidelines kit={kit} />
-        </section>
+        {hasPages ? (
+          <section className="guide-sec" id="guidelines">
+            <GuideSectionHead
+              intro="The guidelines as pages, ready to present or print."
+              title="Guideline pages"
+            />
+            <GuideGuidelines kit={kit} />
+          </section>
+        ) : null}
 
         <section className="guide-sec" id="social-posts">
           <GuideSectionHead title="Social posts" />
