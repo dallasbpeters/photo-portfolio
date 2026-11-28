@@ -2,6 +2,7 @@ import "../index.css";
 import { createRef, type ReactElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vitest";
+import { userEvent } from "vitest/browser";
 import type { BoardItem } from "../types";
 import { BoardToolBar } from "./BoardToolBar";
 
@@ -321,7 +322,7 @@ describe("a Clip node's bar", () => {
     );
     // Saving and a link: both work for an mp4; editing it doesn't.
     expect(labels).toEqual(["Save", "Copy link"]);
-    expect(buttonSaying(el, "Save")?.title).toBe("Save this clip");
+    expect(buttonSaying(el, "Save")?.dataset.tip).toBe("Save this clip");
   });
 
   it("gives an empty Clip node no bar", async () => {
@@ -346,5 +347,36 @@ describe("a Clip node's bar", () => {
     );
     box.remove();
     expect(el.querySelectorAll("button")).toHaveLength(0);
+  });
+});
+
+describe("the bar's tooltips", () => {
+  it("shows a button's tip on hover, drawn by the bar itself", async () => {
+    const anchor = createRef<HTMLDivElement>();
+    const box = document.createElement("div");
+    document.body.append(box);
+    Object.assign(anchor, { current: box });
+    const el = await render(
+      <BoardToolBar
+        anchor={anchor}
+        chromeScale={{ transform: "scale(1)" }}
+        isRunning={false}
+        item={item({ imageUrl: "https://example.com/a.png" })}
+        onEditManually={() => {
+          /* not under test */
+        }}
+        onRun={() => {
+          /* not under test */
+        }}
+      />
+    );
+    const button = buttonSaying(el, "Edit by hand") as HTMLElement;
+    const tip = () => getComputedStyle(button, "::after");
+    expect(tip().content).toContain("Crop, straighten and grade by hand");
+    expect(tip().opacity).toBe("0");
+    await userEvent.hover(button);
+    await new Promise((done) => setTimeout(done, 700));
+    expect(tip().opacity).toBe("1");
+    box.remove();
   });
 });

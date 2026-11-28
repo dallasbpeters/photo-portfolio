@@ -112,9 +112,10 @@ function EditorButton({
   const label = editor === FALLBACK_EDITOR ? "Editor" : editor;
   return (
     <Button
+      aria-description={`Open in ${editor} and save there to bring it back`}
+      data-tip={`Open in ${editor} and save there to bring it back`}
       onClick={() => onOpen(itemId)}
       size="xs"
-      title={`Open in ${editor} and save there to bring it back`}
       variant="ghost"
     >
       {label}
@@ -144,10 +145,11 @@ function SvgColorsTool({
   return (
     <>
       <Button
+        aria-description="Change the colors this SVG is drawn in"
         aria-expanded={open}
+        data-tip="Change the colors this SVG is drawn in"
         onClick={() => setOpen((was) => !was)}
         size="xs"
-        title="Change the colors this SVG is drawn in"
         variant="ghost"
       >
         Colors
@@ -196,13 +198,14 @@ function EditSvgButton({
   }
   return (
     <Button
+      aria-description="Edit this SVG here: points, curves, paint, clip, mask, combine"
+      data-tip="Edit this SVG here: points, curves, paint, clip, mask, combine"
       onClick={() => {
         if (anchor.current) {
           openSvgEditor({ anchor: anchor.current, itemId: item.id, url });
         }
       }}
       size="xs"
-      title="Edit this SVG here: points, curves, paint, clip, mask, combine"
       variant="ghost"
     >
       Edit SVG
@@ -217,9 +220,10 @@ function MockupButton({ item }: { item: BoardItem }) {
   }
   return (
     <Button
+      aria-description="Mock up as a real printed card, on a desk in soft studio light"
+      data-tip="Mock up as a real printed card, on a desk in soft studio light"
       onClick={() => requestMockup(item.id)}
       size="xs"
-      title="Mock up as a real printed card, on a desk in soft studio light"
       variant="ghost"
     >
       Mockup
@@ -234,9 +238,10 @@ function FrameLinkButton({ href }: { href: string | null }) {
   }
   return (
     <Button
+      aria-description={href}
+      data-tip={href}
       onClick={() => void copyFrameLink(href)}
       size="xs"
-      title={href}
       variant="ghost"
     >
       Copy link
@@ -255,11 +260,12 @@ function SaveImageButton({
   }
   return (
     <Button
+      aria-description={`Save this ${shown.noun}`}
+      data-tip={`Save this ${shown.noun}`}
       onClick={() => {
         void downloadImage(shown.url, shown.label);
       }}
       size="xs"
-      title={`Save this ${shown.noun}`}
       variant="ghost"
     >
       Save
@@ -428,13 +434,14 @@ export function BoardToolBar({
         ) : (
           quick.map((tool) => (
             <Button
+              aria-description={tool.description}
+              data-tip={tool.description}
               key={tool.id}
               // The tool's own label, not an icon: the registry is deliberately
               // React-free and carries no icon, and inventing a mapping here
               // would be a second list to keep in step.
               onClick={() => choose(tool)}
               size="xs"
-              title={tool.description}
               variant="ghost"
             >
               {tool.label}
@@ -461,9 +468,10 @@ export function BoardToolBar({
             not one of thirty. Only for items that have a picture to open. */}
         {canEditByHand && context.hasImage ? (
           <Button
+            aria-description="Crop, straighten and grade by hand"
+            data-tip="Crop, straighten and grade by hand"
             onClick={() => onEditManually?.()}
             size="xs"
-            title="Crop, straighten and grade by hand"
             variant="ghost"
           >
             Edit by hand
@@ -478,13 +486,14 @@ export function BoardToolBar({
         <MockupButton item={item} />
         {applicable.length > 0 ? (
           <Button
+            aria-description="Every tool for this item"
             aria-expanded={picking || pending !== null}
+            data-tip="Every tool for this item"
             onClick={() => {
               setPending(null);
               setPicking((open) => !open);
             }}
             size="xs"
-            title="Every tool for this item"
             variant="ghost"
           >
             Tools…
