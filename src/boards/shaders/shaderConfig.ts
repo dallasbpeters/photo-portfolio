@@ -339,18 +339,25 @@ export const bindImage = (layers: ShaderLayer[], url: string): ShaderLayer[] =>
   );
 
 /**
+ * A layer drawn by the cursor over what is under it (ChromaFlow, a cursor
+ * trail): see-through except where the pointer has been.
+ */
+const isCursorOverlay = (layer: ShaderLayer): boolean =>
+  !isEffect(layer.name) && shaderMeta(layer.name)?.category === "Interactive";
+
+/**
  * Puts the image where an effect will actually reach it: innermost.
  *
  * Following the last layer inwards lands inside every effect wrapping it, which
  * is what someone dragging a picture into a stack of effects means — restyle
- * this, not sit beside it.
+ * this, not sit beside it. Under any cursor layers at the top, though: put
+ * over a ChromaFlow, the picture hid the flow the shader was made for.
  */
 export const insertImage = (
   layers: ShaderLayer[],
   url: string,
   fit: ImageFit = DEFAULT_FIT
 ): ShaderLayer[] => {
-  const last = layers.at(-1);
   const image = {
     id: `wired-${IMAGE_LAYER}`,
     name: IMAGE_LAYER,
@@ -361,12 +368,20 @@ export const insertImage = (
      */
     props: { objectFit: fit, url },
   };
-  if (!(last && isEffect(last.name))) {
-    return [...layers, image];
+  let cut = layers.length;
+  while (cut > 0 && isCursorOverlay(layers[cut - 1] as ShaderLayer)) {
+    cut -= 1;
+  }
+  const under = layers.slice(0, cut);
+  const over = layers.slice(cut);
+  const below = under.at(-1);
+  if (!(below && isEffect(below.name))) {
+    return [...under, image, ...over];
   }
   return [
-    ...layers.slice(0, -1),
-    { ...last, children: insertImage(last.children ?? [], url, fit) },
+    ...under.slice(0, -1),
+    { ...below, children: insertImage(below.children ?? [], url, fit) },
+    ...over,
   ];
 };
 
