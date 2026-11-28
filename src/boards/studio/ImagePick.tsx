@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { useCollectionImages } from "../../hooks/useCollectionImages";
 import { useCollections } from "../../hooks/useCollections";
 import { useActiveBrand } from "../brand/ActiveBrand";
+import { useKitSvgs } from "../brand/kitSvgs";
 import { hideFromShelf, restoreShelf, useShelf } from "./imageShelf";
 
 /** Where the grid's pictures come from: the board, the brand's logos, or a collection's id. */
@@ -56,7 +57,7 @@ function SourceSelect({
   }
   const items = [
     { label: "Board", value: BOARD },
-    ...(hasLogos ? [{ label: "Logos", value: LOGOS }] : []),
+    ...(hasLogos ? [{ label: "Brand kit", value: LOGOS }] : []),
     ...collections.map((c) => ({
       label: c.itemCount === undefined ? c.name : `${c.name} · ${c.itemCount}`,
       value: c.id,
@@ -104,13 +105,20 @@ export function ImagePick({
   // The active brand kit's logos, each a choice: a dark and a light one, a
   // mark and a wordmark.
   const logos = useActiveBrand()?.kit?.resolvedDoc.logos ?? [];
+  // Its components too, drawn as SVG (kitSvgs.ts).
+  const kitSvgs = useKitSvgs();
   const { images: saved, isLoading: savedLoading } = useCollectionImages(
     from === BOARD || from === LOGOS ? null : from
   );
   const inCollection = from !== BOARD;
   let shelf = board;
   if (from === LOGOS) {
-    shelf = logos.map((logo) => logo.url);
+    shelf = [
+      ...new Set([
+        ...logos.map((logo) => logo.url),
+        ...kitSvgs.map((k) => k.url),
+      ]),
+    ];
   } else if (inCollection) {
     shelf = saved.map((item) => item.url);
   }
@@ -151,7 +159,7 @@ export function ImagePick({
       <SourceSelect
         collections={collections}
         from={from}
-        hasLogos={logos.length > 0}
+        hasLogos={logos.length + kitSvgs.length > 0}
         onChange={setFrom}
       />
       <div className="studio-pick__grid">

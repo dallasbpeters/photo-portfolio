@@ -7,7 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../components/ui/select";
-import { useActiveBrand } from "../brand/ActiveBrand";
+import { useKitSvgs } from "../brand/kitSvgs";
 import { BoardImagesContext } from "../studio/imageShelf";
 import { kindOf, parseShape, SHAPE_KINDS, type Shape } from "./shapes";
 import { sdfUrlForSvg } from "./svgSdf";
@@ -15,7 +15,8 @@ import { sdfUrlForSvg } from "./svgSdf";
 /**
  * What a shape effect draws inside: one of the library's shapes, or an SVG.
  *
- * An SVG is picked from the brand's logos or given by its address. It is
+ * An SVG is picked from the brand kit (its logos and components), from the
+ * board, or given by its address. It is
  * checked here, when picked, so a file that can't become a shape says so
  * beside the field rather than leaving the effect quietly drawing a sphere.
  */
@@ -111,18 +112,13 @@ function SvgSource({
   onPick: (url: string) => void;
   url: string;
 }) {
-  const brand = useActiveBrand();
-  const logos = (brand?.kit?.resolvedDoc.logos ?? []).filter((l) =>
-    SVG_FILE.test(l.url)
-  );
+  // The kit's SVGs: its logos, and its components drawn as SVG (kitSvgs.ts).
+  const logos = useKitSvgs();
   const [typed, setTyped] = useState(url);
   useEffect(() => setTyped(url), [url]);
   const check = useSvgCheck(url);
   // The brand's logos, then every SVG on the board (what the Studio made).
-  const logoItems = logos.map((l) => ({
-    label: l.label || "Logo",
-    value: l.url,
-  }));
+  const logoItems = logos.map((l) => ({ label: l.label, value: l.url }));
   const board = useContext(BoardImagesContext);
   const boardItems = [...new Set(board)]
     .filter((u) => SVG_FILE.test(u) && !logos.some((l) => l.url === u))
@@ -131,7 +127,7 @@ function SvgSource({
     <div className="control--stacked">
       {logoItems.length > 0 ? (
         <>
-          <span className="control__label">Brand logo</span>
+          <span className="control__label">From the brand kit</span>
           <Select
             items={logoItems}
             onValueChange={(next) => {
@@ -142,12 +138,12 @@ function SvgSource({
             value={logoItems.some((l) => l.value === url) ? url : ""}
           >
             <SelectTrigger
-              aria-label="Brand logo"
+              aria-label="From the brand kit"
               onPointerDown={stop}
               size="sm"
               tone="board"
             >
-              <SelectValue placeholder="Pick a logo" />
+              <SelectValue placeholder="A logo or component" />
             </SelectTrigger>
             <SelectContent onPointerDown={stop}>
               {logoItems.map((item) => (

@@ -56,3 +56,34 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* A shader pasted in from shaders.com (PasteShader.tsx). */
+.paste-shader {
+  display: grid;
+  gap: calc(var(--spacing) * 1.5);
+}
+
+.paste-shader__text {
+  width: 100%;
+  padding: calc(var(--spacing) * 2);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: inherit;
+  resize: vertical;
+  background: color-mix(in oklch, var(--color-board-ink) 5%, transparent);
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 16%, transparent);
+  border-radius: 0.5rem;
+}
+
+.paste-shader__error {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--color-destructive);
+}
+
+.paste-shader__actions {
+  display: flex;
+  gap: var(--spacing);
+  justify-content: flex-end;
+}

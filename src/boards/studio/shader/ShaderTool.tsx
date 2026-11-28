@@ -11,6 +11,7 @@ import { ImagePick } from "../ImagePick";
 import type { StudioEditing } from "../ImageToolView";
 import type { StudioFrame } from "../StudioPanel";
 import type { StudioRecipe } from "../types";
+import { PasteShader } from "./PasteShader";
 import "./ShaderTool.css";
 
 /**
@@ -216,6 +217,8 @@ export function ShaderTool({
           </div>
         </section>
       ) : null}
+
+      <PasteShader onLoad={setConfig} />
 
       <section className="shader-tool__library">
         <span className="shader-tool__heading">Shader stack</span>
