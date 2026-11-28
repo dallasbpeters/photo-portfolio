@@ -64,6 +64,8 @@ export interface BrowserNodeConfig {
   title: string;
   url: string;
   viewport: BrowserViewport;
+  /** The window bar it is drawn with when set in a frame. */
+  windowTheme: "dark" | "light";
 }
 
 const MAX_URL = 2048;
@@ -105,6 +107,7 @@ export const browserConfigOf = (
     title: text(source.title, 200),
     url: text(source.url, MAX_URL),
     viewport: source.viewport === "mobile" ? "mobile" : "desktop",
+    windowTheme: source.windowTheme === "light" ? "light" : "dark",
   };
 };
 
@@ -130,6 +133,7 @@ export const cleanBrowserConfig = (raw: unknown): Record<string, unknown> => {
     title: read.title,
     url: HTTP.test(read.url) ? read.url : "",
     viewport: read.viewport,
+    windowTheme: read.windowTheme,
   };
   if (read.capture) {
     out.captureUrl = read.capture.url;

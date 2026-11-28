@@ -55,6 +55,16 @@ it("measures a window bar in proportion, with the page's address", () => {
   expect(windowBarSvg(p, 1280)).toContain("example.com");
 });
 
+it("draws a dark window unless set to light", () => {
+  expect(windowParts(node, 1280).colors.bar).toBe("#2a2a2c");
+  const light = {
+    ...node,
+    config: { ...(node.config ?? {}), windowTheme: "light" },
+  };
+  expect(windowParts(light, 1280).colors.bar).toBe("#ececec");
+  expect(windowBarSvg(windowParts(light, 1280), 1280)).toContain("#ececec");
+});
+
 it("draws the browser window on the artboard: the bar, then the page", () => {
   const [layer] = layersOf(frame, [frame, node]);
   const host = document.createElement("div");

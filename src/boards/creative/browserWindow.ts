@@ -12,10 +12,14 @@ import type { BoardItem } from "../../types";
 export const isBrowserLayer = (item: BoardItem): boolean =>
   item.kind === "op" && item.nodeType === "browser";
 
-const BAR = "#ececec";
-const EDGE = "#d4d4d4";
-const FIELD = "#ffffff";
-const INK = "#5f6368";
+/** The window's colors, as Safari draws its light and dark windows. */
+const THEMES = {
+  dark: { bar: "#2a2a2c", edge: "#121214", field: "#3a3a3c", ink: "#d1d1d6" },
+  light: { bar: "#ececec", edge: "#d4d4d4", field: "#ffffff", ink: "#5f6368" },
+} as const;
+
+export type WindowColors = (typeof THEMES)[keyof typeof THEMES];
+
 const LIGHTS = ["#ff5f57", "#febc2e", "#28c840"];
 
 const WWW = /^www\./;
@@ -43,6 +47,7 @@ export const pageHeight = (item: BoardItem): number => {
 export interface WindowParts {
   /** The bar's height: the page starts this far down. */
   bar: number;
+  colors: WindowColors;
   field: { h: number; r: number; w: number; x: number; y: number };
   lights: { cx: number; cy: number; fill: string; r: number }[];
   text: { size: number; value: string; x: number; y: number };
@@ -68,10 +73,11 @@ export const windowParts = (item: BoardItem, w: number): WindowParts => {
     x: (w - fw) / 2,
     y: (bar - fh) / 2,
   };
-  const { pageUrl, url } = browserConfigOf(item.config);
+  const { pageUrl, url, windowTheme } = browserConfigOf(item.config);
   const size = fh * 0.5;
   return {
     bar,
+    colors: THEMES[windowTheme],
     field,
     lights,
     text: {
@@ -91,15 +97,15 @@ const n = (v: number) => String(Math.round(v * 100) / 100);
 /** The window bar as SVG, at the top of a layer `w` wide. */
 export const windowBarSvg = (p: WindowParts, w: number): string =>
   [
-    `<rect width="${n(w)}" height="${n(p.bar)}" fill="${BAR}"/>`,
-    `<rect y="${n(p.bar - 1)}" width="${n(w)}" height="1" fill="${EDGE}"/>`,
+    `<rect width="${n(w)}" height="${n(p.bar)}" fill="${p.colors.bar}"/>`,
+    `<rect y="${n(p.bar - 1)}" width="${n(w)}" height="1" fill="${p.colors.edge}"/>`,
     ...p.lights.map(
       (l) =>
         `<circle cx="${n(l.cx)}" cy="${n(l.cy)}" r="${n(l.r)}" fill="${l.fill}"/>`
     ),
-    `<rect x="${n(p.field.x)}" y="${n(p.field.y)}" width="${n(p.field.w)}" height="${n(p.field.h)}" rx="${n(p.field.r)}" fill="${FIELD}"/>`,
+    `<rect x="${n(p.field.x)}" y="${n(p.field.y)}" width="${n(p.field.w)}" height="${n(p.field.h)}" rx="${n(p.field.r)}" fill="${p.colors.field}"/>`,
     p.text.value
-      ? `<text x="${n(p.text.x)}" y="${n(p.text.y)}" font-family="system-ui, -apple-system, sans-serif" font-size="${n(p.text.size)}" fill="${INK}" text-anchor="middle">${esc(p.text.value)}</text>`
+      ? `<text x="${n(p.text.x)}" y="${n(p.text.y)}" font-family="system-ui, -apple-system, sans-serif" font-size="${n(p.text.size)}" fill="${p.colors.ink}" text-anchor="middle">${esc(p.text.value)}</text>`
       : "",
   ].join("");
 
@@ -112,9 +118,9 @@ export const drawWindowBar = (
 ) => {
   ctx.save();
   ctx.scale(scale, scale);
-  ctx.fillStyle = BAR;
+  ctx.fillStyle = p.colors.bar;
   ctx.fillRect(0, 0, w, p.bar);
-  ctx.fillStyle = EDGE;
+  ctx.fillStyle = p.colors.edge;
   ctx.fillRect(0, p.bar - 1, w, 1);
   for (const l of p.lights) {
     ctx.fillStyle = l.fill;
@@ -122,12 +128,12 @@ export const drawWindowBar = (
     ctx.arc(l.cx, l.cy, l.r, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.fillStyle = FIELD;
+  ctx.fillStyle = p.colors.field;
   ctx.beginPath();
   ctx.roundRect(p.field.x, p.field.y, p.field.w, p.field.h, p.field.r);
   ctx.fill();
   if (p.text.value) {
-    ctx.fillStyle = INK;
+    ctx.fillStyle = p.colors.ink;
     ctx.font = `${p.text.size}px system-ui, -apple-system, sans-serif`;
     ctx.textAlign = "center";
     ctx.fillText(p.text.value, p.text.x, p.text.y, p.field.w * 0.92);

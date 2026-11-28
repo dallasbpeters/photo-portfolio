@@ -23,13 +23,18 @@ export function BrowserWindowLayer({ item }: { item: BoardItem }) {
         viewBox={`0 0 ${item.width} ${p.bar}`}
         width={item.width}
       >
-        <rect fill="#ececec" height={p.bar} width={item.width} />
-        <rect fill="#d4d4d4" height={1} width={item.width} y={p.bar - 1} />
+        <rect fill={p.colors.bar} height={p.bar} width={item.width} />
+        <rect
+          fill={p.colors.edge}
+          height={1}
+          width={item.width}
+          y={p.bar - 1}
+        />
         {p.lights.map((l) => (
           <circle cx={l.cx} cy={l.cy} fill={l.fill} key={l.fill} r={l.r} />
         ))}
         <rect
-          fill="#ffffff"
+          fill={p.colors.field}
           height={p.field.h}
           rx={p.field.r}
           width={p.field.w}
@@ -38,7 +43,7 @@ export function BrowserWindowLayer({ item }: { item: BoardItem }) {
         />
         {p.text.value ? (
           <text
-            fill="#5f6368"
+            fill={p.colors.ink}
             fontFamily="system-ui, -apple-system, sans-serif"
             fontSize={p.text.size}
             textAnchor="middle"

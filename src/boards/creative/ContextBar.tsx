@@ -18,6 +18,7 @@ import {
   ListChevronsUpDown,
   LogOut,
   Maximize,
+  Moon,
   Palette,
   PenTool,
   RotateCw,
@@ -25,6 +26,7 @@ import {
   Space,
   Sparkle,
   Spline,
+  Sun,
   Trash2,
   Type,
   Ungroup,
@@ -32,6 +34,7 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { MAX_FONT_SIZE, MIN_FONT_SIZE } from "../../../config/canvas";
+import { browserConfigOf } from "../../../config/nodes/browser.js";
 import {
   normalizeTextStyle,
   type TextStyle,
@@ -54,6 +57,7 @@ import { isDrawingConfig } from "../drawing/drawing";
 import { isVectorShape } from "../drawing/vectorEdit";
 import { isStack } from "../stack/stackCommands";
 import { Field, num } from "./barFields";
+import { isBrowserLayer } from "./browserWindow";
 import { type Box, layerKind, type Reorder } from "./creativeModel";
 import { ImageControls } from "./ImageControls";
 import { opacityOf, withOpacity } from "./layerOpacity";
@@ -274,6 +278,35 @@ export function TextControls({
   );
 }
 
+/** A browser window in a frame: its bar light or dark (browserWindow.ts). */
+function WindowTheme({
+  item,
+  onPatch,
+}: {
+  item: BoardItem;
+  onPatch: (patch: Partial<BoardItem>) => void;
+}) {
+  const dark = browserConfigOf(item.config).windowTheme === "dark";
+  return (
+    <IconButton
+      label={
+        dark ? "Window: dark. Make it light" : "Window: light. Make it dark"
+      }
+      onClick={() =>
+        onPatch({
+          config: {
+            ...(item.config ?? {}),
+            windowTheme: dark ? "light" : "dark",
+          },
+        })
+      }
+      pressed={dark}
+    >
+      {dark ? <Moon size={15} /> : <Sun size={15} />}
+    </IconButton>
+  );
+}
+
 export function ContextBar({
   frame,
   item,
@@ -317,6 +350,9 @@ export function ContextBar({
             </IconButton>
           ) : null}
         </>
+      ) : null}
+      {isBrowserLayer(item) ? (
+        <WindowTheme item={item} onPatch={onPatch} />
       ) : null}
       {kind === "shape" && isDrawingConfig(item.config) && !isStack(item) ? (
         <ShapeControls
