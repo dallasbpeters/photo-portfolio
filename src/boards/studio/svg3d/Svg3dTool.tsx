@@ -68,6 +68,32 @@ export function Svg3dTool({
   const [problem, setProblem] = useState<string | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
+  // The room inside the preview, which the picture's shape is fitted into.
+  const [room, setRoom] = useState({ h: 0, w: 0 });
+  useEffect(() => {
+    const el = previewRef.current;
+    if (!el) {
+      return;
+    }
+    const measure = () => {
+      const cs = getComputedStyle(el);
+      setRoom({
+        h:
+          el.clientHeight -
+          Number.parseFloat(cs.paddingTop) -
+          Number.parseFloat(cs.paddingBottom),
+        w:
+          el.clientWidth -
+          Number.parseFloat(cs.paddingLeft) -
+          Number.parseFloat(cs.paddingRight),
+      });
+    };
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    measure();
+    return () => watch.disconnect();
+  }, []);
   const stageRef = useRef<Svg3dStage | null>(null);
   const live = useRef(settings);
   live.current = settings;
@@ -76,6 +102,11 @@ export function Svg3dTool({
     ? [{ h: frame.size.h, label: "Frame", w: frame.size.w }, ...SIZES]
     : [...SIZES];
   const size = sizes.find((s) => s.label === sizeKey) ?? sizes[0] ?? SIZES[0];
+  const ratio = size.w / size.h;
+  const fit =
+    room.w / Math.max(1, room.h) > ratio
+      ? { h: room.h, w: room.h * ratio }
+      : { h: room.w / ratio, w: room.w };
 
   // The stage lives as long as the tool: built once, drawn every frame.
   useEffect(() => {
@@ -91,11 +122,11 @@ export function Svg3dTool({
       return;
     }
     stageRef.current = stage;
-    const fit = () =>
+    const fitStage = () =>
       stage.resize(canvas.clientWidth || 1, canvas.clientHeight || 1);
-    const watch = new ResizeObserver(fit);
+    const watch = new ResizeObserver(fitStage);
     watch.observe(canvas);
-    fit();
+    fitStage();
     let last = performance.now();
     let frameId = 0;
     const tick = (now: number) => {
@@ -218,19 +249,21 @@ export function Svg3dTool({
         Push an SVG out into a solid and light it in glass, chrome or gold. Drag
         the preview to turn it.
       </p>
-      <div
-        className="studio__preview svg3d__preview"
-        style={{ aspectRatio: `${size.w} / ${size.h}` }}
-      >
-        <canvas
-          aria-label="3D preview. Drag to turn."
-          className="svg3d__canvas"
-          onPointerCancel={onPointerUp}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          ref={canvasRef}
-        />
+      <div className="studio__preview svg3d__preview" ref={previewRef}>
+        <div
+          className="svg3d__frame"
+          style={{ height: `${fit.h}px`, width: `${fit.w}px` }}
+        >
+          <canvas
+            aria-label="3D preview. Drag to turn."
+            className="svg3d__canvas"
+            onPointerCancel={onPointerUp}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            ref={canvasRef}
+          />
+        </div>
         {problem ? <p className="svg3d__problem">{problem}</p> : null}
       </div>
 

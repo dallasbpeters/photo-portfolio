@@ -5,14 +5,17 @@
   gap: calc(var(--spacing) * 2.5);
 }
 
-.svg3d__preview {
+/*
+ * The canvas sits in a box of the picture's own shape, fitted into the
+ * preview, so what is on screen is what will be added.
+ */
+.svg3d__frame {
   position: relative;
-  height: auto;
-  max-height: var(--studio-preview-h, 15rem);
-  overflow: hidden;
 }
 
 .svg3d__canvas {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
@@ -44,6 +47,9 @@
 
 .svg3d__size,
 .svg3d__look {
+  /* Holds its hidden radio: an input positioned outside the scrolling
+     settings pulled the whole panel up when it took focus. */
+  position: relative;
   display: inline-flex;
   gap: var(--spacing);
   align-items: baseline;
