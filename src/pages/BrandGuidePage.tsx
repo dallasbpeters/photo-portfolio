@@ -13,6 +13,7 @@ import {
 import {
   GuideGuidelines,
   MakePages,
+  useHasGuidelinePages,
 } from "../components/brandGuide/GuideGuidelines";
 import { GuideSlotView } from "../components/brandGuide/GuideHub";
 import {
@@ -142,6 +143,8 @@ export function BrandGuidePage() {
   }, [authed, navigate]);
 
   const doc = kit?.resolvedDoc;
+  // Pages whose frames are still on their board (GuideGuidelines.tsx).
+  const hasPages = useHasGuidelinePages(kit);
   const { body, headline } = brandFaces(doc);
 
   useEffect(() => {
@@ -177,7 +180,6 @@ export function BrandGuidePage() {
     "--guide-head-font": stack(headline?.ref),
   } as React.CSSProperties;
 
-  const hasPages = doc.guidelinePages.length > 0;
   const parts = guideParts(doc.shaders.length > 0, hasPages);
   const lightLogo =
     doc.logos.find((l) => LIGHT_LOGO.test(l.label)) ?? doc.logos[0];

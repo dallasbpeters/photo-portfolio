@@ -124,11 +124,23 @@ function PdfButton({ frames, kit }: { frames: LiveFrame[]; kit: BrandKit }) {
   );
 }
 
+/**
+ * Whether the kit has guideline pages to show: pages it lists whose frames
+ * are still on their board. A page whose frame was deleted, or whose board
+ * is gone, doesn't count, so the section and its menu entry go with it.
+ * While the boards load, the pages listed count.
+ */
+export const useHasGuidelinePages = (kit: BrandKit | null | undefined) => {
+  const pages = kit?.resolvedDoc.guidelinePages ?? [];
+  const { frames, loading } = useLiveFrames(pages);
+  return loading ? pages.length > 0 : frames.length > 0;
+};
+
 export function GuideGuidelines({ kit }: { kit: BrandKit }) {
   const pages = kit.resolvedDoc.guidelinePages;
   const { error, frames, loading } = useLiveFrames(pages);
   // No pages, no section: the guide's bar offers to make them (MakePages).
-  if (pages.length === 0) {
+  if (pages.length === 0 || !(loading || error || frames.length > 0)) {
     return null;
   }
 

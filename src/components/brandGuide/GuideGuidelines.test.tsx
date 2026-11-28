@@ -86,6 +86,14 @@ it("shows nothing when the kit has no pages: the guide's bar makes them", () => 
   host.remove();
 });
 
+it("shows nothing when the pages it lists are gone from their board", async () => {
+  const host = mount(kitWith([{ boardId: "b1", frameId: "gone" }]));
+  // Loading, then nothing once the board says the frame isn't there.
+  await expect.poll(() => host.textContent).toBe("");
+  expect(host.querySelector(".guide-guidelines")).toBeNull();
+  host.remove();
+});
+
 it("shows each page live from its frame, as HTML, not a picture", async () => {
   const host = mount(kitWith([{ boardId: "b1", frameId: "f1" }]));
   await expect
