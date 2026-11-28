@@ -141,7 +141,6 @@ export function BoardToolPanel({
           variant="noborder"
         >
           <HugeiconsIcon aria-hidden icon={SparklesIcon} size={14} />
-          Generate
         </Button>
         <Button
           onClick={() => onAddNode("video")}
