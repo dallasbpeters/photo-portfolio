@@ -6,8 +6,9 @@ import {
   postKey,
 } from "../../../config/guideSocialPosts.js";
 import { pageDesignOf } from "../../../config/pageDesign.js";
-import { renderFrameBlob } from "../../boards/io/frameRender";
-import { currentFrameRender, frameKeyOf } from "../../boards/io/frameRenderKey";
+import { exportWidthFor } from "../../boards/creative/exportPng";
+import { renderFrameAt } from "../../boards/io/frameRender";
+import { frameKeyOf } from "../../boards/io/frameRenderKey";
 import { PageDesignView } from "../../boards/pages/PageDesignView";
 import { SocialPreview } from "../../boards/studio/SocialPreview";
 import {
@@ -21,6 +22,16 @@ import type { BoardItem } from "../../types";
 import { headlineOf } from "./postCopy";
 import "./GuideSocialPosts.css";
 
+/** The longest side a frame is drawn at for the guide: sharp at full width. */
+const GUIDE_SIDE = 3200;
+
+/** Up to twice the frame's size, and no more than GUIDE_SIDE on its long side. */
+const guideDensity = (frame: BoardItem): number => {
+  const base = exportWidthFor(frame);
+  const longest = base * Math.max(1, frame.height / Math.max(frame.width, 1));
+  return Math.max(1, Math.min(2, GUIDE_SIDE / Math.max(longest, 1)));
+};
+
 export function FramePicture({
   frame,
   items,
@@ -30,12 +41,11 @@ export function FramePicture({
   items: BoardItem[];
   boardId: string;
 }) {
-  const stored = currentFrameRender(frame, items);
+  // Drawn here, sharp: the copy stored for a run is capped at 2048 wide and
+  // drawn at the frame's own size, so it went soft across a guide's width.
   const { data: blob, error } = useSWR(
-    stored
-      ? null
-      : ["guide-frame-picture", boardId, frame.id, frameKeyOf(frame, items)],
-    () => renderFrameBlob(frame, items),
+    ["guide-frame-picture", boardId, frame.id, frameKeyOf(frame, items)],
+    () => renderFrameAt(frame, items, guideDensity(frame)),
     { revalidateOnFocus: false, revalidateOnReconnect: false }
   );
   const [local, setLocal] = useState("");
@@ -48,7 +58,7 @@ export function FramePicture({
     setLocal(url);
     return () => URL.revokeObjectURL(url);
   }, [blob]);
-  const url = stored || local;
+  const url = local;
   if (url) {
     return (
       <img
