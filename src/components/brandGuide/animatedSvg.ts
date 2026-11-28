@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { type RefObject, useEffect, useState } from "react";
 
 /**
  * Whether a logo is an SVG that moves.
@@ -48,4 +48,41 @@ export const useAnimatedSvg = (url: string): boolean => {
     };
   }, [url]);
   return animated;
+};
+
+/** How much of the logo must be on screen before it plays. */
+const HALF = 0.5;
+
+/**
+ * Whether an element has been half on screen at least once.
+ *
+ * The page decides when an animated logo starts, not the logo. The logo's own
+ * script waits for the view, but Safari tells a logo from another site that
+ * it is always in view, so in Safari it played at once, out of sight. Here
+ * the page itself watches, which works in every browser.
+ */
+export const useSeenOnce = (ref: RefObject<Element | null>): boolean => {
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (seen || !el) {
+      return;
+    }
+    if (typeof IntersectionObserver !== "function") {
+      setSeen(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setSeen(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: HALF }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref, seen]);
+  return seen;
 };

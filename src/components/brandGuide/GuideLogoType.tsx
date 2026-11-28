@@ -1,12 +1,12 @@
 import { Download } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import type { BrandKitDoc, LogoEntry } from "../../../config/brandKit.js";
 import { parseFontRef } from "../../../config/fontRef.js";
 import { styleCss } from "../../../config/typeScale.js";
 import { loadFontRef } from "../../theme/remoteFonts";
 import { facesFor, familyFor } from "../typeScale/faces";
-import { useAnimatedSvg } from "./animatedSvg";
+import { useAnimatedSvg, useSeenOnce } from "./animatedSvg";
 import { copyText, GuideSlotView, HubBlock } from "./GuideHub";
 import { GuideSectionHead } from "./GuideShell";
 import { CharacterSet, familyOf, TypeTester } from "./GuideTypeTools";
@@ -30,6 +30,39 @@ const copySvg = async (logo: LogoEntry) => {
   }
 };
 
+/**
+ * An animated logo, loaded only once half of it is on screen, so it plays
+ * where it is seen. Until then a hidden picture of it keeps its place. An
+ * <object>, so the logo's own script runs. See animatedSvg.ts.
+ */
+function MotionLogo({ label, url }: { label: string; url: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const seen = useSeenOnce(box);
+  return (
+    <div className="hub-logo__motion" ref={box}>
+      {seen ? (
+        <object
+          aria-label={label}
+          className="hub-logo__object"
+          data={url}
+          type="image/svg+xml"
+        >
+          <img alt={label} height={120} src={url} width={240} />
+        </object>
+      ) : (
+        <img
+          alt=""
+          aria-hidden
+          className="hub-logo__waiting"
+          height={120}
+          src={url}
+          width={240}
+        />
+      )}
+    </div>
+  );
+}
+
 function LogoCard({
   grounds,
   logo,
@@ -45,16 +78,7 @@ function LogoCard({
     <figure className="hub-logo">
       <div className="hub-logo__ground" style={{ background: ground }}>
         {animated ? (
-          // An <object>, so the mark's own script runs and it plays when it
-          // comes into view. See animatedSvg.ts.
-          <object
-            aria-label={logo.label}
-            className="hub-logo__motion"
-            data={logo.url}
-            type="image/svg+xml"
-          >
-            <img alt={logo.label} height={120} src={logo.url} width={240} />
-          </object>
+          <MotionLogo label={logo.label} url={logo.url} />
         ) : (
           <img alt={logo.label} height={120} src={logo.url} width={240} />
         )}
