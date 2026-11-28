@@ -186,13 +186,25 @@ export function SlotCaption({ slot }: { slot: GuideSlot }) {
  */
 export function useSlotRatios(slots: GuideSlot[]): number[] {
   const boards = [...new Set(slots.map((s) => s.boardId))].sort();
+  // Each board's items by the id it was asked for: the answer is not relied
+  // on to name itself, and one board that fails to load spoils no other.
   const { data } = useSWR(
     boards.length > 0 ? ["guide-slot-boards", ...boards] : null,
-    () => Promise.all(boards.map((id) => boardsApi.get(id)))
+    async () => {
+      const read = await Promise.allSettled(
+        boards.map((id) => boardsApi.get(id))
+      );
+      return new Map(
+        read.flatMap((r, i) =>
+          r.status === "fulfilled" ? [[boards[i], r.value.items ?? []]] : []
+        )
+      );
+    }
   );
   return slots.map((slot) => {
-    const board = data?.find((b) => b.id === slot.boardId);
-    const item = board?.items?.find((i) => i.id === slot.itemId);
-    return item && item.height > 0 ? item.width / item.height : 4 / 3;
+    const item = data?.get(slot.boardId)?.find((i) => i.id === slot.itemId);
+    const w = Number(item?.width);
+    const h = Number(item?.height);
+    return w > 0 && h > 0 ? w / h : 4 / 3;
   });
 }
