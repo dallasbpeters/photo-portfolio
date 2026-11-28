@@ -156,3 +156,21 @@ describe("components", () => {
     expect(out[3]).toBe(lost);
   });
 });
+
+describe("a component's canvas set in its editor", () => {
+  it("is the component's size, with the layers where they sit in it", () => {
+    const canvas = { height: 1350, width: 1080, x: 2700, y: 1600 };
+    const sized = draftFrom([text, box], frame, "Card", [], () => null, canvas);
+    expect(sized.width).toBe(1080);
+    expect(sized.height).toBe(1350);
+    expect(sized.placement.canvas).toBe(1);
+    // The box sat 160 in and 140 down from the canvas's corner.
+    const [first] = sized.layers;
+    expect(first).toMatchObject({ x: 160, y: 140 });
+  });
+
+  it("follows the layers when no canvas is set", () => {
+    expect(draft.placement.canvas).toBeUndefined();
+    expect(draft.width).toBe(600);
+  });
+});

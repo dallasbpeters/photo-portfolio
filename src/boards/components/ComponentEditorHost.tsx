@@ -29,19 +29,23 @@ const workspaceFor = (componentId: string) => {
   if (!component) {
     return null;
   }
+  // A component with its canvas set opens on exactly that canvas; any
+  // other gets room round it, for an auto layout to grow into.
+  const sized = component.placement.canvas === 1;
+  const room = sized ? 0 : ROOM;
   const frame: BoardItem = {
     ...BLANK_ITEM,
     body: component.name,
-    config: { designed: true },
-    height: component.height + ROOM * 2,
+    config: { designed: true, ...(sized ? { canvas: true } : {}) },
+    height: component.height + room * 2,
     id: newItemId(),
     kind: "frame",
-    width: component.width + ROOM * 2,
+    width: component.width + room * 2,
     x: 0,
     y: 0,
     z: 0,
   } as BoardItem;
-  const copy = { ...newInstance(component, { x: ROOM, y: ROOM }, []), z: 1 };
+  const copy = { ...newInstance(component, { x: room, y: room }, []), z: 1 };
   return { copyId: copy.id, frameId: frame.id, items: [frame, copy] };
 };
 

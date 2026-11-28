@@ -90,6 +90,12 @@ export interface BrandComponent {
   name: string;
   /** Where it sat in the frame it was made in, and that frame's size. */
   placement: {
+    /**
+     * 1 when its width and height are a canvas set in its editor (the W × H
+     * in the title), rather than the box round its layers: it keeps that
+     * size, and opens at it, with its layers where they were put inside it.
+     */
+    canvas?: number;
     frameHeight?: number;
     frameWidth?: number;
     x?: number;
@@ -444,12 +450,18 @@ export const draftFrom = (
   frame: Pick<BoardItem, "height" | "width" | "x" | "y">,
   name: string,
   props: ComponentProp[] = [],
-  lidOf: (item: BoardItem) => string | null = () => null
+  lidOf: (item: BoardItem) => string | null = () => null,
+  /** A canvas set in the editor: the component is this box, not its layers'. */
+  canvas?: Pick<BoardItem, "height" | "width" | "x" | "y">
 ): Draft => {
-  const x = Math.min(...layers.map((l) => l.x));
-  const y = Math.min(...layers.map((l) => l.y));
-  const width = Math.max(...layers.map((l) => l.x + l.width)) - x;
-  const height = Math.max(...layers.map((l) => l.y + l.height)) - y;
+  const x = canvas ? canvas.x : Math.min(...layers.map((l) => l.x));
+  const y = canvas ? canvas.y : Math.min(...layers.map((l) => l.y));
+  const width = canvas
+    ? canvas.width
+    : Math.max(...layers.map((l) => l.x + l.width)) - x;
+  const height = canvas
+    ? canvas.height
+    : Math.max(...layers.map((l) => l.y + l.height)) - y;
   const ordered = [...layers].sort((a, b) => a.z - b.z);
   const lids = new Map(
     ordered.map((item) => [
@@ -482,6 +494,7 @@ export const draftFrom = (
     }),
     name,
     placement: {
+      ...(canvas ? { canvas: 1 } : {}),
       frameHeight: frame.height,
       frameWidth: frame.width,
       x: x - frame.x,

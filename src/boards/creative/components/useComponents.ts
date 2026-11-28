@@ -87,6 +87,10 @@ const saveOpened = (
 ): Promise<BrandComponent> => {
   const { component } = editing;
   const lids = new Set(open.map((l) => editLinkOf(l)?.l));
+  // In its own editor with a canvas set (ArtboardSize), the component is
+  // that canvas: its size, with the layers where they sit inside it.
+  const canvas =
+    keepPlacement && frame.config?.canvas === true ? frame : undefined;
   const draft = draftFrom(
     open,
     frame,
@@ -94,12 +98,16 @@ const saveOpened = (
     editing.props
       .map((p) => ({ ...p, more: p.more?.filter((t) => lids.has(t.lid)) }))
       .filter((p) => lids.has(p.lid)),
-    (l) => editLinkOf(l)?.l ?? null
+    (l) => editLinkOf(l)?.l ?? null,
+    canvas
   );
+  const { canvas: _was, ...placed } = component.placement;
   return componentsApi.save({
     ...draft,
     id: component.id,
-    ...(keepPlacement ? { placement: component.placement } : {}),
+    ...(keepPlacement
+      ? { placement: canvas ? { ...placed, canvas: 1 } : placed }
+      : {}),
   });
 };
 
