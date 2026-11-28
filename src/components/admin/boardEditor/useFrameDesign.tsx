@@ -13,7 +13,10 @@ import { frameSvg } from "../../../boards/creative/exportSvg";
 import { markDesigned } from "../../../boards/geometry/frameLock";
 import { pickImages } from "../../../boards/itemImages";
 import { selectedIndex } from "../../../boards/itemOutput";
-import type { ShaderConfig } from "../../../boards/shaders/shaderConfig";
+import {
+  type ShaderConfig,
+  withImage,
+} from "../../../boards/shaders/shaderConfig";
 import {
   compositionOnBoard,
   type StudioComposition,
@@ -231,7 +234,21 @@ export const useFrameDesign = (
                 input && input === selectedImage
                   ? selectedItem
                   : itemShowing(items, input);
-              addShader(stack, from?.id ?? null);
+              // A picture from a collection isn't on the board: the shader
+              // carries its link itself, rather than a copy being placed.
+              addShader(
+                from || !input
+                  ? stack
+                  : {
+                      ...stack,
+                      layers: withImage(
+                        stack.layers,
+                        input,
+                        stack.imageFit ?? "cover"
+                      ),
+                    },
+                from?.id ?? null
+              );
             }
           : undefined
       }
