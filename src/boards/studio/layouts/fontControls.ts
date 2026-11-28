@@ -13,6 +13,8 @@ import { faceOf } from "./tape";
 export interface FontControls {
   /** Puts every line that has no other alignment to one side. */
   align?: "center" | "left" | "right";
+  /** The alignment wins over the layout's own (a centred card's lines too). */
+  forceAlign?: boolean;
   /** Multiplies the line spacing. */
   lead?: number;
   /** The line height exactly, as a multiple of the size. */
@@ -80,7 +82,9 @@ export const controlledStyle = <
   // An alignment the layout asked for (a centred button label, a handle
   // set to the right) stays. Only lines that are left by default move.
   const align =
-    c.align && (style.align ?? "left") === "left" ? c.align : style.align;
+    c.align && (c.forceAlign || (style.align ?? "left") === "left")
+      ? c.align
+      : style.align;
   const w = style.w * (c.measure ?? 1);
   let { x } = style;
   if (align === "center") {

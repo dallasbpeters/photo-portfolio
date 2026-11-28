@@ -1,7 +1,8 @@
-import { photo, rect, said, setText, star } from "./layoutKit";
-import { footer, kicker, placed, stack } from "./layoutParts";
+import { rect, said, setText, star } from "./layoutKit";
+import { footer, kicker, placed, placedAt, stack } from "./layoutParts";
 import { type Layout, type LayoutKit, layoutsTool, pill } from "./layoutTool";
 import { MORE_LAYOUTS } from "./moreLayouts";
+import { photoArea, photoGap } from "./photoArea";
 import { PHOTO_GRID } from "./photoGrid";
 import { photoShade, SHADE_PARAMS, SHADE_SECTION } from "./photoShade";
 import { raw } from "./tape";
@@ -12,37 +13,48 @@ const quote: (k: LayoutKit) => string = (k) => {
   const x = k.wide ? m + u * 20 : m;
   const y = k.wide ? m : m + u * 20;
   const w = W - x - m;
-  const mark = setText(k.display, "\u201c", {
-    // A decoration: the Decoration color when one is picked, the accent when not.
-    fill: c.decor ?? c.accent,
-    size: u * 32,
-    w: W,
-    x: m - u,
-    y: m - u * 6,
-  });
-  const words = setText(k.head, said(k.v, "headline"), {
-    fill: k.c.head ?? c.ink,
-    keep: true,
-    lead: 1.08,
-    maxH: H - y - m - u * 16,
-    size: u * 10,
-    w,
-    x,
-    y,
-  });
-  const by = setText(
-    k.body,
-    said(k.v, "body") && `\u2014 ${said(k.v, "body")}`,
-    {
-      fill: k.c.text ?? c.muted,
-      maxLines: 2,
-      size: u * 3.6,
+  // The mark goes with the words wherever Text position puts them.
+  const block = placed(k, y, H - y - m - u * 6, (y0) => {
+    // Beside the words on a banner; above them, lined up with them, elsewhere.
+    const align = k.wide ? "left" : String(k.v.textAlign || "left");
+    const mark = setText(k.display, "\u201c", {
+      align: align === "center" || align === "right" ? align : "left",
+      // A decoration: the Decoration color when one is picked, the accent when not.
+      fill: c.decor ?? c.accent,
+      size: u * 32,
+      w: k.wide ? u * 20 : W - m * 2 + u * 2,
+      x: m - u,
+      y: y0 - (k.wide ? u * 6 : u * 26),
+    });
+    const words = setText(k.head, said(k.v, "headline"), {
+      fill: k.c.head ?? c.ink,
+      keep: true,
+      lead: 1.08,
+      maxH: H - y - m - u * 16,
+      size: u * 10,
       w,
       x,
-      y: y + words.h + u * 4,
-    }
-  );
-  return mark.svg + words.svg + by.svg + footer(k);
+      y: y0,
+    });
+    const byY = y0 + words.h + u * 4;
+    const by = setText(
+      k.body,
+      said(k.v, "body") && `\u2014 ${said(k.v, "body")}`,
+      {
+        fill: k.c.text ?? c.muted,
+        maxLines: 3,
+        size: u * 3.6,
+        w,
+        x,
+        y: byY,
+      }
+    );
+    return {
+      h: (by.h ? byY + by.h : y0 + words.h) - y0,
+      svg: mark.svg + words.svg + by.svg,
+    };
+  });
+  return block.svg + footer(k);
 };
 
 const announce: (k: LayoutKit) => string = (k) => {
@@ -98,12 +110,12 @@ const photoTop: (k: LayoutKit) => string = (k) => {
   if (k.wide) {
     // The Layout section's photo size moves the split.
     const pw = W * Math.min(0.8, 0.5 * k.picShare);
-    const pic = photo(k.image, { h: H, w: pw, x: 0, y: 0 }, empty);
+    const pic = photoArea(k, { h: H, w: pw, x: 0, y: 0 }, empty);
     const box = { h: H - m * 2, w: W - pw - m * 2, x: pw + m, y: m };
     return pic + stack(k, box, u * 11);
   }
   const ph = H * Math.min(0.85, (H > W * 1.4 ? 0.58 : 0.55) * k.picShare);
-  const pic = photo(k.image, { h: ph, w: W, x: 0, y: 0 }, empty);
+  const pic = photoArea(k, { h: ph, w: W, x: 0, y: 0 }, empty);
   const box = {
     h: H - ph - m * 2 - u * 5,
     w: W - m * 2,
@@ -115,7 +127,7 @@ const photoTop: (k: LayoutKit) => string = (k) => {
 
 const photoFull: (k: LayoutKit) => string = (k) => {
   const { c, m, u, W, H } = k;
-  const pic = photo(k.image, { h: H, w: W, x: 0, y: 0 }, c.ink);
+  const pic = photoArea(k, { h: H, w: W, x: 0, y: 0 }, c.ink);
   const shade = photoShade(k, 0.6);
   const w = k.wide ? W * 0.6 : W - m * 2;
   const style = {
@@ -126,13 +138,6 @@ const photoFull: (k: LayoutKit) => string = (k) => {
     w,
     x: m,
   };
-  const first = setText(k.head, said(k.v, "headline"), {
-    keep: true,
-    ...style,
-    y: 0,
-  });
-  // The body under the headline, above the foot line: measured first, so
-  // the headline sits on it however many lines it takes.
   const bodyStyle = {
     fill: k.c.text ?? "#ffffffdd",
     lead: 1.4,
@@ -141,25 +146,27 @@ const photoFull: (k: LayoutKit) => string = (k) => {
     w,
     x: m,
   };
-  const measured = setText(k.body, said(k.v, "body"), { ...bodyStyle, y: 0 });
-  const bodyY = H - m - u * 6 - measured.h;
-  const headY = bodyY - (measured.h ? u * 3 : 0) - first.h;
-  const head = setText(k.head, said(k.v, "headline"), {
-    keep: true,
-    ...style,
-    y: headY,
+  // The words sit on the foot line, or where Text position puts them.
+  const words = placedAt(k, "bottom", m, H - m * 2 - u * 6, (y0) => {
+    // On a photo the accent can't be trusted to show; white can.
+    const top = kicker(k, m, y0, w, "#ffffffcc");
+    const headY = y0 + (top.h ? top.h + u * 3 : 0);
+    const head = setText(k.head, said(k.v, "headline"), {
+      keep: true,
+      ...style,
+      y: headY,
+    });
+    const bodyY = headY + head.h + (head.h ? u * 3 : 0);
+    const body = setText(k.body, said(k.v, "body"), {
+      ...bodyStyle,
+      y: bodyY,
+    });
+    return {
+      h: (body.h ? bodyY + body.h : headY + head.h) - y0,
+      svg: top.svg + head.svg + body.svg,
+    };
   });
-  const body = setText(k.body, said(k.v, "body"), { ...bodyStyle, y: bodyY });
-  // On a photo the accent can't be trusted to show; white can.
-  const top = kicker(k, m, headY - u * 7, w, "#ffffffcc");
-  return (
-    pic +
-    shade +
-    top.svg +
-    head.svg +
-    body.svg +
-    footer(k, k.c.text ?? "#ffffffcc")
-  );
+  return pic + shade + words.svg + footer(k, k.c.text ?? "#ffffffcc");
 };
 
 const split: (k: LayoutKit) => string = (k) => {
@@ -168,7 +175,7 @@ const split: (k: LayoutKit) => string = (k) => {
     return photoTop(k);
   }
   const pw = W * Math.min(0.8, 0.5 * k.picShare);
-  const pic = photo(k.image, { h: H, w: pw, x: W - pw, y: 0 }, c.accent);
+  const pic = photoArea(k, { h: H, w: pw, x: W - pw, y: 0 }, c.accent);
   const box = { h: H - m * 2 - u * 6, w: W - pw - m * 2, x: m, y: m };
   return pic + stack(k, box, u * 9) + footer(k);
 };
@@ -177,7 +184,7 @@ const event: (k: LayoutKit) => string = (k) => {
   const { c, m, u, W, H } = k;
   const side = u * 28;
   const block = rect(m, m, side, side, c.accent);
-  const date = setText(k.display, said(k.v, "kicker"), {
+  const date = setText(k.kick, said(k.v, "kicker"), {
     align: "center",
     fill: k.c.kicker ?? c.ground,
     lead: 1,
@@ -191,67 +198,89 @@ const event: (k: LayoutKit) => string = (k) => {
   const x = k.wide ? m + side + u * 6 : m;
   const y = k.wide ? m : m + side + u * 6;
   const w = W - x - m;
-  const head = setText(k.head, said(k.v, "headline"), {
-    fill: k.c.head ?? c.ink,
-    keep: true,
-    lead: 1.04,
-    maxH: H - y - m - u * 22,
-    size: u * 10,
-    w,
-    x,
-    y,
-  });
-  const where = setText(k.body, said(k.v, "body"), {
-    fill: k.c.text ?? c.muted,
-    lead: 1.35,
-    maxLines: 3,
-    size: u * 3.6,
-    w,
-    x,
-    y: y + head.h + u * 3,
+  const foot = H - m - (said(k.v, "cta") ? u * 11 : 0);
+  const words = placed(k, y, foot - y, (y0) => {
+    const head = setText(k.head, said(k.v, "headline"), {
+      fill: k.c.head ?? c.ink,
+      keep: true,
+      lead: 1.04,
+      maxH: H - y - m - u * 22,
+      size: u * 10,
+      w,
+      x,
+      y: y0,
+    });
+    const whereY = y0 + head.h + u * 3;
+    const where = setText(k.body, said(k.v, "body"), {
+      fill: k.c.text ?? c.muted,
+      lead: 1.35,
+      maxH: foot - whereY,
+      maxLines: 3,
+      size: u * 3.6,
+      w,
+      x,
+      y: whereY,
+    });
+    return {
+      h: (where.h ? whereY + where.h : y0 + head.h) - y0,
+      svg: head.svg + where.svg,
+    };
   });
   const cta = pill(k, said(k.v, "cta"), x, H - m - u * 8.2, c.ink, c.ground);
-  return block + date.svg + head.svg + where.svg + cta.svg;
+  return block + date.svg + words.svg + cta.svg;
 };
+
+/** The most faces a testimonial shows in its row. */
+const MAX_FACES = 5;
 
 const testimonial: (k: LayoutKit) => string = (k) => {
   const { c, m, u, W, H } = k;
   const stars = Array.from({ length: 5 }, (_, i) =>
     star(m + u * 2.4 + i * u * 5.6, m + u * 2.4, u * 2.4, c.accent)
   ).join("");
-  const words = setText(k.head, `“${said(k.v, "headline")}”`, {
-    fill: k.c.head ?? c.ink,
-    keep: true,
-    lead: 1.12,
-    maxH: H - m * 2 - u * 30,
-    size: u * 7.6,
-    w: W - m * 2,
-    x: m,
-    y: m + u * 10,
-  });
-  const face = u * 11;
+  const face = u * 11 * k.picShare;
   const footY = H - m - face;
-  const avatar = photo(
-    k.image,
-    { h: face, w: face, x: m, y: footY },
-    c.muted,
-    "circle"
+  const wordsY = m + u * 10;
+  const words = placed(k, wordsY, footY - u * 4 - wordsY, (y0) =>
+    setText(k.head, `“${said(k.v, "headline")}”`, {
+      fill: k.c.head ?? c.ink,
+      keep: true,
+      lead: 1.12,
+      maxH: footY - u * 4 - wordsY,
+      size: u * 7.6,
+      w: W - m * 2,
+      x: m,
+      y: y0,
+    })
   );
+  // One face, or a row of them when there are more photos.
+  const faces = Math.max(1, Math.min(MAX_FACES, k.photos.length));
+  const row = faces * face + (faces - 1) * photoGap(k);
+  const avatar = photoArea(
+    k,
+    { h: face, w: row, x: m, y: footY },
+    c.muted,
+    "circle",
+    0,
+    "cover",
+    k.photos.slice(0, MAX_FACES)
+  );
+  const nameX = m + row + u * 4;
   const name = setText(k.body, said(k.v, "body"), {
     fill: k.c.text ?? c.ink,
-    maxLines: 1,
+    maxLines: 2,
     size: u * 3.6,
-    w: W - m * 2 - face - u * 4,
-    x: m + face + u * 4,
+    w: W - m - nameX,
+    x: nameX,
     y: footY + u * 1.6,
   });
   const handle = setText(k.small, said(k.v, "handle"), {
     fill: c.muted,
     maxLines: 1,
     size: u * 2.8,
-    w: W - m * 2 - face - u * 4,
-    x: m + face + u * 4,
-    y: footY + u * 6.4,
+    w: W - m - nameX,
+    x: nameX,
+    y: footY + u * 1.6 + name.h + u * 1.2,
   });
   return stars + words.svg + avatar + name.svg + handle.svg;
 };
@@ -268,25 +297,34 @@ const carousel: (k: LayoutKit) => string = (k) => {
     x: m,
     y: m,
   });
-  const head = setText(k.head, said(k.v, "headline"), {
-    fill: k.c.head ?? c.ink,
-    keep: true,
-    lead: 1,
-    maxH: Math.min(H * 0.56, H - m * 2 - u * 22),
-    size: u * 16,
-    w: W - m * 2,
-    x: m,
-    y: m + u * 14,
-  });
-  const body = setText(k.body, said(k.v, "body"), {
-    fill: k.c.text ?? c.muted,
-    lead: 1.35,
-    maxH: H - m - u * 7 - (m + u * 14 + head.h + u * 4),
-    maxLines: 3,
-    size: u * 3.6,
-    w: W - m * 2,
-    x: m,
-    y: m + u * 14 + head.h + u * 4,
+  const top = m + u * 14;
+  const foot = H - m - u * 7;
+  const words = placed(k, top, foot - top, (y0) => {
+    const head = setText(k.head, said(k.v, "headline"), {
+      fill: k.c.head ?? c.ink,
+      keep: true,
+      lead: 1,
+      maxH: Math.min(H * 0.56, H - m * 2 - u * 22),
+      size: u * 16,
+      w: W - m * 2,
+      x: m,
+      y: y0,
+    });
+    const bodyY = y0 + head.h + u * 4;
+    const body = setText(k.body, said(k.v, "body"), {
+      fill: k.c.text ?? c.muted,
+      lead: 1.35,
+      maxH: foot - bodyY,
+      maxLines: 3,
+      size: u * 3.6,
+      w: W - m * 2,
+      x: m,
+      y: bodyY,
+    });
+    return {
+      h: (body.h ? bodyY + body.h : y0 + head.h) - y0,
+      svg: head.svg + body.svg,
+    };
   });
   const label = said(k.v, "cta");
   const size = u * 3.4;
@@ -306,7 +344,7 @@ const carousel: (k: LayoutKit) => string = (k) => {
     x: ax - u * 2 - labelW,
     y: H - m - size,
   });
-  return index.svg + head.svg + body.svg + swipe.svg + arrow + footer(k);
+  return index.svg + words.svg + swipe.svg + arrow + footer(k);
 };
 
 export const SOCIAL_LAYOUTS: Layout[] = [
@@ -345,6 +383,7 @@ export const SOCIAL_LAYOUTS: Layout[] = [
   },
   {
     draw: photoFull,
+    fullBleed: true,
     id: "photo-full",
     label: "Full-bleed photo",
     picture: "photo",

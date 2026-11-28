@@ -2,6 +2,7 @@ import { circle, photo, rect, said, setText } from "./layoutKit";
 import { footer, kicker, placed } from "./layoutParts";
 import { type Layout, type LayoutKit, pill } from "./layoutTool";
 import { hiring, magazine, qa, soon, thisThat, ticket } from "./moreLayouts2";
+import { photoArea, photoGap } from "./photoArea";
 
 /**
  * More post layouts: big type, a number, a list, an offer, a logo card, a
@@ -11,6 +12,9 @@ import { hiring, magazine, qa, soon, thisThat, ticket } from "./moreLayouts2";
  */
 
 /** Splits "this / that", "this vs that" or "this or that" into two words. */
+
+/** The polaroid's photo, as a share of the room it has, at 100%. */
+const POLAROID_SHARE = 0.85;
 
 const lines = (text: string) =>
   text
@@ -27,13 +31,27 @@ const poster = (k: LayoutKit) => {
       fill: k.c.head ?? c.ink,
       keep: true,
       lead: 0.9,
-      maxH: H - m * 2 - top.h - u * 14,
+      maxH: H - m * 2 - top.h - u * 26,
       size: u * 26,
       w: W - m * 2,
       x: m,
       y: headY,
     });
-    return { h: headY + head.h - y0, svg: top.svg + head.svg };
+    const bodyY = headY + head.h + u * 4;
+    const body = setText(k.body, said(k.v, "body"), {
+      fill: k.c.text ?? c.muted,
+      lead: 1.35,
+      maxH: H - m - u * 9 - bodyY,
+      maxLines: 3,
+      size: u * 3.6,
+      w: W - m * 2,
+      x: m,
+      y: bodyY,
+    });
+    return {
+      h: (body.h ? bodyY + body.h : headY + head.h) - y0,
+      svg: top.svg + head.svg + body.svg,
+    };
   });
   return words.svg + footer(k);
 };
@@ -78,9 +96,14 @@ const stat = (k: LayoutKit) => {
   return words.svg + footer(k);
 };
 
-const list = (k: LayoutKit) => {
+const list = (k: LayoutKit) =>
+  placed(k, k.m, k.H - k.m * 2 - k.u * 7, (y0) => listAt(k, y0)).svg +
+  footer(k);
+
+const listAt = (k: LayoutKit, y0: number) => {
   const { c, m, u, W, H } = k;
-  const top = kicker(k, m, m, W - m * 2);
+  const top = kicker(k, m, y0, W - m * 2);
+  const headY = y0 + (top.h ? top.h + u * 3 : 0);
   const head = setText(k.head, said(k.v, "headline"), {
     fill: k.c.head ?? c.ink,
     keep: true,
@@ -89,11 +112,12 @@ const list = (k: LayoutKit) => {
     size: u * 9,
     w: W - m * 2,
     x: m,
-    y: m + top.h + u * 3,
+    y: headY,
   });
   const items = lines(said(k.v, "body")).slice(0, 5);
-  const startY = m + top.h + u * 3 + head.h + u * 6;
-  const room = H - m - u * 7 - startY;
+  const startY = headY + head.h + u * 6;
+  // Rows measured from the top of the area, so moving the block keeps them.
+  const room = H - m - u * 7 - (startY - y0 + m);
   const row = Math.min(u * 11, room / Math.max(1, items.length));
   const rows = items.map((item, i) => {
     const y = startY + i * row;
@@ -106,7 +130,7 @@ const list = (k: LayoutKit) => {
       y,
     });
     const t = setText(k.body, item, {
-      fill: c.ink,
+      fill: k.c.text ?? c.ink,
       maxLines: 2,
       size: Math.min(u * 4.2, row * 0.45),
       w: W - m * 2 - u * 14,
@@ -122,17 +146,20 @@ const list = (k: LayoutKit) => {
     );
     return n.svg + t.svg + (i < items.length - 1 ? line : "");
   });
-  return top.svg + head.svg + rows.join("") + footer(k);
+  return {
+    h: startY + row * items.length - y0,
+    svg: top.svg + head.svg + rows.join(""),
+  };
 };
 
 const offer = (k: LayoutKit) => {
   const { c, m, u, W, H } = k;
-  const r = Math.min(W, H) * 0.17;
+  const r = Math.min(W, H) * 0.15;
   const cx = W - m - r;
   const cy = m + r;
   const badge =
     circle(cx, cy, r, c.accent) +
-    setText(k.display, said(k.v, "kicker"), {
+    setText(k.kick, said(k.v, "kicker"), {
       align: "center",
       fill: k.c.kicker ?? c.ground,
       lead: 0.95,
@@ -149,7 +176,7 @@ const offer = (k: LayoutKit) => {
       keep: true,
       lead: 1.02,
       maxH: H - m * 2 - r * 2 - u * 22,
-      size: u * 12,
+      size: u * 11,
       w: W - m * 2,
       x: m,
       y: y0,
@@ -184,68 +211,84 @@ const logoCard = (k: LayoutKit) => {
     u * 2,
     "contain"
   );
-  const line = setText(k.head, said(k.v, "headline"), {
-    align: "center",
-    fill: k.c.head ?? c.ink,
-    keep: true,
-    lead: 1.1,
-    maxH: H * 0.4,
-    size: u * 6,
-    w: W - m * 4,
-    x: m * 2,
-    y: H * 0.42 + u * 6,
+  const top = H * 0.42 + u * 6;
+  const foot = H - m - u * 6;
+  const words = placed(k, top, foot - top, (y0) => {
+    const line = setText(k.head, said(k.v, "headline"), {
+      align: "center",
+      fill: k.c.head ?? c.ink,
+      keep: true,
+      lead: 1.1,
+      maxH: H * 0.4,
+      size: u * 6,
+      w: W - m * 4,
+      x: m * 2,
+      y: y0,
+    });
+    const bodyY = y0 + line.h + u * 3;
+    const body = setText(k.body, said(k.v, "body"), {
+      align: "center",
+      fill: k.c.text ?? c.muted,
+      lead: 1.35,
+      maxH: foot - bodyY,
+      maxLines: 3,
+      size: u * 3.4,
+      w: W - m * 4,
+      x: m * 2,
+      y: bodyY,
+    });
+    return {
+      h: (body.h ? bodyY + body.h : y0 + line.h) - y0,
+      svg: line.svg + body.svg,
+    };
   });
-  const bodyY = H * 0.42 + u * 6 + line.h + u * 3;
-  const body = setText(k.body, said(k.v, "body"), {
-    align: "center",
-    fill: k.c.text ?? c.muted,
-    lead: 1.35,
-    maxH: H - m - u * 6 - bodyY,
-    maxLines: 3,
-    size: u * 3.4,
-    w: W - m * 4,
-    x: m * 2,
-    y: bodyY,
-  });
-  return logo + line.svg + body.svg + footer(k, c.muted, "right");
+  return logo + words.svg + footer(k, c.muted, "right");
 };
 
 const polaroid = (k: LayoutKit) => {
   const { c, m, u, W, H } = k;
   // Room is kept under the card for the body, when there is one.
   const below = said(k.v, "body") ? u * 12 : 0;
-  const side =
-    Math.min(W - m * 2, H - m * 2 - u * 26 - below) * Math.min(1, k.picShare);
+  const room = Math.min(W - m * 2, H - m * 2 - u * 26 - below);
+  // 100% leaves a little room, so the photo size can grow it too.
+  const side = room * Math.min(1, POLAROID_SHARE * k.picShare);
   const x = (W - side) / 2;
-  const y = m + u * 3;
   const pad = u * 3;
-  const card =
-    rect(x - pad, y - pad, side + pad * 2, side + pad * 2 + u * 18, "#ffffff") +
-    photo(k.image, { h: side, w: side, x, y }, c.muted);
-  const caption = setText(k.body, said(k.v, "headline"), {
-    align: "center",
-    fill: k.c.head ?? "#1a1a1a",
-    keep: true,
-    maxLines: 2,
-    size: u * 4.6,
-    w: side,
-    x,
-    y: y + side + u * 4,
+  const block = placed(k, m + u * 3, H - m * 2 - u * 9, (y) => {
+    const caption = setText(k.head, said(k.v, "headline"), {
+      align: "center",
+      fill: k.c.head ?? "#1a1a1a",
+      keep: true,
+      maxLines: 2,
+      size: u * 4.6,
+      w: side,
+      x,
+      y: y + side + u * 4,
+    });
+    // The card grows to hold the caption, however big it is set.
+    const cardH = side + pad * 2 + Math.max(u * 18, caption.h + u * 8);
+    const card =
+      rect(x - pad, y - pad, side + pad * 2, cardH, "#ffffff") +
+      photoArea(k, { h: side, w: side, x, y }, c.muted);
+    // The body under the card, off the tilt so it reads straight.
+    const noteY = y - pad + cardH + u * 4;
+    const note = setText(k.body, said(k.v, "body"), {
+      align: "center",
+      fill: k.c.text ?? c.muted,
+      lead: 1.35,
+      maxH: H - m - u * 4 - noteY,
+      maxLines: 2,
+      size: u * 3.2,
+      w: W - m * 2,
+      x: m,
+      y: noteY,
+    });
+    return {
+      h: (note.h ? noteY + note.h : y - pad + cardH) - y,
+      svg: `<g transform="rotate(-2.5 ${W / 2} ${y + cardH / 2})">${card}${caption.svg}</g>${note.svg}`,
+    };
   });
-  // The body under the card, off the tilt so it reads straight.
-  const note = setText(k.body, said(k.v, "body"), {
-    align: "center",
-    fill: k.c.text ?? c.muted,
-    lead: 1.35,
-    maxH: H - m - u * 4 - (y + side + pad + u * 20),
-    maxLines: 2,
-    size: u * 3.2,
-    w: W - m * 2,
-    x: m,
-    y: y + side + pad + u * 20,
-  });
-  const turn = `<g transform="rotate(-2.5 ${W / 2} ${H / 2})">${card}${caption.svg}</g>${note.svg}`;
-  return turn + footer(k, c.muted, "right");
+  return block.svg + footer(k, c.muted, "right");
 };
 
 const roundPhoto = (k: LayoutKit) => {
@@ -255,42 +298,66 @@ const roundPhoto = (k: LayoutKit) => {
     k.wide ? H - m * 2 : Math.min(W, H) * 0.72,
     (k.wide ? H - m * 2 : Math.min(W, H) * 0.52) * k.picShare
   );
-  const pic = photo(
-    k.image,
-    { h: d, w: d, x: k.wide ? m : (W - d) / 2, y: m },
+  // More than one photo: a row of circles, as tall as the one would be.
+  const many = k.photos.length > 1;
+  const across = many
+    ? Math.min(
+        k.wide ? W * 0.55 : W - m * 2,
+        k.photos.length * d + (k.photos.length - 1) * photoGap(k)
+      )
+    : d;
+  const pic = photoArea(
+    k,
+    { h: d, w: across, x: k.wide ? m : (W - across) / 2, y: m },
     c.muted,
     "circle"
   );
-  const x = k.wide ? m * 2 + d : m;
+  const x = k.wide ? m * 2 + across : m;
   const y = k.wide ? m : m + d + u * 6;
-  const head = setText(k.head, said(k.v, "headline"), {
-    align: k.wide ? "left" : "center",
-    fill: k.c.head ?? c.ink,
-    keep: true,
-    lead: 1.05,
-    maxH: H - y - m - u * 12,
-    size: u * 8,
-    w: W - x - m,
-    x,
-    y,
+  const foot = H - m - u * 6;
+  const words = placed(k, y, foot - y, (y0) => {
+    const head = setText(k.head, said(k.v, "headline"), {
+      align: k.wide ? "left" : "center",
+      fill: k.c.head ?? c.ink,
+      keep: true,
+      lead: 1.05,
+      maxH: H - y - m - u * 12,
+      size: u * 8,
+      w: W - x - m,
+      x,
+      y: y0,
+    });
+    const bodyY = y0 + head.h + u * 3;
+    const body = setText(k.body, said(k.v, "body"), {
+      align: k.wide ? "left" : "center",
+      fill: k.c.text ?? c.muted,
+      lead: 1.35,
+      maxH: foot - bodyY,
+      maxLines: 3,
+      size: u * 3.4,
+      w: W - x - m,
+      x,
+      y: bodyY,
+    });
+    return {
+      h: (body.h ? bodyY + body.h : y0 + head.h) - y0,
+      svg: head.svg + body.svg,
+    };
   });
-  const body = setText(k.body, said(k.v, "body"), {
-    align: k.wide ? "left" : "center",
-    fill: k.c.text ?? c.muted,
-    lead: 1.35,
-    maxLines: 3,
-    size: u * 3.4,
-    w: W - x - m,
-    x,
-    y: y + head.h + u * 3,
-  });
-  return pic + head.svg + body.svg;
+  return pic + words.svg + footer(k, c.muted, k.wide ? "right" : "left");
 };
 
 const band = (k: LayoutKit) => {
   const { c, m, u, W, H } = k;
   const bandH = H * 0.38;
-  const bandY = (H - bandH) / 2;
+  // In the middle, or at the top or foot when Text position says so.
+  const where = String(k.v.textPos || "middle");
+  let bandY = (H - bandH) / 2;
+  if (where === "top") {
+    bandY = m + u * 10;
+  } else if (where === "bottom") {
+    bandY = Math.max(m + u * 10, H - m - u * 24 - bandH);
+  }
   const top = kicker(k, m, bandY - u * 9, W - m * 2, c.ink);
   const head = setText(k.head, said(k.v, "headline"), {
     align: "center",
@@ -473,6 +540,7 @@ export const MORE_LAYOUTS: Layout[] = [
   {
     brand: (b) => ({ body: b.tagline, kicker: b.name }),
     draw: magazine,
+    fullBleed: true,
     id: "magazine",
     label: "Magazine cover",
     picture: "photo",

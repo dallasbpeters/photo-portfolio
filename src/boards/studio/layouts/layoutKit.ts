@@ -3,7 +3,7 @@ import type { RenderContext, StudioParam, StudioValues } from "../types";
 import { clipLines } from "./clipLines";
 import { contrast, luminance, mixed, saturation } from "./colorMath";
 import { controlledStyle, controlsOf, spacedHeight } from "./fontControls";
-import { dressOf } from "./pictureStyle";
+import { dressOf, pickedCorners } from "./pictureStyle";
 import { note, quietly, raw } from "./tape";
 
 /**
@@ -515,7 +515,7 @@ export const photo = (
   image: Picture | null,
   box: { h: number; w: number; x: number; y: number },
   empty: string,
-  shape: "circle" | "rect" = "rect",
+  round: "circle" | "rect" = "rect",
   radius = 0,
   fit: Fit = "cover",
   /** Which picture (LayoutKit.photos), for the frame it becomes. */
@@ -523,6 +523,9 @@ export const photo = (
   /** A picture of the layout's own (a template's): its address. */
   url?: string
 ): string => {
+  // Corners picked in the Style section square a round photo off too.
+  const shape =
+    round === "circle" && pickedCorners(fit) !== null ? "rect" : round;
   const dress = dressOf(box, shape, radius, fit, empty);
   const mark = note({
     ...dress.marks,

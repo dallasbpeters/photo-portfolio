@@ -276,6 +276,7 @@ export const controlledFaces = (
   body: Font | null;
   display: Font | null;
   head: Font | null;
+  kick: Font | null;
   plain: Font | null;
   small: Font | null;
 } => {
@@ -291,9 +292,12 @@ export const controlledFaces = (
     const n = numOr(v[key], 0);
     return n > 0 ? n : undefined;
   };
+  // The lines a reader reads take the picked alignment even where the layout
+  // centres them; labels in a shape (a button, a badge) keep theirs.
+  const read: FontControls = { ...shared, forceAlign: Boolean(align) };
   return {
     body: withControls(body, {
-      ...shared,
+      ...read,
       leading: set("bodyLead"),
       measure: share(v, "textWidth"),
       px: set("bodyPx"),
@@ -302,14 +306,17 @@ export const controlledFaces = (
     // masthead) and labels that aren't the body (a button): their own size.
     display: withControls(head, shared),
     head: withControls(head, {
-      ...shared,
+      ...read,
       leading: set("headLead"),
       measure: share(v, "textWidth"),
       px: set("headPx"),
     }),
+    // The small line set large, in the headline face (a date, a number, a
+    // masthead): the Small line size sets it too.
+    kick: withControls(head, { ...shared, px: set("smallPx") }),
     plain: withControls(body, shared),
     small: withControls(body, {
-      ...shared,
+      ...read,
       leading: set("bodyLead"),
       px: set("smallPx"),
     }),

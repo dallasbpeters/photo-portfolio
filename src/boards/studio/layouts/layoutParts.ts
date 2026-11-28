@@ -118,9 +118,25 @@ export const placed = (
   y: number,
   h: number,
   draw: (y: number) => { h: number; svg: string }
+): { h: number; svg: string } => placedAt(k, "top", y, h, draw);
+
+const PLACES = new Set(["top", "middle", "bottom"]);
+
+/**
+ * A block with a place of its own in an area (`natural`: a coming-soon's
+ * words in the middle, a cover's at the foot), moved to the top, middle or
+ * foot when the Layout section's "Text position" says so.
+ */
+export const placedAt = (
+  k: LayoutKit,
+  natural: "bottom" | "middle" | "top",
+  y: number,
+  h: number,
+  draw: (y: number) => { h: number; svg: string }
 ): { h: number; svg: string } => {
-  const where = String(k.v.textPos ?? "");
-  if (where !== "middle" && where !== "bottom") {
+  const asked = String(k.v.textPos ?? "");
+  const where = PLACES.has(asked) ? asked : natural;
+  if (where === "top") {
     return draw(y);
   }
   const size = quietly(() => draw(y)).h;

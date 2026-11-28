@@ -1,6 +1,7 @@
-import { circle, photo, rect, said, setText } from "./layoutKit";
-import { footer } from "./layoutParts";
+import { circle, rect, said, setText } from "./layoutKit";
+import { footer, placed, placedAt } from "./layoutParts";
 import { type LayoutKit, pill } from "./layoutTool";
+import { photoArea } from "./photoArea";
 import { photoShade } from "./photoShade";
 import { raw } from "./tape";
 
@@ -11,6 +12,9 @@ import { raw } from "./tape";
  */
 
 const CHOICE_SPLIT = /\s*(?:\/|\n|\bvs\.?\b|\bor\b)\s*/i;
+
+/** The most lines a job post lists. */
+const MAX_ROLES = 4;
 
 const lines = (text: string) =>
   text
@@ -23,6 +27,14 @@ export const thisThat = (k: LayoutKit) => {
   const [a = "", b = ""] = said(k.v, "headline")
     .split(CHOICE_SPLIT)
     .filter(Boolean);
+  // The two words in the middle, or at the top or foot (Text position).
+  const where = String(k.v.textPos || "middle");
+  let wordY = H / 2 - u * 6;
+  if (where === "top") {
+    wordY = m + u * 10;
+  } else if (where === "bottom") {
+    wordY = H * 0.62;
+  }
   const half = (x: number, word: string, fill: string, ink: string) => {
     const set = setText(k.head, word, {
       align: "center",
@@ -33,7 +45,7 @@ export const thisThat = (k: LayoutKit) => {
       size: u * 12,
       w: W / 2 - m * 2,
       x: x + m,
-      y: H / 2 - u * 6,
+      y: wordY,
     });
     return { h: set.h, svg: rect(x, 0, W / 2, H, fill) + set.svg };
   };
@@ -60,17 +72,17 @@ export const thisThat = (k: LayoutKit) => {
       x: W / 2 - u * 7,
       y: H / 2 - u * 3.4,
     }).svg;
-  // The body along the foot of the first half, clear of the handle.
+  // The body under the first word, however tall it came out.
+  const bodyY = wordY + left.h + u * 4;
   const body = setText(k.body, said(k.v, "body"), {
     fill: k.c.text ?? c.muted,
     lead: 1.35,
-    maxH: H - m - u * 6 - Math.max(H * 0.72, H / 2 - u * 6 + left.h + u * 4),
+    maxH: H - m - bodyY,
     maxLines: 3,
     size: u * 3,
     w: W / 2 - m * 2,
     x: m,
-    // Under the first word, however tall it came out.
-    y: Math.max(H * 0.72, H / 2 - u * 6 + left.h + u * 4),
+    y: bodyY,
   });
   return (
     left.svg +
@@ -93,30 +105,46 @@ export const qa = (k: LayoutKit) => {
       y,
     });
   const x = m + u * 16;
-  const q = setText(k.head, said(k.v, "headline"), {
-    fill: k.c.head ?? c.ink,
-    keep: true,
-    lead: 1.08,
-    maxH: H * 0.48,
-    size: u * 7.6,
-    w: W - x - m,
-    x,
-    y: m + u * 2,
+  const foot = H - m - u * 6;
+  const block = placed(k, m, foot - m, (y0) => {
+    const q = setText(k.head, said(k.v, "headline"), {
+      fill: k.c.head ?? c.ink,
+      keep: true,
+      lead: 1.08,
+      maxH: H * 0.48,
+      size: u * 7.6,
+      w: W - x - m,
+      x,
+      y: y0 + u * 2,
+    });
+    // The answer under the question: never above the Q's foot.
+    const ay = y0 + Math.max(u * 16, q.h) + u * 4;
+    const a = setText(k.body, said(k.v, "body"), {
+      fill: k.c.text ?? c.muted,
+      lead: 1.4,
+      maxH: foot - ay - u * 2,
+      size: u * 4,
+      w: W - x - m,
+      x,
+      y: ay + u * 2,
+    });
+    return {
+      h: Math.max(ay + u * 14, ay + u * 2 + a.h) - y0,
+      svg: letter("Q", y0) + q.svg + letter("A", ay) + a.svg,
+    };
   });
-  const ay = m + Math.max(u * 18, q.h + u * 8);
-  const a = setText(k.body, said(k.v, "body"), {
-    fill: k.c.text ?? c.muted,
-    lead: 1.4,
-    maxH: H - ay - m - u * 8,
-    size: u * 4,
-    w: W - x - m,
-    x,
-    y: ay + u * 2,
-  });
-  return letter("Q", m) + q.svg + letter("A", ay) + a.svg + footer(k);
+  return block.svg + footer(k);
 };
 
 export const soon = (k: LayoutKit) => {
+  const { m, u, H } = k;
+  const block = placedAt(k, "middle", m, H - m * 2 - u * 6, (y0) =>
+    soonAt(k, y0)
+  );
+  return block.svg + footer(k, k.c.muted, "right");
+};
+
+const soonAt = (k: LayoutKit, y0: number) => {
   const { c, m, u, W, H } = k;
   const top = setText(k.small, said(k.v, "kicker"), {
     align: "center",
@@ -127,8 +155,9 @@ export const soon = (k: LayoutKit) => {
     upper: true,
     w: W - m * 2,
     x: m,
-    y: H * 0.3,
+    y: y0,
   });
+  const headY = y0 + (top.h ? top.h + u * 4 : 0);
   const head = setText(k.head, said(k.v, "headline"), {
     align: "center",
     fill: k.c.head ?? c.ink,
@@ -138,19 +167,23 @@ export const soon = (k: LayoutKit) => {
     size: u * 18,
     w: W - m * 2,
     x: m,
-    y: H * 0.3 + u * 8,
+    y: headY,
   });
+  const bodyY = headY + head.h + u * 4;
   const body = setText(k.body, said(k.v, "body"), {
     align: "center",
     fill: k.c.text ?? c.muted,
     lead: 1.35,
-    maxLines: 2,
+    maxLines: 3,
     size: u * 3.4,
     w: W - m * 4,
     x: m * 2,
-    y: H * 0.3 + u * 12 + head.h,
+    y: bodyY,
   });
-  return top.svg + head.svg + body.svg + footer(k, c.muted, "right");
+  return {
+    h: (body.h ? bodyY + body.h : headY + head.h) - y0,
+    svg: top.svg + head.svg + body.svg,
+  };
 };
 
 export const hiring = (k: LayoutKit) => {
@@ -163,49 +196,52 @@ export const hiring = (k: LayoutKit) => {
     c.accent,
     k.c.kicker ?? c.ground
   );
-  const head = setText(k.head, said(k.v, "headline"), {
-    fill: k.c.head ?? c.ink,
-    keep: true,
-    lead: 1.02,
-    maxH: H * 0.42,
-    size: u * 11,
-    w: W - m * 2,
-    x: m,
-    y: m + u * 14,
+  const top = m + u * 14;
+  const foot = H - m - u * 11;
+  const words = placed(k, top, foot - top, (y) => {
+    const head = setText(k.head, said(k.v, "headline"), {
+      fill: k.c.head ?? c.ink,
+      keep: true,
+      lead: 1.02,
+      maxH: H * 0.42,
+      size: u * 11,
+      w: W - m * 2,
+      x: m,
+      y,
+    });
+    // Each line its own height, as many as fit above the button.
+    let rowY = y + head.h + u * 6;
+    const rows: string[] = [];
+    for (const item of lines(said(k.v, "body")).slice(0, MAX_ROLES)) {
+      const t = setText(k.body, item, {
+        fill: k.c.text ?? c.ink,
+        maxH: foot - rowY,
+        maxLines: 2,
+        size: u * 3.8,
+        w: W - m * 2 - u * 5,
+        x: m + u * 5,
+        y: rowY,
+      });
+      if (!t.h) {
+        break;
+      }
+      rows.push(rect(m, rowY + u * 1.6, u * 1.6, u * 1.6, c.accent) + t.svg);
+      rowY += t.h + u * 3;
+    }
+    return { h: rowY - y, svg: head.svg + rows.join("") };
   });
-  const y0 = m + u * 20 + head.h;
-  // As many as fit above the button: a long title pushes the list down.
-  const fits = Math.floor((H - m - u * 11 - y0) / (u * 7));
-  const items = lines(said(k.v, "body")).slice(
-    0,
-    Math.max(0, Math.min(4, fits))
-  );
-  const rows = items
-    .map(
-      (item, i) =>
-        rect(m, y0 + i * u * 7 + u * 1.6, u * 1.6, u * 1.6, c.accent) +
-        setText(k.body, item, {
-          fill: k.c.text ?? c.ink,
-          maxLines: 1,
-          size: u * 3.8,
-          w: W - m * 2 - u * 5,
-          x: m + u * 5,
-          y: y0 + i * u * 7,
-        }).svg
-    )
-    .join("");
   const cta = pill(k, said(k.v, "cta"), m, H - m - u * 8.2, c.ink, c.ground);
-  return tag.svg + head.svg + rows + cta.svg;
+  return tag.svg + words.svg + cta.svg + footer(k, c.muted, "right");
 };
 
 export const magazine = (k: LayoutKit) => {
   const { m, u, W, H } = k;
-  const pic = photo(k.image, { h: H, w: W, x: 0, y: 0 }, k.c.accent);
+  const pic = photoArea(k, { h: H, w: W, x: 0, y: 0 }, k.c.accent);
   const shade = photoShade(k, 0.5);
   // The masthead spans the cover whatever the name's length: sized to it.
   const title = said(k.v, "kicker").toUpperCase();
   const across = k.head ? k.head.getAdvanceWidth(title, 100) / 100 : 1;
-  const mast = setText(k.display, title, {
+  const mast = setText(k.kick, title, {
     align: "center",
     fill: k.c.kicker ?? "#ffffff",
     lead: 0.9,
@@ -215,36 +251,50 @@ export const magazine = (k: LayoutKit) => {
     x: m,
     y: m * 0.7,
   });
-  // Clear of the masthead, however tall it came out.
-  const lineY = Math.max(H - m - u * 26, m * 0.7 + mast.h + u * 4);
-  const head = setText(k.head, said(k.v, "headline"), {
-    fill: k.c.head ?? "#ffffff",
-    keep: true,
-    lead: 1,
-    // Clear of the foot, with room for the line under it.
-    maxH: Math.min(H * 0.34, H - m - lineY - u * 8),
-    size: u * 8,
-    w: W * 0.7,
-    x: m,
-    y: lineY,
+  // The cover lines at the foot, clear of the masthead, or where Text
+  // position puts them.
+  const top = m * 0.7 + mast.h + u * 4;
+  const coverLines = placedAt(k, "bottom", top, H - m - top, (lineY) => {
+    const head = setText(k.head, said(k.v, "headline"), {
+      fill: k.c.head ?? "#ffffff",
+      keep: true,
+      lead: 1,
+      maxH: Math.min(H * 0.34, H - m - top - u * 8),
+      size: u * 8,
+      w: W * 0.7,
+      x: m,
+      y: lineY,
+    });
+    const subY = lineY + head.h + u * 3;
+    const sub = setText(k.body, said(k.v, "body"), {
+      fill: k.c.text ?? "#ffffffcc",
+      maxLines: 3,
+      size: u * 3.2,
+      w: W * 0.7,
+      x: m,
+      y: subY,
+    });
+    return {
+      h: (sub.h ? subY + sub.h : lineY + head.h) - lineY,
+      svg: head.svg + sub.svg,
+    };
   });
-  const sub = setText(k.body, said(k.v, "body"), {
-    fill: k.c.text ?? "#ffffffcc",
-    maxLines: 2,
-    size: u * 3.2,
-    w: W * 0.7,
-    x: m,
-    y: lineY + head.h + u * 3,
-  });
-  return pic + shade + mast.svg + head.svg + sub.svg;
+  return pic + shade + mast.svg + coverLines.svg;
 };
 
 export const ticket = (k: LayoutKit) => {
   const { c, m, u, W, H } = k;
   const x = m;
-  const y = H * 0.24;
-  const w = W - m * 2;
   const h = H * 0.52;
+  // In the middle, or at the top or foot when Text position says so.
+  const spot = String(k.v.textPos || "middle");
+  let y = H * 0.24;
+  if (spot === "top") {
+    y = m;
+  } else if (spot === "bottom") {
+    y = H - m - u * 6 - h;
+  }
+  const w = W - m * 2;
   const stub = w * 0.3;
   const notch = u * 4;
   const body =
@@ -254,7 +304,7 @@ export const ticket = (k: LayoutKit) => {
     raw(
       `<path d="M${x + stub} ${y + notch * 1.4}V${y + h - notch * 1.4}" stroke="${c.ground}" stroke-width="${u * 0.5}" stroke-dasharray="${u * 1.6} ${u * 1.4}"/>`
     );
-  const date = setText(k.display, said(k.v, "kicker"), {
+  const date = setText(k.kick, said(k.v, "kicker"), {
     align: "center",
     fill: k.c.kicker ?? c.ground,
     lead: 1,

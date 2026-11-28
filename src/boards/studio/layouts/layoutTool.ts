@@ -35,7 +35,7 @@ import {
 } from "./layoutControls";
 import { colorParams, type Roles, rect, rolesOf, setText } from "./layoutKit";
 import { keepLayoutWords } from "./layoutWords";
-import { photoBehind } from "./photoBehind";
+import { photoPlaceParam, withLoosePhotos } from "./photoBehind";
 import { withPictureStyle } from "./pictureStyle";
 import { studioBackground } from "./studioBackground";
 import { faceOf, quietly, raw } from "./tape";
@@ -64,6 +64,8 @@ export interface LayoutKit {
   /** Headlines in capitals (the brand's type scale, or the setting). */
   headUpper: boolean;
   image: RenderContext["image"];
+  /** The small line set in the headline face: a date, a number, a masthead. */
+  kick: Font | null;
   /** The margin. */
   m: number;
   /** The whole brand palette, for sheets that show it. */
@@ -99,6 +101,8 @@ export interface Layout {
   /** The brand's words for its lines, where they suit this layout. */
   brand?: (b: BrandCopy) => Words;
   draw: (k: LayoutKit) => string;
+  /** Its photo fills the whole post, so the photo size has nothing to change. */
+  fullBleed?: boolean;
   id: string;
   label: string;
   /** The picture it starts with: the brand's logo or its photograph. */
@@ -242,6 +246,7 @@ export const kitOf = (
     head: faces.head,
     headUpper,
     image: ctx.image,
+    kick: faces.kick,
     // The margin, as the Style section's padding says.
     m: (u * 7 * numOr(v.padding, 100)) / 100,
     palette: ctx.palette,
@@ -466,8 +471,8 @@ export const layoutsTool = (spec: {
   /** Settings for some of the layouts only (each with its own `when`). */
   extraParams?: StudioParam[];
   /**
-   * A photo picked for a layout with no place for one fills the ground,
-   * under a wash of the ground's color, rather than going unseen.
+   * Photos picked for a layout with no place for one get a panel beside the
+   * words, or fill the ground behind them (photoBehind.ts).
    */
   photoBehind?: boolean;
   id: string;
@@ -507,12 +512,18 @@ export const layoutsTool = (spec: {
         options: spec.layouts.map((l) => ({ label: l.label, value: l.id })),
         type: "select",
       },
-      ...copyParams(find, spec.pictureLabel),
+      ...copyParams(find, spec.pictureLabel).map((p) =>
+        p.key === "photoSize"
+          ? { ...p, when: (v: StudioValues) => !find(v)?.fullBleed }
+          : p
+      ),
+      ...(spec.photoBehind ? [photoPlaceParam(find)] : []),
       ...(spec.extraParams ?? []),
     ],
     render: (v, ctx) => {
       const layout = find(v);
       const k = kitOf(v, ctx, layout, spec.brandOnly);
+      const draw = (kit: LayoutKit) => layout?.draw(kit) ?? "";
       // Decorations go to a frame as one piece of SVG, not as many shapes.
       const behind = raw(
         quietly(() =>
@@ -540,9 +551,23 @@ export const layoutsTool = (spec: {
                 "cardBg",
                 "cardBgOpacity"
               )) +
-          (spec.photoBehind ? photoBehind(k, layout) : "") +
           behind +
-          withPictureStyle(pictureStyleOf(k), () => layout?.draw(k) ?? "") +
+          withPictureStyle(pictureStyleOf(k), () =>
+            spec.photoBehind
+              ? withLoosePhotos(
+                  k,
+                  layout,
+                  (w, h) =>
+                    kitOf(
+                      v,
+                      { ...ctx, height: h, width: w },
+                      layout,
+                      spec.brandOnly
+                    ),
+                  draw
+                )
+              : draw(k)
+          ) +
           logoMark(k, ctx.logo ?? null)
       );
     },

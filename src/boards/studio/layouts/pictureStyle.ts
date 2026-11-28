@@ -33,6 +33,13 @@ export const withPictureStyle = <T>(
   }
 };
 
+/**
+ * The Style section's corners, when they are set, for a photo drawn now:
+ * a round photo takes them too, so 50% keeps it round and less squares it.
+ */
+export const pickedCorners = (fit: "contain" | "cover"): number | null =>
+  fit === "cover" ? (pictureStyle?.corners ?? null) : null;
+
 const edgeOf = (
   box: { h: number; w: number; x: number; y: number },
   shape: "circle" | "rect",
