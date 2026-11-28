@@ -231,12 +231,13 @@ describe("ready tools", () => {
     const ids = ready.map((tool) => tool.id);
     expect(ids).toContain("remove-background");
     expect(ids).toContain("vectorize");
+    expect(ids).toContain("upscale");
   });
 
   it("asks for no prompt where the model reads none", () => {
     // Their models' input is "image". Demanding words means inventing some to
     // send to a model that ignores them.
-    for (const id of ["remove-background", "vectorize"]) {
+    for (const id of ["remove-background", "upscale", "vectorize"]) {
       expect(toolById(id)?.needsPrompt).toBe(false);
     }
   });
@@ -244,7 +245,7 @@ describe("ready tools", () => {
   it("pins a model for those two rather than asking", () => {
     // Which background remover to use is a question about our plumbing, not
     // about the picture — so it has an answer rather than a control.
-    for (const id of ["remove-background", "vectorize"]) {
+    for (const id of ["remove-background", "upscale", "vectorize"]) {
       const setting = toolById(id)?.settings.find((s) => s.kind === "model");
       expect(setting && "default" in setting ? setting.default : null).not.toBe(
         "auto"

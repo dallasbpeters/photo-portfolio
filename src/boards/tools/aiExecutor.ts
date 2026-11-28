@@ -45,6 +45,7 @@ const IMPLEMENTED = new Set([
   "remove-background",
   "replace-area",
   "restyle",
+  "upscale",
   "vectorize",
 ]);
 
@@ -64,6 +65,7 @@ const USES_SOURCE_IMAGE = new Set([
   "remove-background",
   "replace-area",
   "restyle",
+  "upscale",
   "vectorize",
 ]);
 

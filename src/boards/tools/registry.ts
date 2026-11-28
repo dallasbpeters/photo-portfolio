@@ -255,6 +255,41 @@ export const TOOLS: readonly Tool[] = [
     status: "ready",
   },
   {
+    /*
+     * A picture made bigger, for print or a large frame. ESRGAN by default
+     * because it keeps the picture as it is; Clarity, in the same picker,
+     * invents detail, which is a choice to make on purpose.
+     */
+    appliesTo: IMAGE_KINDS,
+    description:
+      "Make the image bigger and sharper, for print or a large frame.",
+    executor: "ai",
+    group: "ai",
+    id: "upscale",
+    keywords: [
+      "upscale",
+      "upscaler",
+      "enlarge",
+      "resolution",
+      "sharpen",
+      "bigger",
+      "esrgan",
+      "super resolution",
+    ],
+    label: "Upscale",
+    needsMask: false,
+    needsPrompt: false,
+    settings: [
+      {
+        default: "fal-ai/esrgan",
+        key: "model",
+        kind: "model",
+        label: "Model",
+      },
+    ],
+    status: "ready",
+  },
+  {
     appliesTo: IMAGE_KINDS,
     description: "Read the image back as words, for a prompt or for alt text.",
     executor: "ai",
