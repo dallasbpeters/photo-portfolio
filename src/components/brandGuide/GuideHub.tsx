@@ -2,11 +2,16 @@ import type { ReactNode } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 import type { BrandKitDoc } from "../../../config/brandKit.js";
-import { type GuideSlotId, slotLabel } from "../../../config/guideSlots.js";
+import {
+  type GuideSlot,
+  type GuideSlotId,
+  slotLabel,
+} from "../../../config/guideSlots.js";
 import { pageDesignOf } from "../../../config/pageDesign.js";
 import { PageDesignView } from "../../boards/pages/PageDesignView";
 import { imageOf } from "../../boards/tools/itemContext";
 import { boardsApi } from "../../services/portfolioService";
+import type { BoardItem } from "../../types";
 import { FramePicture } from "./GuideSocialPosts";
 import "./GuideHub.css";
 
@@ -40,7 +45,7 @@ export function HubBlock({
   );
 }
 
-function SlotPicture({ boardId, itemId }: { boardId: string; itemId: string }) {
+function useSlotItem(boardId: string, itemId: string) {
   // The same key as the social posts, so a board shown twice loads once.
   const { data: board, error } = useSWR(
     ["guide-social-board", boardId],
@@ -48,11 +53,28 @@ function SlotPicture({ boardId, itemId }: { boardId: string; itemId: string }) {
     { refreshInterval: 5000 }
   );
   const items = board?.items ?? [];
-  const item = items.find((i) => i.id === itemId);
+  return {
+    item: items.find((i) => i.id === itemId),
+    items,
+    loading: !(error || board),
+  };
+}
+
+function SlotPicture({
+  boardId,
+  item,
+  items,
+  loading,
+}: {
+  boardId: string;
+  item: BoardItem | undefined;
+  items: BoardItem[];
+  loading: boolean;
+}) {
   if (!item) {
     return (
       <p className="hub-slot__status" role="status">
-        {error || board ? "The picture is no longer on its board." : "Loading…"}
+        {loading ? "Loading…" : "The picture is no longer on its board."}
       </p>
     );
   }
@@ -78,6 +100,35 @@ function SlotPicture({ boardId, itemId }: { boardId: string; itemId: string }) {
   );
 }
 
+function FilledSlot({
+  caption,
+  ratio,
+  slot,
+}: {
+  caption?: string;
+  ratio: string;
+  slot: GuideSlot;
+}) {
+  const { item, items, loading } = useSlotItem(slot.boardId, slot.itemId);
+  // A typed caption wins; else the frame's own name, as it reads on the board.
+  const words = slot.caption ?? caption ?? item?.body?.trim();
+  return (
+    <figure className="hub-slot">
+      <div className="hub-slot__picture" style={{ aspectRatio: ratio }}>
+        <SlotPicture
+          boardId={slot.boardId}
+          item={item}
+          items={items}
+          loading={loading}
+        />
+      </div>
+      {words ? (
+        <figcaption className="hub-slot__caption">{words}</figcaption>
+      ) : null}
+    </figure>
+  );
+}
+
 /**
  * A place for a picture from a canvas. Filled, it shows the item live from
  * its board; empty, it says how to fill it, and is left out of print.
@@ -95,23 +146,18 @@ export function GuideSlotView({
   slot: GuideSlotId;
 }) {
   const filled = doc.guideSlots.find((s) => s.slot === slot);
-  const words = filled?.caption ?? caption;
+  if (filled) {
+    return <FilledSlot caption={caption} ratio={ratio} slot={filled} />;
+  }
   return (
-    <figure className={filled ? "hub-slot" : "hub-slot hub-slot--empty"}>
+    <figure className="hub-slot hub-slot--empty">
       <div className="hub-slot__picture" style={{ aspectRatio: ratio }}>
-        {filled ? (
-          <SlotPicture boardId={filled.boardId} itemId={filled.itemId} />
-        ) : (
-          <p className="hub-slot__hint">
-            <strong>{slotLabel(slot)}</strong>
-            On a board, select a frame or a picture and choose Guide slot, then{" "}
-            {slotLabel(slot)}.
-          </p>
-        )}
+        <p className="hub-slot__hint">
+          <strong>{slotLabel(slot)}</strong>
+          On a board, select a frame or a picture and choose Guide slot, then{" "}
+          {slotLabel(slot)}.
+        </p>
       </div>
-      {filled && words ? (
-        <figcaption className="hub-slot__caption">{words}</figcaption>
-      ) : null}
     </figure>
   );
 }

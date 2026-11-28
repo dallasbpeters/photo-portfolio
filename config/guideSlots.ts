@@ -3,10 +3,10 @@
  *
  * Each section of the guide has its own slots: a cover under the brand's
  * name, a photo beside the story, the logo or the type or the colours at
- * work, four examples of the photography, and the brand in use. On a board,
- * a frame or a picture is put into a slot from its toolbar (FrameGuideSlot),
- * and the guide shows it live from that board, so changing the frame changes
- * the guide. One item per slot: putting a second one in replaces the first.
+ * work, four examples of the photography, the stationery, and the brand in
+ * use. On a board, a frame or a picture is put into a slot from its toolbar
+ * (FrameGuideSlot), and the guide shows it live from that board, so changing
+ * the frame changes the guide. One item per slot: putting a second one in replaces the first.
  */
 
 export const GUIDE_SLOTS = [
@@ -19,6 +19,10 @@ export const GUIDE_SLOTS = [
   { id: "imagery-2", label: "Photo 2", section: "Imagery" },
   { id: "imagery-3", label: "Photo 3", section: "Imagery" },
   { id: "imagery-4", label: "Photo 4", section: "Imagery" },
+  { id: "card-front", label: "Business card, front", section: "Stationery" },
+  { id: "card-back", label: "Business card, back", section: "Stationery" },
+  { id: "letterhead", label: "Letterhead", section: "Stationery" },
+  { id: "envelope", label: "Envelope", section: "Stationery" },
   { id: "in-use-1", label: "In use, large", section: "In use" },
   { id: "in-use-2", label: "In use 2", section: "In use" },
   { id: "in-use-3", label: "In use 3", section: "In use" },

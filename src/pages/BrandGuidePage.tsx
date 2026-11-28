@@ -3,15 +3,8 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Toaster, toast } from "sonner";
 import useSWR from "swr";
-import { hasGuidelines } from "../../config/brandGuidelines.js";
 import { parseFontRef } from "../../config/fontRef.js";
-import { GuideBrandAnalysis } from "../components/brandGuide/GuideBrandAnalysis";
-import {
-  ColorHub,
-  DownloadsHub,
-  ImageryHub,
-  InUseHub,
-} from "../components/brandGuide/GuideColorImagery";
+import { ColorHub } from "../components/brandGuide/GuideColor";
 import {
   StorySection,
   ValuesSection,
@@ -19,6 +12,12 @@ import {
 } from "../components/brandGuide/GuideFoundations";
 import { GuideGuidelines } from "../components/brandGuide/GuideGuidelines";
 import { GuideSlotView } from "../components/brandGuide/GuideHub";
+import {
+  DownloadsHub,
+  ImageryHub,
+  InUseHub,
+  StationeryHub,
+} from "../components/brandGuide/GuideImagery";
 import { LogoHub, TypeHub } from "../components/brandGuide/GuideLogoType";
 import { ReferenceSection } from "../components/brandGuide/GuideSections";
 import { ShaderSection } from "../components/brandGuide/GuideShaders";
@@ -68,6 +67,7 @@ const guideParts = (hasShaders: boolean): GuidePart[] => [
       { id: "color", label: "Color" },
       { id: "imagery", label: "Imagery" },
       ...(hasShaders ? [{ id: "shaders", label: "Shaders" }] : []),
+      { id: "stationery", label: "Stationery" },
       { id: "in-use", label: "In use" },
     ],
   },
@@ -75,7 +75,6 @@ const guideParts = (hasShaders: boolean): GuidePart[] => [
     id: "part-resources",
     label: "Resources",
     sections: [
-      { id: "guidelines-written", label: "Guideline slides" },
       { id: "guidelines", label: "Guideline pages" },
       { id: "social-posts", label: "Social posts" },
       { id: "downloads", label: "Downloads" },
@@ -254,28 +253,10 @@ export function BrandGuidePage() {
             <ShaderSection shaders={doc.shaders} />
           </section>
         ) : null}
+        <StationeryHub doc={doc} />
         <InUseHub doc={doc} />
 
         <GuidePartHead count={parts.length} index={2} part={parts[2]} />
-
-        <section className="guide-sec" id="guidelines-written">
-          <GuideSectionHead
-            intro="The guidelines as slides, ready to present."
-            title="Guideline slides"
-          />
-          {hasGuidelines(doc.guidelines) ? (
-            <GuideBrandAnalysis
-              accent={doc.palette[0]?.value ?? "var(--guide-ink)"}
-              brand={kit.name}
-              guidelines={doc.guidelines}
-              photos={doc.onBrand}
-            />
-          ) : (
-            <p className="guide-empty">
-              No written guidelines yet. Choose Write guidelines to make them.
-            </p>
-          )}
-        </section>
 
         <section className="guide-sec" id="guidelines">
           <GuideSectionHead

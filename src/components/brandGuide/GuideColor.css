@@ -1,0 +1,319 @@
+/* The Color section of the brand guide (GuideColor.tsx). */
+
+/* Color */
+
+.hub-strip {
+  display: flex;
+  min-height: 13rem;
+  overflow: hidden;
+  border: 1px solid var(--guide-rule);
+  border-radius: 0.75rem;
+}
+
+.hub-swatch {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.125rem;
+  justify-content: flex-end;
+  min-width: 0;
+  padding: 0.75rem;
+  font: inherit;
+  text-align: start;
+  cursor: copy;
+  border: 0;
+  transition: flex-grow 200ms ease-out;
+}
+
+.hub-swatch:hover {
+  flex-grow: 1.6;
+}
+
+.hub-swatch__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.hub-swatch__hex,
+.hub-swatch__role {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+.hub-pair {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--guide-ink);
+  text-align: start;
+  cursor: pointer;
+  background: color-mix(in oklch, var(--guide-ink) 5%, var(--guide-bg));
+  border: 0;
+  border-radius: 0.5rem;
+}
+
+.hub-pair__aa {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  font-family: var(--doc-head-font);
+  font-size: 1rem;
+  border-radius: 0.375rem;
+}
+
+.hub-pair__names {
+  flex: 1;
+  min-width: 0;
+}
+
+.hub-pair[aria-pressed="true"] {
+  color: var(--guide-bg);
+  background: var(--guide-ink);
+}
+
+.hub-pair:focus-visible {
+  outline: 2px solid var(--guide-accent-ink);
+  outline-offset: 2px;
+}
+
+.hub-pair__note {
+  display: block;
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+.hub-pair__ratio {
+  font-variant-numeric: tabular-nums;
+}
+
+.hub-files {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 1.5rem;
+}
+
+.hub-file__preview {
+  height: 9.5rem;
+  padding: 1rem;
+  margin: 0 0 0.75rem;
+  overflow: hidden;
+  font-family: ui-monospace, monospace;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: color-mix(in oklch, var(--guide-bg) 80%, var(--guide-ink));
+  background: var(--guide-ink);
+  border-radius: 0.75rem;
+}
+
+.hub-file__preview--swatches {
+  display: flex;
+  padding: 0;
+}
+
+.hub-file__preview--swatches span {
+  flex: 1;
+}
+
+.hub-file__name {
+  font-weight: 500;
+}
+
+.hub-file__about {
+  margin-block: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--guide-muted);
+}
+
+/* Ramps: each brand colour from 100 to 900 */
+
+.hub-ramps {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.hub-ramp__name {
+  margin-block-end: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.hub-ramp__steps {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  height: 11rem;
+  overflow: hidden;
+  border-radius: 0.75rem;
+}
+
+.hub-ramp__step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  justify-content: flex-end;
+  min-width: 0;
+  padding: 0.625rem;
+  font: inherit;
+  text-align: start;
+  cursor: copy;
+  border: 0;
+}
+
+.hub-ramp__num {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.hub-ramp__own {
+  font-weight: 400;
+}
+
+.hub-ramp__hex {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+.hub-ramp__step:focus-visible {
+  outline: 2px solid var(--guide-accent-ink);
+  outline-offset: -4px;
+}
+
+/* System: the palette by hue and lightness */
+
+.hub-system {
+  padding: 1.5rem;
+  margin: 0;
+  background: var(--guide-ink);
+  border-radius: 0.75rem;
+}
+
+.hub-system__field {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hub-system__axis {
+  stroke: color-mix(in oklch, var(--guide-bg) 25%, transparent);
+  stroke-width: 1;
+}
+
+.hub-system__dot {
+  stroke: color-mix(in oklch, var(--guide-bg) 30%, transparent);
+  stroke-width: 1;
+}
+
+.hub-system__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin-block-start: 1rem;
+  font-size: 0.75rem;
+  color: color-mix(in oklch, var(--guide-bg) 70%, var(--guide-ink));
+}
+
+/* Contrast: one pair shown large, the others to pick from */
+
+.hub-contrast {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 64rem) {
+  .hub-contrast {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+.hub-contrast__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 26rem;
+  padding: 2rem;
+  border: 1px solid var(--guide-rule);
+  border-radius: 0.75rem;
+  transition:
+    background-color 200ms ease-out,
+    color 200ms ease-out;
+}
+
+.hub-contrast__statement {
+  font-family: var(--doc-head-font);
+  font-size: 2.75rem;
+  line-height: 1.05;
+}
+
+.hub-contrast__body {
+  max-width: 26rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.hub-contrast__ratio {
+  margin-block-start: auto;
+  font-family: var(--doc-head-font);
+  font-size: 4.5rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.hub-contrast__ratio span {
+  font-size: 1.5rem;
+}
+
+.hub-contrast__side {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.hub-contrast__pairs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  align-self: stretch;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.hub-verdicts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  align-self: stretch;
+  margin: 0;
+}
+
+.hub-verdict {
+  padding: 0.75rem;
+  background: color-mix(in oklch, var(--guide-ink) 5%, var(--guide-bg));
+  border-radius: 0.5rem;
+}
+
+.hub-verdict dt {
+  font-size: 0.75rem;
+  color: var(--guide-muted);
+}
+
+.hub-verdict dd {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+}

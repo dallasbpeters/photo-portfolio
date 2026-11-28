@@ -1,17 +1,15 @@
 import { Download } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { toast } from "sonner";
-import type {
-  BrandKitDoc,
-  LogoEntry,
-  TypefaceEntry,
-} from "../../../config/brandKit.js";
+import type { BrandKitDoc, LogoEntry } from "../../../config/brandKit.js";
 import { parseFontRef } from "../../../config/fontRef.js";
 import { styleCss } from "../../../config/typeScale.js";
 import { loadFontRef } from "../../theme/remoteFonts";
 import { facesFor, familyFor } from "../typeScale/faces";
 import { copyText, GuideSlotView, HubBlock } from "./GuideHub";
 import { GuideSectionHead } from "./GuideShell";
+import { CharacterSet, familyOf, TypeTester } from "./GuideTypeTools";
+import { colorName, groupPalette, inkOn } from "./guideModel";
 import { readableOn } from "./guideTheme";
 import { LogoConstruction } from "./LogoConstruction";
 import { useLogoTone } from "./logoTone";
@@ -68,6 +66,68 @@ function LogoCard({
   );
 }
 
+const ON_DARK = /dark|white|reverse|knock/i;
+const MIN_SIZES = [1, 2, 4] as const;
+const DEFAULT_MIN_PX = 24;
+
+/** The logo made for a ground: a reversed one on a dark ground, else the main one. */
+const logoFor = (logos: LogoEntry[], ground: string, main: LogoEntry) => {
+  const wantsLight = inkOn(ground) === "light";
+  const full = logos.filter((l) => !ICON_WORD.test(l.label));
+  return full.find((l) => ON_DARK.test(l.label) === wantsLight) ?? main;
+};
+
+/** The main logo on the grounds the kit gives it: paper, ink, and its colours. */
+function LogoGrounds({ doc, main }: { doc: BrandKitDoc; main: LogoEntry }) {
+  const groups = groupPalette(doc.palette);
+  const paper = groups.neutral.at(-1)?.value ?? "#ffffff";
+  const ink = groups.neutral[0]?.value ?? "#000000";
+  const grounds = [
+    ...new Set([paper, ink, ...groups.brand.slice(0, 2).map((p) => p.value)]),
+  ];
+  return (
+    <div className="hub-grounds">
+      {grounds.map((ground) => {
+        const logo = logoFor(doc.logos, ground, main);
+        const entry = doc.palette.find((p) => p.value === ground);
+        return (
+          <figure className="hub-ground" key={ground}>
+            <div className="hub-ground__field" style={{ background: ground }}>
+              <img alt={logo.label} height={120} src={logo.url} width={240} />
+            </div>
+            <figcaption className="hub-ground__name">
+              {entry ? colorName(entry) || ground : ground.toUpperCase()}
+            </figcaption>
+          </figure>
+        );
+      })}
+    </div>
+  );
+}
+
+/** The logo at its smallest allowed width, and at twice and four times that. */
+function LogoSizes({ logo }: { logo: LogoEntry }) {
+  const min = logo.minWidth || DEFAULT_MIN_PX;
+  return (
+    <div className="hub-sizes">
+      {MIN_SIZES.map((n) => (
+        <figure className="hub-size" key={n}>
+          <img
+            alt={logo.label}
+            height={(min * n) / 2}
+            src={logo.url}
+            style={{ width: `${min * n}px` }}
+            width={min * n}
+          />
+          <figcaption className="hub-size__px">
+            {min * n}px{n === 1 ? " · smallest" : ""}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  );
+}
+
 export function LogoHub({ doc }: { doc: BrandKitDoc }) {
   const colors = doc.palette.map((p) => p.value);
   const grounds = {
@@ -97,6 +157,16 @@ export function LogoHub({ doc }: { doc: BrandKitDoc }) {
             </div>
           </HubBlock>
           {primary ? (
+            <HubBlock label="On grounds">
+              <LogoGrounds doc={doc} main={primary} />
+            </HubBlock>
+          ) : null}
+          {primary ? (
+            <HubBlock label="Minimum size">
+              <LogoSizes logo={primary} />
+            </HubBlock>
+          ) : null}
+          {primary ? (
             <HubBlock label="Clear space">
               <LogoConstruction grounds={grounds} logo={primary} />
             </HubBlock>
@@ -117,72 +187,6 @@ const SOURCE = {
   google: "Google Fonts",
 } as const;
 
-const GLYPHS = [
-  ["Uppercase", "ABCDEFGHIJKLMNOPQRSTUVWXYZ"],
-  ["Lowercase", "abcdefghijklmnopqrstuvwxyz"],
-  ["Numerals", "0123456789"],
-  ["Punctuation", ".,:;!?‘’“”'\"()[]/-–—…&@#*"],
-] as const;
-
-const familyOf = (face: TypefaceEntry) =>
-  `"${parseFontRef(face.ref)?.family ?? face.name}", var(--font-sans)`;
-
-/** A line to type into, set in any of the kit's faces at any weight. */
-function TypeTester({
-  faces,
-  sample,
-}: {
-  faces: TypefaceEntry[];
-  sample: string;
-}) {
-  const [index, setIndex] = useState(0);
-  const face = faces[index] ?? faces[0];
-  const weights = face && face.weights.length > 0 ? face.weights : [400, 700];
-  const [weight, setWeight] = useState<number | null>(null);
-  const shown = weight && weights.includes(weight) ? weight : weights[0];
-  if (!face) {
-    return null;
-  }
-  return (
-    <div className="hub-tester">
-      <div className="hub-tester__bar">
-        {faces.map((f, i) => (
-          <button
-            aria-pressed={i === index}
-            className="hub-pill"
-            key={f.name + f.role}
-            onClick={() => setIndex(i)}
-            type="button"
-          >
-            {f.name}
-          </button>
-        ))}
-        <span className="hub-tester__gap" />
-        {weights.map((w) => (
-          <button
-            aria-pressed={w === shown}
-            className="hub-pill hub-pill--num"
-            key={w}
-            onClick={() => setWeight(w)}
-            type="button"
-          >
-            {w}
-          </button>
-        ))}
-      </div>
-      <p
-        className="hub-tester__line"
-        contentEditable
-        spellCheck={false}
-        style={{ fontFamily: familyOf(face), fontWeight: shown }}
-        suppressContentEditableWarning
-      >
-        {sample}
-      </p>
-    </div>
-  );
-}
-
 export function TypeHub({ doc }: { doc: BrandKitDoc }) {
   useEffect(() => {
     for (const face of doc.typefaces) {
@@ -197,8 +201,6 @@ export function TypeHub({ doc }: { doc: BrandKitDoc }) {
   // Large styles take the headline's first sentence, so a display size reads
   // on one line; body sizes take the whole headline.
   const short = sample.split(SENTENCE_END)[0] ?? sample;
-  const [glyphFace, setGlyphFace] = useState(0);
-  const charFace = doc.typefaces[glyphFace] ?? doc.typefaces[0];
   return (
     <section className="guide-sec" id="type">
       <GuideSectionHead
@@ -268,44 +270,9 @@ export function TypeHub({ doc }: { doc: BrandKitDoc }) {
               </table>
             </HubBlock>
           ) : null}
-          {charFace ? (
-            <HubBlock label="Characters">
-              <div className="hub-tester__bar hub-tester__bar--light">
-                {doc.typefaces.map((f, i) => (
-                  <button
-                    aria-pressed={i === glyphFace}
-                    className="hub-pill"
-                    key={f.name + f.role}
-                    onClick={() => setGlyphFace(i)}
-                    type="button"
-                  >
-                    {f.name}
-                  </button>
-                ))}
-              </div>
-              {GLYPHS.map(([name, row]) => (
-                <div className="hub-glyphs" key={name}>
-                  <p className="hub-glyphs__name">{name}</p>
-                  <div
-                    className="hub-glyphs__grid"
-                    style={{ fontFamily: familyOf(charFace) }}
-                  >
-                    {[...row].map((ch) => (
-                      <button
-                        className="hub-glyph"
-                        key={ch}
-                        onClick={() => copyText(ch)}
-                        title={`Copy ${ch}`}
-                        type="button"
-                      >
-                        {ch}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </HubBlock>
-          ) : null}
+          <HubBlock label="Characters">
+            <CharacterSet faces={doc.typefaces} />
+          </HubBlock>
         </>
       )}
       <HubBlock label="In use">
