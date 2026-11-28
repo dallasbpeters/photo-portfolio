@@ -73,17 +73,17 @@
   font: inherit;
   font-size: 0.8125rem;
   font-weight: 500;
-  color: var(--guide-ink);
+  color: contrast-color(var(--guide-ink));
   white-space: nowrap;
   cursor: pointer;
-  background: color-mix(in oklch, var(--guide-ink) 6%, var(--guide-bg));
+  background: color-mix(in oklch, var(--guide-ink) 100%, var(--guide-bg));
   border: 0;
-  border-radius: 999px;
+  border-radius: 4px;
   transition: background-color 150ms ease-out;
 }
 
 .guide-btn:hover:not(:disabled) {
-  background: color-mix(in oklch, var(--guide-ink) 12%, var(--guide-bg));
+  background: color-mix(in oklch, var(--guide-ink) 80%, var(--guide-bg));
 }
 
 .guide-btn--fill {

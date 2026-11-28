@@ -1,0 +1,105 @@
+---
+title: "viaskai logo reveal"
+description: "The animated viaskai wordmark: one SVG file that plays once when it scrolls into view."
+keywords: ["viaskai", "logo", "animation", "svg", "reveal"]
+---
+
+<div style={{ background: "#faf8f5", border: "1px solid rgb(127 127 127 / 0.2)", borderRadius: "8px", padding: "48px 32px", display: "grid", placeItems: "center" }}>
+  <object
+    aria-label="viaskai"
+    data="https://ftxhendy6jwk0sx5.public.blob.vercel-storage.com/brand-kits/logos/viaskai-reveal.svg"
+    style={{ display: "block", width: "100%", maxWidth: "520px" }}
+    type="image/svg+xml"
+  />
+</div>
+
+The reveal runs once, in about 4.7 seconds:
+
+1. A mint caret types "via", one letter at a time.
+2. "skai" is drawn on as an ink outline, then fills with sky and drifting clouds.
+3. "via" and "skai" slide apart, and the two brackets are drawn on, then filled.
+
+After the reveal, the clouds keep drifting inside "skai", at three speeds for depth.
+
+<a href="https://ftxhendy6jwk0sx5.public.blob.vercel-storage.com/brand-kits/logos/viaskai-reveal.svg" download="viaskai-reveal.svg">Download viaskai-reveal.svg</a> (93 KB, light grounds only)
+
+## Embed it
+
+The file holds a small script that waits until half of the logo is on screen. A browser runs that script only when the SVG is a document of its own, so how you place the file matters.
+
+| How you place it | Waits until in view | Plays |
+| --- | --- | --- |
+| `<object>` or `<iframe>` | Yes | When it scrolls into view |
+| Inline `<svg>` in the HTML | Yes | When it scrolls into view |
+| `<img>` or CSS `background-image` | No | Once, as soon as it loads |
+
+Use `<object>` unless you need an `<img>`:
+
+```html
+<object
+  aria-label="viaskai"
+  data="/brand/viaskai-reveal.svg"
+  type="image/svg+xml"
+  width="642"
+  height="190"
+></object>
+```
+
+<Note>
+  React's `dangerouslySetInnerHTML` does not run scripts. To place the logo inline from React, use the component below, which puts the file in an `<object>`.
+</Note>
+
+Readers who set "reduce motion" in their system see the finished logo with no motion.
+
+## Code
+
+<CodeGroup>
+
+```tsx ViaskaiReveal.tsx
+/**
+ * The animated viaskai wordmark. An <object>, not an <img>, so the
+ * file's own script runs and the reveal waits until it is in view.
+ */
+
+/** The artwork's own proportions. */
+const VIEWBOX = { height: 190, width: 642 } as const;
+
+interface ViaskaiRevealProps {
+  /** Height in CSS pixels; the width follows the artwork (642 : 190). */
+  height?: number;
+  /** Where the SVG is served from. */
+  src?: string;
+  /** The accessible name. */
+  title?: string;
+}
+
+export function ViaskaiReveal({
+  height = 64,
+  src = "/brand/viaskai-reveal.svg",
+  title = "viaskai",
+}: ViaskaiRevealProps) {
+  const width = Math.round((height * VIEWBOX.width) / VIEWBOX.height);
+  return (
+    <object aria-label={title} data={src} height={height} type="image/svg+xml" width={width}>
+      <img alt={title} height={height} src={src} width={width} />
+    </object>
+  );
+}
+```
+
+```tsx Usage
+import { ViaskaiReveal } from "./ViaskaiReveal";
+
+<ViaskaiReveal />
+<ViaskaiReveal height={96} title="viaskai home" />
+```
+
+</CodeGroup>
+
+| Prop | Type | Default | |
+| --- | --- | --- | --- |
+| `height` | `number` | `64` | Height in CSS pixels; the width follows the artwork (642 : 190). |
+| `src` | `string` | `"/brand/viaskai-reveal.svg"` | Where you serve the file from. |
+| `title` | `string` | `"viaskai"` | The accessible name. |
+
+The `<img>` inside the `<object>` shows only if the `<object>` cannot load. It plays the reveal on load, without the wait.

@@ -76,6 +76,7 @@
             "group": "Code components",
             "pages": [
               "components/pretext-logo",
+              "components/viaskai-logo",
               "components/pretext-process-sequence"
             ]
           }
