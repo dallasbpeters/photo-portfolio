@@ -18,7 +18,6 @@ import { SocialCopy } from "../../boards/studio/socialCopy";
 import type { BrandKit } from "../../services/brandKitService";
 import { boardsApi } from "../../services/portfolioService";
 import type { BoardItem } from "../../types";
-import { GuidePostCaption } from "./GuidePostCaption";
 import { headlineOf } from "./postCopy";
 import "./GuideSocialPosts.css";
 
@@ -67,7 +66,7 @@ function FramePicture({
   );
 }
 
-function SocialPost({ kit, post }: { kit: BrandKit; post: GuidePost }) {
+function SocialPost({ post }: { post: GuidePost }) {
   const { data: board, error } = useSWR(
     ["guide-social-board", post.boardId],
     () => boardsApi.get(post.boardId),
@@ -78,7 +77,6 @@ function SocialPost({ kit, post }: { kit: BrandKit; post: GuidePost }) {
   const page = pageDesignOf(frame?.config ?? null);
   const platform = GUIDE_PLATFORMS[post.platform];
   const headline = headlineOf(frame, items);
-  const [typed, setTyped] = useState(post.caption ?? "");
   return (
     <figure className="guide-social__post">
       <figcaption className="guide-subhead">
@@ -86,7 +84,7 @@ function SocialPost({ kit, post }: { kit: BrandKit; post: GuidePost }) {
         {frame?.body ? ` · ${frame.body}` : null}
       </figcaption>
       {frame ? (
-        <SocialCopy.Provider value={typed.trim() || headline}>
+        <SocialCopy.Provider value={post.caption || headline}>
           <SocialPreview
             mediaAspectRatio={frame.width / frame.height}
             platform={post.platform}
@@ -107,12 +105,6 @@ function SocialPost({ kit, post }: { kit: BrandKit; post: GuidePost }) {
           {error || board ? "Source frame unavailable." : "Loading frame…"}
         </p>
       )}
-      <GuidePostCaption
-        headline={headline}
-        kit={kit}
-        onWords={setTyped}
-        post={post}
-      />
     </figure>
   );
 }
@@ -122,7 +114,7 @@ export function GuideSocialPosts({ kit }: { kit: BrandKit }) {
     <SavedSocialBrand.Provider value={socialBrandFor(kit)}>
       <div className="guide-social">
         {kit.resolvedDoc.socialPosts.map((post) => (
-          <SocialPost key={postKey(post)} kit={kit} post={post} />
+          <SocialPost key={postKey(post)} post={post} />
         ))}
       </div>
     </SavedSocialBrand.Provider>
