@@ -19,6 +19,7 @@ import { ImageToolView, type StudioEditing } from "./ImageToolView";
 import { lastValues, rememberValues } from "./presets";
 import { StudioBrandPick } from "./StudioBrandPick";
 import { SHADER_TOOL_ID, ShaderTool } from "./shader/ShaderTool";
+import { SVG3D_TOOL_ID, Svg3dTool } from "./svg3d/Svg3dTool";
 import {
   DEFAULT_PALETTE,
   defaultsOf,
@@ -39,7 +40,7 @@ import "./Studio.css";
  * chosen; palettes can be saved back to the brand kit.
  */
 
-const GROUPS = ["Images", "Layouts", "Shaders", "Color", "Type"] as const;
+const GROUPS = ["Images", "Layouts", "Shaders", "3D", "Color", "Type"] as const;
 
 const DOCKS: { Icon: typeof PanelLeft; id: Dock; label: string }[] = [
   { Icon: PanelLeft, id: "left", label: "Dock on the left" },
@@ -172,6 +173,16 @@ export function StudioPanel({
           frame={frame}
           onAdd={onAdd}
           onAddLive={onAddShader}
+          selectedImage={selectedImage}
+        />
+      );
+    }
+    if (toolId === SVG3D_TOOL_ID) {
+      return (
+        <Svg3dTool
+          editing={editing}
+          frame={frame}
+          onAdd={onAdd}
           selectedImage={selectedImage}
         />
       );

@@ -1,0 +1,315 @@
+import { ImageIcon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+import type { StudioEditing } from "../ImageToolView";
+import type { StudioFrame } from "../StudioPanel";
+import type { StudioRecipe } from "../types";
+import { Svg3dControls } from "./Svg3dControls";
+import { SvgSource } from "./SvgSource";
+import { SVG3D_DEFAULTS, type Svg3dSettings, settingsFrom } from "./settings";
+import { Svg3dStage } from "./svgScene";
+import "./Svg3dTool.css";
+
+/**
+ * The 3D SVG Studio: an SVG pushed out into a solid and set in a lit room,
+ * in glass, chrome, gold or anything between. Turn it by dragging or let it
+ * spin, then add the picture at full size. The picture keeps its SVG and
+ * settings, so "Edit in Studio" opens it as it was.
+ */
+
+export const SVG3D_TOOL_ID = "svg-3d";
+
+/** A star, so the stage is never empty before an SVG is picked. */
+const STARTER =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 4l13.5 29.6 32.3 3.4-24.2 21.7 6.8 31.8L50 74.3 21.6 90.5l6.8-31.8L4.2 37l32.3-3.4z"/></svg>';
+
+const SIZES = [
+  { h: 2048, label: "Square", w: 2048 },
+  { h: 1440, label: "Wide", w: 2560 },
+  { h: 2000, label: "Portrait", w: 1600 },
+] as const;
+
+const TURN = Math.PI * 2;
+/** Radians turned per pixel dragged. */
+const DRAG_RATE = 0.01;
+const RAD_TO_DEG = 180 / Math.PI;
+
+const svgOf = (recipe: StudioRecipe | null | undefined): string | null => {
+  const svg = recipe?.values.svg;
+  return typeof svg === "string" && svg.includes("<svg") ? svg : null;
+};
+
+export function Svg3dTool({
+  editing,
+  frame,
+  onAdd,
+  selectedImage,
+}: {
+  editing?: StudioEditing;
+  frame?: StudioFrame;
+  onAdd: (file: File, recipe?: StudioRecipe) => Promise<void> | void;
+  selectedImage?: string | null;
+}) {
+  const mine = editing?.recipe?.tool === SVG3D_TOOL_ID ? editing.recipe : null;
+  const [svg, setSvg] = useState(() => svgOf(mine) ?? STARTER);
+  const [name, setName] = useState(mine ? "As it was made" : "Star");
+  const [settings, setSettings] = useState<Svg3dSettings>(() =>
+    mine ? settingsFrom(mine.values.settings) : SVG3D_DEFAULTS
+  );
+  const [sizeKey, setSizeKey] = useState<string>(
+    frame?.size ? "Frame" : "Square"
+  );
+  const [busy, setBusy] = useState(false);
+  // The picture behind, as a local URL for drawing; its lasting address, if
+  // it has one, goes on the settings so the recipe can find it again.
+  const [backdrop, setBackdrop] = useState<string | null>(
+    settings.bgImage || null
+  );
+  const [problem, setProblem] = useState<string | null>(null);
+
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const stageRef = useRef<Svg3dStage | null>(null);
+  const live = useRef(settings);
+  live.current = settings;
+
+  const sizes = frame?.size
+    ? [{ h: frame.size.h, label: "Frame", w: frame.size.w }, ...SIZES]
+    : [...SIZES];
+  const size = sizes.find((s) => s.label === sizeKey) ?? sizes[0] ?? SIZES[0];
+
+  // The stage lives as long as the tool: built once, drawn every frame.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) {
+      return;
+    }
+    let stage: Svg3dStage;
+    try {
+      stage = new Svg3dStage(canvas);
+    } catch {
+      setProblem("This browser can't draw 3D (WebGL is off).");
+      return;
+    }
+    stageRef.current = stage;
+    const fit = () =>
+      stage.resize(canvas.clientWidth || 1, canvas.clientHeight || 1);
+    const watch = new ResizeObserver(fit);
+    watch.observe(canvas);
+    fit();
+    let last = performance.now();
+    let frameId = 0;
+    const tick = (now: number) => {
+      const s = live.current;
+      if (s.autoRotate) {
+        stage.spinY += ((now - last) / 1000) * (s.spin / 10) * TURN;
+      }
+      last = now;
+      stage.apply(s);
+      stage.render();
+      frameId = requestAnimationFrame(tick);
+    };
+    frameId = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(frameId);
+      watch.disconnect();
+      stage.dispose();
+      stageRef.current = null;
+    };
+  }, []);
+
+  // A new SVG, depth or bevel builds the solid again.
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) {
+      return;
+    }
+    try {
+      stage.setShape(svg, settings.depth, settings.bevel);
+      setProblem(null);
+    } catch (e) {
+      setProblem(e instanceof Error ? e.message : "Couldn't build that SVG.");
+    }
+  }, [svg, settings.depth, settings.bevel]);
+
+  const showBackdrop = settings.background === "picture" ? backdrop : null;
+  useEffect(() => {
+    stageRef.current?.setBackdrop(showBackdrop);
+  }, [showBackdrop]);
+
+  const change = (patch: Partial<Svg3dSettings>) =>
+    setSettings((was) => ({ ...was, ...patch }));
+
+  // Dragging turns it by hand, on top of the Turn and Tilt settings.
+  const drag = useRef<{ x: number; y: number } | null>(null);
+  const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { x: e.clientX, y: e.clientY };
+    change({ autoRotate: false });
+  };
+  const onPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const stage = stageRef.current;
+    if (!(drag.current && stage)) {
+      return;
+    }
+    stage.spinY += (e.clientX - drag.current.x) * DRAG_RATE;
+    stage.tiltX += (e.clientY - drag.current.y) * DRAG_RATE;
+    drag.current = { x: e.clientX, y: e.clientY };
+  };
+  const onPointerUp = () => {
+    drag.current = null;
+  };
+
+  /** The settings with the dragged and spun turn folded in. */
+  const posed = (): Svg3dSettings => {
+    const stage = stageRef.current;
+    const wrap = (deg: number) => ((((deg + 180) % 360) + 360) % 360) - 180;
+    return {
+      ...settings,
+      autoRotate: false,
+      rotX: Math.max(
+        -90,
+        Math.min(90, settings.rotX + (stage?.tiltX ?? 0) * RAD_TO_DEG)
+      ),
+      rotY: wrap(settings.rotY + (stage?.spinY ?? 0) * RAD_TO_DEG),
+    };
+  };
+
+  const run = async (to: (file: File, made: StudioRecipe) => unknown) => {
+    const stage = stageRef.current;
+    if (!stage || problem) {
+      return;
+    }
+    setBusy(true);
+    try {
+      const pose = posed();
+      // Stop where it is: the picture is the pose on screen now.
+      stage.spinY = 0;
+      stage.tiltX = 0;
+      setSettings(pose);
+      live.current = pose;
+      stage.apply(pose);
+      const blob = await stage.snapshot(size.w, size.h);
+      const file = new File([blob], "svg-3d.png", { type: "image/png" });
+      await to(file, {
+        image: null,
+        size: { h: size.h, w: size.w },
+        tool: SVG3D_TOOL_ID,
+        values: { settings: JSON.stringify(pose), svg },
+      });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't draw the picture");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const replacing = Boolean(mine && editing);
+  let addLabel = frame ? "Add to frame" : "Add to the board";
+  if (replacing) {
+    addLabel = "Update the layer";
+  }
+  if (busy) {
+    addLabel = "Drawing…";
+  }
+
+  return (
+    <div className="svg3d">
+      <p className="studio__blurb">
+        Push an SVG out into a solid and light it in glass, chrome or gold. Drag
+        the preview to turn it.
+      </p>
+      <div
+        className="studio__preview svg3d__preview"
+        style={{ aspectRatio: `${size.w} / ${size.h}` }}
+      >
+        <canvas
+          aria-label="3D preview. Drag to turn."
+          className="svg3d__canvas"
+          onPointerCancel={onPointerUp}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          ref={canvasRef}
+        />
+        {problem ? <p className="svg3d__problem">{problem}</p> : null}
+      </div>
+
+      <div aria-label="Picture size" className="svg3d__sizes" role="radiogroup">
+        {sizes.map((s) => (
+          <label className="svg3d__size" key={s.label}>
+            <input
+              checked={s.label === size.label}
+              className="svg3d__size-input"
+              name="svg3d-size"
+              onChange={() => setSizeKey(s.label)}
+              type="radio"
+              value={s.label}
+            />
+            {s.label}
+            <span className="svg3d__size-px">
+              {s.w}×{s.h}
+            </span>
+          </label>
+        ))}
+      </div>
+
+      <SvgSource
+        current={name}
+        onLoad={(next, label) => {
+          setSvg(next);
+          setName(label);
+        }}
+        selectedImage={selectedImage}
+      />
+
+      <Svg3dControls
+        backdrop={backdrop}
+        onBackdrop={(local, lasting) => {
+          setBackdrop(local);
+          change({ bgImage: lasting ?? "" });
+        }}
+        onChange={change}
+        selectedImage={selectedImage}
+        settings={settings}
+      />
+
+      <div className="studio__actions">
+        <button
+          className="studio__button studio__button--primary"
+          disabled={busy || Boolean(problem)}
+          onClick={() =>
+            void run(replacing && editing ? editing.onReplace : onAdd)
+          }
+          type="button"
+        >
+          {addLabel}
+        </button>
+        {frame && !replacing ? (
+          <button
+            className="studio__button"
+            disabled={busy || Boolean(problem)}
+            onClick={() => void run(frame.onBackground)}
+            title="Fills the frame, behind every layer"
+            type="button"
+          >
+            <ImageIcon size={14} /> Set as background
+          </button>
+        ) : null}
+        <button
+          className="studio__button"
+          onClick={() => {
+            const stage = stageRef.current;
+            if (stage) {
+              stage.spinY = 0;
+              stage.tiltX = 0;
+            }
+            setSettings(SVG3D_DEFAULTS);
+          }}
+          type="button"
+        >
+          Reset
+        </button>
+      </div>
+    </div>
+  );
+}

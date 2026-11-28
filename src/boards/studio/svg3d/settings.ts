@@ -1,0 +1,205 @@
+/**
+ * The 3D SVG Studio's settings: how deep the shape is pushed, what it is
+ * made of, how it is lit and turned, and what is behind it. Plain data, so a
+ * picture made here keeps them on its recipe and opens again as it was.
+ */
+
+export type Svg3dBackground = "transparent" | "color" | "picture";
+
+export interface Svg3dSettings {
+  /** Ambient light, 0–4. */
+  ambient: number;
+  autoRotate: boolean;
+  background: Svg3dBackground;
+  /** The bevel on the front and back edges, as a part of the shape's size. */
+  bevel: number;
+  bgColor: string;
+  /**
+   * The picture behind, when it has an address that lasts (a board or
+   * collection picture). Glass bends it, which is most of what glass is.
+   */
+  bgImage: string;
+  clearcoat: number;
+  clearcoatRoughness: number;
+  color: string;
+  /** How deep the shape is pushed, as a part of its width or height. */
+  depth: number;
+  /** The key light, 0–10. */
+  directional: number;
+  /** Color split in glass, 0–10. */
+  dispersion: number;
+  /** How much the room reflects in the surface, 0–3. */
+  envIntensity: number;
+  ior: number;
+  iridescence: number;
+  metalness: number;
+  /** Degrees. */
+  rotX: number;
+  rotY: number;
+  rotZ: number;
+  roughness: number;
+  /** Turns per ten seconds, when it spins. */
+  spin: number;
+  thickness: number;
+  /** 0 is solid, 1 is clear glass. */
+  transmission: number;
+  /** 1 fills the picture; smaller sits further back. */
+  zoom: number;
+}
+
+export const SVG3D_DEFAULTS: Svg3dSettings = {
+  ambient: 0.6,
+  autoRotate: true,
+  background: "color",
+  bevel: 0.015,
+  bgColor: "#f2f1ec",
+  bgImage: "",
+  clearcoat: 0.5,
+  clearcoatRoughness: 0.05,
+  color: "#ffffff",
+  depth: 0.12,
+  directional: 3,
+  dispersion: 3,
+  envIntensity: 1.3,
+  ior: 1.8,
+  iridescence: 0.4,
+  metalness: 0,
+  rotX: -12,
+  rotY: 24,
+  rotZ: 0,
+  roughness: 0.05,
+  spin: 1,
+  thickness: 0.4,
+  transmission: 1,
+  zoom: 0.85,
+};
+
+/** Starting points: the material, the rest left as it is. */
+export const SVG3D_LOOKS: { name: string; settings: Partial<Svg3dSettings> }[] =
+  [
+    {
+      name: "Glass",
+      settings: {
+        clearcoat: 0.5,
+        color: "#ffffff",
+        dispersion: 3,
+        iridescence: 0.4,
+        metalness: 0,
+        roughness: 0.05,
+        transmission: 1,
+      },
+    },
+    {
+      name: "Chrome",
+      settings: {
+        clearcoat: 0,
+        color: "#e8e8ea",
+        dispersion: 0,
+        iridescence: 0,
+        metalness: 1,
+        roughness: 0.08,
+        transmission: 0,
+      },
+    },
+    {
+      name: "Gold",
+      settings: {
+        clearcoat: 0.2,
+        color: "#e2b65c",
+        dispersion: 0,
+        iridescence: 0,
+        metalness: 1,
+        roughness: 0.22,
+        transmission: 0,
+      },
+    },
+    {
+      name: "Clay",
+      settings: {
+        clearcoat: 0,
+        color: "#d9d4c7",
+        dispersion: 0,
+        iridescence: 0,
+        metalness: 0,
+        roughness: 0.85,
+        transmission: 0,
+      },
+    },
+    {
+      name: "Gloss",
+      settings: {
+        clearcoat: 1,
+        color: "#1e3dff",
+        dispersion: 0,
+        iridescence: 0,
+        metalness: 0,
+        roughness: 0.3,
+        transmission: 0,
+      },
+    },
+    {
+      name: "Oil slick",
+      settings: {
+        clearcoat: 0.6,
+        color: "#20232a",
+        dispersion: 0,
+        iridescence: 1,
+        metalness: 0.9,
+        roughness: 0.15,
+        transmission: 0,
+      },
+    },
+  ];
+
+const HEX = /^#[\da-f]{6}$/i;
+const HTTPS = /^https:\/\//;
+
+/**
+ * Settings read back off a recipe. Anything missing or the wrong type takes
+ * the default, so a picture made before a setting existed still opens.
+ */
+const parseRaw = (raw: unknown): Record<string, unknown> => {
+  let parsed: unknown = raw;
+  if (typeof raw === "string") {
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      parsed = null;
+    }
+  }
+  return parsed && typeof parsed === "object"
+    ? (parsed as Record<string, unknown>)
+    : {};
+};
+
+const settingValue = (
+  key: string,
+  fallback: unknown,
+  value: unknown
+): unknown => {
+  if (typeof fallback === "number" && typeof value === "number") {
+    return Number.isFinite(value) ? value : fallback;
+  }
+  if (typeof fallback === "boolean" && typeof value === "boolean") {
+    return value;
+  }
+  if (key === "background") {
+    return value === "transparent" || value === "picture" ? value : "color";
+  }
+  if (key === "bgImage") {
+    return typeof value === "string" && HTTPS.test(value) ? value : "";
+  }
+  if (typeof value === "string" && HEX.test(value)) {
+    return value;
+  }
+  return fallback;
+};
+
+export const settingsFrom = (raw: unknown): Svg3dSettings => {
+  const given = parseRaw(raw);
+  const out: Record<string, unknown> = { ...SVG3D_DEFAULTS };
+  for (const [key, fallback] of Object.entries(SVG3D_DEFAULTS)) {
+    out[key] = settingValue(key, fallback, given[key]);
+  }
+  return out as unknown as Svg3dSettings;
+};

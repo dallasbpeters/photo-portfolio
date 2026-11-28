@@ -62,7 +62,7 @@ export const IMAGE_TOOLS: ImageTool[] = [
 /** Neutral colors for when no brand is chosen. */
 export interface StudioToolInfo {
   blurb: string;
-  group: "Color" | "Images" | "Layouts" | "Shaders" | "Type";
+  group: "3D" | "Color" | "Images" | "Layouts" | "Shaders" | "Type";
   id: string;
   name: string;
 }
@@ -109,6 +109,13 @@ export const STUDIO_TOOLS: StudioToolInfo[] = [
     group: "Shaders",
     id: "shader",
     name: "Shader Builder",
+  },
+  {
+    blurb:
+      "An SVG pushed out into a solid and lit in glass, chrome or gold. Turn it by dragging or let it spin, then add the picture at full size.",
+    group: "3D",
+    id: "svg-3d",
+    name: "3D SVG Studio",
   },
 ];
 
