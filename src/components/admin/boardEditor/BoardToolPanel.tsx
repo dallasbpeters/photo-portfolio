@@ -18,12 +18,12 @@ import TextIcon from "@hugeicons-pro/core-stroke-standard/TextIcon";
 import VideoReplayIcon from "@hugeicons-pro/core-stroke-standard/VideoReplayIcon";
 import { motion } from "motion/react";
 import { useState } from "react";
-import { Tooltip } from "../../../../apps/pretext/src/kit/Tooltip.js";
 import type { NodeTypeId } from "../../../../config/nodeTypes.js";
 import { BrandDock } from "../../../boards/panels/BrandDock";
 import type { ShaderConfig } from "../../../boards/shaders/shaderConfig";
 import { openStudio } from "../../../boards/studio/studioEvents";
 import { Button } from "../../ui/button";
+import { Tooltip } from "../../ui/tooltip";
 import type { ExternalImage, InsertTab } from "../BoardInsertPanel";
 import "./boardEditorChrome.css";
 

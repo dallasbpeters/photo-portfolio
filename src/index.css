@@ -542,6 +542,8 @@
   /* The variable manager and its nested color picker open from editor dialogs. */
   --z-color-variables: calc(var(--z-menu) + 1);
   --z-color-picker: calc(var(--z-color-variables) + 2);
+  /* A tooltip names what is under the pointer, so nothing may cover it. */
+  --z-tooltip: calc(var(--z-color-picker) + 1);
 }
 
 /* Register --gradient-angle as a typed property so browsers can interpolate it */

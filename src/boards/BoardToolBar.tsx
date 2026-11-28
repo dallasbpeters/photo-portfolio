@@ -1,7 +1,9 @@
-import type { RefObject } from "react";
-import { useState } from "react";
+import type { ReactElement, RefObject } from "react";
+import { createContext, useContext, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Tooltip } from "@/components/ui/tooltip";
+
 import type { BoardItem } from "../types";
 import { FrameGuidePage } from "./brand/FrameGuidePage";
 import { FrameGuideSlot } from "./brand/FrameGuideSlot";
@@ -59,6 +61,19 @@ import { ImageLinkButton } from "./ImageLinkButton";
  */
 const BAR_LIMIT = 3;
 
+/** Which side of the bar its tooltips open on: away from the item. */
+const TipSide = createContext<"bottom" | "top">("bottom");
+
+/** A bar button's tooltip: the kit's, shown at once, away from the item. */
+function BarTip({ children, tip }: { children: ReactElement; tip: string }) {
+  const side = useContext(TipSide);
+  return (
+    <Tooltip content={tip} delay={0} side={side}>
+      {children}
+    </Tooltip>
+  );
+}
+
 interface BoardToolBarProps {
   /** The item's element, measured to decide whether the bar fits above it. */
   anchor: RefObject<HTMLElement | null>;
@@ -111,15 +126,11 @@ function EditorButton({
   // tooltip and "your editor" does not read on a button.
   const label = editor === FALLBACK_EDITOR ? "Editor" : editor;
   return (
-    <Button
-      aria-description={`Open in ${editor} and save there to bring it back`}
-      data-tip={`Open in ${editor} and save there to bring it back`}
-      onClick={() => onOpen(itemId)}
-      size="xs"
-      variant="ghost"
-    >
-      {label}
-    </Button>
+    <BarTip tip={`Open in ${editor} and save there to bring it back`}>
+      <Button onClick={() => onOpen(itemId)} size="xs" variant="ghost">
+        {label}
+      </Button>
+    </BarTip>
   );
 }
 
@@ -144,16 +155,16 @@ function SvgColorsTool({
   }
   return (
     <>
-      <Button
-        aria-description="Change the colors this SVG is drawn in"
-        aria-expanded={open}
-        data-tip="Change the colors this SVG is drawn in"
-        onClick={() => setOpen((was) => !was)}
-        size="xs"
-        variant="ghost"
-      >
-        Colors
-      </Button>
+      <BarTip tip="Change the colors this SVG is drawn in">
+        <Button
+          aria-expanded={open}
+          onClick={() => setOpen((was) => !was)}
+          size="xs"
+          variant="ghost"
+        >
+          Colors
+        </Button>
+      </BarTip>
       {open ? (
         <div
           className={`board-toolbar__panel ${
@@ -197,19 +208,19 @@ function EditSvgButton({
     return null;
   }
   return (
-    <Button
-      aria-description="Edit this SVG here: points, curves, paint, clip, mask, combine"
-      data-tip="Edit this SVG here: points, curves, paint, clip, mask, combine"
-      onClick={() => {
-        if (anchor.current) {
-          openSvgEditor({ anchor: anchor.current, itemId: item.id, url });
-        }
-      }}
-      size="xs"
-      variant="ghost"
-    >
-      Edit SVG
-    </Button>
+    <BarTip tip="Edit this SVG here: points, curves, paint, clip, mask, combine">
+      <Button
+        onClick={() => {
+          if (anchor.current) {
+            openSvgEditor({ anchor: anchor.current, itemId: item.id, url });
+          }
+        }}
+        size="xs"
+        variant="ghost"
+      >
+        Edit SVG
+      </Button>
+    </BarTip>
   );
 }
 
@@ -219,15 +230,11 @@ function MockupButton({ item }: { item: BoardItem }) {
     return null;
   }
   return (
-    <Button
-      aria-description="Mock up as a real printed card, on a desk in soft studio light"
-      data-tip="Mock up as a real printed card, on a desk in soft studio light"
-      onClick={() => requestMockup(item.id)}
-      size="xs"
-      variant="ghost"
-    >
-      Mockup
-    </Button>
+    <BarTip tip="Mock up as a real printed card, on a desk in soft studio light">
+      <Button onClick={() => requestMockup(item.id)} size="xs" variant="ghost">
+        Mockup
+      </Button>
+    </BarTip>
   );
 }
 
@@ -237,15 +244,15 @@ function FrameLinkButton({ href }: { href: string | null }) {
     return null;
   }
   return (
-    <Button
-      aria-description={href}
-      data-tip={href}
-      onClick={() => void copyFrameLink(href)}
-      size="xs"
-      variant="ghost"
-    >
-      Copy link
-    </Button>
+    <BarTip tip={href}>
+      <Button
+        onClick={() => void copyFrameLink(href)}
+        size="xs"
+        variant="ghost"
+      >
+        Copy link
+      </Button>
+    </BarTip>
   );
 }
 
@@ -259,17 +266,17 @@ function SaveImageButton({
     return null;
   }
   return (
-    <Button
-      aria-description={`Save this ${shown.noun}`}
-      data-tip={`Save this ${shown.noun}`}
-      onClick={() => {
-        void downloadImage(shown.url, shown.label);
-      }}
-      size="xs"
-      variant="ghost"
-    >
-      Save
-    </Button>
+    <BarTip tip={`Save this ${shown.noun}`}>
+      <Button
+        onClick={() => {
+          void downloadImage(shown.url, shown.label);
+        }}
+        size="xs"
+        variant="ghost"
+      >
+        Save
+      </Button>
+    </BarTip>
   );
 }
 
@@ -395,126 +402,127 @@ export function BoardToolBar({
     // resize handles stop theirs: without it the canvas reads a press on a
     // control as the start of a drag, and the item slides out from under the
     // pointer mid-click.
-    <div
-      // Stacking and anchoring are in the stylesheet — see .board-toolbar.
-      className={`board-toolbar ${
-        above ? "board-toolbar--above" : "board-toolbar--below"
-      }`}
-      onPointerDown={(e) => e.stopPropagation()}
-      ref={panelRef}
-      style={uprightChrome(item, chromeScale.transform, above)}
-    >
-      {/* The bar stays put while a panel is open, and the panel hangs off it.
+    <TipSide.Provider value={above ? "top" : "bottom"}>
+      <div
+        // Stacking and anchoring are in the stylesheet — see .board-toolbar.
+        className={`board-toolbar ${
+          above ? "board-toolbar--above" : "board-toolbar--below"
+        }`}
+        onPointerDown={(e) => e.stopPropagation()}
+        ref={panelRef}
+        style={uprightChrome(item, chromeScale.transform, above)}
+      >
+        {/* The bar stays put while a panel is open, and the panel hangs off it.
           Swapping the bar *for* the panel changed this element's height, which
           re-ran the above/below decision and moved the whole thing mid-click —
           the menu appearing somewhere unrelated to the button that opened it. */}
-      <div className="board-toolbar__bar">
-        {/*
-         * A frame's own address, on the frame.
-         *
-         * First shipped as an icon beside the frame's name, which was the wrong
-         * place twice over: it did not counter-scale, so at a board's usual zoom
-         * it was a seven-pixel unlabelled square, and the name is board content
-         * rather than chrome. Here it is labelled, one size at every zoom, and
-         * in the row where an item's other actions already live.
-         *
-         * Only for a frame, and only once the board is published — an
-         * unpublished one has no public URL, and a button handing over a link
-         * that 404s is worse than no button. The context is read here rather
-         * than threaded through the canvas; see FrameOpenContext.
-         */}
-        <FrameLinkButton href={frameHref} />
-        <FrameLogoButton item={item} />
-        <FrameStudioButton item={item} />
-        <FrameGuidePage item={item} />
-        <FrameSocialPosts item={item} />
-        <FrameGuideSlot item={item} />
-        {isRunning ? (
-          <span className="board-toolbar__status">Working…</span>
-        ) : (
-          quick.map((tool) => (
-            <Button
-              aria-description={tool.description}
-              data-tip={tool.description}
-              key={tool.id}
-              // The tool's own label, not an icon: the registry is deliberately
-              // React-free and carries no icon, and inventing a mapping here
-              // would be a second list to keep in step.
-              onClick={() => choose(tool)}
-              size="xs"
-              variant="ghost"
-            >
-              {tool.label}
-            </Button>
-          ))
-        )}
-        {/*
-         * Saving the picture, on the picture.
-         *
-         * There was no way to get an ordinary image off a board at all. A
-         * node's own result had a download button and nothing else did, so a
-         * photograph, a reference, a drawing, or anything dragged in from
-         * Drive could be looked at and worked on and never taken away — and
-         * the way out was a right-click, which the canvas overrides.
-         *
-         * First in the bar, before the tools. It is the one action here that
-         * does not change the item, and the only one anybody needs when they
-         * have finished rather than started.
-         */}
-        <SaveImageButton shown={shown} />
-        <ImageLinkButton item={item} shown={Boolean(shown)} />
-        {/* Beside the AI tools rather than buried in the picker: the choice
+        <div className="board-toolbar__bar">
+          {/*
+           * A frame's own address, on the frame.
+           *
+           * First shipped as an icon beside the frame's name, which was the wrong
+           * place twice over: it did not counter-scale, so at a board's usual zoom
+           * it was a seven-pixel unlabelled square, and the name is board content
+           * rather than chrome. Here it is labelled, one size at every zoom, and
+           * in the row where an item's other actions already live.
+           *
+           * Only for a frame, and only once the board is published — an
+           * unpublished one has no public URL, and a button handing over a link
+           * that 404s is worse than no button. The context is read here rather
+           * than threaded through the canvas; see FrameOpenContext.
+           */}
+          <FrameLinkButton href={frameHref} />
+          <FrameLogoButton item={item} />
+          <FrameStudioButton item={item} />
+          <FrameGuidePage item={item} />
+          <FrameSocialPosts item={item} />
+          <FrameGuideSlot item={item} />
+          {isRunning ? (
+            <span className="board-toolbar__status">Working…</span>
+          ) : (
+            quick.map((tool) => (
+              <BarTip key={tool.id} tip={tool.description}>
+                <Button
+                  // The tool's own label, not an icon: the registry is deliberately
+                  // React-free and carries no icon, and inventing a mapping here
+                  // would be a second list to keep in step.
+                  onClick={() => choose(tool)}
+                  size="xs"
+                  variant="ghost"
+                >
+                  {tool.label}
+                </Button>
+              </BarTip>
+            ))
+          )}
+          {/*
+           * Saving the picture, on the picture.
+           *
+           * There was no way to get an ordinary image off a board at all. A
+           * node's own result had a download button and nothing else did, so a
+           * photograph, a reference, a drawing, or anything dragged in from
+           * Drive could be looked at and worked on and never taken away — and
+           * the way out was a right-click, which the canvas overrides.
+           *
+           * First in the bar, before the tools. It is the one action here that
+           * does not change the item, and the only one anybody needs when they
+           * have finished rather than started.
+           */}
+          <SaveImageButton shown={shown} />
+          <ImageLinkButton item={item} shown={Boolean(shown)} />
+          {/* Beside the AI tools rather than buried in the picker: the choice
             between describing a change and making it by hand is the first one,
             not one of thirty. Only for items that have a picture to open. */}
-        {canEditByHand && context.hasImage ? (
-          <Button
-            aria-description="Crop, straighten and grade by hand"
-            data-tip="Crop, straighten and grade by hand"
-            onClick={() => onEditManually?.()}
-            size="xs"
-            variant="ghost"
+          {canEditByHand && context.hasImage ? (
+            <BarTip tip="Crop, straighten and grade by hand">
+              <Button
+                onClick={() => onEditManually?.()}
+                size="xs"
+                variant="ghost"
+              >
+                Edit by hand
+              </Button>
+            </BarTip>
+          ) : null}
+          {/* A vector editor has nothing to do with an mp4. */}
+          {shown?.noun === "clip" ? null : (
+            <EditorButton itemId={item.id} onOpen={onOpenInEditor} />
+          )}
+          <EditSvgButton anchor={anchor} item={item} />
+          <SvgColorsTool above={above} item={item} onPatch={onPatch} />
+          <MockupButton item={item} />
+          {applicable.length > 0 ? (
+            <BarTip tip="Every tool for this item">
+              <Button
+                aria-expanded={picking || pending !== null}
+                onClick={() => {
+                  setPending(null);
+                  setPicking((open) => !open);
+                }}
+                size="xs"
+                variant="ghost"
+              >
+                Tools…
+              </Button>
+            </BarTip>
+          ) : null}
+        </div>
+
+        {/* Hung directly off the bar, on whichever side the bar itself is on, so
+          it always reads as belonging to the button that opened it. */}
+        {picking || pending ? (
+          <div
+            className={`board-toolbar__panel ${
+              above
+                ? "board-toolbar__panel--above"
+                : "board-toolbar__panel--below"
+            }`}
           >
-            Edit by hand
-          </Button>
-        ) : null}
-        {/* A vector editor has nothing to do with an mp4. */}
-        {shown?.noun === "clip" ? null : (
-          <EditorButton itemId={item.id} onOpen={onOpenInEditor} />
-        )}
-        <EditSvgButton anchor={anchor} item={item} />
-        <SvgColorsTool above={above} item={item} onPatch={onPatch} />
-        <MockupButton item={item} />
-        {applicable.length > 0 ? (
-          <Button
-            aria-description="Every tool for this item"
-            aria-expanded={picking || pending !== null}
-            data-tip="Every tool for this item"
-            onClick={() => {
-              setPending(null);
-              setPicking((open) => !open);
-            }}
-            size="xs"
-            variant="ghost"
-          >
-            Tools…
-          </Button>
+            {panel}
+          </div>
         ) : null}
       </div>
-
-      {/* Hung directly off the bar, on whichever side the bar itself is on, so
-          it always reads as belonging to the button that opened it. */}
-      {picking || pending ? (
-        <div
-          className={`board-toolbar__panel ${
-            above
-              ? "board-toolbar__panel--above"
-              : "board-toolbar__panel--below"
-          }`}
-        >
-          {panel}
-        </div>
-      ) : null}
-    </div>
+    </TipSide.Provider>
   );
 }
 

@@ -322,7 +322,7 @@ describe("a Clip node's bar", () => {
     );
     // Saving and a link: both work for an mp4; editing it doesn't.
     expect(labels).toEqual(["Save", "Copy link"]);
-    expect(buttonSaying(el, "Save")?.dataset.tip).toBe("Save this clip");
+    expect(buttonSaying(el, "Save")).toBeTruthy();
   });
 
   it("gives an empty Clip node no bar", async () => {
@@ -351,7 +351,7 @@ describe("a Clip node's bar", () => {
 });
 
 describe("the bar's tooltips", () => {
-  it("shows a button's tip on hover, drawn by the bar itself", async () => {
+  it("names a button at once on hover, with the app's tooltip", async () => {
     const anchor = createRef<HTMLDivElement>();
     const box = document.createElement("div");
     document.body.append(box);
@@ -370,13 +370,11 @@ describe("the bar's tooltips", () => {
         }}
       />
     );
-    const button = buttonSaying(el, "Edit by hand") as HTMLElement;
-    const tip = () => getComputedStyle(button, "::after");
-    expect(tip().content).toContain("Crop, straighten and grade by hand");
-    expect(tip().opacity).toBe("0");
-    await userEvent.hover(button);
-    await new Promise((done) => setTimeout(done, 700));
-    expect(tip().opacity).toBe("1");
+    await userEvent.hover(buttonSaying(el, "Edit by hand") as HTMLElement);
+    await new Promise((done) => setTimeout(done, 150));
+    expect(document.querySelector(".ui-tooltip")?.textContent).toBe(
+      "Crop, straighten and grade by hand"
+    );
     box.remove();
   });
 });

@@ -1,0 +1,29 @@
+/* The app's tooltip (tooltip.tsx). */
+.ui-tooltip__positioner {
+  z-index: var(--z-tooltip);
+}
+
+.ui-tooltip {
+  box-sizing: border-box;
+  max-width: 18rem;
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2.5);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--color-board-panel);
+  pointer-events: none;
+  background: var(--color-board-ink);
+  border-radius: var(--radius-control);
+  transition: opacity 80ms ease-out;
+}
+
+.ui-tooltip[data-starting-style],
+.ui-tooltip[data-ending-style] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-tooltip {
+    transition: none;
+  }
+}
