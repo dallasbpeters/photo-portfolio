@@ -172,7 +172,7 @@ function photoItem(
   urlOf: (slot: number) => string | null
 ): Item | Item[] | null {
   const box = { height: op.h, width: op.w, x: op.x, y: op.y };
-  const pictureUrl = urlOf(op.slot ?? 0);
+  const pictureUrl = op.url ?? urlOf(op.slot ?? 0);
   // A logo that has no lasting address is left off, not drawn as a box.
   if (!pictureUrl && op.slot === LOGO_SLOT) {
     return null;

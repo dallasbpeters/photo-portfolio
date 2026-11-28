@@ -1,7 +1,7 @@
 import { layersOf } from "../../boards/creative/creativeModel";
 import { renderFrameAt } from "../../boards/io/frameRender";
 import { jpegPage, type PdfPage, slidesPdf } from "../../boards/io/slidesPdf";
-import { contrast } from "../../boards/studio/layouts/layoutKit";
+import { contrast } from "../../boards/studio/layouts/colorMath";
 import type { BrandKit } from "../../services/brandKitService";
 import type { BoardItem } from "../../types";
 

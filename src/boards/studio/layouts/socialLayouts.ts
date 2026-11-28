@@ -383,6 +383,7 @@ export const SOCIAL_LAYOUTS: Layout[] = [
     draw: testimonial,
     id: "testimonial",
     label: "Testimonial",
+    usesPicture: true,
     words: {
       body: "Jordan Ellis",
       headline:
@@ -411,5 +412,6 @@ export const socialLayoutsTool = layoutsTool({
   id: "social-layouts",
   layouts: [...SOCIAL_LAYOUTS, ...MORE_LAYOUTS],
   name: "Social Layouts",
+  photoBehind: true,
   sections: [SHADE_SECTION],
 });

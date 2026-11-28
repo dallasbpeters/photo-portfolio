@@ -64,6 +64,7 @@ import { opacityOf, withOpacity } from "./layerOpacity";
 import { OpacityField } from "./OpacityField";
 import { normalizeAngle, rotationOf } from "./rotate";
 import { ShapeControls } from "./ShapeControls";
+import { TemplateRole } from "./TemplateRole";
 import { TextEffects } from "./TextEffects";
 import { TextFitControl } from "./TextFitControl";
 
@@ -351,6 +352,7 @@ export function ContextBar({
           ) : null}
         </>
       ) : null}
+      <TemplateRole item={item} onPatch={onPatch} />
       {isBrowserLayer(item) ? (
         <WindowTheme item={item} onPatch={onPatch} />
       ) : null}

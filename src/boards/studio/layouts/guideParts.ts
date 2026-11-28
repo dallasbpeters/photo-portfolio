@@ -1,6 +1,7 @@
 import { parseFontRef } from "../../../../config/fontRef";
 import type { NamedColor } from "./brandCopy";
-import { contrast, photo, rect, said, setText } from "./layoutKit";
+import { contrast } from "./colorMath";
+import { photo, rect, said, setText } from "./layoutKit";
 import type { LayoutKit } from "./layoutTool";
 import { raw, stacked } from "./tape";
 

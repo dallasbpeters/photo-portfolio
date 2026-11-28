@@ -28,6 +28,7 @@ import { TypeScaleTool } from "./type/TypeScaleTool";
 import type { StudioParam, StudioRecipe, StudioValues } from "./types";
 import { type Dock, useStudioDock } from "./useStudioDock";
 import { useStudioSize } from "./useStudioSize";
+import { useStudioTemplates } from "./useStudioTemplates";
 import "./Studio.css";
 
 /**
@@ -126,6 +127,8 @@ export function StudioPanel({
   onClose: () => void;
 }) {
   const brand = useActiveBrand();
+  // The brand's own templates in My Templates (layouts/templates.ts).
+  useStudioTemplates(brand?.kit?.id);
   const entries = brand?.kit?.resolvedDoc.palette ?? [];
   const palette =
     entries.length > 0 ? entries.map((p) => p.value) : DEFAULT_PALETTE;

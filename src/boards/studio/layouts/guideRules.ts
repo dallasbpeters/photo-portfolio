@@ -1,5 +1,6 @@
+import { contrast } from "./colorMath";
 import { type Box, inkOn, pageTitle, runningHead } from "./guideParts";
-import { contrast, photo, rect, said, setText } from "./layoutKit";
+import { photo, rect, said, setText } from "./layoutKit";
 import type { Layout, LayoutKit } from "./layoutTool";
 import { raw } from "./tape";
 

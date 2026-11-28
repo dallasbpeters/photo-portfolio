@@ -97,6 +97,8 @@ export interface BrandComponent {
      */
     canvas?: number;
     frameHeight?: number;
+    /** 1 when it is a frame saved to the Studio as a template (templates.ts). */
+    template?: number;
     frameWidth?: number;
     x?: number;
     y?: number;

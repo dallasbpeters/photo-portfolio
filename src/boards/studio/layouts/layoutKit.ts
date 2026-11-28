@@ -1,7 +1,7 @@
 import type { Font } from "opentype.js";
-import { hex, rgb } from "../generators/recolor";
 import type { RenderContext, StudioParam, StudioValues } from "../types";
 import { clipLines } from "./clipLines";
+import { contrast, luminance, mixed, saturation } from "./colorMath";
 import { controlledStyle, controlsOf, spacedHeight } from "./fontControls";
 import { dressOf } from "./pictureStyle";
 import { note, quietly, raw } from "./tape";
@@ -29,30 +29,6 @@ export interface Roles {
   muted: string;
   text?: string;
 }
-
-const luminance = (color: string): number => {
-  const [r, g, b] = rgb(color).map((n) => {
-    const c = n / 255;
-    return c <= 0.040_45 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
-};
-
-export const contrast = (a: string, b: string): number => {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return ((hi ?? 0) + 0.05) / ((lo ?? 0) + 0.05);
-};
-
-const saturation = (color: string): number => {
-  const c = rgb(color);
-  return (Math.max(...c) - Math.min(...c)) / 255;
-};
-
-const mixed = (a: string, b: string, t: number): string => {
-  const [r1, g1, b1] = rgb(a);
-  const [r2, g2, b2] = rgb(b);
-  return hex(r1 + (r2 - r1) * t, g1 + (g2 - g1) * t, b1 + (b2 - b1) * t);
-};
 
 /** A color `rgb` can read: #rgb, #rrggbb or #rrggbbaa. */
 const HEX_COLOR = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
@@ -156,6 +132,9 @@ export const PART_COLORS = [
 const HEX = /^#[\da-f]{6}(?:[\da-f]{2})?$/i;
 
 /** The roles for a layout: its theme, with any part's own color put over. */
+/** Contrast for body type to read (WCAG AA). */
+const READABLE = 4.5;
+
 export const rolesOf = (
   palette: string[],
   v: StudioValues,
@@ -167,6 +146,14 @@ export const rolesOf = (
     return typeof value === "string" && HEX.test(value) ? value : undefined;
   };
   const ground = own("bgColor") ?? roles.ground;
+  // A Background picked against the theme (black on a light theme) would
+  // leave its ink unreadable: the ink becomes whichever reads on it.
+  const ink =
+    contrast(roles.ink, ground) >= READABLE
+      ? roles.ink
+      : [roles.ink, roles.ground, "#ffffff", "#0b0b0b"].reduce((a, b) =>
+          contrast(b, ground) > contrast(a, ground) ? b : a
+        );
   const parts: Partial<Roles> = {};
   for (const { key, role } of PART_COLORS) {
     const value = own(key);
@@ -178,8 +165,9 @@ export const rolesOf = (
     ...roles,
     ...parts,
     ground,
+    ink,
     // The quiet ink is mixed toward whatever the ground now is.
-    muted: mixed(roles.ink, ground, 0.38),
+    muted: mixed(ink, ground, 0.38),
   };
 };
 
@@ -191,7 +179,8 @@ const autoColor =
     palette: string[],
     brand?: { accent?: string | null } | null
   ) => {
-    const r = themeRoles(palette, v, brand?.accent);
+    // What each part is drawn in now, the picked Background taken in.
+    const r = rolesOf(palette, v, brand?.accent);
     const auto: Record<string, string> = {
       button: r.accent,
       buttonInk: r.ground,
@@ -530,12 +519,15 @@ export const photo = (
   radius = 0,
   fit: Fit = "cover",
   /** Which picture (LayoutKit.photos), for the frame it becomes. */
-  slot = 0
+  slot = 0,
+  /** A picture of the layout's own (a template's): its address. */
+  url?: string
 ): string => {
   const dress = dressOf(box, shape, radius, fit, empty);
   const mark = note({
     ...dress.marks,
     ...(slot === 0 ? {} : { slot }),
+    ...(url ? { url } : {}),
     empty,
     fit,
     kind: "photo",

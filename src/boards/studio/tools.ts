@@ -23,6 +23,7 @@ import { withCompositing } from "./imageComposite";
 import { brandLayoutsTool } from "./layouts/brandLayouts";
 import { guideLayoutsTool } from "./layouts/guideLayouts";
 import { socialLayoutsTool } from "./layouts/socialLayouts";
+import { templatesTool } from "./layouts/templates";
 import type { ImageTool, StudioParam, StudioValues } from "./types";
 
 /** Every image tool in the Studio, in the order the panel lists them. */
@@ -51,7 +52,12 @@ export const IMAGE_TOOLS: ImageTool[] = [
 ]
   .map(withCompositing)
   // Layouts have a picture of their own to place, not one to composite over.
-  .concat([socialLayoutsTool, brandLayoutsTool, guideLayoutsTool]);
+  .concat([
+    socialLayoutsTool,
+    templatesTool,
+    brandLayoutsTool,
+    guideLayoutsTool,
+  ]);
 
 /** Neutral colors for when no brand is chosen. */
 export interface StudioToolInfo {

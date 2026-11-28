@@ -1,13 +1,7 @@
 import type { StudioValues } from "../types";
 import type { BrandCopy } from "./brandCopy";
-import {
-  contrast,
-  photo,
-  rect,
-  type SetText,
-  said,
-  setText,
-} from "./layoutKit";
+import { contrast } from "./colorMath";
+import { photo, rect, type SetText, said, setText } from "./layoutKit";
 import type { LayoutKit } from "./layoutTool";
 import { studioBackground } from "./studioBackground";
 

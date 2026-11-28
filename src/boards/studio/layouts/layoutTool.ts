@@ -35,6 +35,7 @@ import {
 } from "./layoutControls";
 import { colorParams, type Roles, rect, rolesOf, setText } from "./layoutKit";
 import { keepLayoutWords } from "./layoutWords";
+import { photoBehind } from "./photoBehind";
 import { withPictureStyle } from "./pictureStyle";
 import { studioBackground } from "./studioBackground";
 import { faceOf, quietly, raw } from "./tape";
@@ -102,6 +103,8 @@ export interface Layout {
   label: string;
   /** The picture it starts with: the brand's logo or its photograph. */
   picture?: "logo" | "photo";
+  /** It draws the picture itself though it starts without one (an avatar). */
+  usesPicture?: boolean;
   words: StudioValues;
 }
 
@@ -462,6 +465,11 @@ export const layoutsTool = (spec: {
   brandOnly?: boolean;
   /** Settings for some of the layouts only (each with its own `when`). */
   extraParams?: StudioParam[];
+  /**
+   * A photo picked for a layout with no place for one fills the ground,
+   * under a wash of the ground's color, rather than going unseen.
+   */
+  photoBehind?: boolean;
   id: string;
   layouts: Layout[];
   name: string;
@@ -532,6 +540,7 @@ export const layoutsTool = (spec: {
                 "cardBg",
                 "cardBgOpacity"
               )) +
+          (spec.photoBehind ? photoBehind(k, layout) : "") +
           behind +
           withPictureStyle(pictureStyleOf(k), () => layout?.draw(k) ?? "") +
           logoMark(k, ctx.logo ?? null)

@@ -1,6 +1,7 @@
 import { hex, rgb } from "../generators/recolor";
 import type { StudioParam } from "../types";
 import { shownColors } from "./colorBlock";
+import { contrast } from "./colorMath";
 import {
   type Box,
   faceName,
@@ -9,7 +10,7 @@ import {
   pageTitle,
   runningHead,
 } from "./guideParts";
-import { contrast, photo, rect, said, setText } from "./layoutKit";
+import { photo, rect, said, setText } from "./layoutKit";
 import type { Layout, LayoutKit } from "./layoutTool";
 import { stacked } from "./tape";
 

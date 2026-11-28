@@ -49,6 +49,8 @@ export type Op =
       radius: number;
       /** Which picture: 0 the main one, 1 on the first of the "photos". */
       slot?: number;
+      /** A picture of the layout's own (a template's), by its address. */
+      url?: string;
       shape: "circle" | "rect";
       w: number;
       x: number;

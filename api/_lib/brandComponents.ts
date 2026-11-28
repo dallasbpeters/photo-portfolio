@@ -160,7 +160,14 @@ export const componentsUsedBy = async (
 const cleanPlacement = (value: unknown): Record<string, number> => {
   const o = bagOf(value) ?? {};
   const out: Record<string, number> = {};
-  for (const key of ["x", "y", "frameWidth", "frameHeight", "canvas"]) {
+  for (const key of [
+    "x",
+    "y",
+    "frameWidth",
+    "frameHeight",
+    "canvas",
+    "template",
+  ]) {
     const n = o[key];
     if (typeof n === "number" && Number.isFinite(n)) {
       out[key] = Math.max(-MAX_SIDE, Math.min(MAX_SIDE, n));
