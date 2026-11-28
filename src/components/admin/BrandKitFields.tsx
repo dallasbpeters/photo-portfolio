@@ -240,7 +240,7 @@ export function LogoEditor({
         ...doc,
         logos: [
           ...doc.logos,
-          { clearSpace: 0.5, label: file.name, minWidth: 24, rules: "", url },
+          { clearSpace: 0.5, label: file.name, minWidth: 96, rules: "", url },
         ].slice(0, MAX_LOGOS),
       });
     } catch (e) {

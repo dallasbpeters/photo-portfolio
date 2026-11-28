@@ -10,7 +10,6 @@ import { useAnimatedSvg } from "./animatedSvg";
 import { copyText, GuideSlotView, HubBlock } from "./GuideHub";
 import { GuideSectionHead } from "./GuideShell";
 import { CharacterSet, familyOf, TypeTester } from "./GuideTypeTools";
-import { colorName, groupPalette, inkOn } from "./guideModel";
 import { readableOn } from "./guideTheme";
 import { LogoConstruction } from "./LogoConstruction";
 import { useLogoTone } from "./logoTone";
@@ -81,48 +80,35 @@ function LogoCard({
   );
 }
 
-const ON_DARK = /dark|white|reverse|knock/i;
 const MIN_SIZES = [1, 2, 4] as const;
-const DEFAULT_MIN_PX = 24;
+/** The smallest a full logo is shown, when the kit gives no width of its own. */
+const DEFAULT_MIN_PX = 96;
+/** The smallest an icon is shown, when the kit gives no width of its own. */
+const DEFAULT_ICON_MIN_PX = 32;
+/** The width every logo was given on upload before there was a choice. */
+const OLD_DEFAULT_MIN_PX = 24;
+/** The logo on the grounds made for it on a canvas: four guide slots. */
+const GROUND_SLOTS = [
+  "logo-ground-1",
+  "logo-ground-2",
+  "logo-ground-3",
+  "logo-ground-4",
+] as const;
 
-/** The logo made for a ground: a reversed one on a dark ground, else the main one. */
-const logoFor = (logos: LogoEntry[], ground: string, main: LogoEntry) => {
-  const wantsLight = inkOn(ground) === "light";
-  const full = logos.filter((l) => !ICON_WORD.test(l.label));
-  return full.find((l) => ON_DARK.test(l.label) === wantsLight) ?? main;
+/**
+ * The kit's smallest width for a logo. A width of 24px was put on every
+ * logo at upload, chosen by nobody, so it counts as no width at all.
+ */
+const minWidthOf = (logo: LogoEntry) => {
+  if (logo.minWidth > OLD_DEFAULT_MIN_PX) {
+    return logo.minWidth;
+  }
+  return ICON_WORD.test(logo.label) ? DEFAULT_ICON_MIN_PX : DEFAULT_MIN_PX;
 };
-
-/** The main logo on the grounds the kit gives it: paper, ink, and its colours. */
-function LogoGrounds({ doc, main }: { doc: BrandKitDoc; main: LogoEntry }) {
-  const groups = groupPalette(doc.palette);
-  const paper = groups.neutral.at(-1)?.value ?? "#ffffff";
-  const ink = groups.neutral[0]?.value ?? "#000000";
-  const grounds = [
-    ...new Set([paper, ink, ...groups.brand.slice(0, 2).map((p) => p.value)]),
-  ];
-  return (
-    <div className="hub-grounds">
-      {grounds.map((ground) => {
-        const logo = logoFor(doc.logos, ground, main);
-        const entry = doc.palette.find((p) => p.value === ground);
-        return (
-          <figure className="hub-ground" key={ground}>
-            <div className="hub-ground__field" style={{ background: ground }}>
-              <img alt={logo.label} height={120} src={logo.url} width={240} />
-            </div>
-            <figcaption className="hub-ground__name">
-              {entry ? colorName(entry) || ground : ground.toUpperCase()}
-            </figcaption>
-          </figure>
-        );
-      })}
-    </div>
-  );
-}
 
 /** The logo at its smallest allowed width, and at twice and four times that. */
 function LogoSizes({ logo }: { logo: LogoEntry }) {
-  const min = logo.minWidth || DEFAULT_MIN_PX;
+  const min = minWidthOf(logo);
   return (
     <div className="hub-sizes">
       {MIN_SIZES.map((n) => (
@@ -173,7 +159,16 @@ export function LogoHub({ doc }: { doc: BrandKitDoc }) {
           </HubBlock>
           {primary ? (
             <HubBlock label="On grounds">
-              <LogoGrounds doc={doc} main={primary} />
+              <div className="hub-grounds">
+                {GROUND_SLOTS.map((slot) => (
+                  <GuideSlotView
+                    doc={doc}
+                    key={slot}
+                    ratio="4 / 3"
+                    slot={slot}
+                  />
+                ))}
+              </div>
             </HubBlock>
           ) : null}
           {primary ? (

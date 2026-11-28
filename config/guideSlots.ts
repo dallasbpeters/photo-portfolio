@@ -12,6 +12,10 @@
 export const GUIDE_SLOTS = [
   { id: "cover", label: "Cover", section: "Foundations" },
   { id: "story", label: "Story", section: "Foundations" },
+  { id: "logo-ground-1", label: "On ground 1", section: "Logo" },
+  { id: "logo-ground-2", label: "On ground 2", section: "Logo" },
+  { id: "logo-ground-3", label: "On ground 3", section: "Logo" },
+  { id: "logo-ground-4", label: "On ground 4", section: "Logo" },
   { id: "logo-in-use", label: "Logo in use", section: "Logo" },
   { id: "type-in-use", label: "Type in use", section: "Typography" },
   { id: "color-in-use", label: "Color in use", section: "Color" },

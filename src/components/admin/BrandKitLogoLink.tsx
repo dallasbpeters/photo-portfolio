@@ -44,7 +44,7 @@ export function BrandKitLogoLink({
                 clearSpace: 0.5,
                 componentId: component.id,
                 label: component.name,
-                minWidth: 24,
+                minWidth: 96,
                 rules: "",
                 url,
               },
