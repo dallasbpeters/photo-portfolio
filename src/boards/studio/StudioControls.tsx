@@ -11,12 +11,13 @@ import {
 import { BoardFontPicker } from "../BoardFontPicker";
 import { ColorWell } from "../ColorWell";
 import { ColorsField } from "./ColorsField";
-import { colorsOf } from "./chosenColors";
+import { colorsOf, paletteFor } from "./chosenColors";
 import { replacementsOf } from "./generators/recolor";
 import { type FromFrame, ImagePick } from "./ImagePick";
 import { LettersField } from "./LettersField";
 import type { BrandCopy } from "./layouts/brandCopy";
 import { photoUrlsOf } from "./layouts/layoutFrame";
+import { MeshPointsField } from "./MeshPoints";
 import { PhotosField } from "./PhotosField";
 import { newSeed } from "./rng";
 import { RangeField, SectionFold, SwitchField } from "./StudioFields";
@@ -253,6 +254,15 @@ export function StudioControls({
         );
       case "tiles":
         return null;
+      case "meshPoints":
+        return (
+          <MeshPointsField
+            colors={paletteFor(params, values, palette)}
+            key={p.key}
+            onChange={onChange}
+            values={values}
+          />
+        );
       case "font":
         return (
           <FontField

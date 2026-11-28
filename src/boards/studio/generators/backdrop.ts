@@ -1,4 +1,4 @@
-import { rng, svgDoc } from "../rng";
+import { svgDoc } from "../rng";
 import type {
   ImageTool,
   RenderContext,
@@ -9,6 +9,7 @@ import { type BackdropFrame, backdropLimit, paintBackdrop } from "./backdropGl";
 import { BACKDROP_COLORS } from "./backdropShader";
 import { numberOr, oklabOf, rgbOf } from "./liquidColor";
 import { luma } from "./mesh";
+import { backdropRandom, MESH_KEY, meshPointsOf } from "./meshPoints";
 
 /**
  * Background Studio: a gradient worked out on the GPU, after Pryzm's studio,
@@ -109,6 +110,13 @@ const PARAMS: StudioParam[] = [
     options: options(SHAPES),
     section: "gradient",
     type: "select",
+  },
+  {
+    key: MESH_KEY,
+    label: "Mesh points",
+    section: "gradient",
+    type: "meshPoints",
+    when: (v) => (v.shape ?? "linear") === "mesh",
   },
   range("gradient", "angle", "Angle", 140, 0, 360),
   range("gradient", "warp", "Warp", 0.38, 0, 1, 0.01),
@@ -258,11 +266,9 @@ export const backdropFrame = (
   palette: string[]
 ): BackdropFrame => {
   const colors = palette.slice(0, BACKDROP_COLORS);
-  const random = rng(numberOr(v.seed, 1) || 1);
+  const random = backdropRandom(v);
   const seed = [random(), random(), random(), random()] as const;
-  const points = colors.map(
-    () => [0.15 + random() * 0.7, 0.15 + random() * 0.7] as [number, number]
-  );
+  const mesh = meshPointsOf(v, colors);
   const halftone = flag(v, "halftone");
   const ascii = flag(v, "ascii") && !halftone;
   const ground = groundOf(
@@ -295,9 +301,13 @@ export const backdropFrame = (
       mode: halftone ? indexOf(TONES, text(v, "toneMode")) + 1 : 0,
       size: num(v, "toneSize"),
     },
+    mesh: {
+      colors: mesh.map((p) => oklabOf(p.color)),
+      points: mesh.map((p) => [p.x, p.y]),
+      reach: mesh.map((p) => p.reach),
+    },
     phase: ((phase % 1) + 1) % 1,
     pixelate: flag(v, "pixelate") ? num(v, "pixelSize") : 0,
-    points,
     scale: num(v, "scale"),
     seed: [...seed],
     shape: indexOf(SHAPES, text(v, "shape")),

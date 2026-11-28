@@ -26,6 +26,7 @@ import { LookTiles } from "./LookTiles";
 import { useBrandCopy } from "./layouts/brandCopy";
 import { photoUrlsOf } from "./layouts/layoutFrame";
 import { renderPicked } from "./layouts/renderPicked";
+import { MeshHandles } from "./MeshPoints";
 import { PresetBar } from "./PresetBar";
 import { saveBlob, svgToPngBlob } from "./render";
 import { newSeed } from "./rng";
@@ -452,6 +453,13 @@ export function ImageToolView({
       <div {...paint.previewProps}>
         <StudioPreview ctx={ctx} tool={tool} values={values} />
         {paint.overlay}
+        <MeshHandles
+          colors={ctx.palette}
+          onChange={set}
+          params={tool.params}
+          size={size}
+          values={values}
+        />
         {onResize ? (
           <span
             aria-hidden

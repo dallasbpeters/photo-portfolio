@@ -110,6 +110,11 @@ export type StudioParam = (
    * tool view, under the preview, since painting happens on the picture.
    */
   | { key: string; label: string; type: "tiles" }
+  /**
+   * A mesh gradient's points (generators/meshPoints.ts): listed here to add,
+   * color and size, and dragged on the preview to place.
+   */
+  | { key: string; label: string; type: "meshPoints" }
 ) & {
   /**
    * The folding section it is listed in (ImageTool.sections, by id); above

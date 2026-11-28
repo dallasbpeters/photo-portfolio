@@ -17,7 +17,10 @@ export const FRAGMENT_SOURCE = `
 precision highp float;
 uniform vec2 uRes;
 uniform vec3 uLab[8];
-uniform vec2 uPts[8];
+uniform vec2 uPts[12];
+uniform float uReach[12];
+uniform vec3 uMesh[12];
+uniform float uMeshCount;
 uniform float uCount;
 uniform float uShape;
 uniform float uAngle;
@@ -97,13 +100,16 @@ vec3 field(vec2 p){
   // there is no seam where the turn ends.
   if (uShape < 2.5) return ramp(shaped(abs(fract(atan(q.y, q.x) / TAU + uSeed.z) * 2. - 1.)));
   if (uShape < 3.5) {
-    // Mesh: each color pulled from a point of its own, blended by nearness.
+    // Mesh: each point's color pulled from where it sits on the picture
+    // (0 to 1 from the top left), blended by nearness over its reach.
+    vec2 aspect = uRes / min(uRes.x, uRes.y);
     vec3 sum = vec3(0.); float w = 0.;
-    for (int k = 0; k < 8; k++) {
-      if (float(k) >= uCount) break;
-      float d = length(q - (uPts[k] - .5) * uScale);
+    for (int k = 0; k < 12; k++) {
+      if (float(k) >= uMeshCount) break;
+      vec2 at = turn((uPts[k] - .5) * vec2(1., -1.) * aspect, uAngle) * uScale;
+      float d = length(q - at) / max(uReach[k], .05);
       float k2 = pow(1. / max(d, .02), 1.5 + uContrast * 1.5);
-      sum += uLab[k] * k2; w += k2;
+      sum += uMesh[k] * k2; w += k2;
     }
     return sum / max(w, 1e-4);
   }
@@ -238,6 +244,9 @@ export const UNIFORMS = [
   "uRes",
   "uLab",
   "uPts",
+  "uReach",
+  "uMesh",
+  "uMeshCount",
   "uCount",
   "uShape",
   "uAngle",

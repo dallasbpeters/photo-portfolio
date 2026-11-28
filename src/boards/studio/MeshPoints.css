@@ -1,0 +1,81 @@
+/* The mesh's points over the preview (MeshPoints.tsx). */
+.mesh-handles {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.mesh-handles__ring {
+  position: absolute;
+  cursor: ew-resize;
+  border: 1px dashed rgb(255 255 255 / 0.7);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25);
+}
+
+.mesh-handles__point {
+  position: absolute;
+  width: 0.875rem;
+  height: 0.875rem;
+  cursor: grab;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.45);
+  translate: -50% -50%;
+}
+
+.mesh-handles__point:active {
+  cursor: grabbing;
+}
+
+.mesh-points {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  font-size: 0.75rem;
+}
+
+.mesh-points__head {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 500;
+  color: color-mix(in oklch, var(--color-board-ink) 62%, transparent);
+}
+
+.mesh-points__count {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.mesh-points__list {
+  display: grid;
+  gap: var(--spacing);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.mesh-points__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+}
+
+/* A point's reach slider: a short label, beside its color. Three classes:
+   StudioFields.css doubles its own to win over Studio.css. */
+.mesh-points__reach > .studio__field.studio__field--range {
+  grid-template-columns: 3.5rem 3.75rem minmax(0, 1fr);
+  gap: calc(var(--spacing) * 2);
+}
+
+.mesh-points__actions {
+  display: flex;
+  gap: var(--spacing);
+  justify-content: flex-end;
+}
+
+.mesh-points__hint {
+  margin: 0;
+  font-size: 0.75rem;
+  opacity: 0.7;
+}

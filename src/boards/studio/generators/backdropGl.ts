@@ -6,6 +6,7 @@ import {
   VERTEX_SOURCE,
 } from "./backdropShader";
 import { glKeeper } from "./glKeeper";
+import { MAX_MESH_POINTS } from "./meshPoints";
 
 /**
  * Runs Background Studio's shader (backdropShader.ts) and hands the picture
@@ -33,10 +34,17 @@ export interface BackdropFrame {
   /** What halftone dots and glyphs sit on, as 0–1 sRGB. */
   ground: [number, number, number];
   halftone: { angle: number; mode: number; size: number };
+  /**
+   * The mesh shape's points (meshPoints.ts): where each sits, 0 to 1 from
+   * the picture's top left, how far it reaches, and its color in OKLab.
+   */
+  mesh: {
+    colors: [number, number, number][];
+    points: [number, number][];
+    reach: number[];
+  };
   phase: number;
   pixelate: number;
-  /** A point per color for the mesh shape, 0 to 1 over the piece. */
-  points: [number, number][];
   scale: number;
   seed: [number, number, number, number];
   shape: number;
@@ -137,6 +145,15 @@ const padded = (rows: number[][], width: number): Float32Array => {
   return out;
 };
 
+/** The mesh's rows, flat and padded to the shader's twelve. */
+const meshPadded = (rows: number[][], width: number): Float32Array => {
+  const out = new Float32Array(MAX_MESH_POINTS * width);
+  for (const [i, row] of rows.slice(0, MAX_MESH_POINTS).entries()) {
+    out.set(row.slice(0, width), i * width);
+  }
+  return out;
+};
+
 const setAll = (
   gl: WebGLRenderingContext,
   at: Prepared["at"],
@@ -144,7 +161,16 @@ const setAll = (
 ) => {
   const one = (u: Uniform, v: number) => gl.uniform1f(at[u], v);
   gl.uniform3fv(at.uLab, padded(f.colors, 3));
-  gl.uniform2fv(at.uPts, padded(f.points, 2));
+  gl.uniform2fv(at.uPts, meshPadded(f.mesh.points, 2));
+  gl.uniform1fv(
+    at.uReach,
+    meshPadded(
+      f.mesh.reach.map((r) => [r]),
+      1
+    )
+  );
+  gl.uniform3fv(at.uMesh, meshPadded(f.mesh.colors, 3));
+  one("uMeshCount", Math.min(MAX_MESH_POINTS, f.mesh.points.length));
   gl.uniform4fv(at.uSeed, f.seed);
   gl.uniform3fv(at.uGround, f.ground);
   one("uCount", Math.min(BACKDROP_COLORS, f.colors.length));
