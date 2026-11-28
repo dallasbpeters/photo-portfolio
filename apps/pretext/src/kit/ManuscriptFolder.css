@@ -1,0 +1,278 @@
+/* The folder story, on the same ruled blue as the process sequence: loose
+   papers drift, stack, file into a folder and come out as a manuscript.
+   Every shape is drawn by ManuscriptFolder.tsx from one progress value;
+   this file only colours them. */
+.manuscript-folder {
+  --blue: var(--kit-primary, var(--color-primary, #2853dd));
+  --paper: oklch(98.4% 0.006 85);
+  --paper-edge: oklch(30% 0.02 265 / 22%);
+  --folder: color-mix(in oklch, var(--blue) 88%, black);
+  --folder-front: color-mix(in oklch, var(--blue) 94%, black);
+  --ink: var(--kit-ink, var(--color-ink, #2c312b));
+  --mark: var(--kit-mint, var(--color-mint, #5fd3b3));
+  --cut: var(--kit-error, var(--color-error, #d9534f));
+  --note: oklch(93% 0.07 173);
+  --line: oklch(100% 0 0 / 19%);
+  --line-firm: oklch(100% 0 0 / 28%);
+  --cell: 14px;
+
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  color: oklch(100% 0 0);
+  background-color: var(--blue);
+  background-image:
+    linear-gradient(var(--line-firm) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-firm) 1px, transparent 1px),
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size:
+    calc(var(--cell) * 5) calc(var(--cell) * 5),
+    calc(var(--cell) * 5) calc(var(--cell) * 5),
+    var(--cell) var(--cell),
+    var(--cell) var(--cell);
+}
+
+.manuscript-folder__scene {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  touch-action: pan-y;
+  cursor: ew-resize;
+  user-select: none;
+}
+
+.manuscript-folder__paper,
+.manuscript-folder__sheet {
+  fill: var(--paper);
+  stroke: var(--paper-edge);
+  stroke-width: 1;
+}
+
+.manuscript-folder__sheet--under {
+  fill: oklch(94% 0.008 85);
+}
+
+.manuscript-folder__note {
+  fill: var(--note);
+  stroke: var(--paper-edge);
+  stroke-width: 1;
+}
+
+.manuscript-folder__line {
+  opacity: 0.22;
+  fill: var(--ink);
+}
+
+.manuscript-folder__rule {
+  opacity: 0.55;
+  fill: var(--blue);
+}
+
+.manuscript-folder__mark {
+  opacity: 0.75;
+  fill: var(--mark);
+}
+
+.manuscript-folder__cut {
+  fill: var(--cut);
+}
+
+.manuscript-folder__kicker {
+  font-family: var(--font-label, ui-monospace, monospace);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  fill: var(--blue);
+}
+
+.manuscript-folder__title {
+  opacity: 0.85;
+  fill: var(--ink);
+}
+
+.manuscript-folder__clip {
+  fill: var(--ink);
+}
+
+.manuscript-folder__tick {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The folder is the kit's folder icon, drawn large: the icon's square-capped
+   line in paper over a fill a shade darker than the ground. */
+.manuscript-folder__folder-fill {
+  fill: var(--folder);
+}
+
+.manuscript-folder__folder-line,
+.manuscript-folder__folder-front {
+  stroke: var(--paper);
+  stroke-width: 4;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.manuscript-folder__folder-line {
+  fill: none;
+}
+
+.manuscript-folder__folder-front {
+  fill: var(--folder-front);
+}
+
+.manuscript-folder__dot {
+  fill: var(--paper);
+}
+
+.manuscript-folder__dot--ready {
+  fill: var(--mark);
+}
+
+/* Typed text: thin rules in paragraphs, a heavier heading, a faint folio. */
+.manuscript-folder__type {
+  opacity: 0.38;
+  fill: var(--ink);
+}
+
+.manuscript-folder__heading {
+  opacity: 0.85;
+  fill: var(--ink);
+}
+
+.manuscript-folder__faint {
+  opacity: 0.25;
+  fill: var(--ink);
+}
+
+.manuscript-folder__folio {
+  font-family: var(--font-label, ui-monospace, monospace);
+  font-size: 6px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.45;
+  fill: var(--ink);
+}
+
+.manuscript-folder__rule-ink {
+  opacity: 0.7;
+  fill: var(--ink);
+}
+
+.manuscript-folder__shadow {
+  fill: oklch(20% 0.05 265 / 22%);
+}
+
+.manuscript-folder__ear {
+  fill: oklch(90% 0.01 85);
+  stroke: var(--paper-edge);
+  stroke-width: 1;
+}
+
+.manuscript-folder__figure {
+  fill: oklch(96% 0.012 265);
+}
+
+.manuscript-folder__bar {
+  opacity: 0.45;
+  fill: var(--blue);
+}
+
+.manuscript-folder__bar--key {
+  opacity: 1;
+  fill: var(--mark);
+}
+
+/* Handwriting, and the ruled papers it sits on. */
+.manuscript-folder__ink {
+  fill: none;
+  stroke: oklch(38% 0.12 265);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.manuscript-folder__cut-stroke {
+  fill: none;
+  stroke: var(--cut);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.manuscript-folder__ruled {
+  opacity: 0.35;
+  fill: var(--blue);
+}
+
+.manuscript-folder__margin {
+  opacity: 0.6;
+  fill: var(--cut);
+}
+
+.manuscript-folder__hole {
+  fill: var(--blue);
+}
+
+.manuscript-folder__note-glue {
+  fill: oklch(88% 0.08 173);
+}
+
+/* The steps and the slider, along the foot of the figure. */
+.manuscript-folder__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--cell) * 0.75) var(--cell);
+  align-items: center;
+  padding: var(--cell) calc(var(--cell) * 1.5);
+  font-family: var(--font-label, ui-monospace, monospace);
+  font-size: 0.75rem;
+}
+
+.manuscript-folder__steps {
+  display: flex;
+  gap: calc(var(--cell) * 0.25);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.manuscript-folder__step {
+  padding: calc(var(--cell) * 0.35) calc(var(--cell) * 0.75);
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 1px solid oklch(100% 0 0 / 35%);
+  border-radius: 999px;
+  opacity: 0.8;
+}
+
+.manuscript-folder__step:hover {
+  opacity: 1;
+}
+
+.manuscript-folder__step[aria-current="step"] {
+  color: var(--blue);
+  background: oklch(100% 0 0);
+  border-color: oklch(100% 0 0);
+  opacity: 1;
+}
+
+.manuscript-folder__step:focus-visible,
+.manuscript-folder__range:focus-visible {
+  outline: 2px solid var(--mark);
+  outline-offset: 2px;
+}
+
+.manuscript-folder__range {
+  flex: 1 1 10rem;
+  min-width: 8rem;
+  accent-color: var(--mark);
+}

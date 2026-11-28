@@ -54,6 +54,13 @@ const ProcessSequence = lazy(() =>
   }))
 );
 
+/** The folder story (mess to manuscript), framed by the docs site the same way. */
+const ManuscriptFolder = lazy(() =>
+  import("./kit/ManuscriptFolder").then(({ ManuscriptFolder: Folder }) => ({
+    default: Folder,
+  }))
+);
+
 const ENTRY_AREAS = ["login", "signup", "reset"];
 
 function NotFound({ message }: { message: string }) {
@@ -167,6 +174,16 @@ function WorkspaceContent({
   const entryPage = ENTRY_AREAS.includes(area) ? `/${area}` : null;
   // The kit shows Pretext's components, which are under NDA: signed in only.
   const isEntry = !signed || entryPage;
+
+  if (area === "manuscript-folder") {
+    return (
+      <main className="process-embed">
+        <Suspense fallback={null}>
+          <ManuscriptFolder />
+        </Suspense>
+      </main>
+    );
+  }
 
   if (area === "process") {
     return (

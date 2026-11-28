@@ -1,0 +1,1478 @@
+---
+title: 'Manuscript folder'
+description: 'Loose notes drift, stack, file into a folder and come out as a finished manuscript. Drag it to move through the story.'
+keywords: ["pretext", "folder", "manuscript", "animation", "svg", "interactive"]
+---
+
+<Frame>
+  <iframe src="https://pretext.dallaspeters.com/#/manuscript-folder" title="The Pretex[t] manuscript folder, playing" loading="lazy" style={{ width: '100%', height: '520px', border: 0, display: 'block' }} />
+</Frame>
+
+It plays once, about 6 seconds, when half of it is on screen. Then it is yours to move:
+
+- **Drag** across the picture, left or right, to go back and forward through the story.
+- **Tap** the picture to play the rest. At the end, a tap plays it again from the mess.
+- **Use the steps or the slider** under the picture to jump to a beat.
+
+## The story
+
+1. **Mess.** Typed draft pages (one with a table, one with a chart), a ruled index card, a torn notebook page and sticky notes lie at angles and drift. One line is highlighted, and one note is struck out.
+2. **Sort.** One by one, the pieces turn straight and line up into a stack over an open folder. The folder is the kit's folder icon (Hugeicons `FolderOpenDotIcon`), drawn large.
+3. **File.** The stack drops into the folder. The front shuts flat, and the icon's dot turns mint.
+4. **Manuscript.** The loose papers become one clipped manuscript. It rises up out of the folder, its title and text are set, and the folder's dot becomes a mint check.
+
+Readers who set "reduce motion" in their system see the finished manuscript. The steps and the slider still work, with no motion.
+
+## Usage
+
+```tsx
+import { ManuscriptFolder } from "./kit/ManuscriptFolder";
+
+<ManuscriptFolder />                    // plays once when in view
+<ManuscriptFolder autoPlay={false} />   // waits for a drag, a tap or a step
+<ManuscriptFolder duration={9} />       // a slower play-through
+<ManuscriptFolder progress={0.38} />    // held on Sort, with no controls
+```
+
+| Prop        | Type      | Default | |
+| ----------- | --------- | ------- | --- |
+| `autoPlay`  | `boolean` | `true`  | Plays through once, the first time half of it is on screen. |
+| `duration`  | `number`  | `6`     | Seconds for the play-through. |
+| `progress`  | `number`  | none    | Holds the picture at one point, 0 (the mess) to 1 (the manuscript), and hides the controls. Mess 0, Sort 0.38, File 0.66, Manuscript 1. |
+| `className` | `string`  | none    | Added to the figure. |
+
+The figure fills its parent; give the parent a height. All the colors come from the kit: the primary blue, mint, ink and error.
+
+## Code
+
+<CodeGroup>
+
+```tsx ManuscriptFolder.tsx
+import { useReducedMotion } from "motion/react";
+import {
+  type PointerEvent as ReactPointerEvent,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
+import "./ManuscriptFolder.css";
+import { Paper, Paragraph } from "./manuscriptPaper";
+import {
+  clamp,
+  endingOf,
+  FOLDER_AT,
+  FOLDER_BACK,
+  FOLDER_STEPS,
+  frontOf,
+  isFiled,
+  PIECES,
+  poseOf,
+  SCENE,
+  span,
+  stepAt,
+} from "./manuscriptScene";
+
+/**
+ * Loose pages, notes and scraps that drift, line up into a stack, drop into
+ * a folder, and come out as a finished manuscript. It plays through once
+ * when it is on screen. Drag across it, or use the slider or the steps, to
+ * move through the story by hand.
+ */
+export interface ManuscriptFolderProps {
+  /** Play through on its own when it comes into view. */
+  autoPlay?: boolean;
+  className?: string;
+  /** Seconds for the play-through. */
+  duration?: number;
+  /** Hold at this point (0 the mess, 1 the manuscript); hides the controls. */
+  progress?: number;
+}
+
+/** How long a step button takes to get there, in seconds. */
+const STEP_TWEEN = 0.9;
+/** The pause before the play-through starts, in ms. */
+const START_DELAY = 700;
+/** A press that moves less than this is a tap, not a drag, in px. */
+const TAP = 4;
+
+interface Tween {
+  dur: number;
+  from: number;
+  start: number;
+  to: number;
+}
+
+/** Where the manuscript's top edge starts (down in the folder) and ends. */
+const MANUSCRIPT_TOP = { in: FOLDER_AT.mouth + 18, out: 30 } as const;
+
+/**
+ * The finished, clipped manuscript. It starts down inside the folder, under
+ * the front, and rises out of the mouth. The caller clips it at the folder's
+ * floor, so no part of it shows below the folder.
+ */
+function Manuscript({ p }: { p: number }) {
+  const end = endingOf(p);
+  const w = 212;
+  const h = 268;
+  const top =
+    MANUSCRIPT_TOP.in + (MANUSCRIPT_TOP.out - MANUSCRIPT_TOP.in) * end.rise;
+  const titleW = (w - 56) * end.lines;
+  return (
+    <g
+      className="manuscript-folder__manuscript"
+      transform={`translate(${FOLDER_AT.x} ${top + h / 2})`}
+    >
+      <rect
+        className="manuscript-folder__sheet manuscript-folder__sheet--under"
+        height={h}
+        width={w}
+        x={-w / 2 + 8}
+        y={-h / 2 + 8}
+      />
+      <rect
+        className="manuscript-folder__sheet manuscript-folder__sheet--under"
+        height={h}
+        width={w}
+        x={-w / 2 + 4}
+        y={-h / 2 + 4}
+      />
+      <rect
+        className="manuscript-folder__sheet"
+        height={h}
+        width={w}
+        x={-w / 2}
+        y={-h / 2}
+      />
+      <text
+        className="manuscript-folder__kicker"
+        x={-w / 2 + 28}
+        y={-h / 2 + 44}
+      >
+        FINAL MANUSCRIPT
+      </text>
+      <rect
+        className="manuscript-folder__title"
+        height={6}
+        rx={1}
+        width={titleW}
+        x={-w / 2 + 28}
+        y={-h / 2 + 60}
+      />
+      <rect
+        className="manuscript-folder__title"
+        height={6}
+        rx={1}
+        width={titleW * 0.66}
+        x={-w / 2 + 28}
+        y={-h / 2 + 72}
+      />
+      <rect
+        className="manuscript-folder__rule"
+        height={1.5}
+        width={(w - 56) * end.lines}
+        x={-w / 2 + 28}
+        y={-h / 2 + 100}
+      />
+      <g opacity={end.lines}>
+        <Paragraph lines={8} w={w - 56} x={-w / 2 + 28} y={-h / 2 + 114} />
+        <Paragraph
+          indent={12}
+          lines={9}
+          seed={4}
+          w={w - 56}
+          x={-w / 2 + 28}
+          y={-h / 2 + 114 + 8 * 6.5 + 7}
+        />
+      </g>
+      <rect
+        className="manuscript-folder__clip"
+        height={22}
+        rx={3}
+        width={64}
+        x={-32}
+        y={-h / 2 - 11}
+      />
+    </g>
+  );
+}
+
+/** The folder's back: the kit icon's tabbed outline, filled. */
+function FolderBack() {
+  return (
+    <>
+      <path className="manuscript-folder__folder-fill" d={FOLDER_BACK.fill} />
+      <path className="manuscript-folder__folder-line" d={FOLDER_BACK.line} />
+    </>
+  );
+}
+
+/**
+ * The front: the icon's tipped-open flap, which shuts flat. Its dot turns
+ * mint when the papers are in, and becomes a ticked seal at the end.
+ */
+function FolderFront({ p }: { p: number }) {
+  const { dot, path } = frontOf(p);
+  const ready = span(p, 0.64, 0.72);
+  const { check } = endingOf(p);
+  const r = 5 + ready * 2 + check * 9;
+  return (
+    <>
+      <path className="manuscript-folder__folder-front" d={path} />
+      <circle className="manuscript-folder__dot" cx={dot.x} cy={dot.y} r={r} />
+      <circle
+        className="manuscript-folder__dot manuscript-folder__dot--ready"
+        cx={dot.x}
+        cy={dot.y}
+        opacity={ready}
+        r={r}
+      />
+      {check > 0 && (
+        <path
+          className="manuscript-folder__tick"
+          d={`M${dot.x - 7} ${dot.y} l5 5 l10 -11`}
+          pathLength={1}
+          strokeDasharray={1}
+          strokeDashoffset={1 - check}
+        />
+      )}
+    </>
+  );
+}
+
+const useInView = (ref: React.RefObject<Element | null>) => {
+  const [seen, setSeen] = useState(false);
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) {
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const on = Boolean(entry?.isIntersecting);
+        setInView(on);
+        if (on) {
+          setSeen(true);
+        }
+      },
+      { threshold: 0.5 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref]);
+  return { inView, seen };
+};
+
+export function ManuscriptFolder({
+  autoPlay = true,
+  className,
+  duration = 6,
+  progress,
+}: ManuscriptFolderProps) {
+  const reduced = Boolean(useReducedMotion());
+  const held = progress !== undefined;
+  const figureRef = useRef<HTMLElement>(null);
+  const inFolderId = useId();
+  const { inView, seen } = useInView(figureRef);
+  const [p, setP] = useState(() => {
+    if (held) {
+      return clamp(progress);
+    }
+    return reduced ? 1 : 0;
+  });
+  const [clock, setClock] = useState(0);
+  const pRef = useRef(p);
+  const tween = useRef<Tween | null>(null);
+  const drag = useRef<{ moved: boolean; p0: number; x0: number } | null>(null);
+
+  const show = useCallback((next: number) => {
+    pRef.current = next;
+    setP(next);
+  }, []);
+
+  const goTo = (to: number, dur: number, delay = 0) => {
+    if (reduced) {
+      tween.current = null;
+      show(to);
+      return;
+    }
+    tween.current = {
+      dur: dur * 1000,
+      from: pRef.current,
+      start: performance.now() + delay,
+      to,
+    };
+  };
+
+  useEffect(() => {
+    if (held) {
+      show(clamp(progress));
+    }
+  }, [held, progress, show]);
+
+  // The play-through, once, the first time it is on screen.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: goTo reads refs; it starts once.
+  useEffect(() => {
+    if (seen && autoPlay && !held && !reduced && pRef.current === 0) {
+      goTo(1, duration, START_DELAY);
+    }
+  }, [seen]);
+
+  // One frame loop while it is on screen: tweens, and the mess drifting.
+  useEffect(() => {
+    if (!inView || reduced || held) {
+      return;
+    }
+    let frame = 0;
+    const tick = (now: number) => {
+      const tw = tween.current;
+      if (tw && now >= tw.start) {
+        const k = clamp((now - tw.start) / tw.dur);
+        show(tw.from + (tw.to - tw.from) * k);
+        if (k >= 1) {
+          tween.current = null;
+        }
+      }
+      if (pRef.current < 0.2) {
+        setClock(now / 1000);
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [inView, reduced, held, show]);
+
+  const onPointerDown = (e: ReactPointerEvent<SVGSVGElement>) => {
+    if (held) {
+      return;
+    }
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { moved: false, p0: pRef.current, x0: e.clientX };
+  };
+
+  const onPointerMove = (e: ReactPointerEvent<SVGSVGElement>) => {
+    const d = drag.current;
+    if (!d) {
+      return;
+    }
+    const dx = e.clientX - d.x0;
+    if (!d.moved && Math.abs(dx) < TAP) {
+      return;
+    }
+    d.moved = true;
+    tween.current = null;
+    const width = e.currentTarget.getBoundingClientRect().width || 1;
+    show(clamp(d.p0 + dx / width));
+  };
+
+  const onPointerUp = () => {
+    const d = drag.current;
+    drag.current = null;
+    if (d && !d.moved) {
+      // A tap plays the rest, or plays it again from the mess.
+      if (pRef.current >= 1) {
+        show(0);
+        goTo(1, duration, 300);
+      } else {
+        goTo(1, duration * (1 - pRef.current));
+      }
+    }
+  };
+
+  const step = stepAt(p);
+  const filed = isFiled(p);
+  const { papersOut } = endingOf(p);
+  const pieces = (
+    <g className="manuscript-folder__pieces" opacity={1 - papersOut}>
+      {PIECES.map((piece, i) => {
+        const pose = poseOf(piece, i, p, clock);
+        return (
+          <g
+            key={piece.id}
+            transform={`translate(${pose.x.toFixed(2)} ${pose.y.toFixed(2)}) rotate(${pose.r.toFixed(2)})`}
+          >
+            <Paper piece={piece} />
+          </g>
+        );
+      })}
+    </g>
+  );
+
+  return (
+    <figure
+      className={["manuscript-folder", className].filter(Boolean).join(" ")}
+      ref={figureRef}
+    >
+      <svg
+        aria-label={`From loose notes to a finished manuscript: ${FOLDER_STEPS[step]?.label}`}
+        className="manuscript-folder__scene"
+        onPointerCancel={() => {
+          drag.current = null;
+        }}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        role="img"
+        viewBox={`0 0 ${SCENE.width} ${SCENE.height}`}
+      >
+        <defs>
+          <clipPath id={inFolderId}>
+            <rect height={FOLDER_AT.floor} width={SCENE.width} x={0} y={0} />
+          </clipPath>
+        </defs>
+        <FolderBack />
+        {filed && papersOut < 1 && pieces}
+        {papersOut > 0 && (
+          <g clipPath={`url(#${inFolderId})`}>
+            <Manuscript p={p} />
+          </g>
+        )}
+        <FolderFront p={p} />
+        {!filed && pieces}
+      </svg>
+      {held ? null : (
+        <div className="manuscript-folder__controls">
+          <ol className="manuscript-folder__steps">
+            {FOLDER_STEPS.map((s, i) => (
+              <li key={s.label}>
+                <button
+                  aria-current={i === step ? "step" : undefined}
+                  className="manuscript-folder__step"
+                  onClick={() => goTo(s.at, STEP_TWEEN)}
+                  type="button"
+                >
+                  {s.label}
+                </button>
+              </li>
+            ))}
+          </ol>
+          <input
+            aria-label="From mess to manuscript"
+            className="manuscript-folder__range"
+            max={100}
+            min={0}
+            onChange={(e) => {
+              tween.current = null;
+              show(Number(e.currentTarget.value) / 100);
+            }}
+            type="range"
+            value={Math.round(p * 100)}
+          />
+        </div>
+      )}
+    </figure>
+  );
+}
+```
+
+```ts manuscriptScene.ts
+/**
+ * The folder story as plain numbers: where each loose piece of paper is at
+ * any point from 0 (the mess) to 1 (the manuscript). The component only
+ * draws what this returns, so a held step, a drag and the play-through all
+ * show the same picture for the same progress.
+ */
+
+/** The scene's own units: the SVG viewBox. */
+export const SCENE = { height: 420, width: 640 } as const;
+
+/** The four beats, and the progress each one is shown at. */
+export const FOLDER_STEPS = [
+  { at: 0, label: "Mess" },
+  { at: 0.38, label: "Sort" },
+  { at: 0.66, label: "File" },
+  { at: 1, label: "Manuscript" },
+] as const;
+
+/** Where one beat hands over to the next. */
+const STEP_ENDS = [0.14, 0.44, 0.8];
+
+export const stepAt = (p: number): number => {
+  const i = STEP_ENDS.findIndex((end) => p < end);
+  return i === -1 ? FOLDER_STEPS.length - 1 : i;
+};
+
+export const clamp = (n: number, lo = 0, hi = 1) =>
+  Math.min(hi, Math.max(lo, n));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+/** Eased progress through the part of the story from a to b. */
+export const span = (p: number, a: number, b: number) => {
+  const t = clamp((p - a) / (b - a));
+  return t * t * t * (t * (t * 6 - 15) + 10);
+};
+
+export type PieceKind =
+  | "draft"
+  | "figure"
+  | "table"
+  | "note"
+  | "card"
+  | "scrap";
+
+export interface Piece {
+  /** A cut word or a highlighted one, drawn on the paper. */
+  accent?: "cut" | "mark";
+  /** A page's number, or a note's handwriting seed. */
+  folio?: number;
+  h: number;
+  id: string;
+  kind: PieceKind;
+  /** Where it lies in the mess: centre, and degrees. */
+  mess: { r: number; x: number; y: number };
+  /** Its place in the sorted stack, from the stack's centre. */
+  stack: { dx: number; dy: number; r: number };
+  w: number;
+}
+
+/**
+ * The folder is the kit's folder icon (Hugeicons FolderOpenDotIcon, 24
+ * units) drawn large: an icon unit is 13 scene units, and the icon's (2, 4)
+ * corner sits at (190, 130).
+ */
+const UNIT = 13;
+const sx = (x: number) => 190 + (x - 2) * UNIT;
+const sy = (y: number) => 130 + (y - 4) * UNIT;
+const pt = ([x, y]: readonly [number, number]) =>
+  `${sx(x).toFixed(1)} ${sy(y).toFixed(1)}`;
+
+/** The back: filled, then the icon's own line round its tab. */
+export const FOLDER_BACK = {
+  // The bottom follows the front's rounded corner, so no fill shows past it.
+  fill: `M${pt([2, 4])} L${pt([8, 4])} L${pt([10.5, 6.5])} L${pt([20, 6.5])} L${pt([20, 20])} L${pt([19.5, 22])} L${pt([3.94, 22])} C${pt([2.87, 22])} ${pt([2, 21.13])} ${pt([2, 20.06])} Z`,
+  line: `M${pt([2, 20.06])} V${sy(4)} H${sx(8)} L${pt([10.5, 6.5])} H${sx(20)} V${sy(10)}`,
+};
+
+/** The stack's centre before it drops into the folder, and how far it drops. */
+const STACK = { drop: 156, x: 312, y: 110 } as const;
+
+export const PIECES: Piece[] = [
+  {
+    folio: 3,
+    h: 192,
+    id: "table",
+    kind: "table",
+    mess: { r: -19, x: 116, y: 120 },
+    stack: { dx: -3, dy: 2, r: -1.5 },
+    w: 156,
+  },
+  {
+    accent: "mark",
+    folio: 1,
+    h: 192,
+    id: "draft",
+    kind: "draft",
+    mess: { r: 13, x: 522, y: 140 },
+    stack: { dx: 2, dy: 0, r: 1 },
+    w: 156,
+  },
+  {
+    accent: "cut",
+    h: 104,
+    id: "card",
+    kind: "card",
+    mess: { r: 9, x: 146, y: 336 },
+    stack: { dx: 6, dy: 40, r: 0.5 },
+    w: 156,
+  },
+  {
+    folio: 2,
+    h: 192,
+    id: "figure",
+    kind: "figure",
+    mess: { r: -7, x: 468, y: 318 },
+    stack: { dx: 0, dy: -2, r: -0.5 },
+    w: 156,
+  },
+  {
+    h: 82,
+    id: "scrap",
+    kind: "scrap",
+    mess: { r: 28, x: 312, y: 66 },
+    stack: { dx: -28, dy: -46, r: -2 },
+    w: 112,
+  },
+  {
+    accent: "mark",
+    folio: 2,
+    h: 70,
+    id: "note-1",
+    kind: "note",
+    mess: { r: -14, x: 300, y: 236 },
+    stack: { dx: 56, dy: -60, r: 3 },
+    w: 70,
+  },
+  {
+    folio: 6,
+    h: 70,
+    id: "note-2",
+    kind: "note",
+    mess: { r: 22, x: 590, y: 356 },
+    stack: { dx: -58, dy: -62, r: -3 },
+    w: 70,
+  },
+];
+
+export interface Pose {
+  r: number;
+  x: number;
+  y: number;
+}
+
+/**
+ * Where a piece is at progress p. t is the clock, in seconds: the mess
+ * keeps drifting while it is a mess, and goes still as it is sorted.
+ */
+export const poseOf = (piece: Piece, i: number, p: number, t: number): Pose => {
+  const sorted = span(p, 0.1 + i * 0.03, 0.32 + i * 0.03);
+  const filed = span(p, 0.46, 0.62);
+  const drift = 1 - span(p, 0.02, 0.2);
+  const stackX = STACK.x + piece.stack.dx;
+  const stackY = STACK.y + piece.stack.dy + filed * STACK.drop;
+  return {
+    r:
+      lerp(piece.mess.r, piece.stack.r, sorted) +
+      drift * 2.4 * Math.sin(t * 0.5 + i * 2.1),
+    x:
+      lerp(piece.mess.x, stackX, sorted) +
+      drift * 7 * Math.sin(t * 0.6 + i * 1.7),
+    y:
+      lerp(piece.mess.y, stackY, sorted) +
+      drift * 6 * Math.cos(t * 0.45 + i * 1.3),
+  };
+};
+
+/** Once the stack starts down, the papers go behind the folder's front. */
+export const isFiled = (p: number) => p >= 0.46;
+
+type IconPoint = readonly [number, number];
+
+/** The front's points in icon units, open (the icon) and shut (flat). */
+const FRONT: { open: IconPoint; shut: IconPoint }[] = [
+  { open: [3.94, 22], shut: [2, 22] },
+  { open: [19.5, 22], shut: [20, 22] },
+  { open: [22, 10.5], shut: [20, 7.5] },
+  { open: [8, 10.5], shut: [2, 7.5] },
+  { open: [5.83, 20.47], shut: [2, 20.47] },
+  { open: [5.64, 21.36], shut: [2, 21.36] },
+  { open: [4.85, 22], shut: [2, 22] },
+  { open: [2.87, 22], shut: [2, 21.4] },
+  { open: [2, 21.13], shut: [2, 20.7] },
+];
+
+/** The front, as an SVG path: tipped open like the icon, then shut. */
+export const frontOf = (
+  p: number
+): { dot: { x: number; y: number }; path: string } => {
+  const shut = span(p, 0.56, 0.7);
+  const q = FRONT.map(
+    ({ open, shut: closed }): IconPoint => [
+      lerp(open[0], closed[0], shut),
+      lerp(open[1], closed[1], shut),
+    ]
+  );
+  const at = (i: number) => pt(q[i] ?? [0, 0]);
+  return {
+    dot: { x: sx(lerp(14, 11, shut)), y: sy(lerp(15.75, 14.75, shut)) },
+    path: `M${at(0)} L${at(1)} L${at(2)} L${at(3)} L${at(4)} C${at(5)} ${at(6)} ${at(0)} Z M${at(0)} C${at(7)} ${at(8)} ${pt([2, 20.06])}`,
+  };
+};
+
+/** The shut folder's middle, its mouth (the front's top edge) and its floor. */
+export const FOLDER_AT = { floor: sy(22), mouth: sy(7.5), x: sx(11) } as const;
+
+/** The loose papers giving way, and the manuscript rising out of the folder. */
+export const endingOf = (p: number) => ({
+  check: span(p, 0.92, 1),
+  lines: span(p, 0.8, 0.95),
+  papersOut: span(p, 0.72, 0.78),
+  rise: span(p, 0.74, 0.92),
+});
+```
+
+```tsx manuscriptPaper.tsx
+import type { Piece } from "./manuscriptScene";
+
+/**
+ * The loose papers of the folder story, each drawn round its own centre:
+ * typed pages set like a journal draft, a page with a chart, a page with a
+ * table, a ruled index card, a torn notebook scrap and sticky notes. Typed
+ * text is thin rules in paragraphs; handwriting is a wavy stroke.
+ */
+
+/** A typed line's thickness, and the step from one line to the next. */
+const TYPE = 2.2;
+const LEADING = 6.5;
+
+/** A word-ish rhythm, so typed lines end at different places. */
+const RAG = [0.96, 0.9, 1, 0.93, 0.98, 0.88, 0.95, 1, 0.91];
+
+/** A paragraph of typed lines; the last line is short. */
+export function Paragraph({
+  first = 0,
+  indent = 0,
+  lines,
+  seed = 0,
+  w,
+  x,
+  y,
+}: {
+  /** Index of the first line, so a highlight or a cut can find its line. */
+  first?: number;
+  indent?: number;
+  lines: number;
+  seed?: number;
+  w: number;
+  x: number;
+  y: number;
+}) {
+  const rows = Array.from({ length: lines }, (_, i) => i);
+  return (
+    <>
+      {rows.map((i) => {
+        const last = i === lines - 1;
+        const lead = i === 0 ? indent : 0;
+        const width =
+          (w - lead) * (last ? 0.48 : (RAG[(i + seed) % RAG.length] ?? 1));
+        return (
+          <rect
+            className="manuscript-folder__type"
+            data-line={first + i}
+            height={TYPE}
+            key={i}
+            rx={TYPE / 2}
+            width={width}
+            x={x + lead}
+            y={y + i * LEADING}
+          />
+        );
+      })}
+    </>
+  );
+}
+
+/** A heading: one or two heavier lines. */
+function Heading({
+  w,
+  x,
+  y,
+  two = true,
+}: {
+  two?: boolean;
+  w: number;
+  x: number;
+  y: number;
+}) {
+  return (
+    <>
+      <rect
+        className="manuscript-folder__heading"
+        height={4.5}
+        rx={1}
+        width={w * 0.86}
+        x={x}
+        y={y}
+      />
+      {two ? (
+        <rect
+          className="manuscript-folder__heading"
+          height={4.5}
+          rx={1}
+          width={w * 0.52}
+          x={x}
+          y={y + 8}
+        />
+      ) : null}
+    </>
+  );
+}
+
+/** Handwriting: a wavy stroke broken into words. */
+function Scrawl({
+  seed = 0,
+  w,
+  x,
+  y,
+}: {
+  seed?: number;
+  w: number;
+  x: number;
+  y: number;
+}) {
+  let d = "";
+  let at = 0;
+  let word = 0;
+  while (at < w) {
+    const len = Math.min(w - at, 12 + ((seed + word * 7) % 4) * 6);
+    for (let k = 0; k <= len; k += 2.5) {
+      const dy = Math.sin((at + k) * 0.9 + seed) * 1.6;
+      d += `${k === 0 ? "M" : "L"}${(x + at + k).toFixed(1)} ${(y + dy).toFixed(1)} `;
+    }
+    at += len + 5;
+    word += 1;
+  }
+  return <path className="manuscript-folder__ink" d={d} />;
+}
+
+/** The page outline with its top-right corner folded down. */
+const sheetPoints = (w: number, h: number, ear: number) =>
+  [
+    [-w / 2, -h / 2],
+    [w / 2 - ear, -h / 2],
+    [w / 2, -h / 2 + ear],
+    [w / 2, h / 2],
+    [-w / 2, h / 2],
+  ]
+    .map(([a, b]) => `${a},${b}`)
+    .join(" ");
+
+/** The paper's shadow on whatever is under it. */
+function Shadow({ h, w }: { h: number; w: number }) {
+  return (
+    <rect
+      className="manuscript-folder__shadow"
+      height={h}
+      rx={2}
+      width={w}
+      x={-w / 2 + 2}
+      y={-h / 2 + 3}
+    />
+  );
+}
+
+function Sheet({ ear = 0, h, w }: { ear?: number; h: number; w: number }) {
+  return (
+    <>
+      <Shadow h={h} w={w} />
+      <polygon
+        className="manuscript-folder__paper"
+        points={sheetPoints(w, h, ear)}
+      />
+      {ear > 0 ? (
+        <polygon
+          className="manuscript-folder__ear"
+          points={`${w / 2 - ear},${-h / 2} ${w / 2 - ear},${-h / 2 + ear} ${w / 2},${-h / 2 + ear}`}
+        />
+      ) : null}
+    </>
+  );
+}
+
+/** The running head and folio that make a sheet read as a page of a draft. */
+function PageFurniture({ h, n, w }: { h: number; n: number; w: number }) {
+  const left = -w / 2 + 16;
+  return (
+    <>
+      <rect
+        className="manuscript-folder__faint"
+        height={1.6}
+        width={42}
+        x={left}
+        y={-h / 2 + 11}
+      />
+      <text
+        className="manuscript-folder__folio"
+        textAnchor="middle"
+        x={0}
+        y={h / 2 - 9}
+      >
+        {n}
+      </text>
+    </>
+  );
+}
+
+function DraftPage({ piece }: { piece: Piece }) {
+  const { h, w } = piece;
+  const x = -w / 2 + 16;
+  const inner = w - 32;
+  const top = -h / 2;
+  return (
+    <>
+      <Sheet ear={14} h={h} w={w} />
+      <PageFurniture h={h} n={piece.folio ?? 1} w={w} />
+      <Heading w={inner} x={x} y={top + 22} />
+      {piece.accent === "mark" ? (
+        <rect
+          className="manuscript-folder__mark"
+          height={6}
+          width={inner * 0.62}
+          x={x - 1}
+          y={top + 46 + LEADING * 2 - 2}
+        />
+      ) : null}
+      <Paragraph lines={6} w={inner} x={x} y={top + 46} />
+      <Paragraph
+        indent={10}
+        lines={7}
+        seed={3}
+        w={inner}
+        x={x}
+        y={top + 46 + LEADING * 6 + 6}
+      />
+      <Paragraph
+        indent={10}
+        lines={5}
+        seed={5}
+        w={inner}
+        x={x}
+        y={top + 46 + LEADING * 13 + 12}
+      />
+    </>
+  );
+}
+
+const BARS = [0.45, 0.7, 0.55, 0.9, 0.65, 0.8];
+
+function FigurePage({ piece }: { piece: Piece }) {
+  const { h, w } = piece;
+  const x = -w / 2 + 16;
+  const inner = w - 32;
+  const top = -h / 2;
+  const chartY = top + 62;
+  const chartH = 56;
+  const barW = inner / (BARS.length * 1.6);
+  return (
+    <>
+      <Sheet ear={14} h={h} w={w} />
+      <PageFurniture h={h} n={piece.folio ?? 2} w={w} />
+      <Paragraph lines={4} seed={2} w={inner} x={x} y={top + 24} />
+      <rect
+        className="manuscript-folder__figure"
+        height={chartH}
+        width={inner}
+        x={x}
+        y={chartY}
+      />
+      {BARS.map((b, i) => (
+        <rect
+          className={
+            i === 3
+              ? "manuscript-folder__bar manuscript-folder__bar--key"
+              : "manuscript-folder__bar"
+          }
+          height={(chartH - 12) * b}
+          key={b}
+          width={barW}
+          x={x + 8 + i * barW * 1.55}
+          y={chartY + chartH - 6 - (chartH - 12) * b}
+        />
+      ))}
+      <rect
+        className="manuscript-folder__faint"
+        height={1.8}
+        width={inner * 0.7}
+        x={x}
+        y={chartY + chartH + 6}
+      />
+      <Paragraph
+        indent={10}
+        lines={6}
+        seed={4}
+        w={inner}
+        x={x}
+        y={chartY + chartH + 18}
+      />
+    </>
+  );
+}
+
+function TablePage({ piece }: { piece: Piece }) {
+  const { h, w } = piece;
+  const x = -w / 2 + 16;
+  const inner = w - 32;
+  const top = -h / 2;
+  const rowsY = top + 58;
+  const rowH = 10;
+  const rows = Array.from({ length: 8 }, (_, i) => i);
+  const cols = [0, 0.42, 0.64, 0.84];
+  return (
+    <>
+      <Sheet ear={14} h={h} w={w} />
+      <PageFurniture h={h} n={piece.folio ?? 3} w={w} />
+      <Heading two={false} w={inner} x={x} y={top + 22} />
+      <Paragraph lines={2} seed={6} w={inner} x={x} y={top + 34} />
+      <rect
+        className="manuscript-folder__rule-ink"
+        height={1.4}
+        width={inner}
+        x={x}
+        y={rowsY - 3}
+      />
+      {rows.map((r) =>
+        cols.map((c, ci) => (
+          <rect
+            className={
+              r === 0 ? "manuscript-folder__heading" : "manuscript-folder__type"
+            }
+            height={r === 0 ? 2.6 : TYPE}
+            key={`${r}-${c}`}
+            rx={1}
+            width={
+              inner *
+              (ci === 0 ? 0.32 : 0.12) *
+              (r === 0 ? 1 : (RAG[(r + ci) % RAG.length] ?? 1))
+            }
+            x={x + inner * c}
+            y={rowsY + 2 + r * rowH}
+          />
+        ))
+      )}
+      <rect
+        className="manuscript-folder__faint"
+        height={0.8}
+        width={inner}
+        x={x}
+        y={rowsY + rowH - 2}
+      />
+      <rect
+        className="manuscript-folder__rule-ink"
+        height={1.4}
+        width={inner}
+        x={x}
+        y={rowsY + rows.length * rowH}
+      />
+      <Paragraph
+        indent={10}
+        lines={5}
+        seed={1}
+        w={inner}
+        x={x}
+        y={rowsY + rows.length * rowH + 12}
+      />
+    </>
+  );
+}
+
+/** A ruled index card: a red line at the top, blue rules, handwriting. */
+function Card({ piece }: { piece: Piece }) {
+  const { h, w } = piece;
+  const top = -h / 2;
+  const rules = Array.from({ length: Math.floor((h - 34) / 13) }, (_, i) => i);
+  return (
+    <>
+      <Sheet h={h} w={w} />
+      <rect
+        className="manuscript-folder__margin"
+        height={1.2}
+        width={w}
+        x={-w / 2}
+        y={top + 22}
+      />
+      {rules.map((i) => (
+        <rect
+          className="manuscript-folder__ruled"
+          height={0.8}
+          key={i}
+          width={w}
+          x={-w / 2}
+          y={top + 35 + i * 13}
+        />
+      ))}
+      <Scrawl seed={1} w={w * 0.55} x={-w / 2 + 12} y={top + 15} />
+      <Scrawl seed={4} w={w * 0.8} x={-w / 2 + 12} y={top + 31} />
+      <Scrawl seed={7} w={w * 0.7} x={-w / 2 + 12} y={top + 44} />
+      <Scrawl seed={2} w={w * 0.45} x={-w / 2 + 12} y={top + 57} />
+      {piece.accent === "cut" ? (
+        <path
+          className="manuscript-folder__cut-stroke"
+          d={`M${-w / 2 + 10} ${top + 45} L${-w / 2 + 10 + w * 0.72} ${top + 43}`}
+        />
+      ) : null}
+    </>
+  );
+}
+
+const TORN = [0, 5, 2, 7, 3, 6, 1, 5, 2, 4];
+
+/** A notebook page torn off at the foot: punched holes, rules, a margin. */
+function Scrap({ piece }: { piece: Piece }) {
+  const { h, w } = piece;
+  const top = -h / 2;
+  const step = w / (TORN.length - 1);
+  const torn = TORN.map(
+    (dip, i) => `${-w / 2 + i * step},${h / 2 - dip}`
+  ).reverse();
+  const points = [`${-w / 2},${top}`, `${w / 2},${top}`, ...torn].join(" ");
+  const rules = Array.from({ length: Math.floor((h - 16) / 11) }, (_, i) => i);
+  return (
+    <>
+      <polygon
+        className="manuscript-folder__shadow"
+        points={points}
+        transform="translate(2 3)"
+      />
+      <polygon className="manuscript-folder__paper" points={points} />
+      {rules.map((i) => (
+        <rect
+          className="manuscript-folder__ruled"
+          height={0.8}
+          key={i}
+          width={w}
+          x={-w / 2}
+          y={top + 14 + i * 11}
+        />
+      ))}
+      <rect
+        className="manuscript-folder__margin"
+        height={h - 6}
+        width={1}
+        x={-w / 2 + 20}
+        y={top}
+      />
+      {[0.22, 0.5, 0.78].map((k) => (
+        <circle
+          className="manuscript-folder__hole"
+          cx={-w / 2 + 9}
+          cy={top + h * k - 4}
+          key={k}
+          r={3}
+        />
+      ))}
+      <Scrawl seed={3} w={w * 0.6} x={-w / 2 + 26} y={top + 22} />
+      <Scrawl seed={6} w={w * 0.5} x={-w / 2 + 26} y={top + 33} />
+      <Scrawl seed={9} w={w * 0.35} x={-w / 2 + 26} y={top + 44} />
+    </>
+  );
+}
+
+/** A sticky note: two lines of handwriting, a darker glued strip. */
+function Note({ piece }: { piece: Piece }) {
+  const { h, w } = piece;
+  const top = -h / 2;
+  return (
+    <>
+      <Shadow h={h} w={w} />
+      <rect
+        className="manuscript-folder__note"
+        height={h}
+        width={w}
+        x={-w / 2}
+        y={top}
+      />
+      <rect
+        className="manuscript-folder__note-glue"
+        height={12}
+        width={w}
+        x={-w / 2}
+        y={top}
+      />
+      <Scrawl seed={piece.folio ?? 2} w={w * 0.7} x={-w / 2 + 9} y={top + 28} />
+      <Scrawl
+        seed={(piece.folio ?? 2) + 5}
+        w={w * 0.5}
+        x={-w / 2 + 9}
+        y={top + 42}
+      />
+      {piece.accent === "mark" ? (
+        <path
+          className="manuscript-folder__ink"
+          d={`M${-w / 2 + 9} ${top + 56} q 12 6 24 0 t 24 0`}
+        />
+      ) : null}
+    </>
+  );
+}
+
+/** One piece of paper, drawn round its own centre. */
+export function Paper({ piece }: { piece: Piece }) {
+  switch (piece.kind) {
+    case "draft":
+      return <DraftPage piece={piece} />;
+    case "figure":
+      return <FigurePage piece={piece} />;
+    case "table":
+      return <TablePage piece={piece} />;
+    case "card":
+      return <Card piece={piece} />;
+    case "scrap":
+      return <Scrap piece={piece} />;
+    default:
+      return <Note piece={piece} />;
+  }
+}
+```
+
+```css ManuscriptFolder.css
+/* The folder story, on the same ruled blue as the process sequence: loose
+   papers drift, stack, file into a folder and come out as a manuscript.
+   Every shape is drawn by ManuscriptFolder.tsx from one progress value;
+   this file only colours them. */
+.manuscript-folder {
+  --blue: var(--kit-primary, var(--color-primary, #2853dd));
+  --paper: oklch(98.4% 0.006 85);
+  --paper-edge: oklch(30% 0.02 265 / 22%);
+  --folder: color-mix(in oklch, var(--blue) 88%, black);
+  --folder-front: color-mix(in oklch, var(--blue) 94%, black);
+  --ink: var(--kit-ink, var(--color-ink, #2c312b));
+  --mark: var(--kit-mint, var(--color-mint, #5fd3b3));
+  --cut: var(--kit-error, var(--color-error, #d9534f));
+  --note: oklch(93% 0.07 173);
+  --line: oklch(100% 0 0 / 19%);
+  --line-firm: oklch(100% 0 0 / 28%);
+  --cell: 14px;
+
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  color: oklch(100% 0 0);
+  background-color: var(--blue);
+  background-image:
+    linear-gradient(var(--line-firm) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-firm) 1px, transparent 1px),
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size:
+    calc(var(--cell) * 5) calc(var(--cell) * 5),
+    calc(var(--cell) * 5) calc(var(--cell) * 5),
+    var(--cell) var(--cell),
+    var(--cell) var(--cell);
+}
+
+.manuscript-folder__scene {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  touch-action: pan-y;
+  cursor: ew-resize;
+  user-select: none;
+}
+
+.manuscript-folder__paper,
+.manuscript-folder__sheet {
+  fill: var(--paper);
+  stroke: var(--paper-edge);
+  stroke-width: 1;
+}
+
+.manuscript-folder__sheet--under {
+  fill: oklch(94% 0.008 85);
+}
+
+.manuscript-folder__note {
+  fill: var(--note);
+  stroke: var(--paper-edge);
+  stroke-width: 1;
+}
+
+.manuscript-folder__line {
+  opacity: 0.22;
+  fill: var(--ink);
+}
+
+.manuscript-folder__rule {
+  opacity: 0.55;
+  fill: var(--blue);
+}
+
+.manuscript-folder__mark {
+  opacity: 0.75;
+  fill: var(--mark);
+}
+
+.manuscript-folder__cut {
+  fill: var(--cut);
+}
+
+.manuscript-folder__kicker {
+  font-family: var(--font-label, ui-monospace, monospace);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  fill: var(--blue);
+}
+
+.manuscript-folder__title {
+  opacity: 0.85;
+  fill: var(--ink);
+}
+
+.manuscript-folder__clip {
+  fill: var(--ink);
+}
+
+.manuscript-folder__tick {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The folder is the kit's folder icon, drawn large: the icon's square-capped
+   line in paper over a fill a shade darker than the ground. */
+.manuscript-folder__folder-fill {
+  fill: var(--folder);
+}
+
+.manuscript-folder__folder-line,
+.manuscript-folder__folder-front {
+  stroke: var(--paper);
+  stroke-width: 4;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.manuscript-folder__folder-line {
+  fill: none;
+}
+
+.manuscript-folder__folder-front {
+  fill: var(--folder-front);
+}
+
+.manuscript-folder__dot {
+  fill: var(--paper);
+}
+
+.manuscript-folder__dot--ready {
+  fill: var(--mark);
+}
+
+/* Typed text: thin rules in paragraphs, a heavier heading, a faint folio. */
+.manuscript-folder__type {
+  opacity: 0.38;
+  fill: var(--ink);
+}
+
+.manuscript-folder__heading {
+  opacity: 0.85;
+  fill: var(--ink);
+}
+
+.manuscript-folder__faint {
+  opacity: 0.25;
+  fill: var(--ink);
+}
+
+.manuscript-folder__folio {
+  font-family: var(--font-label, ui-monospace, monospace);
+  font-size: 6px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.45;
+  fill: var(--ink);
+}
+
+.manuscript-folder__rule-ink {
+  opacity: 0.7;
+  fill: var(--ink);
+}
+
+.manuscript-folder__shadow {
+  fill: oklch(20% 0.05 265 / 22%);
+}
+
+.manuscript-folder__ear {
+  fill: oklch(90% 0.01 85);
+  stroke: var(--paper-edge);
+  stroke-width: 1;
+}
+
+.manuscript-folder__figure {
+  fill: oklch(96% 0.012 265);
+}
+
+.manuscript-folder__bar {
+  opacity: 0.45;
+  fill: var(--blue);
+}
+
+.manuscript-folder__bar--key {
+  opacity: 1;
+  fill: var(--mark);
+}
+
+/* Handwriting, and the ruled papers it sits on. */
+.manuscript-folder__ink {
+  fill: none;
+  stroke: oklch(38% 0.12 265);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.manuscript-folder__cut-stroke {
+  fill: none;
+  stroke: var(--cut);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.manuscript-folder__ruled {
+  opacity: 0.35;
+  fill: var(--blue);
+}
+
+.manuscript-folder__margin {
+  opacity: 0.6;
+  fill: var(--cut);
+}
+
+.manuscript-folder__hole {
+  fill: var(--blue);
+}
+
+.manuscript-folder__note-glue {
+  fill: oklch(88% 0.08 173);
+}
+
+/* The steps and the slider, along the foot of the figure. */
+.manuscript-folder__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--cell) * 0.75) var(--cell);
+  align-items: center;
+  padding: var(--cell) calc(var(--cell) * 1.5);
+  font-family: var(--font-label, ui-monospace, monospace);
+  font-size: 0.75rem;
+}
+
+.manuscript-folder__steps {
+  display: flex;
+  gap: calc(var(--cell) * 0.25);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.manuscript-folder__step {
+  padding: calc(var(--cell) * 0.35) calc(var(--cell) * 0.75);
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 1px solid oklch(100% 0 0 / 35%);
+  border-radius: 999px;
+  opacity: 0.8;
+}
+
+.manuscript-folder__step:hover {
+  opacity: 1;
+}
+
+.manuscript-folder__step[aria-current="step"] {
+  color: var(--blue);
+  background: oklch(100% 0 0);
+  border-color: oklch(100% 0 0);
+  opacity: 1;
+}
+
+.manuscript-folder__step:focus-visible,
+.manuscript-folder__range:focus-visible {
+  outline: 2px solid var(--mark);
+  outline-offset: 2px;
+}
+
+.manuscript-folder__range {
+  flex: 1 1 10rem;
+  min-width: 8rem;
+  accent-color: var(--mark);
+}
+```
+
+</CodeGroup>
