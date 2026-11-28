@@ -1,3 +1,4 @@
+import type { CollectionSort } from "../../config/collectionSort.js";
 import type { Collection, CollectionItem, Element } from "../types";
 import { apiBase, jsonHeaders, readPageError } from "./portfolioService";
 
@@ -122,7 +123,13 @@ export const collectionsApi = {
 
   update: async (
     id: string,
-    patch: { coverUrl?: string | null; description?: string; name?: string }
+    patch: {
+      coverUrl?: string | null;
+      description?: string;
+      name?: string;
+      /** Puts the items in this order, for good (config/collectionSort.ts). */
+      sort?: CollectionSort;
+    }
   ): Promise<Collection> => {
     const res = await fetch(`${apiBase()}/api/collections/${id}`, {
       body: JSON.stringify(patch),

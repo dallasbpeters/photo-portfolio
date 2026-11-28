@@ -20,6 +20,7 @@ import {
   AdminListPage,
   AdminRowAction,
 } from "./AdminList";
+import { CollectionSortSelect } from "./CollectionSortSelect";
 import { useConfirm } from "./ConfirmProvider";
 
 const labelClass = "text-sm uppercase tracking-widest text-white/90";
@@ -236,6 +237,14 @@ function CollectionRow({
             <AdminListNote>
               Empty. Save something into it from a board.
             </AdminListNote>
+          ) : null}
+          {items && items.length > 1 ? (
+            <div className="mb-3 flex justify-end">
+              <CollectionSortSelect
+                collectionId={collection.id}
+                onSorted={(sorted) => setItems(sorted.items ?? [])}
+              />
+            </div>
           ) : null}
           {items && items.length > 0 ? (
             <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">

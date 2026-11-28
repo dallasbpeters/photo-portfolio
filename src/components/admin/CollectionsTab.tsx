@@ -13,6 +13,7 @@ import { useCollections } from "../../hooks/useCollections";
 import { collectionsApi } from "../../services/libraryService";
 import type { CollectionItem } from "../../types";
 import type { ExternalImage } from "./BoardInsertPanel";
+import { CollectionSortSelect } from "./CollectionSortSelect";
 import { useConfirm } from "./ConfirmProvider";
 
 /**
@@ -214,6 +215,14 @@ export function CollectionsTab({
         >
           <Trash2 aria-hidden size={14} /> Delete
         </Button>
+        {collection && (images?.length ?? 0) > 1 ? (
+          <CollectionSortSelect
+            collectionId={collection.id}
+            onSorted={(sorted) =>
+              setImages((sorted.items ?? []).filter((i) => i.kind === "image"))
+            }
+          />
+        ) : null}
       </div>
       {images === null && chosen ? (
         <p className="text-board-ink/50 text-micro-md">Loading…</p>

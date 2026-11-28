@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { and, asc, count, eq, sql } from "drizzle-orm";
+import { and, asc, count, eq, max, sql } from "drizzle-orm";
 import type { PgUpdateSetSource } from "drizzle-orm/pg-core";
+import { isCollectionSort, sortedIds } from "../../config/collectionSort.js";
 import { getBearerUser } from "../_lib/auth.js";
 import {
   type CollectionItemRow,
@@ -58,7 +59,35 @@ async function handleGet(id: string, res: VercelResponse) {
   return res.status(200).json(rowToCollectionDto(found, await loadItems(id)));
 }
 
-/** Renaming, re-describing, or setting which item is the cover. */
+/** Every item's place, in the order asked for: one statement. */
+const sortItems = async (
+  id: string,
+  how: Parameters<typeof sortedIds>[1]
+): Promise<void> => {
+  const rows = await getDb()
+    .select({
+      createdAt: schema.collectionItems.createdAt,
+      id: schema.collectionItems.id,
+      title: schema.collectionItems.title,
+      url: schema.collectionItems.url,
+    })
+    .from(schema.collectionItems)
+    .where(eq(schema.collectionItems.collectionId, id));
+  const ids = sortedIds(rows, how);
+  if (ids.length === 0) {
+    return;
+  }
+  const places = sql.join(
+    ids.map((itemId, i) => sql`(${itemId}::uuid, ${i + 1}::int)`),
+    sql`, `
+  );
+  await getDb().execute(sql`
+    UPDATE collection_items AS c SET sort_order = v.place
+    FROM (VALUES ${places}) AS v(id, place)
+    WHERE c.id = v.id AND c.collection_id = ${id}::uuid`);
+};
+
+/** Renaming, re-describing, setting the cover, or putting it in order. */
 async function handlePatch(
   id: string,
   body: Record<string, unknown>,
@@ -99,6 +128,11 @@ async function handlePatch(
   }
   if (body.coverUrl !== undefined) {
     changes.coverUrl = coverUrl;
+  }
+
+  // Put in order (config/collectionSort.ts), stored as each item's place.
+  if (isCollectionSort(body.sort)) {
+    await sortItems(id, body.sort);
   }
 
   const rows = await getDb()
@@ -147,7 +181,7 @@ async function handlePost(
   }
 
   const counted = await getDb()
-    .select({ n: count() })
+    .select({ last: max(schema.collectionItems.sortOrder), n: count() })
     .from(schema.collectionItems)
     .where(eq(schema.collectionItems.collectionId, id));
   if ((counted[0]?.n ?? 0) >= MAX_COLLECTION_ITEMS) {
@@ -175,7 +209,9 @@ async function handlePost(
       collectionId: id,
       height: Number.isFinite(height) && height > 0 ? Math.round(height) : null,
       kind: itemKind(body.kind),
-      sortOrder: (counted[0]?.n ?? 0) + 1,
+      // After the last one, not at the count: once anything was taken out,
+      // the count was a place already held, and ties came back in any order.
+      sortOrder: (counted[0]?.last ?? 0) + 1,
       title,
       url,
       width: Number.isFinite(width) && width > 0 ? Math.round(width) : null,
