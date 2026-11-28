@@ -300,26 +300,8 @@ export function Svg3dTool({
         ))}
       </div>
 
-      <SvgSource
-        current={name}
-        onLoad={(next, label) => {
-          setSvg(next);
-          setName(label);
-        }}
-        selectedImage={selectedImage}
-      />
-
-      <Svg3dControls
-        backdrop={backdrop}
-        onBackdrop={(local, lasting) => {
-          setBackdrop(local);
-          change({ bgImage: lasting ?? "" });
-        }}
-        onChange={change}
-        selectedImage={selectedImage}
-        settings={settings}
-      />
-
+      {/* Up here, by the picture: below the settings, the ways out sat a
+          long scroll down and were never found. */}
       <div className="studio__actions">
         <button
           className="studio__button studio__button--primary"
@@ -364,6 +346,26 @@ export function Svg3dTool({
           Reset
         </button>
       </div>
+
+      <SvgSource
+        current={name}
+        onLoad={(next, label) => {
+          setSvg(next);
+          setName(label);
+        }}
+        selectedImage={selectedImage}
+      />
+
+      <Svg3dControls
+        backdrop={backdrop}
+        onBackdrop={(local, lasting) => {
+          setBackdrop(local);
+          change({ bgImage: lasting ?? "" });
+        }}
+        onChange={change}
+        selectedImage={selectedImage}
+        settings={settings}
+      />
     </div>
   );
 }
