@@ -26,9 +26,9 @@ jobs:
       # GitHub changelog, 19 September 2025.
       - uses: actions/checkout@v5
 
+      # The version comes from package.json's packageManager: naming it here
+      # as well stops the action with "Multiple versions of pnpm specified".
       - uses: pnpm/action-setup@v6
-        with:
-          version: 11
 
       - uses: actions/setup-node@v5
         with:

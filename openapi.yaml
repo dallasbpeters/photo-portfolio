@@ -233,6 +233,30 @@ paths:
       summary: Generate an SVG icon.
       tags:
         - ai
+  /api/ai/usage:
+    get:
+      description: Not yet described in schemas/routes.ts — path and method were read from the handler.
+      operationId: get_api_ai_usage
+      responses:
+        "200":
+          description: Success
+        4XX:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        5XX:
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security: []
+      summary: GET /api/ai/usage
+      tags:
+        - ai
+      x-undocumented: true
   /api/auth/change-password:
     post:
       operationId: post_api_auth_change-password
@@ -831,6 +855,65 @@ paths:
       summary: Export the board as a single image.
       tags:
         - boards
+  /api/boards/{id}/history:
+    get:
+      description: Not yet described in schemas/routes.ts — path and method were read from the handler.
+      operationId: get_api_boards__id__history
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Success
+        4XX:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        5XX:
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security: []
+      summary: GET /api/boards/{id}/history
+      tags:
+        - boards
+      x-undocumented: true
+    post:
+      description: Not yet described in schemas/routes.ts — path and method were read from the handler.
+      operationId: post_api_boards__id__history
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Success
+        4XX:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        5XX:
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security: []
+      summary: POST /api/boards/{id}/history
+      tags:
+        - boards
+      x-undocumented: true
   /api/boards/{id}/result:
     get:
       description: Not yet described in schemas/routes.ts — path and method were read from the handler.
@@ -1550,6 +1633,54 @@ paths:
       summary: Take ownership of a board created before accounts existed.
       tags:
         - boards
+  /api/boards/agent:
+    post:
+      description: Not yet described in schemas/routes.ts — path and method were read from the handler.
+      operationId: post_api_boards_agent
+      responses:
+        "200":
+          description: Success
+        4XX:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        5XX:
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security: []
+      summary: POST /api/boards/agent
+      tags:
+        - boards
+      x-undocumented: true
+  /api/boards/image:
+    get:
+      description: Not yet described in schemas/routes.ts — path and method were read from the handler.
+      operationId: get_api_boards_image
+      responses:
+        "200":
+          description: Success
+        4XX:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        5XX:
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security: []
+      summary: GET /api/boards/image
+      tags:
+        - boards
+      x-undocumented: true
   /api/boards:
     get:
       operationId: get_api_boards

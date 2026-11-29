@@ -31,10 +31,9 @@ jobs:
         env:
           DOCS_FEED_KEY: ${{ secrets.DOCS_FEED_KEY }}
 
+      # The version comes from package.json's packageManager.
       - uses: pnpm/action-setup@v6
         if: steps.changes.outputs.changed == 'true'
-        with:
-          version: 11
 
       - uses: actions/setup-node@v5
         if: steps.changes.outputs.changed == 'true'
