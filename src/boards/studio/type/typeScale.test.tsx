@@ -30,6 +30,8 @@ vi.mock("../../../hooks/useBrandKits", () => ({
 vi.mock("../../../services/brandKitService", () => ({
   brandKitsApi: {
     fontshareFonts: async () => [],
+    // A save merges onto the kit as the server has it now (useKitPalette).
+    get: () => Promise.resolve(kit),
     googleFonts: async () => [
       {
         category: "serif",

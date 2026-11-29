@@ -113,7 +113,10 @@ describe("text outline and box", () => {
       y: 0,
     } as BoardItem;
     const el = document.createElement("div");
+    // As React applies it: a bare number is pixels. Assigned by hand, the
+    // number was dropped and the text drew at 16px, outline and all.
     Object.assign(el.style, textStyleCss(item), {
+      fontSize: `${item.fontSize}px`,
       height: "100px",
       width: "200px",
     });
