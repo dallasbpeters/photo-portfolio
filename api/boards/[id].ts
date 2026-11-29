@@ -327,12 +327,14 @@ async function handlePatch(
   if (Array.isArray(body.wires)) {
     const graphItems: GraphItem[] = parsedItems
       ? parsedItems.map((item) => ({
+          config: item.config,
           id: item.id,
           kind: item.kind,
           nodeType: item.nodeType,
         }))
       : // Wires saved without items — validate against what is already stored.
         (await loadItems(sql, id)).map((row) => ({
+          config: row.config,
           id: row.id,
           kind: row.kind,
           nodeType: row.node_type ?? null,

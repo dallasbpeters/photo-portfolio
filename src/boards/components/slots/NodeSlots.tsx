@@ -1,4 +1,11 @@
-import { nodeRoleOf, slotsOf } from "../../../../config/componentNodes";
+import { useEffect } from "react";
+import {
+  instancePortsOf,
+  nodePortsOf,
+  nodeRoleOf,
+  samePorts,
+  slotsOf,
+} from "../../../../config/componentNodes";
 import type { BoardItem } from "../../../types";
 import {
   type BrandComponent,
@@ -46,6 +53,17 @@ export function NodeSlots({
   const lookup = useComponentDefs();
   const instance = instanceOf(item);
   const component = instance ? lookup(instance.component) : null;
+  // The copy's port snapshot follows the kit: a slot made a port (or not)
+  // there changes what wires can leave this copy. Written only on a change.
+  const wanted = component ? nodePortsOf(component) : null;
+  const stale =
+    wanted !== null && !samePorts(wanted, instancePortsOf(item.config));
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the snapshot goes stale, not on every config write
+  useEffect(() => {
+    if (stale && wanted) {
+      onConfigChange({ ...item.config, ports: wanted });
+    }
+  }, [stale]);
   if (!(instance && component && nodeRoleOf(component))) {
     return null;
   }

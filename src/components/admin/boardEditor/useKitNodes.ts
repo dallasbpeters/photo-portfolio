@@ -2,6 +2,7 @@ import { useEffect, useMemo } from "react";
 import {
   NODE_ROLE_LABELS,
   type NodeRole,
+  nodePortsOf,
   nodeRoleOf,
 } from "../../../../config/componentNodes.js";
 import { useActiveBrand } from "../../../boards/brand/ActiveBrand";
@@ -59,7 +60,16 @@ export const useKitNodes = ({
       return;
     }
     const at = dropPoint(items, component.width, component.height);
-    change([...items, newInstance(component, at, items)]);
+    const placed = newInstance(component, at, items);
+    // Its ports go with it, so a wire can leave it before anything is typed.
+    const ports = nodePortsOf(component);
+    change([
+      ...items,
+      {
+        ...placed,
+        config: { ...placed.config, ...(ports.length ? { ports } : {}) },
+      },
+    ]);
   };
 
   return { addKitNode, kitNodes: entries };

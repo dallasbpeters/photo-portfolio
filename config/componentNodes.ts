@@ -121,3 +121,71 @@ export const nodePortsOf = (component: NodeComponent | null): Port[] => {
       type: p.type as PortType,
     }));
 };
+
+/*
+ * A placed node's ports, kept on the copy.
+ *
+ * The graph is checked on the server, which validates wires without loading
+ * kit designs. So each copy carries a snapshot of the ports its slots offer
+ * (`config.ports`), refreshed by the canvas when the kit changes them, and a
+ * port sends the value set on that copy — never the kit's placeholder words
+ * or picture, which are not something to generate from.
+ */
+
+const PORT_KEY = /^slot:[a-zA-Z0-9_-]{1,40}$/;
+const MAX_PORTS = 12;
+
+const bagOf = (v: unknown): Record<string, unknown> | null =>
+  v && typeof v === "object" && !Array.isArray(v)
+    ? (v as Record<string, unknown>)
+    : null;
+
+/** A copy's port snapshot, keeping only well-formed text and image ports. */
+export const cleanInstancePorts = (raw: unknown): Port[] =>
+  (Array.isArray(raw) ? raw : [])
+    .slice(0, MAX_PORTS)
+    .map(bagOf)
+    .filter(
+      (o): o is Record<string, unknown> =>
+        o !== null &&
+        typeof o.key === "string" &&
+        PORT_KEY.test(o.key) &&
+        (o.type === "text" || o.type === "image")
+    )
+    .map((o) => ({
+      key: o.key as string,
+      label:
+        (typeof o.label === "string" ? o.label.trim() : "").slice(0, 40) ||
+        "Slot",
+      type: o.type as PortType,
+    }));
+
+/** The ports a placed copy offers, read off its config. */
+export const instancePortsOf = (config: unknown): Port[] =>
+  cleanInstancePorts(bagOf(config)?.ports);
+
+/** Whether two port lists say the same thing, so a refresh writes nothing. */
+export const samePorts = (a: readonly Port[], b: readonly Port[]): boolean =>
+  a.length === b.length &&
+  a.every(
+    (p, i) =>
+      p.key === b[i]?.key && p.label === b[i]?.label && p.type === b[i]?.type
+  );
+
+/**
+ * What a copy sends down the wire leaving `port`: the value set on it. With
+ * no port named (the canvas's single preview), the first port of the type.
+ */
+export const slotValueOf = (
+  config: unknown,
+  port?: string,
+  type?: PortType
+): string | null => {
+  const ports = instancePortsOf(config);
+  const chosen = port
+    ? ports.find((p) => p.key === port)
+    : ports.find((p) => !type || p.type === type);
+  const propId = chosen ? propIdOfPort(chosen.key) : null;
+  const value = propId ? bagOf(bagOf(config)?.props)?.[propId] : undefined;
+  return typeof value === "string" && value.trim() ? value : null;
+};

@@ -1,3 +1,4 @@
+import { slotValueOf } from "../../config/componentNodes.js";
 import { containedBy } from "../../config/graph.js";
 import { bundleHeldImages } from "../../config/nodes/bundle.js";
 import { DEFAULT_PLACEHOLDER } from "../../config/nodes/iterate.js";
@@ -292,6 +293,10 @@ export const outputTextOf = (
   if (item.kind === "note" || item.kind === "text") {
     return item.body?.trim() || null;
   }
+  // A kit node's words: its first text port. The run reads the exact port.
+  if (item.kind === "component") {
+    return slotValueOf(item.config, undefined, "text");
+  }
   if (item.kind !== "op") {
     return null;
   }
@@ -419,6 +424,10 @@ export const outputImageOf = (
 ): string | null => {
   if (item.kind === "photo" || item.kind === "reference") {
     return currentImageUrl(item);
+  }
+  // A kit node's picture: its first picture port. The run reads the exact port.
+  if (item.kind === "component") {
+    return slotValueOf(item.config, undefined, "image");
   }
   if (item.kind === "frame") {
     const render = currentFrameRender(item, items);

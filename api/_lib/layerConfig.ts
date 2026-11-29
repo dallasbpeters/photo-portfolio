@@ -1,3 +1,4 @@
+import { cleanInstancePorts } from "../../config/componentNodes.js";
 import { parsePaletteToken } from "../../config/paletteBinding.js";
 import { clamp, text } from "./values.js";
 
@@ -167,7 +168,14 @@ export const parseInstanceConfig = (raw: unknown): Bag | null => {
       props[key] = value.slice(0, 2000);
     }
   }
-  return { component: o.component, props, ...opacityOf(o) };
+  // The ports its slots offer, kept on the copy (config/componentNodes.ts).
+  const ports = cleanInstancePorts(o.ports);
+  return {
+    component: o.component,
+    props,
+    ...opacityOf(o),
+    ...(ports.length > 0 ? { ports } : {}),
+  };
 };
 
 /** The link, as a key to spread into a config. */

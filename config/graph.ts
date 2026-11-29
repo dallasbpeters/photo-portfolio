@@ -21,6 +21,7 @@
  * the way of testing it, the day this project grows a test runner.
  */
 
+import { instancePortsOf } from "./componentNodes.js";
 import { directlyHeld, heldWithin, withFrame } from "./frameMembership.js";
 import {
   FRAME_INPUTS,
@@ -34,6 +35,8 @@ import {
 
 /** The little an item has to expose for the graph to reason about it. */
 export interface GraphItem {
+  /** Read only for a kit node, whose ports are kept on it (componentNodes.ts). */
+  config?: unknown;
   id: string;
   kind: string;
   nodeType?: string | null;
@@ -63,6 +66,10 @@ const NO_INPUTS: readonly InputPort[] = [];
 export const outputPortsFor = (item: GraphItem): readonly Port[] => {
   if (item.kind === "op") {
     return nodeTypeFor(item.nodeType)?.outputs ?? NO_PORTS;
+  }
+  // A kit node offers what its slots do: words typed, a picture dropped.
+  if (item.kind === "component") {
+    return instancePortsOf(item.config);
   }
   return isSourceItemKind(item.kind) ? SOURCE_PORTS[item.kind] : NO_PORTS;
 };

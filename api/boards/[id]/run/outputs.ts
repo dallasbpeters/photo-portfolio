@@ -1,4 +1,5 @@
 import { describePalette } from "../../../../config/colorWords.js";
+import { slotValueOf } from "../../../../config/componentNodes.js";
 import { containedBy, type GraphWire } from "../../../../config/graph.js";
 import { BUNDLE_TEXT } from "../../../../config/nodes/bundle.js";
 import { clipUrlOf } from "../../../../config/nodes/clip.js";
@@ -338,6 +339,10 @@ export const singleOutputOf = (
 ): string | null => {
   // A Bundle's text arrives joined, as a Combine node's does; its pictures and
   // clips arrive one at a time through outputsOf, which keeps them apart.
+  // A kit node sends what was set on the slot the wire leaves.
+  if (row.kind === "component") {
+    return slotValueOf(row.config, port);
+  }
   if (row.node_type === "bundle") {
     const sent = bundleOutputsOf(row, rows, wires, depth, port, outputsOf);
     return port === BUNDLE_TEXT ? sent.join("\n") || null : (sent[0] ?? null);
@@ -444,6 +449,10 @@ export const outputsOf = (
   if (row.node_type === "clip") {
     const clip = clipUrlOf(row.config);
     return clip ? [clip] : [];
+  }
+  if (row.kind === "component") {
+    const sent = slotValueOf(row.config, port);
+    return sent ? [sent] : [];
   }
   if (row.kind !== "frame") {
     const single = singleOutputOf(row, rows, wires);
