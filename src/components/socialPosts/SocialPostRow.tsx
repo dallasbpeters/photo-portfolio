@@ -1,0 +1,252 @@
+import { Download, ExternalLink, Trash2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { toast } from "sonner";
+import useSWR from "swr";
+import {
+  GUIDE_PLATFORMS,
+  type GuidePlatform,
+  type GuidePost,
+  MAX_CAPTION,
+} from "../../../config/guideSocialPosts.js";
+import { renderFrameAt } from "../../boards/io/frameRender";
+import { boardsApi } from "../../services/portfolioService";
+import { useConfirm } from "../admin/ConfirmProvider";
+import {
+  postTitle,
+  postWidth,
+  SocialPost,
+} from "../brandGuide/GuideSocialPosts";
+import { Button } from "../ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
+import { frameWords, saveFrameWords } from "./socialPostEdits";
+
+/**
+ * One post in the Social posts manager: its preview as the platform shows
+ * it, and everything a client changes about it beside it, the platform, the
+ * caption and the words on the picture, saved with one button. The words
+ * are saved onto the frame's own board, so the canvas, the guide and this
+ * page all show the same post.
+ */
+
+const PLATFORMS = Object.entries(GUIDE_PLATFORMS).map(([value, label]) => ({
+  label,
+  value,
+}));
+
+const FILE_SAFE = /[^\w-]+/g;
+
+const saveFile = (blob: Blob, name: string) => {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+};
+
+export function SocialPostRow({
+  onChange,
+  onRemove,
+  post,
+}: {
+  /** Saves the post as changed (platform, caption). */
+  onChange: (next: GuidePost) => Promise<void>;
+  onRemove: () => Promise<void>;
+  post: GuidePost;
+}) {
+  const { confirm } = useConfirm();
+  // The same key as the preview, so the board loads once.
+  const { data: board, mutate } = useSWR(
+    ["guide-social-board", post.boardId],
+    () => boardsApi.get(post.boardId),
+    { refreshInterval: 5000 }
+  );
+  const items = board?.items ?? [];
+  const frame = items.find((i) => i.id === post.frameId && i.kind === "frame");
+  const words = frame ? frameWords(frame, items) : [];
+
+  const [platform, setPlatform] = useState<GuidePlatform>(post.platform);
+  const [caption, setCaption] = useState(post.caption ?? "");
+  const [edits, setEdits] = useState<Map<string, string>>(new Map());
+  const [busy, setBusy] = useState(false);
+  // A save elsewhere (the canvas, another tab) shows here when nothing is typed.
+  useEffect(() => {
+    setPlatform(post.platform);
+    setCaption(post.caption ?? "");
+  }, [post.platform, post.caption]);
+
+  const wordsChanged = [...edits].some(
+    ([id, body]) => words.find((w) => w.id === id)?.body !== body
+  );
+  const changed =
+    platform !== post.platform ||
+    caption.trim() !== (post.caption ?? "") ||
+    wordsChanged;
+  const title = postTitle(GUIDE_PLATFORMS[post.platform], frame?.body);
+
+  const save = async () => {
+    setBusy(true);
+    try {
+      if (wordsChanged) {
+        await saveFrameWords(post.boardId, edits);
+        setEdits(new Map());
+        await mutate();
+      }
+      if (
+        platform !== post.platform ||
+        caption.trim() !== (post.caption ?? "")
+      ) {
+        await onChange({ ...post, caption: caption.trim(), platform });
+      }
+      toast.success("Saved: the guide and the board show it now");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't save the post");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const download = async () => {
+    if (!frame) {
+      return;
+    }
+    setBusy(true);
+    try {
+      const name = `${post.platform}-${frame.body ?? "post"}`
+        .replace(FILE_SAFE, "-")
+        .toLowerCase();
+      saveFile(await renderFrameAt(frame, items, 1), `${name}.png`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't draw the picture");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async () => {
+    const ok = await confirm({
+      confirmLabel: "Remove",
+      description:
+        "It leaves the brand guide and this list. The frame stays on its board.",
+      destructive: true,
+      title: `Remove ${title}?`,
+    });
+    if (ok) {
+      await onRemove();
+    }
+  };
+
+  return (
+    <article className="social-row">
+      <div
+        className="social-row__preview"
+        style={{ width: postWidth(platform) }}
+      >
+        <SocialPost post={{ ...post, caption, platform }} />
+      </div>
+      <div className="social-row__edit">
+        <h2 className="social-row__title">{title}</h2>
+        {board && !frame ? (
+          <p className="social-row__missing" role="status">
+            Its frame is no longer on the board. Remove it, or add the frame
+            again from the board.
+          </p>
+        ) : null}
+        <div className="social-row__field">
+          <span className="social-row__label">Platform</span>
+          <Select
+            items={PLATFORMS}
+            onValueChange={(next) => next && setPlatform(next as GuidePlatform)}
+            value={platform}
+          >
+            <SelectTrigger aria-label="Platform" tone="board">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {PLATFORMS.map((p) => (
+                <SelectItem key={p.value} value={p.value}>
+                  {p.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <label className="social-row__field">
+          <span className="social-row__label">
+            Caption
+            <span className="social-row__count">
+              {caption.length} / {MAX_CAPTION}
+            </span>
+          </span>
+          <textarea
+            className="social-row__text"
+            maxLength={MAX_CAPTION}
+            onChange={(e) => setCaption(e.target.value)}
+            placeholder="The words that go with the post"
+            rows={4}
+            value={caption}
+          />
+        </label>
+        {words.length > 0 ? (
+          <fieldset className="social-row__words">
+            <legend className="social-row__label">Words on the picture</legend>
+            {words.map((w, i) => (
+              <textarea
+                aria-label={`Words on the picture, line ${i + 1}`}
+                className="social-row__text"
+                key={w.id}
+                onChange={(e) =>
+                  setEdits((was) => new Map(was).set(w.id, e.target.value))
+                }
+                rows={Math.min(4, Math.max(1, Math.ceil(w.body.length / 48)))}
+                value={edits.get(w.id) ?? w.body}
+              />
+            ))}
+          </fieldset>
+        ) : null}
+        <div className="social-row__actions">
+          <Button
+            disabled={!changed || busy}
+            onClick={() => void save()}
+            size="sm"
+            variant="default"
+          >
+            {busy ? "Saving…" : "Save"}
+          </Button>
+          <Button
+            disabled={!frame || busy}
+            onClick={() => void download()}
+            size="sm"
+            variant="outline"
+          >
+            <Download aria-hidden size={14} /> PNG
+          </Button>
+          <Button
+            nativeButton={false}
+            render={<Link to={`/admin/boards/${post.boardId}`} />}
+            size="sm"
+            variant="outline"
+          >
+            <ExternalLink aria-hidden size={14} /> Board
+          </Button>
+          <Button
+            aria-label={`Remove ${title}`}
+            disabled={busy}
+            onClick={() => void remove()}
+            size="sm"
+            variant="ghost"
+          >
+            <Trash2 aria-hidden size={14} />
+          </Button>
+        </div>
+      </div>
+    </article>
+  );
+}

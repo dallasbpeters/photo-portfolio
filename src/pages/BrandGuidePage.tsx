@@ -279,6 +279,14 @@ export function BrandGuidePage() {
 
         <section className="guide-sec" id="social-posts">
           <GuideSectionHead title="Social posts" />
+          <p className="guide-social__manage">
+            <Link
+              className="guide-btn"
+              to={`/admin/brand-kits/${kit.id}/social`}
+            >
+              Edit social posts
+            </Link>
+          </p>
           {doc.socialPosts.length > 0 ? (
             <GuideSocialPosts kit={kit} />
           ) : (

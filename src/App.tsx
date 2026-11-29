@@ -32,6 +32,11 @@ const BoardPage = lazy(() =>
 const BrandGuidePage = lazy(() =>
   import("./pages/BrandGuidePage").then((m) => ({ default: m.BrandGuidePage }))
 );
+const SocialPostsPage = lazy(() =>
+  import("./pages/SocialPostsPage").then((m) => ({
+    default: m.SocialPostsPage,
+  }))
+);
 const BoardViewPage = lazy(() =>
   import("./pages/BoardViewPage").then((m) => ({ default: m.BoardViewPage }))
 );
@@ -87,6 +92,11 @@ export default function App() {
             <Route
               element={<BrandGuidePage />}
               path="/admin/brand-kits/:kitId/guide"
+            />
+            {/* The kit's social posts, listed and edited off the canvas. */}
+            <Route
+              element={<SocialPostsPage />}
+              path="/admin/brand-kits/:kitId/social"
             />
             <Route element={<ResetPasswordPage />} path="/reset-password" />
             <Route element={<PhotoPage />} path="/photo/:id" />
