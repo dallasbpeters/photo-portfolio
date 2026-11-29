@@ -69,6 +69,8 @@
             "pages": [
               "components/dallaspeters-com",
               "components/pretext",
+              "components/unruly-authors",
+              "components/unruly-chain",
               "components/viaskai"
             ]
           },
@@ -76,8 +78,8 @@
             "group": "Code components",
             "pages": [
               "components/pretext-logo",
-              "components/pretext-process-sequence",
               "components/pretext-manuscript-folder",
+              "components/pretext-process-sequence",
               "components/viaskai-logo"
             ]
           }
