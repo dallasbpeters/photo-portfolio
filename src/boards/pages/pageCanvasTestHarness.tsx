@@ -25,6 +25,8 @@ export const kit = {
         kind: "button" as const,
         look: lookOf(createConceptElement("button")),
         name: "Primary",
+        // A linked copy shows only what the kit lets it change.
+        overridableProps: ["text", "tooltip"],
       },
     ],
     palette: [{ name: "Harbor", role: "Accent", value: "#114477" }],

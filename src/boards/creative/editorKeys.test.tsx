@@ -206,8 +206,8 @@ describe("frame editor shortcuts", () => {
       ".studio [data-slot='select-trigger'][aria-label='Size'] [data-slot='select-value']"
     );
     expect(sizes?.textContent).toBe("This frame 1080×1080");
-    const bg = [...document.querySelectorAll("button")].find((b) =>
-      b.textContent?.includes("Set as background")
+    const bg = [...document.querySelectorAll("button")].find(
+      (b) => b.getAttribute("aria-label") === "Set as background"
     );
     act(() => bg?.click());
     await vi.waitFor(() => expect(latest).toHaveLength(3), { timeout: 8000 });
@@ -297,8 +297,8 @@ describe("frame editor shortcuts", () => {
       ".studio [data-slot='select-trigger'][aria-label='Tile'] [data-slot='select-value']"
     );
     expect(tile?.textContent).toBe("Circles");
-    const update = [...document.querySelectorAll("button")].find((b) =>
-      b.textContent?.includes("Update the layer")
+    const update = [...document.querySelectorAll("button")].find(
+      (b) => b.getAttribute("aria-label") === "Update the layer"
     );
     act(() => update?.click());
     await vi.waitFor(

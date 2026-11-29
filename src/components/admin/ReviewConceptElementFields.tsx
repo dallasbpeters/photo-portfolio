@@ -134,8 +134,10 @@ function ContentGroup({
   const supportsPlaceholder = ["input", "textarea", "select"].includes(
     element.kind
   );
+  // For a field, the placeholder is its content: kit styles expose it as
+  // "text" since every kind's words became one prop, so either name opens it.
   const showPlaceholder =
-    canEditProp("placeholder") &&
+    (canEditProp("text") || canEditProp("placeholder")) &&
     (supportsPlaceholder || element.kind === "upload");
   return (
     <ConceptGroup name="Content">
