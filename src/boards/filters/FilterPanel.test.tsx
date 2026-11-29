@@ -12,6 +12,7 @@ vi.mock("./filterRender", () => ({
 }));
 
 const { FilterPanel } = await import("./FilterPanel");
+const { FILTERS } = await import("./filterLibrary");
 
 const PICTURE = "data:image/gif;base64,R0lGODlhAQABAAAAACw=";
 
@@ -48,7 +49,9 @@ it("puts a filter on the picture, changes it, and takes it off", async () => {
       ...document.querySelectorAll<HTMLButtonElement>(".filter-tile__pick"),
     ].find((b) => b.textContent?.trim() === name);
   expect(tile("RisoPrint")).toBeTruthy();
-  expect(document.querySelectorAll(".filter-tile__pick").length).toBe(21);
+  expect(document.querySelectorAll(".filter-tile__pick").length).toBe(
+    FILTERS.length
+  );
 
   await act(() => tile("Newsprint")?.click());
   expect(item.config).toEqual({ filter: { id: "newsprint", values: {} } });

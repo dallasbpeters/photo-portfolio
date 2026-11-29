@@ -8,7 +8,7 @@ import { portfolioService } from "../../services/portfolioService";
 import type { BoardItem } from "../../types";
 import { currentImageUrl } from "../itemOutput";
 import { FilterControls } from "./FilterControls";
-import { defOf, FILTERS } from "./filterLibrary";
+import { CATEGORIES, defOf, FILTERS } from "./filterLibrary";
 import { type FilterDef, filterOf, type ItemFilter } from "./filterModel";
 import { filterPreview, flattenFilter } from "./filterRender";
 import { useMyFilters } from "./myFilters";
@@ -41,11 +41,32 @@ function FilterTile({
   url: string;
 }) {
   const [preview, setPreview] = useState<string | null>(null);
+  // Drawn only once the tile is scrolled into view: seventy renders at once
+  // would keep the first ones waiting for the last.
+  const [seen, setSeen] = useState(false);
+  const tileRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = tileRef.current;
+    if (!el || seen) {
+      return;
+    }
+    const watch = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        setSeen(true);
+        watch.disconnect();
+      }
+    });
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [seen]);
   const previewWidth =
     aspect >= 1 ? PREVIEW_SIDE : Math.round(PREVIEW_SIDE * aspect);
   const previewHeight =
     aspect >= 1 ? Math.round(PREVIEW_SIDE / aspect) : PREVIEW_SIDE;
   useEffect(() => {
+    if (!seen) {
+      return;
+    }
     let alive = true;
     filterPreview(def, url, aspect)
       .then((src) => alive && setPreview(src))
@@ -53,9 +74,9 @@ function FilterTile({
     return () => {
       alive = false;
     };
-  }, [aspect, def, url]);
+  }, [aspect, def, seen, url]);
   return (
-    <div className="filter-tile">
+    <div className="filter-tile" ref={tileRef}>
       <button
         aria-pressed={picked}
         className="filter-tile__pick"
@@ -89,6 +110,11 @@ function FilterTile({
   );
 }
 
+/** Whether a filter's name or description has the words searched for. */
+const matches = (def: FilterDef, query: string): boolean =>
+  !query ||
+  `${def.name} ${def.blurb}`.toLowerCase().includes(query.toLowerCase());
+
 export function FilterPanel({
   item,
   onClose,
@@ -101,6 +127,7 @@ export function FilterPanel({
   const mine = useMyFilters();
   const [busy, setBusy] = useState(false);
   const [naming, setNaming] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
   const isNaming = naming !== null;
   const nameField = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -196,6 +223,17 @@ export function FilterPanel({
           <X aria-hidden size={15} />
         </button>
       </header>
+      <div className="filter-panel__search">
+        <Input
+          aria-label="Search filters"
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={`Search ${FILTERS.length} filters`}
+          size="sm"
+          tone="board"
+          type="search"
+          value={query}
+        />
+      </div>
       <div className="filter-panel__body">
         {mine.filters.length > 0 ? (
           <>
@@ -225,21 +263,31 @@ export function FilterPanel({
             </div>
           </>
         ) : null}
-        <p className="filter-panel__heading">Filters</p>
-        <div className="filter-panel__grid">
-          {FILTERS.map((entry) => (
-            <FilterTile
-              aspect={aspect}
-              def={entry}
-              key={entry.id}
-              onPick={() =>
-                setFilter({ id: entry.id, mix: filter?.mix, values: {} })
-              }
-              picked={filter?.id === entry.id}
-              url={url}
-            />
-          ))}
-        </div>
+        {CATEGORIES.map((category) => {
+          const listed = FILTERS.filter(
+            (entry) =>
+              entry.category === category && matches(entry, query.trim())
+          );
+          return listed.length > 0 ? (
+            <section key={category}>
+              <p className="filter-panel__heading">{category}</p>
+              <div className="filter-panel__grid">
+                {listed.map((entry) => (
+                  <FilterTile
+                    aspect={aspect}
+                    def={entry}
+                    key={entry.id}
+                    onPick={() =>
+                      setFilter({ id: entry.id, mix: filter?.mix, values: {} })
+                    }
+                    picked={filter?.id === entry.id}
+                    url={url}
+                  />
+                ))}
+              </div>
+            </section>
+          ) : null;
+        })}
         {filter && def ? (
           <>
             <p className="filter-panel__title">{def.name}</p>

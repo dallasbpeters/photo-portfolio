@@ -1,4 +1,7 @@
-import type { FilterControl, FilterDef } from "./filterModel";
+import type { FilterDef } from "./filterModel";
+import { color, range, select } from "./filterParts";
+import { MORE_FILTERS } from "./filtersMore";
+import { MORE_FILTERS_2 } from "./filtersMore2";
 
 /**
  * The filters, each a stack of the shader library's own effects (see the
@@ -7,63 +10,9 @@ import type { FilterControl, FilterDef } from "./filterModel";
  * picture first.
  */
 
-const range = (
-  key: string,
-  label: string,
-  group: string,
-  to: [number, string][],
-  min: number,
-  max: number,
-  value: number,
-  step = (max - min) / 100
-): FilterControl => ({
-  default: value,
-  group,
-  key,
-  label,
-  max,
-  min,
-  step,
-  to,
-  type: "range",
-});
-
-const color = (
-  key: string,
-  label: string,
-  group: string,
-  to: [number, string][],
-  value: string
-): FilterControl => ({ default: value, group, key, label, to, type: "color" });
-
-const WORD_BOUNDARY = /([a-z])([A-Z0-9])/g;
-const FIRST_CHAR = /^./;
-
-const select = (
-  key: string,
-  label: string,
-  group: string,
-  to: [number, string][],
-  options: string[],
-  value: string
-): FilterControl => ({
-  default: value,
-  group,
-  key,
-  label,
-  options: options.map((o) => ({
-    label: o
-      .replace(WORD_BOUNDARY, "$1 $2")
-      .replace(FIRST_CHAR, (c) => c.toUpperCase()),
-    value: o,
-  })),
-  to,
-  type: "select",
-});
-
 const PAPER = "Texture";
 
-export const FILTERS: FilterDef[] = [
+const CORE_FILTERS: FilterDef[] = [
   {
     blurb: "Three soy inks in coarse dots, a little off register, on paper",
     controls: [
@@ -495,6 +444,51 @@ export const FILTERS: FilterDef[] = [
     id: "mosaic",
     name: "Mosaic",
   },
+];
+
+/** Where each of the filters above sits in the panel. */
+const CORE_CATEGORY: Record<string, string> = {
+  ascii: "Screen",
+  "bit-dither": "Screen",
+  chalkboard: "Paint",
+  "cmyk-print": "Print",
+  crt: "Screen",
+  cyanotype: "Print",
+  datamosh: "Glitch",
+  engraving: "Print",
+  film: "Color",
+  glitch: "Glitch",
+  "mono-film": "Color",
+  mosaic: "Distort",
+  newsprint: "Print",
+  "pixel-sort": "Glitch",
+  risoprint: "Print",
+  stencil: "Print",
+  stipple: "Print",
+  thermal: "Color",
+  topo: "Paint",
+  vhs: "Screen",
+  watercolor: "Paint",
+};
+
+export const FILTERS: FilterDef[] = [
+  ...CORE_FILTERS.map((filter) => ({
+    ...filter,
+    category: CORE_CATEGORY[filter.id] ?? "More",
+  })),
+  ...MORE_FILTERS,
+  ...MORE_FILTERS_2,
+];
+
+/** The panel's sections, in order. */
+export const CATEGORIES = [
+  "Print",
+  "Paint",
+  "Screen",
+  "Glitch",
+  "Lens",
+  "Distort",
+  "Color",
 ];
 
 export const filterById = (id: string): FilterDef | undefined =>

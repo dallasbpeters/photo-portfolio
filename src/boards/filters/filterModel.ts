@@ -35,6 +35,8 @@ export interface FilterDef {
   /** A saved filter's library filter, which it is rebuilt from. */
   base?: string;
   blurb: string;
+  /** The panel section it is listed in: Print, Paint, Screen… */
+  category?: string;
   controls: FilterControl[];
   /** The effects, the last applied first: [0] is on top. */
   effects: FilterEffect[];

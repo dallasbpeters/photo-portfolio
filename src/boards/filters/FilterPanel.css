@@ -9,7 +9,7 @@
   bottom: 0;
   z-index: var(--z-menu);
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   width: 20rem;
   font-family: var(--font-sans);
   font-size: 0.8125rem;
@@ -194,4 +194,8 @@
   padding: 0.625rem 0.75rem;
   border-top: var(--border-hairline) solid
     color-mix(in oklch, var(--board-ink) 12%, transparent);
+}
+
+.filter-panel__search {
+  padding: 0.5rem 0.75rem 0;
 }
