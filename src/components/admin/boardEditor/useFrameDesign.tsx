@@ -8,10 +8,12 @@ import {
   useState,
 } from "react";
 import { holdLayers } from "../../../../config/frameMembership.js";
+import { containedBy } from "../../../../config/graph.js";
 import { pageDesignOf } from "../../../../config/pageDesign.js";
 import { CreativeEditor } from "../../../boards/creative/CreativeEditor";
 import { frameSvg } from "../../../boards/creative/exportSvg";
 import { markDesigned } from "../../../boards/geometry/frameLock";
+import { newItemId } from "../../../boards/io/newItemId";
 import { pickImages } from "../../../boards/itemImages";
 import { selectedIndex } from "../../../boards/itemOutput";
 import {
@@ -35,7 +37,11 @@ import {
 import { recipeOf } from "../../../boards/studio/types";
 import { portfolioService } from "../../../services/portfolioService";
 import type { BoardItem } from "../../../types";
+import { BLANK_ITEM } from "./placement";
 import { useAdFrames } from "./useAdFrames";
+
+/** Between a designed frame and the page frame started beside it. */
+const PAGE_GAP = 120;
 
 /** The board item whose picture is at this address, if one is. */
 const itemShowing = (
@@ -156,6 +162,35 @@ export const useFrameDesign = (
         }
       : undefined;
   const editingFrame = items.find((item) => item.id === designing);
+  /*
+   * The page builder, from the frame editor. An empty frame becomes the page;
+   * one with a design gets a new frame beside it, at its size, for the page —
+   * a page frame opens only in the page builder, and turning a designed frame
+   * into one would leave its layers where nothing could edit them.
+   */
+  const openPageBuilder = (frameId: string) => {
+    const frame = live.current.find((item) => item.id === frameId);
+    if (!frame || containedBy(frame, live.current).length === 0) {
+      setPageMode(true);
+      return;
+    }
+    const page: BoardItem = {
+      ...BLANK_ITEM,
+      body: `${frame.body || "Frame"} page`,
+      height: frame.height,
+      id: newItemId(),
+      kind: "frame",
+      width: frame.width,
+      x: frame.x + frame.width + PAGE_GAP,
+      y: frame.y,
+      z: 0,
+    };
+    const next = [...live.current, page];
+    live.current = next;
+    change(next);
+    setDesigning(page.id);
+    setPageMode(true);
+  };
   let designer: ReactNode = null;
   if (editingFrame && (pageMode || pageDesignOf(editingFrame.config))) {
     designer = (
@@ -195,7 +230,7 @@ export const useFrameDesign = (
           change(holdLayers(items, markDesigned(next, designing), designing))
         }
         onClose={() => setDesigning(null)}
-        onDesignPage={() => setPageMode(true)}
+        onDesignPage={() => openPageBuilder(designing)}
         onDropFiles={(files, point) => void dropFiles(files, point)}
       />
     );

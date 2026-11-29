@@ -40,6 +40,7 @@ import { GenerateImage } from "./GenerateImage";
 import { useLayerMenu } from "./LayerMenu";
 import { LayersList } from "./LayersList";
 import { MultiBar } from "./MultiBar";
+import { PageBuilderButton } from "./PageBuilderButton";
 import { PanelEdge } from "./PanelEdge";
 import { ShapePicker } from "./ShapePicker";
 import { useLayerSelection } from "./selection";
@@ -578,22 +579,5 @@ export function CreativeEditor({
         />
       ) : null}
     </div>
-  );
-}
-
-function PageBuilderButton({
-  empty,
-  onOpen,
-}: {
-  empty: boolean;
-  onOpen?: () => void;
-}) {
-  if (!(empty && onOpen)) {
-    return null;
-  }
-  return (
-    <button className="creative__button" onClick={onOpen} type="button">
-      Page builder
-    </button>
   );
 }
