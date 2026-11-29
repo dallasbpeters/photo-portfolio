@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { AD_SIZES, sizeTitle } from "../../../config/adLayout";
+import { BLANK_ITEM } from "../../components/admin/boardEditor/placement";
 import type { BoardItem } from "../../types";
 import {
   copyFrameAtSizes,
@@ -222,4 +223,31 @@ describe("copyFrameAtSizes keeps the stacking", () => {
     expect(bg).toBeLessThan(lg);
     expect(lg).toBeLessThan(tx);
   });
+});
+
+it("duplicates a frame with its contents held by the copy, not the original", () => {
+  const original = {
+    ...BLANK_ITEM,
+    height: 100,
+    id: "f",
+    kind: "frame",
+    width: 100,
+    x: 0,
+    y: 0,
+    z: 0,
+  } as BoardItem;
+  const layer = {
+    ...BLANK_ITEM,
+    config: { frame: "f" },
+    height: 20,
+    id: "t",
+    kind: "text",
+    width: 20,
+    x: 300,
+    y: 10,
+    z: 1,
+  } as BoardItem;
+  const out = duplicateFrame([original, layer], "f");
+  const copy = out?.added.find((i) => i.kind === "text");
+  expect(copy?.config).toEqual({ frame: out?.frameId });
 });

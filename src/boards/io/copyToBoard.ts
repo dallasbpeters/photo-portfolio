@@ -1,3 +1,4 @@
+import { rehome } from "../../../config/frameMembership.js";
 import { containedBy } from "../../../config/graph.js";
 import type { BoardItem, BoardWire } from "../../types";
 import { remapStacks } from "../stack/stackCommands";
@@ -118,7 +119,7 @@ export const copyOfFrames = (
   }));
 
   return {
-    items: remapStacks(copiedItems, idMap),
+    items: rehome(remapStacks(copiedItems, idMap), idMap),
     severed: frameSummary(frames, items, wires).severed,
     wires: copiedWires,
   };

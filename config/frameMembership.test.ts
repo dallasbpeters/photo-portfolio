@@ -4,6 +4,7 @@ import {
   holders,
   holdLayers,
   NO_FRAME,
+  rehome,
   settleMembership,
 } from "./frameMembership";
 import { containedBy, withinFrame } from "./graph";
@@ -106,5 +107,23 @@ describe("eject and holdLayers", () => {
     const before = [frame, box("a", "text", 10, 10, 50, 50)];
     const moved = [frame, box("a", "text", 900, 10, 50, 50)];
     expect(holdLayers(before, moved, "f")[1]?.config).toEqual({ frame: "f" });
+  });
+});
+
+describe("copies", () => {
+  it("are held by the frame's copy, or by none when their frame stayed", () => {
+    const copies = [
+      box("a2", "text", 0, 0, 10, 10, "f"),
+      box("b2", "text", 0, 0, 10, 10, "elsewhere"),
+      box("c2", "text", 0, 0, 10, 10, NO_FRAME),
+      box("d2", "text", 0, 0, 10, 10),
+    ];
+    const out = rehome(copies, new Map([["f", "f2"]]));
+    expect(out.map((c) => c.config)).toEqual([
+      { frame: "f2" },
+      {},
+      { frame: NO_FRAME },
+      null,
+    ]);
   });
 });

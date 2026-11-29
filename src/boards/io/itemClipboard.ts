@@ -1,3 +1,4 @@
+import { rehome } from "../../../config/frameMembership.js";
 import { containedBy } from "../../../config/graph.js";
 import type { BoardItem, BoardWire } from "../../types";
 import { copyOfFrames } from "./copyToBoard";
@@ -200,7 +201,12 @@ export const layersForFrame = (
   bundle: ClipBundle,
   frame: ClipBox
 ): { layers: BoardItem[]; nudge: boolean } => {
-  const layers = bundle.items.filter((i) => LAYER_KINDS.has(i.kind));
+  // Free of the frame they were copied from: the frame being edited takes
+  // them as its own (holdLayers) once they're in.
+  const layers = rehome(
+    bundle.items.filter((i) => LAYER_KINDS.has(i.kind)),
+    new Map()
+  );
   if (layers.length === 0) {
     return { layers, nudge: false };
   }

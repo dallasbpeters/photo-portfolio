@@ -7,6 +7,7 @@ import {
   sizeTitle,
 } from "../../../config/adLayout";
 import { MAX_FONT_SIZE, MIN_FONT_SIZE } from "../../../config/canvas";
+import { rehome } from "../../../config/frameMembership";
 import { containedBy, withinFrame } from "../../../config/graph";
 import type { BoardItem } from "../../types";
 import { clearSpotRightOf } from "../geometry/placement";
@@ -113,13 +114,22 @@ export const copyFrameAtSizes = (
       body: sizeTitle(size),
       id,
     });
+    const home = new Map([[frame.id, id]]);
     fit(frame, next, inside).forEach((item, i) => {
-      added.push({
-        ...item,
-        id: newItemId(),
-        recipeUseId: null,
-        z: top + index * inside.length + i,
-      });
+      const [copy] = rehome(
+        [
+          {
+            ...item,
+            id: newItemId(),
+            recipeUseId: null,
+            z: top + index * inside.length + i,
+          },
+        ],
+        home
+      );
+      if (copy) {
+        added.push(copy);
+      }
     });
   });
   return { added, frameIds };
@@ -147,18 +157,23 @@ export const duplicateFrame = (
   const id = newItemId();
   // Back to front, so the copies keep the original's stacking order.
   const ordered = [...inside].sort((a, b) => (a.z ?? 0) - (b.z ?? 0));
+  const idMap = new Map<string, string>([[frame.id, id]]);
+  for (const item of ordered) {
+    idMap.set(item.id, newItemId());
+  }
   const added: BoardItem[] = [
     { ...frame, id, recipeUseId: null, x: frame.x + dx, y: frame.y + dy },
     ...ordered.map((item, i) => ({
       ...item,
-      id: newItemId(),
+      id: idMap.get(item.id) ?? newItemId(),
       recipeUseId: null,
       x: item.x + dx,
       y: item.y + dy,
       z: item.kind === "frame" ? item.z : top + i,
     })),
   ];
-  return { added, frameId: id };
+  // Each copy held by the frame's copy, not the original (frameMembership).
+  return { added: rehome(added, idMap), frameId: id };
 };
 
 /** A config's lengths (in canvas units) at a new scale. */

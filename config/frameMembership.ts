@@ -284,3 +284,24 @@ export const holdLayers = <T extends MemberBox>(
       : item
   );
 };
+
+/**
+ * Copies told which frame holds them: a copy that stored the frame it was
+ * copied from now stores that frame's copy (by `idMap`, old id to new). A
+ * copy whose frame wasn't copied stores none, and goes by where it lands.
+ * Without this a duplicated frame's contents stayed the original's, and the
+ * copy came out empty.
+ */
+export const rehome = <T extends { config?: unknown }>(
+  copies: T[],
+  idMap: ReadonlyMap<string, string>
+): T[] =>
+  copies.map((copy) => {
+    const stored = storedFrame(copy);
+    if (stored === undefined || stored === NO_FRAME) {
+      return copy;
+    }
+    const { frame: _old, ...rest } = copy.config as Record<string, unknown>;
+    const moved = idMap.get(stored);
+    return { ...copy, config: moved ? { ...rest, frame: moved } : rest };
+  });
