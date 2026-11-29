@@ -134,7 +134,7 @@ describe("review sections", () => {
 
 describe("concepts across a review", () => {
   it("keeps far more than eight, up to the review's limit", () => {
-    const pins = Array.from({ length: 12 }, (_, n) => ({
+    const pins = Array.from({ length: 13 }, (_, n) => ({
       body: "",
       concepts: Array.from({ length: 5 }, () => ({ elements: [] })),
       id: `p${n}`,
@@ -148,9 +148,9 @@ describe("concepts across a review", () => {
       (total, pin) => total + (pin.concepts?.length ?? 0),
       0
     );
-    // 60 sent: the first 60 are kept, in order.
+    // 65 sent: the first 60 are kept, in order, and the last note's are cut.
     expect(kept).toBe(60);
-    expect(doc.screens[0]?.pins[8]?.concepts).toHaveLength(5);
-    expect(doc.screens[0]?.pins[9]?.concepts).toHaveLength(3);
+    expect(doc.screens[0]?.pins[11]?.concepts).toHaveLength(5);
+    expect(doc.screens[0]?.pins[12]?.concepts ?? []).toHaveLength(0);
   });
 });

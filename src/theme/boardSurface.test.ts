@@ -91,6 +91,6 @@ describe("a control in the admin", () => {
     const light = on("admin", false);
     expect(varOf(light, "--foreground")).toBe("oklch(0.145 0 0)");
     const dark = on("admin", true);
-    expect(varOf(dark, "--foreground")).toBe("oklch(0.985 0 0)");
+    expect(varOf(dark, "--foreground")).toBe("oklch(90.82% 0.02 120deg)");
   });
 });

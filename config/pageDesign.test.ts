@@ -80,6 +80,9 @@ it("applies current brand styles while retaining page layout and instance overri
         kind: "text",
         look: { color: "#ff0000", fontSize: 50 },
         name: "Primary",
+        // An instance keeps its own size only where the kit lets copies
+        // change it.
+        overridableProps: ["fontSize"],
       },
     ],
     "kit"

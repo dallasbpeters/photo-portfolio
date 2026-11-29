@@ -51,8 +51,8 @@ describe("the light palette", () => {
 describe("the dark palette", () => {
   it("inverts the ground and the writing", () => {
     root.classList.add("dark");
-    expect(value("--background")).toBe("oklch(0.145 0 0)");
-    expect(value("--foreground")).toBe("oklch(0.985 0 0)");
+    expect(value("--background")).toBe("oklch(7.3% 0 0)");
+    expect(value("--foreground")).toBe("oklch(90.82% 0.02 120deg)");
   });
 
   it("inverts the board with it", () => {

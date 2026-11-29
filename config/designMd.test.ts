@@ -165,7 +165,7 @@ describe("designMd", () => {
     );
     // The kit's body face, at the size the website sets it.
     expect(front).toContain(
-      "body:\n    fontFamily: Public Sans\n    fontsize: 1.1875rem"
+      "body:\n    fontFamily: Public Sans\n    fontSize: 19px"
     );
     expect(scanned).toContain("## Layout");
     expect(scanned).toContain(
