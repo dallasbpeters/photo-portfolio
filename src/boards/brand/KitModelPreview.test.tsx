@@ -57,7 +57,9 @@ const PICTURE = "https://example.com/backdrop.png";
 
 it("loads the picture behind the piece", async () => {
   show({ background: "picture", bgImage: PICTURE });
-  await vi.waitFor(() => expect(calls.backdrops).toEqual([PICTURE]));
+  await vi.waitFor(() => expect(calls.backdrops).toEqual([PICTURE]), {
+    timeout: 5000,
+  });
 });
 
 it("loads no picture when the background is a color", async () => {

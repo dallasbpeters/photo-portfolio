@@ -1,10 +1,12 @@
 import { ImageIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import type { KitShader } from "../../../../config/kitShaders.js";
 import type { StudioEditing } from "../ImageToolView";
 import type { StudioFrame } from "../StudioPanel";
 import type { StudioRecipe } from "../types";
 import { overShader } from "./overShader";
+import { type KitPiece, SavedPieces } from "./SavedPieces";
 import { ShaderBackdrop, useKitStacks } from "./ShaderBackdrop";
 import { Svg3dControls } from "./Svg3dControls";
 import { Svg3dExports } from "./Svg3dExports";
@@ -42,6 +44,27 @@ const svgOf = (recipe: StudioRecipe | null | undefined): string | null => {
   return typeof svg === "string" && svg.includes("<svg") ? svg : null;
 };
 
+/**
+ * The shader behind the solid: the kit's, by id; else, for a piece opened
+ * from the brand, the copy of it the piece was saved with.
+ */
+const backShaderFor = (
+  settings: Svg3dSettings,
+  stacks: KitShader[],
+  opened: KitPiece | null
+): KitShader | null => {
+  if (settings.background !== "shader") {
+    return null;
+  }
+  const kits = stacks.find((x) => x.id === settings.bgShader);
+  if (kits) {
+    return kits;
+  }
+  return opened && opened.layers.length > 0
+    ? { ...opened, id: settings.bgShader, model: undefined }
+    : null;
+};
+
 export function Svg3dTool({
   editing,
   frame,
@@ -69,6 +92,8 @@ export function Svg3dTool({
     settings.bgImage || null
   );
   const [problem, setProblem] = useState<string | null>(null);
+  // The brand's saved piece open now, which a save updates in place.
+  const [opened, setOpened] = useState<KitPiece | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
@@ -223,10 +248,21 @@ export function Svg3dTool({
 
   // The kit shader picked as the background, while it is still in the kit.
   const stacks = useKitStacks();
-  const backShader =
-    settings.background === "shader"
-      ? (stacks.find((x) => x.id === settings.bgShader) ?? null)
-      : null;
+  const backShader = backShaderFor(settings, stacks, opened);
+
+  const openPiece = (piece: KitPiece) => {
+    const next = settingsFrom(piece.model.settings);
+    const stage = stageRef.current;
+    if (stage) {
+      stage.spinY = 0;
+      stage.tiltX = 0;
+    }
+    setSvg(piece.model.svg);
+    setName(piece.name);
+    setSettings(next);
+    setBackdrop(next.bgImage || null);
+    setOpened(piece);
+  };
 
   const run = async (to: (file: File, made: StudioRecipe) => unknown) => {
     const stage = stageRef.current;
@@ -342,7 +378,15 @@ export function Svg3dTool({
           backShader={backShader}
           disabled={Boolean(problem)}
           name={name}
-          settings={() => live.current}
+          onSaved={(piece) =>
+            setOpened(piece.model ? (piece as KitPiece) : null)
+          }
+          opened={opened}
+          // Turned as it is on screen, spinning only if Spin is on.
+          settings={() => ({
+            ...posed(),
+            autoRotate: live.current.autoRotate,
+          })}
           stage={() => stageRef.current}
           svg={svg}
         />
@@ -361,6 +405,8 @@ export function Svg3dTool({
           Reset
         </button>
       </div>
+
+      <SavedPieces onOpen={openPiece} opened={opened?.id ?? null} />
 
       <SvgSource
         current={name}
