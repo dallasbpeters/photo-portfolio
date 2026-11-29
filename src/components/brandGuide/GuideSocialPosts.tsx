@@ -10,7 +10,10 @@ import { exportWidthFor } from "../../boards/creative/exportPng";
 import { renderFrameAt } from "../../boards/io/frameRender";
 import { frameKeyOf } from "../../boards/io/frameRenderKey";
 import { PageDesignView } from "../../boards/pages/PageDesignView";
-import { SocialPreview } from "../../boards/studio/SocialPreview";
+import {
+  SocialPreview,
+  socialMockWidth,
+} from "../../boards/studio/SocialPreview";
 import {
   SavedSocialBrand,
   socialBrandFor,
@@ -92,7 +95,7 @@ export const postTitle = (platform: string, frameName?: string | null) => {
     : `${platform} · ${name}`;
 };
 
-function SocialPost({ post }: { post: GuidePost }) {
+export function SocialPost({ post }: { post: GuidePost }) {
   const { data: board, error } = useSWR(
     ["guide-social-board", post.boardId],
     () => boardsApi.get(post.boardId),
@@ -134,8 +137,12 @@ function SocialPost({ post }: { post: GuidePost }) {
   );
 }
 
-/** Each post as wide as a phone shows it, side by side in the row. */
-const POST_WIDTH = "22rem";
+/**
+ * Each post as wide as its platform draws it, in proportion: a page cover
+ * wide, a story narrow, so every mock-up fits its own shape.
+ */
+export const postWidth = (platform: GuidePost["platform"]) =>
+  `${Math.min(44, Math.max(20, socialMockWidth(platform) / 24))}rem`;
 
 export function GuideSocialPosts({ kit }: { kit: BrandKit }) {
   return (
@@ -146,7 +153,7 @@ export function GuideSocialPosts({ kit }: { kit: BrandKit }) {
           id: postKey(post),
           label: GUIDE_PLATFORMS[post.platform],
           node: <SocialPost post={post} />,
-          width: POST_WIDTH,
+          width: postWidth(post.platform),
         }))}
         label="Social posts"
       />

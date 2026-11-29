@@ -314,7 +314,11 @@ export function GuideReel({
                   {item.node}
                   <button
                     aria-label={`View larger: ${item.label}`}
-                    className="guide-reel__open"
+                    className={
+                      collage
+                        ? "guide-reel__open"
+                        : "guide-reel__open guide-reel__open--foot"
+                    }
                     onClick={() => setLarge(i)}
                     type="button"
                   >

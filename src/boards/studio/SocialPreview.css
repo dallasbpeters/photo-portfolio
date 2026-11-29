@@ -47,8 +47,10 @@
   background: #e9ebee;
 }
 
+/* Its width, for covers sized by it (coverStyle in socialMockParts.tsx). */
 .social-mock__media-wrap {
   position: relative;
+  container-type: inline-size;
 }
 
 .social-mock__media-covers {
@@ -284,7 +286,8 @@
 
 .social-mock__page-photo {
   position: absolute;
-  top: calc(940px * 315 / 851 - 120px);
+  /* 168 tall, hanging 48 below the cover's foot, as on Facebook. */
+  bottom: -48px;
   left: 32px;
   display: grid;
   place-items: center;

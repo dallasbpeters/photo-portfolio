@@ -36,8 +36,8 @@
 .guide-reel__row {
   display: flex;
   flex: none;
-  gap: 1rem;
-  align-items: flex-end;
+  gap: 2rem;
+  align-items: flex-start;
 }
 
 /* A slot's picture takes the row's height and its own width. */
@@ -163,6 +163,12 @@
   border-radius: 999px;
   opacity: 0;
   transition: opacity 120ms ease-out;
+}
+
+/* In a row, the button sits on the piece's foot, clear of its title. */
+.guide-reel__open--foot {
+  top: auto;
+  bottom: 0.5rem;
 }
 
 .guide-reel__item:hover .guide-reel__open,

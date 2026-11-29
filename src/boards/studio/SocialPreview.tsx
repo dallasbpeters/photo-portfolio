@@ -48,6 +48,10 @@ const SPECS: Record<Exclude<SocialPreviewId, "artwork">, Spec> = {
   "youtube-video": { size: "yt-thumb", width: 400 },
 };
 
+/** The width a platform's mock-up is drawn at, in its own CSS pixels. */
+export const socialMockWidth = (id: SocialPreviewId): number =>
+  id === "artwork" ? 500 : (SPECS[id]?.width ?? 500);
+
 function InstagramPost({ art, spec }: { art: ReactNode; spec: Spec }) {
   const { handle } = useSocialBrand();
   return (
@@ -226,22 +230,26 @@ function PageHeader({
       className={`social-mock__card social-mock__page social-mock__page--${kind}`}
     >
       <Media
-        covers={kind === "facebook" ? null : <Covers sizeId={spec.size} />}
+        covers={
+          kind === "facebook" ? (
+            // Held to the cover's foot, however tall the cover is.
+            <span
+              aria-hidden
+              className={[
+                "social-mock__page-photo",
+                brand.logoUrl ? "social-mock__logo" : "",
+              ].join(" ")}
+            >
+              <BrandMark />
+            </span>
+          ) : (
+            <Covers sizeId={spec.size} />
+          )
+        }
         sizeId={spec.size}
       >
         {art}
       </Media>
-      {kind === "facebook" ? (
-        <span
-          aria-hidden
-          className={[
-            "social-mock__page-photo",
-            brand.logoUrl ? "social-mock__logo" : "",
-          ].join(" ")}
-        >
-          <BrandMark />
-        </span>
-      ) : null}
       <div className="social-mock__page-body">
         <strong className="social-mock__page-name">{name}</strong>
         <span className="social-mock__muted">{meta}</span>

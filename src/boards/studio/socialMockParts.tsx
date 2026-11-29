@@ -128,16 +128,26 @@ export function Media({
   );
 }
 
-/** A safe-zone cover drawn where the platform puts it, in the picture's %. */
+/**
+ * A safe-zone cover drawn where the platform puts it. Sized by the picture's
+ * width (cqi, the media wrap's inline size), which is the platform's, and
+ * held to the edge it sits nearest: a frame of another shape changes the
+ * picture's height, and in shares of that height a LinkedIn page logo grew
+ * to half the cover and sat on its words.
+ */
 const coverStyle = (cover: SafeCover, sizeId: string): CSSProperties => {
   const size = sizeOf(sizeId);
   if (!size) {
     return {};
   }
+  const across = (px: number) => `${(px / size.w) * 100}cqi`;
+  const nearBottom = cover.y + cover.h / 2 > size.h / 2;
   return {
-    height: `${(cover.h / size.h) * 100}%`,
+    height: across(cover.h),
     left: `${(cover.x / size.w) * 100}%`,
-    top: `${(cover.y / size.h) * 100}%`,
+    top: nearBottom
+      ? `calc(100% - ${across(size.h - cover.y)})`
+      : across(cover.y),
     width: `${(cover.w / size.w) * 100}%`,
   };
 };
