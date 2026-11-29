@@ -80,3 +80,38 @@ it("docks a drag let go at a side of the window", () => {
   expect(sideAt(1390, 1400)).toBe("right");
   expect(sideAt(700, 1400)).toBe("float");
 });
+
+it("keeps the tool list open on the board, and folds it in the frame editor", () => {
+  mount();
+  // On the board: the list down the left, and no button to fold it.
+  expect(document.querySelector(".studio__tools")?.hasAttribute("hidden")).toBe(
+    false
+  );
+  expect(document.querySelector(".studio__pick")).toBeNull();
+  act(() => root?.unmount());
+  host?.remove();
+
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+  act(() =>
+    root?.render(
+      <StudioPanel
+        frame={{
+          name: "Poster",
+          onApplyType: () => undefined,
+          onBackground: () => undefined,
+          size: null,
+        }}
+        initialTool="gradient"
+        onAdd={() => undefined}
+        onClose={() => undefined}
+      />
+    )
+  );
+  // In the frame editor its own panel is on the right: the list folds away.
+  const tools = document.querySelector(".studio__tools");
+  expect(tools?.hasAttribute("hidden")).toBe(true);
+  act(() => (document.querySelector(".studio__pick") as HTMLElement).click());
+  expect(tools?.hasAttribute("hidden")).toBe(false);
+});
