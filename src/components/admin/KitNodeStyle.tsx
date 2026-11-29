@@ -8,6 +8,11 @@ import {
   type NodeStyle,
   nodeStyleVars,
 } from "../../../config/nodeStyle.js";
+import {
+  paletteIds,
+  paletteProperties,
+  parsePaletteToken,
+} from "../../../config/paletteBinding.js";
 import { OpNodeView } from "../../boards/nodes/OpNodeView";
 import { PortHandles } from "../../boards/PortHandles";
 import type { BoardItem } from "../../types";
@@ -124,6 +129,13 @@ export function KitNodeStyle({
       return { ...d, nodeStyle: Object.keys(next).length > 0 ? next : null };
     });
   const faces = effective.typefaces.filter((f) => f.ref);
+  // A color linked to the palette reads as the palette color's name.
+  const ids = paletteIds(effective.palette);
+  const colorName = (value: string) => {
+    const link = parsePaletteToken(value);
+    const at = link ? ids.indexOf(link[1] ?? "") : -1;
+    return at >= 0 ? effective.palette[at]?.name || link?.[2] : value;
+  };
 
   const color = (key: keyof NodeStyle, label: string) => (
     <Row label={label}>
@@ -136,7 +148,9 @@ export function KitNodeStyle({
       />
       {style[key] ? (
         <>
-          <span className="kit-node-style__value">{style[key] as string}</span>
+          <span className="kit-node-style__value">
+            {colorName(style[key] as string)}
+          </span>
           <Button
             aria-label={`Reset ${label.toLowerCase()} to the board's own`}
             onClick={() => set(key, undefined)}
@@ -297,7 +311,12 @@ export function KitNodeStyle({
         <div
           className="kit-node-style__stage"
           data-surface="board"
-          style={nodeStyleVars(doc.nodeStyle) as CSSProperties}
+          style={
+            {
+              ...paletteProperties(effective.palette),
+              ...nodeStyleVars(doc.nodeStyle),
+            } as CSSProperties
+          }
         >
           <SampleNode item={PROMPT} />
           <SampleNode item={GENERATE} />

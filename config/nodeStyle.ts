@@ -1,4 +1,5 @@
 import { parseFontRef } from "./fontRef.js";
+import { parsePaletteToken } from "./paletteBinding.js";
 
 /**
  * How a brand kit draws the nodes on its boards: every node, from Generate to
@@ -68,10 +69,17 @@ const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 /** A font ref or family: letters, digits, spaces and the few joiners refs use. */
 const FONT = /^[\w .:/+,'-]{1,120}$/;
 
-const color = (v: unknown): string | undefined =>
-  typeof v === "string" && HEX.test(v.trim())
-    ? v.trim().toLowerCase()
-    : undefined;
+/**
+ * A hex color, or a link to a palette color (config/paletteBinding.ts), kept
+ * as it was picked: a link follows the palette when the kit changes it.
+ */
+const color = (v: unknown): string | undefined => {
+  if (typeof v !== "string") {
+    return;
+  }
+  const value = v.trim().toLowerCase();
+  return HEX.test(value) || parsePaletteToken(value) ? value : undefined;
+};
 
 const between = (v: unknown, min: number, max: number): number | undefined =>
   typeof v === "number" && Number.isFinite(v)

@@ -14,6 +14,13 @@ describe("a kit's node style", () => {
     ).toEqual({ background: "#fbfaf7", radius: 40, titleFont: "g:Archivo" });
   });
 
+  it("keeps a color linked to the palette, so it follows the palette", () => {
+    const linked = "var(--kit-qlm8xc, #0b1112)";
+    expect(cleanNodeStyle({ background: linked })).toEqual({
+      background: linked,
+    });
+  });
+
   it("is nothing when nothing is set, so the board keeps its own look", () => {
     expect(cleanNodeStyle({})).toBeNull();
     expect(nodeStyleVars(null)).toEqual({});
