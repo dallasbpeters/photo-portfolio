@@ -103,8 +103,14 @@
 }
 
 .svg-editor__canvas[data-tool="pen"],
+.svg-editor__canvas[data-tool="pencil"],
 .svg-editor__canvas[data-tool="rect"],
-.svg-editor__canvas[data-tool="ellipse"] {
+.svg-editor__canvas[data-tool="ellipse"],
+.svg-editor__canvas[data-tool="line"],
+.svg-editor__canvas[data-tool="triangle"],
+.svg-editor__canvas[data-tool="polygon"],
+.svg-editor__canvas[data-tool="star"],
+.svg-editor__canvas[data-tool="eyedropper"] {
   cursor: crosshair;
 }
 

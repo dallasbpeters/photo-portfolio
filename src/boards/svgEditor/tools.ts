@@ -10,6 +10,14 @@ import {
 } from "./pathPoints";
 import { rotateZoneAt, showRotateCue, startRotation } from "./rotate";
 import { grabCorner, scaleSelection } from "./scale";
+import {
+  applyStyle,
+  eyedropperTool,
+  pencilTool,
+  type ShapeKind,
+  shapeTool,
+  type ToolStyle,
+} from "./shapeTools";
 import { startGuidedMove } from "./smartGuides";
 
 /**
@@ -25,22 +33,18 @@ import { startGuidedMove } from "./smartGuides";
  *   for smooth or corner, Delete removes the selected points.
  * - pen: click for a corner, drag for a curve; click the first point to
  *   close the shape, Enter or Escape to leave it open.
- * - rect / ellipse: drag out a shape (shift for a square or a circle).
+ * - rect, ellipse, line, triangle, polygon, star, pencil, eyedropper:
+ *   shapeTools.ts.
  */
 
 export type ToolName =
   | "select"
   | "direct"
   | "pen"
-  | "rect"
-  | "ellipse"
-  | "text";
-
-export interface ToolStyle {
-  fill: string | null;
-  stroke: string | null;
-  strokeWidth: number;
-}
+  | "pencil"
+  | "eyedropper"
+  | "text"
+  | ShapeKind;
 
 const hitOptions = (scope: paper.PaperScope, extra = {}) => ({
   fill: true,
@@ -48,12 +52,6 @@ const hitOptions = (scope: paper.PaperScope, extra = {}) => ({
   tolerance: 4 / scope.view.zoom,
   ...extra,
 });
-
-const applyStyle = (item: paper.Item, style: ToolStyle) => {
-  item.fillColor = style.fill ? new paper.Color(style.fill) : null;
-  item.strokeColor = style.stroke ? new paper.Color(style.stroke) : null;
-  item.strokeWidth = style.stroke ? style.strokeWidth : 0;
-};
 
 /**
  * A drag turned into steps. With Shift the whole drag, from where it
@@ -441,55 +439,6 @@ function penTool(engine: SvgEditorEngine, style: () => ToolStyle) {
   return tool;
 }
 
-function shapeTool(
-  engine: SvgEditorEngine,
-  kind: "rect" | "ellipse",
-  style: () => ToolStyle
-) {
-  const { scope } = engine;
-  const tool = new scope.Tool();
-  let shape: paper.Path | null = null;
-
-  tool.onMouseDown = () => {
-    engine.checkpoint();
-    scope.project.deselectAll();
-  };
-
-  tool.onMouseDrag = (event: paper.ToolEvent) => {
-    shape?.remove();
-    let to = event.point;
-    if (event.modifiers.shift) {
-      const d = event.point.subtract(event.downPoint);
-      const side = Math.max(Math.abs(d.x), Math.abs(d.y));
-      to = event.downPoint.add(
-        new paper.Point(
-          (Math.sign(d.x) || 1) * side,
-          (Math.sign(d.y) || 1) * side
-        )
-      );
-    }
-    const box = new paper.Rectangle(event.downPoint, to);
-    shape =
-      kind === "rect"
-        ? new paper.Path.Rectangle(box)
-        : new paper.Path.Ellipse(box);
-    applyStyle(shape, style());
-    if (!(shape.fillColor || shape.strokeColor)) {
-      shape.fillColor = new paper.Color("#111111");
-    }
-    engine.root.addChild(shape);
-  };
-
-  tool.onMouseUp = () => {
-    if (shape) {
-      shape.selected = true;
-    }
-    shape = null;
-    engine.notify();
-  };
-  return tool;
-}
-
 /** The text under a point, if any. */
 export const textAt = (
   engine: SvgEditorEngine,
@@ -573,10 +522,16 @@ export const createTools = (
   const tools = {
     direct: directTool(engine),
     ellipse: shapeTool(engine, "ellipse", style),
+    eyedropper: eyedropperTool(engine),
+    line: shapeTool(engine, "line", style),
     pen: penTool(engine, style),
+    pencil: pencilTool(engine, style),
+    polygon: shapeTool(engine, "polygon", style),
     rect: shapeTool(engine, "rect", style),
     select: selectTool(engine),
+    star: shapeTool(engine, "star", style),
     text: textTool(engine, style, editText),
+    triangle: shapeTool(engine, "triangle", style),
   };
   hideAddCueOnOtherTools(engine, Object.values(tools));
   return tools;

@@ -26,8 +26,10 @@ import { ColorWell } from "../ColorWell";
 import { isTransparent } from "../drawing/drawing";
 import { duplicateSelection } from "./duplicate";
 import type { AlignEdge, BooleanOp, Paint, SvgEditorEngine } from "./engine";
+import { dashOf, setDash } from "./fillStyle";
 import { setLetterSpacing, spacingOf } from "./letterSpacing";
 import { SvgEditorEffects } from "./SvgEditorEffects";
+import { SvgEditorFill } from "./SvgEditorFill";
 import { ActionRow, IconAction, PanelSection } from "./SvgEditorKit";
 import { SvgEditorShapeStyle } from "./SvgEditorShapeStyle";
 import { SvgEditorTextTransform } from "./SvgEditorTextTransform";
@@ -92,29 +94,18 @@ function Appearance({
 }) {
   return (
     <PanelSection title="Appearance">
-      <div className="svg-editor-paint">
-        <div className="svg-editor-paint__well">
-          <ColorWell
-            allowNone
-            label="Fill"
-            noVars
-            onChange={(fill) => engine.setPaint({ fill: paintOrNull(fill) })}
-            value={paint.fill ?? "transparent"}
-          />
-          Fill
-        </div>
-        <div className="svg-editor-paint__well">
-          <ColorWell
-            allowNone
-            label="Stroke"
-            noVars
-            onChange={(stroke) =>
-              engine.setPaint({ stroke: paintOrNull(stroke) })
-            }
-            value={paint.stroke ?? "transparent"}
-          />
-          Stroke
-        </div>
+      <SvgEditorFill engine={engine} />
+      <div className="svg-editor-paint__well">
+        <ColorWell
+          allowNone
+          label="Stroke"
+          noVars
+          onChange={(stroke) =>
+            engine.setPaint({ stroke: paintOrNull(stroke) })
+          }
+          value={paint.stroke ?? "transparent"}
+        />
+        Stroke
       </div>
       <div className="svg-editor-fields">
         <NumberField
@@ -135,6 +126,14 @@ function Appearance({
           suffix="%"
           value={Math.round(paint.opacity * 100)}
         />
+        {paint.stroke ? (
+          <NumberField
+            label="Dash"
+            onApply={(length) => setDash(engine, Math.max(0, length))}
+            suffix="px"
+            value={dashOf(engine)}
+          />
+        ) : null}
       </div>
       <SvgEditorShapeStyle engine={engine} />
     </PanelSection>
