@@ -454,6 +454,7 @@
   grid-area: inspector;
   grid-template-rows: auto minmax(0, 1fr) auto;
   min-height: 0;
+  margin-block-start: 1rem;
   background: var(--board-panel);
   border-left: var(--border-hairline) solid
     color-mix(in oklch, var(--board-ink) 12%, transparent);
@@ -473,8 +474,8 @@
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-family: var(--font-display, var(--font-sans));
-  font-size: 0.6875rem;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
