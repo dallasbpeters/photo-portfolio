@@ -745,13 +745,10 @@ export function BoardCanvas({
         gesture.current = { kind: "none" };
         return;
       }
-      // Rearranging the board counts as taking hold of it: the view must stay
-      // put from here on, rather than re-framing on the next container resize.
+      // Taking hold of the board: the view stays put, not re-framed on resize.
       view.markUserMoved();
       const p = view.toCanvas(clientX, clientY);
-      const isFrame = item.kind === "frame";
-      // Shift or cmd adds to the selection instead of replacing it, and does
-      // not begin a drag — picking several one by one should not nudge them.
+      // Cmd adds to the selection, and begins no drag.
       if (additive) {
         setSelection((current) => press(current, item.id, true));
         gesture.current = { kind: "none" };
@@ -770,7 +767,10 @@ export function BoardCanvas({
             return acc;
           }, [])
         : [index];
-      const alsoCarried = isFrame ? containedIndices(item) : [];
+      // Every frame in the move takes what it holds, not only the one pressed.
+      const alsoCarried = moving.flatMap((i) =>
+        items[i]?.kind === "frame" ? containedIndices(items[i]) : []
+      );
       const carriedIndices = [...new Set([...moving, ...alsoCarried])].filter(
         (i) => i !== index
       );
