@@ -198,7 +198,7 @@ function Typography({ engine }: { engine: SvgEditorEngine }) {
             const { converted, missing } = await engine.outlineText();
             if (missing.length > 0) {
               toast.error(
-                `Couldn't find ${missing.join(", ")} to outline. That text is left as text.`
+                `Couldn't find ${missing.join(", ")} to outline, so that text is left as text. An Adobe font needs to be on in Creative Cloud on this computer, and the app or Chrome open.`
               );
             } else if (converted > 0) {
               toast.success(

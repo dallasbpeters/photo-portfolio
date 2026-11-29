@@ -1,6 +1,7 @@
 import type { Font } from "opentype.js";
 import { parseFontRef } from "../../../../config/fontRef";
 import { apiBase, jsonHeaders } from "../../../services/portfolioService";
+import { localFontFile } from "./localFonts";
 import { OUTLINE_FONTS } from "./outlineFonts";
 
 /**
@@ -102,28 +103,46 @@ export const trackingOf = (value: unknown): number =>
 
 const failed = new Set<string>();
 
-/** A face's file from the site's outline service (as the editor's text uses). */
+/**
+ * A face's file for outlines. An Adobe face comes from the fonts installed
+ * on this computer (localFonts.ts), as a desktop app gets it; any other
+ * font ref from the site's outline service.
+ */
+const fontBytes = async (ref: string, weight: number): Promise<ArrayBuffer> => {
+  const parsed = parseFontRef(ref);
+  if (parsed?.source === "adobe") {
+    const bytes = await localFontFile(parsed.family, weight);
+    if (!bytes) {
+      throw new Error(`${parsed.family} is not installed on this computer`);
+    }
+    return bytes;
+  }
+  const query = new URLSearchParams({
+    italic: "0",
+    outlineFont: ref,
+    weight: String(weight),
+  });
+  const res = await fetch(`${apiBase()}/api/brand-kits?${query}`, {
+    headers: jsonHeaders(),
+  });
+  const type = res.headers.get("content-type") ?? "";
+  if (!res.ok || type.includes("text/html") || type.includes("json")) {
+    throw new Error(`No outline file for ${ref}`);
+  }
+  return res.arrayBuffer();
+};
+
+/** A face's file, read once and kept, for drawing its letters as shapes. */
 const loadRemote = async (key: string, ref: string, weight: number) => {
   loading.add(key);
   try {
-    const query = new URLSearchParams({
-      italic: "0",
-      outlineFont: ref,
-      weight: String(weight),
-    });
-    const res = await fetch(`${apiBase()}/api/brand-kits?${query}`, {
-      headers: jsonHeaders(),
-    });
-    const type = res.headers.get("content-type") ?? "";
-    if (!res.ok || type.includes("text/html") || type.includes("json")) {
-      throw new Error(`No outline file for ${ref}`);
-    }
+    const bytes = await fontBytes(ref, weight);
     const { parse } = await import("opentype.js");
-    loaded.set(key, parse(await res.arrayBuffer()));
+    loaded.set(key, parse(bytes));
     document.fonts.dispatchEvent(new Event("loadingdone"));
   } catch {
-    // Remembered, so a face that can't be outlined (an Adobe one, whose
-    // licence forbids reading the file) isn't asked for again and again.
+    // Remembered, so a face that can't be outlined (an Adobe one not
+    // installed on this computer) isn't asked for again and again.
     failed.add(key);
   } finally {
     loading.delete(key);
