@@ -222,7 +222,17 @@ export function ShaderTool({
         </section>
       ) : null}
 
-      <PasteShader onLoad={setConfig} />
+      <PasteShader
+        onLoad={(pasted) => {
+          setConfig(pasted);
+          // A pasted shader brings its own content (shaders.com draws it with
+          // nothing behind). The selected picture, put inside it, sat over
+          // that content: a glass bent the picture instead of its swirl.
+          setSource(null);
+          setLasting(null);
+          setInPlace(false);
+        }}
+      />
 
       <section className="shader-tool__library">
         <span className="shader-tool__heading">Shader stack</span>
