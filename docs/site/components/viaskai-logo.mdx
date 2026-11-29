@@ -6,11 +6,11 @@ keywords: ["viaskai", "logo", "animation", "svg", "reveal"]
 
 <div style={{ background: "#faf8f5", border: "1px solid rgb(127 127 127 / 0.2)", borderRadius: "8px", padding: "48px 32px", display: "grid", placeItems: "center" }}>
   <iframe
-    height="190"
+    height="151"
     src="https://www.dallaspeters.com/brand/viaskai-reveal.svg"
     style={{ border: 0, display: "block", maxWidth: "100%" }}
     title="viaskai"
-    width="642"
+    width="604"
   />
 </div>
 
@@ -22,7 +22,7 @@ The reveal runs once, in about 4.7 seconds:
 
 After the reveal, the clouds keep drifting inside "skai", at three speeds for depth.
 
-<a href="https://www.dallaspeters.com/brand/viaskai-reveal.svg" download="viaskai-reveal.svg">Download viaskai-reveal.svg</a> (93 KB, light grounds only)
+<a href="https://www.dallaspeters.com/brand/viaskai-reveal.svg" download="viaskai-reveal.svg">Download viaskai-reveal.svg</a> (90 KB, light grounds only)
 
 ## Embed it
 
@@ -58,12 +58,12 @@ import { useEffect, useRef, useState } from "react";
  */
 
 /** The artwork's own proportions. */
-const VIEWBOX = { height: 190, width: 642 } as const;
+const VIEWBOX = { height: 151, width: 604 } as const;
 /** How much of the logo must be on screen before it plays. */
 const HALF = 0.5;
 
 interface ViaskaiRevealProps {
-  /** Height in CSS pixels; the width follows the artwork (642 : 190). */
+  /** Height in CSS pixels; the width follows the artwork (604 : 151). */
   height?: number;
   /** Where the SVG is served from. */
   src?: string;
@@ -126,7 +126,7 @@ import { ViaskaiReveal } from "./ViaskaiReveal";
 
 | Prop | Type | Default | |
 | --- | --- | --- | --- |
-| `height` | `number` | `64` | Height in CSS pixels; the width follows the artwork (642 : 190). |
+| `height` | `number` | `64` | Height in CSS pixels; the width follows the artwork (604 : 151). |
 | `src` | `string` | `"/brand/viaskai-reveal.svg"` | Where you serve the file from. |
 | `title` | `string` | `"viaskai"` | The accessible name. |
 
