@@ -32,6 +32,8 @@ export interface FilterEffect {
 }
 
 export interface FilterDef {
+  /** A saved filter's library filter, which it is rebuilt from. */
+  base?: string;
   blurb: string;
   controls: FilterControl[];
   /** The effects, the last applied first: [0] is on top. */

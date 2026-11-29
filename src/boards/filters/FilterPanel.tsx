@@ -11,7 +11,7 @@ import { FilterControls } from "./FilterControls";
 import { defOf, FILTERS } from "./filterLibrary";
 import { type FilterDef, filterOf, type ItemFilter } from "./filterModel";
 import { filterPreview, flattenFilter } from "./filterRender";
-import { removeMyFilter, saveMyFilter, useMyFilters } from "./myFilters";
+import { useMyFilters } from "./myFilters";
 import "./FilterPanel.css";
 
 /**
@@ -149,16 +149,22 @@ export function FilterPanel({
     }
   };
 
-  const save = (event: FormEvent<HTMLFormElement>) => {
+  const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const name = naming?.trim();
     setNaming(null);
     if (!(filter && def && name)) {
       return;
     }
-    const saved = saveMyFilter(def, filter, name);
-    setFilter({ custom: saved, id: saved.id, mix: filter.mix, values: {} });
-    toast.success(`${name} saved to your filters`);
+    try {
+      const saved = await mine.save(def, filter, name);
+      if (saved) {
+        setFilter({ custom: saved, id: saved.id, mix: filter.mix, values: {} });
+      }
+      toast.success(`${name} saved to your filters`);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't save it");
+    }
   };
 
   if (!url) {
@@ -191,11 +197,11 @@ export function FilterPanel({
         </button>
       </header>
       <div className="filter-panel__body">
-        {mine.length > 0 ? (
+        {mine.filters.length > 0 ? (
           <>
             <p className="filter-panel__heading">Yours</p>
             <div className="filter-panel__grid">
-              {mine.map((saved) => (
+              {mine.filters.map(({ def: saved, presetId }) => (
                 <FilterTile
                   aspect={aspect}
                   def={saved}
@@ -203,7 +209,15 @@ export function FilterPanel({
                   onPick={() =>
                     setFilter({ custom: saved, id: saved.id, values: {} })
                   }
-                  onRemove={() => removeMyFilter(saved.id)}
+                  onRemove={() => {
+                    mine
+                      .remove(presetId)
+                      .catch((e: unknown) =>
+                        toast.error(
+                          e instanceof Error ? e.message : "Couldn't remove it"
+                        )
+                      );
+                  }}
                   picked={filter?.id === saved.id}
                   url={url}
                 />
@@ -234,7 +248,10 @@ export function FilterPanel({
         ) : null}
       </div>
       {filter && def && isNaming ? (
-        <form className="filter-panel__actions" onSubmit={save}>
+        <form
+          className="filter-panel__actions"
+          onSubmit={(event) => void save(event)}
+        >
           <Input
             aria-label="Name this filter"
             onChange={(event) => setNaming(event.target.value)}

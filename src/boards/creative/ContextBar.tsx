@@ -55,6 +55,7 @@ import { useActiveBrand } from "../brand/ActiveBrand";
 import { ColorWell } from "../ColorWell";
 import { isDrawingConfig } from "../drawing/drawing";
 import { isVectorShape } from "../drawing/vectorEdit";
+import { LayerFilterTool } from "../filters/LayerFilterTool";
 import { isStack } from "../stack/stackCommands";
 import { Field, num } from "./barFields";
 import { isBrowserLayer } from "./browserWindow";
@@ -401,7 +402,10 @@ export function ContextBar({
         </IconButton>
       ) : null}
       {kind === "image" ? (
-        <ImageControls item={item} onPatch={onPatch} />
+        <>
+          <ImageControls item={item} onPatch={onPatch} />
+          <LayerFilterTool item={item} onPatch={onPatch} />
+        </>
       ) : null}
       {kind ? (
         <OpacityField

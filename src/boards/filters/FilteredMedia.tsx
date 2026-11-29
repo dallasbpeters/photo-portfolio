@@ -20,10 +20,11 @@ export function FilteredMedia({
 }) {
   const url = currentImageUrl(item);
   const def = defOf(filter);
-  const config = useMemo(
-    () => (def ? filterStack(def, filter) : null),
-    [def, filter]
-  );
+  // Rebuilt only when the filter itself changes, not on every redraw of
+  // the item (filterOf hands back a new object each time).
+  const key = JSON.stringify(filter);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `key` stands for `filter` and `def`
+  const config = useMemo(() => (def ? filterStack(def, filter) : null), [key]);
   if (!url) {
     return null;
   }

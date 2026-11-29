@@ -2,6 +2,8 @@ import type { BoardItem } from "../../types";
 import { InstanceView } from "../components/InstanceView";
 import { DrawingView } from "../drawing/DrawingView";
 import { isDrawingConfig } from "../drawing/drawing";
+import { FilteredMedia } from "../filters/FilteredMedia";
+import { filterOf } from "../filters/filterModel";
 import { currentImageUrl } from "../itemOutput";
 import { BrowserWindowLayer } from "./BrowserWindowLayer";
 import { isBrowserLayer } from "./browserWindow";
@@ -65,6 +67,11 @@ export function LayerBody({
     return <BrowserWindowLayer item={item} />;
   }
   const url = currentImageUrl(item);
+  // A filter on the picture, drawn live as on the board (filters/).
+  const filter = filterOf(item.config);
+  if (url && filter) {
+    return <FilteredMedia filter={filter} item={item} />;
+  }
   const tint = tintOf(item);
   if (url && tint) {
     return (

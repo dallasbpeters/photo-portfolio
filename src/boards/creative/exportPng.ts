@@ -3,6 +3,7 @@ import { isRich } from "../../../config/richText";
 import type { BoardItem } from "../../types";
 import { isDrawingConfig } from "../drawing/drawing";
 import { fillImageOf } from "../drawing/shapePaint";
+import { bakeFilters } from "../filters/bakeFilters";
 import { currentImageUrl } from "../itemOutput";
 import {
   drawWindowBar,
@@ -394,8 +395,9 @@ export const renderCreative = async (
   textElementFor: (id: string) => HTMLElement | null,
   background: string | null = null
 ): Promise<Blob> => {
-  // A placed component is drawn as its layers.
-  const layers = exportLayers(given);
+  // A placed component is drawn as its layers; a filtered picture as its
+  // filter draws it (filters/bakeFilters.ts).
+  const { layers, release } = await bakeFilters(exportLayers(given));
   const scale = pxWidth / frame.width;
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(frame.width * scale);
@@ -418,6 +420,8 @@ export const renderCreative = async (
       .filter((url): url is string => Boolean(url))
       .map(async (url) => [url, await withinTime(loadImage(url))] as const)
   );
+  // Loaded, so the filtered stills can go.
+  release();
   const pictures = new Map(
     loaded.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []))
   );
