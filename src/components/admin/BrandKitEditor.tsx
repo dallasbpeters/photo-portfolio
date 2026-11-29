@@ -34,6 +34,7 @@ import { BrandSources } from "./BrandKitWebsites";
 import { useConfirm } from "./ConfirmProvider";
 import { EditorBlock, useCollapsedBlocks } from "./EditorBlock";
 import { EditorShell, PanelGroup } from "./EditorShell";
+import { KitA11yScan } from "./KitA11yScan";
 import { KitNodeStyle } from "./KitNodeStyle";
 import { type KitSaveState, useKitAutosave } from "./useKitAutosave";
 import "../../styles/primitives.css";
@@ -318,6 +319,11 @@ export function KitEditor({
             kitId={kit.id}
             onChange={setDoc}
           />
+        )}
+        {block(
+          "accessibility",
+          "Accessibility",
+          <KitA11yScan doc={doc} effective={effective} setDoc={setDoc} />
         )}
         {block(
           "nodeStyle",

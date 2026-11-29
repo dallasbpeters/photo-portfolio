@@ -1,22 +1,9 @@
-import {
-  type ComponentSource,
-  componentSource,
-} from "../../config/componentSource.js";
-import { withIconDrawings } from "../../config/componentSourceParts.js";
-import { styleSample } from "../../config/conceptDefaults.js";
+import { componentPreviews } from "../../config/componentPreview.js";
+import type { ComponentSource } from "../../config/componentSource.js";
 import type { ConceptIconSvg } from "../../config/conceptIcon.js";
 import { docsSlugOf } from "../../config/docsSite.js";
-import {
-  adobeFontCss,
-  fontshareFontCss,
-  googleFontCss,
-  parseFontRef,
-} from "../../config/fontRef.js";
-import { jsxToHtml } from "../../config/jsxToHtml.js";
 import type { KitMotion } from "../../config/kitMotion.js";
 import type { KitShadows } from "../../config/kitShadows.js";
-import { darkGroundFor } from "../../config/previewGround.js";
-import type { ReviewConceptElement } from "../../config/reviewConcept.js";
 import { ICON_COMPONENTS } from "../../src/cms/iconMap.js";
 import { loadKits } from "./brandKitStore.js";
 import type { getSql } from "./db.js";
@@ -67,22 +54,6 @@ const SVG_FILE = /\.svg(?:$|[?#])/i;
 const iconDrawing = (name: string): ConceptIconSvg | undefined =>
   ICON_COMPONENTS[name] as unknown as ConceptIconSvg | undefined;
 
-/** The stylesheet that serves an element's brand typeface, if it has one. */
-const fontCssOf = (element: ReviewConceptElement): string | null => {
-  const ref =
-    element.fontFamily === "brand" ? parseFontRef(element.fontRef) : null;
-  if (ref?.source === "google") {
-    return googleFontCss(ref.family);
-  }
-  if (ref?.source === "fontshare" && ref.slug) {
-    return fontshareFontCss(ref.slug);
-  }
-  if (ref?.source === "adobe" && ref.kitId) {
-    return adobeFontCss(ref.kitId);
-  }
-  return null;
-};
-
 export const componentDocs = async (
   sql: ReturnType<typeof getSql>
 ): Promise<ComponentDocsKit[]> => {
@@ -103,53 +74,17 @@ export const componentDocs = async (
         slug = `${slug}-${kit.id.slice(0, 4)}`;
       }
       taken.add(slug);
-      // Two styles of one kind and name would share a class; the later
-      // one is numbered.
-      const classes = new Set<string>();
-      const fonts = new Set<string>();
-      const components = ownOrLinked(kit).map((style) => {
-        // A table's tag, chip and button columns in the kit's own styles.
-        const sample = withIconDrawings(
-          styleSample(style, kit.resolvedDoc),
-          iconDrawing
-        );
-        const font = fontCssOf(sample);
-        if (font) {
-          fonts.add(font);
-        }
-        let { name } = style;
-        let source = componentSource(sample, name);
-        for (let n = 2; classes.has(source.className); n += 1) {
-          name = `${style.name} ${n}`;
-          source = componentSource(sample, name);
-        }
-        classes.add(source.className);
-        // Show transparent links on their authored navbar surface, including
-        // inverse links whose intended background is supplied by the parent.
-        const navbar =
-          style.kind === "link" && sample.background === "transparent"
-            ? ownOrLinked(kit).find(
-                (candidate) =>
-                  candidate.kind === "navbar" &&
-                  Object.values(candidate.look.contents ?? {}).some((slot) =>
-                    slot.elements.some((child) => child.styleId === style.id)
-                  )
-              )
-            : undefined;
-        // A clear style with light text is drawn on the kit's darkest
-        // color, so the preview shows it and the scan measures it there.
-        const previewBackground =
-          (navbar && styleSample(navbar, kit.resolvedDoc).background) ||
-          darkGroundFor(sample, kit.resolvedDoc.palette);
-        return {
-          ...(previewBackground ? { previewBackground } : {}),
-          html: jsxToHtml(source.preview),
-          id: style.id,
-          kind: style.kind,
-          name,
-          source,
-        };
-      });
+      const previews = componentPreviews(
+        ownOrLinked(kit),
+        kit.resolvedDoc,
+        iconDrawing
+      );
+      const fonts = new Set(
+        previews.flatMap(({ font }) => (font ? [font] : []))
+      );
+      const components = previews.map(
+        ({ font: _font, ...component }) => component
+      );
       return {
         components,
         fonts: [...fonts],
