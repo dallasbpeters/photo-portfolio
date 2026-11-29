@@ -309,6 +309,10 @@
   line-height: 1.4;
 }
 
+.guide-bar__logo {
+  height: 2.5rem;
+}
+
 @media (min-width: 64rem) {
   .guide-sec__title {
     grid-column: 1 / 8;
