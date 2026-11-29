@@ -63,6 +63,11 @@ const ReviewMergePage = lazy(() =>
 const ContractPage = lazy(() =>
   import("./pages/ContractPage").then((m) => ({ default: m.ContractPage }))
 );
+const DesktopSignInPage = lazy(() =>
+  import("./pages/DesktopSignInPage").then((m) => ({
+    default: m.DesktopSignInPage,
+  }))
+);
 const ProposalPage = lazy(() =>
   import("./pages/ProposalPage").then((m) => ({ default: m.ProposalPage }))
 );
@@ -99,6 +104,8 @@ export default function App() {
               path="/admin/brand-kits/:kitId/social"
             />
             <Route element={<ResetPasswordPage />} path="/reset-password" />
+            {/* The desktop app's Google sign-in, opened in the browser. */}
+            <Route element={<DesktopSignInPage />} path="/desktop-signin" />
             <Route element={<PhotoPage />} path="/photo/:id" />
             <Route element={<BoardViewPage />} path="/board/:slug" />
             {/* The board as slides. A static segment, so the router ranks it

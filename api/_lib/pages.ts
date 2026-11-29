@@ -75,6 +75,7 @@ export const RESERVED_SLUGS = new Set([
   "proposal",
   "review",
   "reset-password",
+  "desktop-signin",
   "sites",
   "assets",
   "manifest",

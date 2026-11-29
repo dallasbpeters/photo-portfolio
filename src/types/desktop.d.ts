@@ -43,6 +43,11 @@ interface PhotosDesktop {
   ) => Promise<{ access_token: string; expires_in: number }>;
   /** The unread count on the dock icon; 0 clears it. */
   setBadgeCount?: (count: number) => Promise<void>;
+  /**
+   * Signs in to the site with Google in the system browser and resolves to
+   * the site's session token. Missing from older builds.
+   */
+  signInThroughBrowser?: () => Promise<string>;
 }
 
 interface Window {

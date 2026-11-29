@@ -38,6 +38,11 @@ contextBridge.exposeInMainWorld("photosDesktop", {
   requestGoogleToken: (scope) => ipcRenderer.invoke("google:token", scope),
   /** The unread count on the dock icon; 0 clears it. */
   setBadgeCount: (count) => ipcRenderer.invoke("notify:badge", count),
+  /**
+   * Signs in to the site with Google in the system browser, and resolves to
+   * the site's session token. See siteSignIn.mjs.
+   */
+  signInThroughBrowser: () => ipcRenderer.invoke("site:signin"),
 });
 
 /**

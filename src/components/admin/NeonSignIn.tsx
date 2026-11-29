@@ -66,12 +66,27 @@ export function NeonSignIn({ onSignedIn }: { onSignedIn: () => void }) {
         fullWidth
         onClick={() => {
           setBusy(true);
-          startGoogleSignIn().catch((err: unknown) => {
-            setBusy(false);
-            toast.error(
-              err instanceof Error ? err.message : "Couldn't start sign-in"
-            );
-          });
+          const desktop = window.photosDesktop?.signInThroughBrowser;
+          // The desktop app sends Google to the browser, so the sign-in
+          // finishes there and comes back through the app (siteSignIn.mjs).
+          const started = desktop
+            ? desktop().then((token) => {
+                authStorage.setToken(token);
+                toast.success("Signed in");
+                onSignedIn();
+              })
+            : startGoogleSignIn();
+          started
+            .catch((err: unknown) => {
+              toast.error(
+                err instanceof Error ? err.message : "Couldn't start sign-in"
+              );
+            })
+            .finally(() => {
+              if (desktop) {
+                setBusy(false);
+              }
+            });
         }}
         size="lg"
         type="button"

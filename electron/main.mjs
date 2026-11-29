@@ -38,6 +38,7 @@ import {
 } from "electron";
 import { forgetGoogleToken, requestGoogleToken } from "./googleAuth.mjs";
 import { guardWebviews, registerLiveBrowser } from "./liveBrowser.mjs";
+import { signInThroughBrowser } from "./siteSignIn.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -201,6 +202,15 @@ const registerGoogleAuth = () => {
     return token;
   });
   ipcMain.handle("google:forget", () => forgetGoogleToken());
+  // Signing in to the site itself, in the browser (siteSignIn.mjs).
+  ipcMain.handle("site:signin", async (event) => {
+    if (!isInsideSite(event.senderFrame?.url ?? "")) {
+      throw new Error("Sign-in is only available to the site.");
+    }
+    const token = await signInThroughBrowser(origin);
+    BrowserWindow.fromWebContents(event.sender)?.focus();
+    return token;
+  });
 };
 
 /** Clicked notifications are held until garbage collection would drop them. */
