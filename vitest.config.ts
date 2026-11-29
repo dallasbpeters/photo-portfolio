@@ -19,6 +19,16 @@ const ICON_MAP_IMPORTS = [
   ...readFileSync("src/cms/filledIconMap.ts", "utf8").matchAll(ICON_IMPORT),
 ].map((match) => match[1] as string);
 
+/*
+ * Tests always run against React's development build.
+ *
+ * A shell with NODE_ENV=production set makes Vite bundle React's production
+ * build, which has no `act` — and every test that renders failed with "act is
+ * not a function" before asserting anything, about a hundred of them, looking
+ * like a codebase-wide break rather than one stray variable.
+ */
+process.env.NODE_ENV = "test";
+
 export default defineConfig({
   /*
    * Pre-bundle the dependencies Vite would otherwise discover mid-run.

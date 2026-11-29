@@ -87,6 +87,7 @@ export function FrameLogoButton({ item }: { item: BoardItem }) {
   };
   return (
     <Button
+      aria-label="Brand logo"
       disabled={busy}
       onClick={() => void add()}
       size="xs"

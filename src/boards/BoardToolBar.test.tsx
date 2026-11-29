@@ -52,9 +52,16 @@ const item = (over: Partial<BoardItem>): BoardItem =>
     ...over,
   }) as BoardItem;
 
-/** The first button whose label contains `text`. */
+/**
+ * A button's name: its words, or for an icon button its aria-label — what a
+ * screen reader says, and what a person reads in its tooltip.
+ */
+const nameOf = (b: HTMLButtonElement): string =>
+  b.textContent?.trim() || b.getAttribute("aria-label") || "";
+
+/** The first button whose name contains `text`. */
 const buttonSaying = (el: HTMLElement, text: string) =>
-  [...el.querySelectorAll("button")].find((b) => b.textContent?.includes(text));
+  [...el.querySelectorAll("button")].find((b) => nameOf(b).includes(text));
 
 const bar = async (node: BoardItem, onEditManually?: () => void) => {
   const anchor = createRef<HTMLDivElement>();
@@ -74,7 +81,7 @@ const bar = async (node: BoardItem, onEditManually?: () => void) => {
     />
   );
   const found = [...el.querySelectorAll("button")].find((b) =>
-    b.textContent?.includes("Edit by hand")
+    nameOf(b).includes("Edit by hand")
   );
   box.remove();
   return found ?? null;
@@ -221,9 +228,7 @@ describe("BoardToolBar's manual editor button", () => {
 describe("saving the picture", () => {
   /** Every button label currently on screen. */
   const labels = (): string[] =>
-    [...document.body.querySelectorAll("button")].map(
-      (b) => b.textContent ?? ""
-    );
+    [...document.body.querySelectorAll("button")].map(nameOf);
 
   it("offers Save for an item that has one", async () => {
     // There was no way to get an ordinary image off a board at all: a node's
@@ -317,9 +322,7 @@ describe("a Clip node's bar", () => {
       />
     );
     box.remove();
-    const labels = [...el.querySelectorAll("button")].map((b) =>
-      b.textContent?.trim()
-    );
+    const labels = [...el.querySelectorAll("button")].map(nameOf);
     // Saving and a link: both work for an mp4; editing it doesn't.
     expect(labels).toEqual(["Save", "Copy link"]);
     expect(buttonSaying(el, "Save")).toBeTruthy();

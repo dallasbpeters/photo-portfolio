@@ -76,7 +76,9 @@ it("adds a designed frame to the board brand's logos", async () => {
     )
   );
   await vi.waitFor(() => {
-    expect(host.querySelector("button")?.textContent).toBe("Brand logo");
+    expect(host.querySelector("button")?.getAttribute("aria-label")).toBe(
+      "Brand logo"
+    );
   });
   host.querySelector("button")?.click();
   await vi.waitFor(() => expect(saved).toHaveLength(1));
@@ -144,7 +146,9 @@ it("adds a picture on its own, not in a frame, as the file it is", async () => {
     )
   );
   await vi.waitFor(() => {
-    expect(host.querySelector("button")?.textContent).toBe("Brand logo");
+    expect(host.querySelector("button")?.getAttribute("aria-label")).toBe(
+      "Brand logo"
+    );
   });
   host.querySelector("button")?.click();
   await vi.waitFor(() => expect(saved).toHaveLength(1));

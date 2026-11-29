@@ -33,6 +33,7 @@ export function ImageLinkButton({
   }
   return (
     <Button
+      aria-label="Copy link"
       onClick={async () => {
         const link = imageLinkOf(item);
         try {

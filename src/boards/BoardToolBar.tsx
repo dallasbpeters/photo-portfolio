@@ -240,7 +240,12 @@ function MockupButton({ item }: { item: BoardItem }) {
   }
   return (
     <BarTip tip="Mock up as a real printed card, on a desk in soft studio light">
-      <Button onClick={() => requestMockup(item.id)} size="xs" variant="ghost">
+      <Button
+        aria-label="Mock up as a printed card"
+        onClick={() => requestMockup(item.id)}
+        size="xs"
+        variant="ghost"
+      >
         <HugeiconsIcon icon={BrowserIcon} />
       </Button>
     </BarTip>
@@ -255,6 +260,7 @@ function FrameLinkButton({ href }: { href: string | null }) {
   return (
     <BarTip tip={href}>
       <Button
+        aria-label="Copy frame link"
         onClick={() => void copyFrameLink(href)}
         size="xs"
         variant="ghost"
@@ -508,6 +514,7 @@ export function BoardToolBar({
             <BarTip tip="Every tool for this item">
               <Button
                 aria-expanded={picking || pending !== null}
+                aria-label="Tools"
                 onClick={() => {
                   setPending(null);
                   setPicking((open) => !open);
