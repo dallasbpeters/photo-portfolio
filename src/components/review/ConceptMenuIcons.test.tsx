@@ -269,6 +269,8 @@ it("takes a tab's line height in pixels as well as a multiple", async () => {
       <ReviewConceptElementFields
         element={{ ...createConceptElement("tabs"), fontSize: 14 }}
         onChange={(patch) => patches.push(patch)}
+        // A look control, set in a kit style; shown here to test the field.
+        showAllProps
       />
     )
   );

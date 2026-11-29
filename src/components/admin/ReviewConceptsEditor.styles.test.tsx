@@ -29,6 +29,8 @@ const primary: ConceptStyle = {
     radius: 999,
   },
   name: "Primary",
+  // A linked copy may change only what its kit style lets it.
+  overridableProps: ["fontSize"],
 };
 
 let saved: ReviewConcept[] = [];

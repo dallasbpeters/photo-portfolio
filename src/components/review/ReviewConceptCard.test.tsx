@@ -32,6 +32,9 @@ function CardHarness() {
         }
         onDuplicate={() => undefined}
         onRemove={() => undefined}
+        // A free card's look is set in its kit style; these test the look
+        // controls themselves, so every one is shown.
+        showAllProps
       />
       <ReviewConceptElementView element={card} />
     </>
@@ -103,11 +106,24 @@ describe("concept card", () => {
       throw new Error("No card icon picker");
     }
     await userEvent.click(picker);
+    // Searched for: the picker can open on a long list from an earlier pick.
+    await userEvent.type(
+      host?.querySelector(
+        'input[type="search"][placeholder="Search icons…"]'
+      ) as HTMLElement,
+      "favourite"
+    );
+    await expect
+      .poll(() => host?.querySelector('[role="option"][title="Favourite"]'), {
+        timeout: 15_000,
+      })
+      .not.toBeNull();
     const heart = host?.querySelector('[role="option"][title="Favourite"]');
     if (!(heart instanceof HTMLElement)) {
       throw new Error("No Favourite icon in the picker");
     }
-    await userEvent.click(heart);
+    // Clicked as itself: by name, "Favourite" matches every heart icon.
+    act(() => heart.click());
     // The icon map loads in its own chunk, so the drawing lands a tick later.
     await expect.poll(() => card().querySelector("svg")).not.toBeNull();
   });
@@ -143,9 +159,18 @@ describe("concept card", () => {
   it("sizes and colors the icon, and tunes the shadow", async () => {
     const picker = host?.querySelector('[aria-label="Card icon"]');
     await userEvent.click(picker as HTMLElement);
-    await userEvent.click(
-      host?.querySelector('[role="option"][title="Favourite"]') as HTMLElement
+    // Searched for, as the picker can open on a long list from an earlier
+    // pick; the list loads in its own chunk, so wait for the match.
+    await userEvent.type(
+      host?.querySelector(
+        'input[type="search"][placeholder="Search icons…"]'
+      ) as HTMLElement,
+      "favourite"
     );
+    const favourite = () =>
+      host?.querySelector('[role="option"][title="Favourite"]');
+    await expect.poll(favourite, { timeout: 15_000 }).not.toBeNull();
+    act(() => (favourite() as HTMLElement).click());
     await userEvent.clear(field("Icon size"));
     await userEvent.type(field("Icon size"), "40");
     await expect

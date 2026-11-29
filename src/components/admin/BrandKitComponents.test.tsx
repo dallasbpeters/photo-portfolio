@@ -105,8 +105,23 @@ it("keeps the icon picked for a style", async () => {
   await userEvent.click(
     host.querySelector('[aria-label="Card icon"]') as HTMLElement
   );
-  await userEvent.click(
-    host.querySelector('[role="option"][title="Favourite"]') as HTMLElement
+  // Searched for, as the picker may open on a list without it.
+  await userEvent.type(
+    host.querySelector(
+      'input[type="search"][placeholder="Search icons…"]'
+    ) as HTMLElement,
+    "favourite"
+  );
+  await expect
+    .poll(() => host.querySelector('[role="option"][title="Favourite"]'), {
+      timeout: 15_000,
+    })
+    .not.toBeNull();
+  // Clicked as itself: by name, "Favourite" matches every heart icon.
+  act(() =>
+    (
+      host.querySelector('[role="option"][title="Favourite"]') as HTMLElement
+    ).click()
   );
   expect(saved.componentStyles[0]?.look.iconName).toBe("FavouriteIcon");
   expect(saved.componentStyles[0]?.look.iconSvg).toBeTruthy();

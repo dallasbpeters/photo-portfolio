@@ -217,6 +217,7 @@ export const componentPropOptionsForKind = (
 ): ConceptStyleProp[] => [
   ...KIND_COMPONENT_PROPS[kind],
   "flex",
+  ...(kind === "tooltip" ? [] : (["tooltip"] as const)), // any but a tooltip
   ...(SLOT_NAMES_BY_KIND[kind] ?? []).flatMap((slot) =>
     SLOT_STYLE_FIELDS.filter(
       (field) => field !== "flex" || kind === "navbar"
@@ -249,10 +250,7 @@ export const lookOf = (element: ReviewConceptElement): ConceptStyleLook => {
   };
 };
 
-/**
- * A style, checked the same way an element is: its look goes through
- * cleanElement, so a style can hold nothing an element could not.
- */
+/** A style, checked as an element is (cleanElement): nothing more. */
 const cleanStyle = (value: unknown): ConceptStyle | null => {
   const raw = (value ?? {}) as Partial<ConceptStyle>;
   if (typeof raw.id !== "string" || !STYLE_ID.test(raw.id)) {
