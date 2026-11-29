@@ -53,7 +53,7 @@ describe("a 3D piece from the 3D SVG Studio", () => {
   const svg =
     '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0h10v10z"/></svg>';
 
-  it("is kept with its SVG and settings, and no stack", () => {
+  it("is kept with its SVG and settings, and the shader behind it", () => {
     const piece = cleanKitShader({
       id: "m1",
       layers: [{ id: "x", name: "Plasma", props: {} }],
@@ -63,6 +63,18 @@ describe("a 3D piece from the 3D SVG Studio", () => {
     expect(piece?.model).toEqual({
       settings: { depth: 0.2, wireframe: "wire" },
       svg,
+    });
+    // The shader it was saved over, kept so it plays behind it.
+    expect(piece?.layers.map((l) => l.name)).toEqual(["Plasma"]);
+    expect(piece && isKitModel(piece)).toBe(true);
+  });
+
+  it("needs no shader behind it", () => {
+    const piece = cleanKitShader({
+      id: "m2",
+      layers: [],
+      model: { settings: {}, svg },
+      name: "Plain mark",
     });
     expect(piece?.layers).toEqual([]);
     expect(piece && isKitModel(piece)).toBe(true);

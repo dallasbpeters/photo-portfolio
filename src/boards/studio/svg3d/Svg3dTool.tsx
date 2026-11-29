@@ -339,6 +339,7 @@ export function Svg3dTool({
           </button>
         ) : null}
         <Svg3dExports
+          backShader={backShader}
           disabled={Boolean(problem)}
           name={name}
           settings={() => live.current}

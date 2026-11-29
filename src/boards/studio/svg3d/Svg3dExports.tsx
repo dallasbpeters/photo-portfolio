@@ -31,12 +31,15 @@ const saveFile = (blob: Blob, name: string) => {
 const FILE_SAFE = /[^\w-]+/g;
 
 export function Svg3dExports({
+  backShader,
   disabled,
   name,
   settings,
   stage,
   svg,
 }: {
+  /** The kit shader behind the solid, saved with the piece so it plays there too. */
+  backShader: KitShader | null;
   disabled: boolean;
   /** What the SVG is called, for the file and the kit. */
   name: string;
@@ -92,7 +95,10 @@ export function Svg3dExports({
       }
       const piece: KitShader = {
         id: newItemId(),
-        layers: [],
+        // A copy, not a link: the piece keeps its background if that
+        // shader is later changed or removed.
+        ...(backShader?.imageFit ? { imageFit: backShader.imageFit } : {}),
+        layers: backShader ? structuredClone(backShader.layers) : [],
         model: {
           settings: { ...settings(), autoRotate: true } as unknown as Record<
             string,

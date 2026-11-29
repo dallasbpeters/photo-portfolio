@@ -31,7 +31,7 @@ export interface KitShader {
   id: string;
   imageFit?: "contain" | "cover";
   layers: KitShaderLayer[];
-  /** Set on a 3D piece; its layers are then empty. */
+  /** Set on a 3D piece; its layers are then the shader played behind it, if any. */
   model?: KitModel;
   name: string;
 }
@@ -135,9 +135,8 @@ export const cleanKitShader = (value: unknown): KitShader | null => {
   const name = typeof value.name === "string" ? value.name.trim() : "";
   const id = typeof value.id === "string" ? value.id.trim() : "";
   const model = cleanModel(value.model);
-  const layers = model
-    ? []
-    : cleanLayers(value.layers, 0, { left: MAX_LAYERS });
+  // A 3D piece's layers are the shader behind it, and may be none.
+  const layers = cleanLayers(value.layers, 0, { left: MAX_LAYERS });
   if (!(name && LAYER_ID.test(id) && (model || layers.length > 0))) {
     return null;
   }

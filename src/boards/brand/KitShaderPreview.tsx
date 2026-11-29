@@ -44,6 +44,15 @@ export function KitShaderPreview({ shader }: { shader: KitShader }) {
   if (isKitModel(shader)) {
     return (
       <span aria-hidden className="kit-shader-preview">
+        {/* The shader it was saved over, behind the solid. */}
+        {shader.layers.length > 0 ? (
+          <ShaderView
+            config={{
+              ...shaderConfigOf(shader),
+              layers: previewLayers(shader.layers),
+            }}
+          />
+        ) : null}
         <Suspense fallback={null}>
           <KitModelPreview model={shader.model} />
         </Suspense>
