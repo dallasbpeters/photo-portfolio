@@ -7,7 +7,9 @@ import { PaletteFiles } from "./GuideColor";
 import {
   GuideSlotView,
   HubBlock,
+  hasSlot,
   SlotCaption,
+  sectionHasSlots,
   useSlotRatios,
 } from "./GuideHub";
 import { GuideReel } from "./GuideReel";
@@ -76,13 +78,15 @@ export function ImageryHub({ doc }: { doc: BrandKitDoc }) {
         intro={brief.show || "What the brand's pictures show."}
         title="Imagery"
       />
-      <HubBlock label="Examples">
-        <div className="hub-slots-4">
-          {PHOTO_SLOTS.map((slot) => (
-            <GuideSlotView doc={doc} key={slot} ratio="4 / 3" slot={slot} />
-          ))}
-        </div>
-      </HubBlock>
+      {hasSlot(doc, ...PHOTO_SLOTS) ? (
+        <HubBlock label="Examples">
+          <div className="hub-slots-4">
+            {PHOTO_SLOTS.map((slot) => (
+              <GuideSlotView doc={doc} key={slot} ratio="4 / 3" slot={slot} />
+            ))}
+          </div>
+        </HubBlock>
+      ) : null}
       {look ? (
         <HubBlock label="Grade">
           <p className="hub-prose">
@@ -122,24 +126,31 @@ export function ImageryHub({ doc }: { doc: BrandKitDoc }) {
 
 /** Business cards and stationery, each placed from a frame on a board. */
 export function StationeryHub({ doc }: { doc: BrandKitDoc }) {
+  if (!sectionHasSlots(doc, "Stationery")) {
+    return null;
+  }
   return (
     <section className="guide-sec" id="stationery">
       <GuideSectionHead
         intro="The brand on paper: the business card, front and back, the letterhead and the envelope."
         title="Stationery"
       />
-      <HubBlock label="Business card">
-        <div className="hub-in-use__pair">
-          <GuideSlotView doc={doc} ratio="7 / 4" slot="card-front" />
-          <GuideSlotView doc={doc} ratio="7 / 4" slot="card-back" />
-        </div>
-      </HubBlock>
-      <HubBlock label="Letterhead and envelope">
-        <div className="hub-stationery">
-          <GuideSlotView doc={doc} ratio="210 / 297" slot="letterhead" />
-          <GuideSlotView doc={doc} ratio="22 / 11" slot="envelope" />
-        </div>
-      </HubBlock>
+      {hasSlot(doc, "card-front", "card-back") ? (
+        <HubBlock label="Business card">
+          <div className="hub-in-use__pair">
+            <GuideSlotView doc={doc} ratio="7 / 4" slot="card-front" />
+            <GuideSlotView doc={doc} ratio="7 / 4" slot="card-back" />
+          </div>
+        </HubBlock>
+      ) : null}
+      {hasSlot(doc, "letterhead", "envelope") ? (
+        <HubBlock label="Letterhead and envelope">
+          <div className="hub-stationery">
+            <GuideSlotView doc={doc} ratio="210 / 297" slot="letterhead" />
+            <GuideSlotView doc={doc} ratio="22 / 11" slot="envelope" />
+          </div>
+        </HubBlock>
+      ) : null}
     </section>
   );
 }
@@ -154,8 +165,10 @@ export function InUseHub({ doc }: { doc: BrandKitDoc }) {
     const slot = doc.guideSlots.find((s) => s.slot === id);
     return slot ? [slot] : [];
   });
-  const next = IN_USE.find((id) => !filled.some((s) => s.slot === id));
   const ratios = useSlotRatios(filled);
+  if (filled.length === 0) {
+    return null;
+  }
   return (
     <section className="guide-sec" id="in-use">
       <GuideSectionHead
@@ -171,9 +184,6 @@ export function InUseHub({ doc }: { doc: BrandKitDoc }) {
         }))}
         label="The brand in use"
         ratios={ratios}
-        tail={
-          next ? <GuideSlotView doc={doc} ratio="auto" slot={next} /> : null
-        }
       />
     </section>
   );

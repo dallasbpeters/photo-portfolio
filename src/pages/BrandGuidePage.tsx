@@ -15,7 +15,10 @@ import {
   MakePages,
   useHasGuidelinePages,
 } from "../components/brandGuide/GuideGuidelines";
-import { GuideSlotView } from "../components/brandGuide/GuideHub";
+import {
+  GuideSlotView,
+  sectionHasSlots,
+} from "../components/brandGuide/GuideHub";
 import {
   DownloadsHub,
   ImageryHub,
@@ -56,7 +59,9 @@ const LIGHT_LOGO = /light/i;
 const guideParts = (
   hasShaders: boolean,
   hasPages: boolean,
-  hasMotion: boolean
+  hasMotion: boolean,
+  /** Sections made only of slots, listed once one of them is filled. */
+  filled: { inUse: boolean; stationery: boolean }
 ): GuidePart[] => [
   {
     id: "part-foundations",
@@ -77,8 +82,8 @@ const guideParts = (
       { id: "imagery", label: "Imagery" },
       ...(hasShaders ? [{ id: "shaders", label: "Shaders" }] : []),
       ...(hasMotion ? [{ id: "motion", label: "Motion" }] : []),
-      { id: "stationery", label: "Stationery" },
-      { id: "in-use", label: "In use" },
+      ...(filled.stationery ? [{ id: "stationery", label: "Stationery" }] : []),
+      ...(filled.inUse ? [{ id: "in-use", label: "In use" }] : []),
     ],
   },
   {
@@ -189,7 +194,11 @@ export function BrandGuidePage() {
   const parts = guideParts(
     doc.shaders.length > 0,
     hasPages,
-    doc.motion.length > 0
+    doc.motion.length > 0,
+    {
+      inUse: sectionHasSlots(doc, "In use"),
+      stationery: sectionHasSlots(doc, "Stationery"),
+    }
   );
   const lightLogo =
     doc.logos.find((l) => LIGHT_LOGO.test(l.label)) ?? doc.logos[0];

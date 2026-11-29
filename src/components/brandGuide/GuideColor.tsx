@@ -3,7 +3,7 @@ import { type CSSProperties, useState } from "react";
 import type { BrandKitDoc, PaletteEntry } from "../../../config/brandKit.js";
 import { contrastRatio } from "../../../config/theme.js";
 import { hexToOklch, oklchToHex } from "../../lib/oklch";
-import { copyText, GuideSlotView, HubBlock } from "./GuideHub";
+import { copyText, GuideSlotView, HubBlock, hasSlot } from "./GuideHub";
 import { GuideSectionHead } from "./GuideShell";
 import { colorName, groupPalette, valuesOf } from "./guideModel";
 import { readableOn } from "./guideTheme";
@@ -462,9 +462,11 @@ export function ColorHub({ brand, doc }: { brand: string; doc: BrandKitDoc }) {
           </HubBlock>
         </>
       )}
-      <HubBlock label="In use">
-        <GuideSlotView doc={doc} slot="color-in-use" />
-      </HubBlock>
+      {hasSlot(doc, "color-in-use") ? (
+        <HubBlock label="In use">
+          <GuideSlotView doc={doc} slot="color-in-use" />
+        </HubBlock>
+      ) : null}
     </section>
   );
 }

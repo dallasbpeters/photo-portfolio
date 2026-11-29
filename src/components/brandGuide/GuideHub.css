@@ -83,27 +83,6 @@
   object-fit: cover;
 }
 
-.hub-slot--empty .hub-slot__picture {
-  border: 1px dashed color-mix(in oklch, var(--guide-ink) 25%, var(--guide-bg));
-}
-
-.hub-slot__hint {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  max-width: 22rem;
-  padding: 1.5rem;
-  font-size: 0.875rem;
-  line-height: 1.45;
-  color: var(--guide-muted);
-  text-align: center;
-}
-
-.hub-slot__hint strong {
-  font-weight: 500;
-  color: var(--guide-ink);
-}
-
 .hub-slot__status {
   font-size: 0.875rem;
   color: var(--guide-muted);
@@ -113,12 +92,6 @@
   margin-block-start: 0.625rem;
   font-size: 0.875rem;
   color: var(--guide-muted);
-}
-
-@media print {
-  .hub-slot--empty {
-    display: none;
-  }
 }
 
 /* The cover, under the brand's name. */

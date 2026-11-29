@@ -31,15 +31,13 @@ const kit = (minWidth: number, label = "Wordmark"): BrandKitDoc => ({
 const sizes = (host: HTMLElement) =>
   [...host.querySelectorAll(".hub-size__px")].map((n) => n.textContent);
 
-it("puts the logo on grounds made on a canvas, four slots", async () => {
+it("shows no empty boxes: On grounds and In use wait for a placed picture", async () => {
   const host = await render(kit(0));
-  const hints = [...host.querySelectorAll(".hub-grounds .hub-slot__hint")];
-  expect(hints.map((h) => h.querySelector("strong")?.textContent)).toEqual([
-    "Logo · On ground 1",
-    "Logo · On ground 2",
-    "Logo · On ground 3",
-    "Logo · On ground 4",
-  ]);
+  expect(host.querySelector(".hub-grounds")).toBeNull();
+  expect(host.querySelector(".hub-slot")).toBeNull();
+  expect(
+    [...host.querySelectorAll(".hub-block__label")].map((l) => l.textContent)
+  ).not.toContain("In use");
 });
 
 it("shows a full logo no smaller than 96px when the kit sets no real width", async () => {

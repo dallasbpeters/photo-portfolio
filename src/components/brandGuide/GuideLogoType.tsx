@@ -7,7 +7,7 @@ import { styleCss } from "../../../config/typeScale.js";
 import { loadFontRef } from "../../theme/remoteFonts";
 import { facesFor, familyFor } from "../typeScale/faces";
 import { useAnimatedSvg, useSeenOnce } from "./animatedSvg";
-import { copyText, GuideSlotView, HubBlock } from "./GuideHub";
+import { copyText, GuideSlotView, HubBlock, hasSlot } from "./GuideHub";
 import { GuideSectionHead } from "./GuideShell";
 import { CharacterSet, familyOf, TypeTester } from "./GuideTypeTools";
 import { readableOn } from "./guideTheme";
@@ -181,7 +181,7 @@ export function LogoHub({ doc }: { doc: BrandKitDoc }) {
               ))}
             </div>
           </HubBlock>
-          {primary ? (
+          {primary && hasSlot(doc, ...GROUND_SLOTS) ? (
             <HubBlock label="On grounds">
               <div className="hub-grounds">
                 {GROUND_SLOTS.map((slot) => (
@@ -207,9 +207,11 @@ export function LogoHub({ doc }: { doc: BrandKitDoc }) {
           ) : null}
         </>
       )}
-      <HubBlock label="In use">
-        <GuideSlotView doc={doc} slot="logo-in-use" />
-      </HubBlock>
+      {hasSlot(doc, "logo-in-use") ? (
+        <HubBlock label="In use">
+          <GuideSlotView doc={doc} slot="logo-in-use" />
+        </HubBlock>
+      ) : null}
     </section>
   );
 }
@@ -309,9 +311,11 @@ export function TypeHub({ doc }: { doc: BrandKitDoc }) {
           </HubBlock>
         </>
       )}
-      <HubBlock label="In use">
-        <GuideSlotView doc={doc} slot="type-in-use" />
-      </HubBlock>
+      {hasSlot(doc, "type-in-use") ? (
+        <HubBlock label="In use">
+          <GuideSlotView doc={doc} slot="type-in-use" />
+        </HubBlock>
+      ) : null}
     </section>
   );
 }

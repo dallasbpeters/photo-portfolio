@@ -3,9 +3,9 @@ import { toast } from "sonner";
 import useSWR from "swr";
 import type { BrandKitDoc } from "../../../config/brandKit.js";
 import {
+  GUIDE_SLOTS,
   type GuideSlot,
   type GuideSlotId,
-  slotLabel,
 } from "../../../config/guideSlots.js";
 import { pageDesignOf } from "../../../config/pageDesign.js";
 import { PageDesignView } from "../../boards/pages/PageDesignView";
@@ -145,9 +145,21 @@ function FilledSlot({
   );
 }
 
+/** Whether any of these slots has a picture placed in it. */
+export const hasSlot = (doc: BrandKitDoc, ...slots: GuideSlotId[]): boolean =>
+  doc.guideSlots.some((s) => slots.includes(s.slot));
+
+/** Whether any slot in a section of the guide is filled (guideSlots.ts). */
+export const sectionHasSlots = (doc: BrandKitDoc, section: string): boolean =>
+  hasSlot(
+    doc,
+    ...GUIDE_SLOTS.filter((s) => s.section === section).map((s) => s.id)
+  );
+
 /**
- * A place for a picture from a canvas. Filled, it shows the item live from
- * its board; empty, it says how to fill it, and is left out of print.
+ * A place for a picture from a canvas: the item, live from its board. An
+ * empty slot shows nothing, so a brand not yet worked on has no blank boxes;
+ * a slot is filled from the board, with Guide slot.
  */
 export function GuideSlotView({
   caption,
@@ -165,20 +177,7 @@ export function GuideSlotView({
   if (filled) {
     return <FilledSlot caption={caption} ratio={ratio} slot={filled} />;
   }
-  return (
-    <figure className="hub-slot hub-slot--empty">
-      <div
-        className="hub-slot__picture"
-        style={{ aspectRatio: ratio === "auto" ? "4 / 3" : ratio }}
-      >
-        <p className="hub-slot__hint">
-          <strong>{slotLabel(slot)}</strong>
-          On a board, select a frame or a picture and choose Guide slot, then{" "}
-          {slotLabel(slot)}.
-        </p>
-      </div>
-    </figure>
-  );
+  return null;
 }
 
 /** What a filled slot is called: its typed caption, else its item's name. */
