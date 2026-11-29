@@ -1,5 +1,6 @@
 import { CLIP_REFUSAL, isVideoUploadType } from "../../../config/uploads.js";
 import { apiBase, authStorage } from "../../services/portfolioService";
+import { sessionProblem, uploadFailure } from "../../services/uploadSession";
 
 /**
  * A source clip, sent straight to blob storage.
@@ -12,8 +13,6 @@ import { apiBase, authStorage } from "../../services/portfolioService";
  * is a few: the transfer goes in parts that retry on their own, rather than as
  * one request that a dropped connection at 90% throws away.
  */
-const UNAUTHORIZED = /unauthor/i;
-
 export const uploadClip = async (
   file: File,
   onProgress?: (percent: number) => void
@@ -22,8 +21,9 @@ export const uploadClip = async (
     throw new Error(CLIP_REFUSAL);
   }
   const token = authStorage.getToken();
-  if (!token) {
-    throw new Error("Sign in again to upload");
+  const problem = sessionProblem(token);
+  if (problem) {
+    throw new Error(problem);
   }
   const { upload } = await import("@vercel/blob/client");
   try {
@@ -31,7 +31,7 @@ export const uploadClip = async (
       access: "public",
       // Rides in the payload, as on the picture path: the helper posts to the
       // handler itself and sends no Authorization header.
-      clientPayload: token,
+      clientPayload: token ?? "",
       contentType: file.type,
       handleUploadUrl: `${apiBase()}/api/upload`,
       multipart: true,
@@ -41,13 +41,7 @@ export const uploadClip = async (
     });
     return { url: blob.url };
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Upload failed";
-    throw new Error(
-      UNAUTHORIZED.test(message)
-        ? "Sign in again to upload"
-        : `Upload failed: ${message}`,
-      { cause: err }
-    );
+    throw uploadFailure(err);
   }
 };
 

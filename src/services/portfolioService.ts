@@ -20,6 +20,7 @@ import type {
   RunState,
 } from "../types";
 import { readBoardSave, withComponents } from "./boardSave";
+import { sessionProblem, uploadFailure } from "./uploadSession";
 
 /** What one node run comes back with. */
 export interface RunNodeResponse {
@@ -57,7 +58,6 @@ export interface RunNodeFailure extends Error {
 const TRAILING_SLASH = /\/$/;
 const DOCTYPE_TAG = /<!DOCTYPE/i;
 const HTML_TAG = /<html[\s>]/i;
-const UNAUTHORIZED = /unauthor/i;
 const EMAIL_LOCAL_SEPARATORS = /[._-]+/;
 
 export const apiBase = (): string => {
@@ -606,8 +606,9 @@ export const portfolioService = {
     }
 
     const token = getAuthToken();
-    if (!token) {
-      throw new Error("Sign in again to upload");
+    const problem = sessionProblem(token);
+    if (problem) {
+      throw new Error(problem);
     }
 
     const { upload } = await import("@vercel/blob/client");
@@ -619,7 +620,7 @@ export const portfolioService = {
         access: "public",
         // The upload helper posts straight to the handler, so the session token
         // rides along here instead of in an Authorization header.
-        clientPayload: token,
+        clientPayload: token ?? "",
         contentType: img.type,
         handleUploadUrl: uploadPath(),
         onUploadProgress: onProgress
@@ -628,13 +629,7 @@ export const portfolioService = {
       });
       return { url: blob.url };
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Upload failed";
-      throw new Error(
-        UNAUTHORIZED.test(message)
-          ? "Sign in again to upload"
-          : `Upload failed: ${message}`,
-        { cause: err }
-      );
+      throw uploadFailure(err);
     }
   },
 };
