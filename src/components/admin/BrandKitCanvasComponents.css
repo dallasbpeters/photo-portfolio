@@ -108,3 +108,16 @@
   height: 3rem;
   object-fit: contain;
 }
+
+/* Whiteboard nodes (KitNodeControls.tsx). */
+.kit-nodes__new {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+}
+
+.kit-nodes__slot {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+}

@@ -32,6 +32,7 @@ import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import { Input } from "../ui/input";
 import { useConfirm } from "./ConfirmProvider";
+import { NewNodeButtons, NodeRoleSelect, SlotFields } from "./KitNodeControls";
 import { ConceptColorField } from "./ReviewConceptBrand";
 import { SortableList } from "./SortableList";
 import "./ReviewConceptsEditor.css";
@@ -177,6 +178,12 @@ function PropRow({
         />
         Allow overrides
       </label>
+      {component.placement.node ? (
+        <SlotFields
+          onChange={(patch) => onChange(withProp(component, prop.id, patch))}
+          prop={prop}
+        />
+      ) : null}
       <Button
         aria-label={`Remove the ${prop.name} property`}
         onClick={() => onChange(withoutProp(component, prop.id))}
@@ -317,6 +324,7 @@ function ComponentCard({
             {STATUS[state]}
           </span>
         </div>
+        <NodeRoleSelect component={draft} onChange={change} />
         {!compact &&
           (draft.props.length > 0 ? (
             <ul className="kit-canvas-components__props">
@@ -425,16 +433,27 @@ export function BrandKitCanvasComponents({
   if (isLoading) {
     return <p className="brand-kit__hint">Loading…</p>;
   }
+  const newNodes = (
+    <NewNodeButtons
+      brandDoc={effective}
+      kitId={kitId}
+      onSaved={(next) => void saved(next)}
+    />
+  );
   if (components.length === 0) {
     return (
-      <p className="brand-kit__hint">
-        No canvas components yet. On a board, open a frame, select some layers
-        and choose Make component: it is saved to the brand and listed here.
-      </p>
+      <div className="stack stack--snug">
+        {newNodes}
+        <p className="brand-kit__hint">
+          No canvas components yet. Start a whiteboard node above, or on a board
+          open a frame, select some layers and choose Make component.
+        </p>
+      </div>
     );
   }
   return (
     <div className="stack stack--snug">
+      {newNodes}
       <p className="brand-kit__hint">
         Made on boards, kept in this brand. Change a name, a property or what it
         starts as here; every copy follows. To change its layers, select a copy
