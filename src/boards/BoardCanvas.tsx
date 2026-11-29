@@ -1062,8 +1062,7 @@ export function BoardCanvas({
           endGesture(e);
         }}
         onPointerDown={(e) => {
-          // Primary button only: a right-click's pointerdown started a drag that
-          // wrote stale positions back once the context menu closed.
+          // Primary only (isPrimaryPress): a right-click must start no drag.
           // A press on a port is already a wire drag; don't pan under it.
           if (
             !isPrimaryPress(e) ||
