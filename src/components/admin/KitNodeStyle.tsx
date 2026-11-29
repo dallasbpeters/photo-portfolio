@@ -2,6 +2,9 @@ import { X } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { useId } from "react";
 import type { BrandKitDoc } from "../../../config/brandKit.js";
+import { sanitizeKitDoc } from "../../../config/brandKit.js";
+import { cleanProps } from "../../../config/canvasComponentProps.js";
+import { nodePortsOf } from "../../../config/componentNodes.js";
 import {
   NODE_SHADOWS,
   type NodeShadow,
@@ -13,6 +16,13 @@ import {
   paletteProperties,
   parsePaletteToken,
 } from "../../../config/paletteBinding.js";
+import {
+  type BrandComponent,
+  instanceOf,
+  newInstance,
+} from "../../boards/components/model";
+import { nodeStarter } from "../../boards/components/nodeStarters";
+import { KitNodeView } from "../../boards/components/slots/KitNodeView";
 import { OpNodeView } from "../../boards/nodes/OpNodeView";
 import { PortHandles } from "../../boards/PortHandles";
 import type { BoardItem } from "../../types";
@@ -27,6 +37,7 @@ import {
   SelectValue,
 } from "../ui/select";
 import { BLANK_ITEM } from "./boardEditor/placement";
+import { KitNodeList } from "./KitNodeList";
 import { ConceptColorField } from "./ReviewConceptBrand";
 import "../../boards/BoardItemView.css";
 import "../../boards/itemBodies.css";
@@ -98,6 +109,44 @@ function SampleNode({ item }: { item: BoardItem }) {
   );
 }
 
+const NOTE_SAMPLE = (() => {
+  const draft = nodeStarter("note", sanitizeKitDoc({}));
+  const component: BrandComponent = {
+    ...draft,
+    id: "sample-note",
+    kitId: "sample",
+    props: cleanProps(draft.props),
+    updatedAt: "0",
+  };
+  const item = {
+    ...newInstance(component, { x: 0, y: 0 }, []),
+    config: {
+      component: component.id,
+      ports: nodePortsOf(component),
+      props: { text: "Pick up film on the way" },
+    },
+    height: 150,
+    id: "sample-note-item",
+    width: 220,
+  };
+  return { component, item };
+})();
+
+/** A Note node, to show the kit's Note, Image and Drawing follow it too. */
+function SampleKitNode() {
+  const { component, item } = NOTE_SAMPLE;
+  const instance = instanceOf(item);
+  return instance ? (
+    <div
+      className="board-item board-item--fixed board-item--node kit-node-style__node"
+      style={{ height: item.height, width: item.width }}
+    >
+      <KitNodeView component={component} instance={instance} item={item} />
+      <PortHandles handlers={HANDLERS} item={item} scale={1} />
+    </div>
+  ) : null;
+}
+
 /** One labelled setting: the name on the left, the control on the right. */
 function Row({ children, label }: { children: ReactNode; label: string }) {
   return (
@@ -111,9 +160,11 @@ function Row({ children, label }: { children: ReactNode; label: string }) {
 export function KitNodeStyle({
   doc,
   effective,
+  kitId,
   setDoc,
 }: {
   doc: BrandKitDoc;
+  kitId: string;
   /** The kit as it resolves: its palette and faces, for the choices. */
   effective: BrandKitDoc;
   setDoc: SetDoc;
@@ -245,6 +296,7 @@ export function KitNodeStyle({
     <div className="kit-node-style">
       <div className="kit-node-style__layout">
         <div className="kit-node-style__settings">
+          <KitNodeList brandDoc={effective} kitId={kitId} />
           <section className="kit-node-style__group">
             <h4 className="kit-node-style__heading">Surface</h4>
             {color("background", "Background")}
@@ -264,6 +316,7 @@ export function KitNodeStyle({
             {color("headerInk", "Text")}
             {choice("titleFont", "Font", fontOptions)}
             {number("titleSize", "Size", { max: 28, min: 9 })}
+            {number("headerPadding", "Padding", { max: 48, min: 0 })}
             {choice(
               "titleWeight",
               "Weight",
@@ -286,6 +339,7 @@ export function KitNodeStyle({
             <h4 className="kit-node-style__heading">Body</h4>
             {choice("bodyFont", "Font", fontOptions)}
             {number("bodySize", "Size", { max: 24, min: 9 })}
+            {number("bodyPadding", "Padding", { max: 48, min: 0 })}
           </section>
           <section className="kit-node-style__group">
             <h4 className="kit-node-style__heading">Handles</h4>
@@ -320,6 +374,7 @@ export function KitNodeStyle({
         >
           <SampleNode item={PROMPT} />
           <SampleNode item={GENERATE} />
+          <SampleKitNode />
         </div>
       </div>
     </div>

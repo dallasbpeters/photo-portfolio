@@ -22,6 +22,8 @@ export interface NodeStyle {
   background?: string;
   /** The body's font: a font ref (config/fontRef.ts), or a family name. */
   bodyFont?: string;
+  /** Space inside the body, round the fields, in pixels. */
+  bodyPadding?: number;
   /** In pixels. */
   bodySize?: number;
   /** The node's outline. */
@@ -39,6 +41,8 @@ export interface NodeStyle {
   headerBackground?: string;
   /** The title bar's text. */
   headerInk?: string;
+  /** Space inside the title bar, in pixels. */
+  headerPadding?: number;
   /** The body's text. */
   ink?: string;
   /** In pixels. */
@@ -66,19 +70,25 @@ export const NODE_STYLE_COLORS = [
 ] as const satisfies readonly (keyof NodeStyle)[];
 
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+/** `oklch(62.4% 0.181 255.3)`, with an optional `/ alpha`, as the repo writes it. */
+const OKLCH =
+  /^oklch\(\s*[\d.]+%?\s+[\d.]+\s+[\d.]+(?:deg)?\s*(?:\/\s*[\d.]+%?\s*)?\)$/;
 /** A font ref or family: letters, digits, spaces and the few joiners refs use. */
 const FONT = /^[\w .:/+,'-]{1,120}$/;
 
 /**
- * A hex color, or a link to a palette color (config/paletteBinding.ts), kept
- * as it was picked: a link follows the palette when the kit changes it.
+ * An OKLCH or hex color, or a link to a palette color
+ * (config/paletteBinding.ts), kept as it was picked: a link follows the
+ * palette when the kit changes it.
  */
 const color = (v: unknown): string | undefined => {
   if (typeof v !== "string") {
     return;
   }
   const value = v.trim().toLowerCase();
-  return HEX.test(value) || parsePaletteToken(value) ? value : undefined;
+  return HEX.test(value) || OKLCH.test(value) || parsePaletteToken(value)
+    ? value
+    : undefined;
 };
 
 const between = (v: unknown, min: number, max: number): number | undefined =>
@@ -109,6 +119,8 @@ export const cleanNodeStyle = (raw: unknown): NodeStyle | null => {
     ["titleSize", 9, 28],
     ["titleWeight", 100, 900],
     ["handleSize", 6, 24],
+    ["headerPadding", 0, 48],
+    ["bodyPadding", 0, 48],
   ];
   for (const [key, min, max] of numbers) {
     const n = between(o[key], min, max);
@@ -187,5 +199,7 @@ export const nodeStyleVars = (
   set("--node-handle-text", style.handleText);
   set("--node-handle-video", style.handleVideo);
   set("--node-handle-size", px(style.handleSize));
+  set("--node-header-padding", px(style.headerPadding));
+  set("--node-body-padding", px(style.bodyPadding));
   return vars;
 };

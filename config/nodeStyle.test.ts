@@ -21,6 +21,19 @@ describe("a kit's node style", () => {
     });
   });
 
+  it("keeps OKLCH colors, as the repo writes them", () => {
+    expect(
+      cleanNodeStyle({
+        background: "oklch(62.4% 0.181 255.3)",
+        border: "oklch(nope)",
+        ink: "oklch(0.2 0.01 265 / 0.9)",
+      })
+    ).toEqual({
+      background: "oklch(62.4% 0.181 255.3)",
+      ink: "oklch(0.2 0.01 265 / 0.9)",
+    });
+  });
+
   it("is nothing when nothing is set, so the board keeps its own look", () => {
     expect(cleanNodeStyle({})).toBeNull();
     expect(nodeStyleVars(null)).toEqual({});

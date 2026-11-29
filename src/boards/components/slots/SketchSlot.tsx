@@ -15,9 +15,12 @@ export function SketchSlot({
   color,
   label,
   onCommit,
+  size,
   under,
 }: {
   box: SlotBox;
+  /** The pad's drawing size in pixels: what the marks are measured against. */
+  size: { height: number; width: number };
   color: string;
   label: string;
   onCommit: (url: string) => void;
@@ -51,8 +54,8 @@ export function SketchSlot({
       return null;
     }
     return [
-      ((e.clientX - rect.left) / rect.width) * box.width,
-      ((e.clientY - rect.top) / rect.height) * box.height,
+      ((e.clientX - rect.left) / rect.width) * size.width,
+      ((e.clientY - rect.top) / rect.height) * size.height,
     ];
   };
 
@@ -65,10 +68,10 @@ export function SketchSlot({
     try {
       const svg = sketchSvg({
         color,
-        height: box.height,
+        height: size.height,
         strokes,
         under,
-        width: box.width,
+        width: size.width,
       });
       const file = new File([svg], "drawing.svg", { type: "image/svg+xml" });
       onCommit(await uploadSlotFile(file));
@@ -113,14 +116,14 @@ export function SketchSlot({
         preserveAspectRatio="none"
         ref={area}
         role="img"
-        viewBox={`0 0 ${box.width} ${box.height}`}
+        viewBox={`0 0 ${size.width} ${size.height}`}
       >
         <g
           fill="none"
           stroke={color}
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeWidth={Math.max(2, Math.min(box.width, box.height) / 120)}
+          strokeWidth={Math.max(2, Math.min(size.width, size.height) / 120)}
         >
           {strokes.map((points, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: strokes are only ever appended

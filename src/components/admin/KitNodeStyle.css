@@ -123,3 +123,30 @@
 .kit-node-style__reset {
   justify-self: start;
 }
+
+/* The brand's nodes (KitNodeList.tsx): one quiet line each. */
+.kit-node-list {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.kit-node-list__item {
+  display: flex;
+  gap: calc(var(--spacing) * 3);
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: var(--text-sm-ui);
+}
+
+.kit-node-list__role,
+.kit-node-list__empty {
+  font-size: var(--text-sm-ui);
+  opacity: 0.55;
+}
+
+.kit-node-list__empty {
+  margin: 0;
+}

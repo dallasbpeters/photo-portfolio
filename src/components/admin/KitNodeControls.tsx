@@ -37,10 +37,12 @@ const NONE = "none";
 export function NewNodeButtons({
   brandDoc,
   kitId,
+  label = "New whiteboard node",
   onSaved,
 }: {
   brandDoc: BrandKitDoc;
   kitId: string;
+  label?: string;
   onSaved: (component: BrandComponent) => void;
 }) {
   const [busy, setBusy] = useState<NodeRole | null>(null);
@@ -61,7 +63,7 @@ export function NewNodeButtons({
   };
   return (
     <div className="kit-nodes__new">
-      <span className="kit-nodes__new-label">New whiteboard node</span>
+      <span className="kit-nodes__new-label">{label}</span>
       {NODE_ROLES.map((role) => (
         <Button
           disabled={busy !== null}

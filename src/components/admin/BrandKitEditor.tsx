@@ -322,7 +322,12 @@ export function KitEditor({
         {block(
           "nodeStyle",
           "Node styles",
-          <KitNodeStyle doc={doc} effective={effective} setDoc={setDoc} />
+          <KitNodeStyle
+            doc={doc}
+            effective={effective}
+            kitId={kit.id}
+            setDoc={setDoc}
+          />
         )}
         {block(
           "canvasComponents",

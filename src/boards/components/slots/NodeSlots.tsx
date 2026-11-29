@@ -112,6 +112,7 @@ export function NodeSlots({
             key={prop.id}
             label={prop.name}
             onCommit={commit}
+            size={{ height: layer.height, width: layer.width }}
             // Only a drawing of this copy's own: the kit's placeholder is not
             // a drawing to keep under the marks.
             under={instance.props[prop.id] ?? null}

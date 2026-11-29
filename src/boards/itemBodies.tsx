@@ -1,5 +1,8 @@
 import { toast } from "sonner";
+import { nodeRoleOf } from "../../config/componentNodes";
 import type { BoardItem } from "../types";
+import { instanceOf } from "./components/model";
+import { componentById } from "./components/store";
 import { ShaderView } from "./shaders/ShaderView";
 import {
   DEFAULT_SOURCE,
@@ -286,6 +289,15 @@ export function ShaderItem({
  * them, and a border there reads as part of the picture rather than as chrome.
  * Appearance rather than behaviour, which is why it sits with the bodies.
  */
+/** An AI node, or a kit's Note, Image or Drawing: both take Node styles. */
+const isNode = (item: BoardItem): boolean => {
+  if (item.kind === "op") {
+    return true;
+  }
+  const instance = instanceOf(item);
+  return Boolean(instance && nodeRoleOf(componentById(instance.component)));
+};
+
 export function itemBoxClassName(item: BoardItem, isSelected: boolean) {
   const isText = item.kind === "text";
   const isDrawing = item.kind === "drawing";
@@ -301,7 +313,7 @@ export function itemBoxClassName(item: BoardItem, isSelected: boolean) {
     // A browser is drawn as a window: its corners round like Safari's.
     item.nodeType === "browser" ? "board-item--window" : "",
     // A node takes the brand kit's node style (config/nodeStyle.ts).
-    item.kind === "op" ? "board-item--node" : "",
+    isNode(item) ? "board-item--node" : "",
   ]
     .filter(Boolean)
     .join(" ");

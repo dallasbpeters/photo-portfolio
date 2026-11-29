@@ -2,11 +2,14 @@ import type { BoardItem } from "../../../types";
 
 /** Where a slot sits inside its node, in the node's own pixels. */
 export interface SlotBox {
-  height: number;
-  left: number;
-  top: number;
-  width: number;
+  height: number | string;
+  left: number | string;
+  top: number | string;
+  width: number | string;
 }
+
+/** A slot filling the block it sits in: a styled node's body. */
+export const FILL: SlotBox = { height: "100%", left: 0, top: 0, width: "100%" };
 
 /** A drawn layer's box, from the node's top-left. */
 export const slotBoxOf = (item: BoardItem, layer: BoardItem): SlotBox => ({

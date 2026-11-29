@@ -17,8 +17,11 @@ export function EditSlot({
 }: {
   box: SlotBox;
   label: string;
-  /** The text layer the slot sets, as drawn: its size and face. */
-  layer: BoardItem;
+  /**
+   * The text layer the slot sets, as drawn: its size and face. Absent in a
+   * styled node, where the words take the node's own body type.
+   */
+  layer?: BoardItem;
   onCommit: (value: string) => void;
   value: string;
 }) {
@@ -40,7 +43,7 @@ export function EditSlot({
       />
     );
   }
-  const css = textStyleCss(layer);
+  const css = layer ? textStyleCss(layer) : {};
   const done = (keep: boolean) => {
     if (keep && draft !== value) {
       onCommit(draft);

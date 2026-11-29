@@ -1,0 +1,53 @@
+/*
+ * A Note, Image or Drawing node (KitNodeView.tsx), inside the shared
+ * .op-node-view chrome, so the kit's Node styles reach it the same way.
+ * Flat selectors throughout.
+ */
+
+.kit-node__body {
+  overflow: hidden;
+}
+
+.kit-node__slot {
+  position: relative;
+  min-height: 0;
+}
+
+.kit-node__slot--text {
+  flex: 1;
+}
+
+/* A picture or a drawing takes what room the body has. */
+.kit-node__slot--fill {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 4rem;
+  overflow: hidden;
+  background: color-mix(in oklch, var(--color-board-ink) 6%, transparent);
+  border-radius: calc(var(--node-radius, var(--radius-inner)) / 2);
+}
+
+.kit-node__picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.kit-node__text {
+  margin: 0;
+  overflow: hidden;
+  line-height: 1.4;
+  white-space: pre-wrap;
+}
+
+.kit-node__text--placeholder,
+.kit-node__hint {
+  opacity: 0.5;
+}
+
+.kit-node__hint {
+  font-size: var(--text-sm-ui);
+}

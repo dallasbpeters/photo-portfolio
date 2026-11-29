@@ -80,7 +80,7 @@
   flex-shrink: 0;
   gap: calc(var(--spacing) * 2);
   align-items: center;
-  padding: var(--spacing-lg);
+  padding: var(--node-header-padding, var(--spacing-lg));
 
   color: var(--node-header-ink, inherit);
   background: var(--node-header-bg, transparent);
@@ -227,7 +227,7 @@
   flex-direction: column;
   gap: calc(var(--spacing) * 2);
   min-height: 0;
-  padding: calc(var(--spacing) * 2);
+  padding: var(--node-body-padding, calc(var(--spacing) * 2));
   overflow-y: auto;
 }
 

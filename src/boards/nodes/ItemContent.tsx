@@ -1,10 +1,14 @@
 import type { RefObject } from "react";
 import { lazy, Suspense } from "react";
+import { nodeRoleOf } from "../../../config/componentNodes";
 import { pageDesignOf } from "../../../config/pageDesign.js";
 import { textStyleCss } from "../../../config/textStyle.js";
 import type { BoardItem } from "../../types";
 import { InstanceView } from "../components/InstanceView";
+import { instanceOf } from "../components/model";
+import { KitNodeView } from "../components/slots/KitNodeView";
 import { NodeSlots } from "../components/slots/NodeSlots";
+import { useComponentDefs } from "../components/store";
 import { DrawingView } from "../drawing/DrawingView";
 import { isDrawingConfig } from "../drawing/drawing";
 import { MaskOverlay } from "../drawing/MaskOverlay";
@@ -323,6 +327,20 @@ function ComponentItem({
   /** Absent on a board that cannot be changed. */
   onConfigChange?: (config: Record<string, unknown>) => void;
 }) {
+  const lookup = useComponentDefs();
+  const instance = instanceOf(item);
+  const component = instance ? lookup(instance.component) : null;
+  // A Note, Image or Drawing is drawn as a node, in the kit's Node styles.
+  if (instance && component && nodeRoleOf(component)) {
+    return (
+      <KitNodeView
+        component={component}
+        instance={instance}
+        item={item}
+        onConfigChange={onConfigChange}
+      />
+    );
+  }
   return (
     <>
       <InstanceView item={item} />
