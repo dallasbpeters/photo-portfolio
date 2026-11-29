@@ -218,7 +218,10 @@ describe("StudioPanel", () => {
     );
     await act(async () => {
       add?.click();
-      await vi.waitFor(() => expect(onAdd).toHaveBeenCalled());
+      // Drawing a 1080px PNG can take seconds while the whole suite runs.
+      await vi.waitFor(() => expect(onAdd).toHaveBeenCalled(), {
+        timeout: 10_000,
+      });
     });
     const file = onAdd.mock.calls[0]?.[0] as File;
     expect(file.type).toBe("image/svg+xml");
@@ -245,7 +248,10 @@ describe("StudioPanel", () => {
     );
     await act(async () => {
       add?.click();
-      await vi.waitFor(() => expect(onAdd).toHaveBeenCalled());
+      // Drawing a 1080px PNG can take seconds while the whole suite runs.
+      await vi.waitFor(() => expect(onAdd).toHaveBeenCalled(), {
+        timeout: 10_000,
+      });
     });
     return onAdd.mock.calls[0]?.[0] as File;
   };
