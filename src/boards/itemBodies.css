@@ -193,6 +193,21 @@
   user-select: none;
 }
 
+/*
+ * A node, drawn in the brand kit's node style (config/nodeStyle.ts). Every
+ * value falls back to the board's own, so a kit that sets nothing changes
+ * nothing. Before --selected, which must still win the outline.
+ */
+.board-item--node {
+  outline: var(--node-border-width, var(--border-hairline)) solid
+    var(
+      --node-border,
+      color-mix(in oklch, var(--color-board-ink) 10%, transparent)
+    );
+  border-radius: var(--node-radius, var(--radius-inner));
+  box-shadow: var(--node-shadow, none);
+}
+
 .board-item--selected {
   outline: calc(var(--border-hairline) * 2) solid var(--color-selection);
 }

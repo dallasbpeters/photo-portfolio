@@ -9,6 +9,7 @@ import {
 import { OwnerAgentPanel } from "../../boards/agent/OwnerAgentPanel";
 import { BoardCanvas } from "../../boards/BoardCanvas";
 import { BoardProviders } from "../../boards/BoardProviders";
+import { NodeStyleScope } from "../../boards/brand/NodeStyleScope";
 import { SocialBrandSync } from "../../boards/brand/SocialBrandSync";
 import { FloatingTools } from "../../boards/canvas/FloatingTools";
 import { useColorVarsDoc } from "../../boards/colorVars/ColorVarsContext";
@@ -390,51 +391,53 @@ export function BoardEditor({
             onTrainOnFrame={(id) => void trainOnFrame(id)}
             resetScale={frameDesign.resetScale}
           >
-            <BoardCanvas
-              autoEditId={autoEditId}
-              boardId={boardId}
-              comments={comments}
-              drawStyle={drawStyle}
-              drawTool={drawTool}
-              framePreviews={framePreviews}
-              items={items}
-              keyOf={keyOf}
-              onAddEffects={itemTools.addEffects}
-              onArrangeFrame={autoArrange}
-              onBringToFront={bringToFront}
-              onCancel={graphRun.cancel}
-              onChange={change}
-              onConfigChange={changeConfig}
-              onCopyFrame={(frames, to) => void copyFrameToBoard(frames, to)}
-              onCreateFromPort={createFromPort}
-              onDraw={addDrawing}
-              onDrawTool={setDrawTool}
-              onDropFiles={(files, point) => void dropFiles(files, point)}
-              onDropImage={dropImage}
-              onEditImage={openEditor}
-              onExportItem={(itemId) => void exportItem(itemId)}
-              onGroupIntoFrame={groupIntoFrame}
-              onMaskStroke={addMaskStroke}
-              onMockup={itemTools.mockupCard}
-              onOpenInAffinity={itemTools.openInAffinity}
-              onProofMark={(id) => void proofMark(id)}
-              onRemoveVersion={(itemId, index) =>
-                void removeVersion(itemId, index)
-              }
-              onRun={(itemId, force) => void runNode(itemId, force)}
-              onSaveElement={beginElement}
-              onSaveRecipe={(chosen, name) => void saveRecipe(chosen, name)}
-              onSelectionChange={selection.select}
-              onSendToBack={sendToBack}
-              onSendToCanva={openSendToCanva}
-              onSendVersions={sendVersions}
-              onVectorize={itemTools.vectorize}
-              onWiresChange={changeWires}
-              recipeUses={uses}
-              selectionRef={selectionRef}
-              viewCentreRef={viewCentreRef}
-              wires={wires}
-            />
+            <NodeStyleScope>
+              <BoardCanvas
+                autoEditId={autoEditId}
+                boardId={boardId}
+                comments={comments}
+                drawStyle={drawStyle}
+                drawTool={drawTool}
+                framePreviews={framePreviews}
+                items={items}
+                keyOf={keyOf}
+                onAddEffects={itemTools.addEffects}
+                onArrangeFrame={autoArrange}
+                onBringToFront={bringToFront}
+                onCancel={graphRun.cancel}
+                onChange={change}
+                onConfigChange={changeConfig}
+                onCopyFrame={(frames, to) => void copyFrameToBoard(frames, to)}
+                onCreateFromPort={createFromPort}
+                onDraw={addDrawing}
+                onDrawTool={setDrawTool}
+                onDropFiles={(files, point) => void dropFiles(files, point)}
+                onDropImage={dropImage}
+                onEditImage={openEditor}
+                onExportItem={(itemId) => void exportItem(itemId)}
+                onGroupIntoFrame={groupIntoFrame}
+                onMaskStroke={addMaskStroke}
+                onMockup={itemTools.mockupCard}
+                onOpenInAffinity={itemTools.openInAffinity}
+                onProofMark={(id) => void proofMark(id)}
+                onRemoveVersion={(itemId, index) =>
+                  void removeVersion(itemId, index)
+                }
+                onRun={(itemId, force) => void runNode(itemId, force)}
+                onSaveElement={beginElement}
+                onSaveRecipe={(chosen, name) => void saveRecipe(chosen, name)}
+                onSelectionChange={selection.select}
+                onSendToBack={sendToBack}
+                onSendToCanva={openSendToCanva}
+                onSendVersions={sendVersions}
+                onVectorize={itemTools.vectorize}
+                onWiresChange={changeWires}
+                recipeUses={uses}
+                selectionRef={selectionRef}
+                viewCentreRef={viewCentreRef}
+                wires={wires}
+              />
+            </NodeStyleScope>
             {frameDesign.designer}
           </FrameOpenProvider>
 

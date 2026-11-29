@@ -30,7 +30,9 @@ interface PortHandlesProps {
  */
 export function PortHandles({ handlers, item, scale }: PortHandlesProps) {
   const hit = PORT_HIT_PX / scale;
-  const dot = (PORT_RADIUS_PX * 2) / scale;
+  // The kit may size the dots (config/nodeStyle.ts); they still hold that
+  // size at every zoom.
+  const dot = `calc(var(--node-handle-size, ${PORT_RADIUS_PX * 2}px) / ${scale})`;
   const inputs = inputPoints(item);
   const labelled = inputPortsFor(item).length > 1;
   // A Bundle's three outputs are three different things; one output is not.
@@ -55,6 +57,7 @@ export function PortHandles({ handlers, item, scale }: PortHandlesProps) {
             aria-label={`Drag a connection from ${port.label}`}
             className="board-item__port"
             data-port={port.key}
+            data-type={port.type}
             key={`out-${port.key}`}
             onPointerDown={(e) => {
               // The surface would read this as "pick the item up and drag it".
@@ -102,6 +105,7 @@ export function PortHandles({ handlers, item, scale }: PortHandlesProps) {
             aria-label={`Connect to ${port.label}`}
             className="board-item__port"
             data-port={port.key}
+            data-type={port.type}
             key={`in-${port.key}`}
             onPointerDown={(e) => e.stopPropagation()}
             onPointerEnter={() => handlers.onPortEnter(item.id, port.key)}

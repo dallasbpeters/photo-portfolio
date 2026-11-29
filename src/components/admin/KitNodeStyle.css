@@ -1,0 +1,125 @@
+/*
+ * The kit's node style editor (KitNodeStyle.tsx): settings in labelled rows
+ * on the left, two real nodes on the board's paper on the right. Stacks when
+ * the editor is narrow. Flat selectors throughout.
+ */
+
+/* The container; the layout inside reads its width. */
+.kit-node-style {
+  container-type: inline-size;
+}
+
+.kit-node-style__layout {
+  display: grid;
+  gap: calc(var(--spacing) * 6);
+}
+
+@container (min-width: 46rem) {
+  .kit-node-style__layout {
+    grid-template-columns: minmax(18rem, 22rem) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .kit-node-style__stage {
+    position: sticky;
+    top: calc(var(--spacing) * 4);
+  }
+}
+
+.kit-node-style__settings {
+  display: grid;
+  gap: calc(var(--spacing) * 5);
+  align-content: start;
+}
+
+.kit-node-style__group {
+  display: grid;
+  gap: calc(var(--spacing) * 1.5);
+}
+
+.kit-node-style__heading {
+  margin: 0 0 calc(var(--spacing) * 1);
+  font-size: var(--text-sm-ui);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.6;
+}
+
+.kit-node-style__row {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: calc(var(--spacing) * 3);
+  align-items: center;
+  min-height: calc(var(--spacing) * 8);
+}
+
+.kit-node-style__label {
+  font-size: var(--text-sm-ui);
+  opacity: 0.75;
+}
+
+.kit-node-style__control {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  min-width: 0;
+}
+
+.kit-node-style__number {
+  width: 5.5rem;
+}
+
+.kit-node-style__select {
+  width: 11rem;
+}
+
+.kit-node-style__unit {
+  font-size: var(--text-sm-ui);
+  opacity: 0.5;
+}
+
+.kit-node-style__check {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  font-size: var(--text-sm-ui);
+}
+
+/* The board's paper, with room round the nodes for their handles. */
+.kit-node-style__stage {
+  display: flex;
+  flex-wrap: wrap;
+  /* Room for the input labels that sit outside the second node's edge. */
+  gap: calc(var(--spacing) * 20);
+  align-items: flex-start;
+  justify-content: center;
+  padding: calc(var(--spacing) * 10) calc(var(--spacing) * 8);
+  color: var(--color-board-ink);
+  background: var(--color-board-surface);
+  border-radius: var(--radius-md);
+}
+
+/* Placed in the flow here, not absolutely as on the board. */
+.kit-node-style__node {
+  position: relative;
+  flex: none;
+}
+
+.kit-node-style__value,
+.kit-node-style__unset {
+  font-size: var(--text-sm-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.kit-node-style__value {
+  opacity: 0.75;
+}
+
+.kit-node-style__unset {
+  opacity: 0.45;
+}
+
+.kit-node-style__reset {
+  justify-self: start;
+}

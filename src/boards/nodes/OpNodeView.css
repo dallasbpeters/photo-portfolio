@@ -21,13 +21,24 @@
  */
 
 .op-node-view {
+  --color-board-ink: var(--node-ink, var(--board-ink));
+  --foreground: var(--color-board-ink);
+  --muted-foreground: color-mix(
+    in oklch,
+    var(--color-board-ink) 55%,
+    transparent
+  );
   display: flex;
   flex-direction: column;
   height: 100%;
   contain: paint;
-  background-color: var(--color-board-panel);
+
+  font-family: var(--node-body-font, inherit);
+  font-size: var(--node-body-size, inherit);
+  color: var(--color-board-ink);
+  background-color: var(--node-bg, var(--color-board-panel));
   border: none;
-  border-radius: var(--radius-inner);
+  border-radius: var(--node-radius, var(--radius-inner));
 }
 
 /*
@@ -64,12 +75,17 @@
  * board is actually worked at.
  */
 .op-node-view__header {
+  --color-board-ink: var(--node-header-ink, var(--node-ink, var(--board-ink)));
   display: flex;
   flex-shrink: 0;
   gap: calc(var(--spacing) * 2);
   align-items: center;
   padding: var(--spacing-lg);
-  border-bottom: var(--border-hairline) solid var(--color-border);
+
+  color: var(--node-header-ink, inherit);
+  background: var(--node-header-bg, transparent);
+  border-bottom: var(--border-hairline) solid
+    var(--node-border, var(--color-border));
 }
 
 /*
@@ -91,9 +107,11 @@
   display: flex;
   gap: var(--spacing);
   align-items: center;
-  font-size: var(--text-sm);
-  color: var(--muted-foreground);
-  text-transform: uppercase;
+  font-family: var(--node-title-font, inherit);
+  font-size: var(--node-title-size, var(--text-sm));
+  font-weight: var(--node-title-weight, inherit);
+  color: var(--node-header-ink, var(--muted-foreground));
+  text-transform: var(--node-title-transform, uppercase);
   letter-spacing: var(--tracking-widest);
 }
 

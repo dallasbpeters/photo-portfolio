@@ -28,6 +28,7 @@ import { cleanGuidePosts, type GuidePost } from "./guideSocialPosts.js";
 import { cleanKitMotion, type KitMotion } from "./kitMotion.js";
 import { cleanKitShaders, type KitShader } from "./kitShaders.js";
 import { type KitShadows, sanitizeKitShadows } from "./kitShadows.js";
+import { cleanNodeStyle, type NodeStyle } from "./nodeStyle.js";
 import { PALETTE_ID } from "./paletteBinding.js";
 import { type SiteScan, sanitizeScans, sanitizeWebsites } from "./siteScan.js";
 import { TYPEFACE_ID, typefaceIds } from "./typefaceBinding.js";
@@ -205,6 +206,8 @@ export interface BrandKitDoc {
   look: LookRef | null;
   /** Animations that belong to the brand, shown playing in the guide. */
   motion: KitMotion[];
+  /** How every node on the kit's boards is drawn (config/nodeStyle.ts). */
+  nodeStyle?: NodeStyle | null;
   /** Images that are explicitly off-brand — counter-examples, and the more
    * useful half. A model told what to avoid outperforms one told only what to
    * aim at, and a set of counter-examples is far more precise than a paragraph. */
@@ -406,6 +409,7 @@ export const sanitizeKitDoc = (input: unknown): BrandKitDoc => {
       };
     })(),
     motion: cleanKitMotion(raw.motion),
+    nodeStyle: cleanNodeStyle(raw.nodeStyle),
     offBrand: asArray(raw.offBrand)
       .filter((url): url is string => typeof url === "string" && url !== "")
       .slice(0, MAX_OFFBRAND),
@@ -504,6 +508,7 @@ export const resolveKitDoc = (
     logos: ownOrInherited(child.logos, parent.logos),
     look: child.look ?? parent.look,
     motion: ownOrInherited(child.motion, parent.motion),
+    nodeStyle: child.nodeStyle ?? parent.nodeStyle ?? null,
     offBrand: ownOrInherited(child.offBrand, parent.offBrand),
     onBrand: ownOrInherited(child.onBrand, parent.onBrand),
     palette: ownOrInherited(child.palette, parent.palette),

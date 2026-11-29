@@ -27,16 +27,32 @@
 /* An output: solid, because it is always available to drag from. */
 .board-item__port-dot {
   display: block;
-  background: color-mix(
-    in oklch,
-    var(--color-selection-bright) 80%,
-    transparent
+  background: var(
+    --port-fill,
+    color-mix(in oklch, var(--color-selection-bright) 80%, transparent)
   );
   border: var(--border-hairline) solid
     color-mix(in oklch, var(--color-selection-soft) 70%, transparent);
   border-radius: var(--radius-pill);
   transition: background-color var(--default-transition-duration)
     var(--ease-in-out);
+}
+
+/*
+ * The kit's handle colors (config/nodeStyle.ts): by what the wire carries,
+ * else one for every handle. When the kit sets neither, --port-fill is left
+ * invalid and the dot keeps the board's own color.
+ */
+.board-item__port[data-type="image"] {
+  --port-fill: var(--node-handle-image, var(--node-handle));
+}
+
+.board-item__port[data-type="text"] {
+  --port-fill: var(--node-handle-text, var(--node-handle));
+}
+
+.board-item__port[data-type="video"] {
+  --port-fill: var(--node-handle-video, var(--node-handle));
 }
 
 .board-item__port-dot:hover {
@@ -55,7 +71,10 @@
   padding: calc(var(--spacing) * 2);
   background: var(--color-board-panel);
   border: var(--border-hairline) solid
-    color-mix(in oklch, var(--color-board-ink) 40%, transparent);
+    var(
+      --port-fill,
+      color-mix(in oklch, var(--color-board-ink) 40%, transparent)
+    );
   border-radius: var(--radius-pill);
 }
 

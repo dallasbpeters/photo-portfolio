@@ -34,6 +34,7 @@ import { BrandSources } from "./BrandKitWebsites";
 import { useConfirm } from "./ConfirmProvider";
 import { EditorBlock, useCollapsedBlocks } from "./EditorBlock";
 import { EditorShell, PanelGroup } from "./EditorShell";
+import { KitNodeStyle } from "./KitNodeStyle";
 import { type KitSaveState, useKitAutosave } from "./useKitAutosave";
 import "../../styles/primitives.css";
 import "../../styles/adminChrome.css";
@@ -71,6 +72,7 @@ const SAVE_LABELS: Record<KitSaveState, string> = {
 /** The editor's blocks, for Collapse all. */
 const BLOCK_IDS = [
   "components",
+  "nodeStyle",
   "canvasComponents",
   "shaders",
   "motion",
@@ -316,6 +318,11 @@ export function KitEditor({
             kitId={kit.id}
             onChange={setDoc}
           />
+        )}
+        {block(
+          "nodeStyle",
+          "Node styles",
+          <KitNodeStyle doc={doc} effective={effective} setDoc={setDoc} />
         )}
         {block(
           "canvasComponents",

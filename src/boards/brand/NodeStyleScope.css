@@ -1,0 +1,4 @@
+/* A carrier for the kit's node properties: no box, no layout of its own. */
+.node-style-scope {
+  display: contents;
+}
