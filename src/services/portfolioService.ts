@@ -1182,8 +1182,32 @@ export const boardsApi = {
     itemId: string,
     svg: string
   ): Promise<AffinityWriteback> => {
+    // The file goes straight to the blob store, and only its address to the
+    // board: posted in the body, an SVG over a few MB was refused before the
+    // handler saw it, so there is no ceiling on how big a drawing can be.
+    const token = getAuthToken();
+    const problem = sessionProblem(token);
+    if (problem) {
+      throw new Error(problem);
+    }
+    const { upload } = await import("@vercel/blob/client");
+    let url: string;
+    try {
+      ({ url } = await upload(
+        "boards/svg/edit.svg",
+        new Blob([svg], { type: "image/svg+xml" }),
+        {
+          access: "public",
+          clientPayload: token ?? "",
+          contentType: "image/svg+xml",
+          handleUploadUrl: uploadPath(),
+        }
+      ));
+    } catch (err) {
+      throw uploadFailure(err);
+    }
     const res = await fetch(`${apiBase()}/api/boards/${boardId}/svg`, {
-      body: JSON.stringify({ itemId, svg }),
+      body: JSON.stringify({ itemId, url }),
       headers: jsonHeaders(),
       method: "POST",
     });

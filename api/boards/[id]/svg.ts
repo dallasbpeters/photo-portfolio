@@ -4,7 +4,7 @@ import { updateBoardResult } from "../../_lib/boardResult.js";
 import { handleCors } from "../../_lib/cors.js";
 import { getSql } from "../../_lib/db.js";
 import { parseJsonBody } from "../../_lib/parseBody.js";
-import { persistSvgText } from "../../_lib/persistGenerated.js";
+import { readEdit, type StoredEdit } from "../../_lib/svgEdit.js";
 
 /**
  * Writes an edited SVG back onto a node.
@@ -30,8 +30,7 @@ import { persistSvgText } from "../../_lib/persistGenerated.js";
 /** Mirrors run.ts's cap so an edit cannot grow history without bound either. */
 const MAX_HISTORY = 40;
 
-/** The opening `<svg>` tag, which is where width/height and viewBox live. */
-const SVG_TAG = /<svg[\s>]/i;
+/** The root tag, which is where width/height and viewBox live. */
 const ROOT_TAG = /<svg[^>]*>/i;
 const WIDTH_ATTR = /\bwidth\s*=\s*["'](\d+(?:\.\d+)?)/i;
 const HEIGHT_ATTR = /\bheight\s*=\s*["'](\d+(?:\.\d+)?)/i;
@@ -93,13 +92,13 @@ const saveFailure = (res: VercelResponse, e: unknown) => {
  * history, the original left in place below it — the same rule a re-run's
  * output follows.
  */
-const writeVersionEdit = async (
+const writeVersionEdit = (
   sql: Sql,
   itemId: string,
   boardId: string,
-  svg: string
+  edit: StoredEdit
 ) => {
-  const url = await persistSvgText(svg, "boards/svg");
+  const { svg, url } = edit;
   const size = svgDimensions(svg);
   const edited: Variation = {
     description: null,
@@ -129,9 +128,8 @@ const writeReferenceEdit = async (
   sql: Sql,
   itemId: string,
   boardId: string,
-  svg: string
+  { url }: StoredEdit
 ): Promise<string> => {
-  const url = await persistSvgText(svg, "boards/svg");
   await sql`
     UPDATE board_items
     SET image_url = ${url}, thumb_url = ${url}
@@ -157,19 +155,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const body = parseJsonBody(req.body) as {
     itemId?: unknown;
     svg?: unknown;
+    url?: unknown;
   };
   const itemId = typeof body.itemId === "string" ? body.itemId : "";
-  const svg = typeof body.svg === "string" ? body.svg.trim() : "";
   if (!(boardId && itemId)) {
     return res.status(400).json({ error: "An item is required" });
   }
-  if (!(svg && SVG_TAG.test(svg.slice(0, 512)))) {
-    return res.status(400).json({
-      error: "The edit is not an SVG — did it save as something else?",
-    });
+  let edit: StoredEdit | string;
+  try {
+    edit = await readEdit(body);
+  } catch (e) {
+    return saveFailure(res, e);
   }
-  if (svg.length > 1_000_000) {
-    return res.status(413).json({ error: "That SVG is too large" });
+  if (typeof edit === "string") {
+    return res.status(400).json({ error: edit });
   }
 
   const sql = getSql();
@@ -187,10 +186,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // than growing a history. The item owns its own source image, the same way
     // the canvas owns its config.
     if (stored) {
-      const result = await writeVersionEdit(sql, itemId, boardId, svg);
+      const result = await writeVersionEdit(sql, itemId, boardId, edit);
       return res.status(200).json({ result });
     }
-    const imageUrl = await writeReferenceEdit(sql, itemId, boardId, svg);
+    const imageUrl = await writeReferenceEdit(sql, itemId, boardId, edit);
     return res.status(200).json({ imageUrl });
   } catch (e) {
     return saveFailure(res, e);
