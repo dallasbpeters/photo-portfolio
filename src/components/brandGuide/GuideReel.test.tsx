@@ -2,7 +2,7 @@ import "../../index.css";
 import "./BrandGuide.css";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { expect, it, vi } from "vitest";
+import { expect, it, onTestFinished, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { EMPTY_KIT } from "../../../config/brandKit.js";
 import type { GuideSlotId } from "../../../config/guideSlots.js";
@@ -43,6 +43,22 @@ vi.mock("../../services/portfolioService", async (importOriginal) => ({
 const { InUseHub } = await import("./GuideImagery");
 
 it("moves through the pieces sideways, says which is in view, opens one large", async () => {
+  // Reduced motion: Next jumps rather than glides, so the count is read where
+  // the reel lands, not mid-scroll in a background tab that barely animates.
+  const realMatchMedia = window.matchMedia;
+  window.matchMedia = ((query: string) => ({
+    addEventListener: () => undefined,
+    addListener: () => undefined,
+    dispatchEvent: () => false,
+    matches: query.includes("prefers-reduced-motion: reduce"),
+    media: query,
+    onchange: null,
+    removeEventListener: () => undefined,
+    removeListener: () => undefined,
+  })) as unknown as typeof window.matchMedia;
+  onTestFinished(() => {
+    window.matchMedia = realMatchMedia;
+  });
   await page.viewport(1100, 800);
   const host = document.createElement("div");
   host.className = "guide";

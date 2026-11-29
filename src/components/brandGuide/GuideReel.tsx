@@ -240,8 +240,10 @@ export function GuideReel({
   const dot = useRef<HTMLSpanElement>(null);
   useDrag(track, dot, Boolean(ratios));
 
-  // The piece in view: the first whose middle is past the row's left edge.
-  // Pieces are found in order of where they sit, not of the list.
+  // The piece in view: the one whose left edge is nearest the row's, as Next
+  // and the scroll snap both line a piece up. Its middle was used, and in the
+  // collage, where pieces overlap, the first one's middle could stay past the
+  // edge after Next had moved on, so the count kept saying 01.
   const onScroll = useCallback(() => {
     const row = track.current;
     if (!row) {
@@ -249,13 +251,18 @@ export function GuideReel({
     }
     const { left } = row.getBoundingClientRect();
     const pieces = [...row.querySelectorAll<HTMLElement>("[data-reel-item]")];
-    const index = pieces.findIndex((piece) => {
-      const r = piece.getBoundingClientRect();
-      return r.left + r.width / 2 > left;
-    });
+    let index = 0;
+    let nearest = Number.POSITIVE_INFINITY;
+    for (const [i, piece] of pieces.entries()) {
+      const gap = Math.abs(piece.getBoundingClientRect().left - left);
+      if (gap < nearest) {
+        nearest = gap;
+        index = i;
+      }
+    }
     // At the far end the last piece may never reach the left edge.
     const end = row.scrollLeft + row.clientWidth >= row.scrollWidth - 2;
-    setAt(end ? count - 1 : Math.max(0, index));
+    setAt(end ? count - 1 : index);
   }, [count]);
 
   const go = (index: number) => {
@@ -267,7 +274,8 @@ export function GuideReel({
     }
     const edge = row.getBoundingClientRect().left;
     row.scrollTo({
-      behavior: "smooth",
+      // Straight there when motion is reduced, as the rest of the reel is.
+      behavior: stillWanted() ? "auto" : "smooth",
       left: row.scrollLeft + piece.getBoundingClientRect().left - edge,
     });
     setAt(next);
