@@ -9,6 +9,7 @@ import { DEFAULT_PALETTE } from "../studio/tools";
 import { AgentChat } from "./AgentChat";
 import { makeLayoutFrameItems } from "./layoutTool";
 import { type OwnerToolContext, runOwnerTool } from "./ownerTools";
+import { useAgentKitNodes } from "./useAgentKitNodes";
 import { useCanvasAgent } from "./useCanvasAgent";
 import "./OwnerAgentPanel.css";
 
@@ -53,6 +54,7 @@ export function OwnerAgentPanel({
     return entries.length > 0 ? entries.map((p) => p.value) : DEFAULT_PALETTE;
   }, [kit]);
   const before = useRef<Graph | null>(null);
+  const { kitNodes, makeKitNode } = useAgentKitNodes(kit);
   const drag = useDraggablePanel("board-agent:position");
 
   const read = useCallback(
@@ -68,13 +70,26 @@ export function OwnerAgentPanel({
       brand: kit ? { colors: palette, name: copy?.name ?? "" } : null,
       change,
       changeWires,
+      kitNodes: () => kitNodes.current,
+      makeKitNode,
       makeLayoutFrame: (input, graph) =>
         makeLayoutFrameItems(input, graph, { copy, palette }),
       read,
       runNode: (itemId) => runNode(itemId, false),
       selected: () => selectionRef.current,
     }),
-    [change, changeWires, copy, kit, palette, read, runNode, selectionRef]
+    [
+      change,
+      changeWires,
+      copy,
+      kit,
+      kitNodes,
+      makeKitNode,
+      palette,
+      read,
+      runNode,
+      selectionRef,
+    ]
   );
 
   const agent = useCanvasAgent({

@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { sanitizeKitDoc } from "../../../config/brandKit";
+import { cleanProps } from "../../../config/canvasComponentProps";
+import type { AgentKitNode } from "../../../config/componentNodes";
 import { BLANK_ITEM } from "../../components/admin/boardEditor/placement";
 import type { BoardItem, BoardWire } from "../../types";
+import { nodeStarter } from "../components/nodeStarters";
+import { rememberComponents } from "../components/store";
 import { AGENT_GAP } from "./boardSummary";
 import { type OwnerToolContext, runOwnerTool } from "./ownerTools";
 import { runVisitorTool } from "./visitorTools";
@@ -17,6 +22,21 @@ const item = (over: Partial<BoardItem>): BoardItem => ({
   ...over,
 });
 
+/** The brand's node components, as the agent panel hands them over. */
+const kitList: AgentKitNode[] = [];
+const starter = (role: "note" | "image" | "drawing"): AgentKitNode => {
+  const draft = nodeStarter(role, sanitizeKitDoc({}));
+  const component = {
+    ...draft,
+    id: `00000000-0000-4000-8000-00000000000${role.length}`,
+    kitId: "k",
+    props: cleanProps(draft.props),
+    updatedAt: "1",
+  };
+  rememberComponents([component]);
+  return component;
+};
+
 /** A board held the way the editor holds it: edits land at once. */
 const boardOf = (items: BoardItem[], wires: BoardWire[] = []) => {
   const graph = { items, wires };
@@ -27,6 +47,12 @@ const boardOf = (items: BoardItem[], wires: BoardWire[] = []) => {
     },
     changeWires: (next) => {
       graph.wires = next;
+    },
+    kitNodes: () => kitList,
+    makeKitNode: (role) => {
+      const made = starter(role as "note");
+      kitList.push(made);
+      return Promise.resolve(made);
     },
     makeLayoutFrame: () => Promise.resolve([]),
     read: () => graph,
@@ -179,5 +205,56 @@ describe("a visitor's tools", () => {
       changes: [{ itemId: "t", propId: "body", value: "Hi there" }],
     });
     expect(saved).toEqual([{ itemId: "t", propId: "body", value: "Hi there" }]);
+  });
+});
+
+describe("the brand's whiteboard nodes", () => {
+  it("places a Note, made from the starter, with its words, and wires it", async () => {
+    kitList.length = 0;
+    const gen = item({ id: "gen", kind: "op", nodeType: "generate" });
+    const { ctx, graph } = boardOf([gen]);
+    const placed = (await runOwnerTool(ctx, "add_kit_node", {
+      role: "note",
+      values: { Text: "a red kite" },
+    })) as { itemId: string; slots: { port: string | null }[] };
+    expect(kitList).toHaveLength(1);
+    const note = graph.items.find((i) => i.id === placed.itemId);
+    expect(note?.kind).toBe("component");
+    const noteConfig = note?.config as { props: unknown } | undefined;
+    expect(noteConfig?.props).toEqual({
+      text: "a red kite",
+    });
+    const port = placed.slots.find((s) => s.port)?.port;
+    await runOwnerTool(ctx, "wire", {
+      sourceItemId: placed.itemId,
+      sourcePort: port,
+      targetItemId: "gen",
+      targetPort: "prompt",
+    });
+    expect(graph.wires).toHaveLength(1);
+  });
+
+  it("fills a slot by name, and refuses a picture that is not https", async () => {
+    kitList.length = 0;
+    const { ctx, graph } = boardOf([]);
+    const placed = (await runOwnerTool(ctx, "add_kit_node", {
+      role: "image",
+    })) as { itemId: string };
+    await runOwnerTool(ctx, "set_node_slot", {
+      itemId: placed.itemId,
+      slot: "picture",
+      value: "https://example.test/a.png",
+    });
+    const imageConfig = graph.items[0]?.config as
+      | { props?: Record<string, string> }
+      | undefined;
+    expect(imageConfig?.props?.picture).toBe("https://example.test/a.png");
+    await expect(
+      runOwnerTool(ctx, "set_node_slot", {
+        itemId: placed.itemId,
+        slot: "picture",
+        value: "file:///etc/passwd",
+      })
+    ).rejects.toThrow("https");
   });
 });

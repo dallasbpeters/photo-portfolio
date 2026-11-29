@@ -268,6 +268,43 @@ const setFields: AgentToolDef = {
   name: "set_fields",
 };
 
+const listKitNodes: AgentToolDef = {
+  description:
+    "The brand's whiteboard nodes (Note, Image, Drawing) and the ones on this board: each one's slots (what it holds: words, a picture, a drawing), their values, and the port key a slot wires out from.",
+  input_schema: obj({}),
+  name: "list_kit_nodes",
+};
+
+const addKitNode: AgentToolDef = {
+  description:
+    "Place a Note, Image or Drawing node, drawn in the brand's node style. Give a role, or the componentId of one of the brand's nodes from list_kit_nodes. A brand with no node of that role gets its starter one. Values fill its slots, by slot name or id: words for a Note, an https picture address for an Image or Drawing. Wire it with wire, from a slot's port key.",
+  input_schema: obj({
+    componentId: str("One of the brand's nodes, from list_kit_nodes"),
+    role: str("note, image or drawing"),
+    values: {
+      description: "Slot values by slot name or id",
+      type: "object",
+    },
+    x: num("Left edge"),
+    y: num("Top edge"),
+  }),
+  name: "add_kit_node",
+};
+
+const setNodeSlot: AgentToolDef = {
+  description:
+    "Fill one slot of a Note, Image or Drawing node on the board: words for a text slot, an https picture address for a picture or drawing slot.",
+  input_schema: obj(
+    {
+      itemId: str("The node on the board"),
+      slot: str("The slot's name or id, from list_kit_nodes"),
+      value: str("The words, or the picture's https address"),
+    },
+    ["itemId", "slot", "value"]
+  ),
+  name: "set_node_slot",
+};
+
 export const OWNER_TOOLS: AgentToolDef[] = [
   readBoard,
   addFrame,
@@ -275,6 +312,9 @@ export const OWNER_TOOLS: AgentToolDef[] = [
   placeImage,
   addNode,
   setNodeConfig,
+  listKitNodes,
+  addKitNode,
+  setNodeSlot,
   wire,
   runNode,
   layoutFrame,

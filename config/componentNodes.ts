@@ -189,3 +189,101 @@ export const slotValueOf = (
   const value = propId ? bagOf(bagOf(config)?.props)?.[propId] : undefined;
   return typeof value === "string" && value.trim() ? value : null;
 };
+
+/*
+ * For agents — the canvas agent in the board, and outside agents through the
+ * MCP server — so both place and fill nodes exactly as the board does.
+ */
+
+/** The little of a kit node an agent's tools read: its slots and ports. */
+export interface AgentKitNode extends NodeComponent {
+  id: string;
+  name: string;
+}
+
+/** A slot found by its id or, more kindly to an agent, by its name. */
+export const slotByRef = (
+  component: NodeComponent,
+  ref: unknown
+): SlotProp | null => {
+  const wanted = typeof ref === "string" ? ref.trim().toLowerCase() : "";
+  const slots = slotsOf(component);
+  return (
+    slots.find((p) => p.id.toLowerCase() === wanted) ??
+    slots.find((p) => p.name.trim().toLowerCase() === wanted) ??
+    null
+  );
+};
+
+const MAX_SLOT_VALUE = 2000;
+const HTTPS = /^https:\/\//i;
+
+/**
+ * A value an agent may put in a slot, or why not: words for a text slot, an
+ * https picture address for a picture or drawing slot.
+ */
+export const slotValueError = (
+  slot: SlotProp,
+  value: unknown
+): string | null => {
+  if (typeof value !== "string") {
+    return `${slot.name} takes a string`;
+  }
+  if (value.length > MAX_SLOT_VALUE) {
+    return `${slot.name} takes at most ${MAX_SLOT_VALUE} characters`;
+  }
+  if (slot.type === "image" && !HTTPS.test(value)) {
+    return `${slot.name} takes a picture's https address`;
+  }
+  return null;
+};
+
+/**
+ * A placed copy's config: the component, the slot values given (by slot id
+ * or name, each checked), and its port snapshot.
+ */
+export const kitNodeConfig = (
+  component: AgentKitNode,
+  values: Record<string, unknown> = {}
+): Record<string, unknown> => {
+  const props: Record<string, string> = {};
+  for (const [ref, value] of Object.entries(values)) {
+    const slot = slotByRef(component, ref);
+    if (!slot) {
+      throw new Error(
+        `${component.name} has no slot ${ref}. Slots: ${slotsOf(component)
+          .map((s) => s.name)
+          .join(", ")}`
+      );
+    }
+    const error = slotValueError(slot, value);
+    if (error) {
+      throw new Error(error);
+    }
+    props[slot.id] = value as string;
+  }
+  const ports = nodePortsOf(component);
+  return {
+    component: component.id,
+    props,
+    ...(ports.length > 0 ? { ports } : {}),
+  };
+};
+
+/** A kit node as an agent reads it: what it is, its slots and their ports. */
+export const describeKitNode = (
+  component: AgentKitNode,
+  values: Record<string, unknown> = {}
+) => ({
+  componentId: component.id,
+  name: component.name,
+  role: nodeRoleOf(component),
+  slots: slotsOf(component).map((slot) => ({
+    does: slot.slot,
+    id: slot.id,
+    name: slot.name,
+    port: slot.port ? slotPortKey(slot.id) : null,
+    type: slot.type,
+    value: typeof values[slot.id] === "string" ? values[slot.id] : null,
+  })),
+});

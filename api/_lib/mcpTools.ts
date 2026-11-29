@@ -15,6 +15,7 @@ import {
 import { type McpTool, ToolError } from "./mcp.js";
 import { BRAND_TOOLS } from "./mcpBrandTools.js";
 import { CANVAS_TOOLS } from "./mcpCanvasTools.js";
+import { KIT_NODE_MCP_TOOLS } from "./mcpKitNodeTools.js";
 import { notify } from "./notify.js";
 import {
   cleanEmail,
@@ -353,4 +354,5 @@ export const SITE_TOOLS: McpTool<ToolCtx>[] = [
   searchPhotos,
   ...BRAND_TOOLS,
   ...CANVAS_TOOLS,
+  ...KIT_NODE_MCP_TOOLS,
 ];
