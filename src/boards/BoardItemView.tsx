@@ -3,6 +3,7 @@ import Delete02Icon from "@hugeicons-pro/core-stroke-standard/Delete02Icon";
 import { type RefObject, useEffect, useRef } from "react";
 import type { BoardItem } from "../types";
 import { BoardToolBar } from "./BoardToolBar";
+import { useComponentVersion } from "./components/store";
 import { opacityCss } from "./creative/layerOpacity";
 import { useFitText } from "./creative/useFitText";
 import type { ResizeHandle } from "./geometry/alignmentGuides";
@@ -308,6 +309,9 @@ export function BoardItemView({
   inFrame,
   onCommentTarget,
 }: BoardItemViewProps) {
+  // Drawn again when a component loads: a Note, Image or Drawing node takes
+  // the node look (itemBoxClassName) only once its component is known.
+  useComponentVersion();
   const isNote = item.kind === "note";
   const isText = item.kind === "text";
   // An operation node is never typed into directly — its settings are its own

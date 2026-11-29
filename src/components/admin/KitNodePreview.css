@@ -1,0 +1,15 @@
+/* A whiteboard node's card preview: the node on the board's own ground. */
+.kit-node-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--spacing) * 4);
+  color: var(--color-board-ink);
+  background: var(--color-board-surface);
+  border-radius: var(--radius-md);
+}
+
+.kit-node-preview__node {
+  position: relative;
+  flex: none;
+}

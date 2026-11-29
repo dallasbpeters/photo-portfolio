@@ -33,6 +33,7 @@ import { Checkbox } from "../ui/checkbox";
 import { Input } from "../ui/input";
 import { useConfirm } from "./ConfirmProvider";
 import { NewNodeButtons, NodeRoleSelect, SlotFields } from "./KitNodeControls";
+import { KitNodePreview } from "./KitNodePreview";
 import { ConceptColorField } from "./ReviewConceptBrand";
 import { SortableList } from "./SortableList";
 import "./ReviewConceptsEditor.css";
@@ -312,7 +313,11 @@ function ComponentCard({
 
   return (
     <article className="kit-canvas-components__item">
-      <Preview component={draft} />
+      {draft.placement.node ? (
+        <KitNodePreview brandDoc={brandDoc} component={draft} />
+      ) : (
+        <Preview component={draft} />
+      )}
       <div className="kit-canvas-components__body">
         <div className="kit-canvas-components__head">
           <Input
@@ -324,9 +329,9 @@ function ComponentCard({
           />
           <div className="kit-canvas-components__head-meta">
             <span className="kit-canvas-components__meta">
-              {Math.round(draft.width)} × {Math.round(draft.height)} ·{" "}
-              {draft.layers.length}{" "}
-              {draft.layers.length === 1 ? "layer" : "layers"}
+              {draft.placement.node
+                ? "Drawn in Node styles"
+                : `${Math.round(draft.width)} × ${Math.round(draft.height)} · ${draft.layers.length} ${draft.layers.length === 1 ? "layer" : "layers"}`}
             </span>
             <span aria-live="polite" className="kit-canvas-components__meta">
               {STATUS[state]}
@@ -466,7 +471,8 @@ export function BrandKitCanvasComponents({
       <p className="brand-kit__hint">
         Made on boards, kept in this brand. Change a name, a property or what it
         starts as here; every copy follows. To change its layers, select a copy
-        on a board and choose Edit component.
+        on a board and choose Edit component. A whiteboard node has no layers of
+        its own: its look is Node styles, above.
       </p>
       <SortableList
         itemLabel={(component) => component.name}

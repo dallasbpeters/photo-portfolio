@@ -53,7 +53,7 @@ export function NewNodeButtons({
         await componentsApi.save({ ...nodeStarter(role, brandDoc), kitId })
       );
       toast.success(
-        `${NODE_ROLE_LABELS[role]} node added. Restyle it on a board with Edit component.`
+        `${NODE_ROLE_LABELS[role]} node added. Change its look in Node styles.`
       );
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Couldn't make the node");
