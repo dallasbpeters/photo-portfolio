@@ -52,7 +52,10 @@ describe("Liquid Gradients in the Studio panel", () => {
     );
     const canvas = host.querySelector("canvas") as HTMLCanvasElement;
     expect(canvas).not.toBeNull();
-    await vi.waitFor(() => expect(colorsIn(canvas)).toBeGreaterThan(20));
+    // The first frame waits on the GPU context and the worker: give it time.
+    await vi.waitFor(() => expect(colorsIn(canvas)).toBeGreaterThan(20), {
+      timeout: 10_000,
+    });
     const silk = signature(canvas);
 
     // The Look menu is the shared Select: open it, then pick Marble.

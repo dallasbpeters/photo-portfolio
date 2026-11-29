@@ -171,6 +171,7 @@ function SvgColorsTool({
       <BarTip tip="Change the colors this SVG is drawn in">
         <Button
           aria-expanded={open}
+          aria-label="Colors"
           onClick={() => setOpen((was) => !was)}
           size="xs"
           variant="ghost"
@@ -498,6 +499,7 @@ export function BoardToolBar({
           {canEditByHand && context.hasImage ? (
             <BarTip tip="Crop, straighten and grade by hand">
               <Button
+                aria-label="Edit by hand"
                 onClick={() => onEditManually?.()}
                 size="xs"
                 variant="ghost"
