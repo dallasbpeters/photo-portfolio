@@ -25,6 +25,7 @@ import {
 } from "./BrandKitFields";
 import { LibraryPicker } from "./BrandKitLibrary";
 import { BrandKitLogoLink } from "./BrandKitLogoLink";
+import { BrandKitMotion } from "./BrandKitMotion";
 import { BrandKitPaletteLink, usePaletteSource } from "./BrandKitPaletteLink";
 import { FormatPreviews, PalettePreview } from "./BrandKitPreviews";
 import { BrandKitShaders } from "./BrandKitShaders";
@@ -72,6 +73,7 @@ const BLOCK_IDS = [
   "components",
   "canvasComponents",
   "shaders",
+  "motion",
   "preview",
   "palette",
   "css",
@@ -334,6 +336,11 @@ export function KitEditor({
           "shaders",
           "Shaders",
           <BrandKitShaders doc={doc} effective={effective} onChange={setDoc} />
+        )}
+        {block(
+          "motion",
+          "Motion",
+          <BrandKitMotion doc={doc} onChange={setDoc} />
         )}
         {block(
           "voice",

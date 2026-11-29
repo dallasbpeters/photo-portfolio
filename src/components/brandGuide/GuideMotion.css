@@ -1,0 +1,38 @@
+/* The brand's motion on the guide: each animation full width, in a frame,
+   with its name and note under it. */
+.guide-motion {
+  display: grid;
+  gap: calc(var(--spacing) * 8);
+}
+
+.guide-motion__item {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  min-width: 0;
+  margin: 0;
+}
+
+.guide-motion__frame {
+  display: block;
+  width: 100%;
+  background: var(--guide-surface);
+  border: 1px solid var(--guide-rule);
+}
+
+.guide-motion__caption {
+  display: grid;
+  gap: calc(var(--spacing) * 0.5);
+  max-width: 44rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.guide-motion__name {
+  font-weight: 600;
+}
+
+@media print {
+  .guide-motion__item {
+    break-inside: avoid;
+  }
+}

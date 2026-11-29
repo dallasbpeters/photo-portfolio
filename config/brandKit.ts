@@ -25,6 +25,7 @@ import { isAdobeKitId, isFontFamilyName, isFontRef } from "./fontRef.js";
 import { cleanGuidePages, type GuidePage } from "./guidePages.js";
 import { cleanGuideSlots, type GuideSlot } from "./guideSlots.js";
 import { cleanGuidePosts, type GuidePost } from "./guideSocialPosts.js";
+import { cleanKitMotion, type KitMotion } from "./kitMotion.js";
 import { cleanKitShaders, type KitShader } from "./kitShaders.js";
 import { type KitShadows, sanitizeKitShadows } from "./kitShadows.js";
 import { PALETTE_ID } from "./paletteBinding.js";
@@ -202,6 +203,8 @@ export interface BrandKitDoc {
   logos: LogoEntry[];
   /** The grade, or null for none. */
   look: LookRef | null;
+  /** Animations that belong to the brand, shown playing in the guide. */
+  motion: KitMotion[];
   /** Images that are explicitly off-brand — counter-examples, and the more
    * useful half. A model told what to avoid outperforms one told only what to
    * aim at, and a set of counter-examples is far more precise than a paragraph. */
@@ -245,6 +248,7 @@ export const EMPTY_KIT: BrandKitDoc = {
   libraryCollectionId: null,
   logos: [],
   look: null,
+  motion: [],
   offBrand: [],
   onBrand: [],
   palette: [],
@@ -401,6 +405,7 @@ export const sanitizeKitDoc = (input: unknown): BrandKitDoc => {
           : 1,
       };
     })(),
+    motion: cleanKitMotion(raw.motion),
     offBrand: asArray(raw.offBrand)
       .filter((url): url is string => typeof url === "string" && url !== "")
       .slice(0, MAX_OFFBRAND),
@@ -471,6 +476,9 @@ export const sanitizeKitDoc = (input: unknown): BrandKitDoc => {
  * one nobody chose), and an empty text field such as `voice` means "not
  * stated" rather than deliberately blank.
  */
+const ownOrInherited = <T>(own: T[], inherited: T[]): T[] =>
+  own.length > 0 ? own : inherited;
+
 export const resolveKitDoc = (
   child: BrandKitDoc,
   parent: BrandKitDoc | null
@@ -481,10 +489,10 @@ export const resolveKitDoc = (
   return {
     adobeKitId: child.adobeKitId ?? parent.adobeKitId,
     canvasComponentOrder: child.canvasComponentOrder,
-    componentStyles:
-      child.componentStyles.length > 0
-        ? child.componentStyles
-        : parent.componentStyles,
+    componentStyles: ownOrInherited(
+      child.componentStyles,
+      parent.componentStyles
+    ),
     componentsFrom: child.componentsFrom ?? parent.componentsFrom,
     guidelinePages: child.guidelinePages,
     guidelines: hasGuidelines(child.guidelines)
@@ -493,22 +501,22 @@ export const resolveKitDoc = (
     guideSlots: child.guideSlots,
     libraryCollectionId:
       child.libraryCollectionId ?? parent.libraryCollectionId,
-    logos: child.logos.length > 0 ? child.logos : parent.logos,
+    logos: ownOrInherited(child.logos, parent.logos),
     look: child.look ?? parent.look,
-    offBrand: child.offBrand.length > 0 ? child.offBrand : parent.offBrand,
-    onBrand: child.onBrand.length > 0 ? child.onBrand : parent.onBrand,
-    palette: child.palette.length > 0 ? child.palette : parent.palette,
+    motion: ownOrInherited(child.motion, parent.motion),
+    offBrand: ownOrInherited(child.offBrand, parent.offBrand),
+    onBrand: ownOrInherited(child.onBrand, parent.onBrand),
+    palette: ownOrInherited(child.palette, parent.palette),
     paletteFrom: child.paletteFrom ?? parent.paletteFrom,
-    references:
-      child.references.length > 0 ? child.references : parent.references,
+    references: ownOrInherited(child.references, parent.references),
     scans: child.websites.length > 0 ? child.scans : parent.scans,
-    shaders: child.shaders.length > 0 ? child.shaders : parent.shaders,
+    shaders: ownOrInherited(child.shaders, parent.shaders),
     shadows: child.shadows ?? parent.shadows,
     socialPosts: child.socialPosts,
-    typefaces: child.typefaces.length > 0 ? child.typefaces : parent.typefaces,
+    typefaces: ownOrInherited(child.typefaces, parent.typefaces),
     typeScale: child.typeScale ?? parent.typeScale,
     voice: child.voice.trim() ? child.voice : parent.voice,
-    websites: child.websites.length > 0 ? child.websites : parent.websites,
+    websites: ownOrInherited(child.websites, parent.websites),
   };
 };
 
@@ -528,6 +536,7 @@ export const inheritedParts = (
     ["typefaces", "typefaces"],
     ["logos", "logos"],
     ["shaders", "shaders"],
+    ["motion", "motion"],
     ["references", "references"],
     ["componentStyles", "components"],
   ] as const;

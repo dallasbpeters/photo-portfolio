@@ -13,6 +13,7 @@ import {
   parseFontRef,
 } from "../../config/fontRef.js";
 import { jsxToHtml } from "../../config/jsxToHtml.js";
+import type { KitMotion } from "../../config/kitMotion.js";
 import type { KitShadows } from "../../config/kitShadows.js";
 import { darkGroundFor } from "../../config/previewGround.js";
 import type { ReviewConceptElement } from "../../config/reviewConcept.js";
@@ -28,7 +29,8 @@ import type { getSql } from "./db.js";
  * public docs publish (scripts/docs-components.mjs turns it into pages). It
  * carries the component styles and the kit's SVG logos (what an app built
  * on the kit draws its wordmark from) — not the kit's voice, notes or
- * references — and a kit without styles is not listed at all.
+ * references — and a kit without styles is not listed at all. Its motion
+ * rides along too: links to pages that play the brand's animations.
  */
 
 export interface ComponentDocsKit {
@@ -45,6 +47,8 @@ export interface ComponentDocsKit {
   fonts: string[];
   /** The kit's logos that are SVGs, by label, in the kit's order. */
   logos: { label: string; url: string }[];
+  /** The kit's animations: pages that play them (config/kitMotion.ts). */
+  motion: KitMotion[];
   name: string;
   /** The kit's shadow color and named shadows (config/kitShadows.ts). */
   shadows: KitShadows | null;
@@ -152,6 +156,7 @@ export const componentDocs = async (
         logos: kit.resolvedDoc.logos
           .filter((logo) => SVG_FILE.test(logo.url))
           .map(({ label, url }) => ({ label, url })),
+        motion: kit.resolvedDoc.motion,
         name: kit.name,
         shadows: kit.resolvedDoc.shadows,
         slug,

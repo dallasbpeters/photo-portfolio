@@ -180,6 +180,28 @@ const passing = (kit, scan) =>
       scan.results[kit.slug]?.[source.className]?.violations.length === 0
   ).length;
 
+/**
+ * The kit's motion: each animation playing in a frame, from the page that
+ * builds it, with its name and note. Nothing when the kit has none.
+ */
+const motionSection = (kit) => {
+  const motion = kit.motion ?? [];
+  if (motion.length === 0) {
+    return "";
+  }
+  const items = motion.map((m) =>
+    [
+      `### ${mdxText(m.label || "Motion")}`,
+      "",
+      "<Frame>",
+      `  <iframe src=${JSON.stringify(m.url)} title=${JSON.stringify(m.label || "Brand motion")} style={{ width: "100%", height: "${Number(m.height) || 520}px", border: 0, display: "block" }} loading="lazy" />`,
+      "</Frame>",
+      ...(m.note ? ["", mdxText(m.note)] : []),
+    ].join("\n")
+  );
+  return `## Motion\n\n${items.join("\n\n")}\n\n`;
+};
+
 const kitPage = (kit, scan) => {
   const sections = kit.components.map(({ kind, name, source }) =>
     [
@@ -216,7 +238,7 @@ Each component below is drawn with the ${mdxText(kit.name)} brand kit's style. C
 
 **Accessibility:** ${passing(kit, scan)} of ${count} components pass an automated scan with axe-core ${scan.version} against WCAG 2.2 AA. Each component is scanned in a browser as drawn here, at rest. Hover and focus states, keyboard use and screen reader output still need a person to check.
 
-${sections.join("\n\n")}
+${motionSection(kit)}${sections.join("\n\n")}
 
 ${kit.components.some(({ source }) => source.previewValue !== undefined) ? 'import { useState } from "react";\n\n' : ""}${widgets.join("\n\n")}
 `;

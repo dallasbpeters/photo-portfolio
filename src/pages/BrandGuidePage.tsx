@@ -23,6 +23,7 @@ import {
   StationeryHub,
 } from "../components/brandGuide/GuideImagery";
 import { LogoHub, TypeHub } from "../components/brandGuide/GuideLogoType";
+import { MotionSection } from "../components/brandGuide/GuideMotion";
 import { ReferenceSection } from "../components/brandGuide/GuideSections";
 import { ShaderSection } from "../components/brandGuide/GuideShaders";
 import {
@@ -52,7 +53,11 @@ import "../components/brandGuide/BrandGuide.css";
 const LIGHT_LOGO = /light/i;
 
 /** The page in three parts, each listing its sections in reading order. */
-const guideParts = (hasShaders: boolean, hasPages: boolean): GuidePart[] => [
+const guideParts = (
+  hasShaders: boolean,
+  hasPages: boolean,
+  hasMotion: boolean
+): GuidePart[] => [
   {
     id: "part-foundations",
     label: "Foundations",
@@ -71,6 +76,7 @@ const guideParts = (hasShaders: boolean, hasPages: boolean): GuidePart[] => [
       { id: "color", label: "Color" },
       { id: "imagery", label: "Imagery" },
       ...(hasShaders ? [{ id: "shaders", label: "Shaders" }] : []),
+      ...(hasMotion ? [{ id: "motion", label: "Motion" }] : []),
       { id: "stationery", label: "Stationery" },
       { id: "in-use", label: "In use" },
     ],
@@ -180,7 +186,11 @@ export function BrandGuidePage() {
     "--guide-head-font": stack(headline?.ref),
   } as React.CSSProperties;
 
-  const parts = guideParts(doc.shaders.length > 0, hasPages);
+  const parts = guideParts(
+    doc.shaders.length > 0,
+    hasPages,
+    doc.motion.length > 0
+  );
   const lightLogo =
     doc.logos.find((l) => LIGHT_LOGO.test(l.label)) ?? doc.logos[0];
 
@@ -260,6 +270,15 @@ export function BrandGuidePage() {
           <section className="guide-sec" id="shaders">
             <GuideSectionHead title="Shaders" />
             <ShaderSection shaders={doc.shaders} />
+          </section>
+        ) : null}
+        {doc.motion.length > 0 ? (
+          <section className="guide-sec" id="motion">
+            <GuideSectionHead
+              intro="The brand's animations, playing. Drag across one, or use its controls, to step through it."
+              title="Motion"
+            />
+            <MotionSection motion={doc.motion} />
           </section>
         ) : null}
         <StationeryHub doc={doc} />
