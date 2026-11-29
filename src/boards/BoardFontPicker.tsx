@@ -22,7 +22,7 @@ import {
 import "./BoardFontPicker.css";
 
 const PAGE_SIZE = 40;
-const SOURCES = ["All", "Google Fonts", "Fontshare"] as const;
+const SOURCES = ["All", "Adobe Fonts", "Google Fonts", "Fontshare"] as const;
 type Source = (typeof SOURCES)[number];
 
 const stackOf = (value: string | null): string | undefined => {
@@ -86,7 +86,13 @@ export function BoardFontPicker({
   const popup = useRef<HTMLDivElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
-  const { fontshare, google, options } = useBoardFontCatalog(open);
+  const { adobe, fontshare, google, options } = useBoardFontCatalog(open);
+  // Adobe Fonts only as a filter when the brand has a project to show.
+  const sources = SOURCES.filter(
+    (name) =>
+      name !== "Adobe Fonts" ||
+      options.some((option) => option.source === "Adobe Fonts")
+  );
   const currentLabel =
     options.find((option) => option.value === value)?.label ??
     boardFontLabel(value);
@@ -182,7 +188,7 @@ export function BoardFontPicker({
                 setQuery(event.target.value);
                 resetList();
               }}
-              placeholder="Search all Google Fonts and Fontshare…"
+              placeholder="Search Adobe, Google Fonts and Fontshare…"
               ref={search}
               type="search"
               value={query}
@@ -191,7 +197,7 @@ export function BoardFontPicker({
               aria-label="Font source"
               className="board-font-picker__sources"
             >
-              {SOURCES.map((name) => (
+              {sources.map((name) => (
                 <button
                   aria-pressed={source === name}
                   key={name}
@@ -208,6 +214,7 @@ export function BoardFontPicker({
             <p aria-live="polite" className="board-font-picker__status">
               {matches.length.toLocaleString()} fonts
             </p>
+            <CatalogStatus catalog={adobe} name="Adobe Fonts" />
             <CatalogStatus catalog={google} name="Google Fonts" />
             <CatalogStatus catalog={fontshare} name="Fontshare" />
             <ul

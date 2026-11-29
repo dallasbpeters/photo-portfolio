@@ -4,6 +4,7 @@ import type { BrandKitDoc, TypefaceEntry } from "../../../config/brandKit.js";
 import { fontRefId, parseFontRef } from "../../../config/fontRef.js";
 import { FONT_CHOICES, type FontId } from "../../../config/theme.js";
 import { typefaceIds } from "../../../config/typefaceBinding.js";
+import { useAdobeFonts } from "../../hooks/useAdobeFonts";
 import { brandKitsApi } from "../../services/brandKitService";
 import { loadFont } from "../../theme/fonts";
 import {
@@ -85,11 +86,11 @@ export function ConceptFontField({
     brandKitsApi.fontshareFonts,
     { revalidateOnFocus: false }
   );
-  const adobeKitId = brandDoc?.adobeKitId;
-  const { data: adobeFonts } = useSWR(
-    adobeKitId ? `adobe-fonts:${adobeKitId}` : null,
-    () => brandKitsApi.adobeFamilies(adobeKitId as string),
-    { revalidateOnFocus: false }
+  // Every Adobe Fonts project the kits connect, this brand's first
+  // (hooks/useAdobeFonts.ts).
+  const { data: adobeFonts } = useAdobeFonts(
+    true,
+    brandDoc?.adobeKitId ?? null
   );
   const matches = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -170,14 +171,7 @@ export function ConceptFontField({
       .map((face, i) => ({ ...face, id: ids[i] }))
       .filter((face) => face.ref);
     for (const font of adobeFonts ?? []) {
-      if (!adobeKitId) {
-        continue;
-      }
-      const ref = fontRefId({
-        family: font.family,
-        kitId: adobeKitId,
-        source: "adobe",
-      });
+      const { ref } = font;
       if (!faces.some((face) => face.ref === ref)) {
         faces.push({
           name: font.label,
@@ -188,7 +182,7 @@ export function ConceptFontField({
       }
     }
     return faces;
-  }, [adobeFonts, adobeKitId, brandDoc?.typefaces]);
+  }, [adobeFonts, brandDoc?.typefaces]);
   let selectedIsListed = true;
   if (family === "brand") {
     selectedIsListed = kitFaces.some((face) =>

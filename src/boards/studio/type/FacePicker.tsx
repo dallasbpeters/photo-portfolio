@@ -8,6 +8,7 @@ import {
   type FontshareFont,
   fontRefId,
 } from "../../../../config/fontRef.js";
+import { useAdobeFonts } from "../../../hooks/useAdobeFonts";
 import { brandKitsApi } from "../../../services/brandKitService";
 import {
   loadFontPreview,
@@ -120,6 +121,19 @@ export function FacePicker({
     revalidateOnFocus: false,
   });
 
+  // Every Adobe Fonts project the brand kits connect (hooks/useAdobeFonts.ts).
+  const adobe = useAdobeFonts(open);
+  const adobeMatches = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return (adobe.data ?? [])
+      .filter(
+        (font) =>
+          !q ||
+          font.family.toLowerCase().includes(q) ||
+          font.label.toLowerCase().includes(q)
+      )
+      .slice(0, SHOWN);
+  }, [adobe.data, query]);
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
     return (data ?? [])
@@ -147,7 +161,10 @@ export function FacePicker({
     for (const face of kitFaces) {
       loadFontRef(face.ref);
     }
-  }, [fontshareMatches, kitFaces, matches, open]);
+    for (const font of adobeMatches) {
+      loadFontRef(font.ref);
+    }
+  }, [adobeMatches, fontshareMatches, kitFaces, matches, open]);
 
   const current = value ? familyOf(value) : null;
   const choose = (face: TypefaceEntry) => {
@@ -177,13 +194,13 @@ export function FacePicker({
       {open ? (
         <div className="face-picker__panel">
           <input
-            aria-label={`Search Google Fonts and Fontshare for the ${label.toLowerCase()}`}
+            aria-label={`Search fonts for the ${label.toLowerCase()}`}
             className="studio__input face-picker__search"
             onChange={(e) => setQuery(e.target.value)}
             placeholder={
               data
-                ? `Search ${data.length.toLocaleString()} Google Fonts and Fontshare…`
-                : "Search Google Fonts and Fontshare…"
+                ? `Search Adobe, ${data.length.toLocaleString()} Google Fonts and Fontshare…`
+                : "Search Adobe, Google Fonts and Fontshare…"
             }
             type="search"
             value={query}
@@ -207,6 +224,21 @@ export function FacePicker({
                     </button>
                   </li>
                 ))}
+            {adobe.isLoading || adobeMatches.length > 0 ? (
+              <CatalogResults
+                current={current}
+                error={adobe.error}
+                faces={adobeMatches.map((font) => ({
+                  name: font.label || font.family,
+                  ref: font.ref,
+                  role,
+                  weights: font.weights,
+                }))}
+                isLoading={adobe.isLoading}
+                label="Adobe Fonts"
+                onChoose={choose}
+              />
+            ) : null}
             <CatalogResults
               current={current}
               error={error}
