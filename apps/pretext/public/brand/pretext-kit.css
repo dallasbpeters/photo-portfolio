@@ -1,4 +1,4 @@
-/* Brand kit revision: cc85d1f26b00bb962625f984a5e22766597e90e75670b036c0d634a5e387de1a */
+/* Brand kit revision: a2865146d931056827365c40bf8089b5fabc600ce6e07c6b9bb9508e86d015b5 */
 /* Generated from the Pretex[t] brand kit. */
 @import url("https://fonts.googleapis.com/css?family=Geist:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 @import url("https://fonts.googleapis.com/css?family=Space+Mono:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
@@ -372,8 +372,8 @@
   --badge-focus-ring-width: 0.125rem;
 }
 :root .badge--warning {
-  --badge-background: var(--color-warning);
-  --badge-color: var(--color-ink);
+  --badge-background: oklch(55.4419% 0.154194 43.992);
+  --badge-color: var(--color-background);
   --badge-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --badge-font-size: var(--font-small);
   --badge-font-weight: 600;
@@ -386,7 +386,7 @@
   --badge-border-right-width: 0;
   --badge-border-bottom-width: 0;
   --badge-shadow: none;
-  --badge-icon-color: var(--color-ink);
+  --badge-icon-color: var(--color-background);
   --badge-icon-size: var(--font-medium);
   --badge-focus-ring-color: currentColor;
   --badge-focus-ring-width: 0.125rem;
@@ -432,8 +432,8 @@
   --badge-focus-ring-width: 0.125rem;
 }
 :root .badge--info {
-  --badge-background: var(--color-info);
-  --badge-color: var(--color-field);
+  --badge-background: oklch(71.5656% 0.153746 244.834);
+  --badge-color: var(--color-ink);
   --badge-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --badge-font-size: var(--font-small);
   --badge-font-weight: 600;
@@ -446,7 +446,7 @@
   --badge-border-right-width: 0;
   --badge-border-bottom-width: 0;
   --badge-shadow: none;
-  --badge-icon-color: var(--color-field);
+  --badge-icon-color: var(--color-ink);
   --badge-icon-size: var(--font-medium);
   --badge-focus-ring-color: currentColor;
   --badge-focus-ring-width: 0.125rem;
@@ -553,7 +553,7 @@
 }
 :root .tag--needs-full-text {
   --tag-background: oklch(22.9092% 0.156385 265.58 / 0.12157);
-  --tag-color: var(--color-primary);
+  --tag-color: oklch(41.7661% 0.22347 265.479);
   --tag-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --tag-font-size: var(--font-small);
   --tag-font-weight: 600;
@@ -633,7 +633,7 @@
 }
 :root .tag--shortlisted {
   --tag-background: oklch(22.9092% 0.156385 265.58 / 0.07843);
-  --tag-color: var(--color-primary);
+  --tag-color: oklch(40.6666% 0.21731 265.479);
   --tag-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --tag-font-size: var(--font-small);
   --tag-font-weight: 600;
