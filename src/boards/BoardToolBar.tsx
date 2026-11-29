@@ -30,6 +30,9 @@ import { imageOf, toolContextOf } from "./tools/itemContext";
 import { asksForWords, blockedReason, toolsForKind } from "./tools/registry";
 import type { Tool } from "./tools/types";
 import "./BoardToolBar.css";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Link04Icon, ToolsIcon } from "@hugeicons-pro/core-stroke-sharp";
+import { BrowserIcon } from "@hugeicons-pro/core-stroke-standard";
 import { uprightChrome } from "./geometry/uprightChrome";
 import { ImageLinkButton } from "./ImageLinkButton";
 
@@ -232,7 +235,7 @@ function MockupButton({ item }: { item: BoardItem }) {
   return (
     <BarTip tip="Mock up as a real printed card, on a desk in soft studio light">
       <Button onClick={() => requestMockup(item.id)} size="xs" variant="ghost">
-        Mockup
+        <HugeiconsIcon icon={BrowserIcon} />
       </Button>
     </BarTip>
   );
@@ -250,7 +253,7 @@ function FrameLinkButton({ href }: { href: string | null }) {
         size="xs"
         variant="ghost"
       >
-        Copy link
+        <HugeiconsIcon icon={Link04Icon} />
       </Button>
     </BarTip>
   );
@@ -443,14 +446,18 @@ export function BoardToolBar({
             quick.map((tool) => (
               <BarTip key={tool.id} tip={tool.description}>
                 <Button
-                  // The tool's own label, not an icon: the registry is deliberately
-                  // React-free and carries no icon, and inventing a mapping here
-                  // would be a second list to keep in step.
+                  // The icon comes from the registry as plain data, so the
+                  // registry stays React-free. A tool without one shows its label.
+                  aria-label={tool.label}
                   onClick={() => choose(tool)}
                   size="xs"
                   variant="ghost"
                 >
-                  {tool.label}
+                  {tool.icon ? (
+                    <HugeiconsIcon icon={tool.icon} size={18} />
+                  ) : (
+                    tool.label
+                  )}
                 </Button>
               </BarTip>
             ))
@@ -502,7 +509,7 @@ export function BoardToolBar({
                 size="xs"
                 variant="ghost"
               >
-                Tools…
+                <HugeiconsIcon icon={ToolsIcon} />
               </Button>
             </BarTip>
           ) : null}

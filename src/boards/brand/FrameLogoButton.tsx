@@ -1,3 +1,5 @@
+import { HugeiconsIcon } from "@hugeicons/react";
+import { TradeMarkIcon } from "@hugeicons-pro/core-solid-standard";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useSWRConfig } from "swr";
@@ -95,7 +97,8 @@ export function FrameLogoButton({ item }: { item: BoardItem }) {
       }
       variant="ghost"
     >
-      {busy ? "Adding…" : "Brand logo"}
+      <HugeiconsIcon icon={TradeMarkIcon} />
+      {busy ? "Adding…" : ""}
     </Button>
   );
 }

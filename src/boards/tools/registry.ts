@@ -12,8 +12,22 @@
  * a search returns two things.
  */
 
+import {
+  AiImageEditIcon,
+  AiImageIcon,
+  AiScanTextIcon,
+  BackgroundIcon,
+  CropIcon,
+  FlipHorizontalIcon,
+  ImageUpscaleIcon,
+  PaintBoardIcon,
+  PaintBrush01Icon,
+  PenTool01Icon,
+  RotateLeft01Icon,
+  RotateRight01Icon,
+} from "@hugeicons-pro/core-stroke-sharp";
 import type { BoardItemKind } from "../../types.js";
-import type { SettingDef, Tool, ToolGroup } from "./types.js";
+import type { SettingDef, Tool, ToolGroup, ToolIcon } from "./types.js";
 
 /**
  * Item kinds a tool can be pointed at. Written out so a `photo`-only tool is
@@ -69,11 +83,17 @@ const PROMPT_SETTING: SettingDef = {
  * "left" before doing the obvious thing is worse than two buttons. They share
  * an implementation; only the `degrees` default differs.
  */
-const rotateTool = (id: string, label: string, degrees: number): Tool => ({
+const rotateTool = (
+  id: string,
+  label: string,
+  degrees: number,
+  icon: ToolIcon
+): Tool => ({
   appliesTo: IMAGE_KINDS,
   description: `Turn the image a quarter turn ${degrees > 0 ? "clockwise" : "anticlockwise"}.`,
   executor: "transform",
   group: "transform",
+  icon,
   id,
   keywords: ["rotate", "turn", "orientation", "sideways"],
   label,
@@ -102,13 +122,14 @@ const rotateTool = (id: string, label: string, degrees: number): Tool => ({
  * executors' `unsupported` branches.
  */
 export const TOOLS: readonly Tool[] = [
-  rotateTool("rotate-right", "Rotate right", 90),
-  rotateTool("rotate-left", "Rotate left", -90),
+  rotateTool("rotate-right", "Rotate right", 90, RotateRight01Icon),
+  rotateTool("rotate-left", "Rotate left", -90, RotateLeft01Icon),
   {
     appliesTo: IMAGE_KINDS,
     description: "Mirror the image left to right.",
     executor: "transform",
     group: "transform",
+    icon: FlipHorizontalIcon,
     id: "flip-horizontal",
     keywords: ["mirror", "reverse", "flop"],
     label: "Flip",
@@ -122,6 +143,7 @@ export const TOOLS: readonly Tool[] = [
     description: "Trim the image to a rectangle.",
     executor: "transform",
     group: "transform",
+    icon: CropIcon,
     id: "crop",
     keywords: ["trim", "square", "aspect", "frame", "cut"],
     label: "Crop",
@@ -136,6 +158,7 @@ export const TOOLS: readonly Tool[] = [
       "Describe a change in words and make a new version of this image.",
     executor: "ai",
     group: "ai",
+    icon: AiImageEditIcon,
     id: "edit-image",
     keywords: ["edit", "change", "vary", "variation", "redo", "generate"],
     label: "Edit",
@@ -149,6 +172,7 @@ export const TOOLS: readonly Tool[] = [
     description: "Invent a new image from a description.",
     executor: "ai",
     group: "ai",
+    icon: AiImageIcon,
     id: "generate-image",
     keywords: ["make", "create", "imagine", "new", "generate"],
     label: "Generate",
@@ -175,6 +199,7 @@ export const TOOLS: readonly Tool[] = [
     description: "Paint over part of the image and describe what goes there.",
     executor: "ai",
     group: "ai",
+    icon: PaintBrush01Icon,
     id: "replace-area",
     keywords: ["inpaint", "mask", "remove", "erase", "swap", "fill"],
     label: "Replace",
@@ -190,6 +215,7 @@ export const TOOLS: readonly Tool[] = [
     description: "Re-render this image in a chosen style or model.",
     executor: "ai",
     group: "ai",
+    icon: PaintBoardIcon,
     id: "restyle",
     keywords: ["style", "lora", "look", "model", "filter"],
     label: "Restyle",
@@ -219,6 +245,7 @@ export const TOOLS: readonly Tool[] = [
     description: "Cut the subject out, leaving a transparent background.",
     executor: "ai",
     group: "ai",
+    icon: BackgroundIcon,
     id: "remove-background",
     keywords: ["cutout", "cut out", "transparent", "isolate", "rembg", "matte"],
     label: "Remove background",
@@ -239,6 +266,7 @@ export const TOOLS: readonly Tool[] = [
     description: "Trace this image into vector art.",
     executor: "ai",
     group: "ai",
+    icon: PenTool01Icon,
     id: "vectorize",
     keywords: ["svg", "vector", "trace", "outline", "recraft"],
     label: "Vectorize",
@@ -265,6 +293,7 @@ export const TOOLS: readonly Tool[] = [
       "Make the image bigger and sharper, for print or a large frame.",
     executor: "ai",
     group: "ai",
+    icon: ImageUpscaleIcon,
     id: "upscale",
     keywords: [
       "upscale",
@@ -294,6 +323,7 @@ export const TOOLS: readonly Tool[] = [
     description: "Read the image back as words, for a prompt or for alt text.",
     executor: "ai",
     group: "ai",
+    icon: AiScanTextIcon,
     id: "describe",
     keywords: ["caption", "alt", "read", "analyse", "analyze", "words"],
     label: "Describe",

@@ -59,6 +59,15 @@ export type ToolExecutorId = "transform" | "ai";
 export const TOOL_EXECUTOR_IDS: readonly ToolExecutorId[] = ["transform", "ai"];
 
 /**
+ * Pure data representation of a Hugeicons SVG icon.
+ * Matches `@hugeicons/core-free-icons` exports without importing React.
+ */
+export type ToolIcon = readonly (readonly [
+  string,
+  Record<string, string | number>,
+])[];
+
+/**
  * Whether a tool actually does anything yet.
  *
  * Registered-but-unimplemented tools are listed on purpose: the panel shows
@@ -94,6 +103,8 @@ export interface Tool {
    * the server — collapsing the two fields would force one of those to lie.
    */
   group: ToolGroup;
+
+  icon?: ToolIcon;
   /**
    * Stable and permanent. It is written into history entries, typed as a slash
    * command in chat, and stored in a board's undo stack, so renaming one
@@ -109,6 +120,7 @@ export interface Tool {
   keywords: readonly string[];
   /** Shown on the bar and in the menu. Short enough to sit under an icon. */
   label: string;
+
   /**
    * The tool cannot run without a painted mask on the item.
    *
