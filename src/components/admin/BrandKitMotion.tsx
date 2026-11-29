@@ -106,7 +106,7 @@ export function BrandKitMotion({
           />
         </div>
       ))}
-      <div className="row row--snug">
+      <div className="stack stack--snug">
         <input
           aria-label="New motion link"
           className="admin-control"
@@ -114,16 +114,23 @@ export function BrandKitMotion({
           placeholder="https://… a page that plays it"
           value={url}
         />
-        <input
-          aria-label="New motion name"
-          className="admin-control brand-kit__reference-title"
-          onChange={(e) => setLabel(e.target.value)}
-          placeholder="Name"
-          value={label}
-        />
-        <Button disabled={!canAdd} onClick={add} type="button" variant="ghost">
-          <Plus size={14} /> Add
-        </Button>
+        <div className="row row--snug">
+          <input
+            aria-label="New motion name"
+            className="admin-control brand-kit__reference-title"
+            onChange={(e) => setLabel(e.target.value)}
+            placeholder="Name"
+            value={label}
+          />
+          <Button
+            disabled={!canAdd}
+            onClick={add}
+            type="button"
+            variant="ghost"
+          >
+            <Plus size={14} /> Add
+          </Button>
+        </div>
       </div>
     </div>
   );
