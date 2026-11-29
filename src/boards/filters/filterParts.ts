@@ -55,3 +55,19 @@ export const select = (
   to,
   type: "select",
 });
+
+/**
+ * A one-ink halftone. The library's "classic" halftone doesn't follow a
+ * photograph's tones (dark leaves came out as bare paper), so it is the
+ * four-color screen with only its black ink showing: the other three inks
+ * are set to the paper's color by ONE_INK_PAPER.
+ */
+export const ONE_INK = { style: "cmyk" } as const;
+
+/** Where a one-ink halftone's paper color goes: the paper and the three unused inks. */
+export const ONE_INK_PAPER = (index: number): [number, string][] => [
+  [index, "paperColor"],
+  [index, "cyanColor"],
+  [index, "magentaColor"],
+  [index, "yellowColor"],
+];

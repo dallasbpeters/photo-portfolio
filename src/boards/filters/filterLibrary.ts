@@ -1,5 +1,5 @@
 import type { FilterDef } from "./filterModel";
-import { color, range, select } from "./filterParts";
+import { color, ONE_INK, ONE_INK_PAPER, range, select } from "./filterParts";
 import { MORE_FILTERS } from "./filtersMore";
 import { MORE_FILTERS_2 } from "./filtersMore2";
 
@@ -88,7 +88,7 @@ const CORE_FILTERS: FilterDef[] = [
     blurb: "One black ink in dots on newsprint",
     controls: [
       color("ink", "Ink", "Color", [[1, "blackColor"]], "#1b1b1b"),
-      color("paper", "Paper", "Color", [[1, "paperColor"]], "#efe9dc"),
+      color("paper", "Paper", "Color", ONE_INK_PAPER(1), "#efe9dc"),
       range(
         "dots",
         "Screen pitch",
@@ -99,12 +99,21 @@ const CORE_FILTERS: FilterDef[] = [
         80,
         1
       ),
-      range("angle", "Screen angle", "Shape", [[1, "angle"]], 0, 90, 45, 1),
+      range(
+        "angle",
+        "Screen angle",
+        "Shape",
+        [[1, "blackAngle"]],
+        0,
+        90,
+        45,
+        1
+      ),
       range("grain", "Paper grain", PAPER, [[0, "roughness"]], 0, 1, 0.45),
     ],
     effects: [
       { name: "Paper" },
-      { name: "Halftone", props: { style: "classic" } },
+      { name: "Halftone", props: ONE_INK },
       { name: "Grayscale" },
     ],
     id: "newsprint",

@@ -132,12 +132,12 @@ export const MORE_FILTERS_2: FilterDef[] = [
       { name: "Vignette", props: { color: "#ffffff", intensity: 0.4 } },
       { name: "Glow", props: { intensity: 1.5, threshold: 0.4 } },
       { name: "Tint", props: { amount: 0.15, color: "#ffb6d9" } },
-      { name: "DiffuseBlur", props: { intensity: 6 } },
+      { name: "DiffuseBlur", props: { intensity: 2 } },
     ],
     [
       range("glow", "Glow", "Tone", [[1, "intensity"]], 0, 10, 1.5),
       color("tint", "Tint", "Color", [[2, "color"]], "#ffb6d9"),
-      range("soft", "Softness", "Texture", [[3, "intensity"]], 0, 40, 6),
+      range("soft", "Softness", "Texture", [[3, "intensity"]], 0, 40, 2),
     ]
   ),
   def(
@@ -159,7 +159,7 @@ export const MORE_FILTERS_2: FilterDef[] = [
     "Out of focus, lights blooming into shapes",
     [{ name: "BokehBlur" }],
     [
-      range("radius", "Blur", "Texture", [[0, "radius"]], 0, 100, 40, 1),
+      range("radius", "Blur", "Texture", [[0, "radius"]], 0, 100, 10, 1),
       select(
         "shape",
         "Shape",
@@ -210,19 +210,6 @@ export const MORE_FILTERS_2: FilterDef[] = [
       ),
     ]
   ),
-  def(
-    "sparkle",
-    "Sparkle",
-    L,
-    "Star glints on every highlight",
-    [{ name: "Sparkle", props: { speed: 0 } }],
-    [
-      range("amount", "Sparkle", "Tone", [[0, "intensity"]], 0, 20, 10),
-      range("threshold", "Threshold", "Tone", [[0, "threshold"]], 0, 1, 0.3),
-      range("rays", "Ray length", "Shape", [[0, "rayLength"]], 0, 20, 6),
-    ]
-  ),
-
   // ---- Distort ---------------------------------------------------------------
   def(
     "fluted-glass",
@@ -421,7 +408,7 @@ export const MORE_FILTERS_2: FilterDef[] = [
     "The brightest tones turned negative",
     [{ name: "Solarize" }],
     [
-      range("threshold", "Threshold", "Tone", [[0, "threshold"]], 0, 1, 0.5),
+      range("threshold", "Threshold", "Tone", [[0, "threshold"]], 0, 1, 0.3),
       range("amount", "Strength", "Tone", [[0, "strength"]], 0, 1, 1),
     ]
   ),
@@ -430,12 +417,8 @@ export const MORE_FILTERS_2: FilterDef[] = [
     "Infrared",
     C,
     "Foliage gone pink, skies dark",
-    [
-      { name: "Saturation", props: { intensity: 1.4 } },
-      { name: "HueShift" },
-      { name: "Invert" },
-    ],
-    [range("shift", "Hue", "Color", [[1, "shift"]], -180, 180, 180, 1)]
+    [{ name: "Saturation", props: { intensity: 1.4 } }, { name: "HueShift" }],
+    [range("shift", "Hue", "Color", [[1, "shift"]], -180, 180, 160, 1)]
   ),
   def(
     "poster-grain",

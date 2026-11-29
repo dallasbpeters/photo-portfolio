@@ -1,5 +1,5 @@
 import type { FilterDef } from "./filterModel";
-import { color, range, select } from "./filterParts";
+import { color, ONE_INK, ONE_INK_PAPER, range, select } from "./filterParts";
 
 /**
  * More filters, in the panel's sections: prints and papers, paint, screens,
@@ -77,7 +77,7 @@ export const MORE_FILTERS: FilterDef[] = [
     [
       range("tones", "Tones", "Shape", [[2, "intensity"]], 2, 10, 4, 1),
       range("color", "Saturation", "Color", [[3, "intensity"]], 0, 3, 1.3),
-      range("shadow", "Shadow", "Tone", [[0, "intensity"]], 0, 1, 0.4),
+      range("shadow", "Shadow", "Tone", [[0, "intensity"]], 0, 1, 0.15),
     ]
   ),
   def(
@@ -90,15 +90,15 @@ export const MORE_FILTERS: FilterDef[] = [
       { name: "Paper", props: { roughness: 0.8 } },
       { name: "Duotone" },
       { name: "Posterize" },
-      { name: "BrightnessContrast" },
+      { name: "BrightnessContrast", props: { brightness: 0.2 } },
       { name: "Grayscale" },
     ],
     [
       color("ink", "Ink", "Color", [[2, "colorA"]], "#1a1a1a"),
       color("paper", "Paper", "Color", [[2, "colorB"]], "#ece4d4"),
-      range("tones", "Tones", "Shape", [[3, "intensity"]], 2, 8, 3, 1),
-      range("contrast", "Contrast", "Tone", [[4, "contrast"]], -1, 1, 0.45),
-      range("grain", "Grit", "Texture", [[0, "strength"]], 0, 1, 0.7),
+      range("tones", "Tones", "Shape", [[3, "intensity"]], 2, 8, 4, 1),
+      range("contrast", "Contrast", "Tone", [[4, "contrast"]], -1, 1, 0.1),
+      range("grain", "Grit", "Texture", [[0, "strength"]], 0, 1, 0.4),
     ]
   ),
   def(
@@ -109,8 +109,9 @@ export const MORE_FILTERS: FilterDef[] = [
     [
       { name: "FilmGrain" },
       { name: "Paper", props: { roughness: 0.7 } },
-      { name: "Halftone", props: { style: "classic" } },
-      { name: "BrightnessContrast" },
+      { name: "Halftone", props: ONE_INK },
+      { name: "BrightnessContrast", props: { contrast: 0.2 } },
+      { name: "Grayscale" },
     ],
     [
       range(
@@ -120,13 +121,22 @@ export const MORE_FILTERS: FilterDef[] = [
         [[2, "frequency"]],
         10,
         120,
-        40,
+        55,
         1
       ),
-      range("angle", "Screen angle", "Shape", [[2, "angle"]], 0, 90, 30, 1),
+      range(
+        "angle",
+        "Screen angle",
+        "Shape",
+        [[2, "blackAngle"]],
+        0,
+        90,
+        30,
+        1
+      ),
       color("ink", "Ink", "Color", [[2, "blackColor"]], "#161616"),
-      color("paper", "Paper", "Color", [[2, "paperColor"]], "#e9e2d2"),
-      range("grain", "Grime", "Texture", [[0, "strength"]], 0, 1, 0.6),
+      color("paper", "Paper", "Color", ONE_INK_PAPER(2), "#e9e2d2"),
+      range("grain", "Grime", "Texture", [[0, "strength"]], 0, 1, 0.4),
     ]
   ),
   def(
@@ -220,8 +230,8 @@ export const MORE_FILTERS: FilterDef[] = [
     [
       color("dark", "Dark", "Color", [[0, "colorA"]], "#000000"),
       color("light", "Light", "Color", [[0, "colorB"]], "#ffffff"),
-      range("level", "Level", "Tone", [[2, "brightness"]], -1, 1, 0),
-      range("contrast", "Contrast", "Tone", [[2, "contrast"]], -1, 1, 0.3),
+      range("level", "Level", "Tone", [[2, "brightness"]], -1, 1, 0.2),
+      range("contrast", "Contrast", "Tone", [[2, "contrast"]], -1, 1, 0),
     ]
   ),
   def(
@@ -251,17 +261,16 @@ export const MORE_FILTERS: FilterDef[] = [
     "cel-shading",
     "Cel Shading",
     PAINT,
-    "Flat bands of color with inked edges",
+    "Flat bands of color, sharp-edged, like an animation cel",
     [
-      { name: "ContourLines", props: { colorMode: "custom", levels: 4 } },
-      { name: "Posterize" },
+      { name: "Sharpness", props: { sharpness: 0.6 } },
       { name: "Saturation" },
+      { name: "Posterize" },
     ],
     [
-      range("tones", "Tones", "Shape", [[1, "intensity"]], 2, 8, 4, 1),
-      range("color", "Saturation", "Color", [[2, "intensity"]], 0, 3, 1.4),
-      color("ink", "Ink", "Color", [[0, "lineColor"]], "#111111"),
-      range("width", "Ink width", "Shape", [[0, "lineWidth"]], 0.5, 5, 1.5),
+      range("tones", "Tones", "Shape", [[2, "intensity"]], 2, 8, 4, 1),
+      range("color", "Saturation", "Color", [[1, "intensity"]], 0, 3, 1.1),
+      range("edge", "Edge", "Shape", [[0, "sharpness"]], 0, 5, 0.6),
     ]
   ),
   def(
@@ -292,7 +301,7 @@ export const MORE_FILTERS: FilterDef[] = [
       { name: "Posterize" },
     ],
     [
-      range("spray", "Spray", "Texture", [[1, "intensity"]], 0, 100, 18),
+      range("spray", "Spray", "Texture", [[1, "intensity"]], 0, 100, 2),
       range("tones", "Tones", "Shape", [[2, "intensity"]], 2, 16, 8, 1),
       range("speckle", "Speckle", "Texture", [[0, "strength"]], 0, 1, 0.25),
     ]
@@ -303,21 +312,15 @@ export const MORE_FILTERS: FilterDef[] = [
     PAINT,
     "Sprayed in glowing neon",
     [
-      { name: "Glow" },
-      { name: "DiffuseBlur" },
-      { name: "GradientMap", props: { palette: "neon", speed: 0 } },
+      { name: "Glow", props: { intensity: 1, threshold: 0.4 } },
+      { name: "DiffuseBlur", props: { intensity: 2 } },
+      { name: "Tritone", props: { colorSpace: "oklch" } },
     ],
     [
-      select(
-        "palette",
-        "Colors",
-        "Color",
-        [[2, "palette"]],
-        ["neon", "fire", "ocean", "sunset", "pastel"],
-        "neon"
-      ),
-      range("glow", "Glow", "Tone", [[0, "intensity"]], 0, 10, 2),
-      range("spray", "Spray", "Texture", [[1, "intensity"]], 0, 100, 15),
+      color("dark", "Shadows", "Color", [[2, "colorA"]], "#1b0b3a"),
+      color("mid", "Mids", "Color", [[2, "colorB"]], "#ff2bd6"),
+      color("light", "Highlights", "Color", [[2, "colorC"]], "#2bf3ff"),
+      range("glow", "Glow", "Tone", [[0, "intensity"]], 0, 10, 1),
     ]
   ),
   def(
@@ -327,13 +330,13 @@ export const MORE_FILTERS: FilterDef[] = [
     "Stenciled spray with overspray grain",
     [
       { name: "FilmGrain", props: { strength: 0.5 } },
-      { name: "DiffuseBlur", props: { intensity: 8 } },
+      { name: "DiffuseBlur", props: { intensity: 3 } },
       { name: "Posterize", props: { intensity: 3 } },
       { name: "Saturation" },
     ],
     [
       range("tones", "Tones", "Shape", [[2, "intensity"]], 2, 8, 3, 1),
-      range("over", "Overspray", "Texture", [[1, "intensity"]], 0, 60, 8),
+      range("over", "Overspray", "Texture", [[1, "intensity"]], 0, 60, 3),
       range("color", "Saturation", "Color", [[3, "intensity"]], 0, 3, 1.5),
     ]
   ),
@@ -344,8 +347,8 @@ export const MORE_FILTERS: FilterDef[] = [
     "The picture knitted in wool",
     [{ name: "Wool" }],
     [
-      range("amount", "Wool", "Texture", [[0, "intensity"]], 0, 1, 0.6),
-      range("stitch", "Stitch size", "Shape", [[0, "scale"]], 0.1, 8, 4),
+      range("amount", "Wool", "Texture", [[0, "intensity"]], 0, 1, 1),
+      range("stitch", "Stitch size", "Shape", [[0, "scale"]], 0.1, 8, 2),
       range("fuzz", "Fuzz", "Distortion", [[0, "distortion"]], 0, 1, 0.2),
     ]
   ),
@@ -356,9 +359,9 @@ export const MORE_FILTERS: FilterDef[] = [
     "Cut into stone",
     [{ name: "Stone" }],
     [
-      range("amount", "Stone", "Texture", [[0, "intensity"]], 0, 1, 0.7),
-      range("grain", "Grain size", "Shape", [[0, "scale"]], 0.1, 8, 1.5),
-      range("contrast", "Contrast", "Tone", [[0, "contrast"]], -1, 2, 0.3),
+      range("amount", "Stone", "Texture", [[0, "intensity"]], 0, 1, 1),
+      range("grain", "Grain size", "Shape", [[0, "scale"]], 0.1, 8, 2),
+      range("contrast", "Contrast", "Tone", [[0, "contrast"]], -1, 2, 0.5),
     ]
   ),
   def(
@@ -374,19 +377,6 @@ export const MORE_FILTERS: FilterDef[] = [
       range("light", "Light", "Tone", [[0, "lightIntensity"]], 0, 2, 0.8),
     ]
   ),
-  def(
-    "contour-field",
-    "Contour Field",
-    PAINT,
-    "Lines of equal brightness, in the picture's colors",
-    [{ name: "ContourLines", props: { colorMode: "source" } }],
-    [
-      range("levels", "Lines", "Shape", [[0, "levels"]], 2, 30, 16, 1),
-      range("width", "Line width", "Shape", [[0, "lineWidth"]], 0.5, 5, 1.2),
-      range("soft", "Softness", "Shape", [[0, "softness"]], 0, 1, 0.2),
-    ]
-  ),
-
   // ---- Screen --------------------------------------------------------------
   def(
     "crt-lines",
@@ -436,17 +426,6 @@ export const MORE_FILTERS: FilterDef[] = [
     ]
   ),
   def(
-    "ascii-color",
-    "ASCII Color",
-    S,
-    "Characters in the picture's own colors",
-    [{ name: "Ascii", props: { characters: " .:-=+*#%@" } }],
-    [
-      range("cell", "Cell size", "Shape", [[0, "cellSize"]], 6, 40, 10, 1),
-      range("gamma", "Gamma", "Tone", [[0, "gamma"]], 0.25, 3, 1.2),
-    ]
-  ),
-  def(
     "acid-glyph",
     "Acid Glyph",
     S,
@@ -483,10 +462,10 @@ export const MORE_FILTERS: FilterDef[] = [
     "Dot Matrix",
     S,
     "Round dots on a grid, like an LED board",
-    [{ name: "Pixelate", props: { gap: 0.25, roundness: 1 } }],
+    [{ name: "Pixelate", props: { gap: 0.12, roundness: 1 } }],
     [
       range("dots", "Dot count", "Shape", [[0, "scale"]], 10, 200, 70, 1),
-      range("gap", "Gap", "Shape", [[0, "gap"]], 0, 0.9, 0.25),
+      range("gap", "Gap", "Shape", [[0, "gap"]], 0, 0.9, 0.12),
     ]
   ),
   def(
