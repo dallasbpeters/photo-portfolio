@@ -1,11 +1,11 @@
-/* Brand kit revision: ad94561edd2beb95d85404d6c8c3ee8bfe1ffb7f88fb44ed4e14ff272ad2ab36 */
+/* Brand kit revision: 5f36fb417bbb5896bbc0fa6d1ddad7231631c06788b567d218334bf48ab59385 */
 /* Generated from the Pretex[t] brand kit. */
 @import url("https://fonts.googleapis.com/css?family=Geist:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 @import url("https://fonts.googleapis.com/css?family=Space+Mono:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 @import url("https://fonts.googleapis.com/css?family=Literata:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 :root {
   --font-f1dkruyp: "Geist", ui-sans-serif, system-ui, sans-serif;
-  --color-primary: oklch(31.687% 0.21628 265.592);
+  --color-primary: oklch(50.5025% 0.215445 265.509);
   --color-background: oklch(97.9827% 0.00452 78.298);
   --color-muted: oklch(30.6143% 0.012658 140.468);
   --color-ink: oklch(10.0082% 0.01201 144.613);
@@ -20,7 +20,7 @@
   --color-muted-ink: oklch(51.0686% 0.012472 136.601);
   --color-warning: oklch(65.91% 0.185613 43.93);
   --font-f471fiq: "Literata", ui-sans-serif, system-ui, sans-serif;
-  --kit-primary: oklch(31.687% 0.21628 265.592);
+  --kit-primary: oklch(50.5025% 0.215445 265.509);
   --kit-background: oklch(97.9827% 0.00452 78.298);
   --kit-muted: oklch(30.6143% 0.012658 140.468);
   --kit-ink: oklch(10.0082% 0.01201 144.613);
