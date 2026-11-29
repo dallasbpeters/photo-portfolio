@@ -227,16 +227,10 @@ it("inserts a canvas component beside the page's other elements", async () => {
   await act(() => root.unmount());
   host.remove();
   await mount(saved);
-  // Reopened, the page lays out again once its fonts and boxes settle.
+  const art = () => host.querySelector<HTMLElement>(".review-canvas-component");
   await vi.waitFor(
-    () => {
-      const artwork = host.querySelector<HTMLElement>(
-        ".review-canvas-component"
-      );
-      expect(artwork?.offsetWidth).toBe(183);
-      expect(artwork?.offsetHeight).toBe(63);
-    },
-    { timeout: 5000 }
+    () => expect([art()?.offsetWidth, art()?.offsetHeight]).toEqual([183, 63]),
+    { timeout: 5000 } // reopened, it lays out again once its boxes settle
   );
   expect(
     host.querySelector(
