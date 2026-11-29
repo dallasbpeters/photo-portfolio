@@ -1,4 +1,4 @@
-import { FileText, PenLine, Printer } from "lucide-react";
+import { FileText, Megaphone, PenLine, Printer } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Toaster, toast } from "sonner";
@@ -223,6 +223,14 @@ export function BrandGuidePage() {
             {hasPages ? null : (
               <MakePages again={false} className="guide-btn" kit={kit} />
             )}
+            {/* Up here as well as by the posts: down the page, it was missed. */}
+            <Link
+              className="guide-btn"
+              title="Every social post, to change its words, platform and picture"
+              to={`/admin/brand-kits/${kit.id}/social`}
+            >
+              <Megaphone aria-hidden size={14} /> Social posts
+            </Link>
             <button
               className="guide-btn"
               onClick={() => window.print()}
