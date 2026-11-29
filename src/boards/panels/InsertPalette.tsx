@@ -38,6 +38,8 @@ import "./InsertPalette.css";
  */
 
 export type InsertAction =
+  /** A brand kit's whiteboard node (config/componentNodes.ts). */
+  | { kind: "component"; componentId: string }
   | { kind: "frame" }
   | { kind: "images" }
   // NodeTypeId rather than a written-out union: the registry is the list, and
@@ -226,6 +228,8 @@ const BASE_ENTRIES: Entry[] = [
 ];
 
 interface InsertPaletteProps {
+  /** The active brand's whiteboard nodes: Note, Image, Drawing. */
+  nodes?: { id: string; name: string; role: string; roleLabel: string }[];
   onChoose: (action: InsertAction) => void;
   onDismiss: () => void;
   /** The owner's saved recipes. Empty until any have been kept. */
@@ -235,7 +239,14 @@ interface InsertPaletteProps {
 /** How many shaders to offer before a search narrows them. */
 const SHADER_PREVIEW = 8;
 
+const NODE_ICON: Record<string, typeof SparklesIcon> = {
+  drawing: PenTool01Icon,
+  image: Image01Icon,
+  note: NotebookIcon,
+};
+
 export function InsertPalette({
+  nodes = [],
   onChoose,
   onDismiss,
   recipes = [],
@@ -260,6 +271,15 @@ export function InsertPalette({
       section: "Recipes",
     }));
 
+    // First: the brand's own nodes are what a whiteboard is mostly made of.
+    const kitNodes: Entry[] = nodes.map((node) => ({
+      action: { componentId: node.id, kind: "component" as const },
+      hint: `node whiteboard ${node.roleLabel} ${node.role}`,
+      icon: NODE_ICON[node.role] ?? NotebookIcon,
+      label: node.name,
+      section: "Whiteboard nodes",
+    }));
+
     const studio: Entry[] = STUDIO_TOOLS.map((tool) => ({
       action: { kind: "studio" as const, toolId: tool.id },
       hint: `studio generate ${tool.blurb}`,
@@ -281,16 +301,23 @@ export function InsertPalette({
       // Unsearched, the full library would bury everything else, so only a
       // taste of it shows until someone types.
       return [
+        ...kitNodes,
         ...BASE_ENTRIES,
         ...studio,
         ...saved,
         ...shaders.slice(0, SHADER_PREVIEW),
       ];
     }
-    return [...BASE_ENTRIES, ...studio, ...saved, ...shaders].filter((entry) =>
+    return [
+      ...kitNodes,
+      ...BASE_ENTRIES,
+      ...studio,
+      ...saved,
+      ...shaders,
+    ].filter((entry) =>
       `${entry.label} ${entry.hint}`.toLowerCase().includes(term)
     );
-  }, [query, recipes]);
+  }, [nodes, query, recipes]);
 
   // A filtered list is a different list; keeping the old index would leave the
   // highlight on whatever happened to be in that position.

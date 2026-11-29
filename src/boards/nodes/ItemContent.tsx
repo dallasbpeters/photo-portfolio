@@ -4,6 +4,7 @@ import { pageDesignOf } from "../../../config/pageDesign.js";
 import { textStyleCss } from "../../../config/textStyle.js";
 import type { BoardItem } from "../../types";
 import { InstanceView } from "../components/InstanceView";
+import { NodeSlots } from "../components/slots/NodeSlots";
 import { DrawingView } from "../drawing/DrawingView";
 import { isDrawingConfig } from "../drawing/drawing";
 import { MaskOverlay } from "../drawing/MaskOverlay";
@@ -152,6 +153,55 @@ interface ItemContentProps {
 }
 
 /**
+ * The node types that draw themselves from their own config and wiring, with
+ * no run state. Returns null for every other item.
+ */
+function standaloneNodeContent({
+  item,
+  onConfigChange,
+  onSendVersions,
+  previewImages,
+  readOnly,
+}: Pick<
+  ItemContentProps,
+  "item" | "onConfigChange" | "onSendVersions" | "previewImages" | "readOnly"
+>) {
+  const setConfig = onConfigChange ?? (() => undefined);
+  // A Batch node is a window onto whatever is wired into it: no run state, no
+  // versions, nothing of its own. Answered here rather than inside OpNodeView,
+  // which is about running things and has none of this to say.
+  if (item.nodeType === "batch") {
+    return (
+      <BatchList
+        images={previewImages ?? []}
+        item={item}
+        onConfigChange={onConfigChange}
+        readOnly={readOnly}
+      />
+    );
+  }
+  if (item.nodeType === "element") {
+    return <ElementBody item={item} />;
+  }
+  if (item.nodeType === "browser") {
+    return (
+      <BrowserNode
+        item={item}
+        onConfigChange={setConfig}
+        onPlaceImage={onSendVersions}
+        readOnly={readOnly}
+      />
+    );
+  }
+  if (item.nodeType === "clip") {
+    return (
+      <ClipNode item={item} onConfigChange={setConfig} readOnly={readOnly} />
+    );
+  }
+  return null;
+}
+
+/**
  * What fills the item: a frame outline, an operation node, or the moodboard
  * body every other kind uses.
  *
@@ -179,46 +229,26 @@ export function ItemContent({
   runs,
   wiredItems,
 }: ItemContentProps) {
-  // A Batch node is a window onto whatever is wired into it: no run state, no
-  // versions, nothing of its own. Answered here rather than inside OpNodeView,
-  // which is about running things and has none of this to say.
-  if (item.nodeType === "batch") {
-    return (
-      <BatchList
-        images={previewImages ?? []}
-        item={item}
-        onConfigChange={onConfigChange}
-        readOnly={readOnly}
-      />
-    );
-  }
-  if (item.nodeType === "element") {
-    return <ElementBody item={item} />;
-  }
-  if (item.nodeType === "browser") {
-    return (
-      <BrowserNode
-        item={item}
-        onConfigChange={onConfigChange ?? (() => undefined)}
-        onPlaceImage={onSendVersions}
-        readOnly={readOnly}
-      />
-    );
-  }
-  if (item.nodeType === "clip") {
-    return (
-      <ClipNode
-        item={item}
-        onConfigChange={onConfigChange ?? (() => undefined)}
-        readOnly={readOnly}
-      />
-    );
+  const standalone = standaloneNodeContent({
+    item,
+    onConfigChange,
+    onSendVersions,
+    previewImages,
+    readOnly,
+  });
+  if (standalone) {
+    return standalone;
   }
   if (item.kind === "frame") {
     return <FrameContents {...{ chromeScale, item, onEditBody, readOnly }} />;
   }
   if (item.kind === "component") {
-    return <InstanceView item={item} />;
+    return (
+      <ComponentItem
+        item={item}
+        onConfigChange={readOnly ? undefined : onConfigChange}
+      />
+    );
   }
   if (item.kind === "drawing") {
     return isDrawingConfig(item.config) ? (
@@ -278,6 +308,28 @@ export function ItemContent({
       item={item}
       onEditBody={onEditBody}
     />
+  );
+}
+
+/**
+ * A placed component. A kit node also takes typing, a dropped picture or the
+ * pen on its slots (NodeSlots.tsx); an ordinary component is only drawn.
+ */
+function ComponentItem({
+  item,
+  onConfigChange,
+}: {
+  item: ItemContentProps["item"];
+  /** Absent on a board that cannot be changed. */
+  onConfigChange?: (config: Record<string, unknown>) => void;
+}) {
+  return (
+    <>
+      <InstanceView item={item} />
+      {onConfigChange ? (
+        <NodeSlots item={item} onConfigChange={onConfigChange} />
+      ) : null}
+    </>
   );
 }
 

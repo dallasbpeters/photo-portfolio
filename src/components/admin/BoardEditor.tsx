@@ -40,6 +40,7 @@ import type {
 } from "../../types";
 import { BoardEditorDialogs } from "./BoardEditorDialogs";
 import { BoardInsertPanel, type InsertTab } from "./BoardInsertPanel";
+import { useKitNodes } from "./boardEditor/useKitNodes";
 import { CustomCursor } from "./CustomCursor";
 import "./BoardEditor.css";
 
@@ -160,6 +161,7 @@ export function BoardEditor({
   });
 
   const { proofMark } = useProofMark(items, change, dropPoint);
+  const { addKitNode, kitNodes } = useKitNodes({ change, dropPoint, items });
   const { applyRun, createFromPort, flushBeforeRun } = useBoardRun({
     items,
     pending,
@@ -469,13 +471,16 @@ export function BoardEditor({
 
           {isInserting ? (
             <InsertPalette
+              nodes={kitNodes}
               onChoose={(action) => {
                 setIsInserting(false);
                 if (action.kind === "recipe") {
                   void placeRecipe(action.recipeId);
                   return;
                 }
-                if (action.kind === "writable") {
+                if (action.kind === "component") {
+                  addKitNode(action.componentId);
+                } else if (action.kind === "writable") {
                   addWritable(action.writable);
                 } else if (action.kind === "frame") {
                   addFrame();
