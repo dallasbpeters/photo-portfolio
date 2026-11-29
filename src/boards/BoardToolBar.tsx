@@ -33,7 +33,11 @@ import type { Tool } from "./tools/types";
 import "./BoardToolBar.css";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Link04Icon, ToolsIcon } from "@hugeicons-pro/core-stroke-sharp";
-import { BrowserIcon } from "@hugeicons-pro/core-stroke-standard";
+import {
+  BrowserIcon,
+  FourFinger03Icon,
+  PaintBoardIcon,
+} from "@hugeicons-pro/core-stroke-standard";
 import { uprightChrome } from "./geometry/uprightChrome";
 import { ImageLinkButton } from "./ImageLinkButton";
 
@@ -171,7 +175,7 @@ function SvgColorsTool({
           size="xs"
           variant="ghost"
         >
-          Colors
+          <HugeiconsIcon icon={PaintBoardIcon} />
         </Button>
       </BarTip>
       {open ? (
@@ -187,8 +191,7 @@ function SvgColorsTool({
             onClose={() => setOpen(false)}
             onTint={
               onPatch
-                ? (tint) =>
-                    onPatch({ config: { ...(item.config ?? {}), tint } })
+                ? (tint) => onPatch({ config: { ...item.config, tint } })
                 : undefined
             }
             tint={tintOf(item)}
@@ -499,7 +502,7 @@ export function BoardToolBar({
                 size="xs"
                 variant="ghost"
               >
-                Edit by hand
+                <HugeiconsIcon icon={FourFinger03Icon} />
               </Button>
             </BarTip>
           ) : null}
