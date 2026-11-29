@@ -264,14 +264,21 @@ export const holdLayers = <T extends MemberBox>(
 ): T[] => {
   const frame = before.find((item) => item.id === frameId);
   const was = new Map(before.map((item) => [item.id, item]));
-  // Held by the frame before the change; anything new was added to it.
-  const wasHeld = (id: string) => {
-    const old = was.get(id);
-    return old ? Boolean(frame && directlyHeld(old, frame, before)) : true;
+  // Held by the frame before the change. Something new joins it only when it
+  // is placed on it: "Make every size" adds frames beside it, each with its
+  // own copies inside, and claiming those emptied every new size.
+  const wasHeld = (item: T) => {
+    if (!frame) {
+      return false;
+    }
+    const old = was.get(item.id);
+    return old
+      ? directlyHeld(old, frame, before)
+      : directlyHeld(item, frame, next);
   };
   // Only what stores nothing yet: an ejected layer ("") stays out.
   const keep = (item: T) =>
-    item.id !== frameId && storedFrame(item) === undefined && wasHeld(item.id);
+    item.id !== frameId && storedFrame(item) === undefined && wasHeld(item);
   if (!next.some(keep)) {
     return next;
   }

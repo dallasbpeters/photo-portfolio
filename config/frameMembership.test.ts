@@ -108,6 +108,22 @@ describe("eject and holdLayers", () => {
     const moved = [frame, box("a", "text", 900, 10, 50, 50)];
     expect(holdLayers(before, moved, "f")[1]?.config).toEqual({ frame: "f" });
   });
+
+  it("takes a new layer placed on the frame, not new frames beside it", () => {
+    const before = [frame, box("a", "text", 10, 10, 50, 50)];
+    const next = [
+      ...before,
+      box("new", "text", 20, 20, 50, 50),
+      box("f2", "frame", 2000, 0, 400, 400),
+      box("a2", "text", 2010, 10, 50, 50),
+    ];
+    const out = holdLayers(before, next, "f");
+    expect(out[2]?.config).toEqual({ frame: "f" });
+    // "Make every size": the copies stay with their own frames.
+    expect(out[3]?.config).toBeNull();
+    expect(out[4]?.config).toBeNull();
+    expect(holders(out).get("a2")).toBe("f2");
+  });
 });
 
 describe("copies", () => {
