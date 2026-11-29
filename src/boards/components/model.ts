@@ -1,3 +1,4 @@
+import type { NodeRole, SlotBehaviour } from "../../../config/componentNodes";
 import { layoutStacks } from "../../../config/stackLayout";
 import type { TextStyle } from "../../../config/textStyle";
 import type { BoardItem } from "../../types";
@@ -61,6 +62,10 @@ export interface ComponentProp {
   name: string;
   /** Whether copies of this component may change this value. */
   overridable?: boolean;
+  /** Also an output port, when the property is a slot (componentNodes.ts). */
+  port?: boolean;
+  /** What it does on the board, making the component a node. */
+  slot?: SlotBehaviour;
   type: "color" | "image" | "text";
 }
 
@@ -100,6 +105,8 @@ export interface BrandComponent {
     /** 1 when it is a frame saved to the Studio as a template (templates.ts). */
     template?: number;
     frameWidth?: number;
+    /** The whiteboard node it is, if any (config/componentNodes.ts). */
+    node?: NodeRole;
     x?: number;
     y?: number;
   };

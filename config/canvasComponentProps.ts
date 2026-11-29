@@ -2,6 +2,7 @@ import type {
   ComponentProp,
   PropField,
 } from "../src/boards/components/model.js";
+import { isSlotBehaviour, slotFits } from "./componentNodes.js";
 
 const LAYER_ID = /^[a-zA-Z0-9_-]{1,64}$/;
 const bagOf = (v: unknown): Record<string, unknown> | null =>
@@ -40,6 +41,12 @@ const moreOf = (
   return more.length > 0 ? { more } : {};
 };
 
+/** A slot, kept only when its behaviour suits the property's type. */
+const slotOf = (o: Record<string, unknown>) =>
+  isSlotBehaviour(o.slot) && slotFits(o.slot, o.type as string)
+    ? { slot: o.slot, ...(o.port === true ? { port: true } : {}) }
+    : {};
+
 /** The properties, keeping only well-formed ones. */
 export const cleanProps = (value: unknown): ComponentProp[] =>
   (Array.isArray(value) ? value : [])
@@ -68,4 +75,5 @@ export const cleanProps = (value: unknown): ComponentProp[] =>
         ).slice(0, 40) || "Property",
       overridable: o.overridable !== false,
       type: o.type as ComponentProp["type"],
+      ...slotOf(o),
     }));

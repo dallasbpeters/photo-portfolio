@@ -1,4 +1,5 @@
 import { cleanProps as cleanCanvasProps } from "../../config/canvasComponentProps.js";
+import { isNodeRole } from "../../config/componentNodes.js";
 
 import type { ComponentProp } from "../../src/boards/components/model.js";
 
@@ -157,9 +158,13 @@ export const componentsUsedBy = async (
   return rows.map(toDto);
 };
 
-const cleanPlacement = (value: unknown): Record<string, number> => {
+const cleanPlacement = (value: unknown): Record<string, number | string> => {
   const o = bagOf(value) ?? {};
-  const out: Record<string, number> = {};
+  const out: Record<string, number | string> = {};
+  // The whiteboard node it is (config/componentNodes.ts), from a fixed list.
+  if (isNodeRole(o.node)) {
+    out.node = o.node;
+  }
   for (const key of [
     "x",
     "y",
