@@ -37,7 +37,10 @@ import {
   GuideRail,
   GuideSectionHead,
 } from "../components/brandGuide/GuideShell";
-import { GuideSocialPosts } from "../components/brandGuide/GuideSocialPosts";
+import {
+  GuideSocialPosts,
+  useLiveSocialPosts,
+} from "../components/brandGuide/GuideSocialPosts";
 import { brandFaces } from "../components/brandGuide/guideModel";
 import { guideTheme } from "../components/brandGuide/guideTheme";
 import { brandKitsApi } from "../services/brandKitService";
@@ -156,6 +159,8 @@ export function BrandGuidePage() {
   const doc = kit?.resolvedDoc;
   // Pages whose frames are still on their board (GuideGuidelines.tsx).
   const hasPages = useHasGuidelinePages(kit);
+  // Posts whose frames are still on their board (GuideSocialPosts.tsx).
+  const livePosts = useLiveSocialPosts(kit);
   const { body, headline } = brandFaces(doc);
 
   useEffect(() => {
@@ -323,7 +328,7 @@ export function BrandGuidePage() {
               Edit social posts
             </Link>
           </p>
-          {doc.socialPosts.length > 0 ? (
+          {livePosts.length > 0 ? (
             <GuideSocialPosts kit={kit} />
           ) : (
             <div className="guide-social__empty">

@@ -144,11 +144,40 @@ export function SocialPost({ post }: { post: GuidePost }) {
 export const postWidth = (platform: GuidePost["platform"]) =>
   `${Math.min(44, Math.max(20, socialMockWidth(platform) / 24))}rem`;
 
+/**
+ * The kit's posts whose frames are still on their board. A post whose frame
+ * was deleted, or whose board is gone, is left out of the guide rather than
+ * shown as "Source frame unavailable". While the boards load, every post
+ * counts.
+ */
+export const useLiveSocialPosts = (
+  kit: BrandKit | null | undefined
+): GuidePost[] => {
+  const posts = kit?.resolvedDoc.socialPosts ?? [];
+  const ids = [...new Set(posts.map((p) => p.boardId))];
+  const { data, error } = useSWR(
+    ids.length ? ["guide-social-boards", ...ids] : null,
+    () => Promise.all(ids.map((id) => boardsApi.get(id).catch(() => null))),
+    { refreshInterval: 10_000 }
+  );
+  if (!data || error) {
+    return posts;
+  }
+  const boards = data;
+  return posts.filter((post) => {
+    const board = boards.find((b) => b?.id === post.boardId);
+    return (board?.items ?? []).some(
+      (i) => i.id === post.frameId && i.kind === "frame"
+    );
+  });
+};
+
 export function GuideSocialPosts({ kit }: { kit: BrandKit }) {
+  const posts = useLiveSocialPosts(kit);
   return (
     <SavedSocialBrand.Provider value={socialBrandFor(kit)}>
       <GuideReel
-        items={kit.resolvedDoc.socialPosts.map((post) => ({
+        items={posts.map((post) => ({
           caption: post.caption || GUIDE_PLATFORMS[post.platform],
           id: postKey(post),
           label: GUIDE_PLATFORMS[post.platform],
