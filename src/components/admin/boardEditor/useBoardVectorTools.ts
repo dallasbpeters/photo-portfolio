@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect } from "react";
 import { toast } from "sonner";
 import {
   DEFAULT_NODE_HEIGHT,
@@ -15,7 +15,6 @@ import { bridgeAppName, isSvgUrl } from "../../../boards/io/affinity";
 import { withFrameRenders } from "../../../boards/io/frameRender";
 import { currentFrameRender } from "../../../boards/io/frameRenderKey";
 import { measureRaster } from "../../../boards/io/measureRaster";
-import { onMockupRequest } from "../../../boards/io/mockupEvents";
 import { newItemId } from "../../../boards/io/newItemId";
 import { uploadFrameRender } from "../../../boards/io/shaderFrameInput";
 import { onSvgEdit } from "../../../boards/io/svgEditEvents";
@@ -322,13 +321,6 @@ export const useBoardVectorTools = (deps: BoardVectorDeps) => {
       );
     }
   };
-
-  // A mockup asked for from a frame's tool bar, where the button has no reach
-  // into the board. The ref keeps the listener on the latest board without
-  // re-registering it on every render.
-  const mockupRef = useRef(mockupCard);
-  mockupRef.current = mockupCard;
-  useEffect(() => onMockupRequest((id) => void mockupRef.current(id)), []);
 
   /**
    * Puts effects on a picture, in one gesture.

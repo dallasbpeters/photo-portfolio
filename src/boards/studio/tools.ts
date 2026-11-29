@@ -117,6 +117,13 @@ export const STUDIO_TOOLS: StudioToolInfo[] = [
     id: "svg-3d",
     name: "3D SVG Studio",
   },
+  {
+    blurb:
+      "A picture on a phone, tablet, laptop, monitor, poster, framed print, card or book. Turn it, light it, shadow it, then add it.",
+    group: "3D",
+    id: "mockups",
+    name: "Mockup Studio",
+  },
 ];
 
 export const DEFAULT_PALETTE = [

@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { toast } from "sonner";
 import { holdLayers } from "../../../../config/frameMembership.js";
 import { containedBy } from "../../../../config/graph.js";
 import { pageDesignOf } from "../../../../config/pageDesign.js";
@@ -28,6 +29,7 @@ import {
   BoardImagesContext,
   boardImages,
 } from "../../../boards/studio/imageShelf";
+import { mockupPictureOf } from "../../../boards/studio/mockup/mockupSource";
 import { replaceFrameLayers } from "../../../boards/studio/replaceFrame";
 import { StudioPanel } from "../../../boards/studio/StudioPanel";
 import {
@@ -95,6 +97,9 @@ export const useFrameDesign = (
   const [studio, setStudio] = useState<string | null>(null);
   // A frame a layout made, reopened in the Studio to change and rebuild.
   const [studioFrame, setStudioFrame] = useState<string | null>(null);
+  // The picture of the item the Studio was opened on (the mockup button),
+  // in place of the selection's.
+  const [studioPicture, setStudioPicture] = useState<string | null>(null);
   const live = useRef(items);
   live.current = items;
   const addComposition = (
@@ -121,9 +126,22 @@ export const useFrameDesign = (
   };
   useEffect(
     () =>
-      onOpenStudio((toolId) => {
+      onOpenStudio((toolId, itemId) => {
         setStudioFrame(null);
+        setStudioPicture(null);
         setStudio(toolId);
+        const item = itemId
+          ? live.current.find((each) => each.id === itemId)
+          : undefined;
+        if (item) {
+          mockupPictureOf(item, live.current)
+            .then(setStudioPicture)
+            .catch((e) =>
+              toast.error(
+                e instanceof Error ? e.message : "Couldn't draw that frame"
+              )
+            );
+        }
       }),
     []
   );
@@ -294,8 +312,9 @@ export const useFrameDesign = (
       onClose={() => {
         setStudio(null);
         setStudioFrame(null);
+        setStudioPicture(null);
       }}
-      selectedImage={selectedImage}
+      selectedImage={studioPicture ?? selectedImage}
     />
   ) : null;
   return {

@@ -5,17 +5,21 @@
 
 const EVENT = "board-studio";
 
-export const openStudio = (toolId: string): void => {
-  window.dispatchEvent(new CustomEvent(EVENT, { detail: { toolId } }));
+/**
+ * Opens the Studio on a tool; with `itemId`, on that board item's picture
+ * (the Mockup Studio, from a picture's or a frame's tool bar).
+ */
+export const openStudio = (toolId: string, itemId?: string): void => {
+  window.dispatchEvent(new CustomEvent(EVENT, { detail: { itemId, toolId } }));
 };
 
 export const onOpenStudio = (
-  handler: (toolId: string) => void
+  handler: (toolId: string, itemId?: string) => void
 ): (() => void) => {
-  const listener = (e: Event) =>
-    handler(
-      String((e as CustomEvent<{ toolId?: string }>).detail?.toolId ?? "")
-    );
+  const listener = (e: Event) => {
+    const { detail } = e as CustomEvent<{ itemId?: string; toolId?: string }>;
+    handler(String(detail?.toolId ?? ""), detail?.itemId || undefined);
+  };
   window.addEventListener(EVENT, listener);
   return () => window.removeEventListener(EVENT, listener);
 };

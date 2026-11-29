@@ -16,6 +16,8 @@ import { RampTool } from "./color/RampTool";
 import { SchemeTool } from "./color/SchemeTool";
 import type { StudioComposition } from "./composition";
 import { ImageToolView, type StudioEditing } from "./ImageToolView";
+import { MockupTool } from "./mockup/MockupTool";
+import { MOCKUP_TOOL_ID } from "./mockup/settings";
 import { lastValues, rememberValues } from "./presets";
 import { StudioBrandPick } from "./StudioBrandPick";
 import { SHADER_TOOL_ID, ShaderTool } from "./shader/ShaderTool";
@@ -39,6 +41,12 @@ import "./Studio.css";
  * Images are previewed live and land on the board as a PNG at the size
  * chosen; palettes can be saved back to the brand kit.
  */
+
+/** The tools that draw a 3D stage, all taking the same props. */
+const STAGE_TOOLS: Record<string, typeof Svg3dTool | undefined> = {
+  [MOCKUP_TOOL_ID]: MockupTool,
+  [SVG3D_TOOL_ID]: Svg3dTool,
+};
 
 const GROUPS = ["Images", "Layouts", "Shaders", "3D", "Color", "Type"] as const;
 
@@ -180,9 +188,10 @@ export function StudioPanel({
         />
       );
     }
-    if (toolId === SVG3D_TOOL_ID) {
+    const Stage3d = STAGE_TOOLS[toolId];
+    if (Stage3d) {
       return (
-        <Svg3dTool
+        <Stage3d
           editing={editing}
           frame={frame}
           onAdd={onAdd}

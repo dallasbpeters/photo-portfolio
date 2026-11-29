@@ -19,7 +19,6 @@ import {
 } from "./hooks/useVectorEditorName";
 import { downloadImage } from "./io/downloadImage";
 import { isVideoUrl } from "./io/isVideo";
-import { requestMockup } from "./io/mockupEvents";
 import { saveTargetOf } from "./io/saveTarget";
 import { isSvgUrl } from "./io/svgRaster";
 import { SvgColors } from "./panels/SvgColors";
@@ -27,6 +26,8 @@ import { ToolPicker } from "./panels/ToolPicker";
 import { ToolPrompt } from "./panels/ToolPrompt";
 import { useAnchoredPanel } from "./panels/useAnchoredPanel";
 import { FrameStudioButton } from "./studio/FrameStudioButton";
+import { MOCKUP_TOOL_ID } from "./studio/mockup/settings";
+import { openStudio } from "./studio/studioEvents";
 import { openSvgEditor } from "./svgEditor/svgEditorEvents";
 import { imageOf, toolContextOf } from "./tools/itemContext";
 import { asksForWords, blockedReason, toolsForKind } from "./tools/registry";
@@ -238,16 +239,16 @@ function EditSvgButton({
   );
 }
 
-/** Mocks the item up as a real printed card: any frame, or any picture. */
+/** Opens the Mockup Studio on the item: any frame, or any picture. */
 function MockupButton({ item }: { item: BoardItem }) {
   if (!(item.kind === "frame" || imageOf(item))) {
     return null;
   }
   return (
-    <BarTip tip="Mock up as a real printed card, on a desk in soft studio light">
+    <BarTip tip="Mock up on a device or in print, in the Mockup Studio">
       <Button
-        aria-label="Mock up as a printed card"
-        onClick={() => requestMockup(item.id)}
+        aria-label="Mock up"
+        onClick={() => openStudio(MOCKUP_TOOL_ID, item.id)}
         size="xs"
         variant="ghost"
       >
