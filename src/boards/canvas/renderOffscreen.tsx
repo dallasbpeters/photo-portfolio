@@ -53,6 +53,31 @@ const captureWhenReady = async (
   }
 };
 
+/** A picture as exactly `size` pixels, redrawn only when it came back otherwise. */
+const atSize = async (blob: Blob, size: OffscreenSize): Promise<Blob> => {
+  const bitmap = await createImageBitmap(blob);
+  try {
+    if (bitmap.width === size.width && bitmap.height === size.height) {
+      return blob;
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = size.width;
+    canvas.height = size.height;
+    const g = canvas.getContext("2d");
+    if (!g) {
+      return blob;
+    }
+    g.imageSmoothingQuality = "high";
+    g.drawImage(bitmap, 0, 0, size.width, size.height);
+    const out = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, blob.type || "image/png")
+    );
+    return out ?? blob;
+  } finally {
+    bitmap.close();
+  }
+};
+
 /**
  * A PNG of `element`, rendered at `size`.
  *
@@ -78,7 +103,11 @@ export const renderOffscreen = async (
    * left edge polls until it times out and captures a blank. Behind everything
    * at zero opacity is still "in view" as far as the observer is concerned.
    */
-  host.style.cssText = `position:fixed;left:0;top:0;width:${size.width}px;height:${size.height}px;opacity:0.01;pointer-events:none;z-index:-2147483647;`;
+  // Sized in CSS pixels, which a high-density screen draws at two or three
+  // device pixels each: a 2288-wide picture came back 4576 wide on a laptop,
+  // past what can be captured. Divided down so the canvas is the size asked.
+  const density = window.devicePixelRatio || 1;
+  host.style.cssText = `position:fixed;left:0;top:0;width:${size.width / density}px;height:${size.height / density}px;opacity:0.01;pointer-events:none;z-index:-2147483647;`;
   document.body.append(host);
   const root = createRoot(host);
 
@@ -87,7 +116,13 @@ export const renderOffscreen = async (
 
     // Awaited, not returned: the `finally` below schedules the unmount, and it
     // has to be the capture that settles first.
-    return await captureWhenReady(host, Date.now() + READY_TIMEOUT_MS, null);
+    const captured = await captureWhenReady(
+      host,
+      Date.now() + READY_TIMEOUT_MS,
+      null
+    );
+    // A renderer that caps the density, or rounds, lands a pixel or two off.
+    return await atSize(captured, size);
   } finally {
     // Unmounted on a later task: React refuses to unmount a root while it is
     // still rendering, and the capture above can land inside that window.
