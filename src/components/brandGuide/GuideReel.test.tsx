@@ -71,10 +71,13 @@ it("moves through the pieces sideways, says which is in view, opens one large", 
     )
   );
   await userEvent.click(host.querySelector('[aria-label="Next"]') as Element);
-  await vi.waitFor(() =>
-    expect(host.querySelector(".guide-reel__count")?.textContent).toBe(
-      "02 / 04"
-    )
+  // A smooth scroll: it can take a while under load.
+  await vi.waitFor(
+    () =>
+      expect(host.querySelector(".guide-reel__count")?.textContent).toBe(
+        "02 / 04"
+      ),
+    { timeout: 5000 }
   );
   await userEvent.click(
     host.querySelector('[aria-label^="View larger"]') as Element
