@@ -482,7 +482,7 @@ export function BoardEditor({
                   return;
                 }
                 if (action.kind === "component") {
-                  addKitNode(action.componentId);
+                  void addKitNode(action.componentId);
                 } else if (action.kind === "writable") {
                   addWritable(action.writable);
                 } else if (action.kind === "frame") {
