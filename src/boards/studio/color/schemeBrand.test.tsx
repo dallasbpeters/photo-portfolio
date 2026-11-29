@@ -70,7 +70,7 @@ it("loads the brand's colors, changes one, and saves them back named", async () 
   );
   // The well opens the OKLCH picker; its text field takes a hex value.
   act(() =>
-    (host.querySelector('[aria-label="color 3 color"]') as HTMLElement).click()
+    (host.querySelector('[aria-label="Color 3 color"]') as HTMLElement).click()
   );
   const field = document.querySelector(".oklch__text") as HTMLInputElement;
   const setter = Object.getOwnPropertyDescriptor(
@@ -190,8 +190,12 @@ it("edits the group's lightness endpoints and saves evenly spaced shades of its 
     await assign("Edit color 2, text");
     await assign("Edit color 3");
     await page.getByLabelText("Same-hue lightness ramp").click();
-    await page.getByLabelText("Minimum lightness", { exact: true }).fill("30");
-    await page.getByLabelText("Maximum lightness", { exact: true }).fill("80");
+    await page
+      .getByLabelText("First swatch lightness", { exact: true })
+      .fill("30");
+    await page
+      .getByLabelText("Last swatch lightness", { exact: true })
+      .fill("80");
     await page.getByRole("button", { name: "Move left" }).click();
     await page.getByRole("button", { name: "Add shade" }).click();
     await page.getByRole("button", { name: "Save to RoleModel" }).click();
