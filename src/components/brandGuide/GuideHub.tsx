@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 import type { BrandKitDoc } from "../../../config/brandKit.js";
@@ -116,12 +116,20 @@ function FilledSlot({
     <figure className="hub-slot">
       <div
         className="hub-slot__picture"
-        style={{
-          aspectRatio:
-            ratio === "auto"
-              ? `${item?.width ?? 16} / ${item?.height ?? 9}`
-              : ratio,
-        }}
+        style={
+          {
+            // The same shape as a number, for a view that fits it to a box
+            // both ways (the reel's large view).
+            "--slot-ratio":
+              ratio === "auto"
+                ? (item?.width ?? 16) / Math.max(1, item?.height ?? 9)
+                : undefined,
+            aspectRatio:
+              ratio === "auto"
+                ? `${item?.width ?? 16} / ${item?.height ?? 9}`
+                : ratio,
+          } as CSSProperties
+        }
       >
         <SlotPicture
           boardId={slot.boardId}
