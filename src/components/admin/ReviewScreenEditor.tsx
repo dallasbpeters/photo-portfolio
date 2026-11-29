@@ -11,13 +11,8 @@ import {
 import { toast } from "sonner";
 import type { BrandKitDoc } from "../../../config/brandKit.js";
 import { newItemId } from "../../../config/proposal.js";
-import type {
-  ReviewPin,
-  ReviewScreen,
-  RichText,
-} from "../../../config/review.js";
+import type { ReviewPin, ReviewScreen } from "../../../config/review.js";
 import { MAX_REVIEW_CONCEPTS } from "../../../config/reviewConcept.js";
-import { PageEditor } from "../../cms/PageEditor";
 import { portfolioService } from "../../services/portfolioService";
 import { reviewsApi } from "../../services/reviewService";
 import { MarkEditLayer } from "../review/MarkEditLayer";
@@ -38,6 +33,7 @@ import {
   ReviewPageDesignPicker,
 } from "./ReviewPageDesignPicker";
 import { ReviewPinList } from "./ReviewPinList";
+import { ReviewRichField } from "./ReviewRichText";
 import {
   captureLabelFor,
   imageSize,
@@ -47,7 +43,6 @@ import {
   RECAPTURE_HINT,
   readingOrder,
   replaceScreenImage,
-  toEditorDoc,
   useMarkupHistory,
 } from "./reviewEditing";
 import "./ReviewScreenEditor.css";
@@ -532,9 +527,9 @@ export function ReviewScreenEditor({
 
       <div className="space-y-2">
         <Label>About this screen (optional)</Label>
-        <PageEditor
-          onChange={(note) => patch({ note: note as RichText })}
-          value={toEditorDoc(screen.note)}
+        <ReviewRichField
+          onChange={(note) => patch({ note })}
+          value={screen.note}
         />
       </div>
     </div>

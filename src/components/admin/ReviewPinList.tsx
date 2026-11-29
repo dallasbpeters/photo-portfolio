@@ -6,10 +6,8 @@ import {
   PIN_LABELS,
   type ReviewImage,
   type ReviewPin,
-  type RichText,
 } from "../../../config/review.js";
 import { MAX_REVIEW_CONCEPTS } from "../../../config/reviewConcept.js";
-import { PageEditor } from "../../cms/PageEditor";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import {
@@ -22,7 +20,8 @@ import {
 import { PinWcagFields } from "./PinWcagFields";
 import { proposalLabelClass } from "./proposalStyles";
 import { ReviewPinConcepts } from "./ReviewPinConcepts";
-import { readingOrder, toEditorDoc } from "./reviewEditing";
+import { ReviewRichField } from "./ReviewRichText";
+import { readingOrder } from "./reviewEditing";
 
 /** The note kinds with their labels, so the closed menu shows "Issue", not "issue". */
 const KIND_ITEMS = PIN_KINDS.map((k) => ({ label: PIN_LABELS[k], value: k }));
@@ -252,13 +251,11 @@ export function ReviewPinList({
             </div>
             <div className="space-y-1" onFocusCapture={() => onSelect(pin.id)}>
               <p className={proposalLabelClass}>Note</p>
-              <PageEditor
+              <ReviewRichField
                 ariaLabel={`Note ${firstNumber + i} text`}
                 compact
-                onChange={(body) =>
-                  onUpdate(pin.id, { body: body as RichText })
-                }
-                value={toEditorDoc(pin.body)}
+                onChange={(body) => onUpdate(pin.id, { body })}
+                value={pin.body}
               />
             </div>
             {pin.kind === "accessibility" ? (

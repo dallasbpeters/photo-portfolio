@@ -305,35 +305,32 @@ export function ReviewEditor({
       ],
     });
 
-  const addDesignedScreen = ({ board, frame, page }: DesignedPageSelection) => {
-    const existingScreen = draft.doc.screens.find(
-      (item) => item.id === frame.id
-    );
-    const pageScreen: ReviewScreen = {
-      id: frame.id,
-      image: null,
-      marks: existingScreen?.marks ?? [],
-      note: existingScreen?.note ?? "",
-      pageDesign: page,
-      pins: existingScreen?.pins ?? [],
-      sourceUrl: "",
-      title: frame.body || "Page",
-      viewport: page.width <= 480 ? "mobile" : "desktop",
-    };
-    setDraft((current) => ({
-      ...current,
-      doc: {
-        ...current.doc,
-        boardId: current.doc.boardId ?? board.id,
-        screens: current.doc.screens.some((item) => item.id === frame.id)
-          ? current.doc.screens.map((item) =>
-              item.id === frame.id ? pageScreen : item
-            )
-          : [...current.doc.screens, pageScreen],
-      },
-    }));
-    toast.success("Designed screen added to the review.");
-  };
+  // Stable, so typing in one screen leaves every other (memoised) screen be.
+  const addDesignedScreen = useCallback(
+    ({ board, frame, page }: DesignedPageSelection) => {
+      setDraft((current) => {
+        const was = current.doc.screens.find((s) => s.id === frame.id);
+        const pageScreen: ReviewScreen = {
+          id: frame.id,
+          image: null,
+          marks: was?.marks ?? [],
+          note: was?.note ?? "",
+          pageDesign: page,
+          pins: was?.pins ?? [],
+          sourceUrl: "",
+          title: frame.body || "Page",
+          viewport: page.width <= 480 ? "mobile" : "desktop",
+        };
+        const screens = was
+          ? current.doc.screens.map((s) => (s.id === frame.id ? pageScreen : s))
+          : [...current.doc.screens, pageScreen];
+        const boardId = current.doc.boardId ?? board.id;
+        return { ...current, doc: { ...current.doc, boardId, screens } };
+      });
+      toast.success("Designed screen added to the review.");
+    },
+    []
+  );
 
   const syncPageDesigns = async () => {
     const { boardId } = draft.doc;

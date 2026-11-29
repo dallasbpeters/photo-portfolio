@@ -259,9 +259,8 @@
 [data-direction="row"][data-scroll] > .concept-panel,
 [data-direction="row"][data-scroll] > .concept-hover > .concept-panel {
   flex: 0 0 var(--concept-item-width, 280px);
-}
-
-[data-direction="row"][data-scroll] > .concept-flex-item[data-kind="card"] {
+  /* The set width, not the wrapping row's 24rem minimum, or a narrower card
+     width could never be had. */
   min-inline-size: var(--concept-item-width, 280px);
 }
 

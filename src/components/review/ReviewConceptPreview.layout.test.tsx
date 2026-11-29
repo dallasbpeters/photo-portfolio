@@ -52,7 +52,8 @@ it("keeps cards in a row inside the preview, sharing its width", () => {
 
 it("wraps cards to a new line rather than squeezing them, all one height", () => {
   const host = document.createElement("div");
-  host.style.width = "380px";
+  // Room for two 24rem cards a line (plus the frame's padding and gap), not four.
+  host.style.width = "860px";
   document.body.append(host);
   const card = (title: string) => ({
     ...createConceptElement("card"),
@@ -77,9 +78,9 @@ it("wraps cards to a new line rather than squeezing them, all one height", () =>
   const cards = [...host.querySelectorAll("article")].map((a) =>
     a.getBoundingClientRect()
   );
-  // Not squeezed: each at least 10rem wide.
+  // Not squeezed: each at least 24rem wide (ConceptElements.css).
   for (const box of cards) {
-    expect(box.width).toBeGreaterThanOrEqual(160);
+    expect(box.width).toBeGreaterThanOrEqual(384);
   }
   // Two lines of two, each line one height.
   expect(cards[0]?.top).toBe(cards[1]?.top);
