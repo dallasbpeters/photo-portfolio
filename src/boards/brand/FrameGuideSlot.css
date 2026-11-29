@@ -1,0 +1,27 @@
+/* The guide slot list: each slot's name, and what fills it and where. */
+.guide-slot__row {
+  display: flex;
+  gap: calc(var(--spacing) * 4);
+  justify-content: space-between;
+  width: 100%;
+  min-width: 18rem;
+}
+
+.guide-slot__fill {
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted-foreground);
+}
+
+.guide-slot__row[data-state="empty"] .guide-slot__fill {
+  opacity: 0.6;
+}
+
+.guide-slot__row[data-state="filled"] .guide-slot__fill {
+  color: var(--foreground);
+}
+
+.guide-slot__row[data-state="mine"] .guide-slot__fill {
+  color: var(--destructive);
+}

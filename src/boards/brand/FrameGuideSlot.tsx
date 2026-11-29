@@ -10,7 +10,9 @@ import {
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from "../../components/ui/select";
@@ -18,6 +20,31 @@ import { brandKitsApi } from "../../services/brandKitService";
 import type { BoardItem } from "../../types";
 import { imageOf } from "../tools/itemContext";
 import { useActiveBrand } from "./ActiveBrand";
+import { type SlotFill, useSlotFill } from "./useSlotFill";
+import "./FrameGuideSlot.css";
+
+function stateOf(fill: SlotFill | undefined, mine: boolean): string {
+  if (mine) {
+    return "mine";
+  }
+  return fill ? "filled" : "empty";
+}
+
+const SECTIONS = [...new Set(GUIDE_SLOTS.map((s) => s.section))];
+
+/** The words beside a slot: empty, this item, or what fills it and where. */
+function fillWords(fill: SlotFill | undefined, mine: boolean): string {
+  if (mine) {
+    return "This one · remove";
+  }
+  if (!fill) {
+    return "Empty";
+  }
+  if (fill.missing) {
+    return "Gone from its board";
+  }
+  return fill.board ? `${fill.name} · ${fill.board}` : fill.name;
+}
 
 /**
  * On the toolbar of a frame or a picture: puts it into one of the brand
@@ -30,7 +57,9 @@ export function FrameGuideSlot({ item }: { item: BoardItem }) {
   const kit = useActiveBrand()?.kit;
   const { boardId } = useParams<{ boardId: string }>();
   const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
   const { mutate } = useSWRConfig();
+  const fills = useSlotFill(kit?.doc.guideSlots ?? [], boardId ?? "", open);
   if (!((item.kind === "frame" || imageOf(item)) && kit && boardId)) {
     return null;
   }
@@ -67,9 +96,12 @@ export function FrameGuideSlot({ item }: { item: BoardItem }) {
       setBusy(false);
     }
   };
+  const placed = GUIDE_SLOTS.filter((s) => holds(s.id));
+  const filled = kit.doc.guideSlots.length;
   return (
     <Select
       disabled={busy}
+      onOpenChange={setOpen}
       onValueChange={(value) => {
         const slot = GUIDE_SLOTS.find((s) => s.id === String(value));
         if (slot) {
@@ -83,13 +115,34 @@ export function FrameGuideSlot({ item }: { item: BoardItem }) {
         size="sm"
         tone="board"
       >
-        <SelectValue placeholder="Guide slot" />
+        <SelectValue
+          placeholder={
+            placed.length
+              ? `Guide: ${placed.map((s) => s.label).join(", ")}`
+              : `Guide slot · ${filled} of ${GUIDE_SLOTS.length} filled`
+          }
+        />
       </SelectTrigger>
       <SelectContent>
-        {GUIDE_SLOTS.map((s) => (
-          <SelectItem key={s.id} value={s.id}>
-            {holds(s.id) ? `Remove from ${slotLabel(s.id)}` : slotLabel(s.id)}
-          </SelectItem>
+        {SECTIONS.map((section) => (
+          <SelectGroup key={section}>
+            <SelectLabel>{section}</SelectLabel>
+            {GUIDE_SLOTS.filter((s) => s.section === section).map((s) => {
+              const mine = holds(s.id);
+              const fill = fills.get(s.id);
+              const state = stateOf(fill, mine);
+              return (
+                <SelectItem key={s.id} value={s.id}>
+                  <span className="guide-slot__row" data-state={state}>
+                    <span className="guide-slot__name">{s.label}</span>
+                    <span className="guide-slot__fill">
+                      {fillWords(fill, mine)}
+                    </span>
+                  </span>
+                </SelectItem>
+              );
+            })}
+          </SelectGroup>
         ))}
       </SelectContent>
     </Select>
