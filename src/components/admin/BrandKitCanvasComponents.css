@@ -1,10 +1,13 @@
 /* Canvas components use the same draggable card grid as the kit styles. */
 .kit-canvas-components__item {
+  /* Cards are narrow in the grid and wide alone: rows read their own width. */
   display: grid;
   grid-template-rows: auto 1fr auto;
   gap: calc(var(--spacing) * 3);
   min-width: 0;
   padding: calc(var(--spacing) * 3);
+  /* Cards are narrow in the grid and wide alone: rows read their own width. */
+  container-type: inline-size;
   border: var(--border-hairline) solid
     color-mix(in oklch, currentcolor 14%, transparent);
   border-radius: var(--radius-md);
@@ -36,9 +39,19 @@
 
 .kit-canvas-components__head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: calc(var(--spacing) * 2);
+}
+
+.kit-canvas-components__head-meta {
+  display: flex;
+  flex-wrap: wrap;
   gap: calc(var(--spacing) * 3);
   align-items: center;
+}
+
+/* The node choice sits at the end of the line. */
+.kit-canvas-components__head-meta > :last-child {
+  margin-inline-start: auto;
 }
 
 .kit-canvas-components__footer {
@@ -69,10 +82,47 @@
   list-style: none;
 }
 
+/*
+ * A property: its kind and remove on a line of their own, then its name and
+ * value (side by side once the card is wide enough), then, quieter, what
+ * copies may do with it and, on a node, what it does on the board.
+ */
 .kit-canvas-components__prop {
   display: grid;
-  grid-template-columns: 9rem minmax(0, 12rem) minmax(0, 1fr) auto auto;
-  gap: calc(var(--spacing) * 3);
+  gap: calc(var(--spacing) * 2);
+  padding-block-end: calc(var(--spacing) * 3);
+  border-block-end: 1px solid color-mix(in oklch, currentcolor 8%, transparent);
+}
+
+.kit-canvas-components__prop:last-child {
+  padding-block-end: 0;
+  border-block-end: 0;
+}
+
+.kit-canvas-components__prop-head {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  justify-content: space-between;
+  min-height: calc(var(--spacing) * 8);
+}
+
+.kit-canvas-components__prop-fields {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+}
+
+@container (min-width: 32rem) {
+  .kit-canvas-components__prop-fields {
+    grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+  }
+}
+
+.kit-canvas-components__prop-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
   align-items: center;
 }
 
@@ -97,27 +147,37 @@
   resize: vertical;
 }
 
-@media (max-width: 60rem) {
-  .kit-canvas-components__prop {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
+/* On the preview's paper, so a dark mark or placeholder shows on the admin. */
 .kit-canvas-components__picture {
   width: 3rem;
   height: 3rem;
   object-fit: contain;
+  background: oklch(0.96 0.004 265);
+  border-radius: var(--radius-sm);
 }
 
 /* Whiteboard nodes (KitNodeControls.tsx). */
 .kit-nodes__new {
   display: flex;
   flex-wrap: wrap;
-  gap: calc(var(--spacing) * 2);
+  gap: calc(var(--spacing) * 1);
+  align-items: center;
+}
+
+.kit-nodes__new-label {
+  margin-inline-end: calc(var(--spacing) * 2);
+  font-size: var(--text-sm-ui);
+  opacity: 0.6;
 }
 
 .kit-nodes__slot {
   display: flex;
-  gap: calc(var(--spacing) * 2);
+  gap: calc(var(--spacing) * 3);
   align-items: center;
+}
+
+/* The slot's choice is a short word: a fixed width keeps rows aligned. */
+.kit-nodes__slot-choice,
+.kit-nodes__role {
+  width: 9.5rem;
 }

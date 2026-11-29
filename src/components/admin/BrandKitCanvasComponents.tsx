@@ -118,82 +118,89 @@ function PropRow({
   const sets = targetsOf(prop).length;
   return (
     <li className="kit-canvas-components__prop">
-      <span className="kit-canvas-components__prop-kind">
-        <KindIcon type={prop.type} />
-        {KIND_NAME[prop.type]}
-        {sets > 1 ? ` · sets ${sets} layers` : ""}
-      </span>
-      <Input
-        aria-label={`${prop.name} property name`}
-        onChange={(e) =>
-          onChange(withProp(component, prop.id, { name: e.target.value }))
-        }
-        placeholder="Property name"
-        size="sm"
-        value={prop.name}
-      />
-      {prop.type === "image" ? (
-        <img
-          alt={prop.name}
-          className="kit-canvas-components__picture"
-          height={48}
-          src={value}
-          width={48}
-        />
-      ) : null}
-      {prop.type === "text" ? (
-        <textarea
-          aria-label={`${prop.name} starting text`}
-          className="admin-control kit-canvas-components__text"
+      <div className="kit-canvas-components__prop-head">
+        <span className="kit-canvas-components__prop-kind">
+          <KindIcon type={prop.type} />
+          {KIND_NAME[prop.type]}
+          {sets > 1 ? ` · sets ${sets} layers` : ""}
+        </span>
+        <Button
+          aria-label={`Remove the ${prop.name} property`}
+          onClick={() => onChange(withoutProp(component, prop.id))}
+          size="icon-sm"
+          title="Remove the property: copies can no longer change it"
+          type="button"
+          variant="ghost"
+        >
+          <Trash2 size={13} />
+        </Button>
+      </div>
+      <div className="kit-canvas-components__prop-fields">
+        <Input
+          aria-label={`${prop.name} property name`}
           onChange={(e) =>
-            onChange(withPropDefault(component, prop.id, e.target.value))
+            onChange(withProp(component, prop.id, { name: e.target.value }))
           }
-          rows={Math.min(4, Math.max(1, value.split("\n").length))}
-          value={value}
+          placeholder="Property name"
+          size="sm"
+          value={prop.name}
         />
-      ) : null}
-      {prop.type === "color" ? (
-        <ConceptColorField
-          ariaLabel={`${prop.name} starting color`}
-          brandDoc={brandDoc}
-          label="Starts as"
-          onChange={(next) =>
-            onChange(withPropDefault(component, prop.id, next))
-          }
-          value={value || "#000000"}
-        />
-      ) : null}
-      <label className="kit-canvas-components__override" htmlFor={overrideId}>
-        <Checkbox
-          aria-label={`Allow ${prop.name} to be changed on copies`}
-          checked={prop.overridable !== false}
-          id={overrideId}
-          onChange={(event) =>
-            onChange(
-              withProp(component, prop.id, {
-                overridable: event.currentTarget.checked,
-              })
-            )
-          }
-        />
-        Allow overrides
-      </label>
-      {component.placement.node ? (
-        <SlotFields
-          onChange={(patch) => onChange(withProp(component, prop.id, patch))}
-          prop={prop}
-        />
-      ) : null}
-      <Button
-        aria-label={`Remove the ${prop.name} property`}
-        onClick={() => onChange(withoutProp(component, prop.id))}
-        size="icon-sm"
-        title="Remove the property: copies can no longer change it"
-        type="button"
-        variant="ghost"
-      >
-        <Trash2 size={13} />
-      </Button>
+        {prop.type === "image" ? (
+          <img
+            alt={prop.name}
+            className="kit-canvas-components__picture"
+            height={48}
+            src={value}
+            width={48}
+          />
+        ) : null}
+        {prop.type === "text" ? (
+          <textarea
+            aria-label={`${prop.name} starting text`}
+            className="admin-control kit-canvas-components__text"
+            onChange={(e) =>
+              onChange(withPropDefault(component, prop.id, e.target.value))
+            }
+            rows={Math.min(4, Math.max(1, value.split("\n").length))}
+            value={value}
+          />
+        ) : null}
+        {prop.type === "color" ? (
+          <ConceptColorField
+            ariaLabel={`${prop.name} starting color`}
+            brandDoc={brandDoc}
+            label="Starts as"
+            onChange={(next) =>
+              onChange(withPropDefault(component, prop.id, next))
+            }
+            value={value || "#000000"}
+          />
+        ) : null}
+      </div>
+      {/* Second line: how copies treat it, and on a node what it does. */}
+      <div className="kit-canvas-components__prop-options">
+        <label className="kit-canvas-components__override" htmlFor={overrideId}>
+          <Checkbox
+            aria-label={`Allow ${prop.name} to be changed on copies`}
+            checked={prop.overridable !== false}
+            id={overrideId}
+            onChange={(event) =>
+              onChange(
+                withProp(component, prop.id, {
+                  overridable: event.currentTarget.checked,
+                })
+              )
+            }
+          />
+          Allow overrides
+        </label>
+        {component.placement.node ? (
+          <SlotFields
+            onChange={(patch) => onChange(withProp(component, prop.id, patch))}
+            prop={prop}
+          />
+        ) : null}
+      </div>
     </li>
   );
 }
@@ -315,16 +322,18 @@ function ComponentCard({
             size="sm"
             value={draft.name}
           />
-          <span className="kit-canvas-components__meta">
-            {Math.round(draft.width)} × {Math.round(draft.height)} ·{" "}
-            {draft.layers.length}{" "}
-            {draft.layers.length === 1 ? "layer" : "layers"}
-          </span>
-          <span aria-live="polite" className="kit-canvas-components__meta">
-            {STATUS[state]}
-          </span>
+          <div className="kit-canvas-components__head-meta">
+            <span className="kit-canvas-components__meta">
+              {Math.round(draft.width)} × {Math.round(draft.height)} ·{" "}
+              {draft.layers.length}{" "}
+              {draft.layers.length === 1 ? "layer" : "layers"}
+            </span>
+            <span aria-live="polite" className="kit-canvas-components__meta">
+              {STATUS[state]}
+            </span>
+            <NodeRoleSelect component={draft} onChange={change} />
+          </div>
         </div>
-        <NodeRoleSelect component={draft} onChange={change} />
         {!compact &&
           (draft.props.length > 0 ? (
             <ul className="kit-canvas-components__props">

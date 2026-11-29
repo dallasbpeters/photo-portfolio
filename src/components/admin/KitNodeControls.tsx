@@ -61,16 +61,18 @@ export function NewNodeButtons({
   };
   return (
     <div className="kit-nodes__new">
+      <span className="kit-nodes__new-label">New whiteboard node</span>
       {NODE_ROLES.map((role) => (
         <Button
           disabled={busy !== null}
           key={role}
           onClick={() => void make(role)}
-          size="sm"
+          size="xs"
+          title={`A ${NODE_ROLE_LABELS[role]} node in this brand's look`}
           type="button"
-          variant="outline"
+          variant="ghost"
         >
-          New {NODE_ROLE_LABELS[role]} node
+          {NODE_ROLE_LABELS[role]}
         </Button>
       ))}
     </div>
@@ -87,35 +89,37 @@ export function NodeRoleSelect({
 }) {
   const role = component.placement.node ?? NONE;
   return (
-    <Select
-      items={[
-        { label: "Not a node", value: NONE },
-        ...NODE_ROLES.map((r) => ({
-          label: `${NODE_ROLE_LABELS[r]} node`,
-          value: r,
-        })),
-      ]}
-      onValueChange={(next) => {
-        const { node: _old, ...rest } = component.placement;
-        onChange({
-          ...component,
-          placement: isNodeRole(next) ? { ...rest, node: next } : rest,
-        });
-      }}
-      value={role}
-    >
-      <SelectTrigger aria-label="Whiteboard node" size="sm">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value={NONE}>Not a node</SelectItem>
-        {NODE_ROLES.map((r) => (
-          <SelectItem key={r} value={r}>
-            {NODE_ROLE_LABELS[r]} node
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+    <div className="kit-nodes__role">
+      <Select
+        items={[
+          { label: "Not a node", value: NONE },
+          ...NODE_ROLES.map((r) => ({
+            label: `${NODE_ROLE_LABELS[r]} node`,
+            value: r,
+          })),
+        ]}
+        onValueChange={(next) => {
+          const { node: _old, ...rest } = component.placement;
+          onChange({
+            ...component,
+            placement: isNodeRole(next) ? { ...rest, node: next } : rest,
+          });
+        }}
+        value={role}
+      >
+        <SelectTrigger aria-label="Whiteboard node" size="sm">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={NONE}>Not a node</SelectItem>
+          {NODE_ROLES.map((r) => (
+            <SelectItem key={r} value={r}>
+              {NODE_ROLE_LABELS[r]} node
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
   );
 }
 
@@ -137,30 +141,32 @@ export function SlotFields({
   }
   return (
     <div className="kit-nodes__slot">
-      <Select
-        items={[
-          { label: "Fixed", value: NONE },
-          ...choices.map((s) => ({ label: SLOT_LABELS[s], value: s })),
-        ]}
-        onValueChange={(next) => {
-          const slot = choices.find((s) => s === next);
-          // Fixed again: no behaviour, so no port either.
-          onChange(slot ? { slot } : { port: undefined, slot: undefined });
-        }}
-        value={prop.slot ?? NONE}
-      >
-        <SelectTrigger aria-label={`What ${prop.name} does`} size="sm">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value={NONE}>Fixed</SelectItem>
-          {choices.map((s) => (
-            <SelectItem key={s} value={s}>
-              {SLOT_LABELS[s]}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <div className="kit-nodes__slot-choice">
+        <Select
+          items={[
+            { label: "Fixed", value: NONE },
+            ...choices.map((s) => ({ label: SLOT_LABELS[s], value: s })),
+          ]}
+          onValueChange={(next) => {
+            const slot = choices.find((s) => s === next);
+            // Fixed again: no behaviour, so no port either.
+            onChange(slot ? { slot } : { port: undefined, slot: undefined });
+          }}
+          value={prop.slot ?? NONE}
+        >
+          <SelectTrigger aria-label={`What ${prop.name} does`} size="sm">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={NONE}>Fixed</SelectItem>
+            {choices.map((s) => (
+              <SelectItem key={s} value={s}>
+                {SLOT_LABELS[s]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
       {prop.slot ? (
         <label className="kit-canvas-components__override" htmlFor={portId}>
           <Checkbox
