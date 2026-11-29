@@ -61,7 +61,9 @@ export const shaderExportSize = async (
 export const renderShaderStack = async (
   config: ShaderConfig,
   imageUrl: string | null,
-  size?: OffscreenSize | number
+  size?: OffscreenSize | number,
+  /** Whether a frame is finished (renderOffscreen); any non-blank one if absent. */
+  accept?: (blob: Blob) => Promise<boolean>
 ): Promise<Blob> => {
   const at =
     typeof size === "number"
@@ -71,6 +73,7 @@ export const renderShaderStack = async (
   const layers = await resolveShapes(normalizeLayers(config.layers));
   return await renderOffscreen(
     <ShaderView config={{ ...config, layers }} imageUrl={imageUrl} />,
-    at
+    at,
+    accept
   );
 };

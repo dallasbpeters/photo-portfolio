@@ -12,6 +12,7 @@ import { FrameLogoButton } from "./brand/FrameLogoButton";
 import { FrameSocialPosts } from "./brand/FrameSocialPosts";
 import { tintOf } from "./creative/imageAnchor";
 import { useFrameActions } from "./FrameOpenContext";
+import { FilterTool } from "./filters/FilterTool";
 import {
   FALLBACK_EDITOR,
   useVectorEditorName,
@@ -514,6 +515,7 @@ export function BoardToolBar({
           )}
           <EditSvgButton anchor={anchor} item={item} />
           <SvgColorsTool above={above} item={item} onPatch={onPatch} />
+          <FilterTool above={above} item={item} onPatch={onPatch} />
           <MockupButton item={item} />
           {applicable.length > 0 ? (
             <BarTip tip="Every tool for this item">

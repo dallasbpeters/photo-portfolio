@@ -37,20 +37,31 @@ export interface OffscreenSize {
 const captureWhenReady = async (
   host: HTMLElement,
   deadline: number,
-  lastError: unknown
+  lastError: unknown,
+  accept?: (blob: Blob) => Promise<boolean>,
+  lastBlob: Blob | null = null
 ): Promise<Blob> => {
   if (Date.now() >= deadline) {
+    // A frame the caller would rather not have still beats none at all.
+    if (lastBlob) {
+      return lastBlob;
+    }
     throw lastError instanceof CaptureError
       ? lastError
       : new CaptureError("It did not finish drawing in time.");
   }
 
   await wait(POLL_MS);
+  let blob: Blob;
   try {
-    return await captureShader(host);
+    blob = await captureShader(host);
   } catch (err) {
-    return await captureWhenReady(host, deadline, err);
+    return await captureWhenReady(host, deadline, err, accept, lastBlob);
   }
+  if (accept && !(await accept(blob))) {
+    return await captureWhenReady(host, deadline, lastError, accept, blob);
+  }
+  return blob;
 };
 
 /** A picture as exactly `size` pixels, redrawn only when it came back otherwise. */
@@ -88,7 +99,13 @@ const atSize = async (blob: Blob, size: OffscreenSize): Promise<Blob> => {
  */
 export const renderOffscreen = async (
   element: ReactElement,
-  size: OffscreenSize
+  size: OffscreenSize,
+  /**
+   * Whether a drawn frame is the finished picture. Some effects draw a
+   * frame or two before their picture is in (CRT: solid black); with this,
+   * the capture waits past them, and takes the last frame at the deadline.
+   */
+  accept?: (blob: Blob) => Promise<boolean>
 ): Promise<Blob> => {
   const host = document.createElement("div");
   // Off screen rather than hidden: `display: none` gives the canvas no size and
@@ -119,7 +136,8 @@ export const renderOffscreen = async (
     const captured = await captureWhenReady(
       host,
       Date.now() + READY_TIMEOUT_MS,
-      null
+      null,
+      accept
     );
     // A renderer that caps the density, or rounds, lands a pixel or two off.
     return await atSize(captured, size);

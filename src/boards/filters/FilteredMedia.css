@@ -1,0 +1,22 @@
+/*
+ * A filtered picture (FilteredMedia.tsx): the picture, and the filter drawn
+ * over it at the strength of its mix. Both fill the item's box.
+ */
+.filtered-media {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.filtered-media__source,
+.filtered-media__filter {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.filtered-media__source {
+  object-fit: cover;
+}

@@ -1,0 +1,197 @@
+/*
+ * The filter panel (FilterPanel.tsx): fixed to the right edge, full height,
+ * on the board's surface, so it never sits over the picture it changes.
+ */
+.filter-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-menu);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: 20rem;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--board-ink);
+  background: var(--board-panel);
+  border-left: var(--border-hairline) solid
+    color-mix(in oklch, var(--board-ink) 12%, transparent);
+}
+
+.filter-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.625rem 0.75rem;
+  font-family: var(--font-display, var(--font-sans));
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-bottom: var(--border-hairline) solid
+    color-mix(in oklch, var(--board-ink) 12%, transparent);
+}
+
+.filter-panel__close {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+
+.filter-panel__body {
+  min-height: 0;
+  padding: 0.5rem 0.75rem 1rem;
+  overflow-y: auto;
+}
+
+.filter-panel__heading {
+  margin: 0.75rem 0 0.375rem;
+  font-family: var(--font-display, var(--font-sans));
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: color-mix(in oklch, var(--board-ink) 70%, transparent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.filter-panel__title {
+  padding-top: 0.75rem;
+  margin: 1rem 0 0;
+  font-family: var(--font-display, var(--font-sans));
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-top: var(--border-hairline) solid
+    color-mix(in oklch, var(--board-ink) 12%, transparent);
+}
+
+.filter-panel__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+
+.filter-tile {
+  position: relative;
+  min-width: 0;
+}
+
+.filter-tile__pick {
+  box-sizing: border-box;
+  display: grid;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0.25rem;
+  font: inherit;
+  font-size: 0.6875rem;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+}
+
+.filter-tile__pick:hover {
+  background: color-mix(in oklch, var(--board-ink) 6%, transparent);
+}
+
+.filter-tile__pick[aria-pressed="true"] {
+  border-color: var(--board-ink);
+}
+
+.filter-tile__thumb {
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: color-mix(in oklch, var(--board-ink) 8%, transparent);
+  border-radius: calc(var(--radius-sm) - 2px);
+}
+
+.filter-tile__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.filter-tile__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.filter-tile__remove {
+  position: absolute;
+  top: 0.375rem;
+  right: 0.375rem;
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--board-ink);
+  cursor: pointer;
+  background: var(--board-panel);
+  border: 0;
+  border-radius: 50%;
+}
+
+.filter-panel__controls {
+  display: grid;
+}
+
+.filter-panel__group {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.filter-panel__row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.filter-panel__select {
+  max-width: 10rem;
+  height: 1.875rem;
+  font: inherit;
+  color: inherit;
+  background: var(--board-surface);
+  border: 1px solid color-mix(in oklch, var(--board-ink) 18%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+.filter-panel__slider {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.filter-panel__slider-head {
+  display: flex;
+  justify-content: space-between;
+}
+
+.filter-panel__value {
+  color: color-mix(in oklch, var(--board-ink) 60%, transparent);
+}
+
+.filter-panel__slider input {
+  width: 100%;
+  accent-color: var(--board-ink);
+}
+
+.filter-panel__actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  padding: 0.625rem 0.75rem;
+  border-top: var(--border-hairline) solid
+    color-mix(in oklch, var(--board-ink) 12%, transparent);
+}

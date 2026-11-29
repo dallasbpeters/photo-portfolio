@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useMemo } from "react";
 import { nodeRoleOf } from "../../../config/componentNodes";
 import { pageDesignOf } from "../../../config/pageDesign.js";
 import { textStyleCss } from "../../../config/textStyle.js";
@@ -13,6 +13,8 @@ import { DrawingView } from "../drawing/DrawingView";
 import { isDrawingConfig } from "../drawing/drawing";
 import { MaskOverlay } from "../drawing/MaskOverlay";
 import { maskOf } from "../drawing/mask";
+import { FilteredMedia } from "../filters/FilteredMedia";
+import { filterOf } from "../filters/filterModel";
 import { useTextFont } from "../hooks/useTextFont";
 import { useVerticalAlign } from "../hooks/useVerticalAlign";
 import { ItemMedia } from "../ItemMedia";
@@ -64,6 +66,8 @@ function BoardItemBody({
   // reading gets the family too.
   useTextFont(item.textStyle);
   useVerticalAlign(fieldRef, item);
+  // A filter on the picture, drawn live over it (filters/FilteredMedia.tsx).
+  const filter = useMemo(() => filterOf(item.config), [item.config]);
 
   if (isNote || item.kind === "text") {
     // Size, line-height and weight used to be literals here; they live in
@@ -110,7 +114,11 @@ function BoardItemBody({
           a board of a hundred results was decoding all of them at once — which
           is felt as the canvas bogging down rather than as anything to do with
           pictures. */}
-      <ItemMedia isIcon={isIcon} item={item} />
+      {filter ? (
+        <FilteredMedia filter={filter} item={item} />
+      ) : (
+        <ItemMedia isIcon={isIcon} item={item} />
+      )}
 
       {/* The mask, if this picture has one painted on it. Above the image and
           below the credit, because it annotates the picture and the credit
