@@ -80,6 +80,14 @@ const componentParts: Record<string, Record<string, string>> = {
   },
 };
 
+// The block a component's parts are styled within, when it is wider than the
+// component's own class. The kit draws its panel parts (the toggle, the count,
+// the progress bar) only on the workspace panel, but every panel has them:
+// scoped to .panel--workspace, a plain panel's toggle kept the app's padding.
+const partScopes: Record<string, string> = {
+  "panel-workspace-panel": "panel",
+};
+
 function appClass(name: string) {
   if (aliases[name]) {
     return aliases[name];
@@ -303,7 +311,7 @@ export function brandStyles(
         const target = parts[part];
         return target ? `.${target}` : original;
       });
-      rules.push(`@scope (.${local}) {\n${scoped}\n}`);
+      rules.push(`@scope (.${partScopes[name] ?? local}) {\n${scoped}\n}`);
     }
     rules.push(`${selector} {\n${properties.join("\n")}\n}`);
   }
