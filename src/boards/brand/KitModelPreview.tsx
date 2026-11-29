@@ -47,6 +47,11 @@ export default function KitModelPreview({ model }: { model: KitModel }) {
           settings.wireStyle,
           settings.wireframe
         );
+        // The picture it was made over, when it has an address that lasts:
+        // glass bends it, so without it the piece looks nothing like it did.
+        if (settings.background === "picture" && settings.bgImage) {
+          stage.setBackdrop(settings.bgImage);
+        }
         stage.resize(canvas.clientWidth || 1, canvas.clientHeight || 1);
       } catch {
         stage?.dispose();
