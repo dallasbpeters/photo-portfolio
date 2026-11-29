@@ -28,6 +28,12 @@ import {
   newShaderConfig,
   type ShaderConfig,
 } from "../../../boards/shaders/shaderConfig";
+import {
+  blankSvg,
+  placedSize,
+  svgDataUrl,
+} from "../../../boards/svgEditor/newSvg";
+import { openSvgEditor } from "../../../boards/svgEditor/svgEditorEvents";
 import { zip } from "../../../lib/zip";
 import { boardsApi } from "../../../services/portfolioService";
 import type { BoardItem, BoardWire, Element, Photo } from "../../../types";
@@ -491,6 +497,33 @@ export const useBoardInserts = (deps: BoardInsertDeps) => {
     ]);
   };
 
+  /**
+   * A new, empty SVG of the chosen size, placed on the board and opened in
+   * the SVG editor. It holds its blank file until the first Save stores it.
+   */
+  const addSvg = (width: number, height: number) => {
+    const url = svgDataUrl(blankSvg(width, height));
+    const size = placedSize(width, height);
+    const p = dropPoint(items, size.width, size.height);
+    const id = newItemId();
+    change([
+      ...items,
+      {
+        ...BLANK_ITEM,
+        height: size.height,
+        id,
+        imageUrl: url,
+        kind: "reference",
+        thumbUrl: url,
+        width: size.width,
+        x: p.x,
+        y: p.y,
+        z: items.length + 1,
+      },
+    ]);
+    openSvgEditor({ itemId: id, url });
+  };
+
   return {
     addElement,
     addExternal,
@@ -498,6 +531,7 @@ export const useBoardInserts = (deps: BoardInsertDeps) => {
     addNode,
     addPhoto,
     addShader,
+    addSvg,
     addWritable,
     autoArrange,
     beginElement,

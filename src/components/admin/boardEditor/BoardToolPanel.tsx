@@ -22,6 +22,7 @@ import type { NodeTypeId } from "../../../../config/nodeTypes.js";
 import { BrandDock } from "../../../boards/panels/BrandDock";
 import type { ShaderConfig } from "../../../boards/shaders/shaderConfig";
 import { openStudio } from "../../../boards/studio/studioEvents";
+import { NewSvgButton } from "../../../boards/svgEditor/NewSvgButton";
 import { Button } from "../../ui/button";
 import { Tooltip } from "../../ui/tooltip";
 import type { ExternalImage, InsertTab } from "../BoardInsertPanel";
@@ -44,6 +45,8 @@ export interface BoardToolPanelProps {
   onAddNode: (nodeType: NodeTypeId, config?: Record<string, unknown>) => void;
   /** Places a brand kit's shader stack. */
   onAddShader: (shader: ShaderConfig) => void;
+  /** A new, empty SVG of this size, opened in the SVG editor. */
+  onAddSvg: (width: number, height: number) => void;
   onAddWritable: (kind: "note" | "text") => void;
   /** Drops a brand logo or library image onto the board. */
   onInsertImage: (image: ExternalImage) => void;
@@ -55,6 +58,7 @@ export function BoardToolPanel({
   onAddFrame,
   onAddNode,
   onAddShader,
+  onAddSvg,
   onAddWritable,
   onInsertImage,
   onTogglePicker,
@@ -114,6 +118,7 @@ export function BoardToolPanel({
             <HugeiconsIcon aria-hidden icon={Image01Icon} size={14} />
           </Button>
         </Tooltip>
+        <NewSvgButton onCreate={onAddSvg} />
         <Tooltip content="Collections" side="right">
           <Button
             onClick={() => onTogglePicker("collections")}

@@ -203,6 +203,7 @@ export function BoardEditor({
   const {
     addElement,
     addExternal,
+    addSvg,
     addFrame,
     addNode,
     addPhoto,
@@ -374,6 +375,7 @@ export function BoardEditor({
             onAddFrame={addFrame}
             onAddNode={addNode}
             onAddShader={addShader}
+            onAddSvg={addSvg}
             onAddWritable={addWritable}
             onInsertImage={addExternal}
             onTogglePicker={(at) => {

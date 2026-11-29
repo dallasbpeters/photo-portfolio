@@ -8,8 +8,12 @@
 const EVENT = "board-svg-editor-open";
 
 export interface SvgEditorRequest {
-  /** The item's element, measured so the editor opens exactly over it. */
-  anchor: HTMLElement;
+  /**
+   * The item's element, measured so the editor opens exactly over it. Left
+   * out (a new drawing, not yet drawn on the board), the drawing opens
+   * fitted to the window.
+   */
+  anchor?: HTMLElement;
   itemId: string;
   url: string;
 }

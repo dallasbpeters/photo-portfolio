@@ -11,13 +11,13 @@ import { onOpenSvgEditor, type SvgEditorRequest } from "./svgEditorEvents";
  */
 export function SvgEditorHost({ items }: { items: readonly BoardItem[] }) {
   const [open, setOpen] = useState<
-    (SvgEditorRequest & { rect: DOMRect }) | null
+    (SvgEditorRequest & { rect?: DOMRect }) | null
   >(null);
 
   useEffect(
     () =>
       onOpenSvgEditor((request) =>
-        setOpen({ ...request, rect: request.anchor.getBoundingClientRect() })
+        setOpen({ ...request, rect: request.anchor?.getBoundingClientRect() })
       ),
     []
   );

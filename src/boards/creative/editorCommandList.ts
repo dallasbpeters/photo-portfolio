@@ -25,6 +25,8 @@ export interface EditorOps {
   cycle: (step: 1 | -1) => void;
   each: (fn: (l: BoardItem) => Partial<BoardItem>) => void;
   layers: BoardItem[];
+  /** A new, empty SVG layer, opened in the SVG editor. */
+  newSvg: () => void;
   nudge: (dx: number, dy: number) => void;
   one: BoardItem | null;
   order: (id: string, how: Reorder) => void;
@@ -58,6 +60,7 @@ export const editorCommandList = (ops: EditorOps): Command[] => {
     cycle,
     each,
     layers,
+    newSvg,
     one,
     outline,
     vector,
@@ -150,6 +153,13 @@ export const editorCommandList = (ops: EditorOps): Command[] => {
       keys: ["shift+l"],
       label: "Arrow",
       run: () => shape("arrow"),
+    },
+    {
+      group: "Add",
+      id: "new-svg",
+      keys: ["shift+n"],
+      label: "New SVG",
+      run: newSvg,
     },
     {
       group: "Add",

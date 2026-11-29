@@ -18,11 +18,14 @@ import {
 } from "../io/itemClipboard";
 import { makeStack, stacksOnCopies } from "../stack/stackCommands";
 import { dropLayers, type LayerDrop } from "../stack/stackTree";
+import { blankSvg, svgDataUrl } from "../svgEditor/newSvg";
+import { openSvgEditor } from "../svgEditor/svgEditorEvents";
 import { applyTypeScale } from "./applyTypeScale";
 import {
   duplicate,
   layerKind,
   moveInStack,
+  newImage,
   newShape,
   newText,
   patchItems,
@@ -197,6 +200,29 @@ export const useEditorCommands = ({
       add(newShape(frame, items, tool, brandFill));
     }
   };
+  /**
+   * A new, empty SVG layer the size of the frame, opened in the SVG editor to
+   * draw over the design. It holds its blank file until the first Save.
+   */
+  const newSvg = () => {
+    if (!frame) {
+      return;
+    }
+    const url = svgDataUrl(blankSvg(frame.width, frame.height));
+    const layer = newImage(frame, items, url, frame.width / frame.height, 1);
+    add(layer);
+    // Once the layer is drawn, the editor opens over it.
+    requestAnimationFrame(() => {
+      const anchor = document.querySelector(
+        `[data-layer-id="${CSS.escape(layer.id)}"]`
+      );
+      openSvgEditor({
+        anchor: anchor instanceof HTMLElement ? anchor : undefined,
+        itemId: layer.id,
+        url,
+      });
+    });
+  };
   const text = (role: "body" | "headline") => {
     if (frame) {
       add(newText(frame, items, role, kitDoc));
@@ -341,6 +367,7 @@ export const useEditorCommands = ({
     cycle,
     each,
     layers,
+    newSvg,
     nudge,
     one,
     order,
