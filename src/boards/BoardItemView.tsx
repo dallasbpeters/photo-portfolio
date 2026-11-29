@@ -7,6 +7,7 @@ import { opacityCss } from "./creative/layerOpacity";
 import { useFitText } from "./creative/useFitText";
 import type { ResizeHandle } from "./geometry/alignmentGuides";
 import { nearestInput } from "./geometry/portGeometry";
+import { isPrimaryPress } from "./geometry/primaryPress";
 import { fitsContent, useAutoHeight } from "./hooks/useAutoHeight";
 import { INV_SCALE_VAR } from "./hooks/useCanvasViewport";
 import { itemBoxClassName } from "./itemBodies";
@@ -233,7 +234,7 @@ function itemPointerDown({
     // opened over a gesture holding everyone's old positions — which were
     // written back the moment it ended, undoing whatever the menu had just
     // done. The press still passes through, so the menu sees the selection.
-    if (e.button !== 0) {
+    if (!isPrimaryPress(e)) {
       return;
     }
     // Comment targeting: the press belongs to the item, not to a pan —

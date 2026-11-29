@@ -206,6 +206,43 @@ describe("BoardCanvas — selection", () => {
     await press(el, { button: 2 });
     expect(selected.length).toBe(before);
   });
+
+  it("treats a Control-click as the right-click it is on a Mac", async () => {
+    // The browser reports it as button 0, then opens the context menu.
+    const { box, selected } = await render([item({ id: "a" })]);
+    const before = selected.length;
+    const [el] = drawn(box);
+    if (!el) {
+      throw new Error("nothing drawn");
+    }
+    await press(el, { ctrlKey: true });
+    expect(selected.length).toBe(before);
+  });
+
+  it("starts no selection box from a Control-click on empty board", async () => {
+    // The menu swallowed the release, so a box begun here never ended: it
+    // followed the pointer and selected the whole board.
+    const { box } = await render([
+      item({ id: "a" }),
+      item({ id: "b", x: 400 }),
+    ]);
+    const surface = box.querySelector(".board-canvas__surface");
+    if (!surface) {
+      throw new Error("no surface");
+    }
+    await press(surface, { clientX: 5, clientY: 5, ctrlKey: true });
+    surface.dispatchEvent(
+      new PointerEvent("pointermove", {
+        bubbles: true,
+        clientX: 1100,
+        clientY: 700,
+        pointerId: 1,
+      })
+    );
+    await flush();
+    expect(box.querySelector(".board-canvas__marquee")).toBeNull();
+    expect(box.querySelectorAll(".board-item--selected").length).toBe(0);
+  });
 });
 
 describe("BoardCanvas — a board that is not yours", () => {

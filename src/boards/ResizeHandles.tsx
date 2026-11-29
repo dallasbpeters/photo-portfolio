@@ -1,4 +1,5 @@
 import type { ResizeHandle } from "./geometry/alignmentGuides";
+import { isPrimaryPress } from "./geometry/primaryPress";
 import "./ResizeHandles.css";
 
 interface ResizeHandlesProps {
@@ -43,7 +44,7 @@ export function ResizeHandles({ chromeScale, onStart }: ResizeHandlesProps) {
             e.stopPropagation();
             // Primary button only, as everywhere else on the canvas — a
             // right-click here should reach the context menu.
-            if (e.button !== 0) {
+            if (!isPrimaryPress(e)) {
               return;
             }
             onStart(corner.handle, e.clientX, e.clientY);

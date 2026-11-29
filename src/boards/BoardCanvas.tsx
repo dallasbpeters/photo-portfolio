@@ -38,6 +38,7 @@ import {
   containedIndices as indicesWithin,
   topmostAt,
 } from "./geometry/hitTest";
+import { isPrimaryPress } from "./geometry/primaryPress";
 import { minSizeFor, resizeBox } from "./geometry/resizeBox";
 import {
   applyMarquee,
@@ -1065,7 +1066,7 @@ export function BoardCanvas({
           // wrote stale positions back once the context menu closed.
           // A press on a port is already a wire drag; don't pan under it.
           if (
-            e.button !== 0 ||
+            !isPrimaryPress(e) ||
             wiring.isDragging ||
             (isDrawing && !panHeld.current)
           ) {
@@ -1097,7 +1098,7 @@ export function BoardCanvas({
           // A tool is chosen, so a press anywhere — over a shape or a picture
           // too — is a mark, not a grab: caught on the way down, before the
           // item under it can start dragging. Space still pans.
-          if (e.button !== 0 || !isDrawing || panHeld.current) {
+          if (!(isPrimaryPress(e) && isDrawing) || panHeld.current) {
             return;
           }
           e.stopPropagation();
