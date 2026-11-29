@@ -1,5 +1,6 @@
 import paper from "paper";
 import type { SvgEditorEngine } from "./engine";
+import { moveHandle } from "./handleMode";
 import {
   addPointAt,
   hideAddCueOnOtherTools,
@@ -129,20 +130,6 @@ const grabFor = (
   return { kind: "path", path };
 };
 
-/** Moves one handle; the other follows mirrored unless Alt breaks them. */
-const dragHandle = (
-  segment: paper.Segment,
-  side: "handle-in" | "handle-out",
-  event: paper.ToolEvent
-) => {
-  const moved = side === "handle-in" ? "handleIn" : "handleOut";
-  const other = side === "handle-in" ? "handleOut" : "handleIn";
-  segment[moved] = segment[moved].add(event.delta);
-  if (!(event.modifiers.alt || segment[other].isZero())) {
-    segment[other] = segment[moved].multiply(-1);
-  }
-};
-
 /** Every selected point in the document, in every path. */
 export const selectedSegments = (project: paper.Project): paper.Segment[] =>
   (project.getItems({ class: paper.Path }) as paper.Path[]).flatMap((path) =>
@@ -176,7 +163,7 @@ const dragGrab = (grab: Grab, event: paper.ToolEvent, delta: paper.Point) => {
       path.position = path.position.add(delta);
     }
   } else {
-    dragHandle(grab.segment, grab.kind, event);
+    moveHandle(grab.segment, grab.kind, event.delta, event.modifiers.alt);
   }
 };
 

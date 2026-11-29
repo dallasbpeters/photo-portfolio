@@ -2,6 +2,7 @@ import paper from "paper";
 import { parseFontRef } from "../../../config/fontRef.js";
 import { loadFontRefReady } from "../../theme/remoteFonts";
 import { installEffectsPreview, writeFilters } from "./effects";
+import { adoptLetterSpacing, installLetterSpacing } from "./letterSpacing";
 import { outlineSourceFor, textToPath } from "./outlineText";
 import { tagTextFonts, textFontRefs } from "./svgFonts";
 import { imagesToLinks } from "./svgImages";
@@ -220,6 +221,7 @@ export class SvgEditorEngine {
 
   constructor(canvas: HTMLCanvasElement, svg: string) {
     installEffectsPreview();
+    installLetterSpacing();
     this.scope = new paper.PaperScope();
     this.scope.setup(canvas);
     this.scope.settings.handleSize = 7;
@@ -295,6 +297,7 @@ export class SvgEditorEngine {
   private adoptTextFonts(svg: string) {
     const refs = textFontRefs(svg);
     const { texts } = this;
+    adoptLetterSpacing(texts, svg);
     texts.forEach((text, i) => {
       const ref =
         refs[i] ?? outlineSourceFor(String(text.fontFamily ?? "")) ?? null;
@@ -1120,12 +1123,7 @@ export class SvgEditorEngine {
       this.originalHeight ?? `${this.frame.height}`
     );
     // Which font each text is in, so the file reopens in the same faces.
-    tagTextFonts(
-      element,
-      this.texts.map((text) =>
-        typeof text.data.fontRef === "string" ? text.data.fontRef : null
-      )
-    );
+    tagTextFonts(element, this.texts);
     // Blur, grain, dither and posterize, as real filters (effects.ts).
     writeFilters(element);
     tidySvg(element, this.name);

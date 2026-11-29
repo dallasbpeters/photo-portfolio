@@ -1,5 +1,7 @@
+import type paper from "paper";
 import { parseFontRef } from "../../../config/fontRef.js";
 import { outlineFontFile } from "../studio/generators/vectorType";
+import { tagLetterSpacing } from "./letterSpacing";
 
 /**
  * Fonts through a saved SVG.
@@ -24,17 +26,18 @@ export const textFontRefs = (svg: string): (string | null)[] => {
   );
 };
 
-/** Each exported <text>, in order, marked with its font ref. */
-export const tagTextFonts = (
-  element: Element,
-  refs: (string | null | undefined)[]
-) => {
-  Array.from(element.querySelectorAll("text")).forEach((text, i) => {
-    const ref = refs[i];
-    if (ref) {
-      text.setAttribute(FONT_REF_ATTR, ref);
+/**
+ * Each exported <text>, in order, marked with its font ref, and its letter
+ * spacing written out (letterSpacing.ts).
+ */
+export const tagTextFonts = (element: Element, texts: paper.PointText[]) => {
+  Array.from(element.querySelectorAll("text")).forEach((node, i) => {
+    const ref = texts[i]?.data?.fontRef;
+    if (typeof ref === "string" && ref) {
+      node.setAttribute(FONT_REF_ATTR, ref);
     }
   });
+  tagLetterSpacing(element, texts);
 };
 
 const weightOf = (text: Element): number => {

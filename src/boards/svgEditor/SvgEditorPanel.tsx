@@ -26,6 +26,7 @@ import { ColorWell } from "../ColorWell";
 import { isTransparent } from "../drawing/drawing";
 import { duplicateSelection } from "./duplicate";
 import type { AlignEdge, BooleanOp, Paint, SvgEditorEngine } from "./engine";
+import { setLetterSpacing, spacingOf } from "./letterSpacing";
 import { SvgEditorEffects } from "./SvgEditorEffects";
 import { ActionRow, IconAction, PanelSection } from "./SvgEditorKit";
 import { SvgEditorShapeStyle } from "./SvgEditorShapeStyle";
@@ -180,6 +181,12 @@ function Typography({ engine }: { engine: SvgEditorEngine }) {
                 ))}
               </select>
             </label>
+            <NumberField
+              label="Spacing"
+              onApply={(value) => setLetterSpacing(engine, value)}
+              suffix="px"
+              value={spacingOf(text)}
+            />
           </div>
         </>
       ) : null}
