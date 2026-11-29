@@ -8,6 +8,7 @@ import { saveSvgEdit } from "../io/svgEditEvents";
 import { type Paint, SvgEditorEngine } from "./engine";
 import { togglePointAt } from "./pathPoints";
 import { RotateHandle } from "./RotateHandle";
+import { SvgEditorContextMenu } from "./SvgEditorContextMenu";
 import { SvgEditorDocument } from "./SvgEditorDocument";
 import { SvgEditorInspector } from "./SvgEditorInspector";
 import { SvgEditorLayers } from "./SvgEditorLayers";
@@ -41,7 +42,8 @@ const MODIFIER_KEYS = new Set(["Alt", "Control", "Meta", "Shift"]);
 const ignoresKeys = (event: KeyboardEvent, target = event.target) =>
   MODIFIER_KEYS.has(event.key) ||
   isTyping(target) ||
-  (target instanceof Element && target.closest('[role="dialog"]') !== null);
+  (target instanceof Element &&
+    target.closest('[role="dialog"], [role="menu"]') !== null);
 
 export function SvgEditor({
   defaultTitle,
@@ -524,6 +526,13 @@ export function SvgEditor({
           ref={canvasRef}
         />
         {engine && tool === "select" ? <RotateHandle engine={engine} /> : null}
+        {ready ? (
+          <SvgEditorContextMenu
+            canvas={canvasRef}
+            engine={engine}
+            tool={tool}
+          />
+        ) : null}
         {editing && engine ? (
           <TextField
             editing={editing}

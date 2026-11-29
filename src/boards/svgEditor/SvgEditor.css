@@ -649,3 +649,58 @@
   color: var(--board-ink);
   background: var(--board-surface);
 }
+
+/*
+ * The right-click menu (SvgEditorContextMenu.tsx): above the drawing, at the
+ * pointer. A menu genuinely sits above the work, so it has depth.
+ */
+.svg-editor-menu {
+  position: fixed;
+  z-index: var(--z-menu);
+  display: grid;
+  min-width: 13rem;
+  padding: 0.25rem;
+  font-size: 0.8125rem;
+  color: var(--board-ink);
+  background: var(--board-panel);
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--board-ink) 15%, transparent);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 8px 24px oklch(0 0 0 / 0.16);
+}
+
+.svg-editor-menu__group {
+  display: grid;
+}
+
+.svg-editor-menu__group + .svg-editor-menu__group {
+  padding-top: 0.25rem;
+  margin-top: 0.25rem;
+  border-top: var(--border-hairline) solid
+    color-mix(in oklch, var(--board-ink) 10%, transparent);
+}
+
+.svg-editor-menu__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 1.875rem;
+  padding: 0 0.5rem;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: calc(var(--radius-sm) - 2px);
+}
+
+.svg-editor-menu__item:hover,
+.svg-editor-menu__item:focus-visible {
+  outline: none;
+  background: color-mix(in oklch, var(--board-ink) 8%, transparent);
+}
+
+.svg-editor-menu__hint {
+  color: color-mix(in oklch, var(--board-ink) 50%, transparent);
+}
