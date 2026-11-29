@@ -1,3 +1,5 @@
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Link02Icon } from "@hugeicons-pro/core-solid-standard";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { BoardItem } from "../types";
@@ -44,7 +46,7 @@ export function ImageLinkButton({
       title="Copy a link to this picture that always shows its current version, to use anywhere"
       variant="ghost"
     >
-      Copy link
+      <HugeiconsIcon icon={Link02Icon} />
     </Button>
   );
 }

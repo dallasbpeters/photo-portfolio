@@ -339,6 +339,12 @@
   }
 }
 
+/* An icon on its own: square, so a row of them lines up. */
+.studio__button--icon {
+  justify-content: center;
+  padding: calc(var(--spacing) * 1.5);
+}
+
 .studio__button--primary {
   color: var(--color-board-surface);
   background: var(--color-board-ink);

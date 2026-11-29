@@ -1,15 +1,18 @@
+import type { IconSvgElement } from "@hugeicons/react";
+import { HugeiconsIcon } from "@hugeicons/react";
 import {
-  BookOpen,
-  Check,
-  Copy,
-  Download,
-  ImageIcon,
-  LayoutTemplate,
-  PaintBucket,
-  Plus,
-  RefreshCw,
-  Shuffle,
-} from "lucide-react";
+  Add01Icon,
+  BookOpen01Icon,
+  CssFile01Icon,
+  Image01Icon,
+  LayoutTemplateIcon,
+  PaintBucketIcon,
+  Png01Icon,
+  RefreshIcon,
+  ShuffleIcon,
+  Svg01Icon,
+  Tick02Icon,
+} from "@hugeicons-pro/core-stroke-sharp";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -19,6 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Tooltip } from "@/components/ui/tooltip";
 import { useAddGuidePage } from "../brand/FrameGuidePage";
 import { paletteFor } from "./chosenColors";
 import type { StudioComposition } from "./composition";
@@ -187,29 +191,48 @@ const placeMade = async (
   toast.success(`${toolName} added to the ${where}`);
 };
 
-/** What the main button says. */
-function PrimaryLabel({
-  editing,
-  where,
-}: {
-  editing?: StudioEditing;
-  where: string;
-}) {
+/** What the main button does: its icon and its name. */
+const primaryAction = (
+  editing: StudioEditing | undefined,
+  where: string
+): { icon: IconSvgElement; label: string } => {
   if (editing?.fill) {
-    return (
-      <>
-        <PaintBucket size={14} /> Fill the shape
-      </>
-    );
+    return { icon: PaintBucketIcon, label: "Fill the shape" };
   }
-  return editing ? (
-    <>
-      <RefreshCw size={14} /> Update the layer
-    </>
-  ) : (
-    <>
-      <Plus size={14} /> Add to {where}
-    </>
+  return editing
+    ? { icon: RefreshIcon, label: "Update the layer" }
+    : { icon: Add01Icon, label: `Add to ${where}` };
+};
+
+/**
+ * One action, as an icon. The name is the button's accessible name and the
+ * first line of its tooltip, so nothing is lost by dropping the words.
+ */
+function ActionButton({
+  className = "studio__button",
+  icon,
+  label,
+  onClick,
+  tip,
+}: {
+  className?: string;
+  icon: IconSvgElement;
+  label: string;
+  onClick: () => void;
+  /** More than the name, when the name alone does not say enough. */
+  tip?: string;
+}) {
+  return (
+    <Tooltip content={tip ? `${label}: ${tip}` : label}>
+      <button
+        aria-label={label}
+        className={`${className} studio__button--icon`}
+        onClick={onClick}
+        type="button"
+      >
+        <HugeiconsIcon icon={icon} size={16} />
+      </button>
+    </Tooltip>
   );
 }
 
@@ -228,25 +251,21 @@ function LayoutButtons({
   return (
     <>
       {addFrame ? (
-        <button
+        <ActionButton
           className="studio__button studio__button--primary"
+          icon={LayoutTemplateIcon}
+          label={updating ? "Update the frame" : "Add as frame"}
           onClick={() => void addFrame()}
-          title="A frame of editable layers: words, shapes, the picture"
-          type="button"
-        >
-          <LayoutTemplate size={14} />{" "}
-          {updating ? "Update the frame" : "Add as frame"}
-        </button>
+          tip="a frame of editable layers: words, shapes, the picture"
+        />
       ) : null}
       {addToGuide ? (
-        <button
-          className="studio__button"
+        <ActionButton
+          icon={BookOpen01Icon}
+          label="Add to brand guide"
           onClick={() => void addToGuide()}
-          title="Adds it as a frame and shows that frame on the brand guide page, live"
-          type="button"
-        >
-          <BookOpen size={14} /> Add to brand guide
-        </button>
+          tip="adds it as a frame and shows that frame on the brand guide page, live"
+        />
       ) : null}
     </>
   );
@@ -256,17 +275,15 @@ function LayoutButtons({
 function CssButton({ css }: { css: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <button
-      className="studio__button"
+    <ActionButton
+      icon={copied ? Tick02Icon : CssFile01Icon}
+      label={copied ? "CSS copied" : "Copy CSS"}
       onClick={() => {
         void navigator.clipboard?.writeText(css);
         setCopied(true);
         setTimeout(() => setCopied(false), 1500);
       }}
-      type="button"
-    >
-      {copied ? <Check size={14} /> : <Copy size={14} />} CSS
-    </button>
+    />
   );
 }
 
@@ -546,52 +563,42 @@ export function ImageToolView({
           updating={Boolean(editing?.frame)}
         />
         {editing?.frame ? null : (
-          <button
+          <ActionButton
             className={mainClass}
+            {...primaryAction(editing, where)}
             onClick={() => void add()}
-            type="button"
-          >
-            <PrimaryLabel editing={editing} where={where} />
-          </button>
+          />
         )}
         {frame && !editing?.fill ? (
-          <button
-            className="studio__button"
+          <ActionButton
+            icon={Image01Icon}
+            label="Set as background"
             onClick={() => void add(true)}
-            title="Fills the frame, behind every layer"
-            type="button"
-          >
-            <ImageIcon size={14} /> Set as background
-          </button>
+            tip="fills the frame, behind every layer"
+          />
         ) : null}
         {tool.params.some((p) => p.type === "seed") ? (
-          <button className="studio__button" onClick={shuffle} type="button">
-            <Shuffle size={14} /> Shuffle
-          </button>
+          <ActionButton icon={ShuffleIcon} label="Shuffle" onClick={shuffle} />
         ) : null}
-        <button
-          className="studio__button"
+        <ActionButton
+          icon={Png01Icon}
+          label="Download PNG"
           onClick={() =>
             void svgToPngBlob(svgNow(), size.w, size.h).then((b) =>
               saveBlob(b, `${fileName}.png`)
             )
           }
-          type="button"
-        >
-          <Download size={14} /> PNG
-        </button>
-        <button
-          className="studio__button"
+        />
+        <ActionButton
+          icon={Svg01Icon}
+          label="Download SVG"
           onClick={() =>
             saveBlob(
               new Blob([svgNow()], { type: "image/svg+xml" }),
               `${fileName}.svg`
             )
           }
-          type="button"
-        >
-          <Download size={14} /> SVG
-        </button>
+        />
         {css ? <CssButton css={css} /> : null}
       </div>
     </>

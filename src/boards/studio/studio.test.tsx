@@ -213,8 +213,8 @@ describe("StudioPanel", () => {
         />
       )
     );
-    const add = [...host.querySelectorAll("button")].find((b) =>
-      b.textContent?.includes("Add to board")
+    const add = [...host.querySelectorAll("button")].find(
+      (b) => b.getAttribute("aria-label") === "Add to board"
     );
     await act(async () => {
       add?.click();
@@ -240,8 +240,8 @@ describe("StudioPanel", () => {
         />
       )
     );
-    const add = [...host.querySelectorAll("button")].find((b) =>
-      b.textContent?.includes("Add to board")
+    const add = [...host.querySelectorAll("button")].find(
+      (b) => b.getAttribute("aria-label") === "Add to board"
     );
     await act(async () => {
       add?.click();

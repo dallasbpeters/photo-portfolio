@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 
 import type { BoardItem } from "../types";
+import { AffinityIcon } from "./AffinityIcon";
 import { FrameGuidePage } from "./brand/FrameGuidePage";
 import { FrameGuideSlot } from "./brand/FrameGuideSlot";
 import { FrameLogoButton } from "./brand/FrameLogoButton";
@@ -126,12 +127,17 @@ function EditorButton({
     return null;
   }
   // The fallback is a phrase, not a name — "Open in your editor" reads on a
-  // tooltip and "your editor" does not read on a button.
+  // tooltip and "your editor" does not read as a button's name.
   const label = editor === FALLBACK_EDITOR ? "Editor" : editor;
   return (
     <BarTip tip={`Open in ${editor} and save there to bring it back`}>
-      <Button onClick={() => onOpen(itemId)} size="xs" variant="ghost">
-        {label}
+      <Button
+        aria-label={`Open in ${label}`}
+        onClick={() => onOpen(itemId)}
+        size="xs"
+        variant="ghost"
+      >
+        <AffinityIcon />
       </Button>
     </BarTip>
   );

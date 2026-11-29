@@ -73,8 +73,8 @@ describe("Liquid Gradients in the Studio panel", () => {
     await userEvent.click(marble);
     await vi.waitFor(() => expect(signature(canvas)).not.toBe(silk));
 
-    const add = [...host.querySelectorAll("button")].find((b) =>
-      b.textContent?.includes("Add to board")
+    const add = [...host.querySelectorAll("button")].find(
+      (b) => b.getAttribute("aria-label") === "Add to board"
     );
     await act(async () => {
       add?.click();
