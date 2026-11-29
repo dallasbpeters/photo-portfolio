@@ -56,8 +56,7 @@ export function SvgEditorEffects({ engine }: { engine: SvgEditorEngine }) {
   }
   const fx = selectionEffects(engine);
   return (
-    <section className="svg-editor-panel__section">
-      <p className="svg-editor-panel__heading">Effects</p>
+    <>
       {FIELDS.map((field) => (
         <label
           className="svg-editor-panel__field"
@@ -83,6 +82,6 @@ export function SvgEditorEffects({ engine }: { engine: SvgEditorEngine }) {
         To clip a blurred shape: put the clipping shape on top, select both and
         press Clip.
       </p>
-    </section>
+    </>
   );
 }

@@ -111,9 +111,9 @@ it("shows a rotate handle over a selection, and dragging it turns the shape", as
   expect(Math.round(box?.height ?? 0)).toBe(100);
 });
 
-it("turns the selection a quarter with +90°", async () => {
+it("turns the selection a quarter with the Turn right 90° button", async () => {
   await open();
-  await act(() => button("+90°")?.click());
+  await act(() => button("Turn right 90°")?.click());
   const box = await savedBox();
   expect(Math.round(box?.width ?? 0)).toBe(40);
   expect(Math.round(box?.height ?? 0)).toBe(100);

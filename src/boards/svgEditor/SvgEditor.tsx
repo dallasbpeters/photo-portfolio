@@ -8,7 +8,8 @@ import { saveSvgEdit } from "../io/svgEditEvents";
 import { type Paint, SvgEditorEngine } from "./engine";
 import { togglePointAt } from "./pathPoints";
 import { RotateHandle } from "./RotateHandle";
-import { SvgEditorDrawer } from "./SvgEditorDrawer";
+import { SvgEditorDocument } from "./SvgEditorDocument";
+import { SvgEditorInspector } from "./SvgEditorInspector";
 import { SvgEditorLayers } from "./SvgEditorLayers";
 import { SvgEditorPanel } from "./SvgEditorPanel";
 import { SvgEditorPointTools } from "./SvgEditorPointTools";
@@ -16,78 +17,17 @@ import { shortcutFor } from "./shortcuts";
 import { splitAtPoints } from "./splitJoin";
 import { embedTextFonts } from "./svgFonts";
 import { packImages } from "./svgImages";
-import { createTools, selectedSegments, textAt } from "./tools";
+import { TOOLS } from "./toolList";
+import { createTools, selectedSegments, type ToolName, textAt } from "./tools";
 import "./SvgEditor.css";
 import { HugeiconsIcon } from "@hugeicons/react";
-import {
-  AlignSelectionIcon,
-  EaseCurveControlPointsIcon,
-  OvalIcon,
-  PenTool01Icon,
-  SquareIcon,
-  TextFontIcon,
-} from "@hugeicons-pro/core-stroke-sharp";
 import FitToScreenIcon from "@hugeicons-pro/core-stroke-sharp/FitToScreenIcon";
 import Redo02Icon from "@hugeicons-pro/core-stroke-sharp/Redo02Icon";
 import Undo02Icon from "@hugeicons-pro/core-stroke-sharp/Undo02Icon";
 
-type ToolName = "select" | "direct" | "pen" | "rect" | "ellipse" | "text";
-
-interface ToolItem {
-  icon: typeof AlignSelectionIcon; // <-- Uses the exact IconSvgObject type from your Pro icons
-  key: string;
-  label: string;
-  name: ToolName;
-  title: string;
-}
-
-const TOOLS: ToolItem[] = [
-  {
-    icon: AlignSelectionIcon,
-    key: "v",
-    label: "Select",
-    name: "select",
-    title: "Select and move (V)",
-  },
-  {
-    icon: EaseCurveControlPointsIcon,
-    key: "a",
-    label: "Points",
-    name: "direct",
-    title: "Edit points and curves (A)",
-  },
-  {
-    icon: PenTool01Icon,
-    key: "p",
-    label: "Pen",
-    name: "pen",
-    title: "Draw Bézier paths (P)",
-  },
-  {
-    icon: SquareIcon,
-    key: "r",
-    label: "Rect",
-    name: "rect",
-    title: "Rectangle (R)",
-  },
-  {
-    icon: OvalIcon,
-    key: "e",
-    label: "Ellipse",
-    name: "ellipse",
-    title: "Ellipse (E)",
-  },
-  {
-    icon: TextFontIcon,
-    key: "t",
-    label: "Text",
-    name: "text",
-    title: "Text: click to type (T)",
-  },
-];
-
 const ZOOM_STEP = 1.1;
-const TOOLS_DOWN = "svg-editor-tools:down";
+/** Set when the tool bar was turned to run across; down the left is the default. */
+const TOOLS_ACROSS = "svg-editor-tools:across";
 /** Smaller than this on the board, the drawing opens fitted to the window. */
 const MIN_IN_PLACE = 160;
 
@@ -138,15 +78,16 @@ export function SvgEditor({
   const stageRef = useRef<HTMLDivElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
   const drag = useDraggablePanel("svg-editor-tools:position");
-  // The tool bar runs across or down the screen, as it was left.
+  // The tool bar runs down the left, as in any drawing app, or across the
+  // top if it was turned that way.
   const [across, setAcross] = useState(
-    () => localStorage.getItem(TOOLS_DOWN) === null
+    () => localStorage.getItem(TOOLS_ACROSS) !== null
   );
   useEffect(() => {
     if (across) {
-      localStorage.removeItem(TOOLS_DOWN);
+      localStorage.setItem(TOOLS_ACROSS, "1");
     } else {
-      localStorage.setItem(TOOLS_DOWN, "1");
+      localStorage.removeItem(TOOLS_ACROSS);
     }
   }, [across]);
   // Kept on screen when the window shrinks. Read through a ref, so the
@@ -471,7 +412,9 @@ export function SvgEditor({
   const engine = engineRef.current;
   const ready = engine && state === "ready";
   return (
-    <div className="svg-editor" data-owns-keys="">
+    // Drawn at the top of the page, outside the board: data-surface points
+    // the buttons' colors at the board's ink here too (see index.css).
+    <div className="svg-editor" data-owns-keys="" data-surface="board">
       <div
         aria-label="Tools"
         className={[
@@ -555,19 +498,6 @@ export function SvgEditor({
         >
           <RotateCw aria-hidden size={14} />
         </Button>
-        <span className="svg-editor__divider" />
-        <div className="svg-editor__actions">
-          <Button onClick={close} size="sm" variant="ghost">
-            Cancel
-          </Button>
-          <Button
-            disabled={saving || state !== "ready"}
-            onClick={() => void save()}
-            size="sm"
-          >
-            {saving ? "Saving…" : "Save"}
-          </Button>
-        </div>
       </div>
 
       <div className="svg-editor__stage" ref={stageRef}>
@@ -579,9 +509,12 @@ export function SvgEditor({
           />
         ) : null}
         {state === "failed" ? (
-          <p className="svg-editor__message">
-            This SVG couldn't be read, so it can't be edited here.
-          </p>
+          <div className="svg-editor__message">
+            <p>This SVG couldn't be read, so it can't be edited here.</p>
+            <Button onClick={onClose} size="sm" variant="outline">
+              Close
+            </Button>
+          </div>
         ) : null}
         <canvas
           className="svg-editor__canvas"
@@ -605,8 +538,20 @@ export function SvgEditor({
       </div>
 
       {ready ? (
-        <SvgEditorDrawer
-          edit={
+        <SvgEditorInspector
+          actions={
+            <>
+              <Button onClick={close} size="sm" variant="ghost">
+                Cancel
+              </Button>
+              <Button disabled={saving} onClick={() => void save()} size="sm">
+                {saving ? "Saving…" : "Save"}
+              </Button>
+            </>
+          }
+          artboard={<SvgEditorDocument engine={engine} />}
+          layers={<SvgEditorLayers engine={engine} />}
+          properties={
             <SvgEditorPanel
               count={count}
               engine={engine}
@@ -614,7 +559,6 @@ export function SvgEditor({
               paint={paint}
             />
           }
-          layers={<SvgEditorLayers engine={engine} />}
           title={engine.title || defaultTitle || "Drawing"}
         />
       ) : null}

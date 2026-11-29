@@ -5,7 +5,7 @@ import { page } from "vitest/browser";
 
 /**
  * The SVG editor as it opens over an item: it loads the file, the panel
- * follows the selection, Combine works from the panel, and Save hands the
+ * follows the selection, Unite works from the panel, and Save hands the
  * file to the board's save.
  */
 
@@ -28,6 +28,8 @@ const flush = () =>
   act(() => new Promise<void>((resolve) => setTimeout(resolve, 50)));
 
 /** A button by its words, or by its label when it is an icon. */
+const UNITE = "Unite: join into one shape";
+
 const button = (label: string) =>
   [...document.querySelectorAll("button")].find(
     (b) => b.textContent === label || b.getAttribute("aria-label") === label
@@ -69,11 +71,11 @@ describe("SvgEditor", () => {
         new KeyboardEvent("keydown", { key: "a", metaKey: true })
       );
     });
-    expect(button("Unite")).toBeTruthy();
-    expect(document.body.textContent).toContain("Paint");
+    expect(button(UNITE)).toBeTruthy();
+    expect(document.body.textContent).toContain("Appearance");
 
-    await act(() => button("Unite")?.click());
-    expect(button("Unite")).toBeUndefined();
+    await act(() => button(UNITE)?.click());
+    expect(button(UNITE)).toBeUndefined();
 
     await act(() => button("Save")?.click());
     await flush();
@@ -178,19 +180,19 @@ describe("SvgEditor", () => {
         new KeyboardEvent(type, { bubbles: true, key: "Shift", shiftKey: true })
       );
     await act(() => click(40, 40));
-    expect(document.body.textContent).toContain("Paint");
-    expect(button("Unite")).toBeUndefined();
+    expect(document.body.textContent).toContain("Appearance");
+    expect(button(UNITE)).toBeUndefined();
     // Shift held as a person holds it: pressed on the keyboard first.
     await act(() => {
       shift("keydown");
       click(160, 160, true);
       shift("keyup");
     });
-    expect(button("Unite")).toBeTruthy();
+    expect(button(UNITE)).toBeTruthy();
   });
 
-  it("opens in place over its item, with the drawer and a turning tool bar", async () => {
-    localStorage.removeItem("svg-editor-tools:down");
+  it("opens in place over its item, with the right panel and a turning tool bar", async () => {
+    localStorage.removeItem("svg-editor-tools:across");
     host = document.createElement("div");
     document.body.append(host);
     root = createRoot(host);
@@ -213,17 +215,25 @@ describe("SvgEditor", () => {
     ).getBoundingClientRect();
     expect(Math.round(board.left)).toBe(300);
     expect(Math.round(board.width)).toBe(360);
-    // Paint, effects and layers are in the drawer, on two tabs.
-    const drawer = document.querySelector(".svg-editor-drawer") as HTMLElement;
-    expect(drawer.textContent).toContain("Paint & effects");
+    // Properties, layers and the artboard are in the right panel, on tabs.
+    localStorage.removeItem("svg-editor:tab");
+    const panel = document.querySelector(
+      ".svg-editor-inspector"
+    ) as HTMLElement;
+    expect(panel).not.toBeNull();
     await act(() => button("Layers")?.click());
-    expect(drawer.querySelector(".svg-editor-layers")).not.toBeNull();
-    // Save is on the tool bar, which turns to run down the screen.
+    expect(panel.querySelector(".svg-editor-layers")).not.toBeNull();
+    await act(() => button("Artboard")?.click());
+    expect(panel.textContent).toContain("Artboard (viewBox)");
+    await act(() => button("Properties")?.click());
+    // Save is at the foot of the panel. The tool bar runs down the left,
+    // and turns to run across.
+    expect(panel.textContent).toContain("Save");
     const bar = document.querySelector(".svg-editor__toolbar") as HTMLElement;
-    expect(bar.textContent).toContain("Save");
-    await act(() => button("Run the tools down")?.click());
     expect(bar.classList.contains("svg-editor__toolbar--down")).toBe(true);
-    localStorage.removeItem("svg-editor-tools:down");
+    await act(() => button("Run the tools across")?.click());
+    expect(bar.classList.contains("svg-editor__toolbar--down")).toBe(false);
+    localStorage.removeItem("svg-editor-tools:across");
   });
 
   it("moves the tool bar by its grip and remembers where", async () => {

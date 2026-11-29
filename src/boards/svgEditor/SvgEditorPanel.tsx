@@ -1,47 +1,75 @@
+import type { IconSvgElement } from "@hugeicons/react";
+import AlignBottomIcon from "@hugeicons-pro/core-stroke-sharp/AlignBottomIcon";
+import AlignHorizontalCenterIcon from "@hugeicons-pro/core-stroke-sharp/AlignHorizontalCenterIcon";
+import AlignLeftIcon from "@hugeicons-pro/core-stroke-sharp/AlignLeftIcon";
+import AlignRightIcon from "@hugeicons-pro/core-stroke-sharp/AlignRightIcon";
+import AlignTopIcon from "@hugeicons-pro/core-stroke-sharp/AlignTopIcon";
+import AlignVerticalCenterIcon from "@hugeicons-pro/core-stroke-sharp/AlignVerticalCenterIcon";
+import Copy01Icon from "@hugeicons-pro/core-stroke-sharp/Copy01Icon";
+import CropIcon from "@hugeicons-pro/core-stroke-sharp/CropIcon";
+import Delete02Icon from "@hugeicons-pro/core-stroke-sharp/Delete02Icon";
+import GroupItemsIcon from "@hugeicons-pro/core-stroke-sharp/GroupItemsIcon";
+import LayerBringForwardIcon from "@hugeicons-pro/core-stroke-sharp/LayerBringForwardIcon";
+import LayerMask01Icon from "@hugeicons-pro/core-stroke-sharp/LayerMask01Icon";
+import LayerSendBackwardIcon from "@hugeicons-pro/core-stroke-sharp/LayerSendBackwardIcon";
+import SquareSplitHorizontalIcon from "@hugeicons-pro/core-stroke-sharp/SquareSplitHorizontalIcon";
+import SquaresExcludeIcon from "@hugeicons-pro/core-stroke-sharp/SquaresExcludeIcon";
+import SquaresIntersectIcon from "@hugeicons-pro/core-stroke-sharp/SquaresIntersectIcon";
+import SquaresSubtractIcon from "@hugeicons-pro/core-stroke-sharp/SquaresSubtractIcon";
+import SquaresUniteIcon from "@hugeicons-pro/core-stroke-sharp/SquaresUniteIcon";
+import TextSquareIcon from "@hugeicons-pro/core-stroke-sharp/TextSquareIcon";
+import UngroupItemsIcon from "@hugeicons-pro/core-stroke-sharp/UngroupItemsIcon";
+import Unlink04Icon from "@hugeicons-pro/core-stroke-sharp/Unlink04Icon";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import { BoardFontPicker } from "../BoardFontPicker";
 import { ColorWell } from "../ColorWell";
 import { isTransparent } from "../drawing/drawing";
 import { duplicateSelection } from "./duplicate";
 import type { AlignEdge, BooleanOp, Paint, SvgEditorEngine } from "./engine";
-import { SvgEditorDocument } from "./SvgEditorDocument";
 import { SvgEditorEffects } from "./SvgEditorEffects";
-import { SvgEditorRotate } from "./SvgEditorRotate";
+import { ActionRow, IconAction, PanelSection } from "./SvgEditorKit";
 import { SvgEditorShapeStyle } from "./SvgEditorShapeStyle";
 import { SvgEditorTextTransform } from "./SvgEditorTextTransform";
-import { setKeepProportions, useKeepProportions } from "./scale";
+import { NumberField, SvgEditorTransform } from "./SvgEditorTransform";
 
 /**
- * The editor's side panel: the selected shapes' paint, then what can be
- * done with them. Each control is there only when it can act on the
- * selection, so the panel says what is possible without greyed-out rows.
+ * The Properties tab of the editor's right panel: the selection's
+ * appearance, then where it is, its text, how it lines up and what can be
+ * made of it. Each section is there only when it can act on the selection,
+ * and folds away when it isn't wanted.
  */
 
-const BOOLEANS: { label: string; op: BooleanOp; title: string }[] = [
-  { label: "Unite", op: "unite", title: "Join the shapes into one" },
+const BOOLEANS: { icon: IconSvgElement; label: string; op: BooleanOp }[] = [
+  { icon: SquaresUniteIcon, label: "Unite: join into one shape", op: "unite" },
   {
-    label: "Subtract",
+    icon: SquaresSubtractIcon,
+    label: "Subtract: take the top shapes away from the bottom one",
     op: "subtract",
-    title: "Take the shapes above away from the bottom one",
   },
   {
-    label: "Intersect",
+    icon: SquaresIntersectIcon,
+    label: "Intersect: keep only where they overlap",
     op: "intersect",
-    title: "Keep only where they overlap",
   },
-  { label: "Exclude", op: "exclude", title: "Keep only where they don't" },
-  { label: "Divide", op: "divide", title: "Cut them into separate pieces" },
+  {
+    icon: SquaresExcludeIcon,
+    label: "Exclude: keep only where they don't overlap",
+    op: "exclude",
+  },
+  {
+    icon: SquareSplitHorizontalIcon,
+    label: "Divide: cut into separate pieces",
+    op: "divide",
+  },
 ];
 
-/** Edges and centres, across then down, as the buttons read. */
-const ALIGNS: [AlignEdge, string][] = [
-  ["left", "Left"],
-  ["center", "Centre"],
-  ["right", "Right"],
-  ["top", "Top"],
-  ["middle", "Middle"],
-  ["bottom", "Bottom"],
+const ALIGNS: { edge: AlignEdge; icon: IconSvgElement; name: string }[] = [
+  { edge: "left", icon: AlignLeftIcon, name: "left" },
+  { edge: "center", icon: AlignHorizontalCenterIcon, name: "centre" },
+  { edge: "right", icon: AlignRightIcon, name: "right" },
+  { edge: "top", icon: AlignTopIcon, name: "top" },
+  { edge: "middle", icon: AlignVerticalCenterIcon, name: "middle" },
+  { edge: "bottom", icon: AlignBottomIcon, name: "bottom" },
 ];
 
 const FONT_WEIGHTS: [string, string][] = [
@@ -54,25 +82,253 @@ const FONT_WEIGHTS: [string, string][] = [
 const paintOrNull = (value: string): string | null =>
   !value || isTransparent(value) || value === "none" ? null : value;
 
-/** Whether a corner drag keeps the selection's proportions (scale.ts). */
-function KeepProportions() {
-  const keep = useKeepProportions();
+function Appearance({
+  engine,
+  paint,
+}: {
+  engine: SvgEditorEngine;
+  paint: Paint;
+}) {
   return (
-    <section className="svg-editor-panel__section">
-      <p className="svg-editor-panel__heading">Scale</p>
-      <label className="svg-editor-panel__field">
-        <input
-          checked={keep}
-          onChange={(e) => setKeepProportions(e.target.checked)}
-          type="checkbox"
+    <PanelSection title="Appearance">
+      <div className="svg-editor-paint">
+        <div className="svg-editor-paint__well">
+          <ColorWell
+            allowNone
+            label="Fill"
+            noVars
+            onChange={(fill) => engine.setPaint({ fill: paintOrNull(fill) })}
+            value={paint.fill ?? "transparent"}
+          />
+          Fill
+        </div>
+        <div className="svg-editor-paint__well">
+          <ColorWell
+            allowNone
+            label="Stroke"
+            noVars
+            onChange={(stroke) =>
+              engine.setPaint({ stroke: paintOrNull(stroke) })
+            }
+            value={paint.stroke ?? "transparent"}
+          />
+          Stroke
+        </div>
+      </div>
+      <div className="svg-editor-fields">
+        <NumberField
+          label="Stroke"
+          onApply={(strokeWidth) =>
+            engine.setPaint({ strokeWidth: Math.max(0, strokeWidth) })
+          }
+          suffix="px"
+          value={paint.strokeWidth}
         />
-        <span>Keep proportions</span>
-      </label>
-      <p className="svg-editor-panel__hint">
-        Drag a corner of the selection. Hold Shift to do the opposite for one
-        drag.
-      </p>
-    </section>
+        <NumberField
+          label="Opacity"
+          onApply={(opacity) =>
+            engine.setPaint({
+              opacity: Math.min(100, Math.max(0, opacity)) / 100,
+            })
+          }
+          suffix="%"
+          value={Math.round(paint.opacity * 100)}
+        />
+      </div>
+      <SvgEditorShapeStyle engine={engine} />
+    </PanelSection>
+  );
+}
+
+function Typography({ engine }: { engine: SvgEditorEngine }) {
+  const { text } = engine;
+  return (
+    <PanelSection title="Typography">
+      {text ? (
+        <>
+          {/* The same font picker as the board's text and the Studio. */}
+          <BoardFontPicker
+            onChange={(value) => engine.setTextFont(value)}
+            value={
+              typeof text.data?.fontRef === "string"
+                ? text.data.fontRef
+                : String(text.fontFamily ?? "") || null
+            }
+          />
+          <div className="svg-editor-fields">
+            <NumberField
+              label="Size"
+              onApply={(fontSize) =>
+                fontSize > 0 && engine.setTextStyle({ fontSize })
+              }
+              suffix="px"
+              value={Number(text.fontSize) || 0}
+            />
+            <label className="svg-editor-field">
+              <span className="svg-editor-field__label">Weight</span>
+              <select
+                className="svg-editor-field__input"
+                onChange={(e) =>
+                  engine.setTextStyle({ fontWeight: e.target.value })
+                }
+                value={String(text.fontWeight ?? "normal")}
+              >
+                {FONT_WEIGHTS.map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </>
+      ) : null}
+      <SvgEditorTextTransform engine={engine} />
+      <ActionRow>
+        <IconAction
+          icon={TextSquareIcon}
+          label="Convert text to outlines: it looks the same everywhere, but can't be retyped"
+          onClick={async () => {
+            const { converted, missing } = await engine.outlineText();
+            if (missing.length > 0) {
+              toast.error(
+                `Couldn't find ${missing.join(", ")} to outline. That text is left as text.`
+              );
+            } else if (converted > 0) {
+              toast.success(
+                converted === 1
+                  ? "Text turned into shapes"
+                  : `${converted} texts turned into shapes`
+              );
+            }
+          }}
+        />
+      </ActionRow>
+    </PanelSection>
+  );
+}
+
+function Arrange({
+  count,
+  engine,
+}: {
+  count: number;
+  engine: SvgEditorEngine;
+}) {
+  const to = count >= 2 ? "edges of the selection" : "the artboard";
+  return (
+    <PanelSection title="Align and arrange">
+      <ActionRow>
+        {ALIGNS.map(({ edge, icon, name }) => (
+          <IconAction
+            icon={icon}
+            key={edge}
+            label={`Align ${name} to ${to}`}
+            onClick={() => engine.align(edge)}
+          />
+        ))}
+      </ActionRow>
+      <ActionRow>
+        <IconAction
+          icon={LayerBringForwardIcon}
+          label="Bring forward"
+          onClick={() => engine.forward()}
+        />
+        <IconAction
+          icon={LayerSendBackwardIcon}
+          label="Send backward"
+          onClick={() => engine.backward()}
+        />
+        {count >= 2 ? (
+          <IconAction
+            icon={GroupItemsIcon}
+            label="Group (⌘G)"
+            onClick={() => engine.group()}
+          />
+        ) : (
+          <IconAction
+            icon={UngroupItemsIcon}
+            label="Ungroup"
+            onClick={() => engine.ungroup()}
+          />
+        )}
+        <IconAction
+          icon={Copy01Icon}
+          label="Duplicate (⌘D)"
+          onClick={() => duplicateSelection(engine)}
+        />
+        <IconAction
+          icon={Delete02Icon}
+          label="Delete"
+          onClick={() => engine.deleteSelection()}
+        />
+      </ActionRow>
+    </PanelSection>
+  );
+}
+
+function Combine({
+  count,
+  engine,
+  onFailed,
+}: {
+  count: number;
+  engine: SvgEditorEngine;
+  onFailed: (message: string) => void;
+}) {
+  return (
+    <PanelSection title="Pathfinder and clip">
+      {count >= 2 ? (
+        <ActionRow>
+          {BOOLEANS.map(({ icon, label, op }) => (
+            <IconAction
+              icon={icon}
+              key={op}
+              label={label}
+              onClick={() => {
+                if (!engine.combine(op)) {
+                  onFailed("Combine works on paths only");
+                }
+              }}
+            />
+          ))}
+        </ActionRow>
+      ) : null}
+      <ActionRow>
+        {count >= 2 ? (
+          <>
+            <IconAction
+              icon={CropIcon}
+              label="Clip: the top shape or text cuts the rest to its outline"
+              onClick={async () => {
+                const problem = await engine.clip();
+                if (problem) {
+                  onFailed(problem);
+                }
+              }}
+            />
+            <IconAction
+              icon={LayerMask01Icon}
+              label="Mask: the top item shows the rest where it is light"
+              onClick={() => {
+                if (!engine.mask()) {
+                  onFailed("Select two or more");
+                }
+              }}
+            />
+          </>
+        ) : null}
+        <IconAction
+          icon={Unlink04Icon}
+          label="Release the clip or mask, keeping the shapes"
+          onClick={() => {
+            if (!engine.release()) {
+              onFailed("Select a clipped or masked group");
+            }
+          }}
+        />
+      </ActionRow>
+    </PanelSection>
   );
 }
 
@@ -88,286 +344,31 @@ export function SvgEditorPanel({
   onFailed: (message: string) => void;
   paint: Paint | null;
 }) {
-  const run = (done: boolean, message: string) => {
-    if (!done) {
-      onFailed(message);
-    }
-  };
-  const { text } = engine;
+  if (count === 0 && !paint) {
+    return (
+      <p className="svg-editor-panel__hint">
+        Select a shape to change it. Shift-click adds to the selection.
+        Right-click a shape or a point for more.
+      </p>
+    );
+  }
   return (
     <div className="svg-editor-panel">
-      <SvgEditorDocument engine={engine} />
-      {text ? (
-        <section className="svg-editor-panel__section">
-          <p className="svg-editor-panel__heading">Font</p>
-          {/* The same font picker as the board's text and the Studio. */}
-          <BoardFontPicker
-            onChange={(value) => engine.setTextFont(value)}
-            value={
-              typeof text.data?.fontRef === "string"
-                ? text.data.fontRef
-                : String(text.fontFamily ?? "") || null
-            }
-          />
-          <label className="svg-editor-panel__field">
-            <span>Size</span>
-            <input
-              className="svg-editor-panel__number"
-              min={1}
-              onChange={(e) =>
-                engine.setTextStyle({ fontSize: Number(e.target.value) })
-              }
-              type="number"
-              value={Math.round(Number(text.fontSize) || 0)}
-            />
-          </label>
-          <label className="svg-editor-panel__field">
-            <span>Weight</span>
-            <select
-              className="svg-editor-panel__number"
-              onChange={(e) =>
-                engine.setTextStyle({ fontWeight: e.target.value })
-              }
-              value={String(text.fontWeight ?? "normal")}
-            >
-              {FONT_WEIGHTS.map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
-        </section>
+      {paint ? <Appearance engine={engine} paint={paint} /> : null}
+      {count > 0 ? (
+        <PanelSection title="Transform">
+          <SvgEditorTransform engine={engine} />
+        </PanelSection>
       ) : null}
-      <SvgEditorTextTransform engine={engine} />
-      {engine.hasText ? (
-        <section className="svg-editor-panel__section">
-          <Button
-            onClick={async () => {
-              const { converted, missing } = await engine.outlineText();
-              if (missing.length > 0) {
-                toast.error(
-                  `Couldn't find ${missing.join(", ")} to outline. That text is left as text.`
-                );
-              } else if (converted > 0) {
-                toast.success(
-                  converted === 1
-                    ? "Text turned into shapes"
-                    : `${converted} texts turned into shapes`
-                );
-              }
-            }}
-            size="xs"
-            title="Turn the text into shapes, so it looks the same wherever the SVG is shown. It can't be retyped after."
-            variant="outline"
-          >
-            Convert to outlines
-          </Button>
-          <p className="svg-editor-panel__hint">
-            On the board, live text only shows in its font where that font is
-            installed. Outlines look the same everywhere.
-          </p>
-        </section>
+      {engine.hasText ? <Typography engine={engine} /> : null}
+      {count > 0 ? <Arrange count={count} engine={engine} /> : null}
+      {count > 0 ? (
+        <Combine count={count} engine={engine} onFailed={onFailed} />
       ) : null}
       {count > 0 ? (
-        <section className="svg-editor-panel__section">
-          <p className="svg-editor-panel__heading">Rotate</p>
-          <SvgEditorRotate engine={engine} />
-        </section>
-      ) : null}
-      {count > 0 ? <KeepProportions /> : null}
-      {paint ? (
-        <section className="svg-editor-panel__section">
-          <p className="svg-editor-panel__heading">Paint</p>
-          <ColorWell
-            allowNone
-            label="Fill"
-            noVars
-            onChange={(fill) => engine.setPaint({ fill: paintOrNull(fill) })}
-            value={paint.fill ?? "transparent"}
-          />
-          <ColorWell
-            allowNone
-            label="Stroke"
-            noVars
-            onChange={(stroke) =>
-              engine.setPaint({ stroke: paintOrNull(stroke) })
-            }
-            value={paint.stroke ?? "transparent"}
-          />
-          <label className="svg-editor-panel__field">
-            <span>Stroke width</span>
-            <input
-              className="svg-editor-panel__number"
-              min={0}
-              onChange={(e) =>
-                engine.setPaint({ strokeWidth: Number(e.target.value) || 0 })
-              }
-              step={0.5}
-              type="number"
-              value={Number(paint.strokeWidth.toFixed(2))}
-            />
-          </label>
-          <SvgEditorShapeStyle engine={engine} />
-          <label className="svg-editor-panel__field">
-            <span>Opacity</span>
-            <input
-              className="svg-editor-panel__number"
-              max={100}
-              min={0}
-              onChange={(e) =>
-                engine.setPaint({ opacity: Number(e.target.value) / 100 })
-              }
-              type="number"
-              value={Math.round(paint.opacity * 100)}
-            />
-          </label>
-        </section>
-      ) : (
-        <p className="svg-editor-panel__hint">
-          Select a shape to change its fill and stroke. Shift-click adds to the
-          selection. Drag the round handle above a selection to rotate; Shift
-          turns in 15° steps. With Points, C cuts a path at the selected points
-          and ⌘J joins two end points.
-        </p>
-      )}
-
-      <SvgEditorEffects engine={engine} />
-
-      {count >= 2 ? (
-        <section className="svg-editor-panel__section">
-          <p className="svg-editor-panel__heading">Combine</p>
-          <div className="svg-editor-panel__grid">
-            {BOOLEANS.map(({ label, op, title }) => (
-              <Button
-                key={op}
-                onClick={() =>
-                  run(engine.combine(op), "Combine works on paths only")
-                }
-                size="xs"
-                title={title}
-                variant="outline"
-              >
-                {label}
-              </Button>
-            ))}
-          </div>
-        </section>
-      ) : null}
-
-      {count > 0 ? (
-        <section className="svg-editor-panel__section">
-          <p className="svg-editor-panel__heading">Clip and mask</p>
-          <div className="svg-editor-panel__grid">
-            {count >= 2 ? (
-              <>
-                <Button
-                  onClick={async () => {
-                    const problem = await engine.clip();
-                    if (problem) {
-                      onFailed(problem);
-                    }
-                  }}
-                  size="xs"
-                  title="The top shape or text cuts the rest to its outline: put text over an image and Clip to fill the letters with it"
-                  variant="outline"
-                >
-                  Clip
-                </Button>
-                <Button
-                  onClick={() => run(engine.mask(), "Select two or more")}
-                  size="xs"
-                  title="The top item shows the rest where it is light"
-                  variant="outline"
-                >
-                  Mask
-                </Button>
-              </>
-            ) : null}
-            <Button
-              onClick={() =>
-                run(engine.release(), "Select a clipped or masked group")
-              }
-              size="xs"
-              title="Take the clip or mask off, keeping the shapes"
-              variant="outline"
-            >
-              Release
-            </Button>
-          </div>
-        </section>
-      ) : null}
-
-      {count > 0 ? (
-        <section className="svg-editor-panel__section">
-          <p className="svg-editor-panel__heading">Align</p>
-          <div className="svg-editor-panel__grid svg-editor-panel__grid--three">
-            {ALIGNS.map(([edge, label]) => (
-              <Button
-                key={edge}
-                onClick={() => engine.align(edge)}
-                size="xs"
-                title={
-                  count >= 2
-                    ? `Align ${label.toLowerCase()} edges of the selection`
-                    : `Align ${label.toLowerCase()} to the artboard`
-                }
-                variant="outline"
-              >
-                {label}
-              </Button>
-            ))}
-          </div>
-          <p className="svg-editor-panel__heading">Arrange</p>
-          <div className="svg-editor-panel__grid">
-            <Button
-              onClick={() => engine.forward()}
-              size="xs"
-              variant="outline"
-            >
-              Forward
-            </Button>
-            <Button
-              onClick={() => engine.backward()}
-              size="xs"
-              variant="outline"
-            >
-              Backward
-            </Button>
-            {count >= 2 ? (
-              <Button
-                onClick={() => engine.group()}
-                size="xs"
-                variant="outline"
-              >
-                Group
-              </Button>
-            ) : (
-              <Button
-                onClick={() => engine.ungroup()}
-                size="xs"
-                variant="outline"
-              >
-                Ungroup
-              </Button>
-            )}
-            <Button
-              onClick={() => duplicateSelection(engine)}
-              size="xs"
-              title="Duplicate (⌘D)"
-              variant="outline"
-            >
-              Duplicate
-            </Button>
-            <Button
-              onClick={() => engine.deleteSelection()}
-              size="xs"
-              variant="outline"
-            >
-              Delete
-            </Button>
-          </div>
-        </section>
+        <PanelSection title="Effects">
+          <SvgEditorEffects engine={engine} />
+        </PanelSection>
       ) : null}
     </div>
   );

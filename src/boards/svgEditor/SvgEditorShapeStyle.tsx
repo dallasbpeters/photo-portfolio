@@ -1,5 +1,9 @@
-import { Button } from "@/components/ui/button";
+import type { IconSvgElement } from "@hugeicons/react";
+import JoinBevelIcon from "@hugeicons-pro/core-stroke-sharp/JoinBevelIcon";
+import JoinRoundIcon from "@hugeicons-pro/core-stroke-sharp/JoinRoundIcon";
+import JoinStraightIcon from "@hugeicons-pro/core-stroke-sharp/JoinStraightIcon";
 import type { SvgEditorEngine } from "./engine";
+import { ActionRow, IconAction } from "./SvgEditorKit";
 import {
   type ShapeStyle,
   type StrokeCap,
@@ -20,10 +24,10 @@ const CAPS: { label: string; value: StrokeCap }[] = [
   { label: "Square", value: "square" },
 ];
 
-const JOINS: { label: string; value: StrokeJoin }[] = [
-  { label: "Miter", value: "miter" },
-  { label: "Round", value: "round" },
-  { label: "Bevel", value: "bevel" },
+const JOINS: { icon: IconSvgElement; label: string; value: StrokeJoin }[] = [
+  { icon: JoinStraightIcon, label: "Sharp corners", value: "miter" },
+  { icon: JoinRoundIcon, label: "Round corners", value: "round" },
+  { icon: JoinBevelIcon, label: "Cut corners", value: "bevel" },
 ];
 
 function Choice<T extends string>({
@@ -40,17 +44,17 @@ function Choice<T extends string>({
   return (
     <fieldset className="svg-editor-panel__choice">
       <legend className="svg-editor-panel__choice-label">{label}</legend>
-      <div className="svg-editor-panel__grid svg-editor-panel__grid--three">
+      <div className="svg-editor-segment">
         {options.map((option) => (
-          <Button
+          <button
             aria-pressed={value === option.value}
+            className="svg-editor-segment__option"
             key={option.value}
             onClick={() => onPick(option.value)}
-            size="xs"
-            variant={value === option.value ? "selected" : "ghost"}
+            type="button"
           >
             {option.label}
-          </Button>
+          </button>
         ))}
       </div>
     </fieldset>
@@ -87,12 +91,20 @@ export function SvgEditorShapeStyle({ engine }: { engine: SvgEditorEngine }) {
         options={CAPS}
         value={style.strokeCap}
       />
-      <Choice
-        label="Line corners"
-        onPick={(strokeJoin) => setShapeStyle(engine, { strokeJoin })}
-        options={JOINS}
-        value={style.strokeJoin}
-      />
+      <fieldset className="svg-editor-panel__choice">
+        <legend className="svg-editor-panel__choice-label">Line corners</legend>
+        <ActionRow>
+          {JOINS.map((join) => (
+            <IconAction
+              icon={join.icon}
+              key={join.value}
+              label={join.label}
+              onClick={() => setShapeStyle(engine, { strokeJoin: join.value })}
+              pressed={style.strokeJoin === join.value}
+            />
+          ))}
+        </ActionRow>
+      </fieldset>
     </>
   );
 }

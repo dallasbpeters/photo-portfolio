@@ -72,8 +72,7 @@ export function SvgEditorTextTransform({
   }
   const now = transformOf(first);
   return (
-    <section className="svg-editor-panel__section">
-      <p className="svg-editor-panel__heading">Text angle</p>
+    <>
       <AngleField
         engine={engine}
         label="Rotate (°)"
@@ -88,6 +87,6 @@ export function SvgEditorTextTransform({
         name="skew"
         value={now.skew}
       />
-    </section>
+    </>
   );
 }
