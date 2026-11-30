@@ -325,7 +325,8 @@
 }
 
 .social-mock__buttons {
-  display: flex;
+  display: grid;
+  grid-auto-flow: row;
   gap: 8px;
   margin-top: 8px;
 }
