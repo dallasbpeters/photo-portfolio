@@ -66,7 +66,10 @@
       },
       {
         "group": "Code components",
-        "pages": ["components/pretext-process-sequence"]
+        "pages": [
+          "components/pretext-manuscript-lines",
+          "components/pretext-process-sequence"
+        ]
       }
     ]
   },

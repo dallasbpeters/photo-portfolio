@@ -88,6 +88,7 @@
             "group": "Code components",
             "pages": [
               "components/pretext-manuscript-folder",
+              "components/pretext-manuscript-lines",
               "components/pretext-process-sequence"
             ]
           }
