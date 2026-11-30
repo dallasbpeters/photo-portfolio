@@ -19,9 +19,16 @@ export function Dashboard() {
 }
 
 /**
- * The process animation, loaded only where it is shown: the split sign-in
- * page on a tablet or wider. A phone never downloads it.
+ * The animations, loaded only where they are shown: the split entry page on
+ * a tablet or wider. A phone never downloads them. Sign in shows the
+ * manuscript lines; the page you land on after signing out shows the
+ * process sequence.
  */
+const ManuscriptLines = lazy(() =>
+  import("./kit/ManuscriptLines").then(({ ManuscriptLines: Lines }) => ({
+    default: Lines,
+  }))
+);
 const ProcessSequence = lazy(() =>
   import("./kit/ProcessSequence").then(({ ProcessSequence: Sequence }) => ({
     default: Sequence,
@@ -259,7 +266,7 @@ export function Login({ page, enter }: { page: string; enter: () => void }) {
       {wide ? (
         <div className="entry-screen__art">
           <Suspense fallback={null}>
-            <ProcessSequence />
+            {page === "/signed-out" ? <ProcessSequence /> : <ManuscriptLines />}
           </Suspense>
         </div>
       ) : null}

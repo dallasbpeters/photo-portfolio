@@ -1,6 +1,7 @@
 import ArrowLeft01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowLeft01Icon";
 import { useDevMode } from "@rolemodel/dev-overlay/activation";
 import {
+  type ComponentType,
   lazy,
   type ReactElement,
   Suspense,
@@ -61,7 +62,24 @@ const ManuscriptFolder = lazy(() =>
   }))
 );
 
-const ENTRY_AREAS = ["login", "signup", "reset"];
+/** The sign-in animation shown on the sign-in page, framed the same way. */
+const ManuscriptLines = lazy(() =>
+  import("./kit/ManuscriptLines").then(({ ManuscriptLines: Lines }) => ({
+    default: Lines,
+  }))
+);
+
+/** Pages that are one animation filling the window, no sign-in needed. */
+const EMBEDS: Record<string, ComponentType> = {
+  "manuscript-folder": ManuscriptFolder,
+  "manuscript-lines": ManuscriptLines,
+  process: ProcessSequence,
+};
+
+const ENTRY_AREAS = ["login", "signed-out", "signup", "reset"];
+
+/** Entry pages that send someone already signed in to the dashboard. */
+const SIGN_IN_AREAS = new Set(["login", "signed-out"]);
 
 function NotFound({ message }: { message: string }) {
   return (
@@ -118,7 +136,7 @@ async function signOut(toast: (message: string) => void) {
     return;
   }
   posthog.reset();
-  go("/login");
+  go("/signed-out");
   toast("You have signed out.");
 }
 
@@ -154,7 +172,7 @@ function WorkspaceContent({
   const signed = Boolean(user);
   const [, requestedArea = "", encoded = "", step = ""] = route.split("/");
   const area =
-    signed && requestedArea === "login" ? "dashboard" : requestedArea;
+    signed && SIGN_IN_AREAS.has(requestedArea) ? "dashboard" : requestedArea;
   const routeId = decodeProjectId(encoded);
   const project =
     area === "project" ? projects.find((p) => p.id === routeId) : undefined;
@@ -175,21 +193,12 @@ function WorkspaceContent({
   // The kit shows Pretext's components, which are under NDA: signed in only.
   const isEntry = !signed || entryPage;
 
-  if (area === "manuscript-folder") {
+  const Embed = EMBEDS[area];
+  if (Embed) {
     return (
       <main className="process-embed">
         <Suspense fallback={null}>
-          <ManuscriptFolder />
-        </Suspense>
-      </main>
-    );
-  }
-
-  if (area === "process") {
-    return (
-      <main className="process-embed">
-        <Suspense fallback={null}>
-          <ProcessSequence />
+          <Embed />
         </Suspense>
       </main>
     );
