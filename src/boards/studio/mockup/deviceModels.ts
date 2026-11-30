@@ -11,13 +11,8 @@ import {
   type Texture,
   Vector3,
 } from "three";
-import {
-  BODY,
-  coverFit,
-  fitToSize,
-  type MockupBuild,
-  type MockupObject,
-} from "./mockupModels";
+import { fitToSize, type MockupObject } from "./mockupModels";
+import { BODY, coverFit, type MockupBuild } from "./mockupParts";
 import type { MockupFinish, MockupKind } from "./settings";
 
 /**

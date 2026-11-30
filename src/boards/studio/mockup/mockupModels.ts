@@ -1,227 +1,35 @@
 import {
   Box3,
-  type BufferGeometry,
-  Color,
   ExtrudeGeometry,
   Group,
-  type Material,
   MathUtils,
-  Mesh,
-  MeshBasicMaterial,
-  MeshPhysicalMaterial,
-  MeshStandardMaterial,
   type Object3D,
   Path,
-  Shape,
-  ShapeGeometry,
-  type Texture,
   Vector3,
 } from "three";
-import { kindInfo, type MockupFinish, type MockupKind } from "./settings";
+import { MERCH_BUILDERS } from "./mockupMerch";
+import {
+  MOCKUP_SIZE,
+  type MockupBuild,
+  Parts,
+  roundRect,
+  roundRectPlane,
+  sheet,
+  slab,
+  traceRoundRect,
+} from "./mockupParts";
+import { kindInfo, type MockupKind } from "./settings";
 
 /**
  * The Mockup Studio's objects, drawn from plain shapes rather than loaded
  * models: a phone, a tablet, a laptop, a monitor, a poster, a framed print
- * and a card. Each is built facing the camera (+z), centred, and scaled so
+ * and a card, and the merch and signs in mockupMerch.ts. Each is built facing the camera (+z), centred, and scaled so
  * its longer side is MOCKUP_SIZE, which is what the camera is fitted to.
  *
  * The picture goes on as a texture: on a device's screen it is lit by
  * nothing (a screen gives its own light, so its colors are the file's), and
  * on paper it is lit like the paper.
  */
-
-export const MOCKUP_SIZE = 2;
-
-export const BODY: Record<
-  MockupFinish,
-  { color: string; metalness: number; roughness: number }
-> = {
-  black: { color: "#2b2b2e", metalness: 0.7, roughness: 0.34 },
-  blue: { color: "#b9cfe2", metalness: 0.8, roughness: 0.3 },
-  gold: { color: "#e2cdae", metalness: 0.85, roughness: 0.3 },
-  oak: { color: "#a8784a", metalness: 0, roughness: 0.72 },
-  silver: { color: "#d8d9dc", metalness: 0.85, roughness: 0.28 },
-  white: { color: "#f1f0ec", metalness: 0, roughness: 0.45 },
-};
-
-export interface MockupBuild {
-  /** The picture's shape, width over height. */
-  aspect: number;
-  finish: MockupFinish;
-  /** Paper sheen, 0 matte .. 1 gloss. */
-  gloss: number;
-  kind: MockupKind;
-  /** A laptop's lid, in degrees open from shut. */
-  lid: number;
-  picture: Texture;
-}
-
-/** Traces a rounded rectangle, centred on the origin, into `into`. */
-const traceRoundRect = (into: Path, w: number, h: number, r: number) => {
-  const x = -w / 2;
-  const y = -h / 2;
-  const k = Math.min(r, w / 2, h / 2);
-  into.moveTo(x + k, y);
-  into.lineTo(x + w - k, y);
-  into.quadraticCurveTo(x + w, y, x + w, y + k);
-  into.lineTo(x + w, y + h - k);
-  into.quadraticCurveTo(x + w, y + h, x + w - k, y + h);
-  into.lineTo(x + k, y + h);
-  into.quadraticCurveTo(x, y + h, x, y + h - k);
-  into.lineTo(x, y + k);
-  into.quadraticCurveTo(x, y, x + k, y);
-  return into;
-};
-
-/** A rounded rectangle's outline, centred on the origin. */
-const roundRect = (w: number, h: number, r: number): Shape => {
-  const shape = new Shape();
-  traceRoundRect(shape, w, h, r);
-  return shape;
-};
-
-/** A flat rounded rectangle whose texture runs 0..1 across it. */
-export const roundRectPlane = (
-  w: number,
-  h: number,
-  r: number
-): BufferGeometry => {
-  const geometry = new ShapeGeometry(roundRect(w, h, r), 8);
-  const pos = geometry.attributes.position;
-  const { uv } = geometry.attributes;
-  for (let i = 0; i < pos.count; i += 1) {
-    uv.setXY(i, pos.getX(i) / w + 0.5, pos.getY(i) / h + 0.5);
-  }
-  uv.needsUpdate = true;
-  return geometry;
-};
-
-/** A rounded slab `d` deep, its front face at z = d / 2. */
-const slab = (w: number, h: number, d: number, r: number, bevel = 0.008) => {
-  const b = Math.min(bevel, d / 3);
-  const geometry = new ExtrudeGeometry(
-    roundRect(w - b * 2, h - b * 2, Math.max(0.001, r - b)),
-    {
-      bevelEnabled: b > 0,
-      bevelSegments: 3,
-      bevelSize: b,
-      bevelThickness: b,
-      curveSegments: 10,
-      depth: Math.max(0.0005, d - b * 2),
-    }
-  );
-  geometry.translate(0, 0, -d / 2 + b);
-  return geometry;
-};
-
-/**
- * The picture's texture fitted to cover a window of shape `window`, cut at
- * its sides or its top and foot, never stretched. A copy, so each window
- * fits it its own way.
- */
-export const coverFit = (picture: Texture, aspect: number, window: number) => {
-  const t = picture.clone();
-  if (aspect > window) {
-    t.repeat.set(window / aspect, 1);
-  } else {
-    t.repeat.set(1, aspect / window);
-  }
-  t.offset.set((1 - t.repeat.x) / 2, (1 - t.repeat.y) / 2);
-  t.needsUpdate = true;
-  return t;
-};
-
-/** Everything made for one build, so a rebuild can let it all go. */
-class Parts {
-  readonly geometries: BufferGeometry[] = [];
-  readonly materials: Material[] = [];
-  readonly textures: Texture[] = [];
-
-  mesh(geometry: BufferGeometry, material: Material, z = 0) {
-    this.geometries.push(geometry);
-    if (!this.materials.includes(material)) {
-      this.materials.push(material);
-    }
-    const mesh = new Mesh(geometry, material);
-    mesh.position.z = z;
-    mesh.castShadow = true;
-    return mesh;
-  }
-
-  body(finish: MockupFinish) {
-    const f = BODY[finish];
-    const m = new MeshPhysicalMaterial({
-      clearcoat: f.metalness > 0 ? 0.3 : 0.6,
-      clearcoatRoughness: 0.3,
-      color: new Color(f.color),
-      metalness: f.metalness,
-      roughness: f.roughness,
-    });
-    this.materials.push(m);
-    return m;
-  }
-
-  glass() {
-    const m = new MeshPhysicalMaterial({
-      clearcoat: 1,
-      clearcoatRoughness: 0.04,
-      color: new Color("#060607"),
-      metalness: 0,
-      roughness: 0.12,
-    });
-    this.materials.push(m);
-    return m;
-  }
-
-  /** A screen: the picture as the file has it, untouched by the lights. */
-  screen(picture: Texture, aspect: number, window: number) {
-    const map = coverFit(picture, aspect, window);
-    this.textures.push(map);
-    const m = new MeshBasicMaterial({ map, toneMapped: false });
-    this.materials.push(m);
-    return m;
-  }
-
-  /** The picture printed on paper: lit, matte or glossy. */
-  print(picture: Texture, aspect: number, window: number, gloss: number) {
-    const map = coverFit(picture, aspect, window);
-    this.textures.push(map);
-    // Reflections kept low, and no tone mapping: the stage's tone curve
-    // pulls a lit print's strong colors toward white, red to pink.
-    const m = new MeshStandardMaterial({
-      envMapIntensity: 0.3 + gloss * 0.4,
-      map,
-      metalness: 0,
-      roughness: 1 - gloss * 0.75,
-      toneMapped: false,
-    });
-    this.materials.push(m);
-    return m;
-  }
-
-  paper() {
-    const m = new MeshStandardMaterial({
-      color: "#f4f2ed",
-      envMapIntensity: 0.3,
-      roughness: 0.9,
-      toneMapped: false,
-    });
-    this.materials.push(m);
-    return m;
-  }
-
-  dispose() {
-    for (const g of this.geometries) {
-      g.dispose();
-    }
-    for (const m of this.materials) {
-      m.dispose();
-    }
-    for (const t of this.textures) {
-      t.dispose();
-    }
-  }
-}
 
 /** A phone or a tablet: a rounded slab, a black glass face, the screen. */
 const handheld = (parts: Parts, b: MockupBuild, phone: boolean) => {
@@ -351,10 +159,6 @@ const monitor = (parts: Parts, b: MockupBuild) => {
   return g;
 };
 
-/** The picture's own shape, its longer side `long`. */
-const sheet = (aspect: number, long: number) =>
-  aspect >= 1 ? { h: long / aspect, w: long } : { h: long, w: long * aspect };
-
 const poster = (parts: Parts, b: MockupBuild) => {
   const { w, h } = sheet(b.aspect, 2);
   const d = 0.006;
@@ -424,6 +228,7 @@ const framed = (parts: Parts, b: MockupBuild) => {
 };
 
 const BUILDERS: Record<MockupKind, (parts: Parts, b: MockupBuild) => Group> = {
+  ...MERCH_BUILDERS,
   card,
   framed,
   laptop,
