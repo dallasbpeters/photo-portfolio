@@ -5,7 +5,7 @@ import {
   guideTheme,
   readableOn,
 } from "../../../../src/components/brandGuide/guideTheme";
-import "../../../../src/pages/DocShell.css";
+import "../../../../src/pages/docShell.css";
 import "../../../../src/components/brandGuide/BrandGuide.css";
 
 const entry = (role: string, value: string, name = role): PaletteEntry => ({

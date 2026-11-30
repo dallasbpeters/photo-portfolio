@@ -2,7 +2,7 @@ import "../../../../src/index.css";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, expect, it } from "vitest";
-import { ShaderView } from "../../../../src/boards/shaders/ShaderView";
+import { ShaderView } from "../../../../src/boards/shaders/ShaderViewLive";
 import {
   isEffect,
   newShaderConfig,

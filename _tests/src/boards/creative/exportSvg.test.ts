@@ -1,6 +1,5 @@
 import paper from "paper";
 import { expect, it } from "vitest";
-import { page } from "vitest/browser";
 import { normalizeTextStyle } from "../../../../config/textStyle";
 import { BLANK_ITEM } from "../../../../src/components/admin/boardEditor/placement";
 import type { BoardItem } from "../../../../src/types";
@@ -90,8 +89,6 @@ it("draws a frame as a vector SVG the SVG editor can open", async () => {
   ).toBeGreaterThan(0);
   expect(paper.project.getItems({ class: paper.Raster }).length).toBe(0);
   document.body.innerHTML = `<img style="width:400px;background:#ddd" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}">`;
+  // Decodes as an image too, so a browser can show the file as well.
   await (document.querySelector("img") as HTMLImageElement).decode();
-  await page.screenshot({
-    path: "/Users/dallas/Development/addison-photos/.zzshots/svg.png",
-  });
 });

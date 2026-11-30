@@ -1,7 +1,7 @@
 import type { ZipFile } from "../../lib/zip";
 import type { BoardItem } from "../../types";
 import { exportWidthFor } from "../creative/exportPng";
-import { isDesignFrame } from "../geometry/frameLock";
+import { downloadableFrames } from "./downloadableFrames";
 import { renderFrameAt } from "./frameRender";
 
 /**
@@ -17,12 +17,6 @@ import { renderFrameAt } from "./frameRender";
 
 const SLUG_RUN = /[^a-z0-9]+/g;
 const EDGE_HYPHENS = /^-+|-+$/g;
-
-/** Designed frames in reading order: top to bottom, then left to right. */
-export const downloadableFrames = (items: BoardItem[]): BoardItem[] =>
-  items
-    .filter((item) => isDesignFrame(item, items))
-    .sort((a, b) => a.y - b.y || a.x - b.x);
 
 const slugOf = (text: string): string =>
   text

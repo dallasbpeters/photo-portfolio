@@ -1,4 +1,3 @@
-import { ShaderView } from "../shaders/ShaderView";
 import { normalizeLayers, type ShaderConfig } from "../shaders/shaderConfig";
 import { resolveShapes } from "../shaders/shapes";
 import { type OffscreenSize, renderOffscreen } from "./renderOffscreen";
@@ -71,6 +70,11 @@ export const renderShaderStack = async (
       : (size ?? (await shaderExportSize(imageUrl)));
   // SVG shapes made first: an offscreen render can't wait on them itself.
   const layers = await resolveShapes(normalizeLayers(config.layers));
+  // The live view, not the lazy wrapper: an offscreen render draws once and
+  // captures, so a Suspense fallback would be what it captured. Imported here
+  // rather than at the top so the runtime stays out of every page that merely
+  // could export a shader.
+  const { ShaderView } = await import("../shaders/ShaderViewLive");
   return await renderOffscreen(
     <ShaderView config={{ ...config, layers }} imageUrl={imageUrl} />,
     at,

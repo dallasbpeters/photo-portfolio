@@ -1,5 +1,12 @@
 import "./BoardViewPage.css";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Toaster, toast } from "sonner";
 import { frameForSlug, frameSlugs } from "../../config/frameSlug";
@@ -10,23 +17,19 @@ import { layersOf } from "../boards/creative/creativeModel";
 import { FrameOpenProvider, frameLink } from "../boards/FrameOpenContext";
 import { FrameViewer } from "../boards/FrameViewer";
 import { isDesignFrame } from "../boards/geometry/frameLock";
-import { downloadableFrames, frameFiles } from "../boards/io/downloadFrames";
+import { downloadableFrames } from "../boards/io/downloadableFrames";
 import { downloadBlob, downloadNamed } from "../boards/io/downloadImage";
-import { renderFrameAt } from "../boards/io/frameRender";
 import { currentFrameRender, frameKeyOf } from "../boards/io/frameRenderKey";
-import { framesPdf } from "../boards/io/framesPdf";
 import { currentImageUrl } from "../boards/itemOutput";
 import { CommentDialog } from "../boards/panels/CommentDialog";
 import { CommentsPanel } from "../boards/panels/CommentsPanel";
 import { ShareButtons } from "../components/ShareButtons";
-import { zip } from "../lib/zip";
 import { type BoardComment, commentsApi } from "../services/comments";
 import { boardsApi } from "../services/portfolioService";
 import { useSiteSettings } from "../theme/SiteSettingsProvider";
 import type { Board, BoardItem, BoardWire } from "../types";
 import { useFreshWhileEditing } from "./boardEdit/useFreshWhileEditing";
 import { useVisitorEdit } from "./boardEdit/useVisitorEdit";
-import { VisitorEditPanel } from "./boardEdit/VisitorEditPanel";
 import { DownloadFramesMenu } from "./DownloadFramesMenu";
 
 const NOT_SLUG = /[^a-z0-9]+/g;
@@ -37,10 +40,28 @@ const NO_WIRES: BoardWire[] = [];
  * at twice its size, so type and shapes stay sharp (renderFrameAt). The
  * stored render is the frame's own size, made for the nodes it feeds.
  */
+/**
+ * The visitor's edit panel, fetched when it opens. It carries the board agent
+ * (the AI SDK, its chat and markdown renderer), several hundred kilobytes a
+ * visitor who only looks at the board never uses.
+ */
+const VisitorEditPanel = lazy(async () => ({
+  default: (await import("./boardEdit/VisitorEditPanel")).VisitorEditPanel,
+}));
+
+/**
+ * The frame renderer, on demand. It draws a frame offscreen at print size and
+ * is the heaviest code a published board can reach, so it loads when a frame
+ * is opened or downloaded rather than with the page. The board itself paints
+ * from stored renders and never needs it.
+ */
+const loadFrameRender = () => import("../boards/io/frameRender");
+
 const downloadFrame = async (frame: BoardItem, items: BoardItem[]) => {
   const name = frame.body?.trim() || "Frame";
   const id = toast.loading("Preparing the image…");
   try {
+    const { renderFrameAt } = await loadFrameRender();
     downloadBlob(await renderFrameAt(frame, items), name);
     toast.dismiss(id);
   } catch {
@@ -52,6 +73,7 @@ const downloadFrame = async (frame: BoardItem, items: BoardItem[]) => {
 const downloadFramesPdf = async (board: Board) => {
   const id = toast.loading("Preparing the PDF…");
   try {
+    const { framesPdf } = await import("../boards/io/framesPdf");
     const { failed, pdf } = await framesPdf(board.items ?? [], (done, total) =>
       toast.loading(
         `Preparing page ${Math.min(done + 1, total)} of ${total}…`,
@@ -81,6 +103,10 @@ const downloadAllFrames = async (board: Board, density: number) => {
   const items = board.items ?? [];
   const id = toast.loading("Preparing the frames…");
   try {
+    const [{ frameFiles }, { zip }] = await Promise.all([
+      import("../boards/io/downloadFrames"),
+      import("../lib/zip"),
+    ]);
     const { failed, files } = await frameFiles(
       items,
       (done, total) =>
@@ -398,7 +424,8 @@ export function BoardViewPage() {
 
     let cancelled = false;
     let objectUrl: string | null = null;
-    void renderFrameAt(selectedFrame, items)
+    void loadFrameRender()
+      .then(({ renderFrameAt }) => renderFrameAt(selectedFrame, items))
       .then((blob) => {
         objectUrl = URL.createObjectURL(blob);
         if (cancelled) {
@@ -534,15 +561,17 @@ export function BoardViewPage() {
         ) : null}
 
         {visitorEdit.open && board && slug ? (
-          <VisitorEditPanel
-            board={slug}
-            colors={board.colorVars ?? []}
-            components={board.components ?? []}
-            items={board.items ?? []}
-            onClose={visitorEdit.close}
-            onSaved={async () => setBoard(await boardsApi.get(slug))}
-            openToAll={visitorEdit.openToAll}
-          />
+          <Suspense fallback={null}>
+            <VisitorEditPanel
+              board={slug}
+              colors={board.colorVars ?? []}
+              components={board.components ?? []}
+              items={board.items ?? []}
+              onClose={visitorEdit.close}
+              onSaved={async () => setBoard(await boardsApi.get(slug))}
+              openToAll={visitorEdit.openToAll}
+            />
+          </Suspense>
         ) : null}
 
         {showComments && board ? (

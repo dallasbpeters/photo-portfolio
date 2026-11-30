@@ -1026,36 +1026,6 @@ paths:
       tags:
         - boards
       x-undocumented: true
-  /api/boards/{id}/run/bundle.test:
-    get:
-      description: Not yet described in schemas/routes.ts — path and method were read from the handler.
-      operationId: get_api_boards__id__run_bundle.test
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: Success
-        4XX:
-          description: Request rejected
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        5XX:
-          description: Server error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-      security: []
-      summary: GET /api/boards/{id}/run/bundle.test
-      tags:
-        - boards
-      x-undocumented: true
   /api/boards/{id}/run/bundle:
     get:
       description: Not yet described in schemas/routes.ts — path and method were read from the handler.
@@ -1113,36 +1083,6 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
       security: []
       summary: GET /api/boards/{id}/run/capabilities
-      tags:
-        - boards
-      x-undocumented: true
-  /api/boards/{id}/run/componentNode.test:
-    get:
-      description: Not yet described in schemas/routes.ts — path and method were read from the handler.
-      operationId: get_api_boards__id__run_componentNode.test
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: Success
-        4XX:
-          description: Request rejected
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        5XX:
-          description: Server error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-      security: []
-      summary: GET /api/boards/{id}/run/componentNode.test
       tags:
         - boards
       x-undocumented: true
@@ -1296,36 +1236,6 @@ paths:
       tags:
         - boards
       x-undocumented: true
-  /api/boards/{id}/run/refusals.test:
-    get:
-      description: Not yet described in schemas/routes.ts — path and method were read from the handler.
-      operationId: get_api_boards__id__run_refusals.test
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: Success
-        4XX:
-          description: Request rejected
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        5XX:
-          description: Server error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-      security: []
-      summary: GET /api/boards/{id}/run/refusals.test
-      tags:
-        - boards
-      x-undocumented: true
   /api/boards/{id}/run/refusals:
     get:
       description: Not yet described in schemas/routes.ts — path and method were read from the handler.
@@ -1443,36 +1353,6 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
       security: []
       summary: GET /api/boards/{id}/run/rows
-      tags:
-        - boards
-      x-undocumented: true
-  /api/boards/{id}/run/shaderBatch.test:
-    get:
-      description: Not yet described in schemas/routes.ts — path and method were read from the handler.
-      operationId: get_api_boards__id__run_shaderBatch.test
-      parameters:
-        - in: path
-          name: id
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: Success
-        4XX:
-          description: Request rejected
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        5XX:
-          description: Server error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-      security: []
-      summary: GET /api/boards/{id}/run/shaderBatch.test
       tags:
         - boards
       x-undocumented: true
@@ -1901,30 +1781,6 @@ paths:
       tags:
         - boards
       x-undocumented: true
-  /api/boards/printPdf.node.test:
-    get:
-      description: Not yet described in schemas/routes.ts — path and method were read from the handler.
-      operationId: get_api_boards_printPdf.node.test
-      responses:
-        "200":
-          description: Success
-        4XX:
-          description: Request rejected
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        5XX:
-          description: Server error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-      security: []
-      summary: GET /api/boards/printPdf.node.test
-      tags:
-        - boards
-      x-undocumented: true
   /api/brand-kits/{id}:
     get:
       description: Not yet described in schemas/routes.ts — path and method were read from the handler.
@@ -2013,54 +1869,6 @@ paths:
       tags:
         - brand-kits
       x-undocumented: true
-  /api/brand-kits/creativeCopy.node.test:
-    get:
-      description: Not yet described in schemas/routes.ts — path and method were read from the handler.
-      operationId: get_api_brand-kits_creativeCopy.node.test
-      responses:
-        "200":
-          description: Success
-        4XX:
-          description: Request rejected
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        5XX:
-          description: Server error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-      security: []
-      summary: GET /api/brand-kits/creativeCopy.node.test
-      tags:
-        - brand-kits
-      x-undocumented: true
-  /api/brand-kits/fontCatalog.node.test:
-    get:
-      description: Not yet described in schemas/routes.ts — path and method were read from the handler.
-      operationId: get_api_brand-kits_fontCatalog.node.test
-      responses:
-        "200":
-          description: Success
-        4XX:
-          description: Request rejected
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        5XX:
-          description: Server error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-      security: []
-      summary: GET /api/brand-kits/fontCatalog.node.test
-      tags:
-        - brand-kits
-      x-undocumented: true
   /api/brand-kits:
     get:
       description: Not yet described in schemas/routes.ts — path and method were read from the handler.
@@ -2105,30 +1913,6 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
       security: []
       summary: POST /api/brand-kits
-      tags:
-        - brand-kits
-      x-undocumented: true
-  /api/brand-kits/savedLooks.node.test:
-    get:
-      description: Not yet described in schemas/routes.ts — path and method were read from the handler.
-      operationId: get_api_brand-kits_savedLooks.node.test
-      responses:
-        "200":
-          description: Success
-        4XX:
-          description: Request rejected
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        5XX:
-          description: Server error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-      security: []
-      summary: GET /api/brand-kits/savedLooks.node.test
       tags:
         - brand-kits
       x-undocumented: true
@@ -2744,30 +2528,6 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
       security: []
       summary: POST /api/contracts/{id}/pdf
-      tags:
-        - contracts
-      x-undocumented: true
-  /api/contracts/contracts.node.test:
-    get:
-      description: Not yet described in schemas/routes.ts — path and method were read from the handler.
-      operationId: get_api_contracts_contracts.node.test
-      responses:
-        "200":
-          description: Success
-        4XX:
-          description: Request rejected
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        5XX:
-          description: Server error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-      security: []
-      summary: GET /api/contracts/contracts.node.test
       tags:
         - contracts
       x-undocumented: true
@@ -3802,54 +3562,6 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
       security: []
       summary: POST /api/mcp/{key}
-      tags:
-        - mcp
-      x-undocumented: true
-  /api/mcp/brandTools.node.test:
-    get:
-      description: Not yet described in schemas/routes.ts — path and method were read from the handler.
-      operationId: get_api_mcp_brandTools.node.test
-      responses:
-        "200":
-          description: Success
-        4XX:
-          description: Request rejected
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        5XX:
-          description: Server error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-      security: []
-      summary: GET /api/mcp/brandTools.node.test
-      tags:
-        - mcp
-      x-undocumented: true
-  /api/mcp/mcp.node.test:
-    get:
-      description: Not yet described in schemas/routes.ts — path and method were read from the handler.
-      operationId: get_api_mcp_mcp.node.test
-      responses:
-        "200":
-          description: Success
-        4XX:
-          description: Request rejected
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        5XX:
-          description: Server error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-      security: []
-      summary: GET /api/mcp/mcp.node.test
       tags:
         - mcp
       x-undocumented: true
@@ -4950,36 +4662,6 @@ paths:
       tags:
         - proposals
       x-undocumented: true
-  /api/proposals/{slug}/accept.node.test:
-    get:
-      description: Not yet described in schemas/routes.ts — path and method were read from the handler.
-      operationId: get_api_proposals__slug__accept.node.test
-      parameters:
-        - in: path
-          name: slug
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: Success
-        4XX:
-          description: Request rejected
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        5XX:
-          description: Server error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-      security: []
-      summary: GET /api/proposals/{slug}/accept.node.test
-      tags:
-        - proposals
-      x-undocumented: true
   /api/proposals/{slug}/accept:
     post:
       description: Not yet described in schemas/routes.ts — path and method were read from the handler.
@@ -5069,36 +4751,6 @@ paths:
       tags:
         - proposals
       x-undocumented: true
-  /api/proposals/{slug}/pdf.node.test:
-    get:
-      description: Not yet described in schemas/routes.ts — path and method were read from the handler.
-      operationId: get_api_proposals__slug__pdf.node.test
-      parameters:
-        - in: path
-          name: slug
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: Success
-        4XX:
-          description: Request rejected
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        5XX:
-          description: Server error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-      security: []
-      summary: GET /api/proposals/{slug}/pdf.node.test
-      tags:
-        - proposals
-      x-undocumented: true
   /api/proposals/{slug}/pdf:
     post:
       description: Not yet described in schemas/routes.ts — path and method were read from the handler.
@@ -5126,36 +4778,6 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
       security: []
       summary: POST /api/proposals/{slug}/pdf
-      tags:
-        - proposals
-      x-undocumented: true
-  /api/proposals/{slug}/send.node.test:
-    get:
-      description: Not yet described in schemas/routes.ts — path and method were read from the handler.
-      operationId: get_api_proposals__slug__send.node.test
-      parameters:
-        - in: path
-          name: slug
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: Success
-        4XX:
-          description: Request rejected
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        5XX:
-          description: Server error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-      security: []
-      summary: GET /api/proposals/{slug}/send.node.test
       tags:
         - proposals
       x-undocumented: true
@@ -5635,36 +5257,6 @@ paths:
       tags:
         - reviews
       x-undocumented: true
-  /api/reviews/{slug}/pdf.node.test:
-    get:
-      description: Not yet described in schemas/routes.ts — path and method were read from the handler.
-      operationId: get_api_reviews__slug__pdf.node.test
-      parameters:
-        - in: path
-          name: slug
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: Success
-        4XX:
-          description: Request rejected
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        5XX:
-          description: Server error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-      security: []
-      summary: GET /api/reviews/{slug}/pdf.node.test
-      tags:
-        - reviews
-      x-undocumented: true
   /api/reviews/{slug}/pdf:
     post:
       description: Not yet described in schemas/routes.ts — path and method were read from the handler.
@@ -5888,30 +5480,6 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
       security: []
       summary: POST /api/reviews
-      tags:
-        - reviews
-      x-undocumented: true
-  /api/reviews/reviewAccess.node.test:
-    get:
-      description: Not yet described in schemas/routes.ts — path and method were read from the handler.
-      operationId: get_api_reviews_reviewAccess.node.test
-      responses:
-        "200":
-          description: Success
-        4XX:
-          description: Request rejected
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        5XX:
-          description: Server error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-      security: []
-      summary: GET /api/reviews/reviewAccess.node.test
       tags:
         - reviews
       x-undocumented: true
@@ -6329,30 +5897,6 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
       security: []
       summary: POST /api/webhooks/stripe
-      tags:
-        - webhooks
-      x-undocumented: true
-  /api/webhooks/webhooks.node.test:
-    get:
-      description: Not yet described in schemas/routes.ts — path and method were read from the handler.
-      operationId: get_api_webhooks_webhooks.node.test
-      responses:
-        "200":
-          description: Success
-        4XX:
-          description: Request rejected
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        5XX:
-          description: Server error
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-      security: []
-      summary: GET /api/webhooks/webhooks.node.test
       tags:
         - webhooks
       x-undocumented: true

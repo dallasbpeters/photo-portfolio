@@ -452,7 +452,9 @@ function Screen({
               <img
                 alt={screen.title}
                 className="review-page__image"
+                decoding="async"
                 height={image.height}
+                loading="lazy"
                 src={image.url}
                 width={image.width}
               />

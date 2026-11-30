@@ -53,6 +53,8 @@ type Method = (typeof METHODS)[number];
 
 const TS_SUFFIX = /\.ts$/;
 const INDEX_SUFFIX = /\/index$/;
+// Tests sit beside some handlers; they are not routes.
+const TEST_FILE = /\.test\.ts$/;
 
 const walk = (dir: string): string[] => {
   const out: string[] = [];
@@ -63,7 +65,11 @@ const walk = (dir: string): string[] => {
       if (!entry.name.startsWith("_")) {
         out.push(...walk(full));
       }
-    } else if (entry.name.endsWith(".ts") && !entry.name.startsWith("_")) {
+    } else if (
+      entry.name.endsWith(".ts") &&
+      !entry.name.startsWith("_") &&
+      !TEST_FILE.test(entry.name)
+    ) {
       out.push(full);
     }
   }
