@@ -1,6 +1,7 @@
 import type { RefObject } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MAX_SCALE, MIN_SCALE } from "../../../config/canvas.js";
+import { onFocusRequest } from "../canvas/focusRequest";
 import {
   frameBounds,
   frameCanvas,
@@ -336,6 +337,16 @@ export const useCanvasViewport = (
     }
     fitCanvas();
   }, [fitCanvas, fitToBounds, markUserMoved]);
+
+  // The Frames panel asking to be taken to a frame (canvas/focusRequest.ts).
+  useEffect(
+    () =>
+      onFocusRequest((bounds) => {
+        markUserMoved();
+        fitToBounds(bounds);
+      }),
+    [fitToBounds, markUserMoved]
+  );
 
   // Anything that sets state — framing, the zoom buttons, a restored view —
   // must leave the ref agreeing with it, or the next gesture would start from

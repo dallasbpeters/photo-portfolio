@@ -9,6 +9,7 @@ import { BrandKitsPanel } from "../components/admin/BrandKitsPanel";
 import { ChangePasswordForm } from "../components/admin/ChangePasswordForm";
 import { CollectionsPanel } from "../components/admin/CollectionsPanel";
 import { ConfirmProvider } from "../components/admin/ConfirmProvider";
+import { FramesInventory } from "../components/admin/FramesInventory";
 import { InvoicesPanel } from "../components/admin/InvoicesPanel";
 import { LightroomPanel } from "../components/admin/LightroomPanel";
 import { MemberBoards } from "../components/admin/MemberBoards";
@@ -67,6 +68,7 @@ const measureBar = (bar: HTMLElement | null) => {
 const SECTIONS = [
   { end: true, label: "Photos", to: "/admin" },
   { end: false, label: "Moodboards", to: "/admin/boards" },
+  { end: false, label: "Frames", to: "/admin/frames" },
   { end: false, label: "Collections", to: "/admin/collections" },
   { end: false, label: "Brand kits", to: "/admin/brand-kits" },
   { end: false, label: "Lightroom", to: "/admin/lightroom" },
@@ -201,6 +203,7 @@ export function AdminPage() {
               <Routes>
                 <Route element={<Admin />} index />
                 <Route element={<BoardsPanel />} path="boards" />
+                <Route element={<FramesInventory />} path="frames" />
                 <Route element={<CollectionsPanel />} path="collections" />
                 <Route element={<BrandKitsPanel />} path="brand-kits" />
                 <Route element={<LightroomPanel />} path="lightroom" />

@@ -42,6 +42,7 @@ import type {
 } from "../../types";
 import { BoardEditorDialogs } from "./BoardEditorDialogs";
 import { BoardInsertPanel, type InsertTab } from "./BoardInsertPanel";
+import { FrameDeepLink, FramesPanel } from "./boardEditor/FramesPanel";
 import { useKitNodes } from "./boardEditor/useKitNodes";
 import { CustomCursor } from "./CustomCursor";
 import "./BoardEditor.css";
@@ -111,6 +112,7 @@ function BoardEditorBody({
   const [isPublishing, setIsPublishing] = useState(false);
   const [comments, setComments] = useState<BoardComment[]>([]);
   const [showComments, setShowComments] = useState(false);
+  const [showFrames, setShowFrames] = useState(false);
   const [showAgent, setShowAgent] = useState(false);
   const selectionRef = useRef<string[]>([]);
   const [isInserting, setIsInserting] = useState(false);
@@ -360,9 +362,11 @@ function BoardEditorBody({
             onRun={() => void graphRun.runBoard()}
             onToggleAgent={() => setShowAgent((open) => !open)}
             onToggleComments={() => setShowComments((open) => !open)}
+            onToggleFrames={() => setShowFrames((open) => !open)}
             publicUrl={publicUrl}
             showAgent={showAgent}
             showComments={showComments}
+            showFrames={showFrames}
           />
         </BoardHeaderPanel>
 
@@ -476,6 +480,20 @@ function BoardEditorBody({
               selectionRef={selectionRef}
             />
           ) : null}
+
+          {showFrames ? (
+            <FramesPanel
+              items={items}
+              onChange={change}
+              onClose={() => setShowFrames(false)}
+              onOpen={frameDesign.designFrame}
+            />
+          ) : null}
+          <FrameDeepLink
+            isLoaded={isLoaded}
+            items={items}
+            onOpen={frameDesign.designFrame}
+          />
 
           {showComments ? (
             <CommentsPanel

@@ -623,15 +623,18 @@ export function BoardCanvas({
     [items, onChange, onWiresChange, wires]
   );
 
-  const removeItem = useCallback(
-    (index: number) => {
-      const item = items[index];
-      if (item) {
-        removeIds(new Set([item.id]));
-      }
-    },
-    [items, removeIds]
-  );
+  /**
+   * One item changed, applied to the board as it is now. An item's own fields
+   * call back after an await or from an observer; mapping the `items` of the
+   * render that made the callback put back every edit made since (a drag, a
+   * run result), which read as the canvas undoing things by itself.
+   */
+  const latest = useRef(items);
+  latest.current = items;
+  const patchItem = (id: string, patch: Partial<BoardItem>) =>
+    onChange(
+      latest.current.map((it) => (it.id === id ? { ...it, ...patch } : it))
+    );
 
   const removeSelected = useCallback(() => {
     removeIds(new Set(selectedItems(selection, items).map((i) => i.id)));
@@ -1265,30 +1268,24 @@ export function BoardCanvas({
                     : undefined
                 }
                 onConfigChange={(config) => onConfigChange?.(item.id, config)}
-                onDelete={() => removeItem(index)}
-                onEditBody={(body) =>
-                  onChange(
-                    items.map((it, i) => (i === index ? { ...it, body } : it))
-                  )
-                }
+                onDelete={() => removeIds(new Set([item.id]))}
+                onEditBody={(body) => patchItem(item.id, { body })}
                 onEditManually={
                   onEditImage ? () => onEditImage(item) : undefined
                 }
                 onOpenInEditor={onOpenInAffinity}
-                onPatch={(patch) =>
-                  onChange(
-                    items.map((it, i) =>
-                      i === index ? { ...it, ...patch } : it
-                    )
-                  )
-                }
+                onPatch={(patch) => patchItem(item.id, patch)}
                 onRemoveVersion={
                   onRemoveVersion
                     ? (version) => onRemoveVersion(item.id, version)
                     : undefined
                 }
                 onReplace={(parts) =>
-                  onChange(items.flatMap((it, i) => (i === index ? parts : it)))
+                  onChange(
+                    latest.current.flatMap((it) =>
+                      it.id === item.id ? parts : it
+                    )
+                  )
                 }
                 onResizeStart={readOnly ? () => undefined : beginResize}
                 onRun={(force) => onRun?.(item.id, force)}
