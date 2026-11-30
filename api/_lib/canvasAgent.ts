@@ -21,6 +21,7 @@ import {
   VISITOR_CALLS_PER_MINUTE,
   VISITOR_DAILY_CENTS,
 } from "../../config/canvasAgent.js";
+import { pictureForClaude } from "./agentPicture.js";
 import { claudeToken } from "./claudeAuth.js";
 import type { getSql } from "./db.js";
 
@@ -141,26 +142,34 @@ export const usageOf = (usage: LanguageModelUsage): CallUsage => ({
 
 /** Tools whose result is a picture for Claude to look at (analyze_image). */
 const SEES_PICTURE = new Set(["analyze_image"]);
-const HTTPS = /^https:\/\//i;
 
 /**
  * analyze_image's result as Claude reads it: the board's words about the
- * picture, then the picture itself, fetched by Anthropic from its address.
- * Only an https address is passed on; anything else stays words.
+ * picture, then the picture itself, redrawn as a JPEG Claude can read
+ * (agentPicture.ts). A picture that cannot be fetched or read leaves the
+ * words and a note, so one bad picture does not end the reply.
  */
-export const pictureOutput = (output: unknown) => {
+export const pictureOutput = async (
+  output: unknown,
+  fetcher?: Parameters<typeof pictureForClaude>[1]
+) => {
   const o = (output && typeof output === "object" ? output : {}) as Record<
     string,
     unknown
   >;
   const url = typeof o.picture === "string" ? o.picture : "";
   const text = { text: JSON.stringify(output ?? null), type: "text" as const };
-  if (!HTTPS.test(url)) {
-    return { type: "content" as const, value: [text] };
+  const data = url ? await pictureForClaude(url, fetcher) : null;
+  if (!data) {
+    const note = {
+      text: "The picture could not be loaded, so it is not shown. Say so; do not guess what it shows.",
+      type: "text" as const,
+    };
+    return { type: "content" as const, value: url ? [text, note] : [text] };
   }
   const picture = {
-    data: { type: "url" as const, url: new URL(url) },
-    mediaType: "image",
+    data: { data, type: "data" as const },
+    mediaType: "image/jpeg",
     type: "file" as const,
   };
   return { type: "content" as const, value: [text, picture] };
@@ -198,11 +207,14 @@ export const centsOfUsage = (usage: LanguageModelUsage): number =>
  * calls and the browser sends their results back as the next request.
  */
 export const streamAgentReply = async ({
+  memory,
   messages,
   mode,
   onUsage,
   response,
 }: {
+  /** What the agent already knows about the board (config/agentMemory.ts). */
+  memory?: string;
   messages: UIMessage[];
   mode: AgentMode;
   onUsage: (usage: CallUsage) => Promise<void>;
@@ -233,7 +245,9 @@ export const streamAgentReply = async ({
         thinking: { type: "adaptive" },
       },
     },
-    system: systemFor(mode),
+    // The fixed instructions first, so they stay the cached prefix; the
+    // board's memory after them changes only when a note does.
+    system: memory ? `${systemFor(mode)}\n\n${memory}` : systemFor(mode),
     tools,
   });
   await result.pipeUIMessageStreamToResponse(response, {

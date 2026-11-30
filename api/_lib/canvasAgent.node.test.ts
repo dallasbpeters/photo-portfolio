@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import {
   centsOf,
@@ -74,24 +75,49 @@ describe("the canvas agent's endpoint", () => {
     expect(a).toBe(callerOf({ "x-forwarded-for": "1.2.3.4" }));
   });
 
-  it("shows Claude the picture analyze_image found, and only an https one", () => {
-    const seen = pictureOutput({
-      itemId: "a",
-      picture: "https://example.com/a.jpg",
-    });
-    expect(seen.value).toHaveLength(2);
-    expect(seen.value[1]).toMatchObject({
-      data: { type: "url" },
-      mediaType: "image",
-      type: "file",
-    });
-    expect(String((seen.value[1] as { data: { url: URL } }).data.url)).toBe(
-      "https://example.com/a.jpg"
+  it("redraws any picture as a JPEG Claude can read, and goes on without one it cannot fetch", async () => {
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="40" height="20" fill="red"/></svg>';
+    const avif = await sharp({
+      create: { background: "#041045", channels: 3, height: 30, width: 30 },
+    })
+      .avif()
+      .toBuffer();
+    const served: Record<string, Response> = {
+      "https://example.com/a.avif": new Response(new Uint8Array(avif)),
+      "https://example.com/a.svg": new Response(svg),
+      "https://example.com/gone.png": new Response("", { status: 404 }),
+    };
+    const fetcher = (url: string) =>
+      Promise.resolve(served[url] ?? new Response("", { status: 404 }));
+    await Promise.all(
+      ["https://example.com/a.svg", "https://example.com/a.avif"].map(
+        async (url) => {
+          const seen = await pictureOutput({ picture: url }, fetcher);
+          const picture = seen.value[1] as {
+            data: { data: string };
+            mediaType: string;
+          };
+          expect(picture.mediaType).toBe("image/jpeg");
+          const meta = await sharp(
+            Buffer.from(picture.data.data, "base64")
+          ).metadata();
+          expect(meta.format).toBe("jpeg");
+        }
+      )
     );
+    const gone = await pictureOutput(
+      { picture: "https://example.com/gone.png" },
+      fetcher
+    );
+    expect(gone.value).toHaveLength(2);
+    expect(JSON.stringify(gone.value[1])).toContain("could not be loaded");
     expect(
-      pictureOutput({ picture: "javascript:alert(1)" }).value
-    ).toHaveLength(1);
-    expect(pictureOutput(null).value).toHaveLength(1);
+      JSON.stringify(
+        (await pictureOutput({ picture: "javascript:alert(1)" }, fetcher)).value
+      )
+    ).not.toContain("image/");
+    expect((await pictureOutput(null, fetcher)).value).toHaveLength(1);
   });
 
   it("gives the owner the design tools", () => {
