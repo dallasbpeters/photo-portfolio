@@ -22,6 +22,10 @@ import {
   withImage,
 } from "../../../boards/shaders/shaderConfig";
 import {
+  placeStudioPicture,
+  studioPictureEditing,
+} from "../../../boards/studio/boardStudioPicture";
+import {
   compositionOnBoard,
   type StudioComposition,
 } from "../../../boards/studio/composition";
@@ -102,6 +106,8 @@ export const useFrameDesign = (
   // The picture of the item the Studio was opened on (the mockup button),
   // in place of the selection's.
   const [studioPicture, setStudioPicture] = useState<string | null>(null);
+  // A Studio picture on the board, reopened in the Studio to change it.
+  const [studioItem, setStudioItem] = useState<string | null>(null);
   const live = useRef(items);
   live.current = items;
   const liveWires = useRef(wires);
@@ -133,10 +139,16 @@ export const useFrameDesign = (
       onOpenStudio((toolId, itemId) => {
         setStudioFrame(null);
         setStudioPicture(null);
+        setStudioItem(null);
         setStudio(toolId);
         const item = itemId
           ? live.current.find((each) => each.id === itemId)
           : undefined;
+        // Its own tool, on a picture the Studio made: reopened to change it.
+        if (item && recipeOf(item.config)?.tool === toolId) {
+          setStudioItem(item.id);
+          return;
+        }
         if (item) {
           mockupPictureOf(item, live.current, liveWires.current)
             .then(setStudioPicture)
@@ -183,6 +195,11 @@ export const useFrameDesign = (
           recipe: frameRecipe,
         }
       : undefined;
+  const itemEditing = studioPictureEditing(
+    studioItem ? items.find((item) => item.id === studioItem) : undefined,
+    live,
+    change
+  );
   const editingFrame = items.find((item) => item.id === designing);
   /*
    * The page builder, from the frame editor. An empty frame becomes the page;
@@ -269,13 +286,17 @@ export const useFrameDesign = (
     : null;
   const studioPanel = studio ? (
     <StudioPanel
-      editing={frameEditing}
+      editing={frameEditing ?? itemEditing}
       initialTool={studio}
-      // A fresh panel per frame reopened, so its settings load.
-      key={studioFrame ?? "studio"}
-      onAdd={(file) => {
+      // A fresh panel per frame or picture reopened, so its settings load.
+      key={studioFrame ?? studioItem ?? "studio"}
+      onAdd={(file, recipe) => {
         // Where a dropped file goes: a free spot near the middle of the view.
         const point = dropPoint?.(items, 480, 480) ?? { x: 0, y: 0 };
+        if (recipe) {
+          // Kept with how it was made, so it can be opened again to change.
+          return placeStudioPicture(file, recipe, point, live, change);
+        }
         // The Studio made it SVG on purpose: no "keep it vector?" question.
         void dropFiles(
           [file],
@@ -317,6 +338,7 @@ export const useFrameDesign = (
         setStudio(null);
         setStudioFrame(null);
         setStudioPicture(null);
+        setStudioItem(null);
       }}
       selectedImage={studioPicture ?? selectedImage}
     />
