@@ -18,6 +18,7 @@ import {
   slab,
   traceRoundRect,
 } from "./mockupParts";
+import { SIGN_BUILDERS } from "./mockupSigns";
 import { kindInfo, type MockupKind } from "./settings";
 
 /**
@@ -229,6 +230,7 @@ const framed = (parts: Parts, b: MockupBuild) => {
 
 const BUILDERS: Record<MockupKind, (parts: Parts, b: MockupBuild) => Group> = {
   ...MERCH_BUILDERS,
+  ...SIGN_BUILDERS,
   card,
   framed,
   laptop,

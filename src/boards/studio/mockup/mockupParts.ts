@@ -1,9 +1,13 @@
 import {
   type BufferGeometry,
   CanvasTexture,
+  CatmullRomCurve3,
   Color,
+  CylinderGeometry,
   DoubleSide,
   ExtrudeGeometry,
+  type Group,
+  LatheGeometry,
   type Material,
   Mesh,
   MeshBasicMaterial,
@@ -15,6 +19,9 @@ import {
   ShapeGeometry,
   SRGBColorSpace,
   type Texture,
+  TubeGeometry,
+  Vector2,
+  Vector3,
 } from "three";
 import type { MockupFinish, MockupKind } from "./settings";
 
@@ -386,3 +393,34 @@ const weaveTexture = (): Texture => {
   t.repeat.set(24, 24);
   return t;
 };
+
+export type Builder = (parts: Parts, b: MockupBuild) => Group;
+
+/** A turned profile: points as [radius, height], bottom to top. */
+export const lathe = (points: [number, number][], segments = 96) =>
+  new LatheGeometry(
+    points.map(([x, y]) => new Vector2(x, y)),
+    segments
+  );
+
+/**
+ * A band of a cylinder facing the camera, `arc` radians round, for a print
+ * that wraps. Its texture runs left to right as the camera sees it.
+ */
+export const band = (radius: number, height: number, arc: number) =>
+  new CylinderGeometry(radius, radius, height, 64, 1, true, -arc / 2, arc);
+
+export const at = (mesh: Mesh, x: number, y: number, z = mesh.position.z) => {
+  mesh.position.set(x, y, z);
+  return mesh;
+};
+
+/** A curve through points, as a round rod `r` thick. */
+export const rod = (points: [number, number, number][], r: number) =>
+  new TubeGeometry(
+    new CatmullRomCurve3(points.map(([x, y, z]) => new Vector3(x, y, z))),
+    48,
+    r,
+    12,
+    false
+  );
