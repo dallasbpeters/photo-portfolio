@@ -1184,7 +1184,7 @@ export const boardsApi = {
     svg: string
   ): Promise<AffinityWriteback> => {
     // Stored first, so a drawing of any size can be saved (svgUpload.ts).
-    const url = await uploadSvgText(svg);
+    const url = await uploadSvgText(svg, getAuthToken(), uploadPath());
     const res = await fetch(`${apiBase()}/api/boards/${boardId}/svg`, {
       body: JSON.stringify({ itemId, url }),
       headers: jsonHeaders(),

@@ -1,4 +1,3 @@
-import { getAuthToken, uploadPath } from "./portfolioService";
 import { sessionProblem, uploadFailure } from "./uploadSession";
 
 /**
@@ -6,9 +5,16 @@ import { sessionProblem, uploadFailure } from "./uploadSession";
  * edit sends only that address to the board: posted in the body, an SVG over
  * a few MB was refused before the handler saw it, so this is what lets a
  * drawing be any size.
+ *
+ * The token and the upload address come from the caller: importing them from
+ * portfolioService made an import loop, and a test that mocks portfolioService
+ * with its original module then waited on itself forever.
  */
-export const uploadSvgText = async (svg: string): Promise<string> => {
-  const token = getAuthToken();
+export const uploadSvgText = async (
+  svg: string,
+  token: string | null,
+  handleUploadUrl: string
+): Promise<string> => {
   const problem = sessionProblem(token);
   if (problem) {
     throw new Error(problem);
@@ -22,7 +28,7 @@ export const uploadSvgText = async (svg: string): Promise<string> => {
         access: "public",
         clientPayload: token ?? "",
         contentType: "image/svg+xml",
-        handleUploadUrl: uploadPath(),
+        handleUploadUrl,
       }
     );
     return blob.url;

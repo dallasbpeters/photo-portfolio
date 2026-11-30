@@ -61,6 +61,23 @@ rather than erroring, so a typo looks like a styling bug. The deployed keys are
 Locally, `scripts/dev-stack.mjs` mirrors `VITE_SITE` into `SITE`: the browser
 bundle reads the first and the serverless functions read the second.
 
+## Every test lives in `_tests/`
+
+All tests are in one folder at the repo root, `_tests/`, which mirrors the
+tree it tests: the test for `src/boards/BoardCanvas.tsx` is
+`_tests/src/boards/BoardCanvas.test.tsx`, and the test for
+`api/_lib/steerPrompt.ts` is `_tests/api/_lib/steerPrompt.node.test.ts`.
+
+- Never put a test next to the code it tests. A new test goes in `_tests/`,
+  at the same path as its source, with `.test.ts` or `.test.tsx` (or
+  `.node.test.ts` for a server test that must run in Node, not the browser).
+- Import the code under test by a relative path from the test, as any file
+  does (`../../../src/boards/...`), and give `vi.mock` the same path.
+- `vitest.config.ts` only looks in `_tests/`: a test anywhere else does not
+  run, and passes by never running.
+- `_tests/config/` is left out of `tsc`, as `config/` tests always were.
+- `apps/pretext` keeps its own tests; it is a separate app with its own setup.
+
 ## Commands
 
 ```bash
@@ -202,6 +219,7 @@ Write code that is **accessible, performant, type-safe, and maintainable**. Focu
 
 ## Testing
 
+- Put every test in `_tests/`, mirroring its source's path (see above)
 - Write assertions inside `it()` or `test()` blocks
 - Avoid done callbacks in async tests - use async/await instead
 - Don't use `.only` or `.skip` in committed code

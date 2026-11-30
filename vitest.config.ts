@@ -131,12 +131,8 @@ export default defineConfig({
           // counts as off-brand — is exactly the kind that fails quietly and in the
           // direction nobody checks.
           exclude: ["**/node_modules/**", "**/*.node.test.ts"],
-          include: [
-            "api/**/*.test.ts",
-            "config/**/*.test.ts",
-            "src/**/*.test.ts",
-            "src/**/*.test.tsx",
-          ],
+          // Every test lives in _tests/, mirroring the tree it tests.
+          include: ["_tests/**/*.test.ts", "_tests/**/*.test.tsx"],
           name: "browser",
         },
       },
@@ -152,7 +148,7 @@ export default defineConfig({
         extends: true,
         test: {
           environment: "node",
-          include: ["api/**/*.node.test.ts"],
+          include: ["_tests/api/**/*.node.test.ts"],
           name: "node",
         },
       },
