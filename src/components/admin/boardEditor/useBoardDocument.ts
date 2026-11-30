@@ -29,6 +29,18 @@ import { useBoardWindowEvents } from "./useBoardWindowEvents";
 const AUTOSAVE_DELAY_MS = 1200;
 
 /**
+ * Whether the board on screen is still the one a save just wrote.
+ *
+ * Compared by identity: every edit makes a new array, so a different array
+ * means something changed after the snapshot was taken.
+ */
+export const isSnapshotCurrent = (
+  now: { items: BoardItem[]; wires: BoardWire[] },
+  items: BoardItem[],
+  wires: BoardWire[]
+): boolean => now.items === items && now.wires === wires;
+
+/**
  * The board document: loading it, saving it, and every edit that dirties it.
  *
  * Lifted out of BoardEditor.tsx, which had no room left to grow. Everything
@@ -142,6 +154,24 @@ export const useBoardDocument = (deps: BoardDocumentDeps) => {
     version,
   ]);
 
+  // Latest state, readable from listeners that must not re-subscribe on every
+  // drag frame — re-registering pagehide hundreds of times during a drag would
+  // be its own problem.
+  const pending = useRef<{
+    isDirty: boolean;
+    isLoaded: boolean;
+    items: BoardItem[];
+    wires: BoardWire[];
+  }>({
+    isDirty,
+    isLoaded,
+    items,
+    wires,
+  });
+  pending.current = { isDirty, isLoaded, items, wires };
+  const sourcesNow = useRef(sources);
+  sourcesNow.current = sources;
+
   // Serialises board saves. A save replaces the whole arrangement (the server
   // deletes and re-inserts every item), so two in flight can land out of order
   // and the older snapshot would win — resetting positions to an earlier state,
@@ -165,6 +195,7 @@ export const useBoardDocument = (deps: BoardDocumentDeps) => {
       }
       const saving = override?.items ?? items;
       const savingWires = override?.wires ?? wires;
+      const savingSources = sources;
       // The first image on the board becomes its cover, so the list has
       // something to show without asking anyone to choose.
       // A pasted web address is a picture item too, broken; a stored file
@@ -181,7 +212,7 @@ export const useBoardDocument = (deps: BoardDocumentDeps) => {
           const saved = await saveArrangement({
             coverUrl,
             items: saving,
-            sources,
+            sources: savingSources,
             wires: savingWires,
           });
           // An out-of-date copy stays unsaved: useBoardVersion has said so.
@@ -195,7 +226,17 @@ export const useBoardDocument = (deps: BoardDocumentDeps) => {
           // Run results are safe from this in the other direction too: the server
           // never writes them from a save, so a generation landing mid-request
           // cannot be overwritten by the copy this call carried.
-          setIsDirty(false);
+          //
+          // Clean only if nothing changed while the request was out. An edit
+          // made mid-save found the board already dirty, so marking it clean
+          // here left that edit unsaved with no debounce coming: it vanished on
+          // reload, and close() and the pagehide flush both skipped it.
+          if (
+            isSnapshotCurrent(pending.current, saving, savingWires) &&
+            sourcesNow.current === savingSources
+          ) {
+            setIsDirty(false);
+          }
         } catch (err) {
           toast.error(
             err instanceof Error ? err.message : "Could not save board"
@@ -217,22 +258,6 @@ export const useBoardDocument = (deps: BoardDocumentDeps) => {
     const timer = setTimeout(() => void save(), AUTOSAVE_DELAY_MS);
     return () => clearTimeout(timer);
   }, [isDirty, isStale, save]);
-
-  // Latest state, readable from listeners that must not re-subscribe on every
-  // drag frame — re-registering pagehide hundreds of times during a drag would
-  // be its own problem.
-  const pending = useRef<{
-    isDirty: boolean;
-    isLoaded: boolean;
-    items: BoardItem[];
-    wires: BoardWire[];
-  }>({
-    isDirty,
-    isLoaded,
-    items,
-    wires,
-  });
-  pending.current = { isDirty, isLoaded, items, wires };
 
   useBoardWindowEvents({
     boardId,

@@ -4,6 +4,7 @@ import { rowToBoardDto } from "../_lib/boardDto.js";
 import type { BoardRow } from "../_lib/boards.js";
 import { handleCors } from "../_lib/cors.js";
 import { getSql } from "../_lib/db.js";
+import { allFrames } from "../_lib/frameInventory.js";
 import { sanitizeText } from "../_lib/httpUrl.js";
 import { parseJsonBody } from "../_lib/parseBody.js";
 import { packByToken } from "../_lib/socialPacks.js";
@@ -53,6 +54,12 @@ async function handleGet(
     return session
       ? await memberBoards(sql, session.userId, res)
       : res.status(401).json({ error: "Unauthorized" });
+  }
+
+  // Every frame on every board, for the admin's frame list. Folded in here
+  // rather than given its own route: the project is at its function limit.
+  if (req.query.frames !== undefined) {
+    return res.status(200).json(await allFrames(sql));
   }
 
   const rows = (await sql`
