@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest";
+import { pathBox } from "../../../scripts/viaskai-logo/geometry.mjs";
+import {
+  buildReveal,
+  logoParts,
+} from "../../../scripts/viaskai-logo/reveal.mjs";
+
+/**
+ * The animated viaskai logo is built from whatever logo the kit holds, so
+ * its sizes come from the logo's own paths.
+ */
+
+const box = (x: number, w: number, fill: string) =>
+  `<path d="M${x},40h${w}v80h-${w}z" fill="${fill}"/>`;
+
+const INK = "#020402";
+const MINT = "#00ab8c";
+const logo = (letters = 7) =>
+  `<svg viewBox="0 0 568 151">${[
+    `<path d="M4,2h56v147h-56z" fill="${MINT}"/>`,
+    `<path d="M202,2h56v147h-56z" fill="${MINT}"/>`,
+    ...[32, 118, 144, 276, 340, 438, 522]
+      .slice(0, letters)
+      .map((x) => box(x, 40, INK)),
+  ].join("")}</svg>`;
+
+const sprites = {
+  "cloud-sprite": "data:,",
+  "cloud-sprite-2": "data:,",
+  "cloud-sprite-8": "data:,",
+};
+
+describe("pathBox", () => {
+  it("measures lines and relative moves", () => {
+    expect(pathBox("M10,20h30v5h-30z")).toEqual({
+      maxX: 40,
+      maxY: 25,
+      minX: 10,
+      minY: 20,
+    });
+  });
+
+  it("includes a curve's bulge", () => {
+    expect(pathBox("M0,0c0,10 10,10 10,0").maxY).toBeCloseTo(7.5, 1);
+  });
+});
+
+describe("logoParts", () => {
+  it("splits brackets from letters by color, letters left to right", () => {
+    const parts = logoParts(logo());
+    expect(parts.ink).toBe(INK);
+    expect(parts.mint).toBe(MINT);
+    expect(parts.via.map((l) => l.box.minX)).toEqual([32, 118, 144]);
+    expect(parts.skai.map((l) => l.box.minX)).toEqual([276, 340, 438, 522]);
+  });
+
+  it("refuses a logo with the wrong number of letters", () => {
+    expect(() => logoParts(logo(6))).toThrow("7 letter paths");
+  });
+});
+
+describe("buildReveal", () => {
+  it("takes its size and colors from the logo", () => {
+    const svg = buildReveal(logo(), sprites);
+    expect(svg).toContain('viewBox="0 0 568 151"');
+    expect(svg).toContain(`stroke: ${INK}`);
+    expect(svg).toContain(`fill: ${MINT}`);
+    // The caret starts left of the "v" and ends past the "a".
+    expect(svg).toContain('class="vsk-caret" x="20"');
+    expect(svg).toContain("translateX(168px)");
+  });
+});

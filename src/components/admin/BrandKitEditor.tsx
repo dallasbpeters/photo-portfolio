@@ -17,13 +17,9 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { BrandKitCanvasComponents } from "./BrandKitCanvasComponents";
 import { BrandKitComponents } from "./BrandKitComponents";
-import {
-  CssImport,
-  LogoEditor,
-  LookPicker,
-  PaletteEditor,
-} from "./BrandKitFields";
+import { CssImport, LookPicker, PaletteEditor } from "./BrandKitFields";
 import { LibraryPicker } from "./BrandKitLibrary";
+import { LogoEditor } from "./BrandKitLogoEditor";
 import { BrandKitLogoLink } from "./BrandKitLogoLink";
 import { BrandKitMotion } from "./BrandKitMotion";
 import { BrandKitPaletteLink, usePaletteSource } from "./BrandKitPaletteLink";
