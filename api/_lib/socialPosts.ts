@@ -55,7 +55,7 @@ const NOT_SET = "Posting is not set up: add ZERNIO_API_KEY.";
 
 export const zernioKey = (): string => process.env.ZERNIO_API_KEY?.trim() ?? "";
 
-const call = async (
+export const zernioCall = async (
   path: string,
   init: { body?: unknown; method: "DELETE" | "GET" | "POST" },
   doFetch: Fetch
@@ -107,7 +107,7 @@ export const profileFor = async (
     return null;
   }
   // Zernio wants each profile's name unique: the kit's id keeps it so.
-  const { data, ok } = await call(
+  const { data, ok } = await zernioCall(
     "/profiles",
     {
       body: { externalId: kitId, name: `${kit.name} · ${kitId.slice(0, 8)}` },
@@ -133,7 +133,7 @@ export const accountsOf = async (
   profileId: string,
   doFetch: Fetch = fetch
 ): Promise<SocialAccount[]> => {
-  const { data, ok } = await call(
+  const { data, ok } = await zernioCall(
     `/accounts?profileId=${encodeURIComponent(profileId)}`,
     { method: "GET" },
     doFetch
@@ -188,7 +188,7 @@ export const connectUrl = async (
     return { error: "That network can't be connected here.", status: 400 };
   }
   const query = new URLSearchParams({ profileId, redirect_url: returnTo });
-  const { data, ok } = await call(
+  const { data, ok } = await zernioCall(
     `/connect/${known.id}?${query}`,
     { method: "GET" },
     doFetch
@@ -209,7 +209,7 @@ export const disconnect = async (
   if (!accounts.some((a) => a.id === accountId)) {
     return { error: "That account isn't connected to this kit", status: 404 };
   }
-  const { data, ok } = await call(
+  const { data, ok } = await zernioCall(
     `/accounts/${accountId as string}`,
     { method: "DELETE" },
     doFetch
@@ -245,7 +245,7 @@ export const pinBoards = async (
   if (!accounts.some((a) => a.id === accountId)) {
     return [];
   }
-  const { data, ok } = await call(
+  const { data, ok } = await zernioCall(
     `/accounts/${accountId}/pinterest-boards`,
     { method: "GET" },
     doFetch
@@ -299,9 +299,11 @@ export const readOutcome = (
   };
 };
 
-const shown = (row: Row): SocialPost => ({
+export const shown = (row: Row): SocialPost => ({
   accountId: row.accountId,
   boardId: row.boardId,
+  // Set by hand: marked done here, with no picture sent.
+  byHand: row.imageUrl === "",
   caption: row.caption,
   createdAt: row.createdAt.toISOString(),
   error: row.error,
@@ -378,7 +380,7 @@ export const sendPost = async (
   if (!row) {
     throw new Error("The post could not be saved");
   }
-  const outcome = await call(
+  const outcome = await zernioCall(
     "/posts",
     { body: zernioPost(request), method: "POST" },
     doFetch
@@ -425,7 +427,7 @@ export const listPosts = async (
   await Promise.all(
     stale.map(async (row) => {
       try {
-        const { data, ok } = await call(
+        const { data, ok } = await zernioCall(
           `/posts/${encodeURIComponent(row.providerId ?? "")}`,
           { method: "GET" },
           doFetch
@@ -473,7 +475,7 @@ export const cancelPost = async (
   if (row.status !== "scheduled" || !row.providerId) {
     return { error: "Only a scheduled post can be cancelled", status: 409 };
   }
-  const { data, ok } = await call(
+  const { data, ok } = await zernioCall(
     `/posts/${encodeURIComponent(row.providerId)}`,
     { method: "DELETE" },
     doFetch

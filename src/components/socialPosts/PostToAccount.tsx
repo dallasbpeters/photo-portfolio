@@ -3,13 +3,18 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 import type { GuidePost } from "../../../config/guideSocialPosts.js";
-import { networkForKind, type SocialPost } from "../../../config/socialPost";
+import {
+  GBP_PHOTO_KIND,
+  networkForKind,
+  type SocialPost,
+} from "../../../config/socialPost";
 import { renderFrameAt } from "../../boards/io/frameRender";
 import { portfolioService } from "../../services/portfolioService";
 import { kitSocialApi } from "../../services/socialPostService";
 import type { BoardItem } from "../../types";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
+import { ProfileImage } from "./ProfileImage";
 import { useKitSocial } from "./SocialAccounts";
 
 /**
@@ -52,10 +57,22 @@ const usePinBoards = (kitId: string, accountId: string | null) =>
     kitSocialApi.boards(kitId, accountId as string)
   );
 
-/**
- * Draw the frame at its own size, put the picture in the public store
- * (Zernio fetches it from there), then post or schedule it.
- */
+/** The frame drawn at its own size, in the public store Zernio fetches from. */
+export const uploadFrame = async (
+  frame: BoardItem,
+  items: BoardItem[],
+  name: string
+): Promise<string> => {
+  const png = await renderFrameAt(frame, items, 1);
+  const { url } = await portfolioService.uploadImageFile(
+    new File([png], `${name}.png`, { type: "image/png" }),
+    undefined,
+    "boards/packs"
+  );
+  return url;
+};
+
+/** Draw the frame, put it in the public store, then post or schedule it. */
 const uploadAndPost = async ({
   accountId,
   at,
@@ -76,12 +93,7 @@ const uploadAndPost = async ({
   pinBoardId: string | undefined;
   post: GuidePost;
 }): Promise<SocialPost> => {
-  const png = await renderFrameAt(frame, items, 1);
-  const { url } = await portfolioService.uploadImageFile(
-    new File([png], `${post.platform}.png`, { type: "image/png" }),
-    undefined,
-    "boards/packs"
-  );
+  const url = await uploadFrame(frame, items, post.platform);
   return kitSocialApi.post(kitId, {
     accountId,
     boardId: post.boardId,
@@ -118,7 +130,13 @@ const blockedReason = (
   return null;
 };
 
-function SentList({ kitId, sent }: { kitId: string; sent: SocialPost[] }) {
+export function SentList({
+  kitId,
+  sent,
+}: {
+  kitId: string;
+  sent: SocialPost[];
+}) {
   const { mutate } = useKitPosts(kitId);
   const cancel = async (id: string) => {
     try {
@@ -136,7 +154,9 @@ function SentList({ kitId, sent }: { kitId: string; sent: SocialPost[] }) {
       {sent.map((p) => (
         <li data-status={p.status} key={p.id}>
           <span>
-            {STATUS_WORD[p.status]} · {when(p.scheduledFor ?? p.createdAt)}
+            {p.byHand ? "Set by hand" : STATUS_WORD[p.status]}
+            {p.kind === GBP_PHOTO_KIND ? ` · ${p.caption}` : ""} ·{" "}
+            {when(p.scheduledFor ?? p.createdAt)}
           </span>
           {p.error ? (
             <span className="social-post__error">{p.error}</span>
@@ -201,9 +221,7 @@ export function PostToAccount({
 
   if (!network) {
     return (
-      <p className="social-post__note">
-        This kind of post can't be posted from here. Download the PNG instead.
-      </p>
+      <ProfileImage frame={frame} items={items} kitId={kitId} post={post} />
     );
   }
   if (!social?.configured) {

@@ -71,6 +71,19 @@ export const kitSocialApi = {
   get: (kitId: string): Promise<KitSocial> =>
     action(kitId, { action: "social" }, "Couldn't read the accounts"),
 
+  /** A picture set by hand on its network, marked done. */
+  handDone: async (
+    kitId: string,
+    done: { boardId: string; frameId: string; kind: string }
+  ): Promise<SocialPost> =>
+    (
+      await action<{ post: SocialPost }>(
+        kitId,
+        { action: "socialHandDone", ...done },
+        "Couldn't mark it done"
+      )
+    ).post,
+
   newLink: async (kitId: string): Promise<string> =>
     (
       await action<{ token: string }>(
@@ -79,6 +92,19 @@ export const kitSocialApi = {
         "Couldn't make a new link"
       )
     ).token,
+
+  /** A Google Business photo: the cover, the profile picture or the logo. */
+  photo: async (
+    kitId: string,
+    photo: Record<string, unknown>
+  ): Promise<SocialPost> =>
+    (
+      await action<{ post: SocialPost }>(
+        kitId,
+        { action: "socialPhoto", ...photo },
+        "Couldn't send the photo"
+      )
+    ).post,
 
   post: async (
     kitId: string,

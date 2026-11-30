@@ -106,6 +106,8 @@ export type SocialPostStatus =
 export interface SocialPost {
   accountId: string | null;
   boardId: string | null;
+  /** Set by hand on the network, and marked done here. */
+  byHand: boolean;
   caption: string;
   createdAt: string;
   error: string | null;
@@ -144,6 +146,9 @@ const APP_ID = /^[\w-]{1,100}$/;
 export const isZernioId = (v: unknown): v is string =>
   typeof v === "string" && ID.test(v);
 
+const isAppId = (v: unknown): v is string =>
+  typeof v === "string" && APP_ID.test(v);
+
 /** A time that is real and not more than a year ahead; null for now. */
 const cleanTime = (v: unknown, now: number): string | null | "bad" => {
   if (v === null || v === undefined || v === "") {
@@ -172,14 +177,7 @@ export const cleanPostRequest = (
   if (!isZernioId(body.accountId)) {
     return { error: "Pick an account to post to." };
   }
-  if (
-    !(
-      typeof body.boardId === "string" &&
-      APP_ID.test(body.boardId) &&
-      typeof body.frameId === "string" &&
-      APP_ID.test(body.frameId)
-    )
-  ) {
+  if (!(isAppId(body.boardId) && isAppId(body.frameId))) {
     return { error: "The post has no frame." };
   }
   if (!isPackFileUrl(body.imageUrl)) {
@@ -209,5 +207,134 @@ export const cleanPostRequest = (
     network: network.id,
     ...(pinBoardId && { pinBoardId }),
     scheduledFor,
+  };
+};
+
+/**
+ * Google Business Profile photos: the one profile image Zernio can set. A
+ * "Google Business · Profile" post is sent as a photo with a category.
+ */
+export const GBP_PHOTO_KIND = "google-business-profile";
+
+export const GBP_CATEGORIES = [
+  { id: "COVER", label: "Cover" },
+  { id: "PROFILE", label: "Profile" },
+  { id: "LOGO", label: "Logo" },
+] as const;
+
+export type GbpCategory = (typeof GBP_CATEGORIES)[number]["id"];
+
+/**
+ * Pictures no app can set (a LinkedIn banner, a Facebook cover): the PNG at
+ * the right size, the page where it is changed, and what to click there.
+ */
+export interface HandStep {
+  /** Where the picture is changed. */
+  href: string;
+  /** The network's name, as the page says it. */
+  label: string;
+  /** The network, for the post's history. */
+  network: string;
+  /** What to do on that page, in one short line. */
+  steps: string;
+}
+
+export const HAND_STEPS: Partial<Record<GuidePlatform, HandStep>> = {
+  "facebook-cover": {
+    href: "https://www.facebook.com/pages/?category=your_pages",
+    label: "Facebook",
+    network: "facebook",
+    steps: "Open the Page, then Edit cover photo, then Upload photo.",
+  },
+  "facebook-event": {
+    href: "https://www.facebook.com/events/",
+    label: "Facebook",
+    network: "facebook",
+    steps: "Open the event, then Edit, then change the cover photo.",
+  },
+  "instagram-story": {
+    href: "https://www.instagram.com/",
+    label: "Instagram",
+    network: "instagram",
+    steps:
+      "Stories are posted from the Instagram app: send the PNG to your phone.",
+  },
+  "linkedin-banner": {
+    href: "https://www.linkedin.com/in/me/",
+    label: "LinkedIn",
+    network: "linkedin",
+    steps:
+      "On your profile, click the pencil on the banner, then Change photo.",
+  },
+  "linkedin-page": {
+    href: "https://www.linkedin.com/",
+    label: "LinkedIn",
+    network: "linkedin",
+    steps:
+      "Open your company page as an admin, then Edit page, then Cover image.",
+  },
+  "youtube-video": {
+    href: "https://studio.youtube.com/",
+    label: "YouTube",
+    network: "youtube",
+    steps: "Open the video in YouTube Studio, then Details, then Thumbnail.",
+  },
+};
+
+export const handStepFor = (kind: unknown): HandStep | undefined =>
+  typeof kind === "string" ? HAND_STEPS[kind as GuidePlatform] : undefined;
+
+/** A Google Business photo as the page sends it, or why it can't go. */
+export const cleanPhotoRequest = (
+  body: Record<string, unknown>
+):
+  | {
+      accountId: string;
+      boardId: string;
+      category: GbpCategory;
+      frameId: string;
+      imageUrl: string;
+    }
+  | { error: string } => {
+  const category = GBP_CATEGORIES.find((c) => c.id === body.category)?.id;
+  if (!category) {
+    return { error: "Pick Cover, Profile or Logo." };
+  }
+  if (!isZernioId(body.accountId)) {
+    return { error: "Pick an account to send it to." };
+  }
+  if (!(isAppId(body.boardId) && isAppId(body.frameId))) {
+    return { error: "The picture has no frame." };
+  }
+  if (!isPackFileUrl(body.imageUrl)) {
+    return { error: "The picture isn't in the site's store." };
+  }
+  return {
+    accountId: body.accountId,
+    boardId: body.boardId,
+    category,
+    frameId: body.frameId,
+    imageUrl: body.imageUrl as string,
+  };
+};
+
+/** A picture set by hand, as the page reports it, or why it can't be. */
+export const cleanHandDone = (
+  body: Record<string, unknown>
+):
+  | { boardId: string; frameId: string; kind: GuidePlatform; network: string }
+  | { error: string } => {
+  const step = handStepFor(body.kind);
+  if (!step) {
+    return { error: "This kind of picture isn't set by hand." };
+  }
+  if (!(isAppId(body.boardId) && isAppId(body.frameId))) {
+    return { error: "The picture has no frame." };
+  }
+  return {
+    boardId: body.boardId,
+    frameId: body.frameId,
+    kind: body.kind as GuidePlatform,
+    network: step.network,
   };
 };

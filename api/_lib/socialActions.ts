@@ -11,6 +11,7 @@ import {
   sendPost,
   zernioKey,
 } from "./socialPosts.js";
+import { markHandDone, sendGbpPhoto } from "./socialProfileImages.js";
 
 /**
  * The Social posts page's actions on a kit (POST /api/brand-kits/<id>, owner
@@ -61,6 +62,10 @@ export const socialAction = async (
         return answer({ posts: await listPosts(db, kitId) });
       case "socialPost":
         return answer(await sendPost(db, kitId, body), 201);
+      case "socialPhoto":
+        return answer(await sendGbpPhoto(db, kitId, body), 201);
+      case "socialHandDone":
+        return answer(await markHandDone(db, kitId, body), 201);
       case "socialCancel":
         return answer(await cancelPost(db, kitId, body.id));
       case "socialNewLink": {

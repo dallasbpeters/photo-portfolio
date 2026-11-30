@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { GUIDE_PLATFORMS } from "../../config/guideSocialPosts";
 import {
+  cleanHandDone,
+  cleanPhotoRequest,
   cleanPostRequest,
+  HAND_STEPS,
   networkForKind,
   SOCIAL_NETWORKS,
 } from "../../config/socialPost";
@@ -79,5 +82,43 @@ describe("posting a kit's posts", () => {
     expect(
       cleanPostRequest({ ...POST, scheduledFor: "soon" }, NOW)
     ).toHaveProperty("error");
+  });
+});
+
+describe("profile pictures", () => {
+  it("sends a Google Business photo only as a cover, profile or logo", () => {
+    const photo = {
+      accountId: "g1",
+      boardId: "board-1",
+      category: "COVER",
+      frameId: "frame-1",
+      imageUrl: URL,
+    };
+    expect(cleanPhotoRequest(photo)).toEqual(photo);
+    expect(cleanPhotoRequest({ ...photo, category: "MENU" })).toEqual({
+      error: "Pick Cover, Profile or Logo.",
+    });
+  });
+
+  it("gives hand steps only for kinds no app can set, never for a post", () => {
+    for (const kind of Object.keys(HAND_STEPS)) {
+      expect(networkForKind(kind), kind).toBeUndefined();
+      expect(Object.hasOwn(GUIDE_PLATFORMS, kind), kind).toBe(true);
+    }
+    expect(
+      cleanHandDone({
+        boardId: "board-1",
+        frameId: "frame-1",
+        kind: "linkedin-banner",
+      })
+    ).toEqual({
+      boardId: "board-1",
+      frameId: "frame-1",
+      kind: "linkedin-banner",
+      network: "linkedin",
+    });
+    expect(
+      cleanHandDone({ boardId: "b", frameId: "f", kind: "instagram-post" })
+    ).toEqual({ error: "This kind of picture isn't set by hand." });
   });
 });
