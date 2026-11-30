@@ -1,0 +1,45 @@
+/*
+ * The guide's arrivals (RiseText.tsx). Letters rise from behind their
+ * word's edge, 20ms apart; a paragraph rises 1rem and fades in. The easing
+ * settles rather than bounces, and nothing moves for reduced motion.
+ */
+.rise-title__word {
+  display: inline-block;
+  padding-block: 0.2em 0.24em;
+  margin-block: -0.2em -0.24em;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.rise-title__letter {
+  display: inline-block;
+}
+
+.rise {
+  --rise-ease: cubic-bezier(0, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise-title__letter {
+    transform: translateY(108%);
+    transition: transform 0.64s cubic-bezier(0.2, 0, 0.38, 0.9)
+      calc(var(--i, 0) * 20ms);
+  }
+
+  .rise-title[data-in] .rise-title__letter {
+    transform: none;
+  }
+
+  .rise {
+    opacity: 0;
+    transform: translateY(1rem);
+    transition:
+      opacity 0.5s var(--rise-ease),
+      transform 0.5s var(--rise-ease);
+  }
+
+  .rise[data-in] {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useCurrentEntry } from "../../pages/DocShell";
 import "./GuideShell.css";
+import { Rise, RiseTitle } from "./RiseText";
 
 /**
  * The brand guide's own frame: one long page in parts, read like a brand
@@ -126,7 +127,7 @@ export function GuidePartHead({
       <p className="guide-part__kicker">
         Part {index + 1} of {count}
       </p>
-      <h2 className="guide-part__title">{part.label}</h2>
+      <RiseTitle className="guide-part__title" text={part.label} />
     </div>
   );
 }
@@ -141,8 +142,8 @@ export function GuideSectionHead({
 }) {
   return (
     <div className="guide-sec__head">
-      <h2 className="guide-sec__title">{title}</h2>
-      {intro ? <p className="guide-sec__intro">{intro}</p> : null}
+      <RiseTitle className="guide-sec__title" text={title} />
+      {intro ? <Rise className="guide-sec__intro">{intro}</Rise> : null}
     </div>
   );
 }

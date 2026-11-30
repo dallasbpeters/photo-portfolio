@@ -11,6 +11,7 @@ import { copyText, GuideSlotView, HubBlock, hasSlot } from "./GuideHub";
 import { GuideSectionHead } from "./GuideShell";
 import { CharacterSet, familyOf, TypeTester } from "./GuideTypeTools";
 import { readableOn } from "./guideTheme";
+import { LogoCompare } from "./LogoCompare";
 import { LogoConstruction } from "./LogoConstruction";
 import { useLogoTone } from "./logoTone";
 
@@ -181,6 +182,11 @@ export function LogoHub({ doc }: { doc: BrandKitDoc }) {
               ))}
             </div>
           </HubBlock>
+          {doc.logos.length > 1 ? (
+            <HubBlock label="Side by side">
+              <LogoCompare grounds={grounds} logos={doc.logos} />
+            </HubBlock>
+          ) : null}
           {primary && hasSlot(doc, ...GROUND_SLOTS) ? (
             <HubBlock label="On grounds">
               <div className="hub-grounds">
