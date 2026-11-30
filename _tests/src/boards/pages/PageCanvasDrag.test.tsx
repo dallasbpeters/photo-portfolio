@@ -38,13 +38,21 @@ it("restacks overlapping layers by dragging the layer name and saves their posit
     version: 1,
     width: 720,
   });
+  // Dropped on the lower part of the row, which reads as "after". Measured
+  // rather than fixed: the row's height follows its font, and a CI runner
+  // without the local faces drew it taller, so a fixed y landed in the top
+  // half and the drop meant "before", which changes nothing and saves nothing.
+  const target = page.getByRole("button", {
+    exact: true,
+    name: "label Caption",
+  });
+  const row = target.element().getBoundingClientRect();
   await act(() =>
     page
       .getByRole("button", { exact: true, name: "card Overview" })
-      .dropTo(
-        page.getByRole("button", { exact: true, name: "label Caption" }),
-        { targetPosition: { x: 20, y: 27 } }
-      )
+      .dropTo(target, {
+        targetPosition: { x: 20, y: Math.round(row.height * 0.75) },
+      })
   );
   const saved = cleanPageDesign(latest);
   if (!saved) {

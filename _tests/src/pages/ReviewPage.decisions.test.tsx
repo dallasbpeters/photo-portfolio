@@ -2,7 +2,7 @@ import "../../../src/pages/ReviewPage.css";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_REVIEW_DOC } from "../../../config/review.js";
 import type { ReviewRecord } from "../../../src/services/reviewService";
 
@@ -117,6 +117,12 @@ const button = (label: string) =>
   [...(host?.querySelectorAll("button") ?? [])].find(
     (b) => b.textContent === label
   ) as HTMLButtonElement;
+
+// Test files share the browser's storage, so a name another review test saved
+// would skip the name prompt this test answers. Start from no saved name.
+beforeEach(() => {
+  localStorage.removeItem("review-author");
+});
 
 afterEach(async () => {
   await act(() => root?.unmount());

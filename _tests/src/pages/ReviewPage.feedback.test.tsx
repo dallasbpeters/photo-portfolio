@@ -114,6 +114,9 @@ const type = (el: HTMLInputElement | HTMLTextAreaElement, value: string) => {
 afterEach(async () => {
   await act(() => root?.unmount());
   host?.remove();
+  // The name entered here is kept for the next visit; clear it so it does
+  // not carry into other test files, which share this browser's storage.
+  localStorage.removeItem("review-author");
 });
 
 describe("ReviewPage for a client", () => {
