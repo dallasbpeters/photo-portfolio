@@ -2,6 +2,8 @@ import { expect, it } from "vitest";
 import {
   EMPTY_GUIDELINES,
   hasGuidelines,
+  rationaleCovers,
+  rationaleFor,
   sanitizeGuidelines,
 } from "../../config/brandGuidelines";
 
@@ -33,4 +35,32 @@ it("keeps well-formed fields and drops the rest", () => {
 it("reports whether a kit actually states guidelines", () => {
   expect(hasGuidelines(EMPTY_GUIDELINES)).toBe(false);
   expect(hasGuidelines(sanitizeGuidelines({ story: "A story." }))).toBe(true);
+});
+
+it("keeps the reasons for the type, dropping faces with no name or reason", () => {
+  const g = sanitizeGuidelines({
+    typography: {
+      approach: " Quiet and exact. ",
+      faces: [
+        { name: "Inter", use: "Body and UI.", why: "Open apertures." },
+        { name: "", why: "no name" },
+        { name: "Fraunces" },
+      ],
+      pairing: "A serif voice over a neutral sans.",
+    },
+  });
+  expect(g.typography.approach).toBe("Quiet and exact.");
+  expect(g.typography.faces.map((f) => f.name)).toEqual(["Inter"]);
+  expect(sanitizeGuidelines({}).typography.faces).toEqual([]);
+});
+
+it("matches a face's reason by name, and knows when the faces changed", () => {
+  const { typography } = sanitizeGuidelines({
+    typography: { faces: [{ name: "Inter", why: "Neutral." }] },
+  });
+  expect(rationaleFor(typography, " inter ")?.why).toBe("Neutral.");
+  expect(rationaleFor(typography, "Fraunces")).toBeNull();
+  expect(rationaleCovers(typography, ["Inter"])).toBe(true);
+  expect(rationaleCovers(typography, ["Inter", "Fraunces"])).toBe(false);
+  expect(rationaleCovers(typography, [])).toBe(false);
 });

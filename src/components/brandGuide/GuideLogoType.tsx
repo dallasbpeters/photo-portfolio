@@ -1,6 +1,10 @@
 import { Download } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
+import {
+  rationaleCovers,
+  rationaleFor,
+} from "../../../config/brandGuidelines.js";
 import type { BrandKitDoc, LogoEntry } from "../../../config/brandKit.js";
 import { parseFontRef } from "../../../config/fontRef.js";
 import { styleCss } from "../../../config/typeScale.js";
@@ -243,12 +247,23 @@ export function TypeHub({ doc }: { doc: BrandKitDoc }) {
   // Large styles take the headline's first sentence, so a display size reads
   // on one line; body sizes take the whole headline.
   const short = sample.split(SENTENCE_END)[0] ?? sample;
+  // Why these faces, from Write guidelines. The stance and the pairing only
+  // while every face has its reason: a face added since makes them describe
+  // a different set.
+  const rationale = doc.guidelines.typography;
+  const names = doc.typefaces.map((f) => f.name);
+  const current = rationaleCovers(rationale, names);
+  const written = names.some((n) => rationaleFor(rationale, n));
   return (
     <section className="guide-sec" id="type">
       <GuideSectionHead
-        intro={doc.typefaces
-          .map((f) => `${f.name}${f.role ? ` for ${f.role}` : ""}`)
-          .join(". ")}
+        intro={
+          current && rationale.approach
+            ? rationale.approach
+            : doc.typefaces
+                .map((f) => `${f.name}${f.role ? ` for ${f.role}` : ""}`)
+                .join(". ")
+        }
         title="Typography"
       />
       {doc.typefaces.length === 0 ? (
@@ -262,6 +277,7 @@ export function TypeHub({ doc }: { doc: BrandKitDoc }) {
             <ul className="hub-faces">
               {doc.typefaces.map((face) => {
                 const ref = parseFontRef(face.ref);
+                const reason = rationaleFor(rationale, face.name);
                 return (
                   <li className="hub-face" key={face.name + face.role}>
                     <span
@@ -280,11 +296,33 @@ export function TypeHub({ doc }: { doc: BrandKitDoc }) {
                       {face.role || "Typeface"} ·{" "}
                       {ref ? SOURCE[ref.source] : "Not loadable"}
                     </span>
+                    {reason ? (
+                      <div className="hub-face__reason">
+                        {reason.why ? (
+                          <p className="hub-face__why">{reason.why}</p>
+                        ) : null}
+                        {reason.use ? (
+                          <p className="hub-face__use">{reason.use}</p>
+                        ) : null}
+                      </div>
+                    ) : null}
                   </li>
                 );
               })}
             </ul>
+            {current ? null : (
+              <p className="guide-empty">
+                {written
+                  ? "The faces changed since their reasons were written. Choose Write guidelines to bring them up to date."
+                  : "No reasons for these faces yet. Choose Write guidelines to write them."}
+              </p>
+            )}
           </HubBlock>
+          {current && rationale.pairing ? (
+            <HubBlock label={names.length > 1 ? "Pairing" : "One family"}>
+              <p className="hub-prose">{rationale.pairing}</p>
+            </HubBlock>
+          ) : null}
           {styles.length > 0 ? (
             <HubBlock label="Hierarchy">
               <table className="hub-roles">
