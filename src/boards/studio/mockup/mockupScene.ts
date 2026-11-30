@@ -24,7 +24,12 @@ import {
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { dressDeviceModel, loadDeviceModel } from "./deviceModels";
 import { buildMockup, type MockupObject } from "./mockupModels";
-import { MOCKUP_SIZE, type MockupBuild } from "./mockupParts";
+import {
+  calibrateColors,
+  MOCKUP_SIZE,
+  type MockupBuild,
+  trueColor,
+} from "./mockupParts";
 import { surfaceTexture } from "./mockupSurfaces";
 import {
   kindInfo,
@@ -120,13 +125,13 @@ export class MockupStage {
   private readonly scene = new Scene();
   private readonly wallMaterial = new ShadowMaterial({ opacity: 0.3 });
   /** The surface, when there is one: lit, so it takes the shadow as a table would. */
-  private readonly surfaceMaterial = new MeshStandardMaterial({
-    // Darker than the tile, as the lights together are brighter than day.
-    color: 0xc4_c4_c4,
-    envMapIntensity: 0.08,
-    roughness: 0.8,
-    toneMapped: false,
-  });
+  private readonly surfaceMaterial = trueColor(
+    new MeshStandardMaterial({
+      envMapIntensity: 0.08,
+      roughness: 0.8,
+      toneMapped: false,
+    })
+  );
   private readonly wall = new Mesh<PlaneGeometry, Material>(
     new PlaneGeometry(60, 60),
     this.wallMaterial
@@ -323,6 +328,8 @@ export class MockupStage {
     );
     this.key.intensity = s.key;
     this.ambient.intensity = s.ambient;
+    calibrateColors(this.pivot, s, this.env);
+    calibrateColors(this.wall, s, this.env);
 
     this.background = s.background;
     if (s.background === "color") {

@@ -13,6 +13,7 @@ import {
   MeshBasicMaterial,
   MeshPhysicalMaterial,
   MeshStandardMaterial,
+  type Object3D,
   type Path,
   RepeatWrapping,
   Shape,
@@ -139,6 +140,59 @@ export const coverFit = (picture: Texture, aspect: number, window: number) => {
   return t;
 };
 
+/**
+ * How much light a matte surface facing the camera gets from the room's
+ * reflections, per unit of envMapIntensity. Measured in the browser: a mid
+ * grey print under the room environment alone, at full strength, comes out
+ * 1.6 times its own value.
+ */
+const ENV_DIFFUSE = 1.6;
+/** The key light always comes from 45 degrees off the camera's axis. */
+const KEY_FACING = Math.SQRT1_2;
+
+/**
+ * Marks a surface whose color must come out as given: a print, a brand
+ * color. The stage scales it so that, facing the camera under the light it
+ * is given, it shows its own color, not the lit-up version of it. Without
+ * this a mid grey printed on a poster came out a pale grey, and a brand's
+ * beige came out white.
+ */
+export const trueColor = <M extends MeshStandardMaterial>(m: M): M => {
+  m.userData.trueColor = m.color.clone();
+  return m;
+};
+
+/**
+ * Scales every true-color surface under `root` for this ambient and key.
+ * Each is given the room's environment as its own map: three ignores a
+ * material's envMapIntensity when the light comes from scene.environment,
+ * so without this the gain could not be known.
+ */
+export const calibrateColors = (
+  root: Object3D,
+  light: { ambient: number; key: number },
+  env: Texture | null
+) => {
+  const direct = (light.ambient + light.key * KEY_FACING) / Math.PI;
+  root.traverse((node) => {
+    if (!(node instanceof Mesh)) {
+      return;
+    }
+    const list = Array.isArray(node.material) ? node.material : [node.material];
+    for (const m of list) {
+      const base = m.userData.trueColor;
+      if (base instanceof Color && m instanceof MeshStandardMaterial) {
+        if (m.envMap !== env) {
+          m.envMap = env;
+          m.needsUpdate = true;
+        }
+        const gain = (env ? ENV_DIFFUSE * m.envMapIntensity : 0) + direct;
+        m.color.copy(base).multiplyScalar(1 / Math.max(0.05, gain));
+      }
+    }
+  });
+};
+
 /** Everything made for one build, so a rebuild can let it all go. */
 export class Parts {
   readonly geometries: BufferGeometry[] = [];
@@ -197,13 +251,13 @@ export class Parts {
     // Reflections kept low, and no tone mapping: the stage's tone curve
     // pulls a lit print's strong colors toward white, red to pink.
     const m = new MeshStandardMaterial({
-      envMapIntensity: 0.3 + gloss * 0.4,
+      envMapIntensity: 0.1 + gloss * 0.3,
       map,
       metalness: 0,
       roughness: 1 - gloss * 0.75,
       toneMapped: false,
     });
-    this.materials.push(m);
+    this.materials.push(trueColor(m));
     return m;
   }
 
@@ -227,7 +281,7 @@ export class Parts {
       clearcoat: o.clearcoat ?? 0,
       clearcoatRoughness: 0.2,
       color: new Color(color),
-      envMapIntensity: 0.5,
+      envMapIntensity: 0.15,
       ior: 1.46,
       metalness: 0,
       roughness: o.roughness,
@@ -236,7 +290,7 @@ export class Parts {
       toneMapped: false,
       transmission: o.transmission ?? 0,
     });
-    this.materials.push(m);
+    this.materials.push(trueColor(m));
     return m;
   }
 
@@ -257,7 +311,7 @@ export class Parts {
       bumpMap: o.bump ?? null,
       bumpScale: 0.6,
       depthWrite: false,
-      envMapIntensity: 0.4,
+      envMapIntensity: 0.15,
       map,
       metalness: 0,
       polygonOffset: true,
@@ -267,7 +321,7 @@ export class Parts {
       toneMapped: false,
       transparent: true,
     });
-    this.materials.push(m);
+    this.materials.push(trueColor(m));
     return m;
   }
 
@@ -278,13 +332,13 @@ export class Parts {
     map.anisotropy = 8;
     this.textures.push(map);
     const m = new MeshStandardMaterial({
-      envMapIntensity: 0.3 + gloss * 0.4,
+      envMapIntensity: 0.1 + gloss * 0.3,
       map,
       metalness: 0,
       roughness: 1 - gloss * 0.75,
       toneMapped: false,
     });
-    this.materials.push(m);
+    this.materials.push(trueColor(m));
     return m;
   }
 
@@ -308,11 +362,11 @@ export class Parts {
   paper() {
     const m = new MeshStandardMaterial({
       color: "#f4f2ed",
-      envMapIntensity: 0.3,
+      envMapIntensity: 0.1,
       roughness: 0.9,
       toneMapped: false,
     });
-    this.materials.push(m);
+    this.materials.push(trueColor(m));
     return m;
   }
 
