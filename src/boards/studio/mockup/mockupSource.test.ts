@@ -64,7 +64,8 @@ it("draws what the board shows in a frame, not only its own layers", async () =>
 });
 
 it("puts every one of them in the picture", async () => {
-  const png = await renderFrameAsSeen(board[0], board);
+  const { missing, png } = await renderFrameAsSeen(board[0], board);
+  expect(missing).toEqual([]);
   const bitmap = await createImageBitmap(png);
   const canvas = document.createElement("canvas");
   canvas.width = bitmap.width;
@@ -77,4 +78,46 @@ it("puts every one of them in the picture", async () => {
   expect(at(60, 60)).toEqual([255, 0, 0]);
   expect(at(290, 80)).toEqual([0, 0, 255]);
   expect(at(60, 300)).toEqual([0, 255, 0]);
+});
+
+it("draws an SVG logo placed in the frame", async () => {
+  const frame = item({ height: 200, id: "f", kind: "frame", width: 200, z: 0 });
+  const logo = item({
+    height: 100,
+    id: "logo",
+    imageUrl: "/providers/topaz-labs.svg",
+    kind: "photo",
+    width: 100,
+    x: 50,
+    y: 50,
+    z: 1,
+  });
+  const { png } = await renderFrameAsSeen(frame, [frame, logo]);
+  const bitmap = await createImageBitmap(png);
+  const canvas = document.createElement("canvas");
+  canvas.width = bitmap.width;
+  canvas.height = bitmap.height;
+  const ctx = canvas.getContext("2d");
+  ctx?.drawImage(bitmap, 0, 0);
+  const d = ctx?.getImageData(0, 0, bitmap.width, bitmap.height).data ?? [];
+  let drawn = 0;
+  for (let i = 3; i < d.length; i += 4) {
+    if ((d[i] ?? 0) > 0) {
+      drawn += 1;
+    }
+  }
+  expect(drawn).toBeGreaterThan(100);
+});
+
+it("names a picture it cannot draw, rather than leaving it out quietly", async () => {
+  const frame = item({ height: 200, id: "f", kind: "frame", width: 200, z: 0 });
+  const gone = item({
+    body: "Logo",
+    id: "gone",
+    imageUrl: "/no/such/logo.png",
+    kind: "photo",
+    z: 1,
+  });
+  const { missing } = await renderFrameAsSeen(frame, [frame, gone]);
+  expect(missing).toEqual(["Logo"]);
 });

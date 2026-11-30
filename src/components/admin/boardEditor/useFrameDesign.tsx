@@ -34,6 +34,7 @@ import {
   boardImages,
 } from "../../../boards/studio/imageShelf";
 import { mockupPictureOf } from "../../../boards/studio/mockup/mockupSource";
+import { useMockupFramePicture } from "../../../boards/studio/mockup/useMockupFramePicture";
 import { replaceFrameLayers } from "../../../boards/studio/replaceFrame";
 import { StudioPanel } from "../../../boards/studio/StudioPanel";
 import {
@@ -149,9 +150,10 @@ export const useFrameDesign = (
           setStudioItem(item.id);
           return;
         }
-        if (item) {
+        // A frame is drawn fresh by useMockupFramePicture while it is selected.
+        if (item && item.kind !== "frame") {
           mockupPictureOf(item, live.current, liveWires.current)
-            .then(setStudioPicture)
+            .then(({ url }) => setStudioPicture(url))
             .catch((e) =>
               toast.error(
                 e instanceof Error ? e.message : "Couldn't draw that frame"
@@ -276,6 +278,12 @@ export const useFrameDesign = (
   }
   // Every Studio image picker, here or in the frame editor, offers these.
   const pictures = useMemo(() => boardImages(items), [items]);
+  const framePicture = useMockupFramePicture(
+    studio,
+    selectedItem,
+    live,
+    liveWires
+  );
   const selectedImage = selectedItem
     ? (selectedItem.imageUrl ??
       pickImages(selectedItem.result)[selectedIndex(selectedItem.config ?? {})]
@@ -340,7 +348,7 @@ export const useFrameDesign = (
         setStudioPicture(null);
         setStudioItem(null);
       }}
-      selectedImage={studioPicture ?? selectedImage}
+      selectedImage={studioPicture ?? framePicture ?? selectedImage}
     />
   ) : null;
   return {

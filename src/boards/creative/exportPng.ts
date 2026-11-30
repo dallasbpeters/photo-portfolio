@@ -50,6 +50,13 @@ const SVG_OPEN = /^<svg\b/i;
 const SIZE_ATTR = /\s(width|height)\s*=\s*["'][^"']*["']/gi;
 /** The longest side an SVG is drawn at before scaling: sharp at export size. */
 const SVG_RASTER = 2048;
+/**
+ * Every CSS animation in an SVG jumped to its end. A picture is drawn at the
+ * first moment of its animation, and a logo that reveals itself (the viaskai
+ * logo starts hidden) came out empty in every export and mockup.
+ */
+const ANIMATIONS_ENDED =
+  "<style>*,*::before,*::after{animation-delay:-3600s!important;animation-play-state:paused!important;transition:none!important}</style>";
 
 /**
  * An SVG with the size it really has. One sized in percent (`width="100%"`,
@@ -61,21 +68,26 @@ const SVG_RASTER = 2048;
 const sizedSvg = async (url: string): Promise<HTMLImageElement> => {
   const text = await (await fetch(url)).text();
   const root = SVG_ROOT.exec(text)?.[0];
-  const box = VIEW_BOX.exec(root ?? "");
-  const vw = Number(box?.[1]);
-  const vh = Number(box?.[2]);
-  if (!(root && vw > 0 && vh > 0)) {
+  if (!root) {
     return imageAt(url);
   }
+  const box = VIEW_BOX.exec(root);
+  const vw = Number(box?.[1]);
+  const vh = Number(box?.[2]);
   const k = SVG_RASTER / Math.max(vw, vh);
-  const sized = root
-    .replace(SIZE_ATTR, "")
-    .replace(
-      SVG_OPEN,
-      `<svg width="${Math.round(vw * k)}" height="${Math.round(vh * k)}"`
-    );
+  const sized =
+    vw > 0 && vh > 0
+      ? root
+          .replace(SIZE_ATTR, "")
+          .replace(
+            SVG_OPEN,
+            `<svg width="${Math.round(vw * k)}" height="${Math.round(vh * k)}"`
+          )
+      : root;
   const local = URL.createObjectURL(
-    new Blob([text.replace(root, sized)], { type: "image/svg+xml" })
+    new Blob([text.replace(root, `${sized}${ANIMATIONS_ENDED}`)], {
+      type: "image/svg+xml",
+    })
   );
   try {
     return await imageAt(local);
