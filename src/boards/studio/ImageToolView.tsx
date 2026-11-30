@@ -55,6 +55,7 @@ export const SIZES = [
   { h: 1080, label: "Square 1080", w: 1080 },
   { h: 1350, label: "Portrait 1080×1350", w: 1080 },
   { h: 1920, label: "Story 1080×1920", w: 1080 },
+  { h: 1500, label: "Pinterest pin 1000×1500", w: 1000 },
   { h: 1080, label: "Wide 1920×1080", w: 1920 },
   // Print, at 300 dpi: for the brand sheets (Brand Layouts).
   { h: 600, label: "Business card 3.5×2 in", w: 1050 },
@@ -283,9 +284,10 @@ export function ImageToolView({
   values: StudioValues | undefined;
 }) {
   const values = stored ?? defaultsOf(tool.params);
-  // A tool may carry some settings across a change (a layout's own words).
+  const brand = useBrandCopy();
+  // A tool may carry some settings across a change (a layout's words).
   const onValues = (next: StudioValues) =>
-    onValuesIn(tool.adjust ? tool.adjust(values, next) : next);
+    onValuesIn(tool.adjust ? tool.adjust(values, next, brand) : next);
   const offered = offeredSizes(editing, frame);
   const recipeNow = editing?.recipe ?? undefined;
   const sizes = sizesWith(offered, recipeNow);
@@ -345,7 +347,6 @@ export function ImageToolView({
   });
 
   // With no picture chosen, a tool may start from the brand's own.
-  const brand = useBrandCopy();
   const fromBrand = useBrandPicture(
     imageUrl ? null : (tool.brandImage?.(values, brand) ?? null)
   );

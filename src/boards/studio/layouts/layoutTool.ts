@@ -35,6 +35,7 @@ import {
   typeParams,
 } from "./layoutControls";
 import { colorParams, type Roles, rect, rolesOf, setText } from "./layoutKit";
+import { briefOf, looksOf } from "./layoutLooks";
 import { keepLayoutWords } from "./layoutWords";
 import { photoPlaceParam, withLoosePhotos } from "./photoBehind";
 import { withPictureStyle } from "./pictureStyle";
@@ -206,7 +207,9 @@ export const kitOf = (
   v: StudioValues,
   ctx: RenderContext,
   layout?: Layout,
-  brandOnly = false
+  brandOnly = false,
+  /** One type scale and text column for the whole family of layouts. */
+  uniform = false
 ): LayoutKit => {
   const { width: W, height: H } = ctx;
   const brand = ctx.brand ?? null;
@@ -235,7 +238,10 @@ export const kitOf = (
       faced(String(v.bodyFont || brand?.bodyFont || DEFAULT_FACE), 400),
       numOr(v.bodyTrack, 0) / 1000
     ),
-    u * scale
+    u * scale,
+    uniform
+      ? { u: u * scale, wideW: W / H > LANDSCAPE ? W : undefined }
+      : undefined
   );
   return {
     body: faces.body,
@@ -415,53 +421,6 @@ export const copyParams = (
   ];
 };
 
-/** Starting points: each layout, then each again in other dress. */
-const looksOf = (layouts: Layout[]) => {
-  const plain = layouts.map((l) => ({
-    name: l.label,
-    values: { layout: l.id },
-  }));
-  const dress = [
-    { decor: "dots", label: "dark, dot grid", theme: "dark" },
-    { decor: "blob", label: "brand color", theme: "brand" },
-    { decor: "frame", label: "framed", theme: "light" },
-    { decor: "stripes", label: "dark, stripes", theme: "dark" },
-    { decor: "grid", label: "line grid", theme: "light" },
-    { decor: "arc", label: "brand color, arc", theme: "brand" },
-  ];
-  const dressed = layouts.map((l, i) => {
-    const d = dress[i % dress.length] ?? {
-      decor: "none",
-      label: "",
-      theme: "light",
-    };
-    return {
-      name: `${l.label}, ${d.label}`,
-      values: { decor: d.decor, layout: l.id, theme: d.theme },
-    };
-  });
-  return [...plain, ...dressed];
-};
-
-/** Runs of white space, folded to one in a brief. */
-const SPACES = /\s+/g;
-
-/** The copy writer's brief for a layout: what it is and each line's job. */
-const briefOf = (layout: Layout | undefined): string => {
-  if (!layout) {
-    return "";
-  }
-  const shape = (["kicker", "headline", "body"] as const)
-    .map((f) => {
-      const sample = String(layout.words[f] ?? "").trim();
-      return sample
-        ? `- ${f}: like "${sample.replace(SPACES, " ").slice(0, 90)}" (that job and length, in the brand's own words)`
-        : `- ${f}: none, leave ""`;
-    })
-    .join("\n");
-  return `A "${layout.label}" layout. Its lines, each shown with another business's sample for its job only:\n${shape}`;
-};
-
 export const layoutsTool = (spec: {
   blurb: string;
   /**
@@ -481,12 +440,26 @@ export const layoutsTool = (spec: {
   name: string;
   pictureLabel?: string;
   sections?: ImageTool["sections"];
+  /**
+   * Every layout sets its body and small lines at one size, in one text
+   * column (layoutControls.UNIFORM_TYPE), so changing the layout keeps the
+   * type the same.
+   */
+  uniformType?: boolean;
 }): ImageTool => {
   const [first] = spec.layouts;
   const find = (v: StudioValues) =>
     spec.layouts.find((l) => l.id === v.layout) ?? first;
   return {
-    adjust: keepLayoutWords,
+    adjust: (before, after, brand) =>
+      keepLayoutWords(before, after, (v) =>
+        Object.fromEntries(
+          FIELDS.map((f) => [
+            f,
+            wordFor(find(v), f, v[f], brand ?? null, spec.brandOnly),
+          ])
+        )
+      ),
     blurb: spec.blurb,
     brandImage: (v, brand) => {
       const want = find(v)?.picture;
@@ -523,7 +496,7 @@ export const layoutsTool = (spec: {
     ],
     render: (v, ctx) => {
       const layout = find(v);
-      const k = kitOf(v, ctx, layout, spec.brandOnly);
+      const k = kitOf(v, ctx, layout, spec.brandOnly, spec.uniformType);
       const draw = (kit: LayoutKit) => layout?.draw(kit) ?? "";
       // Decorations go to a frame as one piece of SVG, not as many shapes.
       const behind = raw(
@@ -563,7 +536,8 @@ export const layoutsTool = (spec: {
                       v,
                       { ...ctx, height: h, width: w },
                       layout,
-                      spec.brandOnly
+                      spec.brandOnly,
+                      spec.uniformType
                     ),
                   draw
                 )

@@ -453,4 +453,5 @@ export const socialLayoutsTool = layoutsTool({
   name: "Social Layouts",
   photoBehind: true,
   sections: [SHADE_SECTION],
+  uniformType: true,
 });

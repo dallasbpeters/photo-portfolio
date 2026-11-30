@@ -1,60 +1,45 @@
 import type { StudioValues } from "../types";
 
 /**
- * Each layout keeps its own words. The words for a quote are no use on an
- * event post or a price offer, so switching layouts puts the words away
- * under the layout they were written for and brings back the new layout's
- * own (or leaves them empty, for the brand's words or the layout's sample).
- * The handle stays: it is the brand's, whatever the layout.
+ * The words go with the post. Switching layouts keeps every line the last
+ * layout showed: what was typed, or the brand's words or sample it stood in
+ * with, which are written into the field so the next layout cannot swap
+ * them for its own. A line the last layout left empty stays empty for the
+ * next layout to fill. The handle is the brand's and is left alone.
  */
 
 const WORDS = ["kicker", "headline", "body", "cta"] as const;
+
+/** Words put away by layout before they were carried (an older recipe). */
 const KEPT = "copy:";
 
-const wordsOf = (v: StudioValues): Record<string, string> =>
-  Object.fromEntries(
-    WORDS.map((key) => [key, typeof v[key] === "string" ? String(v[key]) : ""])
-  );
-
-const parse = (raw: unknown): Record<string, string> => {
-  if (typeof raw !== "string") {
-    return {};
-  }
-  try {
-    const out = JSON.parse(raw) as unknown;
-    return out && typeof out === "object"
-      ? (out as Record<string, string>)
-      : {};
-  } catch {
-    return {};
-  }
-};
+const text = (value: unknown): string =>
+  typeof value === "string" ? value : "";
 
 export const keepLayoutWords = (
   before: StudioValues,
-  after: StudioValues
+  after: StudioValues,
+  /** The words each line shows for these settings, typed or stood in. */
+  shown?: (v: StudioValues) => Partial<Record<string, string>>
 ): StudioValues => {
   const from = String(before.layout ?? "");
   const to = String(after.layout ?? "");
   if (!(from && to) || from === to) {
     return after;
   }
-  // The words put away for every layout so far, the ones being left included.
-  const kept = Object.fromEntries(
-    Object.entries(before).filter(([key]) => key.startsWith(KEPT))
+  const showing = shown?.(before) ?? {};
+  const next: StudioValues = Object.fromEntries(
+    Object.entries(after).filter(([key]) => !key.startsWith(KEPT))
   );
-  const was = wordsOf(before);
-  const back = parse(kept[`${KEPT}${to}`] ?? after[`${KEPT}${to}`]);
-  const next: StudioValues = {
-    ...kept,
-    ...after,
-    [`${KEPT}${from}`]: JSON.stringify(was),
-  };
   for (const key of WORDS) {
-    const given = typeof after[key] === "string" ? String(after[key]) : "";
-    // Words the change itself brings (a saved preset) win; otherwise the
-    // layout's own words come back, or none.
-    next[key] = given && given !== was[key] ? given : (back[key] ?? "");
+    const was = text(before[key]);
+    const given = text(after[key]);
+    // Words the change itself brings (a saved preset) win.
+    if (given && given !== was) {
+      next[key] = given;
+      continue;
+    }
+    next[key] = was || text(showing[key]);
   }
   return next;
 };

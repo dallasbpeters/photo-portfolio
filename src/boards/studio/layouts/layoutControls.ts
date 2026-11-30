@@ -279,11 +279,33 @@ const ALIGNS = new Set(["center", "left", "right"]);
  * The faces after the Layout settings. `u` is the kit's unit, for the space
  * between parts.
  */
+/**
+ * One type scale for a family of templates (Social Layouts), in the kit's
+ * units: every layout sets its body and small lines at these sizes, so
+ * changing the layout keeps the type. The Type section's exact sizes win.
+ */
+export const UNIFORM_TYPE = {
+  body: 3.6,
+  bodyLead: 1.35,
+  small: 3,
+} as const;
+
+/** How wide a text column runs on a banner, as a share of its width. */
+const WIDE_COLUMN = 0.62;
+
+/** Shared sizes for a family of templates, or none for each layout's own. */
+export interface Uniform {
+  u: number;
+  /** The canvas width, on a banner: the text column is a share of it. */
+  wideW?: number;
+}
+
 export const controlledFaces = (
   v: StudioValues,
   head: Font | null,
   body: Font | null,
-  u: number
+  u: number,
+  uniform?: Uniform
 ): {
   body: Font | null;
   display: Font | null;
@@ -307,10 +329,21 @@ export const controlledFaces = (
   // The lines a reader reads take the picked alignment even where the layout
   // centres them; labels in a shape (a button, a badge) keep theirs.
   const read: FontControls = { ...shared, forceAlign: Boolean(align) };
+  const one = uniform
+    ? {
+        maxW: uniform.wideW ? uniform.wideW * WIDE_COLUMN : undefined,
+        unit: uniform.u,
+      }
+    : null;
   return {
     body: withControls(body, {
       ...read,
-      leading: set("bodyLead"),
+      ...(one && {
+        base: one.unit * UNIFORM_TYPE.body,
+        freeLines: true,
+        maxW: one.maxW,
+      }),
+      leading: set("bodyLead") ?? (one ? UNIFORM_TYPE.bodyLead : undefined),
       measure: share(v, "textWidth"),
       px: set("bodyPx"),
     }),
@@ -319,6 +352,9 @@ export const controlledFaces = (
     display: withControls(head, shared),
     head: withControls(head, {
       ...read,
+      // Headlines keep each layout's size: it is what makes a quote card
+      // read differently from a cover. The Type section sets one for all.
+      ...(one && { maxW: one.maxW }),
       leading: set("headLead"),
       measure: share(v, "textWidth"),
       px: set("headPx"),
@@ -329,6 +365,7 @@ export const controlledFaces = (
     plain: withControls(body, shared),
     small: withControls(body, {
       ...read,
+      ...(one && { base: one.unit * UNIFORM_TYPE.small }),
       leading: set("bodyLead"),
       px: set("smallPx"),
     }),

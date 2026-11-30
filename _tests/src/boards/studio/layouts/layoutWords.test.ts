@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { clipLines } from "../../../../../src/boards/studio/layouts/clipLines";
 import { keepLayoutWords } from "../../../../../src/boards/studio/layouts/layoutWords";
 
-describe("each layout keeps its own words", () => {
+describe("the words carry across layouts", () => {
   const quote = {
     body: "Dorothea Lange",
     handle: "viaskai.com",
@@ -10,22 +10,28 @@ describe("each layout keeps its own words", () => {
     layout: "quote",
   };
 
-  it("puts the words away and starts the next layout empty", () => {
+  it("keeps the typed words when the layout changes", () => {
     const next = keepLayoutWords(quote, { ...quote, layout: "event" });
-    expect(next.headline).toBe("");
-    expect(next.body).toBe("");
-    // The handle is the brand's: it stays.
+    expect(next.headline).toBe("A camera is a tool");
+    expect(next.body).toBe("Dorothea Lange");
     expect(next.handle).toBe("viaskai.com");
   });
 
-  it("brings a layout's words back when it is picked again", () => {
-    const event = keepLayoutWords(quote, { ...quote, layout: "event" });
-    const typed = { ...event, headline: "Opening night" };
-    const back = keepLayoutWords(typed, { ...typed, layout: "quote" });
-    expect(back.headline).toBe("A camera is a tool");
-    expect(back.body).toBe("Dorothea Lange");
-    const again = keepLayoutWords(back, { ...back, layout: "event" });
-    expect(again.headline).toBe("Opening night");
+  it("writes in the words an empty line showed, so the next layout keeps them", () => {
+    const shown = () => ({
+      headline: "From the brand",
+      kicker: "New this week",
+    });
+    const before = { ...quote, headline: "", layout: "announce" };
+    const next = keepLayoutWords(before, { ...before, layout: "event" }, shown);
+    expect(next.headline).toBe("From the brand");
+    expect(next.kicker).toBe("New this week");
+    expect(next.body).toBe("Dorothea Lange");
+  });
+
+  it("keeps the words after a look resets the other settings", () => {
+    const look = keepLayoutWords(quote, { headline: "", layout: "event" });
+    expect(look.headline).toBe("A camera is a tool");
   });
 
   it("keeps words the change brings itself, and leaves other changes alone", () => {
@@ -39,11 +45,11 @@ describe("each layout keeps its own words", () => {
     expect(same).toEqual({ ...quote, headline: "Edited" });
   });
 
-  it("finds put-away words after a look resets the other settings", () => {
-    const event = keepLayoutWords(quote, { ...quote, layout: "event" });
-    // A look tile starts from the defaults: no put-away words in it.
-    const look = keepLayoutWords(event, { headline: "", layout: "quote" });
-    expect(look.headline).toBe("A camera is a tool");
+  it("drops words an older recipe put away by layout", () => {
+    const old = { ...quote, "copy:event": '{"headline":"Old"}' };
+    const next = keepLayoutWords(old, { ...old, layout: "event" });
+    expect(next["copy:event"]).toBeUndefined();
+    expect(next.headline).toBe("A camera is a tool");
   });
 });
 
