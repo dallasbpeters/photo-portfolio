@@ -1,5 +1,16 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { count, desc, eq } from "drizzle-orm";
+import { cleanChange, isEmptyChange } from "../../config/assetLibrary.js";
+import {
+  AssetError,
+  deleteView,
+  listAssets,
+  listVersions,
+  listViews,
+  saveView,
+  setVersion,
+  updateAssets,
+} from "../_lib/assetLibrary.js";
 import { getBearerUser } from "../_lib/auth.js";
 import {
   collectionSelection,
@@ -8,6 +19,7 @@ import {
   rowToCollectionDto,
 } from "../_lib/collections.js";
 import { handleCors } from "../_lib/cors.js";
+import { getSql } from "../_lib/db.js";
 import { sanitizeText } from "../_lib/httpUrl.js";
 import { describePending, pendingCount } from "../_lib/imageDescribe.js";
 import { searchImages } from "../_lib/imageSearch.js";
@@ -27,7 +39,55 @@ import { withRequestIdentity } from "../_lib/requestIdentity.js";
  *        collection, by color and mood (_lib/imageSearch.ts)
  *   POST { action: "describe" }    → the next few undescribed images
  *        described; { described, left } (_lib/imageDescribe.ts)
+ *   GET  ?assets=1 | versions&url= | views, and POST { action: "assets.*" }
+ *        → the asset library (_lib/assetLibrary.ts)
  */
+
+async function handleAssets(
+  req: VercelRequest,
+  res: VercelResponse,
+  userId: string
+) {
+  const sql = getSql();
+  if (req.method === "GET") {
+    const which = req.query.assets;
+    if (which === "views") {
+      return res.status(200).json(await listViews(sql));
+    }
+    if (which === "versions" && typeof req.query.url === "string") {
+      return res.status(200).json(await listVersions(sql, req.query.url));
+    }
+    return res.status(200).json(await listAssets(sql));
+  }
+  const body = parseJsonBody(req.body) as Record<string, unknown>;
+  switch (body.action) {
+    case "assets.update": {
+      const change = cleanChange(body.change);
+      if (isEmptyChange(change)) {
+        return res.status(400).json({ error: "Nothing to change" });
+      }
+      const updated = await updateAssets(sql, userId, body.urls, change);
+      return res.status(200).json({ updated });
+    }
+    case "assets.version":
+      return res.status(200).json(await setVersion(sql, userId, body));
+    case "assets.saveView":
+      return res.status(201).json(await saveView(sql, userId, body));
+    case "assets.deleteView":
+      await deleteView(sql, body.id);
+      return res.status(204).end();
+    default:
+      return res.status(400).json({ error: "Unknown library action" });
+  }
+}
+
+const isAssetRequest = (req: VercelRequest): boolean => {
+  if (req.method === "GET") {
+    return req.query.assets !== undefined;
+  }
+  const { action } = parseJsonBody(req.body);
+  return typeof action === "string" && action.startsWith("assets.");
+};
 
 async function handleGet(res: VercelResponse) {
   const rows = await getDb()
@@ -100,6 +160,9 @@ async function serve(req: VercelRequest, res: VercelResponse) {
   }
 
   try {
+    if (isAssetRequest(req)) {
+      return await handleAssets(req, res, user.userId);
+    }
     if (req.method === "GET" && req.query.pending !== undefined) {
       return res.status(200).json({ left: await pendingCount() });
     }
@@ -120,6 +183,9 @@ async function serve(req: VercelRequest, res: VercelResponse) {
     }
     return res.status(405).json({ error: "Method not allowed" });
   } catch (e) {
+    if (e instanceof AssetError) {
+      return res.status(e.status).json({ error: e.message });
+    }
     console.error(e);
     return res.status(500).json({ error: "Could not read the collections" });
   }
