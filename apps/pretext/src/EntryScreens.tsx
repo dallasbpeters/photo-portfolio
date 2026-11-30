@@ -258,7 +258,7 @@ export function Login({ page, enter }: { page: string; enter: () => void }) {
           {/* The panel is paper in both themes, so the ink is fixed dark. */}
           <Logo className="brand-logo" tone="on-light" />
           <Text variant="lead">
-            Scientific writing, LLM-assisted, fully traceable.
+            Scientific writing, AI-assisted, fully traceable.
           </Text>
         </div>
         {panel}
