@@ -1,30 +1,50 @@
 import {
   BookOpen,
+  Coffee,
   CreditCard,
   FileImage,
+  FileText,
   Frame,
+  IdCard,
   Laptop,
   type LucideIcon,
+  Milk,
   Monitor,
+  Package,
+  Presentation,
+  Shirt,
+  ShoppingBag,
+  Signpost,
   Smartphone,
+  Store,
   Tablet,
 } from "lucide-react";
 import { BOOK_TEMPLATES } from "./mockupBooks";
-import { MOCKUP_KINDS, type MockupKind } from "./settings";
+import { MOCKUP_GROUPS, MOCKUP_KINDS, type MockupKind } from "./settings";
 
 /**
- * Which mockup: the 3D devices, the 3D print pieces, and the baked book
+ * Which mockup: the 3D devices, print, merch and signs, and the baked book
  * photographs, each group a row of buttons with an icon and a name.
  */
 
 const ICONS: Record<MockupKind, LucideIcon> = {
+  billboard: Presentation,
+  blade: Signpost,
+  bottle: Milk,
+  box: Package,
   card: CreditCard,
+  cards: IdCard,
+  fascia: Store,
   framed: Frame,
   laptop: Laptop,
+  letterhead: FileText,
   monitor: Monitor,
+  mug: Coffee,
   phone: Smartphone,
   poster: FileImage,
   tablet: Tablet,
+  tee: Shirt,
+  tote: ShoppingBag,
 };
 
 /** What is picked: a 3D kind, or a book template's id. */
@@ -39,10 +59,9 @@ export function MockupPicker({
   onPick: (pick: MockupPick) => void;
   picked: MockupPick;
 }) {
-  const groups = ["Devices", "Print"] as const;
   return (
     <div className="mockup__picker">
-      {groups.map((group) => (
+      {MOCKUP_GROUPS.map((group) => (
         <div className="mockup__group" key={group}>
           <span className="svg3d__heading">{group}</span>
           <div className="mockup__tiles">

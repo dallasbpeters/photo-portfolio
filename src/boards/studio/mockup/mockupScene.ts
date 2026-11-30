@@ -5,8 +5,10 @@ import {
   Color,
   DirectionalLight,
   Group,
+  type Material,
   MathUtils,
   Mesh,
+  MeshStandardMaterial,
   NeutralToneMapping,
   PerspectiveCamera,
   PlaneGeometry,
@@ -21,17 +23,16 @@ import {
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { dressDeviceModel, loadDeviceModel } from "./deviceModels";
-import {
-  buildMockup,
-  MOCKUP_SIZE,
-  type MockupBuild,
-  type MockupObject,
-} from "./mockupModels";
+import { buildMockup, type MockupObject } from "./mockupModels";
+import { MOCKUP_SIZE, type MockupBuild } from "./mockupParts";
+import { surfaceTexture } from "./mockupSurfaces";
 import {
   kindInfo,
   type MockupFinish,
   type MockupKind,
   type MockupSettings,
+  type MockupSurface,
+  takesColor,
 } from "./settings";
 
 /**
@@ -55,6 +56,8 @@ const LIGHT_DISTANCE = 6;
 const SHADOW_REACH = 4;
 const SOFT_RADIUS = 14;
 const HARD_RADIUS = 1.5;
+/** How many tiles of a surface cross the 60-unit wall: one per 6 units. */
+const SURFACE_REPEAT = 10;
 
 /** A grey placeholder, so the stage is never empty before a picture arrives. */
 const placeholder = (): Texture => {
@@ -116,7 +119,15 @@ export class MockupStage {
   private readonly pivot = new Group();
   private readonly scene = new Scene();
   private readonly wallMaterial = new ShadowMaterial({ opacity: 0.3 });
-  private readonly wall = new Mesh(
+  /** The surface, when there is one: lit, so it takes the shadow as a table would. */
+  private readonly surfaceMaterial = new MeshStandardMaterial({
+    // Darker than the tile, as the lights together are brighter than day.
+    color: 0xc4_c4_c4,
+    envMapIntensity: 0.08,
+    roughness: 0.8,
+    toneMapped: false,
+  });
+  private readonly wall = new Mesh<PlaneGeometry, Material>(
     new PlaneGeometry(60, 60),
     this.wallMaterial
   );
@@ -246,6 +257,7 @@ export class MockupStage {
       this.aspect.toFixed(4),
       s.gloss.toFixed(2),
       s.lid.toFixed(1),
+      takesColor(s.kind) ? s.color : "",
       this.pictureId,
       model ? "model" : "shapes",
     ].join("|");
@@ -258,6 +270,7 @@ export class MockupStage {
     }
     const build: MockupBuild = {
       aspect: this.aspect,
+      color: s.color,
       finish: s.finish,
       gloss: s.gloss,
       kind: s.kind,
@@ -281,9 +294,25 @@ export class MockupStage {
     // The surface stands just behind the object as it is turned now.
     this.box.setFromObject(this.pivot);
     this.wall.position.z = this.box.min.z - s.lift;
-    this.wall.visible = s.shadow !== "none";
+    const surface = s.surface !== "none";
+    this.wall.visible = surface || s.shadow !== "none";
     this.key.castShadow = s.shadow !== "none";
     this.wallMaterial.opacity = s.shadowStrength;
+    if (surface) {
+      const map = surfaceTexture(
+        s.surface as Exclude<MockupSurface, "none">,
+        s.bgColor
+      );
+      if (this.surfaceMaterial.map !== map) {
+        map.repeat.set(SURFACE_REPEAT, SURFACE_REPEAT);
+        this.surfaceMaterial.map = map;
+        this.surfaceMaterial.roughness = s.surface === "marble" ? 0.25 : 0.85;
+        this.surfaceMaterial.needsUpdate = true;
+      }
+      this.wall.material = this.surfaceMaterial;
+    } else {
+      this.wall.material = this.wallMaterial;
+    }
     this.key.shadow.radius = s.shadow === "hard" ? HARD_RADIUS : SOFT_RADIUS;
 
     const a = MathUtils.degToRad(s.lightAngle);
@@ -389,6 +418,7 @@ export class MockupStage {
     this.backdrop?.dispose();
     this.wall.geometry.dispose();
     this.wallMaterial.dispose();
+    this.surfaceMaterial.dispose();
     this.env.dispose();
     this.renderer.dispose();
   }

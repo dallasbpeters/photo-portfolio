@@ -32,6 +32,7 @@ const model = (screenName: string) => {
 
 const build = {
   aspect: 0.5,
+  color: "#f4f2ed",
   finish: "silver" as const,
   gloss: MOCKUP_DEFAULTS.gloss,
   kind: "phone" as const,
