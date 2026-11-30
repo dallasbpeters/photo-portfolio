@@ -11,12 +11,27 @@ export const MOCKUP_TOOL_ID = "mockups";
 
 export type MockupKind =
   | "phone"
+  | "phoneAir"
+  | "phonePro"
   | "tablet"
+  | "tablet13"
   | "laptop"
   | "monitor"
   | "poster"
   | "framed"
-  | "card";
+  | "card"
+  | "letterhead"
+  | "cards"
+  | "mug"
+  | "bottle"
+  | "mugDiner"
+  | "bottleSport"
+  | "tote"
+  | "tee"
+  | "box"
+  | "blade"
+  | "fascia"
+  | "billboard";
 
 export type MockupFinish =
   | "black"
@@ -27,6 +42,29 @@ export type MockupFinish =
   | "oak";
 export type MockupBackground = "color" | "gradient" | "picture" | "clear";
 export type MockupShadow = "none" | "soft" | "hard";
+/** What a device's glass and metal reflect: a bright room, or a dark studio. */
+export type MockupReflections = "room" | "studio";
+/** What the object sits on or stands off: nothing but its shadow, or a surface. */
+export type MockupSurface =
+  | "none"
+  | "paper"
+  | "linen"
+  | "concrete"
+  | "oak"
+  | "marble"
+  | "terrazzo"
+  | "fabric";
+
+export const SURFACES: { id: MockupSurface; label: string }[] = [
+  { id: "none", label: "None" },
+  { id: "paper", label: "Paper" },
+  { id: "linen", label: "Linen" },
+  { id: "concrete", label: "Concrete" },
+  { id: "oak", label: "Oak" },
+  { id: "marble", label: "Marble" },
+  { id: "terrazzo", label: "Terrazzo" },
+  { id: "fabric", label: "Fabric" },
+];
 
 export interface MockupSettings {
   /** Ambient light, 0..2. */
@@ -37,6 +75,11 @@ export interface MockupSettings {
   bgColor2: string;
   /** A lasting address for a picture behind, when there is one. */
   bgImage: string;
+  /**
+   * The object's own color, for merch, signs and stationery: the mug's
+   * glaze, the bottle's plastic, the sign's board. A brand color, usually.
+   */
+  color: string;
   finish: MockupFinish;
   /** Lens angle in degrees: small is flat and far, large is near and deep. */
   fov: number;
@@ -51,12 +94,14 @@ export interface MockupSettings {
   lift: number;
   /** Where the key light comes from, in degrees: 0 above, 90 from the right. */
   lightAngle: number;
+  reflections: MockupReflections;
   rotX: number;
   rotY: number;
   rotZ: number;
   shadow: MockupShadow;
   /** How dark the shadow is, 0..1. */
   shadowStrength: number;
+  surface: MockupSurface;
   zoom: number;
 }
 
@@ -66,6 +111,7 @@ export const MOCKUP_DEFAULTS: MockupSettings = {
   bgColor: "#e9e7e2",
   bgColor2: "#c9c6bf",
   bgImage: "",
+  color: "#f4f2ed",
   finish: "black",
   fov: 28,
   gloss: 0.2,
@@ -74,18 +120,29 @@ export const MOCKUP_DEFAULTS: MockupSettings = {
   lid: 105,
   lift: 0.35,
   lightAngle: 320,
+  reflections: "room",
   rotX: 6,
   rotY: -22,
   rotZ: 0,
   shadow: "soft",
   shadowStrength: 0.35,
+  surface: "none",
   zoom: 1,
 };
+
+export type MockupGroup = "Devices" | "Print" | "Merch" | "Signs";
+
+export const MOCKUP_GROUPS: readonly MockupGroup[] = [
+  "Devices",
+  "Print",
+  "Merch",
+  "Signs",
+];
 
 export interface MockupKindInfo {
   /** The finishes it comes in, first the default. */
   finishes: MockupFinish[];
-  group: "Devices" | "Print";
+  group: MockupGroup;
   id: MockupKind;
   label: string;
   /**
@@ -104,11 +161,32 @@ export const MOCKUP_KINDS: readonly MockupKindInfo[] = [
     screen: 1179 / 2556,
   },
   {
+    finishes: ["black", "white", "gold", "blue"],
+    group: "Devices",
+    id: "phoneAir",
+    label: "Phone Air",
+    screen: 1260 / 2736,
+  },
+  {
+    finishes: ["black"],
+    group: "Devices",
+    id: "phonePro",
+    label: "Phone Pro",
+    screen: 1206 / 2622,
+  },
+  {
     finishes: ["silver", "black"],
     group: "Devices",
     id: "tablet",
     label: "Tablet",
     screen: 1640 / 2360,
+  },
+  {
+    finishes: ["silver", "black"],
+    group: "Devices",
+    id: "tablet13",
+    label: "Tablet 13-inch",
+    screen: 2064 / 2752,
   },
   {
     finishes: ["silver", "black"],
@@ -145,7 +223,102 @@ export const MOCKUP_KINDS: readonly MockupKindInfo[] = [
     label: "Card",
     screen: null,
   },
+  {
+    finishes: ["white"],
+    group: "Print",
+    id: "letterhead",
+    label: "Letterhead",
+    screen: null,
+  },
+  {
+    finishes: ["white"],
+    group: "Print",
+    id: "cards",
+    label: "Business cards",
+    screen: null,
+  },
+  {
+    finishes: ["white"],
+    group: "Merch",
+    id: "mug",
+    label: "Mug",
+    screen: null,
+  },
+  {
+    finishes: ["black", "white", "silver"],
+    group: "Merch",
+    id: "bottle",
+    label: "Water bottle",
+    screen: null,
+  },
+  {
+    finishes: ["white"],
+    group: "Merch",
+    id: "mugDiner",
+    label: "Diner mug",
+    screen: null,
+  },
+  {
+    finishes: ["white"],
+    group: "Merch",
+    id: "bottleSport",
+    label: "Sport bottle",
+    screen: null,
+  },
+  {
+    finishes: ["white"],
+    group: "Merch",
+    id: "tote",
+    label: "Tote bag",
+    screen: null,
+  },
+  {
+    finishes: ["white"],
+    group: "Merch",
+    id: "tee",
+    label: "T-shirt",
+    screen: null,
+  },
+  {
+    finishes: ["white"],
+    group: "Merch",
+    id: "box",
+    label: "Box",
+    screen: null,
+  },
+  {
+    finishes: ["black", "gold", "silver"],
+    group: "Signs",
+    id: "blade",
+    label: "Hanging sign",
+    screen: null,
+  },
+  {
+    finishes: ["black", "oak", "white"],
+    group: "Signs",
+    id: "fascia",
+    label: "Shopfront",
+    screen: null,
+  },
+  {
+    finishes: ["silver", "black"],
+    group: "Signs",
+    id: "billboard",
+    label: "Billboard",
+    screen: null,
+  },
 ];
+
+/** True for an object that takes the Color setting: merch, signs, stationery. */
+export const takesColor = (kind: MockupKind): boolean => {
+  const { group, id } = kindInfo(kind);
+  return (
+    group === "Merch" ||
+    group === "Signs" ||
+    id === "letterhead" ||
+    id === "cards"
+  );
+};
 
 export const kindInfo = (kind: MockupKind): MockupKindInfo =>
   MOCKUP_KINDS.find((k) => k.id === kind) ?? MOCKUP_KINDS[0];
@@ -178,6 +351,8 @@ const KINDS = new Set(MOCKUP_KINDS.map((k) => k.id));
 const FINISHES = new Set<string>(Object.keys(FINISH_LABELS));
 const BACKGROUNDS = new Set<string>(["color", "gradient", "picture", "clear"]);
 const SHADOWS = new Set<string>(["none", "soft", "hard"]);
+const REFLECTIONS = new Set<string>(["room", "studio"]);
+const SURFACE_IDS = new Set<string>(SURFACES.map((x) => x.id));
 const HEX = /^#[0-9a-f]{6}$/i;
 
 const num = (v: unknown, fallback: number, min: number, max: number) =>
@@ -220,6 +395,7 @@ export const mockupSettingsFrom = (raw: unknown): MockupSettings => {
     bgColor: color(v.bgColor, d.bgColor),
     bgColor2: color(v.bgColor2, d.bgColor2),
     bgImage: typeof v.bgImage === "string" ? v.bgImage : "",
+    color: color(v.color, d.color),
     finish: kindInfo(kind).finishes.includes(finish)
       ? finish
       : kindInfo(kind).finishes[0],
@@ -230,11 +406,17 @@ export const mockupSettingsFrom = (raw: unknown): MockupSettings => {
     lid: num(v.lid, d.lid, 60, 180),
     lift: num(v.lift, d.lift, 0, 2),
     lightAngle: num(v.lightAngle, d.lightAngle, 0, 360),
+    reflections: oneOf<MockupReflections>(
+      v.reflections,
+      REFLECTIONS,
+      d.reflections
+    ),
     rotX: num(v.rotX, d.rotX, -90, 90),
     rotY: num(v.rotY, d.rotY, -180, 180),
     rotZ: num(v.rotZ, d.rotZ, -180, 180),
     shadow: oneOf<MockupShadow>(v.shadow, SHADOWS, d.shadow),
     shadowStrength: num(v.shadowStrength, d.shadowStrength, 0, 1),
+    surface: oneOf<MockupSurface>(v.surface, SURFACE_IDS, d.surface),
     zoom: num(v.zoom, d.zoom, 0.3, 2.5),
   };
 };

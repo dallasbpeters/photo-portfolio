@@ -85,6 +85,20 @@ describe("mockup settings", () => {
     expect(odd.rotY).toBe(MOCKUP_DEFAULTS.rotY);
   });
 
+  it("keeps a merch color and surface, and repairs bad ones", () => {
+    const made = {
+      ...MOCKUP_DEFAULTS,
+      color: "#1f3b2c",
+      finish: "white" as const,
+      kind: "mug" as const,
+      surface: "oak" as const,
+    };
+    expect(mockupSettingsFrom(JSON.stringify(made))).toEqual(made);
+    const odd = mockupSettingsFrom({ color: "green", surface: "lava" });
+    expect(odd.color).toBe(MOCKUP_DEFAULTS.color);
+    expect(odd.surface).toBe("none");
+  });
+
   it("gives each object a finish it comes in", () => {
     for (const k of MOCKUP_KINDS) {
       const next = withKind({ ...MOCKUP_DEFAULTS, finish: "oak" }, k.id);
@@ -105,12 +119,15 @@ describe("mockup stage", () => {
       const px = await pixelsOf(await s.snapshot(400, 300));
       expect(px.width).toBe(400);
       expect(px.height).toBe(300);
-      // Somewhere across the middle row the picture shows, red.
+      // Somewhere on the object the picture shows, red: across the middle
+      // for most, at the head of the sheet for a letterhead.
       let red = 0;
-      for (let x = 0; x < 400; x += 4) {
-        const [r, g, b] = px.at(x, k.id === "laptop" ? 110 : 150);
-        if (r > 180 && g < 80 && b < 80) {
-          red += 1;
+      for (let y = 4; y < 300; y += 4) {
+        for (let x = 0; x < 400; x += 4) {
+          const [r, g, b] = px.at(x, y);
+          if (r > 180 && g < 80 && b < 80) {
+            red += 1;
+          }
         }
       }
       expect(

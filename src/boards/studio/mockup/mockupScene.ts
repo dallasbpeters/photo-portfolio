@@ -4,9 +4,12 @@ import {
   CanvasTexture,
   Color,
   DirectionalLight,
+  EquirectangularReflectionMapping,
   Group,
+  type Material,
   MathUtils,
   Mesh,
+  MeshStandardMaterial,
   NeutralToneMapping,
   PerspectiveCamera,
   PlaneGeometry,
@@ -14,24 +17,31 @@ import {
   Scene,
   ShadowMaterial,
   SRGBColorSpace,
-  type Texture,
+  Texture,
   TextureLoader,
   VSMShadowMap,
   WebGLRenderer,
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { dressDeviceModel, loadDeviceModel } from "./deviceModels";
 import {
-  buildMockup,
+  dressDeviceModel,
+  hasModelFile,
+  loadDeviceModel,
+} from "./deviceModels";
+import { buildMockup, type MockupObject } from "./mockupModels";
+import {
+  calibrateColors,
   MOCKUP_SIZE,
   type MockupBuild,
-  type MockupObject,
-} from "./mockupModels";
+  trueColor,
+} from "./mockupParts";
+import { surfaceNormal, surfaceTexture } from "./mockupSurfaces";
 import {
-  kindInfo,
   type MockupFinish,
   type MockupKind,
   type MockupSettings,
+  type MockupSurface,
+  takesColor,
 } from "./settings";
 
 /**
@@ -55,6 +65,10 @@ const LIGHT_DISTANCE = 6;
 const SHADOW_REACH = 4;
 const SOFT_RADIUS = 14;
 const HARD_RADIUS = 1.5;
+/** How many tiles of a surface cross the 60-unit wall: one per 6 units. */
+const SURFACE_REPEAT = 10;
+/** A dark photographic studio, for devices to reflect (public/mockups/env). */
+const STUDIO_HDRI = "/mockups/env/dark-studio.exr";
 
 /** A grey placeholder, so the stage is never empty before a picture arrives. */
 const placeholder = (): Texture => {
@@ -112,11 +126,21 @@ export class MockupStage {
   private readonly ambient = new AmbientLight(0xff_ff_ff, 1);
   private readonly camera = new PerspectiveCamera(28, 1, 0.05, 200);
   private readonly env: Texture;
+  /** The dark studio, loaded the first time it is asked for. */
+  private studio: Texture | "loading" | null = null;
   private readonly key = new DirectionalLight(0xff_ff_ff, 1);
   private readonly pivot = new Group();
   private readonly scene = new Scene();
   private readonly wallMaterial = new ShadowMaterial({ opacity: 0.3 });
-  private readonly wall = new Mesh(
+  /** The surface, when there is one: lit, so it takes the shadow as a table would. */
+  private readonly surfaceMaterial = trueColor(
+    new MeshStandardMaterial({
+      envMapIntensity: 0.08,
+      roughness: 0.8,
+      toneMapped: false,
+    })
+  );
+  private readonly wall = new Mesh<PlaneGeometry, Material>(
     new PlaneGeometry(60, 60),
     this.wallMaterial
   );
@@ -218,9 +242,36 @@ export class MockupStage {
       .catch(() => undefined);
   }
 
+  /**
+   * What the devices reflect. Prints keep the room as their own map either
+   * way (calibrateColors), so their colors stay true in the studio too.
+   */
+  private reflectionsFor(choice: MockupSettings["reflections"]): Texture {
+    if (choice !== "studio") {
+      return this.env;
+    }
+    if (this.studio === null) {
+      this.studio = "loading";
+      import("three/examples/jsm/loaders/EXRLoader.js")
+        .then(({ EXRLoader }) => new EXRLoader().loadAsync(STUDIO_HDRI))
+        .then((hdr) => {
+          hdr.mapping = EquirectangularReflectionMapping;
+          const pmrem = new PMREMGenerator(this.renderer);
+          this.studio = pmrem.fromEquirectangular(hdr).texture;
+          pmrem.dispose();
+          hdr.dispose();
+          this.built = "";
+        })
+        .catch(() => {
+          this.studio = this.env;
+        });
+    }
+    return this.studio === "loading" ? this.env : this.studio;
+  }
+
   /** The device's model file, once loaded; asked for the first time it is wanted. */
   private modelFor(kind: MockupKind, finish: MockupFinish): Group | null {
-    if (kindInfo(kind).group !== "Devices") {
+    if (!hasModelFile(kind)) {
       return null;
     }
     const key = `${kind}-${finish}`;
@@ -246,6 +297,7 @@ export class MockupStage {
       this.aspect.toFixed(4),
       s.gloss.toFixed(2),
       s.lid.toFixed(1),
+      takesColor(s.kind) ? s.color : "",
       this.pictureId,
       model ? "model" : "shapes",
     ].join("|");
@@ -258,6 +310,7 @@ export class MockupStage {
     }
     const build: MockupBuild = {
       aspect: this.aspect,
+      color: s.color,
       finish: s.finish,
       gloss: s.gloss,
       kind: s.kind,
@@ -281,9 +334,28 @@ export class MockupStage {
     // The surface stands just behind the object as it is turned now.
     this.box.setFromObject(this.pivot);
     this.wall.position.z = this.box.min.z - s.lift;
-    this.wall.visible = s.shadow !== "none";
+    const surface = s.surface !== "none";
+    this.wall.visible = surface || s.shadow !== "none";
     this.key.castShadow = s.shadow !== "none";
     this.wallMaterial.opacity = s.shadowStrength;
+    if (surface) {
+      const map = surfaceTexture(
+        s.surface as Exclude<MockupSurface, "none">,
+        s.bgColor
+      );
+      if (this.surfaceMaterial.map !== map) {
+        map.repeat.set(SURFACE_REPEAT, SURFACE_REPEAT);
+        this.surfaceMaterial.map = map;
+        const normal = surfaceNormal(s.surface);
+        normal?.repeat.set(SURFACE_REPEAT, SURFACE_REPEAT);
+        this.surfaceMaterial.normalMap = normal;
+        this.surfaceMaterial.roughness = s.surface === "marble" ? 0.25 : 0.85;
+        this.surfaceMaterial.needsUpdate = true;
+      }
+      this.wall.material = this.surfaceMaterial;
+    } else {
+      this.wall.material = this.wallMaterial;
+    }
     this.key.shadow.radius = s.shadow === "hard" ? HARD_RADIUS : SOFT_RADIUS;
 
     const a = MathUtils.degToRad(s.lightAngle);
@@ -292,8 +364,11 @@ export class MockupStage {
       Math.cos(a) * LIGHT_DISTANCE,
       LIGHT_DISTANCE
     );
+    this.scene.environment = this.reflectionsFor(s.reflections);
     this.key.intensity = s.key;
     this.ambient.intensity = s.ambient;
+    calibrateColors(this.pivot, s, this.env);
+    calibrateColors(this.wall, s, this.env);
 
     this.background = s.background;
     if (s.background === "color") {
@@ -389,7 +464,11 @@ export class MockupStage {
     this.backdrop?.dispose();
     this.wall.geometry.dispose();
     this.wallMaterial.dispose();
+    this.surfaceMaterial.dispose();
     this.env.dispose();
+    if (this.studio instanceof Texture) {
+      this.studio.dispose();
+    }
     this.renderer.dispose();
   }
 }
