@@ -20,3 +20,11 @@
 .filtered-media__source {
   object-fit: cover;
 }
+
+/* Where the picture sits: the whole box, or (a filter layer cut smaller
+   than its picture) the picture's own place, cut by the box. */
+.filtered-media__place {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}

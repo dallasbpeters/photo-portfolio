@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { layoutStacks } from "../../../../config/stackLayout";
 import type { DrawTool } from "../../../boards/drawing/drawing";
+import { followFilterLayers } from "../../../boards/filters/filterLayers";
 import { shadersShapedToFrames } from "../../../boards/geometry/shaderShape";
 import type { useBoardHistory } from "../../../boards/hooks/useBoardHistory";
 import { looksLikePicture } from "../../../boards/io/looksLikePicture";
@@ -286,7 +287,11 @@ export const useBoardDocument = (deps: BoardDocumentDeps) => {
   const change = useCallback(
     (next: BoardItem[]) => {
       remember();
-      const kept = layoutStacks(dropComposites(next));
+      // Filter layers kept on their pictures in the copy that is saved, as
+      // setItems keeps them in the one that is drawn (useStackedItems).
+      const kept = layoutStacks(
+        followFilterLayers(pending.current.items, dropComposites(next))
+      );
       // Held now, so an undo before the re-render sees this edit.
       pending.current = { ...pending.current, items: kept };
       setItems(kept);

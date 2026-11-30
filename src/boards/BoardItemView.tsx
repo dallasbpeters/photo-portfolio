@@ -28,6 +28,18 @@ import "./BoardItemView.css";
  */
 const CHROME_STACK = 9998;
 
+/**
+ * Where an item sits in the stack: its own place; the front while it holds
+ * the chrome; or, a filter layer over the selected picture, just above it,
+ * so the filter stays in view while the picture is worked on.
+ */
+const zIndexOf = (chromeOnTop: boolean, liftOver: boolean, z: number) => {
+  if (liftOver) {
+    return CHROME_STACK + 1;
+  }
+  return chromeOnTop ? CHROME_STACK : z + 1;
+};
+
 const CHROME_SCALE = { transform: `scale(var(${INV_SCALE_VAR}, 1))` };
 
 /**
@@ -75,6 +87,8 @@ interface BoardItemViewProps {
    */
   isSoleSelected?: boolean;
   item: BoardItem;
+  /** A filter layer over the selected picture: shown above it, click-through. */
+  liftOver?: boolean;
   /** Enters text editing — a second click, or a double click. */
   onBeginEdit: () => void;
   /** Stops a run in flight. */
@@ -307,6 +321,7 @@ export function BoardItemView({
   scale,
   commentCount = 0,
   inFrame,
+  liftOver = false,
   onCommentTarget,
 }: BoardItemViewProps) {
   // Drawn again when a component loads: a Note, Image or Drawing node takes
@@ -390,6 +405,9 @@ export function BoardItemView({
         height: fitsContent(item, readOnly) ? "auto" : item.height,
         left: item.x,
         opacity: opacityCss(item),
+        // A filter layer lifted over its selected picture lets the picture's
+        // handles and bar be used through it.
+        pointerEvents: liftOver ? "none" : undefined,
         top: item.y,
         // Turned about its centre; x, y and size stay the upright box.
         transform: item.rotation ? `rotate(${item.rotation}deg)` : undefined,
@@ -404,7 +422,7 @@ export function BoardItemView({
         // the stack, so a neighbour with a higher `z` drew over the tool bar
         // whatever z-index the bar used. Raising the *item* is the only thing
         // that works, and only while the chrome shows: `item.z` is untouched.
-        zIndex: chromeOnTop ? CHROME_STACK : item.z + 1,
+        zIndex: zIndexOf(chromeOnTop, liftOver, item.z),
       }}
     >
       <ItemContent

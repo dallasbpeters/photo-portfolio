@@ -23,6 +23,7 @@ import {
   NO_FILL,
 } from "../../boards/drawing/drawing";
 import { FrameOpenProvider, frameLink } from "../../boards/FrameOpenContext";
+import { FilterLayerProvider } from "../../boards/filters/FilterLayerContext";
 import { useBoardHistory } from "../../boards/hooks/useBoardHistory";
 import { useGraphRun } from "../../boards/hooks/useGraphRun";
 import { useVideoNode, useVideoRunner } from "../../boards/hooks/useVideoNode";
@@ -411,51 +412,55 @@ function BoardEditorBody({
             resetScale={frameDesign.resetScale}
           >
             <NodeStyleScope>
-              <BoardCanvas
-                autoEditId={autoEditId}
-                boardId={boardId}
-                comments={comments}
-                drawStyle={drawStyle}
-                drawTool={drawTool}
-                framePreviews={framePreviews}
-                items={items}
-                keyOf={keyOf}
-                onAddEffects={itemTools.addEffects}
-                onArrangeFrame={autoArrange}
-                onBringToFront={bringToFront}
-                onCancel={graphRun.cancel}
-                onChange={change}
-                onConfigChange={changeConfig}
-                onCopyFrame={(frames, to) => void copyFrameToBoard(frames, to)}
-                onCreateFromPort={createFromPort}
-                onDraw={addDrawing}
-                onDrawTool={setDrawTool}
-                onDropFiles={(files, point) => void dropFiles(files, point)}
-                onDropImage={dropImage}
-                onEditImage={openEditor}
-                onExportItem={(itemId) => void exportItem(itemId)}
-                onGroupIntoFrame={groupIntoFrame}
-                onMaskStroke={addMaskStroke}
-                onMockup={itemTools.mockupCard}
-                onOpenInAffinity={itemTools.openInAffinity}
-                onProofMark={(id) => void proofMark(id)}
-                onRemoveVersion={(itemId, index) =>
-                  void removeVersion(itemId, index)
-                }
-                onRun={(itemId, force) => void runNode(itemId, force)}
-                onSaveElement={beginElement}
-                onSaveRecipe={(chosen, name) => void saveRecipe(chosen, name)}
-                onSelectionChange={selection.select}
-                onSendToBack={sendToBack}
-                onSendToCanva={openSendToCanva}
-                onSendVersions={sendVersions}
-                onVectorize={itemTools.vectorize}
-                onWiresChange={changeWires}
-                recipeUses={uses}
-                selectionRef={selectionRef}
-                viewCentreRef={viewCentreRef}
-                wires={wires}
-              />
+              <FilterLayerProvider items={items} onChange={change}>
+                <BoardCanvas
+                  autoEditId={autoEditId}
+                  boardId={boardId}
+                  comments={comments}
+                  drawStyle={drawStyle}
+                  drawTool={drawTool}
+                  framePreviews={framePreviews}
+                  items={items}
+                  keyOf={keyOf}
+                  onAddEffects={itemTools.addEffects}
+                  onArrangeFrame={autoArrange}
+                  onBringToFront={bringToFront}
+                  onCancel={graphRun.cancel}
+                  onChange={change}
+                  onConfigChange={changeConfig}
+                  onCopyFrame={(frames, to) =>
+                    void copyFrameToBoard(frames, to)
+                  }
+                  onCreateFromPort={createFromPort}
+                  onDraw={addDrawing}
+                  onDrawTool={setDrawTool}
+                  onDropFiles={(files, point) => void dropFiles(files, point)}
+                  onDropImage={dropImage}
+                  onEditImage={openEditor}
+                  onExportItem={(itemId) => void exportItem(itemId)}
+                  onGroupIntoFrame={groupIntoFrame}
+                  onMaskStroke={addMaskStroke}
+                  onMockup={itemTools.mockupCard}
+                  onOpenInAffinity={itemTools.openInAffinity}
+                  onProofMark={(id) => void proofMark(id)}
+                  onRemoveVersion={(itemId, index) =>
+                    void removeVersion(itemId, index)
+                  }
+                  onRun={(itemId, force) => void runNode(itemId, force)}
+                  onSaveElement={beginElement}
+                  onSaveRecipe={(chosen, name) => void saveRecipe(chosen, name)}
+                  onSelectionChange={selection.select}
+                  onSendToBack={sendToBack}
+                  onSendToCanva={openSendToCanva}
+                  onSendVersions={sendVersions}
+                  onVectorize={itemTools.vectorize}
+                  onWiresChange={changeWires}
+                  recipeUses={uses}
+                  selectionRef={selectionRef}
+                  viewCentreRef={viewCentreRef}
+                  wires={wires}
+                />
+              </FilterLayerProvider>
             </NodeStyleScope>
             {frameDesign.designer}
           </FrameOpenProvider>

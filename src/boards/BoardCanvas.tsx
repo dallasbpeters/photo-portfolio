@@ -26,6 +26,7 @@ import {
 } from "./drawing/drawing";
 import type { MaskStroke } from "./drawing/mask";
 import { StrokePreview } from "./drawing/StrokePreview";
+import { isLayerOf } from "./filters/filterLayers";
 import {
   type Guides,
   NO_GUIDES,
@@ -1256,6 +1257,7 @@ export function BoardCanvas({
                 isSoleSelected={selectedItem?.id === item.id}
                 item={item}
                 key={keyOf(item)}
+                liftOver={isLayerOf(item, selectedItem?.id)}
                 onBeginEdit={() => {
                   if (!readOnly) {
                     setEditingId(item.id);
