@@ -123,7 +123,7 @@ export function FrameGuideSlot({ item }: { item: BoardItem }) {
           }
         />
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent fit="content">
         {SECTIONS.map((section) => (
           <SelectGroup key={section}>
             <SelectLabel>{section}</SelectLabel>

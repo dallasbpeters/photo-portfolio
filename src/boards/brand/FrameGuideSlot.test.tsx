@@ -65,6 +65,8 @@ it("says what fills each slot, and on which board", async () => {
   );
   localStorage.setItem("board-brand:b1", "k1");
   const host = document.createElement("div");
+  // As narrow as the button is on a frame's tool bar.
+  host.style.width = "160px";
   document.body.append(host);
   act(() =>
     createRoot(host).render(
@@ -108,5 +110,14 @@ it("says what fills each slot, and on which board", async () => {
   });
   expect(text("In use 1")).toBe("This one · remove");
   expect(text("In use 3")).toBe("Empty");
+  // Every row's words are inside the menu, not cut off past its right edge.
+  const menu = document
+    .querySelector('[data-slot="select-content"]')
+    ?.getBoundingClientRect();
+  for (const fill of document.querySelectorAll(".guide-slot__fill")) {
+    const box = fill.getBoundingClientRect();
+    expect(box.width).toBeGreaterThan(0);
+    expect(box.right).toBeLessThanOrEqual((menu?.right ?? 0) + 0.5);
+  }
   expect(document.body.textContent).toContain("Stationery");
 });
