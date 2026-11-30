@@ -231,13 +231,20 @@ const framed = (parts: Parts, b: MockupBuild) => {
 const BUILDERS: Record<MockupKind, (parts: Parts, b: MockupBuild) => Group> = {
   ...MERCH_BUILDERS,
   ...SIGN_BUILDERS,
+  // Drawn stand-ins for the kinds that are real models (deviceModels.ts),
+  // shown while the file loads or when it can't be read.
+  bottleSport: MERCH_BUILDERS.bottle,
   card,
   framed,
   laptop,
   monitor,
+  mugDiner: MERCH_BUILDERS.mug,
   phone: (parts, b) => handheld(parts, b, true),
+  phoneAir: (parts, b) => handheld(parts, b, true),
+  phonePro: (parts, b) => handheld(parts, b, true),
   poster,
   tablet: (parts, b) => handheld(parts, b, false),
+  tablet13: (parts, b) => handheld(parts, b, false),
 };
 
 export interface MockupObject {

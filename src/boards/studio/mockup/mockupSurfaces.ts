@@ -3,6 +3,7 @@ import {
   RepeatWrapping,
   SRGBColorSpace,
   type Texture,
+  TextureLoader,
 } from "three";
 import type { MockupSurface } from "./settings";
 
@@ -13,7 +14,15 @@ import type { MockupSurface } from "./settings";
  * object, which then takes the object's shadow and the key light like any
  * real tabletop. Paper, linen and concrete take the background color; oak,
  * marble and terrazzo are what they are.
+ *
+ * Fabric is the one photographed surface: a woven tile and its normal map
+ * from public/mockups/surfaces, made pale so it too takes the color.
  */
+
+const FABRIC = "/mockups/surfaces/fabric.jpg";
+const FABRIC_NORMAL = "/mockups/surfaces/fabric-normal.jpg";
+let fabricImage: Promise<HTMLImageElement> | null = null;
+let fabricNormal: Texture | null = null;
 
 const TILE = 512;
 
@@ -72,7 +81,7 @@ const hexRgb = (hex: string): [number, number, number] => [
 type Shader = (u: number, v: number) => [number, number, number];
 
 const SHADERS: Record<
-  Exclude<MockupSurface, "none">,
+  Exclude<MockupSurface, "none" | "fabric">,
   (tint: [number, number, number]) => Shader
 > = {
   concrete: (tint) => {
@@ -145,17 +154,69 @@ const SHADERS: Record<
 
 const made = new Map<string, Texture>();
 
+/** The fabric tile in `color`: the color at once, the weave on it once loaded. */
+const fabricTexture = (color: string): Texture => {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 1024;
+  const t = new CanvasTexture(canvas);
+  const ctx = canvas.getContext("2d");
+  if (ctx) {
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    fabricImage ??= new Promise((resolve, reject) => {
+      const image = new Image();
+      image.onload = () => resolve(image);
+      image.onerror = reject;
+      image.src = FABRIC;
+    });
+    fabricImage
+      .then((image) => {
+        ctx.globalCompositeOperation = "multiply";
+        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+        t.needsUpdate = true;
+      })
+      .catch(() => undefined);
+  }
+  return t;
+};
+
+/** The surface's normal map: fabric has one, the drawn surfaces none. */
+export const surfaceNormal = (surface: MockupSurface): Texture | null => {
+  if (surface !== "fabric") {
+    return null;
+  }
+  if (!fabricNormal) {
+    fabricNormal = new TextureLoader().load(FABRIC_NORMAL);
+    fabricNormal.wrapS = RepeatWrapping;
+    fabricNormal.wrapT = RepeatWrapping;
+  }
+  return fabricNormal;
+};
+
 /** The surface's tile, made once per kind and color and kept. */
 export const surfaceTexture = (
   surface: Exclude<MockupSurface, "none">,
   color: string
 ): Texture => {
   const tinted =
-    surface === "concrete" || surface === "linen" || surface === "paper";
+    surface === "concrete" ||
+    surface === "linen" ||
+    surface === "paper" ||
+    surface === "fabric";
   const key = tinted ? `${surface}|${color}` : surface;
   const kept = made.get(key);
   if (kept) {
     return kept;
+  }
+  if (surface === "fabric") {
+    const t = fabricTexture(color);
+    t.colorSpace = SRGBColorSpace;
+    t.wrapS = RepeatWrapping;
+    t.wrapT = RepeatWrapping;
+    t.anisotropy = 8;
+    made.set(key, t);
+    return t;
   }
   const canvas = document.createElement("canvas");
   canvas.width = TILE;

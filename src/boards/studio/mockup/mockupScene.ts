@@ -4,6 +4,7 @@ import {
   CanvasTexture,
   Color,
   DirectionalLight,
+  EquirectangularReflectionMapping,
   Group,
   type Material,
   MathUtils,
@@ -16,13 +17,17 @@ import {
   Scene,
   ShadowMaterial,
   SRGBColorSpace,
-  type Texture,
+  Texture,
   TextureLoader,
   VSMShadowMap,
   WebGLRenderer,
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { dressDeviceModel, loadDeviceModel } from "./deviceModels";
+import {
+  dressDeviceModel,
+  hasModelFile,
+  loadDeviceModel,
+} from "./deviceModels";
 import { buildMockup, type MockupObject } from "./mockupModels";
 import {
   calibrateColors,
@@ -30,9 +35,8 @@ import {
   type MockupBuild,
   trueColor,
 } from "./mockupParts";
-import { surfaceTexture } from "./mockupSurfaces";
+import { surfaceNormal, surfaceTexture } from "./mockupSurfaces";
 import {
-  kindInfo,
   type MockupFinish,
   type MockupKind,
   type MockupSettings,
@@ -63,6 +67,8 @@ const SOFT_RADIUS = 14;
 const HARD_RADIUS = 1.5;
 /** How many tiles of a surface cross the 60-unit wall: one per 6 units. */
 const SURFACE_REPEAT = 10;
+/** A dark photographic studio, for devices to reflect (public/mockups/env). */
+const STUDIO_HDRI = "/mockups/env/dark-studio.exr";
 
 /** A grey placeholder, so the stage is never empty before a picture arrives. */
 const placeholder = (): Texture => {
@@ -120,6 +126,8 @@ export class MockupStage {
   private readonly ambient = new AmbientLight(0xff_ff_ff, 1);
   private readonly camera = new PerspectiveCamera(28, 1, 0.05, 200);
   private readonly env: Texture;
+  /** The dark studio, loaded the first time it is asked for. */
+  private studio: Texture | "loading" | null = null;
   private readonly key = new DirectionalLight(0xff_ff_ff, 1);
   private readonly pivot = new Group();
   private readonly scene = new Scene();
@@ -234,9 +242,36 @@ export class MockupStage {
       .catch(() => undefined);
   }
 
+  /**
+   * What the devices reflect. Prints keep the room as their own map either
+   * way (calibrateColors), so their colors stay true in the studio too.
+   */
+  private reflectionsFor(choice: MockupSettings["reflections"]): Texture {
+    if (choice !== "studio") {
+      return this.env;
+    }
+    if (this.studio === null) {
+      this.studio = "loading";
+      import("three/examples/jsm/loaders/EXRLoader.js")
+        .then(({ EXRLoader }) => new EXRLoader().loadAsync(STUDIO_HDRI))
+        .then((hdr) => {
+          hdr.mapping = EquirectangularReflectionMapping;
+          const pmrem = new PMREMGenerator(this.renderer);
+          this.studio = pmrem.fromEquirectangular(hdr).texture;
+          pmrem.dispose();
+          hdr.dispose();
+          this.built = "";
+        })
+        .catch(() => {
+          this.studio = this.env;
+        });
+    }
+    return this.studio === "loading" ? this.env : this.studio;
+  }
+
   /** The device's model file, once loaded; asked for the first time it is wanted. */
   private modelFor(kind: MockupKind, finish: MockupFinish): Group | null {
-    if (kindInfo(kind).group !== "Devices") {
+    if (!hasModelFile(kind)) {
       return null;
     }
     const key = `${kind}-${finish}`;
@@ -311,6 +346,9 @@ export class MockupStage {
       if (this.surfaceMaterial.map !== map) {
         map.repeat.set(SURFACE_REPEAT, SURFACE_REPEAT);
         this.surfaceMaterial.map = map;
+        const normal = surfaceNormal(s.surface);
+        normal?.repeat.set(SURFACE_REPEAT, SURFACE_REPEAT);
+        this.surfaceMaterial.normalMap = normal;
         this.surfaceMaterial.roughness = s.surface === "marble" ? 0.25 : 0.85;
         this.surfaceMaterial.needsUpdate = true;
       }
@@ -326,6 +364,7 @@ export class MockupStage {
       Math.cos(a) * LIGHT_DISTANCE,
       LIGHT_DISTANCE
     );
+    this.scene.environment = this.reflectionsFor(s.reflections);
     this.key.intensity = s.key;
     this.ambient.intensity = s.ambient;
     calibrateColors(this.pivot, s, this.env);
@@ -427,6 +466,9 @@ export class MockupStage {
     this.wallMaterial.dispose();
     this.surfaceMaterial.dispose();
     this.env.dispose();
+    if (this.studio instanceof Texture) {
+      this.studio.dispose();
+    }
     this.renderer.dispose();
   }
 }

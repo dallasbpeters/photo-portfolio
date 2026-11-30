@@ -7,6 +7,7 @@ import {
   kindInfo,
   MOCKUP_ANGLES,
   type MockupBackground,
+  type MockupReflections,
   type MockupSettings,
   type MockupShadow,
   SURFACES,
@@ -24,6 +25,11 @@ const BACKGROUNDS: { id: MockupBackground; label: string }[] = [
   { id: "gradient", label: "Gradient" },
   { id: "picture", label: "Picture" },
   { id: "clear", label: "Clear" },
+];
+
+const REFLECTIONS: { id: MockupReflections; label: string }[] = [
+  { id: "room", label: "Bright room" },
+  { id: "studio", label: "Dark studio" },
 ];
 
 const SHADOWS: { id: MockupShadow; label: string }[] = [
@@ -224,6 +230,13 @@ export function MockupControls({
         section={{ id: "light", title: "Light" }}
       >
         {sliders(LIGHT)}
+        <Choice
+          label="Reflections"
+          name="mockup-reflections"
+          onPick={(reflections) => onChange({ reflections })}
+          options={REFLECTIONS}
+          value={settings.reflections}
+        />
       </SectionFold>
 
       <SectionFold

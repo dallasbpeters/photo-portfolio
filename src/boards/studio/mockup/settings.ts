@@ -11,7 +11,10 @@ export const MOCKUP_TOOL_ID = "mockups";
 
 export type MockupKind =
   | "phone"
+  | "phoneAir"
+  | "phonePro"
   | "tablet"
+  | "tablet13"
   | "laptop"
   | "monitor"
   | "poster"
@@ -21,6 +24,8 @@ export type MockupKind =
   | "cards"
   | "mug"
   | "bottle"
+  | "mugDiner"
+  | "bottleSport"
   | "tote"
   | "tee"
   | "box"
@@ -37,6 +42,8 @@ export type MockupFinish =
   | "oak";
 export type MockupBackground = "color" | "gradient" | "picture" | "clear";
 export type MockupShadow = "none" | "soft" | "hard";
+/** What a device's glass and metal reflect: a bright room, or a dark studio. */
+export type MockupReflections = "room" | "studio";
 /** What the object sits on or stands off: nothing but its shadow, or a surface. */
 export type MockupSurface =
   | "none"
@@ -45,7 +52,8 @@ export type MockupSurface =
   | "concrete"
   | "oak"
   | "marble"
-  | "terrazzo";
+  | "terrazzo"
+  | "fabric";
 
 export const SURFACES: { id: MockupSurface; label: string }[] = [
   { id: "none", label: "None" },
@@ -55,6 +63,7 @@ export const SURFACES: { id: MockupSurface; label: string }[] = [
   { id: "oak", label: "Oak" },
   { id: "marble", label: "Marble" },
   { id: "terrazzo", label: "Terrazzo" },
+  { id: "fabric", label: "Fabric" },
 ];
 
 export interface MockupSettings {
@@ -85,6 +94,7 @@ export interface MockupSettings {
   lift: number;
   /** Where the key light comes from, in degrees: 0 above, 90 from the right. */
   lightAngle: number;
+  reflections: MockupReflections;
   rotX: number;
   rotY: number;
   rotZ: number;
@@ -110,6 +120,7 @@ export const MOCKUP_DEFAULTS: MockupSettings = {
   lid: 105,
   lift: 0.35,
   lightAngle: 320,
+  reflections: "room",
   rotX: 6,
   rotY: -22,
   rotZ: 0,
@@ -150,11 +161,32 @@ export const MOCKUP_KINDS: readonly MockupKindInfo[] = [
     screen: 1179 / 2556,
   },
   {
+    finishes: ["black", "white", "gold", "blue"],
+    group: "Devices",
+    id: "phoneAir",
+    label: "Phone Air",
+    screen: 1260 / 2736,
+  },
+  {
+    finishes: ["black"],
+    group: "Devices",
+    id: "phonePro",
+    label: "Phone Pro",
+    screen: 1206 / 2622,
+  },
+  {
     finishes: ["silver", "black"],
     group: "Devices",
     id: "tablet",
     label: "Tablet",
     screen: 1640 / 2360,
+  },
+  {
+    finishes: ["silver", "black"],
+    group: "Devices",
+    id: "tablet13",
+    label: "Tablet 13-inch",
+    screen: 2064 / 2752,
   },
   {
     finishes: ["silver", "black"],
@@ -217,6 +249,20 @@ export const MOCKUP_KINDS: readonly MockupKindInfo[] = [
     group: "Merch",
     id: "bottle",
     label: "Water bottle",
+    screen: null,
+  },
+  {
+    finishes: ["white"],
+    group: "Merch",
+    id: "mugDiner",
+    label: "Diner mug",
+    screen: null,
+  },
+  {
+    finishes: ["white"],
+    group: "Merch",
+    id: "bottleSport",
+    label: "Sport bottle",
     screen: null,
   },
   {
@@ -305,6 +351,7 @@ const KINDS = new Set(MOCKUP_KINDS.map((k) => k.id));
 const FINISHES = new Set<string>(Object.keys(FINISH_LABELS));
 const BACKGROUNDS = new Set<string>(["color", "gradient", "picture", "clear"]);
 const SHADOWS = new Set<string>(["none", "soft", "hard"]);
+const REFLECTIONS = new Set<string>(["room", "studio"]);
 const SURFACE_IDS = new Set<string>(SURFACES.map((x) => x.id));
 const HEX = /^#[0-9a-f]{6}$/i;
 
@@ -359,6 +406,11 @@ export const mockupSettingsFrom = (raw: unknown): MockupSettings => {
     lid: num(v.lid, d.lid, 60, 180),
     lift: num(v.lift, d.lift, 0, 2),
     lightAngle: num(v.lightAngle, d.lightAngle, 0, 360),
+    reflections: oneOf<MockupReflections>(
+      v.reflections,
+      REFLECTIONS,
+      d.reflections
+    ),
     rotX: num(v.rotX, d.rotX, -90, 90),
     rotY: num(v.rotY, d.rotY, -180, 180),
     rotZ: num(v.rotZ, d.rotZ, -180, 180),

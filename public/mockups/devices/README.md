@@ -9,6 +9,11 @@ shape it draws in code. A device with no file keeps the drawn shape.
 | `tablet.glb`  | Tablet  |
 | `laptop.glb`  | Laptop  |
 | `monitor.glb` | Monitor |
+| `phoneAir-<finish>.glb` | Phone Air (black, white, gold, blue) |
+| `phonePro.glb` | Phone Pro |
+| `tablet13.glb` | Tablet 13-inch |
+| `mugDiner.glb` | Diner mug |
+| `bottleSport.glb` | Sport bottle |
 
 Each model must:
 
@@ -24,3 +29,12 @@ Optional: a material named with `body`, `frame`, `case`, `housing`,
 
 The screen shape the picture is fitted to is set per device in
 `src/boards/studio/mockup/settings.ts` (`MOCKUP_KINDS`, `screen`).
+
+A mug or bottle that is printed on has its printed surface as a mesh named
+`print`, with UVs that wrap once round it (the front at u = 0.5) and
+`wrap.aspect` (the round's length over its height) in the mesh's extras. It
+takes the Color setting with the artwork on its front.
+
+The phone, tablet, mug and bottle models above were converted from files
+Dallas supplied (2026-11-30): compressed with Meshopt, and with every Apple
+logo, wallpaper and product photo taken out of them. Keep it that way.
