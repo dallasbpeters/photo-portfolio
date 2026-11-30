@@ -279,20 +279,26 @@ function GalleryView({ initial, token }: { initial: Gallery; token: string }) {
   const [zipping, setZipping] = useState<string | null>(null);
   const picks = new Set(g.picks);
 
+  // Only the newest answer is applied: a slow reply to an earlier tap must
+  // not undo a later one.
+  const pickSeq = useRef(0);
   const pick = async (item: GalleryItem) => {
-    const before = g.picks;
-    const was = before.includes(item.id);
-    // Shown at once; the answer from the server is the final word.
-    setG((cur) => ({
-      ...cur,
-      picks: was ? before.filter((id) => id !== item.id) : [...before, item.id],
-    }));
+    const was = g.picks.includes(item.id);
+    const toggle = (ids: string[], on: boolean) =>
+      on
+        ? [...ids.filter((id) => id !== item.id), item.id]
+        : ids.filter((id) => id !== item.id);
+    setG((cur) => ({ ...cur, picks: toggle(cur.picks, !was) }));
+    pickSeq.current += 1;
+    const seq = pickSeq.current;
     try {
       const { picks: saved } = await galleryApi.pick(token, item.id, !was);
-      setG((cur) => ({ ...cur, picks: saved }));
-      setNotice(null);
+      if (seq === pickSeq.current) {
+        setG((cur) => ({ ...cur, picks: saved }));
+        setNotice(null);
+      }
     } catch (e) {
-      setG((cur) => ({ ...cur, picks: before }));
+      setG((cur) => ({ ...cur, picks: toggle(cur.picks, was) }));
       setNotice(e instanceof Error ? e.message : "Couldn't save that");
     }
   };

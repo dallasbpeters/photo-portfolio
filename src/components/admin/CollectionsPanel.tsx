@@ -245,7 +245,7 @@ function CollectionRow({
               Empty. Save something into it from a board.
             </AdminListNote>
           ) : null}
-          {items && items.length > 0 ? (
+          {items ? (
             <GalleryLinks
               collectionId={collection.id}
               collectionName={collection.name}
