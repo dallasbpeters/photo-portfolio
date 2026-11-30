@@ -13,6 +13,7 @@ import { imageOf } from "../../boards/tools/itemContext";
 import { boardsApi } from "../../services/portfolioService";
 import type { BoardItem } from "../../types";
 import { FramePicture } from "./GuideSocialPosts";
+import { SlotImage } from "./SlotImage";
 import "./GuideHub.css";
 
 /**
@@ -88,13 +89,7 @@ function SlotPicture({
   }
   const url = imageOf(item);
   return url ? (
-    <img
-      alt={item.body || ""}
-      height={item.height}
-      loading="lazy"
-      src={url}
-      width={item.width}
-    />
+    <SlotImage item={item} url={url} />
   ) : (
     <p className="hub-slot__status">This item has no picture.</p>
   );

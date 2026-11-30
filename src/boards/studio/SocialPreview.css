@@ -334,6 +334,8 @@
 .social-mock__button {
   display: inline-grid;
   grid-template-columns: auto auto;
+  gap: 0.5rem;
+  place-content: center start;
   padding: 6px 16px;
   font-weight: 600;
   color: #fff;

@@ -36,13 +36,13 @@ export function FilterTool({
       >
         <Button
           aria-expanded={open}
-          aria-label="Filters"
           aria-pressed={filtered}
           onClick={() => setOpen((was) => !was)}
           size="xs"
           variant={filtered ? "selected" : "ghost"}
         >
           <HugeiconsIcon icon={BlendIcon} />
+          Filters
         </Button>
       </Tooltip>
       {open ? (

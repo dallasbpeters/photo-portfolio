@@ -120,19 +120,23 @@ export const filterPreview = (
 
 /**
  * The picture with its filter, at the picture's own size, as a PNG: the
- * filter laid over the picture as strongly as its mix.
+ * filter laid over the picture as strongly as its mix. `maxSide` caps the
+ * longer side, for a still that is only shown, not kept: a 4000-pixel photo
+ * took half a minute at full size.
  */
 export const flattenFilter = async (
   def: FilterDef,
   filter: ItemFilter,
-  url: string
+  url: string,
+  maxSide = SHADER_EXPORT_MAX
 ): Promise<Blob> => {
   await ready(url);
   const source = await loadImage(url);
   // No larger than a shader can draw in one go.
   const fit = Math.min(
     1,
-    SHADER_EXPORT_MAX / Math.max(source.naturalWidth, source.naturalHeight, 1)
+    Math.min(maxSide, SHADER_EXPORT_MAX) /
+      Math.max(source.naturalWidth, source.naturalHeight, 1)
   );
   const width = Math.round(source.naturalWidth * fit);
   const height = Math.round(source.naturalHeight * fit);

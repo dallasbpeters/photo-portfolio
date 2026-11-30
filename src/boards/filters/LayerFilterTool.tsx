@@ -22,14 +22,14 @@ export function LayerFilterTool({
     <>
       <button
         aria-expanded={open}
-        aria-label="Filters: print, screen and film looks"
         aria-pressed={filtered}
-        className="creative__icon"
+        className="creative__icon creative__icon--label"
         onClick={() => setOpen((was) => !was)}
         title="Filters: print, screen and film looks"
         type="button"
       >
         <HugeiconsIcon icon={BlendIcon} size={15} />
+        Filters
       </button>
       {open ? (
         <FilterPanel
