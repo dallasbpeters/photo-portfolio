@@ -1,4 +1,4 @@
-import { Check, FileSpreadsheet, Lock, Trash2, Undo2 } from "lucide-react";
+import { FileSpreadsheet, Lock } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { numberPins } from "../../../config/review.js";
@@ -6,7 +6,6 @@ import {
   reviewExportName,
   reviewExportRows,
 } from "../../../config/reviewExport.js";
-import type { ReviewFeedback } from "../../../config/reviewFeedback.js";
 import { type ReviewRecord, reviewsApi } from "../../services/reviewService";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -18,8 +17,8 @@ import { Label } from "../ui/label";
  *
  * The password is saved on its own, straight away, rather than with the
  * review's autosave: it never comes back from the server, so there's
- * nothing for the editor's draft to hold. Comments can be marked resolved
- * (the client still sees them, faded) or removed.
+ * nothing for the editor's draft to hold. The comments themselves are in
+ * ReviewFeedbackPanel, at the top of the editor.
  */
 export function ReviewClientPanel({
   onChange,
@@ -55,45 +54,8 @@ export function ReviewClientPanel({
     }
   };
 
-  const resolve = async (item: ReviewFeedback) => {
-    try {
-      const saved = await reviewsApi.resolveComment(
-        review.slug,
-        item.id,
-        !item.resolved
-      );
-      onChange({
-        feedback: review.feedback.map((f) => (f.id === item.id ? saved : f)),
-      });
-    } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Couldn't update that comment"
-      );
-    }
-  };
-
-  const remove = async (item: ReviewFeedback) => {
-    try {
-      await reviewsApi.removeComment(review.slug, item.id);
-      onChange({ feedback: review.feedback.filter((f) => f.id !== item.id) });
-    } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Couldn't remove that comment"
-      );
-    }
-  };
-
   const numbered = numberPins(review.doc);
   const noteNumber = new Map(numbered.map(({ n, pin }) => [pin.id, n]));
-  const screenTitle = (item: ReviewFeedback) => {
-    if (item.pinId) {
-      return `Note ${noteNumber.get(item.pinId) ?? "?"}`;
-    }
-    return item.screenId
-      ? (review.doc.screens.find((s) => s.id === item.screenId)?.title ??
-          "A screen")
-      : "The review";
-  };
   const decided = Object.entries(review.decisions).filter(([id]) =>
     noteNumber.has(id)
   );
@@ -178,58 +140,10 @@ export function ReviewClientPanel({
         </Button>
       </div>
 
-      <div className="space-y-2">
-        <h3 className="text-sm text-white/70 uppercase">
-          Client comments ({review.feedback.length})
-        </h3>
-        {review.feedback.length === 0 ? (
-          <p className="text-sm text-white/50">
-            Nothing yet. Clients comment and draw on the published review.
-          </p>
-        ) : (
-          <ul className="space-y-2">
-            {review.feedback.map((item) => (
-              <li
-                className={`flex items-start gap-3 rounded-md border border-white/10 p-3 ${item.resolved ? "opacity-50" : ""}`}
-                key={item.id}
-              >
-                <div className="min-w-0 flex-1 space-y-1">
-                  <p className="text-white/60 text-xs uppercase tracking-wider">
-                    {item.author} · {screenTitle(item)} ·{" "}
-                    {new Date(item.createdAt).toLocaleString()}
-                    {item.marks.length > 0
-                      ? ` · ${item.marks.length} drawn`
-                      : ""}
-                  </p>
-                  {item.body ? (
-                    <p className="whitespace-pre-wrap text-sm">{item.body}</p>
-                  ) : null}
-                </div>
-                <Button
-                  aria-label={item.resolved ? "Reopen" : "Mark resolved"}
-                  onClick={() => void resolve(item)}
-                  size="icon-sm"
-                  title={item.resolved ? "Reopen" : "Mark resolved"}
-                  type="button"
-                  variant="ghost"
-                >
-                  {item.resolved ? <Undo2 size={14} /> : <Check size={14} />}
-                </Button>
-                <Button
-                  aria-label="Remove"
-                  onClick={() => void remove(item)}
-                  size="icon-sm"
-                  title="Remove"
-                  type="button"
-                  variant="ghost"
-                >
-                  <Trash2 size={14} />
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      <p className="text-sm text-white/60">
+        Client comments ({review.feedback.length}) are under Client feedback at
+        the top of the editor.
+      </p>
     </section>
   );
 }

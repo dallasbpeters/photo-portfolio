@@ -431,3 +431,10 @@ export function useReviewAudit({
     runLoginAudit,
   };
 }
+
+export const AUDIT_LABELS: Record<AuditPhase, string> = {
+  auditing: "Deep audit… (3–5 min)",
+  capturing: "Capturing screens…",
+  exploring: "Agent at work…",
+  idle: "Run UX audit",
+};

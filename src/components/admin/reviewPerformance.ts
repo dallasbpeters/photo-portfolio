@@ -27,3 +27,19 @@ export const screenStats = (screens: ReviewScreen[], looseConcepts: number) => {
   }
   return { stats, totalConcepts };
 };
+
+/** How long typing pauses before the draft saves itself. */
+export const AUTOSAVE_MS = 1200;
+
+/**
+ * What autosave writes: everything but the address and the status. Renaming
+ * the address moves the page, and publishing is a decision, so both wait for
+ * the Save and Publish buttons.
+ */
+export const autosaveFields = (r: ReviewRecord) => ({
+  brandKitId: r.brandKitId,
+  clientEmail: r.clientEmail,
+  clientName: r.clientName,
+  doc: r.doc,
+  title: r.title,
+});

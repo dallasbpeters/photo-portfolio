@@ -24,6 +24,7 @@ import { ReviewClientPanel } from "./ReviewClientPanel";
 import { ReviewEditorActions, type SaveState } from "./ReviewEditorActions";
 import { ReviewEditorPanel } from "./ReviewEditorPanel";
 import { ReviewEditorScreen } from "./ReviewEditorScreen";
+import { ReviewFeedbackPanel, useFeedbackJump } from "./ReviewFeedbackPanel";
 import { ReviewFindReplace, useReviewReplace } from "./ReviewFindReplace";
 import { ReviewMergeEditor } from "./ReviewMergeEditor";
 import type { DesignedPageSelection } from "./ReviewPageDesignPicker";
@@ -31,33 +32,15 @@ import { ReviewPriorityFixesEditor } from "./ReviewPriorityFixesEditor";
 import { ReviewRichText } from "./ReviewRichText";
 import { ReviewSectionsEditor } from "./ReviewSectionsEditor";
 import { ReviewSendPanel } from "./ReviewSendPanel";
-import { sameReviewContent, screenStats } from "./reviewPerformance";
+import {
+  AUTOSAVE_MS,
+  autosaveFields,
+  sameReviewContent,
+  screenStats,
+} from "./reviewPerformance";
 import { SortableList } from "./SortableList";
-import { type AuditPhase, useReviewAudit } from "./useReviewAudit";
+import { AUDIT_LABELS, useReviewAudit } from "./useReviewAudit";
 import { useWritesInOrder } from "./useWritesInOrder";
-
-/** How long typing pauses before the draft saves itself. */
-const AUTOSAVE_MS = 1200;
-
-/**
- * What autosave writes: everything but the address and the status. Renaming
- * the address moves the page, and publishing is a decision, so both wait for
- * the Save and Publish buttons.
- */
-const autosaveFields = (r: ReviewRecord) => ({
-  brandKitId: r.brandKitId,
-  clientEmail: r.clientEmail,
-  clientName: r.clientName,
-  doc: r.doc,
-  title: r.title,
-});
-
-const AUDIT_LABELS: Record<AuditPhase, string> = {
-  auditing: "Deep audit… (3–5 min)",
-  capturing: "Capturing screens…",
-  exploring: "Agent at work…",
-  idle: "Run UX audit",
-};
 
 const fieldsetTitleClass =
   "text-micro-sm uppercase tracking-micro-widest text-white/70";
@@ -273,6 +256,7 @@ export function ReviewEditor({
   );
 
   const collapse = useCollapsedBlocks(`review-editor-folded:${review.id}`);
+  const { focus, jump } = useFeedbackJump(collapse.open);
   const blockIds = [
     "brief",
     "opening",
@@ -445,6 +429,18 @@ export function ReviewEditor({
             </Button>
           </div>
 
+          <EditorBlock
+            collapsed={collapse.isCollapsed("feedback")}
+            onToggle={() => collapse.toggle("feedback")}
+            title={`Client feedback (${draft.feedback.length} comments · ${Object.keys(draft.decisions).length} decisions)`}
+          >
+            <ReviewFeedbackPanel
+              onChange={(next) => setDraft((d) => ({ ...d, ...next }))}
+              onJump={jump}
+              review={draft}
+            />
+          </EditorBlock>
+
           <ReviewBriefEditor
             brief={draft.doc.brief}
             collapsed={collapse.isCollapsed("brief")}
@@ -567,6 +563,7 @@ export function ReviewEditor({
                       (stats.get(screen.id)?.concepts ?? 0)
                     }
                     firstNumber={stats.get(screen.id)?.firstNumber ?? 1}
+                    focus={focus?.screenId === screen.id ? focus : null}
                     onAddDesignedScreen={addDesignedScreen}
                     onChange={updateScreen}
                     onRemove={removeScreen}

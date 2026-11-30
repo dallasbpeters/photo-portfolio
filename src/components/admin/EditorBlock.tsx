@@ -94,6 +94,7 @@ export const useCollapsedBlocks = (storageKey: string) => {
 
   return {
     isCollapsed: (id: string) => folded[id] === true,
+    open: (id: string) => save({ ...folded, [id]: false }),
     /** Folds every listed block, or unfolds them all. */
     setAll: (ids: string[], collapsed: boolean) =>
       save(Object.fromEntries(ids.map((id) => [id, collapsed]))),
