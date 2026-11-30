@@ -315,7 +315,7 @@
 
 @media (min-width: 64rem) {
   .guide-sec__title {
-    grid-column: 1 / 8;
+    grid-column: 1 / 12;
     font-size: 6rem;
   }
 
