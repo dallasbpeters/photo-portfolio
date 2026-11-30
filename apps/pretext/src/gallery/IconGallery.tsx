@@ -3,6 +3,7 @@ import AiSparklesIcon from "@hugeicons-pro/core-stroke-sharp/AiSparklesIcon";
 import Book02Icon from "@hugeicons-pro/core-stroke-sharp/Book02Icon";
 import FolderOpenDotIcon from "@hugeicons-pro/core-stroke-sharp/FolderOpenDotIcon";
 import { Icon } from "../kit/Icon";
+import { LOGO_FILES } from "../kit/Logo";
 import "./StatusGallery.css";
 
 /** The Brand Icon frame around a few glyphs, decorative and named. */
@@ -30,12 +31,7 @@ export function IconGallery() {
         </li>
         <li className="status-gallery__cell">
           <Icon label="Pretext">
-            <img
-              alt=""
-              height={21}
-              src="/brand/kit-logo-on-light.svg"
-              width={80}
-            />
+            <img alt="" height={21} src={LOGO_FILES["on-light"]} width={80} />
           </Icon>
           <span className="status-gallery__label">brand mark</span>
         </li>

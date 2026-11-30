@@ -31,7 +31,7 @@ export const pickLogos = (
   };
 };
 
-const fetchSvg = async (url: string): Promise<string> => {
+export const fetchSvg = async (url: string): Promise<string> => {
   const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
   if (!response.ok) {
     throw new Error(`Logo returned HTTP ${response.status}`);
@@ -49,6 +49,15 @@ const keep = async (file: URL, svg: string) => {
   if (saved !== svg) {
     await writeFile(file, svg);
   }
+};
+
+/** The kit's logo for one ground: the light one stands in for a missing dark one. */
+export const logoFor = (
+  logos: readonly KitLogo[],
+  tone: "on-dark" | "on-light"
+): KitLogo | null => {
+  const { onDark, onLight } = pickLogos(logos);
+  return tone === "on-dark" ? (onDark ?? onLight) : (onLight ?? onDark);
 };
 
 /** Brings the saved logo files up to the kit's. */

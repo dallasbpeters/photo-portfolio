@@ -12,11 +12,20 @@ import "./Logo.css";
 export const LOGO_TONES = ["auto", "on-light", "on-dark"] as const;
 export type LogoTone = (typeof LOGO_TONES)[number];
 
-/** The synced files, one for each ground. */
-export const LOGO_FILES = {
-  "on-dark": "/brand/kit-logo-on-dark.svg",
-  "on-light": "/brand/kit-logo-on-light.svg",
-} as const;
+/**
+ * Where each ground's logo is read. A deployed app reads the kit live
+ * (api/brand-logo.ts), as it reads the styles, so a logo changed in the kit
+ * shows with no deploy; the dev server keeps the synced files up to date.
+ */
+export const LOGO_FILES = import.meta.env.DEV
+  ? ({
+      "on-dark": "/brand/kit-logo-on-dark.svg",
+      "on-light": "/brand/kit-logo-on-light.svg",
+    } as const)
+  : ({
+      "on-dark": "/api/brand-logo?tone=on-dark",
+      "on-light": "/api/brand-logo?tone=on-light",
+    } as const);
 
 /**
  * The wordmark's proportions, for the room an image takes before it loads;

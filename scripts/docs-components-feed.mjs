@@ -27,6 +27,7 @@ hash.update(
 );
 for (const file of [
   "scripts/docs-components.mjs",
+  "scripts/docs-components-logo.mjs",
   "scripts/docs-components-scan.mjs",
   "pnpm-lock.yaml",
 ]) {
