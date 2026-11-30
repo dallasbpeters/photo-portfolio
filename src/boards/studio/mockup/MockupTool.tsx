@@ -347,90 +347,97 @@ export function MockupTool({
         Put a picture on a device or in print. Pick a mockup, turn it, set the
         light and the shadow, then add it.
       </p>
-      <div className="studio__preview svg3d__preview" ref={previewRef}>
-        <div
-          className="svg3d__frame"
-          style={{ height: `${fit.h}px`, width: `${fit.w}px` }}
-        >
-          <canvas
-            aria-label="Mockup preview. Drag to turn."
-            className="svg3d__canvas"
-            hidden={Boolean(book)}
-            onPointerCancel={onPointerUp}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            ref={canvasRef}
-          />
-          {book && bookPreview ? (
-            <img
-              alt="Book mockup preview"
-              className="mockup__book"
-              height={bookPreview.h}
-              src={bookPreview.url}
-              width={bookPreview.w}
+      {/* One sticky block: the preview, its sizes and the way out. The
+          preview alone was sticky, and made tall it covered the Add button
+          for good as the panel scrolled under it. */}
+      <div className="mockup__head">
+        <div className="studio__preview svg3d__preview" ref={previewRef}>
+          <div
+            className="svg3d__frame"
+            style={{ height: `${fit.h}px`, width: `${fit.w}px` }}
+          >
+            <canvas
+              aria-label="Mockup preview. Drag to turn."
+              className="svg3d__canvas"
+              hidden={Boolean(book)}
+              onPointerCancel={onPointerUp}
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerUp}
+              ref={canvasRef}
             />
+            {book && bookPreview ? (
+              <img
+                alt="Book mockup preview"
+                className="mockup__book"
+                height={bookPreview.h}
+                src={bookPreview.url}
+                width={bookPreview.w}
+              />
+            ) : null}
+          </div>
+          {problem && !book ? (
+            <p className="svg3d__problem">{problem}</p>
           ) : null}
         </div>
-        {problem && !book ? <p className="svg3d__problem">{problem}</p> : null}
-      </div>
 
-      {book ? null : (
-        <div
-          aria-label="Picture size"
-          className="svg3d__sizes"
-          role="radiogroup"
-        >
-          {sizes.map((s) => (
-            <label className="svg3d__size" key={s.label}>
-              <input
-                checked={s.label === size.label}
-                className="svg3d__size-input"
-                name="mockup-size"
-                onChange={() => setSizeKey(s.label)}
-                type="radio"
-                value={s.label}
-              />
-              {s.label}
-              <span className="svg3d__size-px">
-                {s.w}×{s.h}
-              </span>
-            </label>
-          ))}
-        </div>
-      )}
+        {book ? null : (
+          <div
+            aria-label="Picture size"
+            className="svg3d__sizes"
+            role="radiogroup"
+          >
+            {sizes.map((s) => (
+              <label className="svg3d__size" key={s.label}>
+                <input
+                  checked={s.label === size.label}
+                  className="svg3d__size-input"
+                  name="mockup-size"
+                  onChange={() => setSizeKey(s.label)}
+                  type="radio"
+                  value={s.label}
+                />
+                {s.label}
+                <span className="svg3d__size-px">
+                  {s.w}×{s.h}
+                </span>
+              </label>
+            ))}
+          </div>
+        )}
 
-      <div className="studio__actions">
-        <button
-          className="studio__button studio__button--primary"
-          disabled={blocked}
-          onClick={() =>
-            void run(replacing && editing ? editing.onReplace : onAdd)
-          }
-          type="button"
-        >
-          {addLabel}
-        </button>
-        {frame && !replacing ? (
+        <div className="studio__actions">
           <button
-            className="studio__button"
+            className="studio__button studio__button--primary"
             disabled={blocked}
-            onClick={() => void run(frame.onBackground)}
-            title="Fills the frame, behind every layer"
+            onClick={() =>
+              void run(replacing && editing ? editing.onReplace : onAdd)
+            }
             type="button"
           >
-            <ImageIcon size={14} /> Set as background
+            {addLabel}
           </button>
-        ) : null}
-        <button
-          className="studio__button"
-          onClick={() =>
-            setSettings((was) => withKind(MOCKUP_DEFAULTS, was.kind))
-          }
-          type="button"
-        >
-          Reset
-        </button>
+          {frame && !replacing ? (
+            <button
+              className="studio__button"
+              disabled={blocked}
+              onClick={() => void run(frame.onBackground)}
+              title="Fills the frame, behind every layer"
+              type="button"
+            >
+              <ImageIcon size={14} /> Set as background
+            </button>
+          ) : null}
+          <button
+            className="studio__button"
+            onClick={() =>
+              setSettings((was) => withKind(MOCKUP_DEFAULTS, was.kind))
+            }
+            type="button"
+          >
+            Reset
+          </button>
+        </div>
       </div>
 
       <MockupPicker onPick={pick} picked={picked} />

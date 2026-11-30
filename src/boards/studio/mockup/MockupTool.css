@@ -50,3 +50,24 @@
   background: var(--color-board-ink);
   border-color: var(--color-board-ink);
 }
+
+/*
+ * The preview, its sizes and the Add button stay at the top together while
+ * the settings scroll under them. The preview is capped so the button below
+ * it is always on screen, however tall the preview was dragged.
+ */
+.mockup__head {
+  position: sticky;
+  inset-block-start: calc(var(--spacing) * -3);
+  z-index: 2;
+  display: grid;
+  gap: calc(var(--spacing) * 2.5);
+  padding-block-end: var(--spacing);
+  background: var(--color-board-panel);
+}
+
+.mockup__head .studio__preview {
+  position: relative;
+  inset-block-start: auto;
+  height: min(var(--studio-preview-h, 15rem), 55vh);
+}
