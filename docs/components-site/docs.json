@@ -55,12 +55,18 @@
         ]
       },
       {
-        "group": "Code components",
+        "group": "Logos",
         "pages": [
+          "components/dallaspeters-com-logo",
           "components/pretext-logo",
-          "components/pretext-process-sequence",
+          "components/unruly-authors-logo",
+          "components/unruly-chain-logo",
           "components/viaskai-logo"
         ]
+      },
+      {
+        "group": "Code components",
+        "pages": ["components/pretext-process-sequence"]
       }
     ]
   },
