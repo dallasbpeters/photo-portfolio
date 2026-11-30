@@ -16,6 +16,7 @@ import { PaletteSwatches } from "./PaletteSwatches";
 import { ResultImages } from "./ResultImages";
 import { SettingField } from "./SettingField";
 import { SocialNode } from "./SocialNode";
+import { SteerBar } from "./SteerBar";
 import { VideoDurationField } from "./VideoDurationField";
 import "./OpNodeView.css";
 import { Button } from "@/components/ui/button";
@@ -350,6 +351,15 @@ function NodeBody({
         onSendAll={onSendVersions}
         selected={selectedIndex(config)}
       />
+      {/* "Not this" / "more like this", for a node that makes pictures. */}
+      {type.capability === "fal.image" && !readOnly ? (
+        <SteerBar
+          config={config}
+          image={images[Math.min(selectedIndex(config), images.length - 1)]}
+          item={item}
+          onConfigChange={onConfigChange}
+        />
+      ) : null}
 
       {/*
         What the wires are adding, not merely that they are.

@@ -1,0 +1,75 @@
+/* Marking a version and what steering did (SteerBar.tsx), under the picture. */
+.steer-bar {
+  display: grid;
+  gap: var(--spacing);
+}
+
+.steer-bar__row {
+  display: flex;
+  gap: var(--spacing);
+}
+
+.steer-bar__mark {
+  display: inline-flex;
+  flex: 1;
+  gap: var(--spacing);
+  align-items: center;
+  justify-content: center;
+  min-height: 1.75rem;
+  padding: var(--spacing) calc(var(--spacing) * 2);
+  font: inherit;
+  font-size: 0.75rem;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 18%, transparent);
+  border-radius: var(--radius-control);
+}
+
+.steer-bar__mark:hover {
+  background: color-mix(in oklch, var(--color-board-ink) 6%, transparent);
+}
+
+.steer-bar__mark[aria-pressed="true"] {
+  color: var(--color-board-surface);
+  background: var(--color-board-ink);
+  border-color: var(--color-board-ink);
+}
+
+.steer-bar__note {
+  width: 100%;
+  padding: var(--spacing) calc(var(--spacing) * 2);
+  font: inherit;
+  font-size: 0.75rem;
+  color: inherit;
+  background: none;
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 18%, transparent);
+  border-radius: var(--radius-control);
+}
+
+.steer-bar__status,
+.steer-bar__change {
+  display: flex;
+  gap: var(--spacing);
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+  font-size: 0.75rem;
+  color: color-mix(in oklch, var(--color-board-ink) 70%, transparent);
+}
+
+.steer-bar__count {
+  font-variant-numeric: tabular-nums;
+}
+
+.steer-bar__switch {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  background: none;
+  border: none;
+}
