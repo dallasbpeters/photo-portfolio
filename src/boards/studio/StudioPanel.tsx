@@ -15,6 +15,7 @@ import { PaletteTool } from "./color/PaletteTool";
 import { RampTool } from "./color/RampTool";
 import { SchemeTool } from "./color/SchemeTool";
 import type { StudioComposition } from "./composition";
+import { FILTER_TOOL_ID, FilterStudioTool } from "./filter/FilterStudioTool";
 import { ImageToolView, type StudioEditing } from "./ImageToolView";
 import { MockupTool } from "./mockup/MockupTool";
 import { MOCKUP_TOOL_ID } from "./mockup/settings";
@@ -42,8 +43,12 @@ import "./Studio.css";
  * chosen; palettes can be saved back to the brand kit.
  */
 
-/** The tools that draw a 3D stage, all taking the same props. */
+/**
+ * The tools that work on one picture (a 3D stage, a filter), all taking
+ * the same props.
+ */
 const STAGE_TOOLS: Record<string, typeof Svg3dTool | undefined> = {
+  [FILTER_TOOL_ID]: FilterStudioTool,
   [MOCKUP_TOOL_ID]: MockupTool,
   [SVG3D_TOOL_ID]: Svg3dTool,
 };

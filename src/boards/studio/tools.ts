@@ -112,6 +112,13 @@ export const STUDIO_TOOLS: StudioToolInfo[] = [
   },
   {
     blurb:
+      "Any picture through a filter: print, paint, screen and film looks. Set its controls, save it as yours, then add the picture.",
+    group: "Shaders",
+    id: "filters",
+    name: "Filter Studio",
+  },
+  {
+    blurb:
       "An SVG pushed out into a solid and lit in glass, chrome or gold. Turn it by dragging or let it spin, then add the picture at full size.",
     group: "3D",
     id: "svg-3d",

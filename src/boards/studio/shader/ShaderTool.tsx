@@ -8,6 +8,7 @@ import { renderShaderStack } from "../../canvas/renderShaderStack";
 import { ShaderControls } from "../../shaders/ShaderControls";
 import { ShaderView } from "../../shaders/ShaderView";
 import { isShaderConfig, type ShaderConfig } from "../../shaders/shaderConfig";
+import { useNaturalSize } from "../filter/useNaturalSize";
 import { ImagePick } from "../ImagePick";
 import type { StudioEditing } from "../ImageToolView";
 import type { StudioFrame } from "../StudioPanel";
@@ -46,21 +47,6 @@ const stackOf = (recipe: StudioRecipe | null | undefined): ShaderConfig => {
   } catch {
     return EMPTY;
   }
-};
-
-/** A picture's pixel size, read once it loads. */
-const useNaturalSize = (url: string | null) => {
-  const [size, setSize] = useState<{ h: number; w: number } | null>(null);
-  useEffect(() => {
-    if (!url) {
-      setSize(null);
-      return;
-    }
-    const img = new Image();
-    img.onload = () => setSize({ h: img.naturalHeight, w: img.naturalWidth });
-    img.src = url;
-  }, [url]);
-  return size;
 };
 
 export function ShaderTool({
