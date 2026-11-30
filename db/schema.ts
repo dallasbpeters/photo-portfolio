@@ -1129,3 +1129,43 @@ export const boardAgentThreads = pgTable(
     }).onDelete("cascade"),
   ]
 );
+
+export const socialPosts = pgTable(
+  "social_posts",
+  {
+    accountId: text("account_id"),
+    boardId: uuid("board_id"),
+    caption: text().default("").notNull(),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    error: text(),
+    frameId: text("frame_id"),
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    imageUrl: text("image_url").notNull(),
+    network: text().notNull(),
+    postUrl: text("post_url"),
+    providerId: text("provider_id"),
+    scheduledFor: timestamp("scheduled_for", {
+      mode: "date",
+      withTimezone: true,
+    }),
+    sizeId: text("size_id").notNull(),
+    status: text().default("pending").notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("social_posts_board_idx").using(
+      "btree",
+      table.boardId.asc().nullsLast().op("uuid_ops"),
+      table.createdAt.desc().nullsFirst().op("timestamptz_ops")
+    ),
+    foreignKey({
+      columns: [table.boardId],
+      foreignColumns: [boards.id],
+      name: "social_posts_board_id_fkey",
+    }).onDelete("set null"),
+  ]
+);
