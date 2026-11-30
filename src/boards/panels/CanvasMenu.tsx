@@ -16,12 +16,14 @@ import {
   AdSizesRow,
   DesignRow,
   DuplicateFrameRow,
+  type FitMode,
   ResetScaleRow,
 } from "./AdSizesPanel";
 import { type CollectTarget, ToolsPanel } from "./CanvasMenuPanels";
 import { CollectionPanel } from "./CollectionPanel";
 import { CopyFramesPanel } from "./CopyFramesPanel";
 import { MenuRows } from "./MenuRows";
+import { PrintSizePanel, PrintSizeRow } from "./PrintSizePanel";
 import { RecipeNamePanel } from "./RecipeNamePanel";
 import { SendToBoardPanel } from "./SendToBoardPanel";
 import "../boardChrome.css";
@@ -177,10 +179,11 @@ export function CanvasMenu({
     item: BoardItem;
   } | null>(null);
 
-  /** Null until "Ad sizes…" is chosen; then the frame being sized. */
+  /** Null until "Ad sizes…" or "Print size…" is chosen; then the frame. */
   const [sizing, setSizing] = useState<{
     for: CanvasMenuTarget;
     frame: BoardItem;
+    print?: boolean;
   } | null>(null);
   const { designFrame, duplicateFrame, fitFrame, resetScale } =
     useFrameActions();
@@ -258,14 +261,21 @@ export function CanvasMenu({
       );
     }
     if (sizingNow && fitFrame) {
-      return (
+      const fit = (sizeIds: string[], mode: FitMode) => {
+        fitFrame(sizingNow.frame.id, sizeIds, mode);
+        onDismiss();
+      };
+      return sizingNow.print ? (
+        <PrintSizePanel
+          frame={sizingNow.frame}
+          onCancel={onDismiss}
+          onFit={(sizeId, mode) => fit([sizeId], mode)}
+        />
+      ) : (
         <AdSizesPanel
           frame={sizingNow.frame}
           onCancel={onDismiss}
-          onFit={(sizeIds, mode) => {
-            fitFrame(sizingNow.frame.id, sizeIds, mode);
-            onDismiss();
-          }}
+          onFit={fit}
         />
       );
     }
@@ -343,7 +353,12 @@ export function CanvasMenu({
         />
       ) : null}
       {frame && fitFrame ? (
-        <AdSizesRow onOpen={() => setSizing({ for: menu, frame })} />
+        <>
+          <AdSizesRow onOpen={() => setSizing({ for: menu, frame })} />
+          <PrintSizeRow
+            onOpen={() => setSizing({ for: menu, frame, print: true })}
+          />
+        </>
       ) : null}
     </>
   );

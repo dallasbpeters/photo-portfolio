@@ -1,4 +1,5 @@
 import { containedBy, type GraphBox } from "./graph.js";
+import { printLabel, printSpecOf } from "./printSize.js";
 
 /**
  * A board's frames as an inventory: name, size, what is in each, and where
@@ -38,6 +39,8 @@ export interface FrameEntry {
   id: string;
   /** The typed name, or "Untitled frame". */
   name: string;
+  /** "8×10 in · 300 DPI" for a frame given a print size, else null. */
+  print: string | null;
   status: FrameStatus;
   tags: string[];
   /** A picture from inside the frame, for a thumbnail; null when there is none. */
@@ -80,6 +83,11 @@ export const parseTagInput = (text: string): string[] =>
 export const frameName = (frame: { body: string | null }): string =>
   frame.body?.trim() || "Untitled frame";
 
+const printOf = (title: string | null): string | null => {
+  const spec = printSpecOf(title);
+  return spec ? printLabel(spec) : null;
+};
+
 /**
  * Every frame on a board, in reading order: top to bottom, then left to right,
  * which is how a board of frames is laid out and looked through.
@@ -101,6 +109,7 @@ export const framesOf = <T extends InventoryBox>(
         height: Math.round(frame.height),
         id: frame.id,
         name: frameName(frame),
+        print: printOf(frame.body),
         status: statusOf(frame.config),
         tags: cleanTags(frame.config?.tags),
         thumb,

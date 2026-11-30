@@ -212,7 +212,7 @@ function FrameRow({
           placeholder="Untitled frame"
         />
         <p className="frames-panel__meta">
-          {entry.width} × {entry.height} · {entry.count}{" "}
+          {entry.print ?? `${entry.width} × ${entry.height}`} · {entry.count}{" "}
           {entry.count === 1 ? "item" : "items"}
         </p>
         <div className="frames-panel__controls">
