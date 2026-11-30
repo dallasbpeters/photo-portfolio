@@ -165,7 +165,8 @@ export function FramesInventory() {
               <div className="admin-tile__caption stack stack--snug">
                 <p className="admin-tile__name">{frame.name}</p>
                 <p className="admin-tile__meta">
-                  {frame.boardTitle} · {frame.width} × {frame.height}
+                  {frame.boardTitle} ·{" "}
+                  {frame.print ?? `${frame.width} × ${frame.height}`}
                 </p>
                 <p className="frames-inventory__tags">
                   <span

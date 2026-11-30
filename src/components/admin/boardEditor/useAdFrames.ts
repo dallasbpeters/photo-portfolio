@@ -1,5 +1,10 @@
 import { toast } from "sonner";
-import { AD_SIZES } from "../../../../config/adLayout";
+import { AD_SIZES, type AdSize, sizeTitle } from "../../../../config/adLayout";
+import {
+  printAdSize,
+  printLabel,
+  printSpecOf,
+} from "../../../../config/printSize";
 import {
   copyFrameAtSizes,
   duplicateFrame as duplicated,
@@ -18,7 +23,10 @@ export const useAdFrames = (
   change: (next: BoardItem[]) => void
 ) => {
   const fitFrame = (frameId: string, sizeIds: string[], mode: FitMode) => {
-    const sizes = AD_SIZES.filter((size) => sizeIds.includes(size.id));
+    // Fixed ad sizes by id, and print sizes typed in inches (config/printSize.ts).
+    const sizes = sizeIds
+      .map((id) => AD_SIZES.find((size) => size.id === id) ?? printAdSize(id))
+      .filter((size): size is AdSize => size !== null);
     const [first] = sizes;
     if (!first) {
       return;
@@ -27,7 +35,12 @@ export const useAdFrames = (
       const next = resizeFrame(items, frameId, first);
       if (next) {
         change(next);
-        toast.success(`Resized to ${first.w}×${first.h}`);
+        const print = printSpecOf(sizeTitle(first));
+        toast.success(
+          first.group === "Print" && print
+            ? `Resized to ${printLabel(print)} (${first.w}×${first.h} px)`
+            : `Resized to ${first.w}×${first.h}`
+        );
       }
       return;
     }
