@@ -1,4 +1,4 @@
-/* Brand kit revision: 91074f7dbf2141f34dfa874dcbde72aee2902abdfcba0c30c757f603afc634f8 */
+/* Brand kit revision: 61f04ceccbdcc1a01986ab71359c252b2c6cfe7c929a9e7eb4193578ab215740 */
 /* Generated from the Pretex[t] brand kit. */
 @import url("https://fonts.googleapis.com/css?family=Geist:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 @import url("https://fonts.googleapis.com/css?family=Space+Mono:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
@@ -6,31 +6,31 @@
 :root {
   --font-f1dkruyp: "Geist", ui-sans-serif, system-ui, sans-serif;
   --color-primary: oklch(57.2043% 0.216324 265.49);
-  --color-background: oklch(97.9242% 0.01104 89.721);
+  --color-background: oklch(97.9553% 0.005714 84.566);
   --color-muted: oklch(10.0082% 0.01201 144.613);
   --color-ink: oklch(51.0686% 0.012472 136.601);
-  --color-field: oklch(98.0552% 0.009027 78.282);
+  --color-field: oklch(100% 0 0);
   --color-info: oklch(63.0873% 0.140618 244.907);
   --color-mint: oklch(66.1062% 0.126201 173.617);
   --color-error: oklch(46.096% 0.185013 19.602);
   --color-green: oklch(45.0184% 0.11727 152.453);
-  --color-surface: oklch(94.6221% 0.011133 89.724);
-  --color-border: oklch(90.9867% 0.01124 89.728);
+  --color-surface: oklch(94.5485% 0.006749 97.355);
+  --color-border: oklch(91.018% 0.005819 84.567);
   --color-success: oklch(63.1793% 0.140802 160.945);
   --color-muted-ink: oklch(30.6143% 0.012658 140.468);
   --color-warning: oklch(63.117% 0.141373 43.755);
   --font-f471fiq: "Literata", ui-sans-serif, system-ui, sans-serif;
   --kit-primary: oklch(57.2043% 0.216324 265.49);
-  --kit-background: oklch(97.9242% 0.01104 89.721);
+  --kit-background: oklch(97.9553% 0.005714 84.566);
   --kit-muted: oklch(10.0082% 0.01201 144.613);
   --kit-ink: oklch(51.0686% 0.012472 136.601);
-  --kit-field: oklch(98.0552% 0.009027 78.282);
+  --kit-field: oklch(100% 0 0);
   --kit-info: oklch(63.0873% 0.140618 244.907);
   --kit-mint: oklch(66.1062% 0.126201 173.617);
   --kit-error: oklch(46.096% 0.185013 19.602);
   --kit-green: oklch(45.0184% 0.11727 152.453);
-  --kit-surface: oklch(94.6221% 0.011133 89.724);
-  --kit-border: oklch(90.9867% 0.01124 89.728);
+  --kit-surface: oklch(94.5485% 0.006749 97.355);
+  --kit-border: oklch(91.018% 0.005819 84.567);
   --kit-success: oklch(63.1793% 0.140802 160.945);
   --kit-muted-ink: oklch(30.6143% 0.012658 140.468);
   --kit-warning: oklch(63.117% 0.141373 43.755);
