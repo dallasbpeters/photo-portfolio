@@ -91,6 +91,7 @@ export function BoardToolPanel({
         <Tooltip content="Add Note" side="right">
           <Button
             onClick={() => onAddWritable("note")}
+            size="icon"
             stacked
             type="button"
             variant="noborder"
@@ -101,6 +102,7 @@ export function BoardToolPanel({
         <Tooltip content="Add Text" side="right">
           <Button
             onClick={() => onAddWritable("text")}
+            size="icon"
             stacked
             type="button"
             variant="noborder"
@@ -111,6 +113,7 @@ export function BoardToolPanel({
         <Tooltip content="Add Image" side="right">
           <Button
             onClick={() => onTogglePicker()}
+            size="icon"
             stacked
             type="button"
             variant="noborder"
@@ -122,6 +125,7 @@ export function BoardToolPanel({
         <Tooltip content="Collections" side="right">
           <Button
             onClick={() => onTogglePicker("collections")}
+            size="icon"
             stacked
             title="Pictures saved in your collections"
             type="button"
@@ -134,6 +138,7 @@ export function BoardToolPanel({
           <Button
             aria-pressed={showBrand}
             onClick={() => setShowBrand((v) => !v)}
+            size="icon"
             stacked
             type="button"
             variant="noborder"
@@ -144,6 +149,7 @@ export function BoardToolPanel({
         <Tooltip content="Studio" side="right">
           <Button
             onClick={() => openStudio("gradient")}
+            size="icon"
             stacked
             title="Gradients, patterns, palettes, type scales and more"
             type="button"
@@ -155,6 +161,7 @@ export function BoardToolPanel({
         <Tooltip content="Generate" side="right">
           <Button
             onClick={() => onAddNode("generate")}
+            size="icon"
             stacked
             type="button"
             variant="noborder"
@@ -165,6 +172,7 @@ export function BoardToolPanel({
         <Tooltip content="Video" side="right">
           <Button
             onClick={() => onAddNode("video")}
+            size="icon"
             stacked
             type="button"
             variant="noborder"
@@ -177,6 +185,7 @@ export function BoardToolPanel({
           It arrives empty and takes its file on the node. */}
           <Button
             onClick={() => onAddNode("clip")}
+            size="icon"
             stacked
             type="button"
             variant="noborder"
@@ -189,6 +198,7 @@ export function BoardToolPanel({
         <Tooltip content="Browser" side="right">
           <Button
             onClick={() => onAddNode("browser")}
+            size="icon"
             stacked
             type="button"
             variant="noborder"
@@ -199,6 +209,7 @@ export function BoardToolPanel({
         <Tooltip content="Search" side="right">
           <Button
             onClick={() => onAddNode("describe")}
+            size="icon"
             stacked
             type="button"
             variant="noborder"
@@ -209,6 +220,7 @@ export function BoardToolPanel({
         <Tooltip content="Combine" side="right">
           <Button
             onClick={() => onAddNode("join")}
+            size="icon"
             stacked
             type="button"
             variant="noborder"
@@ -221,6 +233,7 @@ export function BoardToolPanel({
         <Tooltip content="Bundle" side="right">
           <Button
             onClick={() => onAddNode("bundle")}
+            size="icon"
             stacked
             type="button"
             variant="noborder"
@@ -231,6 +244,7 @@ export function BoardToolPanel({
         <Tooltip content="Iterate" side="right">
           <Button
             onClick={() => onAddNode("iterate")}
+            size="icon"
             stacked
             type="button"
             variant="noborder"
@@ -241,6 +255,7 @@ export function BoardToolPanel({
         <Tooltip content="Icon" side="right">
           <Button
             onClick={() => onAddNode("icon")}
+            size="icon"
             stacked
             type="button"
             variant="noborder"
@@ -251,6 +266,7 @@ export function BoardToolPanel({
         <Tooltip content="Palette" side="right">
           <Button
             onClick={() => onAddNode("palette")}
+            size="icon"
             stacked
             type="button"
             variant="noborder"
@@ -261,6 +277,7 @@ export function BoardToolPanel({
         <Tooltip content="Text" side="right">
           <Button
             onClick={() => onAddNode("prompt")}
+            size="icon"
             stacked
             type="button"
             variant="noborder"
@@ -274,6 +291,7 @@ export function BoardToolPanel({
         <Tooltip content="Brand" side="right">
           <Button
             onClick={() => onAddNode("brand")}
+            size="icon"
             stacked
             type="button"
             variant="noborder"
@@ -282,7 +300,13 @@ export function BoardToolPanel({
           </Button>
         </Tooltip>
         <Tooltip content="Frame" side="right">
-          <Button onClick={onAddFrame} stacked type="button" variant="noborder">
+          <Button
+            onClick={onAddFrame}
+            size="icon"
+            stacked
+            type="button"
+            variant="noborder"
+          >
             <HugeiconsIcon aria-hidden icon={FrameIcon} size={14} />
           </Button>
         </Tooltip>
