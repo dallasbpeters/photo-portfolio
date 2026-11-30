@@ -354,7 +354,8 @@ const cards: Builder = (parts, b) => {
 };
 
 /**
- * A letterhead drawn as the sheet: the mark at the head, a rule in the
+ * The letterhead's sheet. A page-shaped frame is printed whole; a wide one
+ * is taken as the mark and drawn as a letter: the mark at the head, a rule in the
  * Color under it, a letter's worth of grey lines, and the address foot.
  */
 const letterheadSheet = (b: MockupBuild): HTMLCanvasElement => {
@@ -371,6 +372,20 @@ const letterheadSheet = (b: MockupBuild): HTMLCanvasElement => {
   ctx.fillRect(0, 0, W, H);
   const m = 120;
   const image = b.picture.image as CanvasImageSource | undefined;
+  // A frame shaped like a page is the letterhead itself (A4 and US Letter
+  // both count): it is printed on the sheet whole, edge to edge.
+  if (image && Math.abs(Math.log(b.aspect / (W / H))) < 0.2) {
+    const k = Math.max(W / b.aspect, H);
+    ctx.drawImage(image, (W - k * b.aspect) / 2, (H - k) / 2, k * b.aspect, k);
+    return canvas;
+  }
+  // Any other upright frame is a page design too, set on the sheet whole.
+  if (image && b.aspect < 1.3) {
+    const k = Math.min((W - m) / b.aspect, H - m);
+    ctx.drawImage(image, (W - k * b.aspect) / 2, (H - k) / 2, k * b.aspect, k);
+    return canvas;
+  }
+  // A wide frame is a mark: it heads a letter drawn below it.
   if (image) {
     const boxW = 480;
     const boxH = 170;
