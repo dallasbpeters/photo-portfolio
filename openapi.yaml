@@ -1869,6 +1869,35 @@ paths:
       tags:
         - brand-kits
       x-undocumented: true
+    post:
+      description: Not yet described in schemas/routes.ts — path and method were read from the handler.
+      operationId: post_api_brand-kits__id_
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Success
+        4XX:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        5XX:
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security: []
+      summary: POST /api/brand-kits/{id}
+      tags:
+        - brand-kits
+      x-undocumented: true
   /api/brand-kits:
     get:
       description: Not yet described in schemas/routes.ts — path and method were read from the handler.

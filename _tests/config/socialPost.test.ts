@@ -1,132 +1,83 @@
 import { describe, expect, it } from "vitest";
+import { GUIDE_PLATFORMS } from "../../config/guideSocialPosts";
 import {
   cleanPostRequest,
+  networkForKind,
   SOCIAL_NETWORKS,
-  sizesForNetwork,
 } from "../../config/socialPost";
 
 const URL = "https://abc123.public.blob.vercel-storage.com/boards/packs/a.png";
 const NOW = Date.parse("2026-11-30T12:00:00Z");
+const POST = {
+  accountId: "acc1",
+  boardId: "board-1",
+  caption: " Spring prints ",
+  frameId: "frame-1",
+  imageUrl: URL,
+  kind: "instagram-post",
+};
 
-describe("posting to social accounts", () => {
-  it("gives every network a default size it really has", () => {
+describe("posting a kit's posts", () => {
+  it("gives every network a kind of post the Social posts page has", () => {
     for (const network of SOCIAL_NETWORKS) {
-      const ids = sizesForNetwork(network).map((s) => s.id);
-      expect(ids, network.id).toContain(network.defaultSize);
+      expect(Object.hasOwn(GUIDE_PLATFORMS, network.kind), network.id).toBe(
+        true
+      );
     }
+    expect(networkForKind("facebook-cover")).toBeUndefined();
   });
 
-  it("keeps pictures in the site's store at a size their network has", () => {
-    const out = cleanPostRequest(
-      {
-        caption: " Spring prints ",
-        items: [
-          {
-            accountId: "a1",
-            imageUrl: URL,
-            network: "instagram",
-            sizeId: "ig-portrait",
-          },
-          {
-            accountId: "a1",
-            imageUrl: URL,
-            network: "instagram",
-            sizeId: "ig-square",
-          },
-          { imageUrl: URL, network: "instagram", sizeId: "ig-square" },
-          {
-            accountId: "a2",
-            imageUrl: URL,
-            network: "twitter",
-            sizeId: "ig-portrait",
-          },
-          {
-            accountId: "a3",
-            imageUrl: "https://evil.example/a.png",
-            network: "linkedin",
-            sizeId: "li-post",
-          },
-          { accountId: "a4", imageUrl: URL, network: "myspace", sizeId: "pin" },
-        ],
-      },
-      NOW
-    );
-    expect(out).toEqual({
+  it("keeps a post to one account, on the network its kind goes out on", () => {
+    expect(cleanPostRequest(POST, NOW)).toEqual({
+      accountId: "acc1",
+      boardId: "board-1",
       caption: "Spring prints",
-      items: [
-        {
-          accountId: "a1",
-          imageUrl: URL,
-          network: "instagram",
-          sizeId: "ig-portrait",
-        },
-      ],
+      frameId: "frame-1",
+      imageUrl: URL,
+      kind: "instagram-post",
+      network: "instagram",
       scheduledFor: null,
     });
   });
 
-  it("refuses a caption longer than a picked network takes", () => {
-    const out = cleanPostRequest(
+  it("refuses what can't be posted", () => {
+    expect(cleanPostRequest({ ...POST, kind: "linkedin-banner" }, NOW)).toEqual(
       {
-        caption: "x".repeat(281),
-        items: [
-          {
-            accountId: "a2",
-            imageUrl: URL,
-            network: "twitter",
-            sizeId: "x-post",
-          },
-        ],
-      },
-      NOW
+        error: "This kind of post can't be posted from here.",
+      }
     );
-    expect(out).toEqual({
-      error: "The caption is longer than X allows (280).",
+    expect(cleanPostRequest({ ...POST, accountId: "../x" }, NOW)).toEqual({
+      error: "Pick an account to post to.",
+    });
+    expect(
+      cleanPostRequest({ ...POST, imageUrl: "https://evil.example/a.png" }, NOW)
+    ).toEqual({ error: "The picture isn't in the site's store." });
+    expect(
+      cleanPostRequest(
+        { ...POST, caption: "x".repeat(281), kind: "x-post" },
+        NOW
+      )
+    ).toEqual({ error: "The caption is longer than X allows (280)." });
+    expect(cleanPostRequest({ ...POST, kind: "pinterest-pin" }, NOW)).toEqual({
+      error: "Pick a Pinterest board for the pin.",
     });
   });
 
   it("schedules a future time, posts a past one now, refuses a bad one", () => {
-    const item = {
-      accountId: "p1",
-      boardId: "b1",
-      imageUrl: URL,
-      network: "pinterest",
-      sizeId: "pin",
-    };
     const later = cleanPostRequest(
-      { items: [item], scheduledFor: "2026-12-01T09:30:00Z" },
+      { ...POST, scheduledFor: "2026-12-01T09:30:00Z" },
       NOW
     );
     expect("scheduledFor" in later && later.scheduledFor).toBe(
       "2026-12-01T09:30:00.000Z"
     );
     const past = cleanPostRequest(
-      { items: [item], scheduledFor: "2026-11-01T09:30:00Z" },
+      { ...POST, scheduledFor: "2026-11-01T09:30:00Z" },
       NOW
     );
     expect("scheduledFor" in past && past.scheduledFor).toBeNull();
     expect(
-      cleanPostRequest({ items: [item], scheduledFor: "soon" }, NOW)
+      cleanPostRequest({ ...POST, scheduledFor: "soon" }, NOW)
     ).toHaveProperty("error");
-    expect(cleanPostRequest({ items: [] }, NOW)).toEqual({
-      error: "Pick at least one linked account.",
-    });
-  });
-
-  it("needs a board for a pin", () => {
-    const out = cleanPostRequest(
-      {
-        items: [
-          {
-            accountId: "p1",
-            imageUrl: URL,
-            network: "pinterest",
-            sizeId: "pin",
-          },
-        ],
-      },
-      NOW
-    );
-    expect(out).toEqual({ error: "Pick a Pinterest board for the pin." });
   });
 });

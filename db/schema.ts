@@ -1143,14 +1143,16 @@ export const socialPosts = pgTable(
     frameId: text("frame_id"),
     id: uuid().defaultRandom().primaryKey().notNull(),
     imageUrl: text("image_url").notNull(),
+    kitId: uuid("kit_id"),
     network: text().notNull(),
+    postKind: text("post_kind"),
     postUrl: text("post_url"),
     providerId: text("provider_id"),
     scheduledFor: timestamp("scheduled_for", {
       mode: "date",
       withTimezone: true,
     }),
-    sizeId: text("size_id").notNull(),
+    sizeId: text("size_id"),
     status: text().default("pending").notNull(),
     updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
       .defaultNow()
@@ -1162,10 +1164,40 @@ export const socialPosts = pgTable(
       table.boardId.asc().nullsLast().op("uuid_ops"),
       table.createdAt.desc().nullsFirst().op("timestamptz_ops")
     ),
+    index("social_posts_kit_idx").using(
+      "btree",
+      table.kitId.asc().nullsLast().op("uuid_ops"),
+      table.createdAt.desc().nullsFirst().op("timestamptz_ops")
+    ),
     foreignKey({
       columns: [table.boardId],
       foreignColumns: [boards.id],
       name: "social_posts_board_id_fkey",
     }).onDelete("set null"),
+    foreignKey({
+      columns: [table.kitId],
+      foreignColumns: [brandKits.id],
+      name: "social_posts_kit_id_fkey",
+    }).onDelete("cascade"),
+  ]
+);
+
+export const socialProfiles = pgTable(
+  "social_profiles",
+  {
+    connectToken: text("connect_token").notNull(),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    kitId: uuid("kit_id").primaryKey().notNull(),
+    profileId: text("profile_id").notNull(),
+  },
+  (table) => [
+    unique("social_profiles_connect_token_key").on(table.connectToken),
+    foreignKey({
+      columns: [table.kitId],
+      foreignColumns: [brandKits.id],
+      name: "social_profiles_kit_id_fkey",
+    }).onDelete("cascade"),
   ]
 );

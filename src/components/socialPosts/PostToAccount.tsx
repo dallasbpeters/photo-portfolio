@@ -1,0 +1,329 @@
+import { ExternalLink, Send } from "lucide-react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import useSWR from "swr";
+import type { GuidePost } from "../../../config/guideSocialPosts.js";
+import { networkForKind, type SocialPost } from "../../../config/socialPost";
+import { renderFrameAt } from "../../boards/io/frameRender";
+import { portfolioService } from "../../services/portfolioService";
+import { kitSocialApi } from "../../services/socialPostService";
+import type { BoardItem } from "../../types";
+import { Button } from "../ui/button";
+import { Checkbox } from "../ui/checkbox";
+import { useKitSocial } from "./SocialAccounts";
+
+/**
+ * A post's own posting, in its row on the Social posts page: the kit's
+ * account to send it to, now or at a time, and what became of each time it
+ * was sent. The picture is the frame as it is now, drawn at its own size;
+ * the caption is the row's saved caption.
+ */
+
+const STATUS_WORD: Record<SocialPost["status"], string> = {
+  cancelled: "Cancelled",
+  error: "Failed",
+  pending: "Sending",
+  posted: "Posted",
+  scheduled: "Scheduled",
+};
+
+const when = (iso: string) =>
+  new Date(iso).toLocaleString(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+
+/** The local time an hour from now, as a datetime-local field takes it. */
+const anHourOn = (): string => {
+  const at = new Date(Date.now() + 60 * 60 * 1000);
+  at.setSeconds(0, 0);
+  return new Date(at.getTime() - at.getTimezoneOffset() * 60_000)
+    .toISOString()
+    .slice(0, 16);
+};
+
+/** The kit's posts, shared by every row. */
+export const useKitPosts = (kitId: string) =>
+  useSWR(["kit-posts", kitId], () => kitSocialApi.posts(kitId));
+
+/** The boards a Pinterest account can pin to, once one is picked. */
+const usePinBoards = (kitId: string, accountId: string | null) =>
+  useSWR(accountId ? ["pin-boards", kitId, accountId] : null, () =>
+    kitSocialApi.boards(kitId, accountId as string)
+  );
+
+/**
+ * Draw the frame at its own size, put the picture in the public store
+ * (Zernio fetches it from there), then post or schedule it.
+ */
+const uploadAndPost = async ({
+  accountId,
+  at,
+  caption,
+  frame,
+  items,
+  kitId,
+  pinBoardId,
+  post,
+}: {
+  accountId: string;
+  /** A datetime-local value, or null to post now. */
+  at: string | null;
+  caption: string;
+  frame: BoardItem;
+  items: BoardItem[];
+  kitId: string;
+  pinBoardId: string | undefined;
+  post: GuidePost;
+}): Promise<SocialPost> => {
+  const png = await renderFrameAt(frame, items, 1);
+  const { url } = await portfolioService.uploadImageFile(
+    new File([png], `${post.platform}.png`, { type: "image/png" }),
+    undefined,
+    "boards/packs"
+  );
+  return kitSocialApi.post(kitId, {
+    accountId,
+    boardId: post.boardId,
+    caption,
+    frameId: post.frameId,
+    imageUrl: url,
+    kind: post.platform,
+    pinBoardId,
+    scheduledFor: at ? new Date(at).toISOString() : null,
+  });
+};
+
+/** The post button's word for where the post is. */
+const postButtonWord = (busy: boolean, later: boolean): string => {
+  if (busy) {
+    return "Posting…";
+  }
+  return later ? "Schedule" : "Post now";
+};
+
+/** Why the post can't be sent yet, or null when it can. */
+const blockedReason = (
+  unsaved: boolean,
+  tooLong: boolean,
+  label: string,
+  captionMax: number
+): string | null => {
+  if (unsaved) {
+    return "Save first: unsaved changes would not be posted.";
+  }
+  if (tooLong) {
+    return `The caption is longer than ${label} allows (${captionMax}).`;
+  }
+  return null;
+};
+
+function SentList({ kitId, sent }: { kitId: string; sent: SocialPost[] }) {
+  const { mutate } = useKitPosts(kitId);
+  const cancel = async (id: string) => {
+    try {
+      const done = await kitSocialApi.cancel(kitId, id);
+      await mutate((all) => all?.map((p) => (p.id === id ? done : p)), {
+        revalidate: false,
+      });
+      toast.success("Cancelled");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't cancel it");
+    }
+  };
+  return (
+    <ul className="social-post__sent">
+      {sent.map((p) => (
+        <li data-status={p.status} key={p.id}>
+          <span>
+            {STATUS_WORD[p.status]} · {when(p.scheduledFor ?? p.createdAt)}
+          </span>
+          {p.error ? (
+            <span className="social-post__error">{p.error}</span>
+          ) : null}
+          {p.postUrl ? (
+            <a href={p.postUrl} rel="noopener" target="_blank">
+              <ExternalLink aria-hidden size={12} /> Open
+            </a>
+          ) : null}
+          {p.status === "scheduled" ? (
+            <Button
+              onClick={() => void cancel(p.id)}
+              size="xs"
+              tone="danger"
+              variant="ghost"
+            >
+              Cancel
+            </Button>
+          ) : null}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function PostToAccount({
+  frame,
+  items,
+  kitId,
+  post,
+  unsaved,
+}: {
+  frame: BoardItem | undefined;
+  items: BoardItem[];
+  kitId: string;
+  post: GuidePost;
+  /** The row has changes not saved yet: they would not be posted. */
+  unsaved: boolean;
+}) {
+  const network = networkForKind(post.platform);
+  const { data: social } = useKitSocial(kitId);
+  const { data: posts, mutate } = useKitPosts(kitId);
+  const accounts = (social?.accounts ?? []).filter(
+    (a) => a.network === network?.id
+  );
+  const [accountId, setAccountId] = useState<string | null>(null);
+  const account = accounts.find((a) => a.id === accountId) ?? accounts[0];
+  const pins = network?.id === "pinterest";
+  const { data: boards } = usePinBoards(
+    kitId,
+    pins ? (account?.id ?? null) : null
+  );
+  const [pinBoard, setPinBoard] = useState("");
+  const [later, setLater] = useState(false);
+  const [at, setAt] = useState(anHourOn);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (boards?.[0] && !boards.some((b) => b.id === pinBoard)) {
+      setPinBoard(boards[0].id);
+    }
+  }, [boards, pinBoard]);
+
+  if (!network) {
+    return (
+      <p className="social-post__note">
+        This kind of post can't be posted from here. Download the PNG instead.
+      </p>
+    );
+  }
+  if (!social?.configured) {
+    return null;
+  }
+  const sent = (posts ?? []).filter(
+    (p) => p.frameId === post.frameId && p.kind === post.platform
+  );
+  const caption = post.caption ?? "";
+  const tooLong = caption.length > network.captionMax;
+
+  const send = async () => {
+    if (!(frame && account)) {
+      return;
+    }
+    setBusy(true);
+    try {
+      const made = await uploadAndPost({
+        accountId: account.id,
+        at: later ? at : null,
+        caption,
+        frame,
+        items,
+        kitId,
+        pinBoardId: pins ? pinBoard : undefined,
+        post,
+      });
+      await mutate((all) => [made, ...(all ?? [])], { revalidate: false });
+      if (made.status === "error") {
+        toast.error(made.error ?? "It didn't post");
+      } else {
+        toast.success(later ? "Scheduled" : `Posted to ${network.label}`);
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't post");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (accounts.length === 0) {
+    return (
+      <div className="social-post">
+        <p className="social-post__note">
+          No {network.label} account is connected. Connect one under Accounts at
+          the top, or send the client the link there.
+        </p>
+        {sent.length > 0 ? <SentList kitId={kitId} sent={sent} /> : null}
+      </div>
+    );
+  }
+
+  const laterId = `post-later-${post.frameId}-${post.platform}`;
+  const reason = blockedReason(
+    unsaved,
+    tooLong,
+    network.label,
+    network.captionMax
+  );
+  return (
+    <div className="social-post">
+      <span className="social-row__label">Post to {network.label}</span>
+      <div className="social-post__controls">
+        <select
+          aria-label={`${network.label} account`}
+          className="social-row__text social-post__select"
+          onChange={(e) => setAccountId(e.target.value)}
+          value={account?.id}
+        >
+          {accounts.map((a) => (
+            <option key={a.id} value={a.id}>
+              {a.name}
+            </option>
+          ))}
+        </select>
+        {pins ? (
+          <select
+            aria-label="Pinterest board"
+            className="social-row__text social-post__select"
+            disabled={!boards?.length}
+            onChange={(e) => setPinBoard(e.target.value)}
+            value={pinBoard}
+          >
+            {boards?.length ? null : <option value="">No boards yet</option>}
+            {boards?.map((b) => (
+              <option key={b.id} value={b.id}>
+                Board: {b.name}
+              </option>
+            ))}
+          </select>
+        ) : null}
+        <span className="social-post__later">
+          <Checkbox
+            checked={later}
+            id={laterId}
+            onChange={() => setLater((v) => !v)}
+          />
+          <label htmlFor={laterId}>Later</label>
+        </span>
+        {later ? (
+          <input
+            aria-label="Time to post"
+            className="social-row__text social-post__time"
+            onChange={(e) => setAt(e.target.value)}
+            type="datetime-local"
+            value={at}
+          />
+        ) : null}
+        <Button
+          disabled={busy || !frame || Boolean(reason) || (pins && !pinBoard)}
+          onClick={() => void send()}
+          size="sm"
+          variant="default"
+        >
+          <Send aria-hidden size={14} />
+          {postButtonWord(busy, later)}
+        </Button>
+      </div>
+      {reason ? <p className="social-post__note">{reason}</p> : null}
+      {sent.length > 0 ? <SentList kitId={kitId} sent={sent} /> : null}
+    </div>
+  );
+}

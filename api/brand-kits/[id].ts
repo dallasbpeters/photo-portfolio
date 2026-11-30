@@ -16,7 +16,9 @@ import { getSql } from "../_lib/db.js";
 import { sanitizeText } from "../_lib/httpUrl.js";
 import { getDb, schema } from "../_lib/orm.js";
 import { parseJsonBody } from "../_lib/parseBody.js";
+import { originOf } from "../_lib/requestOrigin.js";
 import { saveKitComponentStyle } from "../_lib/saveKitComponentStyle.js";
+import { socialAction } from "../_lib/socialActions.js";
 
 /**
  * One brand kit: reading it, editing it, deleting it.
@@ -195,7 +197,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (req.method === "DELETE") {
       return await handleDelete(user, id, res);
     }
-    res.setHeader("Allow", "GET, PATCH, DELETE");
+    if (req.method === "POST") {
+      if (!user) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+      const out = await socialAction(
+        id,
+        parseJsonBody(req.body),
+        `${originOf(req)}/admin/brand-kits/${id}/social`
+      );
+      return res.status(out.status).json(out.body);
+    }
+    res.setHeader("Allow", "GET, PATCH, DELETE, POST");
     return res.status(405).json({ error: "Method not allowed" });
   } catch (e) {
     console.error(e);
