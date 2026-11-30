@@ -11,6 +11,7 @@ import "../../../../src/boards/panels/CanvasMenu.css";
 const RESIZE = /Resize/;
 const SWAP = /Swap/;
 const COPY = /Make a copy/;
+const SIXTEEN_BY_TWENTY = /^16×20$/;
 
 let root: Root | null = null;
 let host: HTMLDivElement | null = null;
@@ -53,7 +54,7 @@ describe("PrintSizePanel", () => {
 
   it("picks a preset, swaps to landscape, and copies", () => {
     const onFit = render("Print · 8×10 in · 2400×3000");
-    act(() => button(/^16×20$/).click());
+    act(() => button(SIXTEEN_BY_TWENTY).click());
     act(() => button(SWAP).click());
     act(() => button(COPY).click());
     expect(onFit).toHaveBeenCalledWith("print-in:20x16@300", "copy");
