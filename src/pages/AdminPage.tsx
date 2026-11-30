@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, Route, Routes } from "react-router-dom";
 import { Toaster, toast } from "sonner";
 import { Admin, AdminGate } from "../components/Admin";
+import { AssetLibrary } from "../components/admin/AssetLibrary";
 import { BoardsPanel } from "../components/admin/BoardsPanel";
 import { BrandKitsPanel } from "../components/admin/BrandKitsPanel";
 import { ChangePasswordForm } from "../components/admin/ChangePasswordForm";
@@ -67,6 +68,7 @@ const measureBar = (bar: HTMLElement | null) => {
  */
 const SECTIONS = [
   { end: true, label: "Photos", to: "/admin" },
+  { end: false, label: "Library", to: "/admin/library" },
   { end: false, label: "Moodboards", to: "/admin/boards" },
   { end: false, label: "Frames", to: "/admin/frames" },
   { end: false, label: "Collections", to: "/admin/collections" },
@@ -203,6 +205,7 @@ export function AdminPage() {
               <Routes>
                 <Route element={<Admin />} index />
                 <Route element={<BoardsPanel />} path="boards" />
+                <Route element={<AssetLibrary />} path="library" />
                 <Route element={<FramesInventory />} path="frames" />
                 <Route element={<CollectionsPanel />} path="collections" />
                 <Route element={<BrandKitsPanel />} path="brand-kits" />
