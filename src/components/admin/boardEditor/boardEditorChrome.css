@@ -92,15 +92,15 @@
  * differently-sized buttons reads as a list of unrelated things.
  */
 .board-tool-rail {
-  top: 0;
-  bottom: 0;
+  top: 30px;
+  bottom: 30px;
   left: 0;
   z-index: var(--z-canvas-chrome);
   display: grid;
   /* Rows sized to the buttons and packed from the top, so a tall screen shows
      them all at their natural size rather than stretched apart. */
   grid-auto-rows: max-content;
-  gap: calc(var(--spacing) * 2);
+  gap: 0;
   place-items: stretch;
   align-content: center;
   justify-content: center;
