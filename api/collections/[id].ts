@@ -16,6 +16,8 @@ import {
   rowToItemDto,
 } from "../_lib/collections.js";
 import { handleCors } from "../_lib/cors.js";
+import { getSql } from "../_lib/db.js";
+import { GALLERY_ACTIONS, galleryOwnerAction } from "../_lib/galleries.js";
 import { parsePublicHttpUrl, sanitizeText } from "../_lib/httpUrl.js";
 import { getDb, schema } from "../_lib/orm.js";
 import { parseJsonBody } from "../_lib/parseBody.js";
@@ -29,6 +31,9 @@ import { resolvePublicUrl } from "../_lib/publicHost.js";
  * matters — a board saves one asset at a time — and a nested endpoint for a
  * single insert would be a second file to keep in step with this one's auth,
  * validation and bounds.
+ *
+ * POST { action: "share" | "shares" | "updateShare" | "revokeShare" } manages
+ * the collection's client gallery links (_lib/galleries.ts).
  */
 
 const idOf = (req: VercelRequest): string => {
@@ -279,7 +284,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (handleCors(req, res)) {
     return;
   }
-  if (!getBearerUser(req.headers.authorization)) {
+  const user = getBearerUser(req.headers.authorization);
+  if (!user) {
     return res.status(401).json({ error: "Unauthorized" });
   }
   const id = idOf(req);
@@ -294,6 +300,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     if (req.method === "PATCH") {
       return await handlePatch(id, body, res);
+    }
+    if (req.method === "POST" && GALLERY_ACTIONS.has(String(body.action))) {
+      const answer = await galleryOwnerAction(getSql(), id, user.userId, body);
+      return res.status(answer.status).json(answer.body);
     }
     if (req.method === "POST") {
       return await handlePost(id, body, res);

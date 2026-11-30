@@ -35,7 +35,9 @@ export type ActivityKind =
   | "invoice.voided"
   | "contract.sent"
   | "contract.signed"
-  | "contract.countersigned";
+  | "contract.countersigned"
+  | "gallery.viewed"
+  | "gallery.submitted";
 
 export interface Notice {
   body?: string;
@@ -48,7 +50,7 @@ export interface Notice {
   kind: ActivityKind;
   meta?: Record<string, unknown>;
   subjectId?: string | null;
-  subjectType: "proposal" | "invoice" | "contract";
+  subjectType: "proposal" | "invoice" | "contract" | "gallery";
   title: string;
   /** An admin path, e.g. /admin/proposals/some-slug. */
   url?: string;
@@ -66,6 +68,7 @@ export const EMAILED: ReadonlySet<ActivityKind> = new Set([
 /** The subject line and kicker for each kind's email. */
 const KICKERS: Partial<Record<ActivityKind, string>> = {
   "contract.signed": "Signed",
+  "gallery.submitted": "Favorites chosen",
   "invoice.failed": "Payment failed",
   "invoice.paid": "Paid",
   "proposal.bounced": "Email bounced",

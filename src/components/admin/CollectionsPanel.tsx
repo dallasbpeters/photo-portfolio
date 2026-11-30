@@ -22,6 +22,7 @@ import {
 } from "./AdminList";
 import { CollectionSortSelect } from "./CollectionSortSelect";
 import { useConfirm } from "./ConfirmProvider";
+import { GalleryLinks } from "./GalleryLinks";
 
 const labelClass = "text-sm uppercase tracking-widest text-white/90";
 
@@ -41,13 +42,18 @@ const labelClass = "text-sm uppercase tracking-widest text-white/90";
 /** A thumbnail that knows a clip from a picture. */
 function AssetTile({
   item,
+  marked,
   onRemove,
 }: {
   item: CollectionItem;
+  /** One of a client's favorites, while their link's favorites are shown. */
+  marked: boolean;
   onRemove: () => void;
 }) {
   return (
-    <div className="group relative overflow-hidden rounded-control border border-white/10">
+    <div
+      className={`group relative overflow-hidden rounded-control border ${marked ? "border-white ring-2 ring-white" : "border-white/10"}`}
+    >
       {isVideoUrl(item.url) || item.kind === "video" ? (
         // Muted, and no autoplay: a grid of a dozen clips all playing at once
         // is unreadable, and the poster frame is enough to recognise one by.
@@ -107,6 +113,7 @@ function CollectionRow({
   const [items, setItems] = useState<CollectionItem[] | null>(null);
   const [name, setName] = useState(collection.name);
   const [renaming, setRenaming] = useState(false);
+  const [marked, setMarked] = useState<string[] | null>(null);
 
   /**
    * Loaded when opened, not with the list.
@@ -238,6 +245,14 @@ function CollectionRow({
               Empty. Save something into it from a board.
             </AdminListNote>
           ) : null}
+          {items && items.length > 0 ? (
+            <GalleryLinks
+              collectionId={collection.id}
+              collectionName={collection.name}
+              items={items}
+              onShowPicks={setMarked}
+            />
+          ) : null}
           {items && items.length > 1 ? (
             <div className="mb-3 flex justify-end">
               <CollectionSortSelect
@@ -252,6 +267,7 @@ function CollectionRow({
                 <AssetTile
                   item={item}
                   key={item.id}
+                  marked={marked?.includes(item.id) ?? false}
                   onRemove={() => void removeItem(item)}
                 />
               ))}

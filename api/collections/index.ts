@@ -20,12 +20,14 @@ import {
 } from "../_lib/collections.js";
 import { handleCors } from "../_lib/cors.js";
 import { getSql } from "../_lib/db.js";
+import { galleryRequest } from "../_lib/galleries.js";
 import { sanitizeText } from "../_lib/httpUrl.js";
 import { describePending, pendingCount } from "../_lib/imageDescribe.js";
 import { searchImages } from "../_lib/imageSearch.js";
 import { getDb, schema } from "../_lib/orm.js";
 import { parseJsonBody } from "../_lib/parseBody.js";
 import { withRequestIdentity } from "../_lib/requestIdentity.js";
+import { passOf } from "../_lib/reviewAccess.js";
 
 /**
  * The collections, and making one.
@@ -39,9 +41,30 @@ import { withRequestIdentity } from "../_lib/requestIdentity.js";
  *        collection, by color and mood (_lib/imageSearch.ts)
  *   POST { action: "describe" }    → the next few undescribed images
  *        described; { described, left } (_lib/imageDescribe.ts)
+ *   GET/POST ?gallery=<token>      → a client gallery, public: no sign-in,
+ *        the token is the key (_lib/galleries.ts)
  *   GET  ?assets=1 | versions&url= | views, and POST { action: "assets.*" }
  *        → the asset library (_lib/assetLibrary.ts)
  */
+
+/** A client's gallery link: answered before the sign-in check. */
+async function serveGallery(req: VercelRequest, res: VercelResponse) {
+  res.setHeader("X-Robots-Tag", "noindex, nofollow");
+  res.setHeader("Cache-Control", "no-store");
+  try {
+    const answer = await galleryRequest(getSql(), {
+      body: parseJsonBody(req.body) as Record<string, unknown>,
+      method: req.method,
+      owner: Boolean(getBearerUser(req.headers.authorization)),
+      pass: passOf(req),
+      token: req.query.gallery,
+    });
+    return res.status(answer.status).json(answer.body);
+  } catch (e) {
+    console.error(e);
+    return res.status(500).json({ error: "Could not open the gallery" });
+  }
+}
 
 async function handleAssets(
   req: VercelRequest,
@@ -153,6 +176,9 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
 async function serve(req: VercelRequest, res: VercelResponse) {
   if (handleCors(req, res)) {
     return;
+  }
+  if (req.query.gallery !== undefined) {
+    return await serveGallery(req, res);
   }
   const user = getBearerUser(req.headers.authorization);
   if (!user) {

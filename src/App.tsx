@@ -41,6 +41,9 @@ const BoardViewPage = lazy(() =>
   import("./pages/BoardViewPage").then((m) => ({ default: m.BoardViewPage }))
 );
 const SocialPackPage = lazy(() => import("./pages/SocialPackPage"));
+const GalleryPage = lazy(() =>
+  import("./pages/GalleryPage").then((m) => ({ default: m.GalleryPage }))
+);
 const ConnectAccountsPage = lazy(() => import("./pages/ConnectAccountsPage"));
 const BoardPresentPage = lazy(() =>
   import("./pages/BoardPresentPage").then((m) => ({
@@ -124,6 +127,7 @@ export default function App() {
             <Route element={<ProposalPage />} path="/proposal/:slug" />
             <Route element={<ReviewPage />} path="/review/:slug" />
             <Route element={<SocialPackPage />} path="/pack/:token" />
+            <Route element={<GalleryPage />} path="/gallery/:token" />
             <Route element={<ConnectAccountsPage />} path="/connect/:token" />
             <Route element={<ReviewMergePage />} path="/review/:slug/merge" />
             <Route element={<ContractPage />} path="/contract/:id" />
