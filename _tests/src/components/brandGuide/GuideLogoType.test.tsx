@@ -2,20 +2,24 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
 import { expect, it } from "vitest";
+import { sanitizeGuidelines } from "../../../../config/brandGuidelines.js";
 import { type BrandKitDoc, EMPTY_KIT } from "../../../../config/brandKit.js";
-import { LogoHub } from "../../../../src/components/brandGuide/GuideLogoType";
+import {
+  LogoHub,
+  TypeHub,
+} from "../../../../src/components/brandGuide/GuideLogoType";
 
 const LOGO =
   "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='80'/>";
 
-const render = async (doc: BrandKitDoc) => {
+const render = async (doc: BrandKitDoc, Hub = LogoHub) => {
   const host = document.createElement("div");
   document.body.append(host);
   const root = createRoot(host);
   await act(async () => {
     root.render(
       <MemoryRouter>
-        <LogoHub doc={doc} />
+        <Hub doc={doc} />
       </MemoryRouter>
     );
     await Promise.resolve();
@@ -51,4 +55,67 @@ it("shows a full logo no smaller than 96px when the kit sets no real width", asy
 
 it("keeps a width the kit chose", async () => {
   expect(sizes(await render(kit(140)))[0]).toBe("140px · smallest");
+});
+
+const face = (name: string, role: string) => ({
+  name,
+  ref: `g:${name}`,
+  role,
+  weights: [400, 700],
+});
+
+const typeKit = (
+  names: string[],
+  typography: Record<string, unknown> = {}
+): BrandKitDoc => ({
+  ...EMPTY_KIT,
+  guidelines: sanitizeGuidelines({ story: "A story.", typography }),
+  typefaces: names.map((n, i) => face(n, i === 0 ? "Headlines" : "Body")),
+});
+
+const REASONS = {
+  approach: "Editorial confidence over neutral clarity.",
+  faces: [
+    { name: "Fraunces", use: "Headlines only.", why: "Soft, warm serifs." },
+    {
+      name: "Inter",
+      use: "Body and UI.",
+      why: "Open and even at small sizes.",
+    },
+  ],
+  pairing: "An expressive serif over a quiet sans.",
+};
+
+const labels = (host: HTMLElement) =>
+  [...host.querySelectorAll(".hub-block__label")].map((l) => l.textContent);
+
+it("sets each face's reason beside it, with the stance and the pairing", async () => {
+  const host = await render(typeKit(["Fraunces", "Inter"], REASONS), TypeHub);
+  expect(
+    [...host.querySelectorAll(".hub-face__why")].map((n) => n.textContent)
+  ).toEqual(["Soft, warm serifs.", "Open and even at small sizes."]);
+  expect(host.textContent).toContain(REASONS.approach);
+  expect(labels(host)).toContain("Pairing");
+  expect(host.querySelector(".guide-empty")).toBeNull();
+});
+
+it("leaves out the stance and pairing once the faces have changed", async () => {
+  const host = await render(
+    typeKit(["Fraunces", "Inter", "Space Mono"], REASONS),
+    TypeHub
+  );
+  expect(host.querySelectorAll(".hub-face__why")).toHaveLength(2);
+  expect(host.textContent).not.toContain(REASONS.approach);
+  expect(labels(host)).not.toContain("Pairing");
+  expect(host.querySelector(".guide-empty")?.textContent).toContain(
+    "faces changed"
+  );
+});
+
+it("asks for the reasons when none were written", async () => {
+  const host = await render(typeKit(["Inter"]), TypeHub);
+  expect(host.querySelector(".hub-face__reason")).toBeNull();
+  expect(host.querySelector(".guide-empty")?.textContent).toContain(
+    "No reasons for these faces yet"
+  );
 });

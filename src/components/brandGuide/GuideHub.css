@@ -423,6 +423,38 @@
   color: var(--guide-muted);
 }
 
+.hub-face__reason {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 0.5rem;
+  max-width: 40rem;
+}
+
+@media (max-width: 40rem) {
+  .hub-face__meta {
+    grid-column: 2 / -1;
+  }
+}
+
+@media (min-width: 40rem) {
+  .hub-face__reason {
+    grid-column: 2 / -1;
+  }
+}
+
+.hub-face__why {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+.hub-face__use {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--guide-muted);
+}
+
 .hub-roles {
   width: 100%;
   border-collapse: collapse;
