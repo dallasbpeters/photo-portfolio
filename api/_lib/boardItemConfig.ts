@@ -6,6 +6,7 @@ import {
 import { nodeTypeFor, type SettingDef } from "../../config/nodeTypes.js";
 import { cleanSocialBrand } from "../../config/socialPreview.js";
 import { parseStack } from "../../config/stackLayout.js";
+import { cleanSteer } from "../../config/steer.js";
 import { UUID_RE } from "./boardItemParse.js";
 import { componentOf, layerPaint, parseStudioRecipe } from "./layerConfig.js";
 import { clamp, num, text } from "./values.js";
@@ -232,6 +233,12 @@ export const parseNodeConfig = (
   }
   // A Bundle's dropped pictures and clips; a Social Preview's brand.
   Object.assign(config, ownedByType(nodeType, source));
+  // The pictures marked "not this" and "more like this" (config/steer.ts):
+  // read by the run, which has Claude rewrite the prompt away from them.
+  const steer = cleanSteer(source.steer);
+  if (steer) {
+    config.steer = steer;
+  }
   const excluded = ownedList(source.excluded);
   if (excluded) {
     config.excluded = excluded;

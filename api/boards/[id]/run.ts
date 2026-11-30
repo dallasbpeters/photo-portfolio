@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { steerOf } from "../../../config/steer.js";
 import { getBearerUser } from "../../_lib/auth.js";
 import { updateBoardResult } from "../../_lib/boardResult.js";
 import type { BoardItemRow, BoardWireRow } from "../../_lib/boards.js";
@@ -10,6 +11,7 @@ import { withElements } from "../../_lib/elementBrief.js";
 import { loadModelDefs } from "../../_lib/modelStore.js";
 import { parseJsonBody } from "../../_lib/parseBody.js";
 import { withRequestIdentity } from "../../_lib/requestIdentity.js";
+import { steerPrompt } from "../../_lib/steerPrompt.js";
 import { produce } from "./run/capabilities.js";
 import { paletteHexesOf } from "./run/outputs.js";
 import { prepare } from "./run/prepare.js";
@@ -104,6 +106,9 @@ const readRequest = (
   return { boardId, force: body.force === true, itemId, variation };
 };
 
+const errorMessage = (e: unknown): string =>
+  e instanceof Error ? e.message : "Could not run this node";
+
 const serve = async (req: VercelRequest, res: VercelResponse) => {
   if (handleCors(req, res)) {
     return;
@@ -167,6 +172,16 @@ const serve = async (req: VercelRequest, res: VercelResponse) => {
     await setRunning(sql, itemId);
 
     try {
+      // Per variation, because an Iterate node upstream gives each run its
+      // own prompt — the node's own text is only the fallback.
+      const typed = jobs[variation]?.prompt ?? prompt;
+      // Moved away from the pictures marked "not this" (config/steer.ts),
+      // for an image node with any. The rewrite is what is sent and stamped.
+      const steered =
+        capability === "fal.image"
+          ? await steerPrompt(typed ?? "", steerOf(item.config))
+          : null;
+      const sent = steered?.prompt ?? typed;
       const produced = await produce(capability, models, {
         // The other pictures of a blend, empty for every single-picture run.
         // See jobsFor: only an endpoint that takes a list is ever given one.
@@ -180,9 +195,7 @@ const serve = async (req: VercelRequest, res: VercelResponse) => {
         /* The exact colors, for the endpoints that take a real palette. The
            words for every other model are already in the prompt. */
         palette: paletteHexesOf(itemId, rows, toGraphWires(wireRows)),
-        // Per variation, because an Iterate node upstream gives each run its
-        // own prompt — the node's own text is only the fallback.
-        prompt: jobs[variation]?.prompt ?? prompt,
+        prompt: sent,
         sourceImageUrl: jobs[variation]?.image ?? null,
         sourceImageUrls,
         sourceMaskUrl: jobs[variation]?.mask ?? null,
@@ -214,8 +227,9 @@ const serve = async (req: VercelRequest, res: VercelResponse) => {
                 ...sourceImageUrls,
               ].filter((url): url is string => typeof url === "string"),
               model,
-              prompt: jobs[variation]?.prompt ?? prompt ?? null,
+              prompt: sent ?? null,
               settings: item.config,
+              steered: steered?.change ?? null,
             })
           ),
         true
@@ -232,8 +246,7 @@ const serve = async (req: VercelRequest, res: VercelResponse) => {
       });
     } catch (e) {
       console.error(e);
-      const message =
-        e instanceof Error ? e.message : "Could not run this node";
+      const message = errorMessage(e);
       // Recorded, so the failure survives a reload and the node explains itself
       // rather than merely looking un-run.
       await saveFailure(sql, itemId, message);
@@ -252,7 +265,7 @@ const serve = async (req: VercelRequest, res: VercelResponse) => {
     // or an unorderable graph sends whoever is looking at the node to read the
     // server log, which on a deployed build they cannot do.
     return res.status(500).json({
-      error: e instanceof Error ? e.message : "Could not run this node",
+      error: errorMessage(e),
     });
   }
 };

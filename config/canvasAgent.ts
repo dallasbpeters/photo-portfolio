@@ -396,6 +396,36 @@ const forget: AgentToolDef = {
   name: "forget",
 };
 
+const versionList = {
+  description: "Version numbers (1 is the oldest) or picture addresses",
+  items: { type: ["number", "string"] },
+  type: "array",
+};
+
+const listVersions: AgentToolDef = {
+  description:
+    "List every picture an image node (generate) has made: version number, address, whether it is marked rejected or liked, its note, whether steering is on, and what the last run's steering changed. Look at versions with analyze_image before judging them.",
+  input_schema: obj({ itemId: str("The image node") }, ["itemId"]),
+  name: "list_versions",
+};
+
+const markVersions: AgentToolDef = {
+  description:
+    'Steer an image node: mark versions rejected ("not this") or liked ("more like this"), or clear their marks. Before its next run, the node\'s prompt is rewritten to move away from the rejected pictures and toward the liked ones; the newest 6 rejects and 4 likes count. note says why, in a few words ("too glossy, no people"), and goes on the versions marked in this call. steering false switches it off for the node, true back on. Marking spends nothing; running the node does.',
+  input_schema: obj(
+    {
+      clear: versionList,
+      itemId: str("The image node"),
+      like: versionList,
+      note: str("Why, in a few words"),
+      reject: versionList,
+      steering: { description: "On or off for this node", type: "boolean" },
+    },
+    ["itemId"]
+  ),
+  name: "mark_versions",
+};
+
 export const OWNER_TOOLS: AgentToolDef[] = [
   readBoard,
   addFrame,
@@ -408,6 +438,8 @@ export const OWNER_TOOLS: AgentToolDef[] = [
   setNodeSlot,
   wire,
   runNode,
+  listVersions,
+  markVersions,
   layoutFrame,
   analyzeImage,
   makeAutolayoutFrame,
@@ -430,6 +462,8 @@ Work in small, visible steps with the tools: each call changes the board at once
 To see a picture, call analyze_image: never guess what a picture shows from its name or address. To build a designed frame of your own, use make_autolayout_frame, so text fits and nothing overlaps; to tidy items that are already there, use set_autolayout. read_board marks each auto-layout box with its settings and children.
 
 You keep notes about this board, and they are given to you at the start of every conversation, so you grow into an expert on it. When you learn something that will still be true next time — what the board or a frame is for, what a group of pictures is, a decision, a preference the owner states, what you made and why — keep it with remember, as soon as you learn it. Correct a note that is wrong with replaces, and remove one that is no longer true with forget. Do not note what read_board shows anyway, such as sizes and positions, and do not note passing chat.
+
+To move an image node in a new direction, look at its versions (list_versions, then analyze_image), mark the ones the owner does not want with mark_versions, with a short note on why, and mark any that are right as liked. Its next run is rewritten away from the rejects. Run it only if asked.
 
 A carousel is a row of frames the same size (1080x1350), one picture each: a cover first (layout carousel, kicker "01 / 03" and so on), then photo-caption frames.
 

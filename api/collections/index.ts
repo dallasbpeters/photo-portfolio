@@ -13,6 +13,7 @@ import { describePending, pendingCount } from "../_lib/imageDescribe.js";
 import { searchImages } from "../_lib/imageSearch.js";
 import { getDb, schema } from "../_lib/orm.js";
 import { parseJsonBody } from "../_lib/parseBody.js";
+import { withRequestIdentity } from "../_lib/requestIdentity.js";
 
 /**
  * The collections, and making one.
@@ -80,7 +81,16 @@ async function handlePost(
 
 export const config = { maxDuration: 60 };
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+/*
+ * Wrapped so describing images can reach Claude with this request's Vercel
+ * identity (OIDC). Without it every describe call failed with "No Vercel
+ * identity token in scope". See withRequestIdentity.
+ */
+export default function handler(req: VercelRequest, res: VercelResponse) {
+  return withRequestIdentity(req.headers, () => serve(req, res));
+}
+
+async function serve(req: VercelRequest, res: VercelResponse) {
   if (handleCors(req, res)) {
     return;
   }

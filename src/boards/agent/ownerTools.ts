@@ -27,6 +27,7 @@ import { boardSummary, emptySpot } from "./boardSummary";
 import { DESIGN_TOOLS, type DesignToolContext } from "./designTools";
 import { KIT_NODE_TOOLS, type KitNodeContext } from "./kitNodeTools";
 import { MEMORY_TOOLS, type MemoryToolContext } from "./memoryTools";
+import { STEER_TOOLS } from "./steerTools";
 
 /**
  * The owner's tools (config/canvasAgent.ts), run in the board.
@@ -408,6 +409,7 @@ const TOOLS: Record<
   ...KIT_NODE_TOOLS,
   ...DESIGN_TOOLS,
   ...MEMORY_TOOLS,
+  ...STEER_TOOLS,
 };
 
 /** Runs one owner tool call; the result goes back to Claude as JSON. */

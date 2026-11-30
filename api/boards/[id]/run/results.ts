@@ -114,6 +114,8 @@ export interface Provenance {
   prompt: string | null;
   recipeVersionId: string | null;
   settings: Record<string, unknown>;
+  /** What steering moved, when the prompt was rewritten (config/steer.ts). */
+  steered?: string | null;
 }
 
 export interface ProvenanceInput {
@@ -123,6 +125,7 @@ export interface ProvenanceInput {
   prompt: string | null;
   recipeVersionId?: string | null;
   settings: Record<string, unknown>;
+  steered?: string | null;
 }
 
 export const stampProvenance = (input: ProvenanceInput): Provenance => ({
@@ -133,6 +136,7 @@ export const stampProvenance = (input: ProvenanceInput): Provenance => ({
   prompt: input.prompt,
   recipeVersionId: input.recipeVersionId ?? null,
   settings: input.settings,
+  ...(input.steered ? { steered: input.steered } : {}),
 });
 
 /**
