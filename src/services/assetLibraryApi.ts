@@ -4,6 +4,7 @@ import {
   type AssetVersion,
   cleanFilters,
   type LibraryAsset,
+  MAX_BULK,
   type SavedView,
 } from "../../config/assetLibrary";
 import { apiBase, jsonHeaders, readPageError } from "./portfolioService";
@@ -71,12 +72,22 @@ export const assetLibraryApi = {
     return (await res.json()) as { url: string };
   },
 
+  /** Sent in batches the server accepts, so any size of selection saves. */
   update: async (urls: string[], change: AssetChange): Promise<number> => {
-    const res = await post(
-      { action: "assets.update", change, urls },
-      "Could not save the change"
+    const batches: string[][] = [];
+    for (let i = 0; i < urls.length; i += MAX_BULK) {
+      batches.push(urls.slice(i, i + MAX_BULK));
+    }
+    const counts = await Promise.all(
+      batches.map(async (batch) => {
+        const res = await post(
+          { action: "assets.update", change, urls: batch },
+          "Could not save the change"
+        );
+        return ((await res.json()) as { updated: number }).updated;
+      })
     );
-    return ((await res.json()) as { updated: number }).updated;
+    return counts.reduce((sum, n) => sum + n, 0);
   },
 
   versions: async (url: string): Promise<AssetVersion[]> => {

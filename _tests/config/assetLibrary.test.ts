@@ -200,3 +200,13 @@ describe("changes", () => {
     expect(next.status).toBe("final");
   });
 });
+
+describe("untitled files", () => {
+  it("keeps a name with a stray percent sign instead of failing", () => {
+    const [only] = mergeAssets(
+      [row({ url: "https://x.public.blob.vercel-storage.com/100%25-%zz.jpg" })],
+      []
+    );
+    expect(only?.title).toBe("100%25-%zz.jpg");
+  });
+});

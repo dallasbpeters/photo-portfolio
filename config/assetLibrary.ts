@@ -366,8 +366,16 @@ export interface MetaRow {
 
 const toIso = (value: Date | string): string => new Date(value).toISOString();
 
+const decoded = (text: string): string => {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text;
+  }
+};
+
 const fileName = (url: string): string => {
-  const last = decodeURIComponent(url.split("?")[0]?.split("/").pop() ?? "");
+  const last = decoded(url.split("?")[0]?.split("/").pop() ?? "");
   return last.replace(BLOB_SUFFIX, "") || "Untitled";
 };
 
