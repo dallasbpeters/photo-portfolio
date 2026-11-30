@@ -139,10 +139,16 @@ export const pendingCount = async (): Promise<number> => {
 /** Describes the next few undescribed images; says how many are left. */
 export const describePending = async (): Promise<{
   described: number;
+  /** Images finished this pass, readable or not: the loop goes on while > 0. */
+  done: number;
+  /** Why nothing could be done, when nothing was: a missing key, a busy model. */
+  error?: string;
   left: number;
 }> => {
   const batch = await pendingImages(BATCH);
   let described = 0;
+  let done = 0;
+  let error: string | undefined;
   for (let i = 0; i < batch.length; i += AT_ONCE) {
     // biome-ignore lint/performance/noAwaitInLoops: a few at a time, to stay inside the model's rate and the function's time
     await Promise.all(
@@ -152,18 +158,29 @@ export const describePending = async (): Promise<{
         // again on the next pass rather than marked done.
         const outcome = await describeImage(image.url).then(
           (found) => ({ found }),
-          (err: unknown) =>
-            String(err).includes("(400)") ? { found: null } : null
+          (err: unknown) => {
+            if (String(err).includes("(400)")) {
+              return { found: null };
+            }
+            error ??= err instanceof Error ? err.message : String(err);
+            return null;
+          }
         );
         if (!outcome) {
           return;
         }
         await store(image, outcome.found);
+        done += 1;
         if (outcome.found) {
           described += 1;
         }
       })
     );
   }
-  return { described, left: await pendingCount() };
+  return {
+    described,
+    done,
+    ...(done === 0 && error ? { error } : {}),
+    left: await pendingCount(),
+  };
 };

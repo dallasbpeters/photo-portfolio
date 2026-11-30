@@ -160,7 +160,12 @@ export interface ImageHit {
 /** Searching the library and collections, and describing images for it. */
 export const imagesApi = {
   /** Describes the next few images; how many were done and how many are left. */
-  describe: async (): Promise<{ described: number; left: number }> => {
+  describe: async (): Promise<{
+    described: number;
+    done?: number;
+    error?: string;
+    left: number;
+  }> => {
     const res = await fetch(`${apiBase()}/api/collections`, {
       body: JSON.stringify({ action: "describe" }),
       headers: jsonHeaders(),
@@ -169,7 +174,12 @@ export const imagesApi = {
     if (!res.ok) {
       throw new Error(await readPageError(res, "Could not describe images"));
     }
-    return (await res.json()) as { described: number; left: number };
+    return (await res.json()) as {
+      described: number;
+      done?: number;
+      error?: string;
+      left: number;
+    };
   },
 
   pending: async (): Promise<number> => {
@@ -210,7 +220,7 @@ export const describeSoon = () => {
     for (let pass = 0; pass < 6; pass += 1) {
       // biome-ignore lint/performance/noAwaitInLoops: each pass is the server's next batch
       const step = await imagesApi.describe().catch(() => null);
-      if (!step || step.left === 0 || step.described === 0) {
+      if (!step || step.left === 0 || (step.done ?? step.described) === 0) {
         return;
       }
     }

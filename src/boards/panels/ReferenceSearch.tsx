@@ -26,7 +26,13 @@ function Describe({ left, onDone }: { left: number; onDone: () => void }) {
         // biome-ignore lint/performance/noAwaitInLoops: each pass is the server's next batch
         const step = await imagesApi.describe();
         setBusy(step.left);
-        if (step.left === 0 || step.described === 0) {
+        if (step.error) {
+          throw new Error(`Couldn't describe them: ${step.error}`);
+        }
+        // Unreadable images count as done: only a pass that finished nothing
+        // stops the loop. Stopping on "none described" quit on the first
+        // batch of unreadable files, and the button seemed to do nothing.
+        if (step.left === 0 || (step.done ?? step.described) === 0) {
           break;
         }
       }
@@ -63,7 +69,7 @@ export function ReferenceSearch({
   const [left, setLeft] = useState(0);
   const refreshLeft = () => void imagesApi.pending().then(setLeft);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: once, when the panel opens
+  // Once, when the panel opens.
   useEffect(refreshLeft, []);
 
   useEffect(() => {
