@@ -2,7 +2,7 @@ import { groupFromTitle } from "../../../config/adLayout";
 import type { BoardItem } from "../../types";
 import { exportWidthFor } from "../creative/exportPng";
 import { printSpecFor } from "../creative/exportPrint";
-import { downloadableFrames } from "./downloadFrames";
+import { downloadableFrames } from "./downloadableFrames";
 import { renderFrameAt } from "./frameRender";
 import { jpegPage, type PdfPage, slidesPdf } from "./slidesPdf";
 

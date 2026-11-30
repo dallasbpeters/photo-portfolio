@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { downloadableFrames } from "../../../../src/boards/io/downloadableFrames";
 import {
-  downloadableFrames,
   frameFileNames,
   svgOfPng,
 } from "../../../../src/boards/io/downloadFrames";
