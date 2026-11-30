@@ -38,7 +38,7 @@ import {
 } from "../../../boards/studio/studioEvents";
 import { recipeOf } from "../../../boards/studio/types";
 import { portfolioService } from "../../../services/portfolioService";
-import type { BoardItem } from "../../../types";
+import type { BoardItem, BoardWire } from "../../../types";
 import { BLANK_ITEM } from "./placement";
 import { useAdFrames } from "./useAdFrames";
 
@@ -88,7 +88,9 @@ export const useFrameDesign = (
   ) => { x: number; y: number },
   selectedItem?: BoardItem | null,
   /** Places a Studio shader stack live, wired to a board item when given. */
-  addShader?: (stack: ShaderConfig, fromItemId: string | null) => void
+  addShader?: (stack: ShaderConfig, fromItemId: string | null) => void,
+  /** The board's wires: a shader in a frame is drawn from what feeds it. */
+  wires: BoardWire[] = []
 ) => {
   const { duplicateFrame, fitFrame, resetScale } = useAdFrames(items, change);
   const [designing, setDesigning] = useState<string | null>(null);
@@ -102,6 +104,8 @@ export const useFrameDesign = (
   const [studioPicture, setStudioPicture] = useState<string | null>(null);
   const live = useRef(items);
   live.current = items;
+  const liveWires = useRef(wires);
+  liveWires.current = wires;
   const addComposition = (
     composition: StudioComposition,
     openFrame = false
@@ -134,7 +138,7 @@ export const useFrameDesign = (
           ? live.current.find((each) => each.id === itemId)
           : undefined;
         if (item) {
-          mockupPictureOf(item, live.current)
+          mockupPictureOf(item, live.current, liveWires.current)
             .then(setStudioPicture)
             .catch((e) =>
               toast.error(

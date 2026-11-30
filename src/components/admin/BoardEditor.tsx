@@ -239,7 +239,8 @@ export function BoardEditor({
     dropFiles,
     dropPoint,
     selection.item,
-    (stack, fromItemId) => addShaderRef.current?.(stack, fromItemId)
+    (stack, fromItemId) => addShaderRef.current?.(stack, fromItemId),
+    wires
   );
   const {
     addDrawing,
