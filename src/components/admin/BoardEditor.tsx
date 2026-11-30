@@ -457,6 +457,7 @@ export function BoardEditor({
               boardId={boardId}
               change={change}
               changeWires={changeWires}
+              frameImage={frameDesign.frameImage}
               onClose={() => setShowAgent(false)}
               pending={pending}
               runNode={runNode}

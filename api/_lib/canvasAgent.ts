@@ -139,6 +139,33 @@ export const usageOf = (usage: LanguageModelUsage): CallUsage => ({
   output: usage.outputTokens ?? 0,
 });
 
+/** Tools whose result is a picture for Claude to look at (analyze_image). */
+const SEES_PICTURE = new Set(["analyze_image"]);
+const HTTPS = /^https:\/\//i;
+
+/**
+ * analyze_image's result as Claude reads it: the board's words about the
+ * picture, then the picture itself, fetched by Anthropic from its address.
+ * Only an https address is passed on; anything else stays words.
+ */
+export const pictureOutput = (output: unknown) => {
+  const o = (output && typeof output === "object" ? output : {}) as Record<
+    string,
+    unknown
+  >;
+  const url = typeof o.picture === "string" ? o.picture : "";
+  const text = { text: JSON.stringify(output ?? null), type: "text" as const };
+  if (!HTTPS.test(url)) {
+    return { type: "content" as const, value: [text] };
+  }
+  const picture = {
+    data: { type: "url" as const, url: new URL(url) },
+    mediaType: "image",
+    type: "file" as const,
+  };
+  return { type: "content" as const, value: [text, picture] };
+};
+
 /** The agent's tools for the AI SDK: schemas only, run in the browser. */
 const toolSet = (mode: AgentMode) =>
   Object.fromEntries(
@@ -147,6 +174,9 @@ const toolSet = (mode: AgentMode) =>
       tool({
         description: t.description,
         inputSchema: jsonSchema(t.input_schema as JSONSchema7),
+        ...(SEES_PICTURE.has(t.name)
+          ? { toModelOutput: ({ output }) => pictureOutput(output) }
+          : {}),
       }),
     ])
   );

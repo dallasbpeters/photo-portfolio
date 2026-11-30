@@ -24,6 +24,7 @@ import type { BoardItem, BoardWire } from "../../types";
 import { newItemId } from "../io/newItemId";
 import { outputImagesOf } from "../itemOutput";
 import { boardSummary, emptySpot } from "./boardSummary";
+import { DESIGN_TOOLS, type DesignToolContext } from "./designTools";
 import { KIT_NODE_TOOLS, type KitNodeContext } from "./kitNodeTools";
 
 /**
@@ -38,7 +39,7 @@ import { KIT_NODE_TOOLS, type KitNodeContext } from "./kitNodeTools";
  * Claude as an error result, and it tries again.
  */
 
-export interface OwnerToolContext extends KitNodeContext {
+export interface OwnerToolContext extends KitNodeContext, DesignToolContext {
   brand: { colors: string[]; name: string } | null;
   change: (next: BoardItem[]) => void;
   changeWires: (next: BoardWire[]) => void;
@@ -401,6 +402,7 @@ const TOOLS: Record<
   set_text: setText,
   wire,
   ...KIT_NODE_TOOLS,
+  ...DESIGN_TOOLS,
 };
 
 /** Runs one owner tool call; the result goes back to Claude as JSON. */

@@ -1,5 +1,6 @@
 import { containedBy } from "../../../config/graph";
 import { NODE_TYPES } from "../../../config/nodeTypes";
+import { stackOf } from "../../../config/stackLayout";
 import type { BoardItem, BoardWire } from "../../types";
 import { outputImagesOf } from "../itemOutput";
 
@@ -58,6 +59,22 @@ const nodeCatalogue = () =>
     settings: t.settings.map((s) => `${s.key}:${s.kind}`),
   }));
 
+/** An auto-layout box's settings, as read_board reports them. */
+export const stackSummary = (item: BoardItem) => {
+  const stack = stackOf(item);
+  if (!stack) {
+    return;
+  }
+  return {
+    align: stack.align,
+    children: stack.children,
+    direction: stack.direction,
+    gap: stack.gap,
+    justify: stack.justify ?? "start",
+    padding: stack.padding.top,
+  };
+};
+
 export const boardSummary = (
   graph: { items: BoardItem[]; wires: BoardWire[] },
   context: {
@@ -71,6 +88,7 @@ export const boardSummary = (
     emptyAt: emptySpot(graph.items),
     items: graph.items.map((item) => {
       const pictures = outputImagesOf(item, graph);
+      const stack = stackSummary(item);
       return {
         h: round(item.height),
         id: item.id,
@@ -83,6 +101,7 @@ export const boardSummary = (
         ...(item.runError ? { runError: item.runError } : {}),
         ...(pictures.length > 0 ? { picture: pictures[0] } : {}),
         ...(pictures.length > 1 ? { pictureCount: pictures.length } : {}),
+        ...(stack ? { autolayout: stack } : {}),
         text: clip(item.body),
         w: round(item.width),
         x: round(item.x),

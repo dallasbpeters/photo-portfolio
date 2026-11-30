@@ -305,6 +305,77 @@ const setNodeSlot: AgentToolDef = {
   name: "set_node_slot",
 };
 
+const analyzeImage: AgentToolDef = {
+  description:
+    "Look at a picture on the board yourself: a photo, a reference, a node's result, or a designed frame drawn as one picture. The result carries the picture, so you see it. Use it before you describe, judge, caption, crop, or design around a picture. Give a question to say what to look for.",
+  input_schema: obj(
+    {
+      itemId: str("The picture or frame to look at"),
+      question: str("What to look for, for example the colors or the subject"),
+    },
+    ["itemId"]
+  ),
+  name: "analyze_image",
+};
+
+/** One child of an auto-layout box: a text, a picture, or a box inside it. */
+const layoutChild = {
+  description:
+    'A text {"type":"text","text","fontSize","weight","color","align"}, a picture {"type":"image","sourceItemId" or "url","width","height"}, or a box {"type":"stack", the same settings as the frame, "children"}. Boxes nest.',
+  type: "object",
+};
+
+const stackSettings = {
+  align: {
+    description: "How children line up across the box",
+    enum: ["start", "center", "end"],
+    type: "string",
+  },
+  direction: {
+    description: "vertical runs down, horizontal runs across",
+    enum: ["vertical", "horizontal"],
+    type: "string",
+  },
+  fill: str("The box's background as a hex, or none"),
+  gap: num("Space between children"),
+  justify: {
+    description: "Along the box, when it is longer than what it holds",
+    enum: ["start", "center", "end", "between"],
+    type: "string",
+  },
+  padding: num("Space inside the box, on every side"),
+  radius: num("Corner radius"),
+};
+
+const makeAutolayoutFrame: AgentToolDef = {
+  description:
+    "Make a frame laid out by auto layout, like Figma: a box that stacks its children down or across with a gap and padding, so text always fits and nothing overlaps. Children are texts, pictures, or more boxes, so rows sit inside columns. The frame is as wide as given and grows to fit its content unless height is given. The result gives every item's id and box.",
+  input_schema: obj(
+    {
+      ...stackSettings,
+      children: { items: layoutChild, type: "array" },
+      height: num("Height; leave out to fit the content"),
+      title: str("The frame's name"),
+      width: num("Width in canvas units, for example 1080"),
+      x: num("Left edge"),
+      y: num("Top edge"),
+    },
+    ["width", "children"]
+  ),
+  name: "make_autolayout_frame",
+};
+
+const setAutolayout: AgentToolDef = {
+  description:
+    "Put items that are already on the board into a new auto-layout box (give itemIds, in order), or change an existing box's settings (give stackId, from read_board). Children keep being ordinary items.",
+  input_schema: obj({
+    ...stackSettings,
+    itemIds: { items: { type: "string" }, type: "array" },
+    stackId: str("An auto-layout box to change"),
+  }),
+  name: "set_autolayout",
+};
+
 export const OWNER_TOOLS: AgentToolDef[] = [
   readBoard,
   addFrame,
@@ -318,6 +389,9 @@ export const OWNER_TOOLS: AgentToolDef[] = [
   wire,
   runNode,
   layoutFrame,
+  analyzeImage,
+  makeAutolayoutFrame,
+  setAutolayout,
   moveItems,
   deleteItems,
 ];
@@ -330,6 +404,8 @@ export const toolsFor = (mode: AgentMode): AgentToolDef[] =>
 const OWNER_SYSTEM = `You work the canvas of a photographer's board editor for its owner. The board is a large canvas of frames, pictures, text, operation nodes (generate, halftone, shader and more) and wires between them.
 
 Work in small, visible steps with the tools: each call changes the board at once, saves, and can be undone. Read the board first. Use what is selected when the person says "these" or "this". Place new work in the empty space read_board reports, side by side with a gap of 80, never on top of existing work. Use the brand's own colors and the Studio layouts for anything branded.
+
+To see a picture, call analyze_image: never guess what a picture shows from its name or address. To build a designed frame of your own, use make_autolayout_frame, so text fits and nothing overlaps; to tidy items that are already there, use set_autolayout. read_board marks each auto-layout box with its settings and children.
 
 A carousel is a row of frames the same size (1080x1350), one picture each: a cover first (layout carousel, kicker "01 / 03" and so on), then photo-caption frames.
 

@@ -33,6 +33,7 @@ export function OwnerAgentPanel({
   boardId,
   change,
   changeWires,
+  frameImage,
   onClose,
   pending,
   runNode,
@@ -41,6 +42,8 @@ export function OwnerAgentPanel({
   boardId: string;
   change: (next: BoardItem[]) => void;
   changeWires: (next: BoardWire[]) => void;
+  /** A designed frame drawn as one picture, for analyze_image. */
+  frameImage?: OwnerToolContext["frameImage"];
   onClose: () => void;
   /** The editor's state as of the last edit (useBoardDocument). */
   pending: { current: Graph };
@@ -70,6 +73,7 @@ export function OwnerAgentPanel({
       brand: kit ? { colors: palette, name: copy?.name ?? "" } : null,
       change,
       changeWires,
+      frameImage,
       kitNodes: () => kitNodes.current,
       makeKitNode,
       makeLayoutFrame: (input, graph) =>
@@ -82,6 +86,7 @@ export function OwnerAgentPanel({
       change,
       changeWires,
       copy,
+      frameImage,
       kit,
       kitNodes,
       makeKitNode,

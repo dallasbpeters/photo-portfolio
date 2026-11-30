@@ -5,7 +5,12 @@ import {
   toolsFor,
   VISITOR_TOOLS,
 } from "../../config/canvasAgent.js";
-import { callerOf, centsOfUsage, conversationProblem } from "./canvasAgent.js";
+import {
+  callerOf,
+  centsOfUsage,
+  conversationProblem,
+  pictureOutput,
+} from "./canvasAgent.js";
 
 describe("the canvas agent's endpoint", () => {
   it("gives a visitor only the field tools, whatever the page asks", () => {
@@ -67,5 +72,36 @@ describe("the canvas agent's endpoint", () => {
     expect(a).toHaveLength(32);
     expect(a).not.toContain("1.2.3.4");
     expect(a).toBe(callerOf({ "x-forwarded-for": "1.2.3.4" }));
+  });
+
+  it("shows Claude the picture analyze_image found, and only an https one", () => {
+    const seen = pictureOutput({
+      itemId: "a",
+      picture: "https://example.com/a.jpg",
+    });
+    expect(seen.value).toHaveLength(2);
+    expect(seen.value[1]).toMatchObject({
+      data: { type: "url" },
+      mediaType: "image",
+      type: "file",
+    });
+    expect(String((seen.value[1] as { data: { url: URL } }).data.url)).toBe(
+      "https://example.com/a.jpg"
+    );
+    expect(
+      pictureOutput({ picture: "javascript:alert(1)" }).value
+    ).toHaveLength(1);
+    expect(pictureOutput(null).value).toHaveLength(1);
+  });
+
+  it("gives the owner the design tools", () => {
+    const names = toolsFor("owner").map((t) => t.name);
+    expect(names).toEqual(
+      expect.arrayContaining([
+        "analyze_image",
+        "make_autolayout_frame",
+        "set_autolayout",
+      ])
+    );
   });
 });
