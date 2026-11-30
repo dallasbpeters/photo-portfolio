@@ -301,3 +301,12 @@
   background: var(--color-board-ink);
   border-radius: var(--radius-control);
 }
+
+/* A sub-brand's guide sits under its brand's, set in one step. */
+.brand-guides__row[data-depth] {
+  padding-inline-start: calc(var(--spacing) * 6);
+}
+
+.brand-guides__row {
+  text-decoration: none;
+}

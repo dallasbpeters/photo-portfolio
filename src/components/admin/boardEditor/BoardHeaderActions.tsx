@@ -12,6 +12,7 @@ import ThemeToggle from "../../ThemeToggle";
 import "./boardEditorChrome.css";
 import type { Board, BoardItem } from "../../../types";
 import { BoardHistory } from "./BoardHistory";
+import { BrandGuideLinks } from "./BrandGuideLinks";
 import { FrameLinks } from "./FrameLinks";
 import { HeaderIcon } from "./HeaderIcon";
 import { PublishReview } from "./PublishReview";
@@ -111,6 +112,8 @@ export function BoardHeaderActions({
           }}
         />
       ) : null}
+      {/* Every brand's guide, the board's own first; each in a new tab. */}
+      <BrandGuideLinks />
       {/* Each frame's own link, beside the board's. See FrameLinks on why it
           cannot live on the frame itself. */}
       <FrameLinks boardUrl={publicUrl} items={items} />
