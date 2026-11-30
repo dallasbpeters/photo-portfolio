@@ -21,8 +21,8 @@
   margin-inline: calc(-1 * var(--guide-main-start))
     calc(-1 * var(--guide-main-end));
   overflow: hidden;
-  color: var(--hero-word);
-  background: var(--hero-ground);
+  color: var(--hero-ground);
+  background: var(--hero-ink);
 }
 
 .guide-hero__name-box {
@@ -37,7 +37,7 @@
   font-family: var(--guide-head-font, inherit);
   font-weight: 800;
   line-height: 0.9;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.05em;
   white-space: nowrap;
 }
 
