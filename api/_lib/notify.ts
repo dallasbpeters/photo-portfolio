@@ -37,7 +37,8 @@ export type ActivityKind =
   | "contract.signed"
   | "contract.countersigned"
   | "gallery.viewed"
-  | "gallery.submitted";
+  | "gallery.submitted"
+  | "review.feedback";
 
 export interface Notice {
   body?: string;
@@ -50,7 +51,7 @@ export interface Notice {
   kind: ActivityKind;
   meta?: Record<string, unknown>;
   subjectId?: string | null;
-  subjectType: "proposal" | "invoice" | "contract" | "gallery";
+  subjectType: "proposal" | "invoice" | "contract" | "gallery" | "review";
   title: string;
   /** An admin path, e.g. /admin/proposals/some-slug. */
   url?: string;
@@ -73,6 +74,7 @@ const KICKERS: Partial<Record<ActivityKind, string>> = {
   "invoice.paid": "Paid",
   "proposal.bounced": "Email bounced",
   "proposal.viewed": "Opened",
+  "review.feedback": "Review feedback",
 };
 
 export const noticeEmail = (notice: Notice) => {
