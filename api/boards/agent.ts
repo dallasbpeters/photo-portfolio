@@ -1,6 +1,8 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import type { UIMessage } from "ai";
+import { memoryPrompt } from "../../config/agentMemory.js";
 import type { AgentMode } from "../../config/canvasAgent.js";
+import { listThreads, readMemory } from "../_lib/agentHistory.js";
 import { getBearerUser } from "../_lib/auth.js";
 import {
   accessOfBoard,
@@ -105,6 +107,27 @@ const respond = async (req: VercelRequest, res: VercelResponse) => {
   });
 };
 
+/**
+ * What the owner's agent already knows about the board: its notes and the
+ * names of earlier chats. Empty for a visitor, whose chats are not kept, and
+ * when the store cannot be read, so a memory fault never stops an answer.
+ */
+const memoryFor = async (mode: AgentMode, boardId: string) => {
+  if (mode !== "owner") {
+    return "";
+  }
+  try {
+    const [notes, threads] = await Promise.all([
+      readMemory(boardId),
+      listThreads(boardId),
+    ]);
+    return memoryPrompt(notes, threads);
+  } catch (e) {
+    console.error("[canvas agent] could not read the board's memory", e);
+    return "";
+  }
+};
+
 interface AgentCall {
   boardId: string;
   caller: string;
@@ -115,8 +138,10 @@ interface AgentCall {
 /** Streams one reply, and records what it cost once it has finished. */
 const answer = async (res: VercelResponse, sql: Sql, call: AgentCall) => {
   const { boardId, caller, messages, mode } = call;
+  const memory = await memoryFor(mode, boardId);
   try {
     await streamAgentReply({
+      memory,
       messages,
       mode,
       onUsage: (usage) =>

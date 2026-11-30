@@ -41,6 +41,7 @@ const starter = (role: "note" | "image" | "drawing"): AgentKitNode => {
 const boardOf = (items: BoardItem[], wires: BoardWire[] = []) => {
   const graph = { items, wires };
   const ctx: OwnerToolContext = {
+    boardId: "b1",
     brand: { colors: ["#041045"], name: "Test" },
     change: (next) => {
       graph.items = next;

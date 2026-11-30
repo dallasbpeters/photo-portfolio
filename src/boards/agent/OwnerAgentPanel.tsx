@@ -7,9 +7,11 @@ import { useDraggablePanel } from "../hooks/useDraggablePanel";
 import { useBrandCopy } from "../studio/layouts/brandCopy";
 import { DEFAULT_PALETTE } from "../studio/tools";
 import { AgentChat } from "./AgentChat";
+import { AgentThreadBar } from "./AgentThreadBar";
 import { makeLayoutFrameItems } from "./layoutTool";
 import { type OwnerToolContext, runOwnerTool } from "./ownerTools";
 import { useAgentKitNodes } from "./useAgentKitNodes";
+import { useAgentThreads } from "./useAgentThreads";
 import { useCanvasAgent } from "./useCanvasAgent";
 import "./OwnerAgentPanel.css";
 
@@ -70,6 +72,7 @@ export function OwnerAgentPanel({
 
   const ctx = useMemo<OwnerToolContext>(
     () => ({
+      boardId,
       brand: kit ? { colors: palette, name: copy?.name ?? "" } : null,
       change,
       changeWires,
@@ -83,6 +86,7 @@ export function OwnerAgentPanel({
       selected: () => selectionRef.current,
     }),
     [
+      boardId,
       change,
       changeWires,
       copy,
@@ -102,6 +106,8 @@ export function OwnerAgentPanel({
     mode: "owner",
     runTool: (name, input) => runOwnerTool(ctx, name, input),
   });
+
+  const chats = useAgentThreads(boardId, agent);
 
   const send = (text: string) => {
     before.current = read();
@@ -133,18 +139,26 @@ export function OwnerAgentPanel({
           Close
         </Button>
       </header>
+      <AgentThreadBar
+        disabled={agent.busy || chats.opening}
+        onNew={() => {
+          before.current = null;
+          chats.startNew();
+        }}
+        onOpen={(id) => {
+          before.current = null;
+          void chats.open(id);
+        }}
+        threadId={chats.threadId}
+        threads={chats.threads}
+      />
       <AgentChat
         actions={
-          <>
-            <Button onClick={agent.reset} type="button" variant="ghost">
-              New
+          before.current ? (
+            <Button onClick={undoAll} type="button" variant="outline">
+              Undo all
             </Button>
-            {before.current ? (
-              <Button onClick={undoAll} type="button" variant="outline">
-                Undo all
-              </Button>
-            ) : null}
-          </>
+          ) : null
         }
         busy={agent.busy}
         error={agent.error}

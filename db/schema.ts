@@ -1083,3 +1083,49 @@ export const brandKits = pgTable(
     ),
   ]
 );
+
+export const boardAgentMemory = pgTable(
+  "board_agent_memory",
+  {
+    boardId: uuid("board_id").primaryKey().notNull(),
+    notes: jsonb().default([]).notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.boardId],
+      foreignColumns: [boards.id],
+      name: "board_agent_memory_board_id_fkey",
+    }).onDelete("cascade"),
+  ]
+);
+
+export const boardAgentThreads = pgTable(
+  "board_agent_threads",
+  {
+    boardId: uuid("board_id").notNull(),
+    createdAt: timestamp("created_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    id: uuid().defaultRandom().primaryKey().notNull(),
+    messages: jsonb().default([]).notNull(),
+    title: text().default("").notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date", withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    index("board_agent_threads_board_idx").using(
+      "btree",
+      table.boardId.asc().nullsLast().op("uuid_ops"),
+      table.updatedAt.desc().nullsFirst().op("timestamptz_ops")
+    ),
+    foreignKey({
+      columns: [table.boardId],
+      foreignColumns: [boards.id],
+      name: "board_agent_threads_board_id_fkey",
+    }).onDelete("cascade"),
+  ]
+);

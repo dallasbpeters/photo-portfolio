@@ -32,12 +32,14 @@ export const STEP_LABELS: Record<string, string> = {
   add_node: "Adding a node",
   analyze_image: "Looking at a picture",
   delete_items: "Removing items",
+  forget: "Forgetting a note",
   make_autolayout_frame: "Making an auto-layout frame",
   make_layout_frame: "Making a designed frame",
   move_items: "Moving items",
   place_image: "Placing a picture",
   read_board: "Reading the board",
   read_fields: "Reading the fields",
+  remember: "Remembering",
   run_node: "Running a node",
   set_autolayout: "Setting auto layout",
   set_fields: "Changing fields",
@@ -143,12 +145,23 @@ export const useCanvasAgent = ({
     chat.clearError();
   }, [chat]);
 
+  /** Puts a saved conversation back, to carry on from where it stopped. */
+  const load = useCallback(
+    (messages: UIMessage[]) => {
+      void chat.stop();
+      chat.clearError();
+      chat.setMessages(messages);
+    },
+    [chat]
+  );
+
   return {
     busy:
       chat.status === "submitted" ||
       chat.status === "streaming" ||
       toolsRunning(chat.messages),
     error: chat.error,
+    load,
     messages: chat.messages,
     reset,
     send,

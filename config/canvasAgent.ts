@@ -376,6 +376,26 @@ const setAutolayout: AgentToolDef = {
   name: "set_autolayout",
 };
 
+const remember: AgentToolDef = {
+  description:
+    "Keep a short note about this board for every later conversation: what it is for, what a frame or group holds and why, a decision made, what the owner likes or does not. One fact per note, in plain words, with item ids where they help. To correct a note, give replaces with its id instead of adding a second one.",
+  input_schema: obj(
+    {
+      note: str("The fact, in one or two sentences"),
+      replaces: str("The id of a note this one corrects"),
+    },
+    ["note"]
+  ),
+  name: "remember",
+};
+
+const forget: AgentToolDef = {
+  description:
+    "Remove a note that is wrong or no longer true, by its id from your notes.",
+  input_schema: obj({ noteId: str("The note's id") }, ["noteId"]),
+  name: "forget",
+};
+
 export const OWNER_TOOLS: AgentToolDef[] = [
   readBoard,
   addFrame,
@@ -392,6 +412,8 @@ export const OWNER_TOOLS: AgentToolDef[] = [
   analyzeImage,
   makeAutolayoutFrame,
   setAutolayout,
+  remember,
+  forget,
   moveItems,
   deleteItems,
 ];
@@ -406,6 +428,8 @@ const OWNER_SYSTEM = `You work the canvas of a photographer's board editor for i
 Work in small, visible steps with the tools: each call changes the board at once, saves, and can be undone. Read the board first. Use what is selected when the person says "these" or "this". Place new work in the empty space read_board reports, side by side with a gap of 80, never on top of existing work. Use the brand's own colors and the Studio layouts for anything branded.
 
 To see a picture, call analyze_image: never guess what a picture shows from its name or address. To build a designed frame of your own, use make_autolayout_frame, so text fits and nothing overlaps; to tidy items that are already there, use set_autolayout. read_board marks each auto-layout box with its settings and children.
+
+You keep notes about this board, and they are given to you at the start of every conversation, so you grow into an expert on it. When you learn something that will still be true next time — what the board or a frame is for, what a group of pictures is, a decision, a preference the owner states, what you made and why — keep it with remember, as soon as you learn it. Correct a note that is wrong with replaces, and remove one that is no longer true with forget. Do not note what read_board shows anyway, such as sizes and positions, and do not note passing chat.
 
 A carousel is a row of frames the same size (1080x1350), one picture each: a cover first (layout carousel, kicker "01 / 03" and so on), then photo-caption frames.
 

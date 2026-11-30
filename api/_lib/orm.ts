@@ -30,6 +30,8 @@ import {
   usersRelations,
 } from "../../db/relations.js";
 import {
+  boardAgentMemory,
+  boardAgentThreads,
   boardComments,
   boardItems,
   boardSources,
@@ -87,6 +89,8 @@ import { getDatabaseUrl } from "./db.js";
 
 /** Every table in db/schema.ts, gathered under one name. */
 export const schema = {
+  boardAgentMemory,
+  boardAgentThreads,
   boardComments,
   boardItems,
   boardSources,
