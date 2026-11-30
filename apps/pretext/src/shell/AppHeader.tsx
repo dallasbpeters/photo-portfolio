@@ -117,7 +117,7 @@ export function AppHeader({
                     .slice(0, 2)
                     .map((part) => part[0])
                     .join("")}
-                  src={user.image ?? undefined}
+                  src="https://ik.imagekit.io/dtunrco/yy5Rr074J_Kjn0J-Znr1ixWJPXHFgMplhimgCAxcSpA.jpg"
                 />
               </Menu>
             </>
