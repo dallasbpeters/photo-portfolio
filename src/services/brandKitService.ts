@@ -179,6 +179,22 @@ export const brandKitsApi = {
     return (await res.json()) as BrandKit[];
   },
 
+  /**
+   * Moves a kit under another brand as its sub-brand, or out on its own with
+   * null. One level only: the server refuses a sub-brand of a sub-brand.
+   */
+  move: async (id: string, parentId: string | null): Promise<BrandKit> => {
+    const res = await fetch(`${apiBase()}/api/brand-kits/${id}`, {
+      body: JSON.stringify({ parentId }),
+      headers: jsonHeaders(),
+      method: "PATCH",
+    });
+    if (!res.ok) {
+      throw new Error(await readPageError(res, "Could not move the kit"));
+    }
+    return (await res.json()) as BrandKit;
+  },
+
   remove: async (id: string): Promise<void> => {
     const res = await fetch(`${apiBase()}/api/brand-kits/${id}`, {
       headers: jsonHeaders(),

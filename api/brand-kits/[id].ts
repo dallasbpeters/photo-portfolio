@@ -65,6 +65,33 @@ async function handleGet(
   return res.status(200).json(kit);
 }
 
+const UUID_PARENT =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Moves a kit under another brand, or out on its own (null). The one-level
+ * and no-cycle rules are the database's (patch 032): a move that breaks them
+ * is refused there. Answers why it was refused, or null once it is done.
+ */
+const moveKit = async (id: string, raw: unknown): Promise<string | null> => {
+  const parentId = typeof raw === "string" && raw ? raw : null;
+  if (parentId && !UUID_PARENT.test(parentId)) {
+    return "That is not a brand kit";
+  }
+  try {
+    await getDb()
+      .update(schema.brandKits)
+      .set({ parentId, updatedAt: sqlExpr`NOW()` })
+      .where(eq(schema.brandKits.id, id));
+    return null;
+  } catch (e) {
+    // The trigger's words ("A sub-brand cannot have sub-brands of its own"),
+    // not the query Drizzle wraps them in.
+    const cause = (e as { cause?: { message?: unknown } }).cause?.message;
+    return typeof cause === "string" ? cause : "Could not move the kit";
+  }
+};
+
 async function handlePatch(
   sql: Sql,
   user: User,
@@ -109,6 +136,13 @@ async function handlePatch(
       // timestamp comes from one clock.
       .set({ name, updatedAt: sqlExpr`NOW()` })
       .where(eq(schema.brandKits.id, id));
+  }
+
+  if (body.parentId !== undefined) {
+    const refused = await moveKit(id, body.parentId);
+    if (refused) {
+      return res.status(400).json({ error: refused });
+    }
   }
 
   if (body.doc !== undefined) {

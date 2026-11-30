@@ -11,6 +11,7 @@ import { Input } from "../ui/input";
 import { AdminEmpty, AdminList, AdminListPage } from "./AdminList";
 import { KitCard } from "./BrandKitCard";
 import { KitEditor } from "./BrandKitEditor";
+import { KitMoveForm } from "./BrandKitMove";
 import { useConfirm } from "./ConfirmProvider";
 import "../../styles/primitives.css";
 import "../../styles/adminChrome.css";
@@ -35,6 +36,17 @@ export function BrandKitsPanel() {
   /** Which brand is having a sub-brand added, if any. */
   const [parentFor, setParentFor] = useState<string | null>(null);
   const [subName, setSubName] = useState("");
+  // The kit whose Move form is open (BrandKitMove.tsx).
+  const [moveFor, setMoveFor] = useState<string | null>(null);
+  const moveForm = (kit: BrandKit) =>
+    moveFor === kit.id ? (
+      <KitMoveForm
+        kit={kit}
+        kits={kits}
+        onClose={() => setMoveFor(null)}
+        onMoved={() => void refresh()}
+      />
+    ) : null;
 
   const open = kits.find((kit) => kit.id === openId) ?? null;
 
@@ -197,10 +209,13 @@ export function BrandKitsPanel() {
                           Add
                         </Button>
                       </div>
-                    ) : null
+                    ) : (
+                      moveForm(parent)
+                    )
                   }
                   kit={parent}
                   onAddSub={() => setParentFor(parent.id)}
+                  onMove={() => setMoveFor(parent.id)}
                   onOpen={() => setOpenId(parent.id)}
                   onRemove={() => void remove(parent)}
                 />
@@ -208,9 +223,11 @@ export function BrandKitsPanel() {
                   .filter((kit) => kit.parentId === parent.id)
                   .map((sub) => (
                     <KitCard
+                      below={moveForm(sub)}
                       indent
                       key={sub.id}
                       kit={sub}
+                      onMove={() => setMoveFor(sub.id)}
                       onOpen={() => setOpenId(sub.id)}
                       onRemove={() => void remove(sub)}
                     />

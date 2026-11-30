@@ -1,3 +1,4 @@
+import axeUrl from "axe-core/axe.min.js?url";
 import type { ComponentPreview } from "../../../config/componentPreview.js";
 import type { ContrastFailure } from "../../lib/contrastFix";
 
@@ -116,7 +117,10 @@ const documentFor = (previews: ComponentPreview[]) => {
         }>${p.html}</section>`
     )
     .join("\n");
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Scan</title><style>${css.join("\n")}</style></head><body>${body}</body></html>`;
+  // axe from its own file. Its `source` text was empty in a production
+  // build, so the frame had no axe ("reading 'run'"); and run from that text
+  // in dev it refused the frame's own elements.
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Scan</title><script src="${escapeAttr(axeUrl)}"></script><style>${css.join("\n")}</style></head><body>${body}</body></html>`;
 };
 
 /** A frame off screen, laid out (axe skips what isn't), holding the page. */
@@ -148,17 +152,15 @@ export const scanComponents = async (
   previews: ComponentPreview[],
   onProgress?: (done: number) => void
 ): Promise<A11yResult[]> => {
-  const [{ default: axe }, frame] = await Promise.all([
-    import("axe-core"),
-    openFrame(documentFor(previews)),
-  ]);
+  const frame = await openFrame(documentFor(previews));
   try {
-    const win = frame.contentWindow as unknown as AxeWindow;
+    const win = frame.contentWindow as unknown as Partial<AxeWindow>;
     const doc = frame.contentDocument as Document;
     await doc.fonts.ready;
-    const script = doc.createElement("script");
-    script.textContent = axe.source;
-    doc.head.append(script);
+    if (!win.axe) {
+      throw new Error("The accessibility checker could not be loaded.");
+    }
+    const { axe } = win;
     // axe refuses a second run while one is going: each scan waits on the
     // one before it in the chain.
     return await previews.reduce<Promise<A11yResult[]>>(
@@ -170,7 +172,7 @@ export const scanComponents = async (
         if (!section) {
           return results;
         }
-        const raw = await win.axe.run(section, {
+        const raw = await axe.run(section, {
           resultTypes: ["violations"],
           rules: Object.fromEntries(
             PAGE_RULES.map((id) => [id, { enabled: false }])

@@ -1,5 +1,6 @@
 import BookOpen01Icon from "@hugeicons-pro/core-stroke-standard/BookOpen01Icon";
 import Delete02Icon from "@hugeicons-pro/core-stroke-standard/Delete02Icon";
+import HierarchyIcon from "@hugeicons-pro/core-stroke-standard/HierarchyIcon";
 import PlusSignIcon from "@hugeicons-pro/core-stroke-standard/PlusSignIcon";
 import type { ReactNode } from "react";
 import type { BrandKit } from "../../services/brandKitService";
@@ -30,15 +31,18 @@ export function KitCard({
   indent = false,
   kit,
   onAddSub,
+  onMove,
   onOpen,
   onRemove,
 }: {
-  /** The add-a-sub-brand form, while it is open for this kit. */
+  /** The add-a-sub-brand or move form, while it is open for this kit. */
   below?: ReactNode;
   /** A sub-brand: set in under its parent. */
   indent?: boolean;
   kit: BrandKit;
   onAddSub?: () => void;
+  /** Under another brand, or out on its own (BrandKitMove.tsx). */
+  onMove?: () => void;
   onOpen: () => void;
   onRemove: () => void;
 }) {
@@ -56,6 +60,13 @@ export function KitCard({
               icon={PlusSignIcon}
               label={`Add a sub-brand of ${kit.name}`}
               onClick={onAddSub}
+            />
+          ) : null}
+          {onMove ? (
+            <AdminRowAction
+              icon={HierarchyIcon}
+              label={`Move ${kit.name} under another brand`}
+              onClick={onMove}
             />
           ) : null}
           <AdminRowAction
