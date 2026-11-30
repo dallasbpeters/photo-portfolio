@@ -12,7 +12,10 @@ import { useEffect, useState } from "react";
 
 export type LogoTone = "dark" | "light";
 
-const LIGHT_NAME = /white|light|on-?dark|reverse|inverse|knockout/i;
+// "Logo on light" names the ground, so its ink is dark: "light" counts only
+// when it is not the ground ("on light"), and "on dark" with any gap counts.
+const LIGHT_NAME =
+  /white|(?<!on[\s_-]?)light|on[\s_-]?dark|reverse|inverse|knockout/i;
 
 export const toneFromName = (label: string, url: string): LogoTone =>
   LIGHT_NAME.test(`${label} ${url}`) ? "light" : "dark";

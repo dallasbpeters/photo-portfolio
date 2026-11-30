@@ -14,5 +14,9 @@ describe("logo tone", () => {
     expect(toneFromName("rolemodel-logo-white.svg", "")).toBe("light");
     expect(toneFromName("logo-color-on-dark.svg", "")).toBe("light");
     expect(toneFromName("rolemodel-logo.svg", "")).toBe("dark");
+    expect(toneFromName("Logo on light", "")).toBe("dark");
+    expect(toneFromName("Logo on light, animated", "")).toBe("dark");
+    expect(toneFromName("Logo on Dark", "")).toBe("light");
+    expect(toneFromName("logo-light.svg", "")).toBe("light");
   });
 });
