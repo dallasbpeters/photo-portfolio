@@ -1,5 +1,6 @@
 import { cleanInstancePorts } from "../../config/componentNodes.js";
 import { parsePaletteToken } from "../../config/paletteBinding.js";
+import { parseItemFilter } from "./itemFilter.js";
 import { clamp, text } from "./values.js";
 
 /**
@@ -210,6 +211,7 @@ export const parseImageConfig = (raw: unknown): Bag | null => {
   const radius = o?.radius;
   const studio = parseStudioRecipe(o?.studio);
   const position = typeof o?.position === "string" ? o.position : "";
+  const filter = parseItemFilter(o?.filter);
   return orNull({
     ...(finite(radius) && radius > 0 ? { radius: clamp(radius, 0, 5000) } : {}),
     ...(POSITIONS.has(position) ? { position } : {}),
@@ -220,6 +222,7 @@ export const parseImageConfig = (raw: unknown): Bag | null => {
       : {}),
     ...opacityOf(o),
     ...(studio ? { studio } : {}),
+    ...(filter ? { filter } : {}),
     ...componentOf(o),
   });
 };
