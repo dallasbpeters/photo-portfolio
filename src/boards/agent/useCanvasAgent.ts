@@ -129,31 +129,41 @@ export const useCanvasAgent = ({
     transport,
   });
 
+  // useChat hands back a new object every render, but these four are the
+  // same functions each time. The callbacks below depend on them, not on
+  // `chat`, so they keep their identity: useAgentThreads re-runs its "open
+  // the last chat" effect whenever `load` changes, and a `load` that changed
+  // every render put the old chat back over each new message, stopping its
+  // reply, and left the thread bar disabled for good.
+  const { clearError, sendMessage, setMessages, stop } = chat;
+
   const send = useCallback(
     (prompt: string) => {
       const text = prompt.trim().slice(0, MAX_PROMPT_CHARS);
       if (text) {
-        void chat.sendMessage({ text });
+        void sendMessage({ text });
       }
     },
-    [chat]
+    [sendMessage]
   );
 
   const reset = useCallback(() => {
-    void chat.stop();
-    chat.setMessages([]);
-    chat.clearError();
-  }, [chat]);
+    void stop();
+    setMessages([]);
+    clearError();
+  }, [clearError, setMessages, stop]);
 
   /** Puts a saved conversation back, to carry on from where it stopped. */
   const load = useCallback(
     (messages: UIMessage[]) => {
-      void chat.stop();
-      chat.clearError();
-      chat.setMessages(messages);
+      void stop();
+      clearError();
+      setMessages(messages);
     },
-    [chat]
+    [clearError, setMessages, stop]
   );
+
+  const halt = useCallback(() => void stop(), [stop]);
 
   return {
     busy:
@@ -166,6 +176,6 @@ export const useCanvasAgent = ({
     reset,
     send,
     status: chat.status,
-    stop: () => void chat.stop(),
+    stop: halt,
   };
 };

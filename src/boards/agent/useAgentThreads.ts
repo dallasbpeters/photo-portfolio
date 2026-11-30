@@ -62,21 +62,27 @@ export const useAgentThreads = (boardId: string, agent: AgentLike) => {
     [boardId, load]
   );
 
-  // The last conversation, back as it was, when the panel opens.
+  // The last conversation, back as it was, when the panel opens. Once per
+  // board: `open` is read through a ref so a caller whose `load` changes
+  // identity cannot re-run this, which would put the last chat back over the
+  // one being written and never clear `opening`.
+  const openRef = useRef(open);
+  openRef.current = open;
   useEffect(() => {
     let live = true;
+    setOpening(true);
     refresh()
       .then(async (list) => {
         const [last] = list;
         if (live && last) {
-          await open(last.id);
+          await openRef.current(last.id);
         }
       })
       .finally(() => live && setOpening(false));
     return () => {
       live = false;
     };
-  }, [open, refresh]);
+  }, [refresh]);
 
   // Kept each time a reply finishes.
   useEffect(() => {

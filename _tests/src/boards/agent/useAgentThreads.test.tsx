@@ -88,3 +88,70 @@ it("opens the last chat again, keeps each reply, and starts a new chat on its ow
   expect(saves[1]?.body.thread).toBeUndefined();
   await vi.waitFor(() => expect(host.textContent).toBe(NEW));
 });
+
+it("opens the last chat once, even when load and reset change every render", async () => {
+  const lists: string[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url: string, init?: RequestInit) => {
+      if (init?.method === "PUT") {
+        return Promise.resolve(Response.json({ id: OLD }));
+      }
+      if (url.includes("thread=")) {
+        return Promise.resolve(
+          Response.json({
+            thread: { id: OLD, messages: earlier, title: "Make a cover" },
+          })
+        );
+      }
+      lists.push(url);
+      return Promise.resolve(
+        Response.json({
+          memory: [],
+          threads: [
+            {
+              id: OLD,
+              title: "Make a cover",
+              updatedAt: "2026-11-29T00:00:00Z",
+            },
+          ],
+        })
+      );
+    })
+  );
+
+  let api: ReturnType<typeof useAgentThreads> | null = null;
+  let setMessages: (m: UIMessage[]) => void = () => undefined;
+  function Harness() {
+    const [messages, set] = useState<UIMessage[]>([]);
+    setMessages = set;
+    // New functions each render, as useChat's own return value is.
+    api = useAgentThreads(BOARD, {
+      busy: false,
+      load: (m) => set(m),
+      messages,
+      reset: () => set([]),
+    });
+    return (
+      <p data-count={messages.length} data-opening={String(api.opening)}>
+        {api.threadId ?? "none"}
+      </p>
+    );
+  }
+  const host = document.createElement("div");
+  document.body.append(host);
+  act(() => createRoot(host).render(<Harness />));
+
+  await vi.waitFor(() =>
+    expect(host.querySelector("p")?.dataset.opening).toBe("false")
+  );
+  expect(host.querySelector("p")?.dataset.count).toBe("2");
+
+  // A new message stays; the old chat is not put back over it.
+  act(() => setMessages([...earlier, said("3", "user", "Bigger")]));
+  await new Promise((r) => setTimeout(r, 200));
+  expect(host.querySelector("p")?.dataset.count).toBe("3");
+  // The list is read once to open, and once after the save, not on a loop.
+  expect(lists.length).toBeLessThanOrEqual(2);
+  expect(api).not.toBeNull();
+});
