@@ -11,6 +11,7 @@ import { NestedGridPlacement } from "./NestedGridPlacement";
 import "../../components/admin/ReviewConceptsEditor.css";
 import { PageNumber, PageSelect } from "./PageFields";
 import { PageFrameGridFields, PageGridPlacement } from "./PageFrameGridFields";
+import { PageLinkFields, PageRouteFields } from "./PageSiteFields";
 import { PageTooltipFields } from "./PageTooltipFields";
 import type { usePageCanvas } from "./usePageCanvas";
 
@@ -293,6 +294,7 @@ export function PageCanvasInspector({
             save={(gridPlacement) => patchElement({ gridPlacement })}
           />
           <LayerDestination editor={editor} id={element.id} />
+          <PageLinkFields editor={editor} id={element.id} />
           {element.kind === "group" && (
             <button
               className="page-builder__button"
@@ -363,9 +365,12 @@ export function PageCanvasInspector({
           )}
         </>
       ) : (
-        <p className="page-builder__hint">
-          Select a component on the page or in Layers to edit its properties.
-        </p>
+        <>
+          <p className="page-builder__hint">
+            Select a component on the page or in Layers to edit its properties.
+          </p>
+          <PageRouteFields editor={editor} />
+        </>
       )}
     </aside>
   );

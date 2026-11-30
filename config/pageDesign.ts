@@ -1,6 +1,17 @@
 import { stepsOf } from "./conceptSteps.js";
 import { cleanFrameGrid, type FrameGrid } from "./pageFrameGrid.js";
 import {
+  BREAKPOINT_WIDTH,
+  type Breakpoint,
+  cleanBreakpoints,
+  cleanLinks,
+  cleanRoute,
+  type PageBreakpoints,
+  type PageLink,
+  type PageRoute,
+  scaledBox,
+} from "./pageRoute.js";
+import {
   cleanConcept,
   type ReviewConcept,
   type ReviewConceptElement,
@@ -16,10 +27,16 @@ export interface PageBox {
 /** A live UI page, kept on a frame and carried intact into its review. */
 export interface PageDesign {
   boxes: Record<string, PageBox>;
+  /** Tablet and phone layouts, as overrides of this one (pageRoute.ts). */
+  breakpoints?: PageBreakpoints;
   concept: ReviewConcept;
   grid?: FrameGrid;
   height: number;
   kitId: string | null;
+  /** Where each linked element goes when the page is published, by id. */
+  links?: Record<string, PageLink>;
+  /** Present when the frame is a page of the board's website. */
+  route?: PageRoute;
   version: 1;
   width: number;
 }
@@ -82,8 +99,14 @@ export const cleanPageDesign = (value: unknown): PageDesign | null => {
     };
   }
   const grid = cleanFrameGrid(raw.grid, ids);
+  const route = cleanRoute(raw.route);
+  const links = cleanLinks(raw.links, ids);
+  const breakpoints = cleanBreakpoints(raw.breakpoints, ids);
   return {
     ...(grid ? { grid } : {}),
+    ...(route ? { route } : {}),
+    ...(Object.keys(links).length > 0 ? { links } : {}),
+    ...(Object.keys(breakpoints).length > 0 ? { breakpoints } : {}),
     boxes,
     concept,
     height,
@@ -106,4 +129,46 @@ export const pageDesignOf = (
     Number.isFinite(page.height)
     ? page
     : null;
+};
+
+/**
+ * The page as it is laid out at one breakpoint: the narrow width, its own
+ * boxes where it has them and the desktop boxes scaled across where not, and
+ * its hidden elements left out. Desktop is the page itself. A frame grid is a
+ * desktop layout, so narrow widths draw from boxes alone.
+ */
+export const pageAt = (
+  page: PageDesign,
+  breakpoint: Breakpoint
+): PageDesign => {
+  if (breakpoint === "desktop") {
+    return page;
+  }
+  const width = BREAKPOINT_WIDTH[breakpoint];
+  const override = page.breakpoints?.[breakpoint];
+  const hidden = new Set(override?.hidden ?? []);
+  const keep = (list: ReviewConceptElement[]) =>
+    list.filter((element) => !hidden.has(element.id));
+  const elements = keep(page.concept.elements);
+  const boxes: Record<string, PageBox> = {};
+  elements.forEach((element, index) => {
+    boxes[element.id] =
+      override?.boxes[element.id] ??
+      scaledBox(boxOf(page, element.id, index), page.width, width);
+  });
+  const { grid: _desktopGrid, ...rest } = page;
+  return {
+    ...rest,
+    boxes,
+    concept: {
+      ...page.concept,
+      elements,
+      steps: page.concept.steps?.map((step) => ({
+        ...step,
+        elements: keep(step.elements),
+      })),
+    },
+    height: override?.height ?? page.height,
+    width,
+  };
 };

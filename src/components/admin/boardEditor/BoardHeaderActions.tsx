@@ -12,6 +12,7 @@ import ThemeToggle from "../../ThemeToggle";
 import "./boardEditorChrome.css";
 import type { Board, BoardItem } from "../../../types";
 import { BoardHistory } from "./BoardHistory";
+import { ExportSite } from "./ExportSite";
 import { FrameLinks } from "./FrameLinks";
 import { HeaderIcon } from "./HeaderIcon";
 import { PublishReview } from "./PublishReview";
@@ -124,6 +125,8 @@ export function BoardHeaderActions({
       {/* Browser nodes' screenshots, as a review for a client. Only once one
           has been taken. */}
       <PublishReview board={board} items={items} />
+      {/* Page frames marked as site pages, as a folder of HTML files. */}
+      <ExportSite board={board} items={items} />
       {/* Who else may open it, and whether they may change it. */}
       <ShareBoard boardId={board?.id ?? null} />
       {/* Every change and who made it; the password visitors edit with. */}
