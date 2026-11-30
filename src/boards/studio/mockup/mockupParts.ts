@@ -408,12 +408,19 @@ export const artwork = (
   const ctx = canvas.getContext("2d");
   const image = picture.image as CanvasImageSource | undefined;
   if (ctx && image) {
-    const near = Math.abs(Math.log(aspect / window)) < 0.12;
+    // Within about a quarter of the window's shape: a business card designed
+    // at 3.5 by 2 or at 85 by 55 both count as the card.
+    const near = Math.abs(Math.log(aspect / window)) < 0.25;
     const inset =
       bleed && near ? 0 : margin * Math.min(canvas.width, canvas.height);
     const roomW = canvas.width - inset * 2;
     const roomH = canvas.height - inset * 2;
-    const k = Math.min(roomW / aspect, roomH);
+    // Bled to the edge it covers the window, trimming the little that is
+    // over; otherwise it is contained, never cut.
+    const k =
+      bleed && near
+        ? Math.max(roomW / aspect, roomH)
+        : Math.min(roomW / aspect, roomH);
     const w = k * aspect;
     const h = k;
     ctx.drawImage(image, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);

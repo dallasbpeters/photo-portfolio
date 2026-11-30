@@ -319,11 +319,11 @@ const cards: Builder = (parts, b) => {
     parts.mesh(slab(w, h, t, r, 0.01), parts.paper()),
     parts.mesh(
       roundRectPlane(w, h, r),
-      parts.decal(b.picture, b.aspect, w / h, { margin: 0.32, roughness: 0.8 }),
+      parts.decal(b.picture, b.aspect, w / h, { margin: 0.14, roughness: 0.8 }),
       t / 2 + 0.002
     )
   );
-  behind.position.set(2.6, 2.1, -0.4);
+  behind.position.set(1.7, 1.5, -0.4);
   behind.rotation.z = 0.2;
   g.add(behind);
 
@@ -337,14 +337,17 @@ const cards: Builder = (parts, b) => {
   stack.add(
     parts.mesh(
       roundRectPlane(w, h, r),
+      // A card design is printed edge to edge; anything else sits on the
+      // card's color with a slim margin.
       parts.decal(b.picture, b.aspect, w / h, {
-        margin: 0.2,
+        bleed: true,
+        margin: 0.08,
         roughness: 1 - b.gloss * 0.7,
       }),
       t / 2 + 0.002
     )
   );
-  stack.position.set(-1.4, -1, 0);
+  stack.position.set(-0.9, -0.7, 0);
   stack.rotation.z = -0.08;
   g.add(stack);
   return g;
