@@ -1,0 +1,52 @@
+.frames-inventory__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+}
+
+.frames-inventory__search {
+  flex: 1 1 calc(var(--spacing) * 64);
+  width: auto;
+}
+
+.frames-inventory__select {
+  flex: 0 1 auto;
+  width: auto;
+}
+
+.frames-inventory__count {
+  font-size: var(--text-micro-xs);
+  color: color-mix(in oklch, #fff 40%, transparent);
+}
+
+.frames-inventory__clear {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.frames-inventory__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing);
+  padding-block-start: var(--spacing);
+}
+
+.frames-inventory__status {
+  --chip: #fff;
+
+  color: color-mix(in oklch, var(--chip) 85%, transparent);
+  background: color-mix(in oklch, var(--chip) 15%, transparent);
+}
+
+.frames-inventory__status--review {
+  --chip: var(--color-chart-3);
+}
+
+.frames-inventory__status--approved {
+  --chip: var(--color-chart-2);
+}
+
+.frames-inventory__status--final {
+  --chip: var(--color-chart-1);
+}

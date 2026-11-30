@@ -22,7 +22,11 @@ import {
   parseIncomingSource,
   parseIncomingWire,
 } from "../_lib/boardItemParse.js";
-import { loadItems, replaceItems } from "../_lib/boardItemsStore.js";
+import {
+  lastPerId,
+  loadItems,
+  replaceItemsQueries,
+} from "../_lib/boardItemsStore.js";
 import { usesKitPaints, withKitPaints } from "../_lib/boardKitPaints.js";
 import type { BoardRow, BoardSourceRow, BoardWireRow } from "../_lib/boards.js";
 import { saveRefusal } from "../_lib/boardVersion.js";
@@ -131,64 +135,79 @@ async function handleGet(
 }
 
 /**
- * Replaces the board's wires, the same way items are replaced and for the same
- * reason: the canvas owns the arrangement, so anything absent was deleted.
+ * Replaces the board's wires and sources, the same way items are replaced and
+ * for the same reason: the canvas owns the arrangement, so anything absent was
+ * deleted (or detached).
  *
- * Always runs after replaceItems, so a wire drawn between two items added in
- * the same save has both endpoints present when its foreign keys are checked.
+ * Statements, not calls: they run in the save's one transaction, after the
+ * items, so a wire drawn between two items added in the same save has both
+ * endpoints present when its foreign keys are checked. Wires are cleared
+ * wholesale rather than diffed: a reconnected input changes which wire
+ * occupies it, and board_wires_unique_target would reject the insert before
+ * the old row had gone.
  */
-async function replaceWires(sql: Sql, boardId: string, wires: IncomingWire[]) {
-  // Cleared wholesale rather than diffed. A reconnected input changes which
-  // wire occupies it, and board_wires_unique_target would reject the insert
-  // before the old row had gone.
-  await sql`DELETE FROM board_wires WHERE board_id = ${boardId}`;
-
+const replaceWiresQueries = (
+  sql: Sql,
+  boardId: string,
+  wires: IncomingWire[]
+) => {
+  const clear = sql`DELETE FROM board_wires WHERE board_id = ${boardId}`;
   // Deduplicated by id: a collision here can only be the same wire twice in
-  // one payload (a drop handler that ran twice for one gesture), and the
-  // insert would fail on the primary key and take the whole save with it.
-  const seen = new Set<string>();
-  const unique = wires.filter((wire) => {
-    if (seen.has(wire.id)) {
-      return false;
-    }
-    seen.add(wire.id);
-    return true;
-  });
-
-  for (const wire of unique) {
-    // biome-ignore lint/performance/noAwaitInLoops: as with items — no multi-statement batch, and the set is bounded at MAX_WIRES
-    await sql`
+  // one payload (a drop handler that ran twice for one gesture).
+  const unique = lastPerId(wires);
+  if (unique.length === 0) {
+    return [clear];
+  }
+  const rows = unique.map((w) => ({
+    id: w.id,
+    source_item_id: w.sourceItemId,
+    source_port: w.sourcePort,
+    target_item_id: w.targetItemId,
+    target_port: w.targetPort,
+  }));
+  return [
+    clear,
+    sql`
       INSERT INTO board_wires (
         id, board_id, source_item_id, source_port, target_item_id, target_port
-      ) VALUES (
-        ${wire.id}, ${boardId}, ${wire.sourceItemId}, ${wire.sourcePort},
-        ${wire.targetItemId}, ${wire.targetPort}
       )
-    `;
-  }
-}
+      SELECT r.id, ${boardId}::uuid, r.source_item_id, r.source_port,
+             r.target_item_id, r.target_port
+      FROM jsonb_to_recordset(${JSON.stringify(rows)}::jsonb) AS r(
+        id uuid, source_item_id uuid, source_port text,
+        target_item_id uuid, target_port text
+      )
+    `,
+  ];
+};
 
-/**
- * Replaces the board's attached sources.
- *
- * Replace-all like items and wires, for the same reason: the panel holds the
- * set, so anything absent was detached.
- */
-async function replaceSources(
+const replaceSourcesQueries = (
   sql: Sql,
   boardId: string,
   sources: IncomingSource[]
-) {
-  await sql`DELETE FROM board_sources WHERE board_id = ${boardId}`;
-  for (const source of sources) {
-    // biome-ignore lint/performance/noAwaitInLoops: no multi-statement batch on the HTTP driver, and the set is bounded at MAX_SOURCES
-    await sql`
-      INSERT INTO board_sources (id, board_id, provider, url, title)
-      VALUES (${source.id}, ${boardId}, ${source.provider}, ${source.url}, ${source.title})
-      ON CONFLICT (board_id, url) DO NOTHING
-    `;
+) => {
+  const clear = sql`DELETE FROM board_sources WHERE board_id = ${boardId}`;
+  if (sources.length === 0) {
+    return [clear];
   }
-}
+  const rows = lastPerId(sources).map((src) => ({
+    id: src.id,
+    provider: src.provider,
+    title: src.title,
+    url: src.url,
+  }));
+  return [
+    clear,
+    sql`
+      INSERT INTO board_sources (id, board_id, provider, url, title)
+      SELECT r.id, ${boardId}::uuid, r.provider, r.url, r.title
+      FROM jsonb_to_recordset(${JSON.stringify(rows)}::jsonb) AS r(
+        id uuid, provider text, url text, title text
+      )
+      ON CONFLICT (board_id, url) DO NOTHING
+    `,
+  ];
+};
 
 /**
  * The wires worth storing, and whether the set as a whole is runnable.
@@ -268,27 +287,31 @@ async function mintSlug(
   return slug;
 }
 
-/** Replaces the board's sources when the body sends them; returns an error message when refused. */
-async function saveSources(
-  sql: Sql,
-  id: string,
-  sources: unknown
-): Promise<string | null> {
+/** The sources the body sends: null when it sends none, a string when refused. */
+const parseSources = (sources: unknown): IncomingSource[] | string | null => {
   if (!Array.isArray(sources)) {
     return null;
   }
   if (sources.length > MAX_SOURCES) {
     return `A board is limited to ${MAX_SOURCES} sources.`;
   }
-  await replaceSources(
-    sql,
-    id,
-    sources
-      .map(parseIncomingSource)
-      .filter((source): source is IncomingSource => source !== null)
-  );
-  return null;
-}
+  return sources
+    .map(parseIncomingSource)
+    .filter((source): source is IncomingSource => source !== null);
+};
+
+/** The board-level fields a PATCH may carry; null for each one it doesn't. */
+const parseDetails = (body: Record<string, unknown>) => ({
+  coverUrl:
+    typeof body.coverUrl === "string"
+      ? sanitizeText(body.coverUrl).slice(0, 2000)
+      : null,
+  isPublic: typeof body.isPublic === "boolean" ? body.isPublic : null,
+  title:
+    typeof body.title === "string"
+      ? sanitizeText(body.title).slice(0, 120)
+      : null,
+});
 
 async function handlePatch(
   sql: Sql,
@@ -347,43 +370,38 @@ async function handlePatch(
     parsedWires = resolved.wires;
   }
 
-  if (parsedItems) {
-    await replaceItems(sql, id, parsedItems);
-  }
-  if (parsedWires) {
-    await replaceWires(sql, id, parsedWires);
-  }
-  const sourcesError = await saveSources(sql, id, body.sources);
-  if (sourcesError) {
-    return res.status(400).json({ error: sourcesError });
+  const parsedSources = parseSources(body.sources);
+  if (typeof parsedSources === "string") {
+    return res.status(400).json({ error: parsedSources });
   }
 
-  const title =
-    typeof body.title === "string"
-      ? sanitizeText(body.title).slice(0, 120)
-      : null;
-  const isPublic = typeof body.isPublic === "boolean" ? body.isPublic : null;
-  const coverUrl =
-    typeof body.coverUrl === "string"
-      ? sanitizeText(body.coverUrl).slice(0, 2000)
-      : null;
-
+  const { coverUrl, isPublic, title } = parseDetails(body);
   const slug = isPublic === true ? await mintSlug(sql, id, title) : null;
   const colorVars = parseColorVars(body.colorVars);
   const colorVarsJson = colorVars ? JSON.stringify(colorVars) : null;
 
-  const rows = (await sql`
-    UPDATE boards
-    SET title = COALESCE(${title}, title),
-        slug = COALESCE(${slug}, slug),
-        is_public = COALESCE(${isPublic}, is_public),
-        cover_url = COALESCE(${coverUrl}, cover_url),
-        color_vars = COALESCE(${colorVarsJson}::jsonb, color_vars),
-        updated_at = now()
-    WHERE id::text = ${id}
-    RETURNING id, title, cover_url, is_public, slug, created_at, updated_at,
-              color_vars
-  `) as BoardRow[];
+  // Everything the save writes goes in one transaction, one request: the
+  // arrangement lands whole or not at all, and the board's version moves with
+  // it. Written one statement at a time it took a round trip per item and wire,
+  // and a request cut off part way left the board half saved.
+  const results = await sql.transaction([
+    ...(parsedItems ? replaceItemsQueries(sql, id, parsedItems) : []),
+    ...(parsedWires ? replaceWiresQueries(sql, id, parsedWires) : []),
+    ...(parsedSources ? replaceSourcesQueries(sql, id, parsedSources) : []),
+    sql`
+      UPDATE boards
+      SET title = COALESCE(${title}, title),
+          slug = COALESCE(${slug}, slug),
+          is_public = COALESCE(${isPublic}, is_public),
+          cover_url = COALESCE(${coverUrl}, cover_url),
+          color_vars = COALESCE(${colorVarsJson}::jsonb, color_vars),
+          updated_at = now()
+      WHERE id::text = ${id}
+      RETURNING id, title, cover_url, is_public, slug, created_at, updated_at,
+                color_vars
+    `,
+  ]);
+  const rows = results.at(-1) as BoardRow[];
 
   if (parsedItems) {
     // Kept in the board's history. Never at the cost of the save itself: a

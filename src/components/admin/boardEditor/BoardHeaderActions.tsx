@@ -1,6 +1,7 @@
 import BubbleChatIcon from "@hugeicons-pro/core-stroke-standard/BubbleChatIcon";
 import Cancel01Icon from "@hugeicons-pro/core-stroke-standard/Cancel01Icon";
 import Comment01Icon from "@hugeicons-pro/core-stroke-standard/Comment01Icon";
+import FrameIcon from "@hugeicons-pro/core-stroke-standard/FrameIcon";
 import Globe02Icon from "@hugeicons-pro/core-stroke-standard/Globe02Icon";
 import Link01Icon from "@hugeicons-pro/core-stroke-standard/Link01Icon";
 import PlayIcon from "@hugeicons-pro/core-stroke-standard/PlayIcon";
@@ -34,10 +35,12 @@ export function BoardHeaderActions({
   onRun,
   onToggleAgent,
   onToggleComments,
+  onToggleFrames,
   items,
   publicUrl,
   showAgent = false,
   showComments,
+  showFrames = false,
 }: {
   /** The board, for the review its browser nodes publish to. */
   board?: Board | null;
@@ -53,11 +56,14 @@ export function BoardHeaderActions({
   /** Opens the canvas agent; absent where there is none. */
   onToggleAgent?: () => void;
   onToggleComments: () => void;
+  /** Shows or hides the list of the board's frames. */
+  onToggleFrames?: () => void;
   /** The board's items, so each frame can offer its link. */
   items: BoardItem[];
   publicUrl: string | null;
   showAgent?: boolean;
   showComments: boolean;
+  showFrames?: boolean;
 }) {
   return (
     <>
@@ -77,6 +83,14 @@ export function BoardHeaderActions({
           label={showAgent ? "Hide the assistant" : "Ask the assistant"}
           onClick={onToggleAgent}
           pressed={showAgent}
+        />
+      ) : null}
+      {onToggleFrames ? (
+        <HeaderIcon
+          icon={FrameIcon}
+          label={showFrames ? "Hide frames" : "Frames"}
+          onClick={onToggleFrames}
+          pressed={showFrames}
         />
       ) : null}
       <HeaderIcon
