@@ -15,7 +15,7 @@ import type { BoardItem } from "../../types";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import { ProfileImage } from "./ProfileImage";
-import { useKitSocial } from "./SocialAccounts";
+import { AccountsNotReady, useKitSocial } from "./SocialAccounts";
 
 /**
  * A post's own posting, in its row on the Social posts page: the kit's
@@ -225,7 +225,7 @@ export function PostToAccount({
     );
   }
   if (!social?.configured) {
-    return null;
+    return <AccountsNotReady kitId={kitId} />;
   }
   const sent = (posts ?? []).filter(
     (p) => p.frameId === post.frameId && p.kind === post.platform

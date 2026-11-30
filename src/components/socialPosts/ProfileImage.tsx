@@ -14,7 +14,7 @@ import { kitSocialApi } from "../../services/socialPostService";
 import type { BoardItem } from "../../types";
 import { Button } from "../ui/button";
 import { SentList, uploadFrame, useKitPosts } from "./PostToAccount";
-import { useKitSocial } from "./SocialAccounts";
+import { AccountsNotReady, useKitSocial } from "./SocialAccounts";
 
 /**
  * A row that is a profile picture, not a post (PostToAccount.tsx sends the
@@ -70,7 +70,7 @@ function GbpPhoto({
   const [busy, setBusy] = useState(false);
 
   if (!social?.configured) {
-    return null;
+    return <AccountsNotReady kitId={kitId} />;
   }
   if (!account) {
     return (
@@ -172,7 +172,8 @@ function HandSteps({
   if (!step) {
     return (
       <p className="social-post__note">
-        This kind of picture isn't posted from here. Use the PNG button above.
+        No app can post this kind of picture to its network. Download it with
+        the PNG button above and add it there by hand.
       </p>
     );
   }

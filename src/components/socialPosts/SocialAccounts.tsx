@@ -212,3 +212,32 @@ export function SocialAccounts({ kitId }: { kitId: string }) {
     </section>
   );
 }
+
+/**
+ * Why a post can't be sent yet, for a row whose kind can be posted: the
+ * accounts not read, or posting not set up. Null when the accounts are in.
+ * Said in the row, where the Post button would be, rather than nothing.
+ */
+export function AccountsNotReady({ kitId }: { kitId: string }) {
+  const { data, error } = useKitSocial(kitId);
+  if (error) {
+    return (
+      <p className="social-post__note">
+        Can't post yet: the accounts couldn't be read (
+        {error instanceof Error ? error.message : "no answer"}). See Accounts at
+        the top.
+      </p>
+    );
+  }
+  if (!data) {
+    return <p className="social-post__note">Reading the accounts…</p>;
+  }
+  if (!data.configured) {
+    return (
+      <p className="social-post__note">
+        Can't post yet: posting is not set up on this site (ZERNIO_API_KEY).
+      </p>
+    );
+  }
+  return null;
+}
