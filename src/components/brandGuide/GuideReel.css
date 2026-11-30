@@ -218,7 +218,8 @@
   place-items: center;
   width: 2rem;
   height: 2rem;
-  color: var(--guide-ink);
+  color: var(--guide-bg);
+  background-color: var(--guide-ink);
   border: 1px solid var(--guide-rule);
   border-radius: 999px;
 }
