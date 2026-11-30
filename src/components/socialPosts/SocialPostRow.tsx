@@ -25,6 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
+import { PostToAccount } from "./PostToAccount";
 import { frameWords, saveFrameWords } from "./socialPostEdits";
 
 /**
@@ -52,10 +53,12 @@ const saveFile = (blob: Blob, name: string) => {
 };
 
 export function SocialPostRow({
+  kitId,
   onChange,
   onRemove,
   post,
 }: {
+  kitId: string;
   /** Saves the post as changed (platform, caption). */
   onChange: (next: GuidePost) => Promise<void>;
   onRemove: () => Promise<void>;
@@ -246,6 +249,13 @@ export function SocialPostRow({
             <Trash2 aria-hidden size={14} />
           </Button>
         </div>
+        <PostToAccount
+          frame={frame}
+          items={items}
+          kitId={kitId}
+          post={post}
+          unsaved={changed}
+        />
       </div>
     </article>
   );

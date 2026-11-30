@@ -61,6 +61,7 @@ import {
   recipeVersions,
   siteSettings,
   socialPosts,
+  socialProfiles,
   users,
 } from "../../db/schema.js";
 import { getDatabaseUrl } from "./db.js";
@@ -121,6 +122,7 @@ export const schema = {
   recipeVersions,
   siteSettings,
   socialPosts,
+  socialProfiles,
   users,
 };
 

@@ -6,8 +6,11 @@ import { handleCors } from "../_lib/cors.js";
 import { getSql } from "../_lib/db.js";
 import { allFrames } from "../_lib/frameInventory.js";
 import { sanitizeText } from "../_lib/httpUrl.js";
+import { getDb } from "../_lib/orm.js";
 import { parseJsonBody } from "../_lib/parseBody.js";
+import { originOf } from "../_lib/requestOrigin.js";
 import { packByToken } from "../_lib/socialPacks.js";
+import { clientConnect } from "../_lib/socialPosts.js";
 
 type Sql = ReturnType<typeof getSql>;
 type User = ReturnType<typeof getBearerUser>;
@@ -43,6 +46,21 @@ async function handleGet(
     return pack
       ? res.status(200).json(pack)
       : res.status(404).json({ error: "This link isn't available" });
+  }
+
+  // A client's link to connect their social accounts: public, by its token.
+  // With a network, the network's sign-in page to send the browser to.
+  if (req.query.connect !== undefined) {
+    res.setHeader("X-Robots-Tag", "noindex");
+    const out = await clientConnect(
+      getDb(),
+      req.query.connect,
+      req.query.network,
+      originOf(req)
+    );
+    return "error" in out
+      ? res.status(out.status).json({ error: out.error })
+      : res.status(200).json(out);
   }
 
   // Boards are a planning surface, so the list is the admin's. Published boards

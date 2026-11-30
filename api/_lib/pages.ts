@@ -70,6 +70,7 @@ export const rowToSummary = (row: PageRow): PageSummaryDto => ({
  */
 export const RESERVED_SLUGS = new Set([
   "admin",
+  "connect",
   "api",
   "privacy",
   "proposal",

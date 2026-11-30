@@ -11,6 +11,7 @@ import {
 import { SavedSocialBrand, socialBrandFor } from "../boards/studio/socialBrand";
 import { ConfirmProvider } from "../components/admin/ConfirmProvider";
 import { AddSocialPost } from "../components/socialPosts/AddSocialPost";
+import { SocialAccounts } from "../components/socialPosts/SocialAccounts";
 import { SocialPostRow } from "../components/socialPosts/SocialPostRow";
 import {
   saveSocialPosts,
@@ -121,6 +122,8 @@ export function SocialPostsPage() {
             </p>
           </header>
 
+          <SocialAccounts kitId={kit.id} />
+
           <div className="social-page__tools">
             <Select
               items={platforms}
@@ -174,6 +177,7 @@ export function SocialPostsPage() {
             {shown.map((post) => (
               <SocialPostRow
                 key={postKey(post)}
+                kitId={kit.id}
                 onChange={(next) => change((all) => withPost(all, post, next))}
                 onRemove={async () => {
                   try {

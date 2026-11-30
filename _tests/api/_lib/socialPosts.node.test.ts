@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  linkedAccounts,
-  pinBoards,
+  accountsOf,
+  clientConnect,
+  connectUrl,
+  disconnect,
   readOutcome,
   zernioPost,
 } from "../../../api/_lib/socialPosts";
@@ -16,6 +18,18 @@ const answer = (body: unknown, ok = true) =>
       }) as unknown as Response
   );
 
+/** A fetch that answers each path with its own body. */
+const byPath = (bodies: Record<string, unknown>) =>
+  vi.fn((url: RequestInfo | URL) => {
+    const path = new URL(String(url)).pathname.replace("/api/v1", "");
+    const body = bodies[path];
+    return Promise.resolve({
+      json: async () => body ?? { error: "not found" },
+      ok: body !== undefined,
+      status: body === undefined ? 404 : 200,
+    } as unknown as Response);
+  });
+
 afterEach(() => {
   vi.unstubAllEnvs();
 });
@@ -27,11 +41,7 @@ describe("Zernio answers", () => {
         post: {
           _id: "p1",
           platforms: [
-            {
-              platform: "twitter",
-              platformPostUrl: "https://x.com/p/1",
-              status: "published",
-            },
+            { platformPostUrl: "https://x.com/p/1", status: "published" },
           ],
           status: "published",
         },
@@ -64,16 +74,20 @@ describe("Zernio answers", () => {
   });
 
   it("asks for a pin on its board, now or at a time", () => {
-    const item = {
+    const request = {
       accountId: "acc",
-      boardId: "b9",
+      boardId: "board-1",
+      caption: "Hi",
+      frameId: "frame-1",
       imageUrl: "https://x.public.blob.vercel-storage.com/a.png",
+      kind: "pinterest-pin" as const,
       network: "pinterest",
-      sizeId: "pin",
+      pinBoardId: "b9",
+      scheduledFor: null,
     };
-    expect(zernioPost(item, "Hi", null)).toEqual({
+    expect(zernioPost(request)).toEqual({
       content: "Hi",
-      mediaItems: [{ type: "image", url: item.imageUrl }],
+      mediaItems: [{ type: "image", url: request.imageUrl }],
       platforms: [
         {
           accountId: "acc",
@@ -84,60 +98,70 @@ describe("Zernio answers", () => {
       publishNow: true,
     });
     expect(
-      zernioPost(item, "Hi", "2026-12-01T09:30:00.000Z").scheduledFor
+      zernioPost({ ...request, scheduledFor: "2026-12-01T09:30:00.000Z" })
+        .scheduledFor
     ).toBe("2026-12-01T09:30:00.000Z");
   });
 
-  it("says posting is not set up without a key", async () => {
-    vi.stubEnv("ZERNIO_API_KEY", "");
-    const fetcher = answer({});
-    expect(await linkedAccounts(fetcher)).toEqual({
-      accounts: [],
-      configured: false,
-    });
-    expect(fetcher).not.toHaveBeenCalled();
-  });
-
-  it("lists the active accounts this app can post to, by name", async () => {
+  it("lists one profile's active accounts this app can post to", async () => {
     vi.stubEnv("ZERNIO_API_KEY", "key");
     const fetcher = answer({
       accounts: [
-        {
-          _id: "a1",
-          displayName: "Viaskai",
-          isActive: true,
-          platform: "linkedin",
-        },
-        { _id: "a2", isActive: true, platform: "youtube" },
+        { _id: "a1", displayName: "Viaskai", platform: "linkedin" },
+        { _id: "a2", platform: "youtube" },
         { _id: "a3", isActive: false, platform: "twitter" },
         { _id: "a4", platform: "pinterest", username: "viaskai" },
       ],
     });
-    expect(await linkedAccounts(fetcher)).toEqual({
-      accounts: [
-        { id: "a1", name: "Viaskai", network: "linkedin" },
-        { id: "a4", name: "viaskai", network: "pinterest" },
-      ],
-      configured: true,
-    });
+    expect(await accountsOf("prof1", fetcher)).toEqual([
+      { id: "a1", name: "Viaskai", network: "linkedin" },
+      { id: "a4", name: "viaskai", network: "pinterest" },
+    ]);
     const [url, init] = fetcher.mock.calls[0] as unknown as [
       string,
       RequestInit,
     ];
-    expect(url).toBe("https://zernio.com/api/v1/accounts");
+    expect(url).toBe("https://zernio.com/api/v1/accounts?profileId=prof1");
     expect((init.headers as Record<string, string>).Authorization).toBe(
       "Bearer key"
     );
   });
 
-  it("reads a Pinterest account's boards, and refuses an id that isn't one", async () => {
+  it("asks for a sign-in page that returns to the page asked", async () => {
     vi.stubEnv("ZERNIO_API_KEY", "key");
-    const fetcher = answer({ boards: [{ id: "b1", name: "Prints" }] });
-    expect(await pinBoards("a4", fetcher)).toEqual([
-      { id: "b1", name: "Prints" },
-    ]);
+    const fetcher = answer({ authUrl: "https://zernio.com/auth/x" });
+    expect(
+      await connectUrl("prof1", "instagram", "https://site.test/back", fetcher)
+    ).toEqual({ authUrl: "https://zernio.com/auth/x" });
     const [url] = fetcher.mock.calls[0] as unknown as [string];
-    expect(url).toBe("https://zernio.com/api/v1/accounts/a4/pinterest-boards");
-    expect(await pinBoards("../x", fetcher)).toEqual([]);
+    const asked = new URL(url);
+    expect(asked.pathname).toBe("/api/v1/connect/instagram");
+    expect(asked.searchParams.get("profileId")).toBe("prof1");
+    expect(asked.searchParams.get("redirect_url")).toBe(
+      "https://site.test/back"
+    );
+    expect(await connectUrl("prof1", "myspace", "x", fetcher)).toMatchObject({
+      status: 400,
+    });
+  });
+
+  it("disconnects only an account of the kit's own profile", async () => {
+    vi.stubEnv("ZERNIO_API_KEY", "key");
+    const fetcher = byPath({
+      "/accounts": { accounts: [{ _id: "a1", platform: "linkedin" }] },
+      "/accounts/a1": { message: "ok" },
+    });
+    expect(await disconnect("prof1", "other", fetcher)).toMatchObject({
+      status: 404,
+    });
+    expect(await disconnect("prof1", "a1", fetcher)).toEqual({ ok: true });
+  });
+
+  it("turns a client link that isn't one away before asking the database", async () => {
+    vi.stubEnv("ZERNIO_API_KEY", "key");
+    const db = {} as Parameters<typeof clientConnect>[0];
+    expect(
+      await clientConnect(db, "short", undefined, "https://site.test")
+    ).toEqual({ error: "This link isn't available", status: 404 });
   });
 });
