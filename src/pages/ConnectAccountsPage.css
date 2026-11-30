@@ -1,0 +1,78 @@
+/*
+ * A client connecting their social accounts from a link: one plain list of
+ * networks, each with what is connected and a button to connect.
+ */
+.connect-page {
+  box-sizing: border-box;
+  display: grid;
+  gap: 1.5rem;
+  align-content: start;
+  min-height: 100dvh;
+  padding: 3rem max(1.5rem, calc((100% - 40rem) / 2)) 6rem;
+  color: var(--color-board-ink);
+  background: var(--color-board-surface);
+}
+
+.connect-page--empty {
+  place-content: center;
+  text-align: center;
+}
+
+.connect-page__head {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.connect-page__title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.connect-page__hint {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: color-mix(in oklch, var(--color-board-ink) 70%, transparent);
+}
+
+.connect-page__done,
+.connect-page__problem {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.connect-page__problem {
+  color: var(--color-destructive);
+}
+
+.connect-page__networks {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.connect-page__network {
+  display: grid;
+  grid-template-columns: 9rem 1fr auto;
+  gap: 1rem;
+  align-items: center;
+  min-height: 3.5rem;
+  border-bottom: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 12%, transparent);
+}
+
+.connect-page__name {
+  font-weight: 600;
+}
+
+.connect-page__accounts {
+  min-width: 0;
+  font-size: 0.875rem;
+  color: color-mix(in oklch, var(--color-board-ink) 65%, transparent);
+}

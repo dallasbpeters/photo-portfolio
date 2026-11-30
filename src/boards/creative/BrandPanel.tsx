@@ -2,7 +2,6 @@ import {
   Copy as CopyIcon,
   Languages,
   LayoutTemplate,
-  Megaphone,
   Send,
   Sparkles,
 } from "lucide-react";
@@ -34,7 +33,6 @@ import {
   LAYOUTS,
   type LayoutId,
 } from "./layouts";
-import { POSTABLE, PostSocialDialog } from "./PostSocialDialog";
 import { rolesOf } from "./roles";
 import { SharePackDialog } from "./SharePackDialog";
 import "./BrandPanel.css";
@@ -112,7 +110,6 @@ export function BrandPanel({
   const packSizes = packSizesFor(frame, AD_SIZES).length;
   const { boardId } = useParams<{ boardId: string }>();
   const [sharing, setSharing] = useState(false);
-  const [posting, setPosting] = useState(false);
 
   const makeEverySize = () => {
     const out = copyFrameAtSizes(items, frame.id, everySize);
@@ -270,25 +267,6 @@ export function BrandPanel({
             items={items}
             onClose={() => setSharing(false)}
             open
-          />
-        ) : null}
-        <button
-          className="creative__button"
-          onClick={() => setPosting(true)}
-          type="button"
-        >
-          <Megaphone size={14} /> Post to accounts
-        </button>
-        <p className="creative__hint">
-          Posts this design to your linked accounts ({POSTABLE}), each at its
-          own size, now or at a time you pick.
-        </p>
-        {posting ? (
-          <PostSocialDialog
-            boardId={boardId}
-            frame={frame}
-            items={items}
-            onClose={() => setPosting(false)}
           />
         ) : null}
       </section>
