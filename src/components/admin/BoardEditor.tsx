@@ -9,6 +9,7 @@ import {
 import { OwnerAgentPanel } from "../../boards/agent/OwnerAgentPanel";
 import { BoardCanvas } from "../../boards/BoardCanvas";
 import { BoardProviders } from "../../boards/BoardProviders";
+import { ActiveBrandProvider } from "../../boards/brand/ActiveBrand";
 import { NodeStyleScope } from "../../boards/brand/NodeStyleScope";
 import { SocialBrandSync } from "../../boards/brand/SocialBrandSync";
 import { FloatingTools } from "../../boards/canvas/FloatingTools";
@@ -69,7 +70,18 @@ import { useStackedItems } from "./boardEditor/useStackedItems";
  * a drag has no natural moment where a person would think to press save. The
  * unsaved marker is what makes that honest.
  */
-export function BoardEditor({
+export function BoardEditor(props: { boardId: string; onClose: () => void }) {
+  // The brand provider sits above the editor, not in its render: the
+  // editor's own hooks (kit nodes in the insert palette) read the brand, and
+  // inside its render they saw none, so they always said to choose one.
+  return (
+    <ActiveBrandProvider boardId={props.boardId}>
+      <BoardEditorBody {...props} />
+    </ActiveBrandProvider>
+  );
+}
+
+function BoardEditorBody({
   boardId,
   onClose,
 }: {
