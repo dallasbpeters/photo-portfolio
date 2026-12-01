@@ -1,7 +1,7 @@
 import FileValidationIcon from "@hugeicons-pro/core-stroke-sharp/FileValidationIcon";
 import Link01Icon from "@hugeicons-pro/core-stroke-sharp/Link01Icon";
 import StarIcon from "@hugeicons-pro/core-stroke-sharp/StarIcon";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ButtonGroup, ButtonGroupItem } from "../kit/ButtonGroup";
 import { ListItem } from "../kit/ListItem";
 import { Panel } from "../kit/Panel";
@@ -53,6 +53,16 @@ export function FullTextLibrary({
   );
   const selectedPaper = papers.find((p) => p.id === item.id) ?? papers[0];
   const selectedFinding = findings.find((f) => f.id === item.id) ?? findings[0];
+  const currentId =
+    item.tab === "findings" ? selectedFinding?.id : selectedPaper?.id;
+  // Keep the open item in view when the reader's arrows change it.
+  useEffect(() => {
+    if (currentId) {
+      document
+        .querySelector('.full-text__items li[aria-current="true"]')
+        ?.scrollIntoView({ block: "nearest" });
+    }
+  }, [currentId]);
   return (
     <Panel
       className="study-panel study-panel--left"
@@ -81,40 +91,42 @@ export function FullTextLibrary({
                   state={state}
                   update={update}
                 />
-                <ButtonGroup
-                  className="full-text__filters"
-                  label="Filter papers"
-                >
-                  {[
-                    {
-                      icon: FileValidationIcon,
-                      label: "Full text",
-                      pressed: fullText,
-                      setPressed: setFullText,
-                    },
-                    {
-                      icon: Link01Icon,
-                      label: "Linked",
-                      pressed: linked,
-                      setPressed: setLinked,
-                    },
-                    {
-                      icon: StarIcon,
-                      label: "Favourites",
-                      pressed: favourites,
-                      setPressed: setFavourites,
-                    },
-                  ].map(({ label, icon, pressed, setPressed }) => (
-                    <ButtonGroupItem
-                      aria-pressed={pressed}
-                      icon={<Glyph icon={icon} />}
-                      key={label}
-                      onClick={() => setPressed((previous) => !previous)}
-                    >
-                      {label}
-                    </ButtonGroupItem>
-                  ))}
-                </ButtonGroup>
+                {papers.length ? (
+                  <ButtonGroup
+                    className="full-text__filters"
+                    label="Filter papers"
+                  >
+                    {[
+                      {
+                        icon: FileValidationIcon,
+                        label: "Full text",
+                        pressed: fullText,
+                        setPressed: setFullText,
+                      },
+                      {
+                        icon: Link01Icon,
+                        label: "Linked",
+                        pressed: linked,
+                        setPressed: setLinked,
+                      },
+                      {
+                        icon: StarIcon,
+                        label: "Favourites",
+                        pressed: favourites,
+                        setPressed: setFavourites,
+                      },
+                    ].map(({ label, icon, pressed, setPressed }) => (
+                      <ButtonGroupItem
+                        aria-pressed={pressed}
+                        icon={<Glyph icon={icon} />}
+                        key={label}
+                        onClick={() => setPressed((previous) => !previous)}
+                      >
+                        {label}
+                      </ButtonGroupItem>
+                    ))}
+                  </ButtonGroup>
+                ) : null}
                 {visible.length ? (
                   <ul className="full-text__items">
                     {visible.map((p) => (

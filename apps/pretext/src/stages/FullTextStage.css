@@ -48,8 +48,14 @@
   overflow-wrap: anywhere;
   white-space: normal;
 }
+/* The open paper or finding: a primary bar on the left edge, as in the
+   house sidebar, so the list and the reader stay matched. */
+.full-text__items li[aria-current="true"] {
+  padding-inline-start: 0.75rem;
+  border-inline-start: 3px solid var(--color-primary);
+}
 .full-text__items li[aria-current="true"] .list-item__label {
-  text-decoration: underline;
+  text-decoration: none;
 }
 .full-text__filters {
   justify-self: start;
