@@ -1,6 +1,9 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import type { CSSProperties } from "react";
-import type { ConceptIconSvg } from "../../../config/conceptIcon.js";
+import {
+  type ConceptIconSvg,
+  iconStrokeWidth,
+} from "../../../config/conceptIcon.js";
 import { shadowCss } from "../../../config/conceptShadow.js";
 import {
   type ConceptCellLook,
@@ -142,7 +145,7 @@ function Cell({
           icon={svg}
           role="img"
           size={column.look?.fontSize ?? "1.25em"}
-          strokeWidth={2}
+          strokeWidth={iconStrokeWidth(svg)}
         />
       ) : null;
     }

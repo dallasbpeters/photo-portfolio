@@ -5,6 +5,29 @@
  */
 export type ConceptIconSvg = [string, Record<string, string | number>][];
 
+/**
+ * A solid icon draws its detail as a cut-out in a filled shape (the check in
+ * a filled circle is a hole). A stroke added on top closes the hole, so a
+ * solid icon must be drawn with no stroke width: only outline icons get one.
+ */
+export const isSolidIcon = (svg: unknown): boolean => {
+  if (!Array.isArray(svg) || svg.length === 0) {
+    return false;
+  }
+  const attrs = svg.map((part) =>
+    Array.isArray(part) && part[1] && typeof part[1] === "object"
+      ? (part[1] as Record<string, unknown>)
+      : {}
+  );
+  const stroked = attrs.some((a) => a.stroke && a.stroke !== "none");
+  const filled = attrs.some((a) => a.fill && a.fill !== "none");
+  return filled && !stroked;
+};
+
+/** The stroke width to draw an icon at: none for a solid icon. */
+export const iconStrokeWidth = (svg: unknown, width = 2): number | undefined =>
+  isSolidIcon(svg) ? undefined : width;
+
 /** The panel handle points toward the body while expanded. */
 export const PANEL_CHEVRON = {
   iconName: "ArrowLeft01Icon",
