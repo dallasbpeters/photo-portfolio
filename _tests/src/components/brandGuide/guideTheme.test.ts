@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { PaletteEntry } from "../../../../config/brandKit.js";
 import { contrastRatio } from "../../../../config/theme.js";
 import {
+  guideColors,
   guideTheme,
   readableOn,
 } from "../../../../src/components/brandGuide/guideTheme";
@@ -14,14 +15,25 @@ const entry = (role: string, value: string, name = role): PaletteEntry => ({
   value,
 });
 
+const OKLCH = /^oklch\(/;
+
 afterEach(() => {
   document.body.replaceChildren();
 });
 
 describe("brand guide theme", () => {
+  it("writes the kit's colors as OKLCH", () => {
+    const theme = guideTheme([
+      entry("background", "#faf8f4"),
+      entry("ink", "#020402"),
+    ]) as Record<string, string>;
+    expect(theme["--guide-bg"]).toMatch(OKLCH);
+    expect(theme["--guide-ink"]).toMatch(OKLCH);
+  });
+
   it("honours a dark background and explicit ink instead of sorting their lightness", () => {
     expect(
-      guideTheme([
+      guideColors([
         entry("background", "#182437"),
         entry("text", "#eee5cc"),
         entry("neutral", "#ffffff"),
@@ -35,7 +47,7 @@ describe("brand guide theme", () => {
 
   it("gives roles priority over names and normalizes compound roles", () => {
     expect(
-      guideTheme([
+      guideColors([
         entry("", "#ffffff", "Background"),
         entry("background", "#182437", "Navy"),
         entry("button-background", "#d9eb63"),
@@ -50,7 +62,7 @@ describe("brand guide theme", () => {
 
   it("keeps empty and single-color kits readable", () => {
     for (const palette of [[], [entry("neutral", "#cccccc")]]) {
-      const theme = guideTheme(palette) as Record<string, string>;
+      const theme = guideColors(palette);
       expect(
         contrastRatio(theme["--guide-bg"], theme["--guide-ink"])
       ).toBeGreaterThanOrEqual(4.5);
@@ -68,6 +80,17 @@ describe("brand guide theme", () => {
     button.className = "doc-shell__action";
     root.append(button);
     document.body.append(root);
+    const probe = document.createElement("span");
+    document.body.append(probe);
+    // What the browser makes of a color, to compare OKLCH with OKLCH.
+    const seen = (hex: string) => {
+      const [, value] =
+        Object.entries(guideTheme([entry("background", hex)])).find(
+          ([key]) => key === "--guide-bg"
+        ) ?? [];
+      probe.style.color = String(value);
+      return getComputedStyle(probe).color;
+    };
     const apply = (palette: PaletteEntry[]) => {
       for (const [key, value] of Object.entries(guideTheme(palette))) {
         root.style.setProperty(key, String(value));
@@ -79,17 +102,17 @@ describe("brand guide theme", () => {
       entry("button", "#d9eb63"),
       entry("button text", "#182437"),
     ]);
-    expect(getComputedStyle(root).backgroundColor).toBe("rgb(24, 36, 55)");
-    expect(getComputedStyle(root).color).toBe("rgb(238, 229, 204)");
-    expect(getComputedStyle(button).backgroundColor).toBe("rgb(217, 235, 99)");
-    expect(getComputedStyle(button).color).toBe("rgb(24, 36, 55)");
+    expect(getComputedStyle(root).backgroundColor).toBe(seen("#182437"));
+    expect(getComputedStyle(root).color).toBe(seen("#eee5cc"));
+    expect(getComputedStyle(button).backgroundColor).toBe(seen("#d9eb63"));
+    expect(getComputedStyle(button).color).toBe(seen("#182437"));
     button.style.transition = "none";
     apply([
       entry("background", "#eee5cc"),
       entry("ink", "#182437"),
       entry("button", "#182437"),
     ]);
-    expect(getComputedStyle(root).backgroundColor).toBe("rgb(238, 229, 204)");
-    expect(getComputedStyle(button).backgroundColor).toBe("rgb(24, 36, 55)");
+    expect(getComputedStyle(root).backgroundColor).toBe(seen("#eee5cc"));
+    expect(getComputedStyle(button).backgroundColor).toBe(seen("#182437"));
   });
 });
