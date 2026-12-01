@@ -8,7 +8,7 @@ import { Text } from "../kit/Text";
 import { Textarea } from "../kit/Textarea";
 import { useToast } from "../kit/Toast";
 import posthog from "../posthog";
-import { downloadText } from "./downloadText";
+import { ResponseLetterSheet } from "./ResponseLetterSheet";
 import {
   CATEGORY_LABELS,
   changesBySection,
@@ -556,46 +556,7 @@ function ResponseLetter({
   const changes = changesBySection(round);
   return (
     <section aria-labelledby="review-letter" className="review__step">
-      <Text as="h3" id="review-letter" variant="h4">
-        Response letter
-      </Text>
-      {round.letter ? null : (
-        <Text variant="small">
-          {ready
-            ? "Every reply in the letter is approved."
-            : "Approve a reply for every comment in the letter, or leave it out, to generate the letter."}
-        </Text>
-      )}
-      {round.letterStale ? (
-        <Text role="status" variant="small">
-          A reply changed after the letter was generated. Regenerate it before
-          exporting.
-        </Text>
-      ) : null}
-      <div className="stage-actions stage-actions--start">
-        <Button disabled={!ready} onClick={generate}>
-          {round.letter ? "Regenerate" : "Generate response letter"}
-        </Button>
-        {round.letter ? (
-          <Button
-            disabled={round.letterStale}
-            onClick={() =>
-              downloadText(
-                `response-letter-round-${round.number}.txt`,
-                round.letter ?? ""
-              )
-            }
-            variant="ghost"
-          >
-            Export letter
-          </Button>
-        ) : null}
-      </div>
-      {round.letter ? (
-        <Card>
-          <pre className="review__letter">{round.letter}</pre>
-        </Card>
-      ) : null}
+      <ResponseLetterSheet onGenerate={generate} ready={ready} round={round} />
       {round.letter ? (
         <Card
           footer={

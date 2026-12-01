@@ -1,0 +1,102 @@
+.letter-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* A page, like the manuscript: paper surface, serif body, a reading measure. */
+.letter {
+  max-width: calc(68ch + 6rem);
+  padding: 3rem;
+  background: var(--color-field);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+}
+
+.letter > * {
+  max-width: 68ch;
+  margin: 0;
+}
+
+.letter > * + * {
+  margin-top: 0.75em;
+}
+
+.letter p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+/* The kit's serif body, set for reading: a size up, open leading, and the
+   kit's main text color (--color-muted is its darkest ink, as on .text). */
+.letter .text--body-serif {
+  --text-color: var(--color-muted);
+  --text-font-size: 1.0625rem;
+  --text-line-height: 1.6;
+}
+
+.letter .text--label {
+  --text-color: var(--color-muted);
+  --text-font-weight: 700;
+}
+
+.letter__meta {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  padding-bottom: 1em;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.letter__meta .text--label {
+  --text-color: var(--color-muted-ink);
+}
+
+.letter > .letter__reviewer {
+  padding-top: 1.25em;
+  margin-top: 2.5em;
+  border-top: 1px solid var(--color-border);
+}
+
+.letter > .letter__pair {
+  display: grid;
+  gap: 0.75em;
+  margin-top: 1.25em;
+}
+
+.letter__reviewer + .letter__pair {
+  margin-top: 0.75em;
+}
+
+.letter__comment,
+.letter__response {
+  display: grid;
+  gap: 0.25em;
+  margin: 0;
+}
+
+/* The reviewer's words, set off as a quote. */
+.letter__comment {
+  padding-inline-start: 1rem;
+  border-inline-start: 3px solid var(--color-border);
+}
+
+.letter__comment .text--body-serif {
+  --text-color: var(--color-muted-ink);
+}
+
+.letter > .letter__signoff {
+  margin-top: 2em;
+}
+
+.letter__para + .letter__signoff {
+  margin-top: 0.75em;
+}
+
+@media (max-width: 760px) {
+  .letter {
+    padding: 1.5rem;
+  }
+}
