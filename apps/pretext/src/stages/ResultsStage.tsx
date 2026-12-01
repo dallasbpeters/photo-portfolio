@@ -27,6 +27,7 @@ import {
   resultById as rowById,
 } from "./studyData";
 import {
+  isReviewed,
   resultStatus,
   type StudyState,
   setDone,
@@ -79,9 +80,8 @@ export function ResultsStage({
   ).filter(([id]) =>
     rows.some((r) => r.category === id || state.resultCategories[r.id] === id)
   );
-  const eligible = (id: string) =>
-    state.reviewed.includes(id) && !state.excluded.includes(id);
-  const reviewed = rows.filter((r) => eligible(r.id)).length;
+  const eligible = (id: string) => !state.excluded.includes(id);
+  const reviewed = rows.filter((r) => isReviewed(state, r.id)).length;
   const excluded = state.excluded.length;
   const approved = evidenceFindings(state);
   const available = state.findings.filter(
@@ -187,8 +187,13 @@ export function ResultsStage({
   }
 
   const resultsTitle = `Results (${shownRows.length})`;
-  // Findings come from the reviewed results in the category shown.
-  const reviewedIds = shownRows.filter((r) => eligible(r.id)).map((r) => r.id);
+  // Findings come from the included results in the category shown that
+  // don't have one yet; deciding on a finding is what reviews a result.
+  const pendingIds = shownRows
+    .filter(
+      (r) => eligible(r.id) && !state.findings.some((f) => f.resultId === r.id)
+    )
+    .map((r) => r.id);
   const resultsList = (
     <div className="results-browser">
       <div className="result-actions">
@@ -196,20 +201,20 @@ export function ResultsStage({
         <Tag variant="excluded">Excluded</Tag>
         <Tag variant="not-reviewed">Not reviewed</Tag>
       </div>
-      {/* The one way to make findings: from the reviewed results in the
-          category shown, so a category tab is how to choose a few. */}
+      {/* The one way to make findings in bulk: from the included results in
+          the category shown, so a category tab is how to choose a few. */}
       <Button
-        disabled={!reviewedIds.length}
+        disabled={!pendingIds.length}
         leadingIcon={<Glyph icon={AiChat02Icon} />}
-        onClick={() => synthesise(reviewedIds)}
+        onClick={() => synthesise(pendingIds)}
         variant="ghost"
       >
-        {`Generate findings (${reviewedIds.length} reviewed)`}
+        {`Generate findings (${pendingIds.length} result${pendingIds.length === 1 ? "" : "s"})`}
       </Button>
       <Text className="results-browser__hint" variant="small">
-        {reviewedIds.length
-          ? "From the reviewed results in the category shown."
-          : "Mark results reviewed to generate findings from them."}
+        {pendingIds.length
+          ? "Approve or reject each finding to mark its result reviewed."
+          : "Every included result in this category has findings."}
       </Text>
       <ul className="results-browser__list">
         {shownRows.map((result) => {

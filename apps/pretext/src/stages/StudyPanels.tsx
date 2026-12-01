@@ -33,6 +33,7 @@ import {
   approvedFindings,
   draftedSections,
   fullTextReviewStatus,
+  isReviewed,
   openIssues,
   reviewPapers,
   type StudyState,
@@ -407,7 +408,7 @@ function summaryRows(state: StudyState, stage: number): [string, ReactNode][] {
       return [
         [
           "Reviewed",
-          `${active.filter((id) => state.reviewed.includes(id)).length} of ${active.length}`,
+          `${active.filter((id) => isReviewed(state, id)).length} of ${active.length}`,
         ],
         ["Open parsing issues", openIssues(state).length],
         ["Excluded", state.excluded.length],

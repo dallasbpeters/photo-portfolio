@@ -38,11 +38,11 @@ export const STAGE_TIPS: Partial<Record<number, StudyTip[]>> = {
   ],
   1: [
     {
-      body: "Select a table or figure, check it against the source, then mark it reviewed or exclude it.",
+      body: "Select a table or figure and check it against the source. Exclude it if it doesn't belong in the study.",
       title: "Review results",
     },
     {
-      body: "Generate findings from reviewed results. Edit and approve the findings you want to take into Evidence Screening.",
+      body: "Generate findings, then approve or reject each one. Deciding on a finding marks its result reviewed.",
       title: "Approve findings",
     },
   ],

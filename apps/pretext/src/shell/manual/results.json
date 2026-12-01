@@ -37,7 +37,7 @@
       "entries": [
         {
           "title": "Table review",
-          "body": "Select a table in the left list and check its data in the centre panel against your source. To compare with the original, choose Source beside the table title; it opens the source document at that table, and Back to Results & Findings returns you here. When the table matches, choose Mark Reviewed below the table description. Reset returns a reviewed or excluded table to Not reviewed. If the table parsed incorrectly or needs updating, create a revised version of it. Approving a finding from a table also marks the table Reviewed."
+          "body": "Select a table in the left list and check its data in the centre panel against your source. To compare with the original, choose Source beside the table title; it opens the source document at that table, and Back to Results & Findings returns you here. There is no separate review mark: approving or rejecting a finding from a table marks the table Reviewed. If the table parsed incorrectly or needs updating, create a revised version of it."
         },
         {
           "title": "Generate Finding",
@@ -45,7 +45,7 @@
         },
         {
           "title": "Generate selected",
-          "body": "To generate findings for several tables at once, tick the checkbox beside each reviewed table or standalone figure in the left list, then choose Generate selected in the Workspace panel. Only results marked Reviewed can be included, and any that already have findings are skipped. The button reads Generate all when every reviewed result is ticked, and Stop generation cancels the run."
+          "body": "To generate findings for several tables at once, choose a category tab, then Generate findings above the results list. Pretext drafts a finding for every included result in that category that doesn't have one yet; excluded results are skipped."
         },
         {
           "title": "Add Finding",
@@ -85,7 +85,7 @@
         },
         {
           "title": "Add new table",
-          "body": "You can add new tables to the project from Results & Findings or from Project setup. In Results & Findings, choose Add Results below the results list, keep Add tables selected, and upload a DOCX or RTF file of up to 20 MB. Check the tables Pretext parsed from it, then choose Add to Results. New tables appear in the list marked New; review them against your source and mark them Reviewed as you would any other table. Choose Add figure instead to add a figure from a DOCX, PNG, or JPG file."
+          "body": "You can add new tables to the project from Results & Findings or from Project setup. In Results & Findings, choose Add Results below the results list, keep Add tables selected, and upload a DOCX or RTF file of up to 20 MB. Check the tables Pretext parsed from it, then choose Add to Results. New tables appear in the list marked New; check them against your source and decide on their findings as you would for any other table. Choose Add figure instead to add a figure from a DOCX, PNG, or JPG file."
         },
         {
           "title": "Revised table versions",
@@ -97,7 +97,7 @@
         },
         {
           "title": "Exclude table",
-          "body": "Use Exclude Result, below the table description in the centre panel, to mark a table as not to be used for the manuscript. Its findings then stay out of Evidence Screening, Full Text Review, and the manuscript; for every other table, whether a finding goes on depends on its approval and Key mark. The table stays in the list marked Excluded. To undo it, choose Reset or Mark Reviewed."
+          "body": "Use Exclude Result, below the table description in the centre panel, to mark a table as not to be used for the manuscript. Its findings then stay out of Evidence Screening, Full Text Review, and the manuscript; for every other table, whether a finding goes on depends on its approval and Key mark. The table stays in the list marked Excluded. To undo it, choose Include result."
         },
         {
           "title": "Archived tables",

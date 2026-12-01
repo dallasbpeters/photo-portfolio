@@ -128,6 +128,14 @@ const initialFindings = (): GeneratedFinding[] =>
     text: resultRows[index].finding,
   }));
 
+/**
+ * A result is reviewed once one of its findings is approved or rejected:
+ * deciding on the finding is the review, so there is no separate mark.
+ */
+export const isReviewed = (state: StudyState, id: string) =>
+  !state.excluded.includes(id) &&
+  state.findings.some((f) => f.resultId === id && f.status !== "pending");
+
 export const approvedFindings = (state: StudyState) =>
   state.findings
     .filter(
@@ -194,6 +202,21 @@ export function seedStudy(project: string): StudyState {
     state.linkedFigures = [];
     state.files[0].detail = `Parsed ${raResults.length} tables`;
   } else if (past(1) || project === "LMX-318") {
+    // Past Results & Findings: every result has a decided finding. Findings
+    // added here stay out of the key set, so what carries forward is unchanged.
+    state.findings = resultRows.map((r) => {
+      const seeded = state.findings.find((f) => f.resultId === r.id);
+      if (seeded && seeded.status !== "pending") {
+        return seeded;
+      }
+      return {
+        id: seeded?.id ?? `seed-finding-${r.id}`,
+        key: false,
+        resultId: r.id,
+        status: "approved" as const,
+        text: r.finding,
+      };
+    });
     state.reviewed = resultRows.map((r) => r.id);
     state.resolved = resultRows.filter((r) => r.issue).map((r) => r.id);
   }
@@ -383,7 +406,8 @@ export const openIssues = (s: StudyState) =>
       s.resultOrder.includes(r.id) &&
       r.issue &&
       !s.resolved.includes(r.id) &&
-      !s.excluded.includes(r.id)
+      !s.excluded.includes(r.id) &&
+      !isReviewed(s, r.id)
   );
 
 export const shortlisted = (s: StudyState) =>
@@ -436,7 +460,7 @@ export function stageCounts(
     case 1: {
       const active = s.resultOrder.filter((id) => !s.excluded.includes(id));
       return {
-        done: active.filter((id) => s.reviewed.includes(id)).length,
+        done: active.filter((id) => isReviewed(s, id)).length,
         of: active.length,
         unit: "results reviewed",
       };
@@ -500,7 +524,7 @@ export function stageBlocker(s: StudyState, stage: number): string | null {
       }
       return stageProgress(s, 1) === 100
         ? null
-        : "Mark every included result reviewed first.";
+        : "Approve or reject a finding for every included result first.";
     case 2:
       return shortlisted(s).length
         ? null
@@ -539,5 +563,5 @@ export function resultStatus(state: StudyState, id: string) {
   if (state.excluded.includes(id)) {
     return "Excluded";
   }
-  return state.reviewed.includes(id) ? "Reviewed" : "Not reviewed";
+  return isReviewed(state, id) ? "Reviewed" : "Not reviewed";
 }
