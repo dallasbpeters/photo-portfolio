@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import useSWR from "swr";
 import {
+  adminGuidePath,
   brandGuidePath,
   brandSocialPath,
   KIT_UUID,
@@ -32,8 +33,12 @@ export function useRouteKit(
     if (!slug) {
       return;
     }
-    const short =
-      page === "guide" ? brandGuidePath(slug) : brandSocialPath(slug);
+    let short = brandSocialPath(slug);
+    if (page === "guide") {
+      short = pathname.startsWith("/admin/")
+        ? adminGuidePath(slug)
+        : brandGuidePath(slug);
+    }
     if (pathname !== short) {
       navigate(`${short}${hash}`, { replace: true });
     }

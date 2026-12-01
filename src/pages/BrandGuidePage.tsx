@@ -42,6 +42,7 @@ import { GuideSignature } from "../components/brandGuide/GuideSignature";
 import { useLiveSocialPosts } from "../components/brandGuide/GuideSocialPosts";
 import { brandFaces } from "../components/brandGuide/guideModel";
 import { guideTheme } from "../components/brandGuide/guideTheme";
+import { PageLoader } from "../components/ui/PageLoader";
 import { loadFontRef } from "../theme/remoteFonts";
 import { useGuideKit } from "./useGuideKit";
 import "../components/brandGuide/BrandGuide.css";
@@ -106,7 +107,7 @@ const guideParts = (
 ];
 
 export function BrandGuidePage() {
-  const { authed, error, kit, missing, mutate, preview, slug } = useGuideKit();
+  const { authed, error, kit, missing, mutate, slug } = useGuideKit();
 
   const doc = kit?.resolvedDoc;
   // Pages whose frames are still on their board (GuideGuidelines.tsx).
@@ -164,19 +165,16 @@ export function BrandGuidePage() {
     ) : (
       <div className="guide guide--message">
         <p>This brand guide isn't shared publicly.</p>
-        {preview ? (
-          <p>
-            Switch it to Public to share it.{" "}
-            <Link to="?">Exit client preview</Link>
-          </p>
-        ) : (
-          <Link to="/admin">Sign in</Link>
-        )}
+        <Link to="/admin">Sign in</Link>
       </div>
     );
   }
   if (!(kit && doc)) {
-    return <div className="guide guide--message">Loading…</div>;
+    return (
+      <div className="guide guide--message">
+        <PageLoader label="Loading the brand guide" />
+      </div>
+    );
   }
 
   const stack = (ref: string | null | undefined) => {
@@ -225,7 +223,6 @@ export function BrandGuidePage() {
               hasPosts={livePosts.length > 0}
               kit={kit}
               onSaved={mutate}
-              preview={preview}
               slug={slug}
             />
           }

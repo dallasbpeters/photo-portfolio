@@ -67,5 +67,8 @@ export const kitForSlug = <K extends SluggableKit>(
 /** A kit's guide, and its social posts page. */
 export const brandGuidePath = (slugOrId: string) =>
   `/brand/${encodeURIComponent(slugOrId)}`;
+/** The guide with its admin bar: only ever signed in, never sent out. */
+export const adminGuidePath = (slugOrId: string) =>
+  `/admin/brand-kits/${encodeURIComponent(slugOrId)}/guide`;
 export const brandSocialPath = (slugOrId: string) =>
   `${brandGuidePath(slugOrId)}/social`;

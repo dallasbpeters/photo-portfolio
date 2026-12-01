@@ -7,6 +7,7 @@ import {
   SOCIAL_NETWORKS,
 } from "../../config/socialPost";
 import { Button } from "../components/ui/button";
+import { PageLoader } from "../components/ui/PageLoader";
 import { clientConnectApi } from "../services/socialPostService";
 import "./ConnectAccountsPage.css";
 
@@ -72,7 +73,7 @@ export default function ConnectAccountsPage() {
   if (!info) {
     return (
       <main className="connect-page connect-page--empty">
-        <p className="connect-page__hint">Loading…</p>
+        <PageLoader className="connect-page__hint" label="Loading" />
       </main>
     );
   }

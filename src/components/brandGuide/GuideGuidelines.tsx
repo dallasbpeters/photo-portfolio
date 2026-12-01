@@ -6,6 +6,7 @@ import { type GuidePage, pageKey } from "../../../config/guidePages";
 import { FrameSlide } from "../../boards/present/FrameSlide";
 import type { BrandKit } from "../../services/brandKitService";
 import { boardsApi } from "../../services/portfolioService";
+import { PageLoader } from "../ui/PageLoader";
 import { guidePdf, type LiveFrame, layersFor } from "./guidePages";
 import { makeGuidePages } from "./makeGuidePages";
 import "./GuideGuidelines.css";
@@ -151,7 +152,7 @@ export function GuideGuidelines({ kit }: { kit: BrandKit }) {
           <PdfButton frames={frames} kit={kit} />
         </span>
       </div>
-      {loading ? <p role="status">Loading the pages…</p> : null}
+      {loading ? <PageLoader label="Loading the guideline pages" /> : null}
       {error ? <p role="status">Couldn’t load the pages’ board.</p> : null}
       {frames.map((f) => (
         <figure className="guide-guidelines__page" key={pageKey(f)}>

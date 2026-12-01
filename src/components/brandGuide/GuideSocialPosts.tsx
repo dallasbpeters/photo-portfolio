@@ -22,6 +22,7 @@ import { SocialCopy } from "../../boards/studio/socialCopy";
 import type { BrandKit } from "../../services/brandKitService";
 import { boardsApi } from "../../services/portfolioService";
 import type { BoardItem } from "../../types";
+import { PageLoader } from "../ui/PageLoader";
 import { GuideReel } from "./GuideReel";
 import { headlineOf } from "./postCopy";
 import "./GuideSocialPosts.css";
@@ -75,7 +76,11 @@ export function FramePicture({
   }
   return (
     <p role="status">
-      {error ? "Couldn’t render this frame." : "Loading frame…"}
+      {error ? (
+        "Couldn’t render this frame."
+      ) : (
+        <PageLoader label="Loading frame" size={20} />
+      )}
     </p>
   );
 }
@@ -130,7 +135,11 @@ export function SocialPost({ post }: { post: GuidePost }) {
         </SocialCopy.Provider>
       ) : (
         <p role="status">
-          {error || board ? "Source frame unavailable." : "Loading frame…"}
+          {error || board ? (
+            "Source frame unavailable."
+          ) : (
+            <PageLoader label="Loading frame" size={20} />
+          )}
         </p>
       )}
     </figure>

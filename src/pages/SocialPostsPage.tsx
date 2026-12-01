@@ -8,7 +8,7 @@ import {
   type GuidePost,
   postKey,
 } from "../../config/guideSocialPosts.js";
-import { brandGuidePath } from "../../config/kitSlug";
+import { adminGuidePath } from "../../config/kitSlug";
 import { SavedSocialBrand, socialBrandFor } from "../boards/studio/socialBrand";
 import { ConfirmProvider } from "../components/admin/ConfirmProvider";
 import { AddSocialPost } from "../components/socialPosts/AddSocialPost";
@@ -21,6 +21,7 @@ import {
 } from "../components/socialPosts/socialPostEdits";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
+import { PageLoader } from "../components/ui/PageLoader";
 import {
   Select,
   SelectContent,
@@ -69,7 +70,11 @@ export function SocialPostsPage() {
     );
   }
   if (!kit) {
-    return <p className="social-page__message">Loading…</p>;
+    return (
+      <div className="social-page__message">
+        <PageLoader label="Loading social posts" />
+      </div>
+    );
   }
 
   const posts = kit.doc.socialPosts;
@@ -112,7 +117,7 @@ export function SocialPostsPage() {
       <SavedSocialBrand.Provider value={socialBrandFor(kit)}>
         <main className="social-page dark" data-surface="board">
           <header className="social-page__head">
-            <Link className="social-page__back" to={brandGuidePath(kit.id)}>
+            <Link className="social-page__back" to={adminGuidePath(kit.id)}>
               <ArrowLeft aria-hidden size={14} /> {kit.name} guide
             </Link>
             <h1 className="social-page__title">Social posts</h1>

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { packGroups, type SocialPack } from "../../config/socialPack";
 import { BrandMark, SavedSocialBrand } from "../boards/studio/socialBrand";
+import { PageLoader } from "../components/ui/PageLoader";
 import { socialPacksApi } from "../services/socialPackService";
 import { downloadUrl, PackCard, type PackView } from "./socialPack/PackCard";
 import { PackViewer } from "./socialPack/PackViewer";
@@ -65,7 +66,7 @@ export default function SocialPackPage() {
   if (!pack) {
     return (
       <main aria-busy className="pack-page pack-page--empty board-fixed">
-        <p>Loading…</p>
+        <PageLoader label="Loading the social pack" />
       </main>
     );
   }

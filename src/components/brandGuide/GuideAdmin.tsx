@@ -1,4 +1,4 @@
-import { Eye, FileText, Megaphone, PenLine, Printer } from "lucide-react";
+import { FileText, Megaphone, PenLine, Printer } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -59,7 +59,6 @@ export function GuideBarActions({
   hasPages,
   hasPosts,
   kit,
-  preview = false,
   onSaved,
   slug,
 }: {
@@ -67,7 +66,6 @@ export function GuideBarActions({
   hasPages: boolean;
   hasPosts: boolean;
   kit: BrandKit;
-  preview?: boolean;
   onSaved: () => Promise<unknown>;
   slug: string | undefined;
 }) {
@@ -76,11 +74,6 @@ export function GuideBarActions({
   if (!authed) {
     return (
       <>
-        {preview ? (
-          <a className="guide-btn" href="?">
-            <Eye aria-hidden size={14} /> Exit client preview
-          </a>
-        ) : null}
         {hasPosts ? (
           <a
             className="guide-btn"
@@ -116,15 +109,6 @@ export function GuideBarActions({
       {slug ? (
         <PublicGuideSwitch kit={kit} onSaved={onSaved} slug={slug} />
       ) : null}
-      {/* Always offered: a private kit previews as "not shared", which is
-          what a client gets until it's switched to Public. */}
-      <a
-        className="guide-btn"
-        href="?as=client"
-        title="See the guide as a client does, without signing out"
-      >
-        <Eye aria-hidden size={14} /> Preview as client
-      </a>
       <button
         className="guide-btn"
         disabled={writing}

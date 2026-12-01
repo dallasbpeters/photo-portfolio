@@ -12,6 +12,7 @@ import { PageDesignView } from "../../boards/pages/PageDesignView";
 import { imageOf } from "../../boards/tools/itemContext";
 import { boardsApi } from "../../services/portfolioService";
 import type { BoardItem } from "../../types";
+import { PageLoader } from "../ui/PageLoader";
 import { FramePicture } from "./GuideSocialPosts";
 import { SlotImage } from "./SlotImage";
 import "./GuideHub.css";
@@ -75,7 +76,11 @@ function SlotPicture({
   if (!item) {
     return (
       <p className="hub-slot__status" role="status">
-        {loading ? "Loading…" : "The picture is no longer on its board."}
+        {loading ? (
+          <PageLoader label="Loading the picture" size={20} />
+        ) : (
+          "The picture is no longer on its board."
+        )}
       </p>
     );
   }
