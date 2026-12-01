@@ -18,6 +18,7 @@ import {
 } from "../shaders/shaderConfig";
 import { PageBreakpointBar } from "./PageBreakpointBar";
 import { PageCanvasInspector } from "./PageCanvasInspector";
+import { PageCanvasMenu } from "./PageCanvasMenu";
 import { PageCanvasStage } from "./PageCanvasStage";
 import { PageComponentEditor } from "./PageComponentEditor";
 import { PageDesignView } from "./PageDesignView";
@@ -108,6 +109,7 @@ export function PageCanvasEditor({
   const full = elements.length >= MAX_CONCEPT_ELEMENTS;
   // The component whose variants fill the canvas, Framer's component view.
   const [componentId, setComponentId] = useState<string | null>(null);
+  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const component = editor.all.find(
     (el) => el.id === componentId && el.group?.stateful
   );
@@ -332,6 +334,12 @@ export function PageCanvasEditor({
               ) : (
                 <PageCanvasStage
                   onBoxes={editor.setBoxes}
+                  onMenu={(id, point) => {
+                    if (!editor.selection.includes(id)) {
+                      setSelected(id);
+                    }
+                    setMenu(point);
+                  }}
                   onOpen={openComponent}
                   onSelect={setSelected}
                   onSelectMany={editor.selectMany}
@@ -358,6 +366,16 @@ export function PageCanvasEditor({
     </div>
   );
   return (
-    <LayerDragProvider move={editor.moveLayer}>{builder}</LayerDragProvider>
+    <LayerDragProvider move={editor.moveLayer}>
+      {builder}
+      {menu && editor.selected ? (
+        <PageCanvasMenu
+          at={menu}
+          editor={editor}
+          onClose={() => setMenu(null)}
+          onEditComponent={openComponent}
+        />
+      ) : null}
+    </LayerDragProvider>
   );
 }

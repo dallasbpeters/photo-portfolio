@@ -304,3 +304,41 @@ it("lays the page out for tablet and phone without touching desktop", async () =
   expect(latest?.breakpoints?.phone?.height).toBe(900);
   expect(latest?.height).toBe(600);
 });
+
+it("opens a right-click menu on a layer for paint order, hiding and delete", async () => {
+  await page.viewport(1440, 900);
+  await mount(design);
+  const openMenu = (name: string) =>
+    act(() =>
+      page
+        .getByRole("button", { exact: true, name: `Move ${name}` })
+        .element()
+        .dispatchEvent(
+          new MouseEvent("contextmenu", {
+            bubbles: true,
+            cancelable: true,
+            clientX: 300,
+            clientY: 300,
+          })
+        )
+    );
+  await openMenu("One");
+  const item = (name: string) => page.getByRole("menuitem", { name });
+  await act(() => item("Bring to front").click());
+  expect(latest?.concept.elements.map((el) => el.text)).toEqual(["Two", "One"]);
+  expect(document.querySelector('[aria-label="Layer actions"]')).toBeNull();
+
+  await act(() =>
+    page.getByRole("button", { exact: true, name: "Phone" }).click()
+  );
+  await openMenu("Two");
+  await act(() => item("Hide on phone").click());
+  expect(latest?.breakpoints?.phone?.hidden).toEqual([two.id]);
+
+  await act(() =>
+    page.getByRole("button", { exact: true, name: "Desktop" }).click()
+  );
+  await openMenu("Two");
+  await act(() => item("Delete").click());
+  expect(latest?.concept.elements.map((el) => el.text)).toEqual(["One"]);
+});
