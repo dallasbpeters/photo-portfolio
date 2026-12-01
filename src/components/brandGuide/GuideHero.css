@@ -50,8 +50,8 @@
 .guide-hero__card {
   position: relative;
   z-index: 1;
-  /* A 3:4 portrait, cropped to fit, never so tall it leaves no name. */
-  width: min(74%, calc((100svh - var(--guide-bar-h)) * 0.7 * 3 / 4));
+  /* A 4:3 landscape, cropped to fit, never so tall it leaves no name. */
+  width: min(74%, calc((100svh - var(--guide-bar-h)) * 0.62 * 4 / 3));
 }
 
 /* The card shows the picture only: no caption, no second shadow. */
