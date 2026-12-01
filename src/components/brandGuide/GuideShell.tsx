@@ -2,6 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useCurrentEntry } from "../../pages/DocShell";
+import { SectionComment } from "./GuideComments";
 import "./GuideShell.css";
 import { Rise, RiseTitle } from "./RiseText";
 
@@ -132,11 +133,16 @@ export function GuidePartHead({
   );
 }
 
-/** A section: a large title, a short intro to its right, then its blocks. */
+/**
+ * A section: a large title, a short intro to its right, then its blocks. A
+ * quiet Comment button sits at the head's right edge (GuideComments.tsx).
+ */
 export function GuideSectionHead({
+  commentable = true,
   intro,
   title,
 }: {
+  commentable?: boolean;
   intro?: ReactNode;
   title: string;
 }) {
@@ -144,6 +150,7 @@ export function GuideSectionHead({
     <div className="guide-sec__head">
       <RiseTitle className="guide-sec__title" text={title} />
       {intro ? <Rise className="guide-sec__intro">{intro}</Rise> : null}
+      {commentable ? <SectionComment section={title} /> : null}
     </div>
   );
 }
