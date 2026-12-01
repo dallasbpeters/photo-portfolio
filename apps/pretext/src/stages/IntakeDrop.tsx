@@ -91,7 +91,7 @@ export function IntakeDrop({
       >
         {prompt}
       </Upload>
-      <Label>DOCX, RTF, text-only PDF or images · up to 50 MB each</Label>
+      <Label>Word, RTF, PDF or image files, up to 50 MB each</Label>
       {count ? (
         <section
           aria-label="What are these documents?"

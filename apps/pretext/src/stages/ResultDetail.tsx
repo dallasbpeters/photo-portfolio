@@ -137,15 +137,20 @@ function KeyChoice({
  * and a second press takes the mark off again. Each press is confirmed.
  */
 function ReviewToggle({
+  excluded,
   label,
   onChange,
   reviewed,
 }: {
+  excluded: boolean;
   label: string;
   onChange: (reviewed: boolean) => void;
   reviewed: boolean;
 }) {
   const { toast } = useToast();
+  if (excluded) {
+    return null;
+  }
   return (
     <Button
       aria-pressed={reviewed}
@@ -164,6 +169,71 @@ function ReviewToggle({
     >
       {reviewed ? "Reviewed" : "Mark Reviewed"}
     </Button>
+  );
+}
+
+/** "8 rows · from Results.docx": what the result holds and where it came from. */
+function resultSummary(row: ResultRow, source: string) {
+  const table = previewInfo(row);
+  let holds = "Text";
+  if (table) {
+    holds = `${table.rows.length} row${table.rows.length === 1 ? "" : "s"}`;
+  } else if (row.kind === "figure") {
+    holds = "Figure";
+  }
+  return source ? `${holds} · from ${source}` : holds;
+}
+
+/** An excluded result can't hold findings: one line and the way back. */
+function ExcludedFindings({
+  label,
+  onInclude,
+}: {
+  label: string;
+  onInclude: () => void;
+}) {
+  return (
+    <Card title={`Findings for ${label}`}>
+      <Text>This result is excluded. Include it to add findings.</Text>
+      <div className="result-actions">
+        <Button onClick={onInclude} variant="ghost">
+          Include result
+        </Button>
+      </div>
+    </Card>
+  );
+}
+
+/** Exclude and Include share one button; Clear review undoes either mark. */
+function ExclusionActions({
+  excluded,
+  onClear,
+  onExclude,
+  reviewed,
+}: {
+  excluded: boolean;
+  onClear: () => void;
+  onExclude: (excluded: boolean) => void;
+  reviewed: boolean;
+}) {
+  return (
+    <>
+      <ButtonGroupItem
+        aria-pressed={excluded}
+        icon={<ExcludeIcon />}
+        onClick={() => onExclude(!excluded)}
+        tone="danger"
+      >
+        {excluded ? "Include result" : "Exclude result"}
+      </ButtonGroupItem>
+      <ButtonGroupItem
+        disabled={!(reviewed || excluded)}
+        icon={<ResetIcon />}
+        onClick={onClear}
+      >
+        Clear review
+      </ButtonGroupItem>
+    </>
   );
 }
 
@@ -195,8 +265,23 @@ export function ResultDetail({
   const excluded = state.excluded.includes(row.id);
   const eligible = reviewed && !excluded;
   const findings = state.findings.filter((f) => f.resultId === row.id);
-  const table = previewInfo(row);
   const linked = resultById.get(state.figureLinks[row.id]);
+  const { toast } = useToast();
+  /** Clears the review and the exclusion, with a way to put them back. */
+  function clearReview() {
+    const before = { excluded, reviewed };
+    review("reset");
+    toast(`${label}'s review cleared.`, {
+      actionLabel: "Undo",
+      onAction: () =>
+        update((s) => ({
+          ...s,
+          excluded: toggleIn(s.excluded, row.id, before.excluded),
+          resolved: toggleIn(s.resolved, row.id, before.reviewed),
+          reviewed: toggleIn(s.reviewed, row.id, before.reviewed),
+        })),
+    });
+  }
   function review(status: "reviewed" | "excluded" | "reset") {
     update((s) => ({
       ...s,
@@ -255,7 +340,9 @@ export function ResultDetail({
   const displayFindings = selectedFindingId
     ? findings.filter((f) => f.id === selectedFindingId)
     : findings;
-  const findingSection = (
+  const findingSection = excluded ? (
+    <ExcludedFindings label={label} onInclude={() => review("reset")} />
+  ) : (
     <section className="results-stack">
       <div className="result-actions result-actions--split">
         <Text as="h2" variant="h4">
@@ -353,10 +440,7 @@ export function ResultDetail({
             </Button>
           </div>
         </header>
-        <Text>
-          Parsed result {row.kind}. {row.title}.
-          {table && ` ${table.rows.length} extracted data rows.`}
-        </Text>
+        <Text variant="small">{resultSummary(row, source)}</Text>
         {/* The result's own data, inside its container, above its actions. */}
         <ResultPreview row={row} />
         {row.issue && !state.resolved.includes(row.id) && !excluded && (
@@ -364,26 +448,18 @@ export function ResultDetail({
         )}
         <div className="result-actions result-actions--end">
           <ReviewToggle
+            excluded={excluded}
             label={label}
             onChange={(on) => review(on ? "reviewed" : "reset")}
             reviewed={eligible}
           />
           <ButtonGroup label="Result actions">
-            <ButtonGroupItem
-              aria-pressed={excluded}
-              disabled={excluded}
-              icon={<ExcludeIcon />}
-              onClick={() => review("excluded")}
-              tone="danger"
-            >
-              Exclude Results
-            </ButtonGroupItem>
-            <ButtonGroupItem
-              icon={<ResetIcon />}
-              onClick={() => review("reset")}
-            >
-              Reset
-            </ButtonGroupItem>
+            <ExclusionActions
+              excluded={excluded}
+              onClear={clearReview}
+              onExclude={(on) => review(on ? "excluded" : "reset")}
+              reviewed={reviewed}
+            />
             {row.kind === "table" && (
               <ButtonGroupItem
                 icon={<LinkedFigureIcon />}

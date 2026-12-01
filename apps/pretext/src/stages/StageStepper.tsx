@@ -14,6 +14,7 @@ import { Glyph } from "./Glyph";
 import {
   frontier,
   openIssues,
+  reviewPapers,
   type StudyState,
   setDone,
   stageBlocker,
@@ -46,6 +47,10 @@ function stepBadge(
   if (stage === current) {
     return ["active", "In progress"];
   }
+  // Full Text Review holds only shortlisted papers: say so while there are none.
+  if (stage === 3 && !reviewPapers(state).length) {
+    return ["not-yet-available", "No papers yet"];
+  }
   if (stage <= frontier(state) || (state.done[0] && stage < 4)) {
     return ["ready-to-open", "Ready to open"];
   }
@@ -54,11 +59,14 @@ function stepBadge(
 
 const FOLDED_KEY = "pretext-stepper-folded";
 
+/** Phones start folded, so the work is in view; a choice made sticks. */
 const readFolded = () => {
+  const narrow = () => window.matchMedia("(max-width: 760px)").matches;
   try {
-    return localStorage.getItem(FOLDED_KEY) === "1";
+    const saved = localStorage.getItem(FOLDED_KEY);
+    return saved === null ? narrow() : saved === "1";
   } catch {
-    return false;
+    return narrow();
   }
 };
 

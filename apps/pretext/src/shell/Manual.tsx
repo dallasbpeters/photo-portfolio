@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "../kit/Button";
 import { Divider } from "../kit/Divider";
 import { Input } from "../kit/Input";
@@ -40,12 +40,56 @@ function EntryBody({ body }: { body: string }) {
   );
 }
 
+/** The section heading nearest the top of the window, as the reader scrolls. */
+function useCurrentSection(ids: string[]) {
+  const [current, setCurrent] = useState(ids[0] ?? "");
+  const key = ids.join("|");
+  useEffect(() => {
+    const headings = key
+      .split("|")
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    if (!headings.length) {
+      return;
+    }
+    const update = () => {
+      // The last heading above a line a fifth of the way down the window.
+      const line = window.innerHeight / 5;
+      const passed = headings.filter(
+        (h) => h.getBoundingClientRect().top <= line
+      );
+      // At the foot of the page the last sections can't reach the line.
+      const atEnd =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 2;
+      const last = headings.at(-1) ?? headings[0];
+      setCurrent((atEnd ? last : (passed.at(-1) ?? headings[0])).id);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, [key]);
+  return current;
+}
+
+/** Who an entry is for, named as such rather than as bare pills. */
+function EntryRoles({ roles }: { roles: string[] }) {
+  return (
+    <Text className="manual__roles" variant="small">
+      Applies to: {roles.join(", ")}
+    </Text>
+  );
+}
+
 export function Manual({ chapter: initial = "" }: { chapter?: string }) {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(initial || "setup");
   const term = query.trim().toLowerCase();
   const matches = chapters.filter((item) => matchesSearch(item, term));
   const chapter = matches.find((item) => item.id === selected) ?? matches[0];
+  const current = useCurrentSection(
+    chapter?.sections.map(({ title }) => sectionId(title)) ?? []
+  );
   function jump(id: string) {
     const heading = document.getElementById(id);
     heading?.focus({ preventScroll: true });
@@ -69,7 +113,7 @@ export function Manual({ chapter: initial = "" }: { chapter?: string }) {
                   setSelected(item.id);
                   requestAnimationFrame(() => jump("manual-chapter"));
                 }}
-                variant={chapter?.id === item.id ? "primary" : "no-border-text"}
+                variant="no-border-text"
               >
                 {item.title}
               </Button>
@@ -78,6 +122,9 @@ export function Manual({ chapter: initial = "" }: { chapter?: string }) {
                   {chapter.sections.map(({ title }) => (
                     <li key={title}>
                       <Button
+                        aria-current={
+                          current === sectionId(title) ? "location" : undefined
+                        }
                         onClick={() => jump(sectionId(title))}
                         variant="no-border-text"
                       >
@@ -110,14 +157,20 @@ export function Manual({ chapter: initial = "" }: { chapter?: string }) {
         </header>
         {chapter ? (
           <article aria-labelledby="manual-chapter" className="manual__article">
-            <Text as="h2" id="manual-chapter" tabIndex={-1} variant="h3">
+            <Text as="h2" id="manual-chapter" tabIndex={-1} variant="h2">
               {chapter.title}
             </Text>
             <Divider />
             <Text>{chapter.intro}</Text>
             {chapter.sections.map(({ title, entries }) => (
               <section key={title}>
-                <Text as="h3" id={sectionId(title)} tabIndex={-1} variant="h4">
+                <Text
+                  as="h3"
+                  className="manual__section-title"
+                  id={sectionId(title)}
+                  tabIndex={-1}
+                  variant="h3"
+                >
                   {title}
                 </Text>
                 {entries.map((entry) => (
@@ -126,7 +179,7 @@ export function Manual({ chapter: initial = "" }: { chapter?: string }) {
                       {entry.title}
                     </Text>
                     {entry.roles !== undefined && (
-                      <Text variant="small">{entry.roles.join(" · ")}</Text>
+                      <EntryRoles roles={entry.roles} />
                     )}
                     <EntryBody body={entry.body} />
                   </div>

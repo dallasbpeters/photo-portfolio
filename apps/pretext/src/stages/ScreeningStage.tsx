@@ -365,56 +365,67 @@ export function ScreeningStage({
       ) : (
         <EvidenceDetail finding={finding} project={project} />
       )}
-      <section
-        aria-label="Evidence Screening Results"
-        className="screening__results"
-      >
-        <div className="screening__sticky">
-          <header className="screening__header">
-            <div>
-              <Text as="h2" variant="section-heading">
-                <Glyph icon={FilterIcon} /> Evidence Screening Results
+      {background && !topic ? (
+        <Card title="Search the literature for background">
+          <Text>
+            Background topics give your Introduction and Discussion context.
+            Accept a proposed topic, or add your own, from the list on the left.
+            Pretext then searches PubMed for it and lists the papers here for
+            you to shortlist or exclude.
+          </Text>
+        </Card>
+      ) : (
+        <section
+          aria-label="Evidence Screening Results"
+          className="screening__results"
+        >
+          <div className="screening__sticky">
+            <header className="screening__header">
+              <div>
+                <Text as="h2" variant="section-heading">
+                  <Glyph icon={FilterIcon} /> Evidence Screening Results
+                </Text>
+              </div>
+              <ButtonGroup label="Evidence results">
+                {resultViews.map((name) => (
+                  <ButtonGroupItem
+                    aria-pressed={view === name}
+                    key={name}
+                    onClick={() => setView(name)}
+                  >
+                    {name} ({viewCounts[name] ?? 0})
+                  </ButtonGroupItem>
+                ))}
+              </ButtonGroup>
+            </header>
+            <div className="screening__filters">
+              <Input
+                label="Filter by keyword"
+                onBlur={logSearch}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    logSearch();
+                  }
+                }}
+                onValueChange={(value) => {
+                  if (!value.trim()) {
+                    logSearch();
+                    setLoggedQuery("");
+                  }
+                  setQuery(value);
+                }}
+                placeholder="Filter by keyword…"
+                value={query}
+                variant="search"
+              />
+              <Text aria-live="polite" variant="small">
+                Showing {visible.length} of {results.length} papers
               </Text>
             </div>
-            <ButtonGroup label="Evidence results">
-              {resultViews.map((name) => (
-                <ButtonGroupItem
-                  aria-pressed={view === name}
-                  key={name}
-                  onClick={() => setView(name)}
-                >
-                  {name} ({viewCounts[name] ?? 0})
-                </ButtonGroupItem>
-              ))}
-            </ButtonGroup>
-          </header>
-          <div className="screening__filters">
-            <Input
-              label="Filter by keyword"
-              onBlur={logSearch}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  logSearch();
-                }
-              }}
-              onValueChange={(value) => {
-                if (!value.trim()) {
-                  logSearch();
-                  setLoggedQuery("");
-                }
-                setQuery(value);
-              }}
-              placeholder="Filter by keyword…"
-              value={query}
-              variant="search"
-            />
-            <Text aria-live="polite" variant="small">
-              Showing {visible.length} of {results.length} papers
-            </Text>
           </div>
-        </div>
-        {list}
-      </section>
+          {list}
+        </section>
+      )}
     </div>
   );
 }

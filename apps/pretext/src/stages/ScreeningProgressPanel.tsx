@@ -174,18 +174,27 @@ export function ScreeningProgressPanel({
   return (
     <Panel
       className="study-panel study-panel--right screening-progress"
-      // In the footer, with every other panel's actions; the header holds
+      // Continue sits in the footer so it stays in view; the header holds
       // only the title.
       footer={
         <div className="study-panel__actions">
           <Button
-            leadingIcon={<Glyph icon={FileDownloadIcon} />}
-            onClick={() => exportSearchLog(state.searchLog)}
-            title="A CSV of every search across findings and topics: database, date, query and record counts"
-            variant="ghost"
+            onClick={() => {
+              if (total) {
+                update((s) => setDone(s, 2, true));
+              }
+              go(projectPath(project, "full-text"));
+            }}
+            trailingIcon={<Glyph icon={ArrowRight01Icon} />}
+            variant={total ? "primary" : "ghost"}
           >
-            Export search log
+            Continue to Full Text Review
           </Button>
+          {total ? null : (
+            <Text variant="small">
+              Shortlist a paper first, or add one directly in Full Text Review.
+            </Text>
+          )}
         </div>
       }
       onOpenChange={onOpenChange}
@@ -196,10 +205,22 @@ export function ScreeningProgressPanel({
     >
       <div className="screening-progress__sections">
         <section>
-          <Text variant="small">Human decisions for the selected topic.</Text>
-          <Tag variant="shortlisted">{count("shortlisted")} shortlisted</Tag>
-          <Tag variant="excluded">{count("excluded")} excluded</Tag>
-          <Tag variant="not-reviewed">{pending} unreviewed</Tag>
+          {topicId && topicId !== "project" ? (
+            <>
+              <Text variant="small">
+                Your decisions on the selected finding or topic.
+              </Text>
+              <Tag variant="shortlisted">
+                {count("shortlisted")} shortlisted
+              </Tag>
+              <Tag variant="excluded">{count("excluded")} excluded</Tag>
+              <Tag variant="not-reviewed">{pending} unreviewed</Tag>
+            </>
+          ) : (
+            <Text variant="small">
+              Progress appears once you select a Key finding or topic.
+            </Text>
+          )}
         </section>
         <section>
           <Text as="h3" variant="section-heading">
@@ -227,6 +248,24 @@ export function ScreeningProgressPanel({
         </section>
         <section>
           <Text as="h3" variant="section-heading">
+            Records
+          </Text>
+          <Button
+            disabled={!state.searchLog.length}
+            leadingIcon={<Glyph icon={FileDownloadIcon} />}
+            onClick={() => exportSearchLog(state.searchLog)}
+            title={
+              state.searchLog.length
+                ? "A CSV of every search across findings and topics: database, date, query and record counts"
+                : "Nothing to export until a search has run"
+            }
+            variant="no-border-text"
+          >
+            Export search log (CSV)
+          </Button>
+        </section>
+        <section>
+          <Text as="h3" variant="section-heading">
             Start Again
           </Text>
           <Dialog
@@ -244,24 +283,6 @@ export function ScreeningProgressPanel({
               </Button>
             }
           />
-        </section>
-        <section>
-          <Button
-            onClick={() => {
-              if (total) {
-                update((s) => setDone(s, 2, true));
-              }
-              go(projectPath(project, "full-text"));
-            }}
-            trailingIcon={<Glyph icon={ArrowRight01Icon} />}
-          >
-            Continue to Full Text Review
-          </Button>
-          {!total && (
-            <Text variant="small">
-              Add a paper directly or return later after shortlisting.
-            </Text>
-          )}
         </section>
       </div>
     </Panel>

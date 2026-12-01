@@ -297,7 +297,9 @@ function FullTextProgressPanel({
   update: UpdateStudy;
 }) {
   const list = reviewPapers(state);
-  const blocked = !list.length || Boolean(stageBlocker(state, 3));
+  const blocker = list.length
+    ? stageBlocker(state, 3)
+    : "Add a paper and link a passage to a finding first.";
   return (
     <Panel
       {...panel}
@@ -307,14 +309,14 @@ function FullTextProgressPanel({
           <Button
             leadingIcon={<Glyph icon={ArrowLeft01Icon} />}
             onClick={() => go(projectPath(project, "evidence"))}
-            variant="ghost"
+            variant="no-border-text"
           >
             Back to Evidence Screening
           </Button>
           <Button
-            disabled={blocked}
+            disabled={Boolean(blocker)}
             leadingIcon={
-              blocked ? <Glyph icon={CircleLock02Icon} /> : undefined
+              blocker ? <Glyph icon={CircleLock02Icon} /> : undefined
             }
             onClick={() => {
               update((s) => setDone(s, 3, true));
@@ -323,6 +325,7 @@ function FullTextProgressPanel({
           >
             Continue to Manuscript Drafting
           </Button>
+          {blocker ? <Text variant="small">{blocker}</Text> : null}
         </div>
       }
       title="Review Progress"
@@ -330,43 +333,53 @@ function FullTextProgressPanel({
     >
       <div className="full-text-progress">
         <Text variant="small">
-          These counts describe the loaded list and use the same status icon.
+          {list.length
+            ? "Track each paper from full text to reviewed."
+            : "Progress appears here once you add a paper."}
         </Text>
-        <Card title="Papers">
-          <ul>
-            {reviewStatuses.map((status) => (
-              <li key={status}>
-                <Tag variant={status} />
-                <span>
-                  {
-                    list.filter(
-                      (paper) => fullTextReviewStatus(state, paper) === status
-                    ).length
-                  }
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Card>
-        <Button
-          leadingIcon={<Glyph icon={FileDownloadIcon} />}
-          onClick={() => {
-            const findings = approvedFindings(state);
-            const summary = findings.map((f) =>
-              [
-                f.label,
-                state.interpretations[f.id]?.trim() || "No interpretation yet.",
-              ].join("\n")
-            );
-            downloadText(
-              `${project}-interpretations.txt`,
-              [`${project} · Interpretations summary`, ...summary].join("\n\n")
-            );
-          }}
-          variant="ghost"
-        >
-          Export interpretations
-        </Button>
+        {list.length ? (
+          <>
+            <Card title="Papers">
+              <ul>
+                {reviewStatuses.map((status) => (
+                  <li key={status}>
+                    <Tag variant={status} />
+                    <span>
+                      {
+                        list.filter(
+                          (paper) =>
+                            fullTextReviewStatus(state, paper) === status
+                        ).length
+                      }
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+            <Button
+              leadingIcon={<Glyph icon={FileDownloadIcon} />}
+              onClick={() => {
+                const findings = approvedFindings(state);
+                const summary = findings.map((f) =>
+                  [
+                    f.label,
+                    state.interpretations[f.id]?.trim() ||
+                      "No interpretation yet.",
+                  ].join("\n")
+                );
+                downloadText(
+                  `${project}-interpretations.txt`,
+                  [`${project} · Interpretations summary`, ...summary].join(
+                    "\n\n"
+                  )
+                );
+              }}
+              variant="ghost"
+            >
+              Export interpretations
+            </Button>
+          </>
+        ) : null}
       </div>
     </Panel>
   );
@@ -377,9 +390,15 @@ function FullTextProgressPanel({
 function summaryRows(state: StudyState, stage: number): [string, ReactNode][] {
   switch (stage) {
     case 0:
+      // A readiness checklist: what is in, what is still needed, what is
+      // optional. The file counts themselves are on each card.
       return fileSections.map((section) => {
         const files = state.files.filter((f) => f.category === section.id);
-        return [section.title, plural(files.length, "file")];
+        let standing = section.required ? "Still needed" : "Optional";
+        if (files.length) {
+          standing = `Added · ${plural(files.length, "file")}`;
+        }
+        return [section.title, standing];
       });
     case 1: {
       const active = state.resultOrder.filter(

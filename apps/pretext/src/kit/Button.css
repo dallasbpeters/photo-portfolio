@@ -266,7 +266,7 @@
 /* Touch screens get the 44px target on every button, icon-only ones too. */
 @media (pointer: coarse) {
   .button {
-    min-block-size: 44px;
     min-inline-size: 44px;
+    min-block-size: 44px;
   }
 }
