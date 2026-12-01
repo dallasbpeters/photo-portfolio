@@ -44,7 +44,7 @@ const TAGS: [TagVariant, string][] = [
     "The paper has no readable text yet. Add a PDF or paste it.",
   ],
   ["ready-to-review", "Text is in; read it and link passages."],
-  ["reviewed", "Read and marked reviewed."],
+  ["reviewed", "At least one passage linked to a finding or topic."],
   ["not-reviewed", "A result nobody has decided on yet."],
   ["shortlisted", "Kept as evidence for a finding or topic."],
   ["excluded", "Left out on purpose. Undo by including it again."],
