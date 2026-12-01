@@ -12,7 +12,6 @@ import {
 import { authClient } from "./auth";
 import { Dashboard, Login } from "./EntryScreens";
 import { Button } from "./kit/Button";
-import { Card } from "./kit/Card";
 import { Skeleton } from "./kit/Skeleton";
 import { Text } from "./kit/Text";
 import { useToast } from "./kit/Toast";
@@ -81,20 +80,35 @@ const ENTRY_AREAS = ["login", "signed-out", "signup", "reset", "contact"];
 /** Entry pages that send someone already signed in to the dashboard. */
 const SIGN_IN_AREAS = new Set(["login", "signed-out"]);
 
-function NotFound({ message }: { message: string }) {
+/**
+ * The error page. It names what happened, the likely cause, that work is
+ * safe, and the way back, so a stale link is never a dead end.
+ */
+function NotFound({ cause, title }: { cause: string; title: string }) {
+  useEffect(() => {
+    const previous = document.title;
+    document.title = `${title} – Pretext`;
+    return () => {
+      document.title = previous;
+    };
+  }, [title]);
   return (
-    <main className="shell-page">
-      <Card title="Page not found">
-        <Text variant="body">{message}</Text>
-        <div className="shell-page__actions">
+    <main className="shell-page shell-page--error">
+      <Text variant="h1">{title}</Text>
+      <Text variant="body">{cause}</Text>
+      <Text variant="body">Your projects and drafts are saved.</Text>
+      <div className="shell-page__actions">
+        <Button onClick={() => go("/dashboard")}>Back to your projects</Button>
+        {window.history.length > 1 ? (
           <Button
             leadingIcon={<AppIcon icon={ArrowLeft01Icon} />}
-            onClick={() => go("/dashboard")}
+            onClick={() => window.history.back()}
+            variant="ghost"
           >
-            Back to projects
+            Go back
           </Button>
-        </div>
-      </Card>
+        ) : null}
+      </div>
     </main>
   );
 }
@@ -213,7 +227,10 @@ function WorkspaceContent({
   }
 
   let content = (
-    <NotFound message="That address doesn't match a screen in this demo." />
+    <NotFound
+      cause="The address may be mistyped, or the page may have moved."
+      title="Page not found"
+    />
   );
   const page = PAGES[area];
   if (page) {
@@ -237,7 +254,8 @@ function WorkspaceContent({
   } else if (area === "project" && !project) {
     content = (
       <NotFound
-        message={`There is no project called “${routeId}”. It may have been deleted.`}
+        cause={`There is no project called “${routeId}” that you can open. It may have been deleted, or you may not have access to it.`}
+        title="Project not available"
       />
     );
   } else if (project) {

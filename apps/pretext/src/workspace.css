@@ -565,8 +565,14 @@ th {
   gap: 0.5rem;
   margin-top: 0.75rem;
 }
+.shell-page--error {
+  padding-top: 4rem;
+}
 @media (max-width: 760px) {
   .shell-page {
     padding: 1rem;
+  }
+  .shell-page--error .shell-page__actions {
+    flex-direction: column;
   }
 }

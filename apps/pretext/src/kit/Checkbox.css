@@ -72,3 +72,14 @@
 .checkbox .checkbox__input:focus-visible {
   outline: none;
 }
+
+@media (pointer: coarse) {
+  .checkbox {
+    min-block-size: 44px;
+  }
+
+  .checkbox__input {
+    inline-size: 24px;
+    block-size: 24px;
+  }
+}
