@@ -61,10 +61,11 @@ function FindingLead({ id, text }: { id: string; text: string }) {
   const [open, setOpen] = useState(false);
   const [lead] = text.split(SENTENCE_BREAK);
   const long = lead.length < text.length;
+  const shown = open || !long ? text : lead;
   return (
     <div className="full-text__finding-lead">
       <Text as="h1" id={id} variant="h3">
-        {open || !long ? text : lead}
+        {shown}
       </Text>
       {long ? (
         <Button
