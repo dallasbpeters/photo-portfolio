@@ -26,6 +26,7 @@ import {
   hasGuidance,
   STAGE_TIPS,
   StageGuidance,
+  StageTip,
   StudyTips,
 } from "./stages/StudyTips";
 import { useStudy } from "./stages/useStudy";
@@ -149,76 +150,66 @@ function InstructionsTitle({ stage }: { stage: number }) {
   return <>Tips for {stages[stage][0]}</>;
 }
 
-const SEEN_KEY = "pretext-tips-seen";
-
-/** Stages whose tips the person has already closed once. */
-function seenStages(): string[] {
-  try {
-    return JSON.parse(localStorage.getItem(SEEN_KEY) ?? "[]");
-  } catch {
-    return [];
-  }
-}
-
-/**
- * The tips open by themselves on a first visit to a stage, so a newcomer
- * sees them; once closed they stay closed there, and reopen on a click.
- */
-function useFirstVisitOpen(slug: string) {
-  const [open] = useState(() => !seenStages().includes(slug));
-  const onValueChange = (next: string[]) => {
-    if (next.length === 0 && !seenStages().includes(slug)) {
-      try {
-        localStorage.setItem(SEEN_KEY, JSON.stringify([...seenStages(), slug]));
-      } catch {
-        // Without storage the tips simply open again next visit.
-      }
-    }
-  };
-  return { defaultValue: open ? ["instructions"] : [], onValueChange };
-}
+/** One line on where to begin, shown until dismissed, per stage. */
+const START_HERE = [
+  "Start here: upload your Study Results and your protocol. The tips above explain each file.",
+  "Start here: open the first result on the left, check it against your table, then approve or reject its finding.",
+  "Start here: choose a Key finding on the left and run its literature search.",
+  "Start here: open a shortlisted paper and link the passages that support a finding.",
+  // Drafting Setup opens with its own start-here note.
+  null,
+];
 
 function StageInstructions({ stage }: { stage: number }) {
   const [, , slug] = stages[stage];
-  const firstVisit = useFirstVisitOpen(slug);
+  const startText = START_HERE[stage];
+  const start = startText ? (
+    <StageTip id={`start-${slug}`}>{startText}</StageTip>
+  ) : null;
   // Every stage takes its Tips and Watch out from the user manual.
   if (hasGuidance(slug)) {
     return (
+      <>
+        <Accordion
+          className="study__instructions"
+          defaultValue={[]}
+          items={[
+            {
+              details: <StageGuidance chapterId={slug} />,
+              leadingIcon: <Glyph icon={InfoIcon} />,
+              summary: (
+                <Link className="study__manual-link" href={`#/help/${slug}`}>
+                  <Glyph icon={BookOpen01Icon} />
+                  Read more in the user manual
+                </Link>
+              ),
+              title: <InstructionsTitle stage={stage} />,
+              value: "instructions",
+            },
+          ]}
+        />
+        {start}
+      </>
+    );
+  }
+  const tips = STAGE_TIPS[stage];
+  return (
+    <>
       <Accordion
         className="study__instructions"
-        {...firstVisit}
+        defaultValue={tips ? [] : ["instructions"]}
         items={[
           {
-            details: <StageGuidance chapterId={slug} />,
+            details: tips ? <StudyTips tips={tips} /> : INSTRUCTIONS[stage],
             leadingIcon: <Glyph icon={InfoIcon} />,
-            summary: (
-              <Link className="study__manual-link" href={`#/help/${slug}`}>
-                <Glyph icon={BookOpen01Icon} />
-                Read more in the user manual
-              </Link>
-            ),
+            summary: undefined,
             title: <InstructionsTitle stage={stage} />,
             value: "instructions",
           },
         ]}
       />
-    );
-  }
-  const tips = STAGE_TIPS[stage];
-  return (
-    <Accordion
-      className="study__instructions"
-      defaultValue={tips ? [] : ["instructions"]}
-      items={[
-        {
-          details: tips ? <StudyTips tips={tips} /> : INSTRUCTIONS[stage],
-          leadingIcon: <Glyph icon={InfoIcon} />,
-          summary: undefined,
-          title: <InstructionsTitle stage={stage} />,
-          value: "instructions",
-        },
-      ]}
-    />
+      {start}
+    </>
   );
 }
 

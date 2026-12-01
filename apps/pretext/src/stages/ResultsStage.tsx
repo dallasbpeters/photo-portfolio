@@ -16,6 +16,7 @@ import { Tag } from "../kit/Tag";
 import { Text } from "../kit/Text";
 import { go, projectPath } from "../navigation";
 import posthog from "../posthog";
+import { ApprovedFindings } from "./ApprovedFindings";
 import { evidenceFindings } from "./EvidenceFindings";
 import { Glyph } from "./Glyph";
 import { ResultDetail } from "./ResultDetail";
@@ -426,12 +427,7 @@ export function ResultsStage({
               <Text as="h3" variant="section-heading">
                 Approved Findings
               </Text>
-              {approved.map((f) => (
-                <Card key={f.id}>{f.title}</Card>
-              ))}
-              {approved.length === 0 && (
-                <Text variant="small">No approved findings yet.</Text>
-              )}
+              <ApprovedFindings state={state} />
             </div>
           </Panel>
         </aside>
