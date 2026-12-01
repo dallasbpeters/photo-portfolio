@@ -28,6 +28,37 @@ import { usePageCanvas } from "./usePageCanvas";
 import { usePageEditorDialog } from "./usePageEditorDialog";
 import "./PageCanvasEditor.css";
 
+/** ⌘A selects every layer, Delete removes the selection and ⌘D copies
+ * it, unless a field has the keys. */
+const canvasShortcut = (
+  event: KeyboardEvent<HTMLDivElement>,
+  editor: ReturnType<typeof usePageCanvas>
+) => {
+  if (
+    event.target instanceof HTMLElement &&
+    event.target.closest("input, textarea, select, [contenteditable=true]")
+  ) {
+    return;
+  }
+  const command = event.metaKey || event.ctrlKey;
+  const key = event.key.toLowerCase();
+  if (command && key === "a") {
+    event.preventDefault();
+    editor.selectMany(editor.elements.map((el) => el.id));
+    return;
+  }
+  if (!editor.selected) {
+    return;
+  }
+  if (!command && (key === "delete" || key === "backspace")) {
+    event.preventDefault();
+    editor.removeSelected();
+  } else if (command && key === "d") {
+    event.preventDefault();
+    editor.duplicateSelected();
+  }
+};
+
 export function PageCanvasEditor({
   frame,
   onChange,
@@ -58,7 +89,6 @@ export function PageCanvasEditor({
     add,
     addStep,
     removeState,
-    setBox,
   } = editor;
   // A page with something on it opens on its layers; an empty one on what
   // can go on it. A click on a tile shows the layer it made, as Framer's
@@ -102,26 +132,14 @@ export function PageCanvasEditor({
     }
     add(value, undefined, placement);
   };
-  /** Delete removes the selected layer and ⌘D copies it, unless a field
-   * has the keys. */
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const typing =
-      event.target instanceof HTMLElement &&
-      event.target.closest("input, textarea, select, [contenteditable=true]");
     if (component && event.key === "Escape") {
       event.preventDefault();
       setComponentId(null);
       return;
     }
-    if (selected && !playing && !typing) {
-      const command = event.metaKey || event.ctrlKey;
-      if (!command && (event.key === "Delete" || event.key === "Backspace")) {
-        event.preventDefault();
-        editor.removeSelected();
-      } else if (command && event.key.toLowerCase() === "d") {
-        event.preventDefault();
-        editor.duplicateSelected();
-      }
+    if (!(playing || component)) {
+      canvasShortcut(event, editor);
     }
     dialog.onKeyDown(event);
   };
@@ -303,11 +321,14 @@ export function PageCanvasEditor({
                 <PageDesignView page={resolved} />
               ) : (
                 <PageCanvasStage
-                  onBox={setBox}
+                  onBoxes={editor.setBoxes}
                   onOpen={openComponent}
                   onSelect={setSelected}
+                  onSelectMany={editor.selectMany}
+                  onToggle={editor.toggleSelected}
                   page={resolved}
                   selected={selected}
+                  selection={editor.selection}
                   stepIndex={at}
                 />
               )}

@@ -133,7 +133,9 @@ export const usePageCanvas = (
   );
   const resolved = { ...page, concept };
   const [index, setIndex] = useState(0);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setPrimary] = useState<string | null>(null);
+  // Further root layers selected with shift or a marquee, beside `selected`.
+  const [others, setOthers] = useState<string[]>([]);
   const [playing, setPlaying] = useState(false);
   const steps = stepsOf(concept);
   const at = Math.min(index, steps.length - 1);
@@ -141,6 +143,29 @@ export const usePageCanvas = (
   const elements = step?.elements ?? [];
   const all = everyElement(elements);
   const element = all.find((e) => e.id === selected);
+  const isRoot = (id: string) => elements.some((el) => el.id === id);
+  const selection = selected
+    ? [selected, ...others.filter((id) => id !== selected && isRoot(id))]
+    : [];
+  const setSelected = (id: string | null) => {
+    setPrimary(id);
+    setOthers([]);
+  };
+  /** Root layers only; new copies may not be in `elements` yet. */
+  const selectMany = (ids: string[]) => {
+    setPrimary(ids[0] ?? null);
+    setOthers(ids.slice(1));
+  };
+  /** Shift-click: add a root layer to the selection, or take it out. */
+  const toggleSelected = (id: string) => {
+    if (!isRoot(id)) {
+      return;
+    }
+    const roots = selection.filter(isRoot);
+    selectMany(
+      roots.includes(id) ? roots.filter((item) => item !== id) : [...roots, id]
+    );
+  };
   const rootIndex = elements.findIndex((e) => e.id === selected);
   const box =
     element && rootIndex >= 0 ? boxOf(page, element.id, rootIndex) : null;
@@ -174,6 +199,11 @@ export const usePageCanvas = (
   };
   const removeSelected = () => {
     if (!selected) {
+      return;
+    }
+    if (selection.length > 1) {
+      setElements(elements.filter((item) => !selection.includes(item.id)));
+      setSelected(null);
       return;
     }
     const keep = (item: ReviewConceptElement) => item.id !== selected;
@@ -254,6 +284,8 @@ export const usePageCanvas = (
   };
   const setBox = (id: string, next: PageBox) =>
     write({ ...resolved, boxes: { ...page.boxes, [id]: next } });
+  const setBoxes = (next: Record<string, PageBox>) =>
+    write({ ...resolved, boxes: { ...page.boxes, ...next } });
   const add = (
     value: string,
     shader?: KitShader,
@@ -298,39 +330,46 @@ export const usePageCanvas = (
     }
     setSelected(next.id);
   };
-  /** ⌘D: a copy of the selected layer just below and right of it. */
+  /** ⌘D: a copy of each selected layer just below and right of it. */
   const duplicateSelected = () => {
-    const source = elements[rootIndex];
-    if (!(step && source) || elements.length >= MAX_CONCEPT_ELEMENTS) {
+    const sources = elements.filter((el) => selection.includes(el.id));
+    if (
+      !(step && sources.length) ||
+      elements.length + sources.length > MAX_CONCEPT_ELEMENTS
+    ) {
       return;
     }
-    const copy = freshIds(source);
-    const from = boxOf(page, source.id, rootIndex);
     const offset = 16;
-    const cell = page.grid?.cells[source.id];
-    const next = [...elements];
-    next.splice(rootIndex + 1, 0, copy);
+    const next: ReviewConceptElement[] = [];
+    const boxes = { ...page.boxes };
+    const cells = { ...page.grid?.cells };
+    const copies: string[] = [];
+    for (const [i, source] of elements.entries()) {
+      next.push(source);
+      if (!selection.includes(source.id)) {
+        continue;
+      }
+      const copy = freshIds(source);
+      const from = boxOf(page, source.id, i);
+      const cell = page.grid?.cells[source.id];
+      if (cell) {
+        cells[copy.id] = cell;
+      }
+      boxes[copy.id] = {
+        ...from,
+        x: Math.min(page.width - from.width, from.x + offset),
+        y: Math.min(page.height - from.height, from.y + offset),
+      };
+      next.push(copy);
+      copies.push(copy.id);
+    }
     write({
       ...resolved,
-      ...(cell && page.grid
-        ? {
-            grid: {
-              ...page.grid,
-              cells: { ...page.grid.cells, [copy.id]: cell },
-            },
-          }
-        : {}),
-      boxes: {
-        ...page.boxes,
-        [copy.id]: {
-          ...from,
-          x: Math.min(page.width - from.width, from.x + offset),
-          y: Math.min(page.height - from.height, from.y + offset),
-        },
-      },
+      boxes,
       concept: withStep(concept, at, { ...step, elements: next }),
+      grid: page.grid && { ...page.grid, cells },
     });
-    setSelected(copy.id);
+    selectMany(copies);
   };
   const addStep = () => {
     const next = addStepAfter(concept, at);
@@ -447,12 +486,16 @@ export const usePageCanvas = (
     reorderLayers,
     resolved,
     selected,
+    selection,
+    selectMany,
     setBox,
+    setBoxes,
     setIndex,
     setPlaying,
     setSelected,
     step,
     steps,
+    toggleSelected,
     ungroupLayer,
     ungroupSelected: () => {
       if (element?.kind === "group") {

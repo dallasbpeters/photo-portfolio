@@ -23,14 +23,18 @@ import {
   dragResize,
   type Gesture,
   HANDLES,
+  keepOnPage,
   pageSnapIndex,
 } from "./canvasSnap";
 import { PageDesignView } from "./PageDesignView";
 import { pageGrid } from "./pageGrid";
+import { useMarquee } from "./pageMarquee";
 
 interface Drag {
   before: PageBox;
   box: PageBox;
+  /** The rest of a multi-selection, where each began; it moves along. */
+  group: Record<string, PageBox>;
   guides: Guides;
   id: string;
   mode: "move" | ResizeHandle;
@@ -53,28 +57,69 @@ const SIDES: Record<ResizeHandle, string> = {
   w: "left",
 };
 
+/** The others in a group move by the lead layer's change, kept on the page. */
+const moved = (
+  d: Drag,
+  page: PageDesign,
+  fullHeight: (id: string) => boolean
+) =>
+  Object.fromEntries(
+    Object.entries(d.group).map(([id, box]) => [
+      id,
+      keepOnPage(
+        {
+          ...box,
+          x: box.x + d.box.x - d.before.x,
+          y: box.y + d.box.y - d.before.y,
+        },
+        page,
+        fullHeight(id)
+      ),
+    ])
+  );
+
 export function PageCanvasStage({
   page,
-  onBox,
+  onBoxes,
   onOpen,
   onSelect,
+  onSelectMany,
+  onToggle,
   selected,
+  selection = selected ? [selected] : [],
   stepIndex,
 }: {
-  onBox: (id: string, box: PageBox) => void;
+  onBoxes: (boxes: Record<string, PageBox>) => void;
   /** A double click opens a component, as in Framer. */
   onOpen?: (id: string) => void;
   onSelect: (id: string) => void;
+  /** A marquee picks every layer it touches. */
+  onSelectMany?: (ids: string[]) => void;
+  /** Shift-click adds a layer to the selection or takes it out. */
+  onToggle?: (id: string) => void;
   page: PageDesign;
   selected: string | null;
+  /** Every selected root layer, `selected` first. */
+  selection?: string[];
   stepIndex: number;
 }) {
   const drag = useRef<Drag | null>(null);
   const [preview, setPreview] = useState<Drag | null>(null);
+  const marquee = useMarquee(page, onSelectMany);
   const elements = stepsOf(page.concept)[stepIndex]?.elements ?? [];
   const selectedRoot = elements.find((element) => element.id === selected);
+  const fullHeight = (id: string) =>
+    Boolean(elements.find((el) => el.id === id)?.fullHeight);
+  const several = selection.length > 1;
   const shown = preview
-    ? { ...page, boxes: { ...page.boxes, [preview.id]: preview.box } }
+    ? {
+        ...page,
+        boxes: {
+          ...page.boxes,
+          ...moved(preview, page, fullHeight),
+          [preview.id]: preview.box,
+        },
+      }
     : page;
   const grid = pageGrid(elements.map((el, i) => pageElementBox(shown, el, i)));
   const start = (
@@ -88,21 +133,38 @@ export function PageCanvasStage({
     }
     e.preventDefault();
     e.stopPropagation();
-    onSelect(id);
+    if (mode === "move" && e.shiftKey && onToggle) {
+      onToggle(id);
+      return;
+    }
+    // Pressing a layer of a multi-selection drags them all.
+    const together = mode === "move" && several && selection.includes(id);
+    if (!together) {
+      onSelect(id);
+    }
     e.currentTarget.focus();
     e.currentTarget.setPointerCapture(e.pointerId);
     const box = boxOf(page, id, index);
     const sheet = e.currentTarget.closest(".page-design__sheet");
+    const group: Record<string, PageBox> = {};
+    for (const [i, el] of elements.entries()) {
+      if (together && el.id !== id && selection.includes(el.id)) {
+        group[el.id] = boxOf(page, el.id, i);
+      }
+    }
     drag.current = {
       before: box,
       box,
+      group,
       guides: NO_GUIDES,
       id,
       mode,
       scale: (sheet?.getBoundingClientRect().width ?? page.width) / page.width,
       snap: pageSnapIndex(
         elements.flatMap((el, i) =>
-          el.id === id ? [] : [{ ...pageElementBox(page, el, i), id: el.id }]
+          el.id === id || el.id in group
+            ? []
+            : [{ ...pageElementBox(page, el, i), id: el.id }]
         ),
         page
       ),
@@ -119,7 +181,7 @@ export function PageCanvasStage({
       before: d.before,
       dx: (e.clientX - d.x) / d.scale,
       dy: (e.clientY - d.y) / d.scale,
-      fullHeight: Boolean(elements.find((el) => el.id === d.id)?.fullHeight),
+      fullHeight: fullHeight(d.id),
       // Holding ⌘ or Ctrl places freely, as on the board.
       options: { scale: e.metaKey || e.ctrlKey ? 0 : d.scale },
       page,
@@ -136,14 +198,14 @@ export function PageCanvasStage({
     drag.current = null;
     setPreview(null);
     if (d && d.box !== d.before) {
-      onBox(d.id, d.box);
+      onBoxes({ ...moved(d, page, fullHeight), [d.id]: d.box });
     }
   };
   const cancel = () => {
     drag.current = null;
     setPreview(null);
   };
-  const nudge = (e: KeyboardEvent, id: string, index: number) => {
+  const nudge = (e: KeyboardEvent, id: string) => {
     const direction = {
       ArrowDown: [0, 1],
       ArrowLeft: [-1, 0],
@@ -155,22 +217,24 @@ export function PageCanvasStage({
     }
     e.preventDefault();
     e.stopPropagation();
-    const box = boxOf(page, id, index);
     const by = e.shiftKey ? 10 : 1;
-    onBox(id, {
-      ...box,
-      x: Math.max(
-        0,
-        Math.min(page.width - box.width, box.x + (direction[0] ?? 0) * by)
-      ),
-      y: Math.max(
-        0,
-        Math.min(
-          page.height - (elements[index]?.fullHeight ? 1 : box.height),
-          box.y + (direction[1] ?? 0) * by
-        )
-      ),
-    });
+    const ids = selection.includes(id) ? selection : [id];
+    const next: Record<string, PageBox> = {};
+    for (const [i, el] of elements.entries()) {
+      if (ids.includes(el.id)) {
+        const box = boxOf(page, el.id, i);
+        next[el.id] = keepOnPage(
+          {
+            ...box,
+            x: box.x + (direction[0] ?? 0) * by,
+            y: box.y + (direction[1] ?? 0) * by,
+          },
+          page,
+          fullHeight(el.id)
+        );
+      }
+    }
+    onBoxes(next);
   };
   if (page.grid?.enabled) {
     return (
@@ -200,6 +264,12 @@ export function PageCanvasStage({
         selectedChild={selectedRoot ? null : selected}
         stepIndex={stepIndex}
       >
+        {marquee.surface(
+          elements.map((el, i) => ({
+            ...pageElementBox(shown, el, i),
+            id: el.id,
+          }))
+        )}
         {elements.map((el, i) => {
           const box = pageElementBox(shown, el, i);
           const label = el.text || el.kind;
@@ -209,8 +279,12 @@ export function PageCanvasStage({
                 aria-label={`Move ${label}`}
                 className="page-builder__move"
                 onDoubleClick={() => onOpen?.(el.id)}
-                onFocus={() => onSelect(el.id)}
-                onKeyDown={(e) => nudge(e, el.id, i)}
+                onFocus={() => {
+                  if (!selection.includes(el.id)) {
+                    onSelect(el.id);
+                  }
+                }}
+                onKeyDown={(e) => nudge(e, el.id)}
                 onPointerCancel={cancel}
                 onPointerDown={(e) => start(e, el.id, i, "move")}
                 onPointerMove={move}
@@ -243,6 +317,13 @@ export function PageCanvasStage({
                     </span>
                   ) : null}
                 </div>
+              ) : null}
+              {selected !== el.id && selection.includes(el.id) ? (
+                <div
+                  className="page-builder__selection"
+                  data-also=""
+                  style={grid.style(box)}
+                />
               ) : null}
             </Fragment>
           );

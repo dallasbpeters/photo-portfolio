@@ -167,6 +167,25 @@
 .page-builder__stage .concept-hover[data-selected] > * {
   outline: 1px solid var(--color-board-ink);
 }
+.page-builder__selection[data-also] {
+  outline-style: dashed;
+}
+.page-builder__marquee-surface {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  cursor: crosshair;
+}
+.page-builder__marquee {
+  position: absolute;
+  pointer-events: none;
+  background: color-mix(
+    in srgb,
+    var(--color-selection-bright) 12%,
+    transparent
+  );
+  border: 1px solid var(--color-selection-bright);
+}
 .page-builder__move {
   position: relative;
   pointer-events: auto;

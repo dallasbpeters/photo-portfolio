@@ -156,3 +156,80 @@ it("duplicates the selected layer with ⌘D and removes it with Delete", async (
   await userEvent.keyboard("{Backspace}");
   expect(latest?.concept.elements).toHaveLength(2);
 });
+
+it("selects several layers with shift or a marquee, then moves, copies and removes them together", async () => {
+  await page.viewport(1440, 900);
+  vi.spyOn(HTMLElement.prototype, "setPointerCapture").mockImplementation(
+    () => undefined
+  );
+  await mount(design);
+  await act(() =>
+    page.getByRole("button", { exact: true, name: "Move One" }).click()
+  );
+  await drag(
+    page.getByRole("button", { exact: true, name: "Move Two" }).element(),
+    0,
+    0,
+    {}
+  );
+  // A plain press selects Two alone; shift adds One back.
+  const shift = (target: Element | null) =>
+    act(() =>
+      target?.dispatchEvent(
+        new PointerEvent("pointerdown", {
+          bubbles: true,
+          button: 0,
+          pointerId: 1,
+          shiftKey: true,
+        })
+      )
+    );
+  await shift(
+    page.getByRole("button", { exact: true, name: "Move One" }).element()
+  );
+  expect(host.querySelectorAll(".page-builder__selection")).toHaveLength(2);
+
+  // Dragging one drags both, by the same amount.
+  await drag(
+    page.getByRole("button", { exact: true, name: "Move One" }).element(),
+    30,
+    0,
+    { metaKey: true }
+  );
+  expect(latest?.boxes[one.id]).toMatchObject({ x: 70, y: 40 });
+  expect(latest?.boxes[two.id]).toMatchObject({ x: 430, y: 200 });
+
+  // ⌘D copies both, and Delete removes the copies together.
+  await userEvent.keyboard("{Meta>}d{/Meta}");
+  expect(latest?.concept.elements).toHaveLength(4);
+  await userEvent.keyboard("{Delete}");
+  expect(latest?.concept.elements.map((el) => el.id)).toEqual([one.id, two.id]);
+
+  // A marquee across the top left touches One only.
+  const surface = host.querySelector(".page-builder__marquee-surface");
+  const bounds = surface?.getBoundingClientRect();
+  const scale = (bounds?.width ?? 1000) / 1000;
+  const at = (x: number, y: number) => ({
+    clientX: (bounds?.left ?? 0) + x * scale,
+    clientY: (bounds?.top ?? 0) + y * scale,
+  });
+  const fire = (type: string, init: PointerEventInit) =>
+    act(() =>
+      surface?.dispatchEvent(
+        new PointerEvent(type, { bubbles: true, pointerId: 1, ...init })
+      )
+    );
+  await fire("pointerdown", { button: 0, ...at(10, 10) });
+  await fire("pointermove", at(100, 100));
+  expect(host.querySelector(".page-builder__marquee")).toBeTruthy();
+  await fire("pointerup", at(100, 100));
+  expect(host.querySelectorAll(".page-builder__selection")).toHaveLength(1);
+  await fire("pointerdown", { button: 0, ...at(10, 10) });
+  await fire("pointermove", at(500, 250));
+  await fire("pointerup", at(500, 250));
+  expect(host.querySelectorAll(".page-builder__selection")).toHaveLength(2);
+
+  // ⌘A selects every layer.
+  await userEvent.keyboard("{Meta>}a{/Meta}");
+  expect(host.querySelectorAll(".page-builder__selection")).toHaveLength(2);
+});

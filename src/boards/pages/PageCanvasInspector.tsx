@@ -395,6 +395,12 @@ export function PageCanvasInspector({
 }) {
   return (
     <aside aria-label="Properties" className="page-builder__inspector">
+      {editor.selection.length > 1 ? (
+        <p className="page-builder__hint" role="status">
+          {editor.selection.length} layers selected. Dragging, arrow keys, ⌘D
+          and Delete act on all of them; the fields below edit the first.
+        </p>
+      ) : null}
       {editor.element ? (
         <ElementSettings editor={editor} onEditComponent={onEditComponent} />
       ) : (
