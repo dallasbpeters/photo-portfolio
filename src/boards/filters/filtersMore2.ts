@@ -420,72 +420,91 @@ export const MORE_FILTERS_2: FilterDef[] = [
     [{ name: "Saturation", props: { intensity: 1.4 } }, { name: "HueShift" }],
     [range("shift", "Hue", "Color", [[1, "shift"]], -180, 180, 160, 1)]
   ),
-  // Two inks and fine grain, swept sideways as if by wind (after Nexus's
-  // community filter). Applied bottom first: the picture is curled a little
-  // by the flow, streaked along the wind, toned, then printed in two inks,
-  // grain on top. Kept gentle: the subject still reads.
+  // Navy stipple on cream, swept sideways as if by wind (after Nexus's
+  // community filter). Every pixel is one ink or the other: tone becomes the
+  // density of the dots, so texture survives as stipple. Applied bottom
+  // first: the picture is curled a little by the flow, streaked along the
+  // wind, toned, made grey, then each pixel thresholded against white noise
+  // and printed in the two inks.
   def(
     "wind-grain",
     "Wind Grain",
     "Print",
-    "Two inks in fine grain, swept along by the wind",
+    "Navy stipple on cream, swept along by the wind",
     [
-      { name: "FilmGrain", props: { strength: 0.9 } },
       { name: "Duotone", props: { blend: 0.5 } },
-      { name: "BrightnessContrast", props: { contrast: 0.43 } },
+      {
+        name: "Dither",
+        props: {
+          colorMode: "source",
+          pattern: "whiteNoise",
+          pixelSize: 1,
+          threshold: 0.5,
+        },
+      },
+      { name: "Grayscale" },
+      { name: "BrightnessContrast", props: { contrast: 0.25 } },
       {
         name: "LinearBlur",
-        props: { angle: 192, intensity: 15, jitter: 0.26 },
+        props: { angle: 180, intensity: 4, jitter: 0.6 },
       },
-      { name: "FlowField", props: { detail: 2, strength: 0.015 } },
+      { name: "FlowField", props: { detail: 2, strength: 0.012 } },
     ],
     [
-      color("ink", "Ink", "Color", [[1, "colorA"]], "#2d3460"),
-      color("paper", "Ground", "Color", [[1, "colorB"]], "#e9dfc4"),
-      range("contrast", "Contrast", "Tone", [[2, "contrast"]], -1, 1, 0.43),
+      color("ink", "Ink", "Color", [[0, "colorA"]], "#1f2a6b"),
+      color("paper", "Ground", "Color", [[0, "colorB"]], "#e6d9b8"),
+      range("density", "Ink density", "Tone", [[1, "threshold"]], 0, 1, 0.5),
+      range("contrast", "Contrast", "Tone", [[3, "contrast"]], -1, 1, 0.25),
       range(
         "brightness",
         "Brightness",
         "Tone",
-        [[2, "brightness"]],
+        [[3, "brightness"]],
         -0.5,
         0.5,
         0
       ),
-      range("grain", "Grain amount", "Texture", [[0, "strength"]], 0, 1, 0.9),
+      range("grain", "Grain size", "Texture", [[1, "pixelSize"]], 1, 6, 1, 1),
+      select(
+        "pattern",
+        "Grain",
+        "Texture",
+        [[1, "pattern"]],
+        ["whiteNoise", "blueNoise"],
+        "whiteNoise"
+      ),
       range(
         "angle",
         "Wind angle",
         "Distortion",
-        [[3, "angle"]],
+        [[4, "angle"]],
         0,
         360,
-        192,
+        180,
         1
       ),
       range(
         "sweep",
-        "Path blur",
+        "Wind sweep",
         "Distortion",
-        [[3, "intensity"]],
+        [[4, "intensity"]],
         0,
-        60,
-        15,
+        40,
+        4,
         1
       ),
       range(
         "curl",
         "Path curl",
         "Distortion",
-        [[4, "strength"]],
+        [[5, "strength"]],
         0,
         0.1,
-        0.015,
+        0.012,
         0.001
       ),
-      range("gust", "Gustiness", "Distortion", [[4, "detail"]], 0.5, 8, 2),
-      range("calm", "Still center", "Distortion", [[3, "focus"]], 0, 1, 0),
-      range("blurGrain", "Blur grain", "Texture", [[3, "jitter"]], 0, 1, 0.26),
+      range("gust", "Gustiness", "Distortion", [[5, "detail"]], 0.5, 5, 2),
+      range("calm", "Still center", "Distortion", [[4, "focus"]], 0, 1, 0),
     ]
   ),
   def(
