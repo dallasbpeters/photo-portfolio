@@ -126,6 +126,50 @@
       "destination": "/api/shell?path=/board/:slug/:rest"
     },
     {
+      "source": "/brand/:slug",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(.*(bot|crawler|spider|facebookexternalhit|slackbot|twitterbot|whatsapp|telegram|discord|linkedin|embedly|pinterest|redditbot|applebot|bingpreview|preview|unfurl).*)"
+        }
+      ],
+      "destination": "/api/shell?path=/brand/:slug"
+    },
+    {
+      "source": "/brand/:slug/social",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(.*(bot|crawler|spider|facebookexternalhit|slackbot|twitterbot|whatsapp|telegram|discord|linkedin|embedly|pinterest|redditbot|applebot|bingpreview|preview|unfurl).*)"
+        }
+      ],
+      "destination": "/api/shell?path=/brand/:slug/social"
+    },
+    {
+      "source": "/connect/:token",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(.*(bot|crawler|spider|facebookexternalhit|slackbot|twitterbot|whatsapp|telegram|discord|linkedin|embedly|pinterest|redditbot|applebot|bingpreview|preview|unfurl).*)"
+        }
+      ],
+      "destination": "/api/shell?path=/connect/:token"
+    },
+    {
+      "source": "/admin/brand-kits/:id/:page",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(.*(bot|crawler|spider|facebookexternalhit|slackbot|twitterbot|whatsapp|telegram|discord|linkedin|embedly|pinterest|redditbot|applebot|bingpreview|preview|unfurl).*)"
+        }
+      ],
+      "destination": "/api/shell?path=/admin/brand-kits/:id/:page"
+    },
+    {
       "source": "/:slug",
       "has": [
         {
