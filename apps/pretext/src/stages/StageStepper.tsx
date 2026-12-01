@@ -51,6 +51,14 @@ function stepBadge(
   if (stage === 3 && !reviewPapers(state).length) {
     return ["not-yet-available", "No papers yet"];
   }
+  // Results & Findings is under way once a finding has been decided.
+  if (
+    stage === 1 &&
+    state.findings.some((f) => f.status !== "pending") &&
+    stage <= frontier(state)
+  ) {
+    return ["ready-to-open", "In progress"];
+  }
   if (stage <= frontier(state) || (state.done[0] && stage < 4)) {
     return ["ready-to-open", "Not started"];
   }

@@ -299,3 +299,9 @@
   --button-font-size: var(--control-font-size);
   --button-font-weight: var(--control-font-weight);
 }
+
+/* Above the row button's enlarged hit area, so its tooltip can open. */
+.results-browser__kind {
+  position: relative;
+  z-index: 1;
+}

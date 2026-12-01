@@ -233,7 +233,11 @@ export function ResultsStage({
                 icon={
                   result.kind === "figure" ? (
                     <Tooltip content="Figure">
-                      <span aria-label="Figure" role="img">
+                      <span
+                        aria-label="Figure"
+                        className="results-browser__kind"
+                        role="img"
+                      >
                         <Glyph className="list-item__icon" icon={Image01Icon} />
                       </span>
                     </Tooltip>

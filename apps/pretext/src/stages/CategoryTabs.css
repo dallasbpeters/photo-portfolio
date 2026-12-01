@@ -14,3 +14,16 @@
 .category-tabs__more {
   flex: none;
 }
+
+/* Phones: the category tabs take their own full-width row, so at least the
+   active tab shows instead of a sliver of its underline. */
+@media (max-width: 760px) {
+  .results-categories,
+  .study__categories {
+    flex-wrap: wrap;
+  }
+
+  .category-tabs {
+    flex-basis: 100%;
+  }
+}
