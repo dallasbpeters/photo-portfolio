@@ -9,6 +9,7 @@ import {
   Star,
 } from "lucide-react";
 import type { ReactNode } from "react";
+import { brandMetaLine } from "../../../config/socialPreview";
 import { useSocialBrand } from "./socialBrand";
 import { CopyText } from "./socialCopy";
 import { Avatar, Media, type Spec } from "./socialMockParts";
@@ -54,7 +55,9 @@ function FacebookEvent({ art, spec }: { art: ReactNode; spec: Spec }) {
             FRIDAY, NOVEMBER 21, 2026 AT 7 PM
           </small>
           <strong className="social-mock__page-name">Your event name</strong>
-          <small>Hosted by {brand.name} · Austin, Texas</small>
+          <small>
+            {brandMetaLine(`Hosted by ${brand.name}`, brand.location)}
+          </small>
         </div>
       </div>
       <div className="social-mock__buttons social-mock__event-buttons">
@@ -84,7 +87,9 @@ function GoogleProfile({ art, spec }: { art: ReactNode; spec: Spec }) {
           ))}{" "}
           <span className="social-mock__muted">(126)</span>
         </span>
-        <span className="social-mock__muted">Design studio · Austin</span>
+        <span className="social-mock__muted">
+          {brandMetaLine(brand.category, brand.location) || brand.site}
+        </span>
         <span className="social-mock__gbp-open">
           Open <span className="social-mock__muted">· Closes 6 PM</span>
         </span>
@@ -141,7 +146,7 @@ function ChatGptProfile({ art, spec }: { art: ReactNode; spec: Spec }) {
         <Avatar size={56} />
         <div className="social-mock__who">
           <strong className="social-mock__page-name">{brand.name}</strong>
-          <small>Design services · {brand.site}</small>
+          <small>{brandMetaLine(brand.category, brand.site)}</small>
         </div>
         <span className="social-mock__chatgpt-button">
           <MessageCircle size={14} /> Ask about us

@@ -69,6 +69,6 @@ it("links the brand guide for a signed-in admin", async () => {
   const labels = await linkLabels();
   expect(labels).toContain("Brand guide →");
   expect(
-    host?.querySelector('a[href="/admin/brand-kits/kit-1/guide"]')
+    host?.querySelector('a[href="/brand/kit-1"]')
   ).not.toBeNull();
 });
