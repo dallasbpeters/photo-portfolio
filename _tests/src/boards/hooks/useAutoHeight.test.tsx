@@ -70,15 +70,15 @@ afterEach(() => {
 describe("useAutoHeight", () => {
   it("writes the measured height back onto the item", async () => {
     await render();
-    expect(latest.height).toBe(40);
+    // The write-back lands a render after the first commit; wait for it
+    // rather than for a fixed number of frames.
+    await expect.poll(() => latest.height).toBe(40);
   });
 
   it("follows the contents as they grow", async () => {
     await render();
     grow(260);
-    await flush();
-    await flush();
-    expect(latest.height).toBe(260);
+    await expect.poll(() => latest.height).toBe(260);
   });
 
   it("leaves a published board's box alone", async () => {
