@@ -52,7 +52,7 @@ const STEPS: GuideStep[] = [
     categories: ["sap", "supplemental"],
     id: "extras",
     info: "A statistical analysis plan settles which tests and populations count; supplemental files (lab notebooks, appendices) fill gaps.",
-    lead: "A statistical analysis plan or supplemental files sharpen the reading.",
+    lead: "A statistical analysis plan helps Pretext write your Methods and check results against the planned analyses. Supplemental files fill gaps.",
     optional: true,
     short: "Optional documents",
     title: "Add anything else that helps",

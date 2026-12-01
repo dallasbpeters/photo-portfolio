@@ -59,11 +59,14 @@ function stepBadge(
 
 const FOLDED_KEY = "pretext-stepper-folded";
 
+/** Phones start folded, so the work is in view; a choice made sticks. */
 const readFolded = () => {
+  const narrow = () => window.matchMedia("(max-width: 760px)").matches;
   try {
-    return localStorage.getItem(FOLDED_KEY) === "1";
+    const saved = localStorage.getItem(FOLDED_KEY);
+    return saved === null ? narrow() : saved === "1";
   } catch {
-    return false;
+    return narrow();
   }
 };
 

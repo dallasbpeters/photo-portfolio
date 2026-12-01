@@ -390,9 +390,15 @@ function FullTextProgressPanel({
 function summaryRows(state: StudyState, stage: number): [string, ReactNode][] {
   switch (stage) {
     case 0:
+      // A readiness checklist: what is in, what is still needed, what is
+      // optional. The file counts themselves are on each card.
       return fileSections.map((section) => {
         const files = state.files.filter((f) => f.category === section.id);
-        return [section.title, plural(files.length, "file")];
+        let standing = section.required ? "Still needed" : "Optional";
+        if (files.length) {
+          standing = `Added · ${plural(files.length, "file")}`;
+        }
+        return [section.title, standing];
       });
     case 1: {
       const active = state.resultOrder.filter(
