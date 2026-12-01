@@ -385,7 +385,13 @@ export function Login({ page, enter }: { page: string; enter: () => void }) {
       <section aria-label="Account" className="entry-screen__panel">
         <div className="entry-screen__brand">
           {/* The panel is paper in both themes, so the ink is fixed dark. */}
-          <Logo className="brand-logo" tone="on-light" />
+          <a
+            aria-label="Pretext home"
+            className="entry-screen__home"
+            href="https://pretext.viask.ai"
+          >
+            <Logo className="brand-logo" tone="on-light" />
+          </a>
           <Text variant="lead">
             Scientific writing, AI-assisted, fully traceable.
           </Text>

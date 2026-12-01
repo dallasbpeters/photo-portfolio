@@ -196,6 +196,7 @@ export function SetupComposer({
               aria-label="Send"
               className="setup-composer__send"
               disabled={!draft.trim() || busy}
+              title="Send"
               type="submit"
             >
               <AppIcon icon={ArrowUp02Icon} />

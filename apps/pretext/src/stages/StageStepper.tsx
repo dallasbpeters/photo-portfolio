@@ -175,6 +175,7 @@ export function StageStepper({
         aria-label={contracted ? "Show stage details" : "Hide stage details"}
         className="stage-stepper__toggle"
         onClick={onToggle}
+        title={contracted ? "Show stage details" : "Hide stage details"}
         type="button"
       >
         <Glyph icon={contracted ? ArrowDown01Icon : ArrowUp01Icon} />

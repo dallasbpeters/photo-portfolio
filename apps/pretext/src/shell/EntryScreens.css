@@ -127,3 +127,15 @@
 .entry-screen__form > .entry-screen__privacy {
   order: 1;
 }
+
+/* The logo links to the Pretext site, on the form's left edge. */
+.entry-screen__home {
+  display: inline-block;
+  justify-self: start;
+  border-radius: 4px;
+}
+
+.entry-screen__home:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 4px;
+}

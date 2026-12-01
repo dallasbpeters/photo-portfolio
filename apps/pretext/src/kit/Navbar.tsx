@@ -132,7 +132,12 @@ export function Navbar({
     <nav aria-label={ariaLabel} className={classes.filter(Boolean).join(" ")}>
       <div className="navbar__slots">
         {brandHref ? (
-          <a className="navbar__brand" href={brandHref}>
+          <a
+            aria-label="Pretext: your projects"
+            className="navbar__brand"
+            href={brandHref}
+            title="Your projects"
+          >
             {brandContent}
           </a>
         ) : (

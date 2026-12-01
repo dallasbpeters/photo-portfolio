@@ -53,6 +53,7 @@ export function Menu({
       <BaseMenu.Trigger
         aria-label={ariaLabel}
         className={classes.filter(Boolean).join(" ")}
+        title={variant === "icon" ? ariaLabel : undefined}
       >
         {children}
         {variant === "icon" ? null : (
