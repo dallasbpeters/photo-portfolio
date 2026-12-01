@@ -37,6 +37,12 @@ const CELL = 14;
 const LINE = CELL * 2;
 /** The widest the page gets, in cells. */
 const PAGE_CELLS = 40;
+/**
+ * The smallest stage the story fits on, in px. A smaller container (a kit
+ * gallery tile, a narrow panel) lays it out at this size and scales it down,
+ * so words never pile up and the page never falls off the bottom.
+ */
+const MIN_STAGE = 640;
 
 const s = (n: number) => `${n.toFixed(3)}s`;
 const px = (n: number) => `${Math.round(n)}px`;
@@ -242,7 +248,18 @@ export function ProcessSequence({
   ]);
   const figure = useRef<HTMLElement>(null);
   const measure = useRef<HTMLDivElement>(null);
-  const size = useSize(figure);
+  const outer = useSize(figure);
+  const scale =
+    outer.width && outer.height
+      ? Math.min(1, outer.width / MIN_STAGE, outer.height / MIN_STAGE)
+      : 1;
+  const size = useMemo(
+    () => ({
+      height: Math.round(outer.height / scale),
+      width: Math.round(outer.width / scale),
+    }),
+    [outer.height, outer.width, scale]
+  );
   const reduced = useReducedMotion();
   const held = step !== undefined || reduced === true;
   const at = held ? hold[Math.min(step ?? 3, 3)] : 0;
@@ -408,7 +425,7 @@ export function ProcessSequence({
       className={["process-sequence", className].filter(Boolean).join(" ")}
       data-held={held ? "" : undefined}
       ref={figure}
-      style={vars({ "--cell": `${CELL}px` })}
+      style={vars({ "--cell": `${CELL}px`, "--grid": `${CELL * scale}px` })}
     >
       <figcaption className="process-sequence__caption">
         Words are collected, edited, assembled into a paragraph, checked, and
@@ -435,7 +452,20 @@ export function ProcessSequence({
       </div>
 
       {layout && metrics && para ? (
-        <div aria-hidden className="process-sequence__stage" ref={stage}>
+        <div
+          aria-hidden
+          className="process-sequence__stage"
+          ref={stage}
+          style={
+            scale < 1
+              ? {
+                  height: px(size.height),
+                  scale: String(scale),
+                  width: px(size.width),
+                }
+              : undefined
+          }
+        >
           <div
             className="process-sequence__paper"
             style={vars({
