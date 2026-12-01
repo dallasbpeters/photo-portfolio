@@ -34,6 +34,7 @@ import {
   ConceptSelect,
   NumberField,
 } from "./ConceptControls";
+import { ConceptProgressValueFields } from "./ConceptProgressValueFields";
 import { ConceptColorField } from "./ReviewConceptBrand";
 
 type Patch = Partial<ReviewConceptElement>;
@@ -389,13 +390,7 @@ export function ProgressGroup({
   return (
     <ConceptGroup compact name="Progress">
       {lookOnly || !showProgress ? null : (
-        <NumberField
-          label="Value %"
-          max={PROGRESS_LIMITS.progress[1]}
-          min={PROGRESS_LIMITS.progress[0]}
-          onChange={(progress) => onChange({ progress })}
-          value={element.progress ?? 60}
-        />
+        <ConceptProgressValueFields element={element} onChange={onChange} />
       )}
       {showHeight ? (
         <NumberField
@@ -422,7 +417,7 @@ export function ProgressGroup({
             id={valueId}
             onChange={(event) => onChange({ showValue: event.target.checked })}
           />
-          <span>Show %</span>
+          <span>{element.progressCount ? "Show count" : "Show %"}</span>
         </label>
       ) : null}
     </ConceptGroup>

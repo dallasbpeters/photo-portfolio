@@ -81,6 +81,7 @@ export type ConceptStyleProp =
   | "checked"
   | "direction"
   | "progress"
+  | "progressCount"
   | "toastAction"
   | "toastClose"
   | "tableContents"
@@ -153,7 +154,7 @@ const KIND_COMPONENT_PROPS: Record<
   avatar: ["avatarUrl", "avatarInitials"],
   badge: BUTTON_PROPS,
   button: BUTTON_PROPS,
-  buttonGroup: [],
+  buttonGroup: ["selected"],
   canvas: [],
   card: [
     "title",
@@ -185,7 +186,14 @@ const KIND_COMPONENT_PROPS: Record<
     "direction",
     "panelToggleSide",
   ],
-  progress: ["text", "barHeight", "accentColor", "showValue", "progress"],
+  progress: [
+    "text",
+    "barHeight",
+    "accentColor",
+    "showValue",
+    "progress",
+    "progressCount",
+  ],
   select: ["text"],
   shader: [],
   skeleton: ["text"],
