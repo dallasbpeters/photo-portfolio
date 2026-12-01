@@ -47,6 +47,34 @@ const INSTRUCTIONS = [
   "Draft each manuscript section, then submit the manuscript for co-author review.",
 ];
 
+/**
+ * Phones: a tap outside an open side drawer closes it (Study.css), as its
+ * own close tab does. Works for every stage's panels, by their toggles.
+ */
+function useDrawerDismiss() {
+  useEffect(() => {
+    const onDown = (event: PointerEvent) => {
+      if (!isNarrow()) {
+        return;
+      }
+      const target = event.target as Node | null;
+      for (const side of document.querySelectorAll(
+        ".study__body > .study__side"
+      )) {
+        const toggle = side.querySelector<HTMLElement>(
+          ".panel__toggle[data-panel-open]"
+        );
+        if (toggle && target && !side.contains(target)) {
+          event.preventDefault();
+          toggle.click();
+        }
+      }
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, []);
+}
+
 function isNarrow() {
   try {
     return window.matchMedia(NARROW).matches;
@@ -346,6 +374,7 @@ export function Study({ project, stage }: { project: string; stage: number }) {
   const { state, update } = useStudy(project);
   const [leftOpen, setLeftOpen] = useState(() => !isNarrow());
   const [rightOpen, setRightOpen] = useState(() => !isNarrow());
+  useDrawerDismiss();
   const [reviewItem, setReviewItem] = useState<ReviewItem>({
     id: "",
     tab: "papers",
@@ -509,7 +538,13 @@ export function Study({ project, stage }: { project: string; stage: number }) {
               findings={findings}
               onDraftView={showDraftView}
               onOpenChange={setLeftOpen}
-              onReviewItem={setReviewItem}
+              onReviewItem={(item) => {
+                setReviewItem(item);
+                // On a phone, picking a paper or finding shows it.
+                if (isNarrow()) {
+                  setLeftOpen(false);
+                }
+              }}
               onSelectFinding={selectFinding}
               onView={viewResult}
               open={leftOpen}

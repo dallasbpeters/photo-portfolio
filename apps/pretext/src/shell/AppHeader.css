@@ -116,18 +116,51 @@
 }
 
 @media (max-width: 760px) {
+  /* One row on phones: logo, the project's id (cut short), icon buttons. */
+  .app-header {
+    --navbar-logo-height: 28px;
+  }
+
   .app-header .navbar__slots {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+  }
+
+  .app-header .navbar__brand {
+    padding: 10px 8px 10px 16px;
+  }
+
+  .app-header .navbar__after-brand {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .app-header .navbar__links:empty {
+    display: none;
   }
 
   .app-header .navbar__links {
-    order: 3;
-    width: 100%;
-    padding: 0 20px 12px;
+    flex: 0 1 auto;
+    padding: 0 8px;
   }
 
   .app-header .navbar__actions {
-    gap: 8px;
+    flex-wrap: nowrap;
+    gap: 4px;
+    padding: 10px 12px 10px 4px;
+  }
+
+  .app-header__project {
+    min-width: 0;
+  }
+
+  .app-header__project-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .app-header .app-header__project-type {
+    display: none;
   }
 
   .app-header .app-header__manual {

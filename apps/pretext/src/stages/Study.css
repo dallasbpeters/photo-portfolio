@@ -135,8 +135,88 @@ html:has(.study) {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .study__side--left {
+  /*
+   * Phones: the side panels slide over the page instead of stacking above
+   * and below it. Closed, each is only its toggle, a tab on its screen edge;
+   * open, it is a drawer from that edge, closed by the tab inside it or a
+   * tap outside (Study.tsx).
+   */
+  .study__body > .study__side {
+    height: 0;
+  }
+
+  .study__body > .study__side .panel__toggle:not([data-panel-open]) {
+    position: fixed;
+    inset-block-start: 42dvh;
+    z-index: 45;
+    padding: 0.75rem 0.375rem;
+    background: var(--color-surface);
+    box-shadow: 0 2px 10px
+      color-mix(in oklch, var(--color-ink) 18%, transparent);
+  }
+
+  .study__body
+    > .study__side:first-child
+    .panel__toggle:not([data-panel-open]) {
+    inset-inline-start: 0;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
+  .study__body > .study__side:last-child .panel__toggle:not([data-panel-open]) {
+    inset-inline-end: 0;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  .study__body > .study__side:has(.panel__toggle[data-panel-open]) {
+    position: fixed;
+    inset-block: 0;
+    z-index: 80;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: min(88vw, 24rem);
+    height: 100dvh;
+    padding: 0.75rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--color-background);
+    box-shadow: 0 0 32px color-mix(in oklch, var(--color-ink) 28%, transparent);
+  }
+
+  .study__body > .study__side:first-child:has(.panel__toggle[data-panel-open]) {
+    inset-inline-start: 0;
+  }
+
+  .study__body > .study__side:last-child:has(.panel__toggle[data-panel-open]) {
+    inset-inline-end: 0;
+  }
+
+  /* The page dims behind an open drawer. */
+  .study__body:has(> .study__side .panel__toggle[data-panel-open])::before {
+    position: fixed;
+    inset: 0;
+    z-index: 79;
+    content: "";
+    background: color-mix(in oklch, var(--color-ink) 35%, transparent);
+  }
+
+  .study__body > .study__side .panel {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  /* The close tab sits at the drawer's top. */
+  .study__body > .study__side .panel__toggle[data-panel-open] {
+    align-self: flex-end;
     order: -1;
+    margin-block-end: 0.5rem;
+  }
+
+  .study__body > .study__side .panel__surface {
+    max-height: none;
   }
 }
 

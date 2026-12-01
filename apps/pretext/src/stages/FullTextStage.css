@@ -473,3 +473,17 @@
   flex-wrap: wrap;
   gap: 0.4rem;
 }
+
+/* Phones: the paper toolbar wraps onto two lines instead of running off
+   the screen (the count and arrows, then the link status and star). */
+@media (max-width: 760px) {
+  .full-text__toolbar {
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    overflow-x: visible;
+  }
+
+  .full-text__toolbar > * {
+    white-space: normal;
+  }
+}
