@@ -32,6 +32,12 @@ import {
 import { ConceptElementList } from "./ConceptElementList";
 import { ConceptFlexFields } from "./ConceptFlexFields";
 import { FlexAlignmentPicker } from "./FlexAlignmentPicker";
+import {
+  ClipField,
+  GridTrackFields,
+  RowGapField,
+  SlotPaddingFields,
+} from "./SlotLayoutExtras";
 
 const LAYOUTS = optionsOf([
   ["column", "Column"],
@@ -49,6 +55,8 @@ const JUSTIFIES = optionsOf([
   ["center", "Center"],
   ["end", "End"],
   ["between", "Space between"],
+  ["around", "Space around"],
+  ["evenly", "Space evenly"],
 ]);
 const SLOT_LABELS: Record<ConceptSlotName, string> = {
   body: "Body",
@@ -166,13 +174,7 @@ function SlotLayoutControls({
         </label>
       ) : null}
       {showSlotProp("columns") && layout === "grid" ? (
-        <NumberField
-          label="Columns"
-          max={SLOT_LIMITS.columns[1]}
-          min={SLOT_LIMITS.columns[0]}
-          onChange={(columns) => onChange({ columns })}
-          value={slot.columns ?? SLOT_DEFAULTS.columns}
-        />
+        <GridTrackFields onChange={onChange} slot={slot} />
       ) : null}
       {alignment()}
       {showSlotProp("fill") ? (
@@ -193,20 +195,16 @@ function SlotLayoutControls({
           value={slot.gap ?? SLOT_DEFAULTS.gap}
         />
       ) : null}
-      {showSlotProp("paddingX") ? (
-        <NumberField
-          label="Padding X"
-          onChange={(paddingX) => onChange({ paddingX })}
-          value={slot.paddingX ?? SLOT_DEFAULTS.paddingX}
-        />
+      {showSlotProp("gap") &&
+      (layout === "grid" || (layout === "row" && slot.wrap)) ? (
+        <RowGapField onChange={onChange} slot={slot} />
       ) : null}
-      {showSlotProp("paddingY") ? (
-        <NumberField
-          label="Padding Y"
-          onChange={(paddingY) => onChange({ paddingY })}
-          value={slot.paddingY ?? SLOT_DEFAULTS.paddingY}
-        />
-      ) : null}
+      <SlotPaddingFields
+        onChange={onChange}
+        show={{ x: showSlotProp("paddingX"), y: showSlotProp("paddingY") }}
+        slot={slot}
+      />
+      {group ? <ClipField onChange={onChange} slot={slot} /> : null}
     </>
   );
 }

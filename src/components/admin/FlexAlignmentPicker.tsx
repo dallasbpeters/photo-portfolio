@@ -1,6 +1,20 @@
 import { useId } from "react";
-import type { ConceptSlot } from "../../../config/conceptSlots.js";
+import type {
+  ConceptSlot,
+  ConceptSlotJustify,
+} from "../../../config/conceptSlots.js";
 import { Checkbox } from "../ui/checkbox";
+import { ConceptSelect, optionsOf } from "./ConceptControls";
+
+type Distribute = Extract<ConceptSlotJustify, "around" | "between" | "evenly">;
+/** Justify values the grid of dots sets: the items packed together. */
+const PACKED = new Set<string>(["start", "center", "end"]);
+const DISTRIBUTE = optionsOf([
+  ["packed", "Packed"],
+  ["between", "Space between"],
+  ["around", "Space around"],
+  ["evenly", "Space evenly"],
+]);
 
 const POSITIONS = ["start", "center", "end"] as const;
 const HORIZONTAL = { center: "center", end: "right", start: "left" };
@@ -18,7 +32,6 @@ export function FlexAlignmentPicker({
   onChange: (patch: Partial<ConceptSlot>) => void;
 }) {
   const stretchId = useId();
-  const betweenId = useId();
   const row = layout === "row";
   const align = slot.align ?? (row ? "center" : "start");
   const justify = slot.justify ?? "start";
@@ -56,16 +69,16 @@ export function FlexAlignmentPicker({
             />
             Stretch
           </label>
-          <label className="review-concepts__check" htmlFor={betweenId}>
-            <Checkbox
-              checked={justify === "between"}
-              id={betweenId}
-              onChange={(e) =>
-                onChange({ justify: e.target.checked ? "between" : "start" })
-              }
-            />
-            Space between
-          </label>
+          <ConceptSelect
+            label={`${label} distribute`}
+            onChange={(next) =>
+              onChange({
+                justify: next === "packed" ? "start" : (next as Distribute),
+              })
+            }
+            options={DISTRIBUTE}
+            value={PACKED.has(justify) ? "packed" : justify}
+          />
         </div>
       </div>
     </fieldset>

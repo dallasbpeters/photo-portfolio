@@ -13,6 +13,13 @@ import {
   SLOT_DEFAULTS,
 } from "./conceptSlots.js";
 import { type ReviewConceptElement, splitCardText } from "./reviewConcept.js";
+import {
+  gridColumns,
+  gridRows,
+  SLOT_JUSTIFY_CSS,
+  slotGap,
+  slotPadding,
+} from "./slotLayout.js";
 import { tableIconDrawings } from "./tableItemIcons.js";
 
 /** Looks an icon's drawing up by its Hugeicons name. */
@@ -124,12 +131,7 @@ export const iconSvgJsx = (
 const svgJsx = (element: ReviewConceptElement): string =>
   iconSvgJsx(element.iconSvg, iconSizeOf(element));
 
-const JUSTIFY = {
-  between: "space-between",
-  center: "center",
-  end: "flex-end",
-  start: "flex-start",
-} as const;
+const JUSTIFY = SLOT_JUSTIFY_CSS;
 const ALIGN = {
   center: "center",
   end: "flex-end",
@@ -138,7 +140,7 @@ const ALIGN = {
 } as const;
 
 const itemsStyle = (slot: ConceptSlot): string => {
-  const style: string[] = [`gap: ${slot.gap ?? SLOT_DEFAULTS.gap}`];
+  const style: string[] = [`gap: "${slotGap(slot)}"`];
   if (slot.layout === "row") {
     style.push(`flexWrap: "${slot.wrap === false ? "nowrap" : "wrap"}"`);
   }
@@ -149,9 +151,10 @@ const itemsStyle = (slot: ConceptSlot): string => {
     style.push(`justifyContent: "${JUSTIFY[slot.justify]}"`);
   }
   if (slot.layout === "grid") {
-    style.push(
-      `gridTemplateColumns: "repeat(${slot.columns ?? SLOT_DEFAULTS.columns}, minmax(0, 1fr))"`
-    );
+    style.push(`gridTemplateColumns: "${gridColumns(slot)}"`);
+    for (const [key, value] of Object.entries(gridRows(slot))) {
+      style.push(`${key}: "${value}"`);
+    }
   }
   return `{{ ${style.join(", ")} }}`;
 };
@@ -231,7 +234,7 @@ const slotsOf = (
     }
     const defaultStyle = end ? ' style={{ padding: "8px" }}' : "";
     const style = slot
-      ? ` style={{ ${slot.flex ? `flex: "${flexSize(slot.flex)}", ` : ""}gap: ${slot.gap ?? SLOT_DEFAULTS.gap}, padding: "${slot.paddingY ?? SLOT_DEFAULTS.paddingY}px ${slot.paddingX ?? SLOT_DEFAULTS.paddingX}px" }}`
+      ? ` style={{ ${slot.flex ? `flex: "${flexSize(slot.flex)}", ` : ""}gap: ${slot.gap ?? SLOT_DEFAULTS.gap}, padding: "${slotPadding(slot)}" }}`
       : defaultStyle;
     const titleInLayout = element.kind === "panel" && Boolean(led);
     const items =
@@ -280,12 +283,7 @@ export const groupMarkup = (el: ReviewConceptElement, draw: Draw): Markup => {
 ${disclosure ? "&__disclosure { width: 100%; min-width: 0; } &__disclosure > summary { cursor: pointer; display: list-item; }" : ""}
 ${SLOTS_CSS}`,
     tag: "div",
-    tokens: [
-      [
-        "padding",
-        `${group.paddingY ?? SLOT_DEFAULTS.paddingY}px ${group.paddingX ?? SLOT_DEFAULTS.paddingX}px`,
-      ],
-    ],
+    tokens: [["padding", slotPadding(group)]],
   };
 };
 
