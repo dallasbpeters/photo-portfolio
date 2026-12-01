@@ -1,5 +1,5 @@
 import { Collapsible } from "@base-ui/react/collapsible";
-import { ChevronRight, Ungroup } from "lucide-react";
+import { ChevronRight, EyeOff, Ungroup } from "lucide-react";
 import { MAX_SLOT_DEPTH } from "../../../config/conceptSlots.js";
 import { layerSlots } from "../../../config/pageLayerMove.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
@@ -10,18 +10,26 @@ import { useLayerDrag } from "./PageLayerDrag";
 interface LayerListProps {
   depth?: number;
   elements: ReviewConceptElement[];
+  /** Root layers left out at the breakpoint being edited, and its name. */
+  hidden?: { ids: string[]; on: string };
   onChange: (elements: ReviewConceptElement[]) => void;
   onSelect: (id: string) => void;
+  onToggle?: (id: string) => void;
   onUngroup?: (id: string) => void;
   selected: string | null;
+  /** Every selected root layer; shift-click adds or removes one. */
+  selection?: string[];
 }
 
 export function PageLayerList({
   elements,
   depth = 0,
+  hidden,
   selected,
+  selection = [],
   onSelect,
   onChange,
+  onToggle,
   onUngroup,
 }: LayerListProps) {
   const drag = useLayerDrag();
@@ -71,14 +79,27 @@ export function PageLayerList({
               </Collapsible.Trigger>
             )}
             <button
-              aria-pressed={selected === el.id}
+              aria-pressed={selected === el.id || selection.includes(el.id)}
               className="page-builder__layer"
+              data-hidden={hidden?.ids.includes(el.id) || undefined}
               draggable={drag.enabled}
-              onClick={() => onSelect(el.id)}
+              onClick={(event) =>
+                event.shiftKey && onToggle && depth === 0
+                  ? onToggle(el.id)
+                  : onSelect(el.id)
+              }
               type="button"
             >
               {el.kind}
               <span>{label}</span>
+              {hidden?.ids.includes(el.id) ? (
+                <EyeOff
+                  aria-label={`Hidden on ${hidden.on}`}
+                  className="page-builder__layer-hidden"
+                  role="img"
+                  size={12}
+                />
+              ) : null}
             </button>
             {el.kind === "group" && onUngroup ? (
               <button

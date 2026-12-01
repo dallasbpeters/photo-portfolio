@@ -70,6 +70,16 @@ it("opens a component's variants side by side and wires a hover trigger that Pre
       .querySelector<HTMLButtonElement>(".page-builder__artboard-label")
       ?.click()
   );
+  // The variant sizes its component; the old state fields stay out of the way.
+  expect(host.textContent).not.toContain("Position and size");
+  expect(host.querySelector('[aria-label="State 1 name"]')).toBeNull();
+  await act(() =>
+    page.getByRole("spinbutton", { name: "Component width" }).fill("300")
+  );
+  expect(latest?.boxes[component.id]).toMatchObject({
+    height: 120,
+    width: 300,
+  });
   await act(() => button("Add interaction").click());
   expect(latest?.concept.elements[0]?.group?.triggers).toEqual([
     { from: 0, on: "hover", to: 1 },

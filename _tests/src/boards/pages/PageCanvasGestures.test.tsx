@@ -229,6 +229,20 @@ it("selects several layers with shift or a marquee, then moves, copies and remov
   await fire("pointerup", at(500, 250));
   expect(host.querySelectorAll(".page-builder__selection")).toHaveLength(2);
 
+  // Shift-click in the layers list adds to the selection too.
+  const layer = (name: string) =>
+    [...host.querySelectorAll<HTMLButtonElement>(".page-builder__layer")].find(
+      (row) => row.textContent?.endsWith(name)
+    );
+  await act(() => layer("One")?.click());
+  await act(() =>
+    layer("Two")?.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, shiftKey: true })
+    )
+  );
+  expect(layer("One")?.getAttribute("aria-pressed")).toBe("true");
+  expect(layer("Two")?.getAttribute("aria-pressed")).toBe("true");
+
   // ⌘A selects every layer.
   await userEvent.keyboard("{Meta>}a{/Meta}");
   expect(host.querySelectorAll(".page-builder__selection")).toHaveLength(2);
@@ -262,6 +276,7 @@ it("lays the page out for tablet and phone without touching desktop", async () =
   // Hidden on the phone, still on desktop.
   await act(() => page.getByRole("button", { name: "Hide on phone" }).click());
   expect(latest?.breakpoints?.phone?.hidden).toEqual([one.id]);
+  expect(host.querySelector('[aria-label="Hidden on phone"]')).toBeTruthy();
   expect(host.querySelector('[aria-label="Move One"]')).toBeNull();
   await act(() =>
     page.getByRole("button", { exact: true, name: "Desktop" }).click()
@@ -288,4 +303,42 @@ it("lays the page out for tablet and phone without touching desktop", async () =
   await act(() => height.fill("900"));
   expect(latest?.breakpoints?.phone?.height).toBe(900);
   expect(latest?.height).toBe(600);
+});
+
+it("opens a right-click menu on a layer for paint order, hiding and delete", async () => {
+  await page.viewport(1440, 900);
+  await mount(design);
+  const openMenu = (name: string) =>
+    act(() =>
+      page
+        .getByRole("button", { exact: true, name: `Move ${name}` })
+        .element()
+        .dispatchEvent(
+          new MouseEvent("contextmenu", {
+            bubbles: true,
+            cancelable: true,
+            clientX: 300,
+            clientY: 300,
+          })
+        )
+    );
+  await openMenu("One");
+  const item = (name: string) => page.getByRole("menuitem", { name });
+  await act(() => item("Bring to front").click());
+  expect(latest?.concept.elements.map((el) => el.text)).toEqual(["Two", "One"]);
+  expect(document.querySelector('[aria-label="Layer actions"]')).toBeNull();
+
+  await act(() =>
+    page.getByRole("button", { exact: true, name: "Phone" }).click()
+  );
+  await openMenu("Two");
+  await act(() => item("Hide on phone").click());
+  expect(latest?.breakpoints?.phone?.hidden).toEqual([two.id]);
+
+  await act(() =>
+    page.getByRole("button", { exact: true, name: "Desktop" }).click()
+  );
+  await openMenu("Two");
+  await act(() => item("Delete").click());
+  expect(latest?.concept.elements.map((el) => el.text)).toEqual(["One"]);
 });

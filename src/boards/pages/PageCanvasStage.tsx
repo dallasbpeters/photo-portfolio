@@ -81,6 +81,7 @@ const moved = (
 export function PageCanvasStage({
   page,
   onBoxes,
+  onMenu,
   onOpen,
   onSelect,
   onSelectMany,
@@ -90,6 +91,8 @@ export function PageCanvasStage({
   stepIndex,
 }: {
   onBoxes: (boxes: Record<string, PageBox>) => void;
+  /** A right-click on a layer, where the menu should open. */
+  onMenu?: (id: string, at: { x: number; y: number }) => void;
   /** A double click opens a component, as in Framer. */
   onOpen?: (id: string) => void;
   onSelect: (id: string) => void;
@@ -278,6 +281,12 @@ export function PageCanvasStage({
               <button
                 aria-label={`Move ${label}`}
                 className="page-builder__move"
+                onContextMenu={(e) => {
+                  if (onMenu) {
+                    e.preventDefault();
+                    onMenu(el.id, { x: e.clientX, y: e.clientY });
+                  }
+                }}
                 onDoubleClick={() => onOpen?.(el.id)}
                 onFocus={() => {
                   if (!selection.includes(el.id)) {

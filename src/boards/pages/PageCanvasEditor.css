@@ -167,6 +167,13 @@
 .page-builder__stage .concept-hover[data-selected] > * {
   outline: 1px solid var(--color-board-ink);
 }
+.page-builder__layer[data-hidden] {
+  color: color-mix(in oklch, var(--color-board-ink) 55%, transparent);
+}
+.page-builder__layer-hidden {
+  flex: none;
+  margin-left: auto;
+}
 .page-builder__breakpoints {
   display: flex;
   gap: 0.125rem;
