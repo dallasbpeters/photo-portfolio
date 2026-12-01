@@ -110,7 +110,7 @@ function NavButton({
       data-kind={primary ? "step" : "section"}
       leadingIcon={<Glyph icon={icon} />}
       onClick={onSelect}
-      variant="no-border-text"
+      variant="ghost"
     >
       {children}
     </Button>
