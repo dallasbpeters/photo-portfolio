@@ -3,6 +3,8 @@ import {
   ArrowUpToLine,
   ChevronDown,
   ChevronUp,
+  ClipboardCopy,
+  ClipboardPaste,
   Copy,
   EyeOff,
   Group,
@@ -129,6 +131,18 @@ export function PageCanvasMenu({
           onClick={run(editor.duplicateSelected)}
         >
           Duplicate (⌘D)
+        </Row>
+        <Row
+          icon={<ClipboardCopy aria-hidden size={14} />}
+          onClick={run(editor.copySelected)}
+        >
+          Copy (⌘C)
+        </Row>
+        <Row
+          icon={<ClipboardPaste aria-hidden size={14} />}
+          onClick={run(editor.paste)}
+        >
+          Paste (⌘V)
         </Row>
         {single && editor.canGroup ? (
           <Row

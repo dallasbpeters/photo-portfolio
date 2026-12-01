@@ -30,8 +30,21 @@ import { usePageCanvas } from "./usePageCanvas";
 import { usePageEditorDialog } from "./usePageEditorDialog";
 import "./PageCanvasEditor.css";
 
-/** ⌘A selects every layer, Delete removes the selection and ⌘D copies
- * it, unless a field has the keys. */
+/** ⌘ shortcuts that act on the selected layers. */
+const selectionShortcuts: Record<
+  string,
+  (editor: ReturnType<typeof usePageCanvas>) => void
+> = {
+  c: (editor) => editor.copySelected(),
+  d: (editor) => editor.duplicateSelected(),
+  x: (editor) => {
+    editor.copySelected();
+    editor.removeSelected();
+  },
+};
+
+/** ⌘A selects every layer, Delete removes the selection, ⌘D duplicates it
+ * and ⌘C, ⌘X and ⌘V copy, cut and paste, unless a field has the keys. */
 const canvasShortcut = (
   event: KeyboardEvent<HTMLDivElement>,
   editor: ReturnType<typeof usePageCanvas>
@@ -49,15 +62,23 @@ const canvasShortcut = (
     editor.selectMany(editor.elements.map((el) => el.id));
     return;
   }
+  if (command && key === "v") {
+    event.preventDefault();
+    editor.paste();
+    return;
+  }
   if (!editor.selected) {
     return;
   }
   if (!command && (key === "delete" || key === "backspace")) {
     event.preventDefault();
     editor.removeSelected();
-  } else if (command && key === "d") {
+    return;
+  }
+  const action = command ? selectionShortcuts[key] : undefined;
+  if (action) {
     event.preventDefault();
-    editor.duplicateSelected();
+    action(editor);
   }
 };
 
