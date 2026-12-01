@@ -6,7 +6,7 @@ import {
   fontName,
 } from "../../../../../src/boards/studio/layouts/brandLayouts";
 import { colorBlock } from "../../../../../src/boards/studio/layouts/colorBlock";
-import { rolesOf } from "../../../../../src/boards/studio/layouts/layoutKit";
+import { rolesOf } from "../../../../../src/boards/studio/layouts/layoutRoles";
 import { kitOf } from "../../../../../src/boards/studio/layouts/layoutTool";
 import {
   DEFAULT_PALETTE,

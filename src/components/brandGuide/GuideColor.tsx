@@ -2,7 +2,12 @@ import { Download } from "lucide-react";
 import { type CSSProperties, useState } from "react";
 import type { BrandKitDoc, PaletteEntry } from "../../../config/brandKit.js";
 import { contrastRatio } from "../../../config/theme.js";
-import { hexToOklch, oklchToHex } from "../../lib/oklch";
+import {
+  formatOklch,
+  hexToOklch,
+  oklchToHex,
+  toSrgbGamut,
+} from "../../lib/oklch";
 import { copyText, GuideSlotView, HubBlock, hasSlot } from "./GuideHub";
 import { GuideSectionHead } from "./GuideShell";
 import { colorName, groupPalette, valuesOf } from "./guideModel";
@@ -28,18 +33,19 @@ const namedColors = (palette: PaletteEntry[]) => {
     const base = slug(colorName(p) || p.role || "color") || "color";
     const n = (seen.get(base) ?? 0) + 1;
     seen.set(base, n);
-    return { hex: valuesOf(p.value).hex, name: n > 1 ? `${base}-${n}` : base };
+    const { hex, oklch } = valuesOf(p.value);
+    return { hex, name: n > 1 ? `${base}-${n}` : base, oklch: oklch || hex };
   });
 };
 
 const paletteCss = (brand: string, palette: PaletteEntry[]) =>
   `:root {\n${namedColors(palette)
-    .map((c) => `  --${slug(brand)}-${c.name}: ${c.hex};`)
+    .map((c) => `  --${slug(brand)}-${c.name}: ${c.oklch};`)
     .join("\n")}\n}\n`;
 
 const paletteJson = (palette: PaletteEntry[]) =>
   `${JSON.stringify(
-    Object.fromEntries(namedColors(palette).map((c) => [c.name, c.hex])),
+    Object.fromEntries(namedColors(palette).map((c) => [c.name, c.oklch])),
     null,
     2
   )}\n`;
@@ -150,6 +156,8 @@ const RAMP_STEP = 100;
 
 interface RampStep {
   hex: string;
+  /** What the guide shows and copies: the step in OKLCH. */
+  oklch: string;
   /** The kit's own value, placed at the step nearest its lightness. */
   own: boolean;
   step: number;
@@ -172,6 +180,10 @@ export const rampOf = (hex: string): RampStep[] => {
       i === nearest
         ? valuesOf(hex).hex
         : oklchToHex({ ...base, a: 1, l }).toUpperCase(),
+    oklch:
+      i === nearest
+        ? valuesOf(hex).oklch
+        : formatOklch(toSrgbGamut({ ...base, a: 1, l })),
     own: i === nearest,
     step: (i + 1) * RAMP_STEP,
   }));
@@ -188,20 +200,20 @@ function Ramp({ entry }: { entry: PaletteEntry }) {
           <button
             className="hub-ramp__step"
             key={s.step}
-            onClick={() => copyText(s.hex, `${name} ${s.step}`)}
+            onClick={() => copyText(s.oklch, `${name} ${s.step}`)}
             style={{
               background: s.hex,
               color:
                 contrastRatio(s.hex, "#ffffff") > 4.5 ? "#ffffff" : "#000000",
             }}
-            title={`Copy ${s.hex}`}
+            title={`Copy ${s.oklch}`}
             type="button"
           >
             <span className="hub-ramp__num">
               {s.step}
               {s.own ? <span className="hub-ramp__own"> · kit</span> : null}
             </span>
-            <span className="hub-ramp__hex">{s.hex}</span>
+            <span className="hub-ramp__hex">{s.oklch}</span>
           </button>
         ))}
       </div>
@@ -219,12 +231,12 @@ function Strip({
   return (
     <div className="hub-strip">
       {entries.map((p) => {
-        const { hex } = valuesOf(p.value);
+        const { hex, oklch } = valuesOf(p.value);
         return (
           <button
             className="hub-swatch"
             key={p.value + p.name}
-            onClick={() => copyText(hex)}
+            onClick={() => copyText(oklch || hex)}
             style={{
               background: p.value,
               color: readableOn(
@@ -232,11 +244,11 @@ function Strip({
                 palette.map((e) => e.value)
               ),
             }}
-            title={`Copy ${hex}`}
+            title={`Copy ${oklch || hex}`}
             type="button"
           >
             <span className="hub-swatch__name">{colorName(p) || hex}</span>
-            <span className="hub-swatch__hex">{hex}</span>
+            <span className="hub-swatch__hex">{oklch || hex}</span>
             {p.role ? <span className="hub-swatch__role">{p.role}</span> : null}
           </button>
         );
@@ -355,7 +367,7 @@ function ContrastShowcase({ doc, pairs }: { doc: BrandKitDoc; pairs: Pair[] }) {
   }
   const g = doc.guidelines;
   const statement = g.headlines[0] ?? g.values[0]?.name ?? "Aa";
-  const css = `color: ${pair.ink.toUpperCase()};\nbackground: ${pair.ground.toUpperCase()};`;
+  const css = `color: ${valuesOf(pair.ink).oklch};\nbackground: ${valuesOf(pair.ground).oklch};`;
   return (
     <div className="hub-contrast">
       <div

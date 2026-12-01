@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { PaletteEntry } from "../../../config/brandKit.js";
 import { contrastRatio } from "../../../config/theme.js";
+import { formatOklch, hexToOklch } from "../../lib/oklch";
 import { groupPalette, paperAndInk } from "./guideModel";
 
 const words = (value: string) =>
@@ -33,8 +34,28 @@ export const readableOn = (background: string, candidates: string[]) => {
     : "#000000";
 };
 
-/** Guide-only tokens: never change the site's or canvas's theme. */
-export const guideTheme = (palette: PaletteEntry[]): CSSProperties => {
+/** A kit hex as the OKLCH the kit editor shows; other values pass through. */
+const asOklch = (value: string) => {
+  const color = hexToOklch(value);
+  return color ? formatOklch(color) : value;
+};
+
+/**
+ * Guide-only tokens: never change the site's or canvas's theme. The colors
+ * are worked out on the kit's hex (contrast), then written as OKLCH.
+ */
+export const guideTheme = (palette: PaletteEntry[]): CSSProperties =>
+  Object.fromEntries(
+    Object.entries(guideColors(palette)).map(([token, value]) => [
+      token,
+      asOklch(value),
+    ])
+  ) as CSSProperties;
+
+/** The guide tokens in the kit's hex, before they become OKLCH. */
+export const guideColors = (
+  palette: PaletteEntry[]
+): Record<string, string> => {
   const colors = palette.map((entry) => entry.value);
   const neutrals = paperAndInk(palette);
   const background =
@@ -74,5 +95,5 @@ export const guideTheme = (palette: PaletteEntry[]): CSSProperties => {
     "--guide-signal":
       colorFor(palette, ["error", "danger", "negative"]) ?? accent,
     "--guide-surface": colorFor(palette, ["surface", "panel"]) ?? background,
-  } as CSSProperties;
+  };
 };

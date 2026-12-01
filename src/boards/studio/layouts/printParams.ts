@@ -1,6 +1,6 @@
 import type { StudioParam, StudioSection, StudioValues } from "../types";
 import type { BrandCopy } from "./brandCopy";
-import { rolesOf } from "./layoutKit";
+import { rolesOf } from "./layoutRoles";
 import {
   backGroundOf,
   contactLine,

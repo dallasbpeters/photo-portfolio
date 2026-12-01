@@ -34,8 +34,9 @@ import {
   TYPE_SECTION,
   typeParams,
 } from "./layoutControls";
-import { colorParams, type Roles, rect, rolesOf, setText } from "./layoutKit";
+import { colorParams, rect, setText } from "./layoutKit";
 import { briefOf, looksOf } from "./layoutLooks";
+import { type Roles, rolesOf } from "./layoutRoles";
 import { keepLayoutWords } from "./layoutWords";
 import { photoPlaceParam, withLoosePhotos } from "./photoBehind";
 import { withPictureStyle } from "./pictureStyle";

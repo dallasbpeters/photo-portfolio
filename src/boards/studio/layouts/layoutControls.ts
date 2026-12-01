@@ -2,7 +2,8 @@ import type { Font } from "opentype.js";
 import { numOr } from "../generators/cellField";
 import type { RenderContext, StudioParam, StudioValues } from "../types";
 import { type FontControls, withControls } from "./fontControls";
-import { photo, rolesOf } from "./layoutKit";
+import { photo } from "./layoutKit";
+import { rolesOf } from "./layoutRoles";
 import type { LayoutKit } from "./layoutTool";
 import type { PictureStyle } from "./pictureStyle";
 

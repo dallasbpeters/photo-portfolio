@@ -50,16 +50,8 @@
 .guide-hero__card {
   position: relative;
   z-index: 1;
-  /* Three quarters of the width, and never so tall it leaves no name. */
-  width: min(
-    74%,
-    calc(
-      (100svh - var(--guide-bar-h)) *
-      0.62 *
-      var(--slot-w, 16) /
-      var(--slot-h, 9)
-    )
-  );
+  /* A 3:4 portrait, cropped to fit, never so tall it leaves no name. */
+  width: min(74%, calc((100svh - var(--guide-bar-h)) * 0.7 * 3 / 4));
 }
 
 /* The card shows the picture only: no caption, no second shadow. */
