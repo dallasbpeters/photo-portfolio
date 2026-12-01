@@ -103,3 +103,12 @@
     width: 100%;
   }
 }
+
+.project-table__updated {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: default;
+  background: none;
+  border: 0;
+}

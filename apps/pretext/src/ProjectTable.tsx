@@ -179,14 +179,13 @@ function UpdatedAt({ project }: { project: Project }) {
   const exact = exactDate.format(new Date(at));
   return (
     <Tooltip content={`Last updated ${exact}`}>
-      <time
+      <button
         aria-label={`${project.updated}, ${exact}`}
         className="project-table__updated"
-        dateTime={at}
-        tabIndex={0}
+        type="button"
       >
-        {project.updated}
-      </time>
+        <time dateTime={at}>{project.updated}</time>
+      </button>
     </Tooltip>
   );
 }

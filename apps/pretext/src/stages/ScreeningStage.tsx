@@ -199,6 +199,88 @@ function PaperRow({
   );
 }
 
+/** Why the list is empty, and where to look instead. */
+function emptyMessage(query: string, view: string) {
+  if (query.trim()) {
+    return "No papers match this keyword. Clear the filter to see them all.";
+  }
+  if (view === "Recommended") {
+    return "Pretext recommended none of the papers found. Check All Results: a relevant paper may not have been recommended.";
+  }
+  if (view === "Shortlisted") {
+    return "No papers shortlisted yet. Shortlist the papers you want to read in full.";
+  }
+  return "No results available.";
+}
+
+/** No search yet: what a search does, and one action to run it. */
+function SearchStart({
+  background,
+  scope,
+  scopeName,
+  state,
+  update,
+}: {
+  background: boolean;
+  scope: string;
+  scopeName: string;
+  state: StudyState;
+  update: UpdateStudy;
+}) {
+  const { toast } = useToast();
+  /** Searches PubMed for this finding or topic: in the demo, the catalog. */
+  const runSearch = () => {
+    const statuses = topicStatuses(state, scope);
+    const found = paperCatalog(state).filter((p) => !statuses[p.id]);
+    update((s) => ({
+      ...setTopicStatuses(s, scope, {
+        ...topicStatuses(s, scope),
+        ...Object.fromEntries(
+          found.map((p) => [p.id, "not-reviewed" as const])
+        ),
+      }),
+      searchLog: [
+        ...s.searchLog,
+        {
+          date: new Date().toISOString(),
+          query: scopeName,
+          records: found.length,
+          topic: scopeName,
+        },
+      ],
+    }));
+    posthog.capture("literature_search_run", {
+      scope_type: background ? "background" : "finding",
+    });
+    toast(`${found.length} papers found. Shortlist the ones to read in full.`);
+  };
+  return (
+    <Card
+      className="screening__start"
+      footer={
+        <div className="stage-actions stage-actions--start">
+          <Button
+            leadingIcon={<Glyph icon={Search01Icon} />}
+            onClick={runSearch}
+          >
+            Run literature search
+          </Button>
+        </div>
+      }
+      title="No search yet"
+    >
+      <ol className="screening__steps">
+        <li>
+          Pretext writes PubMed queries from this{" "}
+          {background ? "topic" : "finding"}.
+        </li>
+        <li>It runs them and screens each paper’s title and abstract.</li>
+        <li>You shortlist the papers worth reading in full.</li>
+      </ol>
+    </Card>
+  );
+}
+
 export function ScreeningStage({
   finding,
   scope,
@@ -313,71 +395,20 @@ export function ScreeningStage({
       ))}
     </ul>
   );
-  /** Searches PubMed for this finding or topic: in the demo, the catalog. */
-  const runSearch = () => {
-    const found = paperCatalog(state).filter((p) => !statuses[p.id]);
-    update((s) => ({
-      ...setTopicStatuses(s, scope, {
-        ...topicStatuses(s, scope),
-        ...Object.fromEntries(
-          found.map((p) => [p.id, "not-reviewed" as const])
-        ),
-      }),
-      searchLog: [
-        ...s.searchLog,
-        {
-          date: new Date().toISOString(),
-          query: scopeName,
-          records: found.length,
-          topic: scopeName,
-        },
-      ],
-    }));
-    posthog.capture("literature_search_run", {
-      scope_type: background ? "background" : "finding",
-    });
-    toast(`${found.length} papers found. Shortlist the ones to read in full.`);
-  };
   const searchable = !(background && topic && !topic.accepted);
   if (!papers.length && searchable) {
     list = (
-      <Card
-        className="screening__start"
-        footer={
-          <div className="stage-actions stage-actions--start">
-            <Button
-              leadingIcon={<Glyph icon={Search01Icon} />}
-              onClick={runSearch}
-            >
-              Run literature search
-            </Button>
-          </div>
-        }
-        title="No search yet"
-      >
-        <ol className="screening__steps">
-          <li>
-            Pretext writes PubMed queries from this{" "}
-            {background ? "topic" : "finding"}.
-          </li>
-          <li>It runs them and screens each paper's title and abstract.</li>
-          <li>You shortlist the papers worth reading in full.</li>
-        </ol>
-      </Card>
+      <SearchStart
+        background={background}
+        scope={scope}
+        scopeName={scopeName}
+        state={state}
+        update={update}
+      />
     );
   } else if (!visible.length) {
-    let message = "No results available.";
-    if (query.trim()) {
-      message = "No papers match this keyword.";
-    } else if (view === "Recommended") {
-      message = "No recommendations available for this topic.";
-    } else if (view === "Shortlisted") {
-      message = "No papers shortlisted yet.";
-    }
     list = (
-      <Text className="screening__empty" variant="small">
-        {message}
-      </Text>
+      <Text className="screening__empty">{emptyMessage(query, view)}</Text>
     );
   }
 
