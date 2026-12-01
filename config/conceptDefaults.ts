@@ -394,7 +394,7 @@ const buildStyleSample = (
       element.placeholder = name;
     } else {
       element.text =
-        style.kind === "card"
+        style.kind === "card" || style.kind === "alert"
           ? joinCardText(name, style.look.cardBody ?? "")
           : name;
     }

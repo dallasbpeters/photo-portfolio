@@ -169,7 +169,9 @@ const styleLook = (
   const next = { ...sample, ...patch };
   return {
     ...lookOf(next),
-    ...(next.kind === "card" && { cardBody: splitCardText(next.text).body }),
+    ...((next.kind === "card" || next.kind === "alert") && {
+      cardBody: splitCardText(next.text).body,
+    }),
     ...(next.kind === "table" && next.table
       ? {
           tableContents: {

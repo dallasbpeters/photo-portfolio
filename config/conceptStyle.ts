@@ -893,7 +893,7 @@ export const fromStyle = (
         ...linked,
         ...(usesPlaceholder ? { placeholder: name } : {}),
         text:
-          style.kind === "card"
+          style.kind === "card" || style.kind === "alert"
             ? joinCardText(name, style.look.cardBody ?? "")
             : name,
       }

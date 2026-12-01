@@ -331,11 +331,12 @@ export const ELEMENT_STYLE_KEYS = [
   "iconEndName",
   "iconEndSvg",
   "iconSize",
-  // A style may set an icon too ("Input / Search"), kept or overridden whole.
-  "iconName",
+  "iconName", // A style may set an icon too ("Input / Search"); kept whole.
   "iconSvg",
   "accentColor",
   "checkSize",
+  "toastAction",
+  "toastClose",
   "barHeight",
   "showValue",
   "dividers",
@@ -353,8 +354,7 @@ export const ELEMENT_STYLE_KEYS = [
   "tooltip",
   "avatarUrl",
   "avatarInitials",
-  // A Logo style sets which of the kit's logos, and at what height.
-  "logoUrl",
+  "logoUrl", // A Logo style sets which of the kit's logos, and its height.
   "logoHeight",
 ] as const satisfies readonly (keyof ReviewConceptElement)[];
 

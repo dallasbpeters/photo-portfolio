@@ -134,7 +134,7 @@ export function newComponentStyleLook(
   element: ReviewConceptElement
 ): ConceptStyleLook {
   const look = lookOf(element);
-  if (element.kind === "card") {
+  if (element.kind === "card" || element.kind === "alert") {
     look.cardBody = splitCardText(element.text).body;
   }
   if (element.group) {

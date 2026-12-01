@@ -101,12 +101,11 @@ function EditableContent({
   element: ReviewConceptElement;
   onChange: (patch: Patch) => void;
 }) {
-  const showCardTitle =
-    element.kind === "card" && (canEditProp("title") || canEditProp("text"));
-  const showCardBody =
-    element.kind === "card" && (canEditProp("body") || canEditProp("text"));
+  const titled = element.kind === "card" || element.kind === "alert";
+  const showCardTitle = titled && (canEditProp("title") || canEditProp("text"));
+  const showCardBody = titled && (canEditProp("body") || canEditProp("text"));
   let showText = canEditProp("text");
-  if (element.kind === "card") {
+  if (titled) {
     showText = showCardTitle || showCardBody;
   } else if (element.kind === "panel") {
     showText = canEditProp("headerText");
