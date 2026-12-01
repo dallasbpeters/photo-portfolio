@@ -41,14 +41,14 @@ export default function ConnectAccountsPage() {
 
   if (gone) {
     return (
-      <main className="connect-page connect-page--empty">
+      <main className="connect-page connect-page--empty board-fixed">
         <h1 className="connect-page__title">This link isn't available</h1>
         <p className="connect-page__hint">Ask whoever sent it for a new one.</p>
       </main>
     );
   }
   return (
-    <main className="connect-page connect-page--empty">
+    <main className="connect-page connect-page--empty board-fixed">
       <PageLoader className="connect-page__hint" label="Loading" />
     </main>
   );

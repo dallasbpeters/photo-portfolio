@@ -3,6 +3,8 @@
  * networks, each with what is connected and a button to connect.
  */
 .connect-page {
+  --color-board-ink: var(--board-ink);
+  --color-board-surface: var(--board-surface);
   box-sizing: border-box;
   display: grid;
   gap: 1.5rem;
@@ -10,6 +12,7 @@
   min-height: 100dvh;
   padding: 3rem max(1.5rem, calc((100% - 40rem) / 2)) 6rem;
   color: var(--color-board-ink);
+  color-scheme: dark;
   background: var(--color-board-surface);
 }
 
