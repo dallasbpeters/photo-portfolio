@@ -267,6 +267,54 @@ export function DraftingNavPanel({
 }
 
 /**
+ * Starts a review round. Reviews come back on a submitted version, so before
+ * submitting it asks once and submits this version first, rather than
+ * leaving the button dead until the reader finds Submit.
+ */
+function BeginReviewerResponse({
+  state,
+  update,
+}: {
+  state: StudyState;
+  update: UpdateStudy;
+}) {
+  const { toast } = useToast();
+  const button = (onClick?: () => void) => (
+    <Button
+      leadingIcon={<Glyph icon={Mail01Icon} />}
+      onClick={onClick}
+      variant="ghost"
+    >
+      Begin Reviewer Response
+    </Button>
+  );
+  if (state.submitted) {
+    return (
+      <Tooltip content="Opens the review round form below the manuscript.">
+        {button(beginReviewerResponse)}
+      </Tooltip>
+    );
+  }
+  return (
+    <Dialog
+      confirmLabel="Submit and begin"
+      description="Reviews come back on a submitted version, so this version is submitted and locked as the record of what was reviewed. You can reopen the draft afterwards."
+      onConfirm={() => {
+        update((s) => ({ ...setDone(s, 4, true), submitted: true }));
+        toast("Manuscript submitted. Start the review round below.");
+        beginReviewerResponse();
+      }}
+      title="Submit this version and begin the reviewer response?"
+      trigger={
+        <Tooltip content="Submits this version, then opens the review round form.">
+          {button()}
+        </Tooltip>
+      }
+    />
+  );
+}
+
+/**
  * Sends the manuscript to co-authors: the page's one filled action, in the
  * right panel beside export, as Pretext has it.
  */
@@ -384,28 +432,7 @@ export function DraftingStatusPanel({
             Start a review round for this manuscript version to address the
             reviewers' comments and revise it into a new version.
           </Card>
-          <Tooltip
-            content={
-              state.submitted
-                ? "Opens the review round form below the manuscript."
-                : "Submit the manuscript first. Reviews come back on a submitted version."
-            }
-          >
-            <Button
-              disabled={!state.submitted}
-              leadingIcon={<Glyph icon={Mail01Icon} />}
-              onClick={beginReviewerResponse}
-              variant="ghost"
-            >
-              Begin Reviewer Response
-            </Button>
-          </Tooltip>
-          {state.submitted ? null : (
-            <Text variant="small">
-              Submit the manuscript first. Reviews come back on a submitted
-              version.
-            </Text>
-          )}
+          <BeginReviewerResponse state={state} update={update} />
         </div>
       }
       onOpenChange={panel.onOpenChange}
