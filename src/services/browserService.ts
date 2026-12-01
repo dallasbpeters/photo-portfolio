@@ -22,6 +22,8 @@ export interface BrowseStep {
 export interface BrowseRequest {
   click?: { x: number; y: number } | null;
   enter?: boolean;
+  /** "review": the capture is stored with the review's other screens. */
+  for?: "review";
   sealedLogin?: string;
   session?: string;
   slug?: string;

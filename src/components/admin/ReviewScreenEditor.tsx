@@ -48,6 +48,7 @@ import {
 } from "./reviewEditing";
 import "./ReviewScreenEditor.css";
 import { AccessibilityScanButton } from "./AccessibilityScanButton";
+import { SignedInCaptureButton } from "./SignedInCaptureButton";
 import { useReviewMarkup } from "./useReviewMarkup";
 
 const VIEWPORT_ITEMS = [
@@ -379,6 +380,12 @@ export function ReviewScreenEditor({
           <Camera size={14} />
           {captureLabel}
         </Button>
+        <SignedInCaptureButton
+          live={live}
+          onChange={onChange}
+          slug={slug}
+          url={url}
+        />
         <Button
           disabled={isUploading}
           onClick={() => fileInput.current?.click()}

@@ -17,6 +17,8 @@ import { seal, unseal } from "../_lib/sealed.js";
  *   step     open a page, signed in, maybe click or type, and return a
  *            preview to click on next, with the session to carry on with.
  *   capture  the same, ending in a full-page screenshot stored as an image.
+ *            With `for: "review"` it is a review screen's "Capture signed
+ *            in" (src/components/admin/SignedInCaptureButton.tsx).
  *
  * Admin only: it drives a real browser with saved credentials.
  */
@@ -69,6 +71,19 @@ const sealLogin = async (
   return res.status(200).json({ sealedLogin: seal(login), username });
 };
 
+/** Where a capture is stored: with the review's screens, or the board's. */
+const capturePrefix = (
+  body: Record<string, unknown>,
+  slug: string
+): string | undefined => {
+  if (body.action !== "capture") {
+    return;
+  }
+  return body.for === "review"
+    ? `reviews/${slug || "untitled"}`
+    : `boards/browser/${slug || "page"}`;
+};
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (handleCors(req, res)) {
     return;
@@ -101,10 +116,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const slug = field(body.slug).replace(/[^a-z0-9-]/g, "");
   try {
     const result = await browse({
-      capturePrefix:
-        body.action === "capture"
-          ? `boards/browser/${slug || "page"}`
-          : undefined,
+      capturePrefix: capturePrefix(body, slug),
       click: point(body.click),
       login,
       pressEnter: body.enter === true,
