@@ -139,9 +139,13 @@ const mark = (variant: BadgeVariant, n: number) =>
  * Folded (by choice, remembered) or once the page is scrolled, only the
  * line, the stops and their names stay.
  */
-/** The open stage's count, under its title; "In progress" is its badge. */
-function StageStatus({ label, open }: { label: string; open: boolean }) {
-  if (!open || label === "In progress") {
+/**
+ * The status line under a stage's title: the open stage's count, and a
+ * finished stage's deliverable in X of Y form, never "Stage Complete".
+ * Other stages give theirs on hover (Vin #180). "In progress" is a badge.
+ */
+function StageStatus({ label, shown }: { label: string; shown: boolean }) {
+  if (!shown || label === "In progress") {
     return null;
   }
   return <span className="stage-stepper__status">{label}</span>;
@@ -192,7 +196,10 @@ export function StageStepper({
                 aria-label={`${title}: ${label}${people ? `. Viewing now: ${people}` : ""}`}
                 className="stage-stepper__link"
                 href={projectPath(project, id)}
-                title={hoverStatus(i === stage, label)}
+                title={hoverStatus(
+                  i === stage || variant === "current-stage-complete",
+                  label
+                )}
               >
                 <span className="stage-stepper__head">
                   <span aria-hidden="true" className="stage-stepper__dot">
@@ -219,7 +226,12 @@ export function StageStepper({
                         what matters to it, so counts side by side read as
                         if something were lost between them (Vin #180). The
                         others keep their mark and say it on hover. */}
-                    <StageStatus label={label} open={i === stage} />
+                    <StageStatus
+                      label={label}
+                      shown={
+                        i === stage || variant === "current-stage-complete"
+                      }
+                    />
                   </span>
                 )}
               </a>
