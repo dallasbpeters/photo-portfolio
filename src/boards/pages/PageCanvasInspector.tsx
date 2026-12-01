@@ -18,6 +18,7 @@ import {
 } from "./PageBreakpointFields";
 import { PageNumber, PageSelect } from "./PageFields";
 import { PageFrameGridFields, PageGridPlacement } from "./PageFrameGridFields";
+import { PageLayoutItemFields } from "./PageLayoutItemFields";
 import { PageSection } from "./PageSection";
 import { PageLinkFields, PageRouteFields } from "./PageSiteFields";
 import { PageTooltipFields } from "./PageTooltipFields";
@@ -324,6 +325,12 @@ function ElementSettings({
             layers={editor.all}
             save={(gridPlacement) => patchElement({ gridPlacement })}
           />
+          {editor.layoutBox ? null : (
+            <PageLayoutItemFields
+              element={element}
+              onChange={(layoutItem) => patchElement({ layoutItem })}
+            />
+          )}
         </PageSection>
       )}
       <PageSection
