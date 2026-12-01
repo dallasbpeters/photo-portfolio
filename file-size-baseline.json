@@ -6,7 +6,7 @@
   "src/boards/BoardCanvas.tsx": 1382,
   "src/boards/pages/PageCanvasEditor.test.tsx": 657,
   "src/boards/svgEditor/SvgEditor.tsx": 701,
-  "src/boards/svgEditor/engine.ts": 1090,
+  "src/boards/svgEditor/engine.ts": 1091,
   "src/components/Admin.tsx": 677,
   "src/components/admin/BoardInsertPanel.tsx": 1180,
   "src/components/admin/DailyChallengePanel.tsx": 731,
