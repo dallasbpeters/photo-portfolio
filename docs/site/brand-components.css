@@ -995,7 +995,7 @@
 .bk-pretext {
 .badge-count {
   --badge-count-background: var(--kit-yr89bp, #e3e1dd);
-  --badge-count-color: var(--kit-18u0jwu, #636861);
+  --badge-count-color: #5f645d;
   --badge-count-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --badge-count-font-size: 11px;
   --badge-count-font-weight: 600;
@@ -1008,7 +1008,7 @@
   --badge-count-border-right-width: 0px;
   --badge-count-border-bottom-width: 0px;
   --badge-count-shadow: none;
-  --badge-count-icon-color: var(--kit-13autsx, #2c312b);
+  --badge-count-icon-color: var(--kit-13autsx, #141312);
   --badge-count-icon-size: 13px;
   --badge-count-focus-ring-color: currentColor;
   --badge-count-focus-ring-width: 2px;
@@ -1035,7 +1035,7 @@
 }
 .bk-pretext {
 .badge-paused {
-  --badge-paused-background: var(--kit-13autsx, #2c312b);
+  --badge-paused-background: var(--kit-13autsx, #141312);
   --badge-paused-color: var(--kit-xoaop8, #faf8f4);
   --badge-paused-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --badge-paused-font-size: 11px;
@@ -1241,7 +1241,7 @@
 .bk-pretext {
 .badge-info {
   --badge-info-background: #3cabfc;
-  --badge-info-color: var(--kit-18u0jwu, #636861);
+  --badge-info-color: var(--kit-l6h2ze, #020402);
   --badge-info-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --badge-info-font-size: 11px;
   --badge-info-font-weight: 600;
@@ -1254,7 +1254,7 @@
   --badge-info-border-right-width: 0px;
   --badge-info-border-bottom-width: 0px;
   --badge-info-shadow: none;
-  --badge-info-icon-color: var(--kit-18u0jwu, #636861);
+  --badge-info-icon-color: var(--kit-l6h2ze, #020402);
   --badge-info-icon-size: 13px;
   --badge-info-focus-ring-color: currentColor;
   --badge-info-focus-ring-width: 2px;
@@ -1322,7 +1322,7 @@
 }
 .bk-pretext {
 .badge-optional {
-  --badge-optional-background: var(--kit-13autsx, #2c312b);
+  --badge-optional-background: var(--kit-18u0jwu, #636861);
   --badge-optional-color: var(--kit-xoaop8, #faf8f4);
   --badge-optional-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --badge-optional-font-size: 11px;
@@ -1569,7 +1569,7 @@
 .bk-pretext {
 .tag-not-reviewed {
   --tag-not-reviewed-background: #6368612e;
-  --tag-not-reviewed-color: var(--kit-13autsx, #2c312b);
+  --tag-not-reviewed-color: var(--kit-13autsx, #141312);
   --tag-not-reviewed-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --tag-not-reviewed-font-size: 11px;
   --tag-not-reviewed-font-weight: 600;
@@ -1582,7 +1582,7 @@
   --tag-not-reviewed-border-right-width: 1px;
   --tag-not-reviewed-border-bottom-width: 1px;
   --tag-not-reviewed-shadow: none;
-  --tag-not-reviewed-icon-color: var(--kit-13autsx, #2c312b);
+  --tag-not-reviewed-icon-color: var(--kit-13autsx, #141312);
   --tag-not-reviewed-icon-size: 13px;
   --tag-not-reviewed-focus-ring-color: currentColor;
   --tag-not-reviewed-focus-ring-width: 2px;
@@ -2205,7 +2205,7 @@
 
 .card-sign-in-to-pretext__body-1 {
   --card-sign-in-to-pretext__body-1-background: transparent;
-  --card-sign-in-to-pretext__body-1-color: var(--kit-13autsx, #2c312b);
+  --card-sign-in-to-pretext__body-1-color: var(--kit-13autsx, #141312);
   --card-sign-in-to-pretext__body-1-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --card-sign-in-to-pretext__body-1-font-size: 12px;
   --card-sign-in-to-pretext__body-1-font-weight: 600;
@@ -2239,7 +2239,7 @@
 }
 .card-sign-in-to-pretext__body-2 {
   --card-sign-in-to-pretext__body-2-background: #ffffff;
-  --card-sign-in-to-pretext__body-2-color: var(--kit-18u0jwu, #636861);
+  --card-sign-in-to-pretext__body-2-color: var(--kit-13autsx, #141312);
   --card-sign-in-to-pretext__body-2-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --card-sign-in-to-pretext__body-2-font-size: 13px;
   --card-sign-in-to-pretext__body-2-font-weight: 600;
@@ -2292,7 +2292,7 @@
 .card-sign-in-to-pretext__body-2 { flex: 1 1 0px; min-width: 0; }
 .card-sign-in-to-pretext__body-3 {
   --card-sign-in-to-pretext__body-3-background: transparent;
-  --card-sign-in-to-pretext__body-3-color: var(--kit-13autsx, #2c312b);
+  --card-sign-in-to-pretext__body-3-color: var(--kit-13autsx, #141312);
   --card-sign-in-to-pretext__body-3-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --card-sign-in-to-pretext__body-3-font-size: 12px;
   --card-sign-in-to-pretext__body-3-font-weight: 600;
@@ -2612,7 +2612,7 @@
 .bk-pretext {
 .dialog {
   --dialog-background: var(--kit-hqrhrk, #eeede8);
-  --dialog-color: var(--kit-18u0jwu, #636861);
+  --dialog-color: var(--kit-l6h2ze, #020402);
   --dialog-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --dialog-font-size: 14px;
   --dialog-font-weight: 500;
@@ -2698,7 +2698,7 @@
 .bk-pretext {
 .input-search {
   --input-search-background: #ffffff;
-  --input-search-color: var(--kit-18u0jwu, #636861);
+  --input-search-color: var(--kit-13autsx, #141312);
   --input-search-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --input-search-font-size: 13px;
   --input-search-font-weight: 600;
@@ -2753,7 +2753,7 @@
 .bk-pretext {
 .input-enter-you-email-address {
   --input-enter-you-email-address-background: #ffffff;
-  --input-enter-you-email-address-color: var(--kit-18u0jwu, #636861);
+  --input-enter-you-email-address-color: var(--kit-13autsx, #141312);
   --input-enter-you-email-address-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --input-enter-you-email-address-font-size: 13px;
   --input-enter-you-email-address-font-weight: 600;
@@ -2863,7 +2863,7 @@
 .bk-pretext {
 .input-text-field {
   --input-text-field-background: #ffffff;
-  --input-text-field-color: var(--kit-18u0jwu, #636861);
+  --input-text-field-color: var(--kit-13autsx, #141312);
   --input-text-field-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --input-text-field-font-size: 13px;
   --input-text-field-font-weight: 600;
@@ -2912,7 +2912,7 @@
 .bk-pretext {
 .textarea-enter-your-message {
   --textarea-enter-your-message-background: #ffffff;
-  --textarea-enter-your-message-color: var(--kit-18u0jwu, #636861);
+  --textarea-enter-your-message-color: var(--kit-13autsx, #141312);
   --textarea-enter-your-message-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --textarea-enter-your-message-font-size: 13px;
   --textarea-enter-your-message-font-weight: 600;
@@ -3075,7 +3075,7 @@
   --tabs-primary-tab-padding-x: 16px;
   --tabs-primary-tab-height: 50px;
   --tabs-primary-tab-active: var(--kit-hnp52d, #1335c5);
-  --tabs-primary-tab-inactive: var(--kit-13autsx, #2c312b);
+  --tabs-primary-tab-inactive: var(--kit-13autsx, #141312);
   --tabs-primary-tab-indicator: var(--kit-hnp52d, #1335c5);
   --tabs-primary-tab-indicator-size: 4px;
   --tabs-primary-tab-hover: var(--kit-74mwyq, #2b90d8);
@@ -3170,7 +3170,7 @@
 .table-primary tbody > tr:nth-child(1) > td:nth-child(2) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: var(--kit-uv4dhm, #006733); border: 0px solid transparent; border-radius: 4px; color: var(--kit-xoaop8, #faf8f4); font-size: 11px; font-weight: 600; line-height: 1; padding-block: 4px; padding-inline: 10px; }
 .table-primary tbody > tr:nth-child(2) > td:nth-child(2) { --table-primary-tint: var(--kit-xoaop8, #faf8f4); }
 .table-primary tbody > tr:nth-child(2) > td:nth-child(2) .table-primary__item-label svg { width: 13px; height: 13px; color: var(--kit-xoaop8, #faf8f4); }
-.table-primary tbody > tr:nth-child(2) > td:nth-child(2) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: var(--kit-13autsx, #2c312b); border: 0px solid transparent; border-radius: 4px; color: var(--kit-xoaop8, #faf8f4); font-size: 11px; font-weight: 600; line-height: 1; padding-block: 4px; padding-inline: 10px; }
+.table-primary tbody > tr:nth-child(2) > td:nth-child(2) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: var(--kit-13autsx, #141312); border: 0px solid transparent; border-radius: 4px; color: var(--kit-xoaop8, #faf8f4); font-size: 11px; font-weight: 600; line-height: 1; padding-block: 4px; padding-inline: 10px; }
 .table-primary tbody > tr:nth-child(1) > td:nth-child(3) { --table-primary-tint: var(--kit-uv4dhm, #006733); }
 .table-primary tbody > tr:nth-child(1) > td:nth-child(3) .table-primary__item-label svg { width: 12px; height: 12px; color: var(--kit-uv4dhm, #006733); }
 .table-primary tbody > tr:nth-child(1) > td:nth-child(3) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: #3fa73254; border: 1px solid transparent; border-radius: 4px; color: var(--kit-uv4dhm, #006733); font-size: 11px; font-weight: 600; line-height: 1.25; padding-block: 2px; padding-inline: 6px; }
@@ -3295,7 +3295,7 @@
 
 .panel-primary__header-1 {
   --panel-primary__header-1-background: var(--kit-yr89bp, #e3e1dd);
-  --panel-primary__header-1-color: var(--kit-18u0jwu, #636861);
+  --panel-primary__header-1-color: #5f645d;
   --panel-primary__header-1-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --panel-primary__header-1-font-size: 11px;
   --panel-primary__header-1-font-weight: 600;
@@ -3308,7 +3308,7 @@
   --panel-primary__header-1-border-right-width: 0px;
   --panel-primary__header-1-border-bottom-width: 0px;
   --panel-primary__header-1-shadow: none;
-  --panel-primary__header-1-icon-color: var(--kit-13autsx, #2c312b);
+  --panel-primary__header-1-icon-color: var(--kit-13autsx, #141312);
   --panel-primary__header-1-icon-size: 13px;
   --panel-primary__header-1-focus-ring-color: currentColor;
   --panel-primary__header-1-focus-ring-width: 2px;
@@ -3426,7 +3426,7 @@
 }
 .panel-primary__hide-1 {
   --panel-primary__hide-1-background: var(--kit-field, #ffffff);
-  --panel-primary__hide-1-color: var(--kit-18u0jwu, #636861);
+  --panel-primary__hide-1-color: var(--kit-l6h2ze, #020402);
   --panel-primary__hide-1-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --panel-primary__hide-1-font-size: 14px;
   --panel-primary__hide-1-font-weight: 600;
@@ -3482,7 +3482,7 @@
 .bk-pretext {
 .panel-workspace-panel {
   --panel-workspace-panel-background: var(--kit-xoaop8, #faf8f4);
-  --panel-workspace-panel-color: var(--kit-18u0jwu, #636861);
+  --panel-workspace-panel-color: #5e635c;
   --panel-workspace-panel-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --panel-workspace-panel-font-size: 21px;
   --panel-workspace-panel-font-weight: 400;
@@ -3497,6 +3497,7 @@
   --panel-workspace-panel-shadow: none;
   --panel-workspace-panel-header-font-size: 25px;
   --panel-workspace-panel-header-font-weight: 700;
+  --panel-workspace-panel-header-color: var(--kit-l6h2ze, #020402);
   --panel-workspace-panel-focus-ring-color: currentColor;
   --panel-workspace-panel-focus-ring-width: 2px;
 
@@ -3549,7 +3550,7 @@
 
 .panel-workspace-panel__header-1 {
   --panel-workspace-panel__header-1-background: var(--kit-yr89bp, #e3e1dd);
-  --panel-workspace-panel__header-1-color: var(--kit-18u0jwu, #636861);
+  --panel-workspace-panel__header-1-color: #5f645d;
   --panel-workspace-panel__header-1-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --panel-workspace-panel__header-1-font-size: 11px;
   --panel-workspace-panel__header-1-font-weight: 600;
@@ -3562,7 +3563,7 @@
   --panel-workspace-panel__header-1-border-right-width: 0px;
   --panel-workspace-panel__header-1-border-bottom-width: 0px;
   --panel-workspace-panel__header-1-shadow: none;
-  --panel-workspace-panel__header-1-icon-color: var(--kit-13autsx, #2c312b);
+  --panel-workspace-panel__header-1-icon-color: var(--kit-13autsx, #141312);
   --panel-workspace-panel__header-1-icon-size: 13px;
   --panel-workspace-panel__header-1-focus-ring-color: currentColor;
   --panel-workspace-panel__header-1-focus-ring-width: 2px;
@@ -3664,7 +3665,7 @@
 .panel-workspace-panel__body-2__fill { display: block; block-size: 100%; background: var(--panel-workspace-panel__body-2-accent, currentColor); border-radius: inherit; }
 .panel-workspace-panel__body-3 {
   --panel-workspace-panel__body-3-background: transparent;
-  --panel-workspace-panel__body-3-color: var(--kit-18u0jwu, #636861);
+  --panel-workspace-panel__body-3-color: var(--kit-l6h2ze, #020402);
   --panel-workspace-panel__body-3-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --panel-workspace-panel__body-3-font-size: 18px;
   --panel-workspace-panel__body-3-font-weight: 700;
@@ -3734,7 +3735,7 @@
 .panel-workspace-panel__body-4 { border: 0; border-top: var(--panel-workspace-panel__body-4-border); padding: 0; margin: 0; }
 .panel-workspace-panel__body-5 {
   --panel-workspace-panel__body-5-background: transparent;
-  --panel-workspace-panel__body-5-color: var(--kit-18u0jwu, #636861);
+  --panel-workspace-panel__body-5-color: #5e635c;
   --panel-workspace-panel__body-5-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --panel-workspace-panel__body-5-font-size: 14px;
   --panel-workspace-panel__body-5-font-weight: 400;
@@ -3864,7 +3865,7 @@
 .panel-workspace-panel__body-5__item-2__icon { flex: none; color: var(--panel-workspace-panel__body-5__item-2-icon-color, currentColor); }
 .panel-workspace-panel__body-5__item-3 {
   --panel-workspace-panel__body-5__item-3-background: #6368612e;
-  --panel-workspace-panel__body-5__item-3-color: var(--kit-13autsx, #2c312b);
+  --panel-workspace-panel__body-5__item-3-color: var(--kit-13autsx, #141312);
   --panel-workspace-panel__body-5__item-3-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --panel-workspace-panel__body-5__item-3-font-size: 11px;
   --panel-workspace-panel__body-5__item-3-font-weight: 600;
@@ -3877,7 +3878,7 @@
   --panel-workspace-panel__body-5__item-3-border-right-width: 1px;
   --panel-workspace-panel__body-5__item-3-border-bottom-width: 1px;
   --panel-workspace-panel__body-5__item-3-shadow: none;
-  --panel-workspace-panel__body-5__item-3-icon-color: var(--kit-13autsx, #2c312b);
+  --panel-workspace-panel__body-5__item-3-icon-color: var(--kit-13autsx, #141312);
   --panel-workspace-panel__body-5__item-3-icon-size: 13px;
   --panel-workspace-panel__body-5__item-3-focus-ring-color: currentColor;
   --panel-workspace-panel__body-5__item-3-focus-ring-width: 2px;
@@ -3903,7 +3904,7 @@
 .panel-workspace-panel__body-5__item-3__icon { flex: none; color: var(--panel-workspace-panel__body-5__item-3-icon-color, currentColor); }
 .panel-workspace-panel__body-6 {
   --panel-workspace-panel__body-6-background: transparent;
-  --panel-workspace-panel__body-6-color: var(--kit-18u0jwu, #636861);
+  --panel-workspace-panel__body-6-color: var(--kit-l6h2ze, #020402);
   --panel-workspace-panel__body-6-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --panel-workspace-panel__body-6-font-size: 18px;
   --panel-workspace-panel__body-6-font-weight: 700;
@@ -3937,7 +3938,7 @@
 }
 .panel-workspace-panel__body-7 {
   --panel-workspace-panel__body-7-background: transparent;
-  --panel-workspace-panel__body-7-color: var(--kit-18u0jwu, #636861);
+  --panel-workspace-panel__body-7-color: #5e635c;
   --panel-workspace-panel__body-7-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --panel-workspace-panel__body-7-font-size: 14px;
   --panel-workspace-panel__body-7-font-weight: 400;
@@ -4028,7 +4029,7 @@
 .panel-workspace-panel__body-7__item-1__icon { flex: none; color: var(--panel-workspace-panel__body-7__item-1-icon-color, currentColor); }
 .panel-workspace-panel__body-7__item-2 {
   --panel-workspace-panel__body-7__item-2-background: #f25c3c30;
-  --panel-workspace-panel__body-7__item-2-color: var(--kit-18u0jwu, #636861);
+  --panel-workspace-panel__body-7__item-2-color: var(--kit-13autsx, #141312);
   --panel-workspace-panel__body-7__item-2-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --panel-workspace-panel__body-7__item-2-font-size: 11px;
   --panel-workspace-panel__body-7__item-2-font-weight: 600;
@@ -4067,7 +4068,7 @@
 .panel-workspace-panel__body-7__item-2__icon { flex: none; color: var(--panel-workspace-panel__body-7__item-2-icon-color, currentColor); }
 .panel-workspace-panel__body-7__item-3 {
   --panel-workspace-panel__body-7__item-3-background: #f56d2738;
-  --panel-workspace-panel__body-7__item-3-color: var(--kit-18u0jwu, #636861);
+  --panel-workspace-panel__body-7__item-3-color: var(--kit-13autsx, #141312);
   --panel-workspace-panel__body-7__item-3-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
   --panel-workspace-panel__body-7__item-3-font-size: 11px;
   --panel-workspace-panel__body-7__item-3-font-weight: 600;
@@ -4144,7 +4145,7 @@
 .panel-workspace-panel__body-8 { border: 0; border-top: var(--panel-workspace-panel__body-8-border); padding: 0; margin: 0; }
 .panel-workspace-panel__body-9 {
   --panel-workspace-panel__body-9-background: transparent;
-  --panel-workspace-panel__body-9-color: var(--kit-18u0jwu, #636861);
+  --panel-workspace-panel__body-9-color: var(--kit-l6h2ze, #020402);
   --panel-workspace-panel__body-9-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --panel-workspace-panel__body-9-font-size: 18px;
   --panel-workspace-panel__body-9-font-weight: 700;
@@ -4482,9 +4483,9 @@
   --progress-primary-border-right-width: 1px;
   --progress-primary-border-bottom-width: 1px;
   --progress-primary-shadow: none;
-  --progress-primary-accent: var(--kit-hz1nhj, #00ab8c);
+  --progress-primary-accent: var(--kit-hnp52d, #1335c5);
   --progress-primary-bar-height: 4px;
-  --progress-primary-focus-ring-color: var(--kit-hz1nhj, #00ab8c);
+  --progress-primary-focus-ring-color: var(--kit-hnp52d, #1335c5);
   --progress-primary-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -5388,7 +5389,7 @@
 .group-list-item__item-1__icon { flex: none; color: var(--group-list-item__item-1-icon-color, currentColor); }
 .group-list-item__item-2 {
   --group-list-item__item-2-background: transparent;
-  --group-list-item__item-2-color: var(--kit-13autsx, #2c312b);
+  --group-list-item__item-2-color: var(--kit-13autsx, #141312);
   --group-list-item__item-2-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --group-list-item__item-2-font-size: 13px;
   --group-list-item__item-2-font-weight: 600;
@@ -5421,7 +5422,7 @@
   box-shadow: var(--group-list-item__item-2-shadow);
 }
 .group-list-item__item-3 {
-  --group-list-item__item-3-background: var(--kit-13autsx, #2c312b);
+  --group-list-item__item-3-background: var(--kit-13autsx, #141312);
   --group-list-item__item-3-color: #c0bebd;
   --group-list-item__item-3-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --group-list-item__item-3-font-size: 12px;
@@ -5460,7 +5461,7 @@
 .bk-pretext {
 .text-h1 {
   --text-h1-background: transparent;
-  --text-h1-color: var(--kit-18u0jwu, #636861);
+  --text-h1-color: var(--kit-13autsx, #141312);
   --text-h1-font-family: var(--kit-font-f471fiq, "Literata", ui-sans-serif, system-ui, sans-serif);
   --text-h1-font-size: 32px;
   --text-h1-font-weight: 700;
@@ -5496,7 +5497,7 @@
 .bk-pretext {
 .text-h2 {
   --text-h2-background: transparent;
-  --text-h2-color: var(--kit-18u0jwu, #636861);
+  --text-h2-color: var(--kit-13autsx, #141312);
   --text-h2-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
   --text-h2-font-size: 27px;
   --text-h2-font-weight: 700;
@@ -5532,7 +5533,7 @@
 .bk-pretext {
 .text-h3 {
   --text-h3-background: transparent;
-  --text-h3-color: var(--kit-18u0jwu, #636861);
+  --text-h3-color: var(--kit-13autsx, #141312);
   --text-h3-font-family: var(--kit-font-f471fiq, "Literata", ui-sans-serif, system-ui, sans-serif);
   --text-h3-font-size: 24px;
   --text-h3-font-weight: 700;
@@ -5568,7 +5569,7 @@
 .bk-pretext {
 .text-h4 {
   --text-h4-background: transparent;
-  --text-h4-color: var(--kit-18u0jwu, #636861);
+  --text-h4-color: var(--kit-13autsx, #141312);
   --text-h4-font-family: var(--kit-font-f471fiq, "Literata", ui-sans-serif, system-ui, sans-serif);
   --text-h4-font-size: 22px;
   --text-h4-font-weight: 700;
@@ -5640,7 +5641,7 @@
 .bk-pretext {
 .text-section-heading {
   --text-section-heading-background: transparent;
-  --text-section-heading-color: var(--kit-18u0jwu, #636861);
+  --text-section-heading-color: var(--kit-l6h2ze, #020402);
   --text-section-heading-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --text-section-heading-font-size: 18px;
   --text-section-heading-font-weight: 700;
@@ -5712,7 +5713,7 @@
 .bk-pretext {
 .text-body-serif {
   --text-body-serif-background: transparent;
-  --text-body-serif-color: var(--kit-18u0jwu, #636861);
+  --text-body-serif-color: var(--kit-13autsx, #141312);
   --text-body-serif-font-family: var(--kit-font-f471fiq, "Literata", ui-sans-serif, system-ui, sans-serif);
   --text-body-serif-font-size: 15px;
   --text-body-serif-font-weight: 400;
@@ -5748,7 +5749,7 @@
 .bk-pretext {
 .text-small {
   --text-small-background: transparent;
-  --text-small-color: var(--kit-13autsx, #2c312b);
+  --text-small-color: var(--kit-13autsx, #141312);
   --text-small-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --text-small-font-size: 13px;
   --text-small-font-weight: 600;
@@ -5784,7 +5785,7 @@
 .bk-pretext {
 .text-label {
   --text-label-background: transparent;
-  --text-label-color: var(--kit-13autsx, #2c312b);
+  --text-label-color: var(--kit-13autsx, #141312);
   --text-label-font-family: var(--kit-font-f1dkruyp, "Geist", ui-sans-serif, system-ui, sans-serif);
   --text-label-font-size: 12px;
   --text-label-font-weight: 600;
@@ -11451,7 +11452,7 @@
   --badge-count-border-right-width: 0px;
   --badge-count-border-bottom-width: 0px;
   --badge-count-shadow: none;
-  --badge-count-icon-color: var(--kit-13autsx, #2c312b);
+  --badge-count-icon-color: var(--kit-13autsx, #141312);
   --badge-count-icon-size: 13px;
   --badge-count-focus-ring-color: currentColor;
   --badge-count-focus-ring-width: 2px;
@@ -11765,7 +11766,7 @@
 }
 .bk-viaskai {
 .badge-optional {
-  --badge-optional-background: var(--kit-13autsx, #2c312b);
+  --badge-optional-background: var(--kit-13autsx, #141312);
   --badge-optional-color: var(--kit-xoaop8, #faf8f4);
   --badge-optional-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
   --badge-optional-font-size: 11px;
@@ -12025,7 +12026,7 @@
   --tag-not-reviewed-border-right-width: 1px;
   --tag-not-reviewed-border-bottom-width: 1px;
   --tag-not-reviewed-shadow: none;
-  --tag-not-reviewed-icon-color: var(--kit-13autsx, #2c312b);
+  --tag-not-reviewed-icon-color: var(--kit-13autsx, #141312);
   --tag-not-reviewed-icon-size: 13px;
   --tag-not-reviewed-focus-ring-color: currentColor;
   --tag-not-reviewed-focus-ring-width: 2px;
@@ -12648,7 +12649,7 @@
 
 .card-sign-in-to-pretext__body-1 {
   --card-sign-in-to-pretext__body-1-background: transparent;
-  --card-sign-in-to-pretext__body-1-color: var(--kit-13autsx, #2c312b);
+  --card-sign-in-to-pretext__body-1-color: var(--kit-13autsx, #141312);
   --card-sign-in-to-pretext__body-1-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
   --card-sign-in-to-pretext__body-1-font-size: 12px;
   --card-sign-in-to-pretext__body-1-font-weight: 600;
@@ -12735,7 +12736,7 @@
 .card-sign-in-to-pretext__body-2 { flex: 1 1 0px; min-width: 0; }
 .card-sign-in-to-pretext__body-3 {
   --card-sign-in-to-pretext__body-3-background: transparent;
-  --card-sign-in-to-pretext__body-3-color: var(--kit-13autsx, #2c312b);
+  --card-sign-in-to-pretext__body-3-color: var(--kit-13autsx, #141312);
   --card-sign-in-to-pretext__body-3-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
   --card-sign-in-to-pretext__body-3-font-size: 12px;
   --card-sign-in-to-pretext__body-3-font-weight: 600;
@@ -13518,7 +13519,7 @@
   --tabs-primary-tab-padding-x: 16px;
   --tabs-primary-tab-height: 50px;
   --tabs-primary-tab-active: var(--kit-hnp52d, #1335c5);
-  --tabs-primary-tab-inactive: var(--kit-13autsx, #2c312b);
+  --tabs-primary-tab-inactive: var(--kit-13autsx, #141312);
   --tabs-primary-tab-indicator: var(--kit-hnp52d, #1335c5);
   --tabs-primary-tab-indicator-size: 4px;
   --tabs-primary-tab-hover: var(--kit-74mwyq, #2b90d8);
@@ -13753,7 +13754,7 @@
   --panel-primary__header-1-border-right-width: 0px;
   --panel-primary__header-1-border-bottom-width: 0px;
   --panel-primary__header-1-shadow: none;
-  --panel-primary__header-1-icon-color: var(--kit-13autsx, #2c312b);
+  --panel-primary__header-1-icon-color: var(--kit-13autsx, #141312);
   --panel-primary__header-1-icon-size: 13px;
   --panel-primary__header-1-focus-ring-color: currentColor;
   --panel-primary__header-1-focus-ring-width: 2px;
@@ -14007,7 +14008,7 @@
   --panel-workspace-panel__header-1-border-right-width: 0px;
   --panel-workspace-panel__header-1-border-bottom-width: 0px;
   --panel-workspace-panel__header-1-shadow: none;
-  --panel-workspace-panel__header-1-icon-color: var(--kit-13autsx, #2c312b);
+  --panel-workspace-panel__header-1-icon-color: var(--kit-13autsx, #141312);
   --panel-workspace-panel__header-1-icon-size: 13px;
   --panel-workspace-panel__header-1-focus-ring-color: currentColor;
   --panel-workspace-panel__header-1-focus-ring-width: 2px;
@@ -14109,7 +14110,7 @@
 .panel-workspace-panel__body-2__fill { display: block; block-size: 100%; background: var(--panel-workspace-panel__body-2-accent, currentColor); border-radius: inherit; }
 .panel-workspace-panel__body-3 {
   --panel-workspace-panel__body-3-background: transparent;
-  --panel-workspace-panel__body-3-color: var(--kit-13autsx, #2c312b);
+  --panel-workspace-panel__body-3-color: var(--kit-13autsx, #141312);
   --panel-workspace-panel__body-3-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
   --panel-workspace-panel__body-3-font-size: 18px;
   --panel-workspace-panel__body-3-font-weight: 700;
@@ -14322,7 +14323,7 @@
   --panel-workspace-panel__body-5__item-3-border-right-width: 1px;
   --panel-workspace-panel__body-5__item-3-border-bottom-width: 1px;
   --panel-workspace-panel__body-5__item-3-shadow: none;
-  --panel-workspace-panel__body-5__item-3-icon-color: var(--kit-13autsx, #2c312b);
+  --panel-workspace-panel__body-5__item-3-icon-color: var(--kit-13autsx, #141312);
   --panel-workspace-panel__body-5__item-3-icon-size: 13px;
   --panel-workspace-panel__body-5__item-3-focus-ring-color: currentColor;
   --panel-workspace-panel__body-5__item-3-focus-ring-width: 2px;
@@ -14348,7 +14349,7 @@
 .panel-workspace-panel__body-5__item-3__icon { flex: none; color: var(--panel-workspace-panel__body-5__item-3-icon-color, currentColor); }
 .panel-workspace-panel__body-6 {
   --panel-workspace-panel__body-6-background: transparent;
-  --panel-workspace-panel__body-6-color: var(--kit-13autsx, #2c312b);
+  --panel-workspace-panel__body-6-color: var(--kit-13autsx, #141312);
   --panel-workspace-panel__body-6-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
   --panel-workspace-panel__body-6-font-size: 18px;
   --panel-workspace-panel__body-6-font-weight: 700;
@@ -14589,7 +14590,7 @@
 .panel-workspace-panel__body-8 { border: 0; border-top: var(--panel-workspace-panel__body-8-border); padding: 0; margin: 0; }
 .panel-workspace-panel__body-9 {
   --panel-workspace-panel__body-9-background: transparent;
-  --panel-workspace-panel__body-9-color: var(--kit-13autsx, #2c312b);
+  --panel-workspace-panel__body-9-color: var(--kit-13autsx, #141312);
   --panel-workspace-panel__body-9-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
   --panel-workspace-panel__body-9-font-size: 18px;
   --panel-workspace-panel__body-9-font-weight: 700;
@@ -15833,7 +15834,7 @@
 .group-list-item__item-1__icon { flex: none; color: var(--group-list-item__item-1-icon-color, currentColor); }
 .group-list-item__item-2 {
   --group-list-item__item-2-background: transparent;
-  --group-list-item__item-2-color: var(--kit-13autsx, #2c312b);
+  --group-list-item__item-2-color: var(--kit-13autsx, #141312);
   --group-list-item__item-2-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
   --group-list-item__item-2-font-size: 13px;
   --group-list-item__item-2-font-weight: 600;
@@ -15866,7 +15867,7 @@
   box-shadow: var(--group-list-item__item-2-shadow);
 }
 .group-list-item__item-3 {
-  --group-list-item__item-3-background: var(--kit-13autsx, #2c312b);
+  --group-list-item__item-3-background: var(--kit-13autsx, #141312);
   --group-list-item__item-3-color: #c0bebd;
   --group-list-item__item-3-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
   --group-list-item__item-3-font-size: 12px;
@@ -15905,7 +15906,7 @@
 .bk-viaskai {
 .text-h1 {
   --text-h1-background: transparent;
-  --text-h1-color: var(--kit-13autsx, #2c312b);
+  --text-h1-color: var(--kit-13autsx, #141312);
   --text-h1-font-family: var(--kit-font-f471fiq, "Literata", ui-sans-serif, system-ui, sans-serif);
   --text-h1-font-size: 32px;
   --text-h1-font-weight: 700;
@@ -15941,7 +15942,7 @@
 .bk-viaskai {
 .text-h2 {
   --text-h2-background: transparent;
-  --text-h2-color: var(--kit-13autsx, #2c312b);
+  --text-h2-color: var(--kit-13autsx, #141312);
   --text-h2-font-family: "Exposure[0]", ui-sans-serif, system-ui, sans-serif;
   --text-h2-font-size: 27px;
   --text-h2-font-weight: 700;
@@ -15977,7 +15978,7 @@
 .bk-viaskai {
 .text-h3 {
   --text-h3-background: transparent;
-  --text-h3-color: var(--kit-13autsx, #2c312b);
+  --text-h3-color: var(--kit-13autsx, #141312);
   --text-h3-font-family: var(--kit-font-f471fiq, "Literata", ui-sans-serif, system-ui, sans-serif);
   --text-h3-font-size: 24px;
   --text-h3-font-weight: 700;
@@ -16013,7 +16014,7 @@
 .bk-viaskai {
 .text-h4 {
   --text-h4-background: transparent;
-  --text-h4-color: var(--kit-13autsx, #2c312b);
+  --text-h4-color: var(--kit-13autsx, #141312);
   --text-h4-font-family: var(--kit-font-f471fiq, "Literata", ui-sans-serif, system-ui, sans-serif);
   --text-h4-font-size: 22px;
   --text-h4-font-weight: 700;
@@ -16085,7 +16086,7 @@
 .bk-viaskai {
 .text-section-heading {
   --text-section-heading-background: transparent;
-  --text-section-heading-color: var(--kit-13autsx, #2c312b);
+  --text-section-heading-color: var(--kit-13autsx, #141312);
   --text-section-heading-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
   --text-section-heading-font-size: 18px;
   --text-section-heading-font-weight: 700;
@@ -16193,7 +16194,7 @@
 .bk-viaskai {
 .text-small {
   --text-small-background: transparent;
-  --text-small-color: var(--kit-13autsx, #2c312b);
+  --text-small-color: var(--kit-13autsx, #141312);
   --text-small-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
   --text-small-font-size: 13px;
   --text-small-font-weight: 600;
@@ -16229,7 +16230,7 @@
 .bk-viaskai {
 .text-label {
   --text-label-background: transparent;
-  --text-label-color: var(--kit-13autsx, #2c312b);
+  --text-label-color: var(--kit-13autsx, #141312);
   --text-label-font-family: var(--kit-font-f1e9pzgr, "Geist", ui-sans-serif, system-ui, sans-serif);
   --text-label-font-size: 12px;
   --text-label-font-weight: 600;

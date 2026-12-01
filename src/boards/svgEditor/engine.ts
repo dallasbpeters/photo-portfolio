@@ -3,7 +3,7 @@ import { parseFontRef } from "../../../config/fontRef.js";
 import { loadFontRefReady } from "../../theme/remoteFonts";
 import { installEffectsPreview, writeFilters } from "./effects";
 import { adoptLetterSpacing, installLetterSpacing } from "./letterSpacing";
-import { outlineSourceFor, textToPath } from "./outlineText";
+import { asFontRef, outlineSourceFor, textToPath } from "./outlineText";
 import { tagTextFonts, textFontRefs } from "./svgFonts";
 import { imagesToLinks } from "./svgImages";
 import {
@@ -299,8 +299,10 @@ export class SvgEditorEngine {
     const { texts } = this;
     adoptLetterSpacing(texts, svg);
     texts.forEach((text, i) => {
-      const ref =
-        refs[i] ?? outlineSourceFor(String(text.fontFamily ?? "")) ?? null;
+      const saved = refs[i];
+      const ref = saved
+        ? asFontRef(saved)
+        : outlineSourceFor(String(text.fontFamily ?? ""));
       if (ref) {
         text.data.fontRef = ref;
       }
@@ -690,8 +692,9 @@ export class SvgEditorEngine {
       return;
     }
     this.checkpoint();
-    text.fontFamily = parseFontRef(value)?.family ?? value;
-    text.data.fontRef = value;
+    const ref = asFontRef(value);
+    text.fontFamily = parseFontRef(ref)?.family ?? ref;
+    text.data.fontRef = ref;
     this.notify();
     this.loadFace(text);
   }
