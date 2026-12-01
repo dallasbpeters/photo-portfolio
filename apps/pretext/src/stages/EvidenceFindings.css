@@ -217,8 +217,20 @@
   gap: 0.75rem;
 }
 .topic-list__heading {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
   font-size: 0.875rem;
   letter-spacing: 0.04em;
+}
+
+/* The info icon sits right after the heading's words, not on a line of
+   its own (Vin #229). */
+.topic-list__heading > .button {
+  flex: none;
+  inline-size: auto;
+  padding: 0.25rem;
+  margin-block: -0.25rem;
 }
 .topic-list .card {
   padding: 0.625rem;
