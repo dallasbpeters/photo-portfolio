@@ -78,6 +78,7 @@ export default defineConfig({
       "pdf-lib",
       "posthog-js",
       "react-router-dom",
+      "sharp",
       "@hugeicons/react",
       // The full library the concept icon picker searches.
       "@hugeicons-pro/core-stroke-standard",

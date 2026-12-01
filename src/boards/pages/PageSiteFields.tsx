@@ -16,7 +16,7 @@ type Editor = ReturnType<typeof usePageCanvas>;
  * the frame's cleaner tidies a slug as it saves, and tidying on every key
  * would swallow a hyphen before the next word is typed.
  */
-function DraftField({
+export function DraftField({
   label,
   value,
   placeholder,
