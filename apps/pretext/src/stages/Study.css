@@ -16,6 +16,8 @@
   /* The bottom matches the gap the sticky panels keep from the window edge,
      so at the end of the page they are not pushed up. */
   padding: var(--study-gutter);
+  /* Plus room for the help button (HELP_ROOM in Study.tsx). */
+  padding-block-end: calc(var(--study-gutter) + 56px);
 }
 
 .app-shell .app-shell__workspace > .study {
@@ -42,7 +44,11 @@ html:has(.study) {
 /* The height the folded strip gave up, kept at the page's foot (useFoldRoom
    in Study.tsx) so the page's length doesn't change as it folds. */
 .study[data-contracted] {
-  padding-block-end: calc(var(--study-gutter) + var(--study-fold-room, 0px));
+  padding-block-end: calc(
+    var(--study-gutter) +
+    56px +
+    var(--study-fold-room, 0px)
+  );
 }
 
 .study__top {

@@ -10,7 +10,6 @@ import posthog from "../posthog";
 import { FileActions, useFileSelection } from "./FileSelection";
 import { IngestionGuide } from "./IngestionGuide";
 import type { Sorted } from "./IntakeDrop";
-import { StageAsk } from "./StageAsk";
 import { StudyDigest } from "./StudyDigest";
 import {
   type FileSection,
@@ -288,10 +287,6 @@ export function IngestionStage({
           </div>
         </section>
       ) : null}
-      <StageAsk
-        chapterId="ingestion"
-        placeholder="Ask about this step, e.g. what counts as study context?"
-      />
       <FileActions
         clear={selection.clear}
         selected={selection.selected}

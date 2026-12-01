@@ -15,6 +15,7 @@ import {
 import { EvidencePanel, evidenceFindings } from "./stages/EvidenceFindings";
 import type { ReviewItem } from "./stages/FullTextLibrary";
 import { Glyph } from "./stages/Glyph";
+import { HelpAssistant } from "./stages/HelpAssistant";
 import { IngestionResultView } from "./stages/IngestionResultView";
 import { PaperToolbar } from "./stages/PaperToolbar";
 import { ResultsStage } from "./stages/ResultsStage";
@@ -104,6 +105,9 @@ function useFoldRoom(
  * where the columns start (or the top of the window, once scrolled past) down
  * to the bottom of the window, so its bottom edge always shows.
  */
+/** Room at the window's foot for the help button (HelpAssistant). */
+const HELP_ROOM = 56;
+
 function useSidePanelHeight(root: React.RefObject<HTMLDivElement | null>) {
   useEffect(() => {
     const study = root.current;
@@ -130,7 +134,9 @@ function useSidePanelHeight(root: React.RefObject<HTMLDivElement | null>) {
           0;
         const stuck = Math.max(0, Math.round(strip));
         const top = Math.max(body.getBoundingClientRect().top, stuck + gutter);
-        const height = `${Math.round(Math.max(240, window.innerHeight - gutter - top))}px`;
+        // The foot keeps room for the Ask Pretext Help button, so it never
+        // sits over a panel's actions.
+        const height = `${Math.round(Math.max(240, window.innerHeight - gutter - HELP_ROOM - top))}px`;
         const offset = `${stuck}px`;
         if (`${height} ${offset}` !== last) {
           last = `${height} ${offset}`;
@@ -549,6 +555,7 @@ export function Study({ project, stage }: { project: string; stage: number }) {
           </div>
         </div>
       )}
+      <HelpAssistant project={project} stage={stage} state={state} />
     </div>
   );
 }
