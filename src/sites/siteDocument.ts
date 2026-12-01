@@ -1,0 +1,85 @@
+import {
+  BREAKPOINT_BELOW,
+  type Breakpoint,
+  type PageRoute,
+} from "../../config/pageRoute.js";
+
+/** One layout of a page, already drawn to markup. */
+export interface LayoutMarkup {
+  breakpoint: Breakpoint;
+  html: string;
+}
+
+export interface SiteDocumentInput {
+  /** The page's background, painted past the page's edges. */
+  background: string;
+  /** The rules the page uses, collected from the editor (collectCss.ts). */
+  css: string;
+  layouts: LayoutMarkup[];
+  route: PageRoute;
+  /** The site's name, shown after the page title. */
+  siteName: string;
+  /** Cross-origin stylesheets (font services) the page links to. */
+  stylesheets: string[];
+}
+
+const AMP = /&/g;
+const LT = /</g;
+const GT = />/g;
+const QUOTE = /"/g;
+const STYLE_CLOSE = /<\/style/gi;
+
+export const escapeHtml = (value: string): string =>
+  value
+    .replace(AMP, "&amp;")
+    .replace(LT, "&lt;")
+    .replace(GT, "&gt;")
+    .replace(QUOTE, "&quot;");
+
+/** Only one layout shows at a time; the others stay out of the way. */
+const layoutCss = (): string => {
+  const { phone, tablet } = BREAKPOINT_BELOW;
+  return [
+    ".site-layout{display:none}",
+    `@media (min-width:${tablet}px){.site-layout--desktop{display:block}}`,
+    `@media (min-width:${phone}px) and (max-width:${tablet - 0.02}px){.site-layout--tablet{display:block}}`,
+    `@media (max-width:${phone - 0.02}px){.site-layout--phone{display:block}}`,
+    ".site-layout .page-design__viewport{margin:0 auto}",
+    ".page-design__link{display:contents;color:inherit;text-decoration:none}",
+  ].join("\n");
+};
+
+/**
+ * Scales the showing layout to the window, the way the editor fits a page to
+ * its panel. A few lines rather than the app: a published page carries no
+ * framework.
+ */
+const FIT_SCRIPT = `(()=>{const fit=()=>{for(const l of document.querySelectorAll(".site-layout")){if(getComputedStyle(l).display==="none")continue;const s=l.querySelector(".page-design__sheet"),v=l.querySelector(".page-design__viewport");if(!s||!v)continue;const w=+s.dataset.pageWidth,h=+s.dataset.pageHeight,k=Math.min(1,document.documentElement.clientWidth/w);s.style.transform="scale("+k+")";v.style.width=w*k+"px";v.style.height=h*k+"px"}};addEventListener("resize",fit);fit()})();`;
+
+/** A whole page of the site as one self-contained HTML file. */
+export const siteDocument = (input: SiteDocumentInput): string => {
+  const title = [input.route.title, input.siteName].filter(Boolean).join(" · ");
+  const head = [
+    '<meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    `<title>${escapeHtml(title || input.route.slug)}</title>`,
+    input.route.description
+      ? `<meta name="description" content="${escapeHtml(input.route.description)}">`
+      : "",
+    `<meta property="og:title" content="${escapeHtml(title || input.route.slug)}">`,
+    input.route.description
+      ? `<meta property="og:description" content="${escapeHtml(input.route.description)}">`
+      : "",
+    ...input.stylesheets.map(
+      (href) => `<link rel="stylesheet" href="${escapeHtml(href)}">`
+    ),
+    `<style>${`${input.css}\n${layoutCss()}\nhtml,body{margin:0;background:${input.background}}`.replace(STYLE_CLOSE, "<\\/style")}</style>`,
+  ].filter(Boolean);
+  const body = input.layouts
+    .map(
+      (layout) =>
+        `<div class="site-layout site-layout--${layout.breakpoint}">${layout.html}</div>`
+    )
+    .join("\n");
+  return `<!doctype html>\n<html lang="en">\n<head>\n${head.join("\n")}\n</head>\n<body>\n${body}\n<script>${FIT_SCRIPT}</script>\n</body>\n</html>\n`;
+};

@@ -1,0 +1,120 @@
+import { expect, it } from "vitest";
+import {
+  createConcept,
+  createConceptElement,
+} from "../../../config/conceptDefaults.js";
+import type { PageDesign } from "../../../config/pageDesign.js";
+import type { PageRoute } from "../../../config/pageRoute.js";
+import { collectCss } from "../../../src/sites/collectCss";
+import { renderSitePage } from "../../../src/sites/renderSitePage";
+import { siteDocument } from "../../../src/sites/siteDocument";
+
+const sitePage = (): PageDesign & { route: PageRoute } => {
+  const heading = { ...createConceptElement("text"), text: "Studio <b>" };
+  const button = { ...createConceptElement("button"), text: "Contact" };
+  return {
+    boxes: {
+      [heading.id]: { height: 80, width: 720, x: 360, y: 40 },
+      [button.id]: { height: 48, width: 160, x: 1200, y: 200 },
+    },
+    breakpoints: { phone: { boxes: {}, height: 700, hidden: [button.id] } },
+    concept: {
+      ...createConcept(),
+      background: "#102030",
+      elements: [heading, button],
+    },
+    height: 900,
+    kitId: null,
+    links: { [button.id]: { kind: "page", slug: "contact" } },
+    route: {
+      description: "A studio & its work",
+      home: true,
+      slug: "home",
+      title: "Home",
+    },
+    version: 1,
+    width: 1440,
+  };
+};
+
+it("writes a page as one HTML file with all three layouts and its links", async () => {
+  const html = await renderSitePage(sitePage(), {
+    pageHref: (slug) => `${slug}.html`,
+    siteName: "Studio",
+  });
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  expect(doc.title).toBe("Home · Studio");
+  expect(
+    doc.querySelector('meta[name="description"]')?.getAttribute("content")
+  ).toBe("A studio & its work");
+  const widths = [...doc.querySelectorAll(".page-design__sheet")].map((s) =>
+    s.getAttribute("data-page-width")
+  );
+  expect(widths).toEqual(["1440", "768", "390"]);
+  const desktop = doc.querySelector(".site-layout--desktop");
+  expect(desktop?.querySelector("a")?.getAttribute("href")).toBe(
+    "contact.html"
+  );
+  expect(desktop?.textContent).toContain("Studio <b>");
+  // Hidden on the phone layout, so no link there.
+  expect(doc.querySelector(".site-layout--phone a")).toBeNull();
+  expect(
+    doc
+      .querySelector(".site-layout--phone .page-design__sheet")
+      ?.getAttribute("data-page-height")
+  ).toBe("700");
+  // The page's own rules come along, and no script from the app does.
+  const style = doc.querySelector("style")?.textContent ?? "";
+  expect(style).toContain(".page-design__sheet");
+  expect(doc.querySelectorAll("script")).toHaveLength(1);
+});
+
+it("keeps only the rules the drawn page matches", () => {
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(
+    [
+      ":root { --ink: #111; }",
+      ".used { color: red; }",
+      ".used:hover { color: blue; }",
+      ".unused { color: green; }",
+      "@media (min-width: 10px) { .used { padding: 2px; } .unused { padding: 4px; } }",
+      "@keyframes spin { to { rotate: 1turn; } }",
+      "@keyframes idle { to { opacity: 0; } }",
+      ".used { animation: spin 1s; }",
+    ].join("\n")
+  );
+  const root = document.createElement("div");
+  root.innerHTML = '<span class="used">x</span>';
+  document.body.append(root);
+  document.adoptedStyleSheets = [sheet];
+  try {
+    const { css } = collectCss(root, [sheet]);
+    expect(css).toContain("--ink");
+    expect(css).toContain(".used:hover");
+    expect(css).toContain("@media (min-width: 10px)");
+    expect(css).toContain("@keyframes spin");
+    expect(css).not.toContain(".unused");
+    expect(css).not.toContain("idle");
+  } finally {
+    document.adoptedStyleSheets = [];
+    root.remove();
+  }
+});
+
+it("escapes page text in the head", () => {
+  const html = siteDocument({
+    background: "#fff",
+    css: "",
+    layouts: [],
+    route: {
+      description: '"><script>x</script>',
+      home: false,
+      slug: "a",
+      title: "</title><script>",
+    },
+    siteName: "",
+    stylesheets: [],
+  });
+  expect(html).not.toContain("<script>x");
+  expect(html).not.toContain("</title><script>");
+});
