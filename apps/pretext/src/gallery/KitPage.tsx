@@ -4,6 +4,7 @@ import { Card } from "../kit/Card";
 import { Input } from "../kit/Input";
 import { Link } from "../kit/Link";
 import { Text } from "../kit/Text";
+import { KitSync } from "../kitSync/KitSync";
 import "../shell/KitPage.css";
 import { AccordionGallery } from "./AccordionGallery";
 import { AvatarGallery } from "./AvatarGallery";
@@ -118,6 +119,7 @@ export function KitPage() {
           Every Pretex[t] component and variant, built from the brand-kit doc.
           The demo app uses only these.
         </Text>
+        <KitSync />
       </div>
       <div className="kit-page__layout">
         <nav aria-label="Components" className="kit-page__nav">
