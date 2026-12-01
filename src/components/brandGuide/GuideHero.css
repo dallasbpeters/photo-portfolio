@@ -50,8 +50,8 @@
 .guide-hero__card {
   position: relative;
   z-index: 1;
-  /* A 4:3 landscape as large as the screen allows, the cover filling it. */
-  width: min(92%, calc((100svh - var(--guide-bar-h)) * 0.84 * 4 / 3));
+  /* 80% of the width, in the cover frame's own shape on its board. */
+  width: 80%;
 }
 
 /* The card shows the picture only: no caption, no second shadow. */

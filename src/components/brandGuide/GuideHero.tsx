@@ -94,7 +94,7 @@ export function GuideHero({
       </div>
       {cover ? (
         <div className="guide-hero__card">
-          <GuideSlotView doc={doc} ratio="4 / 3" slot="cover" />
+          <GuideSlotView doc={doc} ratio="auto" slot="cover" />
         </div>
       ) : null}
       <button
