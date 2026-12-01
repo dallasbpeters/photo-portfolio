@@ -6,6 +6,7 @@ import {
 } from "../../../config/pageRoute.js";
 import { Input } from "../../components/ui/input";
 import { PageField, PageSelect } from "./PageFields";
+import { PageSection } from "./PageSection";
 import type { usePageCanvas } from "./usePageCanvas";
 
 type Editor = ReturnType<typeof usePageCanvas>;
@@ -171,7 +172,7 @@ export function PageLinkFields({ editor, id }: { editor: Editor; id: string }) {
     editor.write({ ...editor.resolved, links });
   };
   return (
-    <>
+    <PageSection title="Link">
       <PageSelect
         label="Link"
         onChange={(value) =>
@@ -187,6 +188,6 @@ export function PageLinkFields({ editor, id }: { editor: Editor; id: string }) {
           value={linkValue(link)}
         />
       ) : null}
-    </>
+    </PageSection>
   );
 }

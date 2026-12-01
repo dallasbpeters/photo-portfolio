@@ -15,7 +15,7 @@ import {
   brandKitsApi,
 } from "../../../../src/services/brandKitService";
 
-it("shows newly saved cards in the Card dropdown and inserts the selected variant", async () => {
+it("lists every kit variant as a tile, picks up newly saved ones and inserts the chosen one", async () => {
   const id = "12345678-1234-1234-1234-123456789012";
   const base: ConceptStyle[] = [
     { id: "plain", kind: "card", look: {}, name: "Plain" },
@@ -68,9 +68,16 @@ it("shows newly saved cards in the Card dropdown and inserts the selected varian
         </SWRConfig>
       )
     );
-    const card = page.getByRole("combobox", { exact: true, name: "Card" });
-    await expect.element(card).toHaveTextContent("Plain");
-    expect(host.querySelectorAll(".page-builder__variant")).toHaveLength(2);
+    await expect
+      .element(page.getByRole("button", { name: "Insert Plain (Card)" }))
+      .toBeVisible();
+    expect(
+      [
+        ...host.querySelectorAll(
+          ".page-builder__section:first-of-type .page-builder__tile strong"
+        ),
+      ].map((tile) => tile.textContent)
+    ).toEqual(["Plain", "Study Results", "Primary"]);
     const signIn: ConceptStyle = {
       id: "sign-in",
       kind: "card",
@@ -87,8 +94,8 @@ it("shows newly saved cards in the Card dropdown and inserts the selected varian
       name: "Sign in to Pretext",
     };
     list.mockResolvedValue([withStyles([...base, signIn])]);
-    await card.click();
-    await page.getByRole("option", { exact: true, name: signIn.name }).click();
+    // Searching refreshes the kit, so a card saved elsewhere shows up.
+    await page.getByRole("searchbox", { name: "Search components" }).click();
     expect(saved).toBeUndefined();
     await page
       .getByRole("button", { name: "Insert Sign in to Pretext (Card)" })

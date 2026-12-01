@@ -4,6 +4,7 @@ import { linkStyle } from "../../../config/conceptStyle.js";
 import { DEFAULT_FRAME_GRID } from "../../../config/pageFrameGrid.js";
 import { layerDestination, layerSlots } from "../../../config/pageLayerMove.js";
 import { workspaceGrid } from "../../../config/pageWorkspaceGrid.js";
+import { kindLabel } from "../../components/admin/ConceptControls";
 import { ConceptFlexFields } from "../../components/admin/ConceptFlexFields";
 import { ConceptColorField } from "../../components/admin/ReviewConceptBrand";
 import { ReviewConceptElementFields } from "../../components/admin/ReviewConceptElementFields";
@@ -11,6 +12,7 @@ import { NestedGridPlacement } from "./NestedGridPlacement";
 import "../../components/admin/ReviewConceptsEditor.css";
 import { PageNumber, PageSelect } from "./PageFields";
 import { PageFrameGridFields, PageGridPlacement } from "./PageFrameGridFields";
+import { PageSection } from "./PageSection";
 import { PageLinkFields, PageRouteFields } from "./PageSiteFields";
 import { PageTooltipFields } from "./PageTooltipFields";
 import type { usePageCanvas } from "./usePageCanvas";
@@ -67,31 +69,17 @@ function PlacementFields({
       ? (["x", "y", "width"] as const)
       : (["x", "y", "width", "height"] as const);
     return (
-      <>
-        <div className="page-builder__numbers">
-          {fields.map((field) => (
-            <PageNumber
-              key={field}
-              label={field.toUpperCase()}
-              min={field === "width" || field === "height" ? 1 : 0}
-              onChange={(value) =>
-                setBox(element.id, { ...box, [field]: value })
-              }
-              value={box[field]}
-            />
-          ))}
-        </div>
-        <h3>Grid placement</h3>
-        <p className="page-builder__hint">
-          Editing a grid value switches this frame to its custom grid.
-        </p>
-        <PageGridPlacement
-          elements={editor.step?.elements ?? []}
-          grid={grid}
-          id={element.id}
-          save={saveGrid}
-        />
-      </>
+      <div className="page-builder__numbers">
+        {fields.map((field) => (
+          <PageNumber
+            key={field}
+            label={field.toUpperCase()}
+            min={field === "width" || field === "height" ? 1 : 0}
+            onChange={(value) => setBox(element.id, { ...box, [field]: value })}
+            value={box[field]}
+          />
+        ))}
+      </div>
     );
   }
   if (element.kind !== "canvas" && element.kind !== "shader") {
@@ -160,217 +148,250 @@ function LayerDestination({
   ) : null;
 }
 
+function PageSettings({
+  editor,
+}: {
+  editor: ReturnType<typeof usePageCanvas>;
+}) {
+  const { brand, page, resolved, concept, step, doc, write } = editor;
+  return (
+    <>
+      <PageSection title="Page">
+        <PageSelect
+          label="Brand kit"
+          onChange={(id) =>
+            write({ ...resolved, kitId: id === NONE ? null : id })
+          }
+          options={[
+            { label: "No brand kit", value: NONE },
+            ...(brand?.kits ?? []).map((k) => ({
+              label: k.name,
+              value: k.id,
+            })),
+          ]}
+          value={page.kitId ?? NONE}
+        />
+        <div className="page-builder__numbers">
+          <PageNumber
+            label="Page width"
+            max={4096}
+            min={320}
+            onChange={(width) => write({ ...resolved, width })}
+            value={page.width}
+          />
+          <PageNumber
+            label="Page height"
+            min={200}
+            onChange={(height) => write({ ...resolved, height })}
+            value={page.height}
+          />
+        </div>
+        <ConceptColorField
+          allowNone
+          ariaLabel="Page background"
+          brandDoc={doc}
+          label="Page background"
+          onChange={(background) =>
+            write({ ...resolved, concept: { ...concept, background } })
+          }
+          value={concept.background}
+        />
+      </PageSection>
+      <PageSection open={Boolean(page.grid?.enabled)} title="Layout grid">
+        <PageFrameGridFields
+          grid={page.grid}
+          save={(grid) => write({ ...resolved, grid })}
+          workspace={workspaceGrid(page, step?.elements ?? [])}
+        />
+      </PageSection>
+      <PageSection title="Website">
+        <PageRouteFields editor={editor} />
+      </PageSection>
+      <StateInteraction editor={editor} />
+    </>
+  );
+}
+
+function StateInteraction({
+  editor,
+}: {
+  editor: ReturnType<typeof usePageCanvas>;
+}) {
+  const { resolved, concept, step, steps, all, at, write } = editor;
+  if (!step || steps.length < 2) {
+    return null;
+  }
+  const save = (next: typeof step) =>
+    write({ ...resolved, concept: withStep(concept, at, next) });
+  const options = all.map((el) => ({
+    label: `${el.kind} · ${el.text || "Untitled"}`,
+    value: el.id,
+  }));
+  return (
+    <PageSection title={`State ${at + 1} interaction`}>
+      <PageSelect
+        label="Click to next state"
+        onChange={(id) =>
+          save({ ...step, trigger: id === NONE ? undefined : id })
+        }
+        options={[{ label: "Use Next", value: NONE }, ...options]}
+        value={step.trigger ?? NONE}
+      />
+      <PageSelect
+        label="Animate in"
+        onChange={(id) =>
+          save({
+            ...step,
+            enter:
+              id === NONE
+                ? undefined
+                : { animation: step.enter?.animation ?? "fade", element: id },
+          })
+        }
+        options={[{ label: "No animation", value: NONE }, ...options]}
+        value={step.enter?.element ?? NONE}
+      />
+      {step.enter ? (
+        <PageSelect
+          label="Animation"
+          onChange={(animation) =>
+            save({
+              ...step,
+              enter: {
+                animation: animation as (typeof ANIMATIONS)[number],
+                element: step.enter?.element ?? "",
+              },
+            })
+          }
+          options={ANIMATIONS.map((a) => ({ label: a, value: a }))}
+          value={step.enter.animation}
+        />
+      ) : null}
+    </PageSection>
+  );
+}
+
+function ElementSettings({
+  editor,
+}: {
+  editor: ReturnType<typeof usePageCanvas>;
+}) {
+  const { element, box, doc, removeSelected, patchElement } = editor;
+  if (!element) {
+    return null;
+  }
+  const isArtwork = ["canvas", "shader"].includes(element.kind);
+  const name = element.text.split("\n")[0].trim();
+  return (
+    <>
+      <div className="page-builder__selected">
+        <strong>{kindLabel(element.kind)}</strong>
+        {name ? <span>{name}</span> : null}
+        <button
+          aria-label={box ? "Remove component" : "Remove item"}
+          className="page-builder__icon-button"
+          onClick={removeSelected}
+          title="Delete (Backspace)"
+          type="button"
+        >
+          <Trash2 size={14} />
+        </button>
+      </div>
+      <PageSection title="Position and size">
+        <PlacementFields editor={editor} />
+        <NestedGridPlacement
+          element={element}
+          layers={editor.all}
+          save={(gridPlacement) => patchElement({ gridPlacement })}
+        />
+      </PageSection>
+      <PageSection
+        open={
+          element.kind === "group" ||
+          editor.canGroup ||
+          Boolean(editor.moveIntoGroup)
+        }
+        title="Arrange"
+      >
+        <LayerDestination editor={editor} id={element.id} />
+        {element.kind === "group" && (
+          <button
+            className="page-builder__button"
+            onClick={editor.ungroupSelected}
+            type="button"
+          >
+            Ungroup
+          </button>
+        )}
+        {editor.canGroup ? (
+          <button
+            className="page-builder__button"
+            onClick={editor.groupSelected}
+            type="button"
+          >
+            Wrap in layout group
+          </button>
+        ) : null}
+        {editor.moveIntoGroup ? (
+          <button
+            className="page-builder__button"
+            onClick={editor.moveIntoGroup}
+            type="button"
+          >
+            Move into group above
+          </button>
+        ) : null}
+      </PageSection>
+      <PageLinkFields editor={editor} id={element.id} />
+      {isArtwork ? (
+        <PageSection title="Layout and tooltip">
+          <ConceptFlexFields
+            flex={element.flex}
+            onChange={(flex) => patchElement({ flex })}
+          />
+          <PageTooltipFields
+            doc={doc}
+            element={element}
+            onChange={patchElement}
+          />
+        </PageSection>
+      ) : (
+        <ReviewConceptElementFields
+          brandDoc={doc}
+          element={element}
+          initiallyOpen
+          key={element.id}
+          onChange={patchElement}
+          onLink={(style) =>
+            patchElement(
+              {
+                ...linkStyle(element, style),
+                overrides: [],
+                styleId: style?.id,
+              },
+              true
+            )
+          }
+          styles={doc?.componentStyles.filter(
+            (style) => style.kind === element.kind
+          )}
+        />
+      )}
+    </>
+  );
+}
+
 export function PageCanvasInspector({
   editor,
 }: {
   editor: ReturnType<typeof usePageCanvas>;
 }) {
-  const {
-    page,
-    resolved,
-    concept,
-    step,
-    steps,
-    all,
-    at,
-    element,
-    box,
-    doc,
-    removeSelected,
-    write,
-    patchElement,
-  } = editor;
-  const isArtwork = ["canvas", "shader"].includes(element?.kind ?? "");
   return (
-    <aside className="page-builder__inspector">
-      <h2>Page</h2>
-      <PageFrameGridFields
-        grid={page.grid}
-        save={(grid) => write({ ...resolved, grid })}
-        workspace={workspaceGrid(page, step?.elements ?? [])}
-      />
-      <div className="page-builder__numbers">
-        <PageNumber
-          label="Page width"
-          max={4096}
-          min={320}
-          onChange={(width) => write({ ...resolved, width })}
-          value={page.width}
-        />
-        <PageNumber
-          label="Page height"
-          min={200}
-          onChange={(height) => write({ ...resolved, height })}
-          value={page.height}
-        />
-      </div>
-      <ConceptColorField
-        allowNone
-        ariaLabel="Page background"
-        brandDoc={doc}
-        label="Page background"
-        onChange={(background) =>
-          write({ ...resolved, concept: { ...concept, background } })
-        }
-        value={concept.background}
-      />
-      {step && steps.length > 1 ? (
-        <>
-          <h2>Interaction</h2>
-          <PageSelect
-            label="Click to next state"
-            onChange={(id) =>
-              write({
-                ...resolved,
-                concept: withStep(concept, at, {
-                  ...step,
-                  trigger: id === NONE ? undefined : id,
-                }),
-              })
-            }
-            options={[
-              { label: "Use Next", value: NONE },
-              ...all.map((el) => ({
-                label: `${el.kind} · ${el.text || "Untitled"}`,
-                value: el.id,
-              })),
-            ]}
-            value={step.trigger ?? NONE}
-          />
-          <PageSelect
-            label="Animate in"
-            onChange={(id) =>
-              write({
-                ...resolved,
-                concept: withStep(concept, at, {
-                  ...step,
-                  enter:
-                    id === NONE
-                      ? undefined
-                      : {
-                          animation: step.enter?.animation ?? "fade",
-                          element: id,
-                        },
-                }),
-              })
-            }
-            options={[
-              { label: "No animation", value: NONE },
-              ...all.map((el) => ({
-                label: `${el.kind} · ${el.text || "Untitled"}`,
-                value: el.id,
-              })),
-            ]}
-            value={step.enter?.element ?? NONE}
-          />
-          {step.enter ? (
-            <PageSelect
-              label="Animation"
-              onChange={(animation) =>
-                write({
-                  ...resolved,
-                  concept: withStep(concept, at, {
-                    ...step,
-                    enter: {
-                      animation: animation as (typeof ANIMATIONS)[number],
-                      element: step.enter?.element ?? "",
-                    },
-                  }),
-                })
-              }
-              options={ANIMATIONS.map((a) => ({ label: a, value: a }))}
-              value={step.enter.animation}
-            />
-          ) : null}
-        </>
-      ) : null}
-      <h2>{element ? element.kind : "Properties"}</h2>
-      {element ? (
-        <>
-          <PlacementFields editor={editor} />
-          <NestedGridPlacement
-            element={element}
-            layers={editor.all}
-            save={(gridPlacement) => patchElement({ gridPlacement })}
-          />
-          <LayerDestination editor={editor} id={element.id} />
-          <PageLinkFields editor={editor} id={element.id} />
-          {element.kind === "group" && (
-            <button
-              className="page-builder__button"
-              onClick={editor.ungroupSelected}
-              type="button"
-            >
-              Ungroup
-            </button>
-          )}
-          {editor.canGroup ? (
-            <button
-              className="page-builder__button"
-              onClick={editor.groupSelected}
-              type="button"
-            >
-              Wrap in layout group
-            </button>
-          ) : null}
-          {editor.moveIntoGroup ? (
-            <button
-              className="page-builder__button"
-              onClick={editor.moveIntoGroup}
-              type="button"
-            >
-              Move into group above
-            </button>
-          ) : null}
-          <button
-            className="page-builder__button"
-            onClick={removeSelected}
-            type="button"
-          >
-            <Trash2 size={14} /> {box ? "Remove component" : "Remove item"}
-          </button>
-          {isArtwork ? (
-            <>
-              <ConceptFlexFields
-                flex={element.flex}
-                onChange={(flex) => patchElement({ flex })}
-              />
-              <PageTooltipFields
-                doc={doc}
-                element={element}
-                onChange={patchElement}
-              />
-            </>
-          ) : (
-            <ReviewConceptElementFields
-              brandDoc={doc}
-              element={element}
-              initiallyOpen
-              key={element.id}
-              onChange={patchElement}
-              onLink={(style) =>
-                patchElement(
-                  {
-                    ...linkStyle(element, style),
-                    overrides: [],
-                    styleId: style?.id,
-                  },
-                  true
-                )
-              }
-              styles={doc?.componentStyles.filter(
-                (style) => style.kind === element.kind
-              )}
-            />
-          )}
-        </>
+    <aside aria-label="Properties" className="page-builder__inspector">
+      {editor.element ? (
+        <ElementSettings editor={editor} />
       ) : (
-        <>
-          <p className="page-builder__hint">
-            Select a component on the page or in Layers to edit its properties.
-          </p>
-          <PageRouteFields editor={editor} />
-        </>
+        <PageSettings editor={editor} />
       )}
     </aside>
   );
