@@ -110,7 +110,7 @@ export function SocialPostsPage() {
   return (
     <ConfirmProvider>
       <SavedSocialBrand.Provider value={socialBrandFor(kit)}>
-        <main className="social-page" data-surface="board">
+        <main className="social-page dark" data-surface="board">
           <header className="social-page__head">
             <Link className="social-page__back" to={brandGuidePath(kit.id)}>
               <ArrowLeft aria-hidden size={14} /> {kit.name} guide
