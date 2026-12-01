@@ -12,6 +12,7 @@ import { ArticleText } from "./ArticleText";
 import type { ReviewItem } from "./FullTextLibrary";
 import { Reader } from "./FullTextReader";
 import { Glyph } from "./Glyph";
+import { ReaderSkeleton, usePapersLoading } from "./PaperSkeleton";
 import { articleSections } from "./paperReview";
 import { paperPassagesOf } from "./passages";
 import { StageTip } from "./StudyTips";
@@ -184,6 +185,7 @@ export function FullTextStage({
   state: StudyState;
   update: UpdateStudy;
 }) {
+  const loading = usePapersLoading();
   const list = reviewPapers(state);
   const paper = list.find((p) => p.id === reviewItem.id) ?? list[0];
   const findings = approvedFindings(state);
@@ -208,6 +210,13 @@ export function FullTextStage({
             Approve a finding in Results &amp; Findings to link evidence to it.
           </Card>
         )}
+      </div>
+    );
+  }
+  if (loading) {
+    return (
+      <div className="full-text">
+        <ReaderSkeleton />
       </div>
     );
   }

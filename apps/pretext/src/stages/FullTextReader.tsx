@@ -6,6 +6,7 @@ import { Link } from "../kit/Link";
 import { Text } from "../kit/Text";
 import { useToast } from "../kit/Toast";
 import { ArticleIntake } from "./ArticleIntake";
+import { ArticleSearch } from "./ArticleSearch";
 import { ArticleText } from "./ArticleText";
 import { Glyph } from "./Glyph";
 import { LinkDialog } from "./LinkDialog";
@@ -433,6 +434,7 @@ export function Reader({
       </header>
       {sections.length ? (
         <>
+          <ArticleSearch body={body} />
           <Legend />
           <StageTip id="full-text-highlights">
             Click a yellow passage to confirm or reject Pretext's suggestion.

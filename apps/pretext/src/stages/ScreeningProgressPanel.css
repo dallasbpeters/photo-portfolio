@@ -13,3 +13,38 @@
   min-height: 12rem;
   resize: none;
 }
+
+/* Notes and history (TopicNotes): Add note and Review history as actions. */
+.topic-notes {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+
+.topic-notes .button {
+  inline-size: auto;
+}
+
+.topic-notes__history[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.topic-notes__list {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.topic-notes__list li {
+  display: grid;
+  gap: 0.125rem;
+  padding-block-end: 0.5rem;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.topic-notes__when {
+  color: var(--color-ink);
+}

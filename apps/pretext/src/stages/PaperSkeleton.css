@@ -1,0 +1,63 @@
+/* Loading placeholders for Full Text Review (PaperSkeleton.tsx). */
+.paper-skeleton {
+  display: grid;
+  gap: 1rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.paper-skeleton__row {
+  display: grid;
+  gap: 0.5rem;
+  padding-block: 0.5rem;
+}
+
+.paper-skeleton--reader {
+  gap: 0.75rem;
+  padding-block: 1rem;
+}
+
+.paper-skeleton__bar {
+  display: block;
+  height: 0.75rem;
+  background: color-mix(in srgb, var(--color-muted) 10%, transparent);
+  border-radius: 4px;
+  animation: paper-skeleton-pulse 1.2s ease-in-out infinite;
+}
+
+.paper-skeleton__bar--short {
+  width: 55%;
+}
+
+.paper-skeleton__bar--title {
+  width: 70%;
+  height: 1.5rem;
+  margin-block-end: 0.5rem;
+}
+
+@keyframes paper-skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* What replaces the skeleton fades in rather than flashing. */
+.full-text__empty,
+.full-text__library-empty {
+  animation: paper-skeleton-fade 200ms ease-out;
+}
+
+@keyframes paper-skeleton-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-skeleton__bar,
+  .full-text__empty,
+  .full-text__library-empty {
+    animation: none;
+  }
+}

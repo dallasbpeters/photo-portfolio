@@ -12,6 +12,7 @@ import { Text } from "../kit/Text";
 import { AddReviewPaper } from "./AddReviewPaper";
 import { Glyph } from "./Glyph";
 import { PaperFavourite } from "./PaperFavourite";
+import { PaperListSkeleton, usePapersLoading } from "./PaperSkeleton";
 import { hasArticleText } from "./paperReview";
 import {
   approvedFindings,
@@ -67,6 +68,7 @@ export function FullTextLibrary({
   const [linked, setLinked] = useState(false);
   const [favourites, setFavourites] = useState(false);
   const status = usePaperStatusFilter();
+  const loading = usePapersLoading();
   const papers = reviewPapers(state);
   const findings = approvedFindings(state);
   const visible = papers.filter(
@@ -160,7 +162,8 @@ export function FullTextLibrary({
                     </Button>
                   </Text>
                 ) : null}
-                {visible.length ? (
+                {loading ? <PaperListSkeleton /> : null}
+                {!loading && visible.length ? (
                   <ul className="full-text__items">
                     {visible.map((p) => (
                       <li
@@ -189,8 +192,9 @@ export function FullTextLibrary({
                       </li>
                     ))}
                   </ul>
-                ) : (
-                  <Text variant="small">
+                ) : null}
+                {loading || visible.length ? null : (
+                  <Text className="full-text__library-empty" variant="small">
                     {papers.length
                       ? "No papers match these filters."
                       : "No shortlisted papers yet."}

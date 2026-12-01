@@ -441,3 +441,23 @@
 .full-text__status-filter .button {
   inline-size: auto;
 }
+
+/* Search this article (ArticleSearch): matches highlighted in place. */
+.article-search {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.article-search__count {
+  color: var(--color-muted);
+}
+
+::highlight(article-search) {
+  color: var(--color-muted);
+  background-color: color-mix(in srgb, var(--color-primary) 18%, transparent);
+}
+
+::highlight(article-search-current) {
+  color: #fff;
+  background-color: var(--color-primary);
+}

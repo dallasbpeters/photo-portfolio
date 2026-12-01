@@ -15,6 +15,7 @@ import { useToast } from "../kit/Toast";
 import { go, projectPath } from "../navigation";
 import { Glyph } from "./Glyph";
 import "./ScreeningProgressPanel.css";
+import { TopicNotes } from "./TopicNotes";
 import {
   exportSearchLog,
   knownPaper,
@@ -245,6 +246,20 @@ export function ScreeningProgressPanel({
           </Text>
           <AddKnownPaper state={state} topicId={topicId} update={update} />
         </section>
+        {topicId && topicId !== "project" ? (
+          <section>
+            <Text as="h3" variant="section-heading">
+              Notes and history
+            </Text>
+            <TopicNotes
+              key={topicId}
+              project={project}
+              state={state}
+              topicId={topicId}
+              topicName={topicName}
+            />
+          </section>
+        ) : null}
         <section>
           <Text as="h3" variant="section-heading">
             Records
