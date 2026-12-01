@@ -76,7 +76,7 @@ const EMBEDS: Record<string, ComponentType> = {
   process: ProcessSequence,
 };
 
-const ENTRY_AREAS = ["login", "signed-out", "signup", "reset"];
+const ENTRY_AREAS = ["login", "signed-out", "signup", "reset", "contact"];
 
 /** Entry pages that send someone already signed in to the dashboard. */
 const SIGN_IN_AREAS = new Set(["login", "signed-out"]);

@@ -127,7 +127,7 @@ export function LoginCard({
               className="login-card__input"
               id={`${id}-email`}
               onChange={(event) => setEmail(event.target.value)}
-              placeholder="Enter you email address"
+              placeholder="Enter your email address"
               type="email"
               value={email}
             />

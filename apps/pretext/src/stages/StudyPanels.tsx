@@ -94,10 +94,16 @@ function ExtractedContent({
               current={Boolean(onView) && viewing === row.id}
               divider={false}
               icon={
-                <Glyph
-                  className="list-item__icon"
-                  icon={row.kind === "figure" ? Image01Icon : TableIcon}
-                />
+                <span
+                  aria-label={row.kind === "figure" ? "Figure" : "Table"}
+                  role="img"
+                  title={row.kind === "figure" ? "Figure" : "Table"}
+                >
+                  <Glyph
+                    className="list-item__icon"
+                    icon={row.kind === "figure" ? Image01Icon : TableIcon}
+                  />
+                </span>
               }
               label={state.resultLabels[row.id] || row.label}
               onSelect={() => (onView ? onView(row.id) : setDetail(i))}

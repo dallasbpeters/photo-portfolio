@@ -412,3 +412,14 @@
 .study__body:has(.study__side[data-open="true"]) .full-text {
   max-inline-size: none;
 }
+
+/* The empty step says what it is for and where its papers come from. */
+.full-text__empty {
+  justify-self: start;
+  max-width: 40rem;
+
+  & [data-slot="body"] {
+    display: grid;
+    gap: 0.75rem;
+  }
+}

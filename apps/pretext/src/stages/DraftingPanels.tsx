@@ -18,6 +18,7 @@ import { Menu, type MenuItem } from "../kit/Menu";
 import { Panel } from "../kit/Panel";
 import { Text } from "../kit/Text";
 import { useToast } from "../kit/Toast";
+import { Tooltip } from "../kit/Tooltip";
 import { go, projectPath } from "../navigation";
 import { downloadText } from "./downloadText";
 import { Glyph } from "./Glyph";
@@ -353,20 +354,28 @@ export function DraftingStatusPanel({
           >
             Back to Full Text Review
           </Button>
-          <Button
-            disabled={!drafted}
-            leadingIcon={<Glyph icon={Download04Icon} />}
-            onClick={() => {
-              downloadText(
-                `${project.replace(/\s+/g, "_")}_manuscript.txt`,
-                manuscriptText(project, state)
-              );
-              toast("Manuscript draft exported as plain text.");
-            }}
-            variant="ghost"
+          <Tooltip
+            content={
+              drafted
+                ? "Downloads the working draft as plain text. A final export needs the manuscript approved for export first, so co-authors sign off on what leaves Pretext."
+                : "Draft at least one section to export a working draft."
+            }
           >
-            Export Manuscript Draft
-          </Button>
+            <Button
+              disabled={!drafted}
+              leadingIcon={<Glyph icon={Download04Icon} />}
+              onClick={() => {
+                downloadText(
+                  `${project.replace(/\s+/g, "_")}_manuscript.txt`,
+                  manuscriptText(project, state)
+                );
+                toast("Manuscript draft exported as plain text.");
+              }}
+              variant="ghost"
+            >
+              Export Manuscript Draft
+            </Button>
+          </Tooltip>
           <SubmitManuscript state={state} update={update} />
           <Card className="drafting-status__reviews" title="Reviews received?">
             Start a review round for this manuscript version to address the

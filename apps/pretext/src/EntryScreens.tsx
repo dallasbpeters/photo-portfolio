@@ -7,6 +7,7 @@ import { Input } from "./kit/Input";
 import { LoginCard, type LoginCredentials } from "./kit/LoginCard";
 import { Logo } from "./kit/Logo";
 import { Text } from "./kit/Text";
+import { Textarea } from "./kit/Textarea";
 import { go } from "./navigation";
 import posthog from "./posthog";
 import { ResetPassword } from "./ResetPassword";
@@ -245,6 +246,94 @@ function RequestAccess() {
   );
 }
 
+/** Questions and concerns from anyone at the door, signed in or not. */
+function ContactUs() {
+  const [values, setValues] = useState({ comment: "", email: "", name: "" });
+  const [errors, setErrors] = useState<Partial<typeof values>>({});
+  const [sent, setSent] = useState(false);
+  const set = (key: keyof typeof values) => (value: string) =>
+    setValues((previous) => ({ ...previous, [key]: value }));
+  const submit = (event: ChangeEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const next: Partial<typeof values> = {};
+    if (!values.name.trim()) {
+      next.name = "Enter your name.";
+    }
+    if (!EMAIL_PATTERN.test(values.email.trim())) {
+      next.email = "Enter a valid email address.";
+    }
+    if (!values.comment.trim()) {
+      next.comment = "Write your question or concern.";
+    }
+    setErrors(next);
+    if (Object.keys(next).length) {
+      return;
+    }
+    posthog.capture("support_message_sent");
+    setSent(true);
+  };
+  if (sent) {
+    return (
+      <Card title="Message sent" variant="sign-in">
+        <div className="entry-screen__form">
+          <Text role="status" variant="body">
+            Thanks, {values.name.trim()}. The Pretext team will reply to{" "}
+            {values.email.trim()}.
+          </Text>
+          <Button
+            leadingIcon={<AppIcon icon={ArrowLeft01Icon} />}
+            onClick={() => go("/login")}
+          >
+            Back to sign in
+          </Button>
+        </div>
+      </Card>
+    );
+  }
+  return (
+    <Card title="Contact us" variant="sign-in">
+      <form className="entry-screen__form" noValidate onSubmit={submit}>
+        <Text variant="body">
+          Ask a question or share a concern, and the Pretext team will reply by
+          email.
+        </Text>
+        <Input
+          autoComplete="name"
+          error={errors.name}
+          label="Name"
+          onValueChange={set("name")}
+          showLabel
+          value={values.name}
+        />
+        <Input
+          autoComplete="email"
+          error={errors.email}
+          label="Email Address"
+          onValueChange={set("email")}
+          showLabel
+          value={values.email}
+          variant="email"
+        />
+        <Textarea
+          error={errors.comment}
+          label="Comment"
+          onValueChange={set("comment")}
+          showLabel
+          value={values.comment}
+        />
+        <Button type="submit">Send message</Button>
+        <Button
+          leadingIcon={<AppIcon icon={ArrowLeft01Icon} />}
+          onClick={() => go("/login")}
+          variant="no-border-text"
+        >
+          Back to sign in
+        </Button>
+      </form>
+    </Card>
+  );
+}
+
 export function Login({ page, enter }: { page: string; enter: () => void }) {
   const wide = useWide();
   let panel = <SignIn enter={enter} />;
@@ -253,6 +342,9 @@ export function Login({ page, enter }: { page: string; enter: () => void }) {
   }
   if (page === "/signup") {
     panel = <RequestAccess />;
+  }
+  if (page === "/contact") {
+    panel = <ContactUs />;
   }
   return (
     <main className="entry-screen">
@@ -265,6 +357,18 @@ export function Login({ page, enter }: { page: string; enter: () => void }) {
           </Text>
         </div>
         {panel}
+        {page === "/contact" ? null : (
+          <Text className="entry-screen__help" variant="small">
+            Questions or concerns?{" "}
+            <button
+              className="login-card__link"
+              onClick={() => go("/contact")}
+              type="button"
+            >
+              Contact us
+            </button>
+          </Text>
+        )}
       </section>
       {wide ? (
         <div className="entry-screen__art">

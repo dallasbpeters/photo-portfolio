@@ -11,6 +11,35 @@ function sectionId(title: string) {
   return `manual-${title.toLowerCase().replaceAll(" ", "-")}`;
 }
 
+/** Sentence ends: a stop, then space, then a capital or an opening quote. */
+const SENTENCE_BREAK = /(?<=[.!?])\s+(?=[A-Z"(])/;
+/** Entries with at least this many sentences become a summary and a list. */
+const LIST_FROM = 4;
+
+/**
+ * A manual entry. A long one keeps its first sentence as a one-line summary
+ * and lists the rest, one point per sentence, so it can be scanned.
+ */
+function EntryBody({ body }: { body: string }) {
+  const sentences = body.split(SENTENCE_BREAK);
+  if (sentences.length < LIST_FROM) {
+    return <Text>{body}</Text>;
+  }
+  const [summary, ...points] = sentences;
+  return (
+    <>
+      <Text>{summary}</Text>
+      <ul className="manual__points">
+        {points.map((point) => (
+          <li key={point}>
+            <Text as="span">{point}</Text>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 export function Manual({ chapter: initial = "" }: { chapter?: string }) {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(initial || "setup");
@@ -99,7 +128,7 @@ export function Manual({ chapter: initial = "" }: { chapter?: string }) {
                     {entry.roles !== undefined && (
                       <Text variant="small">{entry.roles.join(" · ")}</Text>
                     )}
-                    <Text>{entry.body}</Text>
+                    <EntryBody body={entry.body} />
                   </div>
                 ))}
               </section>

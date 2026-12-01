@@ -1,3 +1,4 @@
+import ArrowLeft01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowLeft01Icon";
 import Unlink01Icon from "@hugeicons-pro/core-stroke-sharp/Unlink01Icon";
 import ViewIcon from "@hugeicons-pro/core-stroke-sharp/ViewIcon";
 import { Accordion } from "../kit/Accordion";
@@ -24,6 +25,9 @@ import {
   type UpdateStudy,
 } from "./useStudy";
 import "./FullTextStage.css";
+
+/** This stage's place in the address, swapped to go back a stage. */
+const FULL_TEXT_STEP = /\/full-text$/;
 
 const passageOf = (link: EvidenceLink, state: StudyState) => {
   const paper = paperCatalog(state).find((p) => p.id === link.paperId);
@@ -218,8 +222,32 @@ export function FullTextStage({
           update={update}
         />
       ) : (
-        <Card title="No papers to review yet">
-          Shortlist a paper in Evidence Screening or use Add paper to begin.
+        <Card
+          className="full-text__empty"
+          footer={
+            <Button
+              leadingIcon={<Glyph icon={ArrowLeft01Icon} />}
+              onClick={() => {
+                location.hash = location.hash.replace(
+                  FULL_TEXT_STEP,
+                  "/evidence"
+                );
+              }}
+              variant="ghost"
+            >
+              Go to Evidence Screening
+            </Button>
+          }
+          title="No papers to review yet"
+        >
+          <Text>
+            Here you read papers and link their passages to your findings. The
+            papers you shortlist in Evidence Screening appear on this step.
+          </Text>
+          <Text>
+            Go back to Evidence Screening to find relevant papers and shortlist
+            them, or use Add paper to bring one in yourself.
+          </Text>
         </Card>
       )}
     </div>

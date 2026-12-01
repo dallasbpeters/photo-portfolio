@@ -1,6 +1,7 @@
 import AddCircleIcon from "@hugeicons-pro/core-stroke-sharp/AddCircleIcon";
 import AiMagicIcon from "@hugeicons-pro/core-stroke-sharp/AiMagicIcon";
 import Delete02Icon from "@hugeicons-pro/core-stroke-sharp/Delete02Icon";
+import InformationCircleIcon from "@hugeicons-pro/core-stroke-sharp/InformationCircleIcon";
 import PencilIcon from "@hugeicons-pro/core-stroke-sharp/PencilIcon";
 import { type ReactNode, useState } from "react";
 import { Badge } from "../kit/Badge";
@@ -9,6 +10,7 @@ import { Card } from "../kit/Card";
 import { Dialog } from "../kit/Dialog";
 import { Text } from "../kit/Text";
 import { Textarea } from "../kit/Textarea";
+import { Tooltip } from "../kit/Tooltip";
 import type { BackgroundTopic } from "./backgroundTopics";
 import { ScreeningDots, screeningCounts } from "./EvidenceFindings";
 import { Glyph } from "./Glyph";
@@ -69,6 +71,14 @@ export function BackgroundTopicList({
     <div className="topic-list">
       <Text as="h3" className="topic-list__heading" variant="section-heading">
         Background topics ({topics.length})
+        <Tooltip content="Subjects to read up on for your introduction and discussion, such as the disease or the standard treatment. You can add them at any time, even before you have Key findings.">
+          <Button
+            aria-label="What is a background topic?"
+            className="screening__score-info"
+            leadingIcon={<Glyph icon={InformationCircleIcon} />}
+            variant="no-border-text"
+          />
+        </Tooltip>
       </Text>
       {legend}
       {proposed > 0 && (

@@ -224,7 +224,9 @@ export function ResultsStage({
                 divider={false}
                 icon={
                   result.kind === "figure" ? (
-                    <Glyph className="list-item__icon" icon={Image01Icon} />
+                    <span aria-label="Figure" role="img" title="Figure">
+                      <Glyph className="list-item__icon" icon={Image01Icon} />
+                    </span>
                   ) : undefined
                 }
                 label={label}
