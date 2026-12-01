@@ -25,22 +25,33 @@ export function runScrollEffects(root: ParentNode, win: Window): () => void {
     } catch {
       setting = {};
     }
-    return { node, setting, shift: 0 };
+    return { node, setting };
   });
   const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+  // Reduced motion keeps sticking, which is layout, and drops the rest.
+  const calm = win.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const update = () => {
     const height = win.innerHeight;
-    for (const layer of layers) {
-      const { node, setting } = layer;
-      // The page may be drawn scaled to fit; offsets are in page pixels.
-      const scale = node.offsetWidth
-        ? node.getBoundingClientRect().width / node.offsetWidth || 1
-        : 1;
+    // Measure every layer as drawn without this effect, then move them all:
+    // measuring a moved layer would feed its last move into the next one.
+    for (const { node } of layers) {
+      node.style.translate = "";
+      node.style.rotate = "";
+      node.style.scale = "";
+    }
+    const placed = layers.map(({ node }) => {
       const rect = node.getBoundingClientRect();
-      // Where the layer would be without the shift this effect gave it.
-      const top = rect.top - layer.shift * scale;
+      return {
+        rect,
+        scale: node.offsetWidth ? rect.width / node.offsetWidth || 1 : 1,
+      };
+    });
+    layers.forEach(({ node, setting }, index) => {
+      // The page may be drawn scaled to fit; offsets are in page pixels.
+      const { rect, scale } = placed[index];
+      const { top } = rect;
       let shift = 0;
-      if (setting.speed !== undefined && setting.speed !== 100) {
+      if (!calm && setting.speed !== undefined && setting.speed !== 100) {
         const centre = top + rect.height / 2 - height / 2;
         shift += (centre * (setting.speed - 100)) / 100 / scale;
       }
@@ -48,9 +59,8 @@ export function runScrollEffects(root: ParentNode, win: Window): () => void {
         const pinned = setting.sticky.top * scale - top;
         shift += Math.max(0, Math.min(setting.sticky.distance, pinned / scale));
       }
-      layer.shift = shift;
       let pose = { opacity: 100, rotate: 0, scale: 1, x: 0, y: 0 };
-      if (setting.from || setting.to) {
+      if (!calm && (setting.from || setting.to)) {
         // 0 as its top meets the window's bottom, 1 as its bottom leaves the top.
         const t = Math.max(
           0,
@@ -70,7 +80,7 @@ export function runScrollEffects(root: ParentNode, win: Window): () => void {
       node.style.rotate = `${pose.rotate}deg`;
       node.style.scale = String(pose.scale);
       node.style.setProperty("--fx-scroll-o", String(pose.opacity / 100));
-    }
+    });
   };
   let frame = 0;
   const onScroll = () => {

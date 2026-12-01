@@ -2,7 +2,8 @@
    hover and press poses, and how it appears. */
 [data-fx] {
   mix-blend-mode: var(--fx-blend, normal);
-  opacity: var(--fx-o, 1);
+  /* A scroll pose's fade (scrollEffects.ts) multiplies the layer's own. */
+  opacity: calc(var(--fx-o, 1) * var(--fx-scroll-o, 1));
   filter: var(--fx-filter, none);
   backdrop-filter: var(--fx-backdrop, none);
   transform: var(--fx-rest);
@@ -12,11 +13,11 @@
     filter var(--fx-dur, 200ms) var(--fx-ease, ease);
 }
 [data-fx-hover]:hover {
-  opacity: var(--fx-hover-o);
+  opacity: calc(var(--fx-hover-o, var(--fx-o, 1)) * var(--fx-scroll-o, 1));
   transform: var(--fx-hover);
 }
 [data-fx-press]:active {
-  opacity: var(--fx-press-o);
+  opacity: calc(var(--fx-press-o, var(--fx-o, 1)) * var(--fx-scroll-o, 1));
   transform: var(--fx-press);
 }
 /* Before it appears it waits at its starting pose; once shown it moves to

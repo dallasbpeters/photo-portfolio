@@ -1,4 +1,5 @@
 import "../../../../src/index.css";
+import "../../../../src/components/review/ConceptEffects.css";
 import { expect, it } from "vitest";
 import { runScrollEffects } from "../../../../src/components/review/scrollEffects";
 import { siteDocument } from "../../../../src/sites/siteDocument";
@@ -19,7 +20,12 @@ it("moves parallax layers, pins sticky ones and plays scroll poses", async () =>
   page.style.cssText = "position:relative;height:5000px";
   const slow = layer({ speed: 50 }, 2000);
   const pinned = layer({ sticky: { distance: 300, top: 0 } }, 1000);
-  const fading = layer({ from: { opacity: 100 }, to: { opacity: 0 } }, 1000);
+  const fading = layer(
+    { from: { opacity: 100, y: 0 }, to: { opacity: 0, y: -200 } },
+    1000
+  );
+  fading.dataset.fx = "";
+  fading.style.transition = "none";
   page.append(slow, pinned, fading);
   document.body.append(page);
   const stop = runScrollEffects(page, window);
@@ -46,6 +52,13 @@ it("moves parallax layers, pins sticky ones and plays scroll poses", async () =>
     const fade = Number(fading.style.getPropertyValue("--fx-scroll-o"));
     expect(fade).toBeGreaterThan(0);
     expect(fade).toBeLessThan(1);
+    // The fade reaches the drawn layer.
+    expect(Number(getComputedStyle(fading).opacity)).toBeCloseTo(fade, 2);
+    // The same scroll position always draws the same pose.
+    const moved = fading.style.translate;
+    await at(0);
+    await at(1000 - window.innerHeight / 2);
+    expect(fading.style.translate).toBe(moved);
   } finally {
     stop();
     page.remove();
