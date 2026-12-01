@@ -18,7 +18,7 @@ const stored = vi.hoisted(() => ({
 vi.mock("../../../../src/services/brandKitService", () => ({
   brandKitsApi: {
     comment: vi.fn(
-      async (
+      (
         _kitId: string,
         action: { anchor: string; body: string; section: string }
       ) => {
@@ -29,9 +29,10 @@ vi.mock("../../../../src/services/brandKitService", () => ({
           id: `c${stored.comments.length}`,
           resolved: false,
         });
+        return Promise.resolve();
       }
     ),
-    comments: vi.fn(async () => [...stored.comments]),
+    comments: vi.fn(() => Promise.resolve([...stored.comments])),
   },
 }));
 
