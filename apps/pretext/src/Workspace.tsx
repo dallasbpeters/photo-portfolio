@@ -10,7 +10,7 @@ import {
   useRef,
 } from "react";
 import { authClient } from "./auth";
-import { Dashboard, Login } from "./EntryScreens";
+import { AccountPanel, Dashboard, Login } from "./EntryScreens";
 import { Button } from "./kit/Button";
 import { Skeleton } from "./kit/Skeleton";
 import { Text } from "./kit/Text";
@@ -77,8 +77,8 @@ const EMBEDS: Record<string, ComponentType> = {
 };
 
 /**
- * The two account screens on their own, for the brand guide to frame:
- * no session check, so they show the same whether or not you're signed in.
+ * The sign-in and request-access cards on their own, for the brand guide to
+ * frame: no session check, so they look the same signed in or not.
  */
 const SCREEN_EMBEDS: Record<string, string> = {
   "login-screen": "/login",
@@ -219,7 +219,7 @@ function WorkspaceContent({
 
   const screen = SCREEN_EMBEDS[area];
   if (screen) {
-    return <Login enter={() => undefined} page={screen} />;
+    return <AccountPanel page={screen} />;
   }
 
   const Embed = EMBEDS[area];

@@ -423,3 +423,21 @@ export function Login({ page, enter }: { page: string; enter: () => void }) {
     </main>
   );
 }
+
+/**
+ * Just the sign-in or request-access card, with nothing around it, for the
+ * brand guide to frame as a component.
+ */
+export function AccountPanel({ page }: { page: string }) {
+  return (
+    <main className="entry-screen entry-screen--component">
+      <div className="entry-screen__panel">
+        {page === "/signup" ? (
+          <RequestAccess />
+        ) : (
+          <SignIn enter={() => undefined} />
+        )}
+      </div>
+    </main>
+  );
+}

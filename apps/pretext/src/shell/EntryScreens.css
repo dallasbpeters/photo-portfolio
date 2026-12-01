@@ -139,3 +139,10 @@
   outline: 2px solid var(--color-primary);
   outline-offset: 4px;
 }
+
+/* One card on its own, framed in the brand guide: no full-height page. */
+.entry-screen.entry-screen--component {
+  align-content: start;
+  min-height: 0;
+  padding: 1.5rem 1rem;
+}
