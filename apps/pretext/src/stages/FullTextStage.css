@@ -422,7 +422,6 @@
 /* The empty step says what it is for and where its papers come from. */
 .full-text__empty {
   justify-self: start;
-  max-width: 40rem;
 
   & [data-slot="body"] {
     display: grid;
