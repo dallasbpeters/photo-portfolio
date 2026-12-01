@@ -5,11 +5,18 @@ import ArrowUp01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowUp01Icon";
 import Tick02Icon from "@hugeicons-pro/core-stroke-sharp/Tick02Icon";
 import Undo02Icon from "@hugeicons-pro/core-stroke-sharp/Undo02Icon";
 import { type ReactNode, useState } from "react";
+import { Avatar } from "../kit/Avatar";
 import { Badge, type BadgeVariant } from "../kit/Badge";
 import { Button } from "../kit/Button";
 import { useToast } from "../kit/Toast";
-import { projectPath, stages } from "../navigation";
+import {
+  type ProjectMember,
+  projectMembers,
+  projectPath,
+  stages,
+} from "../navigation";
 import posthog from "../posthog";
+import { initialsOf } from "../shell/profilePicture";
 import { Glyph } from "./Glyph";
 import {
   frontier,
@@ -22,6 +29,31 @@ import {
   type UpdateStudy,
 } from "./useStudy";
 import "./StageStepper.css";
+
+const peopleLabel = (members: ProjectMember[]) =>
+  members.map((m) => `${m.name} (${m.role})`).join(", ");
+
+/** Other members on a stage: small avatars, as in the header (Vin #68). */
+function StagePeople({ members }: { members: ProjectMember[] }) {
+  if (!members.length) {
+    return null;
+  }
+  return (
+    <span
+      className="stage-stepper__people"
+      title={`Viewing now: ${peopleLabel(members)}`}
+    >
+      {members.map((m) => (
+        <Avatar
+          alt={m.name}
+          initials={initialsOf(m.name)}
+          key={m.name}
+          src={m.image}
+        />
+      ))}
+    </span>
+  );
+}
 
 function stepBadge(
   state: StudyState,
@@ -122,6 +154,7 @@ export function StageStepper({
   state: StudyState;
 }) {
   const issues = openIssues(state).length;
+  const members = projectMembers[project] ?? [];
   return (
     <nav
       aria-label="Study stages"
@@ -132,6 +165,9 @@ export function StageStepper({
         {stages.map(([title, body, id], i) => {
           const [variant, label] = stepBadge(state, i, stage);
           const flagged = i === 1 && issues > 0;
+          // Who else has this stage open, on a team project (Vin #68).
+          const here = members.filter((m) => m.stage === i);
+          const people = peopleLabel(here);
           return (
             <li
               className="stage-stepper__item"
@@ -141,7 +177,7 @@ export function StageStepper({
             >
               <a
                 aria-current={i === stage ? "step" : undefined}
-                aria-label={`${title}: ${label}`}
+                aria-label={`${title}: ${label}${people ? `. Viewing now: ${people}` : ""}`}
                 className="stage-stepper__link"
                 href={projectPath(project, id)}
               >
@@ -153,6 +189,7 @@ export function StageStepper({
                   {i === stage ? (
                     <Badge variant="active">In progress</Badge>
                   ) : null}
+                  <StagePeople members={here} />
                   {flagged ? (
                     <Badge
                       aria-label={`${issues} open ${issues === 1 ? "issue" : "issues"}`}

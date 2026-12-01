@@ -29,6 +29,28 @@ export interface Project {
   updatedAt?: string;
 }
 
+/** Someone else on a project, and the stage they have open now. */
+export interface ProjectMember {
+  /** A photo URL; without one the avatar shows initials. */
+  image?: string;
+  name: string;
+  role: "Approver" | "Editor" | "Viewer";
+  /** Index into `stages` of the stage they are viewing. */
+  stage: number;
+}
+
+/**
+ * The other members of each project (Vin #68). Presence shows only on a
+ * project with other members; a single-member project shows none. LMX-318
+ * is the demo's team project.
+ */
+export const projectMembers: Record<string, ProjectMember[]> = {
+  "LMX-318": [
+    { name: "Priya Shah", role: "Editor", stage: 1 },
+    { name: "Tom Reed", role: "Approver", stage: 2 },
+  ],
+};
+
 const DAY = 24 * 60 * 60 * 1000;
 const daysAgo = (days: number) =>
   new Date(Date.now() - days * DAY).toISOString();

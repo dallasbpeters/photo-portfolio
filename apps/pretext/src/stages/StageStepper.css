@@ -121,6 +121,23 @@
     color-mix(in srgb, var(--color-primary) 20%, transparent);
 }
 
+/* Other members on this stage: small avatars, as in the header (Vin #68). */
+.stage-stepper__people {
+  display: inline-flex;
+  flex: none;
+}
+
+.stage-stepper__people .avatar {
+  --avatar-size: 1.5rem;
+  --avatar-font-size: 0.625rem;
+
+  box-shadow: 0 0 0 2px var(--color-background);
+}
+
+.stage-stepper__people .avatar + .avatar {
+  margin-inline-start: -0.375rem;
+}
+
 .stage-stepper__head .badge {
   flex: none;
 }
