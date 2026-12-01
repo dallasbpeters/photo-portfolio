@@ -180,6 +180,7 @@ export function StageStepper({
                 aria-label={`${title}: ${label}${people ? `. Viewing now: ${people}` : ""}`}
                 className="stage-stepper__link"
                 href={projectPath(project, id)}
+                title={i === stage ? undefined : label}
               >
                 <span className="stage-stepper__head">
                   <span aria-hidden="true" className="stage-stepper__dot">
@@ -202,11 +203,13 @@ export function StageStepper({
                 {contracted ? null : (
                   <span className="stage-stepper__body">
                     {body}
-                    {/* The current stage's badge says In progress; anything
-                        more (findings pending) is said here. */}
-                    {label === "In progress" ? null : (
+                    {/* Only the open stage gives its count: each stage counts
+                        what matters to it, so counts side by side read as
+                        if something were lost between them (Vin #180). The
+                        others keep their mark and say it on hover. */}
+                    {i === stage && label !== "In progress" ? (
                       <span className="stage-stepper__status">{label}</span>
-                    )}
+                    ) : null}
                   </span>
                 )}
               </a>
