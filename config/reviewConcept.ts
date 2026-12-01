@@ -93,6 +93,7 @@ export const ELEMENT_KINDS: ReviewConceptElementKind[] = [
   "dialog",
   "menu",
   "toast",
+  "alert",
   "skeleton",
   "progress",
   "panel",
@@ -137,6 +138,7 @@ export type ReviewConceptElementKind =
   | "dialog"
   | "menu"
   | "toast"
+  | "alert"
   | "skeleton"
   | "progress"
   | "panel"
@@ -150,10 +152,7 @@ export type ReviewConceptElementKind =
   | "shader"
   | "tooltip";
 
-/**
- * A Hugeicons export name from the site's icon set (src/cms/icons.ts), the
- * same set the page editor offers, e.g. "FavouriteIcon".
- */
+/** A Hugeicons export name from the site's icon set (src/cms/icons.ts), e.g. "FavouriteIcon". */
 export type ReviewConceptIcon = string;
 
 export interface ReviewConceptElement {
@@ -332,8 +331,7 @@ export const ELEMENT_STYLE_KEYS = [
   "iconEndName",
   "iconEndSvg",
   "iconSize",
-  // A style may set an icon too ("Input / Search"); it is kept or overridden
-  // as one choice with its drawing.
+  // A style may set an icon too ("Input / Search"), kept or overridden whole.
   "iconName",
   "iconSvg",
   "accentColor",
@@ -661,7 +659,7 @@ export const cleanElement = (
     ...(kind === "card" ? cleanCard(raw) : {}),
     ...cleanBox(kind, raw),
     ...(kind === "checkbox" ? cleanCheckbox(raw) : {}),
-    ...(kind === "toast" ? cleanToast(raw) : {}),
+    ...(kind === "toast" || kind === "alert" ? cleanToast(raw) : {}),
     ...(kind === "progress" ? cleanProgress(raw) : {}),
     ...(kind === "avatar" ? cleanAvatar(raw) : {}),
     ...(kind === "logo" ? cleanLogo(raw) : {}),

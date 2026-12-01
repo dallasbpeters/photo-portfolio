@@ -183,6 +183,7 @@ export const ELEMENT_KINDS = optionsOf([
   ["dialog", "Dialog"],
   ["menu", "Dropdown menu"],
   ["toast", "Toast"],
+  ["alert", "Alert"],
   ["skeleton", "Skeleton loader"],
   ["progress", "Progress bar"],
   ["panel", "Panel"],

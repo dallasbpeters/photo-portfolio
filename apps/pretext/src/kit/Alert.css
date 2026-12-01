@@ -16,6 +16,7 @@
   --alert-font-size: 0.875rem;
   --alert-line-height: 1.45;
   --alert-icon-color: var(--alert-accent);
+  --alert-shadow: none;
 
   box-sizing: border-box;
   display: flex;
@@ -30,6 +31,7 @@
   background: var(--alert-background);
   border: var(--alert-border);
   border-radius: var(--alert-radius);
+  box-shadow: var(--alert-shadow);
 }
 
 .alert--success {

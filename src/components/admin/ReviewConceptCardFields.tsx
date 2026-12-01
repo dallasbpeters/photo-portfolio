@@ -326,7 +326,7 @@ export function ToastGroup({
 }) {
   const closeId = useId();
   return (
-    <ConceptGroup name="Toast">
+    <ConceptGroup name={element.kind === "alert" ? "Alert" : "Toast"}>
       {showAction ? (
         <ConceptField label="Action">
           <Input

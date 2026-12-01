@@ -46,6 +46,7 @@ const TYPE_SIZES: Partial<Record<ReviewConceptElementKind, number>> = {
 };
 
 const SURFACE_KINDS = new Set<ReviewConceptElementKind>([
+  "alert",
   "accordion",
   "upload",
   "panel",
@@ -57,6 +58,7 @@ const SURFACE_KINDS = new Set<ReviewConceptElementKind>([
   "table",
 ]);
 const PADDED_KINDS = new Set<ReviewConceptElementKind>([
+  "alert",
   "accordion",
   "tooltip",
   "upload",
@@ -71,6 +73,7 @@ const PADDED_KINDS = new Set<ReviewConceptElementKind>([
   "table",
 ]);
 const ROUNDED_KINDS = new Set<ReviewConceptElementKind>([
+  "alert",
   "accordion",
   "tooltip",
   "upload",
@@ -88,6 +91,7 @@ const ROUNDED_KINDS = new Set<ReviewConceptElementKind>([
 
 const elementText: Record<ReviewConceptElementKind, string> = {
   accordion: "Summary",
+  alert: "Check these results before you continue.",
   avatar: "",
   badge: "New",
   button: "Get started",
@@ -148,6 +152,8 @@ const elementState = (
   kind: ReviewConceptElementKind
 ): Partial<ReviewConceptElement> => {
   switch (kind) {
+    case "alert":
+      return { iconName: "InformationCircleIcon" };
     case "icon":
       return { iconName: "StarIcon" };
     case "input":
@@ -194,6 +200,16 @@ const controlLook = (
   kind: ReviewConceptElementKind,
   brandDoc?: BrandKitDoc | null
 ): Partial<ReviewConceptElement> => {
+  if (kind === "alert") {
+    return {
+      accentColor: paletteColor(
+        brandDoc,
+        ["accent", "primary", "button"],
+        "#3538cd"
+      ),
+      toastClose: true,
+    };
+  }
   if (kind === "toast") {
     return {
       accentColor: paletteColor(

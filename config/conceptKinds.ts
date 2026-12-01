@@ -15,6 +15,7 @@ import type {
 /** Kinds that may carry an icon beside their text; an icon element always has one. */
 const OPTIONAL_ICON_KINDS = new Set<ReviewConceptElementKind>([
   "accordion",
+  "alert",
   "badge",
   "button",
   "card",

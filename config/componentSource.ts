@@ -1,4 +1,5 @@
 import {
+  alertMarkup,
   dialogMarkup,
   inputMarkup,
   menuMarkup,
@@ -216,6 +217,7 @@ ${defaultItems}
 const markupOf = (el: ReviewConceptElement, draw: Draw): Markup => {
   const byKind: Partial<Record<ReviewConceptElementKind, () => Markup>> = {
     accordion: () => accordionMarkup(el, draw),
+    alert: () => alertMarkup(el),
     avatar: () => {
       const initials = el.avatarInitials || "?";
       return {

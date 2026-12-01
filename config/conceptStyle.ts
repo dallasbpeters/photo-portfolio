@@ -47,9 +47,8 @@ import {
  * whenever the element is drawn. The element also keeps its own values, so a
  * deleted style or kit leaves it looking as it last did rather than broken.
  *
- * The server applies the kit's current styles when it sends a review (the
- * public page cannot read kits), and the editor applies them to its preview,
- * so a change to the kit shows everywhere at once.
+ * The server applies the kit's styles when it sends a review (the public page
+ * can't read kits) and the editor to its preview: a change shows everywhere.
  */
 
 type ElementStyleKey = (typeof ELEMENT_STYLE_KEYS)[number];
@@ -150,6 +149,7 @@ const KIND_COMPONENT_PROPS: Record<
     "iconColor",
     "summaryIconName",
   ],
+  alert: ["text", "toastAction", "toastClose", ...ICON_PROPS],
   avatar: ["avatarUrl", "avatarInitials"],
   badge: BUTTON_PROPS,
   button: BUTTON_PROPS,

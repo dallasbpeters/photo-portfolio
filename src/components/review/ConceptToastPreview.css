@@ -33,3 +33,10 @@
   display: inline-flex;
   opacity: 0.6;
 }
+
+/* An alert: full width, its icon leading, no floating shadow. */
+.concept-toast[data-kind="alert"] {
+  align-items: flex-start;
+  width: 100%;
+  box-shadow: none;
+}

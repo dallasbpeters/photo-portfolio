@@ -69,8 +69,7 @@ function CardPreview({
   style: CSSProperties;
 }) {
   const card = splitCardText(element.text);
-  // The card's title and supporting copy form its header lead. Child elements
-  // remain in the body slot. Blank text counts as absent.
+  // Title and copy lead the header; children stay in the body; blank is absent.
   const title = card.title.trim();
   const body = card.body.trim();
   const hasHeaderLead = Boolean(element.iconName || title);
@@ -510,6 +509,7 @@ function ElementBody({ element }: { element: ReviewConceptElement }) {
     case "upload":
       return <ConceptUploadPreview element={element} style={style} />;
     case "toast":
+    case "alert":
       return (
         <ConceptToastPreview element={element} style={style} text={text} />
       );

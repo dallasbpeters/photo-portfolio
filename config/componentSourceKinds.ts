@@ -241,6 +241,8 @@ export const dialogMarkup = (
   tag: "div",
 });
 
+const TOAST_SHADOW = "0 6px 18px color-mix(in srgb, #000 16%, transparent)";
+
 /** A toast: its message, its action in the action color, and a close. */
 export const toastMarkup = (el: ReviewConceptElement): Markup => {
   const action = el.toastAction?.trim();
@@ -259,7 +261,7 @@ export const toastMarkup = (el: ReviewConceptElement): Markup => {
       .join("\n"),
     css: [
       "& { display: flex; gap: 0.75em; align-items: center; width: fit-content; max-width: 100%; }",
-      ownShadow(el, "0 6px 18px color-mix(in srgb, #000 16%, transparent)"),
+      ownShadow(el, TOAST_SHADOW),
       "&__text { flex: 1; min-width: 0; }",
       "&__action, &__close { padding: 0; font: inherit; color: inherit; cursor: pointer; background: none; border: 0; }",
       "&__action { font-weight: 600; color: var(--&-accent, inherit); }",
@@ -268,5 +270,28 @@ export const toastMarkup = (el: ReviewConceptElement): Markup => {
       .filter(Boolean)
       .join("\n"),
     tag: "div",
+  };
+};
+
+/** An alert: its icon slot, its message, an optional action, and a dismiss. */
+export const alertMarkup = (el: ReviewConceptElement): Markup => {
+  const toast = toastMarkup(el);
+  const icon = iconSvgJsx(el.iconSvg, iconSizeOf(el));
+  return {
+    ...toast,
+    body: [
+      icon
+        ? `<span className="@@__icon" aria-hidden="true">${icon}</span>`
+        : "",
+      toast.body?.replace('aria-label="Close"', 'aria-label="Dismiss"') ?? "",
+    ]
+      .filter(Boolean)
+      .join("\n"),
+    css: [
+      // An alert sits in the page: no toast's floating shadow unless its own.
+      el.shadow ? toast.css : toast.css?.replace(TOAST_SHADOW, "none"),
+      "& { align-items: flex-start; width: 100%; }",
+      "&__icon { display: inline-flex; flex: none; color: var(--&-icon-color, currentColor); }",
+    ].join("\n"),
   };
 };

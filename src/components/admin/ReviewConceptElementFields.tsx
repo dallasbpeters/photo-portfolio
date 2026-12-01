@@ -315,7 +315,7 @@ function KindGroups({
       {takesFocus(element.kind) && canEditProp("focus") ? (
         <FocusGroup brandDoc={brandDoc} element={element} onChange={onChange} />
       ) : null}
-      {element.kind === "toast" &&
+      {(element.kind === "toast" || element.kind === "alert") &&
       canEditAnyProp("toastAction", "toastClose", "accentColor") ? (
         <ToastGroup
           brandDoc={brandDoc}
