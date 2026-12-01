@@ -140,9 +140,26 @@
   outline-offset: 4px;
 }
 
-/* One card on its own, framed in the brand guide: no full-height page. */
-.entry-screen.entry-screen--component {
+/* One card on its own, framed in the brand guide: no full-height page, no
+   second column, the card at the top and centred, at every width. */
+.entry-screen.entry-screen--component,
+.entry-screen.entry-screen--component .entry-screen__panel {
   align-content: start;
+  align-items: start;
+  align-self: start;
+}
+.entry-screen.entry-screen--component {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  height: auto;
   min-height: 0;
-  padding: 1.5rem 1rem;
+  padding: 1rem;
+  background: transparent;
+}
+.entry-screen.entry-screen--component .entry-screen__panel {
+  justify-self: center;
+  width: min(100%, 28rem);
+  height: auto;
+  padding: 0;
+  overflow: visible;
 }
