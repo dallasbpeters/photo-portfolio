@@ -202,7 +202,7 @@ export function FullTextLibrary({
                   <Text className="full-text__library-empty" variant="small">
                     {papers.length
                       ? "No papers match these filters."
-                      : "No shortlisted papers yet."}
+                      : "No papers yet. Find and shortlist papers in Evidence Screening and they appear here."}
                   </Text>
                 )}
               </div>
