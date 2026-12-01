@@ -76,6 +76,15 @@ const EMBEDS: Record<string, ComponentType> = {
   process: ProcessSequence,
 };
 
+/**
+ * The two account screens on their own, for the brand guide to frame:
+ * no session check, so they show the same whether or not you're signed in.
+ */
+const SCREEN_EMBEDS: Record<string, string> = {
+  "login-screen": "/login",
+  "signup-screen": "/signup",
+};
+
 const ENTRY_AREAS = ["login", "signed-out", "signup", "reset", "contact"];
 
 /** Entry pages that send someone already signed in to the dashboard. */
@@ -207,6 +216,11 @@ function WorkspaceContent({
   const entryPage = ENTRY_AREAS.includes(area) ? `/${area}` : null;
   // The kit shows Pretext's components, which are under NDA: signed in only.
   const isEntry = !signed || entryPage;
+
+  const screen = SCREEN_EMBEDS[area];
+  if (screen) {
+    return <Login enter={() => undefined} page={screen} />;
+  }
 
   const Embed = EMBEDS[area];
   if (Embed) {
