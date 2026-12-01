@@ -190,6 +190,7 @@ export const ELEMENT_KINDS = optionsOf([
   ["upload", "File upload"],
   ["group", "Group"],
   ["accordion", "Accordion"],
+  ["alert", "Alert"],
   ["avatar", "Avatar"],
   ["logo", "Logo"],
   ["navbar", "Navbar"],
