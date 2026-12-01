@@ -11,6 +11,7 @@ import { FileActions, useFileSelection } from "./FileSelection";
 import { IngestionGuide } from "./IngestionGuide";
 import type { Sorted } from "./IntakeDrop";
 import { StageAsk } from "./StageAsk";
+import { StudyDigest } from "./StudyDigest";
 import {
   type FileSection,
   fileSections,
@@ -253,6 +254,7 @@ export function IngestionStage({
           ) : null}
         </div>
       </header>
+      <StudyDigest project={project} state={state} />
       {state.done[0] ? (
         <Card title="Every required document is in">
           {`${extractedSummary(state)} You can still add files here.`}
