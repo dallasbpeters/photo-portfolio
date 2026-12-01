@@ -6,6 +6,7 @@ import {
   type PaperPassage,
   type PaperSource,
 } from "./paperReview";
+import { seedSourceUpdates } from "./sourceUpdates";
 import {
   aiDrafts,
   DRAFTED_WORDS,
@@ -95,10 +96,14 @@ export interface StudyState {
   review?: ReviewRound;
   reviewed: string[];
   searchLog: SearchEntry[];
+  /** Each drafted section's sources as they were when it was written. */
+  sectionSources?: Partial<Record<SectionId, Record<string, string>>>;
   sections: Record<SectionId, string>;
   setup: DraftingSetup;
   /** Optional ingestion steps passed over (IngestionGuide), by step id. */
   skippedSteps?: string[];
+  /** Incorporate or Ignore, per source update (sourceUpdates.ts). */
+  sourceDecisions?: Record<string, "ignore" | "incorporate">;
   submitted: boolean;
   topicEvidence: Record<string, Record<string, PaperStatus>>;
 }
@@ -321,6 +326,7 @@ export function seedStudy(project: string): StudyState {
   }
   if (finished) {
     state.sections = { ...aiDrafts };
+    Object.assign(state, seedSourceUpdates(state));
   }
   state.originalEvidenceTopic =
     (

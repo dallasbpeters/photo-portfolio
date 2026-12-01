@@ -10,6 +10,7 @@ import Mail01Icon from "@hugeicons-pro/core-stroke-sharp/Mail01Icon";
 import Sent02Icon from "@hugeicons-pro/core-stroke-sharp/Sent02Icon";
 import SlidersHorizontalIcon from "@hugeicons-pro/core-stroke-sharp/SlidersHorizontalIcon";
 import Tick02Icon from "@hugeicons-pro/core-stroke-sharp/Tick02Icon";
+import { useEffect, useState } from "react";
 import { Button } from "../kit/Button";
 import { Card } from "../kit/Card";
 import { Dialog } from "../kit/Dialog";
@@ -23,6 +24,16 @@ import { go, projectPath } from "../navigation";
 import { downloadText } from "./downloadText";
 import { Glyph } from "./Glyph";
 import { beginReviewerResponse } from "./ReviewerResponse";
+import {
+  RightPanelTabs,
+  type RightTab,
+  SourceUpdatesPanel,
+} from "./SourceUpdatesPanel";
+import {
+  pendingUpdates,
+  unrecordedSections,
+  withSourceRecord,
+} from "./sourceUpdates";
 import {
   chapterTypes,
   DRAFTED_WORDS,
@@ -326,7 +337,12 @@ function SubmitManuscript({
   update: UpdateStudy;
 }) {
   const { toast } = useToast();
-  const blocker = stageBlocker(state, 4);
+  const pending = pendingUpdates(state).length;
+  const blocker =
+    stageBlocker(state, 4) ??
+    (pending
+      ? `Resolve ${pending === 1 ? "the pending source update" : `${pending} pending source updates`} first: Incorporate or Ignore each one under Source updates.`
+      : null);
   if (state.submitted) {
     return null;
   }
@@ -372,6 +388,20 @@ export function DraftingStatusPanel({
   update: UpdateStudy;
 }) {
   const { toast } = useToast();
+  const [tab, setTab] = useState<RightTab>("status");
+  // Sections drafted before sources were recorded (seeded text, older saves)
+  // take today's sources as their starting point.
+  const unrecorded = unrecordedSections(state).join(",");
+  useEffect(() => {
+    if (unrecorded) {
+      update((s) =>
+        unrecordedSections(s).reduce(
+          (next, id) => withSourceRecord(next, id),
+          s
+        )
+      );
+    }
+  }, [unrecorded, update]);
   const findings = approvedFindings(state);
   const interpreted = findings.filter((f) =>
     interpretationCount(state.interpretations[f.id])
@@ -437,52 +467,58 @@ export function DraftingStatusPanel({
       }
       onOpenChange={panel.onOpenChange}
       open={panel.open}
-      title="Status"
+      title={<RightPanelTabs onChange={setTab} state={state} tab={tab} />}
       toggleSide="left"
       variant="workspace"
     >
-      <section className="drafting-status__group">
-        <Text as="h3" variant="section-heading">
-          Manuscript Status
-        </Text>
-        <Text className="study-panel__empty" variant="small">
-          {project}
-        </Text>
-        <ul className="drafting-status__facts">
-          {rows.map(([icon, label]) => (
-            <li key={label}>
-              <Glyph icon={icon} />
-              <span>{label}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <Divider />
-      <section className="drafting-status__group">
-        <Text as="h3" variant="section-heading">
-          Key Finding Readiness
-        </Text>
-        <ul className="drafting-status__findings">
-          {findings.map((f) => {
-            const count = interpretationCount(state.interpretations[f.id]);
-            return (
-              <li data-ready={count > 0} key={f.id}>
-                <span aria-hidden className="drafting-status__dot" />
-                <span className="drafting-status__finding">
-                  <span className="drafting-status__label" title={f.label}>
-                    {f.label}
-                  </span>
-                  <Text as="span" variant="small">
-                    {count
-                      ? `${plural(count, "approved Interpretation")}`
-                      : "No approved Interpretation yet"}
-                  </Text>
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+      {tab === "sources" ? (
+        <SourceUpdatesPanel state={state} update={update} />
+      ) : (
+        <>
+          <section className="drafting-status__group">
+            <Text as="h3" variant="section-heading">
+              Manuscript Status
+            </Text>
+            <Text className="study-panel__empty" variant="small">
+              {project}
+            </Text>
+            <ul className="drafting-status__facts">
+              {rows.map(([icon, label]) => (
+                <li key={label}>
+                  <Glyph icon={icon} />
+                  <span>{label}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <Divider />
+          <section className="drafting-status__group">
+            <Text as="h3" variant="section-heading">
+              Key Finding Readiness
+            </Text>
+            <ul className="drafting-status__findings">
+              {findings.map((f) => {
+                const count = interpretationCount(state.interpretations[f.id]);
+                return (
+                  <li data-ready={count > 0} key={f.id}>
+                    <span aria-hidden className="drafting-status__dot" />
+                    <span className="drafting-status__finding">
+                      <span className="drafting-status__label" title={f.label}>
+                        {f.label}
+                      </span>
+                      <Text as="span" variant="small">
+                        {count
+                          ? `${plural(count, "approved Interpretation")}`
+                          : "No approved Interpretation yet"}
+                      </Text>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        </>
+      )}
     </Panel>
   );
 }
