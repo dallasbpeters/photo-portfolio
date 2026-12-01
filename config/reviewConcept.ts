@@ -1,4 +1,5 @@
 import type { BrandComponent } from "../src/boards/components/model.js";
+import { cleanEffects, type LayerEffects } from "./conceptEffects.js";
 import { type ConceptFlex, cleanFlex } from "./conceptFlex.js";
 import { type ConceptFocus, cleanFocus, takesFocus } from "./conceptFocus.js";
 import { cleanGridPlacement, type GridPlacement } from "./conceptGridItem.js";
@@ -15,6 +16,7 @@ import {
   cleanStateName,
   cleanToast,
 } from "./conceptKinds.js";
+import { cleanLayoutItem, type LayoutItem } from "./conceptLayoutItem.js";
 import {
   type ConceptMenuLook,
   cleanMenuLook,
@@ -72,7 +74,7 @@ export const MAX_CONCEPT_ELEMENTS = 64;
 const MAX_TITLE = 160;
 const FONT_ID = /^[a-z0-9-]{1,64}$/;
 const FONT_FAMILIES = ["sans", "serif", "mono", "brand", "app"] as const;
-export const ELEMENT_KINDS: ReviewConceptElementKind[] = [
+export const ELEMENT_KINDS = [
   "text",
   "icon",
   "button",
@@ -106,7 +108,7 @@ export const ELEMENT_KINDS: ReviewConceptElementKind[] = [
   "canvas",
   "shader",
   "tooltip",
-];
+] as const;
 const FONT_WEIGHTS = [400, 500, 600, 700] as const;
 const INPUT_TYPES = [
   "text",
@@ -117,40 +119,8 @@ const INPUT_TYPES = [
   "password",
 ] as const;
 
-export type ReviewConceptElementKind =
-  | "text"
-  | "icon"
-  | "button"
-  | "buttonGroup"
-  | "input"
-  | "textarea"
-  | "orderedList"
-  | "select"
-  | "checkbox"
-  | "card"
-  | "label"
-  | "badge"
-  | "tag"
-  | "link"
-  | "divider"
-  | "tabs"
-  | "table"
-  | "dialog"
-  | "menu"
-  | "toast"
-  | "alert"
-  | "skeleton"
-  | "progress"
-  | "panel"
-  | "upload"
-  | "group"
-  | "accordion"
-  | "avatar"
-  | "logo"
-  | "navbar"
-  | "canvas"
-  | "shader"
-  | "tooltip";
+/** Every kind of element a concept can hold. */
+export type ReviewConceptElementKind = (typeof ELEMENT_KINDS)[number];
 
 /** A Hugeicons export name from the site's icon set (src/cms/icons.ts), e.g. "FavouriteIcon". */
 export type ReviewConceptIcon = string;
@@ -190,6 +160,8 @@ export interface ReviewConceptElement {
    * Panels only: the side it slides in from when it appears, and out to
    * when its hide slot is clicked. Absent: it just appears.
    */
+  /** Opacity, blur, blend, hover and press moves, appear (conceptEffects.ts). */
+  effects?: LayerEffects;
   flex?: ConceptFlex;
   /** How it looks while focused (see conceptFocus.ts). */
   focus?: ConceptFocus;
@@ -234,6 +206,7 @@ export interface ReviewConceptElement {
   id: string;
   inputType?: "text" | "email" | "search" | "url" | "tel" | "password";
   kind: ReviewConceptElementKind;
+  layoutItem?: LayoutItem;
   lineHeight: number;
   /** A logo's height in pixels; its width follows the picture. */
   logoHeight?: number;
@@ -642,8 +615,10 @@ export const cleanElement = (
     ...cleanStateName(raw.stateName),
     ...elementIdentity(raw),
     ...cleanCanvas(raw, kind),
+    ...cleanEffects(raw.effects),
     ...cleanFlex(raw.flex),
     ...cleanGridPlacement(raw.gridPlacement),
+    ...cleanLayoutItem(raw.layoutItem),
     ...cleanAttachedTooltip(raw, kind),
     background: cleanColor(raw.background, "transparent"),
     color: cleanColor(raw.color, "#172033"),

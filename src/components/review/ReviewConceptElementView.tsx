@@ -1,6 +1,5 @@
 import { ChevronDown } from "lucide-react";
 import { type CSSProperties, lazy, Suspense } from "react";
-import { flexSize } from "../../../config/conceptFlex.js";
 import { conceptFontStack } from "../../../config/conceptFont.js";
 import { iconSizeOf, takesBox } from "../../../config/conceptKinds.js";
 import { shadowCss, shadowOf } from "../../../config/conceptShadow.js";
@@ -25,6 +24,7 @@ import {
 } from "../ui/select";
 import { ConceptHover } from "./ConceptHover";
 import { ConceptIcon, ConceptIconText } from "./ConceptIcon";
+import { ConceptItemFrame } from "./ConceptItemFrame";
 import { ConceptTooltip } from "./ConceptTooltip";
 import { conceptMenuProps } from "./conceptMenuStyle";
 import { marksFor, useSequenceMarks } from "./conceptSequence";
@@ -657,18 +657,10 @@ export function ReviewConceptElementView({
       </ConceptHover>
     </ConceptTooltip>
   );
-  return element.flex || fillGroup ? (
-    <div
-      className="concept-flex-item"
-      data-fill-group={fillGroup || undefined}
-      data-full-height={element.fullHeight || undefined}
-      data-kind={element.kind}
-      style={element.flex ? { flex: flexSize(element.flex) } : undefined}
-    >
+  return (
+    <ConceptItemFrame element={element} fillGroup={fillGroup}>
       {child}
-    </div>
-  ) : (
-    child
+    </ConceptItemFrame>
   );
 }
 

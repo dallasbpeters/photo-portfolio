@@ -13,18 +13,18 @@ import {
   SLOT_DEFAULTS,
 } from "../../../config/conceptSlots.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
+import {
+  gridColumns,
+  gridRows,
+  SLOT_JUSTIFY_CSS,
+  slotGap,
+  slotPadding,
+} from "../../../config/slotLayout.js";
 import { CollapsibleCardRow } from "./CollapsibleCardRow";
 import { ComponentStateView } from "./ComponentStateView";
 import "./ConceptSlotsView.css";
 
 type Draw = (element: ReviewConceptElement) => ReactNode;
-
-const JUSTIFY = {
-  between: "space-between",
-  center: "center",
-  end: "flex-end",
-  start: "flex-start",
-} as const;
 
 const ALIGN = {
   center: "center",
@@ -33,8 +33,17 @@ const ALIGN = {
   stretch: "stretch",
 } as const;
 
-const padding = (slot: ConceptSlot): string =>
-  `${slot.paddingY ?? SLOT_DEFAULTS.paddingY}px ${slot.paddingX ?? SLOT_DEFAULTS.paddingX}px`;
+const padding = slotPadding;
+
+/** Grid justify: place items, or share out the room between columns. */
+const gridJustify = (slot: ConceptSlot): CSSProperties => {
+  if (slot.fill || !slot.justify) {
+    return {};
+  }
+  return ["between", "around", "evenly"].includes(slot.justify)
+    ? { justifyContent: SLOT_JUSTIFY_CSS[slot.justify] }
+    : { justifyItems: slot.justify };
+};
 
 /** How a slot lays out its elements: flex for a row or column, else grid. */
 const itemsStyle = (slot: ConceptSlot): CSSProperties => {
@@ -45,15 +54,16 @@ const itemsStyle = (slot: ConceptSlot): CSSProperties => {
     alignContent:
       slot.layout === "row" && slot.align ? ALIGN[slot.align] : undefined,
     alignItems: slot.align ? ALIGN[slot.align] : undefined,
-    gap: slot.gap ?? SLOT_DEFAULTS.gap,
-    justifyContent: slot.justify ? JUSTIFY[slot.justify] : undefined,
+    gap: slotGap(slot),
+    justifyContent: slot.justify ? SLOT_JUSTIFY_CSS[slot.justify] : undefined,
   };
   return slot.layout === "grid"
     ? {
         ...base,
-        gridTemplateColumns: `repeat(${slot.columns ?? SLOT_DEFAULTS.columns}, minmax(0, 1fr))`,
-        justifyItems:
-          slot.fill || slot.justify === "between" ? undefined : slot.justify,
+        gridTemplateColumns: gridColumns(slot),
+        ...gridRows(slot),
+        justifyContent: undefined,
+        ...gridJustify(slot),
       }
     : base;
 };
@@ -133,7 +143,7 @@ export function Slot({
     return null;
   }
   const outsideLead = includeLead ? null : lead;
-  const slotPadding = slot ? padding(slot) : undefined;
+  const ownPadding = slot ? padding(slot) : undefined;
   return (
     <div
       className="concept-slot"
@@ -143,7 +153,7 @@ export function Slot({
         backgroundColor: background,
         flex: slot?.flex ? flexSize(slot.flex) : undefined,
         gap: slot?.gap ?? SLOT_DEFAULTS.gap,
-        padding: slotPadding ?? (end ? "8px" : undefined),
+        padding: ownPadding ?? (end ? "8px" : undefined),
       }}
     >
       {outsideLead}
@@ -261,7 +271,11 @@ export function ConceptGroupView({
     <div
       className="concept-group"
       data-full={group.full || undefined}
-      style={{ ...style, padding: padding(group) }}
+      style={{
+        ...style,
+        padding: padding(group),
+        ...(group.clip ? { overflow: "hidden" } : {}),
+      }}
     >
       {disclosure ? (
         <CollapsibleCardRow label={disclosure}>{items}</CollapsibleCardRow>

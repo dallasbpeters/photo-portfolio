@@ -13,7 +13,7 @@ it("keeps each slot's layout and elements, clamped", () => {
         kind: "panel",
         slots: {
           body: {
-            columns: 12,
+            columns: 30,
             elements: [button, { kind: "progress", progress: 40 }],
             gap: -4,
             layout: "grid",
@@ -28,7 +28,7 @@ it("keeps each slot's layout and elements, clamped", () => {
   }).elements;
   expect(panel?.dividers).toBe(true);
   expect(panel?.slots?.body).toMatchObject({
-    columns: 6,
+    columns: 12,
     gap: 0,
     layout: "grid",
     paddingX: 99,

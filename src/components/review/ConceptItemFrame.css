@@ -1,0 +1,40 @@
+/* Framer's Fill: the free room along the stack, or the full width or
+   height across it. In a grid it fills its cell. */
+.concept-slot__items[data-direction="row"] > .concept-flex-item[data-w="fill"],
+.concept-slot__items[data-direction="column"]
+  > .concept-flex-item[data-h="fill"] {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+.concept-slot__items[data-direction="column"]
+  > .concept-flex-item[data-w="fill"],
+.concept-slot__items[data-direction="row"] > .concept-flex-item[data-h="fill"] {
+  align-self: stretch;
+}
+.concept-slot__items[data-layout="grid"] > .concept-flex-item[data-w="fill"] {
+  justify-self: stretch;
+}
+.concept-slot__items[data-layout="grid"] > .concept-flex-item[data-h="fill"] {
+  align-self: stretch;
+}
+/* A filled box hands its size to what it holds. */
+.concept-flex-item[data-w="fill"] > *,
+.concept-flex-item[data-w="fixed"] > *,
+.concept-flex-item[data-w="relative"] > * {
+  width: 100%;
+}
+.concept-flex-item[data-h="fill"] > *,
+.concept-flex-item[data-h="fixed"] > *,
+.concept-flex-item[data-h="relative"] > * {
+  height: 100%;
+}
+/* Fixed and Fit keep their size along the stack instead of squeezing. */
+.concept-flex-item[data-w="fixed"],
+.concept-flex-item[data-w="fit"] {
+  flex-shrink: 0;
+}
+/* A layer pinned inside a group is placed against the group's box. */
+.concept-group {
+  position: relative;
+}

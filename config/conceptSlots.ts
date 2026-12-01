@@ -68,12 +68,26 @@ export type ConceptSlotLayout = (typeof SLOT_LAYOUTS)[number];
 export const SLOT_ALIGNS = ["start", "center", "end", "stretch"] as const;
 export type ConceptSlotAlign = (typeof SLOT_ALIGNS)[number];
 
-export const SLOT_JUSTIFIES = ["start", "center", "end", "between"] as const;
+export const SLOT_JUSTIFIES = [
+  "start",
+  "center",
+  "end",
+  "between",
+  "around",
+  "evenly",
+] as const;
 export type ConceptSlotJustify = (typeof SLOT_JUSTIFIES)[number];
 
 export interface ConceptSlot {
   /** Cross-axis alignment of the slot's elements. Default start. */
   align?: ConceptSlotAlign;
+  /** Clips what spills past the box, as Framer's Clip content. */
+  clip?: boolean;
+  /**
+   * Grid only: as many columns as fit, each at least this wide (Framer's
+   * "min width" columns). Overrides `columns` when set above 0.
+   */
+  columnMin?: number;
   /** Grid only: how many equal columns. */
   columns?: number;
   disclosureLabel?: string;
@@ -92,8 +106,19 @@ export interface ConceptSlot {
   /** Main-axis distribution: "between" pushes the first and last apart. */
   justify?: ConceptSlotJustify;
   layout?: ConceptSlotLayout;
+  /** One side's padding, over `paddingY` or `paddingX` for that side. */
+  paddingBottom?: number;
+  paddingLeft?: number;
+  paddingRight?: number;
+  paddingTop?: number;
   paddingX?: number;
   paddingY?: number;
+  /** Grid and wrapping rows: the gap between rows, else `gap`. */
+  rowGap?: number;
+  /** Grid only: every row's height in px; 0 or unset fits the content. */
+  rowHeight?: number;
+  /** Grid only: how many rows the grid sets out; unset adds rows as needed. */
+  rows?: number;
   stateful?: boolean;
   /** Stateful only: what moves the component between its variants. */
   triggers?: StateTrigger[];
@@ -102,18 +127,36 @@ export interface ConceptSlot {
 
 export type ConceptSlots = Partial<Record<ConceptSlotName, ConceptSlot>>;
 
+const ANY_SIZE = [0, Number.POSITIVE_INFINITY] as const;
+
 export const SLOT_LIMITS = {
-  columns: [1, 6],
-  gap: [0, 48],
-  paddingX: [0, Number.POSITIVE_INFINITY],
-  paddingY: [0, Number.POSITIVE_INFINITY],
+  columnMin: [0, 2000],
+  columns: [1, 12],
+  gap: [0, 400],
+  paddingBottom: ANY_SIZE,
+  paddingLeft: ANY_SIZE,
+  paddingRight: ANY_SIZE,
+  paddingTop: ANY_SIZE,
+  paddingX: ANY_SIZE,
+  paddingY: ANY_SIZE,
+  rowGap: [0, 400],
+  rowHeight: [0, 2000],
+  rows: [1, 24],
 } as const;
 
 export const SLOT_DEFAULTS = {
+  columnMin: 0,
   columns: 2,
   gap: 8,
+  paddingBottom: 0,
+  paddingLeft: 0,
+  paddingRight: 0,
+  paddingTop: 0,
   paddingX: 0,
   paddingY: 0,
+  rowGap: 8,
+  rowHeight: 0,
+  rows: 1,
 } as const;
 
 export const SLOT_STYLE_FIELD_KEYS: Record<SlotStyleField, keyof ConceptSlot> =
@@ -169,6 +212,18 @@ const number = (
       }
     : {};
 
+/** The Framer-style layout numbers, kept only when set. */
+const SLOT_EXTRA_NUMBERS = [
+  "columnMin",
+  "paddingBottom",
+  "paddingLeft",
+  "paddingRight",
+  "paddingTop",
+  "rowGap",
+  "rowHeight",
+  "rows",
+] as const;
+
 /** One slot (or a group, which is laid out the same way), its elements cleaned. */
 export const cleanSlot = (
   value: unknown,
@@ -207,6 +262,11 @@ export const cleanSlot = (
     ...(layout ? { layout } : {}),
     ...number("paddingX", slot.paddingX),
     ...number("paddingY", slot.paddingY),
+    ...(slot.clip === true ? { clip: true } : {}),
+    ...SLOT_EXTRA_NUMBERS.reduce(
+      (all, key) => Object.assign(all, number(key, slot[key])),
+      {}
+    ),
   };
 };
 
