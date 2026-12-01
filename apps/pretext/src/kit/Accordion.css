@@ -44,6 +44,7 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 0.5em;
   align-items: center;
+  cursor: pointer;
 }
 
 .accordion__extra {
@@ -144,4 +145,14 @@
   .accordion__trigger {
     min-height: 44px;
   }
+}
+
+/* The whole header opens an item (openFromHeader in Accordion.tsx): the
+   card's padding and the summary show the hand too; the open panel doesn't. */
+.accordion {
+  cursor: pointer;
+}
+
+.accordion__panel {
+  cursor: auto;
 }

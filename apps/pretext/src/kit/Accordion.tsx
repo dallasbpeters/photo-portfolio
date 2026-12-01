@@ -1,5 +1,5 @@
 import { Accordion as BaseAccordion } from "@base-ui/react/accordion";
-import type { DragEventHandler, ReactNode } from "react";
+import type { DragEventHandler, MouseEvent, ReactNode } from "react";
 import "./Accordion.css";
 
 export const ACCORDION_VARIANTS = ["primary"] as const;
@@ -30,6 +30,50 @@ export interface AccordionProps {
   /** Controlled open values. */
   value?: string[];
   variant?: AccordionVariant;
+}
+
+const INTERACTIVE =
+  "a, button, input, select, textarea, label, summary, [role='button'], [contenteditable='true']";
+
+/** The trigger of the item nearest the click, when it landed in the card's
+ *  padding rather than on an item. */
+function nearestTrigger(root: HTMLElement, y: number) {
+  let best: { distance: number; trigger: HTMLElement } | null = null;
+  for (const item of root.querySelectorAll<HTMLElement>(".accordion__item")) {
+    const summary = item.querySelector<HTMLElement>(".accordion__summary");
+    const trigger = item.querySelector<HTMLElement>(".accordion__trigger");
+    if (!(summary && trigger)) {
+      continue;
+    }
+    const box = summary.getBoundingClientRect();
+    // Below an open item's header is its panel: those clicks aren't for it.
+    const below = item.hasAttribute("data-open") && y > box.bottom;
+    const distance = Math.max(box.top - y, y - box.bottom, 0);
+    if (!below && (best === null || distance < best.distance)) {
+      best = { distance, trigger };
+    }
+  }
+  return best?.trigger ?? null;
+}
+
+/**
+ * The whole header opens an item, not just its title: the summary beside
+ * the title and the card's padding around it pass their clicks to the
+ * trigger. Buttons, links and fields inside the summary keep their own.
+ */
+function openFromHeader(event: MouseEvent<HTMLDivElement>) {
+  const target = event.target as HTMLElement;
+  if (target.closest(INTERACTIVE) || target.closest(".accordion__panel")) {
+    return;
+  }
+  const item = target.closest<HTMLElement>(".accordion__item");
+  const trigger = item
+    ? item.querySelector<HTMLElement>(".accordion__trigger")
+    : nearestTrigger(event.currentTarget, event.clientY);
+  if (trigger && !trigger.hasAttribute("data-disabled")) {
+    trigger.click();
+    trigger.focus({ preventScroll: true });
+  }
 }
 
 function Chevron() {
@@ -70,6 +114,7 @@ export function Accordion({
       className={classes.filter(Boolean).join(" ")}
       defaultValue={defaultValue}
       multiple={multiple}
+      onClick={openFromHeader}
       onValueChange={(next) => onValueChange?.(next.map(String))}
       value={value}
     >
