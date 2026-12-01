@@ -165,7 +165,7 @@
 }
 
 /* Field edges at 3:1 or more against the card and the page (Vin #20). */
-.entry-screen .login-card,
+.entry-screen .login-card__field,
 .entry-screen .input {
   --login-card-field-border: 1px solid #85827a;
   --input-border: 1px solid #85827a;
