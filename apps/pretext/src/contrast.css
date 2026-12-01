@@ -1,0 +1,81 @@
+/*
+ * AA contrast (4.5:1 for text) on top of the published brand kit, which
+ * syncs into public/brand and isn't edited here. Each rule names the pair
+ * that fell short and what it measures now.
+ */
+
+/* Primary blue: #3969f5 measured 4.38:1 with the paper colour, in both
+   directions. Darker, same hue, it measures 5.6:1 (5.1:1 on the surface
+   grey), with room for the lighter hover tints in the app bar. */
+:root:root {
+  --color-primary: #2355e6;
+  --kit-primary: #2355e6;
+}
+
+/* Pills on tinted fills carried the mid grey ink (1.95–3.99:1). Their text
+   takes the near-black instead: 5.7:1 on the teal, 6.7:1 on the blue and
+   above 10:1 on the pale fills. The filled blue "active" pill keeps its
+   light text. */
+:root:root :is(.badge--ai, .badge--info, .badge--not-yet-available) {
+  --badge-color: var(--color-muted);
+}
+
+:root .tag,
+:root .button-group__item,
+:root .button--secondary {
+  color: var(--color-muted);
+}
+
+:root .tag > span,
+:root .button-group__item > span,
+:root .button--secondary .button__label {
+  color: inherit;
+}
+
+/* Card body text was faded to 80% (3.29:1); full strength reads 5.5:1. */
+:root .card__body {
+  opacity: 1;
+}
+
+/* The sign-in error's orange measured 3.13:1; this darker step is 4.6:1. */
+:root .login-card__error {
+  color: #a7512a;
+}
+
+/* An empty Select's placeholder was faded to 60% (2.52:1). */
+:root .select__value[data-placeholder] {
+  opacity: 1;
+}
+
+/* On the blue app bar the Journal Article pill keeps light text (5.1:1). */
+:root:root .app-header__project-type {
+  --badge-color: var(--color-background);
+}
+
+/* The Undo in a toast was teal on the grey toast (1.95:1); paper colour,
+   underlined, measures 5.6:1. */
+:root .toast__action {
+  color: var(--color-background);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Watch-out labels in paper insights: the darker orange, 4.6:1. */
+:root .paper-insight__note .paper-insight__label {
+  color: #a7512a;
+}
+
+/* A highlighted passage keeps its text at full strength on the yellow. */
+:root mark {
+  color: var(--color-muted);
+}
+
+/* A panel's count chip: grey on grey measured 4.36:1. */
+:root .panel__count {
+  color: var(--color-muted);
+}
+
+/* The manual link in the tips strip: a 24px target at least. */
+:root .study__manual-link {
+  min-height: 24px;
+}

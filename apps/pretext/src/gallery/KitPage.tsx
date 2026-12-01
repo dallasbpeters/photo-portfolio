@@ -15,6 +15,7 @@ import { CheckboxGallery } from "./CheckboxGallery";
 import { ColorGallery } from "./ColorGallery";
 import { DialogGallery } from "./DialogGallery";
 import { DividerGallery } from "./DividerGallery";
+import { GuidelinesGallery } from "./GuidelinesGallery";
 import { IconGallery } from "./IconGallery";
 import { InputGallery } from "./InputGallery";
 import { LabelGallery } from "./LabelGallery";
@@ -39,12 +40,20 @@ import { UploadGallery } from "./UploadGallery";
 
 interface KitSection {
   Gallery: ComponentType;
-  group: "Theme" | "Actions" | "Forms" | "Status" | "Surfaces" | "Type";
+  group:
+    | "Guidelines"
+    | "Theme"
+    | "Actions"
+    | "Forms"
+    | "Status"
+    | "Surfaces"
+    | "Type";
   name: string;
 }
 
 /** Every gallery in src/gallery, grouped the way the brand-kit doc reads. */
 export const KIT_SECTIONS: KitSection[] = [
+  { Gallery: GuidelinesGallery, group: "Guidelines", name: "Guidelines" },
   { Gallery: ColorGallery, group: "Theme", name: "Colors" },
   { Gallery: ButtonGallery, group: "Actions", name: "Button" },
   { Gallery: ButtonGroupGallery, group: "Actions", name: "Button Group" },

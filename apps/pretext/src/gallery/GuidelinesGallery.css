@@ -1,0 +1,20 @@
+.guidelines {
+  display: grid;
+  gap: 1rem;
+  max-width: 56rem;
+}
+
+.guidelines__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.guidelines__table td {
+  padding: 0.625rem 0.75rem 0.625rem 0;
+  vertical-align: middle;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.guidelines__table td:first-child {
+  width: 40%;
+}
