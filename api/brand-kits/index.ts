@@ -118,8 +118,26 @@ const publicPicture = (sql: Sql, req: VercelRequest, res: VercelResponse) => {
   if (typeof req.query.guide === "string") {
     return handlePublicGuide(sql, req.query.guide, res);
   }
+  if (typeof req.query.publicDesign === "string") {
+    return handlePublicDesignMd(sql, req.query.publicDesign, res);
+  }
   return null;
 };
+
+/** A public guide's DESIGN.md, without the kit's references. */
+async function handlePublicDesignMd(
+  sql: Sql,
+  param: string,
+  res: VercelResponse
+) {
+  const kit = await publicGuideKit(sql, param);
+  if (!kit) {
+    return res.status(404).json({ error: "This brand guide isn't public" });
+  }
+  res.setHeader("Content-Type", "text/markdown; charset=utf-8");
+  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=60");
+  return res.status(200).send(designMdOf(kit));
+}
 
 /** A kit's guide for a reader with no sign-in (see _lib/publicGuide.ts). */
 async function handlePublicGuide(sql: Sql, param: string, res: VercelResponse) {

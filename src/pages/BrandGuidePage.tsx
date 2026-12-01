@@ -215,6 +215,7 @@ export function BrandGuidePage() {
             <GuideBarActions
               authed={authed}
               hasPages={hasPages}
+              hasPosts={livePosts.length > 0}
               kit={kit}
               onSaved={mutate}
               slug={slug}
@@ -301,9 +302,7 @@ export function BrandGuidePage() {
           <DownloadsHub
             brand={kit.name}
             doc={doc}
-            onDesignMd={
-              authed ? () => void downloadDesignMd(kit.id) : undefined
-            }
+            onDesignMd={() => void downloadDesignMd(kit.id, !authed)}
           />
 
           {authed ? (
