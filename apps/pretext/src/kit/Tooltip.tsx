@@ -1,5 +1,10 @@
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
-import type { ComponentPropsWithoutRef, ReactElement, ReactNode } from "react";
+import type {
+  ComponentPropsWithoutRef,
+  ComponentPropsWithRef,
+  ReactElement,
+  ReactNode,
+} from "react";
 import "./Tooltip.css";
 
 /** Every tooltip variant the brand-kit doc has. */
@@ -12,7 +17,11 @@ function classes(...names: (string | false | undefined)[]): string {
   return names.filter(Boolean).join(" ");
 }
 
-export interface TooltipProps {
+export interface TooltipProps
+  extends Omit<
+    ComponentPropsWithRef<"button">,
+    "children" | "className" | "content" | "disabled"
+  > {
   /**
    * The trigger: one focusable element (a button or link). It receives the
    * hover/focus handlers and `aria-describedby`.
@@ -40,10 +49,12 @@ export function Tooltip({
   disabled = false,
   side = "top",
   variant = "primary",
+  ...rest
 }: TooltipProps) {
+  // Extra props (from a Dialog or Menu trigger wrapping this) reach the trigger.
   return (
     <BaseTooltip.Root disabled={disabled}>
-      <BaseTooltip.Trigger delay={delay} render={children} />
+      <BaseTooltip.Trigger {...rest} delay={delay} render={children} />
       <BaseTooltip.Portal>
         <BaseTooltip.Positioner side={side} sideOffset={8}>
           <BaseTooltip.Popup

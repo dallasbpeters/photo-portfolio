@@ -292,13 +292,15 @@ function SubmitManuscript({
         }}
         title="Submit the manuscript?"
         trigger={
-          <Button
-            disabled={blocker !== null}
-            leadingIcon={<Glyph icon={Sent02Icon} />}
-            variant="positive"
-          >
-            Submit manuscript
-          </Button>
+          <Tooltip content="Sends every section to your co-authors for review and marks Manuscript Drafting done. You can reopen the draft afterwards.">
+            <Button
+              disabled={blocker !== null}
+              leadingIcon={<Glyph icon={Sent02Icon} />}
+              variant="positive"
+            >
+              Submit manuscript
+            </Button>
+          </Tooltip>
         }
       />
       {blocker ? (
@@ -357,7 +359,7 @@ export function DraftingStatusPanel({
           <Tooltip
             content={
               drafted
-                ? "Downloads the working draft as plain text. A final export needs the manuscript approved for export first, so co-authors sign off on what leaves Pretext."
+                ? "Downloads the working draft as plain text, to share or keep a copy. It doesn't submit anything."
                 : "Draft at least one section to export a working draft."
             }
           >

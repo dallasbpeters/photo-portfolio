@@ -14,6 +14,7 @@ import { Select } from "../kit/Select";
 import { Tabs } from "../kit/Tabs";
 import { Tag } from "../kit/Tag";
 import { Text } from "../kit/Text";
+import { Tooltip } from "../kit/Tooltip";
 import { go, projectPath } from "../navigation";
 import posthog from "../posthog";
 import { ApprovedFindings } from "./ApprovedFindings";
@@ -231,9 +232,11 @@ export function ResultsStage({
                 divider={false}
                 icon={
                   result.kind === "figure" ? (
-                    <span aria-label="Figure" role="img" title="Figure">
-                      <Glyph className="list-item__icon" icon={Image01Icon} />
-                    </span>
+                    <Tooltip content="Figure">
+                      <span aria-label="Figure" role="img">
+                        <Glyph className="list-item__icon" icon={Image01Icon} />
+                      </span>
+                    </Tooltip>
                   ) : undefined
                 }
                 label={label}
@@ -244,13 +247,14 @@ export function ResultsStage({
               >
                 {result.title}
               </ListItem>
-              <Tag
-                className="results-browser__status"
-                title={status}
-                variant={STATUS_TAG[status]}
-              >
-                {status}
-              </Tag>
+              <Tooltip content={status}>
+                <Tag
+                  className="results-browser__status"
+                  variant={STATUS_TAG[status]}
+                >
+                  {status}
+                </Tag>
+              </Tooltip>
             </li>
           );
         })}

@@ -5,11 +5,11 @@ import CheckCheckIcon from "@hugeicons-pro/core-stroke-sharp/CheckCheckIcon";
 import CheckIcon from "@hugeicons-pro/core-stroke-sharp/CheckIcon";
 import CircleLock02Icon from "@hugeicons-pro/core-stroke-sharp/CircleLock02Icon";
 import FolderOpenDotIcon from "@hugeicons-pro/core-stroke-sharp/FolderOpenDotIcon";
-import GitForkIcon from "@hugeicons-pro/core-stroke-sharp/GitForkIcon";
 import InfoIcon from "@hugeicons-pro/core-stroke-sharp/InfoIcon";
 import PauseIcon from "@hugeicons-pro/core-stroke-sharp/PauseIcon";
 import SecurityWarningIcon from "@hugeicons-pro/core-stroke-sharp/SecurityWarningIcon";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
+import { Tooltip } from "./Tooltip";
 import "./Badge.css";
 
 const FilledCircleIcon = [
@@ -21,6 +21,19 @@ const FilledCircleIcon = [
       fill: "currentColor",
       fillRule: "evenodd",
       key: "0",
+    },
+  ],
+] as const satisfies IconSvgElement;
+/** Not started yet: a dashed circle, the same shape as the paper Tags (Vin #279). */
+const DashedCircleIcon = [
+  [
+    "path",
+    {
+      d: "M14 2.20004C13.3538 2.06886 12.6849 2 12 2C11.3151 2 10.6462 2.06886 10 2.20004M21.8 10C21.9311 10.6462 22 11.3151 22 12C22 12.6849 21.9311 13.3538 21.8 14M14 21.8C13.3538 21.9311 12.6849 22 12 22C11.3151 22 10.6462 21.9311 10 21.8M2.20004 14C2.06886 13.3538 2 12.6849 2 12C2 11.3151 2.06886 10.6462 2.20004 10M17.5 3.64702C18.6332 4.39469 19.6053 5.36678 20.353 6.5M20.353 17.5C19.6053 18.6332 18.6332 19.6053 17.5 20.353M6.5 20.353C5.36678 19.6053 4.39469 18.6332 3.64702 17.5M3.64702 6.5C4.39469 5.36678 5.36678 4.39469 6.5 3.64702",
+      key: "0",
+      stroke: "currentColor",
+      strokeLinecap: "round",
+      strokeWidth: "1.5",
     },
   ],
 ] as const satisfies IconSvgElement;
@@ -45,7 +58,7 @@ const variants = {
   error: { icon: Alert01Icon, label: "Error" },
   info: { icon: InfoIcon, label: "Info" },
   "not-yet-available": { icon: CircleLock02Icon, label: "Not yet Available" },
-  optional: { icon: GitForkIcon, label: "Optional" },
+  optional: { icon: DashedCircleIcon, label: "Optional" },
   paused: { icon: PauseIcon, label: "Paused" },
   provided: { icon: CheckCheckIcon, label: "Provided" },
   "ready-to-open": { icon: FolderOpenDotIcon, label: "Ready to open" },
@@ -89,9 +102,10 @@ export function Badge({
   children,
   className,
   icon = variants[variant].icon,
+  title,
   ...rest
 }: BadgeProps) {
-  return (
+  const badge = (
     <span
       {...rest}
       className={["badge", `badge--${variant}`, className]
@@ -103,5 +117,16 @@ export function Badge({
       )}
       <span>{children ?? variants[variant].label}</span>
     </span>
+  );
+  if (!title) {
+    return badge;
+  }
+  // A title shows as a tooltip on hover and keyboard focus (Vin #203, #212).
+  return (
+    <Tooltip content={title}>
+      <button className="badge__tip" type="button">
+        {badge}
+      </button>
+    </Tooltip>
   );
 }

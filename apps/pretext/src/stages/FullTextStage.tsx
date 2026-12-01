@@ -17,6 +17,7 @@ import { Glyph } from "./Glyph";
 import { ReaderSkeleton, usePapersLoading } from "./PaperSkeleton";
 import { articleSections, paperOrigin } from "./paperReview";
 import { paperPassagesOf } from "./passages";
+import { isGeneratedFinding } from "./raEvidence";
 import { StageTip } from "./StudyTips";
 import { readerSections } from "./studyData";
 import { paperCatalog } from "./topicEvidence";
@@ -157,6 +158,20 @@ function LinkedEvidence({
       <header className="full-text__evidence-head">
         <Text variant="small">Key finding</Text>
         <FindingLead id="linked-evidence" text={finding.label} />
+        <span className="full-text__summary-badges">
+          {isGeneratedFinding({ id: finding.id, text: finding.label }) && (
+            <Badge
+              title="Drafted by AI from your study results, then approved by you"
+              variant="ai"
+            />
+          )}
+          <Badge
+            title="You approved it as a Key finding in Results & Findings"
+            variant="success"
+          >
+            Approved by you
+          </Badge>
+        </span>
         <Text variant="small">
           {plural(links.length, "linked passage")} from{" "}
           {plural(paperIds.length, "paper")}
