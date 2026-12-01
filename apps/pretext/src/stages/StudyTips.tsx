@@ -164,25 +164,27 @@ export function StageTip({
     return null;
   }
   return (
-    <div className="stage-tip" role="note">
-      <Glyph className="stage-tip__icon" icon={BulbIcon} />
-      <p className="stage-tip__text">{children}</p>
-      <Button
-        aria-label="Dismiss tip"
-        leadingIcon={<Glyph icon={Cancel01Icon} />}
-        onClick={() => {
-          try {
-            localStorage.setItem(
-              DISMISSED_KEY,
-              JSON.stringify([...new Set([...dismissedTips(), id])])
-            );
-          } catch {
-            // Private mode: the tip is hidden for this visit only.
-          }
-          setHidden(true);
-        }}
-        variant="no-border-text"
-      />
-    </div>
+    <Card className="stage-tip" role="note" variant="border-left-primary">
+      <div className="stage-tip__row">
+        <Glyph className="stage-tip__icon" icon={BulbIcon} />
+        <p className="stage-tip__text">{children}</p>
+        <Button
+          aria-label="Dismiss tip"
+          leadingIcon={<Glyph icon={Cancel01Icon} />}
+          onClick={() => {
+            try {
+              localStorage.setItem(
+                DISMISSED_KEY,
+                JSON.stringify([...new Set([...dismissedTips(), id])])
+              );
+            } catch {
+              // Private mode: the tip is hidden for this visit only.
+            }
+            setHidden(true);
+          }}
+          variant="no-border-text"
+        />
+      </div>
+    </Card>
   );
 }
