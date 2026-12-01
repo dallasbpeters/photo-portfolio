@@ -94,7 +94,7 @@
 }
 
 .guide-btn--fill:hover:not(:disabled) {
-  background: color-mix(in oklch, var(--guide-button) 85%, var(--guide-ink));
+  background: color-mix(in oklch, var(--guide-button) 85%, var(--guide-bg));
 }
 
 .guide-btn:disabled {
