@@ -51,3 +51,64 @@
   white-space: nowrap;
   clip-path: inset(50%);
 }
+
+/* Phones: each project becomes a card (name, status, stage, then the
+   Continue action across the width) instead of a table to scroll sideways. */
+@media (max-width: 760px) {
+  .project-table {
+    overflow-x: visible;
+  }
+
+  .project-table .table {
+    min-width: 0;
+  }
+
+  .project-table .table__head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .project-table .table,
+  .project-table .table tbody {
+    display: block;
+  }
+
+  .project-table .table__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem 0.75rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .project-table .table__td {
+    padding: 0;
+    border: 0;
+  }
+
+  /* Project, Status / Stage across / Updated / actions across. */
+  .project-table .table__td:nth-child(3) {
+    display: none;
+  }
+
+  .project-table .table__td:nth-child(4),
+  .project-table .table__td:nth-child(6) {
+    grid-column: 1 / -1;
+  }
+
+  .project-table__open {
+    width: 100%;
+  }
+}
+
+.project-table__updated {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: default;
+  background: none;
+  border: 0;
+}

@@ -52,9 +52,9 @@ function stepBadge(
     return ["not-yet-available", "No papers yet"];
   }
   if (stage <= frontier(state) || (state.done[0] && stage < 4)) {
-    return ["ready-to-open", "Ready to open"];
+    return ["ready-to-open", "Not started"];
   }
-  return ["not-yet-available", "Not yet Available"];
+  return ["not-yet-available", "Not started"];
 }
 
 const FOLDED_KEY = "pretext-stepper-folded";

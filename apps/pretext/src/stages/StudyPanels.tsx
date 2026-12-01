@@ -45,6 +45,7 @@ import {
   setDone,
   shortlisted,
   stageBlocker,
+  stageDeliverable,
   stageProgress,
   type UpdateStudy,
 } from "./useStudy";
@@ -541,7 +542,7 @@ export function StudyRightPanel({
   }
   let status = "Ready to mark complete.";
   if (state.done[stage]) {
-    status = "Stage complete.";
+    status = `${stageDeliverable(state, stage)}.`;
   } else if (blocker) {
     status = blocker;
   }

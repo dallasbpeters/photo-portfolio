@@ -25,14 +25,14 @@
       "entries": [
         {
           "title": "Create project",
-          "body": "To create a project, choose New Project on the dashboard. Under Project details, enter a Project name and a Description, and optionally a Sponsor. Under Study type, choose what the study was run on (Study substrate), the Study objective, and whether the study has multiple experimental arms. Then choose a manuscript type, check the summary, and choose Create project. You become the project's Owner. New Project is available only to organisation owners and administrators."
+          "body": "To create a project, choose New Project on the dashboard. Under Project details, enter a Project name and a Description, and optionally a Sponsor. Under Study type, choose what the study was run on (cells, animals or people), the Study objective, and whether the study has multiple experimental arms. Then choose a manuscript type, check the summary, and choose Create project. You become the project's Owner. New Project is available only to organisation owners and administrators."
         },
         {
-          "title": "Project spelling",
+          "title": "Choose the project's spelling",
           "body": "When you create a project, choose its Spelling: \"UK English (randomised, color)\" or \"US English (randomized, color)\". This is required. Pretext uses it for everything it writes in the project, and each new manuscript starts from it; a manuscript can choose its own spelling in Drafting Setup."
         },
         {
-          "title": "Manage team",
+          "title": "Add people to a project",
           "body": "To add people to a project, open the project's menu on the dashboard and choose Manage team. Under \"Add organisation user\", pick a member of your organisation, choose their Project role, and choose Add. New members are added as Viewer unless you choose otherwise. Use the role list beside each person to change their role, and Remove to take them off the project. People must already belong to your organisation to be added."
         },
         {
@@ -40,7 +40,7 @@
           "body": "To use approval review in a project with no Approver, open Manage team and turn on \"Owners participate in approval review\". Owners then approve submitted work. Any Owner can change this setting. Adding an Approver to the team turns approval review on whatever this setting says."
         },
         {
-          "title": "Edit, archive, or delete project",
+          "title": "Edit, archive or delete a project",
           "body": "From a project's menu on the dashboard, choose Edit project to change its details, study type, manuscript type, or Status, or Archive project to move it to the Archive section of the dashboard. Archiving happens at once, and the message that appears has an Undo button. To bring an archived project back later, choose Restore from its menu. Delete project appears only for archived projects, and asks you to confirm."
         }
       ]
@@ -50,7 +50,7 @@
       "entries": [
         {
           "title": "Study type",
-          "body": "Choose the Study substrate (what the study was run on) and Study objective that match your study as it was run. Pretext uses the study type when it drafts literature searches for your findings and when it sets up each new manuscript, so a wrong choice carries into both."
+          "body": "Choose what the study was run on and the Study objective that match your study as it was run. Pretext uses the study type when it drafts literature searches for your findings and when it sets up each new manuscript, so a wrong choice carries into both."
         },
         {
           "title": "When to add an Approver",
@@ -62,11 +62,11 @@
       "title": "Watch out",
       "entries": [
         {
-          "title": "Project spelling",
+          "title": "Spelling can't change later",
           "body": "A project's spelling can't be changed after the project is created. If a manuscript needs the other spelling, set it in that manuscript's Drafting Setup before any section is generated."
         },
         {
-          "title": "Edit, archive, or delete project",
+          "title": "Deleting an archived project",
           "body": "Deleting an archived project removes it from the dashboard for everyone on it. Choose Undo in the message that appears if you deleted the wrong one. Once that message closes, the deletion can't be undone."
         }
       ]
@@ -75,7 +75,7 @@
       "title": "Roles",
       "entries": [
         {
-          "title": "Manage team",
+          "title": "Who manages the team",
           "body": "Only a Project owner can manage the team, change the approval review setting, or edit, archive, or delete a project. If you need someone added or a role changed, ask an Owner of the project.",
           "roles": ["Editor", "Approver", "Viewer"]
         }

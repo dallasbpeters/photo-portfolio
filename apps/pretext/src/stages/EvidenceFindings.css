@@ -299,3 +299,9 @@
   justify-self: start;
   width: fit-content;
 }
+
+.evidence-list__empty {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}

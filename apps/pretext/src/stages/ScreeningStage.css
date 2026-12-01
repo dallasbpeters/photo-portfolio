@@ -237,3 +237,10 @@
     transition: none;
   }
 }
+
+.screening__steps {
+  display: grid;
+  gap: 0.25rem;
+  padding-inline-start: 1.25rem;
+  margin: 0;
+}
