@@ -373,6 +373,14 @@ export const reviewsApi = {
       "Could not send review"
     ),
 
+  /** Stops an agent capture: the agent and its browser are let go. */
+  stopCapture: async (session: string): Promise<void> => {
+    await fetch(
+      `${reviewsPath()}/explore?session=${encodeURIComponent(session)}`,
+      { headers: jsonHeaders(), method: "DELETE" }
+    ).catch(() => undefined);
+  },
+
   /** Trades the password for a pass, kept in this browser. */
   unlock: async (slug: string, password: string): Promise<void> => {
     const { pass } = await json<{ pass: string | null }>(

@@ -84,6 +84,7 @@ export function ReviewEditor({
     redoAudit,
     runAudit,
     runLoginAudit,
+    stopCapture,
   } = useReviewAudit({ latest, setDraft });
   const { replaceText, textKey } = useReviewReplace(latest, setDraft);
 
@@ -385,6 +386,7 @@ export function ReviewEditor({
               onAudit: () => void runAudit(),
               onLoginAudit: () => void runLoginAudit(),
               onRedo: hasAudit(draft.doc) ? () => void redoAudit() : undefined,
+              onStop: phase === "exploring" ? stopCapture : undefined,
               running: phase !== "idle",
             }}
             clientAccess={

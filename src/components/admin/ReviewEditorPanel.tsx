@@ -1,6 +1,6 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import SearchVisualIcon from "@hugeicons-pro/core-stroke-standard/SearchVisualIcon";
-import { KeyRound, RotateCcw, ScanSearch } from "lucide-react";
+import { KeyRound, RotateCcw, ScanSearch, Square } from "lucide-react";
 import type { ReactNode } from "react";
 import { useBrandKits } from "../../hooks/useBrandKits";
 import type { ReviewRecord } from "../../services/reviewService";
@@ -38,6 +38,8 @@ export function ReviewEditorPanel({
     onLoginAudit: () => void;
     /** Runs the audit again, replacing its last results; absent before one. */
     onRedo?: () => void;
+    /** Stops the agent's capture; present only while one is under way. */
+    onStop?: () => void;
     running: boolean;
   };
   clientAccess: ReactNode;
@@ -183,6 +185,12 @@ export function ReviewEditorPanel({
             <KeyRound size={14} />
             {audit.loginLabel}
           </Button>
+          {audit.onStop ? (
+            <Button onClick={audit.onStop} type="button" variant="ghost">
+              <Square size={14} />
+              Stop capture
+            </Button>
+          ) : null}
         </div>
       </PanelGroup>
 

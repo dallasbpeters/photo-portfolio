@@ -297,9 +297,13 @@ export const sessionOutcome = (
 ): SessionOutcome => {
   let phase = firstPhase;
   let result: unknown;
+  let shots = 0;
   for (const fact of facts) {
     const data = fact.data ?? {};
     if (fact.type === "call.requested") {
+      if (data.capability?.name === "capture_screen") {
+        shots += 1;
+      }
       phase = describeCall(data.capability?.name, data.input?.url) ?? phase;
     } else if (fact.type === "content.completed" && data.kind === "result") {
       result = data.value;
@@ -312,7 +316,14 @@ export const sessionOutcome = (
       return { facts, outcome: data.outcome, result, state: "settled" };
     }
   }
-  return { phase, state: "running" };
+  // A long exploration otherwise reads the same for minutes on end.
+  return {
+    phase:
+      shots > 0
+        ? `${phase} ${shots} screenshot${shots === 1 ? "" : "s"} so far`
+        : phase,
+    state: "running",
+  };
 };
 
 /** Why a settled session didn't complete, from its end record. */

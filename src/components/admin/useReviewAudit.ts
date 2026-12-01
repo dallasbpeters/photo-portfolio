@@ -2,6 +2,7 @@ import {
   type Dispatch,
   type RefObject,
   type SetStateAction,
+  useRef,
   useState,
 } from "react";
 import { useNavigate } from "react-router-dom";
@@ -127,6 +128,19 @@ export function useReviewAudit({
   // Bumped after an audit so the summary editor, which reads its value only
   // when it mounts, opens again on the merged text.
   const [auditKey, setAuditKey] = useState(0);
+  // The agent capture under way, so Stop can let it go.
+  const agentRun = useRef<{ session: string; stopped: boolean } | null>(null);
+
+  /** Stops the agent capture: it ends on the agent, and the wait ends here. */
+  const stopCapture = () => {
+    const { current } = agentRun;
+    if (!current) {
+      return;
+    }
+    current.stopped = true;
+    setAgentStatus("Stopping…");
+    void reviewsApi.stopCapture(current.session);
+  };
 
   const captureReferences = async (): Promise<ReviewScreen[] | null> => {
     const answer = await prompt({
@@ -223,6 +237,11 @@ export function useReviewAudit({
       url,
     });
     const startedAt = Date.now();
+    const run: { session: string; stopped: boolean } = {
+      session,
+      stopped: false,
+    };
+    agentRun.current = run;
     // One check at a time: each waits, asks, and either finishes or schedules
     // the next, so a slow answer never overlaps the one after it.
     const poll = async (): Promise<{
@@ -233,9 +252,15 @@ export function useReviewAudit({
         throw new Error("The capture took longer than 45 minutes.");
       }
       await wait(POLL_MS);
+      if (run.stopped) {
+        throw new Error("Capture stopped.");
+      }
       const status = await reviewsApi.captureStatus(session, slug);
       if (status.state === "running") {
-        setAgentStatus(status.phase);
+        const minutes = Math.floor((Date.now() - startedAt) / 60_000);
+        setAgentStatus(
+          minutes > 0 ? `${status.phase} · ${minutes} min` : status.phase
+        );
         return poll();
       }
       if (status.state === "failed") {
@@ -246,7 +271,11 @@ export function useReviewAudit({
       }
       return status;
     };
-    return poll();
+    try {
+      return await poll();
+    } finally {
+      agentRun.current = null;
+    }
   };
 
   /** Audits the screens; with `replace`, the last audit's work goes first. */
@@ -429,6 +458,7 @@ export function useReviewAudit({
     redoAudit,
     runAudit,
     runLoginAudit,
+    stopCapture,
   };
 }
 

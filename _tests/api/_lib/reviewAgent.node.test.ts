@@ -61,6 +61,21 @@ describe("captureState", () => {
     });
   });
 
+  it("counts the screenshots taken so far", () => {
+    const shot = line({
+      data: { capability: { name: "capture_screen" } },
+      type: "call.requested",
+    });
+    const explore = line({
+      data: { capability: { name: "browser__click" } },
+      type: "call.requested",
+    });
+    expect(captureState(parseFacts([shot, shot, explore].join("\n")))).toEqual({
+      phase: "Exploring the app… 2 screenshots so far",
+      state: "running",
+    });
+  });
+
   it("returns the structured result when the turn completes", () => {
     const screens = [
       {
