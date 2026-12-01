@@ -4,6 +4,7 @@ import Tick02Icon from "@hugeicons-pro/core-stroke-sharp/Tick02Icon";
 import { useState } from "react";
 import { Badge } from "../kit/Badge";
 import { Button } from "../kit/Button";
+import { ButtonGroup, ButtonGroupItem } from "../kit/ButtonGroup";
 import { Select } from "../kit/Select";
 import { Text } from "../kit/Text";
 import { useToast } from "../kit/Toast";
@@ -19,7 +20,10 @@ import "./SourceUpdatesPanel.css";
 
 export type RightTab = "sources" | "status";
 
-/** The right panel's two tabs: the status checklist, and Source updates. */
+/**
+ * The right panel's two views, Status and Source updates, as the kit's
+ * Button Group. Both are labeled; the pending count rides on Source updates.
+ */
 export function RightPanelTabs({
   onChange,
   state,
@@ -31,34 +35,32 @@ export function RightPanelTabs({
 }) {
   const open = sourceUpdates(state).filter((u) => u.status === "pending");
   return (
-    <div aria-label="Right panel" className="right-tabs" role="tablist">
-      <button
-        aria-label="Status"
-        aria-selected={tab === "status"}
-        className="right-tabs__tab right-tabs__tab--icon"
+    <ButtonGroup className="right-tabs" label="Right panel">
+      <ButtonGroupItem
+        aria-pressed={tab === "status"}
+        icon={<Glyph icon={CheckListIcon} />}
         onClick={() => onChange("status")}
-        role="tab"
-        title="Status"
-        type="button"
       >
-        <Glyph icon={CheckListIcon} />
-      </button>
-      <button
-        aria-selected={tab === "sources"}
-        className="right-tabs__tab"
+        Status
+      </ButtonGroupItem>
+      <ButtonGroupItem
+        aria-pressed={tab === "sources"}
+        icon={<Glyph icon={RefreshIcon} />}
         onClick={() => onChange("sources")}
-        role="tab"
-        type="button"
       >
-        <Glyph icon={RefreshIcon} />
         Source updates
         {open.length ? (
-          <span className="right-tabs__count" title={`${open.length} pending`}>
+          <Badge
+            className="right-tabs__count"
+            icon={null}
+            title={`${open.length} pending`}
+            variant="warning"
+          >
             {open.length}
-          </span>
+          </Badge>
         ) : null}
-      </button>
-    </div>
+      </ButtonGroupItem>
+    </ButtonGroup>
   );
 }
 
@@ -182,22 +184,25 @@ export function SourceUpdatesPanel({
   update: UpdateStudy;
 }) {
   const [filter, setFilter] = useState<Filter>("open");
-  const shown = sourceUpdates(state).filter((u) =>
-    SHOWN[filter].includes(u.status)
-  );
+  const all = sourceUpdates(state);
+  const shown = all.filter((u) => SHOWN[filter].includes(u.status));
   const sections = [...new Set(shown.map((u) => u.sectionTitle))];
   return (
     <div className="source-updates">
-      <Select
-        label="Show source updates"
-        onValueChange={(v) => setFilter(v as Filter)}
-        options={FILTERS}
-        value={filter}
-      />
+      {/* No filter over an empty list: it shows only once there is an
+          update to filter. */}
+      {all.length > 0 ? (
+        <Select
+          label="Show source updates"
+          onValueChange={(v) => setFilter(v as Filter)}
+          options={FILTERS}
+          value={filter}
+        />
+      ) : null}
       {shown.length === 0 ? (
         <p className="source-updates__empty">
           <Glyph icon={Tick02Icon} />
-          {EMPTY[filter]}
+          {all.length ? EMPTY[filter] : EMPTY.all}
         </p>
       ) : (
         sections.map((title) => (

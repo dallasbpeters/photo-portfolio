@@ -212,31 +212,50 @@ export const decideUpdate = (
   return { ...state, sourceDecisions: next };
 };
 
+const EARLIER = " (earlier wording)";
+
+/** A recorded source given an older wording, so it reads as changed since. */
+const reword = (
+  state: StudyState,
+  section: SectionId,
+  key: string
+): StudyState => {
+  const record = state.sectionSources?.[section];
+  if (!record?.[key]) {
+    return state;
+  }
+  return {
+    ...state,
+    sectionSources: {
+      ...state.sectionSources,
+      [section]: { ...record, [key]: `${record[key]}${EARLIER}` },
+    },
+  };
+};
+
 /**
- * A finished demo project starts with one finding reworded since its Results
- * and Discussion were written, so Source updates has something to show.
+ * The demo's sample source updates, once per project: a drafted project,
+ * new or saved before this existed, gets its first finding reworded since
+ * Results and Discussion were written, and its Interpretation since
+ * Discussion, so Source updates has something to show. Sections with no
+ * record take today's sources first. Runs once (sourceUpdatesSeeded).
  */
 export const seedSourceUpdates = (state: StudyState): StudyState => {
-  let next = manuscriptSections.reduce(
-    (s, m) => (s.sections[m.id]?.trim() ? withSourceRecord(s, m.id) : s),
+  const drafted = manuscriptSections.some((m) => state.sections[m.id]?.trim());
+  if (state.sourceUpdatesSeeded || !drafted) {
+    return state;
+  }
+  let next = unrecordedSections(state).reduce(
+    (s, id) => withSourceRecord(s, id),
     state
   );
-  const [first] = approvedFindings(next);
-  if (!first) {
-    return next;
+  const [first] = approvedFindings(next).filter(
+    (f) => !next.setup.excludedFindings.includes(f.id)
+  );
+  if (first) {
+    next = reword(next, "results", `finding:${first.id}`);
+    next = reword(next, "discussion", `finding:${first.id}`);
+    next = reword(next, "discussion", `interpretation:${first.id}`);
   }
-  const key = `finding:${first.id}`;
-  for (const id of ["results", "discussion"] as const) {
-    const record = next.sectionSources?.[id];
-    if (record?.[key]) {
-      next = {
-        ...next,
-        sectionSources: {
-          ...next.sectionSources,
-          [id]: { ...record, [key]: `${record[key]} (earlier wording)` },
-        },
-      };
-    }
-  }
-  return next;
+  return { ...next, sourceUpdatesSeeded: true };
 };
