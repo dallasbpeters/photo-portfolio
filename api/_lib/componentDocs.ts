@@ -4,6 +4,7 @@ import type { ConceptIconSvg } from "../../config/conceptIcon.js";
 import { docsSlugOf } from "../../config/docsSite.js";
 import type { KitMotion } from "../../config/kitMotion.js";
 import type { KitShadows } from "../../config/kitShadows.js";
+import { refreshPalettePaints } from "../../config/paletteBinding.js";
 import { ICON_COMPONENTS } from "../../src/cms/iconMap.js";
 import { loadKits } from "./brandKitStore.js";
 import type { getSql } from "./db.js";
@@ -61,9 +62,15 @@ export const componentDocs = async (
   const taken = new Set<string>();
   // A kit following another's components gets its own page, drawn in its
   // colors; a sub-brand merely inheriting its parent's doesn't.
+  // Each kit color in a style is saved as var(--kit-<id>, <hex then>): the
+  // hex is set to the palette's color now, so a palette change reaches every
+  // app reading this feed (the Pretext demo) and not only the editor.
   const ownOrLinked = (kit: (typeof kits)[number]) =>
     kit.doc.componentStyles.length > 0 || kit.doc.componentsFrom
-      ? kit.resolvedDoc.componentStyles
+      ? refreshPalettePaints(
+          kit.resolvedDoc.componentStyles,
+          kit.resolvedDoc.palette
+        )
       : [];
   return kits
     .filter((kit) => ownOrLinked(kit).length > 0)

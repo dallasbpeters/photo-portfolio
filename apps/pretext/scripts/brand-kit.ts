@@ -26,16 +26,15 @@ const zeroLength = /(?<![\w.-])0px\b/g;
 const paletteNames: Record<string, string> = {
   "1cvj5cy": "error",
   "1krkxs8": "warning",
-  "13autsx": "muted-ink",
-  "15n1ybb": "success",
   "17e2dceb-2877-475d-a85c-c2a066a2bded": "disabled-border",
-  "18u0jwu": "ink",
+  "18u0jwu": "muted-ink",
   "74mwyq": "info",
   "b71e03ee-dca0-448c-804e-7eb0e3e2a769": "neutral",
+  field: "field",
   hnp52d: "primary",
   hqrhrk: "surface",
   hz1nhj: "mint",
-  l6h2ze: "muted",
+  l6h2ze: "ink",
   uv4dhm: "green",
   xoaop8: "background",
   yr89bp: "border",
@@ -239,6 +238,12 @@ function mostUsedFace(rules: readonly string[]) {
   return [...faces].sort((a, b) => b[1] - a[1])[0]?.[0];
 }
 
+/** The app's body text reads --color-muted, the kit's Ink by an older name. */
+const mutedAlias = (palette: Map<string, string>) =>
+  !palette.has("--color-muted") && palette.has("--color-ink")
+    ? ["  --color-muted: var(--color-ink);"]
+    : [];
+
 export function brandStyles(
   sources: string[],
   fonts: string[],
@@ -327,6 +332,7 @@ export function brandStyles(
       )
   );
   colors.push(`  --color-primary-ring: ${ring};`);
+  colors.push(...mutedAlias(palette));
   // The face most of the kit's components use, for the app's own text; and
   // the one its badges and tags use, for status labels the app draws itself.
   const primary = mostUsedFace(rules);
