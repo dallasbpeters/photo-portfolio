@@ -6,6 +6,7 @@ import { Text } from "../kit/Text";
 import { AppIcon } from "./AppIcon";
 import { initialsOf, readProfilePicture } from "./profilePicture";
 import "./ProfilePictureField.css";
+import { Alert } from "../kit/Alert";
 
 /** Optional profile picture: a preview, Choose picture, and Remove. */
 export function ProfilePictureField({
@@ -47,11 +48,7 @@ export function ProfilePictureField({
             </Button>
           ) : null}
         </div>
-        {problem ? (
-          <Text role="alert" variant="small">
-            {problem}
-          </Text>
-        ) : null}
+        {problem ? <Alert variant="danger">{problem}</Alert> : null}
       </div>
       <input
         accept="image/png,image/jpeg,image/webp"

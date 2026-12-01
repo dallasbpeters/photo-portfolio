@@ -1,6 +1,7 @@
 import ArrowDown01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowDown01Icon";
 import NoteAddIcon from "@hugeicons-pro/core-stroke-sharp/NoteAddIcon";
 import { useState } from "react";
+import { Alert } from "../kit/Alert";
 import { Button } from "../kit/Button";
 import { Dialog } from "../kit/Dialog";
 import { Text } from "../kit/Text";
@@ -153,9 +154,7 @@ export function TopicNotes({
           ))}
           {searches.length || decisions.length ? null : (
             <li>
-              <Text className="notice" variant="small">
-                Nothing decided on this topic yet.
-              </Text>
+              <Alert variant="info">Nothing decided on this topic yet.</Alert>
             </li>
           )}
         </ol>

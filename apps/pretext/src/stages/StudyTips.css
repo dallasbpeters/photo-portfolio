@@ -116,22 +116,3 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-
-/* A tip in the page: the kit's card with a primary left border, holding one
-   line, an icon and a way to dismiss it. */
-.stage-tip__row {
-  display: flex;
-  gap: 0.625rem;
-  align-items: center;
-}
-.stage-tip__icon {
-  flex: none;
-  color: var(--color-muted-ink);
-}
-.stage-tip__text {
-  flex: 1 1 auto;
-  margin: 0;
-  font-size: 0.875rem;
-  line-height: 1.45;
-  color: var(--color-ink);
-}

@@ -7,6 +7,7 @@ import { Text } from "../kit/Text";
 import { KitSync } from "../kitSync/KitSync";
 import "../shell/KitPage.css";
 import { AccordionGallery } from "./AccordionGallery";
+import { AlertGallery } from "./AlertGallery";
 import { AvatarGallery } from "./AvatarGallery";
 import { BadgeGallery } from "./BadgeGallery";
 import { ButtonGallery } from "./ButtonGallery";
@@ -69,6 +70,7 @@ export const KIT_SECTIONS: KitSection[] = [
   { Gallery: LabelGallery, group: "Forms", name: "Label" },
   { Gallery: BadgeGallery, group: "Status", name: "Badge" },
   { Gallery: TagGallery, group: "Status", name: "Tag" },
+  { Gallery: AlertGallery, group: "Status", name: "Alert" },
   { Gallery: ProgressGallery, group: "Status", name: "Progress" },
   { Gallery: SkeletonGallery, group: "Status", name: "Skeleton" },
   { Gallery: TooltipGallery, group: "Status", name: "Tooltip" },

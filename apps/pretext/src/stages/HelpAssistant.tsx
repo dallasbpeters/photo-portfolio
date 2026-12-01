@@ -2,12 +2,12 @@ import BubbleChatQuestionIcon from "@hugeicons-pro/core-stroke-sharp/BubbleChatQ
 import Cancel01Icon from "@hugeicons-pro/core-stroke-sharp/Cancel01Icon";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "../kit/Button";
-import { Text } from "../kit/Text";
 import { projects, stages } from "../navigation";
 import { AppIcon } from "../shell/AppIcon";
 import { StageAsk } from "./StageAsk";
 import type { StudyState } from "./useStudy";
 import "./HelpAssistant.css";
+import { Alert } from "../kit/Alert";
 
 const NAME = "Ask Pretext Help";
 
@@ -177,10 +177,10 @@ export function HelpAssistant({
         >
           <HelpHead closeLabel="Close help" onClose={() => setOpen(false)} />
           <div className="help-assistant__log">
-            <Text className="notice" variant="small">
+            <Alert variant="info">
               Ask how to do anything on {stages[stage][0]}. Answers come from
               the user manual.
-            </Text>
+            </Alert>
             {chat}
           </div>
         </section>

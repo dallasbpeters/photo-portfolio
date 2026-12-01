@@ -15,6 +15,7 @@ import { useToast } from "../kit/Toast";
 import { go, projectPath } from "../navigation";
 import { Glyph } from "./Glyph";
 import "./ScreeningProgressPanel.css";
+import { Alert } from "../kit/Alert";
 import { TopicNotes } from "./TopicNotes";
 import {
   exportSearchLog,
@@ -231,10 +232,10 @@ export function ScreeningProgressPanel({
             {total === 1 ? "paper" : "papers"} shortlisted
           </Text>
           {total === 0 && (
-            <Text className="notice" variant="small">
+            <Alert variant="info">
               No papers are shortlisted. You can still add a paper directly in
               Full Text Review.
-            </Text>
+            </Alert>
           )}
         </section>
         <section>

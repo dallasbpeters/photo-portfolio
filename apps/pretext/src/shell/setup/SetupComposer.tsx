@@ -5,6 +5,7 @@ import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { AppIcon } from "../AppIcon";
 import { STEPS, type Step } from "./setupScript";
 import "./SetupComposer.css";
+import { Alert } from "../../kit/Alert";
 
 /**
  * The chat bar: one box at the foot of the conversation. What's typed
@@ -205,13 +206,13 @@ export function SetupComposer({
         </div>
       </form>
       {error ? (
-        <p
+        <Alert
           className="setup-composer__error"
           id="setup-composer-error"
-          role="alert"
+          variant="danger"
         >
           {error}
-        </p>
+        </Alert>
       ) : (
         <p className="setup-composer__note">
           A scripted demo: the assistant follows a set path. Check anything it

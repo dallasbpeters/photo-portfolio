@@ -1,0 +1,94 @@
+/* Alert, for the brand kit ("Alert · Info / Success / Warning / Danger").
+   Drawn from the palette until the kit defines it. */
+.alert {
+  --alert-accent: var(--color-info);
+  --alert-background: color-mix(
+    in oklch,
+    var(--alert-accent) 8%,
+    var(--color-background)
+  );
+  --alert-color: var(--color-ink);
+  --alert-border: 1px solid
+    color-mix(in oklch, var(--alert-accent) 35%, transparent);
+  --alert-radius: 0.5rem;
+  --alert-padding: 0.75rem 0.875rem;
+  --alert-font-family: var(--font-primary);
+  --alert-font-size: 0.875rem;
+  --alert-line-height: 1.45;
+  --alert-icon-color: var(--alert-accent);
+
+  box-sizing: border-box;
+  display: flex;
+  gap: 0.625rem;
+  align-items: flex-start;
+  min-width: 0;
+  padding: var(--alert-padding);
+  font-family: var(--alert-font-family);
+  font-size: var(--alert-font-size);
+  line-height: var(--alert-line-height);
+  color: var(--alert-color);
+  background: var(--alert-background);
+  border: var(--alert-border);
+  border-radius: var(--alert-radius);
+}
+
+.alert--success {
+  --alert-accent: var(--color-success);
+}
+
+.alert--warning {
+  --alert-accent: var(--color-warning);
+}
+
+.alert--danger {
+  --alert-accent: var(--color-error);
+}
+
+.alert__icon {
+  flex: none;
+  margin-block-start: 0.1em;
+  color: var(--alert-icon-color);
+}
+
+.alert__content {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 0.25rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.alert__title {
+  font-weight: 600;
+}
+
+.alert__body > p {
+  margin: 0;
+}
+
+.alert__action {
+  justify-self: start;
+  margin-block-start: 0.25rem;
+}
+
+.alert__dismiss {
+  display: inline-flex;
+  flex: none;
+  padding: 0.25rem;
+  margin: -0.25rem -0.25rem 0 0;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 0.25rem;
+  opacity: 0.7;
+}
+
+.alert__dismiss:hover {
+  opacity: 1;
+}
+
+.alert__dismiss:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

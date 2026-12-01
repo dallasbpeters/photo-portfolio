@@ -145,19 +145,11 @@
   margin-inline-start: auto;
 }
 
-.setup-composer__note,
-.setup-composer__error {
+.setup-composer__note {
   margin: 0;
   font-size: 0.8125rem;
-  text-align: center;
-}
-
-.setup-composer__note {
   color: var(--color-muted-ink);
-}
-
-.setup-composer__error {
-  color: var(--color-error);
+  text-align: center;
 }
 
 /* The box's border shows focus; the field inside draws none of its own. */

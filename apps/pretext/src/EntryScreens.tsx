@@ -15,6 +15,7 @@ import { AppIcon } from "./shell/AppIcon";
 import { Dashboard as ShellDashboard } from "./shell/Dashboard";
 import { ProfilePictureField } from "./shell/ProfilePictureField";
 import "./shell/EntryScreens.css";
+import { Alert } from "./kit/Alert";
 
 export function Dashboard() {
   return <ShellDashboard />;
@@ -257,9 +258,7 @@ function RequestAccess() {
           onChange={setImage}
         />
         {Boolean(requestError) && (
-          <Text role="alert" variant="body">
-            {requestError}
-          </Text>
+          <Alert variant="danger">{requestError}</Alert>
         )}
         <Button disabled={busy} type="submit">
           {busy ? "Submitting…" : "Request access"}

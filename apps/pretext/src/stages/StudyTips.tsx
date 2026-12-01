@@ -1,12 +1,11 @@
 import Alert02Icon from "@hugeicons-pro/core-stroke-sharp/Alert02Icon";
 import BulbIcon from "@hugeicons-pro/core-stroke-sharp/BulbIcon";
-import Cancel01Icon from "@hugeicons-pro/core-stroke-sharp/Cancel01Icon";
 import { type ReactNode, useState } from "react";
-import { Button } from "../kit/Button";
 import { Card } from "../kit/Card";
 import { chapters } from "../shell/manualChapters";
 import { Glyph } from "./Glyph";
 import "./StudyTips.css";
+import { Alert } from "../kit/Alert";
 
 export interface StudyTip {
   body: string;
@@ -164,27 +163,24 @@ export function StageTip({
     return null;
   }
   return (
-    <Card className="stage-tip" role="note" variant="border-left-primary">
-      <div className="stage-tip__row">
-        <Glyph className="stage-tip__icon" icon={BulbIcon} />
-        <p className="stage-tip__text">{children}</p>
-        <Button
-          aria-label="Dismiss tip"
-          leadingIcon={<Glyph icon={Cancel01Icon} />}
-          onClick={() => {
-            try {
-              localStorage.setItem(
-                DISMISSED_KEY,
-                JSON.stringify([...new Set([...dismissedTips(), id])])
-              );
-            } catch {
-              // Private mode: the tip is hidden for this visit only.
-            }
-            setHidden(true);
-          }}
-          variant="no-border-text"
-        />
-      </div>
-    </Card>
+    <Alert
+      className="stage-tip"
+      icon={BulbIcon}
+      onDismiss={() => {
+        try {
+          localStorage.setItem(
+            DISMISSED_KEY,
+            JSON.stringify([...new Set([...dismissedTips(), id])])
+          );
+        } catch {
+          // Private mode: the tip is hidden for this visit only.
+        }
+        setHidden(true);
+      }}
+      role="note"
+      variant="info"
+    >
+      {children}
+    </Alert>
   );
 }

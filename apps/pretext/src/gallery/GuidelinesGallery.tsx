@@ -5,6 +5,7 @@ import { Button } from "../kit/Button";
 import { Tag, type TagVariant } from "../kit/Tag";
 import { Text } from "../kit/Text";
 import "./GuidelinesGallery.css";
+import { Alert } from "../kit/Alert";
 
 /** Badges say what state a stage or item is in. One meaning each. */
 const BADGES: [BadgeVariant, ReactNode, string][] = [
@@ -177,11 +178,11 @@ export function GuidelinesGallery() {
       <Text as="h3" variant="section-heading">
         Notices
       </Text>
-      <Text className="notice" variant="small">
+      <Alert variant="info">
         One notice style for every empty state and guidance note: an info mark,
         caption text, left-aligned. A dismissible Start here line opens each
         stage until the person closes it.
-      </Text>
+      </Alert>
     </section>
   );
 }

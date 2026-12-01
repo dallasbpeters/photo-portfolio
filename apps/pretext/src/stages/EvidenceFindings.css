@@ -232,16 +232,6 @@
   padding: 0.25rem;
   margin-block: -0.25rem;
 }
-/* A note, read at the size of the cards around it, not a headline. */
-.topic-list .topic-list__notice {
-  --card-font-size: var(--font-medium);
-  --card-color: var(--color-muted-ink);
-
-  font-size: var(--font-medium);
-  font-weight: 500;
-  line-height: 1.4;
-  color: var(--color-muted-ink);
-}
 .topic-list .card {
   padding: 0.625rem;
   box-shadow: none;

@@ -3,6 +3,7 @@ import FileSearchIcon from "@hugeicons-pro/core-stroke-sharp/FileSearchIcon";
 import NoteEditIcon from "@hugeicons-pro/core-stroke-sharp/NoteEditIcon";
 import Upload01Icon from "@hugeicons-pro/core-stroke-sharp/Upload01Icon";
 import { useEffect, useRef, useState } from "react";
+import { Alert } from "../kit/Alert";
 import { Button } from "../kit/Button";
 import { Dialog } from "../kit/Dialog";
 import { Input } from "../kit/Input";
@@ -266,11 +267,7 @@ export function AddReviewPaper({
               )}
             </>
           )}
-          {Boolean(error) && (
-            <Text role="alert" variant="small">
-              {error}
-            </Text>
-          )}
+          {Boolean(error) && <Alert variant="danger">{error}</Alert>}
           <div className="add-review-paper__actions">
             <Button onClick={() => choose(null)} variant="ghost">
               Back

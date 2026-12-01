@@ -1,11 +1,10 @@
-import Alert01Icon from "@hugeicons-pro/core-stroke-sharp/Alert01Icon";
 import { useEffect, useRef, useState } from "react";
+import { Alert } from "../kit/Alert";
 import { Button } from "../kit/Button";
 import { Card } from "../kit/Card";
 import { Text } from "../kit/Text";
 import { Textarea } from "../kit/Textarea";
 import { Upload } from "../kit/Upload";
-import { Glyph } from "./Glyph";
 import type { PaperSource } from "./paperReview";
 import { retrieveArticle } from "./retrieveArticle";
 import type { Paper } from "./studyData";
@@ -62,15 +61,12 @@ export function ArticleIntake({
     }
   }
   return (
-    <Card
-      icon={<Glyph icon={Alert01Icon} />}
-      title="Add this paper's full text"
-    >
+    <Card title="Add this paper's full text">
       <div className="full-text__intake">
-        <Text variant="small">
+        <Alert variant="warning">
           Pretext couldn't find a free copy to read. The paper is probably
           behind a journal paywall, so add the text from your own copy.
-        </Text>
+        </Alert>
         <Upload
           accept=".pdf,application/pdf"
           disabled={Boolean(busy)}
@@ -116,11 +112,7 @@ export function ArticleIntake({
             {busy}
           </Text>
         )}
-        {Boolean(error) && (
-          <Text role="alert" variant="small">
-            {error}
-          </Text>
-        )}
+        {Boolean(error) && <Alert variant="danger">{error}</Alert>}
         <div className="full-text__actions">
           <Button
             disabled={Boolean(busy)}

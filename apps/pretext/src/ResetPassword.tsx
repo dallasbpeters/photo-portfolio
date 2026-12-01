@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from "react";
 import { authClient } from "./auth";
+import { Alert } from "./kit/Alert";
 import { Button } from "./kit/Button";
 import { Card } from "./kit/Card";
 import { Input } from "./kit/Input";
@@ -72,11 +73,7 @@ export function ResetPassword() {
               value={value}
               variant={token ? "password" : "email"}
             />
-            {Boolean(error) && (
-              <Text role="alert" variant="body">
-                {error}
-              </Text>
-            )}
+            {Boolean(error) && <Alert variant="danger">{error}</Alert>}
             <Button disabled={busy} type="submit">
               {token ? "Save new password" : "Send reset link"}
             </Button>

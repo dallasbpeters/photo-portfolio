@@ -4,6 +4,7 @@ import Delete02Icon from "@hugeicons-pro/core-stroke-sharp/Delete02Icon";
 import InformationCircleIcon from "@hugeicons-pro/core-stroke-sharp/InformationCircleIcon";
 import PencilIcon from "@hugeicons-pro/core-stroke-sharp/PencilIcon";
 import { type ReactNode, useState } from "react";
+import { Alert } from "../kit/Alert";
 import { Badge } from "../kit/Badge";
 import { Button } from "../kit/Button";
 import { Card } from "../kit/Card";
@@ -107,11 +108,11 @@ export function BackgroundTopicList({
       </Text>
       {legend}
       {proposed > 0 && (
-        <Card className="topic-list__notice">
+        <Alert className="topic-list__notice" variant="info">
           Pretext proposed {proposed} background{" "}
           {proposed === 1 ? "topic" : "topics"} from your study objectives that
           you may want to search and synthesise literature for.
-        </Card>
+        </Alert>
       )}
       {topics.map((topic) => (
         <Card
