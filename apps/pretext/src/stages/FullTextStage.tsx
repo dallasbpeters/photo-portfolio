@@ -1,6 +1,7 @@
 import ArrowLeft01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowLeft01Icon";
 import Unlink01Icon from "@hugeicons-pro/core-stroke-sharp/Unlink01Icon";
 import ViewIcon from "@hugeicons-pro/core-stroke-sharp/ViewIcon";
+import { useState } from "react";
 import { Accordion } from "../kit/Accordion";
 import { Badge } from "../kit/Badge";
 import { Button } from "../kit/Button";
@@ -49,6 +50,35 @@ const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
  * its interpretation. One group open at a time, all closed to begin with,
  * so the finding's shape shows before its detail.
  */
+/** A sentence end: a stop, a space, then a capital or an opening bracket. */
+const SENTENCE_BREAK = /(?<=[.!?])\s+(?=[A-Z(])/;
+
+/**
+ * The finding's first sentence as the heading, the rest behind "Show full
+ * finding" (Vin #172, as on Evidence Screening).
+ */
+function FindingLead({ id, text }: { id: string; text: string }) {
+  const [open, setOpen] = useState(false);
+  const [lead] = text.split(SENTENCE_BREAK);
+  const long = lead.length < text.length;
+  return (
+    <div className="full-text__finding-lead">
+      <Text as="h1" id={id} variant="h3">
+        {open || !long ? text : lead}
+      </Text>
+      {long ? (
+        <Button
+          aria-expanded={open}
+          onClick={() => setOpen((on) => !on)}
+          variant="no-border-text"
+        >
+          {open ? "Show less" : "Show full finding"}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
 function LinkedEvidence({
   finding,
   onOpenPaper,
@@ -119,9 +149,7 @@ function LinkedEvidence({
     <section aria-labelledby="linked-evidence" className="full-text__evidence">
       <header className="full-text__evidence-head">
         <Text variant="small">Key finding</Text>
-        <Text as="h1" id="linked-evidence" variant="h3">
-          {finding.label}
-        </Text>
+        <FindingLead id="linked-evidence" text={finding.label} />
         <Text variant="small">
           {plural(links.length, "linked passage")} from{" "}
           {plural(paperIds.length, "paper")}
