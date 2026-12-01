@@ -295,7 +295,7 @@ export function BrandGuidePage() {
         <ImageryHub doc={doc} />
         {doc.shaders.length > 0 ? (
           <section className="guide-sec" id="shaders">
-            <GuideSectionHead title="Shaders" />
+            <GuideSectionHead title="Effects" />
             <ShaderSection shaders={doc.shaders} />
           </section>
         ) : null}
