@@ -106,7 +106,7 @@ const guideParts = (
 ];
 
 export function BrandGuidePage() {
-  const { authed, error, kit, missing, mutate, slug } = useGuideKit();
+  const { authed, error, kit, missing, mutate, preview, slug } = useGuideKit();
 
   const doc = kit?.resolvedDoc;
   // Pages whose frames are still on their board (GuideGuidelines.tsx).
@@ -218,6 +218,7 @@ export function BrandGuidePage() {
               hasPosts={livePosts.length > 0}
               kit={kit}
               onSaved={mutate}
+              preview={preview}
               slug={slug}
             />
           }

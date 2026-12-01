@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import useSWR from "swr";
 import { kitSlugs } from "../../config/kitSlug";
 import { type BrandKit, brandKitsApi } from "../services/brandKitService";
@@ -13,13 +13,19 @@ import { useRouteKit } from "./useRouteKit";
  */
 export function useGuideKit(): {
   authed: boolean;
+  /** An admin looking at the client's view (?as=client). */
+  preview: boolean;
   error: unknown;
   kit: BrandKit | undefined;
   missing: boolean;
   mutate: () => Promise<unknown>;
   slug: string | undefined;
 } {
-  const [authed] = useState(() => Boolean(authStorage.getToken()));
+  const [signedIn] = useState(() => Boolean(authStorage.getToken()));
+  const { search } = useLocation();
+  const preview =
+    signedIn && new URLSearchParams(search).get("as") === "client";
+  const authed = signedIn && !preview;
   const { kitId: param = "" } = useParams<{ kitId: string }>();
   const { kitId, missing } = useRouteKit(authed, "guide");
   const adminKey = authed && kitId ? ["kit", kitId] : null;
@@ -36,5 +42,5 @@ export function useGuideKit(): {
     authed && data ? ["guide-slug", data.id] : null,
     async () => kitSlugs(await brandKitsApi.list()).get(data?.id ?? "")
   );
-  return { authed, error, kit: data, missing, mutate, slug };
+  return { authed, error, kit: data, missing, mutate, preview, slug };
 }
