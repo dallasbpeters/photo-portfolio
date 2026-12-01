@@ -2,7 +2,7 @@ import { escapeJsx, iconSvgJsx, type Markup } from "./componentSourceParts.js";
 import { conceptFontStack } from "./conceptFont.js";
 import { iconSizeOf } from "./conceptKinds.js";
 import { shadowCss, shadowOf } from "./conceptShadow.js";
-import type { ReviewConceptElement } from "./reviewConcept.js";
+import { type ReviewConceptElement, splitCardText } from "./reviewConcept.js";
 
 /**
  * The kinds componentSource draws as more than their own box, each as the
@@ -277,13 +277,20 @@ export const toastMarkup = (el: ReviewConceptElement): Markup => {
 export const alertMarkup = (el: ReviewConceptElement): Markup => {
   const toast = toastMarkup(el);
   const icon = iconSvgJsx(el.iconSvg, iconSizeOf(el));
+  // Its title on the first line of the text, its body below (as a card's).
+  const { body, title } = splitCardText(el.text);
   return {
     ...toast,
     body: [
       icon
         ? `<span className="@@__icon" aria-hidden="true">${icon}</span>`
         : "",
-      toast.body?.replace('aria-label="Close"', 'aria-label="Dismiss"') ?? "",
+      (toast.body ?? "")
+        .replace(
+          '<span className="@@__text">{children}</span>',
+          `<div className="@@__text">\n  <strong className="@@__title">${escapeJsx(title)}</strong>${body.trim() ? '\n  <p className="@@__body">{children}</p>' : ""}\n</div>`
+        )
+        .replace('aria-label="Close"', 'aria-label="Dismiss"'),
     ]
       .filter(Boolean)
       .join("\n"),
@@ -291,6 +298,9 @@ export const alertMarkup = (el: ReviewConceptElement): Markup => {
       // An alert sits in the page: no toast's floating shadow unless its own.
       el.shadow ? toast.css : toast.css?.replace(TOAST_SHADOW, "none"),
       "& { align-items: flex-start; width: 100%; }",
+      "&__text { display: grid; gap: 0.25em; }",
+      "&__title { font-weight: var(--&-title-weight, 600); }",
+      "&__body { margin: 0; white-space: pre-line; }",
       "&__icon { display: inline-flex; flex: none; color: var(--&-icon-color, currentColor); }",
     ].join("\n"),
   };

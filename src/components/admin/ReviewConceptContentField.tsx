@@ -71,14 +71,15 @@ export function ReviewConceptContentField({
     );
   }
 
-  if (element.kind === "card") {
+  if (element.kind === "card" || element.kind === "alert") {
     const { body, title } = splitCardText(element.text);
+    const noun = element.kind === "card" ? "Card" : "Alert";
     return (
       <>
         {showTitle ? (
-          <ConceptField label="Card title" wide>
+          <ConceptField label={`${noun} title`} wide>
             <Input
-              aria-label="Card title"
+              aria-label={`${noun} title`}
               onChange={(event) =>
                 onChange({ text: joinCardText(event.target.value, body) })
               }
@@ -89,7 +90,7 @@ export function ReviewConceptContentField({
         ) : null}
         {showBody ? (
           <label className="review-concepts__field review-concepts__field--full">
-            <span>Card body</span>
+            <span>{noun} body</span>
             <textarea
               onChange={(event) =>
                 onChange({ text: joinCardText(title, event.target.value) })

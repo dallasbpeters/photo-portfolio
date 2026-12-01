@@ -40,3 +40,12 @@
   width: 100%;
   box-shadow: none;
 }
+
+.concept-toast[data-kind="alert"] .concept-toast__text {
+  display: grid;
+  gap: 0.25em;
+}
+
+.concept-toast__body {
+  white-space: pre-line;
+}

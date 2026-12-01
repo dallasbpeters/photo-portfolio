@@ -91,6 +91,7 @@ export const cleanIcon = (
  */
 const BOX_KINDS = new Set<ReviewConceptElementKind>([
   "accordion",
+  "alert",
   "group",
   "tooltip",
   "badge",

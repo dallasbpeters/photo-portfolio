@@ -91,7 +91,8 @@ const ROUNDED_KINDS = new Set<ReviewConceptElementKind>([
 
 const elementText: Record<ReviewConceptElementKind, string> = {
   accordion: "Summary",
-  alert: "Check these results before you continue.",
+  alert:
+    "Check your results\nSome values are missing. Review them before you continue.",
   avatar: "",
   badge: "New",
   button: "Get started",

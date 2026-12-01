@@ -1,7 +1,10 @@
 import { X } from "lucide-react";
 import type { CSSProperties } from "react";
 import { iconSizeOf } from "../../../config/conceptKinds.js";
-import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
+import {
+  type ReviewConceptElement,
+  splitCardText,
+} from "../../../config/reviewConcept.js";
 import { ConceptIcon } from "./ConceptIcon";
 import "./ConceptToastPreview.css";
 
@@ -37,7 +40,11 @@ export function ConceptToastPreview({
           svg={element.iconSvg}
         />
       ) : null}
-      <span className="concept-toast__text">{text}</span>
+      {alert ? (
+        <AlertText text={text} />
+      ) : (
+        <span className="concept-toast__text">{text}</span>
+      )}
       {action ? (
         <button
           className="concept-toast__action"
@@ -57,5 +64,16 @@ export function ConceptToastPreview({
         </button>
       )}
     </div>
+  );
+}
+
+/** An alert's title on its first line, in bold, and its body below. */
+function AlertText({ text }: { text: string }) {
+  const { body, title } = splitCardText(text);
+  return (
+    <span className="concept-toast__text">
+      <strong className="concept-toast__title">{title}</strong>
+      {body ? <span className="concept-toast__body">{body}</span> : null}
+    </span>
   );
 }
