@@ -117,7 +117,7 @@ function FilledSlot({
             // both ways (the reel's large view).
             "--slot-ratio":
               ratio === "auto"
-                ? (item?.width ?? 4) / Math.max(1, item?.height ?? 3)
+                ? (item?.width ?? 6) / Math.max(1, item?.height ?? 3)
                 : undefined,
             aspectRatio:
               ratio === "auto"
