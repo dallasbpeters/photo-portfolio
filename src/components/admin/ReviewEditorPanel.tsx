@@ -178,7 +178,7 @@ export function ReviewEditorPanel({
           <Button
             disabled={audit.running}
             onClick={audit.onLoginAudit}
-            title="The audit agent signs in with the stored test account, captures the key pages, then runs the UX audit"
+            title="The audit agent signs in with the stored test account, captures the key pages and audits them. The result opens as a new review; this one is not changed"
             type="button"
             variant="outline"
           >

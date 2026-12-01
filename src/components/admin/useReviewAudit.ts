@@ -433,12 +433,16 @@ export function useReviewAudit({
         status: "draft",
         title: `${source.title} — app scan ${stamp.label}`.slice(0, 160),
       });
-      const open = `/admin/reviews/${encodeURIComponent(created.slug)}`;
+      // Opened straight away: a toast alone was easy to miss after a long
+      // wait, and the scan looked like it had produced nothing.
+      const back = `/admin/reviews/${encodeURIComponent(source.slug)}`;
+      navigate(`/admin/reviews/${encodeURIComponent(created.slug)}`);
       toast.success(
-        audited
-          ? `New review saved with ${captured.screens.length} screens.`
-          : `New review saved with ${captured.screens.length} screens; the audit failed, so run it there.`,
-        { action: { label: "Open", onClick: () => navigate(open) } }
+        `${audited ? "App scan done" : "App scan done, but the audit failed: run it here"}. This is a new review with ${captured.screens.length} screens; “${source.title}” is unchanged.`,
+        {
+          action: { label: "Back", onClick: () => navigate(back) },
+          duration: 20_000,
+        }
       );
     } catch (err) {
       toast.error(
