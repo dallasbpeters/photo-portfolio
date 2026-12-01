@@ -263,7 +263,7 @@ it("shows only the selected component or group outline and clears it on blank ca
   expect(outlines()).toHaveLength(1);
   expect(
     host.querySelector(".page-builder__resize")?.getAttribute("aria-label")
-  ).toBe("Resize group");
+  ).toBe("Resize group from the top left");
   const nestedLayer = [
     ...host.querySelectorAll<HTMLButtonElement>(".page-builder__layer"),
   ].find((layer) => layer.textContent?.includes("Nested copy"));
@@ -276,7 +276,7 @@ it("shows only the selected component or group outline and clears it on blank ca
   expect(outlines()).toHaveLength(1);
   expect(
     host.querySelector(".page-builder__resize")?.getAttribute("aria-label")
-  ).toBe("Resize Continue");
+  ).toBe("Resize Continue from the top left");
   const sheet = host.querySelector(".page-design__sheet");
   await act(() => {
     sheet?.dispatchEvent(

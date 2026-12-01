@@ -1,3 +1,4 @@
+import { cleanTriggers, type StateTrigger } from "./componentTriggers.js";
 import { type ConceptFlex, cleanFlex } from "./conceptFlex.js";
 import { PANEL_CHEVRON } from "./conceptIcon.js";
 import { bounded } from "./conceptValues.js";
@@ -94,6 +95,8 @@ export interface ConceptSlot {
   paddingX?: number;
   paddingY?: number;
   stateful?: boolean;
+  /** Stateful only: what moves the component between its variants. */
+  triggers?: StateTrigger[];
   wrap?: boolean;
 }
 
@@ -176,6 +179,11 @@ export const cleanSlot = (
   const align = oneOf(SLOT_ALIGNS, slot.align);
   const justify = oneOf(SLOT_JUSTIFIES, slot.justify);
   const layout = oneOf(SLOT_LAYOUTS, slot.layout);
+  const elements = (Array.isArray(slot.elements) ? slot.elements : [])
+    .slice(0, MAX_SLOT_ELEMENTS)
+    .map((element) => cleanElement(element, depth + 1));
+  const triggers =
+    slot.stateful === true ? cleanTriggers(slot.triggers, elements.length) : [];
   return {
     ...cleanFlex(slot.flex),
     ...(slot.stateful === true ? { stateful: true } : {}),
@@ -190,9 +198,8 @@ export const cleanSlot = (
     ...(typeof slot.wrap === "boolean" ? { wrap: slot.wrap } : {}),
     ...(align ? { align } : {}),
     ...number("columns", slot.columns),
-    elements: (Array.isArray(slot.elements) ? slot.elements : [])
-      .slice(0, MAX_SLOT_ELEMENTS)
-      .map((element) => cleanElement(element, depth + 1)),
+    elements,
+    ...(triggers.length ? { triggers } : {}),
     ...(slot.fill === true ? { fill: true } : {}),
     ...(slot.full === true ? { full: true } : {}),
     ...number("gap", slot.gap),

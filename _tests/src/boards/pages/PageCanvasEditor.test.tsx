@@ -32,12 +32,14 @@ vi.mock("../../../../src/boards/brand/ActiveBrand", async (importOriginal) => ({
   useActiveBrand: () => ({ kit, kits: [kit] }),
 }));
 
+const LAYERS_TAB = /Layers/;
+
 afterEach(cleanup);
 
 it("inserts a linked brand component and commits a drag only on release", async () => {
   await page.viewport(1440, 900);
   await mount();
-  const insert = host.querySelector<HTMLButtonElement>(".page-builder__insert");
+  const insert = host.querySelector<HTMLButtonElement>(".page-builder__tile");
   await act(() => insert?.click());
   expect(latest?.concept.elements[0]?.styleId).toBe("primary");
   const id = latest?.concept.elements[0]?.id ?? "";
@@ -100,7 +102,7 @@ it("inserts a linked brand component and commits a drag only on release", async 
 it("attaches an interactive tooltip to a page component", async () => {
   await mount();
   await act(() =>
-    host.querySelector<HTMLButtonElement>(".page-builder__insert")?.click()
+    host.querySelector<HTMLButtonElement>(".page-builder__tile")?.click()
   );
   const add = [...host.querySelectorAll("label")].find((label) =>
     label.textContent?.includes("Add tooltip")
@@ -204,8 +206,7 @@ it("inserts a canvas component beside the page's other elements", async () => {
   );
   await act(() =>
     page
-      .getByRole("complementary")
-      .filter({ has: page.getByRole("heading", { name: "Layers" }) })
+      .getByRole("tabpanel", { name: LAYERS_TAB })
       .getByRole("button", { exact: true, name: "canvas Canvas header" })
       .click()
   );
@@ -249,13 +250,13 @@ it("keeps keyboard focus in the editor and lets an added state be removed", asyn
   );
   expect(dialog?.hasAttribute("data-frame-editor")).toBe(true);
   expect(document.activeElement).toBe(done);
-  const add = [...host.querySelectorAll("button")].find((button) =>
-    button.textContent?.includes("Add state")
+  const add = host.querySelector<HTMLButtonElement>(
+    'button[aria-label="Add state"]'
   );
   await act(() => add?.click());
   expect(latest?.concept.steps).toHaveLength(1);
-  const remove = [...host.querySelectorAll("button")].find((button) =>
-    button.textContent?.includes("Remove state")
+  const remove = host.querySelector<HTMLButtonElement>(
+    'button[aria-label="Remove state"]'
   );
   await act(() => remove?.click());
   expect(latest?.concept.steps ?? []).toHaveLength(0);
@@ -427,7 +428,7 @@ it("removes a selected header item and keeps its panel and other slots", async (
     ...host.querySelectorAll<HTMLButtonElement>(
       ".page-builder__inspector button"
     ),
-  ].find((item) => item.textContent?.trim() === "Remove item");
+  ].find((item) => item.getAttribute("aria-label") === "Remove item");
   if (!remove) {
     throw new Error("Missing slot item removal");
   }
@@ -533,7 +534,7 @@ it("keeps the screen centered when either sidebar changes width", async () => {
     await resize("component library", ".page-builder__library", "ArrowRight");
     await resize("inspector", ".page-builder__inspector", "ArrowLeft");
     await act(() =>
-      page.getByRole("button", { exact: true, name: "Play" }).click()
+      page.getByRole("button", { exact: true, name: "Preview" }).click()
     );
     checkCenter();
   } finally {
@@ -635,11 +636,14 @@ it("reorders page layers, group children and slot items while preserving positio
 
 it("inserts a live shader and keeps its stack when the page reopens", async () => {
   await mount();
-  await act(() =>
-    page.getByRole("combobox", { name: "Insert shader" }).click()
+  await userEvent.fill(
+    page.getByRole("searchbox", { name: "Search components" }),
+    "Plasma"
   );
   await act(() =>
-    page.getByRole("option", { exact: true, name: "Plasma" }).click()
+    page
+      .getByRole("button", { exact: true, name: "Insert Plasma (Shader)" })
+      .click()
   );
   const saved = cleanPageDesign(latest);
   expect(saved?.concept.elements[0]).toMatchObject({

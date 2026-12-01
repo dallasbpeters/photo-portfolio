@@ -1,15 +1,11 @@
-import { isKitModel } from "../../../config/kitShaders.js";
 import { paletteProperties } from "../../../config/paletteBinding.js";
 import "@fontsource-variable/public-sans/wght.css";
 import "@fontsource/archivo/latin-600.css";
-import { ArrowLeft, Copy, Play, Plus, Trash2 } from "lucide-react";
-import type { CSSProperties } from "react";
+import { ArrowLeft, Play, Plus, Trash2 } from "lucide-react";
+import { type CSSProperties, type KeyboardEvent, useState } from "react";
 import { MAX_CONCEPT_STEPS } from "../../../config/conceptSteps.js";
 import type { PageDesign } from "../../../config/pageDesign.js";
-import {
-  ELEMENT_KINDS,
-  MAX_CONCEPT_ELEMENTS,
-} from "../../../config/reviewConcept.js";
+import { MAX_CONCEPT_ELEMENTS } from "../../../config/reviewConcept.js";
 import { KitStyleSyncProvider } from "../../components/admin/kitStyleSync";
 import { CanvasComponentKit } from "../../components/admin/ReviewCanvasComponents";
 import type { BoardItem } from "../../types";
@@ -20,19 +16,50 @@ import {
   newLayerId,
   newShaderConfig,
 } from "../shaders/shaderConfig";
+import { PageBreakpointBar } from "./PageBreakpointBar";
 import { PageCanvasInspector } from "./PageCanvasInspector";
 import { PageCanvasStage } from "./PageCanvasStage";
+import { PageComponentEditor } from "./PageComponentEditor";
 import { PageDesignView } from "./PageDesignView";
-import { PageSelect } from "./PageFields";
-import { PageKitVariants } from "./PageKitVariants";
+import { KIT_SHADER, PageInsertPanel, STOCK_SHADER } from "./PageInsertPanel";
 import { LayerDragProvider } from "./PageLayerDrag";
 import { PageLayerList } from "./PageLayerList";
-import { libraryDrag, libraryDrop } from "./pageLibraryDrag";
+import { type LibraryPlacement, libraryDrop } from "./pageLibraryDrag";
 import { usePageCanvas } from "./usePageCanvas";
 import { usePageEditorDialog } from "./usePageEditorDialog";
 import "./PageCanvasEditor.css";
 
-const NONE = "none";
+/** ⌘A selects every layer, Delete removes the selection and ⌘D copies
+ * it, unless a field has the keys. */
+const canvasShortcut = (
+  event: KeyboardEvent<HTMLDivElement>,
+  editor: ReturnType<typeof usePageCanvas>
+) => {
+  if (
+    event.target instanceof HTMLElement &&
+    event.target.closest("input, textarea, select, [contenteditable=true]")
+  ) {
+    return;
+  }
+  const command = event.metaKey || event.ctrlKey;
+  const key = event.key.toLowerCase();
+  if (command && key === "a") {
+    event.preventDefault();
+    editor.selectMany(editor.elements.map((el) => el.id));
+    return;
+  }
+  if (!editor.selected) {
+    return;
+  }
+  if (!command && (key === "delete" || key === "backspace")) {
+    event.preventDefault();
+    editor.removeSelected();
+  } else if (command && key === "d") {
+    event.preventDefault();
+    editor.duplicateSelected();
+  }
+};
+
 export function PageCanvasEditor({
   frame,
   onChange,
@@ -46,7 +73,6 @@ export function PageCanvasEditor({
   const widths = usePanelWidths("page-builder:panels", 0.32);
   const dialog = usePageEditorDialog(onClose);
   const {
-    brand,
     canvasComponents,
     canvasError,
     page,
@@ -60,13 +86,63 @@ export function PageCanvasEditor({
     at,
     setIndex,
     reorderLayers,
-    write,
-    resolved,
     add,
     addStep,
     removeState,
-    setBox,
   } = editor;
+  // A page with something on it opens on its layers; an empty one on what
+  // can go on it. A click on a tile shows the layer it made, as Framer's
+  // insert menu closes; a drag leaves Insert open for the next one.
+  const [tab, setTab] = useState<"insert" | "layers">(
+    editor.elements.length ? "layers" : "insert"
+  );
+  const full = elements.length >= MAX_CONCEPT_ELEMENTS;
+  // The component whose variants fill the canvas, Framer's component view.
+  const [componentId, setComponentId] = useState<string | null>(null);
+  const component = editor.all.find(
+    (el) => el.id === componentId && el.group?.stateful
+  );
+  const openComponent = (id: string) => {
+    if (editor.all.some((el) => el.id === id && el.group?.stateful)) {
+      setComponentId(id);
+      setPlaying(false);
+    }
+  };
+  /** One way in for a click on a tile and a drop on the page. */
+  const insert = (value: string, placement?: LibraryPlacement) => {
+    if (value.startsWith(KIT_SHADER)) {
+      const saved = doc?.shaders.find(
+        (shader) => shader.id === value.slice(KIT_SHADER.length)
+      );
+      if (saved) {
+        add("shader", saved, placement);
+      }
+      return;
+    }
+    if (value.startsWith(STOCK_SHADER)) {
+      const name = value.slice(STOCK_SHADER.length);
+      if (ALL_SHADERS.some((shader) => shader.name === name)) {
+        add(
+          "shader",
+          { id: newLayerId(), name, ...newShaderConfig(name) },
+          placement
+        );
+      }
+      return;
+    }
+    add(value, undefined, placement);
+  };
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (component && event.key === "Escape") {
+      event.preventDefault();
+      setComponentId(null);
+      return;
+    }
+    if (!(playing || component)) {
+      canvasShortcut(event, editor);
+    }
+    dialog.onKeyDown(event);
+  };
   const builder = (
     // biome-ignore lint/a11y/noNoninteractiveElementInteractions: the dialog scopes editor shortcuts away from the board
     <div
@@ -75,7 +151,7 @@ export function PageCanvasEditor({
       className="page-builder"
       data-frame-editor=""
       data-surface="board"
-      onKeyDown={dialog.onKeyDown}
+      onKeyDown={onKeyDown}
       ref={dialog.ref}
       role="dialog"
       style={
@@ -95,134 +171,7 @@ export function PageCanvasEditor({
           <ArrowLeft size={15} /> Done
         </button>
         <strong>{frame.body || "Page"}</strong>
-        <span className="page-builder__readout">
-          {page.width} × {page.height}
-        </span>
-        <button
-          aria-pressed={playing}
-          className="page-builder__button"
-          onClick={() => setPlaying(!playing)}
-          type="button"
-        >
-          <Play size={15} />
-          {playing ? "Edit page" : "Play"}
-        </button>
-      </header>
-      <aside className="page-builder__library" data-sortable-scroll="">
-        <PageSelect
-          label="Brand kit"
-          onChange={(id) =>
-            write({ ...resolved, kitId: id === NONE ? null : id })
-          }
-          options={[
-            { label: "No brand kit", value: NONE },
-            ...(brand?.kits ?? []).map((k) => ({
-              label: k.name,
-              value: k.id,
-            })),
-          ]}
-          value={page.kitId ?? NONE}
-        />
-        <h2>Components</h2>
-        <PageKitVariants
-          disabled={elements.length >= MAX_CONCEPT_ELEMENTS || playing}
-          key={page.kitId}
-          onInsert={add}
-          styles={doc?.componentStyles ?? []}
-        />
-        {canvasComponents.map((component) => (
-          <button
-            className="page-builder__insert"
-            disabled={elements.length >= MAX_CONCEPT_ELEMENTS || playing}
-            {...libraryDrag(`canvas:${component.id}`)}
-            key={component.id}
-            onClick={() => add(`canvas:${component.id}`)}
-            type="button"
-          >
-            <Plus size={14} />
-            {component.name}
-            <span>canvas</span>
-          </button>
-        ))}
-        {canvasError ? (
-          <p className="page-builder__hint" role="status">
-            Couldn't load canvas components.
-          </p>
-        ) : null}
-        {doc?.componentStyles.length || canvasComponents.length ? null : (
-          <p className="page-builder__hint">
-            Choose a brand kit to insert its components. Basic elements are
-            available below.
-          </p>
-        )}
-        <PageSelect
-          label="Basic element"
-          onChange={(kind) => {
-            if (kind !== NONE) {
-              add(kind);
-            }
-          }}
-          options={[
-            { label: "Add an element…", value: NONE },
-            { label: "Stateful component", value: "stateful-component" },
-            ...ELEMENT_KINDS.filter(
-              (kind) => kind !== "canvas" && kind !== "shader"
-            ).map((kind) => ({
-              label: kind === "group" ? "Layout group" : kind,
-              value: kind,
-            })),
-          ]}
-          value={NONE}
-        />
-        {!playing && elements.length < MAX_CONCEPT_ELEMENTS && (
-          <PageSelect
-            label="Insert shader"
-            onChange={(value) => {
-              const saved = doc?.shaders.find((s) => `kit:${s.id}` === value);
-              if (saved) {
-                add("shader", saved);
-              } else if (ALL_SHADERS.some((s) => s.name === value)) {
-                add("shader", {
-                  id: newLayerId(),
-                  name: value,
-                  ...newShaderConfig(value),
-                });
-              }
-            }}
-            options={[
-              { label: "Choose a shader…", value: NONE },
-              ...(doc?.shaders ?? [])
-                .filter((s) => !isKitModel(s))
-                .map((s) => ({
-                  label: `${s.name} · Kit`,
-                  value: `kit:${s.id}`,
-                })),
-              ...ALL_SHADERS.map((s) => ({ label: s.name, value: s.name })),
-            ]}
-            value={NONE}
-          />
-        )}
-        <h2>Layers</h2>
-        {elements.length > 1 && (
-          <p className="page-builder__hint">
-            Page layers stack from back to front.
-          </p>
-        )}
-        <div className="page-builder__layers">
-          <PageLayerList
-            elements={elements}
-            onChange={reorderLayers}
-            onSelect={(id) => {
-              setSelected(id);
-              setPlaying(false);
-            }}
-            onUngroup={editor.ungroupLayer}
-            selected={selected}
-          />
-        </div>
-      </aside>
-      <PanelEdge label="component library" panels={widths} side="left" />
-      <main className="page-builder__main">
+        <PageBreakpointBar editor={editor} />
         <nav aria-label="Page states" className="page-builder__steps">
           {steps.map((s, i) => (
             <button
@@ -240,74 +189,158 @@ export function PageCanvasEditor({
             </button>
           ))}
           <button
+            aria-label="Add state"
             className="page-builder__button"
             disabled={steps.length >= MAX_CONCEPT_STEPS}
             onClick={addStep}
+            title="Add state"
             type="button"
           >
-            <Copy size={14} /> Add state
+            <Plus size={14} />
           </button>
-          <button
-            className="page-builder__button"
-            disabled={at === 0}
-            onClick={removeState}
-            type="button"
-          >
-            <Trash2 size={14} /> Remove state
-          </button>
+          {at > 0 ? (
+            <button
+              aria-label="Remove state"
+              className="page-builder__button"
+              onClick={removeState}
+              title="Remove state"
+              type="button"
+            >
+              <Trash2 size={14} />
+            </button>
+          ) : null}
         </nav>
-        <p className="page-builder__hint">
-          {playing
-            ? "Try the controls in the page. Back and Next move between states."
-            : "Drag to move. Drag the corner to resize. Arrow keys nudge; Shift moves 10 px."}
-        </p>
-        <div
-          className="page-builder__workspace"
-          onPointerDown={(event) => {
-            if (
-              !playing &&
-              event.button === 0 &&
-              event.target instanceof Element &&
-              !event.target.closest(".page-design__component, button")
-            ) {
-              setSelected(null);
-            }
-          }}
+        <button
+          aria-pressed={playing}
+          className="page-builder__button"
+          onClick={() => setPlaying(!playing)}
+          type="button"
         >
-          <div
-            {...(playing
-              ? {}
-              : libraryDrop(Boolean(page.grid?.enabled), (value, placement) => {
-                  if (
-                    doc?.componentStyles.some((style) => style.id === value) ||
-                    canvasComponents.some(
-                      (component) => `canvas:${component.id}` === value
-                    )
-                  ) {
-                    add(value, undefined, placement);
-                  }
-                }))}
-            className="page-builder__screen"
-            style={{ maxWidth: page.width }}
-          >
-            {playing ? (
-              <PageDesignView page={resolved} />
-            ) : (
-              <PageCanvasStage
-                onBox={setBox}
-                onSelect={setSelected}
-                page={resolved}
-                selected={selected}
-                stepIndex={at}
-              />
-            )}
-          </div>
+          <Play size={15} />
+          {playing ? "Edit page" : "Preview"}
+        </button>
+      </header>
+      <aside className="page-builder__library">
+        <div
+          aria-label="Left panel"
+          className="page-builder__tabs"
+          role="tablist"
+        >
+          {(["insert", "layers"] as const).map((name) => (
+            <button
+              aria-controls={`page-builder-${name}`}
+              aria-selected={tab === name}
+              className="page-builder__tab"
+              id={`page-builder-tab-${name}`}
+              key={name}
+              onClick={() => setTab(name)}
+              role="tab"
+              type="button"
+            >
+              {name === "insert" ? "Insert" : `Layers (${elements.length})`}
+            </button>
+          ))}
         </div>
+        <div
+          aria-labelledby={`page-builder-tab-${tab}`}
+          className="page-builder__tab-panel"
+          data-sortable-scroll=""
+          id={`page-builder-${tab}`}
+          role="tabpanel"
+        >
+          {tab === "insert" ? (
+            <PageInsertPanel
+              canvasComponents={canvasComponents}
+              canvasError={Boolean(canvasError)}
+              disabled={full || playing}
+              key={page.kitId}
+              kitShaders={doc?.shaders ?? []}
+              onInsert={(value) => {
+                insert(value);
+                setTab("layers");
+              }}
+              styles={doc?.componentStyles ?? []}
+            />
+          ) : (
+            <div className="page-builder__layers">
+              {elements.length ? (
+                <PageLayerList
+                  elements={elements}
+                  onChange={reorderLayers}
+                  onSelect={(id) => {
+                    setSelected(id);
+                    setPlaying(false);
+                  }}
+                  onUngroup={editor.ungroupLayer}
+                  selected={selected}
+                />
+              ) : (
+                <p className="page-builder__hint">
+                  Nothing on this page yet. Add something from Insert.
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      </aside>
+      <PanelEdge label="component library" panels={widths} side="left" />
+      <main className="page-builder__main">
+        {component && !playing ? (
+          <PageComponentEditor
+            component={component}
+            editor={editor}
+            onClose={() => {
+              setComponentId(null);
+              setSelected(component.id);
+            }}
+          />
+        ) : (
+          <div
+            className="page-builder__workspace"
+            onPointerDown={(event) => {
+              if (
+                !playing &&
+                event.button === 0 &&
+                event.target instanceof Element &&
+                !event.target.closest(".page-design__component, button")
+              ) {
+                setSelected(null);
+              }
+            }}
+          >
+            <div
+              {...(playing
+                ? {}
+                : libraryDrop(Boolean(editor.layout.grid?.enabled), insert))}
+              className="page-builder__screen"
+              style={{ maxWidth: editor.layout.width }}
+            >
+              {playing ? (
+                <PageDesignView page={editor.layout} />
+              ) : (
+                <PageCanvasStage
+                  onBoxes={editor.setBoxes}
+                  onOpen={openComponent}
+                  onSelect={setSelected}
+                  onSelectMany={editor.selectMany}
+                  onToggle={editor.toggleSelected}
+                  page={editor.layout}
+                  selected={selected}
+                  selection={editor.selection}
+                  stepIndex={at}
+                />
+              )}
+            </div>
+          </div>
+        )}
       </main>
       <PanelEdge label="inspector" panels={widths} side="right" />
       <CanvasComponentKit.Provider value={page.kitId}>
         <KitStyleSyncProvider kitId={page.kitId}>
-          <PageCanvasInspector editor={editor} />
+          <PageCanvasInspector
+            editor={editor}
+            onEditComponent={component ? undefined : openComponent}
+          />
         </KitStyleSyncProvider>
       </CanvasComponentKit.Provider>
     </div>

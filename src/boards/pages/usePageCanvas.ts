@@ -17,6 +17,7 @@ import {
 } from "../../../config/conceptSlots.js";
 import {
   addStepAfter,
+  freshIds,
   removeStep,
   stepsOf,
   withStep,
@@ -28,10 +29,17 @@ import {
 } from "../../../config/conceptStyle.js";
 import type { KitShader } from "../../../config/kitShaders.js";
 import {
+  resetBoxAt,
+  withBoxesAt,
+  withHeightAt,
+  withHiddenAt,
+} from "../../../config/pageBreakpointEdit.js";
+import {
   boxOf,
   cleanPageDesign,
   type PageBox,
   type PageDesign,
+  pageAt,
   pageDesignOf,
 } from "../../../config/pageDesign.js";
 import {
@@ -39,6 +47,7 @@ import {
   movePageLayer,
   ungroupPageLayer,
 } from "../../../config/pageLayerMove.js";
+import type { Breakpoint } from "../../../config/pageRoute.js";
 import {
   MAX_CONCEPT_ELEMENTS,
   type ReviewConceptElement,
@@ -132,14 +141,43 @@ export const usePageCanvas = (
   );
   const resolved = { ...page, concept };
   const [index, setIndex] = useState(0);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setPrimary] = useState<string | null>(null);
+  // Further root layers selected with shift or a marquee, beside `selected`.
+  const [others, setOthers] = useState<string[]>([]);
   const [playing, setPlaying] = useState(false);
+  const [breakpoint, setBreakpoint] = useState<Breakpoint>("desktop");
+  const narrow = breakpoint === "desktop" ? null : breakpoint;
+  /** The page as it is laid out at the breakpoint being edited. */
+  const layout = narrow ? pageAt(resolved, narrow) : resolved;
   const steps = stepsOf(concept);
   const at = Math.min(index, steps.length - 1);
   const step = steps[at];
   const elements = step?.elements ?? [];
   const all = everyElement(elements);
   const element = all.find((e) => e.id === selected);
+  const isRoot = (id: string) => elements.some((el) => el.id === id);
+  const selection = selected
+    ? [selected, ...others.filter((id) => id !== selected && isRoot(id))]
+    : [];
+  const setSelected = (id: string | null) => {
+    setPrimary(id);
+    setOthers([]);
+  };
+  /** Root layers only; new copies may not be in `elements` yet. */
+  const selectMany = (ids: string[]) => {
+    setPrimary(ids[0] ?? null);
+    setOthers(ids.slice(1));
+  };
+  /** Shift-click: add a root layer to the selection, or take it out. */
+  const toggleSelected = (id: string) => {
+    if (!isRoot(id)) {
+      return;
+    }
+    const roots = selection.filter(isRoot);
+    selectMany(
+      roots.includes(id) ? roots.filter((item) => item !== id) : [...roots, id]
+    );
+  };
   const rootIndex = elements.findIndex((e) => e.id === selected);
   const box =
     element && rootIndex >= 0 ? boxOf(page, element.id, rootIndex) : null;
@@ -173,6 +211,11 @@ export const usePageCanvas = (
   };
   const removeSelected = () => {
     if (!selected) {
+      return;
+    }
+    if (selection.length > 1) {
+      setElements(elements.filter((item) => !selection.includes(item.id)));
+      setSelected(null);
       return;
     }
     const keep = (item: ReviewConceptElement) => item.id !== selected;
@@ -251,8 +294,26 @@ export const usePageCanvas = (
     });
     setSelected(group.id);
   };
-  const setBox = (id: string, next: PageBox) =>
-    write({ ...resolved, boxes: { ...page.boxes, [id]: next } });
+  /** Places boxes at the breakpoint being edited. */
+  const setBoxes = (next: Record<string, PageBox>) =>
+    write(
+      narrow
+        ? withBoxesAt(resolved, narrow, next)
+        : { ...resolved, boxes: { ...page.boxes, ...next } }
+    );
+  const setBox = (id: string, next: PageBox) => setBoxes({ [id]: next });
+  const layoutBox =
+    narrow && element && rootIndex >= 0
+      ? (layout.boxes[element.id] ?? null)
+      : box;
+  const atBreakpoint = narrow && {
+    at: narrow,
+    hide: (id: string, hidden: boolean) =>
+      write(withHiddenAt(resolved, narrow, id, hidden)),
+    reset: (id: string) => write(resetBoxAt(resolved, narrow, id)),
+    setHeight: (height: number | null) =>
+      write(withHeightAt(resolved, narrow, height)),
+  };
   const add = (
     value: string,
     shader?: KitShader,
@@ -296,6 +357,47 @@ export const usePageCanvas = (
       });
     }
     setSelected(next.id);
+  };
+  /** ⌘D: a copy of each selected layer just below and right of it. */
+  const duplicateSelected = () => {
+    const sources = elements.filter((el) => selection.includes(el.id));
+    if (
+      !(step && sources.length) ||
+      elements.length + sources.length > MAX_CONCEPT_ELEMENTS
+    ) {
+      return;
+    }
+    const offset = 16;
+    const next: ReviewConceptElement[] = [];
+    const boxes = { ...page.boxes };
+    const cells = { ...page.grid?.cells };
+    const copies: string[] = [];
+    for (const [i, source] of elements.entries()) {
+      next.push(source);
+      if (!selection.includes(source.id)) {
+        continue;
+      }
+      const copy = freshIds(source);
+      const from = boxOf(page, source.id, i);
+      const cell = page.grid?.cells[source.id];
+      if (cell) {
+        cells[copy.id] = cell;
+      }
+      boxes[copy.id] = {
+        ...from,
+        x: Math.min(page.width - from.width, from.x + offset),
+        y: Math.min(page.height - from.height, from.y + offset),
+      };
+      next.push(copy);
+      copies.push(copy.id);
+    }
+    write({
+      ...resolved,
+      boxes,
+      concept: withStep(concept, at, { ...step, elements: next }),
+      grid: page.grid && { ...page.grid, cells },
+    });
+    selectMany(copies);
   };
   const addStep = () => {
     const next = addStepAfter(concept, at);
@@ -369,17 +471,23 @@ export const usePageCanvas = (
     addStep,
     all,
     at,
+    atBreakpoint,
     box,
     brand,
+    breakpoint,
     canGroup,
     canvasComponents,
     canvasError,
     concept,
     doc,
+    duplicateSelected,
     element,
     elements,
     groupSelected,
     index,
+    layout,
+    /** The selected layer's box at the breakpoint being edited. */
+    layoutBox,
     moveIntoGroup:
       canGroup &&
       above &&
@@ -411,12 +519,17 @@ export const usePageCanvas = (
     reorderLayers,
     resolved,
     selected,
+    selection,
+    selectMany,
     setBox,
+    setBoxes,
+    setBreakpoint,
     setIndex,
     setPlaying,
     setSelected,
     step,
     steps,
+    toggleSelected,
     ungroupLayer,
     ungroupSelected: () => {
       if (element?.kind === "group") {

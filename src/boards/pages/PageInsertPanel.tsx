@@ -1,0 +1,171 @@
+import { Search } from "lucide-react";
+import { useState } from "react";
+import type { ConceptStyle } from "../../../config/conceptStyle.js";
+import { isKitModel, type KitShader } from "../../../config/kitShaders.js";
+import { groupKitVariants } from "../../../config/kitVariants.js";
+import {
+  ELEMENT_KINDS,
+  type ReviewConceptElementKind,
+} from "../../../config/reviewConcept.js";
+import { kindLabel } from "../../components/admin/ConceptControls";
+import { useBrandKits } from "../../hooks/useBrandKits";
+import { ALL_SHADERS } from "../shaders/shaderConfig";
+import { PageSection } from "./PageSection";
+import { libraryDrag } from "./pageLibraryDrag";
+
+/**
+ * The Insert tab: everything that can go on the page, as tiles. Click a tile
+ * to drop it at the next free spot, or drag it to where it should sit.
+ * Brand kit components come first, because they are what a site is built
+ * from; the plain elements and shaders follow.
+ */
+
+/** Library values for shaders: a kit shader by id, a stock one by name. */
+export const KIT_SHADER = "shader-kit:";
+export const STOCK_SHADER = "shader:";
+
+const BASIC_KINDS = ELEMENT_KINDS.filter(
+  (kind) => kind !== "canvas" && kind !== "shader"
+);
+
+interface Tile {
+  hint: string;
+  label: string;
+  value: string;
+}
+
+function TileGrid({
+  disabled,
+  onInsert,
+  tiles,
+}: {
+  disabled: boolean;
+  onInsert: (value: string) => void;
+  tiles: Tile[];
+}) {
+  return (
+    <div className="page-builder__tiles">
+      {tiles.map((tile) => (
+        <button
+          {...libraryDrag(tile.value)}
+          aria-label={
+            tile.hint
+              ? `Insert ${tile.label} (${tile.hint})`
+              : `Insert ${tile.label}`
+          }
+          className="page-builder__tile"
+          disabled={disabled}
+          draggable={!disabled}
+          key={tile.value}
+          onClick={() => onInsert(tile.value)}
+          title="Click to add, or drag onto the page"
+          type="button"
+        >
+          <strong>{tile.label}</strong>
+          {tile.hint ? <span>{tile.hint}</span> : null}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const matches = (query: string, tile: Tile) =>
+  !query ||
+  `${tile.label} ${tile.hint}`.toLowerCase().includes(query.toLowerCase());
+
+export function PageInsertPanel({
+  canvasComponents,
+  canvasError,
+  disabled,
+  kitShaders,
+  onInsert,
+  styles,
+}: {
+  canvasComponents: { id: string; name: string }[];
+  canvasError: boolean;
+  disabled: boolean;
+  kitShaders: KitShader[];
+  onInsert: (value: string) => void;
+  styles: ConceptStyle[];
+}) {
+  const [query, setQuery] = useState("");
+  const { refresh } = useBrandKits();
+  const kitTiles: Tile[] = groupKitVariants(styles).flatMap(
+    ({ id: kind, variants }) =>
+      variants.map((style) => ({
+        hint: kindLabel(kind),
+        label: style.name,
+        value: style.id,
+      }))
+  );
+  const canvasTiles: Tile[] = canvasComponents.map((component) => ({
+    hint: "Canvas",
+    label: component.name,
+    value: `canvas:${component.id}`,
+  }));
+  const basicTiles: Tile[] = [
+    { hint: "", label: "Stateful component", value: "stateful-component" },
+    ...BASIC_KINDS.map((kind: ReviewConceptElementKind) => ({
+      hint: "",
+      label: kind === "group" ? "Layout group" : kindLabel(kind),
+      value: kind,
+    })),
+  ];
+  const shaderTiles: Tile[] = [
+    ...kitShaders
+      .filter((shader) => !isKitModel(shader))
+      .map((shader) => ({
+        hint: "Kit shader",
+        label: shader.name,
+        value: `${KIT_SHADER}${shader.id}`,
+      })),
+    ...ALL_SHADERS.map((shader) => ({
+      hint: "Shader",
+      label: shader.name,
+      value: `${STOCK_SHADER}${shader.name}`,
+    })),
+  ];
+  const sections = [
+    { open: true, tiles: kitTiles, title: "Brand components" },
+    { open: true, tiles: canvasTiles, title: "Canvas components" },
+    { open: true, tiles: basicTiles, title: "Elements" },
+    { open: false, tiles: shaderTiles, title: "Shaders" },
+  ];
+  return (
+    <div className="page-builder__insert-panel">
+      <label className="page-builder__search">
+        <Search aria-hidden size={14} />
+        <input
+          aria-label="Search components"
+          onChange={(event) => setQuery(event.target.value)}
+          onFocus={() => void refresh()}
+          placeholder="Search"
+          type="search"
+          value={query}
+        />
+      </label>
+      {sections.map((section) => {
+        const tiles = section.tiles.filter((tile) => matches(query, tile));
+        return tiles.length ? (
+          <PageSection
+            key={section.title}
+            open={Boolean(query) || section.open}
+            title={section.title}
+          >
+            <TileGrid disabled={disabled} onInsert={onInsert} tiles={tiles} />
+          </PageSection>
+        ) : null;
+      })}
+      {canvasError ? (
+        <p className="page-builder__hint" role="status">
+          Couldn't load canvas components.
+        </p>
+      ) : null}
+      {kitTiles.length ? null : (
+        <p className="page-builder__hint">
+          Choose a brand kit in the page settings to insert its components.
+        </p>
+      )}
+    </div>
+  );
+}
