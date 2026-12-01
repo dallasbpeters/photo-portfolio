@@ -1,8 +1,12 @@
-import { FileText, Megaphone, PenLine, Printer } from "lucide-react";
+import { Eye, FileText, Megaphone, PenLine, Printer } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
-import { brandSocialPath } from "../../../config/kitSlug";
+import {
+  adminGuidePath,
+  brandGuidePath,
+  brandSocialPath,
+} from "../../../config/kitSlug";
 import { type BrandKit, brandKitsApi } from "../../services/brandKitService";
 import { MakePages } from "./GuideGuidelines";
 import { GuideSectionHead } from "./GuideShell";
@@ -60,6 +64,7 @@ export function GuideBarActions({
   hasPosts,
   kit,
   onSaved,
+  signedIn = false,
   slug,
 }: {
   authed: boolean;
@@ -67,6 +72,8 @@ export function GuideBarActions({
   hasPosts: boolean;
   kit: BrandKit;
   onSaved: () => Promise<unknown>;
+  /** Signed in on the client view: posts open the editor, and a way back. */
+  signedIn?: boolean;
   slug: string | undefined;
 }) {
   const [writing, setWriting] = useState(false);
@@ -74,7 +81,25 @@ export function GuideBarActions({
   if (!authed) {
     return (
       <>
-        {hasPosts ? (
+        {signedIn ? (
+          <Link
+            className="guide-btn"
+            title="Back to the guide with its editing tools"
+            to={adminGuidePath(slug ?? kit.id)}
+          >
+            <PenLine aria-hidden size={14} /> Edit guide
+          </Link>
+        ) : null}
+        {signedIn ? (
+          <Link
+            className="guide-btn"
+            title="Every social post, to change its words, platform and picture"
+            to={brandSocialPath(slug ?? kit.id)}
+          >
+            <Megaphone aria-hidden size={14} /> Social posts
+          </Link>
+        ) : null}
+        {hasPosts && !signedIn ? (
           <a
             className="guide-btn"
             href="#social-posts"
@@ -109,6 +134,15 @@ export function GuideBarActions({
       {slug ? (
         <PublicGuideSwitch kit={kit} onSaved={onSaved} slug={slug} />
       ) : null}
+      <a
+        className="guide-btn"
+        href={brandGuidePath(slug ?? kit.id)}
+        rel="noopener"
+        target="_blank"
+        title="Opens the public link in a new tab, as a client sees it"
+      >
+        <Eye aria-hidden size={14} /> Preview as client
+      </a>
       <button
         className="guide-btn"
         disabled={writing}

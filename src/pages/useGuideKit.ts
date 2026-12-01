@@ -15,6 +15,8 @@ import { useRouteKit } from "./useRouteKit";
  */
 export function useGuideKit(): {
   authed: boolean;
+  /** Signed in, wherever: an admin looking at the client view. */
+  signedIn: boolean;
   error: unknown;
   kit: BrandKit | undefined;
   missing: boolean;
@@ -40,5 +42,5 @@ export function useGuideKit(): {
     authed && data ? ["guide-slug", data.id] : null,
     async () => kitSlugs(await brandKitsApi.list()).get(data?.id ?? "")
   );
-  return { authed, error, kit: data, missing, mutate, slug };
+  return { authed, error, kit: data, missing, mutate, signedIn, slug };
 }
