@@ -62,6 +62,10 @@
       "destination": "/api/brand-kits?reveal=viaskai"
     },
     {
+      "source": "/brand/:kit/email-logo.png",
+      "destination": "/api/brand-kits?signatureLogo=:kit"
+    },
+    {
       "source": "/i/:item",
       "destination": "/api/boards/image?item=:item"
     },

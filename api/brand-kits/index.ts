@@ -35,6 +35,7 @@ import { outlineFont } from "../_lib/outlineFont.js";
 import { parseJsonBody } from "../_lib/parseBody.js";
 import { withRequestIdentity } from "../_lib/requestIdentity.js";
 import { deleteLook, listLooks, saveLook } from "../_lib/savedLooks.js";
+import { signatureLogoPng } from "../_lib/signatureLogo.js";
 import { adoptSiteLogo } from "../_lib/siteLogo.js";
 import { fetchSitePage } from "../_lib/sitePage.js";
 import {
@@ -105,14 +106,26 @@ async function handleReveal(sql: Sql, slug: string, res: VercelResponse) {
   return res.status(200).send(svg);
 }
 
+/** The pictures served with no sign-in: the animated logo, the signature logo. */
+const publicPicture = (sql: Sql, req: VercelRequest, res: VercelResponse) => {
+  if (typeof req.query.reveal === "string") {
+    return handleReveal(sql, req.query.reveal, res);
+  }
+  if (typeof req.query.signatureLogo === "string") {
+    return handleSignatureLogo(sql, req.query.signatureLogo, res);
+  }
+  return null;
+};
+
 async function handleGet(
   sql: Sql,
   user: User,
   req: VercelRequest,
   res: VercelResponse
 ) {
-  if (typeof req.query.reveal === "string") {
-    return handleReveal(sql, req.query.reveal, res);
+  const picture = publicPicture(sql, req, res);
+  if (picture) {
+    return picture;
   }
   // The docs site's component pages. Client work under NDA, so only a
   // signed-in owner or a reader with the feed key gets it, and nothing caches
@@ -180,6 +193,27 @@ async function handleGet(
     return handleDesignMd(sql, req.query.design, res);
   }
   return res.status(200).json(await loadKits(sql));
+}
+
+/** A kit's email-signature logo, public (see _lib/signatureLogo.ts). */
+async function handleSignatureLogo(sql: Sql, kit: string, res: VercelResponse) {
+  let png: Buffer | null = null;
+  try {
+    png = await signatureLogoPng(sql, kit);
+  } catch (e) {
+    console.error("[brand-kits] signature logo", e);
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(503).json({ error: "The logo can't be drawn" });
+  }
+  if (!png) {
+    return res.status(404).json({ error: "No logo for that kit" });
+  }
+  res.setHeader("Content-Type", "image/png");
+  res.setHeader(
+    "Cache-Control",
+    "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800, stale-if-error=604800"
+  );
+  return res.status(200).send(png);
 }
 
 async function handleDesignMd(sql: Sql, id: string, res: VercelResponse) {

@@ -37,6 +37,7 @@ import {
   GuideRail,
   GuideSectionHead,
 } from "../components/brandGuide/GuideShell";
+import { GuideSignature } from "../components/brandGuide/GuideSignature";
 import {
   GuideSocialPosts,
   useLiveSocialPosts,
@@ -96,6 +97,7 @@ const guideParts = (
     sections: [
       ...(hasPages ? [{ id: "guidelines", label: "Guideline pages" }] : []),
       { id: "social-posts", label: "Social posts" },
+      { id: "email-signature", label: "Email signature" },
       { id: "downloads", label: "Downloads" },
       { id: "references", label: "References" },
     ],
@@ -375,6 +377,14 @@ export function BrandGuidePage() {
                 </p>
               </div>
             )}
+          </section>
+
+          <section className="guide-sec" id="email-signature">
+            <GuideSectionHead
+              intro="The brand's email signature. Fill in your details and copy it into your mail app."
+              title="Email signature"
+            />
+            <GuideSignature kit={kit} />
           </section>
 
           <DownloadsHub
