@@ -1,4 +1,8 @@
 import {
+  buttonGroupMarkup,
+  progressMarkup,
+} from "./componentSourceControls.js";
+import {
   alertMarkup,
   dialogMarkup,
   inputMarkup,
@@ -9,7 +13,6 @@ import {
 } from "./componentSourceKinds.js";
 import {
   accordionMarkup,
-  buttonGroupMarkup,
   cardMarkup,
   checkboxMarkup,
   type Draw,
@@ -20,7 +23,6 @@ import {
   type Markup,
   navbarMarkup,
   panelMarkup,
-  progressMarkup,
   tabsMarkup,
 } from "./componentSourceParts.js";
 import { tableMarkup } from "./componentSourceTable.js";

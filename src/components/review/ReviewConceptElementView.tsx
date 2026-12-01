@@ -2,11 +2,6 @@ import { ChevronDown } from "lucide-react";
 import { type CSSProperties, lazy, Suspense } from "react";
 import { conceptFontStack } from "../../../config/conceptFont.js";
 import { iconSizeOf, takesBox } from "../../../config/conceptKinds.js";
-import {
-  type ConceptSelected,
-  selectedCss,
-  selectedTokens,
-} from "../../../config/conceptSelected.js";
 import { shadowCss, shadowOf } from "../../../config/conceptShadow.js";
 import {
   type ReviewConceptElement,
@@ -27,6 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
+import { ButtonGroupPreview } from "./ConceptButtonGroupPreview";
 import { ConceptHover } from "./ConceptHover";
 import { ConceptIcon, ConceptIconText } from "./ConceptIcon";
 import { ConceptItemFrame } from "./ConceptItemFrame";
@@ -50,9 +46,6 @@ const ShaderView = lazy(async () => ({
 
 const ICON_SUFFIX = /Icon$/;
 const LIST_ITEM_BREAK = /\r?\n/;
-const cssDimension = (value: CSSProperties["borderRadius"]): string =>
-  typeof value === "number" ? `${value}px` : (value ?? "0px");
-
 const orderedListItems = (text: string): { key: string; text: string }[] => {
   const occurrences = new Map<string, number>();
   return text
@@ -310,52 +303,6 @@ const boxOf = (element: ReviewConceptElement): CSSProperties => {
   };
 };
 
-/** A joined row of buttons; a selectable one marks its selected segment. */
-function ButtonGroupPreview({
-  element,
-  style,
-}: {
-  element: ReviewConceptElement;
-  style: CSSProperties;
-}) {
-  return (
-    <fieldset
-      className="concept-button-group"
-      data-concept-id={element.id}
-      data-selected-look={element.selected?.look}
-      style={
-        {
-          ...style,
-          ...selectedVars(element.selected),
-          "--concept-button-group-divider": `color-mix(in srgb, ${style.color ?? "currentColor"} 35%, transparent)`,
-          "--concept-button-group-radius": cssDimension(style.borderRadius),
-          border: style.border ?? 0,
-          margin: 0,
-          minInlineSize: 0,
-        } as CSSProperties
-      }
-    >
-      <legend className="concept-button-group__legend">
-        {element.text.trim() || "Actions"}
-      </legend>
-      {element.selected ? (
-        <style>
-          {selectedCss(
-            `.concept-button-group[data-concept-id="${CSS.escape(element.id)}"] .concept-slot__items > :nth-child(${(element.selectedIndex ?? 0) + 1}) button`,
-            (name) => `var(--concept-button-group-${name})`,
-            element.selected.look
-          )}
-        </style>
-      ) : null}
-      <ConceptSlotsView
-        dividers={element.dividers !== false}
-        draw={drawElement}
-        slots={element.slots}
-      />
-    </fieldset>
-  );
-}
-
 function ElementBody({ element }: { element: ReviewConceptElement }) {
   useConceptFont(element.fontFamily, element.fontRef, element.fontId);
   const style: CSSProperties = {
@@ -444,7 +391,13 @@ function ElementBody({ element }: { element: ReviewConceptElement }) {
     case "button":
       return <ConceptIconText as="button" element={element} style={style} />;
     case "buttonGroup":
-      return <ButtonGroupPreview element={element} style={style} />;
+      return (
+        <ButtonGroupPreview
+          draw={drawElement}
+          element={element}
+          style={style}
+        />
+      );
     case "input":
       return <InputPreview element={element} style={style} text={text} />;
     case "textarea":
@@ -655,17 +608,6 @@ function LogoPreview({
 }
 
 /** An element as a concept draws it, with its hover look when it has one. */
-
-/** The selected segment's values, as the group's custom properties. */
-const selectedVars = (selected: ConceptSelected | undefined) =>
-  selected
-    ? Object.fromEntries(
-        selectedTokens(selected).map(([k, v]) => [
-          `--concept-button-group-${k}`,
-          v,
-        ])
-      )
-    : {};
 
 export function ReviewConceptElementView({
   element,
