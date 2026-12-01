@@ -489,8 +489,17 @@ export const shortlisted = (s: StudyState) =>
 export const reviewPapers = (s: StudyState) =>
   shortlisted(s).filter((p) => !s.removedReviewPapers.includes(p.id));
 
+/** A paper with at least one passage linked to a finding or topic. */
+export const paperLinked = (state: StudyState, paperId: string) =>
+  state.links.some((l) => l.paperId === paperId);
+
+/**
+ * Where a paper stands in Full Text Review. There is no "Mark reviewed"
+ * action (dropped by Vin): a paper counts as reviewed once a passage from
+ * it is linked.
+ */
 export function fullTextReviewStatus(state: StudyState, paper: Paper) {
-  if (state.readPapers.includes(paper.id)) {
+  if (paperLinked(state, paper.id)) {
     return "reviewed";
   }
   if (!hasArticleText(paper, state)) {
@@ -546,9 +555,9 @@ export function stageCounts(
     case 3: {
       const list = reviewPapers(s);
       return {
-        done: list.filter((p) => s.readPapers.includes(p.id)).length,
+        done: list.filter((p) => paperLinked(s, p.id)).length,
         of: list.length,
-        unit: "papers read",
+        unit: "papers with linked passages",
       };
     }
     default:

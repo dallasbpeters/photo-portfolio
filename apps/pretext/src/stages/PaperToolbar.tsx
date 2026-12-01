@@ -1,7 +1,5 @@
 import ArrowLeft01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowLeft01Icon";
 import ArrowRight01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowRight01Icon";
-import CheckmarkCircle02Icon from "@hugeicons-pro/core-stroke-sharp/CheckmarkCircle02Icon";
-import CircleIcon from "@hugeicons-pro/core-stroke-sharp/CircleIcon";
 import { useState } from "react";
 import { Button } from "../kit/Button";
 import { Dialog } from "../kit/Dialog";
@@ -16,7 +14,6 @@ import {
   approvedFindings,
   reviewPapers,
   type StudyState,
-  toggleIn,
   type UpdateStudy,
 } from "./useStudy";
 
@@ -56,7 +53,6 @@ export function PaperToolbar({
   const sections = paper ? articleSections(paper, state) : [];
   const index = list.findIndex((p) => p.id === paper?.id);
   const favourite = !!paper && state.favouritePapers.includes(paper.id);
-  const reviewed = !!paper && state.readPapers.includes(paper.id);
   const passages = paper ? paperPassagesOf(paper, state) : [];
   const findings = approvedFindings(state);
   const topics = state.backgroundTopics.filter((t) => t.accepted);
@@ -155,24 +151,6 @@ export function PaperToolbar({
           update={update}
           variant="ghost"
         />
-        {sections.length ? (
-          <Button
-            aria-pressed={reviewed}
-            leadingIcon={
-              <Glyph icon={reviewed ? CheckmarkCircle02Icon : CircleIcon} />
-            }
-            onClick={() =>
-              paper &&
-              update((s) => ({
-                ...s,
-                readPapers: toggleIn(s.readPapers, paper.id, !reviewed),
-              }))
-            }
-            variant="ghost"
-          >
-            {reviewed ? "Reviewed" : "Mark reviewed"}
-          </Button>
-        ) : null}
         <Dialog
           footer={
             <>
