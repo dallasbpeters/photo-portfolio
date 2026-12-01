@@ -70,7 +70,7 @@ export const authorOf = (email: string): string =>
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ") || email;
 
-/** Every kit's comments and replies, oldest first, each with its kit's name. */
+/** The newest 1,000 comments and replies, oldest first, with their kit's name. */
 export const listAllKitComments = async (
   sql: Sql
 ): Promise<BrandKitCommentDto[]> => {
@@ -79,10 +79,11 @@ export const listAllKitComments = async (
       c.anchor, c.author, c.body, c.resolved, c.created_at
     FROM brand_kit_comments c
     JOIN brand_kits k ON k.id = c.kit_id
-    ORDER BY c.created_at ASC
+    ORDER BY c.created_at DESC
     LIMIT 1000
   `) as Row[];
-  return rows.map(toDto);
+  // The newest thousand, handed back oldest first.
+  return rows.reverse().map(toDto);
 };
 
 interface Out {

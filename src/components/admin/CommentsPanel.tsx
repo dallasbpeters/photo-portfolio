@@ -38,6 +38,8 @@ const when = (iso: string) =>
     month: "short",
   });
 
+const REFRESH_MS = 30_000;
+
 type Act = (kitId: string, action: BrandKitCommentAction) => Promise<boolean>;
 
 function ReplyForm({ act, comment }: { act: Act; comment: BrandKitComment }) {
@@ -161,8 +163,11 @@ export function CommentsPanel() {
     }
   }, []);
 
+  // Refreshed while open, so comments left meanwhile turn up.
   useEffect(() => {
     void load();
+    const timer = window.setInterval(() => void load(), REFRESH_MS);
+    return () => window.clearInterval(timer);
   }, [load]);
 
   const act: Act = async (kitId, action) => {
