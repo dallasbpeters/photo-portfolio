@@ -173,6 +173,17 @@ export function BrandGuidePage() {
     }
   }, [kit]);
 
+  // A link to one section (#color, from the Comments page) lands before the
+  // guide has loaded, so the browser has nothing to scroll to: go there once
+  // the kit is in.
+  const loaded = Boolean(kit);
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (loaded && id) {
+      document.getElementById(id)?.scrollIntoView({ block: "start" });
+    }
+  }, [loaded]);
+
   // The window behind the guide (overscroll, the hero's edges) in the kit's
   // Background too, not the site's own dark ground.
   const ground = doc
