@@ -417,7 +417,7 @@ export function Reader({
           {Boolean(citation) && <Text variant="small">{citation}</Text>}
           <ProvenanceBadge manual={paper.manual} source={source} />
         </div>
-        <Text as="h1" variant="h3">
+        <Text as="h1" variant="h4">
           {paper.title}
         </Text>
         {Boolean(source?.authors || paper.authors) && (

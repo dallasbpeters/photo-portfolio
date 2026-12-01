@@ -26,7 +26,9 @@ export const DEFAULT_SPACING = [2, 4, 6, 8, 12, 16, 24, 32, 48, 64];
  */
 const FONT_EXCEPTIONS: Record<string, string> = {
   ":root --control-font-size": "--font-small",
-  ":root .card --card-font-size": "--font-x-large",
+  // A card's title matches the section headings beside it (16px, bold); the
+  // kit's 12px would put it at the card's body size, and 20px outranked them.
+  ":root .card --card-font-size": "--font-large",
 };
 
 /** Properties that set a text size (and a badge's icon, sized as its text). */

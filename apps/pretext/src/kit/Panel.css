@@ -123,13 +123,17 @@
   border-top: var(--panel-divider);
 }
 
+/* Every panel title is the same: ink, x-large, bold. The kit sets the
+   panel's body text in a muted color; the title takes the kit's header
+   color instead, so a heading never reads as secondary text. */
 .panel__heading {
   flex: 1 0 8rem;
   min-width: 0;
   margin: 0;
   font: inherit;
   font-size: var(--font-x-large);
-  font-weight: var(--panel-header-font-weight, bolder);
+  font-weight: 700;
+  color: var(--panel-header-color, var(--color-ink));
 }
 
 .panel__count {

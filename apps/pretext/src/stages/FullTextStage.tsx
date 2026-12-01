@@ -66,7 +66,7 @@ function FindingLead({ id, text }: { id: string; text: string }) {
   const shown = open || !long ? text : lead;
   return (
     <div className="full-text__finding-lead">
-      <Text as="h1" id={id} variant="h3">
+      <Text as="h1" id={id} variant="h4">
         {shown}
       </Text>
       {long ? (
