@@ -3,9 +3,10 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 import { networkOf, SOCIAL_NETWORKS } from "../../../config/socialPost";
-import { connectLink, kitSocialApi } from "../../services/socialPostService";
+import { clientLink, kitSocialApi } from "../../services/socialPostService";
 import { useConfirm } from "../admin/ConfirmProvider";
 import { Button } from "../ui/button";
+import { PageLoader } from "../ui/PageLoader";
 import "./SocialPosting.css";
 
 /**
@@ -37,20 +38,34 @@ const useConnectReturn = (onBack: () => void) => {
     } else {
       toast.error(`It didn't connect: ${failed}`);
     }
-    window.history.replaceState(null, "", window.location.pathname);
+    // Only the sign-in's answer goes: a client's ?k= link stays as it is.
+    params.delete("connected");
+    params.delete("error");
+    const rest = params.toString();
+    window.history.replaceState(
+      null,
+      "",
+      `${window.location.pathname}${rest ? `?${rest}` : ""}`
+    );
     onBack();
   }, [onBack]);
 };
 
-function ClientLink({ kitId, token }: { kitId: string; token: string }) {
+function ClientLink({
+  kitId,
+  slug,
+  token,
+}: {
+  kitId: string;
+  slug: string;
+  token: string;
+}) {
   const { mutate } = useKitSocial(kitId);
   const { confirm } = useConfirm();
-  const link = connectLink(token);
+  const link = clientLink(slug, token);
   const copy = async () => {
     await navigator.clipboard.writeText(link);
-    toast.success(
-      "Publishing link copied. Send it when the client is ready to go live, not for review."
-    );
+    toast.success("Client link copied");
   };
   const replace = async () => {
     const ok = await confirm({
@@ -75,24 +90,24 @@ function ClientLink({ kitId, token }: { kitId: string; token: string }) {
   return (
     <div className="social-accounts__link">
       <span className="social-accounts__label">
-        <Link2 aria-hidden size={14} /> Publishing link for the client
+        <Link2 aria-hidden size={14} /> Client link
       </span>
       <p className="social-accounts__hint">
-        Only for publishing: the client opens it and connects their own social
-        accounts so approved posts can go out. Not a review link. To show them
-        the posts, share the brand guide instead. They need no login here, and
-        we never see their password.
+        This page for the client, with no login and this kit only. They can edit
+        captions and the words on the pictures, download PNGs, connect their own
+        accounts and post. They can't remove or add posts, open boards or
+        disconnect accounts. We never see their password.
       </p>
       <div className="social-accounts__link-row">
         <input
-          aria-label="Publishing link for the client"
+          aria-label="Client link"
           className="social-row__text social-accounts__url"
           onFocus={(e) => e.currentTarget.select()}
           readOnly
           value={link}
         />
         <Button onClick={() => void copy()} size="sm" variant="default">
-          <Copy aria-hidden size={14} /> Copy publishing link
+          <Copy aria-hidden size={14} /> Copy client link
         </Button>
         <Button onClick={() => void replace()} size="sm" variant="ghost">
           <RefreshCw aria-hidden size={14} /> New link
@@ -102,7 +117,14 @@ function ClientLink({ kitId, token }: { kitId: string; token: string }) {
   );
 }
 
-export function SocialAccounts({ kitId }: { kitId: string }) {
+export function SocialAccounts({
+  client = false,
+  kitId,
+}: {
+  /** The client's own page: no disconnecting, no link to hand out. */
+  client?: boolean;
+  kitId: string;
+}) {
   const { data, error, mutate } = useKitSocial(kitId);
   const { confirm } = useConfirm();
   const [busy, setBusy] = useState<string | null>(null);
@@ -152,7 +174,7 @@ export function SocialAccounts({ kitId }: { kitId: string }) {
   if (!data) {
     return (
       <section className="social-accounts">
-        <p className="social-accounts__hint">Reading the accounts…</p>
+        <PageLoader label="Reading the accounts" size={20} />
       </section>
     );
   }
@@ -176,7 +198,9 @@ export function SocialAccounts({ kitId }: { kitId: string }) {
       </h2>
       {data.accounts.length === 0 ? (
         <p className="social-accounts__hint">
-          No accounts yet. Connect one here, or send the client the link below.
+          {client
+            ? "No accounts yet. Pick a network below and sign in to your own account on its page. Your password goes only to the network."
+            : "No accounts yet. Connect one here, or send the client the link below."}
         </p>
       ) : (
         <ul className="social-accounts__list">
@@ -185,14 +209,16 @@ export function SocialAccounts({ kitId }: { kitId: string }) {
               <span>
                 <strong>{networkOf(a.network)?.label}</strong> {a.name}
               </span>
-              <Button
-                aria-label={`Disconnect ${a.name}`}
-                onClick={() => void disconnect(a.id, a.name)}
-                size="xs"
-                variant="ghost"
-              >
-                <X aria-hidden size={14} />
-              </Button>
+              {client ? null : (
+                <Button
+                  aria-label={`Disconnect ${a.name}`}
+                  onClick={() => void disconnect(a.id, a.name)}
+                  size="xs"
+                  variant="ghost"
+                >
+                  <X aria-hidden size={14} />
+                </Button>
+              )}
             </li>
           ))}
         </ul>
@@ -212,7 +238,13 @@ export function SocialAccounts({ kitId }: { kitId: string }) {
           </Button>
         ))}
       </div>
-      {data.token ? <ClientLink kitId={kitId} token={data.token} /> : null}
+      {data.token && !client ? (
+        <ClientLink
+          kitId={kitId}
+          slug={data.slug ?? kitId}
+          token={data.token}
+        />
+      ) : null}
     </section>
   );
 }
@@ -234,7 +266,7 @@ export function AccountsNotReady({ kitId }: { kitId: string }) {
     );
   }
   if (!data) {
-    return <p className="social-post__note">Reading the accounts…</p>;
+    return <PageLoader label="Reading the accounts" size={16} />;
   }
   if (!data.configured) {
     return (

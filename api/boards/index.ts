@@ -9,6 +9,7 @@ import { sanitizeText } from "../_lib/httpUrl.js";
 import { getDb } from "../_lib/orm.js";
 import { parseJsonBody } from "../_lib/parseBody.js";
 import { originOf } from "../_lib/requestOrigin.js";
+import { clientSocial } from "../_lib/socialClient.js";
 import { packByToken } from "../_lib/socialPacks.js";
 import { clientConnect } from "../_lib/socialPosts.js";
 
@@ -99,6 +100,17 @@ async function handlePost(
   req: VercelRequest,
   res: VercelResponse
 ) {
+  // The client's own Social posts page: public, by its token, one kit only.
+  if (req.query.client !== undefined) {
+    res.setHeader("X-Robots-Tag", "noindex");
+    const out = await clientSocial(
+      sql,
+      req.query.client,
+      parseJsonBody(req.body),
+      originOf(req)
+    );
+    return res.status(out.status).json(out.body);
+  }
   if (!user) {
     return res.status(401).json({ error: "Unauthorized" });
   }

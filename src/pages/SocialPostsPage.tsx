@@ -1,36 +1,28 @@
-import { ArrowLeft, Plus, Search } from "lucide-react";
+import { ArrowLeft, Plus } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import useSWR from "swr";
 import {
-  GUIDE_PLATFORMS,
   type GuidePost,
   postKey,
+  withPost,
 } from "../../config/guideSocialPosts.js";
 import { adminGuidePath } from "../../config/kitSlug";
 import { SavedSocialBrand, socialBrandFor } from "../boards/studio/socialBrand";
 import { ConfirmProvider } from "../components/admin/ConfirmProvider";
 import { AddSocialPost } from "../components/socialPosts/AddSocialPost";
 import { SocialAccounts } from "../components/socialPosts/SocialAccounts";
-import { SocialPostRow } from "../components/socialPosts/SocialPostRow";
+import { SocialPostsList } from "../components/socialPosts/SocialPostsList";
 import {
   saveSocialPosts,
   withoutPost,
-  withPost,
 } from "../components/socialPosts/socialPostEdits";
 import { Button } from "../components/ui/button";
-import { Input } from "../components/ui/input";
 import { PageLoader } from "../components/ui/PageLoader";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../components/ui/select";
 import { brandKitsApi } from "../services/brandKitService";
 import { authStorage } from "../services/portfolioService";
+import { ClientSocialPosts } from "./ClientSocialPosts";
 import { useRouteKit } from "./useRouteKit";
 import "./SocialPostsPage.css";
 
@@ -45,9 +37,15 @@ import "./SocialPostsPage.css";
  * (doc.socialPosts), so the guide and the canvas show the same.
  */
 
-const ALL = "all";
-
+/** The client's link (?k=<token>) opens their own page; else the owner's. */
 export function SocialPostsPage() {
+  const [token] = useState(() =>
+    new URLSearchParams(window.location.search).get("k")
+  );
+  return token ? <ClientSocialPosts token={token} /> : <OwnerSocialPosts />;
+}
+
+function OwnerSocialPosts() {
   const [authed] = useState(() => Boolean(authStorage.getToken()));
   const { kitId, missing } = useRouteKit(authed, "social");
   const {
@@ -57,8 +55,6 @@ export function SocialPostsPage() {
   } = useSWR(authed && kitId ? ["kit", kitId] : null, () =>
     brandKitsApi.get(kitId as string)
   );
-  const [platform, setPlatform] = useState(ALL);
-  const [query, setQuery] = useState("");
   const [adding, setAdding] = useState(false);
 
   if (!authed) {
@@ -95,23 +91,6 @@ export function SocialPostsPage() {
     }
   };
 
-  const words = query.trim().toLowerCase();
-  const shown = posts.filter(
-    (p) =>
-      (platform === ALL || p.platform === platform) &&
-      (!words ||
-        `${GUIDE_PLATFORMS[p.platform]} ${p.caption ?? ""}`
-          .toLowerCase()
-          .includes(words))
-  );
-  const platforms = [
-    { label: "Every platform", value: ALL },
-    ...[...new Set(posts.map((p) => p.platform))].map((p) => ({
-      label: GUIDE_PLATFORMS[p],
-      value: p,
-    })),
-  ];
-
   return (
     <ConfirmProvider>
       <SavedSocialBrand.Provider value={socialBrandFor(kit)}>
@@ -128,75 +107,34 @@ export function SocialPostsPage() {
 
           <SocialAccounts kitId={kit.id} />
 
-          <div className="social-page__tools">
-            <Select
-              items={platforms}
-              onValueChange={(next) => next && setPlatform(next)}
-              value={platform}
-            >
-              <SelectTrigger aria-label="Platform" tone="board" width="fit">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {platforms.map((p) => (
-                  <SelectItem key={p.value} value={p.value}>
-                    {p.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <div className="social-page__search">
-              <Search aria-hidden size={14} />
-              <Input
-                aria-label="Search posts"
-                id="social-search"
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search captions"
-                tone="board"
-                value={query}
-              />
-            </div>
-            <Button
-              aria-expanded={adding}
-              onClick={() => setAdding((was) => !was)}
-              size="sm"
-            >
-              <Plus aria-hidden size={14} /> Add a post
-            </Button>
-          </div>
-
-          {adding ? <AddSocialPost onAdd={add} /> : null}
-
-          {posts.length === 0 ? (
-            <p className="social-page__empty">
-              No social posts yet. Add one from a board's frame above, or from a
-              frame's toolbar on the canvas.
-            </p>
-          ) : null}
-          {posts.length > 0 && shown.length === 0 ? (
-            <p className="social-page__empty">No posts match.</p>
-          ) : null}
-
-          <div className="social-page__list">
-            {shown.map((post) => (
-              <SocialPostRow
-                key={postKey(post)}
-                kitId={kit.id}
-                onChange={(next) => change((all) => withPost(all, post, next))}
-                onRemove={async () => {
-                  try {
-                    await change((all) => withoutPost(all, post));
-                    toast.success("Removed");
-                  } catch (e) {
-                    toast.error(
-                      e instanceof Error ? e.message : "Couldn't remove it"
-                    );
-                  }
-                }}
-                post={post}
-              />
-            ))}
-          </div>
+          <SocialPostsList
+            added={adding ? <AddSocialPost onAdd={add} /> : null}
+            empty="No social posts yet. Add one from a board's frame above, or from a frame's toolbar on the canvas."
+            kitId={kit.id}
+            onChange={(post, next) =>
+              change((all) => withPost(all, post, next))
+            }
+            onRemove={async (post) => {
+              try {
+                await change((all) => withoutPost(all, post));
+                toast.success("Removed");
+              } catch (e) {
+                toast.error(
+                  e instanceof Error ? e.message : "Couldn't remove it"
+                );
+              }
+            }}
+            posts={posts}
+            tools={
+              <Button
+                aria-expanded={adding}
+                onClick={() => setAdding((was) => !was)}
+                size="sm"
+              >
+                <Plus aria-hidden size={14} /> Add a post
+              </Button>
+            }
+          />
         </main>
       </SavedSocialBrand.Provider>
     </ConfirmProvider>

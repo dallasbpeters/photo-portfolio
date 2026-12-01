@@ -72,3 +72,7 @@ export const adminGuidePath = (slugOrId: string) =>
   `/admin/brand-kits/${encodeURIComponent(slugOrId)}/guide`;
 export const brandSocialPath = (slugOrId: string) =>
   `${brandGuidePath(slugOrId)}/social`;
+
+/** The client's own Social posts page: no login, the token is the key. */
+export const clientSocialPath = (slugOrId: string, token: string) =>
+  `${brandSocialPath(slugOrId)}?k=${encodeURIComponent(token)}`;

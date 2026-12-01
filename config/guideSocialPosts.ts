@@ -56,3 +56,25 @@ export function cleanGuidePosts(value: unknown): GuidePost[] {
   }
   return [...posts.values()];
 }
+
+/** The list with one post replaced, by its key; a duplicate of another merges. */
+export const withPost = (
+  posts: GuidePost[],
+  was: GuidePost,
+  next: GuidePost
+): GuidePost[] => {
+  const from = postKey(was);
+  const to = postKey(next);
+  const kept = posts.filter((p) => postKey(p) !== from && postKey(p) !== to);
+  const at = posts.findIndex((p) => postKey(p) === from);
+  const clean: GuidePost = {
+    boardId: next.boardId,
+    frameId: next.frameId,
+    platform: next.platform,
+    ...(next.caption?.trim()
+      ? { caption: next.caption.trim().slice(0, MAX_CAPTION) }
+      : {}),
+  };
+  const place = Math.max(0, Math.min(at < 0 ? kept.length : at, kept.length));
+  return [...kept.slice(0, place), clean, ...kept.slice(place)];
+};

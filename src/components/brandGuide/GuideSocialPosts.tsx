@@ -21,6 +21,7 @@ import {
 import { SocialCopy } from "../../boards/studio/socialCopy";
 import type { BrandKit } from "../../services/brandKitService";
 import { boardsApi } from "../../services/portfolioService";
+import { readPostBoard } from "../../services/socialPostService";
 import type { BoardItem } from "../../types";
 import { PageLoader } from "../ui/PageLoader";
 import { GuideReel } from "./GuideReel";
@@ -103,7 +104,7 @@ export const postTitle = (platform: string, frameName?: string | null) => {
 export function SocialPost({ post }: { post: GuidePost }) {
   const { data: board, error } = useSWR(
     ["guide-social-board", post.boardId],
-    () => boardsApi.get(post.boardId),
+    () => readPostBoard(post.boardId),
     { refreshInterval: 5000 }
   );
   const items = board?.items ?? [];

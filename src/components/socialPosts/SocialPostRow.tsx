@@ -10,7 +10,7 @@ import {
   MAX_CAPTION,
 } from "../../../config/guideSocialPosts.js";
 import { renderFrameAt } from "../../boards/io/frameRender";
-import { boardsApi } from "../../services/portfolioService";
+import { readPostBoard } from "../../services/socialPostService";
 import { useConfirm } from "../admin/ConfirmProvider";
 import {
   postTitle,
@@ -57,18 +57,22 @@ export function SocialPostRow({
   onChange,
   onRemove,
   post,
+  saveWords = (edits) => saveFrameWords(post.boardId, edits),
 }: {
   kitId: string;
   /** Saves the post as changed (platform, caption). */
   onChange: (next: GuidePost) => Promise<void>;
-  onRemove: () => Promise<void>;
+  /** Absent on the client's page: they can't remove posts or open boards. */
+  onRemove?: () => Promise<void>;
   post: GuidePost;
+  /** Saves new words onto the frame's layers. */
+  saveWords?: (edits: ReadonlyMap<string, string>) => Promise<unknown>;
 }) {
   const { confirm } = useConfirm();
   // The same key as the preview, so the board loads once.
   const { data: board, mutate } = useSWR(
     ["guide-social-board", post.boardId],
-    () => boardsApi.get(post.boardId),
+    () => readPostBoard(post.boardId),
     { refreshInterval: 5000 }
   );
   const items = board?.items ?? [];
@@ -98,7 +102,7 @@ export function SocialPostRow({
     setBusy(true);
     try {
       if (wordsChanged) {
-        await saveFrameWords(post.boardId, edits);
+        await saveWords(edits);
         setEdits(new Map());
         await mutate();
       }
@@ -142,7 +146,7 @@ export function SocialPostRow({
       title: `Remove ${title}?`,
     });
     if (ok) {
-      await onRemove();
+      await onRemove?.();
     }
   };
 
@@ -231,23 +235,27 @@ export function SocialPostRow({
           >
             <Download aria-hidden size={14} /> PNG
           </Button>
-          <Button
-            nativeButton={false}
-            render={<Link to={`/admin/boards/${post.boardId}`} />}
-            size="sm"
-            variant="outline"
-          >
-            <ExternalLink aria-hidden size={14} /> Board
-          </Button>
-          <Button
-            aria-label={`Remove ${title}`}
-            disabled={busy}
-            onClick={() => void remove()}
-            size="sm"
-            variant="ghost"
-          >
-            <Trash2 aria-hidden size={14} />
-          </Button>
+          {onRemove ? (
+            <>
+              <Button
+                nativeButton={false}
+                render={<Link to={`/admin/boards/${post.boardId}`} />}
+                size="sm"
+                variant="outline"
+              >
+                <ExternalLink aria-hidden size={14} /> Board
+              </Button>
+              <Button
+                aria-label={`Remove ${title}`}
+                disabled={busy}
+                onClick={() => void remove()}
+                size="sm"
+                variant="ghost"
+              >
+                <Trash2 aria-hidden size={14} />
+              </Button>
+            </>
+          ) : null}
         </div>
         <PostToAccount
           frame={frame}

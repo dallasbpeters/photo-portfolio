@@ -1,3 +1,5 @@
+import { kitSlugs } from "../../config/kitSlug.js";
+import { getSql } from "./db.js";
 import { getDb } from "./orm.js";
 import {
   cancelPost,
@@ -47,6 +49,18 @@ const profileOr = async (kitId: string) => {
   );
 };
 
+/** The kit's short name, as the guide's links use it (/brand/<slug>). */
+export const kitSlugOf = async (
+  sql: ReturnType<typeof getSql>,
+  kitId: string
+): Promise<string> => {
+  const kits = (await sql`SELECT id, name FROM brand_kits`) as {
+    id: string;
+    name: string;
+  }[];
+  return kitSlugs(kits).get(kitId) ?? kitId;
+};
+
 export const socialAction = async (
   kitId: string,
   body: Record<string, unknown>,
@@ -56,8 +70,12 @@ export const socialAction = async (
   const db = getDb();
   try {
     switch (body.action) {
-      case "social":
-        return answer(await kitSocial(db, kitId));
+      case "social": {
+        const out = await kitSocial(db, kitId);
+        return answer(
+          failed(out) ? out : { ...out, slug: await kitSlugOf(getSql(), kitId) }
+        );
+      }
       case "socialPosts":
         return answer({ posts: await listPosts(db, kitId) });
       case "socialPost":

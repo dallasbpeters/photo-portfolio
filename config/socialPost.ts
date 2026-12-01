@@ -85,7 +85,9 @@ export interface KitSocial {
   accounts: SocialAccount[];
   /** False when ZERNIO_API_KEY is not set: nothing can be connected. */
   configured: boolean;
-  /** The token in the link the client connects from (/connect/<token>). */
+  /** The kit's short name in links (/brand/<slug>). */
+  slug?: string;
+  /** The token in the client's link to their Social posts page. */
   token: string | null;
 }
 

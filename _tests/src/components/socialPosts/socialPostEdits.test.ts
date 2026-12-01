@@ -1,10 +1,12 @@
 import { expect, it } from "vitest";
-import type { GuidePost } from "../../../../config/guideSocialPosts.js";
+import {
+  type GuidePost,
+  withPost,
+} from "../../../../config/guideSocialPosts.js";
 import { BLANK_ITEM } from "../../../../src/components/admin/boardEditor/placement";
 import {
   frameWords,
   withoutPost,
-  withPost,
   withWords,
 } from "../../../../src/components/socialPosts/socialPostEdits";
 import type { BoardItem } from "../../../../src/types";
