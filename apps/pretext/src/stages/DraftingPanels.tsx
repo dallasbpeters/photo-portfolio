@@ -350,7 +350,7 @@ export function DraftingStatusPanel({
           <Button
             leadingIcon={<Glyph icon={ArrowLeft01Icon} />}
             onClick={() => go(projectPath(project, "full-text"))}
-            variant="ghost"
+            variant="no-border-text"
           >
             Back to Full Text Review
           </Button>

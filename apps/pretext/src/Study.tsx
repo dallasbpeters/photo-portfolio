@@ -144,26 +144,49 @@ function useSidePanelHeight(root: React.RefObject<HTMLDivElement | null>) {
   }, [root]);
 }
 
-/** "Instructions", and while closed a hint at what opening it shows. */
+/** Names what opening the strip shows: this stage's tips. */
 function InstructionsTitle({ stage }: { stage: number }) {
-  return (
-    <>
-      Instructions
-      <span className="study__instructions-hint">
-        — tips for {stages[stage][0]}, click to expand
-      </span>
-    </>
-  );
+  return <>Tips for {stages[stage][0]}</>;
+}
+
+const SEEN_KEY = "pretext-tips-seen";
+
+/** Stages whose tips the person has already closed once. */
+function seenStages(): string[] {
+  try {
+    return JSON.parse(localStorage.getItem(SEEN_KEY) ?? "[]");
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * The tips open by themselves on a first visit to a stage, so a newcomer
+ * sees them; once closed they stay closed there, and reopen on a click.
+ */
+function useFirstVisitOpen(slug: string) {
+  const [open] = useState(() => !seenStages().includes(slug));
+  const onValueChange = (next: string[]) => {
+    if (next.length === 0 && !seenStages().includes(slug)) {
+      try {
+        localStorage.setItem(SEEN_KEY, JSON.stringify([...seenStages(), slug]));
+      } catch {
+        // Without storage the tips simply open again next visit.
+      }
+    }
+  };
+  return { defaultValue: open ? ["instructions"] : [], onValueChange };
 }
 
 function StageInstructions({ stage }: { stage: number }) {
   const [, , slug] = stages[stage];
+  const firstVisit = useFirstVisitOpen(slug);
   // Every stage takes its Tips and Watch out from the user manual.
   if (hasGuidance(slug)) {
     return (
       <Accordion
         className="study__instructions"
-        defaultValue={[]}
+        {...firstVisit}
         items={[
           {
             details: <StageGuidance chapterId={slug} />,
