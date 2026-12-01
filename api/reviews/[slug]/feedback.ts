@@ -104,8 +104,11 @@ const add = async (
   const item = cleanFeedback({
     ...body,
     createdAt: new Date().toISOString(),
+    // Only the server says who is the designer.
+    fromDesigner: fromDesigner || undefined,
     id: undefined,
     resolved: false,
+    resolvedAt: undefined,
   });
   if (!item) {
     return res.status(400).json({ error: "Write a comment or draw something" });
@@ -151,9 +154,15 @@ const change = async (
   const next =
     req.method === "DELETE"
       ? list.filter((f) => f.id !== id)
-      : list.map((f) =>
-          f.id === id ? { ...f, resolved: body.resolved === true } : f
-        );
+      : list.map((f) => {
+          if (f.id !== id) {
+            return f;
+          }
+          const { resolvedAt: _was, ...rest } = f;
+          return body.resolved === true
+            ? { ...rest, resolved: true, resolvedAt: new Date().toISOString() }
+            : { ...rest, resolved: false };
+        });
   await sql`
     UPDATE reviews
     SET doc = jsonb_set(doc, '{feedback}', ${JSON.stringify(next)}::jsonb)

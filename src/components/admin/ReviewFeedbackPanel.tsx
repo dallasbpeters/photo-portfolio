@@ -12,6 +12,7 @@ import {
 } from "../../../config/reviewFeedbackThreads.js";
 import { type ReviewRecord, reviewsApi } from "../../services/reviewService";
 import { Button } from "../ui/button";
+import { ReviewUpdateSender } from "./ReviewUpdateSender";
 
 /**
  * What the client said on the review, at the top of the editor: every
@@ -106,6 +107,25 @@ export function ReviewFeedbackPanel({
     }
   };
 
+  const reply = async (thread: FeedbackThread, body: string) => {
+    try {
+      const saved = await reviewsApi.comment(review.slug, {
+        author: "",
+        body,
+        marks: [],
+        pinId: thread.pinId,
+        screenId: thread.screenId,
+        x: null,
+        y: null,
+      });
+      onChange({ feedback: [...review.feedback, saved] });
+      return true;
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Couldn't post that");
+      return false;
+    }
+  };
+
   const remove = async (item: ReviewFeedback) => {
     try {
       await reviewsApi.removeComment(review.slug, item.id);
@@ -119,6 +139,7 @@ export function ReviewFeedbackPanel({
 
   return (
     <div className="space-y-4">
+      <ReviewUpdateSender onChange={onChange} review={review} />
       <div className="flex flex-wrap items-center gap-2">
         {FEEDBACK_FILTERS.map(({ label, value }) => (
           <Button
@@ -159,6 +180,7 @@ export function ReviewFeedbackPanel({
               key={thread.key}
               onJump={onJump}
               onRemove={remove}
+              onReply={reply}
               onResolve={resolve}
               thread={thread}
             />
@@ -172,15 +194,26 @@ export function ReviewFeedbackPanel({
 function ThreadRow({
   onJump,
   onRemove,
+  onReply,
   onResolve,
   thread,
 }: {
   onJump: (screenId: string, pinId: string) => void;
   onRemove: (item: ReviewFeedback) => Promise<void>;
+  onReply: (thread: FeedbackThread, body: string) => Promise<boolean>;
   onResolve: (item: ReviewFeedback) => Promise<void>;
   thread: FeedbackThread;
 }) {
   const { decision } = thread;
+  const [draft, setDraft] = useState("");
+  const [posting, setPosting] = useState(false);
+  const send = async () => {
+    setPosting(true);
+    if (await onReply(thread, draft.trim())) {
+      setDraft("");
+    }
+    setPosting(false);
+  };
   return (
     <li className="space-y-2 rounded-md border border-white/10 p-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -253,6 +286,25 @@ function ThreadRow({
           </Button>
         </div>
       ))}
+      <div className="flex items-start gap-2">
+        <textarea
+          aria-label="Reply"
+          className="min-h-9 flex-1 rounded-md border border-white/10 bg-transparent px-3 py-2 text-sm"
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder="Reply… the client sees it on the review and in the next update"
+          rows={1}
+          value={draft}
+        />
+        <Button
+          disabled={posting || !draft.trim()}
+          onClick={() => void send()}
+          size="sm"
+          type="button"
+          variant="outline"
+        >
+          {posting ? "Posting…" : "Reply"}
+        </Button>
+      </div>
     </li>
   );
 }

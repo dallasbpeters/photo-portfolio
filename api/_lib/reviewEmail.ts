@@ -1,8 +1,14 @@
+import type { ReviewUpdate, UpdateItem } from "../../config/reviewUpdate.js";
 import {
   button,
+  EMAIL_INK_SOFT,
+  EMAIL_RULE,
   type EmailBrand,
   emailFrame,
   escapeHtml,
+  FONT,
+  H3,
+  LABEL,
   P,
   SOFT,
 } from "./emailLayout.js";
@@ -87,4 +93,100 @@ ${button(url, "Open the review")}
     ownerName,
   ].join("\n");
   return { html, subject: `Review: ${review.title}`, text };
+};
+
+/**
+ * The follow-up to a client's comments: a short note, then what changed
+ * since the last email (replies to their comments, comments resolved), and
+ * the link back. Their words are quoted so they needn't open the page to
+ * know which comment a reply answers.
+ */
+export interface ReviewUpdateInput {
+  brand: EmailBrand;
+  note: string;
+  ownerName: string;
+  review: ReviewDto;
+  update: ReviewUpdate;
+  url: string;
+}
+
+const MAX_QUOTE = 280;
+const SPACES = /\s+/g;
+
+const clip = (s: string): string => {
+  const flat = s.replace(SPACES, " ").trim();
+  return flat.length > MAX_QUOTE ? `${flat.slice(0, MAX_QUOTE - 1)}…` : flat;
+};
+
+const QUOTE = `style="margin:0 0 8px;padding:0 0 0 12px;font-family:${FONT};border-left:3px solid ${EMAIL_RULE};font-size:14px;line-height:1.55;color:${EMAIL_INK_SOFT}"`;
+
+const itemHtml = (item: UpdateItem): string =>
+  `<div style="margin:0 0 18px">
+<p ${LABEL}>${escapeHtml(item.label)}</p>
+${item.comment ? `<p ${QUOTE}>${escapeHtml(clip(item.comment))}</p>` : ""}
+${item.reply ? `<p ${P}>${escapeHtml(item.reply).replace(LINE_BREAK, "<br>")}</p>` : ""}
+</div>`;
+
+const itemText = (item: UpdateItem): string =>
+  [`${item.label}`, item.comment ? `> ${clip(item.comment)}` : "", item.reply]
+    .filter(Boolean)
+    .join("\n");
+
+export const reviewUpdateEmail = ({
+  brand,
+  note,
+  ownerName,
+  review,
+  update,
+  url,
+}: ReviewUpdateInput) => {
+  const who = review.clientName.trim().split(WORD_BREAK)[0] ?? "";
+  const greeting = who ? `Hi ${who},` : "Hi,";
+  const { replies, resolved } = update;
+  const counts = [
+    replies.length > 0
+      ? `${replies.length} ${replies.length === 1 ? "reply" : "replies"} to your comments`
+      : "",
+    resolved.length > 0
+      ? `${resolved.length} ${resolved.length === 1 ? "comment" : "comments"} marked resolved`
+      : "",
+  ].filter(Boolean);
+  const intro =
+    note.trim() ||
+    (counts.length > 0
+      ? `I've been through your comments on the review: ${counts.join(" and ")}.`
+      : "I've updated the review.");
+  const paragraphs = intro
+    .split(PARAGRAPH_BREAK)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const html = emailFrame({
+    brand,
+    content: `<p ${P}>${escapeHtml(greeting)}</p>
+${paragraphs.map((p) => `<p ${P}>${escapeHtml(p).replace(LINE_BREAK, "<br>")}</p>`).join("")}
+${replies.length > 0 ? `<p ${H3}>Replies</p>${replies.map(itemHtml).join("")}` : ""}
+${resolved.length > 0 ? `<p ${H3}>Resolved</p>${resolved.map(itemHtml).join("")}` : ""}
+${button(url, "Open the review")}
+<p ${SOFT}>Reply to this email, or comment on the review, with anything else.</p>
+<p ${P}>${escapeHtml(ownerName)}</p>`,
+    kicker: "Review update",
+    preheader: counts.join(" · ") || paragraphs[0] || "",
+    title: review.title,
+  });
+  const text = [
+    greeting,
+    "",
+    intro,
+    ...(replies.length > 0
+      ? ["", "REPLIES", "", ...replies.map(itemText)]
+      : []),
+    ...(resolved.length > 0
+      ? ["", "RESOLVED", "", ...resolved.map(itemText)]
+      : []),
+    "",
+    url,
+    "",
+    ownerName,
+  ].join("\n");
+  return { html, subject: `Update on your comments: ${review.title}`, text };
 };

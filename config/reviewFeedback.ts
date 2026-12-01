@@ -16,6 +16,8 @@ export interface ReviewFeedback {
   author: string;
   body: string;
   createdAt: string;
+  /** Written by the designer (signed in), not the client: a reply. */
+  fromDesigner?: true;
   id: string;
   /** The client's own boxes, arrows and strokes, in the screen's fractions. */
   marks: ReviewMark[];
@@ -23,6 +25,8 @@ export interface ReviewFeedback {
   pinId: string;
   /** Answered or dealt with; still shown, set back. */
   resolved: boolean;
+  /** When it was last marked resolved, ISO; absent on older comments. */
+  resolvedAt?: string;
   /** The screen it's about; empty for a comment on the review as a whole. */
   screenId: string;
   /** Where it's pinned on the screen, as fractions; null when it isn't. */
@@ -60,7 +64,12 @@ export const cleanFeedback = (v: unknown): ReviewFeedback | null => {
   const x = spot(raw.x);
   const y = spot(raw.y);
   const created = new Date(String(raw.createdAt ?? ""));
+  const resolvedAt = new Date(String(raw.resolvedAt ?? ""));
   return {
+    ...(raw.fromDesigner === true ? { fromDesigner: true as const } : {}),
+    ...(raw.resolved === true && !Number.isNaN(resolvedAt.getTime())
+      ? { resolvedAt: resolvedAt.toISOString() }
+      : {}),
     author: str(raw.author, MAX_AUTHOR) || "Client",
     body,
     createdAt: Number.isNaN(created.getTime())
