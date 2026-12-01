@@ -160,10 +160,8 @@
 }
 
 .guide__summary {
-  overflow: hidden;
-  text-overflow: ellipsis;
   color: var(--color-muted-ink);
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .guide__step[data-state="later"] .guide__line {

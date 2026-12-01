@@ -126,11 +126,9 @@
 }
 
 .stage-stepper__title {
-  overflow: hidden;
-  text-overflow: ellipsis;
   font-size: var(--control-font-size, 13px);
   font-weight: 600;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .stage-stepper__item[data-status="not-yet-available"] .stage-stepper__title {

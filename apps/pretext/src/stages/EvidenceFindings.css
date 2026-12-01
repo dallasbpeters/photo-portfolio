@@ -233,9 +233,7 @@
 }
 .topic-card .topic-card__description {
   display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .topic-card__header .button {
   padding-block: 0;
