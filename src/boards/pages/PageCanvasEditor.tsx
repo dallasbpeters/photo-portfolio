@@ -60,6 +60,15 @@ const canvasShortcut = (
   }
 };
 
+/** The root layers left out at the narrow width being edited, if any. */
+const hiddenLayers = (editor: ReturnType<typeof usePageCanvas>) =>
+  editor.atBreakpoint
+    ? {
+        ids: editor.page.breakpoints?.[editor.atBreakpoint.at]?.hidden ?? [],
+        on: editor.atBreakpoint.at,
+      }
+    : undefined;
+
 export function PageCanvasEditor({
   frame,
   onChange,
@@ -266,13 +275,16 @@ export function PageCanvasEditor({
               {elements.length ? (
                 <PageLayerList
                   elements={elements}
+                  hidden={hiddenLayers(editor)}
                   onChange={reorderLayers}
                   onSelect={(id) => {
                     setSelected(id);
                     setPlaying(false);
                   }}
+                  onToggle={editor.toggleSelected}
                   onUngroup={editor.ungroupLayer}
                   selected={selected}
+                  selection={editor.selection}
                 />
               ) : (
                 <p className="page-builder__hint">

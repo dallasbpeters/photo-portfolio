@@ -229,6 +229,20 @@ it("selects several layers with shift or a marquee, then moves, copies and remov
   await fire("pointerup", at(500, 250));
   expect(host.querySelectorAll(".page-builder__selection")).toHaveLength(2);
 
+  // Shift-click in the layers list adds to the selection too.
+  const layer = (name: string) =>
+    [...host.querySelectorAll<HTMLButtonElement>(".page-builder__layer")].find(
+      (row) => row.textContent?.endsWith(name)
+    );
+  await act(() => layer("One")?.click());
+  await act(() =>
+    layer("Two")?.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, shiftKey: true })
+    )
+  );
+  expect(layer("One")?.getAttribute("aria-pressed")).toBe("true");
+  expect(layer("Two")?.getAttribute("aria-pressed")).toBe("true");
+
   // ⌘A selects every layer.
   await userEvent.keyboard("{Meta>}a{/Meta}");
   expect(host.querySelectorAll(".page-builder__selection")).toHaveLength(2);
@@ -262,6 +276,7 @@ it("lays the page out for tablet and phone without touching desktop", async () =
   // Hidden on the phone, still on desktop.
   await act(() => page.getByRole("button", { name: "Hide on phone" }).click());
   expect(latest?.breakpoints?.phone?.hidden).toEqual([one.id]);
+  expect(host.querySelector('[aria-label="Hidden on phone"]')).toBeTruthy();
   expect(host.querySelector('[aria-label="Move One"]')).toBeNull();
   await act(() =>
     page.getByRole("button", { exact: true, name: "Desktop" }).click()
