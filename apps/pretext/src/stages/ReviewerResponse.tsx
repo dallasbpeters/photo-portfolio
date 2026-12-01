@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Badge } from "../kit/Badge";
 import { Button } from "../kit/Button";
 import { Card } from "../kit/Card";
@@ -47,6 +47,17 @@ const REVIEWED_FIELDS: (keyof ReviewComment)[] = [
   "category",
 ];
 
+/** Sent by the Status panel's Begin Reviewer Response. */
+export const BEGIN_REVIEW_EVENT = "pretext:begin-review";
+// Set when the request comes before the form is on screen (e.g. from Setup).
+let beginPending = false;
+
+/** Opens the start form, switching the Drafting view to it if needed. */
+export function beginReviewerResponse() {
+  beginPending = true;
+  window.dispatchEvent(new Event(BEGIN_REVIEW_EVENT));
+}
+
 function StartRound({
   number,
   onStart,
@@ -57,9 +68,26 @@ function StartRound({
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [notes, setNotes] = useState("");
+  // The Status panel's Begin Reviewer Response opens this form.
+  useEffect(() => {
+    const begin = () => {
+      beginPending = false;
+      setOpen(true);
+      requestAnimationFrame(() =>
+        document
+          .getElementById("reviewer-response-start")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" })
+      );
+    };
+    if (beginPending) {
+      begin();
+    }
+    window.addEventListener(BEGIN_REVIEW_EVENT, begin);
+    return () => window.removeEventListener(BEGIN_REVIEW_EVENT, begin);
+  }, []);
   if (!open) {
     return (
-      <Card title="Reviews received?">
+      <Card id="reviewer-response-start" title="Reviews received?">
         <Text>
           Add the reviewer letters, triage and reply to each comment, and
           Pretext compiles your approved replies into a response letter. The
@@ -72,7 +100,7 @@ function StartRound({
     );
   }
   return (
-    <Card title={`Start round ${number}`}>
+    <Card id="reviewer-response-start" title={`Start round ${number}`}>
       <form
         className="review__form"
         onSubmit={(event) => {

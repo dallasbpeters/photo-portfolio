@@ -4,7 +4,7 @@ import Download04Icon from "@hugeicons-pro/core-stroke-sharp/Download04Icon";
 import Edit02Icon from "@hugeicons-pro/core-stroke-sharp/Edit02Icon";
 import FloppyDiskIcon from "@hugeicons-pro/core-stroke-sharp/FloppyDiskIcon";
 import Share08Icon from "@hugeicons-pro/core-stroke-sharp/Share08Icon";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Badge } from "../kit/Badge";
 import { Button } from "../kit/Button";
 import {
@@ -25,7 +25,11 @@ import { downloadText } from "./downloadText";
 import { Glyph } from "./Glyph";
 import { ManuscriptView } from "./ManuscriptView";
 import { markGenerated, SectionProvenance } from "./Provenance";
-import { ReviewChanges, ReviewerResponse } from "./ReviewerResponse";
+import {
+  BEGIN_REVIEW_EVENT,
+  ReviewChanges,
+  ReviewerResponse,
+} from "./ReviewerResponse";
 import { StageLocked } from "./StageParts";
 import { StageTip } from "./StudyTips";
 import {
@@ -213,6 +217,16 @@ export function DraftingStage({
   const { toast } = useToast();
   const [saved, setSaved] = useState<string | null>(null);
   const drafted = draftedSections(state).length;
+  // Begin Reviewer Response (Status panel) needs a view that shows the form.
+  useEffect(() => {
+    const show = () => {
+      if (view === "setup") {
+        onView("plan");
+      }
+    };
+    window.addEventListener(BEGIN_REVIEW_EVENT, show);
+    return () => window.removeEventListener(BEGIN_REVIEW_EVENT, show);
+  }, [onView, view]);
   const head = (
     <header className="stage-head">
       <Text variant="h1">Manuscript Drafting</Text>

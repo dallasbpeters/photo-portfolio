@@ -22,6 +22,7 @@ import { Tooltip } from "../kit/Tooltip";
 import { go, projectPath } from "../navigation";
 import { downloadText } from "./downloadText";
 import { Glyph } from "./Glyph";
+import { beginReviewerResponse } from "./ReviewerResponse";
 import {
   chapterTypes,
   DRAFTED_WORDS,
@@ -383,16 +384,28 @@ export function DraftingStatusPanel({
             Start a review round for this manuscript version to address the
             reviewers' comments and revise it into a new version.
           </Card>
-          <Button
-            disabled={!state.submitted}
-            leadingIcon={<Glyph icon={Mail01Icon} />}
-            onClick={() =>
-              toast("Reviewer Response opens once comments are imported.")
+          <Tooltip
+            content={
+              state.submitted
+                ? "Opens the review round form below the manuscript."
+                : "Submit the manuscript first. Reviews come back on a submitted version."
             }
-            variant="ghost"
           >
-            Begin Reviewer Response
-          </Button>
+            <Button
+              disabled={!state.submitted}
+              leadingIcon={<Glyph icon={Mail01Icon} />}
+              onClick={beginReviewerResponse}
+              variant="ghost"
+            >
+              Begin Reviewer Response
+            </Button>
+          </Tooltip>
+          {state.submitted ? null : (
+            <Text variant="small">
+              Submit the manuscript first. Reviews come back on a submitted
+              version.
+            </Text>
+          )}
         </div>
       }
       onOpenChange={panel.onOpenChange}
