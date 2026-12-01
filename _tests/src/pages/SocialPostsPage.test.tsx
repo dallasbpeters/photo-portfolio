@@ -73,6 +73,8 @@ vi.mock("../../../src/services/brandKitService", () => {
   return {
     brandKitsApi: {
       get: () => Promise.resolve(kit()),
+      // The page looks a short /brand/<slug> link up in the list.
+      list: () => Promise.resolve([kit()]),
       save: (_id: string, doc: { socialPosts: GuidePost[] }) => {
         state.posts = doc.socialPosts;
         state.saves.push(doc.socialPosts);
@@ -101,6 +103,7 @@ const mount = async () => {
             element={<SocialPostsPage />}
             path="/admin/brand-kits/:kitId/social"
           />
+          <Route element={<SocialPostsPage />} path="/brand/:kitId/social" />
         </Routes>
       </MemoryRouter>
     )

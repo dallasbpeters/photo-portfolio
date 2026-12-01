@@ -221,6 +221,11 @@ export interface BrandKitDoc {
    * component styles.
    */
   paletteFrom: string | null;
+  /**
+   * Whether the guide at /brand/<slug> opens for anyone, read-only, with no
+   * sign-in. Off until switched on; a sub-brand's own, never inherited.
+   */
+  publicGuide?: boolean;
   references: BrandReference[];
   /**
    * What scanning the brand's websites found, one per site: components, type
@@ -256,6 +261,7 @@ export const EMPTY_KIT: BrandKitDoc = {
   onBrand: [],
   palette: [],
   paletteFrom: null,
+  publicGuide: false,
   references: [],
   scans: [],
   shaders: [],
@@ -442,6 +448,7 @@ export const sanitizeKitDoc = (input: unknown): BrandKitDoc => {
       typeof raw.paletteFrom === "string" && UUID.test(raw.paletteFrom)
         ? raw.paletteFrom.toLowerCase()
         : null,
+    publicGuide: raw.publicGuide === true,
     references: sanitizeReferences(raw.references),
     scans: sanitizeScans(raw.scans),
     shaders: cleanKitShaders(raw.shaders),
@@ -513,6 +520,7 @@ export const resolveKitDoc = (
     onBrand: ownOrInherited(child.onBrand, parent.onBrand),
     palette: ownOrInherited(child.palette, parent.palette),
     paletteFrom: child.paletteFrom ?? parent.paletteFrom,
+    publicGuide: child.publicGuide === true,
     references: ownOrInherited(child.references, parent.references),
     scans: child.websites.length > 0 ? child.scans : parent.scans,
     shaders: ownOrInherited(child.shaders, parent.shaders),

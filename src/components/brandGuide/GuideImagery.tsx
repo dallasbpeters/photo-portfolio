@@ -196,12 +196,17 @@ export function DownloadsHub({
 }: {
   brand: string;
   doc: BrandKitDoc;
-  onDesignMd: () => void;
+  /** Left out on a public guide: DESIGN.md is made for signed-in admins. */
+  onDesignMd?: () => void;
 }) {
   return (
     <section className="guide-sec" id="downloads">
       <GuideSectionHead
-        intro="Every logo, the palette and the brand as DESIGN.md, in one place."
+        intro={
+          onDesignMd
+            ? "Every logo, the palette and the brand as DESIGN.md, in one place."
+            : "Every logo and the palette, in one place."
+        }
         title="Downloads"
       />
       {doc.logos.length > 0 ? (
@@ -223,18 +228,20 @@ export function DownloadsHub({
           <PaletteFiles brand={brand} doc={doc} />
         </HubBlock>
       ) : null}
-      <HubBlock label="For agents">
-        <ul className="hub-list">
-          <li className="hub-list__row">
-            <span>
-              DESIGN.md: the whole brand, for coding and design agents.
-            </span>
-            <button className="guide-btn" onClick={onDesignMd} type="button">
-              <FileText aria-hidden size={14} /> DESIGN.md
-            </button>
-          </li>
-        </ul>
-      </HubBlock>
+      {onDesignMd ? (
+        <HubBlock label="For agents">
+          <ul className="hub-list">
+            <li className="hub-list__row">
+              <span>
+                DESIGN.md: the whole brand, for coding and design agents.
+              </span>
+              <button className="guide-btn" onClick={onDesignMd} type="button">
+                <FileText aria-hidden size={14} /> DESIGN.md
+              </button>
+            </li>
+          </ul>
+        </HubBlock>
+      ) : null}
     </section>
   );
 }
