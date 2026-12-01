@@ -22,7 +22,8 @@ import { signScreens } from "../_lib/reviewImages.js";
 /**
  * Screens captured by the eve audit agent, for apps behind a login.
  *
- *   POST { slug, url, loginUrl?, pages? } → { session }
+ *   POST { slug, url, loginUrl?, pages?, flow? } → { session }
+ *        (with `flow`, only that flow is captured: "Review a flow")
  *   GET  ?session=…&slug=…               → { state: "running", phase }
  *                                         | { state: "done", screens, note }
  *                                         | { state: "failed", error }
@@ -124,8 +125,11 @@ const start = async (req: VercelRequest, res: VercelResponse) => {
   const pages = Number.isInteger(body.pages)
     ? Math.min(MAX_AGENT_PAGES, Math.max(1, body.pages as number))
     : DEFAULT_AGENT_PAGES;
+  const flow =
+    typeof body.flow === "string" ? body.flow.trim().slice(0, 600) : "";
   const session = await startCapture({
     brief: cleanBrief(body.brief),
+    flow,
     loginUrl,
     pages,
     url,

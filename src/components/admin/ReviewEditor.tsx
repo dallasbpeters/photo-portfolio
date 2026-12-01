@@ -83,6 +83,7 @@ export function ReviewEditor({
     phase,
     redoAudit,
     runAudit,
+    runFlowReview,
     runLoginAudit,
     stopCapture,
   } = useReviewAudit({ latest, setDraft });
@@ -370,6 +371,7 @@ export function ReviewEditor({
                   ? agentStatus || AUDIT_LABELS.exploring
                   : "Capture behind login",
               onAudit: () => void runAudit(),
+              onFlow: () => void runFlowReview(),
               onLoginAudit: () => void runLoginAudit(),
               onRedo: hasAudit(draft.doc) ? () => void redoAudit() : undefined,
               onStop: phase === "exploring" ? stopCapture : undefined,

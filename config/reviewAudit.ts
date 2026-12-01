@@ -372,3 +372,28 @@ export const mergeAudit = (review: ReviewDoc, audit: UxAudit): ReviewDoc => {
         : appendRich(review.summary, summary),
   };
 };
+
+/**
+ * A flow's audit into a review that already has its own: only pins, on the
+ * flow's screens. The review's summary, sections and coverage stay as they
+ * are, since this audit saw a few screens, not the whole app.
+ */
+export const mergeFlowAudit = (
+  review: ReviewDoc,
+  audit: UxAudit
+): ReviewDoc => ({
+  ...review,
+  screens: review.screens.map((screen) => {
+    const pins = screenAuditPins(audit, screen.id);
+    return pins.length === 0
+      ? screen
+      : { ...screen, pins: [...screen.pins, ...pins] };
+  }),
+});
+
+/** The audit's findings placed on one screen, as notes. */
+export const screenAuditPins = (
+  audit: UxAudit,
+  screenId: string
+): ReviewPin[] =>
+  audit.findings.filter((f) => f.screenId === screenId).map(findingPin);

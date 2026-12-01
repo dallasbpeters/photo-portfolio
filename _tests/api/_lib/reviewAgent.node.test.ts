@@ -259,3 +259,21 @@ describe("startCapture", () => {
     });
   });
 });
+
+describe("flowMessage", () => {
+  it("keeps the agent to the one flow it was given", async () => {
+    const { flowMessage } = await import("../../../api/_lib/reviewAgent.js");
+    const message = flowMessage({
+      flow: "Begin a Reviewer Response on GLM-trial",
+      loginUrl: "https://pretext.viask.ai/login",
+      pages: 15,
+      url: "https://pretext.viask.ai/manuscripts",
+    });
+    expect(message).toContain("Capture ONE user flow");
+    expect(message).toContain(
+      "<flow>\nBegin a Reviewer Response on GLM-trial\n</flow>"
+    );
+    expect(message).toContain("at most 15 screens");
+    expect(message).toContain("Return `checks` as an empty list.");
+  });
+});

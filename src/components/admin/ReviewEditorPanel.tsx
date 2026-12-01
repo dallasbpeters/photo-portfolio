@@ -1,6 +1,6 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import SearchVisualIcon from "@hugeicons-pro/core-stroke-standard/SearchVisualIcon";
-import { KeyRound, RotateCcw, ScanSearch, Square } from "lucide-react";
+import { KeyRound, RotateCcw, Route, ScanSearch, Square } from "lucide-react";
 import type { ReactNode } from "react";
 import { useBrandKits } from "../../hooks/useBrandKits";
 import type { ReviewRecord } from "../../services/reviewService";
@@ -35,6 +35,7 @@ export function ReviewEditorPanel({
     label: string;
     loginLabel: string;
     onAudit: () => void;
+    onFlow: () => void;
     onLoginAudit: () => void;
     /** Runs the audit again, replacing its last results; absent before one. */
     onRedo?: () => void;
@@ -175,6 +176,16 @@ export function ReviewEditorPanel({
               Redo audit
             </Button>
           ) : null}
+          <Button
+            disabled={audit.running}
+            onClick={audit.onFlow}
+            title="Name a start page and a flow: the agent signs in, captures just that flow's steps into this review, and the audit pins findings on them"
+            type="button"
+            variant="outline"
+          >
+            <Route size={14} />
+            Review a flow
+          </Button>
           <Button
             disabled={audit.running}
             onClick={audit.onLoginAudit}

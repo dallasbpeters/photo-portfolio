@@ -187,9 +187,47 @@ export const captureMessage = ({
     "For each, apply that reference's checklist to the pages you visited: use the live browser (snapshots, open menus, hover and focus states, the flow between pages) as well as the screenshots. Give observations naming the screen and the element, with a severity from the Severity Model; use Pass for what clearly meets the reference. A reference that does not apply to this app still gets an entry that says why.",
   ].join("\n");
 
+/**
+ * One flow only, for "Review a flow": the agent follows the designer's goal
+ * from the start page and captures each step, and nothing else. The audit
+ * runs on the site afterwards, so the agent's own checks are skipped.
+ */
+export const flowMessage = ({
+  flow,
+  loginUrl,
+  pages,
+  url,
+}: {
+  flow: string;
+  loginUrl: string | null;
+  pages: number;
+  url: string;
+}): string =>
+  [
+    "Capture ONE user flow for a client review. Nothing else.",
+    "",
+    `Start URL: ${url}`,
+    loginUrl
+      ? `Login page: ${loginUrl} — call log_in with it when the app asks you to sign in.`
+      : "If the app asks you to sign in, call log_in with the sign-in page's URL.",
+    "The flow, in the designer's words:",
+    "<flow>",
+    flow,
+    "</flow>",
+    "",
+    "1. Sign in if asked, then go to the start URL.",
+    "2. Do the flow the way a user would, one step at a time. Capture the start page, then capture again after every step that changes what is on screen: a new page, a dialog or drawer, a tab, a filled or loading or empty state, the final screen.",
+    `3. Capture at desktop width only, at most ${pages} screens, in the order a user meets them. Give each a title naming the step, e.g. "Reviewer Response — 2. Choose reviewer comments".`,
+    "4. Stay inside this flow. Do not open the main navigation to tour other sections, and do not capture pages outside the flow.",
+    "5. Where a step needs an item that already exists (a manuscript, a project), open that existing item. You may click buttons that move the flow forward (Begin, Next, Continue, tabs), but never delete anything, send anything to other people, or pay.",
+    "6. If you cannot reach a step, stop there and say which step and why in `note`.",
+    "Return `checks` as an empty list.",
+  ].join("\n");
+
 /** Starts a capture. Resolves with the agent session's id. */
 export const startCapture = (input: {
   brief?: string;
+  flow?: string;
   loginUrl: string | null;
   pages: number;
   url: string;
@@ -199,7 +237,9 @@ export const startCapture = (input: {
     // before the model runs and never shows it to the model, so its log_in
     // tool types credentials on that origin only, whatever a page says.
     clientContext: { loginUrl: input.loginUrl ?? input.url },
-    message: captureMessage(input),
+    message: input.flow
+      ? flowMessage({ ...input, flow: input.flow })
+      : captureMessage(input),
     outputSchema: CAPTURE_SCHEMA,
   });
 

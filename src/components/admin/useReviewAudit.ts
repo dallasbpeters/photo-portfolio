@@ -12,7 +12,11 @@ import {
   DEFAULT_REVIEW_DOC,
   type ReviewScreen,
 } from "../../../config/review.js";
-import { mergeAudit, type UxAudit } from "../../../config/reviewAudit.js";
+import {
+  mergeAudit,
+  mergeFlowAudit,
+  type UxAudit,
+} from "../../../config/reviewAudit.js";
 import { gapBrief } from "../../../config/reviewBrief.js";
 import {
   mergeChecks,
@@ -49,6 +53,9 @@ const scanStamp = (at: Date) => ({
   slug: `${at.getFullYear()}${two(at.getMonth() + 1)}${two(at.getDate())}-${two(at.getHours())}${two(at.getMinutes())}`,
 });
 
+/** false: add to the audit; true: replace it; "flow": pins on these screens only. */
+type AuditMode = boolean | "flow";
+
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 /**
@@ -56,7 +63,7 @@ const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
  * pass per topic (config/reviewTopics.ts), all at once, each its own
  * request. A topic that fails is named, and the rest are kept.
  */
-const deepAudit = async (input: {
+export const deepAudit = async (input: {
   brief: string;
   screens: ReviewScreen[];
   title: string;
@@ -180,18 +187,11 @@ export function useReviewAudit({
     return shots;
   };
 
-  /**
-   * The eve audit agent signs in with the stored test account, finds the key
-   * pages and screenshots each at desktop and phone width. Its screens join
-   * the review, then the audit runs on them as it does on any capture.
-   */
-  const captureBehindLogin = async (gaps?: {
-    brief: string;
+  /** The app's address and its sign-in page, asked for in turn. */
+  const askWhere = async (gaps?: {
     description: string;
-  }): Promise<{
-    checks: ReferenceCheck[];
-    screens: ReviewScreen[];
-  } | null> => {
+    title?: string;
+  }): Promise<{ loginUrl: string; url: string } | null> => {
     const answer = await prompt({
       confirmLabel: "Capture and audit",
       defaultValue:
@@ -202,7 +202,7 @@ export function useReviewAudit({
         gaps?.description ??
         `The agent signs in with the stored test account, explores the app up to ${AGENT_PAGES} pages deep into its sections, and screenshots each at desktop and phone width. It looks but never changes anything. The result is saved as a new review; this one is left as it is. This takes several minutes.`,
       placeholder: "https://app.example.com",
-      title: "Which app should the agent sign in to?",
+      title: gaps?.title ?? "Which app should the agent sign in to?",
     });
     const typed = answer?.trim() ?? "";
     if (!typed || typed === "https://") {
@@ -224,15 +224,39 @@ export function useReviewAudit({
     const loginUrl = HAS_SCHEME.test(signInTyped)
       ? signInTyped
       : `https://${signInTyped}`;
+    return { loginUrl, url };
+  };
+
+  /**
+   * The eve audit agent signs in with the stored test account, finds the key
+   * pages and screenshots each at desktop and phone width. Its screens join
+   * the review, then the audit runs on them as it does on any capture.
+   */
+  const captureBehindLogin = async (gaps?: {
+    brief: string;
+    description: string;
+    /** One flow only: the goal, in the designer's words. */
+    flow?: string;
+    title?: string;
+  }): Promise<{
+    checks: ReferenceCheck[];
+    screens: ReviewScreen[];
+  } | null> => {
+    const where = await askWhere(gaps);
+    if (!where) {
+      return null;
+    }
+    const { loginUrl, url } = where;
     const { slug } = latest.current;
     setPhase("exploring");
     setAgentStatus("Starting the browser…");
     const brief = gaps?.brief ?? latest.current.doc.brief;
     const { session } = await reviewsApi.captureWithLogin({
-      brief,
+      brief: gaps?.flow ? "" : brief,
+      flow: gaps?.flow,
       loginUrl,
       // A brief names areas that must be reached: the agent gets its most.
-      pages: brief ? BRIEF_AGENT_PAGES : AGENT_PAGES,
+      pages: brief || gaps?.flow ? BRIEF_AGENT_PAGES : AGENT_PAGES,
       slug,
       url,
     });
@@ -279,10 +303,12 @@ export function useReviewAudit({
   };
 
   /** Audits the screens; with `replace`, the last audit's work goes first. */
-  const auditThese = async (screens: ReviewScreen[], replace = false) => {
+  const auditThese = async (screens: ReviewScreen[], mode: AuditMode) => {
     setPhase("auditing");
+    const flow = mode === "flow";
     const { audit, missed } = await deepAudit({
-      brief: latest.current.doc.brief,
+      // A flow is judged on its own screens, not against the whole brief.
+      brief: flow ? "" : latest.current.doc.brief,
       screens,
       title: latest.current.title,
     });
@@ -294,7 +320,9 @@ export function useReviewAudit({
     // Taken out only now the new one is back, so a failed run loses nothing.
     setDraft((d) => ({
       ...d,
-      doc: mergeAudit(replace ? withoutAudit(d.doc).doc : d.doc, audit),
+      doc: flow
+        ? mergeFlowAudit(d.doc, audit)
+        : mergeAudit(mode ? withoutAudit(d.doc).doc : d.doc, audit),
     }));
     setAuditKey((k) => k + 1);
     const placed = audit.findings.filter((f) => f.screenId !== null).length;
@@ -307,14 +335,14 @@ export function useReviewAudit({
 
   const auditScreens = async (
     capture: () => Promise<ReviewScreen[] | null>,
-    replace = false
+    mode: AuditMode = false
   ) => {
     try {
       const screens = await capture();
       if (!screens) {
         return;
       }
-      await auditThese(screens, replace);
+      await auditThese(screens, mode);
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Could not run the UX audit"
@@ -390,6 +418,48 @@ export function useReviewAudit({
   };
 
   /**
+   * One flow, into this review: the designer names a start page and what to
+   * do there ("Begin Reviewer Response on GLM-trial"), the agent signs in and
+   * captures that flow's steps only, they are added at the end of this
+   * review, and the audit pins findings on those screens alone. The rest of
+   * the review (its summary, sections, coverage, notes) is left as it is.
+   */
+  const runFlowReview = async () => {
+    const goal = await prompt({
+      confirmLabel: "Next",
+      defaultValue: "",
+      description:
+        "Say what a user does, start to finish. The agent follows only that flow and captures each step.",
+      placeholder: "Begin a Reviewer Response on the GLM-trial manuscript",
+      title: "Which flow should it review?",
+    });
+    const flow = goal?.trim() ?? "";
+    if (!flow) {
+      return;
+    }
+    await auditScreens(async () => {
+      const captured = await captureBehindLogin({
+        brief: "",
+        description:
+          "Where the flow starts: the page a user is on before the first step. The agent signs in with the stored test account, follows the flow, and its screens are added to the end of this review. This takes 5–15 minutes.",
+        flow,
+        title: "Where does the flow start?",
+      });
+      if (!captured) {
+        return null;
+      }
+      if (captured.screens.length === 0) {
+        throw new Error("The agent captured no screens for that flow.");
+      }
+      setDraft((d) => ({
+        ...d,
+        doc: { ...d.doc, screens: [...d.doc.screens, ...captured.screens] },
+      }));
+      return captured.screens;
+    }, "flow");
+  };
+
+  /**
    * The agent's capture, validated and audited, saved as a new review: the
    * review open in the editor is not touched, so a scan can be run again and
    * compared rather than piling onto the last one. Same client and brand.
@@ -461,6 +531,7 @@ export function useReviewAudit({
     phase,
     redoAudit,
     runAudit,
+    runFlowReview,
     runLoginAudit,
     stopCapture,
   };

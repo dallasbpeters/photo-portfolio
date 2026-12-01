@@ -1,7 +1,7 @@
 import { KeyRound, LogIn } from "lucide-react";
 import { type FormEvent, type RefObject, useState } from "react";
 import { toast } from "sonner";
-import type { ReviewScreen } from "../../../config/review.js";
+import type { ReviewImage, ReviewScreen } from "../../../config/review.js";
 import { browserApi } from "../../services/browserService";
 import { Button } from "../ui/button";
 import {
@@ -76,12 +76,15 @@ const withScheme = (s: string) =>
 
 export function SignedInCaptureButton({
   live,
+  onCaptured,
   onChange,
   slug,
   url,
 }: {
   /** The screen as it is now: a capture takes a while, and edits go on. */
   live: RefObject<ReviewScreen>;
+  /** After the new picture is on the screen: the model reviews it. */
+  onCaptured?: (image: ReviewImage, sourceUrl: string) => void;
   onChange: ScreenUpdate;
   slug: string;
   /** The page address as typed in the screen's field. */
@@ -110,6 +113,7 @@ export function SignedInCaptureButton({
       replaceScreenImage(live.current, step.image, onChange, {
         sourceUrl: target,
       });
+      onCaptured?.(step.image, target);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Could not capture";
       if (message.includes("saved login")) {

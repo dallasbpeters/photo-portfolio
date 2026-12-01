@@ -185,6 +185,8 @@ export const reviewsApi = {
   /** Starts an agent capture of an app behind a login. Returns its session. */
   captureWithLogin: async (input: {
     brief?: string;
+    /** One flow only, in the designer's words. */
+    flow?: string;
     loginUrl?: string;
     pages?: number;
     slug: string;

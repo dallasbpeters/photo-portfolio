@@ -1,4 +1,4 @@
-import { Camera, Trash2, Upload } from "lucide-react";
+import { Camera, Sparkles, Trash2, Upload } from "lucide-react";
 import {
   type ChangeEvent,
   type MouseEvent,
@@ -50,6 +50,7 @@ import "./ReviewScreenEditor.css";
 import { AccessibilityScanButton } from "./AccessibilityScanButton";
 import { SignedInCaptureButton } from "./SignedInCaptureButton";
 import { useReviewMarkup } from "./useReviewMarkup";
+import { useScreenReview } from "./useScreenReview";
 
 const VIEWPORT_ITEMS = [
   { label: "Desktop (1440)", value: "desktop" },
@@ -101,6 +102,7 @@ export function ReviewScreenEditor({
   const [isCapturing, setIsCapturing] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
+  const screenReview = useScreenReview(onChange);
   const rootRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!focus) {
@@ -178,6 +180,7 @@ export function ReviewScreenEditor({
         viewport: screen.viewport,
       });
       replaceScreenImage(live.current, image, onChange, { sourceUrl: target });
+      void screenReview.review({ ...live.current, image, sourceUrl: target });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not capture");
     } finally {
@@ -199,7 +202,9 @@ export function ReviewScreenEditor({
         undefined,
         `reviews/${slug}`
       );
-      replaceScreenImage(live.current, { ...size, url: stored }, onChange);
+      const image = { ...size, url: stored };
+      replaceScreenImage(live.current, image, onChange);
+      void screenReview.review({ ...live.current, image });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Upload failed");
     } finally {
@@ -382,6 +387,9 @@ export function ReviewScreenEditor({
         </Button>
         <SignedInCaptureButton
           live={live}
+          onCaptured={(image, sourceUrl) =>
+            void screenReview.review({ ...live.current, image, sourceUrl })
+          }
           onChange={onChange}
           slug={slug}
           url={url}
@@ -398,6 +406,16 @@ export function ReviewScreenEditor({
         {onAddDesignedScreen ? (
           <ReviewPageDesignPicker onAdd={onAddDesignedScreen} />
         ) : null}
+        <Button
+          disabled={screenReview.reviewing || !screen.image}
+          onClick={() => void screenReview.review(live.current)}
+          title="The model reviews this screen and adds its findings as notes here"
+          type="button"
+          variant="outline"
+        >
+          <Sparkles size={14} />
+          {screenReview.reviewing ? "Reviewing…" : "Review this screen"}
+        </Button>
         <AccessibilityScanButton
           live={live}
           onChange={onChange}
