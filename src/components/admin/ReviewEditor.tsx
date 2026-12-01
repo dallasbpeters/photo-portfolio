@@ -2,7 +2,6 @@ import { ChevronsDownUp, ChevronsUpDown, Plus } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import type { BrandKitDoc } from "../../../config/brandKit.js";
-import { newItemId } from "../../../config/proposal.js";
 import type { ReviewDoc, ReviewScreen } from "../../../config/review.js";
 import { MAX_REVIEW_CONCEPTS } from "../../../config/reviewConcept.js";
 import { hasAudit } from "../../../config/reviewRedo.js";
@@ -15,6 +14,7 @@ import { useSiteSettings } from "../../theme/SiteSettingsProvider";
 import { reviewAccentStyle } from "../review/ReviewMarkup";
 import { Button } from "../ui/button";
 import { Label } from "../ui/label";
+import { blankScreen, CopyScreensDialog } from "./CopyScreensDialog";
 import { EditorBlock, useCollapsedBlocks } from "./EditorBlock";
 import { EditorShell } from "./EditorShell";
 import { KitStyleSyncProvider } from "./kitStyleSync";
@@ -273,22 +273,8 @@ export function ReviewEditor({
     [draft.doc.screens]
   );
 
-  const addScreen = () =>
-    setDoc({
-      screens: [
-        ...draft.doc.screens,
-        {
-          id: newItemId(),
-          image: null,
-          marks: [],
-          note: "",
-          pins: [],
-          sourceUrl: "",
-          title: "",
-          viewport: "desktop",
-        },
-      ],
-    });
+  const addScreens = (screens: ReviewScreen[]) =>
+    setDoc({ screens: [...draft.doc.screens, ...screens] });
 
   // Stable, so typing in one screen leaves every other (memoised) screen be.
   const addDesignedScreen = useCallback(
@@ -539,7 +525,15 @@ export function ReviewEditor({
                     {isSyncingPages ? "Syncing pages…" : "Sync page designs"}
                   </Button>
                 ) : null}
-                <Button onClick={addScreen} type="button" variant="ghost">
+                <CopyScreensDialog
+                  currentSlug={draft.slug}
+                  onAdd={addScreens}
+                />
+                <Button
+                  onClick={() => addScreens([blankScreen()])}
+                  type="button"
+                  variant="ghost"
+                >
                   <Plus size={14} /> Add screen
                 </Button>
               </div>
