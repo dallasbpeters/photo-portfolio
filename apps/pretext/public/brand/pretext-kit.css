@@ -5,7 +5,7 @@
 @import url("https://fonts.googleapis.com/css?family=Literata:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 :root {
   --font-f1dkruyp: "Geist", ui-sans-serif, system-ui, sans-serif;
-  --color-primary: oklch(48.433% 0.27304 268.429);
+  --color-primary: oklch(45.433% 0.27304 268.429);
   --color-background: oklch(97.9553% 0.005714 84.566);
   --color-muted: oklch(10.0082% 0.01201 144.613);
   --color-ink: oklch(51.0686% 0.012472 136.601);
@@ -20,7 +20,7 @@
   --color-muted-ink: oklch(30.6143% 0.012658 140.468);
   --color-warning: oklch(63.117% 0.141373 43.755);
   --font-f471fiq: "Literata", ui-sans-serif, system-ui, sans-serif;
-  --kit-primary: oklch(48.433% 0.27304 268.429);
+  --kit-primary: oklch(45.433% 0.27304 268.429);
   --kit-background: oklch(97.9553% 0.005714 84.566);
   --kit-muted: oklch(10.0082% 0.01201 144.613);
   --kit-ink: oklch(51.0686% 0.012472 136.601);
