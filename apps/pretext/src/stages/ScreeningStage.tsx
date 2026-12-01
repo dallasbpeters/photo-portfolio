@@ -96,7 +96,7 @@ function PaperRow({
                 <Badge
                   className="screening__ai"
                   title="Suggested by AI. A person has not reviewed it yet."
-                  variant="ai-draft"
+                  variant="ai"
                 >
                   AI suggested
                 </Badge>

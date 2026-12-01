@@ -3,8 +3,8 @@ import type { FindingOrigin } from "./useStudy";
 
 /**
  * Who wrote it, in one icon and one phrase, the same on every screen
- * (Vin #126). The robot face in orange marks an AI draft no person has
- * edited; a pencil marks an AI draft a person has edited; a person marks
+ * (Vin #126). The robot face (the kit's AI badge) marks an AI draft no
+ * person has edited; a pencil marks an AI draft a person has edited; a person marks
  * text a person wrote. Whether it is approved is a separate badge.
  */
 export const PROVENANCE: Record<
@@ -12,14 +12,14 @@ export const PROVENANCE: Record<
   {
     label: string;
     title: string;
-    variant: "ai-draft" | "ai-edited" | "human";
+    variant: "ai" | "ai-edited" | "human";
   }
 > = {
   ai: {
     label: "AI draft",
     title:
       "Drafted by AI from your study results. No one has edited it. Check it against the source before you rely on it.",
-    variant: "ai-draft",
+    variant: "ai",
   },
   edited: {
     label: "AI draft, edited",
