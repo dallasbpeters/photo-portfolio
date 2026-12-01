@@ -51,6 +51,7 @@ export default defineConfig({
     include: [
       "@base-ui/react/accordion",
       "react-dom/server",
+      "web-push",
       "@base-ui/react/avatar",
       "@base-ui/react/collapsible",
       "@base-ui/react/menu",
