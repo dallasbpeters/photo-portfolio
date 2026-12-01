@@ -1,4 +1,3 @@
-import ArrowLeft01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowLeft01Icon";
 import ArrowRight01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowRight01Icon";
 import CircleLock02Icon from "@hugeicons-pro/core-stroke-sharp/CircleLock02Icon";
 import DashboardSquare01Icon from "@hugeicons-pro/core-stroke-sharp/DashboardSquare01Icon";
@@ -371,13 +370,6 @@ function FullTextProgressPanel({
       className="study-panel study-panel--right"
       footer={
         <div className="study-panel__actions">
-          <Button
-            leadingIcon={<Glyph icon={ArrowLeft01Icon} />}
-            onClick={() => go(projectPath(project, "evidence"))}
-            variant="no-border-text"
-          >
-            Back to Evidence Screening
-          </Button>
           <Button
             disabled={Boolean(blocker)}
             leadingIcon={

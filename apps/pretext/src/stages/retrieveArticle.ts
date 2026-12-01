@@ -74,6 +74,8 @@ export async function sourceFor(
   const citation = {
     authors: hit.authorString,
     journal: hit.journalTitle,
+    origin: "pubmed" as const,
+    pmid: hit.source === "MED" ? hit.id : undefined,
     published: hit.firstPublicationDate ?? hit.pubYear,
     url: `https://europepmc.org/article/${encodeURIComponent(hit.source)}/${encodeURIComponent(hit.id)}`,
   };

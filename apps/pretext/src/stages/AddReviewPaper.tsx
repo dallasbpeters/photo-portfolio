@@ -55,10 +55,13 @@ export function AddReviewPaper({
   state,
   update,
   onAdded,
+  primary = false,
 }: {
   state: StudyState;
   update: UpdateStudy;
   onAdded: (id: string) => void;
+  /** The screen's main action, as in an empty state. */
+  primary?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [method, setMethod] = useState<Method | null>(null);
@@ -140,7 +143,13 @@ export function AddReviewPaper({
       method === "pdf" && file
         ? await (await import("./readArticlePdf")).readArticlePdf(file)
         : text.trim();
-    return { source: { text: article }, title: title.trim() };
+    return {
+      source: {
+        origin: method === "pdf" ? ("pdf" as const) : ("text" as const),
+        text: article,
+      },
+      title: title.trim(),
+    };
   }
   async function submit(hit?: Citation) {
     if (pending.current && !pending.current.signal.aborted) {
@@ -188,7 +197,10 @@ export function AddReviewPaper({
       showCloseButton
       title={active?.title ?? "Add paper"}
       trigger={
-        <Button leadingIcon={<Glyph icon={Add01Icon} />} variant="ghost">
+        <Button
+          leadingIcon={<Glyph icon={Add01Icon} />}
+          variant={primary ? "primary" : "ghost"}
+        >
           Add paper
         </Button>
       }

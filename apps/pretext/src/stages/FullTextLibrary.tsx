@@ -13,7 +13,7 @@ import { AddReviewPaper } from "./AddReviewPaper";
 import { Glyph } from "./Glyph";
 import { PaperFavourite } from "./PaperFavourite";
 import { PaperListSkeleton, usePapersLoading } from "./PaperSkeleton";
-import { hasArticleText } from "./paperReview";
+import { hasArticleText, paperOrigin } from "./paperReview";
 import {
   approvedFindings,
   fullTextReviewStatus,
@@ -176,11 +176,16 @@ export function FullTextLibrary({
                           label={p.title}
                           onSelect={() => onItem({ id: p.id, tab: "papers" })}
                         >
-                          {p.manual
-                            ? "Added directly"
-                            : [p.authors, p.journal, p.year]
-                                .filter(Boolean)
-                                .join(" · ")}
+                          {[
+                            p.manual
+                              ? ""
+                              : [p.authors, p.journal, p.year]
+                                  .filter(Boolean)
+                                  .join(" · "),
+                            paperOrigin(p, state.paperSources[p.id]),
+                          ]
+                            .filter(Boolean)
+                            .join(" — ")}
                         </ListItem>
                         <PaperFavourite
                           label={`Favourite ${p.title}`}

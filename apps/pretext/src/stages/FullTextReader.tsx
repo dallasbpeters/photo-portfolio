@@ -14,6 +14,7 @@ import {
   articleSections,
   type PaperPassage,
   type PaperSource,
+  paperOrigin,
 } from "./paperReview";
 import { findLoose, isSuggestion, paperPassagesOf } from "./passages";
 import { sourceSearch } from "./retrieveArticle";
@@ -182,7 +183,7 @@ const sectionOf = (node: Node | null) =>
     "[data-section-id]"
   );
 
-/** Where the reader's text came from, so source text is never mistaken. */
+/** Where the paper came from, so unverified text is never mistaken (Vin #158). */
 function ProvenanceBadge({
   manual,
   source,
@@ -190,15 +191,9 @@ function ProvenanceBadge({
   manual?: boolean;
   source?: PaperSource;
 }) {
-  if (manual) {
-    return <Badge variant="info">Added directly</Badge>;
-  }
-  if (!source?.text) {
-    return null;
-  }
   return (
-    <Badge variant="info">
-      {source.url ? "Full text from Europe PMC" : "Full text added by you"}
+    <Badge icon={null} variant="provided">
+      {paperOrigin({ manual }, source)}
     </Badge>
   );
 }

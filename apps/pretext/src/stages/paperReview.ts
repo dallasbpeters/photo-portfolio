@@ -16,6 +16,10 @@ export interface PaperPassage {
 export interface PaperSource {
   authors?: string;
   journal?: string;
+  /** How the text arrived: a PubMed record, an uploaded PDF or pasted text. */
+  origin?: "pubmed" | "pdf" | "text";
+  /** The PubMed ID, when the paper came from a PubMed record. */
+  pmid?: string;
   published?: string;
   text?: string;
   url?: string;
@@ -126,4 +130,30 @@ export function scanPassages(
     }
   }
   return matches;
+}
+
+/**
+ * Where a paper came from, in a few words, for the chip beside its title
+ * (Vin #158, #181): source text and AI output must never be confused.
+ */
+export function paperOrigin(
+  paper: { manual?: boolean },
+  source?: PaperSource
+): string {
+  if (source?.pmid) {
+    return `From PubMed · PMID ${source.pmid}`;
+  }
+  if (source?.origin === "pdf") {
+    return "Uploaded PDF · not verified";
+  }
+  if (source?.origin === "text") {
+    return "Pasted text · not verified";
+  }
+  if (source?.url) {
+    return "From Europe PMC";
+  }
+  if (paper.manual) {
+    return "Added by you · not verified";
+  }
+  return "From PubMed search";
 }

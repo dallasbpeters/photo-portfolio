@@ -9,12 +9,13 @@ import { Card } from "../kit/Card";
 import { Text } from "../kit/Text";
 import { Textarea } from "../kit/Textarea";
 import { useToast } from "../kit/Toast";
+import { AddReviewPaper } from "./AddReviewPaper";
 import { ArticleText } from "./ArticleText";
 import type { ReviewItem } from "./FullTextLibrary";
 import { Reader } from "./FullTextReader";
 import { Glyph } from "./Glyph";
 import { ReaderSkeleton, usePapersLoading } from "./PaperSkeleton";
-import { articleSections } from "./paperReview";
+import { articleSections, paperOrigin } from "./paperReview";
 import { paperPassagesOf } from "./passages";
 import { StageTip } from "./StudyTips";
 import { readerSections } from "./studyData";
@@ -140,7 +141,12 @@ function LinkedEvidence({
         </ul>
       ),
       summary: (
-        <Badge variant="provided">{plural(own.length, "passage")}</Badge>
+        <span className="full-text__summary-badges">
+          <Badge icon={null} variant="provided">
+            {paperOrigin(paper ?? {}, state.paperSources[paperId])}
+          </Badge>
+          <Badge variant="provided">{plural(own.length, "passage")}</Badge>
+        </span>
       ),
       title: paper?.title ?? "Paper",
       value: paperId,
@@ -263,18 +269,26 @@ export function FullTextStage({
         <Card
           className="full-text__empty"
           footer={
-            <Button
-              leadingIcon={<Glyph icon={ArrowLeft01Icon} />}
-              onClick={() => {
-                location.hash = location.hash.replace(
-                  FULL_TEXT_STEP,
-                  "/evidence"
-                );
-              }}
-              variant="ghost"
-            >
-              Go to Evidence Screening
-            </Button>
+            <div className="stage-actions stage-actions--start">
+              <AddReviewPaper
+                onAdded={(id) => open({ id, tab: "papers" })}
+                primary
+                state={state}
+                update={update}
+              />
+              <Button
+                leadingIcon={<Glyph icon={ArrowLeft01Icon} />}
+                onClick={() => {
+                  location.hash = location.hash.replace(
+                    FULL_TEXT_STEP,
+                    "/evidence"
+                  );
+                }}
+                variant="ghost"
+              >
+                Go to Evidence Screening
+              </Button>
+            </div>
           }
           title="No papers to review yet"
         >
@@ -283,8 +297,8 @@ export function FullTextStage({
             papers you shortlist in Evidence Screening appear on this step.
           </Text>
           <Text>
-            Go back to Evidence Screening to find relevant papers and shortlist
-            them, or use Add paper to bring one in yourself.
+            Add a paper by its DOI, PMID or PMCID, from a PDF, or by pasting its
+            text. Or go back to Evidence Screening to find and shortlist papers.
           </Text>
         </Card>
       )}

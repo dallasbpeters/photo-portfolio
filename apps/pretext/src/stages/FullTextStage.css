@@ -467,3 +467,9 @@
   gap: 0.25rem;
   justify-items: start;
 }
+
+.full-text__summary-badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
