@@ -26,6 +26,7 @@ import {
 } from "./navigation";
 import posthog from "./posthog";
 import { Study } from "./Study";
+import { Account } from "./shell/Account";
 import { AppHeader } from "./shell/AppHeader";
 import { AppIcon } from "./shell/AppIcon";
 import { Manual } from "./shell/Manual";
@@ -235,6 +236,8 @@ function WorkspaceContent({
   const page = PAGES[area];
   if (page) {
     content = page();
+  } else if (area === "account") {
+    content = <Account key={encoded} section={encoded} />;
   } else if (area === "help") {
     content = <Manual chapter={encoded} key={encoded} />;
   } else if (isKit) {

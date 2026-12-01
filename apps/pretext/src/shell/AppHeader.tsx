@@ -5,6 +5,8 @@ import FolderOpenIcon from "@hugeicons-pro/core-stroke-sharp/FolderOpenIcon";
 import Logout01Icon from "@hugeicons-pro/core-stroke-sharp/Logout01Icon";
 import Moon02Icon from "@hugeicons-pro/core-stroke-sharp/Moon02Icon";
 import Sun03Icon from "@hugeicons-pro/core-stroke-sharp/Sun03Icon";
+import UserGroupIcon from "@hugeicons-pro/core-stroke-sharp/UserGroupIcon";
+import UserSettings01Icon from "@hugeicons-pro/core-stroke-sharp/UserSettings01Icon";
 import { activateDevMode } from "@rolemodel/dev-overlay/activation";
 import { BrandLogo } from "../EntryScreens";
 import { Avatar } from "../kit/Avatar";
@@ -13,13 +15,22 @@ import { Menu, type MenuItem } from "../kit/Menu";
 import { Navbar, type NavbarLink } from "../kit/Navbar";
 import { go, type Project } from "../navigation";
 import { AppIcon, MenuLabel } from "./AppIcon";
+import { initialsOf } from "./profilePicture";
 import { setTheme, type Theme, useTheme } from "./theme";
 import "./AppHeader.css";
 
-const whitespace = /\s+/;
-
 function accountItems(onSignOut: () => void, theme: Theme): MenuItem[] {
   return [
+    {
+      id: "account",
+      label: <MenuLabel icon={UserSettings01Icon}>Account settings</MenuLabel>,
+      onSelect: () => go("/account"),
+    },
+    {
+      id: "team",
+      label: <MenuLabel icon={UserGroupIcon}>Team &amp; roles</MenuLabel>,
+      onSelect: () => go("/account/team"),
+    },
     {
       id: "projects",
       label: <MenuLabel icon={FolderOpenIcon}>Your Projects</MenuLabel>,
@@ -111,13 +122,8 @@ export function AppHeader({
                 <Avatar
                   alt={user.name}
                   className="app-header__avatar"
-                  initials={user.name
-                    .trim()
-                    .split(whitespace)
-                    .slice(0, 2)
-                    .map((part) => part[0])
-                    .join("")}
-                  src="https://ik.imagekit.io/dtunrco/yy5Rr074J_Kjn0J-Znr1ixWJPXHFgMplhimgCAxcSpA.jpg"
+                  initials={initialsOf(user.name)}
+                  src={user.image || undefined}
                 />
               </Menu>
             </>

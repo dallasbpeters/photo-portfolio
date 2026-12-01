@@ -1,0 +1,30 @@
+.account {
+  display: grid;
+  gap: 2rem;
+  max-width: 40rem;
+  padding: 2rem;
+}
+.account__section {
+  display: grid;
+  gap: 1rem;
+  scroll-margin-top: 5rem;
+}
+.account__form {
+  display: grid;
+  gap: 1.25rem;
+}
+.account__member {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+.account__member-name {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  .account {
+    padding: 1rem;
+  }
+}

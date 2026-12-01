@@ -13,6 +13,7 @@ import posthog from "./posthog";
 import { ResetPassword } from "./ResetPassword";
 import { AppIcon } from "./shell/AppIcon";
 import { Dashboard as ShellDashboard } from "./shell/Dashboard";
+import { ProfilePictureField } from "./shell/ProfilePictureField";
 import "./shell/EntryScreens.css";
 
 export function Dashboard() {
@@ -138,6 +139,7 @@ function signUpProblem(
 
 function RequestAccess() {
   const [values, setValues] = useState({ email: "", name: "", password: "" });
+  const [image, setImage] = useState("");
   const [errors, setErrors] = useState<SignUpErrors>({});
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -168,6 +170,7 @@ function RequestAccess() {
       const result = await authClient.signUp.email({
         ...values,
         email: values.email.trim(),
+        image: image || undefined,
         name: values.name.trim(),
       });
       if (result.error) {
@@ -217,6 +220,7 @@ function RequestAccess() {
         </Text>
         <Input
           autoComplete="name"
+          description="Shown to people on your projects, in place of a username."
           error={errors.name}
           label="Full name"
           onBlur={() => values.name && check("name")}
@@ -246,6 +250,11 @@ function RequestAccess() {
           showLabel
           value={values.password}
           variant="password"
+        />
+        <ProfilePictureField
+          image={image}
+          name={values.name}
+          onChange={setImage}
         />
         {Boolean(requestError) && (
           <Text role="alert" variant="body">
