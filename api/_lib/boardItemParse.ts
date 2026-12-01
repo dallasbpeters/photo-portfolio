@@ -5,6 +5,7 @@ import {
   MIN_FONT_SIZE,
   MIN_STORED_SIDE,
 } from "../../config/canvas.js";
+import { cleanItemShadow } from "../../config/itemShadow.js";
 import { cleanBrowserConfig } from "../../config/nodes/browser.js";
 import { isNodeTypeId } from "../../config/nodeTypes.js";
 import { normalizeTextStyle, type TextStyle } from "../../config/textStyle.js";
@@ -263,10 +264,15 @@ export const parseIncomingItem = (raw: unknown): IncomingItem | null => {
   // The frame that holds the item (config/frameMembership.ts), kept for
   // every kind: a uuid, or "" once ejected.
   const frame = (o.config as { frame?: unknown } | null)?.frame;
-  const held =
+  const framed =
     typeof frame === "string" && (frame === "" || UUID_RE.test(frame))
       ? { ...(config ?? {}), frame }
       : config;
+  // Its drop shadow (config/itemShadow.ts), also kept for every kind.
+  const shadow = cleanItemShadow(
+    (o.config as { shadow?: unknown } | null)?.shadow
+  );
+  const held = shadow ? { ...(framed ?? {}), shadow } : framed;
 
   const width = clamp(num(o.width, 320), MIN_STORED_SIDE, MAX_ITEM_SIDE);
   const height = clamp(num(o.height, 240), MIN_STORED_SIDE, MAX_ITEM_SIDE);

@@ -1,4 +1,5 @@
 import { sizeFromTitle } from "../../../config/adLayout";
+import { shadowColorCss } from "../../../config/itemShadow";
 import { isRich } from "../../../config/richText";
 import type { BoardItem } from "../../types";
 import { isDrawingConfig } from "../drawing/drawing";
@@ -18,6 +19,7 @@ import { drawCover, drawShape, drawTinted } from "./exportPaint";
 import { anchorFractions, anchorOf, fitOf, tintOf } from "./imageAnchor";
 import { imageRadius } from "./imageRadius";
 import { layerOpacity } from "./layerOpacity";
+import { layerShadow } from "./layerShadow";
 import { rotationOf } from "./rotate";
 
 /**
@@ -341,6 +343,61 @@ const drawBrowserWindow = (
   }
 };
 
+/**
+ * The layer's drop shadow (creative/layerShadow). A box casts it from a
+ * rounded rectangle drawn under the layer, before any clip could cut it off;
+ * a shape casts it from its own outline, so the context keeps the shadow on
+ * while the shape draws.
+ */
+const castShadow = (
+  ctx: CanvasRenderingContext2D,
+  item: BoardItem,
+  w: number,
+  h: number,
+  scale: number
+) => {
+  const shadow = layerShadow(item);
+  if (!shadow) {
+    return;
+  }
+  ctx.shadowColor = shadowColorCss(shadow);
+  ctx.shadowBlur = shadow.blur * scale;
+  ctx.shadowOffsetX = shadow.x * scale;
+  ctx.shadowOffsetY = shadow.y * scale;
+  if (item.kind === "drawing") {
+    return;
+  }
+  const spread = shadow.spread * scale;
+  const corner = imageRadius(item) * scale;
+  const box = new Path2D();
+  box.roundRect(
+    -spread,
+    -spread,
+    w + spread * 2,
+    h + spread * 2,
+    Math.max(0, corner + spread)
+  );
+  // As CSS draws a box shadow: only outside the box, so a see-through
+  // picture shows nothing of the shape that casts it.
+  const far =
+    (Math.abs(shadow.x) +
+      Math.abs(shadow.y) +
+      shadow.blur * 2 +
+      Math.abs(spread)) *
+      scale +
+    w +
+    h;
+  const outside = new Path2D();
+  outside.rect(-far, -far, w + far * 2, h + far * 2);
+  outside.roundRect(0, 0, w, h, Math.min(corner, w / 2, h / 2));
+  ctx.save();
+  ctx.clip(outside, "evenodd");
+  ctx.fillStyle = "#000";
+  ctx.fill(box);
+  ctx.restore();
+  ctx.shadowColor = "transparent";
+};
+
 /** One layer, drawn in place: the caller saves and restores the context. */
 const drawLayer = (
   ctx: CanvasRenderingContext2D,
@@ -361,6 +418,7 @@ const drawLayer = (
     ctx.translate(-w / 2, -h / 2);
   }
   ctx.globalAlpha = layerOpacity(item);
+  castShadow(ctx, item, w, h, scale);
   if (item.kind === "drawing" && isDrawingConfig(item.config)) {
     drawShape(
       ctx,

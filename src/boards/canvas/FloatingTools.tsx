@@ -1,5 +1,6 @@
 import type { BoardItem, BoardWire } from "../../types";
 import { AutoplayToggle } from "../AutoplayToggle";
+import { ShadowTool } from "../creative/ShadowTool";
 import { BoardDrawTools } from "../drawing/BoardDrawTools";
 import type { DrawStyle } from "../drawing/DrawToolbar";
 import type { DrawTool } from "../drawing/drawing";
@@ -59,6 +60,15 @@ export function FloatingTools({
       <div className="floating-tools-bottom">
         <div className="floating-tools-bottom__content">
           <AutoplayToggle items={items} />
+          <ShadowTool
+            item={selected}
+            onPatch={(patch) => {
+              if (selected && patch.config) {
+                onConfigChange(selected.id, patch.config);
+              }
+            }}
+            variant="board"
+          />
           <MaskControls onChange={onMaskChange} selected={selected} />
           <BoardDrawTools
             onConfigChange={onConfigChange}

@@ -64,6 +64,7 @@ import { ImageControls } from "./ImageControls";
 import { opacityOf, withOpacity } from "./layerOpacity";
 import { OpacityField } from "./OpacityField";
 import { normalizeAngle, rotationOf } from "./rotate";
+import { ShadowTool } from "./ShadowTool";
 import { ShapeControls } from "./ShapeControls";
 import { TemplateRole } from "./TemplateRole";
 import { TextEffects } from "./TextEffects";
@@ -407,6 +408,7 @@ export function ContextBar({
           <LayerFilterTool item={item} onPatch={onPatch} />
         </>
       ) : null}
+      <ShadowTool item={item} onPatch={onPatch} variant="layer" />
       {kind ? (
         <OpacityField
           onChange={(v) => onPatch(withOpacity(item, v))}

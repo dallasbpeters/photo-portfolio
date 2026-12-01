@@ -1,3 +1,4 @@
+import { cleanItemShadow } from "../../config/itemShadow.js";
 import { isRunState, type RunState } from "../../config/nodeTypes.js";
 import { cleanSocialBrand } from "../../config/socialPreview.js";
 import { normalizeTextStyle } from "../../config/textStyle.js";
@@ -54,17 +55,24 @@ export const readRunState = (value: unknown): RunState | null => {
   return value === "running" ? "idle" : value;
 };
 
-/** What a visitor sees of a node's settings: a mock-up's look, else none. */
+/**
+ * What a visitor sees of a node's settings: a mock-up's look, and the node's
+ * drop shadow (config/itemShadow.ts), which is part of how it is drawn.
+ */
 const publicOpConfig = (
   nodeType: string | null | undefined,
   config: Record<string, unknown> | null
-): Record<string, unknown> | null =>
-  nodeType === "social" && config
-    ? {
-        brand: cleanSocialBrand(config.brand),
-        platform: config.platform ?? null,
-      }
-    : null;
+): Record<string, unknown> | null => {
+  const look =
+    nodeType === "social" && config
+      ? {
+          brand: cleanSocialBrand(config.brand),
+          platform: config.platform ?? null,
+        }
+      : null;
+  const shadow = cleanItemShadow(config?.shadow);
+  return shadow ? { ...(look ?? {}), shadow } : look;
+};
 
 export interface ItemDtoOptions {
   /**

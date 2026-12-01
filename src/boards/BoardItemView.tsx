@@ -5,6 +5,7 @@ import type { BoardItem } from "../types";
 import { BoardToolBar } from "./BoardToolBar";
 import { useComponentVersion } from "./components/store";
 import { opacityCss } from "./creative/layerOpacity";
+import { shadowStyle } from "./creative/layerShadow";
 import { useFitText } from "./creative/useFitText";
 import type { ResizeHandle } from "./geometry/alignmentGuides";
 import { nearestInput } from "./geometry/portGeometry";
@@ -405,6 +406,8 @@ export function BoardItemView({
         height: fitsContent(item, readOnly) ? "auto" : item.height,
         left: item.x,
         opacity: opacityCss(item),
+        // Its drop shadow, set from the Shadow panel (creative/layerShadow).
+        ...shadowStyle(item),
         // A filter layer lifted over its selected picture lets the picture's
         // handles and bar be used through it.
         pointerEvents: liftOver ? "none" : undefined,

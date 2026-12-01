@@ -16,6 +16,7 @@ import { type Box, layersOf } from "./creativeModel";
 import { exportLayers } from "./exportLayers";
 import { fitOf } from "./imageAnchor";
 import { layerOpacity } from "./layerOpacity";
+import { layerShadow } from "./layerShadow";
 import { type BaseFont, fontFor, richLines } from "./richCanvas";
 import { rotationOf } from "./rotate";
 import { withTextGhosts } from "./textGhosts";
@@ -60,7 +61,15 @@ const wrap = (item: BoardItem, frame: Box, inner: string): string => {
   ]
     .filter(Boolean)
     .join(" ");
-  return `<g ${attrs}>${inner}</g>`;
+  // Its drop shadow, from the layer's outline: SVG has no box shadow, and so
+  // no spread either.
+  const shadow = layerShadow(item);
+  if (!shadow) {
+    return `<g ${attrs}>${inner}</g>`;
+  }
+  const id = esc(`shadow-${item.id}`);
+  const filter = `<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="${shadow.x}" dy="${shadow.y}" stdDeviation="${n(shadow.blur / 2)}" flood-color="${shadow.color}" flood-opacity="${shadow.opacity}"/></filter>`;
+  return `<g ${attrs}><defs>${filter}</defs><g filter="url(#${id})">${inner}</g></g>`;
 };
 
 const shapeSvg = (item: BoardItem): string => {
