@@ -5,10 +5,7 @@ import { Toaster, toast } from "sonner";
 import useSWR from "swr";
 import { parseFontRef } from "../../config/fontRef.js";
 import { ColorHub } from "../components/brandGuide/GuideColor";
-import {
-  CommentsList,
-  GuideCommentsProvider,
-} from "../components/brandGuide/GuideComments";
+import { GuideCommentsProvider } from "../components/brandGuide/GuideComments";
 import {
   StorySection,
   ValuesSection,
@@ -99,7 +96,6 @@ const guideParts = (
       { id: "social-posts", label: "Social posts" },
       { id: "downloads", label: "Downloads" },
       { id: "references", label: "References" },
-      { id: "comments", label: "Comments" },
     ],
   },
 ];
@@ -380,11 +376,6 @@ export function BrandGuidePage() {
           <section className="guide-sec" id="references">
             <GuideSectionHead title="References" />
             <ReferenceSection doc={doc} />
-          </section>
-
-          <section className="guide-sec guide-sec--comments" id="comments">
-            <GuideSectionHead commentable={false} title="Comments" />
-            <CommentsList />
           </section>
         </main>
       </div>

@@ -361,69 +361,11 @@
   opacity: 1;
 }
 
-.guide-sec__comment-panel {
-  display: grid;
-  gap: 1rem;
-  max-width: 32rem;
-  margin-block-start: 1.5rem;
-}
-
-.guide-comments {
-  display: grid;
-  gap: 1rem;
-  padding: 0;
-  list-style: none;
-}
-
-.guide-comment {
-  padding-block-end: 1rem;
-  border-block-end: 1px solid var(--guide-rule);
-
-  & a {
-    color: inherit;
-  }
-}
-
-.guide-comment__meta {
-  font-size: 0.8125rem;
-  color: var(--guide-muted);
-
-  & strong {
-    font-weight: 600;
-    color: var(--guide-ink);
-  }
-}
-
-.guide-comment__body {
-  margin-block-start: 0.25rem;
-  line-height: 1.5;
-  white-space: pre-wrap;
-}
-
-.guide-comment__actions {
-  display: flex;
-  gap: 1rem;
-  margin-block-start: 0.5rem;
-
-  & button {
-    padding: 0;
-    font: inherit;
-    font-size: 0.8125rem;
-    color: var(--guide-muted);
-    cursor: pointer;
-    background: none;
-    border: 0;
-
-    &:hover {
-      color: var(--guide-ink);
-      text-decoration: underline;
-    }
-  }
-}
-
 .guide-comment-form {
   display: grid;
   gap: 0.75rem;
+  max-width: 32rem;
+  margin-block-start: 1.5rem;
 
   & textarea {
     width: 100%;
@@ -450,19 +392,6 @@
   justify-content: flex-end;
 }
 
-.guide-comments-all {
-  display: grid;
-  gap: 1.5rem;
-  max-width: 50rem;
-}
-
-.guide-comments-all__resolved summary {
-  margin-block-end: 1rem;
-  font-size: 0.875rem;
-  color: var(--guide-muted);
-  cursor: pointer;
-}
-
 @media (min-width: 64rem) {
   .guide-sec__title {
     grid-column: 1 / 12;
@@ -480,8 +409,7 @@
   .guide-bar,
   .guide-rail,
   .guide-index,
-  .guide-sec__comments,
-  .guide-sec--comments {
+  .guide-sec__comments {
     display: none;
   }
 

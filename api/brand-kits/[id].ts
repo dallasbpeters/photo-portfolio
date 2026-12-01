@@ -5,7 +5,7 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { eq, sql as sqlExpr } from "drizzle-orm";
 import { MAX_KIT_NAME, sanitizeKitDoc } from "../../config/brandKit.js";
 import { getBearerUser } from "../_lib/auth.js";
-import { kitCommentAction, listKitComments } from "../_lib/brandKitComments.js";
+import { kitCommentAction } from "../_lib/brandKitComments.js";
 import {
   loadKit,
   loadKitVersions,
@@ -53,10 +53,6 @@ async function handleGet(
 ) {
   if (!user) {
     return res.status(401).json({ error: "Unauthorized" });
-  }
-  // The guide's comments (patch 062), polled on their own beside the kit.
-  if (req.query.comments === "1") {
-    return res.status(200).json({ comments: await listKitComments(sql, id) });
   }
   const kit = await loadKit(sql, id);
   if (!kit) {

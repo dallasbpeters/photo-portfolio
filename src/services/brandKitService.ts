@@ -45,6 +45,10 @@ export interface BrandKitComment {
   body: string;
   createdAt: string;
   id: string;
+  kitId: string;
+  kitName: string;
+  /** The comment this answers; null for a comment left on the guide. */
+  parentId: string | null;
   resolved: boolean;
   /** The section's title, as the guide shows it. */
   section: string;
@@ -52,6 +56,7 @@ export interface BrandKitComment {
 
 export type BrandKitCommentAction =
   | { anchor: string; body: string; comment: "add"; section: string }
+  | { body: string; comment: "reply"; id: string }
   | { comment: "resolve"; id: string; resolved: boolean }
   | { comment: "delete"; id: string };
 
@@ -83,7 +88,7 @@ export const brandKitsApi = {
     return (await res.json()) as AdobeFamily[];
   },
   /** `parentId` makes it a sub-brand. One level only — see patch 032. */
-  /** Adds, resolves or deletes a comment on the kit's guide. */
+  /** Adds, answers, resolves or deletes a comment on the kit's guide. */
   comment: async (id: string, action: BrandKitCommentAction): Promise<void> => {
     const res = await fetch(`${apiBase()}/api/brand-kits/${id}`, {
       body: JSON.stringify(action),
@@ -95,9 +100,9 @@ export const brandKitsApi = {
     }
   },
 
-  /** The comments on a kit's guide, oldest first. */
-  comments: async (id: string): Promise<BrandKitComment[]> => {
-    const res = await fetch(`${apiBase()}/api/brand-kits/${id}?comments=1`, {
+  /** Every kit's guide comments and replies, oldest first. */
+  comments: async (): Promise<BrandKitComment[]> => {
+    const res = await fetch(`${apiBase()}/api/brand-kits?comments=all`, {
       headers: jsonHeaders(),
     });
     if (!res.ok) {

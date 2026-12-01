@@ -138,11 +138,9 @@ export function GuidePartHead({
  * quiet Comment button sits at the head's right edge (GuideComments.tsx).
  */
 export function GuideSectionHead({
-  commentable = true,
   intro,
   title,
 }: {
-  commentable?: boolean;
   intro?: ReactNode;
   title: string;
 }) {
@@ -150,7 +148,7 @@ export function GuideSectionHead({
     <div className="guide-sec__head">
       <RiseTitle className="guide-sec__title" text={title} />
       {intro ? <Rise className="guide-sec__intro">{intro}</Rise> : null}
-      {commentable ? <SectionComment section={title} /> : null}
+      <SectionComment section={title} />
     </div>
   );
 }
