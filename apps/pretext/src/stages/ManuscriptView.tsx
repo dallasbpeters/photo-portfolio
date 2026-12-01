@@ -13,6 +13,7 @@ import { citedPapers, type DraftView } from "./DraftingPanels";
 import { Glyph } from "./Glyph";
 import { markGenerated, SectionProvenance } from "./Provenance";
 import { SkeletonRows } from "./StageParts";
+import { withSourceRecord } from "./sourceUpdates";
 import {
   aiDrafts,
   contributionRoleOptions,
@@ -300,7 +301,8 @@ function ManuscriptSection({
       remember(id, previous);
     }
     set(proposal);
-    update((s) => markGenerated(s, id));
+    // A reworked section is written from today's sources: its updates clear.
+    update((s) => withSourceRecord(markGenerated(s, id), id));
     setProposal(null);
     // A rework that disappoints is one step to reverse, not a trip to History.
     toast(

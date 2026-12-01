@@ -32,6 +32,7 @@ import {
 } from "./ReviewerResponse";
 import { StageLocked } from "./StageParts";
 import { StageTip } from "./StudyTips";
+import { withSourceRecord } from "./sourceUpdates";
 import {
   aiDrafts,
   DRAFTED_WORDS,
@@ -115,8 +116,11 @@ function ManuscriptPlan({
   const generate = (id: SectionId, title: string) => {
     const before = state.sections[id];
     update((s) =>
-      markGenerated(
-        { ...s, sections: { ...s.sections, [id]: aiDrafts[id] } },
+      withSourceRecord(
+        markGenerated(
+          { ...s, sections: { ...s.sections, [id]: aiDrafts[id] } },
+          id
+        ),
         id
       )
     );

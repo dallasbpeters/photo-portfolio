@@ -38,15 +38,32 @@ export const isSocialPreviewId = (value: unknown): value is SocialPreviewId =>
  * board shows it to visitors (src/boards/studio/socialBrand.tsx).
  */
 export interface SocialBrand {
+  /** What the business is, as a page lists it ("Research software"). */
+  category?: string;
   /** "rolemodelsoftware", for @handles and Instagram names. */
   handle: string;
   initial: string;
+  /** Where the business is ("Glasgow, UK"). */
+  location?: string;
   /** The logo to put in avatars and page logos, if the kit has one. */
   logoUrl: string | null;
   name: string;
   /** "rolemodelsoftware.com". */
   site: string;
 }
+
+/**
+ * A page's meta line from the parts the brand has, joined with " · ". Parts
+ * it doesn't have are left out rather than filled with someone else's (the
+ * mock-ups once said "Design services · Austin, Texas" for every brand).
+ */
+export const brandMetaLine = (
+  ...parts: (string | null | undefined)[]
+): string =>
+  parts
+    .map((p) => p?.trim())
+    .filter(Boolean)
+    .join(" · ");
 
 const brandText = (v: unknown, max = 200): string =>
   typeof v === "string" ? v.trim().slice(0, max) : "";
@@ -62,7 +79,11 @@ export const cleanSocialBrand = (value: unknown): SocialBrand | null => {
     return null;
   }
   const logo = brandText(raw.logoUrl, 2000);
+  const category = brandText(raw.category, 80);
+  const location = brandText(raw.location, 80);
   return {
+    ...(category ? { category } : {}),
+    ...(location ? { location } : {}),
     handle: brandText(raw.handle) || "yourbrand",
     initial: brandText(raw.initial, 2) || name.charAt(0).toUpperCase(),
     logoUrl: logo.startsWith("https://") ? logo : null,

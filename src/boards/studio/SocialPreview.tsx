@@ -12,7 +12,10 @@ import {
   ThumbsUp,
 } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
-import type { SocialPreviewId } from "../../../config/socialPreview";
+import {
+  brandMetaLine,
+  type SocialPreviewId,
+} from "../../../config/socialPreview";
 import { isMorePreview, MORE_SPECS, moreMockFor } from "./SocialPreviewMore";
 import { BrandMark, useSocialBrand } from "./socialBrand";
 import { CopyText } from "./socialCopy";
@@ -215,12 +218,16 @@ function PageHeader({
     facebook: [brand.name, "12K followers · 240 following", "Follow"],
     "linkedin-banner": [
       "Your Name",
-      `Designer at ${brand.name} · Austin, Texas`,
+      brandMetaLine(`Your title at ${brand.name}`, brand.location),
       "Connect",
     ],
     "linkedin-page": [
       brand.name,
-      "Design services · Austin, Texas · 12,480 followers",
+      brandMetaLine(
+        brand.category,
+        brand.location ?? (brand.category ? null : brand.site),
+        "12,480 followers"
+      ),
       "+ Follow",
     ],
   } as const;
