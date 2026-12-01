@@ -57,6 +57,7 @@ import { ReviewConceptContentField } from "./ReviewConceptContentField";
 type Patch = Partial<ReviewConceptElement>;
 
 const OPTION_KINDS = new Set(["select", "tabs", "menu"]);
+const titledKinds = new Set(["card", "alert"]);
 const INPUT_TYPES = optionsOf([
   ["text", "Text"],
   ["email", "Email"],
@@ -255,7 +256,7 @@ function KindGroups({
           showHeader={canEditProp("tableHeader")}
         />
       ) : null}
-      {lookOnly && element.kind === "card" && (
+      {lookOnly && titledKinds.has(element.kind) && (
         <ConceptGroup name="Content">
           <ReviewConceptContentField
             element={element}
