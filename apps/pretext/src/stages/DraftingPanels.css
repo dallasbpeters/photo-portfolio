@@ -18,6 +18,9 @@
   justify-content: flex-start;
   inline-size: 100%;
   text-align: start;
+  overflow-wrap: anywhere;
+  /* Long section names wrap rather than run out of the rail (Vin #119). */
+  white-space: normal;
 }
 
 /* Where you are, in the house sidebar style: square, a left border flush
@@ -28,6 +31,7 @@
 }
 
 .drafting-nav__item[aria-current="page"] {
+  --button-icon-color: currentColor;
   font-weight: 600;
   color: var(--color-primary);
   background: transparent;
