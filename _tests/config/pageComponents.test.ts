@@ -6,6 +6,7 @@ import {
 } from "../../config/conceptDefaults.js";
 import {
   createInstance,
+  fitsInInstance,
   instanceChildId,
   type SiteComponent,
   siteComponentsOf,
@@ -158,4 +159,47 @@ it("refills pages and the components that hold a changed component", () => {
   expect(siteComponentsOf(board).map((c) => c.id)).toEqual(["card", "hero"]);
   const text = JSON.stringify(board.find((item) => item.id === "home")?.config);
   expect(text).toContain('"text":"New"');
+});
+
+it("hides a layer in a card's slot, and refuses a selection too big for one instance", () => {
+  const body = { ...createConceptElement("text"), id: "body", text: "Body" };
+  const holder = {
+    ...createConceptElement("card"),
+    id: "holder",
+    slots: { body: { elements: [body] } },
+  };
+  const page: PageDesign = {
+    ...card,
+    concept: { ...card.concept, elements: [holder] },
+  };
+  const instance = createInstance({ ...component, page }, "slotted");
+  const hidden = createInstance({ ...component, page }, "slotted");
+  hidden.instance = { of: "card", overrides: { body: { hidden: true } } };
+  const shownSlot = syncInstances(
+    { ...card, concept: { ...card.concept, elements: [instance] } },
+    [{ ...component, page }]
+  ).concept.elements[0].group?.elements[0].slots?.body?.elements;
+  const hiddenSlot = syncInstances(
+    { ...card, concept: { ...card.concept, elements: [hidden] } },
+    [{ ...component, page }]
+  ).concept.elements[0].group?.elements[0].slots?.body?.elements;
+  expect(shownSlot).toHaveLength(1);
+  expect(hiddenSlot).toHaveLength(0);
+
+  expect(fitsInInstance([title, note])).toBe(true);
+  expect(fitsInInstance([])).toBe(false);
+  const many = Array.from({ length: 25 }, (_, i) => ({
+    ...title,
+    id: `t${i}`,
+  }));
+  expect(fitsInInstance(many)).toBe(false);
+  let deep = title;
+  for (let level = 0; level < 4; level += 1) {
+    deep = {
+      ...createConceptElement("group"),
+      group: { elements: [deep] },
+      id: `g${level}`,
+    };
+  }
+  expect(fitsInInstance([deep])).toBe(false);
 });

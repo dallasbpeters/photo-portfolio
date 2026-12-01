@@ -5,6 +5,7 @@ import { withStep } from "../../../config/conceptSteps.js";
 import {
   componentSize,
   createInstance,
+  fitsInInstance,
   instanceChildId,
   type SiteComponent,
   syncInstances,
@@ -110,7 +111,7 @@ export const useSiteComponentActions = (editor: Editor) => {
       )
     );
   const makeComponent = (name: string) => {
-    if (!(step && roots.length)) {
+    if (!(step && fitsInInstance(roots))) {
       return;
     }
     const placed = roots.map((el) => ({
@@ -207,7 +208,7 @@ export const useSiteComponentActions = (editor: Editor) => {
   return {
     around: (id: string | null) =>
       instanceAround(elements, site.components, id),
-    canMake: roots.length > 0 && !editor.playing,
+    canMake: fitsInInstance(roots) && !editor.playing,
     components: site.components,
     detach,
     layerId: instanceChildId,

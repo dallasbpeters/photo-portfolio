@@ -64,9 +64,19 @@ const copyLayer = (
   const override = overrides[element.id];
   const shown = (list: ReviewConceptElement[]) =>
     list.filter((child) => !overrides[child.id]?.hidden);
+  // Hidden layers leave a group and a card's or panel's slots alike.
+  const slots =
+    element.slots &&
+    (Object.fromEntries(
+      Object.entries(element.slots).map(([name, slot]) => [
+        name,
+        slot ? { ...slot, elements: shown(slot.elements) } : slot,
+      ])
+    ) as typeof element.slots);
   return mapChildren(
     {
       ...element,
+      ...(slots ? { slots } : {}),
       ...(element.group
         ? {
             group: {
@@ -106,6 +116,28 @@ export const instanceLayers = (
       };
     });
 };
+
+/** How many levels of layers an element holds, itself included. */
+export const layerDepth = (element: ReviewConceptElement): number =>
+  1 +
+  Math.max(
+    0,
+    ...[
+      ...(element.group?.elements ?? []),
+      ...Object.values(element.slots ?? {}).flatMap(
+        (slot) => slot?.elements ?? []
+      ),
+    ].map(layerDepth)
+  );
+
+/**
+ * Whether these root layers fit in one instance as they are: no more than a
+ * group holds, and none so deep that one more level would cut it off.
+ */
+export const fitsInInstance = (roots: readonly ReviewConceptElement[]) =>
+  roots.length > 0 &&
+  roots.length <= MAX_SLOT_ELEMENTS &&
+  roots.every((root) => layerDepth(root) < MAX_GROUP_DEPTH);
 
 /** A component's size: the room its layers take from the frame's corner. */
 export const componentSize = (page: PageDesign) => {
