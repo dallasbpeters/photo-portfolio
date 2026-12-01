@@ -5465,6 +5465,29 @@ paths:
       tags:
         - reviews
       x-undocumented: true
+    delete:
+      description: Not yet described in schemas/routes.ts — path and method were read from the handler.
+      operationId: delete_api_reviews_explore
+      responses:
+        "200":
+          description: Success
+        4XX:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        5XX:
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security: []
+      summary: DELETE /api/reviews/explore
+      tags:
+        - reviews
+      x-undocumented: true
   /api/reviews:
     get:
       description: Not yet described in schemas/routes.ts — path and method were read from the handler.
