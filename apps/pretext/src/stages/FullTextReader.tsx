@@ -115,9 +115,21 @@ function paragraphsOf(text: string) {
 }
 
 /** A section's text as paragraphs, its passages highlighted in place. */
-function SectionText({ marks, text }: { marks: Mark[]; text: string }) {
-  return paragraphsOf(text).map((para) => {
-    const nodes: ReactNode[] = [];
+/** Sections whose title runs in with their text ("Abstract: …"), not above it. */
+const RUN_IN_HEADING = /^abstract$/i;
+
+function SectionText({
+  lead,
+  marks,
+  text,
+}: {
+  /** Put before the first paragraph's text: a run-in title. */
+  lead?: ReactNode;
+  marks: Mark[];
+  text: string;
+}) {
+  return paragraphsOf(text).map((para, index) => {
+    const nodes: ReactNode[] = index === 0 && lead ? [lead] : [];
     let at = para.start;
     for (const mark of marks) {
       const start = Math.max(mark.start, para.start);
@@ -479,6 +491,7 @@ export function Reader({
             s.id,
             ...passages.filter((p) => p.sectionId === s.id).map((p) => p.id),
           ];
+          const runIn = RUN_IN_HEADING.test(s.heading.trim());
           return (
             <section
               aria-labelledby={`${s.id}-h`}
@@ -487,9 +500,11 @@ export function Reader({
               key={s.id}
             >
               <div className="full-text__passage-head">
-                <Text as="h3" id={`${s.id}-h`} variant="h4">
-                  {s.heading}
-                </Text>
+                {runIn ? null : (
+                  <Text as="h3" id={`${s.id}-h`} variant="h4">
+                    {s.heading}
+                  </Text>
+                )}
                 {marksIn(s.id)
                   .filter((m) => m.kind === "suggested")
                   .map((m, n) => (
@@ -514,7 +529,21 @@ export function Reader({
                   Link section
                 </Button>
               </div>
-              <SectionText marks={marksIn(s.id)} text={s.text} />
+              <SectionText
+                lead={
+                  runIn ? (
+                    <strong
+                      className="full-text__run-in"
+                      id={`${s.id}-h`}
+                      key="lead"
+                    >
+                      {s.heading}:{" "}
+                    </strong>
+                  ) : undefined
+                }
+                marks={marksIn(s.id)}
+                text={s.text}
+              />
               {linkBadges(ids)}
             </section>
           );
