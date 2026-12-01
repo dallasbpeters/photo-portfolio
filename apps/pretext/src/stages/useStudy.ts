@@ -76,6 +76,8 @@ export interface StudyState {
   resultCategories: Record<string, ResultCategory>;
   resultLabels: Record<string, string>;
   resultOrder: string[];
+  /** The open Reviewer Response round, once one is started. */
+  review?: ReviewRound;
   reviewed: string[];
   searchLog: SearchEntry[];
   sections: Record<SectionId, string>;
@@ -84,6 +86,51 @@ export interface StudyState {
   skippedSteps?: string[];
   submitted: boolean;
   topicEvidence: Record<string, Record<string, PaperStatus>>;
+}
+
+/** Triage categories, as the manual names them. */
+export type ReviewCategory = "answer" | "work" | "input";
+
+export interface ReviewLetter {
+  id: string;
+  name: string;
+  text: string;
+}
+
+export interface ReviewComment {
+  approved: boolean;
+  category?: ReviewCategory;
+  /** Internal note of the manuscript change; never printed in the letter. */
+  change: string;
+  guidance: string;
+  id: string;
+  letterId: string;
+  /** Left out of the response letter. */
+  omitted: boolean;
+  /** The reply as it was before the last rework, for Restore. */
+  previousReply?: string;
+  reply: string;
+  reviewer: string;
+  section: string;
+  sources: string[];
+  text: string;
+  /** Typed in by the author rather than extracted from a letter. */
+  typed?: boolean;
+}
+
+export interface ReviewRound {
+  comments: ReviewComment[];
+  /** Comments confirmed: triage is open and the list is final. */
+  confirmed: boolean;
+  /** The compiled response letter, once generated. */
+  letter?: string;
+  /** A reply changed after the letter was generated. */
+  letterStale?: boolean;
+  letters: ReviewLetter[];
+  notes: string;
+  number: number;
+  startedAt: string;
+  title: string;
 }
 
 export type UpdateStudy = (change: (state: StudyState) => StudyState) => void;

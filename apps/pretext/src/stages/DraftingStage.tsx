@@ -24,6 +24,7 @@ import { DraftingSetupView } from "./DraftingSetup";
 import { downloadText } from "./downloadText";
 import { Glyph } from "./Glyph";
 import { ManuscriptView } from "./ManuscriptView";
+import { ReviewChanges, ReviewerResponse } from "./ReviewerResponse";
 import { StageLocked } from "./StageParts";
 import { StageTip } from "./StudyTips";
 import {
@@ -77,7 +78,7 @@ function Submitted({
         </span>
       }
     >
-      {`${project}: ${manuscriptSections.length} sections, ${words} words, ${state.links.length} linked passages. Co-authors were notified and comments will appear under Reviewer Response.`}
+      {`${project}: ${manuscriptSections.length} sections, ${words} words, ${state.links.length} linked passages. When the reviews come back, answer them under Reviewer Response below.`}
     </Card>
   );
 }
@@ -227,6 +228,7 @@ export function DraftingStage({
       <div className="drafting">
         {head}
         <Submitted project={project} state={state} update={update} />
+        <ReviewerResponse state={state} update={update} />
       </div>
     );
   }
@@ -245,6 +247,7 @@ export function DraftingStage({
     return (
       <div className="drafting">
         {head}
+        {state.review ? <ReviewChanges round={state.review} /> : null}
         <ManuscriptPlan onView={onView} state={state} update={update} />
       </div>
     );
