@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import type { PageCms } from "../../../config/cmsBinding.js";
 import { createStatefulComponent } from "../../../config/componentStates.js";
 import {
   createConcept,
@@ -303,6 +304,11 @@ export const usePageCanvas = (
     setSelected(group.id);
   };
   /** Places boxes at the breakpoint being edited. */
+  /** The page's CMS bindings, lists and collection; undefined clears them. */
+  const setCms = (cms: PageCms | undefined) => {
+    const { cms: _old, ...rest } = resolved;
+    write(cms ? { ...rest, cms } : rest);
+  };
   const setBoxes = (next: Record<string, PageBox>) =>
     write(
       narrow
@@ -555,6 +561,7 @@ export const usePageCanvas = (
     setBox,
     setBoxes,
     setBreakpoint,
+    setCms,
     setIndex,
     setPlaying,
     setSelected,

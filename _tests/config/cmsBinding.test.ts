@@ -100,16 +100,19 @@ it("repeats a list's template per published item, sorted, filtered and limited",
     "Post 3",
     "Post 1",
   ]);
-  expect(new Set(children.map((el) => el.id)).size).toBe(4);
+  expect(children.map((el) => el.id)).toEqual([
+    `${title.id}~0`,
+    `${link.id}~0`,
+    `${title.id}~1`,
+    `${link.id}~1`,
+  ]);
 });
 
 it("draws a collection page per published item and links list items to them", () => {
   const listPage = {
     ...page({
-      bindings: {
-        [link.id]: { field: "slug", to: "link" },
-        [title.id]: { field: "title", to: "text" },
-      },
+      bindings: { [title.id]: { field: "title", to: "text" } },
+      links: { [link.id]: "slug" },
       lists: { [list.id]: { collectionId: "blog", limit: 10 } },
     }),
   };
@@ -133,6 +136,11 @@ it("draws a collection page per published item and links list items to them", ()
   expect(pages[1]?.concept.elements[0]?.text).toBe("March 1, 2026");
   const links = Object.values(pages[0]?.links ?? {});
   expect(links).toContainEqual({ kind: "page", slug: "blog/post-1" });
+  // Unsorted, a list keeps the items' own order.
+  expect(pages[0]?.links?.[`${link.id}~0`]).toEqual({
+    kind: "page",
+    slug: "blog/post-1",
+  });
   expect(
     pagePath((pages[1] as (typeof pages)[number]).route, { kind: "files" })
   ).toBe("blog--post-3.html");

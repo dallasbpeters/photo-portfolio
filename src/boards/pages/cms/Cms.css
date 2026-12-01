@@ -1,0 +1,105 @@
+.page-builder__cms {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  max-width: 64rem;
+  margin-inline: auto;
+}
+.page-builder__cms-header {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+.page-builder__cms-header strong {
+  flex: 1;
+  font-family: "Archivo", var(--font-sans);
+  font-size: 0.875rem;
+}
+.page-builder__cms-fields,
+.page-builder__cms-items,
+.page-builder__cms-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--color-board-panel);
+  border: 1px solid color-mix(in oklch, var(--color-board-ink) 15%, transparent);
+  border-radius: 0.5rem;
+}
+.page-builder__cms-field-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.page-builder__cms-field-list li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  font-size: 0.8125rem;
+}
+.page-builder__cms-field-list li > span:first-child {
+  flex: 1;
+}
+.page-builder__cms-add-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 10rem) auto;
+  gap: 0.5rem;
+  align-items: end;
+}
+.page-builder__cms-body {
+  display: grid;
+  grid-template-columns: minmax(12rem, 18rem) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.page-builder__cms-items ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.page-builder__cms-items .page-builder__layer {
+  width: 100%;
+}
+.page-builder__cms-items .page-builder__layer span,
+.page-builder__cms-count {
+  margin-left: auto;
+  font-size: 0.6875rem;
+  opacity: 0.6;
+}
+.page-builder__cms-textarea {
+  width: 100%;
+  padding: 0.5rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  color: inherit;
+  resize: vertical;
+  background: var(--color-board-surface);
+  border: 1px solid color-mix(in oklch, var(--color-board-ink) 20%, transparent);
+  border-radius: 0.375rem;
+}
+.page-builder__cms-toggle {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.8125rem;
+}
+.page-builder__cms-thumb {
+  width: 10rem;
+  height: auto;
+  margin-top: 0.5rem;
+  object-fit: cover;
+  border-radius: 0.25rem;
+}
+@media (max-width: 60rem) {
+  .page-builder__cms-body,
+  .page-builder__cms-add-field {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

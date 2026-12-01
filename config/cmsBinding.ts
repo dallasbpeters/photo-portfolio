@@ -5,7 +5,6 @@ import {
   fieldValue,
 } from "./cmsModel.js";
 import { mapChildren } from "./conceptSlots.js";
-import { freshIds } from "./conceptSteps.js";
 import type { PageDesign } from "./pageDesign.js";
 import type { PageLink } from "./pageRoute.js";
 import type { ReviewConceptElement } from "./reviewConcept.js";
@@ -24,7 +23,7 @@ import type { ReviewConceptElement } from "./reviewConcept.js";
  * itself never changes when the content does.
  */
 
-export type CmsBindTarget = "text" | "image" | "link";
+export type CmsBindTarget = "text" | "image";
 
 export interface CmsBinding {
   field: string;
@@ -46,7 +45,10 @@ export interface CmsList {
 }
 
 export interface PageCms {
+  /** A layer's words or picture from a field, by element id. */
   bindings: Record<string, CmsBinding>;
+  /** Where a layer links: a link field, or "slug" for the item's page. */
+  links?: Record<string, string>;
   lists: Record<string, CmsList>;
   /** The collection this page is the template for, if any. */
   pageOf?: string;
@@ -62,7 +64,7 @@ export const MAX_LIST_ITEMS = 100;
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-const TARGETS: CmsBindTarget[] = ["text", "image", "link"];
+const TARGETS: CmsBindTarget[] = ["text", "image"];
 
 const cleanBinding = (raw: unknown): CmsBinding | null =>
   isRecord(raw) &&
@@ -124,15 +126,31 @@ export const cleanPageCms = (
     return null;
   }
   const bindings = cleanById(value.bindings, ids, cleanBinding);
+  const links = cleanById(value.links, ids, (raw) =>
+    typeof raw === "string" && raw ? raw.slice(0, 40) : null
+  );
   const lists = cleanById(value.lists, ids, cleanList);
   const pageOf =
     typeof value.pageOf === "string" && value.pageOf
       ? value.pageOf.slice(0, 64)
       : undefined;
-  if (!(Object.keys(bindings).length || Object.keys(lists).length || pageOf)) {
+  const hasLinks = Object.keys(links).length > 0;
+  if (
+    !(
+      Object.keys(bindings).length ||
+      Object.keys(lists).length ||
+      hasLinks ||
+      pageOf
+    )
+  ) {
     return null;
   }
-  return { bindings, lists, ...(pageOf ? { pageOf } : {}) };
+  return {
+    bindings,
+    lists,
+    ...(hasLinks ? { links } : {}),
+    ...(pageOf ? { pageOf } : {}),
+  };
 };
 
 const BLOCK_END = /<\/(p|h\d|li|blockquote)>/gi;
@@ -198,24 +216,18 @@ const bindOne = (
   return element;
 };
 
-interface BindContext {
-  cms: PageCms;
-  content: CmsContent;
-  links: Record<string, PageLink>;
-}
-
-/** An item's link targets: a URL field, or the item's own page. */
+/** An item's link target: a URL field, or the item's own page. */
 const linkFor = (
-  binding: CmsBinding,
+  field: string,
   item: CmsItem,
   collection: CmsCollection | undefined,
   itemSlug?: (collection: CmsCollection, item: CmsItem) => string | null
 ): PageLink | null => {
-  if (binding.field === "slug" && collection && itemSlug) {
+  if (field === "slug" && collection && itemSlug) {
     const slug = itemSlug(collection, item);
     return slug ? { kind: "page", slug } : null;
   }
-  const value = fieldValue(item, binding.field);
+  const value = fieldValue(item, field);
   return typeof value === "string" && WEB_URL.test(value)
     ? { kind: "url", url: value }
     : null;
@@ -264,56 +276,61 @@ export const bindPage = (
   if (!cms) {
     return page;
   }
-  const context: BindContext = { cms, content, links: { ...page.links } };
+  const links: Record<string, PageLink> = { ...page.links };
   const collectionOf = (id: string | undefined) =>
     content.collections.find((c) => c.id === id);
+  // A list's copies are told apart by a suffix on every id, so each keeps
+  // its own link and the page stays the same from one render to the next.
   const fill = (
     element: ReviewConceptElement,
-    current: CmsItem | null
+    current: CmsItem | null,
+    suffix: string
   ): ReviewConceptElement => {
+    const id = `${element.id}${suffix}`;
+    const designed = page.links?.[element.id];
+    if (suffix && designed) {
+      links[id] = designed;
+    }
     const list = cms.lists[element.id];
     if (list && element.group) {
-      const collection = collectionOf(list.collectionId);
       const template = element.group.elements;
-      const copies = listItems(list, content).flatMap((entry) =>
-        template.map((child) => {
-          const bound = fill(child, entry);
-          const copy = freshIds(bound);
-          const binding = cms.bindings[child.id];
-          if (binding?.to === "link") {
-            const link = linkFor(binding, entry, collection, options.itemSlug);
-            if (link) {
-              context.links[copy.id] = link;
-            }
-          }
-          return copy;
-        })
+      const copies = listItems(list, content).flatMap((entry, i) =>
+        template.map((child) => fill(child, entry, `${suffix}~${i}`))
       );
-      return { ...element, group: { ...element.group, elements: copies } };
+      return {
+        ...element,
+        group: { ...element.group, elements: copies },
+        id,
+      };
     }
     const binding = cms.bindings[element.id];
     const collection = collectionOf(current?.collectionId);
-    let next = element;
-    if (binding && current) {
-      next = bindOne(element, binding, current, collection);
-      if (binding.to === "link") {
-        const link = linkFor(binding, current, collection, options.itemSlug);
-        if (link) {
-          context.links[element.id] = link;
-        }
-      }
+    const next =
+      binding && current
+        ? bindOne(element, binding, current, collection)
+        : element;
+    const linkField = cms.links?.[element.id];
+    const link =
+      linkField && current
+        ? linkFor(linkField, current, collection, options.itemSlug)
+        : null;
+    if (link) {
+      links[id] = link;
     }
-    return mapChildren(next, (child) => fill(child, current));
+    return {
+      ...mapChildren(next, (child) => fill(child, current, suffix)),
+      id,
+    };
   };
   const { steps } = page.concept;
   const concept = {
     ...page.concept,
-    elements: page.concept.elements.map((el) => fill(el, item)),
+    elements: page.concept.elements.map((el) => fill(el, item, "")),
     ...(steps
       ? {
           steps: steps.map((step) => ({
             ...step,
-            elements: step.elements.map((el) => fill(el, item)),
+            elements: step.elements.map((el) => fill(el, item, "")),
           })),
         }
       : {}),
@@ -321,6 +338,6 @@ export const bindPage = (
   return {
     ...page,
     concept,
-    ...(Object.keys(context.links).length ? { links: context.links } : {}),
+    ...(Object.keys(links).length ? { links } : {}),
   };
 };

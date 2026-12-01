@@ -8,6 +8,7 @@ import { lookOf } from "../../../config/conceptStyle.js";
 import type { PageDesign } from "../../../config/pageDesign.js";
 import { BLANK_ITEM } from "../../components/admin/boardEditor/placement";
 import type { BoardItem } from "../../types";
+import { SiteCmsProvider } from "./cms/SiteCms";
 import { PageCanvasEditor } from "./PageCanvasEditor";
 
 (
@@ -65,14 +66,27 @@ function Harness({ initial }: { initial?: PageDesign }) {
 }
 export let host: HTMLDivElement;
 export let root: Root;
-export const mount = async (initial?: PageDesign) => {
+/** Mounts the builder; with a board, as a board's site page with its CMS. */
+export const mount = async (
+  initial?: PageDesign,
+  { boardId }: { boardId?: string } = {}
+) => {
   changed.mockClear();
   closed.mockClear();
   latest = null;
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
-  await act(() => root.render(<Harness initial={initial} />));
+  const harness = <Harness initial={initial} />;
+  await act(() =>
+    root.render(
+      boardId ? (
+        <SiteCmsProvider boardId={boardId}>{harness}</SiteCmsProvider>
+      ) : (
+        harness
+      )
+    )
+  );
 };
 export const cleanup = async () => {
   await act(() => root.unmount());
