@@ -66,7 +66,9 @@ it("opens a component's variants side by side and wires a hover trigger that Pre
 
   // Pick the default variant and make hovering show the other one.
   await act(() =>
-    host.querySelector<HTMLButtonElement>(".page-builder__artboard-label")?.click()
+    host
+      .querySelector<HTMLButtonElement>(".page-builder__artboard-label")
+      ?.click()
   );
   await act(() => button("Add interaction").click());
   expect(latest?.concept.elements[0]?.group?.triggers).toEqual([
@@ -87,7 +89,9 @@ it("opens a component's variants side by side and wires a hover trigger that Pre
   expect(artboards()).toEqual(["DefaultInitial", "Hover"]);
 
   // Escape leaves the component, not the page builder.
-  host.querySelector<HTMLButtonElement>(".page-builder__artboard-label")?.focus();
+  host
+    .querySelector<HTMLButtonElement>(".page-builder__artboard-label")
+    ?.focus();
   await userEvent.keyboard("{Escape}");
   expect(host.querySelector(".page-builder__component")).toBeNull();
   expect(host.querySelector(".page-builder")).toBeTruthy();
