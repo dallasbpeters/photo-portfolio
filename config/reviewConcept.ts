@@ -1,4 +1,5 @@
 import type { BrandComponent } from "../src/boards/components/model.js";
+import { cleanEffects, type LayerEffects } from "./conceptEffects.js";
 import { type ConceptFlex, cleanFlex } from "./conceptFlex.js";
 import { type ConceptFocus, cleanFocus, takesFocus } from "./conceptFocus.js";
 import { cleanGridPlacement, type GridPlacement } from "./conceptGridItem.js";
@@ -159,6 +160,8 @@ export interface ReviewConceptElement {
    * Panels only: the side it slides in from when it appears, and out to
    * when its hide slot is clicked. Absent: it just appears.
    */
+  /** Opacity, blur, blend, hover and press moves, appear (conceptEffects.ts). */
+  effects?: LayerEffects;
   flex?: ConceptFlex;
   /** How it looks while focused (see conceptFocus.ts). */
   focus?: ConceptFocus;
@@ -612,6 +615,7 @@ export const cleanElement = (
     ...cleanStateName(raw.stateName),
     ...elementIdentity(raw),
     ...cleanCanvas(raw, kind),
+    ...cleanEffects(raw.effects),
     ...cleanFlex(raw.flex),
     ...cleanGridPlacement(raw.gridPlacement),
     ...cleanLayoutItem(raw.layoutItem),

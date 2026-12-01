@@ -3,6 +3,7 @@ import {
   type Breakpoint,
   type PageRoute,
 } from "../../config/pageRoute.js";
+import effectsCss from "../components/review/ConceptEffects.css?raw";
 
 /** One layout of a page, already drawn to markup. */
 export interface LayoutMarkup {
@@ -56,6 +57,13 @@ const layoutCss = (): string => {
  */
 const FIT_SCRIPT = `(()=>{const fit=()=>{for(const l of document.querySelectorAll(".site-layout")){if(getComputedStyle(l).display==="none")continue;const s=l.querySelector(".page-design__sheet"),v=l.querySelector(".page-design__viewport");if(!s||!v)continue;const w=+s.dataset.pageWidth,h=+s.dataset.pageHeight,k=Math.min(1,document.documentElement.clientWidth/w);s.style.transform="scale("+k+")";v.style.width=w*k+"px";v.style.height=h*k+"px"}};addEventListener("resize",fit);fit()})();`;
 
+/**
+ * Plays appear effects (config/conceptEffects.ts): at once for "load", else
+ * when the layer first scrolls into view, then marks it done so hover and
+ * press keep their own timing. The builder does the same in useAppear.ts.
+ */
+const APPEAR_SCRIPT = `(()=>{const t=(e,n)=>parseFloat(getComputedStyle(e).getPropertyValue(n))||0,show=e=>requestAnimationFrame(()=>{e.setAttribute("data-fx-shown","");setTimeout(()=>e.setAttribute("data-fx-done",""),t(e,"--fx-appear-dur")+t(e,"--fx-appear-delay"))}),io="IntersectionObserver"in window?new IntersectionObserver(es=>{for(const x of es)if(x.isIntersecting){io.unobserve(x.target);show(x.target)}},{threshold:.15}):null;for(const e of document.querySelectorAll("[data-fx-appear]")){if(e.dataset.fxAppear==="load"||!io)show(e);else io.observe(e)}})();`;
+
 /** A whole page of the site as one self-contained HTML file. */
 export const siteDocument = (input: SiteDocumentInput): string => {
   const title = [input.route.title, input.siteName].filter(Boolean).join(" · ");
@@ -81,5 +89,13 @@ export const siteDocument = (input: SiteDocumentInput): string => {
         `<div class="site-layout site-layout--${layout.breakpoint}">${layout.html}</div>`
     )
     .join("\n");
-  return `<!doctype html>\n<html lang="en">\n<head>\n${head.join("\n")}\n</head>\n<body>\n${body}\n<script>${FIT_SCRIPT}</script>\n</body>\n</html>\n`;
+  // Effects need their rules whole: hover, press and the appear states are
+  // not in the drawn markup for the CSS collector to see.
+  const effects = body.includes("data-fx")
+    ? {
+        css: `<style>${effectsCss.replace(STYLE_CLOSE, "<\\/style")}</style>`,
+        script: `\n<script>${APPEAR_SCRIPT}</script>`,
+      }
+    : { css: "", script: "" };
+  return `<!doctype html>\n<html lang="en">\n<head>\n${head.join("\n")}${effects.css ? `\n${effects.css}` : ""}\n</head>\n<body>\n${body}\n<script>${FIT_SCRIPT}</script>${effects.script}\n</body>\n</html>\n`;
 };

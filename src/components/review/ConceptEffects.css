@@ -1,0 +1,50 @@
+/* A layer's effects (config/conceptEffects.ts): its resting look, its
+   hover and press poses, and how it appears. */
+[data-fx] {
+  mix-blend-mode: var(--fx-blend, normal);
+  opacity: var(--fx-o, 1);
+  filter: var(--fx-filter, none);
+  backdrop-filter: var(--fx-backdrop, none);
+  transform: var(--fx-rest);
+  transition:
+    transform var(--fx-dur, 200ms) var(--fx-ease, ease),
+    opacity var(--fx-dur, 200ms) var(--fx-ease, ease),
+    filter var(--fx-dur, 200ms) var(--fx-ease, ease);
+}
+[data-fx-hover]:hover {
+  opacity: var(--fx-hover-o);
+  transform: var(--fx-hover);
+}
+[data-fx-press]:active {
+  opacity: var(--fx-press-o);
+  transform: var(--fx-press);
+}
+/* Before it appears it waits at its starting pose; once shown it moves to
+   rest over the appear's own length, after its delay. */
+[data-fx-appear]:not([data-fx-shown]) {
+  opacity: var(--fx-from-o);
+  filter: var(--fx-from-filter);
+  transform: var(--fx-from);
+  transition: none;
+}
+[data-fx-appear][data-fx-shown]:not([data-fx-done]) {
+  transition-delay: var(--fx-appear-delay);
+  transition-duration: var(--fx-appear-dur);
+}
+/* While editing, layers sit at rest so they can be placed. */
+.page-builder__stage [data-fx-appear] {
+  opacity: var(--fx-o, 1);
+  filter: var(--fx-filter, none);
+  transform: var(--fx-rest);
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-fx] {
+    transition: none;
+  }
+  [data-fx-appear] {
+    opacity: var(--fx-o, 1);
+    filter: var(--fx-filter, none);
+    transform: var(--fx-rest);
+  }
+}

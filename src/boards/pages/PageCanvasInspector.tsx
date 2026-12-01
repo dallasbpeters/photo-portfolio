@@ -16,6 +16,7 @@ import {
   PageBreakpointHeight,
   PageBreakpointLayer,
 } from "./PageBreakpointFields";
+import { PageEffectsFields } from "./PageEffectsFields";
 import { PageNumber, PageSelect } from "./PageFields";
 import { PageFrameGridFields, PageGridPlacement } from "./PageFrameGridFields";
 import { PageLayoutItemFields } from "./PageLayoutItemFields";
@@ -371,6 +372,10 @@ function ElementSettings({
         ) : null}
       </PageSection>
       <PageLinkFields editor={editor} id={element.id} />
+      <PageEffectsFields
+        element={element}
+        onChange={(effects) => patchElement({ effects })}
+      />
       {isArtwork ? (
         <PageSection title="Layout and tooltip">
           <ConceptFlexFields
