@@ -1,4 +1,6 @@
 import type { CSSProperties } from "react";
+import type { CmsContent } from "../../config/cmsBinding.js";
+import { expandCmsPages } from "../../config/cmsSite.js";
 import { type PageDesign, pageDesignOf } from "../../config/pageDesign.js";
 import type { PageRoute } from "../../config/pageRoute.js";
 import {
@@ -34,13 +36,19 @@ export interface RenderedPage {
 
 /** Every page of the site, drawn to HTML, addressed in one path style. */
 export async function renderSite(
-  pages: readonly SitePage[],
+  sitePages: readonly SitePage[],
   options: {
+    /** The site's CMS, filled into its lists and collection pages. */
+    content?: CmsContent;
     paletteOf: (kitId: string | null) => CSSProperties | undefined;
     siteName: string;
     style: SitePathStyle;
   }
 ): Promise<RenderedPage[]> {
+  const pages = expandCmsPages(
+    sitePages,
+    options.content ?? { collections: [], items: [] }
+  );
   const routes = pages.map((page) => page.route);
   const pageHref = pageHrefFor(routes, options.style);
   const out: RenderedPage[] = [];

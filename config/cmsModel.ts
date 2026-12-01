@@ -1,0 +1,242 @@
+import { slugify } from "./pageRoute.js";
+
+/**
+ * A site's content, Framer CMS style: collections of items, each item a set
+ * of typed field values. Pages read it through bindings (cmsBinding.ts), so
+ * the words and pictures change without touching the design.
+ *
+ * Shared by the browser and the server, so it uses no browser or Node globals.
+ * Every value that comes in is cleaned here before it is stored or drawn.
+ */
+
+export const CMS_FIELD_TYPES = [
+  "text",
+  "richText",
+  "image",
+  "link",
+  "date",
+  "number",
+  "toggle",
+  "color",
+  "reference",
+] as const;
+export type CmsFieldType = (typeof CMS_FIELD_TYPES)[number];
+
+export interface CmsField {
+  /** For a reference: the collection it points into. */
+  collectionId?: string;
+  /** Stable key the values are stored under; survives a rename. */
+  id: string;
+  name: string;
+  type: CmsFieldType;
+}
+
+export interface CmsCollection {
+  fields: CmsField[];
+  id: string;
+  name: string;
+  /** The path its collection page is served under, e.g. "blog". */
+  slug: string;
+}
+
+export type CmsValue = string | number | boolean | null;
+
+export type CmsItemStatus = "draft" | "published";
+
+export interface CmsItem {
+  collectionId: string;
+  id: string;
+  /** The last part of the item's page path, e.g. "my-first-post". */
+  slug: string;
+  /** Lower comes first when nothing else orders a list. */
+  sortOrder: number;
+  status: CmsItemStatus;
+  /** The item's title, always present, also its default slug. */
+  title: string;
+  values: Record<string, CmsValue>;
+}
+
+export const MAX_FIELDS = 40;
+const MAX_NAME = 80;
+const MAX_TEXT = 4000;
+const MAX_RICH_TEXT = 100_000;
+const MAX_URL = 2000;
+const FIELD_ID = /^[a-z][a-zA-Z0-9]{0,39}$/;
+const DATE = /^\d{4}-\d{2}-\d{2}(T[\d:.]+Z?)?$/;
+const NOT_WORD = /[^a-zA-Z0-9 ]/g;
+const SPACES = /\s+/;
+const LEADING_DIGITS = /^\d+/;
+const HEX = /^#[0-9a-f]{6}$/i;
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const text = (value: unknown, max: number): string =>
+  typeof value === "string" ? value.slice(0, max) : "";
+
+/** A field key from its name: "Cover image" becomes "coverImage". */
+export const fieldIdOf = (name: string): string => {
+  const words = name
+    .normalize("NFKD")
+    .replace(NOT_WORD, " ")
+    .trim()
+    .split(SPACES)
+    .filter(Boolean);
+  const id = words
+    .map((word, i) =>
+      i === 0
+        ? word.toLowerCase()
+        : word[0]?.toUpperCase() + word.slice(1).toLowerCase()
+    )
+    .join("")
+    .replace(LEADING_DIGITS, "")
+    .slice(0, 40);
+  return id || "field";
+};
+
+/** Only web addresses and site-relative paths reach a page. */
+const safeUrl = (value: unknown): string | null => {
+  if (typeof value !== "string" || !value || value.length > MAX_URL) {
+    return null;
+  }
+  if (value.startsWith("/") && !value.startsWith("//")) {
+    return value;
+  }
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:"
+      ? url.href
+      : null;
+  } catch {
+    return null;
+  }
+};
+
+export const cleanField = (value: unknown): CmsField | null => {
+  if (!isRecord(value)) {
+    return null;
+  }
+  const name = text(value.name, MAX_NAME).trim();
+  const type = CMS_FIELD_TYPES.includes(value.type as CmsFieldType)
+    ? (value.type as CmsFieldType)
+    : null;
+  if (!(name && type)) {
+    return null;
+  }
+  const id =
+    typeof value.id === "string" && FIELD_ID.test(value.id)
+      ? value.id
+      : fieldIdOf(name);
+  const collectionId =
+    type === "reference" && typeof value.collectionId === "string"
+      ? value.collectionId.slice(0, 64)
+      : undefined;
+  return { id, name, type, ...(collectionId ? { collectionId } : {}) };
+};
+
+/** Fields with unique keys, in order; "title" and "slug" are built in. */
+export const cleanFields = (value: unknown): CmsField[] => {
+  const seen = new Set(["title", "slug"]);
+  const out: CmsField[] = [];
+  for (const raw of Array.isArray(value) ? value : []) {
+    const field = cleanField(raw);
+    if (!field || out.length >= MAX_FIELDS) {
+      continue;
+    }
+    const { id: wanted } = field;
+    let id = wanted;
+    for (let n = 2; seen.has(id); n += 1) {
+      id = `${wanted}${n}`;
+    }
+    seen.add(id);
+    out.push({ ...field, id });
+  }
+  return out;
+};
+
+export const cleanCollection = (value: unknown): CmsCollection | null => {
+  if (!isRecord(value) || typeof value.id !== "string") {
+    return null;
+  }
+  const name = text(value.name, MAX_NAME).trim();
+  if (!name) {
+    return null;
+  }
+  return {
+    fields: cleanFields(value.fields),
+    id: value.id.slice(0, 64),
+    name,
+    slug: slugify(text(value.slug, 200)) || slugify(name) || "items",
+  };
+};
+
+/** One field's value as its type allows, or null when it doesn't fit. */
+export const cleanValue = (field: CmsField, value: unknown): CmsValue => {
+  switch (field.type) {
+    case "text":
+      return text(value, MAX_TEXT) || null;
+    case "richText":
+      return text(value, MAX_RICH_TEXT) || null;
+    case "image":
+    case "link":
+      return safeUrl(value);
+    case "date":
+      return typeof value === "string" && DATE.test(value) ? value : null;
+    case "number":
+      return typeof value === "number" && Number.isFinite(value) ? value : null;
+    case "toggle":
+      return typeof value === "boolean" ? value : null;
+    case "color":
+      return typeof value === "string" && HEX.test(value)
+        ? value.toLowerCase()
+        : null;
+    case "reference":
+      return typeof value === "string" ? value.slice(0, 64) || null : null;
+    default:
+      return null;
+  }
+};
+
+export const cleanItem = (
+  collection: CmsCollection,
+  value: unknown
+): CmsItem | null => {
+  if (!isRecord(value) || typeof value.id !== "string") {
+    return null;
+  }
+  const title = text(value.title, MAX_NAME * 2).trim();
+  if (!title) {
+    return null;
+  }
+  const raw = isRecord(value.values) ? value.values : {};
+  const values: Record<string, CmsValue> = {};
+  for (const field of collection.fields) {
+    const clean = cleanValue(field, raw[field.id]);
+    if (clean !== null) {
+      values[field.id] = clean;
+    }
+  }
+  return {
+    collectionId: collection.id,
+    id: value.id.slice(0, 64),
+    slug: slugify(text(value.slug, 200)) || slugify(title) || "item",
+    sortOrder:
+      typeof value.sortOrder === "number" && Number.isFinite(value.sortOrder)
+        ? Math.round(value.sortOrder)
+        : 0,
+    status: value.status === "published" ? "published" : "draft",
+    title,
+    values,
+  };
+};
+
+/** A field's value on an item, with the built-in title and slug. */
+export const fieldValue = (item: CmsItem, fieldId: string): CmsValue => {
+  if (fieldId === "title") {
+    return item.title;
+  }
+  if (fieldId === "slug") {
+    return item.slug;
+  }
+  return item.values[fieldId] ?? null;
+};

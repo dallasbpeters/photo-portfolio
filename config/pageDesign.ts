@@ -1,3 +1,5 @@
+import { cleanPageCms, type PageCms } from "./cmsBinding.js";
+import { everyElement } from "./conceptSlots.js";
 import { stepsOf } from "./conceptSteps.js";
 import { cleanFrameGrid, type FrameGrid } from "./pageFrameGrid.js";
 import {
@@ -29,6 +31,8 @@ export interface PageDesign {
   boxes: Record<string, PageBox>;
   /** Tablet and phone layouts, as overrides of this one (pageRoute.ts). */
   breakpoints?: PageBreakpoints;
+  /** What the page reads from the site's CMS (cmsBinding.ts). */
+  cms?: PageCms;
   concept: ReviewConcept;
   grid?: FrameGrid;
   height: number;
@@ -102,7 +106,16 @@ export const cleanPageDesign = (value: unknown): PageDesign | null => {
   const route = cleanRoute(raw.route);
   const links = cleanLinks(raw.links, ids);
   const breakpoints = cleanBreakpoints(raw.breakpoints, ids);
+  const cms = cleanPageCms(
+    raw.cms,
+    new Set(
+      stepsOf(concept).flatMap((step) =>
+        everyElement(step.elements).map((e) => e.id)
+      )
+    )
+  );
   return {
+    ...(cms ? { cms } : {}),
     ...(grid ? { grid } : {}),
     ...(route ? { route } : {}),
     ...(Object.keys(links).length > 0 ? { links } : {}),

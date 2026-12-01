@@ -16,7 +16,11 @@ export type SitePathStyle =
 /** The file or path a page is written to. */
 export const pagePath = (route: PageRoute, style: SitePathStyle): string => {
   if (style.kind === "files") {
-    return route.home ? "index.html" : `${route.slug}.html`;
+    // A collection item's page (blog/my-post) stays in the one folder, so
+    // every page's relative links keep working.
+    return route.home
+      ? "index.html"
+      : `${route.slug.replaceAll("/", "--")}.html`;
   }
   const base = style.base.replace(TRAILING_SLASHES, "");
   return route.home ? base || "/" : `${base}/${route.slug}`;
