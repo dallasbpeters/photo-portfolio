@@ -10,6 +10,7 @@ import { GroupOutline, LayerBody } from "./ArtboardLayers";
 import type { Box } from "./creativeModel";
 import { FrameGuides } from "./FrameGuides";
 import { opacityCss } from "./layerOpacity";
+import { layerBoxStyle } from "./layerShadow";
 import { pickTarget, usePickLevel } from "./pickLevel";
 import { type ResizeDrag, resizeStep } from "./resize";
 import { dragAngle, rotateCss, rotationOf, toLocal } from "./rotate";
@@ -447,6 +448,7 @@ export function Artboard({
                     height: box.height,
                     left: box.x - frame.x,
                     opacity: opacityCss(item),
+                    ...layerBoxStyle(item),
                     top: box.y - frame.y,
                     transform: rotateCss(angleOf(item)),
                     width: box.width,

@@ -9,6 +9,7 @@ import {
 import type { BoardItem } from "../../types";
 import { LayerBody } from "../creative/ArtboardLayers";
 import { opacityCss } from "../creative/layerOpacity";
+import { layerBoxStyle } from "../creative/layerShadow";
 import { rotateCss, rotationOf } from "../creative/rotate";
 import { measureText, textFitOf } from "../creative/textFit";
 import { textFontReady } from "../creative/textFontReady";
@@ -86,6 +87,7 @@ export function InstanceLayers({
             height: layer.height,
             left: layer.x - item.x,
             opacity: opacityCss(layer),
+            ...layerBoxStyle(layer),
             top: layer.y - item.y,
             transform: rotateCss(rotationOf(layer)),
             width: layer.width,

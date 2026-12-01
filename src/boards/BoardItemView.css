@@ -215,6 +215,11 @@
   border-radius: 0;
 }
 
+/* Except a browser window, which is drawn rounded wherever it sits. */
+.board-item.board-item--in-frame.board-item--window {
+  border-radius: var(--radius-window);
+}
+
 .board-item--in-frame .frame-body {
   background: none;
   border: 0;

@@ -5,6 +5,7 @@ import {
   shadowOf,
 } from "../../../config/itemShadow";
 import type { BoardItem } from "../../types";
+import { layerRadius } from "./imageRadius";
 
 /**
  * Which objects take a shadow, and how it is drawn on the canvas.
@@ -32,6 +33,20 @@ export const shadowStyle = (
   return item.kind === "drawing"
     ? { filter: itemDropShadowCss(shadow) }
     : { boxShadow: itemShadowCss(shadow) };
+};
+
+/**
+ * The same on a layer's box in a frame (the artboard, a slide, a component):
+ * the box rounds with the layer, so its shadow keeps the layer's corners.
+ */
+export const layerBoxStyle = (
+  item: BoardItem
+): { borderRadius?: number; boxShadow?: string; filter?: string } => {
+  const style = shadowStyle(item);
+  const radius = layerRadius(item);
+  return style.boxShadow && radius > 0
+    ? { ...style, borderRadius: radius }
+    : style;
 };
 
 /** The patch that sets (or, with null, removes) an item's shadow. */

@@ -1,7 +1,7 @@
 import type { BoardItem } from "../../types";
 import { currentImageUrl } from "../itemOutput";
 import { pageHeight, windowParts } from "./browserWindow";
-import { imageRadius } from "./imageRadius";
+import { layerRadius } from "./imageRadius";
 
 /**
  * A browser node on the artboard: its window bar, then the page's
@@ -10,7 +10,7 @@ import { imageRadius } from "./imageRadius";
 export function BrowserWindowLayer({ item }: { item: BoardItem }) {
   const p = windowParts(item, item.width);
   const url = currentImageUrl(item);
-  const radius = imageRadius(item);
+  const radius = layerRadius(item);
   return (
     <div
       className="creative__window"

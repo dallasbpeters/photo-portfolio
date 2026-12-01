@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import type { BoardItem } from "../../types";
 import { LayerBody } from "../creative/ArtboardLayers";
 import { opacityCss } from "../creative/layerOpacity";
+import { layerBoxStyle } from "../creative/layerShadow";
 import { rotateCss, rotationOf } from "../creative/rotate";
 import "../creative/CreativeEditor.css";
 import "../itemBodies.css";
@@ -59,6 +60,7 @@ export function FrameSlide({
                 height: item.height,
                 left: item.x - frame.x,
                 opacity: opacityCss(item),
+                ...layerBoxStyle(item),
                 top: item.y - frame.y,
                 transform: rotateCss(rotationOf(item)),
                 width: item.width,

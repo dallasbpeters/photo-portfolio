@@ -17,7 +17,7 @@ import { drawRich } from "./drawRich";
 import { exportLayers } from "./exportLayers";
 import { drawCover, drawShape, drawTinted } from "./exportPaint";
 import { anchorFractions, anchorOf, fitOf, tintOf } from "./imageAnchor";
-import { imageRadius } from "./imageRadius";
+import { imageRadius, layerRadius } from "./imageRadius";
 import { layerOpacity } from "./layerOpacity";
 import { layerShadow } from "./layerShadow";
 import { rotationOf } from "./rotate";
@@ -325,7 +325,7 @@ const drawBrowserWindow = (
   scale: number
 ) => {
   const parts = windowParts(item, item.width);
-  const radius = imageRadius(item) * scale;
+  const radius = layerRadius(item) * scale;
   if (radius > 0) {
     const clip = new Path2D();
     clip.roundRect(0, 0, w, h, Math.min(radius, w / 2, h / 2));
@@ -368,7 +368,7 @@ const castShadow = (
     return;
   }
   const spread = shadow.spread * scale;
-  const corner = imageRadius(item) * scale;
+  const corner = layerRadius(item) * scale;
   const box = new Path2D();
   box.roundRect(
     -spread,
