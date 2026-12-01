@@ -1,6 +1,6 @@
 /*
  * The top of the brand guide (GuideHero.tsx), after Perplexity's brand hub:
- * a screen in the brand's ink, the name edge to edge, the cover in a card
+ * a screen in the brand's Background, the name edge to edge, the cover in a card
  * over the middle of it, and an arrow at the foot.
  *
  * It reaches past the main column's margins to the window's edges, and
@@ -8,8 +8,9 @@
  * into place, then the arrow starts its slow bounce.
  */
 .guide-hero {
-  --hero-ground: var(--guide-ink);
-  --hero-word: color-mix(in oklch, var(--guide-bg) 82%, var(--guide-ink));
+  /* The kit's own Background and Ink, as on every other part of the guide. */
+  --hero-ground: var(--guide-bg);
+  --hero-word: var(--guide-ink);
   --hero-margin: clamp(1rem, 3.4vw, 3rem);
   --hero-settle: cubic-bezier(0.2, 0, 0.38, 0.9);
 

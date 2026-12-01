@@ -74,15 +74,31 @@ describe("accent", () => {
 
   it("is the brand's named accent, not the most colorful one", () => {
     expect(rolesOf(palette, { theme: "dark" }).accent).toBe("#ff6a13");
-    expect(rolesOf(palette, { theme: "dark" }, "#00ab8c").accent).toBe(
-      "#00ab8c"
-    );
+    expect(
+      rolesOf(palette, { theme: "dark" }, { accent: "#00ab8c" }).accent
+    ).toBe("#00ab8c");
   });
 
   it("is guessed again when the named one would vanish into the ground", () => {
-    expect(rolesOf(palette, { theme: "dark" }, "#020402").accent).toBe(
-      "#ff6a13"
-    );
+    expect(
+      rolesOf(palette, { theme: "dark" }, { accent: "#020402" }).accent
+    ).toBe("#ff6a13");
+  });
+});
+
+describe("named background and ink", () => {
+  const palette = ["#ffffff", "#faf8f4", "#020402", "#1335c5"];
+  const brand = { background: "#faf8f4", ink: "#020402" };
+
+  it("puts a light page on the kit's Background, not its whitest color", () => {
+    expect(rolesOf(palette, { theme: "light" }).ground).toBe("#ffffff");
+    expect(rolesOf(palette, { theme: "light" }, brand).ground).toBe("#faf8f4");
+  });
+
+  it("sets a dark page's text in the kit's Background", () => {
+    const r = rolesOf(palette, { theme: "dark" }, brand);
+    expect(r.ground).toBe("#020402");
+    expect(r.ink).toBe("#faf8f4");
   });
 });
 

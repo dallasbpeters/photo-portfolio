@@ -261,7 +261,7 @@ export const STYLE_PARAMS: StudioParam[] = [
     type: "range",
   },
   {
-    auto: (v, palette, brand) => rolesOf(palette, v, brand?.accent).ink,
+    auto: (v, palette, brand) => rolesOf(palette, v, brand).ink,
     default: "",
     key: "picBorderColor",
     label: "Photo border color",

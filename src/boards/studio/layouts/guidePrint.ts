@@ -330,7 +330,7 @@ export const STATIONERY_PARAMS: StudioParam[] = [
     })
   ),
   {
-    auto: (v, palette, brand) => rolesOf(palette, v, brand?.accent).ground,
+    auto: (v, palette, brand) => rolesOf(palette, v, brand).ground,
     default: "",
     key: "cardColor",
     label: "Card color (front)",
@@ -347,7 +347,7 @@ export const STATIONERY_PARAMS: StudioParam[] = [
   ).map(
     ([key, label, role]): StudioParam => ({
       auto: (v, palette, brand) => {
-        const r = rolesOf(palette, v, brand?.accent);
+        const r = rolesOf(palette, v, brand);
         const auto = {
           head: r.ink,
           kicker: r.accent,

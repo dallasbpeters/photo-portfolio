@@ -74,26 +74,27 @@
   font: inherit;
   font-size: 0.8125rem;
   font-weight: 500;
-  color: contrast-color(var(--guide-ink));
+  color: var(--guide-button-ink);
   white-space: nowrap;
   cursor: pointer;
-  background: color-mix(in oklch, var(--guide-ink) 100%, var(--guide-bg));
+  background: var(--guide-button);
   border: 0;
   border-radius: 4px;
   transition: background-color 150ms ease-out;
 }
 
 .guide-btn:hover:not(:disabled) {
-  background: color-mix(in oklch, var(--guide-ink) 80%, var(--guide-bg));
+  background: color-mix(in oklch, var(--guide-button) 85%, var(--guide-ink));
 }
 
+/* The kit's Button color and its text, as the kit sets buttons. */
 .guide-btn--fill {
-  color: var(--guide-bg);
-  background: var(--guide-ink);
+  color: var(--guide-button-ink);
+  background: var(--guide-button);
 }
 
 .guide-btn--fill:hover:not(:disabled) {
-  background: color-mix(in oklch, var(--guide-ink) 82%, var(--guide-bg));
+  background: color-mix(in oklch, var(--guide-button) 85%, var(--guide-ink));
 }
 
 .guide-btn:disabled {

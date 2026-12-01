@@ -35,6 +35,13 @@ const HEX_COLOR = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const PAPER = "#f6f4ef";
 const SCRIM_ID_UNSAFE = /[^\da-z]/gi; // scrim ids carry their color
 const INK = "#0e1014";
+/** The colors a kit names for a job (brandCopy.ts): they beat any guess. */
+export interface NamedRoles {
+  accent?: string | null;
+  background?: string | null;
+  ink?: string | null;
+}
+
 /** Below this an accent is too faint against its ground to carry anything. */
 const ACCENT_FLOOR = 2;
 
@@ -56,7 +63,11 @@ const withMuted = (r: Omit<Roles, "muted">): Roles => ({
  * them: the ground is chosen, the text is whatever reads hardest against it,
  * and the accent is the most colorful one that still shows.
  */
-export const rolesFor = (palette: string[], theme: string): Roles => {
+export const rolesFor = (
+  palette: string[],
+  theme: string,
+  named?: NamedRoles | null
+): Roles => {
   const colors = palette.filter((c) => HEX_COLOR.test(c));
   if (theme === "picked" && colors.length >= 2) {
     const [ground = PAPER, ink = INK, accent = ink] = colors;
@@ -65,8 +76,22 @@ export const rolesFor = (palette: string[], theme: string): Roles => {
   const byLight = [...colors].sort((a, b) => luminance(b) - luminance(a));
   const [lightest] = byLight;
   const darkest = byLight.at(-1);
-  const light = lightest && luminance(lightest) > 0.7 ? lightest : PAPER;
-  const dark = darkest && luminance(darkest) < 0.06 ? darkest : INK;
+  // The kit's own Background and Ink come first, so a page sits on the
+  // brand's paper, not merely its lightest color.
+  const ownLight =
+    named?.background &&
+    HEX_COLOR.test(named.background) &&
+    luminance(named.background) > 0.5
+      ? named.background
+      : undefined;
+  const ownDark =
+    named?.ink && HEX_COLOR.test(named.ink) && luminance(named.ink) < 0.15
+      ? named.ink
+      : undefined;
+  const light =
+    ownLight ?? (lightest && luminance(lightest) > 0.7 ? lightest : PAPER);
+  const dark =
+    ownDark ?? (darkest && luminance(darkest) < 0.06 ? darkest : INK);
   if (theme === "dark") {
     return withMuted({
       accent: accentOn(dark, colors, light),
@@ -97,8 +122,9 @@ export const rolesFor = (palette: string[], theme: string): Roles => {
 const themeRoles = (
   palette: string[],
   v: StudioValues,
-  brandAccent?: string | null
+  brand?: NamedRoles | null
 ): Roles => {
+  const brandAccent = brand?.accent;
   if (v.theme === "picked") {
     return rolesFor(
       [
@@ -109,7 +135,7 @@ const themeRoles = (
       "picked"
     );
   }
-  const roles = rolesFor(palette, String(v.theme || "light"));
+  const roles = rolesFor(palette, String(v.theme || "light"), brand);
   const named =
     brandAccent &&
     HEX_COLOR.test(brandAccent) &&
@@ -138,9 +164,9 @@ const READABLE = 4.5;
 export const rolesOf = (
   palette: string[],
   v: StudioValues,
-  brandAccent?: string | null
+  brand?: NamedRoles | null
 ): Roles => {
-  const roles = themeRoles(palette, v, brandAccent);
+  const roles = themeRoles(palette, v, brand);
   const own = (key: string) => {
     const value = v[key];
     return typeof value === "string" && HEX.test(value) ? value : undefined;
@@ -174,13 +200,9 @@ export const rolesOf = (
 /** What a part is drawn in when it has no color of its own (shown in its well). */
 const autoColor =
   (role: string) =>
-  (
-    v: StudioValues,
-    palette: string[],
-    brand?: { accent?: string | null } | null
-  ) => {
+  (v: StudioValues, palette: string[], brand?: NamedRoles | null) => {
     // What each part is drawn in now, the picked Background taken in.
-    const r = rolesOf(palette, v, brand?.accent);
+    const r = rolesOf(palette, v, brand);
     const auto: Record<string, string> = {
       button: r.accent,
       buttonInk: r.ground,

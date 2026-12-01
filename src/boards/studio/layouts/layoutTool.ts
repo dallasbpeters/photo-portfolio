@@ -246,7 +246,7 @@ export const kitOf = (
   return {
     body: faces.body,
     brand,
-    c: rolesOf(ctx.palette, v, brand?.accent),
+    c: rolesOf(ctx.palette, v, brand),
     display: faces.display,
     gridCols: gridColumns(v),
     H,

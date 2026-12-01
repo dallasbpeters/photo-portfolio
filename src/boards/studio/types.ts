@@ -34,8 +34,12 @@ export type StudioParam = (
       auto?: (
         values: StudioValues,
         palette: string[],
-        /** The board's brand: its named accent wins over a guessed one. */
-        brand?: { accent?: string | null } | null
+        /** The board's brand: its named colors win over guessed ones. */
+        brand?: {
+          accent?: string | null;
+          background?: string | null;
+          ink?: string | null;
+        } | null
       ) => string;
       default: string;
       key: string;

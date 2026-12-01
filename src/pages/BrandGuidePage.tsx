@@ -172,6 +172,24 @@ export function BrandGuidePage() {
     }
   }, [kit]);
 
+  // The window behind the guide (overscroll, the hero's edges) in the kit's
+  // Background too, not the site's own dark ground.
+  const ground = doc
+    ? String(guideTheme(doc.palette)["--guide-bg" as keyof React.CSSProperties])
+    : null;
+  useEffect(() => {
+    if (!ground) {
+      return;
+    }
+    const root = document.documentElement;
+    const before = [root.style.background, document.body.style.background];
+    root.style.background = ground;
+    document.body.style.background = ground;
+    return () => {
+      [root.style.background, document.body.style.background] = before;
+    };
+  }, [ground]);
+
   if (error) {
     return (
       <div className="guide guide--message">

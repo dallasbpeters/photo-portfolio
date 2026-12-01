@@ -47,6 +47,8 @@ export interface BrandContact {
 export interface BrandCopy {
   /** The color the kit names its accent (by role, then by name), if any. */
   accent?: string | null;
+  /** The color the kit names its background (by role, then by name), if any. */
+  background?: string | null;
   bodyFont: string | null;
   /** The kit's colors with their names (the guideline color page). */
   colors?: NamedColor[];
@@ -59,6 +61,8 @@ export interface BrandCopy {
   /** Headlines set in capitals, as the kit's type scale says. */
   headUpper: boolean;
   headWeight: number | null;
+  /** The color the kit names its text ink (by role, then by name), if any. */
+  ink?: string | null;
   /** A logo that reads on a dark ground, when the kit labels one. */
   logoOnDark: string | null;
   logoUrl: string | null;
@@ -165,18 +169,21 @@ const faceFor = (kit: BrandKit, role: RegExp): string | null => {
 
 const SEPARATORS = /[-_]+/g;
 const ACCENT_WORDS = ["accent", "primary", "brand"];
+const BACKGROUND_WORDS = ["background", "bg", "paper", "base"];
+const INK_WORDS = ["ink", "text", "foreground", "body text"];
 
 /**
- * The palette color the kit calls its accent: a role first, then a name, as
- * the brand guide page reads it (guideTheme.ts).
+ * The palette color the kit gives a job: a role first, then a name, as the
+ * brand guide page reads it (guideTheme.ts).
  */
-const accentOf = (
-  palette: readonly { name?: string; role?: string; value: string }[]
+const namedColor = (
+  palette: readonly { name?: string; role?: string; value: string }[],
+  words: readonly string[]
 ): string | null => {
   const said = (text: string | undefined) =>
     (text ?? "").toLowerCase().replace(SEPARATORS, " ").trim();
   for (const field of ["role", "name"] as const) {
-    for (const word of ACCENT_WORDS) {
+    for (const word of words) {
       const match = palette.find((entry) => said(entry[field]) === word);
       if (match) {
         return match.value.toLowerCase();
@@ -211,7 +218,8 @@ export const brandCopyOf = (kit: BrandKit): BrandCopy => {
   const headStyle = doc.typeScale?.styles.find((s) => s.face === "headline");
   const handle = kit.name.toLowerCase().replace(NOT_HANDLE, "") || "yourbrand";
   return {
-    accent: accentOf(doc.palette),
+    accent: namedColor(doc.palette, ACCENT_WORDS),
+    background: namedColor(doc.palette, BACKGROUND_WORDS),
     bodyFont: faceFor(kit, BODY_ROLE),
     colors: doc.palette.map(({ name, value }) => ({
       name: name?.trim() || value,
@@ -231,6 +239,7 @@ export const brandCopyOf = (kit: BrandKit): BrandCopy => {
     headline: marks.HEADLINE ?? tagline,
     headUpper: headStyle?.case === "uppercase",
     headWeight: headStyle?.weight ?? null,
+    ink: namedColor(doc.palette, INK_WORDS),
     logoOnDark: doc.logos.find((l) => ON_DARK.test(l.label))?.url ?? null,
     logoUrl: avatarLogo(doc.logos),
     name: kit.name,
