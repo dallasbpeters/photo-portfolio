@@ -553,11 +553,12 @@ export function stageCounts(
       };
     }
     case 3: {
-      const list = reviewPapers(s);
+      // Interpretations carry on into drafting, not papers (Vin #190).
+      const keys = approvedFindings(s);
       return {
-        done: list.filter((p) => paperLinked(s, p.id)).length,
-        of: list.length,
-        unit: "papers with linked passages",
+        done: keys.filter((f) => hasInterpretation(s, f.id)).length,
+        of: keys.length,
+        unit: "Key findings with an Interpretation",
       };
     }
     default:
@@ -606,20 +607,21 @@ export function stageBlocker(s: StudyState, stage: number): string | null {
         ? null
         : "Shortlist at least one paper first.";
     case 3:
-      if (
-        !reviewPapers(s).some((p) =>
-          s.links.some((link) => link.paperId === p.id)
-        )
-      ) {
-        return "Link at least one passage to a finding first.";
-      }
-      return null;
+      // Only interpretations go on to drafting, so only they decide
+      // whether the stage can be completed (Vin #190).
+      return approvedFindings(s).some((f) => hasInterpretation(s, f.id))
+        ? null
+        : "Draft an Interpretation for at least one Key finding first.";
     default:
       return draftedSections(s).length === manuscriptSections.length
         ? null
         : `Draft every section (${DRAFTED_WORDS}+ words each) first.`;
   }
 }
+
+/** A Key finding has an interpretation once its text is written. */
+const hasInterpretation = (s: StudyState, id: string) =>
+  Boolean(s.interpretations[id]?.trim());
 
 /** First stage that is not complete: everything up to it is open. */
 export const frontier = (s: StudyState) => {

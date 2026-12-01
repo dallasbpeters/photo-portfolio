@@ -361,9 +361,8 @@ function FullTextProgressPanel({
   update: UpdateStudy;
 }) {
   const list = reviewPapers(state);
-  const blocker = list.length
-    ? stageBlocker(state, 3)
-    : "Add a paper and link a passage to a finding first.";
+  // Interpretations decide whether drafting can start, not papers (Vin #190).
+  const blocker = stageBlocker(state, 3);
   return (
     <Panel
       {...panel}
