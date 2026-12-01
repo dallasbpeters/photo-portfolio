@@ -56,6 +56,12 @@
   white-space: nowrap;
 }
 
+@media (max-width: 760px) {
+  .drafting-setup__summary {
+    white-space: normal;
+  }
+}
+
 .drafting-setup__choices {
   display: grid;
   gap: 0.75rem;

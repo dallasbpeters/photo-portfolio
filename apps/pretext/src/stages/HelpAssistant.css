@@ -140,3 +140,26 @@
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
+
+/* Phones: the help button shrinks to its icon, and the page keeps room at
+   its foot so the last lines scroll clear of both floating buttons. */
+@media (max-width: 760px) {
+  .help-assistant__launcher {
+    justify-content: center;
+    min-width: 44px;
+    padding: 0.5rem;
+  }
+
+  .help-assistant__launcher-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+
+  .app-shell:has(.help-assistant__launcher, .setup-dock__launcher) {
+    padding-block-end: 5.5rem;
+  }
+}

@@ -187,6 +187,7 @@ export function HelpAssistant({
       ) : null}
       <button
         aria-expanded={open}
+        aria-label={NAME}
         className="help-assistant__launcher"
         onClick={() => setOpen((o) => !o)}
         ref={launcher}
@@ -194,7 +195,7 @@ export function HelpAssistant({
         type="button"
       >
         <AppIcon icon={BubbleChatQuestionIcon} />
-        {NAME}
+        <span className="help-assistant__launcher-label">{NAME}</span>
       </button>
     </>
   );

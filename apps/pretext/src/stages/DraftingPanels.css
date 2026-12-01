@@ -107,8 +107,11 @@
 .drafting-nav__manuscript {
   justify-content: flex-start;
   inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
   padding: 0.75rem;
   text-align: start;
+  white-space: normal;
 }
 
 .drafting-nav__manuscript > svg:first-child {
@@ -131,6 +134,7 @@
   font-size: 1rem;
   font-weight: 600;
   color: var(--color-primary);
+  overflow-wrap: anywhere;
 }
 
 .drafting-nav__manuscript-type,
