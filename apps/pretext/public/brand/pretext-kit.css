@@ -775,7 +775,7 @@
   --card-background: var(--color-surface);
   --card-color: oklch(0% 0 0);
   --card-font-family: var(--font-f1dkruyp);
-  --card-font-size: var(--font-x-large);
+  --card-font-size: var(--font-large);
   --card-font-weight: 500;
   --card-line-height: 1.3;
   --card-padding: var(--space-6) var(--space-6);
