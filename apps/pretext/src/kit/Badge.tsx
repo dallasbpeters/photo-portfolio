@@ -37,7 +37,7 @@ const FilledCheckIcon = [
 
 const variants = {
   active: { icon: FilledCircleIcon, label: "Active" },
-  ai: { icon: AiSparklesIcon, label: "AI" },
+  ai: { icon: AiSparklesIcon, label: "Generated" },
   "current-stage-complete": {
     icon: CheckIcon,
     label: "Current Stage Complete",

@@ -74,7 +74,6 @@ function Submitted({
       title={
         <span className="drafting__done-title">
           <span>Manuscript submitted for co-author review</span>
-          <Badge variant="current-stage-complete" />
         </span>
       }
     >
@@ -216,7 +215,7 @@ export function DraftingStage({
           {drafted} of {manuscriptSections.length} sections drafted
         </Badge>
         {saved ? <Badge variant="success">Saved {saved}</Badge> : null}
-        {state.submitted ? <Badge variant="current-stage-complete" /> : null}
+        {state.submitted ? <Badge variant="success">Submitted</Badge> : null}
       </div>
     </header>
   );

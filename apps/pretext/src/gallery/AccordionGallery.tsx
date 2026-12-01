@@ -35,7 +35,7 @@ export function AccordionGallery() {
             items={[
               {
                 details: "Upload the trial documents.",
-                title: "Data Ingestion",
+                title: "Project setup",
                 value: "ingestion",
               },
               {

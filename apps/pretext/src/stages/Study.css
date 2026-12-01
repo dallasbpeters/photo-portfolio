@@ -171,6 +171,24 @@ html:has(.study) {
   display: none;
 }
 
+/* A fixed "Categories" label names what the tab row filters. */
+.study__categories {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  min-width: 0;
+
+  & > .study__groups {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+.study__categories-label {
+  flex: none;
+  color: var(--muted);
+}
+
 /* Evidence Screening's category tabs scroll sideways rather than wrap. */
 .study__groups [role="tablist"] {
   max-width: 100%;

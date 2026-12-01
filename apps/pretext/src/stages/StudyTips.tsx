@@ -32,7 +32,7 @@ export const STAGE_TIPS: Partial<Record<number, StudyTip[]>> = {
       title: "Study digest",
     },
     {
-      body: "If Pretext can't find study objectives in your protocol, it says so in Study Context, and you can't complete Data Ingestion until you add at least one primary objective to the study digest (choose Add objectives). Pretext never infers objectives from your results tables, so add them yourself.",
+      body: "If Pretext can't find study objectives in your protocol, it says so in Study Context, and you can't complete Project setup until you add at least one primary objective to the study digest (choose Add objectives). Pretext never infers objectives from your results tables, so add them yourself.",
       title: "Study objectives",
     },
   ],

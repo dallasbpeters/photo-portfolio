@@ -187,7 +187,10 @@ function RequestAccess() {
   return (
     <Card title="Request access" variant="sign-in">
       <form className="entry-screen__form" noValidate onSubmit={submit}>
-        <Text variant="body">Request access to a study workspace.</Text>
+        <Text variant="body">
+          Turn your study data into a submission-ready manuscript, one step at a
+          time.
+        </Text>
         <Text variant="small">
           Access is approved separately: an administrator checks each request,
           usually within one working day. You can sign in once it is approved,

@@ -417,45 +417,71 @@ export const draftedSections = (s: StudyState) =>
     (m) => wordCount(s.sections[m.id]) >= DRAFTED_WORDS
   );
 
-/** 0-100 for each stage. */
-export function stageProgress(s: StudyState, stage: number): number {
-  if (s.done[stage]) {
-    return 100;
-  }
-  const pct = (part: number, whole: number) =>
-    whole ? Math.round((part / whole) * 100) : 0;
+/** What each stage produces, counted: how much of it is done, of how much. */
+export function stageCounts(
+  s: StudyState,
+  stage: number
+): { done: number; of: number; unit: string } {
   switch (stage) {
-    case 0: {
-      const provided = fileSections.filter((section) =>
-        s.files.some((f) => f.category === section.id && f.status === "parsed")
-      ).length;
-      return pct(provided, fileSections.length);
-    }
+    case 0:
+      return {
+        done: fileSections.filter((section) =>
+          s.files.some(
+            (f) => f.category === section.id && f.status === "parsed"
+          )
+        ).length,
+        of: fileSections.length,
+        unit: "document sets provided",
+      };
     case 1: {
       const active = s.resultOrder.filter((id) => !s.excluded.includes(id));
-      const reviewed = active.filter((id) => s.reviewed.includes(id)).length;
-      return pct(reviewed, active.length);
+      return {
+        done: active.filter((id) => s.reviewed.includes(id)).length,
+        of: active.length,
+        unit: "results reviewed",
+      };
     }
     case 2: {
       const statuses = [
         s.paperStatus,
         ...Object.values(s.topicEvidence),
       ].flatMap((scope) => Object.values(scope));
-      return pct(
-        statuses.filter((status) => TRIAGED.includes(status)).length,
-        statuses.length
-      );
+      return {
+        done: statuses.filter((status) => TRIAGED.includes(status)).length,
+        of: statuses.length,
+        unit: "papers screened",
+      };
     }
     case 3: {
       const list = reviewPapers(s);
-      return pct(
-        list.filter((p) => s.readPapers.includes(p.id)).length,
-        list.length
-      );
+      return {
+        done: list.filter((p) => s.readPapers.includes(p.id)).length,
+        of: list.length,
+        unit: "papers read",
+      };
     }
     default:
-      return pct(draftedSections(s).length, manuscriptSections.length);
+      return {
+        done: draftedSections(s).length,
+        of: manuscriptSections.length,
+        unit: "sections drafted",
+      };
   }
+}
+
+/** A stage's deliverable in X of Y form, e.g. "4 of 4 papers read". */
+export const stageDeliverable = (s: StudyState, stage: number): string => {
+  const { done, of, unit } = stageCounts(s, stage);
+  return `${done} of ${of} ${unit}`;
+};
+
+/** 0-100 for each stage. */
+export function stageProgress(s: StudyState, stage: number): number {
+  if (s.done[stage]) {
+    return 100;
+  }
+  const { done, of } = stageCounts(s, stage);
+  return of ? Math.round((done / of) * 100) : 0;
 }
 
 /** Why a stage cannot be marked complete yet, or null when it can. */

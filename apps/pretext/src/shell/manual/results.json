@@ -85,7 +85,7 @@
         },
         {
           "title": "Add new table",
-          "body": "You can add new tables to the project from Results & Findings or from Data Ingestion. In Results & Findings, choose Add Results below the results list, keep Add tables selected, and upload a DOCX or RTF file of up to 20 MB. Check the tables Pretext parsed from it, then choose Add to Results. New tables appear in the list marked New; review them against your source and mark them Reviewed as you would any other table. Choose Add figure instead to add a figure from a DOCX, PNG, or JPG file."
+          "body": "You can add new tables to the project from Results & Findings or from Project setup. In Results & Findings, choose Add Results below the results list, keep Add tables selected, and upload a DOCX or RTF file of up to 20 MB. Check the tables Pretext parsed from it, then choose Add to Results. New tables appear in the list marked New; review them against your source and mark them Reviewed as you would any other table. Choose Add figure instead to add a figure from a DOCX, PNG, or JPG file."
         },
         {
           "title": "Revised table versions",
@@ -117,7 +117,7 @@
         },
         {
           "title": "Table and figure numbering",
-          "body": "To rename or renumber a table, select it and click the pencil icon next to its title in the centre panel, change the Table number or Table title, and choose Save. Two active tables can't share a number. To rename or renumber a figure, choose Manage figures below the results list, change its Figure number or Title, and choose Save changes; a selected standalone figure also has its own pencil icon. This isn't possible in Data Ingestion, and it includes any table or figure Pretext left without a number because the number wasn't clear in your source file."
+          "body": "To rename or renumber a table, select it and click the pencil icon next to its title in the centre panel, change the Table number or Table title, and choose Save. Two active tables can't share a number. To rename or renumber a figure, choose Manage figures below the results list, change its Figure number or Title, and choose Save changes; a selected standalone figure also has its own pencil icon. This isn't possible in Project setup, and it includes any table or figure Pretext left without a number because the number wasn't clear in your source file."
         },
         {
           "title": "Figures",
@@ -154,7 +154,7 @@
         },
         {
           "title": "Guidance prompt",
-          "body": "Use a guidance prompt for direction specific to the finding you're generating. Context that holds for the whole project, such as terminology or how the trial was run, belongs in Additional Instructions in Data Ingestion, so you don't have to repeat it in every prompt."
+          "body": "Use a guidance prompt for direction specific to the finding you're generating. Context that holds for the whole project, such as terminology or how the trial was run, belongs in Additional Instructions in Project setup, so you don't have to repeat it in every prompt."
         },
         {
           "title": "Revised table versions",

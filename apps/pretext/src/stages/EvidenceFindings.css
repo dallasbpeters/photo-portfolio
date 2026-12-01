@@ -23,6 +23,7 @@
 .finding-body__text {
   display: grid;
   gap: 1rem;
+  justify-items: start;
 }
 :root .finding-body__text .text,
 :root .finding-body__rationale {

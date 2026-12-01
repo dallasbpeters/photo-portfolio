@@ -1,14 +1,14 @@
 {
   "id": "ingestion",
-  "title": "Data Ingestion",
-  "intro": "Data Ingestion is where you provide the source material Pretext builds everything from: your study results, the context needed to interpret them, and any supporting documentation. Findings, evidence, interpretations, and the manuscript itself all trace back to what's provided here.",
+  "title": "Project setup",
+  "intro": "Project setup is where you provide the source material Pretext builds everything from: your study results, the context needed to interpret them, and any supporting documentation. Findings, evidence, interpretations, and the manuscript itself all trace back to what's provided here.",
   "sections": [
     {
       "title": "Key ideas",
       "entries": [
         {
           "title": "Extracted Content",
-          "body": "When you upload Study Results, Pretext parses each file and extracts its tables and figures. Each parsed table and figure is listed under Extracted Content in the left panel, and clicking an entry opens a preview of the source file it came from, where you can check the parsed result; choose Back to Data Ingestion to return. Pretext uses the table and figure numbers from your source file. It does not create its own numbering, and if a number isn't clear from the source, it leaves that number blank. You can't rename or renumber tables and figures in Data Ingestion; that becomes possible once you reach Results & Findings. Results & Findings works from these parsed tables and figures, so this step seeds the rest of the pipeline."
+          "body": "When you upload Study Results, Pretext parses each file and extracts its tables and figures. Each parsed table and figure is listed under Extracted Content in the left panel, and clicking an entry opens a preview of the source file it came from, where you can check the parsed result; choose Back to Project setup to return. Pretext uses the table and figure numbers from your source file. It does not create its own numbering, and if a number isn't clear from the source, it leaves that number blank. You can't rename or renumber tables and figures in Project setup; that becomes possible once you reach Results & Findings. Results & Findings works from these parsed tables and figures, so this step seeds the rest of the pipeline."
         },
         {
           "title": "Upload/Describe tabs",
@@ -16,11 +16,11 @@
         },
         {
           "title": "Study digest",
-          "body": "Pretext distils your Study Context into a study digest, and finding generation, evidence search setup, and manuscript drafting all use the digest as their study context, rather than the raw protocol. When you upload a protocol or research proposal, Pretext prepares the digest on the Data Ingestion page as soon as the file has been read, and the Study Context card then shows \"Study digest ready\" with a View digest link. The digest has named fields for primary objectives, secondary objectives, study design, population, interventions and comparators, primary endpoint, key secondary endpoints, design rationale, and other notes, followed by a Detailed digest in prose. It also draws on your Statistical Analysis Plan, Supplemental Documentation, and Additional Instructions when you have provided them. You aren't asked to confirm the digest, but you can open and edit it, and your edits are saved over the digest and used by later stages. The Describe form is a different kind of input: Pretext distils it when you choose Continue to Results & Findings, and the fields you typed are used exactly as you entered them. With the Describe form there is no digest to open on this page; to change what Pretext works from, edit the form."
+          "body": "Pretext distils your Study Context into a study digest, and finding generation, evidence search setup, and manuscript drafting all use the digest as their study context, rather than the raw protocol. When you upload a protocol or research proposal, Pretext prepares the digest on the Project setup page as soon as the file has been read, and the Study Context card then shows \"Study digest ready\" with a View digest link. The digest has named fields for primary objectives, secondary objectives, study design, population, interventions and comparators, primary endpoint, key secondary endpoints, design rationale, and other notes, followed by a Detailed digest in prose. It also draws on your Statistical Analysis Plan, Supplemental Documentation, and Additional Instructions when you have provided them. You aren't asked to confirm the digest, but you can open and edit it, and your edits are saved over the digest and used by later stages. The Describe form is a different kind of input: Pretext distils it when you choose Continue to Results & Findings, and the fields you typed are used exactly as you entered them. With the Describe form there is no digest to open on this page; to change what Pretext works from, edit the form."
         },
         {
           "title": "Study objectives",
-          "body": "Study objectives are a required part of Study Context for every output type, because every format states the study's objective: a journal article ends its Introduction with it, and abstracts and thesis chapters state it too. Pretext needs at least one primary objective before you can complete Data Ingestion. Primary and secondary objectives are held separately. If you write a thesis chapter, the objectives you provide here are used later to prefill the chapter's research questions, which you can edit."
+          "body": "Study objectives are a required part of Study Context for every output type, because every format states the study's objective: a journal article ends its Introduction with it, and abstracts and thesis chapters state it too. Pretext needs at least one primary objective before you can complete Project setup. Primary and secondary objectives are held separately. If you write a thesis chapter, the objectives you provide here are used later to prefill the chapter's research questions, which you can edit."
         },
         {
           "title": "Additional Instructions",
@@ -53,7 +53,7 @@
         },
         {
           "title": "Study digest",
-          "body": "When the Study Context card shows \"Study summary outdated\", choose Rebuild study summary in the right panel, then confirm. Pretext saves your typed changes and prepares a new study digest from your current materials and instructions, without going through the Results & Findings preparation again. Edits you made to the previous digest are not carried over."
+          "body": "When the Study Context card shows \"Study digest outdated\", choose Rebuild study digest in the right panel, then confirm. Pretext saves your typed changes and prepares a new study digest from your current materials and instructions, without going through the Results & Findings preparation again. Edits you made to the previous digest are not carried over."
         },
         {
           "title": "Statistical Analysis Plan (SAP)",
@@ -69,7 +69,7 @@
         },
         {
           "title": "Extracted Content",
-          "body": "After Study Results is uploaded, review the entries under Extracted Content in the left panel. Each entry is a table or figure Pretext parsed from your files, numbered as in your source. Click an entry to open a preview of the source file and check the parsed result, then choose Back to Data Ingestion. If an entry has no number, Pretext couldn't determine it from your source. You can't rename or renumber tables and figures in Data Ingestion; you can do that once you reach Results & Findings. Confirm that every table and figure you expect is present and matches your source before moving on to Results & Findings."
+          "body": "After Study Results is uploaded, review the entries under Extracted Content in the left panel. Each entry is a table or figure Pretext parsed from your files, numbered as in your source. Click an entry to open a preview of the source file and check the parsed result, then choose Back to Project setup. If an entry has no number, Pretext couldn't determine it from your source. You can't rename or renumber tables and figures in Project setup; you can do that once you reach Results & Findings. Confirm that every table and figure you expect is present and matches your source before moving on to Results & Findings."
         },
         {
           "title": "Page navigation",
@@ -119,15 +119,15 @@
         },
         {
           "title": "Study objectives",
-          "body": "If Pretext can't find study objectives in your protocol, it says so in Study Context, and you can't complete Data Ingestion until you add at least one primary objective in the study digest (choose Add objectives). Pretext never infers objectives from your results tables, so state them yourself."
+          "body": "If Pretext can't find study objectives in your protocol, it says so in Study Context, and you can't complete Project setup until you add at least one primary objective in the study digest (choose Add objectives). Pretext never infers objectives from your results tables, so state them yourself."
         },
         {
           "title": "Study Results",
-          "body": "You can add new tables from Data Ingestion or from Results & Findings. Revising a table that has already been uploaded isn't done here, and neither is renaming or renumbering tables and figures; do those from Results & Findings."
+          "body": "You can add new tables from Project setup or from Results & Findings. Revising a table that has already been uploaded isn't done here, and neither is renaming or renumbering tables and figures; do those from Results & Findings."
         },
         {
           "title": "Extracted Content",
-          "body": "Table and figure numbers come from your source file, not from Pretext. If a number isn't clear in the source, Pretext leaves it blank rather than guessing one. You can't rename or renumber tables and figures in Data Ingestion; you can do that once you reach Results & Findings."
+          "body": "Table and figure numbers come from your source file, not from Pretext. If a number isn't clear in the source, Pretext leaves it blank rather than guessing one. You can't rename or renumber tables and figures in Project setup; you can do that once you reach Results & Findings."
         },
         {
           "title": "Study Results, Study Context",
@@ -143,7 +143,7 @@
         },
         {
           "title": "Remove uploaded file",
-          "body": "Removing an uploaded file from Data Ingestion is permanent. If tables from a Study Results file already have findings or later work built on them, Pretext lists what depends on the file and asks you to confirm, and deleting it removes those tables and all the work linked to them. To take a table out of the workflow while keeping it and its work, exclude it in Results & Findings instead."
+          "body": "Removing an uploaded file from Project setup is permanent. If tables from a Study Results file already have findings or later work built on them, Pretext lists what depends on the file and asks you to confirm, and deleting it removes those tables and all the work linked to them. To take a table out of the workflow while keeping it and its work, exclude it in Results & Findings instead."
         },
         {
           "title": "Study Context",
@@ -151,7 +151,7 @@
         },
         {
           "title": "Study Context",
-          "body": "If you change your Study Context after the project is under way, Pretext prepares a new study digest. When you add, replace, or remove an uploaded document, it does this automatically once the file has been read. When you change typed content, such as the Describe form, Additional Instructions, or the Statistical Analysis Plan description, the Study Context card shows \"Study summary outdated\"; choose Rebuild study summary, below Continue to Results & Findings, to prepare the new digest (Continue to Results & Findings also does this). A new digest is written fresh from your sources, so edits you made to the previous digest are not carried over: open the new digest and reapply them. Findings generated earlier aren't flagged, so recheck any that depend on what you changed; Interpretations based on the old context show Needs update."
+          "body": "If you change your Study Context after the project is under way, Pretext prepares a new study digest. When you add, replace, or remove an uploaded document, it does this automatically once the file has been read. When you change typed content, such as the Describe form, Additional Instructions, or the Statistical Analysis Plan description, the Study Context card shows \"Study digest outdated\"; choose Rebuild study digest, below Continue to Results & Findings, to prepare the new digest (Continue to Results & Findings also does this). A new digest is written fresh from your sources, so edits you made to the previous digest are not carried over: open the new digest and reapply them. Findings generated earlier aren't flagged, so recheck any that depend on what you changed; Interpretations based on the old context show Needs update."
         },
         {
           "title": "Supplemental Documentation",
@@ -159,7 +159,7 @@
         },
         {
           "title": "Extracted Content",
-          "body": "If a parsed table or figure doesn't match your source file, fix it before you rely on it. Tables can't be edited inside Pretext. Correct the source document, then remove the file in Data Ingestion and upload the corrected one, or, once you reach Results & Findings, use Upload revised version on the table."
+          "body": "If a parsed table or figure doesn't match your source file, fix it before you rely on it. Tables can't be edited inside Pretext. Correct the source document, then remove the file in Project setup and upload the corrected one, or, once you reach Results & Findings, use Upload revised version on the table."
         }
       ]
     },
@@ -168,12 +168,12 @@
       "entries": [
         {
           "title": "Page access",
-          "body": "As a Viewer, you can see everything uploaded to Data Ingestion, including the parsed tables and figures and the study digest, but you can't upload, edit, or remove anything on this page, and you can't prepare Results & Findings from it.",
+          "body": "As a Viewer, you can see everything uploaded to Project setup, including the parsed tables and figures and the study digest, but you can't upload, edit, or remove anything on this page, and you can't prepare Results & Findings from it.",
           "roles": ["Viewer"]
         },
         {
           "title": "Remove uploaded file",
-          "body": "As an Editor or Approver, you can remove an uploaded file from Data Ingestion only while no result tables have come from it. Once a Study Results file has produced result tables, only the Project Owner can delete it. To take a table out of the workflow yourself, exclude it in Results & Findings.",
+          "body": "As an Editor or Approver, you can remove an uploaded file from Project setup only while no result tables have come from it. Once a Study Results file has produced result tables, only the Project Owner can delete it. To take a table out of the workflow yourself, exclude it in Results & Findings.",
           "roles": ["Editor", "Approver"]
         }
       ]

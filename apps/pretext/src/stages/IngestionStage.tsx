@@ -215,10 +215,10 @@ export function IngestionStage({
   return (
     <div className="ingestion">
       <header className="stage-head">
-        <Text variant="h1">Data Ingestion</Text>
+        <Text variant="h1">Project setup</Text>
         <Text variant="lead">
-          Four short steps set the study up. Pretext reads every table and
-          figure as it arrives.
+          Upload your study data in four short steps. Pretext reads every table
+          and figure as it arrives.
         </Text>
         <div className="stage-head__badges">
           {/* Green, as a parsed file's tick is: done. Blue is kept for the
@@ -234,7 +234,6 @@ export function IngestionStage({
               {failed} failed {failed === 1 ? "upload" : "uploads"}
             </Badge>
           ) : null}
-          {state.done[0] ? <Badge variant="current-stage-complete" /> : null}
         </div>
       </header>
       {state.done[0] ? (

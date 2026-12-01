@@ -1,7 +1,7 @@
 import { createContext, useContext, useSyncExternalStore } from "react";
 
 export const stages = [
-  ["Data Ingestion", "Upload Trial Documents", "ingestion"],
+  ["Project setup", "Upload your study data", "ingestion"],
   ["Results & Findings", "Review parsed results", "results"],
   ["Evidence Screening", "Search and review literature", "evidence"],
   [

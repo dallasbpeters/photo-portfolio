@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Accordion } from "./kit/Accordion";
 import { Link } from "./kit/Link";
 import { Tabs } from "./kit/Tabs";
+import { Text } from "./kit/Text";
 import { stages } from "./navigation";
 import { ResearchStage } from "./ResearchStage";
 import {
@@ -209,7 +210,7 @@ interface StudySideLeftProps {
   onOpenChange: (open: boolean) => void;
   onReviewItem: (item: ReviewItem) => void;
   onSelectFinding: (id: string) => void;
-  /** Opens an extracted table or figure in the page (Data Ingestion). */
+  /** Opens an extracted table or figure in the page (Project setup). */
   onView: (id: string) => void;
   open: boolean;
   project: string;
@@ -369,9 +370,9 @@ export function Study({ project, stage }: { project: string; stage: number }) {
     setDraftView(view);
     window.scrollTo({ top: 0 });
   };
-  // A table or figure opened from Extracted Content (Data Ingestion).
+  // A table or figure opened from Extracted Content (Project setup).
   const [viewing, setViewing] = useState<string | null>(null);
-  // Coming back to Data Ingestion shows the steps, not the last table.
+  // Coming back to Project setup shows the steps, not the last table.
   useEffect(() => {
     if (stage !== 0) {
       setViewing(null);
@@ -402,7 +403,7 @@ export function Study({ project, stage }: { project: string; stage: number }) {
     }
   };
 
-  // The stage's own page; Data Ingestion swaps it for an opened table.
+  // The stage's own page; Project setup swaps it for an opened table.
   const stageBody =
     stage === 2 ? (
       <ScreeningStage
@@ -441,19 +442,24 @@ export function Study({ project, stage }: { project: string; stage: number }) {
       </div>
       <StageInstructions key={stage} stage={stage} />
       {stage === 2 && groups.length > 1 ? (
-        <Tabs
-          aria-label="Result categories"
-          className="study__groups"
-          onValueChange={(value) => {
-            setGroup(value);
-            setSelectedFinding("");
-          }}
-          tabs={[
-            { label: "All Results", value: "all" },
-            ...groups.map((name) => ({ label: name, value: name })),
-          ]}
-          value={group}
-        />
+        <div className="study__categories">
+          <Text className="study__categories-label" variant="label">
+            Categories
+          </Text>
+          <Tabs
+            aria-label="Result categories"
+            className="study__groups"
+            onValueChange={(value) => {
+              setGroup(value);
+              setSelectedFinding("");
+            }}
+            tabs={[
+              { label: "All", value: "all" },
+              ...groups.map((name) => ({ label: name, value: name })),
+            ]}
+            value={group}
+          />
+        </div>
       ) : null}
       {stage === 3 && reviewItem.tab === "papers" && (
         <PaperToolbar

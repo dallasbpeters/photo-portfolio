@@ -64,7 +64,7 @@ function ExtractedContent({
   state,
   viewing,
 }: {
-  /** On Data Ingestion: opens the item in the page instead of a dialog. */
+  /** On Project setup: opens the item in the page instead of a dialog. */
   onView?: (id: string) => void;
   project: string;
   stage: number;
@@ -437,7 +437,7 @@ export function StudyRightPanel({
     }
     const timer = window.setTimeout(() => {
       setRebuilding(false);
-      toast(`Study summary rebuilt from ${plural(parsed, "document")}.`);
+      toast(`Study digest rebuilt from ${plural(parsed, "document")}.`);
     }, REBUILD_MS);
     return () => window.clearTimeout(timer);
   }, [rebuilding, parsed, toast]);
@@ -495,7 +495,7 @@ export function StudyRightPanel({
           onClick={() => setRebuilding(true)}
           variant="ghost"
         >
-          {rebuilding ? "Rebuilding…" : "Rebuild study summary"}
+          {rebuilding ? "Rebuilding…" : "Rebuild study digest"}
         </Button>
       ) : null}
     </div>

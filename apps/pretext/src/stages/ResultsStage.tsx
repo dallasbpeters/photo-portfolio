@@ -299,6 +299,11 @@ export function ResultsStage({
     <>
       <div className="results-categories">
         {categories.length > 1 ? (
+          <Text className="study__categories-label" variant="label">
+            Categories
+          </Text>
+        ) : null}
+        {categories.length > 1 ? (
           <Tabs
             aria-label="Result categories"
             className="study__groups"
@@ -308,7 +313,7 @@ export function ResultsStage({
               setFindingId("");
             }}
             tabs={[
-              { label: "All Results", value: "all" },
+              { label: "All", value: "all" },
               ...categories.map(([value, label]) => ({ label, value })),
             ]}
             value={category}

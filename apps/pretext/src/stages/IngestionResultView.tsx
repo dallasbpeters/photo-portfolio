@@ -49,7 +49,7 @@ export function IngestionResultView({
           onClick={onBack}
           variant="no-border-text"
         >
-          Back to Data Ingestion
+          Back to Project setup
         </Button>
       </div>
       <header className="result-view__head" ref={head} tabIndex={-1}>

@@ -17,6 +17,7 @@ import {
   type StudyState,
   setDone,
   stageBlocker,
+  stageDeliverable,
   type UpdateStudy,
 } from "./useStudy";
 import "./StageStepper.css";
@@ -26,11 +27,9 @@ function stepBadge(
   stage: number,
   current: number
 ): [BadgeVariant, string] {
+  // No "Stage Complete" label: a finished stage says what it produced.
   if (state.done[stage]) {
-    return [
-      "current-stage-complete",
-      stage === current ? "Current Stage Complete" : "Complete",
-    ];
+    return ["current-stage-complete", stageDeliverable(state, stage)];
   }
   if (stage === 1 && openIssues(state).length && stage <= frontier(state)) {
     const n = openIssues(state).length;
@@ -215,7 +214,9 @@ export function StageFooter({
   if (control === undefined) {
     control = done ? (
       <div className="stage-footer__status">
-        <Badge variant="current-stage-complete" />
+        <Badge variant="current-stage-complete">
+          {stageDeliverable(state, stage)}
+        </Badge>
         <Button
           leadingIcon={<Glyph icon={Undo02Icon} />}
           onClick={() => update((s) => setDone(s, stage, false))}
