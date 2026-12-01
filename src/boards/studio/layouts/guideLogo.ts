@@ -1,6 +1,7 @@
 import type { StudioParam, StudioValues } from "../types";
 import { column, logoTile } from "./guideParts";
-import { type Roles, rect, rolesOf } from "./layoutKit";
+import { rect } from "./layoutKit";
+import { type Roles, rolesOf } from "./layoutRoles";
 import type { LayoutKit } from "./layoutTool";
 
 /**

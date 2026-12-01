@@ -6,7 +6,8 @@ import {
   pageTitle,
   runningHead,
 } from "./guideParts";
-import { rect, rolesOf, setText } from "./layoutKit";
+import { rect, setText } from "./layoutKit";
+import { rolesOf } from "./layoutRoles";
 import type { LayoutKit } from "./layoutTool";
 import {
   cardBack,

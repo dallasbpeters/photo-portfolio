@@ -1,7 +1,7 @@
 import { beforeAll, expect, it } from "vitest";
 import { fontReady } from "../../../../../src/boards/studio/generators/vectorType";
 import { contrast } from "../../../../../src/boards/studio/layouts/colorMath";
-import { rolesOf } from "../../../../../src/boards/studio/layouts/layoutKit";
+import { rolesOf } from "../../../../../src/boards/studio/layouts/layoutRoles";
 import { socialLayoutsTool as tool } from "../../../../../src/boards/studio/layouts/socialLayouts";
 import {
   type Op,

@@ -14,10 +14,8 @@ import {
   GUIDE_LAYOUTS,
   guideLayoutsTool,
 } from "../../../../../src/boards/studio/layouts/guideLayouts";
-import {
-  rolesFor,
-  wrapLines,
-} from "../../../../../src/boards/studio/layouts/layoutKit";
+import { wrapLines } from "../../../../../src/boards/studio/layouts/layoutKit";
+import { rolesFor } from "../../../../../src/boards/studio/layouts/layoutRoles";
 import { wordFor } from "../../../../../src/boards/studio/layouts/layoutTool";
 import { MORE_LAYOUTS } from "../../../../../src/boards/studio/layouts/moreLayouts";
 import {
