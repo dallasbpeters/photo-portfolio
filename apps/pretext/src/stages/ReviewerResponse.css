@@ -25,9 +25,6 @@
 .review__excerpt {
   color: var(--text-muted, inherit);
 }
-.stage-actions--start {
-  justify-content: start;
-}
 .review__triage {
   display: grid;
   grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr);

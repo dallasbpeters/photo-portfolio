@@ -7,11 +7,10 @@ import { Accordion } from "../kit/Accordion";
 import { Badge } from "../kit/Badge";
 import { Button } from "../kit/Button";
 import { Card } from "../kit/Card";
-import { Link } from "../kit/Link";
 import { Panel } from "../kit/Panel";
 import { Tabs } from "../kit/Tabs";
 import { Text } from "../kit/Text";
-import { projectPath } from "../navigation";
+import { go, projectPath } from "../navigation";
 import { BackgroundTopicList } from "./BackgroundTopicList";
 import { Glyph } from "./Glyph";
 import { raEvidence } from "./raEvidence";
@@ -218,7 +217,20 @@ export function EvidencePanel({
           />
         ))
       ) : (
-        <Text variant="small">No approved findings yet.</Text>
+        <div className="evidence-list__empty">
+          <Text>
+            No Key findings yet. In Results & Findings, approve a finding and
+            mark it Key to search the literature for it here.
+          </Text>
+          <Button
+            onClick={() => {
+              location.hash = location.hash.replace(EVIDENCE_STEP, "/results");
+            }}
+            variant="ghost"
+          >
+            Go to Results & Findings
+          </Button>
+        </div>
       )}
     </div>
   );
@@ -287,12 +299,18 @@ export function EvidenceDetail({
     return (
       <Card
         footer={
-          <Link href={projectPath(project, "results")}>
-            Review results and approve a finding
-          </Link>
+          <Button onClick={() => go(projectPath(project, "results"))}>
+            Go to Results & Findings
+          </Button>
         }
-        title="No key findings yet"
-      />
+        title="No Key findings yet"
+      >
+        <Text>
+          Only findings that are both approved and marked Key are searched in
+          the literature. Approve a finding in Results & Findings, then mark it
+          Key.
+        </Text>
+      </Card>
     );
   }
   return (
@@ -310,6 +328,8 @@ export function EvidenceDetail({
     </article>
   );
 }
+
+const EVIDENCE_STEP = /\/evidence$/;
 
 /** Sentence ends: a stop, then space, then a capital or an opening bracket. */
 const SENTENCE_BREAK = /(?<=[.!?])\s+(?=[A-Z(])/;

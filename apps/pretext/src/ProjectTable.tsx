@@ -12,7 +12,14 @@ import { Menu } from "./kit/Menu";
 import { Progress } from "./kit/Progress";
 import { Skeleton } from "./kit/Skeleton";
 import { Table, type TableColumn, TableStack } from "./kit/Table";
-import { go, type Project, projectPath, stages } from "./navigation";
+import { Tooltip } from "./kit/Tooltip";
+import {
+  go,
+  type Project,
+  projectPath,
+  projects as seedProjects,
+  stages,
+} from "./navigation";
 import { AppIcon, MenuLabel } from "./shell/AppIcon";
 import "./shell/ProjectTable.css";
 
@@ -162,14 +169,25 @@ const exactDate = new Intl.DateTimeFormat(undefined, {
 
 /** "12 weeks ago", with the exact date and time on hover. */
 function UpdatedAt({ project }: { project: Project }) {
-  if (!project.updatedAt) {
+  // Projects saved before exact times were kept fall back to their seed's.
+  const at =
+    project.updatedAt ??
+    seedProjects.find((p) => p.id === project.id)?.updatedAt;
+  if (!at) {
     return <>{project.updated}</>;
   }
-  const exact = exactDate.format(new Date(project.updatedAt));
+  const exact = exactDate.format(new Date(at));
   return (
-    <time dateTime={project.updatedAt} title={exact}>
-      {project.updated}
-    </time>
+    <Tooltip content={`Last updated ${exact}`}>
+      <time
+        aria-label={`${project.updated}, ${exact}`}
+        className="project-table__updated"
+        dateTime={at}
+        tabIndex={0}
+      >
+        {project.updated}
+      </time>
+    </Tooltip>
   );
 }
 

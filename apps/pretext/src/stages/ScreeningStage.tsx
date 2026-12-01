@@ -3,6 +3,7 @@ import Cancel01Icon from "@hugeicons-pro/core-stroke-sharp/Cancel01Icon";
 import FileDownloadIcon from "@hugeicons-pro/core-stroke-sharp/FileDownloadIcon";
 import FilterIcon from "@hugeicons-pro/core-stroke-sharp/FilterIcon";
 import InfoIcon from "@hugeicons-pro/core-stroke-sharp/InfoIcon";
+import Search01Icon from "@hugeicons-pro/core-stroke-sharp/Search01Icon";
 import Tick02Icon from "@hugeicons-pro/core-stroke-sharp/Tick02Icon";
 import Undo02Icon from "@hugeicons-pro/core-stroke-sharp/Undo02Icon";
 import ViewIcon from "@hugeicons-pro/core-stroke-sharp/ViewIcon";
@@ -312,7 +313,59 @@ export function ScreeningStage({
       ))}
     </ul>
   );
-  if (!visible.length) {
+  /** Searches PubMed for this finding or topic: in the demo, the catalog. */
+  const runSearch = () => {
+    const found = paperCatalog(state).filter((p) => !statuses[p.id]);
+    update((s) => ({
+      ...setTopicStatuses(s, scope, {
+        ...topicStatuses(s, scope),
+        ...Object.fromEntries(
+          found.map((p) => [p.id, "not-reviewed" as const])
+        ),
+      }),
+      searchLog: [
+        ...s.searchLog,
+        {
+          date: new Date().toISOString(),
+          query: scopeName,
+          records: found.length,
+          topic: scopeName,
+        },
+      ],
+    }));
+    posthog.capture("literature_search_run", {
+      scope_type: background ? "background" : "finding",
+    });
+    toast(`${found.length} papers found. Shortlist the ones to read in full.`);
+  };
+  const searchable = !(background && topic && !topic.accepted);
+  if (!papers.length && searchable) {
+    list = (
+      <Card
+        className="screening__start"
+        footer={
+          <div className="stage-actions stage-actions--start">
+            <Button
+              leadingIcon={<Glyph icon={Search01Icon} />}
+              onClick={runSearch}
+            >
+              Run literature search
+            </Button>
+          </div>
+        }
+        title="No search yet"
+      >
+        <ol className="screening__steps">
+          <li>
+            Pretext writes PubMed queries from this{" "}
+            {background ? "topic" : "finding"}.
+          </li>
+          <li>It runs them and screens each paper's title and abstract.</li>
+          <li>You shortlist the papers worth reading in full.</li>
+        </ol>
+      </Card>
+    );
+  } else if (!visible.length) {
     let message = "No results available.";
     if (query.trim()) {
       message = "No papers match this keyword.";

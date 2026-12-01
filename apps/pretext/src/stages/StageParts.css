@@ -83,3 +83,7 @@
 .study .list-item__text {
   overflow-wrap: anywhere;
 }
+
+.stage-actions--start {
+  justify-content: start;
+}
