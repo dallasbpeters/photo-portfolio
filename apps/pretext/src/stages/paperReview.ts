@@ -1,3 +1,4 @@
+import type { Source } from "./Provenance";
 import { type Paper, readerSections } from "./studyData";
 import type { StudyState } from "./useStudy";
 
@@ -139,21 +140,21 @@ export function scanPassages(
 export function paperOrigin(
   paper: { manual?: boolean },
   source?: PaperSource
-): string {
+): Source {
   if (source?.pmid) {
-    return `From PubMed · PMID ${source.pmid}`;
+    return { kind: "pubmed", label: `From PubMed · PMID ${source.pmid}` };
   }
   if (source?.origin === "pdf") {
-    return "Uploaded PDF · not verified";
+    return { kind: "upload", label: "Uploaded PDF · not verified" };
   }
   if (source?.origin === "text") {
-    return "Pasted text · not verified";
+    return { kind: "pasted", label: "Pasted text · not verified" };
   }
   if (source?.url) {
-    return "From Europe PMC";
+    return { kind: "pubmed", label: "From Europe PMC" };
   }
   if (paper.manual) {
-    return "Added by you · not verified";
+    return { kind: "added", label: "Added by you · not verified" };
   }
-  return "From PubMed search";
+  return { kind: "search", label: "From PubMed search" };
 }

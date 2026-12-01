@@ -182,7 +182,7 @@ export function FullTextLibrary({
                               : [p.authors, p.journal, p.year]
                                   .filter(Boolean)
                                   .join(" · "),
-                            paperOrigin(p, state.paperSources[p.id]),
+                            paperOrigin(p, state.paperSources[p.id]).label,
                           ]
                             .filter(Boolean)
                             .join(" — ")}

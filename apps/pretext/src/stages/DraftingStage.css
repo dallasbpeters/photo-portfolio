@@ -81,3 +81,11 @@
 .drafting__toolbar > :last-child {
   margin-inline-start: auto;
 }
+
+/* A section's state, then who wrote it (Provenance.tsx). */
+.drafting__summary-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}

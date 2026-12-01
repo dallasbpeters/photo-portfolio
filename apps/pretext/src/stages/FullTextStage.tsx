@@ -15,7 +15,7 @@ import type { ReviewItem } from "./FullTextLibrary";
 import { Reader } from "./FullTextReader";
 import { Glyph } from "./Glyph";
 import { ReaderSkeleton, usePapersLoading } from "./PaperSkeleton";
-import { Provenance } from "./Provenance";
+import { Provenance, SourceBadge } from "./Provenance";
 import { articleSections, paperOrigin } from "./paperReview";
 import { paperPassagesOf } from "./passages";
 import { StageTip } from "./StudyTips";
@@ -144,9 +144,9 @@ function LinkedEvidence({
       ),
       summary: (
         <span className="full-text__summary-badges">
-          <Badge icon={null} variant="provided">
-            {paperOrigin(paper ?? {}, state.paperSources[paperId])}
-          </Badge>
+          <SourceBadge
+            source={paperOrigin(paper ?? {}, state.paperSources[paperId])}
+          />
           <Badge variant="provided">{plural(own.length, "passage")}</Badge>
         </span>
       ),

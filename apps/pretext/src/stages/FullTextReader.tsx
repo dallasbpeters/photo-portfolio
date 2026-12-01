@@ -1,6 +1,5 @@
 import Link04Icon from "@hugeicons-pro/core-stroke-sharp/Link04Icon";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { Badge } from "../kit/Badge";
 import { Button } from "../kit/Button";
 import { Link } from "../kit/Link";
 import { Text } from "../kit/Text";
@@ -10,6 +9,7 @@ import { ArticleSearch } from "./ArticleSearch";
 import { ArticleText } from "./ArticleText";
 import { Glyph } from "./Glyph";
 import { LinkDialog } from "./LinkDialog";
+import { SourceBadge } from "./Provenance";
 import {
   articleSections,
   type PaperPassage,
@@ -191,11 +191,7 @@ function ProvenanceBadge({
   manual?: boolean;
   source?: PaperSource;
 }) {
-  return (
-    <Badge icon={null} variant="provided">
-      {paperOrigin({ manual }, source)}
-    </Badge>
-  );
+  return <SourceBadge source={paperOrigin({ manual }, source)} />;
 }
 
 export function Reader({

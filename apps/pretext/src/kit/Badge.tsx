@@ -140,8 +140,8 @@ const FilledCheckIcon = [
 const variants = {
   active: { icon: FilledCircleIcon, label: "Active" },
   // Provenance (Vin #126): who wrote it. See stages/Provenance.tsx.
-  ai: { icon: RobotIcon, label: "AI draft" },
-  "ai-edited": { icon: PencilEdit02Icon, label: "AI draft, edited" },
+  ai: { icon: RobotIcon, label: "Generated" },
+  "ai-edited": { icon: PencilEdit02Icon, label: "Edited by you" },
   "current-stage-complete": {
     icon: CheckIcon,
     label: "Current Stage Complete",

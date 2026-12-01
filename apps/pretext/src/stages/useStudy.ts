@@ -70,6 +70,8 @@ export interface StudyState {
   figureLinks: Record<string, string>;
   files: StudyFile[];
   findings: GeneratedFinding[];
+  /** Sections whose text was generated at some point (Provenance.tsx). */
+  generatedSections?: SectionId[];
   interpretations: Record<string, string>;
   knownPapers: Paper[];
   linkedFigures: string[];

@@ -24,6 +24,7 @@ import { DraftingSetupView } from "./DraftingSetup";
 import { downloadText } from "./downloadText";
 import { Glyph } from "./Glyph";
 import { ManuscriptView } from "./ManuscriptView";
+import { markGenerated, SectionProvenance } from "./Provenance";
 import { ReviewChanges, ReviewerResponse } from "./ReviewerResponse";
 import { StageLocked } from "./StageParts";
 import { StageTip } from "./StudyTips";
@@ -109,7 +110,12 @@ function ManuscriptPlan({
   const { toast } = useToast();
   const generate = (id: SectionId, title: string) => {
     const before = state.sections[id];
-    update((s) => ({ ...s, sections: { ...s.sections, [id]: aiDrafts[id] } }));
+    update((s) =>
+      markGenerated(
+        { ...s, sections: { ...s.sections, [id]: aiDrafts[id] } },
+        id
+      )
+    );
     posthog.capture("manuscript_section_generated", {
       generation_type: before ? "regenerated" : "generated",
       section_id: id,
@@ -165,11 +171,14 @@ function ManuscriptPlan({
               </div>
             ),
             summary: (
-              <Tag
-                variant={words >= DRAFTED_WORDS ? "reviewed" : "not-reviewed"}
-              >
-                {words >= DRAFTED_WORDS ? "Drafted" : `${words} words`}
-              </Tag>
+              <span className="drafting__summary-tags">
+                <Tag
+                  variant={words >= DRAFTED_WORDS ? "reviewed" : "not-reviewed"}
+                >
+                  {words >= DRAFTED_WORDS ? "Drafted" : `${words} words`}
+                </Tag>
+                <SectionProvenance id={m.id} state={state} />
+              </span>
             ),
             title: m.title,
             value: m.id,

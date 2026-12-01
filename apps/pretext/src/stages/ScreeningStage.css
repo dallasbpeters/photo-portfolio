@@ -145,19 +145,6 @@
   align-items: center;
 }
 
-/* AI suggested: the sparkles icon alone; the words stay for screen readers. */
-.screening__ai {
-  gap: 0;
-}
-.screening__ai > span:last-child {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  white-space: nowrap;
-  clip-path: inset(50%);
-}
-
 /* The results' heading, tabs and filter stay at the top of the window while
    the papers scroll under them. */
 .screening__sticky {

@@ -11,6 +11,7 @@ import { Textarea } from "../kit/Textarea";
 import { useToast } from "../kit/Toast";
 import { citedPapers, type DraftView } from "./DraftingPanels";
 import { Glyph } from "./Glyph";
+import { markGenerated, SectionProvenance } from "./Provenance";
 import { SkeletonRows } from "./StageParts";
 import {
   aiDrafts,
@@ -299,6 +300,7 @@ function ManuscriptSection({
       remember(id, previous);
     }
     set(proposal);
+    update((s) => markGenerated(s, id));
     setProposal(null);
     // A rework that disappoints is one step to reverse, not a trip to History.
     toast(
@@ -392,6 +394,7 @@ function ManuscriptSection({
         <Text as="h3" variant="h3">
           {number}. {title}
         </Text>
+        <SectionProvenance id={id} state={state} />
         {empty ? (
           <div className="drafting__actions">
             <Button onClick={onStartWriting} variant="no-border-text">

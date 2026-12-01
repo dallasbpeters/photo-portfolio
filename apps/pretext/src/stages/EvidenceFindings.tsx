@@ -418,7 +418,7 @@ export function FindingBody({
         </div>
         {finding.generatedAt !== undefined && (
           <Text variant="small">
-            Drafted by AI{" "}
+            Generated{" "}
             <time dateTime={finding.generatedAt}>
               {dateFormat.format(new Date(finding.generatedAt))}
             </time>

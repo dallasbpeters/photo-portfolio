@@ -93,12 +93,12 @@ function PaperRow({
             <div className="screening__meta">
               <Tag variant={status} />
               {paper.aiSuggested ? (
+                // The words show beside the robot (Vin #211).
                 <Badge
-                  className="screening__ai"
-                  title="Suggested by AI. A person has not reviewed it yet."
+                  title="Suggested by AI from your key findings. A person has not reviewed it yet."
                   variant="ai"
                 >
-                  AI suggested
+                  Suggested
                 </Badge>
               ) : null}
               {!paper.manual && (
