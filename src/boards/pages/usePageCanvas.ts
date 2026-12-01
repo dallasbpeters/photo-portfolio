@@ -35,6 +35,11 @@ import {
   withHiddenAt,
 } from "../../../config/pageBreakpointEdit.js";
 import {
+  copyLayers,
+  type LayerClip,
+  pasteLayers,
+} from "../../../config/pageClipboard.js";
+import {
   boxOf,
   cleanPageDesign,
   type PageBox,
@@ -57,6 +62,9 @@ import { useKitCanvasComponents } from "../../components/admin/ReviewCanvasCompo
 import type { BoardItem } from "../../types";
 import { useActiveBrand } from "../brand/ActiveBrand";
 import { ungroupPlacement } from "./groupChildBoxes";
+
+/** What ⌘C took, kept while the board is open so it pastes onto any page. */
+let clipboard: LayerClip | null = null;
 
 import type { LibraryPlacement } from "./pageLibraryDrag";
 
@@ -399,6 +407,27 @@ export const usePageCanvas = (
     });
     selectMany(copies);
   };
+  const copySelected = () => {
+    clipboard = copyLayers(page, elements, selection) ?? clipboard;
+  };
+  const paste = () => {
+    const pasted = step && clipboard && pasteLayers(page, elements, clipboard);
+    if (!pasted) {
+      return;
+    }
+    write({
+      ...resolved,
+      boxes: { ...page.boxes, ...pasted.boxes },
+      concept: withStep(concept, at, { ...step, elements: pasted.elements }),
+    });
+    // The next paste steps on from these copies, as Framer's does.
+    clipboard = copyLayers(
+      { ...page, boxes: pasted.boxes },
+      pasted.elements,
+      pasted.ids
+    );
+    selectMany(pasted.ids);
+  };
   const addStep = () => {
     const next = addStepAfter(concept, at);
     const copied = stepsOf(next)[at + 1]?.elements ?? [];
@@ -479,6 +508,7 @@ export const usePageCanvas = (
     canvasComponents,
     canvasError,
     concept,
+    copySelected,
     doc,
     duplicateSelected,
     element,
@@ -512,6 +542,7 @@ export const usePageCanvas = (
       }
     },
     page,
+    paste,
     patchElement,
     playing,
     removeSelected,
