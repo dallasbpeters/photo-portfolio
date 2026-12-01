@@ -2,6 +2,16 @@ import type { ReactNode } from "react";
 import "./Navbar.css";
 import { Avatar } from "./Avatar";
 
+const SPACE = /\s+/;
+/** Up to two initials, for when there is no photo. */
+const initialsOf = (name: string) =>
+  name
+    .trim()
+    .split(SPACE)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+
 export const NAVBAR_VARIANTS = ["primary"] as const;
 export type NavbarVariant = (typeof NAVBAR_VARIANTS)[number];
 
@@ -175,7 +185,11 @@ export function Navbar({
             </button>
           ) : null}
           {userName || avatarSrc ? (
-            <Avatar src="https://ik.imagekit.io/dtunrco/yy5Rr074J_Kjn0J-Znr1ixWJPXHFgMplhimgCAxcSpA.jpg" />
+            <Avatar
+              alt={userName}
+              initials={initialsOf(userName ?? "")}
+              src={avatarSrc}
+            />
           ) : null}
         </div>
       </div>
