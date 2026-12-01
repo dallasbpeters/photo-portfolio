@@ -19,11 +19,17 @@ import {
 import { PageEffectsFields } from "./PageEffectsFields";
 import { PageNumber, PageSelect } from "./PageFields";
 import { PageFrameGridFields, PageGridPlacement } from "./PageFrameGridFields";
+import {
+  insideInstance,
+  PageComponentName,
+  PageInstanceFields,
+} from "./PageInstanceFields";
 import { PageLayoutItemFields } from "./PageLayoutItemFields";
 import { PageSection } from "./PageSection";
 import { PageLinkFields, PageRouteFields } from "./PageSiteFields";
 import { PageTooltipFields } from "./PageTooltipFields";
 import { PageVariantFields, selectedComponent } from "./PageVariantFields";
+import { useSiteComponentActions } from "./siteComponents";
 import type { usePageCanvas } from "./usePageCanvas";
 
 const NONE = "none";
@@ -165,6 +171,7 @@ function PageSettings({
   const { brand, page, resolved, concept, step, doc, write } = editor;
   return (
     <>
+      <PageComponentName editor={editor} />
       <PageSection title="Page">
         <PageSelect
           label="Brand kit"
@@ -316,6 +323,7 @@ function ElementSettings({
         </button>
       </div>
       <PageVariantFields editor={editor} onEdit={onEditComponent} />
+      <PageInstanceFields editor={editor} />
       <PageBreakpointLayer editor={editor} />
       <CmsLayerFields editor={editor} />
       {isVariant ? null : (
@@ -422,6 +430,8 @@ export function PageCanvasInspector({
   /** Opens a component's variants; absent while they are open. */
   onEditComponent?: (id: string) => void;
 }) {
+  // A layer inside an instance is the component's: only its overrides edit.
+  const inInstance = insideInstance(editor, useSiteComponentActions(editor));
   return (
     <aside aria-label="Properties" className="page-builder__inspector">
       <VariantsEditedElsewhere.Provider value>
@@ -431,11 +441,13 @@ export function PageCanvasInspector({
             and Delete act on all of them; the fields below edit the first.
           </p>
         ) : null}
-        {editor.element ? (
+        {editor.element && inInstance ? (
+          <PageInstanceFields editor={editor} />
+        ) : null}
+        {editor.element && !inInstance ? (
           <ElementSettings editor={editor} onEditComponent={onEditComponent} />
-        ) : (
-          <PageSettings editor={editor} />
-        )}
+        ) : null}
+        {editor.element ? null : <PageSettings editor={editor} />}
       </VariantsEditedElsewhere.Provider>
     </aside>
   );

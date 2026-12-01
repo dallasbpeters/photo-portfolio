@@ -1,4 +1,5 @@
 import type { BrandComponent } from "../src/boards/components/model.js";
+import { type ComponentInstance, cleanInstance } from "./componentInstance.js";
 import { cleanEffects, type LayerEffects } from "./conceptEffects.js";
 import { type ConceptFlex, cleanFlex } from "./conceptFlex.js";
 import { type ConceptFocus, cleanFocus, takesFocus } from "./conceptFocus.js";
@@ -205,6 +206,8 @@ export interface ReviewConceptElement {
   iconSvg?: ConceptIconSvg;
   id: string;
   inputType?: "text" | "email" | "search" | "url" | "tel" | "password";
+  /** A copy of a site component (pageComponents.ts). */
+  instance?: ComponentInstance;
   kind: ReviewConceptElementKind;
   layoutItem?: LayoutItem;
   lineHeight: number;
@@ -618,6 +621,7 @@ export const cleanElement = (
     ...cleanEffects(raw.effects),
     ...cleanFlex(raw.flex),
     ...cleanGridPlacement(raw.gridPlacement),
+    ...cleanInstance(raw.instance),
     ...cleanLayoutItem(raw.layoutItem),
     ...cleanAttachedTooltip(raw, kind),
     background: cleanColor(raw.background, "transparent"),

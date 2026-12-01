@@ -1,4 +1,8 @@
 import { cleanPageCms, type PageCms } from "./cmsBinding.js";
+import {
+  cleanComponentInfo,
+  type PageComponentInfo,
+} from "./componentInstance.js";
 import { everyElement } from "./conceptSlots.js";
 import { stepsOf } from "./conceptSteps.js";
 import { cleanFrameGrid, type FrameGrid } from "./pageFrameGrid.js";
@@ -33,6 +37,8 @@ export interface PageDesign {
   breakpoints?: PageBreakpoints;
   /** What the page reads from the site's CMS (cmsBinding.ts). */
   cms?: PageCms;
+  /** Present when the frame is a site component (pageComponents.ts). */
+  component?: PageComponentInfo;
   concept: ReviewConcept;
   grid?: FrameGrid;
   height: number;
@@ -114,8 +120,10 @@ export const cleanPageDesign = (value: unknown): PageDesign | null => {
       )
     )
   );
+  const component = cleanComponentInfo(raw.component);
   return {
     ...(cms ? { cms } : {}),
+    ...(component ? { component } : {}),
     ...(grid ? { grid } : {}),
     ...(route ? { route } : {}),
     ...(Object.keys(links).length > 0 ? { links } : {}),

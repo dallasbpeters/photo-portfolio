@@ -12,6 +12,7 @@ import { useBrandKits } from "../../hooks/useBrandKits";
 import { ALL_SHADERS } from "../shaders/shaderConfig";
 import { PageSection } from "./PageSection";
 import { libraryDrag } from "./pageLibraryDrag";
+import { SITE_COMPONENT, useSiteComponents } from "./siteComponents";
 
 /**
  * The Insert tab: everything that can go on the page, as tiles. Click a tile
@@ -125,7 +126,15 @@ export function PageInsertPanel({
       value: `${STOCK_SHADER}${shader.name}`,
     })),
   ];
+  const siteTiles: Tile[] = (useSiteComponents()?.components ?? []).map(
+    (component) => ({
+      hint: "Component",
+      label: component.info.name,
+      value: `${SITE_COMPONENT}${component.id}`,
+    })
+  );
   const sections = [
+    { open: true, tiles: siteTiles, title: "Site components" },
     { open: true, tiles: kitTiles, title: "Brand components" },
     { open: true, tiles: canvasTiles, title: "Canvas components" },
     { open: true, tiles: basicTiles, title: "Elements" },

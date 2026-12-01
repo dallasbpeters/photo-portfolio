@@ -5,17 +5,20 @@ import {
   ChevronUp,
   ClipboardCopy,
   ClipboardPaste,
+  Component,
   Copy,
   EyeOff,
   Group,
   PencilRuler,
   Trash2,
   Ungroup,
+  Unlink,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { isHiddenAt } from "../../../config/pageBreakpointEdit.js";
 import { useAnchoredPanel } from "../hooks/useAnchoredPanel";
+import { useSiteComponentActions } from "./siteComponents";
 import type { usePageCanvas } from "./usePageCanvas";
 import "../creative/LayerMenu.css";
 
@@ -68,6 +71,49 @@ function Row({
       <span>{children}</span>
     </button>
   );
+}
+
+/** Make a component from the selection, or open or detach an instance. */
+function SiteComponentRows({
+  editor,
+  run,
+}: {
+  editor: Editor;
+  run: (fn: () => void) => () => void;
+}) {
+  const actions = useSiteComponentActions(editor);
+  if (!actions) {
+    return null;
+  }
+  const found = actions.around(editor.selected);
+  if (found) {
+    return (
+      <>
+        <Row
+          icon={<Component aria-hidden size={14} />}
+          onClick={run(() => actions.open(found.component.id))}
+        >
+          Edit main component
+        </Row>
+        <Row
+          icon={<Unlink aria-hidden size={14} />}
+          onClick={run(() => actions.detach(found.instance.id))}
+        >
+          Detach instance
+        </Row>
+      </>
+    );
+  }
+  return actions.canMake ? (
+    <Row
+      icon={<Component aria-hidden size={14} />}
+      onClick={run(() =>
+        actions.makeComponent(`Component ${actions.components.length + 1}`)
+      )}
+    >
+      Create component
+    </Row>
+  ) : null;
 }
 
 /**
@@ -126,6 +172,7 @@ export function PageCanvasMenu({
             Edit component
           </Row>
         ) : null}
+        <SiteComponentRows editor={editor} run={run} />
         <Row
           icon={<Copy aria-hidden size={14} />}
           onClick={run(editor.duplicateSelected)}

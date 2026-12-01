@@ -30,6 +30,7 @@ import { KIT_SHADER, PageInsertPanel, STOCK_SHADER } from "./PageInsertPanel";
 import { LayerDragProvider } from "./PageLayerDrag";
 import { PageLayerList } from "./PageLayerList";
 import { type LibraryPlacement, libraryDrop } from "./pageLibraryDrag";
+import { SITE_COMPONENT, useSiteComponentActions } from "./siteComponents";
 import { usePageCanvas } from "./usePageCanvas";
 import { usePageEditorDialog } from "./usePageEditorDialog";
 import "./PageCanvasEditor.css";
@@ -284,9 +285,12 @@ export function PageCanvasEditor({
       setPlaying(false);
     }
   };
+  const siteComponents = useSiteComponentActions(editor);
   /** One way in for a click on a tile and a drop on the page. */
   const insert = (value: string, placement?: LibraryPlacement) =>
-    insertValue(editor, value, placement);
+    value.startsWith(SITE_COMPONENT)
+      ? siteComponents?.place(value.slice(SITE_COMPONENT.length), placement)
+      : insertValue(editor, value, placement);
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (component && event.key === "Escape") {
       event.preventDefault();
