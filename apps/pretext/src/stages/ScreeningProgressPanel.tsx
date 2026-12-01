@@ -205,10 +205,22 @@ export function ScreeningProgressPanel({
     >
       <div className="screening-progress__sections">
         <section>
-          <Text variant="small">Human decisions for the selected topic.</Text>
-          <Tag variant="shortlisted">{count("shortlisted")} shortlisted</Tag>
-          <Tag variant="excluded">{count("excluded")} excluded</Tag>
-          <Tag variant="not-reviewed">{pending} unreviewed</Tag>
+          {topicId && topicId !== "project" ? (
+            <>
+              <Text variant="small">
+                Your decisions on the selected finding or topic.
+              </Text>
+              <Tag variant="shortlisted">
+                {count("shortlisted")} shortlisted
+              </Tag>
+              <Tag variant="excluded">{count("excluded")} excluded</Tag>
+              <Tag variant="not-reviewed">{pending} unreviewed</Tag>
+            </>
+          ) : (
+            <Text variant="small">
+              Progress appears once you select a Key finding or topic.
+            </Text>
+          )}
         </section>
         <section>
           <Text as="h3" variant="section-heading">

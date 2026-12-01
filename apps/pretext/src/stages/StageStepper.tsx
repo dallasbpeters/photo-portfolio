@@ -14,6 +14,7 @@ import { Glyph } from "./Glyph";
 import {
   frontier,
   openIssues,
+  reviewPapers,
   type StudyState,
   setDone,
   stageBlocker,
@@ -45,6 +46,10 @@ function stepBadge(
   }
   if (stage === current) {
     return ["active", "In progress"];
+  }
+  // Full Text Review holds only shortlisted papers: say so while there are none.
+  if (stage === 3 && !reviewPapers(state).length) {
+    return ["not-yet-available", "No papers yet"];
   }
   if (stage <= frontier(state) || (state.done[0] && stage < 4)) {
     return ["ready-to-open", "Ready to open"];

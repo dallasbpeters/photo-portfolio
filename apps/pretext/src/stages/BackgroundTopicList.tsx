@@ -10,6 +10,7 @@ import { Card } from "../kit/Card";
 import { Dialog } from "../kit/Dialog";
 import { Text } from "../kit/Text";
 import { Textarea } from "../kit/Textarea";
+import { useToast } from "../kit/Toast";
 import { Tooltip } from "../kit/Tooltip";
 import type { BackgroundTopic } from "./backgroundTopics";
 import { ScreeningDots, screeningCounts } from "./EvidenceFindings";
@@ -31,7 +32,31 @@ export function BackgroundTopicList({
   onSelect: (id: string) => void;
 }) {
   const [editor, setEditor] = useState<BackgroundTopic | null>(null);
+  const { toast } = useToast();
   const topics = state.backgroundTopics;
+  /** Removes a topic where it stood in the list, with a minute to undo. */
+  const remove = (topic: BackgroundTopic) => {
+    const at = topics.findIndex((t) => t.id === topic.id);
+    update((s) => ({
+      ...s,
+      backgroundTopics: s.backgroundTopics.filter((t) => t.id !== topic.id),
+    }));
+    if (editor?.id === topic.id) {
+      setEditor(null);
+    }
+    toast(`Removed “${topic.title}”.`, {
+      actionLabel: "Undo",
+      onAction: () =>
+        update((s) => ({
+          ...s,
+          backgroundTopics: [
+            ...s.backgroundTopics.slice(0, at),
+            topic,
+            ...s.backgroundTopics.slice(at),
+          ],
+        })),
+    });
+  };
   const proposed = topics.filter((topic) => !topic.accepted).length;
   const candidates = state.resultOrder
     .flatMap((id) => {
@@ -117,17 +142,7 @@ export function BackgroundTopicList({
               <Button
                 aria-label={`Remove ${topic.title}`}
                 leadingIcon={<Glyph icon={Delete02Icon} />}
-                onClick={() => {
-                  update((s) => ({
-                    ...s,
-                    backgroundTopics: s.backgroundTopics.filter(
-                      (t) => t.id !== topic.id
-                    ),
-                  }));
-                  if (editor?.id === topic.id) {
-                    setEditor(null);
-                  }
-                }}
+                onClick={() => remove(topic)}
                 variant="no-border-text"
               />
             </div>
