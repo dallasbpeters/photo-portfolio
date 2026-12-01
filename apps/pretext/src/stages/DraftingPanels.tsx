@@ -1,5 +1,4 @@
 import AddCircleIcon from "@hugeicons-pro/core-stroke-sharp/AddCircleIcon";
-import ArrowLeft01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowLeft01Icon";
 import BookOpen01Icon from "@hugeicons-pro/core-stroke-sharp/BookOpen01Icon";
 import CheckmarkCircle02Icon from "@hugeicons-pro/core-stroke-sharp/CheckmarkCircle02Icon";
 import Download04Icon from "@hugeicons-pro/core-stroke-sharp/Download04Icon";
@@ -20,7 +19,6 @@ import { Panel } from "../kit/Panel";
 import { Text } from "../kit/Text";
 import { useToast } from "../kit/Toast";
 import { Tooltip } from "../kit/Tooltip";
-import { go, projectPath } from "../navigation";
 import { downloadText } from "./downloadText";
 import { Glyph } from "./Glyph";
 import { beginReviewerResponse } from "./ReviewerResponse";
@@ -31,6 +29,7 @@ import {
 } from "./SourceUpdatesPanel";
 import {
   pendingUpdates,
+  seedSourceUpdates,
   unrecordedSections,
   withSourceRecord,
 } from "./sourceUpdates";
@@ -390,18 +389,22 @@ export function DraftingStatusPanel({
   const { toast } = useToast();
   const [tab, setTab] = useState<RightTab>("status");
   // Sections drafted before sources were recorded (seeded text, older saves)
-  // take today's sources as their starting point.
+  // take today's sources as their starting point; a demo project saved
+  // before the samples existed gets them once (seedSourceUpdates).
   const unrecorded = unrecordedSections(state).join(",");
+  const unseeded = !state.sourceUpdatesSeeded;
   useEffect(() => {
-    if (unrecorded) {
+    if (unrecorded || unseeded) {
       update((s) =>
-        unrecordedSections(s).reduce(
-          (next, id) => withSourceRecord(next, id),
-          s
+        seedSourceUpdates(
+          unrecordedSections(s).reduce(
+            (next, id) => withSourceRecord(next, id),
+            s
+          )
         )
       );
     }
-  }, [unrecorded, update]);
+  }, [unrecorded, unseeded, update]);
   const findings = approvedFindings(state);
   const interpreted = findings.filter((f) =>
     interpretationCount(state.interpretations[f.id])
@@ -428,13 +431,6 @@ export function DraftingStatusPanel({
       className="study-panel study-panel--right drafting-status"
       footer={
         <div className="study-panel__actions">
-          <Button
-            leadingIcon={<Glyph icon={ArrowLeft01Icon} />}
-            onClick={() => go(projectPath(project, "full-text"))}
-            variant="no-border-text"
-          >
-            Back to Full Text Review
-          </Button>
           <Tooltip
             content={
               drafted

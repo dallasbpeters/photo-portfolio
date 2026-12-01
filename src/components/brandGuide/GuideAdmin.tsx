@@ -1,4 +1,4 @@
-import { FileText, Megaphone, PenLine, Printer } from "lucide-react";
+import { Eye, FileText, Megaphone, PenLine, Printer } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -14,9 +14,9 @@ import { PublicGuideSwitch } from "./PublicGuideSwitch";
  * (api/_lib/publicGuide.ts) can leave them out in one place.
  */
 
-export const downloadDesignMd = async (kitId: string) => {
+export const downloadDesignMd = async (kitId: string, publicGuide = false) => {
   try {
-    const text = await brandKitsApi.designMd(kitId);
+    const text = await brandKitsApi.designMd(kitId, publicGuide);
     const url = URL.createObjectURL(
       new Blob([text], { type: "text/markdown" })
     );
@@ -36,23 +36,64 @@ const PrintButton = () => (
   </button>
 );
 
-/** The bar's buttons: everything for the admin, Print for a public reader. */
+const DesignMdButton = ({
+  kitId,
+  publicGuide = false,
+}: {
+  kitId: string;
+  publicGuide?: boolean;
+}) => (
+  <button
+    className="guide-btn guide-btn--fill"
+    onClick={() => void downloadDesignMd(kitId, publicGuide)}
+    title="The brand as DESIGN.md, for coding and design agents"
+    type="button"
+  >
+    <FileText aria-hidden size={14} /> DESIGN.md
+  </button>
+);
+
+/** The bar's buttons: everything for the admin; posts, Print and DESIGN.md for a client. */
 export function GuideBarActions({
   authed,
   hasPages,
+  hasPosts,
   kit,
+  preview = false,
   onSaved,
   slug,
 }: {
   authed: boolean;
   hasPages: boolean;
+  hasPosts: boolean;
   kit: BrandKit;
+  preview?: boolean;
   onSaved: () => Promise<unknown>;
   slug: string | undefined;
 }) {
   const [writing, setWriting] = useState(false);
+  // A client sees what's theirs to use: the posts, DESIGN.md and Print.
   if (!authed) {
-    return <PrintButton />;
+    return (
+      <>
+        {preview ? (
+          <a className="guide-btn" href="?">
+            <Eye aria-hidden size={14} /> Exit client preview
+          </a>
+        ) : null}
+        {hasPosts ? (
+          <a
+            className="guide-btn"
+            href="#social-posts"
+            title="The brand's social posts, as each platform shows them"
+          >
+            <Megaphone aria-hidden size={14} /> Social posts
+          </a>
+        ) : null}
+        <PrintButton />
+        <DesignMdButton kitId={kit.id} publicGuide />
+      </>
+    );
   }
 
   const writeGuidelines = async () => {
@@ -74,6 +115,15 @@ export function GuideBarActions({
     <>
       {slug ? (
         <PublicGuideSwitch kit={kit} onSaved={onSaved} slug={slug} />
+      ) : null}
+      {kit.doc.publicGuide ? (
+        <a
+          className="guide-btn"
+          href="?as=client"
+          title="See the guide as a client does, without signing out"
+        >
+          <Eye aria-hidden size={14} /> Preview as client
+        </a>
       ) : null}
       <button
         className="guide-btn"
@@ -97,14 +147,7 @@ export function GuideBarActions({
         <Megaphone aria-hidden size={14} /> Social posts
       </Link>
       <PrintButton />
-      <button
-        className="guide-btn guide-btn--fill"
-        onClick={() => void downloadDesignMd(kit.id)}
-        title="The brand as DESIGN.md, for coding and design agents"
-        type="button"
-      >
-        <FileText aria-hidden size={14} /> DESIGN.md
-      </button>
+      <DesignMdButton kitId={kit.id} />
     </>
   );
 }

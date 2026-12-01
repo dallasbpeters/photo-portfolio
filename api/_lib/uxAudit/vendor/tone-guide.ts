@@ -140,7 +140,7 @@ Never use these words in client-facing reports:
 | fail / failure | does not yet meet / opportunity to achieve |
 | problem / issue | area for improvement / observation |
 | unfortunately | currently |
-| should have / should be | we recommend / consider |
+| should have / should be | an action verb ("Add…", "Move…") / consider |
 | needs to be fixed | can be addressed |
 | technical debt | modernization opportunity |
 | inconsistent | can be unified |

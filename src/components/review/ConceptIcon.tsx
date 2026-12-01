@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import {
   type ConceptIconSvg,
   conceptIconName,
+  iconStrokeWidth,
 } from "../../../config/conceptIcon.js";
 import { iconSizeOf } from "../../../config/conceptKinds.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
@@ -49,7 +50,8 @@ export function ConceptIcon({
       color="currentColor"
       icon={Icon}
       size={size}
-      strokeWidth={2}
+      // A solid icon gets no stroke: one would fill in its cut-out detail.
+      strokeWidth={isFilled ? undefined : iconStrokeWidth(Icon)}
       style={{ color, flexShrink: 0 }}
     />
   ) : (

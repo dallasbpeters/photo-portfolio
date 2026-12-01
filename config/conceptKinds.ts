@@ -1,4 +1,5 @@
 import { cleanIconSvg, conceptIconName } from "./conceptIcon.js";
+import { cleanProgressCount } from "./conceptProgress.js";
 import { cleanShadow } from "./conceptShadow.js";
 import { bounded, isHex, str } from "./conceptValues.js";
 import type {
@@ -206,13 +207,17 @@ export const cleanProgress = (
   raw: Partial<ReviewConceptElement>
 ): Pick<
   ReviewConceptElement,
-  "accentColor" | "barHeight" | "progress" | "showValue"
-> => ({
-  ...(isHex(raw.accentColor) ? { accentColor: raw.accentColor } : {}),
-  barHeight: bounded(raw.barHeight, ...PROGRESS_LIMITS.barHeight, 8),
-  progress: bounded(raw.progress, ...PROGRESS_LIMITS.progress, 60),
-  ...(typeof raw.showValue === "boolean" ? { showValue: raw.showValue } : {}),
-});
+  "accentColor" | "barHeight" | "progress" | "progressCount" | "showValue"
+> => {
+  const progressCount = cleanProgressCount(raw.progressCount);
+  return {
+    ...(isHex(raw.accentColor) ? { accentColor: raw.accentColor } : {}),
+    barHeight: bounded(raw.barHeight, ...PROGRESS_LIMITS.barHeight, 8),
+    progress: bounded(raw.progress, ...PROGRESS_LIMITS.progress, 60),
+    ...(progressCount ? { progressCount } : {}),
+    ...(typeof raw.showValue === "boolean" ? { showValue: raw.showValue } : {}),
+  };
+};
 
 const AVATAR_URL = /^https?:\/\//i;
 const HTTPS = /^https:\/\//i;

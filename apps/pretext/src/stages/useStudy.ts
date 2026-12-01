@@ -104,6 +104,8 @@ export interface StudyState {
   skippedSteps?: string[];
   /** Incorporate or Ignore, per source update (sourceUpdates.ts). */
   sourceDecisions?: Record<string, "ignore" | "incorporate">;
+  /** The demo's sample source updates were added (sourceUpdates.ts). */
+  sourceUpdatesSeeded?: boolean;
   submitted: boolean;
   topicEvidence: Record<string, Record<string, PaperStatus>>;
 }

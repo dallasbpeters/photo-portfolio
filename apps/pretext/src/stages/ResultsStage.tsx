@@ -409,6 +409,7 @@ export function ResultsStage({
             <div className="results-workspace__summary">
               <Text>Approved findings carry forward to literature.</Text>
               <Progress
+                count
                 label="Results review progress"
                 max={rows.length}
                 value={reviewed + excluded}

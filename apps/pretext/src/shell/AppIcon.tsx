@@ -14,6 +14,21 @@ export const ICON_SIZE = 16;
 export type AppIconProps = Omit<HugeiconsIconProps, "ref">;
 
 /**
+ * A solid icon draws its detail as a cut-out; a stroke on top fills the hole
+ * in, so solid icons (filled shapes, no stroke of their own) get none.
+ */
+const isSolid = (icon: unknown) => {
+  if (!Array.isArray(icon) || icon.length === 0) {
+    return false;
+  }
+  const attrs = icon.map((p) => (Array.isArray(p) ? (p[1] ?? {}) : {}));
+  return (
+    attrs.some((a) => a.fill && a.fill !== "none") &&
+    !attrs.some((a) => a.stroke && a.stroke !== "none")
+  );
+};
+
+/**
  * The one way to draw a Hugeicons glyph in this app: stroke width 2, 16px,
  * hidden from assistive tech (the button or link beside it carries the name).
  */
@@ -27,7 +42,7 @@ export function AppIcon({
       aria-hidden="true"
       focusable="false"
       size={size}
-      strokeWidth={strokeWidth}
+      strokeWidth={isSolid(rest.icon) ? undefined : strokeWidth}
       {...rest}
     />
   );

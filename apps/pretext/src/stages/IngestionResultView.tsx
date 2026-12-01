@@ -1,4 +1,3 @@
-import ArrowLeft01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowLeft01Icon";
 import ArrowRight01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowRight01Icon";
 import { useEffect, useRef } from "react";
 import { Button } from "../kit/Button";
@@ -17,12 +16,10 @@ import "./IngestionResultView.css";
  */
 export function IngestionResultView({
   id,
-  onBack,
   project,
   state,
 }: {
   id: string;
-  onBack: () => void;
   project: string;
   state: StudyState;
 }) {
@@ -43,15 +40,6 @@ export function IngestionResultView({
     "the study results";
   return (
     <article aria-label={label} className="result-view">
-      <div className="result-view__back">
-        <Button
-          leadingIcon={<Glyph icon={ArrowLeft01Icon} />}
-          onClick={onBack}
-          variant="no-border-text"
-        >
-          Back to Project setup
-        </Button>
-      </div>
       <header className="result-view__head" ref={head} tabIndex={-1}>
         <Text as="h1" variant="h2">
           {label}: {row.title.replaceAll("LMX-318", project)}

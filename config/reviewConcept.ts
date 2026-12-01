@@ -23,6 +23,11 @@ import {
   cleanMenuLook,
   takesMenu,
 } from "./conceptMenu.js";
+import type { ProgressCount } from "./conceptProgress.js";
+import {
+  type ConceptSelected,
+  cleanGroupSelection,
+} from "./conceptSelected.js";
 import type { ConceptShadow } from "./conceptShadow.js";
 import {
   type ConceptSlot,
@@ -230,7 +235,13 @@ export interface ReviewConceptElement {
   placeholder?: string;
   /** Progress bars: how far along, 0–100. The bar is `accentColor`. */
   progress?: number;
+  /** Progress bars that count items ("3 of 5"); unset, it's a percent. */
+  progressCount?: ProgressCount;
   radius: number;
+  /** Button groups: one segment is the selected one (conceptSelected.ts). */
+  selected?: ConceptSelected;
+  /** Button groups with `selected`: which segment, from 0. */
+  selectedIndex?: number;
   shader?: KitShader;
   shadow?: ConceptShadow;
   /** Progress bars: whether the percentage shows beside the label. */
@@ -316,6 +327,7 @@ export const ELEMENT_STYLE_KEYS = [
   "barHeight",
   "showValue",
   "dividers",
+  "selected",
   "flex",
   "accordionExpanded",
   "summaryIconName",
@@ -646,6 +658,7 @@ export const cleanElement = (
     ...cleanHolder(kind, raw, depth),
     ...(tabLook ? { tabLook } : {}),
     ...(menuLook ? { menuLook } : {}),
+    ...cleanGroupSelection(kind, raw),
     ...(hover ? { hover } : {}),
     ...cleanElementFocus(raw, kind),
     ...(table ? { table } : {}),

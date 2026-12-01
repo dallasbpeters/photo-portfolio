@@ -99,6 +99,12 @@
     ) !important;
 }
 
+/* A selectable group drawn as a track: the selected segment is a pill
+   inside it, so the group pads by the inset. */
+.concept-button-group[data-selected-look="inset"] > .concept-slots {
+  padding: var(--concept-button-group-selected-inset, 3px);
+}
+
 .concept-button-group__legend {
   position: absolute;
   width: 1px;

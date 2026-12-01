@@ -31,6 +31,7 @@ import {
 } from "./ConceptControls";
 import { ConceptElementList } from "./ConceptElementList";
 import { ConceptFlexFields } from "./ConceptFlexFields";
+import { ConceptSelectedFields } from "./ConceptSelectedFields";
 import { FlexAlignmentPicker } from "./FlexAlignmentPicker";
 import {
   ClipField,
@@ -396,6 +397,14 @@ export function ConceptSlotFields({
             </span>
           </label>
         </ConceptGroup>
+      ) : null}
+      {element.kind === "buttonGroup" ? (
+        <ConceptSelectedFields
+          brandDoc={brandDoc}
+          canEditLook={canEditProp("selected")}
+          element={element}
+          onChange={onChange}
+        />
       ) : null}
       {element.kind === "panel" &&
       canEditAnyProp(

@@ -27,10 +27,10 @@ export function ProgressGallery() {
         </li>
         <li className="status-gallery__cell status-gallery__cell--wide">
           <Progress
+            count={{ format: "of" }}
             label="Articles"
             max={240}
             value={84}
-            valueText="84 of 240"
           />
           <span className="status-gallery__label">max 240, valueText</span>
         </li>

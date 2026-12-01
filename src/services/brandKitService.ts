@@ -128,9 +128,10 @@ export const brandKitsApi = {
   },
 
   /** The kit as a DESIGN.md file's text. */
-  designMd: async (id: string): Promise<string> => {
+  /** A kit as DESIGN.md; `publicGuide` for a signed-out reader of a public guide. */
+  designMd: async (id: string, publicGuide = false): Promise<string> => {
     const res = await fetch(
-      `${apiBase()}/api/brand-kits?design=${encodeURIComponent(id)}`,
+      `${apiBase()}/api/brand-kits?${publicGuide ? "publicDesign" : "design"}=${encodeURIComponent(id)}`,
       { headers: jsonHeaders() }
     );
     if (!res.ok) {

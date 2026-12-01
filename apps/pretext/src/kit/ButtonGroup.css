@@ -184,10 +184,30 @@
   }
 }
 
-/* A group used to choose between views: the chosen one is marked by a
-   light ink tint and its weight, not the primary (that's the current
-   stage's alone). aria-pressed carries the same to a screen reader. */
+/* A group used to choose between views: the chosen segment (aria-pressed)
+   takes the kit's selected look, set on the Button Group in the brand kit
+   (--button-group-selected-*, from the kit feed). Until the kit sets one,
+   a light ink tint and its weight mark it, never the primary (that's the
+   current stage's alone). */
 .button-group__item[aria-pressed="true"] {
-  font-weight: 600;
-  background: color-mix(in srgb, var(--color-muted) 8%, transparent);
+  font-weight: var(--button-group-selected-font-weight, 600);
+  color: var(--button-group-selected-color, var(--button-group-item-color));
+  background: var(
+    --button-group-selected-background,
+    color-mix(in srgb, var(--color-muted) 8%, transparent)
+  );
+  box-shadow: inset 0 0 0 1px
+    var(--button-group-selected-border-color, transparent);
+}
+
+.button-group__item[aria-pressed="true"] .button-group__icon {
+  color: var(
+    --button-group-selected-color,
+    var(--button-group-item-icon-color, currentColor)
+  );
+}
+
+/* The kit's "Inset pill" look pads the group into a track. */
+.button-group:has(> [aria-pressed]) {
+  padding: var(--button-group-selected-inset, 0px);
 }

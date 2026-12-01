@@ -1,4 +1,9 @@
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
+import {
+  progressAria,
+  progressPercent,
+  progressValueText,
+} from "../../../config/conceptProgress.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import "./ConceptProgressPreview.css";
 
@@ -13,6 +18,7 @@ export function ProgressBar({
   radius,
   track,
   value,
+  aria,
 }: {
   color: string;
   height: number;
@@ -20,13 +26,16 @@ export function ProgressBar({
   radius: number;
   track: string;
   value: number;
+  /** A count bar's values ("3 of 5"); without, the value is a percent. */
+  aria?: { max: number; now: number; text: string };
 }) {
   return (
     <span
       aria-label={label}
-      aria-valuemax={100}
+      aria-valuemax={aria?.max ?? 100}
       aria-valuemin={0}
-      aria-valuenow={value}
+      aria-valuenow={aria?.now ?? value}
+      aria-valuetext={aria?.text}
       className="concept-progress__track"
       role="progressbar"
       style={
@@ -55,10 +64,11 @@ export function ConceptProgressPreview({
   element: ReviewConceptElement;
   style: CSSProperties;
 }) {
-  const value = element.progress ?? 60;
+  const value = progressPercent(element);
   return (
     <ProgressIndicator
       bar={{
+        aria: progressAria(element),
         color: element.accentColor ?? element.color,
         height: element.barHeight ?? 8,
         label: element.text || "Progress",
@@ -69,6 +79,7 @@ export function ConceptProgressPreview({
       label={element.text}
       showValue={element.showValue !== false}
       style={style}
+      valueText={progressValueText(element)}
     />
   );
 }
@@ -79,12 +90,15 @@ export function ProgressIndicator({
   showValue,
   bar,
   table = false,
+  valueText,
 }: {
   style: CSSProperties;
   label: ReactNode;
   showValue: boolean;
   bar: ComponentProps<typeof ProgressBar>;
   table?: boolean;
+  /** What shows beside the label; a percent of the bar unless set. */
+  valueText?: string;
 }) {
   return (
     <div
@@ -96,7 +110,9 @@ export function ProgressIndicator({
       {label || showValue ? (
         <span className="concept-progress__label">
           <span>{label}</span>
-          {showValue ? <small>{Math.round(bar.value)}%</small> : null}
+          {showValue ? (
+            <small>{valueText ?? `${Math.round(bar.value)}%`}</small>
+          ) : null}
         </span>
       ) : null}
       <ProgressBar {...bar} />
