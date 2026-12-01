@@ -15,15 +15,16 @@ import type { ReviewItem } from "./FullTextLibrary";
 import { Reader } from "./FullTextReader";
 import { Glyph } from "./Glyph";
 import { ReaderSkeleton, usePapersLoading } from "./PaperSkeleton";
+import { Provenance } from "./Provenance";
 import { articleSections, paperOrigin } from "./paperReview";
 import { paperPassagesOf } from "./passages";
-import { isGeneratedFinding } from "./raEvidence";
 import { StageTip } from "./StudyTips";
 import { readerSections } from "./studyData";
 import { paperCatalog } from "./topicEvidence";
 import {
   approvedFindings,
   type EvidenceLink,
+  type FindingOrigin,
   reviewPapers,
   type StudyState,
   type UpdateStudy,
@@ -88,7 +89,7 @@ function LinkedEvidence({
   state,
   update,
 }: {
-  finding: { id: string; label: string };
+  finding: { id: string; label: string; origin: FindingOrigin };
   onOpenPaper: (paperId: string) => void;
   state: StudyState;
   update: UpdateStudy;
@@ -159,12 +160,7 @@ function LinkedEvidence({
         <Text variant="small">Key finding</Text>
         <FindingLead id="linked-evidence" text={finding.label} />
         <span className="full-text__summary-badges">
-          {isGeneratedFinding({ id: finding.id, text: finding.label }) && (
-            <Badge
-              title="Drafted by AI from your study results, then approved by you"
-              variant="ai"
-            />
-          )}
+          <Provenance origin={finding.origin} />
           <Badge
             title="You approved it as a Key finding in Results & Findings"
             variant="success"

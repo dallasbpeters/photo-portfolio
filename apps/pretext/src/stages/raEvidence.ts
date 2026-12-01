@@ -43,11 +43,3 @@ export const raEvidence = [
     title: "Average monthly costs borne by RA patients (n=45)",
   },
 ] as const;
-
-/** A finding still in the words Pretext generated: its seed text, unedited. */
-export const isGeneratedFinding = (finding: { id: string; text: string }) =>
-  raEvidence.some(
-    (item) =>
-      finding.id === `seed-finding-ra-${item.table}` &&
-      item.text === finding.text
-  );

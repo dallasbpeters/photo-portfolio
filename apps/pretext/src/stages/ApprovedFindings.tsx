@@ -7,8 +7,9 @@ import { Button } from "../kit/Button";
 import { Text } from "../kit/Text";
 import { useToast } from "../kit/Toast";
 import { Glyph } from "./Glyph";
+import { Provenance } from "./Provenance";
 import { resultById } from "./studyData";
-import type { StudyState } from "./useStudy";
+import { findingOrigin, type StudyState } from "./useStudy";
 import "./ApprovedFindings.css";
 
 const SENTENCE_BREAK = /(?<=[.!?])\s+(?=[A-Z(])/;
@@ -108,7 +109,7 @@ export function ApprovedFindings({ state }: { state: StudyState }) {
               ) : null}
             </span>
             <span className="approved-finding__meta">
-              <Badge title="Drafted by AI, approved by you" variant="ai" />
+              <Provenance origin={findingOrigin(f)} />
               <Feedback title={title} />
             </span>
           </li>

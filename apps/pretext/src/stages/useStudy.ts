@@ -37,11 +37,24 @@ export interface EvidenceLink {
 
 export type FindingStatus = "approved" | "pending" | "rejected";
 
+/**
+ * Who wrote a finding (Vin #126). "ai": drafted by AI from the study results
+ * and not edited by a person; "edited": drafted by AI, then edited by a
+ * person; "person": written by a person. Absent on seeded and earlier saved
+ * findings, which are AI drafts.
+ */
+export type FindingOrigin = "ai" | "edited" | "person";
+
+export const findingOrigin = (finding: {
+  origin?: FindingOrigin;
+}): FindingOrigin => finding.origin ?? "ai";
+
 export interface GeneratedFinding {
   id: string;
   /** Key findings go on to literature screening; off keeps it in the
    *  Results only. Absent means key, so earlier approvals still carry. */
   key?: boolean;
+  origin?: FindingOrigin;
   resultId: string;
   status: FindingStatus;
   text: string;
@@ -191,7 +204,12 @@ export const approvedFindings = (state: StudyState) =>
         f.key !== false &&
         !state.excluded.includes(f.resultId)
     )
-    .map((f) => ({ id: f.id, label: f.text, resultId: f.resultId }));
+    .map((f) => ({
+      id: f.id,
+      label: f.text,
+      origin: findingOrigin(f),
+      resultId: f.resultId,
+    }));
 
 /** Seeds a project at the step its dashboard row says it is on. */
 export function seedStudy(project: string): StudyState {

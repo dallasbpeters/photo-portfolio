@@ -22,11 +22,14 @@ import { Textarea } from "../kit/Textarea";
 import { useToast } from "../kit/Toast";
 import { type Finding, FindingBody } from "./EvidenceFindings";
 import { Glyph } from "./Glyph";
+import { Provenance } from "./Provenance";
 import { previewInfo, ResultPreview } from "./ResultPreview";
 import { FindingTag } from "./ResultTags";
 import { type ResultRow, resultById } from "./studyData";
 import {
+  type FindingOrigin,
   type FindingStatus,
+  findingOrigin,
   isReviewed,
   type StudyState,
   toggleIn,
@@ -223,18 +226,27 @@ export function ResultDetail({
       }));
     }
     if (dialog === "finding") {
-      const record = {
-        id: editing || crypto.randomUUID(),
-        resultId: row.id,
-        status: "pending" as const,
-        text: draft.trim(),
-      };
-      update((s) => ({
-        ...s,
-        findings: editing
-          ? s.findings.map((f) => (f.id === editing ? record : f))
-          : [...s.findings, record],
-      }));
+      const text = draft.trim();
+      update((s) => {
+        const before = s.findings.find((f) => f.id === editing);
+        // A new finding is the person's own; an AI draft stays an AI draft
+        // until its text changes, then it is an edited AI draft (Vin #126).
+        const was: FindingOrigin = before ? findingOrigin(before) : "person";
+        const origin = was === "ai" && before?.text !== text ? "edited" : was;
+        const record = {
+          id: editing || crypto.randomUUID(),
+          origin,
+          resultId: row.id,
+          status: "pending" as const,
+          text,
+        };
+        return {
+          ...s,
+          findings: editing
+            ? s.findings.map((f) => (f.id === editing ? record : f))
+            : [...s.findings, record],
+        };
+      });
     }
     setDialog(null);
   }
@@ -271,6 +283,10 @@ export function ResultDetail({
           <div className="finding-card">
             <div className="finding-card__head">
               <FindingTag status={f.status} />
+              {/* The selected finding's own card below shows it. */}
+              {finding && f.id === selectedFindingId ? null : (
+                <Provenance origin={findingOrigin(f)} />
+              )}
               <FindingMenu
                 onEdit={() => writeFinding(f.id, f.text)}
                 onRemove={() =>

@@ -67,7 +67,7 @@ export function PaperInsight({
         </Text>
         <p className="paper-insight__text">{why}</p>
         <Text className="paper-insight__when" variant="small">
-          Generated {when}
+          Drafted by AI {when}
         </Text>
       </section>
       {caution ? (
@@ -77,7 +77,7 @@ export function PaperInsight({
           </Text>
           <p className="paper-insight__text">{caution}</p>
           <Text className="paper-insight__when" variant="small">
-            Generated {when}
+            Drafted by AI {when}
           </Text>
         </section>
       ) : null}

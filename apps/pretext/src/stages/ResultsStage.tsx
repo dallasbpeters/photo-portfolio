@@ -102,6 +102,7 @@ export function ResultsStage({
       .filter((r) => ids.includes(r.id) && eligible(r.id))
       .map((r) => ({
         id: crypto.randomUUID(),
+        origin: "ai" as const,
         resultId: r.id,
         status: "pending" as const,
         text: r.finding,

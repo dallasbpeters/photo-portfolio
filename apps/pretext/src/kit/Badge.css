@@ -149,6 +149,41 @@
   --badge-icon-size: 13px;
 }
 
+/* Provenance (Vin #126): who wrote it. Orange and a robot face for an AI
+   draft no person has edited; ink with a pencil once a person edits it;
+   ink with a person for text a person wrote. The label stays ink so it
+   reads at AA; the color is in the outline and the icon. */
+.badge--ai-draft {
+  --badge-background: color-mix(
+    in oklch,
+    var(--color-warning) 10%,
+    transparent
+  );
+  --badge-color: var(--color-ink);
+  --badge-font-weight: 600;
+  --badge-border: 2px solid var(--color-warning);
+  --badge-icon-color: var(--color-warning);
+  --badge-icon-size: 14px;
+}
+
+.badge--ai-edited {
+  --badge-background: transparent;
+  --badge-color: var(--color-ink);
+  --badge-font-weight: 600;
+  --badge-border: 2px solid var(--color-muted-ink);
+  --badge-icon-color: var(--color-ink);
+  --badge-icon-size: 14px;
+}
+
+.badge--human {
+  --badge-background: transparent;
+  --badge-color: var(--color-ink);
+  --badge-font-weight: 600;
+  --badge-border: 2px solid var(--color-ink);
+  --badge-icon-color: var(--color-ink);
+  --badge-icon-size: 14px;
+}
+
 /* A badge with an explanation: a bare button so the tooltip opens on focus. */
 .badge__tip {
   display: inline-flex;

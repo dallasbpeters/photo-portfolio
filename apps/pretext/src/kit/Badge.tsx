@@ -1,13 +1,16 @@
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import AiSparklesIcon from "@hugeicons-pro/core-stroke-sharp/AiSparklesIcon";
 import Alert01Icon from "@hugeicons-pro/core-stroke-sharp/Alert01Icon";
+import BotIcon from "@hugeicons-pro/core-stroke-sharp/BotIcon";
 import CheckCheckIcon from "@hugeicons-pro/core-stroke-sharp/CheckCheckIcon";
 import CheckIcon from "@hugeicons-pro/core-stroke-sharp/CheckIcon";
 import CircleLock02Icon from "@hugeicons-pro/core-stroke-sharp/CircleLock02Icon";
 import FolderOpenDotIcon from "@hugeicons-pro/core-stroke-sharp/FolderOpenDotIcon";
 import InfoIcon from "@hugeicons-pro/core-stroke-sharp/InfoIcon";
 import PauseIcon from "@hugeicons-pro/core-stroke-sharp/PauseIcon";
+import PencilEdit02Icon from "@hugeicons-pro/core-stroke-sharp/PencilEdit02Icon";
 import SecurityWarningIcon from "@hugeicons-pro/core-stroke-sharp/SecurityWarningIcon";
+import UserIcon from "@hugeicons-pro/core-stroke-sharp/UserIcon";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { Tooltip } from "./Tooltip";
 import "./Badge.css";
@@ -51,11 +54,15 @@ const FilledCheckIcon = [
 const variants = {
   active: { icon: FilledCircleIcon, label: "Active" },
   ai: { icon: AiSparklesIcon, label: "Generated" },
+  // Provenance (Vin #126): who wrote it. See stages/Provenance.tsx.
+  "ai-draft": { icon: BotIcon, label: "AI draft" },
+  "ai-edited": { icon: PencilEdit02Icon, label: "AI draft, edited" },
   "current-stage-complete": {
     icon: CheckIcon,
     label: "Current Stage Complete",
   },
   error: { icon: Alert01Icon, label: "Error" },
+  human: { icon: UserIcon, label: "Written by you" },
   info: { icon: InfoIcon, label: "Info" },
   "not-yet-available": { icon: CircleLock02Icon, label: "Not yet Available" },
   optional: { icon: DashedCircleIcon, label: "Optional" },
