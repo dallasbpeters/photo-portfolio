@@ -167,6 +167,10 @@
 .page-builder__stage .concept-hover[data-selected] > * {
   outline: 1px solid var(--color-board-ink);
 }
+.page-builder__breakpoints {
+  display: flex;
+  gap: 0.125rem;
+}
 .page-builder__selection[data-also] {
   outline-style: dashed;
 }

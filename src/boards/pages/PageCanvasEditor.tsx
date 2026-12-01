@@ -16,6 +16,7 @@ import {
   newLayerId,
   newShaderConfig,
 } from "../shaders/shaderConfig";
+import { PageBreakpointBar } from "./PageBreakpointBar";
 import { PageCanvasInspector } from "./PageCanvasInspector";
 import { PageCanvasStage } from "./PageCanvasStage";
 import { PageComponentEditor } from "./PageComponentEditor";
@@ -85,7 +86,6 @@ export function PageCanvasEditor({
     at,
     setIndex,
     reorderLayers,
-    resolved,
     add,
     addStep,
     removeState,
@@ -171,9 +171,7 @@ export function PageCanvasEditor({
           <ArrowLeft size={15} /> Done
         </button>
         <strong>{frame.body || "Page"}</strong>
-        <span className="page-builder__readout">
-          {page.width} × {page.height}
-        </span>
+        <PageBreakpointBar editor={editor} />
         <nav aria-label="Page states" className="page-builder__steps">
           {steps.map((s, i) => (
             <button
@@ -313,12 +311,12 @@ export function PageCanvasEditor({
             <div
               {...(playing
                 ? {}
-                : libraryDrop(Boolean(page.grid?.enabled), insert))}
+                : libraryDrop(Boolean(editor.layout.grid?.enabled), insert))}
               className="page-builder__screen"
-              style={{ maxWidth: page.width }}
+              style={{ maxWidth: editor.layout.width }}
             >
               {playing ? (
-                <PageDesignView page={resolved} />
+                <PageDesignView page={editor.layout} />
               ) : (
                 <PageCanvasStage
                   onBoxes={editor.setBoxes}
@@ -326,7 +324,7 @@ export function PageCanvasEditor({
                   onSelect={setSelected}
                   onSelectMany={editor.selectMany}
                   onToggle={editor.toggleSelected}
-                  page={resolved}
+                  page={editor.layout}
                   selected={selected}
                   selection={editor.selection}
                   stepIndex={at}

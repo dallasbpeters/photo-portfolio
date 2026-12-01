@@ -10,6 +10,10 @@ import { ConceptColorField } from "../../components/admin/ReviewConceptBrand";
 import { ReviewConceptElementFields } from "../../components/admin/ReviewConceptElementFields";
 import { NestedGridPlacement } from "./NestedGridPlacement";
 import "../../components/admin/ReviewConceptsEditor.css";
+import {
+  PageBreakpointHeight,
+  PageBreakpointLayer,
+} from "./PageBreakpointFields";
 import { PageNumber, PageSelect } from "./PageFields";
 import { PageFrameGridFields, PageGridPlacement } from "./PageFrameGridFields";
 import { PageSection } from "./PageSection";
@@ -32,7 +36,7 @@ function PlacementFields({
 }: {
   editor: ReturnType<typeof usePageCanvas>;
 }) {
-  const { element, box, setBox, patchElement } = editor;
+  const { element, layoutBox: box, setBox, patchElement } = editor;
   if (!element) {
     return null;
   }
@@ -45,7 +49,7 @@ function PlacementFields({
       ...editor.resolved,
       grid: { ...next, enabled: true },
     });
-  if (box && editor.page.grid?.enabled) {
+  if (box && editor.layout.grid?.enabled) {
     return (
       <>
         <PageGridPlacement
@@ -172,21 +176,25 @@ function PageSettings({
           ]}
           value={page.kitId ?? NONE}
         />
-        <div className="page-builder__numbers">
-          <PageNumber
-            label="Page width"
-            max={4096}
-            min={320}
-            onChange={(width) => write({ ...resolved, width })}
-            value={page.width}
-          />
-          <PageNumber
-            label="Page height"
-            min={200}
-            onChange={(height) => write({ ...resolved, height })}
-            value={page.height}
-          />
-        </div>
+        {editor.atBreakpoint ? (
+          <PageBreakpointHeight editor={editor} />
+        ) : (
+          <div className="page-builder__numbers">
+            <PageNumber
+              label="Page width"
+              max={4096}
+              min={320}
+              onChange={(width) => write({ ...resolved, width })}
+              value={page.width}
+            />
+            <PageNumber
+              label="Page height"
+              min={200}
+              onChange={(height) => write({ ...resolved, height })}
+              value={page.height}
+            />
+          </div>
+        )}
         <ConceptColorField
           allowNone
           ariaLabel="Page background"
@@ -301,6 +309,7 @@ function ElementSettings({
         </button>
       </div>
       <PageVariantFields editor={editor} onEdit={onEditComponent} />
+      <PageBreakpointLayer editor={editor} />
       <PageSection title="Position and size">
         <PlacementFields editor={editor} />
         <NestedGridPlacement

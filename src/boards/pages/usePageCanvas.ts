@@ -29,10 +29,17 @@ import {
 } from "../../../config/conceptStyle.js";
 import type { KitShader } from "../../../config/kitShaders.js";
 import {
+  resetBoxAt,
+  withBoxesAt,
+  withHeightAt,
+  withHiddenAt,
+} from "../../../config/pageBreakpointEdit.js";
+import {
   boxOf,
   cleanPageDesign,
   type PageBox,
   type PageDesign,
+  pageAt,
   pageDesignOf,
 } from "../../../config/pageDesign.js";
 import {
@@ -40,6 +47,7 @@ import {
   movePageLayer,
   ungroupPageLayer,
 } from "../../../config/pageLayerMove.js";
+import type { Breakpoint } from "../../../config/pageRoute.js";
 import {
   MAX_CONCEPT_ELEMENTS,
   type ReviewConceptElement,
@@ -137,6 +145,10 @@ export const usePageCanvas = (
   // Further root layers selected with shift or a marquee, beside `selected`.
   const [others, setOthers] = useState<string[]>([]);
   const [playing, setPlaying] = useState(false);
+  const [breakpoint, setBreakpoint] = useState<Breakpoint>("desktop");
+  const narrow = breakpoint === "desktop" ? null : breakpoint;
+  /** The page as it is laid out at the breakpoint being edited. */
+  const layout = narrow ? pageAt(resolved, narrow) : resolved;
   const steps = stepsOf(concept);
   const at = Math.min(index, steps.length - 1);
   const step = steps[at];
@@ -282,10 +294,26 @@ export const usePageCanvas = (
     });
     setSelected(group.id);
   };
-  const setBox = (id: string, next: PageBox) =>
-    write({ ...resolved, boxes: { ...page.boxes, [id]: next } });
+  /** Places boxes at the breakpoint being edited. */
   const setBoxes = (next: Record<string, PageBox>) =>
-    write({ ...resolved, boxes: { ...page.boxes, ...next } });
+    write(
+      narrow
+        ? withBoxesAt(resolved, narrow, next)
+        : { ...resolved, boxes: { ...page.boxes, ...next } }
+    );
+  const setBox = (id: string, next: PageBox) => setBoxes({ [id]: next });
+  const layoutBox =
+    narrow && element && rootIndex >= 0
+      ? (layout.boxes[element.id] ?? null)
+      : box;
+  const atBreakpoint = narrow && {
+    at: narrow,
+    hide: (id: string, hidden: boolean) =>
+      write(withHiddenAt(resolved, narrow, id, hidden)),
+    reset: (id: string) => write(resetBoxAt(resolved, narrow, id)),
+    setHeight: (height: number | null) =>
+      write(withHeightAt(resolved, narrow, height)),
+  };
   const add = (
     value: string,
     shader?: KitShader,
@@ -443,8 +471,10 @@ export const usePageCanvas = (
     addStep,
     all,
     at,
+    atBreakpoint,
     box,
     brand,
+    breakpoint,
     canGroup,
     canvasComponents,
     canvasError,
@@ -455,6 +485,9 @@ export const usePageCanvas = (
     elements,
     groupSelected,
     index,
+    layout,
+    /** The selected layer's box at the breakpoint being edited. */
+    layoutBox,
     moveIntoGroup:
       canGroup &&
       above &&
@@ -490,6 +523,7 @@ export const usePageCanvas = (
     selectMany,
     setBox,
     setBoxes,
+    setBreakpoint,
     setIndex,
     setPlaying,
     setSelected,

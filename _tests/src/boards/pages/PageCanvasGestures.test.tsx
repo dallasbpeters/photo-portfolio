@@ -233,3 +233,59 @@ it("selects several layers with shift or a marquee, then moves, copies and remov
   await userEvent.keyboard("{Meta>}a{/Meta}");
   expect(host.querySelectorAll(".page-builder__selection")).toHaveLength(2);
 });
+
+it("lays the page out for tablet and phone without touching desktop", async () => {
+  await page.viewport(1440, 900);
+  vi.spyOn(HTMLElement.prototype, "setPointerCapture").mockImplementation(
+    () => undefined
+  );
+  await mount(design);
+  await act(() =>
+    page.getByRole("button", { exact: true, name: "Phone" }).click()
+  );
+  expect(host.querySelector(".page-builder__header")?.textContent).toContain(
+    "390 × 600"
+  );
+  await act(() =>
+    page.getByRole("button", { exact: true, name: "Move One" }).click()
+  );
+  await drag(
+    page.getByRole("button", { exact: true, name: "Move One" }).element(),
+    10,
+    10,
+    { metaKey: true }
+  );
+  const placed = latest?.breakpoints?.phone?.boxes[one.id];
+  expect(placed).toBeTruthy();
+  expect(latest?.boxes[one.id]).toEqual(design.boxes[one.id]);
+
+  // Hidden on the phone, still on desktop.
+  await act(() => page.getByRole("button", { name: "Hide on phone" }).click());
+  expect(latest?.breakpoints?.phone?.hidden).toEqual([one.id]);
+  expect(host.querySelector('[aria-label="Move One"]')).toBeNull();
+  await act(() =>
+    page.getByRole("button", { exact: true, name: "Desktop" }).click()
+  );
+  expect(host.querySelector('[aria-label="Move One"]')).toBeTruthy();
+  expect(host.querySelector(".page-builder__header")?.textContent).toContain(
+    "1000 × 600"
+  );
+
+  // The phone's own height.
+  await act(() =>
+    page.getByRole("button", { exact: true, name: "Phone" }).click()
+  );
+  await act(() =>
+    host
+      .querySelector(".page-builder__workspace")
+      ?.dispatchEvent(
+        new PointerEvent("pointerdown", { bubbles: true, button: 0 })
+      )
+  );
+  const height = page.getByRole("spinbutton", {
+    name: "Page height on phone",
+  });
+  await act(() => height.fill("900"));
+  expect(latest?.breakpoints?.phone?.height).toBe(900);
+  expect(latest?.height).toBe(600);
+});
