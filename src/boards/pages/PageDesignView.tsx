@@ -10,6 +10,7 @@ import { stepsOf } from "../../../config/conceptSteps.js";
 import type { PageDesign } from "../../../config/pageDesign.js";
 import { paletteProperties } from "../../../config/paletteBinding.js";
 import { useSequencePlayer } from "../../components/review/conceptSequence";
+import { runScrollEffects } from "../../components/review/scrollEffects";
 import { useConceptFont } from "../../components/review/useConceptFont";
 import { useActiveBrand } from "../brand/ActiveBrand";
 import { PageSelect } from "./PageFields";
@@ -51,6 +52,13 @@ export const PageDesignView = memo(function PageView({
     page.concept.fontRef,
     page.concept.fontId
   );
+  // Scroll effects play when the page plays, not in an edited thumbnail,
+  // and pick up layers again whenever the page's layers change.
+  const { concept } = page;
+  useEffect(() => {
+    const el = holder.current;
+    return playing && el && concept ? runScrollEffects(el, window) : undefined;
+  }, [playing, concept]);
   useSequencePlayer(sheet, step, playing && steps.length > 1, () =>
     setAt(last ? 0 : index + 1)
   );

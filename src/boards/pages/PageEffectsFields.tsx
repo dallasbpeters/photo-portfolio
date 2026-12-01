@@ -9,6 +9,7 @@ import {
 } from "../../../config/conceptEffects.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { PageNumber, PageSelect } from "./PageFields";
+import { PageScrollFields } from "./PageScrollFields";
 import { PageSection } from "./PageSection";
 
 const NONE = "none";
@@ -299,6 +300,10 @@ export function PageEffectsFields({
       />
       <InteractionFields effects={effects} set={set} />
       <AppearFields appear={effects.appear} set={(appear) => set({ appear })} />
+      <PageScrollFields
+        onChange={(scroll) => set({ scroll })}
+        scroll={effects.scroll}
+      />
     </PageSection>
   );
 }

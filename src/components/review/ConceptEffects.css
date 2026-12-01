@@ -32,6 +32,12 @@
   transition-duration: var(--fx-appear-dur);
 }
 /* While editing, layers sit at rest so they can be placed. */
+.page-builder__stage [data-fx-scroll] {
+  --fx-scroll-o: 1 !important;
+  rotate: none !important;
+  scale: none !important;
+  translate: none !important;
+}
 .page-builder__stage [data-fx-appear] {
   opacity: var(--fx-o, 1);
   filter: var(--fx-filter, none);

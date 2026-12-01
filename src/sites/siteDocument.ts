@@ -4,6 +4,7 @@ import {
   type PageRoute,
 } from "../../config/pageRoute.js";
 import effectsCss from "../components/review/ConceptEffects.css?raw";
+import { runScrollEffects } from "../components/review/scrollEffects";
 
 /** One layout of a page, already drawn to markup. */
 export interface LayoutMarkup {
@@ -94,7 +95,11 @@ export const siteDocument = (input: SiteDocumentInput): string => {
   const effects = body.includes("data-fx")
     ? {
         css: `<style>${effectsCss.replace(STYLE_CLOSE, "<\\/style")}</style>`,
-        script: `\n<script>${APPEAR_SCRIPT}</script>`,
+        script: `\n<script>${APPEAR_SCRIPT}</script>${
+          body.includes("data-fx-scroll")
+            ? `\n<script>(${runScrollEffects.toString()})(document,window);</script>`
+            : ""
+        }`,
       }
     : { css: "", script: "" };
   return `<!doctype html>\n<html lang="en">\n<head>\n${head.join("\n")}${effects.css ? `\n${effects.css}` : ""}\n</head>\n<body>\n${body}\n<script>${FIT_SCRIPT}</script>${effects.script}\n</body>\n</html>\n`;

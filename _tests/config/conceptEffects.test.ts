@@ -60,3 +60,24 @@ it("writes the poses as transforms over the resting rotation", () => {
     "--fx-rest": "translate(0px, 0px) rotate(10deg) scale(1)",
   });
 });
+
+it("keeps a scroll effect, bounded, and drops a speed that matches the page", () => {
+  expect(
+    cleanEffects({
+      scroll: { speed: 900, sticky: { top: 80 }, to: { opacity: 0 } },
+    })
+  ).toEqual({
+    effects: {
+      scroll: {
+        from: {},
+        speed: 300,
+        sticky: { distance: 400, top: 80 },
+        to: { opacity: 0 },
+      },
+    },
+  });
+  expect(cleanEffects({ scroll: { speed: 100 } })).toEqual({});
+  expect(effectsProps({ scroll: { speed: 50 } }).attrs["data-fx-scroll"]).toBe(
+    '{"speed":50}'
+  );
+});

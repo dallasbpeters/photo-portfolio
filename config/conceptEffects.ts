@@ -55,6 +55,18 @@ export interface AppearEffect {
   trigger: AppearTrigger;
 }
 
+/**
+ * How a layer moves as the page scrolls: faster or slower than the page
+ * (parallax, 100 is with it), from one pose to another across its trip
+ * through the window, and held at a top offset for a distance.
+ */
+export interface ScrollEffect {
+  from?: EffectPose;
+  speed?: number;
+  sticky?: { distance: number; top: number };
+  to?: EffectPose;
+}
+
 export interface LayerEffects {
   appear?: AppearEffect;
   backdropBlur?: number;
@@ -64,6 +76,7 @@ export interface LayerEffects {
   opacity?: number;
   press?: EffectPose;
   rotate?: number;
+  scroll?: ScrollEffect;
   /** How hover and press move: their length and curve. */
   transition?: { duration: number; ease: EffectEase };
 }
@@ -112,6 +125,31 @@ const cleanAppear = (value: unknown): AppearEffect | undefined => {
   };
 };
 
+const cleanScroll = (value: unknown): ScrollEffect | undefined => {
+  if (!value || typeof value !== "object") {
+    return;
+  }
+  const raw = value as Record<string, unknown>;
+  const scroll: ScrollEffect = {};
+  if (isNumber(raw.speed) && raw.speed !== 100) {
+    scroll.speed = bounded(raw.speed, -200, 300, 100);
+  }
+  const from = cleanPose(raw.from);
+  const to = cleanPose(raw.to);
+  if (from || to) {
+    scroll.from = from ?? {};
+    scroll.to = to ?? {};
+  }
+  const sticky = raw.sticky as ScrollEffect["sticky"];
+  if (sticky && typeof sticky === "object") {
+    scroll.sticky = {
+      distance: bounded(sticky.distance, 0, 20_000, 400),
+      top: bounded(sticky.top, -2000, 2000, 0),
+    };
+  }
+  return Object.keys(scroll).length ? scroll : undefined;
+};
+
 /** Copies the numbers at rest, bounded, where they are set. */
 const restOf = (raw: Record<string, unknown>): Partial<LayerEffects> => {
   const rest: Partial<LayerEffects> = {};
@@ -150,6 +188,10 @@ export function cleanEffects(value: unknown): { effects?: LayerEffects } {
   }
   if (appear) {
     effects.appear = appear;
+  }
+  const scroll = cleanScroll(raw.scroll);
+  if (scroll) {
+    effects.scroll = scroll;
   }
   const transition = raw.transition as LayerEffects["transition"];
   if (transition && (hover || press)) {
@@ -230,6 +272,9 @@ export const effectsProps = (
       "data-fx-appear": appear?.trigger,
       "data-fx-hover": effects.hover ? "" : undefined,
       "data-fx-press": effects.press ? "" : undefined,
+      "data-fx-scroll": effects.scroll
+        ? JSON.stringify(effects.scroll)
+        : undefined,
     },
     style,
   };
