@@ -1,5 +1,16 @@
 import { expect, it } from "vitest";
+import { CLOUD_SPRITES } from "../../../../scripts/viaskai-logo/clouds.mjs";
+import { buildReveal } from "../../../../scripts/viaskai-logo/reveal.mjs";
 import { loadImage } from "../../../../src/boards/creative/exportPng";
+
+/** A "[via]skai" stand-in: two brackets and seven letters, as blocks. */
+const LOGO = `<svg viewBox="0 0 568 151">${[
+  '<path d="M4,2h56v147h-56z" fill="#00ab8c"/>',
+  '<path d="M202,2h56v147h-56z" fill="#00ab8c"/>',
+  ...[32, 118, 144, 276, 340, 438, 522].map(
+    (x) => `<path d="M${x},40h40v80h-40z" fill="#020402"/>`
+  ),
+].join("")}</svg>`;
 
 /** Share of the picture with ink on it, over white. */
 const inkOf = (img: HTMLImageElement): number => {
@@ -26,6 +37,9 @@ const inkOf = (img: HTMLImageElement): number => {
 it("draws a logo that reveals itself as it ends, not as it starts", async () => {
   // The viaskai logo starts hidden and draws itself in over four seconds:
   // drawn as it starts, every export and mockup of it came out empty.
-  const img = await loadImage("/brand/viaskai-reveal.svg");
+  const svg = buildReveal(LOGO, CLOUD_SPRITES);
+  // Named as an .svg after the #, so it is read as the SVG file it is.
+  const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+  const img = await loadImage(`${url}#viaskai-reveal.svg`);
   expect(inkOf(img)).toBeGreaterThan(0.1);
 });
