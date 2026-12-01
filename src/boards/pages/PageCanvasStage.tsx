@@ -12,18 +12,46 @@ import {
   type PageDesign,
   pageElementBox,
 } from "../../../config/pageDesign.js";
+import {
+  type Guides,
+  NO_GUIDES,
+  type ResizeHandle,
+} from "../geometry/alignmentGuides";
+import type { SnapIndex } from "../geometry/snapIndex";
+import {
+  dragMove,
+  dragResize,
+  type Gesture,
+  HANDLES,
+  pageSnapIndex,
+} from "./canvasSnap";
 import { PageDesignView } from "./PageDesignView";
 import { pageGrid } from "./pageGrid";
 
 interface Drag {
   before: PageBox;
   box: PageBox;
+  guides: Guides;
   id: string;
-  resize: boolean;
+  mode: "move" | ResizeHandle;
   scale: number;
+  snap: SnapIndex;
   x: number;
   y: number;
 }
+
+/** A full-height section grows with its content, so only its sides pull. */
+const SIDE_HANDLES: ResizeHandle[] = ["e", "w"];
+const SIDES: Record<ResizeHandle, string> = {
+  e: "right",
+  n: "top",
+  ne: "top right",
+  nw: "top left",
+  s: "bottom",
+  se: "bottom right",
+  sw: "bottom left",
+  w: "left",
+};
 
 export function PageCanvasStage({
   page,
@@ -50,7 +78,7 @@ export function PageCanvasStage({
     e: PointerEvent<HTMLButtonElement>,
     id: string,
     index: number,
-    resize: boolean
+    mode: Drag["mode"]
   ) => {
     if (e.button !== 0) {
       return;
@@ -65,9 +93,16 @@ export function PageCanvasStage({
     drag.current = {
       before: box,
       box,
+      guides: NO_GUIDES,
       id,
-      resize,
+      mode,
       scale: (sheet?.getBoundingClientRect().width ?? page.width) / page.width,
+      snap: pageSnapIndex(
+        elements.flatMap((el, i) =>
+          el.id === id ? [] : [{ ...pageElementBox(page, el, i), id: el.id }]
+        ),
+        page
+      ),
       x: e.clientX,
       y: e.clientY,
     };
@@ -77,41 +112,20 @@ export function PageCanvasStage({
     if (!d) {
       return;
     }
-    const dx = (e.clientX - d.x) / d.scale;
-    const dy = (e.clientY - d.y) / d.scale;
-    const fullHeight = elements.find((el) => el.id === d.id)?.fullHeight;
-    const box = d.resize
-      ? {
-          ...d.before,
-          height: fullHeight
-            ? d.before.height
-            : Math.max(
-                24,
-                Math.min(
-                  page.height - d.before.y,
-                  Math.round(d.before.height + dy)
-                )
-              ),
-          width: Math.max(
-            24,
-            Math.min(page.width - d.before.x, Math.round(d.before.width + dx))
-          ),
-        }
-      : {
-          ...d.before,
-          x: Math.max(
-            0,
-            Math.min(page.width - d.before.width, Math.round(d.before.x + dx))
-          ),
-          y: Math.max(
-            0,
-            Math.min(
-              page.height - (fullHeight ? 1 : d.before.height),
-              Math.round(d.before.y + dy)
-            )
-          ),
-        };
-    drag.current = { ...d, box };
+    const gesture: Gesture = {
+      before: d.before,
+      dx: (e.clientX - d.x) / d.scale,
+      dy: (e.clientY - d.y) / d.scale,
+      fullHeight: Boolean(elements.find((el) => el.id === d.id)?.fullHeight),
+      // Holding ⌘ or Ctrl places freely, as on the board.
+      options: { scale: e.metaKey || e.ctrlKey ? 0 : d.scale },
+      page,
+      shift: e.shiftKey,
+      snap: d.snap,
+    };
+    const next =
+      d.mode === "move" ? dragMove(gesture) : dragResize(gesture, d.mode);
+    drag.current = { ...d, ...next };
     setPreview(drag.current);
   };
   const finish = () => {
@@ -175,6 +189,7 @@ export function PageCanvasStage({
       </div>
     );
   }
+  const guides = preview?.guides ?? NO_GUIDES;
   return (
     <div className="page-builder__stage">
       <PageDesignView
@@ -182,38 +197,84 @@ export function PageCanvasStage({
         selectedChild={selectedRoot ? null : selected}
         stepIndex={stepIndex}
       >
-        {elements.map((el, i) => (
-          <Fragment key={el.id}>
-            <button
-              aria-label={`Move ${el.text || el.kind}`}
-              className="page-builder__move"
-              onFocus={() => onSelect(el.id)}
-              onKeyDown={(e) => nudge(e, el.id, i)}
-              onPointerCancel={cancel}
-              onPointerDown={(e) => start(e, el.id, i, false)}
-              onPointerMove={move}
-              onPointerUp={finish}
-              style={grid.style(pageElementBox(shown, el, i))}
-              type="button"
-            />
-            {selected === el.id ? (
-              <div
-                className="page-builder__selection"
-                style={grid.style(pageElementBox(shown, el, i))}
-              >
-                <button
-                  aria-label={`Resize ${el.text || el.kind}`}
-                  className="page-builder__resize"
-                  onPointerCancel={cancel}
-                  onPointerDown={(e) => start(e, el.id, i, true)}
-                  onPointerMove={move}
-                  onPointerUp={finish}
-                  type="button"
-                />
-              </div>
-            ) : null}
-          </Fragment>
-        ))}
+        {elements.map((el, i) => {
+          const box = pageElementBox(shown, el, i);
+          const label = el.text || el.kind;
+          return (
+            <Fragment key={el.id}>
+              <button
+                aria-label={`Move ${label}`}
+                className="page-builder__move"
+                onFocus={() => onSelect(el.id)}
+                onKeyDown={(e) => nudge(e, el.id, i)}
+                onPointerCancel={cancel}
+                onPointerDown={(e) => start(e, el.id, i, "move")}
+                onPointerMove={move}
+                onPointerUp={finish}
+                style={grid.style(box)}
+                type="button"
+              />
+              {selected === el.id ? (
+                <div
+                  className="page-builder__selection"
+                  style={grid.style(box)}
+                >
+                  {(el.fullHeight ? SIDE_HANDLES : HANDLES).map((handle) => (
+                    <button
+                      aria-label={`Resize ${label} from the ${SIDES[handle]}`}
+                      className="page-builder__resize"
+                      data-handle={handle}
+                      key={handle}
+                      onPointerCancel={cancel}
+                      onPointerDown={(e) => start(e, el.id, i, handle)}
+                      onPointerMove={move}
+                      onPointerUp={finish}
+                      tabIndex={-1}
+                      type="button"
+                    />
+                  ))}
+                  {preview?.id === el.id ? (
+                    <span className="page-builder__size">
+                      {preview.box.width} × {preview.box.height}
+                    </span>
+                  ) : null}
+                </div>
+              ) : null}
+            </Fragment>
+          );
+        })}
+        {guides.vertical.length || guides.horizontal.length ? (
+          <div
+            aria-hidden
+            className="page-builder__guides"
+            style={{ height: page.height, width: page.width }}
+          >
+            {guides.vertical.map((guide) => (
+              <span
+                className="page-builder__guide"
+                key={`v${guide.position}-${guide.from}`}
+                style={{
+                  height: guide.to - guide.from,
+                  left: guide.position,
+                  top: guide.from,
+                  width: 1,
+                }}
+              />
+            ))}
+            {guides.horizontal.map((guide) => (
+              <span
+                className="page-builder__guide"
+                key={`h${guide.position}-${guide.from}`}
+                style={{
+                  height: 1,
+                  left: guide.from,
+                  top: guide.position,
+                  width: guide.to - guide.from,
+                }}
+              />
+            ))}
+          </div>
+        ) : null}
       </PageDesignView>
     </div>
   );

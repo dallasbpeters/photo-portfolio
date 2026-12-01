@@ -2,7 +2,7 @@ import { paletteProperties } from "../../../config/paletteBinding.js";
 import "@fontsource-variable/public-sans/wght.css";
 import "@fontsource/archivo/latin-600.css";
 import { ArrowLeft, Play, Plus, Trash2 } from "lucide-react";
-import { type CSSProperties, useState } from "react";
+import { type CSSProperties, type KeyboardEvent, useState } from "react";
 import { MAX_CONCEPT_STEPS } from "../../../config/conceptSteps.js";
 import type { PageDesign } from "../../../config/pageDesign.js";
 import { MAX_CONCEPT_ELEMENTS } from "../../../config/reviewConcept.js";
@@ -90,6 +90,24 @@ export function PageCanvasEditor({
     }
     add(value, undefined, placement);
   };
+  /** Delete removes the selected layer and ⌘D copies it, unless a field
+   * has the keys. */
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const typing =
+      event.target instanceof HTMLElement &&
+      event.target.closest("input, textarea, select, [contenteditable=true]");
+    if (selected && !playing && !typing) {
+      const command = event.metaKey || event.ctrlKey;
+      if (!command && (event.key === "Delete" || event.key === "Backspace")) {
+        event.preventDefault();
+        editor.removeSelected();
+      } else if (command && event.key.toLowerCase() === "d") {
+        event.preventDefault();
+        editor.duplicateSelected();
+      }
+    }
+    dialog.onKeyDown(event);
+  };
   const builder = (
     // biome-ignore lint/a11y/noNoninteractiveElementInteractions: the dialog scopes editor shortcuts away from the board
     <div
@@ -98,7 +116,7 @@ export function PageCanvasEditor({
       className="page-builder"
       data-frame-editor=""
       data-surface="board"
-      onKeyDown={dialog.onKeyDown}
+      onKeyDown={onKeyDown}
       ref={dialog.ref}
       role="dialog"
       style={

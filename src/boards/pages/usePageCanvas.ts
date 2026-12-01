@@ -17,6 +17,7 @@ import {
 } from "../../../config/conceptSlots.js";
 import {
   addStepAfter,
+  freshIds,
   removeStep,
   stepsOf,
   withStep,
@@ -297,6 +298,40 @@ export const usePageCanvas = (
     }
     setSelected(next.id);
   };
+  /** ⌘D: a copy of the selected layer just below and right of it. */
+  const duplicateSelected = () => {
+    const source = elements[rootIndex];
+    if (!(step && source) || elements.length >= MAX_CONCEPT_ELEMENTS) {
+      return;
+    }
+    const copy = freshIds(source);
+    const from = boxOf(page, source.id, rootIndex);
+    const offset = 16;
+    const cell = page.grid?.cells[source.id];
+    const next = [...elements];
+    next.splice(rootIndex + 1, 0, copy);
+    write({
+      ...resolved,
+      ...(cell && page.grid
+        ? {
+            grid: {
+              ...page.grid,
+              cells: { ...page.grid.cells, [copy.id]: cell },
+            },
+          }
+        : {}),
+      boxes: {
+        ...page.boxes,
+        [copy.id]: {
+          ...from,
+          x: Math.min(page.width - from.width, from.x + offset),
+          y: Math.min(page.height - from.height, from.y + offset),
+        },
+      },
+      concept: withStep(concept, at, { ...step, elements: next }),
+    });
+    setSelected(copy.id);
+  };
   const addStep = () => {
     const next = addStepAfter(concept, at);
     const copied = stepsOf(next)[at + 1]?.elements ?? [];
@@ -376,6 +411,7 @@ export const usePageCanvas = (
     canvasError,
     concept,
     doc,
+    duplicateSelected,
     element,
     elements,
     groupSelected,
