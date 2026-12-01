@@ -7,15 +7,15 @@
       "title": "Key ideas",
       "entries": [
         {
-          "title": "Manuscript selector",
+          "title": "What the manuscript selector holds",
           "body": "A project can hold several manuscripts, for example a full article and a conference poster from the same study. Each has its own type, Drafting Setup, Plan, text, and approval, and you switch between them with the selector at the top of the left panel. For each manuscript you choose which approved findings it uses, under Findings to Include in Drafting Setup; Key findings bring their approved Interpretations with them. A manuscript's type is chosen when it is created and can't be changed afterwards; to write the same material as another type, create a new manuscript."
         },
         {
-          "title": "Results and Discussion content",
+          "title": "What goes in Results and in Discussion",
           "body": "The Results section reports your own study data: every approved finding you selected in Drafting Setup, Key or not, with its tables and figures, and no literature. The Discussion uses only Key findings that have an approved Interpretation, and that is where literature comparisons and clinical meaning appear. The Introduction, called Background in a journal article, draws on your Study Context and any Background topic syntheses you selected."
         },
         {
-          "title": "Manuscript Plan sections",
+          "title": "Which sections a manuscript has",
           "body": "The sections a manuscript has, and the custom sections you can add, depend on the manuscript type you chose when creating it. Sections are generated one at a time. Background, Methods, Results, and Discussion can be generated in any order. Some sections build on others: the Conclusion needs the Results and Discussion first (the Results alone when there is no Discussion), and the Abstract needs every other included section first, so the Abstract is always generated last. Each section's status in the Plan, such as Ready to generate or Waiting for dependencies, tells you what it still needs."
         },
         {
@@ -23,27 +23,27 @@
           "body": "When none of a manuscript's selected findings is Key, Drafting Setup leaves out the Discussion section, because the Discussion compares Key findings with the published literature. The Conclusion then summarises the Results alone. For a conference oral presentation each selected finding gets its own Results slide, and a conference abstract covers all the selected findings."
         },
         {
-          "title": "Drafting Setup approval",
+          "title": "Which settings need approval",
           "body": "Some Drafting Setup settings are main settings: the article subtype, chapter type, or presentation format, the target, reporting guideline, citation style, word and section limits, table, figure, and reference limits, structured abstract, double spacing, and line numbering. When approval review is on, an Editor's change to a main setting becomes a request for an Owner or Approver to accept, and nothing can be generated until the manuscript's first Setup has been accepted. Other choices, such as the findings to include, the Plan, and section guidance, save directly."
         },
         {
-          "title": "Manuscript Plan locks",
+          "title": "What locks as you draft",
           "body": "Some choices lock as drafting progresses, and stay locked. Generating the Results or Discussion fixes which findings are included and their order. Generating the Introduction fixes which Background topics are included and their order. The first draft of the main section, such as Results or Discussion, fixes the article subtype, chapter type, or presentation format, and the order of the built-in sections. A copy of the manuscript keeps the same locks."
         },
         {
-          "title": "Editor / generated proposals",
+          "title": "How generated text arrives as proposals",
           "body": "Anything Pretext writes for a manuscript arrives as a proposal, not as a change to your text. You review it in Review generated section, where you can edit the proposed prose and, for a section that already has text, compare Current section with Proposed section. Accept new content replaces the section's prose, including any edits you made to it; Keep current or Discard proposal leaves your text as it was. Tables, figures, citations, and comments are kept when a section is replaced."
         },
         {
-          "title": "Editor / Source updates",
+          "title": "What source updates are",
           "body": "When a finding, Interpretation, Background synthesis, or your Study Context changes after a section was written, the change appears in the Source updates tab of the right panel, against each section it affects. Incorporate queues the update for that section's next Rework; Ignore keeps the text as it is and records your decision. Nothing in your text changes until you rework and accept the section. Tables and figures you inserted are copies, so a change to the original only produces a notice to check them."
         },
         {
-          "title": "Manuscript approval",
+          "title": "How manuscript approval works",
           "body": "A manuscript is approved as a whole, not section by section, with Approve Manuscript for Export. The approval belongs to that exact saved version: the badge then reads Approved for export, and any later saved edit returns it to Working draft until it is approved again. Approval doesn't lock editing; an Owner or Approver can lock it separately. Approval is needed for an Editor to export, for a conference design prompt, and to start a Reviewer Response round."
         },
         {
-          "title": "Manuscript export",
+          "title": "What an export contains",
           "body": "Export Manuscript Draft creates a temporary Microsoft Word or PDF file from the latest saved manuscript, formatted in the chosen citation style. Files stay available to download for 24 hours and don't create manuscript versions. Owners and Approvers can export a working draft at any time; Editors can export only a version that has been approved for export."
         },
         {
@@ -51,7 +51,7 @@
           "body": "Two statements are assembled automatically rather than written by Pretext, and can't be edited in the manuscript. A thesis chapter opens with a Statement of Contribution, built from the roles you ticked in Thesis Context; change it in Drafting Setup. An \"AI Use Statement\", listing the steps Pretext helped with and built from the project's activity record, is added near the end. Both are included in exports."
         },
         {
-          "title": "Editor / conference deliverable",
+          "title": "What a conference deliverable holds",
           "body": "A conference deliverable holds an abstract and one presentation format, poster or oral. A tracker above the draft shows its stage: Abstract, Submitted, Outcome, then Poster / Oral. Marking the abstract as submitted locks the Title and Abstract as the version the conference has, and your poster or slides are then checked against it: numbers that differ from the submitted abstract are listed so you can correct them or mark them as intended."
         }
       ]
@@ -60,15 +60,15 @@
       "title": "How to",
       "entries": [
         {
-          "title": "Manuscript selector",
+          "title": "Create or switch manuscripts",
           "body": "To create a manuscript, open the selector at the top of the left panel and choose New Manuscript. Choose Start blank, enter a Manuscript label, pick the Manuscript type, and choose Create Manuscript. To start from an existing one, choose Copy existing manuscript, pick the Source manuscript, and choose Copy Manuscript; the copy keeps the source's type, setup, and text. The same menu has Rename, Archive, and Restore for the selected manuscript."
         },
         {
-          "title": "Drafting Setup",
+          "title": "Set up drafting",
           "body": "Open Drafting Setup from the left panel. Choose the structure (Article Subtype for a journal article, Chapter type for a thesis chapter, Presentation format for a conference deliverable), the target, the Reporting Guideline, and the Citation Style. Set the Content Limits and the Section generation word limits, check the formatting options, and tick the Findings to Include. Then choose Save and continue to Manuscript Plan the first time, or Save setup afterwards."
         },
         {
-          "title": "Drafting Setup / Findings to Include",
+          "title": "Choose the findings to include",
           "body": "Under Findings to Include, tick the approved findings this manuscript should cover. All approved findings are ticked to begin with. Each one is labelled Results + Discussion if it is a Key finding with an approved Interpretation, or Results if it will only appear in the Results section. Select all and Clear all change every box at once."
         },
         {
@@ -80,19 +80,19 @@
           "body": "Each manuscript has its own Spelling in Drafting Setup, UK English or US English, which starts from the project's choice. Change it before generating anything if this manuscript needs the other spelling: once any section has been generated, the manuscript's spelling is fixed."
         },
         {
-          "title": "Drafting Setup / Thesis Context",
+          "title": "Fill in the thesis context",
           "body": "For a thesis chapter, fill in the Institution, Chapter type, Chapter number, and Voice, then complete Thesis Context. Research questions start from your Study Context objectives; check and edit them. Under Your contribution, tick each role you played and add a Contribution note if needed; both are used for the Statement of Contribution. Adding your thesis title, aims, other chapters, and degree helps Pretext pitch and connect the chapter."
         },
         {
-          "title": "Drafting Setup / conference deliverable",
+          "title": "Set up a conference deliverable",
           "body": "For a conference deliverable, enter the Target Conference and its dates, then choose the Abstract source: Draft it in Pretext, I already have an abstract, or No abstract. Leave Presentation format on \"Decide after acceptance (recommended)\" until the conference assigns one, or choose Poster or Oral presentation. Set the Abstract word or character limit, and the talk length and slides, or the poster size, as the conference requires."
         },
         {
-          "title": "Drafting Setup / conference deliverable",
+          "title": "Use an abstract you already submitted",
           "body": "If you have already submitted an abstract, choose I already have an abstract under Abstract source, paste it, and choose Import abstract. Pretext checks its numbers against your source tables and keeps your poster or presentation consistent with it. Set its Status, and record the outcome when you hear back; an accepted format then sets the Presentation format."
         },
         {
-          "title": "Drafting Setup approval",
+          "title": "Request approval for main settings",
           "body": "When approval review is on and you change a main setting, the save button reads Save and request settings approval. Your change appears as a Main settings proposal, marked Waiting for approval, while the accepted settings stay in use. If it is returned with Changes requested, edit the settings and save again. Choose Withdraw proposal to take it back."
         },
         {
@@ -100,15 +100,15 @@
           "body": "Choose which findings a manuscript uses under Findings to Include in Drafting Setup. To set their order, open Manuscript Plan from the left panel after saving Drafting Setup, and under Finding Order drag categories, or findings within a category, into the order they should appear; findings can't move between categories. The order applies to the whole manuscript, not one section. Choose Save plan when you're done."
         },
         {
-          "title": "Manuscript Plan / section guidance",
+          "title": "Add guidance to a section",
           "body": "Under Manuscript Sections in the Plan, open \"Add guidance for this section (optional)\" on any section and describe the emphasis, scope, or points to include, then save the plan. Pretext follows this guidance whenever it generates that section."
         },
         {
-          "title": "Manuscript Plan sections",
+          "title": "Reorder, rename or exclude sections",
           "body": "In the Plan, use the arrows to reorder sections, Rename to change a heading, and Exclude or Include to leave a section out or bring it back. Add section creates a custom section, which needs a description and a word limit. Renaming a core section changes only its heading; Pretext still drafts it as that kind of section."
         },
         {
-          "title": "Generate a section",
+          "title": "Generate a section from the Plan",
           "body": "To draft a section, choose Generate section on it in the Plan, or Save and generate if the Plan has unsaved changes. Keep \"Respect word limit\" ticked to hold it to the section's word limit. Pretext produces a proposal; open it with Review proposal, check it, and accept it into the manuscript. Your saved text doesn't change until you accept. Choose Cancel generation to stop a run."
         },
         {
@@ -124,11 +124,11 @@
           "body": "To read the manuscript, click any section under Manuscript Sections in the left panel, or choose Continue to manuscript in the Plan. The draft shows the whole manuscript in order, with each section's status and word count. To change it, choose Edit manuscript; text saves automatically as you type, and Done editing returns you to reading."
         },
         {
-          "title": "Generate a section",
+          "title": "Generate or write an empty section",
           "body": "In the draft, an empty section offers Generate now and Start writing. Generate now lets you add optional guidance and keep the word limit before choosing Generate. When the proposal is ready, choose Review proposal, check and edit the proposed text, and choose Accept new content, or Discard proposal to leave the section empty."
         },
         {
-          "title": "Check and Draft",
+          "title": "Run Check and Draft",
           "body": "Once every section has text, choose Check and Draft at the top of the draft for one editorial pass over the whole manuscript for clarity, cohesion, and concision. Add optional guidance, such as \"Reduce repetition and use consistent terminology,\" and choose Start editorial pass. Compare Current manuscript with Revised manuscript, check each yellow flagged revision, then choose Accept revised manuscript or Keep current."
         },
         {
@@ -136,39 +136,39 @@
           "body": "In Edit manuscript, place the cursor and choose Insert citation on the toolbar. Pick sources from Manuscript papers or Project papers, look one up under DOI / PMID, or enter it under Manual reference. To change a citation, click it and add or remove sources. The References section is built automatically from the citations you use. Choose References to see and manage every reference in the manuscript."
         },
         {
-          "title": "Tables and figures",
+          "title": "Insert a table or figure",
           "body": "In Edit manuscript, choose Insert table or Insert figure. From Project copies one of your result tables or figures into the manuscript; Add New imports a CSV, TSV, or XLSX table, or uploads a PNG, JPEG, or WebP image. Add a caption (and alt text for a figure), then choose Insert Inline to place it here, or Insert Reference Only to cite it here and put it at the end. Tables and figures number themselves in order of appearance."
         },
         {
-          "title": "Tables and figures",
+          "title": "Refer to a table or figure",
           "body": "To refer to a table or figure in the text, choose Insert table or figure reference, pick the object, add an optional prefix such as \"See\", and choose Insert reference. The number in the reference updates automatically if the objects move."
         },
         {
-          "title": "Editor / comments",
+          "title": "Add a comment",
           "body": "To comment, select text in the manuscript and choose Add comment, then type and choose Add comment again. Others can Reply, and a thread can be marked Resolve and later Reopen. Any project member, including a Viewer, can comment."
         },
         {
-          "title": "Editor / track changes",
+          "title": "Track changes",
           "body": "Turn on Track changes in the bar above the draft to mark manual edits from that point; use the eye button to show or hide them. When you turn tracking off, choose Accept all to keep the text as it is now, or Reject all to return it to how it was when tracking started."
         },
         {
-          "title": "Editor / Source updates",
+          "title": "Review source updates",
           "body": "When the Source updates tab shows a count, open it and click an update to compare before and after. For each section it affects, choose Incorporate or Ignore. Then choose Rework on the section: Revise current draft uses the updates you incorporated, and Fresh draft from source uses everything current. Pending updates must be resolved before the manuscript can be approved for export."
         },
         {
-          "title": "Manuscript approval",
+          "title": "Approve the manuscript for export",
           "body": "When the manuscript is complete, finish editing, resolve any proposals and source updates, then choose Approve Manuscript for Export in the bar above the draft. If the button is unavailable, point to it to see what is still needed. An Owner or Approver can choose Revoke approval to withdraw it, and use the lock button to stop further edits."
         },
         {
-          "title": "Manuscript export",
+          "title": "Export the manuscript",
           "body": "Choose Export Manuscript Draft in the right panel. Check Saved draft readiness and any items under Resolve before exporting or Review before exporting, then choose Create Word export or Create PDF export. When the file is ready, choose Download under Temporary files. Save Drafting Setup and Plan changes first."
         },
         {
-          "title": "Editor / conference deliverable",
+          "title": "Submit a conference abstract",
           "body": "For a conference abstract drafted in Pretext, use Copy for submission portal or Download (.txt) on the abstract, then, on the day you submit, choose Mark as submitted and confirm. When you hear back, choose Accepted as poster, Accepted as oral presentation, or Not accepted. After a rejection, Reuse for another conference creates a new manuscript with the same findings and an unlocked abstract."
         },
         {
-          "title": "Editor / conference deliverable",
+          "title": "Prepare a poster or oral presentation",
           "body": "Pretext doesn't build the poster or slides itself. For a poster or oral presentation, approve the manuscript for export, then choose Create design prompt. Choose Copy prompt or Download (.txt), paste it into the design tool you use, and attach the figures listed under Figures to attach. The Poster panels or Slide outline view shows the content panel by panel or slide by slide."
         }
       ]
@@ -177,11 +177,11 @@
       "title": "Tips",
       "entries": [
         {
-          "title": "Manuscript Plan / section guidance",
+          "title": "Settle findings before you generate",
           "body": "Settle the findings and their order before you generate: choose them in Drafting Setup and order them under Finding Order in the Manuscript Plan. Section guidance can change emphasis but never the order of the findings. A specific instruction works best, for example \"Address the higher dropout rate in the placebo arm.\""
         },
         {
-          "title": "Drafting Setup / Findings to Include",
+          "title": "Untick findings you don't need",
           "body": "Every approved finding is ticked in Findings to Include by default. Untick the ones this manuscript shouldn't cover before generating the Results or Discussion, because the selection locks once either is generated."
         },
         {
@@ -189,7 +189,7 @@
           "body": "The target journal is for your reference only; Pretext doesn't look up its rules. Enter the word, reference, table, and figure limits from the journal's author guidelines yourself, and set each section's generation word limit."
         },
         {
-          "title": "Results and Discussion content",
+          "title": "Keep literature out of the Results",
           "body": "Keep the Results to your own study data, and put literature comparisons and clinical meaning in the Discussion. If a finding needs discussing against the literature, it must be Key and have an approved Interpretation."
         },
         {
@@ -197,31 +197,31 @@
           "body": "Choose the Reporting Guideline that fits your study, for example CONSORT for a randomised trial or STROBE for an observational study. It isn't picked for you; it stays on Not selected until you choose one, and Pretext drafts with it in mind once set."
         },
         {
-          "title": "Manuscript selector",
+          "title": "Make a poster and an oral from one study",
           "body": "One conference manuscript holds an abstract and one format. To present the same work as both a poster and an oral presentation, or at a second conference, copy the manuscript and set up the copy for the other format."
         },
         {
-          "title": "Drafting Setup / Thesis Context",
+          "title": "Claim only your own contributions",
           "body": "Tick only the contribution roles that were genuinely yours. Pretext never assumes your contribution: it builds the Statement of Contribution from what you tick and uses it to attribute the work in every section."
         },
         {
-          "title": "Editor / generated proposals",
+          "title": "Read every proposal before accepting",
           "body": "Read every proposal before accepting it. Check each number against your tables and each citation against the paper it cites; Pretext drafts, you verify."
         },
         {
-          "title": "Check and Draft",
+          "title": "Check each yellow highlight",
           "body": "In a Check and Draft proposal, select each yellow highlight. These flag literal changes such as a changed number or a moved phrase. They aren't a judgement that something is wrong, but each one is worth checking against your sources."
         },
         {
-          "title": "Editor / comments",
+          "title": "Delete comments before a rework",
           "body": "Delete the comments in a section before you use Rework or Check and Draft on it. Text that carries a comment, even a resolved one, is protected and left unchanged, so commented paragraphs won't be revised."
         },
         {
-          "title": "Editor / track changes",
+          "title": "Turn on tracking before co-authors edit",
           "body": "Turn on Track changes before co-authors start editing, so you can see their edits. Text Pretext writes that you accept isn't marked, only manual edits."
         },
         {
-          "title": "Tables and figures",
+          "title": "Let captions fill themselves",
           "body": "When you insert a table, Pretext fills in its caption from the table's title in your source, and when you insert a figure, it fills in the caption and alt text from the figure's title. Pretext doesn't write captions itself, so check and edit them when you insert the object; alt text is required for every figure."
         }
       ]
@@ -230,35 +230,35 @@
       "title": "Watch out",
       "entries": [
         {
-          "title": "Manuscript Plan locks",
+          "title": "Locks are permanent",
           "body": "Locks in a manuscript are permanent. Generating the Results or Discussion fixes which findings are included and their order, and generating the Introduction fixes the Background topics. Deleting the text doesn't release them; copy the manuscript to start over."
         },
         {
-          "title": "Results and Discussion content",
+          "title": "When the Discussion can be generated",
           "body": "The Discussion can only be generated once at least one selected Key finding has an approved Interpretation. Findings that aren't Key, or have no approved Interpretation, appear only in the Results, and a manuscript with no Key findings selected has no Discussion section."
         },
         {
-          "title": "Generate a section",
+          "title": "Why a section won't generate",
           "body": "A section won't generate if any finding it uses is incomplete, for example a selected finding that is no longer approved. The error names the finding: complete it in the earlier stage, or untick it in Drafting Setup if the selection isn't locked yet."
         },
         {
-          "title": "Drafting Setup approval",
+          "title": "Nothing generates until settings are approved",
           "body": "When approval review is on, nothing in a manuscript can be generated, and Start blank draft is unavailable, until an Owner or Approver has accepted its first Drafting Setup. A copied manuscript's Setup has to be accepted again too."
         },
         {
-          "title": "Drafting Setup",
+          "title": "Changing the structure resets sections",
           "body": "Changing the article subtype, chapter type, or presentation format changes the list of core sections and resets any section word limits you haven't set by hand. Check the sections and limits after applying the change."
         },
         {
-          "title": "Manuscript approval",
+          "title": "Edits withdraw the export approval",
           "body": "Saving any Drafting Setup change, or renaming the manuscript, withdraws its approval for export, so it needs approving again."
         },
         {
-          "title": "Manuscript Plan sections",
+          "title": "Plan changes don't rewrite text",
           "body": "Changing the Plan after a section has text doesn't rewrite that text. Sections marked \"Possibly out of date following a change to another section\" need you to review them, and Rework them if needed."
         },
         {
-          "title": "Editor / generated proposals",
+          "title": "Accepting a proposal replaces your text",
           "body": "Accepting a reworked section, or a Check and Draft proposal, replaces the current text, including your own edits, and no earlier version is kept. Copy any wording you want to keep first, or comment on it to protect it."
         },
         {
@@ -266,23 +266,23 @@
           "body": "The word, reference, table, and figure counters shown while editing turn amber near a limit and red above it, but they don't stop you saving or exporting. Check them against the journal's requirements yourself before submitting."
         },
         {
-          "title": "Editor / track changes",
+          "title": "Tracked changes resolve all at once",
           "body": "Tracked changes can only be accepted or rejected all at once, when tracking is turned off. Reject all can't be undone."
         },
         {
-          "title": "Tables and figures",
+          "title": "Inserted tables and figures are copies",
           "body": "A table or figure inserted from the project is a copy. If the original changes in Results & Findings, the manuscript copy doesn't update; Source updates tells you to check it, and you replace it yourself if needed."
         },
         {
-          "title": "Check and Draft",
+          "title": "Check and Draft is all or nothing",
           "body": "Check and Draft needs every included section to have real text, and its proposal is all or nothing: you accept or keep the whole revised manuscript, not section by section."
         },
         {
-          "title": "Manuscript export",
+          "title": "Editors export only approved versions",
           "body": "An Editor can export only a version approved for export. Any edit after approval returns the manuscript to Working draft, and the Editor can't export it again until it is re-approved."
         },
         {
-          "title": "Editor / conference deliverable",
+          "title": "Marking as submitted locks the abstract",
           "body": "Mark as submitted locks the Title and Abstract against every change, including generation and Check and Draft. Unlocking them also clears any recorded outcome, and your poster or slides may no longer match what the conference has."
         }
       ]
@@ -291,12 +291,12 @@
       "title": "Roles",
       "entries": [
         {
-          "title": "Manuscript approval",
+          "title": "What Owners and Approvers can do",
           "body": "As an Owner or Approver, you approve the manuscript for export and can revoke that approval, accept or return main Drafting Setup changes Editors submit, lock or unlock editing, and export a working draft at any time.",
           "roles": ["Owner", "Approver"]
         },
         {
-          "title": "Manuscript approval",
+          "title": "What Editors can do",
           "body": "As an Editor, you can create manuscripts, generate, write, and edit them, and handle source updates. When approval review is on, your main Drafting Setup changes become requests, only an Owner or Approver can approve the manuscript for export, and you can export only an approved version. Without approval review, you can approve it yourself.",
           "roles": ["Editor"]
         },

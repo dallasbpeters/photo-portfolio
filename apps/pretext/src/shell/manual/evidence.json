@@ -7,7 +7,7 @@
       "title": "Key ideas",
       "entries": [
         {
-          "title": "Key Findings list",
+          "title": "What the Key Findings list shows",
           "body": "The left panel of Evidence Screening lists your Key Findings, grouped by category. Only findings that are both Key and approved appear, and only from the current version of each table. If a finding is edited without being approved again, un-approved, or un-marked as Key in Results & Findings, it leaves this list; its searches and screening decisions are kept and reappear once it is an approved Key finding again."
         },
         {
@@ -15,19 +15,19 @@
           "body": "Each Key finding or Background topic has its own PubMed queries, listed under Literature Search Queries & History. A query is either written by you (Manual) or drafted by Pretext (Auto-generate), and it carries its own search configuration. Once a query has run it becomes a fixed record of what was searched: it can't be edited or deleted, and to change it you create a revision. PubMed is the only literature source searched."
         },
         {
-          "title": "Search configuration",
+          "title": "How search settings work",
           "body": "Each query has its own search configuration, frozen when it runs: Maximum results, Time range, Language, Evidence types, Species, Age group, and Search specificity. There is a system-wide limit on how many results a query can return, set by an administrator, and you can choose any Maximum results up to that limit for each query. Age group is available only when Human is the only species selected. Search specificity (Precise or Broad, default Broad) and the evidence type Single arm interventional only steer how Pretext drafts a query; they aren't PubMed filters and have no effect on a query you write yourself."
         },
         {
-          "title": "Recommended papers",
+          "title": "How papers are recommended",
           "body": "After every successful search, Pretext screens the title and abstract of each paper found against the finding or topic. Papers it judges relevant appear under Recommended, each with an exact excerpt from its abstract, an explanation under \"Why this was recommended\", and a Minor or Major caution where relevant. There is no score or ranking. Papers with no abstract are excluded automatically, because they can't be checked for evidence. Every paper the search returned, recommended or not, is listed under All Results."
         },
         {
-          "title": "Shortlisted papers",
+          "title": "What the screening statuses mean",
           "body": "Each paper has one of three screening statuses for a finding or topic: Unreviewed, Shortlisted, or Excluded. Shortlisting is a status mark only: it records your relevance decision straight away and needs no approval, but it doesn't start anything. Pretext fetches the full text of shortlisted papers when you move on to Full Text Review, where you review and approve the passages you use as evidence."
         },
         {
-          "title": "Background Topics",
+          "title": "What Background topics are",
           "body": "Background topics are subjects your manuscript's Introduction needs literature for, such as the burden of a disease. Each is a title and a one-line scope rather than a result. Pretext proposes them automatically for a thesis chapter project, they are optional for journal articles, and they aren't used for conference deliverables. Once topics exist, a Findings and Background switch appears above the left panel. Topics are searched and screened in the same way as findings, with a larger default result limit, and their evidence later feeds the Introduction rather than the Discussion."
         }
       ]
@@ -36,27 +36,27 @@
       "title": "How to",
       "entries": [
         {
-          "title": "Search query",
+          "title": "Write your own query",
           "body": "To write your own search, select a Key finding, open Literature Search Queries & History, and choose Add query or Manual query. Enter an optional Query label and the Core PubMed query, set the search configuration, and choose Save manual draft. Pretext checks the query with PubMed as you type and shows Accepted by PubMed, Accepted with warnings, or Needs attention. Leave filters such as dates and languages to the search configuration; Pretext adds them to the query for you."
         },
         {
-          "title": "Search query",
+          "title": "Have Pretext draft a query",
           "body": "To have Pretext draft a search, select a Key finding, open Literature Search Queries & History, and choose Generate draft, or Auto-generate in the new query form. Optionally add Generation guidance, set the search configuration, then choose Generate query to get a draft you can check first, or Generate and run to draft and run it in one step. For a draft that has never run, Generate revision produces a new version using any Regeneration guidance you enter."
         },
         {
-          "title": "Search query",
+          "title": "Run a query",
           "body": "To run a query, open its draft, check the query and its settings, and choose Run query. The draft must be saved and accepted by PubMed first. Exact executable PubMed query shows the full query, filters included, that will run. Pretext then searches PubMed and automatically screens the results, showing progress as it goes; choose Cancel review to stop the screening. If it doesn't finish, choose Retry Evidence Review in the right panel."
         },
         {
-          "title": "Search query history",
+          "title": "Revise a query that has run",
           "body": "To change or rerun a query that has already run, choose Revise query on it. Pretext creates an editable copy, marked as a revision of the original; change it if needed and choose Run query. If a run failed or was cancelled, choose Retry execution instead. An unrun revision can be removed with Discard draft. Run history under each query lists its earlier runs."
         },
         {
-          "title": "Search results",
+          "title": "Review search results",
           "body": "Review papers under Evidence Screening Results. Recommended shows the papers Pretext judged relevant, All Results shows every paper your queries returned, up to each query's Maximum results, in PubMed's relevance order, and Shortlisted shows the papers you have kept. Each query also shows how many papers were retrieved and how many PubMed matches there are in total, which tells you how broad the query is. Choose View Abstract to read a paper's abstract with the recommended excerpt highlighted. In All Results you can sort by title, journal, or year, filter by type, status, or query, and search by keyword."
         },
         {
-          "title": "Shortlisted papers",
+          "title": "Shortlist or exclude a paper",
           "body": "Choose Shortlist on a paper you want to read in full, or Exclude on one that isn't relevant. Remove from shortlist and Restore to unreviewed return a paper to Unreviewed. In All Results, tick several papers and choose Shortlist selected or Exclude selected. Each decision saves immediately."
         },
         {
@@ -64,11 +64,11 @@
           "body": "After a search has run, use Search Parameter Filters to narrow the Recommended and All Results views by Time Range, Evidence Type, and Population. These filters work on the papers already loaded, not by searching PubMed again. Papers whose type or year can't be identified always stay in view, and the Shortlisted view is never filtered."
         },
         {
-          "title": "Add a known paper",
+          "title": "Add a paper you already know",
           "body": "If you already know a paper you want to review, choose Add a known paper in the right panel. Enter a PMID, PubMed URL, DOI, or the exact full title and choose Look up, check the details Pretext finds, and choose Add to Shortlist. For an OpenAlex link, or a paper PubMed can't match, choose Enter metadata manually and fill in the title and at least one other detail. The paper is shortlisted for the selected finding or topic only."
         },
         {
-          "title": "Clear evidence",
+          "title": "Start a finding's search again",
           "body": "To start a finding's search again from scratch, choose Clear Evidence for This Finding in the right panel (Clear Evidence for This Topic for a topic), check the counts in the confirmation, and choose Clear Evidence. This removes the search setup, unreviewed results, and exclusions for that finding. Shortlisted papers, search history, and other findings are kept."
         },
         {
@@ -76,11 +76,11 @@
           "body": "To record your search strategy, for example for a methods section or a reporting checklist, choose Export search log in the right panel. The file lists every successful search in the project, for findings and topics, with the database, date, query, and counts of papers retrieved, screened, shortlisted, and included. Papers you added by hand are listed too, one row each, with \"Added by hand\" as the database."
         },
         {
-          "title": "Background Topics",
+          "title": "Work on Background topics",
           "body": "To work on Background topics, choose Background above the left panel; for a journal article, choose \"+ Background topics (optional)\" first to have Pretext propose some. Choose Accept on each proposed topic you want to search, or use the pencil to edit its title and scope. Choose Add topic to write one yourself, or Propose more topics for further suggestions. Proposing topics needs at least one primary objective in your Study Context."
         },
         {
-          "title": "Page navigation",
+          "title": "Move on to Full Text Review",
           "body": "When you have shortlisted the papers you want to read, choose Continue to Full Text Review in the right panel. The button is always available; the panel tells you whether at least one paper is shortlisted anywhere in the project. You can return to Evidence Screening at any time to run more searches."
         }
       ]
@@ -93,15 +93,15 @@
           "body": "Run a few complementary queries rather than trying to fit every synonym and concept into one. Pretext screens every result for you, so a broad query costs little, and All Results shows which query found each paper."
         },
         {
-          "title": "Search query",
+          "title": "Steer a search with guidance",
           "body": "Use Generation guidance to tell Pretext what matters most for this finding's search, such as the population, comparator, outcome, or study designs. Pretext builds the query around it, which shapes the papers you then screen. For example, \"Focus on randomised trials comparing biologics with placebo in moderate to severe plaque psoriasis.\""
         },
         {
-          "title": "Search results",
+          "title": "Skim all results, not just Recommended",
           "body": "Recommended is a starting point, not a decision. Skim All Results as well, because a relevant paper may not have been recommended, and read each recommended excerpt in context with View Abstract before you shortlist."
         },
         {
-          "title": "Add a known paper",
+          "title": "Add a missing paper directly",
           "body": "If a key paper you already know doesn't turn up in your searches, add it with Add a known paper rather than reworking your queries to find it."
         },
         {
@@ -109,15 +109,15 @@
           "body": "When Pretext drafts a query, Broad (the default) aims to catch more possible matches and Precise a narrower set. Start Broad if you aren't sure, because Pretext screens the results for you; choose Precise when a broad search returns too much off-topic literature."
         },
         {
-          "title": "Search configuration",
+          "title": "Watch the results limit",
           "body": "Maximum results limits how many papers PubMed returns, in order of relevance. If a query hits the limit, a more specific query, or a second query on a different angle, usually finds more useful papers than raising the limit."
         },
         {
-          "title": "Recommended papers",
+          "title": "Read the Caution first",
           "body": "Read the Caution on a recommended paper before shortlisting it. A Major caution often means a different population, design, or outcome from your finding, which may still be worth reading in full but is worth noting now."
         },
         {
-          "title": "Page navigation",
+          "title": "Continue with nothing shortlisted",
           "body": "You can continue to Full Text Review even when a finding has nothing shortlisted, and add papers there directly by uploading a PDF or pasting the article text. The shortlist count in the right panel covers the whole project, so check each Key finding's Shortlisted view if you expected papers for it."
         }
       ]
@@ -126,31 +126,31 @@
       "title": "Watch out",
       "entries": [
         {
-          "title": "Shortlisted papers",
+          "title": "Shortlisted isn't approved evidence",
           "body": "A shortlisted paper is ready for full-text reading; it is not yet approved evidence for any finding. You review and approve the relevant passages for each finding in Full Text Review."
         },
         {
-          "title": "Search query history",
+          "title": "Queries can't be edited after they run",
           "body": "A query can't be edited or deleted once it has run, and there is no button to run it again. Choose Revise query to make an editable copy, then run that."
         },
         {
-          "title": "Key Findings list",
+          "title": "If a Key finding disappears",
           "body": "If a Key finding disappears from Evidence Screening, check it in Results & Findings. Editing it without approving it again, or removing its Key mark, takes it off this page until it is an approved Key finding again; its searches are kept."
         },
         {
-          "title": "Clear evidence",
+          "title": "Clearing evidence can't be undone",
           "body": "Clearing evidence can't be undone. It keeps shortlisted papers and search history, but deletes the finding's exclusions, unreviewed results, and Recommended assessments, and the old queries are marked Evidence later cleared and become read-only."
         },
         {
-          "title": "Search query",
+          "title": "One query runs at a time",
           "body": "Only one query can be generated or run at a time across the whole project. While one is running, for any finding or topic, the query buttons are unavailable until it finishes."
         },
         {
-          "title": "Recommended papers",
+          "title": "Cancelled screening leaves papers unassessed",
           "body": "If you cancel the screening after a search, or it fails, that search's papers stay unassessed and won't appear under Recommended. Choose Retry Evidence Review in the right panel to finish it."
         },
         {
-          "title": "Background Topics",
+          "title": "Accept a topic before searching it",
           "body": "A proposed Background topic can't be searched until you accept it. Deleting a topic permanently removes its searches, screening decisions, linked passages, and literature synthesis; the papers themselves stay in the project."
         }
       ]
@@ -159,7 +159,7 @@
       "title": "Roles",
       "entries": [
         {
-          "title": "Shortlisted papers",
+          "title": "Who can do what in Evidence Screening",
           "body": "Owners, Approvers, and Editors have the same rights in Evidence Screening, and nothing here goes through approval, even when approval review is on. An Editor's searches and screening decisions take effect immediately; evidence approval happens later, in Full Text Review.",
           "roles": ["Owner", "Editor", "Approver"]
         },

@@ -7,15 +7,15 @@
       "title": "Key ideas",
       "entries": [
         {
-          "title": "Revision rounds",
+          "title": "What a revision round is",
           "body": "A review round belongs to one version of a manuscript and one journal. Use a separate manuscript for each journal you submit to, and add that journal's reviewer letters to that manuscript's review round. Starting a round locks the version as the record of what was reviewed and creates an editable copy, labelled v2, v3, and so on, where you make the revisions. When the same journal sends further comments, start a new round from the revised copy once it has been approved for export; the earlier round is kept as a read-only record."
         },
         {
-          "title": "Comment triage",
+          "title": "What triage categories mean",
           "body": "Triage sorts each comment into one of three categories. Answer available: your manuscript and approved sources already support a full reply. Additional work: the comment needs new analyses, literature, or manuscript changes that your team must arrange first. Input required: only the author team can supply the missing fact, decision, or judgement. Triage reads the reviewed version of the manuscript, your approved findings and Interpretations, and your Study Context; it doesn't search the literature or run analyses."
         },
         {
-          "title": "Manuscript changes",
+          "title": "What change notes are for",
           "body": "Each reply can carry a note of the manuscript change it commits to. These notes are internal: they are never printed in the response letter. They become the guidance for reworking the affected sections of the revised manuscript. Replies describe changes as planned, for example \"we will add\", because the manuscript is revised afterwards."
         }
       ]
@@ -24,43 +24,43 @@
       "title": "How to",
       "entries": [
         {
-          "title": "Revision rounds",
+          "title": "Start a review round",
           "body": "To start, the manuscript must be approved for export as it was submitted. Then, in the right panel of Manuscript Drafting, choose Begin Reviewer Response under \"Reviews received?\". Add the Manuscript title as submitted, which the response letter uses, and any Notes, then choose Start round 1. Pretext locks this version and creates the editable copy you will revise."
         },
         {
-          "title": "Reviewer letters",
+          "title": "Add reviewer letters",
           "body": "Under Reviewer letters, choose Upload PDF or DOCX, or Paste a letter, and add every decision letter this version received; a round holds up to 10 letters. Then choose Extract comments. Pretext splits each letter into individual comments, notes which reviewer raised each one, and suggests the manuscript section it concerns."
         },
         {
-          "title": "Extract reviewer comments",
+          "title": "Check extracted comments",
           "body": "Check the extracted comment list against the letters. Correct a comment's text, reviewer, or section; choose Remove on duplicates; and choose Add a comment for any that were missed. A round holds up to 50 comments. When the list is right, choose Confirm comments and start triage."
         },
         {
-          "title": "Comment triage",
+          "title": "Triage and draft a reply",
           "body": "Under Triage and replies, work through the comments one at a time. Optionally write how you want to respond under Guidance for rework, then choose Triage and draft reply. Pretext sets the category and drafts a reply, with the sources it used. Alternatively, write the reply yourself and choose Set category. Edit the reply and the manuscript change note as needed."
         },
         {
-          "title": "Comment triage",
+          "title": "Rework a reply after extra work",
           "body": "For a comment needing Additional work, do the work in the usual stages, such as new results in Results & Findings or literature in Evidence Screening and Full Text Review. Then describe the outcome under Guidance for rework and choose Rework with my guidance for a new draft reply. If you prefer the earlier wording, choose Restore my previous reply."
         },
         {
-          "title": "Reply approval",
+          "title": "Approve a reply",
           "body": "Check each reply against its comment and choose Approve reply when it is ready; click it again to withdraw the approval. If a comment doesn't need an answer in the letter, choose Leave out of letter instead; Include in letter brings it back."
         },
         {
-          "title": "Response letter",
+          "title": "Generate the response letter",
           "body": "When every comment in the letter has an approved reply, choose Generate response letter in the right panel. Pretext writes the introduction and closing and inserts your approved replies word for word, grouped by letter and reviewer. Read it under Response letter, choose Regenerate if anything changes, then choose Export PDF or Export DOCX. Generating the letter completes the round."
         },
         {
-          "title": "Manuscript changes",
+          "title": "Apply manuscript changes",
           "body": "Once the letter exists, open Manuscript changes to apply below it and choose Apply changes in Manuscript Drafting. This opens the revised copy's Manuscript Plan, where each affected section shows the reviewer comments it must address. Choose Rework on each one: the guidance is pre-filled from your change notes. Review and accept each proposal, make any whole-manuscript changes listed at the top of the Plan yourself, then approve the revised manuscript for export."
         },
         {
-          "title": "Revision rounds",
+          "title": "Start the next round",
           "body": "When the revised manuscript goes back and further comments arrive, choose Start round 2, or the next number, in the right panel of the completed round. It becomes available once the round's letter matches its approved replies and the revised copy has been approved for export."
         },
         {
-          "title": "Revision rounds",
+          "title": "Delete a round",
           "body": "To remove a round started by mistake, choose Delete this round at the bottom of the right panel and confirm with Delete round. Its letters, comments, replies, and letter are deleted, the reviewed version becomes editable again, and the revised copy is archived with any changes made to it. Only the latest round can be deleted."
         }
       ]
@@ -69,27 +69,27 @@
       "title": "Tips",
       "entries": [
         {
-          "title": "Extract reviewer comments",
+          "title": "Check sections before confirming",
           "body": "Check the extracted comments against each letter before confirming, especially the section each comment is assigned to. A comment filed under the wrong section is triaged against the wrong text."
         },
         {
-          "title": "Comment triage",
+          "title": "Give your position before triage",
           "body": "Write your intended response under Guidance for rework before choosing Triage and draft reply, for example \"We disagree: the per-protocol analysis was prespecified in the SAP.\" Pretext then drafts the reply around your position."
         },
         {
-          "title": "Manuscript changes",
+          "title": "Write a change note for every promise",
           "body": "Write the manuscript change note for every reply that promises a change. Only approved replies with a change note are carried into the section rework guidance, so a missing note means a missed revision."
         },
         {
-          "title": "Response letter",
+          "title": "Read the whole letter",
           "body": "Read the compiled letter from beginning to end, and check that every reply describes the change you actually made in the revised manuscript."
         },
         {
-          "title": "Reviewer letters",
+          "title": "Merge comments over the limit",
           "body": "A round takes up to 50 comments. If the letters hold more, merge related points before confirming, because only the first 50 are extracted from each letter."
         },
         {
-          "title": "Response letter",
+          "title": "Add the manuscript title",
           "body": "Enter the Manuscript title as submitted in the round details. The letter isn't given the title automatically, and without it the letter has no Manuscript line."
         }
       ]
@@ -102,27 +102,27 @@
           "body": "Confirming the comments is final: after Confirm comments and start triage, letters and comments can't be added, edited, or removed. The only way to drop a comment then is Leave out of letter."
         },
         {
-          "title": "Reply approval",
+          "title": "Edits withdraw reply approval",
           "body": "Editing an approved reply, its change note, or its category withdraws the approval, and so does triaging the comment again. A letter generated before such a change must be regenerated before export."
         },
         {
-          "title": "Manuscript changes",
+          "title": "Applying changes doesn't edit text",
           "body": "Apply changes in Manuscript Drafting doesn't change the manuscript. It opens the Plan with guidance ready; you still rework, review, and accept each section, and make whole-manuscript changes by hand."
         },
         {
-          "title": "Extract reviewer comments",
+          "title": "Re-extracting discards your edits",
           "body": "Re-extract comments rebuilds the list from every letter and discards edits you made to extracted comments. Comments you typed yourself are kept."
         },
         {
-          "title": "Reviewer letters",
+          "title": "Scanned letters aren't read",
           "body": "Uploaded letters must contain readable text. Scanned documents and margin annotations aren't read; paste those comments in instead."
         },
         {
-          "title": "Revision rounds",
+          "title": "Starting a round locks the version",
           "body": "Once a round starts, the reviewed version is locked for everyone, Owners included, and only deleting the round unlocks it. Make every revision in the revised copy."
         },
         {
-          "title": "Revision rounds",
+          "title": "Deleting a round can't be undone",
           "body": "Deleting a round can't be undone. It removes all the round's letters, comments, and replies, and archives the revised copy together with any changes you made to it."
         }
       ]
@@ -131,7 +131,7 @@
       "title": "Roles",
       "entries": [
         {
-          "title": "Reply approval",
+          "title": "Who can do what in Reviewer Response",
           "body": "Owners, Approvers, and Editors have the same rights in Reviewer Response, whether or not approval review is on. Anyone who can edit approves replies directly with Approve reply; there is no separate Approver step. With approval review on, though, only an Owner or Approver can approve the manuscript for export, which a round needs before it can start.",
           "roles": ["Owner", "Editor", "Approver"]
         },

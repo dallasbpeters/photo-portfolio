@@ -7,23 +7,23 @@
       "title": "Key ideas",
       "entries": [
         {
-          "title": "Key findings",
+          "title": "What a finding is",
           "body": "A finding is a statement of what a results table or figure shows. Pretext drafts findings from your tables, and you review, edit, and approve them. You can mark any finding as Key, but only findings that are both Key and approved go through Evidence Screening and Full Text Review, which is where literature evidence and interpretations are added. Approved findings that aren't Key still appear in the manuscript's Results section, but they aren't searched against the literature and aren't discussed in the Discussion."
         },
         {
-          "title": "Finding approval",
+          "title": "What approval review is",
           "body": "A project uses approval review when it has an Approver, or when an Owner has turned on \"Owners participate in approval review\". With approval review on, Key findings go through a formal approval: an Editor chooses Request approval, and an Owner or Approver approves the finding or returns it for changes. The finding's badge shows where it is: Needs approval, Waiting for approval, Changes requested, or Approved. Findings that aren't Key are approved directly with Approve by anyone who can edit the project, whether or not approval review is on."
         },
         {
-          "title": "Revised table versions",
+          "title": "What a revised table version is",
           "body": "You can upload a revised version of an existing table when it needs correcting or updating. Only the current version of a table feeds Evidence Screening, Full Text Review, and the manuscript. Earlier versions are kept for reference and are read-only. When a table has more than one version, its entry in the left list shows \"N versions\" and expands to list each version, with the current one marked Current. A revised version carries forward only the earlier work you choose: Start fresh, Keep findings only, Keep findings and evidence, or Keep everything through interpretation. A fifth option, Replace this table, swaps in the new file without keeping a version history, and is offered only while no work beyond findings uses the table."
         },
         {
-          "title": "Synthesis",
+          "title": "What synthesis does",
           "body": "Synthesising combines two or more findings, from any table or category, into a single synthesised finding. You choose them in the Synthesise Findings view, which lists the findings from all your tables in one list that you can search and filter by category. Pretext drafts the synthesis, and you can guide it, edit its summary, and regenerate it before saving. The source findings stay in the project as findings in their own right: each keeps its own approval and Key mark and flows downstream according to them, whether or not the synthesised finding is approved. A synthesised finding can't be combined further, and findings from figures can't be used as sources. It keeps the text of the findings it came from under Source Findings, so its provenance stays traceable."
         },
         {
-          "title": "Figures",
+          "title": "What a standalone figure is",
           "body": "A figure that Pretext couldn't match to a table is a standalone figure. Standalone figures appear as their own rows in the results list, in a category called Figures, and you can generate findings from them as you would from a table. You can instead attach a figure to the table it illustrates, which makes it a linked figure shown with that table. Manage figures, below the results list, has Standalone and Linked tabs for editing figure numbers, titles, and table links. A figure that already has findings can't be linked to a table."
         },
         {
@@ -36,7 +36,7 @@
       "title": "How to",
       "entries": [
         {
-          "title": "Table review",
+          "title": "Review a table",
           "body": "Select a table in the left list and check its data in the centre panel against your source. To compare with the original, choose Source beside the table title; it opens the source document at that table, and Back to Results & Findings returns you here. There is no separate review mark: approving or rejecting a finding from a table marks the table Reviewed. If the table parsed incorrectly or needs updating, create a revised version of it."
         },
         {
@@ -52,15 +52,15 @@
           "body": "To write a finding yourself, select the table, choose Add Finding in its findings panel, then enter a title, a summary, or both, and choose Save. Use this for a result the table shows that Pretext didn't capture, or when you prefer to word it yourself. A new finding starts as Needs Review."
         },
         {
-          "title": "Finding approval",
+          "title": "Approve or reject a finding",
           "body": "Review each finding against the table it came from. Choose Edit to change it, then Approve, or Reject if it isn't usable. A rejected finding is dimmed and stays in the project; choose Restore to bring it back. Choose Delete to remove a finding permanently. When approval review is on, Key findings show approval controls instead of Approve."
         },
         {
-          "title": "Finding approval",
+          "title": "Request approval for a Key finding",
           "body": "When approval review is on, submit a Key finding by choosing Request approval on it. The button then reads Approval requested, and you can choose Withdraw submission to take it back. If an Owner or Approver returns it, the finding shows Changes requested with their feedback; edit it and request approval again. To submit several Key findings together, choose Select findings, tick them, and choose Request approval for selected."
         },
         {
-          "title": "Key findings",
+          "title": "Mark a finding as Key",
           "body": "To send a finding on to Evidence Screening and Full Text Review, approve it, then choose Key on it; the Key button works only on approved findings. Choose Unmark to remove the Key status. Findings you don't mark as Key stay in the project, and once approved they still appear in the manuscript's Results section."
         },
         {
@@ -88,31 +88,31 @@
           "body": "You can add new tables to the project from Results & Findings or from Project setup. In Results & Findings, choose Add Results below the results list, keep Add tables selected, and upload a DOCX or RTF file of up to 20 MB. Check the tables Pretext parsed from it, then choose Add to Results. New tables appear in the list marked New; check them against your source and decide on their findings as you would for any other table. Choose Add figure instead to add a figure from a DOCX, PNG, or JPG file."
         },
         {
-          "title": "Revised table versions",
+          "title": "Upload a revised table",
           "body": "To revise a table, open its three-dot menu in the left list and choose Upload revised version. Add the revised DOCX or RTF file; it must contain exactly one table with the same table number. Then choose what to carry forward from the earlier version: Start fresh, Keep findings only, Keep findings and evidence, Keep everything through interpretation, or Replace this table. Choose Create New Version, or Replace Table for the last option, to finish."
         },
         {
-          "title": "Revised table versions",
+          "title": "See an earlier table version",
           "body": "To look at an earlier version of a revised table, expand the table's entry in the left list and choose the version. A bar above the centre panel shows which version you are viewing; earlier versions and their findings are read-only. Choose Return to current vN in that bar, for example Return to current v2, to go back."
         },
         {
-          "title": "Exclude table",
+          "title": "Exclude a table",
           "body": "Use Exclude Result, below the table description in the centre panel, to mark a table as not to be used for the manuscript. Its findings then stay out of Evidence Screening, Full Text Review, and the manuscript; for every other table, whether a finding goes on depends on its approval and Key mark. The table stays in the list marked Excluded. To undo it, choose Include result."
         },
         {
-          "title": "Archived tables",
+          "title": "Remove a table to the archive",
           "body": "To take a table out of active Results & Findings, open its three-dot menu and choose Remove result, then confirm with Remove table. To remove several, tick them and choose Remove selected. Removed tables, their versions, and their findings are kept and can be restored from Archived tables."
         },
         {
-          "title": "Archived tables",
+          "title": "Restore an archived table",
           "body": "To bring back a removed table, choose Archived tables below the results list, then choose Restore beside it. Its current version and preserved history return to the active list. Its findings come back as Needs Review and need approving again."
         },
         {
-          "title": "Synthesis",
+          "title": "Combine findings",
           "body": "To combine findings, choose Synthesise Findings above the results list. Search or filter by category, tick two or more findings, and choose Synthesise selected. Optionally guide the synthesis under Guide the synthesis, choose a category for the new finding, and choose Generate Synthesis. Edit the summary if needed, choose Regenerate for another version, then choose Save Synthesised Finding. Review it like any other finding: edit it if needed, approve it, and mark it Key if it should go on to Evidence Screening."
         },
         {
-          "title": "Synthesis",
+          "title": "Undo a synthesis",
           "body": "To undo a synthesis, select the synthesised finding under Synthesised Findings in the left list and choose Delete on it, then confirm. Deleting is permanent. The findings it was built from are not affected."
         },
         {
@@ -120,11 +120,11 @@
           "body": "To rename or renumber a table, select it and click the pencil icon next to its title in the centre panel, change the Table number or Table title, and choose Save. Two active tables can't share a number. To rename or renumber a figure, choose Manage figures below the results list, change its Figure number or Title, and choose Save changes; a selected standalone figure also has its own pencil icon. This isn't possible in Project setup, and it includes any table or figure Pretext left without a number because the number wasn't clear in your source file."
         },
         {
-          "title": "Figures",
+          "title": "Link a figure to its table",
           "body": "To attach a figure to the table it illustrates, select the table and choose Add linked figure, then upload a PNG or JPG image of up to 20 MB or choose Use an existing figure and Link figure. You can also choose Manage figures, pick the table under Table link, and choose Save changes. When you generate findings for that table, Pretext works from the table's data, not the figure; the figure stays available to place in the manuscript."
         },
         {
-          "title": "Figures",
+          "title": "Delete a figure",
           "body": "To remove a figure, choose Manage figures below the results list, find the figure, and choose Delete, then Delete figure. Deleting a figure is permanent, and a figure with approved findings can't be deleted."
         }
       ]
@@ -133,15 +133,15 @@
       "title": "Tips",
       "entries": [
         {
-          "title": "Guidance prompt",
+          "title": "Name exactly what to cover",
           "body": "Steer a finding with a guidance prompt that names exactly what to cover, using the row, column, and group labels as they appear in the table. For example, \"Focus on the primary endpoint at week 24, Drug X versus placebo,\" or \"Report only adverse events of grade 3 or higher, by treatment arm.\""
         },
         {
-          "title": "Finding review",
+          "title": "Check every number",
           "body": "Check every number in a generated finding against the table before approving it, including effect sizes, confidence intervals, p-values, and which arm or group each value belongs to. Pretext drafts the finding; you verify it. The numbers in your manuscript are meant to match your tables exactly."
         },
         {
-          "title": "Key findings",
+          "title": "Choose which findings are Key",
           "body": "Mark as Key the findings you want to discuss against the published literature, such as results for your primary and key secondary endpoints. Only approved Key findings go through Evidence Screening and Full Text Review, so a finding that isn't Key won't get literature evidence or an interpretation for the Discussion."
         },
         {
@@ -149,27 +149,27 @@
           "body": "Use Factual, the default, for a concise statement that stays close to the numbers. Use Descriptive when you want more readable prose with cautious interpretation the data supports."
         },
         {
-          "title": "Synthesis",
+          "title": "Synthesise one point at a time",
           "body": "Synthesise findings that make a single point, such as the same endpoint reported across several tables or timepoints, so the point is made once rather than repeated. Keep findings separate when they report different endpoints or when you want to discuss each one against the literature on its own."
         },
         {
-          "title": "Guidance prompt",
+          "title": "Keep guidance specific to a finding",
           "body": "Use a guidance prompt for direction specific to the finding you're generating. Context that holds for the whole project, such as terminology or how the trial was run, belongs in Additional Instructions in Project setup, so you don't have to repeat it in every prompt."
         },
         {
-          "title": "Revised table versions",
+          "title": "Carry forward only what changed",
           "body": "When creating a revised version of a table, match what you carry forward to what changed. If only a title or number changed, keeping everything is usually safe. If any values changed, start fresh, or keep the findings and recheck every number against the revised table."
         },
         {
-          "title": "Table review",
+          "title": "Compare with the source first",
           "body": "Compare each table with your source before generating findings from it; Source beside the table title opens the original at that table. A parsing error carries into every finding built on that table. If you find one, create a revised version of the table."
         },
         {
-          "title": "Finding review",
+          "title": "Use the Rationale to spot gaps",
           "body": "Each finding Pretext drafts comes with a Rationale you can expand, explaining why it was written. Use it to see which part of the table to check first. It is a pointer for your review, not evidence that the finding is correct."
         },
         {
-          "title": "Table review",
+          "title": "Notice highlighted p-values",
           "body": "In a column headed p-value (or p value, pvalue, or p-interaction), values below 0.05 are highlighted. The highlight is a display aid only, and p-values in columns with other headings aren't highlighted. Judge significance against the threshold and multiplicity approach your analysis plan specifies, which may not be 0.05."
         }
       ]
@@ -182,47 +182,47 @@
           "body": "Keep findings to what your table shows. Comparing your results with published studies and explaining what they mean clinically belong to interpretation later in the pipeline. The Results section reports your own study data only."
         },
         {
-          "title": "Key findings",
+          "title": "Only approved findings can be Key",
           "body": "A finding can be marked Key only after it is approved, and only approved Key findings appear in Evidence Screening. If you edit a Key finding, it returns to Needs Review and drops out of Evidence Screening until it is approved again."
         },
         {
-          "title": "Exclude table",
+          "title": "Excluding isn't deleting",
           "body": "Excluding a table keeps it in the project but stops its findings flowing downstream; it is not a delete. Excluding or un-excluding a table returns its approved findings to Needs Review, so they need approving again."
         },
         {
-          "title": "Synthesis",
+          "title": "Sources stay in later stages",
           "body": "Synthesising doesn't take the source findings out of the later stages. Each source finding keeps its own approval and Key mark and goes on to Evidence Screening and the manuscript according to them, whether or not the synthesised finding is generated or approved. If you only want the synthesis discussed against the literature, remove the Key mark from its sources."
         },
         {
-          "title": "Synthesis",
+          "title": "Syntheses can't be nested",
           "body": "A synthesised finding can't be combined into another synthesis. To change what a synthesis covers, delete it and synthesise the findings you want again."
         },
         {
-          "title": "Synthesis",
+          "title": "Deleting a synthesis is permanent",
           "body": "Deleting a synthesised finding is permanent, including any edits you made to its text. Copy any wording you want to keep before you delete it."
         },
         {
-          "title": "Synthesis",
+          "title": "A synthesis needs its own approval",
           "body": "A synthesised finding is its own entity. It is saved as a draft, needs its own approval, and isn't marked Key automatically, even if its source findings were Key. Approve it, then mark it Key if you want it to go on to Evidence Screening and Full Text Review."
         },
         {
-          "title": "Archived tables",
+          "title": "Archiving deletes syntheses built on it",
           "body": "Removing a table to Archived tables permanently deletes any synthesised finding built from its findings, after asking you to confirm. Restoring the table later doesn't bring those synthesised findings back."
         },
         {
-          "title": "Figures",
+          "title": "Removing a figure differs from a table",
           "body": "Remove result works differently for a standalone figure than for a table. For a figure it deletes the figure permanently rather than moving it to Archived tables."
         },
         {
-          "title": "Figures",
+          "title": "Prefer tables to chart images",
           "body": "Pretext works best with tables rather than images of charts and graphs. Wherever possible, provide the underlying table for a chart or graph, because findings drafted from an image of a chart depend on how well the values can be read from it. Check any Caution note on a figure finding before approving it."
         },
         {
-          "title": "Finding approval",
+          "title": "Edits return a finding to review",
           "body": "Editing an approved finding returns it to Needs Review, and it needs to be approved again. The same happens to a table's approved findings when the table is excluded, un-excluded, restored from Archived tables, or revised."
         },
         {
-          "title": "Revised table versions",
+          "title": "Carried-forward findings need checking",
           "body": "Findings you carry forward into a revised table version were written against the earlier data. They appear marked Needs Review and Carried from the earlier version, and they need to be approved again. Recheck each one against the revised table before approving it."
         },
         {
@@ -235,7 +235,7 @@
       "title": "Roles",
       "entries": [
         {
-          "title": "Exclude table",
+          "title": "What Editors can do with tables",
           "body": "As an Editor, you can add, revise, and exclude tables, and remove them to Archived tables, where they can be restored. You can't permanently delete a Study Results file once it has produced result tables, and you can't delete the project.",
           "roles": ["Editor"]
         },
@@ -245,17 +245,17 @@
           "roles": ["Owner"]
         },
         {
-          "title": "Finding approval",
+          "title": "What Owners and Approvers approve",
           "body": "As an Owner or Approver in a project with approval review on, you approve Key findings. On a submitted finding, choose Approve, or Return for changes and write your feedback, then choose Return with feedback. You can also edit it before approving, and Revoke approval removes an approval and the Key mark. Review history shows past decisions.",
           "roles": ["Owner", "Approver"]
         },
         {
-          "title": "Finding approval",
+          "title": "What Editors submit",
           "body": "As an Editor in a project with approval review on, you submit Key findings with Request approval instead of approving them yourself. You still approve findings that aren't Key directly.",
           "roles": ["Editor"]
         },
         {
-          "title": "Finding approval",
+          "title": "When there's no approval step",
           "body": "If your project has no Approver and no Owner has turned on \"Owners participate in approval review\", there is no approval step: Owners and Editors approve findings, including Key findings, directly. An Owner can change this setting from the project's Manage team option on the dashboard."
         },
         {
