@@ -12,6 +12,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { Button } from "../kit/Button";
 import { Card } from "../kit/Card";
 import { Dialog } from "../kit/Dialog";
+import { Input } from "../kit/Input";
 import { ListItem } from "../kit/ListItem";
 import { Panel } from "../kit/Panel";
 import { Tag } from "../kit/Tag";
@@ -19,7 +20,11 @@ import { Text } from "../kit/Text";
 import { useToast } from "../kit/Toast";
 import { go, projectPath, stages } from "../navigation";
 import { downloadText } from "./downloadText";
-import { FullTextLibrary, type ReviewItem } from "./FullTextLibrary";
+import {
+  FullTextLibrary,
+  PAPER_STATUS_EVENT,
+  type ReviewItem,
+} from "./FullTextLibrary";
 import { Glyph } from "./Glyph";
 import { IngestionProcessingDialog } from "./IngestionProcessingDialog";
 import {
@@ -73,9 +78,11 @@ function ExtractedContent({
   viewing?: string | null;
 }) {
   const [detail, setDetail] = useState<number | null>(null);
-  const parsed = state.files.some(
+  const [filter, setFilter] = useState("");
+  const sources = state.files.filter(
     (f) => f.category === "results" && f.status === "parsed"
   );
+  const parsed = sources.length > 0;
   if (!parsed) {
     return (
       <Text className="study-panel__empty" variant="small">
@@ -86,11 +93,35 @@ function ExtractedContent({
   }
   const rows = state.resultOrder.flatMap((id) => resultById.get(id) ?? []);
   const name = (i: number) => rows[i].title.replaceAll("LMX-318", project);
+  const label = (i: number) => state.resultLabels[rows[i].id] || rows[i].label;
+  const term = filter.trim().toLowerCase();
+  const shown = rows
+    .map((row, i) => ({ i, row }))
+    .filter(
+      ({ i }) => !term || `${label(i)} ${name(i)}`.toLowerCase().includes(term)
+    );
   return (
     <>
+      {rows.length > 6 ? (
+        <Input
+          label="Filter tables and figures"
+          onValueChange={setFilter}
+          placeholder="Filter tables and figures"
+          value={filter}
+          variant="search"
+        />
+      ) : null}
+      {/* Grouped under the file they came from, so near-identical titles
+          are told apart by their source. */}
+      <Text as="h3" className="extracted-content__source" variant="small">
+        From {sources.map((f) => f.name).join(", ")}
+      </Text>
+      {shown.length === 0 ? (
+        <Text variant="small">No tables or figures match “{filter}”.</Text>
+      ) : null}
       <ul className="extracted-content-list">
-        {rows.map((row, i) => (
-          <li data-result-id={row.id} key={row.id}>
+        {shown.map(({ i, row }) => (
+          <li data-result-id={row.id} key={row.id} title={name(i)}>
             <ListItem
               current={Boolean(onView) && viewing === row.id}
               divider={false}
@@ -106,7 +137,7 @@ function ExtractedContent({
                   />
                 </span>
               }
-              label={state.resultLabels[row.id] || row.label}
+              label={label(i)}
               onSelect={() => (onView ? onView(row.id) : setDetail(i))}
             >
               {name(i)}
@@ -287,6 +318,38 @@ const reviewStatuses = [
   "needs-attention",
 ] as const;
 
+/** A status and its count; with papers in it, a way to list just those. */
+function StatusCount({
+  count,
+  status,
+}: {
+  count: number;
+  status: (typeof reviewStatuses)[number];
+}) {
+  return (
+    <li>
+      <Tag variant={status} />
+      {count ? (
+        <Button
+          aria-label={`Show the ${count} papers with this status`}
+          className="full-text-progress__count"
+          onClick={() =>
+            window.dispatchEvent(
+              new CustomEvent(PAPER_STATUS_EVENT, { detail: status })
+            )
+          }
+          title="Show these papers in the list"
+          variant="no-border-text"
+        >
+          {count}
+        </Button>
+      ) : (
+        <span>{count}</span>
+      )}
+    </li>
+  );
+}
+
 function FullTextProgressPanel({
   project,
   state,
@@ -343,17 +406,15 @@ function FullTextProgressPanel({
             <Card title="Papers">
               <ul>
                 {reviewStatuses.map((status) => (
-                  <li key={status}>
-                    <Tag variant={status} />
-                    <span>
-                      {
-                        list.filter(
-                          (paper) =>
-                            fullTextReviewStatus(state, paper) === status
-                        ).length
-                      }
-                    </span>
-                  </li>
+                  <StatusCount
+                    count={
+                      list.filter(
+                        (paper) => fullTextReviewStatus(state, paper) === status
+                      ).length
+                    }
+                    key={status}
+                    status={status}
+                  />
                 ))}
               </ul>
             </Card>

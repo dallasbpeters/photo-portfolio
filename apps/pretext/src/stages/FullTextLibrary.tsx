@@ -2,6 +2,7 @@ import FileValidationIcon from "@hugeicons-pro/core-stroke-sharp/FileValidationI
 import Link01Icon from "@hugeicons-pro/core-stroke-sharp/Link01Icon";
 import StarIcon from "@hugeicons-pro/core-stroke-sharp/StarIcon";
 import { useEffect, useState } from "react";
+import { Button } from "../kit/Button";
 import { ButtonGroup, ButtonGroupItem } from "../kit/ButtonGroup";
 import { ListItem } from "../kit/ListItem";
 import { Panel } from "../kit/Panel";
@@ -25,6 +26,28 @@ export interface ReviewItem {
   tab: "papers" | "findings";
 }
 
+/** Status words for the filter line, after "Showing papers that are". */
+const STATUS_WORDS: Record<string, string> = {
+  "needs-attention": "flagged for attention",
+  "needs-full-text": "still missing their full text",
+  "ready-to-review": "ready to review",
+  reviewed: "reviewed",
+};
+
+/** The Review Progress counts narrow this list when clicked. */
+export const PAPER_STATUS_EVENT = "pretext:paper-status";
+
+function usePaperStatusFilter() {
+  const [value, setValue] = useState<string | null>(null);
+  useEffect(() => {
+    const onStatus = (event: Event) =>
+      setValue((event as CustomEvent<string>).detail);
+    window.addEventListener(PAPER_STATUS_EVENT, onStatus);
+    return () => window.removeEventListener(PAPER_STATUS_EVENT, onStatus);
+  }, []);
+  return { clear: () => setValue(null), value };
+}
+
 export function FullTextLibrary({
   state,
   update,
@@ -43,13 +66,15 @@ export function FullTextLibrary({
   const [fullText, setFullText] = useState(false);
   const [linked, setLinked] = useState(false);
   const [favourites, setFavourites] = useState(false);
+  const status = usePaperStatusFilter();
   const papers = reviewPapers(state);
   const findings = approvedFindings(state);
   const visible = papers.filter(
     (p) =>
       (!fullText || hasArticleText(p, state)) &&
       (!linked || state.links.some((link) => link.paperId === p.id)) &&
-      (!favourites || state.favouritePapers.includes(p.id))
+      (!favourites || state.favouritePapers.includes(p.id)) &&
+      (!status.value || fullTextReviewStatus(state, p) === status.value)
   );
   const selectedPaper = papers.find((p) => p.id === item.id) ?? papers[0];
   const selectedFinding = findings.find((f) => f.id === item.id) ?? findings[0];
@@ -126,6 +151,14 @@ export function FullTextLibrary({
                       </ButtonGroupItem>
                     ))}
                   </ButtonGroup>
+                ) : null}
+                {status.value ? (
+                  <Text className="full-text__status-filter" variant="small">
+                    Showing papers that are {STATUS_WORDS[status.value]}.{" "}
+                    <Button onClick={status.clear} variant="no-border-text">
+                      Show all papers
+                    </Button>
+                  </Text>
                 ) : null}
                 {visible.length ? (
                   <ul className="full-text__items">
