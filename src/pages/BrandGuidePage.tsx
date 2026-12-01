@@ -164,7 +164,14 @@ export function BrandGuidePage() {
     ) : (
       <div className="guide guide--message">
         <p>This brand guide isn't shared publicly.</p>
-        <Link to="/admin">Sign in</Link>
+        {preview ? (
+          <p>
+            Switch it to Public to share it.{" "}
+            <Link to="?">Exit client preview</Link>
+          </p>
+        ) : (
+          <Link to="/admin">Sign in</Link>
+        )}
       </div>
     );
   }

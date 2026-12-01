@@ -116,15 +116,15 @@ export function GuideBarActions({
       {slug ? (
         <PublicGuideSwitch kit={kit} onSaved={onSaved} slug={slug} />
       ) : null}
-      {kit.doc.publicGuide ? (
-        <a
-          className="guide-btn"
-          href="?as=client"
-          title="See the guide as a client does, without signing out"
-        >
-          <Eye aria-hidden size={14} /> Preview as client
-        </a>
-      ) : null}
+      {/* Always offered: a private kit previews as "not shared", which is
+          what a client gets until it's switched to Public. */}
+      <a
+        className="guide-btn"
+        href="?as=client"
+        title="See the guide as a client does, without signing out"
+      >
+        <Eye aria-hidden size={14} /> Preview as client
+      </a>
       <button
         className="guide-btn"
         disabled={writing}
