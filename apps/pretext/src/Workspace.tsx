@@ -85,6 +85,25 @@ const SCREEN_EMBEDS: Record<string, string> = {
   "signup-screen": "/signup",
 };
 
+/** A page that is one frameable piece (a card or an animation), if any. */
+function embedFor(area: string): ReactElement | null {
+  const screen = SCREEN_EMBEDS[area];
+  if (screen) {
+    return <AccountPanel page={screen} />;
+  }
+  const Embed = EMBEDS[area];
+  if (!Embed) {
+    return null;
+  }
+  return (
+    <main className="process-embed">
+      <Suspense fallback={null}>
+        <Embed />
+      </Suspense>
+    </main>
+  );
+}
+
 const ENTRY_AREAS = ["login", "signed-out", "signup", "reset", "contact"];
 
 /** Entry pages that send someone already signed in to the dashboard. */
@@ -217,20 +236,9 @@ function WorkspaceContent({
   // The kit shows Pretext's components, which are under NDA: signed in only.
   const isEntry = !signed || entryPage;
 
-  const screen = SCREEN_EMBEDS[area];
-  if (screen) {
-    return <AccountPanel page={screen} />;
-  }
-
-  const Embed = EMBEDS[area];
-  if (Embed) {
-    return (
-      <main className="process-embed">
-        <Suspense fallback={null}>
-          <Embed />
-        </Suspense>
-      </main>
-    );
+  const embed = embedFor(area);
+  if (embed) {
+    return embed;
   }
 
   if (isPending && !entryPage) {
