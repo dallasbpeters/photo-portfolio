@@ -338,6 +338,7 @@ function ContactUs() {
           onValueChange={set("name")}
           showLabel
           value={values.name}
+          variant="text-field"
         />
         <Input
           autoComplete="email"

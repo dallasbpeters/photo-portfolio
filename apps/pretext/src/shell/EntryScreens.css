@@ -163,3 +163,9 @@
   padding: 0;
   overflow: visible;
 }
+
+/* Field edges at 3:1 or more against the card and the page (Vin #20). */
+.entry-screen .entry-screen__panel {
+  --login-card-field-border: 1px solid #85827a;
+  --input-border: 1px solid #85827a;
+}
