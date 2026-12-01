@@ -394,9 +394,14 @@ export function Reader({
       <header className="full-text__reader-head">
         <div className="full-text__actions">
           {Boolean(citation) && <Text variant="small">{citation}</Text>}
-          {Boolean(paper.manual) && (
-            <Badge variant="info">Added directly</Badge>
-          )}
+          {paper.manual ? <Badge variant="info">Added directly</Badge> : null}
+          {!paper.manual && source?.text ? (
+            <Badge variant="info">
+              {source.url
+                ? "Full text from Europe PMC"
+                : "Full text added by you"}
+            </Badge>
+          ) : null}
         </div>
         <Text as="h1" variant="h3">
           {paper.title}

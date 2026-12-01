@@ -2,7 +2,7 @@
 
 /*
  * Full height: the panel runs from the top of its column to the bottom of
- * the window. Content and actions scroll together.
+ * the window. Content scrolls under the actions, which stay pinned.
  * The toggle stays at the top beside the panel.
  */
 .study-panel {
@@ -30,6 +30,15 @@
 .study-panel .panel__header,
 .study-panel .panel__footer {
   flex: none;
+}
+
+/* The stage's next step stays in view while the panel's content scrolls. */
+.study-panel .panel__footer {
+  position: sticky;
+  inset-block-end: 0;
+  margin-block-start: auto;
+  background: var(--panel-background);
+  border-block-start: 1px solid var(--color-border);
 }
 
 @media (max-width: 760px) {

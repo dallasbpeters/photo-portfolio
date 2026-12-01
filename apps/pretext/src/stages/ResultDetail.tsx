@@ -197,6 +197,22 @@ export function ResultDetail({
   const findings = state.findings.filter((f) => f.resultId === row.id);
   const table = previewInfo(row);
   const linked = resultById.get(state.figureLinks[row.id]);
+  const { toast } = useToast();
+  /** Clears the review and the exclusion, with a way to put them back. */
+  function clearReview() {
+    const before = { excluded, reviewed };
+    review("reset");
+    toast(`${label}'s review cleared.`, {
+      actionLabel: "Undo",
+      onAction: () =>
+        update((s) => ({
+          ...s,
+          excluded: toggleIn(s.excluded, row.id, before.excluded),
+          resolved: toggleIn(s.resolved, row.id, before.reviewed),
+          reviewed: toggleIn(s.reviewed, row.id, before.reviewed),
+        })),
+    });
+  }
   function review(status: "reviewed" | "excluded" | "reset") {
     update((s) => ({
       ...s,
@@ -255,7 +271,16 @@ export function ResultDetail({
   const displayFindings = selectedFindingId
     ? findings.filter((f) => f.id === selectedFindingId)
     : findings;
-  const findingSection = (
+  const findingSection = excluded ? (
+    <Card title={`Findings for ${label}`}>
+      <Text>This result is excluded. Include it to add findings.</Text>
+      <div className="result-actions">
+        <Button onClick={() => review("reset")} variant="ghost">
+          Include result
+        </Button>
+      </div>
+    </Card>
+  ) : (
     <section className="results-stack">
       <div className="result-actions result-actions--split">
         <Text as="h2" variant="h4">
@@ -353,9 +378,17 @@ export function ResultDetail({
             </Button>
           </div>
         </header>
-        <Text>
-          Parsed result {row.kind}. {row.title}.
-          {table && ` ${table.rows.length} extracted data rows.`}
+        <Text variant="small">
+          {[
+            table
+              ? `${table.rows.length} row${table.rows.length === 1 ? "" : "s"}`
+              : row.kind === "figure"
+                ? "Figure"
+                : "Text",
+            source ? `from ${source}` : "",
+          ]
+            .filter(Boolean)
+            .join(" · ")}
         </Text>
         {/* The result's own data, inside its container, above its actions. */}
         <ResultPreview row={row} />
@@ -363,26 +396,28 @@ export function ResultDetail({
           <Card title="Parsing issue">{row.issue}</Card>
         )}
         <div className="result-actions result-actions--end">
-          <ReviewToggle
-            label={label}
-            onChange={(on) => review(on ? "reviewed" : "reset")}
-            reviewed={eligible}
-          />
+          {excluded ? null : (
+            <ReviewToggle
+              label={label}
+              onChange={(on) => review(on ? "reviewed" : "reset")}
+              reviewed={eligible}
+            />
+          )}
           <ButtonGroup label="Result actions">
             <ButtonGroupItem
               aria-pressed={excluded}
-              disabled={excluded}
               icon={<ExcludeIcon />}
-              onClick={() => review("excluded")}
+              onClick={() => review(excluded ? "reset" : "excluded")}
               tone="danger"
             >
-              Exclude Results
+              {excluded ? "Include result" : "Exclude result"}
             </ButtonGroupItem>
             <ButtonGroupItem
+              disabled={!(reviewed || excluded)}
               icon={<ResetIcon />}
-              onClick={() => review("reset")}
+              onClick={clearReview}
             >
-              Reset
+              Clear review
             </ButtonGroupItem>
             {row.kind === "table" && (
               <ButtonGroupItem
