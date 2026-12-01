@@ -11,6 +11,7 @@ import {
   type SlotStyleProp,
   slotStyleProp,
 } from "./conceptSlots.js";
+import { KIND_COMPONENT_PROPS } from "./conceptStyleProps.js";
 
 import {
   type ConceptCellLook,
@@ -31,7 +32,6 @@ import {
   cleanElement,
   ELEMENT_STYLE_KEYS,
   joinCardText,
-  PANEL_HEADER_STYLE_KEYS,
   type ReviewConcept,
   type ReviewConceptElement,
   type ReviewConceptElementKind,
@@ -129,83 +129,6 @@ const LINKED_KEYS = [
   ...ICON_CHOICES.map((pair) => new Set<ConceptStyleKey>(pair)),
 ];
 const MAX_STYLE_NAME = 60;
-
-/** Only content or behaviour that makes sense to vary per instance. */
-const ICON_PROPS: readonly ConceptStyleProp[] = [
-  "iconName",
-  "iconEndName",
-  "iconSize",
-  "iconColor",
-];
-const BUTTON_PROPS: readonly ConceptStyleProp[] = ["text", ...ICON_PROPS];
-const KIND_COMPONENT_PROPS: Record<
-  ReviewConceptElementKind,
-  readonly ConceptStyleProp[]
-> = {
-  accordion: [
-    "text",
-    "accordionExpanded",
-    "iconName",
-    "iconSize",
-    "iconColor",
-    "summaryIconName",
-  ],
-  alert: ["text", "toastAction", "toastClose", ...ICON_PROPS],
-  avatar: ["avatarUrl", "avatarInitials"],
-  badge: BUTTON_PROPS,
-  button: BUTTON_PROPS,
-  buttonGroup: ["selected"],
-  canvas: [],
-  card: [
-    "title",
-    "body",
-    "text",
-    "bodySize",
-    "titleWeight",
-    "fullHeight",
-    "dividers",
-    "iconName",
-    "iconSize",
-    "iconColor",
-  ],
-  checkbox: ["text", "checked", "accentColor", "checkSize"],
-  dialog: ["text"],
-  divider: [],
-  group: [],
-  icon: ["iconName", "iconSize", "iconColor"],
-  input: ["text"],
-  label: ["text"],
-  link: ["text"],
-  logo: ["logoUrl", "logoHeight"],
-  menu: ["text", "menuLook", "options"],
-  navbar: [],
-  orderedList: ["text"],
-  panel: [
-    "headerText",
-    ...PANEL_HEADER_STYLE_KEYS,
-    "direction",
-    "panelToggleSide",
-  ],
-  progress: [
-    "text",
-    "barHeight",
-    "accentColor",
-    "showValue",
-    "progress",
-    "progressCount",
-  ],
-  select: ["text"],
-  shader: [],
-  skeleton: ["text"],
-  table: ["tableBorders", "tableHeader", "tableContents"],
-  tabs: ["text", "tabLook", "options"],
-  tag: BUTTON_PROPS,
-  text: ["text"],
-  textarea: ["text"],
-  toast: ["text", "toastAction", "toastClose"],
-  tooltip: ["text"],
-  upload: ["text"],
-};
 
 const SLOT_NAMES_BY_KIND: Partial<
   Record<

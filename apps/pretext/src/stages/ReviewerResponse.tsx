@@ -230,7 +230,11 @@ function Letters({
       ) : null}
       {round.confirmed || pasting ? null : (
         <div className="stage-actions stage-actions--start">
-          <Button disabled={full} onClick={() => setPasting(true)}>
+          <Button
+            disabled={full}
+            onClick={() => setPasting(true)}
+            variant="ghost"
+          >
             Paste a letter
           </Button>
           {round.letters.length ? null : (
