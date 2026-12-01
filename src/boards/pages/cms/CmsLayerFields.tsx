@@ -1,0 +1,221 @@
+import type { CmsList } from "../../../../config/cmsBinding.js";
+import type { CmsCollection } from "../../../../config/cmsModel.js";
+import { PageNumber, PageSelect } from "../PageFields";
+import { PageSection } from "../PageSection";
+import type { usePageCanvas } from "../usePageCanvas";
+import {
+  bindableFields,
+  linkFields,
+  listAround,
+  targetOf,
+  withBinding,
+  withLink,
+  withList,
+  withPageOf,
+} from "./cmsEdit";
+import { useSiteCms } from "./SiteCms";
+
+type Editor = ReturnType<typeof usePageCanvas>;
+
+const NONE = "__none";
+
+/**
+ * The selected layer's place in the CMS, Framer style: a group can be a
+ * collection list, and a layer inside one (or on a collection page) can
+ * show a field and link to the item.
+ */
+export function CmsLayerFields({ editor }: { editor: Editor }) {
+  const cms = useSiteCms();
+  const { element, page, setCms } = editor;
+  const collections = cms?.content?.collections ?? [];
+  if (!(element && collections.length)) {
+    return null;
+  }
+  const own = page.cms;
+  const list = own?.lists[element.id];
+  const around =
+    listAround(editor.all, element.id, own?.lists ?? {})?.collectionId ??
+    own?.pageOf;
+  const source = collections.find((c) => c.id === around);
+  const target = targetOf(element.kind);
+  const options = source && target ? bindableFields(source, target) : [];
+  return (
+    <PageSection open={Boolean(list || source)} title="CMS">
+      {element.kind === "group" ? (
+        <CollectionList
+          collections={collections}
+          list={list ?? null}
+          save={(next) => setCms(withList(own, element.id, next))}
+        />
+      ) : null}
+      {source ? (
+        <>
+          {target ? (
+            <PageSelect
+              label={target === "image" ? "Picture from" : "Words from"}
+              onChange={(field) =>
+                setCms(
+                  withBinding(
+                    own,
+                    element.id,
+                    field === NONE ? null : { field, to: target }
+                  )
+                )
+              }
+              options={[{ label: "Designed", value: NONE }, ...options]}
+              value={own?.bindings[element.id]?.field ?? NONE}
+            />
+          ) : null}
+          <PageSelect
+            label="Links to"
+            onChange={(field) =>
+              setCms(withLink(own, element.id, field === NONE ? null : field))
+            }
+            options={[
+              { label: "Designed link", value: NONE },
+              ...linkFields(source),
+            ]}
+            value={own?.links?.[element.id] ?? NONE}
+          />
+        </>
+      ) : (
+        <p className="page-builder__hint">
+          To show content here, put this layer in a collection list or make the
+          page a collection page.
+        </p>
+      )}
+    </PageSection>
+  );
+}
+
+function CollectionList({
+  collections,
+  list,
+  save,
+}: {
+  collections: readonly CmsCollection[];
+  list: CmsList | null;
+  save: (list: CmsList | null) => void;
+}) {
+  const collection = collections.find((c) => c.id === list?.collectionId);
+  const sortable = [
+    { label: "Item order", value: NONE },
+    { label: "Title", value: "title" },
+    ...(collection?.fields ?? [])
+      .filter((f) => ["text", "date", "number"].includes(f.type))
+      .map((f) => ({ label: f.name, value: f.id })),
+  ];
+  const toggles = (collection?.fields ?? []).filter((f) => f.type === "toggle");
+  return (
+    <>
+      <PageSelect
+        label="Collection list"
+        onChange={(value) =>
+          save(
+            value === NONE
+              ? null
+              : { collectionId: value, limit: list?.limit ?? 10 }
+          )
+        }
+        options={[
+          { label: "Not a list", value: NONE },
+          ...collections.map((c) => ({ label: c.name, value: c.id })),
+        ]}
+        value={list?.collectionId ?? NONE}
+      />
+      {list ? (
+        <>
+          <p className="page-builder__hint">
+            This group's layers repeat once per published item.
+          </p>
+          <PageNumber
+            label="Show at most"
+            max={100}
+            min={1}
+            onChange={(limit) => save({ ...list, limit })}
+            value={list.limit}
+          />
+          <div className="page-builder__numbers">
+            <PageSelect
+              label="Sort by"
+              onChange={(field) => {
+                const { sort: _old, ...rest } = list;
+                save(
+                  field === NONE
+                    ? rest
+                    : {
+                        ...rest,
+                        sort: {
+                          direction: list.sort?.direction ?? "asc",
+                          field,
+                        },
+                      }
+                );
+              }}
+              options={sortable}
+              value={list.sort?.field ?? NONE}
+            />
+            {list.sort ? (
+              <PageSelect
+                label="Order"
+                onChange={(direction) =>
+                  list.sort &&
+                  save({
+                    ...list,
+                    sort: {
+                      ...list.sort,
+                      direction: direction === "desc" ? "desc" : "asc",
+                    },
+                  })
+                }
+                options={[
+                  { label: "Ascending", value: "asc" },
+                  { label: "Descending", value: "desc" },
+                ]}
+                value={list.sort.direction}
+              />
+            ) : null}
+          </div>
+          {toggles.length ? (
+            <PageSelect
+              label="Only items where"
+              onChange={(field) => {
+                const { onlyWhere: _old, ...rest } = list;
+                save(field === NONE ? rest : { ...rest, onlyWhere: field });
+              }}
+              options={[
+                { label: "Any item", value: NONE },
+                ...toggles.map((f) => ({
+                  label: `${f.name} is on`,
+                  value: f.id,
+                })),
+              ]}
+              value={list.onlyWhere ?? NONE}
+            />
+          ) : null}
+        </>
+      ) : null}
+    </>
+  );
+}
+
+/** Page settings: draw this page once per item of a collection. */
+export function CmsPageOf({ editor }: { editor: Editor }) {
+  const cms = useSiteCms();
+  const collections = cms?.content?.collections ?? [];
+  const { page, setCms } = editor;
+  if (!(collections.length && page.route)) {
+    return null;
+  }
+  return (
+    <PageSelect
+      label="Collection page for"
+      onChange={(id) => setCms(withPageOf(page.cms, id === NONE ? null : id))}
+      options={[
+        { label: "Not a collection page", value: NONE },
+        ...collections.map((c) => ({ label: c.name, value: c.id })),
+      ]}
+      value={page.cms?.pageOf ?? NONE}
+    />
+  );
+}

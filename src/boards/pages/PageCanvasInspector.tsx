@@ -11,6 +11,7 @@ import { ConceptColorField } from "../../components/admin/ReviewConceptBrand";
 import { ReviewConceptElementFields } from "../../components/admin/ReviewConceptElementFields";
 import { NestedGridPlacement } from "./NestedGridPlacement";
 import "../../components/admin/ReviewConceptsEditor.css";
+import { CmsLayerFields, CmsPageOf } from "./cms/CmsLayerFields";
 import {
   PageBreakpointHeight,
   PageBreakpointLayer,
@@ -216,6 +217,7 @@ function PageSettings({
       </PageSection>
       <PageSection title="Website">
         <PageRouteFields editor={editor} />
+        <CmsPageOf editor={editor} />
       </PageSection>
       <StateInteraction editor={editor} />
     </>
@@ -313,6 +315,7 @@ function ElementSettings({
       </div>
       <PageVariantFields editor={editor} onEdit={onEditComponent} />
       <PageBreakpointLayer editor={editor} />
+      <CmsLayerFields editor={editor} />
       {isVariant ? null : (
         <PageSection title="Position and size">
           <PlacementFields editor={editor} />

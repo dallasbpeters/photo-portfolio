@@ -6,6 +6,7 @@ import { slugify } from "../../../../config/pageRoute.js";
 import { paletteProperties } from "../../../../config/paletteBinding.js";
 import { useActiveBrand } from "../../../boards/brand/ActiveBrand";
 import { downloadNamed } from "../../../boards/io/downloadImage";
+import { siteCmsApi } from "../../../services/siteCmsService";
 import { renderSite, sitePagesOf, siteZip } from "../../../sites/exportSite";
 import type { Board, BoardItem } from "../../../types";
 import { HeaderIcon } from "./HeaderIcon";
@@ -34,7 +35,12 @@ export function ExportSite({
   const run = async () => {
     setBusy(true);
     try {
+      // Only a site whose pages read the CMS asks for its content.
+      const content = pages.some((page) => page.cms)
+        ? await siteCmsApi.load(board.id)
+        : undefined;
       const rendered = await renderSite(pages, {
+        content,
         paletteOf,
         siteName: board.title,
         style: { kind: "files" },

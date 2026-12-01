@@ -5,6 +5,7 @@ import {
   ColorVarsProvider,
 } from "./colorVars/ColorVarsContext";
 import { ModelsProvider } from "./ModelsContext";
+import { SiteCmsProvider } from "./pages/cms/SiteCms";
 
 /** Everything a board's tree reads from context, in one wrapper. */
 export function BoardProviders({
@@ -17,10 +18,13 @@ export function BoardProviders({
   /** The board's color variables, where the board can be edited. */
   colors?: ColorVarsDoc;
 }) {
+  const withCms = (
+    <SiteCmsProvider boardId={boardId}>{children}</SiteCmsProvider>
+  );
   const inner = colors ? (
-    <ColorVarsProvider doc={colors}>{children}</ColorVarsProvider>
+    <ColorVarsProvider doc={colors}>{withCms}</ColorVarsProvider>
   ) : (
-    children
+    withCms
   );
   // One brand choice per board: a provider already above (the editor's,
   // so its own hooks see the brand) is used, not shadowed by a second.

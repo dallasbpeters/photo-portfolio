@@ -40,6 +40,7 @@ import { sanitizeText } from "../_lib/httpUrl.js";
 import { slugify } from "../_lib/pages.js";
 import { parseJsonBody } from "../_lib/parseBody.js";
 import { loadRecipeUses, rowToUseDto } from "../_lib/recipeStore.js";
+import { handleCms } from "../_lib/siteCms.js";
 
 type Sql = ReturnType<typeof getSql>;
 type User = ReturnType<typeof getBearerUser>;
@@ -482,6 +483,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (req.query.part === "members") {
       return user
         ? await handleBoardMembers(sql, id, req, res)
+        : res.status(401).json({ error: "Unauthorized" });
+    }
+    // The site's CMS: collections and items (_lib/siteCms.ts). Admin only.
+    if (req.query.part === "cms") {
+      return user
+        ? await handleCms(sql, id, req, res)
         : res.status(401).json({ error: "Unauthorized" });
     }
     if (req.method === "GET" || req.method === "PATCH") {

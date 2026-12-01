@@ -1,0 +1,144 @@
+import type {
+  CmsBinding,
+  CmsBindTarget,
+  CmsList,
+  PageCms,
+} from "../../../../config/cmsBinding.js";
+import type {
+  CmsCollection,
+  CmsFieldType,
+} from "../../../../config/cmsModel.js";
+import type { ReviewConceptElement } from "../../../../config/reviewConcept.js";
+
+/**
+ * Edits to a page's CMS settings, each returning the settings to store (or
+ * undefined once nothing is left), so the editor writes them in one step.
+ */
+
+const EMPTY: PageCms = { bindings: {}, lists: {} };
+
+const settled = (cms: PageCms): PageCms | undefined =>
+  Object.keys(cms.bindings).length ||
+  Object.keys(cms.lists).length ||
+  Object.keys(cms.links ?? {}).length ||
+  cms.pageOf
+    ? cms
+    : undefined;
+
+export const withBinding = (
+  cms: PageCms | undefined,
+  id: string,
+  binding: CmsBinding | null
+): PageCms | undefined => {
+  const { [id]: _old, ...bindings } = (cms ?? EMPTY).bindings;
+  return settled({
+    ...EMPTY,
+    ...cms,
+    bindings: binding ? { ...bindings, [id]: binding } : bindings,
+  });
+};
+
+export const withLink = (
+  cms: PageCms | undefined,
+  id: string,
+  field: string | null
+): PageCms | undefined => {
+  const { [id]: _old, ...links } = (cms ?? EMPTY).links ?? {};
+  const next = field ? { ...links, [id]: field } : links;
+  const { links: _gone, ...rest } = { ...EMPTY, ...cms };
+  return settled(Object.keys(next).length ? { ...rest, links: next } : rest);
+};
+
+export const withList = (
+  cms: PageCms | undefined,
+  id: string,
+  list: CmsList | null
+): PageCms | undefined => {
+  const { [id]: _old, ...lists } = (cms ?? EMPTY).lists;
+  return settled({
+    ...EMPTY,
+    ...cms,
+    lists: list ? { ...lists, [id]: list } : lists,
+  });
+};
+
+export const withPageOf = (
+  cms: PageCms | undefined,
+  collectionId: string | null
+): PageCms | undefined => {
+  const { pageOf: _old, ...rest } = { ...EMPTY, ...cms };
+  return settled(collectionId ? { ...rest, pageOf: collectionId } : rest);
+};
+
+/** The collection list a layer sits in, nearest first, if any. */
+export const listAround = (
+  elements: readonly ReviewConceptElement[],
+  id: string,
+  lists: Record<string, CmsList>
+): CmsList | null => {
+  const walk = (
+    list: readonly ReviewConceptElement[],
+    inside: CmsList | null
+  ): CmsList | null | undefined => {
+    for (const el of list) {
+      if (el.id === id) {
+        return inside;
+      }
+      const here = (el.group && lists[el.id]) || inside;
+      const children = [
+        ...(el.group?.elements ?? []),
+        ...Object.values(el.slots ?? {}).flatMap((s) => s?.elements ?? []),
+      ];
+      const found = walk(children, here);
+      if (found !== undefined) {
+        return found;
+      }
+    }
+    return undefined;
+  };
+  return walk(elements, null) ?? null;
+};
+
+const TEXT_TYPES: CmsFieldType[] = [
+  "text",
+  "richText",
+  "date",
+  "number",
+  "toggle",
+  "link",
+  "color",
+];
+
+/** The fields a layer can show, as choices for a select. */
+export const bindableFields = (
+  collection: CmsCollection,
+  to: CmsBindTarget
+): { label: string; value: string }[] =>
+  to === "text"
+    ? [
+        { label: "Title", value: "title" },
+        ...collection.fields
+          .filter((f) => TEXT_TYPES.includes(f.type))
+          .map((f) => ({ label: f.name, value: f.id })),
+      ]
+    : collection.fields
+        .filter((f) => f.type === "image")
+        .map((f) => ({ label: f.name, value: f.id }));
+
+/** Where a layer can link to from an item. */
+export const linkFields = (
+  collection: CmsCollection
+): { label: string; value: string }[] => [
+  { label: "Item page", value: "slug" },
+  ...collection.fields
+    .filter((f) => f.type === "link")
+    .map((f) => ({ label: f.name, value: f.id })),
+];
+
+/** What a layer of this kind shows from the CMS, if anything. */
+export const targetOf = (kind: string): CmsBindTarget | null => {
+  if (kind === "logo" || kind === "avatar") {
+    return "image";
+  }
+  return kind === "group" ? null : "text";
+};

@@ -1,0 +1,343 @@
+import {
+  type CmsCollection,
+  type CmsItem,
+  type CmsValue,
+  fieldValue,
+} from "./cmsModel.js";
+import { mapChildren } from "./conceptSlots.js";
+import type { PageDesign } from "./pageDesign.js";
+import type { PageLink } from "./pageRoute.js";
+import type { ReviewConceptElement } from "./reviewConcept.js";
+
+/**
+ * How a page reads the CMS, Framer style:
+ *
+ * - a binding puts a field's value into a layer: its words, its picture or
+ *   where it links;
+ * - a collection list is a group whose children are a template, repeated
+ *   once per item, each copy bound to its own item;
+ * - a collection page is a page drawn once per item, at
+ *   `<page slug>/<item slug>`, its bindings reading that item.
+ *
+ * Kept on the page design beside its links, by element id, so the design
+ * itself never changes when the content does.
+ */
+
+export type CmsBindTarget = "text" | "image";
+
+export interface CmsBinding {
+  field: string;
+  to: CmsBindTarget;
+}
+
+export interface CmsListSort {
+  direction: "asc" | "desc";
+  /** A field id, or "title"; absent keeps the items' own order. */
+  field: string;
+}
+
+export interface CmsList {
+  collectionId: string;
+  limit: number;
+  /** Only items whose toggle field is on, when set. */
+  onlyWhere?: string;
+  sort?: CmsListSort;
+}
+
+export interface PageCms {
+  /** A layer's words or picture from a field, by element id. */
+  bindings: Record<string, CmsBinding>;
+  /** Where a layer links: a link field, or "slug" for the item's page. */
+  links?: Record<string, string>;
+  lists: Record<string, CmsList>;
+  /** The collection this page is the template for, if any. */
+  pageOf?: string;
+}
+
+export interface CmsContent {
+  collections: readonly CmsCollection[];
+  items: readonly CmsItem[];
+}
+
+export const MAX_LIST_ITEMS = 100;
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const TARGETS: CmsBindTarget[] = ["text", "image"];
+
+const cleanBinding = (raw: unknown): CmsBinding | null =>
+  isRecord(raw) &&
+  typeof raw.field === "string" &&
+  raw.field &&
+  TARGETS.includes(raw.to as CmsBindTarget)
+    ? { field: raw.field.slice(0, 40), to: raw.to as CmsBindTarget }
+    : null;
+
+const cleanSort = (raw: unknown): CmsListSort | undefined =>
+  isRecord(raw) && typeof raw.field === "string"
+    ? {
+        direction: raw.direction === "desc" ? "desc" : "asc",
+        field: raw.field.slice(0, 40),
+      }
+    : undefined;
+
+const cleanList = (raw: unknown): CmsList | null => {
+  if (!isRecord(raw) || typeof raw.collectionId !== "string") {
+    return null;
+  }
+  const sort = cleanSort(raw.sort);
+  const limit =
+    typeof raw.limit === "number" && Number.isFinite(raw.limit)
+      ? Math.max(1, Math.min(MAX_LIST_ITEMS, Math.round(raw.limit)))
+      : 10;
+  return {
+    collectionId: raw.collectionId.slice(0, 64),
+    limit,
+    ...(typeof raw.onlyWhere === "string" && raw.onlyWhere
+      ? { onlyWhere: raw.onlyWhere.slice(0, 40) }
+      : {}),
+    ...(sort ? { sort } : {}),
+  };
+};
+
+/** Each entry cleaned, kept only for elements still on the page. */
+const cleanById = <T>(
+  value: unknown,
+  ids: ReadonlySet<string>,
+  clean: (raw: unknown) => T | null
+): Record<string, T> => {
+  const out: Record<string, T> = {};
+  for (const [id, raw] of Object.entries(isRecord(value) ? value : {})) {
+    const entry = ids.has(id) ? clean(raw) : null;
+    if (entry) {
+      out[id] = entry;
+    }
+  }
+  return out;
+};
+
+/** Stored CMS settings for a page, kept only for elements still on it. */
+export const cleanPageCms = (
+  value: unknown,
+  ids: ReadonlySet<string>
+): PageCms | null => {
+  if (!isRecord(value)) {
+    return null;
+  }
+  const bindings = cleanById(value.bindings, ids, cleanBinding);
+  const links = cleanById(value.links, ids, (raw) =>
+    typeof raw === "string" && raw ? raw.slice(0, 40) : null
+  );
+  const lists = cleanById(value.lists, ids, cleanList);
+  const pageOf =
+    typeof value.pageOf === "string" && value.pageOf
+      ? value.pageOf.slice(0, 64)
+      : undefined;
+  const hasLinks = Object.keys(links).length > 0;
+  if (
+    !(
+      Object.keys(bindings).length ||
+      Object.keys(lists).length ||
+      hasLinks ||
+      pageOf
+    )
+  ) {
+    return null;
+  }
+  return {
+    bindings,
+    lists,
+    ...(hasLinks ? { links } : {}),
+    ...(pageOf ? { pageOf } : {}),
+  };
+};
+
+const BLOCK_END = /<\/(p|h\d|li|blockquote)>/gi;
+const LINE_BREAK = /<br\s*\/?>/gi;
+const ANY_TAG = /<[^>]*>/g;
+const BLANK_LINES = /\n{3,}/g;
+const WEB_URL = /^https?:\/\//;
+
+const DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
+  day: "numeric",
+  month: "long",
+  timeZone: "UTC",
+  year: "numeric",
+});
+
+/** A value as words on a page. Rich text is shown as its plain text. */
+export const valueAsText = (value: CmsValue, type?: string): string => {
+  if (value === null) {
+    return "";
+  }
+  if (typeof value === "boolean") {
+    return value ? "Yes" : "No";
+  }
+  if (type === "date" && typeof value === "string") {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? value : DATE_FORMAT.format(date);
+  }
+  if (type === "richText" && typeof value === "string") {
+    return value
+      .replace(BLOCK_END, "\n")
+      .replace(LINE_BREAK, "\n")
+      .replace(ANY_TAG, "")
+      .replace(BLANK_LINES, "\n\n")
+      .trim();
+  }
+  return String(value);
+};
+
+const fieldType = (collection: CmsCollection | undefined, field: string) =>
+  collection?.fields.find((f) => f.id === field)?.type ??
+  (field === "title" || field === "slug" ? "text" : undefined);
+
+/** One element with its own binding filled from an item. */
+const bindOne = (
+  element: ReviewConceptElement,
+  binding: CmsBinding,
+  item: CmsItem,
+  collection: CmsCollection | undefined
+): ReviewConceptElement => {
+  const value = fieldValue(item, binding.field);
+  if (binding.to === "text") {
+    return {
+      ...element,
+      text: valueAsText(value, fieldType(collection, binding.field)),
+    };
+  }
+  if (binding.to === "image" && typeof value === "string") {
+    if (element.kind === "avatar") {
+      return { ...element, avatarUrl: value };
+    }
+    return { ...element, logoUrl: value };
+  }
+  return element;
+};
+
+/** An item's link target: a URL field, or the item's own page. */
+const linkFor = (
+  field: string,
+  item: CmsItem,
+  collection: CmsCollection | undefined,
+  itemSlug?: (collection: CmsCollection, item: CmsItem) => string | null
+): PageLink | null => {
+  if (field === "slug" && collection && itemSlug) {
+    const slug = itemSlug(collection, item);
+    return slug ? { kind: "page", slug } : null;
+  }
+  const value = fieldValue(item, field);
+  return typeof value === "string" && WEB_URL.test(value)
+    ? { kind: "url", url: value }
+    : null;
+};
+
+/** The items a list shows, in its order. */
+export const listItems = (list: CmsList, content: CmsContent): CmsItem[] => {
+  const shown = content.items.filter(
+    (item) =>
+      item.collectionId === list.collectionId &&
+      item.status === "published" &&
+      (!list.onlyWhere || fieldValue(item, list.onlyWhere) === true)
+  );
+  const { sort } = list;
+  const ordered = sort
+    ? [...shown].sort((a, b) => {
+        const x = fieldValue(a, sort.field);
+        const y = fieldValue(b, sort.field);
+        const cmp =
+          typeof x === "number" && typeof y === "number"
+            ? x - y
+            : String(x ?? "").localeCompare(String(y ?? ""));
+        return sort.direction === "desc" ? -cmp : cmp;
+      })
+    : [...shown].sort((a, b) => a.sortOrder - b.sortOrder);
+  return ordered.slice(0, list.limit);
+};
+
+export interface BindOptions {
+  /** The route slug of an item's own page, for links bound to its slug. */
+  itemSlug?: (collection: CmsCollection, item: CmsItem) => string | null;
+}
+
+/**
+ * The page as a visitor sees it: bindings filled from `item` (on a
+ * collection page) and every collection list repeated over its items.
+ * Elements with no item to read keep what the designer put in them.
+ */
+export const bindPage = (
+  page: PageDesign & { cms?: PageCms },
+  content: CmsContent,
+  item: CmsItem | null,
+  options: BindOptions = {}
+): PageDesign => {
+  const { cms } = page;
+  if (!cms) {
+    return page;
+  }
+  const links: Record<string, PageLink> = { ...page.links };
+  const collectionOf = (id: string | undefined) =>
+    content.collections.find((c) => c.id === id);
+  // A list's copies are told apart by a suffix on every id, so each keeps
+  // its own link and the page stays the same from one render to the next.
+  const fill = (
+    element: ReviewConceptElement,
+    current: CmsItem | null,
+    suffix: string
+  ): ReviewConceptElement => {
+    const id = `${element.id}${suffix}`;
+    const designed = page.links?.[element.id];
+    if (suffix && designed) {
+      links[id] = designed;
+    }
+    const list = cms.lists[element.id];
+    if (list && element.group) {
+      const template = element.group.elements;
+      const copies = listItems(list, content).flatMap((entry, i) =>
+        template.map((child) => fill(child, entry, `${suffix}~${i}`))
+      );
+      return {
+        ...element,
+        group: { ...element.group, elements: copies },
+        id,
+      };
+    }
+    const binding = cms.bindings[element.id];
+    const collection = collectionOf(current?.collectionId);
+    const next =
+      binding && current
+        ? bindOne(element, binding, current, collection)
+        : element;
+    const linkField = cms.links?.[element.id];
+    const link =
+      linkField && current
+        ? linkFor(linkField, current, collection, options.itemSlug)
+        : null;
+    if (link) {
+      links[id] = link;
+    }
+    return {
+      ...mapChildren(next, (child) => fill(child, current, suffix)),
+      id,
+    };
+  };
+  const { steps } = page.concept;
+  const concept = {
+    ...page.concept,
+    elements: page.concept.elements.map((el) => fill(el, item, "")),
+    ...(steps
+      ? {
+          steps: steps.map((step) => ({
+            ...step,
+            elements: step.elements.map((el) => fill(el, item, "")),
+          })),
+        }
+      : {}),
+  };
+  return {
+    ...page,
+    concept,
+    ...(Object.keys(links).length ? { links } : {}),
+  };
+};

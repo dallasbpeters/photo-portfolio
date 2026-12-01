@@ -16,6 +16,10 @@ import {
   newLayerId,
   newShaderConfig,
 } from "../shaders/shaderConfig";
+import { CmsCollectionView } from "./cms/CmsCollectionView";
+import { CmsPanel } from "./cms/CmsPanel";
+import { CmsPreviewPage } from "./cms/cmsPreview";
+import { useSiteCms } from "./cms/SiteCms";
 import { PageBreakpointBar } from "./PageBreakpointBar";
 import { PageCanvasInspector } from "./PageCanvasInspector";
 import { PageCanvasMenu } from "./PageCanvasMenu";
@@ -91,6 +95,153 @@ const hiddenLayers = (editor: ReturnType<typeof usePageCanvas>) =>
       }
     : undefined;
 
+/** The Layers tab: the page's layers, or a nudge toward Insert. */
+function LayersTab({ editor }: { editor: ReturnType<typeof usePageCanvas> }) {
+  const { elements, setSelected, setPlaying } = editor;
+  return (
+    <div className="page-builder__layers">
+      {elements.length ? (
+        <PageLayerList
+          elements={elements}
+          hidden={hiddenLayers(editor)}
+          onChange={editor.reorderLayers}
+          onSelect={(id) => {
+            setSelected(id);
+            setPlaying(false);
+          }}
+          onToggle={editor.toggleSelected}
+          onUngroup={editor.ungroupLayer}
+          selected={editor.selected}
+          selection={editor.selection}
+        />
+      ) : (
+        <p className="page-builder__hint">
+          Nothing on this page yet. Add something from Insert.
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** The left panel: Insert, Layers and the site's CMS. */
+function PageLeftPanel({
+  editor,
+  onInsert,
+  onOpenCollection,
+}: {
+  editor: ReturnType<typeof usePageCanvas>;
+  onInsert: (value: string) => void;
+  onOpenCollection: (id: string) => void;
+}) {
+  const { canvasComponents, canvasError, doc, elements, page, playing } =
+    editor;
+  const cms = useSiteCms();
+  const full = elements.length >= MAX_CONCEPT_ELEMENTS;
+  // A page with something on it opens on its layers; an empty one on what
+  // can go on it. A click on a tile shows the layer it made, as Framer's
+  // insert menu closes; a drag leaves Insert open for the next one.
+  const [tab, setTab] = useState<"insert" | "layers" | "cms">(
+    elements.length ? "layers" : "insert"
+  );
+  return (
+    <aside className="page-builder__library">
+      <div
+        aria-label="Left panel"
+        className="page-builder__tabs"
+        role="tablist"
+      >
+        {(["insert", "layers", "cms"] as const).map((name) => (
+          <button
+            aria-controls={`page-builder-${name}`}
+            aria-selected={tab === name}
+            className="page-builder__tab"
+            id={`page-builder-tab-${name}`}
+            key={name}
+            onClick={() => setTab(name)}
+            role="tab"
+            type="button"
+          >
+            {TAB_LABEL[name](elements.length)}
+          </button>
+        ))}
+      </div>
+      <div
+        aria-labelledby={`page-builder-tab-${tab}`}
+        className="page-builder__tab-panel"
+        data-sortable-scroll=""
+        id={`page-builder-${tab}`}
+        role="tabpanel"
+      >
+        {tab === "cms" ? (
+          <CmsPanel cms={cms} onOpen={onOpenCollection} />
+        ) : null}
+        {tab === "insert" ? (
+          <PageInsertPanel
+            canvasComponents={canvasComponents}
+            canvasError={Boolean(canvasError)}
+            disabled={full || playing}
+            key={page.kitId}
+            kitShaders={doc?.shaders ?? []}
+            onInsert={(value) => {
+              onInsert(value);
+              setTab("layers");
+            }}
+            styles={doc?.componentStyles ?? []}
+          />
+        ) : null}
+        {tab === "layers" ? <LayersTab editor={editor} /> : null}
+      </div>
+    </aside>
+  );
+}
+
+/** What fills the middle: a CMS collection, a component, or the page. */
+const mainView = (
+  cmsOpen: string | null,
+  component: unknown,
+  playing: boolean
+): "cms" | "component" | "page" => {
+  if (cmsOpen) {
+    return "cms";
+  }
+  return component && !playing ? "component" : "page";
+};
+
+/** Adds a tile's layer: a kit or stock shader, or a plain kind. */
+const insertValue = (
+  { add, doc }: ReturnType<typeof usePageCanvas>,
+  value: string,
+  placement?: LibraryPlacement
+) => {
+  if (value.startsWith(KIT_SHADER)) {
+    const saved = doc?.shaders.find(
+      (shader) => shader.id === value.slice(KIT_SHADER.length)
+    );
+    if (saved) {
+      add("shader", saved, placement);
+    }
+    return;
+  }
+  if (value.startsWith(STOCK_SHADER)) {
+    const name = value.slice(STOCK_SHADER.length);
+    if (ALL_SHADERS.some((shader) => shader.name === name)) {
+      add(
+        "shader",
+        { id: newLayerId(), name, ...newShaderConfig(name) },
+        placement
+      );
+    }
+    return;
+  }
+  add(value, undefined, placement);
+};
+
+const TAB_LABEL = {
+  cms: () => "CMS",
+  insert: () => "Insert",
+  layers: (count: number) => `Layers (${count})`,
+};
+
 export function PageCanvasEditor({
   frame,
   onChange,
@@ -104,11 +255,8 @@ export function PageCanvasEditor({
   const widths = usePanelWidths("page-builder:panels", 0.32);
   const dialog = usePageEditorDialog(onClose);
   const {
-    canvasComponents,
-    canvasError,
     page,
     doc,
-    elements,
     selected,
     setSelected,
     playing,
@@ -116,24 +264,20 @@ export function PageCanvasEditor({
     steps,
     at,
     setIndex,
-    reorderLayers,
-    add,
     addStep,
     removeState,
   } = editor;
-  // A page with something on it opens on its layers; an empty one on what
-  // can go on it. A click on a tile shows the layer it made, as Framer's
-  // insert menu closes; a drag leaves Insert open for the next one.
-  const [tab, setTab] = useState<"insert" | "layers">(
-    editor.elements.length ? "layers" : "insert"
-  );
-  const full = elements.length >= MAX_CONCEPT_ELEMENTS;
+  const cms = useSiteCms();
+  // A collection opened from the CMS tab, shown over the canvas.
+  const [collectionId, setCollectionId] = useState<string | null>(null);
+  const cmsOpen = cms && !playing ? collectionId : null;
   // The component whose variants fill the canvas, Framer's component view.
   const [componentId, setComponentId] = useState<string | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const component = editor.all.find(
     (el) => el.id === componentId && el.group?.stateful
   );
+  const view = mainView(cmsOpen, component, playing);
   const openComponent = (id: string) => {
     if (editor.all.some((el) => el.id === id && el.group?.stateful)) {
       setComponentId(id);
@@ -141,29 +285,8 @@ export function PageCanvasEditor({
     }
   };
   /** One way in for a click on a tile and a drop on the page. */
-  const insert = (value: string, placement?: LibraryPlacement) => {
-    if (value.startsWith(KIT_SHADER)) {
-      const saved = doc?.shaders.find(
-        (shader) => shader.id === value.slice(KIT_SHADER.length)
-      );
-      if (saved) {
-        add("shader", saved, placement);
-      }
-      return;
-    }
-    if (value.startsWith(STOCK_SHADER)) {
-      const name = value.slice(STOCK_SHADER.length);
-      if (ALL_SHADERS.some((shader) => shader.name === name)) {
-        add(
-          "shader",
-          { id: newLayerId(), name, ...newShaderConfig(name) },
-          placement
-        );
-      }
-      return;
-    }
-    add(value, undefined, placement);
-  };
+  const insert = (value: string, placement?: LibraryPlacement) =>
+    insertValue(editor, value, placement);
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (component && event.key === "Escape") {
       event.preventDefault();
@@ -252,75 +375,21 @@ export function PageCanvasEditor({
           {playing ? "Edit page" : "Preview"}
         </button>
       </header>
-      <aside className="page-builder__library">
-        <div
-          aria-label="Left panel"
-          className="page-builder__tabs"
-          role="tablist"
-        >
-          {(["insert", "layers"] as const).map((name) => (
-            <button
-              aria-controls={`page-builder-${name}`}
-              aria-selected={tab === name}
-              className="page-builder__tab"
-              id={`page-builder-tab-${name}`}
-              key={name}
-              onClick={() => setTab(name)}
-              role="tab"
-              type="button"
-            >
-              {name === "insert" ? "Insert" : `Layers (${elements.length})`}
-            </button>
-          ))}
-        </div>
-        <div
-          aria-labelledby={`page-builder-tab-${tab}`}
-          className="page-builder__tab-panel"
-          data-sortable-scroll=""
-          id={`page-builder-${tab}`}
-          role="tabpanel"
-        >
-          {tab === "insert" ? (
-            <PageInsertPanel
-              canvasComponents={canvasComponents}
-              canvasError={Boolean(canvasError)}
-              disabled={full || playing}
-              key={page.kitId}
-              kitShaders={doc?.shaders ?? []}
-              onInsert={(value) => {
-                insert(value);
-                setTab("layers");
-              }}
-              styles={doc?.componentStyles ?? []}
-            />
-          ) : (
-            <div className="page-builder__layers">
-              {elements.length ? (
-                <PageLayerList
-                  elements={elements}
-                  hidden={hiddenLayers(editor)}
-                  onChange={reorderLayers}
-                  onSelect={(id) => {
-                    setSelected(id);
-                    setPlaying(false);
-                  }}
-                  onToggle={editor.toggleSelected}
-                  onUngroup={editor.ungroupLayer}
-                  selected={selected}
-                  selection={editor.selection}
-                />
-              ) : (
-                <p className="page-builder__hint">
-                  Nothing on this page yet. Add something from Insert.
-                </p>
-              )}
-            </div>
-          )}
-        </div>
-      </aside>
+      <PageLeftPanel
+        editor={editor}
+        onInsert={insert}
+        onOpenCollection={setCollectionId}
+      />
       <PanelEdge label="component library" panels={widths} side="left" />
       <main className="page-builder__main">
-        {component && !playing ? (
+        {cms && cmsOpen && view === "cms" ? (
+          <CmsCollectionView
+            cms={cms}
+            collectionId={cmsOpen}
+            onClose={() => setCollectionId(null)}
+          />
+        ) : null}
+        {component && view === "component" ? (
           <PageComponentEditor
             component={component}
             editor={editor}
@@ -329,7 +398,8 @@ export function PageCanvasEditor({
               setSelected(component.id);
             }}
           />
-        ) : (
+        ) : null}
+        {view === "page" ? (
           <div
             className="page-builder__workspace"
             onPointerDown={(event) => {
@@ -351,7 +421,9 @@ export function PageCanvasEditor({
               style={{ maxWidth: editor.layout.width }}
             >
               {playing ? (
-                <PageDesignView page={editor.layout} />
+                <CmsPreviewPage page={editor.layout}>
+                  {(bound) => <PageDesignView page={bound} />}
+                </CmsPreviewPage>
               ) : (
                 <PageCanvasStage
                   onBoxes={editor.setBoxes}
@@ -373,7 +445,7 @@ export function PageCanvasEditor({
               )}
             </div>
           </div>
-        )}
+        ) : null}
       </main>
       <PanelEdge label="inspector" panels={widths} side="right" />
       <CanvasComponentKit.Provider value={page.kitId}>
