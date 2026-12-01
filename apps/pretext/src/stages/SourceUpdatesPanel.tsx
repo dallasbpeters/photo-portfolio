@@ -22,7 +22,8 @@ export type RightTab = "sources" | "status";
 
 /**
  * The right panel's two views, Status and Source updates, as the kit's
- * Button Group. Both are labeled; the pending count rides on Source updates.
+ * Button Group. Both are labeled; the pending count is a ringed number
+ * after "Source Updates", hidden at 0.
  */
 export function RightPanelTabs({
   onChange,
@@ -48,16 +49,11 @@ export function RightPanelTabs({
         icon={<Glyph icon={RefreshIcon} />}
         onClick={() => onChange("sources")}
       >
-        Source updates
+        Source Updates
         {open.length ? (
-          <Badge
-            className="right-tabs__count"
-            icon={null}
-            title={`${open.length} pending`}
-            variant="warning"
-          >
+          <span className="right-tabs__count" title={`${open.length} pending`}>
             {open.length}
-          </Badge>
+          </span>
         ) : null}
       </ButtonGroupItem>
     </ButtonGroup>
