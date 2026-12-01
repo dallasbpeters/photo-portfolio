@@ -1,3 +1,4 @@
+import { createContext, useContext } from "react";
 import {
   initialState,
   stateLabel,
@@ -11,6 +12,10 @@ import { freshIds } from "../../../config/conceptSteps.js";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { ConceptField, ConceptSelect } from "./ConceptControls";
+
+/** True where another panel already edits variants, as the page builder's
+ * Variants section does; then a stateful group shows only its switch back. */
+export const VariantsEditedElsewhere = createContext(false);
 
 export function ComponentStateFields({
   group,
@@ -29,6 +34,7 @@ export function ComponentStateFields({
       ],
     });
   };
+  const elsewhere = useContext(VariantsEditedElsewhere) && group.stateful;
   return (
     <>
       <Button
@@ -61,7 +67,7 @@ export function ComponentStateFields({
           />
         </ConceptField>
       )}
-      {group.stateful === true && (
+      {group.stateful === true && !elsewhere && (
         <ConceptField label="Component state">
           <ConceptSelect
             label="Component state"
@@ -74,7 +80,7 @@ export function ComponentStateFields({
           />
         </ConceptField>
       )}
-      {group.stateful && !usesNamedStates(group) && (
+      {group.stateful && !elsewhere && !usesNamedStates(group) && (
         <Button
           disabled={!group.elements.length}
           onClick={() =>
@@ -94,7 +100,7 @@ export function ComponentStateFields({
           Use children as separate variants
         </Button>
       )}
-      {usesNamedStates(group) ? (
+      {usesNamedStates(group) && !elsewhere ? (
         <>
           {group.elements.map((child, index) => (
             <ConceptField key={child.id} label={`State ${index + 1} name`}>

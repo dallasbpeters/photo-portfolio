@@ -18,6 +18,7 @@ import {
   MAX_SLOT_ELEMENTS,
 } from "../../../config/conceptSlots.js";
 import { freshIds } from "../../../config/conceptSteps.js";
+import { boxOf } from "../../../config/pageDesign.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { Input } from "../../components/ui/input";
 import { PageField, PageNumber, PageSelect } from "./PageFields";
@@ -134,6 +135,38 @@ function TriggerRow({
       >
         <Trash2 size={14} />
       </button>
+    </div>
+  );
+}
+
+/** Every variant is drawn at its component's size, so a variant edits that. */
+function ComponentSize({
+  component,
+  editor,
+}: {
+  component: ReviewConceptElement;
+  editor: Editor;
+}) {
+  const index = editor.elements.findIndex((el) => el.id === component.id);
+  if (index < 0) {
+    return null;
+  }
+  const box =
+    editor.layout.boxes[component.id] ??
+    boxOf(editor.layout, component.id, index);
+  return (
+    <div className="page-builder__numbers">
+      {(["width", "height"] as const).map((field) => (
+        <PageNumber
+          key={field}
+          label={`Component ${field}`}
+          min={1}
+          onChange={(value) =>
+            editor.setBox(component.id, { ...box, [field]: value })
+          }
+          value={box[field]}
+        />
+      ))}
     </div>
   );
 }
@@ -270,6 +303,7 @@ export function PageVariantFields({
               Remove variant
             </button>
           </div>
+          <ComponentSize component={component} editor={editor} />
           <h3 className="page-builder__subhead">Interactions</h3>
           {own.length ? (
             own.map((trigger) => (

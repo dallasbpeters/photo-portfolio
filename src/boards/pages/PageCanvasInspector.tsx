@@ -4,6 +4,7 @@ import { linkStyle } from "../../../config/conceptStyle.js";
 import { DEFAULT_FRAME_GRID } from "../../../config/pageFrameGrid.js";
 import { layerDestination, layerSlots } from "../../../config/pageLayerMove.js";
 import { workspaceGrid } from "../../../config/pageWorkspaceGrid.js";
+import { VariantsEditedElsewhere } from "../../components/admin/ComponentStateFields";
 import { kindLabel } from "../../components/admin/ConceptControls";
 import { ConceptFlexFields } from "../../components/admin/ConceptFlexFields";
 import { ConceptColorField } from "../../components/admin/ReviewConceptBrand";
@@ -19,7 +20,7 @@ import { PageFrameGridFields, PageGridPlacement } from "./PageFrameGridFields";
 import { PageSection } from "./PageSection";
 import { PageLinkFields, PageRouteFields } from "./PageSiteFields";
 import { PageTooltipFields } from "./PageTooltipFields";
-import { PageVariantFields } from "./PageVariantFields";
+import { PageVariantFields, selectedComponent } from "./PageVariantFields";
 import type { usePageCanvas } from "./usePageCanvas";
 
 const NONE = "none";
@@ -292,6 +293,8 @@ function ElementSettings({
     return null;
   }
   const isArtwork = ["canvas", "shader"].includes(element.kind);
+  // A variant takes its component's box; the Variant section sizes that.
+  const isVariant = (selectedComponent(editor)?.index ?? null) !== null;
   const name = element.text.split("\n")[0].trim();
   return (
     <>
@@ -310,14 +313,16 @@ function ElementSettings({
       </div>
       <PageVariantFields editor={editor} onEdit={onEditComponent} />
       <PageBreakpointLayer editor={editor} />
-      <PageSection title="Position and size">
-        <PlacementFields editor={editor} />
-        <NestedGridPlacement
-          element={element}
-          layers={editor.all}
-          save={(gridPlacement) => patchElement({ gridPlacement })}
-        />
-      </PageSection>
+      {isVariant ? null : (
+        <PageSection title="Position and size">
+          <PlacementFields editor={editor} />
+          <NestedGridPlacement
+            element={element}
+            layers={editor.all}
+            save={(gridPlacement) => patchElement({ gridPlacement })}
+          />
+        </PageSection>
+      )}
       <PageSection
         open={
           element.kind === "group" ||
@@ -404,17 +409,19 @@ export function PageCanvasInspector({
 }) {
   return (
     <aside aria-label="Properties" className="page-builder__inspector">
-      {editor.selection.length > 1 ? (
-        <p className="page-builder__hint" role="status">
-          {editor.selection.length} layers selected. Dragging, arrow keys, ⌘D
-          and Delete act on all of them; the fields below edit the first.
-        </p>
-      ) : null}
-      {editor.element ? (
-        <ElementSettings editor={editor} onEditComponent={onEditComponent} />
-      ) : (
-        <PageSettings editor={editor} />
-      )}
+      <VariantsEditedElsewhere.Provider value>
+        {editor.selection.length > 1 ? (
+          <p className="page-builder__hint" role="status">
+            {editor.selection.length} layers selected. Dragging, arrow keys, ⌘D
+            and Delete act on all of them; the fields below edit the first.
+          </p>
+        ) : null}
+        {editor.element ? (
+          <ElementSettings editor={editor} onEditComponent={onEditComponent} />
+        ) : (
+          <PageSettings editor={editor} />
+        )}
+      </VariantsEditedElsewhere.Provider>
     </aside>
   );
 }
