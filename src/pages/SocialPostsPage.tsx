@@ -58,16 +58,18 @@ function OwnerSocialPosts() {
   const [adding, setAdding] = useState(false);
 
   if (!authed) {
-    return <p className="social-page__message">Sign in to manage posts.</p>;
+    return (
+      <p className="social-page__message dark">Sign in to manage posts.</p>
+    );
   }
   if (error || missing) {
     return (
-      <p className="social-page__message">Couldn't load this brand kit.</p>
+      <p className="social-page__message dark">Couldn't load this brand kit.</p>
     );
   }
   if (!kit) {
     return (
-      <div className="social-page__message">
+      <div className="social-page__message dark">
         <PageLoader label="Loading social posts" />
       </div>
     );

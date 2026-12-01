@@ -42,7 +42,7 @@ export function ClientSocialPosts({ token }: { token: string }) {
 
   if (error) {
     return (
-      <main className="social-page__message">
+      <main className="social-page__message dark">
         <h1 className="social-page__title">This link isn't available</h1>
         <p>Ask whoever sent it for a new one.</p>
       </main>
@@ -50,7 +50,7 @@ export function ClientSocialPosts({ token }: { token: string }) {
   }
   if (!kit) {
     return (
-      <div className="social-page__message">
+      <div className="social-page__message dark">
         <PageLoader label="Loading social posts" />
       </div>
     );

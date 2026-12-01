@@ -4,6 +4,17 @@
  */
 /* Always dark (the .dark class on it), edge to edge: the content keeps its
    88rem measure through the inline padding, so no light page shows beside it. */
+/* The theme's --color-board-* are resolved once at :root (light), so the
+   .dark on this page wouldn't reach CSS that reads them. Pointed again here,
+   where .dark has already set the board's colors, for the page and all in it. */
+.social-page,
+.social-page__message {
+  --color-board-ink: var(--board-ink);
+  --color-board-surface: var(--board-surface);
+  --color-board-panel: var(--board-panel);
+  --color-board-ground: var(--board-ground);
+}
+
 .social-page {
   box-sizing: border-box;
   display: grid;
