@@ -120,6 +120,22 @@ interface SignUpErrors {
   password?: string;
 }
 
+function signUpProblem(
+  key: "email" | "name" | "password",
+  value: string
+): string | undefined {
+  if (key === "name" && !value.trim()) {
+    return "Enter your full name.";
+  }
+  if (key === "email" && !EMAIL_PATTERN.test(value.trim())) {
+    return "Enter a valid email address.";
+  }
+  if (key === "password" && value.length < 8) {
+    return "Use at least 8 characters.";
+  }
+  return undefined;
+}
+
 function RequestAccess() {
   const [values, setValues] = useState({ email: "", name: "", password: "" });
   const [errors, setErrors] = useState<SignUpErrors>({});
@@ -128,17 +144,19 @@ function RequestAccess() {
   const [requestError, setRequestError] = useState("");
   const set = (key: keyof typeof values) => (value: string) =>
     setValues((previous) => ({ ...previous, [key]: value }));
+  /** Each field's problem, in plain words, checked as the person leaves it. */
+  const check = (key: keyof typeof values) => {
+    const problem = signUpProblem(key, values[key]);
+    setErrors((previous) => ({ ...previous, [key]: problem }));
+  };
   const submit = async (event: ChangeEvent<HTMLFormElement>) => {
     event.preventDefault();
     const next: SignUpErrors = {};
-    if (!values.name.trim()) {
-      next.name = "Enter your full name.";
-    }
-    if (!EMAIL_PATTERN.test(values.email.trim())) {
-      next.email = "Enter a valid email address.";
-    }
-    if (values.password.length < 8) {
-      next.password = "Use at least 8 characters.";
+    for (const key of ["name", "email", "password"] as const) {
+      const problem = signUpProblem(key, values[key]);
+      if (problem) {
+        next[key] = problem;
+      }
     }
     setErrors(next);
     if (Object.keys(next).length) {
@@ -201,6 +219,7 @@ function RequestAccess() {
           autoComplete="name"
           error={errors.name}
           label="Full name"
+          onBlur={() => values.name && check("name")}
           onValueChange={set("name")}
           placeholder="Enter your full name"
           showLabel
@@ -210,6 +229,7 @@ function RequestAccess() {
         <Input
           error={errors.email}
           label="Email Address"
+          onBlur={() => values.email && check("email")}
           onValueChange={set("email")}
           showLabel
           value={values.email}
@@ -220,6 +240,7 @@ function RequestAccess() {
           description="At least 8 characters."
           error={errors.password}
           label="Password"
+          onBlur={() => values.password && check("password")}
           onValueChange={set("password")}
           placeholder="Choose a password"
           showLabel
@@ -234,6 +255,10 @@ function RequestAccess() {
         <Button disabled={busy} type="submit">
           {busy ? "Submitting…" : "Request access"}
         </Button>
+        <Text className="entry-screen__privacy" variant="small">
+          Your study data stays in your projects, seen only by the people you
+          add to them.
+        </Text>
         <Button
           leadingIcon={<AppIcon icon={ArrowLeft01Icon} />}
           onClick={() => go("/login")}
@@ -354,6 +379,9 @@ export function Login({ page, enter }: { page: string; enter: () => void }) {
           <Logo className="brand-logo" tone="on-light" />
           <Text variant="lead">
             Scientific writing, AI-assisted, fully traceable.
+          </Text>
+          <Text className="entry-screen__endorse" variant="small">
+            by Viaskai
           </Text>
         </div>
         {panel}

@@ -25,7 +25,13 @@ export interface Project {
   status: ProjectStatus;
   step: number;
   updated: string;
+  /** When it last changed, for the exact date beside the friendly one. */
+  updatedAt?: string;
 }
+
+const DAY = 24 * 60 * 60 * 1000;
+const daysAgo = (days: number) =>
+  new Date(Date.now() - days * DAY).toISOString();
 
 /** Seed data the demo starts from (and returns to on reset). */
 export const projects: Project[] = [
@@ -38,6 +44,7 @@ export const projects: Project[] = [
     status: "In-Progress",
     step: 1,
     updated: "Today",
+    updatedAt: daysAgo(0),
   },
   {
     detail: "Observational pharmacoeconomic study",
@@ -48,6 +55,7 @@ export const projects: Project[] = [
     status: "In-Progress",
     step: 2,
     updated: "12 weeks ago",
+    updatedAt: daysAgo(84),
   },
   {
     detail: "Lab based project test",
@@ -58,6 +66,7 @@ export const projects: Project[] = [
     status: "Complete",
     step: 5,
     updated: "2 days ago",
+    updatedAt: daysAgo(2),
   },
 ];
 
@@ -122,7 +131,12 @@ export function createProjectStore(accountId: string) {
     commit(
       current.map((project) =>
         project.id === id
-          ? { ...project, ...patch, updated: "Just now" }
+          ? {
+              ...project,
+              ...patch,
+              updated: "Just now",
+              updatedAt: new Date().toISOString(),
+            }
           : project
       )
     );
@@ -151,6 +165,7 @@ export function createProjectStore(accountId: string) {
         status: "In-Progress",
         step: 1,
         updated: "Just now",
+        updatedAt: new Date().toISOString(),
       };
       commit([project, ...current]);
       return project;

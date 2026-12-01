@@ -129,7 +129,7 @@ function columns(actions: ProjectRowActions): TableColumn<Project>[] {
       key: "stage",
     },
     {
-      cell: (project) => project.updated,
+      cell: (project) => <UpdatedAt project={project} />,
       header: "Last Updated",
       key: "updated",
     },
@@ -153,6 +153,24 @@ function columns(actions: ProjectRowActions): TableColumn<Project>[] {
       key: "actions",
     },
   ];
+}
+
+const exactDate = new Intl.DateTimeFormat(undefined, {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
+
+/** "12 weeks ago", with the exact date and time on hover. */
+function UpdatedAt({ project }: { project: Project }) {
+  if (!project.updatedAt) {
+    return <>{project.updated}</>;
+  }
+  const exact = exactDate.format(new Date(project.updatedAt));
+  return (
+    <time dateTime={project.updatedAt} title={exact}>
+      {project.updated}
+    </time>
+  );
 }
 
 export function ProjectTable({

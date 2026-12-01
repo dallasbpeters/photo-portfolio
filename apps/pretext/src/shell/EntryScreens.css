@@ -108,3 +108,22 @@
   height: 100svh;
   overflow: hidden;
 }
+
+/* One form family at the door: fields and buttons share a 44px height and
+   the same radius, so every account screen matches. */
+.entry-screen .login-card__field,
+.entry-screen .input,
+.entry-screen .button:not(.button--no-border-text) {
+  min-height: 44px;
+}
+
+/* The quiet endorsement under the tagline: Pretext is a Viaskai product. */
+.entry-screen__endorse {
+  margin-block-start: calc(-1 * var(--space-2, 0.5rem));
+  letter-spacing: 0.02em;
+}
+
+/* Last in the form, under the submit button and the way back. */
+.entry-screen__form > .entry-screen__privacy {
+  order: 1;
+}
