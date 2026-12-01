@@ -241,6 +241,22 @@ export const brandKitsApi = {
     return (await res.json()) as BrandKit;
   },
 
+  /**
+   * A guide anyone can read, by slug or id, when the kit is switched to a
+   * public guide. Throws when it isn't (or doesn't exist).
+   */
+  publicGuide: async (slugOrId: string): Promise<BrandKit> => {
+    const res = await fetch(
+      `${apiBase()}/api/brand-kits?guide=${encodeURIComponent(slugOrId)}`
+    );
+    if (!res.ok) {
+      throw new Error(
+        await readPageError(res, "This brand guide isn't public")
+      );
+    }
+    return (await res.json()) as BrandKit;
+  },
+
   remove: async (id: string): Promise<void> => {
     const res = await fetch(`${apiBase()}/api/brand-kits/${id}`, {
       headers: jsonHeaders(),

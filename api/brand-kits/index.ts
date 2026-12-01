@@ -33,6 +33,7 @@ import { loadModelDefs } from "../_lib/modelStore.js";
 import { getDb, schema } from "../_lib/orm.js";
 import { outlineFont } from "../_lib/outlineFont.js";
 import { parseJsonBody } from "../_lib/parseBody.js";
+import { publicGuideKit } from "../_lib/publicGuide.js";
 import { withRequestIdentity } from "../_lib/requestIdentity.js";
 import { deleteLook, listLooks, saveLook } from "../_lib/savedLooks.js";
 import { signatureLogoPng } from "../_lib/signatureLogo.js";
@@ -106,7 +107,7 @@ async function handleReveal(sql: Sql, slug: string, res: VercelResponse) {
   return res.status(200).send(svg);
 }
 
-/** The pictures served with no sign-in: the animated logo, the signature logo. */
+/** What's served with no sign-in: the animated logo, the signature logo, a public guide. */
 const publicPicture = (sql: Sql, req: VercelRequest, res: VercelResponse) => {
   if (typeof req.query.reveal === "string") {
     return handleReveal(sql, req.query.reveal, res);
@@ -114,8 +115,25 @@ const publicPicture = (sql: Sql, req: VercelRequest, res: VercelResponse) => {
   if (typeof req.query.signatureLogo === "string") {
     return handleSignatureLogo(sql, req.query.signatureLogo, res);
   }
+  if (typeof req.query.guide === "string") {
+    return handlePublicGuide(sql, req.query.guide, res);
+  }
   return null;
 };
+
+/** A kit's guide for a reader with no sign-in (see _lib/publicGuide.ts). */
+async function handlePublicGuide(sql: Sql, param: string, res: VercelResponse) {
+  const kit = await publicGuideKit(sql, param);
+  if (!kit) {
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(404).json({ error: "This brand guide isn't public" });
+  }
+  res.setHeader(
+    "Cache-Control",
+    "public, max-age=0, s-maxage=30, stale-while-revalidate=300"
+  );
+  return res.status(200).json(kit);
+}
 
 async function handleGet(
   sql: Sql,

@@ -7,6 +7,7 @@ import {
 } from "../config/siteSettings.js";
 import { getSql } from "./_lib/db.js";
 import { PHOTO_COLUMNS, type PhotoRow, rowToDto } from "./_lib/photos.js";
+import { brandShellCard } from "./_lib/shellBrand.js";
 import { getSite } from "./_lib/site.js";
 
 const PHOTO_PATH = /^\/photo\/([0-9a-fA-F-]{36})$/;
@@ -217,8 +218,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     meta.description = `${settings.tagline} — ${settings.ownerName}.`;
 
     const photoMatch = PHOTO_PATH.exec(path);
+    const brandCard = await brandShellCard(sql, path, origin, settings.name);
 
-    if (photoMatch) {
+    if (brandCard) {
+      meta = { ...brandCard, url: `${origin}${path}` };
+    } else if (photoMatch) {
       const rows = (await sql`
         SELECT ${sql.unsafe(PHOTO_COLUMNS)}
         FROM photos p INNER JOIN categories c ON c.id = p.category_id

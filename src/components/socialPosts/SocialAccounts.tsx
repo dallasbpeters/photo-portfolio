@@ -48,7 +48,9 @@ function ClientLink({ kitId, token }: { kitId: string; token: string }) {
   const link = connectLink(token);
   const copy = async () => {
     await navigator.clipboard.writeText(link);
-    toast.success("Link copied: send it to the client");
+    toast.success(
+      "Publishing link copied. Send it when the client is ready to go live, not for review."
+    );
   };
   const replace = async () => {
     const ok = await confirm({
@@ -73,22 +75,24 @@ function ClientLink({ kitId, token }: { kitId: string; token: string }) {
   return (
     <div className="social-accounts__link">
       <span className="social-accounts__label">
-        <Link2 aria-hidden size={14} /> Link for the client
+        <Link2 aria-hidden size={14} /> Publishing link for the client
       </span>
       <p className="social-accounts__hint">
-        The client opens it and signs in to their own accounts. They need no
-        login here, and we never see their password.
+        Only for publishing: the client opens it and connects their own social
+        accounts so approved posts can go out. Not a review link. To show them
+        the posts, share the brand guide instead. They need no login here, and
+        we never see their password.
       </p>
       <div className="social-accounts__link-row">
         <input
-          aria-label="Link for the client"
+          aria-label="Publishing link for the client"
           className="social-row__text social-accounts__url"
           onFocus={(e) => e.currentTarget.select()}
           readOnly
           value={link}
         />
         <Button onClick={() => void copy()} size="sm" variant="default">
-          <Copy aria-hidden size={14} /> Copy
+          <Copy aria-hidden size={14} /> Copy publishing link
         </Button>
         <Button onClick={() => void replace()} size="sm" variant="ghost">
           <RefreshCw aria-hidden size={14} /> New link

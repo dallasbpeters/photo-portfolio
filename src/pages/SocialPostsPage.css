@@ -2,21 +2,27 @@
  * The Social posts manager (SocialPostsPage.tsx): a plain working page, a
  * list of posts, each its preview beside the fields that change it.
  */
+/* Always dark (the .dark class on it), edge to edge: the content keeps its
+   88rem measure through the inline padding, so no light page shows beside it. */
 .social-page {
   box-sizing: border-box;
   display: grid;
   gap: 1.5rem;
-  max-width: 88rem;
   min-height: 100dvh;
-  padding: 2.5rem clamp(1.25rem, 4vw, 3.5rem) 6rem;
-  margin-inline: auto;
+  padding-block: 2.5rem 6rem;
+  padding-inline: max(clamp(1.25rem, 4vw, 3.5rem), calc((100% - 88rem) / 2));
   color: var(--color-board-ink);
+  color-scheme: dark;
   background: var(--color-board-surface);
 }
 
 .social-page__message {
+  min-height: 100dvh;
   padding: 3rem;
+  margin: 0;
   color: var(--color-board-ink);
+  color-scheme: dark;
+  background: var(--color-board-surface);
 }
 
 .social-page__head {
