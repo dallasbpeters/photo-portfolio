@@ -1,0 +1,114 @@
+/* The component editor and the variant fields beside it. */
+
+.page-builder__component {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-height: 100%;
+}
+.page-builder__component-bar {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+.page-builder__component-bar > .page-builder__button:last-child {
+  margin-left: auto;
+}
+.page-builder__artboards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  align-items: start;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.page-builder__artboard {
+  display: grid;
+  gap: 0.375rem;
+  max-width: 100%;
+}
+.page-builder__artboard-label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  justify-self: start;
+  padding: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+.page-builder__artboard-label small,
+.page-builder__variant small {
+  font-size: 0.625rem;
+  font-weight: 500;
+  color: color-mix(in oklch, var(--color-board-ink) 60%, transparent);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.page-builder__artboard-frame {
+  max-width: 100%;
+  cursor: pointer;
+  outline: 1px solid
+    color-mix(in oklch, var(--color-board-ink) 18%, transparent);
+}
+.page-builder__artboard-frame[data-selected] {
+  outline: 2px solid var(--color-selection-bright);
+}
+.page-builder__artboard-triggers {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0;
+  margin: 0;
+  font-size: 0.6875rem;
+  color: color-mix(in oklch, var(--color-board-ink) 70%, transparent);
+  list-style: none;
+}
+
+.page-builder__variants {
+  display: grid;
+  gap: 0.25rem;
+}
+.page-builder__variant {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2rem;
+  padding: 0 0.5rem;
+  font-size: 0.75rem;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 1px solid color-mix(in oklch, var(--color-board-ink) 18%, transparent);
+}
+.page-builder__variant[aria-pressed="true"] {
+  border-color: var(--color-board-ink);
+}
+.page-builder__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.page-builder__subhead {
+  margin: 0.5rem 0 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.page-builder__trigger {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  align-items: end;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid
+    color-mix(in oklch, var(--color-board-ink) 12%, transparent);
+}
+.page-builder__trigger > .page-builder__icon-button {
+  justify-self: end;
+}

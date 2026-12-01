@@ -15,6 +15,7 @@ import { PageFrameGridFields, PageGridPlacement } from "./PageFrameGridFields";
 import { PageSection } from "./PageSection";
 import { PageLinkFields, PageRouteFields } from "./PageSiteFields";
 import { PageTooltipFields } from "./PageTooltipFields";
+import { PageVariantFields } from "./PageVariantFields";
 import type { usePageCanvas } from "./usePageCanvas";
 
 const NONE = "none";
@@ -273,8 +274,10 @@ function StateInteraction({
 
 function ElementSettings({
   editor,
+  onEditComponent,
 }: {
   editor: ReturnType<typeof usePageCanvas>;
+  onEditComponent?: (id: string) => void;
 }) {
   const { element, box, doc, removeSelected, patchElement } = editor;
   if (!element) {
@@ -297,6 +300,7 @@ function ElementSettings({
           <Trash2 size={14} />
         </button>
       </div>
+      <PageVariantFields editor={editor} onEdit={onEditComponent} />
       <PageSection title="Position and size">
         <PlacementFields editor={editor} />
         <NestedGridPlacement
@@ -383,13 +387,16 @@ function ElementSettings({
 
 export function PageCanvasInspector({
   editor,
+  onEditComponent,
 }: {
   editor: ReturnType<typeof usePageCanvas>;
+  /** Opens a component's variants; absent while they are open. */
+  onEditComponent?: (id: string) => void;
 }) {
   return (
     <aside aria-label="Properties" className="page-builder__inspector">
       {editor.element ? (
-        <ElementSettings editor={editor} />
+        <ElementSettings editor={editor} onEditComponent={onEditComponent} />
       ) : (
         <PageSettings editor={editor} />
       )}

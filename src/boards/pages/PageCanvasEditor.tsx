@@ -18,6 +18,7 @@ import {
 } from "../shaders/shaderConfig";
 import { PageCanvasInspector } from "./PageCanvasInspector";
 import { PageCanvasStage } from "./PageCanvasStage";
+import { PageComponentEditor } from "./PageComponentEditor";
 import { PageDesignView } from "./PageDesignView";
 import { KIT_SHADER, PageInsertPanel, STOCK_SHADER } from "./PageInsertPanel";
 import { LayerDragProvider } from "./PageLayerDrag";
@@ -66,6 +67,17 @@ export function PageCanvasEditor({
     editor.elements.length ? "layers" : "insert"
   );
   const full = elements.length >= MAX_CONCEPT_ELEMENTS;
+  // The component whose variants fill the canvas, Framer's component view.
+  const [componentId, setComponentId] = useState<string | null>(null);
+  const component = editor.all.find(
+    (el) => el.id === componentId && el.group?.stateful
+  );
+  const openComponent = (id: string) => {
+    if (editor.all.some((el) => el.id === id && el.group?.stateful)) {
+      setComponentId(id);
+      setPlaying(false);
+    }
+  };
   /** One way in for a click on a tile and a drop on the page. */
   const insert = (value: string, placement?: LibraryPlacement) => {
     if (value.startsWith(KIT_SHADER)) {
@@ -96,6 +108,11 @@ export function PageCanvasEditor({
     const typing =
       event.target instanceof HTMLElement &&
       event.target.closest("input, textarea, select, [contenteditable=true]");
+    if (component && event.key === "Escape") {
+      event.preventDefault();
+      setComponentId(null);
+      return;
+    }
     if (selected && !playing && !typing) {
       const command = event.metaKey || event.ctrlKey;
       if (!command && (event.key === "Delete" || event.key === "Backspace")) {
@@ -252,44 +269,59 @@ export function PageCanvasEditor({
       </aside>
       <PanelEdge label="component library" panels={widths} side="left" />
       <main className="page-builder__main">
-        <div
-          className="page-builder__workspace"
-          onPointerDown={(event) => {
-            if (
-              !playing &&
-              event.button === 0 &&
-              event.target instanceof Element &&
-              !event.target.closest(".page-design__component, button")
-            ) {
-              setSelected(null);
-            }
-          }}
-        >
+        {component && !playing ? (
+          <PageComponentEditor
+            component={component}
+            editor={editor}
+            onClose={() => {
+              setComponentId(null);
+              setSelected(component.id);
+            }}
+          />
+        ) : (
           <div
-            {...(playing
-              ? {}
-              : libraryDrop(Boolean(page.grid?.enabled), insert))}
-            className="page-builder__screen"
-            style={{ maxWidth: page.width }}
+            className="page-builder__workspace"
+            onPointerDown={(event) => {
+              if (
+                !playing &&
+                event.button === 0 &&
+                event.target instanceof Element &&
+                !event.target.closest(".page-design__component, button")
+              ) {
+                setSelected(null);
+              }
+            }}
           >
-            {playing ? (
-              <PageDesignView page={resolved} />
-            ) : (
-              <PageCanvasStage
-                onBox={setBox}
-                onSelect={setSelected}
-                page={resolved}
-                selected={selected}
-                stepIndex={at}
-              />
-            )}
+            <div
+              {...(playing
+                ? {}
+                : libraryDrop(Boolean(page.grid?.enabled), insert))}
+              className="page-builder__screen"
+              style={{ maxWidth: page.width }}
+            >
+              {playing ? (
+                <PageDesignView page={resolved} />
+              ) : (
+                <PageCanvasStage
+                  onBox={setBox}
+                  onOpen={openComponent}
+                  onSelect={setSelected}
+                  page={resolved}
+                  selected={selected}
+                  stepIndex={at}
+                />
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </main>
       <PanelEdge label="inspector" panels={widths} side="right" />
       <CanvasComponentKit.Provider value={page.kitId}>
         <KitStyleSyncProvider kitId={page.kitId}>
-          <PageCanvasInspector editor={editor} />
+          <PageCanvasInspector
+            editor={editor}
+            onEditComponent={component ? undefined : openComponent}
+          />
         </KitStyleSyncProvider>
       </CanvasComponentKit.Provider>
     </div>

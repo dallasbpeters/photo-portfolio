@@ -56,11 +56,14 @@ const SIDES: Record<ResizeHandle, string> = {
 export function PageCanvasStage({
   page,
   onBox,
+  onOpen,
   onSelect,
   selected,
   stepIndex,
 }: {
   onBox: (id: string, box: PageBox) => void;
+  /** A double click opens a component, as in Framer. */
+  onOpen?: (id: string) => void;
   onSelect: (id: string) => void;
   page: PageDesign;
   selected: string | null;
@@ -205,6 +208,7 @@ export function PageCanvasStage({
               <button
                 aria-label={`Move ${label}`}
                 className="page-builder__move"
+                onDoubleClick={() => onOpen?.(el.id)}
                 onFocus={() => onSelect(el.id)}
                 onKeyDown={(e) => nudge(e, el.id, i)}
                 onPointerCancel={cancel}

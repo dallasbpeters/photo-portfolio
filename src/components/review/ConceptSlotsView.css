@@ -192,3 +192,19 @@
   cursor: pointer;
   background-color: inherit;
 }
+
+.concept-states__variant {
+  display: grid;
+  min-width: 0;
+  animation: concept-state-in ease-out both;
+}
+@keyframes concept-state-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .concept-states__variant {
+    animation: none;
+  }
+}
