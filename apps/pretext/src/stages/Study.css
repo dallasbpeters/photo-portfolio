@@ -157,20 +157,6 @@ html:has(.study) {
   }
 }
 
-/* Closed, the Instructions strip says what opening it shows. */
-.study__instructions-hint {
-  margin-inline-start: 0.5rem;
-  font-style: italic;
-  font-weight: 400;
-  color: var(--muted);
-}
-
-.study__instructions
-  .accordion__trigger[aria-expanded="true"]
-  .study__instructions-hint {
-  display: none;
-}
-
 /* A fixed "Categories" label names what the tab row filters. */
 .study__categories {
   display: flex;

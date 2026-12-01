@@ -5,7 +5,6 @@ import FileDownloadIcon from "@hugeicons-pro/core-stroke-sharp/FileDownloadIcon"
 import FileValidationIcon from "@hugeicons-pro/core-stroke-sharp/FileValidationIcon";
 import { useState } from "react";
 import { Button } from "../kit/Button";
-import { Card } from "../kit/Card";
 import { Dialog } from "../kit/Dialog";
 import { Input } from "../kit/Input";
 import { Panel } from "../kit/Panel";
@@ -231,10 +230,10 @@ export function ScreeningProgressPanel({
             {total === 1 ? "paper" : "papers"} shortlisted
           </Text>
           {total === 0 && (
-            <Card>
+            <Text className="notice" variant="small">
               No papers are shortlisted. You can still add a paper directly in
               Full Text Review.
-            </Card>
+            </Text>
           )}
         </section>
         <section>

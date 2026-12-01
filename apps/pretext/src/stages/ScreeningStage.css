@@ -42,13 +42,6 @@
   align-items: center;
 }
 
-.screening__empty {
-  padding: 1.5rem 0.75rem;
-  text-align: center;
-  border: 1px dashed var(--color-border);
-  border-radius: var(--card-radius);
-}
-
 .screening__list {
   display: grid;
   gap: 0.875rem;
