@@ -129,6 +129,7 @@
   font-size: var(--control-font-size, 13px);
   font-weight: 600;
   overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
 .stage-stepper__item[data-status="not-yet-available"] .stage-stepper__title {
