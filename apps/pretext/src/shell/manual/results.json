@@ -1,7 +1,7 @@
 {
   "id": "results",
   "title": "Results & Findings",
-  "intro": "Results & Findings is where you turn your parsed tables and figures into findings: concise statements of what each one shows. You check each table against your source, generate findings with Pretext or write them yourself, then edit and approve them. Approved findings become the basis of your manuscript's Results section, and approved findings you mark as Key go on to Evidence Screening and Full Text Review.",
+  "intro": "Results & Findings is where you turn the tables and figures from your files into findings: concise statements of what each one shows. You check each table against your source, generate findings with Pretext or write them yourself, then edit and approve them. Approved findings become the basis of your manuscript's Results section, and approved findings you mark as Key go on to Evidence Screening and Full Text Review.",
   "sections": [
     {
       "title": "Key ideas",
@@ -191,7 +191,7 @@
         },
         {
           "title": "Synthesis",
-          "body": "Synthesising doesn't take the source findings out of the pipeline. Each source finding keeps its own approval and Key mark and goes on to Evidence Screening and the manuscript according to them, whether or not the synthesised finding is generated or approved. If you only want the synthesis discussed against the literature, remove the Key mark from its sources."
+          "body": "Synthesising doesn't take the source findings out of the later stages. Each source finding keeps its own approval and Key mark and goes on to Evidence Screening and the manuscript according to them, whether or not the synthesised finding is generated or approved. If you only want the synthesis discussed against the literature, remove the Key mark from its sources."
         },
         {
           "title": "Synthesis",
