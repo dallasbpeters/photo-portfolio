@@ -1,0 +1,44 @@
+/* The kit editor's Sync to the demo group (KitSiteSync.tsx). */
+.kit-site-sync__status {
+  margin: 0;
+  font-weight: 600;
+}
+
+.kit-site-sync__status[data-state="pending"] {
+  color: var(--warning, #b45309);
+}
+
+.kit-site-sync__status[data-state="unreachable"],
+.kit-site-sync__status[data-state="error"] {
+  color: var(--destructive, #b91c1c);
+}
+
+.kit-site-sync__note {
+  margin: 0;
+  font-size: 0.8125rem;
+  opacity: 0.75;
+}
+
+.kit-site-sync__changes {
+  display: grid;
+  gap: 0.5rem;
+  max-height: 18rem;
+  padding: 0;
+  margin: 0;
+  overflow-y: auto;
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+  list-style: none;
+
+  & ul {
+    display: grid;
+    gap: 0.125rem;
+    padding-inline-start: 0.75rem;
+    margin: 0.125rem 0 0;
+    list-style: none;
+  }
+
+  & del {
+    opacity: 0.6;
+  }
+}

@@ -1,11 +1,15 @@
 import RefreshIcon from "@hugeicons-pro/core-stroke-sharp/RefreshIcon";
 import { useCallback, useEffect, useState } from "react";
+import {
+  kitDiff,
+  type RuleChange,
+  revisionOf,
+} from "../../../../config/kitDiff";
 import { Badge, type BadgeVariant } from "../kit/Badge";
 import { Button } from "../kit/Button";
 import { Card } from "../kit/Card";
 import { Text } from "../kit/Text";
 import { Glyph } from "../stages/Glyph";
-import { kitDiff, type RuleChange, revisionOf } from "./kitDiff";
 import "./KitSync.css";
 
 /**

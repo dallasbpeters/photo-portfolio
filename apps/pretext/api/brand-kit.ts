@@ -15,6 +15,9 @@ export default {
       const { css } = await liveStyles();
       return new Response(css, {
         headers: {
+          // Public CSS; the kit editor on dallaspeters.com reads it to
+          // check and sync (src/components/admin/KitSiteSync.tsx).
+          "Access-Control-Allow-Origin": "*",
           "Cache-Control": "public, max-age=0, must-revalidate",
           "CDN-Cache-Control":
             "public, s-maxage=60, stale-while-revalidate=86400",

@@ -10,6 +10,7 @@ import {
   resolveKitDoc,
   sanitizeKitDoc,
 } from "../../../config/brandKit.js";
+import { docsSlugOf } from "../../../config/docsSite.js";
 import { withLinkedPalette } from "../../../config/kitComponentLink.js";
 import { useProofBoard } from "../../boards/brand/useProofBoard";
 import type { BrandKit } from "../../services/brandKitService";
@@ -32,6 +33,7 @@ import { EditorBlock, useCollapsedBlocks } from "./EditorBlock";
 import { EditorShell, PanelGroup } from "./EditorShell";
 import { KitA11yScan } from "./KitA11yScan";
 import { KitNodeStyle } from "./KitNodeStyle";
+import { KitSiteSync } from "./KitSiteSync";
 import { type KitSaveState, useKitAutosave } from "./useKitAutosave";
 import "../../styles/primitives.css";
 import "../../styles/adminChrome.css";
@@ -207,6 +209,12 @@ export function KitEditor({
               </div>
             ) : null}
           </PanelGroup>
+
+          {docsSlugOf(kit.name) === "pretext" ? (
+            <PanelGroup title="Sync to the demo">
+              <KitSiteSync kitName={kit.name} saveState={state} />
+            </PanelGroup>
+          ) : null}
 
           <PanelGroup title="Settings">
             <div className="editor-shell__field">
