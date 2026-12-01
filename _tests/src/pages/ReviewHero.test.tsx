@@ -68,7 +68,5 @@ it("links the brand guide for a signed-in admin", async () => {
   authStorage.setToken("admin-token");
   const labels = await linkLabels();
   expect(labels).toContain("Brand guide →");
-  expect(
-    host?.querySelector('a[href="/brand/kit-1"]')
-  ).not.toBeNull();
+  expect(host?.querySelector('a[href="/brand/kit-1"]')).not.toBeNull();
 });
