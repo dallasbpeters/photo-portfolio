@@ -1,0 +1,83 @@
+/*
+ * Breadcrumb. Its look comes from the brand kit through --breadcrumb-*
+ * custom properties when the kit defines them; until then it follows the
+ * kit's link and text colors.
+ */
+.breadcrumb {
+  --breadcrumb-font-size: 0.875rem;
+  --breadcrumb-gap: 0.375rem;
+
+  min-width: 0;
+  font-family: var(--font-primary);
+  font-size: var(--breadcrumb-font-size);
+  line-height: 1.25;
+}
+
+.breadcrumb__items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--breadcrumb-gap);
+  align-items: center;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.breadcrumb__item {
+  display: inline-flex;
+  gap: var(--breadcrumb-gap);
+  align-items: center;
+  min-width: 0;
+}
+
+.breadcrumb__separator {
+  display: inline-flex;
+  color: var(--breadcrumb-separator-color, var(--color-muted-ink));
+}
+
+.breadcrumb__link,
+.breadcrumb__parent {
+  color: var(--breadcrumb-link-color, var(--color-muted-ink));
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, currentColor 35%, transparent);
+  text-underline-offset: 0.2em;
+  border-radius: 2px;
+}
+
+.breadcrumb__link:hover,
+.breadcrumb__parent:hover {
+  color: var(--breadcrumb-link-hover-color, var(--color-ink));
+  text-decoration-color: currentColor;
+}
+
+.breadcrumb__link:focus-visible,
+.breadcrumb__parent:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.breadcrumb__current {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: var(--breadcrumb-current-font-weight, 600);
+  color: var(--breadcrumb-current-color, var(--color-ink));
+  white-space: nowrap;
+}
+
+.breadcrumb__parent {
+  display: none;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+/* Narrow: only the way up, named for where it goes. */
+@media (max-width: 640px) {
+  .breadcrumb__items {
+    display: none;
+  }
+
+  .breadcrumb__parent {
+    display: inline-flex;
+  }
+}

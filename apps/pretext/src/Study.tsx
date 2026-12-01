@@ -2,9 +2,10 @@ import BookOpen01Icon from "@hugeicons-pro/core-stroke-sharp/BookOpen01Icon";
 import InfoIcon from "@hugeicons-pro/core-stroke-sharp/InfoIcon";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Accordion } from "./kit/Accordion";
+import { Breadcrumb, type BreadcrumbItem } from "./kit/Breadcrumb";
 import { Link } from "./kit/Link";
 import { Text } from "./kit/Text";
-import { stages } from "./navigation";
+import { projectPath, stages, useProjects } from "./navigation";
 import { ResearchStage } from "./ResearchStage";
 import { CategoryTabs } from "./stages/CategoryTabs";
 import {
@@ -30,7 +31,8 @@ import {
   StageTip,
   StudyTips,
 } from "./stages/StudyTips";
-import { useStudy } from "./stages/useStudy";
+import { resultById } from "./stages/studyData";
+import { type StudyState, useStudy } from "./stages/useStudy";
 import "./stages/Study.css";
 
 const NARROW = "(max-width: 760px)";
@@ -370,6 +372,42 @@ function StudySideRight(props: StudySideRightProps) {
  * Below: extracted content on the left, the stage in the middle, the
  * stage's summary on the right. Scrolling the stage contracts the strip.
  */
+/** The table or figure open in Project setup, by the name it shows. */
+const resultName = (state: StudyState, id: string): string | null =>
+  state.resultLabels[id] || (resultById.get(id)?.label ?? null);
+
+/**
+ * Where you are, from the project root: Projects › the project › the stage
+ * (› the result open in Project setup). Each link is named for where it
+ * goes; earlier stages are a step back through the stepper above.
+ */
+function StudyBreadcrumb({
+  onCloseView,
+  project,
+  stage,
+  view,
+}: {
+  onCloseView: () => void;
+  project: string;
+  stage: number;
+  view: string | null;
+}) {
+  const { projects } = useProjects();
+  const name = projects.find((p) => p.id === project)?.name ?? project;
+  const [stageName, , slug] = stages[stage];
+  const items: BreadcrumbItem[] = [
+    { href: "#/dashboard", label: "Projects" },
+    { href: projectPath(project, stages[0][2]), label: name },
+    {
+      href: projectPath(project, slug),
+      label: stageName,
+      ...(view ? { onSelect: onCloseView } : {}),
+    },
+    ...(view ? [{ label: view }] : []),
+  ];
+  return <Breadcrumb className="study__breadcrumb" items={items} />;
+}
+
 export function Study({ project, stage }: { project: string; stage: number }) {
   const { state, update } = useStudy(project);
   const [leftOpen, setLeftOpen] = useState(() => !isNarrow());
@@ -488,6 +526,12 @@ export function Study({ project, stage }: { project: string; stage: number }) {
           stage={stage}
           state={state}
         />
+        <StudyBreadcrumb
+          onCloseView={closeResult}
+          project={project}
+          stage={stage}
+          view={viewing && stage === 0 ? resultName(state, viewing) : null}
+        />
       </div>
       <StageInstructions key={stage} stage={stage} />
       {stage === 2 && groups.length > 1 ? (
@@ -568,7 +612,6 @@ export function Study({ project, stage }: { project: string; stage: number }) {
             {viewing ? (
               <IngestionResultView
                 id={viewing}
-                onBack={closeResult}
                 project={project}
                 state={state}
               />
