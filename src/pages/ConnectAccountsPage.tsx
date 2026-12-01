@@ -82,9 +82,14 @@ export default function ConnectAccountsPage() {
       <header className="connect-page__head">
         <h1 className="connect-page__title">Connect your accounts</h1>
         <p className="connect-page__hint">
-          For {info.kitName}. Pick a network, then sign in to your own account
-          on its page. You come back here when it's done. Your password goes
-          only to the network.
+          For {info.kitName}. Connecting lets Dallas Peters publish{" "}
+          {info.kitName}'s social posts to these accounts when you're ready to
+          go live. You don't need it to review anything, so skip this page until
+          then.
+        </p>
+        <p className="connect-page__hint">
+          Pick a network, then sign in to your own account on its page. You come
+          back here when it's done. Your password goes only to the network.
         </p>
       </header>
 
