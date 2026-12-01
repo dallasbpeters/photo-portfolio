@@ -50,8 +50,8 @@
 .guide-hero__card {
   position: relative;
   z-index: 1;
-  /* A 4:3 landscape, cropped to fit, never so tall it leaves no name. */
-  width: min(74%, calc((100svh - var(--guide-bar-h)) * 0.62 * 4 / 3));
+  /* A 4:3 landscape as large as the screen allows, the cover filling it. */
+  width: min(92%, calc((100svh - var(--guide-bar-h)) * 0.84 * 4 / 3));
 }
 
 /* The card shows the picture only: no caption, no second shadow. */
@@ -60,6 +60,7 @@
 }
 
 .guide-hero__card .hub-slot__picture {
+  place-items: stretch;
   border-radius: 1.25rem;
   box-shadow: none;
 }
@@ -129,4 +130,12 @@
 /* The arrow's jump stops right under the bar, with none of the hero left. */
 .guide-shell__main #guide-index {
   scroll-margin-top: var(--guide-bar-h);
+}
+
+/* The cover fills the whole card, cropped at its edges, never letterboxed. */
+.guide-hero__card .hub-slot__picture > img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
 }
