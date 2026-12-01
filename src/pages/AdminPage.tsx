@@ -9,6 +9,7 @@ import { BoardsPanel } from "../components/admin/BoardsPanel";
 import { BrandKitsPanel } from "../components/admin/BrandKitsPanel";
 import { ChangePasswordForm } from "../components/admin/ChangePasswordForm";
 import { CollectionsPanel } from "../components/admin/CollectionsPanel";
+import { CommentsPanel } from "../components/admin/CommentsPanel";
 import { ConfirmProvider } from "../components/admin/ConfirmProvider";
 import { FramesInventory } from "../components/admin/FramesInventory";
 import { InvoicesPanel } from "../components/admin/InvoicesPanel";
@@ -77,6 +78,7 @@ const SECTIONS = [
   { end: false, label: "Pages", to: "/admin/pages" },
   { end: false, label: "Proposals", to: "/admin/proposals" },
   { end: false, label: "Reviews", to: "/admin/reviews" },
+  { end: false, label: "Comments", to: "/admin/comments" },
   { end: false, label: "Invoices", to: "/admin/invoices" },
   { end: false, label: "Models", to: "/admin/models" },
   { end: false, label: "People", to: "/admin/people" },
@@ -218,6 +220,7 @@ export function AdminPage() {
                 <Route element={<ProposalsPanel />} path="proposals" />
                 <Route element={<ProposalsPanel />} path="proposals/:slug" />
                 <Route element={<ReviewsPanel />} path="reviews" />
+                <Route element={<CommentsPanel />} path="comments" />
                 <Route element={<ReviewsPanel />} path="reviews/:slug" />
                 <Route element={<InvoicesPanel />} path="invoices" />
                 <Route

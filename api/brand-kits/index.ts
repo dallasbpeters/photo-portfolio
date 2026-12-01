@@ -12,6 +12,7 @@ import {
   saveComponent,
 } from "../_lib/brandComponents.js";
 import { writeGuidelines } from "../_lib/brandGuidelines.js";
+import { listAllKitComments } from "../_lib/brandKitComments.js";
 import { loadKit, loadKits, writeKitVersion } from "../_lib/brandKitStore.js";
 import { componentDocs } from "../_lib/componentDocs.js";
 import { handleCors } from "../_lib/cors.js";
@@ -125,6 +126,11 @@ async function handleGet(
   }
   if (!user) {
     return res.status(401).json({ error: "Unauthorized" });
+  }
+  // Every guide's comments, for the admin's Comments page (_lib/brandKitComments.ts).
+  if (req.query.comments === "all") {
+    res.setHeader("Cache-Control", "private, no-store");
+    return res.status(200).json({ comments: await listAllKitComments(sql) });
   }
   // Saved photo-editor looks ride on this endpoint (see _lib/savedLooks.ts).
   if (req.query.looks) {

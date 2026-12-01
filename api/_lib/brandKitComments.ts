@@ -1,0 +1,189 @@
+import { MAX_COMMENT_BODY } from "../../config/comments.js";
+import type { getSql } from "./db.js";
+import { notify } from "./notify.js";
+import { toIso } from "./timestamps.js";
+
+/**
+ * Comments on a brand guide, each about one section (patch 062). Left from the
+ * guide by whoever is signed in, and never shown on the guide itself: they are
+ * read, answered, resolved and deleted on the admin's Comments page, and each
+ * new one goes to the notification bell like a client's comment on a review.
+ *
+ * GET /api/brand-kits?comments=all lists every kit's; POST /api/brand-kits/<id>
+ * with `comment` set adds, replies to, resolves or deletes one.
+ */
+
+type Sql = ReturnType<typeof getSql>;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const NAME_PARTS = /[._-]+/;
+const MAX_SECTION = 80;
+
+interface Row {
+  anchor: string;
+  author: string;
+  body: string;
+  created_at: string | Date;
+  id: string;
+  kit_id: string;
+  kit_name: string;
+  parent_id: string | null;
+  resolved: boolean;
+  section: string;
+}
+
+export interface BrandKitCommentDto {
+  anchor: string;
+  author: string;
+  body: string;
+  createdAt: string;
+  id: string;
+  kitId: string;
+  kitName: string;
+  /** The comment this answers; null for a comment left on the guide. */
+  parentId: string | null;
+  resolved: boolean;
+  section: string;
+}
+
+const toDto = (row: Row): BrandKitCommentDto => ({
+  anchor: row.anchor,
+  author: row.author,
+  body: row.body,
+  createdAt: toIso(row.created_at),
+  id: row.id,
+  kitId: row.kit_id,
+  kitName: row.kit_name,
+  parentId: row.parent_id,
+  resolved: row.resolved,
+  section: row.section,
+});
+
+const text = (value: unknown, max: number): string =>
+  typeof value === "string" ? value.trim().slice(0, max) : "";
+
+/** "dallas.peters@x.com" → "Dallas Peters": a name to sign the comment with. */
+export const authorOf = (email: string): string =>
+  (email.split("@")[0] ?? email)
+    .split(NAME_PARTS)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ") || email;
+
+/** The newest 1,000 comments and replies, oldest first, with their kit's name. */
+export const listAllKitComments = async (
+  sql: Sql
+): Promise<BrandKitCommentDto[]> => {
+  const rows = (await sql`
+    SELECT c.id, c.kit_id, k.name AS kit_name, c.parent_id, c.section,
+      c.anchor, c.author, c.body, c.resolved, c.created_at
+    FROM brand_kit_comments c
+    JOIN brand_kits k ON k.id = c.kit_id
+    ORDER BY c.created_at DESC
+    LIMIT 1000
+  `) as Row[];
+  // The newest thousand, handed back oldest first.
+  return rows.reverse().map(toDto);
+};
+
+interface Out {
+  body: unknown;
+  status: number;
+}
+
+const OK: Out = { body: { ok: true }, status: 200 };
+
+const addComment = async (
+  sql: Sql,
+  kitId: string,
+  input: Record<string, unknown>,
+  email: string
+): Promise<Out> => {
+  const section = text(input.section, MAX_SECTION);
+  const body = text(input.body, MAX_COMMENT_BODY);
+  if (!(section && body)) {
+    return { body: { error: "Write a comment first" }, status: 400 };
+  }
+  const anchor = text(input.anchor, MAX_SECTION);
+  const kit = (await sql`
+    SELECT name FROM brand_kits WHERE id = ${kitId} LIMIT 1
+  `) as { name: string }[];
+  if (kit.length === 0) {
+    return { body: { error: "Brand kit not found" }, status: 404 };
+  }
+  const author = authorOf(email);
+  const rows = (await sql`
+    INSERT INTO brand_kit_comments (kit_id, section, anchor, author, body)
+    VALUES (${kitId}, ${section}, ${anchor}, ${author}, ${body})
+    RETURNING id
+  `) as { id: string }[];
+  await notify(sql, {
+    body: `${author}: ${body}`,
+    dedupeKey: `brand-comment-${rows[0].id}`,
+    kind: "brand.comment",
+    subjectId: kitId,
+    subjectType: "brand-kit",
+    title: `New comment on ${kit[0].name} · ${section}`,
+    url: "/admin/comments",
+  });
+  return { body: { id: rows[0].id }, status: 201 };
+};
+
+/** Answers a comment: a reply in the same kit and section. */
+const reply = async (
+  sql: Sql,
+  kitId: string,
+  parentId: string,
+  input: Record<string, unknown>,
+  email: string
+): Promise<Out> => {
+  const body = text(input.body, MAX_COMMENT_BODY);
+  if (!body) {
+    return { body: { error: "Write a reply first" }, status: 400 };
+  }
+  const rows = (await sql`
+    INSERT INTO brand_kit_comments
+      (kit_id, parent_id, section, anchor, author, body)
+    SELECT kit_id, id, section, anchor, ${authorOf(email)}, ${body}
+    FROM brand_kit_comments
+    WHERE id = ${parentId} AND kit_id = ${kitId} AND parent_id IS NULL
+    RETURNING id
+  `) as { id: string }[];
+  return rows[0]
+    ? { body: { id: rows[0].id }, status: 201 }
+    : { body: { error: "Comment not found" }, status: 404 };
+};
+
+/** Adds, replies to, resolves or deletes a comment, by `input.comment`. */
+export const kitCommentAction = async (
+  sql: Sql,
+  kitId: string,
+  input: Record<string, unknown>,
+  email: string
+): Promise<Out> => {
+  if (input.comment === "add") {
+    return await addComment(sql, kitId, input, email);
+  }
+  const id = typeof input.id === "string" ? input.id : "";
+  if (!UUID.test(id)) {
+    return { body: { error: "A comment id is required" }, status: 400 };
+  }
+  if (input.comment === "reply") {
+    return await reply(sql, kitId, id, input, email);
+  }
+  if (input.comment === "resolve") {
+    const rows = (await sql`
+      UPDATE brand_kit_comments SET resolved = ${input.resolved !== false}
+      WHERE id = ${id} AND kit_id = ${kitId}
+      RETURNING id
+    `) as { id: string }[];
+    return rows[0] ? OK : { body: { error: "Comment not found" }, status: 404 };
+  }
+  if (input.comment === "delete") {
+    await sql`
+      DELETE FROM brand_kit_comments WHERE id = ${id} AND kit_id = ${kitId}
+    `;
+    return OK;
+  }
+  return { body: { error: "Unknown comment action" }, status: 400 };
+};

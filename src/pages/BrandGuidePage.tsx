@@ -5,6 +5,7 @@ import { Toaster, toast } from "sonner";
 import useSWR from "swr";
 import { parseFontRef } from "../../config/fontRef.js";
 import { ColorHub } from "../components/brandGuide/GuideColor";
+import { GuideCommentsProvider } from "../components/brandGuide/GuideComments";
 import {
   StorySection,
   ValuesSection,
@@ -172,6 +173,17 @@ export function BrandGuidePage() {
     }
   }, [kit]);
 
+  // A link to one section (#color, from the Comments page) lands before the
+  // guide has loaded, so the browser has nothing to scroll to: go there once
+  // the kit is in.
+  const loaded = Boolean(kit);
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (loaded && id) {
+      document.getElementById(id)?.scrollIntoView({ block: "start" });
+    }
+  }, [loaded]);
+
   // The window behind the guide (overscroll, the hero's edges) in the kit's
   // Background too, not the site's own dark ground.
   const ground = doc
@@ -225,157 +237,159 @@ export function BrandGuidePage() {
     doc.logos.find((l) => LIGHT_LOGO.test(l.label)) ?? doc.logos[0];
 
   return (
-    <div className="doc-shell guide guide-shell" style={theme}>
-      <Toaster
-        position="top-center"
-        toastOptions={{
-          style: {
-            background: "var(--guide-surface)",
-            borderColor: "var(--guide-rule)",
-            color: "var(--guide-ink)",
-            fontFamily: "inherit",
-          },
-        }}
-      />
-      <GuideBar
-        actions={
-          <>
-            <button
-              className="guide-btn"
-              disabled={writingGuides}
-              onClick={() => void writeGuidelines()}
-              title="Have Claude write the brand's guidelines from this kit"
-              type="button"
-            >
-              <PenLine aria-hidden size={14} />
-              {writingGuides ? "Writing…" : "Write guidelines"}
-            </button>
-            {hasPages ? null : (
-              <MakePages again={false} className="guide-btn" kit={kit} />
-            )}
-            {/* Up here as well as by the posts: down the page, it was missed. */}
-            <Link
-              className="guide-btn"
-              title="Every social post, to change its words, platform and picture"
-              to={`/admin/brand-kits/${kit.id}/social`}
-            >
-              <Megaphone aria-hidden size={14} /> Social posts
-            </Link>
-            <button
-              className="guide-btn"
-              onClick={() => window.print()}
-              type="button"
-            >
-              <Printer aria-hidden size={14} /> Print
-            </button>
-            <button
-              className="guide-btn guide-btn--fill"
-              onClick={() => void downloadDesignMd(kit.id)}
-              title="The brand as DESIGN.md, for coding and design agents"
-              type="button"
-            >
-              <FileText aria-hidden size={14} /> DESIGN.md
-            </button>
-          </>
-        }
-        logo={lightLogo?.url}
-        name={kit.name}
-      />
-      <GuideRail parts={parts} />
-
-      <main className="guide-shell__main">
-        <GuideHero
-          doc={doc}
-          name={kit.name}
-          onDown={() =>
-            document
-              .getElementById("guide-index")
-              ?.scrollIntoView({ behavior: "smooth", block: "start" })
+    <GuideCommentsProvider kitId={kit.id}>
+      <div className="doc-shell guide guide-shell" style={theme}>
+        <Toaster
+          position="top-center"
+          toastOptions={{
+            style: {
+              background: "var(--guide-surface)",
+              borderColor: "var(--guide-rule)",
+              color: "var(--guide-ink)",
+              fontFamily: "inherit",
+            },
+          }}
+        />
+        <GuideBar
+          actions={
+            <>
+              <button
+                className="guide-btn"
+                disabled={writingGuides}
+                onClick={() => void writeGuidelines()}
+                title="Have Claude write the brand's guidelines from this kit"
+                type="button"
+              >
+                <PenLine aria-hidden size={14} />
+                {writingGuides ? "Writing…" : "Write guidelines"}
+              </button>
+              {hasPages ? null : (
+                <MakePages again={false} className="guide-btn" kit={kit} />
+              )}
+              {/* Up here as well as by the posts: down the page, it was missed. */}
+              <Link
+                className="guide-btn"
+                title="Every social post, to change its words, platform and picture"
+                to={`/admin/brand-kits/${kit.id}/social`}
+              >
+                <Megaphone aria-hidden size={14} /> Social posts
+              </Link>
+              <button
+                className="guide-btn"
+                onClick={() => window.print()}
+                type="button"
+              >
+                <Printer aria-hidden size={14} /> Print
+              </button>
+              <button
+                className="guide-btn guide-btn--fill"
+                onClick={() => void downloadDesignMd(kit.id)}
+                title="The brand as DESIGN.md, for coding and design agents"
+                type="button"
+              >
+                <FileText aria-hidden size={14} /> DESIGN.md
+              </button>
+            </>
           }
+          logo={lightLogo?.url}
+          name={kit.name}
         />
-        <section className="guide-intro" id="guide-index">
-          <p className="guide-eyebrow">Brand guide · v{kit.version ?? 0}</p>
-          {kit.parentName ? (
-            <p className="guide-lede">A sub-brand of {kit.parentName}.</p>
+        <GuideRail parts={parts} />
+
+        <main className="guide-shell__main">
+          <GuideHero
+            doc={doc}
+            name={kit.name}
+            onDown={() =>
+              document
+                .getElementById("guide-index")
+                ?.scrollIntoView({ behavior: "smooth", block: "start" })
+            }
+          />
+          <section className="guide-intro" id="guide-index">
+            <p className="guide-eyebrow">Brand guide · v{kit.version ?? 0}</p>
+            {kit.parentName ? (
+              <p className="guide-lede">A sub-brand of {kit.parentName}.</p>
+            ) : null}
+            <GuideIndex parts={parts} />
+          </section>
+
+          <GuidePartHead count={parts.length} index={0} part={parts[0]} />
+          <StorySection doc={doc} />
+          <ValuesSection doc={doc} />
+          <VoiceSection doc={doc} />
+
+          <GuidePartHead count={parts.length} index={1} part={parts[1]} />
+          <LogoHub doc={doc} />
+          <TypeHub doc={doc} />
+          <ColorHub brand={kit.name} doc={doc} />
+          <ImageryHub doc={doc} />
+          {doc.shaders.length > 0 ? (
+            <section className="guide-sec" id="shaders">
+              <GuideSectionHead title="Effects" />
+              <ShaderSection shaders={doc.shaders} />
+            </section>
           ) : null}
-          <GuideIndex parts={parts} />
-        </section>
+          {doc.motion.length > 0 ? (
+            <section className="guide-sec" id="motion">
+              <GuideSectionHead
+                intro="The brand's animations, playing. Drag across one, or use its controls, to step through it."
+                title="Motion"
+              />
+              <MotionSection motion={doc.motion} />
+            </section>
+          ) : null}
+          <StationeryHub doc={doc} />
+          <InUseHub doc={doc} />
 
-        <GuidePartHead count={parts.length} index={0} part={parts[0]} />
-        <StorySection doc={doc} />
-        <ValuesSection doc={doc} />
-        <VoiceSection doc={doc} />
+          <GuidePartHead count={parts.length} index={2} part={parts[2]} />
 
-        <GuidePartHead count={parts.length} index={1} part={parts[1]} />
-        <LogoHub doc={doc} />
-        <TypeHub doc={doc} />
-        <ColorHub brand={kit.name} doc={doc} />
-        <ImageryHub doc={doc} />
-        {doc.shaders.length > 0 ? (
-          <section className="guide-sec" id="shaders">
-            <GuideSectionHead title="Effects" />
-            <ShaderSection shaders={doc.shaders} />
+          {hasPages ? (
+            <section className="guide-sec" id="guidelines">
+              <GuideSectionHead
+                intro="The guidelines as pages, ready to present or print."
+                title="Guideline pages"
+              />
+              <GuideGuidelines kit={kit} />
+            </section>
+          ) : null}
+
+          <section className="guide-sec" id="social-posts">
+            <GuideSectionHead title="Social posts" />
+            <p className="guide-social__manage">
+              <Link
+                className="guide-btn"
+                to={`/admin/brand-kits/${kit.id}/social`}
+              >
+                Edit social posts
+              </Link>
+            </p>
+            {livePosts.length > 0 ? (
+              <GuideSocialPosts kit={kit} />
+            ) : (
+              <div className="guide-social__empty">
+                <p className="guide-subhead">No social posts yet</p>
+                <p>
+                  Select a frame on a canvas board and choose Add all platform
+                  previews in its toolbar. LinkedIn, X, and Facebook versions
+                  will appear here.
+                </p>
+              </div>
+            )}
           </section>
-        ) : null}
-        {doc.motion.length > 0 ? (
-          <section className="guide-sec" id="motion">
-            <GuideSectionHead
-              intro="The brand's animations, playing. Drag across one, or use its controls, to step through it."
-              title="Motion"
-            />
-            <MotionSection motion={doc.motion} />
+
+          <DownloadsHub
+            brand={kit.name}
+            doc={doc}
+            onDesignMd={() => void downloadDesignMd(kit.id)}
+          />
+
+          <section className="guide-sec" id="references">
+            <GuideSectionHead title="References" />
+            <ReferenceSection doc={doc} />
           </section>
-        ) : null}
-        <StationeryHub doc={doc} />
-        <InUseHub doc={doc} />
-
-        <GuidePartHead count={parts.length} index={2} part={parts[2]} />
-
-        {hasPages ? (
-          <section className="guide-sec" id="guidelines">
-            <GuideSectionHead
-              intro="The guidelines as pages, ready to present or print."
-              title="Guideline pages"
-            />
-            <GuideGuidelines kit={kit} />
-          </section>
-        ) : null}
-
-        <section className="guide-sec" id="social-posts">
-          <GuideSectionHead title="Social posts" />
-          <p className="guide-social__manage">
-            <Link
-              className="guide-btn"
-              to={`/admin/brand-kits/${kit.id}/social`}
-            >
-              Edit social posts
-            </Link>
-          </p>
-          {livePosts.length > 0 ? (
-            <GuideSocialPosts kit={kit} />
-          ) : (
-            <div className="guide-social__empty">
-              <p className="guide-subhead">No social posts yet</p>
-              <p>
-                Select a frame on a canvas board and choose Add all platform
-                previews in its toolbar. LinkedIn, X, and Facebook versions will
-                appear here.
-              </p>
-            </div>
-          )}
-        </section>
-
-        <DownloadsHub
-          brand={kit.name}
-          doc={doc}
-          onDesignMd={() => void downloadDesignMd(kit.id)}
-        />
-
-        <section className="guide-sec" id="references">
-          <GuideSectionHead title="References" />
-          <ReferenceSection doc={doc} />
-        </section>
-      </main>
-    </div>
+        </main>
+      </div>
+    </GuideCommentsProvider>
   );
 }

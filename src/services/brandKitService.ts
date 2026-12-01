@@ -37,6 +37,29 @@ export interface BrandKit {
   versionId: string | null;
 }
 
+/** A comment on one section of a kit's guide. See api/_lib/brandKitComments.ts. */
+export interface BrandKitComment {
+  /** The section's id on the guide page, to link back to it. */
+  anchor: string;
+  author: string;
+  body: string;
+  createdAt: string;
+  id: string;
+  kitId: string;
+  kitName: string;
+  /** The comment this answers; null for a comment left on the guide. */
+  parentId: string | null;
+  resolved: boolean;
+  /** The section's title, as the guide shows it. */
+  section: string;
+}
+
+export type BrandKitCommentAction =
+  | { anchor: string; body: string; comment: "add"; section: string }
+  | { body: string; comment: "reply"; id: string }
+  | { comment: "resolve"; id: string; resolved: boolean }
+  | { comment: "delete"; id: string };
+
 export interface BrandKitVersion {
   createdAt: string;
   doc: BrandKitDoc;
@@ -65,6 +88,29 @@ export const brandKitsApi = {
     return (await res.json()) as AdobeFamily[];
   },
   /** `parentId` makes it a sub-brand. One level only — see patch 032. */
+  /** Adds, answers, resolves or deletes a comment on the kit's guide. */
+  comment: async (id: string, action: BrandKitCommentAction): Promise<void> => {
+    const res = await fetch(`${apiBase()}/api/brand-kits/${id}`, {
+      body: JSON.stringify(action),
+      headers: jsonHeaders(),
+      method: "POST",
+    });
+    if (!res.ok) {
+      throw new Error(await readPageError(res, "Couldn't save the comment"));
+    }
+  },
+
+  /** Every kit's guide comments and replies, oldest first. */
+  comments: async (): Promise<BrandKitComment[]> => {
+    const res = await fetch(`${apiBase()}/api/brand-kits?comments=all`, {
+      headers: jsonHeaders(),
+    });
+    if (!res.ok) {
+      throw new Error(await readPageError(res, "Couldn't load the comments"));
+    }
+    return ((await res.json()) as { comments: BrandKitComment[] }).comments;
+  },
+
   create: async (
     name: string,
     doc?: BrandKitDoc,

@@ -5,6 +5,7 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { eq, sql as sqlExpr } from "drizzle-orm";
 import { MAX_KIT_NAME, sanitizeKitDoc } from "../../config/brandKit.js";
 import { getBearerUser } from "../_lib/auth.js";
+import { kitCommentAction } from "../_lib/brandKitComments.js";
 import {
   loadKit,
   loadKitVersions,
@@ -201,11 +202,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (!user) {
         return res.status(401).json({ error: "Unauthorized" });
       }
-      const out = await socialAction(
-        id,
-        parseJsonBody(req.body),
-        `${originOf(req)}/admin/brand-kits/${id}/social`
-      );
+      const input = parseJsonBody(req.body);
+      const out =
+        typeof input.comment === "string"
+          ? await kitCommentAction(sql, id, input, user.email)
+          : await socialAction(
+              id,
+              input,
+              `${originOf(req)}/admin/brand-kits/${id}/social`
+            );
       return res.status(out.status).json(out.body);
     }
     res.setHeader("Allow", "GET, PATCH, DELETE, POST");
