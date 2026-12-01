@@ -11,6 +11,7 @@
  * on a review with writing in it appends to that writing and never replaces it.
  */
 
+import { plainAuditText } from "./auditWording.js";
 import { type EditorDoc, isEditorDoc, newItemId } from "./proposal.js";
 import {
   PIN_KINDS,
@@ -100,9 +101,13 @@ const list = (v: unknown, max = MAX_ITEMS): Record<string, unknown>[] =>
       (x): x is Record<string, unknown> => typeof x === "object" && x !== null
     );
 
+/** Text the client reads, in the house wording (config/auditWording.ts). */
+const prose = (v: unknown, max = MAX_TEXT): string =>
+  plainAuditText(str(v, max));
+
 const cleanPoint = (raw: Record<string, unknown>): AuditPoint => ({
-  detail: str(raw.detail),
-  title: str(raw.title, 160),
+  detail: prose(raw.detail),
+  title: prose(raw.title, 160),
 });
 
 /**
@@ -119,14 +124,14 @@ export const sanitizeUxAudit = (
   const raw = (value ?? {}) as Record<string, unknown>;
   return {
     coverage: cleanCoverage(raw.coverage),
-    execSummary: str(raw.execSummary),
+    execSummary: prose(raw.execSummary),
     findings: list(raw.findings, MAX_FINDINGS)
       .map((f) => {
         const screenId = str(f.screenId, 64);
         return {
           area: str(f.area, 60),
-          detail: str(f.detail),
-          headline: str(f.headline, 160),
+          detail: prose(f.detail),
+          headline: prose(f.headline, 160),
           kind: PIN_KINDS.includes(f.kind as PinKind)
             ? (f.kind as PinKind)
             : "issue",
@@ -136,10 +141,10 @@ export const sanitizeUxAudit = (
         };
       })
       .filter((f) => f.headline || f.detail),
-    nowFraming: str(raw.nowFraming),
+    nowFraming: prose(raw.nowFraming),
     principles: list(raw.principles, MAX_PRINCIPLES)
       .map((p) => ({
-        detail: str(p.detail),
+        detail: prose(p.detail),
         name: str(p.name, 160),
         status: PRINCIPLE_STATUSES.includes(p.status as PrincipleStatus)
           ? (p.status as PrincipleStatus)

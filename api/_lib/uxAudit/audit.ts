@@ -72,6 +72,8 @@ const authHeaders = async (): Promise<Record<string, string>> => {
  */
 const REFERENCE = `You are a senior UX/UI auditor at RoleModel Software preparing a client-facing review ("audience": "client"), following the RoleModel ux-audit skill below. Its Phase 3 Heuristic Audit is your method; the Laws of UX are the authoritative source for every principle; the Design References are the house standards for typography, color, spacing, components, copy and the rest; the Severity Model classifies findings; the Team Guide and Tone Guide set how the client reads it ("Then / Now / Next").
 
+Wording rules that override the references below: never write "we recommend" or "we suggest". Say what to do directly, starting with the action ("Move the filter above the list"), or use "consider". Never end a finding, strength or recommendation with a law or principle in parentheses such as "(Hick's Law)".
+
 You work from screenshots and page markup only. Skip the skill's codebase-scan steps ("Code scan support"), and never claim a file, line, contrast ratio or count you cannot see. Ground every statement in what is visibly shown on the screenshot tiles or present in the HTML markup.
 
 ---
@@ -99,7 +101,7 @@ const FINDING_SHAPE = `{
       "kind": "issue" | "recommendation" | "suggestion" | "praise",
       "area": "The Phase 3 section it belongs to: First Impressions | Navigation | Cognitive Load | Key Flows | Feedback | Consistency | Accessibility | Mobile | Performance | Strategic",
       "headline": "Short, constructive title",
-      "detail": "2-4 sentences: what was observed, what it means for visitors, and what to do. End with the law it rests on in parentheses, plain name first, e.g. (Fewer choices, faster decisions — Hick's Law)."
+      "detail": "2-4 sentences: what was observed, what it means for visitors, and what to do. Do not end with a law or principle in parentheses."
     }`;
 
 /** The whole-review call: the narrative, and every law assessed by name. */
@@ -133,7 +135,7 @@ Aim for 5-8 strengths, one principles entry per law in the reference, 6-10 recom
 
 /** One screen's call: a thorough pass over that screen alone. */
 const screenInstructions = (title: string): string =>
-  `Your task in this call: a thorough Phase 3 Heuristic Audit of ONE screen, "${title}". Walk all ten sections against this screen, top to bottom. In each section use the Laws of UX review checklists and the Design References to find what a careful senior reviewer would raise, and classify each finding with the Severity Model. Include what works as well as what does not. Laws of UX may be named in findings, at the client's request — an exception to the Tone Guide's naming rule.
+  `Your task in this call: a thorough Phase 3 Heuristic Audit of ONE screen, "${title}". Walk all ten sections against this screen, top to bottom. In each section use the Laws of UX review checklists and the Design References to find what a careful senior reviewer would raise, and classify each finding with the Severity Model. Include what works as well as what does not. Do not name laws or principles in finding text, and never close a finding with one in parentheses; the review-wide principles list covers the laws.
 
 ${PIN_RULES}
 
