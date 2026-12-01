@@ -69,6 +69,10 @@ export function ResultsStage({
   const [chooserOpen, setChooserOpen] = useState(
     () => !window.matchMedia("(max-width: 760px)").matches
   );
+  // Phones: the Workspace drawer stays closed until opened (Study.css).
+  const [workspaceOpen, setWorkspaceOpen] = useState(
+    () => !window.matchMedia("(max-width: 760px)").matches
+  );
   const [findingExpanded, setFindingExpanded] = useState(true);
   const [manage, setManage] = useState(false);
   const [category, setCategory] = useState("all");
@@ -396,6 +400,8 @@ export function ResultsStage({
                 Continue to Evidence Screening
               </Button>
             }
+            onOpenChange={setWorkspaceOpen}
+            open={workspaceOpen}
             title="Workspace"
             variant="workspace"
           >

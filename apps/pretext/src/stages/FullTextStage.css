@@ -487,3 +487,11 @@
     white-space: normal;
   }
 }
+
+@media (max-width: 760px) {
+  .full-text__toolbar .full-text__actions {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+}

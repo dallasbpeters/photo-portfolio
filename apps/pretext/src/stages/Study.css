@@ -193,6 +193,13 @@ html:has(.study) {
     inset-inline-end: 0;
   }
 
+  /* One drawer at a time: the other edge tab hides while one is open. */
+  .study__body:has(> .study__side .panel__toggle[data-panel-open])
+    > .study__side
+    .panel__toggle:not([data-panel-open]) {
+    display: none;
+  }
+
   /* The page dims behind an open drawer. */
   .study__body:has(> .study__side .panel__toggle[data-panel-open])::before {
     position: fixed;
