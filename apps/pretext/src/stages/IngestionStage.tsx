@@ -10,11 +10,12 @@ import posthog from "../posthog";
 import { FileActions, useFileSelection } from "./FileSelection";
 import { IngestionGuide } from "./IngestionGuide";
 import type { Sorted } from "./IntakeDrop";
-import { StageAsk } from "./StageAsk";
+import { StudyDigest } from "./StudyDigest";
 import {
   type FileSection,
   fileSections,
   formatSize,
+  resultById,
   type StudyFile,
 } from "./studyData";
 import { type StudyState, type UpdateStudy, uploading } from "./useStudy";
@@ -164,6 +165,22 @@ function SectionCard({
   );
 }
 
+/** What Pretext pulled out of the study results, counted from the list. */
+function extractedSummary(state: StudyState) {
+  const rows = state.resultOrder.flatMap((id) => resultById.get(id) ?? []);
+  const figures = rows.filter((row) => row.kind === "figure").length;
+  const tables = rows.length - figures;
+  const count = (n: number, word: string) =>
+    `${n} ${word}${n === 1 ? "" : "s"}`;
+  const found = [
+    tables ? count(tables, "table") : "",
+    figures ? count(figures, "figure") : "",
+  ].filter(Boolean);
+  return found.length
+    ? `Pretext found ${found.join(" and ")}; review them in Results & Findings.`
+    : "Review what Pretext found in Results & Findings.";
+}
+
 export function IngestionStage({
   project,
   state,
@@ -215,10 +232,10 @@ export function IngestionStage({
   return (
     <div className="ingestion">
       <header className="stage-head">
-        <Text variant="h1">Data Ingestion</Text>
+        <Text variant="h1">Project setup</Text>
         <Text variant="lead">
-          Four short steps set the study up. Pretext reads every table and
-          figure as it arrives.
+          Upload your study data in four short steps. Pretext reads every table
+          and figure as it arrives.
         </Text>
         <div className="stage-head__badges">
           {/* Green, as a parsed file's tick is: done. Blue is kept for the
@@ -234,13 +251,12 @@ export function IngestionStage({
               {failed} failed {failed === 1 ? "upload" : "uploads"}
             </Badge>
           ) : null}
-          {state.done[0] ? <Badge variant="current-stage-complete" /> : null}
         </div>
       </header>
+      <StudyDigest project={project} state={state} />
       {state.done[0] ? (
-        <Card title="Current stage complete">
-          Every required document is in. Pretext found 5 tables and 7 figures;
-          review them in Results &amp; Findings. You can still add files here.
+        <Card title="Every required document is in">
+          {`${extractedSummary(state)} You can still add files here.`}
         </Card>
       ) : null}
       <IngestionGuide
@@ -271,10 +287,6 @@ export function IngestionStage({
           </div>
         </section>
       ) : null}
-      <StageAsk
-        chapterId="ingestion"
-        placeholder="Ask about this step, e.g. what counts as study context?"
-      />
       <FileActions
         clear={selection.clear}
         selected={selection.selected}

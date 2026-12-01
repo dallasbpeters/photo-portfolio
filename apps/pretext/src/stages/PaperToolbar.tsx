@@ -20,9 +20,22 @@ import {
   type UpdateStudy,
 } from "./useStudy";
 
-/** Why reviewing and scanning are off: there is nothing to read yet. */
-const NEEDS_TEXT =
-  "Add the article's full text first: upload the PDF or paste the text.";
+/** Shown in place of reviewing and scanning while there is nothing to read. */
+const NEEDS_TEXT = "Add the full text to review and scan this paper.";
+
+/** "3 linked passages across 2 findings and 1 topic", or that none are yet. */
+function linkSummary(passages: number, findings: number, topics: number) {
+  if (!passages) {
+    return "No passages linked yet";
+  }
+  const plural = (n: number, word: string) =>
+    `${n} ${word}${n === 1 ? "" : "s"}`;
+  const across = [
+    findings ? plural(findings, "finding") : "",
+    topics ? plural(topics, "topic") : "",
+  ].filter(Boolean);
+  return `${plural(passages, "linked passage")}${across.length ? ` across ${across.join(" and ")}` : ""}`;
+}
 
 export function PaperToolbar({
   selectedId,
@@ -54,9 +67,8 @@ export function PaperToolbar({
   ]);
   const topicIds = new Set(passages.flatMap((p) => p.topicIds ?? []));
   const linkedIds = new Set(links.map((l) => l.passageId));
-  const suggested = passages.filter(
-    (p) => isSuggestion(p) && !linkedIds.has(p.id)
-  ).length;
+  const findingCount = findings.filter((f) => findingIds.has(f.id)).length;
+  const topicCount = topics.filter((t) => topicIds.has(t.id)).length;
   const add = () => {
     if (!paper) {
       return;
@@ -133,10 +145,7 @@ export function PaperToolbar({
         </Button>
       </div>
       <Text variant="small">
-        {suggested} suggested · {linkedIds.size} linked ·{" "}
-        {findings.filter((f) => findingIds.has(f.id)).length}/{findings.length}{" "}
-        findings · {topics.filter((t) => topicIds.has(t.id)).length}/
-        {topics.length} topics
+        {linkSummary(linkedIds.size, findingCount, topicCount)}
       </Text>
       <div className="full-text__actions">
         <PaperFavourite
@@ -146,24 +155,24 @@ export function PaperToolbar({
           update={update}
           variant="ghost"
         />
-        <Button
-          aria-pressed={reviewed}
-          disabled={!sections.length}
-          leadingIcon={
-            <Glyph icon={reviewed ? CheckmarkCircle02Icon : CircleIcon} />
-          }
-          onClick={() =>
-            paper &&
-            update((s) => ({
-              ...s,
-              readPapers: toggleIn(s.readPapers, paper.id, !reviewed),
-            }))
-          }
-          title={sections.length ? undefined : NEEDS_TEXT}
-          variant="ghost"
-        >
-          {reviewed ? "Reviewed" : "Mark reviewed"}
-        </Button>
+        {sections.length ? (
+          <Button
+            aria-pressed={reviewed}
+            leadingIcon={
+              <Glyph icon={reviewed ? CheckmarkCircle02Icon : CircleIcon} />
+            }
+            onClick={() =>
+              paper &&
+              update((s) => ({
+                ...s,
+                readPapers: toggleIn(s.readPapers, paper.id, !reviewed),
+              }))
+            }
+            variant="ghost"
+          >
+            {reviewed ? "Reviewed" : "Mark reviewed"}
+          </Button>
+        ) : null}
         <Dialog
           footer={
             <>
@@ -197,14 +206,22 @@ export function PaperToolbar({
             value={excerpt}
           />
         </Dialog>
-        <Button
-          disabled={!(sections.length && (findings.length || topics.length))}
-          onClick={scan}
-          title={sections.length ? undefined : NEEDS_TEXT}
-          variant="ghost"
-        >
-          Scan for relevant passages
-        </Button>
+        {sections.length ? (
+          <Button
+            disabled={!(findings.length || topics.length)}
+            onClick={scan}
+            title={
+              findings.length || topics.length
+                ? undefined
+                : "Approve a finding or accept a topic to scan for it."
+            }
+            variant="ghost"
+          >
+            Scan for relevant passages
+          </Button>
+        ) : (
+          paper && <Text variant="small">{NEEDS_TEXT}</Text>
+        )}
       </div>
     </div>
   );

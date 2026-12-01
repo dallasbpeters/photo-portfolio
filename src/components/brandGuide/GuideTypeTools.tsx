@@ -43,7 +43,99 @@ function FacePills({
   );
 }
 
-/** A line to type into, in any of the kit's faces, at any weight and size. */
+/** The usual names of the weights. */
+const WEIGHT_NAMES: Record<number, string> = {
+  100: "Thin",
+  200: "Extra light",
+  300: "Light",
+  400: "Regular",
+  500: "Medium",
+  600: "Semibold",
+  700: "Bold",
+  800: "Extra bold",
+  900: "Black",
+};
+
+export const weightName = (weight: number): string =>
+  WEIGHT_NAMES[weight] ?? String(weight);
+
+const REGULAR = 400;
+
+/** Where in a face's weights Regular is, or the weight nearest it. */
+export const nearestRegular = (weights: number[]): number =>
+  weights.reduce(
+    (best, w, i) =>
+      Math.abs(w - REGULAR) < Math.abs((weights[best] ?? 0) - REGULAR)
+        ? i
+        : best,
+    0
+  );
+
+/** The sizes the waterfall sets the words at, largest first. */
+const WATERFALL = [96, 72, 48, 32, 24, 16] as const;
+
+type TesterMode = "specimen" | "waterfall";
+
+/**
+ * The line typed into. It is given its words once, when it appears: given
+ * them again on each key, the line would be redrawn and the caret lost.
+ */
+function SpecimenLine({
+  onWords,
+  style,
+  words,
+}: {
+  onWords: (words: string) => void;
+  style: CSSProperties;
+  words: string;
+}) {
+  return (
+    <textarea
+      aria-label="Type to try the face"
+      className="hub-tester__line hub-tester__pane"
+      defaultValue={words}
+      onChange={(e) => onWords(e.currentTarget.value)}
+      rows={1}
+      spellCheck={false}
+      style={style}
+    />
+  );
+}
+
+function ModeSwitch({
+  mode,
+  onMode,
+}: {
+  mode: TesterMode;
+  onMode: (mode: TesterMode) => void;
+}) {
+  return (
+    <fieldset
+      aria-label="Show as"
+      className="hub-tester__modes"
+      style={{ border: 0, margin: 0, minInlineSize: 0 }}
+    >
+      {(["specimen", "waterfall"] as const).map((m) => (
+        <button
+          aria-pressed={mode === m}
+          className="hub-tester__mode"
+          key={m}
+          onClick={() => onMode(m)}
+          type="button"
+        >
+          {m === "specimen" ? "Specimen" : "Waterfall"}
+        </button>
+      ))}
+    </fieldset>
+  );
+}
+
+/**
+ * A line to type into, in any of the kit's faces, at any weight and size,
+ * laid out as Perplexity's brand hub lays its type tester out: the face
+ * and weight named at the left, the menus and the size at the right, then
+ * the words. Waterfall shows the same words at six sizes at once.
+ */
 export function TypeTester({
   faces,
   sample,
@@ -52,8 +144,11 @@ export function TypeTester({
   sample: string;
 }) {
   const [index, setIndex] = useState(0);
-  const [weightAt, setWeightAt] = useState(0);
+  const [weightAt, setWeightAt] = useState<number | null>(null);
   const [size, setSize] = useState(SIZE_START);
+  const [mode, setMode] = useState<TesterMode>("specimen");
+  // What was typed, so the waterfall says it too.
+  const [words, setWords] = useState(sample);
   const face = faces[index] ?? faces[0];
   if (!face) {
     return null;
@@ -61,60 +156,85 @@ export function TypeTester({
   const weights = [
     ...new Set(face.weights.length > 0 ? face.weights : DEFAULT_WEIGHTS),
   ].sort((a, b) => a - b);
-  const weight = weights[Math.min(weightAt, weights.length - 1)] ?? 400;
+  // Regular, or the weight nearest it, until one is picked.
+  const shown = Math.min(
+    weightAt ?? nearestRegular(weights),
+    weights.length - 1
+  );
+  const weight = weights[shown] ?? 400;
+  const type = { fontFamily: familyOf(face), fontWeight: weight };
   return (
     <div className="hub-tester">
-      <div className="hub-tester__bar">
-        <FacePills
-          faces={faces}
-          index={index}
-          onPick={(i) => {
-            setIndex(i);
-            setWeightAt(0);
-          }}
+      <div className="hub-tester__head">
+        <p className="hub-tester__name">
+          {face.name} — {weightName(weight)}
+        </p>
+        <div className="hub-tester__tools">
+          {faces.length > 1 ? (
+            <label className="hub-tester__menu">
+              <span className="hub-tester__label">Typeface</span>
+              <select
+                onChange={(e) => {
+                  setIndex(Number(e.target.value));
+                  setWeightAt(null);
+                }}
+                value={index}
+              >
+                {faces.map((f, i) => (
+                  <option key={f.name + f.role} value={i}>
+                    {f.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          <label className="hub-tester__menu">
+            <span className="hub-tester__label">Weight</span>
+            <select
+              onChange={(e) => setWeightAt(Number(e.target.value))}
+              value={shown}
+            >
+              {weights.map((w, i) => (
+                <option key={w} value={i}>
+                  {weightName(w)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <ModeSwitch mode={mode} onMode={setMode} />
+          {mode === "specimen" ? (
+            <label className="hub-tester__size">
+              <span className="hub-tester__label">Size</span>
+              <input
+                max={SIZE_MAX}
+                min={SIZE_MIN}
+                onChange={(e) => setSize(Number(e.target.value))}
+                type="range"
+                value={size}
+              />
+              <span className="hub-tester__value">{size}px</span>
+            </label>
+          ) : null}
+        </div>
+      </div>
+      {mode === "specimen" ? (
+        <SpecimenLine
+          onWords={setWords}
+          style={{ ...type, fontSize: `${size}px` }}
+          words={words}
         />
-      </div>
-      <p
-        className="hub-tester__line"
-        contentEditable
-        spellCheck={false}
-        style={{
-          fontFamily: familyOf(face),
-          fontSize: `${size}px`,
-          fontWeight: weight,
-        }}
-        suppressContentEditableWarning
-      >
-        {sample}
-      </p>
-      <div className="hub-tester__controls">
-        <label className="hub-range">
-          <span className="hub-range__name">Weight</span>
-          <input
-            max={weights.length - 1}
-            min={0}
-            onChange={(e) => setWeightAt(Number(e.target.value))}
-            step={1}
-            type="range"
-            value={Math.min(weightAt, weights.length - 1)}
-          />
-          <span className="hub-range__value">{weight}</span>
-        </label>
-        <label className="hub-range">
-          <span className="hub-range__name">Size</span>
-          <input
-            max={SIZE_MAX}
-            min={SIZE_MIN}
-            onChange={(e) => setSize(Number(e.target.value))}
-            type="range"
-            value={size}
-          />
-          <span className="hub-range__value">{size}px</span>
-        </label>
-        <span className="hub-tester__spec">
-          {face.name} · {weights[0]}–{weights.at(-1)}
-        </span>
-      </div>
+      ) : (
+        <ol className="hub-tester__fall hub-tester__pane">
+          {WATERFALL.map((px) => (
+            <li className="hub-tester__step" key={px}>
+              <span className="hub-tester__value">{px}px</span>
+              <span style={{ ...type, fontSize: `${px}px` }}>
+                {words || sample}
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
     </div>
   );
 }

@@ -22,10 +22,12 @@ import { signScreens } from "../_lib/reviewImages.js";
 /**
  * Screens captured by the eve audit agent, for apps behind a login.
  *
- *   POST { slug, url, loginUrl?, pages? } → { session }
+ *   POST { slug, url, loginUrl?, pages?, flow? } → { session }
+ *        (with `flow`, only that flow is captured: "Review a flow")
  *   GET  ?session=…&slug=…               → { state: "running", phase }
  *                                         | { state: "done", screens, note }
  *                                         | { state: "failed", error }
+ *   DELETE ?session=…                    → 204, the agent stopped
  *
  * A brand merge writeup goes through the same agent (_lib/mergeAgent.ts):
  *
@@ -123,8 +125,11 @@ const start = async (req: VercelRequest, res: VercelResponse) => {
   const pages = Number.isInteger(body.pages)
     ? Math.min(MAX_AGENT_PAGES, Math.max(1, body.pages as number))
     : DEFAULT_AGENT_PAGES;
+  const flow =
+    typeof body.flow === "string" ? body.flow.trim().slice(0, 600) : "";
   const session = await startCapture({
     brief: cleanBrief(body.brief),
+    flow,
     loginUrl,
     pages,
     url,
@@ -159,6 +164,17 @@ const status = async (req: VercelRequest, res: VercelResponse) => {
     .json({ checks: capture.checks, note, screens, state: "done" });
 };
 
+/** Stops a capture the editor gave up on: the agent and its browser go. */
+const stop = async (req: VercelRequest, res: VercelResponse) => {
+  const session =
+    typeof req.query.session === "string" ? req.query.session : "";
+  if (!SESSION_ID.test(session)) {
+    return res.status(400).json({ error: "Unknown capture" });
+  }
+  await endCapture(session);
+  return res.status(204).end();
+};
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (handleCors(req, res)) {
     return;
@@ -180,7 +196,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (req.method === "GET") {
       return await status(req, res);
     }
-    res.setHeader("Allow", "GET, POST");
+    if (req.method === "DELETE") {
+      return await stop(req, res);
+    }
+    res.setHeader("Allow", "GET, POST, DELETE");
     return res.status(405).json({ error: "Method not allowed" });
   } catch (e) {
     console.error("[review explore]", e);

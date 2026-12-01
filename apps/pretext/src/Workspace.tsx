@@ -1,6 +1,7 @@
 import ArrowLeft01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowLeft01Icon";
 import { useDevMode } from "@rolemodel/dev-overlay/activation";
 import {
+  type ComponentType,
   lazy,
   type ReactElement,
   Suspense,
@@ -9,9 +10,8 @@ import {
   useRef,
 } from "react";
 import { authClient } from "./auth";
-import { Dashboard, Login } from "./EntryScreens";
+import { AccountPanel, Dashboard, Login } from "./EntryScreens";
 import { Button } from "./kit/Button";
-import { Card } from "./kit/Card";
 import { Skeleton } from "./kit/Skeleton";
 import { Text } from "./kit/Text";
 import { useToast } from "./kit/Toast";
@@ -26,6 +26,7 @@ import {
 } from "./navigation";
 import posthog from "./posthog";
 import { Study } from "./Study";
+import { Account } from "./shell/Account";
 import { AppHeader } from "./shell/AppHeader";
 import { AppIcon } from "./shell/AppIcon";
 import { Manual } from "./shell/Manual";
@@ -61,22 +62,63 @@ const ManuscriptFolder = lazy(() =>
   }))
 );
 
-const ENTRY_AREAS = ["login", "signup", "reset"];
+/** The sign-in animation shown on the sign-in page, framed the same way. */
+const ManuscriptLines = lazy(() =>
+  import("./kit/ManuscriptLines").then(({ ManuscriptLines: Lines }) => ({
+    default: Lines,
+  }))
+);
 
-function NotFound({ message }: { message: string }) {
+/** Pages that are one animation filling the window, no sign-in needed. */
+const EMBEDS: Record<string, ComponentType> = {
+  "manuscript-folder": ManuscriptFolder,
+  "manuscript-lines": ManuscriptLines,
+  process: ProcessSequence,
+};
+
+/**
+ * The sign-in and request-access cards on their own, for the brand guide to
+ * frame: no session check, so they look the same signed in or not.
+ */
+const SCREEN_EMBEDS: Record<string, string> = {
+  "login-screen": "/login",
+  "signup-screen": "/signup",
+};
+
+const ENTRY_AREAS = ["login", "signed-out", "signup", "reset", "contact"];
+
+/** Entry pages that send someone already signed in to the dashboard. */
+const SIGN_IN_AREAS = new Set(["login", "signed-out"]);
+
+/**
+ * The error page. It names what happened, the likely cause, that work is
+ * safe, and the way back, so a stale link is never a dead end.
+ */
+function NotFound({ cause, title }: { cause: string; title: string }) {
+  useEffect(() => {
+    const previous = document.title;
+    document.title = `${title} – Pretext`;
+    return () => {
+      document.title = previous;
+    };
+  }, [title]);
   return (
-    <main className="shell-page">
-      <Card title="Page not found">
-        <Text variant="body">{message}</Text>
-        <div className="shell-page__actions">
+    <main className="shell-page shell-page--error">
+      <Text variant="h1">{title}</Text>
+      <Text variant="body">{cause}</Text>
+      <Text variant="body">Your projects and drafts are saved.</Text>
+      <div className="shell-page__actions">
+        <Button onClick={() => go("/dashboard")}>Back to your projects</Button>
+        {window.history.length > 1 ? (
           <Button
             leadingIcon={<AppIcon icon={ArrowLeft01Icon} />}
-            onClick={() => go("/dashboard")}
+            onClick={() => window.history.back()}
+            variant="ghost"
           >
-            Back to projects
+            Go back
           </Button>
-        </div>
-      </Card>
+        ) : null}
+      </div>
     </main>
   );
 }
@@ -118,7 +160,7 @@ async function signOut(toast: (message: string) => void) {
     return;
   }
   posthog.reset();
-  go("/login");
+  go("/signed-out");
   toast("You have signed out.");
 }
 
@@ -154,7 +196,7 @@ function WorkspaceContent({
   const signed = Boolean(user);
   const [, requestedArea = "", encoded = "", step = ""] = route.split("/");
   const area =
-    signed && requestedArea === "login" ? "dashboard" : requestedArea;
+    signed && SIGN_IN_AREAS.has(requestedArea) ? "dashboard" : requestedArea;
   const routeId = decodeProjectId(encoded);
   const project =
     area === "project" ? projects.find((p) => p.id === routeId) : undefined;
@@ -175,21 +217,17 @@ function WorkspaceContent({
   // The kit shows Pretext's components, which are under NDA: signed in only.
   const isEntry = !signed || entryPage;
 
-  if (area === "manuscript-folder") {
-    return (
-      <main className="process-embed">
-        <Suspense fallback={null}>
-          <ManuscriptFolder />
-        </Suspense>
-      </main>
-    );
+  const screen = SCREEN_EMBEDS[area];
+  if (screen) {
+    return <AccountPanel page={screen} />;
   }
 
-  if (area === "process") {
+  const Embed = EMBEDS[area];
+  if (Embed) {
     return (
       <main className="process-embed">
         <Suspense fallback={null}>
-          <ProcessSequence />
+          <Embed />
         </Suspense>
       </main>
     );
@@ -204,11 +242,16 @@ function WorkspaceContent({
   }
 
   let content = (
-    <NotFound message="That address doesn't match a screen in this demo." />
+    <NotFound
+      cause="The address may be mistyped, or the page may have moved."
+      title="Page not found"
+    />
   );
   const page = PAGES[area];
   if (page) {
     content = page();
+  } else if (area === "account") {
+    content = <Account key={encoded} section={encoded} />;
   } else if (area === "help") {
     content = <Manual chapter={encoded} key={encoded} />;
   } else if (isKit) {
@@ -228,7 +271,8 @@ function WorkspaceContent({
   } else if (area === "project" && !project) {
     content = (
       <NotFound
-        message={`There is no project called “${routeId}”. It may have been deleted.`}
+        cause={`There is no project called “${routeId}” that you can open. It may have been deleted, or you may not have access to it.`}
+        title="Project not available"
       />
     );
   } else if (project) {

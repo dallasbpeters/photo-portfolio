@@ -185,6 +185,8 @@ export const reviewsApi = {
   /** Starts an agent capture of an app behind a login. Returns its session. */
   captureWithLogin: async (input: {
     brief?: string;
+    /** One flow only, in the designer's words. */
+    flow?: string;
     loginUrl?: string;
     pages?: number;
     slug: string;
@@ -362,7 +364,7 @@ export const reviewsApi = {
 
   send: async (
     slug: string,
-    input: { note?: string; password?: string } = {}
+    input: { kind?: "update"; note?: string; password?: string } = {}
   ): Promise<ReviewRecord> =>
     json(
       await fetch(`${reviewsPath()}/${encodeURIComponent(slug)}/send`, {
@@ -372,6 +374,14 @@ export const reviewsApi = {
       }),
       "Could not send review"
     ),
+
+  /** Stops an agent capture: the agent and its browser are let go. */
+  stopCapture: async (session: string): Promise<void> => {
+    await fetch(
+      `${reviewsPath()}/explore?session=${encodeURIComponent(session)}`,
+      { headers: jsonHeaders(), method: "DELETE" }
+    ).catch(() => undefined);
+  },
 
   /** Trades the password for a pass, kept in this browser. */
   unlock: async (slug: string, password: string): Promise<void> => {

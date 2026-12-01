@@ -61,6 +61,21 @@ describe("captureState", () => {
     });
   });
 
+  it("counts the screenshots taken so far", () => {
+    const shot = line({
+      data: { capability: { name: "capture_screen" } },
+      type: "call.requested",
+    });
+    const explore = line({
+      data: { capability: { name: "browser__click" } },
+      type: "call.requested",
+    });
+    expect(captureState(parseFacts([shot, shot, explore].join("\n")))).toEqual({
+      phase: "Exploring the app… 2 screenshots so far",
+      state: "running",
+    });
+  });
+
   it("returns the structured result when the turn completes", () => {
     const screens = [
       {
@@ -242,5 +257,23 @@ describe("startCapture", () => {
     expect(bodies[1]?.clientContext).toEqual({
       loginUrl: "https://app.example.com",
     });
+  });
+});
+
+describe("flowMessage", () => {
+  it("keeps the agent to the one flow it was given", async () => {
+    const { flowMessage } = await import("../../../api/_lib/reviewAgent.js");
+    const message = flowMessage({
+      flow: "Begin a Reviewer Response on GLM-trial",
+      loginUrl: "https://pretext.viask.ai/login",
+      pages: 15,
+      url: "https://pretext.viask.ai/manuscripts",
+    });
+    expect(message).toContain("Capture ONE user flow");
+    expect(message).toContain(
+      "<flow>\nBegin a Reviewer Response on GLM-trial\n</flow>"
+    );
+    expect(message).toContain("at most 15 screens");
+    expect(message).toContain("Return `checks` as an empty list.");
   });
 });

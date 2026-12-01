@@ -72,7 +72,7 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: color-mix(in oklch, var(--guide-ink) 5%, var(--guide-bg));
+  background: transparent;
   border-radius: 0.325rem;
   box-shadow: 3px 3px 20px 0 oklch(3% 0 0 / 25%);
 }
@@ -95,10 +95,6 @@
 }
 
 /* The cover, under the brand's name. */
-.guide-hero .hub-slot {
-  margin-block-start: 3rem;
-}
-
 /* Story: words beside a photo */
 
 .hub-split {
@@ -375,11 +371,22 @@
   outline-offset: 2px;
 }
 
+/* The words typed into: a bare text box that grows with what is typed. */
 .hub-tester__line {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0;
   font-size: 5rem;
   line-height: 1.05;
+  color: inherit;
   overflow-wrap: anywhere;
+  overflow: hidden;
+  resize: none;
+  background: none;
+  border: 0;
   outline: none;
+  field-sizing: content;
 }
 
 .hub-faces {
@@ -413,6 +420,38 @@
 
 .hub-face__meta {
   font-size: 0.875rem;
+  color: var(--guide-muted);
+}
+
+.hub-face__reason {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 0.5rem;
+  max-width: 40rem;
+}
+
+@media (max-width: 40rem) {
+  .hub-face__meta {
+    grid-column: 2 / -1;
+  }
+}
+
+@media (min-width: 40rem) {
+  .hub-face__reason {
+    grid-column: 2 / -1;
+  }
+}
+
+.hub-face__why {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+.hub-face__use {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
   color: var(--guide-muted);
 }
 
@@ -529,42 +568,143 @@
 
 /* Typography: the tester's sliders and the character set */
 
-.hub-tester__controls {
+/*
+ * The tester's head, as Perplexity's: the face and weight named at the
+ * left in small capitals, the menus, the mode and the size at the right,
+ * a hairline under them.
+ */
+.hub-tester__head {
   display: flex;
   flex-wrap: wrap;
   gap: 1rem 2rem;
   align-items: center;
-  padding-block-start: 1.25rem;
-  margin-block-start: 2rem;
-  border-block-start: 1px solid
+  justify-content: space-between;
+  padding-block-end: 1rem;
+  margin-block-end: 2.5rem;
+  border-block-end: 1px solid
     color-mix(in oklch, var(--guide-bg) 20%, transparent);
 }
 
-.hub-range {
-  display: flex;
-  gap: 0.75rem;
-  align-items: center;
+.hub-tester__name {
+  margin: 0;
   font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.8;
 }
 
-.hub-range input {
+.hub-tester__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+}
+
+.hub-tester__menu,
+.hub-tester__size {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.875rem;
+}
+
+.hub-tester__label {
+  opacity: 0.7;
+}
+
+.hub-tester__menu select {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.5rem;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: color-mix(in oklch, currentcolor 10%, transparent);
+  border: 0;
+  border-radius: 0.375rem;
+}
+
+.hub-tester__menu option {
+  color: var(--guide-ink);
+  background: var(--guide-bg);
+}
+
+.hub-tester__modes {
+  display: inline-flex;
+  padding: 0.125rem;
+  background: color-mix(in oklch, currentcolor 10%, transparent);
+  border-radius: 999px;
+}
+
+.hub-tester__mode {
+  min-height: 2rem;
+  padding-inline: 0.875rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 999px;
+}
+
+.hub-tester__mode[aria-pressed="true"] {
+  color: var(--guide-ink);
+  background: var(--guide-bg);
+}
+
+.hub-tester__mode:focus-visible,
+.hub-tester__menu select:focus-visible,
+.hub-tester__size input:focus-visible {
+  outline: 2px solid var(--guide-bg);
+  outline-offset: 2px;
+}
+
+/* A slim track and a light round thumb. */
+.hub-tester__size input {
   width: 10rem;
-  accent-color: var(--guide-accent);
+  accent-color: var(--guide-bg);
 }
 
-.hub-range__value,
-.hub-tester__spec {
+.hub-tester__value {
+  min-width: 3rem;
+  font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
   opacity: 0.7;
 }
 
-.hub-range__value {
-  min-width: 3rem;
+.hub-tester__fall {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
 }
 
-.hub-tester__spec {
-  margin-inline-start: auto;
-  font-size: 0.8125rem;
+.hub-tester__step {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: baseline;
+}
+
+.hub-tester__step > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+@keyframes hub-tester-pane {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hub-tester__pane {
+    animation: hub-tester-pane 0.5s cubic-bezier(0, 0, 0.2, 1);
+  }
 }
 
 .hub-charset__body {

@@ -194,4 +194,11 @@
   .stage-stepper__rail {
     display: none;
   }
+
+  /* Folded on a phone: only the stage you're on, on one line. The toggle
+     opens the other four. */
+  .stage-stepper[data-contracted]
+  .stage-stepper__item:not(:has([aria-current])) {
+    display: none;
+  }
 }

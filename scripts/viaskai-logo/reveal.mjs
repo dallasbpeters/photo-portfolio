@@ -1,0 +1,229 @@
+/**
+ * The animated viaskai logo, built from the kit's "[via]skai" SVG.
+ *
+ * Sequence (seconds):
+ *   0.00-1.60  "via" is typed: a mint caret blinks, jumps after each letter, leaves
+ *   1.50-2.96  "skai" is drawn on as an ink outline, one letter after another
+ *   2.70-3.50  sky and drifting clouds fill "skai"; the outline fades
+ *   3.30-4.10  "via" and "skai" slide apart; the brackets are drawn on in mint
+ *   4.05-4.70  the brackets fill and their outline fades
+ * Clouds keep drifting inside "skai" after the intro ends. Inline, in
+ * <object> or <iframe>, the motion waits until half the logo is in view; in an
+ * <img> no script can run, so it plays on load.
+ *
+ * Every size is read from the logo, so a redrawn logo animates the same way.
+ * The logo must be nine paths: two brackets in one color, and seven letters
+ * (v, i, a, s, k, a, i) in another.
+ */
+import { pathBox } from "./geometry.mjs";
+
+const PATH = /<path\b[^>]*>/g;
+const D = /\sd="([^"]+)"/;
+const FILL = /\sfill="([^"]+)"/;
+const VIEWBOX = /viewBox="([^"]+)"/;
+const VIEWBOX_SEPARATOR = /[\s,]+/;
+
+/** Far to near: [sprite, scale, height from the top of "skai", opacity, seconds, phase]. */
+const CLOUDS = [
+  ["cloud-sprite-2", 0.45, 0.03, 0.45, 150, 0.1],
+  ["cloud-sprite-8", 0.42, 0.21, 0.45, 150, 0.6],
+  ["cloud-sprite", 0.62, 0.08, 0.6, 100, 0.35],
+  ["cloud-sprite-2", 0.65, 0.45, 0.6, 100, 0.85],
+  ["cloud-sprite-8", 0.9, 0.39, 0.78, 64, 0.55],
+];
+const SPRITE_HEIGHTS = {
+  "cloud-sprite": 212,
+  "cloud-sprite-2": 132,
+  "cloud-sprite-8": 187,
+};
+const SPRITE_WIDTH = 360;
+const DRAW_DELAYS = [1.5, 1.72, 1.94, 2.16];
+
+const r = (n) => Math.round(n * 10) / 10;
+
+/** The logo's paths, split into brackets, "via" and "skai". */
+export const logoParts = (svg) => {
+  const paths = [...svg.matchAll(PATH)].map(([tag]) => ({
+    d: tag.match(D)?.[1] ?? "",
+    fill: (tag.match(FILL)?.[1] ?? "#000000").toLowerCase(),
+  }));
+  if (svg.includes("transform=")) {
+    throw new Error("The logo has a transform; flatten it before export");
+  }
+  const counts = new Map();
+  for (const { fill } of paths) {
+    counts.set(fill, (counts.get(fill) ?? 0) + 1);
+  }
+  const ink = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
+  const letters = paths
+    .filter((p) => p.fill === ink)
+    .map((p) => ({ ...p, box: pathBox(p.d) }))
+    .sort((a, b) => a.box.minX - b.box.minX);
+  const brackets = paths
+    .filter((p) => p.fill !== ink)
+    .map((p) => ({ ...p, box: pathBox(p.d) }))
+    .sort((a, b) => a.box.minX - b.box.minX);
+  if (paths.length !== 9 || letters.length !== 7 || brackets.length !== 2) {
+    throw new Error(
+      `Expected 2 bracket paths and 7 letter paths, found ${brackets.length} and ${letters.length}`
+    );
+  }
+  const viewBox = svg
+    .match(VIEWBOX)?.[1]
+    .trim()
+    .split(VIEWBOX_SEPARATOR)
+    .map(Number);
+  if (viewBox?.length !== 4 || viewBox.some(Number.isNaN)) {
+    throw new Error("The logo has no viewBox");
+  }
+  return {
+    brackets,
+    ink,
+    mint: brackets[0].fill,
+    skai: letters.slice(3),
+    via: letters.slice(0, 3),
+    viewBox,
+  };
+};
+
+const union = (parts) => ({
+  maxX: Math.max(...parts.map((p) => p.box.maxX)),
+  maxY: Math.max(...parts.map((p) => p.box.maxY)),
+  minX: Math.min(...parts.map((p) => p.box.minX)),
+  minY: Math.min(...parts.map((p) => p.box.minY)),
+});
+
+const IN_VIEW = `<script><![CDATA[
+(function () {
+  var me = document.currentScript;
+  var svg = (me && me.closest && me.closest("svg")) || document.documentElement;
+  if (!svg || svg.classList.contains("vsk-bound") || !("IntersectionObserver" in window)) return;
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  svg.classList.add("vsk-bound", "vsk-wait");
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { svg.classList.remove("vsk-wait"); io.disconnect(); }
+    });
+  }, { threshold: 0.5 });
+  io.observe(svg);
+})();
+]]></script>`;
+
+/**
+ * The animated SVG. `sprites` maps each cloud sprite's name to a data: URI.
+ */
+export const buildReveal = (logoSvg, sprites) => {
+  const { brackets, ink, mint, skai, via, viewBox } = logoParts(logoSvg);
+  const [vx, vy, vw, vh] = viewBox;
+  const viaBox = union(via);
+  const skaiBox = union(skai);
+  const skaiH = skaiBox.maxY - skaiBox.minY;
+
+  // The caret starts just left of the "v" and jumps past each letter.
+  const caretX = r(via[0].box.minX - 12);
+  const steps = via.map((l) => r(l.box.maxX + 4 - caretX));
+  const caretY = r(viaBox.minY - 10);
+  const caretH = r(viaBox.maxY - viaBox.minY + 20);
+
+  const spriteDefs = Object.entries(SPRITE_HEIGHTS)
+    .map(
+      ([name, h]) =>
+        `    <image id="vsk-${name}" href="${sprites[name]}" x="0" y="0" width="${SPRITE_WIDTH}" height="${h}"/>`
+    )
+    .join("\n");
+
+  const cloudTags = CLOUDS.map(([name, scale, at, opacity, seconds, phase]) => {
+    const w = SPRITE_WIDTH * scale;
+    const start = skaiBox.minX - w; // right edge just left of the "s"
+    const travel = skaiBox.maxX + 6 - start; // until the left edge clears the "i"
+    const y = skaiBox.minY + at * skaiH;
+    return `      <g transform="translate(${Math.round(start)} ${Math.round(y)}) scale(${scale})"><use class="vsk-cloud" href="#vsk-${name}" style="opacity:${opacity};--travel:${Math.round(travel / scale)}px;animation-duration:${seconds}s;animation-delay:-${r(seconds * phase)}s"/></g>`;
+  }).join("\n");
+
+  const [bl, br] = brackets;
+  const [v, i, a] = via;
+  const sky = {
+    h: r(skaiH + 10),
+    w: r(skaiBox.maxX - skaiBox.minX + 10),
+    x: r(skaiBox.minX - 5),
+    y: r(skaiBox.minY - 5),
+  };
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="vsk" viewBox="${vx} ${vy} ${vw} ${vh}" width="${vw}" height="${vh}" role="img" aria-label="viaskai">
+  <title>viaskai</title>
+  <defs>
+${spriteDefs}
+    <linearGradient id="vsk-sky" x1="0" y1="${r(skaiBox.minY)}" x2="0" y2="${r(skaiBox.maxY)}" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1c3fb8"/>
+      <stop offset="1" stop-color="#2a7fd0"/>
+    </linearGradient>
+    <clipPath id="vsk-skai-clip">
+${skai.map((l) => `      <path d="${l.d}"/>`).join("\n")}
+    </clipPath>
+  </defs>
+  <style>
+    /* Built by scripts/viaskai-logo from the brand kit's logo. Do not edit. */
+    /* Every name starts with vsk- so the logo can sit inline in a page safely. */
+    .vsk-wait, .vsk-wait * { animation-play-state: paused !important; }
+    /* typing */
+    .vsk-key { animation: vsk-key .01s linear both; }
+    @keyframes vsk-key { from { opacity: 0; } to { opacity: 1; } }
+    .vsk-caret { opacity: 0; animation: vsk-caret-move 1.6s step-end both, vsk-caret-blink 1.6s step-end both; }
+    @keyframes vsk-caret-move {
+      0% { transform: translateX(0); }
+      21.9% { transform: translateX(${steps[0]}px); }
+      37.5% { transform: translateX(${steps[1]}px); }
+      51.3% { transform: translateX(${steps[2]}px); }
+      100% { transform: translateX(${steps[2]}px); }
+    }
+    @keyframes vsk-caret-blink {
+      0% { opacity: 1; } 11% { opacity: 0; } 21.9% { opacity: 1; }
+      62% { opacity: 0; } 74% { opacity: 1; } 86% { opacity: 0; } 94% { opacity: 1; } 100% { opacity: 0; }
+    }
+    /* "skai" drawn on, then filled with sky */
+    .vsk-stroke { fill: none; stroke: ${ink}; stroke-width: 2.4; stroke-linejoin: round;
+      stroke-dasharray: 1; stroke-dashoffset: 0; stroke-opacity: 0;
+      animation: vsk-draw .8s cubic-bezier(.45, 0, .25, 1) both, vsk-line-out .5s ease 3s both; }
+    @keyframes vsk-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    @keyframes vsk-line-out { from { stroke-opacity: 1; } to { stroke-opacity: 0; } }
+    .vsk-sky { animation: vsk-fade-in .7s ease 2.7s both; }
+    @keyframes vsk-fade-in { from { opacity: 0; } to { opacity: 1; } }
+    .vsk-cloud { animation: vsk-drift linear infinite; }
+    @keyframes vsk-drift { from { transform: translateX(0); } to { transform: translateX(var(--travel)); } }
+    /* the words slide apart, and the brackets are drawn on, then filled */
+    .vsk-via { animation: vsk-via-out .8s cubic-bezier(.22, 1, .36, 1) 3.3s both; }
+    @keyframes vsk-via-out { from { transform: translateX(18px); } to { transform: translateX(0); } }
+    .vsk-skai { animation: vsk-skai-out .8s cubic-bezier(.22, 1, .36, 1) 3.3s both; }
+    @keyframes vsk-skai-out { from { transform: translateX(-18px); } to { transform: translateX(0); } }
+    .vsk-bracket { fill: ${mint}; animation: vsk-fade-in .45s ease 4.05s both; }
+    .vsk-bracket-line { fill: none; stroke: ${mint}; stroke-width: 2.4; stroke-linejoin: round;
+      stroke-dasharray: 1; stroke-dashoffset: 0; stroke-opacity: 0;
+      animation: vsk-draw .85s cubic-bezier(.45, 0, .25, 1) 3.35s both, vsk-line-out .3s ease 4.4s both; }
+    @media (prefers-reduced-motion: reduce) {
+      .vsk * { animation: none !important; }
+    }
+  </style>
+  ${IN_VIEW}
+
+  <path class="vsk-bracket" d="${bl.d}"/>
+  <path class="vsk-bracket" d="${br.d}"/>
+  <path class="vsk-bracket-line" pathLength="1" d="${bl.d}"/>
+  <path class="vsk-bracket-line" pathLength="1" style="animation-delay:3.45s, 4.4s" d="${br.d}"/>
+
+  <g class="vsk-via" fill="${ink}">
+    <path class="vsk-key" style="animation-delay:.35s" d="${v.d}"/>
+    <path class="vsk-key" style="animation-delay:.6s" d="${i.d}"/>
+    <path class="vsk-key" style="animation-delay:.82s" d="${a.d}"/>
+    <rect class="vsk-caret" x="${caretX}" y="${caretY}" width="6" height="${caretH}" fill="${mint}"/>
+  </g>
+
+  <g class="vsk-skai">
+    <g class="vsk-sky" clip-path="url(#vsk-skai-clip)">
+      <rect x="${sky.x}" y="${sky.y}" width="${sky.w}" height="${sky.h}" fill="url(#vsk-sky)"/>
+${cloudTags}
+    </g>
+${skai.map((l, n) => `    <path class="vsk-stroke" pathLength="1" style="animation-delay:${DRAW_DELAYS[n]}s, 3s" d="${l.d}"/>`).join("\n")}
+  </g>
+</svg>
+`;
+};

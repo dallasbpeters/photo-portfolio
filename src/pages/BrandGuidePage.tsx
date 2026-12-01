@@ -15,10 +15,8 @@ import {
   MakePages,
   useHasGuidelinePages,
 } from "../components/brandGuide/GuideGuidelines";
-import {
-  GuideSlotView,
-  sectionHasSlots,
-} from "../components/brandGuide/GuideHub";
+import { GuideHero } from "../components/brandGuide/GuideHero";
+import { sectionHasSlots } from "../components/brandGuide/GuideHub";
 import {
   DownloadsHub,
   ImageryHub,
@@ -268,13 +266,20 @@ export function BrandGuidePage() {
       <GuideRail parts={parts} />
 
       <main className="guide-shell__main">
-        <section className="guide-hero" id="top">
+        <GuideHero
+          doc={doc}
+          name={kit.name}
+          onDown={() =>
+            document
+              .getElementById("guide-index")
+              ?.scrollIntoView({ behavior: "smooth", block: "start" })
+          }
+        />
+        <section className="guide-intro" id="guide-index">
           <p className="guide-eyebrow">Brand guide · v{kit.version ?? 0}</p>
-          <h1 className="guide-hero__name">{kit.name}</h1>
           {kit.parentName ? (
             <p className="guide-lede">A sub-brand of {kit.parentName}.</p>
           ) : null}
-          <GuideSlotView doc={doc} ratio="21 / 9" slot="cover" />
           <GuideIndex parts={parts} />
         </section>
 
@@ -290,7 +295,7 @@ export function BrandGuidePage() {
         <ImageryHub doc={doc} />
         {doc.shaders.length > 0 ? (
           <section className="guide-sec" id="shaders">
-            <GuideSectionHead title="Shaders" />
+            <GuideSectionHead title="Effects" />
             <ShaderSection shaders={doc.shaders} />
           </section>
         ) : null}

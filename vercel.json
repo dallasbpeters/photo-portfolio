@@ -58,6 +58,10 @@
   ],
   "rewrites": [
     {
+      "source": "/brand/viaskai-reveal.svg",
+      "destination": "/api/brand-kits?reveal=viaskai"
+    },
+    {
       "source": "/i/:item",
       "destination": "/api/boards/image?item=:item"
     },

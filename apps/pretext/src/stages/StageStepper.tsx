@@ -14,9 +14,11 @@ import { Glyph } from "./Glyph";
 import {
   frontier,
   openIssues,
+  reviewPapers,
   type StudyState,
   setDone,
   stageBlocker,
+  stageDeliverable,
   type UpdateStudy,
 } from "./useStudy";
 import "./StageStepper.css";
@@ -26,11 +28,9 @@ function stepBadge(
   stage: number,
   current: number
 ): [BadgeVariant, string] {
+  // No "Stage Complete" label: a finished stage says what it produced.
   if (state.done[stage]) {
-    return [
-      "current-stage-complete",
-      stage === current ? "Current Stage Complete" : "Complete",
-    ];
+    return ["current-stage-complete", stageDeliverable(state, stage)];
   }
   if (stage === 1 && openIssues(state).length && stage <= frontier(state)) {
     const n = openIssues(state).length;
@@ -47,6 +47,10 @@ function stepBadge(
   if (stage === current) {
     return ["active", "In progress"];
   }
+  // Full Text Review holds only shortlisted papers: say so while there are none.
+  if (stage === 3 && !reviewPapers(state).length) {
+    return ["not-yet-available", "No papers yet"];
+  }
   if (stage <= frontier(state) || (state.done[0] && stage < 4)) {
     return ["ready-to-open", "Ready to open"];
   }
@@ -55,11 +59,14 @@ function stepBadge(
 
 const FOLDED_KEY = "pretext-stepper-folded";
 
+/** Phones start folded, so the work is in view; a choice made sticks. */
 const readFolded = () => {
+  const narrow = () => window.matchMedia("(max-width: 760px)").matches;
   try {
-    return localStorage.getItem(FOLDED_KEY) === "1";
+    const saved = localStorage.getItem(FOLDED_KEY);
+    return saved === null ? narrow() : saved === "1";
   } catch {
-    return false;
+    return narrow();
   }
 };
 
@@ -168,6 +175,7 @@ export function StageStepper({
         aria-label={contracted ? "Show stage details" : "Hide stage details"}
         className="stage-stepper__toggle"
         onClick={onToggle}
+        title={contracted ? "Show stage details" : "Hide stage details"}
         type="button"
       >
         <Glyph icon={contracted ? ArrowDown01Icon : ArrowUp01Icon} />
@@ -215,7 +223,9 @@ export function StageFooter({
   if (control === undefined) {
     control = done ? (
       <div className="stage-footer__status">
-        <Badge variant="current-stage-complete" />
+        <Badge variant="current-stage-complete">
+          {stageDeliverable(state, stage)}
+        </Badge>
         <Button
           leadingIcon={<Glyph icon={Undo02Icon} />}
           onClick={() => update((s) => setDone(s, stage, false))}

@@ -24,11 +24,17 @@ import "./FilterPanel.css";
 
 export function FilterPanel({
   item,
+  onAddLayer,
   onClose,
+  onFlatten,
   onPatch,
 }: {
   item: BoardItem;
+  /** Lays another filter over the picture, on top of this one. */
+  onAddLayer?: () => void;
   onClose: () => void;
+  /** Flattens a filter layer into its picture, in place of the usual. */
+  onFlatten?: () => Promise<void>;
   onPatch: (patch: Partial<BoardItem>) => void;
 }) {
   const mine = useMyFilters();
@@ -56,6 +62,17 @@ export function FilterPanel({
       return;
     }
     setBusy(true);
+    if (onFlatten) {
+      try {
+        await onFlatten();
+        toast.success(`${def.name} flattened into the picture`);
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : "Couldn't flatten it");
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     try {
       const blob = await flattenFilter(def, filter, url);
       const file = new File([blob], `${def.name}.png`, { type: "image/png" });
@@ -175,6 +192,16 @@ export function FilterPanel({
           <Button onClick={() => setFilter(null)} size="sm" variant="ghost">
             Remove
           </Button>
+          {onAddLayer ? (
+            <Button
+              onClick={onAddLayer}
+              size="sm"
+              title="Lay another filter over the picture, on top of this one"
+              variant="ghost"
+            >
+              Add layer
+            </Button>
+          ) : null}
           <Button
             onClick={() => setNaming(`My ${def.name}`)}
             size="sm"

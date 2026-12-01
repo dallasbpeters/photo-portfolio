@@ -1,0 +1,32 @@
+/*
+ * AA contrast (4.5:1 for text) for the demo's own markup. Kit components
+ * (tags, badges, buttons, cards, selects, toasts, panels, the primary colour)
+ * take their colours from the brand kit only: an override here would beat the
+ * synced kit and stop kit edits showing up, so fix their contrast in the kit.
+ * Each rule names the pair that fell short and what it measures now.
+ */
+
+/* The sign-in error's orange measured 3.13:1; this darker step is 4.6:1. */
+:root .login-card__error {
+  color: #a7512a;
+}
+
+/* On the blue app bar the Journal Article pill keeps light text (5.1:1). */
+:root:root .app-header__project-type {
+  --badge-color: var(--color-background);
+}
+
+/* Watch-out labels in paper insights: the darker orange, 4.6:1. */
+:root .paper-insight__note .paper-insight__label {
+  color: #a7512a;
+}
+
+/* A highlighted passage keeps its text at full strength on the yellow. */
+:root mark {
+  color: var(--color-muted);
+}
+
+/* The manual link in the tips strip: a 24px target at least. */
+:root .study__manual-link {
+  min-height: 24px;
+}

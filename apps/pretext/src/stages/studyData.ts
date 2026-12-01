@@ -19,7 +19,7 @@ export const assets = [
 export const assetLabel = (i: number) =>
   i < 7 ? `Figure ${i + 1}` : `Table ${i - 6}`;
 
-/* ---------- Stage 1 · Data Ingestion ---------- */
+/* ---------- Stage 1 · Project setup ---------- */
 
 export type FileCategory = "results" | "context" | "sap" | "supplemental";
 

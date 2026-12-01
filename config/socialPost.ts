@@ -1,89 +1,60 @@
+import type { GuidePlatform } from "./guideSocialPosts.js";
 import { isPackFileUrl } from "./socialPack.js";
-import { SOCIAL_SIZES } from "./socialSizes.js";
 
 /**
- * Posting a design to the owner's own social accounts, through Zernio
- * (api/_lib/socialPosts.ts). Shared by the dialog that posts and the API
- * that sends, so both agree on which networks there are, which size each
- * one gets, and what a post is.
+ * Posting a brand kit's social posts to the client's own accounts, through
+ * Zernio (api/_lib/socialPosts.ts). Shared by the Social posts page, the
+ * client's connect page and the API, so all three agree on which networks
+ * there are and what a post is.
  *
- * Zernio holds the network logins: the owner connects each account once on
- * Zernio's site, and this app sends with one API key (ZERNIO_API_KEY). It
- * also keeps the schedule, so a scheduled post needs no timer here.
+ * Each kit has its own Zernio profile: the accounts the client connects go
+ * on it, and its posts go only to those. The client connects from a link
+ * (/connect/<token>) by signing in to the network itself; this app never
+ * sees the password. Zernio keeps the schedule, so a scheduled post needs no
+ * timer here. ZERNIO_API_KEY is the only setting.
  */
 
-/** A network as Zernio names it, the size group it posts, and its size. */
+/** A network as Zernio names it, and the kit post kind it posts. */
 export interface SocialNetwork {
   /** The longest caption the network takes. */
   captionMax: number;
-  /** The size it gets unless another is picked: its best-read feed shape. */
-  defaultSize: string;
-  /** The group in SOCIAL_SIZES its sizes are listed under. */
-  group: string;
   id: string;
+  /** The Social posts kind that goes out on it ("instagram-post"). */
+  kind: GuidePlatform;
   label: string;
 }
 
-/**
- * Networks that take a still picture in the feed. TikTok, YouTube and
- * Snapchat are left out: their sizes here are for video and stories, and
- * Zernio can't post to Snapchat.
- */
+/** Networks a still picture can be posted to, each with its post kind. */
 export const SOCIAL_NETWORKS: SocialNetwork[] = [
   {
     captionMax: 2200,
-    defaultSize: "ig-portrait",
-    group: "Instagram",
     id: "instagram",
+    kind: "instagram-post",
     label: "Instagram",
   },
   {
     captionMax: 63_206,
-    defaultSize: "fb-portrait",
-    group: "Facebook",
     id: "facebook",
+    kind: "facebook-post",
     label: "Facebook",
   },
   {
     captionMax: 3000,
-    defaultSize: "li-portrait",
-    group: "LinkedIn",
     id: "linkedin",
+    kind: "linkedin-post",
     label: "LinkedIn",
   },
-  {
-    captionMax: 280,
-    defaultSize: "x-post",
-    group: "X",
-    id: "twitter",
-    label: "X",
-  },
+  { captionMax: 280, id: "twitter", kind: "x-post", label: "X" },
   {
     captionMax: 500,
-    defaultSize: "threads-portrait",
-    group: "Threads",
-    id: "threads",
-    label: "Threads",
-  },
-  {
-    captionMax: 300,
-    defaultSize: "bsky-link",
-    group: "Bluesky",
-    id: "bluesky",
-    label: "Bluesky",
-  },
-  {
-    captionMax: 500,
-    defaultSize: "pin",
-    group: "Pinterest",
     id: "pinterest",
+    kind: "pinterest-pin",
     label: "Pinterest",
   },
   {
     captionMax: 1500,
-    defaultSize: "gbp-post",
-    group: "Google Business",
     id: "googlebusiness",
+    kind: "google-business-post",
     label: "Google Business",
   },
 ];
@@ -91,11 +62,11 @@ export const SOCIAL_NETWORKS: SocialNetwork[] = [
 export const networkOf = (id: unknown): SocialNetwork | undefined =>
   SOCIAL_NETWORKS.find((n) => n.id === id);
 
-/** The sizes a network can post: its group's, from SOCIAL_SIZES. */
-export const sizesForNetwork = (network: SocialNetwork) =>
-  SOCIAL_SIZES.filter((s) => s.group === network.group);
+/** The network a kind of post goes out on; none for a cover or a banner. */
+export const networkForKind = (kind: unknown): SocialNetwork | undefined =>
+  SOCIAL_NETWORKS.find((n) => n.kind === kind);
 
-/** A linked account, as the dialog shows it. */
+/** A connected account, as the pages show it. */
 export interface SocialAccount {
   /** Zernio's id for the account: a network can have more than one. */
   id: string;
@@ -109,60 +80,74 @@ export interface PinBoard {
   name: string;
 }
 
-export interface SocialAccounts {
+/** What the Social posts page shows about the kit's accounts. */
+export interface KitSocial {
   accounts: SocialAccount[];
-  /** False when ZERNIO_API_KEY is not set: nothing can be posted. */
+  /** False when ZERNIO_API_KEY is not set: nothing can be connected. */
   configured: boolean;
+  /** The token in the link the client connects from (/connect/<token>). */
+  token: string | null;
+}
+
+/** What the client's connect page shows. */
+export interface ConnectInfo {
+  accounts: SocialAccount[];
+  kitName: string;
 }
 
 export type SocialPostStatus =
+  | "cancelled"
   | "error"
   | "pending"
   | "posted"
-  | "scheduled"
-  | "cancelled";
+  | "scheduled";
 
-/** One picture sent to one network, as stored and listed. */
+/** One picture sent to one account, as stored and listed. */
 export interface SocialPost {
   accountId: string | null;
+  boardId: string | null;
+  /** Set by hand on the network, and marked done here. */
+  byHand: boolean;
   caption: string;
   createdAt: string;
   error: string | null;
+  frameId: string | null;
   id: string;
-  imageUrl: string;
+  kind: string | null;
   network: string;
   postUrl: string | null;
   scheduledFor: string | null;
-  sizeId: string;
   status: SocialPostStatus;
 }
 
-/** One picture for one account. */
-export interface SocialPostItem {
-  accountId: string;
-  /** The board a pin goes on: Pinterest needs one. */
-  boardId?: string;
-  imageUrl: string;
-  network: string;
-  sizeId: string;
-}
-
-/** What the dialog sends: one picture per account, one caption, one time. */
+/** What the Social posts page sends: one post, to one account. */
 export interface SocialPostRequest {
+  accountId: string;
+  /** The app board the frame is on. */
+  boardId: string;
   caption: string;
-  items: SocialPostItem[];
+  frameId: string;
+  imageUrl: string;
+  kind: GuidePlatform;
+  network: string;
+  /** The board a pin goes on: Pinterest needs one. */
+  pinBoardId?: string;
   /** ISO time to post at, or null for now. */
   scheduledFor: string | null;
 }
 
-/** The longest caption kept at all (Facebook's limit). */
-const CAPTION_LIMIT = 63_206;
-/** The most accounts one post goes to. */
-const MAX_ITEMS = 20;
-/** Zernio's ids: letters, digits, and nothing a path could be built from. */
-const ID = /^[A-Za-z0-9_-]{1,64}$/;
 /** How far ahead a post may be scheduled. */
 const MAX_AHEAD_MS = 365 * 24 * 60 * 60 * 1000;
+/** Zernio's ids: letters, digits, and nothing a path could be built from. */
+const ID = /^[A-Za-z0-9_-]{1,64}$/;
+/** The app's own ids (a board, a frame). */
+const APP_ID = /^[\w-]{1,100}$/;
+
+export const isZernioId = (v: unknown): v is string =>
+  typeof v === "string" && ID.test(v);
+
+const isAppId = (v: unknown): v is string =>
+  typeof v === "string" && APP_ID.test(v);
 
 /** A time that is real and not more than a year ahead; null for now. */
 const cleanTime = (v: unknown, now: number): string | null | "bad" => {
@@ -180,78 +165,176 @@ const cleanTime = (v: unknown, now: number): string | null | "bad" => {
   return at <= now ? null : new Date(at).toISOString();
 };
 
-export const isZernioId = (v: unknown): v is string =>
-  typeof v === "string" && ID.test(v);
-
-/**
- * One picture from the request: the item, null to skip it, or why the whole
- * request can't be sent.
- */
-const cleanPostItem = (
-  entry: unknown,
-  caption: string,
-  seen: Set<string>
-): SocialPostRequest["items"][number] | { error: string } | null => {
-  const item = (entry ?? {}) as Record<string, unknown>;
-  const network = networkOf(item.network);
-  const accountId = isZernioId(item.accountId) ? item.accountId : null;
-  if (!(network && accountId) || seen.has(accountId)) {
-    return null;
+/** The post as sent by the page, or why it can't be sent. */
+export const cleanPostRequest = (
+  body: Record<string, unknown>,
+  now = Date.now()
+): SocialPostRequest | { error: string } => {
+  const network = networkForKind(body.kind);
+  if (!network) {
+    return { error: "This kind of post can't be posted from here." };
   }
-  const sized = sizesForNetwork(network).some((s) => s.id === item.sizeId);
-  if (!(sized && isPackFileUrl(item.imageUrl))) {
-    return null;
+  if (!isZernioId(body.accountId)) {
+    return { error: "Pick an account to post to." };
   }
+  if (!(isAppId(body.boardId) && isAppId(body.frameId))) {
+    return { error: "The post has no frame." };
+  }
+  if (!isPackFileUrl(body.imageUrl)) {
+    return { error: "The picture isn't in the site's store." };
+  }
+  const caption = typeof body.caption === "string" ? body.caption.trim() : "";
   if (caption.length > network.captionMax) {
     return {
       error: `The caption is longer than ${network.label} allows (${network.captionMax}).`,
     };
   }
-  const boardId = isZernioId(item.boardId) ? item.boardId : undefined;
-  if (network.id === "pinterest" && !boardId) {
+  const pinBoardId = isZernioId(body.pinBoardId) ? body.pinBoardId : undefined;
+  if (network.id === "pinterest" && !pinBoardId) {
     return { error: "Pick a Pinterest board for the pin." };
-  }
-  return {
-    accountId,
-    ...(boardId && { boardId }),
-    imageUrl: item.imageUrl as string,
-    network: network.id,
-    sizeId: String(item.sizeId),
-  };
-};
-
-/**
- * The request as sent by the editor, or why it can't be sent. Each picture
- * must be in the site's own public store, at a size its network has.
- */
-export const cleanPostRequest = (
-  body: Record<string, unknown>,
-  now = Date.now()
-): SocialPostRequest | { error: string } => {
-  const caption = typeof body.caption === "string" ? body.caption.trim() : "";
-  if (caption.length > CAPTION_LIMIT) {
-    return { error: "The caption is too long." };
   }
   const scheduledFor = cleanTime(body.scheduledFor, now);
   if (scheduledFor === "bad") {
     return { error: "That time can't be used. Pick one within a year." };
   }
-  const raw = Array.isArray(body.items) ? body.items : [];
-  const seen = new Set<string>();
-  const items: SocialPostRequest["items"] = [];
-  for (const entry of raw.slice(0, MAX_ITEMS)) {
-    const result = cleanPostItem(entry, caption, seen);
-    if (result === null) {
-      continue;
+  return {
+    accountId: body.accountId,
+    boardId: body.boardId,
+    caption,
+    frameId: body.frameId,
+    imageUrl: body.imageUrl as string,
+    kind: network.kind,
+    network: network.id,
+    ...(pinBoardId && { pinBoardId }),
+    scheduledFor,
+  };
+};
+
+/**
+ * Google Business Profile photos: the one profile image Zernio can set. A
+ * "Google Business · Profile" post is sent as a photo with a category.
+ */
+export const GBP_PHOTO_KIND = "google-business-profile";
+
+export const GBP_CATEGORIES = [
+  { id: "COVER", label: "Cover" },
+  { id: "PROFILE", label: "Profile" },
+  { id: "LOGO", label: "Logo" },
+] as const;
+
+export type GbpCategory = (typeof GBP_CATEGORIES)[number]["id"];
+
+/**
+ * Pictures no app can set (a LinkedIn banner, a Facebook cover): the PNG at
+ * the right size, the page where it is changed, and what to click there.
+ */
+export interface HandStep {
+  /** Where the picture is changed. */
+  href: string;
+  /** The network's name, as the page says it. */
+  label: string;
+  /** The network, for the post's history. */
+  network: string;
+  /** What to do on that page, in one short line. */
+  steps: string;
+}
+
+export const HAND_STEPS: Partial<Record<GuidePlatform, HandStep>> = {
+  "facebook-cover": {
+    href: "https://www.facebook.com/pages/?category=your_pages",
+    label: "Facebook",
+    network: "facebook",
+    steps: "Open the Page, then Edit cover photo, then Upload photo.",
+  },
+  "facebook-event": {
+    href: "https://www.facebook.com/events/",
+    label: "Facebook",
+    network: "facebook",
+    steps: "Open the event, then Edit, then change the cover photo.",
+  },
+  "instagram-story": {
+    href: "https://www.instagram.com/",
+    label: "Instagram",
+    network: "instagram",
+    steps:
+      "Stories are posted from the Instagram app: send the PNG to your phone.",
+  },
+  "linkedin-banner": {
+    href: "https://www.linkedin.com/in/me/",
+    label: "LinkedIn",
+    network: "linkedin",
+    steps:
+      "On your profile, click the pencil on the banner, then Change photo.",
+  },
+  "linkedin-page": {
+    href: "https://www.linkedin.com/",
+    label: "LinkedIn",
+    network: "linkedin",
+    steps:
+      "Open your company page as an admin, then Edit page, then Cover image.",
+  },
+  "youtube-video": {
+    href: "https://studio.youtube.com/",
+    label: "YouTube",
+    network: "youtube",
+    steps: "Open the video in YouTube Studio, then Details, then Thumbnail.",
+  },
+};
+
+export const handStepFor = (kind: unknown): HandStep | undefined =>
+  typeof kind === "string" ? HAND_STEPS[kind as GuidePlatform] : undefined;
+
+/** A Google Business photo as the page sends it, or why it can't go. */
+export const cleanPhotoRequest = (
+  body: Record<string, unknown>
+):
+  | {
+      accountId: string;
+      boardId: string;
+      category: GbpCategory;
+      frameId: string;
+      imageUrl: string;
     }
-    if ("error" in result) {
-      return result;
-    }
-    seen.add(result.accountId);
-    items.push(result);
+  | { error: string } => {
+  const category = GBP_CATEGORIES.find((c) => c.id === body.category)?.id;
+  if (!category) {
+    return { error: "Pick Cover, Profile or Logo." };
   }
-  if (items.length === 0) {
-    return { error: "Pick at least one linked account." };
+  if (!isZernioId(body.accountId)) {
+    return { error: "Pick an account to send it to." };
   }
-  return { caption, items, scheduledFor };
+  if (!(isAppId(body.boardId) && isAppId(body.frameId))) {
+    return { error: "The picture has no frame." };
+  }
+  if (!isPackFileUrl(body.imageUrl)) {
+    return { error: "The picture isn't in the site's store." };
+  }
+  return {
+    accountId: body.accountId,
+    boardId: body.boardId,
+    category,
+    frameId: body.frameId,
+    imageUrl: body.imageUrl as string,
+  };
+};
+
+/** A picture set by hand, as the page reports it, or why it can't be. */
+export const cleanHandDone = (
+  body: Record<string, unknown>
+):
+  | { boardId: string; frameId: string; kind: GuidePlatform; network: string }
+  | { error: string } => {
+  const step = handStepFor(body.kind);
+  if (!step) {
+    return { error: "This kind of picture isn't set by hand." };
+  }
+  if (!(isAppId(body.boardId) && isAppId(body.frameId))) {
+    return { error: "The picture has no frame." };
+  }
+  return {
+    boardId: body.boardId,
+    frameId: body.frameId,
+    kind: body.kind as GuidePlatform,
+    network: step.network,
+  };
 };

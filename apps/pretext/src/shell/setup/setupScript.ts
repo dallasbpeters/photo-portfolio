@@ -33,7 +33,7 @@ export interface Step {
   /** What the assistant says. `{name}` is the study's name. */
   ask: string;
   choices?: readonly string[];
-  /** For uploads: which section of Data Ingestion the files go in. */
+  /** For uploads: which section of Project setup the files go in. */
   fileCategory?: StudyFile["category"];
   id: string;
   kind: StepKind;
@@ -80,7 +80,7 @@ export const STEPS: readonly Step[] = [
     id: "results",
     kind: "upload",
     label: "Results",
-    stage: "Data Ingestion",
+    stage: "Project setup",
     why: "These are the numbers the manuscript reports. I read every table and figure and note what each one shows, so nothing is written that the data doesn't support.",
   },
   {
@@ -90,7 +90,7 @@ export const STEPS: readonly Step[] = [
     kind: "upload",
     label: "Study context",
     skippable: true,
-    stage: "Data Ingestion",
+    stage: "Project setup",
     why: "The protocol tells me what the study set out to measure, so I can tell a primary result from an exploratory one and catch numbers that don't match the plan.",
   },
   {
@@ -102,7 +102,7 @@ export const STEPS: readonly Step[] = [
     placeholder:
       "e.g. Treat Table 3 as exploratory; ITT is the primary population.",
     skippable: true,
-    stage: "Data Ingestion",
+    stage: "Project setup",
     why: "Notes change how I read a table: which population is primary, what an abbreviation means, what to treat as exploratory.",
   },
   {
@@ -132,7 +132,7 @@ export const STEPS: readonly Step[] = [
 ];
 
 export const DONE_MESSAGE =
-  "That's everything. Check the project, then create it: your files, findings, topics and drafting choices go in with it, and you'll start in Data Ingestion.";
+  "That's everything. Check the project, then create it: your files, findings, topics and drafting choices go in with it, and you'll start in Project setup.";
 
 /** A file as setup keeps it: what was uploaded, already read. */
 export type SetupFile = Pick<StudyFile, "detail" | "name" | "size">;

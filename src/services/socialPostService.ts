@@ -1,23 +1,22 @@
 import type {
+  ConnectInfo,
+  KitSocial,
   PinBoard,
-  SocialAccounts,
   SocialPost,
-  SocialPostRequest,
 } from "../../config/socialPost";
 import { apiBase, jsonHeaders, readPageError } from "./portfolioService";
 
 /**
- * Posting to the owner's social accounts through Zernio
- * (api/_lib/socialPosts.ts), through
- * the board's export endpoint like the social packs.
+ * A brand kit's social posting through Zernio (api/_lib/socialPosts.ts):
+ * the Social posts page's actions on the kit, and the client's public link.
  */
 
 const action = async <T>(
-  boardId: string,
+  kitId: string,
   body: Record<string, unknown>,
   fallback: string
 ): Promise<T> => {
-  const res = await fetch(`${apiBase()}/api/boards/${boardId}/export`, {
+  const res = await fetch(`${apiBase()}/api/brand-kits/${kitId}`, {
     body: JSON.stringify(body),
     headers: jsonHeaders(),
     method: "POST",
@@ -28,36 +27,127 @@ const action = async <T>(
   return (await res.json()) as T;
 };
 
-export const socialPostsApi = {
-  accounts: (boardId: string): Promise<SocialAccounts> =>
+/** The address the client opens to connect their accounts. */
+export const connectLink = (token: string): string =>
+  `${window.location.origin}/connect/${token}`;
+
+export const kitSocialApi = {
+  /** The pins' boards on a connected Pinterest account. */
+  boards: async (kitId: string, accountId: string): Promise<PinBoard[]> =>
+    (
+      await action<{ boards: PinBoard[] }>(
+        kitId,
+        { accountId, action: "socialBoards" },
+        "Couldn't read the Pinterest boards"
+      )
+    ).boards,
+
+  cancel: async (kitId: string, id: string): Promise<SocialPost> =>
+    (
+      await action<{ post: SocialPost }>(
+        kitId,
+        { action: "socialCancel", id },
+        "Couldn't cancel it"
+      )
+    ).post,
+
+  /** The network's sign-in page, coming back to this kit's page. */
+  connect: async (kitId: string, network: string): Promise<string> =>
+    (
+      await action<{ authUrl: string }>(
+        kitId,
+        { action: "socialConnect", network },
+        "Couldn't start connecting"
+      )
+    ).authUrl,
+
+  disconnect: (kitId: string, accountId: string): Promise<{ ok: true }> =>
     action(
-      boardId,
-      { action: "socialAccounts" },
-      "Couldn't read the linked accounts"
+      kitId,
+      { accountId, action: "socialDisconnect" },
+      "Couldn't disconnect it"
     ),
 
-  /** The boards a Pinterest account can pin to. */
-  boards: (boardId: string, accountId: string): Promise<PinBoard[]> =>
-    action(
-      boardId,
-      { accountId, action: "socialBoards" },
-      "Couldn't read the Pinterest boards"
-    ),
+  get: (kitId: string): Promise<KitSocial> =>
+    action(kitId, { action: "social" }, "Couldn't read the accounts"),
 
-  cancel: (boardId: string, id: string): Promise<{ post: SocialPost }> =>
-    action(boardId, { action: "socialCancel", id }, "Couldn't cancel it"),
+  /** A picture set by hand on its network, marked done. */
+  handDone: async (
+    kitId: string,
+    done: { boardId: string; frameId: string; kind: string }
+  ): Promise<SocialPost> =>
+    (
+      await action<{ post: SocialPost }>(
+        kitId,
+        { action: "socialHandDone", ...done },
+        "Couldn't mark it done"
+      )
+    ).post,
 
-  list: (boardId: string): Promise<SocialPost[]> =>
-    action(boardId, { action: "socialPosts" }, "Couldn't load the posts"),
+  newLink: async (kitId: string): Promise<string> =>
+    (
+      await action<{ token: string }>(
+        kitId,
+        { action: "socialNewLink" },
+        "Couldn't make a new link"
+      )
+    ).token,
 
-  send: (
-    boardId: string,
-    frameId: string,
-    request: SocialPostRequest
-  ): Promise<{ posts: SocialPost[] }> =>
-    action(
-      boardId,
-      { action: "socialPost", frameId, ...request },
-      "Couldn't post"
-    ),
+  /** A Google Business photo: the cover, the profile picture or the logo. */
+  photo: async (
+    kitId: string,
+    photo: Record<string, unknown>
+  ): Promise<SocialPost> =>
+    (
+      await action<{ post: SocialPost }>(
+        kitId,
+        { action: "socialPhoto", ...photo },
+        "Couldn't send the photo"
+      )
+    ).post,
+
+  post: async (
+    kitId: string,
+    post: Record<string, unknown>
+  ): Promise<SocialPost> =>
+    (
+      await action<{ post: SocialPost }>(
+        kitId,
+        { action: "socialPost", ...post },
+        "Couldn't post"
+      )
+    ).post,
+
+  posts: async (kitId: string): Promise<SocialPost[]> =>
+    (
+      await action<{ posts: SocialPost[] }>(
+        kitId,
+        { action: "socialPosts" },
+        "Couldn't load the posts"
+      )
+    ).posts,
+};
+
+/** The client's link: public, the token is the key. */
+export const clientConnectApi = {
+  /** The network's sign-in page, coming back to the link. */
+  connect: async (token: string, network: string): Promise<string> => {
+    const res = await fetch(
+      `${apiBase()}/api/boards?connect=${encodeURIComponent(token)}&network=${encodeURIComponent(network)}`
+    );
+    if (!res.ok) {
+      throw new Error(await readPageError(res, "Couldn't start connecting"));
+    }
+    return ((await res.json()) as { authUrl: string }).authUrl;
+  },
+
+  get: async (token: string): Promise<ConnectInfo> => {
+    const res = await fetch(
+      `${apiBase()}/api/boards?connect=${encodeURIComponent(token)}`
+    );
+    if (!res.ok) {
+      throw new Error(await readPageError(res, "This link isn't available"));
+    }
+    return (await res.json()) as ConnectInfo;
+  },
 };

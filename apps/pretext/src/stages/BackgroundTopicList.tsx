@@ -1,6 +1,7 @@
 import AddCircleIcon from "@hugeicons-pro/core-stroke-sharp/AddCircleIcon";
 import AiMagicIcon from "@hugeicons-pro/core-stroke-sharp/AiMagicIcon";
 import Delete02Icon from "@hugeicons-pro/core-stroke-sharp/Delete02Icon";
+import InformationCircleIcon from "@hugeicons-pro/core-stroke-sharp/InformationCircleIcon";
 import PencilIcon from "@hugeicons-pro/core-stroke-sharp/PencilIcon";
 import { type ReactNode, useState } from "react";
 import { Badge } from "../kit/Badge";
@@ -9,6 +10,8 @@ import { Card } from "../kit/Card";
 import { Dialog } from "../kit/Dialog";
 import { Text } from "../kit/Text";
 import { Textarea } from "../kit/Textarea";
+import { useToast } from "../kit/Toast";
+import { Tooltip } from "../kit/Tooltip";
 import type { BackgroundTopic } from "./backgroundTopics";
 import { ScreeningDots, screeningCounts } from "./EvidenceFindings";
 import { Glyph } from "./Glyph";
@@ -29,7 +32,31 @@ export function BackgroundTopicList({
   onSelect: (id: string) => void;
 }) {
   const [editor, setEditor] = useState<BackgroundTopic | null>(null);
+  const { toast } = useToast();
   const topics = state.backgroundTopics;
+  /** Removes a topic where it stood in the list, with a minute to undo. */
+  const remove = (topic: BackgroundTopic) => {
+    const at = topics.findIndex((t) => t.id === topic.id);
+    update((s) => ({
+      ...s,
+      backgroundTopics: s.backgroundTopics.filter((t) => t.id !== topic.id),
+    }));
+    if (editor?.id === topic.id) {
+      setEditor(null);
+    }
+    toast(`Removed “${topic.title}”.`, {
+      actionLabel: "Undo",
+      onAction: () =>
+        update((s) => ({
+          ...s,
+          backgroundTopics: [
+            ...s.backgroundTopics.slice(0, at),
+            topic,
+            ...s.backgroundTopics.slice(at),
+          ],
+        })),
+    });
+  };
   const proposed = topics.filter((topic) => !topic.accepted).length;
   const candidates = state.resultOrder
     .flatMap((id) => {
@@ -69,6 +96,14 @@ export function BackgroundTopicList({
     <div className="topic-list">
       <Text as="h3" className="topic-list__heading" variant="section-heading">
         Background topics ({topics.length})
+        <Tooltip content="Subjects to read up on for your introduction and discussion, such as the disease or the standard treatment. You can add them at any time, even before you have Key findings.">
+          <Button
+            aria-label="What is a background topic?"
+            className="screening__score-info"
+            leadingIcon={<Glyph icon={InformationCircleIcon} />}
+            variant="no-border-text"
+          />
+        </Tooltip>
       </Text>
       {legend}
       {proposed > 0 && (
@@ -107,17 +142,7 @@ export function BackgroundTopicList({
               <Button
                 aria-label={`Remove ${topic.title}`}
                 leadingIcon={<Glyph icon={Delete02Icon} />}
-                onClick={() => {
-                  update((s) => ({
-                    ...s,
-                    backgroundTopics: s.backgroundTopics.filter(
-                      (t) => t.id !== topic.id
-                    ),
-                  }));
-                  if (editor?.id === topic.id) {
-                    setEditor(null);
-                  }
-                }}
+                onClick={() => remove(topic)}
                 variant="no-border-text"
               />
             </div>

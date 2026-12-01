@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import type { BoardItem } from "../../types";
 import { currentImageUrl } from "../itemOutput";
 import { ShaderView } from "../shaders/ShaderView";
+import { filterLayerOf } from "./filterLayers";
 import { defOf } from "./filterLibrary";
 import { filterStack, type ItemFilter } from "./filterModel";
 import "./FilteredMedia.css";
@@ -29,24 +30,38 @@ export function FilteredMedia({
     return null;
   }
   const mix = filter.mix ?? 1;
+  // A filter layer cut smaller than its picture shows only its part of it:
+  // the picture is placed where it sits, and the layer's box cuts it.
+  const link = filterLayerOf(item.config);
+  const place = link
+    ? {
+        height: link.box.h,
+        left: link.box.x,
+        position: "absolute" as const,
+        top: link.box.y,
+        width: link.box.w,
+      }
+    : undefined;
   return (
     <div className="filtered-media">
-      {mix < 1 || !config ? (
-        <img
-          alt=""
-          className="filtered-media__source"
-          decoding="async"
-          draggable={false}
-          height={item.height}
-          src={url}
-          width={item.width}
-        />
-      ) : null}
-      {config ? (
-        <div className="filtered-media__filter" style={{ opacity: mix }}>
-          <ShaderView config={config} imageUrl={url} />
-        </div>
-      ) : null}
+      <div className="filtered-media__place" style={place}>
+        {mix < 1 || !config ? (
+          <img
+            alt=""
+            className="filtered-media__source"
+            decoding="async"
+            draggable={false}
+            height={item.height}
+            src={url}
+            width={item.width}
+          />
+        ) : null}
+        {config ? (
+          <div className="filtered-media__filter" style={{ opacity: mix }}>
+            <ShaderView config={config} imageUrl={url} />
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }

@@ -344,8 +344,8 @@ export function MockupTool({
   return (
     <div className="svg3d mockup">
       <p className="studio__blurb">
-        Put a picture on a device or in print. Pick a mockup, turn it, set the
-        light and the shadow, then add it.
+        Put a picture or a logo on a device, in print, on merch or on a sign.
+        Pick a mockup, turn it, set the light and the surface, then add it.
       </p>
       {/* One sticky block: the preview, its sizes and the way out. The
           preview alone was sticky, and made tall it covered the Add button

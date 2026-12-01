@@ -1,5 +1,7 @@
+import ArrowLeft01Icon from "@hugeicons-pro/core-stroke-sharp/ArrowLeft01Icon";
 import Unlink01Icon from "@hugeicons-pro/core-stroke-sharp/Unlink01Icon";
 import ViewIcon from "@hugeicons-pro/core-stroke-sharp/ViewIcon";
+import { useState } from "react";
 import { Accordion } from "../kit/Accordion";
 import { Badge } from "../kit/Badge";
 import { Button } from "../kit/Button";
@@ -11,6 +13,7 @@ import { ArticleText } from "./ArticleText";
 import type { ReviewItem } from "./FullTextLibrary";
 import { Reader } from "./FullTextReader";
 import { Glyph } from "./Glyph";
+import { ReaderSkeleton, usePapersLoading } from "./PaperSkeleton";
 import { articleSections } from "./paperReview";
 import { paperPassagesOf } from "./passages";
 import { StageTip } from "./StudyTips";
@@ -24,6 +27,9 @@ import {
   type UpdateStudy,
 } from "./useStudy";
 import "./FullTextStage.css";
+
+/** This stage's place in the address, swapped to go back a stage. */
+const FULL_TEXT_STEP = /\/full-text$/;
 
 const passageOf = (link: EvidenceLink, state: StudyState) => {
   const paper = paperCatalog(state).find((p) => p.id === link.paperId);
@@ -44,6 +50,35 @@ const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
  * its interpretation. One group open at a time, all closed to begin with,
  * so the finding's shape shows before its detail.
  */
+/** A sentence end: a stop, a space, then a capital or an opening bracket. */
+const SENTENCE_BREAK = /(?<=[.!?])\s+(?=[A-Z(])/;
+
+/**
+ * The finding's first sentence as the heading, the rest behind "Show full
+ * finding" (Vin #172, as on Evidence Screening).
+ */
+function FindingLead({ id, text }: { id: string; text: string }) {
+  const [open, setOpen] = useState(false);
+  const [lead] = text.split(SENTENCE_BREAK);
+  const long = lead.length < text.length;
+  return (
+    <div className="full-text__finding-lead">
+      <Text as="h1" id={id} variant="h3">
+        {open || !long ? text : lead}
+      </Text>
+      {long ? (
+        <Button
+          aria-expanded={open}
+          onClick={() => setOpen((on) => !on)}
+          variant="no-border-text"
+        >
+          {open ? "Show less" : "Show full finding"}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
 function LinkedEvidence({
   finding,
   onOpenPaper,
@@ -114,9 +149,7 @@ function LinkedEvidence({
     <section aria-labelledby="linked-evidence" className="full-text__evidence">
       <header className="full-text__evidence-head">
         <Text variant="small">Key finding</Text>
-        <Text as="h1" id="linked-evidence" variant="h3">
-          {finding.label}
-        </Text>
+        <FindingLead id="linked-evidence" text={finding.label} />
         <Text variant="small">
           {plural(links.length, "linked passage")} from{" "}
           {plural(paperIds.length, "paper")}
@@ -180,6 +213,7 @@ export function FullTextStage({
   state: StudyState;
   update: UpdateStudy;
 }) {
+  const loading = usePapersLoading();
   const list = reviewPapers(state);
   const paper = list.find((p) => p.id === reviewItem.id) ?? list[0];
   const findings = approvedFindings(state);
@@ -207,6 +241,13 @@ export function FullTextStage({
       </div>
     );
   }
+  if (loading) {
+    return (
+      <div className="full-text">
+        <ReaderSkeleton />
+      </div>
+    );
+  }
   return (
     <div className="full-text">
       {paper ? (
@@ -218,8 +259,32 @@ export function FullTextStage({
           update={update}
         />
       ) : (
-        <Card title="No papers to review yet">
-          Shortlist a paper in Evidence Screening or use Add paper to begin.
+        <Card
+          className="full-text__empty"
+          footer={
+            <Button
+              leadingIcon={<Glyph icon={ArrowLeft01Icon} />}
+              onClick={() => {
+                location.hash = location.hash.replace(
+                  FULL_TEXT_STEP,
+                  "/evidence"
+                );
+              }}
+              variant="ghost"
+            >
+              Go to Evidence Screening
+            </Button>
+          }
+          title="No papers to review yet"
+        >
+          <Text>
+            Here you read papers and link their passages to your findings. The
+            papers you shortlist in Evidence Screening appear on this step.
+          </Text>
+          <Text>
+            Go back to Evidence Screening to find relevant papers and shortlist
+            them, or use Add paper to bring one in yourself.
+          </Text>
         </Card>
       )}
     </div>

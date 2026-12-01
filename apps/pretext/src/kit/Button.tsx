@@ -94,11 +94,15 @@ export function Button({
       leadingIcon
     );
 
+  // An icon-only button shows its name on hover, not only to screen readers.
+  const iconOnly = children === undefined || children === null;
+  const title = rest.title ?? (iconOnly ? rest["aria-label"] : undefined);
   return (
     <button
       {...rest}
       className={buttonClassName(variant, disabled, className)}
       disabled={disabled}
+      title={title}
       type={type}
     >
       {lead ? <span className="button__icon">{lead}</span> : null}

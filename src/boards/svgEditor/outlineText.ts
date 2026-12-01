@@ -1,4 +1,6 @@
 import paper from "paper";
+import { parseFontRef } from "../../../config/fontRef.js";
+import { FONT_CHOICES } from "../../../config/theme.js";
 import {
   OUTLINE_FAMILIES,
   outlineFontReady,
@@ -56,6 +58,26 @@ const firstFamily = (family: string): string =>
     .replace(QUOTES, "")
     .replace(SITE_SUFFIX, "");
 
+/**
+ * One of the app's own faces as a font ref ("p:geist"), by its id or its
+ * name in any case. The font picker hands back an app face as its bare id
+ * ("geist"), which no font service knows: asked for on Google as "geist",
+ * it was refused, since Google only knows "Geist".
+ */
+const appFontRef = (name: string): string | null => {
+  const lower = name.toLowerCase();
+  const app = FONT_CHOICES.find(
+    (choice) => choice.id === lower || choice.label.toLowerCase() === lower
+  );
+  return app ? `p:${app.id}` : null;
+};
+
+/** A font picker's value as a font ref, when it names one of the app's faces. */
+export const asFontRef = (value: string): string =>
+  parseFontRef(value) || OUTLINE_FAMILIES.includes(value)
+    ? value
+    : (appFontRef(value) ?? value);
+
 /** What the outline service is asked for: a bundled name or a font ref. */
 export const outlineSourceFor = (family: string): string | null => {
   const name = firstFamily(family);
@@ -67,6 +89,10 @@ export const outlineSourceFor = (family: string): string | null => {
   );
   if (bundled) {
     return bundled;
+  }
+  const app = appFontRef(name);
+  if (app) {
+    return app;
   }
   const lower = name.toLowerCase();
   if (FONTSHARE.has(lower)) {
@@ -116,7 +142,9 @@ export const textToPath = async (
   // the family name, for text that came in with the file.
   const chosen = text.data?.fontRef;
   const source =
-    typeof chosen === "string" && chosen ? chosen : outlineSourceFor(family);
+    typeof chosen === "string" && chosen
+      ? asFontRef(chosen)
+      : outlineSourceFor(family);
   const font = source
     ? await outlineFontReady(source, weightOf(text.fontWeight))
     : null;

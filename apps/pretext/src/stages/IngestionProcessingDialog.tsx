@@ -48,7 +48,7 @@ export function IngestionProcessingDialog({
     : "Preparing Results & Findings";
   const description = ready
     ? "Your parsed results, source figures, and study context are ready for review."
-    : "Pretext is organizing the uploaded study materials for review.";
+    : "Pretext is organising the uploaded study materials for review.";
 
   return (
     <Dialog
@@ -106,7 +106,7 @@ export function IngestionProcessingDialog({
               <span>
                 <strong>{step}</strong>
                 {step === "Categorizing uploaded tables" && done ? (
-                  <small>Uploaded tables were already organized.</small>
+                  <small>Uploaded tables were already organised.</small>
                 ) : null}
               </span>
             </li>

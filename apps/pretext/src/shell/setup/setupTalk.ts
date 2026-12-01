@@ -23,11 +23,11 @@ export const OPENING =
 
 /** Said as each stage begins, before its first question. */
 const STAGE_INTROS: Record<string, string> = {
-  "Data Ingestion":
-    "Next, Data Ingestion: the files everything else is built from. Nothing leaves your project, and you can add more later.",
   "Evidence Screening":
     "Now the literature. I'll search for papers on the topics you keep, and screen them for you to check.",
   "Manuscript Drafting": "Nearly there.",
+  "Project setup":
+    "Next, Project setup: the files everything else is built from. Nothing leaves your project, and you can add more later.",
   "Results & Findings":
     "I've read everything. Before any writing, I want to agree what the data shows.",
 };

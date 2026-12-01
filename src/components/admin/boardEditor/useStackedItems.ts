@@ -1,5 +1,6 @@
 import { type SetStateAction, useCallback, useState } from "react";
 import { layoutStacks } from "../../../../config/stackLayout";
+import { followFilterLayers } from "../../../boards/filters/filterLayers";
 import type { BoardItem } from "../../../types";
 
 /**
@@ -7,14 +8,20 @@ import type { BoardItem } from "../../../types";
  *
  * At the one place the items are held, so a drag, a retyped text, a delete, an
  * undo and a load all settle stacks the same way and no gesture needs to know
- * stacks exist (config/stackLayout.ts).
+ * stacks exist (config/stackLayout.ts). Filter layers are kept on their
+ * pictures here too, for the same reason (filters/filterLayers.ts).
  */
 export const useStackedItems = () => {
   const [items, setRaw] = useState<BoardItem[]>([]);
   const setItems = useCallback(
     (next: SetStateAction<BoardItem[]>) =>
       setRaw((current) =>
-        layoutStacks(typeof next === "function" ? next(current) : next)
+        layoutStacks(
+          followFilterLayers(
+            current,
+            typeof next === "function" ? next(current) : next
+          )
+        )
       ),
     []
   );

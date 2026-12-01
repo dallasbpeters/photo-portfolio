@@ -23,7 +23,7 @@ export const EMAIL_RULE = "#dedede";
 export const EMAIL_TINT = "#f3f3f3";
 export const EMAIL_BLUE = "#0e29f1";
 
-const FONT =
+export const FONT =
   "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
 /** Paragraph, heading, list item and label attributes for content HTML. */

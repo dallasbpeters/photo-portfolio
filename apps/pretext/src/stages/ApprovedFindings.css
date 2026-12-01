@@ -1,0 +1,48 @@
+/* Approved findings in the Workspace panel: a title, then one line of detail. */
+.approved-findings {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.approved-finding {
+  display: grid;
+  gap: 0.375rem;
+  padding-block-end: 0.75rem;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.approved-finding:last-child {
+  border-block-end: 0;
+}
+
+.approved-finding__title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.approved-finding__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 0.5rem;
+  align-items: center;
+}
+
+.approved-finding__feedback {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+.approved-finding__feedback .button {
+  --button-padding: 6px;
+
+  inline-size: auto;
+  min-inline-size: 32px;
+}
+
+.approved-finding__feedback .button[aria-pressed="true"] {
+  color: var(--color-primary);
+}

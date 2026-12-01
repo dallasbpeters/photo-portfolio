@@ -1,39 +1,39 @@
-/* Brand kit revision: a2865146d931056827365c40bf8089b5fabc600ce6e07c6b9bb9508e86d015b5 */
+/* Brand kit revision: 61f04ceccbdcc1a01986ab71359c252b2c6cfe7c929a9e7eb4193578ab215740 */
 /* Generated from the Pretex[t] brand kit. */
 @import url("https://fonts.googleapis.com/css?family=Geist:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 @import url("https://fonts.googleapis.com/css?family=Space+Mono:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 @import url("https://fonts.googleapis.com/css?family=Literata:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 :root {
   --font-f1dkruyp: "Geist", ui-sans-serif, system-ui, sans-serif;
-  --color-primary: oklch(50.5025% 0.215445 265.509);
-  --color-background: oklch(97.9827% 0.00452 78.298);
-  --color-muted: oklch(30.6143% 0.012658 140.468);
-  --color-ink: oklch(10.0082% 0.01201 144.613);
-  --color-field: oklch(97.9827% 0.00452 78.298);
+  --color-primary: oklch(57.2043% 0.216324 265.49);
+  --color-background: oklch(97.9553% 0.005714 84.566);
+  --color-muted: oklch(10.0082% 0.01201 144.613);
+  --color-ink: oklch(51.0686% 0.012472 136.601);
+  --color-field: oklch(100% 0 0);
   --color-info: oklch(63.0873% 0.140618 244.907);
   --color-mint: oklch(66.1062% 0.126201 173.617);
   --color-error: oklch(46.096% 0.185013 19.602);
   --color-green: oklch(45.0184% 0.11727 152.453);
-  --color-surface: oklch(95.5842% 0.004548 78.298);
-  --color-border: oklch(91.0459% 0.004603 78.297);
+  --color-surface: oklch(94.5485% 0.006749 97.355);
+  --color-border: oklch(91.018% 0.005819 84.567);
   --color-success: oklch(63.1793% 0.140802 160.945);
-  --color-muted-ink: oklch(51.0686% 0.012472 136.601);
-  --color-warning: oklch(65.91% 0.185613 43.93);
+  --color-muted-ink: oklch(30.6143% 0.012658 140.468);
+  --color-warning: oklch(63.117% 0.141373 43.755);
   --font-f471fiq: "Literata", ui-sans-serif, system-ui, sans-serif;
-  --kit-primary: oklch(50.5025% 0.215445 265.509);
-  --kit-background: oklch(97.9827% 0.00452 78.298);
-  --kit-muted: oklch(30.6143% 0.012658 140.468);
-  --kit-ink: oklch(10.0082% 0.01201 144.613);
-  --kit-field: oklch(97.9827% 0.00452 78.298);
+  --kit-primary: oklch(57.2043% 0.216324 265.49);
+  --kit-background: oklch(97.9553% 0.005714 84.566);
+  --kit-muted: oklch(10.0082% 0.01201 144.613);
+  --kit-ink: oklch(51.0686% 0.012472 136.601);
+  --kit-field: oklch(100% 0 0);
   --kit-info: oklch(63.0873% 0.140618 244.907);
   --kit-mint: oklch(66.1062% 0.126201 173.617);
   --kit-error: oklch(46.096% 0.185013 19.602);
   --kit-green: oklch(45.0184% 0.11727 152.453);
-  --kit-surface: oklch(95.5842% 0.004548 78.298);
-  --kit-border: oklch(91.0459% 0.004603 78.297);
+  --kit-surface: oklch(94.5485% 0.006749 97.355);
+  --kit-border: oklch(91.018% 0.005819 84.567);
   --kit-success: oklch(63.1793% 0.140802 160.945);
-  --kit-muted-ink: oklch(51.0686% 0.012472 136.601);
-  --kit-warning: oklch(65.91% 0.185613 43.93);
+  --kit-muted-ink: oklch(30.6143% 0.012658 140.468);
+  --kit-warning: oklch(63.117% 0.141373 43.755);
   --color-primary-ring: oklch(from var(--color-primary) l c h / 18%);
   --font-primary: var(--font-f1dkruyp);
   --control-font-size: var(--font-small);
@@ -775,7 +775,7 @@
   --card-background: var(--color-surface);
   --card-color: oklch(0% 0 0);
   --card-font-family: var(--font-f1dkruyp);
-  --card-font-size: var(--font-x-large);
+  --card-font-size: var(--font-large);
   --card-font-weight: 500;
   --card-line-height: 1.3;
   --card-padding: var(--space-6) var(--space-6);

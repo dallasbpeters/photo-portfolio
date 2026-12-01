@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { SvgEditorEngine } from "../../../../src/boards/svgEditor/engine";
-import { outlineSourceFor } from "../../../../src/boards/svgEditor/outlineText";
+import {
+  asFontRef,
+  outlineSourceFor,
+} from "../../../../src/boards/svgEditor/outlineText";
 
 /** Text turned into shapes, in a real canvas with the bundled faces. */
 
@@ -30,10 +33,32 @@ describe("outlineSourceFor", () => {
   it("finds a bundled, a Fontshare and a Google face, and no system face", () => {
     expect(outlineSourceFor("Archivo")).toBe("Archivo");
     expect(outlineSourceFor("Sentient")).toBe("f:sentient:Sentient");
-    expect(outlineSourceFor("'Plus Jakarta Sans', sans-serif")).toBe(
-      "g:Plus Jakarta Sans"
-    );
+    expect(outlineSourceFor("'Spectral', serif")).toBe("g:Spectral");
     expect(outlineSourceFor("Georgia, serif")).toBeNull();
+  });
+
+  it("names an app face by its ref, in any case", () => {
+    // Google knows "Geist", not "geist": the bare id was refused.
+    expect(outlineSourceFor("geist")).toBe("p:geist");
+    expect(outlineSourceFor('"Geist Variable", sans-serif')).toBe("p:geist");
+  });
+});
+
+describe("asFontRef", () => {
+  it("turns the picker's app font id into its ref, and leaves refs alone", () => {
+    expect(asFontRef("geist")).toBe("p:geist");
+    expect(asFontRef("g:Geist")).toBe("g:Geist");
+    expect(asFontRef("Archivo")).toBe("Archivo");
+  });
+});
+
+describe("Picking a font", () => {
+  it("keeps an app face as its ref, so it can be outlined", () => {
+    const e = open(svgWith("Archivo"));
+    e.selectAll();
+    e.setTextFont("geist");
+    expect(e.text?.data.fontRef).toBe("p:geist");
+    expect(e.text?.fontFamily).toBe("Geist Variable");
   });
 });
 

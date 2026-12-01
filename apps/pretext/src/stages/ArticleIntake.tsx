@@ -43,7 +43,9 @@ export function ArticleIntake({
       }
       onSave(source);
       if (!source.text) {
-        setError("The citation was found, but open full text is unavailable.");
+        setError(
+          "Pretext found the paper, but no free full text is available. Upload or paste it instead."
+        );
       }
     } catch (cause) {
       if (!controller.signal.aborted) {
@@ -60,73 +62,76 @@ export function ArticleIntake({
     }
   }
   return (
-    <>
-      <Card
-        icon={<Glyph icon={Alert01Icon} />}
-        title="Automatic full text unavailable"
-      >
+    <Card
+      icon={<Glyph icon={Alert01Icon} />}
+      title="Add this paper's full text"
+    >
+      <div className="full-text__intake">
         <Text variant="small">
-          Look up an open copy, upload a searchable PDF, or paste the article
-          text.
+          Pretext couldn't find a free copy to read. The paper is probably
+          behind a journal paywall, so add the text from your own copy.
         </Text>
-        <Button disabled={Boolean(busy)} onClick={() => load()} variant="ghost">
-          Try automatic retrieval
-        </Button>
-      </Card>
-      <Card title="Add the article full text">
-        <div className="full-text__intake">
-          <Upload
-            accept=".pdf,application/pdf"
+        <Upload
+          accept=".pdf,application/pdf"
+          disabled={Boolean(busy)}
+          hint="Use a PDF with selectable text. Scanned pages can't be read yet."
+          label="Upload PDF"
+          onFilesSelected={(files) => load(files[0])}
+          showFileNames={false}
+        >
+          Upload PDF
+        </Upload>
+        {pasting ? (
+          <>
+            <Textarea
+              label="Article text"
+              onValueChange={setText}
+              rows={7}
+              showLabel
+              value={text}
+            />
+            <div className="full-text__actions">
+              <Button
+                disabled={!text.trim() || Boolean(busy)}
+                onClick={() => onSave({ text: text.trim() })}
+              >
+                Save full text
+              </Button>
+              <Button onClick={() => setPasting(false)} variant="ghost">
+                Cancel
+              </Button>
+            </div>
+          </>
+        ) : (
+          <Button
             disabled={Boolean(busy)}
-            hint="Choose a PDF with selectable text."
-            label="Upload PDF"
-            onFilesSelected={(files) => load(files[0])}
-            showFileNames={false}
+            onClick={() => setPasting(true)}
+            variant="ghost"
           >
-            Upload PDF
-          </Upload>
-          {pasting ? (
-            <>
-              <Textarea
-                label="Article text"
-                onValueChange={setText}
-                rows={7}
-                showLabel
-                value={text}
-              />
-              <div className="full-text__actions">
-                <Button
-                  disabled={!text.trim() || Boolean(busy)}
-                  onClick={() => onSave({ text: text.trim() })}
-                >
-                  Save full text
-                </Button>
-                <Button onClick={() => setPasting(false)} variant="ghost">
-                  Cancel
-                </Button>
-              </div>
-            </>
-          ) : (
-            <Button
-              disabled={Boolean(busy)}
-              onClick={() => setPasting(true)}
-              variant="ghost"
-            >
-              Paste article text
-            </Button>
-          )}
-          {Boolean(busy) && (
-            <Text role="status" variant="small">
-              {busy}
-            </Text>
-          )}
-          {Boolean(error) && (
-            <Text role="alert" variant="small">
-              {error}
-            </Text>
-          )}
+            Paste article text
+          </Button>
+        )}
+        {Boolean(busy) && (
+          <Text role="status" variant="small">
+            {busy}
+          </Text>
+        )}
+        {Boolean(error) && (
+          <Text role="alert" variant="small">
+            {error}
+          </Text>
+        )}
+        <div className="full-text__actions">
+          <Button
+            disabled={Boolean(busy)}
+            onClick={() => load()}
+            variant="no-border-text"
+          >
+            Try the automatic lookup again
+          </Button>
+          <Text variant="small">Worth it only if the connection dropped.</Text>
         </div>
-      </Card>
-    </>
+      </div>
+    </Card>
   );
 }

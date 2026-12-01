@@ -1,6 +1,6 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import SearchVisualIcon from "@hugeicons-pro/core-stroke-standard/SearchVisualIcon";
-import { KeyRound, RotateCcw, ScanSearch } from "lucide-react";
+import { KeyRound, RotateCcw, Route, ScanSearch, Square } from "lucide-react";
 import type { ReactNode } from "react";
 import { useBrandKits } from "../../hooks/useBrandKits";
 import type { ReviewRecord } from "../../services/reviewService";
@@ -35,9 +35,12 @@ export function ReviewEditorPanel({
     label: string;
     loginLabel: string;
     onAudit: () => void;
+    onFlow: () => void;
     onLoginAudit: () => void;
     /** Runs the audit again, replacing its last results; absent before one. */
     onRedo?: () => void;
+    /** Stops the agent's capture; present only while one is under way. */
+    onStop?: () => void;
     running: boolean;
   };
   clientAccess: ReactNode;
@@ -175,14 +178,30 @@ export function ReviewEditorPanel({
           ) : null}
           <Button
             disabled={audit.running}
+            onClick={audit.onFlow}
+            title="Name a start page and a flow: the agent signs in, captures just that flow's steps into this review, and the audit pins findings on them"
+            type="button"
+            variant="outline"
+          >
+            <Route size={14} />
+            Review a flow
+          </Button>
+          <Button
+            disabled={audit.running}
             onClick={audit.onLoginAudit}
-            title="The audit agent signs in with the stored test account, captures the key pages, then runs the UX audit"
+            title="The audit agent signs in with the stored test account, captures the key pages and audits them. The result opens as a new review; this one is not changed"
             type="button"
             variant="outline"
           >
             <KeyRound size={14} />
             {audit.loginLabel}
           </Button>
+          {audit.onStop ? (
+            <Button onClick={audit.onStop} type="button" variant="ghost">
+              <Square size={14} />
+              Stop capture
+            </Button>
+          ) : null}
         </div>
       </PanelGroup>
 

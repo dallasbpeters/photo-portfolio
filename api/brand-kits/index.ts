@@ -26,6 +26,7 @@ import {
   googleCatalog,
 } from "../_lib/fontCatalog.js";
 import { sanitizeText } from "../_lib/httpUrl.js";
+import { kitReveal, REVEAL_KITS } from "../_lib/kitReveal.js";
 import { designMdOf } from "../_lib/mcpBrandTools.js";
 import { loadModelDefs } from "../_lib/modelStore.js";
 import { getDb, schema } from "../_lib/orm.js";
@@ -72,12 +73,46 @@ async function handleOutlineFont(req: VercelRequest, res: VercelResponse) {
   return res.status(200).send(Buffer.from(found.bytes));
 }
 
+/** The last animated logo each kit built, for when a rebuild fails. */
+const lastReveal = new Map<string, string>();
+
+/**
+ * A kit's animated logo (_lib/kitReveal.ts), public, at
+ * /brand/<slug>-reveal.svg. A failed build serves the last good one, so a
+ * bad edit to the logo never breaks the logo on the pages that show it.
+ */
+async function handleReveal(sql: Sql, slug: string, res: VercelResponse) {
+  if (!REVEAL_KITS.has(slug)) {
+    return res.status(404).json({ error: "No animated logo for that kit" });
+  }
+  let svg = lastReveal.get(slug);
+  try {
+    svg = await kitReveal(sql, slug);
+    lastReveal.set(slug, svg);
+  } catch (e) {
+    console.error("[brand-kits] reveal", e);
+  }
+  if (!svg) {
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(503).json({ error: "The animated logo can't be built" });
+  }
+  res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
+  res.setHeader(
+    "Cache-Control",
+    "public, max-age=60, s-maxage=60, stale-while-revalidate=86400, stale-if-error=604800"
+  );
+  return res.status(200).send(svg);
+}
+
 async function handleGet(
   sql: Sql,
   user: User,
   req: VercelRequest,
   res: VercelResponse
 ) {
+  if (typeof req.query.reveal === "string") {
+    return handleReveal(sql, req.query.reveal, res);
+  }
   // The docs site's component pages. Client work under NDA, so only a
   // signed-in owner or a reader with the feed key gets it, and nothing caches
   // it where another visitor could be served the copy.

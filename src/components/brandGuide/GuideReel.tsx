@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { layoutCollage } from "./guideCollage";
+import { ReelScrub } from "./ReelScrub";
 import "./GuideReel.css";
 
 /**
@@ -58,6 +59,9 @@ const useHeight = (row: RefObject<HTMLElement | null>, on: boolean) => {
   }, [row, on]);
   return height;
 };
+
+/** How long a piece asked for is held before the row's own count wins. */
+const ASKED_MS = 1200;
 
 /** How far a press moves before it is a drag, not a click. */
 const DRAG_PX = 4;
@@ -244,6 +248,9 @@ export function GuideReel({
   // and the scroll snap both line a piece up. Its middle was used, and in the
   // collage, where pieces overlap, the first one's middle could stay past the
   // edge after Next had moved on, so the count kept saying 01.
+  // The piece a step or the scrubber asked for, while the row moves there.
+  const wanted = useRef<number | null>(null);
+  const giveUp = useRef(0);
   const onScroll = useCallback(() => {
     const row = track.current;
     if (!row) {
@@ -262,6 +269,17 @@ export function GuideReel({
     }
     // At the far end the last piece may never reach the left edge.
     const end = row.scrollLeft + row.clientWidth >= row.scrollWidth - 2;
+    // On the way to a piece asked for (a step, the scrubber), the pieces
+    // passed are not "in view": the count holds what was asked for, and at
+    // the far end it stays there rather than jumping to the last piece.
+    const asked = wanted.current;
+    if (asked !== null) {
+      if (index === asked || end) {
+        wanted.current = null;
+        setAt(asked);
+      }
+      return;
+    }
     setAt(end ? count - 1 : index);
   }, [count]);
 
@@ -273,6 +291,12 @@ export function GuideReel({
       return;
     }
     const edge = row.getBoundingClientRect().left;
+    wanted.current = next;
+    // Given up if it is never reached: a hand on the trackpad took over.
+    window.clearTimeout(giveUp.current);
+    giveUp.current = window.setTimeout(() => {
+      wanted.current = null;
+    }, ASKED_MS);
     row.scrollTo({
       // Straight there when motion is reduced, as the rest of the reel is.
       behavior: stillWanted() ? "auto" : "smooth",
@@ -368,18 +392,12 @@ export function GuideReel({
               <ChevronRight aria-hidden size={16} />
             </button>
           </div>
-          <div className="guide-reel__ticks">
-            {items.map((item, i) => (
-              <button
-                aria-current={i === at}
-                aria-label={`Go to ${i + 1}: ${item.label}`}
-                className="guide-reel__tick"
-                key={item.id}
-                onClick={() => go(i)}
-                type="button"
-              />
-            ))}
-          </div>
+          <ReelScrub
+            at={at}
+            count={count}
+            label={current?.label ?? ""}
+            onGo={go}
+          />
         </div>
       ) : null}
       {large === null ? null : (
@@ -407,6 +425,12 @@ function ReelLarge({
   onStep: (index: number) => void;
 }) {
   const item = items[index];
+  // Which way the last step went, so the next piece slides in from that side.
+  const was = useRef(index);
+  const dir = index >= was.current ? 1 : -1;
+  useEffect(() => {
+    was.current = index;
+  }, [index]);
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -437,7 +461,33 @@ function ReelLarge({
         onClick={onClose}
         type="button"
       />
-      <div className="guide-reel-large__piece">{item.node}</div>
+      <div
+        className="guide-reel-large__piece"
+        key={item.id}
+        style={{ "--step-dir": dir } as CSSProperties}
+      >
+        {item.node}
+      </div>
+      {items.length > 1 ? (
+        <>
+          <button
+            aria-label="Previous image"
+            className="guide-reel-large__step guide-reel-large__step--back"
+            onClick={() => onStep(index - 1)}
+            type="button"
+          >
+            <ChevronLeft aria-hidden size={18} />
+          </button>
+          <button
+            aria-label="Next image"
+            className="guide-reel-large__step guide-reel-large__step--on"
+            onClick={() => onStep(index + 1)}
+            type="button"
+          >
+            <ChevronRight aria-hidden size={18} />
+          </button>
+        </>
+      ) : null}
       <p className="guide-reel-large__caption">
         {item.caption}
         <span className="guide-reel-large__count">

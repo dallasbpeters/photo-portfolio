@@ -16,6 +16,8 @@
   /* The bottom matches the gap the sticky panels keep from the window edge,
      so at the end of the page they are not pushed up. */
   padding: var(--study-gutter);
+  /* Plus room for the help button (HELP_ROOM in Study.tsx). */
+  padding-block-end: calc(var(--study-gutter) + 56px);
 }
 
 .app-shell .app-shell__workspace > .study {
@@ -42,7 +44,11 @@ html:has(.study) {
 /* The height the folded strip gave up, kept at the page's foot (useFoldRoom
    in Study.tsx) so the page's length doesn't change as it folds. */
 .study[data-contracted] {
-  padding-block-end: calc(var(--study-gutter) + var(--study-fold-room, 0px));
+  padding-block-end: calc(
+    var(--study-gutter) +
+    56px +
+    var(--study-fold-room, 0px)
+  );
 }
 
 .study__top {
@@ -157,18 +163,22 @@ html:has(.study) {
   }
 }
 
-/* Closed, the Instructions strip says what opening it shows. */
-.study__instructions-hint {
-  margin-inline-start: 0.5rem;
-  font-style: italic;
-  font-weight: 400;
-  color: var(--muted);
+/* A fixed "Categories" label names what the tab row filters. */
+.study__categories {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  min-width: 0;
+
+  & > .study__groups {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
 }
 
-.study__instructions
-  .accordion__trigger[aria-expanded="true"]
-  .study__instructions-hint {
-  display: none;
+.study__categories-label {
+  flex: none;
+  color: var(--muted);
 }
 
 /* Evidence Screening's category tabs scroll sideways rather than wrap. */

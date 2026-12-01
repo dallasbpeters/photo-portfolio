@@ -1,0 +1,115 @@
+.review {
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
+}
+.review__head,
+.review__step,
+.review__form {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.review__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.review__pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem;
+}
+.review__excerpt {
+  color: var(--text-muted, inherit);
+}
+.stage-actions--start {
+  justify-content: start;
+}
+.review__triage {
+  display: grid;
+  grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.review__list {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.review__list-item {
+  display: grid;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+.review__list-item:hover {
+  background: color-mix(in oklab, currentColor 5%, transparent);
+}
+.review__list-item[aria-current="true"] {
+  background: color-mix(in oklab, currentColor 6%, transparent);
+  border-color: color-mix(in oklab, currentColor 20%, transparent);
+}
+.review__list-head {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 500;
+}
+.review__list-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  font-size: 0.875rem;
+  opacity: 0.8;
+}
+.review__detail .card__body,
+.review__detail {
+  min-width: 0;
+}
+.review__quote {
+  padding-inline-start: 0.75rem;
+  border-inline-start: 3px solid
+    color-mix(in oklab, currentColor 25%, transparent);
+}
+.review__letter {
+  margin: 0;
+  font: inherit;
+  white-space: pre-wrap;
+}
+.review__changes {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.review__changes ul {
+  padding-inline-start: 1.25rem;
+  margin: 0.25rem 0 0;
+}
+.review__delete {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  padding-top: 1rem;
+  border-top: 1px solid color-mix(in oklab, currentColor 12%, transparent);
+}
+@media (max-width: 760px) {
+  .review__triage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

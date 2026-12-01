@@ -67,7 +67,7 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  min-height: 1.5em;
+  min-height: max(1.5em, 24px);
   padding: 0;
   font: inherit;
   color: inherit;
@@ -137,5 +137,11 @@
   .accordion__indicator,
   .accordion__panel {
     transition: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .accordion__trigger {
+    min-height: 44px;
   }
 }

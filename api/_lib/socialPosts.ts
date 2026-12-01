@@ -1,52 +1,65 @@
+import crypto from "node:crypto";
 import { and, desc, eq } from "drizzle-orm";
 import {
+  type ConnectInfo,
   cleanPostRequest,
   isZernioId,
+  type KitSocial,
   networkOf,
   type PinBoard,
   type SocialAccount,
-  type SocialAccounts,
   type SocialPost,
-  type SocialPostItem,
+  type SocialPostRequest,
   type SocialPostStatus,
 } from "../../config/socialPost.js";
 import type { getDb } from "./orm.js";
 import { schema } from "./orm.js";
 
 /**
- * Posting to the owner's social accounts through Zernio (patch 059),
- * served through an existing endpoint so the project stays under Vercel's
- * function limit:
+ * A brand kit's social posting through Zernio (patches 059 and 060), served
+ * through existing endpoints so the project stays under Vercel's function
+ * limit:
  *
- *   POST /api/boards/<id>/export {action:"socialAccounts"}   linked accounts
- *   POST /api/boards/<id>/export {action:"socialBoards", accountId}  pin boards
- *   POST /api/boards/<id>/export {action:"socialPost", ...}  post or schedule
- *   POST /api/boards/<id>/export {action:"socialPosts"}      this board's posts
- *   POST /api/boards/<id>/export {action:"socialCancel", id} cancel a scheduled one
+ *   POST /api/brand-kits/<id> {action:"social"}              accounts, link
+ *   POST /api/brand-kits/<id> {action:"socialConnect", network}  sign-in URL
+ *   POST /api/brand-kits/<id> {action:"socialDisconnect", accountId}
+ *   POST /api/brand-kits/<id> {action:"socialNewLink"}       replace the link
+ *   POST /api/brand-kits/<id> {action:"socialBoards", accountId}  pin boards
+ *   POST /api/brand-kits/<id> {action:"socialPost", ...}     post or schedule
+ *   POST /api/brand-kits/<id> {action:"socialPosts"}         the kit's posts
+ *   POST /api/brand-kits/<id> {action:"socialCancel", id}    cancel one
+ *   GET  /api/boards?connect=<token>[&network=x]             the client's link
  *
- * The pictures are drawn in the editor and uploaded to the public store
- * first: Zernio fetches them from there. Zernio keeps the schedule, so a
- * scheduled post goes out without a timer here.
+ * Each kit has its own Zernio profile, made the first time it is asked for,
+ * so one client's posts only ever go to that client's accounts. The client
+ * connects through the network's own sign-in; Zernio keeps the login and
+ * the schedule.
  */
 
 type Db = ReturnType<typeof getDb>;
 type Fetch = typeof fetch;
 type Row = typeof schema.socialPosts.$inferSelect;
 type Json = Record<string, unknown>;
+interface Failure {
+  error: string;
+  status: number;
+}
 
 const API = "https://zernio.com/api/v1";
-/** Posts listed for a board, newest first. */
-const LIST_LIMIT = 30;
+/** Posts listed for a kit, newest first. */
+const LIST_LIMIT = 60;
 /** Posts whose status is read again from Zernio on one listing. */
 const REFRESH_LIMIT = 8;
+const TOKEN = /^[A-Za-z0-9_-]{16,64}$/;
+const NOT_SET = "Posting is not set up: add ZERNIO_API_KEY.";
 
 export const zernioKey = (): string => process.env.ZERNIO_API_KEY?.trim() ?? "";
 
-const call = async (
+export const zernioCall = async (
   path: string,
   init: { body?: unknown; method: "DELETE" | "GET" | "POST" },
   doFetch: Fetch
-): Promise<{ data: Json; ok: boolean; status: number }> => {
+): Promise<{ data: Json; ok: boolean }> => {
   const response = await doFetch(`${API}${path}`, {
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
     headers: {
@@ -56,7 +69,7 @@ const call = async (
     method: init.method,
   });
   const data = (await response.json().catch(() => ({}))) as Json;
-  return { data, ok: response.ok, status: response.status };
+  return { data, ok: response.ok };
 };
 
 const list = (v: unknown): Json[] => (Array.isArray(v) ? (v as Json[]) : []);
@@ -68,42 +81,171 @@ const str = (v: unknown): string | null =>
 const reasonOf = (data: Json): string | null =>
   str(data.error) ?? str(data.message);
 
-/** The connected accounts, in the networks this app posts to. */
-export const linkedAccounts = async (
+/** Twenty-two characters of base64url: unguessable, short enough to send. */
+const newToken = (): string => crypto.randomBytes(16).toString("base64url");
+
+/** The kit's profile row, made (with its Zernio profile) the first time. */
+export const profileFor = async (
+  db: Db,
+  kitId: string,
   doFetch: Fetch = fetch
-): Promise<SocialAccounts> => {
-  if (!zernioKey()) {
-    return { accounts: [], configured: false };
+): Promise<{ connectToken: string; profileId: string } | null> => {
+  const [had] = await db
+    .select()
+    .from(schema.socialProfiles)
+    .where(eq(schema.socialProfiles.kitId, kitId))
+    .limit(1);
+  if (had) {
+    return had;
   }
-  const { data, ok } = await call("/accounts", { method: "GET" }, doFetch);
+  const [kit] = await db
+    .select({ name: schema.brandKits.name })
+    .from(schema.brandKits)
+    .where(eq(schema.brandKits.id, kitId))
+    .limit(1);
+  if (!kit) {
+    return null;
+  }
+  // Zernio wants each profile's name unique: the kit's id keeps it so.
+  const { data, ok } = await zernioCall(
+    "/profiles",
+    {
+      body: { externalId: kitId, name: `${kit.name} · ${kitId.slice(0, 8)}` },
+      method: "POST",
+    },
+    doFetch
+  );
+  const profileId = str((data.profile as Json | undefined)?._id);
+  if (!(ok && profileId)) {
+    throw new Error(reasonOf(data) ?? "Zernio could not make a profile");
+  }
+  const [made] = await db
+    .insert(schema.socialProfiles)
+    .values({ connectToken: newToken(), kitId, profileId })
+    .onConflictDoNothing()
+    .returning();
+  // Made at the same moment elsewhere: that one stands.
+  return made ?? (await profileFor(db, kitId, doFetch));
+};
+
+/** The profile's connected accounts, in the networks this app posts to. */
+export const accountsOf = async (
+  profileId: string,
+  doFetch: Fetch = fetch
+): Promise<SocialAccount[]> => {
+  const { data, ok } = await zernioCall(
+    `/accounts?profileId=${encodeURIComponent(profileId)}`,
+    { method: "GET" },
+    doFetch
+  );
   if (!ok) {
     throw new Error(reasonOf(data) ?? "Zernio did not answer");
   }
-  const accounts: SocialAccount[] = [];
-  for (const raw of list(data.accounts)) {
+  return list(data.accounts).flatMap((raw) => {
     const network = networkOf(raw.platform);
     const id = str(raw._id);
-    if (!(network && id) || raw.isActive === false) {
-      continue;
-    }
-    accounts.push({
-      id,
-      name: str(raw.displayName) ?? str(raw.username) ?? network.label,
-      network: network.id,
-    });
-  }
-  return { accounts, configured: true };
+    return network && id && raw.isActive !== false
+      ? [
+          {
+            id,
+            name: str(raw.displayName) ?? str(raw.username) ?? network.label,
+            network: network.id,
+          },
+        ]
+      : [];
+  });
 };
 
-/** The boards a Pinterest account can pin to. */
+/** The kit's accounts and its client link, the profile made if need be. */
+export const kitSocial = async (
+  db: Db,
+  kitId: string,
+  doFetch: Fetch = fetch
+): Promise<KitSocial | Failure> => {
+  if (!zernioKey()) {
+    return { accounts: [], configured: false, token: null };
+  }
+  const profile = await profileFor(db, kitId, doFetch);
+  if (!profile) {
+    return { error: "Brand kit not found", status: 404 };
+  }
+  return {
+    accounts: await accountsOf(profile.profileId, doFetch),
+    configured: true,
+    token: profile.connectToken,
+  };
+};
+
+/** The network's sign-in page, returning to `returnTo` when done. */
+export const connectUrl = async (
+  profileId: string,
+  network: unknown,
+  returnTo: string,
+  doFetch: Fetch = fetch
+): Promise<{ authUrl: string } | Failure> => {
+  const known = networkOf(network);
+  if (!known) {
+    return { error: "That network can't be connected here.", status: 400 };
+  }
+  const query = new URLSearchParams({ profileId, redirect_url: returnTo });
+  const { data, ok } = await zernioCall(
+    `/connect/${known.id}?${query}`,
+    { method: "GET" },
+    doFetch
+  );
+  const authUrl = str(data.authUrl);
+  return ok && authUrl
+    ? { authUrl }
+    : { error: reasonOf(data) ?? "Zernio could not start it", status: 502 };
+};
+
+/** Disconnects an account, if it is one of this profile's. */
+export const disconnect = async (
+  profileId: string,
+  accountId: unknown,
+  doFetch: Fetch = fetch
+): Promise<{ ok: true } | Failure> => {
+  const accounts = await accountsOf(profileId, doFetch);
+  if (!accounts.some((a) => a.id === accountId)) {
+    return { error: "That account isn't connected to this kit", status: 404 };
+  }
+  const { data, ok } = await zernioCall(
+    `/accounts/${accountId as string}`,
+    { method: "DELETE" },
+    doFetch
+  );
+  return ok
+    ? { ok: true }
+    : {
+        error: reasonOf(data) ?? "Zernio could not disconnect it",
+        status: 502,
+      };
+};
+
+/** A new client link; the old one stops working. */
+export const newLink = async (db: Db, kitId: string): Promise<string> => {
+  const token = newToken();
+  await db
+    .update(schema.socialProfiles)
+    .set({ connectToken: token })
+    .where(eq(schema.socialProfiles.kitId, kitId));
+  return token;
+};
+
+/** The boards a Pinterest account of this profile can pin to. */
 export const pinBoards = async (
+  profileId: string,
   accountId: unknown,
   doFetch: Fetch = fetch
 ): Promise<PinBoard[]> => {
-  if (!(zernioKey() && isZernioId(accountId))) {
+  if (!isZernioId(accountId)) {
     return [];
   }
-  const { data, ok } = await call(
+  const accounts = await accountsOf(profileId, doFetch);
+  if (!accounts.some((a) => a.id === accountId)) {
+    return [];
+  }
+  const { data, ok } = await zernioCall(
     `/accounts/${accountId}/pinterest-boards`,
     { method: "GET" },
     doFetch
@@ -117,7 +259,7 @@ export const pinBoards = async (
   });
 };
 
-/** Zernio's post states, in the few this app shows. */
+/** Zernio's post states, in the few the page shows. */
 const STATUS: Record<string, SocialPostStatus> = {
   cancelled: "cancelled",
   failed: "error",
@@ -135,10 +277,6 @@ export const readOutcome = (
   providerId: string | null;
   status: SocialPostStatus;
 } => {
-  const post = (data.post ?? {}) as Json;
-  const providerId = str(post._id);
-  const entry = list(post.platforms)[0] ?? {};
-  const status = STATUS[String(post.status)] ?? "pending";
   if (!data.post) {
     return {
       error: reasonOf(data) ?? "Zernio refused it",
@@ -147,118 +285,119 @@ export const readOutcome = (
       status: "error",
     };
   }
+  const post = data.post as Json;
+  const entry = list(post.platforms)[0] ?? {};
+  const status = STATUS[String(post.status)] ?? "pending";
   return {
     error:
       status === "error"
         ? (str(entry.errorMessage) ?? "The network refused it")
         : null,
     postUrl: str(entry.platformPostUrl),
-    providerId,
+    providerId: str(post._id),
     status,
   };
 };
 
-const shown = (row: Row): SocialPost => ({
+export const shown = (row: Row): SocialPost => ({
   accountId: row.accountId,
+  boardId: row.boardId,
+  // Set by hand: marked done here, with no picture sent.
+  byHand: row.imageUrl === "",
   caption: row.caption,
   createdAt: row.createdAt.toISOString(),
   error: row.error,
+  frameId: row.frameId,
   id: row.id,
-  imageUrl: row.imageUrl,
+  kind: row.postKind,
   network: row.network,
   postUrl: row.postUrl,
   scheduledFor: row.scheduledFor?.toISOString() ?? null,
-  sizeId: row.sizeId,
   status: row.status as SocialPostStatus,
 });
 
 /** The body Zernio takes for one picture to one account. */
-export const zernioPost = (
-  item: SocialPostItem,
-  caption: string,
-  scheduledFor: string | null
-): Json => ({
-  content: caption,
-  mediaItems: [{ type: "image", url: item.imageUrl }],
+export const zernioPost = (request: SocialPostRequest): Json => ({
+  content: request.caption,
+  mediaItems: [{ type: "image", url: request.imageUrl }],
   platforms: [
     {
-      accountId: item.accountId,
-      platform: item.network,
-      ...(item.boardId && {
-        platformSpecificData: { boardId: item.boardId },
+      accountId: request.accountId,
+      platform: request.network,
+      ...(request.pinBoardId && {
+        platformSpecificData: { boardId: request.pinBoardId },
       }),
     },
   ],
-  ...(scheduledFor ? { scheduledFor } : { publishNow: true }),
+  ...(request.scheduledFor
+    ? { scheduledFor: request.scheduledFor }
+    : { publishNow: true }),
 });
 
-/** Sends each picture to its account, now or at the time asked. */
-export const sendPosts = async (
+/** Posts one picture to one of the kit's accounts, now or later. */
+export const sendPost = async (
   db: Db,
-  boardId: string,
+  kitId: string,
   body: Json,
   doFetch: Fetch = fetch
-): Promise<{ error: string; status: number } | { posts: SocialPost[] }> => {
+): Promise<Failure | { post: SocialPost }> => {
   if (!zernioKey()) {
-    return { error: "Posting is not set up: add ZERNIO_API_KEY.", status: 503 };
+    return { error: NOT_SET, status: 503 };
   }
   const request = cleanPostRequest(body);
   if ("error" in request) {
     return { error: request.error, status: 400 };
   }
-  // Only accounts the owner really connected, on the network claimed.
-  const { accounts } = await linkedAccounts(doFetch);
-  const items = request.items.filter((item) =>
-    accounts.some((a) => a.id === item.accountId && a.network === item.network)
-  );
-  if (items.length === 0) {
-    return { error: "Those accounts aren't connected.", status: 400 };
+  const profile = await profileFor(db, kitId, doFetch);
+  if (!profile) {
+    return { error: "Brand kit not found", status: 404 };
   }
-  const frameId = typeof body.frameId === "string" ? body.frameId : null;
-  const posts = await Promise.all(
-    items.map(async (item) => {
-      const [row] = await db
-        .insert(schema.socialPosts)
-        .values({
-          accountId: item.accountId,
-          boardId,
-          caption: request.caption,
-          frameId,
-          imageUrl: item.imageUrl,
-          network: item.network,
-          scheduledFor: request.scheduledFor
-            ? new Date(request.scheduledFor)
-            : null,
-          sizeId: item.sizeId,
-        })
-        .returning();
-      if (!row) {
-        throw new Error("The post could not be saved");
-      }
-      const outcome = await call(
-        "/posts",
-        {
-          body: zernioPost(item, request.caption, request.scheduledFor),
-          method: "POST",
-        },
-        doFetch
-      )
-        .then(({ data }) => readOutcome(data))
-        .catch((e: unknown) => ({
-          error: e instanceof Error ? e.message : "Zernio did not answer",
-          postUrl: null,
-          providerId: null,
-          status: "error" as const,
-        }));
-      const [saved] = await db
-        .update(schema.socialPosts)
-        .set({ ...outcome, updatedAt: new Date() })
-        .where(eq(schema.socialPosts.id, row.id))
-        .returning();
-      return shown(saved ?? row);
+  // Only this kit's own accounts, on the network claimed.
+  const accounts = await accountsOf(profile.profileId, doFetch);
+  if (
+    !accounts.some(
+      (a) => a.id === request.accountId && a.network === request.network
+    )
+  ) {
+    return { error: "That account isn't connected to this kit.", status: 400 };
+  }
+  const [row] = await db
+    .insert(schema.socialPosts)
+    .values({
+      accountId: request.accountId,
+      boardId: request.boardId,
+      caption: request.caption,
+      frameId: request.frameId,
+      imageUrl: request.imageUrl,
+      kitId,
+      network: request.network,
+      postKind: request.kind,
+      scheduledFor: request.scheduledFor
+        ? new Date(request.scheduledFor)
+        : null,
     })
-  );
-  return { posts };
+    .returning();
+  if (!row) {
+    throw new Error("The post could not be saved");
+  }
+  const outcome = await zernioCall(
+    "/posts",
+    { body: zernioPost(request), method: "POST" },
+    doFetch
+  )
+    .then(({ data }) => readOutcome(data))
+    .catch((e: unknown) => ({
+      error: e instanceof Error ? e.message : "Zernio did not answer",
+      postUrl: null,
+      providerId: null,
+      status: "error" as const,
+    }));
+  const [saved] = await db
+    .update(schema.socialPosts)
+    .set({ ...outcome, updatedAt: new Date() })
+    .where(eq(schema.socialPosts.id, row.id))
+    .returning();
+  return { post: shown(saved ?? row) };
 };
 
 /** A post that may have changed at Zernio since it was last read. */
@@ -267,17 +406,17 @@ const unsettled = (row: Row, now: number): boolean =>
   (row.status === "pending" ||
     (row.status === "scheduled" && (row.scheduledFor?.getTime() ?? 0) <= now));
 
-/** This board's posts, newest first, the unsettled ones read again. */
+/** The kit's posts, newest first, the unsettled ones read again. */
 export const listPosts = async (
   db: Db,
-  boardId: string,
+  kitId: string,
   doFetch: Fetch = fetch,
   now = Date.now()
 ): Promise<SocialPost[]> => {
   const rows = await db
     .select()
     .from(schema.socialPosts)
-    .where(eq(schema.socialPosts.boardId, boardId))
+    .where(eq(schema.socialPosts.kitId, kitId))
     .orderBy(desc(schema.socialPosts.createdAt))
     .limit(LIST_LIMIT);
   if (!zernioKey()) {
@@ -288,16 +427,13 @@ export const listPosts = async (
   await Promise.all(
     stale.map(async (row) => {
       try {
-        const { data, ok } = await call(
+        const { data, ok } = await zernioCall(
           `/posts/${encodeURIComponent(row.providerId ?? "")}`,
           { method: "GET" },
           doFetch
         );
-        if (!ok) {
-          return;
-        }
-        const outcome = readOutcome(data);
-        if (outcome.status === row.status) {
+        const outcome = ok ? readOutcome(data) : null;
+        if (!outcome || outcome.status === row.status) {
           return;
         }
         const [saved] = await db
@@ -319,10 +455,10 @@ export const listPosts = async (
 /** Cancels a scheduled post: Zernio deletes it before it goes out. */
 export const cancelPost = async (
   db: Db,
-  boardId: string,
+  kitId: string,
   id: unknown,
   doFetch: Fetch = fetch
-): Promise<{ error: string; status: number } | { post: SocialPost }> => {
+): Promise<Failure | { post: SocialPost }> => {
   if (typeof id !== "string") {
     return { error: "No such post", status: 404 };
   }
@@ -330,19 +466,16 @@ export const cancelPost = async (
     .select()
     .from(schema.socialPosts)
     .where(
-      and(
-        eq(schema.socialPosts.id, id),
-        eq(schema.socialPosts.boardId, boardId)
-      )
+      and(eq(schema.socialPosts.id, id), eq(schema.socialPosts.kitId, kitId))
     )
     .limit(1);
   if (!row) {
-    return { error: "No such post on this board", status: 404 };
+    return { error: "No such post for this kit", status: 404 };
   }
   if (row.status !== "scheduled" || !row.providerId) {
     return { error: "Only a scheduled post can be cancelled", status: 409 };
   }
-  const { data, ok } = await call(
+  const { data, ok } = await zernioCall(
     `/posts/${encodeURIComponent(row.providerId)}`,
     { method: "DELETE" },
     doFetch
@@ -359,4 +492,56 @@ export const cancelPost = async (
     .where(eq(schema.socialPosts.id, row.id))
     .returning();
   return { post: shown(saved ?? row) };
+};
+
+/** The kit a client link opens, or null for a link that isn't one. */
+export const profileByToken = async (db: Db, token: unknown) => {
+  if (!(typeof token === "string" && TOKEN.test(token))) {
+    return null;
+  }
+  const [row] = await db
+    .select({
+      kitName: schema.brandKits.name,
+      profileId: schema.socialProfiles.profileId,
+    })
+    .from(schema.socialProfiles)
+    .innerJoin(
+      schema.brandKits,
+      eq(schema.brandKits.id, schema.socialProfiles.kitId)
+    )
+    .where(eq(schema.socialProfiles.connectToken, token))
+    .limit(1);
+  return row ?? null;
+};
+
+/**
+ * The client's link: the kit's name and what is connected; with a network,
+ * that network's sign-in page, returning to the link.
+ */
+export const clientConnect = async (
+  db: Db,
+  token: unknown,
+  network: unknown,
+  origin: string,
+  doFetch: Fetch = fetch
+): Promise<ConnectInfo | Failure | { authUrl: string }> => {
+  if (!zernioKey()) {
+    return { error: NOT_SET, status: 503 };
+  }
+  const found = await profileByToken(db, token);
+  if (!found) {
+    return { error: "This link isn't available", status: 404 };
+  }
+  if (network !== undefined) {
+    return await connectUrl(
+      found.profileId,
+      network,
+      `${origin}/connect/${token as string}`,
+      doFetch
+    );
+  }
+  return {
+    accounts: await accountsOf(found.profileId, doFetch),
+    kitName: found.kitName,
+  };
 };

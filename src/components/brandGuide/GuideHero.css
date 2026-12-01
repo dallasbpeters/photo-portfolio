@@ -1,0 +1,139 @@
+/*
+ * The top of the brand guide (GuideHero.tsx), after Perplexity's brand hub:
+ * a screen in the brand's ink, the name edge to edge, the cover in a card
+ * over the middle of it, and an arrow at the foot.
+ *
+ * It reaches past the main column's margins to the window's edges, and
+ * starts under the bar. The name's letters rise in, then the card settles
+ * into place, then the arrow starts its slow bounce.
+ */
+.guide-hero {
+  --hero-ground: var(--guide-ink);
+  --hero-word: color-mix(in oklch, var(--guide-bg) 82%, var(--guide-ink));
+  --hero-margin: clamp(1rem, 3.4vw, 3rem);
+  --hero-settle: cubic-bezier(0.2, 0, 0.38, 0.9);
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: calc(100svh - var(--guide-bar-h));
+  min-height: 30rem;
+  margin-inline: calc(-1 * var(--guide-main-start))
+    calc(-1 * var(--guide-main-end));
+  overflow: hidden;
+  color: var(--hero-word);
+  background: var(--hero-ground);
+}
+
+.guide-hero__name-box {
+  position: absolute;
+  inset-inline: var(--hero-margin);
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.guide-hero__name {
+  margin: 0;
+  font-family: var(--guide-head-font, inherit);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+
+/* Until it is measured, the name waits unseen, so it never jumps. */
+.guide-hero:not([data-ready]) .guide-hero__name {
+  visibility: hidden;
+}
+
+.guide-hero__card {
+  position: relative;
+  z-index: 1;
+  /* Three quarters of the width, and never so tall it leaves no name. */
+  width: min(
+    74%,
+    calc(
+      (100svh - var(--guide-bar-h)) *
+      0.62 *
+      var(--slot-w, 16) /
+      var(--slot-h, 9)
+    )
+  );
+}
+
+/* The card shows the picture only: no caption, no second shadow. */
+.guide-hero__card .hub-slot {
+  margin: 0;
+}
+
+.guide-hero__card .hub-slot__picture {
+  border-radius: 1.25rem;
+  box-shadow: none;
+}
+
+.guide-hero__card .hub-slot__caption {
+  display: none;
+}
+
+.guide-hero__down {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--hero-word);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  opacity: 0.72;
+  translate: -50% 0;
+}
+
+.guide-hero__down:hover,
+.guide-hero__down:focus-visible {
+  opacity: 1;
+}
+
+.guide-hero__down:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 2px;
+}
+
+@keyframes guide-hero-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  45% {
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .guide-hero__card {
+    opacity: 0;
+    transform: scale(0.96);
+    transition:
+      opacity 0.7s var(--hero-settle) 0.35s,
+      transform 0.9s var(--hero-settle) 0.35s;
+  }
+
+  .guide-hero[data-ready] .guide-hero__card {
+    opacity: 1;
+    transform: none;
+  }
+
+  .guide-hero[data-ready] .guide-hero__down svg {
+    animation: guide-hero-bounce 1.6s var(--hero-settle) 1.2s infinite;
+  }
+}
+
+/* The arrow's jump stops right under the bar, with none of the hero left. */
+.guide-shell__main #guide-index {
+  scroll-margin-top: var(--guide-bar-h);
+}

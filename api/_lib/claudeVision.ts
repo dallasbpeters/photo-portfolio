@@ -30,6 +30,24 @@ const VISION_MODEL = "claude-haiku-4-5-20251001";
  */
 const REQUEST_TIMEOUT_MS = 60_000;
 
+/**
+ * Formats Claude can't read (it takes JPEG, PNG, GIF and WebP). A brand's
+ * references are often SVG glyphs: sent, one SVG fails the whole request
+ * ("The file format is invalid or unsupported"), so they are left out.
+ * Matched on the file's extension; an address without one is sent.
+ */
+const UNREADABLE = /\.(?:svg|svgz|avif|heic|heif|tiff?|bmp|ico)$/i;
+
+export const visionReadable = (url: string): boolean => {
+  let path = url;
+  try {
+    path = new URL(url).pathname;
+  } catch {
+    // Not a full address: judged on what it is.
+  }
+  return !UNREADABLE.test(path);
+};
+
 /** Images arrive as addresses; Claude fetches them itself. */
 const imageBlock = (url: string) => ({
   source: { type: "url" as const, url },
@@ -65,7 +83,7 @@ export const describeWithClaude = async (
       messages: [
         {
           content: [
-            ...imageUrls.map(imageBlock),
+            ...imageUrls.filter(visionReadable).map(imageBlock),
             { text: prompt, type: "text" },
           ],
           role: "user",

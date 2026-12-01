@@ -1,3 +1,4 @@
+import { useActiveBrand } from "../../brand/ActiveBrand";
 import { ColorWell } from "../../ColorWell";
 import { ImagePick } from "../ImagePick";
 import { RangeField, SectionFold } from "../StudioFields";
@@ -6,8 +7,11 @@ import {
   kindInfo,
   MOCKUP_ANGLES,
   type MockupBackground,
+  type MockupReflections,
   type MockupSettings,
   type MockupShadow,
+  SURFACES,
+  takesColor,
 } from "./settings";
 
 /**
@@ -21,6 +25,11 @@ const BACKGROUNDS: { id: MockupBackground; label: string }[] = [
   { id: "gradient", label: "Gradient" },
   { id: "picture", label: "Picture" },
   { id: "clear", label: "Clear" },
+];
+
+const REFLECTIONS: { id: MockupReflections; label: string }[] = [
+  { id: "room", label: "Bright room" },
+  { id: "studio", label: "Dark studio" },
 ];
 
 const SHADOWS: { id: MockupShadow; label: string }[] = [
@@ -103,7 +112,11 @@ export function MockupControls({
   settings: MockupSettings;
 }) {
   const info = kindInfo(settings.kind);
-  const print = info.group === "Print";
+  const paper = info.group !== "Devices";
+  const colored = takesColor(settings.kind);
+  const brand = (useActiveBrand()?.kit?.resolvedDoc.palette ?? []).filter(
+    (p, i, all) => all.findIndex((q) => q.value === p.value) === i
+  );
   const sliders = (list: Slider[]) =>
     list.map((s) => (
       <RangeField
@@ -147,9 +160,36 @@ export function MockupControls({
             value={settings.lid}
           />
         ) : null}
-        {print ? (
+        {colored ? (
+          <div className="studio__field">
+            <span>Color</span>
+            <ColorWell
+              alpha={false}
+              label="Object color"
+              onChange={(color) => onChange({ color })}
+              value={settings.color}
+            />
+          </div>
+        ) : null}
+        {colored && brand.length > 0 ? (
+          <div className="mockup__chips">
+            {brand.map((p) => (
+              <button
+                aria-label={p.name}
+                aria-pressed={settings.color === p.value}
+                className="mockup__chip"
+                key={p.value}
+                onClick={() => onChange({ color: p.value })}
+                style={{ background: p.value }}
+                title={p.name}
+                type="button"
+              />
+            ))}
+          </div>
+        ) : null}
+        {paper ? (
           <RangeField
-            label="Paper gloss"
+            label="Gloss"
             max={1}
             min={0}
             onChange={(gloss) => onChange({ gloss })}
@@ -190,6 +230,13 @@ export function MockupControls({
         section={{ id: "light", title: "Light" }}
       >
         {sliders(LIGHT)}
+        <Choice
+          label="Reflections"
+          name="mockup-reflections"
+          onPick={(reflections) => onChange({ reflections })}
+          options={REFLECTIONS}
+          value={settings.reflections}
+        />
       </SectionFold>
 
       <SectionFold
@@ -229,8 +276,15 @@ export function MockupControls({
       <SectionFold
         enabled
         onEnable={always}
-        section={{ id: "background", title: "Background" }}
+        section={{ id: "background", open: true, title: "Background" }}
       >
+        <Choice
+          label="Surface"
+          name="mockup-surface"
+          onPick={(surface) => onChange({ surface })}
+          options={SURFACES}
+          value={settings.surface}
+        />
         <Choice
           label="Background"
           name="mockup-background"

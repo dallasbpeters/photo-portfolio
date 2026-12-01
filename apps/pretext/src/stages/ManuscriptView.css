@@ -59,7 +59,6 @@
   display: grid;
   gap: 0.25rem;
   justify-items: start;
-  color: var(--color-muted-ink);
 }
 
 .manuscript__empty {

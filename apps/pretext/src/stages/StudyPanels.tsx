@@ -12,6 +12,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { Button } from "../kit/Button";
 import { Card } from "../kit/Card";
 import { Dialog } from "../kit/Dialog";
+import { Input } from "../kit/Input";
 import { ListItem } from "../kit/ListItem";
 import { Panel } from "../kit/Panel";
 import { Tag } from "../kit/Tag";
@@ -19,7 +20,11 @@ import { Text } from "../kit/Text";
 import { useToast } from "../kit/Toast";
 import { go, projectPath, stages } from "../navigation";
 import { downloadText } from "./downloadText";
-import { FullTextLibrary, type ReviewItem } from "./FullTextLibrary";
+import {
+  FullTextLibrary,
+  PAPER_STATUS_EVENT,
+  type ReviewItem,
+} from "./FullTextLibrary";
 import { Glyph } from "./Glyph";
 import { IngestionProcessingDialog } from "./IngestionProcessingDialog";
 import {
@@ -33,6 +38,7 @@ import {
   approvedFindings,
   draftedSections,
   fullTextReviewStatus,
+  isReviewed,
   openIssues,
   reviewPapers,
   type StudyState,
@@ -64,7 +70,7 @@ function ExtractedContent({
   state,
   viewing,
 }: {
-  /** On Data Ingestion: opens the item in the page instead of a dialog. */
+  /** On Project setup: opens the item in the page instead of a dialog. */
   onView?: (id: string) => void;
   project: string;
   stage: number;
@@ -72,9 +78,11 @@ function ExtractedContent({
   viewing?: string | null;
 }) {
   const [detail, setDetail] = useState<number | null>(null);
-  const parsed = state.files.some(
+  const [filter, setFilter] = useState("");
+  const sources = state.files.filter(
     (f) => f.category === "results" && f.status === "parsed"
   );
+  const parsed = sources.length > 0;
   if (!parsed) {
     return (
       <Text className="study-panel__empty" variant="small">
@@ -85,21 +93,51 @@ function ExtractedContent({
   }
   const rows = state.resultOrder.flatMap((id) => resultById.get(id) ?? []);
   const name = (i: number) => rows[i].title.replaceAll("LMX-318", project);
+  const label = (i: number) => state.resultLabels[rows[i].id] || rows[i].label;
+  const term = filter.trim().toLowerCase();
+  const shown = rows
+    .map((row, i) => ({ i, row }))
+    .filter(
+      ({ i }) => !term || `${label(i)} ${name(i)}`.toLowerCase().includes(term)
+    );
   return (
     <>
+      {rows.length > 6 ? (
+        <Input
+          label="Filter tables and figures"
+          onValueChange={setFilter}
+          placeholder="Filter tables and figures"
+          value={filter}
+          variant="search"
+        />
+      ) : null}
+      {/* Grouped under the file they came from, so near-identical titles
+          are told apart by their source. */}
+      <Text as="h3" className="extracted-content__source" variant="small">
+        From {sources.map((f) => f.name).join(", ")}
+      </Text>
+      {shown.length === 0 ? (
+        <Text variant="small">No tables or figures match “{filter}”.</Text>
+      ) : null}
       <ul className="extracted-content-list">
-        {rows.map((row, i) => (
-          <li data-result-id={row.id} key={row.id}>
+        {shown.map(({ i, row }) => (
+          <li data-result-id={row.id} key={row.id} title={name(i)}>
             <ListItem
               current={Boolean(onView) && viewing === row.id}
               divider={false}
               icon={
-                <Glyph
-                  className="list-item__icon"
-                  icon={row.kind === "figure" ? Image01Icon : TableIcon}
-                />
+                <span
+                  aria-label={row.kind === "figure" ? "Figure" : "Table"}
+                  role="img"
+                  title={row.kind === "figure" ? "Figure" : "Table"}
+                >
+                  <Glyph
+                    className="list-item__icon"
+                    icon={row.kind === "figure" ? Image01Icon : TableIcon}
+                  />
+                </span>
               }
-              label={state.resultLabels[row.id] || row.label}
+              label={label(i)}
               onSelect={() => (onView ? onView(row.id) : setDetail(i))}
             >
               {name(i)}
@@ -280,6 +318,38 @@ const reviewStatuses = [
   "needs-attention",
 ] as const;
 
+/** A status and its count; with papers in it, a way to list just those. */
+function StatusCount({
+  count,
+  status,
+}: {
+  count: number;
+  status: (typeof reviewStatuses)[number];
+}) {
+  return (
+    <li>
+      <Tag variant={status} />
+      {count ? (
+        <Button
+          aria-label={`Show the ${count} papers with this status`}
+          className="full-text-progress__count"
+          onClick={() =>
+            window.dispatchEvent(
+              new CustomEvent(PAPER_STATUS_EVENT, { detail: status })
+            )
+          }
+          title="Show these papers in the list"
+          variant="no-border-text"
+        >
+          {count}
+        </Button>
+      ) : (
+        <span>{count}</span>
+      )}
+    </li>
+  );
+}
+
 function FullTextProgressPanel({
   project,
   state,
@@ -291,7 +361,9 @@ function FullTextProgressPanel({
   update: UpdateStudy;
 }) {
   const list = reviewPapers(state);
-  const blocked = !list.length || Boolean(stageBlocker(state, 3));
+  const blocker = list.length
+    ? stageBlocker(state, 3)
+    : "Add a paper and link a passage to a finding first.";
   return (
     <Panel
       {...panel}
@@ -301,14 +373,14 @@ function FullTextProgressPanel({
           <Button
             leadingIcon={<Glyph icon={ArrowLeft01Icon} />}
             onClick={() => go(projectPath(project, "evidence"))}
-            variant="ghost"
+            variant="no-border-text"
           >
             Back to Evidence Screening
           </Button>
           <Button
-            disabled={blocked}
+            disabled={Boolean(blocker)}
             leadingIcon={
-              blocked ? <Glyph icon={CircleLock02Icon} /> : undefined
+              blocker ? <Glyph icon={CircleLock02Icon} /> : undefined
             }
             onClick={() => {
               update((s) => setDone(s, 3, true));
@@ -317,6 +389,7 @@ function FullTextProgressPanel({
           >
             Continue to Manuscript Drafting
           </Button>
+          {blocker ? <Text variant="small">{blocker}</Text> : null}
         </div>
       }
       title="Review Progress"
@@ -324,43 +397,51 @@ function FullTextProgressPanel({
     >
       <div className="full-text-progress">
         <Text variant="small">
-          These counts describe the loaded list and use the same status icon.
+          {list.length
+            ? "Track each paper from full text to reviewed."
+            : "Progress appears here once you add a paper."}
         </Text>
-        <Card title="Papers">
-          <ul>
-            {reviewStatuses.map((status) => (
-              <li key={status}>
-                <Tag variant={status} />
-                <span>
-                  {
-                    list.filter(
-                      (paper) => fullTextReviewStatus(state, paper) === status
-                    ).length
-                  }
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Card>
-        <Button
-          leadingIcon={<Glyph icon={FileDownloadIcon} />}
-          onClick={() => {
-            const findings = approvedFindings(state);
-            const summary = findings.map((f) =>
-              [
-                f.label,
-                state.interpretations[f.id]?.trim() || "No interpretation yet.",
-              ].join("\n")
-            );
-            downloadText(
-              `${project}-interpretations.txt`,
-              [`${project} · Interpretations summary`, ...summary].join("\n\n")
-            );
-          }}
-          variant="ghost"
-        >
-          Export interpretations
-        </Button>
+        {list.length ? (
+          <>
+            <Card title="Papers">
+              <ul>
+                {reviewStatuses.map((status) => (
+                  <StatusCount
+                    count={
+                      list.filter(
+                        (paper) => fullTextReviewStatus(state, paper) === status
+                      ).length
+                    }
+                    key={status}
+                    status={status}
+                  />
+                ))}
+              </ul>
+            </Card>
+            <Button
+              leadingIcon={<Glyph icon={FileDownloadIcon} />}
+              onClick={() => {
+                const findings = approvedFindings(state);
+                const summary = findings.map((f) =>
+                  [
+                    f.label,
+                    state.interpretations[f.id]?.trim() ||
+                      "No interpretation yet.",
+                  ].join("\n")
+                );
+                downloadText(
+                  `${project}-interpretations.txt`,
+                  [`${project} · Interpretations summary`, ...summary].join(
+                    "\n\n"
+                  )
+                );
+              }}
+              variant="ghost"
+            >
+              Export interpretations
+            </Button>
+          </>
+        ) : null}
       </div>
     </Panel>
   );
@@ -371,9 +452,15 @@ function FullTextProgressPanel({
 function summaryRows(state: StudyState, stage: number): [string, ReactNode][] {
   switch (stage) {
     case 0:
+      // A readiness checklist: what is in, what is still needed, what is
+      // optional. The file counts themselves are on each card.
       return fileSections.map((section) => {
         const files = state.files.filter((f) => f.category === section.id);
-        return [section.title, plural(files.length, "file")];
+        let standing = section.required ? "Still needed" : "Optional";
+        if (files.length) {
+          standing = `Added · ${plural(files.length, "file")}`;
+        }
+        return [section.title, standing];
       });
     case 1: {
       const active = state.resultOrder.filter(
@@ -382,7 +469,7 @@ function summaryRows(state: StudyState, stage: number): [string, ReactNode][] {
       return [
         [
           "Reviewed",
-          `${active.filter((id) => state.reviewed.includes(id)).length} of ${active.length}`,
+          `${active.filter((id) => isReviewed(state, id)).length} of ${active.length}`,
         ],
         ["Open parsing issues", openIssues(state).length],
         ["Excluded", state.excluded.length],
@@ -437,7 +524,7 @@ export function StudyRightPanel({
     }
     const timer = window.setTimeout(() => {
       setRebuilding(false);
-      toast(`Study summary rebuilt from ${plural(parsed, "document")}.`);
+      toast(`Study digest rebuilt from ${plural(parsed, "document")}.`);
     }, REBUILD_MS);
     return () => window.clearTimeout(timer);
   }, [rebuilding, parsed, toast]);
@@ -495,7 +582,7 @@ export function StudyRightPanel({
           onClick={() => setRebuilding(true)}
           variant="ghost"
         >
-          {rebuilding ? "Rebuilding…" : "Rebuild study summary"}
+          {rebuilding ? "Rebuilding…" : "Rebuild study digest"}
         </Button>
       ) : null}
     </div>

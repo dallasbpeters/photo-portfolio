@@ -1,0 +1,51 @@
+/* The study digest's moment: a success line under the Project setup title. */
+.study-digest {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.875rem 1rem;
+  background: color-mix(in srgb, var(--color-green) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-green) 35%, transparent);
+  border-radius: 8px;
+}
+
+.study-digest[data-tone="attention"] {
+  background: color-mix(in srgb, var(--color-orange, #c2410c) 8%, transparent);
+  border-color: color-mix(
+    in srgb,
+    var(--color-orange, #c2410c) 35%,
+    transparent
+  );
+}
+
+.study-digest__icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--color-green);
+}
+
+.study-digest[data-tone="attention"] .study-digest__icon {
+  color: var(--color-orange, #c2410c);
+}
+
+.study-digest__text {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.study-digest__fields {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (max-width: 38rem) {
+  .study-digest {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .study-digest > .button {
+    grid-column: 1 / -1;
+  }
+}

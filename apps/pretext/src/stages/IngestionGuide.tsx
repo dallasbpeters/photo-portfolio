@@ -12,7 +12,7 @@ import type { StudyState, UpdateStudy } from "./useStudy";
 import "./IngestionGuide.css";
 
 /**
- * Data Ingestion as a guide: one step open at a time, so what to do next is
+ * Project setup as a guide: one step open at a time, so what to do next is
  * never in doubt. Done steps fold to a tick and what they hold, with a way
  * back; later steps wait, faint, below. Help is a short line and an info
  * icon, not paragraphs: the people here know their studies.
@@ -52,7 +52,7 @@ const STEPS: GuideStep[] = [
     categories: ["sap", "supplemental"],
     id: "extras",
     info: "A statistical analysis plan settles which tests and populations count; supplemental files (lab notebooks, appendices) fill gaps.",
-    lead: "A statistical analysis plan or supplemental files sharpen the reading.",
+    lead: "A statistical analysis plan helps Pretext write your Methods and check results against the planned analyses. Supplemental files fill gaps.",
     optional: true,
     short: "Optional documents",
     title: "Add anything else that helps",

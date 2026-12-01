@@ -48,8 +48,14 @@
   overflow-wrap: anywhere;
   white-space: normal;
 }
+/* The open paper or finding: a primary bar on the left edge, as in the
+   house sidebar, so the list and the reader stay matched. */
+.full-text__items li[aria-current="true"] {
+  padding-inline-start: 0.75rem;
+  border-inline-start: 3px solid var(--color-primary);
+}
 .full-text__items li[aria-current="true"] .list-item__label {
-  text-decoration: underline;
+  text-decoration: none;
 }
 .full-text__filters {
   justify-self: start;
@@ -411,4 +417,53 @@
    both hidden does it keep to a centred reading measure. */
 .study__body:has(.study__side[data-open="true"]) .full-text {
   max-inline-size: none;
+}
+
+/* The empty step says what it is for and where its papers come from. */
+.full-text__empty {
+  justify-self: start;
+  max-width: 40rem;
+
+  & [data-slot="body"] {
+    display: grid;
+    gap: 0.75rem;
+  }
+}
+
+/* "Showing papers that are …" with its way back to all of them. */
+.full-text__status-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.full-text__status-filter .button {
+  inline-size: auto;
+}
+
+/* Search this article (ArticleSearch): matches highlighted in place. */
+.article-search {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.article-search__count {
+  color: var(--color-muted);
+}
+
+::highlight(article-search) {
+  color: var(--color-muted);
+  background-color: color-mix(in srgb, var(--color-primary) 18%, transparent);
+}
+
+::highlight(article-search-current) {
+  color: #fff;
+  background-color: var(--color-primary);
+}
+
+.full-text__finding-lead {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: start;
 }

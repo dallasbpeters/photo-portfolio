@@ -6,10 +6,15 @@ import { Link } from "../kit/Link";
 import { Text } from "../kit/Text";
 import { useToast } from "../kit/Toast";
 import { ArticleIntake } from "./ArticleIntake";
+import { ArticleSearch } from "./ArticleSearch";
 import { ArticleText } from "./ArticleText";
 import { Glyph } from "./Glyph";
 import { LinkDialog } from "./LinkDialog";
-import { articleSections, type PaperPassage } from "./paperReview";
+import {
+  articleSections,
+  type PaperPassage,
+  type PaperSource,
+} from "./paperReview";
 import { findLoose, isSuggestion, paperPassagesOf } from "./passages";
 import { sourceSearch } from "./retrieveArticle";
 import { StageTip } from "./StudyTips";
@@ -176,6 +181,27 @@ const sectionOf = (node: Node | null) =>
   (node instanceof Element ? node : node?.parentElement)?.closest<HTMLElement>(
     "[data-section-id]"
   );
+
+/** Where the reader's text came from, so source text is never mistaken. */
+function ProvenanceBadge({
+  manual,
+  source,
+}: {
+  manual?: boolean;
+  source?: PaperSource;
+}) {
+  if (manual) {
+    return <Badge variant="info">Added directly</Badge>;
+  }
+  if (!source?.text) {
+    return null;
+  }
+  return (
+    <Badge variant="info">
+      {source.url ? "Full text from Europe PMC" : "Full text added by you"}
+    </Badge>
+  );
+}
 
 export function Reader({
   onOpenFinding,
@@ -394,9 +420,7 @@ export function Reader({
       <header className="full-text__reader-head">
         <div className="full-text__actions">
           {Boolean(citation) && <Text variant="small">{citation}</Text>}
-          {Boolean(paper.manual) && (
-            <Badge variant="info">Added directly</Badge>
-          )}
+          <ProvenanceBadge manual={paper.manual} source={source} />
         </div>
         <Text as="h1" variant="h3">
           {paper.title}
@@ -410,6 +434,7 @@ export function Reader({
       </header>
       {sections.length ? (
         <>
+          <ArticleSearch body={body} />
           <Legend />
           <StageTip id="full-text-highlights">
             Click a yellow passage to confirm or reject Pretext's suggestion.

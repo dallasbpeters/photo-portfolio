@@ -108,6 +108,7 @@ export function Panel({
       </button>
     ) : null);
 
+  const toggleName = `${open === false ? "Show" : "Hide"} ${titleText === "panel" ? "" : `${titleText} `}panel`;
   return (
     <Collapsible.Root
       className={classes.filter(Boolean).join(" ")}
@@ -165,8 +166,9 @@ export function Panel({
       </Collapsible.Panel>
       {collapsible ? (
         <Collapsible.Trigger
-          aria-label={`Toggle ${titleText}`}
+          aria-label={toggleName}
           className="panel__toggle"
+          title={toggleName}
         >
           <ArrowIcon />
         </Collapsible.Trigger>

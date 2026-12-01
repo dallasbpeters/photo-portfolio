@@ -1,0 +1,92 @@
+/* The sign-in animation: bits of research gather into a mind map on the
+   grid, and lines run from it to become the manuscript. Colour is state
+   only: blue is written, amber is flagged. */
+.manuscript-lines {
+  --blue: var(--kit-primary, var(--color-primary));
+  --flag: var(--kit-warning, var(--color-warning));
+  --ink: var(--kit-ink, var(--color-ink));
+  --muted: var(--kit-muted-ink, var(--color-muted-ink));
+  --paper: oklch(97.2% 0.009 85);
+  --grid: oklch(40% 0.01 85 / 6%);
+  --cell: 16px;
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+}
+
+.manuscript-lines__caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.manuscript-lines__stage {
+  width: min(100%, 72rem);
+  height: 100%;
+  max-height: 46rem;
+}
+
+.manuscript-lines__ink {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 4;
+  stroke-linecap: butt;
+}
+
+.manuscript-lines__ink--flag {
+  stroke: var(--flag);
+}
+
+.manuscript-lines__headline {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 11;
+  stroke-linecap: butt;
+}
+
+.manuscript-lines__byline {
+  fill: none;
+  stroke: var(--muted);
+  stroke-opacity: 0.5;
+  stroke-width: 3;
+  stroke-linecap: butt;
+}
+
+/* The research: small dark squares, scattered and unjoined. */
+
+/* The research: small dark squares, scattered and not joined. */
+.manuscript-lines__node {
+  fill: oklch(38% 0.012 265 / 45%);
+}
+
+/* The research that becomes a line, a little darker than the rest. */
+.manuscript-lines__node--source {
+  fill: oklch(32% 0.014 265 / 80%);
+}
+
+/* The fine link from a bit of research to its line: quiet, and it stays. */
+.manuscript-lines__link {
+  fill: none;
+  stroke: var(--blue);
+  stroke-opacity: 0.32;
+  stroke-width: 1.25;
+}
+
+.manuscript-lines__link--flag {
+  stroke: var(--flag);
+  stroke-opacity: 0.4;
+}

@@ -3,9 +3,10 @@ import InfoIcon from "@hugeicons-pro/core-stroke-sharp/InfoIcon";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Accordion } from "./kit/Accordion";
 import { Link } from "./kit/Link";
-import { Tabs } from "./kit/Tabs";
+import { Text } from "./kit/Text";
 import { stages } from "./navigation";
 import { ResearchStage } from "./ResearchStage";
+import { CategoryTabs } from "./stages/CategoryTabs";
 import {
   DraftingNavPanel,
   DraftingStatusPanel,
@@ -14,6 +15,7 @@ import {
 import { EvidencePanel, evidenceFindings } from "./stages/EvidenceFindings";
 import type { ReviewItem } from "./stages/FullTextLibrary";
 import { Glyph } from "./stages/Glyph";
+import { HelpAssistant } from "./stages/HelpAssistant";
 import { IngestionResultView } from "./stages/IngestionResultView";
 import { PaperToolbar } from "./stages/PaperToolbar";
 import { ResultsStage } from "./stages/ResultsStage";
@@ -25,6 +27,7 @@ import {
   hasGuidance,
   STAGE_TIPS,
   StageGuidance,
+  StageTip,
   StudyTips,
 } from "./stages/StudyTips";
 import { useStudy } from "./stages/useStudy";
@@ -102,6 +105,9 @@ function useFoldRoom(
  * where the columns start (or the top of the window, once scrolled past) down
  * to the bottom of the window, so its bottom edge always shows.
  */
+/** Room at the window's foot for the help button (HelpAssistant). */
+const HELP_ROOM = 56;
+
 function useSidePanelHeight(root: React.RefObject<HTMLDivElement | null>) {
   useEffect(() => {
     const study = root.current;
@@ -128,7 +134,9 @@ function useSidePanelHeight(root: React.RefObject<HTMLDivElement | null>) {
           0;
         const stuck = Math.max(0, Math.round(strip));
         const top = Math.max(body.getBoundingClientRect().top, stuck + gutter);
-        const height = `${Math.round(Math.max(240, window.innerHeight - gutter - top))}px`;
+        // The foot keeps room for the Ask Pretext Help button, so it never
+        // sits over a panel's actions.
+        const height = `${Math.round(Math.max(240, window.innerHeight - gutter - HELP_ROOM - top))}px`;
         const offset = `${stuck}px`;
         if (`${height} ${offset}` !== last) {
           last = `${height} ${offset}`;
@@ -143,58 +151,71 @@ function useSidePanelHeight(root: React.RefObject<HTMLDivElement | null>) {
   }, [root]);
 }
 
-/** "Instructions", and while closed a hint at what opening it shows. */
+/** Names what opening the strip shows: this stage's tips. */
 function InstructionsTitle({ stage }: { stage: number }) {
-  return (
-    <>
-      Instructions
-      <span className="study__instructions-hint">
-        — tips for {stages[stage][0]}, click to expand
-      </span>
-    </>
-  );
+  return <>Tips for {stages[stage][0]}</>;
 }
+
+/** One line on where to begin, shown until dismissed, per stage. */
+const START_HERE = [
+  "Start here: upload your Study Results and your protocol. The tips above explain each file.",
+  "Start here: open the first result on the left, check it against your table, then approve or reject its finding.",
+  "Start here: choose a Key finding on the left and run its literature search.",
+  "Start here: open a shortlisted paper and link the passages that support a finding.",
+  // Drafting Setup opens with its own start-here note.
+  null,
+];
 
 function StageInstructions({ stage }: { stage: number }) {
   const [, , slug] = stages[stage];
+  const startText = START_HERE[stage];
+  const start = startText ? (
+    <StageTip id={`start-${slug}`}>{startText}</StageTip>
+  ) : null;
   // Every stage takes its Tips and Watch out from the user manual.
   if (hasGuidance(slug)) {
     return (
+      <>
+        <Accordion
+          className="study__instructions"
+          defaultValue={[]}
+          items={[
+            {
+              details: <StageGuidance chapterId={slug} />,
+              leadingIcon: <Glyph icon={InfoIcon} />,
+              summary: (
+                <Link className="study__manual-link" href={`#/help/${slug}`}>
+                  <Glyph icon={BookOpen01Icon} />
+                  Read more in the user manual
+                </Link>
+              ),
+              title: <InstructionsTitle stage={stage} />,
+              value: "instructions",
+            },
+          ]}
+        />
+        {start}
+      </>
+    );
+  }
+  const tips = STAGE_TIPS[stage];
+  return (
+    <>
       <Accordion
         className="study__instructions"
-        defaultValue={[]}
+        defaultValue={tips ? [] : ["instructions"]}
         items={[
           {
-            details: <StageGuidance chapterId={slug} />,
+            details: tips ? <StudyTips tips={tips} /> : INSTRUCTIONS[stage],
             leadingIcon: <Glyph icon={InfoIcon} />,
-            summary: (
-              <Link className="study__manual-link" href={`#/help/${slug}`}>
-                <Glyph icon={BookOpen01Icon} />
-                Read more in the user manual
-              </Link>
-            ),
+            summary: undefined,
             title: <InstructionsTitle stage={stage} />,
             value: "instructions",
           },
         ]}
       />
-    );
-  }
-  const tips = STAGE_TIPS[stage];
-  return (
-    <Accordion
-      className="study__instructions"
-      defaultValue={tips ? [] : ["instructions"]}
-      items={[
-        {
-          details: tips ? <StudyTips tips={tips} /> : INSTRUCTIONS[stage],
-          leadingIcon: <Glyph icon={InfoIcon} />,
-          summary: undefined,
-          title: <InstructionsTitle stage={stage} />,
-          value: "instructions",
-        },
-      ]}
-    />
+      {start}
+    </>
   );
 }
 
@@ -209,7 +230,7 @@ interface StudySideLeftProps {
   onOpenChange: (open: boolean) => void;
   onReviewItem: (item: ReviewItem) => void;
   onSelectFinding: (id: string) => void;
-  /** Opens an extracted table or figure in the page (Data Ingestion). */
+  /** Opens an extracted table or figure in the page (Project setup). */
   onView: (id: string) => void;
   open: boolean;
   project: string;
@@ -369,9 +390,9 @@ export function Study({ project, stage }: { project: string; stage: number }) {
     setDraftView(view);
     window.scrollTo({ top: 0 });
   };
-  // A table or figure opened from Extracted Content (Data Ingestion).
+  // A table or figure opened from Extracted Content (Project setup).
   const [viewing, setViewing] = useState<string | null>(null);
-  // Coming back to Data Ingestion shows the steps, not the last table.
+  // Coming back to Project setup shows the steps, not the last table.
   useEffect(() => {
     if (stage !== 0) {
       setViewing(null);
@@ -402,7 +423,7 @@ export function Study({ project, stage }: { project: string; stage: number }) {
     }
   };
 
-  // The stage's own page; Data Ingestion swaps it for an opened table.
+  // The stage's own page; Project setup swaps it for an opened table.
   const stageBody =
     stage === 2 ? (
       <ScreeningStage
@@ -441,19 +462,23 @@ export function Study({ project, stage }: { project: string; stage: number }) {
       </div>
       <StageInstructions key={stage} stage={stage} />
       {stage === 2 && groups.length > 1 ? (
-        <Tabs
-          aria-label="Result categories"
-          className="study__groups"
-          onValueChange={(value) => {
-            setGroup(value);
-            setSelectedFinding("");
-          }}
-          tabs={[
-            { label: "All Results", value: "all" },
-            ...groups.map((name) => ({ label: name, value: name })),
-          ]}
-          value={group}
-        />
+        <div className="study__categories">
+          <Text className="study__categories-label" variant="label">
+            Categories
+          </Text>
+          <CategoryTabs
+            aria-label="Result categories"
+            onValueChange={(value) => {
+              setGroup(value);
+              setSelectedFinding("");
+            }}
+            tabs={[
+              { label: "All", value: "all" },
+              ...groups.map((name) => ({ label: name, value: name })),
+            ]}
+            value={group}
+          />
+        </div>
       ) : null}
       {stage === 3 && reviewItem.tab === "papers" && (
         <PaperToolbar
@@ -530,6 +555,7 @@ export function Study({ project, stage }: { project: string; stage: number }) {
           </div>
         </div>
       )}
+      <HelpAssistant project={project} stage={stage} state={state} />
     </div>
   );
 }

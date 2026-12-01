@@ -1,5 +1,4 @@
 import Cancel01Icon from "@hugeicons-pro/core-stroke-sharp/Cancel01Icon";
-import CheckmarkCircle02Icon from "@hugeicons-pro/core-stroke-sharp/CheckmarkCircle02Icon";
 import MoreHorizontalIcon from "@hugeicons-pro/core-stroke-sharp/MoreHorizontalIcon";
 import PencilIcon from "@hugeicons-pro/core-stroke-sharp/PencilIcon";
 import StarIcon from "@hugeicons-pro/core-stroke-sharp/StarIcon";
@@ -12,7 +11,6 @@ import {
   ButtonGroupItem,
   ExcludeIcon,
   LinkedFigureIcon,
-  ResetIcon,
 } from "../kit/ButtonGroup";
 import { Card } from "../kit/Card";
 import { Dialog } from "../kit/Dialog";
@@ -29,6 +27,7 @@ import { FindingTag } from "./ResultTags";
 import { type ResultRow, resultById } from "./studyData";
 import {
   type FindingStatus,
+  isReviewed,
   type StudyState,
   toggleIn,
   type UpdateStudy,
@@ -132,38 +131,35 @@ function KeyChoice({
   );
 }
 
-/**
- * Shows where the result stands: marked, it reads "Reviewed" with a check
- * and a second press takes the mark off again. Each press is confirmed.
- */
-function ReviewToggle({
+/** "8 rows · from Results.docx": what the result holds and where it came from. */
+function resultSummary(row: ResultRow, source: string) {
+  const table = previewInfo(row);
+  let holds = "Text";
+  if (table) {
+    holds = `${table.rows.length} row${table.rows.length === 1 ? "" : "s"}`;
+  } else if (row.kind === "figure") {
+    holds = "Figure";
+  }
+  return source ? `${holds} · from ${source}` : holds;
+}
+
+/** An excluded result can't hold findings: one line and the way back. */
+function ExcludedFindings({
   label,
-  onChange,
-  reviewed,
+  onInclude,
 }: {
   label: string;
-  onChange: (reviewed: boolean) => void;
-  reviewed: boolean;
+  onInclude: () => void;
 }) {
-  const { toast } = useToast();
   return (
-    <Button
-      aria-pressed={reviewed}
-      leadingIcon={
-        reviewed ? <Glyph icon={CheckmarkCircle02Icon} /> : undefined
-      }
-      onClick={() => {
-        onChange(!reviewed);
-        toast(
-          reviewed
-            ? `${label} is no longer marked reviewed.`
-            : `${label} marked reviewed.`
-        );
-      }}
-      variant={reviewed ? "ghost" : "positive"}
-    >
-      {reviewed ? "Reviewed" : "Mark Reviewed"}
-    </Button>
+    <Card title={`Findings for ${label}`}>
+      <Text>This result is excluded. Include it to add findings.</Text>
+      <div className="result-actions">
+        <Button onClick={onInclude} variant="ghost">
+          Include result
+        </Button>
+      </div>
+    </Card>
   );
 }
 
@@ -191,19 +187,15 @@ export function ResultDetail({
   const [draft, setDraft] = useState("");
   const [editing, setEditing] = useState("");
   const label = state.resultLabels[row.id] || row.label;
-  const reviewed = state.reviewed.includes(row.id);
   const excluded = state.excluded.includes(row.id);
-  const eligible = reviewed && !excluded;
+  const reviewed = isReviewed(state, row.id);
   const findings = state.findings.filter((f) => f.resultId === row.id);
-  const table = previewInfo(row);
   const linked = resultById.get(state.figureLinks[row.id]);
-  function review(status: "reviewed" | "excluded" | "reset") {
-    update((s) => ({
-      ...s,
-      excluded: toggleIn(s.excluded, row.id, status === "excluded"),
-      resolved: toggleIn(s.resolved, row.id, status === "reviewed"),
-      reviewed: toggleIn(s.reviewed, row.id, status === "reviewed"),
-    }));
+  const { toast } = useToast();
+  /** Excluding a result is its only manual mark; findings do the rest. */
+  function exclude(on: boolean) {
+    update((s) => ({ ...s, excluded: toggleIn(s.excluded, row.id, on) }));
+    toast(on ? `${label} excluded.` : `${label} included again.`);
   }
   function findingStatus(id: string, status: FindingStatus) {
     update((s) => ({
@@ -255,13 +247,15 @@ export function ResultDetail({
   const displayFindings = selectedFindingId
     ? findings.filter((f) => f.id === selectedFindingId)
     : findings;
-  const findingSection = (
+  const findingSection = excluded ? (
+    <ExcludedFindings label={label} onInclude={() => exclude(false)} />
+  ) : (
     <section className="results-stack">
       <div className="result-actions result-actions--split">
         <Text as="h2" variant="h4">
           {selectedFindingId ? "Finding" : "Findings"} for {label}
         </Text>
-        <Button disabled={!eligible} onClick={generate} variant="ghost">
+        <Button disabled={excluded} onClick={generate} variant="ghost">
           Generate Finding
         </Button>
         <Button
@@ -353,36 +347,22 @@ export function ResultDetail({
             </Button>
           </div>
         </header>
-        <Text>
-          Parsed result {row.kind}. {row.title}.
-          {table && ` ${table.rows.length} extracted data rows.`}
-        </Text>
+        <Text variant="small">{resultSummary(row, source)}</Text>
         {/* The result's own data, inside its container, above its actions. */}
         <ResultPreview row={row} />
-        {row.issue && !state.resolved.includes(row.id) && !excluded && (
-          <Card title="Parsing issue">{row.issue}</Card>
-        )}
+        {row.issue &&
+          !state.resolved.includes(row.id) &&
+          !excluded &&
+          !reviewed && <Card title="Parsing issue">{row.issue}</Card>}
         <div className="result-actions result-actions--end">
-          <ReviewToggle
-            label={label}
-            onChange={(on) => review(on ? "reviewed" : "reset")}
-            reviewed={eligible}
-          />
           <ButtonGroup label="Result actions">
             <ButtonGroupItem
               aria-pressed={excluded}
-              disabled={excluded}
               icon={<ExcludeIcon />}
-              onClick={() => review("excluded")}
+              onClick={() => exclude(!excluded)}
               tone="danger"
             >
-              Exclude Results
-            </ButtonGroupItem>
-            <ButtonGroupItem
-              icon={<ResetIcon />}
-              onClick={() => review("reset")}
-            >
-              Reset
+              {excluded ? "Include result" : "Exclude result"}
             </ButtonGroupItem>
             {row.kind === "table" && (
               <ButtonGroupItem

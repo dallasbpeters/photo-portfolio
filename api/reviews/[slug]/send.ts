@@ -1,4 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { feedbackOf } from "../../../config/reviewFeedback.js";
+import { reviewUpdate } from "../../../config/reviewUpdate.js";
 import { getBearerUser } from "../../_lib/auth.js";
 import { handleCors } from "../../_lib/cors.js";
 import { getSql } from "../../_lib/db.js";
@@ -6,7 +8,7 @@ import { EmailNotConfiguredError, sendEmail } from "../../_lib/email.js";
 import { sanitizeText } from "../../_lib/httpUrl.js";
 import { parseJsonBody } from "../../_lib/parseBody.js";
 import { accessOf, passwordMatches } from "../../_lib/reviewAccess.js";
-import { reviewLinkEmail } from "../../_lib/reviewEmail.js";
+import { reviewLinkEmail, reviewUpdateEmail } from "../../_lib/reviewEmail.js";
 import { signDoc } from "../../_lib/reviewImages.js";
 import {
   REVIEW_SELECT,
@@ -16,7 +18,10 @@ import {
 import { emailBrand, getSite } from "../../_lib/site.js";
 
 /**
- * Sends the review link to the client.
+ * Sends the review link to the client, or with `kind: "update"` the
+ * follow-up: replies and resolved comments since the last email
+ * (config/reviewUpdate.ts). Either way the send is recorded as the last
+ * email, so the next update starts from there.
  *
  * Admin only. The address is the one on the review, not one typed into
  * this request, so what was sent where is always what the record says. The
@@ -42,6 +47,56 @@ const passwordForEmail = (
     return { error: "The password does not match this review." };
   }
   return { password: candidate };
+};
+
+interface Mail {
+  html: string;
+  subject: string;
+  text: string;
+}
+
+/** The email to send: the review link, or the update on their comments. */
+const compose = (
+  row: ReviewRow,
+  body: Record<string, unknown>,
+  note: string,
+  slug: string
+): { mail: Mail } | { error: string } => {
+  const site = getSite();
+  const url = `https://${site.domain}/review/${slug}`;
+  const review = rowToReviewDto(row);
+  if (body.kind === "update") {
+    // What changed since the last email; the client already has the
+    // password, so it is never repeated here.
+    return {
+      mail: reviewUpdateEmail({
+        brand: emailBrand(site),
+        note,
+        ownerName: site.ownerName,
+        review,
+        update: reviewUpdate({
+          doc: review.doc,
+          feedback: feedbackOf(row.doc),
+          since: review.sent?.at ?? null,
+        }),
+        url,
+      }),
+    };
+  }
+  const emailPassword = passwordForEmail(row.doc, body.password);
+  if (emailPassword.error) {
+    return { error: emailPassword.error };
+  }
+  return {
+    mail: reviewLinkEmail({
+      brand: emailBrand(site),
+      note,
+      ownerName: site.ownerName,
+      ...(emailPassword.password ? { password: emailPassword.password } : {}),
+      review,
+      url,
+    }),
+  };
 };
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -91,21 +146,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         .json({ error: "Add the client's email to the review first." });
     }
 
-    const emailPassword = passwordForEmail(row.doc, body.password);
-    if (emailPassword.error) {
-      return res.status(400).json({ error: emailPassword.error });
+    const composed = compose(row, body, note, slug);
+    if ("error" in composed) {
+      return res.status(400).json({ error: composed.error });
     }
-
+    const { mail } = composed;
     const site = getSite();
-    const url = `https://${site.domain}/review/${slug}`;
-    const mail = reviewLinkEmail({
-      brand: emailBrand(site),
-      note,
-      ownerName: site.ownerName,
-      ...(emailPassword.password ? { password: emailPassword.password } : {}),
-      review: rowToReviewDto(row),
-      url,
-    });
     try {
       await sendEmail({ ...mail, replyTo: site.defaultAdminEmail, to });
     } catch (e) {

@@ -2,7 +2,6 @@ import AiMagicIcon from "@hugeicons-pro/core-stroke-sharp/AiMagicIcon";
 import Edit02Icon from "@hugeicons-pro/core-stroke-sharp/Edit02Icon";
 import NoteEditIcon from "@hugeicons-pro/core-stroke-sharp/NoteEditIcon";
 import { useEffect, useState } from "react";
-import { Badge } from "../kit/Badge";
 import { Button } from "../kit/Button";
 import { Dialog } from "../kit/Dialog";
 import { Link } from "../kit/Link";
@@ -184,6 +183,11 @@ function ManuscriptReferences({ state }: { state: StudyState }) {
   );
 }
 
+const savedTime = new Intl.DateTimeFormat(undefined, {
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
 interface SectionProps {
   editing: boolean;
   history: string[];
@@ -196,6 +200,58 @@ interface SectionProps {
   state: StudyState;
   title: string;
   update: UpdateStudy;
+}
+
+/** Save state, Rework, History and where the section stands, in one row. */
+function SectionMeta({
+  blocker,
+  label,
+  onRework,
+  onToggleHistory,
+  savedAt,
+  showHistory,
+  words,
+}: {
+  blocker: string | null;
+  label: string;
+  /** Present once the section has text and nothing else is under way. */
+  onRework?: () => void;
+  onToggleHistory: () => void;
+  savedAt: string | null;
+  showHistory: boolean;
+  words: number;
+}) {
+  return (
+    <div className="manuscript__meta">
+      <Text aria-live="polite" as="span" variant="small">
+        {savedAt ? `Saved · ${savedAt}` : "Saved automatically"}
+      </Text>
+      {onRework ? (
+        <Button
+          disabled={blocker !== null}
+          leadingIcon={<Glyph icon={NoteEditIcon} />}
+          onClick={onRework}
+          title={blocker ?? "Write a new version of this section"}
+          variant="ghost"
+        >
+          Rework section
+        </Button>
+      ) : null}
+      <Button
+        aria-expanded={showHistory}
+        onClick={onToggleHistory}
+        variant="no-border-text"
+      >
+        History
+      </Button>
+      <Text as="span" variant="small">
+        {label}
+      </Text>
+      <Text as="span" className="manuscript__count" variant="small">
+        {words} words
+      </Text>
+    </div>
+  );
 }
 
 function ManuscriptSection({
@@ -214,11 +270,14 @@ function ManuscriptSection({
   const [generating, setGenerating] = useState(false);
   const [proposal, setProposal] = useState<string | null>(null);
   const [showHistory, setShowHistory] = useState(false);
+  const [savedAt, setSavedAt] = useState<string | null>(null);
   const text = state.sections[id] ?? "";
   const words = wordCount(text);
   const status = sectionStatus(state, id);
-  const set = (value: string) =>
+  const set = (value: string) => {
     update((s) => ({ ...s, sections: { ...s.sections, [id]: value } }));
+    setSavedAt(savedTime.format(new Date()));
+  };
 
   useEffect(() => {
     if (!generating) {
@@ -235,12 +294,19 @@ function ManuscriptSection({
     if (proposal === null) {
       return;
     }
-    if (text) {
-      remember(id, text);
+    const previous = text;
+    if (previous) {
+      remember(id, previous);
     }
     set(proposal);
     setProposal(null);
-    toast(`${title} accepted. Check it against your findings.`);
+    // A rework that disappoints is one step to reverse, not a trip to History.
+    toast(
+      previous
+        ? `${title} reworked. Check it against your findings.`
+        : `${title} accepted. Check it against your findings.`,
+      previous ? { actionLabel: "Undo", onAction: () => set(previous) } : {}
+    );
   };
 
   const interpretations = interpretationsOf(state);
@@ -342,22 +408,19 @@ function ManuscriptSection({
           </div>
         ) : null}
       </div>
-      <div className="manuscript__meta">
-        <Badge variant="info">Working draft</Badge>
-        <Button
-          aria-expanded={showHistory}
-          onClick={() => setShowHistory((open) => !open)}
-          variant="no-border-text"
-        >
-          History
-        </Button>
-        <Text as="span" variant="small">
-          {status.label}
-        </Text>
-        <Text as="span" className="manuscript__count" variant="small">
-          {words} words
-        </Text>
-      </div>
+      <SectionMeta
+        blocker={status.blocker}
+        label={status.label}
+        onRework={
+          text && !(generating || proposal !== null || editing)
+            ? () => setGenerating(true)
+            : undefined
+        }
+        onToggleHistory={() => setShowHistory((open) => !open)}
+        savedAt={savedAt}
+        showHistory={showHistory}
+        words={words}
+      />
       {showHistory ? (
         <div className="manuscript__history">
           {history.length ? (

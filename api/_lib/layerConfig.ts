@@ -206,12 +206,43 @@ const POSITIONS = new Set([
   "bottom-right",
 ]);
 
+/** A board item's id, as a filter layer names its picture by. */
+const ITEM_ID = /^[\w-]{1,100}$/;
+/** Far enough for any board; past it a box is not a real one. */
+const FAR = 1_000_000;
+
+/**
+ * A filter layer's link (src/boards/filters/filterLayers.ts): the picture it
+ * lies over, and where that picture sits relative to the layer.
+ */
+const filterLayerOf = (raw: unknown): Bag | null => {
+  const o = bagOf(raw);
+  const box = bagOf(o?.box);
+  if (!(o && typeof o.of === "string" && ITEM_ID.test(o.of) && box)) {
+    return null;
+  }
+  const { h, w, x, y } = box;
+  if (!(finite(h) && finite(w) && finite(x) && finite(y) && w > 0 && h > 0)) {
+    return null;
+  }
+  return {
+    box: {
+      h: clamp(h, 1, FAR),
+      w: clamp(w, 1, FAR),
+      x: clamp(x, -FAR, FAR),
+      y: clamp(y, -FAR, FAR),
+    },
+    of: o.of,
+  };
+};
+
 export const parseImageConfig = (raw: unknown): Bag | null => {
   const o = bagOf(raw);
   const radius = o?.radius;
   const studio = parseStudioRecipe(o?.studio);
   const position = typeof o?.position === "string" ? o.position : "";
   const filter = parseItemFilter(o?.filter);
+  const filterLayer = filter ? filterLayerOf(o?.filterLayer) : null;
   return orNull({
     ...(finite(radius) && radius > 0 ? { radius: clamp(radius, 0, 5000) } : {}),
     ...(POSITIONS.has(position) ? { position } : {}),
@@ -223,6 +254,7 @@ export const parseImageConfig = (raw: unknown): Bag | null => {
     ...opacityOf(o),
     ...(studio ? { studio } : {}),
     ...(filter ? { filter } : {}),
+    ...(filterLayer ? { filterLayer } : {}),
     ...componentOf(o),
   });
 };

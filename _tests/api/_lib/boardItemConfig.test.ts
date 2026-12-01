@@ -234,3 +234,27 @@ describe("parseShaderConfig", () => {
     expect(parseShaderConfig({ layers: [] })).toBeNull();
   });
 });
+
+describe("parseImageConfig filter layers", () => {
+  const filter = { id: "wind-grain", values: {} };
+  const filterLayer = { box: { h: 200, w: 300, x: -40, y: 0 }, of: "pic-1" };
+
+  it("keeps a filter layer's link to its picture", () => {
+    expect(parseImageConfig({ filter, filterLayer })).toMatchObject({
+      filterLayer,
+    });
+  });
+
+  it("drops a link with no filter, or one that isn't a real box", () => {
+    expect(parseImageConfig({ filterLayer })).toBeNull();
+    expect(
+      parseImageConfig({
+        filter,
+        filterLayer: { ...filterLayer, box: { ...filterLayer.box, w: 0 } },
+      })
+    ).not.toHaveProperty("filterLayer");
+    expect(
+      parseImageConfig({ filter, filterLayer: { ...filterLayer, of: "../x" } })
+    ).not.toHaveProperty("filterLayer");
+  });
+});

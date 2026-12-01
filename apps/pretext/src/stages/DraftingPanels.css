@@ -20,11 +20,18 @@
   text-align: start;
 }
 
-/* Where you are: weight and an ink tint, not a fill. Blue is the stage's. */
+/* Where you are, in the house sidebar style: square, a left border flush
+   to the edge and the label in colour, no fill. */
+.drafting-nav__item {
+  border-inline-start: 3px solid transparent;
+  border-radius: 0;
+}
+
 .drafting-nav__item[aria-current="page"] {
   font-weight: 600;
-  color: var(--color-ink);
-  background: color-mix(in oklch, var(--color-ink) 8%, transparent);
+  color: var(--color-primary);
+  background: transparent;
+  border-inline-start-color: var(--color-primary);
 }
 
 .drafting-nav__add {

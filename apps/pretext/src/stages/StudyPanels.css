@@ -2,7 +2,7 @@
 
 /*
  * Full height: the panel runs from the top of its column to the bottom of
- * the window. Content and actions scroll together.
+ * the window. Content scrolls under the actions, which stay pinned.
  * The toggle stays at the top beside the panel.
  */
 .study-panel {
@@ -32,6 +32,15 @@
   flex: none;
 }
 
+/* The stage's next step stays in view while the panel's content scrolls. */
+.study-panel .panel__footer {
+  position: sticky;
+  inset-block-end: 0;
+  margin-block-start: auto;
+  background: var(--panel-background);
+  border-block-start: 1px solid var(--color-border);
+}
+
 @media (max-width: 760px) {
   .study-panel {
     height: auto;
@@ -53,10 +62,6 @@
     border-bottom: var(--panel-border);
     border-radius: var(--panel-radius);
   }
-}
-
-.study-panel__empty {
-  color: var(--muted);
 }
 
 .study-panel__actions {
@@ -117,4 +122,63 @@
 /* Every action in a side panel is one height, whatever its variant. */
 .study-panel .button {
   --button-line-height: 1.25;
+}
+
+/* Extracted Content's source file, heading the list it came from. */
+.extracted-content__source {
+  margin-block: 0.5rem 0.25rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* A status count that lists those papers: a link-sized control, not a bar. */
+.full-text-progress .full-text-progress__count {
+  --button-padding: 4px 8px;
+
+  inline-size: auto;
+  min-inline-size: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/*
+ * One notice for every empty or guidance note: an info mark, small text,
+ * left-aligned, on a quiet tint with the same padding everywhere.
+ */
+.notice,
+.study-panel__empty,
+.screening__empty,
+.ingestion__empty,
+.manuscript__note {
+  position: relative;
+  display: block;
+  padding: 0.625rem 0.75rem 0.625rem 2.25rem;
+  margin: 0;
+  font-size: var(--status-font-size, 0.875rem);
+  line-height: 1.45;
+  color: var(--color-muted);
+  text-align: start;
+  background: color-mix(in srgb, var(--color-ink) 5%, transparent);
+  border-radius: 6px;
+}
+
+.notice::before,
+.study-panel__empty::before,
+.screening__empty::before,
+.ingestion__empty::before,
+.manuscript__note::before {
+  position: absolute;
+  inset-block-start: 0.7rem;
+  inset-inline-start: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 1rem;
+  height: 1rem;
+  font-size: 0.6875rem;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+  content: "i";
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
 }

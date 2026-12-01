@@ -167,12 +167,7 @@ export function Dashboard() {
   return (
     <main className="dashboard">
       <div className="dashboard__head">
-        <div>
-          <Text variant="h1">Your Projects</Text>
-          <Text variant="lead">
-            Manage manuscripts from study context through draft-ready results.
-          </Text>
-        </div>
+        <Text variant="h1">Your Projects</Text>
         <div className="dashboard__actions">
           <Button
             leadingIcon={<AppIcon icon={AiMagicIcon} />}

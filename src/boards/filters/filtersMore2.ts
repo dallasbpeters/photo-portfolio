@@ -420,6 +420,74 @@ export const MORE_FILTERS_2: FilterDef[] = [
     [{ name: "Saturation", props: { intensity: 1.4 } }, { name: "HueShift" }],
     [range("shift", "Hue", "Color", [[1, "shift"]], -180, 180, 160, 1)]
   ),
+  // Two inks and fine grain, swept sideways as if by wind (after Nexus's
+  // community filter). Applied bottom first: the picture is curled a little
+  // by the flow, streaked along the wind, toned, then printed in two inks,
+  // grain on top. Kept gentle: the subject still reads.
+  def(
+    "wind-grain",
+    "Wind Grain",
+    "Print",
+    "Two inks in fine grain, swept along by the wind",
+    [
+      { name: "FilmGrain", props: { strength: 0.9 } },
+      { name: "Duotone", props: { blend: 0.5 } },
+      { name: "BrightnessContrast", props: { contrast: 0.43 } },
+      {
+        name: "LinearBlur",
+        props: { angle: 192, intensity: 15, jitter: 0.26 },
+      },
+      { name: "FlowField", props: { detail: 2, strength: 0.015 } },
+    ],
+    [
+      color("ink", "Ink", "Color", [[1, "colorA"]], "#2d3460"),
+      color("paper", "Ground", "Color", [[1, "colorB"]], "#e9dfc4"),
+      range("contrast", "Contrast", "Tone", [[2, "contrast"]], -1, 1, 0.43),
+      range(
+        "brightness",
+        "Brightness",
+        "Tone",
+        [[2, "brightness"]],
+        -0.5,
+        0.5,
+        0
+      ),
+      range("grain", "Grain amount", "Texture", [[0, "strength"]], 0, 1, 0.9),
+      range(
+        "angle",
+        "Wind angle",
+        "Distortion",
+        [[3, "angle"]],
+        0,
+        360,
+        192,
+        1
+      ),
+      range(
+        "sweep",
+        "Path blur",
+        "Distortion",
+        [[3, "intensity"]],
+        0,
+        60,
+        15,
+        1
+      ),
+      range(
+        "curl",
+        "Path curl",
+        "Distortion",
+        [[4, "strength"]],
+        0,
+        0.1,
+        0.015,
+        0.001
+      ),
+      range("gust", "Gustiness", "Distortion", [[4, "detail"]], 0.5, 8, 2),
+      range("calm", "Still center", "Distortion", [[3, "focus"]], 0, 1, 0),
+      range("blurGrain", "Blur grain", "Texture", [[3, "jitter"]], 0, 1, 0.26),
+    ]
+  ),
   def(
     "poster-grain",
     "Poster Grain",

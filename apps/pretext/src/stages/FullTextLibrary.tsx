@@ -1,7 +1,8 @@
 import FileValidationIcon from "@hugeicons-pro/core-stroke-sharp/FileValidationIcon";
 import Link01Icon from "@hugeicons-pro/core-stroke-sharp/Link01Icon";
 import StarIcon from "@hugeicons-pro/core-stroke-sharp/StarIcon";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Button } from "../kit/Button";
 import { ButtonGroup, ButtonGroupItem } from "../kit/ButtonGroup";
 import { ListItem } from "../kit/ListItem";
 import { Panel } from "../kit/Panel";
@@ -11,6 +12,7 @@ import { Text } from "../kit/Text";
 import { AddReviewPaper } from "./AddReviewPaper";
 import { Glyph } from "./Glyph";
 import { PaperFavourite } from "./PaperFavourite";
+import { PaperListSkeleton, usePapersLoading } from "./PaperSkeleton";
 import { hasArticleText } from "./paperReview";
 import {
   approvedFindings,
@@ -23,6 +25,28 @@ import {
 export interface ReviewItem {
   id: string;
   tab: "papers" | "findings";
+}
+
+/** Status words for the filter line, after "Showing papers that are". */
+const STATUS_WORDS: Record<string, string> = {
+  "needs-attention": "flagged for attention",
+  "needs-full-text": "still missing their full text",
+  "ready-to-review": "ready to review",
+  reviewed: "reviewed",
+};
+
+/** The Review Progress counts narrow this list when clicked. */
+export const PAPER_STATUS_EVENT = "pretext:paper-status";
+
+function usePaperStatusFilter() {
+  const [value, setValue] = useState<string | null>(null);
+  useEffect(() => {
+    const onStatus = (event: Event) =>
+      setValue((event as CustomEvent<string>).detail);
+    window.addEventListener(PAPER_STATUS_EVENT, onStatus);
+    return () => window.removeEventListener(PAPER_STATUS_EVENT, onStatus);
+  }, []);
+  return { clear: () => setValue(null), value };
 }
 
 export function FullTextLibrary({
@@ -43,16 +67,29 @@ export function FullTextLibrary({
   const [fullText, setFullText] = useState(false);
   const [linked, setLinked] = useState(false);
   const [favourites, setFavourites] = useState(false);
+  const status = usePaperStatusFilter();
+  const loading = usePapersLoading();
   const papers = reviewPapers(state);
   const findings = approvedFindings(state);
   const visible = papers.filter(
     (p) =>
       (!fullText || hasArticleText(p, state)) &&
       (!linked || state.links.some((link) => link.paperId === p.id)) &&
-      (!favourites || state.favouritePapers.includes(p.id))
+      (!favourites || state.favouritePapers.includes(p.id)) &&
+      (!status.value || fullTextReviewStatus(state, p) === status.value)
   );
   const selectedPaper = papers.find((p) => p.id === item.id) ?? papers[0];
   const selectedFinding = findings.find((f) => f.id === item.id) ?? findings[0];
+  const currentId =
+    item.tab === "findings" ? selectedFinding?.id : selectedPaper?.id;
+  // Keep the open item in view when the reader's arrows change it.
+  useEffect(() => {
+    if (currentId) {
+      document
+        .querySelector('.full-text__items li[aria-current="true"]')
+        ?.scrollIntoView({ block: "nearest" });
+    }
+  }, [currentId]);
   return (
     <Panel
       className="study-panel study-panel--left"
@@ -81,41 +118,52 @@ export function FullTextLibrary({
                   state={state}
                   update={update}
                 />
-                <ButtonGroup
-                  className="full-text__filters"
-                  label="Filter papers"
-                >
-                  {[
-                    {
-                      icon: FileValidationIcon,
-                      label: "Full text",
-                      pressed: fullText,
-                      setPressed: setFullText,
-                    },
-                    {
-                      icon: Link01Icon,
-                      label: "Linked",
-                      pressed: linked,
-                      setPressed: setLinked,
-                    },
-                    {
-                      icon: StarIcon,
-                      label: "Favourites",
-                      pressed: favourites,
-                      setPressed: setFavourites,
-                    },
-                  ].map(({ label, icon, pressed, setPressed }) => (
-                    <ButtonGroupItem
-                      aria-pressed={pressed}
-                      icon={<Glyph icon={icon} />}
-                      key={label}
-                      onClick={() => setPressed((previous) => !previous)}
-                    >
-                      {label}
-                    </ButtonGroupItem>
-                  ))}
-                </ButtonGroup>
-                {visible.length ? (
+                {papers.length ? (
+                  <ButtonGroup
+                    className="full-text__filters"
+                    label="Filter papers"
+                  >
+                    {[
+                      {
+                        icon: FileValidationIcon,
+                        label: "Full text",
+                        pressed: fullText,
+                        setPressed: setFullText,
+                      },
+                      {
+                        icon: Link01Icon,
+                        label: "Linked",
+                        pressed: linked,
+                        setPressed: setLinked,
+                      },
+                      {
+                        icon: StarIcon,
+                        label: "Favourites",
+                        pressed: favourites,
+                        setPressed: setFavourites,
+                      },
+                    ].map(({ label, icon, pressed, setPressed }) => (
+                      <ButtonGroupItem
+                        aria-pressed={pressed}
+                        icon={<Glyph icon={icon} />}
+                        key={label}
+                        onClick={() => setPressed((previous) => !previous)}
+                      >
+                        {label}
+                      </ButtonGroupItem>
+                    ))}
+                  </ButtonGroup>
+                ) : null}
+                {status.value ? (
+                  <Text className="full-text__status-filter" variant="small">
+                    Showing papers that are {STATUS_WORDS[status.value]}.{" "}
+                    <Button onClick={status.clear} variant="no-border-text">
+                      Show all papers
+                    </Button>
+                  </Text>
+                ) : null}
+                {loading ? <PaperListSkeleton /> : null}
+                {!loading && visible.length ? (
                   <ul className="full-text__items">
                     {visible.map((p) => (
                       <li
@@ -144,8 +192,9 @@ export function FullTextLibrary({
                       </li>
                     ))}
                   </ul>
-                ) : (
-                  <Text variant="small">
+                ) : null}
+                {loading || visible.length ? null : (
+                  <Text className="full-text__library-empty" variant="small">
                     {papers.length
                       ? "No papers match these filters."
                       : "No shortlisted papers yet."}

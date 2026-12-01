@@ -1,0 +1,16 @@
+/* The tab row and its More menu, side by side; labels never wrap or clip. */
+.category-tabs {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 0.5rem;
+  align-items: center;
+  min-width: 0;
+}
+
+.category-tabs .study__groups [role="tab"] {
+  white-space: nowrap;
+}
+
+.category-tabs__more {
+  flex: none;
+}

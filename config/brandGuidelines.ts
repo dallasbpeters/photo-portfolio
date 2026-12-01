@@ -10,6 +10,11 @@
  *
  * Structured rather than one block of prose so each part renders as its own
  * designed block in the kit's own faces and colours.
+ *
+ * The one exception is `typography`: not the fonts themselves, which the Type
+ * section already shows, but why these faces were chosen and how they work
+ * together, keyed by the face's name so the guide can set each reason beside
+ * its face.
  */
 
 const clamp = (value: unknown, max: number): string =>
@@ -39,6 +44,25 @@ export interface PersonalityTrait {
   to: string;
 }
 
+/** Why one typeface was chosen, and the work it does. */
+export interface FaceRationale {
+  /** The typeface's name, as the kit lists it. */
+  name: string;
+  /** Where it is used and how: sizes, weights, the jobs it takes. */
+  use: string;
+  /** Why it fits: its character, its legibility, what it says about the brand. */
+  why: string;
+}
+
+/** The reasoning behind the brand's type. */
+export interface TypeRationale {
+  /** The type's overall stance, in a sentence or two. */
+  approach: string;
+  faces: FaceRationale[];
+  /** How the faces work together, and why the pair holds. Empty for one face. */
+  pairing: string;
+}
+
 export interface BrandGuidelines {
   /** Who the brand is for, their problem, the moment they meet it. */
   audience: string;
@@ -53,6 +77,7 @@ export interface BrandGuidelines {
   positioning: string;
   /** The brand story, a few sentences. */
   story: string;
+  typography: TypeRationale;
   values: BrandValue[];
   voice: VoicePrinciple[];
 }
@@ -65,6 +90,7 @@ export const EMPTY_GUIDELINES: BrandGuidelines = {
   personality: [],
   positioning: "",
   story: "",
+  typography: { approach: "", faces: [], pairing: "" },
   values: [],
   voice: [],
 };
@@ -75,6 +101,7 @@ const MAX_VALUES = 6;
 const MAX_VOICE = 6;
 const MAX_TRAITS = 6;
 const MAX_HEADLINES = 8;
+const MAX_FACES = 8;
 
 const sanitizeValue = (raw: unknown): BrandValue => {
   const e = (raw ?? {}) as Record<string, unknown>;
@@ -100,6 +127,48 @@ const sanitizeTrait = (raw: unknown): PersonalityTrait => {
   };
 };
 
+const sanitizeFace = (raw: unknown): FaceRationale => {
+  const e = (raw ?? {}) as Record<string, unknown>;
+  return {
+    name: clamp(e.name, MAX_SHORT),
+    use: clamp(e.use, MAX_PROSE),
+    why: clamp(e.why, MAX_PROSE),
+  };
+};
+
+const sanitizeTypography = (raw: unknown): TypeRationale => {
+  const e = (raw ?? {}) as Record<string, unknown>;
+  return {
+    approach: clamp(e.approach, MAX_PROSE),
+    faces: asArray(e.faces)
+      .map(sanitizeFace)
+      .filter((f) => f.name !== "" && (f.why !== "" || f.use !== ""))
+      .slice(0, MAX_FACES),
+    pairing: clamp(e.pairing, MAX_PROSE),
+  };
+};
+
+const sameName = (a: string, b: string) =>
+  a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/** The reasoning written for a face, matched by name; null when there is none. */
+export const rationaleFor = (
+  typography: TypeRationale,
+  name: string
+): FaceRationale | null =>
+  typography.faces.find((f) => sameName(f.name, name)) ?? null;
+
+/**
+ * Whether the reasoning was written for the faces the kit has now: every face
+ * has its own reason. When a face was added or swapped since, the stance and
+ * the pairing describe a different set, so the guide leaves them out.
+ */
+export const rationaleCovers = (
+  typography: TypeRationale,
+  names: string[]
+): boolean =>
+  names.length > 0 && names.every((n) => rationaleFor(typography, n) !== null);
+
 export const sanitizeGuidelines = (input: unknown): BrandGuidelines => {
   const raw = (input ?? {}) as Record<string, unknown>;
   return {
@@ -116,6 +185,7 @@ export const sanitizeGuidelines = (input: unknown): BrandGuidelines => {
       .slice(0, MAX_TRAITS),
     positioning: clamp(raw.positioning, MAX_SHORT),
     story: clamp(raw.story, MAX_PROSE),
+    typography: sanitizeTypography(raw.typography),
     values: asArray(raw.values)
       .map(sanitizeValue)
       .filter((v) => v.name !== "")

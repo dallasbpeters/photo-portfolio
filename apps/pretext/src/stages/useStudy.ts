@@ -76,6 +76,8 @@ export interface StudyState {
   resultCategories: Record<string, ResultCategory>;
   resultLabels: Record<string, string>;
   resultOrder: string[];
+  /** The open Reviewer Response round, once one is started. */
+  review?: ReviewRound;
   reviewed: string[];
   searchLog: SearchEntry[];
   sections: Record<SectionId, string>;
@@ -84,6 +86,51 @@ export interface StudyState {
   skippedSteps?: string[];
   submitted: boolean;
   topicEvidence: Record<string, Record<string, PaperStatus>>;
+}
+
+/** Triage categories, as the manual names them. */
+export type ReviewCategory = "answer" | "work" | "input";
+
+export interface ReviewLetter {
+  id: string;
+  name: string;
+  text: string;
+}
+
+export interface ReviewComment {
+  approved: boolean;
+  category?: ReviewCategory;
+  /** Internal note of the manuscript change; never printed in the letter. */
+  change: string;
+  guidance: string;
+  id: string;
+  letterId: string;
+  /** Left out of the response letter. */
+  omitted: boolean;
+  /** The reply as it was before the last rework, for Restore. */
+  previousReply?: string;
+  reply: string;
+  reviewer: string;
+  section: string;
+  sources: string[];
+  text: string;
+  /** Typed in by the author rather than extracted from a letter. */
+  typed?: boolean;
+}
+
+export interface ReviewRound {
+  comments: ReviewComment[];
+  /** Comments confirmed: triage is open and the list is final. */
+  confirmed: boolean;
+  /** The compiled response letter, once generated. */
+  letter?: string;
+  /** A reply changed after the letter was generated. */
+  letterStale?: boolean;
+  letters: ReviewLetter[];
+  notes: string;
+  number: number;
+  startedAt: string;
+  title: string;
 }
 
 export type UpdateStudy = (change: (state: StudyState) => StudyState) => void;
@@ -127,6 +174,14 @@ const initialFindings = (): GeneratedFinding[] =>
     status: initialStatuses[position],
     text: resultRows[index].finding,
   }));
+
+/**
+ * A result is reviewed once one of its findings is approved or rejected:
+ * deciding on the finding is the review, so there is no separate mark.
+ */
+export const isReviewed = (state: StudyState, id: string) =>
+  !state.excluded.includes(id) &&
+  state.findings.some((f) => f.resultId === id && f.status !== "pending");
 
 export const approvedFindings = (state: StudyState) =>
   state.findings
@@ -194,6 +249,21 @@ export function seedStudy(project: string): StudyState {
     state.linkedFigures = [];
     state.files[0].detail = `Parsed ${raResults.length} tables`;
   } else if (past(1) || project === "LMX-318") {
+    // Past Results & Findings: every result has a decided finding. Findings
+    // added here stay out of the key set, so what carries forward is unchanged.
+    state.findings = resultRows.map((r) => {
+      const seeded = state.findings.find((f) => f.resultId === r.id);
+      if (seeded && seeded.status !== "pending") {
+        return seeded;
+      }
+      return {
+        id: seeded?.id ?? `seed-finding-${r.id}`,
+        key: false,
+        resultId: r.id,
+        status: "approved" as const,
+        text: r.finding,
+      };
+    });
     state.reviewed = resultRows.map((r) => r.id);
     state.resolved = resultRows.filter((r) => r.issue).map((r) => r.id);
   }
@@ -383,7 +453,8 @@ export const openIssues = (s: StudyState) =>
       s.resultOrder.includes(r.id) &&
       r.issue &&
       !s.resolved.includes(r.id) &&
-      !s.excluded.includes(r.id)
+      !s.excluded.includes(r.id) &&
+      !isReviewed(s, r.id)
   );
 
 export const shortlisted = (s: StudyState) =>
@@ -417,45 +488,71 @@ export const draftedSections = (s: StudyState) =>
     (m) => wordCount(s.sections[m.id]) >= DRAFTED_WORDS
   );
 
-/** 0-100 for each stage. */
-export function stageProgress(s: StudyState, stage: number): number {
-  if (s.done[stage]) {
-    return 100;
-  }
-  const pct = (part: number, whole: number) =>
-    whole ? Math.round((part / whole) * 100) : 0;
+/** What each stage produces, counted: how much of it is done, of how much. */
+export function stageCounts(
+  s: StudyState,
+  stage: number
+): { done: number; of: number; unit: string } {
   switch (stage) {
-    case 0: {
-      const provided = fileSections.filter((section) =>
-        s.files.some((f) => f.category === section.id && f.status === "parsed")
-      ).length;
-      return pct(provided, fileSections.length);
-    }
+    case 0:
+      return {
+        done: fileSections.filter((section) =>
+          s.files.some(
+            (f) => f.category === section.id && f.status === "parsed"
+          )
+        ).length,
+        of: fileSections.length,
+        unit: "document sets provided",
+      };
     case 1: {
       const active = s.resultOrder.filter((id) => !s.excluded.includes(id));
-      const reviewed = active.filter((id) => s.reviewed.includes(id)).length;
-      return pct(reviewed, active.length);
+      return {
+        done: active.filter((id) => isReviewed(s, id)).length,
+        of: active.length,
+        unit: "results reviewed",
+      };
     }
     case 2: {
       const statuses = [
         s.paperStatus,
         ...Object.values(s.topicEvidence),
       ].flatMap((scope) => Object.values(scope));
-      return pct(
-        statuses.filter((status) => TRIAGED.includes(status)).length,
-        statuses.length
-      );
+      return {
+        done: statuses.filter((status) => TRIAGED.includes(status)).length,
+        of: statuses.length,
+        unit: "papers screened",
+      };
     }
     case 3: {
       const list = reviewPapers(s);
-      return pct(
-        list.filter((p) => s.readPapers.includes(p.id)).length,
-        list.length
-      );
+      return {
+        done: list.filter((p) => s.readPapers.includes(p.id)).length,
+        of: list.length,
+        unit: "papers read",
+      };
     }
     default:
-      return pct(draftedSections(s).length, manuscriptSections.length);
+      return {
+        done: draftedSections(s).length,
+        of: manuscriptSections.length,
+        unit: "sections drafted",
+      };
   }
+}
+
+/** A stage's deliverable in X of Y form, e.g. "4 of 4 papers read". */
+export const stageDeliverable = (s: StudyState, stage: number): string => {
+  const { done, of, unit } = stageCounts(s, stage);
+  return `${done} of ${of} ${unit}`;
+};
+
+/** 0-100 for each stage. */
+export function stageProgress(s: StudyState, stage: number): number {
+  if (s.done[stage]) {
+    return 100;
+  }
+  const { done, of } = stageCounts(s, stage);
+  return of ? Math.round((done / of) * 100) : 0;
 }
 
 /** Why a stage cannot be marked complete yet, or null when it can. */
@@ -474,7 +571,7 @@ export function stageBlocker(s: StudyState, stage: number): string | null {
       }
       return stageProgress(s, 1) === 100
         ? null
-        : "Mark every included result reviewed first.";
+        : "Approve or reject a finding for every included result first.";
     case 2:
       return shortlisted(s).length
         ? null
@@ -513,5 +610,5 @@ export function resultStatus(state: StudyState, id: string) {
   if (state.excluded.includes(id)) {
     return "Excluded";
   }
-  return state.reviewed.includes(id) ? "Reviewed" : "Not reviewed";
+  return isReviewed(state, id) ? "Reviewed" : "Not reviewed";
 }

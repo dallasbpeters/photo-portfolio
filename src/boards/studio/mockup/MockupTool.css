@@ -51,6 +51,27 @@
   border-color: var(--color-board-ink);
 }
 
+.mockup__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing);
+}
+
+.mockup__chip {
+  inline-size: calc(var(--spacing) * 6);
+  block-size: calc(var(--spacing) * 6);
+  padding: 0;
+  cursor: pointer;
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 20%, transparent);
+  border-radius: 50%;
+
+  &[aria-pressed="true"] {
+    outline: 2px solid var(--color-board-ink);
+    outline-offset: 2px;
+  }
+}
+
 /*
  * The preview, its sizes and the Add button stay at the top together while
  * the settings scroll under them. The preview is capped so the button below

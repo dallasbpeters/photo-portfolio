@@ -1,6 +1,10 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { numberPins, sanitizeReviewDoc } from "../../../config/review.js";
-import { cleanDecision, decisionKey } from "../../../config/reviewDecision.js";
+import {
+  cleanDecision,
+  decisionKey,
+  NOTE_STATUS_LABELS,
+} from "../../../config/reviewDecision.js";
 import {
   cleanFeedback,
   feedbackOf,
@@ -9,8 +13,13 @@ import {
 import { getBearerUser } from "../../_lib/auth.js";
 import { handleCors } from "../../_lib/cors.js";
 import { getSql } from "../../_lib/db.js";
+import { notify } from "../../_lib/notify.js";
 import { parseJsonBody } from "../../_lib/parseBody.js";
 import { accessOf, passOf, passValid } from "../../_lib/reviewAccess.js";
+import {
+  type ReviewActivityInput,
+  reviewActivityNotice,
+} from "../../_lib/reviewActivity.js";
 
 /**
  * A client's comments and markup on a review (config/reviewFeedback.ts).
@@ -33,12 +42,14 @@ type Sql = ReturnType<typeof getSql>;
 interface Row {
   doc: unknown;
   id: string;
+  slug: string;
   status: string;
+  title: string;
 }
 
 const load = async (sql: Sql, slug: string): Promise<Row | null> => {
   const rows = (await sql`
-    SELECT id, doc, status FROM reviews WHERE slug = ${slug} LIMIT 1
+    SELECT id, slug, title, doc, status FROM reviews WHERE slug = ${slug} LIMIT 1
   `) as Row[];
   return rows[0] ?? null;
 };
@@ -58,6 +69,30 @@ const mayComment = (
   return !access || passValid(passOf(req), row.id, access);
 };
 
+/**
+ * Tells the owner when a client (not the designer) comments or decides.
+ * Best-effort: notify never throws, and a missed notice must not fail a save.
+ */
+const tellOwner = async (
+  sql: Sql,
+  row: Row,
+  by: string,
+  action: ReviewActivityInput["action"]
+) => {
+  try {
+    await notify(
+      sql,
+      reviewActivityNotice({
+        action,
+        by,
+        review: { id: row.id, slug: row.slug, title: row.title },
+      })
+    );
+  } catch (e) {
+    console.error("[review] could not notify", e);
+  }
+};
+
 const add = async (
   sql: Sql,
   req: VercelRequest,
@@ -69,8 +104,11 @@ const add = async (
   const item = cleanFeedback({
     ...body,
     createdAt: new Date().toISOString(),
+    // Only the server says who is the designer.
+    fromDesigner: fromDesigner || undefined,
     id: undefined,
     resolved: false,
+    resolvedAt: undefined,
   });
   if (!item) {
     return res.status(400).json({ error: "Write a comment or draw something" });
@@ -91,6 +129,12 @@ const add = async (
     )
     WHERE id = ${row.id}
   `;
+  if (!fromDesigner) {
+    await tellOwner(sql, row, stored.author, {
+      body: stored.body,
+      type: "comment",
+    });
+  }
   return res.status(201).json(stored);
 };
 
@@ -110,9 +154,15 @@ const change = async (
   const next =
     req.method === "DELETE"
       ? list.filter((f) => f.id !== id)
-      : list.map((f) =>
-          f.id === id ? { ...f, resolved: body.resolved === true } : f
-        );
+      : list.map((f) => {
+          if (f.id !== id) {
+            return f;
+          }
+          const { resolvedAt: _was, ...rest } = f;
+          return body.resolved === true
+            ? { ...rest, resolved: true, resolvedAt: new Date().toISOString() }
+            : { ...rest, resolved: false };
+        });
   await sql`
     UPDATE reviews
     SET doc = jsonb_set(doc, '{feedback}', ${JSON.stringify(next)}::jsonb)
@@ -136,7 +186,7 @@ const decide = async (
 ) => {
   const body = parseJsonBody(req.body);
   const pinId = decisionKey(body.pinId);
-  const known = numberPins(sanitizeReviewDoc(row.doc)).some(
+  const known = numberPins(sanitizeReviewDoc(row.doc)).find(
     ({ pin }) => pin.id === pinId
   );
   if (!(pinId && known)) {
@@ -172,6 +222,13 @@ const decide = async (
     )
     WHERE id = ${row.id}
   `;
+  if (!fromDesigner) {
+    await tellOwner(sql, row, decision.by, {
+      n: known.n,
+      status: NOTE_STATUS_LABELS[decision.status],
+      type: "decision",
+    });
+  }
   return res.status(200).json(decision);
 };
 

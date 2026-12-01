@@ -2,7 +2,6 @@ import { ChevronsDownUp, ChevronsUpDown, Plus } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import type { BrandKitDoc } from "../../../config/brandKit.js";
-import { newItemId } from "../../../config/proposal.js";
 import type { ReviewDoc, ReviewScreen } from "../../../config/review.js";
 import { MAX_REVIEW_CONCEPTS } from "../../../config/reviewConcept.js";
 import { hasAudit } from "../../../config/reviewRedo.js";
@@ -15,6 +14,7 @@ import { useSiteSettings } from "../../theme/SiteSettingsProvider";
 import { reviewAccentStyle } from "../review/ReviewMarkup";
 import { Button } from "../ui/button";
 import { Label } from "../ui/label";
+import { blankScreen, CopyScreensDialog } from "./CopyScreensDialog";
 import { EditorBlock, useCollapsedBlocks } from "./EditorBlock";
 import { EditorShell } from "./EditorShell";
 import { KitStyleSyncProvider } from "./kitStyleSync";
@@ -24,6 +24,7 @@ import { ReviewClientPanel } from "./ReviewClientPanel";
 import { ReviewEditorActions, type SaveState } from "./ReviewEditorActions";
 import { ReviewEditorPanel } from "./ReviewEditorPanel";
 import { ReviewEditorScreen } from "./ReviewEditorScreen";
+import { ReviewFeedbackPanel, useFeedbackJump } from "./ReviewFeedbackPanel";
 import { ReviewFindReplace, useReviewReplace } from "./ReviewFindReplace";
 import { ReviewMergeEditor } from "./ReviewMergeEditor";
 import type { DesignedPageSelection } from "./ReviewPageDesignPicker";
@@ -31,33 +32,15 @@ import { ReviewPriorityFixesEditor } from "./ReviewPriorityFixesEditor";
 import { ReviewRichText } from "./ReviewRichText";
 import { ReviewSectionsEditor } from "./ReviewSectionsEditor";
 import { ReviewSendPanel } from "./ReviewSendPanel";
-import { sameReviewContent, screenStats } from "./reviewPerformance";
+import {
+  AUTOSAVE_MS,
+  autosaveFields,
+  sameReviewContent,
+  screenStats,
+} from "./reviewPerformance";
 import { SortableList } from "./SortableList";
-import { type AuditPhase, useReviewAudit } from "./useReviewAudit";
+import { AUDIT_LABELS, useReviewAudit } from "./useReviewAudit";
 import { useWritesInOrder } from "./useWritesInOrder";
-
-/** How long typing pauses before the draft saves itself. */
-const AUTOSAVE_MS = 1200;
-
-/**
- * What autosave writes: everything but the address and the status. Renaming
- * the address moves the page, and publishing is a decision, so both wait for
- * the Save and Publish buttons.
- */
-const autosaveFields = (r: ReviewRecord) => ({
-  brandKitId: r.brandKitId,
-  clientEmail: r.clientEmail,
-  clientName: r.clientName,
-  doc: r.doc,
-  title: r.title,
-});
-
-const AUDIT_LABELS: Record<AuditPhase, string> = {
-  auditing: "Deep audit… (3–5 min)",
-  capturing: "Capturing screens…",
-  exploring: "Agent at work…",
-  idle: "Run UX audit",
-};
 
 const fieldsetTitleClass =
   "text-micro-sm uppercase tracking-micro-widest text-white/70";
@@ -100,7 +83,9 @@ export function ReviewEditor({
     phase,
     redoAudit,
     runAudit,
+    runFlowReview,
     runLoginAudit,
+    stopCapture,
   } = useReviewAudit({ latest, setDraft });
   const { replaceText, textKey } = useReviewReplace(latest, setDraft);
 
@@ -273,6 +258,7 @@ export function ReviewEditor({
   );
 
   const collapse = useCollapsedBlocks(`review-editor-folded:${review.id}`);
+  const { focus, jump } = useFeedbackJump(collapse.open);
   const blockIds = [
     "brief",
     "opening",
@@ -288,22 +274,8 @@ export function ReviewEditor({
     [draft.doc.screens]
   );
 
-  const addScreen = () =>
-    setDoc({
-      screens: [
-        ...draft.doc.screens,
-        {
-          id: newItemId(),
-          image: null,
-          marks: [],
-          note: "",
-          pins: [],
-          sourceUrl: "",
-          title: "",
-          viewport: "desktop",
-        },
-      ],
-    });
+  const addScreens = (screens: ReviewScreen[]) =>
+    setDoc({ screens: [...draft.doc.screens, ...screens] });
 
   // Stable, so typing in one screen leaves every other (memoised) screen be.
   const addDesignedScreen = useCallback(
@@ -399,8 +371,10 @@ export function ReviewEditor({
                   ? agentStatus || AUDIT_LABELS.exploring
                   : "Capture behind login",
               onAudit: () => void runAudit(),
+              onFlow: () => void runFlowReview(),
               onLoginAudit: () => void runLoginAudit(),
               onRedo: hasAudit(draft.doc) ? () => void redoAudit() : undefined,
+              onStop: phase === "exploring" ? stopCapture : undefined,
               running: phase !== "idle",
             }}
             clientAccess={
@@ -444,6 +418,18 @@ export function ReviewEditor({
               {allFolded ? "Expand all" : "Collapse all"}
             </Button>
           </div>
+
+          <EditorBlock
+            collapsed={collapse.isCollapsed("feedback")}
+            onToggle={() => collapse.toggle("feedback")}
+            title={`Client feedback (${draft.feedback.length} comments · ${Object.keys(draft.decisions).length} decisions)`}
+          >
+            <ReviewFeedbackPanel
+              onChange={(next) => setDraft((d) => ({ ...d, ...next }))}
+              onJump={jump}
+              review={draft}
+            />
+          </EditorBlock>
 
           <ReviewBriefEditor
             brief={draft.doc.brief}
@@ -541,7 +527,15 @@ export function ReviewEditor({
                     {isSyncingPages ? "Syncing pages…" : "Sync page designs"}
                   </Button>
                 ) : null}
-                <Button onClick={addScreen} type="button" variant="ghost">
+                <CopyScreensDialog
+                  currentSlug={draft.slug}
+                  onAdd={addScreens}
+                />
+                <Button
+                  onClick={() => addScreens([blankScreen()])}
+                  type="button"
+                  variant="ghost"
+                >
                   <Plus size={14} /> Add screen
                 </Button>
               </div>
@@ -567,6 +561,7 @@ export function ReviewEditor({
                       (stats.get(screen.id)?.concepts ?? 0)
                     }
                     firstNumber={stats.get(screen.id)?.firstNumber ?? 1}
+                    focus={focus?.screenId === screen.id ? focus : null}
                     onAddDesignedScreen={addDesignedScreen}
                     onChange={updateScreen}
                     onRemove={removeScreen}
