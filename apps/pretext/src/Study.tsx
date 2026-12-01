@@ -3,10 +3,10 @@ import InfoIcon from "@hugeicons-pro/core-stroke-sharp/InfoIcon";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Accordion } from "./kit/Accordion";
 import { Link } from "./kit/Link";
-import { Tabs } from "./kit/Tabs";
 import { Text } from "./kit/Text";
 import { stages } from "./navigation";
 import { ResearchStage } from "./ResearchStage";
+import { CategoryTabs } from "./stages/CategoryTabs";
 import {
   DraftingNavPanel,
   DraftingStatusPanel,
@@ -460,9 +460,8 @@ export function Study({ project, stage }: { project: string; stage: number }) {
           <Text className="study__categories-label" variant="label">
             Categories
           </Text>
-          <Tabs
+          <CategoryTabs
             aria-label="Result categories"
-            className="study__groups"
             onValueChange={(value) => {
               setGroup(value);
               setSelectedFinding("");

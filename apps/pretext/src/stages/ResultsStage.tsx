@@ -17,6 +17,7 @@ import { Text } from "../kit/Text";
 import { go, projectPath } from "../navigation";
 import posthog from "../posthog";
 import { ApprovedFindings } from "./ApprovedFindings";
+import { CategoryTabs } from "./CategoryTabs";
 import { evidenceFindings } from "./EvidenceFindings";
 import { Glyph } from "./Glyph";
 import { ResultDetail } from "./ResultDetail";
@@ -312,9 +313,8 @@ export function ResultsStage({
           </Text>
         ) : null}
         {categories.length > 1 ? (
-          <Tabs
+          <CategoryTabs
             aria-label="Result categories"
-            className="study__groups"
             onValueChange={(value) => {
               setCategory(value);
               setFocus(null);
