@@ -32,5 +32,5 @@ it("puts the board's own brand first", () => {
 });
 
 it("links each brand to its guide", () => {
-  expect(guideHref("r")).toBe("/admin/brand-kits/r/guide");
+  expect(guideHref("pretext")).toBe("/brand/pretext");
 });

@@ -6,6 +6,7 @@ import UndoIcon from "@hugeicons-pro/core-stroke-standard/UndoIcon";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { MAX_COMMENT_BODY } from "../../../config/comments.js";
+import { brandGuidePath } from "../../../config/kitSlug";
 import {
   type BrandKitComment,
   type BrandKitCommentAction,
@@ -97,7 +98,7 @@ function CommentRow({
       actions={
         <>
           <AdminRowAction
-            href={`/admin/brand-kits/${comment.kitId}/guide#${comment.anchor}`}
+            href={`${brandGuidePath(comment.kitId)}#${comment.anchor}`}
             icon={LinkSquare02Icon}
             label="Open the section in the guide"
           />

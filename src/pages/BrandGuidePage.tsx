@@ -1,9 +1,10 @@
 import { FileText, Megaphone, PenLine, Printer } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Toaster, toast } from "sonner";
 import useSWR from "swr";
 import { parseFontRef } from "../../config/fontRef.js";
+import { brandSocialPath } from "../../config/kitSlug";
 import { ColorHub } from "../components/brandGuide/GuideColor";
 import { GuideCommentsProvider } from "../components/brandGuide/GuideComments";
 import {
@@ -45,13 +46,14 @@ import { guideTheme } from "../components/brandGuide/guideTheme";
 import { brandKitsApi } from "../services/brandKitService";
 import { authStorage } from "../services/portfolioService";
 import { loadFontRef } from "../theme/remoteFonts";
+import { useRouteKit } from "./useRouteKit";
 import "../components/brandGuide/BrandGuide.css";
 
 /**
  * A brand kit as a guide: one page with Foundation, Color, Type, Logo,
  * Imagery, guideline pages and References, set in the brand's own colors and type, in the
  * brand-hub frame (GuideShell): a bar, a rail and three parts. Every value copies on
- * click. At /admin/brand-kits/:kitId/guide; it prints.
+ * click. At /brand/<slug> (config/kitSlug.ts); it prints.
  */
 
 /** The logo variant made for a light ground, shown in the bar. */
@@ -117,9 +119,9 @@ const downloadDesignMd = async (kitId: string) => {
 };
 
 export function BrandGuidePage() {
-  const { kitId } = useParams<{ kitId: string }>();
   const navigate = useNavigate();
   const [authed] = useState(() => Boolean(authStorage.getToken()));
+  const { kitId, missing } = useRouteKit(authed, "guide");
   const {
     data: kit,
     error,
@@ -202,7 +204,7 @@ export function BrandGuidePage() {
     };
   }, [ground]);
 
-  if (error) {
+  if (error || missing) {
     return (
       <div className="guide guide--message">
         <p>This brand kit couldn't be loaded.</p>
@@ -270,7 +272,7 @@ export function BrandGuidePage() {
               <Link
                 className="guide-btn"
                 title="Every social post, to change its words, platform and picture"
-                to={`/admin/brand-kits/${kit.id}/social`}
+                to={brandSocialPath(kit.id)}
               >
                 <Megaphone aria-hidden size={14} /> Social posts
               </Link>
@@ -357,10 +359,7 @@ export function BrandGuidePage() {
           <section className="guide-sec" id="social-posts">
             <GuideSectionHead title="Social posts" />
             <p className="guide-social__manage">
-              <Link
-                className="guide-btn"
-                to={`/admin/brand-kits/${kit.id}/social`}
-              >
+              <Link className="guide-btn" to={brandSocialPath(kit.id)}>
                 Edit social posts
               </Link>
             </p>

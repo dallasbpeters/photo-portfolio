@@ -1,5 +1,6 @@
 import BookOpen01Icon from "@hugeicons-pro/core-stroke-standard/BookOpen01Icon";
 import { useState } from "react";
+import { brandGuidePath, kitSlugs } from "../../../../config/kitSlug";
 import { useActiveBrand } from "../../../boards/brand/ActiveBrand";
 import { useBrandKits } from "../../../hooks/useBrandKits";
 import type { BrandKit } from "../../../services/brandKitService";
@@ -41,7 +42,8 @@ export const guideOrder = (
     : all;
 };
 
-export const guideHref = (kitId: string) => `/admin/brand-kits/${kitId}/guide`;
+/** A kit's guide at its short address, or by id when the list isn't known. */
+export const guideHref = (slugOrId: string) => brandGuidePath(slugOrId);
 
 export function BrandGuideLinks() {
   const [open, setOpen] = useState(false);
@@ -51,6 +53,7 @@ export function BrandGuideLinks() {
     return null;
   }
   const rows = guideOrder(kits, activeId);
+  const slugs = kitSlugs(kits);
   return (
     <span className="frame-links">
       <HeaderIcon
@@ -73,7 +76,7 @@ export function BrandGuideLinks() {
                 <a
                   className="frame-links__row brand-guides__row"
                   data-depth={depth || undefined}
-                  href={guideHref(kit.id)}
+                  href={guideHref(slugs.get(kit.id) ?? kit.id)}
                   onClick={() => setOpen(false)}
                   rel="noopener"
                   target="_blank"

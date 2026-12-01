@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { hasMergeWriteup } from "../../config/brandMerge.js";
+import { brandGuidePath } from "../../config/kitSlug";
 import { authStorage } from "../services/portfolioService";
 import type { ReviewRecord } from "../services/reviewService";
 import { siteConfig } from "../site";
@@ -34,7 +35,7 @@ function ReviewHeaderLinks({
   // admin sign-in, so only a signed-in admin is shown it.
   const brandGuide =
     review.brandKitId && review.brand && authStorage.getToken()
-      ? `/admin/brand-kits/${encodeURIComponent(review.brandKitId)}/guide`
+      ? brandGuidePath(review.brandKitId)
       : null;
   if (!(hasApp || merge || docs || brandGuide || pageDesigns.length > 0)) {
     return null;

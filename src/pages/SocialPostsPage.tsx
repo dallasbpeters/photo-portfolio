@@ -1,6 +1,6 @@
 import { ArrowLeft, Plus, Search } from "lucide-react";
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import useSWR from "swr";
 import {
@@ -8,6 +8,7 @@ import {
   type GuidePost,
   postKey,
 } from "../../config/guideSocialPosts.js";
+import { brandGuidePath } from "../../config/kitSlug";
 import { SavedSocialBrand, socialBrandFor } from "../boards/studio/socialBrand";
 import { ConfirmProvider } from "../components/admin/ConfirmProvider";
 import { AddSocialPost } from "../components/socialPosts/AddSocialPost";
@@ -29,6 +30,7 @@ import {
 } from "../components/ui/select";
 import { brandKitsApi } from "../services/brandKitService";
 import { authStorage } from "../services/portfolioService";
+import { useRouteKit } from "./useRouteKit";
 import "./SocialPostsPage.css";
 
 /**
@@ -38,15 +40,15 @@ import "./SocialPostsPage.css";
  * way to add one from any board's frame. For a client who should never need
  * to find a frame on a canvas to change a word.
  *
- * At /admin/brand-kits/:kitId/social. The posts are the kit's own list
+ * At /brand/<slug>/social. The posts are the kit's own list
  * (doc.socialPosts), so the guide and the canvas show the same.
  */
 
 const ALL = "all";
 
 export function SocialPostsPage() {
-  const { kitId } = useParams<{ kitId: string }>();
   const [authed] = useState(() => Boolean(authStorage.getToken()));
+  const { kitId, missing } = useRouteKit(authed, "social");
   const {
     data: kit,
     error,
@@ -61,7 +63,7 @@ export function SocialPostsPage() {
   if (!authed) {
     return <p className="social-page__message">Sign in to manage posts.</p>;
   }
-  if (error) {
+  if (error || missing) {
     return (
       <p className="social-page__message">Couldn't load this brand kit.</p>
     );
@@ -110,10 +112,7 @@ export function SocialPostsPage() {
       <SavedSocialBrand.Provider value={socialBrandFor(kit)}>
         <main className="social-page" data-surface="board">
           <header className="social-page__head">
-            <Link
-              className="social-page__back"
-              to={`/admin/brand-kits/${kit.id}/guide`}
-            >
+            <Link className="social-page__back" to={brandGuidePath(kit.id)}>
               <ArrowLeft aria-hidden size={14} /> {kit.name} guide
             </Link>
             <h1 className="social-page__title">Social posts</h1>

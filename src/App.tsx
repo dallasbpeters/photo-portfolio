@@ -102,6 +102,9 @@ export default function App() {
               element={<BrandGuidePage />}
               path="/admin/brand-kits/:kitId/guide"
             />
+            {/* The same, at its short address (config/kitSlug.ts). */}
+            <Route element={<BrandGuidePage />} path="/brand/:kitId" />
+            <Route element={<SocialPostsPage />} path="/brand/:kitId/social" />
             {/* The kit's social posts, listed and edited off the canvas. */}
             <Route
               element={<SocialPostsPage />}

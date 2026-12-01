@@ -3,6 +3,7 @@ import Delete02Icon from "@hugeicons-pro/core-stroke-standard/Delete02Icon";
 import HierarchyIcon from "@hugeicons-pro/core-stroke-standard/HierarchyIcon";
 import PlusSignIcon from "@hugeicons-pro/core-stroke-standard/PlusSignIcon";
 import type { ReactNode } from "react";
+import { brandGuidePath } from "../../../config/kitSlug";
 import type { BrandKit } from "../../services/brandKitService";
 import { AdminListRow, AdminRowAction } from "./AdminList";
 import { PalettePreview } from "./BrandKitPreviews";
@@ -51,7 +52,7 @@ export function KitCard({
       actions={
         <>
           <AdminRowAction
-            href={`/admin/brand-kits/${kit.id}/guide`}
+            href={brandGuidePath(kit.id)}
             icon={BookOpen01Icon}
             label={`Open the ${kit.name} brand guide`}
           />
