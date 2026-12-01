@@ -68,16 +68,10 @@ function stepBadge(
     const n = openIssues(state).length;
     return ["warning", `${n} ${n === 1 ? "Issue" : "Issues"} to Resolve`];
   }
-  if (stage === 1 && stage === current) {
-    const pending = state.findings.filter(
-      (f) => f.status === "pending" && !state.excluded.includes(f.resultId)
-    ).length;
-    if (pending) {
-      return ["active", `${pending} findings pending review`];
-    }
-  }
+  // The open stage says where its deliverable stands, in X of Y form too
+  // (Vin #209); the "In progress" badge marks it.
   if (stage === current) {
-    return ["active", "In progress"];
+    return ["active", stageDeliverable(state, stage)];
   }
   // Full Text Review holds only shortlisted papers: say so while there are none.
   if (stage === 3 && !reviewPapers(state).length) {
@@ -140,12 +134,12 @@ const mark = (variant: BadgeVariant, n: number) =>
  * line, the stops and their names stay.
  */
 /**
- * The status line under a stage's title: the open stage's count, and a
- * finished stage's deliverable in X of Y form, never "Stage Complete".
- * Other stages give theirs on hover (Vin #180). "In progress" is a badge.
+ * The status line under a stage's title: where its deliverable stands, in
+ * X of Y form, for the open stage and finished ones; never "Stage Complete"
+ * (Vin #209). Other stages give theirs on hover (Vin #180).
  */
 function StageStatus({ label, shown }: { label: string; shown: boolean }) {
-  if (!shown || label === "In progress") {
+  if (!shown) {
     return null;
   }
   return <span className="stage-stepper__status">{label}</span>;
@@ -198,7 +192,7 @@ export function StageStepper({
                 href={projectPath(project, id)}
                 title={hoverStatus(
                   i === stage || variant === "current-stage-complete",
-                  label
+                  stageDeliverable(state, i)
                 )}
               >
                 <span className="stage-stepper__head">
