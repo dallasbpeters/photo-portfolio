@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode, Ref } from "react";
 import { conceptFontStack } from "../../../config/conceptFont.js";
+import { layerText } from "../../../config/conceptKinds.js";
 import type { ConceptStep } from "../../../config/conceptSteps.js";
 import {
   boxOf,
@@ -167,7 +168,7 @@ export function PageSheet({
               ) : (
                 content
               )}
-              {layerControl?.(element.id, element.text || element.kind)}
+              {layerControl?.(element.id, layerText(element) || element.kind)}
             </div>
           );
         })}

@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { cleanIconSvg, conceptIconName } from "../../config/conceptIcon.js";
+import { LAYER_NAME_MAX } from "../../config/conceptKinds.js";
 import { SHADOW_PRESETS, shadowCss } from "../../config/conceptShadow.js";
 import {
   cleanConcept,
+  cleanElement,
   joinCardText,
   splitCardText,
 } from "../../config/reviewConcept.js";
@@ -312,4 +314,18 @@ describe("progress bars", () => {
     const [bar] = cleanConcept({ elements: [{ kind: "progress" }] }).elements;
     expect(bar).toMatchObject({ barHeight: 8, progress: 60 });
   });
+});
+
+it("keeps a layer's name through a save, trimmed and capped", () => {
+  expect(cleanElement({ kind: "text", layerName: "  Hero  " }).layerName).toBe(
+    "Hero"
+  );
+  expect(
+    cleanElement({ kind: "text", layerName: "x".repeat(100) }).layerName
+  ).toHaveLength(LAYER_NAME_MAX);
+  for (const blank of ["", "   ", null, 5]) {
+    expect(cleanElement({ kind: "text", layerName: blank })).not.toHaveProperty(
+      "layerName"
+    );
+  }
 });

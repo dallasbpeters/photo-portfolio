@@ -60,3 +60,15 @@ it("keeps a wrapped layer through cleaning, group layers included", () => {
     });
   }
 });
+
+it("keeps a layer's own name when it becomes a component", () => {
+  const button = {
+    ...createConceptElement("button"),
+    id: "cta",
+    layerName: "Hero button",
+    text: "Buy",
+  };
+  expect(makeInteractive(button, { height: 80, width: 200 }).layerName).toBe(
+    "Hero button"
+  );
+});

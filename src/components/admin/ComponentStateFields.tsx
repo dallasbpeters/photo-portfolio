@@ -6,6 +6,7 @@ import {
   usesNamedStates,
 } from "../../../config/componentStates.js";
 import { createConceptElement } from "../../../config/conceptDefaults.js";
+import { layerText } from "../../../config/conceptKinds.js";
 import type { ConceptSlot } from "../../../config/conceptSlots.js";
 import { MAX_SLOT_ELEMENTS } from "../../../config/conceptSlots.js";
 import { freshIds } from "../../../config/conceptSteps.js";
@@ -90,7 +91,7 @@ export function ComponentStateFields({
                 ...child,
                 stateName:
                   child.stateName?.trim() ||
-                  child.text.split("\n")[0].trim() ||
+                  layerText(child) ||
                   stateLabel(child, i),
               })),
             })

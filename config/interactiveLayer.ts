@@ -35,6 +35,8 @@ export const makeInteractive = (
       triggers: [{ from: 0, on: "hover", to: 1 }],
     },
     id: layer.id,
+    // A name given in Layers stays the component's name.
+    ...(layer.layerName ? { layerName: layer.layerName } : {}),
     text: name || "Component",
   };
 };

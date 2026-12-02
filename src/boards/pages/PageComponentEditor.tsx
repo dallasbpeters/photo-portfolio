@@ -14,6 +14,7 @@ import { PageDesignView } from "./PageDesignView";
 import { addVariant } from "./PageVariantFields";
 import type { usePageCanvas } from "./usePageCanvas";
 import "./PageComponentEditor.css";
+import { layerText } from "../../../config/conceptKinds.js";
 
 /** A component that is not on the page itself gets a working size. */
 const FALLBACK_BOX: PageBox = { height: 240, width: 360, x: 0, y: 0 };
@@ -59,7 +60,7 @@ export function PageComponentEditor({
         >
           <ArrowLeft size={14} /> Page
         </button>
-        <strong>{component.text.split("\n")[0] || "Component"}</strong>
+        <strong>{layerText(component) || "Component"}</strong>
         <span className="page-builder__readout">
           {names.length} {names.length === 1 ? "variant" : "variants"}
         </span>
