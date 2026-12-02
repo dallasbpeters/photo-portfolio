@@ -165,13 +165,15 @@ function LayerDestination({
 
 function PageSettings({
   editor,
+  onEditComponent,
 }: {
   editor: ReturnType<typeof usePageCanvas>;
+  onEditComponent?: (id: string) => void;
 }) {
   const { brand, page, resolved, concept, step, doc, write } = editor;
   return (
     <>
-      <PageComponentName editor={editor} />
+      <PageComponentName editor={editor} onEdit={onEditComponent} />
       <PageSection title="Page">
         <PageSelect
           label="Brand kit"
@@ -447,7 +449,9 @@ export function PageCanvasInspector({
         {editor.element && !inInstance ? (
           <ElementSettings editor={editor} onEditComponent={onEditComponent} />
         ) : null}
-        {editor.element ? null : <PageSettings editor={editor} />}
+        {editor.element ? null : (
+          <PageSettings editor={editor} onEditComponent={onEditComponent} />
+        )}
       </VariantsEditedElsewhere.Provider>
     </aside>
   );

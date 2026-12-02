@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useContext, useEffect, useState } from "react";
 import {
   initialState,
   stateNames,
@@ -15,14 +15,16 @@ import {
 } from "../../../config/conceptSlots.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { useSequenceMarks } from "./conceptSequence";
+import { SiteMarkupContext, statesData } from "./siteStates";
 
 /** Where a trigger has taken the component, and where a held one returns. */
 interface Live {
-  back?: number;
   duration: number;
   /** Hover and press hold only while the pointer does. */
   held?: "hover" | "press";
   index: number;
+  /** A held state's way back: pressing while hovering returns to hover. */
+  prev?: Live;
 }
 
 export function ComponentStateView({
@@ -33,6 +35,7 @@ export function ComponentStateView({
   draw: (elements: ReviewConceptElement[]) => ReactNode;
 }) {
   const { selected } = useSequenceMarks();
+  const siteMarkup = useContext(SiteMarkupContext);
   const [choice, setChoice] = useState<{
     index: number;
     selection?: string | null;
@@ -61,19 +64,20 @@ export function ComponentStateView({
   const go = (trigger: StateTrigger | undefined, held?: Live["held"]) => {
     if (trigger) {
       setLive({
-        back: held ? active : undefined,
         duration: trigger.duration ?? DEFAULT_DURATION,
         held,
         index: trigger.to,
+        prev: held ? (live ?? { duration: 0, index: active }) : undefined,
       });
     }
   };
-  const release = (held: Live["held"]) => {
-    const now = live;
-    if (now && now.held === held && now.back !== undefined) {
-      setLive({ duration: now.duration, index: now.back });
-    }
-  };
+  // Functional, so leaving while pressed unwinds press, then hover.
+  const release = (held: "hover" | "press") =>
+    setLive((now) =>
+      now?.held === held && now.prev
+        ? { ...now.prev, duration: now.duration }
+        : now
+    );
   const delayed = from("delay");
   useEffect(() => {
     if (!delayed) {
@@ -89,6 +93,18 @@ export function ComponentStateView({
     );
     return () => window.clearTimeout(timer);
   }, [delayed]);
+  if (siteMarkup) {
+    return (
+      <SiteStates
+        active={active}
+        draw={draw}
+        group={group}
+        named={named}
+        names={names}
+        triggers={triggers}
+      />
+    );
+  }
   let { elements } = group;
   if (named) {
     elements = elements.slice(active, active + 1);
@@ -143,6 +159,66 @@ export function ComponentStateView({
         ))}
       </select>
       {content}
+    </div>
+  );
+}
+
+/**
+ * A published page has no React: every variant is drawn, all but the
+ * current one hidden, and the triggers go along as data for the page's
+ * script (siteStates.ts) to play.
+ */
+function SiteStates({
+  active,
+  draw,
+  group,
+  named,
+  names,
+  triggers,
+}: {
+  active: number;
+  draw: (elements: ReviewConceptElement[]) => ReactNode;
+  group: ConceptSlot;
+  named: boolean;
+  names: string[];
+  triggers: StateTrigger[];
+}) {
+  if (!named) {
+    return (
+      <div className="concept-states">
+        {active === 0 && group.elements.length ? draw(group.elements) : null}
+      </div>
+    );
+  }
+  if (triggers.length === 0) {
+    const shown = group.elements.slice(active, active + 1);
+    return (
+      <div className="concept-states">
+        {shown.length ? (
+          <div className="concept-states__variant" data-variant={names[active]}>
+            {draw(shown)}
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+  return (
+    <div
+      className="concept-states"
+      data-interactive=""
+      data-states={statesData(active, triggers)}
+    >
+      {group.elements.map((variant, index) => (
+        <div
+          className="concept-states__variant"
+          data-state-index={index}
+          data-variant={names[index]}
+          hidden={index !== active}
+          key={variant.id}
+        >
+          {draw([variant])}
+        </div>
+      ))}
     </div>
   );
 }

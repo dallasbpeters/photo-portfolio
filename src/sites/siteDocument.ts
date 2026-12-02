@@ -5,6 +5,7 @@ import {
 } from "../../config/pageRoute.js";
 import effectsCss from "../components/review/ConceptEffects.css?raw";
 import { runScrollEffects } from "../components/review/scrollEffects";
+import { siteStatesScript } from "../components/review/siteStates";
 
 /** One layout of a page, already drawn to markup. */
 export interface LayoutMarkup {
@@ -48,6 +49,7 @@ const layoutCss = (): string => {
     `@media (max-width:${phone - 0.02}px){.site-layout--phone{display:block}}`,
     ".site-layout .page-design__viewport{margin:0 auto}",
     ".page-design__link{display:contents;color:inherit;text-decoration:none}",
+    ".concept-states__variant[hidden]{display:none}",
   ].join("\n");
 };
 
@@ -102,5 +104,9 @@ export const siteDocument = (input: SiteDocumentInput): string => {
         }`,
       }
     : { css: "", script: "" };
-  return `<!doctype html>\n<html lang="en">\n<head>\n${head.join("\n")}${effects.css ? `\n${effects.css}` : ""}\n</head>\n<body>\n${body}\n<script>${FIT_SCRIPT}</script>${effects.script}\n</body>\n</html>\n`;
+  // Component variants with triggers (ComponentStateView.tsx).
+  const states = body.includes("data-states")
+    ? `\n<script>${siteStatesScript()}</script>`
+    : "";
+  return `<!doctype html>\n<html lang="en">\n<head>\n${head.join("\n")}${effects.css ? `\n${effects.css}` : ""}\n</head>\n<body>\n${body}\n<script>${FIT_SCRIPT}</script>${effects.script}${states}\n</body>\n</html>\n`;
 };

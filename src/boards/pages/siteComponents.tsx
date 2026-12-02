@@ -9,6 +9,7 @@ import {
   instanceChildId,
   type SiteComponent,
   syncInstances,
+  variantRoot,
 } from "../../../config/pageComponents.js";
 import {
   boxOf,
@@ -78,10 +79,13 @@ export const instanceAround = (
 };
 
 /** The component layers an instance can override: those with text. */
-export const overridableLayers = (component: SiteComponent) =>
-  everyElement(component.page.concept.elements).filter(
+export const overridableLayers = (component: SiteComponent) => {
+  // With variants, the Default variant's layers stand for all of them.
+  const first = variantRoot(component.page)?.group.elements[0];
+  return everyElement(first ? [first] : component.page.concept.elements).filter(
     (element) => element.kind !== "group"
   );
+};
 
 /**
  * The page builder's site component actions: make a component from the
@@ -203,6 +207,18 @@ export const useSiteComponentActions = (editor: Editor) => {
         ? { ...instance, instance: { ...instance.instance, overrides } }
         : instance;
     });
+  const setVariant = (instanceId: string, variant: number) =>
+    changeInstance(instanceId, (instance) =>
+      instance.instance
+        ? {
+            ...instance,
+            instance: {
+              ...instance.instance,
+              ...(variant > 0 ? { variant } : { variant: undefined }),
+            },
+          }
+        : instance
+    );
   const detach = (instanceId: string) =>
     changeInstance(instanceId, ({ instance: _gone, ...rest }) => rest);
   return {
@@ -216,5 +232,6 @@ export const useSiteComponentActions = (editor: Editor) => {
     open: site.open,
     place,
     setOverride,
+    setVariant,
   };
 };

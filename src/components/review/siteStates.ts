@@ -1,0 +1,101 @@
+import { createContext } from "react";
+import {
+  DEFAULT_DURATION,
+  type StateTrigger,
+} from "../../../config/componentTriggers.js";
+
+/** True while a page is drawn as static markup for a published site. */
+export const SiteMarkupContext = createContext(false);
+
+interface StatesData {
+  /** The variant shown first. */
+  i: number;
+  t: StateTrigger[];
+}
+
+/** A component's triggers as the page script reads them. */
+export const statesData = (active: number, triggers: StateTrigger[]) =>
+  JSON.stringify({ i: active, t: triggers } satisfies StatesData);
+
+interface Live {
+  dur: number;
+  held?: "hover" | "press";
+  i: number;
+  prev?: Live;
+}
+
+/**
+ * Plays variant triggers on a published page, as ComponentStateView does in
+ * the app: hover and press hold while the pointer does (pressing while
+ * hovering returns to hover), click and delay stay. Passed to the page as
+ * source, so it names nothing from outside itself.
+ */
+export function runSiteStates(doc: ParentNode, defaultDuration: number) {
+  for (const host of Array.from(
+    doc.querySelectorAll<HTMLElement>("[data-states]")
+  )) {
+    let data: StatesData;
+    try {
+      data = JSON.parse(host.dataset.states ?? "");
+    } catch {
+      continue;
+    }
+    const variants = Array.from(host.children).filter(
+      (child): child is HTMLElement => child.hasAttribute("data-state-index")
+    );
+    let live: Live = { dur: 0, i: data.i };
+    let timer = 0;
+    const from = (on: string) =>
+      data.t.find((t) => t.from === live.i && t.on === on);
+    const show = () => {
+      variants.forEach((variant, index) => {
+        variant.hidden = index !== live.i;
+        if (index === live.i) {
+          // Restart the entrance so each change animates.
+          variant.style.animation = "none";
+          variant.getBoundingClientRect();
+          variant.style.animation = "";
+          variant.style.animationDuration = `${live.dur}ms`;
+        }
+      });
+      window.clearTimeout(timer);
+      const delayed = from("delay");
+      if (delayed) {
+        timer = window.setTimeout(() => go(delayed), delayed.delay ?? 0);
+      }
+    };
+    const go = (trigger: StateTrigger | undefined, held?: Live["held"]) => {
+      if (trigger) {
+        live = {
+          dur: trigger.duration ?? defaultDuration,
+          held,
+          i: trigger.to,
+          prev: held ? live : undefined,
+        };
+        show();
+      }
+    };
+    const release = (held: "hover" | "press") => {
+      if (live.held === held && live.prev) {
+        live = { ...live.prev, dur: live.dur };
+        show();
+      }
+    };
+    host.addEventListener("click", () => go(from("click")));
+    host.addEventListener("pointerdown", () => go(from("press"), "press"));
+    host.addEventListener("pointerenter", () => go(from("hover"), "hover"));
+    host.addEventListener("pointerup", () => release("press"));
+    host.addEventListener("pointerleave", () => {
+      release("press");
+      release("hover");
+    });
+    const delayed = from("delay");
+    if (delayed) {
+      timer = window.setTimeout(() => go(delayed), delayed.delay ?? 0);
+    }
+  }
+}
+
+/** The script a published page runs, when it has states to play. */
+export const siteStatesScript = () =>
+  `(${runSiteStates.toString()})(document,${DEFAULT_DURATION});`;

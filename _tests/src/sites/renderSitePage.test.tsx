@@ -5,6 +5,7 @@ import {
 } from "../../../config/conceptDefaults.js";
 import type { PageDesign } from "../../../config/pageDesign.js";
 import type { PageRoute } from "../../../config/pageRoute.js";
+import { runSiteStates } from "../../../src/components/review/siteStates";
 import { collectCss } from "../../../src/sites/collectCss";
 import { renderSitePage } from "../../../src/sites/renderSitePage";
 import { siteDocument } from "../../../src/sites/siteDocument";
@@ -117,4 +118,57 @@ it("escapes page text in the head", () => {
   });
   expect(html).not.toContain("<script>x");
   expect(html).not.toContain("</title><script>");
+});
+
+it("draws every variant of a component and plays its triggers on the page", async () => {
+  const variants = ["Default", "Hover", "Pressed"].map((name) => ({
+    ...createConceptElement("text"),
+    stateName: name,
+    text: name,
+  }));
+  const states = createConceptElement("group");
+  states.group = {
+    elements: variants,
+    stateful: true,
+    triggers: [
+      { from: 0, on: "hover", to: 1 },
+      { duration: 0, from: 1, on: "press", to: 2 },
+    ],
+  };
+  const page = sitePage();
+  page.concept.elements = [states];
+  page.boxes = { [states.id]: { height: 60, width: 200, x: 40, y: 40 } };
+  page.breakpoints = undefined;
+  page.links = undefined;
+  const html = await renderSitePage(page, {
+    pageHref: (slug) => `${slug}.html`,
+    siteName: "Studio",
+  });
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  expect(doc.querySelectorAll("script")).toHaveLength(2);
+  const host = document.createElement("div");
+  host.innerHTML = doc.querySelector(".site-layout--desktop")?.innerHTML ?? "";
+  document.body.append(host);
+  try {
+    const shown = () =>
+      [...host.querySelectorAll<HTMLElement>("[data-state-index]")]
+        .filter((el) => !el.hidden)
+        .map((el) => el.textContent);
+    expect(shown()).toEqual(["Default"]);
+    runSiteStates(host, 200);
+    const component = host.querySelector("[data-states]");
+    const fire = (type: string) =>
+      component?.dispatchEvent(new PointerEvent(type, { bubbles: true }));
+    fire("pointerenter");
+    expect(shown()).toEqual(["Hover"]);
+    fire("pointerdown");
+    expect(shown()).toEqual(["Pressed"]);
+    fire("pointerup");
+    expect(shown()).toEqual(["Hover"]);
+    fire("pointerdown");
+    fire("pointerleave");
+    expect(shown()).toEqual(["Default"]);
+  } finally {
+    host.remove();
+  }
 });

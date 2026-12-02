@@ -1,6 +1,10 @@
 import { useId } from "react";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { Checkbox } from "../../components/ui/checkbox";
+import {
+  InstanceVariantField,
+  PageComponentVariants,
+} from "./PageComponentVariants";
 import { PageSection } from "./PageSection";
 import { DraftField } from "./PageSiteFields";
 import { overridableLayers, useSiteComponentActions } from "./siteComponents";
@@ -65,6 +69,11 @@ export function PageInstanceFields({ editor }: { editor: Editor }) {
           Detach
         </button>
       </div>
+      <InstanceVariantField
+        component={component}
+        instance={instance}
+        onChange={(variant) => actions.setVariant(instance.id, variant)}
+      />
       {overridableLayers(component).map((layer) => {
         const name = layerName(layer);
         const override = overrides[layer.id];
@@ -106,25 +115,34 @@ export const insideInstance = (
   return Boolean(found && found.instance.id !== editor.selected);
 };
 
-/** A component frame's name, shown in the page settings. */
-export function PageComponentName({ editor }: { editor: Editor }) {
+/** A component frame's name and variants, shown in the page settings. */
+export function PageComponentName({
+  editor,
+  onEdit,
+}: {
+  editor: Editor;
+  onEdit?: (id: string) => void;
+}) {
   const { page, resolved, write } = editor;
   if (!page.component) {
     return null;
   }
   const { component } = page;
   return (
-    <PageSection title="Component">
-      <DraftField
-        label="Component name"
-        onCommit={(name) =>
-          write({ ...resolved, component: { ...component, name } })
-        }
-        value={component.name}
-      />
-      <p className="page-builder__hint">
-        Changes here update every instance of this component on the board.
-      </p>
-    </PageSection>
+    <>
+      <PageSection title="Component">
+        <DraftField
+          label="Component name"
+          onCommit={(name) =>
+            write({ ...resolved, component: { ...component, name } })
+          }
+          value={component.name}
+        />
+        <p className="page-builder__hint">
+          Changes here update every instance of this component on the board.
+        </p>
+      </PageSection>
+      <PageComponentVariants editor={editor} onEdit={onEdit} />
+    </>
   );
 }
