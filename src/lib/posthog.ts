@@ -22,9 +22,24 @@ import { siteConfig } from "../site";
  * toolbar and every "open in PostHog" link would point at the proxy, which
  * serves ingestion endpoints rather than the app.
  */
-const posthogAppHost = import.meta.env.VITE_POSTHOG_UI_HOST;
+const posthogAppHost =
+  import.meta.env.VITE_POSTHOG_UI_HOST || "https://us.posthog.com";
 
-const posthogKey = import.meta.env.VITE_POSTHOG_KEY;
+/**
+ * The "Photos Portfolio" project's public token (project 546900), which every
+ * site reports to. It is a write-only, publishable key, the same one any page
+ * using posthog-js ships in its bundle, so it can live in the code.
+ *
+ * Production builds fall back to it: VITE_POSTHOG_KEY was never set on the
+ * Vercel projects, so until 2026-12-02 no production site sent a single event
+ * and only localhost showed up in PostHog. Development still needs the
+ * variable, so local runs and tests don't report into the live project.
+ */
+const PORTFOLIO_TOKEN = "phc_s6zH9TG3BAEsQoK4gfE6m2ycBKqND9b7iMNcotHzwzK8";
+
+const posthogKey =
+  import.meta.env.VITE_POSTHOG_KEY ||
+  (import.meta.env.PROD ? PORTFOLIO_TOKEN : undefined);
 
 /**
  * Events go to this site's own subdomain, which reverse-proxies PostHog. Being
@@ -98,10 +113,10 @@ const whenIdle = (run: () => void): void => {
   }
 };
 
-// The ingestion host falls back to the site's proxy; the key and app host
-// remain required for a configured browser client.
-const configured = Boolean(posthogKey && posthogAppHost);
-if (posthogKey && posthogAppHost) {
+// The ingestion host falls back to the site's proxy and the app host to
+// PostHog's US app; only the key can be missing (in development).
+const configured = Boolean(posthogKey);
+if (posthogKey) {
   whenIdle(() => {
     load(posthogKey).catch(() => {
       // Analytics failing to load (a blocker, offline) must not surface as an
@@ -110,9 +125,7 @@ if (posthogKey && posthogAppHost) {
     });
   });
 } else {
-  reportMissingConfiguration(
-    posthogKey ? "VITE_POSTHOG_UI_HOST" : "VITE_POSTHOG_KEY"
-  );
+  reportMissingConfiguration("VITE_POSTHOG_KEY");
 }
 
 const call =
