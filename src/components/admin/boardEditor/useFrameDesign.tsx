@@ -103,6 +103,10 @@ const studioSourceFor = (
   return own ?? selectedImage;
 };
 
+/** A frame used in the page builder: it reopens there, not in the designer. */
+export const opensPageBuilder = (frame: BoardItem) =>
+  frame.config?.pageBuilder === true || pageDesignOf(frame.config) !== null;
+
 export const useFrameDesign = (
   items: BoardItem[],
   change: (next: BoardItem[]) => void,
@@ -243,12 +247,27 @@ export const useFrameDesign = (
   const openPageBuilder = (frameId: string) => {
     const frame = live.current.find((item) => item.id === frameId);
     if (!frame || containedBy(frame, live.current).length === 0) {
+      // Remembered on the frame, so a double-click reopens the page builder
+      // even before anything is drawn on the page.
+      if (frame && !opensPageBuilder(frame)) {
+        const next = live.current.map((item) =>
+          item.id === frameId
+            ? {
+                ...item,
+                config: { ...item.config, designed: true, pageBuilder: true },
+              }
+            : item
+        );
+        live.current = next;
+        change(next);
+      }
       setPageMode(true);
       return;
     }
     const page: BoardItem = {
       ...BLANK_ITEM,
       body: `${frame.body || "Frame"} page`,
+      config: { designed: true, pageBuilder: true },
       height: frame.height,
       id: newItemId(),
       kind: "frame",
@@ -264,7 +283,7 @@ export const useFrameDesign = (
     setPageMode(true);
   };
   let designer: ReactNode = null;
-  if (editingFrame && (pageMode || pageDesignOf(editingFrame.config))) {
+  if (editingFrame && (pageMode || opensPageBuilder(editingFrame))) {
     designer = (
       <SiteComponentsContext.Provider
         value={{
