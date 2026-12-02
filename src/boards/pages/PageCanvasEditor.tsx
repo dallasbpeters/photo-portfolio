@@ -345,6 +345,7 @@ export function PageCanvasEditor({
               ) : (
                 <PageCanvasStage
                   onBoxes={editor.setBoxes}
+                  onDuplicate={editor.duplicateSelected}
                   onMenu={(id, point) => {
                     if (!editor.selection.includes(id)) {
                       setSelected(id);
