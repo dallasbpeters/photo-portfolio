@@ -54,7 +54,7 @@ export function AgentThreadBar({
             }
           </SelectValue>
         </SelectTrigger>
-        <SelectContent fit="content">
+        <SelectContent>
           {threads.map((t) => (
             <SelectItem key={t.id} value={t.id}>
               <span className="owner-agent__thread">

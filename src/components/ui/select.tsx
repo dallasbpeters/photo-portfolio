@@ -101,15 +101,9 @@ function SelectContent({
    * different result each time, which reads as a bug rather than as alignment.
    */
   alignItemWithTrigger = false,
-  fit = "trigger",
   ...props
-}: SelectPrimitive.Popup.Props & {
-  /**
-   * How wide the menu is: as wide as its trigger, or as wide as its rows
-   * need, for rows that say more than the trigger can (FrameGuideSlot).
-   */
-  fit?: "content" | "trigger";
-} & Pick<
+}: SelectPrimitive.Popup.Props &
+  Pick<
     SelectPrimitive.Positioner.Props,
     "align" | "alignOffset" | "side" | "sideOffset" | "alignItemWithTrigger"
   >) {
@@ -126,9 +120,10 @@ function SelectContent({
         <SelectPrimitive.Popup
           className={cn(
             "data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:fade-in-0 data-open:zoom-in-95 data-closed:fade-out-0 data-closed:zoom-out-95 relative isolate z-50 max-h-(--available-height) min-w-36 origin-(--transform-origin) overflow-y-auto overflow-x-hidden rounded-surface bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-[align-trigger=true]:animate-none data-closed:animate-out data-open:animate-in",
-            fit === "content"
-              ? "w-max min-w-(--anchor-width) max-w-(--available-width)"
-              : "w-(--anchor-width)",
+            // Never narrower than its trigger, and as wide as its longest
+            // row needs, so no item is ever cut off; a row longer than the
+            // screen wraps rather than running off it.
+            "w-max min-w-(--anchor-width) max-w-(--available-width)",
             className
           )}
           data-align-trigger={alignItemWithTrigger}
@@ -171,7 +166,7 @@ function SelectItem({
       data-slot="select-item"
       {...props}
     >
-      <SelectPrimitive.ItemText className="flex flex-1 shrink-0 gap-2 whitespace-nowrap">
+      <SelectPrimitive.ItemText className="flex min-w-0 flex-1 gap-2 text-pretty">
         {children}
       </SelectPrimitive.ItemText>
       <SelectPrimitive.ItemIndicator
