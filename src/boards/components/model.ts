@@ -1,3 +1,4 @@
+import type { ComponentMotion } from "../../../config/componentMotion";
 import type { NodeRole, SlotBehaviour } from "../../../config/componentNodes";
 import { layoutStacks } from "../../../config/stackLayout";
 import type { TextStyle } from "../../../config/textStyle";
@@ -105,6 +106,8 @@ export interface BrandComponent {
     /** 1 when it is a frame saved to the Studio as a template (templates.ts). */
     template?: number;
     frameWidth?: number;
+    /** States and the transition between them (config/componentMotion.ts). */
+    motion?: ComponentMotion;
     /** The whiteboard node it is, if any (config/componentNodes.ts). */
     node?: NodeRole;
     x?: number;

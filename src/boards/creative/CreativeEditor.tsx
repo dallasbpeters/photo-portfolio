@@ -222,6 +222,7 @@ export function CreativeEditor({
     comps,
     copyId: componentScreen,
     items,
+    onChange,
     onClose,
     panels: panelWidths,
   });
@@ -371,6 +372,7 @@ export function CreativeEditor({
           </button>
         </div>
       </header>
+      {screen.bar}
 
       <aside className="creative__rail">
         <p className="creative__label">Add</p>

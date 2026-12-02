@@ -90,14 +90,11 @@ it("edits a canvas component's properties in its Hover variant only", async () =
     page.getByRole("textbox", { exact: true, name: "Text" }),
     "Buy it"
   );
-  await userEvent.fill(
-    page.getByRole("textbox", { exact: true, name: "Text color" }),
-    "#ff0000"
-  );
-  expect(labelOf(1)).toMatchObject({
-    body: "Buy it",
-    textStyle: { color: "#ff0000" },
-  });
+  // Colors use the app's picker, with the board's variables.
+  await expect
+    .element(page.getByRole("button", { exact: true, name: "Text color" }))
+    .toBeVisible();
+  expect(labelOf(1)).toMatchObject({ body: "Buy it" });
   // Default keeps what it had.
   expect(labelOf(0)).toMatchObject({
     body: "Buy now",

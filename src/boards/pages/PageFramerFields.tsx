@@ -9,6 +9,7 @@ import {
 import { useFramerControls } from "../../components/review/FramerFrame";
 import { Checkbox } from "../../components/ui/checkbox";
 import { Input } from "../../components/ui/input";
+import { ColorWell } from "../ColorWell";
 import { PageField, PageNumber, PageSelect } from "./PageFields";
 import { PageSection } from "./PageSection";
 import type { usePageCanvas } from "./usePageCanvas";
@@ -102,16 +103,13 @@ function ControlField({
   if (control.type === "color") {
     return (
       <PageField label={label}>
-        <input
-          aria-label={label}
-          className="page-builder__color"
-          onChange={(event) => onChange(event.target.value)}
-          type="color"
-          value={
-            typeof current === "string" && current.startsWith("#")
-              ? current.slice(0, 7)
-              : "#000000"
-          }
+        {/* No variables: the component draws in its own frame, where
+            the page's variables don't reach. */}
+        <ColorWell
+          label={label}
+          noVars
+          onChange={onChange}
+          value={typeof current === "string" && current ? current : "#000000"}
         />
       </PageField>
     );

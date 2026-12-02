@@ -1,11 +1,13 @@
-import { useEffect, useRef } from "react";
+import { createElement, useEffect, useRef } from "react";
 import type { BoardItem } from "../../../types";
 import {
   openComponentEditor,
   useComponentScreenOpen,
 } from "../../components/componentEditorEvents";
 import { instanceOf } from "../../components/model";
+import { MotionStatesBar } from "./MotionStatesBar";
 import type { useComponents } from "./useComponents";
+import { useMotionStates } from "./useMotionStates";
 
 /**
  * The frame editor as a component's own screen (ComponentEditorHost), or as
@@ -32,6 +34,7 @@ export const useComponentScreen = ({
   comps,
   copyId,
   items,
+  onChange,
   onClose,
   panels,
 }: {
@@ -39,11 +42,18 @@ export const useComponentScreen = ({
   /** The copy this editor opens, when it is a component's own screen. */
   copyId: string | undefined;
   items: BoardItem[];
+  onChange: (next: BoardItem[]) => void;
   onClose: () => void;
   panels: { className: string; style: Record<string, string> };
 }) => {
   const started = useRef<boolean>(false);
   const screenOpen = useComponentScreenOpen();
+  // Its states and transition, on its own screen only.
+  const states = useMotionStates({
+    editing: copyId ? comps.editing : null,
+    items,
+    onChange,
+  });
   useEffect(() => {
     if (!copyId) {
       return;
@@ -63,6 +73,7 @@ export const useComponentScreen = ({
 
   if (!copyId) {
     return {
+      bar: null,
       className: panels.className,
       finish: onClose,
       open: openScreenFor,
@@ -71,8 +82,12 @@ export const useComponentScreen = ({
     };
   }
   return {
+    bar: createElement(MotionStatesBar, { editing: comps.editing, states }),
     className: `${panels.className} creative--side-hidden`,
-    finish: () => void comps.finishEdit(true),
+    finish: () => {
+      const now = states.settled();
+      void comps.finishEdit(true, now);
+    },
     open: comps.startEdit,
     paused: false,
     style: SCREEN_COLUMNS,

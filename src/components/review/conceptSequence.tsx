@@ -18,6 +18,11 @@ export interface SequenceMarks {
    */
   editing?: boolean;
   enter?: StepEnter;
+  /**
+   * The page builder: every element carries its id, so a double-click can
+   * pick a layer inside a group. Nothing else changes.
+   */
+  markIds?: boolean;
   /** The element selected in the editor, outlined in the preview. */
   selected?: string | null;
   trigger?: string;
@@ -42,7 +47,7 @@ export const marksFor = (
   const trigger = marks.trigger === element.id;
   const enter =
     marks.enter?.element === element.id ? marks.enter.animation : undefined;
-  if (marks.editing || marks.selected === element.id) {
+  if (marks.editing || marks.markIds || marks.selected === element.id) {
     return {
       id: element.id,
       ...(enter ? { enter } : {}),

@@ -1,5 +1,6 @@
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { Input } from "../../components/ui/input";
+import { ColorWell } from "../ColorWell";
 import { FIELDS_OF, fieldValue, withField } from "../components/fields";
 import {
   type BrandComponent,
@@ -25,7 +26,6 @@ interface Field {
 }
 
 const MAX_FIELDS = 24;
-const HEX = /^#[0-9a-f]{6}$/i;
 
 /**
  * A layer's name in field labels: none when it is the only one of its kind,
@@ -114,22 +114,12 @@ export function PageCanvasPropFields({
         if (field.type === "color") {
           return (
             <PageField key={field.id} label={field.label}>
-              <span className="page-builder__row">
-                <input
-                  aria-label={`Pick ${field.label}`}
-                  className="page-builder__color"
-                  onChange={(event) => set(field, event.target.value)}
-                  type="color"
-                  value={HEX.test(value) ? value : "#000000"}
-                />
-                <Input
-                  aria-label={field.label}
-                  onChange={(event) => set(field, event.target.value)}
-                  size="sm"
-                  tone="board"
-                  value={value}
-                />
-              </span>
+              <ColorWell
+                bindPalette
+                label={field.label}
+                onChange={(next) => set(field, next)}
+                value={value || "#000000"}
+              />
             </PageField>
           );
         }

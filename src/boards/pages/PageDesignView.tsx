@@ -26,11 +26,14 @@ export const PageDesignView = memo(function PageView({
   children,
   layerControl,
   fitToBounds = false,
+  markIds = false,
 }: {
   children?: ReactNode;
   /** Shrink the whole page to fit its available width and height. */
   fitToBounds?: boolean;
   layerControl?: (id: string, label: string) => ReactNode;
+  /** The builder: every element carries its id (PageSheet). */
+  markIds?: boolean;
   page: PageDesign;
   /** Controlled while editing; absent when the viewer plays the prototype. */
   stepIndex?: number;
@@ -129,6 +132,7 @@ export const PageDesignView = memo(function PageView({
       >
         <PageSheet
           layerControl={layerControl}
+          markIds={markIds}
           page={page}
           scale={scale}
           selectedChild={selectedChild}

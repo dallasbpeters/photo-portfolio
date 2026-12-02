@@ -178,4 +178,4 @@ export const pageInteractionsScript = (data: PageInteractions) =>
 
 /** Hidden layers fade; the builder has the same in PageDesignView.css. */
 export const INTERACTION_CSS =
-  ".page-design__component{transition:opacity var(--ix-duration,200ms) ease-out}.page-design__component[data-ix-hidden]{opacity:0;pointer-events:none}";
+  ".page-design__component{transition:opacity var(--ix-duration,200ms) ease-out}.page-design__component[data-ix-hidden],[data-page-layer][data-ix-hidden]{opacity:0;pointer-events:none}.page-design__layer-link{display:contents;color:inherit;text-decoration:inherit}";

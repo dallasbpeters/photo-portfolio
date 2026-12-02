@@ -1,0 +1,82 @@
+/*
+ * A component's states and transition, along the foot of its artboard
+ * (the selected layer's tools take the top).
+ */
+.motion-bar {
+  position: absolute;
+  bottom: calc(var(--spacing) * 4);
+  left: 50%;
+  z-index: 4;
+  display: grid;
+  grid-row: 2;
+  grid-column: 2;
+  gap: calc(var(--spacing) * 2);
+  width: max-content;
+  max-width: calc(100% - var(--spacing) * 90);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  font-size: var(--text-sm-ui, 0.8125rem);
+  background: var(--color-board-surface);
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 14%, transparent);
+  border-radius: var(--radius-panel, 10px);
+  box-shadow: 0 6px 24px color-mix(in oklch, black 18%, transparent);
+  transform: translateX(-50%);
+}
+
+.motion-bar__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+}
+
+.motion-bar__label {
+  min-width: 3.25rem;
+  font-weight: 600;
+  color: color-mix(in oklch, var(--color-board-ink) 70%, transparent);
+}
+
+.motion-bar__hint {
+  color: color-mix(in oklch, var(--color-board-ink) 60%, transparent);
+}
+
+.motion-bar__state {
+  padding: calc(var(--spacing) * 1.25) calc(var(--spacing) * 3);
+  color: inherit;
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 20%, transparent);
+  border-radius: 999px;
+
+  &:hover {
+    background: color-mix(in oklch, var(--color-board-ink) 8%, transparent);
+  }
+  &[aria-pressed="true"] {
+    color: var(--color-board-surface);
+    background: var(--color-board-ink);
+    border-color: var(--color-board-ink);
+  }
+}
+
+.motion-bar__name {
+  width: 9rem;
+}
+
+.motion-bar__seconds {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 1);
+  align-items: center;
+
+  & .creative__input--num {
+    width: 4rem;
+  }
+}
+
+.motion-bar__preview {
+  display: grid;
+  place-items: center;
+  min-height: 6rem;
+  padding: calc(var(--spacing) * 3);
+  overflow: hidden;
+  background: color-mix(in oklch, var(--color-board-ink) 5%, transparent);
+  border-radius: var(--radius-control);
+}

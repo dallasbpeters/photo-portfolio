@@ -1,5 +1,6 @@
 import type { BrandComponent } from "../src/boards/components/model.js";
 import { cleanProps } from "./canvasComponentProps.js";
+import { cleanMotion } from "./componentMotion.js";
 import { bounded } from "./conceptValues.js";
 import { cleanFramerComponent } from "./framerComponent.js";
 import { cleanKitShader } from "./kitShaders.js";
@@ -86,13 +87,15 @@ export const cleanReviewCanvasComponent = (
   ) {
     return null;
   }
+  const motion = cleanMotion(raw.placement?.motion);
   return {
     height: raw.height,
     id: raw.id,
     kitId: typeof raw.kitId === "string" ? raw.kitId.slice(0, 64) : "",
     layers: raw.layers,
     name: raw.name,
-    placement: {},
+    // Only its states: where it sat in its frame means nothing on a page.
+    placement: motion ? { motion } : {},
     props: cleanProps(raw.props),
     updatedAt: "",
     width: raw.width,

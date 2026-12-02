@@ -11,15 +11,33 @@ import {
   trackCss,
   tracksOf,
 } from "../../../config/pageFrameGrid.js";
+import {
+  PageLayersContext,
+  type SheetLink,
+} from "../../components/review/pageLayers";
 import { StepElements } from "../../components/review/ReviewConceptPreview";
 import { pageGrid } from "./pageGrid";
 import "./PageDesignView.css";
 
-/** Where a linked element goes, as the published page writes it. */
-export interface SheetLink {
-  external: boolean;
-  href: string;
-}
+export type { SheetLink } from "../../components/review/pageLayers";
+
+/**
+ * The layers inside groups that link or react: drawn in a box with their
+ * id (ConceptItemFrame), so links and interactions reach them.
+ */
+const nestedLayers = (
+  page: PageDesign,
+  roots: ReadonlySet<string>,
+  linked: boolean
+): Set<string> => {
+  const rules = page.interactions?.rules ?? [];
+  const ids = [
+    ...rules.flatMap((rule) => [rule.source, rule.target]),
+    ...(page.interactions?.hidden ?? []),
+    ...(linked ? Object.keys(page.links ?? {}) : []),
+  ];
+  return new Set(ids.filter((id) => !roots.has(id)));
+};
 
 /**
  * One state of a page, drawn at its authored size and then scaled.
@@ -38,11 +56,14 @@ export function PageSheet({
   selectedChild,
   layerControl,
   linkOf,
+  markIds = false,
   children,
 }: {
   children?: ReactNode;
   layerControl?: (id: string, label: string) => ReactNode;
   linkOf?: (id: string) => SheetLink | null;
+  /** The builder: every element carries its id, for picking inside groups. */
+  markIds?: boolean;
   page: PageDesign;
   scale?: number;
   selectedChild?: string | null;
@@ -56,89 +77,97 @@ export function PageSheet({
   const cells = layout && gridCells(layout, step?.elements ?? []);
   const columns = layout && tracksOf(layout.columns);
   const { concept } = page;
+  const roots = new Set(step?.elements.map((el) => el.id));
+  const layers = {
+    ids: nestedLayers(page, roots, Boolean(linkOf)),
+    linkOf,
+  };
   return (
-    <div
-      className="page-design__sheet concept-canvas"
-      data-page-height={page.height}
-      data-page-width={page.width}
-      ref={sheetRef}
-      style={{
-        background: concept.background,
-        color: concept.color,
-        fontFamily: conceptFontStack(
-          concept.fontFamily,
-          concept.fontRef,
-          concept.fontId
-        ),
-        gap: layout?.gap,
-        gridTemplateColumns: layout ? trackCss(layout.columns) : undefined,
-        gridTemplateRows: layout ? trackCss(layout.rows) : grid.rows,
-        height: page.height,
-        transform: `scale(${scale})`,
-        width: page.width,
-      }}
-    >
-      {step?.elements.map((element, i) => {
-        const cell = cells?.get(element.id);
-        const box = pageElementBox(page, element, i);
-        const sidePanel =
-          cell &&
-          element.kind === "panel" &&
-          cell.columnSpan === 1 &&
-          columns?.[cell.column - 1] === "panel";
-        const link = linkOf?.(element.id) ?? null;
-        const content = (
-          <StepElements
-            elements={[
-              element.kind === "canvas" ||
-              element.kind === "shader" ||
-              element.kind === "framer"
-                ? { ...element, canvasSize: boxOf(page, element.id, i) }
-                : element,
-            ]}
-            marks={{
-              enter: step?.enter,
-              selected: selectedChild,
-              trigger: step?.trigger,
-            }}
-          />
-        );
-        return (
-          <div
-            className="page-design__component"
-            data-group={element.kind === "group" || undefined}
-            data-page-layer={element.id}
-            data-side-panel={sidePanel || undefined}
-            key={element.id}
-            style={
-              cell
-                ? ({
-                    "--panel-open-width": `${box.width}px`,
-                    gridColumn: `${cell.column} / span ${cell.columnSpan}`,
-                    gridRow: `${cell.row} / span ${cell.rowSpan}`,
-                    minWidth: 0,
-                  } as CSSProperties)
-                : grid.style(box)
-            }
-          >
-            {link ? (
-              <a
-                className="page-design__link"
-                href={link.href}
-                {...(link.external
-                  ? { rel: "noopener noreferrer", target: "_blank" }
-                  : {})}
-              >
-                {content}
-              </a>
-            ) : (
-              content
-            )}
-            {layerControl?.(element.id, element.text || element.kind)}
-          </div>
-        );
-      })}
-      {children}
-    </div>
+    <PageLayersContext.Provider value={layers}>
+      <div
+        className="page-design__sheet concept-canvas"
+        data-page-height={page.height}
+        data-page-width={page.width}
+        ref={sheetRef}
+        style={{
+          background: concept.background,
+          color: concept.color,
+          fontFamily: conceptFontStack(
+            concept.fontFamily,
+            concept.fontRef,
+            concept.fontId
+          ),
+          gap: layout?.gap,
+          gridTemplateColumns: layout ? trackCss(layout.columns) : undefined,
+          gridTemplateRows: layout ? trackCss(layout.rows) : grid.rows,
+          height: page.height,
+          transform: `scale(${scale})`,
+          width: page.width,
+        }}
+      >
+        {step?.elements.map((element, i) => {
+          const cell = cells?.get(element.id);
+          const box = pageElementBox(page, element, i);
+          const sidePanel =
+            cell &&
+            element.kind === "panel" &&
+            cell.columnSpan === 1 &&
+            columns?.[cell.column - 1] === "panel";
+          const link = linkOf?.(element.id) ?? null;
+          const content = (
+            <StepElements
+              elements={[
+                element.kind === "canvas" ||
+                element.kind === "shader" ||
+                element.kind === "framer"
+                  ? { ...element, canvasSize: boxOf(page, element.id, i) }
+                  : element,
+              ]}
+              marks={{
+                enter: step?.enter,
+                markIds,
+                selected: selectedChild,
+                trigger: step?.trigger,
+              }}
+            />
+          );
+          return (
+            <div
+              className="page-design__component"
+              data-group={element.kind === "group" || undefined}
+              data-page-layer={element.id}
+              data-side-panel={sidePanel || undefined}
+              key={element.id}
+              style={
+                cell
+                  ? ({
+                      "--panel-open-width": `${box.width}px`,
+                      gridColumn: `${cell.column} / span ${cell.columnSpan}`,
+                      gridRow: `${cell.row} / span ${cell.rowSpan}`,
+                      minWidth: 0,
+                    } as CSSProperties)
+                  : grid.style(box)
+              }
+            >
+              {link ? (
+                <a
+                  className="page-design__link"
+                  href={link.href}
+                  {...(link.external
+                    ? { rel: "noopener noreferrer", target: "_blank" }
+                    : {})}
+                >
+                  {content}
+                </a>
+              ) : (
+                content
+              )}
+              {layerControl?.(element.id, element.text || element.kind)}
+            </div>
+          );
+        })}
+        {children}
+      </div>
+    </PageLayersContext.Provider>
   );
 }

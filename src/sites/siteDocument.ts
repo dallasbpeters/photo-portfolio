@@ -4,6 +4,10 @@ import {
   type Breakpoint,
   type PageRoute,
 } from "../../config/pageRoute.js";
+import {
+  MOTION_CSS,
+  runInstanceMotion,
+} from "../boards/components/instanceMotion";
 import effectsCss from "../components/review/ConceptEffects.css?raw";
 import {
   INTERACTION_CSS,
@@ -116,8 +120,15 @@ export const siteDocument = (input: SiteDocumentInput): string => {
   const states = body.includes("data-states")
     ? `\n<script>${siteStatesScript()}</script>`
     : "";
+  // Canvas components' transitions between states (instanceMotion.ts).
+  const motion = body.includes("data-motion")
+    ? {
+        css: `\n<style>${MOTION_CSS.replace(STYLE_CLOSE, "<\\/style")}</style>`,
+        script: `\n<script>(${runInstanceMotion.toString()})(document,window);</script>`,
+      }
+    : { css: "", script: "" };
   const interactions = input.interactions
     ? `\n<script>${pageInteractionsScript(input.interactions)}</script>`
     : "";
-  return `<!doctype html>\n<html lang="en">\n<head>\n${head.join("\n")}${effects.css ? `\n${effects.css}` : ""}\n</head>\n<body>\n${body}\n<script>${FIT_SCRIPT}</script>${effects.script}${states}${interactions}\n</body>\n</html>\n`;
+  return `<!doctype html>\n<html lang="en">\n<head>\n${head.join("\n")}${effects.css ? `\n${effects.css}` : ""}${motion.css}\n</head>\n<body>\n${body}\n<script>${FIT_SCRIPT}</script>${effects.script}${motion.script}${states}${interactions}\n</body>\n</html>\n`;
 };

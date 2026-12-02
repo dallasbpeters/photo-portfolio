@@ -14,7 +14,7 @@ import { NodeStyleScope } from "../../boards/brand/NodeStyleScope";
 import { SocialBrandSync } from "../../boards/brand/SocialBrandSync";
 import { FloatingTools } from "../../boards/canvas/FloatingTools";
 import { useColorVarsDoc } from "../../boards/colorVars/ColorVarsContext";
-import { ComponentEditorHost } from "../../boards/components/ComponentEditorHost";
+import { BoardLayerProviders } from "../../boards/components/BoardComponentMaker";
 import type { DrawStyle } from "../../boards/drawing/DrawToolbar";
 import {
   DEFAULT_STROKE,
@@ -23,7 +23,6 @@ import {
   NO_FILL,
 } from "../../boards/drawing/drawing";
 import { FrameOpenProvider, frameLink } from "../../boards/FrameOpenContext";
-import { FilterLayerProvider } from "../../boards/filters/FilterLayerContext";
 import { useBoardHistory } from "../../boards/hooks/useBoardHistory";
 import { useGraphRun } from "../../boards/hooks/useGraphRun";
 import { useVideoNode, useVideoRunner } from "../../boards/hooks/useVideoNode";
@@ -412,7 +411,10 @@ function BoardEditorBody({
             resetScale={frameDesign.resetScale}
           >
             <NodeStyleScope>
-              <FilterLayerProvider items={items} onChange={change}>
+              <BoardLayerProviders
+                {...{ items, selectionRef }}
+                onChange={change}
+              >
                 <BoardCanvas
                   autoEditId={autoEditId}
                   boardId={boardId}
@@ -460,7 +462,7 @@ function BoardEditorBody({
                   viewCentreRef={viewCentreRef}
                   wires={wires}
                 />
-              </FilterLayerProvider>
+              </BoardLayerProviders>
             </NodeStyleScope>
             {frameDesign.designer}
           </FrameOpenProvider>
@@ -576,7 +578,6 @@ function BoardEditorBody({
 
           {editorNode}
           <SvgEditorHost items={items} />
-          <ComponentEditorHost />
 
           {elementDraft ? (
             <ElementModal
