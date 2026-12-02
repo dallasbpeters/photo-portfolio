@@ -390,8 +390,9 @@ export const usePageCanvas = (
     }
     setSelected(next.id);
   };
-  /** ⌘D: a copy of each selected layer just below and right of it. */
-  const duplicateSelected = () => {
+  /** ⌘D: a copy of each selected layer just below and right of it; an
+   * ⌥-drag passes where each copy was dropped. */
+  const duplicateSelected = (placed?: Record<string, PageBox>) => {
     const sources = elements.filter((el) => selection.includes(el.id));
     if (
       !(step && sources.length) ||
@@ -415,7 +416,7 @@ export const usePageCanvas = (
       if (cell) {
         cells[copy.id] = cell;
       }
-      boxes[copy.id] = {
+      boxes[copy.id] = placed?.[source.id] ?? {
         ...from,
         x: Math.min(page.width - from.width, from.x + offset),
         y: Math.min(page.height - from.height, from.y + offset),

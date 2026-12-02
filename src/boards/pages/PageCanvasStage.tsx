@@ -28,8 +28,8 @@ import {
   pageSnapIndex,
 } from "./canvasSnap";
 import { hoverLayer } from "./layerHover";
-import { HAIRLINE } from "./measureGeometry";
 import { PageDesignView } from "./PageDesignView";
+import { PageGuides } from "./PageGuides";
 import { PageMeasure } from "./PageMeasure";
 import { pageGrid } from "./pageGrid";
 import { useMarquee } from "./pageMarquee";
@@ -39,6 +39,8 @@ import { layerText } from "../../../config/conceptKinds.js";
 interface Drag {
   before: PageBox;
   box: PageBox;
+  /** ⌥ held on a move: drop a copy and leave the original. */
+  copy?: boolean;
   /** The rest of a multi-selection, where each began; it moves along. */
   group: Record<string, PageBox>;
   guides: Guides;
@@ -113,6 +115,7 @@ export const layerAt = (
 export function PageCanvasStage({
   page,
   onBoxes,
+  onDuplicate,
   onMenu,
   onOpen,
   onSelect,
@@ -124,6 +127,8 @@ export function PageCanvasStage({
   zoom,
 }: {
   onBoxes: (boxes: Record<string, PageBox>) => void;
+  /** An ⌥-drag: copies of the dragged layers, dropped at these boxes. */
+  onDuplicate?: (boxes: Record<string, PageBox>) => void;
   /** A right-click on a layer, where the menu should open. */
   onMenu?: (id: string, at: { x: number; y: number }) => void;
   /** A double click opens a component, as in Framer. */
@@ -223,6 +228,7 @@ export function PageCanvasStage({
       return;
     }
     const gesture: Gesture = {
+      alt: e.altKey,
       before: d.before,
       dx: (e.clientX - d.x) / d.scale,
       dy: (e.clientY - d.y) / d.scale,
@@ -235,7 +241,11 @@ export function PageCanvasStage({
     };
     const next =
       d.mode === "move" ? dragMove(gesture) : dragResize(gesture, d.mode);
-    drag.current = { ...d, ...next };
+    drag.current = {
+      ...d,
+      ...next,
+      copy: d.mode === "move" && e.altKey && Boolean(onDuplicate),
+    };
     setPreview(drag.current);
   };
   const finish = () => {
@@ -243,7 +253,12 @@ export function PageCanvasStage({
     drag.current = null;
     setPreview(null);
     if (d && d.box !== d.before) {
-      onBoxes({ ...moved(d, page, fullHeight), [d.id]: d.box });
+      const boxes = { ...moved(d, page, fullHeight), [d.id]: d.box };
+      if (d.copy && onDuplicate) {
+        onDuplicate(boxes);
+      } else {
+        onBoxes(boxes);
+      }
     }
   };
   const cancel = () => {
@@ -420,38 +435,11 @@ export function PageCanvasStage({
             </Fragment>
           );
         })}
-        {guides.vertical.length || guides.horizontal.length ? (
-          <div
-            aria-hidden
-            className="page-builder__guides"
-            style={{ height: page.height, width: page.width }}
-          >
-            {guides.vertical.map((guide) => (
-              <span
-                className="page-builder__guide"
-                key={`v${guide.position}-${guide.from}`}
-                style={{
-                  height: guide.to - guide.from,
-                  left: guide.position,
-                  top: guide.from,
-                  width: HAIRLINE,
-                }}
-              />
-            ))}
-            {guides.horizontal.map((guide) => (
-              <span
-                className="page-builder__guide"
-                key={`h${guide.position}-${guide.from}`}
-                style={{
-                  height: HAIRLINE,
-                  left: guide.from,
-                  top: guide.position,
-                  width: guide.to - guide.from,
-                }}
-              />
-            ))}
-          </div>
-        ) : null}
+        <PageGuides
+          guides={guides}
+          page={page}
+          source={preview?.copy ? preview.before : undefined}
+        />
         {preview ? null : (
           <PageMeasure
             elements={elements}

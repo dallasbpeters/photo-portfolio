@@ -83,6 +83,8 @@ const MIN_SIZE = 24;
 
 /** One frame of a drag on the page, in page pixels from where it began. */
 export interface Gesture {
+  /** ⌥ resizes about the box's middle, both sides at once. */
+  alt?: boolean;
   before: PageBox;
   dx: number;
   dy: number;
@@ -122,18 +124,42 @@ export const dragMove = (g: Gesture): Placed => {
   };
 };
 
-export const dragResize = (g: Gesture, handle: ResizeHandle): Placed => {
-  const dragged = resizeBox({
-    dx: g.dx,
-    dy: g.fullHeight ? 0 : g.dy,
+/** A resize about the middle: the dragged edge moves twice as far, and the
+ * box is put back on its old centre. An axis the resize left alone keeps
+ * its place, and a full-height section keeps its top. */
+const fromCentre = (g: Gesture, handle: ResizeHandle) => {
+  const doubled = resizeBox({
+    dx: g.dx * 2,
+    dy: g.fullHeight ? 0 : g.dy * 2,
     handle,
     lockAspect: g.shift,
     minSize: MIN_SIZE,
     origin: g.before,
   });
-  const sized = g.shift
-    ? { ...dragged, guides: NO_GUIDES }
-    : snapResize(dragged, handle, g.snap, g.options);
+  return {
+    ...doubled,
+    x: g.before.x + (g.before.width - doubled.width) / 2,
+    y: g.fullHeight
+      ? doubled.y
+      : g.before.y + (g.before.height - doubled.height) / 2,
+  };
+};
+
+export const dragResize = (g: Gesture, handle: ResizeHandle): Placed => {
+  const dragged = g.alt
+    ? fromCentre(g, handle)
+    : resizeBox({
+        dx: g.dx,
+        dy: g.fullHeight ? 0 : g.dy,
+        handle,
+        lockAspect: g.shift,
+        minSize: MIN_SIZE,
+        origin: g.before,
+      });
+  const sized =
+    g.shift || g.alt
+      ? { ...dragged, guides: NO_GUIDES }
+      : snapResize(dragged, handle, g.snap, g.options);
   const box = clipToPage(
     {
       ...g.before,

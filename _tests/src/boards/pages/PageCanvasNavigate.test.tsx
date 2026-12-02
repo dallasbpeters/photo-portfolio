@@ -46,6 +46,16 @@ const layerRow = (name: string) =>
   [...host.querySelectorAll<HTMLElement>(".page-builder__layer")].find((row) =>
     row.textContent?.endsWith(name)
   );
+/** The middle of an element on screen, as a pointer event's position. */
+const centre = (selector: string) => {
+  const rect = host.querySelector(selector)?.getBoundingClientRect();
+  return rect
+    ? {
+        clientX: rect.left + rect.width / 2,
+        clientY: rect.top + rect.height / 2,
+      }
+    : {};
+};
 const nextFrame = () =>
   new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
 
@@ -139,11 +149,13 @@ it("shows ⌥ distances from the selected layer to a hovered one", async () => {
     );
   expect(values()).toEqual(["40", "760", "40", "460"]);
   await act(() =>
-    host
-      .querySelector(`[data-move-id="${two.id}"]`)
-      ?.dispatchEvent(
-        new PointerEvent("pointerover", { altKey: true, bubbles: true })
-      )
+    host.querySelector(`[data-move-id="${two.id}"]`)?.dispatchEvent(
+      new PointerEvent("pointerover", {
+        altKey: true,
+        bubbles: true,
+        ...centre(`[data-move-id="${two.id}"]`),
+      })
+    )
   );
   expect(values()).toEqual(["160", "60"]);
   await act(() => {
@@ -273,6 +285,26 @@ it("leaves Space to a focused button or a text field", async () => {
   host.querySelector(`[data-move-id="${two.id}"]`)?.dispatchEvent(onStage);
   expect(onStage.defaultPrevented).toBe(true);
   expect(main?.hasAttribute("data-pan")).toBe(true);
+  host
+    .querySelector(".page-builder")
+    ?.dispatchEvent(
+      new KeyboardEvent("keyup", { bubbles: true, code: "Space", key: " " })
+    );
+
+  // With the pointer over the canvas, Space pans even from a Layers row.
+  await page.elementLocator(main as HTMLElement).hover();
+  const overCanvas = new KeyboardEvent("keydown", {
+    bubbles: true,
+    cancelable: true,
+    code: "Space",
+    key: " ",
+  });
+  // The renamed row was swapped for its field; point at another one.
+  layerRow("Two")?.dispatchEvent(overCanvas);
+  expect(overCanvas.defaultPrevented).toBe(true);
+  expect(main?.hasAttribute("data-pan")).toBe(true);
+  // The real pointer stays put between tests: take it off the canvas.
+  await page.elementLocator(layerRow("Two") as HTMLElement).hover();
 });
 
 const pinch = (
@@ -342,6 +374,44 @@ it("keeps the page point under the pointer still through a pinch", async () => {
   expect(sheet().width).toBe(zoomed);
 });
 
+it("measures to a layer nested in a group that isn't selected", async () => {
+  await page.viewport(1440, 900);
+  const first = { ...createConceptElement("text"), text: "First nested" };
+  const second = { ...createConceptElement("text"), text: "Second nested" };
+  const group = {
+    ...createConceptElement("group"),
+    group: { elements: [first, second] },
+  };
+  const other = { ...createConceptElement("text"), text: "Outside" };
+  await mount({
+    boxes: {
+      [group.id]: { height: 200, width: 400, x: 100, y: 100 },
+      [other.id]: { height: 80, width: 200, x: 600, y: 400 },
+    },
+    concept: { ...createConcept(), elements: [group, other] },
+    height: 600,
+    kitId: kit.id,
+    version: 1,
+    width: 1000,
+  });
+  await act(() => layerRow("Outside")?.click());
+  await act(() =>
+    host.querySelector(".page-builder__stage")?.dispatchEvent(
+      new PointerEvent("pointermove", {
+        altKey: true,
+        bubbles: true,
+        ...centre(`.page-design__sheet [data-concept-id="${second.id}"] > *`),
+      })
+    )
+  );
+  const width = Number.parseFloat(
+    host.querySelector<HTMLElement>(".page-builder__measure-target")?.style
+      .width ?? ""
+  );
+  expect(width).toBeGreaterThan(0);
+  expect(width).toBeLessThan(400);
+});
+
 it("does not jump the scroll back after a pinch at the zoom limit", async () => {
   await page.viewport(1440, 900);
   await mount(design);
@@ -396,4 +466,20 @@ it("measures from a layer nested in a group", async () => {
   for (const value of values) {
     expect(Number(value.textContent)).toBeGreaterThan(0);
   }
+
+  // Pointing at the selection itself measures to the group around it.
+  await act(() =>
+    host.querySelector(".page-builder__stage")?.dispatchEvent(
+      new PointerEvent("pointermove", {
+        altKey: true,
+        bubbles: true,
+        // The marked node is display: contents; its drawn box is inside.
+        ...centre(`.page-design__sheet [data-concept-id="${child.id}"] > *`),
+      })
+    )
+  );
+  const outline = host.querySelector<HTMLElement>(
+    ".page-builder__measure-target"
+  );
+  expect(outline?.style.width).toBe("400px");
 });

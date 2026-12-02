@@ -140,8 +140,15 @@
 
 /* ⌥ measurements (PageMeasure.tsx): red, as every design tool draws them,
  * so they never read as a selection or a snap guide. */
-.page-builder__measure {
+.page-builder__measure,
+.page-builder__spacing {
   --color-measure: oklch(0.63 0.22 27);
+}
+/* The original under an ⌥-drag, which stays where it was. */
+.page-builder__source {
+  position: absolute;
+  outline: calc(1px / var(--sheet-scale, 1)) dashed
+    var(--color-selection-bright);
 }
 .page-builder__measure-line {
   position: absolute;

@@ -29,13 +29,12 @@ const sheetOf = (main: HTMLElement) =>
 const CONTROLS =
   "button, a[href], summary, [role=button], [role=checkbox], [role=switch], [role=tab], [role=menuitem], [role=option], [role=combobox], [role=slider]";
 
-/** A field Space types into, or a control it presses. The layers on the
- * stage are buttons too, but there Space is the pan. */
-const usesSpace = (target: EventTarget | null) =>
-  isTyping(target) ||
-  (target instanceof Element &&
-    Boolean(target.closest(CONTROLS)) &&
-    !target.closest(".page-builder__stage"));
+/** A focused control Space presses. The layers on the stage are buttons
+ * too, but there Space is the pan. */
+const pressesSpace = (target: EventTarget | null) =>
+  target instanceof Element &&
+  Boolean(target.closest(CONTROLS)) &&
+  !target.closest(".page-builder__stage");
 
 /**
  * Framer's canvas navigation on the builder's scrolling middle:
@@ -81,7 +80,14 @@ export const useCanvasNav = ({
       main.toggleAttribute("data-pan", on);
     };
     const keyDown = (event: KeyboardEvent) => {
-      if (event.code === "Space" && !usesSpace(event.target)) {
+      // A field always types it. With the pointer over the canvas Space is
+      // the pan wherever focus is, as in Framer; elsewhere a focused
+      // control keeps it, so the keyboard can still press it.
+      if (
+        event.code === "Space" &&
+        !isTyping(event.target) &&
+        (main.matches(":hover") || !pressesSpace(event.target))
+      ) {
         // Space would also press a focused button or scroll the panel.
         event.preventDefault();
         setSpace(true);
