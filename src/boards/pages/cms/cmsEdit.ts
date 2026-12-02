@@ -137,7 +137,7 @@ export const linkFields = (
 
 /** What a layer of this kind shows from the CMS, if anything. */
 export const targetOf = (kind: string): CmsBindTarget | null => {
-  if (kind === "logo" || kind === "avatar") {
+  if (kind === "logo" || kind === "avatar" || kind === "image") {
     return "image";
   }
   return kind === "group" ? null : "text";

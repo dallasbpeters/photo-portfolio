@@ -1,6 +1,6 @@
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import {
   createConcept,
   createConceptElement,
@@ -249,6 +249,8 @@ it("leaves Space to a focused button or a text field", async () => {
   await mount(design);
   const main = host.querySelector<HTMLElement>(".page-builder__main");
   const row = layerRow("One") as HTMLElement;
+  // The real pointer may be left over the canvas by an earlier spec file.
+  await userEvent.hover(row);
   const space = new KeyboardEvent("keydown", {
     bubbles: true,
     cancelable: true,

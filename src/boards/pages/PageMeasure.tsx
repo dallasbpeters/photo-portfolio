@@ -155,7 +155,7 @@ export function PageMeasure({
     <div
       aria-hidden
       className="page-builder__guides page-builder__measure"
-      style={{ height: page.height, width: page.width }}
+      style={{ width: page.width }}
     >
       {target ? (
         <span

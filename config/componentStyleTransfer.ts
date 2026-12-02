@@ -18,6 +18,8 @@ const INSTANCE_KEYS = new Set<string>([
   "avatarUrl",
   "avatarInitials",
   "logoUrl",
+  "imageUrl",
+  "imageAlt",
   "summaryIconName",
   "summaryIconSvg",
   "iconName",

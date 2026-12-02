@@ -207,9 +207,17 @@ const bindOne = (
       text: valueAsText(value, fieldType(collection, binding.field)),
     };
   }
-  if (binding.to === "image" && typeof value === "string") {
+  // A picture is drawn as an <img src>: only a web address goes in.
+  if (
+    binding.to === "image" &&
+    typeof value === "string" &&
+    WEB_URL.test(value)
+  ) {
     if (element.kind === "avatar") {
       return { ...element, avatarUrl: value };
+    }
+    if (element.kind === "image") {
+      return { ...element, imageUrl: value };
     }
     return { ...element, logoUrl: value };
   }

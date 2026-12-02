@@ -40,6 +40,20 @@ import { PageVariantFields, selectedComponent } from "./PageVariantFields";
 import { useSiteComponentActions } from "./siteComponents";
 import type { usePageCanvas } from "./usePageCanvas";
 
+/**
+ * Kinds drawn whole, with no words or box to set: a layer with no kit style
+ * shows every type, box and fill control, but these would use none of them.
+ */
+const DRAWN_ONLY: ReadonlySet<string> = new Set([
+  "canvas",
+  "divider",
+  "framer",
+  "logo",
+  "progress",
+  "shader",
+  "skeleton",
+]);
+
 const NONE = "none";
 const ANIMATIONS = [
   "fade",
@@ -343,11 +357,8 @@ function ElementSettings({
       <PageCanvasPropFields element={element} onChange={patchElement} />
       <PageFramerFields editor={editor} key={element.id} />
       <PageShaderFields editor={editor} />
-      <PageVariantFields editor={editor} onEdit={onEditComponent} />
       <PageInstanceFields editor={editor} />
-      <PageInteractionFields editor={editor} />
       <PageBreakpointLayer editor={editor} />
-      <CmsLayerFields editor={editor} />
       {isVariant ? null : (
         <PageSection title="Position and size">
           <PlacementFields editor={editor} />
@@ -364,6 +375,62 @@ function ElementSettings({
           )}
         </PageSection>
       )}
+      {/* What it is and how it looks, then how it behaves, as Framer orders it. */}
+      {isArtwork ? (
+        <PageSection title="Layout and tooltip">
+          <ConceptFlexFields
+            flex={element.flex}
+            onChange={(flex) => patchElement({ flex })}
+          />
+          <PageTooltipFields
+            doc={doc}
+            element={element}
+            onChange={patchElement}
+          />
+        </PageSection>
+      ) : (
+        <ReviewConceptElementFields
+          brandDoc={doc}
+          element={element}
+          initiallyOpen
+          key={element.id}
+          onChange={patchElement}
+          onLink={(style) =>
+            patchElement(
+              {
+                ...linkStyle(element, style),
+                overrides: [],
+                styleId: style?.id,
+              },
+              true
+            )
+          }
+          // A layer that follows no kit style is styled right here: type,
+          // fill, border, corners. A linked one shows what its style allows.
+          showAllProps={!(element.styleId || DRAWN_ONLY.has(element.kind))}
+          styles={doc?.componentStyles.filter(
+            (style) => style.kind === element.kind
+          )}
+        />
+      )}
+      {/* A layer with no kit style has Hover among its own fields. */}
+      {takesHover(element.kind) && element.styleId ? (
+        <PageSection title="Hover">
+          <HoverGroup
+            brandDoc={doc}
+            element={element}
+            onChange={patchElement}
+          />
+        </PageSection>
+      ) : null}
+      <PageEffectsFields
+        element={element}
+        onChange={(effects) => patchElement({ effects })}
+      />
+      <PageLinkFields editor={editor} id={element.id} />
+      <CmsLayerFields editor={editor} />
+      <PageVariantFields editor={editor} onEdit={onEditComponent} />
+      <PageInteractionFields editor={editor} />
       <PageSection
         open={
           element.kind === "group" ||
@@ -401,54 +468,6 @@ function ElementSettings({
           </button>
         ) : null}
       </PageSection>
-      <PageLinkFields editor={editor} id={element.id} />
-      {takesHover(element.kind) ? (
-        <PageSection title="Hover">
-          <HoverGroup
-            brandDoc={doc}
-            element={element}
-            onChange={patchElement}
-          />
-        </PageSection>
-      ) : null}
-      <PageEffectsFields
-        element={element}
-        onChange={(effects) => patchElement({ effects })}
-      />
-      {isArtwork ? (
-        <PageSection title="Layout and tooltip">
-          <ConceptFlexFields
-            flex={element.flex}
-            onChange={(flex) => patchElement({ flex })}
-          />
-          <PageTooltipFields
-            doc={doc}
-            element={element}
-            onChange={patchElement}
-          />
-        </PageSection>
-      ) : (
-        <ReviewConceptElementFields
-          brandDoc={doc}
-          element={element}
-          initiallyOpen
-          key={element.id}
-          onChange={patchElement}
-          onLink={(style) =>
-            patchElement(
-              {
-                ...linkStyle(element, style),
-                overrides: [],
-                styleId: style?.id,
-              },
-              true
-            )
-          }
-          styles={doc?.componentStyles.filter(
-            (style) => style.kind === element.kind
-          )}
-        />
-      )}
     </>
   );
 }

@@ -126,11 +126,14 @@
   scale: calc(1 / var(--sheet-scale, 1));
   translate: -50% 0;
 }
+/* Overlays take no height: the sheet's rows grow with their content, and a
+ * page-tall overlay spanning them would stretch them and move every layer. */
 .page-builder__guides {
   position: relative;
   z-index: 2;
   grid-area: 1 / 1 / -1 / 2;
   align-self: start;
+  height: 0;
   pointer-events: none;
 }
 .page-builder__guide {
@@ -171,4 +174,24 @@
   background: var(--color-measure);
   scale: calc(1 / var(--sheet-scale, 1));
   translate: -50% -50%;
+}
+
+/* Words typed on the canvas sit over the hidden drawn ones, in their type. */
+.page-builder__text-layer {
+  z-index: 4;
+}
+.page-builder__text-edit {
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+  pointer-events: auto;
+  cursor: text;
+  caret-color: currentColor;
+  resize: none;
+  outline: calc(1px / var(--sheet-scale, 1)) solid var(--color-selection-bright);
+  background: transparent;
+  border: 0;
 }

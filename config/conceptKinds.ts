@@ -239,6 +239,49 @@ export const cleanLogo = (
     : {}),
 });
 
+/** How an image's picture meets its box, as CSS object-fit. */
+export const IMAGE_FITS = ["cover", "contain", "fill"] as const;
+export type ConceptImageFit = (typeof IMAGE_FITS)[number];
+
+/** An image layer's own fields. */
+export interface ConceptImage {
+  /** Images: what the picture shows, for screen readers. Blank: decorative. */
+  imageAlt?: string;
+  /** Images: how the picture meets its box (CSS object-fit). Default cover. */
+  imageFit?: ConceptImageFit;
+  /** Images: the picture's address. Absent: an empty frame to fill. */
+  imageUrl?: string;
+}
+export const IMAGE_STYLE_KEYS = ["imageUrl", "imageFit", "imageAlt"] as const;
+
+/** An image's picture, fit and alt text; a picture not on http(s) is dropped. */
+export const cleanImage = (
+  raw: Partial<ReviewConceptElement>
+): Pick<ReviewConceptElement, "imageAlt" | "imageFit" | "imageUrl"> => {
+  const url = str(raw.imageUrl, 2048).trim();
+  const fit = IMAGE_FITS.find((value) => value === raw.imageFit);
+  const alt = str(raw.imageAlt, 300).trim();
+  return {
+    ...(AVATAR_URL.test(url) && URL.canParse(url) ? { imageUrl: url } : {}),
+    ...(fit && fit !== "cover" ? { imageFit: fit } : {}),
+    ...(alt ? { imageAlt: alt } : {}),
+  };
+};
+
+/** A picture-bearing layer's fields: an avatar's, a logo's or an image's. */
+export const cleanMedia = (
+  kind: ReviewConceptElementKind,
+  raw: Partial<ReviewConceptElement>
+) => {
+  if (kind === "avatar") {
+    return cleanAvatar(raw);
+  }
+  if (kind === "logo") {
+    return cleanLogo(raw);
+  }
+  return kind === "image" ? cleanImage(raw) : {};
+};
+
 export const cleanStateName = (value: unknown) =>
   typeof value === "string" ? { stateName: value.slice(0, 64) } : {};
 

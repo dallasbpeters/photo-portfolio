@@ -32,6 +32,7 @@ import { FRAMER_INSERT } from "./PageFramerFields";
 import { KIT_SHADER, PageInsertPanel, STOCK_SHADER } from "./PageInsertPanel";
 import { LayerDragProvider } from "./PageLayerDrag";
 import { PageLayerList } from "./PageLayerList";
+import { useTextTyping } from "./PageTextEdit";
 import { useCanvasNav } from "./pageCanvasNav";
 import { type LibraryPlacement, libraryDrop } from "./pageLibraryDrag";
 import { canvasShortcut, escapeSelection } from "./pageShortcuts";
@@ -238,10 +239,14 @@ export function PageCanvasEditor({
     (el) => el.id === componentId && el.group?.stateful
   );
   const view = mainView(cmsOpen, component, playing);
+  const typing = useTextTyping(editor.all, selected, editor.patchElement);
   const openComponent = (id: string) => {
-    if (editor.all.some((el) => el.id === id && el.group?.stateful)) {
+    const layer = editor.all.find((el) => el.id === id);
+    if (layer?.group?.stateful) {
       setComponentId(id);
       setPlaying(false);
+    } else if (layer && typing.open(layer)) {
+      setSelected(id);
     }
   };
   const siteComponents = useSiteComponentActions(editor);
@@ -344,8 +349,10 @@ export function PageCanvasEditor({
                 </CmsPreviewPage>
               ) : (
                 <PageCanvasStage
+                  editing={typing.editing}
                   onBoxes={editor.setBoxes}
                   onDuplicate={editor.duplicateSelected}
+                  onEdited={typing.done}
                   onMenu={(id, point) => {
                     if (!editor.selection.includes(id)) {
                       setSelected(id);

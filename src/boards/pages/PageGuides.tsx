@@ -14,7 +14,7 @@ export function PageGuides({
   source,
 }: {
   guides: Guides;
-  page: { height: number; width: number };
+  page: { width: number };
   /** The original under an ⌥-drag, which stays put. */
   source?: PageBox;
 }) {
@@ -32,7 +32,7 @@ export function PageGuides({
     <div
       aria-hidden
       className="page-builder__guides page-builder__spacing"
-      style={{ height: page.height, width: page.width }}
+      style={{ width: page.width }}
     >
       {source ? (
         <span
