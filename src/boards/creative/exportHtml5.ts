@@ -155,7 +155,7 @@ ${fitScript(page)}
 </html>
 `;
 
-/** Google and Adobe stylesheets for the brand fonts the text layers use. */
+/** Stylesheets for the brand fonts the text layers use. */
 export const fontLinksFor = (layers: BoardItem[]): string[] => {
   const links = new Set<string>();
   for (const item of layers) {
@@ -164,6 +164,8 @@ export const fontLinksFor = (layers: BoardItem[]): string[] => {
       links.add(googleFontCss(ref.family));
     } else if (ref?.source === "fontshare") {
       links.add(fontshareFontCss(ref.slug ?? ""));
+    } else if (ref?.source === "upload" && ref.url) {
+      links.add(ref.url);
     } else if (ref?.kitId) {
       links.add(adobeFontCss(ref.kitId));
     }

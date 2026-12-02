@@ -1,8 +1,24 @@
 import { type HandleUploadBody, handleUpload } from "@vercel/blob/client";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { FONT_UPLOAD_TYPES } from "../config/fontUpload.js";
 import { UPLOAD_TYPES } from "../config/uploads.js";
 import { getBearerUser } from "./_lib/auth.js";
 import { handleCors } from "./_lib/cors.js";
+
+/**
+ * Print jobs (a sheet too big to post, see printTransport.ts) are plain text;
+ * brand fonts are font files and the stylesheet that declares them
+ * (config/fontUpload.ts); everything else is a picture or a clip.
+ */
+const typesFor = (pathname: string): string[] => {
+  if (pathname.startsWith("print-jobs/")) {
+    return ["text/plain"];
+  }
+  if (pathname.startsWith("brand-fonts/")) {
+    return [...FONT_UPLOAD_TYPES];
+  }
+  return [...UPLOAD_TYPES];
+};
 
 /**
  * Signs client-side uploads to Vercel Blob.
@@ -53,11 +69,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           // Namespaced per user, and suffixed so re-uploading the same filename
           // never overwrites an existing photo.
           addRandomSuffix: true,
-          // Print jobs (a sheet too big to post, see printTransport.ts) are
-          // plain text; everything else is a picture or a clip.
-          allowedContentTypes: pathname.startsWith("print-jobs/")
-            ? ["text/plain"]
-            : [...UPLOAD_TYPES],
+          allowedContentTypes: typesFor(pathname),
           tokenPayload: JSON.stringify({ pathname, userId: user.userId }),
         });
       },

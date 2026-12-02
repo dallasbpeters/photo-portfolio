@@ -7,7 +7,7 @@ import { FONT_CHOICES } from "../../config/theme.js";
  * Google serves WOFF2 to browsers, which opentype.js cannot read, and only
  * serves plain TrueType to a client it does not recognise — this function.
  *
- * Google and Fontshare faces only. Adobe Fonts' licence does not allow its
+ * Google, Fontshare and uploaded faces only. Adobe Fonts' licence does not allow its
  * files to be fetched and read, and its CSS serves them obfuscated, so an
  * Adobe face is refused with a reason rather than drawn wrong.
  */
@@ -103,8 +103,54 @@ const fontshareFile = async (
   };
 };
 
+/** Uploaded cuts live beside their stylesheet in the public blob store. */
+const BLOB_FILE = /^https:\/\/[a-z0-9]+\.public\.blob\.vercel-storage\.com\//;
+const FACE_RULE = /@font-face\s*\{([^}]*)\}/gi;
+const FACE_WEIGHT = /font-weight:\s*(\d+)/i;
+const FACE_ITALIC = /font-style:\s*italic/i;
+
 /**
- * The file for a text style's family: a brand font ref (`g:`, `f:`, `a:`)
+ * A kit's uploaded face (config/fontUpload.ts): its own stylesheet lists one
+ * file per cut, so the nearest cut in a format opentype.js reads is taken.
+ * A family uploaded as WOFF2 only can't be outlined.
+ */
+const uploadedFile = async (
+  cssUrl: string,
+  weight: number,
+  italic: boolean
+): Promise<OutlineFontResult> => {
+  const res = await fetch(cssUrl);
+  const css = res.ok ? await res.text() : "";
+  const cuts = [...css.matchAll(FACE_RULE)].flatMap(([, body = ""]) => {
+    const [, url = "", format = ""] =
+      new RegExp(FONT_URL.source, "i").exec(body) ?? [];
+    return BLOB_FILE.test(url) && READABLE.has(format.toLowerCase())
+      ? [
+          {
+            italic: FACE_ITALIC.test(body),
+            url,
+            weight: Number(FACE_WEIGHT.exec(body)?.[1] ?? 400),
+          },
+        ]
+      : [];
+  });
+  const [best] = cuts.sort(
+    (a, b) =>
+      Number(a.italic !== italic) - Number(b.italic !== italic) ||
+      Math.abs(a.weight - weight) - Math.abs(b.weight - weight)
+  );
+  return best
+    ? fetchBytes(best.url)
+    : {
+        error:
+          "This uploaded font has no TTF, OTF or WOFF file to outline. Upload one of those beside the WOFF2.",
+        ok: false,
+        status: 422,
+      };
+};
+
+/**
+ * The file for a text style's family: a brand font ref (`g:`, `f:`, `a:`, `u:`)
  * or a plain family name, which is looked for on Google.
  */
 export const outlineFont = (
@@ -128,6 +174,9 @@ export const outlineFont = (
   }
   if (ref?.source === "fontshare" && ref.slug) {
     return fontshareFile(ref.slug, weight, italic);
+  }
+  if (ref?.source === "upload" && ref.url) {
+    return uploadedFile(ref.url, weight, italic);
   }
   // One of the app's own faces: bundled from Google under a CSS name of its
   // own ("Climate Crisis Variable"), so asked for by its Google name, its

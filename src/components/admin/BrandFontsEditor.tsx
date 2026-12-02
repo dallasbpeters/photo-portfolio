@@ -31,11 +31,12 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { AppFontList } from "./AppFontList";
 import { FontshareSearch } from "./FontshareSearch";
+import { FontUploadPanel } from "./FontUploadPanel";
 import "./BrandFontsEditor.css";
 
 /**
  * A kit's typefaces, picked from Google Fonts, Fontshare, a brand's Adobe
- * Fonts project, or the app's own. Each one is stored with a font ref, so board text can use it.
+ * Fonts project or the app's own, or uploaded as the brand's own files. Each one is stored with a font ref, so board text can use it.
  */
 
 const CATEGORIES = [
@@ -63,6 +64,9 @@ const sourceLabel = (ref: string | null): string => {
   }
   if (parsed.source === "app") {
     return "App font";
+  }
+  if (parsed.source === "upload") {
+    return "Uploaded";
   }
   return "Adobe Fonts";
 };
@@ -341,7 +345,7 @@ export function TypefaceEditor({
   onChange: (next: BrandKitDoc) => void;
 }) {
   const [adding, setAdding] = useState<
-    "adobe" | "app" | "fontshare" | "google" | null
+    "adobe" | "app" | "fontshare" | "google" | "upload" | null
   >(null);
   const taken = new Set(
     doc.typefaces.map((f) => f.ref).filter((r): r is string => Boolean(r))
@@ -480,7 +484,18 @@ export function TypefaceEditor({
           <HugeiconsIcon icon={PlusSignIcon} size={14} />
           App fonts
         </Button>
+        <Button
+          aria-pressed={adding === "upload"}
+          disabled={full && replacing === null}
+          onClick={() => setAdding(adding === "upload" ? null : "upload")}
+          type="button"
+          variant="outline"
+        >
+          <HugeiconsIcon icon={PlusSignIcon} size={14} />
+          Upload fonts
+        </Button>
       </div>
+      {adding === "upload" ? <FontUploadPanel onAdd={add} /> : null}
       {adding === "app" ? (
         <AppFontList
           onAdd={(font, weights) =>

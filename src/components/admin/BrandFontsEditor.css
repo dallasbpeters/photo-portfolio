@@ -73,3 +73,55 @@
   font-size: var(--text-base-ui);
   white-space: nowrap;
 }
+
+.brand-fonts__files {
+  display: grid;
+  gap: 2px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.brand-fonts__file {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto auto;
+  gap: calc(var(--spacing) * 3);
+  align-items: center;
+  padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
+  border-radius: var(--radius-control);
+}
+
+.brand-fonts__file:hover {
+  background: color-mix(in oklch, #fff 4%, transparent);
+}
+
+.brand-fonts__file-sample {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.brand-fonts__file-name {
+  display: grid;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.brand-fonts__file-name small {
+  font-size: var(--text-xs);
+  color: color-mix(in oklch, #fff 55%, transparent);
+}
+
+.brand-fonts__italic {
+  display: inline-flex;
+  gap: var(--spacing);
+  align-items: center;
+  font-size: var(--text-xs);
+}
+
+@media (width < 40rem) {
+  .brand-fonts__file {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+  }
+}
