@@ -49,7 +49,7 @@ export default function ConnectAccountsPage() {
   }
   return (
     <main className="connect-page connect-page--empty board-fixed">
-      <PageLoader className="connect-page__hint" label="Loading" />
+      <PageLoader label="Loading" />
     </main>
   );
 }
