@@ -27,6 +27,7 @@ export const PageDesignView = memo(function PageView({
   layerControl,
   fitToBounds = false,
   markIds = false,
+  zoom,
 }: {
   children?: ReactNode;
   /** Shrink the whole page to fit its available width and height. */
@@ -38,6 +39,8 @@ export const PageDesignView = memo(function PageView({
   /** Controlled while editing; absent when the viewer plays the prototype. */
   stepIndex?: number;
   selectedChild?: string | null;
+  /** The builder's zoom: a fixed scale in place of fitting the width. */
+  zoom?: number;
 }) {
   const brand = useActiveBrand();
   const palette = brand?.kits.find((k) => k.id === page.kitId)?.resolvedDoc
@@ -80,6 +83,10 @@ export const PageDesignView = memo(function PageView({
     if (!el) {
       return;
     }
+    if (zoom) {
+      setScale(zoom);
+      return;
+    }
     const fit = () => {
       const widthScale = el.clientWidth / page.width;
       const heightScale = fitToBounds ? el.clientHeight / page.height : 1;
@@ -89,7 +96,7 @@ export const PageDesignView = memo(function PageView({
     observer.observe(el);
     fit();
     return () => observer.disconnect();
-  }, [fitToBounds, page.height, page.width]);
+  }, [fitToBounds, page.height, page.width, zoom]);
   return (
     <div
       className={

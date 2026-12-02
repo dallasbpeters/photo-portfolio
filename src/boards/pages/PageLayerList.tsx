@@ -4,7 +4,8 @@ import { MAX_SLOT_DEPTH } from "../../../config/conceptSlots.js";
 import { layerSlots } from "../../../config/pageLayerMove.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { SortableList } from "../../components/admin/SortableList";
-
+import { hoverLayer } from "./layerHover";
+import { layerIcon, layerKindName } from "./layerIcons";
 import { useLayerDrag } from "./PageLayerDrag";
 
 interface LayerListProps {
@@ -38,7 +39,7 @@ export function PageLayerList({
   return (
     <SortableList
       itemLabel={(el) =>
-        `${el.kind} layer ${el.text.split("\n")[0] || "Untitled"}`
+        `${el.kind} layer ${el.text.split("\n")[0] || layerKindName(el.kind)}`
       }
       items={elements}
       nativeDrag={drag.enabled}
@@ -54,7 +55,7 @@ export function PageLayerList({
       }}
     >
       {(el, { compact, handle }) => {
-        const label = el.text.split("\n")[0] || "Untitled";
+        const label = el.text.split("\n")[0] || layerKindName(el.kind);
         const slots = layerSlots(el.kind).flatMap((name) => {
           const slot = el.slots?.[name];
           return slot?.elements.length ||
@@ -63,6 +64,7 @@ export function PageLayerList({
             : [];
         });
         const hasChildren = Boolean(el.group?.elements.length || slots.length);
+        const Icon = layerIcon(el);
         const row = (
           <div
             className="page-builder__layer-row"
@@ -82,16 +84,25 @@ export function PageLayerList({
               aria-pressed={selected === el.id || selection.includes(el.id)}
               className="page-builder__layer"
               data-hidden={hidden?.ids.includes(el.id) || undefined}
+              data-layer-id={el.id}
               draggable={drag.enabled}
               onClick={(event) =>
                 event.shiftKey && onToggle && depth === 0
                   ? onToggle(el.id)
                   : onSelect(el.id)
               }
+              onPointerEnter={(event) => hoverLayer(event.currentTarget, el.id)}
+              onPointerLeave={(event) => hoverLayer(event.currentTarget, null)}
+              title={el.kind}
               type="button"
             >
-              {el.kind}
-              <span>{label}</span>
+              <Icon
+                aria-hidden
+                className="page-builder__layer-icon"
+                size={14}
+              />
+              <span className="page-builder__layer-kind">{el.kind} </span>
+              <span className="page-builder__layer-name">{label}</span>
               {hidden?.ids.includes(el.id) ? (
                 <EyeOff
                   aria-label={`Hidden on ${hidden.on}`}

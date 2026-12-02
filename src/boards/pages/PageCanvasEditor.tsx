@@ -1,9 +1,7 @@
 import { paletteProperties } from "../../../config/paletteBinding.js";
 import "@fontsource-variable/public-sans/wght.css";
 import "@fontsource/archivo/latin-600.css";
-import { ArrowLeft, Play, Plus, Trash2 } from "lucide-react";
 import { type CSSProperties, type KeyboardEvent, useState } from "react";
-import { MAX_CONCEPT_STEPS } from "../../../config/conceptSteps.js";
 import {
   framerModuleUrl,
   framerName,
@@ -24,8 +22,7 @@ import { CmsCollectionView } from "./cms/CmsCollectionView";
 import { CmsPanel } from "./cms/CmsPanel";
 import { CmsPreviewPage } from "./cms/cmsPreview";
 import { useSiteCms } from "./cms/SiteCms";
-import { PageBreakpointBar } from "./PageBreakpointBar";
-import { PageBrowserPreview } from "./PageBrowserPreview";
+import { PageBuilderHeader } from "./PageBuilderHeader";
 import { PageCanvasInspector } from "./PageCanvasInspector";
 import { PageCanvasMenu } from "./PageCanvasMenu";
 import { PageCanvasStage } from "./PageCanvasStage";
@@ -36,62 +33,12 @@ import { KIT_SHADER, PageInsertPanel, STOCK_SHADER } from "./PageInsertPanel";
 import { LayerDragProvider } from "./PageLayerDrag";
 import { PageLayerList } from "./PageLayerList";
 import { type LibraryPlacement, libraryDrop } from "./pageLibraryDrag";
+import { canvasShortcut, escapeSelection } from "./pageShortcuts";
+import { usePageZoom } from "./pageZoom";
 import { SITE_COMPONENT, useSiteComponentActions } from "./siteComponents";
 import { usePageCanvas } from "./usePageCanvas";
 import { usePageEditorDialog } from "./usePageEditorDialog";
 import "./PageCanvasEditor.css";
-
-/** ⌘ shortcuts that act on the selected layers. */
-const selectionShortcuts: Record<
-  string,
-  (editor: ReturnType<typeof usePageCanvas>) => void
-> = {
-  c: (editor) => editor.copySelected(),
-  d: (editor) => editor.duplicateSelected(),
-  x: (editor) => {
-    editor.copySelected();
-    editor.removeSelected();
-  },
-};
-
-/** ⌘A selects every layer, Delete removes the selection, ⌘D duplicates it
- * and ⌘C, ⌘X and ⌘V copy, cut and paste, unless a field has the keys. */
-const canvasShortcut = (
-  event: KeyboardEvent<HTMLDivElement>,
-  editor: ReturnType<typeof usePageCanvas>
-) => {
-  if (
-    event.target instanceof HTMLElement &&
-    event.target.closest("input, textarea, select, [contenteditable=true]")
-  ) {
-    return;
-  }
-  const command = event.metaKey || event.ctrlKey;
-  const key = event.key.toLowerCase();
-  if (command && key === "a") {
-    event.preventDefault();
-    editor.selectMany(editor.elements.map((el) => el.id));
-    return;
-  }
-  if (command && key === "v") {
-    event.preventDefault();
-    editor.paste();
-    return;
-  }
-  if (!editor.selected) {
-    return;
-  }
-  if (!command && (key === "delete" || key === "backspace")) {
-    event.preventDefault();
-    editor.removeSelected();
-    return;
-  }
-  const action = command ? selectionShortcuts[key] : undefined;
-  if (action) {
-    event.preventDefault();
-    action(editor);
-  }
-};
 
 /** The root layers left out at the narrow width being edited, if any. */
 const hiddenLayers = (editor: ReturnType<typeof usePageCanvas>) =>
@@ -273,19 +220,8 @@ export function PageCanvasEditor({
   const editor = usePageCanvas(frame, onChange);
   const widths = usePanelWidths("page-builder:panels", 0.32);
   const dialog = usePageEditorDialog(onClose);
-  const {
-    page,
-    doc,
-    selected,
-    setSelected,
-    playing,
-    setPlaying,
-    steps,
-    at,
-    setIndex,
-    addStep,
-    removeState,
-  } = editor;
+  const zoom = usePageZoom(editor.layout.width);
+  const { page, doc, selected, setSelected, playing, setPlaying, at } = editor;
   const cms = useSiteCms();
   // A collection opened from the CMS tab, shown over the canvas.
   const [collectionId, setCollectionId] = useState<string | null>(null);
@@ -316,7 +252,9 @@ export function PageCanvasEditor({
       return;
     }
     if (!(playing || component)) {
+      escapeSelection(event, editor);
       canvasShortcut(event, editor);
+      zoom.onKeyDown(event);
     }
     dialog.onKeyDown(event);
   };
@@ -339,70 +277,13 @@ export function PageCanvasEditor({
         } as CSSProperties
       }
     >
-      <header className="page-builder__header">
-        <button
-          className="page-builder__button"
-          onClick={onClose}
-          type="button"
-        >
-          <ArrowLeft size={15} /> Done
-        </button>
-        <strong>{frame.body || "Page"}</strong>
-        <PageBreakpointBar editor={editor} />
-        <nav aria-label="Page states" className="page-builder__steps">
-          {steps.map((s, i) => (
-            <button
-              aria-pressed={at === i}
-              className="page-builder__button"
-              key={s.id}
-              onClick={() => {
-                setIndex(i);
-                setSelected(null);
-                setPlaying(false);
-              }}
-              type="button"
-            >
-              State {i + 1}
-            </button>
-          ))}
-          <button
-            aria-label="Add state"
-            className="page-builder__button"
-            disabled={steps.length >= MAX_CONCEPT_STEPS}
-            onClick={addStep}
-            title="Add state"
-            type="button"
-          >
-            <Plus size={14} />
-          </button>
-          {at > 0 ? (
-            <button
-              aria-label="Remove state"
-              className="page-builder__button"
-              onClick={removeState}
-              title="Remove state"
-              type="button"
-            >
-              <Trash2 size={14} />
-            </button>
-          ) : null}
-        </nav>
-        <button
-          aria-pressed={playing}
-          className="page-builder__button"
-          onClick={() => setPlaying(!playing)}
-          type="button"
-        >
-          <Play size={15} />
-          {playing ? "Edit page" : "Preview"}
-        </button>
-        <PageBrowserPreview
-          content={cms?.content ?? null}
-          page={page}
-          paletteStyle={paletteProperties(doc?.palette) as CSSProperties}
-          title={frame.body || "Page"}
-        />
-      </header>
+      <PageBuilderHeader
+        cms={cms}
+        editor={editor}
+        onClose={onClose}
+        title={frame.body || "Page"}
+        zoom={zoom}
+      />
       <PageLeftPanel
         editor={editor}
         onInsert={insert}
@@ -446,7 +327,11 @@ export function PageCanvasEditor({
                 ? {}
                 : libraryDrop(Boolean(editor.layout.grid?.enabled), insert))}
               className="page-builder__screen"
-              style={{ maxWidth: editor.layout.width }}
+              style={
+                zoom.zoom && !playing
+                  ? { flex: "none", width: editor.layout.width * zoom.zoom }
+                  : { maxWidth: editor.layout.width }
+              }
             >
               {playing ? (
                 <CmsPreviewPage page={editor.layout}>
@@ -469,6 +354,7 @@ export function PageCanvasEditor({
                   selected={selected}
                   selection={editor.selection}
                   stepIndex={at}
+                  zoom={zoom.zoom ?? undefined}
                 />
               )}
             </div>

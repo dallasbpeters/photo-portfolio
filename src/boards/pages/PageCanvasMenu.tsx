@@ -196,7 +196,7 @@ export function PageCanvasMenu({
             icon={<Group aria-hidden size={14} />}
             onClick={run(editor.groupSelected)}
           >
-            Group
+            Group (⌘G)
           </Row>
         ) : null}
         {single && element.kind === "group" ? (
@@ -204,7 +204,7 @@ export function PageCanvasMenu({
             icon={<Ungroup aria-hidden size={14} />}
             onClick={run(editor.ungroupSelected)}
           >
-            Ungroup
+            Ungroup (⇧⌘G)
           </Row>
         ) : null}
         {root ? (
@@ -213,25 +213,25 @@ export function PageCanvasMenu({
               icon={<ArrowUpToLine aria-hidden size={14} />}
               onClick={restack("front")}
             >
-              Bring to front
+              Bring to front (⌥⌘])
             </Row>
             <Row
               icon={<ChevronUp aria-hidden size={14} />}
               onClick={restack("forward")}
             >
-              Bring forward
+              Bring forward (⌘])
             </Row>
             <Row
               icon={<ChevronDown aria-hidden size={14} />}
               onClick={restack("backward")}
             >
-              Send backward
+              Send backward (⌘[)
             </Row>
             <Row
               icon={<ArrowDownToLine aria-hidden size={14} />}
               onClick={restack("back")}
             >
-              Send to back
+              Send to back (⌥⌘[)
             </Row>
           </>
         ) : null}
