@@ -159,7 +159,10 @@ it("opens the page in a new tab as it publishes, the clouds drifting", async () 
   await expect
     .poll(() => latest?.concept.elements[0]?.canvasComponent?.placement.motion)
     .toBeTruthy();
-  await page.getByRole("button", { name: "Open in browser" }).click();
+  // Clicked before it is drawn: the tab is opened by script.
+  (
+    page.getByRole("link", { name: "Open in browser" }).element() as HTMLElement
+  ).click();
   await expect.poll(() => tab.location.href).toMatch(BLOB_URL);
   const html = await (await fetch(tab.location.href)).text();
   expect(html).toContain('data-motion="loop"');
