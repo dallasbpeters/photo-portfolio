@@ -49,8 +49,8 @@ it("turns property controls into fields the inspector can edit", () => {
     onTap: { type: "eventhandler" },
     speed: { hidden: () => false, max: 10, min: 0, type: "number" },
     variant: {
-      optionTitles: ["Small", "Large"],
       options: ["s", "l"],
+      optionTitles: ["Small", "Large"],
       type: "enum",
     },
   });
