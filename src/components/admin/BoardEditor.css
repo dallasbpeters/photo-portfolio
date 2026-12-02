@@ -37,7 +37,7 @@
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
   &.board-panel--top {
-    top: calc(var(--spacing) * 3);
+    top: calc(var(--spacing) * 12);
     left: 180px;
   }
   &.board-panel--top-right {

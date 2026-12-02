@@ -1,6 +1,6 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { useMockupFramePicture } from "../../../../../src/boards/studio/mockup/useMockupFramePicture";
 import { BLANK_ITEM } from "../../../../../src/components/admin/boardEditor/placement";
 import type { BoardItem, BoardWire } from "../../../../../src/types";
@@ -60,11 +60,10 @@ const mount = (studio: string | null) => {
 it("draws the selected frame fresh whichever tool the Studio opened on", async () => {
   // Opened on another tool; the mockups are picked inside the panel after.
   const { root, seen } = mount("pattern-studio");
-  const started = Date.now();
-  while (seen.url === null && Date.now() - started < 10_000) {
-    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
-  }
-  expect(seen.url?.startsWith("blob:")).toBe(true);
+  await vi.waitFor(() => expect(seen.url?.startsWith("blob:")).toBe(true), {
+    interval: 50,
+    timeout: 10_000,
+  });
   act(() => root.unmount());
 });
 
