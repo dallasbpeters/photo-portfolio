@@ -11,6 +11,7 @@ import {
   type AssetStatus,
 } from "../../../config/assetLibrary";
 import type { Collection } from "../../types";
+import { OptionSelect } from "../ui/option-select";
 
 const SOURCE_LABELS: Record<AssetSource, string> = {
   all: "Everywhere",
@@ -23,6 +24,13 @@ const toggled = (list: AssetStatus[], status: AssetStatus): AssetStatus[] =>
   list.includes(status) ? list.filter((s) => s !== status) : [...list, status];
 
 /** Search and filters on the left, the count on the right. */
+const ratingLabel = (n: number) => {
+  if (n === 0) {
+    return "Any rating";
+  }
+  return n === 5 ? "5 stars" : `${n}+ stars`;
+};
+
 export function AssetFilterBar({
   collections,
   filters,
@@ -68,76 +76,61 @@ export function AssetFilterBar({
             </button>
           ))}
         </div>
-        <select
+        <OptionSelect
           aria-label="Filter by tag"
-          className="admin-field asset-library__select"
-          onChange={(e) =>
-            e.target.value &&
-            onChange({ tags: [...filters.tags, e.target.value] })
-          }
-          value=""
-        >
-          <option value="">Any tag</option>
-          {tags
+          onValueChange={(next) => onChange({ tags: [...filters.tags, next] })}
+          options={tags
             .filter(([tag]) => !filters.tags.includes(tag))
-            .map(([tag, n]) => (
-              <option key={tag} value={tag}>
-                {tag} ({n})
-              </option>
-            ))}
-        </select>
-        <select
+            .map(([tag, n]) => ({ label: `${tag} (${n})`, value: tag }))}
+          placeholder="Any tag"
+          value=""
+          width="fit"
+        />
+        <OptionSelect
           aria-label="Filter by where it's used"
-          className="admin-field asset-library__select"
-          onChange={(e) => onChange({ source: e.target.value as AssetSource })}
+          onValueChange={(next) => onChange({ source: next as AssetSource })}
+          options={Object.entries(SOURCE_LABELS).map(([value, label]) => ({
+            label,
+            value,
+          }))}
           value={filters.source}
-        >
-          {Object.entries(SOURCE_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
+          width="fit"
+        />
         {collections.length > 0 ? (
-          <select
+          <OptionSelect
             aria-label="Filter by collection"
-            className="admin-field asset-library__select"
-            onChange={(e) => onChange({ collection: e.target.value })}
+            onValueChange={(next) => onChange({ collection: next })}
+            options={[
+              { label: "Any collection", value: "all" },
+              ...collections.map((collection) => ({
+                label: collection.name,
+                value: collection.id,
+              })),
+            ]}
             value={filters.collection}
-          >
-            <option value="all">Any collection</option>
-            {collections.map((collection) => (
-              <option key={collection.id} value={collection.id}>
-                {collection.name}
-              </option>
-            ))}
-          </select>
+            width="fit"
+          />
         ) : null}
-        <select
+        <OptionSelect
           aria-label="Minimum rating"
-          className="admin-field asset-library__select"
-          onChange={(e) => onChange({ minRating: Number(e.target.value) })}
-          value={filters.minRating}
-        >
-          <option value={0}>Any rating</option>
-          {[1, 2, 3, 4, 5].map((n) => (
-            <option key={n} value={n}>
-              {n === 5 ? "5 stars" : `${n}+ stars`}
-            </option>
-          ))}
-        </select>
-        <select
+          onValueChange={(next) => onChange({ minRating: Number(next) })}
+          options={[0, 1, 2, 3, 4, 5].map((n) => ({
+            label: ratingLabel(n),
+            value: String(n),
+          }))}
+          value={String(filters.minRating)}
+          width="fit"
+        />
+        <OptionSelect
           aria-label="Sort"
-          className="admin-field asset-library__select"
-          onChange={(e) => onChange({ sort: e.target.value as AssetSort })}
+          onValueChange={(next) => onChange({ sort: next as AssetSort })}
+          options={ASSET_SORTS.map((sort) => ({
+            label: ASSET_SORT_LABELS[sort],
+            value: sort,
+          }))}
           value={filters.sort}
-        >
-          {ASSET_SORTS.map((sort) => (
-            <option key={sort} value={sort}>
-              {ASSET_SORT_LABELS[sort]}
-            </option>
-          ))}
-        </select>
+          width="fit"
+        />
         <span className="asset-library__count">
           {shown} of {total}
         </span>

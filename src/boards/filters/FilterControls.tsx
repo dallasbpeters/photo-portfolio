@@ -1,3 +1,4 @@
+import { OptionSelect } from "../../components/ui/option-select";
 import { ColorWell } from "../ColorWell";
 import {
   controlValue,
@@ -37,20 +38,20 @@ function Control({
   }
   if (control.type === "select") {
     return (
-      <label className="filter-panel__row">
+      <div className="filter-panel__row">
         <span>{control.label}</span>
-        <select
-          className="filter-panel__select"
-          onChange={(e) => onChange(e.target.value)}
+        <OptionSelect
+          aria-label={control.label}
+          onValueChange={onChange}
+          options={(control.options ?? []).map((option) => ({
+            label: option.label,
+            value: String(option.value),
+          }))}
+          size="sm"
+          tone="inherit"
           value={String(value)}
-        >
-          {control.options?.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </label>
+        />
+      </div>
     );
   }
   if (control.type === "toggle") {

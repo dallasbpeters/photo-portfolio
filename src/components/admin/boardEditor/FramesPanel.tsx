@@ -16,6 +16,7 @@ import {
 import { requestFocus } from "../../../boards/canvas/focusRequest";
 import { outputImageOf } from "../../../boards/itemOutput";
 import type { BoardItem } from "../../../types";
+import { OptionSelect } from "../../ui/option-select";
 import "../../../boards/boardChrome.css";
 import "./FramesPanel.css";
 
@@ -99,19 +100,19 @@ export function FramesPanel({
             type="search"
             value={query}
           />
-          <select
+          <OptionSelect
             aria-label="Filter by status"
-            className="panel-field frames-panel__status-filter"
-            onChange={(e) => setStatus(e.target.value as StatusFilter)}
+            onValueChange={(next) => setStatus(next as StatusFilter)}
+            options={[
+              { label: "All", value: "all" },
+              ...FRAME_STATUSES.map((s) => ({
+                label: FRAME_STATUS_LABELS[s],
+                value: s,
+              })),
+            ]}
+            size="sm"
             value={status}
-          >
-            <option value="all">All</option>
-            {FRAME_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {FRAME_STATUS_LABELS[s]}
-              </option>
-            ))}
-          </select>
+          />
         </div>
       ) : null}
 
@@ -216,18 +217,22 @@ function FrameRow({
           {entry.count === 1 ? "item" : "items"}
         </p>
         <div className="frames-panel__controls">
-          <select
-            aria-label="Status"
+          <span
             className={`frames-panel__chip frames-panel__chip--${entry.status}`}
-            onChange={(e) => onStatus(e.target.value as FrameStatus)}
-            value={entry.status}
           >
-            {FRAME_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {FRAME_STATUS_LABELS[s]}
-              </option>
-            ))}
-          </select>
+            <OptionSelect
+              aria-label="Status"
+              onValueChange={(next) => onStatus(next as FrameStatus)}
+              options={FRAME_STATUSES.map((s) => ({
+                label: FRAME_STATUS_LABELS[s],
+                value: s,
+              }))}
+              size="sm"
+              tone="inherit"
+              value={entry.status}
+              width="fit"
+            />
+          </span>
           <input
             aria-label="Tags"
             className="frames-panel__tags"

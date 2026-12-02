@@ -1,6 +1,7 @@
 import { type CSSProperties, useState } from "react";
 import type { TypefaceEntry } from "../../../config/brandKit.js";
 import { parseFontRef } from "../../../config/fontRef.js";
+import { OptionSelect } from "../ui/option-select";
 import { copyText } from "./GuideHub";
 
 /**
@@ -171,36 +172,40 @@ export function TypeTester({
         </p>
         <div className="hub-tester__tools">
           {faces.length > 1 ? (
-            <label className="hub-tester__menu">
+            <div className="hub-tester__menu">
               <span className="hub-tester__label">Typeface</span>
-              <select
-                onChange={(e) => {
-                  setIndex(Number(e.target.value));
+              <OptionSelect
+                aria-label="Typeface"
+                onValueChange={(next) => {
+                  setIndex(Number(next));
                   setWeightAt(null);
                 }}
-                value={index}
-              >
-                {faces.map((f, i) => (
-                  <option key={f.name + f.role} value={i}>
-                    {f.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+                options={faces.map((f, i) => ({
+                  label: f.name,
+                  value: String(i),
+                }))}
+                size="sm"
+                tone="inherit"
+                value={String(index)}
+                width="fit"
+              />
+            </div>
           ) : null}
-          <label className="hub-tester__menu">
+          <div className="hub-tester__menu">
             <span className="hub-tester__label">Weight</span>
-            <select
-              onChange={(e) => setWeightAt(Number(e.target.value))}
-              value={shown}
-            >
-              {weights.map((w, i) => (
-                <option key={w} value={i}>
-                  {weightName(w)}
-                </option>
-              ))}
-            </select>
-          </label>
+            <OptionSelect
+              aria-label="Weight"
+              onValueChange={(next) => setWeightAt(Number(next))}
+              options={weights.map((w, i) => ({
+                label: weightName(w),
+                value: String(i),
+              }))}
+              size="sm"
+              tone="inherit"
+              value={String(shown)}
+              width="fit"
+            />
+          </div>
           <ModeSwitch mode={mode} onMode={setMode} />
           {mode === "specimen" ? (
             <label className="hub-tester__size">

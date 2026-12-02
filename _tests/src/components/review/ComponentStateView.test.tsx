@@ -1,6 +1,7 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it } from "vitest";
+import { page, userEvent } from "vitest/browser";
 import { componentSource } from "../../../../config/componentSource.js";
 import { createStatefulComponent } from "../../../../config/componentStates.js";
 import { newComponentStyleLook } from "../../../../config/componentStyleTransfer.js";
@@ -12,12 +13,27 @@ import {
 import { cleanElement } from "../../../../config/reviewConcept.js";
 import { ReviewConceptElementView } from "../../../../src/components/review/ReviewConceptElementView";
 
-async function choose(select: HTMLSelectElement, value: string) {
-  await act(() => {
-    select.value = value;
-    select.dispatchEvent(new Event("change", { bubbles: true }));
-  });
+const trigger = (scope: Element) => {
+  const found = scope.querySelector<HTMLElement>(
+    "[data-slot='select-trigger']"
+  );
+  if (!found) {
+    throw new Error("Missing state selector");
+  }
+  return found;
+};
+
+/** Opens the state menu and picks its index-th state; returns its name. */
+async function choose(scope: Element, index: number) {
+  await userEvent.click(trigger(scope));
+  const option = page.getByRole("option").nth(index);
+  const name = option.element().textContent ?? "";
+  await option.click();
+  return name;
 }
+
+const shown = (scope: Element) =>
+  scope.querySelector("[data-slot='select-value']")?.textContent;
 
 it("saves named states in the kit and switches only the chosen instance", async () => {
   const original = createStatefulComponent();
@@ -58,12 +74,7 @@ it("saves named states in the kit and switches only the chosen instance", async 
       )
     );
     const [first, second] = host.querySelectorAll(".concept-states");
-    const select = first.querySelector("select");
-    if (!select) {
-      throw new Error("Missing state selector");
-    }
-    expect(select.options[1].text).toBe("Active");
-    await choose(select, "1");
+    expect(await choose(first, 1)).toBe("Active");
     expect(first.querySelector(".concept-group__items")?.textContent).toBe(
       "Active"
     );
@@ -97,10 +108,7 @@ it("opens every card in an existing unnamed stateful row and collapses them toge
   try {
     await act(() => root.render(<ReviewConceptElementView element={row} />));
     expect(rootNode.querySelector("summary")).toBeNull();
-    const selector = rootNode.querySelector("select");
-    if (!selector) {
-      throw new Error("Missing state selector");
-    }
+    trigger(rootNode);
     const cards = rootNode.querySelectorAll(".concept-group__items > *");
     expect(Array.from(cards, (card) => card.textContent)).toEqual([
       "Ingestion",
@@ -108,9 +116,9 @@ it("opens every card in an existing unnamed stateful row and collapses them toge
       "Screening",
     ]);
     expect(rootNode.textContent).not.toContain("State 1");
-    await choose(selector, "1");
+    const second = await choose(rootNode, 1);
     expect(rootNode.querySelector(".concept-group__items")).toBeNull();
-    await choose(selector, "0");
+    await choose(rootNode, 0);
     expect(rootNode.querySelectorAll(".concept-group__items > *")).toHaveLength(
       3
     );
@@ -119,7 +127,7 @@ it("opens every card in an existing unnamed stateful row and collapses them toge
       group: { ...row.group, initialState: 1 },
     });
     await act(() => root.render(<ReviewConceptElementView element={saved} />));
-    expect(rootNode.querySelector("select")?.value).toBe("1");
+    expect(shown(rootNode)).toBe(second);
     expect(componentSource(saved, "Study cards").tsx).toContain("useState(1)");
   } finally {
     await act(() => root.unmount());

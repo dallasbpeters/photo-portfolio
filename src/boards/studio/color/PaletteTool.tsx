@@ -17,6 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { OptionSelect } from "../../../components/ui/option-select";
 import { ColorWell } from "../../ColorWell";
 import { isTyping } from "../../hooks/isTyping";
 import type { StudioComposition } from "../composition";
@@ -31,6 +32,9 @@ import {
 import { paletteComposition } from "./paletteComposition";
 import { colorSwatchSvg } from "./swatches";
 import { useKitPalette } from "./useKitPalette";
+
+/** The role menu's "no role" row; stored as "". */
+const UNASSIGNED = "unassigned";
 
 /**
  * Palette Generator, after Coolors: press Space for a new palette, lock the
@@ -233,28 +237,32 @@ export function PaletteTool({
               }
               value={c}
             />
-            <select
+            <OptionSelect
               aria-label={`Role for color ${i + 1}`}
-              className="studio-palette__role"
-              onChange={(event) =>
+              onValueChange={(next) => {
+                const role = next === UNASSIGNED ? "" : next;
                 setRoles((was) =>
                   Array.from({ length: colors.length }, (_, index) =>
-                    index === i ? event.target.value : (was[index] ?? "")
+                    index === i ? role : (was[index] ?? "")
                   )
-                )
-              }
-              value={roles[i] ?? ""}
-            >
-              <option value="">Unassigned</option>
-              {[
-                ...new Set([...PALETTE_ROLES, ...(roles[i] ? [roles[i]] : [])]),
-              ].map((role) => (
-                <option key={role} value={role}>
-                  {role[0]?.toUpperCase()}
-                  {role.slice(1)}
-                </option>
-              ))}
-            </select>
+                );
+              }}
+              options={[
+                { label: "Unassigned", value: UNASSIGNED },
+                ...[
+                  ...new Set([
+                    ...PALETTE_ROLES,
+                    ...(roles[i] ? [roles[i]] : []),
+                  ]),
+                ].map((role) => ({
+                  label: `${role[0]?.toUpperCase() ?? ""}${role.slice(1)}`,
+                  value: role,
+                })),
+              ]}
+              size="sm"
+              tone="board"
+              value={roles[i] || UNASSIGNED}
+            />
             <button
               className="studio-palette__hex"
               onClick={() => {

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { contrastRatio } from "../../../../config/theme.js";
+import { OptionSelect } from "../../../components/ui/option-select";
 
 export function SchemeContrast({
   colors,
@@ -24,35 +25,33 @@ export function SchemeContrast({
   const fg = choices.find((c) => c.id === foreground) ?? choices[0];
   const bg = choices.find((c) => c.id === background) ?? choices[colors.length];
   const ratio = contrastRatio(fg.hex, bg.hex);
-  const options = choices.map((c) => (
-    <option key={c.id} value={c.id}>
-      {c.label}
-    </option>
-  ));
+  const options = choices.map((c) => ({ label: c.label, value: c.id }));
   return (
     <details className="studio-scheme__contrast">
       <summary>Check contrast</summary>
       <div className="studio-scheme__checks">
-        <label className="studio__field">
+        <div className="studio__field">
           Foreground
-          <select
+          <OptionSelect
             aria-label="Foreground"
-            onChange={(e) => setForeground(e.target.value)}
+            onValueChange={setForeground}
+            options={options}
+            size="sm"
+            tone="board"
             value={fg.id}
-          >
-            {options}
-          </select>
-        </label>
-        <label className="studio__field">
+          />
+        </div>
+        <div className="studio__field">
           Background
-          <select
+          <OptionSelect
             aria-label="Background"
-            onChange={(e) => setBackground(e.target.value)}
+            onValueChange={setBackground}
+            options={options}
+            size="sm"
+            tone="board"
             value={bg.id}
-          >
-            {options}
-          </select>
-        </label>
+          />
+        </div>
         <span
           className="studio-scheme__sample"
           style={{ backgroundColor: bg.hex, color: fg.hex }}

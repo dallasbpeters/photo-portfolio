@@ -65,7 +65,7 @@ it("keeps seven labeled fields and the open icon library inside a resized inspec
         const bounds = cell.getBoundingClientRect();
         expect(bounds.width).toBeGreaterThan(130);
         for (const control of cell.querySelectorAll(
-          "input, summary, [role=listbox], button[aria-haspopup]"
+          "input:not([aria-hidden=true]), summary, [role=listbox], button[aria-haspopup]"
         )) {
           if (!control.getClientRects().length) {
             continue;

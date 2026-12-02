@@ -11,6 +11,7 @@ import {
   printSizeProblem,
   printSpecOf,
 } from "../../../config/printSize";
+import { OptionSelect } from "../../components/ui/option-select";
 import type { BoardItem } from "../../types";
 import type { FitMode } from "./AdSizesPanel";
 import "./PrintSizePanel.css";
@@ -110,22 +111,22 @@ export function PrintSizePanel({
           />
         </button>
         {field("Height (in)", h, setH)}
-        <label className="print-size__field">
+        <div className="print-size__field">
           <span>DPI</span>
-          <select
-            className="panel-field"
-            onChange={(e) => setDpi(e.target.value)}
+          <OptionSelect
+            aria-label="DPI"
+            onValueChange={setDpi}
+            options={[
+              ...new Set([...DPI_CHOICES, Number(dpi) || PRINT_DPI]),
+            ].map((choice) => ({
+              label: String(choice),
+              value: String(choice),
+            }))}
+            size="sm"
+            tone="inherit"
             value={dpi}
-          >
-            {[...new Set([...DPI_CHOICES, Number(dpi) || PRINT_DPI])].map(
-              (choice) => (
-                <option key={choice} value={choice}>
-                  {choice}
-                </option>
-              )
-            )}
-          </select>
-        </label>
+          />
+        </div>
       </div>
       <p className={problem ? "panel-warning" : "panel-hint"}>
         {problem ??

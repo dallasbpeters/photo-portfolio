@@ -10,6 +10,10 @@ import {
   sameFilters,
 } from "../../../config/assetLibrary";
 import { assetLibraryApi } from "../../services/assetLibraryApi";
+import { OptionSelect } from "../ui/option-select";
+
+/** The menu row that clears to every asset. */
+const ALL_VIEWS = "all-assets";
 
 /**
  * Saved views: pick one to apply its filters, name the current filters to
@@ -102,24 +106,22 @@ export function AssetViews({
 
   return (
     <div className="asset-library__views">
-      <select
+      <OptionSelect
         aria-label="Saved views"
-        className="admin-field asset-library__select"
-        onChange={(e) => {
-          const view = views.find((v) => v.id === e.target.value);
+        onValueChange={(next) => {
+          const view = views.find((v) => v.id === next);
           onApply(view ? view.filters : EMPTY_FILTERS);
         }}
-        value={active?.id ?? ""}
-      >
-        <option value="">
-          {isFiltered(filters) ? "Unsaved view" : "All assets"}
-        </option>
-        {views.map((view) => (
-          <option key={view.id} value={view.id}>
-            {view.name}
-          </option>
-        ))}
-      </select>
+        options={[
+          {
+            label: isFiltered(filters) ? "Unsaved view" : "All assets",
+            value: ALL_VIEWS,
+          },
+          ...views.map((view) => ({ label: view.name, value: view.id })),
+        ]}
+        value={active?.id ?? ALL_VIEWS}
+        width="fit"
+      />
       {control}
     </div>
   );
