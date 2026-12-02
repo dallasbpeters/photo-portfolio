@@ -1,6 +1,7 @@
 import type { BrandComponent } from "../src/boards/components/model.js";
 import { cleanProps } from "./canvasComponentProps.js";
 import { bounded } from "./conceptValues.js";
+import { cleanFramerComponent } from "./framerComponent.js";
 import { cleanKitShader } from "./kitShaders.js";
 import type {
   ReviewConceptElement,
@@ -104,13 +105,15 @@ export const cleanCanvas = (
 ) => {
   const canvasComponent =
     kind === "canvas" ? cleanReviewCanvasComponent(raw.canvasComponent) : null;
-  if (kind !== "canvas" && kind !== "shader") {
+  if (kind !== "canvas" && kind !== "shader" && kind !== "framer") {
     return {};
   }
   const shader = kind === "shader" ? cleanKitShader(raw.shader) : null;
+  const framer = kind === "framer" ? cleanFramerComponent(raw.framer) : null;
   const size = raw.canvasSize;
   return {
     ...(shader ? { shader } : {}),
+    ...(framer ? { framer } : {}),
     ...(canvasComponent ? { canvasComponent } : {}),
     ...(size && Number.isFinite(size.width) && Number.isFinite(size.height)
       ? {

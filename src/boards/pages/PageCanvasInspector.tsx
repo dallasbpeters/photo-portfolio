@@ -19,6 +19,7 @@ import {
 import { PageEffectsFields } from "./PageEffectsFields";
 import { PageNumber, PageSelect } from "./PageFields";
 import { PageFrameGridFields, PageGridPlacement } from "./PageFrameGridFields";
+import { PageFramerFields } from "./PageFramerFields";
 import {
   insideInstance,
   PageComponentName,
@@ -98,7 +99,7 @@ function PlacementFields({
       </div>
     );
   }
-  if (element.kind !== "canvas" && element.kind !== "shader") {
+  if (!["canvas", "shader", "framer"].includes(element.kind)) {
     return null;
   }
   const canvasSize = element.canvasSize ??
@@ -306,7 +307,7 @@ function ElementSettings({
   if (!element) {
     return null;
   }
-  const isArtwork = ["canvas", "shader"].includes(element.kind);
+  const isArtwork = ["canvas", "shader", "framer"].includes(element.kind);
   // A variant takes its component's box; the Variant section sizes that.
   const isVariant = (selectedComponent(editor)?.index ?? null) !== null;
   const name = element.text.split("\n")[0].trim();
@@ -325,6 +326,7 @@ function ElementSettings({
           <Trash2 size={14} />
         </button>
       </div>
+      <PageFramerFields editor={editor} key={element.id} />
       <PageVariantFields editor={editor} onEdit={onEditComponent} />
       <PageInstanceFields editor={editor} />
       <PageInteractionFields editor={editor} />

@@ -90,7 +90,9 @@ export function PageSheet({
         const content = (
           <StepElements
             elements={[
-              element.kind === "canvas" || element.kind === "shader"
+              element.kind === "canvas" ||
+              element.kind === "shader" ||
+              element.kind === "framer"
                 ? { ...element, canvasSize: boxOf(page, element.id, i) }
                 : element,
             ]}

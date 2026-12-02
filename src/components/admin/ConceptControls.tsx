@@ -199,4 +199,6 @@ export const ELEMENT_KINDS = optionsOf([
 
 /** A kind's menu label ("Dropdown menu" for menu), or the kind itself. */
 export const kindLabel = (kind: ReviewConceptElementKind): string =>
-  ELEMENT_KINDS.find((option) => option.value === kind)?.label ?? kind;
+  kind === "framer"
+    ? "Framer component"
+    : (ELEMENT_KINDS.find((option) => option.value === kind)?.label ?? kind);
