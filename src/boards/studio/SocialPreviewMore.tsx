@@ -2,7 +2,6 @@ import {
   CalendarDays,
   Globe,
   MapPin,
-  MessageCircle,
   Navigation,
   Phone,
   Share,
@@ -20,14 +19,17 @@ import "./SocialPreviewMore.css";
  * the platform's on-screen size with its picture in the crop the frame sizes
  * use (config/socialSizes.ts).
  *
- * ChatGPT hasn't published how its business profiles and ads are laid out,
- * so those two are drawn from what has been shown publicly and its usual
- * look; check them against the real thing before a launch.
+ * ChatGPT's business profile follows what Business Hub lets an owner set
+ * (beta, Nov 2026): photos, shown square with the first as the cover, name,
+ * one category, a description of up to 300 characters, website, phone and
+ * location, with Get directions, View website and Call buttons. There is no
+ * logo field and no public badge yet, so neither is drawn. The ad is drawn
+ * from what has been shown publicly. Check both against the real thing.
  */
 
 export const MORE_SPECS = {
   "chatgpt-ad": { size: "chatgpt-ad", width: 640 },
-  "chatgpt-profile": { size: "chatgpt-cover", width: 760 },
+  "chatgpt-profile": { size: "chatgpt-photo", width: 420 },
   "facebook-event": { size: "fb-event-cover", width: 680 },
   "google-business-post": { size: "gbp-post", width: 420 },
   "google-business-profile": { size: "gbp-cover", width: 408 },
@@ -138,23 +140,38 @@ function GooglePost({ art, spec }: { art: ReactNode; spec: Spec }) {
 function ChatGptProfile({ art, spec }: { art: ReactNode; spec: Spec }) {
   const brand = useSocialBrand();
   return (
-    <article className="social-mock__chatgpt">
+    <article className="social-mock__chatgpt social-mock__chatgpt-profile">
       <Media radius={16} sizeId={spec.size}>
         {art}
       </Media>
-      <div className="social-mock__chatgpt-who">
-        <Avatar size={56} />
-        <div className="social-mock__who">
-          <strong className="social-mock__page-name">{brand.name}</strong>
-          <small>{brandMetaLine(brand.category, brand.site)}</small>
-        </div>
-        <span className="social-mock__chatgpt-button">
-          <MessageCircle size={14} /> Ask about us
-        </span>
+      <div className="social-mock__who">
+        <strong className="social-mock__page-name">{brand.name}</strong>
+        <small>{brandMetaLine(brand.category, brand.location)}</small>
       </div>
       <p className="social-mock__chatgpt-about">
-        A line about what you do and who it's for.
+        <CopyText placeholder="Your description, up to 300 characters: what you do, who it's for and where." />
       </p>
+      <ul className="social-mock__chatgpt-facts">
+        <li>
+          <Globe size={14} /> {brand.site}
+        </li>
+        {brand.location ? (
+          <li>
+            <MapPin size={14} /> {brand.location}
+          </li>
+        ) : null}
+      </ul>
+      <div className="social-mock__chatgpt-actions">
+        <span className="social-mock__chatgpt-button">
+          <Navigation size={14} /> Get directions
+        </span>
+        <span className="social-mock__chatgpt-button social-mock__chatgpt-button--quiet">
+          <Globe size={14} /> View website
+        </span>
+        <span className="social-mock__chatgpt-button social-mock__chatgpt-button--quiet">
+          <Phone size={14} /> Call
+        </span>
+      </div>
     </article>
   );
 }

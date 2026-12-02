@@ -121,12 +121,41 @@
 }
 
 .social-mock__chatgpt-button {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
   padding: 8px 0.875rem;
-  margin-left: auto;
   font-weight: 600;
   color: #fff;
   background: #0d0d0d;
   border-radius: 999px;
+}
+
+.social-mock__chatgpt-button--quiet {
+  color: #0d0d0d;
+  background: #f4f4f4;
+}
+
+.social-mock__chatgpt-facts {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  font-size: 13px;
+  color: #5d5d5d;
+  list-style: none;
+}
+
+.social-mock__chatgpt-facts li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.social-mock__chatgpt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .social-mock__chatgpt-about,

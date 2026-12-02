@@ -69,7 +69,7 @@ describe("packSizesFor", () => {
       "li-company-cover",
       "li-banner",
       "gbp-cover",
-      "chatgpt-cover",
+      "chatgpt-photo",
     ]) {
       expect(ids.map((s) => s.id)).toContain(id);
     }

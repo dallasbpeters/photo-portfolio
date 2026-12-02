@@ -9,7 +9,7 @@ import type { SocialPreviewId } from "../../../config/socialPreview";
  */
 const EXACT: Record<string, SocialPreviewId> = {
   "chatgpt-ad": "chatgpt-ad",
-  "chatgpt-cover": "chatgpt-profile",
+  "chatgpt-photo": "chatgpt-profile",
   "fb-cover": "facebook-cover",
   "fb-event-cover": "facebook-event",
   "fb-portrait": "facebook-post",
