@@ -413,7 +413,25 @@
 .guide-comment-form__actions {
   display: flex;
   gap: 0.5rem;
+  align-items: center;
   justify-content: flex-end;
+}
+
+/* Quieter than Send: a text button. */
+.guide-comment-form__cancel {
+  height: 2rem;
+  padding-inline: 0.75rem;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--guide-muted);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+
+  &:hover {
+    color: var(--guide-ink);
+  }
 }
 
 @keyframes guide-comment-pop {

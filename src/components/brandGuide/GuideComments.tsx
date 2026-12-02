@@ -117,7 +117,6 @@ export function SectionComment({ section }: { section: string }) {
           </span>
           <textarea
             aria-label={`Comment on ${section}`}
-            // biome-ignore lint/a11y/noAutofocus: the popover opens to type into.
             autoFocus
             maxLength={MAX_COMMENT_BODY}
             onChange={(e) => setBody(e.target.value)}
@@ -127,7 +126,7 @@ export function SectionComment({ section }: { section: string }) {
           />
           <div className="guide-comment-form__actions">
             <button
-              className="guide-btn"
+              className="guide-comment-form__cancel"
               onClick={() => setOpen(false)}
               type="button"
             >
