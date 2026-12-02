@@ -2,6 +2,7 @@ import {
   Fragment,
   type KeyboardEvent,
   type PointerEvent,
+  useEffect,
   useRef,
   useState,
 } from "react";
@@ -206,6 +207,12 @@ export function PageCanvasStage({
     if (!d) {
       return;
     }
+    // The button came up where this handle never heard it: end here rather
+    // than keep resizing with nothing held.
+    if (e.pointerType === "mouse" && e.buttons === 0) {
+      finish();
+      return;
+    }
     const gesture: Gesture = {
       before: d.before,
       dx: (e.clientX - d.x) / d.scale,
@@ -234,6 +241,28 @@ export function PageCanvasStage({
     drag.current = null;
     setPreview(null);
   };
+  // A release must end the drag wherever it lands. The handle holds pointer
+  // capture, but a layer redrawn under it (a shader resizing its canvas on
+  // every move) can take that capture away, and the pointerup then goes to
+  // the page: the corner stayed stuck to the mouse.
+  const dragging = preview !== null;
+  const endRef = useRef({ cancel, finish });
+  endRef.current = { cancel, finish };
+  useEffect(() => {
+    if (!dragging) {
+      return;
+    }
+    const up = () => endRef.current.finish();
+    const stop = () => endRef.current.cancel();
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", stop);
+    window.addEventListener("blur", up);
+    return () => {
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", stop);
+      window.removeEventListener("blur", up);
+    };
+  }, [dragging]);
   const nudge = (e: KeyboardEvent, id: string) => {
     const direction = {
       ArrowDown: [0, 1],
