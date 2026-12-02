@@ -10,7 +10,9 @@ const mount = () => {
   document.body.append(host);
   const root = createRoot(host);
   act(() =>
-    root.render(<GuideFilm film={{ label: "Brand film", url: "about:blank" }} />)
+    root.render(
+      <GuideFilm film={{ label: "Brand film", url: "about:blank" }} />
+    )
   );
   return {
     host,
