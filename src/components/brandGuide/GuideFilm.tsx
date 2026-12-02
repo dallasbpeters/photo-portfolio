@@ -1,6 +1,7 @@
 import { Pause, Play, Volume2, VolumeX, X } from "lucide-react";
 import {
   type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
   type RefObject,
   useCallback,
   useEffect,
@@ -13,8 +14,8 @@ import posthog from "../../lib/posthog";
 import "./GuideFilm.css";
 
 /**
- * The brand film in the guide's hero. In the card it loops, muted, with a
- * Play button over it; pressed, the card itself grows out to fill the
+ * The brand film in the guide's hero. In the card it loops, muted, and the
+ * mouse pointer over it becomes a "Play film" pill that follows it; pressed, the card itself grows out to fill the
  * screen and the film starts again from the top with sound, with its own
  * controls. Closing (the X, Escape, or the film ending) shrinks it back
  * into the card, where it carries on looping quietly.
@@ -286,6 +287,20 @@ export function GuideFilm({ film }: { film: KitFilm }) {
     }
   };
 
+  // The Play pill rides on the mouse pointer over the card, in place of the
+  // pointer itself, as Perplexity's "Play reel" does. Touch and the keyboard
+  // see it resting in the middle (GuideFilm.css).
+  const follow = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType !== "mouse") {
+      return;
+    }
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--px", `${e.clientX - r.left}px`);
+    el.style.setProperty("--py", `${e.clientY - r.top}px`);
+    el.removeAttribute("data-away");
+  };
+
   const toggleMute = () => {
     const v = video.current;
     if (v) {
@@ -351,14 +366,20 @@ export function GuideFilm({ film }: { film: KitFilm }) {
           <button
             aria-label={`Play ${name}`}
             className="guide-film__play"
+            data-away=""
             onClick={expand}
+            onPointerEnter={follow}
+            onPointerLeave={(e) =>
+              e.currentTarget.setAttribute("data-away", "")
+            }
+            onPointerMove={follow}
             ref={playButton}
             type="button"
           >
-            <span className="guide-film__play-dot">
-              <Play aria-hidden fill="currentColor" size={14} />
+            <span aria-hidden className="guide-film__pill">
+              <Play fill="currentColor" size={14} />
+              Play film
             </span>
-            <span className="guide-film__play-label">Play film</span>
           </button>
         )}
       </div>

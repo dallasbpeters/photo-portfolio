@@ -41,17 +41,19 @@
   object-fit: contain;
 }
 
-/* The whole card is the button; its label sits in the corner. */
+/*
+ * The whole card is the button. Its "Play film" pill rests in the middle
+ * and, under a mouse, takes the pointer's place and follows it (--px, --py
+ * set in GuideFilm.tsx), fading out when the pointer leaves the card, as
+ * Perplexity's "Play reel" does.
+ */
 .guide-film__play {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-start;
-  padding: clamp(0.75rem, 2vw, 1.5rem);
-  color: #fff;
+  padding: 0;
+  color: inherit;
   cursor: pointer;
-  background: linear-gradient(to top, rgb(0 0 0 / 0.35), transparent 40%);
+  background: none;
   border: 0;
 }
 
@@ -61,32 +63,61 @@
   border-radius: inherit;
 }
 
-.guide-film__play-label,
-.guide-film__play-dot {
+.guide-film__pill {
+  position: absolute;
+  top: var(--py, 50%);
+  left: var(--px, 50%);
   display: inline-flex;
+  gap: 0.5rem;
   align-items: center;
-  height: 2.5rem;
-  background: rgb(255 255 255 / 0.16);
-  backdrop-filter: blur(14px);
-}
-
-.guide-film__play-dot {
-  justify-content: center;
-  width: 2.5rem;
-  border-radius: 50%;
-}
-
-.guide-film__play-label {
-  padding-inline: 1rem;
-  margin-left: 0.25rem;
-  font-size: 0.875rem;
+  height: 2.75rem;
+  padding-inline: 1.125rem 1.25rem;
+  font-size: 0.9375rem;
   font-weight: 500;
+  line-height: 1;
+  color: #111;
+  white-space: nowrap;
+  pointer-events: none;
+  background: #f9f8f6;
   border-radius: 999px;
+  translate: -50% -50%;
+  transition:
+    opacity 0.2s ease-out,
+    scale 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.guide-film__play:hover .guide-film__play-label,
-.guide-film__play:hover .guide-film__play-dot {
-  background: rgb(255 255 255 / 0.26);
+.guide-film__play:active .guide-film__pill {
+  scale: 0.88;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .guide-film__play {
+    cursor: none;
+  }
+
+  .guide-film__play[data-away] .guide-film__pill {
+    opacity: 0;
+    scale: 0.4;
+  }
+
+  /* The keyboard brings it back, in the middle. */
+  .guide-film__play[data-away]:focus-visible .guide-film__pill {
+    top: 50%;
+    left: 50%;
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-film__pill {
+    transition: opacity 0.2s ease-out;
+  }
+
+  .guide-film__play:active .guide-film__pill,
+  .guide-film__play[data-away] .guide-film__pill {
+    scale: 1;
+  }
 }
 
 /* Full screen: a close button and a bar along the foot. */
