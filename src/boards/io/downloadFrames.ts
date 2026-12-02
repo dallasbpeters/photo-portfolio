@@ -1,5 +1,5 @@
 import type { ZipFile } from "../../lib/zip";
-import type { BoardItem } from "../../types";
+import type { BoardItem, BoardWire } from "../../types";
 import { exportWidthFor } from "../creative/exportPng";
 import { downloadableFrames } from "./downloadableFrames";
 import { renderFrameAt } from "./frameRender";
@@ -89,7 +89,9 @@ export const frameFiles = async (
   onProgress: (done: number, total: number) => void,
   frames: BoardItem[] = downloadableFrames(items),
   /** How many times the frame's size: 1, 2 (the default) or 3. */
-  density = 2
+  density = 2,
+  /** The board's wires, so a shader on a frame draws with its input. */
+  wires: BoardWire[] = []
 ): Promise<{ failed: string[]; files: ZipFile[] }> => {
   const names = frameFileNames(frames);
   const encoder = new TextEncoder();
@@ -100,7 +102,9 @@ export const frameFiles = async (
     onProgress(i, frames.length);
     try {
       // biome-ignore lint/performance/noAwaitInLoops: one full canvas at a time
-      const png = await bytesOf(await renderFrameAt(frame, items, density));
+      const png = await bytesOf(
+        await renderFrameAt(frame, items, density, wires)
+      );
       files.push(
         { bytes: png, name: `png/${name}.png` },
         {
