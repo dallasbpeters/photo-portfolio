@@ -32,6 +32,7 @@ import {
 import { PageInteractionFields } from "./PageInteractionFields";
 import { PageLayoutItemFields } from "./PageLayoutItemFields";
 import { PageSection } from "./PageSection";
+import { PageShaderFields } from "./PageShaderFields";
 import { PageLinkFields, PageRouteFields } from "./PageSiteFields";
 import { PageTooltipFields } from "./PageTooltipFields";
 import { PageVariantFields, selectedComponent } from "./PageVariantFields";
@@ -341,6 +342,7 @@ function ElementSettings({
       ) : null}
       <PageCanvasPropFields element={element} onChange={patchElement} />
       <PageFramerFields editor={editor} key={element.id} />
+      <PageShaderFields editor={editor} />
       <PageVariantFields editor={editor} onEdit={onEditComponent} />
       <PageInstanceFields editor={editor} />
       <PageInteractionFields editor={editor} />
