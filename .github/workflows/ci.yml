@@ -55,8 +55,18 @@ jobs:
       - name: Lint
         run: pnpm exec ultracite check
 
-      - name: Test
-        run: pnpm test
+      # Two halves, each in a fresh Chromium. One browser running all 600+
+      # files dies part-way through ("Browser connection was closed while
+      # running tests") once it has 500-590 files behind it, in whichever
+      # file happens to be running at the time: newShaders, PinWcagLinks and
+      # ConceptPanelToggle on 2 December, with every assertion passing. Every
+      # file still runs; no browser has to carry the whole suite.
+      - name: Test (1 of 2)
+        run: pnpm test --shard=1/2
+
+      - name: Test (2 of 2)
+        if: ${{ !cancelled() }}
+        run: pnpm test --shard=2/2
 
       - name: Build
         run: pnpm build
