@@ -355,14 +355,14 @@ export const SOCIAL_SIZES: SocialSize[] = [
     w: 720,
   },
 
-  // ChatGPT: the Business Hub's own recommendation. Where the logo sits over
-  // the cover isn't published yet, so it isn't drawn.
+  // ChatGPT: Business Hub shows profile photos square (the first is the
+  // cover) and asks for 1080×1080 or more, JPEG or PNG under 10 MB.
   {
     group: "ChatGPT",
-    h: 400,
-    id: "chatgpt-cover",
-    label: "Business profile cover",
-    w: 1200,
+    h: 1080,
+    id: "chatgpt-photo",
+    label: "Business profile photo",
+    w: 1080,
   },
   {
     group: "ChatGPT",

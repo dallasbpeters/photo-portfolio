@@ -242,6 +242,14 @@ export interface HandStep {
 }
 
 export const HAND_STEPS: Partial<Record<GuidePlatform, HandStep>> = {
+  // Business Hub has no API for photos yet: the owner uploads them.
+  "chatgpt-profile": {
+    href: "https://chatgpt.com/",
+    label: "ChatGPT",
+    network: "chatgpt",
+    steps:
+      "In the sidebar open Business Hub, then Edit business info, then Photos. Upload the PNG, drag it first if it's the cover, then Submit.",
+  },
   "facebook-cover": {
     href: "https://www.facebook.com/pages/?category=your_pages",
     label: "Facebook",

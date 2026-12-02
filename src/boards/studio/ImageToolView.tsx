@@ -68,7 +68,6 @@ export const SIZES = [
   { h: 500, label: "X header 1500×500", w: 1500 },
   { h: 315, label: "Facebook cover 851×315", w: 851 },
   { h: 1440, label: "YouTube banner 2560×1440", w: 2560 },
-  { h: 400, label: "ChatGPT cover 1200×400", w: 1200 },
 ] as const;
 
 const loadImage = (url: string): Promise<HTMLImageElement> =>
