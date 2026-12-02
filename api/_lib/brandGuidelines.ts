@@ -2,6 +2,7 @@ import {
   type BrandGuidelines,
   EMPTY_GUIDELINES,
   hasGuidelines,
+  rationaleFor,
   sanitizeGuidelines,
 } from "../../config/brandGuidelines.js";
 import { designMd } from "../../config/designMd.js";
@@ -49,8 +50,59 @@ Rules:
   - Describe what is true of the typeface as you know it. Where you do not know a face, reason from its name, role and weights rather than inventing its history, designer or features.
 - No emoji. Plain, confident prose.`;
 
-const prompt = (md: string): string =>
-  `Here is the brand as structured facts (its DESIGN.md), including its voice and any notes:\n\n${md}\n\nWrite this brand's deep analysis as JSON, following the system message. Base it on these facts and the brand's voice; do not restate its colours, and name its fonts only in "typography".`;
+interface Face {
+  name: string;
+  role: string;
+}
+
+/** "Geist (body), Literata (headline), Space Mono (mono)". */
+const faceList = (faces: Face[]): string =>
+  faces.map((f) => (f.role ? `${f.name} (${f.role})` : f.name)).join(", ");
+
+const prompt = (md: string, faces: Face[]): string =>
+  `Here is the brand as structured facts (its DESIGN.md), including its voice and any notes:\n\n${md}\n\nWrite this brand's deep analysis as JSON, following the system message. Base it on these facts and the brand's voice; do not restate its colours, and name its fonts only in "typography".${
+    faces.length
+      ? `\n\nThe brand has ${faces.length} typeface${faces.length === 1 ? "" : "s"}: ${faceList(faces)}. "typography.faces" must have exactly one entry for each of them, a mono or code face included, and "approach" and "pairing" must speak to all of them.`
+      : ""
+  }`;
+
+const FACES_SYSTEM = `You are a brand strategist. Write the reasoning for the typefaces you are given, for a designer who has to defend the choice.
+
+Reply with JSON only, no prose, no code fences:
+{"faces":[{"name":"","why":"","use":""}]}
+
+One entry per typeface given, "name" exactly as given. "why" is 2 to 3 sentences on why it fits this brand: the character of its letterforms, how it reads at the sizes it is given, and which part of the brand's personality it carries. "use" is one or two sentences on the job it does: the role, the weights, and where it should and should not appear. For a mono or code face, say what it is for (code, data, labels, numbers) and where it must not be used. Where you do not know a face, reason from its name, role and weights rather than inventing its history. No emoji.`;
+
+/**
+ * The reasoning for faces the analysis left out. The model tends to drop a
+ * mono face it sees as secondary, and the guide then reads every reason as
+ * out of date, so each missing face is asked for on its own.
+ */
+const missingFaces = async (
+  kit: BrandKitDto,
+  md: string,
+  missing: Face[]
+): Promise<BrandGuidelines["typography"]["faces"]> => {
+  const reply = await describeWithClaude(
+    kit.resolvedDoc.onBrand.slice(0, 1),
+    FACES_SYSTEM,
+    `The brand, as structured facts:\n\n${md}\n\nWrite the reasoning for these typefaces only: ${faceList(missing)}.`,
+    1500
+  );
+  const start = reply.indexOf("{");
+  const end = reply.lastIndexOf("}");
+  if (start < 0 || end <= start) {
+    return [];
+  }
+  try {
+    const { faces } = JSON.parse(reply.slice(start, end + 1)) as {
+      faces?: unknown;
+    };
+    return sanitizeGuidelines({ typography: { faces } }).typography.faces;
+  } catch {
+    return [];
+  }
+};
 
 /** The analysis out of a model reply, tolerating fences or stray prose. */
 const parse = (text: string): BrandGuidelines => {
@@ -75,10 +127,14 @@ export const writeGuidelines = async (
     parentName: kit.parentName,
     version: kit.version,
   });
+  const faces: Face[] = kit.resolvedDoc.typefaces.map((f) => ({
+    name: f.name,
+    role: f.role,
+  }));
   const reply = await describeWithClaude(
     kit.resolvedDoc.onBrand.slice(0, 3),
     SYSTEM,
-    prompt(md),
+    prompt(md, faces),
     // The type reasoning added a few hundred words to the reply.
     5000
   );
@@ -86,5 +142,18 @@ export const writeGuidelines = async (
   if (!hasGuidelines(guidelines)) {
     throw new Error("The analysis came back empty");
   }
-  return guidelines;
+  const missing = faces.filter(
+    (f) => !rationaleFor(guidelines.typography, f.name)
+  );
+  if (missing.length === 0) {
+    return guidelines;
+  }
+  const added = await missingFaces(kit, md, missing).catch(() => []);
+  return {
+    ...guidelines,
+    typography: {
+      ...guidelines.typography,
+      faces: [...guidelines.typography.faces, ...added],
+    },
+  };
 };
