@@ -23,6 +23,7 @@ import { PageNumber, PageSelect } from "./PageFields";
 import { PageSection } from "./PageSection";
 import type { usePageCanvas } from "./usePageCanvas";
 import "./PageComponentEditor.css";
+import { layerText } from "../../../config/conceptKinds.js";
 
 type Editor = ReturnType<typeof usePageCanvas>;
 
@@ -44,7 +45,7 @@ const isVariant = (layers: ReviewConceptElement[], id: string) =>
   );
 
 const layerName = (layer: ReviewConceptElement) =>
-  layer.text.split("\n")[0].trim() || layer.kind;
+  layerText(layer) || layer.kind;
 
 function Rule({
   layers,

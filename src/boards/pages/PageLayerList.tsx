@@ -1,12 +1,14 @@
 import { Collapsible } from "@base-ui/react/collapsible";
 import { ChevronRight, EyeOff, Ungroup } from "lucide-react";
+import { useState } from "react";
 import { MAX_SLOT_DEPTH } from "../../../config/conceptSlots.js";
 import { layerSlots } from "../../../config/pageLayerMove.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { SortableList } from "../../components/admin/SortableList";
 import { hoverLayer } from "./layerHover";
-import { layerIcon, layerKindName } from "./layerIcons";
+import { layerIcon, layerLabel } from "./layerIcons";
 import { useLayerDrag } from "./PageLayerDrag";
+import { PageLayerRename } from "./PageLayerRename";
 
 interface LayerListProps {
   depth?: number;
@@ -34,13 +36,13 @@ export function PageLayerList({
   onUngroup,
 }: LayerListProps) {
   const drag = useLayerDrag();
+  // The layer whose name is being typed, Framer's double-click to rename.
+  const [renaming, setRenaming] = useState<string | null>(null);
   const update = (item: ReviewConceptElement) =>
     onChange(elements.map((el) => (el.id === item.id ? item : el)));
   return (
     <SortableList
-      itemLabel={(el) =>
-        `${el.kind} layer ${el.text.split("\n")[0] || layerKindName(el.kind)}`
-      }
+      itemLabel={(el) => `${el.kind} layer ${layerLabel(el)}`}
       items={elements}
       nativeDrag={drag.enabled}
       onReorder={(ids) => {
@@ -55,7 +57,7 @@ export function PageLayerList({
       }}
     >
       {(el, { compact, handle }) => {
-        const label = el.text.split("\n")[0] || layerKindName(el.kind);
+        const label = layerLabel(el);
         const slots = layerSlots(el.kind).flatMap((name) => {
           const slot = el.slots?.[name];
           return slot?.elements.length ||
@@ -80,38 +82,57 @@ export function PageLayerList({
                 <ChevronRight aria-hidden size={14} />
               </Collapsible.Trigger>
             )}
-            <button
-              aria-pressed={selected === el.id || selection.includes(el.id)}
-              className="page-builder__layer"
-              data-hidden={hidden?.ids.includes(el.id) || undefined}
-              data-layer-id={el.id}
-              draggable={drag.enabled}
-              onClick={(event) =>
-                event.shiftKey && onToggle && depth === 0
-                  ? onToggle(el.id)
-                  : onSelect(el.id)
-              }
-              onPointerEnter={(event) => hoverLayer(event.currentTarget, el.id)}
-              onPointerLeave={(event) => hoverLayer(event.currentTarget, null)}
-              title={el.kind}
-              type="button"
-            >
-              <Icon
-                aria-hidden
-                className="page-builder__layer-icon"
-                size={14}
+            {renaming === el.id ? (
+              <PageLayerRename
+                name={label}
+                onDone={(name) => {
+                  setRenaming(null);
+                  const next = name?.trim();
+                  if (name !== null && next !== label) {
+                    const { layerName: _, ...rest } = el;
+                    update(next ? { ...rest, layerName: next } : rest);
+                  }
+                }}
               />
-              <span className="page-builder__layer-kind">{el.kind} </span>
-              <span className="page-builder__layer-name">{label}</span>
-              {hidden?.ids.includes(el.id) ? (
-                <EyeOff
-                  aria-label={`Hidden on ${hidden.on}`}
-                  className="page-builder__layer-hidden"
-                  role="img"
-                  size={12}
+            ) : (
+              <button
+                aria-pressed={selected === el.id || selection.includes(el.id)}
+                className="page-builder__layer"
+                data-hidden={hidden?.ids.includes(el.id) || undefined}
+                data-layer-id={el.id}
+                draggable={drag.enabled}
+                onClick={(event) =>
+                  event.shiftKey && onToggle && depth === 0
+                    ? onToggle(el.id)
+                    : onSelect(el.id)
+                }
+                onDoubleClick={() => setRenaming(el.id)}
+                onPointerEnter={(event) =>
+                  hoverLayer(event.currentTarget, el.id)
+                }
+                onPointerLeave={(event) =>
+                  hoverLayer(event.currentTarget, null)
+                }
+                title={`${el.kind}: double-click to rename`}
+                type="button"
+              >
+                <Icon
+                  aria-hidden
+                  className="page-builder__layer-icon"
+                  size={14}
                 />
-              ) : null}
-            </button>
+                <span className="page-builder__layer-kind">{el.kind} </span>
+                <span className="page-builder__layer-name">{label}</span>
+                {hidden?.ids.includes(el.id) ? (
+                  <EyeOff
+                    aria-label={`Hidden on ${hidden.on}`}
+                    className="page-builder__layer-hidden"
+                    role="img"
+                    size={12}
+                  />
+                ) : null}
+              </button>
+            )}
             {el.kind === "group" && onUngroup ? (
               <button
                 aria-label={`Ungroup ${label}`}

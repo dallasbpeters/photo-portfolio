@@ -32,6 +32,7 @@ import { FRAMER_INSERT } from "./PageFramerFields";
 import { KIT_SHADER, PageInsertPanel, STOCK_SHADER } from "./PageInsertPanel";
 import { LayerDragProvider } from "./PageLayerDrag";
 import { PageLayerList } from "./PageLayerList";
+import { useCanvasNav } from "./pageCanvasNav";
 import { type LibraryPlacement, libraryDrop } from "./pageLibraryDrag";
 import { canvasShortcut, escapeSelection } from "./pageShortcuts";
 import { usePageZoom } from "./pageZoom";
@@ -221,6 +222,10 @@ export function PageCanvasEditor({
   const widths = usePanelWidths("page-builder:panels", 0.32);
   const dialog = usePageEditorDialog(onClose);
   const zoom = usePageZoom(editor.layout.width);
+  const canvasRef = useCanvasNav({
+    pageWidth: editor.layout.width,
+    setZoom: zoom.setZoom,
+  });
   const { page, doc, selected, setSelected, playing, setPlaying, at } = editor;
   const cms = useSiteCms();
   // A collection opened from the CMS tab, shown over the canvas.
@@ -290,7 +295,7 @@ export function PageCanvasEditor({
         onOpenCollection={setCollectionId}
       />
       <PanelEdge label="component library" panels={widths} side="left" />
-      <main className="page-builder__main">
+      <main className="page-builder__main" ref={canvasRef}>
         {cms && cmsOpen && view === "cms" ? (
           <CmsCollectionView
             cms={cms}

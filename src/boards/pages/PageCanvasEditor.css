@@ -543,3 +543,21 @@
   min-width: 3.5rem;
   font-variant-numeric: tabular-nums;
 }
+/* Renaming a layer: the row becomes its own field, same size. */
+.page-builder__layer-rename {
+  min-width: 0;
+  font: inherit;
+  font-size: 0.75rem;
+  outline: none;
+  background: var(--color-board-surface);
+  border-color: var(--color-board-ink);
+}
+/* Space held over the canvas: everything under it pans (pageCanvasNav.ts). */
+.page-builder__main[data-pan],
+.page-builder__main[data-pan] * {
+  cursor: grab;
+}
+.page-builder__main[data-panning],
+.page-builder__main[data-panning] * {
+  cursor: grabbing;
+}
