@@ -19,6 +19,7 @@ import { Input } from "../ui/input";
 import { BrandKitCanvasComponents } from "./BrandKitCanvasComponents";
 import { BrandKitComponents } from "./BrandKitComponents";
 import { CssImport, LookPicker, PaletteEditor } from "./BrandKitFields";
+import { BrandKitFilm } from "./BrandKitFilm";
 import { LibraryPicker } from "./BrandKitLibrary";
 import { LogoEditor } from "./BrandKitLogoEditor";
 import { BrandKitLogoLink } from "./BrandKitLogoLink";
@@ -74,6 +75,7 @@ const BLOCK_IDS = [
   "nodeStyle",
   "canvasComponents",
   "shaders",
+  "film",
   "motion",
   "preview",
   "palette",
@@ -359,6 +361,7 @@ export function KitEditor({
           "Shaders",
           <BrandKitShaders doc={doc} effective={effective} onChange={setDoc} />
         )}
+        {block("film", "Film", <BrandKitFilm doc={doc} onChange={setDoc} />)}
         {block(
           "motion",
           "Motion",

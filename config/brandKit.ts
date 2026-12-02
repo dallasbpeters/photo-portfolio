@@ -25,6 +25,7 @@ import { isAdobeKitId, isFontFamilyName, isFontRef } from "./fontRef.js";
 import { cleanGuidePages, type GuidePage } from "./guidePages.js";
 import { cleanGuideSlots, type GuideSlot } from "./guideSlots.js";
 import { cleanGuidePosts, type GuidePost } from "./guideSocialPosts.js";
+import { cleanKitFilm, type KitFilm } from "./kitFilm.js";
 import { cleanKitMotion, type KitMotion } from "./kitMotion.js";
 import { cleanKitShaders, type KitShader } from "./kitShaders.js";
 import { type KitShadows, sanitizeKitShadows } from "./kitShadows.js";
@@ -190,6 +191,11 @@ export interface BrandKitDoc {
   componentStyles: ConceptStyle[];
   /** Another kit whose styles this one follows (kitComponentLink.ts). */
   componentsFrom: string | null;
+  /**
+   * The brand film, played in the guide's hero (config/kitFilm.ts), or none.
+   * Optional so documents written before it read as having none.
+   */
+  film?: KitFilm | null;
   /** The guideline pages: frames on a board, shown live in the guide. */
   guidelinePages: GuidePage[];
   guidelines: BrandGuidelines;
@@ -250,6 +256,7 @@ export const EMPTY_KIT: BrandKitDoc = {
   canvasComponentOrder: [],
   componentStyles: [],
   componentsFrom: null,
+  film: null,
   guidelinePages: [],
   guidelines: EMPTY_GUIDELINES,
   guideSlots: [],
@@ -371,6 +378,7 @@ export const sanitizeKitDoc = (input: unknown): BrandKitDoc => {
       typeof raw.componentsFrom === "string" && UUID.test(raw.componentsFrom)
         ? raw.componentsFrom.toLowerCase()
         : null,
+    film: cleanKitFilm(raw.film),
     guidelinePages: cleanGuidePages(raw.guidelinePages),
     guidelines: sanitizeGuidelines(raw.guidelines),
     guideSlots: cleanGuideSlots(raw.guideSlots),
@@ -505,6 +513,7 @@ export const resolveKitDoc = (
       parent.componentStyles
     ),
     componentsFrom: child.componentsFrom ?? parent.componentsFrom,
+    film: child.film ?? parent.film ?? null,
     guidelinePages: child.guidelinePages,
     guidelines: hasGuidelines(child.guidelines)
       ? child.guidelines
@@ -561,6 +570,7 @@ export const inheritedParts = (
     ["type scale", !child.typeScale && Boolean(parent.typeScale)],
     ["shadows", !child.shadows && Boolean(parent.shadows)],
     ["look", !child.look && Boolean(parent.look)],
+    ["film", !child.film && Boolean(parent.film)],
     ["voice", !child.voice.trim() && Boolean(parent.voice.trim())],
     [
       "library",

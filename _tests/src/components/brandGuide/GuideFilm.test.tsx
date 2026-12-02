@@ -1,0 +1,58 @@
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import { expect, it, vi } from "vitest";
+import { GuideFilm } from "../../../../src/components/brandGuide/GuideFilm";
+
+const mount = () => {
+  const host = document.createElement("div");
+  host.style.width = "800px";
+  host.style.setProperty("--guide-bar-h", "0px");
+  document.body.append(host);
+  const root = createRoot(host);
+  act(() =>
+    root.render(<GuideFilm film={{ label: "Brand film", url: "about:blank" }} />)
+  );
+  return {
+    host,
+    unmount: () => {
+      act(() => root.unmount());
+      host.remove();
+    },
+  };
+};
+
+it("loops muted in its card, with a Play button named for the film", () => {
+  const { host, unmount } = mount();
+  const video = host.querySelector("video");
+  expect(video?.muted).toBe(true);
+  expect(video?.loop).toBe(true);
+  expect(host.querySelector("[aria-label='Play Brand film']")).not.toBeNull();
+  unmount();
+});
+
+it("opens full screen with sound and closes back into the card", async () => {
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+  const { host, unmount } = mount();
+  const stage = host.querySelector<HTMLElement>(".guide-film__stage");
+  act(() =>
+    host.querySelector<HTMLButtonElement>(".guide-film__play")?.click()
+  );
+  expect(stage?.dataset.open).toBe("true");
+  expect(getComputedStyle(stage as HTMLElement).position).toBe("fixed");
+  expect(host.querySelector("video")?.muted).toBe(false);
+  expect(document.activeElement?.getAttribute("aria-label")).toBe(
+    "Close Brand film"
+  );
+  expect(document.documentElement.style.overflow).toBe("hidden");
+
+  act(() => {
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+  });
+  await vi.waitFor(() => expect(stage?.dataset.open).toBeUndefined(), {
+    timeout: 2000,
+  });
+  expect(host.querySelector("video")?.muted).toBe(true);
+  expect(document.documentElement.style.overflow).toBe("");
+  unmount();
+  vi.restoreAllMocks();
+});
