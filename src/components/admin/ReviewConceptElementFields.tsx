@@ -19,7 +19,6 @@ import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import { Input } from "../ui/input";
 import { ComponentStyleClipboard } from "./ComponentStyleClipboard";
-import { ConceptAvatarFields } from "./ConceptAvatarFields";
 import { BoxGroup } from "./ConceptBoxFields";
 import {
   ConceptField,
@@ -32,6 +31,7 @@ import { LayerListBoundary } from "./ConceptElementList";
 import { ConceptFlexFields } from "./ConceptFlexFields";
 import { ConceptFontField } from "./ConceptFontField";
 import { ConceptGridItemFields } from "./ConceptGridItemFields";
+import { ConceptMediaFields } from "./ConceptImageFields";
 import { LogoGroup } from "./ConceptLogoFields";
 import { MenuGroup } from "./ConceptMenuFields";
 import { ConceptSlotFields, SlotFields } from "./ConceptSlotFields";
@@ -270,6 +270,7 @@ function KindGroups({
       element.kind === "icon" ||
       element.kind === "text" ||
       element.kind === "avatar" ||
+      element.kind === "image" ||
       element.kind === "logo" ||
       element.kind === "navbar" ||
       lookOnly ||
@@ -326,16 +327,12 @@ function KindGroups({
           showClose={canEditProp("toastClose")}
         />
       ) : null}
-      {element.kind === "avatar" &&
-      canEditAnyProp("avatarUrl", "avatarInitials") ? (
-        <ConceptAvatarFields
-          element={element}
-          key={element.id}
-          onChange={onChange}
-          showImage={canEditProp("avatarUrl")}
-          showInitials={canEditProp("avatarInitials")}
-        />
-      ) : null}
+      <ConceptMediaFields
+        brandDoc={brandDoc}
+        canEditProp={canEditProp}
+        element={element}
+        onChange={onChange}
+      />
       {element.kind === "logo" && canEditAnyProp("logoUrl", "logoHeight") ? (
         <LogoGroup
           brandDoc={brandDoc}
@@ -659,7 +656,8 @@ export function ReviewConceptElementFields({
             lookOnly={lookOnly}
             onChange={onChange}
           />
-          {canEditAnyProp(
+          {element.kind !== "image" &&
+          canEditAnyProp(
             "fontFamily",
             "fontId",
             "fontRef",

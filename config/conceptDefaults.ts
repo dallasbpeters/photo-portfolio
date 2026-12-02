@@ -105,6 +105,7 @@ const elementText: Record<ReviewConceptElementKind, string> = {
   framer: "Framer component",
   group: "",
   icon: "",
+  image: "",
   input: "",
   label: "Email address",
   link: "Learn more",
@@ -323,6 +324,10 @@ export const createConceptElement = (
           background: paletteColor(brandDoc, ["tint", "surface"], "#e4e7ec"),
           radius: 48,
         }
+      : {}),
+    // An image is its picture: no surface, padding or corners of its own.
+    ...(kind === "image"
+      ? { background: "transparent", paddingX: 0, paddingY: 0, radius: 0 }
       : {}),
     ...(kind === "badge" ? badgeLook(brandDoc) : {}),
     ...(kind === "tag" ? tagLook(brandDoc) : {}),

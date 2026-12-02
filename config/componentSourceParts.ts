@@ -411,6 +411,13 @@ export const logoMarkup = (el: ReviewConceptElement): Markup => ({
   tag: "img",
 });
 
+/** A picture filling its box, cropped, fitted or stretched as it was set. */
+export const imageMarkup = (el: ReviewConceptElement): Markup => ({
+  attrs: `src=${JSON.stringify(el.imageUrl ?? "")} alt=${JSON.stringify(el.imageAlt ?? "")}`,
+  css: `& { display: block; width: 100%; height: 100%; object-fit: ${el.imageFit ?? "cover"}; }`,
+  tag: "img",
+});
+
 /** The slots' body and their children's CSS; the class is filled in later. */
 export const withSlots = (
   el: ReviewConceptElement,

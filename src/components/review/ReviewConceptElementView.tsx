@@ -26,6 +26,7 @@ import { ButtonGroupPreview } from "./ConceptButtonGroupPreview";
 import { ConceptHover } from "./ConceptHover";
 import { ConceptIcon, ConceptIconText } from "./ConceptIcon";
 import { ConceptItemFrame } from "./ConceptItemFrame";
+import { ImagePreview, LogoPreview } from "./ConceptMediaPreview";
 import { ConceptTooltip } from "./ConceptTooltip";
 import { conceptMenuProps } from "./conceptMenuStyle";
 import { marksFor, useSequenceMarks } from "./conceptSequence";
@@ -560,6 +561,8 @@ function ElementBody({ element }: { element: ReviewConceptElement }) {
       );
     case "logo":
       return <LogoPreview element={element} style={style} />;
+    case "image":
+      return <ImagePreview element={element} style={style} />;
     case "navbar":
       return (
         <nav aria-label="Navigation" className="concept-navbar" style={style}>
@@ -586,34 +589,6 @@ function ElementBody({ element }: { element: ReviewConceptElement }) {
     default:
       return <div style={{ ...style, whiteSpace: "pre-line" }}>{text}</div>;
   }
-}
-
-/** The brand's logo at its height, or a stand-in until one is chosen. */
-function LogoPreview({
-  element,
-  style,
-}: {
-  element: ReviewConceptElement;
-  style: CSSProperties;
-}) {
-  const height = element.logoHeight ?? 32;
-  return element.logoUrl ? (
-    <img
-      alt="Logo"
-      className="concept-logo"
-      height={height}
-      src={element.logoUrl}
-      style={{ ...style, height, width: "auto" }}
-      width={height * 3}
-    />
-  ) : (
-    <span
-      className="concept-logo concept-logo--empty"
-      style={{ ...style, height, minWidth: height * 3 }}
-    >
-      Logo
-    </span>
-  );
 }
 
 /** An element as a concept draws it, with its hover look when it has one. */

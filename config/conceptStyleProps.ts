@@ -1,3 +1,4 @@
+import { IMAGE_STYLE_KEYS } from "./conceptKinds.js";
 import type { ConceptStyleProp } from "./conceptStyle.js";
 import {
   PANEL_HEADER_STYLE_KEYS,
@@ -48,6 +49,7 @@ export const KIND_COMPONENT_PROPS: Record<
   framer: [],
   group: [],
   icon: ["iconName", "iconSize", "iconColor"],
+  image: [...IMAGE_STYLE_KEYS],
   input: ["text"],
   label: ["text"],
   link: ["text"],

@@ -7,16 +7,17 @@ import { cleanGridPlacement, type GridPlacement } from "./conceptGridItem.js";
 import { type ConceptHover, cleanHover, takesHover } from "./conceptHover.js";
 import type { ConceptIconSvg } from "./conceptIcon.js";
 import {
-  cleanAvatar,
+  type ConceptImage,
   cleanBox,
   cleanCard,
   cleanCheckbox,
   cleanIcon,
   cleanLayerName,
-  cleanLogo,
+  cleanMedia,
   cleanProgress,
   cleanStateName,
   cleanToast,
+  IMAGE_STYLE_KEYS,
 } from "./conceptKinds.js";
 import { cleanLayoutItem, type LayoutItem } from "./conceptLayoutItem.js";
 import {
@@ -112,6 +113,7 @@ export const ELEMENT_KINDS = [
   "accordion",
   "avatar",
   "logo",
+  "image",
   "navbar",
   "canvas",
   "shader",
@@ -134,7 +136,7 @@ export type ReviewConceptElementKind = (typeof ELEMENT_KINDS)[number];
 /** A Hugeicons export name from the site's icon set (src/cms/icons.ts), e.g. "FavouriteIcon". */
 export type ReviewConceptIcon = string;
 
-export interface ReviewConceptElement {
+export interface ReviewConceptElement extends ConceptImage {
   accentColor?: string;
   /**
    * Checkboxes: the checked box's color (CSS accent-color). Toasts: the
@@ -351,6 +353,7 @@ export const ELEMENT_STYLE_KEYS = [
   "avatarInitials",
   "logoUrl", // A Logo style sets which of the kit's logos, and its height.
   "logoHeight",
+  ...IMAGE_STYLE_KEYS,
 ] as const satisfies readonly (keyof ReviewConceptElement)[];
 
 export const CONCEPT_STYLE_KEYS = [
@@ -660,8 +663,7 @@ export const cleanElement = (
     ...(kind === "checkbox" ? cleanCheckbox(raw) : {}),
     ...(kind === "toast" || kind === "alert" ? cleanToast(raw) : {}),
     ...(kind === "progress" ? cleanProgress(raw) : {}),
-    ...(kind === "avatar" ? cleanAvatar(raw) : {}),
-    ...(kind === "logo" ? cleanLogo(raw) : {}),
+    ...cleanMedia(kind, raw),
     ...cleanSlotted(kind, raw, depth),
     ...cleanHolder(kind, raw, depth),
     ...(tabLook ? { tabLook } : {}),

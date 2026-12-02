@@ -19,6 +19,7 @@ import {
   escapeJsx,
   groupMarkup,
   HOVER_CSS,
+  imageMarkup,
   logoMarkup,
   type Markup,
   navbarMarkup,
@@ -263,6 +264,7 @@ export function ${name}({ src = ${quote(el.avatarUrl ?? "")}, initials = ${quote
       tag: "hr",
     }),
     group: () => groupMarkup(el, draw),
+    image: () => imageMarkup(el),
     input: () =>
       inputMarkup(
         el,

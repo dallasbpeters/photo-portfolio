@@ -13,6 +13,7 @@ import {
   type PageDesign,
   pageElementBox,
 } from "../../../config/pageDesign.js";
+import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import {
   type Guides,
   NO_GUIDES,
@@ -31,6 +32,7 @@ import { hoverLayer } from "./layerHover";
 import { PageDesignView } from "./PageDesignView";
 import { PageGuides } from "./PageGuides";
 import { PageMeasure } from "./PageMeasure";
+import { PageTextEdit } from "./PageTextEdit";
 import { pageGrid } from "./pageGrid";
 import { useMarquee } from "./pageMarquee";
 import "./PageCanvasStage.css";
@@ -113,6 +115,8 @@ export const layerAt = (
 };
 
 export function PageCanvasStage({
+  editing,
+  onEdited,
   page,
   onBoxes,
   onDuplicate,
@@ -126,6 +130,10 @@ export function PageCanvasStage({
   stepIndex,
   zoom,
 }: {
+  /** The layer whose words are being typed on the canvas. */
+  editing?: ReviewConceptElement | null;
+  /** Typing finished: the new words, or null when nothing changed. */
+  onEdited?: (text: string | null) => void;
   onBoxes: (boxes: Record<string, PageBox>) => void;
   /** An ⌥-drag: copies of the dragged layers, dropped at these boxes. */
   onDuplicate?: (boxes: Record<string, PageBox>) => void;
@@ -373,13 +381,14 @@ export function PageCanvasStage({
                 onDoubleClick={(e) => {
                   // Into a group: the layer under the pointer, as Framer
                   // drills in. A stateful component opens its variants.
+                  // Again on a picked layer opens it: words to type.
                   const child = el.group?.stateful
                     ? null
                     : layerAt(e.currentTarget, el.id, e.clientX, e.clientY);
-                  if (child) {
+                  if (child && child !== selected) {
                     onSelect(child);
                   } else {
-                    onOpen?.(el.id);
+                    onOpen?.(child ?? el.id);
                   }
                 }}
                 onFocus={() => {
@@ -440,6 +449,16 @@ export function PageCanvasStage({
           page={page}
           source={preview?.copy ? preview.before : undefined}
         />
+        {editing && onEdited ? (
+          <PageTextEdit
+            id={editing.id}
+            key={editing.id}
+            kind={editing.kind}
+            onDone={onEdited}
+            page={page}
+            text={editing.text}
+          />
+        ) : null}
         {preview ? null : (
           <PageMeasure
             elements={elements}
