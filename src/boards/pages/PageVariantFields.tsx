@@ -18,6 +18,7 @@ import {
   MAX_SLOT_ELEMENTS,
 } from "../../../config/conceptSlots.js";
 import { freshIds } from "../../../config/conceptSteps.js";
+import { makeInteractive } from "../../../config/interactiveLayer.js";
 import { boxOf } from "../../../config/pageDesign.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { Input } from "../../components/ui/input";
@@ -172,6 +173,38 @@ function ComponentSize({
 }
 
 /**
+ * For a plain layer on the page (a canvas component, a button, an image):
+ * one click gives it states, Default and Hover, so it can react.
+ */
+function MakeInteractive({ editor }: { editor: Editor }) {
+  const { box, element, elements } = editor;
+  if (!(element && box) || element.group?.stateful) {
+    return null;
+  }
+  return (
+    <PageSection title="Variants">
+      <p className="page-builder__hint">
+        Give this layer states, like Hover, so it reacts on the page and on the
+        published site.
+      </p>
+      <button
+        className="page-builder__button"
+        onClick={() => {
+          const next = makeInteractive(element, box);
+          editor.reorderLayers(
+            elements.map((el) => (el.id === element.id ? next : el))
+          );
+          editor.setSelected(next.group?.elements[1]?.id ?? next.id);
+        }}
+        type="button"
+      >
+        <Plus size={14} /> Add hover state
+      </button>
+    </PageSection>
+  );
+}
+
+/**
  * Variants and their triggers, for a stateful component or one of its
  * variants: Framer's variant list and Interactions panel.
  */
@@ -185,7 +218,7 @@ export function PageVariantFields({
 }) {
   const found = selectedComponent(editor);
   if (!found) {
-    return null;
+    return <MakeInteractive editor={editor} />;
   }
   const { component, index } = found;
   const change = componentPatch(editor, component);
