@@ -561,3 +561,24 @@
 .page-builder__main[data-panning] * {
   cursor: grabbing;
 }
+
+/* A group's stack direction: three toggles, as the breakpoint switcher. */
+.page-builder__stack-direction {
+  display: flex;
+  gap: 0.125rem;
+  align-items: center;
+  padding: 0;
+  margin: 0 0 0.5rem;
+  border: 0;
+}
+.page-builder__stack-direction legend {
+  float: left;
+  padding: 0;
+  margin-right: auto;
+  font-size: 0.6875rem;
+}
+.page-builder__stack-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}

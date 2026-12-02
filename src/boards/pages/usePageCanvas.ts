@@ -29,12 +29,7 @@ import {
   withOverrides,
 } from "../../../config/conceptStyle.js";
 import type { KitShader } from "../../../config/kitShaders.js";
-import {
-  resetBoxAt,
-  withBoxesAt,
-  withHeightAt,
-  withHiddenAt,
-} from "../../../config/pageBreakpointEdit.js";
+import { withBoxesAt } from "../../../config/pageBreakpointEdit.js";
 import {
   copyLayers,
   type LayerClip,
@@ -64,6 +59,7 @@ import type { BoardItem } from "../../types";
 import { useActiveBrand } from "../brand/ActiveBrand";
 import { ungroupPlacement } from "./groupChildBoxes";
 import { withLiveMotion } from "./liveComponentMotion";
+import { breakpointActions, patchAtBreakpoint } from "./pageBreakpointActions";
 
 /** What ⌘C took, kept while the board is open so it pastes onto any page. */
 let clipboard: LayerClip | null = null;
@@ -164,7 +160,12 @@ export const usePageCanvas = (
   const step = steps[at];
   const elements = step?.elements ?? [];
   const all = everyElement(elements);
-  const element = all.find((e) => e.id === selected);
+  // At tablet or phone the selected layer is shown with that width's sizes.
+  const element =
+    (narrow
+      ? everyElement(stepsOf(layout.concept)[at]?.elements ?? [])
+      : all
+    ).find((e) => e.id === selected) ?? all.find((e) => e.id === selected);
   const isRoot = (id: string) => elements.some((el) => el.id === id);
   const selection = selected
     ? [selected, ...others.filter((id) => id !== selected && isRoot(id))]
@@ -223,14 +224,21 @@ export const usePageCanvas = (
     followStyle = false,
     targetId = selected
   ) => {
+    // Tablet and phone keep their own sizes and stacks; the rest is shared.
+    const split = patchAtBreakpoint(
+      resolved,
+      narrow,
+      all,
+      targetId,
+      patch,
+      followStyle
+    );
     const change = (e: ReviewConceptElement): ReviewConceptElement => {
-      const next =
-        e.id === targetId
-          ? { ...e, ...(followStyle ? patch : withOverrides(e, patch)) }
-          : e;
-      return mapChildren(next, change);
+      const own = followStyle ? split.shared : withOverrides(e, split.shared);
+      return mapChildren(e.id === targetId ? { ...e, ...own } : e, change);
     };
-    setElements(elements.map(change));
+    const next = { ...step, elements: elements.map(change) };
+    write({ ...split.page, concept: withStep(concept, at, next) });
   };
   const removeSelected = () => {
     if (!selected) {
@@ -334,14 +342,7 @@ export const usePageCanvas = (
     narrow && element && rootIndex >= 0
       ? (layout.boxes[element.id] ?? null)
       : box;
-  const atBreakpoint = narrow && {
-    at: narrow,
-    hide: (id: string, hidden: boolean) =>
-      write(withHiddenAt(resolved, narrow, id, hidden)),
-    reset: (id: string) => write(resetBoxAt(resolved, narrow, id)),
-    setHeight: (height: number | null) =>
-      write(withHeightAt(resolved, narrow, height)),
-  };
+  const atBreakpoint = breakpointActions(resolved, narrow, write);
   const add = (
     value: string,
     shader?: KitShader,

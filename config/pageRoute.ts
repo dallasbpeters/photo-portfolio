@@ -1,4 +1,8 @@
 import { bounded, str } from "./conceptValues.js";
+import {
+  type BreakpointStyle,
+  cleanBreakpointStyles,
+} from "./pageBreakpointStyle.js";
 
 /**
  * A page frame as one page of a website.
@@ -62,6 +66,8 @@ export interface BreakpointOverride {
   height: number | null;
   /** Element ids left out at this width. */
   hidden: string[];
+  /** Sizes and stack layout set at this width, by layer id at any depth. */
+  styles?: Record<string, BreakpointStyle>;
 }
 
 export type PageBreakpoints = Partial<
@@ -182,7 +188,8 @@ const cleanBox = (value: unknown, width: number): RouteBox | null => {
 const cleanOverride = (
   value: unknown,
   width: number,
-  ids: ReadonlySet<string>
+  ids: ReadonlySet<string>,
+  layerIds: ReadonlySet<string>
 ): BreakpointOverride | null => {
   if (!isRecord(value)) {
     return null;
@@ -209,19 +216,31 @@ const cleanOverride = (
     typeof value.height === "number" && Number.isFinite(value.height)
       ? Math.round(bounded(value.height, 200, MAX_HEIGHT, 900))
       : null;
-  return { boxes, height, hidden };
+  const styles = cleanBreakpointStyles(value.styles, layerIds);
+  return {
+    boxes,
+    height,
+    hidden,
+    ...(Object.keys(styles).length > 0 ? { styles } : {}),
+  };
 };
 
 export const cleanBreakpoints = (
   value: unknown,
-  ids: ReadonlySet<string>
+  ids: ReadonlySet<string>,
+  layerIds: ReadonlySet<string>
 ): PageBreakpoints => {
   const out: PageBreakpoints = {};
   if (!isRecord(value)) {
     return out;
   }
   for (const name of NARROW_BREAKPOINTS) {
-    const override = cleanOverride(value[name], BREAKPOINT_WIDTH[name], ids);
+    const override = cleanOverride(
+      value[name],
+      BREAKPOINT_WIDTH[name],
+      ids,
+      layerIds
+    );
     if (override) {
       out[name] = override;
     }

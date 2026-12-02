@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useContext, useId } from "react";
 import type { BrandKitDoc } from "../../../config/brandKit.js";
 import { createConceptElement } from "../../../config/conceptDefaults.js";
 import {
@@ -39,6 +39,7 @@ import {
   RowGapField,
   SlotPaddingFields,
 } from "./SlotLayoutExtras";
+import { StackEditedElsewhere } from "./stackPanel";
 
 const LAYOUTS = optionsOf([
   ["column", "Column"],
@@ -97,7 +98,8 @@ function slotDestination(
   return { id, position: group ? ("inside" as const) : name };
 }
 
-function SlotLayoutControls({
+/** How a slot or group lays out what it holds: direction, align, gap, padding. */
+export function SlotLayoutControls({
   group,
   label,
   layout,
@@ -248,6 +250,7 @@ export function SlotFields({
   const middle = name === "body" ? 1 : 0;
   const layout = slot.layout ?? "column";
   const show = showSlotProp ?? (() => true);
+  const elsewhere = useContext(StackEditedElsewhere) && group;
   return (
     <div className="review-concepts__slot">
       <ConceptGroup compact name={label}>
@@ -264,14 +267,16 @@ export function SlotFields({
             </label>
           </>
         ) : null}
-        <SlotLayoutControls
-          group={group}
-          label={label}
-          layout={layout}
-          onChange={set}
-          showSlotProp={show}
-          slot={slot}
-        />
+        {elsewhere ? null : (
+          <SlotLayoutControls
+            group={group}
+            label={label}
+            layout={layout}
+            onChange={set}
+            showSlotProp={show}
+            slot={slot}
+          />
+        )}
       </ConceptGroup>
       {navbar && show("flex") ? (
         <ConceptFlexFields
@@ -293,20 +298,22 @@ export function SlotFields({
           Add ✕ close button
         </Button>
       ) : null}
-      <ConceptElementList
-        brandDoc={brandDoc}
-        depth={depth + 1}
-        destination={slotDestination(ownerId, group, name)}
-        elements={slot.elements}
-        gridColumns={gridColumnsOf(layout, slot)}
-        initiallyOpen={name === "hide"}
-        label={
-          listLabel ??
-          (name === "hide" ? "Close button style" : `In the ${name}`)
-        }
-        onChange={(elements) => set({ elements })}
-        showAllProps={showAllProps}
-      />
+      {elsewhere ? null : (
+        <ConceptElementList
+          brandDoc={brandDoc}
+          depth={depth + 1}
+          destination={slotDestination(ownerId, group, name)}
+          elements={slot.elements}
+          gridColumns={gridColumnsOf(layout, slot)}
+          initiallyOpen={name === "hide"}
+          label={
+            listLabel ??
+            (name === "hide" ? "Close button style" : `In the ${name}`)
+          }
+          onChange={(elements) => set({ elements })}
+          showAllProps={showAllProps}
+        />
+      )}
     </div>
   );
 }

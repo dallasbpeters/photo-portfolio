@@ -38,23 +38,25 @@ export function ComponentStateFields({
   const elsewhere = useContext(VariantsEditedElsewhere) && group.stateful;
   return (
     <>
-      <Button
-        aria-pressed={Boolean(group.stateful)}
-        onClick={() =>
-          change(
-            group.stateful
-              ? { disclosureLabel: undefined, stateful: false }
-              : {
-                  disclosureLabel: undefined,
-                  initialState: 0,
-                  stateful: true,
-                }
-          )
-        }
-        type="button"
-      >
-        {group.stateful ? "Use as layout group" : "Make stateful component"}
-      </Button>
+      <div className="component-state__toggle">
+        <Button
+          aria-pressed={Boolean(group.stateful)}
+          onClick={() =>
+            change(
+              group.stateful
+                ? { disclosureLabel: undefined, stateful: false }
+                : {
+                    disclosureLabel: undefined,
+                    initialState: 0,
+                    stateful: true,
+                  }
+            )
+          }
+          type="button"
+        >
+          {group.stateful ? "Use as layout group" : "Make stateful component"}
+        </Button>
+      </div>
       {!group.stateful && (
         <ConceptField label="Collapsible row label">
           <Input
