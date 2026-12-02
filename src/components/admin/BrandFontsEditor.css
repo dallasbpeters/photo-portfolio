@@ -113,6 +113,11 @@
   color: color-mix(in oklch, #fff 55%, transparent);
 }
 
+.brand-fonts__weight {
+  display: block;
+  width: 9.5rem;
+}
+
 .brand-fonts__italic {
   display: inline-flex;
   gap: var(--spacing);
