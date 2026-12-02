@@ -1,10 +1,15 @@
 import { type RefObject, useEffect, useState } from "react";
+import { toast } from "sonner";
 import type { BoardItem, BoardWire } from "../../../types";
 import { mockupPictureOf, warnMissing } from "./mockupSource";
-import { MOCKUP_TOOL_ID } from "./settings";
 
 /**
- * The selected frame, drawn fresh, while the Mockup Studio is open.
+ * The selected frame, drawn fresh, while the Studio is open.
+ *
+ * Whatever tool the Studio was opened on: the panel keeps its own choice of
+ * tool, so the Mockup Studio may be picked inside it after opening on
+ * another, and it must still have the frame. Asking only when the Studio
+ * was opened on the mockups left it with nothing.
  *
  * A frame's stored picture (config.renderUrl) is kept only for frames wired
  * into a node, so it can be from before the last change: a logo added since
@@ -19,10 +24,7 @@ export const useMockupFramePicture = (
   const [picture, setPicture] = useState<{ id: string; url: string } | null>(
     null
   );
-  const frameId =
-    studio === MOCKUP_TOOL_ID && selected?.kind === "frame"
-      ? selected.id
-      : null;
+  const frameId = studio && selected?.kind === "frame" ? selected.id : null;
   useEffect(() => {
     const frame = frameId
       ? items.current.find((item) => item.id === frameId)
@@ -38,7 +40,13 @@ export const useMockupFramePicture = (
           warnMissing(missing);
         }
       })
-      .catch(() => undefined);
+      .catch((e) => {
+        if (!gone) {
+          toast.error(
+            e instanceof Error ? e.message : "Couldn't draw that frame"
+          );
+        }
+      });
     return () => {
       gone = true;
     };
