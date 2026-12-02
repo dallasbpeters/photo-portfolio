@@ -25,6 +25,7 @@ import { CmsPanel } from "./cms/CmsPanel";
 import { CmsPreviewPage } from "./cms/cmsPreview";
 import { useSiteCms } from "./cms/SiteCms";
 import { PageBreakpointBar } from "./PageBreakpointBar";
+import { PageBrowserPreview } from "./PageBrowserPreview";
 import { PageCanvasInspector } from "./PageCanvasInspector";
 import { PageCanvasMenu } from "./PageCanvasMenu";
 import { PageCanvasStage } from "./PageCanvasStage";
@@ -395,6 +396,12 @@ export function PageCanvasEditor({
           <Play size={15} />
           {playing ? "Edit page" : "Preview"}
         </button>
+        <PageBrowserPreview
+          content={cms?.content ?? null}
+          page={page}
+          paletteStyle={paletteProperties(doc?.palette) as CSSProperties}
+          title={frame.body || "Page"}
+        />
       </header>
       <PageLeftPanel
         editor={editor}

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { PageCms } from "../../../config/cmsBinding.js";
 import { createStatefulComponent } from "../../../config/componentStates.js";
 import {
@@ -63,6 +63,7 @@ import { useKitCanvasComponents } from "../../components/admin/ReviewCanvasCompo
 import type { BoardItem } from "../../types";
 import { useActiveBrand } from "../brand/ActiveBrand";
 import { ungroupPlacement } from "./groupChildBoxes";
+import { withLiveMotion } from "./liveComponentMotion";
 
 /** What ⌘C took, kept while the board is open so it pastes onto any page. */
 let clipboard: LayerClip | null = null;
@@ -196,6 +197,19 @@ export const usePageCanvas = (
       onChange(clean);
     }
   };
+  // Components placed before their states were added take them now, once
+  // for each list of the kit's components that loads.
+  const synced = useRef<unknown>(null);
+  useEffect(() => {
+    if (synced.current === canvasComponents) {
+      return;
+    }
+    synced.current = canvasComponents;
+    const live = withLiveMotion(concept, canvasComponents);
+    if (live !== concept) {
+      write({ ...resolved, concept: live });
+    }
+  });
   const setElements = (next: ReviewConceptElement[]) => {
     if (step) {
       write({
