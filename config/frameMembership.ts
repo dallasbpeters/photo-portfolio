@@ -178,10 +178,9 @@ export const heldWithin = (
     return true;
   }
   // On a frame that is itself held, wherever that frame sits.
-  const under = frameUnder(
-    item,
-    items.filter((i) => i.kind === "frame")
-  );
+  // holders() has already found it, once for the whole board state.
+  const underId = holders(items).get(item.id);
+  const under = underId ? byId.get(underId) : undefined;
   return under ? heldWithin(under, frame, items, seen) : false;
 };
 

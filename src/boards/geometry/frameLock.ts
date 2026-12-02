@@ -39,14 +39,29 @@ const isMarked = (frame: BoardItem): boolean =>
  * has. The mark is added the next time it's changed in the frame editor.
  */
 const looksDesigned = (frame: BoardItem, items: BoardItem[]): boolean => {
+  // Asked for every frame on every render of the canvas (frameLocks, and each
+  // frame's item view), so the answer is kept for this board state.
+  let known = lookCache.get(items);
+  if (!known) {
+    known = new WeakMap();
+    lookCache.set(items, known);
+  }
+  const cached = known.get(frame);
+  if (cached !== undefined) {
+    return cached;
+  }
   const kinds = new Set(withinFrame(frame, items).map((i) => i.kind));
-  return (
+  const looks =
     kinds.has("text") &&
     (kinds.has("drawing") || kinds.has("reference") || kinds.has("photo")) &&
     !kinds.has("op") &&
-    !kinds.has("shader")
-  );
+    !kinds.has("shader");
+  known.set(frame, looks);
+  return looks;
 };
+
+/** looksDesigned's answers, by board state and then by frame. */
+const lookCache = new WeakMap<BoardItem[], WeakMap<BoardItem, boolean>>();
 
 /** A frame that has been designed in the frame editor. */
 export const isDesignFrame = (
