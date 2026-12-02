@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  brandFaces,
   colorName,
   groupPalette,
   inkOn,
@@ -60,5 +61,34 @@ describe("brand guide colors", () => {
   it("picks readable ink", () => {
     expect(inkOn("#fafafa")).toBe("dark");
     expect(inkOn("#1e3dff")).toBe("light");
+  });
+});
+
+describe("brandFaces", () => {
+  const face = (name: string, role: string) => ({
+    id: name,
+    name,
+    ref: `g:${name}`,
+    role,
+    weights: [400],
+  });
+
+  it("finds the mono face and keeps it out of the prose faces", () => {
+    const faces = brandFaces({
+      typefaces: [
+        face("Space Mono", "mono"),
+        face("Geist", ""),
+        face("Literata", ""),
+      ],
+    });
+    expect(faces.mono?.name).toBe("Space Mono");
+    expect([faces.headline?.name, faces.body?.name]).toEqual([
+      "Geist",
+      "Literata",
+    ]);
+  });
+
+  it("has no mono face when the kit names none", () => {
+    expect(brandFaces({ typefaces: [face("Geist", "body")] }).mono).toBeNull();
   });
 });

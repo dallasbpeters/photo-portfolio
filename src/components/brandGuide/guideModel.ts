@@ -69,6 +69,7 @@ export const inkOn = (hex: string): "dark" | "light" =>
 
 const HEAD_ROLE = /head|display|title/i;
 const BODY_ROLE = /body|text|copy|paragraph/i;
+const MONO_ROLE = /mono|code/i;
 
 /**
  * Which of a kit's loadable fonts is for headlines and which for body copy,
@@ -77,14 +78,21 @@ const BODY_ROLE = /body|text|copy|paragraph/i;
  */
 export const brandFaces = (
   doc: Pick<BrandKitDoc, "typefaces"> | null | undefined
-): { body: TypefaceEntry | null; headline: TypefaceEntry | null } => {
-  const faces = (doc?.typefaces ?? []).filter((f) => f.ref);
+): {
+  body: TypefaceEntry | null;
+  headline: TypefaceEntry | null;
+  mono: TypefaceEntry | null;
+} => {
+  const all = (doc?.typefaces ?? []).filter((f) => f.ref);
+  // The code face: hex values, tokens and file previews, never the prose.
+  const mono = all.find((f) => MONO_ROLE.test(f.role)) ?? null;
+  const faces = all.filter((f) => f !== mono);
   const byRoleHead = faces.find((f) => HEAD_ROLE.test(f.role));
   const byRoleBody = faces.find((f) => BODY_ROLE.test(f.role));
   const headline = byRoleHead ?? faces.find((f) => f !== byRoleBody) ?? null;
   const body =
     byRoleBody ?? faces.find((f) => f !== headline) ?? headline ?? null;
-  return { body, headline };
+  return { body, headline, mono };
 };
 
 const lightness = (hex: string) => hexToOklch(hex)?.l ?? 0;

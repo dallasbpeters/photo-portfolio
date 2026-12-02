@@ -160,7 +160,7 @@
 }
 
 .guide-copy__value {
-  font-family: ui-monospace, "SF Mono", monospace;
+  font-family: var(--guide-mono-font, ui-monospace, "SF Mono", monospace);
   font-variant-numeric: tabular-nums;
 }
 
@@ -443,7 +443,7 @@
   font-size: 0.8125rem;
 
   & strong {
-    font-family: ui-monospace, monospace;
+    font-family: var(--guide-mono-font, ui-monospace, monospace);
   }
 
   & span {

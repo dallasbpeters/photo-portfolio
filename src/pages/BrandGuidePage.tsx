@@ -114,12 +114,13 @@ export function BrandGuidePage() {
   const hasPages = useHasGuidelinePages(kit);
   // Posts whose frames are still on their board (GuideSocialPosts.tsx).
   const livePosts = useLiveSocialPosts(kit);
-  const { body, headline } = brandFaces(doc);
+  const { body, headline, mono } = brandFaces(doc);
 
   useEffect(() => {
     loadFontRef(headline?.ref);
     loadFontRef(body?.ref);
-  }, [headline?.ref, body?.ref]);
+    loadFontRef(mono?.ref);
+  }, [headline?.ref, body?.ref, mono?.ref]);
 
   useEffect(() => {
     if (kit) {
@@ -185,6 +186,9 @@ export function BrandGuidePage() {
     ...guideTheme(doc.palette),
     "--guide-body-font": stack(body?.ref),
     "--guide-head-font": stack(headline?.ref),
+    "--guide-mono-font": mono
+      ? `"${parseFontRef(mono.ref)?.family ?? mono.name}", ui-monospace, monospace`
+      : undefined,
   } as React.CSSProperties;
 
   const parts = guideParts(
