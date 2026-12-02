@@ -2,19 +2,36 @@ import { ExternalLink } from "lucide-react";
 import type { CSSProperties } from "react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { bindPage, type CmsContent } from "../../../config/cmsBinding.js";
 import type { PageDesign } from "../../../config/pageDesign.js";
 import { renderSitePage } from "../../sites/renderSitePage";
 
 /**
  * Opens the page in a new browser tab, drawn as it publishes (the same HTML
  * as Export site): full width, with its components' transitions, effects
- * and interactions playing. Links to other pages stay put in a preview.
+ * and interactions playing, and its CMS content filled in (a collection's
+ * page shows its first published item). Links to other pages stay put.
  */
+
+const filled = (page: PageDesign, content: CmsContent | null): PageDesign => {
+  if (!(page.cms && content)) {
+    return page;
+  }
+  const of = page.cms.pageOf;
+  const item = of
+    ? (content.items.find(
+        (i) => i.collectionId === of && i.status === "published"
+      ) ?? null)
+    : null;
+  return bindPage(page, content, item);
+};
 export function PageBrowserPreview({
+  content,
   page,
   paletteStyle,
   title,
 }: {
+  content: CmsContent | null;
   page: PageDesign;
   paletteStyle: CSSProperties;
   title: string;
@@ -34,7 +51,7 @@ export function PageBrowserPreview({
     try {
       const html = await renderSitePage(
         {
-          ...page,
+          ...filled(page, content),
           route: page.route ?? {
             description: "",
             home: false,

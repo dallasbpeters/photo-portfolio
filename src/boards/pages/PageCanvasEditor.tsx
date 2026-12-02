@@ -397,6 +397,7 @@ export function PageCanvasEditor({
           {playing ? "Edit page" : "Preview"}
         </button>
         <PageBrowserPreview
+          content={cms?.content ?? null}
           page={page}
           paletteStyle={paletteProperties(doc?.palette) as CSSProperties}
           title={frame.body || "Page"}
