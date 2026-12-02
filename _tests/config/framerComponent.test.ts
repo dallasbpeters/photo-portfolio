@@ -1,0 +1,63 @@
+import { expect, it } from "vitest";
+import {
+  cleanFramerComponent,
+  editableControls,
+  framerModuleUrl,
+  framerName,
+  plainControls,
+} from "../../config/framerComponent.js";
+
+it("takes Framer module links and nothing else", () => {
+  expect(framerModuleUrl(" https://framer.com/m/Arc-1oMe.js@abc ")).toBe(
+    "https://framer.com/m/Arc-1oMe.js@abc"
+  );
+  expect(
+    framerModuleUrl("https://framerusercontent.com/modules/abc/def/Ticker.js")
+  ).toBe("https://framerusercontent.com/modules/abc/def/Ticker.js");
+  expect(framerModuleUrl("https://framer.com/pricing")).toBeNull();
+  expect(framerModuleUrl("http://framer.com/m/Arc.js")).toBeNull();
+  expect(framerModuleUrl("https://evil.example/m/Arc.js")).toBeNull();
+  expect(framerModuleUrl("not a link")).toBeNull();
+});
+
+it("names a component from its link", () => {
+  expect(framerName("https://framer.com/m/Arc-1oMe.js@abc")).toBe("Arc");
+  expect(framerName("https://framer.com/m/Fancy_Button-x9Yz.js")).toBe(
+    "Fancy Button"
+  );
+});
+
+it("keeps a stored component's plain values only", () => {
+  expect(
+    cleanFramerComponent({
+      name: "",
+      props: { bad: { nested: true }, label: "Hi", on: true, size: 12 },
+      url: "https://framer.com/m/Arc-1oMe.js",
+    })
+  ).toEqual({
+    name: "Arc",
+    props: { label: "Hi", on: true, size: 12 },
+    url: "https://framer.com/m/Arc-1oMe.js",
+  });
+  expect(cleanFramerComponent({ url: "https://example.com/x.js" })).toBeNull();
+});
+
+it("turns property controls into fields the inspector can edit", () => {
+  const controls = plainControls({
+    color: { defaultValue: "#f00", title: "Color", type: "color" },
+    hidden: "nope",
+    onTap: { type: "eventhandler" },
+    speed: { hidden: () => false, max: 10, min: 0, type: "number" },
+    variant: {
+      options: ["s", "l"],
+      optionTitles: ["Small", "Large"],
+      type: "enum",
+    },
+  });
+  expect(controls.speed).toEqual({ max: 10, min: 0, type: "number" });
+  expect(editableControls(controls).map(([key]) => key)).toEqual([
+    "color",
+    "speed",
+    "variant",
+  ]);
+});

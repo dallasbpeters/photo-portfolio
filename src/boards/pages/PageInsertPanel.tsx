@@ -10,6 +10,7 @@ import {
 import { kindLabel } from "../../components/admin/ConceptControls";
 import { useBrandKits } from "../../hooks/useBrandKits";
 import { ALL_SHADERS } from "../shaders/shaderConfig";
+import { PageFramerInsert } from "./PageFramerFields";
 import { PageSection } from "./PageSection";
 import { libraryDrag } from "./pageLibraryDrag";
 import { SITE_COMPONENT, useSiteComponents } from "./siteComponents";
@@ -26,7 +27,7 @@ export const KIT_SHADER = "shader-kit:";
 export const STOCK_SHADER = "shader:";
 
 const BASIC_KINDS = ELEMENT_KINDS.filter(
-  (kind) => kind !== "canvas" && kind !== "shader"
+  (kind) => kind !== "canvas" && kind !== "shader" && kind !== "framer"
 );
 
 interface Tile {
@@ -165,6 +166,7 @@ export function PageInsertPanel({
           </PageSection>
         ) : null;
       })}
+      <PageFramerInsert disabled={disabled} onInsert={onInsert} />
       {canvasError ? (
         <p className="page-builder__hint" role="status">
           Couldn't load canvas components.

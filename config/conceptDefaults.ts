@@ -102,6 +102,7 @@ const elementText: Record<ReviewConceptElementKind, string> = {
   checkbox: "I agree to the terms",
   dialog: "Confirm changes?",
   divider: "",
+  framer: "Framer component",
   group: "",
   icon: "",
   input: "",

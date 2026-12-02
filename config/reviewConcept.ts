@@ -54,6 +54,7 @@ import { type ConceptTabLook, cleanTabLook } from "./conceptTabs.js";
 import { type ConceptTooltip, cleanTooltip } from "./conceptTooltip.js";
 import { bounded, cleanColor, isHex, str } from "./conceptValues.js";
 import { isFontRef } from "./fontRef.js";
+import type { FramerComponent } from "./framerComponent.js";
 import type { KitShader } from "./kitShaders.js";
 import { newItemId } from "./proposal.js";
 import {
@@ -114,6 +115,7 @@ export const ELEMENT_KINDS = [
   "canvas",
   "shader",
   "tooltip",
+  "framer",
 ] as const;
 const FONT_WEIGHTS = [400, 500, 600, 700] as const;
 const INPUT_TYPES = [
@@ -178,6 +180,8 @@ export interface ReviewConceptElement {
   /** The kit typeface this face is tied to (typefaceBinding.ts). */
   fontVar?: string;
   fontWeight: 400 | 500 | 600 | 700;
+  /** Framer components: the pasted component and its values (framerComponent.ts). */
+  framer?: FramerComponent;
   fullHeight?: boolean;
   gridPlacement?: GridPlacement;
   /**

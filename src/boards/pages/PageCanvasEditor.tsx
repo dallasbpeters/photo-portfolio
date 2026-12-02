@@ -4,6 +4,10 @@ import "@fontsource/archivo/latin-600.css";
 import { ArrowLeft, Play, Plus, Trash2 } from "lucide-react";
 import { type CSSProperties, type KeyboardEvent, useState } from "react";
 import { MAX_CONCEPT_STEPS } from "../../../config/conceptSteps.js";
+import {
+  framerModuleUrl,
+  framerName,
+} from "../../../config/framerComponent.js";
 import type { PageDesign } from "../../../config/pageDesign.js";
 import { MAX_CONCEPT_ELEMENTS } from "../../../config/reviewConcept.js";
 import { KitStyleSyncProvider } from "../../components/admin/kitStyleSync";
@@ -26,6 +30,7 @@ import { PageCanvasMenu } from "./PageCanvasMenu";
 import { PageCanvasStage } from "./PageCanvasStage";
 import { PageComponentEditor } from "./PageComponentEditor";
 import { PageDesignView } from "./PageDesignView";
+import { FRAMER_INSERT } from "./PageFramerFields";
 import { KIT_SHADER, PageInsertPanel, STOCK_SHADER } from "./PageInsertPanel";
 import { LayerDragProvider } from "./PageLayerDrag";
 import { PageLayerList } from "./PageLayerList";
@@ -231,6 +236,18 @@ const insertValue = (
         { id: newLayerId(), name, ...newShaderConfig(name) },
         placement
       );
+    }
+    return;
+  }
+  if (value.startsWith(FRAMER_INSERT)) {
+    const url = framerModuleUrl(value.slice(FRAMER_INSERT.length));
+    if (url) {
+      const name = framerName(url);
+      add("framer", undefined, placement, {
+        canvasSize: { height: 240, width: 360 },
+        framer: { name, props: {}, url },
+        text: name,
+      });
     }
     return;
   }

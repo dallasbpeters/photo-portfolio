@@ -274,7 +274,7 @@ export const usePageCanvas = (
     elements.map((el) =>
       el.id === selected &&
       box &&
-      (el.kind === "canvas" || el.kind === "shader")
+      (el.kind === "canvas" || el.kind === "shader" || el.kind === "framer")
         ? { ...el, canvasSize: { height: box.height, width: box.width } }
         : el
     );
@@ -331,7 +331,8 @@ export const usePageCanvas = (
   const add = (
     value: string,
     shader?: KitShader,
-    placement?: LibraryPlacement
+    placement?: LibraryPlacement,
+    extra?: Partial<ReviewConceptElement>
   ) => {
     if (elements.length >= MAX_CONCEPT_ELEMENTS) {
       return;
@@ -350,6 +351,9 @@ export const usePageCanvas = (
     }
     if (style) {
       next = fromStyle(next, style);
+    }
+    if (extra) {
+      next = { ...next, ...extra };
     }
     const nextBox = insertionBox(page, next, elements.length, placement);
     if (step) {

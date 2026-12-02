@@ -45,6 +45,7 @@ export const KIND_COMPONENT_PROPS: Record<
   checkbox: ["text", "checked", "accentColor", "checkSize"],
   dialog: ["text"],
   divider: [],
+  framer: [],
   group: [],
   icon: ["iconName", "iconSize", "iconColor"],
   input: ["text"],

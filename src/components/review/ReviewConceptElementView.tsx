@@ -29,6 +29,7 @@ import { ConceptItemFrame } from "./ConceptItemFrame";
 import { ConceptTooltip } from "./ConceptTooltip";
 import { conceptMenuProps } from "./conceptMenuStyle";
 import { marksFor, useSequenceMarks } from "./conceptSequence";
+import { FramerFrame } from "./FramerFrame";
 import "./ConceptElements.css";
 import { ConceptPanelPreview } from "./ConceptPanelPreview";
 import { ConceptProgressPreview } from "./ConceptProgressPreview";
@@ -342,6 +343,14 @@ function ElementBody({ element }: { element: ReviewConceptElement }) {
             <ShaderView config={element.shader} />
           </Suspense>
         </div>
+      ) : null;
+    case "framer":
+      return element.framer ? (
+        <FramerFrame
+          component={element.framer}
+          height={element.canvasSize?.height ?? 240}
+          width={element.canvasSize?.width ?? 360}
+        />
       ) : null;
     case "canvas":
       return element.canvasComponent ? (
