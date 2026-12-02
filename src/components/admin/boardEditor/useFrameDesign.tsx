@@ -112,7 +112,12 @@ export const useFrameDesign = (
   const [studioFrame, setStudioFrame] = useState<string | null>(null);
   // The picture of the item the Studio was opened on (the mockup button),
   // in place of the selection's.
-  const [studioPicture, setStudioPicture] = useState<string | null>(null);
+  // The picture drawn for the item the Studio was opened on, and which item:
+  // once another is selected it is that one's picture that is wanted.
+  const [studioPicture, setStudioPicture] = useState<{
+    id: string;
+    url: string | null;
+  } | null>(null);
   // A Studio picture on the board, reopened in the Studio to change it.
   const [studioItem, setStudioItem] = useState<string | null>(null);
   const live = useRef(items);
@@ -159,7 +164,7 @@ export const useFrameDesign = (
         // A frame is drawn fresh by useMockupFramePicture while it is selected.
         if (item && item.kind !== "frame") {
           mockupPictureOf(item, live.current, liveWires.current)
-            .then(({ url }) => setStudioPicture(url))
+            .then(({ url }) => setStudioPicture({ id: item.id, url }))
             .catch((e) =>
               toast.error(
                 e instanceof Error ? e.message : "Couldn't draw that frame"
@@ -324,6 +329,17 @@ export const useFrameDesign = (
         ? selectedItem.config.renderUrl
         : null))
     : null;
+  // A frame is always drawn as it is now. Its stored render (renderUrl) is
+  // only refreshed when the frame is wired into a node, so it can be from
+  // an old version of the frame, or a design since replaced: never shown.
+  const ownPicture =
+    studioPicture && studioPicture.id === selectedItem?.id
+      ? studioPicture.url
+      : null;
+  const mockupSource =
+    selectedItem?.kind === "frame"
+      ? framePicture
+      : (ownPicture ?? selectedImage);
   const studioPanel = studio ? (
     <StudioPanel
       editing={frameEditing ?? itemEditing}
@@ -380,7 +396,7 @@ export const useFrameDesign = (
         setStudioPicture(null);
         setStudioItem(null);
       }}
-      selectedImage={studioPicture ?? framePicture ?? selectedImage}
+      selectedImage={mockupSource}
     />
   ) : null;
   return {
