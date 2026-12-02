@@ -28,30 +28,51 @@ import { GuideReel } from "./GuideReel";
 import { headlineOf } from "./postCopy";
 import "./GuideSocialPosts.css";
 
-/** The longest side a frame is drawn at for the guide: sharp at full width. */
-const GUIDE_SIDE = 3200;
+/**
+ * How wide a full-width band shows in the guide, in screen pixels: about
+ * 1800 CSS px on a 2x screen. A frame placed in a band is drawn to that, so
+ * it stays sharp however small its own size is.
+ */
+export const GUIDE_BAND_WIDTH = 3600;
+/** The longest side a frame is drawn at, so a tall page stays quick to draw. */
+const GUIDE_SIDE = 4800;
 
-/** Up to twice the frame's size, and no more than GUIDE_SIDE on its long side. */
-const guideDensity = (frame: BoardItem): number => {
+/**
+ * Twice the frame's size, or enough to fill `shownAt` screen pixels if that
+ * is more, and no more than GUIDE_SIDE on its long side. Twice its size alone
+ * went soft on full-width bands: a frame 851 px across came out 1702 px wide
+ * for a 1786 px band at 2x.
+ */
+export const guideDensity = (frame: BoardItem, shownAt = 0): number => {
   const base = exportWidthFor(frame);
   const longest = base * Math.max(1, frame.height / Math.max(frame.width, 1));
-  return Math.max(1, Math.min(2, GUIDE_SIDE / Math.max(longest, 1)));
+  const fill = Math.max(2, shownAt / Math.max(base, 1));
+  return Math.max(1, Math.min(fill, GUIDE_SIDE / Math.max(longest, 1)));
 };
 
 export function FramePicture({
   frame,
   items,
   boardId,
+  shownAt = 0,
 }: {
   frame: BoardItem;
   items: BoardItem[];
   boardId: string;
+  /** The widest it shows, in screen pixels (GUIDE_BAND_WIDTH for a band). */
+  shownAt?: number;
 }) {
   // Drawn here, sharp: the copy stored for a run is capped at 2048 wide and
   // drawn at the frame's own size, so it went soft across a guide's width.
   const { data: blob, error } = useSWR(
-    ["guide-frame-picture", boardId, frame.id, frameKeyOf(frame, items)],
-    () => renderFrameAt(frame, items, guideDensity(frame)),
+    [
+      "guide-frame-picture",
+      boardId,
+      frame.id,
+      frameKeyOf(frame, items),
+      shownAt,
+    ],
+    () => renderFrameAt(frame, items, guideDensity(frame, shownAt)),
     { revalidateOnFocus: false, revalidateOnReconnect: false }
   );
   const [local, setLocal] = useState("");

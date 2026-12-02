@@ -13,7 +13,7 @@ import { imageOf } from "../../boards/tools/itemContext";
 import { boardsApi } from "../../services/portfolioService";
 import type { BoardItem } from "../../types";
 import { PageLoader } from "../ui/PageLoader";
-import { FramePicture } from "./GuideSocialPosts";
+import { FramePicture, GUIDE_BAND_WIDTH } from "./GuideSocialPosts";
 import { SlotImage } from "./SlotImage";
 import "./GuideHub.css";
 
@@ -89,7 +89,12 @@ function SlotPicture({
     return page ? (
       <PageDesignView fitToBounds page={page} />
     ) : (
-      <FramePicture boardId={boardId} frame={item} items={items} />
+      <FramePicture
+        boardId={boardId}
+        frame={item}
+        items={items}
+        shownAt={GUIDE_BAND_WIDTH}
+      />
     );
   }
   const url = imageOf(item);
