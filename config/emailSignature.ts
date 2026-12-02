@@ -48,7 +48,7 @@ const ESCAPES: Record<string, string> = {
   ">": "&gt;",
 };
 const ESCAPABLE = /[&<>"']/g;
-const esc = (s: string) => s.replace(ESCAPABLE, (c) => ESCAPES[c] ?? c);
+export const esc = (s: string) => s.replace(ESCAPABLE, (c) => ESCAPES[c] ?? c);
 const NOT_DIAL = /[^\d+]/g;
 const HAS_SCHEME = /^https?:\/\//i;
 const SCHEME = /^https?:\/\//i;
@@ -122,16 +122,19 @@ export const signatureLogoUrl = (doc: BrandKitDoc): string | null => {
   return (light ?? notReversed ?? doc.logos[0])?.url ?? null;
 };
 
-const fontStack = (font: string | null) =>
+export const fontStack = (font: string | null) =>
   `${font ? `'${font.replace(QUOTES, "")}', ` : ""}Arial, Helvetica, sans-serif`;
 
-const hrefOf = (website: string) =>
+export const hrefOf = (website: string) =>
   HAS_SCHEME.test(website) ? website : `https://${website}`;
 
-const shownSite = (website: string) =>
+export const shownSite = (website: string) =>
   website.replace(SCHEME, "").replace(TRAILING_SLASH, "");
 
-const link = (href: string, text: string, color: string) =>
+/** A phone number as a link a phone can dial. */
+export const telHref = (phone: string) => `tel:${phone.replace(NOT_DIAL, "")}`;
+
+export const link = (href: string, text: string, color: string) =>
   `<a href="${esc(href)}" style="color:${color};text-decoration:none;">${esc(text)}</a>`;
 
 /** The signature's HTML: tables, inline styles, nothing a client strips. */
@@ -144,11 +147,7 @@ export const signatureHtml = (
     `<tr><td style="font-family:${font};${style}">${inner}</td></tr>`;
   const contact = [
     fields.phone.trim()
-      ? link(
-          `tel:${fields.phone.replace(NOT_DIAL, "")}`,
-          fields.phone.trim(),
-          look.muted
-        )
+      ? link(telHref(fields.phone), fields.phone.trim(), look.muted)
       : "",
     fields.email.trim()
       ? link(`mailto:${fields.email.trim()}`, fields.email.trim(), look.accent)

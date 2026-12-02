@@ -82,3 +82,12 @@
   line-height: 1.5;
   color: var(--guide-muted);
 }
+
+.guide-sig__note p {
+  margin: 0;
+}
+
+.guide-sig__warnings {
+  padding-left: 1.125rem;
+  margin: 0.5rem 0 0;
+}

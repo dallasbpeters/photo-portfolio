@@ -27,6 +27,11 @@ export const GUIDE_SLOTS = [
   { id: "card-back", label: "Business card, back", section: "Stationery" },
   { id: "letterhead", label: "Letterhead", section: "Stationery" },
   { id: "envelope", label: "Envelope", section: "Stationery" },
+  {
+    id: "email-signature",
+    label: "Email signature",
+    section: "Email signature",
+  },
   { id: "in-use-1", label: "In use 1", section: "In use" },
   { id: "in-use-2", label: "In use 2", section: "In use" },
   { id: "in-use-3", label: "In use 3", section: "In use" },

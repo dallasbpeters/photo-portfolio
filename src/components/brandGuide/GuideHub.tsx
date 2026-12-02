@@ -47,11 +47,12 @@ export function HubBlock({
   );
 }
 
-function useSlotItem(boardId: string, itemId: string) {
+/** A slot's item, live from its board; nothing loads without a board. */
+export function useSlotItem(boardId: string | null, itemId: string) {
   // The same key as the social posts, so a board shown twice loads once.
   const { data: board, error } = useSWR(
-    ["guide-social-board", boardId],
-    () => boardsApi.get(boardId),
+    boardId ? ["guide-social-board", boardId] : null,
+    () => boardsApi.get(boardId ?? ""),
     { refreshInterval: 5000 }
   );
   const items = board?.items ?? [];

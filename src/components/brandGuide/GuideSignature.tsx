@@ -10,7 +10,11 @@ import {
   signatureLookOf,
   signatureText,
 } from "../../../config/emailSignature.js";
+import { layersOf } from "../../boards/creative/creativeModel";
+import { exportLayers } from "../../boards/creative/exportLayers";
 import type { BrandKit } from "../../services/brandKitService";
+import { frameSignature } from "./frameSignature";
+import { useSlotItem } from "./GuideHub";
 import "./GuideSignature.css";
 
 /**
@@ -20,6 +24,10 @@ import "./GuideSignature.css";
  * Gmail's or Apple Mail's signature box. "Copy HTML" puts the markup itself on
  * the clipboard, for Outlook's HTML file or a signature manager. Both are the
  * same tables (config/emailSignature.ts); the logo is a PNG this site serves.
+ *
+ * A frame placed in the Email signature guide slot is the signature instead:
+ * its layers become the tables (frameSignature.ts), with {name}, {title},
+ * {phone}, {email} and {website} filled from the fields here.
  */
 
 const FIELDS: { key: keyof SignatureFields; label: string; type: string }[] = [
@@ -79,8 +87,31 @@ export function GuideSignature({ kit }: { kit: BrandKit }) {
   const [copied, setCopied] = useState<Copied>(null);
   const source = signatureLogoUrl(doc);
   const size = useLogoSize(source);
+  const slot = doc.guideSlots.find((s) => s.slot === "email-signature");
+  const { item: frame, items } = useSlotItem(
+    slot?.boardId ?? null,
+    slot?.itemId ?? ""
+  );
+
+  const fromFrame = useMemo(() => {
+    if (frame?.kind !== "frame") {
+      return null;
+    }
+    const { origin } = window.location;
+    return frameSignature(frame, exportLayers(layersOf(frame, items)), {
+      fields,
+      ink: signatureLookOf(doc, kit.name, null).ink,
+      logo: source
+        ? { png: `${origin}${signatureLogoPath(kit.id)}`, source }
+        : null,
+      origin,
+    });
+  }, [doc, fields, frame, items, kit.id, kit.name, source]);
 
   const html = useMemo(() => {
+    if (fromFrame) {
+      return fromFrame.html;
+    }
     const logo =
       withLogo && source && size
         ? {
@@ -89,7 +120,8 @@ export function GuideSignature({ kit }: { kit: BrandKit }) {
           }
         : null;
     return signatureHtml(fields, signatureLookOf(doc, kit.name, logo));
-  }, [doc, fields, kit.id, kit.name, size, source, withLogo]);
+  }, [doc, fields, fromFrame, kit.id, kit.name, size, source, withLogo]);
+  const plain = fromFrame ? fromFrame.text : signatureText(fields);
 
   useEffect(() => {
     if (!copied) {
@@ -116,7 +148,7 @@ export function GuideSignature({ kit }: { kit: BrandKit }) {
       await navigator.clipboard.write([
         new ClipboardItem({
           "text/html": new Blob([html], { type: "text/html" }),
-          "text/plain": new Blob([signatureText(fields)], {
+          "text/plain": new Blob([plain], {
             type: "text/plain",
           }),
         }),
@@ -145,7 +177,7 @@ export function GuideSignature({ kit }: { kit: BrandKit }) {
             />
           </label>
         ))}
-        {source ? (
+        {source && !fromFrame ? (
           <label className="guide-sig__check">
             <input
               checked={withLogo}
@@ -162,6 +194,8 @@ export function GuideSignature({ kit }: { kit: BrandKit }) {
           className="guide-sig__preview"
           sandbox=""
           srcDoc={`<!doctype html><html><body style="margin:24px;background:#ffffff;">${html}</body></html>`}
+          // The frame's own height, and the 24px margin above and below it.
+          style={fromFrame ? { height: fromFrame.height + 48 } : undefined}
           title={`${kit.name} email signature preview`}
         />
         <div className="guide-sig__actions">
@@ -190,6 +224,24 @@ export function GuideSignature({ kit }: { kit: BrandKit }) {
             {copied === "html" ? "Copied" : "Copy HTML"}
           </button>
         </div>
+        {fromFrame ? (
+          <div className="guide-sig__note">
+            <p>
+              Built from the frame{" "}
+              {frame?.body?.trim() ? `“${frame.body.trim()}”` : ""} in the Email
+              signature slot. Type {"{name}"}, {"{title}"}, {"{phone}"},{" "}
+              {"{email}"} or {"{website}"} in its text to fill them from these
+              fields.
+            </p>
+            {fromFrame.warnings.length > 0 ? (
+              <ul className="guide-sig__warnings">
+                {fromFrame.warnings.map((w) => (
+                  <li key={w}>{w}</li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        ) : null}
         <p className="guide-sig__note">
           Copy signature pastes into Gmail or Apple Mail signature settings.
           Copy HTML is for Outlook and signature tools. Built from tables with
