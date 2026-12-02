@@ -79,9 +79,28 @@ it("fills a collection page with its first published item", async () => {
   vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
   await mount(design, { boardId: "board" });
   await expect.poll(() => vi.mocked(siteCmsApi.load).mock.calls.length).toBe(1);
-  await page.getByRole("button", { name: "Open in browser" }).click();
+  // Clicked before it is drawn: the tab is opened by script.
+  (
+    page.getByRole("link", { name: "Open in browser" }).element() as HTMLElement
+  ).click();
   await expect.poll(() => tab.location.href).toMatch(BLOB_URL);
   const html = await (await fetch(tab.location.href)).text();
   expect(html).toContain("First post");
   expect(html).not.toContain("Not out yet");
+});
+
+it("is a real link to the drawn page once the pointer reaches it", async () => {
+  await page.viewport(1440, 900);
+  vi.spyOn(siteCmsApi, "load").mockResolvedValue(content);
+  const opened = vi.spyOn(window, "open");
+  await mount(design, { boardId: "board" });
+  await expect.poll(() => vi.mocked(siteCmsApi.load).mock.calls.length).toBe(1);
+  const link = page.getByRole("link", { name: "Open in browser" }).element();
+  link.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
+  await expect.poll(() => link.getAttribute("href")).toMatch(BLOB_URL);
+  // A link with a new-tab target, which no pop-up blocker stops.
+  expect(link.getAttribute("target")).toBe("_blank");
+  const html = await (await fetch(link.getAttribute("href") ?? "")).text();
+  expect(html).toContain("First post");
+  expect(opened).not.toHaveBeenCalled();
 });
