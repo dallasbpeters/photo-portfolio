@@ -27,6 +27,7 @@ import {
   keepOnPage,
   pageSnapIndex,
 } from "./canvasSnap";
+import { hoverLayer } from "./layerHover";
 import { PageDesignView } from "./PageDesignView";
 import { pageGrid } from "./pageGrid";
 import { useMarquee } from "./pageMarquee";
@@ -120,6 +121,7 @@ export function PageCanvasStage({
   selected,
   selection = selected ? [selected] : [],
   stepIndex,
+  zoom,
 }: {
   onBoxes: (boxes: Record<string, PageBox>) => void;
   /** A right-click on a layer, where the menu should open. */
@@ -136,6 +138,8 @@ export function PageCanvasStage({
   /** Every selected root layer, `selected` first. */
   selection?: string[];
   stepIndex: number;
+  /** A fixed zoom; the page fits its width without one. */
+  zoom?: number;
 }) {
   const drag = useRef<Drag | null>(null);
   const [preview, setPreview] = useState<Drag | null>(null);
@@ -314,6 +318,7 @@ export function PageCanvasStage({
           page={page}
           selectedChild={selectedRoot ? null : selected}
           stepIndex={stepIndex}
+          zoom={zoom}
         />
       </div>
     );
@@ -326,6 +331,7 @@ export function PageCanvasStage({
         page={shown}
         selectedChild={selectedRoot ? null : selected}
         stepIndex={stepIndex}
+        zoom={zoom}
       >
         {marquee.surface(
           elements.map((el, i) => ({
@@ -367,6 +373,10 @@ export function PageCanvasStage({
                 onKeyDown={(e) => nudge(e, el.id)}
                 onPointerCancel={cancel}
                 onPointerDown={(e) => start(e, el.id, i, "move")}
+                onPointerEnter={(e) =>
+                  hoverLayer(e.currentTarget, el.id, { canvas: false })
+                }
+                onPointerLeave={(e) => hoverLayer(e.currentTarget, null)}
                 onPointerMove={move}
                 onPointerUp={finish}
                 style={grid.style(box)}

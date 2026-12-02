@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type PointerEvent, type ReactNode, useRef } from "react";
 import { Input } from "../../components/ui/input";
 import {
   Select,
@@ -37,7 +37,12 @@ export function PageNumber({
   onChange: (value: number) => void;
 }) {
   return (
-    <PageField label={label}>
+    <div className="page-builder__field">
+      <ScrubLabel
+        label={label}
+        onChange={(next) => onChange(Math.max(min, Math.min(max, next)))}
+        value={value}
+      />
       <Input
         aria-label={label}
         face="numeric"
@@ -54,7 +59,55 @@ export function PageNumber({
         type="number"
         value={value}
       />
-    </PageField>
+    </div>
+  );
+}
+
+/**
+ * A number's label is a handle: drag it sideways to change the value, a
+ * unit a pixel, ten with ⇧, as Framer's and Figma's inspectors do.
+ */
+function ScrubLabel({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  onChange: (value: number) => void;
+}) {
+  const from = useRef<{ value: number; x: number } | null>(null);
+  const move = (event: PointerEvent<HTMLSpanElement>) => {
+    const start = from.current;
+    if (!start) {
+      return;
+    }
+    const step = event.shiftKey ? 10 : 1;
+    const next = start.value + Math.round((event.clientX - start.x) * step);
+    if (next !== value) {
+      onChange(next);
+    }
+  };
+  const end = () => {
+    from.current = null;
+  };
+  return (
+    <span
+      className="page-builder__scrub"
+      onPointerCancel={end}
+      onPointerDown={(event) => {
+        if (event.button !== 0) {
+          return;
+        }
+        event.preventDefault();
+        event.currentTarget.setPointerCapture?.(event.pointerId);
+        from.current = { value, x: event.clientX };
+      }}
+      onPointerMove={move}
+      onPointerUp={end}
+    >
+      {label}
+    </span>
   );
 }
 

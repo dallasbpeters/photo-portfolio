@@ -1,0 +1,112 @@
+import { ArrowLeft, Play, Plus, Trash2 } from "lucide-react";
+import type { CSSProperties } from "react";
+import { MAX_CONCEPT_STEPS } from "../../../config/conceptSteps.js";
+import { paletteProperties } from "../../../config/paletteBinding.js";
+import type { useSiteCms } from "./cms/SiteCms";
+import { PageBreakpointBar } from "./PageBreakpointBar";
+import { PageBrowserPreview } from "./PageBrowserPreview";
+import type { usePageZoom } from "./pageZoom";
+import type { usePageCanvas } from "./usePageCanvas";
+
+/** The builder's top bar: Done, breakpoints, zoom, states and preview. */
+export function PageBuilderHeader({
+  cms,
+  editor,
+  onClose,
+  title,
+  zoom,
+}: {
+  cms: ReturnType<typeof useSiteCms>;
+  editor: ReturnType<typeof usePageCanvas>;
+  onClose: () => void;
+  title: string;
+  zoom: ReturnType<typeof usePageZoom>;
+}) {
+  const {
+    addStep,
+    at,
+    doc,
+    page,
+    playing,
+    removeState,
+    setIndex,
+    setPlaying,
+    setSelected,
+    steps,
+  } = editor;
+  return (
+    <header className="page-builder__header">
+      <button className="page-builder__button" onClick={onClose} type="button">
+        <ArrowLeft size={15} /> Done
+      </button>
+      <strong>{title}</strong>
+      <PageBreakpointBar editor={editor} />
+      <button
+        aria-label={
+          zoom.zoom
+            ? `Zoom ${Math.round(zoom.zoom * 100)}%: fit to window`
+            : "Zoom to fit: show at 100%"
+        }
+        className="page-builder__button page-builder__zoom"
+        onClick={() => zoom.setZoom(zoom.zoom ? null : 1)}
+        title="⌘+ / ⌘− zoom, ⌘0 100%, ⇧1 fit"
+        type="button"
+      >
+        {zoom.zoom ? `${Math.round(zoom.zoom * 100)}%` : "Fit"}
+      </button>
+      <nav aria-label="Page states" className="page-builder__steps">
+        {steps.map((s, i) => (
+          <button
+            aria-pressed={at === i}
+            className="page-builder__button"
+            key={s.id}
+            onClick={() => {
+              setIndex(i);
+              setSelected(null);
+              setPlaying(false);
+            }}
+            type="button"
+          >
+            State {i + 1}
+          </button>
+        ))}
+        <button
+          aria-label="Add state"
+          className="page-builder__button"
+          disabled={steps.length >= MAX_CONCEPT_STEPS}
+          onClick={addStep}
+          title="Add state"
+          type="button"
+        >
+          <Plus size={14} />
+        </button>
+        {at > 0 ? (
+          <button
+            aria-label="Remove state"
+            className="page-builder__button"
+            onClick={removeState}
+            title="Remove state"
+            type="button"
+          >
+            <Trash2 size={14} />
+          </button>
+        ) : null}
+      </nav>
+      <button
+        aria-pressed={playing}
+        className="page-builder__button"
+        onClick={() => setPlaying(!playing)}
+        type="button"
+      >
+        <Play size={15} />
+        {playing ? "Edit page" : "Preview"}
+      </button>
+      <PageBrowserPreview
+        content={cms?.content ?? null}
+        page={page}
+        paletteStyle={paletteProperties(doc?.palette) as CSSProperties}
+        title={title}
+      />
+    </header>
+  );
+}

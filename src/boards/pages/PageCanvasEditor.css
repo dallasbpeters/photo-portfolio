@@ -109,8 +109,7 @@
   justify-content: center;
   min-height: 1.75rem;
 }
-.page-builder__insert span,
-.page-builder__layer span {
+.page-builder__insert span {
   margin-left: auto;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -118,7 +117,37 @@
   white-space: nowrap;
 }
 .page-builder__layer {
+  position: relative;
   border-color: transparent;
+}
+/* A layer row: kind glyph, then the name, as Framer's tree reads. */
+.page-builder__layer-icon {
+  flex: none;
+  color: color-mix(in oklch, var(--color-board-ink) 60%, transparent);
+}
+.page-builder__layer[aria-pressed="true"] .page-builder__layer-icon {
+  color: var(--color-board-ink);
+}
+.page-builder__layer-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Read out before the name, not drawn: the glyph says it. */
+.page-builder__layer-kind {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+/* Pointed at on the canvas. */
+.page-builder__layer[data-hovered] {
+  box-shadow: inset 0 0 0 1px
+    color-mix(in oklch, var(--color-selection-bright) 60%, transparent);
 }
 /* Press feedback on the chrome's buttons; not on drag tiles or layers. */
 .page-builder__button,
@@ -499,4 +528,18 @@
 .page-builder__icon-button:hover {
   color: var(--color-board-ink);
   background: color-mix(in oklch, var(--color-board-ink) 8%, transparent);
+}
+/* A number's label scrubs its value (PageFields.tsx). */
+.page-builder__scrub {
+  justify-self: start;
+  touch-action: none;
+  cursor: ew-resize;
+  user-select: none;
+}
+/* The zoom readout: a fixed width so the header doesn't shift as it
+ * changes; disabled (and dimmed) while the page already fits. */
+.page-builder__zoom {
+  justify-content: center;
+  min-width: 3.5rem;
+  font-variant-numeric: tabular-nums;
 }

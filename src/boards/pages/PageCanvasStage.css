@@ -42,7 +42,10 @@
   cursor: move;
   background: transparent;
 }
-/* What a click would pick, before it is picked. */
+/* What a click would pick, before it is picked: the layer under the
+ * pointer, or the one whose row is pointed at in the Layers panel. */
+.page-builder__stage [data-page-layer][data-hovered],
+.page-builder__stage .concept-hover[data-hovered] > *,
 .page-builder__move:hover {
   outline: calc(1px / var(--sheet-scale, 1)) solid
     color-mix(in oklch, var(--color-selection-bright) 60%, transparent);
