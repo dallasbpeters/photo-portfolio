@@ -41,18 +41,24 @@
   object-fit: contain;
 }
 
-/* The whole card is the button; its label sits in the corner. */
+/*
+ * The whole card is the button. Its label is a cream pill that sits in the
+ * middle and, under a mouse, follows the pointer in place of the cursor,
+ * trailing it slightly; it drifts back to the middle when the pointer leaves.
+ */
 .guide-film__play {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-start;
-  padding: clamp(0.75rem, 2vw, 1.5rem);
-  color: #fff;
+  padding: 0;
   cursor: pointer;
-  background: linear-gradient(to top, rgb(0 0 0 / 0.35), transparent 40%);
+  background: transparent;
   border: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .guide-film__play {
+    cursor: none;
+  }
 }
 
 .guide-film__play:focus-visible {
@@ -61,32 +67,43 @@
   border-radius: inherit;
 }
 
-.guide-film__play-label,
-.guide-film__play-dot {
-  display: inline-flex;
-  align-items: center;
-  height: 2.5rem;
-  background: rgb(255 255 255 / 0.16);
-  backdrop-filter: blur(14px);
-}
-
-.guide-film__play-dot {
-  justify-content: center;
-  width: 2.5rem;
-  border-radius: 50%;
-}
-
 .guide-film__play-label {
-  padding-inline: 1rem;
-  margin-left: 0.25rem;
-  font-size: 0.875rem;
+  --x: 0px;
+  --y: 0px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: 0.85rem 1.6rem;
+  font-size: 1.125rem;
   font-weight: 500;
+  line-height: 1;
+  color: #141414;
+  white-space: nowrap;
+  pointer-events: none;
+  background: #f7f5f1;
   border-radius: 999px;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
+  transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y)));
+  transition:
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    scale 0.2s ease;
 }
 
-.guide-film__play:hover .guide-film__play-label,
-.guide-film__play:hover .guide-film__play-dot {
-  background: rgb(255 255 255 / 0.26);
+.guide-film__play[data-tracking] .guide-film__play-label {
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    scale 0.2s ease;
+}
+
+.guide-film__play:active .guide-film__play-label {
+  scale: 0.94;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-film__play-label,
+  .guide-film__play[data-tracking] .guide-film__play-label {
+    transition: none;
+  }
 }
 
 /* Full screen: a close button and a bar along the foot. */

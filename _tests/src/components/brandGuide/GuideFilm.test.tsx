@@ -37,6 +37,35 @@ it("loops muted in its card, with a Play button named for the film", () => {
   unmount();
 });
 
+it("moves its Play reel pill with the mouse and back to the middle", () => {
+  const { host, unmount } = mount();
+  const button = host.querySelector<HTMLButtonElement>(".guide-film__play");
+  const pill = host.querySelector<HTMLElement>(".guide-film__play-label");
+  expect(pill?.textContent).toBe("Play reel");
+  const box = button?.getBoundingClientRect() as DOMRect;
+  act(() => {
+    button?.dispatchEvent(
+      new PointerEvent("pointermove", {
+        bubbles: true,
+        clientX: box.left + box.width / 2 + 40,
+        clientY: box.top + box.height / 2 - 20,
+        pointerType: "mouse",
+      })
+    );
+  });
+  expect(pill?.style.getPropertyValue("--x")).toBe("40px");
+  expect(pill?.style.getPropertyValue("--y")).toBe("-20px");
+  expect(button?.dataset.tracking).toBe("true");
+  act(() => {
+    button?.dispatchEvent(
+      new PointerEvent("pointerout", { bubbles: true, pointerType: "mouse" })
+    );
+  });
+  expect(button?.dataset.tracking).toBeUndefined();
+  expect(pill?.style.getPropertyValue("--x")).toBe("0px");
+  unmount();
+});
+
 it("opens full screen with sound and closes back into the card", async () => {
   vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
   const { host, unmount } = mount();
