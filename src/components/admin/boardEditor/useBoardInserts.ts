@@ -22,6 +22,7 @@ import { isDesignFrame } from "../../../boards/geometry/frameLock";
 import { findFreeSpot } from "../../../boards/geometry/placement";
 import { frameFileNames, frameFiles } from "../../../boards/io/downloadFrames";
 import { downloadNamed } from "../../../boards/io/downloadImage";
+import { DOWNLOAD_DENSITY } from "../../../boards/io/frameRender";
 import { newItemId } from "../../../boards/io/newItemId";
 import { outputImagesOf, outputTextOf } from "../../../boards/itemOutput";
 import {
@@ -362,7 +363,13 @@ export const useBoardInserts = (deps: BoardInsertDeps) => {
   const downloadDesign = async (frame: BoardItem) => {
     const id = toast.loading("Drawing the frame at 2×…");
     try {
-      const { files } = await frameFiles(items, () => undefined, [frame]);
+      const { files } = await frameFiles(
+        items,
+        () => undefined,
+        [frame],
+        DOWNLOAD_DENSITY,
+        wires
+      );
       if (files.length === 0) {
         throw new Error("Couldn't draw that frame");
       }

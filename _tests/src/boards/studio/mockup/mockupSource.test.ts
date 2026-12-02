@@ -1,8 +1,6 @@
 import { expect, it } from "vitest";
-import {
-  frameShows,
-  renderFrameAsSeen,
-} from "../../../../../src/boards/studio/mockup/mockupSource";
+import { frameShows } from "../../../../../src/boards/io/frameShows";
+import { renderFrameAsSeen } from "../../../../../src/boards/studio/mockup/mockupSource";
 import { BLANK_ITEM } from "../../../../../src/components/admin/boardEditor/placement";
 import type { BoardItem } from "../../../../../src/types";
 

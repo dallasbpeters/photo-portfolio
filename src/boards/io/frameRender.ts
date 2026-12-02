@@ -5,6 +5,7 @@ import { exportWidthFor, renderCreative } from "../creative/exportPng";
 import { withTextGhosts } from "../creative/textGhosts";
 import { isDesignFrame } from "../geometry/frameLock";
 import { currentFrameRender, frameKeyOf } from "./frameRenderKey";
+import { frameShows } from "./frameShows";
 import { withDpi } from "./pngDensity";
 
 /**
@@ -81,28 +82,38 @@ export const DOWNLOAD_DENSITY = 2;
 const MAX_DOWNLOAD_SIDE = 8192;
 
 /**
- * A frame drawn for someone to keep: `density` times its real size (its
- * export width), at most MAX_DOWNLOAD_SIDE on its longer side, and marked
- * as that many times 72 DPI, so it opens at the frame's size, sharp.
+ * A frame drawn for someone to keep, as the board shows it: `density`
+ * times its real size (its export width), at most MAX_DOWNLOAD_SIDE on its
+ * longer side, and marked as that many times 72 DPI, so it opens at the
+ * frame's size, sharp.
  */
 export const renderFrameAt = async (
   frame: BoardItem,
   items: BoardItem[],
-  density = DOWNLOAD_DENSITY
+  density = DOWNLOAD_DENSITY,
+  /** The board's wires, so a shader on the frame draws with its input. */
+  wires: BoardWire[] = []
 ): Promise<Blob> => {
   if (pageDesignOf(frame.config)) {
     throw new Error(
       "Publish this page to its review to share the live interface. Image export is not available for page designs yet."
     );
   }
-  const layers = layersOf(frame, items);
-  const base = exportWidthFor(frame);
-  const longest = base * Math.max(1, frame.height / frame.width);
-  const k = Math.min(density, MAX_DOWNLOAD_SIDE / longest);
-  const png = await withTextGhosts(layers, (textElementFor) =>
-    renderCreative(frame, layers, Math.round(base * k), textElementFor)
-  );
-  return await withDpi(png, Math.round(72 * k));
+  // Everything the board shows on the frame: frames nested in it with
+  // their layers, a node's picture, a shader. Its own layers alone left
+  // holes wherever the design was built from frames inside frames.
+  const { layers, release } = await frameShows(frame, items, wires);
+  try {
+    const base = exportWidthFor(frame);
+    const longest = base * Math.max(1, frame.height / frame.width);
+    const k = Math.min(density, MAX_DOWNLOAD_SIDE / longest);
+    const png = await withTextGhosts(layers, (textElementFor) =>
+      renderCreative(frame, layers, Math.round(base * k), textElementFor)
+    );
+    return await withDpi(png, Math.round(72 * k));
+  } finally {
+    release();
+  }
 };
 
 /**
