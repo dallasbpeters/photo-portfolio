@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import type { ComponentMotion } from "../../../../config/componentMotion";
 import { useConfirm } from "../../../components/admin/ConfirmProvider";
 import type { BoardItem } from "../../../types";
 import { useActiveBrand } from "../../brand/ActiveBrand";
@@ -83,7 +84,9 @@ const saveOpened = (
   open: BoardItem[],
   frame: BoardItem,
   editing: Editing,
-  keepPlacement: boolean
+  keepPlacement: boolean,
+  /** Its states, when the screen changed them; null clears them. */
+  motion?: ComponentMotion | null
 ): Promise<BrandComponent> => {
   const { component } = editing;
   const lids = new Set(open.map((l) => editLinkOf(l)?.l));
@@ -101,13 +104,15 @@ const saveOpened = (
     (l) => editLinkOf(l)?.l ?? null,
     canvas
   );
-  const { canvas: _was, ...placed } = component.placement;
+  const { canvas: _was, motion: had, ...placed } = component.placement;
+  const kept = motion === undefined ? had : (motion ?? undefined);
+  const where = keepPlacement
+    ? { ...placed, ...(canvas ? { canvas: 1 } : {}) }
+    : draft.placement;
   return componentsApi.save({
     ...draft,
     id: component.id,
-    ...(keepPlacement
-      ? { placement: canvas ? { ...placed, canvas: 1 } : placed }
-      : {}),
+    placement: kept ? { ...where, motion: kept } : where,
   });
 };
 
@@ -440,20 +445,31 @@ export const useComponents = ({
   };
 
   const finishEdit = useCallback(
-    async (save: boolean) => {
+    async (
+      save: boolean,
+      /** The layers as they are now, and its states (useMotionStates). */
+      now?: { items: BoardItem[]; motion: ComponentMotion | null }
+    ) => {
       if (!(editing && frame)) {
         return;
       }
-      const open = latest.current.filter(
+      const source = now?.items ?? latest.current;
+      const open = source.filter(
         (i) => editLinkOf(i)?.i === editing.instance.id
       );
-      const rest = latest.current.filter(
+      const rest = source.filter(
         (i) => editLinkOf(i)?.i !== editing.instance.id
       );
       let { component } = editing;
       if (save && open.length > 0) {
         try {
-          component = await saveOpened(open, frame, editing, keepPlacement);
+          component = await saveOpened(
+            open,
+            frame,
+            editing,
+            keepPlacement,
+            now?.motion
+          );
           keep([component]);
         } catch (e) {
           toast.error(e instanceof Error ? e.message : "Couldn't save it");

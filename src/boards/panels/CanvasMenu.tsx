@@ -1,6 +1,12 @@
+import { Boxes } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import type { BoardItem, BoardWire } from "../../types";
+import {
+  canMakeComponent,
+  openerOf,
+  useMakeBoardComponent,
+} from "../components/BoardComponentMaker";
 import { useFrameActions } from "../FrameOpenContext";
 import { useAnchoredPanel } from "../hooks/useAnchoredPanel";
 import { scaleResetOf } from "../io/adFrames";
@@ -187,6 +193,7 @@ export function CanvasMenu({
   } | null>(null);
   const { designFrame, duplicateFrame, fitFrame, resetScale } =
     useFrameActions();
+  const makeComponent = useMakeBoardComponent();
 
   if (!menu) {
     return null;
@@ -328,6 +335,11 @@ export function CanvasMenu({
         onVectorize={onVectorize}
         wires={wires}
       />
+      <ComponentRows
+        make={makeComponent}
+        onDismiss={onDismiss}
+        selection={menu.selection}
+      />
       {frame && designFrame ? (
         <DesignRow
           onOpen={() => {
@@ -381,5 +393,51 @@ export function CanvasMenu({
         {rows}
       </div>
     </>
+  );
+}
+
+/** Make component from the selection, or open the one copy selected. */
+function ComponentRows({
+  make,
+  onDismiss,
+  selection,
+}: {
+  make: ((chosen: BoardItem[]) => void) | null;
+  onDismiss: () => void;
+  selection: BoardItem[];
+}) {
+  const [only] = selection;
+  const open = selection.length === 1 && only ? openerOf(only) : undefined;
+  if (open) {
+    return (
+      <button
+        className="panel-row"
+        onClick={() => {
+          open();
+          onDismiss();
+        }}
+        type="button"
+      >
+        <Boxes aria-hidden size={14} />
+        <span>Edit component</span>
+      </button>
+    );
+  }
+  if (!(make && canMakeComponent(selection))) {
+    return null;
+  }
+  return (
+    <button
+      className="panel-row"
+      onClick={() => {
+        make(selection);
+        onDismiss();
+      }}
+      title="Option-Command-K"
+      type="button"
+    >
+      <Boxes aria-hidden size={14} />
+      <span>Make component</span>
+    </button>
   );
 }

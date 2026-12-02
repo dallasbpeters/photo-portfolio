@@ -1,4 +1,5 @@
 import { cleanProps as cleanCanvasProps } from "../../config/canvasComponentProps.js";
+import { cleanMotion } from "../../config/componentMotion.js";
 import { isNodeRole } from "../../config/componentNodes.js";
 
 import type { ComponentProp } from "../../src/boards/components/model.js";
@@ -71,7 +72,7 @@ const toDto = (row: Row): BrandComponentDto => ({
     ? (row.layers.filter(bagOf) as Record<string, unknown>[])
     : [],
   name: row.name,
-  placement: bagOf(row.placement) ?? {},
+  placement: cleanPlacement(row.placement),
   props: cleanProps(row.props),
   updatedAt: new Date(row.updated_at).toISOString(),
   width: Number(row.width),
@@ -158,9 +159,14 @@ export const componentsUsedBy = async (
   return rows.map(toDto);
 };
 
-const cleanPlacement = (value: unknown): Record<string, number | string> => {
+const cleanPlacement = (value: unknown): Record<string, unknown> => {
   const o = bagOf(value) ?? {};
-  const out: Record<string, number | string> = {};
+  const out: Record<string, unknown> = {};
+  // Its states and transition (config/componentMotion.ts), checked whole.
+  const motion = cleanMotion(o.motion);
+  if (motion) {
+    out.motion = motion;
+  }
   // The whiteboard node it is (config/componentNodes.ts), from a fixed list.
   if (isNodeRole(o.node)) {
     out.node = o.node;

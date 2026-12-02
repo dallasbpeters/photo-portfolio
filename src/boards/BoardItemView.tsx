@@ -3,6 +3,7 @@ import Delete02Icon from "@hugeicons-pro/core-stroke-standard/Delete02Icon";
 import { type RefObject, useEffect, useRef } from "react";
 import type { BoardItem } from "../types";
 import { BoardToolBar } from "./BoardToolBar";
+import { openerOf } from "./components/BoardComponentMaker";
 import { useComponentVersion } from "./components/store";
 import { opacityCss } from "./creative/layerOpacity";
 import { shadowStyle } from "./creative/layerShadow";
@@ -284,6 +285,12 @@ const portsShown = (
 ): PortHandlers | undefined =>
   inFrame && !inFrame.isFrame ? undefined : ports;
 
+/** A frame's item opens the frame; a copy of a component, its screen. */
+const doubleClickOf = (
+  item: BoardItem,
+  inFrame: BoardItemViewProps["inFrame"]
+) => inFrame?.open ?? openerOf(item);
+
 const inFrameClass = (inFrame: BoardItemViewProps["inFrame"]): string =>
   inFrame && !inFrame.isFrame ? "board-item--in-frame" : "";
 
@@ -388,7 +395,7 @@ export function BoardItemView({
             }
           : undefined
       }
-      onDoubleClick={inFrame?.open}
+      onDoubleClick={doubleClickOf(item, inFrame)}
       onPointerDown={itemPointerDown({
         index,
         isEditing,

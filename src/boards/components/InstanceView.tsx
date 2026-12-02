@@ -14,6 +14,11 @@ import { rotateCss, rotationOf } from "../creative/rotate";
 import { measureText, textFitOf } from "../creative/textFit";
 import { textFontReady } from "../creative/textFontReady";
 import {
+  ensureMotionCss,
+  instanceMotion,
+  runInstanceMotion,
+} from "./instanceMotion";
+import {
   type BrandComponent,
   expandInstance,
   instanceOf,
@@ -77,38 +82,61 @@ export function InstanceLayers({
     fields,
     setMeasured
   );
+  // Its transition between states, if it has one (instanceMotion.ts).
+  const motion = useMemo(
+    () => instanceMotion(component, item),
+    [component, item]
+  );
+  const host = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = host.current;
+    if (motion && el) {
+      ensureMotionCss(el.ownerDocument);
+      runInstanceMotion(el.parentElement ?? el, window);
+    }
+  }, [motion]);
   return (
-    <div className="instance">
-      {layers.map((layer) => (
-        <div
-          className="instance__layer"
-          key={layer.id}
-          style={{
-            height: layer.height,
-            left: layer.x - item.x,
-            opacity: opacityCss(layer),
-            ...layerBoxStyle(layer),
-            top: layer.y - item.y,
-            transform: rotateCss(rotationOf(layer)),
-            width: layer.width,
-          }}
-        >
-          <LayerBody
-            editing={false}
-            item={layer}
-            onDone={noop}
-            onTextChange={noop}
-            textRef={(el) => {
-              if (el) {
-                fields.current.set(layer.id, el);
-              } else {
-                fields.current.delete(layer.id);
-              }
-              textRef?.(layer.id, el);
+    <div
+      className="instance"
+      data-motion={motion?.host["data-motion"]}
+      ref={host}
+      style={motion?.host.style}
+    >
+      {layers.map((layer) => {
+        const moves = motion?.layer(layer) ?? null;
+        return (
+          <div
+            className="instance__layer"
+            data-moves={moves ? "" : undefined}
+            key={layer.id}
+            style={{
+              height: layer.height,
+              left: layer.x - item.x,
+              opacity: opacityCss(layer),
+              ...layerBoxStyle(layer),
+              top: layer.y - item.y,
+              transform: rotateCss(rotationOf(layer)),
+              width: layer.width,
+              ...moves,
             }}
-          />
-        </div>
-      ))}
+          >
+            <LayerBody
+              editing={false}
+              item={layer}
+              onDone={noop}
+              onTextChange={noop}
+              textRef={(el) => {
+                if (el) {
+                  fields.current.set(layer.id, el);
+                } else {
+                  fields.current.delete(layer.id);
+                }
+                textRef?.(layer.id, el);
+              }}
+            />
+          </div>
+        );
+      })}
     </div>
   );
 }
