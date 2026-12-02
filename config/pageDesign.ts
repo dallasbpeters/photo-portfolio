@@ -7,6 +7,10 @@ import { everyElement } from "./conceptSlots.js";
 import { stepsOf } from "./conceptSteps.js";
 import { cleanFrameGrid, type FrameGrid } from "./pageFrameGrid.js";
 import {
+  cleanInteractions,
+  type PageInteractions,
+} from "./pageInteractions.js";
+import {
   BREAKPOINT_WIDTH,
   type Breakpoint,
   cleanBreakpoints,
@@ -42,6 +46,8 @@ export interface PageDesign {
   concept: ReviewConcept;
   grid?: FrameGrid;
   height: number;
+  /** What the page's layers do when used (pageInteractions.ts). */
+  interactions?: PageInteractions;
   kitId: string | null;
   /** Where each linked element goes when the page is published, by id. */
   links?: Record<string, PageLink>;
@@ -111,6 +117,7 @@ export const cleanPageDesign = (value: unknown): PageDesign | null => {
   const grid = cleanFrameGrid(raw.grid, ids);
   const route = cleanRoute(raw.route);
   const links = cleanLinks(raw.links, ids);
+  const interactions = cleanInteractions(raw.interactions, ids);
   const breakpoints = cleanBreakpoints(raw.breakpoints, ids);
   const cms = cleanPageCms(
     raw.cms,
@@ -127,6 +134,7 @@ export const cleanPageDesign = (value: unknown): PageDesign | null => {
     ...(grid ? { grid } : {}),
     ...(route ? { route } : {}),
     ...(Object.keys(links).length > 0 ? { links } : {}),
+    ...(interactions ? { interactions } : {}),
     ...(Object.keys(breakpoints).length > 0 ? { breakpoints } : {}),
     boxes,
     concept,

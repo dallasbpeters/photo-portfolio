@@ -15,6 +15,8 @@ export interface ComponentInstance {
   /** The board frame that is the component. */
   of: string;
   overrides?: Record<string, InstanceOverride>;
+  /** The variant this instance starts in, when the component has them. */
+  variant?: number;
 }
 
 /** On a frame's page design: this frame is a component, by this name. */
@@ -25,6 +27,7 @@ export interface PageComponentInfo {
 const MAX_NAME = 80;
 const MAX_TEXT = 2000;
 const MAX_OVERRIDES = 200;
+const MAX_VARIANT = 23;
 
 export const cleanComponentInfo = (
   value: unknown
@@ -70,10 +73,14 @@ export const cleanInstance = (
       overrides[id] = clean;
     }
   }
+  const variant = raw?.variant;
   return {
     instance: {
       of,
       ...(Object.keys(overrides).length ? { overrides } : {}),
+      ...(Number.isInteger(variant) && (variant as number) > 0
+        ? { variant: Math.min(variant as number, MAX_VARIANT) }
+        : {}),
     },
   };
 };

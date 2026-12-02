@@ -93,10 +93,11 @@ function Board() {
 }
 
 const host = document.createElement("div");
-const root = createRoot(host);
+let root = createRoot(host);
 afterEach(async () => {
   await act(() => root.unmount());
   host.remove();
+  root = createRoot(host);
 });
 
 const pageOf = (id: string) =>
@@ -151,4 +152,38 @@ it("makes a component from a layer, overrides it, and follows its edits", async 
   expect(
     pageOf("home")?.concept.elements[0]?.instance?.overrides?.[id]
   ).toEqual({ text: "Hi there" });
+});
+
+it("gives a component Hover and Pressed states that every instance takes", async () => {
+  await page.viewport(1440, 900);
+  document.body.append(host);
+  await act(() => root.render(<Board />));
+  const layer = page.getByRole("button", { exact: true, name: "Move Hello" });
+  await act(() => layer.click());
+  await act(() => layer.click({ button: "right" }));
+  await act(() =>
+    page.getByRole("menuitem", { name: "Create component" }).click()
+  );
+  await act(() =>
+    page.getByRole("button", { name: "Edit main component" }).click()
+  );
+  const [component] = siteComponentsOf(board);
+  await act(() =>
+    page.getByRole("button", { exact: true, name: "Hover state" }).click()
+  );
+  await expect
+    .poll(() => pageOf(component?.id ?? "")?.concept.elements[0]?.group)
+    .toMatchObject({
+      stateful: true,
+      triggers: [{ from: 0, on: "hover", to: 1 }],
+    });
+  // Back on the page, the instance holds both variants and the trigger.
+  const states = () =>
+    pageOf("home")?.concept.elements[0]?.group?.elements[0]?.group;
+  await expect.poll(() => states()?.elements.length).toBe(2);
+  expect(states()?.elements.map((e) => e.stateName)).toEqual([
+    "Default",
+    "Hover",
+  ]);
+  expect(states()?.triggers).toEqual([{ from: 0, on: "hover", to: 1 }]);
 });

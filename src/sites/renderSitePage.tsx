@@ -11,6 +11,7 @@ import {
 } from "../../config/pageRoute.js";
 import type { FontId } from "../../config/theme.js";
 import { PageSheet } from "../boards/pages/PageSheet";
+import { SiteMarkupContext } from "../components/review/siteStates";
 import { loadFont } from "../theme/fonts";
 import { loadFontRefReady } from "../theme/remoteFonts";
 import { collectCss } from "./collectCss";
@@ -26,7 +27,7 @@ export interface RenderSitePageOptions {
 
 const BREAKPOINTS: Breakpoint[] = ["desktop", ...NARROW_BREAKPOINTS];
 
-/** The page's first state at one width, as static markup. */
+/** The page's first step at one width, as static markup. */
 export const layoutMarkup = (
   page: PageDesign,
   breakpoint: Breakpoint,
@@ -41,14 +42,16 @@ export const layoutMarkup = (
       : null;
   };
   return renderToStaticMarkup(
-    <div className="page-design" style={options.paletteStyle}>
-      <div
-        className="page-design__viewport"
-        style={{ height: laid.height, width: laid.width }}
-      >
-        <PageSheet linkOf={linkOf} page={laid} step={step} />
+    <SiteMarkupContext.Provider value>
+      <div className="page-design" style={options.paletteStyle}>
+        <div
+          className="page-design__viewport"
+          style={{ height: laid.height, width: laid.width }}
+        >
+          <PageSheet linkOf={linkOf} page={laid} step={step} />
+        </div>
       </div>
-    </div>
+    </SiteMarkupContext.Provider>
   );
 };
 
@@ -90,6 +93,7 @@ export async function renderSitePage(
     return siteDocument({
       background: page.concept.background,
       css,
+      interactions: page.interactions,
       layouts,
       route: page.route,
       siteName: options.siteName,

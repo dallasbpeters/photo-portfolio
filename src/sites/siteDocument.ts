@@ -1,10 +1,16 @@
+import type { PageInteractions } from "../../config/pageInteractions.js";
 import {
   BREAKPOINT_BELOW,
   type Breakpoint,
   type PageRoute,
 } from "../../config/pageRoute.js";
 import effectsCss from "../components/review/ConceptEffects.css?raw";
+import {
+  INTERACTION_CSS,
+  pageInteractionsScript,
+} from "../components/review/pageInteractions";
 import { runScrollEffects } from "../components/review/scrollEffects";
+import { siteStatesScript } from "../components/review/siteStates";
 
 /** One layout of a page, already drawn to markup. */
 export interface LayoutMarkup {
@@ -17,6 +23,8 @@ export interface SiteDocumentInput {
   background: string;
   /** The rules the page uses, collected from the editor (collectCss.ts). */
   css: string;
+  /** What the page's layers do when used (config/pageInteractions.ts). */
+  interactions?: PageInteractions;
   layouts: LayoutMarkup[];
   route: PageRoute;
   /** The site's name, shown after the page title. */
@@ -48,6 +56,7 @@ const layoutCss = (): string => {
     `@media (max-width:${phone - 0.02}px){.site-layout--phone{display:block}}`,
     ".site-layout .page-design__viewport{margin:0 auto}",
     ".page-design__link{display:contents;color:inherit;text-decoration:none}",
+    ".concept-states__variant[hidden]{display:none}",
   ].join("\n");
 };
 
@@ -82,7 +91,7 @@ export const siteDocument = (input: SiteDocumentInput): string => {
     ...input.stylesheets.map(
       (href) => `<link rel="stylesheet" href="${escapeHtml(href)}">`
     ),
-    `<style>${`${input.css}\n${layoutCss()}\nhtml,body{margin:0;background:${input.background}}`.replace(STYLE_CLOSE, "<\\/style")}</style>`,
+    `<style>${`${input.css}\n${layoutCss()}${input.interactions ? `\n${INTERACTION_CSS}` : ""}\nhtml,body{margin:0;background:${input.background}}`.replace(STYLE_CLOSE, "<\\/style")}</style>`,
   ].filter(Boolean);
   const body = input.layouts
     .map(
@@ -102,5 +111,13 @@ export const siteDocument = (input: SiteDocumentInput): string => {
         }`,
       }
     : { css: "", script: "" };
-  return `<!doctype html>\n<html lang="en">\n<head>\n${head.join("\n")}${effects.css ? `\n${effects.css}` : ""}\n</head>\n<body>\n${body}\n<script>${FIT_SCRIPT}</script>${effects.script}\n</body>\n</html>\n`;
+  // Component variants with triggers (ComponentStateView.tsx), then the
+  // page's interactions, which may ask those components to move.
+  const states = body.includes("data-states")
+    ? `\n<script>${siteStatesScript()}</script>`
+    : "";
+  const interactions = input.interactions
+    ? `\n<script>${pageInteractionsScript(input.interactions)}</script>`
+    : "";
+  return `<!doctype html>\n<html lang="en">\n<head>\n${head.join("\n")}${effects.css ? `\n${effects.css}` : ""}\n</head>\n<body>\n${body}\n<script>${FIT_SCRIPT}</script>${effects.script}${states}${interactions}\n</body>\n</html>\n`;
 };

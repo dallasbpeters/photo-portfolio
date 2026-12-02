@@ -10,6 +10,7 @@ import { stepsOf } from "../../../config/conceptSteps.js";
 import type { PageDesign } from "../../../config/pageDesign.js";
 import { paletteProperties } from "../../../config/paletteBinding.js";
 import { useSequencePlayer } from "../../components/review/conceptSequence";
+import { runPageInteractions } from "../../components/review/pageInteractions";
 import { runScrollEffects } from "../../components/review/scrollEffects";
 import { useConceptFont } from "../../components/review/useConceptFont";
 import { useActiveBrand } from "../brand/ActiveBrand";
@@ -59,6 +60,15 @@ export const PageDesignView = memo(function PageView({
     const el = holder.current;
     return playing && el && concept ? runScrollEffects(el, window) : undefined;
   }, [playing, concept]);
+  // Interactions play in the same places, against the same drawn layers.
+  const { interactions } = page;
+  useEffect(() => {
+    const el = holder.current;
+    // Bound again whenever the layers change, as scroll effects are.
+    return playing && el && concept && interactions
+      ? runPageInteractions(el, interactions, window)
+      : undefined;
+  }, [playing, interactions, concept]);
   useSequencePlayer(sheet, step, playing && steps.length > 1, () =>
     setAt(last ? 0 : index + 1)
   );

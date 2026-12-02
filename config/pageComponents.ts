@@ -4,6 +4,7 @@ import type {
 } from "./componentInstance.js";
 import { createConceptElement } from "./conceptDefaults.js";
 import {
+  type ConceptSlot,
   MAX_GROUP_DEPTH,
   MAX_SLOT_ELEMENTS,
   mapChildren,
@@ -56,14 +57,17 @@ export const siteComponentsOf = (
       : [];
   });
 
+type OverrideOf = (layerId: string) => InstanceOverride | undefined;
+
 const copyLayer = (
   element: ReviewConceptElement,
   instance: ReviewConceptElement,
-  overrides: Record<string, InstanceOverride>
+  overrideOf: OverrideOf,
+  rootId?: string
 ): ReviewConceptElement => {
-  const override = overrides[element.id];
+  const override = overrideOf(element.id);
   const shown = (list: ReviewConceptElement[]) =>
-    list.filter((child) => !overrides[child.id]?.hidden);
+    list.filter((child) => !overrideOf(child.id)?.hidden);
   // Hidden layers leave a group and a card's or panel's slots alike.
   const slots =
     element.slots &&
@@ -73,6 +77,7 @@ const copyLayer = (
         slot ? { ...slot, elements: shown(slot.elements) } : slot,
       ])
     ) as typeof element.slots);
+  const variant = instance.instance?.variant;
   return mapChildren(
     {
       ...element,
@@ -82,14 +87,62 @@ const copyLayer = (
             group: {
               ...element.group,
               elements: shown(element.group.elements),
+              // The instance's chosen variant is where it starts.
+              ...(element.id === rootId && variant !== undefined
+                ? { initialState: variant }
+                : {}),
             },
           }
         : {}),
       id: instanceChildId(instance.id, element.id),
       ...(override?.text === undefined ? {} : { text: override.text }),
     },
-    (child) => copyLayer(child, instance, overrides)
+    (child) => copyLayer(child, instance, overrideOf)
   );
+};
+
+/**
+ * A component with variants: its frame holds one stateful group, and each of
+ * that group's children is a variant (Default, Hover, Pressed...), with the
+ * group's triggers moving between them.
+ */
+export const variantRoot = (
+  page: PageDesign
+): (ReviewConceptElement & { group: ConceptSlot }) | null => {
+  const [root, ...rest] = page.concept.elements;
+  return root?.group?.stateful && rest.length === 0
+    ? (root as ReviewConceptElement & { group: ConceptSlot })
+    : null;
+};
+
+/** The children of a layer in a fixed order, so two copies line up. */
+const childrenOf = (element: ReviewConceptElement) => [
+  ...Object.values(element.slots ?? {}).flatMap((slot) => slot?.elements ?? []),
+  ...(element.group?.elements ?? []),
+];
+
+/**
+ * For each layer of a later variant, the layer in the same place in the
+ * first one. Variants start as copies of each other, so an override set on
+ * the Default variant's label reaches the Hover variant's label too.
+ */
+export const variantAliases = (page: PageDesign): Map<string, string> => {
+  const aliases = new Map<string, string>();
+  const root = variantRoot(page);
+  const [first, ...others] = root?.group.elements ?? [];
+  const pair = (layer: ReviewConceptElement, base: ReviewConceptElement) => {
+    aliases.set(layer.id, base.id);
+    const kids = childrenOf(base);
+    childrenOf(layer).forEach((child, index) => {
+      if (kids[index]) {
+        pair(child, kids[index]);
+      }
+    });
+  };
+  for (const other of others) {
+    pair(other, first);
+  }
+  return aliases;
 };
 
 /** The component's layers as an instance holds them, placed where they sit. */
@@ -98,14 +151,20 @@ export const instanceLayers = (
   component: PageDesign
 ): ReviewConceptElement[] => {
   const overrides = instance.instance?.overrides ?? {};
+  const aliases = variantAliases(component);
+  const rootId = variantRoot(component)?.id;
+  const overrideOf: OverrideOf = (id) => {
+    const base = aliases.get(id);
+    return overrides[id] ?? (base === undefined ? undefined : overrides[base]);
+  };
   return component.concept.elements
     .map((element, index) => ({ element, index }))
-    .filter(({ element }) => !overrides[element.id]?.hidden)
+    .filter(({ element }) => !overrideOf(element.id)?.hidden)
     .slice(0, MAX_SLOT_ELEMENTS)
     .map(({ element, index }) => {
       const box = boxOf(component, element.id, index);
       return {
-        ...copyLayer(element, instance, overrides),
+        ...copyLayer(element, instance, overrideOf, rootId),
         layoutItem: {
           height: { mode: "fixed" as const, value: box.height },
           left: box.x,
