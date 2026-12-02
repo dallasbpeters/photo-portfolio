@@ -83,6 +83,26 @@ const PageCanvasEditor = lazy(() =>
  * editor wires frames up in one place. It also hosts the Studio panel, which
  * places what it makes the same way a dropped file is placed.
  */
+/**
+ * The picture the Studio is given. A frame is always drawn as it is now: its
+ * stored render (renderUrl) is only refreshed when the frame is wired into a
+ * node, so it can be from an old version of the frame, or a design since
+ * replaced, and is never shown. The picture drawn when the Studio opened is
+ * used only while that same item is selected.
+ */
+const studioSourceFor = (
+  selected: BoardItem | null | undefined,
+  framePicture: string | null,
+  opened: { id: string; url: string | null } | null,
+  selectedImage: string | null
+): string | null => {
+  if (selected?.kind === "frame") {
+    return framePicture;
+  }
+  const own = opened && opened.id === selected?.id ? opened.url : null;
+  return own ?? selectedImage;
+};
+
 export const useFrameDesign = (
   items: BoardItem[],
   change: (next: BoardItem[]) => void,
@@ -329,17 +349,12 @@ export const useFrameDesign = (
         ? selectedItem.config.renderUrl
         : null))
     : null;
-  // A frame is always drawn as it is now. Its stored render (renderUrl) is
-  // only refreshed when the frame is wired into a node, so it can be from
-  // an old version of the frame, or a design since replaced: never shown.
-  const ownPicture =
-    studioPicture && studioPicture.id === selectedItem?.id
-      ? studioPicture.url
-      : null;
-  const mockupSource =
-    selectedItem?.kind === "frame"
-      ? framePicture
-      : (ownPicture ?? selectedImage);
+  const mockupSource = studioSourceFor(
+    selectedItem,
+    framePicture,
+    studioPicture,
+    selectedImage
+  );
   const studioPanel = studio ? (
     <StudioPanel
       editing={frameEditing ?? itemEditing}
