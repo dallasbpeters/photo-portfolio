@@ -11,6 +11,7 @@ import {
   matchesQuery,
 } from "../../../config/frameInventory";
 import { listAllFrames } from "../../services/framesApi";
+import { OptionSelect } from "../ui/option-select";
 import { AdminEmpty, AdminListNote, AdminListPage } from "./AdminList";
 import "../../styles/adminChrome.css";
 import "./BoardsPanel.css";
@@ -86,32 +87,29 @@ export function FramesInventory() {
             type="search"
             value={query}
           />
-          <select
+          <OptionSelect
             aria-label="Filter by status"
-            className="admin-field frames-inventory__select"
-            onChange={(e) => setStatus(e.target.value as StatusFilter)}
+            onValueChange={(next) => setStatus(next as StatusFilter)}
+            options={[
+              { label: "Any status", value: "all" },
+              ...FRAME_STATUSES.map((s) => ({
+                label: FRAME_STATUS_LABELS[s],
+                value: s,
+              })),
+            ]}
             value={status}
-          >
-            <option value="all">Any status</option>
-            {FRAME_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {FRAME_STATUS_LABELS[s]}
-              </option>
-            ))}
-          </select>
-          <select
+            width="fit"
+          />
+          <OptionSelect
             aria-label="Filter by board"
-            className="admin-field frames-inventory__select"
-            onChange={(e) => setBoardId(e.target.value)}
+            onValueChange={setBoardId}
+            options={[
+              { label: "All boards", value: "all" },
+              ...boards.map(([id, title]) => ({ label: title, value: id })),
+            ]}
             value={boardId}
-          >
-            <option value="all">All boards</option>
-            {boards.map(([id, title]) => (
-              <option key={id} value={id}>
-                {title}
-              </option>
-            ))}
-          </select>
+            width="fit"
+          />
           <span className="frames-inventory__count">
             {shown.length} of {frames.length}
           </span>

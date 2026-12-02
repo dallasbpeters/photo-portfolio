@@ -308,7 +308,7 @@ export function PostToAccount({
             >
               <SelectValue />
             </SelectTrigger>
-            <SelectContent fit="content">
+            <SelectContent>
               {accounts.map((a) => (
                 <SelectItem key={a.id} value={a.id}>
                   {a.name}
@@ -338,7 +338,7 @@ export function PostToAccount({
               >
                 <SelectValue placeholder="No boards yet" />
               </SelectTrigger>
-              <SelectContent fit="content">
+              <SelectContent>
                 {boards?.map((b) => (
                   <SelectItem key={b.id} value={b.id}>
                     Board: {b.name}

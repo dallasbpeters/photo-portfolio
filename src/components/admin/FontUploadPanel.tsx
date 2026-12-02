@@ -214,7 +214,7 @@ export function FontUploadPanel({
                     >
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent fit="content">
+                    <SelectContent>
                       {WEIGHTS.map((w) => (
                         <SelectItem key={w} value={w}>
                           {w} {WEIGHT_NAMES[w]}

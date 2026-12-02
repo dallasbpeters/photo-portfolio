@@ -3,6 +3,7 @@ import ArrowDown01Icon from "@hugeicons-pro/core-stroke-standard/ArrowDown01Icon
 import UnavailableIcon from "@hugeicons-pro/core-stroke-standard/UnavailableIcon";
 import { useEffect, useRef, useState } from "react";
 import "./IconPicker.css";
+import { OptionSelect } from "../components/ui/option-select";
 import { type IconLibrary, type IconSet, useIconLibrary } from "./iconLibrary";
 import { ICON_GROUPS, type IconGroup } from "./icons";
 import { resolveIcon } from "./resolveIcon";
@@ -165,12 +166,19 @@ export function IconPicker({
     if (!open) {
       return;
     }
+    // The Icon set menu opens in a layer of its own; using it isn't leaving.
+    const inMenu = (target: EventTarget | null) =>
+      target instanceof Element &&
+      Boolean(target.closest("[data-slot='select-content']"));
     const onPointerDown = (e: PointerEvent) => {
-      if (!containerRef.current?.contains(e.target as Node)) {
+      if (
+        !(containerRef.current?.contains(e.target as Node) || inMenu(e.target))
+      ) {
         setOpen(false);
       }
     };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) =>
+      e.key === "Escape" && !inMenu(e.target) && setOpen(false);
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKey);
     return () => {
@@ -262,21 +270,22 @@ export function IconPicker({
         >
           {/* Keep the controls reachable while scrolling through the icon set. */}
           <div className="sticky top-0 z-10 border-white/10 border-b bg-black p-2">
-            <label className="flex items-center gap-2 pb-2 text-xs">
+            <div className="flex items-center gap-2 pb-2 text-xs">
               Icon set
-              <select
-                onChange={(event) => {
-                  setIconSet(
-                    event.target.value === "filled" ? "filled" : "stroke"
-                  );
+              <OptionSelect
+                aria-label="Icon set"
+                onValueChange={(next) => {
+                  setIconSet(next === "filled" ? "filled" : "stroke");
                   setVisibleCount(ICON_BATCH_SIZE);
                 }}
+                options={[
+                  { label: "Hugeicons Stroke", value: "stroke" },
+                  { label: "Hugeicons Filled", value: "filled" },
+                ]}
+                size="sm"
                 value={set}
-              >
-                <option value="stroke">Hugeicons Stroke</option>
-                <option value="filled">Hugeicons Filled</option>
-              </select>
-            </label>
+              />
+            </div>
             <input
               autoFocus
               className="min-h-9 w-full rounded-control border border-white/10 bg-black/60 px-2 text-white/90 text-xs outline-none focus:border-white/40"

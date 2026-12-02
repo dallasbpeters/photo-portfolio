@@ -16,6 +16,7 @@ import {
 } from "../../ui/dialog";
 import { Input } from "../../ui/input";
 import { Label } from "../../ui/label";
+import { OptionSelect } from "../../ui/option-select";
 import { HeaderIcon } from "./HeaderIcon";
 import "./ShareBoard.css";
 
@@ -129,26 +130,28 @@ export function ShareBoard({ boardId }: { boardId: string | null }) {
               {members.map((m) => (
                 <li className="share-board__person" key={m.userId}>
                   <span className="share-board__email">{m.email}</span>
-                  <select
+                  <OptionSelect
                     aria-label={`What ${m.email} can do`}
-                    className="share-board__select"
                     disabled={busy}
-                    onChange={(e) =>
+                    onValueChange={(next) =>
                       void run(
                         () =>
                           sharingApi.addMember(
                             boardId,
                             m.email,
-                            e.target.value as BoardRole
+                            next as BoardRole
                           ),
                         `${m.email} updated`
                       )
                     }
+                    options={[
+                      { label: "View and comment", value: "viewer" },
+                      { label: "Edit", value: "editor" },
+                    ]}
+                    size="sm"
                     value={m.role}
-                  >
-                    <option value="viewer">View and comment</option>
-                    <option value="editor">Edit</option>
-                  </select>
+                    width="fit"
+                  />
                   <Button
                     disabled={busy}
                     onClick={() =>

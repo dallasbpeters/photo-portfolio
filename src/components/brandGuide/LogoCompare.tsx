@@ -1,5 +1,6 @@
 import { type KeyboardEvent, type PointerEvent, useRef, useState } from "react";
 import type { LogoEntry } from "../../../config/brandKit.js";
+import { OptionSelect } from "../ui/option-select";
 import { useLogoTone } from "./logoTone";
 import "./LogoCompare.css";
 
@@ -88,16 +89,16 @@ function Pick({
   value: string;
 }) {
   return (
-    <label className="logo-compare__pick">
+    <div className="logo-compare__pick">
       <span>{label}</span>
-      <select onChange={(e) => onPick(e.target.value)} value={value}>
-        {logos.map((l) => (
-          <option key={l.url} value={l.url}>
-            {l.label || "Logo"}
-          </option>
-        ))}
-      </select>
-    </label>
+      <OptionSelect
+        aria-label={label}
+        onValueChange={onPick}
+        options={logos.map((l) => ({ label: l.label || "Logo", value: l.url }))}
+        tone="inherit"
+        value={value}
+      />
+    </div>
   );
 }
 

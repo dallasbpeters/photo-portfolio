@@ -351,15 +351,18 @@ it("saves a full-library filled drawing and reopens its set", async () => {
     );
   act(() => render());
   await page.getByRole("button", { name: "Choose icon" }).click();
-  await page.getByLabelText("Icon set").selectOptions("filled");
+  await page.getByLabelText("Icon set").click();
+  await page
+    .getByRole("option", { exact: true, name: "Hugeicons Filled" })
+    .click();
   await page.getByPlaceholder("Search icons…").fill("abacus");
   await page.getByTitle("Abacus", { exact: true }).click();
   expect(conceptIconName(name)).toBe("FilledAbacusIcon");
   expect(host.querySelector('button path[fill="currentColor"]')).not.toBeNull();
   await page.getByRole("button", { name: "Choose icon" }).click();
-  expect(
-    (page.getByLabelText("Icon set").element() as HTMLSelectElement).value
-  ).toBe("filled");
+  expect(page.getByLabelText("Icon set").element().textContent).toContain(
+    "Hugeicons Filled"
+  );
   expect(resolveIcon("FilledHome01Icon")).not.toEqual(
     resolveIcon("Home01Icon")
   );

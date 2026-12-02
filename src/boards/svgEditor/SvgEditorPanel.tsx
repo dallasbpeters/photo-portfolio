@@ -21,6 +21,7 @@ import TextSquareIcon from "@hugeicons-pro/core-stroke-sharp/TextSquareIcon";
 import UngroupItemsIcon from "@hugeicons-pro/core-stroke-sharp/UngroupItemsIcon";
 import Unlink04Icon from "@hugeicons-pro/core-stroke-sharp/Unlink04Icon";
 import { toast } from "sonner";
+import { OptionSelect } from "../../components/ui/option-select";
 import { BoardFontPicker } from "../BoardFontPicker";
 import { ColorWell } from "../ColorWell";
 import { isTransparent } from "../drawing/drawing";
@@ -164,22 +165,22 @@ function Typography({ engine }: { engine: SvgEditorEngine }) {
               suffix="px"
               value={Number(text.fontSize) || 0}
             />
-            <label className="svg-editor-field">
+            <div className="svg-editor-field">
               <span className="svg-editor-field__label">Weight</span>
-              <select
-                className="svg-editor-field__input"
-                onChange={(e) =>
-                  engine.setTextStyle({ fontWeight: e.target.value })
+              <OptionSelect
+                aria-label="Weight"
+                onValueChange={(next) =>
+                  engine.setTextStyle({ fontWeight: next })
                 }
+                options={FONT_WEIGHTS.map(([value, label]) => ({
+                  label,
+                  value,
+                }))}
+                size="sm"
+                tone="inherit"
                 value={String(text.fontWeight ?? "normal")}
-              >
-                {FONT_WEIGHTS.map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
+              />
+            </div>
             <NumberField
               label="Spacing"
               onApply={(value) => setLetterSpacing(engine, value)}

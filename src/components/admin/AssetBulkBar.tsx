@@ -8,6 +8,7 @@ import {
 } from "../../../config/assetLibrary";
 import { parseTagInput } from "../../../config/frameInventory";
 import type { Collection } from "../../types";
+import { OptionSelect } from "../ui/option-select";
 
 /** What can be done to everything selected, pinned to the bottom of the view. */
 export function AssetBulkBar({
@@ -36,37 +37,28 @@ export function AssetBulkBar({
   return (
     <div aria-label="Selected assets" className="asset-bulk" role="toolbar">
       <span className="asset-bulk__count">{count} selected</span>
-      <select
+      <OptionSelect
         aria-label="Set status"
-        className="admin-field asset-library__select"
-        onChange={(e) =>
-          e.target.value && onChange({ status: e.target.value as AssetStatus })
-        }
+        onValueChange={(next) => onChange({ status: next as AssetStatus })}
+        options={ASSET_STATUSES.map((status) => ({
+          label: ASSET_STATUS_LABELS[status],
+          value: status,
+        }))}
+        placeholder="Set status"
         value=""
-      >
-        <option value="">Set status</option>
-        {ASSET_STATUSES.map((status) => (
-          <option key={status} value={status}>
-            {ASSET_STATUS_LABELS[status]}
-          </option>
-        ))}
-      </select>
-      <select
+        width="fit"
+      />
+      <OptionSelect
         aria-label="Set rating"
-        className="admin-field asset-library__select"
-        onChange={(e) =>
-          e.target.value !== "" && onChange({ rating: Number(e.target.value) })
-        }
+        onValueChange={(next) => onChange({ rating: Number(next) })}
+        options={[5, 4, 3, 2, 1, 0].map((n) => ({
+          label: n === 0 ? "No rating" : `${n} ${n === 1 ? "star" : "stars"}`,
+          value: String(n),
+        }))}
+        placeholder="Set rating"
         value=""
-      >
-        <option value="">Set rating</option>
-        {[5, 4, 3, 2, 1].map((n) => (
-          <option key={n} value={n}>
-            {n} {n === 1 ? "star" : "stars"}
-          </option>
-        ))}
-        <option value={0}>No rating</option>
-      </select>
+        width="fit"
+      />
       <input
         aria-label="Add tags to selected"
         className="admin-field asset-bulk__tags"
@@ -86,35 +78,26 @@ export function AssetBulkBar({
           <option key={tag} value={tag} />
         ))}
       </datalist>
-      <select
+      <OptionSelect
         aria-label="Remove a tag"
-        className="admin-field asset-library__select"
-        onChange={(e) =>
-          e.target.value && onChange({ removeTags: [e.target.value] })
-        }
+        onValueChange={(next) => onChange({ removeTags: [next] })}
+        options={knownTags.map((tag) => ({ label: tag, value: tag }))}
+        placeholder="Remove tag"
         value=""
-      >
-        <option value="">Remove tag</option>
-        {knownTags.map((tag) => (
-          <option key={tag} value={tag}>
-            {tag}
-          </option>
-        ))}
-      </select>
+        width="fit"
+      />
       {collections.length > 0 ? (
-        <select
+        <OptionSelect
           aria-label="Add to collection"
-          className="admin-field asset-library__select"
-          onChange={(e) => e.target.value && onAddToCollection(e.target.value)}
+          onValueChange={onAddToCollection}
+          options={collections.map((collection) => ({
+            label: collection.name,
+            value: collection.id,
+          }))}
+          placeholder="Add to collection"
           value=""
-        >
-          <option value="">Add to collection</option>
-          {collections.map((collection) => (
-            <option key={collection.id} value={collection.id}>
-              {collection.name}
-            </option>
-          ))}
-        </select>
+          width="fit"
+        />
       ) : null}
       <Button onClick={onClear} size="sm" variant="ghost">
         Clear

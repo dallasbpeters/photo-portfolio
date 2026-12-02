@@ -93,15 +93,13 @@ it("loads the brand's colors, changes one, and saves them back named", async () 
     host.querySelectorAll(".studio-palette__swatch")[2]?.textContent
   ).toContain("Danger");
   await page.getByText("Check contrast", { exact: true }).click();
-  await page
-    .getByLabelText("Foreground", { exact: true })
-    .selectOptions("#000000");
+  await page.getByLabelText("Foreground", { exact: true }).click();
+  await page.getByRole("option", { exact: true, name: "Black" }).click();
   const result = host.querySelector(".studio-scheme__checks output");
   expect(result?.textContent).toContain("21.00:1");
   expect(result?.textContent).toContain("Normal text (4.5:1) · Pass");
-  await page
-    .getByLabelText("Background", { exact: true })
-    .selectOptions("#000000");
+  await page.getByLabelText("Background", { exact: true }).click();
+  await page.getByRole("option", { exact: true, name: "Black" }).click();
   expect(result?.textContent).toContain("Large text (3:1) · Fail");
 
   await act(async () => {

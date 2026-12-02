@@ -13,6 +13,7 @@ import { renderFrameAt } from "../../boards/io/frameRender";
 import { kitSocialApi } from "../../services/socialPostService";
 import type { BoardItem } from "../../types";
 import { Button } from "../ui/button";
+import { OptionSelect } from "../ui/option-select";
 import { SentList, uploadFrame, useKitPosts } from "./PostToAccount";
 import { AccountsNotReady, useKitSocial } from "./SocialAccounts";
 
@@ -115,31 +116,28 @@ function GbpPhoto({
       <span className="social-row__label">Google Business photo</span>
       <div className="social-post__controls">
         {accounts.length > 1 ? (
-          <select
-            aria-label="Google Business account"
-            className="social-row__text social-post__select"
-            onChange={(e) => setAccountId(e.target.value)}
-            value={account.id}
-          >
-            {accounts.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name}
-              </option>
-            ))}
-          </select>
+          <span className="social-post__select">
+            <OptionSelect
+              aria-label="Google Business account"
+              onValueChange={setAccountId}
+              options={accounts.map((a) => ({ label: a.name, value: a.id }))}
+              tone="inherit"
+              value={account.id}
+            />
+          </span>
         ) : null}
-        <select
-          aria-label="Set as"
-          className="social-row__text social-post__select"
-          onChange={(e) => setCategory(e.target.value as GbpCategory)}
-          value={category}
-        >
-          {GBP_CATEGORIES.map((c) => (
-            <option key={c.id} value={c.id}>
-              Set as {c.label.toLowerCase()}
-            </option>
-          ))}
-        </select>
+        <span className="social-post__select">
+          <OptionSelect
+            aria-label="Set as"
+            onValueChange={(next) => setCategory(next as GbpCategory)}
+            options={GBP_CATEGORIES.map((c) => ({
+              label: `Set as ${c.label.toLowerCase()}`,
+              value: c.id,
+            }))}
+            tone="inherit"
+            value={category}
+          />
+        </span>
         <Button
           disabled={busy || !frame}
           onClick={() => void send()}

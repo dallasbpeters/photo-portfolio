@@ -21,6 +21,7 @@ import {
   everyElement,
 } from "../../../config/conceptSlots.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
+import { OptionSelect } from "../ui/option-select";
 import { useSequenceMarks } from "./conceptSequence";
 import { PAGE_STATE_EVENT, type PageStateRequest } from "./pageInteractions";
 import { SiteMarkupContext, statesData } from "./siteStates";
@@ -156,21 +157,28 @@ export function ComponentStateView({
   }
   return (
     <div className="concept-states" data-state-host="" ref={host}>
-      <select
-        aria-label="Component state"
+      {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: keeps the menu's clicks from reaching the concept's own page interactions */}
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: keeps the menu's clicks from reaching the concept's own page interactions */}
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: only stops propagation; the menu has its own keys */}
+      <div
         className="concept-states__selector"
-        onChange={(event) =>
-          setChoice({ index: Number(event.target.value), selection: selected })
-        }
         onClick={(event) => event.stopPropagation()}
-        value={active}
       >
-        {names.map((name, index) => (
-          <option key={group.elements[index]?.id ?? name} value={index}>
-            {name}
-          </option>
-        ))}
-      </select>
+        <OptionSelect
+          aria-label="Component state"
+          onValueChange={(next) =>
+            setChoice({ index: Number(next), selection: selected })
+          }
+          options={names.map((name, index) => ({
+            label: name,
+            value: String(index),
+          }))}
+          size="sm"
+          tone="inherit"
+          value={String(active)}
+          width="fit"
+        />
+      </div>
       {content}
     </div>
   );
