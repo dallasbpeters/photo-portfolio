@@ -361,11 +361,30 @@
   opacity: 1;
 }
 
+/* A popover under the Comment button, over the page: it never pushes the
+   section's content down. */
 .guide-comment-form {
+  position: absolute;
+  inset-block-start: calc(2rem + 0.5rem);
+  inset-inline-end: 0;
+  z-index: 30;
   display: grid;
   gap: 0.75rem;
-  max-width: 32rem;
-  margin-block-start: 1.5rem;
+  inline-size: min(24rem, calc(100vw - 2rem));
+  padding: 1rem;
+  color: var(--guide-ink);
+  background: var(--guide-bg, var(--guide-surface));
+  border: 1px solid var(--guide-rule);
+  border-radius: 8px;
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.06),
+    0 12px 32px -8px rgb(0 0 0 / 0.24);
+  transform-origin: top right;
+  animation: guide-comment-pop 140ms ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 
   & textarea {
     width: 100%;
@@ -386,10 +405,22 @@
   }
 }
 
+.guide-comment-form__label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
 .guide-comment-form__actions {
   display: flex;
   gap: 0.5rem;
   justify-content: flex-end;
+}
+
+@keyframes guide-comment-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
 }
 
 @media (min-width: 64rem) {

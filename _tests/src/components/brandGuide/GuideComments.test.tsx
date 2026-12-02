@@ -45,3 +45,33 @@ it("sends a section's comment privately, without showing comments on the guide",
   act(() => root.unmount());
   host.remove();
 });
+
+it("opens as a popover over the section and closes on Escape", async () => {
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  act(() =>
+    root.render(
+      <GuideCommentsProvider kitId="kit-1">
+        <section className="guide-sec" id="logo">
+          <GuideSectionHead title="Logo" />
+        </section>
+      </GuideCommentsProvider>
+    )
+  );
+
+  await page.getByRole("button", { name: "Comment on Logo" }).click();
+  const form = host.querySelector<HTMLFormElement>(".guide-comment-form");
+  expect(form).not.toBeNull();
+  // Over the page, not in its flow: the section does not move.
+  expect(getComputedStyle(form as HTMLFormElement).position).toBe("absolute");
+  await vi.waitFor(() =>
+    expect(document.activeElement?.tagName).toBe("TEXTAREA")
+  );
+
+  await page.getByRole("textbox", { name: "Comment on Logo" }).fill("x");
+  document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+  await vi.waitFor(() => expect(host.querySelector("textarea")).toBeNull());
+  act(() => root.unmount());
+  host.remove();
+});
