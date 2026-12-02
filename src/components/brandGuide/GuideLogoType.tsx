@@ -231,6 +231,7 @@ const SOURCE = {
   app: "App font",
   fontshare: "Fontshare",
   google: "Google Fonts",
+  upload: "Uploaded",
 } as const;
 
 export function TypeHub({ doc }: { doc: BrandKitDoc }) {

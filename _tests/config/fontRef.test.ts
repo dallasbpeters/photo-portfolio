@@ -4,6 +4,7 @@ import {
   fontRefId,
   fontRefStack,
   googleFontCss,
+  isUploadedFontCss,
   parseFontRef,
 } from "../../config/fontRef";
 import { normalizeTextStyle, textStyleCss } from "../../config/textStyle";
@@ -61,5 +62,33 @@ describe("font refs", () => {
       textStyleCss({ fontSize: 40, kind: "text", textStyle: style }).fontFamily
     ).toContain('"Playfair Display"');
     expect(normalizeTextStyle({ family: "g:" })).toBeNull();
+  });
+});
+
+describe("uploaded font refs", () => {
+  const url =
+    "https://abc123xyz.public.blob.vercel-storage.com/brand-fonts/acme-sans-Xy9z.css";
+
+  it("round-trips a ref to a kit's uploaded stylesheet", () => {
+    const id = fontRefId({
+      family: "Acme Sans",
+      kitId: null,
+      source: "upload",
+      url,
+    });
+    expect(id).toBe("u:abc123xyz/brand-fonts/acme-sans-Xy9z.css:Acme Sans");
+    expect(parseFontRef(id)).toEqual({
+      family: "Acme Sans",
+      kitId: null,
+      source: "upload",
+      url,
+    });
+    expect(isUploadedFontCss(url)).toBe(true);
+  });
+
+  it("refuses a stylesheet anywhere but the blob store's brand-fonts", () => {
+    expect(parseFontRef("u:abc/elsewhere/x.css:Acme")).toBeNull();
+    expect(parseFontRef("u:evil.com/brand-fonts/x.css:Acme")).toBeNull();
+    expect(isUploadedFontCss("https://evil.com/brand-fonts/x.css")).toBe(false);
   });
 });

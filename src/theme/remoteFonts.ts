@@ -12,7 +12,7 @@ import { loadFont } from "./fonts";
 
 /**
  * Loads a brand font (config/fontRef.ts) by adding its stylesheet to the page,
- * once per family (Google or Fontshare) or once per project (Adobe).
+ * once per family (Google, Fontshare or uploaded) or once per project (Adobe).
  *
  * A stylesheet link rather than the FontFace API because both services hand
  * out CSS, not files, and Adobe's CSS also carries the licence ping it needs.
@@ -24,6 +24,9 @@ const stylesheetOf = (ref: FontRef): string => {
   }
   if (ref.source === "fontshare") {
     return fontshareFontCss(ref.slug ?? "");
+  }
+  if (ref.source === "upload") {
+    return ref.url ?? "";
   }
   return adobeFontCss(ref.kitId ?? "");
 };

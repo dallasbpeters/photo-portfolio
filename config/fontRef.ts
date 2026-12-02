@@ -10,6 +10,9 @@
  *   g:Playfair Display        a Google Fonts family
  *   a:abc1234:proxima-nova    an Adobe Fonts family (web project id, CSS name)
  *   p:exposure                one of the app's own families (config/theme.ts)
+ *   u:abc123/brand-fonts/x.css:Acme Sans
+ *                             a family uploaded to a kit: its stylesheet in
+ *                             the public blob store (config/fontUpload.ts)
  *
  * Shared by the API (to validate what is stored) and the client (to load and
  * render it).
@@ -17,7 +20,7 @@
 
 import { FONT_CHOICES } from "./theme.js";
 
-export type FontSource = "adobe" | "app" | "fontshare" | "google";
+export type FontSource = "adobe" | "app" | "fontshare" | "google" | "upload";
 
 export interface FontRef {
   /** The CSS font-family name. */
@@ -29,11 +32,17 @@ export interface FontRef {
   /** Fontshare family slug; only for fontshare. */
   slug?: string | null;
   source: FontSource;
+  /** The uploaded family's stylesheet; only for upload. */
+  url?: string;
 }
 
 const FAMILY = /^[A-Za-z0-9][A-Za-z0-9 -]{0,63}$/;
 const KIT_ID = /^[a-z0-9]{5,16}$/;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/i;
+/** Blob store id, then the stylesheet's path in it. */
+const UPLOAD_CSS = /^([a-z0-9]+)\/(brand-fonts\/[A-Za-z0-9._-]+\.css)$/;
+const UPLOAD_URL =
+  /^https:\/\/([a-z0-9]+)\.public\.blob\.vercel-storage\.com\/(brand-fonts\/[A-Za-z0-9._-]+\.css)$/;
 
 export const isAdobeKitId = (value: unknown): value is string =>
   typeof value === "string" && KIT_ID.test(value);
@@ -50,6 +59,10 @@ export const fontRefId = (ref: FontRef): string => {
   }
   if (ref.source === "fontshare") {
     return `f:${ref.slug}:${ref.family}`;
+  }
+  if (ref.source === "upload") {
+    const [, store, path] = (ref.url ?? "").match(UPLOAD_URL) ?? [];
+    return `u:${store}/${path}:${ref.family}`;
   }
   return `a:${ref.kitId}:${ref.family}`;
 };
@@ -96,8 +109,26 @@ export const parseFontRef = (value: unknown): FontRef | null => {
       ? { family, kitId: null, slug, source: "fontshare" }
       : null;
   }
+  if (value.startsWith("u:")) {
+    const rest = value.slice(2);
+    const cut = rest.lastIndexOf(":");
+    const [, store, path] = rest.slice(0, cut).match(UPLOAD_CSS) ?? [];
+    const family = rest.slice(cut + 1);
+    return cut > 0 && store && path && isFontFamilyName(family)
+      ? {
+          family,
+          kitId: null,
+          source: "upload",
+          url: `https://${store}.public.blob.vercel-storage.com/${path}`,
+        }
+      : null;
+  }
   return null;
 };
+
+/** Whether a URL is an uploaded family's stylesheet in the blob store. */
+export const isUploadedFontCss = (value: unknown): value is string =>
+  typeof value === "string" && UPLOAD_URL.test(value);
 
 export const isFontRef = (value: unknown): value is string =>
   parseFontRef(value) !== null;
