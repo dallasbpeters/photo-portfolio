@@ -14,6 +14,13 @@ import { kitSocialApi } from "../../services/socialPostService";
 import type { BoardItem } from "../../types";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
 import { ProfileImage } from "./ProfileImage";
 import { AccountsNotReady, useKitSocial } from "./SocialAccounts";
 
@@ -285,33 +292,61 @@ export function PostToAccount({
     <div className="social-post">
       <span className="social-row__label">Post to {network.label}</span>
       <div className="social-post__controls">
-        <select
-          aria-label={`${network.label} account`}
-          className="social-row__text social-post__select"
-          onChange={(e) => setAccountId(e.target.value)}
-          value={account?.id}
-        >
-          {accounts.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.name}
-            </option>
-          ))}
-        </select>
-        {pins ? (
-          <select
-            aria-label="Pinterest board"
-            className="social-row__text social-post__select"
-            disabled={!boards?.length}
-            onChange={(e) => setPinBoard(e.target.value)}
-            value={pinBoard}
+        <span className="social-post__select">
+          <Select
+            items={accounts.map((a) => ({ label: a.name, value: a.id }))}
+            onValueChange={(next) => {
+              if (typeof next === "string") {
+                setAccountId(next);
+              }
+            }}
+            value={account?.id ?? null}
           >
-            {boards?.length ? null : <option value="">No boards yet</option>}
-            {boards?.map((b) => (
-              <option key={b.id} value={b.id}>
-                Board: {b.name}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger
+              aria-label={`${network.label} account`}
+              tone="inherit"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent fit="content">
+              {accounts.map((a) => (
+                <SelectItem key={a.id} value={a.id}>
+                  {a.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </span>
+        {pins ? (
+          <span className="social-post__select">
+            <Select
+              items={(boards ?? []).map((b) => ({
+                label: `Board: ${b.name}`,
+                value: b.id,
+              }))}
+              onValueChange={(next) => {
+                if (typeof next === "string") {
+                  setPinBoard(next);
+                }
+              }}
+              value={pinBoard || null}
+            >
+              <SelectTrigger
+                aria-label="Pinterest board"
+                disabled={!boards?.length}
+                tone="inherit"
+              >
+                <SelectValue placeholder="No boards yet" />
+              </SelectTrigger>
+              <SelectContent fit="content">
+                {boards?.map((b) => (
+                  <SelectItem key={b.id} value={b.id}>
+                    Board: {b.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </span>
         ) : null}
         <span className="social-post__later">
           <Checkbox

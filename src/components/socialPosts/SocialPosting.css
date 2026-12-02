@@ -92,7 +92,12 @@
   align-items: center;
 }
 
-.social-post__controls .social-post__select,
+.social-post__select {
+  display: block;
+  width: 14rem;
+  max-width: 100%;
+}
+
 .social-post__controls .social-post__time {
   width: auto;
   max-width: 18rem;

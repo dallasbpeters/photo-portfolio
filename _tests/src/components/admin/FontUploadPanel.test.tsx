@@ -32,14 +32,15 @@ it("reads the family and each cut from the files, then adds the typeface", async
   expect(
     host.querySelector<HTMLInputElement>("[aria-label='Family name']")?.value
   ).toBe("Acme Sans");
-  const weights = [...host.querySelectorAll<HTMLSelectElement>("select")].map(
-    (s) => s.value
-  );
-  expect(weights).toEqual(["400", "700"]);
+  const weights = [
+    ...host.querySelectorAll<HTMLElement>("[aria-label^='Weight of']"),
+  ].map((s) => s.querySelector("[data-slot=select-value]")?.textContent);
+  expect(weights).toEqual(["400 Regular", "700 Bold"]);
   const italics = [
     ...host.querySelectorAll<HTMLInputElement>("input[type=checkbox]"),
   ].map((c) => c.checked);
   expect(italics).toEqual([false, true]);
+  expect(host.querySelector("select")).toBeNull();
 
   const upload = [...host.querySelectorAll("button")].find((b) =>
     b.textContent?.startsWith("Upload and add")

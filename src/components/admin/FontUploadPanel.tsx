@@ -16,7 +16,15 @@ import {
   uploadFontFamily,
 } from "../../services/uploadFontFamily";
 import { Button } from "../ui/button";
+import { Checkbox } from "../ui/checkbox";
 import { Input } from "../ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
 
 /**
  * A brand's own font files: pick every cut of one family, check the weight
@@ -187,32 +195,46 @@ export function FontUploadPanel({
                   {row.file.name}
                   <small>{sizeLabel(row.file.size)}</small>
                 </span>
-                <select
-                  aria-label={`Weight of ${row.file.name}`}
-                  className="admin-field"
-                  onChange={(e) =>
-                    update(index, { weight: Number(e.target.value) })
-                  }
-                  value={row.weight}
-                >
-                  {WEIGHTS.map((w) => (
-                    <option key={w} value={w}>
-                      {w} {WEIGHT_NAMES[w]}
-                    </option>
-                  ))}
-                </select>
-                <label className="brand-fonts__italic">
-                  <input
+                <span className="brand-fonts__weight">
+                  <Select
+                    items={WEIGHTS.map((w) => ({
+                      label: `${w} ${WEIGHT_NAMES[w]}`,
+                      value: w,
+                    }))}
+                    onValueChange={(next) => {
+                      if (typeof next === "number") {
+                        update(index, { weight: next });
+                      }
+                    }}
+                    value={row.weight}
+                  >
+                    <SelectTrigger
+                      aria-label={`Weight of ${row.file.name}`}
+                      size="sm"
+                    >
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent fit="content">
+                      {WEIGHTS.map((w) => (
+                        <SelectItem key={w} value={w}>
+                          {w} {WEIGHT_NAMES[w]}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </span>
+                <span className="brand-fonts__italic">
+                  <Checkbox
                     checked={row.style === "italic"}
-                    onChange={(e) =>
+                    id={`${row.preview}-italic`}
+                    onChange={() =>
                       update(index, {
-                        style: e.target.checked ? "italic" : "normal",
+                        style: row.style === "italic" ? "normal" : "italic",
                       })
                     }
-                    type="checkbox"
                   />
-                  Italic
-                </label>
+                  <label htmlFor={`${row.preview}-italic`}>Italic</label>
+                </span>
               </li>
             ))}
           </ul>
