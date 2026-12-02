@@ -1,0 +1,136 @@
+/* The page builder's canvas chrome: selection, handles, guides, marquee. */
+
+.page-builder__stage {
+  user-select: none;
+}
+.page-builder__selection {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+/* Chrome inside the sheet is divided by --sheet-scale (PageSheet.tsx) so
+ * outlines, handles and the size readout stay at screen size however far
+ * the page is zoomed out. Selection is state, so it takes the selection
+ * color, which reads on a dark page as well as a light one. */
+.page-builder__selection,
+.page-builder__stage .concept-hover[data-selected] > * {
+  outline: calc(1px / var(--sheet-scale, 1)) solid var(--color-selection-bright);
+}
+.page-builder__selection[data-also] {
+  outline-style: dashed;
+}
+.page-builder__marquee-surface {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  cursor: crosshair;
+}
+.page-builder__marquee {
+  position: absolute;
+  pointer-events: none;
+  background: color-mix(
+    in srgb,
+    var(--color-selection-bright) 12%,
+    transparent
+  );
+  border: 1px solid var(--color-selection-bright);
+}
+.page-builder__move {
+  position: relative;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: move;
+  background: transparent;
+}
+/* What a click would pick, before it is picked. */
+.page-builder__move:hover {
+  outline: calc(1px / var(--sheet-scale, 1)) solid
+    color-mix(in oklch, var(--color-selection-bright) 60%, transparent);
+}
+.page-builder .page-builder__move:focus-visible {
+  outline: calc(2px / var(--sheet-scale, 1)) solid var(--color-selection-bright);
+  outline-offset: 0;
+}
+.page-builder__resize {
+  --handle: calc(0.5rem / var(--sheet-scale, 1));
+  position: absolute;
+  width: var(--handle);
+  height: var(--handle);
+  margin: calc(var(--handle) / -2);
+  pointer-events: auto;
+  touch-action: none;
+  background: var(--color-board-panel);
+  border: calc(1px / var(--sheet-scale, 1)) solid var(--color-selection-bright);
+}
+/* A 20px target around the 8px square. */
+.page-builder__resize::before {
+  position: absolute;
+  inset: calc(-0.375rem / var(--sheet-scale, 1));
+  content: "";
+}
+.page-builder__resize[data-handle="nw"] {
+  top: 0;
+  left: 0;
+  cursor: nwse-resize;
+}
+.page-builder__resize[data-handle="n"] {
+  top: 0;
+  left: 50%;
+  cursor: ns-resize;
+}
+.page-builder__resize[data-handle="ne"] {
+  top: 0;
+  left: 100%;
+  cursor: nesw-resize;
+}
+.page-builder__resize[data-handle="e"] {
+  top: 50%;
+  left: 100%;
+  cursor: ew-resize;
+}
+.page-builder__resize[data-handle="se"] {
+  top: 100%;
+  left: 100%;
+  cursor: nwse-resize;
+}
+.page-builder__resize[data-handle="s"] {
+  top: 100%;
+  left: 50%;
+  cursor: ns-resize;
+}
+.page-builder__resize[data-handle="sw"] {
+  top: 100%;
+  left: 0;
+  cursor: nesw-resize;
+}
+.page-builder__resize[data-handle="w"] {
+  top: 50%;
+  left: 0;
+  cursor: ew-resize;
+}
+.page-builder__size {
+  position: absolute;
+  top: calc(100% + 0.5rem / var(--sheet-scale, 1));
+  left: 50%;
+  padding: 0.125rem 0.375rem;
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  color: var(--color-board-panel);
+  white-space: nowrap;
+  background: var(--color-board-ink);
+  transform-origin: top center;
+  scale: calc(1 / var(--sheet-scale, 1));
+  translate: -50% 0;
+}
+.page-builder__guides {
+  position: relative;
+  z-index: 2;
+  grid-area: 1 / 1 / -1 / 2;
+  align-self: start;
+  pointer-events: none;
+}
+.page-builder__guide {
+  position: absolute;
+  background: var(--color-selection-bright);
+}

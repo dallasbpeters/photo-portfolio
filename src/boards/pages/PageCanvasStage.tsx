@@ -30,6 +30,10 @@ import {
 import { PageDesignView } from "./PageDesignView";
 import { pageGrid } from "./pageGrid";
 import { useMarquee } from "./pageMarquee";
+import "./PageCanvasStage.css";
+
+/** One screen pixel inside the scaled sheet, so guides stay crisp. */
+const HAIRLINE = "calc(1px / var(--sheet-scale, 1))";
 
 interface Drag {
   before: PageBox;
@@ -418,7 +422,7 @@ export function PageCanvasStage({
                   height: guide.to - guide.from,
                   left: guide.position,
                   top: guide.from,
-                  width: 1,
+                  width: HAIRLINE,
                 }}
               />
             ))}
@@ -427,7 +431,7 @@ export function PageCanvasStage({
                 className="page-builder__guide"
                 key={`h${guide.position}-${guide.from}`}
                 style={{
-                  height: 1,
+                  height: HAIRLINE,
                   left: guide.from,
                   top: guide.position,
                   width: guide.to - guide.from,

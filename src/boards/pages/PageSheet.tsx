@@ -89,21 +89,26 @@ export function PageSheet({
         data-page-height={page.height}
         data-page-width={page.width}
         ref={sheetRef}
-        style={{
-          background: concept.background,
-          color: concept.color,
-          fontFamily: conceptFontStack(
-            concept.fontFamily,
-            concept.fontRef,
-            concept.fontId
-          ),
-          gap: layout?.gap,
-          gridTemplateColumns: layout ? trackCss(layout.columns) : undefined,
-          gridTemplateRows: layout ? trackCss(layout.rows) : grid.rows,
-          height: page.height,
-          transform: `scale(${scale})`,
-          width: page.width,
-        }}
+        style={
+          {
+            // Editor chrome drawn inside the sheet (handles, outlines, the
+            // size readout) divides by this to stay at screen size.
+            "--sheet-scale": scale,
+            background: concept.background,
+            color: concept.color,
+            fontFamily: conceptFontStack(
+              concept.fontFamily,
+              concept.fontRef,
+              concept.fontId
+            ),
+            gap: layout?.gap,
+            gridTemplateColumns: layout ? trackCss(layout.columns) : undefined,
+            gridTemplateRows: layout ? trackCss(layout.rows) : grid.rows,
+            height: page.height,
+            transform: `scale(${scale})`,
+            width: page.width,
+          } as CSSProperties
+        }
       >
         {step?.elements.map((element, i) => {
           const cell = cells?.get(element.id);
