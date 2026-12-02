@@ -1,6 +1,7 @@
 import { ArrowDown } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { BrandKitDoc } from "../../../config/brandKit.js";
+import { GuideFilm } from "./GuideFilm";
 import { GuideSlotView, hasSlot } from "./GuideHub";
 import "./GuideHero.css";
 import "./RiseText.css";
@@ -59,11 +60,13 @@ export function GuideHero({
   onDown: () => void;
 }) {
   const { box, size, word } = useFittedName(name);
-  const cover = hasSlot(doc, "cover");
+  // The film, when the kit has one, takes the card's place over the cover.
+  const film = doc.film ?? null;
+  const cover = !film && hasSlot(doc, "cover");
   return (
     <section
       className="guide-hero"
-      data-cover={cover || undefined}
+      data-cover={cover || film ? true : undefined}
       data-ready={size === null ? undefined : true}
       id="top"
     >
@@ -92,6 +95,11 @@ export function GuideHero({
           </span>
         </h1>
       </div>
+      {film ? (
+        <div className="guide-hero__card">
+          <GuideFilm film={film} />
+        </div>
+      ) : null}
       {cover ? (
         <div className="guide-hero__card">
           <GuideSlotView doc={doc} ratio="auto" slot="cover" />
