@@ -2,6 +2,11 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { GuideFilm } from "../../../../src/components/brandGuide/GuideFilm";
+import posthog from "../../../../src/lib/posthog";
+
+vi.mock("../../../../src/lib/posthog", () => ({
+  default: { capture: vi.fn(), identify: vi.fn(), reset: vi.fn() },
+}));
 
 const mount = () => {
   const host = document.createElement("div");
@@ -42,6 +47,10 @@ it("opens full screen with sound and closes back into the card", async () => {
   expect(stage?.dataset.open).toBe("true");
   expect(getComputedStyle(stage as HTMLElement).position).toBe("fixed");
   expect(host.querySelector("video")?.muted).toBe(false);
+  expect(posthog.capture).toHaveBeenCalledWith("brand_film_played", {
+    film: "Brand film",
+    url: "about:blank",
+  });
   expect(document.activeElement?.getAttribute("aria-label")).toBe(
     "Close Brand film"
   );
@@ -56,5 +65,5 @@ it("opens full screen with sound and closes back into the card", async () => {
   expect(host.querySelector("video")?.muted).toBe(true);
   expect(document.documentElement.style.overflow).toBe("");
   unmount();
-  vi.restoreAllMocks();
+  vi.mocked(HTMLMediaElement.prototype.play).mockRestore();
 });

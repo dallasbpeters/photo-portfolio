@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import type { KitFilm } from "../../../config/kitFilm.js";
+import posthog from "../../lib/posthog";
 import "./GuideFilm.css";
 
 /**
@@ -192,6 +193,7 @@ export function GuideFilm({ film }: { film: KitFilm }) {
       .catch(() => undefined);
     setOpen(true);
     wake();
+    posthog.capture("brand_film_played", { film: name, url: film.url });
   };
 
   const collapse = useCallback(() => {

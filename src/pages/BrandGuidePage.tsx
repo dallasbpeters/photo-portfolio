@@ -43,6 +43,7 @@ import { useLiveSocialPosts } from "../components/brandGuide/GuideSocialPosts";
 import { brandFaces } from "../components/brandGuide/guideModel";
 import { guideTheme } from "../components/brandGuide/guideTheme";
 import { PageLoader } from "../components/ui/PageLoader";
+import posthog from "../lib/posthog";
 import { loadFontRef } from "../theme/remoteFonts";
 import { useGuideKit } from "./useGuideKit";
 import "../components/brandGuide/BrandGuide.css";
@@ -127,6 +128,22 @@ export function BrandGuidePage() {
       document.title = `${kit.name} — Brand guide`;
     }
   }, [kit]);
+
+  // One event per guide opened, named for the kit, on top of the pageview:
+  // a slug in a URL says less than the brand's name, and a public reader is
+  // told apart from Dallas reviewing his own guide.
+  const kitId = kit?.id;
+  const kitName = kit?.name;
+  useEffect(() => {
+    if (kitId) {
+      posthog.capture("brand_guide_viewed", {
+        kit_id: kitId,
+        kit_name: kitName,
+        kit_slug: slug,
+        signed_in: signedIn,
+      });
+    }
+  }, [kitId, kitName, slug, signedIn]);
 
   // A link to one section (#color, from the Comments page) lands before the
   // guide has loaded, so the browser has nothing to scroll to: go there once
