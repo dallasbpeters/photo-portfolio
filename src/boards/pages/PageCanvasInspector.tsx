@@ -1,4 +1,5 @@
 import { Trash2 } from "lucide-react";
+import { stateLabel } from "../../../config/componentStates.js";
 import { withStep } from "../../../config/conceptSteps.js";
 import { linkStyle } from "../../../config/conceptStyle.js";
 import { DEFAULT_FRAME_GRID } from "../../../config/pageFrameGrid.js";
@@ -16,6 +17,7 @@ import {
   PageBreakpointHeight,
   PageBreakpointLayer,
 } from "./PageBreakpointFields";
+import { PageCanvasPropFields } from "./PageCanvasPropFields";
 import { PageEffectsFields } from "./PageEffectsFields";
 import { PageNumber, PageSelect } from "./PageFields";
 import { PageFrameGridFields, PageGridPlacement } from "./PageFrameGridFields";
@@ -309,7 +311,10 @@ function ElementSettings({
   }
   const isArtwork = ["canvas", "shader", "framer"].includes(element.kind);
   // A variant takes its component's box; the Variant section sizes that.
-  const isVariant = (selectedComponent(editor)?.index ?? null) !== null;
+  const owner = selectedComponent(editor);
+  const isVariant = (owner?.index ?? null) !== null;
+  const variantName =
+    owner && owner.index !== null ? stateLabel(element, owner.index) : null;
   const name = element.text.split("\n")[0].trim();
   return (
     <>
@@ -326,6 +331,13 @@ function ElementSettings({
           <Trash2 size={14} />
         </button>
       </div>
+      {variantName ? (
+        <p className="page-builder__editing-variant" role="status">
+          Editing the <strong>{variantName}</strong> variant. Changes here apply
+          only while it shows.
+        </p>
+      ) : null}
+      <PageCanvasPropFields element={element} onChange={patchElement} />
       <PageFramerFields editor={editor} key={element.id} />
       <PageVariantFields editor={editor} onEdit={onEditComponent} />
       <PageInstanceFields editor={editor} />
