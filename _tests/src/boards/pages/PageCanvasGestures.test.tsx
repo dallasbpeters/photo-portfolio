@@ -131,6 +131,74 @@ it("resizes from any side, snaps to the page and other layers, and shows guides"
   expect(host.querySelector(".page-builder__guide")).toBeNull();
 });
 
+it("lets go of a resize when the button comes up off the handle", async () => {
+  await page.viewport(1440, 900);
+  vi.spyOn(HTMLElement.prototype, "setPointerCapture").mockImplementation(
+    () => undefined
+  );
+  await mount(design);
+  await act(() =>
+    page.getByRole("button", { exact: true, name: "Move One" }).click()
+  );
+  const handle = () =>
+    page
+      .getByRole("button", { name: "Resize One from the bottom right" })
+      .element();
+  const sheet = host.querySelector<HTMLElement>(".page-design__sheet");
+  const scale = (sheet?.getBoundingClientRect().width ?? 1000) / 1000;
+  const fire = (target: EventTarget, type: string, init: PointerEventInit) =>
+    act(() =>
+      target.dispatchEvent(
+        new PointerEvent(type, { bubbles: true, pointerId: 1, ...init })
+      )
+    );
+
+  // Released over the page, as when a shader under the handle took capture.
+  await fire(handle(), "pointerdown", {
+    button: 0,
+    buttons: 1,
+    clientX: 300,
+    clientY: 300,
+    pointerType: "mouse",
+  });
+  await fire(handle(), "pointermove", {
+    buttons: 1,
+    clientX: 300 + 30 * scale,
+    clientY: 300,
+    pointerType: "mouse",
+  });
+  await fire(document.body, "pointerup", { pointerType: "mouse" });
+  expect(host.querySelector(".page-builder__size")).toBeNull();
+  expect(latest?.boxes[one.id]?.width).toBe(230);
+
+  // Later moves over the handle with nothing held change nothing.
+  await fire(handle(), "pointermove", {
+    buttons: 0,
+    clientX: 500,
+    clientY: 500,
+    pointerType: "mouse",
+  });
+  expect(host.querySelector(".page-builder__size")).toBeNull();
+  expect(latest?.boxes[one.id]?.width).toBe(230);
+
+  // A move that arrives with the button already up ends the drag there.
+  await fire(handle(), "pointerdown", {
+    button: 0,
+    buttons: 1,
+    clientX: 300,
+    clientY: 300,
+    pointerType: "mouse",
+  });
+  await fire(handle(), "pointermove", {
+    buttons: 0,
+    clientX: 400,
+    clientY: 300,
+    pointerType: "mouse",
+  });
+  expect(host.querySelector(".page-builder__size")).toBeNull();
+  expect(latest?.boxes[one.id]?.width).toBe(230);
+});
+
 it("duplicates the selected layer with ⌘D and removes it with Delete", async () => {
   await mount(design);
   await act(() =>
