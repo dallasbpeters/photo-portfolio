@@ -19,7 +19,7 @@ export const statesData = (active: number, triggers: StateTrigger[]) =>
 
 interface Live {
   dur: number;
-  held?: "hover" | "press";
+  held?: "hover" | "press" | "page";
   i: number;
   prev?: Live;
 }
@@ -81,6 +81,31 @@ export function runSiteStates(doc: ParentNode, defaultDuration: number) {
         show();
       }
     };
+    // Page interactions (pageInteractions.ts) ask from outside.
+    host.addEventListener("page-state", (event) => {
+      const ask =
+        (
+          event as CustomEvent<{
+            duration?: number;
+            next?: boolean;
+            release?: boolean;
+            to?: number;
+          }>
+        ).detail ?? {};
+      const dur = ask.duration ?? defaultDuration;
+      if (ask.release) {
+        if (live.held === "page" && live.prev) {
+          live = { ...live.prev, dur };
+          show();
+        }
+        return;
+      }
+      const i = ask.next ? (live.i + 1) % variants.length : (ask.to ?? 0);
+      if (i < variants.length) {
+        live = { dur, held: "page", i, prev: live };
+        show();
+      }
+    });
     host.addEventListener("click", () => go(from("click")));
     host.addEventListener("pointerdown", () => go(from("press"), "press"));
     host.addEventListener("pointerenter", () => go(from("hover"), "hover"));

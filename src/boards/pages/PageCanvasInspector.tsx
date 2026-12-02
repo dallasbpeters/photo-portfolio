@@ -24,6 +24,7 @@ import {
   PageComponentName,
   PageInstanceFields,
 } from "./PageInstanceFields";
+import { PageInteractionFields } from "./PageInteractionFields";
 import { PageLayoutItemFields } from "./PageLayoutItemFields";
 import { PageSection } from "./PageSection";
 import { PageLinkFields, PageRouteFields } from "./PageSiteFields";
@@ -326,6 +327,7 @@ function ElementSettings({
       </div>
       <PageVariantFields editor={editor} onEdit={onEditComponent} />
       <PageInstanceFields editor={editor} />
+      <PageInteractionFields editor={editor} />
       <PageBreakpointLayer editor={editor} />
       <CmsLayerFields editor={editor} />
       {isVariant ? null : (

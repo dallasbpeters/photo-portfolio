@@ -113,3 +113,18 @@
 .page-builder__trigger > .page-builder__icon-button {
   justify-self: end;
 }
+
+/* Page interactions (PageInteractionFields.tsx): one rule per block. */
+.page-builder__interaction {
+  display: grid;
+  gap: 0.375rem;
+  padding: 0.5rem 0 0.75rem;
+  border-bottom: 1px solid
+    color-mix(in oklch, var(--color-board-ink) 12%, transparent);
+}
+.page-builder__interaction-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  align-items: end;
+}

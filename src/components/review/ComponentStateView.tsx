@@ -1,4 +1,11 @@
-import { type ReactNode, useContext, useEffect, useState } from "react";
+import {
+  type ReactNode,
+  type RefObject,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   initialState,
   stateNames,
@@ -15,13 +22,15 @@ import {
 } from "../../../config/conceptSlots.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { useSequenceMarks } from "./conceptSequence";
+import { PAGE_STATE_EVENT, type PageStateRequest } from "./pageInteractions";
 import { SiteMarkupContext, statesData } from "./siteStates";
 
 /** Where a trigger has taken the component, and where a held one returns. */
 interface Live {
   duration: number;
-  /** Hover and press hold only while the pointer does. */
-  held?: "hover" | "press";
+  /** Hover and press hold only while the pointer does; "page" is a page
+   * interaction's held change (pageInteractions.ts). */
+  held?: "hover" | "press" | "page";
   index: number;
   /** A held state's way back: pressing while hovering returns to hover. */
   prev?: Live;
@@ -78,6 +87,8 @@ export function ComponentStateView({
         ? { ...now.prev, duration: now.duration }
         : now
     );
+  const host = useRef<HTMLDivElement>(null);
+  usePageRequests(host, active, names.length, setLive);
   const delayed = from("delay");
   useEffect(() => {
     if (!delayed) {
@@ -121,6 +132,7 @@ export function ComponentStateView({
       <div
         className="concept-states"
         data-interactive=""
+        data-state-host=""
         onClick={() => go(from("click"))}
         onPointerDown={() => go(from("press"), "press")}
         onPointerEnter={() => go(from("hover"), "hover")}
@@ -129,6 +141,7 @@ export function ComponentStateView({
           release("hover");
         }}
         onPointerUp={() => release("press")}
+        ref={host}
       >
         <div
           className="concept-states__variant"
@@ -142,7 +155,7 @@ export function ComponentStateView({
     );
   }
   return (
-    <div className="concept-states">
+    <div className="concept-states" data-state-host="" ref={host}>
       <select
         aria-label="Component state"
         className="concept-states__selector"
@@ -161,6 +174,56 @@ export function ComponentStateView({
       {content}
     </div>
   );
+}
+
+/** Where a page interaction's request takes the component. */
+const answer = (
+  now: Live | null,
+  ask: PageStateRequest,
+  active: number,
+  count: number
+): Live | null => {
+  const duration = ask.duration ?? DEFAULT_DURATION;
+  if (ask.release) {
+    return now?.held === "page" && now.prev ? { ...now.prev, duration } : now;
+  }
+  const from = now?.index ?? active;
+  const index = ask.next ? (from + 1) % count : (ask.to ?? 0);
+  if (index >= count) {
+    return now;
+  }
+  return {
+    duration,
+    held: "page",
+    index,
+    prev: now ?? { duration: 0, index: active },
+  };
+};
+
+/**
+ * Page interactions move a component from outside: an event on its host
+ * asks for a variant, the next one, or to undo a held change.
+ */
+function usePageRequests(
+  host: RefObject<HTMLDivElement | null>,
+  active: number,
+  count: number,
+  setLive: (update: (now: Live | null) => Live | null) => void
+) {
+  const current = useRef(active);
+  current.current = active;
+  useEffect(() => {
+    const el = host.current;
+    if (!el) {
+      return;
+    }
+    const onRequest = (event: Event) => {
+      const ask = (event as CustomEvent<PageStateRequest>).detail ?? {};
+      setLive((now) => answer(now, ask, current.current, count));
+    };
+    el.addEventListener(PAGE_STATE_EVENT, onRequest);
+    return () => el.removeEventListener(PAGE_STATE_EVENT, onRequest);
+  }, [host, count, setLive]);
 }
 
 /**
@@ -190,22 +253,12 @@ function SiteStates({
       </div>
     );
   }
-  if (triggers.length === 0) {
-    const shown = group.elements.slice(active, active + 1);
-    return (
-      <div className="concept-states">
-        {shown.length ? (
-          <div className="concept-states__variant" data-variant={names[active]}>
-            {draw(shown)}
-          </div>
-        ) : null}
-      </div>
-    );
-  }
+  // Every variant goes along, so a page interaction can move to any.
   return (
     <div
       className="concept-states"
-      data-interactive=""
+      data-interactive={triggers.length ? "" : undefined}
+      data-state-host=""
       data-states={statesData(active, triggers)}
     >
       {group.elements.map((variant, index) => (

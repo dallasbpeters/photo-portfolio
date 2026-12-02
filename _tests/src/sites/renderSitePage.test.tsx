@@ -5,6 +5,7 @@ import {
 } from "../../../config/conceptDefaults.js";
 import type { PageDesign } from "../../../config/pageDesign.js";
 import type { PageRoute } from "../../../config/pageRoute.js";
+import { runPageInteractions } from "../../../src/components/review/pageInteractions";
 import { runSiteStates } from "../../../src/components/review/siteStates";
 import { collectCss } from "../../../src/sites/collectCss";
 import { renderSitePage } from "../../../src/sites/renderSitePage";
@@ -168,6 +169,79 @@ it("draws every variant of a component and plays its triggers on the page", asyn
     fire("pointerdown");
     fire("pointerleave");
     expect(shown()).toEqual(["Default"]);
+  } finally {
+    host.remove();
+  }
+});
+
+it("plays a page's interactions: a click moves another component, hover shows a layer", async () => {
+  const variants = ["Closed", "Open"].map((name) => ({
+    ...createConceptElement("text"),
+    stateName: name,
+    text: name,
+  }));
+  const menu = createConceptElement("group");
+  menu.group = { elements: variants, stateful: true };
+  const button = { ...createConceptElement("button"), text: "Menu" };
+  const tip = { ...createConceptElement("text"), text: "Tip" };
+  const page = sitePage();
+  page.concept.elements = [button, menu, tip];
+  page.boxes = {
+    [button.id]: { height: 40, width: 120, x: 40, y: 40 },
+    [menu.id]: { height: 60, width: 200, x: 40, y: 100 },
+    [tip.id]: { height: 30, width: 120, x: 300, y: 40 },
+  };
+  page.breakpoints = undefined;
+  page.links = undefined;
+  page.interactions = {
+    hidden: [tip.id],
+    rules: [
+      {
+        action: "next",
+        id: "a",
+        on: "click",
+        source: button.id,
+        target: menu.id,
+      },
+      {
+        action: "show",
+        id: "b",
+        on: "hover",
+        source: button.id,
+        target: tip.id,
+      },
+    ],
+  };
+  const html = await renderSitePage(page, {
+    pageHref: (slug) => `${slug}.html`,
+    siteName: "Studio",
+  });
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  // Fit, states, interactions.
+  expect(doc.querySelectorAll("script")).toHaveLength(3);
+  expect(doc.querySelector("style")?.textContent).toContain("data-ix-hidden");
+  const host = document.createElement("div");
+  host.innerHTML = doc.querySelector(".site-layout--desktop")?.innerHTML ?? "";
+  document.body.append(host);
+  try {
+    runSiteStates(host, 200);
+    const stop = runPageInteractions(host, page.interactions, window);
+    const layer = (id: string) =>
+      host.querySelector<HTMLElement>(`[data-page-layer="${id}"]`);
+    const shown = () =>
+      [...host.querySelectorAll<HTMLElement>("[data-state-index]")]
+        .filter((el) => !el.hidden)
+        .map((el) => el.textContent);
+    expect(shown()).toEqual(["Closed"]);
+    expect(layer(tip.id)?.hasAttribute("data-ix-hidden")).toBe(true);
+    layer(button.id)?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(shown()).toEqual(["Open"]);
+    layer(button.id)?.dispatchEvent(new PointerEvent("pointerenter"));
+    expect(layer(tip.id)?.hasAttribute("data-ix-hidden")).toBe(false);
+    layer(button.id)?.dispatchEvent(new PointerEvent("pointerleave"));
+    expect(layer(tip.id)?.hasAttribute("data-ix-hidden")).toBe(true);
+    stop();
+    expect(layer(tip.id)?.hasAttribute("data-ix-hidden")).toBe(false);
   } finally {
     host.remove();
   }

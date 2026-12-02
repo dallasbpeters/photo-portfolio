@@ -93,6 +93,7 @@ export async function renderSitePage(
     return siteDocument({
       background: page.concept.background,
       css,
+      interactions: page.interactions,
       layouts,
       route: page.route,
       siteName: options.siteName,

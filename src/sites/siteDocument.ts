@@ -1,9 +1,14 @@
+import type { PageInteractions } from "../../config/pageInteractions.js";
 import {
   BREAKPOINT_BELOW,
   type Breakpoint,
   type PageRoute,
 } from "../../config/pageRoute.js";
 import effectsCss from "../components/review/ConceptEffects.css?raw";
+import {
+  INTERACTION_CSS,
+  pageInteractionsScript,
+} from "../components/review/pageInteractions";
 import { runScrollEffects } from "../components/review/scrollEffects";
 import { siteStatesScript } from "../components/review/siteStates";
 
@@ -18,6 +23,8 @@ export interface SiteDocumentInput {
   background: string;
   /** The rules the page uses, collected from the editor (collectCss.ts). */
   css: string;
+  /** What the page's layers do when used (config/pageInteractions.ts). */
+  interactions?: PageInteractions;
   layouts: LayoutMarkup[];
   route: PageRoute;
   /** The site's name, shown after the page title. */
@@ -84,7 +91,7 @@ export const siteDocument = (input: SiteDocumentInput): string => {
     ...input.stylesheets.map(
       (href) => `<link rel="stylesheet" href="${escapeHtml(href)}">`
     ),
-    `<style>${`${input.css}\n${layoutCss()}\nhtml,body{margin:0;background:${input.background}}`.replace(STYLE_CLOSE, "<\\/style")}</style>`,
+    `<style>${`${input.css}\n${layoutCss()}${input.interactions ? `\n${INTERACTION_CSS}` : ""}\nhtml,body{margin:0;background:${input.background}}`.replace(STYLE_CLOSE, "<\\/style")}</style>`,
   ].filter(Boolean);
   const body = input.layouts
     .map(
@@ -104,9 +111,13 @@ export const siteDocument = (input: SiteDocumentInput): string => {
         }`,
       }
     : { css: "", script: "" };
-  // Component variants with triggers (ComponentStateView.tsx).
+  // Component variants with triggers (ComponentStateView.tsx), then the
+  // page's interactions, which may ask those components to move.
   const states = body.includes("data-states")
     ? `\n<script>${siteStatesScript()}</script>`
     : "";
-  return `<!doctype html>\n<html lang="en">\n<head>\n${head.join("\n")}${effects.css ? `\n${effects.css}` : ""}\n</head>\n<body>\n${body}\n<script>${FIT_SCRIPT}</script>${effects.script}${states}\n</body>\n</html>\n`;
+  const interactions = input.interactions
+    ? `\n<script>${pageInteractionsScript(input.interactions)}</script>`
+    : "";
+  return `<!doctype html>\n<html lang="en">\n<head>\n${head.join("\n")}${effects.css ? `\n${effects.css}` : ""}\n</head>\n<body>\n${body}\n<script>${FIT_SCRIPT}</script>${effects.script}${states}${interactions}\n</body>\n</html>\n`;
 };
