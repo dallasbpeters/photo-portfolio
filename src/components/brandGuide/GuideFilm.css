@@ -42,19 +42,23 @@
 }
 
 /*
- * The whole card is the button. Its "Play film" pill rests in the middle
- * and, under a mouse, takes the pointer's place and follows it (--px, --py
- * set in GuideFilm.tsx), fading out when the pointer leaves the card, as
- * Perplexity's "Play reel" does.
+ * The whole card is the button. Its label is a cream pill that sits in the
+ * middle and, under a mouse, follows the pointer in place of the cursor,
+ * trailing it slightly; it drifts back to the middle when the pointer leaves.
  */
 .guide-film__play {
   position: absolute;
   inset: 0;
   padding: 0;
-  color: inherit;
   cursor: pointer;
-  background: none;
+  background: transparent;
   border: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .guide-film__play {
+    cursor: none;
+  }
 }
 
 .guide-film__play:focus-visible {
@@ -63,60 +67,42 @@
   border-radius: inherit;
 }
 
-.guide-film__pill {
+.guide-film__play-label {
+  --x: 0px;
+  --y: 0px;
   position: absolute;
-  top: var(--py, 50%);
-  left: var(--px, 50%);
-  display: inline-flex;
-  gap: 0.5rem;
-  align-items: center;
-  height: 2.75rem;
-  padding-inline: 1.125rem 1.25rem;
-  font-size: 0.9375rem;
+  top: 50%;
+  left: 50%;
+  padding: 0.85rem 1.6rem;
+  font-size: 1.125rem;
   font-weight: 500;
   line-height: 1;
-  color: #111;
+  color: #141414;
   white-space: nowrap;
   pointer-events: none;
-  background: #f9f8f6;
+  background: #f7f5f1;
   border-radius: 999px;
-  translate: -50% -50%;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
+  transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y)));
   transition:
-    opacity 0.2s ease-out,
-    scale 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    scale 0.2s ease;
 }
 
-.guide-film__play:active .guide-film__pill {
-  scale: 0.88;
+.guide-film__play[data-tracking] .guide-film__play-label {
+  transition:
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    scale 0.2s ease;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .guide-film__play {
-    cursor: none;
-  }
-
-  .guide-film__play[data-away] .guide-film__pill {
-    opacity: 0;
-    scale: 0.4;
-  }
-
-  /* The keyboard brings it back, in the middle. */
-  .guide-film__play[data-away]:focus-visible .guide-film__pill {
-    top: 50%;
-    left: 50%;
-    opacity: 1;
-    scale: 1;
-  }
+.guide-film__play:active .guide-film__play-label {
+  scale: 0.94;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .guide-film__pill {
-    transition: opacity 0.2s ease-out;
-  }
-
-  .guide-film__play:active .guide-film__pill,
-  .guide-film__play[data-away] .guide-film__pill {
-    scale: 1;
+  .guide-film__play-label,
+  .guide-film__play[data-tracking] .guide-film__play-label {
+    transition: none;
   }
 }
 

@@ -14,8 +14,8 @@ import posthog from "../../lib/posthog";
 import "./GuideFilm.css";
 
 /**
- * The brand film in the guide's hero. In the card it loops, muted, and the
- * mouse pointer over it becomes a "Play film" pill that follows it; pressed, the card itself grows out to fill the
+ * The brand film in the guide's hero. In the card it loops, muted, with a
+ * "Play reel" pill that follows the pointer over it; pressed, the card itself grows out to fill the
  * screen and the film starts again from the top with sound, with its own
  * controls. Closing (the X, Escape, or the film ending) shrinks it back
  * into the card, where it carries on looping quietly.
@@ -166,7 +166,28 @@ export function GuideFilm({ film }: { film: KitFilm }) {
   const [duration, setDuration] = useState(0);
   const [idle, setIdle] = useState(false);
   const idleTimer = useRef<number | undefined>(undefined);
+  const label = useRef<HTMLSpanElement>(null);
+  const [tracking, setTracking] = useState(false);
   const name = film.label || "Brand film";
+
+  // The label rides the pointer over the card in place of the cursor, and
+  // drifts back to the middle when the pointer leaves. Touch keeps it put.
+  const follow = (e: ReactPointerEvent<HTMLButtonElement>) => {
+    const el = label.current;
+    if (!el || e.pointerType !== "mouse") {
+      return;
+    }
+    const r = e.currentTarget.getBoundingClientRect();
+    el.style.setProperty("--x", `${e.clientX - r.left - r.width / 2}px`);
+    el.style.setProperty("--y", `${e.clientY - r.top - r.height / 2}px`);
+    setTracking(true);
+  };
+
+  const settleLabel = () => {
+    label.current?.style.setProperty("--x", "0px");
+    label.current?.style.setProperty("--y", "0px");
+    setTracking(false);
+  };
 
   const wake = useCallback(() => {
     setIdle(false);
@@ -287,20 +308,6 @@ export function GuideFilm({ film }: { film: KitFilm }) {
     }
   };
 
-  // The Play pill rides on the mouse pointer over the card, in place of the
-  // pointer itself, as Perplexity's "Play reel" does. Touch and the keyboard
-  // see it resting in the middle (GuideFilm.css).
-  const follow = (e: ReactPointerEvent<HTMLButtonElement>) => {
-    if (e.pointerType !== "mouse") {
-      return;
-    }
-    const el = e.currentTarget;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty("--px", `${e.clientX - r.left}px`);
-    el.style.setProperty("--py", `${e.clientY - r.top}px`);
-    el.removeAttribute("data-away");
-  };
-
   const toggleMute = () => {
     const v = video.current;
     if (v) {
@@ -366,19 +373,15 @@ export function GuideFilm({ film }: { film: KitFilm }) {
           <button
             aria-label={`Play ${name}`}
             className="guide-film__play"
-            data-away=""
+            data-tracking={tracking || undefined}
             onClick={expand}
-            onPointerEnter={follow}
-            onPointerLeave={(e) =>
-              e.currentTarget.setAttribute("data-away", "")
-            }
+            onPointerLeave={settleLabel}
             onPointerMove={follow}
             ref={playButton}
             type="button"
           >
-            <span aria-hidden className="guide-film__pill">
-              <Play fill="currentColor" size={14} />
-              Play film
+            <span className="guide-film__play-label" ref={label}>
+              Play reel
             </span>
           </button>
         )}

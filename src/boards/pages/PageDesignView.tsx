@@ -46,7 +46,10 @@ export const PageDesignView = memo(function PageView({
   const palette = brand?.kits.find((k) => k.id === page.kitId)?.resolvedDoc
     .palette;
   const [at, setAt] = useState(0);
-  const [scale, setScale] = useState(1);
+  const [fitScale, setScale] = useState(1);
+  // A zoom draws in the same commit as the builder that set it, so the
+  // builder can scroll to keep the pinch point still (pageCanvasNav.ts).
+  const scale = zoom ?? fitScale;
   const holder = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const steps = stepsOf(page.concept);
@@ -84,7 +87,6 @@ export const PageDesignView = memo(function PageView({
       return;
     }
     if (zoom) {
-      setScale(zoom);
       return;
     }
     const fit = () => {

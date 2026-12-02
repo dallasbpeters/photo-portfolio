@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { layerText } from "../../../config/conceptKinds.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { Checkbox } from "../../components/ui/checkbox";
 import {
@@ -13,7 +14,7 @@ import type { usePageCanvas } from "./usePageCanvas";
 type Editor = ReturnType<typeof usePageCanvas>;
 
 const layerName = (layer: ReviewConceptElement) =>
-  layer.text.split("\n")[0].trim() || layer.kind;
+  layerText(layer) || layer.kind;
 
 function ShowLayer({
   checked,

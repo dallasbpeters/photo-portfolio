@@ -241,3 +241,18 @@ export const cleanLogo = (
 
 export const cleanStateName = (value: unknown) =>
   typeof value === "string" ? { stateName: value.slice(0, 64) } : {};
+
+/** A layer's own name in the Layers panel, apart from its text. Blank is
+ * no name: the panel falls back to the text, then the kind. */
+export const LAYER_NAME_MAX = 80;
+
+/** A layer's own words: the name it was given, else its first line of
+ * text. Blank when it has neither, so each place picks its own fallback. */
+export const layerText = (el: { layerName?: string; text: string }): string =>
+  el.layerName || el.text.split("\n")[0].trim();
+
+export const cleanLayerName = (value: unknown) => {
+  const name =
+    typeof value === "string" ? value.trim().slice(0, LAYER_NAME_MAX) : "";
+  return name ? { layerName: name } : {};
+};

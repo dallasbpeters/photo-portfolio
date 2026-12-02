@@ -16,7 +16,10 @@
   color: var(--color-board-ink);
 }
 
-.panel-surface.stack-panel[style*="left"] {
+/* Placed by a drag. A class, not [style*="left"]: a selector on the style
+ * attribute made the browser re-check styles whenever any element's inline
+ * style changed, which is every item on every frame of a board drag. */
+.panel-surface.stack-panel.stack-panel--placed {
   right: auto;
 }
 

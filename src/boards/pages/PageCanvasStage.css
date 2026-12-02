@@ -137,3 +137,31 @@
   position: absolute;
   background: var(--color-selection-bright);
 }
+
+/* ⌥ measurements (PageMeasure.tsx): red, as every design tool draws them,
+ * so they never read as a selection or a snap guide. */
+.page-builder__measure {
+  --color-measure: oklch(0.63 0.22 27);
+}
+.page-builder__measure-line {
+  position: absolute;
+  background: var(--color-measure);
+}
+.page-builder__measure-target {
+  position: absolute;
+  outline: calc(1px / var(--sheet-scale, 1)) solid var(--color-measure);
+}
+.page-builder__measure-value {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: 0.0625rem 0.25rem;
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  color: white;
+  white-space: nowrap;
+  background: var(--color-measure);
+  scale: calc(1 / var(--sheet-scale, 1));
+  translate: -50% -50%;
+}

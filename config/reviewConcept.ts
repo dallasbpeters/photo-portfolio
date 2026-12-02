@@ -12,6 +12,7 @@ import {
   cleanCard,
   cleanCheckbox,
   cleanIcon,
+  cleanLayerName,
   cleanLogo,
   cleanProgress,
   cleanStateName,
@@ -218,6 +219,8 @@ export interface ReviewConceptElement {
   /** A copy of a site component (pageComponents.ts). */
   instance?: ComponentInstance;
   kind: ReviewConceptElementKind;
+  /** The name the Layers panel shows, set by renaming the layer. */
+  layerName?: string;
   layoutItem?: LayoutItem;
   lineHeight: number;
   /** A logo's height in pixels; its width follows the picture. */
@@ -632,6 +635,7 @@ export const cleanElement = (
   const hover = takesHover(kind) ? cleanHover(raw.hover) : undefined;
   return {
     ...cleanStateName(raw.stateName),
+    ...cleanLayerName(raw.layerName),
     ...elementIdentity(raw),
     ...cleanCanvas(raw, kind),
     ...cleanEffects(raw.effects),

@@ -14,6 +14,7 @@ import { HoverGroup } from "../../components/admin/ReviewConceptCardFields";
 import { ReviewConceptElementFields } from "../../components/admin/ReviewConceptElementFields";
 import { NestedGridPlacement } from "./NestedGridPlacement";
 import "../../components/admin/ReviewConceptsEditor.css";
+import { layerText } from "../../../config/conceptKinds.js";
 import { CmsLayerFields, CmsPageOf } from "./cms/CmsLayerFields";
 import {
   PageBreakpointHeight,
@@ -142,8 +143,7 @@ function LayerDestination({
   const options = editor.all.flatMap((layer, index) => {
     const positions =
       layer.kind === "group" ? ["inside" as const] : layerSlots(layer.kind);
-    const label =
-      layer.text.split("\n")[0].trim() || `${layer.kind} ${index + 1}`;
+    const label = layerText(layer) || `${layer.kind} ${index + 1}`;
     return positions
       .filter((position) =>
         layerDestination(editor.elements, id, layer.id, position)
@@ -254,7 +254,7 @@ function StateInteraction({
   const save = (next: typeof step) =>
     write({ ...resolved, concept: withStep(concept, at, next) });
   const options = all.map((el) => ({
-    label: `${el.kind} · ${el.text || "Untitled"}`,
+    label: `${el.kind} · ${layerText(el) || "Untitled"}`,
     value: el.id,
   }));
   return (
@@ -318,7 +318,7 @@ function ElementSettings({
   const isVariant = (owner?.index ?? null) !== null;
   const variantName =
     owner && owner.index !== null ? stateLabel(element, owner.index) : null;
-  const name = element.text.split("\n")[0].trim();
+  const name = layerText(element);
   return (
     <>
       <div className="page-builder__selected">

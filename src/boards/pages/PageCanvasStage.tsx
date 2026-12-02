@@ -28,13 +28,13 @@ import {
   pageSnapIndex,
 } from "./canvasSnap";
 import { hoverLayer } from "./layerHover";
+import { HAIRLINE } from "./measureGeometry";
 import { PageDesignView } from "./PageDesignView";
+import { PageMeasure } from "./PageMeasure";
 import { pageGrid } from "./pageGrid";
 import { useMarquee } from "./pageMarquee";
 import "./PageCanvasStage.css";
-
-/** One screen pixel inside the scaled sheet, so guides stay crisp. */
-const HAIRLINE = "calc(1px / var(--sheet-scale, 1))";
+import { layerText } from "../../../config/conceptKinds.js";
 
 interface Drag {
   before: PageBox;
@@ -142,6 +142,7 @@ export function PageCanvasStage({
   zoom?: number;
 }) {
   const drag = useRef<Drag | null>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const [preview, setPreview] = useState<Drag | null>(null);
   const marquee = useMarquee(page, onSelectMany);
   const elements = stepsOf(page.concept)[stepIndex]?.elements ?? [];
@@ -325,7 +326,7 @@ export function PageCanvasStage({
   }
   const guides = preview?.guides ?? NO_GUIDES;
   return (
-    <div className="page-builder__stage">
+    <div className="page-builder__stage" ref={stageRef}>
       <PageDesignView
         markIds
         page={shown}
@@ -341,12 +342,13 @@ export function PageCanvasStage({
         )}
         {elements.map((el, i) => {
           const box = pageElementBox(shown, el, i);
-          const label = el.text || el.kind;
+          const label = layerText(el) || el.kind;
           return (
             <Fragment key={el.id}>
               <button
                 aria-label={`Move ${label}`}
                 className="page-builder__move"
+                data-move-id={el.id}
                 onContextMenu={(e) => {
                   if (onMenu) {
                     e.preventDefault();
@@ -450,6 +452,14 @@ export function PageCanvasStage({
             ))}
           </div>
         ) : null}
+        {preview ? null : (
+          <PageMeasure
+            elements={elements}
+            page={shown}
+            selected={selected}
+            surface={stageRef}
+          />
+        )}
       </PageDesignView>
     </div>
   );

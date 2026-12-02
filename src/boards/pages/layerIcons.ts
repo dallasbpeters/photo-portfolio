@@ -37,6 +37,7 @@ import {
   Type,
   Upload,
 } from "lucide-react";
+import { layerText } from "../../../config/conceptKinds.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { kindLabel } from "../../components/admin/ConceptControls";
 
@@ -86,3 +87,7 @@ export const layerIcon = (el: ReviewConceptElement): LucideIcon =>
  * an empty Stack "Stack". */
 export const layerKindName = (kind: ReviewConceptElement["kind"]): string =>
   kind === "group" ? "Layout group" : kindLabel(kind);
+
+/** A layer's name in the tree: its own words, else its kind. */
+export const layerLabel = (el: ReviewConceptElement): string =>
+  layerText(el) || layerKindName(el.kind);

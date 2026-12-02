@@ -48,6 +48,7 @@ export function StackPanel({
           "panel-surface",
           "stack-panel",
           drag.dragging ? "stack-panel--dragging" : "",
+          drag.style ? "stack-panel--placed" : "",
         ]
           .filter(Boolean)
           .join(" ")}
