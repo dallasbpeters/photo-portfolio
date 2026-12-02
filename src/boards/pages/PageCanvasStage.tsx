@@ -78,6 +78,32 @@ const moved = (
     ])
   );
 
+/**
+ * The innermost layer of root layer `rootId` under a point: what a
+ * double-click on a group picks. Null when only the root is there.
+ */
+export const layerAt = (
+  from: Element,
+  rootId: string,
+  x: number,
+  y: number
+): string | null => {
+  const sheet = from.closest(".page-design__sheet");
+  const root = sheet?.querySelector(
+    `[data-page-layer="${CSS.escape(rootId)}"]`
+  );
+  for (const hit of from.ownerDocument.elementsFromPoint(x, y)) {
+    const marked = root?.contains(hit)
+      ? hit.closest<HTMLElement>("[data-concept-id]")
+      : null;
+    const id = marked?.dataset.conceptId;
+    if (id && id !== rootId && root?.contains(marked)) {
+      return id;
+    }
+  }
+  return null;
+};
+
 export function PageCanvasStage({
   page,
   onBoxes,
@@ -263,6 +289,7 @@ export function PageCanvasStage({
   return (
     <div className="page-builder__stage">
       <PageDesignView
+        markIds
         page={shown}
         selectedChild={selectedRoot ? null : selected}
         stepIndex={stepIndex}
@@ -287,7 +314,18 @@ export function PageCanvasStage({
                     onMenu(el.id, { x: e.clientX, y: e.clientY });
                   }
                 }}
-                onDoubleClick={() => onOpen?.(el.id)}
+                onDoubleClick={(e) => {
+                  // Into a group: the layer under the pointer, as Framer
+                  // drills in. A stateful component opens its variants.
+                  const child = el.group?.stateful
+                    ? null
+                    : layerAt(e.currentTarget, el.id, e.clientX, e.clientY);
+                  if (child) {
+                    onSelect(child);
+                  } else {
+                    onOpen?.(el.id);
+                  }
+                }}
                 onFocus={() => {
                   if (!selection.includes(el.id)) {
                     onSelect(el.id);

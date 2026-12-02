@@ -116,8 +116,14 @@ export const cleanPageDesign = (value: unknown): PageDesign | null => {
   }
   const grid = cleanFrameGrid(raw.grid, ids);
   const route = cleanRoute(raw.route);
-  const links = cleanLinks(raw.links, ids);
-  const interactions = cleanInteractions(raw.interactions, ids);
+  // A layer inside a group can link and react too: a nav's links.
+  const layerIds = new Set(
+    stepsOf(concept).flatMap((step) =>
+      everyElement(step.elements).map((e) => e.id)
+    )
+  );
+  const links = cleanLinks(raw.links, layerIds);
+  const interactions = cleanInteractions(raw.interactions, layerIds);
   const breakpoints = cleanBreakpoints(raw.breakpoints, ids);
   const cms = cleanPageCms(
     raw.cms,

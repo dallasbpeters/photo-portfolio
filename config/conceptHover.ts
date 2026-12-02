@@ -15,8 +15,15 @@ export interface ConceptHover {
   shadow?: ConceptShadow;
 }
 
-/** The kinds a reader would point at: controls, links, cards, pills, tabs. */
+/**
+ * The kinds a reader would point at: controls, links, cards, pills, tabs,
+ * and the words, icons and logos a nav is made of.
+ */
 const HOVER_KINDS = new Set([
+  "text",
+  "label",
+  "icon",
+  "logo",
   "badge",
   "button",
   "tag",

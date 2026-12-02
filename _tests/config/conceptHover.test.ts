@@ -14,7 +14,7 @@ describe("hover", () => {
     expect(cleanHover({ background: "nope" })).toBeUndefined();
   });
 
-  it("is kept on things a reader points at, not on text or dividers", () => {
+  it("is kept on things a reader points at, text included, not dividers", () => {
     const hover = { background: "#ff0000" };
     const [button, card, text, divider] = cleanConcept({
       elements: ["button", "card", "text", "divider"].map((kind) => ({
@@ -24,7 +24,8 @@ describe("hover", () => {
     }).elements;
     expect(button?.hover).toEqual(hover);
     expect(card?.hover).toEqual(hover);
-    expect(text?.hover).toBeUndefined();
+    // A nav's links are text: each takes its own hover color.
+    expect(text?.hover).toEqual(hover);
     expect(divider?.hover).toBeUndefined();
   });
 });

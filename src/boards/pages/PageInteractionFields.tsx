@@ -36,6 +36,13 @@ export const variantNamesOf = (layer: ReviewConceptElement | undefined) => {
   return component?.group ? stateNames(component.group) : [];
 };
 
+/** Whether a layer is one of a stateful component's variants. */
+const isVariant = (layers: ReviewConceptElement[], id: string) =>
+  layers.some(
+    (layer) =>
+      layer.group?.stateful && layer.group.elements.some((el) => el.id === id)
+  );
+
 const layerName = (layer: ReviewConceptElement) =>
   layer.text.split("\n")[0].trim() || layer.kind;
 
@@ -144,10 +151,12 @@ function Rule({
  * which layer. Preview plays them; so does the published site.
  */
 export function PageInteractionFields({ editor }: { editor: Editor }) {
-  const { elements, resolved, selected, write } = editor;
+  // Any layer, a group's included: each link in a nav reacts on its own.
+  const { all: elements, resolved, selected, write } = editor;
   const hiddenId = useId();
   const source = elements.find((el) => el.id === selected);
-  if (!source) {
+  // A variant moves by its component's own triggers (Variants), not these.
+  if (!source || isVariant(elements, source.id)) {
     return null;
   }
   const current: PageInteractions = resolved.interactions ?? { rules: [] };

@@ -1,5 +1,6 @@
 import { Trash2 } from "lucide-react";
 import { stateLabel } from "../../../config/componentStates.js";
+import { takesHover } from "../../../config/conceptHover.js";
 import { withStep } from "../../../config/conceptSteps.js";
 import { linkStyle } from "../../../config/conceptStyle.js";
 import { DEFAULT_FRAME_GRID } from "../../../config/pageFrameGrid.js";
@@ -9,6 +10,7 @@ import { VariantsEditedElsewhere } from "../../components/admin/ComponentStateFi
 import { kindLabel } from "../../components/admin/ConceptControls";
 import { ConceptFlexFields } from "../../components/admin/ConceptFlexFields";
 import { ConceptColorField } from "../../components/admin/ReviewConceptBrand";
+import { HoverGroup } from "../../components/admin/ReviewConceptCardFields";
 import { ReviewConceptElementFields } from "../../components/admin/ReviewConceptElementFields";
 import { NestedGridPlacement } from "./NestedGridPlacement";
 import "../../components/admin/ReviewConceptsEditor.css";
@@ -398,6 +400,15 @@ function ElementSettings({
         ) : null}
       </PageSection>
       <PageLinkFields editor={editor} id={element.id} />
+      {takesHover(element.kind) ? (
+        <PageSection title="Hover">
+          <HoverGroup
+            brandDoc={doc}
+            element={element}
+            onChange={patchElement}
+          />
+        </PageSection>
+      ) : null}
       <PageEffectsFields
         element={element}
         onChange={(effects) => patchElement({ effects })}

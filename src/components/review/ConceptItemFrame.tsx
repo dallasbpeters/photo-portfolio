@@ -1,8 +1,9 @@
-import { type CSSProperties, type ReactNode, useRef } from "react";
+import { type CSSProperties, type ReactNode, useContext, useRef } from "react";
 import { effectsProps } from "../../../config/conceptEffects.js";
 import { flexSize } from "../../../config/conceptFlex.js";
 import { layoutItemStyle } from "../../../config/conceptLayoutItem.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
+import { PageLayersContext } from "./pageLayers";
 import { useAppear } from "./useAppear";
 import "./ConceptEffects.css";
 import "./ConceptItemFrame.css";
@@ -25,7 +26,11 @@ export function ConceptItemFrame({
   const { effects, flex, layoutItem } = element;
   const ref = useRef<HTMLDivElement>(null);
   useAppear(ref, effects?.appear);
-  if (!(flex || layoutItem || effects || fillGroup)) {
+  const layers = useContext(PageLayersContext);
+  // A layer inside a group that links or reacts gets a box with its id.
+  const named = layers?.ids.has(element.id) ?? false;
+  const link = named ? (layers?.linkOf?.(element.id) ?? null) : null;
+  if (!(flex || layoutItem || effects || fillGroup || named)) {
     return children;
   }
   const fx = effects ? effectsProps(effects) : null;
@@ -36,6 +41,7 @@ export function ConceptItemFrame({
       data-full-height={element.fullHeight || undefined}
       data-h={layoutItem?.height?.mode}
       data-kind={element.kind}
+      data-page-layer={named ? element.id : undefined}
       data-w={layoutItem?.width?.mode}
       {...fx?.attrs}
       ref={ref}
@@ -47,7 +53,19 @@ export function ConceptItemFrame({
         } as CSSProperties
       }
     >
-      {children}
+      {link ? (
+        <a
+          className="page-design__layer-link"
+          href={link.href}
+          {...(link.external
+            ? { rel: "noopener noreferrer", target: "_blank" }
+            : {})}
+        >
+          {children}
+        </a>
+      ) : (
+        children
+      )}
     </div>
   );
 }

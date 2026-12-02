@@ -246,3 +246,87 @@ it("plays a page's interactions: a click moves another component, hover shows a 
     host.remove();
   }
 });
+
+it("publishes a navbar whose links each link, hover and scroll", async () => {
+  const link = (id: string, text: string) => ({
+    ...createConceptElement("text"),
+    hover: { color: "#ff0000" },
+    id,
+    text,
+  });
+  const base = createConceptElement("group");
+  const nav = {
+    ...base,
+    group: {
+      ...base.group,
+      elements: [
+        link("home", "Home"),
+        link("work", "Work"),
+        link("contact", "Contact"),
+      ],
+      layout: "row" as const,
+    },
+    id: "nav",
+  };
+  const section = { ...createConceptElement("text"), id: "section" };
+  const page: PageDesign & { route: PageRoute } = {
+    ...sitePage(),
+    boxes: {
+      nav: { height: 60, width: 600, x: 24, y: 24 },
+      section: { height: 80, width: 600, x: 24, y: 600 },
+    },
+    breakpoints: undefined,
+    concept: { ...createConcept(), elements: [nav, section] },
+    interactions: {
+      rules: [
+        {
+          action: "scrollTo",
+          id: "a",
+          on: "click",
+          source: "contact",
+          target: "section",
+        },
+      ],
+    },
+    links: { work: { kind: "page", slug: "work" } },
+  };
+  const html = await renderSitePage(page, {
+    pageHref: (slug) => `${slug}.html`,
+    siteName: "Studio",
+  });
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const desktop = doc.querySelector(".site-layout--desktop");
+  // Work links on its own; Contact carries its id for its click.
+  expect(
+    desktop?.querySelector('[data-page-layer="work"] a')?.getAttribute("href")
+  ).toBe("work.html");
+  expect(desktop?.querySelector('[data-page-layer="home"]')).toBeNull();
+  // Each keeps its hover color.
+  expect(desktop?.querySelectorAll("[data-hover-ink]")).toHaveLength(3);
+  const host = document.createElement("div");
+  host.innerHTML = desktop?.innerHTML ?? "";
+  document.body.append(host);
+  try {
+    const stop = runPageInteractions(
+      host,
+      page.interactions ?? { rules: [] },
+      window
+    );
+    const target = host.querySelector<HTMLElement>(
+      '[data-page-layer="section"]'
+    );
+    let scrolled = false;
+    if (target) {
+      target.scrollIntoView = () => {
+        scrolled = true;
+      };
+    }
+    host
+      .querySelector('[data-page-layer="contact"]')
+      ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(scrolled).toBe(true);
+    stop();
+  } finally {
+    host.remove();
+  }
+});

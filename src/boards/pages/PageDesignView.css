@@ -96,12 +96,21 @@
   overflow: clip;
 }
 
+/* A link on a layer inside a group (ConceptItemFrame): it looks as the
+ * layer does. */
+.page-design__layer-link {
+  display: contents;
+  color: inherit;
+  text-decoration: inherit;
+}
+
 /* Page interactions (pageInteractions.ts): hidden layers fade. The published
  * page carries the same rules as INTERACTION_CSS. */
 .page-design__component {
   transition: opacity var(--ix-duration, 200ms) ease-out;
 }
-.page-design__component[data-ix-hidden] {
+.page-design__component[data-ix-hidden],
+[data-page-layer][data-ix-hidden] {
   pointer-events: none;
   opacity: 0;
 }
