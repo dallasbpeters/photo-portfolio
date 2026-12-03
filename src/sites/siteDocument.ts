@@ -69,7 +69,8 @@ const layoutCss = (): string => {
     `@media (min-width:${tablet}px){.site-layout--desktop{display:block}}`,
     `@media (min-width:${phone}px) and (max-width:${tablet - 0.02}px){.site-layout--tablet{display:block}}`,
     `@media (max-width:${phone - 0.02}px){.site-layout--phone{display:block}}`,
-    ".site-layout .page-design__viewport{width:100%}",
+    ".site-layout .page-design__viewport{position:relative;width:100%;overflow:hidden}",
+    ".site-layout .page-design__sheet{position:absolute;top:0;left:0}",
     ".page-design__link{display:contents;color:inherit;text-decoration:none}",
     ".concept-states__variant[hidden]{display:none}",
   ].join("\n");
@@ -80,7 +81,7 @@ const layoutCss = (): string => {
  * its panel. A few lines rather than the app: a published page carries no
  * framework.
  */
-const FIT_SCRIPT = `(()=>{const fit=()=>{for(const l of document.querySelectorAll(".site-layout")){if(getComputedStyle(l).display==="none")continue;const s=l.querySelector(".page-design__sheet"),v=l.querySelector(".page-design__viewport");if(!s||!v)continue;const w=+s.dataset.pageWidth,h=+s.dataset.pageHeight,k=l.clientWidth/w;if(!Number.isFinite(k)||k<=0)continue;s.style.transform="scale("+k+")";v.style.width="100%";v.style.height=h*k+"px"}};addEventListener("resize",fit);fit()})();`;
+const FIT_SCRIPT = `(()=>{const fit=v=>{const s=v.querySelector(".page-design__sheet"),w=Number(s?.dataset.pageWidth);if(w>0&&v.clientWidth)s.style.transform="scale("+v.clientWidth/w+")"};const views=document.querySelectorAll(".site-layout .page-design__viewport");if("ResizeObserver"in window){const observer=new ResizeObserver(entries=>entries.forEach(entry=>fit(entry.target)));views.forEach(v=>observer.observe(v))}else{addEventListener("resize",()=>views.forEach(fit))}views.forEach(fit)})();`;
 
 /**
  * Plays appear effects (config/conceptEffects.ts): at once for "load", else

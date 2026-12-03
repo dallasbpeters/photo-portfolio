@@ -51,7 +51,7 @@ export const layoutMarkup = (
       <div className="page-design" style={options.paletteStyle}>
         <div
           className="page-design__viewport"
-          style={{ height: laid.height, width: laid.width }}
+          style={{ aspectRatio: `${laid.width} / ${laid.height}` }}
         >
           <PageSheet
             interactions={interactionsFor(laid)}
