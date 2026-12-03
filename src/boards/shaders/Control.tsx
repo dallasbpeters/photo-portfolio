@@ -7,6 +7,7 @@ import {
   SelectValue,
 } from "../../components/ui/select";
 import { ColorWell } from "../ColorWell";
+import { ImageControl } from "./ImageControl";
 import { ShapeControl } from "./ShapeControl";
 import type { ControlType, ShaderProp } from "./shaderConfig";
 import "./Control.css";
@@ -272,6 +273,7 @@ const CONTROLS: Partial<
   checkbox: CheckboxControl,
   color: ColorControl,
   "gradient-stops": GradientControl,
+  "image-upload": ImageControl,
   origin: OriginControl,
   position: PositionControl,
   range: RangeControl,

@@ -149,3 +149,24 @@
   font-size: var(--text-micro-xs);
   color: color-mix(in oklch, var(--color-board-ink) 25%, transparent);
 }
+
+/* ImageControl.tsx: a shader's picture, its address and where to get one. */
+.control-image__row {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+}
+
+.control-image__thumb {
+  flex: none;
+  width: calc(var(--spacing) * 10);
+  height: calc(var(--spacing) * 10);
+  object-fit: cover;
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 15%, transparent);
+  border-radius: var(--radius-control);
+}
+
+.control-image__file {
+  display: none;
+}
