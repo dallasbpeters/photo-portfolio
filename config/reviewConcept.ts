@@ -138,10 +138,8 @@ export type ReviewConceptIcon = string;
 
 export interface ReviewConceptElement extends ConceptImage {
   accentColor?: string;
-  /**
-   * Checkboxes: the checked box's color (CSS accent-color). Toasts: the
-   * action's color.
-   */
+  /** Checkboxes: the checked box's color (CSS accent-color). Toasts: the
+   * action's color. */
   accordionExpanded?: boolean;
   avatarInitials?: string;
   avatarUrl?: string;
@@ -162,6 +160,7 @@ export interface ReviewConceptElement extends ConceptImage {
   /** A copy of a canvas component, drawn in the concept alongside other elements. */
   canvasComponent?: BrandComponent;
   canvasSize?: { width: number; height: number };
+  canvasValues?: Record<string, string>;
   checked?: boolean;
   checkSize?: number;
   color: string;

@@ -7,7 +7,7 @@ import {
 import type { PageDesign } from "../../../../config/pageDesign.js";
 import type { BrandComponent } from "../../../../src/boards/components/model";
 import { componentsApi } from "../../../../src/boards/creative/components/componentsApi";
-import { withLiveMotion } from "../../../../src/boards/pages/liveComponentMotion";
+import { withLiveComponents } from "../../../../src/boards/pages/liveComponents";
 import { PREVIEW_CHANNEL } from "../../../../src/boards/pages/PageBrowserPreview";
 import {
   cleanup,
@@ -100,14 +100,49 @@ const element = {
 };
 const concept = { ...createConcept(), elements: [element] };
 
-it("gives each placed copy its component's states, and keeps its layers", () => {
-  const live = withLiveMotion(concept, [withStates]);
+it("gives each placed copy its component's states and layers", () => {
+  const live = withLiveComponents(concept, [withStates]);
   const copy = live.elements[0]?.canvasComponent;
   expect(copy?.placement.motion?.transitions[0]?.trigger).toBe("loop");
-  expect(copy?.layers[0]?.width).toBe(200);
+  // Edited on the board since: the page's copy follows.
+  expect(copy?.layers[0]?.width).toBe(300);
   // Already current: the same concept back, so nothing is written.
-  expect(withLiveMotion(live, [withStates])).toBe(live);
-  expect(withLiveMotion(concept, [])).toBe(concept);
+  expect(withLiveComponents(live, [withStates])).toBe(live);
+  expect(withLiveComponents(concept, [])).toBe(concept);
+});
+
+it("keeps what the page set on its copy when the component changes", () => {
+  const painted = {
+    ...element,
+    canvasComponent: {
+      ...placed,
+      layers: [
+        { ...cloud, config: { ...cloud.config, fill: "#ff0000" } },
+      ] as BrandComponent["layers"],
+    },
+  };
+  // Placed before values were kept apart: the red is worked out once.
+  const live = withLiveComponents({ ...concept, elements: [painted] }, [
+    withStates,
+  ]);
+  const [copy] = live.elements;
+  expect(copy?.canvasValues).toEqual({ "cloud:fill": "#ff0000" });
+  expect(copy?.canvasComponent?.layers[0]?.config).toMatchObject({
+    fill: "#ff0000",
+  });
+  expect(copy?.canvasComponent?.layers[0]?.width).toBe(300);
+  // The board makes it a square next: the page's red stays on it.
+  const square = {
+    ...withStates,
+    layers: [
+      { ...cloud, config: { ...cloud.config, tool: "rect" }, width: 120 },
+    ] as BrandComponent["layers"],
+  };
+  const [again] = withLiveComponents(live, [square]).elements;
+  expect(again?.canvasComponent?.layers[0]).toMatchObject({
+    config: { fill: "#ff0000", tool: "rect" },
+    width: 120,
+  });
 });
 
 it("plays clouds placed before their states were added", async () => {

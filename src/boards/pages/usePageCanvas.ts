@@ -58,7 +58,7 @@ import { useKitCanvasComponents } from "../../components/admin/ReviewCanvasCompo
 import type { BoardItem } from "../../types";
 import { useActiveBrand } from "../brand/ActiveBrand";
 import { ungroupPlacement } from "./groupChildBoxes";
-import { withLiveMotion } from "./liveComponentMotion";
+import { withLiveComponents } from "./liveComponents";
 import { breakpointActions, patchAtBreakpoint } from "./pageBreakpointActions";
 
 /** What ⌘C took, kept while the board is open so it pastes onto any page. */
@@ -206,7 +206,7 @@ export const usePageCanvas = (
       return;
     }
     synced.current = canvasComponents;
-    const live = withLiveMotion(concept, canvasComponents);
+    const live = withLiveComponents(concept, canvasComponents);
     if (live !== concept) {
       write({ ...resolved, concept: live });
     }

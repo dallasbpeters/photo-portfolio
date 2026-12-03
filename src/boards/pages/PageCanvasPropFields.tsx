@@ -1,13 +1,12 @@
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { Input } from "../../components/ui/input";
 import { ColorWell } from "../ColorWell";
-import { FIELDS_OF, fieldValue, withField } from "../components/fields";
 import {
-  type BrandComponent,
-  type ComponentProp,
-  type PropTarget,
-  targetsOf,
-} from "../components/model";
+  type CanvasField,
+  canvasFields,
+  currentValue,
+  withCanvasValue,
+} from "./canvasComponentFields";
 import { PageField } from "./PageFields";
 import { PageSection } from "./PageSection";
 
@@ -15,95 +14,43 @@ import { PageSection } from "./PageSection";
  * A canvas component's properties on a page layer, and in each of its
  * variants: the text, colors and pictures its component exposes, or, when
  * it exposes none, every layer's. A value is written into the layer's own
- * copy of the component, so Default and Hover can differ.
+ * copy of the component, so Default and Hover can differ, and kept by field
+ * (canvasValues), so it outlasts an edit to the component.
  */
-
-interface Field {
-  id: string;
-  label: string;
-  targets: PropTarget[];
-  type: ComponentProp["type"];
-}
-
-const MAX_FIELDS = 24;
-
-/**
- * A layer's name in field labels: none when it is the only one of its kind,
- * else its kind and place ("Text 2"). Not its words, which change as you
- * type them.
- */
-const layerLabel = (component: BrandComponent, lid: string) => {
-  const found = component.layers.find((layer) => layer.lid === lid);
-  const same = component.layers.filter((layer) => layer.kind === found?.kind);
-  if (!found || same.length < 2) {
-    return "";
-  }
-  const kind = found.kind.charAt(0).toUpperCase() + found.kind.slice(1);
-  return `${kind} ${same.indexOf(found) + 1} · `;
-};
-
-/** What the inspector edits on a canvas component. */
-export const canvasFields = (component: BrandComponent): Field[] => {
-  if (component.props.length) {
-    return component.props.slice(0, MAX_FIELDS).map((prop) => ({
-      id: prop.id,
-      label: prop.name,
-      targets: targetsOf(prop),
-      type: prop.type,
-    }));
-  }
-  return component.layers
-    .flatMap((layer) =>
-      (FIELDS_OF[layer.kind] ?? [])
-        .filter((f) => fieldValue(layer, f.field) !== undefined)
-        .map((f) => ({
-          id: `${layer.lid}:${f.field}`,
-          label: `${layerLabel(component, layer.lid)}${f.label}`,
-          targets: [{ field: f.field, lid: layer.lid }],
-          type: f.type,
-        }))
-    )
-    .slice(0, MAX_FIELDS);
-};
-
-/** The component with one field set on every layer it targets. */
-export const withCanvasValue = (
-  component: BrandComponent,
-  targets: PropTarget[],
-  value: string
-): BrandComponent => ({
-  ...component,
-  layers: component.layers.map((layer) =>
-    targets
-      .filter((t) => t.lid === layer.lid)
-      .reduce((next, t) => withField(next, t.field, value), layer)
-  ),
-});
-
-const currentValue = (component: BrandComponent, field: Field) => {
-  const [first] = field.targets;
-  const layer = component.layers.find((l) => l.lid === first?.lid);
-  return (layer && first ? fieldValue(layer, first.field) : undefined) ?? "";
-};
 
 export function PageCanvasPropFields({
   element,
   onChange,
+  onEdit,
 }: {
   element: ReviewConceptElement;
   onChange: (patch: Partial<ReviewConceptElement>) => void;
+  /** Opens the component itself; every copy follows. */
+  onEdit?: (id: string) => void;
 }) {
   const component = element.canvasComponent;
   if (element.kind !== "canvas" || !component) {
     return null;
   }
   const fields = canvasFields(component);
-  const set = (field: Field, value: string) =>
+  // The value is kept by field too, so it stays when the component changes.
+  const set = (field: CanvasField, value: string) =>
     onChange({
       canvasComponent: withCanvasValue(component, field.targets, value),
+      canvasValues: { ...element.canvasValues, [field.id]: value },
     });
   return (
     <PageSection title="Component properties">
+      {onEdit ? (
+        <button
+          className="page-builder__button"
+          onClick={() => onEdit(element.id)}
+          title="Open the component to change it; every copy follows"
+          type="button"
+        >
+          Edit component
+        </button>
+      ) : null}
       {fields.length === 0 ? (
         <p className="page-builder__hint">
           This component has no text or colors to change.

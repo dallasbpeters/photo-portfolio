@@ -38,6 +38,7 @@ import { type LibraryPlacement, libraryDrop } from "./pageLibraryDrag";
 import { canvasShortcut, escapeSelection } from "./pageShortcuts";
 import { usePageZoom } from "./pageZoom";
 import { SITE_COMPONENT, useSiteComponentActions } from "./siteComponents";
+import { useKitComponentEdit } from "./useKitComponentEdit";
 import { usePageCanvas } from "./usePageCanvas";
 import { usePageEditorDialog } from "./usePageEditorDialog";
 import "./PageCanvasEditor.css";
@@ -241,6 +242,7 @@ export function PageCanvasEditor({
   const view = mainView(cmsOpen, component, playing);
   const typing = useTextTyping(editor.all, selected, editor.patchElement);
   const siteComponents = useSiteComponentActions(editor);
+  const editKit = useKitComponentEdit(page.kitId, editor.canvasComponents);
   // A double-click opens what a layer is made from, as in Framer: a site
   // component's instance opens its main component, a stateful component
   // its variants, and words their text.
@@ -252,6 +254,8 @@ export function PageCanvasEditor({
       setPlaying(false);
     } else if (instance) {
       siteComponents?.open(instance.component.id);
+    } else if (editKit(layer)) {
+      setSelected(id);
     } else if (layer && typing.open(layer)) {
       setSelected(id);
     }

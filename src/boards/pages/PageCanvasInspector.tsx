@@ -356,7 +356,11 @@ function ElementSettings({
           only while it shows.
         </p>
       ) : null}
-      <PageCanvasPropFields element={element} onChange={patchElement} />
+      <PageCanvasPropFields
+        element={element}
+        onChange={patchElement}
+        onEdit={onEditComponent}
+      />
       <PageFramerFields editor={editor} key={element.id} />
       <PageShaderFields editor={editor} />
       <PageInstanceFields editor={editor} />

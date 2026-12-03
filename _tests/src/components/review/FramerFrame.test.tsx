@@ -6,6 +6,8 @@ import {
   framerDocument,
 } from "../../../../src/components/review/FramerFrame";
 
+const NAMED_FAILURE = /didn't load: \S/;
+
 const component = {
   name: "Arc",
   props: { label: "</script><b>hi" },
@@ -40,6 +42,6 @@ it("says why a component didn't load, not only that it didn't", async () => {
     .poll(() => frame.contentDocument?.body?.textContent ?? "", {
       timeout: 15_000,
     })
-    .toMatch(/didn't load: \S/);
+    .toMatch(NAMED_FAILURE);
   frame.remove();
 });
