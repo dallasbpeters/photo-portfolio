@@ -463,3 +463,43 @@ it("keeps a standalone shader's caption and font in browser preview", async () =
   expect(copy?.textContent).toBe(layer.sectionText);
   expect(copy?.style.fontSize).toBe("32px");
 });
+
+it("keeps the opening title and every section's body inside the Framer component", async () => {
+  const page = sitePage();
+  const component = createConceptElement("framer");
+  component.framer = {
+    name: "Stage Menu",
+    props: {
+      frontCard: { sectionText: "Opening copy", sectionTitle: "Opening title" },
+      links: [
+        {
+          label: "Company",
+          sectionText: "Company copy",
+          sectionTitle: "Mission",
+        },
+        {
+          label: "Tools",
+          sectionText: "Product copy",
+          sectionTitle: "Pretext",
+        },
+      ],
+    },
+    url: "https://framer.com/m/StageMenu-CrlsA4.js@version",
+  };
+  page.concept.elements = [component];
+  const html = await renderSitePage(page, {
+    inlinePreview: true,
+    pageHref: (s) => s,
+    siteName: "",
+  });
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const payload = JSON.parse(
+    doc
+      .querySelector("[data-framer-module]")
+      ?.getAttribute("data-framer-module") ?? "null"
+  );
+  expect(payload.cards.front).toContain("Opening copy");
+  expect(payload.cards.items[0]).toContain("Company copy");
+  expect(payload.cards.items[1]).toContain("Product copy");
+  expect(doc.querySelector(".site-section")).toBeNull();
+});

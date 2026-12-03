@@ -42,11 +42,17 @@ export function PageSectionsView({
                 <link href={href} key={href} rel="stylesheet" />
               ))}
             {section.shader ? (
-              <PageSectionShader shader={section.shader} />
+              <PageSectionShader
+                opacity={(section.shaderOpacity ?? 40) / 100}
+                shader={section.shader}
+              />
             ) : null}
             <div
               className="site-section__copy"
-              style={{ color: section.bodyFont?.color as string | undefined }}
+              style={{
+                color: section.bodyFont?.color as string | undefined,
+                fontFamily: fontStyle(section.bodyFont)?.fontFamily,
+              }}
             >
               {section.eyebrow ? (
                 <p className="site-section__eyebrow">{section.eyebrow}</p>

@@ -6,6 +6,7 @@ import type {
 import { Checkbox } from "../../components/ui/checkbox";
 import { Input } from "../../components/ui/input";
 import { ColorWell } from "../ColorWell";
+import { CardShaderField } from "./CardShaderField";
 import { FramerFontField } from "./FramerFontField";
 import { FramerImageField } from "./FramerImageField";
 import { PageField, PageNumber, PageSelect } from "./PageFields";
@@ -153,6 +154,21 @@ export function ControlField({
   const id = useId();
   const label = titleOf(name, control);
   const current = value ?? control.defaultValue;
+  if (control.type === "cardshader") {
+    return <CardShaderField onChange={onChange} value={current} />;
+  }
+  if (control.type === "multilinestring") {
+    return (
+      <PageField label={label}>
+        <textarea
+          aria-label={label}
+          onChange={(e) => onChange(e.target.value)}
+          rows={5}
+          value={typeof current === "string" ? current : ""}
+        />
+      </PageField>
+    );
+  }
   if (control.type === "boolean") {
     return (
       <label className="review-concepts__check" htmlFor={id}>

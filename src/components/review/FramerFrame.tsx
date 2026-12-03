@@ -1,6 +1,7 @@
 import {
   useContext,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -18,6 +19,7 @@ import {
   FRAMER_MOUNT,
 } from "./framerRuntime";
 import { SiteMarkupContext } from "./siteStates";
+import { type StageCards, stageCardMarkup } from "./stageCardMarkup";
 
 const LT = /</g;
 
@@ -27,9 +29,13 @@ const LT = /</g;
  * builder and on published sites alike, and tells its parent which property
  * controls the component has.
  */
-export const framerDocument = (component: FramerComponent): string => {
+export const framerDocument = (
+  component: FramerComponent,
+  cards?: StageCards
+): string => {
   const menu = isStageMenu(component.url);
   const data = JSON.stringify({
+    cards: cards ?? stageCardMarkup(component),
     props: component.props,
     stageMenu: menu,
     url: component.url,
@@ -80,6 +86,7 @@ export function FramerFrame({
   width: number;
 }) {
   const publishing = useContext(SiteMarkupContext);
+  const cards = useMemo(() => stageCardMarkup(component), [component]);
   const key = layerId ?? component.url;
   const [attempt, setAttempt] = useState(0);
   useLayoutEffect(() => {
@@ -97,6 +104,7 @@ export function FramerFrame({
         className="framer-page-mount"
         data-framer-module={JSON.stringify({
           ...(isStageMenu(component.url) ? { stageMenu: true } : {}),
+          cards,
           props: component.props,
           url: component.url,
         })}
@@ -105,6 +113,7 @@ export function FramerFrame({
   }
   return (
     <FrameRun
+      cards={cards}
       component={component}
       height={height}
       id={key}
@@ -116,25 +125,27 @@ export function FramerFrame({
 
 function FrameRun({
   id: key,
+  cards,
   component,
   height,
   width,
 }: {
   id: string;
+  cards?: StageCards;
   component: FramerComponent;
   height: number;
   width: number;
 }) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const [doc] = useState(() => framerDocument(component));
-  const props = useRef(component.props);
+  const [doc] = useState(() => framerDocument(component, cards));
+  const message = useRef({ cards, props: component.props });
   useLayoutEffect(() => {
-    props.current = component.props;
+    message.current = { cards, props: component.props };
     frame.current?.contentWindow?.postMessage(
-      { props: component.props, type: "framer-props", url: component.url },
+      { ...message.current, type: "framer-props", url: component.url },
       "*"
     );
-  }, [component.props, component.url]);
+  }, [component.props, component.url, cards]);
   useLayoutEffect(() => {
     const node = frame.current;
     if (!node) {
@@ -164,7 +175,7 @@ function FrameRun({
       window.clearTimeout(reportTimeout);
       if (m.status === "ready") {
         node.contentWindow.postMessage(
-          { props: props.current, type: "framer-props", url: component.url },
+          { ...message.current, type: "framer-props", url: component.url },
           "*"
         );
       }

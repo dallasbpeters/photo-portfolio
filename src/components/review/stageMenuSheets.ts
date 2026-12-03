@@ -1,114 +1,193 @@
-/**
- * The pinned Stage Menu module paints its sheets in a portal, back to front.
- * The dialog ID ties the stack to this trigger when several menus share a page.
- * Serialized into Framer's isolated document, so keep this function self-contained.
- */
+import type { StageCards } from "./stageCardMarkup";
+/** Serialized into the component frame. Only parent-rendered, escaped card markup enters templates. */
 export function observeStageMenuSheets(
   root: HTMLElement,
   links: unknown,
-  preview = true
+  preview = true,
+  cards?: StageCards
 ) {
-  if (!Array.isArray(links)) {
-    return;
-  }
-  const images = links.map((link) => {
-    const value = link?.sectionImage;
-    if (typeof value !== "string" || !value.trim()) {
-      return "";
-    }
+  const rows = Array.isArray(links) ? links : [];
+  const doc = root.ownerDocument;
+  const images = rows.map((row) => {
     try {
-      const url = new URL(value, root.ownerDocument.baseURI);
+      const url = new URL(row?.sectionImage);
       return ["http:", "https:"].includes(url.protocol) ? url.href : "";
     } catch {
       return "";
     }
   });
-  const texts = links.map((link) =>
-    typeof link?.sectionText === "string" ? link.sectionText.trim() : ""
-  );
-  const hasSections = !!root.ownerDocument.querySelector(".site-section[id]");
-  if (!(hasSections || images.some(Boolean) || texts.some(Boolean))) {
+  if (!(cards || images.some(Boolean))) {
     return;
   }
-  const painted = new Set<HTMLElement>();
-  const doc = root.ownerDocument;
-  const card = doc.createElement("div");
-  card.setAttribute("aria-hidden", "true");
-  card.dataset.stageSectionImage = "";
-  card.style.cssText =
-    "position:absolute;inset:0;z-index:2147483000;pointer-events:none;border-radius:inherit;background-position:center;background-size:cover;background-repeat:no-repeat";
-  card.inert = true;
-  card.style.height = "100dvh";
-  card.style.overflow = "hidden";
-  let current: Element | null = null;
-  const getDialog = () => {
-    const id = root
-      .querySelector(".stm-trigger")
-      ?.getAttribute("aria-controls");
-    return id ? doc.getElementById(id) : null;
+  const fragment = (html: string) => {
+    const template = doc.createElement("template");
+    template.innerHTML = html;
+    return template.content;
   };
+  const front = doc.createElement("div");
+  if (cards?.front) {
+    front.dataset.stageFront = "";
+    front.append(fragment(cards.front));
+    (root.closest(".page-design__sheet") ?? root.parentElement)?.prepend(front);
+  }
+  const peek = doc.createElement("div");
+  peek.className = "stage-card-peek";
+  peek.setAttribute("aria-hidden", "true");
+  peek.dataset.stageSectionImage = "";
+  peek.inert = true;
+  peek.style.zIndex = "2147483000";
+  const trigger = () => root.querySelector<HTMLElement>(".stm-trigger");
+  const dialog = () =>
+    doc.getElementById(trigger()?.getAttribute("aria-controls") ?? "");
+  const owned = new Map<HTMLElement, HTMLElement | null>();
   let hovered: Element | null = null;
-  const fillCard = (
-    image: string,
-    content: HTMLElement | null,
-    text: string
-  ) => {
-    card.replaceChildren();
-    card.style.backgroundImage = image ? `url(${JSON.stringify(image)})` : "";
-    card.style.backgroundColor = getComputedStyle(doc.body).backgroundColor;
-    if (content) {
-      const copy = content.cloneNode(true) as HTMLElement;
-      copy.removeAttribute("id");
-      copy.style.cssText +=
-        ";position:relative;inset:auto;min-height:100%;box-sizing:border-box";
-      copy.style.color = getComputedStyle(content).color;
-      copy.style.fontFamily = getComputedStyle(content).fontFamily;
-      card.append(copy);
+  let current = -2;
+  let reader: HTMLDialogElement | null = null;
+  const openReader = (index: number, items: Element[]) => {
+    const html = cards?.items[index];
+    if (!html) {
+      return;
     }
-    if (text) {
-      const overlay = doc.createElement("p");
-      overlay.textContent = text;
-      overlay.style.cssText =
-        "position:absolute;inset:auto 6% 6%;margin:0;color:white;background:#161616;padding:.6em 1em;white-space:pre-line";
-      card.append(overlay);
-    }
+    reader?.remove();
+    reader = doc.createElement("dialog");
+    reader.className = "stage-card-reader";
+    reader.setAttribute(
+      "aria-label",
+      items[index]?.textContent?.trim() || "Menu card"
+    );
+    reader.style.backgroundColor = sheetColor(index);
+    const back = doc.createElement("button");
+    back.type = "button";
+    back.className = "stage-card-back";
+    back.textContent = "Back to menu";
+    back.onclick = () => reader?.close();
+    reader.append(back, fragment(html));
+    reader.addEventListener(
+      "close",
+      () => {
+        reader?.remove();
+        reader = null;
+        (items[index] as HTMLElement)?.focus();
+      },
+      { once: true }
+    );
+    doc.body.append(reader);
+    reader.showModal();
   };
-  const show = () => {
-    const dialog = getDialog();
-    const items = Array.from(dialog?.querySelectorAll(".stm-link") ?? []);
-    const selected =
+  const onClick = (event: MouseEvent) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return;
+    }
+    const anchor =
+      event.target instanceof Element
+        ? event.target.closest(".stm-link")
+        : null;
+    const items = Array.from(dialog()?.querySelectorAll(".stm-link") ?? []);
+    const index = anchor ? items.indexOf(anchor) : -1;
+    if (!cards?.items[index]) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    openReader(index, items);
+  };
+  function sheets() {
+    const stack = dialog()?.closest(".stm-layer")?.previousElementSibling;
+    return stack?.classList.contains("stm-layer")
+      ? Array.from(stack.querySelectorAll<HTMLElement>(".stm-spine")).reverse()
+      : [];
+  }
+  function sheetColor(index: number) {
+    const sheet = sheets()[index];
+    return sheet
+      ? getComputedStyle(sheet).backgroundColor
+      : getComputedStyle(doc.body).backgroundColor;
+  }
+  function selectedIndex() {
+    const items = Array.from(dialog()?.querySelectorAll(".stm-link") ?? []);
+    const target =
       hovered && items.includes(hovered)
         ? hovered
         : doc.activeElement?.closest(".stm-link");
-    const index = selected ? items.indexOf(selected) : -1;
-    const image = images[index];
-    const href = selected?.getAttribute("href") ?? "";
-    const section = href.startsWith("#")
-      ? doc.getElementById(href.slice(1))
-      : null;
-    const content = section?.matches(".site-section") ? section : null;
-    const text = texts[index];
+    return target ? items.indexOf(target) : -1;
+  }
+  function fillPeek(
+    index: number,
+    html: string | undefined,
+    image: string | undefined,
+    main: HTMLElement
+  ) {
+    peek.replaceChildren();
+    if (html) {
+      peek.append(fragment(html));
+    }
+    peek.style.backgroundImage = image ? `url(${JSON.stringify(image)})` : "";
+    peek.style.backgroundSize = "cover";
+    peek.style.backgroundPosition = "center";
+    peek.style.backgroundColor =
+      index < 0 ? getComputedStyle(main).backgroundColor : sheetColor(index);
+  }
+  const show = () => {
     const main = doc.getElementById("main");
     if (
-      !(
-        preview &&
-        (image || text || content) &&
-        main &&
-        root.querySelector('.stm-trigger[aria-expanded="true"]')
-      )
+      !(preview && main) ||
+      trigger()?.getAttribute("aria-expanded") !== "true"
     ) {
-      card.remove();
+      peek.remove();
+      current = -2;
       return;
     }
-    if (current !== selected) {
-      current = selected ?? null;
-      fillCard(image, content, text);
+    const index = selectedIndex();
+    const html = index < 0 ? cards?.front : cards?.items[index];
+    const image = images[index];
+    if (!(html || image)) {
+      peek.remove();
+      current = -2;
+      return;
     }
-    if (card.parentElement !== main) {
-      main.append(card);
+    if (current !== index) {
+      fillPeek(index, html, image, main);
+      current = index;
+    }
+    if (peek.parentElement !== main) {
+      main.append(peek);
     }
   };
-  const updateHover = (event: PointerEvent) => {
+  const paint = () => {
+    for (const [index, sheet] of sheets().entries()) {
+      if (owned.has(sheet)) {
+        continue;
+      }
+      const image = images[index],
+        html = cards?.items[index];
+      if (image) {
+        sheet.style.backgroundImage = `url(${JSON.stringify(image)})`;
+        sheet.style.backgroundSize = "cover";
+        sheet.style.backgroundPosition = "center";
+      }
+      let copy: HTMLElement | null = null;
+      if (html) {
+        copy = doc.createElement("div");
+        copy.className = "stage-card-peek";
+        copy.inert = true;
+        const content = fragment(html);
+        // Covered sheets keep their text and image. Only the exposed card plays its GPU shader.
+        for (const frame of content.querySelectorAll("iframe")) {
+          frame.remove();
+        }
+        copy.append(content);
+        sheet.prepend(copy);
+      }
+      owned.set(sheet, copy);
+    }
+    for (const sheet of owned.keys()) {
+      if (!sheet.isConnected) {
+        owned.delete(sheet);
+      }
+    }
+    show();
+  };
+  const onHover = (event: PointerEvent) => {
     const target =
       event.type === "pointerout" ? event.relatedTarget : event.target;
     hovered = target instanceof Element ? target.closest(".stm-link") : null;
@@ -121,28 +200,6 @@ export function observeStageMenuSheets(
         show();
       }
     });
-  const paint = () => {
-    show();
-    const stack = getDialog()?.closest(".stm-layer")?.previousElementSibling;
-    if (!stack?.classList.contains("stm-layer")) {
-      return;
-    }
-    const sheets = Array.from(
-      stack.querySelectorAll<HTMLElement>(".stm-spine")
-    ).reverse();
-    painted.clear();
-    sheets.forEach((sheet, index) => {
-      const image = images[index];
-      if (!image) {
-        return;
-      }
-      sheet.style.backgroundImage = `url(${JSON.stringify(image)})`;
-      sheet.style.backgroundPosition = "center";
-      sheet.style.backgroundSize = "cover";
-      sheet.style.backgroundRepeat = "no-repeat";
-      painted.add(sheet);
-    });
-  };
   const observer = new MutationObserver(paint);
   observer.observe(doc.body, {
     attributeFilter: ["aria-controls", "aria-expanded"],
@@ -150,27 +207,31 @@ export function observeStageMenuSheets(
     childList: true,
     subtree: true,
   });
-  doc.addEventListener("pointerover", updateHover);
-  doc.addEventListener("pointerout", updateHover);
+  doc.addEventListener("pointerover", onHover);
+  doc.addEventListener("pointerout", onHover);
   doc.addEventListener("focusin", afterFocus);
   doc.addEventListener("focusout", afterFocus);
+  doc.addEventListener("click", onClick, true);
   paint();
   return () => {
     disposed = true;
     observer.disconnect();
-    doc.removeEventListener("pointerover", updateHover);
-    doc.removeEventListener("pointerout", updateHover);
+    doc.removeEventListener("pointerover", onHover);
+    doc.removeEventListener("pointerout", onHover);
     doc.removeEventListener("focusin", afterFocus);
     doc.removeEventListener("focusout", afterFocus);
-    card.remove();
-    for (const sheet of painted) {
-      for (const property of [
+    doc.removeEventListener("click", onClick, true);
+    peek.remove();
+    front.remove();
+    reader?.remove();
+    for (const [sheet, copy] of owned) {
+      copy?.remove();
+      for (const key of [
         "background-image",
         "background-size",
         "background-position",
-        "background-repeat",
       ]) {
-        sheet.style.removeProperty(property);
+        sheet.style.removeProperty(key);
       }
     }
   };

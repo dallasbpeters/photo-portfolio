@@ -105,7 +105,32 @@ function scrollToSection(event: MouseEvent) {
   const target = document.getElementById(href.slice(1));
   if (target?.matches(".site-section")) {
     event.preventDefault();
-    requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
+    const close = link
+      ?.closest(".stm-dialog")
+      ?.querySelector<HTMLButtonElement>(".stm-close");
+    const scroll = () =>
+      target.scrollIntoView({ behavior: "instant", block: "start" });
+    if (!close) {
+      scroll();
+      return;
+    }
+    // Stage Menu scales the entire document. Its animated coordinates are
+    // unsuitable for navigation until the original page geometry is restored.
+    event.stopPropagation();
+    const main = document.getElementById("main");
+    const deadline = performance.now() + 4000;
+    close.click();
+    const afterClose = () => {
+      if (
+        (main?.style.transform || close.isConnected) &&
+        performance.now() < deadline
+      ) {
+        requestAnimationFrame(afterClose);
+        return;
+      }
+      requestAnimationFrame(scroll);
+    };
+    requestAnimationFrame(afterClose);
   }
 }
 
@@ -176,7 +201,7 @@ export const siteDocument = (input: SiteDocumentInput): string => {
   const interactions = input.interactions
     ? `\n<script>${pageInteractionsScript(input.interactions)}</script>`
     : "";
-  const html = `<!doctype html>\n<html lang="en">\n<head>\n${playbackHead(pageModules, input.inlinePreview)}${head.join("\n")}${effects.css ? `\n${effects.css}` : ""}${motion.css}\n</head>\n<body>\n${body}\n<script>${FIT_SCRIPT}</script>${input.sectionParts ? `<script>document.addEventListener("click",${scrollToSection.toString()});</script>` : ""}${artwork}${effects.script}${motion.script}${states}${interactions}${pageModules ? pageModuleScript : ""}\n</body>\n</html>\n`;
+  const html = `<!doctype html>\n<html lang="en">\n<head>\n${playbackHead(pageModules, input.inlinePreview)}${head.join("\n")}${effects.css ? `\n${effects.css}` : ""}${motion.css}\n</head>\n<body>\n${body}\n<script>${FIT_SCRIPT}</script>${input.sectionParts ? `<script>document.addEventListener("click",${scrollToSection.toString()},true);</script>` : ""}${artwork}${effects.script}${motion.script}${states}${interactions}${pageModules ? pageModuleScript : ""}\n</body>\n</html>\n`;
   if (!pageModules || input.inlinePreview) {
     return html;
   }

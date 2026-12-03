@@ -14,6 +14,7 @@ export interface PageContentSection {
   linkLabel: string;
   placement: "hero" | "section" | "footer";
   shader?: KitShader;
+  shaderOpacity?: number;
 }
 const key = /^[\w-]{1,80}$/;
 export const sectionHref = (value: string) => {
@@ -79,7 +80,16 @@ export function cleanPageSections(value: unknown): PageContentSection[] {
       id: item.id,
       linkLabel: str("linkLabel"),
       placement,
-      ...(shader ? { shader } : {}),
+      ...(shader
+        ? {
+            shader,
+            ...(Number.isFinite(item.shaderOpacity)
+              ? {
+                  shaderOpacity: Math.min(100, Math.max(0, item.shaderOpacity)),
+                }
+              : {}),
+          }
+        : {}),
     });
   }
   return out;

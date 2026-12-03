@@ -6,7 +6,7 @@ import { ColorWell } from "../ColorWell";
 import { ALL_SHADERS, newShaderConfig } from "../shaders/shaderConfig";
 import { FramerFontField } from "./FramerFontField";
 import { FramerBrandContext } from "./FramerImageField";
-import { PageSelect } from "./PageFields";
+import { PageNumber, PageSelect } from "./PageFields";
 import { PageSection } from "./PageSection";
 import { DraftField } from "./PageSiteFields";
 import { SectionTextField } from "./SectionTextField";
@@ -157,6 +157,15 @@ export function PageContentFields({ editor }: { editor: Editor }) {
             ]}
             value={section.shader?.id ?? "none"}
           />
+          {section.shader ? (
+            <PageNumber
+              label="Shader opacity (%)"
+              max={100}
+              min={0}
+              onChange={(shaderOpacity) => change({ shaderOpacity })}
+              value={section.shaderOpacity ?? 40}
+            />
+          ) : null}
           <button
             className="page-builder__button"
             onClick={() => save(sections.filter((s) => s.id !== section.id))}

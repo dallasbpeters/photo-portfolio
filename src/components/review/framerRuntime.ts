@@ -1,4 +1,6 @@
 import { validFontSheet } from "../../../config/sectionFont.js";
+import sectionCss from "../../boards/pages/PageSectionsView.css?inline";
+import cardCss from "./stageCard.css?inline";
 import { observeStageMenuSheets } from "./stageMenuSheets";
 
 /**
@@ -56,10 +58,25 @@ try {
     }
   }
   const linkControls = plain.links?.control?.controls;
-  if (data.stageMenu && linkControls && !linkControls.sectionImage) {
-    linkControls.sectionImage = { type:"image",title:"Section image" };
+  if(data.stageMenu && linkControls){
+    const fields={
+      sectionTitle:{type:"string",title:"Title"},
+      sectionText:{type:"multilinestring",title:"Body"},
+      sectionImage:{type:"image",title:"Card image"},
+      sectionShader:{type:"cardshader",title:"Card shader"},
+      sectionShaderOpacity:{type:"number",title:"Shader opacity (%)",min:0,max:100,defaultValue:40},
+      sectionInk:{type:"color",title:"Text color",defaultValue:"#faf9f6"},
+      sectionTitleFont:{type:"font",title:"Title font"},
+      sectionBodyFont:{type:"font",title:"Body font"},
+      sectionCtaLabel:{type:"string",title:"Button text"},
+      sectionCtaUrl:{type:"link",title:"Button link"}
+    };
+    plain.links.control.controls={...linkControls,...fields};
+    plain.frontCard={type:"object",title:"Opening card",controls:fields};
   }
-  if(data.stageMenu && linkControls && !linkControls.sectionText) linkControls.sectionText={type:"string",title:"Section text"};
+  if(data.stageMenu && !document.querySelector("style[data-stage-card-style]")){
+    const css=document.createElement("style");css.dataset.stageCardStyle="";css.textContent=${JSON.stringify([sectionCss, cardCss].join("\n"))};document.head.append(css);
+  }
   const drawSheetImages = ${observeStageMenuSheets.toString()};
   const slots = new Map();
   const validFontSheet = ${validFontSheet.toString()};
@@ -99,16 +116,17 @@ try {
   }
   stage = "Rendering component";
   function Mounted() {
-    const [values, setValues] = React.useState(data.props);
+    const [payload,setPayload]=React.useState(data);
+    const {props:values,cards}=payload;
     React.useEffect(() => {
       const update = (event) => {
-        if (standalone && event.source === parent && event.data?.type === "framer-props" && event.data.url === data.url) setValues(event.data.props);
+        if (standalone && event.source === parent && event.data?.type === "framer-props" && event.data.url === data.url) setPayload(event.data);
       };
       window.addEventListener("message", update);
-      report("ready", {controls:JSON.parse(JSON.stringify(plain, (k,v)=>v && typeof v === "object" && v.$$typeof ? undefined : v))});
+      report("ready", {controls:JSON.parse(JSON.stringify(data.stageMenu ? {frontCard:plain.frontCard,...plain}:plain, (k,v)=>v && typeof v === "object" && v.$$typeof ? undefined : v))});
       return () => window.removeEventListener("message", update);
     }, []);
-    React.useLayoutEffect(() => data.stageMenu ? drawSheetImages(root, values.links, values.sections?.preview !== false) : undefined, [values.links,values.sections?.preview]);
+    React.useLayoutEffect(() => data.stageMenu ? drawSheetImages(root, values.links, values.sections?.preview !== false,cards) : undefined, [values.links,values.sections?.preview,cards]);
     const props = resolveProps(values);
     return React.createElement(Component, {...props,style:{width:"100%",height:standalone && !data.stageMenu ? "100%" : "auto"}});
   }

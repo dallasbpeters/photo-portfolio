@@ -3,7 +3,13 @@ import { FRAMER_IMPORTS } from "../../components/review/framerRuntime";
 import { normalizeLayers } from "../shaders/shaderConfig";
 import { activeLayers } from "../shaders/shaderStack";
 
-export function PageSectionShader({ shader }: { shader: KitShader }) {
+export function PageSectionShader({
+  shader,
+  opacity = 1,
+}: {
+  shader: KitShader;
+  opacity?: number;
+}) {
   const layers = JSON.stringify(
     activeLayers(normalizeLayers(shader.layers))
   ).replaceAll("<", "\\u003c");
@@ -21,6 +27,7 @@ export function PageSectionShader({ shader }: { shader: KitShader }) {
       loading="lazy"
       sandbox="allow-scripts"
       srcDoc={srcDoc}
+      style={{ opacity }}
       tabIndex={-1}
       title={shader.name}
     />
