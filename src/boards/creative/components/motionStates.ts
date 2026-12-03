@@ -4,6 +4,7 @@ import type {
   MotionState,
   MotionTransition,
 } from "../../../../config/componentMotion";
+import { layoutStacks, stackHolding } from "../../../../config/stackLayout";
 import type { BoardItem } from "../../../types";
 import { newItemId } from "../../io/newItemId";
 import { opacityOf, withOpacity } from "../layerOpacity";
@@ -113,10 +114,25 @@ export const enterState = (
     return lid && base ? posed(item, base, state.layers[lid]) : item;
   });
 
+/** A pose without its move: an auto layout places the layers it holds. */
+const unmoved = (pose: LayerPose | null): LayerPose | null => {
+  if (!pose) {
+    return null;
+  }
+  const { dx: _dx, dy: _dy, ...rest } = pose;
+  return Object.keys(rest).length > 0 ? rest : null;
+};
+
 /**
  * Leaving a state: what the layers now show is kept as that state, and the
  * layers go back to the first state. A layer added while in the state has
  * no first-state geometry, so it stays as it is, in every state.
+ *
+ * An auto layout decides where its layers sit, in every state: a layer it
+ * holds keeps no move of its own, and the layout is run again on the way
+ * back. An auto layout made while a state showed otherwise held its layers
+ * only there, and the first state, which is what is saved, had them back
+ * where they were, outside an empty box.
  */
 export const leaveState = (
   items: BoardItem[],
@@ -132,14 +148,16 @@ export const leaveState = (
     if (!(lid && base)) {
       return item;
     }
-    const pose = poseBetween(base, geometryOf(item));
+    const held = stackHolding(items, item.id) !== null;
+    const moved = poseBetween(base, geometryOf(item));
+    const pose = held ? unmoved(moved) : moved;
     if (pose) {
       layers[lid] = pose;
     }
     return posed(item, base);
   });
   return {
-    items: back,
+    items: layoutStacks(back),
     motion: {
       ...motion,
       states: motion.states.map((s, i) => (i === index ? { ...s, layers } : s)),

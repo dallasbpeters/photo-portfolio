@@ -6,6 +6,7 @@ import {
   leaveState,
   removeState,
 } from "../../../../../src/boards/creative/components/motionStates";
+import { makeStack } from "../../../../../src/boards/stack/stackCommands";
 import type { BoardItem } from "../../../../../src/types";
 
 const INSTANCE = "0b9f3c1e-6b8a-4e3c-9f55-2c1d4e5f6a7b";
@@ -54,6 +55,29 @@ it("keeps what changes in a state as its difference, and puts the layers back", 
   const again = enterState(left.items, INSTANCE, left.motion.states[1], bases);
   expect(again[0]).toMatchObject({ x: 400 });
   expect((again[0].config as { opacity?: number }).opacity).toBe(0.6);
+});
+
+it("keeps an auto layout made in a state holding its layers in every state", () => {
+  const start = [
+    { ...layer("company", 0), y: 0 },
+    { ...layer("tools", 0), y: 200 },
+    { ...layer("about", 0), y: 400 },
+  ];
+  const motion = addState(undefined, 0);
+  const bases = basesOf(start, INSTANCE);
+  const inState = enterState(start, INSTANCE, motion.states[1], bases);
+  const made = makeStack(
+    inState,
+    inState.map((i) => i.id)
+  );
+  const stacked = made?.items ?? [];
+  const left = leaveState(stacked, INSTANCE, motion, 1, bases);
+  // The layout places them, in the first state as in this one.
+  expect(left.motion.states[1]?.layers).toEqual({});
+  const ys = (items: BoardItem[]) =>
+    items.filter((i) => i.kind === "text").map((i) => i.y);
+  expect(ys(left.items)).toEqual(ys(stacked));
+  expect(ys(left.items)).toEqual([0, 92, 184]);
 });
 
 it("removes a state with its transition, and none are left at one", () => {
