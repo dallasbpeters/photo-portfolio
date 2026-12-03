@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { EASING_CSS } from "../../../config/componentMotion.js";
 import {
   initialState,
   stateNames,
@@ -15,6 +16,7 @@ import {
   DEFAULT_DURATION,
   type StateTrigger,
   type StateTriggerKind,
+  triggerSource,
 } from "../../../config/componentTriggers.js";
 import {
   type ConceptSlot,
@@ -24,10 +26,16 @@ import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { OptionSelect } from "../ui/option-select";
 import { useSequenceMarks } from "./conceptSequence";
 import { PAGE_STATE_EVENT, type PageStateRequest } from "./pageInteractions";
-import { SiteMarkupContext, statesData } from "./siteStates";
+import { PageLayersContext } from "./pageLayers";
+import {
+  CanvasTriggerContext,
+  SiteMarkupContext,
+  statesData,
+} from "./siteStates";
 
 /** Where a trigger has taken the component, and where a held one returns. */
 interface Live {
+  curve?: string;
   duration: number;
   /** Hover and press hold only while the pointer does; "page" is a page
    * interaction's held change (pageInteractions.ts). */
@@ -45,6 +53,7 @@ export function ComponentStateView({
   draw: (elements: ReviewConceptElement[]) => ReactNode;
 }) {
   const { selected } = useSequenceMarks();
+  const editing = useContext(PageLayersContext)?.editing;
   const siteMarkup = useContext(SiteMarkupContext);
   const [choice, setChoice] = useState<{
     index: number;
@@ -69,28 +78,47 @@ export function ComponentStateView({
   if (selectedIndex >= 0 && named) {
     active = selectedIndex;
   }
-  const from = (on: StateTriggerKind): StateTrigger | undefined =>
-    triggers.find((t) => t.from === active && t.on === on);
+  const from = (
+    on: StateTriggerKind,
+    source?: string
+  ): StateTrigger | undefined =>
+    triggers.find(
+      (t) => t.from === active && t.on === on && triggerSource(t) === source
+    );
+  const pendingClick = useRef<number | undefined>(undefined);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: changing state or replacing the edited group cancels its pending click.
+  useEffect(
+    () => () => window.clearTimeout(pendingClick.current),
+    [active, group]
+  );
   const go = (trigger: StateTrigger | undefined, held?: Live["held"]) => {
     if (trigger) {
-      setLive({
-        duration: trigger.duration ?? DEFAULT_DURATION,
-        held,
-        index: trigger.to,
-        prev: held ? (live ?? { duration: 0, index: active }) : undefined,
-      });
+      window.clearTimeout(pendingClick.current);
+      const move = () =>
+        setLive({
+          curve: trigger.easing && EASING_CSS[trigger.easing],
+          duration: trigger.duration ?? DEFAULT_DURATION,
+          held,
+          index: trigger.to,
+          prev: held ? (live ?? { duration: 0, index: active }) : undefined,
+        });
+      if (trigger.on === "click" && trigger.delay) {
+        pendingClick.current = window.setTimeout(move, trigger.delay);
+      } else {
+        move();
+      }
     }
   };
   // Functional, so leaving while pressed unwinds press, then hover.
   const release = (held: "hover" | "press") =>
     setLive((now) =>
       now?.held === held && now.prev
-        ? { ...now.prev, duration: now.duration }
+        ? { ...now.prev, curve: now.curve, duration: now.duration }
         : now
     );
   const host = useRef<HTMLDivElement>(null);
   usePageRequests(host, active, names.length, setLive);
-  const delayed = from("delay");
+  const delayed = editing ? undefined : from("delay");
   useEffect(() => {
     if (!delayed) {
       return;
@@ -98,6 +126,7 @@ export function ComponentStateView({
     const timer = window.setTimeout(
       () =>
         setLive({
+          curve: delayed.easing && EASING_CSS[delayed.easing],
           duration: delayed.duration ?? DEFAULT_DURATION,
           index: delayed.to,
         }),
@@ -105,6 +134,19 @@ export function ComponentStateView({
     );
     return () => window.clearTimeout(timer);
   }, [delayed]);
+  if (editing) {
+    const initial = initialState(group);
+    const shown = named
+      ? group.elements.slice(initial, initial + 1)
+      : group.elements;
+    return (
+      <div className="concept-states" data-state-host="">
+        <div className="concept-states__variant" data-variant={names[initial]}>
+          {(named || initial === 0) && draw(shown)}
+        </div>
+      </div>
+    );
+  }
   if (siteMarkup) {
     return (
       <SiteStates
@@ -134,7 +176,27 @@ export function ComponentStateView({
         className="concept-states"
         data-interactive=""
         data-state-host=""
-        onClick={() => go(from("click"))}
+        onClick={(event) => {
+          if (
+            !(event.target instanceof Element) ||
+            event.target.closest("[data-state-host]") !== event.currentTarget
+          ) {
+            return;
+          }
+          const button = event.target.closest<HTMLElement>(
+            "[data-variant-source]"
+          );
+          const raw = button?.dataset.variantSource;
+          const owner = button?.closest<HTMLElement>("[data-variant-element]")
+            ?.dataset.variantElement;
+          const source =
+            owner && raw && !raw.includes(":") ? `${owner}:${raw}` : raw;
+          const rule = from("click", source) ?? from("click");
+          if (rule) {
+            event.preventDefault();
+            go(rule);
+          }
+        }}
         onPointerDown={() => go(from("press"), "press")}
         onPointerEnter={() => go(from("hover"), "hover")}
         onPointerLeave={() => {
@@ -148,9 +210,16 @@ export function ComponentStateView({
           className="concept-states__variant"
           data-variant={names[active]}
           key={active}
-          style={{ animationDuration: `${duration}ms` }}
+          style={{
+            animationDuration: `${duration}ms`,
+            animationTimingFunction: live?.curve,
+          }}
         >
-          {content}
+          <CanvasTriggerContext.Provider
+            value={triggers.filter((t) => t.from === active)}
+          >
+            {content}
+          </CanvasTriggerContext.Provider>
         </div>
       </div>
     );
@@ -277,7 +346,11 @@ function SiteStates({
           hidden={index !== active}
           key={variant.id}
         >
-          {draw([variant])}
+          <CanvasTriggerContext.Provider
+            value={triggers.filter((t) => t.from === index)}
+          >
+            {draw([variant])}
+          </CanvasTriggerContext.Provider>
         </div>
       ))}
     </div>

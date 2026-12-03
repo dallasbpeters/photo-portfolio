@@ -2,7 +2,11 @@ import { expect, it } from "vitest";
 import { parseFrameConfig } from "../../api/_lib/frameConfig.js";
 import { createConcept } from "../../config/conceptDefaults.js";
 import { applyReviewStyles } from "../../config/conceptStyle.js";
-import { cleanPageDesign, type PageDesign } from "../../config/pageDesign.js";
+import {
+  cleanPageDesign,
+  type PageDesign,
+  pageAt,
+} from "../../config/pageDesign.js";
 import { DEFAULT_REVIEW_DOC, sanitizeReviewDoc } from "../../config/review.js";
 
 const page = (): PageDesign => {
@@ -99,4 +103,21 @@ it("applies current brand styles while retaining page layout and instance overri
     fontSize: 32,
     styleId: "primary",
   });
+});
+
+it("preserves the placed artwork proportions when inheriting a phone layout", () => {
+  const design = page();
+  const logo = { ...design.concept.elements[0], kind: "canvas" as const };
+  design.concept.elements = [logo];
+  design.boxes[logo.id] = { height: 86, width: 350, x: 542, y: 226 };
+  const box = pageAt(design, "phone").boxes[logo.id];
+  expect(box).toMatchObject({ height: 23, width: 95 });
+  design.breakpoints = {
+    phone: {
+      boxes: { [logo.id]: { ...box, height: 80 } },
+      height: null,
+      hidden: [],
+    },
+  };
+  expect(pageAt(design, "phone").boxes[logo.id].height).toBe(80);
 });

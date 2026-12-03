@@ -1,5 +1,5 @@
 import { ChevronDown } from "lucide-react";
-import { type CSSProperties, lazy, Suspense } from "react";
+import type { CSSProperties } from "react";
 import { conceptFontStack } from "../../../config/conceptFont.js";
 import { iconSizeOf, takesBox } from "../../../config/conceptKinds.js";
 import { shadowCss, shadowOf } from "../../../config/conceptShadow.js";
@@ -31,6 +31,7 @@ import { ConceptTooltip } from "./ConceptTooltip";
 import { conceptMenuProps } from "./conceptMenuStyle";
 import { marksFor, useSequenceMarks } from "./conceptSequence";
 import { FramerFrame } from "./FramerFrame";
+import { ShaderLayerView } from "./ShaderLayerView";
 import "./ConceptElements.css";
 import { ConceptPanelPreview } from "./ConceptPanelPreview";
 import { ConceptProgressPreview } from "./ConceptProgressPreview";
@@ -41,10 +42,6 @@ import { ConceptToastPreview } from "./ConceptToastPreview";
 import { ConceptUploadPreview } from "./ConceptUploadPreview";
 import { ReviewCanvasComponent } from "./ReviewCanvasComponent";
 import { useConceptFont } from "./useConceptFont";
-
-const ShaderView = lazy(async () => ({
-  default: (await import("../../boards/shaders/ShaderView")).ShaderView,
-}));
 
 const ICON_SUFFIX = /Icon$/;
 const LIST_ITEM_BREAK = /\r?\n/;
@@ -333,23 +330,13 @@ function ElementBody({ element }: { element: ReviewConceptElement }) {
         </span>
       );
     case "shader":
-      return element.shader ? (
-        <div
-          style={{
-            height: element.canvasSize?.height ?? 240,
-            width: element.canvasSize?.width ?? 360,
-          }}
-        >
-          <Suspense fallback={null}>
-            <ShaderView config={element.shader} />
-          </Suspense>
-        </div>
-      ) : null;
+      return <ShaderLayerView element={element} />;
     case "framer":
       return element.framer ? (
         <FramerFrame
           component={element.framer}
           height={element.canvasSize?.height ?? 240}
+          layerId={element.id}
           width={element.canvasSize?.width ?? 360}
         />
       ) : null;

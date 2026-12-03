@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { interactionsFor } from "../../config/componentInteractions.js";
+import { conceptFontStack } from "../../config/conceptFont.js";
 import { stepsOf } from "../../config/conceptSteps.js";
 import { type PageDesign, pageAt } from "../../config/pageDesign.js";
 import {
@@ -10,6 +12,7 @@ import {
   type PageRoute,
 } from "../../config/pageRoute.js";
 import type { FontId } from "../../config/theme.js";
+import { PageSectionsView } from "../boards/pages/PageSectionsView";
 import { PageSheet } from "../boards/pages/PageSheet";
 import { SiteMarkupContext } from "../components/review/siteStates";
 import { loadFont } from "../theme/fonts";
@@ -18,10 +21,12 @@ import { collectCss } from "./collectCss";
 import { type LayoutMarkup, siteDocument } from "./siteDocument";
 
 export interface RenderSitePageOptions {
+  inlinePreview?: boolean;
   /** How a page of the site is addressed from another (sitePaths.ts). */
   pageHref: (slug: string) => string;
   /** The brand palette's custom properties, as the editor sets them. */
   paletteStyle?: CSSProperties;
+  quickPreview?: boolean;
   siteName: string;
 }
 
@@ -46,9 +51,14 @@ export const layoutMarkup = (
       <div className="page-design" style={options.paletteStyle}>
         <div
           className="page-design__viewport"
-          style={{ height: laid.height, width: laid.width }}
+          style={{ aspectRatio: `${laid.width} / ${laid.height}` }}
         >
-          <PageSheet linkOf={linkOf} page={laid} step={step} />
+          <PageSheet
+            interactions={interactionsFor(laid)}
+            linkOf={linkOf}
+            page={laid}
+            step={step}
+          />
         </div>
       </div>
     </SiteMarkupContext.Provider>
@@ -74,28 +84,70 @@ export async function renderSitePage(
   page: PageDesign & { route: PageRoute },
   options: RenderSitePageOptions
 ): Promise<string> {
-  await loadPageFont(page).catch(() => undefined);
-  const layouts: LayoutMarkup[] = BREAKPOINTS.map((breakpoint) => ({
+  const fonts = loadPageFont(page).catch(() => undefined);
+  const preview = options.quickPreview || options.inlinePreview;
+  if (!preview) {
+    await fonts;
+  }
+  const breakpoints: Breakpoint[] = options.inlinePreview
+    ? ["desktop"]
+    : BREAKPOINTS;
+  const layouts: LayoutMarkup[] = breakpoints.map((breakpoint) => ({
     breakpoint,
     html: layoutMarkup(page, breakpoint, options),
   }));
+  const sectionStyle = {
+    ...options.paletteStyle,
+    color: page.concept.color,
+    fontFamily: conceptFontStack(
+      page.concept.fontFamily,
+      page.concept.fontRef,
+      page.concept.fontId
+    ),
+  };
+  const sectionParts = page.sections?.length
+    ? {
+        content: renderToStaticMarkup(
+          <div style={{ ...sectionStyle, background: page.concept.background }}>
+            <PageSectionsView sections={page.sections} />
+          </div>
+        ),
+        hero: renderToStaticMarkup(
+          <div style={{ ...sectionStyle, display: "contents" }}>
+            <PageSectionsView hero sections={page.sections} />
+          </div>
+        ),
+      }
+    : undefined;
   const host = document.createElement("div");
   host.inert = true;
   host.style.cssText =
     "position:fixed;top:0;left:0;pointer-events:none;opacity:0;z-index:-1";
-  host.innerHTML = layouts.map((layout) => layout.html).join("");
+  const template = document.createElement("template");
+  template.innerHTML =
+    layouts.map((layout) => layout.html).join("") +
+    (sectionParts ? sectionParts.hero + sectionParts.content : "");
+  for (const frame of template.content.querySelectorAll("iframe")) {
+    frame.removeAttribute("srcdoc");
+    frame.removeAttribute("src");
+  }
+  host.append(template.content);
   (document.querySelector("[data-board-palette]") ?? document.body).append(
     host
   );
   try {
-    await document.fonts.ready;
+    if (!preview) {
+      await document.fonts.ready;
+    }
     const { css, stylesheets } = collectCss(host);
     return siteDocument({
       background: page.concept.background,
       css,
-      interactions: page.interactions,
+      inlinePreview: options.inlinePreview,
+      interactions: interactionsFor(page),
       layouts,
       route: page.route,
+      sectionParts,
       siteName: options.siteName,
       stylesheets,
     });

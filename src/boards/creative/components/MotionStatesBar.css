@@ -12,8 +12,10 @@
   grid-column: 2;
   gap: calc(var(--spacing) * 2);
   width: max-content;
-  max-width: calc(100% - var(--spacing) * 90);
+  max-width: calc(100% - var(--spacing) * 4);
+  max-height: 45%;
   padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  overflow: auto;
   font-size: var(--text-sm-ui, 0.8125rem);
   background: var(--color-board-surface);
   border: var(--border-hairline) solid
@@ -79,4 +81,20 @@
   overflow: hidden;
   background: color-mix(in oklch, var(--color-board-ink) 5%, transparent);
   border-radius: var(--radius-control);
+}
+
+.motion-bar__variant {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+.motion-bar__thumbnail {
+  display: grid;
+  place-items: center;
+  min-height: 3.5rem;
+}
+.motion-bar__variant .motion-bar__state::after {
+  position: absolute;
+  inset: 0;
+  content: "";
 }

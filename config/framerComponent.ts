@@ -8,39 +8,36 @@
  */
 
 /** A value set for one property control. */
-export type FramerValue = string | number | boolean;
+type FramerPrimitive = string | number | boolean;
+export type FramerValue =
+  | FramerPrimitive
+  | null
+  | FramerValue[]
+  | { [key: string]: FramerValue };
 
 export interface FramerComponent {
   /** What the layer is called until renamed: the component's name. */
   name: string;
   props: Record<string, FramerValue>;
+  scope?: "layer" | "page";
   /** The module's URL, as Framer gives it. */
   url: string;
 }
 
 /** One property control, as much of it as the inspector uses. */
 export interface FramerControl {
+  control?: FramerControl;
+  controls?: Record<string, FramerControl>;
   defaultValue?: FramerValue;
   max?: number;
+  maxCount?: number;
   min?: number;
-  options?: FramerValue[];
+  options?: FramerPrimitive[];
   optionTitles?: string[];
   step?: number;
   title?: string;
   type: string;
 }
-
-/** The control types the inspector can edit. Others keep their default. */
-export const FRAMER_FIELD_TYPES = [
-  "string",
-  "number",
-  "boolean",
-  "color",
-  "enum",
-  "link",
-  "image",
-  "responsiveimage",
-] as const;
 
 const FRAMER_HOSTS = new Set(["framer.com", "framerusercontent.com"]);
 const MAX_PROPS = 64;
@@ -72,21 +69,62 @@ export const framerModuleUrl = (input: string): string | null => {
 
 const NAME_FROM_PATH = /\/([A-Za-z][\w-]*?)(?:-[\w]{4,})?\.js/;
 
+const STAGE_MENU_MODULE = /\/StageMenu-CrlsA4\.js(?:@|$)/;
+
+export const isStageMenu = (url: string) =>
+  STAGE_MENU_MODULE.test(new URL(url).pathname);
+
+/** Stage Menu needs the rendered page even if an older inspector saved "layer". */
+export const framerScope = (component: FramerComponent): "layer" | "page" =>
+  isStageMenu(component.url) ? "page" : (component.scope ?? "layer");
+
 /** A readable name from a module URL: "Arc" from …/m/Arc-1oMe.js@…. */
 export const framerName = (url: string): string => {
   const match = NAME_FROM_PATH.exec(new URL(url).pathname);
   return (match?.[1] ?? "Framer component").replace(/[-_]+/g, " ");
 };
 
-const cleanValue = (value: unknown): FramerValue | undefined => {
-  if (typeof value === "boolean") {
+const safeKey = (key: string) =>
+  key.length <= 128 && !["__proto__", "prototype", "constructor"].includes(key);
+
+function cleanValue(
+  value: unknown,
+  depth = 0,
+  budget = { left: 10_000 }
+): FramerValue | undefined {
+  budget.left -= 1;
+  if (budget.left < 0 || depth > 12) {
+    return undefined;
+  }
+  if (value === null || typeof value === "boolean") {
     return value;
   }
   if (typeof value === "number") {
     return Number.isFinite(value) ? value : undefined;
   }
-  return typeof value === "string" ? value.slice(0, MAX_TEXT) : undefined;
-};
+  if (typeof value === "string") {
+    return value.slice(0, MAX_TEXT * 8);
+  }
+  if (Array.isArray(value)) {
+    return value
+      .slice(0, 256)
+      .map((item) => cleanValue(item, depth + 1, budget) ?? null);
+  }
+  if (!value || typeof value !== "object") {
+    return undefined;
+  }
+  const result: Record<string, FramerValue> = {};
+  for (const [k, v] of Object.entries(value).slice(0, MAX_PROPS)) {
+    if (!safeKey(k)) {
+      continue;
+    }
+    const clean = cleanValue(v, depth + 1, budget);
+    if (clean !== undefined) {
+      result[k] = clean;
+    }
+  }
+  return result;
+}
 
 /** A stored Framer component, or null when it isn't one. */
 export const cleanFramerComponent = (
@@ -103,9 +141,10 @@ export const cleanFramerComponent = (
   const props: Record<string, FramerValue> = {};
   const entries =
     raw.props && typeof raw.props === "object" ? Object.entries(raw.props) : [];
+  const budget = { left: 10_000 };
   for (const [key, each] of entries.slice(0, MAX_PROPS)) {
-    const clean = cleanValue(each);
-    if (clean !== undefined && key.length <= 64) {
+    const clean = cleanValue(each, 0, budget);
+    if (clean !== undefined && safeKey(key)) {
       props[key] = clean;
     }
   }
@@ -113,53 +152,88 @@ export const cleanFramerComponent = (
     typeof raw.name === "string" && raw.name.trim()
       ? raw.name.trim().slice(0, 80)
       : framerName(url);
-  return { name, props, url };
+  return {
+    name,
+    props,
+    url,
+    ...(raw.scope === "page" || raw.scope === "layer"
+      ? { scope: raw.scope }
+      : {}),
+  };
 };
+
+function readControl(
+  raw: Record<string, unknown> & { type: string },
+  depth: number,
+  budget: { left: number }
+) {
+  const control: FramerControl = { type: raw.type.toLowerCase() };
+  if (raw.control) {
+    control.control = plainControls(
+      { item: raw.control },
+      depth + 1,
+      budget
+    ).item;
+  }
+  if (raw.controls) {
+    control.controls = plainControls(raw.controls, depth + 1, budget);
+  }
+  if (typeof raw.maxCount === "number") {
+    control.maxCount = raw.maxCount;
+  }
+  const defaultValue = cleanValue(raw.defaultValue);
+  if (defaultValue !== undefined) {
+    control.defaultValue = defaultValue;
+  }
+  if (typeof raw.title === "string") {
+    control.title = raw.title;
+  }
+  for (const bound of ["max", "min", "step"] as const) {
+    if (typeof raw[bound] === "number") {
+      control[bound] = raw[bound];
+    }
+  }
+  if (Array.isArray(raw.options)) {
+    const options: unknown[] = raw.options;
+    control.options = options.filter((option): option is FramerPrimitive =>
+      ["number", "boolean", "string"].includes(typeof option)
+    );
+  }
+  if (Array.isArray(raw.optionTitles)) {
+    control.optionTitles = raw.optionTitles.map(String);
+  }
+  return control;
+}
 
 /**
  * A component's property controls as plain data: what crosses from its frame
  * to the inspector. Functions (hidden, onChange) don't survive the trip.
  */
 export const plainControls = (
-  controls: unknown
+  controls: unknown,
+  depth = 0,
+  budget = { left: 2000 }
 ): Record<string, FramerControl> => {
   const out: Record<string, FramerControl> = {};
-  if (!controls || typeof controls !== "object") {
+  if (depth > 12 || !controls || typeof controls !== "object") {
     return out;
   }
   for (const [key, raw] of Object.entries(controls).slice(0, MAX_PROPS)) {
-    if (!raw || typeof raw !== "object" || typeof raw.type !== "string") {
+    budget.left -= 1;
+    if (
+      budget.left < 0 ||
+      !safeKey(key) ||
+      !raw ||
+      typeof raw !== "object" ||
+      typeof raw.type !== "string"
+    ) {
       continue;
     }
-    const control: FramerControl = { type: raw.type };
-    const defaultValue = cleanValue(raw.defaultValue);
-    if (defaultValue !== undefined) {
-      control.defaultValue = defaultValue;
-    }
-    if (typeof raw.title === "string") {
-      control.title = raw.title;
-    }
-    for (const bound of ["max", "min", "step"] as const) {
-      if (typeof raw[bound] === "number") {
-        control[bound] = raw[bound];
-      }
-    }
-    if (Array.isArray(raw.options)) {
-      const options: unknown[] = raw.options;
-      control.options = options
-        .map(cleanValue)
-        .filter((option): option is FramerValue => option !== undefined);
-    }
-    if (Array.isArray(raw.optionTitles)) {
-      control.optionTitles = raw.optionTitles.map(String);
-    }
-    out[key] = control;
+    out[key] = readControl(raw, depth, budget);
   }
   return out;
 };
 
 /** The controls the inspector shows, in the order the component lists them. */
 export const editableControls = (controls: Record<string, FramerControl>) =>
-  Object.entries(controls).filter(([, control]) =>
-    (FRAMER_FIELD_TYPES as readonly string[]).includes(control.type)
-  );
+  Object.entries(controls);

@@ -1,0 +1,93 @@
+.stage-card-content {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  align-content: center;
+  width: 100%;
+  min-height: 100%;
+  padding: clamp(1.5rem, 7vw, 7rem);
+  background-position: center;
+  background-size: cover;
+  isolation: isolate;
+}
+.stage-card-copy {
+  position: relative;
+  max-width: 62rem;
+  font-family: system-ui, sans-serif;
+}
+.stage-card-copy h1,
+.stage-card-copy h2 {
+  margin: 0 0 0.4em;
+  font:
+    500 clamp(2.1rem, 5vw, 5.5rem) / 1.04 system-ui,
+    sans-serif;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+.stage-card-copy p {
+  max-width: 65ch;
+  margin: 1em 0;
+  font-size: clamp(1rem, 1.4vw, 1.35rem);
+  line-height: 1.55;
+  white-space: pre-line;
+}
+.stage-card-copy a {
+  color: inherit;
+  text-decoration: underline;
+  pointer-events: auto;
+}
+[data-stage-front],
+.stage-card-peek {
+  background-position: center;
+  background-size: cover;
+}
+[data-stage-front] {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.stage-card-peek {
+  position: absolute;
+  inset: 0;
+  height: 100dvh;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.stage-card-peek .stage-card-content {
+  justify-items: end;
+  padding: clamp(1rem, 3vw, 3rem);
+}
+.stage-card-peek .stage-card-copy {
+  width: min(38vw, 100%);
+}
+.stage-card-peek h1,
+.stage-card-peek h2 {
+  font-size: clamp(1.75rem, 3vw, 3.5rem);
+}
+.stage-card-peek p {
+  font-size: clamp(0.85rem, 1.05vw, 1.1rem);
+}
+[data-stage-front][data-stage-selected] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+}
+[data-stage-front][data-stage-selected] .stage-card-content {
+  padding-block: max(5.5rem, 8%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage-card-peek[data-stage-section-image] > .stage-card-content {
+    animation: stage-card-reveal 180ms ease-out;
+  }
+  @keyframes stage-card-reveal {
+    from {
+      opacity: 0;
+      translate: 0 0.35rem;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}

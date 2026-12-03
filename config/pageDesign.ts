@@ -23,6 +23,7 @@ import {
   type PageRoute,
   scaledBox,
 } from "./pageRoute.js";
+import { cleanPageSections, type PageContentSection } from "./pageSections.js";
 import {
   cleanConcept,
   type ReviewConcept,
@@ -55,6 +56,7 @@ export interface PageDesign {
   links?: Record<string, PageLink>;
   /** Present when the frame is a page of the board's website. */
   route?: PageRoute;
+  sections?: PageContentSection[];
   version: 1;
   width: number;
 }
@@ -139,7 +141,9 @@ export const cleanPageDesign = (value: unknown): PageDesign | null => {
     )
   );
   const component = cleanComponentInfo(raw.component);
+  const sections = cleanPageSections(raw.sections);
   return {
+    ...(sections.length ? { sections } : {}),
     ...(cms ? { cms } : {}),
     ...(component ? { component } : {}),
     ...(grid ? { grid } : {}),
@@ -195,9 +199,21 @@ export const pageAt = (
   );
   const boxes: Record<string, PageBox> = {};
   elements.forEach((element, index) => {
-    boxes[element.id] =
-      override?.boxes[element.id] ??
-      scaledBox(boxOf(page, element.id, index), page.width, width);
+    const placed = override?.boxes[element.id];
+    if (placed) {
+      boxes[element.id] = placed;
+      return;
+    }
+    const desktop = boxOf(page, element.id, index);
+    const box = scaledBox(desktop, page.width, width);
+    // Artwork inherits its placed aspect ratio when only the page gets narrower.
+    if (element.kind === "canvas") {
+      box.height = Math.max(
+        1,
+        Math.round((desktop.height * box.width) / desktop.width)
+      );
+    }
+    boxes[element.id] = box;
   });
   const { grid: _desktopGrid, ...rest } = page;
   return {

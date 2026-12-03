@@ -1,5 +1,5 @@
+import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
-import { page } from "vitest/browser";
 import {
   createConcept,
   createConceptElement,
@@ -10,9 +10,10 @@ import { componentsApi } from "../../../../src/boards/creative/components/compon
 import { withLiveMotion } from "../../../../src/boards/pages/liveComponentMotion";
 import { PREVIEW_CHANNEL } from "../../../../src/boards/pages/PageBrowserPreview";
 import {
+  changed,
   cleanup,
+  host,
   kit,
-  latest,
   mount,
 } from "../../../../src/boards/pages/pageCanvasTestHarness";
 
@@ -71,7 +72,7 @@ const placed: BrandComponent = {
 };
 const withStates: BrandComponent = {
   ...placed,
-  // Changed in the kit since; the page's own layers stay as they are.
+  // Changed in the kit since; the placed copy follows untouched geometry.
   layers: [{ ...cloud, width: 300 }] as BrandComponent["layers"],
   placement: {
     motion: {
@@ -100,18 +101,17 @@ const element = {
 };
 const concept = { ...createConcept(), elements: [element] };
 
-it("gives each placed copy its component's states, and keeps its layers", () => {
+it("gives each placed copy its component's states and updated artwork", () => {
   const live = withLiveMotion(concept, [withStates]);
   const copy = live.elements[0]?.canvasComponent;
   expect(copy?.placement.motion?.transitions[0]?.trigger).toBe("loop");
-  expect(copy?.layers[0]?.width).toBe(200);
+  expect(copy?.layers[0]?.width).toBe(300);
   // Already current: the same concept back, so nothing is written.
   expect(withLiveMotion(live, [withStates])).toBe(live);
   expect(withLiveMotion(concept, [])).toBe(concept);
 });
 
-it("plays clouds placed before their states were added", async () => {
-  await page.viewport(1440, 900);
+it("holds clouds at their initial state while editing and plays them in Preview", async () => {
   vi.spyOn(componentsApi, "list").mockResolvedValue([withStates]);
   const design: PageDesign = {
     boxes: { "clouds-layer": { height: 100, width: 640, x: 0, y: 0 } },
@@ -123,22 +123,26 @@ it("plays clouds placed before their states were added", async () => {
   };
   await mount(design);
   mounted = true;
-  await expect
-    .poll(() => latest?.concept.elements[0]?.canvasComponent?.placement.motion)
-    .toBeTruthy();
+  expect(host.querySelector(".instance")).toBeTruthy();
+  expect(host.querySelector(".instance[data-motion]")).toBeNull();
+  const preview = [...host.querySelectorAll("button")].find(
+    (el) => el.textContent.trim() === "Preview"
+  );
+  if (!preview) {
+    throw new Error("Missing preview");
+  }
+  await act(() => preview.click());
   await expect
     .poll(() => document.querySelector<HTMLElement>(".instance[data-motion]"))
     .not.toBeNull();
   const moving = document.querySelector<HTMLElement>(
     ".instance[data-motion='loop'] [data-moves]"
   );
-  expect(moving && getComputedStyle(moving).animationName).toBe(
-    "instance-motion"
-  );
+  expect(moving?.style.getPropertyValue("--motion-to")).toContain("400px");
+  expect(changed).not.toHaveBeenCalled();
 });
 
 it("opens the page in a new tab as it publishes, the clouds drifting", async () => {
-  await page.viewport(1440, 900);
   vi.spyOn(componentsApi, "list").mockResolvedValue([withStates]);
   await mount({
     boxes: { "clouds-layer": { height: 100, width: 640, x: 0, y: 0 } },
@@ -149,26 +153,30 @@ it("opens the page in a new tab as it publishes, the clouds drifting", async () 
     width: 720,
   });
   mounted = true;
-  await expect
-    .poll(() => latest?.concept.elements[0]?.canvasComponent?.placement.motion)
-    .toBeTruthy();
-  // The tab asks the builder for the page (PageBrowserPreview).
-  const href =
-    page
-      .getByRole("link", { name: "Open in browser" })
-      .element()
-      .getAttribute("href") ?? "";
-  const [, id] = href.split("#");
-  const tab = new BroadcastChannel(PREVIEW_CHANNEL);
-  const html = await new Promise<string>((resolve) => {
-    tab.onmessage = (event) => {
-      if (event.data.id === id && event.data.type === "page") {
-        resolve(event.data.html);
-      }
-    };
-    tab.postMessage({ id, type: "ask" });
-  });
-  tab.close();
-  expect(html).toContain('data-motion="loop"');
-  expect(html).toContain("@keyframes instance-motion");
+  const id = host
+    .querySelector<HTMLAnchorElement>('a[href*="page-preview.html"]')
+    ?.hash.slice(1);
+  expect(id).toBeTruthy();
+  const channel = new BroadcastChannel(PREVIEW_CHANNEL);
+  try {
+    const response = new Promise<string>((resolve, reject) => {
+      channel.onmessage = ({ data }) => {
+        if (data.id !== id) {
+          return;
+        }
+        if (data.type === "error") {
+          reject(new Error(data.message));
+        } else if (data.type === "page") {
+          resolve(data.html);
+        }
+      };
+    });
+    channel.postMessage({ id, type: "ask" });
+    const html = await response;
+    expect(html).toContain('data-motion="loop"');
+    expect(html).toContain("@keyframes instance-motion");
+    expect(changed).not.toHaveBeenCalled();
+  } finally {
+    channel.close();
+  }
 });

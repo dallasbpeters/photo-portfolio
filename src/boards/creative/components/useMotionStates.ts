@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import type {
   ComponentMotion,
   MotionTransition,
+  VariantInteraction,
 } from "../../../../config/componentMotion";
 import type { BoardItem } from "../../../types";
 import type { BrandComponent } from "../../components/model";
@@ -106,6 +107,34 @@ export const useMotionStates = ({
             }
           : was
       ),
+    setInteraction: (
+      source: string | undefined,
+      to: string | null,
+      timing?: Pick<VariantInteraction, "duration" | "delay" | "easing">
+    ) => {
+      setMotion((was) => {
+        const from = was?.states[active]?.id;
+        if (!(was && from)) {
+          return was;
+        }
+        const interactions = (was.interactions ?? []).filter(
+          (r) => r.from !== from || r.source !== source
+        );
+        if (to) {
+          const existing = was.interactions?.find(
+            (r) => r.from === from && r.source === source
+          );
+          interactions.push({
+            ...existing,
+            ...timing,
+            from,
+            to,
+            ...(source ? { source } : {}),
+          });
+        }
+        return { ...was, interactions };
+      });
+    },
     setTransition,
     settled,
     show: (index: number) => show(settled(), index),

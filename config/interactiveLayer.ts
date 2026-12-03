@@ -13,7 +13,8 @@ import type { ReviewConceptElement } from "./reviewConcept.js";
  */
 export const makeInteractive = (
   layer: ReviewConceptElement,
-  box: Pick<PageBox, "height" | "width">
+  box: Pick<PageBox, "height" | "width">,
+  preset: "hover" | "custom" = "hover"
 ): ReviewConceptElement => {
   const fixed = (value: number) => ({ mode: "fixed" as const, value });
   const sized = {
@@ -23,16 +24,19 @@ export const makeInteractive = (
   };
   const base = { ...freshIds(layer), layoutItem: sized };
   const defaultVariant = { ...base, stateName: "Default" };
-  const hover = { ...freshIds(base), stateName: "Hover" };
+  const alternate = {
+    ...freshIds(base),
+    stateName: preset === "hover" ? "Hover" : "Variant 2",
+  };
   const group = createConceptElement("group");
   const name = layer.text.split("\n")[0].trim();
   return {
     ...group,
     group: {
       ...group.group,
-      elements: [defaultVariant, hover],
+      elements: [defaultVariant, alternate],
       stateful: true,
-      triggers: [{ from: 0, on: "hover", to: 1 }],
+      triggers: preset === "hover" ? [{ from: 0, on: "hover", to: 1 }] : [],
     },
     id: layer.id,
     // A name given in Layers stays the component's name.

@@ -1,6 +1,7 @@
 import type { DragEvent } from "react";
 import type { GridCell } from "../../../config/pageFrameGrid.js";
 
+export const GRID_LAYER_TYPE = "application/x-page-grid-layer";
 const COMPONENT_TYPE = "application/x-page-library-component";
 
 export interface LibraryPlacement {
@@ -36,19 +37,26 @@ function trackAt(tracks: string, gap: number, offset: number) {
 
 export function libraryDrop(
   grid: boolean,
-  insert: (value: string, placement: LibraryPlacement) => void
+  insert: (value: string, placement: LibraryPlacement) => void,
+  move?: (id: string, cell: GridCell) => void
 ) {
   return {
     onDragOver: (event: DragEvent) => {
-      if (event.dataTransfer.types.includes(COMPONENT_TYPE)) {
+      const moving = grid && event.dataTransfer.types.includes(GRID_LAYER_TYPE);
+      if (
+        (moving || event.dataTransfer.types.includes(COMPONENT_TYPE)) &&
+        event.target instanceof Element &&
+        event.target.closest(".page-design__sheet")
+      ) {
         event.preventDefault();
         event.stopPropagation();
-        event.dataTransfer.dropEffect = "copy";
+        event.dataTransfer.dropEffect = moving ? "move" : "copy";
       }
     },
     onDrop: (event: DragEvent) => {
       const value = event.dataTransfer.getData(COMPONENT_TYPE);
-      if (!value) {
+      const moved = grid && event.dataTransfer.getData(GRID_LAYER_TYPE);
+      if (!(value || moved)) {
         return;
       }
       event.preventDefault();
@@ -81,7 +89,11 @@ export function libraryDrop(
           rowSpan: 1,
         };
       }
-      insert(value, placement);
+      if (moved && placement.cell) {
+        move?.(moved, placement.cell);
+      } else if (value) {
+        insert(value, placement);
+      }
     },
   };
 }

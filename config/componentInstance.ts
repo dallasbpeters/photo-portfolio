@@ -78,7 +78,7 @@ export const cleanInstance = (
     instance: {
       of,
       ...(Object.keys(overrides).length ? { overrides } : {}),
-      ...(Number.isInteger(variant) && (variant as number) > 0
+      ...(Number.isInteger(variant) && (variant as number) >= 0
         ? { variant: Math.min(variant as number, MAX_VARIANT) }
         : {}),
     },

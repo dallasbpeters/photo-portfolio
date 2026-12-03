@@ -136,3 +136,26 @@ export const cleanInteractions = (
   }
   return { ...(hidden.length ? { hidden } : {}), rules };
 };
+
+/** Copy a component's internal rules into its new layer IDs. Rules that cross the boundary stay on the page. */
+export function remapInteractions(
+  data: PageInteractions | undefined,
+  idFor: (id: string) => string | undefined
+): PageInteractions | undefined {
+  if (!data) {
+    return;
+  }
+  const rules: PageInteraction[] = [];
+  for (const rule of data.rules) {
+    const source = idFor(rule.source);
+    const target = idFor(rule.target);
+    if (source && target) {
+      rules.push({ ...rule, source, target });
+    }
+  }
+  const hidden = data.hidden?.flatMap((id) => idFor(id) ?? []);
+  if (!(rules.length || hidden?.length)) {
+    return;
+  }
+  return { rules, ...(hidden?.length ? { hidden } : {}) };
+}

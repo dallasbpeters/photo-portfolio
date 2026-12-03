@@ -180,7 +180,7 @@ export const addState = (
   const transitions = motion?.transitions.length
     ? motion.transitions
     : [loopBetween(states[0].id, added.id)];
-  return { states: [...states, added], transitions };
+  return { ...motion, states: [...states, added], transitions };
 };
 
 /**
@@ -203,6 +203,14 @@ export const removeState = (
     (t) => t.from !== gone.id && t.to !== gone.id
   );
   return {
+    ...motion,
+    ...(motion.interactions
+      ? {
+          interactions: motion.interactions.filter(
+            (rule) => rule.from !== gone.id && rule.to !== gone.id
+          ),
+        }
+      : {}),
     states,
     transitions: transitions.length
       ? transitions

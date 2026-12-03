@@ -92,4 +92,4 @@ export const layerKindName = (kind: ReviewConceptElement["kind"]): string =>
 
 /** A layer's name in the tree: its own words, else its kind. */
 export const layerLabel = (el: ReviewConceptElement): string =>
-  layerText(el) || layerKindName(el.kind);
+  el.stateName?.trim() || layerText(el) || layerKindName(el.kind);

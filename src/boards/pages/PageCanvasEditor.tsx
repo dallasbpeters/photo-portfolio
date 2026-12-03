@@ -1,7 +1,17 @@
+import { interactionsFor } from "../../../config/componentInteractions.js";
+import { initialState } from "../../../config/componentStates.js";
+import { everyElement } from "../../../config/conceptSlots.js";
 import { paletteProperties } from "../../../config/paletteBinding.js";
 import "@fontsource-variable/public-sans/wght.css";
 import "@fontsource/archivo/latin-600.css";
-import { type CSSProperties, type KeyboardEvent, useState } from "react";
+import {
+  type CSSProperties,
+  type KeyboardEvent,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import { toast } from "sonner";
 import {
   framerModuleUrl,
   framerName,
@@ -11,6 +21,8 @@ import { MAX_CONCEPT_ELEMENTS } from "../../../config/reviewConcept.js";
 import { KitStyleSyncProvider } from "../../components/admin/kitStyleSync";
 import { CanvasComponentKit } from "../../components/admin/ReviewCanvasComponents";
 import type { BoardItem } from "../../types";
+import { openComponentEditor } from "../components/componentEditorEvents";
+import { rememberComponents } from "../components/store";
 import { PanelEdge } from "../creative/PanelEdge";
 import { usePanelWidths } from "../creative/usePanelWidths";
 import {
@@ -18,21 +30,23 @@ import {
   newLayerId,
   newShaderConfig,
 } from "../shaders/shaderConfig";
+import { CanvasLayerPick } from "./CanvasVariantLayerFields";
 import { CmsCollectionView } from "./cms/CmsCollectionView";
 import { CmsPanel } from "./cms/CmsPanel";
 import { CmsPreviewPage } from "./cms/cmsPreview";
 import { useSiteCms } from "./cms/SiteCms";
+import { PagePlayback } from "./FramerPagePreview";
 import { PageBuilderHeader } from "./PageBuilderHeader";
 import { PageCanvasInspector } from "./PageCanvasInspector";
 import { PageCanvasMenu } from "./PageCanvasMenu";
 import { PageCanvasStage } from "./PageCanvasStage";
 import { PageComponentEditor } from "./PageComponentEditor";
-import { PageDesignView } from "./PageDesignView";
 import { FRAMER_INSERT } from "./PageFramerFields";
 import { KIT_SHADER, PageInsertPanel, STOCK_SHADER } from "./PageInsertPanel";
 import { LayerDragProvider } from "./PageLayerDrag";
 import { PageLayerList } from "./PageLayerList";
 import { useTextTyping } from "./PageTextEdit";
+import { selectedComponent } from "./PageVariantFields";
 import { useCanvasNav } from "./pageCanvasNav";
 import { type LibraryPlacement, libraryDrop } from "./pageLibraryDrag";
 import { canvasShortcut, escapeSelection } from "./pageShortcuts";
@@ -41,6 +55,16 @@ import { SITE_COMPONENT, useSiteComponentActions } from "./siteComponents";
 import { usePageCanvas } from "./usePageCanvas";
 import { usePageEditorDialog } from "./usePageEditorDialog";
 import "./PageCanvasEditor.css";
+
+function rememberedVariant(frameId: string, componentId: string) {
+  try {
+    return sessionStorage.getItem(
+      `page-component-variant:${frameId}:${componentId}`
+    );
+  } catch {
+    return null;
+  }
+}
 
 /** The root layers left out at the narrow width being edited, if any. */
 const hiddenLayers = (editor: ReturnType<typeof usePageCanvas>) =>
@@ -60,6 +84,7 @@ function LayersTab({ editor }: { editor: ReturnType<typeof usePageCanvas> }) {
         <PageLayerList
           elements={elements}
           hidden={hiddenLayers(editor)}
+          initiallyHidden={new Set(interactionsFor(editor.resolved)?.hidden)}
           onChange={editor.reorderLayers}
           onSelect={(id) => {
             setSelected(id);
@@ -228,6 +253,10 @@ export function PageCanvasEditor({
     setZoom: zoom.setZoom,
   });
   const { page, doc, selected, setSelected, playing, setPlaying, at } = editor;
+  const paletteStyle = useMemo(
+    () => paletteProperties(doc?.palette) as CSSProperties,
+    [doc?.palette]
+  );
   const cms = useSiteCms();
   // A collection opened from the CMS tab, shown over the canvas.
   const [collectionId, setCollectionId] = useState<string | null>(null);
@@ -239,19 +268,71 @@ export function PageCanvasEditor({
     (el) => el.id === componentId && el.group?.stateful
   );
   const view = mainView(cmsOpen, component, playing);
+  const [picked, setPicked] = useState<{ variant: string; lid: string } | null>(
+    null
+  );
+  useEffect(() => {
+    if (!(component?.group && selected)) {
+      return;
+    }
+    const variant = component.group.elements.find((v) =>
+      everyElement([v]).some((el) => el.id === selected)
+    );
+    if (variant) {
+      try {
+        sessionStorage.setItem(
+          `page-component-variant:${frame.id}:${component.id}`,
+          variant.id
+        );
+      } catch {
+        /* Selection is still held in this editor. */
+      }
+    }
+  }, [component, frame.id, selected]);
   const typing = useTextTyping(editor.all, selected, editor.patchElement);
   const siteComponents = useSiteComponentActions(editor);
-  // A double-click opens what a layer is made from, as in Framer: a site
-  // component's instance opens its main component, a stateful component
-  // its variants, and words their text.
-  const openComponent = (id: string) => {
-    const layer = editor.all.find((el) => el.id === id);
-    const instance = siteComponents?.around(id);
-    if (layer?.group?.stateful) {
+  const openComponent = (id: string, variantId?: string) => {
+    if (variantId) {
       setComponentId(id);
+      setSelected(variantId);
       setPlaying(false);
-    } else if (instance) {
+      return;
+    }
+    const layer = editor.all.find((el) => el.id === id);
+    const owner = selectedComponent(editor, id);
+    if (
+      owner?.component.group &&
+      (layer?.canvasComponent || layer?.group?.stateful)
+    ) {
+      const { group } = owner.component;
+      setComponentId(owner.component.id);
+      const active = group.elements[initialState(group)]?.id;
+      const remembered = rememberedVariant(frame.id, owner.component.id);
+      const previous = group.elements.find(
+        (v) =>
+          v.id === remembered ||
+          everyElement([v]).some((el) => el.id === selected)
+      );
+      setSelected(owner.index === null ? (previous?.id ?? active ?? id) : id);
+      setPlaying(false);
+      return;
+    }
+    // A site component's instance opens its main component, as in Framer.
+    const instance = siteComponents?.around(id);
+    if (instance) {
       siteComponents?.open(instance.component.id);
+      return;
+    }
+    if (layer?.canvasComponent) {
+      const master = editor.canvasComponents.find(
+        (c) => c.id === layer.canvasComponent?.id
+      );
+      if (!master) {
+        toast.error("The main component is unavailable in this kit.");
+        return;
+      }
+      rememberComponents([master]);
+      openComponentEditor({ componentId: master.id });
     } else if (layer && typing.open(layer)) {
       setSelected(id);
     }
@@ -295,6 +376,7 @@ export function PageCanvasEditor({
     >
       <PageBuilderHeader
         cms={cms}
+        editingComponent={view === "component"}
         editor={editor}
         onClose={onClose}
         title={frame.body || "Page"}
@@ -341,7 +423,33 @@ export function PageCanvasEditor({
             <div
               {...(playing
                 ? {}
-                : libraryDrop(Boolean(editor.layout.grid?.enabled), insert))}
+                : libraryDrop(
+                    Boolean(editor.layout.grid?.enabled),
+                    insert,
+                    (id, cell) => {
+                      const { grid } = editor.layout;
+                      if (
+                        !(grid && editor.elements.some((el) => el.id === id))
+                      ) {
+                        return;
+                      }
+                      const placed = grid.cells[id];
+                      editor.write({
+                        ...editor.resolved,
+                        grid: {
+                          ...grid,
+                          cells: {
+                            ...grid.cells,
+                            [id]: {
+                              ...cell,
+                              columnSpan: placed?.columnSpan ?? 1,
+                              rowSpan: placed?.rowSpan ?? 1,
+                            },
+                          },
+                        },
+                      });
+                    }
+                  ))}
               className="page-builder__screen"
               style={
                 zoom.zoom && !playing
@@ -351,7 +459,9 @@ export function PageCanvasEditor({
             >
               {playing ? (
                 <CmsPreviewPage page={editor.layout}>
-                  {(bound) => <PageDesignView page={bound} />}
+                  {(bound) => (
+                    <PagePlayback page={bound} paletteStyle={paletteStyle} />
+                  )}
                 </CmsPreviewPage>
               ) : (
                 <PageCanvasStage
@@ -385,7 +495,7 @@ export function PageCanvasEditor({
         <KitStyleSyncProvider kitId={page.kitId}>
           <PageCanvasInspector
             editor={editor}
-            onEditComponent={component ? undefined : openComponent}
+            onEditComponent={view === "component" ? undefined : openComponent}
           />
         </KitStyleSyncProvider>
       </CanvasComponentKit.Provider>
@@ -393,7 +503,11 @@ export function PageCanvasEditor({
   );
   return (
     <LayerDragProvider move={editor.moveLayer}>
-      {builder}
+      <CanvasLayerPick.Provider
+        value={{ pick: (variant, lid) => setPicked({ lid, variant }), picked }}
+      >
+        {builder}
+      </CanvasLayerPick.Provider>
       {menu && editor.selected ? (
         <PageCanvasMenu
           at={menu}

@@ -1,6 +1,7 @@
 import { cleanProps as cleanCanvasProps } from "../../config/canvasComponentProps.js";
 import { cleanMotion } from "../../config/componentMotion.js";
 import { isNodeRole } from "../../config/componentNodes.js";
+import { cleanComponentLayers as cleanArtworkLayers } from "../../config/reviewCanvasComponent.js";
 
 import type { ComponentProp } from "../../src/boards/components/model.js";
 
@@ -25,13 +26,10 @@ import { sanitizeText } from "./httpUrl.js";
 type Sql = ReturnType<typeof getSql>;
 
 const MAX_NAME = 60;
-const MAX_LAYERS = 120;
-const MAX_LAYERS_BYTES = 400_000;
 const MAX_SIDE = 100_000;
 const UUID = /^[0-9a-f-]{36}$/i;
-const LAYER_ID = /^[a-zA-Z0-9_-]{1,64}$/;
-const KINDS = new Set(["text", "note", "reference", "photo", "drawing"]);
 
+export const cleanComponentLayers = cleanArtworkLayers;
 export const cleanProps = cleanCanvasProps;
 export type ComponentPropDto = ComponentProp;
 
@@ -68,9 +66,8 @@ const toDto = (row: Row): BrandComponentDto => ({
   height: Number(row.height),
   id: row.id,
   kitId: row.brand_kit_id,
-  layers: Array.isArray(row.layers)
-    ? (row.layers.filter(bagOf) as Record<string, unknown>[])
-    : [],
+  layers:
+    cleanComponentLayers(row.layers)?.map((layer) => ({ ...layer })) ?? [],
   name: row.name,
   placement: cleanPlacement(row.placement),
   props: cleanProps(row.props),
@@ -78,60 +75,10 @@ const toDto = (row: Row): BrandComponentDto => ({
   width: Number(row.width),
 });
 
-/** Plain JSON only: numbers must be finite, and nothing nested too deep. */
-const plainJson = (value: unknown, depth = 0): boolean => {
-  if (depth > 8) {
-    return false;
-  }
-  if (
-    value === null ||
-    typeof value === "string" ||
-    typeof value === "boolean"
-  ) {
-    return true;
-  }
-  if (typeof value === "number") {
-    return Number.isFinite(value);
-  }
-  if (Array.isArray(value)) {
-    return value.every((v) => plainJson(v, depth + 1));
-  }
-  if (typeof value === "object") {
-    return Object.values(value as object).every((v) => plainJson(v, depth + 1));
-  }
-  return false;
-};
-
 const side = (v: unknown): number | null =>
   typeof v === "number" && Number.isFinite(v) && v > 0 && v <= MAX_SIDE
     ? v
     : null;
-
-/** The layers, if every one is a plain object with an id and a known kind. */
-export const cleanComponentLayers = (
-  value: unknown
-): Record<string, unknown>[] | null => {
-  if (!Array.isArray(value) || value.length === 0) {
-    return null;
-  }
-  if (value.length > MAX_LAYERS || !plainJson(value)) {
-    return null;
-  }
-  if (JSON.stringify(value).length > MAX_LAYERS_BYTES) {
-    return null;
-  }
-  const ok = value.every((layer) => {
-    const o = bagOf(layer);
-    return (
-      o !== null &&
-      typeof o.lid === "string" &&
-      LAYER_ID.test(o.lid) &&
-      typeof o.kind === "string" &&
-      KINDS.has(o.kind)
-    );
-  });
-  return ok ? (value as Record<string, unknown>[]) : null;
-};
 
 /**
  * The components a board's items place, for drawing them: sent with the
@@ -159,11 +106,14 @@ export const componentsUsedBy = async (
   return rows.map(toDto);
 };
 
-const cleanPlacement = (value: unknown): Record<string, unknown> => {
+const cleanPlacement = (
+  value: unknown,
+  layerIds?: ReadonlySet<string>
+): Record<string, unknown> => {
   const o = bagOf(value) ?? {};
   const out: Record<string, unknown> = {};
   // Its states and transition (config/componentMotion.ts), checked whole.
-  const motion = cleanMotion(o.motion);
+  const motion = cleanMotion(o.motion, layerIds);
   if (motion) {
     out.motion = motion;
   }
@@ -227,7 +177,12 @@ export const saveComponent = async (
       status: 400,
     };
   }
-  const placement = JSON.stringify(cleanPlacement(body.placement));
+  const placement = JSON.stringify(
+    cleanPlacement(
+      body.placement,
+      new Set(layers.map((layer) => String(layer.lid)))
+    )
+  );
   const props = JSON.stringify(cleanProps(body.props));
   const json = JSON.stringify(layers);
   const id = typeof body.id === "string" && UUID.test(body.id) ? body.id : null;

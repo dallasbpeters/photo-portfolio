@@ -225,6 +225,7 @@ export function CreativeEditor({
     onChange,
     onClose,
     panels: panelWidths,
+    selected,
   });
 
   // An SVG edited on one of this component screen's temporary layers. The
@@ -362,6 +363,15 @@ export function CreativeEditor({
             name={name}
             textElementFor={(id) => textEls.current.get(id) ?? null}
           />
+          {componentScreen ? (
+            <button
+              className="creative__button"
+              onClick={onClose}
+              type="button"
+            >
+              Cancel
+            </button>
+          ) : null}
           <button
             className="creative__button creative__button--primary"
             onClick={screen.finish}

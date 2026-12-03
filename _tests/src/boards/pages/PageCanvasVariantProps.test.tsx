@@ -90,6 +90,25 @@ it("edits a canvas component's properties in its Hover variant only", async () =
     page.getByRole("textbox", { exact: true, name: "Text" }),
     "Buy it"
   );
+  await userEvent.fill(
+    page.getByRole("spinbutton", { exact: true, name: "Layer width" }),
+    "96"
+  );
+  await act(() =>
+    page.getByRole("combobox", { name: "Layer click switches to" }).click()
+  );
+  await act(() =>
+    page.getByRole("option", { exact: true, name: "Default" }).click()
+  );
+  const group = cleanPageDesign(latest)?.concept.elements[0]?.group;
+  expect(group?.triggers).toContainEqual({
+    from: 1,
+    on: "click",
+    source: "label",
+    to: 0,
+  });
+  expect(labelOf(1)?.width).toBe(96);
+  expect(labelOf(0)?.width).toBe(160);
   // Colors use the app's picker, with the board's variables.
   await expect
     .element(page.getByRole("button", { exact: true, name: "Text color" }))

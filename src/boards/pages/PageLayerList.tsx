@@ -15,6 +15,7 @@ interface LayerListProps {
   elements: ReviewConceptElement[];
   /** Root layers left out at the breakpoint being edited, and its name. */
   hidden?: { ids: string[]; on: string };
+  initiallyHidden?: ReadonlySet<string>;
   onChange: (elements: ReviewConceptElement[]) => void;
   onSelect: (id: string) => void;
   onToggle?: (id: string) => void;
@@ -24,10 +25,22 @@ interface LayerListProps {
   selection?: string[];
 }
 
+function layerVisibility(
+  id: string,
+  hidden: LayerListProps["hidden"],
+  initiallyHidden?: ReadonlySet<string>
+) {
+  if (hidden?.ids.includes(id)) {
+    return `Hidden on ${hidden.on}`;
+  }
+  return initiallyHidden?.has(id) ? "Initially hidden" : undefined;
+}
+
 export function PageLayerList({
   elements,
   depth = 0,
   hidden,
+  initiallyHidden,
   selected,
   selection = [],
   onSelect,
@@ -66,6 +79,7 @@ export function PageLayerList({
             : [];
         });
         const hasChildren = Boolean(el.group?.elements.length || slots.length);
+        const visibility = layerVisibility(el.id, hidden, initiallyHidden);
         const Icon = layerIcon(el);
         const row = (
           <div
@@ -88,8 +102,13 @@ export function PageLayerList({
                 onDone={(name) => {
                   setRenaming(null);
                   const next = name?.trim();
-                  if (name !== null && next !== label) {
-                    const { layerName: _, ...rest } = el;
+                  if (name === null || next === label) {
+                    return;
+                  }
+                  const { layerName: _, ...rest } = el;
+                  if (el.stateName) {
+                    update({ ...el, stateName: next || el.stateName });
+                  } else {
                     update(next ? { ...rest, layerName: next } : rest);
                   }
                 }}
@@ -98,7 +117,7 @@ export function PageLayerList({
               <button
                 aria-pressed={selected === el.id || selection.includes(el.id)}
                 className="page-builder__layer"
-                data-hidden={hidden?.ids.includes(el.id) || undefined}
+                data-hidden={visibility && true}
                 data-layer-id={el.id}
                 draggable={drag.enabled}
                 onClick={(event) =>
@@ -123,9 +142,9 @@ export function PageLayerList({
                 />
                 <span className="page-builder__layer-kind">{el.kind} </span>
                 <span className="page-builder__layer-name">{label}</span>
-                {hidden?.ids.includes(el.id) ? (
+                {visibility ? (
                   <EyeOff
-                    aria-label={`Hidden on ${hidden.on}`}
+                    aria-label={visibility}
                     className="page-builder__layer-hidden"
                     role="img"
                     size={12}
@@ -180,6 +199,7 @@ export function PageLayerList({
                       <PageLayerList
                         depth={depth + 1}
                         elements={slot.elements}
+                        initiallyHidden={initiallyHidden}
                         onChange={(next) =>
                           update({
                             ...el,
@@ -201,6 +221,7 @@ export function PageLayerList({
                     <PageLayerList
                       depth={depth + 1}
                       elements={el.group.elements}
+                      initiallyHidden={initiallyHidden}
                       onChange={(next) =>
                         update({
                           ...el,

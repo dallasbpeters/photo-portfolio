@@ -14,8 +14,10 @@ import { HoverGroup } from "../../components/admin/ReviewConceptCardFields";
 import { ReviewConceptElementFields } from "../../components/admin/ReviewConceptElementFields";
 import { StackEditedElsewhere } from "../../components/admin/stackPanel";
 import { NestedGridPlacement } from "./NestedGridPlacement";
+import { PageContentFields } from "./PageContentFields";
 import "../../components/admin/ReviewConceptsEditor.css";
 import { layerText } from "../../../config/conceptKinds.js";
+import { CanvasVariantLayerFields } from "./CanvasVariantLayerFields";
 import { CmsLayerFields, CmsPageOf } from "./cms/CmsLayerFields";
 import {
   PageBreakpointHeight,
@@ -191,7 +193,7 @@ function PageSettings({
   onEditComponent,
 }: {
   editor: ReturnType<typeof usePageCanvas>;
-  onEditComponent?: (id: string) => void;
+  onEditComponent?: (id: string, variantId?: string) => void;
 }) {
   const { brand, page, resolved, concept, step, doc, write } = editor;
   return (
@@ -242,6 +244,7 @@ function PageSettings({
           value={concept.background}
         />
       </PageSection>
+      <PageContentFields editor={editor} />
       <PageSection open={Boolean(page.grid?.enabled)} title="Layout grid">
         <PageFrameGridFields
           grid={page.grid}
@@ -317,12 +320,70 @@ function StateInteraction({
   );
 }
 
+function CanvasSettings({
+  editor,
+  onEditComponent,
+}: {
+  editor: ReturnType<typeof usePageCanvas>;
+  onEditComponent?: (id: string, variantId?: string) => void;
+}) {
+  const { element, patchElement } = editor;
+  if (element?.kind !== "canvas") {
+    return null;
+  }
+  const owner = selectedComponent(editor);
+  return (
+    <>
+      {element.canvasComponent && onEditComponent && !owner ? (
+        <button
+          className="page-builder__button"
+          onClick={() => onEditComponent(element.id)}
+          type="button"
+        >
+          Edit main component
+        </button>
+      ) : null}
+      {element.canvasComponent ? null : (
+        <PageSelect
+          label="Restore canvas component"
+          onChange={(id) => {
+            const master = editor.canvasComponents.find((c) => c.id === id);
+            if (master) {
+              patchElement({
+                canvasComponent: { ...master, pageFields: [] },
+                text: master.name,
+              });
+            }
+          }}
+          options={[
+            { label: "Choose source artwork", value: "" },
+            ...editor.canvasComponents.map((c) => ({
+              label: c.name,
+              value: c.id,
+            })),
+          ]}
+          value=""
+        />
+      )}
+      {owner && owner.index !== null && element.canvasComponent ? (
+        <CanvasVariantLayerFields
+          component={element.canvasComponent}
+          editor={editor}
+          index={owner.index}
+          key={element.id}
+          owner={owner.component}
+        />
+      ) : null}
+    </>
+  );
+}
+
 function ElementSettings({
   editor,
   onEditComponent,
 }: {
   editor: ReturnType<typeof usePageCanvas>;
-  onEditComponent?: (id: string) => void;
+  onEditComponent?: (id: string, variantId?: string) => void;
 }) {
   const { element, box, doc, removeSelected, patchElement } = editor;
   if (!element) {
@@ -333,7 +394,12 @@ function ElementSettings({
   const owner = selectedComponent(editor);
   const isVariant = (owner?.index ?? null) !== null;
   const variantName =
-    owner && owner.index !== null ? stateLabel(element, owner.index) : null;
+    owner && owner.index !== null
+      ? stateLabel(
+          owner.component.group?.elements[owner.index] ?? element,
+          owner.index
+        )
+      : null;
   const name = layerText(element);
   return (
     <>
@@ -356,12 +422,25 @@ function ElementSettings({
           only while it shows.
         </p>
       ) : null}
-      <PageCanvasPropFields element={element} onChange={patchElement} />
+      <PageVariantFields editor={editor} onEdit={onEditComponent} />
+      <CanvasSettings editor={editor} onEditComponent={onEditComponent} />
+      <PageCanvasPropFields
+        element={element}
+        onChange={patchElement}
+        showTextLayout={!isVariant}
+      />
       <PageFramerFields editor={editor} key={element.id} />
       <PageShaderFields editor={editor} />
       <PageInstanceFields editor={editor} />
       <PageBreakpointLayer editor={editor} />
-      {isVariant ? null : (
+      {isVariant ? (
+        <PageSection title="Variant layout">
+          <PageLayoutItemFields
+            element={element}
+            onChange={(layoutItem) => patchElement({ layoutItem })}
+          />
+        </PageSection>
+      ) : (
         <PageSection title="Position and size">
           <PlacementFields editor={editor} />
           <NestedGridPlacement
@@ -410,7 +489,9 @@ function ElementSettings({
           }
           // A layer that follows no kit style is styled right here: type,
           // fill, border, corners. A linked one shows what its style allows.
-          showAllProps={!(element.styleId || DRAWN_ONLY.has(element.kind))}
+          showAllProps={
+            isVariant || !(element.styleId || DRAWN_ONLY.has(element.kind))
+          }
           styles={doc?.componentStyles.filter(
             (style) => style.kind === element.kind
           )}
@@ -432,7 +513,6 @@ function ElementSettings({
       />
       <PageLinkFields editor={editor} id={element.id} />
       <CmsLayerFields editor={editor} />
-      <PageVariantFields editor={editor} onEdit={onEditComponent} />
       <PageInteractionFields editor={editor} />
       <PageSection
         open={
@@ -481,7 +561,7 @@ export function PageCanvasInspector({
 }: {
   editor: ReturnType<typeof usePageCanvas>;
   /** Opens a component's variants; absent while they are open. */
-  onEditComponent?: (id: string) => void;
+  onEditComponent?: (id: string, variantId?: string) => void;
 }) {
   // A layer inside an instance is the component's: only its overrides edit.
   const inInstance = insideInstance(editor, useSiteComponentActions(editor));

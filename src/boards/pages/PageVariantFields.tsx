@@ -2,7 +2,6 @@ import { Plus, Trash2 } from "lucide-react";
 import { stateLabel } from "../../../config/componentStates.js";
 import {
   DEFAULT_DELAY,
-  DEFAULT_DURATION,
   MAX_TRIGGERS,
   STATE_TRIGGERS,
   type StateTrigger,
@@ -15,6 +14,7 @@ import {
 import { createConceptElement } from "../../../config/conceptDefaults.js";
 import {
   type ConceptSlot,
+  everyElement,
   MAX_SLOT_ELEMENTS,
 } from "../../../config/conceptSlots.js";
 import { freshIds } from "../../../config/conceptSteps.js";
@@ -22,21 +22,41 @@ import { makeInteractive } from "../../../config/interactiveLayer.js";
 import { boxOf } from "../../../config/pageDesign.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { Input } from "../../components/ui/input";
+import { ElementClickFields } from "./ElementClickFields";
 import { PageField, PageNumber, PageSelect } from "./PageFields";
 import { PageSection } from "./PageSection";
 import type { usePageCanvas } from "./usePageCanvas";
+import { VariantTiming } from "./VariantTiming";
 import "./PageComponentEditor.css";
 
 type Editor = ReturnType<typeof usePageCanvas>;
 
 /** The stateful component the selection is, or is a variant of. */
-export const selectedComponent = (editor: Editor) => {
-  const { element, all, selected } = editor;
+export const selectedComponent = (
+  editor: Editor,
+  selected = editor.selected
+) => {
+  const { all } = editor;
+  const element = all.find((el) => el.id === selected);
   if (element?.group?.stateful) {
     return { component: element, index: null };
   }
-  const owner = variantOwner(all, selected);
-  return owner ? { component: owner.component, index: owner.index } : null;
+  const direct = variantOwner(all, selected);
+  if (direct) {
+    return direct;
+  }
+  for (const component of [...all].reverse()) {
+    if (!component.group?.stateful) {
+      continue;
+    }
+    const index = component.group.elements.findIndex((v) =>
+      everyElement([v]).some((el) => el.id === selected)
+    );
+    if (index >= 0) {
+      return { component, index };
+    }
+  }
+  return null;
 };
 
 /** One change to a component's variants and triggers, as one undo step. */
@@ -55,15 +75,18 @@ const initialAfter = (initial: number, removed: number) => {
   return initial > removed ? initial - 1 : initial;
 };
 
-/** A copy of the last variant, named for its place, as Framer adds one. */
+/** A copy of the selected variant, or the last, named for its place, as Framer adds one. */
 export const addVariant = (editor: Editor, component: ReviewConceptElement) => {
   const group = component.group ?? { elements: [] };
   if (group.elements.length >= MAX_SLOT_ELEMENTS) {
     return;
   }
-  const last = group.elements.at(-1);
+  const source =
+    group.elements.find((v) =>
+      everyElement([v]).some((child) => child.id === editor.selected)
+    ) ?? group.elements.at(-1);
   const variant = {
-    ...(last ? freshIds(last) : createConceptElement("text")),
+    ...(source ? freshIds(source) : createConceptElement("text")),
     stateName: group.elements.length
       ? `Variant ${group.elements.length + 1}`
       : "Default",
@@ -114,20 +137,7 @@ function TriggerRow({
           .filter((option) => Number(option.value) !== trigger.from)}
         value={String(trigger.to)}
       />
-      {trigger.on === "delay" ? (
-        <PageNumber
-          label="Delay (ms)"
-          max={30_000}
-          onChange={(delay) => onChange({ ...trigger, delay })}
-          value={trigger.delay ?? DEFAULT_DELAY}
-        />
-      ) : null}
-      <PageNumber
-        label="Transition (ms)"
-        max={2000}
-        onChange={(duration) => onChange({ ...trigger, duration })}
-        value={trigger.duration ?? DEFAULT_DURATION}
-      />
+      <VariantTiming onChange={onChange} trigger={trigger} />
       <button
         aria-label={`Remove ${label.toLowerCase()} interaction`}
         className="page-builder__icon-button"
@@ -176,30 +186,47 @@ function ComponentSize({
  * For a plain layer on the page (a canvas component, a button, an image):
  * one click gives it states, Default and Hover, so it can react.
  */
-function MakeInteractive({ editor }: { editor: Editor }) {
+function MakeInteractive({
+  editor,
+  onEdit,
+}: {
+  editor: Editor;
+  onEdit?: (id: string, variantId?: string) => void;
+}) {
   const { box, element, elements } = editor;
   if (!(element && box) || element.group?.stateful) {
     return null;
   }
+  const create = (preset: "hover" | "custom") => {
+    const next = makeInteractive(element, box, preset);
+    const selected = next.group?.elements[1]?.id ?? next.id;
+    editor.reorderLayers(
+      elements.map((el) => (el.id === element.id ? next : el))
+    );
+    if (preset === "custom" && onEdit) {
+      onEdit(next.id, selected);
+    } else {
+      editor.setSelected(selected);
+    }
+  };
   return (
     <PageSection title="Variants">
-      <p className="page-builder__hint">
-        Give this layer states, like Hover, so it reacts on the page and on the
-        published site.
-      </p>
-      <button
-        className="page-builder__button"
-        onClick={() => {
-          const next = makeInteractive(element, box);
-          editor.reorderLayers(
-            elements.map((el) => (el.id === element.id ? next : el))
-          );
-          editor.setSelected(next.group?.elements[1]?.id ?? next.id);
-        }}
-        type="button"
-      >
-        <Plus size={14} /> Add hover state
-      </button>
+      <div className="page-builder__row">
+        <button
+          className="page-builder__button"
+          onClick={() => create("custom")}
+          type="button"
+        >
+          <Plus size={14} /> Create variants
+        </button>
+        <button
+          className="page-builder__button"
+          onClick={() => create("hover")}
+          type="button"
+        >
+          <Plus size={14} /> Add hover state
+        </button>
+      </div>
     </PageSection>
   );
 }
@@ -214,11 +241,11 @@ export function PageVariantFields({
 }: {
   editor: Editor;
   /** Opens the component editor; absent while it is already open. */
-  onEdit?: (id: string) => void;
+  onEdit?: (id: string, variantId?: string) => void;
 }) {
   const found = selectedComponent(editor);
   if (!found) {
-    return <MakeInteractive editor={editor} />;
+    return <MakeInteractive editor={editor} onEdit={onEdit} />;
   }
   const { component, index } = found;
   const change = componentPatch(editor, component);
@@ -227,7 +254,12 @@ export function PageVariantFields({
   const initial = group.initialState ?? 0;
   const triggers = group.triggers ?? [];
   const variant = index === null ? null : group.elements[index];
-  const own = index === null ? [] : triggersFrom(group, index);
+  const own =
+    index === null
+      ? []
+      : triggersFrom(group, index).filter(
+          (rule) => !(rule.source || rule.elementId)
+        );
   const replace = (from: StateTrigger, next: StateTrigger | null) =>
     change({
       triggers: [
@@ -257,6 +289,17 @@ export function PageVariantFields({
   };
   return (
     <>
+      {variant &&
+        index !== null &&
+        editor.element &&
+        editor.element.id !== variant.id && (
+          <ElementClickFields
+            editor={editor}
+            element={editor.element}
+            index={index}
+            owner={component}
+          />
+        )}
       <PageSection title="Variants">
         {onEdit ? (
           <button

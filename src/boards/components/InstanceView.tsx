@@ -1,27 +1,36 @@
 import {
   memo,
   type RefObject,
+  useContext,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
+import { EASING_CSS } from "../../../config/componentMotion";
+
+import { PageLayersContext } from "../../components/review/pageLayers";
+import { CanvasTriggerContext } from "../../components/review/siteStates";
 import type { BoardItem } from "../../types";
 import { LayerBody } from "../creative/ArtboardLayers";
-import { opacityCss } from "../creative/layerOpacity";
+import { opacityCss, opacityOf, withOpacity } from "../creative/layerOpacity";
 import { layerBoxStyle } from "../creative/layerShadow";
 import { rotateCss, rotationOf } from "../creative/rotate";
 import { measureText, textFitOf } from "../creative/textFit";
 import { textFontReady } from "../creative/textFontReady";
+import { startCanvasVariants } from "./canvasVariantPlayer";
 import {
   ensureMotionCss,
   instanceMotion,
+  poseCss,
   runInstanceMotion,
 } from "./instanceMotion";
 import {
   type BrandComponent,
   expandInstance,
+  innerId,
   instanceOf,
+  scaleOf,
   type TextSize,
 } from "./model";
 import { useComponentDefs } from "./store";
@@ -83,31 +92,82 @@ export function InstanceLayers({
     setMeasured
   );
   // Its transition between states, if it has one (instanceMotion.ts).
+  const editing = useContext(PageLayersContext)?.editing;
   const motion = useMemo(
-    () => instanceMotion(component, item),
-    [component, item]
+    () => (editing ? null : instanceMotion(component, item)),
+    [editing, component, item]
+  );
+  const pageTriggers = useContext(CanvasTriggerContext);
+  const states = component.placement.motion;
+  const rules = editing ? undefined : states?.interactions;
+  const wired = Boolean(rules?.length);
+
+  const program =
+    wired && states
+      ? JSON.stringify({
+          initial: states.states[0].id,
+          interactions: rules?.map((rule) => ({
+            ...rule,
+            curve:
+              EASING_CSS[
+                rule.easing ?? states.transitions[0]?.easing ?? "easeInOut"
+              ],
+            delay: rule.delay ?? states.transitions[0]?.delay ?? 0,
+            duration: rule.duration ?? states.transitions[0]?.duration ?? 0,
+          })),
+        })
+      : undefined;
+  const lids = useMemo(
+    () =>
+      new Map(component.layers.map((l) => [innerId(item.id, l.lid), l.lid])),
+    [component, item.id]
   );
   const host = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = host.current;
+    if (program && el) {
+      ensureMotionCss(el.ownerDocument);
+      return startCanvasVariants(el);
+    }
     if (motion && el) {
       ensureMotionCss(el.ownerDocument);
       runInstanceMotion(el.parentElement ?? el, window);
     }
-  }, [motion]);
+  }, [motion, program]);
   return (
     <div
       className="instance"
-      data-motion={motion?.host["data-motion"]}
+      data-motion={wired ? "variants" : motion?.host["data-motion"]}
+      data-motion-variants={program}
       ref={host}
       style={motion?.host.style}
     >
+      {rules?.some((rule) => !rule.source) ? (
+        <button
+          aria-label={component.name}
+          className="instance__action"
+          data-motion-source=""
+          hidden
+          type="button"
+        />
+      ) : null}
       {layers.map((layer) => {
-        const moves = motion?.layer(layer) ?? null;
+        const lid = lids.get(layer.id);
+        if (!lid) {
+          return null;
+        }
+        const poses =
+          wired && states
+            ? layerPoses(layer, lid, states, scaleOf(item, component))
+            : undefined;
+        const moves = wired ? undefined : motion?.layer(layer);
         return (
           <div
             className="instance__layer"
+            data-canvas-layer={lid}
+            data-motion-poses={JSON.stringify(poses)}
             data-moves={moves ? "" : undefined}
+            inert={!wired && opacityOf(layer) === 0}
             key={layer.id}
             style={{
               height: layer.height,
@@ -120,9 +180,30 @@ export function InstanceLayers({
               ...moves,
             }}
           >
+            {pageTriggers.some((t) => !t.elementId && t.source === lid) ? (
+              <button
+                aria-label={layer.body || layer.kind}
+                className="instance__action"
+                data-variant-source={lid}
+                type="button"
+              />
+            ) : null}
+            {rules?.some((r) => r.source === lid) ? (
+              <button
+                aria-label={layer.body || `${layer.kind} · ${lid}`}
+                className="instance__action"
+                data-motion-source={lid}
+                hidden
+                type="button"
+              />
+            ) : null}
             <LayerBody
               editing={false}
-              item={layer}
+              item={
+                wired && layer.kind === "drawing"
+                  ? { ...layer, ...withOpacity(layer, 1) }
+                  : layer
+              }
               onDone={noop}
               onTextChange={noop}
               textRef={(el) => {
@@ -138,6 +219,26 @@ export function InstanceLayers({
         );
       })}
     </div>
+  );
+}
+
+function layerPoses(
+  layer: BoardItem,
+  lid: string,
+  motion: NonNullable<BrandComponent["placement"]["motion"]>,
+  scale: ReturnType<typeof scaleOf>
+) {
+  return Object.fromEntries(
+    motion.states.map((state) => {
+      const pose = state.layers[lid];
+      return [
+        state.id,
+        {
+          ...poseCss(layer, pose, scale),
+          opacity: pose?.opacity ?? opacityOf(layer),
+        },
+      ];
+    })
   );
 }
 

@@ -8,6 +8,7 @@
 }
 .page-builder__component-bar {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.75rem;
   align-items: center;
 }
@@ -142,4 +143,20 @@
   );
   border: 1px solid var(--color-board-ink);
   border-radius: 6px;
+}
+
+.page-builder__artboard-frame .instance__layer {
+  pointer-events: auto;
+}
+
+.page-builder__component-preview {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  max-width: 100%;
+}
+
+.page-builder__component-preview > .page-design {
+  width: 100%;
+  border: 1px solid var(--color-board-ink);
 }

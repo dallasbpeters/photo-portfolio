@@ -57,11 +57,11 @@ import { type ConceptTooltip, cleanTooltip } from "./conceptTooltip.js";
 import { bounded, cleanColor, isHex, str } from "./conceptValues.js";
 import { isFontRef } from "./fontRef.js";
 import type { FramerComponent } from "./framerComponent.js";
-import type { KitShader } from "./kitShaders.js";
 import { newItemId } from "./proposal.js";
 import {
   cleanCanvas,
   cleanReviewCanvasComponent,
+  type ShaderLayerFields,
 } from "./reviewCanvasComponent.js";
 import { TYPEFACE_ID } from "./typefaceBinding.js";
 
@@ -136,7 +136,7 @@ export type ReviewConceptElementKind = (typeof ELEMENT_KINDS)[number];
 /** A Hugeicons export name from the site's icon set (src/cms/icons.ts), e.g. "FavouriteIcon". */
 export type ReviewConceptIcon = string;
 
-export interface ReviewConceptElement extends ConceptImage {
+export interface ReviewConceptElement extends ConceptImage, ShaderLayerFields {
   accentColor?: string;
   /**
    * Checkboxes: the checked box's color (CSS accent-color). Toasts: the
@@ -251,7 +251,6 @@ export interface ReviewConceptElement extends ConceptImage {
   selected?: ConceptSelected;
   /** Button groups with `selected`: which segment, from 0. */
   selectedIndex?: number;
-  shader?: KitShader;
   shadow?: ConceptShadow;
   /** Progress bars: whether the percentage shows beside the label. */
   showValue?: boolean;

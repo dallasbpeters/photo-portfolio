@@ -27,6 +27,18 @@
   letter-spacing: 0.08em;
 }
 
+.page-builder__title {
+  display: grid;
+  min-width: 0;
+}
+.page-builder__title strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.page-builder__title small {
+  font-size: 0.6875rem;
+}
 .page-builder__readout {
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;

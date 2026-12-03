@@ -2,6 +2,8 @@ import { Link2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
+import type { BrandKitDoc } from "../../../config/brandKit";
+import { picturesOf } from "../../boards/brand/brandPictures";
 import { usePhotos } from "../../hooks/usePhotos";
 import { collectionsApi } from "../../services/libraryService";
 import {
@@ -24,6 +26,7 @@ type Tab = "brand" | "fal" | "photos" | "pinterest";
 
 interface Pick {
   id: string;
+  label?: string;
   /** Turns the picture into a durable address of ours. */
   resolve: () => Promise<string>;
   thumb: string;
@@ -48,7 +51,7 @@ function Grid({
         const added = p.url !== null && taken.has(p.url);
         return (
           <button
-            aria-label={added ? "Already added" : "Add this image"}
+            aria-label={added ? "Already added" : p.label || "Add this image"}
             aria-pressed={added}
             className="brand-images__pick"
             disabled={added}
@@ -246,15 +249,19 @@ function PinterestTab({
 
 export function BrandImagePicker({
   collectionId,
+  brandDoc,
   onAdd,
   taken,
 }: {
+  brandDoc?: BrandKitDoc | null;
   collectionId: string | null;
   /** Called with the durable address of each picture chosen. */
   onAdd: (url: string) => void;
   taken: Set<string>;
 }) {
-  const [tab, setTab] = useState<Tab>(collectionId ? "brand" : "photos");
+  const hasBrand = Boolean(brandDoc || collectionId);
+  const [choice, setTab] = useState<Tab | null>(null);
+  const tab = choice ?? (hasBrand ? "brand" : "photos");
   const [adding, setAdding] = useState(0);
   const { photos, isLoading: photosLoading } = usePhotos(tab === "photos");
   const { data: collection, isLoading: brandLoading } = useSWR(
@@ -274,7 +281,7 @@ export function BrandImagePicker({
   };
 
   const tabs: [Tab, string][] = [
-    ...(collectionId ? ([["brand", "Brand library"]] as [Tab, string][]) : []),
+    ...(hasBrand ? ([["brand", "Brand library"]] as [Tab, string][]) : []),
     ["photos", "Photos"],
     ["fal", "fal.ai"],
     ["pinterest", "Pinterest"],
@@ -282,14 +289,18 @@ export function BrandImagePicker({
 
   const libraryPicks: Pick[] =
     tab === "brand"
-      ? (collection?.items ?? [])
-          .filter((item) => item.kind === "image")
-          .map((item) => ({
-            id: item.id,
-            resolve: kept(item.url),
-            thumb: item.url,
-            url: item.url,
+      ? picturesOf(
+          brandDoc ?? null,
+          (collection?.items ?? []).filter((item) => item.kind === "image")
+        ).flatMap((group) =>
+          group.picks.map((p) => ({
+            id: p.url,
+            label: p.label || group.group,
+            resolve: kept(p.url),
+            thumb: p.url,
+            url: p.url,
           }))
+        )
       : photos.map((p) => {
           const url = p.originalUrl ?? p.url;
           return { id: p.id, resolve: kept(url), thumb: p.url, url };

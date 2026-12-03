@@ -1,0 +1,76 @@
+.site-section {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  align-content: center;
+  min-height: 55vh;
+  padding: clamp(2rem, 8vw, 8rem);
+  color: inherit;
+  scroll-margin-top: 1rem;
+  isolation: isolate;
+}
+.site-section--hero {
+  position: absolute;
+  inset: 15% 0 0;
+  min-height: 0;
+  pointer-events: none;
+}
+.site-section--footer {
+  min-height: 0;
+  padding-block: 2rem;
+}
+.site-section__copy {
+  position: relative;
+  max-width: 64rem;
+}
+.site-section h1,
+.site-section h2 {
+  margin: 0 0 0.4em;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  overflow-wrap: break-word;
+}
+.site-section h1 {
+  font-size: clamp(2.25rem, 6vw, 6rem);
+}
+.site-section h2 {
+  font-size: clamp(2rem, 4vw, 4rem);
+}
+.site-section__body {
+  max-width: 68ch;
+  margin: 1em 0;
+  font-size: clamp(1rem, 1.5vw, 1.4rem);
+  line-height: 1.5;
+  white-space: pre-line;
+}
+.site-section__eyebrow {
+  margin: 0 0 1em;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.site-section a {
+  color: inherit;
+  text-decoration: underline;
+  pointer-events: auto;
+}
+.site-section__shader {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  border: 0;
+}
+.site-shader-layer {
+  position: relative;
+  isolation: isolate;
+}
+.site-shader-layer__copy {
+  position: absolute;
+  inset: auto 5% 5%;
+  margin: 0;
+  white-space: pre-line;
+  pointer-events: none;
+}

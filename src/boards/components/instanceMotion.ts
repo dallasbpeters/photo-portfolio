@@ -99,7 +99,12 @@ const PLAYED =
 const SHOWN = "transform: var(--motion-to); opacity: var(--motion-to-opacity)";
 
 /** The rules that play every component's transition. */
-export const MOTION_CSS = `@keyframes instance-motion{from{transform:var(--motion-from);opacity:var(--motion-from-opacity)}to{${SHOWN}}}
+export const MOTION_CSS = `.instance__action{position:absolute;inset:0;z-index:1;pointer-events:auto;cursor:pointer;border:0;padding:0;background:transparent;color:inherit}
+.instance__action[hidden]{display:none}
+.instance[data-motion="variants"]>.instance__action{z-index:0}
+.instance[data-motion="variants"]>.instance__layer{pointer-events:none;transition:transform var(--motion-duration,200ms) var(--motion-ease,ease),opacity var(--motion-duration,200ms) var(--motion-ease,ease)}
+@media(prefers-reduced-motion:reduce){.instance[data-motion="variants"]>.instance__layer{transition:none}}
+@keyframes instance-motion{from{transform:var(--motion-from);opacity:var(--motion-from-opacity)}to{${SHOWN}}}
 .instance[data-motion="hover"],.instance[data-motion="click"]{pointer-events:auto}
 .instance[data-motion="click"]{cursor:pointer}
 .instance[data-motion="hover"]>*,.instance[data-motion="click"]>*{pointer-events:none}

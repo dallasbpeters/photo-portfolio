@@ -51,9 +51,30 @@
         say("Open this page from the page builder's Open in browser button.");
         return;
       }
+      const cacheKey = "page-preview:last";
+      let snapshot;
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(cacheKey));
+        if (saved?.id === id && typeof saved.html === "string") {
+          snapshot = saved.html;
+        }
+      } catch {
+        // The live preview also works when tab storage is unavailable.
+      }
+      const draw = (html) => {
+        document.open();
+        document.write(html);
+        document.close();
+      };
+      if (snapshot) {
+        draw(snapshot);
+      }
       const channel = new BroadcastChannel("page-preview");
       const timer = setTimeout(() => {
         channel.close();
+        if (snapshot) {
+          return;
+        }
         say(
           "The page builder didn't answer. Keep it open, then reload this tab or click Open in browser again."
         );
@@ -66,15 +87,26 @@
         if (message.type === "error") {
           clearTimeout(timer);
           channel.close();
+          if (snapshot) {
+            return;
+          }
           say(`Couldn't draw the page: ${message.message}`);
           return;
         }
         if (message.type === "page" && typeof message.html === "string") {
           clearTimeout(timer);
           channel.close();
-          document.open();
-          document.write(message.html);
-          document.close();
+          try {
+            sessionStorage.setItem(
+              cacheKey,
+              JSON.stringify({ html: message.html, id })
+            );
+          } catch {
+            // Large exports can exceed the tab storage quota.
+          }
+          if (message.html !== snapshot) {
+            draw(message.html);
+          }
         }
       };
       channel.postMessage({ id, type: "ask" });

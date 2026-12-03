@@ -1,7 +1,12 @@
 import type { KitShader } from "../../../config/kitShaders.js";
+import { cleanSectionFont } from "../../../config/sectionFont.js";
+import { ColorWell } from "../ColorWell";
 import { ShaderControls } from "../shaders/ShaderControls";
 import type { ShaderConfig } from "../shaders/shaderConfig";
+import { FramerFontField } from "./FramerFontField";
+import { FramerBrandContext } from "./FramerImageField";
 import { PageSection } from "./PageSection";
+import { SectionTextField } from "./SectionTextField";
 import type { usePageCanvas } from "./usePageCanvas";
 
 type Editor = ReturnType<typeof usePageCanvas>;
@@ -27,6 +32,24 @@ export function PageShaderFields({ editor }: { editor: Editor }) {
   };
   return (
     <PageSection title="Shader">
+      <SectionTextField
+        save={(sectionText) => patchElement({ sectionText })}
+        value={element?.sectionText ?? ""}
+      />
+      <FramerBrandContext.Provider value={editor.doc ?? null}>
+        <FramerFontField
+          onChange={(v) => patchElement({ sectionFont: cleanSectionFont(v) })}
+          title="Section font"
+          value={element?.sectionFont ?? {}}
+        />
+      </FramerBrandContext.Provider>
+      <ColorWell
+        label="Section text color"
+        onChange={(color) =>
+          patchElement({ sectionFont: { ...element?.sectionFont, color } })
+        }
+        value={String(element?.sectionFont?.color ?? element?.color)}
+      />
       <ShaderControls
         config={config}
         onChange={(next) =>

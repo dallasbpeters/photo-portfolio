@@ -1,27 +1,25 @@
-import { useEffect, useSyncExternalStore } from "react";
+import {
+  useContext,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import {
   type FramerComponent,
   type FramerControl,
+  framerScope,
+  isStageMenu,
   plainControls,
 } from "../../../config/framerComponent.js";
-
-/**
- * Where a Framer module's imports come from. Framer components import React
- * and Framer's runtime by name, so the frame maps those names to copies on
- * a CDN; unframer is the community build of Framer's runtime for use outside
- * Framer.
- */
-export const FRAMER_IMPORTS = {
-  framer: "https://esm.sh/unframer?external=react,react-dom",
-  "framer-motion":
-    "https://esm.sh/framer-motion@11.18.2?external=react,react-dom",
-  react: "https://esm.sh/react@18.3.1",
-  "react-dom": "https://esm.sh/react-dom@18.3.1",
-  "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
-  "react/jsx-runtime": "https://esm.sh/react@18.3.1/jsx-runtime",
-};
-
-export const FRAMER_CONTROLS_MESSAGE = "framer-controls";
+import {
+  FRAMER_CONTROLS_MESSAGE,
+  FRAMER_IMPORTS,
+  FRAMER_MOUNT,
+} from "./framerRuntime";
+import { SiteMarkupContext } from "./siteStates";
+import { type StageCards, stageCardMarkup } from "./stageCardMarkup";
 
 const LT = /</g;
 
@@ -31,77 +29,47 @@ const LT = /</g;
  * builder and on published sites alike, and tells its parent which property
  * controls the component has.
  */
-export const framerDocument = (component: FramerComponent): string => {
+export const framerDocument = (
+  component: FramerComponent,
+  cards?: StageCards
+): string => {
+  const menu = isStageMenu(component.url);
   const data = JSON.stringify({
+    cards: cards ?? stageCardMarkup(component),
     props: component.props,
+    stageMenu: menu,
     url: component.url,
   }).replace(LT, "\\u003c");
   const imports = JSON.stringify({ imports: FRAMER_IMPORTS });
-  return `<!doctype html><html><head><meta charset="utf-8"><style>html,body,#root{margin:0;width:100%;height:100%;overflow:hidden}#root>*{width:100%!important;height:100%!important}.framer-error{font:13px system-ui;color:#888;display:grid;place-items:center;height:100%}</style><script type="importmap">${imports}</script></head><body><div id="root"></div><script type="module">
+  return `<!doctype html><html><head><meta charset="utf-8"><style>html,body,#root{margin:0;width:100%;height:100%;overflow:hidden}#root>*{width:100%!important;height:${menu ? "auto" : "100%"}!important}.framer-error{font:13px system-ui;color:#888;display:grid;place-items:center;height:100%}</style><script type="importmap">${imports}</script></head><body><div id="root"></div><script type="module">
 const data = ${data};
 const root = document.getElementById("root");
-const pick = (c) => ({ type: c.type, title: c.title, defaultValue: c.defaultValue, options: c.options, optionTitles: c.optionTitles, min: c.min, max: c.max, step: c.step });
-try {
-  const [{ createElement }, { createRoot }, mod] = await Promise.all([import("react"), import("react-dom/client"), import(data.url)]);
-  const Component = mod.default ?? Object.values(mod).find((v) => typeof v === "function");
-  const controls = Component.propertyControls ?? {};
-  const plain = {};
-  for (const [key, c] of Object.entries(controls)) {
-    if (c && typeof c.type === "string") plain[key] = pick(c);
-  }
-  parent.postMessage({ type: "${FRAMER_CONTROLS_MESSAGE}", url: data.url, controls: JSON.parse(JSON.stringify(plain)) }, "*");
-  const props = { ...data.props };
-  for (const [key, c] of Object.entries(controls)) {
-    if (c && c.type === "responsiveimage" && typeof props[key] === "string") props[key] = { src: props[key], alt: "" };
-  }
-  createRoot(root).render(createElement(Component, { ...props, style: { width: "100%", height: "100%" } }));
-} catch (error) {
-  root.innerHTML = '<div class="framer-error">This Framer component didn\\'t load.</div>';
-  console.error(error);
-}
+${FRAMER_MOUNT}
+await mountFramer(root, data, true, () => true);
 </script></body></html>`;
 };
 
-/** Controls each loaded component reported, by module URL. */
-const controlsByUrl = new Map<string, Record<string, FramerControl>>();
+interface FrameStatus {
+  controls?: Record<string, FramerControl>;
+  error?: string;
+}
+const statuses = new Map<string, FrameStatus>();
 const listeners = new Set<() => void>();
-
-const onMessage = (event: MessageEvent) => {
-  const message = event.data as {
-    controls?: unknown;
-    type?: string;
-    url?: unknown;
-  } | null;
-  if (
-    message?.type !== FRAMER_CONTROLS_MESSAGE ||
-    typeof message.url !== "string"
-  ) {
-    return;
-  }
-  controlsByUrl.set(message.url, plainControls(message.controls));
-  for (const listener of listeners) {
-    listener();
+const notify = () => {
+  for (const fn of listeners) {
+    fn();
   }
 };
-
-const subscribe = (listener: () => void) => {
-  if (listeners.size === 0) {
-    window.addEventListener("message", onMessage);
-  }
-  listeners.add(listener);
+const subscribe = (fn: () => void) => {
+  listeners.add(fn);
   return () => {
-    listeners.delete(listener);
-    if (listeners.size === 0) {
-      window.removeEventListener("message", onMessage);
-    }
+    listeners.delete(fn);
   };
 };
-
-/** A component's property controls, once its frame has loaded it. */
-export const useFramerControls = (url: string | undefined) =>
+export const useFramerStatus = (key: string | undefined) =>
   useSyncExternalStore(
     subscribe,
-    () => (url ? controlsByUrl.get(url) : undefined),
+    () => (key ? statuses.get(key) : undefined),
     () => undefined
   );
 
@@ -109,20 +77,131 @@ export const useFramerControls = (url: string | undefined) =>
 export function FramerFrame({
   component,
   height,
+  layerId,
   width,
 }: {
   component: FramerComponent;
   height: number;
+  layerId?: string;
   width: number;
 }) {
-  // Keeps the controls listener alive while any frame is on screen.
-  useEffect(() => subscribe(() => undefined), []);
+  const publishing = useContext(SiteMarkupContext);
+  const cards = useMemo(() => stageCardMarkup(component), [component]);
+  const key = layerId ?? component.url;
+  const [attempt, setAttempt] = useState(0);
+  useLayoutEffect(() => {
+    const retry = (event: Event) => {
+      if ((event as CustomEvent).detail === key) {
+        setAttempt((n) => n + 1);
+      }
+    };
+    window.addEventListener("retry-framer-component", retry);
+    return () => window.removeEventListener("retry-framer-component", retry);
+  }, [key]);
+  if (publishing && framerScope(component) === "page") {
+    return (
+      <div
+        className="framer-page-mount"
+        data-framer-module={JSON.stringify({
+          ...(isStageMenu(component.url) ? { stageMenu: true } : {}),
+          cards,
+          props: component.props,
+          url: component.url,
+        })}
+      />
+    );
+  }
+  return (
+    <FrameRun
+      cards={cards}
+      component={component}
+      height={height}
+      id={key}
+      key={`${attempt}:${component.url}`}
+      width={width}
+    />
+  );
+}
+
+function FrameRun({
+  id: key,
+  cards,
+  component,
+  height,
+  width,
+}: {
+  id: string;
+  cards?: StageCards;
+  component: FramerComponent;
+  height: number;
+  width: number;
+}) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [doc] = useState(() => framerDocument(component, cards));
+  const message = useRef({ cards, props: component.props });
+  useLayoutEffect(() => {
+    message.current = { cards, props: component.props };
+    frame.current?.contentWindow?.postMessage(
+      { ...message.current, type: "framer-props", url: component.url },
+      "*"
+    );
+  }, [component.props, component.url, cards]);
+  useLayoutEffect(() => {
+    const node = frame.current;
+    if (!node) {
+      return;
+    }
+    statuses.delete(key);
+    notify();
+    const reportTimeout = window.setTimeout(() => {
+      statuses.set(key, {
+        error: "Timed out waiting for the Framer component.",
+      });
+      notify();
+    }, 25_000);
+    const onMessage = (event: MessageEvent) => {
+      const m = event.data;
+      if (
+        !node.contentWindow ||
+        event.source !== node.contentWindow ||
+        m?.type !== FRAMER_CONTROLS_MESSAGE ||
+        m.url !== component.url
+      ) {
+        return;
+      }
+      if (m.status !== "failed" && m.status !== "ready") {
+        return;
+      }
+      window.clearTimeout(reportTimeout);
+      if (m.status === "ready") {
+        node.contentWindow.postMessage(
+          { ...message.current, type: "framer-props", url: component.url },
+          "*"
+        );
+      }
+      statuses.set(
+        key,
+        m.status === "failed"
+          ? { error: String(m.message).slice(0, 400) }
+          : { controls: plainControls(m.controls) }
+      );
+      notify();
+    };
+    window.addEventListener("message", onMessage);
+    return () => {
+      window.clearTimeout(reportTimeout);
+      window.removeEventListener("message", onMessage);
+      statuses.delete(key);
+      notify();
+    };
+  }, [key, component.url]);
   return (
     <iframe
       className="concept-framer"
       // Its own origin: the component can't reach the page around it.
+      ref={frame}
       sandbox="allow-scripts allow-popups"
-      srcDoc={framerDocument(component)}
+      srcDoc={doc}
       style={{ border: 0, display: "block", height, width }}
       title={component.name}
     />

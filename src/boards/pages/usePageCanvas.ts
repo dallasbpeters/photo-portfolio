@@ -1,10 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import type { PageCms } from "../../../config/cmsBinding.js";
-import { createStatefulComponent } from "../../../config/componentStates.js";
-import {
-  createConcept,
-  createConceptElement,
-} from "../../../config/conceptDefaults.js";
+import { createConcept } from "../../../config/conceptDefaults.js";
 import {
   fitsAtDepth,
   groupAbove,
@@ -25,7 +21,6 @@ import {
 } from "../../../config/conceptSteps.js";
 import {
   applyConceptStyles,
-  fromStyle,
   withOverrides,
 } from "../../../config/conceptStyle.js";
 import type { KitShader } from "../../../config/kitShaders.js";
@@ -52,7 +47,6 @@ import type { Breakpoint } from "../../../config/pageRoute.js";
 import {
   MAX_CONCEPT_ELEMENTS,
   type ReviewConceptElement,
-  type ReviewConceptElementKind,
 } from "../../../config/reviewConcept.js";
 import { useKitCanvasComponents } from "../../components/admin/ReviewCanvasComponents";
 import type { BoardItem } from "../../types";
@@ -60,57 +54,12 @@ import { useActiveBrand } from "../brand/ActiveBrand";
 import { ungroupPlacement } from "./groupChildBoxes";
 import { withLiveMotion } from "./liveComponentMotion";
 import { breakpointActions, patchAtBreakpoint } from "./pageBreakpointActions";
+import { insertedElement, insertionBox } from "./pageInsertion";
 
 /** What ⌘C took, kept while the board is open so it pastes onto any page. */
 let clipboard: LayerClip | null = null;
 
 import type { LibraryPlacement } from "./pageLibraryDrag";
-
-const createPageElement = (
-  value: string,
-  kind: ReviewConceptElementKind,
-  doc: Parameters<typeof createConceptElement>[1]
-) =>
-  value === "stateful-component"
-    ? createStatefulComponent(doc)
-    : createConceptElement(kind, doc);
-
-function insertionBox(
-  page: PageDesign,
-  element: ReviewConceptElement,
-  count: number,
-  placement?: LibraryPlacement
-): PageBox {
-  const component = element.canvasComponent;
-  let width = Math.min(360, page.width - 48);
-  let height = element.kind === "navbar" ? 80 : 240;
-  if (element.kind === "navbar" || element.kind === "table") {
-    width = page.width - 48;
-  }
-  if (component) {
-    const scale = Math.min(
-      1,
-      (page.width - 48) / component.width,
-      (page.height - 48) / component.height
-    );
-    width = component.width * scale;
-    height = component.height * scale;
-  }
-  const nextBox = {
-    height: Math.min(height, page.height - 48),
-    width,
-    x: 24,
-    y: Math.min(24 + count * 48, Math.max(0, page.height - height - 24)),
-  };
-  if (placement) {
-    nextBox.x = Math.max(0, Math.min(placement.x, page.width - nextBox.width));
-    nextBox.y = Math.max(
-      0,
-      Math.min(placement.y, page.height - nextBox.height)
-    );
-  }
-  return nextBox;
-}
 
 export const usePageCanvas = (
   frame: BoardItem,
@@ -131,12 +80,23 @@ export const usePageCanvas = (
   }));
   // The active kit may finish loading after the frame editor has opened.
   // Only unsaved frames follow it; a saved frame owns its kit choice.
-  const page = pageDesignOf(frame.config) ?? {
+  const stored = pageDesignOf(frame.config) ?? {
     ...initial,
     kitId: brand?.kit?.id ?? null,
   };
-  const { data: canvasComponents = [], error: canvasError } =
-    useKitCanvasComponents(page.kitId);
+  const { data: components, error: canvasError } = useKitCanvasComponents(
+    stored.kitId
+  );
+  const canvasComponents = components ?? [];
+  // Resolve kit changes for display. Opening a preview must never write an
+  // arrangement or advance the board version in another editing window.
+  const page = useMemo(
+    () => ({
+      ...stored,
+      concept: withLiveMotion(stored.concept, components ?? []),
+    }),
+    [stored, components]
+  );
   const kit = brand?.kits.find((k) => k.id === page.kitId) ?? null;
   const doc = kit?.resolvedDoc;
   const concept = useMemo(
@@ -198,19 +158,6 @@ export const usePageCanvas = (
       onChange(clean);
     }
   };
-  // Components placed before their states were added take them now, once
-  // for each list of the kit's components that loads.
-  const synced = useRef<unknown>(null);
-  useEffect(() => {
-    if (synced.current === canvasComponents) {
-      return;
-    }
-    synced.current = canvasComponents;
-    const live = withLiveMotion(concept, canvasComponents);
-    if (live !== concept) {
-      write({ ...resolved, concept: live });
-    }
-  });
   const setElements = (next: ReviewConceptElement[]) => {
     if (step) {
       write({
@@ -352,28 +299,25 @@ export const usePageCanvas = (
     if (elements.length >= MAX_CONCEPT_ELEMENTS) {
       return;
     }
-    const style = doc?.componentStyles.find((s) => s.id === value);
-    const component = canvasComponents.find(
-      (item) => `canvas:${item.id}` === value
+    const next = insertedElement(value, doc, canvasComponents, shader, extra);
+    if (!next) {
+      return;
+    }
+    const nextBox = insertionBox(
+      page,
+      next,
+      elements.length,
+      narrow ? undefined : placement
     );
-    const kind = style?.kind ?? (value as ReviewConceptElementKind);
-    let next = createPageElement(value, component ? "canvas" : kind, doc);
-    if (component) {
-      next = { ...next, canvasComponent: component, text: component.name };
-    }
-    if (shader) {
-      next = { ...next, shader, text: shader.name };
-    }
-    if (style) {
-      next = fromStyle(next, style);
-    }
-    if (extra) {
-      next = { ...next, ...extra };
-    }
-    const nextBox = insertionBox(page, next, elements.length, placement);
+    const placed =
+      narrow && placement
+        ? withBoxesAt(resolved, narrow, {
+            [next.id]: insertionBox(layout, next, elements.length, placement),
+          })
+        : resolved;
     if (step) {
       write({
-        ...resolved,
+        ...placed,
         ...(page.grid && placement?.cell
           ? {
               grid: {

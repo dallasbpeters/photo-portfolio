@@ -48,3 +48,11 @@ it("drops triggers from plain groups and renumbers after removing a variant", ()
     )
   ).toEqual([{ from: 1, on: "click", to: 0 }]);
 });
+
+it("preserves a variant's layer-specific clicks separately from its background click", () => {
+  const root = { from: 0, on: "click", to: 1 };
+  const layer = { ...root, source: "label", to: 2 };
+  expect(
+    cleanTriggers([root, layer, layer, { ...layer, on: "hover" }], 3)
+  ).toEqual([root, layer]);
+});

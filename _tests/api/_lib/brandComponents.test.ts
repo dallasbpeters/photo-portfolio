@@ -37,12 +37,17 @@ describe("component links on layers", () => {
 });
 
 describe("component layers", () => {
-  it("takes layers with an id and a kind it knows", () => {
+  it("accepts drawable layers and rejects missing geometry", () => {
     expect(
-      cleanComponentLayers([{ kind: "text", lid: "a", x: 0, y: 0 }])
+      cleanComponentLayers([
+        { height: 20, kind: "text", lid: "a", width: 20, x: 0, y: 0 },
+      ])
     ).toHaveLength(1);
     expect(cleanComponentLayers([{ kind: "op", lid: "a" }])).toBeNull();
     expect(cleanComponentLayers([{ kind: "text" }])).toBeNull();
+    expect(
+      cleanComponentLayers([{ kind: "text", lid: "a", x: 0, y: 0 }])
+    ).toBeNull();
     expect(cleanComponentLayers([])).toBeNull();
     expect(
       cleanComponentLayers([{ kind: "text", lid: "a", x: Number.NaN }])

@@ -94,3 +94,19 @@ it("carries the states onto a page", () => {
     motion: cleanMotion(clouds),
   });
 });
+
+it("retains independent clicks on two layer IDs and prunes missing sources and states", () => {
+  const open = { from: "start", source: "menu", to: "drift" };
+  const close = { from: "drift", source: "close", to: "start" };
+  const interactions = [
+    open,
+    close,
+    open,
+    { ...open, source: "deleted" },
+    { ...close, to: "gone" },
+  ];
+  expect(
+    cleanMotion({ ...clouds, interactions }, new Set(["menu", "close"]))
+      ?.interactions
+  ).toEqual([open, close]);
+});

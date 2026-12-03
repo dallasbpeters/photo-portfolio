@@ -114,3 +114,14 @@
   pointer-events: none;
   opacity: 0;
 }
+
+.page-design__sheet [data-editor-hidden] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.page-design__playback {
+  display: block;
+  width: 100%;
+  border: 0;
+}

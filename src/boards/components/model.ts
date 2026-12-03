@@ -94,6 +94,8 @@ export interface BrandComponent {
   kitId: string;
   layers: ComponentLayer[];
   name: string;
+  /** Fields explicitly overridden on a page snapshot, keyed by layer ID and property. */
+  pageFields?: string[];
   /** Where it sat in the frame it was made in, and that frame's size. */
   placement: {
     /**

@@ -1,23 +1,21 @@
-import { useId, useState } from "react";
+import { useState } from "react";
 import {
   editableControls,
   type FramerComponent,
-  type FramerControl,
-  type FramerValue,
   framerModuleUrl,
+  framerScope,
+  isStageMenu,
 } from "../../../config/framerComponent.js";
-import { useFramerControls } from "../../components/review/FramerFrame";
-import { Checkbox } from "../../components/ui/checkbox";
+import { useFramerStatus } from "../../components/review/FramerFrame";
 import { Input } from "../../components/ui/input";
-import { ColorWell } from "../ColorWell";
-import { PageField, PageNumber, PageSelect } from "./PageFields";
+import { useActiveBrand } from "../brand/ActiveBrand";
+import { ControlField } from "./FramerControlField";
+import { FramerBrandContext } from "./FramerImageField";
+import { PageField, PageSelect } from "./PageFields";
 import { PageSection } from "./PageSection";
 import type { usePageCanvas } from "./usePageCanvas";
 
 type Editor = ReturnType<typeof usePageCanvas>;
-
-const titleOf = (key: string, control: FramerControl) =>
-  control.title || key.replace(/([a-z])([A-Z])/g, "$1 $2");
 
 function TextField({
   label,
@@ -44,95 +42,18 @@ function TextField({
   );
 }
 
-/** One property control as a field. */
-function ControlField({
-  control,
-  name,
-  onChange,
-  value,
-}: {
-  control: FramerControl;
-  name: string;
-  onChange: (value: FramerValue) => void;
-  value: FramerValue | undefined;
-}) {
-  const id = useId();
-  const label = titleOf(name, control);
-  const current = value ?? control.defaultValue;
-  if (control.type === "boolean") {
-    return (
-      <label className="review-concepts__check" htmlFor={id}>
-        <Checkbox
-          checked={current === true}
-          id={id}
-          onChange={(event) => onChange(event.target.checked)}
-        />
-        {label}
-      </label>
-    );
-  }
-  if (control.type === "number") {
-    return (
-      <PageNumber
-        label={label}
-        max={control.max ?? 100_000}
-        min={control.min ?? -100_000}
-        onChange={onChange}
-        value={typeof current === "number" ? current : 0}
-      />
-    );
-  }
-  if (control.type === "enum" && control.options?.length) {
-    return (
-      <PageSelect
-        label={label}
-        onChange={(picked) =>
-          onChange(
-            control.options?.find((option) => String(option) === picked) ??
-              picked
-          )
-        }
-        options={control.options.map((option, index) => ({
-          label: control.optionTitles?.[index] ?? String(option),
-          value: String(option),
-        }))}
-        value={String(current ?? control.options[0])}
-      />
-    );
-  }
-  if (control.type === "color") {
-    return (
-      <PageField label={label}>
-        {/* No variables: the component draws in its own frame, where
-            the page's variables don't reach. */}
-        <ColorWell
-          label={label}
-          noVars
-          onChange={onChange}
-          value={typeof current === "string" && current ? current : "#000000"}
-        />
-      </PageField>
-    );
-  }
-  return (
-    <TextField
-      label={label}
-      onChange={onChange}
-      type={control.type === "string" ? "text" : "url"}
-      value={typeof current === "string" ? current : ""}
-    />
-  );
-}
-
 /**
  * A Framer layer's settings: the link it loads, and a field for each of the
  * component's property controls once it has loaded on the canvas.
  */
 export function PageFramerFields({ editor }: { editor: Editor }) {
   const { element, patchElement } = editor;
+  const brand = useActiveBrand();
+  const imageKit = editor.page.kitId ? editor.doc : brand?.kit?.resolvedDoc;
   const framer = element?.kind === "framer" ? element.framer : undefined;
   const [link, setLink] = useState(framer?.url ?? "");
-  const controls = useFramerControls(framer?.url);
+  const status = useFramerStatus(element?.id);
+  const controls = status?.controls;
   if (!framer) {
     return null;
   }
@@ -148,7 +69,7 @@ export function PageFramerFields({ editor }: { editor: Editor }) {
           setLink(value);
           const url = framerModuleUrl(value);
           if (url && url !== framer.url) {
-            set({ props: {}, url });
+            set({ props: {}, scope: undefined, url });
           }
         }}
         type="url"
@@ -160,23 +81,62 @@ export function PageFramerFields({ editor }: { editor: Editor }) {
           https://framer.com/m/.
         </p>
       ) : null}
-      {fields.map(([name, control]) => (
-        <ControlField
-          control={control}
-          key={name}
-          name={name}
-          onChange={(value) =>
-            set({ props: { ...framer.props, [name]: value } })
+      {isStageMenu(framer.url) ? (
+        <PageField label="Playback context">
+          <span title="Stage Menu moves the page when it opens.">
+            Whole page
+          </span>
+        </PageField>
+      ) : (
+        <PageSelect
+          label="Playback context"
+          onChange={(scope) =>
+            set({ scope: scope === "page" ? "page" : "layer" })
           }
-          value={framer.props[name]}
+          options={[
+            { label: "Component layer", value: "layer" },
+            { label: "Whole page", value: "page" },
+          ]}
+          value={framerScope(framer)}
         />
-      ))}
+      )}
+      <FramerBrandContext.Provider value={imageKit ?? null}>
+        {fields.map(([name, control]) => (
+          <ControlField
+            control={control}
+            key={name}
+            name={name}
+            onChange={(value) =>
+              set({ props: { ...framer.props, [name]: value } })
+            }
+            value={framer.props[name]}
+          />
+        ))}
+      </FramerBrandContext.Provider>
       {controls && fields.length === 0 ? (
         <p className="page-builder__hint">
           This component has no properties to set.
         </p>
       ) : null}
-      {controls ? null : (
+      {status?.error ? (
+        <div role="status">
+          <p className="page-builder__hint">{status.error}</p>
+          <button
+            className="page-builder__button"
+            onClick={() =>
+              window.dispatchEvent(
+                new CustomEvent("retry-framer-component", {
+                  detail: element?.id,
+                })
+              )
+            }
+            type="button"
+          >
+            Retry loading
+          </button>
+        </div>
+      ) : null}
+      {controls || status?.error ? null : (
         <p className="page-builder__hint">
           Its properties show here once it loads on the canvas.
         </p>

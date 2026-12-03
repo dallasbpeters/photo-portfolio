@@ -6,7 +6,7 @@ import {
 } from "../../components/componentEditorEvents";
 import { instanceOf } from "../../components/model";
 import { MotionStatesBar } from "./MotionStatesBar";
-import type { useComponents } from "./useComponents";
+import { editLinkOf, type useComponents } from "./useComponents";
 import { useMotionStates } from "./useMotionStates";
 
 /**
@@ -37,6 +37,7 @@ export const useComponentScreen = ({
   onChange,
   onClose,
   panels,
+  selected,
 }: {
   comps: ReturnType<typeof useComponents>;
   /** The copy this editor opens, when it is a component's own screen. */
@@ -44,6 +45,7 @@ export const useComponentScreen = ({
   items: BoardItem[];
   onChange: (next: BoardItem[]) => void;
   onClose: () => void;
+  selected: BoardItem | null;
   panels: { className: string; style: Record<string, string> };
 }) => {
   const started = useRef<boolean>(false);
@@ -82,7 +84,11 @@ export const useComponentScreen = ({
     };
   }
   return {
-    bar: createElement(MotionStatesBar, { editing: comps.editing, states }),
+    bar: createElement(MotionStatesBar, {
+      editing: comps.editing,
+      source: selected ? editLinkOf(selected)?.l : undefined,
+      states,
+    }),
     className: `${panels.className} creative--side-hidden`,
     finish: () => {
       const now = states.settled();

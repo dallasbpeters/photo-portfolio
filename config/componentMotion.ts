@@ -88,7 +88,18 @@ export interface MotionTransition {
   trigger: MotionTrigger;
 }
 
+export interface VariantInteraction {
+  delay?: number;
+  duration?: number;
+  easing?: MotionEasing;
+  from: string;
+  /** Absent for a click on the whole component. */
+  source?: string;
+  to: string;
+}
+export const MAX_VARIANT_INTERACTIONS = 48;
 export interface ComponentMotion {
+  interactions?: VariantInteraction[];
   /** The first is the component as drawn; its layers are always empty. */
   states: MotionState[];
   /** The first is the one that plays. */
@@ -159,8 +170,70 @@ const pick = <T extends string>(
   fallback: T
 ): T => (list.includes(v as T) ? (v as T) : fallback);
 
+function interactionTiming(rule: Record<string, unknown>) {
+  const duration = num(rule.duration, 0, MAX_MS);
+  const delay = num(rule.delay, 0, MAX_MS);
+  return {
+    ...(duration === undefined ? {} : { duration }),
+    ...(delay === undefined ? {} : { delay }),
+    ...(rule.easing === undefined
+      ? {}
+      : { easing: pick(MOTION_EASINGS, rule.easing, "easeInOut") }),
+  };
+}
+
+function cleanInteractions(
+  value: unknown,
+  ids: ReadonlySet<string>,
+  layerIds?: ReadonlySet<string>
+) {
+  const interactions: VariantInteraction[] = [];
+  const used = new Set<string>();
+  for (const raw of Array.isArray(value)
+    ? value.slice(0, MAX_VARIANT_INTERACTIONS)
+    : []) {
+    const rule = bag(raw);
+    if (!rule) {
+      continue;
+    }
+    const { from, source, to } = rule;
+    if (
+      typeof from !== "string" ||
+      typeof to !== "string" ||
+      !ids.has(from) ||
+      !ids.has(to) ||
+      from === to
+    ) {
+      continue;
+    }
+    if (
+      source !== undefined &&
+      (typeof source !== "string" ||
+        !ID.test(source) ||
+        (layerIds && !layerIds.has(source)))
+    ) {
+      continue;
+    }
+    const key = `${from}:${source ?? ""}`;
+    if (used.has(key)) {
+      continue;
+    }
+    used.add(key);
+    interactions.push({
+      ...interactionTiming(rule),
+      from,
+      to,
+      ...(typeof source === "string" ? { source } : {}),
+    });
+  }
+  return interactions;
+}
+
 /** A component's motion, or undefined when it has fewer than two states. */
-export const cleanMotion = (value: unknown): ComponentMotion | undefined => {
+export const cleanMotion = (
+  value: unknown,
+  layerIds?: ReadonlySet<string>
+): ComponentMotion | undefined => {
   const o = bag(value);
   if (!(o && Array.isArray(o.states))) {
     return undefined;
@@ -194,7 +267,12 @@ export const cleanMotion = (value: unknown): ComponentMotion | undefined => {
         trigger: pick(MOTION_TRIGGERS, t.trigger, "loop"),
       })
     );
-  return { states, transitions };
+  const interactions = cleanInteractions(o.interactions, ids, layerIds);
+  return {
+    states,
+    transitions,
+    ...(interactions.length ? { interactions } : {}),
+  };
 };
 
 /** The transition a component plays, with its two states, if it has one. */

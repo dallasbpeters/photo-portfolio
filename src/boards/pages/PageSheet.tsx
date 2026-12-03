@@ -12,6 +12,7 @@ import {
   trackCss,
   tracksOf,
 } from "../../../config/pageFrameGrid.js";
+import type { PageInteractions } from "../../../config/pageInteractions.js";
 import {
   PageLayersContext,
   type SheetLink,
@@ -29,12 +30,13 @@ export type { SheetLink } from "../../components/review/pageLayers";
 const nestedLayers = (
   page: PageDesign,
   roots: ReadonlySet<string>,
-  linked: boolean
+  linked: boolean,
+  interactions: PageInteractions | undefined
 ): Set<string> => {
-  const rules = page.interactions?.rules ?? [];
+  const rules = interactions?.rules ?? [];
   const ids = [
     ...rules.flatMap((rule) => [rule.source, rule.target]),
-    ...(page.interactions?.hidden ?? []),
+    ...(interactions?.hidden ?? []),
     ...(linked ? Object.keys(page.links ?? {}) : []),
   ];
   return new Set(ids.filter((id) => !roots.has(id)));
@@ -51,6 +53,7 @@ const nestedLayers = (
  */
 export function PageSheet({
   page,
+  interactions = page.interactions,
   step,
   scale = 1,
   sheetRef,
@@ -58,6 +61,7 @@ export function PageSheet({
   layerControl,
   linkOf,
   markIds = false,
+  editing = false,
   children,
 }: {
   children?: ReactNode;
@@ -65,7 +69,9 @@ export function PageSheet({
   linkOf?: (id: string) => SheetLink | null;
   /** The builder: every element carries its id, for picking inside groups. */
   markIds?: boolean;
+  editing?: boolean;
   page: PageDesign;
+  interactions?: PageInteractions;
   scale?: number;
   selectedChild?: string | null;
   sheetRef?: Ref<HTMLDivElement>;
@@ -80,7 +86,9 @@ export function PageSheet({
   const { concept } = page;
   const roots = new Set(step?.elements.map((el) => el.id));
   const layers = {
-    ids: nestedLayers(page, roots, Boolean(linkOf)),
+    editing,
+    hidden: new Set(interactions?.hidden),
+    ids: nestedLayers(page, roots, Boolean(linkOf), interactions),
     linkOf,
   };
   return (
@@ -140,9 +148,16 @@ export function PageSheet({
           return (
             <div
               className="page-design__component"
+              data-editor-hidden={
+                (editing && layers.hidden.has(element.id)) || undefined
+              }
               data-group={element.kind === "group" || undefined}
+              data-ix-hidden={
+                (!editing && layers.hidden.has(element.id)) || undefined
+              }
               data-page-layer={element.id}
               data-side-panel={sidePanel || undefined}
+              inert={layers.hidden.has(element.id)}
               key={element.id}
               style={
                 cell
@@ -168,7 +183,8 @@ export function PageSheet({
               ) : (
                 content
               )}
-              {layerControl?.(element.id, layerText(element) || element.kind)}
+              {!layers.hidden.has(element.id) &&
+                layerControl?.(element.id, layerText(element) || element.kind)}
             </div>
           );
         })}

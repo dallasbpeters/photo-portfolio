@@ -1,13 +1,82 @@
 import { type CSSProperties, type ReactNode, useContext, useRef } from "react";
+import { triggerSource } from "../../../config/componentTriggers.js";
 import { effectsProps } from "../../../config/conceptEffects.js";
 import { flexSize } from "../../../config/conceptFlex.js";
 import { layoutItemStyle } from "../../../config/conceptLayoutItem.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
-import { PageLayersContext } from "./pageLayers";
+import { PageLayersContext, type SheetLink } from "./pageLayers";
+import { CanvasTriggerContext } from "./siteStates";
 import { useAppear } from "./useAppear";
 import "./ConceptEffects.css";
 import "./ConceptItemFrame.css";
 
+function useVariantAction(element: ReviewConceptElement, children: ReactNode) {
+  const rules = useContext(CanvasTriggerContext);
+  const elementRules = rules.filter((t) => t.elementId === element.id);
+  const action = elementRules.find((t) => !t.source);
+  const scoped =
+    element.kind === "canvas" && elementRules.some((t) => t.source);
+  const content = scoped ? (
+    <CanvasTriggerContext.Provider
+      value={elementRules.map((t) => ({
+        ...t,
+        elementId: undefined,
+        source: t.source,
+      }))}
+    >
+      {children}
+    </CanvasTriggerContext.Provider>
+  ) : (
+    children
+  );
+  return { action, content, scoped };
+}
+
+function FrameContent({
+  element,
+  action,
+  link,
+  children,
+}: {
+  element: ReviewConceptElement;
+  action: boolean;
+  link: SheetLink | null;
+  children: ReactNode;
+}) {
+  if (link) {
+    return (
+      <a
+        className="page-design__layer-link"
+        href={link.href}
+        {...(link.external
+          ? { rel: "noopener noreferrer", target: "_blank" }
+          : {})}
+      >
+        {children}
+      </a>
+    );
+  }
+  return (
+    <>
+      {action ? <KeyboardAction element={element} /> : null}
+      {children}
+    </>
+  );
+}
+function KeyboardAction({ element }: { element: ReviewConceptElement }) {
+  if (element.kind === "button") {
+    return null;
+  }
+  return (
+    <button
+      aria-label={element.layerName || element.text || element.kind}
+      className="sr-only"
+      type="button"
+    >
+      Change variant
+    </button>
+  );
+}
 /**
  * The box an element takes in a stack or grid when it sizes, places or
  * animates itself: flex grow and shrink, Framer's Fixed, Fill, Fit and %
@@ -28,21 +97,30 @@ export function ConceptItemFrame({
   useAppear(ref, effects?.appear);
   const layers = useContext(PageLayersContext);
   // A layer inside a group that links or reacts gets a box with its id.
+  const { action, scoped, content } = useVariantAction(element, children);
   const named = layers?.ids.has(element.id) ?? false;
+  const hidden = named && layers?.hidden.has(element.id);
   const link = named ? (layers?.linkOf?.(element.id) ?? null) : null;
-  if (!(flex || layoutItem || effects || fillGroup || named)) {
-    return children;
+  if (
+    !(flex || layoutItem || effects || fillGroup || named || action || scoped)
+  ) {
+    return content;
   }
   const fx = effects ? effectsProps(effects) : null;
   return (
     <div
       className="concept-flex-item"
+      data-editor-hidden={(hidden && layers?.editing) || undefined}
       data-fill-group={fillGroup || undefined}
       data-full-height={element.fullHeight || undefined}
       data-h={layoutItem?.height?.mode}
+      data-ix-hidden={(hidden && !layers?.editing) || undefined}
       data-kind={element.kind}
       data-page-layer={named ? element.id : undefined}
+      data-variant-element={scoped ? element.id : undefined}
+      data-variant-source={action && triggerSource(action)}
       data-w={layoutItem?.width?.mode}
+      inert={hidden}
       {...fx?.attrs}
       ref={ref}
       style={
@@ -53,19 +131,9 @@ export function ConceptItemFrame({
         } as CSSProperties
       }
     >
-      {link ? (
-        <a
-          className="page-design__layer-link"
-          href={link.href}
-          {...(link.external
-            ? { rel: "noopener noreferrer", target: "_blank" }
-            : {})}
-        >
-          {children}
-        </a>
-      ) : (
-        children
-      )}
+      <FrameContent action={Boolean(action)} element={element} link={link}>
+        {content}
+      </FrameContent>
     </div>
   );
 }

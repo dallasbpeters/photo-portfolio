@@ -26,6 +26,10 @@ import { FrameOpenProvider, frameLink } from "../../boards/FrameOpenContext";
 import { useBoardHistory } from "../../boards/hooks/useBoardHistory";
 import { useGraphRun } from "../../boards/hooks/useGraphRun";
 import { useVideoNode, useVideoRunner } from "../../boards/hooks/useVideoNode";
+import {
+  PageSaveContext,
+  pageSaveLabel,
+} from "../../boards/pages/pageSaveStatus";
 import { CommentsPanel } from "../../boards/panels/CommentsPanel";
 import { ElementModal } from "../../boards/panels/ElementModal";
 import { InsertPalette } from "../../boards/panels/InsertPalette";
@@ -146,6 +150,7 @@ function BoardEditorBody({
     changeConfig,
     changeWires,
     detachSource,
+    isStale,
     pending,
     publicUrl,
     publish,
@@ -243,7 +248,6 @@ function BoardEditorBody({
     change,
     items,
   });
-  // The Studio's live shaders go through the vector tools, made below.
   const addShaderRef = useRef<
     ((stack: ShaderConfig, fromItemId: string | null) => void) | null
   >(null);
@@ -324,54 +328,46 @@ function BoardEditorBody({
   return (
     <BoardProviders boardId={boardId} colors={colors}>
       <SocialBrandSync change={change} items={items} />
-      {/* `text-board-ink` establishes the board's own writing color for
-          everything inside. Without it the subtree inherits the *site's*
-          foreground — the branded near-white that SiteSettingsProvider pins to
-          <html> — so anything without an explicit color came out white on a
-          white board. The site's palette is right for the site and has no say
-          here. */}
-      {/* data-surface re-points --btn-* at the board's ink (see index.css). */}
       <CustomCursor cursorColor="#9100FF" userName={displayName} />
       <div
         className="board"
         data-editing={editorNode ? "" : undefined}
         data-surface="board"
       >
-        {/* Wraps rather than overflowing: the palette has grown past what fits on
-          one line at laptop width, and a row of shrink-0 buttons pushed Publish
-          and Close off the edge instead of moving them down. */}
-        <BoardStatusBar
-          isDirty={isDirty}
-          isSaving={isSaving}
-          onRename={() => void rename()}
-          onSwitch={(to) => void close(() => navigate(to))}
-          title={board?.title ?? "Board"}
-        />
+        {!frameDesign.designer && (
+          <>
+            <BoardStatusBar
+              isDirty={isDirty}
+              isSaving={isSaving}
+              onRename={() => void rename()}
+              onSwitch={(to) => void close(() => navigate(to))}
+              title={board?.title ?? "Board"}
+            />
 
-        <BoardHeaderPanel>
-          <BoardHeaderActions
-            board={board}
-            commentCount={comments.length}
-            hasNodes={items.some((item) => item.kind === "op")}
-            isPublishing={isPublishing}
-            isRunning={graphRun.isRunning}
-            items={items}
-            onCancelRun={() => graphRun.cancel()}
-            onClose={() => void close(onClose)}
-            onPublish={() => void publish(!board?.isPublic)}
-            onRun={() => void graphRun.runBoard()}
-            onToggleAgent={() => setShowAgent((open) => !open)}
-            onToggleComments={() => setShowComments((open) => !open)}
-            onToggleFrames={() => setShowFrames((open) => !open)}
-            publicUrl={publicUrl}
-            showAgent={showAgent}
-            showComments={showComments}
-            showFrames={showFrames}
-          />
-        </BoardHeaderPanel>
+            <BoardHeaderPanel>
+              <BoardHeaderActions
+                board={board}
+                commentCount={comments.length}
+                hasNodes={items.some((item) => item.kind === "op")}
+                isPublishing={isPublishing}
+                isRunning={graphRun.isRunning}
+                items={items}
+                onCancelRun={() => graphRun.cancel()}
+                onClose={() => void close(onClose)}
+                onPublish={() => void publish(!board?.isPublic)}
+                onRun={() => void graphRun.runBoard()}
+                onToggleAgent={() => setShowAgent((open) => !open)}
+                onToggleComments={() => setShowComments((open) => !open)}
+                onToggleFrames={() => setShowFrames((open) => !open)}
+                publicUrl={publicUrl}
+                showAgent={showAgent}
+                showComments={showComments}
+                showFrames={showFrames}
+              />
+            </BoardHeaderPanel>
+          </>
+        )}
 
-        {/* The layer every board overlay belongs in. Named so a panel escaping
-            its own transform has somewhere to escape to — see ElementsTab. */}
         <div className="board__overlays" data-board-overlays>
           <BoardImagesContext.Provider value={frameDesign.pictures}>
             <FloatingTools
@@ -464,7 +460,11 @@ function BoardEditorBody({
                 />
               </BoardLayerProviders>
             </NodeStyleScope>
-            {frameDesign.designer}
+            <PageSaveContext.Provider
+              value={pageSaveLabel(isStale, isSaving, isDirty)}
+            >
+              {frameDesign.designer}
+            </PageSaveContext.Provider>
           </FrameOpenProvider>
 
           <BoardEditorDialogs
