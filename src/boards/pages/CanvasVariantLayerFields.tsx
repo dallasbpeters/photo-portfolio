@@ -15,6 +15,7 @@ import { withCanvasValue } from "./PageCanvasPropFields";
 import { PageField, PageNumber, PageSelect } from "./PageFields";
 import { PageSection } from "./PageSection";
 import type { usePageCanvas } from "./usePageCanvas";
+import { VariantTiming } from "./VariantTiming";
 
 export const CanvasLayerPick = createContext<{
   picked: { variant: string; lid: string } | null;
@@ -38,18 +39,27 @@ export function CanvasVariantLayerFields({
   if (!(variant && owner.group)) {
     return null;
   }
+  const target = editor.element;
+  if (!target) {
+    return null;
+  }
+  const elementId = target.id === variant.id ? undefined : target.id;
   const choice =
-    selection?.picked?.variant === variant.id ? selection.picked.lid : local;
+    selection?.picked?.variant === target.id ? selection.picked.lid : local;
   const layer =
     component.layers.find((l) => l.lid === choice) ?? component.layers[0];
   if (!layer) {
     return null;
   }
   const save = (canvasComponent: BrandComponent) =>
-    editor.patchElement({ canvasComponent }, false, variant.id);
+    editor.patchElement({ canvasComponent }, false, target.id);
   const rules = owner.group.triggers ?? [];
   const rule = rules.find(
-    (r) => r.from === index && r.source === layer.lid && r.on === "click"
+    (r) =>
+      r.elementId === elementId &&
+      r.from === index &&
+      r.source === layer.lid &&
+      r.on === "click"
   );
   const options = component.layers.map((l, i) => ({
     label: l.body?.trim().slice(0, 60) || `${l.kind} ${i + 1}`,
@@ -61,7 +71,7 @@ export function CanvasVariantLayerFields({
         label="Layer in variant"
         onChange={(lid) => {
           setLocal(lid);
-          selection?.pick(variant.id, lid);
+          selection?.pick(target.id, lid);
         }}
         options={options}
         value={layer.lid}
@@ -76,6 +86,8 @@ export function CanvasVariantLayerFields({
           const next = rules.filter((r) => r !== rule);
           if (value !== "none" && next.length < MAX_TRIGGERS) {
             next.push({
+              ...rule,
+              ...(elementId ? { elementId } : {}),
               from: index,
               on: "click",
               source: layer.lid,
@@ -96,6 +108,25 @@ export function CanvasVariantLayerFields({
         ]}
         value={rule ? String(rule.to) : "none"}
       />
+      {rule && (
+        <VariantTiming
+          layer
+          onChange={(next) =>
+            editor.patchElement(
+              {
+                group: {
+                  ...owner.group,
+                  elements: owner.group?.elements ?? [],
+                  triggers: rules.map((r) => (r === rule ? next : r)),
+                },
+              },
+              false,
+              owner.id
+            )
+          }
+          trigger={rule}
+        />
+      )}
       {layerDimensions.map((key) => {
         const opacity = key === "opacity";
         const size = key === "width" || key === "height";

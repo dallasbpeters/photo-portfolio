@@ -10,6 +10,7 @@ import {
   runInstanceMotion,
 } from "../boards/components/instanceMotion";
 import effectsCss from "../components/review/ConceptEffects.css?raw";
+import { observeCanvasArtwork } from "../components/review/observeCanvasArtwork";
 import {
   INTERACTION_CSS,
   pageInteractionsScript,
@@ -118,6 +119,9 @@ export const siteDocument = (input: SiteDocumentInput): string => {
     : { css: "", script: "" };
   // Component variants with triggers (ComponentStateView.tsx), then the
   // page's interactions, which may ask those components to move.
+  const artwork = body.includes("data-artwork-width")
+    ? `\n<script>document.querySelectorAll("[data-artwork-width]").forEach(${observeCanvasArtwork.toString()});</script>`
+    : "";
   const states = body.includes("data-states")
     ? `\n<script>${siteStatesScript()}</script>`
     : "";
@@ -131,5 +135,5 @@ export const siteDocument = (input: SiteDocumentInput): string => {
   const interactions = input.interactions
     ? `\n<script>${pageInteractionsScript(input.interactions)}</script>`
     : "";
-  return `<!doctype html>\n<html lang="en">\n<head>\n${head.join("\n")}${effects.css ? `\n${effects.css}` : ""}${motion.css}\n</head>\n<body>\n${body}\n<script>${FIT_SCRIPT}</script>${effects.script}${motion.script}${states}${interactions}\n</body>\n</html>\n`;
+  return `<!doctype html>\n<html lang="en">\n<head>\n${head.join("\n")}${effects.css ? `\n${effects.css}` : ""}${motion.css}\n</head>\n<body>\n${body}\n<script>${FIT_SCRIPT}</script>${artwork}${effects.script}${motion.script}${states}${interactions}\n</body>\n</html>\n`;
 };

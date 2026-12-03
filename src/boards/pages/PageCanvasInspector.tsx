@@ -392,7 +392,12 @@ function ElementSettings({
   const owner = selectedComponent(editor);
   const isVariant = (owner?.index ?? null) !== null;
   const variantName =
-    owner && owner.index !== null ? stateLabel(element, owner.index) : null;
+    owner && owner.index !== null
+      ? stateLabel(
+          owner.component.group?.elements[owner.index] ?? element,
+          owner.index
+        )
+      : null;
   const name = layerText(element);
   return (
     <>
@@ -415,6 +420,7 @@ function ElementSettings({
           only while it shows.
         </p>
       ) : null}
+      <PageVariantFields editor={editor} onEdit={onEditComponent} />
       <CanvasSettings editor={editor} onEditComponent={onEditComponent} />
       <PageCanvasPropFields element={element} onChange={patchElement} />
       <PageFramerFields editor={editor} key={element.id} />
@@ -501,7 +507,6 @@ function ElementSettings({
       />
       <PageLinkFields editor={editor} id={element.id} />
       <CmsLayerFields editor={editor} />
-      <PageVariantFields editor={editor} onEdit={onEditComponent} />
       <PageInteractionFields editor={editor} />
       <PageSection
         open={

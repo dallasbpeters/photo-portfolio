@@ -87,7 +87,6 @@ export const useComponentScreen = ({
     bar: createElement(MotionStatesBar, {
       editing: comps.editing,
       source: selected ? editLinkOf(selected)?.l : undefined,
-      sourceName: selected?.body || selected?.kind,
       states,
     }),
     className: `${panels.className} creative--side-hidden`,

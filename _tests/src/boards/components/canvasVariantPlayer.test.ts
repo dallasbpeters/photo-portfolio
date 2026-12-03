@@ -52,3 +52,31 @@ it("switches only the clicked instance and returns focus to the visible action",
     b.remove();
   }
 });
+
+it("waits for the clicked connection and uses its duration and easing", async () => {
+  const host = menu();
+  const program = JSON.parse(host.dataset.motionVariants ?? "{}");
+  Object.assign(program.interactions[0], {
+    curve: "linear",
+    delay: 30,
+    duration: 650,
+  });
+  host.dataset.motionVariants = JSON.stringify(program);
+  const stop = startCanvasVariants(host);
+  try {
+    host.querySelector("button")?.click();
+    expect(host.dataset.activeVariant).toBe("closed");
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(host.dataset.activeVariant).toBe("open");
+    expect(
+      host.querySelector<HTMLElement>("[data-motion-poses]")?.style
+        .transitionDuration
+    ).toBe("650ms");
+    expect(
+      host.querySelector<HTMLElement>("[data-motion-poses]")?.style
+        .transitionTimingFunction
+    ).toBe("linear");
+  } finally {
+    stop();
+  }
+});

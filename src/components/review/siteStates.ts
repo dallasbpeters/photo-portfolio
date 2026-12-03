@@ -1,7 +1,9 @@
 import { createContext } from "react";
+import { EASING_CSS } from "../../../config/componentMotion.js";
 import {
   DEFAULT_DURATION,
   type StateTrigger,
+  triggerSource,
 } from "../../../config/componentTriggers.js";
 
 /** True while a page is drawn as static markup for a published site. */
@@ -11,14 +13,22 @@ export const SiteMarkupContext = createContext(false);
 interface StatesData {
   /** The variant shown first. */
   i: number;
-  t: StateTrigger[];
+  t: (StateTrigger & { curve?: string })[];
 }
 
 /** A component's triggers as the page script reads them. */
 export const statesData = (active: number, triggers: StateTrigger[]) =>
-  JSON.stringify({ i: active, t: triggers } satisfies StatesData);
+  JSON.stringify({
+    i: active,
+    t: triggers.map((t) => ({
+      ...t,
+      source: triggerSource(t),
+      ...(t.easing ? { curve: EASING_CSS[t.easing] } : {}),
+    })),
+  } satisfies StatesData);
 
 interface Live {
+  curve?: string;
   dur: number;
   held?: "hover" | "press" | "page";
   i: number;
@@ -46,11 +56,13 @@ export function runSiteStates(doc: ParentNode, defaultDuration: number) {
     );
     let live: Live = { dur: 0, i: data.i };
     let timer = 0;
+    let clickTimer = 0;
     const from = (on: string, source?: string) =>
       data.t.find(
         (t) => t.from === live.i && t.on === on && t.source === source
       );
     const show = () => {
+      window.clearTimeout(clickTimer);
       variants.forEach((variant, index) => {
         variant.hidden = index !== live.i;
         if (index === live.i) {
@@ -58,6 +70,7 @@ export function runSiteStates(doc: ParentNode, defaultDuration: number) {
           variant.style.animation = "none";
           variant.getBoundingClientRect();
           variant.style.animation = "";
+          variant.style.animationTimingFunction = live.curve ?? "";
           variant.style.animationDuration = `${live.dur}ms`;
         }
       });
@@ -67,9 +80,13 @@ export function runSiteStates(doc: ParentNode, defaultDuration: number) {
         timer = window.setTimeout(() => go(delayed), delayed.delay ?? 0);
       }
     };
-    const go = (trigger: StateTrigger | undefined, held?: Live["held"]) => {
+    const go = (
+      trigger: StatesData["t"][number] | undefined,
+      held?: Live["held"]
+    ) => {
       if (trigger) {
         live = {
+          curve: trigger.curve,
           dur: trigger.duration ?? defaultDuration,
           held,
           i: trigger.to,
@@ -80,7 +97,7 @@ export function runSiteStates(doc: ParentNode, defaultDuration: number) {
     };
     const release = (held: "hover" | "press") => {
       if (live.held === held && live.prev) {
-        live = { ...live.prev, dur: live.dur };
+        live = { ...live.prev, curve: live.curve, dur: live.dur };
         show();
       }
     };
@@ -116,9 +133,23 @@ export function runSiteStates(doc: ParentNode, defaultDuration: number) {
       ) {
         return;
       }
-      const source = event.target.closest<HTMLElement>("[data-variant-source]")
-        ?.dataset.variantSource;
-      go(from("click", source) ?? from("click"));
+      const button = event.target.closest<HTMLElement>("[data-variant-source]");
+      const raw = button?.dataset.variantSource;
+      const owner = button?.closest<HTMLElement>("[data-variant-element]")
+        ?.dataset.variantElement;
+      const source =
+        owner && raw && !raw.includes(":") ? `${owner}:${raw}` : raw;
+      const rule = from("click", source) ?? from("click");
+      if (!rule) {
+        return;
+      }
+      event.preventDefault();
+      window.clearTimeout(clickTimer);
+      if (rule.delay) {
+        clickTimer = window.setTimeout(() => go(rule), rule.delay);
+      } else {
+        go(rule);
+      }
     });
     host.addEventListener("pointerdown", () => go(from("press"), "press"));
     host.addEventListener("pointerenter", () => go(from("hover"), "hover"));

@@ -114,7 +114,9 @@ function Preview({
   component,
   instanceId,
   states,
+  index,
 }: {
+  index?: number;
   component: BrandComponent;
   instanceId: string;
   states: MotionStates;
@@ -131,17 +133,37 @@ function Preview({
     [],
     (l) => editLinkOf(l)?.l ?? null
   );
+  const state = index === undefined ? undefined : now.motion.states[index];
   const drawn: BrandComponent = {
     ...component,
     height: draft.height,
-    layers: draft.layers,
-    placement: { motion: now.motion },
+    layers: state
+      ? draft.layers.map((layer) => {
+          const pose = state.layers[layer.lid];
+          if (!pose) {
+            return layer;
+          }
+          return {
+            ...layer,
+            config:
+              pose.opacity === undefined
+                ? layer.config
+                : { ...layer.config, opacity: pose.opacity },
+            height: Math.max(1, layer.height + (pose.dh ?? 0)),
+            rotation: (layer.rotation ?? 0) + (pose.dr ?? 0),
+            width: Math.max(1, layer.width + (pose.dw ?? 0)),
+            x: layer.x + (pose.dx ?? 0),
+            y: layer.y + (pose.dy ?? 0),
+          };
+        })
+      : draft.layers,
+    placement: state ? {} : { motion: now.motion },
     props: [],
     width: draft.width,
   };
   const k = Math.min(
-    PREVIEW_WIDTH / drawn.width,
-    PREVIEW_HEIGHT / drawn.height,
+    (state ? 96 : PREVIEW_WIDTH) / drawn.width,
+    (state ? 56 : PREVIEW_HEIGHT) / drawn.height,
     1
   );
   const item: BoardItem = {
@@ -150,7 +172,12 @@ function Preview({
     width: drawn.width * k,
   };
   return (
-    <div className="motion-bar__preview" data-surface="board">
+    <div
+      aria-hidden={state ? true : undefined}
+      className={state ? "motion-bar__thumbnail" : "motion-bar__preview"}
+      data-surface="board"
+      inert={Boolean(state)}
+    >
       <div
         style={{ height: item.height, position: "relative", width: item.width }}
       >
@@ -162,13 +189,15 @@ function Preview({
 
 function LayerInteraction({
   states,
-  source,
-  sourceName,
+  source: selected,
+  layers,
 }: {
   states: MotionStates;
   source?: string;
-  sourceName?: string;
+  layers: { id: string; label: string }[];
 }) {
+  const [picked, setPicked] = useState(selected ?? "");
+  const source = layers.some((l) => l.id === picked) ? picked : undefined;
   const { active, motion } = states;
   const list = motion?.states ?? [];
   if (list.length < 2) {
@@ -179,11 +208,19 @@ function LayerInteraction({
   const rule = motion?.interactions?.find(
     (r) => r.from === list[active]?.id && r.source === source
   );
+  const defaults = motion?.transitions[0];
   return (
     <div className="motion-bar__row">
-      <span className="motion-bar__label">
-        {source ? sourceName || "Layer" : "Component"} · On click
-      </span>
+      <span className="motion-bar__label">On click</span>
+      <Choice
+        label="Click source"
+        labels={(id) =>
+          layers.find((l) => l.id === id)?.label ?? "Whole component"
+        }
+        onChange={setPicked}
+        options={["", ...layers.map((l) => l.id)]}
+        value={source ?? ""}
+      />
       <Choice
         label="On click switch to variant"
         labels={(id) => (id ? nameOf(id) : "No action")}
@@ -199,6 +236,33 @@ function LayerInteraction({
         options={["", ...ids.filter((id) => id !== list[active]?.id)]}
         value={rule?.to ?? ""}
       />
+      {rule && (
+        <>
+          <Seconds
+            label="Over"
+            ms={rule.duration ?? defaults?.duration ?? 0}
+            onChange={(duration) =>
+              states.setInteraction(source, rule.to, { duration })
+            }
+          />
+          <Seconds
+            label="After"
+            ms={rule.delay ?? defaults?.delay ?? 0}
+            onChange={(delay) =>
+              states.setInteraction(source, rule.to, { delay })
+            }
+          />
+          <Choice<MotionEasing>
+            label="Easing"
+            labels={MOTION_EASING_LABELS}
+            onChange={(easing) =>
+              states.setInteraction(source, rule.to, { easing })
+            }
+            options={MOTION_EASINGS}
+            value={rule.easing ?? defaults?.easing ?? "easeInOut"}
+          />
+        </>
+      )}
     </div>
   );
 }
@@ -206,11 +270,9 @@ function LayerInteraction({
 export function MotionStatesBar({
   editing,
   source,
-  sourceName,
   states,
 }: {
   source?: string;
-  sourceName?: string;
   editing: { component: BrandComponent; instance: BoardItem } | null;
   states: MotionStates;
 }) {
@@ -235,15 +297,23 @@ export function MotionStatesBar({
           </span>
         ) : (
           list.map((s, i) => (
-            <button
-              aria-pressed={i === active}
-              className="motion-bar__state"
-              key={s.id}
-              onClick={() => states.show(i)}
-              type="button"
-            >
-              {s.name}
-            </button>
+            <div className="motion-bar__variant" key={s.id}>
+              <Preview
+                component={editing.component}
+                index={i}
+                instanceId={editing.instance.id}
+                states={states}
+              />
+              <button
+                aria-label={s.name}
+                aria-pressed={i === active}
+                className="motion-bar__state"
+                onClick={() => states.show(i)}
+                type="button"
+              >
+                {s.name}
+              </button>
+            </div>
           ))
         )}
         {list.length < MAX_STATES ? (
@@ -279,8 +349,14 @@ export function MotionStatesBar({
         ) : null}
       </div>
       <LayerInteraction
+        key={source ?? ""}
+        layers={states.settled().items.flatMap((item, index) => {
+          const link = editLinkOf(item);
+          return link?.i === editing.instance.id
+            ? [{ id: link.l, label: item.body || `${item.kind} ${index + 1}` }]
+            : [];
+        })}
         source={source}
-        sourceName={sourceName}
         states={states}
       />
       {transition && !wired ? (

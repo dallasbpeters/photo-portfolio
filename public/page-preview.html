@@ -51,9 +51,28 @@
         say("Open this page from the page builder's Open in browser button.");
         return;
       }
+      const cacheKey = "page-preview:last";
+      let snapshot;
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(cacheKey));
+        if (saved?.id === id && typeof saved.html === "string") {
+          snapshot = saved.html;
+        }
+      } catch {
+        // The live preview also works when tab storage is unavailable.
+      }
+      const draw = (html) => {
+        document.open();
+        document.write(html);
+        document.close();
+      };
       const channel = new BroadcastChannel("page-preview");
       const timer = setTimeout(() => {
         channel.close();
+        if (snapshot) {
+          draw(snapshot);
+          return;
+        }
         say(
           "The page builder didn't answer. Keep it open, then reload this tab or click Open in browser again."
         );
@@ -72,9 +91,15 @@
         if (message.type === "page" && typeof message.html === "string") {
           clearTimeout(timer);
           channel.close();
-          document.open();
-          document.write(message.html);
-          document.close();
+          try {
+            sessionStorage.setItem(
+              cacheKey,
+              JSON.stringify({ html: message.html, id })
+            );
+          } catch {
+            // Large exports can exceed the tab storage quota.
+          }
+          draw(message.html);
         }
       };
       channel.postMessage({ id, type: "ask" });

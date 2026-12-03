@@ -2,7 +2,6 @@ import { Plus, Trash2 } from "lucide-react";
 import { stateLabel } from "../../../config/componentStates.js";
 import {
   DEFAULT_DELAY,
-  DEFAULT_DURATION,
   MAX_TRIGGERS,
   STATE_TRIGGERS,
   type StateTrigger,
@@ -23,9 +22,11 @@ import { makeInteractive } from "../../../config/interactiveLayer.js";
 import { boxOf } from "../../../config/pageDesign.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { Input } from "../../components/ui/input";
+import { ElementClickFields } from "./ElementClickFields";
 import { PageField, PageNumber, PageSelect } from "./PageFields";
 import { PageSection } from "./PageSection";
 import type { usePageCanvas } from "./usePageCanvas";
+import { VariantTiming } from "./VariantTiming";
 import "./PageComponentEditor.css";
 
 type Editor = ReturnType<typeof usePageCanvas>;
@@ -36,8 +37,22 @@ export const selectedComponent = (editor: Editor) => {
   if (element?.group?.stateful) {
     return { component: element, index: null };
   }
-  const owner = variantOwner(all, selected);
-  return owner ? { component: owner.component, index: owner.index } : null;
+  const direct = variantOwner(all, selected);
+  if (direct) {
+    return direct;
+  }
+  for (const component of [...all].reverse()) {
+    if (!component.group?.stateful) {
+      continue;
+    }
+    const index = component.group.elements.findIndex((v) =>
+      everyElement([v]).some((el) => el.id === selected)
+    );
+    if (index >= 0) {
+      return { component, index };
+    }
+  }
+  return null;
 };
 
 /** One change to a component's variants and triggers, as one undo step. */
@@ -118,20 +133,7 @@ function TriggerRow({
           .filter((option) => Number(option.value) !== trigger.from)}
         value={String(trigger.to)}
       />
-      {trigger.on === "delay" ? (
-        <PageNumber
-          label="Delay (ms)"
-          max={30_000}
-          onChange={(delay) => onChange({ ...trigger, delay })}
-          value={trigger.delay ?? DEFAULT_DELAY}
-        />
-      ) : null}
-      <PageNumber
-        label="Transition (ms)"
-        max={2000}
-        onChange={(duration) => onChange({ ...trigger, duration })}
-        value={trigger.duration ?? DEFAULT_DURATION}
-      />
+      <VariantTiming onChange={onChange} trigger={trigger} />
       <button
         aria-label={`Remove ${label.toLowerCase()} interaction`}
         className="page-builder__icon-button"
@@ -251,7 +253,9 @@ export function PageVariantFields({
   const own =
     index === null
       ? []
-      : triggersFrom(group, index).filter((rule) => !rule.source);
+      : triggersFrom(group, index).filter(
+          (rule) => !(rule.source || rule.elementId)
+        );
   const replace = (from: StateTrigger, next: StateTrigger | null) =>
     change({
       triggers: [
@@ -281,6 +285,17 @@ export function PageVariantFields({
   };
   return (
     <>
+      {variant &&
+        index !== null &&
+        editor.element &&
+        editor.element.id !== variant.id && (
+          <ElementClickFields
+            editor={editor}
+            element={editor.element}
+            index={index}
+            owner={component}
+          />
+        )}
       <PageSection title="Variants">
         {onEdit ? (
           <button

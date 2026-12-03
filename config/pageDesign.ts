@@ -191,9 +191,21 @@ export const pageAt = (
   );
   const boxes: Record<string, PageBox> = {};
   elements.forEach((element, index) => {
-    boxes[element.id] =
-      override?.boxes[element.id] ??
-      scaledBox(boxOf(page, element.id, index), page.width, width);
+    const placed = override?.boxes[element.id];
+    if (placed) {
+      boxes[element.id] = placed;
+      return;
+    }
+    const desktop = boxOf(page, element.id, index);
+    const box = scaledBox(desktop, page.width, width);
+    // Artwork inherits its placed aspect ratio when only the page gets narrower.
+    if (element.kind === "canvas") {
+      box.height = Math.max(
+        1,
+        Math.round((desktop.height * box.width) / desktop.width)
+      );
+    }
+    boxes[element.id] = box;
   });
   const { grid: _desktopGrid, ...rest } = page;
   return {

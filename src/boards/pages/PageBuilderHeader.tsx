@@ -1,10 +1,11 @@
 import { ArrowLeft, Play, Plus, Trash2 } from "lucide-react";
-import type { CSSProperties } from "react";
+import { type CSSProperties, useContext } from "react";
 import { MAX_CONCEPT_STEPS } from "../../../config/conceptSteps.js";
 import { paletteProperties } from "../../../config/paletteBinding.js";
 import type { useSiteCms } from "./cms/SiteCms";
 import { PageBreakpointBar } from "./PageBreakpointBar";
 import { PageBrowserPreview } from "./PageBrowserPreview";
+import { PageSaveContext } from "./pageSaveStatus";
 import type { usePageZoom } from "./pageZoom";
 import type { usePageCanvas } from "./usePageCanvas";
 
@@ -22,6 +23,7 @@ export function PageBuilderHeader({
   title: string;
   zoom: ReturnType<typeof usePageZoom>;
 }) {
+  const saveStatus = useContext(PageSaveContext);
   const {
     addStep,
     at,
@@ -39,7 +41,10 @@ export function PageBuilderHeader({
       <button className="page-builder__button" onClick={onClose} type="button">
         <ArrowLeft size={15} /> Done
       </button>
-      <strong>{title}</strong>
+      <div className="page-builder__title">
+        <strong title={title}>{title}</strong>
+        {saveStatus && <small role="status">{saveStatus}</small>}
+      </div>
       <PageBreakpointBar editor={editor} />
       <button
         aria-label={

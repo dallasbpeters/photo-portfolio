@@ -519,6 +519,7 @@ export const useBoardDocument = (deps: BoardDocumentDeps) => {
     close,
     detachSource,
     displayName,
+    isStale,
     pending,
     publicUrl,
     publish,

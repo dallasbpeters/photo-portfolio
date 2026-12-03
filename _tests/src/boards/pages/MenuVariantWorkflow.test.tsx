@@ -15,6 +15,8 @@ import {
   latest,
   mount,
 } from "../../../../src/boards/pages/pageCanvasTestHarness";
+import { runSiteStates } from "../../../../src/components/review/siteStates";
+import { layoutMarkup } from "../../../../src/sites/renderSitePage";
 
 vi.mock("../../../../src/boards/brand/ActiveBrand", async (original) => ({
   ...(await original<
@@ -258,4 +260,87 @@ it("retains a linked menu's hidden panel and click rule after saving two placed 
   expect(child("first", "panel")?.hasAttribute("data-ix-hidden")).toBe(false);
   expect(child("first", "panel")?.hasAttribute("inert")).toBe(false);
   expect(child("second", "panel")?.hasAttribute("data-ix-hidden")).toBe(true);
+});
+
+it("keeps nested element clicks and their timing through save, reopen, and HTML preview", async () => {
+  const toggle = {
+    ...createConceptElement("button"),
+    id: "toggle",
+    text: "Show navigation",
+  };
+  const closed = {
+    ...createConceptElement("group"),
+    group: { elements: [toggle] },
+    id: "closed",
+    stateName: "Closed",
+  };
+  const open = {
+    ...createConceptElement("text"),
+    id: "open",
+    stateName: "Open",
+    text: "Navigation",
+  };
+  const root = {
+    ...createConceptElement("group"),
+    group: { elements: [closed, open], stateful: true },
+    id: "nav",
+    text: "Nav",
+  };
+  const page = { ...design, concept: { ...createConcept(), elements: [root] } };
+  await mount(page);
+  await act(() =>
+    host.querySelector<HTMLButtonElement>('[data-layer-id="nav"]')?.click()
+  );
+  await act(() => button("Edit component").click());
+  const children = host.querySelector('[aria-label="Layers in Closed"]');
+  if (!children) {
+    throw new Error("Missing variant layers");
+  }
+  await act(() => button("Show navigation", children).click());
+  await choose("Element click switches to", "Open");
+  await changeField("Layer transition (ms)", "650");
+  await changeField("Layer delay (ms)", "40");
+  await choose("Layer easing", "Linear");
+  const saved = cleanPageDesign(latest);
+  if (!saved) {
+    throw new Error("Missing persisted variants");
+  }
+  expect(saved.concept.elements[0].group?.triggers?.[0]).toMatchObject({
+    delay: 40,
+    duration: 650,
+    easing: "linear",
+    elementId: "toggle",
+    from: 0,
+    to: 1,
+  });
+  await cleanup();
+  await mount(saved);
+  await act(() => button("Preview").click());
+  const trigger = host.querySelector<HTMLElement>(
+    '[data-variant-source="toggle:"] button'
+  );
+  if (!trigger) {
+    throw new Error("Missing nested click source");
+  }
+  await act(() => trigger.click());
+  expect(host.querySelector('[data-variant="Open"]')).toBeNull();
+  await act(() => new Promise<void>((resolve) => setTimeout(resolve, 65)));
+  expect(
+    host.querySelector<HTMLElement>('[data-variant="Open"]')?.style
+      .animationTimingFunction
+  ).toBe("linear");
+  const html = document.createElement("div");
+  html.innerHTML = layoutMarkup(saved, "desktop", { pageHref: () => "#" });
+  runSiteStates(html, 200);
+  html
+    .querySelector<HTMLButtonElement>('[data-variant-source="toggle:"] button')
+    ?.click();
+  expect(html.querySelector<HTMLElement>('[data-variant="Open"]')?.hidden).toBe(
+    true
+  );
+  await new Promise((resolve) => setTimeout(resolve, 65));
+  const shown = html.querySelector<HTMLElement>('[data-variant="Open"]');
+  expect(shown?.hidden).toBe(false);
+  expect(shown?.style.animationDuration).toBe("650ms");
+  expect(shown?.style.animationTimingFunction).toBe("linear");
 });

@@ -89,6 +89,9 @@ export interface MotionTransition {
 }
 
 export interface VariantInteraction {
+  delay?: number;
+  duration?: number;
+  easing?: MotionEasing;
   from: string;
   /** Absent for a click on the whole component. */
   source?: string;
@@ -167,6 +170,18 @@ const pick = <T extends string>(
   fallback: T
 ): T => (list.includes(v as T) ? (v as T) : fallback);
 
+function interactionTiming(rule: Record<string, unknown>) {
+  const duration = num(rule.duration, 0, MAX_MS);
+  const delay = num(rule.delay, 0, MAX_MS);
+  return {
+    ...(duration === undefined ? {} : { duration }),
+    ...(delay === undefined ? {} : { delay }),
+    ...(rule.easing === undefined
+      ? {}
+      : { easing: pick(MOTION_EASINGS, rule.easing, "easeInOut") }),
+  };
+}
+
 function cleanInteractions(
   value: unknown,
   ids: ReadonlySet<string>,
@@ -205,6 +220,7 @@ function cleanInteractions(
     }
     used.add(key);
     interactions.push({
+      ...interactionTiming(rule),
       from,
       to,
       ...(typeof source === "string" ? { source } : {}),
