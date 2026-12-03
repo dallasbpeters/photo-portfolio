@@ -1,4 +1,4 @@
-import { Link2 } from "lucide-react";
+import { Link2, Search } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
@@ -12,17 +12,19 @@ import {
   falLibraryApi,
   type PinResult,
   pinterestApi,
+  type UnsplashResult,
+  unsplashApi,
 } from "../../services/portfolioService";
 import { Button } from "../ui/button";
 
 /**
  * Where a brand's reference pictures can come from: the brand's own library
- * collection, the photo library, the fal.ai generation history, or a
- * Pinterest board or pin. Pictures from fal and Pinterest are copied into our
+ * collection, the photo library, an Unsplash search, the fal.ai generation
+ * history, or a Pinterest board or pin. Pictures from fal and Pinterest are copied into our
  * own storage first, since their links expire or can't be read back.
  */
 
-type Tab = "brand" | "fal" | "photos" | "pinterest";
+type Tab = "brand" | "fal" | "photos" | "pinterest" | "unsplash";
 
 interface Pick {
   id: string;
@@ -247,6 +249,130 @@ function PinterestTab({
   );
 }
 
+/**
+ * Unsplash search. A photo is used from Unsplash's own address, as their
+ * terms require (hotlinked, not copied), and each use is reported to them.
+ */
+function UnsplashTab({
+  onPick,
+  taken,
+}: {
+  onPick: (p: Pick) => void;
+  taken: Set<string>;
+}) {
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<UnsplashResult[]>([]);
+  const [page, setPage] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const search = async (next: number) => {
+    const q = query.trim();
+    if (!q) {
+      return;
+    }
+    setLoading(true);
+    try {
+      const found = await unsplashApi.searchPage(q, next);
+      setResults((was) =>
+        next === 1 ? found.results : [...was, ...found.results]
+      );
+      setHasMore(found.hasMore);
+      setPage(next);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't search Unsplash");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const picks: Pick[] = results.map((photo) => ({
+    id: photo.id,
+    label: `Photo by ${photo.creditName} on Unsplash`,
+    resolve: () => {
+      unsplashApi.trackDownload(photo.downloadLocation);
+      return Promise.resolve(photo.imageUrl);
+    },
+    thumb: photo.thumbUrl || photo.imageUrl,
+    url: photo.imageUrl,
+  }));
+
+  return (
+    <>
+      <form
+        className="brand-images__link"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void search(1);
+        }}
+      >
+        <Search aria-hidden size={14} />
+        <input
+          aria-label="Search Unsplash"
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search Unsplash"
+          type="search"
+          value={query}
+        />
+        <button disabled={loading || !query.trim()} type="submit">
+          {loading && page === 0 ? "Searching…" : "Search"}
+        </button>
+      </form>
+      {results.length === 0 && !loading ? (
+        <p className="brand-images__note">
+          {page === 0
+            ? "Search millions of free photos from Unsplash."
+            : "No photos found. Try other words."}
+        </p>
+      ) : null}
+      <Grid items={picks} onPick={onPick} taken={taken} />
+      {hasMore ? (
+        <Button
+          disabled={loading}
+          onClick={() => void search(page + 1)}
+          size="sm"
+          type="button"
+          variant="ghost"
+        >
+          {loading ? "Loading…" : "More"}
+        </Button>
+      ) : null}
+    </>
+  );
+}
+
+/** The tabs that search or read somewhere else: Unsplash, fal.ai, Pinterest. */
+function OutsideTab({
+  onPick,
+  tab,
+  taken,
+}: {
+  onPick: (p: Pick) => void;
+  tab: Tab;
+  taken: Set<string>;
+}) {
+  if (tab === "unsplash") {
+    return <UnsplashTab onPick={onPick} taken={taken} />;
+  }
+  if (tab === "fal") {
+    return <FalTab onPick={onPick} taken={taken} />;
+  }
+  if (tab === "pinterest") {
+    return (
+      <PinterestTab
+        onPick={onPick}
+        onPickAll={(ps) => {
+          for (const p of ps) {
+            onPick(p);
+          }
+        }}
+        taken={taken}
+      />
+    );
+  }
+  return null;
+}
+
 export function BrandImagePicker({
   collectionId,
   brandDoc,
@@ -283,6 +409,7 @@ export function BrandImagePicker({
   const tabs: [Tab, string][] = [
     ...(hasBrand ? ([["brand", "Brand library"]] as [Tab, string][]) : []),
     ["photos", "Photos"],
+    ["unsplash", "Unsplash"],
     ["fal", "fal.ai"],
     ["pinterest", "Pinterest"],
   ];
@@ -324,20 +451,7 @@ export function BrandImagePicker({
           <span className="brand-kit__hint">Adding {adding}…</span>
         ) : null}
       </div>
-      {tab === "fal" ? (
-        <FalTab onPick={(p) => void pick(p)} taken={taken} />
-      ) : null}
-      {tab === "pinterest" ? (
-        <PinterestTab
-          onPick={(p) => void pick(p)}
-          onPickAll={(ps) => {
-            for (const p of ps) {
-              void pick(p);
-            }
-          }}
-          taken={taken}
-        />
-      ) : null}
+      <OutsideTab onPick={(p) => void pick(p)} tab={tab} taken={taken} />
       {tab === "brand" || tab === "photos" ? (
         <>
           {libraryLoading ? <p className="brand-kit__hint">Loading…</p> : null}
