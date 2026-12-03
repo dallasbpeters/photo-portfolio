@@ -21,6 +21,20 @@ const shownFor =
 
 const fromBuilder = 'Set by the site builder.'
 
+const KIND_LABEL: Record<string, string> = {
+  array: 'List',
+  boolean: 'On or off',
+  color: 'Color',
+  enum: 'Choice',
+  image: 'Image',
+  json: 'Old format',
+  link: 'Link',
+  longText: 'Text',
+  number: 'Number',
+  object: 'Group',
+  text: 'Text',
+}
+
 export const framerProp = defineType({
   name: 'framerProp',
   title: 'Property',
@@ -91,27 +105,83 @@ export const framerProp = defineType({
       hidden: shownFor('link'),
     }),
     defineField({
+      name: 'fields',
+      title: 'Fields',
+      type: 'array',
+      of: [defineArrayMember({type: 'framerProp'})],
+      options: {sortable: false},
+      hidden: shownFor('object'),
+    }),
+    defineField({
+      name: 'items',
+      title: 'Items',
+      type: 'array',
+      description: 'To add an item, duplicate one from its menu (⋯), then edit it.',
+      of: [defineArrayMember({type: 'framerItem'})],
+      hidden: shownFor('array'),
+    }),
+    defineField({
       name: 'json',
-      title: 'Value (JSON)',
+      title: 'Value (old format)',
       type: 'text',
       rows: 8,
-      description: 'A structured setting. Keep it valid JSON.',
+      readOnly: true,
+      description:
+        'Stored before this prop had its own fields. Open the page in the site builder to convert it.',
       hidden: shownFor('json'),
-      validation: (rule) =>
-        rule.custom((value) => {
-          if (!value) return true
-          try {
-            JSON.parse(value)
-            return true
-          } catch {
-            return 'This is not valid JSON.'
-          }
-        }),
     }),
   ],
   preview: {
-    select: {title: 'title', key: 'key', kind: 'kind', media: 'image'},
-    prepare: ({title, key, kind, media}) => ({title: title || key, subtitle: kind, media}),
+    select: {
+      title: 'title',
+      key: 'key',
+      kind: 'kind',
+      media: 'image',
+      text: 'text',
+      longText: 'longText',
+      number: 'number',
+      boolean: 'boolean',
+      color: 'color',
+      link: 'link',
+      imageUrl: 'imageUrl',
+    },
+    prepare: ({title, key, kind, media, ...values}) => {
+      const shown = Object.values(values).find((v) => v !== undefined && v !== null && v !== '')
+      return {
+        title: title || key,
+        subtitle: shown === undefined ? (KIND_LABEL[kind] ?? kind) : String(shown),
+        media,
+      }
+    },
+  },
+})
+
+export const framerItem = defineType({
+  name: 'framerItem',
+  title: 'Item',
+  type: 'object',
+  fields: [
+    defineField({
+      name: 'fields',
+      title: 'Fields',
+      type: 'array',
+      of: [defineArrayMember({type: 'framerProp'})],
+      options: {sortable: false},
+    }),
+    defineField({name: 'scalar', type: 'boolean', readOnly: true, hidden: true}),
+  ],
+  preview: {
+    select: {
+      a: 'fields.0.text',
+      b: 'fields.1.text',
+      c: 'fields.0.number',
+      d: 'fields.0.title',
+      media: 'fields.0.image',
+    },
+    prepare: ({a, b, c, d, media}) => ({
+      title: a || b || (c === undefined ? undefined : String(c)) || d || 'Item',
+      media,
+    }),
   },
 })
 

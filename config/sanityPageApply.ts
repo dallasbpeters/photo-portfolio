@@ -5,11 +5,8 @@ import type { PageDesign } from "./pageDesign.js";
 import { sectionHref } from "./pageSections.js";
 import type { ReviewConceptElement } from "./reviewConcept.js";
 import type { SanitySource } from "./sanityCms.js";
-import {
-  builderValueOf,
-  type SanityComponent,
-  type SitePageDoc,
-} from "./sanityPage.js";
+import type { SanityComponent, SitePageDoc } from "./sanityPage.js";
+import { builderValueOf } from "./sanityProps.js";
 
 /**
  * Sanity to builder: a page's `sitePage` document (sanityPage.ts) written

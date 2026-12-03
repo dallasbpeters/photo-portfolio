@@ -1,5 +1,6 @@
 import type { SanitySource } from "../../config/sanityCms.js";
-import type { SanityMutation, SitePageDoc } from "../../config/sanityPage.js";
+import type { SitePageDoc } from "../../config/sanityPage.js";
+import type { SanityMutation } from "../../config/sanityPatch.js";
 import { apiBase, jsonHeaders, readPageError } from "./portfolioService";
 
 /**

@@ -92,7 +92,13 @@ it("holds every section and every prop of every Framer component", () => {
     imageUrl: "https://x.test/a.jpg",
     kind: "image",
   });
-  expect(JSON.parse(props.style?.json ?? "")).toEqual({ radius: 4 });
+  expect(props.style).toMatchObject({ kind: "object" });
+  expect(props.style?.json).toBeUndefined();
+  expect(props.style?.fields?.[0]).toMatchObject({
+    key: "radius",
+    kind: "number",
+    number: 4,
+  });
 });
 
 it("creates the document once, then sends only what the builder changed", () => {
@@ -167,7 +173,7 @@ it("writes Sanity's values onto the page", () => {
       prop.image = { asset: { _ref: "image-abc-10x10-png" } };
     }
     if (prop.key === "style") {
-      prop.json = undefined;
+      prop.fields = [];
     }
   }
   const applied = applySitePage(page, doc, source);
@@ -181,6 +187,8 @@ it("writes Sanity's values onto the page", () => {
     },
     size: "s",
     speed: 2,
+    // A group with no fields left keeps what the builder had.
+    style: { radius: 4 },
     title: "Sanity title",
   });
   expect(applySitePage(applied, doc, source)).toBe(applied);
@@ -193,4 +201,112 @@ it("keeps prop kinds from Sanity while a component hasn't loaded", () => {
   expect(stored?.cover?.type).toBe("image");
   const offline = sitePageDoc("board", "frame", page, () => stored);
   expect(pageMutations(doc, offline, source)).toEqual([]);
+});
+
+it("gives nested objects and lists real fields, both ways", () => {
+  const menu: Record<string, FramerControl> = {
+    header: {
+      controls: {
+        logo: { type: "image" },
+        title: { title: "Title", type: "string" },
+      },
+      type: "object",
+    },
+    links: {
+      control: {
+        controls: {
+          href: { type: "link" },
+          label: { type: "string" },
+        },
+        type: "object",
+      },
+      type: "array",
+    },
+    tags: { control: { type: "string" }, type: "array" },
+  };
+  const values = {
+    header: { logo: "https://x.test/logo.svg", title: "viaskai" },
+    links: [
+      { href: "/about", label: "About" },
+      { href: "/work", label: "Work" },
+    ],
+    tags: ["ai", "science"],
+  };
+  const menuPage = pageWith([framerLayer("el1", values)]);
+  const doc = sitePageDoc("board", "frame", menuPage, () => menu);
+  const props = Object.fromEntries(
+    (doc.components?.[0]?.props ?? []).map((p) => [p.key, p])
+  );
+  expect(JSON.stringify(doc)).not.toContain('"json"');
+  expect(props.header?.fields?.map((f) => [f.key, f.kind])).toEqual([
+    ["logo", "image"],
+    ["title", "text"],
+  ]);
+  expect(props.links?.items?.[1]?.fields?.map((f) => f.key)).toEqual([
+    "href",
+    "label",
+  ]);
+  expect(props.tags?.items?.[0]).toMatchObject({ scalar: true });
+
+  // Edited in Sanity: a nested title, a list item's label, a plain item.
+  const edited = structuredClone(doc);
+  const [component] = edited.components ?? [];
+  for (const prop of component?.props ?? []) {
+    if (prop.key === "header") {
+      const title = prop.fields?.find((f) => f.key === "title");
+      if (title) {
+        title.text = "New name";
+      }
+    }
+    if (prop.key === "links") {
+      const label = prop.items?.[0]?.fields?.find((f) => f.key === "label");
+      if (label) {
+        label.text = "Studio";
+      }
+    }
+    if (prop.key === "tags") {
+      const value = prop.items?.[1]?.fields?.[0];
+      if (value) {
+        value.text = "design";
+      }
+    }
+  }
+  const applied = applySitePage(menuPage, edited, source);
+  expect(applied.concept.elements[0]?.framer?.props).toEqual({
+    header: { logo: "https://x.test/logo.svg", title: "New name" },
+    links: [
+      { href: "/about", label: "Studio" },
+      { href: "/work", label: "Work" },
+    ],
+    tags: ["ai", "design"],
+  });
+
+  // Back in the builder, one nested change is sent as just that field.
+  const changed = structuredClone(values);
+  changed.header.title = "Builder name";
+  const next = sitePageDoc(
+    "board",
+    "frame",
+    pageWith([framerLayer("el1", changed)]),
+    () => menu
+  );
+  const text = JSON.stringify(pageMutations(doc, next, source));
+  expect(text).toContain(
+    'props[_key==\\"header\\"].fields[_key==\\"title\\"].text":"Builder name"'
+  );
+  expect(text).not.toContain("links");
+});
+
+it("turns a prop stored as JSON into fields", () => {
+  const legacy = docOf(page);
+  const style = legacy.components?.[0]?.props?.find((p) => p.key === "style");
+  if (!style) {
+    throw new Error("no style");
+  }
+  style.kind = "json";
+  style.json = '{"radius":4}';
+  style.fields = undefined;
+  const text = JSON.stringify(pageMutations(legacy, docOf(page), source));
+  expect(text).toContain('.kind":"object"');
+  expect(text).toContain('.json"');
 });

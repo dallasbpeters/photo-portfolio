@@ -1,10 +1,10 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import {
-  type SanityMutation,
   SITE_PAGE_TYPE,
   type SitePageDoc,
   sitePageId,
 } from "../../config/sanityPage.js";
+import type { SanityMutation } from "../../config/sanityPatch.js";
 import { parseJsonBody } from "./parseBody.js";
 import { sanityConfig } from "./sanityCms.js";
 
