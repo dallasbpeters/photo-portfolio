@@ -70,11 +70,20 @@ export const framerProp = defineType({
     defineField({name: 'number', title: 'Number', type: 'number', hidden: shownFor('number')}),
     defineField({name: 'boolean', title: 'On', type: 'boolean', hidden: shownFor('boolean')}),
     defineField({
-      name: 'color',
+      name: 'colorValue',
       title: 'Color',
-      type: 'string',
-      description: 'A CSS color, such as #041045 or rgba(0, 0, 0, 0.5).',
+      type: 'color',
       hidden: shownFor('color'),
+    }),
+    defineField({
+      // The color as CSS text, for colors the picker can't hold (var(), names)
+      // and for older builders; shown only when the picker is empty.
+      name: 'color',
+      title: 'Color (CSS)',
+      type: 'string',
+      description: "A CSS color the picker can't show, such as var(--brand).",
+      hidden: ({parent}: {parent?: {kind?: string; colorValue?: unknown}}) =>
+        parent?.kind !== 'color' || Boolean(parent?.colorValue),
     }),
     defineField({
       name: 'enumValue',
@@ -141,7 +150,7 @@ export const framerProp = defineType({
       longText: 'longText',
       number: 'number',
       boolean: 'boolean',
-      color: 'color',
+      color: 'colorValue.hex',
       link: 'link',
       imageUrl: 'imageUrl',
     },

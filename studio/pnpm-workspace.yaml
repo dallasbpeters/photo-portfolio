@@ -8,3 +8,5 @@ minimumReleaseAgeExclude:
   - '@sanity/validation@6.27.0'
   - '@sanity/vision@6.27.0'
   - sanity@6.27.0
+patchedDependencies:
+  sanity-plugin-color-input@1.4.1: patches/sanity-plugin-color-input@1.4.1.patch

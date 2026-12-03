@@ -1,6 +1,12 @@
 import type { FramerControl, FramerValue } from "./framerComponent.js";
 import { imageUrlOf, type SanitySource } from "./sanityCms.js";
 import {
+  fromSanityColor,
+  type SanityColor,
+  sameCssColor,
+  toSanityColor,
+} from "./sanityColor.js";
+import {
   fieldChanges,
   keyedChanges,
   type SanityMutation,
@@ -58,7 +64,10 @@ export interface SanityProp {
   _type: "framerProp";
   alt?: string;
   boolean?: boolean;
+  /** The color as CSS text: what an older builder reads, and the fallback. */
   color?: string;
+  /** The color in Sanity's picker (sanity-plugin-color-input). */
+  colorValue?: SanityColor;
   /** The chosen option's value as JSON (PropOption.value). */
   enumValue?: string;
   /** An object's props. */
@@ -85,6 +94,7 @@ export const PROP_FIELDS = [
   "alt",
   "boolean",
   "color",
+  "colorValue",
   "enumValue",
   "fields",
   "image",
@@ -206,9 +216,15 @@ const plainFields = (
   switch (kind) {
     case "text":
     case "longText":
-    case "color":
     case "link":
       return typeof value === "string" ? { [kind]: value } : {};
+    case "color": {
+      if (typeof value !== "string") {
+        return {};
+      }
+      const picked = toSanityColor(value);
+      return { color: value, ...(picked ? { colorValue: picked } : {}) };
+    }
     case "number":
       return typeof value === "number" ? { number: value } : {};
     case "boolean":
@@ -340,6 +356,32 @@ const objectValue = (
   return out;
 };
 
+/** A color prop as CSS, from the picker when it holds one. */
+const colorOf = (prop: SanityProp): string | undefined => {
+  const picked = prop.colorValue ? fromSanityColor(prop.colorValue) : null;
+  if (!picked) {
+    return prop.color;
+  }
+  // The builder's own spelling, while it is still the same color.
+  return prop.color && sameCssColor(prop.color, picked) ? prop.color : picked;
+};
+
+/** An image prop as the builder holds it: a URL, or a record with src. */
+const imageOf = (
+  prop: SanityProp,
+  current: FramerValue | undefined,
+  source: Source
+): FramerValue | undefined => {
+  const ref = prop.image?.asset?._ref;
+  const src = (ref ? imageUrlOf(source, ref) : null) ?? prop.imageUrl;
+  if (!src) {
+    return;
+  }
+  return isRecord(current)
+    ? { ...current, src, ...(prop.alt ? { alt: prop.alt } : {}) }
+    : src;
+};
+
 /**
  * A Sanity prop as the builder value it stands for, given what the builder
  * holds now. Undefined when Sanity has no value; the caller then keeps what
@@ -353,25 +395,18 @@ export function builderValueOf(
   switch (prop.kind) {
     case "text":
     case "longText":
-    case "color":
     case "link":
       return prop[prop.kind];
+    case "color":
+      return colorOf(prop);
     case "number":
       return prop.number;
     case "boolean":
       return prop.boolean;
     case "enum":
       return parse(prop.enumValue, current);
-    case "image": {
-      const ref = prop.image?.asset?._ref;
-      const src = (ref ? imageUrlOf(source, ref) : null) ?? prop.imageUrl;
-      if (!src) {
-        return;
-      }
-      return isRecord(current)
-        ? { ...current, src, ...(prop.alt ? { alt: prop.alt } : {}) }
-        : src;
-    }
+    case "image":
+      return imageOf(prop, current, source);
     case "object":
       return objectValue(prop.fields, current, source);
     case "array": {
@@ -399,6 +434,8 @@ export function builderValueOf(
 /** What a prop looks like, apart from its value: kinds, titles, choices. */
 const shapeOf = (prop: SanityProp): unknown => [
   prop.kind,
+  // A color stored before the picker gains one when the builder next syncs.
+  prop.kind === "color" && prop.color ? Boolean(prop.colorValue) : null,
   prop.title,
   prop.options ?? [],
   (prop.fields ?? []).map(shapeOf),
