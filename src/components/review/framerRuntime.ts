@@ -1,3 +1,5 @@
+import { observeStageMenuSheets } from "./stageMenuSheets";
+
 /**
  * Where a Framer module's imports come from. Framer components import React
  * and Framer's runtime by name, so the frame maps those names to copies on
@@ -52,6 +54,11 @@ try {
       plain[key].defaultValue ??= Component.defaultProps?.[key];
     }
   }
+  const linkControls = plain.links?.control?.controls;
+  if (data.stageMenu && linkControls && !linkControls.sectionImage) {
+    linkControls.sectionImage = { type:"image",title:"Section image" };
+  }
+  const drawSheetImages = ${observeStageMenuSheets.toString()};
   const slots = new Map();
   function resolve(c, value) {
     if (value == null || !c) return value;
@@ -91,8 +98,9 @@ try {
       report("ready", {controls:JSON.parse(JSON.stringify(plain, (k,v)=>v && typeof v === "object" && v.$$typeof ? undefined : v))});
       return () => window.removeEventListener("message", update);
     }, []);
+    React.useLayoutEffect(() => data.stageMenu ? drawSheetImages(root, values.links, values.sections?.preview !== false) : undefined, [values.links,values.sections?.preview]);
     const props = resolveProps(values);
-    return React.createElement(Component, {...props,style:{width:"100%",height:standalone ? "100%" : "auto"}});
+    return React.createElement(Component, {...props,style:{width:"100%",height:standalone && !data.stageMenu ? "100%" : "auto"}});
   }
   if (!active()) return;
   const app = createRoot(root, {onUncaughtError:fail});

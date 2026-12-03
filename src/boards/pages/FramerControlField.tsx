@@ -6,6 +6,7 @@ import type {
 import { Checkbox } from "../../components/ui/checkbox";
 import { Input } from "../../components/ui/input";
 import { ColorWell } from "../ColorWell";
+import { FramerImageField } from "./FramerImageField";
 import { PageField, PageNumber, PageSelect } from "./PageFields";
 import { PageSection } from "./PageSection";
 
@@ -104,7 +105,9 @@ function ArrayField({
           <ControlField
             control={{
               ...item,
-              title: `${item.title || "Item"} ${index + 1}`,
+              title: String(
+                asObject(row).label || `${item.title || "Item"} ${index + 1}`
+              ),
             }}
             name={label}
             onChange={(v) =>
@@ -288,9 +291,17 @@ function ComplexField({
       </PageSection>
     );
   }
+  if (control.type === "image") {
+    return (
+      <FramerImageField
+        label={label}
+        onChange={onChange}
+        url={typeof current === "string" ? current : ""}
+      />
+    );
+  }
   const address = [
     "link",
-    "image",
     "file",
     "componentinstance",
     "eventhandler",

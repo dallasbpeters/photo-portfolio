@@ -9,6 +9,7 @@ import {
   type FramerComponent,
   type FramerControl,
   framerScope,
+  isStageMenu,
   plainControls,
 } from "../../../config/framerComponent.js";
 import {
@@ -27,12 +28,14 @@ const LT = /</g;
  * controls the component has.
  */
 export const framerDocument = (component: FramerComponent): string => {
+  const menu = isStageMenu(component.url);
   const data = JSON.stringify({
     props: component.props,
+    stageMenu: menu,
     url: component.url,
   }).replace(LT, "\\u003c");
   const imports = JSON.stringify({ imports: FRAMER_IMPORTS });
-  return `<!doctype html><html><head><meta charset="utf-8"><style>html,body,#root{margin:0;width:100%;height:100%;overflow:hidden}#root>*{width:100%!important;height:100%!important}.framer-error{font:13px system-ui;color:#888;display:grid;place-items:center;height:100%}</style><script type="importmap">${imports}</script></head><body><div id="root"></div><script type="module">
+  return `<!doctype html><html><head><meta charset="utf-8"><style>html,body,#root{margin:0;width:100%;height:100%;overflow:hidden}#root>*{width:100%!important;height:${menu ? "auto" : "100%"}!important}.framer-error{font:13px system-ui;color:#888;display:grid;place-items:center;height:100%}</style><script type="importmap">${imports}</script></head><body><div id="root"></div><script type="module">
 const data = ${data};
 const root = document.getElementById("root");
 ${FRAMER_MOUNT}
@@ -93,6 +96,7 @@ export function FramerFrame({
       <div
         className="framer-page-mount"
         data-framer-module={JSON.stringify({
+          ...(isStageMenu(component.url) ? { stageMenu: true } : {}),
           props: component.props,
           url: component.url,
         })}

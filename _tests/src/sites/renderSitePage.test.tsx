@@ -387,7 +387,7 @@ it("plays Stage Menu in the isolated page with its actual content at every break
   const module = site.querySelector("[data-framer-module]");
   expect(
     JSON.parse(module?.getAttribute("data-framer-module") ?? "null")
-  ).toEqual({ props: nav.framer.props, url: nav.framer.url });
+  ).toEqual({ props: nav.framer.props, stageMenu: true, url: nav.framer.url });
   expect(site.querySelector("iframe")).toBeNull();
   const inline = parser.parseFromString(
     await renderSitePage(page, { ...opts, inlinePreview: true }),
