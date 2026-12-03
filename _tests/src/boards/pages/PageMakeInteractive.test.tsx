@@ -40,7 +40,7 @@ it("gives any layer a Hover state from the inspector", async () => {
   ]);
   // The Hover variant is selected, with its interaction listed.
   await expect
-    .element(page.getByRole("button", { name: "Hover", pressed: true }))
+    .element(page.getByRole("button", { exact: true, name: "Hover", pressed: true }))
     .toBeVisible();
   await expect.element(page.getByText("Interactions")).toBeVisible();
 });
