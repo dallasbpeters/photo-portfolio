@@ -15,6 +15,7 @@ import {
 import { createConceptElement } from "../../../config/conceptDefaults.js";
 import {
   type ConceptSlot,
+  everyElement,
   MAX_SLOT_ELEMENTS,
 } from "../../../config/conceptSlots.js";
 import { freshIds } from "../../../config/conceptSteps.js";
@@ -55,15 +56,18 @@ const initialAfter = (initial: number, removed: number) => {
   return initial > removed ? initial - 1 : initial;
 };
 
-/** A copy of the last variant, named for its place, as Framer adds one. */
+/** A copy of the selected variant, or the last, named for its place, as Framer adds one. */
 export const addVariant = (editor: Editor, component: ReviewConceptElement) => {
   const group = component.group ?? { elements: [] };
   if (group.elements.length >= MAX_SLOT_ELEMENTS) {
     return;
   }
-  const last = group.elements.at(-1);
+  const source =
+    group.elements.find((v) =>
+      everyElement([v]).some((child) => child.id === editor.selected)
+    ) ?? group.elements.at(-1);
   const variant = {
-    ...(last ? freshIds(last) : createConceptElement("text")),
+    ...(source ? freshIds(source) : createConceptElement("text")),
     stateName: group.elements.length
       ? `Variant ${group.elements.length + 1}`
       : "Default",
@@ -176,30 +180,47 @@ function ComponentSize({
  * For a plain layer on the page (a canvas component, a button, an image):
  * one click gives it states, Default and Hover, so it can react.
  */
-function MakeInteractive({ editor }: { editor: Editor }) {
+function MakeInteractive({
+  editor,
+  onEdit,
+}: {
+  editor: Editor;
+  onEdit?: (id: string, variantId?: string) => void;
+}) {
   const { box, element, elements } = editor;
   if (!(element && box) || element.group?.stateful) {
     return null;
   }
+  const create = (preset: "hover" | "custom") => {
+    const next = makeInteractive(element, box, preset);
+    const selected = next.group?.elements[1]?.id ?? next.id;
+    editor.reorderLayers(
+      elements.map((el) => (el.id === element.id ? next : el))
+    );
+    if (preset === "custom" && onEdit) {
+      onEdit(next.id, selected);
+    } else {
+      editor.setSelected(selected);
+    }
+  };
   return (
     <PageSection title="Variants">
-      <p className="page-builder__hint">
-        Give this layer states, like Hover, so it reacts on the page and on the
-        published site.
-      </p>
-      <button
-        className="page-builder__button"
-        onClick={() => {
-          const next = makeInteractive(element, box);
-          editor.reorderLayers(
-            elements.map((el) => (el.id === element.id ? next : el))
-          );
-          editor.setSelected(next.group?.elements[1]?.id ?? next.id);
-        }}
-        type="button"
-      >
-        <Plus size={14} /> Add hover state
-      </button>
+      <div className="page-builder__row">
+        <button
+          className="page-builder__button"
+          onClick={() => create("custom")}
+          type="button"
+        >
+          <Plus size={14} /> Create variants
+        </button>
+        <button
+          className="page-builder__button"
+          onClick={() => create("hover")}
+          type="button"
+        >
+          <Plus size={14} /> Add hover state
+        </button>
+      </div>
     </PageSection>
   );
 }
@@ -214,11 +235,11 @@ export function PageVariantFields({
 }: {
   editor: Editor;
   /** Opens the component editor; absent while it is already open. */
-  onEdit?: (id: string) => void;
+  onEdit?: (id: string, variantId?: string) => void;
 }) {
   const found = selectedComponent(editor);
   if (!found) {
-    return <MakeInteractive editor={editor} />;
+    return <MakeInteractive editor={editor} onEdit={onEdit} />;
   }
   const { component, index } = found;
   const change = componentPatch(editor, component);

@@ -13,6 +13,8 @@ export interface SheetLink {
  * interactions runtime finds it, and a link wraps it when the page has one.
  */
 export interface PageLayers {
+  editing: boolean;
+  hidden: ReadonlySet<string>;
   ids: ReadonlySet<string>;
   linkOf?: (id: string) => SheetLink | null;
 }

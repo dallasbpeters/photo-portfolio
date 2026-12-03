@@ -24,6 +24,7 @@ import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { OptionSelect } from "../ui/option-select";
 import { useSequenceMarks } from "./conceptSequence";
 import { PAGE_STATE_EVENT, type PageStateRequest } from "./pageInteractions";
+import { PageLayersContext } from "./pageLayers";
 import {
   CanvasTriggerContext,
   SiteMarkupContext,
@@ -49,6 +50,7 @@ export function ComponentStateView({
   draw: (elements: ReviewConceptElement[]) => ReactNode;
 }) {
   const { selected } = useSequenceMarks();
+  const editing = useContext(PageLayersContext)?.editing;
   const siteMarkup = useContext(SiteMarkupContext);
   const [choice, setChoice] = useState<{
     index: number;
@@ -99,7 +101,7 @@ export function ComponentStateView({
     );
   const host = useRef<HTMLDivElement>(null);
   usePageRequests(host, active, names.length, setLive);
-  const delayed = from("delay");
+  const delayed = editing ? undefined : from("delay");
   useEffect(() => {
     if (!delayed) {
       return;
@@ -114,6 +116,19 @@ export function ComponentStateView({
     );
     return () => window.clearTimeout(timer);
   }, [delayed]);
+  if (editing) {
+    const initial = initialState(group);
+    const shown = named
+      ? group.elements.slice(initial, initial + 1)
+      : group.elements;
+    return (
+      <div className="concept-states" data-state-host="">
+        <div className="concept-states__variant" data-variant={names[initial]}>
+          {(named || initial === 0) && draw(shown)}
+        </div>
+      </div>
+    );
+  }
   if (siteMarkup) {
     return (
       <SiteStates

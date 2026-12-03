@@ -66,6 +66,36 @@ export function CanvasVariantLayerFields({
         options={options}
         value={layer.lid}
       />
+      <PageSelect
+        label="Layer click switches to"
+        onChange={(value) => {
+          const { group } = owner;
+          if (!group) {
+            return;
+          }
+          const next = rules.filter((r) => r !== rule);
+          if (value !== "none" && next.length < MAX_TRIGGERS) {
+            next.push({
+              from: index,
+              on: "click",
+              source: layer.lid,
+              to: Number(value),
+            });
+          }
+          editor.patchElement(
+            { group: { ...group, triggers: next } },
+            false,
+            owner.id
+          );
+        }}
+        options={[
+          { label: "No action", value: "none" },
+          ...owner.group.elements.flatMap((v, i) =>
+            i === index ? [] : [{ label: stateLabel(v, i), value: String(i) }]
+          ),
+        ]}
+        value={rule ? String(rule.to) : "none"}
+      />
       {layerDimensions.map((key) => {
         const opacity = key === "opacity";
         const size = key === "width" || key === "height";
@@ -134,36 +164,6 @@ export function CanvasVariantLayerFields({
           </PageField>
         );
       })}
-      <PageSelect
-        label="Layer click switches to"
-        onChange={(value) => {
-          const { group } = owner;
-          if (!group) {
-            return;
-          }
-          const next = rules.filter((r) => r !== rule);
-          if (value !== "none" && next.length < MAX_TRIGGERS) {
-            next.push({
-              from: index,
-              on: "click",
-              source: layer.lid,
-              to: Number(value),
-            });
-          }
-          editor.patchElement(
-            { group: { ...group, triggers: next } },
-            false,
-            owner.id
-          );
-        }}
-        options={[
-          { label: "No action", value: "none" },
-          ...owner.group.elements.flatMap((v, i) =>
-            i === index ? [] : [{ label: stateLabel(v, i), value: String(i) }]
-          ),
-        ]}
-        value={rule ? String(rule.to) : "none"}
-      />
     </PageSection>
   );
 }

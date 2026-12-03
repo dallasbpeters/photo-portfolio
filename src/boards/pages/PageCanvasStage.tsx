@@ -327,10 +327,12 @@ export function PageCanvasStage({
     }
     onBoxes(next);
   };
+  const hidden = new Set(page.interactions?.hidden);
   if (page.grid?.enabled) {
     return (
       <div className="page-builder__stage">
         <PageDesignView
+          editing
           layerControl={(id, label) => (
             <button
               aria-label={`Select ${label}`}
@@ -359,6 +361,7 @@ export function PageCanvasStage({
   return (
     <div className="page-builder__stage" ref={stageRef}>
       <PageDesignView
+        editing
         markIds
         page={shown}
         selectedChild={selectedRoot ? null : selected}
@@ -366,12 +369,16 @@ export function PageCanvasStage({
         zoom={zoom}
       >
         {marquee.surface(
-          elements.map((el, i) => ({
-            ...pageElementBox(shown, el, i),
-            id: el.id,
-          }))
+          elements.flatMap((el, i) =>
+            hidden.has(el.id)
+              ? []
+              : [{ ...pageElementBox(shown, el, i), id: el.id }]
+          )
         )}
         {elements.map((el, i) => {
+          if (hidden.has(el.id)) {
+            return null;
+          }
           const box = pageElementBox(shown, el, i);
           const label = layerText(el) || el.kind;
           return (

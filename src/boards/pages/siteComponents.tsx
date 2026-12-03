@@ -16,6 +16,10 @@ import {
   type PageBox,
   type PageDesign,
 } from "../../../config/pageDesign.js";
+import {
+  cleanInteractions,
+  remapInteractions,
+} from "../../../config/pageInteractions.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { newItemId } from "../io/newItemId";
 import type { usePageCanvas } from "./usePageCanvas";
@@ -127,7 +131,9 @@ export const useSiteComponentActions = (editor: Editor) => {
     for (const { box, el } of placed) {
       boxes[el.id] = { ...box, x: box.x - bounds.x, y: box.y - bounds.y };
     }
-    const id = site.create({
+    const sourceIds = new Set(everyElement(roots).map((el) => el.id));
+    const interactions = cleanInteractions(resolved.interactions, sourceIds);
+    const definition: PageDesign = {
       boxes,
       component: { name },
       concept: {
@@ -137,14 +143,16 @@ export const useSiteComponentActions = (editor: Editor) => {
         title: name,
       },
       height: Math.max(COMPONENT_MIN.height, bounds.height),
+      interactions,
       kitId: page.kitId,
       version: 1,
       width: Math.max(COMPONENT_MIN.width, bounds.width),
-    });
+    };
+    const id = site.create(definition);
     const component = {
       id,
       info: { name },
-      page: { ...resolved, boxes, concept: { ...concept, elements: roots } },
+      page: definition,
     };
     const instance = createInstance(component, newItemId());
     const first = elements.indexOf(roots[0]);
@@ -157,6 +165,22 @@ export const useSiteComponentActions = (editor: Editor) => {
         [instance.id]: bounds,
       },
       concept: withStep(concept, at, { ...step, elements: next }),
+      interactions: remapInteractions(
+        {
+          hidden: resolved.interactions?.hidden?.filter(
+            (layerId) => !sourceIds.has(layerId)
+          ),
+          rules:
+            resolved.interactions?.rules.filter(
+              (rule) =>
+                !(sourceIds.has(rule.source) && sourceIds.has(rule.target))
+            ) ?? [],
+        },
+        (layerId) =>
+          sourceIds.has(layerId)
+            ? instanceChildId(instance.id, layerId)
+            : layerId
+      ),
     });
     editor.setSelected(instance.id);
   };
@@ -207,14 +231,14 @@ export const useSiteComponentActions = (editor: Editor) => {
         ? { ...instance, instance: { ...instance.instance, overrides } }
         : instance;
     });
-  const setVariant = (instanceId: string, variant: number) =>
+  const setVariant = (instanceId: string, variant: number | undefined) =>
     changeInstance(instanceId, (instance) =>
       instance.instance
         ? {
             ...instance,
             instance: {
               ...instance.instance,
-              ...(variant > 0 ? { variant } : { variant: undefined }),
+              variant,
             },
           }
         : instance

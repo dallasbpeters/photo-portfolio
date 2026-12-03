@@ -1,5 +1,5 @@
-import { ArrowLeft, Plus } from "lucide-react";
-import { useContext } from "react";
+import { ArrowLeft, Play, Plus, RotateCcw } from "lucide-react";
+import { useContext, useState } from "react";
 import { stateLabel } from "../../../config/componentStates.js";
 import {
   TRIGGER_LABELS,
@@ -36,19 +36,20 @@ export function PageComponentEditor({
   editor: ReturnType<typeof usePageCanvas>;
   onClose: () => void;
 }) {
-  const { resolved, selected, setSelected } = editor;
+  const { layout, selected, setSelected } = editor;
+  const [preview, setPreview] = useState<number | null>(null);
   const selection = useContext(CanvasLayerPick);
   const group = component.group ?? { elements: [] };
   const box = {
-    ...(resolved.boxes[component.id] ?? FALLBACK_BOX),
+    ...(layout.boxes[component.id] ?? FALLBACK_BOX),
     x: 0,
     y: 0,
   };
   const names = group.elements.map(stateLabel);
   const artboard = (variant: ReviewConceptElement): PageDesign => ({
-    ...resolved,
+    ...layout,
     boxes: { [variant.id]: box },
-    concept: { ...resolved.concept, elements: [variant], steps: undefined },
+    concept: { ...layout.concept, elements: [variant], steps: undefined },
     grid: undefined,
     height: box.height,
     width: box.width,
@@ -68,6 +69,14 @@ export function PageComponentEditor({
           {names.length} {names.length === 1 ? "variant" : "variants"}
         </span>
         <button
+          aria-pressed={preview !== null}
+          className="page-builder__button"
+          onClick={() => setPreview(preview === null ? 0 : null)}
+          type="button"
+        >
+          <Play size={14} /> Preview component
+        </button>
+        <button
           className="page-builder__button"
           disabled={group.elements.length >= MAX_SLOT_ELEMENTS}
           onClick={() => addVariant(editor, component)}
@@ -76,6 +85,22 @@ export function PageComponentEditor({
           <Plus size={14} /> Add variant
         </button>
       </div>
+      {preview !== null && (
+        <section
+          aria-label="Component preview"
+          className="page-builder__component-preview"
+          style={{ width: box.width }}
+        >
+          <PageDesignView key={preview} page={artboard(component)} />
+          <button
+            className="page-builder__button"
+            onClick={() => setPreview(preview + 1)}
+            type="button"
+          >
+            <RotateCcw size={14} /> Restart preview
+          </button>
+        </section>
+      )}
       {group.elements.length ? (
         <ol aria-label="Variants" className="page-builder__artboards">
           {group.elements.map((variant, index) => {
@@ -120,6 +145,7 @@ export function PageComponentEditor({
                   style={{ width: box.width }}
                 >
                   <PageDesignView
+                    editing
                     markIds
                     page={artboard(variant)}
                     selectedChild={selected === variant.id ? null : selected}

@@ -111,7 +111,7 @@ it("gives each placed copy its component's states and updated artwork", () => {
   expect(withLiveMotion(concept, [])).toBe(concept);
 });
 
-it("plays clouds placed before their states were added", async () => {
+it("holds clouds at their initial state while editing and plays them in Preview", async () => {
   await page.viewport(1440, 900);
   vi.spyOn(componentsApi, "list").mockResolvedValue([withStates]);
   const design: PageDesign = {
@@ -127,6 +127,9 @@ it("plays clouds placed before their states were added", async () => {
   await expect
     .poll(() => latest?.concept.elements[0]?.canvasComponent?.placement.motion)
     .toBeTruthy();
+  expect(document.querySelector(".instance")).toBeTruthy();
+  expect(document.querySelector(".instance[data-motion]")).toBeNull();
+  await page.getByRole("button", { exact: true, name: "Preview" }).click();
   await expect
     .poll(() => document.querySelector<HTMLElement>(".instance[data-motion]"))
     .not.toBeNull();

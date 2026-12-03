@@ -1,3 +1,6 @@
+import { interactionsFor } from "../../../config/componentInteractions.js";
+import { initialState } from "../../../config/componentStates.js";
+import { everyElement } from "../../../config/conceptSlots.js";
 import { paletteProperties } from "../../../config/paletteBinding.js";
 import "@fontsource-variable/public-sans/wght.css";
 import "@fontsource/archivo/latin-600.css";
@@ -64,6 +67,7 @@ function LayersTab({ editor }: { editor: ReturnType<typeof usePageCanvas> }) {
         <PageLayerList
           elements={elements}
           hidden={hiddenLayers(editor)}
+          initiallyHidden={new Set(interactionsFor(editor.resolved)?.hidden)}
           onChange={editor.reorderLayers}
           onSelect={(id) => {
             setSelected(id);
@@ -247,7 +251,13 @@ export function PageCanvasEditor({
     null
   );
   const typing = useTextTyping(editor.all, selected, editor.patchElement);
-  const openComponent = (id: string) => {
+  const openComponent = (id: string, variantId?: string) => {
+    if (variantId) {
+      setComponentId(id);
+      setSelected(variantId);
+      setPlaying(false);
+      return;
+    }
     const layer = editor.all.find((el) => el.id === id);
     if (layer?.canvasComponent) {
       const master = editor.canvasComponents.find(
@@ -261,8 +271,11 @@ export function PageCanvasEditor({
       openComponentEditor({ componentId: master.id });
     } else if (layer?.group?.stateful) {
       setComponentId(id);
-      if (layer.group.elements[0]) {
-        setSelected(layer.group.elements[0].id);
+      const current = everyElement(layer.group.elements).some(
+        (el) => el.id === selected
+      );
+      if (!current) {
+        setSelected(layer.group.elements[initialState(layer.group)]?.id ?? id);
       }
       setPlaying(false);
     } else if (layer && typing.open(layer)) {

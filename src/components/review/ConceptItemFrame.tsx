@@ -37,12 +37,20 @@ export function ConceptItemFrame({
   return (
     <div
       className="concept-flex-item"
+      data-editor-hidden={
+        (named && layers?.editing && layers.hidden.has(element.id)) || undefined
+      }
       data-fill-group={fillGroup || undefined}
       data-full-height={element.fullHeight || undefined}
       data-h={layoutItem?.height?.mode}
+      data-ix-hidden={
+        (named && !layers?.editing && layers?.hidden.has(element.id)) ||
+        undefined
+      }
       data-kind={element.kind}
       data-page-layer={named ? element.id : undefined}
       data-w={layoutItem?.width?.mode}
+      inert={named && layers?.hidden.has(element.id)}
       {...fx?.attrs}
       ref={ref}
       style={

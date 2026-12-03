@@ -192,7 +192,7 @@ function PageSettings({
   onEditComponent,
 }: {
   editor: ReturnType<typeof usePageCanvas>;
-  onEditComponent?: (id: string) => void;
+  onEditComponent?: (id: string, variantId?: string) => void;
 }) {
   const { brand, page, resolved, concept, step, doc, write } = editor;
   return (
@@ -323,7 +323,7 @@ function CanvasSettings({
   onEditComponent,
 }: {
   editor: ReturnType<typeof usePageCanvas>;
-  onEditComponent?: (id: string) => void;
+  onEditComponent?: (id: string, variantId?: string) => void;
 }) {
   const { element, patchElement } = editor;
   if (element?.kind !== "canvas") {
@@ -332,7 +332,6 @@ function CanvasSettings({
   const owner = selectedComponent(editor);
   return (
     <>
-      {" "}
       {element.canvasComponent && onEditComponent ? (
         <button
           className="page-builder__button"
@@ -382,7 +381,7 @@ function ElementSettings({
   onEditComponent,
 }: {
   editor: ReturnType<typeof usePageCanvas>;
-  onEditComponent?: (id: string) => void;
+  onEditComponent?: (id: string, variantId?: string) => void;
 }) {
   const { element, box, doc, removeSelected, patchElement } = editor;
   if (!element) {
@@ -551,7 +550,7 @@ export function PageCanvasInspector({
 }: {
   editor: ReturnType<typeof usePageCanvas>;
   /** Opens a component's variants; absent while they are open. */
-  onEditComponent?: (id: string) => void;
+  onEditComponent?: (id: string, variantId?: string) => void;
 }) {
   // A layer inside an instance is the component's: only its overrides edit.
   const inInstance = insideInstance(editor, useSiteComponentActions(editor));

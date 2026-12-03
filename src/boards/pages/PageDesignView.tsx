@@ -3,9 +3,11 @@ import {
   memo,
   type ReactNode,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
+import { interactionsFor } from "../../../config/componentInteractions.js";
 import { stepsOf } from "../../../config/conceptSteps.js";
 import type { PageDesign } from "../../../config/pageDesign.js";
 import { paletteProperties } from "../../../config/paletteBinding.js";
@@ -27,6 +29,7 @@ export const PageDesignView = memo(function PageView({
   layerControl,
   fitToBounds = false,
   markIds = false,
+  editing = false,
   zoom,
 }: {
   children?: ReactNode;
@@ -35,6 +38,8 @@ export const PageDesignView = memo(function PageView({
   layerControl?: (id: string, label: string) => ReactNode;
   /** The builder: every element carries its id (PageSheet). */
   markIds?: boolean;
+  /** Show authored starting states on the design surface. */
+  editing?: boolean;
   page: PageDesign;
   /** Controlled while editing; absent when the viewer plays the prototype. */
   stepIndex?: number;
@@ -70,7 +75,7 @@ export const PageDesignView = memo(function PageView({
     return playing && el && concept ? runScrollEffects(el, window) : undefined;
   }, [playing, concept]);
   // Interactions play in the same places, against the same drawn layers.
-  const { interactions } = page;
+  const interactions = useMemo(() => interactionsFor(page), [page]);
   useEffect(() => {
     const el = holder.current;
     // Bound again whenever the layers change, as scroll effects are.
@@ -140,6 +145,8 @@ export const PageDesignView = memo(function PageView({
         }}
       >
         <PageSheet
+          editing={editing}
+          interactions={interactions}
           layerControl={layerControl}
           markIds={markIds}
           page={page}

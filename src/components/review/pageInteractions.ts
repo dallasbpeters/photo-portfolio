@@ -38,6 +38,7 @@ export function runPageInteractions(
     const layer = (id: string) =>
       sheet.querySelector<HTMLElement>(`[data-page-layer="${CSS.escape(id)}"]`);
     const setHidden = (el: HTMLElement, hide: boolean) => {
+      el.toggleAttribute("inert", hide);
       if (hide) {
         el.setAttribute("data-ix-hidden", "");
       } else {

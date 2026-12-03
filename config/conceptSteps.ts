@@ -1,4 +1,5 @@
 import { everyElement, mapChildren } from "./conceptSlots.js";
+import { remapInteractions } from "./pageInteractions.js";
 import { newItemId } from "./proposal.js";
 import type { ReviewConcept, ReviewConceptElement } from "./reviewConcept.js";
 
@@ -87,10 +88,24 @@ export const withStep = (
 /** A copy of an element and everything in its slots, with new ids. */
 export const freshIds = (
   element: ReviewConceptElement
-): ReviewConceptElement => ({
-  ...mapChildren(element, freshIds),
-  id: newItemId(),
-});
+): ReviewConceptElement => {
+  const ids = new Map<string, string>();
+  const copy = (el: ReviewConceptElement): ReviewConceptElement => {
+    const id = newItemId();
+    ids.set(el.id, id);
+    const next = { ...mapChildren(el, copy), id };
+    if (next.group?.interactions) {
+      next.group = {
+        ...next.group,
+        interactions: remapInteractions(next.group.interactions, (old) =>
+          ids.get(old)
+        ),
+      };
+    }
+    return next;
+  };
+  return copy(element);
+};
 
 /**
  * A new step after `index`, starting as a copy of it: the next screen is

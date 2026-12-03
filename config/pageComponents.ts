@@ -11,6 +11,7 @@ import {
 } from "./conceptSlots.js";
 import { stepsOf } from "./conceptSteps.js";
 import { boxOf, type PageDesign } from "./pageDesign.js";
+import { remapInteractions } from "./pageInteractions.js";
 import type { ReviewConceptElement } from "./reviewConcept.js";
 
 /**
@@ -86,9 +87,19 @@ const copyLayer = (
         ? {
             group: {
               ...element.group,
+              ...(element.group.interactions
+                ? {
+                    interactions: remapInteractions(
+                      element.group.interactions,
+                      (id) => instanceChildId(instance.id, id)
+                    ),
+                  }
+                : {}),
               elements: shown(element.group.elements),
               // The instance's chosen variant is where it starts.
-              ...(element.id === rootId && variant !== undefined
+              ...(element.id === rootId &&
+              variant !== undefined &&
+              variant < element.group.elements.length
                 ? { initialState: variant }
                 : {}),
             },
@@ -238,6 +249,9 @@ const withLayers = (
       clip: true,
       elements: instanceLayers(instance, component.page),
       gap: 0,
+      interactions: remapInteractions(component.page.interactions, (id) =>
+        instanceChildId(instance.id, id)
+      ),
       layout: "column",
       paddingX: 0,
       paddingY: 0,

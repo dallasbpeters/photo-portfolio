@@ -1,4 +1,5 @@
 import { Plus } from "lucide-react";
+import { initialState } from "../../../config/componentStates.js";
 import {
   addComponentVariant,
   canHaveVariants,
@@ -110,22 +111,27 @@ export function InstanceVariantField({
 }: {
   component: SiteComponent;
   instance: ReviewConceptElement;
-  onChange: (variant: number) => void;
+  onChange: (variant: number | undefined) => void;
 }) {
   const names = componentVariantNames(component.page);
   if (names.length < 2) {
     return null;
   }
-  const current = Math.min(instance.instance?.variant ?? 0, names.length - 1);
+  const root = variantRoot(component.page);
+  const initial = root ? initialState(root.group) : 0;
+  const chosen = instance.instance?.variant;
+  const inherited = chosen === undefined || chosen >= names.length;
   return (
     <PageSelect
       label="Variant"
-      onChange={(value) => onChange(Number(value))}
-      options={names.map((name, index) => ({
-        label: name,
-        value: String(index),
-      }))}
-      value={String(current)}
+      onChange={(value) =>
+        onChange(value === "inherit" ? undefined : Number(value))
+      }
+      options={[
+        { label: `Component default (${names[initial]})`, value: "inherit" },
+        ...names.map((name, index) => ({ label: name, value: String(index) })),
+      ]}
+      value={inherited ? "inherit" : String(chosen)}
     />
   );
 }

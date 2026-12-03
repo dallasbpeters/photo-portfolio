@@ -2,6 +2,10 @@ import { cleanTriggers, type StateTrigger } from "./componentTriggers.js";
 import { type ConceptFlex, cleanFlex } from "./conceptFlex.js";
 import { PANEL_CHEVRON } from "./conceptIcon.js";
 import { bounded } from "./conceptValues.js";
+import {
+  cleanInteractions,
+  type PageInteractions,
+} from "./pageInteractions.js";
 import type {
   ReviewConceptElement,
   ReviewConceptElementKind,
@@ -103,6 +107,8 @@ export interface ConceptSlot {
   full?: boolean;
   gap?: number;
   initialState?: number;
+  /** Interactions carried by a placed component, using its own child IDs. */
+  interactions?: PageInteractions;
   /** Main-axis distribution: "between" pushes the first and last apart. */
   justify?: ConceptSlotJustify;
   layout?: ConceptSlotLayout;
@@ -237,10 +243,17 @@ export const cleanSlot = (
   const elements = (Array.isArray(slot.elements) ? slot.elements : [])
     .slice(0, MAX_SLOT_ELEMENTS)
     .map((element) => cleanElement(element, depth + 1));
+  const interactions =
+    slot.interactions &&
+    cleanInteractions(
+      slot.interactions,
+      new Set(everyElement(elements).map((el) => el.id))
+    );
   const triggers =
     slot.stateful === true ? cleanTriggers(slot.triggers, elements.length) : [];
   return {
     ...cleanFlex(slot.flex),
+    ...(interactions ? { interactions } : {}),
     ...(slot.stateful === true ? { stateful: true } : {}),
     ...(slot.stateful &&
     Number.isSafeInteger(slot.initialState) &&

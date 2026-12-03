@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 
+import { PageLayersContext } from "../../components/review/pageLayers";
 import { CanvasTriggerContext } from "../../components/review/siteStates";
 import type { BoardItem } from "../../types";
 import { LayerBody } from "../creative/ArtboardLayers";
@@ -90,13 +91,14 @@ export function InstanceLayers({
     setMeasured
   );
   // Its transition between states, if it has one (instanceMotion.ts).
+  const editing = useContext(PageLayersContext)?.editing;
   const motion = useMemo(
-    () => instanceMotion(component, item),
-    [component, item]
+    () => (editing ? null : instanceMotion(component, item)),
+    [editing, component, item]
   );
   const pageTriggers = useContext(CanvasTriggerContext);
   const states = component.placement.motion;
-  const rules = states?.interactions;
+  const rules = editing ? undefined : states?.interactions;
   const wired = Boolean(rules?.length);
 
   const program =

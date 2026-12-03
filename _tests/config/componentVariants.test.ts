@@ -122,3 +122,25 @@ it("refuses variants for layers nested too deep to fit an instance", () => {
   };
   expect(addComponentVariant(page, "variant")).toBeNull();
 });
+
+it("inherits a non-first initial variant and persists an explicit first variant", () => {
+  const page = withStates();
+  const root = variantRoot(page);
+  if (!root) {
+    throw new Error("Expected component variants");
+  }
+  root.group.initialState = 2;
+  const component = { id: "menu", info: { name: "Menu" }, page };
+  const inherit = createInstance(component, "inherit");
+  const override = createInstance(component, "override");
+  override.instance = cleanInstance({ of: "menu", variant: 0 }).instance;
+  const synced = syncInstances(
+    { ...page, concept: { ...page.concept, elements: [inherit, override] } },
+    [component]
+  );
+  expect(
+    synced.concept.elements.map(
+      (el) => el.group?.elements[0].group?.initialState
+    )
+  ).toEqual([2, 0]);
+});

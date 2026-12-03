@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { interactionsFor } from "../../config/componentInteractions.js";
 import { stepsOf } from "../../config/conceptSteps.js";
 import { type PageDesign, pageAt } from "../../config/pageDesign.js";
 import {
@@ -48,7 +49,12 @@ export const layoutMarkup = (
           className="page-design__viewport"
           style={{ height: laid.height, width: laid.width }}
         >
-          <PageSheet linkOf={linkOf} page={laid} step={step} />
+          <PageSheet
+            interactions={interactionsFor(laid)}
+            linkOf={linkOf}
+            page={laid}
+            step={step}
+          />
         </div>
       </div>
     </SiteMarkupContext.Provider>
@@ -93,7 +99,7 @@ export async function renderSitePage(
     return siteDocument({
       background: page.concept.background,
       css,
-      interactions: page.interactions,
+      interactions: interactionsFor(page),
       layouts,
       route: page.route,
       siteName: options.siteName,
