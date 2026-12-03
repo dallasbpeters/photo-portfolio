@@ -107,7 +107,16 @@ export const PROP_FIELDS = [
   "text",
 ] as const;
 
-const MAX_DEPTH = 8;
+/**
+ * Sanity refuses a document nested deeper than 20 attributes. A top-level
+ * prop sits at depth 4 (components, a component, props, the prop); a group's
+ * props sit 2 deeper (fields, the prop), a list item's 4 (items, the item,
+ * fields, the prop); and a prop's own value can be 3 deeper again (an
+ * image's asset reference). A group or list that would go past this is kept
+ * whole as JSON instead, so it never stops the rest of the page syncing.
+ */
+const TOP_DEPTH = 4;
+const MAX_DEPTH = 16;
 const MAX_ITEMS = 100;
 const CAMEL = /([a-z0-9])([A-Z])/g;
 
@@ -174,6 +183,8 @@ export const kindOf = (
       return "array";
     case "componentinstance":
     case "eventhandler":
+    // A card's shader stack is design, made in the builder, not content.
+    case "cardshader":
       return null;
     default:
       // No control yet, or one the inspector draws specially (font, shader):
@@ -290,15 +301,15 @@ export function propDoc(
   key: string,
   control: FramerControl | undefined,
   value: FramerValue | undefined,
-  depth = 0
+  depth = TOP_DEPTH
 ): SanityProp | null {
-  if (depth > MAX_DEPTH) {
+  const found = kindOf(control, value);
+  if (!found) {
     return null;
   }
-  const kind = kindOf(control, value);
-  if (!kind) {
-    return null;
-  }
+  const nested = found === "object" || found === "array";
+  const tooDeep = nested && depth + (found === "object" ? 2 : 4) > MAX_DEPTH;
+  const kind: PropKind = tooDeep ? "json" : found;
   const base: SanityProp = {
     _key: key,
     _type: "framerProp",
@@ -309,7 +320,7 @@ export function propDoc(
   if (kind === "object") {
     return {
       ...base,
-      fields: objectFields(control?.controls, value, depth + 1),
+      fields: objectFields(control?.controls, value, depth + 2),
     };
   }
   if (kind === "array") {
@@ -317,9 +328,14 @@ export function propDoc(
     return {
       ...base,
       items: list.map((item, i) =>
-        itemDoc(i, control?.control, item, depth + 1)
+        itemDoc(i, control?.control, item, depth + 4)
       ),
     };
+  }
+  if (kind === "json") {
+    return value === undefined || value === null
+      ? base
+      : { ...base, json: JSON.stringify(value, null, 2) };
   }
   const options = kind === "enum" ? optionsOf(control) : undefined;
   return {

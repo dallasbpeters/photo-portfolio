@@ -328,3 +328,35 @@ it("never erases a builder value Sanity lacks or can't read", () => {
     title: "Arc",
   });
 });
+
+/** How deep Sanity counts a document: one level per object and array. */
+const depthOf = (value: unknown): number =>
+  value && typeof value === "object"
+    ? 1 + Math.max(0, ...Object.values(value).map(depthOf))
+    : 0;
+
+it("stays within Sanity's 20-level limit, and leaves card shaders out", () => {
+  // Lists of groups inside groups, far deeper than any field form can hold.
+  let deep: Record<string, unknown> = { color: "#0d23bd", label: "leaf" };
+  for (let i = 0; i < 8; i += 1) {
+    deep = { inner: [deep], title: `level ${i}` };
+  }
+  const props = {
+    cardShader: { layers: [{ children: [{ props: { a: 1 } }] }] },
+    deep,
+    title: "Shallow",
+  };
+  const deepPage = pageWith([framerLayer("el1", props)]);
+  const doc = sitePageDoc("board", "frame", deepPage, () => ({
+    cardShader: { type: "cardshader" },
+    title: { type: "string" },
+  }));
+  expect(depthOf(doc)).toBeLessThanOrEqual(20);
+  const keys = doc.components?.[0]?.props?.map((p) => p.key);
+  expect(keys).toContain("deep");
+  expect(keys).not.toContain("cardShader");
+  expect(JSON.stringify(doc)).toContain('"kind":"json"');
+  // And the builder reads the deep value back whole.
+  const applied = applySitePage(deepPage, doc, source);
+  expect(applied.concept.elements[0]?.framer?.props?.deep).toEqual(deep);
+});

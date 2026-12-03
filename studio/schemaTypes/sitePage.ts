@@ -131,12 +131,11 @@ export const framerProp = defineType({
     }),
     defineField({
       name: 'json',
-      title: 'Value (old format)',
+      title: 'Value (set in the site builder)',
       type: 'text',
       rows: 8,
       readOnly: true,
-      description:
-        'Stored before this prop had its own fields. Open the page in the site builder to convert it.',
+      description: 'Nested too deep for Sanity to show as fields. Change it in the site builder.',
       hidden: shownFor('json'),
     }),
   ],
