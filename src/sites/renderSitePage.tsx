@@ -19,6 +19,7 @@ import { collectCss } from "./collectCss";
 import { type LayoutMarkup, siteDocument } from "./siteDocument";
 
 export interface RenderSitePageOptions {
+  inlinePreview?: boolean;
   /** How a page of the site is addressed from another (sitePaths.ts). */
   pageHref: (slug: string) => string;
   /** The brand palette's custom properties, as the editor sets them. */
@@ -81,7 +82,10 @@ export async function renderSitePage(
   options: RenderSitePageOptions
 ): Promise<string> {
   await loadPageFont(page).catch(() => undefined);
-  const layouts: LayoutMarkup[] = BREAKPOINTS.map((breakpoint) => ({
+  const breakpoints: Breakpoint[] = options.inlinePreview
+    ? ["desktop"]
+    : BREAKPOINTS;
+  const layouts: LayoutMarkup[] = breakpoints.map((breakpoint) => ({
     breakpoint,
     html: layoutMarkup(page, breakpoint, options),
   }));
@@ -99,6 +103,7 @@ export async function renderSitePage(
     return siteDocument({
       background: page.concept.background,
       css,
+      inlinePreview: options.inlinePreview,
       interactions: interactionsFor(page),
       layouts,
       route: page.route,

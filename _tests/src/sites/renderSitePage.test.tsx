@@ -355,3 +355,44 @@ it("publishes a phone's own type size, leaving desktop's", () => {
     "font-size:13px"
   );
 });
+
+it("plays Stage Menu in the isolated page with its actual content at every breakpoint", async () => {
+  const page = sitePage();
+  const nav = createConceptElement("framer");
+  nav.framer = {
+    name: "Renamed navigation",
+    props: { links: [{ label: "Contact" }] },
+    url: "https://framer.com/m/StageMenu-CrlsA4.js@version",
+  };
+  page.concept.elements.push(nav);
+  const opts = {
+    pageHref: (slug: string) => `${slug}.html`,
+    siteName: "Studio",
+  };
+  const parser = new DOMParser();
+  const html = await renderSitePage(page, opts);
+  const shell = parser.parseFromString(html, "text/html");
+  const frame = shell.querySelector("iframe");
+  expect(frame?.getAttribute("sandbox")?.split(" ")).not.toContain(
+    "allow-same-origin"
+  );
+  const site = parser.parseFromString(
+    frame?.getAttribute("srcdoc") ?? "",
+    "text/html"
+  );
+  expect(site.querySelectorAll("#main [data-framer-module]")).toHaveLength(3);
+  expect(
+    site.querySelector("#main .site-layout--desktop")?.textContent
+  ).toContain("Studio <b>");
+  const module = site.querySelector("[data-framer-module]");
+  expect(
+    JSON.parse(module?.getAttribute("data-framer-module") ?? "null")
+  ).toEqual({ props: nav.framer.props, url: nav.framer.url });
+  expect(site.querySelector("iframe")).toBeNull();
+  const inline = parser.parseFromString(
+    await renderSitePage(page, { ...opts, inlinePreview: true }),
+    "text/html"
+  );
+  expect(inline.querySelectorAll("#main [data-framer-module]")).toHaveLength(1);
+  expect(inline.querySelector("base")).toBeNull();
+});

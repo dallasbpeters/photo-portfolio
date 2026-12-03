@@ -18,6 +18,12 @@ import {
 import { runScrollEffects } from "../components/review/scrollEffects";
 import { siteStatesScript } from "../components/review/siteStates";
 
+import {
+  PAGE_MODULE_MARKUP,
+  pageModuleHead,
+  pageModuleScript,
+} from "./framerPagePlayback";
+
 /** One layout of a page, already drawn to markup. */
 export interface LayoutMarkup {
   breakpoint: Breakpoint;
@@ -29,6 +35,8 @@ export interface SiteDocumentInput {
   background: string;
   /** The rules the page uses, collected from the editor (collectCss.ts). */
   css: string;
+  /** The caller supplies the opaque iframe for the editor's inline preview. */
+  inlinePreview?: boolean;
   /** What the page's layers do when used (config/pageInteractions.ts). */
   interactions?: PageInteractions;
   layouts: LayoutMarkup[];
@@ -80,6 +88,9 @@ const FIT_SCRIPT = `(()=>{const fit=()=>{for(const l of document.querySelectorAl
  */
 const APPEAR_SCRIPT = `(()=>{const t=(e,n)=>parseFloat(getComputedStyle(e).getPropertyValue(n))||0,show=e=>requestAnimationFrame(()=>{e.setAttribute("data-fx-shown","");setTimeout(()=>e.setAttribute("data-fx-done",""),t(e,"--fx-appear-dur")+t(e,"--fx-appear-delay"))}),io="IntersectionObserver"in window?new IntersectionObserver(es=>{for(const x of es)if(x.isIntersecting){io.unobserve(x.target);show(x.target)}},{threshold:.15}):null;for(const e of document.querySelectorAll("[data-fx-appear]")){if(e.dataset.fxAppear==="load"||!io)show(e);else io.observe(e)}})();`;
 
+const playbackHead = (pageModules: boolean, inlinePreview?: boolean) =>
+  `${pageModules ? pageModuleHead : ""}${pageModules && !inlinePreview ? '<base target="_parent">' : ""}${inlinePreview ? "<style>.site-layout{display:block!important}</style>" : ""}`;
+
 /** A whole page of the site as one self-contained HTML file. */
 export const siteDocument = (input: SiteDocumentInput): string => {
   const title = [input.route.title, input.siteName].filter(Boolean).join(" · ");
@@ -99,12 +110,18 @@ export const siteDocument = (input: SiteDocumentInput): string => {
     ),
     `<style>${`${input.css}\n${layoutCss()}${input.interactions ? `\n${INTERACTION_CSS}` : ""}\nhtml,body{margin:0;background:${input.background}}`.replace(STYLE_CLOSE, "<\\/style")}</style>`,
   ].filter(Boolean);
-  const body = input.layouts
+  let body = input.layouts
     .map(
       (layout) =>
         `<div class="site-layout site-layout--${layout.breakpoint}">${layout.html}</div>`
     )
     .join("\n");
+  const pageModules = input.layouts.some((layout) =>
+    layout.html.includes(PAGE_MODULE_MARKUP)
+  );
+  if (pageModules) {
+    body = `<main id="main"><div data-framer-root data-framer-page-content-wrapper>${body}</div></main>`;
+  }
   // Effects need their rules whole: hover, press and the appear states are
   // not in the drawn markup for the CSS collector to see.
   const effects = body.includes("data-fx")
@@ -135,5 +152,13 @@ export const siteDocument = (input: SiteDocumentInput): string => {
   const interactions = input.interactions
     ? `\n<script>${pageInteractionsScript(input.interactions)}</script>`
     : "";
-  return `<!doctype html>\n<html lang="en">\n<head>\n${head.join("\n")}${effects.css ? `\n${effects.css}` : ""}${motion.css}\n</head>\n<body>\n${body}\n<script>${FIT_SCRIPT}</script>${artwork}${effects.script}${motion.script}${states}${interactions}\n</body>\n</html>\n`;
+  const html = `<!doctype html>\n<html lang="en">\n<head>\n${playbackHead(pageModules, input.inlinePreview)}${head.join("\n")}${effects.css ? `\n${effects.css}` : ""}${motion.css}\n</head>\n<body>\n${body}\n<script>${FIT_SCRIPT}</script>${artwork}${effects.script}${motion.script}${states}${interactions}${pageModules ? pageModuleScript : ""}\n</body>\n</html>\n`;
+  if (!pageModules || input.inlinePreview) {
+    return html;
+  }
+  // Remote modules can operate on the rendered site, never the host origin.
+  const meta = head.filter(
+    (tag) => tag.startsWith("<meta") || tag.startsWith("<title")
+  );
+  return `<!doctype html><html lang="en"><head>${meta.join("\n")}<style>html,body{margin:0}iframe{display:block;border:0;width:100%;height:100dvh}</style></head><body><iframe title="${escapeHtml(title || input.route.slug)}" sandbox="allow-scripts allow-popups allow-top-navigation-by-user-activation" srcdoc="${escapeHtml(html)}"></iframe></body></html>`;
 };

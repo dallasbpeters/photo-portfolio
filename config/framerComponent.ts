@@ -19,6 +19,7 @@ export interface FramerComponent {
   /** What the layer is called until renamed: the component's name. */
   name: string;
   props: Record<string, FramerValue>;
+  scope?: "layer" | "page";
   /** The module's URL, as Framer gives it. */
   url: string;
 }
@@ -67,6 +68,13 @@ export const framerModuleUrl = (input: string): string | null => {
 };
 
 const NAME_FROM_PATH = /\/([A-Za-z][\w-]*?)(?:-[\w]{4,})?\.js/;
+
+const STAGE_MENU_MODULE = /\/StageMenu-CrlsA4\.js(?:@|$)/;
+
+/** Older placements already identify the page-aware Stage Menu by its module. */
+export const framerScope = (component: FramerComponent): "layer" | "page" =>
+  component.scope ??
+  (STAGE_MENU_MODULE.test(new URL(component.url).pathname) ? "page" : "layer");
 
 /** A readable name from a module URL: "Arc" from …/m/Arc-1oMe.js@…. */
 export const framerName = (url: string): string => {
@@ -142,7 +150,14 @@ export const cleanFramerComponent = (
     typeof raw.name === "string" && raw.name.trim()
       ? raw.name.trim().slice(0, 80)
       : framerName(url);
-  return { name, props, url };
+  return {
+    name,
+    props,
+    url,
+    ...(raw.scope === "page" || raw.scope === "layer"
+      ? { scope: raw.scope }
+      : {}),
+  };
 };
 
 function readControl(

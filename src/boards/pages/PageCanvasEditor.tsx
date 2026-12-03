@@ -8,6 +8,7 @@ import {
   type CSSProperties,
   type KeyboardEvent,
   useEffect,
+  useMemo,
   useState,
 } from "react";
 import { toast } from "sonner";
@@ -34,12 +35,12 @@ import { CmsCollectionView } from "./cms/CmsCollectionView";
 import { CmsPanel } from "./cms/CmsPanel";
 import { CmsPreviewPage } from "./cms/cmsPreview";
 import { useSiteCms } from "./cms/SiteCms";
+import { PagePlayback } from "./FramerPagePreview";
 import { PageBuilderHeader } from "./PageBuilderHeader";
 import { PageCanvasInspector } from "./PageCanvasInspector";
 import { PageCanvasMenu } from "./PageCanvasMenu";
 import { PageCanvasStage } from "./PageCanvasStage";
 import { PageComponentEditor } from "./PageComponentEditor";
-import { PageDesignView } from "./PageDesignView";
 import { FRAMER_INSERT } from "./PageFramerFields";
 import { KIT_SHADER, PageInsertPanel, STOCK_SHADER } from "./PageInsertPanel";
 import { LayerDragProvider } from "./PageLayerDrag";
@@ -252,6 +253,10 @@ export function PageCanvasEditor({
     setZoom: zoom.setZoom,
   });
   const { page, doc, selected, setSelected, playing, setPlaying, at } = editor;
+  const paletteStyle = useMemo(
+    () => paletteProperties(doc?.palette) as CSSProperties,
+    [doc?.palette]
+  );
   const cms = useSiteCms();
   // A collection opened from the CMS tab, shown over the canvas.
   const [collectionId, setCollectionId] = useState<string | null>(null);
@@ -448,7 +453,9 @@ export function PageCanvasEditor({
             >
               {playing ? (
                 <CmsPreviewPage page={editor.layout}>
-                  {(bound) => <PageDesignView page={bound} />}
+                  {(bound) => (
+                    <PagePlayback page={bound} paletteStyle={paletteStyle} />
+                  )}
                 </CmsPreviewPage>
               ) : (
                 <PageCanvasStage

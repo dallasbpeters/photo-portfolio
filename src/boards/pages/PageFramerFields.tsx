@@ -3,11 +3,12 @@ import {
   editableControls,
   type FramerComponent,
   framerModuleUrl,
+  framerScope,
 } from "../../../config/framerComponent.js";
 import { useFramerStatus } from "../../components/review/FramerFrame";
 import { Input } from "../../components/ui/input";
 import { ControlField } from "./FramerControlField";
-import { PageField } from "./PageFields";
+import { PageField, PageSelect } from "./PageFields";
 import { PageSection } from "./PageSection";
 import type { usePageCanvas } from "./usePageCanvas";
 
@@ -63,7 +64,7 @@ export function PageFramerFields({ editor }: { editor: Editor }) {
           setLink(value);
           const url = framerModuleUrl(value);
           if (url && url !== framer.url) {
-            set({ props: {}, url });
+            set({ props: {}, scope: undefined, url });
           }
         }}
         type="url"
@@ -75,6 +76,17 @@ export function PageFramerFields({ editor }: { editor: Editor }) {
           https://framer.com/m/.
         </p>
       ) : null}
+      <PageSelect
+        label="Playback context"
+        onChange={(scope) =>
+          set({ scope: scope === "page" ? "page" : "layer" })
+        }
+        options={[
+          { label: "Component layer", value: "layer" },
+          { label: "Whole page", value: "page" },
+        ]}
+        value={framerScope(framer)}
+      />
       {fields.map(([name, control]) => (
         <ControlField
           control={control}

@@ -1,10 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import {
-  FRAMER_IMPORTS,
   FramerFrame,
   framerDocument,
 } from "../../../../src/components/review/FramerFrame";
+
+import { FRAMER_IMPORTS } from "../../../../src/components/review/framerRuntime";
 
 const component = {
   name: "Arc",
