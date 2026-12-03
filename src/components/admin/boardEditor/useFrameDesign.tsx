@@ -434,12 +434,13 @@ export const useFrameDesign = (
     />
   ) : null;
   return {
-    designer: (
-      <BoardImagesContext.Provider value={pictures}>
-        <Suspense fallback={null}>{designer}</Suspense>
-        {studioPanel}
-      </BoardImagesContext.Provider>
-    ),
+    designer:
+      designer || studioPanel ? (
+        <BoardImagesContext.Provider value={pictures}>
+          <Suspense fallback={null}>{designer}</Suspense>
+          {studioPanel}
+        </BoardImagesContext.Provider>
+      ) : null,
     designFrame: (id: string) => {
       setPageMode(false);
       setDesigning(id);
