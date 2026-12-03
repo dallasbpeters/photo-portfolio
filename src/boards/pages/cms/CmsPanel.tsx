@@ -1,4 +1,5 @@
 import { Database, Plus } from "lucide-react";
+import { isSanityCollection } from "../../../../config/sanityCms.js";
 import type { SiteCmsValue } from "./SiteCms";
 import "./Cms.css";
 
@@ -37,6 +38,9 @@ export function CmsPanel({
         >
           <Database aria-hidden size={14} />
           {c.name}
+          {isSanityCollection(c) ? (
+            <span className="page-builder__hint">Sanity</span>
+          ) : null}
           <span className="page-builder__cms-count">
             {items.filter((i) => i.collectionId === c.id).length}
           </span>

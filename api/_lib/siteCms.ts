@@ -8,6 +8,7 @@ import {
 } from "../../config/cmsModel.js";
 import type { getSql } from "./db.js";
 import { parseJsonBody } from "./parseBody.js";
+import { loadSanityCms } from "./sanityCms.js";
 
 /**
  * A board's CMS (patch 063): its collections and their items, for the site
@@ -243,7 +244,18 @@ export const handleCms = async (
     return res.status(404).json({ error: "Board not found" });
   }
   if (req.method === "GET") {
-    return res.status(200).json(await loadCms(sql, boardId));
+    const [own, sanity] = await Promise.all([
+      loadCms(sql, boardId),
+      loadSanityCms(),
+    ]);
+    return res.status(200).json(
+      sanity
+        ? {
+            collections: [...own.collections, ...sanity.collections],
+            items: [...own.items, ...sanity.items],
+          }
+        : own
+    );
   }
   if (req.method !== "POST") {
     res.setHeader("Allow", "GET, POST");

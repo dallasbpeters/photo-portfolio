@@ -32,6 +32,11 @@ export interface CmsField {
 }
 
 export interface CmsCollection {
+  /**
+   * Set when the content lives elsewhere (Sanity, config/sanityCms.ts): the
+   * collection is read-only here and edited at this address.
+   */
+  editUrl?: string;
   fields: CmsField[];
   id: string;
   name: string;
@@ -45,6 +50,8 @@ export type CmsItemStatus = "draft" | "published";
 
 export interface CmsItem {
   collectionId: string;
+  /** Where an item from outside (Sanity) is edited. */
+  editUrl?: string;
   id: string;
   /** The last part of the item's page path, e.g. "my-first-post". */
   slug: string;

@@ -6,9 +6,11 @@ import {
   type CmsFieldType,
   fieldIdOf,
 } from "../../../../config/cmsModel.js";
+import { isSanityCollection } from "../../../../config/sanityCms.js";
 import { Input } from "../../../components/ui/input";
 import { PageField, PageSelect } from "../PageFields";
 import { CmsItemForm } from "./CmsItemForm";
+import { SanityCollectionView } from "./SanityCollectionView";
 import type { SiteCmsValue } from "./SiteCms";
 import "./Cms.css";
 
@@ -160,6 +162,15 @@ export function CmsCollectionView({
     return null;
   }
   const allItems = cms.content?.items ?? [];
+  if (isSanityCollection(collection)) {
+    return (
+      <SanityCollectionView
+        collection={collection}
+        items={allItems.filter((i) => i.collectionId === collection.id)}
+        onClose={onClose}
+      />
+    );
+  }
   const items = allItems
     .filter((i) => i.collectionId === collection.id)
     .sort((a, b) => a.sortOrder - b.sortOrder);
