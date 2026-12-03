@@ -1,0 +1,126 @@
+/* ShaderDesignerDialog.tsx: the shader live on the left, its making on the right. */
+.shader-designer {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem);
+  gap: calc(var(--spacing) * 4);
+  min-height: 0;
+}
+
+.shader-designer__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  background: color-mix(in oklch, #fff 4%, transparent);
+  border-radius: var(--radius-control);
+}
+
+.shader-designer__stage > * {
+  width: 100%;
+  height: 100%;
+}
+
+.shader-designer__empty {
+  color: color-mix(in oklch, #fff 60%, transparent);
+}
+
+.shader-designer__side {
+  display: grid;
+  gap: calc(var(--spacing) * 5);
+  align-content: start;
+  min-height: 0;
+  padding-right: calc(var(--spacing) * 2);
+  overflow-y: auto;
+}
+
+.shader-designer__section {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.shader-designer__heading {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: color-mix(in oklch, #fff 60%, transparent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.shader-designer__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+  gap: calc(var(--spacing) * 2);
+}
+
+.shader-designer__tile {
+  display: grid;
+  gap: var(--spacing);
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.shader-designer__tile > :first-child {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+}
+
+.shader-designer__tile[aria-pressed="true"] > :first-child {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+
+.shader-designer__tile-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.shader-designer__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing);
+}
+
+.shader-designer__chip,
+.shader-designer__button {
+  padding: var(--spacing) calc(var(--spacing) * 2.5);
+  font-size: 0.75rem;
+  color: inherit;
+  cursor: pointer;
+  background: color-mix(in oklch, #fff 6%, transparent);
+  border: var(--border-hairline) solid
+    color-mix(in oklch, #fff 12%, transparent);
+  border-radius: var(--radius-control);
+}
+
+.shader-designer__chip:hover,
+.shader-designer__button:hover {
+  background: color-mix(in oklch, #fff 12%, transparent);
+}
+
+.shader-designer__actions {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+}
+
+.shader-designer__spacer {
+  flex: 1;
+}
+
+.shader-designer__button--primary {
+  color: #000;
+  background: #fff;
+}
+
+.shader-designer__button--primary:hover {
+  background: color-mix(in oklch, #fff 85%, transparent);
+}

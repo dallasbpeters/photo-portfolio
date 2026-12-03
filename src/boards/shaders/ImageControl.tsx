@@ -1,13 +1,14 @@
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { BrandImagePicker } from "../../components/admin/BrandImagePicker";
+import { ImagePickerDialog } from "../../components/admin/ImagePickerDialog";
 import { portfolioService } from "../../services/portfolioService";
 import { useActiveBrand } from "../brand/ActiveBrand";
 import type { ShaderProp } from "./shaderConfig";
 
 /**
  * A shader's picture (ImageTexture's `url`, the registry's "image-upload"):
- * its address, a picker over the brand library, photos, fal.ai and Pinterest,
+ * its address, a near full-screen picker (brand library, photos, Unsplash,
+ * fal.ai, Pinterest),
  * and an upload from this computer. Every way in ends at an address of ours
  * that lasts, so the board and its published copy both keep drawing it.
  */
@@ -76,7 +77,7 @@ export function ImageControl({
         <button
           aria-expanded={picking}
           className="control__add"
-          onClick={() => setPicking(!picking)}
+          onClick={() => setPicking(true)}
           type="button"
         >
           Choose image
@@ -101,17 +102,13 @@ export function ImageControl({
           type="file"
         />
       </div>
-      {picking ? (
-        <BrandImagePicker
-          brandDoc={doc}
-          collectionId={doc?.libraryCollectionId ?? null}
-          onAdd={(image) => {
-            onChange(image);
-            setPicking(false);
-          }}
-          taken={new Set(url ? [url] : [])}
-        />
-      ) : null}
+      <ImagePickerDialog
+        brandDoc={doc}
+        current={url || null}
+        onClose={() => setPicking(false)}
+        onPick={onChange}
+        open={picking}
+      />
     </div>
   );
 }

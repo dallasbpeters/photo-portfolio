@@ -1,6 +1,6 @@
 import { createContext, useContext, useState } from "react";
 import type { BrandKitDoc } from "../../../config/brandKit";
-import { BrandImagePicker } from "../../components/admin/BrandImagePicker";
+import { ImagePickerDialog } from "../../components/admin/ImagePickerDialog";
 import { Input } from "../../components/ui/input";
 import { PageField } from "./PageFields";
 
@@ -33,22 +33,18 @@ export function FramerImageField({
       <button
         aria-expanded={picking}
         className="page-builder__button"
-        onClick={() => setPicking(!picking)}
+        onClick={() => setPicking(true)}
         type="button"
       >
         Choose image
       </button>
-      {picking ? (
-        <BrandImagePicker
-          brandDoc={doc}
-          collectionId={doc?.libraryCollectionId ?? null}
-          onAdd={(image) => {
-            onChange(image);
-            setPicking(false);
-          }}
-          taken={new Set(url ? [url] : [])}
-        />
-      ) : null}
+      <ImagePickerDialog
+        brandDoc={doc}
+        current={url || null}
+        onClose={() => setPicking(false)}
+        onPick={onChange}
+        open={picking}
+      />
     </>
   );
 }

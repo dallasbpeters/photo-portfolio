@@ -1,11 +1,16 @@
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import type { FramerValue } from "../../../config/framerComponent.js";
-import { cleanKitShader, isKitModel } from "../../../config/kitShaders.js";
-import { ALL_SHADERS, newShaderConfig } from "../shaders/shaderConfig";
+import { cleanKitShader } from "../../../config/kitShaders.js";
+import { KitShaderPreview } from "../brand/KitShaderPreview";
+import { ShaderDesignerDialog } from "../shaders/ShaderDesignerDialog";
 import { FramerBrandContext } from "./FramerImageField";
-import { PageSelect } from "./PageFields";
+import { PageField } from "./PageFields";
+import "./CardShaderField.css";
 
-const sources = ALL_SHADERS.filter((s) => !s.requiresChild);
+/**
+ * A card's shader (Stage Menu's cards): what it is now, and one button that
+ * opens the shader designer, where it is picked and designed in one place.
+ */
 export function CardShaderField({
   value,
   onChange,
@@ -14,27 +19,34 @@ export function CardShaderField({
   onChange: (v: FramerValue) => void;
 }) {
   const kit = useContext(FramerBrandContext);
-  const shaders = (kit?.shaders ?? []).filter((s) => !isKitModel(s));
+  const [open, setOpen] = useState(false);
   const current = cleanKitShader(value);
-  const options = [
-    ...shaders.map((s) => ({ label: s.name, value: s.id })),
-    ...sources.map((s) => ({ label: s.name, value: `stock-${s.name}` })),
-  ];
-  if (current && !options.some((s) => s.value === current.id)) {
-    options.push({ label: current.name, value: current.id });
-  }
   return (
-    <PageSelect
-      label="Card shader"
-      onChange={(id) => {
-        const stock = sources.find((s) => `stock-${s.name}` === id);
-        const next = stock
-          ? { ...newShaderConfig(stock.name), id, name: stock.name }
-          : shaders.find((s) => s.id === id);
-        onChange(next ? JSON.parse(JSON.stringify(next)) : null);
-      }}
-      options={[{ label: "None", value: "none" }, ...options]}
-      value={current?.id ?? "none"}
-    />
+    <PageField label="Card shader">
+      <div className="card-shader">
+        <span className="card-shader__preview">
+          {current ? <KitShaderPreview shader={current} /> : null}
+        </span>
+        <span className="card-shader__name">{current?.name ?? "None"}</span>
+        <button
+          className="page-builder__button"
+          onClick={() => setOpen(true)}
+          type="button"
+        >
+          {current ? "Design" : "Add shader"}
+        </button>
+      </div>
+      <ShaderDesignerDialog
+        library={kit ? { name: "Brand", shaders: kit.shaders } : undefined}
+        onClose={() => setOpen(false)}
+        onDone={(next) => {
+          onChange(next ? JSON.parse(JSON.stringify(next)) : null);
+          setOpen(false);
+        }}
+        open={open}
+        shader={current}
+        title="Card shader"
+      />
+    </PageField>
   );
 }

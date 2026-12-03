@@ -1,7 +1,9 @@
+import { useState } from "react";
 import type { KitShader } from "../../../config/kitShaders.js";
 import { cleanSectionFont } from "../../../config/sectionFont.js";
 import { ColorWell } from "../ColorWell";
 import { ShaderControls } from "../shaders/ShaderControls";
+import { ShaderDesignerDialog } from "../shaders/ShaderDesignerDialog";
 import type { ShaderConfig } from "../shaders/shaderConfig";
 import { FramerFontField } from "./FramerFontField";
 import { FramerBrandContext } from "./FramerImageField";
@@ -21,6 +23,7 @@ type Editor = ReturnType<typeof usePageCanvas>;
  */
 export function PageShaderFields({ editor }: { editor: Editor }) {
   const { element, patchElement } = editor;
+  const [designing, setDesigning] = useState(false);
   const shader = element?.kind === "shader" ? element.shader : undefined;
   // A 3D piece has no stack to edit; its settings live in the 3D studio.
   if (!shader || shader.model) {
@@ -49,6 +52,37 @@ export function PageShaderFields({ editor }: { editor: Editor }) {
           patchElement({ sectionFont: { ...element?.sectionFont, color } })
         }
         value={String(element?.sectionFont?.color ?? element?.color)}
+      />
+      <button
+        className="page-builder__button"
+        onClick={() => setDesigning(true)}
+        type="button"
+      >
+        Open designer
+      </button>
+      <ShaderDesignerDialog
+        library={
+          editor.doc
+            ? { name: "Brand", shaders: editor.doc.shaders }
+            : undefined
+        }
+        onClose={() => setDesigning(false)}
+        onDone={(next) => {
+          if (next) {
+            patchElement({
+              shader: {
+                ...shader,
+                imageFit: next.imageFit,
+                layers: next.layers,
+                name: next.name,
+              },
+            });
+          }
+          setDesigning(false);
+        }}
+        open={designing}
+        shader={shader}
+        title="Shader"
       />
       <ShaderControls
         config={config}

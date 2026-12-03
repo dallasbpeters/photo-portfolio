@@ -40,7 +40,8 @@ function DialogOverlay({
 /**
  * A dialog over the admin: near-black with a thin ring, defined here rather
  * than at each call site (@shadcn/lint no-restyle). `size` sets how wide it
- * grows; `list` and `form` are capped against the window and scroll inside,
+ * grows (`full` is the window less a margin, for pickers and designers);
+ * `list` and `form` are capped against the window and scroll inside,
  * so a long one never pushes its own buttons off the screen.
  */
 const dialogContentVariants = cva(
@@ -53,7 +54,12 @@ const dialogContentVariants = cva(
         form: "max-h-dialog overflow-y-auto overflow-x-hidden",
         list: "max-h-dialog-list overflow-hidden",
       },
-      size: { lg: "sm:max-w-xl", md: "sm:max-w-md", sm: "sm:max-w-sm" },
+      size: {
+        full: "dialog-full sm:max-w-none",
+        lg: "sm:max-w-xl",
+        md: "sm:max-w-md",
+        sm: "sm:max-w-sm",
+      },
     },
   }
 );

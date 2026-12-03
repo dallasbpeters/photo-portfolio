@@ -761,6 +761,17 @@ select:not([data-slot="select-trigger"]):focus-visible {
 }
 
 /*
+ * A dialog that is almost the window: a picker of many pictures, the shader
+ * designer. A header row, then a body that takes the rest and scrolls.
+ */
+@utility dialog-full {
+  grid-template-rows: auto minmax(0, 1fr);
+  width: calc(100vw - var(--spacing) * 16);
+  max-width: none;
+  height: calc(100dvh - var(--spacing) * 16);
+}
+
+/*
  * Named column layouts the admin uses more than once, instead of
  * grid-cols-[...] at each call site.
  */

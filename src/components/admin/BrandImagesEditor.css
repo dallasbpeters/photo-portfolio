@@ -159,3 +159,14 @@
   font-size: 0.75rem;
   color: color-mix(in oklch, #fff 55%, transparent);
 }
+
+/* ImagePickerDialog.tsx: the picker filling a near full-screen dialog. */
+.brand-images__picker--full {
+  align-content: start;
+  height: 100%;
+  max-height: none;
+}
+
+.brand-images__picker--full .brand-images__grid {
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+}

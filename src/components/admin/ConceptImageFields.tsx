@@ -8,9 +8,9 @@ import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { portfolioService } from "../../services/portfolioService";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
-import { BrandImagePicker } from "./BrandImagePicker";
 import { ConceptAvatarFields } from "./ConceptAvatarFields";
 import { ConceptField, ConceptGroup, ConceptSelect } from "./ConceptControls";
+import { ImagePickerDialog } from "./ImagePickerDialog";
 import "./BrandImagesEditor.css";
 
 const FITS: { label: string; value: ConceptImageFit }[] = [
@@ -77,7 +77,7 @@ export function ConceptImageFields({
       <div className="concept-image-fields__actions">
         <Button
           aria-expanded={picking}
-          onClick={() => setPicking((open) => !open)}
+          onClick={() => setPicking(true)}
           size="xs"
           type="button"
           variant="outline"
@@ -118,15 +118,13 @@ export function ConceptImageFields({
           type="file"
         />
       </div>
-      {picking ? (
-        <div className="concept-image-fields__picker">
-          <BrandImagePicker
-            collectionId={brandDoc?.libraryCollectionId ?? null}
-            onAdd={choose}
-            taken={new Set(element.imageUrl ? [element.imageUrl] : [])}
-          />
-        </div>
-      ) : null}
+      <ImagePickerDialog
+        brandDoc={brandDoc}
+        current={element.imageUrl}
+        onClose={() => setPicking(false)}
+        onPick={choose}
+        open={picking}
+      />
       <ConceptField label="Address" wide>
         <Input
           aria-label="Image address"

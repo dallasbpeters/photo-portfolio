@@ -376,11 +376,14 @@ function OutsideTab({
 export function BrandImagePicker({
   collectionId,
   brandDoc,
+  full = false,
   onAdd,
   taken,
 }: {
   brandDoc?: BrandKitDoc | null;
   collectionId: string | null;
+  /** Fills a near full-screen dialog (ImagePickerDialog), with larger tiles. */
+  full?: boolean;
   /** Called with the durable address of each picture chosen. */
   onAdd: (url: string) => void;
   taken: Set<string>;
@@ -435,7 +438,14 @@ export function BrandImagePicker({
   const libraryLoading = tab === "brand" ? brandLoading : photosLoading;
 
   return (
-    <div className="brand-images__picker">
+    <div
+      className={[
+        "brand-images__picker",
+        full ? "brand-images__picker--full" : null,
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
       <div className="brand-images__tabs">
         {tabs.map(([id, label]) => (
           <button
