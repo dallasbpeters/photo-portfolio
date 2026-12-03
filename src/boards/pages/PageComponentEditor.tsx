@@ -59,6 +59,15 @@ export function PageComponentEditor({
     y: 0,
   };
   const names = group.elements.map(stateLabel);
+  const selectedIndex = group.elements.findIndex((v) =>
+    everyElement([v]).some((el) => el.id === selected)
+  );
+  const previewIndex =
+    selectedIndex < 0 ? (group.initialState ?? 0) : selectedIndex;
+  const inState = (index: number) => ({
+    ...component,
+    group: { ...group, initialState: index },
+  });
   const artboard = (variant: ReviewConceptElement): PageDesign => ({
     ...layout,
     boxes: { [variant.id]: box },
@@ -104,7 +113,10 @@ export function PageComponentEditor({
           className="page-builder__component-preview"
           style={{ width: box.width }}
         >
-          <PageDesignView key={preview} page={artboard(component)} />
+          <PageDesignView
+            key={`${preview}:${previewIndex}`}
+            page={artboard(inState(previewIndex))}
+          />
           <button
             className="page-builder__button"
             onClick={() => setPreview(preview + 1)}
@@ -143,7 +155,9 @@ export function PageComponentEditor({
                       event.target instanceof Element
                         ? event.target.closest<HTMLElement>("[data-concept-id]")
                         : null;
-                    const id = target?.dataset.conceptId ?? variant.id;
+                    const hitId = target?.dataset.conceptId;
+                    const id =
+                      hitId && hitId !== component.id ? hitId : variant.id;
                     setSelected(id);
                     const hit =
                       event.target instanceof Element
@@ -160,7 +174,7 @@ export function PageComponentEditor({
                   <PageDesignView
                     editing
                     markIds
-                    page={artboard(variant)}
+                    page={artboard(inState(index))}
                     selectedChild={selected === variant.id ? null : selected}
                     stepIndex={0}
                   />

@@ -102,8 +102,13 @@ export function PageLayerList({
                 onDone={(name) => {
                   setRenaming(null);
                   const next = name?.trim();
-                  if (name !== null && next !== label) {
-                    const { layerName: _, ...rest } = el;
+                  if (name === null || next === label) {
+                    return;
+                  }
+                  const { layerName: _, ...rest } = el;
+                  if (el.stateName) {
+                    update({ ...el, stateName: next || el.stateName });
+                  } else {
                     update(next ? { ...rest, layerName: next } : rest);
                   }
                 }}

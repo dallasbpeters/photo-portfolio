@@ -12,11 +12,13 @@ import type { usePageCanvas } from "./usePageCanvas";
 /** The builder's top bar: Done, breakpoints, zoom, states and preview. */
 export function PageBuilderHeader({
   cms,
+  editingComponent,
   editor,
   onClose,
   title,
   zoom,
 }: {
+  editingComponent?: boolean;
   cms: ReturnType<typeof useSiteCms>;
   editor: ReturnType<typeof usePageCanvas>;
   onClose: () => void;
@@ -59,44 +61,46 @@ export function PageBuilderHeader({
       >
         {zoom.zoom ? `${Math.round(zoom.zoom * 100)}%` : "Fit"}
       </button>
-      <nav aria-label="Page states" className="page-builder__steps">
-        {steps.map((s, i) => (
+      {editingComponent ? null : (
+        <nav aria-label="Page states" className="page-builder__steps">
+          {steps.map((s, i) => (
+            <button
+              aria-pressed={at === i}
+              className="page-builder__button"
+              key={s.id}
+              onClick={() => {
+                setIndex(i);
+                setSelected(null);
+                setPlaying(false);
+              }}
+              type="button"
+            >
+              State {i + 1}
+            </button>
+          ))}
           <button
-            aria-pressed={at === i}
+            aria-label="Add state"
             className="page-builder__button"
-            key={s.id}
-            onClick={() => {
-              setIndex(i);
-              setSelected(null);
-              setPlaying(false);
-            }}
+            disabled={steps.length >= MAX_CONCEPT_STEPS}
+            onClick={addStep}
+            title="Add state"
             type="button"
           >
-            State {i + 1}
+            <Plus size={14} />
           </button>
-        ))}
-        <button
-          aria-label="Add state"
-          className="page-builder__button"
-          disabled={steps.length >= MAX_CONCEPT_STEPS}
-          onClick={addStep}
-          title="Add state"
-          type="button"
-        >
-          <Plus size={14} />
-        </button>
-        {at > 0 ? (
-          <button
-            aria-label="Remove state"
-            className="page-builder__button"
-            onClick={removeState}
-            title="Remove state"
-            type="button"
-          >
-            <Trash2 size={14} />
-          </button>
-        ) : null}
-      </nav>
+          {at > 0 ? (
+            <button
+              aria-label="Remove state"
+              className="page-builder__button"
+              onClick={removeState}
+              title="Remove state"
+              type="button"
+            >
+              <Trash2 size={14} />
+            </button>
+          ) : null}
+        </nav>
+      )}
       <button
         aria-pressed={playing}
         className="page-builder__button"

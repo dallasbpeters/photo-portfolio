@@ -147,6 +147,8 @@ it("creates a click-driven menu without a hover trigger and previews its initial
     { from: 0, on: "click", source: "menu", to: 1 },
     { from: 1, on: "click", source: "close", to: 0 },
   ]);
+  expect(state(preview)).toBe("Open");
+  await pickLayer(0, "menu");
   expect(state(preview), preview.textContent).toBe("Closed");
   expect(
     preview.querySelector<HTMLElement>('[data-canvas-layer="close"]')?.style

@@ -11,7 +11,7 @@ import type {
 
 const KINDS = new Set(["text", "note", "reference", "photo", "drawing"]);
 const FIELD_KEY =
-  /^[a-zA-Z0-9_-]{1,64}:(body|image|color|background|fill|stroke|tint|x|y|height|width|opacity|rotation)$/;
+  /^[a-zA-Z0-9_-]{1,64}:(body|image|color|align|direction|background|fill|stroke|tint|x|y|height|width|opacity|rotation)$/;
 const ID = /^[a-zA-Z0-9_-]{1,64}$/;
 
 const plainJson = (value: unknown, depth = 0): boolean => {

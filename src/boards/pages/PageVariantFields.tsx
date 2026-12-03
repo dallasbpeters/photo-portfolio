@@ -32,8 +32,12 @@ import "./PageComponentEditor.css";
 type Editor = ReturnType<typeof usePageCanvas>;
 
 /** The stateful component the selection is, or is a variant of. */
-export const selectedComponent = (editor: Editor) => {
-  const { element, all, selected } = editor;
+export const selectedComponent = (
+  editor: Editor,
+  selected = editor.selected
+) => {
+  const { all } = editor;
+  const element = all.find((el) => el.id === selected);
   if (element?.group?.stateful) {
     return { component: element, index: null };
   }

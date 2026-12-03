@@ -18,6 +18,7 @@ import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { isHiddenAt } from "../../../config/pageBreakpointEdit.js";
 import { useAnchoredPanel } from "../hooks/useAnchoredPanel";
+import { selectedComponent } from "./PageVariantFields";
 import { useSiteComponentActions } from "./siteComponents";
 import type { usePageCanvas } from "./usePageCanvas";
 import "../creative/LayerMenu.css";
@@ -169,7 +170,9 @@ export function PageCanvasMenu({
             icon={<PencilRuler aria-hidden size={14} />}
             onClick={run(() => onEditComponent(element.id))}
           >
-            {element.canvasComponent ? "Edit main component" : "Edit component"}
+            {selectedComponent(editor)
+              ? "Edit component"
+              : "Edit main component"}
           </Row>
         ) : null}
         <SiteComponentRows editor={editor} run={run} />

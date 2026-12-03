@@ -4,7 +4,12 @@ import { everyElement } from "../../../config/conceptSlots.js";
 import { paletteProperties } from "../../../config/paletteBinding.js";
 import "@fontsource-variable/public-sans/wght.css";
 import "@fontsource/archivo/latin-600.css";
-import { type CSSProperties, type KeyboardEvent, useState } from "react";
+import {
+  type CSSProperties,
+  type KeyboardEvent,
+  useEffect,
+  useState,
+} from "react";
 import { toast } from "sonner";
 import {
   framerModuleUrl,
@@ -40,6 +45,7 @@ import { KIT_SHADER, PageInsertPanel, STOCK_SHADER } from "./PageInsertPanel";
 import { LayerDragProvider } from "./PageLayerDrag";
 import { PageLayerList } from "./PageLayerList";
 import { useTextTyping } from "./PageTextEdit";
+import { selectedComponent } from "./PageVariantFields";
 import { useCanvasNav } from "./pageCanvasNav";
 import { type LibraryPlacement, libraryDrop } from "./pageLibraryDrag";
 import { canvasShortcut, escapeSelection } from "./pageShortcuts";
@@ -48,6 +54,16 @@ import { SITE_COMPONENT, useSiteComponentActions } from "./siteComponents";
 import { usePageCanvas } from "./usePageCanvas";
 import { usePageEditorDialog } from "./usePageEditorDialog";
 import "./PageCanvasEditor.css";
+
+function rememberedVariant(frameId: string, componentId: string) {
+  try {
+    return sessionStorage.getItem(
+      `page-component-variant:${frameId}:${componentId}`
+    );
+  } catch {
+    return null;
+  }
+}
 
 /** The root layers left out at the narrow width being edited, if any. */
 const hiddenLayers = (editor: ReturnType<typeof usePageCanvas>) =>
@@ -250,6 +266,24 @@ export function PageCanvasEditor({
   const [picked, setPicked] = useState<{ variant: string; lid: string } | null>(
     null
   );
+  useEffect(() => {
+    if (!(component?.group && selected)) {
+      return;
+    }
+    const variant = component.group.elements.find((v) =>
+      everyElement([v]).some((el) => el.id === selected)
+    );
+    if (variant) {
+      try {
+        sessionStorage.setItem(
+          `page-component-variant:${frame.id}:${component.id}`,
+          variant.id
+        );
+      } catch {
+        /* Selection is still held in this editor. */
+      }
+    }
+  }, [component, frame.id, selected]);
   const typing = useTextTyping(editor.all, selected, editor.patchElement);
   const openComponent = (id: string, variantId?: string) => {
     if (variantId) {
@@ -259,6 +293,24 @@ export function PageCanvasEditor({
       return;
     }
     const layer = editor.all.find((el) => el.id === id);
+    const owner = selectedComponent(editor, id);
+    if (
+      owner?.component.group &&
+      (layer?.canvasComponent || layer?.group?.stateful)
+    ) {
+      const { group } = owner.component;
+      setComponentId(owner.component.id);
+      const active = group.elements[initialState(group)]?.id;
+      const remembered = rememberedVariant(frame.id, owner.component.id);
+      const previous = group.elements.find(
+        (v) =>
+          v.id === remembered ||
+          everyElement([v]).some((el) => el.id === selected)
+      );
+      setSelected(owner.index === null ? (previous?.id ?? active ?? id) : id);
+      setPlaying(false);
+      return;
+    }
     if (layer?.canvasComponent) {
       const master = editor.canvasComponents.find(
         (c) => c.id === layer.canvasComponent?.id
@@ -269,15 +321,6 @@ export function PageCanvasEditor({
       }
       rememberComponents([master]);
       openComponentEditor({ componentId: master.id });
-    } else if (layer?.group?.stateful) {
-      setComponentId(id);
-      const current = everyElement(layer.group.elements).some(
-        (el) => el.id === selected
-      );
-      if (!current) {
-        setSelected(layer.group.elements[initialState(layer.group)]?.id ?? id);
-      }
-      setPlaying(false);
     } else if (layer && typing.open(layer)) {
       setSelected(id);
     }
@@ -322,6 +365,7 @@ export function PageCanvasEditor({
     >
       <PageBuilderHeader
         cms={cms}
+        editingComponent={view === "component"}
         editor={editor}
         onClose={onClose}
         title={frame.body || "Page"}
@@ -438,7 +482,7 @@ export function PageCanvasEditor({
         <KitStyleSyncProvider kitId={page.kitId}>
           <PageCanvasInspector
             editor={editor}
-            onEditComponent={openComponent}
+            onEditComponent={view === "component" ? undefined : openComponent}
           />
         </KitStyleSyncProvider>
       </CanvasComponentKit.Provider>

@@ -1,6 +1,8 @@
 import { createContext, useContext, useState } from "react";
 import { stateLabel } from "../../../config/componentStates.js";
 import { MAX_TRIGGERS } from "../../../config/componentTriggers.js";
+import { MAX_SLOT_ELEMENTS } from "../../../config/conceptSlots.js";
+import { freshIds } from "../../../config/conceptSteps.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { Input } from "../../components/ui/input";
 import { ColorWell } from "../ColorWell";
@@ -11,6 +13,7 @@ import {
   withDimension,
 } from "../components/layerDimensions";
 import type { BrandComponent } from "../components/model";
+import { CanvasTextLayout } from "./CanvasTextLayout";
 import { withCanvasValue } from "./PageCanvasPropFields";
 import { PageField, PageNumber, PageSelect } from "./PageFields";
 import { PageSection } from "./PageSection";
@@ -84,6 +87,32 @@ export function CanvasVariantLayerFields({
             return;
           }
           const next = rules.filter((r) => r !== rule);
+          if (value === "new") {
+            const destination = {
+              ...freshIds(variant),
+              stateName: `Variant ${group.elements.length + 1}`,
+            };
+            next.push({
+              from: index,
+              on: "click",
+              source: layer.lid,
+              to: group.elements.length,
+              ...(elementId ? { elementId } : {}),
+            });
+            editor.patchElement(
+              {
+                group: {
+                  ...group,
+                  elements: [...group.elements, destination],
+                  triggers: next,
+                },
+              },
+              false,
+              owner.id
+            );
+            editor.setSelected(destination.id);
+            return;
+          }
           if (value !== "none" && next.length < MAX_TRIGGERS) {
             next.push({
               ...rule,
@@ -102,6 +131,10 @@ export function CanvasVariantLayerFields({
         }}
         options={[
           { label: "No action", value: "none" },
+          ...(owner.group.elements.length < MAX_SLOT_ELEMENTS &&
+          (rule || rules.length < MAX_TRIGGERS)
+            ? [{ label: "Create variant and switch to it", value: "new" }]
+            : []),
           ...owner.group.elements.flatMap((v, i) =>
             i === index ? [] : [{ label: stateLabel(v, i), value: String(i) }]
           ),
@@ -127,6 +160,7 @@ export function CanvasVariantLayerFields({
           trigger={rule}
         />
       )}
+      <CanvasTextLayout component={component} lid={layer.lid} save={save} />
       {layerDimensions.map((key) => {
         const opacity = key === "opacity";
         const size = key === "width" || key === "height";

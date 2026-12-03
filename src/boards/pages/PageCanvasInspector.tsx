@@ -332,7 +332,7 @@ function CanvasSettings({
   const owner = selectedComponent(editor);
   return (
     <>
-      {element.canvasComponent && onEditComponent ? (
+      {element.canvasComponent && onEditComponent && !owner ? (
         <button
           className="page-builder__button"
           onClick={() => onEditComponent(element.id)}
@@ -422,7 +422,11 @@ function ElementSettings({
       ) : null}
       <PageVariantFields editor={editor} onEdit={onEditComponent} />
       <CanvasSettings editor={editor} onEditComponent={onEditComponent} />
-      <PageCanvasPropFields element={element} onChange={patchElement} />
+      <PageCanvasPropFields
+        element={element}
+        onChange={patchElement}
+        showTextLayout={!isVariant}
+      />
       <PageFramerFields editor={editor} key={element.id} />
       <PageShaderFields editor={editor} />
       <PageInstanceFields editor={editor} />
