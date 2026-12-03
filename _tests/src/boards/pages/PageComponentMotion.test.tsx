@@ -72,7 +72,7 @@ const placed: BrandComponent = {
 };
 const withStates: BrandComponent = {
   ...placed,
-  // Changed in the kit since; the page's own layers stay as they are.
+  // Changed in the kit since; the placed copy follows untouched geometry.
   layers: [{ ...cloud, width: 300 }] as BrandComponent["layers"],
   placement: {
     motion: {
@@ -101,11 +101,11 @@ const element = {
 };
 const concept = { ...createConcept(), elements: [element] };
 
-it("gives each placed copy its component's states, and keeps its layers", () => {
+it("gives each placed copy its component's states and updated artwork", () => {
   const live = withLiveMotion(concept, [withStates]);
   const copy = live.elements[0]?.canvasComponent;
   expect(copy?.placement.motion?.transitions[0]?.trigger).toBe("loop");
-  expect(copy?.layers[0]?.width).toBe(200);
+  expect(copy?.layers[0]?.width).toBe(300);
   // Already current: the same concept back, so nothing is written.
   expect(withLiveMotion(live, [withStates])).toBe(live);
   expect(withLiveMotion(concept, [])).toBe(concept);

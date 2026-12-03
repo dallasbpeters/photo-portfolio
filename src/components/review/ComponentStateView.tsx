@@ -24,7 +24,11 @@ import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { OptionSelect } from "../ui/option-select";
 import { useSequenceMarks } from "./conceptSequence";
 import { PAGE_STATE_EVENT, type PageStateRequest } from "./pageInteractions";
-import { SiteMarkupContext, statesData } from "./siteStates";
+import {
+  CanvasTriggerContext,
+  SiteMarkupContext,
+  statesData,
+} from "./siteStates";
 
 /** Where a trigger has taken the component, and where a held one returns. */
 interface Live {
@@ -69,8 +73,13 @@ export function ComponentStateView({
   if (selectedIndex >= 0 && named) {
     active = selectedIndex;
   }
-  const from = (on: StateTriggerKind): StateTrigger | undefined =>
-    triggers.find((t) => t.from === active && t.on === on);
+  const from = (
+    on: StateTriggerKind,
+    source?: string
+  ): StateTrigger | undefined =>
+    triggers.find(
+      (t) => t.from === active && t.on === on && t.source === source
+    );
   const go = (trigger: StateTrigger | undefined, held?: Live["held"]) => {
     if (trigger) {
       setLive({
@@ -134,7 +143,18 @@ export function ComponentStateView({
         className="concept-states"
         data-interactive=""
         data-state-host=""
-        onClick={() => go(from("click"))}
+        onClick={(event) => {
+          if (
+            !(event.target instanceof Element) ||
+            event.target.closest("[data-state-host]") !== event.currentTarget
+          ) {
+            return;
+          }
+          const source = event.target.closest<HTMLElement>(
+            "[data-variant-source]"
+          )?.dataset.variantSource;
+          go(from("click", source) ?? from("click"));
+        }}
         onPointerDown={() => go(from("press"), "press")}
         onPointerEnter={() => go(from("hover"), "hover")}
         onPointerLeave={() => {
@@ -150,7 +170,11 @@ export function ComponentStateView({
           key={active}
           style={{ animationDuration: `${duration}ms` }}
         >
-          {content}
+          <CanvasTriggerContext.Provider
+            value={triggers.filter((t) => t.from === active)}
+          >
+            {content}
+          </CanvasTriggerContext.Provider>
         </div>
       </div>
     );
@@ -277,7 +301,11 @@ function SiteStates({
           hidden={index !== active}
           key={variant.id}
         >
-          {draw([variant])}
+          <CanvasTriggerContext.Provider
+            value={triggers.filter((t) => t.from === index)}
+          >
+            {draw([variant])}
+          </CanvasTriggerContext.Provider>
         </div>
       ))}
     </div>

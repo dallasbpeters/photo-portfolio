@@ -2,6 +2,7 @@ import { Play, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import {
   MAX_STATES,
+  MAX_VARIANT_INTERACTIONS,
   MOTION_EASING_LABELS,
   MOTION_EASINGS,
   MOTION_TRIGGER_LABELS,
@@ -55,7 +56,7 @@ function Choice<T extends string>({
     <Select
       items={options.map((v) => ({ label: name(v), value: v }))}
       onValueChange={(v) => {
-        if (v) {
+        if (typeof v === "string") {
           onChange(v as T);
         }
       }}
@@ -159,10 +160,57 @@ function Preview({
   );
 }
 
+function LayerInteraction({
+  states,
+  source,
+  sourceName,
+}: {
+  states: MotionStates;
+  source?: string;
+  sourceName?: string;
+}) {
+  const { active, motion } = states;
+  const list = motion?.states ?? [];
+  if (list.length < 2) {
+    return null;
+  }
+  const ids = list.map((s) => s.id);
+  const nameOf = (id: string) => list.find((s) => s.id === id)?.name ?? "";
+  const rule = motion?.interactions?.find(
+    (r) => r.from === list[active]?.id && r.source === source
+  );
+  return (
+    <div className="motion-bar__row">
+      <span className="motion-bar__label">
+        {source ? sourceName || "Layer" : "Component"} · On click
+      </span>
+      <Choice
+        label="On click switch to variant"
+        labels={(id) => (id ? nameOf(id) : "No action")}
+        onChange={(to) => {
+          if (
+            rule ||
+            !to ||
+            (motion?.interactions?.length ?? 0) < MAX_VARIANT_INTERACTIONS
+          ) {
+            states.setInteraction(source, to || null);
+          }
+        }}
+        options={["", ...ids.filter((id) => id !== list[active]?.id)]}
+        value={rule?.to ?? ""}
+      />
+    </div>
+  );
+}
+
 export function MotionStatesBar({
   editing,
+  source,
+  sourceName,
   states,
 }: {
+  source?: string;
+  sourceName?: string;
   editing: { component: BrandComponent; instance: BoardItem } | null;
   states: MotionStates;
 }) {
@@ -173,6 +221,7 @@ export function MotionStatesBar({
   const { active, motion } = states;
   const list = motion?.states ?? [];
   const transition = motion?.transitions[0];
+  const wired = Boolean(motion?.interactions?.length);
   const ids = list.map((s) => s.id);
   const nameOf = (id: string) => list.find((s) => s.id === id)?.name ?? "";
   const set = (patch: Partial<MotionTransition>) => states.setTransition(patch);
@@ -229,7 +278,12 @@ export function MotionStatesBar({
           </>
         ) : null}
       </div>
-      {transition ? (
+      <LayerInteraction
+        source={source}
+        sourceName={sourceName}
+        states={states}
+      />
+      {transition && !wired ? (
         <div className="motion-bar__row">
           <span className="motion-bar__label">Play</span>
           <Choice
@@ -281,7 +335,17 @@ export function MotionStatesBar({
           </button>
         </div>
       ) : null}
-      {transition && previewing ? (
+      {wired ? (
+        <button
+          aria-pressed={previewing}
+          className="creative__button"
+          onClick={() => setPreviewing(!previewing)}
+          type="button"
+        >
+          {previewing ? "Hide preview" : "Preview"}
+        </button>
+      ) : null}
+      {(transition || wired) && previewing ? (
         <Preview
           component={editing.component}
           instanceId={editing.instance.id}

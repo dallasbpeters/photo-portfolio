@@ -6,7 +6,7 @@ import {
   type FramerValue,
   framerModuleUrl,
 } from "../../../config/framerComponent.js";
-import { useFramerControls } from "../../components/review/FramerFrame";
+import { useFramerStatus } from "../../components/review/FramerFrame";
 import { Checkbox } from "../../components/ui/checkbox";
 import { Input } from "../../components/ui/input";
 import { ColorWell } from "../ColorWell";
@@ -132,7 +132,8 @@ export function PageFramerFields({ editor }: { editor: Editor }) {
   const { element, patchElement } = editor;
   const framer = element?.kind === "framer" ? element.framer : undefined;
   const [link, setLink] = useState(framer?.url ?? "");
-  const controls = useFramerControls(framer?.url);
+  const status = useFramerStatus(element?.id);
+  const controls = status?.controls;
   if (!framer) {
     return null;
   }
@@ -176,7 +177,25 @@ export function PageFramerFields({ editor }: { editor: Editor }) {
           This component has no properties to set.
         </p>
       ) : null}
-      {controls ? null : (
+      {status?.error ? (
+        <div role="status">
+          <p className="page-builder__hint">{status.error}</p>
+          <button
+            className="page-builder__button"
+            onClick={() =>
+              window.dispatchEvent(
+                new CustomEvent("retry-framer-component", {
+                  detail: element?.id,
+                })
+              )
+            }
+            type="button"
+          >
+            Retry loading
+          </button>
+        </div>
+      ) : null}
+      {controls || status?.error ? null : (
         <p className="page-builder__hint">
           Its properties show here once it loads on the canvas.
         </p>

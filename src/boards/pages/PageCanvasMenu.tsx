@@ -164,12 +164,12 @@ export function PageCanvasMenu({
         role="menu"
         style={style}
       >
-        {single && element.group?.stateful ? (
+        {single && (element.group?.stateful || element.canvasComponent) ? (
           <Row
             icon={<PencilRuler aria-hidden size={14} />}
             onClick={run(() => onEditComponent(element.id))}
           >
-            Edit component
+            {element.canvasComponent ? "Edit main component" : "Edit component"}
           </Row>
         ) : null}
         <SiteComponentRows editor={editor} run={run} />

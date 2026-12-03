@@ -18,3 +18,17 @@
   border: 1px dashed
     color-mix(in oklch, var(--color-board-ink) 30%, transparent);
 }
+
+.instance__action {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  pointer-events: auto;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+.instance__action[hidden] {
+  display: none;
+}

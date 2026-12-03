@@ -4,6 +4,7 @@ import {
   type Breakpoint,
   type PageRoute,
 } from "../../config/pageRoute.js";
+import { startCanvasVariants } from "../boards/components/canvasVariantPlayer";
 import {
   MOTION_CSS,
   runInstanceMotion,
@@ -124,7 +125,7 @@ export const siteDocument = (input: SiteDocumentInput): string => {
   const motion = body.includes("data-motion")
     ? {
         css: `\n<style>${MOTION_CSS.replace(STYLE_CLOSE, "<\\/style")}</style>`,
-        script: `\n<script>(${runInstanceMotion.toString()})(document,window);</script>`,
+        script: `\n<script>(${runInstanceMotion.toString()})(document,window);document.querySelectorAll("[data-motion-variants]").forEach(${startCanvasVariants.toString()});</script>`,
       }
     : { css: "", script: "" };
   const interactions = input.interactions

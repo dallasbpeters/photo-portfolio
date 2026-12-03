@@ -52,16 +52,22 @@ it("adds a Framer component from its link and edits its properties", async () =>
     .element(page.getByText("Its properties show here once it loads"))
     .toBeVisible();
   await act(async () => {
-    window.postMessage(
-      {
-        controls: {
-          label: { defaultValue: "Go", title: "Label", type: "string" },
-          on: { title: "Spin", type: "boolean" },
+    const frame = host.querySelector<HTMLIFrameElement>(
+      "iframe.concept-framer"
+    );
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        data: {
+          controls: {
+            label: { defaultValue: "Go", title: "Label", type: "string" },
+            on: { title: "Spin", type: "boolean" },
+          },
+          status: "ready",
+          type: "framer-controls",
+          url,
         },
-        type: "framer-controls",
-        url,
-      },
-      "*"
+        source: frame?.contentWindow,
+      })
     );
     await new Promise((resolve) => setTimeout(resolve, 50));
   });

@@ -43,3 +43,33 @@ it("rejects malformed canvas layers before they can enter a review", () => {
     })
   ).toBeNull();
 });
+
+it("round trips a kit layer that omitted nullable artwork fields", () => {
+  const saved = cleanReviewCanvasComponent({
+    height: 24,
+    id: "menu",
+    layers: [
+      {
+        body: "Open",
+        height: 24,
+        kind: "text",
+        lid: "action",
+        width: 48,
+        x: 0,
+        y: 0,
+      },
+    ],
+    name: "Menu",
+    width: 48,
+  });
+  expect(saved?.layers[0]).toMatchObject({
+    body: "Open",
+    config: null,
+    fontSize: null,
+    imageUrl: null,
+    thumbUrl: null,
+  });
+  expect(cleanReviewCanvasComponent(JSON.parse(JSON.stringify(saved)))).toEqual(
+    saved
+  );
+});

@@ -1,4 +1,5 @@
 import { ArrowLeft, Plus } from "lucide-react";
+import { useContext } from "react";
 import { stateLabel } from "../../../config/componentStates.js";
 import {
   TRIGGER_LABELS,
@@ -10,6 +11,7 @@ import {
 } from "../../../config/conceptSlots.js";
 import type { PageBox, PageDesign } from "../../../config/pageDesign.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
+import { CanvasLayerPick } from "./CanvasVariantLayerFields";
 import { PageDesignView } from "./PageDesignView";
 import { addVariant } from "./PageVariantFields";
 import type { usePageCanvas } from "./usePageCanvas";
@@ -35,6 +37,7 @@ export function PageComponentEditor({
   onClose: () => void;
 }) {
   const { resolved, selected, setSelected } = editor;
+  const selection = useContext(CanvasLayerPick);
   const group = component.group ?? { elements: [] };
   const box = {
     ...(resolved.boxes[component.id] ?? FALLBACK_BOX),
@@ -92,24 +95,63 @@ export function PageComponentEditor({
                     <small>Initial</small>
                   ) : null}
                 </button>
-                {/* biome-ignore lint/a11y/noStaticElementInteractions: the label above is the keyboard way in; this lets the artboard itself be clicked */}
-                {/* biome-ignore lint/a11y/noNoninteractiveElementInteractions: as above */}
-                {/* biome-ignore lint/a11y/useKeyWithClickEvents: as above */}
                 <div
                   className="page-builder__artboard-frame"
                   data-selected={inside || undefined}
-                  onClick={() => setSelected(variant.id)}
+                  onClickCapture={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    const target =
+                      event.target instanceof Element
+                        ? event.target.closest<HTMLElement>("[data-concept-id]")
+                        : null;
+                    const id = target?.dataset.conceptId ?? variant.id;
+                    setSelected(id);
+                    const hit =
+                      event.target instanceof Element
+                        ? event.target.closest<HTMLElement>(
+                            "[data-canvas-layer]"
+                          )
+                        : null;
+                    if (hit?.dataset.canvasLayer) {
+                      selection?.pick(id, hit.dataset.canvasLayer);
+                    }
+                  }}
                   style={{ width: box.width }}
                 >
                   <PageDesignView
+                    markIds
                     page={artboard(variant)}
                     selectedChild={selected === variant.id ? null : selected}
                     stepIndex={0}
                   />
                 </div>
+                {everyElement([variant]).length > 1 ? (
+                  <fieldset
+                    aria-label={`Layers in ${names[index]}`}
+                    className="page-builder__variants"
+                  >
+                    {everyElement([variant])
+                      .slice(1)
+                      .map((child) => (
+                        <button
+                          aria-pressed={selected === child.id}
+                          className="page-builder__variant"
+                          key={child.id}
+                          onClick={() => setSelected(child.id)}
+                          type="button"
+                        >
+                          {layerText(child) || child.kind}
+                        </button>
+                      ))}
+                  </fieldset>
+                ) : null}
                 <ul className="page-builder__artboard-triggers">
                   {triggersFrom(group, index).map((trigger) => (
-                    <li key={trigger.on}>
+                    <li key={`${trigger.on}:${trigger.source ?? ""}`}>
+                      {trigger.source
+                        ? `${variant.canvasComponent?.layers.find((l) => l.lid === trigger.source)?.body || trigger.source} · `
+                        : ""}
                       {TRIGGER_LABELS[trigger.on]} → {names[trigger.to]}
                     </li>
                   ))}

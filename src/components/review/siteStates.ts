@@ -5,6 +5,7 @@ import {
 } from "../../../config/componentTriggers.js";
 
 /** True while a page is drawn as static markup for a published site. */
+export const CanvasTriggerContext = createContext<readonly StateTrigger[]>([]);
 export const SiteMarkupContext = createContext(false);
 
 interface StatesData {
@@ -45,8 +46,10 @@ export function runSiteStates(doc: ParentNode, defaultDuration: number) {
     );
     let live: Live = { dur: 0, i: data.i };
     let timer = 0;
-    const from = (on: string) =>
-      data.t.find((t) => t.from === live.i && t.on === on);
+    const from = (on: string, source?: string) =>
+      data.t.find(
+        (t) => t.from === live.i && t.on === on && t.source === source
+      );
     const show = () => {
       variants.forEach((variant, index) => {
         variant.hidden = index !== live.i;
@@ -106,7 +109,17 @@ export function runSiteStates(doc: ParentNode, defaultDuration: number) {
         show();
       }
     });
-    host.addEventListener("click", () => go(from("click")));
+    host.addEventListener("click", (event) => {
+      if (
+        !(event.target instanceof Element) ||
+        event.target.closest("[data-state-host]") !== host
+      ) {
+        return;
+      }
+      const source = event.target.closest<HTMLElement>("[data-variant-source]")
+        ?.dataset.variantSource;
+      go(from("click", source) ?? from("click"));
+    });
     host.addEventListener("pointerdown", () => go(from("press"), "press"));
     host.addEventListener("pointerenter", () => go(from("hover"), "hover"));
     host.addEventListener("pointerup", () => release("press"));

@@ -227,7 +227,10 @@ export function PageVariantFields({
   const initial = group.initialState ?? 0;
   const triggers = group.triggers ?? [];
   const variant = index === null ? null : group.elements[index];
-  const own = index === null ? [] : triggersFrom(group, index);
+  const own =
+    index === null
+      ? []
+      : triggersFrom(group, index).filter((rule) => !rule.source);
   const replace = (from: StateTrigger, next: StateTrigger | null) =>
     change({
       triggers: [

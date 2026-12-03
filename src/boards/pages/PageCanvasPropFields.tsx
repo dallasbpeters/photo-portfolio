@@ -78,6 +78,12 @@ export const withCanvasValue = (
       .filter((t) => t.lid === layer.lid)
       .reduce((next, t) => withField(next, t.field, value), layer)
   ),
+  pageFields: [
+    ...new Set([
+      ...(component.pageFields ?? []),
+      ...targets.map((t) => `${t.lid}:${t.field}`),
+    ]),
+  ],
 });
 
 const currentValue = (component: BrandComponent, field: Field) => {

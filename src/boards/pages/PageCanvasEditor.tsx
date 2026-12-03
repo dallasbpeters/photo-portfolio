@@ -2,6 +2,7 @@ import { paletteProperties } from "../../../config/paletteBinding.js";
 import "@fontsource-variable/public-sans/wght.css";
 import "@fontsource/archivo/latin-600.css";
 import { type CSSProperties, type KeyboardEvent, useState } from "react";
+import { toast } from "sonner";
 import {
   framerModuleUrl,
   framerName,
@@ -11,6 +12,8 @@ import { MAX_CONCEPT_ELEMENTS } from "../../../config/reviewConcept.js";
 import { KitStyleSyncProvider } from "../../components/admin/kitStyleSync";
 import { CanvasComponentKit } from "../../components/admin/ReviewCanvasComponents";
 import type { BoardItem } from "../../types";
+import { openComponentEditor } from "../components/componentEditorEvents";
+import { rememberComponents } from "../components/store";
 import { PanelEdge } from "../creative/PanelEdge";
 import { usePanelWidths } from "../creative/usePanelWidths";
 import {
@@ -18,6 +21,7 @@ import {
   newLayerId,
   newShaderConfig,
 } from "../shaders/shaderConfig";
+import { CanvasLayerPick } from "./CanvasVariantLayerFields";
 import { CmsCollectionView } from "./cms/CmsCollectionView";
 import { CmsPanel } from "./cms/CmsPanel";
 import { CmsPreviewPage } from "./cms/cmsPreview";
@@ -239,11 +243,27 @@ export function PageCanvasEditor({
     (el) => el.id === componentId && el.group?.stateful
   );
   const view = mainView(cmsOpen, component, playing);
+  const [picked, setPicked] = useState<{ variant: string; lid: string } | null>(
+    null
+  );
   const typing = useTextTyping(editor.all, selected, editor.patchElement);
   const openComponent = (id: string) => {
     const layer = editor.all.find((el) => el.id === id);
-    if (layer?.group?.stateful) {
+    if (layer?.canvasComponent) {
+      const master = editor.canvasComponents.find(
+        (c) => c.id === layer.canvasComponent?.id
+      );
+      if (!master) {
+        toast.error("The main component is unavailable in this kit.");
+        return;
+      }
+      rememberComponents([master]);
+      openComponentEditor({ componentId: master.id });
+    } else if (layer?.group?.stateful) {
       setComponentId(id);
+      if (layer.group.elements[0]) {
+        setSelected(layer.group.elements[0].id);
+      }
       setPlaying(false);
     } else if (layer && typing.open(layer)) {
       setSelected(id);
@@ -335,7 +355,33 @@ export function PageCanvasEditor({
             <div
               {...(playing
                 ? {}
-                : libraryDrop(Boolean(editor.layout.grid?.enabled), insert))}
+                : libraryDrop(
+                    Boolean(editor.layout.grid?.enabled),
+                    insert,
+                    (id, cell) => {
+                      const { grid } = editor.layout;
+                      if (
+                        !(grid && editor.elements.some((el) => el.id === id))
+                      ) {
+                        return;
+                      }
+                      const placed = grid.cells[id];
+                      editor.write({
+                        ...editor.resolved,
+                        grid: {
+                          ...grid,
+                          cells: {
+                            ...grid.cells,
+                            [id]: {
+                              ...cell,
+                              columnSpan: placed?.columnSpan ?? 1,
+                              rowSpan: placed?.rowSpan ?? 1,
+                            },
+                          },
+                        },
+                      });
+                    }
+                  ))}
               className="page-builder__screen"
               style={
                 zoom.zoom && !playing
@@ -379,7 +425,7 @@ export function PageCanvasEditor({
         <KitStyleSyncProvider kitId={page.kitId}>
           <PageCanvasInspector
             editor={editor}
-            onEditComponent={component ? undefined : openComponent}
+            onEditComponent={openComponent}
           />
         </KitStyleSyncProvider>
       </CanvasComponentKit.Provider>
@@ -387,7 +433,11 @@ export function PageCanvasEditor({
   );
   return (
     <LayerDragProvider move={editor.moveLayer}>
-      {builder}
+      <CanvasLayerPick.Provider
+        value={{ pick: (variant, lid) => setPicked({ lid, variant }), picked }}
+      >
+        {builder}
+      </CanvasLayerPick.Provider>
       {menu && editor.selected ? (
         <PageCanvasMenu
           at={menu}

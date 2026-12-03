@@ -143,3 +143,7 @@
   border: 1px solid var(--color-board-ink);
   border-radius: 6px;
 }
+
+.page-builder__artboard-frame .instance__layer {
+  pointer-events: auto;
+}

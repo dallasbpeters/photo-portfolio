@@ -350,6 +350,7 @@ function ElementBody({ element }: { element: ReviewConceptElement }) {
         <FramerFrame
           component={element.framer}
           height={element.canvasSize?.height ?? 240}
+          layerId={element.id}
           width={element.canvasSize?.width ?? 360}
         />
       ) : null;

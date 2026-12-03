@@ -175,11 +175,28 @@ it("inserts a canvas component beside the page's other elements", async () => {
     }
     return button;
   });
-  await act(() => choice.click());
-  expect(latest?.concept.elements[0]?.canvasComponent?.layers[0]?.body).toBe(
-    "Canvas title"
+  const sheet = host.querySelector<HTMLElement>(".page-design__sheet");
+  if (!sheet) {
+    throw new Error("Missing page sheet");
+  }
+  await act(() =>
+    page
+      .elementLocator(choice)
+      .dropTo(page.elementLocator(sheet), { targetPosition: { x: 28, y: 32 } })
   );
-  expect(host.textContent).toContain("Canvas title");
+  const droppedPage = cleanPageDesign(latest);
+  if (!droppedPage) {
+    throw new Error("Missing saved canvas component");
+  }
+  const [placed] = droppedPage.concept.elements;
+  expect(placed.canvasComponent?.layers[0]?.body).toBe("Canvas title");
+  expect(droppedPage.boxes[placed.id]).toBeDefined();
+  await act(() => root.unmount());
+  host.remove();
+  await mount(droppedPage);
+  expect(
+    host.querySelector(`[data-page-layer="${placed.id}"]`)?.textContent
+  ).toContain("Canvas title");
   const panel = createConceptElement("panel");
   const sibling = createConceptElement("text");
   panel.slots = { body: { elements: [sibling], layout: "row" } };

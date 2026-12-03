@@ -22,6 +22,8 @@ export interface StateTrigger {
   /** The variant this trigger listens on. */
   from: number;
   on: StateTriggerKind;
+  /** A click on one stable canvas-layer ID within this variant. */
+  source?: string;
   /** The variant it shows. */
   to: number;
 }
@@ -35,6 +37,7 @@ export const TRIGGER_LABELS: Record<StateTriggerKind, string> = {
 
 export const DEFAULT_DURATION = 200;
 export const DEFAULT_DELAY = 1000;
+const LAYER_ID = /^[a-zA-Z0-9_-]{1,64}$/;
 const MAX_DURATION = 2000;
 const MAX_DELAY = 30_000;
 export const MAX_TRIGGERS = 24;
@@ -43,6 +46,10 @@ const whole = (value: unknown, max: number) =>
   typeof value === "number" && Number.isFinite(value)
     ? Math.max(0, Math.min(max, Math.round(value)))
     : undefined;
+
+const validSource = (source: unknown, on: StateTriggerKind | undefined) =>
+  source === undefined ||
+  (on === "click" && typeof source === "string" && LAYER_ID.test(source));
 
 /** Triggers kept to variants that exist, one per variant and kind. */
 export const cleanTriggers = (
@@ -61,7 +68,11 @@ export const cleanTriggers = (
     const from = whole(raw.from, variants - 1);
     const to = whole(raw.to, variants - 1);
     const on = STATE_TRIGGERS.find((kind) => kind === raw.on);
-    const key = `${from}:${on}`;
+    const { source } = raw;
+    if (!validSource(source, on)) {
+      continue;
+    }
+    const key = `${from}:${on}:${source ?? ""}`;
     if (
       on === undefined ||
       from === undefined ||
@@ -80,6 +91,7 @@ export const cleanTriggers = (
       ...(on === "delay" ? { delay: delay ?? DEFAULT_DELAY } : {}),
       ...(duration === undefined ? {} : { duration }),
       from,
+      ...(source ? { source } : {}),
       on,
       to,
     });

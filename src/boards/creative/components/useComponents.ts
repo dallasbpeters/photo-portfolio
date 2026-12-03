@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { useSWRConfig } from "swr";
 import type { ComponentMotion } from "../../../../config/componentMotion";
 import { useConfirm } from "../../../components/admin/ConfirmProvider";
 import type { BoardItem } from "../../../types";
@@ -133,6 +134,7 @@ export const useComponents = ({
   onChange: (next: BoardItem[]) => void;
   select: (ids: string[]) => void;
 }) => {
+  const { mutate } = useSWRConfig();
   const { confirm, prompt } = useConfirm();
   const kit = useActiveBrand()?.kit ?? null;
   const kitId = kit?.id ?? null;
@@ -471,6 +473,13 @@ export const useComponents = ({
             now?.motion
           );
           keep([component]);
+          const updated = component;
+          void mutate(
+            ["kit-components", component.kitId],
+            (list?: BrandComponent[]) =>
+              list?.map((entry) => (entry.id === updated.id ? updated : entry)),
+            { revalidate: false }
+          );
         } catch (e) {
           toast.error(e instanceof Error ? e.message : "Couldn't save it");
           return;
@@ -513,7 +522,7 @@ export const useComponents = ({
           );
       }
     },
-    [editing, frame, keep, keepPlacement, onChange, select]
+    [editing, frame, keep, keepPlacement, mutate, onChange, select]
   );
 
   const remove = useCallback(

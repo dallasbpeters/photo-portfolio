@@ -34,6 +34,7 @@ import { PageGuides } from "./PageGuides";
 import { PageMeasure } from "./PageMeasure";
 import { PageTextEdit } from "./PageTextEdit";
 import { pageGrid } from "./pageGrid";
+import { GRID_LAYER_TYPE } from "./pageLibraryDrag";
 import { useMarquee } from "./pageMarquee";
 import "./PageCanvasStage.css";
 import { layerText } from "../../../config/conceptKinds.js";
@@ -335,7 +336,14 @@ export function PageCanvasStage({
               aria-label={`Select ${label}`}
               aria-pressed={selected === id}
               className="page-builder__grid-select"
+              draggable
               onClick={() => onSelect(id)}
+              onDoubleClick={() => onOpen?.(id)}
+              onDragStart={(event) => {
+                event.dataTransfer.setData(GRID_LAYER_TYPE, id);
+                event.dataTransfer.effectAllowed = "move";
+                onSelect(id);
+              }}
               type="button"
             />
           )}
@@ -397,6 +405,7 @@ export function PageCanvasStage({
                   }
                 }}
                 onKeyDown={(e) => nudge(e, el.id)}
+                onLostPointerCapture={finish}
                 onPointerCancel={cancel}
                 onPointerDown={(e) => start(e, el.id, i, "move")}
                 onPointerEnter={(e) =>
@@ -419,6 +428,7 @@ export function PageCanvasStage({
                       className="page-builder__resize"
                       data-handle={handle}
                       key={handle}
+                      onLostPointerCapture={finish}
                       onPointerCancel={cancel}
                       onPointerDown={(e) => start(e, el.id, i, handle)}
                       onPointerMove={move}
