@@ -34,7 +34,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "frame-ancestors 'self' https://*.sanity.studio http://localhost:3333"
+          "value": "frame-ancestors 'self' https://*.sanity.studio https://www.sanity.io https://sanity.io http://localhost:3333"
         },
         {
           "key": "Referrer-Policy",
