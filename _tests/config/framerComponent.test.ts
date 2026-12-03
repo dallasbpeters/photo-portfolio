@@ -4,6 +4,7 @@ import {
   editableControls,
   framerModuleUrl,
   framerName,
+  framerScope,
   plainControls,
 } from "../../config/framerComponent.js";
 
@@ -85,4 +86,21 @@ it("retains each nested accordion field and its structured default value", () =>
       type: "object",
     },
   });
+});
+
+it("uses the page for Stage Menu and honors the selected context for other modules", () => {
+  const regular = {
+    name: "Accordion",
+    props: {},
+    url: "https://framer.com/m/Accordion-abcd.js",
+  };
+  expect(framerScope(regular)).toBe("layer");
+  expect(framerScope({ ...regular, scope: "page" })).toBe("page");
+  expect(
+    framerScope({
+      ...regular,
+      scope: "layer",
+      url: "https://framer.com/m/StageMenu-CrlsA4.js@version",
+    })
+  ).toBe("page");
 });

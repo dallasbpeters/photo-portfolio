@@ -362,6 +362,7 @@ it("plays Stage Menu in the isolated page with its actual content at every break
   nav.framer = {
     name: "Renamed navigation",
     props: { links: [{ label: "Contact" }] },
+    scope: "layer", // Previously saved by the playback context selector.
     url: "https://framer.com/m/StageMenu-CrlsA4.js@version",
   };
   page.concept.elements.push(nav);

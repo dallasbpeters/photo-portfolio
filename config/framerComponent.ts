@@ -74,9 +74,9 @@ const STAGE_MENU_MODULE = /\/StageMenu-CrlsA4\.js(?:@|$)/;
 export const isStageMenu = (url: string) =>
   STAGE_MENU_MODULE.test(new URL(url).pathname);
 
-/** Older placements already identify the page-aware Stage Menu by its module. */
+/** Stage Menu needs the rendered page even if an older inspector saved "layer". */
 export const framerScope = (component: FramerComponent): "layer" | "page" =>
-  component.scope ?? (isStageMenu(component.url) ? "page" : "layer");
+  isStageMenu(component.url) ? "page" : (component.scope ?? "layer");
 
 /** A readable name from a module URL: "Arc" from …/m/Arc-1oMe.js@…. */
 export const framerName = (url: string): string => {

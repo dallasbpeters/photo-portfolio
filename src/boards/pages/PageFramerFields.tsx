@@ -4,6 +4,7 @@ import {
   type FramerComponent,
   framerModuleUrl,
   framerScope,
+  isStageMenu,
 } from "../../../config/framerComponent.js";
 import { useFramerStatus } from "../../components/review/FramerFrame";
 import { Input } from "../../components/ui/input";
@@ -76,17 +77,25 @@ export function PageFramerFields({ editor }: { editor: Editor }) {
           https://framer.com/m/.
         </p>
       ) : null}
-      <PageSelect
-        label="Playback context"
-        onChange={(scope) =>
-          set({ scope: scope === "page" ? "page" : "layer" })
-        }
-        options={[
-          { label: "Component layer", value: "layer" },
-          { label: "Whole page", value: "page" },
-        ]}
-        value={framerScope(framer)}
-      />
+      {isStageMenu(framer.url) ? (
+        <PageField label="Playback context">
+          <span title="Stage Menu moves the page when it opens.">
+            Whole page
+          </span>
+        </PageField>
+      ) : (
+        <PageSelect
+          label="Playback context"
+          onChange={(scope) =>
+            set({ scope: scope === "page" ? "page" : "layer" })
+          }
+          options={[
+            { label: "Component layer", value: "layer" },
+            { label: "Whole page", value: "page" },
+          ]}
+          value={framerScope(framer)}
+        />
+      )}
       {fields.map(([name, control]) => (
         <ControlField
           control={control}
