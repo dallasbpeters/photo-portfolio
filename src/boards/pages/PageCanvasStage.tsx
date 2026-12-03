@@ -25,8 +25,8 @@ import {
   dragResize,
   type Gesture,
   HANDLES,
-  keepOnPage,
   pageSnapIndex,
+  roundBox,
 } from "./canvasSnap";
 import { hoverLayer } from "./layerHover";
 import { PageDesignView } from "./PageDesignView";
@@ -67,24 +67,16 @@ const SIDES: Record<ResizeHandle, string> = {
   w: "left",
 };
 
-/** The others in a group move by the lead layer's change, kept on the page. */
-const moved = (
-  d: Drag,
-  page: PageDesign,
-  fullHeight: (id: string) => boolean
-) =>
+/** The others in a group move by the lead layer's change. */
+const moved = (d: Drag) =>
   Object.fromEntries(
     Object.entries(d.group).map(([id, box]) => [
       id,
-      keepOnPage(
-        {
-          ...box,
-          x: box.x + d.box.x - d.before.x,
-          y: box.y + d.box.y - d.before.y,
-        },
-        page,
-        fullHeight(id)
-      ),
+      roundBox({
+        ...box,
+        x: box.x + d.box.x - d.before.x,
+        y: box.y + d.box.y - d.before.y,
+      }),
     ])
   );
 
@@ -168,7 +160,7 @@ export function PageCanvasStage({
         ...page,
         boxes: {
           ...page.boxes,
-          ...moved(preview, page, fullHeight),
+          ...moved(preview),
           [preview.id]: preview.box,
         },
       }
@@ -261,7 +253,7 @@ export function PageCanvasStage({
     drag.current = null;
     setPreview(null);
     if (d && d.box !== d.before) {
-      const boxes = { ...moved(d, page, fullHeight), [d.id]: d.box };
+      const boxes = { ...moved(d), [d.id]: d.box };
       if (d.copy && onDuplicate) {
         onDuplicate(boxes);
       } else {
@@ -313,15 +305,11 @@ export function PageCanvasStage({
     for (const [i, el] of elements.entries()) {
       if (ids.includes(el.id)) {
         const box = boxOf(page, el.id, i);
-        next[el.id] = keepOnPage(
-          {
-            ...box,
-            x: box.x + (direction[0] ?? 0) * by,
-            y: box.y + (direction[1] ?? 0) * by,
-          },
-          page,
-          fullHeight(el.id)
-        );
+        next[el.id] = roundBox({
+          ...box,
+          x: box.x + (direction[0] ?? 0) * by,
+          y: box.y + (direction[1] ?? 0) * by,
+        });
       }
     }
     onBoxes(next);

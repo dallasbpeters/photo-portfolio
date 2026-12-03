@@ -55,29 +55,15 @@ interface Bounds {
   width: number;
 }
 
-/** A moved box kept whole and on the page. A full-height section only needs
- * its top on the page, since it grows with its content. */
-export const keepOnPage = (
-  box: PageBox,
-  page: Bounds,
-  fullHeight = false
-): PageBox => ({
+/** A box at whole pixels. It may hang off any edge of the page, or leave it,
+ * as a layer leaves a frame in Framer: the page clips what is outside. */
+export const roundBox = (box: PageBox): PageBox => ({
   ...box,
-  x: Math.max(0, Math.min(page.width - box.width, Math.round(box.x))),
-  y: Math.max(
-    0,
-    Math.min(page.height - (fullHeight ? 1 : box.height), Math.round(box.y))
-  ),
+  height: Math.round(box.height),
+  width: Math.round(box.width),
+  x: Math.round(box.x),
+  y: Math.round(box.y),
 });
-
-/** A resized box with any edge past the page pulled back to it. */
-export const clipToPage = (box: PageBox, page: Bounds): PageBox => {
-  const left = Math.max(0, Math.round(box.x));
-  const top = Math.max(0, Math.round(box.y));
-  const right = Math.min(page.width, Math.round(box.x + box.width));
-  const bottom = Math.min(page.height, Math.round(box.y + box.height));
-  return { ...box, height: bottom - top, width: right - left, x: left, y: top };
-};
 
 const MIN_SIZE = 24;
 
@@ -115,11 +101,7 @@ export const dragMove = (g: Gesture): Placed => {
     g.options
   );
   return {
-    box: keepOnPage(
-      { ...moved, x: snapped.x, y: snapped.y },
-      g.page,
-      g.fullHeight
-    ),
+    box: roundBox({ ...moved, x: snapped.x, y: snapped.y }),
     guides: snapped.guides,
   };
 };
@@ -160,16 +142,13 @@ export const dragResize = (g: Gesture, handle: ResizeHandle): Placed => {
     g.shift || g.alt
       ? { ...dragged, guides: NO_GUIDES }
       : snapResize(dragged, handle, g.snap, g.options);
-  const box = clipToPage(
-    {
-      ...g.before,
-      height: sized.height,
-      width: sized.width,
-      x: sized.x,
-      y: sized.y,
-    },
-    g.page
-  );
+  const box = roundBox({
+    ...g.before,
+    height: sized.height,
+    width: sized.width,
+    x: sized.x,
+    y: sized.y,
+  });
   return {
     box: g.fullHeight
       ? { ...box, height: g.before.height, y: g.before.y }

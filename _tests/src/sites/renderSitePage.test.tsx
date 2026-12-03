@@ -355,3 +355,31 @@ it("publishes a phone's own type size, leaving desktop's", () => {
     "font-size:13px"
   );
 });
+
+it("clips a layer hanging off the page, with no sideways scroll", async () => {
+  const base = sitePage();
+  const [heading] = base.concept.elements;
+  const html = await renderSitePage(
+    {
+      ...base,
+      boxes: {
+        ...base.boxes,
+        [heading?.id ?? ""]: { height: 80, width: 720, x: 1100, y: -20 },
+      },
+    },
+    { pageHref: (slug) => `${slug}.html`, siteName: "Studio" }
+  );
+  const frame = document.createElement("iframe");
+  frame.style.width = "1440px";
+  frame.style.height = "900px";
+  frame.srcdoc = html;
+  document.body.append(frame);
+  await new Promise((resolve) => frame.addEventListener("load", resolve));
+  const doc = frame.contentDocument as Document;
+  const sheet = doc.querySelector(".site-layout--desktop .page-design__sheet");
+  expect(getComputedStyle(sheet as Element).overflow).toBe("hidden");
+  expect(doc.documentElement.scrollWidth).toBeLessThanOrEqual(
+    doc.documentElement.clientWidth
+  );
+  frame.remove();
+});

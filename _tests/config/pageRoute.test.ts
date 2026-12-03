@@ -85,7 +85,7 @@ it("keeps route, links and breakpoints through the frame cleaner", () => {
   });
   expect(clean?.breakpoints).toEqual({
     phone: {
-      boxes: { [heading.id]: { height: 60, width: 374, x: 16, y: 24 } },
+      boxes: { [heading.id]: { height: 60, width: 9999, x: 16, y: 24 } },
       height: null,
       hidden: [button.id],
     },
