@@ -43,7 +43,13 @@ export const framerDocument = (component: FramerComponent): string => {
   return `<!doctype html><html><head><meta charset="utf-8"><style>html,body,#root{margin:0;width:100%;height:100%;overflow:hidden}#root>*{width:100%!important;height:100%!important}.framer-error{font:13px system-ui;color:#888;display:grid;place-items:center;height:100%}</style><script type="importmap">${imports}</script></head><body><div id="root"></div><script type="module">
 const data = ${data};
 const root = document.getElementById("root");
-const pick = (c) => ({ type: c.type, title: c.title, defaultValue: c.defaultValue, options: c.options, optionTitles: c.optionTitles, min: c.min, max: c.max, step: c.step });
+const pick = (c, depth=0) => {
+  if (!c || depth > 12) return undefined;
+  const {type,title,defaultValue,options,optionTitles,min,max,step,maxCount} = c;
+  return {type,title,defaultValue,options,optionTitles,min,max,step,maxCount,
+    control: c.control && pick(c.control,depth+1),
+    controls: c.controls && Object.fromEntries(Object.entries(c.controls).map(([k,v])=>[k,pick(v,depth+1)]))};
+};
 let stage = "Loading React";
 const report = (status, details = {}) => parent.postMessage({type:"${FRAMER_CONTROLS_MESSAGE}",url:data.url,status,...details}, "*");
 const fail = (error) => {
@@ -65,13 +71,34 @@ try {
   for (const [key, c] of Object.entries(controls)) {
     if (c && typeof c.type === "string") {
       plain[key] = pick(c);
+      plain[key].defaultValue ??= Component.defaultProps?.[key];
     }
   }
+  const slots = new Map();
+  function resolve(c, value) {
+    if (value == null || !c) return value;
+    const type = c.type.toLowerCase();
+    if (type === "array" && Array.isArray(value)) return value.map(v => resolve(c.control,v));
+    if (type === "object" && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,resolve(c.controls?.[k],v)]));
+    if (type === "responsiveimage" && typeof value === "string") return {src:value,alt:""};
+    if (type === "eventhandler") return () => {
+      if (typeof value === "string" && (value.startsWith("https://") || value.startsWith("http://"))) window.open(value, "_blank","noopener,noreferrer");
+    };
+    if (type === "componentinstance" && typeof value === "string") {
+      let url;
+      try { url = new URL(value); } catch { return null; }
+      if (url.protocol !== "https:" || !(url.hostname === "framer.com" && url.pathname.startsWith("/m/") || url.hostname === "framerusercontent.com")) return null;
+      if (!slots.has(value)) slots.set(value, React.lazy(()=>import(value)));
+      return React.createElement(React.Suspense,{fallback:null},React.createElement(slots.get(value)));
+    }
+    return value;
+  }
   function resolveProps(values) {
-    const props = { ...values };
-    for (const [key,c] of Object.entries(plain)) {
-      if (props[key] === undefined && c.defaultValue !== undefined) props[key] = c.defaultValue;
-      if (c.type.toLowerCase() === "responsiveimage" && typeof props[key] === "string") props[key] = {src:props[key], alt:""};
+    const props = {...values};
+    for (const [key,c] of Object.entries(controls)) {
+      const v = values[key];
+      if (v !== undefined) props[key] = resolve(c,v);
+      else if (c.defaultValue !== undefined) props[key] = c.defaultValue;
     }
     return props;
   }
@@ -83,7 +110,7 @@ try {
         if (event.source === parent && event.data?.type === "framer-props" && event.data.url === data.url) setValues(event.data.props);
       };
       window.addEventListener("message", update);
-      report("ready", {controls:JSON.parse(JSON.stringify(plain))});
+      report("ready", {controls:JSON.parse(JSON.stringify(plain, (k,v)=>v && typeof v === "object" && v.$$typeof ? undefined : v))});
       return () => window.removeEventListener("message", update);
     }, []);
     const props = resolveProps(values);

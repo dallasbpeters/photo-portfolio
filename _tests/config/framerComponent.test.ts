@@ -31,12 +31,12 @@ it("keeps a stored component's plain values only", () => {
   expect(
     cleanFramerComponent({
       name: "",
-      props: { bad: { nested: true }, label: "Hi", on: true, size: 12 },
+      props: { items: [{ title: "FAQ" }], label: "Hi", on: true, size: 12 },
       url: "https://framer.com/m/Arc-1oMe.js",
     })
   ).toEqual({
     name: "Arc",
-    props: { label: "Hi", on: true, size: 12 },
+    props: { items: [{ title: "FAQ" }], label: "Hi", on: true, size: 12 },
     url: "https://framer.com/m/Arc-1oMe.js",
   });
   expect(cleanFramerComponent({ url: "https://example.com/x.js" })).toBeNull();
@@ -57,7 +57,32 @@ it("turns property controls into fields the inspector can edit", () => {
   expect(controls.speed).toEqual({ max: 10, min: 0, type: "number" });
   expect(editableControls(controls).map(([key]) => key)).toEqual([
     "color",
+    "onTap",
     "speed",
     "variant",
   ]);
+});
+
+it("retains each nested accordion field and its structured default value", () => {
+  const items = {
+    control: {
+      controls: {
+        image: { type: "responsiveImage" },
+        title: { type: "string" },
+      },
+      type: "object",
+    },
+    defaultValue: [{ image: { src: "one.jpg" }, title: "One" }],
+    type: "array",
+  };
+  expect(plainControls({ items }).items).toMatchObject({
+    ...items,
+    control: {
+      controls: {
+        image: { type: "responsiveimage" },
+        title: { type: "string" },
+      },
+      type: "object",
+    },
+  });
 });

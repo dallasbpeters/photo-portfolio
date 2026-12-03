@@ -1,23 +1,17 @@
-import { useId, useState } from "react";
+import { useState } from "react";
 import {
   editableControls,
   type FramerComponent,
-  type FramerControl,
-  type FramerValue,
   framerModuleUrl,
 } from "../../../config/framerComponent.js";
 import { useFramerStatus } from "../../components/review/FramerFrame";
-import { Checkbox } from "../../components/ui/checkbox";
 import { Input } from "../../components/ui/input";
-import { ColorWell } from "../ColorWell";
-import { PageField, PageNumber, PageSelect } from "./PageFields";
+import { ControlField } from "./FramerControlField";
+import { PageField } from "./PageFields";
 import { PageSection } from "./PageSection";
 import type { usePageCanvas } from "./usePageCanvas";
 
 type Editor = ReturnType<typeof usePageCanvas>;
-
-const titleOf = (key: string, control: FramerControl) =>
-  control.title || key.replace(/([a-z])([A-Z])/g, "$1 $2");
 
 function TextField({
   label,
@@ -41,86 +35,6 @@ function TextField({
         value={value}
       />
     </PageField>
-  );
-}
-
-/** One property control as a field. */
-function ControlField({
-  control,
-  name,
-  onChange,
-  value,
-}: {
-  control: FramerControl;
-  name: string;
-  onChange: (value: FramerValue) => void;
-  value: FramerValue | undefined;
-}) {
-  const id = useId();
-  const label = titleOf(name, control);
-  const current = value ?? control.defaultValue;
-  if (control.type === "boolean") {
-    return (
-      <label className="review-concepts__check" htmlFor={id}>
-        <Checkbox
-          checked={current === true}
-          id={id}
-          onChange={(event) => onChange(event.target.checked)}
-        />
-        {label}
-      </label>
-    );
-  }
-  if (control.type === "number") {
-    return (
-      <PageNumber
-        label={label}
-        max={control.max ?? 100_000}
-        min={control.min ?? -100_000}
-        onChange={onChange}
-        value={typeof current === "number" ? current : 0}
-      />
-    );
-  }
-  if (control.type === "enum" && control.options?.length) {
-    return (
-      <PageSelect
-        label={label}
-        onChange={(picked) =>
-          onChange(
-            control.options?.find((option) => String(option) === picked) ??
-              picked
-          )
-        }
-        options={control.options.map((option, index) => ({
-          label: control.optionTitles?.[index] ?? String(option),
-          value: String(option),
-        }))}
-        value={String(current ?? control.options[0])}
-      />
-    );
-  }
-  if (control.type === "color") {
-    return (
-      <PageField label={label}>
-        {/* No variables: the component draws in its own frame, where
-            the page's variables don't reach. */}
-        <ColorWell
-          label={label}
-          noVars
-          onChange={onChange}
-          value={typeof current === "string" && current ? current : "#000000"}
-        />
-      </PageField>
-    );
-  }
-  return (
-    <TextField
-      label={label}
-      onChange={onChange}
-      type={control.type === "string" ? "text" : "url"}
-      value={typeof current === "string" ? current : ""}
-    />
   );
 }
 
