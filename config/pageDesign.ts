@@ -22,6 +22,7 @@ import {
   type PageRoute,
   scaledBox,
 } from "./pageRoute.js";
+import { cleanPageSections, type PageContentSection } from "./pageSections.js";
 import {
   cleanConcept,
   type ReviewConcept,
@@ -54,6 +55,7 @@ export interface PageDesign {
   links?: Record<string, PageLink>;
   /** Present when the frame is a page of the board's website. */
   route?: PageRoute;
+  sections?: PageContentSection[];
   version: 1;
   width: number;
 }
@@ -135,7 +137,9 @@ export const cleanPageDesign = (value: unknown): PageDesign | null => {
     )
   );
   const component = cleanComponentInfo(raw.component);
+  const sections = cleanPageSections(raw.sections);
   return {
+    ...(sections.length ? { sections } : {}),
     ...(cms ? { cms } : {}),
     ...(component ? { component } : {}),
     ...(grid ? { grid } : {}),

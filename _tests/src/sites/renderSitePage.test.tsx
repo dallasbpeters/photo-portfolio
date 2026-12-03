@@ -397,3 +397,41 @@ it("plays Stage Menu in the isolated page with its actual content at every break
   expect(inline.querySelectorAll("#main [data-framer-module]")).toHaveLength(1);
   expect(inline.querySelector("base")).toBeNull();
 });
+
+it("renders each section destination just once with editable text above its shader", async () => {
+  const page = sitePage();
+  page.sections = [
+    {
+      anchor: "mission",
+      body: "The mission text.",
+      eyebrow: "Company",
+      heading: "Our mission",
+      headingFont: { fontSize: 48 },
+      href: "mailto:founder@example.com",
+      id: "item",
+      linkLabel: "Email",
+      placement: "section",
+      shader: {
+        id: "stock-Grain",
+        layers: [{ id: "grain", name: "Grain", props: {} }],
+        name: "Grain",
+      },
+    },
+  ];
+  const html = await renderSitePage(page, {
+    pageHref: (s) => s,
+    quickPreview: true,
+    siteName: "",
+  });
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  expect(doc.querySelectorAll("#mission")).toHaveLength(1);
+  expect(
+    doc.querySelector("#mission iframe")?.getAttribute("srcdoc")
+  ).toContain("Grain");
+  expect(doc.querySelector<HTMLElement>("#mission h2")?.style.fontSize).toBe(
+    "48px"
+  );
+  expect(doc.querySelector("#mission .site-section__body")?.textContent).toBe(
+    "The mission text."
+  );
+});

@@ -41,6 +41,7 @@ export interface SiteDocumentInput {
   interactions?: PageInteractions;
   layouts: LayoutMarkup[];
   route: PageRoute;
+  sectionParts?: { hero: string; content: string };
   /** The site's name, shown after the page title. */
   siteName: string;
   /** Cross-origin stylesheets (font services) the page links to. */
@@ -88,6 +89,26 @@ const FIT_SCRIPT = `(()=>{const fit=()=>{for(const l of document.querySelectorAl
  */
 const APPEAR_SCRIPT = `(()=>{const t=(e,n)=>parseFloat(getComputedStyle(e).getPropertyValue(n))||0,show=e=>requestAnimationFrame(()=>{e.setAttribute("data-fx-shown","");setTimeout(()=>e.setAttribute("data-fx-done",""),t(e,"--fx-appear-dur")+t(e,"--fx-appear-delay"))}),io="IntersectionObserver"in window?new IntersectionObserver(es=>{for(const x of es)if(x.isIntersecting){io.unobserve(x.target);show(x.target)}},{threshold:.15}):null;for(const e of document.querySelectorAll("[data-fx-appear]")){if(e.dataset.fxAppear==="load"||!io)show(e);else io.observe(e)}})();`;
 
+function scrollToSection(event: MouseEvent) {
+  const link =
+    event.target instanceof Element ? event.target.closest("a[href]") : null;
+  const href = link?.getAttribute("href");
+  if (
+    !href?.startsWith("#") ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    event.altKey
+  ) {
+    return;
+  }
+  const target = document.getElementById(href.slice(1));
+  if (target?.matches(".site-section")) {
+    event.preventDefault();
+    requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
+  }
+}
+
 const playbackHead = (pageModules: boolean, inlinePreview?: boolean) =>
   `${pageModules ? pageModuleHead : ""}${pageModules && !inlinePreview ? '<base target="_parent">' : ""}${inlinePreview ? "<style>.site-layout{display:block!important}</style>" : ""}`;
 
@@ -116,6 +137,9 @@ export const siteDocument = (input: SiteDocumentInput): string => {
         `<div class="site-layout site-layout--${layout.breakpoint}">${layout.html}</div>`
     )
     .join("\n");
+  if (input.sectionParts) {
+    body = `<div style="position:relative">${body}${input.sectionParts.hero}</div>${input.sectionParts.content}`;
+  }
   const pageModules = input.layouts.some((layout) =>
     layout.html.includes(PAGE_MODULE_MARKUP)
   );
@@ -152,7 +176,7 @@ export const siteDocument = (input: SiteDocumentInput): string => {
   const interactions = input.interactions
     ? `\n<script>${pageInteractionsScript(input.interactions)}</script>`
     : "";
-  const html = `<!doctype html>\n<html lang="en">\n<head>\n${playbackHead(pageModules, input.inlinePreview)}${head.join("\n")}${effects.css ? `\n${effects.css}` : ""}${motion.css}\n</head>\n<body>\n${body}\n<script>${FIT_SCRIPT}</script>${artwork}${effects.script}${motion.script}${states}${interactions}${pageModules ? pageModuleScript : ""}\n</body>\n</html>\n`;
+  const html = `<!doctype html>\n<html lang="en">\n<head>\n${playbackHead(pageModules, input.inlinePreview)}${head.join("\n")}${effects.css ? `\n${effects.css}` : ""}${motion.css}\n</head>\n<body>\n${body}\n<script>${FIT_SCRIPT}</script>${input.sectionParts ? `<script>document.addEventListener("click",${scrollToSection.toString()});</script>` : ""}${artwork}${effects.script}${motion.script}${states}${interactions}${pageModules ? pageModuleScript : ""}\n</body>\n</html>\n`;
   if (!pageModules || input.inlinePreview) {
     return html;
   }

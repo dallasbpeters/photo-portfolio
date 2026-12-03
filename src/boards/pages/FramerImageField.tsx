@@ -1,7 +1,10 @@
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
+import type { BrandKitDoc } from "../../../config/brandKit";
 import { BrandImagePicker } from "../../components/admin/BrandImagePicker";
 import { Input } from "../../components/ui/input";
 import { PageField } from "./PageFields";
+
+export const FramerBrandContext = createContext<BrandKitDoc | null>(null);
 
 export function FramerImageField({
   label,
@@ -12,6 +15,7 @@ export function FramerImageField({
   onChange: (url: string) => void;
   url: string;
 }) {
+  const doc = useContext(FramerBrandContext);
   const [picking, setPicking] = useState(false);
   return (
     <>
@@ -36,7 +40,8 @@ export function FramerImageField({
       </button>
       {picking ? (
         <BrandImagePicker
-          collectionId={null}
+          brandDoc={doc}
+          collectionId={doc?.libraryCollectionId ?? null}
           onAdd={(image) => {
             onChange(image);
             setPicking(false);

@@ -6,6 +6,7 @@ import type {
 import { Checkbox } from "../../components/ui/checkbox";
 import { Input } from "../../components/ui/input";
 import { ColorWell } from "../ColorWell";
+import { FramerFontField } from "./FramerFontField";
 import { FramerImageField } from "./FramerImageField";
 import { PageField, PageNumber, PageSelect } from "./PageFields";
 import { PageSection } from "./PageSection";
@@ -228,6 +229,15 @@ function ComplexField({
   current: FramerValue | undefined;
   onChange: (v: FramerValue) => void;
 }) {
+  if (control.type === "font") {
+    return (
+      <FramerFontField
+        onChange={onChange}
+        title={label}
+        value={asObject(current)}
+      />
+    );
+  }
   if (control.type === "array") {
     return (
       <ArrayField
@@ -272,7 +282,12 @@ function ComplexField({
       typeof current === "string" ? { src: current } : asObject(current);
     return (
       <PageSection title={label}>
-        {["src", "alt", "srcSet"].map((key) => (
+        <FramerImageField
+          label="Image URL"
+          onChange={(src) => onChange({ ...image, src })}
+          url={typeof image.src === "string" ? image.src : ""}
+        />
+        {["alt", "srcSet"].map((key) => (
           <ControlField
             control={{
               title: {

@@ -23,7 +23,11 @@ export function observeStageMenuSheets(
       return "";
     }
   });
-  if (!images.some(Boolean)) {
+  const texts = links.map((link) =>
+    typeof link?.sectionText === "string" ? link.sectionText.trim() : ""
+  );
+  const hasSections = !!root.ownerDocument.querySelector(".site-section[id]");
+  if (!(hasSections || images.some(Boolean) || texts.some(Boolean))) {
     return;
   }
   const painted = new Set<HTMLElement>();
@@ -33,6 +37,10 @@ export function observeStageMenuSheets(
   card.dataset.stageSectionImage = "";
   card.style.cssText =
     "position:absolute;inset:0;z-index:2147483000;pointer-events:none;border-radius:inherit;background-position:center;background-size:cover;background-repeat:no-repeat";
+  card.inert = true;
+  card.style.height = "100dvh";
+  card.style.overflow = "hidden";
+  let current: Element | null = null;
   const getDialog = () => {
     const id = root
       .querySelector(".stm-trigger")
@@ -40,6 +48,31 @@ export function observeStageMenuSheets(
     return id ? doc.getElementById(id) : null;
   };
   let hovered: Element | null = null;
+  const fillCard = (
+    image: string,
+    content: HTMLElement | null,
+    text: string
+  ) => {
+    card.replaceChildren();
+    card.style.backgroundImage = image ? `url(${JSON.stringify(image)})` : "";
+    card.style.backgroundColor = getComputedStyle(doc.body).backgroundColor;
+    if (content) {
+      const copy = content.cloneNode(true) as HTMLElement;
+      copy.removeAttribute("id");
+      copy.style.cssText +=
+        ";position:relative;inset:auto;min-height:100%;box-sizing:border-box";
+      copy.style.color = getComputedStyle(content).color;
+      copy.style.fontFamily = getComputedStyle(content).fontFamily;
+      card.append(copy);
+    }
+    if (text) {
+      const overlay = doc.createElement("p");
+      overlay.textContent = text;
+      overlay.style.cssText =
+        "position:absolute;inset:auto 6% 6%;margin:0;color:white;background:#161616;padding:.6em 1em;white-space:pre-line";
+      card.append(overlay);
+    }
+  };
   const show = () => {
     const dialog = getDialog();
     const items = Array.from(dialog?.querySelectorAll(".stm-link") ?? []);
@@ -47,12 +80,19 @@ export function observeStageMenuSheets(
       hovered && items.includes(hovered)
         ? hovered
         : doc.activeElement?.closest(".stm-link");
-    const image = selected ? images[items.indexOf(selected)] : undefined;
+    const index = selected ? items.indexOf(selected) : -1;
+    const image = images[index];
+    const href = selected?.getAttribute("href") ?? "";
+    const section = href.startsWith("#")
+      ? doc.getElementById(href.slice(1))
+      : null;
+    const content = section?.matches(".site-section") ? section : null;
+    const text = texts[index];
     const main = doc.getElementById("main");
     if (
       !(
         preview &&
-        image &&
+        (image || text || content) &&
         main &&
         root.querySelector('.stm-trigger[aria-expanded="true"]')
       )
@@ -60,7 +100,10 @@ export function observeStageMenuSheets(
       card.remove();
       return;
     }
-    card.style.backgroundImage = `url(${JSON.stringify(image)})`;
+    if (current !== selected) {
+      current = selected ?? null;
+      fillCard(image, content, text);
+    }
     if (card.parentElement !== main) {
       main.append(card);
     }

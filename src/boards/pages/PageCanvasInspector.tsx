@@ -14,6 +14,7 @@ import { HoverGroup } from "../../components/admin/ReviewConceptCardFields";
 import { ReviewConceptElementFields } from "../../components/admin/ReviewConceptElementFields";
 import { StackEditedElsewhere } from "../../components/admin/stackPanel";
 import { NestedGridPlacement } from "./NestedGridPlacement";
+import { PageContentFields } from "./PageContentFields";
 import "../../components/admin/ReviewConceptsEditor.css";
 import { layerText } from "../../../config/conceptKinds.js";
 import { CanvasVariantLayerFields } from "./CanvasVariantLayerFields";
@@ -243,6 +244,7 @@ function PageSettings({
           value={concept.background}
         />
       </PageSection>
+      <PageContentFields editor={editor} />
       <PageSection open={Boolean(page.grid?.enabled)} title="Layout grid">
         <PageFrameGridFields
           grid={page.grid}

@@ -8,7 +8,9 @@ import {
 } from "../../../config/framerComponent.js";
 import { useFramerStatus } from "../../components/review/FramerFrame";
 import { Input } from "../../components/ui/input";
+import { useActiveBrand } from "../brand/ActiveBrand";
 import { ControlField } from "./FramerControlField";
+import { FramerBrandContext } from "./FramerImageField";
 import { PageField, PageSelect } from "./PageFields";
 import { PageSection } from "./PageSection";
 import type { usePageCanvas } from "./usePageCanvas";
@@ -46,6 +48,8 @@ function TextField({
  */
 export function PageFramerFields({ editor }: { editor: Editor }) {
   const { element, patchElement } = editor;
+  const brand = useActiveBrand();
+  const imageKit = editor.page.kitId ? editor.doc : brand?.kit?.resolvedDoc;
   const framer = element?.kind === "framer" ? element.framer : undefined;
   const [link, setLink] = useState(framer?.url ?? "");
   const status = useFramerStatus(element?.id);
@@ -96,17 +100,19 @@ export function PageFramerFields({ editor }: { editor: Editor }) {
           value={framerScope(framer)}
         />
       )}
-      {fields.map(([name, control]) => (
-        <ControlField
-          control={control}
-          key={name}
-          name={name}
-          onChange={(value) =>
-            set({ props: { ...framer.props, [name]: value } })
-          }
-          value={framer.props[name]}
-        />
-      ))}
+      <FramerBrandContext.Provider value={imageKit ?? null}>
+        {fields.map(([name, control]) => (
+          <ControlField
+            control={control}
+            key={name}
+            name={name}
+            onChange={(value) =>
+              set({ props: { ...framer.props, [name]: value } })
+            }
+            value={framer.props[name]}
+          />
+        ))}
+      </FramerBrandContext.Provider>
       {controls && fields.length === 0 ? (
         <p className="page-builder__hint">
           This component has no properties to set.

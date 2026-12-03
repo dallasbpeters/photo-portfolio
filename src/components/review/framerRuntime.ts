@@ -1,3 +1,4 @@
+import { validFontSheet } from "../../../config/sectionFont.js";
 import { observeStageMenuSheets } from "./stageMenuSheets";
 
 /**
@@ -58,11 +59,20 @@ try {
   if (data.stageMenu && linkControls && !linkControls.sectionImage) {
     linkControls.sectionImage = { type:"image",title:"Section image" };
   }
+  if(data.stageMenu && linkControls && !linkControls.sectionText) linkControls.sectionText={type:"string",title:"Section text"};
   const drawSheetImages = ${observeStageMenuSheets.toString()};
   const slots = new Map();
+  const validFontSheet = ${validFontSheet.toString()};
   function resolve(c, value) {
     if (value == null || !c) return value;
     const type = c.type.toLowerCase();
+    if (type === "font" && typeof value === "object") {
+      const {fontStylesheet,...font}=value;
+      if(validFontSheet(fontStylesheet) && !Array.from(document.querySelectorAll('link[rel="stylesheet"]')).some(link=>link.href===fontStylesheet)){
+        const link=document.createElement("link");link.rel="stylesheet";link.href=fontStylesheet;document.head.append(link);
+      }
+      return font;
+    }
     if (type === "array" && Array.isArray(value)) return value.map(v => resolve(c.control,v));
     if (type === "object" && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,resolve(c.controls?.[k],v)]));
     if (type === "responsiveimage" && typeof value === "string") return {src:value,alt:""};
