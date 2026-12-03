@@ -2,6 +2,7 @@ import { ArrowLeft, Play, Plus, RotateCcw } from "lucide-react";
 import { useContext, useState } from "react";
 import { stateLabel } from "../../../config/componentStates.js";
 import {
+  type StateTrigger,
   TRIGGER_LABELS,
   triggersFrom,
 } from "../../../config/componentTriggers.js";
@@ -27,6 +28,18 @@ const FALLBACK_BOX: PageBox = { height: 240, width: 360, x: 0, y: 0 };
  * size. Click an artboard to edit that variant and its interactions on the
  * right; the page's Preview plays them.
  */
+function sourceLabel(variant: ReviewConceptElement, trigger: StateTrigger) {
+  const el = trigger.elementId
+    ? everyElement([variant]).find((e) => e.id === trigger.elementId)
+    : variant;
+  if (trigger.source) {
+    return `${el?.canvasComponent?.layers.find((l) => l.lid === trigger.source)?.body || trigger.source} · `;
+  }
+  if (trigger.elementId && el) {
+    return `${layerText(el) || el.kind} · `;
+  }
+  return "";
+}
 export function PageComponentEditor({
   component,
   editor,
@@ -46,6 +59,15 @@ export function PageComponentEditor({
     y: 0,
   };
   const names = group.elements.map(stateLabel);
+  const selectedIndex = group.elements.findIndex((v) =>
+    everyElement([v]).some((el) => el.id === selected)
+  );
+  const previewIndex =
+    selectedIndex < 0 ? (group.initialState ?? 0) : selectedIndex;
+  const inState = (index: number) => ({
+    ...component,
+    group: { ...group, initialState: index },
+  });
   const artboard = (variant: ReviewConceptElement): PageDesign => ({
     ...layout,
     boxes: { [variant.id]: box },
@@ -91,7 +113,10 @@ export function PageComponentEditor({
           className="page-builder__component-preview"
           style={{ width: box.width }}
         >
-          <PageDesignView key={preview} page={artboard(component)} />
+          <PageDesignView
+            key={`${preview}:${previewIndex}`}
+            page={artboard(inState(previewIndex))}
+          />
           <button
             className="page-builder__button"
             onClick={() => setPreview(preview + 1)}
@@ -130,7 +155,9 @@ export function PageComponentEditor({
                       event.target instanceof Element
                         ? event.target.closest<HTMLElement>("[data-concept-id]")
                         : null;
-                    const id = target?.dataset.conceptId ?? variant.id;
+                    const hitId = target?.dataset.conceptId;
+                    const id =
+                      hitId && hitId !== component.id ? hitId : variant.id;
                     setSelected(id);
                     const hit =
                       event.target instanceof Element
@@ -147,11 +174,35 @@ export function PageComponentEditor({
                   <PageDesignView
                     editing
                     markIds
-                    page={artboard(variant)}
+                    page={artboard(inState(index))}
                     selectedChild={selected === variant.id ? null : selected}
                     stepIndex={0}
                   />
                 </div>
+                {variant.canvasComponent ? (
+                  <fieldset
+                    aria-label={`Artwork in ${names[index]}`}
+                    className="page-builder__variants"
+                  >
+                    {variant.canvasComponent.layers.map((layer, i) => (
+                      <button
+                        aria-pressed={
+                          selection?.picked?.variant === variant.id &&
+                          selection.picked.lid === layer.lid
+                        }
+                        className="page-builder__variant"
+                        key={layer.lid}
+                        onClick={() => {
+                          setSelected(variant.id);
+                          selection?.pick(variant.id, layer.lid);
+                        }}
+                        type="button"
+                      >
+                        {layer.body || `${layer.kind} ${i + 1}`}
+                      </button>
+                    ))}
+                  </fieldset>
+                ) : null}
                 {everyElement([variant]).length > 1 ? (
                   <fieldset
                     aria-label={`Layers in ${names[index]}`}
@@ -174,10 +225,10 @@ export function PageComponentEditor({
                 ) : null}
                 <ul className="page-builder__artboard-triggers">
                   {triggersFrom(group, index).map((trigger) => (
-                    <li key={`${trigger.on}:${trigger.source ?? ""}`}>
-                      {trigger.source
-                        ? `${variant.canvasComponent?.layers.find((l) => l.lid === trigger.source)?.body || trigger.source} · `
-                        : ""}
+                    <li
+                      key={`${trigger.on}:${trigger.elementId ?? ""}:${trigger.source ?? ""}`}
+                    >
+                      {sourceLabel(variant, trigger)}
                       {TRIGGER_LABELS[trigger.on]} → {names[trigger.to]}
                     </li>
                   ))}

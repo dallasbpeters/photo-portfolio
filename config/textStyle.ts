@@ -66,6 +66,7 @@ export interface TextStyle {
   backgroundRadius?: number | null;
   /** `#rgb`, `#rrggbb` or `#rrggbbaa`. Null inherits the board's ink. */
   color: string | null;
+  direction?: "ltr" | "rtl";
   /**
    * A self-hosted family from config/theme.ts, or a brand font ref
    * (config/fontRef.ts: `g:Family` or `a:kitId:family`).
@@ -249,6 +250,9 @@ export const normalizeTextStyle = (raw: unknown): TextStyle | null => {
     (parseFontRef(o.family) ? (o.family as string) : undefined);
   const weight = bounded(o.weight, 100, 900);
   const style: TextStyle = {
+    ...(o.direction === "rtl" || o.direction === "ltr"
+      ? { direction: o.direction }
+      : {}),
     align: TEXT_ALIGNS.find((align) => align === o.align) ?? null,
     color: hexOf(o.color),
     family: family ?? null,
@@ -298,6 +302,7 @@ export interface TextCss {
   backgroundColor?: string;
   borderRadius?: string;
   color?: string;
+  direction?: "ltr" | "rtl";
   fontFamily?: string;
   fontKerning?: "none";
   fontSize: number;
@@ -366,6 +371,9 @@ export const textStyleCss = (item: TextStyleTarget): TextCss => {
     css.fontFamily = family.stack;
   } else if (ref) {
     css.fontFamily = fontRefStack(ref);
+  }
+  if (style?.direction) {
+    css.direction = style.direction;
   }
   if (style?.align) {
     css.textAlign = style.align;

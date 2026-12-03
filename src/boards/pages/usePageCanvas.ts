@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import type { PageCms } from "../../../config/cmsBinding.js";
 import { createConcept } from "../../../config/conceptDefaults.js";
 import {
@@ -80,12 +80,23 @@ export const usePageCanvas = (
   }));
   // The active kit may finish loading after the frame editor has opened.
   // Only unsaved frames follow it; a saved frame owns its kit choice.
-  const page = pageDesignOf(frame.config) ?? {
+  const stored = pageDesignOf(frame.config) ?? {
     ...initial,
     kitId: brand?.kit?.id ?? null,
   };
-  const { data: canvasComponents = [], error: canvasError } =
-    useKitCanvasComponents(page.kitId);
+  const { data: components, error: canvasError } = useKitCanvasComponents(
+    stored.kitId
+  );
+  const canvasComponents = components ?? [];
+  // Resolve kit changes for display. Opening a preview must never write an
+  // arrangement or advance the board version in another editing window.
+  const page = useMemo(
+    () => ({
+      ...stored,
+      concept: withLiveMotion(stored.concept, components ?? []),
+    }),
+    [stored, components]
+  );
   const kit = brand?.kits.find((k) => k.id === page.kitId) ?? null;
   const doc = kit?.resolvedDoc;
   const concept = useMemo(
@@ -147,19 +158,6 @@ export const usePageCanvas = (
       onChange(clean);
     }
   };
-  // Components placed before their states were added take them now, once
-  // for each list of the kit's components that loads.
-  const synced = useRef<unknown>(null);
-  useEffect(() => {
-    if (synced.current === canvasComponents) {
-      return;
-    }
-    synced.current = canvasComponents;
-    const live = withLiveMotion(concept, canvasComponents);
-    if (live !== concept) {
-      write({ ...resolved, concept: live });
-    }
-  });
   const setElements = (next: ReviewConceptElement[]) => {
     if (step) {
       write({

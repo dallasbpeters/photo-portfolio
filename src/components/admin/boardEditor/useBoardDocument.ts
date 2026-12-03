@@ -23,6 +23,11 @@ import type {
 } from "../../../types";
 import { useConfirm } from "../ConfirmProvider";
 import { dropComposites } from "./placement";
+import {
+  type Arrangement,
+  arrangementOf,
+  recoverPageEdits,
+} from "./recoverPageEdits";
 import { useBoardVersion } from "./useBoardVersion";
 import { useBoardWindowEvents } from "./useBoardWindowEvents";
 
@@ -87,8 +92,14 @@ export interface BoardDocumentDeps {
 
 export const useBoardDocument = (deps: BoardDocumentDeps) => {
   const { prompt } = useConfirm();
-  const { flushArrangement, isStale, saveArrangement, updateDetails, version } =
-    useBoardVersion(deps.boardId);
+  const {
+    flushArrangement,
+    isStale,
+    resume,
+    saveArrangement,
+    updateDetails,
+    version,
+  } = useBoardVersion(deps.boardId);
   const {
     board,
     boardId,
@@ -112,6 +123,7 @@ export const useBoardDocument = (deps: BoardDocumentDeps) => {
     wires,
   } = deps;
 
+  const savedArrangement = useRef<Arrangement | null>(null);
   useEffect(() => {
     let cancelled = false;
     void (async () => {
@@ -124,6 +136,7 @@ export const useBoardDocument = (deps: BoardDocumentDeps) => {
         if (cancelled) {
           return;
         }
+        savedArrangement.current = arrangementOf(loaded);
         version.current = loaded.updatedAt;
         setBoard(loaded);
         setItems(loaded.items ?? []);
@@ -220,18 +233,13 @@ export const useBoardDocument = (deps: BoardDocumentDeps) => {
           if (!saved) {
             return;
           }
-          // Deliberately does not adopt saved.items. The canvas is the source of
-          // truth while it is open, and replacing state here discarded anything
-          // typed or dragged while the request was in flight.
-          //
-          // Run results are safe from this in the other direction too: the server
-          // never writes them from a save, so a generation landing mid-request
-          // cannot be overwritten by the copy this call carried.
-          //
-          // Clean only if nothing changed while the request was out. An edit
-          // made mid-save found the board already dirty, so marking it clean
-          // here left that edit unsaved with no debounce coming: it vanished on
-          // reload, and close() and the pagehide flush both skipped it.
+          savedArrangement.current = {
+            items: saving,
+            sources: savingSources,
+            wires: savingWires,
+          };
+          // The response can arrive after another edit. Only clear the dirty
+          // flag if the snapshot we sent is still the one on screen.
           if (
             isSnapshotCurrent(pending.current, saving, savingWires) &&
             sourcesNow.current === savingSources
@@ -259,6 +267,65 @@ export const useBoardDocument = (deps: BoardDocumentDeps) => {
     const timer = setTimeout(() => void save(), AUTOSAVE_DELAY_MS);
     return () => clearTimeout(timer);
   }, [isDirty, isStale, save]);
+
+  // A stale page edit can be replayed against a newer board if its fields do
+  // not overlap. Compare again after loading, including any edits just typed.
+  useEffect(() => {
+    if (!(isStale && savedArrangement.current)) {
+      return;
+    }
+    let cancelled = false;
+    const recover = async () => {
+      const remote = await boardsApi.get(boardId);
+      const base = savedArrangement.current;
+      if (cancelled || !base) {
+        return;
+      }
+      const fresh = arrangementOf(remote);
+      const merged = recoverPageEdits(
+        base,
+        { ...pending.current, sources: sourcesNow.current },
+        fresh
+      );
+      if (!merged) {
+        return;
+      }
+      savedArrangement.current = fresh;
+      pending.current = {
+        ...pending.current,
+        items: merged.items,
+        wires: merged.wires,
+      };
+      sourcesNow.current = merged.sources;
+      setItems(merged.items);
+      setWires(merged.wires);
+      setSources(merged.sources);
+      setBoard(remote);
+      resume(remote.updatedAt);
+      setIsDirty(true);
+    };
+    void recover().catch((error: unknown) => {
+      if (!cancelled) {
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : "Couldn't recover the page changes"
+        );
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    isStale,
+    boardId,
+    resume,
+    setItems,
+    setWires,
+    setSources,
+    setBoard,
+    setIsDirty,
+  ]);
 
   useBoardWindowEvents({
     boardId,
@@ -519,6 +586,7 @@ export const useBoardDocument = (deps: BoardDocumentDeps) => {
     close,
     detachSource,
     displayName,
+    isStale,
     pending,
     publicUrl,
     publish,

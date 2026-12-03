@@ -14,6 +14,7 @@ import { HoverGroup } from "../../components/admin/ReviewConceptCardFields";
 import { ReviewConceptElementFields } from "../../components/admin/ReviewConceptElementFields";
 import { StackEditedElsewhere } from "../../components/admin/stackPanel";
 import { NestedGridPlacement } from "./NestedGridPlacement";
+import { PageContentFields } from "./PageContentFields";
 import "../../components/admin/ReviewConceptsEditor.css";
 import { layerText } from "../../../config/conceptKinds.js";
 import { CanvasVariantLayerFields } from "./CanvasVariantLayerFields";
@@ -243,6 +244,7 @@ function PageSettings({
           value={concept.background}
         />
       </PageSection>
+      <PageContentFields editor={editor} />
       <PageSection open={Boolean(page.grid?.enabled)} title="Layout grid">
         <PageFrameGridFields
           grid={page.grid}
@@ -332,7 +334,7 @@ function CanvasSettings({
   const owner = selectedComponent(editor);
   return (
     <>
-      {element.canvasComponent && onEditComponent ? (
+      {element.canvasComponent && onEditComponent && !owner ? (
         <button
           className="page-builder__button"
           onClick={() => onEditComponent(element.id)}
@@ -392,7 +394,12 @@ function ElementSettings({
   const owner = selectedComponent(editor);
   const isVariant = (owner?.index ?? null) !== null;
   const variantName =
-    owner && owner.index !== null ? stateLabel(element, owner.index) : null;
+    owner && owner.index !== null
+      ? stateLabel(
+          owner.component.group?.elements[owner.index] ?? element,
+          owner.index
+        )
+      : null;
   const name = layerText(element);
   return (
     <>
@@ -415,8 +422,13 @@ function ElementSettings({
           only while it shows.
         </p>
       ) : null}
+      <PageVariantFields editor={editor} onEdit={onEditComponent} />
       <CanvasSettings editor={editor} onEditComponent={onEditComponent} />
-      <PageCanvasPropFields element={element} onChange={patchElement} />
+      <PageCanvasPropFields
+        element={element}
+        onChange={patchElement}
+        showTextLayout={!isVariant}
+      />
       <PageFramerFields editor={editor} key={element.id} />
       <PageShaderFields editor={editor} />
       <PageInstanceFields editor={editor} />
@@ -501,7 +513,6 @@ function ElementSettings({
       />
       <PageLinkFields editor={editor} id={element.id} />
       <CmsLayerFields editor={editor} />
-      <PageVariantFields editor={editor} onEdit={onEditComponent} />
       <PageInteractionFields editor={editor} />
       <PageSection
         open={

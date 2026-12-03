@@ -1,6 +1,6 @@
 import { ExternalLink } from "lucide-react";
 import type { CSSProperties } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { bindPage, type CmsContent } from "../../../config/cmsBinding.js";
 import type { PageDesign } from "../../../config/pageDesign.js";
 import { renderSitePage } from "../../sites/renderSitePage";
@@ -52,7 +52,7 @@ const draw = ({ content, page, paletteStyle, title }: Props) =>
         title,
       },
     },
-    { pageHref: () => "#", paletteStyle, siteName: "" }
+    { pageHref: () => "#", paletteStyle, quickPreview: true, siteName: "" }
   );
 
 export function PageBrowserPreview(props: Props) {
@@ -60,6 +60,27 @@ export function PageBrowserPreview(props: Props) {
   // The tab may ask after more edits: it is drawn from the latest props.
   const latest = useRef(props);
   latest.current = props;
+  const cached = useRef<{ key: string; html: Promise<string> } | null>(null);
+  const prepare = useCallback(() => {
+    const source = latest.current;
+    const key = JSON.stringify([
+      source.page,
+      source.content,
+      source.paletteStyle,
+      source.title,
+    ]);
+    if (cached.current?.key === key) {
+      return cached.current.html;
+    }
+    const html = draw(source);
+    cached.current = { html, key };
+    html.catch(() => {
+      if (cached.current?.html === html) {
+        cached.current = null;
+      }
+    });
+    return html;
+  }, []);
   useEffect(() => {
     const channel = new BroadcastChannel(PREVIEW_CHANNEL);
     channel.onmessage = async (event: MessageEvent) => {
@@ -67,7 +88,7 @@ export function PageBrowserPreview(props: Props) {
         return;
       }
       try {
-        const html = await draw(latest.current);
+        const html = await prepare();
         channel.postMessage({ html, id, type: "page" });
       } catch (error) {
         channel.postMessage({
@@ -78,11 +99,14 @@ export function PageBrowserPreview(props: Props) {
       }
     };
     return () => channel.close();
-  }, [id]);
+  }, [id, prepare]);
   return (
     <a
       className="page-builder__button"
       href={`${PREVIEW_PATH}#${id}`}
+      onFocus={() => void prepare()}
+      onPointerDown={() => void prepare()}
+      onPointerEnter={() => void prepare()}
       rel="noopener"
       target="_blank"
       title="Open this page in a new browser tab, as it publishes"

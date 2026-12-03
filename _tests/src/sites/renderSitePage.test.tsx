@@ -355,3 +355,167 @@ it("publishes a phone's own type size, leaving desktop's", () => {
     "font-size:13px"
   );
 });
+
+it("plays Stage Menu in the isolated page with its actual content at every breakpoint", async () => {
+  const page = sitePage();
+  const nav = createConceptElement("framer");
+  nav.framer = {
+    name: "Renamed navigation",
+    props: { links: [{ label: "Contact" }] },
+    scope: "layer", // Previously saved by the playback context selector.
+    url: "https://framer.com/m/StageMenu-CrlsA4.js@version",
+  };
+  page.concept.elements.push(nav);
+  const opts = {
+    pageHref: (slug: string) => `${slug}.html`,
+    siteName: "Studio",
+  };
+  const parser = new DOMParser();
+  const html = await renderSitePage(page, opts);
+  const shell = parser.parseFromString(html, "text/html");
+  const frame = shell.querySelector("iframe");
+  expect(frame?.getAttribute("sandbox")?.split(" ")).not.toContain(
+    "allow-same-origin"
+  );
+  const site = parser.parseFromString(
+    frame?.getAttribute("srcdoc") ?? "",
+    "text/html"
+  );
+  expect(site.querySelectorAll("#main [data-framer-module]")).toHaveLength(3);
+  expect(
+    site.querySelector("#main .site-layout--desktop")?.textContent
+  ).toContain("Studio <b>");
+  const module = site.querySelector("[data-framer-module]");
+  expect(
+    JSON.parse(module?.getAttribute("data-framer-module") ?? "null")
+  ).toEqual({ props: nav.framer.props, stageMenu: true, url: nav.framer.url });
+  expect(site.querySelector("iframe")).toBeNull();
+  const inline = parser.parseFromString(
+    await renderSitePage(page, { ...opts, inlinePreview: true }),
+    "text/html"
+  );
+  expect(inline.querySelectorAll("#main [data-framer-module]")).toHaveLength(1);
+  expect(inline.querySelector("base")).toBeNull();
+});
+
+it("renders each section destination just once with editable text above its shader", async () => {
+  const page = sitePage();
+  page.sections = [
+    {
+      anchor: "mission",
+      body: "The mission text.",
+      eyebrow: "Company",
+      heading: "Our mission",
+      headingFont: { fontSize: 48 },
+      href: "mailto:founder@example.com",
+      id: "item",
+      linkLabel: "Email",
+      placement: "section",
+      shader: {
+        id: "stock-Grain",
+        layers: [{ id: "grain", name: "Grain", props: {} }],
+        name: "Grain",
+      },
+    },
+  ];
+  const html = await renderSitePage(page, {
+    pageHref: (s) => s,
+    quickPreview: true,
+    siteName: "",
+  });
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  expect(doc.querySelectorAll("#mission")).toHaveLength(1);
+  expect(
+    doc.querySelector("#mission iframe")?.getAttribute("srcdoc")
+  ).toContain("Grain");
+  expect(doc.querySelector<HTMLElement>("#mission h2")?.style.fontSize).toBe(
+    "48px"
+  );
+  expect(doc.querySelector("#mission .site-section__body")?.textContent).toBe(
+    "The mission text."
+  );
+});
+
+it("keeps a standalone shader's caption and font in browser preview", async () => {
+  const page = sitePage();
+  const layer = createConceptElement("shader");
+  layer.shader = {
+    id: "plasma",
+    layers: [{ id: "source", name: "Plasma", props: {} }],
+    name: "Plasma",
+  };
+  layer.sectionText = "From evidence to action";
+  layer.sectionFont = { color: "#ffffff", fontSize: 32 };
+  page.concept.elements = [layer];
+  const doc = new DOMParser().parseFromString(
+    await renderSitePage(page, {
+      pageHref: (s) => s,
+      quickPreview: true,
+      siteName: "",
+    }),
+    "text/html"
+  );
+  const block = doc.querySelector(".site-layout--desktop .site-shader-layer");
+  expect(block?.querySelector("iframe")?.getAttribute("srcdoc")).toContain(
+    "Plasma"
+  );
+  const copy = block?.querySelector<HTMLElement>("p");
+  expect(copy?.textContent).toBe(layer.sectionText);
+  expect(copy?.style.fontSize).toBe("32px");
+});
+
+it("keeps the opening title and every section's body inside the Framer component", async () => {
+  const page = sitePage();
+  const component = createConceptElement("framer");
+  const shader = {
+    id: "clouds",
+    layers: [{ id: "base", name: "Plasma", props: {} }],
+    name: "Clouds",
+  };
+  component.framer = {
+    name: "Stage Menu",
+    props: {
+      frontCard: {
+        sectionShader: shader,
+        sectionText: "Opening copy",
+        sectionTitle: "Opening title",
+      },
+      links: [
+        {
+          label: "Company",
+          sectionText: "Company copy",
+          sectionTitle: "Mission",
+        },
+        {
+          label: "Tools",
+          sectionShader: shader,
+          sectionShaderOpacity: 25,
+          sectionText: "Product copy",
+          sectionTitle: "Pretext",
+        },
+      ],
+    },
+    url: "https://framer.com/m/StageMenu-CrlsA4.js@version",
+  };
+  page.concept.elements = [component];
+  const html = await renderSitePage(page, {
+    inlinePreview: true,
+    pageHref: (s) => s,
+    siteName: "",
+  });
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const payload = JSON.parse(
+    doc
+      .querySelector("[data-framer-module]")
+      ?.getAttribute("data-framer-module") ?? "null"
+  );
+  const cardShader = (card: string) =>
+    new DOMParser().parseFromString(card, "text/html").querySelector("iframe")
+      ?.style.opacity;
+  expect(cardShader(payload.cards.front)).toBe("1");
+  expect(cardShader(payload.cards.items[1])).toBe("0.25");
+  expect(payload.cards.front).toContain("Opening copy");
+  expect(payload.cards.items[0]).toContain("Company copy");
+  expect(payload.cards.items[1]).toContain("Product copy");
+  expect(doc.querySelector(".site-section")).toBeNull();
+});

@@ -165,9 +165,15 @@ export const useBoardVersion = (boardId: string) => {
     [adopt, boardId, tracked]
   );
 
+  const resume = useCallback((updatedAt: string) => {
+    version.current = updatedAt;
+    setIsStale(false);
+    toast.dismiss(STALE_TOAST);
+  }, []);
   return {
     flushArrangement,
     isStale,
+    resume,
     saveArrangement,
     updateDetails,
     version,

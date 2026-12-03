@@ -2,7 +2,7 @@ import type { VariantInteraction } from "../../../config/componentMotion";
 
 export interface CanvasVariantProgram {
   initial: string;
-  interactions: VariantInteraction[];
+  interactions: (VariantInteraction & { curve?: string })[];
 }
 
 interface DrawnPose {
@@ -54,6 +54,7 @@ export function startCanvasVariants(host: HTMLElement) {
       );
     }
   };
+  let pending: number | undefined;
   const click = (event: MouseEvent) => {
     const target =
       event.target instanceof Element
@@ -70,17 +71,38 @@ export function startCanvasVariants(host: HTMLElement) {
     if (!next) {
       return;
     }
+    event.preventDefault();
     event.stopPropagation();
-    const focused = host.ownerDocument.activeElement === target;
-    state = next.to;
-    draw();
-    if (focused && (target.hidden || target.closest("[inert]"))) {
-      buttons
-        .find((b) => !(b.hidden || b.closest("[inert]")))
-        ?.focus({ preventScroll: true });
+    window.clearTimeout(pending);
+    const move = () => {
+      const focused = host.ownerDocument.activeElement === target;
+      const duration = window.matchMedia("(prefers-reduced-motion: reduce)")
+        .matches
+        ? 0
+        : (next.duration ?? 0);
+      for (const { el } of layers) {
+        el.style.transitionProperty = "transform, opacity";
+        el.style.transitionDuration = `${duration}ms`;
+        el.style.transitionTimingFunction = next.curve ?? "ease-in-out";
+      }
+      state = next.to;
+      draw();
+      if (focused && (target.hidden || target.closest("[inert]"))) {
+        buttons
+          .find((b) => !(b.hidden || b.closest("[inert]")))
+          ?.focus({ preventScroll: true });
+      }
+    };
+    if (next.delay) {
+      pending = window.setTimeout(move, next.delay);
+    } else {
+      move();
     }
   };
   draw();
   host.addEventListener("click", click);
-  return () => host.removeEventListener("click", click);
+  return () => {
+    window.clearTimeout(pending);
+    host.removeEventListener("click", click);
+  };
 }

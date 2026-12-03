@@ -17,6 +17,7 @@ import { runScrollEffects } from "../../components/review/scrollEffects";
 import { useConceptFont } from "../../components/review/useConceptFont";
 import { useActiveBrand } from "../brand/ActiveBrand";
 import { PageSelect } from "./PageFields";
+import { PageSectionsView } from "./PageSectionsView";
 import { PageSheet } from "./PageSheet";
 import "./PageDesignView.css";
 
@@ -110,7 +111,14 @@ export const PageDesignView = memo(function PageView({
         fitToBounds ? "page-design--contained page-design" : "page-design"
       }
       ref={holder}
-      style={paletteProperties(palette) as CSSProperties}
+      style={
+        {
+          ...paletteProperties(palette),
+          ...(page.sections?.length
+            ? { background: page.concept.background, color: page.concept.color }
+            : {}),
+        } as CSSProperties
+      }
     >
       {playing && steps.length > 1 ? (
         <nav aria-label="Prototype steps" className="page-design__navigation">
@@ -157,7 +165,9 @@ export const PageDesignView = memo(function PageView({
         >
           {children}
         </PageSheet>
+        <PageSectionsView hero sections={page.sections} />
       </div>
+      {fitToBounds ? null : <PageSectionsView sections={page.sections} />}
     </div>
   );
 });

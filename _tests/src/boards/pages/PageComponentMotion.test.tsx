@@ -1,5 +1,5 @@
+import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
-import { page } from "vitest/browser";
 import {
   createConcept,
   createConceptElement,
@@ -8,10 +8,12 @@ import type { PageDesign } from "../../../../config/pageDesign.js";
 import type { BrandComponent } from "../../../../src/boards/components/model";
 import { componentsApi } from "../../../../src/boards/creative/components/componentsApi";
 import { withLiveMotion } from "../../../../src/boards/pages/liveComponentMotion";
+import { PREVIEW_CHANNEL } from "../../../../src/boards/pages/PageBrowserPreview";
 import {
+  changed,
   cleanup,
+  host,
   kit,
-  latest,
   mount,
 } from "../../../../src/boards/pages/pageCanvasTestHarness";
 
@@ -36,8 +38,6 @@ afterEach(() => {
  * copy of the component, so it takes the states from the kit when it opens,
  * and the cloud drifts on the page as it does on the board.
  */
-
-const BLOB_URL = /^blob:/;
 
 const cloud = {
   body: null,
@@ -112,7 +112,6 @@ it("gives each placed copy its component's states and updated artwork", () => {
 });
 
 it("holds clouds at their initial state while editing and plays them in Preview", async () => {
-  await page.viewport(1440, 900);
   vi.spyOn(componentsApi, "list").mockResolvedValue([withStates]);
   const design: PageDesign = {
     boxes: { "clouds-layer": { height: 100, width: 640, x: 0, y: 0 } },
@@ -124,32 +123,27 @@ it("holds clouds at their initial state while editing and plays them in Preview"
   };
   await mount(design);
   mounted = true;
-  await expect
-    .poll(() => latest?.concept.elements[0]?.canvasComponent?.placement.motion)
-    .toBeTruthy();
-  expect(document.querySelector(".instance")).toBeTruthy();
-  expect(document.querySelector(".instance[data-motion]")).toBeNull();
-  await page.getByRole("button", { exact: true, name: "Preview" }).click();
+  expect(host.querySelector(".instance")).toBeTruthy();
+  expect(host.querySelector(".instance[data-motion]")).toBeNull();
+  const preview = [...host.querySelectorAll("button")].find(
+    (el) => el.textContent.trim() === "Preview"
+  );
+  if (!preview) {
+    throw new Error("Missing preview");
+  }
+  await act(() => preview.click());
   await expect
     .poll(() => document.querySelector<HTMLElement>(".instance[data-motion]"))
     .not.toBeNull();
   const moving = document.querySelector<HTMLElement>(
     ".instance[data-motion='loop'] [data-moves]"
   );
-  expect(moving && getComputedStyle(moving).animationName).toBe(
-    "instance-motion"
-  );
+  expect(moving?.style.getPropertyValue("--motion-to")).toContain("400px");
+  expect(changed).not.toHaveBeenCalled();
 });
 
 it("opens the page in a new tab as it publishes, the clouds drifting", async () => {
-  await page.viewport(1440, 900);
   vi.spyOn(componentsApi, "list").mockResolvedValue([withStates]);
-  const tab = {
-    close: vi.fn(),
-    document: { title: "" },
-    location: { href: "" },
-  };
-  vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
   await mount({
     boxes: { "clouds-layer": { height: 100, width: 640, x: 0, y: 0 } },
     concept: { ...createConcept(), elements: [element] },
@@ -159,16 +153,30 @@ it("opens the page in a new tab as it publishes, the clouds drifting", async () 
     width: 720,
   });
   mounted = true;
-  await expect
-    .poll(() => latest?.concept.elements[0]?.canvasComponent?.placement.motion)
-    .toBeTruthy();
-  // Clicked before it is drawn: the tab is opened by script.
-  (
-    page.getByRole("link", { name: "Open in browser" }).element() as HTMLElement
-  ).click();
-  await expect.poll(() => tab.location.href).toMatch(BLOB_URL);
-  const html = await (await fetch(tab.location.href)).text();
-  expect(html).toContain('data-motion="loop"');
-  expect(html).toContain("@keyframes instance-motion");
-  expect(tab.close).not.toHaveBeenCalled();
+  const id = host
+    .querySelector<HTMLAnchorElement>('a[href*="page-preview.html"]')
+    ?.hash.slice(1);
+  expect(id).toBeTruthy();
+  const channel = new BroadcastChannel(PREVIEW_CHANNEL);
+  try {
+    const response = new Promise<string>((resolve, reject) => {
+      channel.onmessage = ({ data }) => {
+        if (data.id !== id) {
+          return;
+        }
+        if (data.type === "error") {
+          reject(new Error(data.message));
+        } else if (data.type === "page") {
+          resolve(data.html);
+        }
+      };
+    });
+    channel.postMessage({ id, type: "ask" });
+    const html = await response;
+    expect(html).toContain('data-motion="loop"');
+    expect(html).toContain("@keyframes instance-motion");
+    expect(changed).not.toHaveBeenCalled();
+  } finally {
+    channel.close();
+  }
 });

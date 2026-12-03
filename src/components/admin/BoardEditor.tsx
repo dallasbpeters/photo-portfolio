@@ -26,6 +26,10 @@ import { FrameOpenProvider, frameLink } from "../../boards/FrameOpenContext";
 import { useBoardHistory } from "../../boards/hooks/useBoardHistory";
 import { useGraphRun } from "../../boards/hooks/useGraphRun";
 import { useVideoNode, useVideoRunner } from "../../boards/hooks/useVideoNode";
+import {
+  PageSaveContext,
+  pageSaveLabel,
+} from "../../boards/pages/pageSaveStatus";
 import { CommentsPanel } from "../../boards/panels/CommentsPanel";
 import { ElementModal } from "../../boards/panels/ElementModal";
 import { InsertPalette } from "../../boards/panels/InsertPalette";
@@ -146,6 +150,7 @@ function BoardEditorBody({
     changeConfig,
     changeWires,
     detachSource,
+    isStale,
     pending,
     publicUrl,
     publish,
@@ -243,7 +248,6 @@ function BoardEditorBody({
     change,
     items,
   });
-  // The Studio's live shaders go through the vector tools, made below.
   const addShaderRef = useRef<
     ((stack: ShaderConfig, fromItemId: string | null) => void) | null
   >(null);
@@ -330,9 +334,6 @@ function BoardEditorBody({
         data-editing={editorNode ? "" : undefined}
         data-surface="board"
       >
-        {/* Wraps rather than overflowing: the palette has grown past what fits on
-          one line at laptop width, and a row of shrink-0 buttons pushed Publish
-          and Close off the edge instead of moving them down. */}
         {!frameDesign.designer && (
           <>
             <BoardStatusBar
@@ -367,8 +368,6 @@ function BoardEditorBody({
           </>
         )}
 
-        {/* The layer every board overlay belongs in. Named so a panel escaping
-            its own transform has somewhere to escape to — see ElementsTab. */}
         <div className="board__overlays" data-board-overlays>
           <BoardImagesContext.Provider value={frameDesign.pictures}>
             <FloatingTools
@@ -461,7 +460,11 @@ function BoardEditorBody({
                 />
               </BoardLayerProviders>
             </NodeStyleScope>
-            {frameDesign.designer}
+            <PageSaveContext.Provider
+              value={pageSaveLabel(isStale, isSaving, isDirty)}
+            >
+              {frameDesign.designer}
+            </PageSaveContext.Provider>
           </FrameOpenProvider>
 
           <BoardEditorDialogs

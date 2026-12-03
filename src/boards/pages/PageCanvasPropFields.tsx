@@ -8,6 +8,7 @@ import {
   type PropTarget,
   targetsOf,
 } from "../components/model";
+import { CanvasTextLayout } from "./CanvasTextLayout";
 import { PageField } from "./PageFields";
 import { PageSection } from "./PageSection";
 
@@ -95,8 +96,10 @@ const currentValue = (component: BrandComponent, field: Field) => {
 export function PageCanvasPropFields({
   element,
   onChange,
+  showTextLayout = true,
 }: {
   element: ReviewConceptElement;
+  showTextLayout?: boolean;
   onChange: (patch: Partial<ReviewConceptElement>) => void;
 }) {
   const component = element.canvasComponent;
@@ -114,6 +117,12 @@ export function PageCanvasPropFields({
         <p className="page-builder__hint">
           This component has no text or colors to change.
         </p>
+      ) : null}
+      {showTextLayout ? (
+        <CanvasTextLayout
+          component={component}
+          save={(canvasComponent) => onChange({ canvasComponent })}
+        />
       ) : null}
       {fields.map((field) => {
         const value = currentValue(component, field);

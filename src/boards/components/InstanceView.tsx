@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { EASING_CSS } from "../../../config/componentMotion";
 
 import { PageLayersContext } from "../../components/review/pageLayers";
 import { CanvasTriggerContext } from "../../components/review/siteStates";
@@ -105,7 +106,15 @@ export function InstanceLayers({
     wired && states
       ? JSON.stringify({
           initial: states.states[0].id,
-          interactions: rules,
+          interactions: rules?.map((rule) => ({
+            ...rule,
+            curve:
+              EASING_CSS[
+                rule.easing ?? states.transitions[0]?.easing ?? "easeInOut"
+              ],
+            delay: rule.delay ?? states.transitions[0]?.delay ?? 0,
+            duration: rule.duration ?? states.transitions[0]?.duration ?? 0,
+          })),
         })
       : undefined;
   const lids = useMemo(
@@ -171,7 +180,7 @@ export function InstanceLayers({
               ...moves,
             }}
           >
-            {pageTriggers.some((t) => t.source === lid) ? (
+            {pageTriggers.some((t) => !t.elementId && t.source === lid) ? (
               <button
                 aria-label={layer.body || layer.kind}
                 className="instance__action"

@@ -2,6 +2,7 @@ import type {
   InstanceOverride,
   PageComponentInfo,
 } from "./componentInstance.js";
+import { remapTriggerElements } from "./componentTriggers.js";
 import { createConceptElement } from "./conceptDefaults.js";
 import {
   type ConceptSlot,
@@ -87,6 +88,14 @@ const copyLayer = (
         ? {
             group: {
               ...element.group,
+              ...(element.group.triggers
+                ? {
+                    triggers: remapTriggerElements(
+                      element.group.triggers,
+                      (id) => instanceChildId(instance.id, id)
+                    ),
+                  }
+                : {}),
               ...(element.group.interactions
                 ? {
                     interactions: remapInteractions(

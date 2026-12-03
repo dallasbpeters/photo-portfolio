@@ -1,3 +1,4 @@
+import { remapTriggerElements } from "./componentTriggers.js";
 import { everyElement, mapChildren } from "./conceptSlots.js";
 import { remapInteractions } from "./pageInteractions.js";
 import { newItemId } from "./proposal.js";
@@ -94,6 +95,14 @@ export const freshIds = (
     const id = newItemId();
     ids.set(el.id, id);
     const next = { ...mapChildren(el, copy), id };
+    if (next.group?.triggers) {
+      next.group = {
+        ...next.group,
+        triggers: remapTriggerElements(next.group.triggers, (old) =>
+          ids.get(old)
+        ),
+      };
+    }
     if (next.group?.interactions) {
       next.group = {
         ...next.group,
@@ -210,6 +219,14 @@ export const freshConcept = (concept: ReviewConcept): ReviewConcept => {
   const fresh = (element: ReviewConceptElement): ReviewConceptElement => {
     const copy = { ...mapChildren(element, fresh), id: newItemId() };
     renamed.set(element.id, copy.id);
+    if (copy.group?.triggers) {
+      copy.group = {
+        ...copy.group,
+        triggers: remapTriggerElements(copy.group.triggers, (id) =>
+          renamed.get(id)
+        ),
+      };
+    }
     return copy;
   };
   const relink = (step: Pick<ConceptStep, "enter" | "trigger">) => {
