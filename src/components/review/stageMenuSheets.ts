@@ -1,5 +1,6 @@
 import type { StageCards } from "./stageCardMarkup";
-/** Serialized into the component frame. Only parent-rendered, escaped card markup enters templates. */
+
+/** Serialized into the component frame. Card HTML has already been escaped by the renderer. */
 export function observeStageMenuSheets(
   root: HTMLElement,
   links: unknown,
@@ -19,222 +20,220 @@ export function observeStageMenuSheets(
   if (!(cards || images.some(Boolean))) {
     return;
   }
-  const fragment = (html: string) => {
-    const template = doc.createElement("template");
-    template.innerHTML = html;
-    return template.content;
-  };
-  const front = doc.createElement("div");
-  if (cards?.front) {
-    front.dataset.stageFront = "";
-    front.append(fragment(cards.front));
-    (root.closest(".page-design__sheet") ?? root.parentElement)?.prepend(front);
-  }
-  const peek = doc.createElement("div");
-  peek.className = "stage-card-peek";
-  peek.setAttribute("aria-hidden", "true");
-  peek.dataset.stageSectionImage = "";
-  peek.inert = true;
-  peek.style.zIndex = "2147483000";
+  const page =
+    root.closest<HTMLElement>(".page-design__sheet") ?? root.parentElement;
   const trigger = () => root.querySelector<HTMLElement>(".stm-trigger");
   const dialog = () =>
     doc.getElementById(trigger()?.getAttribute("aria-controls") ?? "");
-  const owned = new Map<HTMLElement, HTMLElement | null>();
+  const nativeLinks = ".stm-link:not([data-stage-home])";
+  const card = doc.createElement("div");
+  const home = doc.createElement("li");
+  const painted = new Set<HTMLElement>();
+  let active = -1;
+  let shown: number | undefined;
   let hovered: Element | null = null;
-  let current = -2;
-  let pinned = -1;
-  let pinnedLink: Element | null = null;
-  let surface: HTMLElement | null = null;
-  let owner: HTMLElement | null = null;
-  peek.setAttribute("role", "region");
+  let openingColor = "";
+  let activeColor = "";
+  let closing = false;
+  let disposed = false;
+  let focusCard = false;
 
-  function resetSelection() {
-    pinnedLink?.removeAttribute("aria-current");
-    if (surface) {
-      surface.setAttribute("aria-hidden", "true");
-    }
-    owner?.removeAttribute("aria-owns");
-    surface = null;
-    owner = null;
-    pinnedLink = null;
-    pinned = -1;
-    peek.inert = true;
-    peek.setAttribute("aria-hidden", "true");
-    peek.removeAttribute("data-stage-selected");
-    peek.removeAttribute("tabindex");
-  }
-
-  // The visible front sheet is the animated cover beside Framer's dialog.
-  // The transformed #main behind that opaque cover is inert while the menu is open.
-  function cover() {
-    const overlay = dialog();
-    const candidate = overlay?.previousElementSibling;
-    return overlay?.parentElement?.classList.contains("stm-layer") &&
-      candidate instanceof HTMLElement
-      ? candidate
-      : null;
-  }
-  const onClick = (event: MouseEvent) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-      return;
-    }
-    const anchor =
-      event.target instanceof Element
-        ? event.target.closest(".stm-link")
-        : null;
-    const items = Array.from(dialog()?.querySelectorAll(".stm-link") ?? []);
-    const index = anchor ? items.indexOf(anchor) : -1;
-    if (!cards?.items[index]) {
-      return;
-    }
-    event.preventDefault();
-    event.stopPropagation();
-    resetSelection();
-    pinned = index;
-    pinnedLink = anchor;
-    anchor?.setAttribute("aria-current", "true");
-    surface = cover();
-    surface?.removeAttribute("aria-hidden");
-    owner = dialog();
-    if (owner) {
-      peek.id = `${owner.id}-active-card`;
-      owner.setAttribute("aria-owns", peek.id);
-    }
-    peek.inert = false;
-    peek.removeAttribute("aria-hidden");
-    peek.setAttribute("aria-label", anchor?.textContent?.trim() || "Section");
-    peek.dataset.stageSelected = "";
-    peek.tabIndex = 0;
-    show();
-  };
-  function sheets() {
+  const sheets = () => {
     const stack = dialog()?.closest(".stm-layer")?.previousElementSibling;
     return stack?.classList.contains("stm-layer")
       ? Array.from(stack.querySelectorAll<HTMLElement>(".stm-spine")).reverse()
       : [];
-  }
-  function sheetColor(index: number) {
+  };
+  function colorAt(index: number) {
+    if (index < 0) {
+      return openingColor;
+    }
     const sheet = sheets()[index];
-    return sheet
-      ? getComputedStyle(sheet).backgroundColor
-      : getComputedStyle(doc.body).backgroundColor;
+    return sheet ? getComputedStyle(sheet).backgroundColor : activeColor;
   }
-  function selectedIndex() {
-    const items = Array.from(dialog()?.querySelectorAll(".stm-link") ?? []);
-    const target =
-      hovered && items.includes(hovered)
-        ? hovered
-        : doc.activeElement?.closest(".stm-link");
-    return target ? items.indexOf(target) : -1;
-  }
-  function fillPeek(
-    index: number,
-    html: string | undefined,
-    image: string | undefined,
-    main: HTMLElement
-  ) {
-    peek.replaceChildren();
-    if (html) {
-      peek.append(fragment(html));
+  function draw(index: number, color: string) {
+    if (shown !== index) {
+      const template = doc.createElement("template");
+      template.innerHTML =
+        (index < 0 ? cards?.front : cards?.items[index]) ?? "";
+      card.replaceChildren(template.content);
+      card.style.backgroundImage = images[index]
+        ? `url(${JSON.stringify(images[index])})`
+        : "";
+      shown = index;
+      card.scrollTop = 0;
     }
-    peek.style.backgroundImage = image ? `url(${JSON.stringify(image)})` : "";
-    peek.style.backgroundSize = "cover";
-    peek.style.backgroundPosition = "center";
-    peek.style.backgroundColor =
-      index < 0 ? getComputedStyle(main).backgroundColor : sheetColor(index);
+    card.style.backgroundColor = color;
+    return card.childElementCount > 0 || Boolean(images[index]);
   }
-  const removePeek = () => {
-    peek.remove();
-    current = -2;
-  };
-  const show = () => {
-    const host = cover() ?? doc.getElementById("main");
-    if (!host || trigger()?.getAttribute("aria-expanded") !== "true") {
-      if (pinned >= 0) {
-        resetSelection();
+  function place(parent: HTMLElement, before: ChildNode | null) {
+    if (card.parentElement === parent) {
+      return;
+    }
+    // Moving a live shader frame atomically preserves its canvas through the transition.
+    if (
+      card.isConnected &&
+      parent.isConnected &&
+      typeof parent.moveBefore === "function"
+    ) {
+      parent.moveBefore(card, before);
+    } else {
+      parent.insertBefore(card, before);
+    }
+  }
+  function showPage() {
+    if (!(page && draw(active, activeColor))) {
+      card.remove();
+      return;
+    }
+    card.className = "";
+    card.inert = false;
+    card.removeAttribute("aria-hidden");
+    card.removeAttribute("data-stage-section-image");
+    card.dataset.stageFront = "";
+    card.toggleAttribute("data-stage-selected", active >= 0);
+    place(page, page.firstChild);
+    if (focusCard) {
+      focusCard = false;
+      const heading = card.querySelector<HTMLElement>("h1,h2") ?? card;
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+  }
+  function offerHome(overlay: HTMLElement) {
+    const first = overlay.querySelector<HTMLAnchorElement>(nativeLinks);
+    if (active < 0 || !first) {
+      home.remove();
+      return;
+    }
+    const list = first.closest("ul");
+    if (!list || home.parentElement === list) {
+      return;
+    }
+    const link = first.cloneNode(false) as HTMLAnchorElement;
+    link.removeAttribute("id");
+    link.removeAttribute("aria-current");
+    link.removeAttribute("target");
+    link.removeAttribute("aria-label");
+    link.href = "#";
+    link.dataset.stageHome = "";
+    link.textContent = "Home";
+    home.replaceChildren(link);
+    list.append(home);
+  }
+  function inspectIndex(overlay: HTMLElement) {
+    const focused = doc.activeElement?.closest(".stm-link");
+    const item = hovered ?? focused;
+    if (!(item && overlay.contains(item))) {
+      return active;
+    }
+    if (home.contains(item)) {
+      return -1;
+    }
+    const index = Array.from(overlay.querySelectorAll(nativeLinks)).indexOf(
+      item
+    );
+    return index < 0 ? active : index;
+  }
+  function showCover(overlay: HTMLElement, host: HTMLElement) {
+    const index = closing ? active : inspectIndex(overlay);
+    if (!((preview || closing) && draw(index, colorAt(index)))) {
+      card.remove();
+      return;
+    }
+    card.className = "stage-card-peek";
+    card.inert = true;
+    card.setAttribute("aria-hidden", "true");
+    card.removeAttribute("data-stage-front");
+    card.removeAttribute("data-stage-selected");
+    card.dataset.stageSectionImage = "";
+    place(host, null);
+  }
+  function show() {
+    const overlay = dialog();
+    const expanded = trigger()?.getAttribute("aria-expanded") === "true";
+    if (overlay && (expanded || closing)) {
+      offerHome(overlay);
+      const cover = overlay.previousElementSibling;
+      const host =
+        cover instanceof HTMLElement ? cover : doc.getElementById("main");
+      if (host) {
+        showCover(overlay, host);
+        return;
       }
-      removePeek();
-      return;
     }
-    displayCard(host);
-  };
-  function displayCard(host: HTMLElement) {
-    if (!preview && pinned < 0) {
-      removePeek();
-      return;
-    }
-    const index = pinned >= 0 ? pinned : selectedIndex();
-    const html = index < 0 ? cards?.front : cards?.items[index];
-    const image = images[index];
-    if (!(html || image)) {
-      removePeek();
-      return;
-    }
-    if (current !== index) {
-      fillPeek(index, html, image, host);
-      peek.scrollTop = 0;
-      current = index;
-    }
-    if (peek.parentElement !== host) {
-      host.append(peek);
-    }
+    hovered = null;
+    closing = false;
+    showPage();
   }
-  const keepCardOpen = (event: Event) => {
-    if (pinned >= 0) {
-      event.stopPropagation();
+  function onClick(event: MouseEvent) {
+    const anchor =
+      event.target instanceof Element
+        ? event.target.closest(".stm-link")
+        : null;
+    const overlay = dialog();
+    if (
+      !(anchor && overlay?.contains(anchor)) ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
     }
-  };
-  // Leave default scrolling, keyboard activation and the card's own links in place.
-  for (const name of ["pointerdown", "pointerup", "click"]) {
-    peek.addEventListener(name, keepCardOpen);
+    const index = Array.from(overlay.querySelectorAll(nativeLinks)).indexOf(
+      anchor
+    );
+    if (!(home.contains(anchor) || cards?.items[index] || images[index])) {
+      return;
+    }
+    const close =
+      overlay.querySelector<HTMLButtonElement>(".stm-close") ?? trigger();
+    if (!close) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    active = index;
+    activeColor = colorAt(index);
+    closing = true;
+    focusCard = true;
+    show();
+    close.click();
   }
-  const paint = () => {
+  function paint() {
     for (const [index, sheet] of sheets().entries()) {
-      if (owned.has(sheet)) {
+      const image = images[index];
+      if (!image || painted.has(sheet)) {
         continue;
       }
-      const image = images[index],
-        html = cards?.items[index];
-      if (image) {
-        sheet.style.backgroundImage = `url(${JSON.stringify(image)})`;
-        sheet.style.backgroundSize = "cover";
-        sheet.style.backgroundPosition = "center";
-      }
-      let copy: HTMLElement | null = null;
-      if (html) {
-        copy = doc.createElement("div");
-        copy.className = "stage-card-peek";
-        copy.inert = true;
-        const content = fragment(html);
-        // Covered sheets keep their text and image. Only the exposed card plays its GPU shader.
-        for (const frame of content.querySelectorAll("iframe")) {
-          frame.remove();
-        }
-        copy.append(content);
-        sheet.prepend(copy);
-      }
-      owned.set(sheet, copy);
+      sheet.style.backgroundImage = `url(${JSON.stringify(image)})`;
+      sheet.style.backgroundSize = "cover";
+      sheet.style.backgroundPosition = "center";
+      painted.add(sheet);
     }
-    for (const sheet of owned.keys()) {
+    for (const sheet of painted) {
       if (!sheet.isConnected) {
-        owned.delete(sheet);
+        painted.delete(sheet);
       }
     }
     show();
-  };
-  const onHover = (event: PointerEvent) => {
+  }
+  function onHover(event: PointerEvent) {
     const target =
       event.type === "pointerout" ? event.relatedTarget : event.target;
     hovered = target instanceof Element ? target.closest(".stm-link") : null;
     show();
-  };
-  let disposed = false;
+  }
   const afterFocus = () =>
     queueMicrotask(() => {
       if (!disposed) {
         show();
       }
     });
+  if (page) {
+    openingColor = getComputedStyle(page).backgroundColor;
+  }
   const observer = new MutationObserver(paint);
   observer.observe(doc.body, {
     attributeFilter: ["aria-controls", "aria-expanded"],
@@ -256,11 +255,9 @@ export function observeStageMenuSheets(
     doc.removeEventListener("focusin", afterFocus);
     doc.removeEventListener("focusout", afterFocus);
     doc.removeEventListener("click", onClick, true);
-    peek.remove();
-    front.remove();
-    resetSelection();
-    for (const [sheet, copy] of owned) {
-      copy?.remove();
+    card.remove();
+    home.remove();
+    for (const sheet of painted) {
       for (const key of [
         "background-image",
         "background-size",

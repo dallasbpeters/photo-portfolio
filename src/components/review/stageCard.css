@@ -36,6 +36,11 @@
   text-decoration: underline;
   pointer-events: auto;
 }
+[data-stage-front],
+.stage-card-peek {
+  background-position: center;
+  background-size: cover;
+}
 [data-stage-front] {
   position: absolute;
   inset: 0;
@@ -63,20 +68,13 @@
 .stage-card-peek p {
   font-size: clamp(0.85rem, 1.05vw, 1.1rem);
 }
-.stage-card-peek[data-stage-selected] {
+[data-stage-front][data-stage-selected] {
   overflow-y: auto;
   overscroll-behavior: contain;
   pointer-events: auto;
-  touch-action: pan-y;
-  cursor: auto;
 }
-.stm-layer > :has(> .stage-card-peek[data-stage-selected]) {
-  touch-action: pan-y !important;
-}
-.stm-link[aria-current="true"] {
-  text-decoration: underline;
-  text-decoration-thickness: 0.04em;
-  text-underline-offset: 0.12em;
+[data-stage-front][data-stage-selected] .stage-card-content {
+  padding-block: max(5.5rem, 8%);
 }
 @media (prefers-reduced-motion: no-preference) {
   .stage-card-peek[data-stage-section-image] > .stage-card-content {
