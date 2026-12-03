@@ -187,3 +187,34 @@ it("gives a component Hover and Pressed states that every instance takes", async
   ]);
   expect(states()?.triggers).toEqual([{ from: 0, on: "hover", to: 1 }]);
 });
+
+it("opens the main component on a double-click on an instance, as Framer does", async () => {
+  await page.viewport(1440, 900);
+  document.body.append(host);
+  await act(() => root.render(<Board />));
+  const layer = page.getByRole("button", { exact: true, name: "Move Hello" });
+  await act(() => layer.click());
+  await act(() => layer.click({ button: "right" }));
+  await act(() =>
+    page.getByRole("menuitem", { name: "Create component" }).click()
+  );
+  const [component] = siteComponentsOf(board);
+  const [instance] = pageOf("home")?.concept.elements ?? [];
+  await act(() =>
+    host
+      .querySelector(`[data-move-id="${instance?.id}"]`)
+      ?.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }))
+  );
+  // The builder now shows the component's own frame.
+  await expect
+    .poll(() =>
+      host.querySelector(".page-design__sheet")?.getAttribute("data-page-width")
+    )
+    .toBe(String(pageOf(component?.id ?? "")?.width));
+  const master = pageOf(component?.id ?? "");
+  expect(
+    host.querySelector(
+      `[data-move-id="${master?.concept.elements[0]?.id ?? ""}"]`
+    )
+  ).not.toBeNull();
+});

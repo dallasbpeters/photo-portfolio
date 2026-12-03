@@ -240,16 +240,22 @@ export function PageCanvasEditor({
   );
   const view = mainView(cmsOpen, component, playing);
   const typing = useTextTyping(editor.all, selected, editor.patchElement);
+  const siteComponents = useSiteComponentActions(editor);
+  // A double-click opens what a layer is made from, as in Framer: a site
+  // component's instance opens its main component, a stateful component
+  // its variants, and words their text.
   const openComponent = (id: string) => {
     const layer = editor.all.find((el) => el.id === id);
+    const instance = siteComponents?.around(id);
     if (layer?.group?.stateful) {
       setComponentId(id);
       setPlaying(false);
+    } else if (instance) {
+      siteComponents?.open(instance.component.id);
     } else if (layer && typing.open(layer)) {
       setSelected(id);
     }
   };
-  const siteComponents = useSiteComponentActions(editor);
   /** One way in for a click on a tile and a drop on the page. */
   const insert = (value: string, placement?: LibraryPlacement) =>
     value.startsWith(SITE_COMPONENT)
