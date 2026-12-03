@@ -4,7 +4,7 @@ import type { BrandComponent } from "../../../../src/boards/components/model";
 import {
   canvasFields,
   withCanvasValue,
-} from "../../../../src/boards/pages/canvasComponentFields";
+} from "../../../../src/boards/pages/PageCanvasPropFields";
 
 const layer = (lid: string, body: string) => ({
   body,

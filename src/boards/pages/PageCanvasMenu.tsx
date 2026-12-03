@@ -164,7 +164,7 @@ export function PageCanvasMenu({
         role="menu"
         style={style}
       >
-        {single && (element.group?.stateful || element.canvasComponent) ? (
+        {single && element.group?.stateful ? (
           <Row
             icon={<PencilRuler aria-hidden size={14} />}
             onClick={run(() => onEditComponent(element.id))}

@@ -102,30 +102,6 @@ export const cleanReviewCanvasComponent = (
   };
 };
 
-const MAX_VALUES = 48;
-
-/**
- * The inspector values a page set on its copy of a component, by field id
- * (canvasComponentFields.ts): kept apart so they outlast an edit to the
- * component, which the copy otherwise follows (liveComponents.ts).
- */
-const cleanCanvasValues = (
-  value: unknown
-): Record<string, string> | undefined => {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    return;
-  }
-  const entries = Object.entries(value)
-    .filter(
-      (entry): entry is [string, string] =>
-        entry[0].length <= 160 &&
-        typeof entry[1] === "string" &&
-        entry[1].length <= 4000
-    )
-    .slice(0, MAX_VALUES);
-  return Object.fromEntries(entries);
-};
-
 export const cleanCanvas = (
   raw: Partial<ReviewConceptElement>,
   kind: ReviewConceptElementKind
@@ -138,11 +114,7 @@ export const cleanCanvas = (
   const shader = kind === "shader" ? cleanKitShader(raw.shader) : null;
   const framer = kind === "framer" ? cleanFramerComponent(raw.framer) : null;
   const size = raw.canvasSize;
-  const canvasValues = canvasComponent
-    ? cleanCanvasValues(raw.canvasValues)
-    : undefined;
   return {
-    ...(canvasValues ? { canvasValues } : {}),
     ...(shader ? { shader } : {}),
     ...(framer ? { framer } : {}),
     ...(canvasComponent ? { canvasComponent } : {}),
