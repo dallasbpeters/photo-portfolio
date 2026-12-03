@@ -30,22 +30,22 @@ const MAX_MUTATIONS = 500;
 const FRAME_ID = /^[\w-]{1,80}$/;
 const PATCH_OPS = new Set(["id", "insert", "set", "setIfMissing", "unset"]);
 
-const writeConfig = (env: NodeJS.ProcessEnv = process.env) => {
+export const writeConfig = (env: NodeJS.ProcessEnv = process.env) => {
   const config = sanityConfig(env);
   const token = env.SANITY_API_WRITE_TOKEN?.trim() ?? "";
   return config && token ? { ...config, token } : null;
 };
 
-type WriteConfig = NonNullable<ReturnType<typeof writeConfig>>;
+export type WriteConfig = NonNullable<ReturnType<typeof writeConfig>>;
 
 const apiUrl = (config: WriteConfig, path: string) =>
   `https://${config.projectId}.api.sanity.io/v${API_VERSION}/data/${path}/${config.dataset}`;
 
-const query = async (
+export const sanityQuery = async (
   config: WriteConfig,
   groq: string,
   params: Record<string, string>,
-  perspective: "published" | "raw",
+  perspective: "drafts" | "published" | "raw",
   doFetch: Fetch
 ): Promise<unknown> => {
   const search = new URLSearchParams({ perspective, query: groq });
@@ -129,7 +129,7 @@ export const handleSanityPages = async (
       if (!FRAME_ID.test(frame)) {
         return res.status(400).json({ error: "A frame id is required" });
       }
-      const doc = await query(
+      const doc = await sanityQuery(
         config,
         "*[_id == $id][0]",
         { id: sitePageId(boardId, frame) },
@@ -156,7 +156,7 @@ export const handleSanityPages = async (
     }
     const draftId = `drafts.${id}`;
     const hasDraft = Boolean(
-      await query(
+      await sanityQuery(
         config,
         "count(*[_id == $id])",
         { id: draftId },

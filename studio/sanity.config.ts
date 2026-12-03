@@ -2,6 +2,7 @@ import {assist} from '@sanity/assist'
 import {visionTool} from '@sanity/vision'
 import {defineConfig} from 'sanity'
 import {structureTool} from 'sanity/structure'
+import {presentation} from './presentation'
 import {schemaTypes} from './schemaTypes'
 
 export default defineConfig({
@@ -12,7 +13,7 @@ export default defineConfig({
   },
   name: 'default',
 
-  plugins: [structureTool(), visionTool(), assist()],
+  plugins: [structureTool(), presentation, visionTool(), assist()],
 
   projectId: '6bd3kvum',
 

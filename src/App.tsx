@@ -37,6 +37,11 @@ const SocialPostsPage = lazy(() =>
     default: m.SocialPostsPage,
   }))
 );
+const SanityPreviewPage = lazy(() =>
+  import("./pages/SanityPreviewPage").then((m) => ({
+    default: m.SanityPreviewPage,
+  }))
+);
 const BoardViewPage = lazy(() =>
   import("./pages/BoardViewPage").then((m) => ({ default: m.BoardViewPage }))
 );
@@ -115,6 +120,11 @@ export default function App() {
             <Route element={<DesktopSignInPage />} path="/desktop-signin" />
             <Route element={<PhotoPage />} path="/photo/:id" />
             <Route element={<BoardViewPage />} path="/board/:slug" />
+            <Route element={<SanityPreviewPage />} path="/sanity-preview" />
+            <Route
+              element={<SanityPreviewPage />}
+              path="/sanity-preview/:boardId/:frameId"
+            />
             {/* The board as slides. A static segment, so the router ranks it
                 above the frame route below whatever a frame is named. */}
             <Route element={<BoardPresentPage />} path="/board/:slug/present" />
