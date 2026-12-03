@@ -1,3 +1,4 @@
+import { assist } from "@sanity/assist";
 import { visionTool } from "@sanity/vision";
 import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
@@ -7,7 +8,7 @@ export default defineConfig({
   dataset: "production",
   name: "default",
 
-  plugins: [structureTool(), visionTool()],
+  plugins: [structureTool(), visionTool(), assist()],
 
   projectId: "6bd3kvum",
 
