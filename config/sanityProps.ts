@@ -464,6 +464,27 @@ const optionValues = (prop: SanityProp) =>
     }
   });
 
+/** Controls with every default taken out, at any depth. */
+const withoutDefaults = (
+  controls: Record<string, FramerControl>
+): Record<string, FramerControl> =>
+  Object.fromEntries(
+    Object.entries(controls).map(([key, { defaultValue: _d, ...control }]) => [
+      key,
+      {
+        ...control,
+        ...(control.controls
+          ? { controls: withoutDefaults(control.controls) }
+          : {}),
+        ...(control.control
+          ? {
+              control: withoutDefaults({ item: control.control }).item,
+            }
+          : {}),
+      },
+    ])
+  );
+
 /**
  * Props as the controls they came from, as Sanity last stored them: what
  * the sync goes by while a component hasn't loaded in the builder, so its
@@ -494,12 +515,12 @@ export function controlsFromProps(
     }
     const first = prop.items?.[0];
     if (prop.kind === "array" && first) {
+      // The first item gives the items' shape, never their values: one
+      // item's values are not a default for the others.
+      const shape = withoutDefaults(controlsFromProps(first.fields, source));
       control.control = first.scalar
-        ? controlsFromProps(first.fields, source).value
-        : {
-            controls: controlsFromProps(first.fields, source),
-            type: "object",
-          };
+        ? shape.value
+        : { controls: shape, type: "object" };
     }
     out[prop.key] = control;
   }
