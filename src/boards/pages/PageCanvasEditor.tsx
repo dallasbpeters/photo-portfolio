@@ -2,6 +2,7 @@ import { interactionsFor } from "../../../config/componentInteractions.js";
 import { initialState } from "../../../config/componentStates.js";
 import { everyElement } from "../../../config/conceptSlots.js";
 import { paletteProperties } from "../../../config/paletteBinding.js";
+import { useSanityPageSync } from "./cms/useSanityPageSync";
 import "@fontsource-variable/public-sans/wght.css";
 import "@fontsource/archivo/latin-600.css";
 import {
@@ -258,6 +259,7 @@ export function PageCanvasEditor({
     [doc?.palette]
   );
   const cms = useSiteCms();
+  const sanity = useSanityPageSync(frame.id, editor.page, editor.write);
   // A collection opened from the CMS tab, shown over the canvas.
   const [collectionId, setCollectionId] = useState<string | null>(null);
   const cmsOpen = cms && !playing ? collectionId : null;
@@ -373,6 +375,7 @@ export function PageCanvasEditor({
         editingComponent={view === "component"}
         editor={editor}
         onClose={onClose}
+        sanity={sanity}
         title={frame.body || "Page"}
         zoom={zoom}
       />

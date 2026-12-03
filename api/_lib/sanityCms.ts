@@ -57,7 +57,7 @@ export const sanityConfig = (
 /** Every published document, of the chosen types or of every user type. */
 export const sanityQueryUrl = (config: Config): string => {
   const only = config.types.length ? " && _type in $types" : "";
-  const query = `*[!(_id in path("drafts.**")) && !(_type match "sanity.*") && !(_type match "system.*")${only}] | order(_createdAt asc) [0...${MAX_DOCS}]`;
+  const query = `*[!(_id in path("drafts.**")) && !(_type match "sanity.*") && !(_type match "system.*") && _type != "sitePage"${only}] | order(_createdAt asc) [0...${MAX_DOCS}]`;
   const params = new URLSearchParams({ perspective: "published", query });
   if (config.types.length) {
     params.set("$types", JSON.stringify(config.types));

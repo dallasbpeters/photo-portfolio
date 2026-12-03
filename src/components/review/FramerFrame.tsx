@@ -54,8 +54,15 @@ interface FrameStatus {
   error?: string;
 }
 const statuses = new Map<string, FrameStatus>();
+/**
+ * Every layer's controls as last reported, kept after its frame closes, so
+ * the Sanity sync (useSanityPageSync.ts) still knows each prop's type.
+ */
+const knownControls = new Map<string, Record<string, FramerControl>>();
+let version = 0;
 const listeners = new Set<() => void>();
 const notify = () => {
+  version += 1;
   for (const fn of listeners) {
     fn();
   }
@@ -66,6 +73,18 @@ const subscribe = (fn: () => void) => {
     listeners.delete(fn);
   };
 };
+/** A layer's controls, from its frame now or when it last reported. */
+export const framerControlsOf = (key: string) =>
+  statuses.get(key)?.controls ?? knownControls.get(key);
+
+/** Changes whenever any frame reports, for code that reads controls. */
+export const useFramerReports = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => version,
+    () => 0
+  );
+
 export const useFramerStatus = (key: string | undefined) =>
   useSyncExternalStore(
     subscribe,
@@ -179,11 +198,13 @@ function FrameRun({
           "*"
         );
       }
+      const controls = m.status === "failed" ? null : plainControls(m.controls);
+      if (controls) {
+        knownControls.set(key, controls);
+      }
       statuses.set(
         key,
-        m.status === "failed"
-          ? { error: String(m.message).slice(0, 400) }
-          : { controls: plainControls(m.controls) }
+        controls ? { controls } : { error: String(m.message).slice(0, 400) }
       );
       notify();
     };

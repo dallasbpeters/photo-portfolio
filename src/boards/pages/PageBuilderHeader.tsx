@@ -3,6 +3,7 @@ import { type CSSProperties, useContext } from "react";
 import { MAX_CONCEPT_STEPS } from "../../../config/conceptSteps.js";
 import { paletteProperties } from "../../../config/paletteBinding.js";
 import type { useSiteCms } from "./cms/SiteCms";
+import type { SanitySyncStatus } from "./cms/useSanityPageSync";
 import { PageBreakpointBar } from "./PageBreakpointBar";
 import { PageBrowserPreview } from "./PageBrowserPreview";
 import { PageSaveContext } from "./pageSaveStatus";
@@ -10,11 +11,19 @@ import type { usePageZoom } from "./pageZoom";
 import type { usePageCanvas } from "./usePageCanvas";
 
 /** The builder's top bar: Done, breakpoints, zoom, states and preview. */
+const SANITY_STATUS: Record<Exclude<SanitySyncStatus, "off">, string> = {
+  error: "Sanity: not in sync",
+  loading: "Sanity: reading…",
+  sending: "Sanity: sending…",
+  synced: "Sanity: in sync",
+};
+
 export function PageBuilderHeader({
   cms,
   editingComponent,
   editor,
   onClose,
+  sanity = "off",
   title,
   zoom,
 }: {
@@ -22,6 +31,8 @@ export function PageBuilderHeader({
   cms: ReturnType<typeof useSiteCms>;
   editor: ReturnType<typeof usePageCanvas>;
   onClose: () => void;
+  /** The page's Sanity sync (useSanityPageSync.ts). */
+  sanity?: SanitySyncStatus;
   title: string;
   zoom: ReturnType<typeof usePageZoom>;
 }) {
@@ -46,6 +57,9 @@ export function PageBuilderHeader({
       <div className="page-builder__title">
         <strong title={title}>{title}</strong>
         {saveStatus && <small role="status">{saveStatus}</small>}
+        {sanity === "off" ? null : (
+          <small role="status">{SANITY_STATUS[sanity]}</small>
+        )}
       </div>
       <PageBreakpointBar editor={editor} />
       <button

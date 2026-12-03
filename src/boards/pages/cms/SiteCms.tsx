@@ -30,6 +30,7 @@ export interface SiteCmsValue {
 }
 
 interface Store extends SiteCmsValue {
+  boardId: string;
   load: () => void;
 }
 
@@ -72,6 +73,7 @@ export function SiteCmsProvider({
   const load = useCallback(() => setAsked(true), []);
   const value = useMemo<Store>(
     () => ({
+      boardId,
       content,
       deleteCollection: async (id) => {
         try {
@@ -155,3 +157,7 @@ export const useSiteCms = (): SiteCmsValue | null => {
   }, [store]);
   return store;
 };
+
+/** The open board's id, without loading its CMS; null outside a board. */
+export const useCmsBoardId = (): string | null =>
+  useContext(SiteCmsContext)?.boardId ?? null;

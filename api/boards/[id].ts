@@ -40,6 +40,7 @@ import { sanitizeText } from "../_lib/httpUrl.js";
 import { slugify } from "../_lib/pages.js";
 import { parseJsonBody } from "../_lib/parseBody.js";
 import { loadRecipeUses, rowToUseDto } from "../_lib/recipeStore.js";
+import { handleSanityPages } from "../_lib/sanityPages.js";
 import { handleCms } from "../_lib/siteCms.js";
 
 type Sql = ReturnType<typeof getSql>;
@@ -489,6 +490,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (req.query.part === "cms") {
       return user
         ? await handleCms(sql, id, req, res)
+        : res.status(401).json({ error: "Unauthorized" });
+    }
+    // The site's pages in Sanity (_lib/sanityPages.ts). Admin only.
+    if (req.query.part === "sanity") {
+      return user
+        ? await handleSanityPages(id, req, res)
         : res.status(401).json({ error: "Unauthorized" });
     }
     if (req.method === "GET" || req.method === "PATCH") {
