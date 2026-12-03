@@ -310,3 +310,21 @@ it("turns a prop stored as JSON into fields", () => {
   expect(text).toContain('.kind":"object"');
   expect(text).toContain('.json"');
 });
+
+it("never erases a builder value Sanity lacks or can't read", () => {
+  const doc: SitePageDoc = structuredClone(docOf(page));
+  for (const prop of doc.components?.[0]?.props ?? []) {
+    if (prop.key === "title") {
+      prop.text = undefined;
+    }
+    if (prop.key === "style") {
+      // A kind from a later version of the sync.
+      (prop as { kind: string }).kind = "somethingNew";
+    }
+  }
+  const applied = applySitePage(page, doc, source);
+  expect(applied.concept.elements[0]?.framer?.props).toMatchObject({
+    style: { radius: 4 },
+    title: "Arc",
+  });
+});

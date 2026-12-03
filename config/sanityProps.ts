@@ -332,9 +332,8 @@ const objectValue = (
     : {};
   for (const field of fields ?? []) {
     const value = builderValueOf(field, out[field.key], source);
-    if (value === undefined) {
-      delete out[field.key];
-    } else {
+    // Sanity fills values in; a value it lacks is never taken away.
+    if (value !== undefined) {
       out[field.key] = value;
     }
   }
@@ -343,7 +342,8 @@ const objectValue = (
 
 /**
  * A Sanity prop as the builder value it stands for, given what the builder
- * holds now. Undefined when Sanity has no value: the component's default.
+ * holds now. Undefined when Sanity has no value; the caller then keeps what
+ * the builder has, so a missing or unreadable value never erases one.
  */
 export function builderValueOf(
   prop: SanityProp,
@@ -384,11 +384,15 @@ export function builderValueOf(
         const value = single
           ? builderValueOf(single, was[i], source)
           : undefined;
-        return value === undefined ? [] : [value];
+        const kept = value ?? was[i];
+        return kept === undefined ? [] : [kept];
       });
     }
+    case "json":
+      return parse(prop.json, current) ?? current;
     default:
-      return parse(prop.json, current);
+      // A kind this version doesn't know: leave the builder's value alone.
+      return current;
   }
 }
 

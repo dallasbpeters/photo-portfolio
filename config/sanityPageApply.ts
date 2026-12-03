@@ -25,9 +25,8 @@ const applyComponent = (
   const props: Record<string, FramerValue> = { ...framer.props };
   for (const prop of doc.props ?? []) {
     const value = builderValueOf(prop, framer.props[prop.key], source);
-    if (value === undefined) {
-      delete props[prop.key];
-    } else {
+    // Sanity fills values in; a value it lacks is never taken away.
+    if (value !== undefined) {
       props[prop.key] = value;
     }
   }
