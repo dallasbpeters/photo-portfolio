@@ -7,6 +7,10 @@ import {
 } from "../../../../config/conceptDefaults.js";
 import type { PageDesign } from "../../../../config/pageDesign.js";
 import {
+  PREVIEW_CHANNEL,
+  PREVIEW_PATH,
+} from "../../../../src/boards/pages/PageBrowserPreview";
+import {
   cleanup,
   kit,
   mount,
@@ -23,11 +27,13 @@ vi.mock("../../../../src/boards/brand/ActiveBrand", async (importOriginal) => ({
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  for (const frame of document.querySelectorAll("iframe[data-preview]")) {
+    frame.remove();
+  }
 });
 
 /** A collection's page opens in the browser with an item's words in it. */
 
-const BLOB_URL = /^blob:/;
 const posts = "00000000-0000-4000-8000-000000000001";
 const content: CmsContent = {
   collections: [{ fields: [], id: posts, name: "Posts", slug: "posts" }],
@@ -68,39 +74,52 @@ const design: PageDesign = {
   width: 1000,
 };
 
-it("fills a collection page with its first published item", async () => {
+const openLink = async () => {
   await page.viewport(1440, 900);
   vi.spyOn(siteCmsApi, "load").mockResolvedValue(content);
-  const tab = {
-    close: vi.fn(),
-    document: { title: "" },
-    location: { href: "" },
-  };
-  vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
   await mount(design, { boardId: "board" });
   await expect.poll(() => vi.mocked(siteCmsApi.load).mock.calls.length).toBe(1);
-  // Clicked before it is drawn: the tab is opened by script.
-  (
-    page.getByRole("link", { name: "Open in browser" }).element() as HTMLElement
-  ).click();
-  await expect.poll(() => tab.location.href).toMatch(BLOB_URL);
-  const html = await (await fetch(tab.location.href)).text();
+  return page.getByRole("link", { name: "Open in browser" }).element();
+};
+
+it("is a plain new-tab link to a page on the site, never a blob", async () => {
+  const opened = vi.spyOn(window, "open");
+  const link = await openLink();
+  const href = link.getAttribute("href") ?? "";
+  expect(href.startsWith(`${PREVIEW_PATH}#`)).toBe(true);
+  expect(link.getAttribute("target")).toBe("_blank");
+  (link as HTMLElement).click();
+  expect(opened).not.toHaveBeenCalled();
+});
+
+it("answers the tab with the page, filled with its first published item", async () => {
+  const link = await openLink();
+  const [, id] = (link.getAttribute("href") ?? "").split("#");
+  const tab = new BroadcastChannel(PREVIEW_CHANNEL);
+  const answer = new Promise<{ html: string; type: string }>((resolve) => {
+    tab.onmessage = (event) => {
+      if (event.data.id === id && event.data.type !== "ask") {
+        resolve(event.data);
+      }
+    };
+  });
+  tab.postMessage({ id, type: "ask" });
+  const { html, type } = await answer;
+  tab.close();
+  expect(type).toBe("page");
   expect(html).toContain("First post");
   expect(html).not.toContain("Not out yet");
 });
 
-it("is a real link to the drawn page once the pointer reaches it", async () => {
-  await page.viewport(1440, 900);
-  vi.spyOn(siteCmsApi, "load").mockResolvedValue(content);
-  const opened = vi.spyOn(window, "open");
-  await mount(design, { boardId: "board" });
-  await expect.poll(() => vi.mocked(siteCmsApi.load).mock.calls.length).toBe(1);
-  const link = page.getByRole("link", { name: "Open in browser" }).element();
-  link.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
-  await expect.poll(() => link.getAttribute("href")).toMatch(BLOB_URL);
-  // A link with a new-tab target, which no pop-up blocker stops.
-  expect(link.getAttribute("target")).toBe("_blank");
-  const html = await (await fetch(link.getAttribute("href") ?? "")).text();
-  expect(html).toContain("First post");
-  expect(opened).not.toHaveBeenCalled();
+it("the preview page shows what the builder sends", async () => {
+  const link = await openLink();
+  const frame = document.createElement("iframe");
+  frame.dataset.preview = "";
+  frame.src = link.getAttribute("href") ?? "";
+  document.body.append(frame);
+  await expect
+    .poll(() => frame.contentDocument?.body?.textContent ?? "", {
+      timeout: 5000,
+    })
+    .toContain("First post");
 });

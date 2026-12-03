@@ -77,6 +77,8 @@ const isImage = (request, url) =>
   url.pathname.startsWith("/_vercel/image") ||
   IMAGE_EXTENSION.test(url.pathname);
 
+const STATIC_PAGE = /\.html?$/i;
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") {
@@ -96,8 +98,12 @@ self.addEventListener("fetch", (event) => {
       (async () => {
         try {
           const fresh = await fetch(request);
-          const cache = await caches.open(SHELL_CACHE);
-          cache.put("/", fresh.clone());
+          // Only the app's own routes are the shell; a static page such as
+          // /page-preview.html or /home.html must not stand in for it.
+          if (!STATIC_PAGE.test(url.pathname)) {
+            const cache = await caches.open(SHELL_CACHE);
+            cache.put("/", fresh.clone());
+          }
           return fresh;
         } catch {
           // Offline: any route falls back to the cached shell, and the SPA
