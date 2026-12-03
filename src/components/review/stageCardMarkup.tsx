@@ -88,7 +88,7 @@ function markup(value: FramerValue | undefined, opening = false): string {
   const opacity =
     (typeof value.sectionShaderOpacity === "number"
       ? Math.min(100, Math.max(0, value.sectionShaderOpacity))
-      : 40) / 100;
+      : 100) / 100;
   const background = shader
     ? `<iframe class="site-section__shader" allow="webgpu *" aria-hidden="true" tabindex="-1" title="${escapeCardHtml(shader.name)}" sandbox="allow-scripts" loading="lazy" style="opacity:${opacity}" srcdoc="${escapeCardHtml(sectionShaderDocument(shader))}"></iframe>`
     : "";

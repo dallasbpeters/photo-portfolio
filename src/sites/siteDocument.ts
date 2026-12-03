@@ -69,7 +69,7 @@ const layoutCss = (): string => {
     `@media (min-width:${tablet}px){.site-layout--desktop{display:block}}`,
     `@media (min-width:${phone}px) and (max-width:${tablet - 0.02}px){.site-layout--tablet{display:block}}`,
     `@media (max-width:${phone - 0.02}px){.site-layout--phone{display:block}}`,
-    ".site-layout .page-design__viewport{margin:0 auto}",
+    ".site-layout .page-design__viewport{width:100%}",
     ".page-design__link{display:contents;color:inherit;text-decoration:none}",
     ".concept-states__variant[hidden]{display:none}",
   ].join("\n");
@@ -80,7 +80,7 @@ const layoutCss = (): string => {
  * its panel. A few lines rather than the app: a published page carries no
  * framework.
  */
-const FIT_SCRIPT = `(()=>{const fit=()=>{for(const l of document.querySelectorAll(".site-layout")){if(getComputedStyle(l).display==="none")continue;const s=l.querySelector(".page-design__sheet"),v=l.querySelector(".page-design__viewport");if(!s||!v)continue;const w=+s.dataset.pageWidth,h=+s.dataset.pageHeight,k=Math.min(1,document.documentElement.clientWidth/w);s.style.transform="scale("+k+")";v.style.width=w*k+"px";v.style.height=h*k+"px"}};addEventListener("resize",fit);fit()})();`;
+const FIT_SCRIPT = `(()=>{const fit=()=>{for(const l of document.querySelectorAll(".site-layout")){if(getComputedStyle(l).display==="none")continue;const s=l.querySelector(".page-design__sheet"),v=l.querySelector(".page-design__viewport");if(!s||!v)continue;const w=+s.dataset.pageWidth,h=+s.dataset.pageHeight,k=l.clientWidth/w;if(!Number.isFinite(k)||k<=0)continue;s.style.transform="scale("+k+")";v.style.width="100%";v.style.height=h*k+"px"}};addEventListener("resize",fit);fit()})();`;
 
 /**
  * Plays appear effects (config/conceptEffects.ts): at once for "load", else

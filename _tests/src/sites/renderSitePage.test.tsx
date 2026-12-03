@@ -467,10 +467,19 @@ it("keeps a standalone shader's caption and font in browser preview", async () =
 it("keeps the opening title and every section's body inside the Framer component", async () => {
   const page = sitePage();
   const component = createConceptElement("framer");
+  const shader = {
+    id: "clouds",
+    layers: [{ id: "base", name: "Plasma", props: {} }],
+    name: "Clouds",
+  };
   component.framer = {
     name: "Stage Menu",
     props: {
-      frontCard: { sectionText: "Opening copy", sectionTitle: "Opening title" },
+      frontCard: {
+        sectionShader: shader,
+        sectionText: "Opening copy",
+        sectionTitle: "Opening title",
+      },
       links: [
         {
           label: "Company",
@@ -479,6 +488,8 @@ it("keeps the opening title and every section's body inside the Framer component
         },
         {
           label: "Tools",
+          sectionShader: shader,
+          sectionShaderOpacity: 25,
           sectionText: "Product copy",
           sectionTitle: "Pretext",
         },
@@ -498,6 +509,11 @@ it("keeps the opening title and every section's body inside the Framer component
       .querySelector("[data-framer-module]")
       ?.getAttribute("data-framer-module") ?? "null"
   );
+  const cardShader = (card: string) =>
+    new DOMParser().parseFromString(card, "text/html").querySelector("iframe")
+      ?.style.opacity;
+  expect(cardShader(payload.cards.front)).toBe("1");
+  expect(cardShader(payload.cards.items[1])).toBe("0.25");
   expect(payload.cards.front).toContain("Opening copy");
   expect(payload.cards.items[0]).toContain("Company copy");
   expect(payload.cards.items[1]).toContain("Product copy");
