@@ -63,3 +63,14 @@
   pointer-events: none;
   border: 0;
 }
+.site-shader-layer {
+  position: relative;
+  isolation: isolate;
+}
+.site-shader-layer__copy {
+  position: absolute;
+  inset: auto 5% 5%;
+  margin: 0;
+  white-space: pre-line;
+  pointer-events: none;
+}

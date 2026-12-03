@@ -184,5 +184,5 @@ export const siteDocument = (input: SiteDocumentInput): string => {
   const meta = head.filter(
     (tag) => tag.startsWith("<meta") || tag.startsWith("<title")
   );
-  return `<!doctype html><html lang="en"><head>${meta.join("\n")}<style>html,body{margin:0}iframe{display:block;border:0;width:100%;height:100dvh}</style></head><body><iframe title="${escapeHtml(title || input.route.slug)}" sandbox="allow-scripts allow-popups allow-top-navigation-by-user-activation" srcdoc="${escapeHtml(html)}"></iframe></body></html>`;
+  return `<!doctype html><html lang="en"><head>${meta.join("\n")}<style>html,body{margin:0}iframe{display:block;border:0;width:100%;height:100dvh}</style></head><body><iframe allow="webgpu *" title="${escapeHtml(title || input.route.slug)}" sandbox="allow-scripts allow-popups allow-top-navigation-by-user-activation" srcdoc="${escapeHtml(html)}"></iframe></body></html>`;
 };

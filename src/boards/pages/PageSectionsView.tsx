@@ -4,7 +4,7 @@ import type { SectionFont } from "../../../config/sectionFont.js";
 import { PageSectionShader } from "./PageSectionShader";
 import "./PageSectionsView.css";
 
-function fontStyle(value?: SectionFont) {
+export function fontStyle(value?: SectionFont) {
   if (!value) {
     return;
   }

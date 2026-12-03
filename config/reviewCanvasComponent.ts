@@ -3,11 +3,18 @@ import { cleanProps } from "./canvasComponentProps.js";
 import { cleanMotion } from "./componentMotion.js";
 import { bounded } from "./conceptValues.js";
 import { cleanFramerComponent } from "./framerComponent.js";
-import { cleanKitShader } from "./kitShaders.js";
+import { cleanKitShader, type KitShader } from "./kitShaders.js";
 import type {
   ReviewConceptElement,
   ReviewConceptElementKind,
 } from "./reviewConcept.js";
+import { cleanSectionFont, type SectionFont } from "./sectionFont.js";
+
+export interface ShaderLayerFields {
+  sectionFont?: SectionFont;
+  sectionText?: string;
+  shader?: KitShader;
+}
 
 const KINDS = new Set(["text", "note", "reference", "photo", "drawing"]);
 const FIELD_KEY =
@@ -147,7 +154,17 @@ export const cleanCanvas = (
   const framer = kind === "framer" ? cleanFramerComponent(raw.framer) : null;
   const size = raw.canvasSize;
   return {
-    ...(shader ? { shader } : {}),
+    ...(shader
+      ? {
+          shader,
+          ...(typeof raw.sectionText === "string" && raw.sectionText
+            ? { sectionText: raw.sectionText.slice(0, 12_000) }
+            : {}),
+          ...(raw.sectionFont
+            ? { sectionFont: cleanSectionFont(raw.sectionFont) }
+            : {}),
+        }
+      : {}),
     ...(framer ? { framer } : {}),
     ...(canvasComponent ? { canvasComponent } : {}),
     ...(size && Number.isFinite(size.width) && Number.isFinite(size.height)

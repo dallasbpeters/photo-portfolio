@@ -435,3 +435,31 @@ it("renders each section destination just once with editable text above its shad
     "The mission text."
   );
 });
+
+it("keeps a standalone shader's caption and font in browser preview", async () => {
+  const page = sitePage();
+  const layer = createConceptElement("shader");
+  layer.shader = {
+    id: "plasma",
+    layers: [{ id: "source", name: "Plasma", props: {} }],
+    name: "Plasma",
+  };
+  layer.sectionText = "From evidence to action";
+  layer.sectionFont = { color: "#ffffff", fontSize: 32 };
+  page.concept.elements = [layer];
+  const doc = new DOMParser().parseFromString(
+    await renderSitePage(page, {
+      pageHref: (s) => s,
+      quickPreview: true,
+      siteName: "",
+    }),
+    "text/html"
+  );
+  const block = doc.querySelector(".site-layout--desktop .site-shader-layer");
+  expect(block?.querySelector("iframe")?.getAttribute("srcdoc")).toContain(
+    "Plasma"
+  );
+  const copy = block?.querySelector<HTMLElement>("p");
+  expect(copy?.textContent).toBe(layer.sectionText);
+  expect(copy?.style.fontSize).toBe("32px");
+});

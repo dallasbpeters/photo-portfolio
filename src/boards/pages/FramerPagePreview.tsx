@@ -69,6 +69,7 @@ function FramerPagePreview({
   }
   return (
     <iframe
+      allow="webgpu *"
       className="page-design__playback"
       sandbox="allow-scripts allow-popups"
       srcDoc={html}

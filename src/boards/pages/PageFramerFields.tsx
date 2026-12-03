@@ -11,6 +11,7 @@ import { Input } from "../../components/ui/input";
 import { useActiveBrand } from "../brand/ActiveBrand";
 import { ControlField } from "./FramerControlField";
 import { FramerBrandContext } from "./FramerImageField";
+import { PageContentFields } from "./PageContentFields";
 import { PageField, PageSelect } from "./PageFields";
 import { PageSection } from "./PageSection";
 import type { usePageCanvas } from "./usePageCanvas";
@@ -113,6 +114,7 @@ export function PageFramerFields({ editor }: { editor: Editor }) {
           />
         ))}
       </FramerBrandContext.Provider>
+      {isStageMenu(framer.url) ? <PageContentFields editor={editor} /> : null}
       {controls && fields.length === 0 ? (
         <p className="page-builder__hint">
           This component has no properties to set.

@@ -9,34 +9,11 @@ import { FramerBrandContext } from "./FramerImageField";
 import { PageSelect } from "./PageFields";
 import { PageSection } from "./PageSection";
 import { DraftField } from "./PageSiteFields";
+import { SectionTextField } from "./SectionTextField";
 import type { usePageCanvas } from "./usePageCanvas";
 
 type Editor = ReturnType<typeof usePageCanvas>;
 const sources = ALL_SHADERS.filter((x) => !x.requiresChild);
-function BodyField({
-  value,
-  save,
-}: {
-  value: string;
-  save: (v: string) => void;
-}) {
-  return (
-    <label className="page-builder__field">
-      Section text
-      <textarea
-        aria-label="Section text"
-        defaultValue={value}
-        key={value}
-        onBlur={(e) => {
-          if (e.target.value !== value) {
-            save(e.target.value);
-          }
-        }}
-        rows={6}
-      />
-    </label>
-  );
-}
 export function PageContentFields({ editor }: { editor: Editor }) {
   const sections = editor.page.sections ?? [];
   const [selected, select] = useState("");
@@ -123,7 +100,7 @@ export function PageContentFields({ editor }: { editor: Editor }) {
             onCommit={(heading) => change({ heading })}
             value={section.heading}
           />
-          <BodyField
+          <SectionTextField
             key={section.id}
             save={(body) => change({ body })}
             value={section.body}
