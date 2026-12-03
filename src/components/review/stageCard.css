@@ -63,34 +63,33 @@
 .stage-card-peek p {
   font-size: clamp(0.85rem, 1.05vw, 1.1rem);
 }
-.stage-card-reader {
-  position: fixed;
-  inset: 0;
-  box-sizing: border-box;
-  width: 100vw;
-  max-width: none;
-  height: 100dvh;
-  max-height: none;
-  padding: 0;
-  margin: 0;
-  overflow: auto;
-  border: 0;
+.stage-card-peek[data-stage-selected] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+  touch-action: pan-y;
+  cursor: auto;
 }
-.stage-card-reader .stage-card-content {
-  padding-top: 5rem;
+.stm-layer > :has(> .stage-card-peek[data-stage-selected]) {
+  touch-action: pan-y !important;
 }
-.stage-card-back {
-  position: absolute;
-  top: 1rem;
-  right: 1.5rem;
-  z-index: 1;
-  padding: 0.6em 1em;
-  font:
-    500 1rem / 1.4 system-ui,
-    sans-serif;
-  color: white;
-  cursor: pointer;
-  background: #171717;
-  border: 0;
-  border-radius: 2em;
+.stm-link[aria-current="true"] {
+  text-decoration: underline;
+  text-decoration-thickness: 0.04em;
+  text-underline-offset: 0.12em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage-card-peek[data-stage-section-image] > .stage-card-content {
+    animation: stage-card-reveal 180ms ease-out;
+  }
+  @keyframes stage-card-reveal {
+    from {
+      opacity: 0;
+      translate: 0 0.35rem;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
 }

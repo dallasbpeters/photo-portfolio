@@ -42,38 +42,38 @@ export function observeStageMenuSheets(
   const owned = new Map<HTMLElement, HTMLElement | null>();
   let hovered: Element | null = null;
   let current = -2;
-  let reader: HTMLDialogElement | null = null;
-  const openReader = (index: number, items: Element[]) => {
-    const html = cards?.items[index];
-    if (!html) {
-      return;
+  let pinned = -1;
+  let pinnedLink: Element | null = null;
+  let surface: HTMLElement | null = null;
+  let owner: HTMLElement | null = null;
+  peek.setAttribute("role", "region");
+
+  function resetSelection() {
+    pinnedLink?.removeAttribute("aria-current");
+    if (surface) {
+      surface.setAttribute("aria-hidden", "true");
     }
-    reader?.remove();
-    reader = doc.createElement("dialog");
-    reader.className = "stage-card-reader";
-    reader.setAttribute(
-      "aria-label",
-      items[index]?.textContent?.trim() || "Menu card"
-    );
-    reader.style.backgroundColor = sheetColor(index);
-    const back = doc.createElement("button");
-    back.type = "button";
-    back.className = "stage-card-back";
-    back.textContent = "Back to menu";
-    back.onclick = () => reader?.close();
-    reader.append(back, fragment(html));
-    reader.addEventListener(
-      "close",
-      () => {
-        reader?.remove();
-        reader = null;
-        (items[index] as HTMLElement)?.focus();
-      },
-      { once: true }
-    );
-    doc.body.append(reader);
-    reader.showModal();
-  };
+    owner?.removeAttribute("aria-owns");
+    surface = null;
+    owner = null;
+    pinnedLink = null;
+    pinned = -1;
+    peek.inert = true;
+    peek.setAttribute("aria-hidden", "true");
+    peek.removeAttribute("data-stage-selected");
+    peek.removeAttribute("tabindex");
+  }
+
+  // The visible front sheet is the animated cover beside Framer's dialog.
+  // The transformed #main behind that opaque cover is inert while the menu is open.
+  function cover() {
+    const overlay = dialog();
+    const candidate = overlay?.previousElementSibling;
+    return overlay?.parentElement?.classList.contains("stm-layer") &&
+      candidate instanceof HTMLElement
+      ? candidate
+      : null;
+  }
   const onClick = (event: MouseEvent) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
       return;
@@ -89,7 +89,23 @@ export function observeStageMenuSheets(
     }
     event.preventDefault();
     event.stopPropagation();
-    openReader(index, items);
+    resetSelection();
+    pinned = index;
+    pinnedLink = anchor;
+    anchor?.setAttribute("aria-current", "true");
+    surface = cover();
+    surface?.removeAttribute("aria-hidden");
+    owner = dialog();
+    if (owner) {
+      peek.id = `${owner.id}-active-card`;
+      owner.setAttribute("aria-owns", peek.id);
+    }
+    peek.inert = false;
+    peek.removeAttribute("aria-hidden");
+    peek.setAttribute("aria-label", anchor?.textContent?.trim() || "Section");
+    peek.dataset.stageSelected = "";
+    peek.tabIndex = 0;
+    show();
   };
   function sheets() {
     const stack = dialog()?.closest(".stm-layer")?.previousElementSibling;
@@ -127,32 +143,51 @@ export function observeStageMenuSheets(
     peek.style.backgroundColor =
       index < 0 ? getComputedStyle(main).backgroundColor : sheetColor(index);
   }
+  const removePeek = () => {
+    peek.remove();
+    current = -2;
+  };
   const show = () => {
-    const main = doc.getElementById("main");
-    if (
-      !(preview && main) ||
-      trigger()?.getAttribute("aria-expanded") !== "true"
-    ) {
-      peek.remove();
-      current = -2;
+    const host = cover() ?? doc.getElementById("main");
+    if (!host || trigger()?.getAttribute("aria-expanded") !== "true") {
+      if (pinned >= 0) {
+        resetSelection();
+      }
+      removePeek();
       return;
     }
-    const index = selectedIndex();
+    displayCard(host);
+  };
+  function displayCard(host: HTMLElement) {
+    if (!preview && pinned < 0) {
+      removePeek();
+      return;
+    }
+    const index = pinned >= 0 ? pinned : selectedIndex();
     const html = index < 0 ? cards?.front : cards?.items[index];
     const image = images[index];
     if (!(html || image)) {
-      peek.remove();
-      current = -2;
+      removePeek();
       return;
     }
     if (current !== index) {
-      fillPeek(index, html, image, main);
+      fillPeek(index, html, image, host);
+      peek.scrollTop = 0;
       current = index;
     }
-    if (peek.parentElement !== main) {
-      main.append(peek);
+    if (peek.parentElement !== host) {
+      host.append(peek);
+    }
+  }
+  const keepCardOpen = (event: Event) => {
+    if (pinned >= 0) {
+      event.stopPropagation();
     }
   };
+  // Leave default scrolling, keyboard activation and the card's own links in place.
+  for (const name of ["pointerdown", "pointerup", "click"]) {
+    peek.addEventListener(name, keepCardOpen);
+  }
   const paint = () => {
     for (const [index, sheet] of sheets().entries()) {
       if (owned.has(sheet)) {
@@ -223,7 +258,7 @@ export function observeStageMenuSheets(
     doc.removeEventListener("click", onClick, true);
     peek.remove();
     front.remove();
-    reader?.remove();
+    resetSelection();
     for (const [sheet, copy] of owned) {
       copy?.remove();
       for (const key of [
