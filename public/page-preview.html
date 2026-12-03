@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <meta content="noindex" name="robots">
+    <title>Drawing the page…</title>
+    <style>
+    body {
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      margin: 0;
+      font:
+        14px / 1.5 system-ui,
+        sans-serif;
+      color: #555;
+      background: #fff;
+    }
+    p {
+      max-width: 32em;
+      padding: 0 16px;
+      text-align: center;
+    }
+    </style>
+  </head>
+  <body>
+    <p id="status">Drawing the page…</p>
+    <script>
+    "use strict";
+    /*
+     * Open in browser, from the page builder (PageBrowserPreview.tsx).
+     *
+     * The builder links here with its own id after the #, and this tab asks
+     * it for the page over a BroadcastChannel; the builder draws the page as
+     * it publishes and sends the HTML back, which replaces this document.
+     *
+     * A real address on the site, not a blob: the desktop app sends every
+     * address off the site to the system browser, where a blob address
+     * means nothing, and refused the blank tab that opening by script needs.
+     * Reloading asks the builder again, so it shows the latest edits.
+     */
+    (() => {
+      const id = location.hash.slice(1);
+      const status = document.getElementById("status");
+      const say = (text) => {
+        status.textContent = text;
+        document.title = "Open in browser";
+      };
+      if (!(id && "BroadcastChannel" in window)) {
+        say("Open this page from the page builder's Open in browser button.");
+        return;
+      }
+      const channel = new BroadcastChannel("page-preview");
+      const timer = setTimeout(() => {
+        channel.close();
+        say(
+          "The page builder didn't answer. Keep it open, then reload this tab or click Open in browser again."
+        );
+      }, 10_000);
+      channel.onmessage = (event) => {
+        const message = event.data;
+        if (!message || message.id !== id) {
+          return;
+        }
+        if (message.type === "error") {
+          clearTimeout(timer);
+          channel.close();
+          say(`Couldn't draw the page: ${message.message}`);
+          return;
+        }
+        if (message.type === "page" && typeof message.html === "string") {
+          clearTimeout(timer);
+          channel.close();
+          document.open();
+          document.write(message.html);
+          document.close();
+        }
+      };
+      channel.postMessage({ id, type: "ask" });
+    })();
+    </script>
+  </body>
+</html>
