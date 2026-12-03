@@ -28,3 +28,18 @@ it("maps the component's imports and keeps its values from closing the script", 
   // The value's "</script>" is escaped, so only the template's own tags close.
   expect(doc.match(/<\/script>/g)).toHaveLength(2);
 });
+
+it("says why a component didn't load, not only that it didn't", async () => {
+  const frame = document.createElement("iframe");
+  frame.srcdoc = framerDocument({
+    ...component,
+    url: `${location.origin}/no-such-framer-module.js`,
+  });
+  document.body.append(frame);
+  await expect
+    .poll(() => frame.contentDocument?.body?.textContent ?? "", {
+      timeout: 15_000,
+    })
+    .toMatch(/didn't load: \S/);
+  frame.remove();
+});

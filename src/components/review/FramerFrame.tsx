@@ -37,7 +37,7 @@ export const framerDocument = (component: FramerComponent): string => {
     url: component.url,
   }).replace(LT, "\\u003c");
   const imports = JSON.stringify({ imports: FRAMER_IMPORTS });
-  return `<!doctype html><html><head><meta charset="utf-8"><style>html,body,#root{margin:0;width:100%;height:100%;overflow:hidden}#root>*{width:100%!important;height:100%!important}.framer-error{font:13px system-ui;color:#888;display:grid;place-items:center;height:100%}</style><script type="importmap">${imports}</script></head><body><div id="root"></div><script type="module">
+  return `<!doctype html><html><head><meta charset="utf-8"><style>html,body,#root{margin:0;width:100%;height:100%;overflow:hidden}#root>*{width:100%!important;height:100%!important}.framer-error{font:13px system-ui;color:#888;display:grid;place-items:center;height:100%;padding:8px;box-sizing:border-box;text-align:center;overflow-wrap:anywhere}</style><script type="importmap">${imports}</script></head><body><div id="root"></div><script type="module">
 const data = ${data};
 const root = document.getElementById("root");
 const pick = (c) => ({ type: c.type, title: c.title, defaultValue: c.defaultValue, options: c.options, optionTitles: c.optionTitles, min: c.min, max: c.max, step: c.step });
@@ -56,7 +56,11 @@ try {
   }
   createRoot(root).render(createElement(Component, { ...props, style: { width: "100%", height: "100%" } }));
 } catch (error) {
-  root.innerHTML = '<div class="framer-error">This Framer component didn\\'t load.</div>';
+  const note = document.createElement("div");
+  note.className = "framer-error";
+  const why = error && error.message ? error.message : String(error);
+  note.textContent = "This Framer component didn\\'t load: " + why;
+  root.replaceChildren(note);
   console.error(error);
 }
 </script></body></html>`;
