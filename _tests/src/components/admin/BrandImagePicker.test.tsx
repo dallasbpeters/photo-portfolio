@@ -87,3 +87,28 @@ it("searches Unsplash and adds the photo from Unsplash's own address", async () 
     "https://api.unsplash.com/photos/u1/download"
   );
 });
+
+it("offers the Studio's picture tools, Background Studio first", async () => {
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+  act(() =>
+    root?.render(
+      <BrandImagePicker collectionId={null} onAdd={vi.fn()} taken={new Set()} />
+    )
+  );
+  const tab = [...host.querySelectorAll("button")].find(
+    (b) => b.textContent === "Studio"
+  );
+  act(() => tab?.click());
+  await settle();
+  const tools = [
+    ...host.querySelectorAll<HTMLButtonElement>(".studio-image-pick__tool"),
+  ];
+  expect(tools[0]?.textContent).toBe("Background Studio");
+  expect(tools[0]?.getAttribute("aria-pressed")).toBe("true");
+  expect(tools.length).toBeGreaterThan(10);
+  expect(
+    host.querySelector('button[aria-label="Use this image"]')
+  ).not.toBeNull();
+});

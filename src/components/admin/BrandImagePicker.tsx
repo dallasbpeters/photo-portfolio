@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import useSWR from "swr";
 import type { BrandKitDoc } from "../../../config/brandKit";
 import { picturesOf } from "../../boards/brand/brandPictures";
+import { StudioImagePick } from "../../boards/studio/StudioImagePick";
 import { usePhotos } from "../../hooks/usePhotos";
 import { collectionsApi } from "../../services/libraryService";
 import {
@@ -24,7 +25,7 @@ import { Button } from "../ui/button";
  * own storage first, since their links expire or can't be read back.
  */
 
-type Tab = "brand" | "fal" | "photos" | "pinterest" | "unsplash";
+type Tab = "brand" | "fal" | "photos" | "pinterest" | "studio" | "unsplash";
 
 interface Pick {
   id: string;
@@ -354,6 +355,15 @@ function OutsideTab({
   if (tab === "unsplash") {
     return <UnsplashTab onPick={onPick} taken={taken} />;
   }
+  if (tab === "studio") {
+    return (
+      <StudioImagePick
+        onPick={(url) =>
+          onPick({ id: url, resolve: kept(url), thumb: url, url })
+        }
+      />
+    );
+  }
   if (tab === "fal") {
     return <FalTab onPick={onPick} taken={taken} />;
   }
@@ -413,6 +423,7 @@ export function BrandImagePicker({
     ...(hasBrand ? ([["brand", "Brand library"]] as [Tab, string][]) : []),
     ["photos", "Photos"],
     ["unsplash", "Unsplash"],
+    ["studio", "Studio"],
     ["fal", "fal.ai"],
     ["pinterest", "Pinterest"],
   ];

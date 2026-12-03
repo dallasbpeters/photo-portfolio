@@ -1,0 +1,36 @@
+/* StudioImagePick.tsx: the Studio's picture tools in the image picker. */
+.studio-image-pick {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  min-height: 0;
+}
+
+.studio-image-pick__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing);
+}
+
+.studio-image-pick__tool {
+  padding: var(--spacing) calc(var(--spacing) * 2.5);
+  font-size: 0.75rem;
+  color: inherit;
+  cursor: pointer;
+  background: color-mix(in oklch, #fff 6%, transparent);
+  border: var(--border-hairline) solid
+    color-mix(in oklch, #fff 12%, transparent);
+  border-radius: var(--radius-control);
+}
+
+.studio-image-pick__tool:hover {
+  background: color-mix(in oklch, #fff 12%, transparent);
+}
+
+.studio-image-pick__tool[aria-pressed="true"] {
+  color: #000;
+  background: #fff;
+}
+
+.studio-image-pick__tool-view {
+  max-width: 48rem;
+}

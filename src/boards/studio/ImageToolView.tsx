@@ -193,15 +193,28 @@ const placeMade = async (
 /** What the main button does: its icon and its name. */
 const primaryAction = (
   editing: StudioEditing | undefined,
-  where: string
+  where: string,
+  label = `Add to ${where}`
 ): { icon: IconSvgElement; label: string } => {
   if (editing?.fill) {
     return { icon: PaintBucketIcon, label: "Fill the shape" };
   }
   return editing
     ? { icon: RefreshIcon, label: "Update the layer" }
-    : { icon: Add01Icon, label: `Add to ${where}` };
+    : { icon: Add01Icon, label };
 };
+
+/**
+ * Where a made picture goes, when not the board or a frame: the image
+ * picker's "image" (StudioImagePick), with the main button's own words.
+ */
+export interface StudioTarget {
+  label: string;
+  where: string;
+}
+
+const whereOf = (target: StudioTarget | undefined, frame: unknown) =>
+  target?.where ?? (frame ? "frame" : "board");
 
 type LayoutFrame = ReturnType<typeof useLayoutFrame>;
 
@@ -264,6 +277,7 @@ export function ImageToolView({
   onValues: onValuesIn,
   palette,
   selectedImage,
+  target,
   tool,
   values: stored,
 }: {
@@ -272,6 +286,8 @@ export function ImageToolView({
   /** Working for a frame in the editor: its size first, and a background button. */
   frame?: StudioFrame;
   onAdd: (file: File, recipe: StudioRecipe) => Promise<void> | void;
+  /** Where the picture goes, when not the board or a frame. */
+  target?: StudioTarget;
   /** Layout tools: put the layout on the board as a designed frame. */
   onAddComposition?: (composition: StudioComposition) => void;
   onResize?: (e: React.PointerEvent<HTMLElement>) => void;
@@ -408,7 +424,7 @@ export function ImageToolView({
     }
   };
 
-  const where = frame ? "frame" : "board";
+  const where = whereOf(target, frame);
 
   const add = async (asBackground = false) => {
     try {
@@ -532,7 +548,7 @@ export function ImageToolView({
         {editing?.frame ? null : (
           <ActionButton
             className={mainClass}
-            {...primaryAction(editing, where)}
+            {...primaryAction(editing, where, target?.label)}
             onClick={() => void add()}
           />
         )}
