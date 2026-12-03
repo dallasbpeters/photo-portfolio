@@ -488,9 +488,13 @@ function ElementSettings({
             )
           }
           // A layer that follows no kit style is styled right here: type,
-          // fill, border, corners. A linked one shows what its style allows.
+          // fill, border, corners. A linked one shows what its style allows,
+          // except a layout group, which is a box like any other: it always
+          // has fill, corners, shadow and border, kept as its own overrides.
           showAllProps={
-            isVariant || !(element.styleId || DRAWN_ONLY.has(element.kind))
+            isVariant ||
+            element.kind === "group" ||
+            !(element.styleId || DRAWN_ONLY.has(element.kind))
           }
           styles={doc?.componentStyles.filter(
             (style) => style.kind === element.kind
