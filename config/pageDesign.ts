@@ -5,6 +5,7 @@ import {
 } from "./componentInstance.js";
 import { everyElement } from "./conceptSlots.js";
 import { stepsOf } from "./conceptSteps.js";
+import { withBreakpointStyles } from "./pageBreakpointStyle.js";
 import { cleanFrameGrid, type FrameGrid } from "./pageFrameGrid.js";
 import {
   cleanInteractions,
@@ -124,7 +125,7 @@ export const cleanPageDesign = (value: unknown): PageDesign | null => {
   );
   const links = cleanLinks(raw.links, layerIds);
   const interactions = cleanInteractions(raw.interactions, layerIds);
-  const breakpoints = cleanBreakpoints(raw.breakpoints, ids);
+  const breakpoints = cleanBreakpoints(raw.breakpoints, ids, layerIds);
   const cms = cleanPageCms(
     raw.cms,
     new Set(
@@ -184,7 +185,10 @@ export const pageAt = (
   const hidden = new Set(override?.hidden ?? []);
   const keep = (list: ReviewConceptElement[]) =>
     list.filter((element) => !hidden.has(element.id));
-  const elements = keep(page.concept.elements);
+  const elements = withBreakpointStyles(
+    keep(page.concept.elements),
+    override?.styles
+  );
   const boxes: Record<string, PageBox> = {};
   elements.forEach((element, index) => {
     boxes[element.id] =
@@ -200,7 +204,7 @@ export const pageAt = (
       elements,
       steps: page.concept.steps?.map((step) => ({
         ...step,
-        elements: keep(step.elements),
+        elements: withBreakpointStyles(keep(step.elements), override?.styles),
       })),
     },
     height: override?.height ?? page.height,

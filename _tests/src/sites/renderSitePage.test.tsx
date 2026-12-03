@@ -8,7 +8,10 @@ import type { PageRoute } from "../../../config/pageRoute.js";
 import { runPageInteractions } from "../../../src/components/review/pageInteractions";
 import { runSiteStates } from "../../../src/components/review/siteStates";
 import { collectCss } from "../../../src/sites/collectCss";
-import { renderSitePage } from "../../../src/sites/renderSitePage";
+import {
+  layoutMarkup,
+  renderSitePage,
+} from "../../../src/sites/renderSitePage";
 import { siteDocument } from "../../../src/sites/siteDocument";
 
 const sitePage = (): PageDesign & { route: PageRoute } => {
@@ -329,4 +332,26 @@ it("publishes a navbar whose links each link, hover and scroll", async () => {
   } finally {
     host.remove();
   }
+});
+
+it("publishes a phone's own type size, leaving desktop's", () => {
+  const page = sitePage();
+  const [heading] = page.concept.elements;
+  const id = heading?.id ?? "";
+  const styled = {
+    ...page,
+    breakpoints: {
+      phone: {
+        boxes: {},
+        height: 700,
+        hidden: [],
+        styles: { [id]: { fontSize: 13 } },
+      },
+    },
+  };
+  const options = { pageHref: (slug: string) => `/${slug}` };
+  expect(layoutMarkup(styled, "phone", options)).toContain("font-size:13px");
+  expect(layoutMarkup(styled, "desktop", options)).not.toContain(
+    "font-size:13px"
+  );
 });

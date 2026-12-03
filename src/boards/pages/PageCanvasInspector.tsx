@@ -12,6 +12,7 @@ import { ConceptFlexFields } from "../../components/admin/ConceptFlexFields";
 import { ConceptColorField } from "../../components/admin/ReviewConceptBrand";
 import { HoverGroup } from "../../components/admin/ReviewConceptCardFields";
 import { ReviewConceptElementFields } from "../../components/admin/ReviewConceptElementFields";
+import { StackEditedElsewhere } from "../../components/admin/stackPanel";
 import { NestedGridPlacement } from "./NestedGridPlacement";
 import "../../components/admin/ReviewConceptsEditor.css";
 import { layerText } from "../../../config/conceptKinds.js";
@@ -35,6 +36,7 @@ import { PageLayoutItemFields } from "./PageLayoutItemFields";
 import { PageSection } from "./PageSection";
 import { PageShaderFields } from "./PageShaderFields";
 import { PageLinkFields, PageRouteFields } from "./PageSiteFields";
+import { PageStackFields } from "./PageStackFields";
 import { PageTooltipFields } from "./PageTooltipFields";
 import { PageVariantFields, selectedComponent } from "./PageVariantFields";
 import { useSiteComponentActions } from "./siteComponents";
@@ -375,6 +377,7 @@ function ElementSettings({
           )}
         </PageSection>
       )}
+      <PageStackFields element={element} onChange={patchElement} />
       {/* What it is and how it looks, then how it behaves, as Framer orders it. */}
       {isArtwork ? (
         <PageSection title="Layout and tooltip">
@@ -485,21 +488,26 @@ export function PageCanvasInspector({
   return (
     <aside aria-label="Properties" className="page-builder__inspector">
       <VariantsEditedElsewhere.Provider value>
-        {editor.selection.length > 1 ? (
-          <p className="page-builder__hint" role="status">
-            {editor.selection.length} layers selected. Dragging, arrow keys, ⌘D
-            and Delete act on all of them; the fields below edit the first.
-          </p>
-        ) : null}
-        {editor.element && inInstance ? (
-          <PageInstanceFields editor={editor} />
-        ) : null}
-        {editor.element && !inInstance ? (
-          <ElementSettings editor={editor} onEditComponent={onEditComponent} />
-        ) : null}
-        {editor.element ? null : (
-          <PageSettings editor={editor} onEditComponent={onEditComponent} />
-        )}
+        <StackEditedElsewhere.Provider value>
+          {editor.selection.length > 1 ? (
+            <p className="page-builder__hint" role="status">
+              {editor.selection.length} layers selected. Dragging, arrow keys,
+              ⌘D and Delete act on all of them; the fields below edit the first.
+            </p>
+          ) : null}
+          {editor.element && inInstance ? (
+            <PageInstanceFields editor={editor} />
+          ) : null}
+          {editor.element && !inInstance ? (
+            <ElementSettings
+              editor={editor}
+              onEditComponent={onEditComponent}
+            />
+          ) : null}
+          {editor.element ? null : (
+            <PageSettings editor={editor} onEditComponent={onEditComponent} />
+          )}
+        </StackEditedElsewhere.Provider>
       </VariantsEditedElsewhere.Provider>
     </aside>
   );

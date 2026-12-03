@@ -1,5 +1,5 @@
 import { ChevronDown, Copy, Trash2 } from "lucide-react";
-import { type ReactNode, useEffect, useId, useRef } from "react";
+import { type ReactNode, useContext, useEffect, useId, useRef } from "react";
 import type { BrandKitDoc } from "../../../config/brandKit.js";
 import { takesFocus } from "../../../config/conceptFocus.js";
 import { takesHover } from "../../../config/conceptHover.js";
@@ -53,11 +53,16 @@ import {
   ToastGroup,
 } from "./ReviewConceptCardFields";
 import { ReviewConceptContentField } from "./ReviewConceptContentField";
+import { StackEditedElsewhere } from "./stackPanel";
 
 type Patch = Partial<ReviewConceptElement>;
 
 const OPTION_KINDS = new Set(["select", "tabs", "menu"]);
 const titledKinds = new Set(["card", "alert"]);
+/** Kinds whose words, if any, are set elsewhere or that hold none. */
+const NO_CONTENT = new Set(
+  "table icon text avatar image logo navbar group".split(" ")
+);
 const INPUT_TYPES = optionsOf([
   ["text", "Text"],
   ["email", "Email"],
@@ -266,13 +271,7 @@ function KindGroups({
         </ConceptGroup>
       )}
       {/* A logo is its picture and a navbar its slots: no text of their own. */}
-      {element.kind === "table" ||
-      element.kind === "icon" ||
-      element.kind === "text" ||
-      element.kind === "avatar" ||
-      element.kind === "image" ||
-      element.kind === "logo" ||
-      element.kind === "navbar" ||
+      {NO_CONTENT.has(element.kind) ||
       lookOnly ||
       !canEditAnyProp(
         "text",
@@ -504,6 +503,7 @@ export function ReviewConceptElementFields({
   );
   const bodyId = useId();
   const linkedStyle = styles.find((style) => style.id === element.styleId);
+  const sizedElsewhere = useContext(StackEditedElsewhere);
   const allowedProps = new Set<ConceptStyleProp>(
     linkedStyle
       ? componentPropsOf(linkedStyle)
@@ -635,7 +635,7 @@ export function ReviewConceptElementFields({
               onChange={onChange}
             />
           ) : null}
-          {canEditProp("flex") ? (
+          {canEditProp("flex") && !sizedElsewhere ? (
             <ConceptFlexFields
               flex={element.flex}
               onChange={(flex) => onChange({ flex })}

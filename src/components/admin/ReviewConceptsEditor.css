@@ -773,3 +773,13 @@
   gap: 0.375rem;
   align-items: center;
 }
+
+/* The stateful toggle's words are longer than one column: give it the row. */
+.component-state__toggle {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.component-state__toggle > button {
+  max-width: 100%;
+  white-space: normal;
+}

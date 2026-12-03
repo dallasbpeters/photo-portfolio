@@ -1,0 +1,155 @@
+import { act } from "react";
+import { afterEach, expect, it, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import {
+  createConcept,
+  createConceptElement,
+} from "../../../../config/conceptDefaults.js";
+import type { PageDesign } from "../../../../config/pageDesign.js";
+import {
+  cleanup,
+  host,
+  kit,
+  latest,
+  mount,
+} from "../../../../src/boards/pages/pageCanvasTestHarness";
+
+vi.mock("../../../../src/boards/brand/ActiveBrand", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("../../../../src/boards/brand/ActiveBrand")
+  >()),
+  useActiveBrand: () => ({ kit, kits: [kit] }),
+}));
+
+afterEach(cleanup);
+
+const heading = { ...createConceptElement("text"), fontSize: 48, text: "Hi" };
+const one = { ...createConceptElement("button"), text: "One" };
+const two = { ...createConceptElement("button"), text: "Two" };
+const stack = {
+  ...createConceptElement("group"),
+  group: { elements: [one, two] },
+};
+const design: PageDesign = {
+  boxes: {
+    [heading.id]: { height: 120, width: 600, x: 40, y: 40 },
+    [stack.id]: { height: 80, width: 600, x: 40, y: 200 },
+  },
+  concept: { ...createConcept(), elements: [heading, stack] },
+  height: 600,
+  kitId: kit.id,
+  version: 1,
+  width: 1000,
+};
+
+const widths = page.getByRole("navigation", { name: "Breakpoints" });
+const pick = (id: string) =>
+  userEvent.click(
+    host.querySelector<HTMLElement>(`[data-move-id="${id}"]`) as HTMLElement
+  );
+const drawnSize = () =>
+  host.querySelector<HTMLElement>(
+    `.page-design__sheet [data-page-layer="${heading.id}"] div`
+  )?.style.fontSize;
+
+it("sets a heading's type size for phone alone, then matches desktop again", async () => {
+  await page.viewport(1440, 900);
+  await mount(design);
+  await userEvent.click(widths.getByRole("button", { name: "Phone" }));
+  await pick(heading.id);
+  const size = page.getByRole("spinbutton", { exact: true, name: "Size" });
+  await expect.element(size).toHaveValue(48);
+  await userEvent.fill(size, "28");
+  // Phone draws its own size; desktop keeps 48.
+  expect(latest?.concept.elements[0]?.fontSize).toBe(48);
+  expect(latest?.breakpoints?.phone?.styles?.[heading.id]).toEqual({
+    fontSize: 28,
+  });
+  expect(drawnSize()).toBe("28px");
+  await expect
+    .element(page.getByText("Set for phone: type size."))
+    .toBeVisible();
+  // Words typed at phone change every width.
+  const words = page.getByRole("textbox", { name: "Text content" });
+  await userEvent.fill(words, "Hello");
+  expect(latest?.concept.elements[0]?.text).toBe("Hello");
+
+  await userEvent.click(widths.getByRole("button", { name: "Desktop" }));
+  expect(drawnSize()).toBe("48px");
+
+  await userEvent.click(widths.getByRole("button", { name: "Phone" }));
+  await act(() => page.getByRole("button", { name: "Match desktop" }).click());
+  expect(latest?.breakpoints?.phone?.styles?.[heading.id]).toBeUndefined();
+  expect(drawnSize()).toBe("48px");
+});
+
+it("sets a stack's direction under its size, and stacks it differently on phone", async () => {
+  await page.viewport(1440, 900);
+  await mount(design);
+  await pick(stack.id);
+  const inspector = host.querySelector(".page-builder__inspector");
+  const titles = [
+    ...(inspector?.querySelectorAll(".page-builder__section > summary") ?? []),
+  ].map((title) => title.textContent?.trim());
+  expect(titles.indexOf("Stack")).toBe(titles.indexOf("Position and size") + 1);
+  // The group's own fields don't repeat the stack controls or its layers.
+  expect(
+    page.getByRole("combobox", { name: "Group layout" }).query()
+  ).toBeNull();
+  await userEvent.click(page.getByRole("button", { name: "Horizontal" }));
+  expect(latest?.concept.elements[1]?.group?.layout).toBe("row");
+  const items = () =>
+    host.querySelector<HTMLElement>(
+      `.page-design__sheet [data-page-layer="${stack.id}"] .concept-slot__items`
+    )?.dataset.direction;
+  expect(items()).toBe("row");
+
+  await userEvent.click(widths.getByRole("button", { name: "Phone" }));
+  await pick(stack.id);
+  await expect
+    .element(page.getByRole("button", { name: "Horizontal" }))
+    .toHaveAttribute("aria-pressed", "true");
+  await userEvent.click(page.getByRole("button", { name: "Vertical" }));
+  expect(items()).toBe("column");
+  expect(latest?.concept.elements[1]?.group?.layout).toBe("row");
+  expect(latest?.breakpoints?.phone?.styles?.[stack.id]).toEqual({
+    stack: { layout: "column" },
+  });
+  // Its layers stay shared: none was copied into the phone's own.
+  expect(latest?.concept.elements[1]?.group?.elements).toHaveLength(2);
+});
+
+it("sizes a layer in a stack for phone alone, with no Hide for a nested layer", async () => {
+  await page.viewport(1440, 900);
+  await mount(design);
+  await userEvent.click(widths.getByRole("button", { name: "Phone" }));
+  const words = host.querySelector(
+    `.page-design__sheet [data-concept-id="${two.id}"] > *`
+  );
+  const at = words?.getBoundingClientRect();
+  const doubleClick = () =>
+    act(() =>
+      host.querySelector(`[data-move-id="${stack.id}"]`)?.dispatchEvent(
+        new MouseEvent("dblclick", {
+          bubbles: true,
+          clientX: (at?.left ?? 0) + 4,
+          clientY: (at?.top ?? 0) + 4,
+        })
+      )
+    );
+  await doubleClick();
+  await act(() => page.getByRole("combobox", { name: "Width" }).click());
+  await act(() => page.getByRole("option", { name: "Fill" }).click());
+  expect(
+    latest?.breakpoints?.phone?.styles?.[two.id]?.layoutItem
+  ).toMatchObject({ width: { mode: "fill" } });
+  expect(latest?.concept.elements[1]?.group?.elements[1]?.layoutItem).toBe(
+    undefined
+  );
+  await expect
+    .element(page.getByText("Set for phone: width and height."))
+    .toBeVisible();
+  expect(
+    page.getByRole("button", { name: "Hide on phone" }).query()
+  ).toBeNull();
+});

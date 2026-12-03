@@ -1,3 +1,4 @@
+import type { BreakpointStyle } from "./pageBreakpointStyle.js";
 import type { PageBox, PageDesign } from "./pageDesign.js";
 import type { BreakpointOverride, NarrowBreakpoint } from "./pageRoute.js";
 
@@ -30,7 +31,7 @@ export const withBoxesAt = (
 ): PageDesign =>
   withOverride(page, at, (o) => ({ ...o, boxes: { ...o.boxes, ...boxes } }));
 
-/** Back to the desktop box, scaled across. */
+/** Back to desktop: its box scaled across, and its sizes and stack. */
 export const resetBoxAt = (
   page: PageDesign,
   at: NarrowBreakpoint,
@@ -38,7 +39,29 @@ export const resetBoxAt = (
 ): PageDesign =>
   withOverride(page, at, (o) => {
     const { [id]: _placed, ...boxes } = o.boxes;
-    return { ...o, boxes };
+    const { [id]: _styled, ...styles } = o.styles ?? {};
+    return { ...o, boxes, styles };
+  });
+
+/** Every layer's sizes and stacks at this width, at once. */
+export const withStylesAt = (
+  page: PageDesign,
+  at: NarrowBreakpoint,
+  styles: Record<string, BreakpointStyle>
+): PageDesign => withOverride(page, at, (o) => ({ ...o, styles }));
+
+/** A layer's sizes and stack at this width; an empty style follows desktop. */
+export const withStyleAt = (
+  page: PageDesign,
+  at: NarrowBreakpoint,
+  id: string,
+  style: BreakpointStyle
+): PageDesign =>
+  withOverride(page, at, (o) => {
+    const { [id]: _old, ...styles } = o.styles ?? {};
+    return Object.keys(style).length > 0
+      ? { ...o, styles: { ...styles, [id]: style } }
+      : { ...o, styles };
   });
 
 /** Left out at this width, or brought back. */
@@ -68,8 +91,12 @@ export const isHiddenAt = (
   id: string
 ) => Boolean(page.breakpoints?.[at]?.hidden.includes(id));
 
+/** Whether a layer differs from desktop here, in place or in style. */
 export const isPlacedAt = (
   page: PageDesign,
   at: NarrowBreakpoint,
   id: string
-) => Boolean(page.breakpoints?.[at]?.boxes[id]);
+) =>
+  Boolean(
+    page.breakpoints?.[at]?.boxes[id] || page.breakpoints?.[at]?.styles?.[id]
+  );
