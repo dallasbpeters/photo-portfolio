@@ -88,3 +88,32 @@ it("keeps a section's fill, background image and layout, and drops bad ones", ()
   expect(bad?.image).toBeUndefined();
   expect(bad?.layout?.headingSize).toBe("large");
 });
+
+it("keeps a section's slot with any components, laid out its own way", () => {
+  const [section, stage] = cleanPageSections([
+    {
+      anchor: "work",
+      id: "work",
+      placement: "section",
+      slot: {
+        elements: [
+          {
+            id: "card",
+            kind: "card",
+            slots: { body: { elements: [{ id: "b", kind: "button" }] } },
+          },
+        ],
+        gap: 24,
+        layout: "grid",
+      },
+    },
+    { anchor: "menu", id: "menu", placement: "stage", slot: { elements: [] } },
+  ]);
+  expect(section?.slot?.layout).toBe("grid");
+  expect(section?.slot?.gap).toBe(24);
+  // A card in the slot is a top-level element: it keeps its own slots.
+  expect(section?.slot?.elements[0]?.slots?.body?.elements[0]?.kind).toBe(
+    "button"
+  );
+  expect(stage?.slot).toBeUndefined();
+});

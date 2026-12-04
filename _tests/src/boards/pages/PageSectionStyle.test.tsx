@@ -165,3 +165,35 @@ it("points the menu's links at the Content sections", () => {
     { label: "about", link: "#about", newTab: false, tint: "#C9B79C" },
   ]);
 });
+
+it("draws the components in a section's slot, in the slot's layout", async () => {
+  await mount({
+    boxes: {},
+    concept: { ...createConcept(), elements: [] },
+    height: 600,
+    kitId: null,
+    sections: cleanPageSections([
+      {
+        anchor: "work",
+        heading: "Work",
+        id: "work",
+        placement: "section",
+        slot: {
+          elements: [
+            { id: "a", kind: "button", text: "First" },
+            { id: "b", kind: "button", text: "Second" },
+          ],
+          layout: "row",
+        },
+      },
+    ]),
+    version: 1,
+    width: 900,
+  });
+  const items = host.querySelector<HTMLElement>(
+    "#work .site-section__slot .concept-slot__items"
+  );
+  expect(items?.dataset.direction).toBe("row");
+  expect(items?.textContent).toContain("First");
+  expect(items?.textContent).toContain("Second");
+});

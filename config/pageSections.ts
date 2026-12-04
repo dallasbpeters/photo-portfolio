@@ -1,7 +1,9 @@
+import { type ConceptSlot, cleanSlot } from "./conceptSlots.js";
 import { cleanFramerProps, type FramerValue } from "./framerComponent.js";
 import { cleanKitShader, type KitShader } from "./kitShaders.js";
 import { slugify } from "./pageRoute.js";
 import { cleanSectionStyle, type SectionStyle } from "./pageSectionStyle.js";
+import { cleanElement } from "./reviewConcept.js";
 import { cleanSectionFont, type SectionFont } from "./sectionFont.js";
 
 export interface PageContentSection extends SectionStyle {
@@ -18,6 +20,13 @@ export interface PageContentSection extends SectionStyle {
   placement: "hero" | "section" | "footer" | "stage";
   shader?: KitShader;
   shaderOpacity?: number;
+  /**
+   * The section's slot: any page component (cards, buttons, images, Framer
+   * components…), laid out the slot's way (column, row or grid, gap, align,
+   * padding). Its elements sit at the top level, so a card in it has slots
+   * of its own.
+   */
+  slot?: ConceptSlot;
   /** The Stage header's settings, by the Stage Menu's property names. */
   stage?: Record<string, FramerValue>;
 }
@@ -49,6 +58,12 @@ const placementOf = (
   }
   return "section";
 };
+
+/** A stored slot, its elements cleaned as top-level ones; none for the Stage header. */
+const slotOf = (raw: unknown, placement: PageContentSection["placement"]) =>
+  raw && typeof raw === "object" && placement !== "stage"
+    ? { slot: cleanSlot(raw, -1, cleanElement) }
+    : {};
 
 export function cleanPageSections(value: unknown): PageContentSection[] {
   if (!Array.isArray(value)) {
@@ -94,6 +109,7 @@ export function cleanPageSections(value: unknown): PageContentSection[] {
       placement,
       ...(placement === "stage" ? { stage: cleanFramerProps(item.stage) } : {}),
       ...cleanSectionStyle(item),
+      ...slotOf(item.slot, placement),
       ...(shader
         ? {
             shader,

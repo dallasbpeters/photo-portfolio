@@ -23,6 +23,13 @@
   position: relative;
   max-width: var(--section-max, 64rem);
 }
+/* The section's slot: components laid out the slot's own way. */
+.site-section__slot {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--section-max, 64rem);
+}
 .site-section h1,
 .site-section h2 {
   margin: 0 0 0.4em;

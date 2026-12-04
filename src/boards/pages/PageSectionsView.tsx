@@ -4,13 +4,16 @@ import {
   type SectionLayout,
 } from "../../../config/pageSectionStyle.js";
 import type { PageContentSection } from "../../../config/pageSections.js";
+import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import type { SectionFont } from "../../../config/sectionFont.js";
 import {
   STAGE_BAR_HEIGHT,
   STAGE_PLACEMENT,
   stageComponentOf,
 } from "../../../config/stageHeader.js";
+import { Slot } from "../../components/review/ConceptSlotsView";
 import { FramerFrame } from "../../components/review/FramerFrame";
+import { ReviewConceptElementView } from "../../components/review/ReviewConceptElementView";
 import { PageSectionShader } from "./PageSectionShader";
 import "./PageSectionsView.css";
 
@@ -40,6 +43,11 @@ const layoutStyle = (layout?: SectionLayout): CSSProperties | undefined =>
           : {}),
       } as CSSProperties)
     : undefined;
+
+/** A component in a section's slot, drawn as it is on the page. */
+const drawElement = (element: ReviewConceptElement) => (
+  <ReviewConceptElementView element={element} key={element.id} />
+);
 
 /** A section's words: eyebrow, heading, body and link, in its own fonts. */
 function SectionCopy({
@@ -166,6 +174,11 @@ export function PageSectionsView({
                 />
               ) : null}
               <SectionCopy heading={Heading} section={section} />
+              {section.slot?.elements.length ? (
+                <div className="site-section__slot">
+                  <Slot draw={drawElement} name="body" slot={section.slot} />
+                </div>
+              ) : null}
             </Tag>
           );
         }) ?? null}

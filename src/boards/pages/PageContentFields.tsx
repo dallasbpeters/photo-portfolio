@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { PageContentSection } from "../../../config/pageSections.js";
 import { cleanSectionFont } from "../../../config/sectionFont.js";
+import { SlotFields } from "../../components/admin/ConceptSlotFields";
 import { ColorWell } from "../ColorWell";
 import { FramerFontField } from "./FramerFontField";
 import { FramerBrandContext } from "./FramerImageField";
@@ -154,6 +155,14 @@ export function PageContentFields({ editor }: { editor: Editor }) {
                 value={String(
                   section.bodyFont?.color ?? editor.page.concept.color
                 )}
+              />
+              <SlotFields
+                brandDoc={editor.doc}
+                depth={-1}
+                label="Section slot"
+                listLabel="In the section"
+                onChange={(slot) => change({ slot })}
+                slot={section.slot ?? { elements: [] }}
               />
               <PageSectionStyleFields
                 brandDoc={editor.doc}
