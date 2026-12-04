@@ -429,7 +429,7 @@ it("renders each section destination just once with editable text above its shad
     doc.querySelector("#mission iframe")?.getAttribute("srcdoc")
   ).toContain("Grain");
   expect(doc.querySelector<HTMLElement>("#mission h2")?.style.fontSize).toBe(
-    "48px"
+    "min(48px, 14cqi)"
   );
   expect(doc.querySelector("#mission .site-section__body")?.textContent).toBe(
     "The mission text."

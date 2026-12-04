@@ -3,6 +3,7 @@ import {
   type BreakpointStyle,
   cleanBreakpointStyles,
 } from "./pageBreakpointStyle.js";
+import { cleanFrameGrid, type FrameGrid } from "./pageFrameGrid.js";
 
 /**
  * A page frame as one page of a website.
@@ -69,6 +70,8 @@ export type PageLink =
 export interface BreakpointOverride {
   /** Boxes placed for this width, by element id. */
   boxes: Record<string, RouteBox>;
+  /** This width's own layout grid; without one it uses desktop's. */
+  grid?: FrameGrid;
   /** The page's height at this width; null keeps the desktop height. */
   height: number | null;
   /** Element ids left out at this width. */
@@ -226,8 +229,12 @@ const cleanOverride = (
       ? Math.round(bounded(value.height, 200, MAX_HEIGHT, 900))
       : null;
   const styles = cleanBreakpointStyles(value.styles, layerIds);
+  const grid = isRecord(value.grid)
+    ? cleanFrameGrid(value.grid as Partial<FrameGrid>, new Set(ids))
+    : undefined;
   return {
     boxes,
+    ...(grid ? { grid } : {}),
     height,
     hidden,
     ...(Object.keys(styles).length > 0 ? { styles } : {}),

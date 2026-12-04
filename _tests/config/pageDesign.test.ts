@@ -115,3 +115,35 @@ it("preserves the placed artwork proportions when inheriting a phone layout", ()
   };
   expect(pageAt(design, "phone").boxes[logo.id].height).toBe(80);
 });
+
+it("lays out tablet and phone with the desktop grid, until a width has its own", () => {
+  const design = page();
+  const id = design.concept.elements[0]?.id ?? "";
+  const cell = { column: 1, columnSpan: 1, row: 31, rowSpan: 1 };
+  design.grid = {
+    cells: { [id]: cell },
+    columns: "1fr",
+    enabled: true,
+    gap: 0,
+    rows: "1fr 100px",
+  };
+  // A footer placed by the grid stays at the foot on a phone.
+  expect(pageAt(design, "phone").grid?.cells[id]).toEqual(cell);
+  // The phone's own grid wins, and desktop keeps its own.
+  const own = { ...design.grid, cells: { [id]: { ...cell, row: 1 } } };
+  const saved = cleanPageDesign({
+    ...design,
+    breakpoints: { phone: { boxes: {}, grid: own, height: null, hidden: [] } },
+  });
+  expect(saved && pageAt(saved, "phone").grid?.cells[id]?.row).toBe(1);
+  expect(saved?.grid?.cells[id]?.row).toBe(31);
+  // A layer placed by hand at that width: that width draws from boxes.
+  design.breakpoints = {
+    tablet: {
+      boxes: { [id]: { height: 50, width: 200, x: 0, y: 0 } },
+      height: null,
+      hidden: [],
+    },
+  };
+  expect(pageAt(design, "tablet").grid).toBeUndefined();
+});

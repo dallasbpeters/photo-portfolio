@@ -431,17 +431,14 @@ export function PageCanvasEditor({
                         return;
                       }
                       const placed = grid.cells[id];
-                      editor.write({
-                        ...editor.resolved,
-                        grid: {
-                          ...grid,
-                          cells: {
-                            ...grid.cells,
-                            [id]: {
-                              ...cell,
-                              columnSpan: placed?.columnSpan ?? 1,
-                              rowSpan: placed?.rowSpan ?? 1,
-                            },
+                      editor.setGrid({
+                        ...grid,
+                        cells: {
+                          ...grid.cells,
+                          [id]: {
+                            ...cell,
+                            columnSpan: placed?.columnSpan ?? 1,
+                            rowSpan: placed?.rowSpan ?? 1,
                           },
                         },
                       });

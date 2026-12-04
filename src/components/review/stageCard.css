@@ -5,7 +5,10 @@
   align-content: center;
   width: 100%;
   min-height: 100%;
-  padding: clamp(1.5rem, 7vw, 7rem);
+  /* Sized by the card, not the window: the canvas shows a phone-wide card
+   * in a desktop-wide window. Its words read the card's width (cqi). */
+  padding: clamp(1.5rem, 7%, 7rem);
+  container-type: inline-size;
   background-position: center;
   background-size: cover;
   isolation: isolate;
@@ -19,15 +22,16 @@
 .stage-card-copy h2 {
   margin: 0 0 0.4em;
   font:
-    500 clamp(2.1rem, 5vw, 5.5rem) / 1.04 system-ui,
+    500 clamp(2.1rem, 7cqi, 5.5rem) / 1.04 system-ui,
     sans-serif;
   letter-spacing: -0.045em;
-  overflow-wrap: anywhere;
+  /* Whole words: a word breaks only when it can't fit a line by itself. */
+  overflow-wrap: break-word;
 }
 .stage-card-copy p {
   max-width: 65ch;
   margin: 1em 0;
-  font-size: clamp(1rem, 1.4vw, 1.35rem);
+  font-size: clamp(1rem, 2.2cqi, 1.35rem);
   line-height: 1.55;
   white-space: pre-line;
 }
@@ -65,7 +69,7 @@
 }
 .stage-card-peek .stage-card-content {
   justify-items: end;
-  padding: clamp(1rem, 3vw, 3rem);
+  padding: clamp(1rem, 3%, 3rem);
 }
 .stage-card-peek .stage-card-copy {
   width: min(38vw, 100%);

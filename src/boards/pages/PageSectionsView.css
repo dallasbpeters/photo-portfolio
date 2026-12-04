@@ -4,7 +4,11 @@
   display: grid;
   align-content: center;
   min-height: 55vh;
-  padding: clamp(2rem, 8vw, 8rem);
+  /* Sized by the page, not the window: the builder shows a phone-wide page
+   * in a desktop-wide window. Padding reads the page's width (%), words the
+   * section's (cqi). */
+  padding: clamp(2rem, 8%, 8rem);
+  container-type: inline-size;
   color: inherit;
   scroll-margin-top: 1rem;
   isolation: isolate;
@@ -38,15 +42,15 @@
   overflow-wrap: break-word;
 }
 .site-section h1 {
-  font-size: clamp(2.25rem, 6vw, 6rem);
+  font-size: clamp(2.25rem, 6cqi, 6rem);
 }
 .site-section h2 {
-  font-size: clamp(2rem, 4vw, 4rem);
+  font-size: clamp(2rem, 4cqi, 4rem);
 }
 .site-section__body {
   max-width: 68ch;
   margin: 1em 0;
-  font-size: clamp(1rem, 1.5vw, 1.4rem);
+  font-size: clamp(1rem, 1.5cqi, 1.4rem);
   line-height: 1.5;
   white-space: pre-line;
 }
@@ -59,28 +63,28 @@
   padding: 0;
 }
 .site-section[data-padding="compact"] {
-  padding: clamp(1rem, 3vw, 2.5rem);
+  padding: clamp(1rem, 3%, 2.5rem);
 }
 .site-section[data-padding="spacious"] {
-  padding: clamp(3rem, 12vw, 12rem);
+  padding: clamp(3rem, 12%, 12rem);
 }
 .site-section[data-heading-size="small"] h1,
 .site-section[data-heading-size="small"] h2 {
-  font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+  font-size: clamp(1.5rem, 2.5cqi, 2.25rem);
 }
 .site-section[data-heading-size="medium"] h1,
 .site-section[data-heading-size="medium"] h2 {
-  font-size: clamp(1.75rem, 4vw, 3.5rem);
+  font-size: clamp(1.75rem, 4cqi, 3.5rem);
 }
 .site-section[data-heading-size="large"] h1 {
-  font-size: clamp(2.25rem, 6vw, 6rem);
+  font-size: clamp(2.25rem, 6cqi, 6rem);
 }
 .site-section[data-heading-size="large"] h2 {
-  font-size: clamp(2rem, 4vw, 4rem);
+  font-size: clamp(2rem, 4cqi, 4rem);
 }
 .site-section[data-heading-size="huge"] h1,
 .site-section[data-heading-size="huge"] h2 {
-  font-size: clamp(3rem, 9vw, 9rem);
+  font-size: clamp(3rem, 9cqi, 9rem);
 }
 .site-section[data-align="center"] .site-section__body {
   margin-inline: auto;

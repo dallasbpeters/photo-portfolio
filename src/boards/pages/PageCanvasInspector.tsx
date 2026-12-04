@@ -78,14 +78,12 @@ function PlacementFields({
     return null;
   }
   const grid =
+    editor.layout.grid ??
     editor.page.grid ??
     workspaceGrid(editor.page, editor.step?.elements ?? []) ??
     DEFAULT_FRAME_GRID;
   const saveGrid = (next: typeof grid) =>
-    editor.write({
-      ...editor.resolved,
-      grid: { ...next, enabled: true },
-    });
+    editor.setGrid({ ...next, enabled: true });
   if (box && editor.layout.grid?.enabled) {
     return (
       <>

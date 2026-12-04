@@ -24,7 +24,7 @@ import {
   withOverrides,
 } from "../../../config/conceptStyle.js";
 import type { KitShader } from "../../../config/kitShaders.js";
-import { withBoxesAt } from "../../../config/pageBreakpointEdit.js";
+import { withBoxesAt, withGridAt } from "../../../config/pageBreakpointEdit.js";
 import {
   copyLayers,
   type LayerClip,
@@ -38,6 +38,7 @@ import {
   pageAt,
   pageDesignOf,
 } from "../../../config/pageDesign.js";
+import type { FrameGrid } from "../../../config/pageFrameGrid.js";
 import {
   type DropPosition,
   movePageLayer,
@@ -285,6 +286,9 @@ export const usePageCanvas = (
         : { ...resolved, boxes: { ...page.boxes, ...next } }
     );
   const setBox = (id: string, next: PageBox) => setBoxes({ [id]: next });
+  /** The layout grid at the breakpoint being edited: tablet and phone keep their own. */
+  const setGrid = (grid: FrameGrid) =>
+    write(narrow ? withGridAt(resolved, narrow, grid) : { ...resolved, grid });
   const layoutBox =
     narrow && element && rootIndex >= 0
       ? (layout.boxes[element.id] ?? null)
@@ -526,6 +530,7 @@ export const usePageCanvas = (
     setBoxes,
     setBreakpoint,
     setCms,
+    setGrid,
     setIndex,
     setPlaying,
     setSelected,

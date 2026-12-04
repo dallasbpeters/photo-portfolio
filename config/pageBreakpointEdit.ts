@@ -1,5 +1,6 @@
 import type { BreakpointStyle } from "./pageBreakpointStyle.js";
 import type { PageBox, PageDesign } from "./pageDesign.js";
+import type { FrameGrid } from "./pageFrameGrid.js";
 import type { BreakpointOverride, NarrowBreakpoint } from "./pageRoute.js";
 
 /**
@@ -30,6 +31,13 @@ export const withBoxesAt = (
   boxes: Record<string, PageBox>
 ): PageDesign =>
   withOverride(page, at, (o) => ({ ...o, boxes: { ...o.boxes, ...boxes } }));
+
+/** This width's own layout grid: moves in the grid change this width only. */
+export const withGridAt = (
+  page: PageDesign,
+  at: NarrowBreakpoint,
+  grid: FrameGrid
+): PageDesign => withOverride(page, at, (o) => ({ ...o, grid }));
 
 /** Back to desktop: its box scaled across, and its sizes and stack. */
 export const resetBoxAt = (

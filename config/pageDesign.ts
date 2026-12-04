@@ -174,8 +174,9 @@ export const pageDesignOf = (
 /**
  * The page as it is laid out at one breakpoint: the narrow width, its own
  * boxes where it has them and the desktop boxes scaled across where not, and
- * its hidden elements left out. Desktop is the page itself. A frame grid is a
- * desktop layout, so narrow widths draw from boxes alone.
+ * its hidden elements left out. Desktop is the page itself. A width with
+ * its own layout grid uses it; otherwise desktop's grid lays it out too,
+ * until a layer is placed by hand at that width (then boxes alone).
  */
 export const pageAt = (
   page: PageDesign,
@@ -211,9 +212,14 @@ export const pageAt = (
     }
     boxes[element.id] = box;
   });
-  const { grid: _desktopGrid, ...rest } = page;
+  const placedHere = Object.keys(override?.boxes ?? {}).length > 0;
+  const { grid: desktopGrid, ...rest } = page;
+  const grid =
+    override?.grid ??
+    (desktopGrid?.enabled && !placedHere ? desktopGrid : undefined);
   return {
     ...rest,
+    ...(grid ? { grid } : {}),
     boxes,
     concept: {
       ...page.concept,

@@ -48,3 +48,20 @@ it("draws the menu's own slots as markup for the published page", () => {
   expect(cards?.slots?.panelBottom).toContain('class="stm-slot-body"');
   expect(cards?.slots?.start).toBeUndefined();
 });
+
+it("shrinks a card's set title and body sizes to fit a narrow page", () => {
+  const cards = stageCardMarkup({
+    name: "Stage header",
+    props: {
+      frontCard: {
+        sectionBodyFont: { fontSize: "2rem" },
+        sectionText: "Body",
+        sectionTitle: "Where scientific knowledge",
+        sectionTitleFont: { fontSize: 120 },
+      },
+    },
+    url: `https://app.example.com${STAGE_MODULE_PATH}`,
+  });
+  expect(cards?.front).toContain("font-size:min(120px,14cqi)");
+  expect(cards?.front).toContain("font-size:min(2rem,6cqi)");
+});

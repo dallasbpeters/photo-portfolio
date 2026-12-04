@@ -43,7 +43,10 @@ const properties = {
   lineHeight: "line-height",
   textAlign: "text-align",
 };
-function fontCss(value?: SectionFont) {
+/** The most of the card's width (cqi) a title or body size may take. */
+const FIT_CQI = { body: 6, title: 14 } as const;
+
+function fontCss(value?: SectionFont, fit?: keyof typeof FIT_CQI) {
   const styles: string[] = [];
   for (const [key, prop] of Object.entries(properties)) {
     const raw = value?.[key];
@@ -52,7 +55,11 @@ function fontCss(value?: SectionFont) {
     }
     const px =
       typeof raw === "number" && ["fontSize", "letterSpacing"].includes(key);
-    styles.push(`${prop}:${raw}${px ? "px" : ""}`);
+    const size = `${raw}${px ? "px" : ""}`;
+    // On a phone a desktop-sized title shrinks to fit, word by word.
+    styles.push(
+      `${prop}:${fit && key === "fontSize" ? `min(${size},${FIT_CQI[fit]}cqi)` : size}`
+    );
   }
   return escapeCardHtml(styles.join(";"));
 }
@@ -204,7 +211,7 @@ function markup(value: FramerValue | undefined, opening = false): string {
     href && string("sectionCtaLabel")
       ? `<a href="${escapeCardHtml(href)}">${escapeCardHtml(string("sectionCtaLabel"))}</a>`
       : "";
-  return `<article class="stage-card-content" style="${surface}">${sheets}${background}<div class="stage-card-copy">${title ? `<${tag} style="${fontCss(heading)}">${escapeCardHtml(title)}</${tag}>` : ""}${body ? `<p style="${fontCss(bodyFont)}">${escapeCardHtml(body)}</p>` : ""}${button}</div>${slot}</article>`;
+  return `<article class="stage-card-content" style="${surface}">${sheets}${background}<div class="stage-card-copy">${title ? `<${tag} style="${fontCss(heading, "title")}">${escapeCardHtml(title)}</${tag}>` : ""}${body ? `<p style="${fontCss(bodyFont, "body")}">${escapeCardHtml(body)}</p>` : ""}${button}</div>${slot}</article>`;
 }
 export function stageCardMarkup(
   component: FramerComponent
