@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { type CSSProperties, useContext } from "react";
 import {
   fillCss,
   type SectionLayout,
@@ -13,6 +13,9 @@ import {
 } from "../../../config/stageHeader.js";
 import { Slot } from "../../components/review/ConceptSlotsView";
 import { FramerFrame } from "../../components/review/FramerFrame";
+import { SiteMarkupContext } from "../../components/review/siteStates";
+import { stageCardMarkup } from "../../components/review/stageCardMarkup";
+import "../../components/review/stageCard.css";
 import { ReviewConceptElementView } from "../../components/review/ReviewConceptElementView";
 import { PageSectionShader } from "./PageSectionShader";
 import "./PageSectionsView.css";
@@ -97,15 +100,31 @@ function StageHeader({
   width: number;
 }) {
   const origin = typeof window === "undefined" ? "" : window.location.origin;
+  const component = stageComponentOf(section.stage ?? {}, origin);
+  // On the canvas only the bar runs, in its own frame: the opening card is
+  // drawn here, on the page under it. Where the page plays, the menu draws it.
+  const front = useContext(SiteMarkupContext)
+    ? ""
+    : (stageCardMarkup(component)?.front ?? "");
   return (
-    <div className="site-stage" data-site-stage={section.id}>
-      <FramerFrame
-        component={stageComponentOf(section.stage ?? {}, origin)}
-        height={STAGE_BAR_HEIGHT}
-        layerId={`stage-${section.id}`}
-        width={width}
-      />
-    </div>
+    <>
+      {front ? (
+        <div
+          className="site-stage-front"
+          // Card markup is escaped as it is built (stageCardMarkup).
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: built from escaped values
+          dangerouslySetInnerHTML={{ __html: front }}
+        />
+      ) : null}
+      <div className="site-stage" data-site-stage={section.id}>
+        <FramerFrame
+          component={component}
+          height={STAGE_BAR_HEIGHT}
+          layerId={`stage-${section.id}`}
+          width={width}
+        />
+      </div>
+    </>
   );
 }
 

@@ -203,3 +203,29 @@ it("draws the components in a section's slot, in the slot's layout", async () =>
   );
   expect(getComputedStyle(heading).textTransform).toBe("none");
 });
+
+it("draws the Stage header's opening card on the canvas, under its bar", async () => {
+  await mount({
+    boxes: {},
+    concept: { ...createConcept(), elements: [] },
+    height: 600,
+    kitId: null,
+    sections: cleanPageSections([
+      {
+        anchor: "menu",
+        id: "menu",
+        placement: "stage",
+        stage: {
+          frontCard: { sectionText: "Body words", sectionTitle: "Opening" },
+        },
+      },
+    ]),
+    version: 1,
+    width: 900,
+  });
+  const front = host.querySelector<HTMLElement>(".site-stage-front");
+  expect(front?.querySelector("h1")?.textContent).toBe("Opening");
+  expect(front?.textContent).toContain("Body words");
+  // The page's own layers stay clickable through it.
+  expect(front && getComputedStyle(front).pointerEvents).toBe("none");
+});

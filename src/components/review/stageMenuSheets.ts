@@ -20,8 +20,14 @@ export function observeStageMenuSheets(
   if (!(cards || images.some(Boolean))) {
     return;
   }
+  // A Stage header sits beside the page's layouts, not in one: its cards go
+  // on the sheet that is showing (one per layout: desktop, tablet, phone).
   const page =
-    root.closest<HTMLElement>(".page-design__sheet") ?? root.parentElement;
+    root.closest<HTMLElement>(".page-design__sheet") ??
+    Array.from(doc.querySelectorAll<HTMLElement>(".page-design__sheet")).find(
+      (sheet) => sheet.getClientRects().length > 0
+    ) ??
+    root.parentElement;
   const trigger = () => root.querySelector<HTMLElement>(".stm-trigger");
   const dialog = () =>
     doc.getElementById(trigger()?.getAttribute("aria-controls") ?? "");
