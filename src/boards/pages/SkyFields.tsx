@@ -81,8 +81,8 @@ export function SkyFields({
         [
           ["count", "Clouds"],
           ["size", "Cloud size (%)"],
-          ["speed", "Drift speed (%)"],
-          ["parallax", "Rise on scroll (%)"],
+          ["speed", "Drift forward (%)"],
+          ["parallax", "Fly in on scroll (%)"],
         ] as const
       ).map(([key, label]) => (
         <PageNumber

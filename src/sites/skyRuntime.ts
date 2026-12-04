@@ -83,13 +83,20 @@ export function runSky(section: HTMLElement): () => void {
   };
 
   const count = Math.max(0, config.count ?? 14);
-  /** Each cloud: which picture, how far back (0 far, 1 near), where it starts. */
-  const clouds = Array.from({ length: count }, () => ({
-    depth: 0.25 + random() * 0.75,
-    k: Math.floor(random() * Math.max(1, pictures.length)),
-    x: random(),
-    y: random(),
-  })).sort((a, b) => a.depth - b.depth);
+  // The clouds sit in a deep field ahead of the viewer, spread evenly from
+  // near to far, and off the middle a little so the words stay clear.
+  const NEAR = 0.22;
+  const FAR = 3.4;
+  /** Each cloud: which picture, where across and up, how far ahead. */
+  const clouds = Array.from({ length: count }, (_, i) => {
+    const side = random() < 0.5 ? -1 : 1;
+    return {
+      k: Math.floor(random() * Math.max(1, pictures.length)),
+      x: side * (0.18 + random() * 1.05),
+      y: (random() - 0.5) * 1.5,
+      z: NEAR + ((i + random()) / Math.max(1, count)) * (FAR - NEAR),
+    };
+  });
   const stars = Array.from({ length: 140 }, () => ({
     phase: random() * Math.PI * 2,
     r: 0.4 + random() * 1.1,
@@ -118,9 +125,8 @@ export function runSky(section: HTMLElement): () => void {
   const started = win.performance.now();
   let frame = 0;
   let visible = true;
-  const draw = () => {
-    frame = 0;
-    const t = reduced ? 0 : (win.performance.now() - started) / 1000;
+  /** The sky itself: its gradient, and stars at night. */
+  const paintSky = (t: number) => {
     const look = looks[time] ?? looks.day;
     const sky = ctx.createLinearGradient(0, 0, 0, height);
     const stops = look?.stops ?? ["#0f4fd8", "#a9dcff"];
@@ -140,27 +146,52 @@ export function runSky(section: HTMLElement): () => void {
         ctx.fill();
       }
     }
-    const scroll = scrolled();
-    // Clouds recycle through a field taller than the screen as they rise.
-    const field = height * 1.8;
-    const scale = Math.min(1.3, Math.max(0.55, width / 1440));
-    for (const cloud of clouds) {
+  };
+
+  /** The clouds, nearest last, where the scroll and the time put them. */
+  const paintClouds = (t: number) => {
+    // Scrolling flies the viewer forward through the clouds: each grows as
+    // it comes near and slides out past the edges, then waits far ahead
+    // again. They creep forward on their own, slowly, between scrolls.
+    const screens = scrolled() / Math.max(1, height);
+    const travel =
+      screens * 0.9 * ((config.parallax ?? 100) / 100) +
+      t * 0.025 * ((config.speed ?? 100) / 100);
+    const range = FAR - NEAR;
+    const base = width * 0.2 * ((config.size ?? 100) / 100);
+    const placed = clouds
+      .map((cloud) => ({
+        cloud,
+        z: NEAR + ((((cloud.z - NEAR - travel) % range) + range) % range),
+      }))
+      .sort((a, b) => b.z - a.z);
+    for (const { cloud, z } of placed) {
       const sprite = spriteOf(cloud.k);
       if (!sprite) {
         continue;
       }
-      const w =
-        width * 0.34 * cloud.depth * ((config.size ?? 100) / 100) * scale + 40;
+      const scale = 1 / z;
+      const w = base * scale;
       const h = (w * sprite.height) / Math.max(1, sprite.width);
-      const drift = t * 9 * cloud.depth * ((config.speed ?? 100) / 100);
-      const span = width + w;
-      const x = ((((cloud.x * span + drift) % span) + span) % span) - w;
-      const rise =
-        scroll * 0.45 * cloud.depth * ((config.parallax ?? 100) / 100);
-      const y = ((((cloud.y * field - rise) % field) + field) % field) - h;
-      ctx.globalAlpha = 0.5 + 0.5 * cloud.depth;
+      const x = width / 2 + cloud.x * width * 0.5 * scale - w / 2;
+      const y = height / 2 + cloud.y * height * 0.5 * scale - h / 2;
+      // Faint far away, full in the middle distance, gone as it passes.
+      const appear = Math.min(1, (FAR - z) / 0.9);
+      const pass = Math.min(1, (z - NEAR) / 0.35);
+      const alpha = Math.max(0, Math.min(appear, pass));
+      if (alpha <= 0.01) {
+        continue;
+      }
+      ctx.globalAlpha = alpha;
       ctx.drawImage(sprite, x, y, w, h);
     }
+  };
+
+  const draw = () => {
+    frame = 0;
+    const t = reduced ? 0 : (win.performance.now() - started) / 1000;
+    paintSky(t);
+    paintClouds(t);
     ctx.globalAlpha = 1;
     if (visible && !reduced) {
       frame = win.requestAnimationFrame(draw);
