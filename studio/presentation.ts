@@ -16,7 +16,8 @@ const pagePath = (doc?: {boardId?: string; frameId?: string; slug?: string; titl
 
 export const presentation = presentationTool({
   previewUrl: {
-    initial: `${origin}/sanity-preview`,
+    // Opens on the site's home page rather than an empty frame.
+    initial: `${origin}/sanity-preview/home`,
     previewMode: {enable: '/api/sanity-preview?action=enable'},
   },
   resolve: {
@@ -32,6 +33,10 @@ export const presentation = presentationTool({
       }),
     },
     mainDocuments: defineDocuments([
+      {
+        route: '/sanity-preview/home',
+        filter: '_type == "sitePage" && (slug == "home" || home == true)',
+      },
       {
         // A page with no slug of its own goes by its title; this finds the
         // ones whose title is one word, the server resolves the rest.

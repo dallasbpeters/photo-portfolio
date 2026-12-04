@@ -37,6 +37,7 @@ import { parseColorVars } from "../_lib/colorVars.js";
 import { handleCors } from "../_lib/cors.js";
 import { getSql } from "../_lib/db.js";
 import { sanitizeText } from "../_lib/httpUrl.js";
+import { handleSiteAddress } from "../_lib/liveSite.js";
 import { slugify } from "../_lib/pages.js";
 import { parseJsonBody } from "../_lib/parseBody.js";
 import { loadRecipeUses, rowToUseDto } from "../_lib/recipeStore.js";
@@ -465,6 +466,25 @@ async function readOrSave(
   return await handlePatch(sql, user ?? member, id, req, res);
 }
 
+type AdminPart = (
+  sql: ReturnType<typeof getSql>,
+  id: string,
+  req: VercelRequest,
+  res: VercelResponse
+) => Promise<unknown>;
+
+/**
+ * The board's admin-only parts, by ?part=: who it is shared with, the
+ * site's CMS (_lib/siteCms.ts), its pages in Sanity (_lib/sanityPages.ts),
+ * and its live site address (_lib/liveSite.ts).
+ */
+const ADMIN_PARTS: Record<string, AdminPart | undefined> = {
+  cms: handleCms,
+  members: handleBoardMembers,
+  sanity: (_sql, id, req, res) => handleSanityPages(id, req, res),
+  site: handleSiteAddress,
+};
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (handleCors(req, res)) {
     return;
@@ -480,22 +500,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const user = getBearerUser(req.headers.authorization);
 
   try {
-    // Who the board is shared with: the admin's alone.
-    if (req.query.part === "members") {
+    // A part of the board only its admin reaches.
+    const part = ADMIN_PARTS[String(req.query.part)];
+    if (part) {
       return user
-        ? await handleBoardMembers(sql, id, req, res)
-        : res.status(401).json({ error: "Unauthorized" });
-    }
-    // The site's CMS: collections and items (_lib/siteCms.ts). Admin only.
-    if (req.query.part === "cms") {
-      return user
-        ? await handleCms(sql, id, req, res)
-        : res.status(401).json({ error: "Unauthorized" });
-    }
-    // The site's pages in Sanity (_lib/sanityPages.ts). Admin only.
-    if (req.query.part === "sanity") {
-      return user
-        ? await handleSanityPages(id, req, res)
+        ? await part(sql, id, req, res)
         : res.status(401).json({ error: "Unauthorized" });
     }
     if (req.method === "GET" || req.method === "PATCH") {

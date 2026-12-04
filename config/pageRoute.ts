@@ -48,6 +48,13 @@ export interface PageRoute {
   description: string;
   /** Served at the site's root instead of at its slug. */
   home: boolean;
+  /**
+   * Public at /s/<site>/<slug>/ (or /s/<site>/ for the home page). Off
+   * until switched on; the rest of the board stays private.
+   */
+  live?: boolean;
+  /** The site's address, the board's slug, kept here once a page goes live. */
+  site?: string;
   /** Lowercase letters, digits and hyphens. */
   slug: string;
   /** The browser tab and share-card title. */
@@ -111,6 +118,8 @@ export const cleanRoute = (value: unknown): PageRoute | null => {
   return {
     description: str(value.description, MAX_DESCRIPTION),
     home: value.home === true,
+    ...(value.live === true ? { live: true } : {}),
+    ...(isSlug(value.site) ? { site: value.site } : {}),
     slug,
     title: str(value.title, MAX_TITLE),
   };

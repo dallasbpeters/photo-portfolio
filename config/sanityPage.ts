@@ -61,6 +61,10 @@ export interface SitePageDoc {
   /** Sanity drops an empty array, so a fetched page may have none. */
   components?: SanityComponent[];
   frameId: string;
+  /** The site's home page: what Presentation opens first. */
+  home?: boolean;
+  /** Where the page is public (route.live), absent while it is private. */
+  liveUrl?: string;
   sections?: SanitySection[];
   slug: string;
   title: string;
@@ -135,8 +139,15 @@ export const sitePageDoc = (
   boardId: string,
   frameId: string,
   page: PageDesign,
-  controlsOf: (elementId: string) => Record<string, FramerControl> | undefined
+  controlsOf: (elementId: string) => Record<string, FramerControl> | undefined,
+  /** The app's origin, for the live address; none leaves it out. */
+  origin?: string
 ): SitePageDoc => {
+  const { route } = page;
+  const liveUrl =
+    origin && route?.live && route.site
+      ? `${origin}/s/${route.site}/${route.home ? "" : `${route.slug}/`}`
+      : undefined;
   const seen = new Set<string>();
   const components = allElements(page).flatMap((element) => {
     if (
@@ -167,6 +178,8 @@ export const sitePageDoc = (
       }
       return doc;
     }),
+    ...(route?.home ? { home: true } : {}),
+    ...(liveUrl ? { liveUrl } : {}),
     slug: page.route?.slug ?? "",
     title: page.route?.title || page.concept.title || "Page",
   };
@@ -188,7 +201,12 @@ export const pageMutations = (
     return [{ createIfNotExists: next }];
   }
   const id = next._id;
-  const out = fieldChanges(id, "", prev, next, ["title", "slug"]);
+  const out = fieldChanges(id, "", prev, next, [
+    "title",
+    "slug",
+    "home",
+    "liveUrl",
+  ]);
   out.push(
     ...keyedChanges(
       id,

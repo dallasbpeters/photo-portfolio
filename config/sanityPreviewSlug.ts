@@ -27,6 +27,7 @@ export interface PreviewTarget {
   _updatedAt?: string;
   boardId?: string;
   frameId?: string;
+  home?: boolean;
   slug?: string;
   title?: string;
 }
@@ -38,9 +39,16 @@ export interface PreviewTarget {
 export const pageForSlug = <T extends PreviewTarget>(
   docs: T[],
   slug: string
-): T | null =>
-  docs
-    .filter((doc) => doc.boardId && doc.frameId && previewSlugOf(doc) === slug)
-    .sort((a, b) =>
-      (b._updatedAt ?? "").localeCompare(a._updatedAt ?? "")
-    )[0] ?? null;
+): T | null => {
+  const latest = (list: T[]) =>
+    list
+      .filter((doc) => doc.boardId && doc.frameId)
+      .sort((a, b) =>
+        (b._updatedAt ?? "").localeCompare(a._updatedAt ?? "")
+      )[0] ?? null;
+  // "home" is the home page, unless a page is itself called home.
+  return (
+    latest(docs.filter((doc) => previewSlugOf(doc) === slug)) ??
+    (slug === "home" ? latest(docs.filter((doc) => doc.home)) : null)
+  );
+};

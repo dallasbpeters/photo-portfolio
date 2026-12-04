@@ -6,6 +6,7 @@ import {
 } from "../../../config/pageRoute.js";
 import { Input } from "../../components/ui/input";
 import { PageField, PageSelect } from "./PageFields";
+import { PageLiveField } from "./PageLiveField";
 import { PageSection } from "./PageSection";
 import type { usePageCanvas } from "./usePageCanvas";
 
@@ -102,6 +103,7 @@ export function PageRouteFields({ editor }: { editor: Editor }) {
         ]}
         value={route.home ? "yes" : "no"}
       />
+      <PageLiveField route={route} save={save} />
       <button
         className="page-builder__button"
         onClick={() => save(undefined)}

@@ -87,7 +87,7 @@ async function pageAt(config: Config, slug: string) {
   }
   const docs = await sanityQuery(
     config,
-    '*[_type == "sitePage"]{_updatedAt, boardId, frameId, slug, title}',
+    '*[_type == "sitePage"]{_updatedAt, boardId, frameId, home, slug, title}',
     {},
     "drafts",
     fetch

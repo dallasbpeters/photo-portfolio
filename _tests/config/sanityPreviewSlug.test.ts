@@ -28,3 +28,18 @@ it("finds the page a short address names, the latest edited when two share it", 
   expect(pageForSlug(docs, "home-page")?.boardId).toBe("c");
   expect(pageForSlug(docs, "nope")).toBeNull();
 });
+
+it("opens the home page at /sanity-preview/home", () => {
+  const docs = [
+    {
+      boardId: "a",
+      frameId: "1",
+      home: true,
+      slug: "viaskai",
+      title: "Home Page",
+    },
+    { boardId: "a", frameId: "2", slug: "terms", title: "Terms" },
+  ];
+  expect(pageForSlug(docs, "home")?.frameId).toBe("1");
+  expect(pageForSlug(docs, "terms")?.frameId).toBe("2");
+});

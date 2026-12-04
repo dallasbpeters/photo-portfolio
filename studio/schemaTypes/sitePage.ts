@@ -247,6 +247,14 @@ export const sitePage = defineType({
   fields: [
     defineField({name: 'title', type: 'string', readOnly: true, description: fromBuilder}),
     defineField({name: 'slug', type: 'string', readOnly: true}),
+    defineField({
+      name: 'liveUrl',
+      title: 'Live page',
+      type: 'url',
+      readOnly: true,
+      description: 'Where the page is public. Switch it on with Live in the site builder.',
+    }),
+    defineField({name: 'home', type: 'boolean', readOnly: true, hidden: true}),
     defineField({name: 'boardId', type: 'string', readOnly: true, hidden: true}),
     defineField({name: 'frameId', type: 'string', readOnly: true, hidden: true}),
     defineField({

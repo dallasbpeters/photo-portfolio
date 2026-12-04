@@ -120,7 +120,8 @@ export const useSanityPageSync = (
         frameId,
         latest.current.page,
         (id) =>
-          framerControlsOf(id) ?? controlsFromDoc(stored.get(id), ready.source)
+          framerControlsOf(id) ?? controlsFromDoc(stored.get(id), ready.source),
+        window.location.origin
       );
       const mutations = pageMutations(ready.doc, next, ready.source);
       if (mutations.length === 0) {

@@ -37,6 +37,9 @@ const SocialPostsPage = lazy(() =>
     default: m.SocialPostsPage,
   }))
 );
+const LiveSitePage = lazy(() =>
+  import("./pages/LiveSitePage").then((m) => ({ default: m.LiveSitePage }))
+);
 const SanityPreviewPage = lazy(() =>
   import("./pages/SanityPreviewPage").then((m) => ({
     default: m.SanityPreviewPage,
@@ -120,6 +123,8 @@ export default function App() {
             <Route element={<DesktopSignInPage />} path="/desktop-signin" />
             <Route element={<PhotoPage />} path="/photo/:id" />
             <Route element={<BoardViewPage />} path="/board/:slug" />
+            <Route element={<LiveSitePage />} path="/s/:site" />
+            <Route element={<LiveSitePage />} path="/s/:site/:page" />
             <Route element={<SanityPreviewPage />} path="/sanity-preview" />
             <Route
               element={<SanityPreviewPage />}
