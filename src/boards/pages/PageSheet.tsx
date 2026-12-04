@@ -113,7 +113,9 @@ export function PageSheet({
             gap: layout?.gap,
             gridTemplateColumns: layout ? trackCss(layout.columns) : undefined,
             gridTemplateRows: layout ? trackCss(layout.rows) : grid.rows,
-            height: page.height,
+            // At least the page's height; taller when its rows grow (text
+            // that wraps, a component taller than its box), never cut off.
+            minHeight: page.height,
             transform: `scale(${scale})`,
             width: page.width,
           } as CSSProperties

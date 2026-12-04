@@ -53,6 +53,8 @@ export const PageDesignView = memo(function PageView({
     .palette;
   const [at, setAt] = useState(0);
   const [fitScale, setScale] = useState(1);
+  // The sheet's drawn height: the page's, or more when its rows grew.
+  const [drawnHeight, setDrawnHeight] = useState(page.height);
   // A zoom draws in the same commit as the builder that set it, so the
   // builder can scroll to keep the pinch point still (pageCanvasNav.ts).
   const scale = zoom ?? fitScale;
@@ -87,6 +89,18 @@ export const PageDesignView = memo(function PageView({
   useSequencePlayer(sheet, step, playing && steps.length > 1, () =>
     setAt(last ? 0 : index + 1)
   );
+  useEffect(() => {
+    const el = sheet.current;
+    if (!el) {
+      return;
+    }
+    // offsetHeight ignores the sheet's scale transform: page units.
+    const measure = () => setDrawnHeight(el.offsetHeight);
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    measure();
+    return () => observer.disconnect();
+  }, []);
   useEffect(() => {
     const el = holder.current;
     if (!el) {
@@ -148,7 +162,10 @@ export const PageDesignView = memo(function PageView({
       <div
         className="page-design__viewport"
         style={{
-          height: page.height * scale,
+          // A fitted thumbnail keeps the page's own frame.
+          height:
+            (fitToBounds ? page.height : Math.max(page.height, drawnHeight)) *
+            scale,
           ...(fitToBounds ? { width: page.width * scale } : {}),
         }}
       >
