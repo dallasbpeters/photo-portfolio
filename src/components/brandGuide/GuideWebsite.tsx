@@ -53,7 +53,11 @@ export function GuideWebsite({ doc }: { doc: BrandKitDoc }) {
       ? livePath(route.site, route.slug, route.home)
       : null;
   // Drawn at its real width, scaled down to fit the guide's column.
-  const scale = box.width > 0 ? Math.min(1, box.width / shown) : 1;
+  // Desktop fills the column: drawn at its width when that is wider than
+  // a desktop screen, else at desktop width and scaled down to fit.
+  const desktop = shown === WIDTHS[0].width;
+  const drawn = desktop ? Math.max(shown, box.width) : shown;
+  const scale = box.width > 0 ? Math.min(1, box.width / drawn) : 1;
   return (
     <section className="guide-sec" id="website">
       <GuideSectionHead
@@ -96,7 +100,7 @@ export function GuideWebsite({ doc }: { doc: BrandKitDoc }) {
             className="guide-website__site"
             loading="lazy"
             src={href}
-            style={{ width: shown }}
+            style={{ width: drawn }}
             title={`${slot.caption ?? item?.body ?? "The website"}, live`}
           />
         ) : null}

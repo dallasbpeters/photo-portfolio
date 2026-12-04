@@ -94,3 +94,13 @@ it("says how to make a website page run when it isn't live yet", async () => {
     .toContain("Switch this page live");
   expect(host.querySelector("iframe")).toBeNull();
 });
+
+it("fills a column wider than a desktop screen", async () => {
+  const host = await draw(true);
+  host.style.width = "1600px";
+  await expect
+    .poll(() => host.querySelector("iframe")?.style.width)
+    .toBe("1600px");
+  const frame = host.querySelector<HTMLElement>(".guide-website__frame");
+  expect(frame?.style.getPropertyValue("--site-scale")).toBe("1");
+});
