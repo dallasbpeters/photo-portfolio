@@ -70,7 +70,7 @@ export interface StoryData {
 
 export const MAX_CHAPTERS = 8;
 export const MAX_STORY_COLORS = 4;
-export const STORY_COUNT = { default: 3000, max: 8000, min: 300 } as const;
+export const STORY_COUNT = { default: 9000, max: 20_000, min: 300 } as const;
 
 const ID = /^[\w-]{1,80}$/;
 /** A plain color a canvas can paint: hex, rgb(), hsl(), oklch() or a name. */

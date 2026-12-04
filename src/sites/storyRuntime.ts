@@ -53,6 +53,15 @@ export function runStory(section: HTMLElement): () => void {
   let us = new Float32Array(0);
   let vs = new Float32Array(0);
   let ws = new Float32Array(0);
+  // Where each particle is and how fast it moves: it is pulled toward its
+  // place in the shape, swirls around it, and is pushed off by the pointer.
+  let px = new Float32Array(0);
+  let py = new Float32Array(0);
+  let vx = new Float32Array(0);
+  let vy = new Float32Array(0);
+  let placed = false;
+  /** The particles in draw order, by color and brightness. */
+  let batches: { alpha: number; color: number; items: Int32Array }[] = [];
   /** Each Word or Logo chapter's points, in stage pixels, by chapter. */
   let shapes: (Float32Array | null)[] = [];
   let logoImage: HTMLImageElement | null = null;
@@ -204,6 +213,22 @@ export function runStory(section: HTMLElement): () => void {
     });
   };
 
+  /** Near particles brighter, far ones dim: three layers per color. */
+  const LAYERS = [0.32, 0.6, 0.95];
+  const batchParticles = () => {
+    const lists = colors.flatMap((_, c) =>
+      LAYERS.map((alpha) => ({ alpha, color: c, items: [] as number[] }))
+    );
+    for (let i = 0; i < count; i += 1) {
+      const layer = Math.min(
+        LAYERS.length - 1,
+        Math.floor(vs[i] * LAYERS.length)
+      );
+      lists[(i % colors.length) * LAYERS.length + layer]?.items.push(i);
+    }
+    batches = lists.map((l) => ({ ...l, items: Int32Array.from(l.items) }));
+  };
+
   const resize = () => {
     const rect = stage.getBoundingClientRect();
     const dpr = Math.min(2, win.devicePixelRatio || 1);
@@ -231,9 +256,15 @@ export function runStory(section: HTMLElement): () => void {
         vs[i] = random();
         ws[i] = random();
       }
+      px = new Float32Array(count);
+      py = new Float32Array(count);
+      vx = new Float32Array(count);
+      vy = new Float32Array(count);
+      placed = false;
     }
     readColors();
     buildShapes();
+    batchParticles();
   };
 
   const out = [0, 0];
@@ -272,7 +303,7 @@ export function runStory(section: HTMLElement): () => void {
       out[0] = x * width;
       out[1] =
         cy +
-        spread * height * 0.16 +
+        spread * height * 0.28 +
         Math.sin(x * TAU * 1.2 + t * 0.5) * height * 0.08;
       return out;
     }
@@ -332,31 +363,86 @@ export function runStory(section: HTMLElement): () => void {
   let frame = 0;
   let visible = false;
   const started = win.performance.now();
+  let last = started;
+  // The pointer, in the field's own pixels; far away when it is not over it.
+  const pointer = { x: -1e5, y: -1e5 };
+  /** A share of the particles stays loose dust around the shapes. */
+  const DUST = 0.2;
+  const target = [0, 0];
+  /** Where particle i belongs now: its shape's place, swirling. */
+  const aim = (i: number, from: number, to: number, mix: number, t: number) => {
+    if (ws[i] < DUST) {
+      // Dust drifts across the whole field on its own.
+      const span = width + 40;
+      target[0] = ((us[i] * span + t * (6 + 14 * vs[i])) % span) - 20;
+      target[1] = vs[i] * height + Math.sin(t * 0.3 + us[i] * 12) * 30;
+      return;
+    }
+    // Each particle leaves a little before or after its neighbours.
+    const own = to === from ? 0 : smooth(mix * 1.5 - ws[i] * 0.5);
+    const [ax, ay] = place(from, i, t);
+    let x = ax;
+    let y = ay;
+    if (own > 0) {
+      const [bx, by] = place(to, i, t);
+      x = ax + (bx - ax) * own;
+      y = ay + (by - ay) * own;
+    }
+    // Never still: every particle circles its place a little.
+    const swirl = reduced ? 0 : 3 + 9 * ws[i];
+    target[0] = x + Math.sin(t * 0.7 + us[i] * 31) * swirl;
+    target[1] = y + Math.cos(t * 0.6 + vs[i] * 29) * swirl;
+  };
+  /** One particle's step: a spring to its place, pushed off by the pointer. */
+  const move = (i: number, dt: number, damping: number, reach: number) => {
+    // Pulled toward its place, like a spring.
+    vx[i] = (vx[i] + (target[0] - px[i]) * 38 * dt) * damping;
+    vy[i] = (vy[i] + (target[1] - py[i]) * 38 * dt) * damping;
+    // Pushed away from the pointer, harder the nearer it is.
+    const dx = px[i] - pointer.x;
+    const dy = py[i] - pointer.y;
+    const d2 = dx * dx + dy * dy;
+    if (d2 < reach * reach && d2 > 0.01) {
+      const d = Math.sqrt(d2);
+      const push = (1 - d / reach) ** 2 * 5200 * dt;
+      vx[i] += (dx / d) * push;
+      vy[i] += (dy / d) * push;
+    }
+    px[i] += vx[i] * dt;
+    py[i] += vy[i] * dt;
+  };
   const draw = () => {
     frame = 0;
-    const t = reduced ? 0 : (win.performance.now() - started) / 1000;
+    const now = win.performance.now();
+    const t = reduced ? 0 : (now - started) / 1000;
+    const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+    last = now;
     const p = progress();
     const from = Math.min(formations.length - 1, Math.floor(p));
     const to = Math.min(formations.length - 1, from + 1);
     // The change happens mid-scroll between chapters, each chapter held around it.
     const mix = smooth((p - from - 0.2) / 0.6);
+    const reach = Math.max(90, Math.min(width, height) * 0.16);
+    const damping = 0.9 ** (dt * 60);
+    for (let i = 0; i < count; i += 1) {
+      aim(i, from, to, mix, t);
+      if (!placed || reduced) {
+        px[i] = target[0];
+        py[i] = target[1];
+        continue;
+      }
+      move(i, dt, damping, reach);
+    }
+    placed = true;
     ctx.clearRect(0, 0, width, height);
-    const dot = width < 640 ? 1.9 : 1.8;
-    for (let c = 0; c < colors.length; c += 1) {
-      ctx.fillStyle = colors[c];
-      ctx.globalAlpha = 0.95;
-      for (let i = c; i < count; i += colors.length) {
-        // Each particle leaves a little before or after its neighbours.
-        const own = smooth(mix * 1.5 - ws[i] * 0.5);
-        const [ax, ay] = place(from, i, t);
-        let x = ax;
-        let y = ay;
-        if (own > 0 && to !== from) {
-          const [bx, by] = place(to, i, t);
-          x = ax + (bx - x) * own;
-          y = ay + (by - ay) * own;
-        }
-        ctx.fillRect(x, y, dot, dot);
+    const dot = width < 640 ? 1.5 : 1.4;
+    for (const batch of batches) {
+      ctx.fillStyle = colors[batch.color] ?? colors[0];
+      ctx.globalAlpha = batch.alpha;
+      // The brighter layer is also the larger: it reads as nearer.
+      const size = dot * (0.7 + batch.alpha);
+      for (const i of batch.items) {
+        ctx.fillRect(px[i], py[i], size, size);
       }
     }
     ctx.globalAlpha = 1;
@@ -392,6 +478,20 @@ export function runStory(section: HTMLElement): () => void {
     }
   });
   seen.observe(section);
+  // The pointer pushes particles aside wherever it is over the field.
+  const onPointer = (event: PointerEvent) => {
+    const rect = canvas.getBoundingClientRect();
+    pointer.x = event.clientX - rect.left;
+    pointer.y = event.clientY - rect.top;
+  };
+  const onLeave = () => {
+    pointer.x = -1e5;
+    pointer.y = -1e5;
+  };
+  section.ownerDocument.addEventListener("pointermove", onPointer, {
+    passive: true,
+  });
+  section.ownerDocument.addEventListener("pointerleave", onLeave);
   // Any scroller: the page, or the builder's canvas.
   const onScroll = () => request();
   section.ownerDocument.addEventListener("scroll", onScroll, {
@@ -405,6 +505,8 @@ export function runStory(section: HTMLElement): () => void {
     section.ownerDocument.removeEventListener("scroll", onScroll, {
       capture: true,
     });
+    section.ownerDocument.removeEventListener("pointermove", onPointer);
+    section.ownerDocument.removeEventListener("pointerleave", onLeave);
     if (frame) {
       win.cancelAnimationFrame(frame);
     }
