@@ -21,6 +21,7 @@ import { ColorWell } from "../ColorWell";
 import { FramerFontField } from "./FramerFontField";
 import { FramerBrandContext } from "./FramerImageField";
 import { PageNumber, PageSelect } from "./PageFields";
+import { PageSection } from "./PageSection";
 import { PageSectionStyleFields } from "./PageSectionStyleFields";
 import { DraftField } from "./PageSiteFields";
 import { SectionTextField } from "./SectionTextField";
@@ -220,20 +221,22 @@ export function StoryFields({
         fallbackColor={editor.page.concept.background}
         section={section}
       />
-      <FramerBrandContext.Provider value={editor.doc ?? null}>
-        {(["headingFont", "bodyFont"] as const).map((key) => (
-          <FramerFontField
-            key={key}
-            onChange={(v) => change({ [key]: cleanSectionFont(v) })}
-            title={
-              key === "headingFont"
-                ? "Chapter heading font"
-                : "Chapter body font"
-            }
-            value={section[key] ?? {}}
-          />
-        ))}
-      </FramerBrandContext.Provider>
+      <PageSection open={false} title="This Story's own fonts">
+        <FramerBrandContext.Provider value={editor.doc ?? null}>
+          {(["headingFont", "bodyFont"] as const).map((key) => (
+            <FramerFontField
+              key={key}
+              onChange={(v) => change({ [key]: cleanSectionFont(v) })}
+              title={
+                key === "headingFont"
+                  ? "Chapter heading font"
+                  : "Chapter body font"
+              }
+              value={section[key] ?? {}}
+            />
+          ))}
+        </FramerBrandContext.Provider>
+      </PageSection>
       <ColorWell
         label="Words color"
         onChange={(color) =>

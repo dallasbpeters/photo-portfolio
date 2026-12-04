@@ -326,3 +326,31 @@ it("draws a Story's background picture and shader behind its particles", async (
     "rgb(255, 0, 0)"
   );
 });
+
+it("offers one width, heading, body and color for all sections", async () => {
+  await mount({
+    boxes: {},
+    concept: { ...createConcept(), elements: [] },
+    height: 600,
+    kitId: null,
+    sections: cleanPageSections([
+      { anchor: "a", heading: "A", id: "a", placement: "section" },
+      { anchor: "b", heading: "B", id: "b", placement: "section" },
+    ]),
+    version: 1,
+    width: 900,
+  });
+  await Promise.all(
+    [
+      "All sections",
+      "Heading font (all sections)",
+      "Body font (all sections)",
+    ].map((label) =>
+      expect
+        .element(page.getByText(label, { exact: true }).first())
+        .toBeInTheDocument()
+    )
+  );
+  // The color well names itself in its own markup.
+  expect(document.body.innerHTML).toContain("Text color (all sections)");
+});
