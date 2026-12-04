@@ -70,3 +70,17 @@ describe("buildReveal", () => {
     expect(svg).toContain("translateX(168px)");
   });
 });
+
+it("draws an all-white version for dark grounds, with the same motion and no clouds", () => {
+  const white = buildReveal(logo(), sprites, { tone: "white" });
+  const colors = [...white.matchAll(/#[0-9a-f]{6}\b/gi)].map((m) =>
+    m[0].toLowerCase()
+  );
+  expect(new Set(colors)).toEqual(new Set(["#ffffff"]));
+  expect(white).not.toContain('vsk-cloud"');
+  expect(white).not.toContain("<image");
+  // The motion is the same as the colored one's.
+  const colored = buildReveal(logo(), sprites);
+  const keyframes = (svg: string) => svg.match(/@keyframes [\w-]+/g);
+  expect(keyframes(white)).toEqual(keyframes(colored));
+});

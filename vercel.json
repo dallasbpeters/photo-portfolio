@@ -94,6 +94,10 @@
       "destination": "/api/brand-kits?reveal=viaskai"
     },
     {
+      "source": "/brand/viaskai-reveal-white.svg",
+      "destination": "/api/brand-kits?reveal=viaskai&tone=white"
+    },
+    {
       "source": "/brand/:kit/email-logo.png",
       "destination": "/api/brand-kits?signatureLogo=:kit"
     },

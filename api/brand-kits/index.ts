@@ -84,14 +84,20 @@ const lastReveal = new Map<string, string>();
  * /brand/<slug>-reveal.svg. A failed build serves the last good one, so a
  * bad edit to the logo never breaks the logo on the pages that show it.
  */
-async function handleReveal(sql: Sql, slug: string, res: VercelResponse) {
+async function handleReveal(
+  sql: Sql,
+  slug: string,
+  tone: "white" | undefined,
+  res: VercelResponse
+) {
   if (!REVEAL_KITS.has(slug)) {
     return res.status(404).json({ error: "No animated logo for that kit" });
   }
-  let svg = lastReveal.get(slug);
+  const key = `${slug}:${tone ?? ""}`;
+  let svg = lastReveal.get(key);
   try {
-    svg = await kitReveal(sql, slug);
-    lastReveal.set(slug, svg);
+    svg = await kitReveal(sql, slug, tone);
+    lastReveal.set(key, svg);
   } catch (e) {
     console.error("[brand-kits] reveal", e);
   }
@@ -110,7 +116,12 @@ async function handleReveal(sql: Sql, slug: string, res: VercelResponse) {
 /** What's served with no sign-in: the animated logo, the signature logo, a public guide. */
 const publicPicture = (sql: Sql, req: VercelRequest, res: VercelResponse) => {
   if (typeof req.query.reveal === "string") {
-    return handleReveal(sql, req.query.reveal, res);
+    return handleReveal(
+      sql,
+      req.query.reveal,
+      req.query.tone === "white" ? "white" : undefined,
+      res
+    );
   }
   if (typeof req.query.signatureLogo === "string") {
     return handleSignatureLogo(sql, req.query.signatureLogo, res);

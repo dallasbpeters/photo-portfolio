@@ -57,7 +57,9 @@ const fetchLogo = async (url: string): Promise<string> => {
  */
 export const kitReveal = async (
   sql: ReturnType<typeof getSql>,
-  slug: string
+  slug: string,
+  /** "white": the all-white version, for dark grounds. */
+  tone?: "white"
 ): Promise<string> => {
   const kits = await loadKits(sql);
   const kit = kits.find((k) => docsSlugOf(k.name) === slug);
@@ -68,5 +70,5 @@ export const kitReveal = async (
   if (!logo) {
     throw new Error(`Kit "${slug}" has no SVG logo for light grounds`);
   }
-  return buildReveal(await fetchLogo(logo.url), CLOUD_SPRITES);
+  return buildReveal(await fetchLogo(logo.url), CLOUD_SPRITES, { tone });
 };

@@ -109,11 +109,21 @@ const IN_VIEW = `<script><![CDATA[
 })();
 ]]></script>`;
 
+const WHITE = "#ffffff";
+
 /**
  * The animated SVG. `sprites` maps each cloud sprite's name to a data: URI.
+ * `tone: "white"` draws it all in white, for dark grounds: the same motion,
+ * a white sky and no clouds (white on white would not show).
  */
-export const buildReveal = (logoSvg, sprites) => {
-  const { brackets, ink, mint, skai, via, viewBox } = logoParts(logoSvg);
+export const buildReveal = (logoSvg, sprites, { tone } = {}) => {
+  const parts = logoParts(logoSvg);
+  const white = tone === "white";
+  const { brackets, skai, via, viewBox } = parts;
+  const ink = white ? WHITE : parts.ink;
+  const mint = white ? WHITE : parts.mint;
+  const skyTop = white ? WHITE : "#1c3fb8";
+  const skyBottom = white ? WHITE : "#2a7fd0";
   const [vx, vy, vw, vh] = viewBox;
   const viaBox = union(via);
   const skaiBox = union(skai);
@@ -125,20 +135,22 @@ export const buildReveal = (logoSvg, sprites) => {
   const caretY = r(viaBox.minY - 10);
   const caretH = r(viaBox.maxY - viaBox.minY + 20);
 
-  const spriteDefs = Object.entries(SPRITE_HEIGHTS)
+  const spriteDefs = (white ? [] : Object.entries(SPRITE_HEIGHTS))
     .map(
       ([name, h]) =>
         `    <image id="vsk-${name}" href="${sprites[name]}" x="0" y="0" width="${SPRITE_WIDTH}" height="${h}"/>`
     )
     .join("\n");
 
-  const cloudTags = CLOUDS.map(([name, scale, at, opacity, seconds, phase]) => {
-    const w = SPRITE_WIDTH * scale;
-    const start = skaiBox.minX - w; // right edge just left of the "s"
-    const travel = skaiBox.maxX + 6 - start; // until the left edge clears the "i"
-    const y = skaiBox.minY + at * skaiH;
-    return `      <g transform="translate(${Math.round(start)} ${Math.round(y)}) scale(${scale})"><use class="vsk-cloud" href="#vsk-${name}" style="opacity:${opacity};--travel:${Math.round(travel / scale)}px;animation-duration:${seconds}s;animation-delay:-${r(seconds * phase)}s"/></g>`;
-  }).join("\n");
+  const cloudTags = (white ? [] : CLOUDS)
+    .map(([name, scale, at, opacity, seconds, phase]) => {
+      const w = SPRITE_WIDTH * scale;
+      const start = skaiBox.minX - w; // right edge just left of the "s"
+      const travel = skaiBox.maxX + 6 - start; // until the left edge clears the "i"
+      const y = skaiBox.minY + at * skaiH;
+      return `      <g transform="translate(${Math.round(start)} ${Math.round(y)}) scale(${scale})"><use class="vsk-cloud" href="#vsk-${name}" style="opacity:${opacity};--travel:${Math.round(travel / scale)}px;animation-duration:${seconds}s;animation-delay:-${r(seconds * phase)}s"/></g>`;
+    })
+    .join("\n");
 
   const [bl, br] = brackets;
   const [v, i, a] = via;
@@ -154,8 +166,8 @@ export const buildReveal = (logoSvg, sprites) => {
   <defs>
 ${spriteDefs}
     <linearGradient id="vsk-sky" x1="0" y1="${r(skaiBox.minY)}" x2="0" y2="${r(skaiBox.maxY)}" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#1c3fb8"/>
-      <stop offset="1" stop-color="#2a7fd0"/>
+      <stop offset="0" stop-color="${skyTop}"/>
+      <stop offset="1" stop-color="${skyBottom}"/>
     </linearGradient>
     <clipPath id="vsk-skai-clip">
 ${skai.map((l) => `      <path d="${l.d}"/>`).join("\n")}
