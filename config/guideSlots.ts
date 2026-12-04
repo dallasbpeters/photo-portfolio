@@ -44,6 +44,8 @@ export const GUIDE_SLOTS = [
   { id: "in-use-10", label: "In use 10", section: "In use" },
   { id: "in-use-11", label: "In use 11", section: "In use" },
   { id: "in-use-12", label: "In use 12", section: "In use" },
+  // A website page: the guide shows the site live in a frame (GuideWebsite).
+  { id: "website", label: "Website", section: "Website" },
 ] as const;
 
 export type GuideSlotId = (typeof GUIDE_SLOTS)[number]["id"];

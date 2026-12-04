@@ -1,0 +1,59 @@
+/* The brand's website, running in the guide (GuideWebsite.tsx). */
+.guide-website__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+.guide-website__widths {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.guide-website__width {
+  padding: 0.4rem 0.8rem;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--guide-ink);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--guide-rule);
+  border-radius: 999px;
+}
+.guide-website__width[aria-pressed="true"] {
+  color: var(--guide-bg);
+  background: var(--guide-ink);
+}
+.guide-website__open {
+  font-size: 0.85rem;
+  color: var(--guide-ink);
+}
+.guide-website__frame {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  height: min(80vh, 56rem);
+  overflow: hidden;
+  background: var(--guide-surface);
+  border: 1px solid var(--guide-rule);
+  border-radius: 0.5rem;
+}
+/* Drawn at the width asked for (its own layout), then scaled to fit. */
+.guide-website__site {
+  flex: none;
+  height: calc(100% / var(--site-scale, 1));
+  border: 0;
+  transform: scale(var(--site-scale, 1));
+  transform-origin: top center;
+}
+.guide-website__note {
+  position: absolute;
+  inset: auto 1rem 1rem;
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--guide-ink);
+}

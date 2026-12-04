@@ -40,6 +40,7 @@ import {
 } from "../components/brandGuide/GuideShell";
 import { GuideSignature } from "../components/brandGuide/GuideSignature";
 import { useLiveSocialPosts } from "../components/brandGuide/GuideSocialPosts";
+import { GuideWebsite } from "../components/brandGuide/GuideWebsite";
 import { brandFaces } from "../components/brandGuide/guideModel";
 import { guideTheme } from "../components/brandGuide/guideTheme";
 import { PageLoader } from "../components/ui/PageLoader";
@@ -69,6 +70,7 @@ const guideParts = (
     posts: boolean;
     references: boolean;
     stationery: boolean;
+    website: boolean;
   }
 ): GuidePart[] => [
   {
@@ -92,6 +94,7 @@ const guideParts = (
       ...(hasMotion ? [{ id: "motion", label: "Motion" }] : []),
       ...(filled.stationery ? [{ id: "stationery", label: "Stationery" }] : []),
       ...(filled.inUse ? [{ id: "in-use", label: "In use" }] : []),
+      ...(filled.website ? [{ id: "website", label: "Website" }] : []),
     ],
   },
   {
@@ -217,6 +220,7 @@ export function BrandGuidePage() {
       posts: authed || livePosts.length > 0,
       references: authed,
       stationery: sectionHasSlots(doc, "Stationery"),
+      website: sectionHasSlots(doc, "Website"),
     }
   );
   const lightLogo =
@@ -299,6 +303,7 @@ export function BrandGuidePage() {
           ) : null}
           <StationeryHub doc={doc} />
           <InUseHub doc={doc} />
+          <GuideWebsite doc={doc} />
 
           <GuidePartHead count={parts.length} index={2} part={parts[2]} />
 
