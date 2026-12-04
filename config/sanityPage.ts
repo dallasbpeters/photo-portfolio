@@ -4,6 +4,7 @@ import type { FramerComponent, FramerControl } from "./framerComponent.js";
 import type { PageDesign } from "./pageDesign.js";
 import type { ReviewConceptElement } from "./reviewConcept.js";
 import type { SanitySource } from "./sanityCms.js";
+import { elementDoc, mapStageElements, stageDocs } from "./sanityElements.js";
 import {
   fieldChanges,
   keyedChanges,
@@ -40,7 +41,8 @@ export interface SanityComponent {
   name: string;
   /** Sanity drops an empty array, so a fetched component may have none. */
   props?: SanityProp[];
-  url: string;
+  /** A Framer component's address; the builder's own components have none. */
+  url?: string;
 }
 
 export interface SanitySection {
@@ -131,6 +133,9 @@ const allElements = (page: PageDesign): ReviewConceptElement[] => {
   for (const step of stepsOf(page.concept)) {
     step.elements.map(visit);
   }
+  for (const section of page.sections ?? []) {
+    mapStageElements(section, visit);
+  }
   return out;
 };
 
@@ -149,16 +154,20 @@ export const sitePageDoc = (
       ? `${origin}/s/${route.site}/${route.home ? "" : `${route.slug}/`}`
       : undefined;
   const seen = new Set<string>();
-  const components = allElements(page).flatMap((element) => {
-    if (
-      !(element.kind === "framer" && element.framer) ||
-      seen.has(element.id)
-    ) {
-      return [];
-    }
-    seen.add(element.id);
-    return [componentDoc(element, element.framer, controlsOf(element.id))];
-  });
+  const components = [
+    ...allElements(page).flatMap((element) => {
+      if (seen.has(element.id)) {
+        return [];
+      }
+      seen.add(element.id);
+      if (element.kind === "framer" && element.framer) {
+        return [componentDoc(element, element.framer, controlsOf(element.id))];
+      }
+      const doc = elementDoc(element);
+      return doc ? [doc] : [];
+    }),
+    ...(page.sections ?? []).flatMap(stageDocs),
+  ];
   return {
     _id: sitePageId(boardId, frameId),
     _type: SITE_PAGE_TYPE,

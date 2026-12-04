@@ -1,10 +1,10 @@
 import type { BrandKitDoc } from "../../../config/brandKit.js";
-import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import {
   canvasFields,
   canvasFieldValue,
   withCanvasValue,
-} from "../../boards/pages/PageCanvasPropFields";
+} from "../../../config/canvasFields.js";
+import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { Input } from "../ui/input";
 import { ConceptField, ConceptGroup } from "./ConceptControls";
 import { ConceptColorField } from "./ReviewConceptBrand";

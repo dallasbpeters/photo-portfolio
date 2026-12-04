@@ -5,6 +5,11 @@ import type { PageDesign } from "./pageDesign.js";
 import { sectionHref } from "./pageSections.js";
 import type { ReviewConceptElement } from "./reviewConcept.js";
 import type { SanitySource } from "./sanityCms.js";
+import {
+  applyElementDoc,
+  applyStageDocs,
+  mapStageElements,
+} from "./sanityElements.js";
 import type { SanityComponent, SitePageDoc } from "./sanityPage.js";
 import { builderValueOf } from "./sanityProps.js";
 
@@ -36,8 +41,8 @@ const applyComponent = (
 };
 
 /**
- * The page with Sanity's values written in: section words and links, and
- * every Framer prop Sanity holds. Returns the same page when nothing differs.
+ * The page with Sanity's values written in: section words and links, every
+ * Framer prop, card, canvas component and Stage card Sanity holds. Returns the same page when nothing differs.
  */
 export const applySitePage = (
   page: PageDesign,
@@ -45,7 +50,19 @@ export const applySitePage = (
   source: Pick<SanitySource, "dataset" | "projectId">
 ): PageDesign => {
   const sectionDocs = new Map((doc.sections ?? []).map((s) => [s._key, s]));
-  const sections = page.sections?.map((section) => {
+  const componentDocs = new Map((doc.components ?? []).map((c) => [c._key, c]));
+  const visit = (element: ReviewConceptElement): ReviewConceptElement =>
+    mapChildren(
+      element.kind === "framer"
+        ? applyComponent(element, componentDocs.get(element.id), source)
+        : applyElementDoc(element, componentDocs.get(element.id), source),
+      visit
+    );
+  const sections = page.sections?.map((given) => {
+    const section = mapStageElements(
+      applyStageDocs(given, componentDocs, source),
+      visit
+    );
     const from = sectionDocs.get(section.id);
     if (!from) {
       return section;
@@ -59,14 +76,6 @@ export const applySitePage = (
       linkLabel: from.linkLabel ?? "",
     };
   });
-  const componentDocs = new Map((doc.components ?? []).map((c) => [c._key, c]));
-  const visit = (element: ReviewConceptElement): ReviewConceptElement =>
-    mapChildren(
-      element.kind === "framer"
-        ? applyComponent(element, componentDocs.get(element.id), source)
-        : element,
-      visit
-    );
   let { concept } = page;
   for (const [index, step] of stepsOf(page.concept).entries()) {
     concept = withStep(concept, index, {

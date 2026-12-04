@@ -1,4 +1,5 @@
 import { createContext, useContext, useState } from "react";
+import { withCanvasValue } from "../../../config/canvasFields.js";
 import { stateLabel } from "../../../config/componentStates.js";
 import { MAX_TRIGGERS } from "../../../config/componentTriggers.js";
 import { MAX_SLOT_ELEMENTS } from "../../../config/conceptSlots.js";
@@ -14,7 +15,6 @@ import {
 } from "../components/layerDimensions";
 import type { BrandComponent } from "../components/model";
 import { CanvasTextLayout } from "./CanvasTextLayout";
-import { withCanvasValue } from "./PageCanvasPropFields";
 import { PageField, PageNumber, PageSelect } from "./PageFields";
 import { PageSection } from "./PageSection";
 import type { usePageCanvas } from "./usePageCanvas";
