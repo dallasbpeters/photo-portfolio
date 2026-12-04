@@ -65,3 +65,23 @@ it("shrinks a card's set title and body sizes to fit a narrow page", () => {
   expect(cards?.front).toContain("font-size:min(120px,14cqi)");
   expect(cards?.front).toContain("font-size:min(2rem,6cqi)");
 });
+
+it("shows a card's Studio background in place of its card image", () => {
+  const cards = stageCardMarkup({
+    name: "Stage header",
+    props: {
+      frontCard: {
+        sectionImage: "https://example.com/photo.jpg",
+        sectionStudio: {
+          tool: "mesh",
+          url: "https://example.com/studio.png",
+          values: { seed: 3 },
+        },
+        sectionTitle: "Hello",
+      },
+    },
+    url: `https://app.example.com${STAGE_MODULE_PATH}`,
+  });
+  expect(cards?.front).toContain("studio.png");
+  expect(cards?.front).not.toContain("photo.jpg");
+});

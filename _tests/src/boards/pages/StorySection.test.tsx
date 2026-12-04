@@ -72,3 +72,24 @@ it("starts the published page's Story fields from its own script", () => {
   expect(html).toContain('querySelectorAll(".site-story[data-story]")');
   expect(html).toContain("site-story__stage");
 });
+
+it("offers the Studio for every Stage Menu card's background", async () => {
+  await mount({
+    boxes: {},
+    concept: { ...createConcept(), elements: [] },
+    height: 600,
+    kitId: null,
+    sections: cleanPageSections([
+      { anchor: "menu", id: "menu", placement: "stage", stage: {} },
+    ]),
+    version: 1,
+    width: 900,
+  });
+  await expect
+    .element(
+      page
+        .getByRole("button", { name: "Make the card background in the Studio" })
+        .first()
+    )
+    .toBeInTheDocument();
+});

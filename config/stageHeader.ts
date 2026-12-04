@@ -87,6 +87,7 @@ export const STAGE_CARD_FIELDS = {
     type: "number",
   },
   sectionSlot: { title: "Card slot", type: "cardslot" },
+  sectionStudio: { title: "Card background (Studio)", type: "cardstudio" },
   sectionText: { title: "Body", type: "multilinestring" },
   sectionTitle: { title: "Title", type: "string" },
   sectionTitleFont: { title: "Title font", type: "font" },

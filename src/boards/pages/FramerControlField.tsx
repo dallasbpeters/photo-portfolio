@@ -8,6 +8,7 @@ import { Input } from "../../components/ui/input";
 import { ColorWell } from "../ColorWell";
 import { CardShaderField } from "./CardShaderField";
 import { CardSlotField } from "./CardSlotField";
+import { CardStudioField } from "./CardStudioField";
 import { FramerFontField } from "./FramerFontField";
 import { FramerImageField } from "./FramerImageField";
 import { PageField, PageNumber, PageSelect } from "./PageFields";
@@ -157,6 +158,9 @@ export function ControlField({
   const current = value ?? control.defaultValue;
   if (control.type === "cardshader") {
     return <CardShaderField onChange={onChange} value={current} />;
+  }
+  if (control.type === "cardstudio") {
+    return <CardStudioField onChange={onChange} value={current} />;
   }
   if (control.type === "cardslot") {
     return <CardSlotField label={label} onChange={onChange} value={current} />;

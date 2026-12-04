@@ -11,7 +11,8 @@ export function observeStageMenuSheets(
   const doc = root.ownerDocument;
   const images = rows.map((row) => {
     try {
-      const url = new URL(row?.sectionImage);
+      // A Studio background shows in place of the card image.
+      const url = new URL(row?.sectionStudio?.url || row?.sectionImage);
       return ["http:", "https:"].includes(url.protocol) ? url.href : "";
     } catch {
       return "";

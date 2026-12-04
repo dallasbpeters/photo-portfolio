@@ -77,6 +77,14 @@ function cardImage(value: string) {
     return "";
   }
 }
+/** A card's Studio background, when it has one: shown in place of its image. */
+const studioUrl = (value: FramerValue | undefined) =>
+  value &&
+  typeof value === "object" &&
+  !Array.isArray(value) &&
+  typeof value.url === "string"
+    ? value.url
+    : "";
 let conceptRules: string | undefined;
 /**
  * The page's own rules for drawing components, carried into the card: the
@@ -180,7 +188,7 @@ function markup(value: FramerValue | undefined, opening = false): string {
   const string = (k: string) => (typeof value[k] === "string" ? value[k] : "");
   const title = string("sectionTitle"),
     body = string("sectionText"),
-    image = cardImage(string("sectionImage"));
+    image = cardImage(studioUrl(value.sectionStudio) || string("sectionImage"));
   const shader = cleanKitShader(value.sectionShader),
     href = sectionHref(string("sectionCtaUrl"));
   const slot = slotMarkup(value.sectionSlot);
