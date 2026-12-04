@@ -91,3 +91,23 @@ export const STAGE_CARD_FIELDS = {
   sectionTitle: { title: "Title", type: "string" },
   sectionTitleFont: { title: "Title font", type: "font" },
 } as const;
+
+/**
+ * The Stage Menu's own slots: each holds any page component, laid out its
+ * own way. Start sits after the logo, End before the Menu button; Panel top
+ * and Panel bottom sit above the links and under the footer links.
+ */
+export const STAGE_SLOT_FIELDS = {
+  endSlot: { title: "Header end slot", type: "cardslot" },
+  panelBottomSlot: { title: "Panel bottom slot", type: "cardslot" },
+  panelTopSlot: { title: "Panel top slot", type: "cardslot" },
+  startSlot: { title: "Header start slot", type: "cardslot" },
+} as const;
+
+/** Where each slot draws, by the key the menu reads (StageMenu.js). */
+export const STAGE_SLOT_KEYS = {
+  endSlot: "end",
+  panelBottomSlot: "panelBottom",
+  panelTopSlot: "panelTop",
+  startSlot: "start",
+} as const;

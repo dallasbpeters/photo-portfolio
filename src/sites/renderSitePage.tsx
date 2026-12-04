@@ -15,6 +15,7 @@ import type { FontId } from "../../config/theme.js";
 import { PageSectionsView } from "../boards/pages/PageSectionsView";
 import { PageSheet } from "../boards/pages/PageSheet";
 import { SiteMarkupContext } from "../components/review/siteStates";
+import { prepareSlotMarkup } from "../components/review/stageCardMarkup";
 import { loadFont } from "../theme/fonts";
 import { loadFontRefReady } from "../theme/remoteFonts";
 import { collectCss } from "./collectCss";
@@ -84,6 +85,8 @@ export async function renderSitePage(
   page: PageDesign & { route: PageRoute },
   options: RenderSitePageOptions
 ): Promise<string> {
+  // Slots are drawn before the page: a render can't run inside another.
+  prepareSlotMarkup(page);
   const fonts = loadPageFont(page).catch(() => undefined);
   const preview = options.quickPreview || options.inlinePreview;
   if (!preview) {

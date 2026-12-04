@@ -118,7 +118,7 @@ try {
     }, []);
     React.useLayoutEffect(() => data.stageMenu ? drawSheetImages(root, values.links, values.sections?.preview !== false,cards) : undefined, [values.links,values.sections?.preview,cards]);
     const props = resolveProps(values);
-    return React.createElement(Component, {...props,style:{width:"100%",height:standalone && !data.stageMenu ? "100%" : "auto"}});
+    return React.createElement(Component, {...props,...(data.stageMenu && cards?.slots ? {slots:cards.slots} : {}),style:{width:"100%",height:standalone && !data.stageMenu ? "100%" : "auto"}});
   }
   if (!active()) return;
   const app = createRoot(root, {onUncaughtError:fail});

@@ -30,3 +30,21 @@ it("draws the components in a menu card's slot, in the slot's layout", () => {
   expect(items?.textContent).toContain("Second");
   expect(cards?.items[1]).toBe("");
 });
+
+it("draws the menu's own slots as markup for the published page", () => {
+  const cards = stageCardMarkup({
+    name: "Stage header",
+    props: {
+      endSlot: { elements: [{ id: "e", kind: "button", text: "Book" }] },
+      panelBottomSlot: {
+        elements: [{ id: "p", kind: "button", text: "Say hello" }],
+        layout: "row",
+      },
+    },
+    url: `https://app.example.com${STAGE_MODULE_PATH}`,
+  });
+  expect(cards?.slots?.end).toContain("Book");
+  expect(cards?.slots?.panelBottom).toContain("Say hello");
+  expect(cards?.slots?.panelBottom).toContain('class="stm-slot-body"');
+  expect(cards?.slots?.start).toBeUndefined();
+});

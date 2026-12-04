@@ -12,12 +12,15 @@ import {
   cleanSectionFont,
   type SectionFont,
 } from "../../../config/sectionFont.js";
+import { STAGE_SLOT_KEYS } from "../../../config/stageHeader.js";
 import { sectionShaderDocument } from "../../boards/pages/PageSectionShader";
 import { Slot } from "./ConceptSlotsView";
 import { ReviewConceptElementView } from "./ReviewConceptElementView";
 export interface StageCards {
   front: string;
   items: string[];
+  /** The menu's own slots (STAGE_SLOT_KEYS), as markup. */
+  slots?: Record<string, string>;
 }
 const ENTITIES: Record<string, string> = {
   "'": "&#39;",
@@ -91,11 +94,61 @@ function conceptCss() {
   conceptRules = rules.join("\n").replaceAll("</", "<\\/");
   return conceptRules;
 }
+const CARD_BOX = "stage-card-slot";
+const MENU_BOX = "stm-slot-body";
+/** Each slot's markup, drawn ahead (prepareSlotMarkup), by box and value. */
+const drawn = new Map<string, string>();
+const MAX_DRAWN = 200;
+
 /** A card's slot: its components drawn as static markup, the slot's layout kept. */
-function slotMarkup(value: FramerValue | undefined) {
+function slotMarkup(value: FramerValue | undefined, box = CARD_BOX) {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     return "";
   }
+  const key = `${box}:${JSON.stringify(value)}`;
+  const ready = drawn.get(key);
+  if (ready !== undefined) {
+    return ready;
+  }
+  const html = drawSlot(value, box);
+  if (drawn.size >= MAX_DRAWN) {
+    drawn.clear();
+  }
+  drawn.set(key, html);
+  return html;
+}
+
+const SLOT_BOXES: Record<string, string> = {
+  sectionSlot: CARD_BOX,
+  ...Object.fromEntries(Object.keys(STAGE_SLOT_KEYS).map((k) => [k, MENU_BOX])),
+};
+
+/**
+ * Draws every Stage Menu slot in a page ahead of the page's own render.
+ * React can't render to markup inside another markup render (its hooks
+ * break), and the published page is one, so the slots are drawn first and
+ * the page's render reads them back.
+ */
+export function prepareSlotMarkup(value: unknown, depth = 0): void {
+  if (depth > 24 || !value || typeof value !== "object") {
+    return;
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      prepareSlotMarkup(item, depth + 1);
+    }
+    return;
+  }
+  for (const [key, item] of Object.entries(value)) {
+    const box = SLOT_BOXES[key];
+    if (box) {
+      slotMarkup(item as FramerValue, box);
+    }
+    prepareSlotMarkup(item, depth + 1);
+  }
+}
+
+function drawSlot(value: { [key: string]: FramerValue }, box: string) {
   const slot = cleanSlot(value, -1, cleanElement);
   if (slot.elements.length === 0) {
     return "";
@@ -109,7 +162,7 @@ function slotMarkup(value: FramerValue | undefined) {
       slot={slot}
     />
   );
-  return `<style>${conceptCss()}</style><div class="stage-card-slot">${html}</div>`;
+  return `<style>${conceptCss()}</style><div class="${box}">${html}</div>`;
 }
 // Runs while both the React editor and the static site renderer are drawing.
 // Plain markup keeps the card independent of the enclosing React renderer.
@@ -162,5 +215,16 @@ export function stageCardMarkup(
   const front = markup(component.props.frontCard, true);
   const { links } = component.props;
   const items = Array.isArray(links) ? links.map((row) => markup(row)) : [];
-  return front || items.some(Boolean) ? { front, items } : undefined;
+  const slots: Record<string, string> = {};
+  for (const [key, where] of Object.entries(STAGE_SLOT_KEYS)) {
+    const html = slotMarkup(component.props[key], MENU_BOX);
+    if (html) {
+      slots[where] = html;
+    }
+  }
+  const hasSlots = Object.keys(slots).length > 0;
+  if (!(front || items.some(Boolean) || hasSlots)) {
+    return;
+  }
+  return hasSlots ? { front, items, slots } : { front, items };
 }

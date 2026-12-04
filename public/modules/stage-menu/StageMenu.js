@@ -2253,6 +2253,22 @@ var StageEngine = class {
 }
 var useIsoLayoutEffect = typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
 // src/vendor/stageMenu/StageMenu.js
+/**
+* A slot: any page components, laid out the slot's way. The builder hands
+* React nodes; the published page hands the same slot as markup.
+*/
+function SlotBox({ value, className, style, item }) {
+	if (value === void 0 || value === null || value === "") return null;
+	const isHtml = typeof value === "string";
+	if (!isHtml && !React.isValidElement(value)) return null;
+	return /*#__PURE__*/ jsx("div", {
+		className: "stm-slot " + className,
+		"data-stm-item": item,
+		style,
+		dangerouslySetInnerHTML: isHtml ? { __html: value } : void 0,
+		children: isHtml ? void 0 : value
+	});
+}
 function LinesIcon({ color }) {
 	return /*#__PURE__*/ jsxs("svg", {
 		width: "24",
@@ -2327,6 +2343,7 @@ function LinesIcon({ color }) {
 		footerLinks: Array.isArray(rawProps.footerLinks) ? rawProps.footerLinks : D.footerLinks
 	};
 	const { style } = rawProps;
+	const slots = rawProps.slots && typeof rawProps.slots === "object" ? rawProps.slots : {};
 	const isStatic = rawProps.isStatic === true;
 	const dialogId = "stm-dialog-" + React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
 	const propsRef = React.useRef(props);
@@ -2527,6 +2544,13 @@ function LinesIcon({ color }) {
 .stm-logo { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; border-radius: 10px; outline: none; }
 .stm-logo:focus-visible { outline: 2px solid ${focusRing}; outline-offset: 4px; }
 .stm-dialog { outline: none; }
+.stm-start, .stm-end { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.stm-end { margin-left: auto; }
+.stm-slot { min-width: 0; pointer-events: auto; }
+.stm-slot-start, .stm-slot-end { max-height: 64px; overflow: hidden; }
+.stm-slot-panelTop { margin-top: var(--stm-head-h, 44px); flex: none; }
+.stm-slot-panelBottom { margin-top: 24px; flex: none; }
+@media (max-width: 640px) { .stm-slot-start, .stm-slot-end { display: none; } }
 .stm-close { color: var(--stm-close-ink); background-color: var(--stm-close-bg); box-shadow: var(--stm-close-ring, none); transition: background-color 440ms cubic-bezier(.22,1,.36,1), color 440ms cubic-bezier(.22,1,.36,1), box-shadow 440ms cubic-bezier(.22,1,.36,1), transform 160ms ease; }
 .stm-close[data-swap="menu"][data-swapping] { background-color: var(--stm-trig-bg); color: var(--stm-trig-ink); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09); }
 .stm-swap { display: inline-grid; justify-items: start; align-items: center; height: 24px; overflow: hidden; width: var(--stm-w-close, auto); transition: width 440ms cubic-bezier(.22,1,.36,1); -webkit-mask-image: linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent); }
@@ -2579,7 +2603,7 @@ function LinesIcon({ color }) {
 			position: style && style.position ? style.position : "relative",
 			display: "flex",
 			alignItems: "center",
-			justifyContent: logoType === "None" ? "flex-end" : "space-between",
+			justifyContent: "space-between",
 			gap: 16,
 			padding: `${hp[0]}px ${hp[1]}px ${hp[2]}px ${hp[3]}px`,
 			["--stm-h-fill"]: props.header.fill || "rgba(0, 0, 0, 0)",
@@ -2592,32 +2616,44 @@ function LinesIcon({ color }) {
 		"data-scrolled": glassy ? "1" : void 0,
 		children: [
 			/*#__PURE__*/ jsx("style", { dangerouslySetInnerHTML: { __html: css } }),
-			logoType === "None" ? null : hasLink(logo.link) ? /*#__PURE__*/ jsx("a", {
-				className: "stm-logo",
-				href: logo.link,
-				target: logo.newTab ? "_blank" : void 0,
-				rel: logo.newTab ? "noopener noreferrer" : void 0,
-				children: logoInner
-			}) : /*#__PURE__*/ jsx("span", {
-				className: "stm-logo",
-				children: logoInner
+			/*#__PURE__*/ jsxs("div", {
+				className: "stm-start",
+				children: [logoType === "None" ? null : hasLink(logo.link) ? /*#__PURE__*/ jsx("a", {
+					className: "stm-logo",
+					href: logo.link,
+					target: logo.newTab ? "_blank" : void 0,
+					rel: logo.newTab ? "noopener noreferrer" : void 0,
+					children: logoInner
+				}) : /*#__PURE__*/ jsx("span", {
+					className: "stm-logo",
+					children: logoInner
+				}), /*#__PURE__*/ jsx(SlotBox, {
+					value: slots.start,
+					className: "stm-slot-start"
+				})]
 			}),
-			/*#__PURE__*/ jsx("button", {
-				ref: triggerRef,
-				type: "button",
-				className: "stm-btn stm-trigger",
-				"aria-expanded": expanded,
-				"aria-controls": mounted ? dialogId : void 0,
-				"aria-haspopup": "dialog",
-				"aria-label": showLabel ? void 0 : props.button.label || "Menu",
-				onClick: () => expanded ? closeMenu() : openMenu(),
-				style: {
-					backgroundColor: btnFill,
-					padding: showLabel ? "0 14px 0 18px" : 0,
-					width: showLabel ? void 0 : 44,
-					justifyContent: "center"
-				},
-				children: triggerContent
+			/*#__PURE__*/ jsxs("div", {
+				className: "stm-end",
+				children: [/*#__PURE__*/ jsx(SlotBox, {
+					value: slots.end,
+					className: "stm-slot-end"
+				}), /*#__PURE__*/ jsx("button", {
+					ref: triggerRef,
+					type: "button",
+					className: "stm-btn stm-trigger",
+					"aria-expanded": expanded,
+					"aria-controls": mounted ? dialogId : void 0,
+					"aria-haspopup": "dialog",
+					"aria-label": showLabel ? void 0 : props.button.label || "Menu",
+					onClick: () => expanded ? closeMenu() : openMenu(),
+					style: {
+						backgroundColor: btnFill,
+						padding: showLabel ? "0 14px 0 18px" : 0,
+						width: showLabel ? void 0 : 44,
+						justifyContent: "center"
+					},
+					children: triggerContent
+				})]
 			}),
 			crawl.length ? /*#__PURE__*/ jsx("nav", {
 				hidden: true,
@@ -2631,6 +2667,7 @@ function LinesIcon({ color }) {
 			}) : null,
 			mounted && !isStatic && engine && typeof document !== "undefined" ? /*#__PURE__*/ createPortal(/*#__PURE__*/ jsx(StageLayers, {
 				props,
+				slots,
 				engine,
 				dialogId,
 				onClose: closeMenu,
@@ -2641,7 +2678,7 @@ function LinesIcon({ color }) {
 		]
 	});
 }
-function StageLayers({ props, engine, dialogId, onClose, onOpen, onLink, active }) {
+function StageLayers({ props, slots, engine, dialogId, onClose, onOpen, onLink, active }) {
 	const m = props.menu;
 	const links = props.links;
 	const footer = props.footerLinks.filter((f) => (f.label || "").trim());
@@ -2893,6 +2930,12 @@ function StageLayers({ props, engine, dialogId, onClose, onOpen, onLink, active 
 							children: m.title
 						})
 					}) : null,
+					/*#__PURE__*/ jsx(SlotBox, {
+						value: slots.panelTop,
+						className: "stm-slot-panelTop",
+						item: slots.panelTop ? ++order : void 0,
+						style: { opacity: 0 }
+					}),
 					/*#__PURE__*/ jsx("nav", {
 						"aria-label": (m.title || "").trim() || "Menu",
 						style: {
@@ -2995,7 +3038,13 @@ function StageLayers({ props, engine, dialogId, onClose, onOpen, onLink, active 
 							},
 							children: f.label
 						}, i))
-					}) : null
+					}) : null,
+					/*#__PURE__*/ jsx(SlotBox, {
+						value: slots.panelBottom,
+						className: "stm-slot-panelBottom",
+						item: slots.panelBottom ? ++order : void 0,
+						style: { opacity: 0 }
+					})
 				]
 			})]
 		})]

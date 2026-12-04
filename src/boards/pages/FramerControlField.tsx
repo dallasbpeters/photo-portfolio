@@ -159,7 +159,7 @@ export function ControlField({
     return <CardShaderField onChange={onChange} value={current} />;
   }
   if (control.type === "cardslot") {
-    return <CardSlotField onChange={onChange} value={current} />;
+    return <CardSlotField label={label} onChange={onChange} value={current} />;
   }
   if (control.type === "multilinestring") {
     return (

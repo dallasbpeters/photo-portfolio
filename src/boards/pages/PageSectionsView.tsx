@@ -1,14 +1,19 @@
-import { type CSSProperties, useContext } from "react";
+import { type CSSProperties, type ReactNode, useContext } from "react";
+import { cleanSlot } from "../../../config/conceptSlots.js";
 import {
   fillCss,
   type SectionLayout,
 } from "../../../config/pageSectionStyle.js";
 import type { PageContentSection } from "../../../config/pageSections.js";
-import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
+import {
+  cleanElement,
+  type ReviewConceptElement,
+} from "../../../config/reviewConcept.js";
 import type { SectionFont } from "../../../config/sectionFont.js";
 import {
   STAGE_BAR_HEIGHT,
   STAGE_PLACEMENT,
+  STAGE_SLOT_KEYS,
   stageComponentOf,
 } from "../../../config/stageHeader.js";
 import { Slot } from "../../components/review/ConceptSlotsView";
@@ -52,6 +57,22 @@ const layoutStyle = (layout?: SectionLayout): CSSProperties | undefined =>
 const drawElement = (element: ReviewConceptElement) => (
   <ReviewConceptElementView element={element} key={element.id} />
 );
+
+/** The Stage Menu's slots, as the components themselves (the canvas). */
+function stageSlots(stage: Record<string, unknown>) {
+  const slots: Record<string, ReactNode> = {};
+  for (const [key, where] of Object.entries(STAGE_SLOT_KEYS)) {
+    const raw = stage[key];
+    if (!raw || typeof raw !== "object") {
+      continue;
+    }
+    const slot = cleanSlot(raw, -1, cleanElement);
+    if (slot.elements.length > 0) {
+      slots[where] = <Slot draw={drawElement} name="body" slot={slot} />;
+    }
+  }
+  return slots;
+}
 
 /** A section's words: eyebrow, heading, body and link, in its own fonts. */
 function SectionCopy({
@@ -127,7 +148,11 @@ function StageHeader({
           />
         ) : (
           // The canvas: the app's own menu, drawn still (its bar).
-          <StageMenu {...(section.stage ?? {})} isStatic />
+          <StageMenu
+            {...(section.stage ?? {})}
+            isStatic
+            slots={stageSlots(section.stage ?? {})}
+          />
         )}
       </div>
     </>

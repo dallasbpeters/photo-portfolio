@@ -26,6 +26,23 @@ import {
 } from "./helpers.js";
 import { StageEngine, useIsoLayoutEffect } from "./engine.js";
 
+/**
+ * A slot: any page components, laid out the slot's way. The builder hands
+ * React nodes; the published page hands the same slot as markup.
+ */
+function SlotBox({ value, className, style, item }) {
+  if (value === undefined || value === null || value === "") return null;
+  const isHtml = typeof value === "string";
+  if (!isHtml && !React.isValidElement(value)) return null;
+  return /*#__PURE__*/ _jsx("div", {
+    className: "stm-slot " + className,
+    "data-stm-item": item,
+    style,
+    dangerouslySetInnerHTML: isHtml ? { __html: value } : undefined,
+    children: isHtml ? undefined : value,
+  });
+}
+
 function LinesIcon({ color }) {
   return /*#__PURE__*/ _jsxs("svg", {
     width: "24",
@@ -81,6 +98,7 @@ function LinesIcon({ color }) {
       : D.footerLinks,
   };
   const { style } = rawProps;
+  const slots = rawProps.slots && typeof rawProps.slots === "object" ? rawProps.slots : {};
   // Drawn still (the builder's canvas): the bar only, no menu layers.
   const isStatic = rawProps.isStatic === true;
   const uid = React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
@@ -315,6 +333,13 @@ function LinesIcon({ color }) {
 .stm-logo { text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; border-radius: 10px; outline: none; }
 .stm-logo:focus-visible { outline: 2px solid ${focusRing}; outline-offset: 4px; }
 .stm-dialog { outline: none; }
+.stm-start, .stm-end { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.stm-end { margin-left: auto; }
+.stm-slot { min-width: 0; pointer-events: auto; }
+.stm-slot-start, .stm-slot-end { max-height: 64px; overflow: hidden; }
+.stm-slot-panelTop { margin-top: var(--stm-head-h, 44px); flex: none; }
+.stm-slot-panelBottom { margin-top: 24px; flex: none; }
+@media (max-width: 640px) { .stm-slot-start, .stm-slot-end { display: none; } }
 .stm-close { color: var(--stm-close-ink); background-color: var(--stm-close-bg); box-shadow: var(--stm-close-ring, none); transition: background-color 440ms cubic-bezier(.22,1,.36,1), color 440ms cubic-bezier(.22,1,.36,1), box-shadow 440ms cubic-bezier(.22,1,.36,1), transform 160ms ease; }
 .stm-close[data-swap="menu"][data-swapping] { background-color: var(--stm-trig-bg); color: var(--stm-trig-ink); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09); }
 .stm-swap { display: inline-grid; justify-items: start; align-items: center; height: 24px; overflow: hidden; width: var(--stm-w-close, auto); transition: width 440ms cubic-bezier(.22,1,.36,1); -webkit-mask-image: linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(180deg, transparent, #000 16%, #000 84%, transparent); }
@@ -376,7 +401,7 @@ function LinesIcon({ color }) {
       position: style && style.position ? style.position : "relative",
       display: "flex",
       alignItems: "center",
-      justifyContent: logoType === "None" ? "flex-end" : "space-between",
+      justifyContent: "space-between",
       gap: 16,
       padding: `${hp[0]}px ${hp[1]}px ${hp[2]}px ${hp[3]}px`,
       ["--stm-h-fill"]: props.header.fill || "rgba(0, 0, 0, 0)",
@@ -389,6 +414,9 @@ function LinesIcon({ color }) {
     "data-scrolled": glassy ? "1" : undefined,
     children: [
       /*#__PURE__*/ _jsx("style", { dangerouslySetInnerHTML: { __html: css } }),
+      /*#__PURE__*/ _jsxs("div", {
+        className: "stm-start",
+        children: [
       logoType === "None"
         ? null
         : hasLink(logo.link)
@@ -403,6 +431,13 @@ function LinesIcon({ color }) {
               className: "stm-logo",
               children: logoInner,
             }),
+          /*#__PURE__*/ _jsx(SlotBox, { value: slots.start, className: "stm-slot-start" }),
+        ],
+      }),
+      /*#__PURE__*/ _jsxs("div", {
+        className: "stm-end",
+        children: [
+          /*#__PURE__*/ _jsx(SlotBox, { value: slots.end, className: "stm-slot-end" }),
       /*#__PURE__*/ _jsx("button", {
         ref: triggerRef,
         type: "button",
@@ -419,6 +454,8 @@ function LinesIcon({ color }) {
           justifyContent: "center",
         },
         children: triggerContent,
+      }),
+        ],
       }),
       crawl.length
         ? /*#__PURE__*/ _jsx("nav", {
@@ -438,6 +475,7 @@ function LinesIcon({ color }) {
         ? /*#__PURE__*/ createPortal(
             /*#__PURE__*/ _jsx(StageLayers, {
               props: props,
+              slots: slots,
               engine: engine,
               dialogId: dialogId,
               onClose: closeMenu,
@@ -454,6 +492,7 @@ function LinesIcon({ color }) {
 } // ---------------------------------------------------------------- layers (portal)
 function StageLayers({
   props,
+  slots,
   engine,
   dialogId,
   onClose,
@@ -746,6 +785,12 @@ function StageLayers({
                         }),
                       })
                     : null,
+                  /*#__PURE__*/ _jsx(SlotBox, {
+                    value: slots.panelTop,
+                    className: "stm-slot-panelTop",
+                    item: slots.panelTop ? ++order : undefined,
+                    style: { opacity: 0 },
+                  }),
                   /*#__PURE__*/ _jsx("nav", {
                     "aria-label": (m.title || "").trim() || "Menu",
                     style: {
@@ -886,6 +931,12 @@ function StageLayers({
                         ),
                       })
                     : null,
+                  /*#__PURE__*/ _jsx(SlotBox, {
+                    value: slots.panelBottom,
+                    className: "stm-slot-panelBottom",
+                    item: slots.panelBottom ? ++order : undefined,
+                    style: { opacity: 0 },
+                  }),
                 ],
               }),
             ],

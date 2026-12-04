@@ -258,3 +258,46 @@ it("draws the Stage header's bar on the canvas itself, with no frame", async () 
     .element(page.getByText("Opening card", { exact: true }).first())
     .toBeInTheDocument();
 });
+
+it("draws the Stage Menu's header slots on the canvas, with fields for all four", async () => {
+  await mount({
+    boxes: {},
+    concept: { ...createConcept(), elements: [] },
+    height: 600,
+    kitId: null,
+    sections: cleanPageSections([
+      {
+        anchor: "menu",
+        id: "menu",
+        placement: "stage",
+        stage: {
+          endSlot: { elements: [{ id: "e", kind: "button", text: "Book" }] },
+          logo: { text: "Brand" },
+          startSlot: { elements: [{ id: "s", kind: "button", text: "Shop" }] },
+        },
+      },
+    ]),
+    version: 1,
+    width: 900,
+  });
+  const root = host.querySelector(".site-stage .stm-root");
+  expect(root?.querySelector(".stm-start .stm-slot-start")?.textContent).toBe(
+    "Shop"
+  );
+  const end = root?.querySelector(".stm-end");
+  expect(end?.querySelector(".stm-slot-end")?.textContent).toBe("Book");
+  // The slot sits before the Menu button.
+  expect(end?.lastElementChild?.classList.contains("stm-trigger")).toBe(true);
+  await Promise.all(
+    [
+      "Header start slot",
+      "Header end slot",
+      "Panel top slot",
+      "Panel bottom slot",
+    ].map((label) =>
+      expect
+        .element(page.getByText(label, { exact: true }).first())
+        .toBeInTheDocument()
+    )
+  );
+});

@@ -12,9 +12,11 @@ import { FramerBrandContext } from "./FramerImageField";
  * slots of its own.
  */
 export function CardSlotField({
+  label = "Card slot",
   value,
   onChange,
 }: {
+  label?: string;
   value: FramerValue | undefined;
   onChange: (v: FramerValue) => void;
 }) {
@@ -24,8 +26,8 @@ export function CardSlotField({
     <SlotFields
       brandDoc={kit}
       depth={-1}
-      label="Card slot"
-      listLabel="In the card"
+      label={label}
+      listLabel={label === "Card slot" ? "In the card" : "In the slot"}
       onChange={(next) => onChange(JSON.parse(JSON.stringify(next)))}
       slot={slot}
     />
