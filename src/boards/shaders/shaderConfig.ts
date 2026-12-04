@@ -31,6 +31,9 @@ export type ControlType =
   | "shape"
   | "image-upload"
   | "video-upload"
+  | "text"
+  | "font-family"
+  | "font-weight"
   | "unsupported";
 
 export interface SelectOption {
@@ -130,6 +133,9 @@ const SUPPORTED: ReadonlySet<string> = new Set([
   "shape",
   "image-upload",
   "video-upload",
+  "text",
+  "font-family",
+  "font-weight",
 ]);
 
 /**

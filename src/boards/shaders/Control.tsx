@@ -10,6 +10,11 @@ import { ColorWell } from "../ColorWell";
 import { ImageControl } from "./ImageControl";
 import { ShapeControl } from "./ShapeControl";
 import type { ControlType, ShaderProp } from "./shaderConfig";
+import {
+  FontFamilyControl,
+  FontWeightControl,
+  TextControl,
+} from "./TextControls";
 import { VideoControl } from "./VideoControl";
 import "./Control.css";
 
@@ -273,6 +278,8 @@ const CONTROLS: Partial<
 > = {
   checkbox: CheckboxControl,
   color: ColorControl,
+  "font-family": FontFamilyControl,
+  "font-weight": FontWeightControl,
   "gradient-stops": GradientControl,
   "image-upload": ImageControl,
   origin: OriginControl,
@@ -282,6 +289,7 @@ const CONTROLS: Partial<
   shape: ({ current, onChange, prop }) => (
     <ShapeControl current={current} label={prop.label} onChange={onChange} />
   ),
+  text: TextControl,
   "video-upload": VideoControl,
 };
 
