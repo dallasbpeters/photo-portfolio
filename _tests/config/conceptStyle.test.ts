@@ -11,6 +11,7 @@ import {
   type ConceptStyle,
   CUSTOM_CELL_STYLE,
   cleanConceptStyles,
+  componentPropOptionsForKind,
   fromStyle,
   linkStyle,
   styleElement,
@@ -122,6 +123,28 @@ describe("a linked element", () => {
       overridableProps: ["gap"],
     };
     expect(applyConceptStyle(group, [row]).radius).toBe(18);
+  });
+
+  it("offers text align on every layer with words, for a kit to let copies choose", () => {
+    for (const kind of ["text", "button", "card", "label", "link"] as const) {
+      expect(componentPropOptionsForKind(kind)).toContain("textAlign");
+    }
+    expect(componentPropOptionsForKind("image")).not.toContain("textAlign");
+    const drawn = applyConceptStyle(
+      button({
+        overrides: ["textAlign"],
+        styleId: "primary",
+        textAlign: "left",
+      }),
+      [
+        {
+          ...primary,
+          look: { ...primary.look, textAlign: "center" },
+          overridableProps: ["textAlign"],
+        },
+      ]
+    );
+    expect(drawn.textAlign).toBe("left");
   });
 
   it("is left as it is when its style is gone or of another kind", () => {

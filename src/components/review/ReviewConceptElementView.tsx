@@ -319,6 +319,7 @@ function ElementBody({ element }: { element: ReviewConceptElement }) {
     fontWeight: element.fontWeight,
     lineHeight: element.lineHeight,
     padding: `${element.paddingY}px ${element.paddingX}px`,
+    textAlign: element.textAlign,
   };
   const text = element.text || (element.kind === "button" ? "Button" : "Text");
 

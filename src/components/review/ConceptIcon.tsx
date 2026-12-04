@@ -88,6 +88,14 @@ export const iconLabel = (storedName: string): string => {
  * before it, an icon after it, either, both or neither. With icons and no
  * text it is icon-only, padded evenly into a square, and named by its icon.
  */
+/** A flex label's place for each text align (it has one line, no justify). */
+const LABEL_JUSTIFY = {
+  center: "center",
+  justify: "center",
+  left: "flex-start",
+  right: "flex-end",
+} as const;
+
 export function ConceptIconText({
   as: Tag,
   element,
@@ -115,7 +123,8 @@ export function ConceptIconText({
         // broke in two.
         flexShrink: 0,
         gap: Math.round(element.fontSize * 0.4),
-        justifyContent: "center",
+        // Its label lines up as its text align says; centred when unset.
+        justifyContent: LABEL_JUSTIFY[element.textAlign ?? "center"],
         ...(iconOnly ? { padding: element.paddingY } : {}),
         whiteSpace: "nowrap",
       }}

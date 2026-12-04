@@ -107,6 +107,7 @@ const PROP_LABELS: Partial<Record<ConceptStyleProp, string>> = {
   tabLook: "Tab appearance",
   tableContents: "Rows and columns",
   text: "Text",
+  textAlign: "Text align",
   title: "Card title",
   titleWeight: "Title weight",
   toastAction: "Toast action",

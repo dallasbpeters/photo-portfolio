@@ -53,6 +53,11 @@ import {
 } from "./conceptSteps.js";
 import { type ConceptTable, cleanTable } from "./conceptTable.js";
 import { type ConceptTabLook, cleanTabLook } from "./conceptTabs.js";
+import {
+  type ConceptTextAlign,
+  cleanInputType,
+  cleanTextAlign,
+} from "./conceptTextFields.js";
 import { type ConceptTooltip, cleanTooltip } from "./conceptTooltip.js";
 import { bounded, cleanColor, isHex, str } from "./conceptValues.js";
 import { isFontRef } from "./fontRef.js";
@@ -121,14 +126,6 @@ export const ELEMENT_KINDS = [
   "framer",
 ] as const;
 const FONT_WEIGHTS = [400, 500, 600, 700] as const;
-const INPUT_TYPES = [
-  "text",
-  "email",
-  "search",
-  "url",
-  "tel",
-  "password",
-] as const;
 
 /** Every kind of element a concept can hold. */
 export type ReviewConceptElementKind = (typeof ELEMENT_KINDS)[number];
@@ -274,6 +271,8 @@ export interface ReviewConceptElement extends ConceptImage, ShaderLayerFields {
   /** Identifies this child in the parent kit component after insertion or reordering. */
   templateChildId?: string;
   text: string;
+  /** How its words line up across its width; absent: as drawn (left). */
+  textAlign?: ConceptTextAlign;
   /** Cards only: the title's weight; without it, bolder than the body. */
   titleWeight?: 400 | 500 | 600 | 700;
   /** Toasts: the action's label ("Undo"); none when empty. */
@@ -309,6 +308,7 @@ export const ELEMENT_STYLE_KEYS = [
   "fontSize",
   "fontWeight",
   "lineHeight",
+  "textAlign",
   "paddingX",
   "paddingY",
   "fullHeight",
@@ -509,11 +509,6 @@ const cleanPanelHeader = (raw: Partial<ReviewConceptElement>) => ({
     : {}),
 });
 
-const cleanInputType = (value: unknown): ReviewConceptElement["inputType"] =>
-  INPUT_TYPES.includes(value as (typeof INPUT_TYPES)[number])
-    ? (value as ReviewConceptElement["inputType"])
-    : "text";
-
 const cleanKind = (value: unknown): ReviewConceptElementKind =>
   ELEMENT_KINDS.includes(value as ReviewConceptElementKind)
     ? (value as ReviewConceptElementKind)
@@ -654,6 +649,7 @@ export const cleanElement = (
     ...cleanIcon(kind, raw),
     kind,
     lineHeight: bounded(raw.lineHeight, 1, 2.4, 1.4),
+    ...cleanTextAlign(raw.textAlign),
     paddingX: bounded(raw.paddingX, 0, Number.POSITIVE_INFINITY, 16),
     paddingY: bounded(raw.paddingY, 0, Number.POSITIVE_INFINITY, 10),
     radius: bounded(raw.radius, 0, 60, 4),

@@ -30,7 +30,6 @@ import {
 } from "./ConceptControls";
 import { LayerListBoundary } from "./ConceptElementList";
 import { ConceptFlexFields } from "./ConceptFlexFields";
-import { ConceptFontField } from "./ConceptFontField";
 import { ConceptGridItemFields } from "./ConceptGridItemFields";
 import { ConceptMediaFields } from "./ConceptImageFields";
 import { LogoGroup } from "./ConceptLogoFields";
@@ -39,7 +38,7 @@ import { ConceptSlotFields, SlotFields } from "./ConceptSlotFields";
 import { StyleLink, StylePicker } from "./ConceptStyleLink";
 import { ConceptTableFields } from "./ConceptTableFields";
 import { ConceptTooltipFields } from "./ConceptTooltipFields";
-import { CardTypeFields, LineHeightField, WEIGHTS } from "./ConceptTypeFields";
+import { TypeGroup } from "./ConceptTypeGroup";
 import { useElementFocus } from "./elementFocus";
 import { PanelHeaderFields } from "./PanelHeaderFields";
 import { ConceptColorField } from "./ReviewConceptBrand";
@@ -72,10 +71,6 @@ const INPUT_TYPES = optionsOf([
   ["tel", "Phone"],
   ["password", "Password"],
 ]);
-const SIZE_LABELS: Partial<Record<ReviewConceptElement["kind"], string>> = {
-  card: "Title size",
-  icon: "Icon size",
-};
 
 const SUMMARY_LENGTH = 48;
 const BORDER_WIDTH_FIELDS = [
@@ -659,69 +654,13 @@ export function ReviewConceptElementFields({
             lookOnly={lookOnly}
             onChange={onChange}
           />
-          {element.kind !== "image" &&
-          canEditAnyProp(
-            "fontFamily",
-            "fontId",
-            "fontRef",
-            "fontSize",
-            "fontWeight",
-            "lineHeight",
-            "bodySize",
-            "titleWeight"
-          ) ? (
-            <ConceptGroup compact name="Type">
-              {canEditAnyProp("fontFamily", "fontId", "fontRef") ? (
-                <ConceptFontField
-                  brandDoc={brandDoc}
-                  family={element.fontFamily}
-                  fontId={element.fontId}
-                  fontRef={element.fontRef}
-                  fontVar={element.fontVar}
-                  label="Typeface"
-                  onChange={onChange}
-                />
-              ) : null}
-              {canEditProp("fontSize") ? (
-                <NumberField
-                  label={SIZE_LABELS[element.kind] ?? "Size"}
-                  max={72}
-                  onChange={(fontSize) => onChange({ fontSize })}
-                  value={element.fontSize}
-                />
-              ) : null}
-              {element.kind === "card" &&
-              (canEditProp("bodySize") || canEditProp("titleWeight")) ? (
-                <CardTypeFields
-                  element={element}
-                  onChange={onChange}
-                  showBodySize={canEditProp("bodySize")}
-                  showTitleWeight={canEditProp("titleWeight")}
-                />
-              ) : null}
-              {canEditProp("fontWeight") ? (
-                <ConceptField
-                  label={element.kind === "card" ? "Body weight" : "Weight"}
-                >
-                  <ConceptSelect
-                    label="Weight"
-                    onChange={(weight) =>
-                      onChange({
-                        fontWeight: Number(
-                          weight
-                        ) as ReviewConceptElement["fontWeight"],
-                      })
-                    }
-                    options={WEIGHTS}
-                    value={String(element.fontWeight)}
-                  />
-                </ConceptField>
-              ) : null}
-              {canEditProp("lineHeight") ? (
-                <LineHeightField element={element} onChange={onChange} />
-              ) : null}
-            </ConceptGroup>
-          ) : null}
+          <TypeGroup
+            brandDoc={brandDoc}
+            canEditAnyProp={canEditAnyProp}
+            canEditProp={canEditProp}
+            element={element}
+            onChange={onChange}
+          />
           <BoxGroup
             element={element}
             onChange={onChange}

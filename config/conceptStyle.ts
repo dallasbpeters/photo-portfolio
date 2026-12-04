@@ -110,6 +110,7 @@ const INHERIT_IF_SET = new Set<ConceptStyleKey>([
   "fontSize",
   "fontWeight",
   "lineHeight",
+  "textAlign",
   "paddingX",
   "paddingY",
   "radius",
@@ -142,11 +143,23 @@ const SLOT_NAMES_BY_KIND: Partial<
   panel: ["header", "body", "footer", "hide"],
 };
 
+/** Props that hold a layer's words. */
+const TEXT_PROPS = new Set<ConceptStyleProp>([
+  "text",
+  "title",
+  "body",
+  "headerText",
+]);
+
 /** Props a custom component of this kind can offer to an instance. */
 export const componentPropOptionsForKind = (
   kind: ReviewConceptElementKind
 ): ConceptStyleProp[] => [
   ...KIND_COMPONENT_PROPS[kind],
+  // Any layer with words can line them up, and a kit can let copies choose.
+  ...(KIND_COMPONENT_PROPS[kind].some((prop) => TEXT_PROPS.has(prop))
+    ? (["textAlign"] as const)
+    : []),
   "flex",
   ...(kind === "tooltip" ? [] : (["tooltip"] as const)), // any but a tooltip
   ...(SLOT_NAMES_BY_KIND[kind] ?? []).flatMap((slot) =>

@@ -16,6 +16,14 @@ export const WEIGHTS = optionsOf([
   ["700", "Bold"],
 ]);
 
+/** Where a layer's words line up (ReviewConceptElement.textAlign). */
+export const TEXT_ALIGN_OPTIONS = optionsOf([
+  ["left", "Left"],
+  ["center", "Center"],
+  ["right", "Right"],
+  ["justify", "Justify"],
+]);
+
 type Weight = ReviewConceptElement["fontWeight"];
 
 /**
