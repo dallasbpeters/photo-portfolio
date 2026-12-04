@@ -291,6 +291,10 @@ function ElementList({
           },
         ]
       : []),
+    {
+      label: "Framer",
+      options: [{ disabled: full, label: "Framer component", value: "framer" }],
+    },
     ...(canvasComponents.length > 0
       ? [
           {

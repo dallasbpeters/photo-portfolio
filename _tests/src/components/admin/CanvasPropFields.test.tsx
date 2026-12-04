@@ -1,6 +1,6 @@
 import { act, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { createConceptElement } from "../../../../config/conceptDefaults.js";
 import type { ReviewConceptElement } from "../../../../config/reviewConcept.js";
@@ -121,4 +121,46 @@ it("shows a canvas component's properties where it sits in a card's slot", async
   // The card draws the component with the new value.
   const drawn = host.querySelector("article") as HTMLElement;
   await expect.poll(() => drawn.textContent).toContain("Sale");
+});
+
+it("adds a Framer component to a card's slot and loads the link pasted", async () => {
+  const add = host.querySelector<HTMLElement>(
+    '[aria-label="Add to in the body"]'
+  );
+  if (!add) {
+    throw new Error("No body picker");
+  }
+  await userEvent.click(add);
+  const option = await vi.waitFor(() => {
+    const match = [
+      ...document.querySelectorAll<HTMLElement>('[role="option"]'),
+    ].find((item) => item.textContent === "Framer component");
+    if (!match) {
+      throw new Error("No Framer option");
+    }
+    return match;
+  });
+  await userEvent.click(option);
+  expect(latest?.slots?.body?.elements.at(-1)?.kind).toBe("framer");
+  const child = await vi.waitFor(() => {
+    const found = host.querySelector<HTMLElement>(
+      'section[aria-label="framer component"]'
+    );
+    if (!found) {
+      throw new Error("No Framer section");
+    }
+    return found;
+  });
+  if (!child.querySelector('[aria-label="Component link"]')) {
+    await userEvent.click(
+      child.querySelector("header button") as HTMLButtonElement
+    );
+  }
+  const link = child.querySelector(
+    '[aria-label="Component link"]'
+  ) as HTMLInputElement;
+  await userEvent.fill(link, "https://framer.com/m/Arc-1oMe.js@abc");
+  const added = latest?.slots?.body?.elements.at(-1);
+  expect(added?.framer?.url).toContain("framer.com/m/Arc-1oMe");
+  expect(added?.framer?.props).toEqual({});
 });

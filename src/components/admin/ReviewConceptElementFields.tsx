@@ -580,10 +580,10 @@ export function ReviewConceptElementFields({
       ) : null}
     </footer>
   );
-  if (element.kind === "canvas") {
+  if (element.kind === "canvas" || element.kind === "framer") {
     return (
       <section
-        aria-label="canvas component"
+        aria-label={`${element.kind} component`}
         className="review-concepts__element"
         data-picked={picked || undefined}
         ref={section}

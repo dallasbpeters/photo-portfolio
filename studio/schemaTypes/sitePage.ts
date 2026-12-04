@@ -195,7 +195,7 @@ export const framerItem = defineType({
 
 export const framerComponent = defineType({
   name: 'framerComponent',
-  title: 'Framer component',
+  title: 'Component',
   type: 'object',
   fields: [
     defineField({name: 'name', type: 'string', readOnly: true, description: fromBuilder}),
@@ -265,7 +265,7 @@ export const sitePage = defineType({
     }),
     defineField({
       name: 'components',
-      title: 'Framer components',
+      title: 'Components',
       type: 'array',
       of: [defineArrayMember({type: 'framerComponent'})],
       options: {sortable: false},

@@ -8,11 +8,13 @@ import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { Input } from "../ui/input";
 import { ConceptField, ConceptGroup } from "./ConceptControls";
 import { ConceptColorField } from "./ReviewConceptBrand";
+import { SlotFramerFields } from "./SlotFramerFields";
 
 /**
  * A canvas component's properties where it sits in a slot (a card's, a
  * panel's, a group's): the same text, colors and pictures a page layer
  * shows (PageCanvasPropFields), written into this copy of the component.
+ * A Framer component there shows its own fields (SlotFramerFields).
  */
 export function CanvasPropFields({
   brandDoc,
@@ -23,6 +25,15 @@ export function CanvasPropFields({
   element: ReviewConceptElement;
   onChange: (patch: Partial<ReviewConceptElement>) => void;
 }) {
+  if (element.kind === "framer") {
+    return (
+      <SlotFramerFields
+        brandDoc={brandDoc}
+        element={element}
+        onChange={onChange}
+      />
+    );
+  }
   const component = element.canvasComponent;
   if (!component) {
     return null;
