@@ -10,6 +10,7 @@ import { ColorWell } from "../ColorWell";
 import { ImageControl } from "./ImageControl";
 import { ShapeControl } from "./ShapeControl";
 import type { ControlType, ShaderProp } from "./shaderConfig";
+import { VideoControl } from "./VideoControl";
 import "./Control.css";
 
 /**
@@ -281,6 +282,7 @@ const CONTROLS: Partial<
   shape: ({ current, onChange, prop }) => (
     <ShapeControl current={current} label={prop.label} onChange={onChange} />
   ),
+  "video-upload": VideoControl,
 };
 
 export function Control({ onChange, prop, value }: ControlProps) {

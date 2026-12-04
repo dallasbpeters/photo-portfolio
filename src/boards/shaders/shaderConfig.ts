@@ -30,6 +30,7 @@ export type ControlType =
   | "gradient-stops"
   | "shape"
   | "image-upload"
+  | "video-upload"
   | "unsupported";
 
 export interface SelectOption {
@@ -114,7 +115,7 @@ export interface ShaderConfig {
  * The six control types that cover the library.
  *
  * 96% of the 1,668 parameters in the registry use one of these. The rest —
- * font choosers, video and the like — appear a handful of times each
+ * font choosers and the like — appear a handful of times each
  * and are surfaced as read-only rather than pretended at: a control that half
  * works is worse than one that says it is not implemented.
  */
@@ -128,6 +129,7 @@ const SUPPORTED: ReadonlySet<string> = new Set([
   "gradient-stops",
   "shape",
   "image-upload",
+  "video-upload",
 ]);
 
 /**
