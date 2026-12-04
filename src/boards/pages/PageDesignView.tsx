@@ -21,6 +21,29 @@ import { PageSectionsView } from "./PageSectionsView";
 import { PageSheet } from "./PageSheet";
 import "./PageDesignView.css";
 
+/**
+ * How tall the page must be, in screen pixels, for the hero's words to fit:
+ * the hero starts some way down (15%, or the top once laid out) and fills
+ * the rest, so the page is its words' height over the share left to them.
+ */
+export const heroHeightNeeded = (hero: HTMLElement): number => {
+  const page = hero.parentElement?.clientHeight ?? 0;
+  // The words' own height with the hero's padding, not the hero's box,
+  // which grows with the page and would keep it tall once grown.
+  const copy = hero.querySelector<HTMLElement>(".site-section__copy");
+  const style = getComputedStyle(hero);
+  const words = copy
+    ? copy.offsetHeight +
+      Number.parseFloat(style.paddingTop) +
+      Number.parseFloat(style.paddingBottom)
+    : 0;
+  if (!(page && words)) {
+    return 0;
+  }
+  const below = 1 - Math.min(0.9, hero.offsetTop / page);
+  return Math.ceil(words / below);
+};
+
 /** The same DOM and geometry in the editor, on the board, and in the review. */
 export const PageDesignView = memo(function PageView({
   page,
@@ -89,18 +112,34 @@ export const PageDesignView = memo(function PageView({
   useSequencePlayer(sheet, step, playing && steps.length > 1, () =>
     setAt(last ? 0 : index + 1)
   );
+  // The hero's words sit over the canvas; when they run past it, the page
+  // grows to hold them (screen pixels, as the hero is not scaled).
+  const [heroNeed, setHeroNeed] = useState(0);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new or changed hero is found again
   useEffect(() => {
     const el = sheet.current;
     if (!el) {
       return;
     }
     // offsetHeight ignores the sheet's scale transform: page units.
-    const measure = () => setDrawnHeight(el.offsetHeight);
+    const measure = () => {
+      setDrawnHeight(el.offsetHeight);
+      const hero = holder.current?.querySelector<HTMLElement>(
+        ".page-design__viewport > .site-section--hero"
+      );
+      setHeroNeed(hero ? heroHeightNeeded(hero) : 0);
+    };
     const observer = new ResizeObserver(measure);
     observer.observe(el);
+    const copy = holder.current?.querySelector(
+      ".page-design__viewport > .site-section--hero .site-section__copy"
+    );
+    if (copy) {
+      observer.observe(copy);
+    }
     measure();
     return () => observer.disconnect();
-  }, []);
+  }, [page.sections]);
   useEffect(() => {
     const el = holder.current;
     if (!el) {
@@ -163,9 +202,9 @@ export const PageDesignView = memo(function PageView({
         className="page-design__viewport"
         style={{
           // A fitted thumbnail keeps the page's own frame.
-          height:
-            (fitToBounds ? page.height : Math.max(page.height, drawnHeight)) *
-            scale,
+          height: fitToBounds
+            ? page.height * scale
+            : Math.max(page.height * scale, drawnHeight * scale, heroNeed),
           ...(fitToBounds ? { width: page.width * scale } : {}),
         }}
       >

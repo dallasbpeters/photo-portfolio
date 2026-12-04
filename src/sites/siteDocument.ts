@@ -81,7 +81,7 @@ const layoutCss = (): string => {
  * its panel. A few lines rather than the app: a published page carries no
  * framework.
  */
-const FIT_SCRIPT = `(()=>{const fit=v=>{const s=v.querySelector(".page-design__sheet"),w=Number(s?.dataset.pageWidth);if(w>0&&v.clientWidth)s.style.transform="scale("+v.clientWidth/w+")"};const views=document.querySelectorAll(".site-layout .page-design__viewport");if("ResizeObserver"in window){const observer=new ResizeObserver(entries=>entries.forEach(entry=>fit(entry.target)));views.forEach(v=>observer.observe(v))}else{addEventListener("resize",()=>views.forEach(fit))}views.forEach(fit)})();`;
+const FIT_SCRIPT = `(()=>{const need=v=>{const s=v.querySelector(".page-design__sheet"),w0=v.closest(".site-hero-wrap"),h=w0?.querySelector(".site-section--hero"),c=h?.querySelector(".site-section__copy"),k=v.clientWidth/(Number(s?.dataset.pageWidth)||1);let n=(s?.offsetHeight||0)*k;if(c&&v.clientHeight){const st=getComputedStyle(h),words=c.offsetHeight+parseFloat(st.paddingTop)+parseFloat(st.paddingBottom),below=1-Math.min(.9,h.offsetTop/w0.clientHeight);n=Math.max(n,Math.ceil(words/below))}return n},fit=v=>{const s=v.querySelector(".page-design__sheet"),w=Number(s?.dataset.pageWidth);if(w>0&&v.clientWidth){s.style.transform="scale("+v.clientWidth/w+")";v.style.minHeight="";const n=need(v);if(n>v.clientHeight+1)v.style.minHeight=n+"px"}};const views=document.querySelectorAll(".site-layout .page-design__viewport");if("ResizeObserver"in window){const observer=new ResizeObserver(entries=>entries.forEach(entry=>fit(entry.target)));views.forEach(v=>observer.observe(v))}else{addEventListener("resize",()=>views.forEach(fit))}views.forEach(fit)})();`;
 
 /**
  * Plays appear effects (config/conceptEffects.ts): at once for "load", else
@@ -164,7 +164,7 @@ export const siteDocument = (input: SiteDocumentInput): string => {
     )
     .join("\n");
   if (input.sectionParts) {
-    body = `<div style="position:relative">${body}${input.sectionParts.hero}</div>${input.sectionParts.content}`;
+    body = `<div class="site-hero-wrap" style="position:relative">${body}${input.sectionParts.hero}</div>${input.sectionParts.content}`;
   }
   const pageModules = input.layouts.some((layout) =>
     layout.html.includes(PAGE_MODULE_MARKUP)
