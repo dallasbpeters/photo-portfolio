@@ -1,6 +1,14 @@
 .review-canvas-component {
+  width: min(100%, var(--artwork-max, 100%));
   min-width: 0;
   overflow: visible;
+}
+/* In a slot set to fill, or as an item set to grow, the artwork takes the
+ * width it is given (its height follows, keeping its shape), not only its
+ * own drawn size. */
+.concept-slot__items[data-fill] .review-canvas-component,
+.concept-flex-item[data-grow] .review-canvas-component {
+  width: 100%;
 }
 
 .review-canvas-component__layers {

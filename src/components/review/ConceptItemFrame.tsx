@@ -83,6 +83,9 @@ function KeyboardAction({ element }: { element: ReviewConceptElement }) {
     </button>
   );
 }
+/** Set to grow: it takes the room it is given (a canvas artwork too). */
+const grows = (element: ReviewConceptElement) => (element.flex?.grow ?? 0) > 0;
+
 /**
  * The box an element takes in a stack or grid when it sizes, places or
  * animates itself: flex grow and shrink, Framer's Fixed, Fill, Fit and %
@@ -133,6 +136,7 @@ export function ConceptItemFrame({
       data-editor-hidden={(hidden && layers?.editing) || undefined}
       data-fill-group={fillGroup || undefined}
       data-full-height={element.fullHeight || undefined}
+      data-grow={grows(element) || undefined}
       data-h={layoutItem?.height?.mode}
       data-ix-hidden={(hidden && !layers?.editing) || undefined}
       data-kind={element.kind}

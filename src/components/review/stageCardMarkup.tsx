@@ -86,6 +86,7 @@ const studioUrl = (value: FramerValue | undefined) =>
     ? value.url
     : "";
 let conceptRules: string | undefined;
+const CARRIED_RULES = /concept|canvas-component/;
 /**
  * The page's own rules for drawing components, carried into the card: the
  * card is drawn in the Stage Menu's frame, which has none of the app's CSS.
@@ -98,7 +99,8 @@ function conceptCss() {
   for (const sheet of Array.from(document.styleSheets)) {
     try {
       for (const rule of Array.from(sheet.cssRules)) {
-        if (rule.cssText.includes("concept")) {
+        // Components' rules, and the canvas artwork's sizing.
+        if (CARRIED_RULES.test(rule.cssText)) {
           rules.push(rule.cssText);
         }
       }

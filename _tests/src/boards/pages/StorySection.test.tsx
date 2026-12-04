@@ -151,3 +151,59 @@ it("draws each Story chapter at its own height and width", async () => {
     .element(page.getByText("Chapter height (% of screen)").first())
     .toBeInTheDocument();
 });
+
+it("lets a canvas component fill a slot set to fill, keeping its shape", async () => {
+  const artwork = {
+    canvasComponent: {
+      height: 50,
+      id: "art",
+      kitId: "kit",
+      layers: [
+        {
+          body: "Hi",
+          height: 50,
+          kind: "note",
+          lid: "l1",
+          width: 100,
+          x: 0,
+          y: 0,
+        },
+      ],
+      name: "Artwork",
+      placement: {},
+      props: [],
+      updatedAt: "",
+      width: 100,
+    },
+    // Set to grow, as a filling item is: it sits in its own box.
+    flex: { grow: 1, shrink: 1 },
+    id: "art-1",
+    kind: "canvas",
+    text: "Artwork",
+  };
+  await mount({
+    boxes: {},
+    concept: { ...createConcept(), elements: [] },
+    height: 600,
+    kitId: null,
+    sections: cleanPageSections([
+      {
+        anchor: "shot",
+        heading: "Shot",
+        id: "shot",
+        placement: "section",
+        slot: { align: "center", elements: [artwork], fill: true },
+      },
+    ]),
+    version: 1,
+    width: 900,
+  });
+  const items = host.querySelector<HTMLElement>("#shot .concept-slot__items");
+  const art = items?.querySelector<HTMLElement>(".review-canvas-component");
+  await expect
+    .poll(() => Math.round(art?.getBoundingClientRect().width ?? 0))
+    .toBe(Math.round(items?.getBoundingClientRect().width ?? -1));
+  const width = art?.getBoundingClientRect().width ?? 0;
+  expect(width).toBeGreaterThan(100);
+  expect(art?.getBoundingClientRect().height).toBeCloseTo(width / 2, 0);
+});

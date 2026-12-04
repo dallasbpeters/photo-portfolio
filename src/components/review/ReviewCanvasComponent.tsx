@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { type CSSProperties, useEffect, useMemo, useRef } from "react";
 import { InstanceLayers } from "../../boards/components/InstanceView";
 import {
   type BrandComponent,
@@ -35,7 +35,11 @@ export function ReviewCanvasComponent({
       data-artwork-height={component.height}
       data-artwork-width={component.width}
       ref={container}
-      style={{ width: `min(100%, ${size?.width ?? component.width}px)` }}
+      style={
+        {
+          "--artwork-max": `${size?.width ?? component.width}px`,
+        } as CSSProperties
+      }
     >
       <div
         style={{
