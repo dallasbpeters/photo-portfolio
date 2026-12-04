@@ -13,7 +13,8 @@ export const pageModuleHead = `<script type="importmap">${JSON.stringify({ impor
 export const pageModuleScript = `<script type="module">
 ${FRAMER_MOUNT}
 for (const root of document.querySelectorAll(".framer-page-mount")) {
-  const layout = root.closest(".site-layout");
+  // A Stage header sits beside the layouts, not in one: it is always shown.
+  const layout = root.closest(".site-layout") ?? document.documentElement;
   let mounted = false, generation = 0, dispose;
   const sync = async () => {
     const visible = layout.getClientRects().length > 0;

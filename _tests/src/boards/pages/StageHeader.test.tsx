@@ -83,3 +83,42 @@ it("runs the app's own Stage Menu over the published page", async () => {
   expect(module.stageMenu).toBe(true);
   expect(module.props).toEqual(menuProps);
 });
+
+it("lets the published hero's words be selected, under a running Stage header", async () => {
+  const page = {
+    ...blank({
+      sections: cleanPageSections([
+        { heading: "Hero words", id: "h", placement: "hero" },
+        { heading: "Work", id: "w", placement: "section" },
+        { id: "a", placement: "stage", stage: menuProps },
+      ]),
+    }),
+    route: { description: "", home: true, slug: "home", title: "Home" },
+  };
+  const html = await renderSitePage(page, {
+    pageHref: () => "#",
+    siteName: "Site",
+  });
+  const inner = new DOMParser()
+    .parseFromString(html, "text/html")
+    .querySelector("iframe")
+    ?.getAttribute("srcdoc");
+  // The page's own frame, opened here so it can be looked into.
+  const frame = document.createElement("iframe");
+  frame.style.cssText = "width:1200px;height:800px;border:0";
+  document.body.append(frame);
+  await new Promise((done) => {
+    frame.addEventListener("load", done, { once: true });
+    frame.srcdoc = inner ?? "";
+  });
+  const doc = frame.contentDocument as Document;
+  const heading = doc.querySelector("#hero h1, .site-section--hero h1");
+  const box = heading?.getBoundingClientRect();
+  const hit = box && doc.elementFromPoint(box.x + 10, box.y + box.height / 2);
+  frame.remove();
+  expect(hit).toBe(heading);
+  // The Stage header's mount sits beside the page's layouts, not in one.
+  expect(inner).toContain(
+    'root.closest(".site-layout") ?? document.documentElement'
+  );
+});

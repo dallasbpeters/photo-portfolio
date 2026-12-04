@@ -74,7 +74,9 @@ function FramerPagePreview({
       className="page-design__playback"
       sandbox="allow-scripts allow-popups"
       srcDoc={html}
-      style={{ height: page.height }}
+      // As tall as the window: the sections below the canvas scroll inside
+      // it (the frame can't report its own height across its sandbox).
+      style={{ height: `max(${page.height}px, calc(100dvh - 4rem))` }}
       title="Page preview"
     />
   );

@@ -19,8 +19,9 @@
   border-bottom: 1px solid
     color-mix(in oklch, var(--color-board-ink) 15%, transparent);
 }
+/* The builder's own headings; never a heading drawn on the page itself. */
 .page-builder__header strong,
-.page-builder h2 {
+.page-builder h2:not(.page-design h2, .site-section h2) {
   font-family: "Archivo", var(--font-sans);
   font-size: 0.75rem;
   text-transform: uppercase;

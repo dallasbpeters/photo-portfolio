@@ -196,4 +196,10 @@ it("draws the components in a section's slot, in the slot's layout", async () =>
   expect(items?.dataset.direction).toBe("row");
   expect(items?.textContent).toContain("First");
   expect(items?.textContent).toContain("Second");
+  // The builder's own heading style stays off the page's headings.
+  const heading = host.querySelector("#work h2") as Element;
+  expect(Number.parseFloat(getComputedStyle(heading).fontSize)).toBeGreaterThan(
+    20
+  );
+  expect(getComputedStyle(heading).textTransform).toBe("none");
 });

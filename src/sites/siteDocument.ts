@@ -81,6 +81,16 @@ const layoutCss = (): string => {
  * its panel. A few lines rather than the app: a published page carries no
  * framework.
  */
+/**
+ * The hero lets clicks through to the canvas under it (PageSectionsView.css),
+ * but on the page its words and slot take them, so they can be selected and
+ * used. Here, not in the stylesheet: the wrap is added after the CSS is
+ * collected, so a rule naming it would never be kept.
+ */
+const HERO_CSS =
+  ".site-hero-wrap .site-section__copy,.site-hero-wrap .site-section__slot{pointer-events:auto}";
+const heroCss = (input: { sectionParts?: unknown }) =>
+  input.sectionParts ? `\n${HERO_CSS}` : "";
 const FIT_SCRIPT = `(()=>{const need=v=>{const s=v.querySelector(".page-design__sheet"),w0=v.closest(".site-hero-wrap"),h=w0?.querySelector(".site-section--hero"),c=h?.querySelector(".site-section__copy"),k=v.clientWidth/(Number(s?.dataset.pageWidth)||1);let n=(s?.offsetHeight||0)*k;if(c&&v.clientHeight){const st=getComputedStyle(h),words=c.offsetHeight+parseFloat(st.paddingTop)+parseFloat(st.paddingBottom),below=1-Math.min(.9,h.offsetTop/w0.clientHeight);n=Math.max(n,Math.ceil(words/below))}return n},fit=v=>{const s=v.querySelector(".page-design__sheet"),w=Number(s?.dataset.pageWidth);if(w>0&&v.clientWidth){s.style.transform="scale("+v.clientWidth/w+")";v.style.minHeight="";const n=need(v);if(n>v.clientHeight+1)v.style.minHeight=n+"px"}};const views=document.querySelectorAll(".site-layout .page-design__viewport");if("ResizeObserver"in window){const observer=new ResizeObserver(entries=>entries.forEach(entry=>fit(entry.target)));views.forEach(v=>observer.observe(v))}else{addEventListener("resize",()=>views.forEach(fit))}views.forEach(fit)})();`;
 
 /**
@@ -163,7 +173,7 @@ export const siteDocument = (input: SiteDocumentInput): string => {
     ...input.stylesheets.map(
       (href) => `<link rel="stylesheet" href="${escapeHtml(href)}">`
     ),
-    `<style>${`${input.css}\n${layoutCss()}${input.interactions ? `\n${INTERACTION_CSS}` : ""}\nhtml,body{margin:0;background:${input.background}}`.replace(STYLE_CLOSE, "<\\/style")}</style>`,
+    `<style>${`${input.css}\n${layoutCss()}${input.interactions ? `\n${INTERACTION_CSS}` : ""}\nhtml,body{margin:0;background:${input.background}}${heroCss(input)}`.replace(STYLE_CLOSE, "<\\/style")}</style>`,
   ].filter(Boolean);
   let body = input.layouts
     .map(
