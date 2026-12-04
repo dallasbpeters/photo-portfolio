@@ -43,6 +43,7 @@ import { PageTooltipFields } from "./PageTooltipFields";
 import { PageVariantFields, selectedComponent } from "./PageVariantFields";
 import { useSiteComponentActions } from "./siteComponents";
 import type { usePageCanvas } from "./usePageCanvas";
+import "./PageInspector.css";
 
 /**
  * Kinds drawn whole, with no words or box to set: a layer with no kit style
