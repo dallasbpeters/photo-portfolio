@@ -1,5 +1,5 @@
 import { act } from "react";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, expect, it, onTestFinished, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { cleanPageDesign } from "../../../../config/pageDesign.js";
 import {
@@ -24,6 +24,19 @@ const url = "https://framer.com/m/Arc-1oMe.js";
 it("adds a Framer component from its link and edits its properties", async () => {
   await page.viewport(1440, 900);
   await mount();
+  // The real component would load from framer.com and report its own controls
+  // (or a failure) at a network-dependent moment. Blank each frame as soon as
+  // it is added, so only the controls this test sends are seen.
+  const blankFrames = new MutationObserver(() => {
+    for (const frame of host.querySelectorAll<HTMLIFrameElement>(
+      "iframe.concept-framer:not([data-stub])"
+    )) {
+      frame.dataset.stub = "";
+      frame.srcdoc = "<!doctype html><title>stub</title>";
+    }
+  });
+  blankFrames.observe(host, { childList: true, subtree: true });
+  onTestFinished(() => blankFrames.disconnect());
   await act(() => page.getByText("Framer components", { exact: true }).click());
   await userEvent.fill(
     page.getByRole("textbox", { name: "Component link" }),
