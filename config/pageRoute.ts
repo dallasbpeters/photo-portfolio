@@ -93,6 +93,8 @@ const MAX_TITLE = 120;
 const MAX_DESCRIPTION = 300;
 const MAX_URL = 2000;
 const MAX_HEIGHT = 12_000;
+/** How far past the page a layer may sit, any side. */
+export const OFF_PAGE = 12_000;
 
 /** "About the Studio!" → "about-the-studio". Empty when nothing is left. */
 export const slugify = (value: string): string =>
@@ -187,11 +189,16 @@ const cleanBox = (value: unknown, width: number): RouteBox | null => {
   if (!isRecord(value)) {
     return null;
   }
-  const x = Math.round(bounded(value.x, 0, width - 1, 0));
-  const y = Math.round(bounded(value.y, 0, MAX_HEIGHT - 1, 0));
+  // Off any edge of the page too, as on desktop (cleanPage).
+  const x = Math.round(bounded(value.x, -OFF_PAGE, OFF_PAGE, 0));
+  const y = Math.round(bounded(value.y, -OFF_PAGE, MAX_HEIGHT - 1, 0));
   return {
-    height: Math.round(bounded(value.height, 1, MAX_HEIGHT - y, 120)),
-    width: Math.round(bounded(value.width, 1, width - x, width - x)),
+    height: Math.round(
+      bounded(value.height, 1, MAX_HEIGHT - Math.max(0, y), 120)
+    ),
+    width: Math.round(
+      bounded(value.width, 1, OFF_PAGE, width - Math.max(0, x))
+    ),
     x,
     y,
   };
@@ -275,9 +282,12 @@ export const scaledBox = (
 ): RouteBox => {
   const ratio = toWidth / fromWidth;
   const x = Math.round(box.x * ratio);
+  const width = Math.max(1, Math.round(box.width * ratio));
+  // A layer on the page stays on it; one hanging off an edge keeps hanging.
+  const onPage = box.x >= 0 && box.x + box.width <= fromWidth;
   return {
     height: box.height,
-    width: Math.max(1, Math.min(toWidth - x, Math.round(box.width * ratio))),
+    width: onPage ? Math.max(1, Math.min(toWidth - x, width)) : width,
     x,
     y: box.y,
   };

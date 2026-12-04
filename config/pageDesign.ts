@@ -17,6 +17,7 @@ import {
   cleanBreakpoints,
   cleanLinks,
   cleanRoute,
+  OFF_PAGE,
   type PageBreakpoints,
   type PageLink,
   type PageRoute,
@@ -107,12 +108,15 @@ export const cleanPageDesign = (value: unknown): PageDesign | null => {
     if (!box || typeof box !== "object") {
       continue;
     }
-    const x = bounded(box.x, 0, width - 1, 0);
-    // A shorter viewport can leave authored content below the fold.
-    const y = bounded(box.y, 0, 11_999, 0);
+    // A layer may hang off any edge of the page, or leave it, as in
+    // Framer; the page clips it. A shorter viewport can leave authored
+    // content below the fold.
+    const x = bounded(box.x, -OFF_PAGE, OFF_PAGE, 0);
+    const y = bounded(box.y, -OFF_PAGE, OFF_PAGE - 1, 0);
+    const room = OFF_PAGE - Math.max(0, y);
     boxes[id] = {
-      height: bounded(box.height, 1, 12_000 - y, Math.min(120, 12_000 - y)),
-      width: bounded(box.width, 1, width - x, Math.min(320, width - x)),
+      height: bounded(box.height, 1, room, Math.min(120, room)),
+      width: bounded(box.width, 1, OFF_PAGE, Math.min(320, width)),
       x,
       y,
     };

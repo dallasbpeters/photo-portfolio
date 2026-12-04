@@ -292,6 +292,7 @@ export function PageCanvasEditor({
     }
   }, [component, frame.id, selected]);
   const typing = useTextTyping(editor.all, selected, editor.patchElement);
+  const siteComponents = useSiteComponentActions(editor);
   const openComponent = (id: string, variantId?: string) => {
     if (variantId) {
       setComponentId(id);
@@ -318,6 +319,12 @@ export function PageCanvasEditor({
       setPlaying(false);
       return;
     }
+    // A site component's instance opens its main component, as in Framer.
+    const instance = siteComponents?.around(id);
+    if (instance) {
+      siteComponents?.open(instance.component.id);
+      return;
+    }
     if (layer?.canvasComponent) {
       const master = editor.canvasComponents.find(
         (c) => c.id === layer.canvasComponent?.id
@@ -332,7 +339,6 @@ export function PageCanvasEditor({
       setSelected(id);
     }
   };
-  const siteComponents = useSiteComponentActions(editor);
   /** One way in for a click on a tile and a drop on the page. */
   const insert = (value: string, placement?: LibraryPlacement) =>
     value.startsWith(SITE_COMPONENT)

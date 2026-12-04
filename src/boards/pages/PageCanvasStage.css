@@ -3,6 +3,12 @@
 .page-builder__stage {
   user-select: none;
 }
+/* A layer hanging off the page, or off it entirely, stays in sight and in
+ * reach on the canvas, as in Framer. The published page clips it. */
+.page-builder__stage .page-design__viewport,
+.page-builder__stage .page-design__sheet {
+  overflow: visible;
+}
 .page-builder__selection {
   position: relative;
   z-index: 1;

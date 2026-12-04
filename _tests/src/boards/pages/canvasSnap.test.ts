@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import {
+  dragMove,
   dragResize,
   pageSnapIndex,
 } from "../../../../src/boards/pages/canvasSnap";
@@ -46,6 +47,17 @@ it("keeps the centre on both axes with ⌥ and shift on a side handle", () => {
 it("resizes from the opposite edge without ⌥", () => {
   expect(dragResize(gesture(30, 0, false), "e").box).toMatchObject({
     width: 230,
+    x: 100,
+  });
+});
+
+it("moves a box past the page's edges without pulling it back", () => {
+  expect(dragMove(gesture(-250, 600, false)).box).toMatchObject({
+    x: -150,
+    y: 700,
+  });
+  expect(dragResize(gesture(950, 0, false), "e").box).toMatchObject({
+    width: 1150,
     x: 100,
   });
 });

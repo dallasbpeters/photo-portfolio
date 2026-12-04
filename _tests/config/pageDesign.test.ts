@@ -46,7 +46,13 @@ it("bounds malformed positions and ignores boxes for nonexistent components", ()
     },
     width: 500,
   });
-  expect(clean?.boxes[id]).toEqual({ height: 120, width: 10, x: 490, y: 0 });
+  // A layer may hang off the page, as in Framer: the page clips it.
+  expect(clean?.boxes[id]).toEqual({
+    height: 120,
+    width: 9000,
+    x: 490,
+    y: -30,
+  });
   expect(clean?.boxes.missing).toBeUndefined();
   expect(cleanPageDesign({ version: 900 })).toBeNull();
 });
