@@ -63,13 +63,11 @@
 }
 .page-builder__inspector {
   grid-area: 2 / 3;
+  gap: var(--spacing);
   border-left: 1px solid
     color-mix(in oklch, var(--color-board-ink) 15%, transparent);
 }
-.page-builder__inspector {
-  gap: 0;
-  padding: 0;
-}
+
 .page-builder__main {
   display: flex;
   flex-direction: column;
