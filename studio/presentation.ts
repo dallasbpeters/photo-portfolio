@@ -1,4 +1,5 @@
 import {defineDocuments, defineLocations, presentationTool} from 'sanity/presentation'
+import {previewSlugOf} from './previewSlug'
 
 /**
  * Presentation: a Site page shown live beside its fields, drafts included.
@@ -9,8 +10,9 @@ import {defineDocuments, defineLocations, presentationTool} from 'sanity/present
  */
 const origin = process.env.SANITY_STUDIO_PREVIEW_URL || 'https://app.dallaspeters.com'
 
-const pagePath = (doc?: {boardId?: string; frameId?: string} | null) =>
-  doc?.boardId && doc?.frameId ? `/sanity-preview/${doc.boardId}/${doc.frameId}` : null
+/** A page's short address: /sanity-preview/about, not two long ids. */
+const pagePath = (doc?: {boardId?: string; frameId?: string; slug?: string; title?: string} | null) =>
+  doc?.boardId && doc?.frameId ? `/sanity-preview/${previewSlugOf(doc)}` : null
 
 export const presentation = presentationTool({
   previewUrl: {
@@ -20,7 +22,7 @@ export const presentation = presentationTool({
   resolve: {
     locations: {
       sitePage: defineLocations({
-        select: {boardId: 'boardId', frameId: 'frameId', title: 'title'},
+        select: {boardId: 'boardId', frameId: 'frameId', slug: 'slug', title: 'title'},
         resolve: (doc) => {
           const href = pagePath(doc)
           return {
@@ -30,6 +32,12 @@ export const presentation = presentationTool({
       }),
     },
     mainDocuments: defineDocuments([
+      {
+        // A page with no slug of its own goes by its title; this finds the
+        // ones whose title is one word, the server resolves the rest.
+        route: '/sanity-preview/:slug',
+        filter: '_type == "sitePage" && (slug == $slug || (slug == "" && lower(title) == $slug))',
+      },
       {
         route: '/sanity-preview/:boardId/:frameId',
         filter: '_type == "sitePage" && boardId == $boardId && frameId == $frameId',

@@ -4,6 +4,10 @@ import { validatePreviewUrl } from "@sanity/preview-url-secret";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { pageDesignOf } from "../config/pageDesign.js";
 import { sitePageId } from "../config/sanityPage.js";
+import {
+  type PreviewTarget,
+  pageForSlug,
+} from "../config/sanityPreviewSlug.js";
 import { loadKit } from "./_lib/brandKitStore.js";
 import { getSql } from "./_lib/db.js";
 import { sanityQuery, writeConfig } from "./_lib/sanityPages.js";
@@ -14,7 +18,7 @@ import { sanityQuery, writeConfig } from "./_lib/sanityPages.js";
  *   GET ?action=enable&sanity-preview-secret=…&sanity-preview-pathname=…
  *       Presentation opens this first. The secret is checked with Sanity;
  *       when it holds, the preview page is opened with a signed pass.
- *   GET ?board=<id>&frame=<id>&pass=<pass>
+ *   GET ?page=<slug>&pass=<pass>, or ?board=<id>&frame=<id>&pass=<pass>
  *       The page's design, its Sanity document with drafts, and its kit's
  *       palette, for the preview page to draw.
  *
@@ -24,7 +28,8 @@ import { sanityQuery, writeConfig } from "./_lib/sanityPages.js";
  */
 
 const PASS_HOURS = 8;
-const PREVIEW_PATH = /^\/sanity-preview(\/[\w-]+\/[\w-]+)?$/;
+const PREVIEW_PATH = /^\/sanity-preview(\/[\w-]+){0,2}$/;
+const SLUG = /^[a-z0-9-]{1,80}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const signature = (key: string, expires: string) =>
@@ -51,6 +56,49 @@ export const passHolds = (key: string, pass: unknown, now = Date.now()) => {
   );
 };
 
+type Config = NonNullable<ReturnType<typeof writeConfig>>;
+
+/** Presentation's first visit: checked with Sanity, then sent on with a pass. */
+async function enable(req: VercelRequest, res: VercelResponse, config: Config) {
+  const client = createClient({
+    apiVersion: "2025-02-19",
+    dataset: config.dataset,
+    projectId: config.projectId,
+    token: config.token,
+    useCdn: false,
+  });
+  const url = `https://${req.headers.host}${req.url}`;
+  const { isValid, redirectTo = "" } = await validatePreviewUrl(client, url);
+  const path = redirectTo.split("?")[0] ?? "";
+  if (!(isValid && PREVIEW_PATH.test(path))) {
+    return res.status(401).send("This preview link has expired.");
+  }
+  res.setHeader(
+    "Location",
+    `${path}?pass=${encodeURIComponent(makePass(config.token))}`
+  );
+  return res.status(307).end();
+}
+
+/** The board and frame a short address (/sanity-preview/<slug>) names. */
+async function pageAt(config: Config, slug: string) {
+  if (!SLUG.test(slug)) {
+    return { board: "", frame: "" };
+  }
+  const docs = await sanityQuery(
+    config,
+    '*[_type == "sitePage"]{_updatedAt, boardId, frameId, slug, title}',
+    {},
+    "drafts",
+    fetch
+  ).catch(() => []);
+  const found = pageForSlug(
+    Array.isArray(docs) ? (docs as PreviewTarget[]) : [],
+    slug
+  );
+  return { board: found?.boardId ?? "", frame: found?.frameId ?? "" };
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader("Cache-Control", "private, no-store");
   const config = writeConfig();
@@ -58,32 +106,22 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(404).json({ error: "Sanity isn't set up for this site" });
   }
   if (req.query.action === "enable") {
-    const client = createClient({
-      apiVersion: "2025-02-19",
-      dataset: config.dataset,
-      projectId: config.projectId,
-      token: config.token,
-      useCdn: false,
-    });
-    const url = `https://${req.headers.host}${req.url}`;
-    const { isValid, redirectTo = "" } = await validatePreviewUrl(client, url);
-    const path = redirectTo.split("?")[0] ?? "";
-    if (!(isValid && PREVIEW_PATH.test(path))) {
-      return res.status(401).send("This preview link has expired.");
-    }
-    res.setHeader(
-      "Location",
-      `${path}?pass=${encodeURIComponent(makePass(config.token))}`
-    );
-    return res.status(307).end();
+    return enable(req, res, config);
   }
-  const board = String(req.query.board ?? "");
-  const frame = String(req.query.frame ?? "");
   if (!passHolds(config.token, req.query.pass)) {
     return res.status(401).json({ error: "Open this page from Sanity" });
   }
+  const slug = String(req.query.page ?? "");
+  const { board, frame } = slug
+    ? await pageAt(config, slug)
+    : {
+        board: String(req.query.board ?? ""),
+        frame: String(req.query.frame ?? ""),
+      };
   if (!(UUID.test(board) && UUID.test(frame))) {
-    return res.status(400).json({ error: "Not a page" });
+    return res
+      .status(slug ? 404 : 400)
+      .json({ error: slug ? `No page at /${slug}` : "Not a page" });
   }
   const sql = getSql();
   const rows = (await sql`

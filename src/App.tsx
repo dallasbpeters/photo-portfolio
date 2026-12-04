@@ -123,6 +123,10 @@ export default function App() {
             <Route element={<SanityPreviewPage />} path="/sanity-preview" />
             <Route
               element={<SanityPreviewPage />}
+              path="/sanity-preview/:slug"
+            />
+            <Route
+              element={<SanityPreviewPage />}
               path="/sanity-preview/:boardId/:frameId"
             />
             {/* The board as slides. A static segment, so the router ranks it

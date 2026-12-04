@@ -2,7 +2,13 @@ import {
   createDataAttribute,
   enableVisualEditing,
 } from "@sanity/visual-editing";
-import { type CSSProperties, useCallback, useEffect, useState } from "react";
+import {
+  type CSSProperties,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { useParams } from "react-router-dom";
 import type { PaletteEntry } from "../../config/brandKit.js";
 import type { PageDesign } from "../../config/pageDesign.js";
@@ -10,7 +16,7 @@ import { paletteProperties } from "../../config/paletteBinding.js";
 import type { SanitySource } from "../../config/sanityCms.js";
 import type { SitePageDoc } from "../../config/sanityPage.js";
 import { applySitePage } from "../../config/sanityPageApply.js";
-import { PageDesignView } from "../boards/pages/PageDesignView";
+import { PagePlayback } from "../boards/pages/FramerPagePreview";
 import { apiBase } from "../services/portfolioService";
 
 /**
@@ -59,6 +65,16 @@ const markEditable = (doc: SitePageDoc, page: PageDesign) => {
       attr(`components[_key=="${component._key}"]`)
     );
   }
+  // A whole-page Framer component (Stage Menu) plays the page in its own
+  // frame, as the live site does; the frame opens the component's fields.
+  const [first] = doc.components ?? [];
+  const playback = document.querySelector(".page-design__playback");
+  if (playback && first) {
+    playback.setAttribute(
+      "data-sanity",
+      attr(`components[_key=="${first._key}"]`)
+    );
+  }
   for (const section of page.sections ?? []) {
     document
       .getElementById(section.anchor)
@@ -67,17 +83,17 @@ const markEditable = (doc: SitePageDoc, page: PageDesign) => {
 };
 
 export function SanityPreviewPage() {
-  const { boardId = "", frameId = "" } = useParams();
+  // A short address names the page by its slug (/sanity-preview/about);
+  // the old one by its board and frame ids, which still works.
+  const { boardId = "", frameId = "", slug = "" } = useParams();
   const [pass] = useState(passFromUrl);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [error, setError] = useState("");
 
   const load = useCallback(async () => {
-    const query = new URLSearchParams({
-      board: boardId,
-      frame: frameId,
-      pass,
-    });
+    const query = new URLSearchParams(
+      slug ? { page: slug, pass } : { board: boardId, frame: frameId, pass }
+    );
     const res = await fetch(`${apiBase()}/api/sanity-preview?${query}`);
     const body = (await res.json().catch(() => ({}))) as Partial<Loaded> & {
       error?: string;
@@ -88,7 +104,7 @@ export function SanityPreviewPage() {
     }
     setError("");
     setLoaded(body as Loaded);
-  }, [boardId, frameId, pass]);
+  }, [boardId, frameId, pass, slug]);
 
   useEffect(() => {
     load();
@@ -103,10 +119,15 @@ export function SanityPreviewPage() {
     [load]
   );
 
-  const page =
-    loaded?.doc && loaded.page
-      ? applySitePage(loaded.page, loaded.doc, loaded.source)
-      : loaded?.page;
+  // Kept the same object until the page reloads: the whole-page playback
+  // draws again whenever it changes.
+  const page = useMemo(
+    () =>
+      loaded?.doc && loaded.page
+        ? applySitePage(loaded.page, loaded.doc, loaded.source)
+        : loaded?.page,
+    [loaded]
+  );
 
   useEffect(() => {
     if (!(loaded && page)) {
@@ -125,7 +146,12 @@ export function SanityPreviewPage() {
     };
   }, [loaded, page]);
 
-  if (!(boardId && frameId)) {
+  const paletteStyle = useMemo(
+    () => paletteProperties(loaded?.palette) as CSSProperties,
+    [loaded?.palette]
+  );
+
+  if (!(slug || (boardId && frameId))) {
     return <p role="status">Pick a Site page in Sanity to see it here.</p>;
   }
   if (error) {
@@ -135,11 +161,10 @@ export function SanityPreviewPage() {
     return <p role="status">Loading the page…</p>;
   }
   return (
-    <div
-      data-board-palette
-      style={paletteProperties(loaded?.palette) as CSSProperties}
-    >
-      <PageDesignView page={page} />
+    <div data-board-palette style={paletteStyle}>
+      {/* As the builder's Play draws it: a whole-page Framer component, such
+          as Stage Menu, moves the page as on the live site. */}
+      <PagePlayback page={page} paletteStyle={paletteStyle} />
     </div>
   );
 }
