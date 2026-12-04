@@ -185,6 +185,8 @@ export const kindOf = (
     case "eventhandler":
     // A card's shader stack is design, made in the builder, not content.
     case "cardshader":
+    // A card's slot holds page components, laid out in the builder.
+    case "cardslot":
       return null;
     default:
       // No control yet, or one the inspector draws specially (font, shader):

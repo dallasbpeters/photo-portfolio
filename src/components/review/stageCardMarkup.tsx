@@ -1,3 +1,5 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { cleanSlot } from "../../../config/conceptSlots.js";
 import {
   type FramerComponent,
   type FramerValue,
@@ -5,11 +7,14 @@ import {
 } from "../../../config/framerComponent.js";
 import { cleanKitShader } from "../../../config/kitShaders.js";
 import { sectionHref } from "../../../config/pageSections.js";
+import { cleanElement } from "../../../config/reviewConcept.js";
 import {
   cleanSectionFont,
   type SectionFont,
 } from "../../../config/sectionFont.js";
 import { sectionShaderDocument } from "../../boards/pages/PageSectionShader";
+import { Slot } from "./ConceptSlotsView";
+import { ReviewConceptElementView } from "./ReviewConceptElementView";
 export interface StageCards {
   front: string;
   items: string[];
@@ -62,6 +67,50 @@ function cardImage(value: string) {
     return "";
   }
 }
+let conceptRules: string | undefined;
+/**
+ * The page's own rules for drawing components, carried into the card: the
+ * card is drawn in the Stage Menu's frame, which has none of the app's CSS.
+ */
+function conceptCss() {
+  if (conceptRules !== undefined || typeof document === "undefined") {
+    return conceptRules ?? "";
+  }
+  const rules: string[] = [];
+  for (const sheet of Array.from(document.styleSheets)) {
+    try {
+      for (const rule of Array.from(sheet.cssRules)) {
+        if (rule.cssText.includes("concept")) {
+          rules.push(rule.cssText);
+        }
+      }
+    } catch {
+      // A sheet from another origin can't be read.
+    }
+  }
+  conceptRules = rules.join("\n").replaceAll("</", "<\\/");
+  return conceptRules;
+}
+/** A card's slot: its components drawn as static markup, the slot's layout kept. */
+function slotMarkup(value: FramerValue | undefined) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return "";
+  }
+  const slot = cleanSlot(value, -1, cleanElement);
+  if (slot.elements.length === 0) {
+    return "";
+  }
+  const html = renderToStaticMarkup(
+    <Slot
+      draw={(element) => (
+        <ReviewConceptElementView element={element} key={element.id} />
+      )}
+      name="body"
+      slot={slot}
+    />
+  );
+  return `<style>${conceptCss()}</style><div class="stage-card-slot">${html}</div>`;
+}
 // Runs while both the React editor and the static site renderer are drawing.
 // Plain markup keeps the card independent of the enclosing React renderer.
 function markup(value: FramerValue | undefined, opening = false): string {
@@ -74,7 +123,8 @@ function markup(value: FramerValue | undefined, opening = false): string {
     image = cardImage(string("sectionImage"));
   const shader = cleanKitShader(value.sectionShader),
     href = sectionHref(string("sectionCtaUrl"));
-  if (!(title || body || shader || href || (opening && image))) {
+  const slot = slotMarkup(value.sectionSlot);
+  if (!(title || body || shader || href || slot || (opening && image))) {
     return "";
   }
   const heading = cleanSectionFont(value.sectionTitleFont),
@@ -101,7 +151,7 @@ function markup(value: FramerValue | undefined, opening = false): string {
     href && string("sectionCtaLabel")
       ? `<a href="${escapeCardHtml(href)}">${escapeCardHtml(string("sectionCtaLabel"))}</a>`
       : "";
-  return `<article class="stage-card-content" style="${surface}">${sheets}${background}<div class="stage-card-copy">${title ? `<${tag} style="${fontCss(heading)}">${escapeCardHtml(title)}</${tag}>` : ""}${body ? `<p style="${fontCss(bodyFont)}">${escapeCardHtml(body)}</p>` : ""}${button}</div></article>`;
+  return `<article class="stage-card-content" style="${surface}">${sheets}${background}<div class="stage-card-copy">${title ? `<${tag} style="${fontCss(heading)}">${escapeCardHtml(title)}</${tag}>` : ""}${body ? `<p style="${fontCss(bodyFont)}">${escapeCardHtml(body)}</p>` : ""}${button}</div>${slot}</article>`;
 }
 export function stageCardMarkup(
   component: FramerComponent

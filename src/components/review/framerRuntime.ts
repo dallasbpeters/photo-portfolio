@@ -64,6 +64,7 @@ try {
       sectionText:{type:"multilinestring",title:"Body"},
       sectionImage:{type:"image",title:"Card image"},
       sectionShader:{type:"cardshader",title:"Card shader"},
+      sectionSlot:{type:"cardslot",title:"Card slot"},
       sectionShaderOpacity:{type:"number",title:"Shader opacity (%)",min:0,max:100,defaultValue:100},
       sectionInk:{type:"color",title:"Text color",defaultValue:"#faf9f6"},
       sectionTitleFont:{type:"font",title:"Title font"},

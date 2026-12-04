@@ -31,6 +31,12 @@
   line-height: 1.55;
   white-space: pre-line;
 }
+/* The card's slot: page components, laid out the slot's own way. */
+.stage-card-slot {
+  position: relative;
+  max-width: 62rem;
+  pointer-events: auto;
+}
 .stage-card-copy a {
   color: inherit;
   text-decoration: underline;
