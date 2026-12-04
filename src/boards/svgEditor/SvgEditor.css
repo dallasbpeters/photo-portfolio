@@ -19,7 +19,7 @@
   display: grid;
   grid-template-areas: "stage inspector";
   grid-template-rows: minmax(0, 1fr);
-  grid-template-columns: minmax(0, 1fr) 18rem;
+  grid-template-columns: minmax(0, 1fr) 32rem;
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
   color: var(--board-ink);
