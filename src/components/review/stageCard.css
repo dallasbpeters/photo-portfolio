@@ -41,10 +41,13 @@
   background-position: center;
   background-size: cover;
 }
+/* The card the page shows: the opening card, or one a menu link opened.
+ * Either scrolls when its words run past the page, so none is cut off. */
 [data-stage-front] {
   position: absolute;
   inset: 0;
-  pointer-events: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .stage-card-peek {
   position: absolute;
@@ -67,11 +70,6 @@
 }
 .stage-card-peek p {
   font-size: clamp(0.85rem, 1.05vw, 1.1rem);
-}
-[data-stage-front][data-stage-selected] {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  pointer-events: auto;
 }
 [data-stage-front][data-stage-selected] .stage-card-content {
   padding-block: max(5.5rem, 8%);

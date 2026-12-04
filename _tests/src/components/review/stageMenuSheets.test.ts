@@ -125,3 +125,28 @@ it("expands the chosen section from the animated cover with one visible copy and
     page.remove();
   }
 });
+
+it("lets the opening card scroll when its words run past the page", async () => {
+  await import("../../../../src/components/review/stageCard.css");
+  const page = document.createElement("div");
+  page.className = "page-design__sheet";
+  page.style.cssText = "position:relative;width:400px;height:300px";
+  const header = document.createElement("header");
+  page.append(header);
+  document.body.append(page);
+  const body = "A long sentence about the work. ".repeat(80);
+  const close = observeStageMenuSheets(header, [], true, {
+    front: `<article class="stage-card-content"><div class="stage-card-copy"><h1>Opening</h1><p>${body}</p></div></article>`,
+    items: [],
+  });
+  const card = page.querySelector<HTMLElement>("[data-stage-front]");
+  expect(card).not.toBeNull();
+  const style = getComputedStyle(card as HTMLElement);
+  expect(style.overflowY).toBe("auto");
+  expect(style.pointerEvents).not.toBe("none");
+  expect((card as HTMLElement).scrollHeight).toBeGreaterThan(
+    (card as HTMLElement).clientHeight
+  );
+  close?.();
+  page.remove();
+});
