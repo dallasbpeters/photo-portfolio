@@ -453,8 +453,7 @@
 
 /* Folding groups in both side panels. */
 .page-builder__section {
-  margin-inline: 0.5rem;
-  background-color: var(--dot-color);
+  background-color: var(--board-panel);
   border-radius: var(--radius-sm);
 }
 
