@@ -1,6 +1,9 @@
 import { useState } from "react";
 import type { PageContentSection } from "../../../config/pageSections.js";
 import {
+  CHAPTER_HEIGHT,
+  CHAPTER_LOOK,
+  CHAPTER_WIDTH,
   defaultStory,
   FORMATION_LABELS,
   MAX_CHAPTERS,
@@ -9,6 +12,7 @@ import {
   STORY_FORMATIONS,
   type StoryChapter,
   type StoryData,
+  type StoryEdge,
   type StoryFormation,
 } from "../../../config/pageStory.js";
 import { SlotFields } from "../../components/admin/ConceptSlotFields";
@@ -170,6 +174,7 @@ export function StoryFields({
                   heading: "New chapter",
                   id,
                   word: "",
+                  ...CHAPTER_LOOK,
                 },
               ],
             });
@@ -253,6 +258,40 @@ function ChapterFields({
           value={chapter.word}
         />
       ) : null}
+      <PageNumber
+        label="Chapter height (% of screen)"
+        max={CHAPTER_HEIGHT.max}
+        min={CHAPTER_HEIGHT.min}
+        onChange={(height) => setChapter({ height })}
+        value={chapter.height}
+      />
+      <PageNumber
+        label="Words width (% of page)"
+        max={CHAPTER_WIDTH.max}
+        min={CHAPTER_WIDTH.min}
+        onChange={(width) => setChapter({ width })}
+        value={chapter.width}
+      />
+      <PageSelect
+        label="Words across"
+        onChange={(align) => setChapter({ align: align as StoryEdge })}
+        options={[
+          { label: "Left", value: "start" },
+          { label: "Center", value: "center" },
+          { label: "Right", value: "end" },
+        ]}
+        value={chapter.align}
+      />
+      <PageSelect
+        label="Words up and down"
+        onChange={(valign) => setChapter({ valign: valign as StoryEdge })}
+        options={[
+          { label: "Top", value: "start" },
+          { label: "Middle", value: "center" },
+          { label: "Bottom", value: "end" },
+        ]}
+        value={chapter.valign}
+      />
       <DraftField
         label="Chapter heading"
         onCommit={(heading) => setChapter({ heading })}

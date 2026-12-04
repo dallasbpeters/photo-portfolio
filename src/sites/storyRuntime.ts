@@ -302,12 +302,31 @@ export function runStory(section: HTMLElement): () => void {
   };
 
   /** How far through the chapters the reader is: 0 to chapters - 1. */
+  // Chapters may be any height: the shape belongs to the chapter whose
+  // middle is at the middle of the screen, and changes between two middles.
   const progress = () => {
-    const rect = section.getBoundingClientRect();
-    const travel = rect.height - stage.clientHeight;
-    const through =
-      travel > 0 ? Math.min(1, Math.max(0, -rect.top / travel)) : 0;
-    return through * (formations.length - 1);
+    const chapters = Array.from(
+      section.querySelectorAll<HTMLElement>(".site-story__chapter")
+    );
+    const last = Math.min(chapters.length, formations.length) - 1;
+    if (last < 1) {
+      return 0;
+    }
+    const pinned = stage.getBoundingClientRect();
+    const mid = pinned.top + pinned.height / 2;
+    const centers = chapters.slice(0, last + 1).map((c) => {
+      const r = c.getBoundingClientRect();
+      return r.top + r.height / 2;
+    });
+    if (mid <= centers[0]) {
+      return 0;
+    }
+    for (let k = 0; k < last; k += 1) {
+      if (mid <= centers[k + 1]) {
+        return k + (mid - centers[k]) / (centers[k + 1] - centers[k] || 1);
+      }
+    }
+    return last;
   };
 
   let frame = 0;

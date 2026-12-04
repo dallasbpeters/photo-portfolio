@@ -37,3 +37,24 @@ it("gives a new Story four chapters, and keeps it as its own section type", () =
   expect(section.placement).toBe("story");
   expect(section.story?.chapters.at(-1)?.word).toBe("viaskai");
 });
+
+it("keeps each chapter's height, width and place within bounds", () => {
+  const story = cleanStory({
+    chapters: [
+      { align: "center", height: 9999, id: "a", valign: "start", width: 5 },
+      { align: "sideways", id: "b" },
+    ],
+  });
+  expect(story.chapters[0]).toMatchObject({
+    align: "center",
+    height: 400,
+    valign: "start",
+    width: 20,
+  });
+  expect(story.chapters[1]).toMatchObject({
+    align: "start",
+    height: 100,
+    valign: "end",
+    width: 50,
+  });
+});

@@ -7,6 +7,8 @@ import { ReviewConceptElementView } from "../../components/review/ReviewConceptE
 import { runStory } from "../../sites/storyRuntime";
 import "./StorySection.css";
 
+const TEXT_ALIGN = { center: "center", end: "right", start: "left" } as const;
+
 const drawElement = (element: ReviewConceptElement) => (
   <ReviewConceptElementView element={element} key={element.id} />
 );
@@ -60,14 +62,28 @@ export function StorySection({
       </div>
       <div className="site-story__chapters">
         {story.chapters.map((chapter) => (
-          <article className="site-story__chapter" key={chapter.id}>
-            {chapter.heading ? <Heading>{chapter.heading}</Heading> : null}
-            {chapter.body ? <p>{chapter.body}</p> : null}
-            {chapter.slot?.elements.length ? (
-              <div className="site-section__slot">
-                <Slot draw={drawElement} name="body" slot={chapter.slot} />
-              </div>
-            ) : null}
+          <article
+            className="site-story__chapter"
+            key={chapter.id}
+            style={
+              {
+                "--chapter-height": chapter.height / 100,
+                "--chapter-width": `${chapter.width}%`,
+                alignContent: chapter.valign,
+                justifyItems: chapter.align,
+                textAlign: TEXT_ALIGN[chapter.align],
+              } as CSSProperties
+            }
+          >
+            <div className="site-story__copy">
+              {chapter.heading ? <Heading>{chapter.heading}</Heading> : null}
+              {chapter.body ? <p>{chapter.body}</p> : null}
+              {chapter.slot?.elements.length ? (
+                <div className="site-section__slot">
+                  <Slot draw={drawElement} name="body" slot={chapter.slot} />
+                </div>
+              ) : null}
+            </div>
           </article>
         ))}
       </div>

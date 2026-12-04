@@ -125,3 +125,29 @@ it("gives a button in a section's slot a Link field", async () => {
     .element(page.getByRole("textbox", { name: "Link" }).first())
     .toBeInTheDocument();
 });
+
+it("draws each Story chapter at its own height and width", async () => {
+  const story = defaultStory();
+  story.chapters[0] = { ...story.chapters[0], height: 200, width: 30 };
+  await mount({
+    boxes: {},
+    concept: { ...createConcept(), elements: [] },
+    height: 600,
+    kitId: null,
+    sections: cleanPageSections([
+      { anchor: "story", id: "story", placement: "story", story },
+    ]),
+    version: 1,
+    width: 900,
+  });
+  const [first, second] = host.querySelectorAll<HTMLElement>(
+    ".site-story__chapter"
+  );
+  expect(first.offsetHeight).toBeGreaterThan(second.offsetHeight * 1.5);
+  const copy = first.querySelector<HTMLElement>(".site-story__copy");
+  expect(copy?.style.width ?? "").toBe("");
+  expect(first.style.getPropertyValue("--chapter-width")).toBe("30%");
+  await expect
+    .element(page.getByText("Chapter height (% of screen)").first())
+    .toBeInTheDocument();
+});

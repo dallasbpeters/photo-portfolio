@@ -26,15 +26,37 @@ export const FORMATION_LABELS: Record<StoryFormation, string> = {
   word: "Word",
 };
 
+export type StoryEdge = "start" | "center" | "end";
+
 export interface StoryChapter {
+  /** Where the words sit across the chapter, and up and down in it. */
+  align: StoryEdge;
   body: string;
   formation: StoryFormation;
   heading: string;
+  /** The chapter's height, in % of the screen's: how long it is scrolled. */
+  height: number;
   id: string;
   slot?: ConceptSlot;
+  valign: StoryEdge;
+  /** The words' width, in % of the page's. */
+  width: number;
   /** The word the particles spell, for the Word shape (the heading if empty). */
   word: string;
 }
+
+export const CHAPTER_HEIGHT = { default: 100, max: 400, min: 40 } as const;
+export const CHAPTER_WIDTH = { default: 50, max: 100, min: 20 } as const;
+const EDGES: StoryEdge[] = ["start", "center", "end"];
+const edge = (value: unknown, fallback: StoryEdge): StoryEdge =>
+  EDGES.includes(value as StoryEdge) ? (value as StoryEdge) : fallback;
+const within = (
+  value: unknown,
+  range: { default: number; max: number; min: number }
+) =>
+  typeof value === "number" && Number.isFinite(value)
+    ? Math.round(Math.min(range.max, Math.max(range.min, value)))
+    : range.default;
 
 export interface StoryData {
   chapters: StoryChapter[];
@@ -95,6 +117,10 @@ const cleanChapter = (raw: unknown, index: number): StoryChapter | null => {
     heading: text(item.heading, 300),
     id,
     ...(slot && slot.elements.length > 0 ? { slot } : {}),
+    align: edge(item.align, "start"),
+    height: within(item.height, CHAPTER_HEIGHT),
+    valign: edge(item.valign, "end"),
+    width: within(item.width, CHAPTER_WIDTH),
     word: text(item.word, 24),
   };
 };
@@ -132,6 +158,14 @@ export function cleanStory(value: unknown): StoryData {
   };
 }
 
+/** A new chapter's place: a screen tall, its words bottom left, half wide. */
+export const CHAPTER_LOOK = {
+  align: "start",
+  height: CHAPTER_HEIGHT.default,
+  valign: "end",
+  width: CHAPTER_WIDTH.default,
+} as const;
+
 /** A new Story: four chapters, from scattered to one word. */
 export const defaultStory = (word = "Story"): StoryData => ({
   chapters: [
@@ -141,6 +175,7 @@ export const defaultStory = (word = "Story"): StoryData => ({
       heading: "It starts in pieces",
       id: "chapter-1",
       word: "",
+      ...CHAPTER_LOOK,
     },
     {
       body: "Pull them into threads you can follow.",
@@ -148,6 +183,7 @@ export const defaultStory = (word = "Story"): StoryData => ({
       heading: "Find the threads",
       id: "chapter-2",
       word: "",
+      ...CHAPTER_LOOK,
     },
     {
       body: "Tie them together.",
@@ -155,6 +191,7 @@ export const defaultStory = (word = "Story"): StoryData => ({
       heading: "Tie them together",
       id: "chapter-3",
       word: "",
+      ...CHAPTER_LOOK,
     },
     {
       body: "One answer.",
@@ -162,6 +199,7 @@ export const defaultStory = (word = "Story"): StoryData => ({
       heading: "Get one answer",
       id: "chapter-4",
       word,
+      ...CHAPTER_LOOK,
     },
   ],
   colors: [],

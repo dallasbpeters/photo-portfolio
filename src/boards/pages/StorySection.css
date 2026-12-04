@@ -26,8 +26,15 @@
   display: grid;
   align-content: end;
   justify-items: start;
-  min-height: 100vh;
+  /* Its own height, a share of the screen's (--chapter-height). */
+  min-height: calc(100vh * var(--chapter-height, 1));
   padding: clamp(1.5rem, 7%, 6rem);
+}
+/* The words' width, a share of the page's; a phone keeps them readable. */
+.site-story__copy {
+  box-sizing: border-box;
+  width: max(var(--chapter-width, 50%), min(100%, 20rem));
+  max-width: 100%;
 }
 @supports (height: 100svh) {
   .site-story__stage {
@@ -37,12 +44,11 @@
     margin-top: -100svh;
   }
   .site-story__chapter {
-    min-height: 100svh;
+    min-height: calc(100svh * var(--chapter-height, 1));
   }
 }
 .site-story__chapter h1,
 .site-story__chapter h2 {
-  max-width: 18ch;
   margin: 0 0 0.3em;
   font-size: clamp(2rem, 7cqi, 5rem);
   line-height: 1.02;
@@ -50,7 +56,6 @@
   overflow-wrap: break-word;
 }
 .site-story__chapter p {
-  max-width: 38ch;
   margin: 0;
   font-size: clamp(1rem, 2.2cqi, 1.35rem);
   line-height: 1.5;
