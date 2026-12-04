@@ -52,12 +52,13 @@
   background-size: cover;
 }
 /* The card the page shows: the opening card, or one a menu link opened.
- * Either scrolls when its words run past the page, so none is cut off. */
+ * Either scrolls when its words run past the page, so none is cut off.
+ * Its scroll hands on to the page's: holding it in (overscroll-behavior:
+ * contain) froze the whole page, even when the card had nothing to scroll. */
 [data-stage-front] {
   position: absolute;
   inset: 0;
   overflow-y: auto;
-  overscroll-behavior: contain;
 }
 .stage-card-peek {
   position: absolute;

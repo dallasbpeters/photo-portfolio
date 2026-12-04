@@ -58,8 +58,56 @@ export function runStory(section: HTMLElement): () => void {
   let logoImage: HTMLImageElement | null = null;
   let colors: string[] = [];
 
+  /** [r, g, b, a] of a computed rgb() or rgba() color, or null. */
+  const rgb = (value: string) => {
+    // Inside the function: it runs from its own source on the published page.
+    // biome-ignore lint/performance/useTopLevelRegex: must stay self-contained
+    const m = value.match(/rgba?\(([^)]+)\)/);
+    if (!m) {
+      return null;
+    }
+    const [r, g, b, a = 1] = m[1]
+      // biome-ignore lint/performance/useTopLevelRegex: must stay self-contained
+      .split(/[\s,/]+/)
+      .filter(Boolean)
+      .map(Number);
+    return [r, g, b, a];
+  };
+  const light = (c: number[]) => {
+    const [r, g, b] = c.map((v) => {
+      const s = v / 255;
+      return s <= 0.039_28 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  /** The color the section is painted on: its own, or the nearest behind it. */
+  const ground = () => {
+    for (let el: HTMLElement | null = section; el; el = el.parentElement) {
+      const c = rgb(win.getComputedStyle(el).backgroundColor);
+      if (c && c[3] > 0.5) {
+        return c;
+      }
+    }
+    return [255, 255, 255, 1];
+  };
+  // Words and particles in the page's text color would vanish on a ground
+  // of the same darkness: then they take white, or near-black, instead.
+  const keepReadable = () => {
+    const ink = rgb(win.getComputedStyle(section).color);
+    if (!ink) {
+      return;
+    }
+    const back = light(ground());
+    const fore = light(ink);
+    const contrast =
+      (Math.max(back, fore) + 0.05) / (Math.min(back, fore) + 0.05);
+    if (contrast < 3) {
+      section.style.color = back < 0.35 ? "#f4f6ff" : "#0b0d12";
+    }
+  };
   const readColors = () => {
     const own = (config.colors ?? []).filter(Boolean);
+    keepReadable();
     colors = own.length ? own : [win.getComputedStyle(section).color];
   };
 

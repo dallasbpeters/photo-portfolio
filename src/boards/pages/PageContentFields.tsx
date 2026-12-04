@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { PageContentSection } from "../../../config/pageSections.js";
-import { defaultStory } from "../../../config/pageStory.js";
+import { defaultStory, MAX_STORY_COLORS } from "../../../config/pageStory.js";
 import { cleanSectionFont } from "../../../config/sectionFont.js";
 import { SlotFields } from "../../components/admin/ConceptSlotFields";
 import { ColorWell } from "../ColorWell";
@@ -24,7 +24,9 @@ type Editor = ReturnType<typeof usePageCanvas>;
 const placedAs = (
   sections: PageContentSection[],
   id: string,
-  value: string
+  value: string,
+  /** A new Story's particle colors: the brand kit's. */
+  storyColors: string[] = []
 ): PageContentSection[] => {
   const placement: PageContentSection["placement"] =
     value === "hero" ||
@@ -40,7 +42,9 @@ const placedAs = (
         ...s,
         placement,
         ...(placement === "stage" ? { stage: s.stage ?? {} } : {}),
-        ...(placement === "story" ? { story: s.story ?? defaultStory() } : {}),
+        ...(placement === "story"
+          ? { story: s.story ?? { ...defaultStory(), colors: storyColors } }
+          : {}),
       };
     }
     return single && s.placement === placement
@@ -95,7 +99,19 @@ export function PageContentFields({ editor }: { editor: Editor }) {
           />
           <PageSelect
             label="Section type"
-            onChange={(v) => save(placedAs(sections, section.id, v))}
+            onChange={(v) =>
+              save(
+                placedAs(
+                  sections,
+                  section.id,
+                  v,
+                  (editor.doc?.palette ?? [])
+                    .map((p) => p.value)
+                    .filter(Boolean)
+                    .slice(0, MAX_STORY_COLORS)
+                )
+              )
+            }
             options={[
               { label: "Hero (on the canvas)", value: "hero" },
               { label: "Content", value: "section" },
