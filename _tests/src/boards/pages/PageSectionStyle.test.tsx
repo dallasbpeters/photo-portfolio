@@ -229,3 +229,32 @@ it("draws the Stage header's opening card on the canvas, under its bar", async (
   // The page's own layers stay clickable through it.
   expect(front && getComputedStyle(front).pointerEvents).toBe("none");
 });
+
+it("draws the Stage header's bar on the canvas itself, with no frame", async () => {
+  await mount({
+    boxes: {},
+    concept: { ...createConcept(), elements: [] },
+    height: 600,
+    kitId: null,
+    sections: cleanPageSections([
+      {
+        anchor: "menu",
+        id: "menu",
+        placement: "stage",
+        stage: { button: { label: "More about us" }, logo: { text: "Brand" } },
+      },
+    ]),
+    version: 1,
+    width: 900,
+  });
+  const stage = host.querySelector(".site-stage");
+  expect(stage?.querySelector("iframe")).toBeNull();
+  expect(stage?.querySelector(".stm-root")?.textContent).toContain("Brand");
+  expect(stage?.querySelector(".stm-trigger")?.textContent).toContain(
+    "More about us"
+  );
+  // Its fields are there at once, read from its own settings list.
+  await expect
+    .element(page.getByText("Opening card", { exact: true }).first())
+    .toBeInTheDocument();
+});

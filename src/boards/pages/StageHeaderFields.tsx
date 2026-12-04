@@ -2,14 +2,14 @@ import type { FramerValue } from "../../../config/framerComponent.js";
 import { editableControls } from "../../../config/framerComponent.js";
 import type { PageContentSection } from "../../../config/pageSections.js";
 import { linksToContent } from "../../../config/stageHeader.js";
-import { useFramerStatus } from "../../components/review/FramerFrame";
 import { ControlField } from "./FramerControlField";
 import { FramerBrandContext } from "./FramerImageField";
+import { stageControls } from "./stageControls";
 import type { usePageCanvas } from "./usePageCanvas";
 
 /**
  * The Stage header's settings (stageHeader.ts): every one the Stage Menu
- * declares, as a field, read from the header running on the canvas.
+ * declares (src/vendor/stageMenu/controls.js), as a field.
  */
 export function StageHeaderFields({
   change,
@@ -23,9 +23,8 @@ export function StageHeaderFields({
   /** The page's sections: the menu's links can point at its Content ones. */
   sections: PageContentSection[];
 }) {
-  const status = useFramerStatus(`stage-${section.id}`);
   const props = section.stage ?? {};
-  const fields = status?.controls ? editableControls(status.controls) : [];
+  const fields = editableControls(stageControls());
   const set = (name: string, value: FramerValue) =>
     change({ stage: { ...props, [name]: value } });
   const content = sections.filter((s) => s.placement === "section");
@@ -39,19 +38,6 @@ export function StageHeaderFields({
         Point the menu's links at the {content.length} Content sections
       </button>
     ) : null;
-  if (status?.error) {
-    return <p className="page-builder__hint">{status.error}</p>;
-  }
-  if (fields.length === 0) {
-    return (
-      <>
-        {linkButton}
-        <p className="page-builder__hint">
-          Its settings show here once the header loads on the canvas.
-        </p>
-      </>
-    );
-  }
   return (
     <FramerBrandContext.Provider value={editor.doc ?? null}>
       {linkButton}

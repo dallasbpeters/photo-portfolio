@@ -1,4 +1,5 @@
 import { validFontSheet } from "../../../config/sectionFont.js";
+import { STAGE_CARD_FIELDS } from "../../../config/stageHeader.js";
 import sectionCss from "../../boards/pages/PageSectionsView.css?inline";
 import cardCss from "./stageCard.css?inline";
 import { observeStageMenuSheets } from "./stageMenuSheets";
@@ -59,19 +60,7 @@ try {
   }
   const linkControls = plain.links?.control?.controls;
   if(data.stageMenu && linkControls){
-    const fields={
-      sectionTitle:{type:"string",title:"Title"},
-      sectionText:{type:"multilinestring",title:"Body"},
-      sectionImage:{type:"image",title:"Card image"},
-      sectionShader:{type:"cardshader",title:"Card shader"},
-      sectionSlot:{type:"cardslot",title:"Card slot"},
-      sectionShaderOpacity:{type:"number",title:"Shader opacity (%)",min:0,max:100,defaultValue:100},
-      sectionInk:{type:"color",title:"Text color",defaultValue:"#faf9f6"},
-      sectionTitleFont:{type:"font",title:"Title font"},
-      sectionBodyFont:{type:"font",title:"Body font"},
-      sectionCtaLabel:{type:"string",title:"Button text"},
-      sectionCtaUrl:{type:"link",title:"Button link"}
-    };
+    const fields=${JSON.stringify(STAGE_CARD_FIELDS)};
     plain.links.control.controls={...linkControls,...fields};
     plain.frontCard={type:"object",title:"Opening card",controls:fields};
   }

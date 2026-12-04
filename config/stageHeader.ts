@@ -67,3 +67,27 @@ export const linksToContent = (
     });
   return { ...props, links };
 };
+
+/**
+ * What each menu card (and the opening card) holds, added to the Stage
+ * Menu's link settings: shown in the builder and read by the page runtime.
+ */
+export const STAGE_CARD_FIELDS = {
+  sectionBodyFont: { title: "Body font", type: "font" },
+  sectionCtaLabel: { title: "Button text", type: "string" },
+  sectionCtaUrl: { title: "Button link", type: "link" },
+  sectionImage: { title: "Card image", type: "image" },
+  sectionInk: { defaultValue: "#faf9f6", title: "Text color", type: "color" },
+  sectionShader: { title: "Card shader", type: "cardshader" },
+  sectionShaderOpacity: {
+    defaultValue: 100,
+    max: 100,
+    min: 0,
+    title: "Shader opacity (%)",
+    type: "number",
+  },
+  sectionSlot: { title: "Card slot", type: "cardslot" },
+  sectionText: { title: "Body", type: "multilinestring" },
+  sectionTitle: { title: "Title", type: "string" },
+  sectionTitleFont: { title: "Title font", type: "font" },
+} as const;

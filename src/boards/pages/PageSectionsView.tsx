@@ -15,6 +15,7 @@ import { Slot } from "../../components/review/ConceptSlotsView";
 import { FramerFrame } from "../../components/review/FramerFrame";
 import { SiteMarkupContext } from "../../components/review/siteStates";
 import { stageCardMarkup } from "../../components/review/stageCardMarkup";
+import { StageMenu } from "../../vendor/stageMenu/index.js";
 import "../../components/review/stageCard.css";
 import { ReviewConceptElementView } from "../../components/review/ReviewConceptElementView";
 import { PageSectionShader } from "./PageSectionShader";
@@ -103,9 +104,8 @@ function StageHeader({
   const component = stageComponentOf(section.stage ?? {}, origin);
   // On the canvas only the bar runs, in its own frame: the opening card is
   // drawn here, on the page under it. Where the page plays, the menu draws it.
-  const front = useContext(SiteMarkupContext)
-    ? ""
-    : (stageCardMarkup(component)?.front ?? "");
+  const site = useContext(SiteMarkupContext);
+  const front = site ? "" : (stageCardMarkup(component)?.front ?? "");
   return (
     <>
       {front ? (
@@ -117,12 +117,18 @@ function StageHeader({
         />
       ) : null}
       <div className="site-stage" data-site-stage={section.id}>
-        <FramerFrame
-          component={component}
-          height={STAGE_BAR_HEIGHT}
-          layerId={`stage-${section.id}`}
-          width={width}
-        />
+        {site ? (
+          // The published page: the mount its own copy of the menu runs in.
+          <FramerFrame
+            component={component}
+            height={STAGE_BAR_HEIGHT}
+            layerId={`stage-${section.id}`}
+            width={width}
+          />
+        ) : (
+          // The canvas: the app's own menu, drawn still (its bar).
+          <StageMenu {...(section.stage ?? {})} isStatic />
+        )}
       </div>
     </>
   );
