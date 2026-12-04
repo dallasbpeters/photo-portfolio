@@ -14,6 +14,8 @@
 /* Add effect spans the stack, as wide as the rows under it. */
 .effect-stack__add-row {
   display: flex;
+  gap: var(--spacing);
+  margin-block: 1rem;
 }
 
 .effect-stack__list {
