@@ -3,6 +3,7 @@ import { cleanFramerProps, type FramerValue } from "./framerComponent.js";
 import { cleanKitShader, type KitShader } from "./kitShaders.js";
 import { slugify } from "./pageRoute.js";
 import { cleanSectionStyle, type SectionStyle } from "./pageSectionStyle.js";
+import { cleanStory, type StoryData } from "./pageStory.js";
 import { cleanElement } from "./reviewConcept.js";
 import { cleanSectionFont, type SectionFont } from "./sectionFont.js";
 
@@ -16,8 +17,11 @@ export interface PageContentSection extends SectionStyle {
   href: string;
   id: string;
   linkLabel: string;
-  /** "stage": the Stage header (stageHeader.ts), one per page. */
-  placement: "hero" | "section" | "footer" | "stage";
+  /**
+   * "stage": the Stage header (stageHeader.ts), one per page. "story": a
+   * particle field scrubbed by scrolling (pageStory.ts).
+   */
+  placement: "hero" | "section" | "footer" | "stage" | "story";
   shader?: KitShader;
   shaderOpacity?: number;
   /**
@@ -29,6 +33,8 @@ export interface PageContentSection extends SectionStyle {
   slot?: ConceptSlot;
   /** The Stage header's settings, by the Stage Menu's property names. */
   stage?: Record<string, FramerValue>;
+  /** A Story section's chapters and particles. */
+  story?: StoryData;
 }
 const key = /^[\w-]{1,80}$/;
 export const sectionHref = (value: string) => {
@@ -49,8 +55,8 @@ const placementOf = (
   role: unknown,
   taken: Set<string>
 ): PageContentSection["placement"] => {
-  if (role === "footer") {
-    return "footer";
+  if (role === "footer" || role === "story") {
+    return role;
   }
   if ((role === "hero" || role === "stage") && !taken.has(role)) {
     taken.add(role);
@@ -108,6 +114,7 @@ export function cleanPageSections(value: unknown): PageContentSection[] {
       linkLabel: str("linkLabel"),
       placement,
       ...(placement === "stage" ? { stage: cleanFramerProps(item.stage) } : {}),
+      ...(placement === "story" ? { story: cleanStory(item.story) } : {}),
       ...cleanSectionStyle(item),
       ...slotOf(item.slot, placement),
       ...(shader

@@ -17,12 +17,12 @@ import {
 } from "../components/review/pageInteractions";
 import { runScrollEffects } from "../components/review/scrollEffects";
 import { siteStatesScript } from "../components/review/siteStates";
-
 import {
   PAGE_MODULE_MARKUP,
   pageModuleHead,
   pageModuleScript,
 } from "./framerPagePlayback";
+import { runStory } from "./storyRuntime";
 
 /** One layout of a page, already drawn to markup. */
 export interface LayoutMarkup {
@@ -156,6 +156,12 @@ const usesPageModules = (input: {
 const playbackHead = (pageModules: boolean, inlinePreview?: boolean) =>
   `${pageModules ? pageModuleHead : ""}${pageModules && !inlinePreview ? '<base target="_parent">' : ""}${inlinePreview ? "<style>.site-layout{display:block!important}</style>" : ""}`;
 
+/** Story sections' particle fields (storyRuntime.ts), started on the page. */
+const storyScript = (body: string) =>
+  body.includes("data-story=")
+    ? `\n<script>document.querySelectorAll(".site-story[data-story]").forEach((el)=>(${runStory.toString()})(el));</script>`
+    : "";
+
 /** A whole page of the site as one self-contained HTML file. */
 export const siteDocument = (input: SiteDocumentInput): string => {
   const title = [input.route.title, input.siteName].filter(Boolean).join(" · ");
@@ -200,6 +206,7 @@ export const siteDocument = (input: SiteDocumentInput): string => {
         }`,
       }
     : { css: "", script: "" };
+  const story = storyScript(body);
   // Component variants with triggers (ComponentStateView.tsx), then the
   // page's interactions, which may ask those components to move.
   const artwork = body.includes("data-artwork-width")
@@ -218,7 +225,7 @@ export const siteDocument = (input: SiteDocumentInput): string => {
   const interactions = input.interactions
     ? `\n<script>${pageInteractionsScript(input.interactions)}</script>`
     : "";
-  const html = `<!doctype html>\n<html lang="en">\n<head>\n${playbackHead(pageModules, input.inlinePreview)}${head.join("\n")}${effects.css ? `\n${effects.css}` : ""}${motion.css}\n</head>\n<body>\n${body}\n<script>${FIT_SCRIPT}</script>${input.sectionParts ? `<script>document.addEventListener("click",${scrollToSection.toString()},true);</script>` : ""}${artwork}${effects.script}${motion.script}${states}${interactions}${pageModules ? pageModuleScript : ""}\n</body>\n</html>\n`;
+  const html = `<!doctype html>\n<html lang="en">\n<head>\n${playbackHead(pageModules, input.inlinePreview)}${head.join("\n")}${effects.css ? `\n${effects.css}` : ""}${motion.css}\n</head>\n<body>\n${body}\n<script>${FIT_SCRIPT}</script>${input.sectionParts ? `<script>document.addEventListener("click",${scrollToSection.toString()},true);</script>` : ""}${artwork}${story}${effects.script}${motion.script}${states}${interactions}${pageModules ? pageModuleScript : ""}\n</body>\n</html>\n`;
   if (!pageModules || input.inlinePreview) {
     return html;
   }

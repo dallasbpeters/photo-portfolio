@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { PageContentSection } from "../../../config/pageSections.js";
+import { defaultStory } from "../../../config/pageStory.js";
 import { cleanSectionFont } from "../../../config/sectionFont.js";
 import { SlotFields } from "../../components/admin/ConceptSlotFields";
 import { ColorWell } from "../ColorWell";
@@ -11,6 +12,7 @@ import { PageSectionStyleFields } from "./PageSectionStyleFields";
 import { DraftField } from "./PageSiteFields";
 import { SectionTextField } from "./SectionTextField";
 import { StageHeaderFields } from "./StageHeaderFields";
+import { StoryFields } from "./StoryFields";
 import type { usePageCanvas } from "./usePageCanvas";
 
 type Editor = ReturnType<typeof usePageCanvas>;
@@ -25,7 +27,10 @@ const placedAs = (
   value: string
 ): PageContentSection[] => {
   const placement: PageContentSection["placement"] =
-    value === "hero" || value === "stage" || value === "footer"
+    value === "hero" ||
+    value === "stage" ||
+    value === "footer" ||
+    value === "story"
       ? value
       : "section";
   const single = placement === "hero" || placement === "stage";
@@ -35,6 +40,7 @@ const placedAs = (
         ...s,
         placement,
         ...(placement === "stage" ? { stage: s.stage ?? {} } : {}),
+        ...(placement === "story" ? { story: s.story ?? defaultStory() } : {}),
       };
     }
     return single && s.placement === placement
@@ -95,9 +101,13 @@ export function PageContentFields({ editor }: { editor: Editor }) {
               { label: "Content", value: "section" },
               { label: "Footer", value: "footer" },
               { label: "Stage header (menu)", value: "stage" },
+              { label: "Story (particles on scroll)", value: "story" },
             ]}
             value={section.placement}
           />
+          {section.placement === "story" ? (
+            <StoryFields change={change} editor={editor} section={section} />
+          ) : null}
           {section.placement === "stage" ? (
             <StageHeaderFields
               change={change}
@@ -105,7 +115,9 @@ export function PageContentFields({ editor }: { editor: Editor }) {
               section={section}
               sections={sections}
             />
-          ) : (
+          ) : null}
+          {section.placement === "stage" ||
+          section.placement === "story" ? null : (
             <>
               <DraftField
                 label="Section anchor"

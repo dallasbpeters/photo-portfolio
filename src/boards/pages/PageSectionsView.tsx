@@ -24,6 +24,7 @@ import { StageMenu } from "../../vendor/stageMenu/index.js";
 import "../../components/review/stageCard.css";
 import { ReviewConceptElementView } from "../../components/review/ReviewConceptElementView";
 import { PageSectionShader } from "./PageSectionShader";
+import { StorySection } from "./StorySection";
 import "./PageSectionsView.css";
 
 /** The most of the section's width (cqi) a heading or body size may take. */
@@ -198,6 +199,15 @@ export function PageSectionsView({
         .filter((s) => (s.placement === "hero") === hero)
         .map((section) => {
           const Heading = hero ? "h1" : "h2";
+          if (section.placement === "story") {
+            return (
+              <StorySection
+                heading={Heading}
+                key={section.id}
+                section={section}
+              />
+            );
+          }
           const Tag = section.placement === "footer" ? "footer" : "section";
           return (
             <Tag

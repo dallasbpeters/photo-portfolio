@@ -1,0 +1,275 @@
+import { useState } from "react";
+import type { PageContentSection } from "../../../config/pageSections.js";
+import {
+  defaultStory,
+  FORMATION_LABELS,
+  MAX_CHAPTERS,
+  MAX_STORY_COLORS,
+  STORY_COUNT,
+  STORY_FORMATIONS,
+  type StoryChapter,
+  type StoryData,
+  type StoryFormation,
+} from "../../../config/pageStory.js";
+import { SlotFields } from "../../components/admin/ConceptSlotFields";
+import { ColorWell } from "../ColorWell";
+import { PageNumber, PageSelect } from "./PageFields";
+import { PageSectionStyleFields } from "./PageSectionStyleFields";
+import { DraftField } from "./PageSiteFields";
+import { SectionTextField } from "./SectionTextField";
+import type { usePageCanvas } from "./usePageCanvas";
+
+type Editor = ReturnType<typeof usePageCanvas>;
+
+/** The first plain colors of the brand kit's palette, for the particles. */
+const brandColors = (editor: Editor) =>
+  (editor.doc?.palette ?? [])
+    .map((p) => p.value)
+    .filter(Boolean)
+    .slice(0, MAX_STORY_COLORS);
+
+/**
+ * A Story section's fields: how many particles, their colors, the logo the
+ * Logo shape draws, and each chapter's words, shape and slot.
+ */
+export function StoryFields({
+  change,
+  editor,
+  section,
+}: {
+  change: (patch: Partial<PageContentSection>) => void;
+  editor: Editor;
+  section: PageContentSection;
+}) {
+  const story = section.story ?? defaultStory();
+  const [selected, select] = useState("");
+  const index = Math.max(
+    0,
+    story.chapters.findIndex((c) => c.id === selected)
+  );
+  const chapter = story.chapters[index];
+  const set = (patch: Partial<StoryData>) =>
+    change({ story: { ...story, ...patch } });
+  const setChapter = (patch: Partial<StoryChapter>) =>
+    set({
+      chapters: story.chapters.map((c, i) =>
+        i === index ? { ...c, ...patch } : c
+      ),
+    });
+  const logos = (editor.doc?.logos ?? []).filter((l) => l.url);
+  const palette = brandColors(editor);
+  // A color can appear twice, so its key counts the copies before it.
+  const colorRows = story.colors.map((color, i) => ({
+    color,
+    i,
+    key: `${color}-${story.colors.slice(0, i).filter((c) => c === color).length}`,
+  }));
+  return (
+    <>
+      <DraftField
+        label="Section anchor"
+        onCommit={(anchor) => change({ anchor })}
+        value={section.anchor}
+      />
+      <PageNumber
+        label="Particles (desktop)"
+        max={STORY_COUNT.max}
+        min={STORY_COUNT.min}
+        onChange={(count) => set({ count })}
+        value={story.count}
+      />
+      {colorRows.map(({ color, i, key }) => (
+        <ColorWell
+          key={key}
+          label={`Particle color ${i + 1}`}
+          noVars
+          onChange={(next) =>
+            set({
+              colors: next
+                ? story.colors.map((c, j) => (j === i ? next : c))
+                : story.colors.filter((_, j) => j !== i),
+            })
+          }
+          value={color}
+        />
+      ))}
+      <div className="page-builder__numbers">
+        {story.colors.length < MAX_STORY_COLORS ? (
+          <button
+            className="page-builder__button"
+            onClick={() =>
+              set({
+                colors: [
+                  ...story.colors,
+                  palette[story.colors.length] ?? editor.page.concept.color,
+                ],
+              })
+            }
+            type="button"
+          >
+            Add color
+          </button>
+        ) : null}
+        {palette.length > 0 ? (
+          <button
+            className="page-builder__button"
+            onClick={() => set({ colors: palette })}
+            type="button"
+          >
+            Use brand colors
+          </button>
+        ) : null}
+        {story.colors.length > 0 ? (
+          <button
+            className="page-builder__button"
+            onClick={() => set({ colors: story.colors.slice(0, -1) })}
+            type="button"
+          >
+            Remove last color
+          </button>
+        ) : null}
+      </div>
+      <PageSelect
+        label="Logo for the Logo shape"
+        onChange={(logo) => set({ logo: logo === "none" ? "" : logo })}
+        options={[
+          { label: "None (spell the word)", value: "none" },
+          ...logos.map((l) => ({ label: l.label || l.url, value: l.url })),
+        ]}
+        value={story.logo || "none"}
+      />
+      <PageSelect
+        label="Edit chapter"
+        onChange={select}
+        options={story.chapters.map((c, i) => ({
+          label: `${i + 1}. ${c.heading || FORMATION_LABELS[c.formation]}`,
+          value: c.id,
+        }))}
+        value={chapter?.id ?? ""}
+      />
+      {chapter ? (
+        <ChapterFields
+          chapter={chapter}
+          editor={editor}
+          key={chapter.id}
+          setChapter={setChapter}
+        />
+      ) : null}
+      <div className="page-builder__numbers">
+        <button
+          className="page-builder__button"
+          disabled={story.chapters.length >= MAX_CHAPTERS}
+          onClick={() => {
+            const id = `chapter-${crypto.randomUUID().slice(0, 8)}`;
+            set({
+              chapters: [
+                ...story.chapters,
+                {
+                  body: "",
+                  formation: "scatter",
+                  heading: "New chapter",
+                  id,
+                  word: "",
+                },
+              ],
+            });
+            select(id);
+          }}
+          type="button"
+        >
+          Add chapter
+        </button>
+        <button
+          className="page-builder__button"
+          disabled={index === 0}
+          onClick={() => {
+            const chapters = [...story.chapters];
+            [chapters[index - 1], chapters[index]] = [
+              chapters[index],
+              chapters[index - 1],
+            ];
+            set({ chapters });
+          }}
+          type="button"
+        >
+          Move up
+        </button>
+        <button
+          className="page-builder__button"
+          disabled={story.chapters.length <= 1}
+          onClick={() => {
+            set({ chapters: story.chapters.filter((_, i) => i !== index) });
+            select("");
+          }}
+          type="button"
+        >
+          Remove chapter
+        </button>
+      </div>
+      <PageSectionStyleFields
+        brandDoc={editor.doc}
+        change={change}
+        fallbackColor={editor.page.concept.background}
+        section={section}
+      />
+      <ColorWell
+        label="Words color"
+        onChange={(color) =>
+          change({ bodyFont: { ...section.bodyFont, color } })
+        }
+        value={String(section.bodyFont?.color ?? editor.page.concept.color)}
+      />
+    </>
+  );
+}
+
+function ChapterFields({
+  chapter,
+  editor,
+  setChapter,
+}: {
+  chapter: StoryChapter;
+  editor: Editor;
+  setChapter: (patch: Partial<StoryChapter>) => void;
+}) {
+  return (
+    <>
+      <PageSelect
+        label="Particle shape"
+        onChange={(formation) =>
+          setChapter({ formation: formation as StoryFormation })
+        }
+        options={STORY_FORMATIONS.map((f) => ({
+          label: FORMATION_LABELS[f],
+          value: f,
+        }))}
+        value={chapter.formation}
+      />
+      {chapter.formation === "word" || chapter.formation === "logo" ? (
+        <DraftField
+          label="Word the particles spell"
+          onCommit={(word) => setChapter({ word })}
+          placeholder={chapter.heading}
+          value={chapter.word}
+        />
+      ) : null}
+      <DraftField
+        label="Chapter heading"
+        onCommit={(heading) => setChapter({ heading })}
+        value={chapter.heading}
+      />
+      <SectionTextField
+        save={(body) => setChapter({ body })}
+        value={chapter.body}
+      />
+      <SlotFields
+        brandDoc={editor.doc}
+        depth={-1}
+        label="Chapter slot"
+        listLabel="In the chapter"
+        onChange={(slot) => setChapter({ slot })}
+        slot={chapter.slot ?? { elements: [] }}
+      />
+    </>
+  );
+}
