@@ -78,8 +78,13 @@ it("draws a white version for dark grounds, with the sky and clouds kept", () =>
     new Set(
       [...svg.matchAll(/#[0-9a-f]{6}\b/gi)].map((m) => m[0].toLowerCase())
     );
-  // Only the sky's blues are left besides white.
-  expect(colors(white)).toEqual(new Set(["#ffffff", "#1c3fb8", "#2a7fd0"]));
+  // Only the letters change: the mint and the sky's blues stay.
+  const kept = [...colors(colored)].filter((c) => colors(white).has(c));
+  expect(kept).toContain("#1c3fb8");
+  expect(kept).toContain("#2a7fd0");
+  expect(kept).toContain(MINT.toLowerCase());
+  expect(colors(white).size).toBe(kept.length + 1);
+  expect(colors(white)).toContain("#ffffff");
   expect(white).toContain('vsk-cloud"');
   expect(white.match(/<image/g)?.length).toBe(colored.match(/<image/g)?.length);
   // The motion is the same as the colored one's.

@@ -113,15 +113,15 @@ const WHITE = "#ffffff";
 
 /**
  * The animated SVG. `sprites` maps each cloud sprite's name to a data: URI.
- * `tone: "white"` is for dark grounds: the letters and brackets are white,
- * and "skai" keeps its blue sky and drifting clouds, with the same motion.
+ * `tone: "white"` is for dark grounds: the letters are white; the mint
+ * brackets and caret, and the blue sky and clouds in "skai", stay as they are.
  */
 export const buildReveal = (logoSvg, sprites, { tone } = {}) => {
   const parts = logoParts(logoSvg);
   const white = tone === "white";
   const { brackets, skai, via, viewBox } = parts;
   const ink = white ? WHITE : parts.ink;
-  const mint = white ? WHITE : parts.mint;
+  const { mint } = parts;
   const skyTop = "#1c3fb8";
   const skyBottom = "#2a7fd0";
   const [vx, vy, vw, vh] = viewBox;
