@@ -7,8 +7,10 @@ import {
   SKY_TIMES,
   type SkyData,
   type SkyTime,
+  skyLookOf,
 } from "../../../config/pageSky.js";
 import { collectionsApi } from "../../services/libraryService";
+import { ColorWell } from "../ColorWell";
 import { PageNumber, PageSelect } from "./PageFields";
 
 /**
@@ -68,6 +70,7 @@ export function SkyFields({
         }))}
         value={sky.time}
       />
+      <SkyColors set={set} sky={sky} />
       <PageSelect
         label="Visitors can switch the time"
         onChange={(v) => set({ switcher: v === "yes" })}
@@ -94,6 +97,64 @@ export function SkyFields({
           value={sky[key]}
         />
       ))}
+    </>
+  );
+}
+
+const STOP_LABELS = ["Sky top", "Sky middle", "Sky bottom"];
+
+/**
+ * The colors of the time of day picked: the sky's top, middle and bottom,
+ * and a tint over the clouds. Each time keeps its own, so a visitor's switch
+ * shows them all; Reset goes back to the time's preset.
+ */
+function SkyColors({
+  set,
+  sky,
+}: {
+  set: (patch: Partial<SkyData>) => void;
+  sky: SkyData;
+}) {
+  const look = skyLookOf(sky, sky.time);
+  const name = SKY_TIME_LABELS[sky.time];
+  const setLook = (patch: Partial<typeof look>) =>
+    set({ looks: { ...sky.looks, [sky.time]: { ...look, ...patch } } });
+  return (
+    <>
+      {STOP_LABELS.map((label, i) => (
+        <ColorWell
+          alpha={false}
+          key={label}
+          label={`${label} (${name})`}
+          noVars
+          onChange={(color) =>
+            color &&
+            setLook({
+              stops: look.stops.map((c, j) => (j === i ? color : c)),
+            })
+          }
+          value={look.stops[i] ?? "#000000"}
+        />
+      ))}
+      <ColorWell
+        allowNone
+        label={`Cloud tint (${name})`}
+        noVars
+        onChange={(tint) => setLook({ tint: tint ?? "" })}
+        value={look.tint}
+      />
+      {sky.looks[sky.time] ? (
+        <button
+          className="page-builder__button"
+          onClick={() => {
+            const { [sky.time]: _reset, ...rest } = sky.looks;
+            set({ looks: rest });
+          }}
+          type="button"
+        >
+          Reset {name} to its preset colors
+        </button>
+      ) : null}
     </>
   );
 }

@@ -30,3 +30,23 @@ it("keeps one Sky per page", () => {
   ]);
   expect(sections.map((s) => s.placement)).toEqual(["sky", "section"]);
 });
+
+it("keeps each time of day's own colors, and falls back to its preset", async () => {
+  const { skyLookOf, SKY_LOOKS } = await import("../../config/pageSky.js");
+  const sky = cleanSky({
+    looks: {
+      day: {
+        stops: ["#112233", "#445566", "#778899"],
+        tint: "rgba(255,0,0,0.2)",
+      },
+      dusk: { stops: ["#000", "red;}", "#fff"] },
+      night: "junk",
+    },
+  });
+  expect(sky.looks.day).toEqual({
+    stops: ["#112233", "#445566", "#778899"],
+    tint: "rgba(255,0,0,0.2)",
+  });
+  expect(sky.looks.dusk).toBeUndefined();
+  expect(skyLookOf(sky, "night").stops).toEqual(SKY_LOOKS.night.stops);
+});

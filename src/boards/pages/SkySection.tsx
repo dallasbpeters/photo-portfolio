@@ -30,7 +30,10 @@ export function SkySection({ anchor, sky }: { anchor: string; sky: SkyData }) {
   const config = JSON.stringify({
     count: sky.count,
     images: sky.images,
-    looks: SKY_LOOKS,
+    // Each time's preset, with the colors set in the builder over it.
+    looks: Object.fromEntries(
+      SKY_TIMES.map((t) => [t, { ...SKY_LOOKS[t], ...(sky.looks[t] ?? {}) }])
+    ),
     parallax: sky.parallax,
     size: sky.size,
     speed: sky.speed,

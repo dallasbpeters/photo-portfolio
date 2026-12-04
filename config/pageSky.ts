@@ -42,6 +42,14 @@ export const SKY_LOOKS: Record<
   },
 };
 
+/** A time of day's own colors, set in the builder over its preset. */
+export interface SkyLook {
+  /** The sky's top, middle and bottom. */
+  stops: string[];
+  /** Laid over the clouds; empty leaves them as they are. */
+  tint: string;
+}
+
 export interface SkyData {
   /** The collection the clouds came from, to pick it again. */
   collectionId: string;
@@ -49,6 +57,8 @@ export interface SkyData {
   count: number;
   /** The cloud pictures (transparent PNGs work best). */
   images: string[];
+  /** Each time of day's colors, where they differ from its preset. */
+  looks: Partial<Record<SkyTime, SkyLook>>;
   /** How far the clouds rise as the page scrolls, in %. */
   parallax: number;
   /** The clouds' size, in % of the usual. */
@@ -68,6 +78,37 @@ export const SKY_RANGES = {
 } as const;
 
 const MAX_IMAGES = 24;
+/** A plain color a canvas can paint: hex, rgb(), hsl(), oklch() or a name. */
+const COLOR =
+  /^(?:#[0-9a-f]{3,8}|(?:rgba?|hsla?|oklch|oklab)\([^;{}<>]{1,60}\)|[a-z]{3,20})$/i;
+const color = (value: unknown) =>
+  typeof value === "string" && COLOR.test(value.trim()) ? value.trim() : "";
+
+/** The times whose colors were set, each kept only when well formed. */
+const cleanLooks = (value: unknown): Partial<Record<SkyTime, SkyLook>> => {
+  const raw =
+    value && typeof value === "object"
+      ? (value as Record<string, unknown>)
+      : {};
+  const out: Partial<Record<SkyTime, SkyLook>> = {};
+  for (const time of SKY_TIMES) {
+    const look = raw[time] as { stops?: unknown; tint?: unknown } | undefined;
+    const stops = (Array.isArray(look?.stops) ? look.stops : [])
+      .map(color)
+      .slice(0, 3);
+    if (stops.length === 3 && stops.every(Boolean)) {
+      out[time] = { stops, tint: color(look?.tint) };
+    }
+  }
+  return out;
+};
+
+/** A time's colors: its own where set, else its preset. */
+export const skyLookOf = (sky: SkyData, time: SkyTime): SkyLook =>
+  sky.looks[time] ?? {
+    stops: SKY_LOOKS[time].stops,
+    tint: SKY_LOOKS[time].tint,
+  };
 const ID = /^[\w-]{1,80}$/;
 
 const within = (
@@ -106,6 +147,7 @@ export function cleanSky(value: unknown): SkyData {
         : "",
     count: within(raw.count, SKY_RANGES.count),
     images: [...new Set(images)],
+    looks: cleanLooks(raw.looks),
     parallax: within(raw.parallax, SKY_RANGES.parallax),
     size: within(raw.size, SKY_RANGES.size),
     speed: within(raw.speed, SKY_RANGES.speed),
