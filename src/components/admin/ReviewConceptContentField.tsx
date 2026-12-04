@@ -10,6 +10,7 @@ import {
 import { IconPicker } from "../../cms/IconPicker";
 import { Input } from "../ui/input";
 import { ConceptField } from "./ConceptControls";
+import { ConceptLinkField } from "./ConceptLinkField";
 
 export function ReviewConceptContentField({
   element,
@@ -24,15 +25,18 @@ export function ReviewConceptContentField({
 }) {
   if (element.kind === "text") {
     return (
-      <label className="review-concepts__field review-concepts__field--full">
-        <span>Text content</span>
-        <textarea
-          maxLength={500}
-          onChange={(event) => onChange({ text: event.target.value })}
-          rows={3}
-          value={element.text}
-        />
-      </label>
+      <>
+        <label className="review-concepts__field review-concepts__field--full">
+          <span>Text content</span>
+          <textarea
+            maxLength={500}
+            onChange={(event) => onChange({ text: event.target.value })}
+            rows={3}
+            value={element.text}
+          />
+        </label>
+        <ConceptLinkField element={element} onChange={onChange} />
+      </>
     );
   }
   if (element.kind === "orderedList") {
@@ -111,13 +115,16 @@ export function ReviewConceptContentField({
     label = "Header text";
   }
   return (
-    <ConceptField label={label} wide>
-      <Input
-        aria-label={label}
-        onChange={(event) => onChange({ text: event.target.value })}
-        size="sm"
-        value={element.text}
-      />
-    </ConceptField>
+    <>
+      <ConceptField label={label} wide>
+        <Input
+          aria-label={label}
+          onChange={(event) => onChange({ text: event.target.value })}
+          size="sm"
+          value={element.text}
+        />
+      </ConceptField>
+      <ConceptLinkField element={element} onChange={onChange} />
+    </>
   );
 }

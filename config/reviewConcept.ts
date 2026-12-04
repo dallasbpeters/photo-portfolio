@@ -1,8 +1,12 @@
 import type { BrandComponent } from "../src/boards/components/model.js";
 import { type ComponentInstance, cleanInstance } from "./componentInstance.js";
 import { cleanEffects, type LayerEffects } from "./conceptEffects.js";
+import {
+  cleanAttachedTooltip,
+  cleanElementFocus,
+} from "./conceptElementParts.js";
 import { type ConceptFlex, cleanFlex } from "./conceptFlex.js";
-import { type ConceptFocus, cleanFocus, takesFocus } from "./conceptFocus.js";
+import type { ConceptFocus } from "./conceptFocus.js";
 import { cleanGridPlacement, type GridPlacement } from "./conceptGridItem.js";
 import { type ConceptHover, cleanHover, takesHover } from "./conceptHover.js";
 import type { ConceptIconSvg } from "./conceptIcon.js";
@@ -20,6 +24,7 @@ import {
   IMAGE_STYLE_KEYS,
 } from "./conceptKinds.js";
 import { cleanLayoutItem, type LayoutItem } from "./conceptLayoutItem.js";
+import { cleanElementLink } from "./conceptLink.js";
 import {
   type ConceptMenuLook,
   cleanMenuLook,
@@ -58,7 +63,7 @@ import {
   cleanInputType,
   cleanTextAlign,
 } from "./conceptTextFields.js";
-import { type ConceptTooltip, cleanTooltip } from "./conceptTooltip.js";
+import type { ConceptTooltip } from "./conceptTooltip.js";
 import { bounded, cleanColor, isHex, str } from "./conceptValues.js";
 import { isFontRef } from "./fontRef.js";
 import type { FramerComponent } from "./framerComponent.js";
@@ -200,6 +205,8 @@ export interface ReviewConceptElement extends ConceptImage, ShaderLayerFields {
   >;
   /** How it changes under the pointer (see conceptHover.ts). */
   hover?: ConceptHover;
+  /** Where it goes when clicked (conceptLink.ts), and whether in a new tab. */
+  href?: string;
   /**
    * The icon's color and size (both icons, where there are two); default to
    * the text color, and to 1.5× type on a card, type size elsewhere.
@@ -228,6 +235,7 @@ export interface ReviewConceptElement extends ConceptImage, ShaderLayerFields {
   logoUrl?: string;
   /** Selects and dropdown menus: how the open list looks (conceptMenu.ts). */
   menuLook?: ConceptMenuLook;
+  newTab?: true;
   options?: string[];
   /**
    * The settings this element has set itself while following a kit style;
@@ -583,22 +591,6 @@ const cleanHolder = (
   return {};
 };
 
-const cleanAttachedTooltip = (
-  raw: Partial<ReviewConceptElement>,
-  kind: ReviewConceptElementKind
-) => {
-  const tooltip = kind === "tooltip" ? undefined : cleanTooltip(raw.tooltip);
-  return tooltip ? { tooltip } : {};
-};
-
-const cleanElementFocus = (
-  raw: Partial<ReviewConceptElement>,
-  kind: ReviewConceptElementKind
-) => {
-  const focus = takesFocus(kind) ? cleanFocus(raw.focus) : undefined;
-  return focus ? { focus } : {};
-};
-
 function elementIdentity(raw: Partial<ReviewConceptElement>) {
   const templateChildId = str(raw.templateChildId, 64);
   return {
@@ -668,6 +660,7 @@ export const cleanElement = (
     ...cleanElementFocus(raw, kind),
     ...(table ? { table } : {}),
     ...cleanLink(raw),
+    ...cleanElementLink(raw),
     text: str(raw.text, 500),
     ...(typeof raw.placeholder === "string"
       ? { placeholder: str(raw.placeholder, 200) }

@@ -97,7 +97,7 @@ const LABEL_JUSTIFY = {
 } as const;
 
 export function ConceptIconText({
-  as: Tag,
+  as,
   element,
   style,
 }: {
@@ -105,12 +105,14 @@ export function ConceptIconText({
   element: ReviewConceptElement;
   style: CSSProperties;
 }) {
+  // A button that links is drawn inside the link: a span, not a second control.
+  const Tag = as === "button" && element.href ? "span" : as;
   const start = element.iconName;
   const end = element.iconEndName;
   const text = element.text.trim();
   const iconOnly = !text && Boolean(start || end);
   const size = iconSizeOf(element);
-  const fallback = Tag === "button" ? "Button" : "Text";
+  const fallback = as === "button" ? "Button" : "Text";
   return (
     <Tag
       aria-label={iconOnly ? iconLabel(start ?? end ?? "") : undefined}

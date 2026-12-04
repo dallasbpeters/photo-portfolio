@@ -85,3 +85,33 @@ it("shows a card's Studio background in place of its card image", () => {
   expect(cards?.front).toContain("studio.png");
   expect(cards?.front).not.toContain("photo.jpg");
 });
+
+it("makes a linked button in a card's slot a real link", () => {
+  const cards = stageCardMarkup({
+    name: "Stage header",
+    props: {
+      frontCard: {
+        sectionSlot: {
+          elements: [
+            {
+              href: "https://example.com/book",
+              id: "b",
+              kind: "button",
+              newTab: true,
+              text: "Book a call",
+            },
+          ],
+        },
+      },
+    },
+    url: `https://app.example.com${STAGE_MODULE_PATH}`,
+  });
+  const doc = new DOMParser().parseFromString(cards?.front ?? "", "text/html");
+  const link = doc.querySelector<HTMLAnchorElement>(
+    'a[href="https://example.com/book"]'
+  );
+  expect(link?.textContent).toContain("Book a call");
+  expect(link?.target).toBe("_blank");
+  // The button is drawn inside the link, not as a second control.
+  expect(link?.querySelector("button")).toBeNull();
+});

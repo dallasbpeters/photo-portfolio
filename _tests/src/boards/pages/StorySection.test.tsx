@@ -11,6 +11,9 @@ import {
 } from "../../../../src/boards/pages/pageCanvasTestHarness";
 import { siteDocument } from "../../../../src/sites/siteDocument";
 
+const BUTTON_ROW = /button/i;
+const BUTTON_TEXT = /Book a call|button/i;
+
 afterEach(async () => {
   await cleanup();
 });
@@ -91,5 +94,34 @@ it("offers the Studio for every Stage Menu card's background", async () => {
         .getByRole("button", { name: "Make the card background in the Studio" })
         .first()
     )
+    .toBeInTheDocument();
+});
+
+it("gives a button in a section's slot a Link field", async () => {
+  await mount({
+    boxes: {},
+    concept: { ...createConcept(), elements: [] },
+    height: 600,
+    kitId: null,
+    sections: cleanPageSections([
+      {
+        anchor: "about",
+        heading: "About",
+        id: "about",
+        placement: "section",
+        slot: { elements: [{ id: "b", kind: "button", text: "Book a call" }] },
+      },
+    ]),
+    version: 1,
+    width: 900,
+  });
+  const toggle = page.getByRole("button", { name: BUTTON_ROW }).filter({
+    hasText: BUTTON_TEXT,
+  });
+  if (!document.querySelector('[aria-label="Link"]')) {
+    await toggle.first().click();
+  }
+  await expect
+    .element(page.getByRole("textbox", { name: "Link" }).first())
     .toBeInTheDocument();
 });

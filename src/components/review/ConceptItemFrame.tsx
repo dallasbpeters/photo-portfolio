@@ -48,6 +48,12 @@ function FrameContent({
       <a
         className="page-design__layer-link"
         href={link.href}
+        // In the builder a click picks the layer; the page follows the link.
+        onClick={(event) => {
+          if (event.currentTarget.closest(".page-builder")) {
+            event.preventDefault();
+          }
+        }}
         {...(link.external
           ? { rel: "noopener noreferrer", target: "_blank" }
           : {})}
@@ -100,9 +106,23 @@ export function ConceptItemFrame({
   const { action, scoped, content } = useVariantAction(element, children);
   const named = layers?.ids.has(element.id) ?? false;
   const hidden = named && layers?.hidden.has(element.id);
-  const link = named ? (layers?.linkOf?.(element.id) ?? null) : null;
+  // A link set on the component itself (a button in a slot) or, for a
+  // page layer, in the page's link list.
+  const own: SheetLink | null = element.href
+    ? { external: element.newTab === true, href: element.href }
+    : null;
+  const link = (named ? layers?.linkOf?.(element.id) : null) ?? own;
   if (
-    !(flex || layoutItem || effects || fillGroup || named || action || scoped)
+    !(
+      flex ||
+      layoutItem ||
+      effects ||
+      fillGroup ||
+      named ||
+      action ||
+      scoped ||
+      link
+    )
   ) {
     return content;
   }
