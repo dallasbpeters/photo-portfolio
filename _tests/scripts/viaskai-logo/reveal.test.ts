@@ -71,16 +71,18 @@ describe("buildReveal", () => {
   });
 });
 
-it("draws an all-white version for dark grounds, with the same motion and no clouds", () => {
+it("draws a white version for dark grounds, with the sky and clouds kept", () => {
   const white = buildReveal(logo(), sprites, { tone: "white" });
-  const colors = [...white.matchAll(/#[0-9a-f]{6}\b/gi)].map((m) =>
-    m[0].toLowerCase()
-  );
-  expect(new Set(colors)).toEqual(new Set(["#ffffff"]));
-  expect(white).not.toContain('vsk-cloud"');
-  expect(white).not.toContain("<image");
-  // The motion is the same as the colored one's.
   const colored = buildReveal(logo(), sprites);
+  const colors = (svg: string) =>
+    new Set(
+      [...svg.matchAll(/#[0-9a-f]{6}\b/gi)].map((m) => m[0].toLowerCase())
+    );
+  // Only the sky's blues are left besides white.
+  expect(colors(white)).toEqual(new Set(["#ffffff", "#1c3fb8", "#2a7fd0"]));
+  expect(white).toContain('vsk-cloud"');
+  expect(white.match(/<image/g)?.length).toBe(colored.match(/<image/g)?.length);
+  // The motion is the same as the colored one's.
   const keyframes = (svg: string) => svg.match(/@keyframes [\w-]+/g);
   expect(keyframes(white)).toEqual(keyframes(colored));
 });
