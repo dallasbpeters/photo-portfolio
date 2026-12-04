@@ -5,7 +5,7 @@ allowBuilds:
   msw: false
   electron: true
   electron-winstaller: false
-  better-sqlite3: set this to true or false
+  better-sqlite3: true
 minimumReleaseAgeExclude:
   - electron@44.2.0
   - '@rolemodel/dev-overlay@0.1.0'
