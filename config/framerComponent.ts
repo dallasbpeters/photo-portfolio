@@ -69,7 +69,9 @@ export const framerModuleUrl = (input: string): string | null => {
 
 const NAME_FROM_PATH = /\/([A-Za-z][\w-]*?)(?:-[\w]{4,})?\.js/;
 
-const STAGE_MENU_MODULE = /\/StageMenu-CrlsA4\.js(?:@|$)/;
+// Framer's copy, or the one the app hosts (public/modules/stage-menu).
+const STAGE_MENU_MODULE =
+  /\/StageMenu-CrlsA4\.js(?:@|$)|^\/modules\/stage-menu\/StageMenu\.js$/;
 
 export const isStageMenu = (url: string) =>
   STAGE_MENU_MODULE.test(new URL(url).pathname);
@@ -127,6 +129,25 @@ function cleanValue(
 }
 
 /** A stored Framer component, or null when it isn't one. */
+/** A component's stored property values, kept within size and shape. */
+export const cleanFramerProps = (
+  value: unknown
+): Record<string, FramerValue> => {
+  const props: Record<string, FramerValue> = {};
+  const entries =
+    value && typeof value === "object" && !Array.isArray(value)
+      ? Object.entries(value)
+      : [];
+  const budget = { left: 10_000 };
+  for (const [key, each] of entries.slice(0, MAX_PROPS)) {
+    const clean = cleanValue(each, 0, budget);
+    if (clean !== undefined && safeKey(key)) {
+      props[key] = clean;
+    }
+  }
+  return props;
+};
+
 export const cleanFramerComponent = (
   value: unknown
 ): FramerComponent | null => {
@@ -138,16 +159,7 @@ export const cleanFramerComponent = (
   if (!url) {
     return null;
   }
-  const props: Record<string, FramerValue> = {};
-  const entries =
-    raw.props && typeof raw.props === "object" ? Object.entries(raw.props) : [];
-  const budget = { left: 10_000 };
-  for (const [key, each] of entries.slice(0, MAX_PROPS)) {
-    const clean = cleanValue(each, 0, budget);
-    if (clean !== undefined && safeKey(key)) {
-      props[key] = clean;
-    }
-  }
+  const props = cleanFramerProps(raw.props);
   const name =
     typeof raw.name === "string" && raw.name.trim()
       ? raw.name.trim().slice(0, 80)

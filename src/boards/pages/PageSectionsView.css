@@ -119,3 +119,16 @@
   white-space: pre-line;
   pointer-events: none;
 }
+
+/* The Stage header (stageHeader.ts): its bar across the top of the page.
+ * Where the page plays, the menu draws itself over everything. */
+.site-stage {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 5;
+}
+.site-stage > iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+}

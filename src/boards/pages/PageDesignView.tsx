@@ -221,7 +221,11 @@ export const PageDesignView = memo(function PageView({
         >
           {children}
         </PageSheet>
-        <PageSectionsView hero sections={page.sections} />
+        <PageSectionsView
+          hero
+          sections={page.sections}
+          width={page.width * scale}
+        />
       </div>
       {fitToBounds ? null : <PageSectionsView sections={page.sections} />}
     </div>

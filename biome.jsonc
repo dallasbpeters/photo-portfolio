@@ -33,6 +33,7 @@
       "!docs/components-site/components",
       "!docs/components-site/brand-components.css",
       "!src/vendor",
+      "!public/modules",
       // The eve audit agent: its own package, install and lint (npm, not pnpm).
       "!agents",
       // The Sanity Studio: its own package, install and lint (eslint and

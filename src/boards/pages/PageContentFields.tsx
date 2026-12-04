@@ -9,9 +9,38 @@ import { PageSection } from "./PageSection";
 import { PageSectionStyleFields } from "./PageSectionStyleFields";
 import { DraftField } from "./PageSiteFields";
 import { SectionTextField } from "./SectionTextField";
+import { StageHeaderFields } from "./StageHeaderFields";
 import type { usePageCanvas } from "./usePageCanvas";
 
 type Editor = ReturnType<typeof usePageCanvas>;
+
+/**
+ * The sections with one given a new placement. A page has one hero and one
+ * Stage header: taking either moves the one that had it below the canvas.
+ */
+const placedAs = (
+  sections: PageContentSection[],
+  id: string,
+  value: string
+): PageContentSection[] => {
+  const placement: PageContentSection["placement"] =
+    value === "hero" || value === "stage" || value === "footer"
+      ? value
+      : "section";
+  const single = placement === "hero" || placement === "stage";
+  return sections.map((s) => {
+    if (s.id === id) {
+      return {
+        ...s,
+        placement,
+        ...(placement === "stage" ? { stage: s.stage ?? {} } : {}),
+      };
+    }
+    return single && s.placement === placement
+      ? { ...s, placement: "section" }
+      : s;
+  });
+};
 export function PageContentFields({ editor }: { editor: Editor }) {
   const sections = editor.page.sections ?? [];
   const [selected, select] = useState("");
@@ -59,82 +88,80 @@ export function PageContentFields({ editor }: { editor: Editor }) {
           />
           <PageSelect
             label="Placement"
-            onChange={(v) => {
-              if (v === "hero") {
-                save(
-                  sections.map((s) => {
-                    if (s.id === section.id) {
-                      return { ...s, placement: "hero" };
-                    }
-                    return s.placement === "hero"
-                      ? { ...s, placement: "section" }
-                      : s;
-                  })
-                );
-              } else {
-                change({ placement: v === "footer" ? "footer" : "section" });
-              }
-            }}
+            onChange={(v) => save(placedAs(sections, section.id, v))}
             options={[
               { label: "Below canvas", value: "section" },
               { label: "Hero on canvas", value: "hero" },
+              { label: "Stage header (menu)", value: "stage" },
               { label: "Footer", value: "footer" },
             ]}
             value={section.placement}
           />
-          <DraftField
-            label="Section anchor"
-            onCommit={(anchor) => change({ anchor })}
-            value={section.anchor}
-          />
-          <DraftField
-            label="Eyebrow"
-            onCommit={(eyebrow) => change({ eyebrow })}
-            value={section.eyebrow}
-          />
-          <DraftField
-            label="Section heading"
-            onCommit={(heading) => change({ heading })}
-            value={section.heading}
-          />
-          <SectionTextField
-            key={section.id}
-            save={(body) => change({ body })}
-            value={section.body}
-          />
-          <DraftField
-            label="Link text"
-            onCommit={(linkLabel) => change({ linkLabel })}
-            value={section.linkLabel}
-          />
-          <DraftField
-            label="Link destination"
-            onCommit={(href) => change({ href })}
-            value={section.href}
-          />
-          <FramerBrandContext.Provider value={editor.doc ?? null}>
-            {(["headingFont", "bodyFont"] as const).map((key) => (
-              <FramerFontField
-                key={key}
-                onChange={(v) => change({ [key]: cleanSectionFont(v) })}
-                title={key === "headingFont" ? "Heading font" : "Body font"}
-                value={section[key] ?? {}}
+          {section.placement === "stage" ? (
+            <StageHeaderFields
+              change={change}
+              editor={editor}
+              section={section}
+            />
+          ) : (
+            <>
+              <DraftField
+                label="Section anchor"
+                onCommit={(anchor) => change({ anchor })}
+                value={section.anchor}
               />
-            ))}
-          </FramerBrandContext.Provider>
-          <ColorWell
-            label="Section text color"
-            onChange={(color) =>
-              change({ bodyFont: { ...section.bodyFont, color } })
-            }
-            value={String(section.bodyFont?.color ?? editor.page.concept.color)}
-          />
-          <PageSectionStyleFields
-            brandDoc={editor.doc}
-            change={change}
-            fallbackColor={editor.page.concept.background}
-            section={section}
-          />
+              <DraftField
+                label="Eyebrow"
+                onCommit={(eyebrow) => change({ eyebrow })}
+                value={section.eyebrow}
+              />
+              <DraftField
+                label="Section heading"
+                onCommit={(heading) => change({ heading })}
+                value={section.heading}
+              />
+              <SectionTextField
+                key={section.id}
+                save={(body) => change({ body })}
+                value={section.body}
+              />
+              <DraftField
+                label="Link text"
+                onCommit={(linkLabel) => change({ linkLabel })}
+                value={section.linkLabel}
+              />
+              <DraftField
+                label="Link destination"
+                onCommit={(href) => change({ href })}
+                value={section.href}
+              />
+              <FramerBrandContext.Provider value={editor.doc ?? null}>
+                {(["headingFont", "bodyFont"] as const).map((key) => (
+                  <FramerFontField
+                    key={key}
+                    onChange={(v) => change({ [key]: cleanSectionFont(v) })}
+                    title={key === "headingFont" ? "Heading font" : "Body font"}
+                    value={section[key] ?? {}}
+                  />
+                ))}
+              </FramerBrandContext.Provider>
+              <ColorWell
+                label="Section text color"
+                onChange={(color) =>
+                  change({ bodyFont: { ...section.bodyFont, color } })
+                }
+                value={String(
+                  section.bodyFont?.color ?? editor.page.concept.color
+                )}
+              />
+              <PageSectionStyleFields
+                brandDoc={editor.doc}
+                change={change}
+                fallbackColor={editor.page.concept.background}
+                section={section}
+              />
+            </>
+          )}
           <button
             className="page-builder__button"
             onClick={() => save(sections.filter((s) => s.id !== section.id))}

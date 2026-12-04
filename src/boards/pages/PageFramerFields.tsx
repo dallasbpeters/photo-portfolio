@@ -13,6 +13,7 @@ import { ControlField } from "./FramerControlField";
 import { FramerBrandContext } from "./FramerImageField";
 import { PageField, PageSelect } from "./PageFields";
 import { PageSection } from "./PageSection";
+import { StageHeaderConvert } from "./StageHeaderConvert";
 import type { usePageCanvas } from "./usePageCanvas";
 
 type Editor = ReturnType<typeof usePageCanvas>;
@@ -80,6 +81,14 @@ export function PageFramerFields({ editor }: { editor: Editor }) {
           Paste the component's link from Framer: it starts with
           https://framer.com/m/.
         </p>
+      ) : null}
+      {isStageMenu(framer.url) && element ? (
+        <StageHeaderConvert
+          framer={framer}
+          layerId={element.id}
+          page={editor.resolved}
+          write={editor.write}
+        />
       ) : null}
       {isStageMenu(framer.url) ? (
         <PageField label="Playback context">

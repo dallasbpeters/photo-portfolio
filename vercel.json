@@ -5,6 +5,13 @@
   "buildCommand": "{ [ \"$VERCEL_ENV\" != production ] || pnpm db:migrate; } && pnpm exec turbo run build",
   "headers": [
     {
+      "source": "/modules/(.*)",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Cache-Control", "value": "public, max-age=300" }
+      ]
+    },
+    {
       "source": "/brand/(.*)",
       "headers": [
         {

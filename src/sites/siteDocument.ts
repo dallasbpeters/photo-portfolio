@@ -135,6 +135,14 @@ function scrollToSection(event: MouseEvent) {
   }
 }
 
+/** Whether a component runs over the whole page: a layer, or a Stage header. */
+const usesPageModules = (input: {
+  layouts: LayoutMarkup[];
+  sectionParts?: { hero: string };
+}) =>
+  input.layouts.some((layout) => layout.html.includes(PAGE_MODULE_MARKUP)) ||
+  Boolean(input.sectionParts?.hero.includes(PAGE_MODULE_MARKUP));
+
 const playbackHead = (pageModules: boolean, inlinePreview?: boolean) =>
   `${pageModules ? pageModuleHead : ""}${pageModules && !inlinePreview ? '<base target="_parent">' : ""}${inlinePreview ? "<style>.site-layout{display:block!important}</style>" : ""}`;
 
@@ -166,9 +174,7 @@ export const siteDocument = (input: SiteDocumentInput): string => {
   if (input.sectionParts) {
     body = `<div class="site-hero-wrap" style="position:relative">${body}${input.sectionParts.hero}</div>${input.sectionParts.content}`;
   }
-  const pageModules = input.layouts.some((layout) =>
-    layout.html.includes(PAGE_MODULE_MARKUP)
-  );
+  const pageModules = usesPageModules(input);
   if (pageModules) {
     body = `<main id="main"><div data-framer-root data-framer-page-content-wrapper>${body}</div></main>`;
   }

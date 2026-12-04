@@ -112,10 +112,14 @@ export async function renderSitePage(
             <PageSectionsView sections={page.sections} />
           </div>
         ),
+        // In the site's markup: a Stage header becomes the page module
+        // that runs it over the published page.
         hero: renderToStaticMarkup(
-          <div style={{ ...sectionStyle, display: "contents" }}>
-            <PageSectionsView hero sections={page.sections} />
-          </div>
+          <SiteMarkupContext.Provider value>
+            <div style={{ ...sectionStyle, display: "contents" }}>
+              <PageSectionsView hero sections={page.sections} />
+            </div>
+          </SiteMarkupContext.Provider>
         ),
       }
     : undefined;

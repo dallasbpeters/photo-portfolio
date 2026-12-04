@@ -13,9 +13,10 @@ export function PagePlayback({
   page: PageDesign;
   paletteStyle: CSSProperties;
 }) {
-  const scoped = everyElement(stepsOf(page.concept)[0]?.elements ?? []).some(
-    (el) => el.framer && framerScope(el.framer) === "page"
-  );
+  const scoped =
+    everyElement(stepsOf(page.concept)[0]?.elements ?? []).some(
+      (el) => el.framer && framerScope(el.framer) === "page"
+    ) || Boolean(page.sections?.some((s) => s.placement === "stage"));
   return scoped ? (
     <FramerPagePreview page={page} paletteStyle={paletteStyle} />
   ) : (

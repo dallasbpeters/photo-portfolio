@@ -1,3 +1,4 @@
+import { cleanFramerProps, type FramerValue } from "./framerComponent.js";
 import { cleanKitShader, type KitShader } from "./kitShaders.js";
 import { slugify } from "./pageRoute.js";
 import { cleanSectionStyle, type SectionStyle } from "./pageSectionStyle.js";
@@ -13,9 +14,12 @@ export interface PageContentSection extends SectionStyle {
   href: string;
   id: string;
   linkLabel: string;
-  placement: "hero" | "section" | "footer";
+  /** "stage": the Stage header (stageHeader.ts), one per page. */
+  placement: "hero" | "section" | "footer" | "stage";
   shader?: KitShader;
   shaderOpacity?: number;
+  /** The Stage header's settings, by the Stage Menu's property names. */
+  stage?: Record<string, FramerValue>;
 }
 const key = /^[\w-]{1,80}$/;
 export const sectionHref = (value: string) => {
@@ -31,6 +35,21 @@ export const sectionHref = (value: string) => {
     return "";
   }
 };
+/** A stored placement; a second hero or Stage header goes below the canvas. */
+const placementOf = (
+  role: unknown,
+  taken: Set<string>
+): PageContentSection["placement"] => {
+  if (role === "footer") {
+    return "footer";
+  }
+  if ((role === "hero" || role === "stage") && !taken.has(role)) {
+    taken.add(role);
+    return role;
+  }
+  return "section";
+};
+
 export function cleanPageSections(value: unknown): PageContentSection[] {
   if (!Array.isArray(value)) {
     return [];
@@ -38,7 +57,7 @@ export function cleanPageSections(value: unknown): PageContentSection[] {
   const out: PageContentSection[] = [];
   const ids = new Set<string>();
   const anchors = new Set<string>(["main", "root"]);
-  let hero = false;
+  const taken = new Set<string>();
   for (const item of value.slice(0, 32)) {
     if (
       !item ||
@@ -51,15 +70,7 @@ export function cleanPageSections(value: unknown): PageContentSection[] {
     }
     const str = (k: string, limit = 160) =>
       typeof item[k] === "string" ? item[k].slice(0, limit) : "";
-    const role = item.placement;
-    let placement: PageContentSection["placement"] = "section";
-    if (role === "footer") {
-      placement = "footer";
-    }
-    if (role === "hero" && !hero) {
-      placement = "hero";
-      hero = true;
-    }
+    const placement = placementOf(item.placement, taken);
     let anchor = slugify(str("anchor")) || "section";
     const base = anchor;
     let suffix = 2;
@@ -81,6 +92,7 @@ export function cleanPageSections(value: unknown): PageContentSection[] {
       id: item.id,
       linkLabel: str("linkLabel"),
       placement,
+      ...(placement === "stage" ? { stage: cleanFramerProps(item.stage) } : {}),
       ...cleanSectionStyle(item),
       ...(shader
         ? {

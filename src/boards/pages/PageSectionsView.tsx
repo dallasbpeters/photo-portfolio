@@ -5,6 +5,12 @@ import {
 } from "../../../config/pageSectionStyle.js";
 import type { PageContentSection } from "../../../config/pageSections.js";
 import type { SectionFont } from "../../../config/sectionFont.js";
+import {
+  STAGE_BAR_HEIGHT,
+  STAGE_PLACEMENT,
+  stageComponentOf,
+} from "../../../config/stageHeader.js";
+import { FramerFrame } from "../../components/review/FramerFrame";
 import { PageSectionShader } from "./PageSectionShader";
 import "./PageSectionsView.css";
 
@@ -67,64 +73,98 @@ function SectionCopy({
   );
 }
 
+/**
+ * The Stage header: on the canvas its bar, running; where the page plays
+ * (and in the published markup) the whole menu, over the page.
+ */
+function StageHeader({
+  section,
+  width,
+}: {
+  section: PageContentSection;
+  width: number;
+}) {
+  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  return (
+    <div className="site-stage" data-site-stage={section.id}>
+      <FramerFrame
+        component={stageComponentOf(section.stage ?? {}, origin)}
+        height={STAGE_BAR_HEIGHT}
+        layerId={`stage-${section.id}`}
+        width={width}
+      />
+    </div>
+  );
+}
+
 export function PageSectionsView({
   sections,
   hero = false,
+  width = 1200,
 }: {
   sections?: PageContentSection[];
   hero?: boolean;
+  /** The page's width, for the Stage header's bar. */
+  width?: number;
 }) {
+  const stage = hero
+    ? sections?.find((s) => s.placement === STAGE_PLACEMENT)
+    : undefined;
   return (
-    sections
-      ?.filter((s) => (s.placement === "hero") === hero)
-      .map((section) => {
-        const Heading = hero ? "h1" : "h2";
-        const Tag = section.placement === "footer" ? "footer" : "section";
-        return (
-          <Tag
-            className={`site-section site-section--${section.placement}`}
-            data-align={section.layout?.align}
-            data-heading-size={section.layout?.headingSize}
-            data-laid-out={section.layout ? "" : undefined}
-            data-padding={section.layout?.padding}
-            id={section.anchor}
-            key={section.id}
-            style={{
-              ...layoutStyle(section.layout),
-              ...(section.fill ? { background: fillCss(section.fill) } : {}),
-            }}
-          >
-            {section.image ? (
-              <div
-                aria-hidden="true"
-                className="site-section__image"
-                style={{
-                  backgroundImage: `url("${encodeURI(section.image.url)}")`,
-                  backgroundPosition: section.image.position,
-                  backgroundSize: section.image.fit,
-                  opacity: section.image.opacity / 100,
-                }}
-              />
-            ) : null}
-            {[
-              ...new Set([
-                section.headingFont?.fontStylesheet,
-                section.bodyFont?.fontStylesheet,
-              ]),
-            ]
-              .filter((href): href is string => typeof href === "string")
-              .map((href) => (
-                <link href={href} key={href} rel="stylesheet" />
-              ))}
-            {section.shader ? (
-              <PageSectionShader
-                opacity={(section.shaderOpacity ?? 40) / 100}
-                shader={section.shader}
-              />
-            ) : null}
-            <SectionCopy heading={Heading} section={section} />
-          </Tag>
-        );
-      }) ?? null
+    <>
+      {stage ? <StageHeader section={stage} width={width} /> : null}
+      {sections
+        ?.filter((s) => s.placement !== STAGE_PLACEMENT)
+        .filter((s) => (s.placement === "hero") === hero)
+        .map((section) => {
+          const Heading = hero ? "h1" : "h2";
+          const Tag = section.placement === "footer" ? "footer" : "section";
+          return (
+            <Tag
+              className={`site-section site-section--${section.placement}`}
+              data-align={section.layout?.align}
+              data-heading-size={section.layout?.headingSize}
+              data-laid-out={section.layout ? "" : undefined}
+              data-padding={section.layout?.padding}
+              id={section.anchor}
+              key={section.id}
+              style={{
+                ...layoutStyle(section.layout),
+                ...(section.fill ? { background: fillCss(section.fill) } : {}),
+              }}
+            >
+              {section.image ? (
+                <div
+                  aria-hidden="true"
+                  className="site-section__image"
+                  style={{
+                    backgroundImage: `url("${encodeURI(section.image.url)}")`,
+                    backgroundPosition: section.image.position,
+                    backgroundSize: section.image.fit,
+                    opacity: section.image.opacity / 100,
+                  }}
+                />
+              ) : null}
+              {[
+                ...new Set([
+                  section.headingFont?.fontStylesheet,
+                  section.bodyFont?.fontStylesheet,
+                ]),
+              ]
+                .filter((href): href is string => typeof href === "string")
+                .map((href) => (
+                  <link href={href} key={href} rel="stylesheet" />
+                ))}
+              {section.shader ? (
+                <PageSectionShader
+                  opacity={(section.shaderOpacity ?? 40) / 100}
+                  shader={section.shader}
+                />
+              ) : null}
+              <SectionCopy heading={Heading} section={section} />
+            </Tag>
+          );
+        }) ?? null}
+    </>
   );
 }
