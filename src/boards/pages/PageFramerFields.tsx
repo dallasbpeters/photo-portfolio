@@ -1,7 +1,4 @@
 import { useState } from "react";
-import { toast } from "sonner";
-import { mapChildren } from "../../../config/conceptSlots.js";
-import { stepsOf, withStep } from "../../../config/conceptSteps.js";
 import {
   editableControls,
   type FramerComponent,
@@ -9,15 +6,6 @@ import {
   framerScope,
   isStageMenu,
 } from "../../../config/framerComponent.js";
-import type {
-  ReviewConcept,
-  ReviewConceptElement,
-} from "../../../config/reviewConcept.js";
-import {
-  menuWithoutCards,
-  sectionsFromStageMenu,
-  withStageSections,
-} from "../../../config/stageSections.js";
 import { useFramerStatus } from "../../components/review/FramerFrame";
 import { Input } from "../../components/ui/input";
 import { useActiveBrand } from "../brand/ActiveBrand";
@@ -28,21 +16,6 @@ import { PageSection } from "./PageSection";
 import type { usePageCanvas } from "./usePageCanvas";
 
 type Editor = ReturnType<typeof usePageCanvas>;
-
-/** The concept with one Framer layer's component replaced, in every state. */
-const withFramer = (
-  concept: ReviewConcept,
-  id: string,
-  framer: FramerComponent
-): ReviewConcept => {
-  const change = (e: ReviewConceptElement): ReviewConceptElement =>
-    mapChildren(e.id === id ? { ...e, framer } : e, change);
-  return stepsOf(concept).reduce(
-    (next, step, index) =>
-      withStep(next, index, { ...step, elements: step.elements.map(change) }),
-    concept
-  );
-};
 
 function TextField({
   label,
@@ -107,33 +80,6 @@ export function PageFramerFields({ editor }: { editor: Editor }) {
           Paste the component's link from Framer: it starts with
           https://framer.com/m/.
         </p>
-      ) : null}
-      {isStageMenu(framer.url) ? (
-        <button
-          className="page-builder__button"
-          onClick={() => {
-            const made = sectionsFromStageMenu(framer.props);
-            if (!element || made.length === 0) {
-              toast("The menu has no cards to move");
-              return;
-            }
-            const menu = {
-              ...framer,
-              props: menuWithoutCards(framer.props, made),
-            };
-            editor.write({
-              ...editor.resolved,
-              concept: withFramer(editor.resolved.concept, element.id, menu),
-              sections: withStageSections(editor.resolved.sections ?? [], made),
-            });
-            toast.success(
-              `${made.length} section${made.length === 1 ? "" : "s"} now on the page`
-            );
-          }}
-          type="button"
-        >
-          Move the menu's cards onto the page
-        </button>
       ) : null}
       {isStageMenu(framer.url) ? (
         <PageField label="Playback context">
