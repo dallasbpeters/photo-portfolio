@@ -19,6 +19,7 @@ import { iconLabel } from "../review/ConceptIcon";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import { Input } from "../ui/input";
+import { CanvasPropFields } from "./CanvasPropFields";
 import { ComponentStyleClipboard } from "./ComponentStyleClipboard";
 import { BoxGroup } from "./ConceptBoxFields";
 import {
@@ -474,10 +475,7 @@ export function ReviewConceptElementFields({
   gridColumns?: number;
   /** The control that moves the element within its list. */
   handle?: ReactNode;
-  /**
-   * The brand kit's style editor: only the look (type, box, border, shadow,
-   * color, a table's header and borders), none of the content.
-   */
+  /** The kit style editor: only the look (type, box, color), not content. */
   lookOnly?: boolean;
   /** All controls for a component nested in a kit component's slots. */
   showAllProps?: boolean;
@@ -491,8 +489,7 @@ export function ReviewConceptElementFields({
   /** The kit styles this element could follow: those of its kind. */
   styles?: ConceptStyle[];
 }) {
-  // Elements inside a slot start folded, so a panel's list stays short.
-  // Each is remembered after it is first opened or folded.
+  // Slot elements start folded (a panel's list stays short), then remembered.
   const [open, setOpen] = useRememberedOpen(
     `concept-element:${element.id}`,
     depth === 0 || initiallyOpen
@@ -594,10 +591,11 @@ export function ReviewConceptElementFields({
         {header}
         {open ? (
           <div id={bodyId}>
-            <p>
-              The component is saved with this review. Edit the original on the
-              canvas, then insert it again to use its latest version.
-            </p>
+            <CanvasPropFields
+              brandDoc={brandDoc}
+              element={element}
+              onChange={onChange}
+            />
             <ConceptFlexFields
               flex={element.flex}
               onChange={(flex) => onChange({ flex })}

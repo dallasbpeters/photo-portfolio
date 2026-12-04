@@ -19,7 +19,7 @@ import { PageSection } from "./PageSection";
  * copy of the component, so Default and Hover can differ.
  */
 
-interface Field {
+export interface CanvasField {
   id: string;
   label: string;
   targets: PropTarget[];
@@ -44,7 +44,7 @@ const layerLabel = (component: BrandComponent, lid: string) => {
 };
 
 /** What the inspector edits on a canvas component. */
-export const canvasFields = (component: BrandComponent): Field[] => {
+export const canvasFields = (component: BrandComponent): CanvasField[] => {
   if (component.props.length) {
     return component.props.slice(0, MAX_FIELDS).map((prop) => ({
       id: prop.id,
@@ -87,7 +87,11 @@ export const withCanvasValue = (
   ],
 });
 
-const currentValue = (component: BrandComponent, field: Field) => {
+/** What a field shows: its first layer's value. */
+export const canvasFieldValue = (
+  component: BrandComponent,
+  field: CanvasField
+) => {
   const [first] = field.targets;
   const layer = component.layers.find((l) => l.lid === first?.lid);
   return (layer && first ? fieldValue(layer, first.field) : undefined) ?? "";
@@ -107,7 +111,7 @@ export function PageCanvasPropFields({
     return null;
   }
   const fields = canvasFields(component);
-  const set = (field: Field, value: string) =>
+  const set = (field: CanvasField, value: string) =>
     onChange({
       canvasComponent: withCanvasValue(component, field.targets, value),
     });
@@ -125,7 +129,7 @@ export function PageCanvasPropFields({
         />
       ) : null}
       {fields.map((field) => {
-        const value = currentValue(component, field);
+        const value = canvasFieldValue(component, field);
         if (field.type === "color") {
           return (
             <PageField key={field.id} label={field.label}>
