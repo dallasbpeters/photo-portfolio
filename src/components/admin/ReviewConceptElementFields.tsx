@@ -678,7 +678,7 @@ export function ReviewConceptElementFields({
           ) : null}
           {canEditAnyProp("color", "background") ? (
             <ConceptGroup compact name="Color">
-              {canEditProp("color") ? (
+              {canEditProp("color") && element.kind !== "card" ? (
                 <ConceptColorField
                   ariaLabel={`${element.kind} text color`}
                   brandDoc={brandDoc}

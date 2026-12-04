@@ -3,10 +3,7 @@ import type { CSSProperties } from "react";
 import { conceptFontStack } from "../../../config/conceptFont.js";
 import { iconSizeOf, takesBox } from "../../../config/conceptKinds.js";
 import { shadowCss, shadowOf } from "../../../config/conceptShadow.js";
-import {
-  type ReviewConceptElement,
-  splitCardText,
-} from "../../../config/reviewConcept.js";
+import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { Accordion } from "../ui/accordion";
 import { Avatar } from "../ui/avatar";
 import {
@@ -23,6 +20,7 @@ import {
   SelectValue,
 } from "../ui/select";
 import { ButtonGroupPreview } from "./ConceptButtonGroupPreview";
+import { ConceptCardPreview } from "./ConceptCardPreview";
 import { ConceptHover } from "./ConceptHover";
 import { ConceptIcon, ConceptIconText } from "./ConceptIcon";
 import { ConceptItemFrame } from "./ConceptItemFrame";
@@ -57,58 +55,6 @@ const orderedListItems = (text: string): { key: string; text: string }[] => {
       return { key: `${item}-${occurrence}`, text: item };
     });
 };
-
-function CardPreview({
-  element,
-  style,
-}: {
-  element: ReviewConceptElement;
-  style: CSSProperties;
-}) {
-  const card = splitCardText(element.text);
-  // Title and copy lead the header; children stay in the body; blank is absent.
-  const title = card.title.trim();
-  const body = card.body.trim();
-  const hasHeaderLead = Boolean(element.iconName || title);
-  const lead =
-    hasHeaderLead || body ? (
-      <div className="concept-slot__lead review-concepts__card-text">
-        {element.iconName ? (
-          <ConceptIcon
-            color={element.iconColor}
-            name={element.iconName}
-            size={iconSizeOf(element)}
-            svg={element.iconSvg}
-          />
-        ) : null}
-        {title ? (
-          <strong style={{ fontWeight: element.titleWeight }}>
-            {card.title}
-          </strong>
-        ) : null}
-        {body ? (
-          <p style={{ fontSize: element.bodySize ?? element.fontSize }}>
-            {card.body}
-          </p>
-        ) : null}
-      </div>
-    ) : undefined;
-  return (
-    <article
-      className="review-concepts__card-preview"
-      data-full-height={element.fullHeight || undefined}
-      style={style}
-    >
-      <ConceptSlotsView
-        bodyDraw={drawCardBodyElement}
-        dividers={element.dividers}
-        draw={drawElement}
-        lead={lead}
-        slots={element.slots}
-      />
-    </article>
-  );
-}
 
 /**
  * An input, with its icon inside the field when it has one: the box carries
@@ -429,7 +375,14 @@ function ElementBody({ element }: { element: ReviewConceptElement }) {
         </label>
       );
     case "card":
-      return <CardPreview element={element} style={style} />;
+      return (
+        <ConceptCardPreview
+          bodyDraw={drawCardBodyElement}
+          draw={drawElement}
+          element={element}
+          style={style}
+        />
+      );
     case "label":
       return <span style={style}>{text}</span>;
     case "badge":

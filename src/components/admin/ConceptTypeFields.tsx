@@ -2,12 +2,7 @@ import { useState } from "react";
 import { lineHeightFrom } from "../../../config/conceptValues.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { Input } from "../ui/input";
-import {
-  ConceptField,
-  ConceptSelect,
-  NumberField,
-  optionsOf,
-} from "./ConceptControls";
+import { ConceptField, optionsOf } from "./ConceptControls";
 
 export const WEIGHTS = optionsOf([
   ["400", "Regular"],
@@ -23,50 +18,6 @@ export const TEXT_ALIGN_OPTIONS = optionsOf([
   ["right", "Right"],
   ["justify", "Justify"],
 ]);
-
-type Weight = ReviewConceptElement["fontWeight"];
-
-/**
- * A card's own type settings beside the shared ones: its body's size, and
- * its title's weight. Without a title weight the title is drawn bolder
- * than the body, as cards always were, so the field shows Bold.
- */
-export function CardTypeFields({
-  element,
-  onChange,
-  showBodySize = true,
-  showTitleWeight = true,
-}: {
-  element: ReviewConceptElement;
-  onChange: (patch: Partial<ReviewConceptElement>) => void;
-  showBodySize?: boolean;
-  showTitleWeight?: boolean;
-}) {
-  return (
-    <>
-      {showBodySize ? (
-        <NumberField
-          label="Body size"
-          max={72}
-          onChange={(bodySize) => onChange({ bodySize })}
-          value={element.bodySize ?? element.fontSize}
-        />
-      ) : null}
-      {showTitleWeight ? (
-        <ConceptField label="Title weight">
-          <ConceptSelect
-            label="Title weight"
-            onChange={(weight) =>
-              onChange({ titleWeight: Number(weight) as Weight })
-            }
-            options={WEIGHTS}
-            value={String(element.titleWeight ?? 700)}
-          />
-        </ConceptField>
-      ) : null}
-    </>
-  );
-}
 
 /**
  * Line height, as a multiple (1.4) or in pixels (24). Pixels are turned

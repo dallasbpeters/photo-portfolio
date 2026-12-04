@@ -1,4 +1,4 @@
-import { IMAGE_STYLE_KEYS } from "./conceptKinds.js";
+import { CARD_STYLE_KEYS, IMAGE_STYLE_KEYS } from "./conceptKinds.js";
 import type { ConceptStyleProp } from "./conceptStyle.js";
 import {
   PANEL_HEADER_STYLE_KEYS,
@@ -35,8 +35,7 @@ export const KIND_COMPONENT_PROPS: Record<
     "title",
     "body",
     "text",
-    "bodySize",
-    "titleWeight",
+    ...CARD_STYLE_KEYS,
     "fullHeight",
     "dividers",
     "iconName",

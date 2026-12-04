@@ -5,7 +5,10 @@ import { cleanPageSections } from "../../../config/pageSections.js";
 import { defaultStory } from "../../../config/pageStory.js";
 import { renderSitePage } from "../../../src/sites/renderSitePage";
 
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const wait = (ms: number) =>
+  new Promise<void>((r) => {
+    setTimeout(r, ms);
+  });
 
 /** A dark Story, its first chapter a stream, drawn as the site draws it. */
 const storyPage = () => {

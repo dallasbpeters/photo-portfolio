@@ -11,6 +11,8 @@ import { cleanGridPlacement, type GridPlacement } from "./conceptGridItem.js";
 import { type ConceptHover, cleanHover, takesHover } from "./conceptHover.js";
 import type { ConceptIconSvg } from "./conceptIcon.js";
 import {
+  CARD_STYLE_KEYS,
+  type CardTypeLook,
   type ConceptImage,
   cleanBox,
   cleanCard,
@@ -138,7 +140,10 @@ export type ReviewConceptElementKind = (typeof ELEMENT_KINDS)[number];
 /** A Hugeicons export name from the site's icon set (src/cms/icons.ts), e.g. "FavouriteIcon". */
 export type ReviewConceptIcon = string;
 
-export interface ReviewConceptElement extends ConceptImage, ShaderLayerFields {
+export interface ReviewConceptElement
+  extends ConceptImage,
+    ShaderLayerFields,
+    CardTypeLook {
   accentColor?: string;
   /**
    * Checkboxes: the checked box's color (CSS accent-color). Toasts: the
@@ -150,8 +155,6 @@ export interface ReviewConceptElement extends ConceptImage, ShaderLayerFields {
   background: string;
   /** Progress bars: the bar's height in px. The track is `background`. */
   barHeight?: number;
-  /** Cards only: the body's type size. The title uses `fontSize`. */
-  bodySize?: number;
   borderBottomWidth?: number;
   /** Badges and cards: the outline color; "transparent" draws none. */
   borderColor?: string;
@@ -281,8 +284,6 @@ export interface ReviewConceptElement extends ConceptImage, ShaderLayerFields {
   text: string;
   /** How its words line up across its width; absent: as drawn (left). */
   textAlign?: ConceptTextAlign;
-  /** Cards only: the title's weight; without it, bolder than the body. */
-  titleWeight?: 400 | 500 | 600 | 700;
   /** Toasts: the action's label ("Undo"); none when empty. */
   toastAction?: string;
   /** Toasts: whether the close button shows. Default true. */
@@ -328,8 +329,7 @@ export const ELEMENT_STYLE_KEYS = [
   "borderRightWidth",
   "borderBottomWidth",
   "shadow",
-  "bodySize",
-  "titleWeight",
+  ...CARD_STYLE_KEYS,
   "iconColor",
   "iconEndName",
   "iconEndSvg",
@@ -645,7 +645,7 @@ export const cleanElement = (
     paddingX: bounded(raw.paddingX, 0, Number.POSITIVE_INFINITY, 16),
     paddingY: bounded(raw.paddingY, 0, Number.POSITIVE_INFINITY, 10),
     radius: bounded(raw.radius, 0, 60, 4),
-    ...(kind === "card" ? cleanCard(raw) : {}),
+    ...(kind === "card" ? cleanCard(raw, fontSelection) : {}),
     ...cleanBox(kind, raw),
     ...(kind === "checkbox" ? cleanCheckbox(raw) : {}),
     ...(kind === "toast" || kind === "alert" ? cleanToast(raw) : {}),

@@ -1,16 +1,14 @@
 {
-  "config/conceptStyle.ts": 966,
+  "config/conceptStyle.ts": 922,
   "config/conceptTable.ts": 604,
-  "config/reviewConcept.ts": 741,
-  "src/boards/BoardCanvas.tsx": 1382,
-  "src/boards/pages/PageCanvasEditor.test.tsx": 657,
-  "src/boards/svgEditor/SvgEditor.tsx": 701,
+  "config/reviewConcept.ts": 729,
+  "src/boards/BoardCanvas.tsx": 1381,
+  "src/boards/svgEditor/SvgEditor.tsx": 654,
   "src/boards/svgEditor/engine.ts": 1091,
   "src/components/Admin.tsx": 677,
   "src/components/admin/BoardInsertPanel.tsx": 1180,
   "src/components/admin/DailyChallengePanel.tsx": 731,
-  "src/components/admin/ReviewConceptElementFields.tsx": 813,
-  "src/components/review/ReviewConceptElementView.tsx": 687,
+  "src/components/admin/ReviewConceptElementFields.tsx": 753,
   "src/editor/presets.ts": 1316,
-  "src/services/portfolioService.ts": 1629
+  "src/services/portfolioService.ts": 1627
 }

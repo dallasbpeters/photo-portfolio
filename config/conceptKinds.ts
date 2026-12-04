@@ -186,15 +186,61 @@ export const cleanToast = (
 
 const TITLE_WEIGHTS = [400, 500, 600, 700] as const;
 
+type Face = Pick<
+  ReviewConceptElement,
+  "fontFamily" | "fontId" | "fontRef" | "fontVar"
+>;
+
+/**
+ * A card's title and body each have their own type. The body uses the
+ * element's own typeface, weight, line height and color, at `bodySize`.
+ * The title uses `fontSize`, and these; each one it leaves unset is the
+ * body's.
+ */
+export interface CardTypeLook {
+  /** Cards only: the body's type size. The title uses `fontSize`. */
+  bodySize?: number;
+  titleColor?: string;
+  titleLineHeight?: number;
+  titleTypeface?: Face;
+  /** Cards only: the title's weight; without it, bolder than the body. */
+  titleWeight?: 400 | 500 | 600 | 700;
+}
+
+/** The card's own type settings, as a kit style holds them. */
+export const CARD_STYLE_KEYS = [
+  "bodySize",
+  "titleWeight",
+  "titleTypeface",
+  "titleLineHeight",
+  "titleColor",
+] as const;
+
 export const cleanCard = (
-  raw: Partial<ReviewConceptElement>
-): Pick<ReviewConceptElement, "bodySize" | "titleWeight"> => ({
+  raw: Partial<ReviewConceptElement>,
+  /** How a typeface is checked (reviewConcept.ts fontSelection). */
+  face: (family: unknown, ref: unknown, id: unknown, v?: unknown) => Face
+): CardTypeLook => ({
   ...(typeof raw.bodySize === "number"
     ? { bodySize: bounded(raw.bodySize, 10, 72, 14) }
     : {}),
   ...(TITLE_WEIGHTS.includes(raw.titleWeight as 400)
     ? { titleWeight: raw.titleWeight }
     : {}),
+  ...(raw.titleTypeface && typeof raw.titleTypeface === "object"
+    ? {
+        titleTypeface: face(
+          raw.titleTypeface.fontFamily,
+          raw.titleTypeface.fontRef,
+          raw.titleTypeface.fontId,
+          raw.titleTypeface.fontVar
+        ),
+      }
+    : {}),
+  ...(typeof raw.titleLineHeight === "number"
+    ? { titleLineHeight: bounded(raw.titleLineHeight, 0.8, 2.4, 1.2) }
+    : {}),
+  ...(isHex(raw.titleColor) ? { titleColor: raw.titleColor } : {}),
 });
 
 /** A progress bar's limits: its value in percent and its bar's height in px. */

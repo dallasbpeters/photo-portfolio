@@ -141,6 +141,8 @@ const tokensOf = (el: ReviewConceptElement): [string, string][] => {
     ["header-background", el.headerBackground],
     ["body-size", px(el.bodySize)],
     ["title-weight", el.titleWeight ? String(el.titleWeight) : undefined],
+    ["title-line-height", el.titleLineHeight?.toString()],
+    ["title-color", el.titleColor],
     ["icon-color", el.iconColor],
     ["icon-size", px(el.iconSize)],
     ["hover-background", el.hover?.background],

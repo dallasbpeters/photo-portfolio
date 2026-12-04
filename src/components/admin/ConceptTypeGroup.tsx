@@ -2,6 +2,7 @@ import type { BrandKitDoc } from "../../../config/brandKit.js";
 import type { ConceptStyleProp } from "../../../config/conceptStyle.js";
 import type { ConceptTextAlign } from "../../../config/conceptTextFields.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
+import { CardTypeGroups } from "./CardTypeGroups";
 import {
   ConceptField,
   ConceptGroup,
@@ -10,16 +11,35 @@ import {
 } from "./ConceptControls";
 import { ConceptFontField } from "./ConceptFontField";
 import {
-  CardTypeFields,
   LineHeightField,
   TEXT_ALIGN_OPTIONS,
   WEIGHTS,
 } from "./ConceptTypeFields";
 
 const SIZE_LABELS: Partial<Record<ReviewConceptElement["kind"], string>> = {
-  card: "Title size",
   icon: "Icon size",
 };
+
+function AlignField({
+  element,
+  onChange,
+}: {
+  element: ReviewConceptElement;
+  onChange: (patch: Partial<ReviewConceptElement>) => void;
+}) {
+  return (
+    <ConceptField label="Align">
+      <ConceptSelect
+        label="Text align"
+        onChange={(textAlign) =>
+          onChange({ textAlign: textAlign as ConceptTextAlign })
+        }
+        options={TEXT_ALIGN_OPTIONS}
+        value={element.textAlign ?? "left"}
+      />
+    </ConceptField>
+  );
+}
 
 /**
  * An element's Type group: typeface, size, weight, line height and text
@@ -49,10 +69,31 @@ export function TypeGroup({
       "lineHeight",
       "textAlign",
       "bodySize",
-      "titleWeight"
+      "titleWeight",
+      "titleTypeface",
+      "titleLineHeight",
+      "titleColor"
     );
   if (!shown) {
     return null;
+  }
+  if (element.kind === "card") {
+    return (
+      <>
+        <CardTypeGroups
+          brandDoc={brandDoc}
+          canEditAnyProp={canEditAnyProp}
+          canEditProp={canEditProp}
+          element={element}
+          onChange={onChange}
+        />
+        {canEditProp("textAlign") ? (
+          <ConceptGroup compact name="Align">
+            <AlignField element={element} onChange={onChange} />
+          </ConceptGroup>
+        ) : null}
+      </>
+    );
   }
   return (
     <ConceptGroup compact name="Type">
@@ -75,19 +116,8 @@ export function TypeGroup({
           value={element.fontSize}
         />
       ) : null}
-      {element.kind === "card" &&
-      (canEditProp("bodySize") || canEditProp("titleWeight")) ? (
-        <CardTypeFields
-          element={element}
-          onChange={onChange}
-          showBodySize={canEditProp("bodySize")}
-          showTitleWeight={canEditProp("titleWeight")}
-        />
-      ) : null}
       {canEditProp("fontWeight") ? (
-        <ConceptField
-          label={element.kind === "card" ? "Body weight" : "Weight"}
-        >
+        <ConceptField label="Weight">
           <ConceptSelect
             label="Weight"
             onChange={(weight) =>
@@ -106,16 +136,7 @@ export function TypeGroup({
         <LineHeightField element={element} onChange={onChange} />
       ) : null}
       {canEditProp("textAlign") ? (
-        <ConceptField label="Align">
-          <ConceptSelect
-            label="Text align"
-            onChange={(textAlign) =>
-              onChange({ textAlign: textAlign as ConceptTextAlign })
-            }
-            options={TEXT_ALIGN_OPTIONS}
-            value={element.textAlign ?? "left"}
-          />
-        </ConceptField>
+        <AlignField element={element} onChange={onChange} />
       ) : null}
     </ConceptGroup>
   );
