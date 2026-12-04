@@ -17,8 +17,14 @@
   padding: 0 0.75rem 0.625rem;
 }
 
+/* An element's fields stay inside the panel, however wide a control is. */
+.page-builder__inspector .review-concepts__element-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .page-builder__inspector .review-concepts__group {
   gap: 0.375rem;
+  min-width: 0;
   padding-block-start: 0.5rem;
 }
 
@@ -27,6 +33,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.375rem;
+  min-width: 0;
 }
 .page-builder__inspector
   .review-concepts__group[data-compact]
@@ -43,7 +50,7 @@
 .page-builder__inspector .page-builder__field,
 .page-builder__inspector .review-concepts__field {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
   column-gap: 0.5rem;
   align-items: center;
   min-width: 0;
@@ -67,7 +74,7 @@
 /* A color: the swatch where a control goes, its name beside it. */
 .page-builder__inspector .review-concepts__field.review-concepts__field--color {
   display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
   width: auto;
 }
 .page-builder__inspector .review-concepts__field--color > :first-child {
@@ -157,4 +164,18 @@ input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]),
   .page-builder__field
   > :not(:first-child) {
   grid-column: 1;
+}
+
+/* A slot's name and its "+ Add component" menu share a row, and wrap when
+ * the panel is narrow. */
+.page-builder__inspector .review-concepts__element-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  align-items: center;
+  min-width: 0;
+}
+.page-builder__inspector .review-concepts__add-actions {
+  flex: 1 1 8rem;
+  min-width: 0;
 }
