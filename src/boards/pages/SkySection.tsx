@@ -63,7 +63,7 @@ export function SkySection({ anchor, sky }: { anchor: string; sky: SkyData }) {
       {/* Beside the sky, not in it: over the page, where it can be clicked. */}
       {sky.switcher ? (
         <fieldset className="site-sky__times">
-          <legend className="sr-only">Time of day</legend>
+          <legend className="site-sky__label">Time of day</legend>
           {SKY_TIMES.map((t) => (
             <button
               aria-pressed={t === sky.time}
