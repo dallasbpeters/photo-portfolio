@@ -12,6 +12,7 @@ import { ImagePickerDialog } from "../../components/admin/ImagePickerDialog";
 import { ColorWell } from "../ColorWell";
 import { ShaderDesignerDialog } from "../shaders/ShaderDesignerDialog";
 import { PageNumber, PageSelect } from "./PageFields";
+import { SectionStudioField } from "./SectionStudioField";
 import "./PageSectionStyleFields.css";
 
 /**
@@ -139,6 +140,7 @@ function ImageFields({
         >
           {image ? "Change background image" : "Add background image"}
         </button>
+        <SectionStudioField image={image} onChange={onChange} />
         {image ? (
           <button
             className="page-builder__button"
@@ -318,6 +320,13 @@ function LayoutFields({
         min={0}
         onChange={(minHeight) => set({ minHeight })}
         value={layout.minHeight}
+      />
+      <PageNumber
+        label="Fixed height (% of window, 0: grow)"
+        max={100}
+        min={0}
+        onChange={(height) => set({ height })}
+        value={layout.height ?? 0}
       />
       <PageNumber
         label="Text width (rem)"

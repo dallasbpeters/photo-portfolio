@@ -87,13 +87,13 @@ export function PageContentFields({ editor }: { editor: Editor }) {
             value={section.id}
           />
           <PageSelect
-            label="Placement"
+            label="Section type"
             onChange={(v) => save(placedAs(sections, section.id, v))}
             options={[
-              { label: "Below canvas", value: "section" },
-              { label: "Hero on canvas", value: "hero" },
-              { label: "Stage header (menu)", value: "stage" },
+              { label: "Hero (on the canvas)", value: "hero" },
+              { label: "Content", value: "section" },
               { label: "Footer", value: "footer" },
+              { label: "Stage header (menu)", value: "stage" },
             ]}
             value={section.placement}
           />
@@ -102,6 +102,7 @@ export function PageContentFields({ editor }: { editor: Editor }) {
               change={change}
               editor={editor}
               section={section}
+              sections={sections}
             />
           ) : (
             <>

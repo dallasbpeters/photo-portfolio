@@ -27,3 +27,43 @@ export const stageComponentOf = (
   scope: "page",
   url: `${origin}${STAGE_MODULE_PATH}`,
 });
+
+/** The Stage Menu's own sheet colors, for links that have none yet. */
+const DEFAULT_TINTS = ["#E7E1D6", "#C9B79C", "#6F7C72", "#2F3A4A"];
+
+interface ContentTarget {
+  anchor: string;
+  heading: string;
+  placement: string;
+}
+
+/**
+ * The menu's links pointed at the page's Content sections, in their order:
+ * each link named by its section's heading and going to `#anchor`. A link
+ * already there keeps its sheet color.
+ */
+export const linksToContent = (
+  props: Record<string, FramerValue>,
+  sections: ContentTarget[]
+): Record<string, FramerValue> => {
+  const was = Array.isArray(props.links) ? props.links : [];
+  const links = sections
+    .filter((s) => s.placement === "section")
+    .map((s, i) => {
+      const old = was[i];
+      const tint =
+        old && typeof old === "object" && !Array.isArray(old)
+          ? old.tint
+          : undefined;
+      return {
+        label: s.heading || s.anchor,
+        link: `#${s.anchor}`,
+        newTab: false,
+        tint:
+          typeof tint === "string"
+            ? tint
+            : (DEFAULT_TINTS[i % DEFAULT_TINTS.length] ?? "#E7E1D6"),
+      };
+    });
+  return { ...props, links };
+};

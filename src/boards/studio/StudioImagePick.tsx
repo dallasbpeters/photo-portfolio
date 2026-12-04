@@ -5,14 +5,14 @@ import { useActiveBrand } from "../brand/ActiveBrand";
 import { ImageToolView } from "./ImageToolView";
 import { lastValues, rememberValues } from "./presets";
 import { DEFAULT_PALETTE, defaultsOf, IMAGE_TOOLS } from "./tools";
-import type { StudioValues } from "./types";
+import type { StudioRecipe, StudioValues } from "./types";
 import "./StudioImagePick.css";
 
 /**
  * The Studio's picture tools inside the image picker: Background Studio
  * first, then the mesh, liquid, pattern, gradient and the rest, each with
  * every control it has in the Studio. The picture made is stored and becomes
- * the image chosen.
+ * the image chosen, with how it was made so it can be opened again.
  */
 
 const TOOLS = IMAGE_TOOLS.filter(
@@ -25,13 +25,26 @@ const startOf = (id: string): StudioValues | undefined => {
   return tool && last ? { ...defaultsOf(tool.params), ...last } : undefined;
 };
 
-export function StudioImagePick({ onPick }: { onPick: (url: string) => void }) {
+/** The tool a reopened picture was made with, or the first. */
+const firstTool = (start?: string) =>
+  TOOLS.some((t) => t.id === start) ? (start ?? "") : (TOOLS[0]?.id ?? "");
+
+export function StudioImagePick({
+  onPick,
+  start,
+}: {
+  onPick: (url: string, recipe: StudioRecipe) => void;
+  /** A picture made here before, reopened with its tool and settings. */
+  start?: Pick<StudioRecipe, "tool" | "values"> | null;
+}) {
   const brand = useActiveBrand();
   const entries = brand?.kit?.resolvedDoc.palette ?? [];
   const palette =
     entries.length > 0 ? entries.map((p) => p.value) : DEFAULT_PALETTE;
-  const [toolId, setToolId] = useState(TOOLS[0]?.id ?? "");
-  const [byTool, setByTool] = useState<Record<string, StudioValues>>({});
+  const [toolId, setToolId] = useState(() => firstTool(start?.tool));
+  const [byTool, setByTool] = useState<Record<string, StudioValues>>(() =>
+    start ? { [start.tool]: start.values } : {}
+  );
   const tool = TOOLS.find((t) => t.id === toolId) ?? TOOLS[0];
   if (!tool) {
     return null;
@@ -55,14 +68,14 @@ export function StudioImagePick({ onPick }: { onPick: (url: string) => void }) {
       <div className="studio-image-pick__tool-view">
         <ImageToolView
           key={tool.id}
-          onAdd={async (file) => {
+          onAdd={async (file, recipe) => {
             try {
               const { url } = await portfolioService.uploadImageFile(
                 file,
                 undefined,
                 "boards/uploads"
               );
-              onPick(url);
+              onPick(url, recipe);
             } catch (e) {
               toast.error(
                 e instanceof Error ? e.message : "Couldn't store the picture"

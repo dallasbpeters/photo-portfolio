@@ -15,12 +15,23 @@ export interface SectionFill {
   kind: SectionFillKind;
 }
 
+/**
+ * How a Studio picture was made: the tool and every setting, so the section's
+ * background opens in the Studio again exactly as it was left.
+ */
+export interface SectionStudio {
+  tool: string;
+  values: Record<string, boolean | number | string | null>;
+}
+
 export interface SectionImage {
   fit: "cover" | "contain";
   /** 0–100. */
   opacity: number;
   /** Where it is anchored, as CSS background-position words. */
   position: "center" | "top" | "bottom";
+  /** Made in the Studio: how, so it can be changed later. */
+  studio?: SectionStudio;
   url: string;
 }
 
@@ -38,6 +49,11 @@ export interface SectionLayout {
   align: (typeof SECTION_ALIGNS)[number];
   /** The heading's size. */
   headingSize: (typeof SECTION_SIZES)[number];
+  /**
+   * A fixed height in % of the window, its words scrolling inside when they
+   * run longer (0: the section grows to fit its words).
+   */
+  height?: number;
   /** The words' widest line, in rem. */
   maxWidth: number;
   /** The section's least height, in % of the window (0: as tall as its words). */
@@ -105,6 +121,41 @@ const cleanFill = (raw: unknown): SectionFill | undefined => {
   };
 };
 
+const TOKEN = /^[\w-]{1,40}$/;
+const MAX_STUDIO_SETTINGS = 200;
+
+const cleanStudioValue = (value: unknown) => {
+  if (typeof value === "string") {
+    return value.slice(0, 20_000);
+  }
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? value : undefined;
+  }
+  return typeof value === "boolean" || value === null ? value : undefined;
+};
+
+const cleanStudio = (raw: unknown): SectionStudio | undefined => {
+  if (!raw || typeof raw !== "object") {
+    return;
+  }
+  const { tool, values } = raw as Partial<SectionStudio>;
+  if (typeof tool !== "string" || !TOKEN.test(tool)) {
+    return;
+  }
+  const kept: SectionStudio["values"] = {};
+  const entries = values && typeof values === "object" ? values : {};
+  for (const [key, value] of Object.entries(entries).slice(
+    0,
+    MAX_STUDIO_SETTINGS
+  )) {
+    const clean = cleanStudioValue(value);
+    if (TOKEN.test(key) && clean !== undefined) {
+      kept[key] = clean;
+    }
+  }
+  return { tool, values: kept };
+};
+
 const cleanImage = (raw: unknown): SectionImage | undefined => {
   if (!raw || typeof raw !== "object") {
     return;
@@ -114,6 +165,7 @@ const cleanImage = (raw: unknown): SectionImage | undefined => {
   if (!(url.startsWith("https://") || url.startsWith("/"))) {
     return;
   }
+  const studio = cleanStudio(image.studio);
   return {
     fit: oneOf(["cover", "contain"] as const, image.fit, "cover"),
     opacity: numberIn(image.opacity, 0, 100, 100),
@@ -122,6 +174,7 @@ const cleanImage = (raw: unknown): SectionImage | undefined => {
       image.position,
       "center"
     ),
+    ...(studio ? { studio } : {}),
     url: url.slice(0, 2000),
   };
 };
@@ -135,6 +188,7 @@ const cleanLayout = (raw: unknown): SectionLayout | undefined => {
   return {
     align: oneOf(SECTION_ALIGNS, layout.align, d.align),
     headingSize: oneOf(SECTION_SIZES, layout.headingSize, d.headingSize),
+    height: numberIn(layout.height, 0, 100, 0),
     maxWidth: numberIn(layout.maxWidth, 16, 120, d.maxWidth),
     minHeight: numberIn(layout.minHeight, 0, 100, d.minHeight),
     padding: oneOf(SECTION_SPACINGS, layout.padding, d.padding),

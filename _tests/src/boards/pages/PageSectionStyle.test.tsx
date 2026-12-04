@@ -1,14 +1,17 @@
 import "../../../../src/index.css";
 import { act } from "react";
 import { afterEach, expect, it } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { createConcept } from "../../../../config/conceptDefaults.js";
+import { cleanPageSections } from "../../../../config/pageSections.js";
+import { linksToContent } from "../../../../config/stageHeader.js";
 import {
   cleanup,
   host,
   latest,
   mount,
 } from "../../../../src/boards/pages/pageCanvasTestHarness";
+import { IMAGE_TOOLS } from "../../../../src/boards/studio/tools";
 
 afterEach(async () => {
   await cleanup();
@@ -64,4 +67,101 @@ it("lays out the hero and gives a section a gradient fill from the builder", asy
     getComputedStyle(host.querySelector(".site-section--hero") as Element)
       .backgroundImage
   ).toContain("linear-gradient");
+});
+
+it("reopens a Studio background as it was left, and scrolls a fixed-height section", async () => {
+  const tool = IMAGE_TOOLS.find((t) => (t.group ?? "Images") === "Images");
+  if (!tool) {
+    throw new Error("No Studio picture tool");
+  }
+  await mount({
+    boxes: {},
+    concept: { ...createConcept(), elements: [] },
+    height: 600,
+    kitId: null,
+    sections: [
+      {
+        anchor: "work",
+        body: "Long words. ".repeat(400),
+        eyebrow: "",
+        heading: "Work",
+        href: "",
+        id: "work",
+        image: {
+          fit: "cover",
+          opacity: 100,
+          position: "center",
+          studio: { tool: tool.id, values: {} },
+          url: "https://example.com/bg.png",
+        },
+        linkLabel: "",
+        placement: "section",
+      },
+    ],
+    version: 1,
+    width: 900,
+  });
+
+  await page
+    .getByRole("button", { name: `Edit in Studio (${tool.name})` })
+    .click();
+  await expect
+    .element(page.getByRole("button", { exact: true, name: tool.name }))
+    .toHaveAttribute("aria-pressed", "true");
+  await userEvent.keyboard("{Escape}");
+  await expect
+    .element(page.getByRole("dialog", { name: "Section background" }))
+    .not.toBeInTheDocument();
+
+  const height = page.getByRole("spinbutton", {
+    name: "Fixed height (% of window, 0: grow)",
+  });
+  await height.fill("40");
+  await height.element().blur();
+  await act(() => new Promise((done) => requestAnimationFrame(done)));
+  expect(latest?.sections?.[0]?.layout?.height).toBe(40);
+  const section = host.querySelector<HTMLElement>("#work");
+  expect(section && getComputedStyle(section).overflowY).toBe("auto");
+  expect(section && section.scrollHeight > section.clientHeight).toBe(true);
+});
+
+it("keeps a Studio background's tool and settings, and drops bad ones", () => {
+  const [kept, dropped] = cleanPageSections([
+    {
+      anchor: "a",
+      id: "a",
+      image: {
+        studio: { tool: "mesh", values: { "bad key!": 1, hue: 20 } },
+        url: "https://example.com/a.png",
+      },
+      layout: { height: 250 },
+    },
+    {
+      anchor: "b",
+      id: "b",
+      image: {
+        studio: { tool: "<script>", values: {} },
+        url: "https://example.com/b.png",
+      },
+    },
+  ]);
+  expect(kept?.image?.studio).toEqual({ tool: "mesh", values: { hue: 20 } });
+  expect(kept?.layout?.height).toBe(100);
+  expect(dropped?.image?.studio).toBeUndefined();
+});
+
+it("points the menu's links at the Content sections", () => {
+  const props = linksToContent(
+    { links: [{ label: "Old", link: "", newTab: false, tint: "#123456" }] },
+    [
+      { anchor: "top", heading: "Hi", placement: "hero" },
+      { anchor: "work", heading: "Work", placement: "section" },
+      { anchor: "about", heading: "", placement: "section" },
+      { anchor: "end", heading: "Bye", placement: "footer" },
+    ]
+  );
+  expect(props.links).toEqual([
+    { label: "Work", link: "#work", newTab: false, tint: "#123456" },
+    { label: "about", link: "#about", newTab: false, tint: "#C9B79C" },
+  ]);
 });
