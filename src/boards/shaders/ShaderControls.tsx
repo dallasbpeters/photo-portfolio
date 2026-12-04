@@ -373,15 +373,22 @@ interface ShaderControlsProps {
    * plainly rendering the picture.
    */
   imageUrl?: string | null;
+  /**
+   * Start in the nested view, where layers go inside effects and groups,
+   * even while the stack is a plain chain (the shader designer does).
+   */
+  nested?: boolean;
   onChange: (config: ShaderConfig) => void;
 }
 
 export function ShaderControls({
   config,
   imageUrl,
+  nested = false,
   onChange,
 }: ShaderControlsProps) {
   const [adding, setAdding] = useState<"source" | "effect" | null>(null);
+  const [tree, setTree] = useState(nested);
   // Read through the migration on every edit, so a stack saved in the old flat
   // shape is rewritten the first time it is touched rather than half-converted.
   const layers = normalizeLayers(config.layers);
@@ -390,9 +397,23 @@ export function ShaderControls({
 
   // A chain is shown as the list it is; only a stack that branches (Group,
   // two things at one level) needs the tree below.
-  if (chain) {
+  // A chain can still be opened as the tree, to put layers inside effects.
+  const viewSwitch = chain ? (
+    <button
+      aria-pressed={tree}
+      className="shader-controls__add shader-controls__view"
+      onClick={() => setTree((was) => !was)}
+      onPointerDown={(e) => e.stopPropagation()}
+      type="button"
+    >
+      {tree ? "Show as a list" : "Show nesting"}
+    </button>
+  ) : null;
+
+  if (chain && !tree) {
     return (
       <div className="shader-controls">
+        {viewSwitch}
         {adding ? (
           <Picker
             onCancel={() => setAdding(null)}
@@ -426,6 +447,7 @@ export function ShaderControls({
 
   return (
     <div className="shader-controls">
+      {viewSwitch}
       {layers.map((layer, index) => (
         <LayerRow
           canMoveDown={index < layers.length - 1}

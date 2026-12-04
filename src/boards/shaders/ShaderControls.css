@@ -277,3 +277,10 @@
   color: var(--color-board-ink);
   background: color-mix(in oklch, var(--color-board-ink) 10%, transparent);
 }
+
+/* The switch between the plain list and the nested tree. */
+.shader-controls__view {
+  display: block;
+  margin-block-end: var(--spacing);
+  margin-inline-start: auto;
+}

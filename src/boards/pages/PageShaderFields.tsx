@@ -86,6 +86,7 @@ export function PageShaderFields({ editor }: { editor: Editor }) {
       />
       <ShaderControls
         config={config}
+        nested
         onChange={(next) =>
           patchElement({
             shader: {

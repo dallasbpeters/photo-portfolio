@@ -172,7 +172,7 @@ export function ShaderDesignerDialog({
               </section>
               <section className="shader-designer__section">
                 <h3 className="shader-designer__heading">Layers</h3>
-                <ShaderControls config={config} onChange={setConfig} />
+                <ShaderControls config={config} nested onChange={setConfig} />
               </section>
             </div>
             <div className="shader-designer__actions">
