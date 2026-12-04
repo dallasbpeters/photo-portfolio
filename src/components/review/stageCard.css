@@ -3,6 +3,8 @@
   box-sizing: border-box;
   display: grid;
   align-content: center;
+  /* Centered or right-aligned words take their box with them. */
+  justify-items: var(--card-justify, start);
   width: 100%;
   min-height: 100%;
   /* Sized by the card, not the window: the canvas shows a phone-wide card

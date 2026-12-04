@@ -115,3 +115,20 @@ it("makes a linked button in a card's slot a real link", () => {
   // The button is drawn inside the link, not as a second control.
   expect(link?.querySelector("button")).toBeNull();
 });
+
+it("puts a card's centered words in the middle of the card", () => {
+  const card = (textAlign: string) =>
+    stageCardMarkup({
+      name: "Stage header",
+      props: {
+        frontCard: {
+          sectionTitle: "Where knowledge acts",
+          sectionTitleFont: { textAlign },
+        },
+      },
+      url: `https://app.example.com${STAGE_MODULE_PATH}`,
+    })?.front ?? "";
+  expect(card("center")).toContain("--card-justify:center");
+  expect(card("right")).toContain("--card-justify:end");
+  expect(card("left")).not.toContain("--card-justify");
+});

@@ -77,6 +77,17 @@ function cardImage(value: string) {
     return "";
   }
 }
+/**
+ * Where the card's words sit across it, by their alignment: centered words
+ * in the middle of the card, not centered in a box at its left edge.
+ */
+const cardJustify = (align: unknown) => {
+  if (align === "center") {
+    return "--card-justify:center";
+  }
+  return align === "right" || align === "end" ? "--card-justify:end" : "";
+};
+
 /** A card's Studio background, when it has one: shown in place of its image. */
 const studioUrl = (value: FramerValue | undefined) =>
   value &&
@@ -215,7 +226,13 @@ function markup(value: FramerValue | undefined, opening = false): string {
   const tag = opening ? "h1" : "h2";
   const ink = string("sectionInk");
   const surface = escapeCardHtml(
-    [image, `color:${ink && !BREAKS_CSS.test(ink) ? ink : "#faf9f6"}`].join(";")
+    [
+      image,
+      `color:${ink && !BREAKS_CSS.test(ink) ? ink : "#faf9f6"}`,
+      cardJustify(heading?.textAlign ?? bodyFont?.textAlign),
+    ]
+      .filter(Boolean)
+      .join(";")
   );
   const button =
     href && string("sectionCtaLabel")
