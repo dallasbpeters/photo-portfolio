@@ -132,3 +132,13 @@ it("puts a card's centered words in the middle of the card", () => {
   expect(card("right")).toContain("--card-justify:end");
   expect(card("left")).not.toContain("--card-justify");
 });
+
+it("paints a card's own background color", () => {
+  const front =
+    stageCardMarkup({
+      name: "Stage header",
+      props: { frontCard: { sectionFill: "#1028c0", sectionTitle: "Hi" } },
+      url: `https://app.example.com${STAGE_MODULE_PATH}`,
+    })?.front ?? "";
+  expect(front).toContain("background-color:#1028c0");
+});

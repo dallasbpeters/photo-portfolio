@@ -88,6 +88,10 @@ const cardJustify = (align: unknown) => {
   return align === "right" || align === "end" ? "--card-justify:end" : "";
 };
 
+/** A card's own background color, under its picture and shader. */
+const cardFill = (color: string) =>
+  color && !BREAKS_CSS.test(color) ? `background-color:${color}` : "";
+
 /** A card's Studio background, when it has one: shown in place of its image. */
 const studioUrl = (value: FramerValue | undefined) =>
   value &&
@@ -205,7 +209,10 @@ function markup(value: FramerValue | undefined, opening = false): string {
   const shader = cleanKitShader(value.sectionShader),
     href = sectionHref(string("sectionCtaUrl"));
   const slot = slotMarkup(value.sectionSlot);
-  if (!(title || body || shader || href || slot || (opening && image))) {
+  const fill = string("sectionFill");
+  if (
+    !(title || body || shader || href || slot || fill || (opening && image))
+  ) {
     return "";
   }
   const heading = cleanSectionFont(value.sectionTitleFont),
@@ -230,6 +237,7 @@ function markup(value: FramerValue | undefined, opening = false): string {
       image,
       `color:${ink && !BREAKS_CSS.test(ink) ? ink : "#faf9f6"}`,
       cardJustify(heading?.textAlign ?? bodyFont?.textAlign),
+      cardFill(string("sectionFill")),
     ]
       .filter(Boolean)
       .join(";")

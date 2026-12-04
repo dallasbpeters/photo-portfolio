@@ -76,6 +76,7 @@ export const STAGE_CARD_FIELDS = {
   sectionBodyFont: { title: "Body font", type: "font" },
   sectionCtaLabel: { title: "Button text", type: "string" },
   sectionCtaUrl: { title: "Button link", type: "link" },
+  sectionFill: { title: "Card background color", type: "color" },
   sectionImage: { title: "Card image", type: "image" },
   sectionInk: { defaultValue: "#faf9f6", title: "Text color", type: "color" },
   sectionShader: { title: "Card shader", type: "cardshader" },

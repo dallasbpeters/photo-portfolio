@@ -13,6 +13,7 @@
   pointer-events: none;
 }
 .site-story__canvas {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;

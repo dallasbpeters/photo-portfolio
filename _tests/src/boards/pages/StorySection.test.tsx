@@ -288,3 +288,41 @@ it("shows the Sky as a preview box in the builder, with its fields", async () =>
     .element(page.getByText("Clouds from the collection").first())
     .toBeInTheDocument();
 });
+
+it("draws a Story's background picture and shader behind its particles", async () => {
+  await mount({
+    boxes: {},
+    concept: { ...createConcept(), elements: [] },
+    height: 600,
+    kitId: null,
+    sections: cleanPageSections([
+      {
+        anchor: "story",
+        fill: { angle: 0, colors: ["#ff0000"], kind: "color" },
+        id: "story",
+        image: {
+          fit: "cover",
+          opacity: 80,
+          position: "center",
+          url: "https://example.com/sky.png",
+        },
+        placement: "story",
+        shader: {
+          id: "stock-Grain",
+          layers: [{ id: "grain", name: "Grain", props: {} }],
+          name: "Grain",
+        },
+        story: defaultStory(),
+      },
+    ]),
+    version: 1,
+    width: 900,
+  });
+  const stage = host.querySelector(".site-story .site-story__stage");
+  expect(stage?.querySelector(".site-section__image")).not.toBeNull();
+  expect(stage?.querySelector(".site-section__shader")).not.toBeNull();
+  const story = host.querySelector<HTMLElement>(".site-story");
+  expect(story && getComputedStyle(story).backgroundColor).toBe(
+    "rgb(255, 0, 0)"
+  );
+});

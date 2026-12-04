@@ -5,6 +5,7 @@ import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { Slot } from "../../components/review/ConceptSlotsView";
 import { ReviewConceptElementView } from "../../components/review/ReviewConceptElementView";
 import { runStory } from "../../sites/storyRuntime";
+import { PageSectionShader } from "./PageSectionShader";
 import { fontStyle } from "./sectionFontStyle";
 import "./StorySection.css";
 
@@ -69,6 +70,25 @@ export function StorySection({
           <link href={href} key={href} rel="stylesheet" />
         ))}
       <div aria-hidden="true" className="site-story__stage">
+        {/* The section's background picture and shader stay pinned with the
+            particles, behind them, as the chapters scroll past. */}
+        {section.image ? (
+          <div
+            className="site-section__image"
+            style={{
+              backgroundImage: `url("${encodeURI(section.image.url)}")`,
+              backgroundPosition: section.image.position,
+              backgroundSize: section.image.fit,
+              opacity: section.image.opacity / 100,
+            }}
+          />
+        ) : null}
+        {section.shader ? (
+          <PageSectionShader
+            opacity={(section.shaderOpacity ?? 40) / 100}
+            shader={section.shader}
+          />
+        ) : null}
         <canvas className="site-story__canvas" />
       </div>
       <div className="site-story__chapters">
