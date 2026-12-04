@@ -1,7 +1,7 @@
 import { useContext } from "react";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { PageSectionShader } from "../../boards/pages/PageSectionShader";
-import { fontStyle } from "../../boards/pages/PageSectionsView";
+import { fontStyle } from "../../boards/pages/sectionFontStyle";
 import { ShaderView } from "../../boards/shaders/ShaderView";
 import { SiteMarkupContext } from "./siteStates";
 

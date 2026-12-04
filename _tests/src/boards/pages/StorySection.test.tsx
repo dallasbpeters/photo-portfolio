@@ -207,3 +207,34 @@ it("lets a canvas component fill a slot set to fill, keeping its shape", async (
   expect(width).toBeGreaterThan(100);
   expect(art?.getBoundingClientRect().height).toBeCloseTo(width / 2, 0);
 });
+
+it("sets a Story's heading and body fonts and sizes", async () => {
+  await mount({
+    boxes: {},
+    concept: { ...createConcept(), elements: [] },
+    height: 600,
+    kitId: null,
+    sections: cleanPageSections([
+      {
+        anchor: "story",
+        bodyFont: { fontFamily: "Georgia", fontSize: 22, lineHeight: 1.6 },
+        headingFont: { fontFamily: "Georgia", fontSize: 90, fontWeight: 300 },
+        id: "story",
+        placement: "story",
+        story: defaultStory(),
+      },
+    ]),
+    version: 1,
+    width: 900,
+  });
+  const heading = host.querySelector<HTMLElement>(".site-story__chapter h2");
+  const body = host.querySelector<HTMLElement>(".site-story__chapter p");
+  expect(heading?.style.fontSize).toBe("min(90px, 14cqi)");
+  expect(heading?.style.fontFamily).toContain("Georgia");
+  expect(heading?.style.fontWeight).toBe("300");
+  expect(body?.style.fontSize).toBe("min(22px, 6cqi)");
+  expect(body?.style.lineHeight).toBe("1.6");
+  await expect
+    .element(page.getByText("Chapter heading font").first())
+    .toBeInTheDocument();
+});

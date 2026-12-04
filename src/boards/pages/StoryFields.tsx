@@ -15,8 +15,11 @@ import {
   type StoryEdge,
   type StoryFormation,
 } from "../../../config/pageStory.js";
+import { cleanSectionFont } from "../../../config/sectionFont.js";
 import { SlotFields } from "../../components/admin/ConceptSlotFields";
 import { ColorWell } from "../ColorWell";
+import { FramerFontField } from "./FramerFontField";
+import { FramerBrandContext } from "./FramerImageField";
 import { PageNumber, PageSelect } from "./PageFields";
 import { PageSectionStyleFields } from "./PageSectionStyleFields";
 import { DraftField } from "./PageSiteFields";
@@ -217,6 +220,20 @@ export function StoryFields({
         fallbackColor={editor.page.concept.background}
         section={section}
       />
+      <FramerBrandContext.Provider value={editor.doc ?? null}>
+        {(["headingFont", "bodyFont"] as const).map((key) => (
+          <FramerFontField
+            key={key}
+            onChange={(v) => change({ [key]: cleanSectionFont(v) })}
+            title={
+              key === "headingFont"
+                ? "Chapter heading font"
+                : "Chapter body font"
+            }
+            value={section[key] ?? {}}
+          />
+        ))}
+      </FramerBrandContext.Provider>
       <ColorWell
         label="Words color"
         onChange={(color) =>

@@ -5,6 +5,7 @@ import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { Slot } from "../../components/review/ConceptSlotsView";
 import { ReviewConceptElementView } from "../../components/review/ReviewConceptElementView";
 import { runStory } from "../../sites/storyRuntime";
+import { fontStyle } from "./sectionFontStyle";
 import "./StorySection.css";
 
 const TEXT_ALIGN = { center: "center", end: "right", start: "left" } as const;
@@ -57,6 +58,16 @@ export function StorySection({
         } as CSSProperties
       }
     >
+      {[
+        ...new Set([
+          section.headingFont?.fontStylesheet,
+          section.bodyFont?.fontStylesheet,
+        ]),
+      ]
+        .filter((href): href is string => typeof href === "string")
+        .map((href) => (
+          <link href={href} key={href} rel="stylesheet" />
+        ))}
       <div aria-hidden="true" className="site-story__stage">
         <canvas className="site-story__canvas" />
       </div>
@@ -76,8 +87,16 @@ export function StorySection({
             }
           >
             <div className="site-story__copy">
-              {chapter.heading ? <Heading>{chapter.heading}</Heading> : null}
-              {chapter.body ? <p>{chapter.body}</p> : null}
+              {chapter.heading ? (
+                <Heading style={fontStyle(section.headingFont, "heading")}>
+                  {chapter.heading}
+                </Heading>
+              ) : null}
+              {chapter.body ? (
+                <p style={fontStyle(section.bodyFont, "body")}>
+                  {chapter.body}
+                </p>
+              ) : null}
               {chapter.slot?.elements.length ? (
                 <div className="site-section__slot">
                   <Slot draw={drawElement} name="body" slot={chapter.slot} />
