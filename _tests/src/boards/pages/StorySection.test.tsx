@@ -238,3 +238,53 @@ it("sets a Story's heading and body fonts and sizes", async () => {
     .element(page.getByText("Chapter heading font").first())
     .toBeInTheDocument();
 });
+
+it("draws a Sky behind the published page, with its time switch", async () => {
+  const { renderSitePage } = await import(
+    "../../../../src/sites/renderSitePage"
+  );
+  const html = await renderSitePage(
+    {
+      boxes: {},
+      concept: { ...createConcept(), elements: [] },
+      height: 600,
+      kitId: null,
+      route: { description: "", home: true, slug: "home", title: "Home" },
+      sections: cleanPageSections([
+        { anchor: "about", heading: "About", id: "a", placement: "section" },
+        {
+          anchor: "sky",
+          id: "sky",
+          placement: "sky",
+          sky: { switcher: true, time: "dusk" },
+        },
+      ]),
+      version: 1,
+      width: 1200,
+    } as never,
+    { pageHref: (slug: string) => slug, siteName: "Studio" }
+  );
+  expect(html).toContain('querySelectorAll(".site-sky[data-sky]")');
+  expect(html).toContain("position:fixed");
+  expect(html).toContain('data-sky-time="night"');
+});
+
+it("shows the Sky as a preview box in the builder, with its fields", async () => {
+  await mount({
+    boxes: {},
+    concept: { ...createConcept(), elements: [] },
+    height: 600,
+    kitId: null,
+    sections: cleanPageSections([
+      { anchor: "sky", id: "sky", placement: "sky", sky: { time: "night" } },
+    ]),
+    version: 1,
+    width: 900,
+  });
+  const sky = host.querySelector<HTMLElement>(".site-sky");
+  expect(sky && getComputedStyle(sky).position).toBe("relative");
+  expect(sky?.querySelector("canvas")).not.toBeNull();
+  await expect
+    .element(page.getByText("Clouds from the collection").first())
+    .toBeInTheDocument();
+});

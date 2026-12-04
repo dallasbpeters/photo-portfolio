@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { PageContentSection } from "../../../config/pageSections.js";
+import { defaultSky } from "../../../config/pageSky.js";
 import { defaultStory, MAX_STORY_COLORS } from "../../../config/pageStory.js";
 import { cleanSectionFont } from "../../../config/sectionFont.js";
 import { SlotFields } from "../../components/admin/ConceptSlotFields";
@@ -11,6 +12,7 @@ import { PageSection } from "./PageSection";
 import { PageSectionStyleFields } from "./PageSectionStyleFields";
 import { DraftField } from "./PageSiteFields";
 import { SectionTextField } from "./SectionTextField";
+import { SkyFields } from "./SkyFields";
 import { StageHeaderFields } from "./StageHeaderFields";
 import { StoryFields } from "./StoryFields";
 import type { usePageCanvas } from "./usePageCanvas";
@@ -32,10 +34,12 @@ const placedAs = (
     value === "hero" ||
     value === "stage" ||
     value === "footer" ||
-    value === "story"
+    value === "story" ||
+    value === "sky"
       ? value
       : "section";
-  const single = placement === "hero" || placement === "stage";
+  const single =
+    placement === "hero" || placement === "stage" || placement === "sky";
   return sections.map((s) => {
     if (s.id === id) {
       return {
@@ -45,6 +49,7 @@ const placedAs = (
         ...(placement === "story"
           ? { story: s.story ?? { ...defaultStory(), colors: storyColors } }
           : {}),
+        ...(placement === "sky" ? { sky: s.sky ?? defaultSky() } : {}),
       };
     }
     return single && s.placement === placement
@@ -118,11 +123,15 @@ export function PageContentFields({ editor }: { editor: Editor }) {
               { label: "Footer", value: "footer" },
               { label: "Stage header (menu)", value: "stage" },
               { label: "Story (particles on scroll)", value: "story" },
+              { label: "Sky (clouds behind the page)", value: "sky" },
             ]}
             value={section.placement}
           />
           {section.placement === "story" ? (
             <StoryFields change={change} editor={editor} section={section} />
+          ) : null}
+          {section.placement === "sky" ? (
+            <SkyFields change={change} section={section} />
           ) : null}
           {section.placement === "stage" ? (
             <StageHeaderFields
@@ -132,8 +141,7 @@ export function PageContentFields({ editor }: { editor: Editor }) {
               sections={sections}
             />
           ) : null}
-          {section.placement === "stage" ||
-          section.placement === "story" ? null : (
+          {["stage", "story", "sky"].includes(section.placement) ? null : (
             <>
               <DraftField
                 label="Section anchor"

@@ -111,9 +111,14 @@ export async function renderSitePage(
   const sectionParts = page.sections?.length
     ? {
         content: renderToStaticMarkup(
-          <div style={{ ...sectionStyle, background: page.concept.background }}>
-            <PageSectionsView sections={page.sections} />
-          </div>
+          // The site's markup: a Sky becomes the page's background here.
+          <SiteMarkupContext.Provider value>
+            <div
+              style={{ ...sectionStyle, background: page.concept.background }}
+            >
+              <PageSectionsView sections={page.sections} />
+            </div>
+          </SiteMarkupContext.Provider>
         ),
         // In the site's markup: a Stage header becomes the page module
         // that runs it over the published page.

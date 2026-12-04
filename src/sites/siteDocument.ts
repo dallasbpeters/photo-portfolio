@@ -22,6 +22,7 @@ import {
   pageModuleHead,
   pageModuleScript,
 } from "./framerPagePlayback";
+import { runSky } from "./skyRuntime";
 import { runStory } from "./storyRuntime";
 
 /** One layout of a page, already drawn to markup. */
@@ -162,6 +163,12 @@ const storyScript = (body: string) =>
     ? `\n<script>document.querySelectorAll(".site-story[data-story]").forEach((el)=>(${runStory.toString()})(el));</script>`
     : "";
 
+/** A Sky section's clouds (skyRuntime.ts), started on the page. */
+const skyScript = (body: string) =>
+  body.includes("data-sky=")
+    ? `\n<script>document.querySelectorAll(".site-sky[data-sky]").forEach((el)=>(${runSky.toString()})(el));</script>`
+    : "";
+
 /** A whole page of the site as one self-contained HTML file. */
 export const siteDocument = (input: SiteDocumentInput): string => {
   const title = [input.route.title, input.siteName].filter(Boolean).join(" · ");
@@ -206,7 +213,7 @@ export const siteDocument = (input: SiteDocumentInput): string => {
         }`,
       }
     : { css: "", script: "" };
-  const story = storyScript(body);
+  const story = storyScript(body) + skyScript(body);
   // Component variants with triggers (ComponentStateView.tsx), then the
   // page's interactions, which may ask those components to move.
   const artwork = body.includes("data-artwork-width")

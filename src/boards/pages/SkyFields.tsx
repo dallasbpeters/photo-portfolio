@@ -1,0 +1,99 @@
+import useSWR from "swr";
+import type { PageContentSection } from "../../../config/pageSections.js";
+import {
+  defaultSky,
+  SKY_RANGES,
+  SKY_TIME_LABELS,
+  SKY_TIMES,
+  type SkyData,
+  type SkyTime,
+} from "../../../config/pageSky.js";
+import { collectionsApi } from "../../services/libraryService";
+import { PageNumber, PageSelect } from "./PageFields";
+
+/**
+ * A Sky section's fields: the collection its clouds come from, how many,
+ * how big, how fast and how far they rise, the time of day, and whether
+ * visitors get a switch between the times.
+ */
+export function SkyFields({
+  change,
+  section,
+}: {
+  change: (patch: Partial<PageContentSection>) => void;
+  section: PageContentSection;
+}) {
+  const sky = section.sky ?? defaultSky();
+  const set = (patch: Partial<SkyData>) =>
+    change({ sky: { ...sky, ...patch } });
+  const { data: collections = [] } = useSWR(["sky-collections"], () =>
+    collectionsApi.list()
+  );
+  const pickCollection = async (id: string) => {
+    if (id === "none") {
+      set({ collectionId: "", images: [] });
+      return;
+    }
+    const collection = await collectionsApi.get(id);
+    const images = (collection.items ?? [])
+      .filter((item) => item.kind === "image")
+      .map((item) => item.url);
+    set({ collectionId: id, images });
+  };
+  return (
+    <>
+      <PageSelect
+        label="Clouds from the collection"
+        onChange={(id) => void pickCollection(id)}
+        options={[
+          { label: "None", value: "none" },
+          ...collections.map((c) => ({
+            label: `${c.name} (${c.itemCount ?? 0})`,
+            value: c.id,
+          })),
+        ]}
+        value={sky.collectionId || "none"}
+      />
+      <p className="page-builder__hint">
+        {sky.images.length
+          ? `${sky.images.length} cloud pictures. Transparent PNGs look best.`
+          : "Pick a collection of cloud pictures."}
+      </p>
+      <PageSelect
+        label="Time of day"
+        onChange={(time) => set({ time: time as SkyTime })}
+        options={SKY_TIMES.map((t) => ({
+          label: SKY_TIME_LABELS[t],
+          value: t,
+        }))}
+        value={sky.time}
+      />
+      <PageSelect
+        label="Visitors can switch the time"
+        onChange={(v) => set({ switcher: v === "yes" })}
+        options={[
+          { label: "No", value: "no" },
+          { label: "Yes", value: "yes" },
+        ]}
+        value={sky.switcher ? "yes" : "no"}
+      />
+      {(
+        [
+          ["count", "Clouds"],
+          ["size", "Cloud size (%)"],
+          ["speed", "Drift speed (%)"],
+          ["parallax", "Rise on scroll (%)"],
+        ] as const
+      ).map(([key, label]) => (
+        <PageNumber
+          key={key}
+          label={label}
+          max={SKY_RANGES[key].max}
+          min={SKY_RANGES[key].min}
+          onChange={(value) => set({ [key]: value })}
+          value={sky[key]}
+        />
+      ))}
+    </>
+  );
+}

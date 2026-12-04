@@ -3,6 +3,7 @@ import { cleanFramerProps, type FramerValue } from "./framerComponent.js";
 import { cleanKitShader, type KitShader } from "./kitShaders.js";
 import { slugify } from "./pageRoute.js";
 import { cleanSectionStyle, type SectionStyle } from "./pageSectionStyle.js";
+import { cleanSky, type SkyData } from "./pageSky.js";
 import { cleanStory, type StoryData } from "./pageStory.js";
 import { cleanElement } from "./reviewConcept.js";
 import { cleanSectionFont, type SectionFont } from "./sectionFont.js";
@@ -21,9 +22,11 @@ export interface PageContentSection extends SectionStyle {
    * "stage": the Stage header (stageHeader.ts), one per page. "story": a
    * particle field scrubbed by scrolling (pageStory.ts).
    */
-  placement: "hero" | "section" | "footer" | "stage" | "story";
+  placement: "hero" | "section" | "footer" | "stage" | "story" | "sky";
   shader?: KitShader;
   shaderOpacity?: number;
+  /** A Sky section's clouds and time of day (pageSky.ts): one per page. */
+  sky?: SkyData;
   /**
    * The section's slot: any page component (cards, buttons, images, Framer
    * components…), laid out the slot's way (column, row or grid, gap, align,
@@ -58,7 +61,10 @@ const placementOf = (
   if (role === "footer" || role === "story") {
     return role;
   }
-  if ((role === "hero" || role === "stage") && !taken.has(role)) {
+  if (
+    (role === "hero" || role === "stage" || role === "sky") &&
+    !taken.has(role)
+  ) {
     taken.add(role);
     return role;
   }
@@ -115,6 +121,7 @@ export function cleanPageSections(value: unknown): PageContentSection[] {
       placement,
       ...(placement === "stage" ? { stage: cleanFramerProps(item.stage) } : {}),
       ...(placement === "story" ? { story: cleanStory(item.story) } : {}),
+      ...(placement === "sky" ? { sky: cleanSky(item.sky) } : {}),
       ...cleanSectionStyle(item),
       ...slotOf(item.slot, placement),
       ...(shader

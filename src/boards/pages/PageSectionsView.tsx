@@ -23,6 +23,7 @@ import { StageMenu } from "../../vendor/stageMenu/index.js";
 import "../../components/review/stageCard.css";
 import { ReviewConceptElementView } from "../../components/review/ReviewConceptElementView";
 import { PageSectionShader } from "./PageSectionShader";
+import { SkySection } from "./SkySection";
 import { StorySection } from "./StorySection";
 import { fontStyle } from "./sectionFontStyle";
 import "./PageSectionsView.css";
@@ -155,6 +156,20 @@ function StageHeader({
   );
 }
 
+/** A Sky or a Story, drawn its own way; undefined for any other section. */
+function specialSection(section: PageContentSection, heading: "h1" | "h2") {
+  if (section.placement === "sky") {
+    return section.sky ? (
+      <SkySection anchor={section.anchor} key={section.id} sky={section.sky} />
+    ) : null;
+  }
+  if (section.placement === "story") {
+    return (
+      <StorySection heading={heading} key={section.id} section={section} />
+    );
+  }
+}
+
 export function PageSectionsView({
   sections,
   hero = false,
@@ -176,14 +191,9 @@ export function PageSectionsView({
         .filter((s) => (s.placement === "hero") === hero)
         .map((section) => {
           const Heading = hero ? "h1" : "h2";
-          if (section.placement === "story") {
-            return (
-              <StorySection
-                heading={Heading}
-                key={section.id}
-                section={section}
-              />
-            );
+          const special = specialSection(section, Heading);
+          if (special !== undefined) {
+            return special;
           }
           const Tag = section.placement === "footer" ? "footer" : "section";
           return (
