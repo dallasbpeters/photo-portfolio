@@ -1,8 +1,9 @@
 import { cleanKitShader, type KitShader } from "./kitShaders.js";
 import { slugify } from "./pageRoute.js";
+import { cleanSectionStyle, type SectionStyle } from "./pageSectionStyle.js";
 import { cleanSectionFont, type SectionFont } from "./sectionFont.js";
 
-export interface PageContentSection {
+export interface PageContentSection extends SectionStyle {
   anchor: string;
   body: string;
   bodyFont?: SectionFont;
@@ -80,6 +81,7 @@ export function cleanPageSections(value: unknown): PageContentSection[] {
       id: item.id,
       linkLabel: str("linkLabel"),
       placement,
+      ...cleanSectionStyle(item),
       ...(shader
         ? {
             shader,

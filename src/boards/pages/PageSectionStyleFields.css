@@ -1,0 +1,16 @@
+/* PageSectionStyleFields.tsx: a page section's layout and background. */
+.section-style__heading {
+  margin: calc(var(--spacing) * 2) 0 0;
+  font-family: var(--font-display, inherit);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.section-style__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing);
+  align-items: center;
+}

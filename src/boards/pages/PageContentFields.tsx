@@ -1,19 +1,17 @@
 import { useState } from "react";
-import { isKitModel } from "../../../config/kitShaders.js";
 import type { PageContentSection } from "../../../config/pageSections.js";
 import { cleanSectionFont } from "../../../config/sectionFont.js";
 import { ColorWell } from "../ColorWell";
-import { ALL_SHADERS, newShaderConfig } from "../shaders/shaderConfig";
 import { FramerFontField } from "./FramerFontField";
 import { FramerBrandContext } from "./FramerImageField";
-import { PageNumber, PageSelect } from "./PageFields";
+import { PageSelect } from "./PageFields";
 import { PageSection } from "./PageSection";
+import { PageSectionStyleFields } from "./PageSectionStyleFields";
 import { DraftField } from "./PageSiteFields";
 import { SectionTextField } from "./SectionTextField";
 import type { usePageCanvas } from "./usePageCanvas";
 
 type Editor = ReturnType<typeof usePageCanvas>;
-const sources = ALL_SHADERS.filter((x) => !x.requiresChild);
 export function PageContentFields({ editor }: { editor: Editor }) {
   const sections = editor.page.sections ?? [];
   const [selected, select] = useState("");
@@ -22,7 +20,6 @@ export function PageContentFields({ editor }: { editor: Editor }) {
     editor.write({ ...editor.resolved, sections: all });
   const change = (patch: Partial<PageContentSection>) =>
     save(sections.map((s) => (s.id === section.id ? { ...s, ...patch } : s)));
-  const kits = (editor.doc?.shaders ?? []).filter((s) => !isKitModel(s));
   return (
     <PageSection title="Page sections">
       <button
@@ -132,40 +129,12 @@ export function PageContentFields({ editor }: { editor: Editor }) {
             }
             value={String(section.bodyFont?.color ?? editor.page.concept.color)}
           />
-          <PageSelect
-            label="Section shader"
-            onChange={(id) => {
-              const stock = sources.find((s) => `stock-${s.name}` === id);
-              change({
-                shader: stock
-                  ? { ...newShaderConfig(stock.name), id, name: stock.name }
-                  : kits.find((s) => s.id === id),
-              });
-            }}
-            options={[
-              { label: "None", value: "none" },
-              ...kits.map((s) => ({ label: s.name, value: s.id })),
-              ...sources.map((s) => ({
-                label: s.name,
-                value: `stock-${s.name}`,
-              })),
-              ...(section.shader &&
-              !kits.some((s) => s.id === section.shader?.id) &&
-              !section.shader.id.startsWith("stock-")
-                ? [{ label: section.shader.name, value: section.shader.id }]
-                : []),
-            ]}
-            value={section.shader?.id ?? "none"}
+          <PageSectionStyleFields
+            brandDoc={editor.doc}
+            change={change}
+            fallbackColor={editor.page.concept.background}
+            section={section}
           />
-          {section.shader ? (
-            <PageNumber
-              label="Shader opacity (%)"
-              max={100}
-              min={0}
-              onChange={(shaderOpacity) => change({ shaderOpacity })}
-              value={section.shaderOpacity ?? 40}
-            />
-          ) : null}
           <button
             className="page-builder__button"
             onClick={() => save(sections.filter((s) => s.id !== section.id))}

@@ -1,4 +1,8 @@
 import type { CSSProperties } from "react";
+import {
+  fillCss,
+  type SectionLayout,
+} from "../../../config/pageSectionStyle.js";
 import type { PageContentSection } from "../../../config/pageSections.js";
 import type { SectionFont } from "../../../config/sectionFont.js";
 import { PageSectionShader } from "./PageSectionShader";
@@ -10,6 +14,57 @@ export function fontStyle(value?: SectionFont) {
   }
   const { variant: _, fontStylesheet: __, ...style } = value;
   return style as CSSProperties;
+}
+
+const EDGE = { bottom: "end", center: "center", top: "start" } as const;
+const SIDE = { center: "center", left: "start", right: "end" } as const;
+
+/** A section's own layout, as the CSS its stylesheet reads. */
+const layoutStyle = (layout?: SectionLayout): CSSProperties | undefined =>
+  layout
+    ? ({
+        "--section-max": `${layout.maxWidth}rem`,
+        alignContent: EDGE[layout.valign],
+        justifyItems: SIDE[layout.align],
+        minHeight: layout.minHeight ? `${layout.minHeight}vh` : 0,
+        textAlign: layout.align,
+      } as CSSProperties)
+    : undefined;
+
+/** A section's words: eyebrow, heading, body and link, in its own fonts. */
+function SectionCopy({
+  heading: Heading,
+  section,
+}: {
+  heading: "h1" | "h2";
+  section: PageContentSection;
+}) {
+  return (
+    <div
+      className="site-section__copy"
+      style={{
+        color: section.bodyFont?.color as string | undefined,
+        fontFamily: fontStyle(section.bodyFont)?.fontFamily,
+      }}
+    >
+      {section.eyebrow ? (
+        <p className="site-section__eyebrow">{section.eyebrow}</p>
+      ) : null}
+      {section.heading ? (
+        <Heading style={fontStyle(section.headingFont)}>
+          {section.heading}
+        </Heading>
+      ) : null}
+      {section.body ? (
+        <p className="site-section__body" style={fontStyle(section.bodyFont)}>
+          {section.body}
+        </p>
+      ) : null}
+      {section.href && section.linkLabel ? (
+        <a href={section.href}>{section.linkLabel}</a>
+      ) : null}
+    </div>
+  );
 }
 
 export function PageSectionsView({
@@ -28,9 +83,29 @@ export function PageSectionsView({
         return (
           <Tag
             className={`site-section site-section--${section.placement}`}
+            data-align={section.layout?.align}
+            data-heading-size={section.layout?.headingSize}
+            data-laid-out={section.layout ? "" : undefined}
+            data-padding={section.layout?.padding}
             id={section.anchor}
             key={section.id}
+            style={{
+              ...layoutStyle(section.layout),
+              ...(section.fill ? { background: fillCss(section.fill) } : {}),
+            }}
           >
+            {section.image ? (
+              <div
+                aria-hidden="true"
+                className="site-section__image"
+                style={{
+                  backgroundImage: `url("${encodeURI(section.image.url)}")`,
+                  backgroundPosition: section.image.position,
+                  backgroundSize: section.image.fit,
+                  opacity: section.image.opacity / 100,
+                }}
+              />
+            ) : null}
             {[
               ...new Set([
                 section.headingFont?.fontStylesheet,
@@ -47,33 +122,7 @@ export function PageSectionsView({
                 shader={section.shader}
               />
             ) : null}
-            <div
-              className="site-section__copy"
-              style={{
-                color: section.bodyFont?.color as string | undefined,
-                fontFamily: fontStyle(section.bodyFont)?.fontFamily,
-              }}
-            >
-              {section.eyebrow ? (
-                <p className="site-section__eyebrow">{section.eyebrow}</p>
-              ) : null}
-              {section.heading ? (
-                <Heading style={fontStyle(section.headingFont)}>
-                  {section.heading}
-                </Heading>
-              ) : null}
-              {section.body ? (
-                <p
-                  className="site-section__body"
-                  style={fontStyle(section.bodyFont)}
-                >
-                  {section.body}
-                </p>
-              ) : null}
-              {section.href && section.linkLabel ? (
-                <a href={section.href}>{section.linkLabel}</a>
-              ) : null}
-            </div>
+            <SectionCopy heading={Heading} section={section} />
           </Tag>
         );
       }) ?? null

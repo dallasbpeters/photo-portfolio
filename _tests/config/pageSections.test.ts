@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { fillCss, type SectionFill } from "../../config/pageSectionStyle.js";
 import { cleanPageSections } from "../../config/pageSections.js";
 import { fontSheet } from "../../config/sectionFont.js";
 
@@ -36,4 +37,54 @@ it("persists editable section copy, typography and a shader together", () => {
     placement: "section",
   });
   expect(cleanPageSections(JSON.parse(JSON.stringify(clean)))).toEqual(clean);
+});
+
+it("keeps a section's fill, background image and layout, and drops bad ones", () => {
+  const [section] = cleanPageSections([
+    {
+      fill: {
+        angle: 90,
+        colors: ["#ff0000", "oklch(70% 0.1 200)", "bad"],
+        kind: "linear",
+      },
+      heading: "Hi",
+      id: "a",
+      image: {
+        fit: "contain",
+        opacity: 50,
+        position: "top",
+        url: "https://x.test/a.png",
+      },
+      layout: {
+        align: "center",
+        headingSize: "small",
+        maxWidth: 40,
+        minHeight: 20,
+        padding: "compact",
+        valign: "top",
+      },
+      placement: "hero",
+    },
+  ]);
+  expect(section?.fill).toEqual({
+    angle: 90,
+    colors: ["#ff0000", "oklch(70% 0.1 200)"],
+    kind: "linear",
+  });
+  expect(fillCss(section?.fill as SectionFill)).toBe(
+    "linear-gradient(90deg, #ff0000, oklch(70% 0.1 200))"
+  );
+  expect(section?.image?.fit).toBe("contain");
+  expect(section?.layout?.headingSize).toBe("small");
+  const [bad] = cleanPageSections([
+    {
+      fill: { colors: ["url(x)"], kind: "color" },
+      id: "b",
+      image: { url: "javascript:alert(1)" },
+      layout: { headingSize: "giant" },
+    },
+  ]);
+  expect(bad?.fill).toBeUndefined();
+  expect(bad?.image).toBeUndefined();
+  expect(bad?.layout?.headingSize).toBe("large");
 });

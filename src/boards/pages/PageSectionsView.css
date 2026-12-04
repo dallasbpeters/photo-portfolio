@@ -21,7 +21,7 @@
 }
 .site-section__copy {
   position: relative;
-  max-width: 64rem;
+  max-width: var(--section-max, 64rem);
 }
 .site-section h1,
 .site-section h2 {
@@ -42,6 +42,51 @@
   font-size: clamp(1rem, 1.5vw, 1.4rem);
   line-height: 1.5;
   white-space: pre-line;
+}
+/* A section laid out by its own settings (pageSectionStyle.ts). The hero
+ * fills the canvas instead of starting 15% down, and sits where it says. */
+.site-section--hero[data-laid-out] {
+  inset: 0;
+}
+.site-section[data-padding="none"] {
+  padding: 0;
+}
+.site-section[data-padding="compact"] {
+  padding: clamp(1rem, 3vw, 2.5rem);
+}
+.site-section[data-padding="spacious"] {
+  padding: clamp(3rem, 12vw, 12rem);
+}
+.site-section[data-heading-size="small"] h1,
+.site-section[data-heading-size="small"] h2 {
+  font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+}
+.site-section[data-heading-size="medium"] h1,
+.site-section[data-heading-size="medium"] h2 {
+  font-size: clamp(1.75rem, 4vw, 3.5rem);
+}
+.site-section[data-heading-size="large"] h1 {
+  font-size: clamp(2.25rem, 6vw, 6rem);
+}
+.site-section[data-heading-size="large"] h2 {
+  font-size: clamp(2rem, 4vw, 4rem);
+}
+.site-section[data-heading-size="huge"] h1,
+.site-section[data-heading-size="huge"] h2 {
+  font-size: clamp(3rem, 9vw, 9rem);
+}
+.site-section[data-align="center"] .site-section__body {
+  margin-inline: auto;
+}
+.site-section[data-align="right"] .site-section__body {
+  margin-inline: auto 0;
+}
+.site-section__image {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-repeat: no-repeat;
 }
 .site-section__eyebrow {
   margin: 0 0 1em;

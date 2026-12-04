@@ -1,0 +1,370 @@
+import { useState } from "react";
+import type { BrandKitDoc } from "../../../config/brandKit.js";
+import {
+  DEFAULT_HERO_LAYOUT,
+  DEFAULT_SECTION_LAYOUT,
+  type SectionFill,
+  type SectionImage,
+  type SectionLayout,
+} from "../../../config/pageSectionStyle.js";
+import type { PageContentSection } from "../../../config/pageSections.js";
+import { ImagePickerDialog } from "../../components/admin/ImagePickerDialog";
+import { ColorWell } from "../ColorWell";
+import { ShaderDesignerDialog } from "../shaders/ShaderDesignerDialog";
+import { PageNumber, PageSelect } from "./PageFields";
+import "./PageSectionStyleFields.css";
+
+/**
+ * A page section's look and layout: a fill (color or gradient), a picture
+ * behind it (any image, or one made with the Studio's tools), a shader, and
+ * where its words sit and how large they are.
+ */
+
+type Change = (patch: Partial<PageContentSection>) => void;
+
+const MAX_STOPS = 4;
+
+const options = (pairs: [string, string][]) =>
+  pairs.map(([value, label]) => ({ label, value }));
+
+function FillFields({
+  fallback,
+  fill,
+  onChange,
+}: {
+  /** The color a new fill starts from. */
+  fallback: string;
+  fill?: SectionFill;
+  onChange: (fill: SectionFill | undefined) => void;
+}) {
+  const kind = fill?.kind ?? "none";
+  const colors = fill?.colors ?? [fallback];
+  const gradient = kind === "linear" || kind === "radial";
+  return (
+    <>
+      <PageSelect
+        label="Section fill"
+        onChange={(next) => {
+          if (next === "none") {
+            onChange(undefined);
+            return;
+          }
+          const k = next as SectionFill["kind"];
+          const stops =
+            k === "color"
+              ? colors.slice(0, 1)
+              : [colors[0] ?? fallback, colors[1] ?? "#ffffff"];
+          onChange({ angle: fill?.angle ?? 180, colors: stops, kind: k });
+        }}
+        options={options([
+          ["none", "None"],
+          ["color", "Color"],
+          ["linear", "Linear gradient"],
+          ["radial", "Radial gradient"],
+        ])}
+        value={kind}
+      />
+      {fill ? (
+        <div className="section-style__row">
+          {colors.map((color, i) => (
+            <ColorWell
+              bindPalette
+              // biome-ignore lint/suspicious/noArrayIndexKey: a stop is its place in the list
+              key={i}
+              label={gradient ? `Gradient color ${i + 1}` : "Fill color"}
+              onChange={(next) =>
+                onChange({
+                  ...fill,
+                  colors: colors.map((c, j) => (j === i ? next : c)),
+                })
+              }
+              value={color}
+            />
+          ))}
+          {gradient && colors.length < MAX_STOPS ? (
+            <button
+              className="page-builder__button"
+              onClick={() =>
+                onChange({
+                  ...fill,
+                  colors: [...colors, colors.at(-1) ?? fallback],
+                })
+              }
+              type="button"
+            >
+              Add color
+            </button>
+          ) : null}
+          {gradient && colors.length > 2 ? (
+            <button
+              className="page-builder__button"
+              onClick={() => onChange({ ...fill, colors: colors.slice(0, -1) })}
+              type="button"
+            >
+              Remove last color
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+      {fill?.kind === "linear" ? (
+        <PageNumber
+          label="Gradient angle (°)"
+          max={360}
+          min={0}
+          onChange={(angle) => onChange({ ...fill, angle })}
+          value={fill.angle}
+        />
+      ) : null}
+    </>
+  );
+}
+
+function ImageFields({
+  brandDoc,
+  image,
+  onChange,
+}: {
+  brandDoc?: BrandKitDoc | null;
+  image?: SectionImage;
+  onChange: (image: SectionImage | undefined) => void;
+}) {
+  const [picking, setPicking] = useState(false);
+  return (
+    <>
+      <div className="section-style__row">
+        <button
+          className="page-builder__button"
+          onClick={() => setPicking(true)}
+          type="button"
+        >
+          {image ? "Change background image" : "Add background image"}
+        </button>
+        {image ? (
+          <button
+            className="page-builder__button"
+            onClick={() => onChange(undefined)}
+            type="button"
+          >
+            Remove image
+          </button>
+        ) : null}
+      </div>
+      {image ? (
+        <>
+          <PageSelect
+            label="Image fit"
+            onChange={(fit) =>
+              onChange({
+                ...image,
+                fit: fit === "contain" ? "contain" : "cover",
+              })
+            }
+            options={options([
+              ["cover", "Fill the section"],
+              ["contain", "Show it whole"],
+            ])}
+            value={image.fit}
+          />
+          <PageSelect
+            label="Image position"
+            onChange={(position) =>
+              onChange({
+                ...image,
+                position: position as SectionImage["position"],
+              })
+            }
+            options={options([
+              ["top", "Top"],
+              ["center", "Center"],
+              ["bottom", "Bottom"],
+            ])}
+            value={image.position}
+          />
+          <PageNumber
+            label="Image opacity (%)"
+            max={100}
+            min={0}
+            onChange={(opacity) => onChange({ ...image, opacity })}
+            value={image.opacity}
+          />
+        </>
+      ) : null}
+      <ImagePickerDialog
+        brandDoc={brandDoc}
+        current={image?.url}
+        onClose={() => setPicking(false)}
+        onPick={(url) =>
+          onChange({
+            fit: image?.fit ?? "cover",
+            opacity: image?.opacity ?? 100,
+            position: image?.position ?? "center",
+            url,
+          })
+        }
+        open={picking}
+        title="Section background image"
+      />
+    </>
+  );
+}
+
+function ShaderFields({
+  brandDoc,
+  change,
+  section,
+}: {
+  brandDoc?: BrandKitDoc | null;
+  change: Change;
+  section: PageContentSection;
+}) {
+  const [designing, setDesigning] = useState(false);
+  return (
+    <>
+      <button
+        className="page-builder__button"
+        onClick={() => setDesigning(true)}
+        type="button"
+      >
+        {section.shader ? `Shader: ${section.shader.name}` : "Add a shader"}
+      </button>
+      {section.shader ? (
+        <PageNumber
+          label="Shader opacity (%)"
+          max={100}
+          min={0}
+          onChange={(shaderOpacity) => change({ shaderOpacity })}
+          value={section.shaderOpacity ?? 40}
+        />
+      ) : null}
+      <ShaderDesignerDialog
+        library={
+          brandDoc ? { name: "Brand", shaders: brandDoc.shaders } : undefined
+        }
+        onClose={() => setDesigning(false)}
+        onDone={(shader) => {
+          change({ shader: shader ?? undefined });
+          setDesigning(false);
+        }}
+        open={designing}
+        shader={section.shader ?? null}
+        title="Section shader"
+      />
+    </>
+  );
+}
+
+function LayoutFields({
+  layout,
+  onChange,
+}: {
+  layout: SectionLayout;
+  onChange: (layout: SectionLayout) => void;
+}) {
+  const set = (patch: Partial<SectionLayout>) =>
+    onChange({ ...layout, ...patch });
+  return (
+    <>
+      <PageSelect
+        label="Text position"
+        onChange={(align) => set({ align: align as SectionLayout["align"] })}
+        options={options([
+          ["left", "Left"],
+          ["center", "Center"],
+          ["right", "Right"],
+        ])}
+        value={layout.align}
+      />
+      <PageSelect
+        label="Vertical position"
+        onChange={(valign) =>
+          set({ valign: valign as SectionLayout["valign"] })
+        }
+        options={options([
+          ["top", "Top"],
+          ["center", "Middle"],
+          ["bottom", "Bottom"],
+        ])}
+        value={layout.valign}
+      />
+      <PageSelect
+        label="Heading size"
+        onChange={(headingSize) =>
+          set({ headingSize: headingSize as SectionLayout["headingSize"] })
+        }
+        options={options([
+          ["small", "Small"],
+          ["medium", "Medium"],
+          ["large", "Large"],
+          ["huge", "Huge"],
+        ])}
+        value={layout.headingSize}
+      />
+      <PageSelect
+        label="Padding"
+        onChange={(padding) =>
+          set({ padding: padding as SectionLayout["padding"] })
+        }
+        options={options([
+          ["none", "None"],
+          ["compact", "Compact"],
+          ["normal", "Normal"],
+          ["spacious", "Spacious"],
+        ])}
+        value={layout.padding}
+      />
+      <PageNumber
+        label="Least height (% of window)"
+        max={100}
+        min={0}
+        onChange={(minHeight) => set({ minHeight })}
+        value={layout.minHeight}
+      />
+      <PageNumber
+        label="Text width (rem)"
+        max={120}
+        min={16}
+        onChange={(maxWidth) => set({ maxWidth })}
+        value={layout.maxWidth}
+      />
+    </>
+  );
+}
+
+export function PageSectionStyleFields({
+  brandDoc,
+  change,
+  fallbackColor,
+  section,
+}: {
+  brandDoc?: BrandKitDoc | null;
+  change: Change;
+  /** The page's own color, where a new fill starts. */
+  fallbackColor: string;
+  section: PageContentSection;
+}) {
+  const hero = section.placement === "hero";
+  return (
+    <>
+      <h4 className="section-style__heading">Layout</h4>
+      <LayoutFields
+        layout={
+          section.layout ??
+          (hero ? DEFAULT_HERO_LAYOUT : DEFAULT_SECTION_LAYOUT)
+        }
+        onChange={(layout) => change({ layout })}
+      />
+      <h4 className="section-style__heading">Background</h4>
+      <FillFields
+        fallback={fallbackColor}
+        fill={section.fill}
+        onChange={(fill) => change({ fill })}
+      />
+      <ImageFields
+        brandDoc={brandDoc}
+        image={section.image}
+        onChange={(image) => change({ image })}
+      />
+      <ShaderFields brandDoc={brandDoc} change={change} section={section} />
+    </>
+  );
+}
