@@ -102,6 +102,28 @@ describe("a linked element", () => {
     expect(drawn.color).toBe("#ffffff");
   });
 
+  it("always draws a linked layer's own text color, and a layout group's own settings", () => {
+    const drawn = applyConceptStyle(
+      button({ color: "#00ff00", overrides: ["color"], styleId: "primary" }),
+      [{ ...primary, overridableProps: ["text"] }]
+    );
+    expect(drawn.color).toBe("#00ff00");
+    const group = {
+      ...createConceptElement("group"),
+      overrides: ["radius" as const],
+      radius: 18,
+      styleId: "row",
+    };
+    const row: ConceptStyle = {
+      id: "row",
+      kind: "group",
+      look: { radius: 4 },
+      name: "Row",
+      overridableProps: ["gap"],
+    };
+    expect(applyConceptStyle(group, [row]).radius).toBe(18);
+  });
+
   it("is left as it is when its style is gone or of another kind", () => {
     const element = button({ styleId: "primary" });
     expect(applyConceptStyle(element, [])).toBe(element);

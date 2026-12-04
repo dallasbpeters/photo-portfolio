@@ -334,6 +334,17 @@ export const applyConceptStyle = (
   return applyLinkedStyle(element, style);
 };
 
+/**
+ * What a linked layer may always change for itself, whatever its kit style
+ * lists: its text color, and any setting of a layout group (a box like any
+ * other). The inspector shows these too (ReviewConceptElementFields.tsx).
+ */
+export const ALWAYS_EDITABLE: readonly ConceptStyleProp[] = ["color"];
+
+const alwaysOwn = (element: ReviewConceptElement, key: ConceptStyleKey) =>
+  element.kind === "group" ||
+  (ALWAYS_EDITABLE as readonly string[]).includes(key);
+
 function applyLinkedStyle(
   element: ReviewConceptElement,
   style: ConceptStyle
@@ -353,7 +364,10 @@ function applyLinkedStyle(
     // the element's own; its unset border and shadow mean "none".
     if (
       !(
-        (own.has(key) && (overridable.has(key) || overridable.has(ownProp))) ||
+        (own.has(key) &&
+          (overridable.has(key) ||
+            overridable.has(ownProp) ||
+            alwaysOwn(element, key))) ||
         keepsOwnStyleSetting(key, style)
       )
     ) {

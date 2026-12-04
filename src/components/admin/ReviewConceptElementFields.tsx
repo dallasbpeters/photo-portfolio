@@ -7,6 +7,7 @@ import { takesBox, takesIcon } from "../../../config/conceptKinds.js";
 import { takesMenu } from "../../../config/conceptMenu.js";
 import { hasSlots, MAX_SLOT_DEPTH } from "../../../config/conceptSlots.js";
 import {
+  ALWAYS_EDITABLE,
   type ConceptStyle,
   type ConceptStyleProp,
   componentPropOptionsForKind,
@@ -504,9 +505,11 @@ export function ReviewConceptElementFields({
   const bodyId = useId();
   const linkedStyle = styles.find((style) => style.id === element.styleId);
   const sizedElsewhere = useContext(StackEditedElsewhere);
+  // A linked layer shows what its kit style lets a copy change, and its
+  // text color always (conceptStyle.ts ALWAYS_EDITABLE).
   const allowedProps = new Set<ConceptStyleProp>(
     linkedStyle
-      ? componentPropsOf(linkedStyle)
+      ? [...componentPropsOf(linkedStyle), ...ALWAYS_EDITABLE]
       : componentPropOptionsForKind(element.kind)
   );
   const canEditProp = (prop: ConceptStyleProp) =>
