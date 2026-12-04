@@ -588,7 +588,11 @@ export function PageCanvasInspector({
             />
           ) : null}
           {editor.element ? null : (
-            <PageSettings editor={editor} onEditComponent={onEditComponent} />
+            // The page's sections hold slots whose components the Layers
+            // panel doesn't list: a group there lists its own contents.
+            <StackEditedElsewhere.Provider value={false}>
+              <PageSettings editor={editor} onEditComponent={onEditComponent} />
+            </StackEditedElsewhere.Provider>
           )}
         </StackEditedElsewhere.Provider>
       </VariantsEditedElsewhere.Provider>

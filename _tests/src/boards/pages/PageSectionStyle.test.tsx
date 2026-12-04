@@ -301,3 +301,34 @@ it("draws the Stage Menu's header slots on the canvas, with fields for all four"
     )
   );
 });
+
+it("keeps a slot's component in the panel after it is wrapped in a group", async () => {
+  await mount({
+    boxes: {},
+    concept: { ...createConcept(), elements: [] },
+    height: 600,
+    kitId: null,
+    sections: cleanPageSections([
+      {
+        anchor: "a",
+        heading: "A",
+        id: "a",
+        placement: "section",
+        slot: { elements: [{ id: "b1", kind: "button", text: "Book a call" }] },
+      },
+    ]),
+    version: 1,
+    width: 900,
+  });
+  await page.getByRole("button", { exact: true, name: "Group" }).click();
+  await expect
+    .poll(() =>
+      [...document.querySelectorAll("section.review-concepts__element")].map(
+        (s) => s.getAttribute("aria-label")
+      )
+    )
+    .toEqual(["group", "button"]);
+  expect(
+    latest?.sections?.[0]?.slot?.elements[0]?.group?.elements[0]?.text
+  ).toBe("Book a call");
+});
