@@ -124,3 +124,19 @@ it("sets the brackets by the letters' ink, so 0 closes the gap", async () => {
   expect(box(1).x - (box(4).x + box(4).width)).toBeCloseTo(0, 0);
   host.remove();
 });
+
+it("draws the bracketed i without its dot, as the logo has it", async () => {
+  await Promise.all([fontReady("DM Sans", 600), fontReady("DM Sans", 400)]);
+  const ctx = { palette: ["#00ab8c"] };
+  // The i is the fourth shape: two brackets, v, then i. A dot is a contour.
+  const contours = (dotlessI: boolean) => {
+    const svg =
+      logoTypeStill({ ...defaultsOf(logoTypeTool.params), dotlessI }, ctx) ??
+      "";
+    const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
+    return doc.querySelectorAll("path")[3]?.getAttribute("d")?.match(/M/g)
+      ?.length;
+  };
+  expect(contours(false)).toBe(2);
+  expect(contours(true)).toBe(1);
+});

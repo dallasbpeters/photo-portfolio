@@ -24,6 +24,12 @@ const WEIGHTS = [
 
 const PARAMS: StudioParam[] = [
   { default: "via", key: "lead", label: "In the brackets", type: "text" },
+  {
+    default: true,
+    key: "dotlessI",
+    label: "No dot on the bracketed i",
+    type: "checkbox",
+  },
   { default: "skai", key: "rest", label: "After them", type: "text" },
   {
     brandRole: "head",
@@ -156,6 +162,17 @@ const bracket = (
   ].join("");
 };
 
+const DOTLESS_I = "\u0131";
+
+/**
+ * The bracketed word with its i drawn without a dot, as the viaskai logo
+ * has it: the face's own dotless i (ı), where the face has one.
+ */
+const dotless = (text: string, font: Font, on: boolean): string =>
+  on && font.charToGlyphIndex(DOTLESS_I) > 0
+    ? text.replaceAll("i", DOTLESS_I)
+    : text;
+
 interface Set {
   /** Each letter its own shape, as the cloud animation needs. */
   glyphs: string[];
@@ -190,7 +207,7 @@ const wordmark = (v: StudioValues, headFont?: string | null) => {
   if (!(leadFace && restFace)) {
     return null;
   }
-  const lead = String(v.lead ?? "");
+  const lead = dotless(String(v.lead ?? ""), leadFace, v.dotlessI !== false);
   const rest = String(v.rest ?? "");
   const withBrackets = v.brackets !== false && lead !== "";
   const t = (num(v.bracketWeight, 9) / 100) * EM;
