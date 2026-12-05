@@ -107,3 +107,20 @@ it("widens the space inside the brackets", async () => {
   };
   expect(width(30)).toBeGreaterThan(width(6));
 });
+
+it("sets the brackets by the letters' ink, so 0 closes the gap", async () => {
+  await Promise.all([fontReady("DM Sans", 600), fontReady("DM Sans", 400)]);
+  const host = document.createElement("div");
+  host.innerHTML =
+    logoTypeStill(
+      { ...defaultsOf(logoTypeTool.params), bracketSpace: 0 },
+      { palette: ["#00ab8c"] }
+    ) ?? "";
+  document.body.append(host);
+  const paths = [...host.querySelectorAll<SVGPathElement>("path")];
+  const box = (n: number) => paths[n]?.getBBox() as DOMRect;
+  // "[" ends where its arms end; the v starts there. The a ends where "]" starts.
+  expect(box(2).x - (box(0).x + box(0).width)).toBeCloseTo(0, 0);
+  expect(box(1).x - (box(4).x + box(4).width)).toBeCloseTo(0, 0);
+  host.remove();
+});

@@ -67,8 +67,8 @@ const PARAMS: StudioParam[] = [
     default: 6,
     key: "bracketSpace",
     label: "Space inside the brackets",
-    max: 60,
-    min: 0,
+    max: 40,
+    min: -10,
     type: "range",
     when: (v) => v.brackets !== false,
   },
@@ -160,6 +160,9 @@ interface Set {
   /** Each letter its own shape, as the cloud animation needs. */
   glyphs: string[];
   width: number;
+  /** Its ink's left and right edges, from the letters themselves. */
+  x1: number;
+  x2: number;
   /** Its ink's top and bottom, from the letters themselves. */
   y1: number;
   y2: number;
@@ -173,6 +176,8 @@ const setIn = (font: Font, text: string, x: number): Set => {
       .map((path) => path.toPathData(2))
       .filter((d) => d !== ""),
     width: textWidth(font, text, EM),
+    x1: box.x1,
+    x2: box.x2,
     y1: box.y1,
     y2: box.y2,
   };
@@ -192,11 +197,15 @@ const wordmark = (v: StudioValues, headFont?: string | null) => {
   // The room between each bracket and the bracketed word.
   const pad = (num(v.bracketSpace, 6) / 100) * EM;
   const bracketW = withBrackets ? t * 2.4 : 0;
-  const leadSet = setIn(leadFace, lead, withBrackets ? bracketW + pad : 0);
-  const leadEnd =
-    (withBrackets ? bracketW + pad : 0) +
-    leadSet.width +
-    (withBrackets ? pad + bracketW : 0);
+  // Placed by the letters' ink, not their advance: a face's side bearings
+  // would otherwise open a gap inside the brackets that no setting closes.
+  const ink = setIn(leadFace, lead, 0);
+  const inkW = lead === "" ? 0 : ink.x2 - ink.x1;
+  const leadX = withBrackets ? bracketW + pad - ink.x1 : 0;
+  const leadSet = setIn(leadFace, lead, leadX);
+  const leadEnd = withBrackets
+    ? bracketW + pad + inkW + pad + bracketW
+    : leadSet.width;
   const restSet = setIn(restFace, rest, leadEnd + (num(v.gap, 6) / 100) * EM);
   // The brackets reach a little past the letters, top and bottom.
   const top = Math.min(leadSet.y1, -EM * 0.72) - EM * 0.12;
