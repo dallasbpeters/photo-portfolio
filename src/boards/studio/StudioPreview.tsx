@@ -28,6 +28,20 @@ export function StudioPreview({
   return <CanvasPreview ctx={ctx} tool={tool} values={values} />;
 }
 
+/**
+ * Counts fonts arriving: type drawn before its face loads comes out empty
+ * or in a stand-in, so a preview drawn from it redraws on each.
+ */
+const useFontArrivals = () => {
+  const [fonts, setFonts] = useState(0);
+  useEffect(() => {
+    const done = () => setFonts((n) => n + 1);
+    document.fonts.addEventListener("loadingdone", done);
+    return () => document.fonts.removeEventListener("loadingdone", done);
+  }, []);
+  return fonts;
+};
+
 function SvgPreview({
   ctx,
   tool,
@@ -37,10 +51,13 @@ function SvgPreview({
   tool: ImageTool;
   values: StudioValues;
 }) {
+  const fonts = useFontArrivals();
   const src = useMemo(
     () =>
-      `data:image/svg+xml;charset=utf-8,${encodeURIComponent(tool.render(values, ctx))}`,
-    [tool, values, ctx]
+      fonts >= 0
+        ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(tool.render(values, ctx))}`
+        : "",
+    [tool, values, ctx, fonts]
   );
   return (
     <img
