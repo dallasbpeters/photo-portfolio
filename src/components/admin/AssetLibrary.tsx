@@ -35,6 +35,7 @@ import {
 import { AssetBulkBar } from "./AssetBulkBar";
 import { AssetDetail } from "./AssetDetail";
 import { AssetFilterBar } from "./AssetFilterBar";
+import { AssetSkillsButton } from "./AssetSkills";
 import { AssetViews } from "./AssetViews";
 import { useLibraryKeys } from "./useLibraryKeys";
 import "../../styles/adminChrome.css";
@@ -238,15 +239,18 @@ export function AssetLibrary() {
     shown.length > 0 && shown.every((asset) => selected.has(asset.url));
 
   const action = (
-    <AssetViews
-      filters={filters}
-      onApply={(next) => {
-        setFilters(next);
-        setQuery(next.q);
-      }}
-      onViews={setViews}
-      views={views}
-    />
+    <div className="asset-library__actions">
+      <AssetSkillsButton views={views} />
+      <AssetViews
+        filters={filters}
+        onApply={(next) => {
+          setFilters(next);
+          setQuery(next.q);
+        }}
+        onViews={setViews}
+        views={views}
+      />
+    </div>
   );
 
   return (
@@ -377,6 +381,8 @@ export function AssetLibrary() {
           onAddToCollection={addToCollection}
           onChange={(delta) => change(selectedUrls, delta)}
           onClear={() => setSelected(new Set())}
+          onRan={load}
+          urls={selectedUrls}
         />
       ) : null}
     </AdminListPage>

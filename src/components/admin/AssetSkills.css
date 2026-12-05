@@ -1,0 +1,111 @@
+/* The Library's skills and agents panel (AssetSkills.tsx, AssetAgents.tsx). */
+.asset-skills__section {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  padding-top: calc(var(--spacing) * 3);
+  border-top: var(--border-hairline) solid
+    color-mix(in oklch, currentColor 12%, transparent);
+}
+
+.asset-skills__head {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.asset-skills__title {
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+.asset-skills__hint {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  opacity: 0.7;
+}
+
+.asset-skills__list {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.asset-skills__item {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  padding: calc(var(--spacing) * 2);
+  border: var(--border-hairline) solid
+    color-mix(in oklch, currentColor 12%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+.asset-skills__text {
+  display: grid;
+  flex: 1;
+  gap: var(--spacing);
+  min-width: 0;
+}
+
+.asset-skills__meta {
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.asset-skills__instruction {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  opacity: 0.85;
+}
+
+.asset-skills__form {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 3);
+  border: var(--border-hairline) solid
+    color-mix(in oklch, currentColor 20%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+.asset-skills__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 2);
+}
+
+.asset-skills__row > :first-child {
+  flex: 1 1 12rem;
+}
+
+.asset-skills__field {
+  width: 100%;
+  padding: calc(var(--spacing) * 2);
+  font: inherit;
+  color: inherit;
+  resize: vertical;
+  background: color-mix(in oklch, currentColor 5%, transparent);
+  border: var(--border-hairline) solid
+    color-mix(in oklch, currentColor 20%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+.asset-skills__actions {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  justify-content: flex-end;
+}
+
+.asset-skills__starters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing);
+  align-items: center;
+}

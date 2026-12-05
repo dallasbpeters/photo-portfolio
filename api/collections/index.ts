@@ -18,6 +18,12 @@ import {
   setVersion,
   updateAssets,
 } from "../_lib/assetLibrary.js";
+import {
+  isCron,
+  isSkillRequest,
+  runDueAgents,
+  skillsRequest,
+} from "../_lib/assetSkills.js";
 import { getBearerUser, getSessionUser } from "../_lib/auth.js";
 import { isPortalRequest, portalRequest } from "../_lib/clientPortal.js";
 import {
@@ -56,6 +62,8 @@ import { passOf } from "../_lib/reviewAccess.js";
  *        (_lib/assetLibrary.ts, _lib/assetComments.ts)
  *   GET  ?portal=1 | portal=comments&url=, POST { action: "portal.*" }
  *        → a signed-in client's portal (_lib/clientPortal.ts)
+ *   GET  ?skills=1, POST { action: "skills.*" | "agents.*" } → skills and
+ *        agents; GET ?cron=agents → the due agents (_lib/assetSkills.ts)
  */
 
 /** A client's gallery link: answered before the sign-in check. */
@@ -206,6 +214,14 @@ async function serve(req: VercelRequest, res: VercelResponse) {
   if (req.query.gallery !== undefined) {
     return await serveGallery(req, res);
   }
+  // The daily cron (vercel.json): the agents that are due.
+  if (req.method === "GET" && req.query.cron === "agents") {
+    if (!isCron(req.headers.authorization)) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+    const answer = await runDueAgents(getSql());
+    return res.status(answer.status).json(answer.body);
+  }
   // A client (a member) reaches only their portal; everything else is the admin's.
   const session = getSessionUser(req.headers.authorization);
   if (session?.role === "member" && isPortalRequest(req)) {
@@ -214,12 +230,20 @@ async function serve(req: VercelRequest, res: VercelResponse) {
       ? res.status(204).end()
       : res.status(answer.status).json(answer.body);
   }
+  return await serveAdmin(req, res);
+}
+
+async function serveAdmin(req: VercelRequest, res: VercelResponse) {
   const user = getBearerUser(req.headers.authorization);
   if (!user) {
     return res.status(401).json({ error: "Unauthorized" });
   }
 
   try {
+    if (isSkillRequest(req)) {
+      const answer = await skillsRequest(getSql(), user.userId, req);
+      return res.status(answer.status).json(answer.body);
+    }
     if (isAssetRequest(req)) {
       return await handleAssets(req, res, user);
     }

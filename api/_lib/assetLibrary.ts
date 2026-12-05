@@ -103,7 +103,8 @@ const urlsOf = (raw: unknown): string[] => {
  */
 export async function updateAssets(
   sql: Sql,
-  userId: string,
+  /** Who made the change; null for an agent running on its own. */
+  userId: string | null,
   rawUrls: unknown,
   change: AssetChange
 ): Promise<number> {

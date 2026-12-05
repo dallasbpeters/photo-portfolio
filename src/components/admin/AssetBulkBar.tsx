@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   ASSET_STATUS_LABELS,
@@ -7,8 +8,10 @@ import {
   type AssetStatus,
 } from "../../../config/assetLibrary";
 import { parseTagInput } from "../../../config/frameInventory";
+import { assetSkillsApi } from "../../services/assetSkillsApi";
 import type { Collection } from "../../types";
 import { OptionSelect } from "../ui/option-select";
+import { useAssetSkills } from "./AssetSkills";
 
 /** What can be done to everything selected, pinned to the bottom of the view. */
 export function AssetBulkBar({
@@ -18,6 +21,8 @@ export function AssetBulkBar({
   onAddToCollection,
   onChange,
   onClear,
+  onRan,
+  urls,
 }: {
   collections: Collection[];
   count: number;
@@ -25,8 +30,31 @@ export function AssetBulkBar({
   onAddToCollection: (id: string) => void;
   onChange: (change: AssetChange) => void;
   onClear: () => void;
+  /** After a skill has run: the library read again, with its results. */
+  onRan: () => void;
+  urls: string[];
 }) {
   const [tagText, setTagText] = useState("");
+  const { data: skillState } = useAssetSkills();
+  const skills = skillState?.skills ?? [];
+  const runSkill = async (skillId: string) => {
+    const skill = skills.find((s) => s.id === skillId);
+    const toastId = toast.loading(`${skill?.name}: 0 of ${urls.length}`);
+    try {
+      const done = await assetSkillsApi.runSkill(skillId, urls, (n) =>
+        toast.loading(`${skill?.name}: ${n} of ${urls.length}`, { id: toastId })
+      );
+      toast.success(
+        `${skill?.name}: ${done.done} done${done.failed ? `, ${done.failed} failed` : ""}${done.skipped ? `, ${done.skipped} skipped` : ""}`,
+        { id: toastId }
+      );
+      onRan();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "The skill couldn't run", {
+        id: toastId,
+      });
+    }
+  };
   const addTags = () => {
     const tags = parseTagInput(tagText);
     setTagText("");
@@ -95,6 +123,19 @@ export function AssetBulkBar({
             value: collection.id,
           }))}
           placeholder="Add to collection"
+          value=""
+          width="fit"
+        />
+      ) : null}
+      {skills.length > 0 ? (
+        <OptionSelect
+          aria-label="Run a skill"
+          onValueChange={(id) => void runSkill(id)}
+          options={skills.map((skill) => ({
+            label: skill.name,
+            value: skill.id,
+          }))}
+          placeholder="Run a skill"
           value=""
           width="fit"
         />

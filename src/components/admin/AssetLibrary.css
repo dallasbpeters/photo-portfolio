@@ -482,3 +482,10 @@
     translate: none;
   }
 }
+
+/* The Library's header actions: Skills & agents, then the saved views. */
+.asset-library__actions {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+}
