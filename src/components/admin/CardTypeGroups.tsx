@@ -135,6 +135,15 @@ function BodyGroup({
   }
   return (
     <ConceptGroup compact name="Body">
+      {canEditAnyProp("fontFamily", "fontId", "fontRef") ? null : (
+        // Locked by the kit variant this copy follows: say so, rather than
+        // leave the body's font with no control and no reason.
+        <p className="brand-kit__hint">
+          The body's typeface is set by this card's kit variant. To change it
+          here, tick Typeface under that variant's Overridable props in the
+          brand kit, or paint words with Font 2 under Content → Words.
+        </p>
+      )}
       {canEditAnyProp("fontFamily", "fontId", "fontRef") ? (
         <ConceptFontField
           brandDoc={brandDoc}

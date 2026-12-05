@@ -416,3 +416,52 @@ it("paints words with Font 2, a Shift-click run, and back with Font 1", async ()
   await userEvent.click(chip("three"));
   expect(font2()).toEqual([1, 3]);
 });
+
+it("lets a copy change its body typeface once the kit allows Typeface", () => {
+  const variant = (overridableProps: string[]) => ({
+    id: "landing",
+    kind: "card" as const,
+    look: { fontFamily: "serif" as const },
+    name: "Landing Page",
+    overridableProps,
+  });
+  expect(componentPropOptionsForKind("card")).toContain("fontFamily");
+  const copy = cleanElement({
+    ...createConceptElement("card"),
+    fontFamily: "mono",
+    overrides: ["fontFamily", "fontId", "fontRef", "fontVar"],
+    styleId: "landing",
+    text: "Mission\\nBetween scientific research",
+  });
+  // Not allowed: the variant's face wins, and the panel says why.
+  expect(styleElement(copy, [variant(["text"])] as never).fontFamily).toBe(
+    "serif"
+  );
+  act(() =>
+    root.render(
+      <ReviewConceptElementFields
+        element={copy}
+        initiallyOpen
+        onChange={() => undefined}
+        styles={[variant(["text", "bodySize"])] as never}
+      />
+    )
+  );
+  expect(host.textContent).toContain("The body's typeface is set by this");
+  expect(host.querySelector('[aria-label="Body typeface"]')).toBeNull();
+  // Allowed: the copy's own face, and its picker.
+  expect(
+    styleElement(copy, [variant(["text", "fontFamily"])] as never).fontFamily
+  ).toBe("mono");
+  act(() =>
+    root.render(
+      <ReviewConceptElementFields
+        element={copy}
+        initiallyOpen
+        onChange={() => undefined}
+        styles={[variant(["text", "fontFamily"])] as never}
+      />
+    )
+  );
+  expect(host.querySelector('[aria-label="Body typeface"]')).not.toBeNull();
+});

@@ -156,9 +156,9 @@ export const componentPropOptionsForKind = (
   kind: ReviewConceptElementKind
 ): ConceptStyleProp[] => [
   ...KIND_COMPONENT_PROPS[kind],
-  // Any layer with words can line them up, and a kit can let copies choose.
+  // Any layer with words can line them up, and set them in another face.
   ...(KIND_COMPONENT_PROPS[kind].some((prop) => TEXT_PROPS.has(prop))
-    ? (["textAlign"] as const)
+    ? (["textAlign", "fontFamily"] as const)
     : []),
   "flex",
   ...(kind === "tooltip" ? [] : (["tooltip"] as const)), // any but a tooltip
@@ -175,9 +175,14 @@ export const componentPropOptionsOf = (
 ): ConceptStyleProp[] => componentPropOptionsForKind(style.kind);
 
 /** Props shown as editable controls on an instance. */
-export const componentPropsOf = (style: ConceptStyle): ConceptStyleProp[] => [
-  ...new Set(style.overridableProps?.map(instanceProp)),
-];
+export const componentPropsOf = (style: ConceptStyle): ConceptStyleProp[] => {
+  const props = style.overridableProps?.map(instanceProp) ?? [];
+  // A typeface is one choice: allowing it allows all four of its keys.
+  return [
+    ...new Set(props.includes("fontFamily") ? [...props, ...FACE] : props),
+  ];
+};
+const FACE = ["fontId", "fontRef", "fontVar"] as const;
 
 /** An element's look: the part a style holds. */
 export const lookOf = (element: ReviewConceptElement): ConceptStyleLook => {
@@ -347,11 +352,7 @@ export const applyConceptStyle = (
   return withTextStyle(applyLinkedStyle(element, style), styles);
 };
 
-/**
- * What a linked layer may always change for itself, whatever its kit style
- * lists: its text color, and any setting of a layout group (a box like any
- * other). The inspector shows these too (ReviewConceptElementFields.tsx).
- */
+/** What a linked layer may always change: its text color, and a group's box. */
 export const ALWAYS_EDITABLE: readonly ConceptStyleProp[] = ["color"];
 
 const alwaysOwn = (element: ReviewConceptElement, key: ConceptStyleKey) =>
@@ -824,10 +825,7 @@ const withNewIds = (element: ReviewConceptElement): ReviewConceptElement =>
     withNewIds
   );
 
-/**
- * A new element made from a style: its look, and the starting items the kit
- * set for it, each with its own id so two panels never share one.
- */
+/** A new element made from a style: its look and items, each with a new id. */
 export const fromStyle = (
   element: ReviewConceptElement,
   style: ConceptStyle
