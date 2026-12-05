@@ -25,6 +25,8 @@ export interface WordStyle {
 }
 
 export interface WordStyled {
+  /** The type settings it set itself over its Text component. */
+  textOwn?: string[];
   /**
    * The kit's Text component this one's words are set in: its typeface,
    * size, weight, line height and word styles (conceptTextStyle.ts).
@@ -47,6 +49,15 @@ export const WORD_WEIGHTS = [100, 200, 300, 400, 500, 600, 700, 800, 900];
 
 const SPACE = /(\s+)/;
 const STYLE_ID = /^[a-z0-9-]{1,64}$/i;
+const TEXT_OWN = new Set([
+  "fontFamily",
+  "fontId",
+  "fontRef",
+  "fontVar",
+  "fontSize",
+  "fontWeight",
+  "lineHeight",
+]);
 const BLANK = /^\s+$/;
 
 /** The text as words and the space between them, each word numbered. */
@@ -134,9 +145,15 @@ export const cleanWords = (
   raw: Partial<ReviewConceptElement>,
   face: FaceCheck
 ): WordStyled => {
+  const own = Array.isArray(raw.textOwn)
+    ? raw.textOwn.filter((k) => TEXT_OWN.has(k))
+    : [];
   const textStyle =
     typeof raw.textStyleId === "string" && STYLE_ID.test(raw.textStyleId)
-      ? { textStyleId: raw.textStyleId }
+      ? {
+          textStyleId: raw.textStyleId,
+          ...(own.length ? { textOwn: [...new Set(own)] } : {}),
+        }
       : {};
   if (!Array.isArray(raw.wordStyles)) {
     return textStyle;

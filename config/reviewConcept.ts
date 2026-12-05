@@ -354,8 +354,9 @@ export const ELEMENT_STYLE_KEYS = [
   "logoUrl", // A Logo style sets which of the kit's logos, and its height.
   "logoHeight",
   ...IMAGE_STYLE_KEYS,
-  "textStyleId", // Its words' kit Text component, and their own type.
-  "wordStyles",
+  "textStyleId", // Its words' kit Text component, what it sets over it,
+  "textOwn",
+  "wordStyles", // and its words' own type.
 ] as const satisfies readonly (keyof ReviewConceptElement)[];
 
 export const CONCEPT_STYLE_KEYS = [

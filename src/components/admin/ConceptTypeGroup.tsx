@@ -1,6 +1,7 @@
 import type { BrandKitDoc } from "../../../config/brandKit.js";
 import type { ConceptStyleProp } from "../../../config/conceptStyle.js";
 import type { ConceptTextAlign } from "../../../config/conceptTextFields.js";
+import { withTextOwn } from "../../../config/conceptTextStyle.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { CardTypeGroups } from "./CardTypeGroups";
 import {
@@ -87,7 +88,7 @@ export function TypeGroup({
   canEditAnyProp,
   canEditProp,
   element,
-  onChange,
+  onChange: change,
 }: {
   brandDoc?: BrandKitDoc | null;
   canEditAnyProp: (...props: ConceptStyleProp[]) => boolean;
@@ -114,6 +115,9 @@ export function TypeGroup({
   if (!shown) {
     return null;
   }
+  // A type setting chosen here wins over the Text component it follows.
+  const onChange = (patch: Partial<ReviewConceptElement>) =>
+    change(withTextOwn(element, patch));
   const textPick = (
     <TextComponentField
       brandDoc={brandDoc}

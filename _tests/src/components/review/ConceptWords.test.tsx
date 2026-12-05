@@ -8,6 +8,7 @@ import {
   componentPropOptionsForKind,
   styleElement,
 } from "../../../../config/conceptStyle.js";
+import { withTextOwn } from "../../../../config/conceptTextStyle.js";
 import { BODY_WORDS, textWords } from "../../../../config/conceptWords.js";
 import {
   cleanElement,
@@ -337,4 +338,36 @@ it("offers the kit's own typefaces for a word, and says when words win over the 
       )
     ).toBe(true)
   );
+});
+
+it("keeps a body font picked over the Text component the card follows", () => {
+  const cardStyle = {
+    id: "card-landing",
+    kind: "card" as const,
+    look: { textStyleId: "text-headline" },
+    name: "Landing",
+  };
+  const card = cleanElement({
+    ...createConceptElement("card"),
+    styleId: "card-landing",
+    text: "Landing\nLanding",
+    textStyleId: "text-headline",
+  });
+  // Following the Text component: its face.
+  expect(styleElement(card, [headline] as never).fontFamily).toBe("serif");
+  // A body font picked on the card is its own from then on.
+  const picked = {
+    ...card,
+    ...withTextOwn(card, { fontFamily: "mono", fontId: undefined }),
+  };
+  expect(picked.textOwn).toEqual(
+    expect.arrayContaining(["fontFamily", "fontRef", "fontVar", "fontId"])
+  );
+  const styled = styleElement(cleanElement(picked), [headline] as never);
+  expect(styled.fontFamily).toBe("mono");
+  // What it did not set still comes from the Text component.
+  expect(styled.fontSize).toBe(30);
+  // Picking another Text component starts again.
+  expect(withTextOwn(picked, { textStyleId: "other" }).textOwn).toBeUndefined();
+  expect(cardStyle.look.textStyleId).toBe("text-headline");
 });
