@@ -35,6 +35,14 @@ export interface WordStyled {
 }
 
 export const MAX_WORD_STYLES = 200;
+
+/**
+ * A card's body words are numbered from here, its title's from 0: each part
+ * counts its own, so a title styled in the kit stays on the title of a copy
+ * whose title has fewer words.
+ */
+export const BODY_WORDS = 1000;
+const MAX_WORD = BODY_WORDS * 2;
 export const WORD_WEIGHTS = [100, 200, 300, 400, 500, 600, 700, 800, 900];
 
 const SPACE = /(\s+)/;
@@ -58,6 +66,25 @@ export const textWords = (
     });
 };
 
+/**
+ * The words a component's styles are kept against: a card's title words
+ * from 0 and its body's from BODY_WORDS; any other text's from 0.
+ */
+export const wordsOf = (
+  kind: string,
+  text: string
+): { text: string; word: number }[] => {
+  const words = (part: string, from: number) =>
+    textWords(part)
+      .filter((p) => !p.space)
+      .map((p) => ({ text: p.text, word: p.word + from }));
+  if (kind !== "card") {
+    return words(text, 0);
+  }
+  const [title = "", ...body] = text.split("\n");
+  return [...words(title, 0), ...words(body.join("\n"), BODY_WORDS)];
+};
+
 /** Whether a word style sets anything. */
 export const setsAnything = (style: Omit<WordStyle, "word">): boolean =>
   Object.values(style).some((v) => v !== undefined);
@@ -72,7 +99,8 @@ type FaceCheck = (
 /** One word's style, kept when it is well formed and sets something. */
 const cleanWord = (item: unknown, face: FaceCheck): WordStyle | null => {
   const w = item as Partial<WordStyle> | null;
-  if (!(w && Number.isInteger(w.word) && (w.word ?? -1) >= 0)) {
+  const at = w?.word ?? -1;
+  if (!(w && Number.isInteger(at) && at >= 0 && at < MAX_WORD)) {
     return null;
   }
   const look: Omit<WordStyle, "word"> = {

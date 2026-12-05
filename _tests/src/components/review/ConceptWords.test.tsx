@@ -7,7 +7,7 @@ import {
   componentPropOptionsForKind,
   styleElement,
 } from "../../../../config/conceptStyle.js";
-import { textWords } from "../../../../config/conceptWords.js";
+import { BODY_WORDS, textWords } from "../../../../config/conceptWords.js";
 import {
   cleanElement,
   type ReviewConceptElement,
@@ -268,4 +268,27 @@ it("sets the space after a styled word in that word's type, not the text's", () 
     getComputedStyle(first as HTMLElement).fontFamily
   );
   expect(host.textContent).toBe("Where scientific knowledge");
+});
+
+it("keeps a card's title word styles on its title, however short the title", () => {
+  const card = cleanElement({
+    ...createConceptElement("card"),
+    // A copy whose title is shorter than the kit's: word 4 is not in it.
+    text: "Landing Page\nText here for the body",
+    wordStyles: [
+      { italic: true, word: 1 },
+      { italic: true, word: 4 },
+      { fontWeight: 800, word: BODY_WORDS + 2 },
+    ],
+  });
+  act(() => root.render(<ReviewConceptElementView element={card} />));
+  const title = host.querySelector("strong") as HTMLElement;
+  const body = host.querySelector("article p") as HTMLElement;
+  expect(title.querySelector('[data-word="1"]')?.textContent).toBe("Page");
+  // Nothing from the title's styles lands in the body…
+  expect(body.querySelectorAll('[data-word="4"]')).toHaveLength(0);
+  // …and the body's own style is on its third word.
+  const third = body.querySelector<HTMLElement>('[data-word="2"]');
+  expect(third?.textContent).toBe("for");
+  expect(Number(getComputedStyle(third as HTMLElement).fontWeight)).toBe(800);
 });

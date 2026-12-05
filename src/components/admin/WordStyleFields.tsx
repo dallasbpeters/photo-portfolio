@@ -2,9 +2,9 @@ import { useId, useState } from "react";
 import type { BrandKitDoc } from "../../../config/brandKit.js";
 import {
   setsAnything,
-  textWords,
   WORD_WEIGHTS,
   type WordStyle,
+  wordsOf,
 } from "../../../config/conceptWords.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { Button } from "../ui/button";
@@ -67,18 +67,23 @@ export function WordStyleFields({
 }) {
   const [picked, setPicked] = useState<number[]>([]);
   const italicId = useId();
-  const words = textWords(element.text).filter((p) => !p.space);
+  // A card's title and body are numbered apart (conceptWords.ts wordsOf).
+  const words = wordsOf(element.kind, element.text);
+  const order = words.map((w) => w.word);
   const styles = element.wordStyles ?? [];
   const byWord = new Map(styles.map((s) => [s.word, s]));
-  const live = picked.filter((w) => w < words.length);
+  const live = picked.filter((w) => order.includes(w));
   const first = live[0] === undefined ? undefined : byWord.get(live[0]);
   const set = (look: Parameters<typeof styled>[2]) =>
     onChange({ wordStyles: styled(styles, live, look) });
+  // Shift-click picks every word between, in the order they are shown.
   const pick = (word: number, range: boolean) => {
     const anchor = live.at(-1);
     if (range && anchor !== undefined) {
-      const [a, b] = anchor < word ? [anchor, word] : [word, anchor];
-      setPicked(Array.from({ length: b - a + 1 }, (_, i) => a + i));
+      const [a, b] = [order.indexOf(anchor), order.indexOf(word)].sort(
+        (x, y) => x - y
+      );
+      setPicked(order.slice(a, b + 1));
       return;
     }
     setPicked(live.length === 1 && live[0] === word ? [] : [word]);

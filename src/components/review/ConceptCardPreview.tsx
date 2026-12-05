@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { conceptFontStack } from "../../../config/conceptFont.js";
 import { iconSizeOf } from "../../../config/conceptKinds.js";
-import { textWords, type WordStyle } from "../../../config/conceptWords.js";
+import { BODY_WORDS, type WordStyle } from "../../../config/conceptWords.js";
 import {
   type ReviewConceptElement,
   splitCardText,
@@ -35,19 +35,15 @@ const titleStyle = (element: ReviewConceptElement): CSSProperties => {
 };
 
 /**
- * A card's word styles, split between its title and body: the words are
- * counted through both (title first), so each part gets its own, counted
- * from its own start.
+ * A card's word styles for its title (words from 0) and its body (words
+ * from BODY_WORDS), each counted from its own start.
  */
-const cardWords = (title: string, styles: WordStyle[]) => {
-  const count = textWords(title).filter((p) => !p.space).length;
-  return {
-    body: styles
-      .filter((s) => s.word >= count)
-      .map((s) => ({ ...s, word: s.word - count })),
-    title: styles.filter((s) => s.word < count),
-  };
-};
+const cardWords = (styles: WordStyle[]) => ({
+  body: styles
+    .filter((s) => s.word >= BODY_WORDS)
+    .map((s) => ({ ...s, word: s.word - BODY_WORDS })),
+  title: styles.filter((s) => s.word < BODY_WORDS),
+});
 
 /** A card: its icon, title and body lead its header; its slots follow. */
 export function ConceptCardPreview({
@@ -64,7 +60,7 @@ export function ConceptCardPreview({
   const face = element.titleTypeface;
   useConceptFont(face?.fontFamily ?? "", face?.fontRef, face?.fontId);
   const card = splitCardText(element.text);
-  const words = cardWords(card.title, element.wordStyles ?? []);
+  const words = cardWords(element.wordStyles ?? []);
   // Title and copy lead the header; children stay in the body; blank is absent.
   const title = card.title.trim();
   const body = card.body.trim();
