@@ -244,3 +244,28 @@ it("shows a button's word chips only where the kit lets copies change them", () 
   draw("button-b");
   expect(host.querySelector(".word-styles")).toBeNull();
 });
+
+it("sets the space after a styled word in that word's type, not the text's", () => {
+  act(() =>
+    root.render(
+      <ReviewConceptElementView
+        element={words({
+          fontFamily: "serif",
+          fontSize: 40,
+          wordStyles: [
+            { face: { fontFamily: "mono" }, word: 0 },
+            { face: { fontFamily: "mono" }, word: 1 },
+          ],
+        })}
+      />
+    )
+  );
+  const first = host.querySelector<HTMLElement>('[data-word="0"]');
+  const gap = first?.nextElementSibling as HTMLElement | null;
+  // The space between two mono words is a mono space.
+  expect(gap?.textContent).toBe(" ");
+  expect(getComputedStyle(gap as HTMLElement).fontFamily).toBe(
+    getComputedStyle(first as HTMLElement).fontFamily
+  );
+  expect(host.textContent).toBe("Where scientific knowledge");
+});

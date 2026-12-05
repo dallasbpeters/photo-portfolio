@@ -34,7 +34,9 @@ function Word({ style, text }: { style: WordStyle; text: string }) {
 
 /**
  * A text with some words in their own type: each such word in a span of
- * its own, the rest as they are.
+ * its own, the rest as they are. The space after a styled word is set in
+ * that word's type too: in the text's own face it can be far wider (a
+ * script's space, between words set in a sans).
  */
 export function ConceptWords({
   styles,
@@ -44,8 +46,21 @@ export function ConceptWords({
   text: string;
 }) {
   const byWord = new Map(styles.map((s) => [s.word, s]));
-  return textWords(text).map((part, i) => {
-    const style = part.space ? undefined : byWord.get(part.word);
+  const parts = textWords(text);
+  return parts.map((part, i) => {
+    if (part.space) {
+      const before = parts[i - 1];
+      const style = before && byWord.get(before.word);
+      return style ? (
+        // biome-ignore lint/suspicious/noArrayIndexKey: a part is its place in the text
+        <span key={i} style={wordCss(style)}>
+          {part.text}
+        </span>
+      ) : (
+        part.text
+      );
+    }
+    const style = byWord.get(part.word);
     return style ? (
       // biome-ignore lint/suspicious/noArrayIndexKey: a part is its place in the text
       <Word key={i} style={style} text={part.text} />
