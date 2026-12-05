@@ -1,4 +1,3 @@
-import { Agentation } from "agentation";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { PresentDeck } from "../boards/present/PresentDeck";
@@ -70,7 +69,6 @@ export function BoardPresentPage() {
         onExit={() => navigate(`/board/${slug ?? ""}`)}
         slides={slides}
       />
-      <Agentation endpoint="http://localhost:4747" />
     </div>
   );
 }

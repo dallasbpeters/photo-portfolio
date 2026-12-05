@@ -1,4 +1,3 @@
-import { Agentation } from "agentation";
 import "./BoardViewPage.css";
 import {
   lazy,
@@ -592,7 +591,6 @@ export function BoardViewPage() {
           />
         ) : null}
       </div>
-      <Agentation endpoint="http://localhost:4747" />
     </div>
   );
 }

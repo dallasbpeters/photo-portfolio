@@ -2,6 +2,7 @@ import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { AgentationTool } from "./components/AgentationTool";
 import { ExtensionCollections } from "./components/ExtensionCollections";
 import { HomePage } from "./pages/HomePage";
 import { SiteSettingsProvider } from "./theme/SiteSettingsProvider";
@@ -163,6 +164,7 @@ export default function App() {
         <ExtensionCollections />
         <Analytics />
         <SpeedInsights />
+        <AgentationTool />
       </BrowserRouter>
     </SiteSettingsProvider>
   );

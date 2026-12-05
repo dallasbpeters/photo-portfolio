@@ -1,6 +1,8 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
+  /** Where the agentation-mcp server answers (AgentationTool.tsx). */
+  readonly VITE_AGENTATION_ENDPOINT?: string;
   readonly VITE_API_BASE_URL?: string;
   /** Google OAuth web client id. Unset hides the Google sign-in button. */
   readonly VITE_GOOGLE_CLIENT_ID?: string;
