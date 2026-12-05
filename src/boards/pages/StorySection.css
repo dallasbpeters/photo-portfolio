@@ -69,6 +69,8 @@
   box-sizing: border-box;
   justify-self: stretch;
   width: 100%;
+  /* Not the sections' text width (--section-max): a chapter's own width. */
+  max-width: none;
   margin-top: 1.5rem;
   /* Words across moves the slot's items as blocks; the words inside them
    * keep their own alignment. */
