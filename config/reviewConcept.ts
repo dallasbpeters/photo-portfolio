@@ -79,9 +79,8 @@ import {
 import { TYPEFACE_ID } from "./typefaceBinding.js";
 
 /**
- * Concepts in one whole review, across every note. 8 was too few: a review
- * with one sketch per recommendation reached it and the Add button went grey.
- * A concept is a few KB, so 60 keeps a full review well inside a request.
+ * Concepts in one whole review, across every note: 8 greyed out Add for a
+ * review with one sketch per note. At a few KB each, 60 fits one request.
  */
 export const MAX_REVIEW_CONCEPTS = 60;
 
@@ -147,7 +146,7 @@ export interface ReviewConceptElement
     CardTypeLook,
     WordStyled {
   accentColor?: string;
-  /** Checkboxes: the checked box's color (accent-color). Toasts: the action's. */
+  /** Checkboxes: checked box color. Toasts: the action's. */
   accordionExpanded?: boolean;
   avatarInitials?: string;
   avatarUrl?: string;
@@ -354,9 +353,9 @@ export const ELEMENT_STYLE_KEYS = [
   "logoUrl", // A Logo style sets which of the kit's logos, and its height.
   "logoHeight",
   ...IMAGE_STYLE_KEYS,
-  "textStyleId", // Its words' kit Text component, what it sets over it,
-  "textOwn",
-  "wordStyles", // and its words' own type.
+  "textStyleId", // Its words' Text component, what it sets over it, and
+  "textOwn", // its words' own type (conceptTextStyle.ts, conceptWords.ts).
+  "wordStyles",
 ] as const satisfies readonly (keyof ReviewConceptElement)[];
 
 export const CONCEPT_STYLE_KEYS = [
