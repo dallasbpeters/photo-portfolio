@@ -12,6 +12,7 @@ import { portfolioService } from "../../services/portfolioService";
 import { useActiveBrand } from "../brand/ActiveBrand";
 import { ActionButton } from "./ActionButton";
 import { logoTypeStill, logoTypeTool } from "./generators/logoType";
+import { KitLogoUpdate } from "./KitLogoUpdate";
 import type { RenderContext, StudioValues } from "./types";
 
 /** The kit's logos with this one added, its name made unique among them. */
@@ -148,7 +149,8 @@ const cloudsSvg = (values: StudioValues, ctx: RenderContext) => {
 };
 
 /**
- * Logo Type's three saves: the still logo, the animated logo with clouds
+ * Logo Type's saves: a kit logo updated in place everywhere it is used, or
+ * a new one: the still logo, the animated logo with clouds
  * (kept as the file it is), and the still logo as the kit's main logo, which
  * the site's animated logo and the films are built from.
  */
@@ -166,6 +168,10 @@ export function LogoTypeSaves({
   }, [values, ctx]);
   return (
     <>
+      <KitLogoUpdate
+        animatedSvg={() => cloudsSvg(values, ctx)}
+        stillSvg={(main) => logoTypeStill(values, ctx, main)}
+      />
       <KitLogoButton name="Logo type" svg={() => logoTypeStill(values, ctx)} />
       <KitLogoButton
         animated

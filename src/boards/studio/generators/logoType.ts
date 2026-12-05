@@ -105,6 +105,15 @@ const PARAMS: StudioParam[] = [
     type: "range",
   },
   {
+    default: 0,
+    key: "restSlant",
+    label: "Slant of the second word (°)",
+    max: 15,
+    min: -15,
+    step: 0.5,
+    type: "range",
+  },
+  {
     default: 2,
     key: "space",
     label: "Space around the logo",
@@ -211,12 +220,39 @@ interface Set {
   y2: number;
 }
 
-const setIn = (font: Font, text: string, x: number): Set => {
-  const box = font.getPath(text, x, 0, EM).getBoundingBox();
+type Path = ReturnType<Font["getPath"]>;
+
+/**
+ * The letters leaned about their baseline: a positive angle tips their tops
+ * to the right, as an italic does. Done to the outlines themselves, so the
+ * logo stays one plain shape per letter, as the cloud animation needs.
+ */
+const lean = (path: Path, degrees: number): Path => {
+  if (!degrees) {
+    return path;
+  }
+  // y grows downward here, so a letter's top (y < 0) moves right.
+  const k = -Math.tan((degrees * Math.PI) / 180);
+  for (const c of path.commands as Record<string, number | string>[]) {
+    for (const [x, y] of [
+      ["x", "y"],
+      ["x1", "y1"],
+      ["x2", "y2"],
+    ] as const) {
+      if (typeof c[x] === "number" && typeof c[y] === "number") {
+        c[x] = (c[x] as number) + k * (c[y] as number);
+      }
+    }
+  }
+  return path;
+};
+
+const setIn = (font: Font, text: string, x: number, slant = 0): Set => {
+  const box = lean(font.getPath(text, x, 0, EM), slant).getBoundingBox();
   return {
     glyphs: font
       .getPaths(text, x, 0, EM)
-      .map((path) => path.toPathData(2))
+      .map((path) => lean(path, slant).toPathData(2))
       .filter((d) => d !== ""),
     width: textWidth(font, text, EM),
     x1: box.x1,
@@ -249,7 +285,12 @@ const wordmark = (v: StudioValues, headFont?: string | null) => {
   const leadEnd = withBrackets
     ? bracketW + pad + inkW + pad + bracketW
     : leadSet.width;
-  const restSet = setIn(restFace, rest, leadEnd + (num(v.gap, 6) / 100) * EM);
+  const restSet = setIn(
+    restFace,
+    rest,
+    leadEnd + (num(v.gap, 6) / 100) * EM,
+    num(v.restSlant, 0)
+  );
   // The brackets reach past the bracketed letters' ink, as far above as
   // below, then move up or down as set.
   const reach = (num(v.bracketReach, 20) / 100) * EM;

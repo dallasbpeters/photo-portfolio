@@ -17,6 +17,7 @@ import { getSql } from "../_lib/db.js";
 import { sanitizeText } from "../_lib/httpUrl.js";
 import { getDb, schema } from "../_lib/orm.js";
 import { parseJsonBody } from "../_lib/parseBody.js";
+import { changedLogos, replaceLogoUrl } from "../_lib/replaceLogoUrl.js";
 import { originOf } from "../_lib/requestOrigin.js";
 import { saveKitComponentStyle } from "../_lib/saveKitComponentStyle.js";
 import { socialAction } from "../_lib/socialActions.js";
@@ -152,10 +153,18 @@ async function handlePatch(
     // The editor's own saves fold into a working version; anything else (an
     // MCP tool, an import) writes a new one.
     const write = body.autosave === true ? writeKitEdit : writeKitVersion;
-    const written = await write(sql, id, sanitizeKitDoc(body.doc));
+    const doc = sanitizeKitDoc(body.doc);
+    const written = await write(sql, id, doc);
     if (!written) {
       return res.status(500).json({ error: "Could not save the kit" });
     }
+    // A logo given a new file here is updated across the site: every page,
+    // board, review and kit that copied the old file gets the new one.
+    await Promise.all(
+      changedLogos(existing.doc.logos, doc.logos).map(([from, to]) =>
+        replaceLogoUrl(sql, from, to)
+      )
+    );
   }
 
   return res.status(200).json(await loadKit(sql, id));
