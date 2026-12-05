@@ -175,7 +175,6 @@ export function ConceptFontField({
   );
   const typefaces = brandDoc?.typefaces;
   const kitFaces = useMemo(() => {
-    // biome-ignore lint/suspicious/noUnnecessaryConditions: no kit, no typefaces
     const own = typefaces ?? [];
     const ids = typefaceIds(own);
     const faces: (TypefaceEntry & { id?: string })[] = own
