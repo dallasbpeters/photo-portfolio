@@ -71,3 +71,26 @@ export const patchSectionElement = (
     element.id === id ? change(element) : mapChildren(element, visit);
   return sections.map((section) => mapSectionElements(section, visit));
 };
+
+/**
+ * The element that holds this one (a card holding its text), wherever in
+ * the page's sections it sits; null when it sits straight in a section.
+ */
+export const findSectionParent = (
+  sections: PageContentSection[],
+  id: string
+): ReviewConceptElement | null => {
+  let found: ReviewConceptElement | null = null;
+  const visit =
+    (parent: ReviewConceptElement | null): Visit =>
+    (element) => {
+      if (element.id === id) {
+        found = parent;
+      }
+      return mapChildren(element, visit(element));
+    };
+  for (const section of sections) {
+    mapSectionElements(section, visit(null));
+  }
+  return found;
+};

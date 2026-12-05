@@ -1,10 +1,15 @@
-import { GripVertical, X } from "lucide-react";
+import { ArrowUpLeft, GripVertical, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { withOverrides } from "../../../config/conceptStyle.js";
+import {
+  type ConceptStyle,
+  linkStyle,
+  withOverrides,
+} from "../../../config/conceptStyle.js";
 import type { PageContentSection } from "../../../config/pageSections.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import {
   findSectionElement,
+  findSectionParent,
   patchSectionElement,
 } from "../../../config/sectionElements.js";
 import { ReviewConceptElementFields } from "../../components/admin/ReviewConceptElementFields";
@@ -88,7 +93,13 @@ export function SectionPopover({
   return pick && onCanvas && !editor.playing ? (
     // Slots edited here hold their own contents (stackPanel.ts).
     <StackEditedElsewhere.Provider value={false}>
-      <PickPanel editor={editor} onClose={onClose} pick={pick} />
+      <PickPanel
+        editor={editor}
+        // A new click starts from what it hit.
+        key={`${pick.id}:${pick.elementId}:${pick.x}:${pick.y}`}
+        onClose={onClose}
+        pick={pick}
+      />
     </StackEditedElsewhere.Provider>
   ) : null;
 }
@@ -107,9 +118,11 @@ function PickPanel({
   const [place, setPlace] = useState({ left: pick.x + EDGE, top: pick.y });
   const sections = editor.page.sections ?? [];
   const section = sections.find((s) => s.id === pick.id);
-  const element = pick.elementId
-    ? findSectionElement(sections, pick.elementId)
-    : null;
+  // What the panel shows: the item clicked, or one that holds it (Select
+  // parent), to reach a card's own variant from a word in it.
+  const [chosen, setChosen] = useState(pick.elementId);
+  const element = chosen ? findSectionElement(sections, chosen) : null;
+  const parent = chosen ? findSectionParent(sections, chosen) : null;
   // Beside the click, kept inside the window, unless it was dragged
   // somewhere: then it opens there (useDraggablePanel remembers).
   useLayoutEffect(() => {
@@ -143,11 +156,22 @@ function PickPanel({
   const save = (all: PageContentSection[]) =>
     editor.write({ ...editor.resolved, sections: all });
   const patch = (next: Partial<ReviewConceptElement>) =>
-    pick.elementId &&
+    chosen &&
     save(
-      patchSectionElement(sections, pick.elementId, (el) => ({
+      patchSectionElement(sections, chosen, (el) => ({
         ...el,
         ...withOverrides(el, next),
+      }))
+    );
+  /** Another kit variant (or none): the item takes its look whole. */
+  const link = (style: ConceptStyle | null) =>
+    chosen &&
+    save(
+      patchSectionElement(sections, chosen, (el) => ({
+        ...el,
+        ...linkStyle(el, style),
+        overrides: [],
+        styleId: style?.id,
       }))
     );
   const title = element
@@ -178,6 +202,17 @@ function PickPanel({
           <GripVertical aria-hidden size={13} />
           <strong>{title}</strong>
         </span>
+        {parent ? (
+          <button
+            className="panel-icon-button section-popover__parent"
+            onClick={() => setChosen(parent.id)}
+            title={`Select the ${parent.kind} that holds it`}
+            type="button"
+          >
+            <ArrowUpLeft aria-hidden size={13} />
+            Select parent
+          </button>
+        ) : null}
         <button
           aria-label="Close properties"
           className="panel-icon-button"
@@ -194,7 +229,13 @@ function PickPanel({
           initiallyOpen
           key={element.id}
           onChange={(next) => patch(next)}
-          styles={editor.doc?.componentStyles}
+          onLink={link}
+          // As in the sidebar: a linked item shows what its kit style lets
+          // a copy change; one that follows none, everything.
+          showAllProps={element.kind === "group" || !element.styleId}
+          styles={editor.doc?.componentStyles.filter(
+            (style) => style.kind === element.kind
+          )}
         />
       ) : (
         <SectionFields

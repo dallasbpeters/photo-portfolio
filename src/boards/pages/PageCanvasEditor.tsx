@@ -253,16 +253,24 @@ const pickOnCanvas = (
     pickSection: (pick: SectionPick | null) => void;
   }
 ) => {
+  const { target } = event;
+  // The builder's own controls are left alone; a button drawn on the page
+  // (an item in a section, marked with its id) is picked like any item.
+  const control =
+    target instanceof Element &&
+    target.closest("button") &&
+    !target.closest("[data-element-id]");
   if (
     playing ||
     event.button !== 0 ||
-    !(event.target instanceof Element) ||
-    event.target.closest(".page-design__component, button")
+    !(target instanceof Element) ||
+    target.closest(".page-design__component") ||
+    control
   ) {
     return;
   }
   to.deselect();
-  const hit = sectionAt(event.target, sections ?? []);
+  const hit = sectionAt(target, sections ?? []);
   to.pickSection(
     hit
       ? {

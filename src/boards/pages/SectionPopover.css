@@ -43,3 +43,13 @@
   background: none;
   border: 0;
 }
+
+.section-popover__parent {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 1);
+  align-items: center;
+  width: auto;
+  padding-inline: calc(var(--spacing) * 2);
+  margin-left: auto;
+  font-size: 0.6875rem;
+}
