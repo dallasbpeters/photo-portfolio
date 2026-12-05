@@ -1,6 +1,7 @@
 import { put } from "@vercel/blob";
 import type { Browser, Page } from "playwright-core";
 import { blobToken } from "./blobToken.js";
+import { clearStaleChromiumTmp } from "./chromiumTmp.js";
 
 /**
  * A full-page screenshot of a public URL, stored in blob storage.
@@ -39,6 +40,11 @@ export const launch = async (): Promise<Browser> => {
   const { chromium } = await import("playwright-core");
   if (process.env.VERCEL) {
     const sparticuz = (await import("@sparticuz/chromium")).default;
+    // A warm instance's /tmp can be full of browsers that never closed.
+    const cleared = await clearStaleChromiumTmp();
+    if (cleared > 0) {
+      console.warn(`[browser] cleared ${cleared} stale Chromium folder(s) from /tmp`);
+    }
     return chromium.launch({
       args: sparticuz.args,
       executablePath: await sparticuz.executablePath(),
