@@ -74,10 +74,20 @@ export function runSky(section: HTMLElement): () => void {
       return img;
     }
     c.drawImage(img, 0, 0);
-    // The tint takes the cloud's own shape only.
-    c.globalCompositeOperation = "source-atop";
     c.fillStyle = tint;
-    c.fillRect(0, 0, off.width, off.height);
+    // biome-ignore lint/performance/useTopLevelRegex: self-contained (see top)
+    if (/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(tint)) {
+      // A solid color colors the cloud and keeps its light and shade:
+      // multiplied over it, then cut back to the cloud's own shape.
+      c.globalCompositeOperation = "multiply";
+      c.fillRect(0, 0, off.width, off.height);
+      c.globalCompositeOperation = "destination-in";
+      c.drawImage(img, 0, 0);
+    } else {
+      // A see-through tint washes over the cloud's own shape only.
+      c.globalCompositeOperation = "source-atop";
+      c.fillRect(0, 0, off.width, off.height);
+    }
     tinted.set(key, off);
     return off;
   };
