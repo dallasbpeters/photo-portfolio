@@ -175,7 +175,7 @@ export function ConceptFontField({
   );
   const typefaces = brandDoc?.typefaces;
   const kitFaces = useMemo(() => {
-    const own = typefaces ?? [];
+    const own = Array.isArray(typefaces) ? typefaces : [];
     const ids = typefaceIds(own);
     const faces: (TypefaceEntry & { id?: string })[] = own
       .map((face, i) => ({ ...face, id: ids[i] }))
