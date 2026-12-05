@@ -11,6 +11,22 @@ import "./StorySection.css";
 
 const TEXT_ALIGN = { center: "center", end: "right", start: "left" } as const;
 
+/**
+ * A Story's heading or body font, without its alignment: each chapter sets
+ * its own (Align), which a font set for every section must not override.
+ */
+const chapterFont = (
+  value: Parameters<typeof fontStyle>[0],
+  fit: Parameters<typeof fontStyle>[1]
+) => {
+  const style = fontStyle(value, fit);
+  if (!style) {
+    return;
+  }
+  const { textAlign: _, ...rest } = style;
+  return rest;
+};
+
 const drawElement = (element: ReviewConceptElement) => (
   <ReviewConceptElementView element={element} key={element.id} />
 );
@@ -108,12 +124,12 @@ export function StorySection({
           >
             <div className="site-story__copy">
               {chapter.heading ? (
-                <Heading style={fontStyle(section.headingFont, "heading")}>
+                <Heading style={chapterFont(section.headingFont, "heading")}>
                   {chapter.heading}
                 </Heading>
               ) : null}
               {chapter.body ? (
-                <p style={fontStyle(section.bodyFont, "body")}>
+                <p style={chapterFont(section.bodyFont, "body")}>
                   {chapter.body}
                 </p>
               ) : null}
