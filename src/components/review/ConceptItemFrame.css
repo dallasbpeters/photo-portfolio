@@ -38,3 +38,9 @@
 .concept-group {
   position: relative;
 }
+
+/* An item's id on the builder's canvas, for picking it: no box of its own,
+   so the item lays out exactly as on the published page. */
+.concept-pick {
+  display: contents;
+}

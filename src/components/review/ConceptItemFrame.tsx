@@ -96,6 +96,28 @@ const grows = (element: ReviewConceptElement) => (element.flex?.grow ?? 0) > 0;
  * sizes, limits, its position, and its effects. An element that does none
  * of that is drawn without one.
  */
+/**
+ * On the builder's canvas an item carries its id to be picked by, in a box
+ * that takes no part in the layout (display: contents); elsewhere, nothing.
+ */
+function PickBox({
+  children,
+  id,
+  on,
+}: {
+  children: ReactNode;
+  id: string;
+  on: boolean;
+}) {
+  return on ? (
+    <div className="concept-pick" data-element-id={id}>
+      {children}
+    </div>
+  ) : (
+    children
+  );
+}
+
 export function ConceptItemFrame({
   children,
   element,
@@ -127,13 +149,16 @@ export function ConceptItemFrame({
     effects,
     fillGroup,
     named,
-    pickable,
     action,
     scoped,
     link,
   ].some(Boolean);
   if (!boxed) {
-    return content;
+    return (
+      <PickBox id={element.id} on={pickable}>
+        {content}
+      </PickBox>
+    );
   }
   const fx = effects ? effectsProps(effects) : null;
   return (
