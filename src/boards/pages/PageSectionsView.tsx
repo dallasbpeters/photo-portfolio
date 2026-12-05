@@ -1,5 +1,7 @@
 import { type CSSProperties, type ReactNode, useContext } from "react";
 import { cleanSlot } from "../../../config/conceptSlots.js";
+import type { FramerComponent } from "../../../config/framerComponent.js";
+import type { Breakpoint } from "../../../config/pageRoute.js";
 import {
   fillCss,
   type SectionLayout,
@@ -23,9 +25,11 @@ import { StageMenu } from "../../vendor/stageMenu/index.js";
 import "../../components/review/stageCard.css";
 import { ReviewConceptElementView } from "../../components/review/ReviewConceptElementView";
 import { PageSectionShader } from "./PageSectionShader";
+import { PageView } from "./pageView";
 import { SkySection } from "./SkySection";
 import { StorySection } from "./StorySection";
 import { fontStyle } from "./sectionFontStyle";
+import { cardAtView } from "./stageCardWidth";
 import "./PageSectionsView.css";
 
 const EDGE = { bottom: "end", center: "center", top: "start" } as const;
@@ -108,6 +112,24 @@ function SectionCopy({
 }
 
 /**
+ * The Stage menu with its opening card as the builder's view draws it: the
+ * builder's page is drawn shrunk, so the card can't measure its width.
+ */
+const frontAtView = (
+  component: FramerComponent,
+  view: Breakpoint | null
+): FramerComponent => {
+  const card = component.props.frontCard;
+  if (!(view && card && typeof card === "object" && !Array.isArray(card))) {
+    return component;
+  }
+  return {
+    ...component,
+    props: { ...component.props, frontCard: cardAtView(card, view) },
+  };
+};
+
+/**
  * The Stage header: on the canvas its bar, running; where the page plays
  * (and in the published markup) the whole menu, over the page.
  */
@@ -123,7 +145,10 @@ function StageHeader({
   // On the canvas only the bar runs, in its own frame: the opening card is
   // drawn here, on the page under it. Where the page plays, the menu draws it.
   const site = useContext(SiteMarkupContext);
-  const front = site ? "" : (stageCardMarkup(component)?.front ?? "");
+  const view = useContext(PageView);
+  const front = site
+    ? ""
+    : (stageCardMarkup(frontAtView(component, view))?.front ?? "");
   return (
     <>
       {front ? (

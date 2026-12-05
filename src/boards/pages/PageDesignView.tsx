@@ -20,6 +20,7 @@ import { useActiveBrand } from "../brand/ActiveBrand";
 import { PageSelect } from "./PageFields";
 import { PageSectionsView } from "./PageSectionsView";
 import { PageSheet } from "./PageSheet";
+import { PageView as ViewContext, viewOfWidth } from "./pageView";
 import "./PageDesignView.css";
 
 /**
@@ -159,79 +160,85 @@ export const PageDesignView = memo(function PageView({
     fit();
     return () => observer.disconnect();
   }, [fitToBounds, page.height, page.width, zoom]);
+  // The builder draws the page shrunk: sections read the view from here.
   return (
-    <div
-      className={
-        fitToBounds ? "page-design--contained page-design" : "page-design"
-      }
-      ref={holder}
-      style={
-        {
-          ...paletteProperties(palette),
-          ...(page.sections?.length
-            ? { background: page.concept.background, color: page.concept.color }
-            : {}),
-        } as CSSProperties
-      }
-    >
-      {playing && steps.length > 1 ? (
-        <nav aria-label="Prototype steps" className="page-design__navigation">
-          <button
-            disabled={index === 0}
-            onClick={() => setAt(index - 1)}
-            type="button"
-          >
-            Back
-          </button>
-          <PageSelect
-            label="Prototype state"
-            onChange={(id) =>
-              setAt(steps.findIndex((state) => state.id === id))
-            }
-            options={steps.map((state, i) => ({
-              label: state.caption || `State ${i + 1}`,
-              value: state.id,
-            }))}
-            value={step?.id ?? ""}
-          />
-          <button onClick={() => setAt(last ? 0 : index + 1)} type="button">
-            {last ? "Start over" : "Next"}
-          </button>
-        </nav>
-      ) : null}
+    <ViewContext.Provider value={editing ? viewOfWidth(page.width) : null}>
       <div
-        className="page-design__viewport"
-        style={{
-          // A fitted thumbnail keeps the page's own frame.
-          height: fitToBounds
-            ? page.height * scale
-            : Math.max(page.height * scale, drawnHeight * scale, heroNeed),
-          ...(fitToBounds ? { width: page.width * scale } : {}),
-        }}
+        className={
+          fitToBounds ? "page-design--contained page-design" : "page-design"
+        }
+        ref={holder}
+        style={
+          {
+            ...paletteProperties(palette),
+            ...(page.sections?.length
+              ? {
+                  background: page.concept.background,
+                  color: page.concept.color,
+                }
+              : {}),
+          } as CSSProperties
+        }
       >
-        {/* Placed layers are picked by the canvas itself, not by id. */}
-        <ElementPickContext.Provider value={false}>
-          <PageSheet
-            editing={editing}
-            interactions={interactions}
-            layerControl={layerControl}
-            markIds={markIds}
-            page={page}
-            scale={scale}
-            selectedChild={selectedChild}
-            sheetRef={sheet}
-            step={step}
-          >
-            {children}
-          </PageSheet>
-        </ElementPickContext.Provider>
-        <PageSectionsView
-          hero
-          sections={page.sections}
-          width={page.width * scale}
-        />
+        {playing && steps.length > 1 ? (
+          <nav aria-label="Prototype steps" className="page-design__navigation">
+            <button
+              disabled={index === 0}
+              onClick={() => setAt(index - 1)}
+              type="button"
+            >
+              Back
+            </button>
+            <PageSelect
+              label="Prototype state"
+              onChange={(id) =>
+                setAt(steps.findIndex((state) => state.id === id))
+              }
+              options={steps.map((state, i) => ({
+                label: state.caption || `State ${i + 1}`,
+                value: state.id,
+              }))}
+              value={step?.id ?? ""}
+            />
+            <button onClick={() => setAt(last ? 0 : index + 1)} type="button">
+              {last ? "Start over" : "Next"}
+            </button>
+          </nav>
+        ) : null}
+        <div
+          className="page-design__viewport"
+          style={{
+            // A fitted thumbnail keeps the page's own frame.
+            height: fitToBounds
+              ? page.height * scale
+              : Math.max(page.height * scale, drawnHeight * scale, heroNeed),
+            ...(fitToBounds ? { width: page.width * scale } : {}),
+          }}
+        >
+          {/* Placed layers are picked by the canvas itself, not by id. */}
+          <ElementPickContext.Provider value={false}>
+            <PageSheet
+              editing={editing}
+              interactions={interactions}
+              layerControl={layerControl}
+              markIds={markIds}
+              page={page}
+              scale={scale}
+              selectedChild={selectedChild}
+              sheetRef={sheet}
+              step={step}
+            >
+              {children}
+            </PageSheet>
+          </ElementPickContext.Provider>
+          <PageSectionsView
+            hero
+            sections={page.sections}
+            width={page.width * scale}
+          />
+        </div>
+        {fitToBounds ? null : <PageSectionsView sections={page.sections} />}
       </div>
-      {fitToBounds ? null : <PageSectionsView sections={page.sections} />}
-    </div>
+    </ViewContext.Provider>
   );
 });

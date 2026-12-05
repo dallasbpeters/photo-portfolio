@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { expect, it } from "vitest";
 import { cleanPageSections } from "../../../../config/pageSections.js";
 import { defaultStory } from "../../../../config/pageStory.js";
+import { PageView } from "../../../../src/boards/pages/pageView";
 import { StorySection } from "../../../../src/boards/pages/StorySection";
 
 it("aligns each chapter's words as the chapter says, whatever the fonts say", () => {
@@ -81,4 +82,40 @@ it("lines a chapter up its phone way on a narrow page, its own way on desktop", 
   };
   expect(at(1200)).toBe("center");
   expect(at(390)).toBe("left");
+});
+
+it("draws the builder's chosen view, whatever width the shrunk page has", () => {
+  const story = defaultStory();
+  story.chapters[0] = {
+    ...story.chapters[0],
+    align: "center",
+    alignAt: { phone: "start" },
+    heading: "Mission",
+  };
+  const [section] = cleanPageSections([
+    { anchor: "story", id: "s", placement: "story", story },
+  ]);
+  const at = (view: "desktop" | "phone") => {
+    const host = document.createElement("div");
+    // The builder's desktop page drawn at its zoom: under tablet's width.
+    host.style.width = "810px";
+    document.body.append(host);
+    const root = createRoot(host);
+    act(() =>
+      root.render(
+        <PageView.Provider value={view}>
+          <StorySection heading="h2" section={section} />
+        </PageView.Provider>
+      )
+    );
+    const heading = [...host.querySelectorAll<HTMLElement>("h2")].find(
+      (el) => el.textContent === "Mission"
+    ) as HTMLElement;
+    const align = getComputedStyle(heading).textAlign;
+    act(() => root.unmount());
+    host.remove();
+    return align;
+  };
+  expect(at("desktop")).toBe("center");
+  expect(at("phone")).toBe("left");
 });

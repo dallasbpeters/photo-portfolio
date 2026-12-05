@@ -95,3 +95,21 @@ export const changeCardAt = (
     : "same";
   return { ...card, [target]: align };
 };
+
+/**
+ * A card as one view draws it, for the builder: that width's alignment put
+ * in desktop's place, and no per-width values left for the CSS to apply.
+ */
+export const cardAtView = (card: Card, view: Breakpoint): Card => {
+  const next: Card = { ...card };
+  for (const key of Object.keys(AT_WIDTH)) {
+    const value = cardFieldAt(card, key, view);
+    if (value !== undefined) {
+      next[key] = value;
+    }
+  }
+  for (const key of HIDDEN_CARD_KEYS) {
+    delete next[key];
+  }
+  return next;
+};

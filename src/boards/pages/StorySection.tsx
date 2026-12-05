@@ -1,11 +1,14 @@
-import { type CSSProperties, useEffect, useRef } from "react";
+import { type CSSProperties, useContext, useEffect, useRef } from "react";
+import type { Breakpoint } from "../../../config/pageRoute.js";
 import { fillCss } from "../../../config/pageSectionStyle.js";
 import type { PageContentSection } from "../../../config/pageSections.js";
+import type { StoryChapter } from "../../../config/pageStory.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { Slot } from "../../components/review/ConceptSlotsView";
 import { ReviewConceptElementView } from "../../components/review/ReviewConceptElementView";
 import { runStory } from "../../sites/storyRuntime";
 import { PageSectionShader } from "./PageSectionShader";
+import { PageView, valueAtView } from "./pageView";
 import { fontStyle } from "./sectionFontStyle";
 import "./StorySection.css";
 
@@ -34,6 +37,26 @@ const drawElement = (element: ReviewConceptElement) => (
  * a screen per chapter scrolling over it. The published page starts the
  * same field from its own script (siteDocument.ts); here it starts itself.
  */
+/**
+ * Where a chapter's words sit: desktop's, and tablet's and phone's where they
+ * differ (StorySection.css applies them by the width). In the builder, the
+ * view shown's own, since the builder's page is drawn shrunk.
+ */
+const chapterEdges = (chapter: StoryChapter, view: Breakpoint | null) =>
+  view
+    ? {
+        "data-align": valueAtView(chapter.align, chapter.alignAt, view),
+        "data-valign": valueAtView(chapter.valign, chapter.valignAt, view),
+      }
+    : {
+        "data-align": chapter.align,
+        "data-align-phone": chapter.alignAt?.phone,
+        "data-align-tablet": chapter.alignAt?.tablet,
+        "data-valign": chapter.valign,
+        "data-valign-phone": chapter.valignAt?.phone,
+        "data-valign-tablet": chapter.valignAt?.tablet,
+      };
+
 export function StorySection({
   heading: Heading,
   section,
@@ -42,6 +65,7 @@ export function StorySection({
   section: PageContentSection;
 }) {
   const ref = useRef<HTMLElement>(null);
+  const view = useContext(PageView);
   const { story } = section;
   const config = JSON.stringify({
     colors: story?.colors ?? [],
@@ -109,14 +133,7 @@ export function StorySection({
         {story.chapters.map((chapter) => (
           <article
             className="site-story__chapter"
-            // Where the words sit: desktop's, and tablet's and phone's where
-            // they differ (StorySection.css applies them by the width).
-            data-align={chapter.align}
-            data-align-phone={chapter.alignAt?.phone}
-            data-align-tablet={chapter.alignAt?.tablet}
-            data-valign={chapter.valign}
-            data-valign-phone={chapter.valignAt?.phone}
-            data-valign-tablet={chapter.valignAt?.tablet}
+            {...chapterEdges(chapter, view)}
             key={chapter.id}
             style={
               {

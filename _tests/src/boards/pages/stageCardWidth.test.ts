@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import {
+  cardAtView,
   cardFieldAt,
   changeCardAt,
 } from "../../../../src/boards/pages/stageCardWidth";
@@ -57,4 +58,18 @@ it("keeps Blocks across per width", () => {
   expect(phone.sectionBlockPhone).toBe("left");
   expect(cardFieldAt(phone, "sectionBlock", "phone")).toBe("left");
   expect(cardFieldAt(phone, "sectionBlock", "tablet")).toBe("center");
+});
+
+it("draws a card as one view shows it, for the builder", () => {
+  const phone = {
+    ...card,
+    sectionAlignPhone: "center",
+    sectionBlock: "center",
+    sectionBlockTablet: "left",
+  };
+  const drawn = cardAtView(phone, "phone");
+  expect(drawn.sectionTitleFont).toMatchObject({ textAlign: "center" });
+  expect(drawn.sectionBlock).toBe("left");
+  expect(drawn.sectionAlignPhone).toBeUndefined();
+  expect(cardAtView(phone, "desktop").sectionBlock).toBe("center");
 });
