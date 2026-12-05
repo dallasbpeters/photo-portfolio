@@ -65,6 +65,15 @@ const PARAMS: StudioParam[] = [
   },
   {
     default: 6,
+    key: "bracketSpace",
+    label: "Space inside the brackets",
+    max: 60,
+    min: 0,
+    type: "range",
+    when: (v) => v.brackets !== false,
+  },
+  {
+    default: 6,
     key: "gap",
     label: "Space before the second word",
     max: 60,
@@ -180,7 +189,8 @@ const wordmark = (v: StudioValues, headFont?: string | null) => {
   const rest = String(v.rest ?? "");
   const withBrackets = v.brackets !== false && lead !== "";
   const t = (num(v.bracketWeight, 9) / 100) * EM;
-  const pad = EM * 0.06;
+  // The room between each bracket and the bracketed word.
+  const pad = (num(v.bracketSpace, 6) / 100) * EM;
   const bracketW = withBrackets ? t * 2.4 : 0;
   const leadSet = setIn(leadFace, lead, withBrackets ? bracketW + pad : 0);
   const leadEnd =

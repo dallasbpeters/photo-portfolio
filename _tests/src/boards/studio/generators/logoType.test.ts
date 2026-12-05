@@ -91,3 +91,19 @@ it("adds a logo to the kit under a name of its own, and refuses a full kit", () 
   );
   expect(first.map((l) => l.label)).toEqual(["Logo type", "Old"]);
 });
+
+const VIEW_WIDTH = /viewBox="[^ ]+ [^ ]+ ([^ ]+)/;
+
+it("widens the space inside the brackets", async () => {
+  await Promise.all([fontReady("DM Sans", 600), fontReady("DM Sans", 400)]);
+  const ctx = { palette: ["#00ab8c"] };
+  const width = (bracketSpace: number) => {
+    const svg =
+      logoTypeStill(
+        { ...defaultsOf(logoTypeTool.params), bracketSpace },
+        ctx
+      ) ?? "";
+    return Number(svg.match(VIEW_WIDTH)?.[1]);
+  };
+  expect(width(30)).toBeGreaterThan(width(6));
+});
