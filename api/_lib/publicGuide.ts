@@ -1,6 +1,7 @@
 import { kitForSlug } from "../../config/kitSlug.js";
 import { type BrandKitDto, loadKits } from "./brandKitStore.js";
 import type { getSql } from "./db.js";
+import { readBoard } from "./socialClient.js";
 
 /**
  * A brand guide anyone can read, at /brand/<slug>, for kits switched to a
@@ -29,5 +30,59 @@ export const publicGuideKit = async (
     inherited: [],
     parentId: null,
     resolvedDoc: shown,
+  };
+};
+
+interface Box {
+  height: number;
+  id: string;
+  width: number;
+  x: number;
+  y: number;
+}
+
+/** Whether an item's middle lies inside a frame: it is drawn on that frame. */
+const inside = (item: Box, frame: Box) => {
+  const cx = item.x + item.width / 2;
+  const cy = item.y + item.height / 2;
+  return (
+    cx >= frame.x &&
+    cx <= frame.x + frame.width &&
+    cy >= frame.y &&
+    cy <= frame.y + frame.height
+  );
+};
+
+/**
+ * A post's board for a public guide's reader: only when the guide is public
+ * and the board holds one of its posts, and then only the posts' frames and
+ * what sits on them. The guide draws each post from its board, and a board
+ * is private, so without this a client saw no posts at all.
+ */
+export const publicGuideBoard = async (
+  sql: Sql,
+  param: string,
+  boardId: string
+) => {
+  const kit = await publicGuideKit(sql, param);
+  const frameIds = new Set(
+    (kit?.doc.socialPosts ?? [])
+      .filter((post) => post.boardId === boardId)
+      .map((post) => post.frameId)
+  );
+  if (frameIds.size === 0) {
+    return null;
+  }
+  const board = await readBoard(sql, boardId);
+  if (!board) {
+    return null;
+  }
+  const frames = (board.items as Box[]).filter((item) => frameIds.has(item.id));
+  return {
+    ...board,
+    items: (board.items as Box[]).filter(
+      (item) =>
+        frameIds.has(item.id) || frames.some((frame) => inside(item, frame))
+    ),
   };
 };

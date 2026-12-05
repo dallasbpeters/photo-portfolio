@@ -4,6 +4,7 @@ import useSWR from "swr";
 import { kitSlugs } from "../../config/kitSlug";
 import { type BrandKit, brandKitsApi } from "../services/brandKitService";
 import { authStorage } from "../services/portfolioService";
+import { setPublicGuide } from "../services/socialPostService";
 import { useRouteKit } from "./useRouteKit";
 
 /**
@@ -38,6 +39,9 @@ export function useGuideKit(): {
         : brandKitsApi.publicGuide(param),
     { refreshInterval: authed ? 5000 : 0, shouldRetryOnError: authed }
   );
+  // A reader with no sign-in gets the posts' boards through the guide. Set
+  // as the page draws, before the posts below it ask for their boards.
+  setPublicGuide(signedIn || !param ? null : param);
   const { data: slug } = useSWR(
     authed && data ? ["guide-slug", data.id] : null,
     async () => kitSlugs(await brandKitsApi.list()).get(data?.id ?? "")

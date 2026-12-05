@@ -97,7 +97,7 @@ const ownPost = (posts: GuidePost[], raw: unknown): GuidePost | null => {
   return posts.find((p) => postKey(p) === key) ?? null;
 };
 
-const readBoard = async (sql: Sql, boardId: string) => {
+export const readBoard = async (sql: Sql, boardId: string) => {
   const rows = (await sql`
     SELECT id, title, cover_url, is_public, slug, created_at, updated_at,
            color_vars

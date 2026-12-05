@@ -281,6 +281,30 @@ export const brandKitsApi = {
   },
 
   /**
+   * A logo a site scan found, kept as our own file: inline SVG markup, or the
+   * address of an image the site serves. Resolves to its new address.
+   */
+  /**
+   * A logo updated in place: every copy of its old address, in every kit,
+   * page, board, review and proposal, becomes the new one.
+   */
+  replaceLogo: async (
+    from: string,
+    to: string
+  ): Promise<Record<string, number>> => {
+    const res = await fetch(`${apiBase()}/api/brand-kits`, {
+      body: JSON.stringify({ action: "replaceLogo", from, to }),
+      headers: jsonHeaders(),
+      method: "POST",
+    });
+    if (!res.ok) {
+      throw new Error(await readPageError(res, "Couldn't update the logo"));
+    }
+    return ((await res.json()) as { replaced: Record<string, number> })
+      .replaced;
+  },
+
+  /**
    * A new version, or with `autosave` the editor's own save, which folds into
    * the kit's working version while it is one. Renaming is separate, and
    * deliberately not a version.
@@ -326,10 +350,6 @@ export const brandKitsApi = {
     return (await res.json()) as BrandKit;
   },
 
-  /**
-   * A logo a site scan found, kept as our own file: inline SVG markup, or the
-   * address of an image the site serves. Resolves to its new address.
-   */
   siteLogo: async (
     logo: { src: string } | { svg: string }
   ): Promise<string> => {

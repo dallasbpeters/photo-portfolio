@@ -33,7 +33,8 @@ import { loadModelDefs } from "../_lib/modelStore.js";
 import { getDb, schema } from "../_lib/orm.js";
 import { outlineFont } from "../_lib/outlineFont.js";
 import { parseJsonBody } from "../_lib/parseBody.js";
-import { publicGuideKit } from "../_lib/publicGuide.js";
+import { publicGuideBoard, publicGuideKit } from "../_lib/publicGuide.js";
+import { replaceLogoUrl } from "../_lib/replaceLogoUrl.js";
 import { withRequestIdentity } from "../_lib/requestIdentity.js";
 import { deleteLook, listLooks, saveLook } from "../_lib/savedLooks.js";
 import { signatureLogoPng } from "../_lib/signatureLogo.js";
@@ -126,6 +127,12 @@ const publicPicture = (sql: Sql, req: VercelRequest, res: VercelResponse) => {
   if (typeof req.query.signatureLogo === "string") {
     return handleSignatureLogo(sql, req.query.signatureLogo, res);
   }
+  if (
+    typeof req.query.guide === "string" &&
+    typeof req.query.board === "string"
+  ) {
+    return handlePublicGuideBoard(sql, req.query.guide, req.query.board, res);
+  }
   if (typeof req.query.guide === "string") {
     return handlePublicGuide(sql, req.query.guide, res);
   }
@@ -148,6 +155,20 @@ async function handlePublicDesignMd(
   res.setHeader("Content-Type", "text/markdown; charset=utf-8");
   res.setHeader("Cache-Control", "public, max-age=0, s-maxage=60");
   return res.status(200).send(designMdOf(kit));
+}
+
+/** A public guide's post board: its posts' frames only (_lib/publicGuide.ts). */
+async function handlePublicGuideBoard(
+  sql: Sql,
+  param: string,
+  boardId: string,
+  res: VercelResponse
+) {
+  const board = await publicGuideBoard(sql, param, boardId);
+  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=30");
+  return board
+    ? res.status(200).json(board)
+    : res.status(404).json({ error: "That post isn't in this guide" });
 }
 
 /** A kit's guide for a reader with no sign-in (see _lib/publicGuide.ts). */
@@ -411,6 +432,13 @@ async function handleKitAction(
   // A picture from the kit, for the creative editor (_lib/creativeImage.ts).
   if (body.action === "image") {
     await handleImage(sql, body, res);
+    return true;
+  }
+  // A logo updated in place: its new file wherever the old one was used.
+  if (body.action === "replaceLogo") {
+    res
+      .status(200)
+      .json({ replaced: await replaceLogoUrl(sql, body.from, body.to) });
     return true;
   }
   // A logo the site scan found, kept as our own file (_lib/siteLogo.ts).
