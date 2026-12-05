@@ -1,5 +1,7 @@
 import { Moon, Sun, Sunrise, Sunset } from "lucide-react";
 import { useContext, useEffect, useRef } from "react";
+import { fillCss } from "../../../config/pageSectionStyle.js";
+import type { PageContentSection } from "../../../config/pageSections.js";
 import {
   SKY_LOOKS,
   SKY_TIME_LABELS,
@@ -8,6 +10,7 @@ import {
 } from "../../../config/pageSky.js";
 import { SiteMarkupContext } from "../../components/review/siteStates";
 import { runSky } from "../../sites/skyRuntime";
+import { PageSectionShader } from "./PageSectionShader";
 import "./SkySection.css";
 
 /**
@@ -28,7 +31,14 @@ const TIME_ICONS = { dawn: Sunrise, day: Sun, dusk: Sunset, night: Moon };
  * background, drawn by its own script (siteDocument.ts); in the builder it
  * is a preview box at its place in the list, drawn here.
  */
-export function SkySection({ anchor, sky }: { anchor: string; sky: SkyData }) {
+export function SkySection({
+  section,
+  sky,
+}: {
+  section: PageContentSection;
+  sky: SkyData;
+}) {
+  const { anchor, fill, image, shader } = section;
   const ref = useRef<HTMLElement>(null);
   const site = useContext(SiteMarkupContext);
   const config = JSON.stringify({
@@ -42,6 +52,9 @@ export function SkySection({ anchor, sky }: { anchor: string; sky: SkyData }) {
     size: sky.size,
     speed: sky.speed,
     time: sky.time,
+    // The section's own fill or picture is the sky behind the clouds: the
+    // painted gradient steps aside for it.
+    ...(fill || image ? { ownGround: true } : {}),
     // On the site, the visitor's own time of day, by their clock.
     ...(site ? { local: true } : {}),
   });
@@ -60,7 +73,28 @@ export function SkySection({ anchor, sky }: { anchor: string; sky: SkyData }) {
         ref={ref}
       >
         {site ? <style>{ON_THE_SITE}</style> : null}
-        <div aria-hidden="true" className="site-sky__paint">
+        <div
+          aria-hidden="true"
+          className="site-sky__paint"
+          style={fill ? { background: fillCss(fill) } : undefined}
+        >
+          {image ? (
+            <div
+              className="site-sky__image"
+              style={{
+                backgroundImage: `url("${encodeURI(image.url)}")`,
+                backgroundPosition: image.position,
+                backgroundSize: image.fit,
+                opacity: image.opacity / 100,
+              }}
+            />
+          ) : null}
+          {shader ? (
+            <PageSectionShader
+              opacity={(section.shaderOpacity ?? 40) / 100}
+              shader={shader}
+            />
+          ) : null}
           <canvas className="site-sky__canvas" />
         </div>
         {site ? null : (

@@ -185,7 +185,7 @@ function StageHeader({
 function specialSection(section: PageContentSection, heading: "h1" | "h2") {
   if (section.placement === "sky") {
     return section.sky ? (
-      <SkySection anchor={section.anchor} key={section.id} sky={section.sky} />
+      <SkySection key={section.id} section={section} sky={section.sky} />
     ) : null;
   }
   if (section.placement === "story") {

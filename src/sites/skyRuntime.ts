@@ -44,6 +44,8 @@ export function runSky(section: HTMLElement): () => void {
     time?: string;
     /** Start at the visitor's own time of day, by their clock. */
     local?: boolean;
+    /** The section's own fill or picture shows behind the clouds. */
+    ownGround?: boolean;
   } = {};
   try {
     config = JSON.parse(section.dataset.sky ?? "{}");
@@ -157,6 +159,11 @@ export function runSky(section: HTMLElement): () => void {
   /** The sky itself: its gradient, and stars at night. */
   const paintSky = (t: number) => {
     const look = looks[time] ?? looks.day;
+    if (config.ownGround) {
+      // The section's fill or picture is the sky: only clouds go over it.
+      ctx.clearRect(0, 0, width, height);
+      return;
+    }
     const sky = ctx.createLinearGradient(0, 0, 0, height);
     const stops = look?.stops ?? ["#0f4fd8", "#a9dcff"];
     stops.forEach((color, i) => {
