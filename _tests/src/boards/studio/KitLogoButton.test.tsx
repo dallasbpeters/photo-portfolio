@@ -46,11 +46,12 @@ const { defaultsOf } = await import("../../../../src/boards/studio/tools");
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
-it("saves the animated logo, clouds and all, when Clouds is on", async () => {
+it("saves the animated logo, clouds and all, from its own button", async () => {
   await Promise.all([fontReady("DM Sans", 600), fontReady("DM Sans", 400)]);
-  const values = { ...defaultsOf(logoTypeTool.params), clouds: true };
+  // The Clouds switch is off: the cloud button saves clouds anyway.
+  const values = { ...defaultsOf(logoTypeTool.params), clouds: false };
   const ctx = { height: 300, image: null, palette: ["#00ab8c"], width: 900 };
-  logoTypeTool.render(values, ctx);
+  logoTypeTool.render({ ...values, clouds: true }, ctx);
   await import("../../../../scripts/viaskai-logo/clouds.mjs");
   await new Promise((done) => setTimeout(done, 50));
   const host = document.createElement("div");
@@ -59,7 +60,7 @@ it("saves the animated logo, clouds and all, when Clouds is on", async () => {
   act(() => root.render(<LogoTypeSaves ctx={ctx} values={values} />));
   await act(async () => {
     host
-      .querySelector<HTMLButtonElement>('[aria-label="Save to brand kit"]')
+      .querySelector<HTMLButtonElement>('[aria-label="Save the animated logo"]')
       ?.click();
     await new Promise((done) => setTimeout(done, 50));
   });

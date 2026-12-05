@@ -1,5 +1,9 @@
-import { BookmarkAdd01Icon, StarIcon } from "@hugeicons-pro/core-stroke-sharp";
-import { useState } from "react";
+import {
+  BookmarkAdd01Icon,
+  CloudIcon,
+  StarIcon,
+} from "@hugeicons-pro/core-stroke-sharp";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { type LogoEntry, MAX_LOGOS } from "../../../config/brandKit.js";
 import { useBrandKits } from "../../hooks/useBrandKits";
@@ -29,6 +33,29 @@ export const withNewLogo = (
   }
   const entry = { clearSpace: 0.25, label, minWidth: 80, rules: "", url };
   return main ? [entry, ...logos] : [...logos, entry];
+};
+
+const iconOf = (main: boolean, animated: boolean) => {
+  if (main) {
+    return StarIcon;
+  }
+  return animated ? CloudIcon : BookmarkAdd01Icon;
+};
+
+const labelOf = (main: boolean, animated: boolean) => {
+  if (main) {
+    return "Save as the main logo";
+  }
+  return animated ? "Save the animated logo" : "Save to brand kit";
+};
+
+const tipOf = (main: boolean, animated: boolean) => {
+  if (main) {
+    return "the still logo, first in the brand's logos: the site's animated logo and the films are built from it";
+  }
+  return animated
+    ? "with clouds drifting in the second word, added to the brand's logos"
+    : "the still logo, added to the brand's logos";
 };
 
 /**
@@ -61,8 +88,8 @@ export function KitLogoButton({
   const kit = active?.kit;
   return (
     <ActionButton
-      icon={main ? StarIcon : BookmarkAdd01Icon}
-      label={main ? "Save as the main logo" : "Save to brand kit"}
+      icon={iconOf(main, animated)}
+      label={labelOf(main, animated)}
       onClick={async () => {
         if (!kit) {
           toast.error("Pick a brand at the top of the Studio first.");
@@ -99,7 +126,7 @@ export function KitLogoButton({
           toast.success(
             main
               ? `Saved as ${kit.name}'s main logo. Its animated logo now uses it.`
-              : `Saved to ${kit.name}'s logos`
+              : `Saved to ${kit.name}'s logos as "${name}"`
           );
         } catch (e) {
           toast.error(
@@ -109,25 +136,21 @@ export function KitLogoButton({
           setBusy(false);
         }
       }}
-      tip={
-        main
-          ? "first in the brand's logos: the animated logo with clouds is built from it"
-          : "adds it to the brand's logos"
-      }
+      tip={tipOf(main, animated)}
     />
   );
 }
 
-/** The animated logo, once its clouds have loaded; null until then. */
+/** The animated logo with clouds, whatever the Clouds switch says. */
 const cloudsSvg = (values: StudioValues, ctx: RenderContext) => {
-  const svg = logoTypeTool.render(values, ctx);
+  const svg = logoTypeTool.render({ ...values, clouds: true }, ctx);
   return svg.includes("vsk-sky") ? svg : null;
 };
 
 /**
- * Logo Type's two saves: as one of the kit's logos (with Clouds on, the
- * animated logo itself), or as its main logo, always still, since the
- * site's animated logo is built from that.
+ * Logo Type's three saves: the still logo, the animated logo with clouds
+ * (kept as the file it is), and the still logo as the kit's main logo, which
+ * the site's animated logo and the films are built from.
  */
 export function LogoTypeSaves({
   ctx,
@@ -136,15 +159,18 @@ export function LogoTypeSaves({
   ctx: RenderContext;
   values: StudioValues;
 }) {
-  const clouds = values.clouds === true;
+  // The cloud pictures load the first time clouds are drawn: asked for now,
+  // so they are ready when the animated logo is saved.
+  useEffect(() => {
+    logoTypeTool.render({ ...values, clouds: true }, ctx);
+  }, [values, ctx]);
   return (
     <>
+      <KitLogoButton name="Logo type" svg={() => logoTypeStill(values, ctx)} />
       <KitLogoButton
-        animated={clouds}
-        name={clouds ? "Logo type, clouds" : "Logo type"}
-        svg={() =>
-          clouds ? cloudsSvg(values, ctx) : logoTypeStill(values, ctx)
-        }
+        animated
+        name="Logo type, clouds"
+        svg={() => cloudsSvg(values, ctx)}
       />
       <KitLogoButton
         main
