@@ -119,3 +119,32 @@ it("draws the builder's chosen view, whatever width the shrunk page has", () => 
   expect(at("desktop")).toBe("center");
   expect(at("phone")).toBe("left");
 });
+
+it("moves a chapter's cards as blocks; the words in them keep their own way", () => {
+  const story = defaultStory();
+  story.chapters[0] = {
+    ...story.chapters[0],
+    align: "center",
+    heading: "Mission",
+    slot: {
+      elements: [
+        { id: "card", kind: "card", text: "Card title\nCard body words" },
+      ],
+    },
+  } as (typeof story.chapters)[0];
+  const [section] = cleanPageSections([
+    { anchor: "story", id: "s", placement: "story", story },
+  ]);
+  const host = document.createElement("div");
+  host.style.width = "1200px";
+  document.body.append(host);
+  const root = createRoot(host);
+  act(() => root.render(<StorySection heading="h2" section={section} />));
+  const body = [...host.querySelectorAll<HTMLElement>("p")].find(
+    (el) => el.textContent === "Card body words"
+  ) as HTMLElement;
+  expect(body).toBeTruthy();
+  expect(getComputedStyle(body).textAlign).toBe("start");
+  act(() => root.unmount());
+  host.remove();
+});

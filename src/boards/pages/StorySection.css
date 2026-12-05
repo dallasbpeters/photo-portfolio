@@ -65,6 +65,9 @@
 }
 .site-story__chapter .site-section__slot {
   margin-top: 1.5rem;
+  /* Words across moves the slot's items as blocks; the words inside them
+   * keep their own alignment. */
+  text-align: start;
 }
 
 /*
