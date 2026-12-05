@@ -220,3 +220,11 @@
   display: grid;
   gap: calc(var(--spacing) * 12);
 }
+
+/* Settings: the note above the Download key for scripts button. */
+.admin-page__note {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  opacity: 0.75;
+}

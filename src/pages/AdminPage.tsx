@@ -22,6 +22,7 @@ import { PagesPanel } from "../components/admin/PagesPanel";
 import { PeoplePanel } from "../components/admin/PeoplePanel";
 import { ProposalsPanel } from "../components/admin/ProposalsPanel";
 import { ReviewsPanel } from "../components/admin/ReviewsPanel";
+import { ScriptKey } from "../components/admin/ScriptKey";
 import { SiteSettingsPanel } from "../components/admin/SiteSettingsPanel";
 import { SitesPanel } from "../components/admin/SitesPanel";
 import { Button } from "../components/ui/button";
@@ -241,6 +242,14 @@ export function AdminPage() {
                             </CardHeader>
                             <CardContent>
                               <ChangePasswordForm />
+                            </CardContent>
+                          </Card>
+                          <Card>
+                            <CardHeader>
+                              <CardTitle>Key for scripts</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                              <ScriptKey />
                             </CardContent>
                           </Card>
                           <SitesPanel />
