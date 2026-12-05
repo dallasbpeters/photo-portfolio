@@ -67,6 +67,7 @@ import {
 } from "./conceptTextFields.js";
 import type { ConceptTooltip } from "./conceptTooltip.js";
 import { bounded, cleanColor, isHex, str } from "./conceptValues.js";
+import { type ConceptVideo, VIDEO_STYLE_KEYS } from "./conceptVideo.js";
 import { cleanWords, type WordStyled } from "./conceptWords.js";
 import { isFontRef } from "./fontRef.js";
 import type { FramerComponent } from "./framerComponent.js";
@@ -78,10 +79,7 @@ import {
 } from "./reviewCanvasComponent.js";
 import { TYPEFACE_ID } from "./typefaceBinding.js";
 
-/**
- * Concepts in one whole review, across every note: 8 greyed out Add for a
- * review with one sketch per note. At a few KB each, 60 fits one request.
- */
+/** Concepts in one review, across every note: at a few KB each, 60 fit one request. */
 export const MAX_REVIEW_CONCEPTS = 60;
 
 /** A concept's `align` as the CSS `align-items` value it draws with. */
@@ -126,6 +124,7 @@ export const ELEMENT_KINDS = [
   "avatar",
   "logo",
   "image",
+  "video",
   "navbar",
   "canvas",
   "shader",
@@ -137,11 +136,12 @@ const FONT_WEIGHTS = [400, 500, 600, 700] as const;
 /** Every kind of element a concept can hold. */
 export type ReviewConceptElementKind = (typeof ELEMENT_KINDS)[number];
 
-/** A Hugeicons export name from the site's icon set (src/cms/icons.ts), e.g. "FavouriteIcon". */
+/** A Hugeicons export name (src/cms/icons.ts), e.g. "FavouriteIcon". */
 export type ReviewConceptIcon = string;
 
 export interface ReviewConceptElement
   extends ConceptImage,
+    ConceptVideo,
     ShaderLayerFields,
     CardTypeLook,
     WordStyled {
@@ -353,6 +353,7 @@ export const ELEMENT_STYLE_KEYS = [
   "logoUrl", // A Logo style sets which of the kit's logos, and its height.
   "logoHeight",
   ...IMAGE_STYLE_KEYS,
+  ...VIDEO_STYLE_KEYS,
   "textStyleId", // Its words' Text component, what it sets over it, and
   "textOwn", // its words' own type (conceptTextStyle.ts, conceptWords.ts).
   "wordStyles",

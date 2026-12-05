@@ -10,6 +10,7 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { ConceptAvatarFields } from "./ConceptAvatarFields";
 import { ConceptField, ConceptGroup, ConceptSelect } from "./ConceptControls";
+import { ConceptVideoFields } from "./ConceptVideoFields";
 import { ImagePickerDialog } from "./ImagePickerDialog";
 import "./BrandImagesEditor.css";
 
@@ -174,6 +175,16 @@ export function ConceptMediaFields({
   element: ReviewConceptElement;
   onChange: (patch: Partial<ReviewConceptElement>) => void;
 }) {
+  if (element.kind === "video" && canEditProp("videoUrl")) {
+    return (
+      <ConceptVideoFields
+        brandDoc={brandDoc}
+        element={element}
+        key={element.id}
+        onChange={onChange}
+      />
+    );
+  }
   if (element.kind === "image" && canEditProp("imageUrl")) {
     return (
       <ConceptImageFields

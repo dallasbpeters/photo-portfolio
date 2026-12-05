@@ -126,6 +126,7 @@ const elementText: Record<ReviewConceptElementKind, string> = {
   toast: "Changes saved",
   tooltip: "Helpful information",
   upload: "Drop a file here, or browse",
+  video: "",
 };
 
 const elementOptions = (
@@ -248,6 +249,29 @@ const controlLook = (
   return {};
 };
 
+/** The starting look a badge, tag, progress, panel, navbar or logo adds. */
+const kitLook = (
+  kind: ReviewConceptElementKind,
+  brandDoc?: BrandKitDoc | null
+): Partial<ReviewConceptElement> => {
+  switch (kind) {
+    case "badge":
+      return badgeLook(brandDoc);
+    case "tag":
+      return tagLook(brandDoc);
+    case "progress":
+      return progressLook(brandDoc);
+    case "panel":
+      return panelLook(brandDoc, createConceptElement);
+    case "navbar":
+      return navbarLook(brandDoc, createConceptElement);
+    case "logo":
+      return logoLook(brandDoc);
+    default:
+      return {};
+  }
+};
+
 export const createConceptElement = (
   kind: ReviewConceptElementKind,
   brandDoc?: BrandKitDoc | null
@@ -326,15 +350,10 @@ export const createConceptElement = (
         }
       : {}),
     // An image is its picture: no surface, padding or corners of its own.
-    ...(kind === "image"
+    ...(kind === "image" || kind === "video"
       ? { background: "transparent", paddingX: 0, paddingY: 0, radius: 0 }
       : {}),
-    ...(kind === "badge" ? badgeLook(brandDoc) : {}),
-    ...(kind === "tag" ? tagLook(brandDoc) : {}),
-    ...(kind === "progress" ? progressLook(brandDoc) : {}),
-    ...(kind === "panel" ? panelLook(brandDoc, createConceptElement) : {}),
-    ...(kind === "navbar" ? navbarLook(brandDoc, createConceptElement) : {}),
-    ...(kind === "logo" ? logoLook(brandDoc) : {}),
+    ...kitLook(kind, brandDoc),
     ...controlLook(kind, brandDoc),
     // A group is layout, not a surface: clear, and empty to fill.
     ...(kind === "group"

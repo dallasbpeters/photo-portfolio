@@ -1,5 +1,6 @@
 import { CARD_STYLE_KEYS, IMAGE_STYLE_KEYS } from "./conceptKinds.js";
 import type { ConceptStyleProp } from "./conceptStyle.js";
+import { VIDEO_STYLE_KEYS } from "./conceptVideo.js";
 import {
   PANEL_HEADER_STYLE_KEYS,
   type ReviewConceptElementKind,
@@ -86,4 +87,5 @@ export const KIND_COMPONENT_PROPS: Record<
   toast: ["text", "toastAction", "toastClose"],
   tooltip: ["text"],
   upload: ["text"],
+  video: [...VIDEO_STYLE_KEYS],
 };

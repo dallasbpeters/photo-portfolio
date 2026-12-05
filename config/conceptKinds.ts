@@ -2,6 +2,7 @@ import { cleanIconSvg, conceptIconName } from "./conceptIcon.js";
 import { cleanProgressCount } from "./conceptProgress.js";
 import { cleanShadow } from "./conceptShadow.js";
 import { bounded, isHex, str } from "./conceptValues.js";
+import { cleanVideo } from "./conceptVideo.js";
 import type {
   ReviewConceptElement,
   ReviewConceptElementKind,
@@ -324,6 +325,9 @@ export const cleanMedia = (
   }
   if (kind === "logo") {
     return cleanLogo(raw);
+  }
+  if (kind === "video") {
+    return cleanVideo(raw);
   }
   return kind === "image" ? cleanImage(raw) : {};
 };

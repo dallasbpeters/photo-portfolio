@@ -24,7 +24,7 @@ import { ConceptCardPreview } from "./ConceptCardPreview";
 import { ConceptHover } from "./ConceptHover";
 import { ConceptIcon, ConceptIconText } from "./ConceptIcon";
 import { ConceptItemFrame } from "./ConceptItemFrame";
-import { ImagePreview, LogoPreview } from "./ConceptMediaPreview";
+import { ImagePreview, LogoPreview, VideoPreview } from "./ConceptMediaPreview";
 import { ConceptTooltip } from "./ConceptTooltip";
 import { ConceptWords } from "./ConceptWords";
 import { conceptMenuProps } from "./conceptMenuStyle";
@@ -505,6 +505,8 @@ function ElementBody({ element }: { element: ReviewConceptElement }) {
       return <LogoPreview element={element} style={style} />;
     case "image":
       return <ImagePreview element={element} style={style} />;
+    case "video":
+      return <VideoPreview element={element} style={style} />;
     case "navbar":
       return (
         <nav aria-label="Navigation" className="concept-navbar" style={style}>

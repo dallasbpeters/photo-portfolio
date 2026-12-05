@@ -194,6 +194,7 @@ export const ELEMENT_KINDS = optionsOf([
   ["avatar", "Avatar"],
   ["logo", "Logo"],
   ["image", "Image"],
+  ["video", "Video"],
   ["navbar", "Navbar"],
   ["tooltip", "Tooltip"],
 ]);
