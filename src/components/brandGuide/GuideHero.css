@@ -31,10 +31,10 @@
   background: var(--hero-word);
 }
 
+/* Its width is what the name is fitted to (GuideHero.tsx), so the margins
+ * stay outside it rather than as padding inside. */
 .guide-hero__name-box {
-  box-sizing: border-box;
-  width: 100%;
-  padding-inline: var(--hero-margin);
+  width: calc(100% - 2 * var(--hero-margin));
 }
 
 .guide-hero__name {
