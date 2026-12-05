@@ -78,13 +78,46 @@ const usageOf = (root: Element): Usage => {
   return { animations, fonts };
 };
 
-/** @media, @supports and @layer blocks: kept with only the rules inside them that are. */
+/**
+ * An imported sheet's rules. One from another site (a font service's) can't
+ * be read: collectCss links it instead (importedLinks).
+ */
+const keepImport = (
+  rule: CSSImportRule,
+  root: Element,
+  usage: Usage
+): string => {
+  try {
+    return rule.styleSheet
+      ? keepAll(rule.styleSheet.cssRules, root, usage)
+      : "";
+  } catch {
+    return "";
+  }
+};
+
+/** The sheets `rules` imports from other sites, which can't be read. */
+const importedLinks = (rules: CSSRuleList): string[] =>
+  [...rules].flatMap((rule) => {
+    if (!(rule instanceof CSSImportRule)) {
+      return [];
+    }
+    try {
+      return rule.styleSheet?.cssRules ? [] : [rule.href];
+    } catch {
+      return [rule.href];
+    }
+  });
+
+/** @media, @supports, @container and @layer blocks: kept with only the rules inside them that are. */
 const keepGroup = (rule: CSSRule, root: Element, usage: Usage): string => {
   let prelude = "";
   if (rule instanceof CSSMediaRule) {
     prelude = `@media ${rule.conditionText}`;
   } else if (rule instanceof CSSSupportsRule) {
     prelude = `@supports ${rule.conditionText}`;
+  } else if (rule instanceof CSSContainerRule) {
+    prelude = `@container ${rule.containerName ? `${rule.containerName} ` : ""}${rule.containerQuery}`;
   } else if (rule instanceof CSSLayerBlockRule) {
     prelude = `@layer ${rule.name}`;
   } else {
@@ -109,9 +142,7 @@ const keep = (rule: CSSRule, root: Element, usage: Usage): string => {
     return rule.cssText;
   }
   if (rule instanceof CSSImportRule) {
-    return rule.styleSheet
-      ? keepAll(rule.styleSheet.cssRules, root, usage)
-      : "";
+    return keepImport(rule, root, usage);
   }
   if (rule instanceof CSSLayerStatementRule) {
     return rule.cssText;
@@ -148,6 +179,7 @@ export const collectCss = (
       }
       continue;
     }
+    stylesheets.push(...importedLinks(rules));
     css += keepAll(rules, root, usage);
   }
   return { css, stylesheets: [...new Set(stylesheets)] };
