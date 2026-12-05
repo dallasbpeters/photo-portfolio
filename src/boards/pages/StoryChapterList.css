@@ -1,0 +1,72 @@
+/* The Story's chapters, in page order: pick, drag to sort, remove, add. */
+.story-chapters {
+  display: grid;
+  gap: var(--spacing);
+}
+
+.story-chapters__title {
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.7;
+}
+
+.story-chapters__row {
+  display: flex;
+  gap: var(--spacing);
+  align-items: center;
+  padding: calc(var(--spacing) * 0.5);
+  border: var(--border-hairline) solid
+    color-mix(in oklch, currentColor 14%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+.story-chapters__row[data-selected] {
+  border-color: color-mix(in oklch, currentColor 60%, transparent);
+}
+
+.story-chapters__pick {
+  display: flex;
+  flex: 1;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  min-width: 0;
+  padding: var(--spacing);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.story-chapters__n {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
+}
+
+.story-chapters__remove {
+  display: grid;
+  place-items: center;
+  width: calc(var(--spacing) * 7);
+  height: calc(var(--spacing) * 7);
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.story-chapters__remove:disabled {
+  cursor: default;
+  opacity: 0.3;
+}
+
+.story-chapters__add {
+  display: inline-flex;
+  gap: var(--spacing);
+  align-items: center;
+  justify-self: start;
+}

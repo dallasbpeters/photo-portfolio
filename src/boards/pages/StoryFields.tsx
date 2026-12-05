@@ -25,6 +25,7 @@ import { PageSection } from "./PageSection";
 import { PageSectionStyleFields } from "./PageSectionStyleFields";
 import { DraftField } from "./PageSiteFields";
 import { SectionTextField } from "./SectionTextField";
+import { StoryChapterList } from "./StoryChapterList";
 import type { usePageCanvas } from "./usePageCanvas";
 
 type Editor = ReturnType<typeof usePageCanvas>;
@@ -146,75 +147,53 @@ export function StoryFields({
         ]}
         value={story.logo || "none"}
       />
-      <PageSelect
-        label="Edit chapter"
-        onChange={select}
-        options={story.chapters.map((c, i) => ({
-          label: `${i + 1}. ${c.heading || FORMATION_LABELS[c.formation]}`,
-          value: c.id,
-        }))}
-        value={chapter?.id ?? ""}
+      <StoryChapterList
+        canAdd={story.chapters.length < MAX_CHAPTERS}
+        chapters={story.chapters}
+        label={(c) => c.heading || FORMATION_LABELS[c.formation]}
+        onAdd={() => {
+          const id = `chapter-${crypto.randomUUID().slice(0, 8)}`;
+          set({
+            chapters: [
+              ...story.chapters,
+              {
+                body: "",
+                formation: "scatter",
+                heading: "New chapter",
+                id,
+                word: "",
+                ...CHAPTER_LOOK,
+              },
+            ],
+          });
+          select(id);
+        }}
+        onRemove={(id) => {
+          set({ chapters: story.chapters.filter((c) => c.id !== id) });
+          select("");
+        }}
+        onReorder={(ids) =>
+          set({
+            chapters: ids.flatMap(
+              (id) => story.chapters.find((c) => c.id === id) ?? []
+            ),
+          })
+        }
+        onSelect={select}
+        selected={chapter?.id ?? ""}
       />
       {chapter ? (
-        <ChapterFields
-          chapter={chapter}
-          editor={editor}
-          key={chapter.id}
-          setChapter={setChapter}
-        />
+        <PageSection
+          title={`Chapter ${index + 1}: ${chapter.heading || FORMATION_LABELS[chapter.formation]}`}
+        >
+          <ChapterFields
+            chapter={chapter}
+            editor={editor}
+            key={chapter.id}
+            setChapter={setChapter}
+          />
+        </PageSection>
       ) : null}
-      <div className="page-builder__numbers">
-        <button
-          className="page-builder__button"
-          disabled={story.chapters.length >= MAX_CHAPTERS}
-          onClick={() => {
-            const id = `chapter-${crypto.randomUUID().slice(0, 8)}`;
-            set({
-              chapters: [
-                ...story.chapters,
-                {
-                  body: "",
-                  formation: "scatter",
-                  heading: "New chapter",
-                  id,
-                  word: "",
-                  ...CHAPTER_LOOK,
-                },
-              ],
-            });
-            select(id);
-          }}
-          type="button"
-        >
-          Add chapter
-        </button>
-        <button
-          className="page-builder__button"
-          disabled={index === 0}
-          onClick={() => {
-            const chapters = [...story.chapters];
-            [chapters[index - 1], chapters[index]] = [
-              chapters[index],
-              chapters[index - 1],
-            ];
-            set({ chapters });
-          }}
-          type="button"
-        >
-          Move up
-        </button>
-        <button
-          className="page-builder__button"
-          disabled={story.chapters.length <= 1}
-          onClick={() => {
-            set({ chapters: story.chapters.filter((_, i) => i !== index) });
-            select("");
-          }}
-          type="button"
-        >
-          Remove chapter
-        </button>
-      </div>
       <PageSectionStyleFields
         brandDoc={editor.doc}
         change={change}
