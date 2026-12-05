@@ -1,6 +1,6 @@
 import { ArrowLeft, Plus } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import useSWR from "swr";
 import {
@@ -8,7 +8,7 @@ import {
   postKey,
   withPost,
 } from "../../config/guideSocialPosts.js";
-import { adminGuidePath } from "../../config/kitSlug";
+import { adminGuidePath, brandGuidePath } from "../../config/kitSlug";
 import { SavedSocialBrand, socialBrandFor } from "../boards/studio/socialBrand";
 import { ConfirmProvider } from "../components/admin/ConfirmProvider";
 import { AddSocialPost } from "../components/socialPosts/AddSocialPost";
@@ -45,6 +45,29 @@ export function SocialPostsPage() {
   return token ? <ClientSocialPosts token={token} /> : <OwnerSocialPosts />;
 }
 
+/**
+ * Opened without the client's private link, and not signed in: where to go
+ * instead, never a dead end. The posts are on the guide for anyone; the
+ * page to change them needs the link that ends in ?k=, or the owner's login.
+ */
+function NoAccess() {
+  const { kitId = "" } = useParams<{ kitId: string }>();
+  return (
+    <main className="social-page__message dark">
+      <p>
+        This page needs your private link: the one that ends in <code>?k=</code>
+        . Ask for it if you don't have it.
+      </p>
+      <p>
+        <Link to={`${brandGuidePath(kitId)}#social-posts`}>
+          See the posts on the brand guide
+        </Link>{" "}
+        · <Link to="/admin">Sign in</Link>
+      </p>
+    </main>
+  );
+}
+
 function OwnerSocialPosts() {
   const [authed] = useState(() => Boolean(authStorage.getToken()));
   const { kitId, missing } = useRouteKit(authed, "social");
@@ -58,9 +81,7 @@ function OwnerSocialPosts() {
   const [adding, setAdding] = useState(false);
 
   if (!authed) {
-    return (
-      <p className="social-page__message dark">Sign in to manage posts.</p>
-    );
+    return <NoAccess />;
   }
   if (error || missing) {
     return (

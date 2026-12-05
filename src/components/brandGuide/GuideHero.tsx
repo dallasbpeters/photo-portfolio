@@ -8,9 +8,9 @@ import "./RiseText.css";
 
 /**
  * The top of the brand guide: the screen in the brand's ink, its name set
- * edge to edge in its headline face, and its cover picture in a card laid
- * over the middle of the name, the way a brand hub opens (Perplexity's, for
- * one). A small arrow at the foot goes down to the index. The name is fitted
+ * edge to edge in its headline face, and its cover picture in a card under
+ * it, the way a brand hub opens (Perplexity's, for one), but with the name
+ * never covered. A small arrow at the foot goes down to the index. The name is fitted
  * to the width by measuring it, so any name in any face fills the line.
  */
 

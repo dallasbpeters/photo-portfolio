@@ -193,3 +193,15 @@
 .social-row__preview .guide-subhead {
   display: none;
 }
+
+/* Opened without the private link: the way on, readable and clickable. */
+.social-page__message p {
+  max-width: 36rem;
+  margin: 0 0 1rem;
+  line-height: 1.5;
+}
+
+.social-page__message a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

@@ -1,7 +1,9 @@
 /*
  * The top of the brand guide (GuideHero.tsx), after Perplexity's brand hub:
  * a screen in the brand's Background, the name edge to edge, the cover in a card
- * over the middle of it, and an arrow at the foot.
+ * under it, and an arrow at the foot. The card once sat over the middle of
+ * the name; a client could then never see the whole wordmark, so it sits
+ * below, and the name is never covered.
  *
  * It reaches past the main column's margins to the window's edges, and
  * starts under the bar. The name's letters rise in, then the card settles
@@ -15,10 +17,13 @@
   --hero-settle: cubic-bezier(0.2, 0, 0.38, 0.9);
 
   position: relative;
-  display: grid;
-  place-items: center;
-  height: calc(100svh - var(--guide-bar-h));
-  min-height: 30rem;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: center;
+  justify-content: center;
+  min-height: max(30rem, calc(100svh - var(--guide-bar-h)));
+  padding-block: clamp(2rem, 6vw, 4.5rem) 5rem;
   margin-inline: calc(-1 * var(--guide-main-start))
     calc(-1 * var(--guide-main-end));
   overflow: hidden;
@@ -27,10 +32,9 @@
 }
 
 .guide-hero__name-box {
-  position: absolute;
-  inset-inline: var(--hero-margin);
-  top: 50%;
-  translate: 0 -50%;
+  box-sizing: border-box;
+  width: 100%;
+  padding-inline: var(--hero-margin);
 }
 
 .guide-hero__name {
