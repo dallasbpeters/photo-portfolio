@@ -417,6 +417,31 @@ it("paints words with Font 2, a Shift-click run, and back with Font 1", async ()
   expect(font2()).toEqual([1, 3]);
 });
 
+it("keeps a word painted before Font 2 is set", async () => {
+  let text = words({ text: "one two three" });
+  const draw = () =>
+    act(() =>
+      root.render(
+        <ReviewConceptElementFields
+          element={text}
+          initiallyOpen
+          onChange={(patch) => {
+            text = cleanElement({ ...text, ...patch });
+            draw();
+          }}
+          showAllProps
+        />
+      )
+    );
+  draw();
+  await userEvent.click(
+    [...host.querySelectorAll<HTMLButtonElement>(".word-styles__word")].find(
+      (b) => b.textContent === "two"
+    ) as HTMLButtonElement
+  );
+  expect((text.wordStyles ?? []).map((w) => w.word)).toEqual([1]);
+});
+
 it("lets a copy change its body typeface once the kit allows Typeface", () => {
   const variant = (overridableProps: string[]) => ({
     id: "landing",

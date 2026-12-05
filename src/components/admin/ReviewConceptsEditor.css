@@ -386,6 +386,12 @@
   grid-column: span 2;
 }
 
+/* A wide field spans the item's one column; "span 2" would add a second
+ * column and squeeze every other field into a sliver beside it. */
+.review-concepts__element > :where(.review-concepts__field--wide) {
+  grid-column: 1 / -1;
+}
+
 .review-concepts__field--full {
   grid-column: 1 / -1;
 }

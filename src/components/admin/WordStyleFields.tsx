@@ -72,8 +72,23 @@ export function WordStyleFields({
   const painting = useRef<{ down: boolean }>({ down: false });
   const last = useRef<number | null>(null);
 
+  // A word painted before Font 2 is set takes the typeface the field shows,
+  // so it is kept (a word style that sets nothing is dropped).
+  const shown: Look = {
+    face: {
+      fontFamily: element.fontFamily,
+      fontId: element.fontId,
+      fontRef: element.fontRef,
+      fontVar: element.fontVar,
+    },
+  };
   const save = (nextLook: Look, nextWords: number[]) =>
-    onChange({ wordStyles: asStyles(nextLook, nextWords) });
+    onChange({
+      wordStyles: asStyles(
+        Object.keys(tidy(nextLook)).length ? nextLook : shown,
+        nextWords
+      ),
+    });
   const setLook = (patch: Look) => {
     const next = { ...look, ...patch };
     setDraft(next);
