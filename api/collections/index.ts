@@ -2,6 +2,13 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { count, desc, eq } from "drizzle-orm";
 import { cleanChange, isEmptyChange } from "../../config/assetLibrary.js";
 import {
+  addComment,
+  deleteComment,
+  listComments,
+  openCommentCounts,
+  resolveComment,
+} from "../_lib/assetComments.js";
+import {
   AssetError,
   deleteView,
   listAssets,
@@ -43,8 +50,9 @@ import { passOf } from "../_lib/reviewAccess.js";
  *        described; { described, left } (_lib/imageDescribe.ts)
  *   GET/POST ?gallery=<token>      → a client gallery, public: no sign-in,
  *        the token is the key (_lib/galleries.ts)
- *   GET  ?assets=1 | versions&url= | views, and POST { action: "assets.*" }
- *        → the asset library (_lib/assetLibrary.ts)
+ *   GET  ?assets=1 | versions&url= | views | comments&url= | openComments,
+ *        and POST { action: "assets.*" } → the asset library
+ *        (_lib/assetLibrary.ts, _lib/assetComments.ts)
  */
 
 /** A client's gallery link: answered before the sign-in check. */
@@ -69,11 +77,18 @@ async function serveGallery(req: VercelRequest, res: VercelResponse) {
 async function handleAssets(
   req: VercelRequest,
   res: VercelResponse,
-  userId: string
+  user: { email: string; userId: string }
 ) {
+  const { userId } = user;
   const sql = getSql();
   if (req.method === "GET") {
     const which = req.query.assets;
+    if (which === "comments") {
+      return res.status(200).json(await listComments(sql, req.query.url));
+    }
+    if (which === "openComments") {
+      return res.status(200).json(await openCommentCounts(sql));
+    }
     if (which === "views") {
       return res.status(200).json(await listViews(sql));
     }
@@ -98,6 +113,14 @@ async function handleAssets(
       return res.status(201).json(await saveView(sql, userId, body));
     case "assets.deleteView":
       await deleteView(sql, body.id);
+      return res.status(204).end();
+    case "assets.comment":
+      return res.status(201).json(await addComment(sql, user, body));
+    case "assets.resolveComment":
+      await resolveComment(sql, body.id, body.resolved);
+      return res.status(204).end();
+    case "assets.deleteComment":
+      await deleteComment(sql, body.id);
       return res.status(204).end();
     default:
       return res.status(400).json({ error: "Unknown library action" });
@@ -187,7 +210,7 @@ async function serve(req: VercelRequest, res: VercelResponse) {
 
   try {
     if (isAssetRequest(req)) {
-      return await handleAssets(req, res, user.userId);
+      return await handleAssets(req, res, user);
     }
     if (req.method === "GET" && req.query.pending !== undefined) {
       return res.status(200).json({ left: await pendingCount() });

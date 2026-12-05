@@ -355,6 +355,14 @@ export function AssetLibrary() {
               knownTags={knownTags}
               onChange={(delta) => change([open.url], delta)}
               onClose={() => openAsset(null)}
+              onOpenComments={(openComments) =>
+                setAssets(
+                  (list) =>
+                    list?.map((a) =>
+                      a.url === open.url ? { ...a, openComments } : a
+                    ) ?? list
+                )
+              }
               onVersion={onVersion}
             />
           ) : null}

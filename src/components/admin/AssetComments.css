@@ -1,0 +1,158 @@
+/* Feedback on one asset: numbered pins on the picture, threads below. */
+.asset-comments {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+}
+
+.asset-comments__stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+
+.asset-comments__pinboard {
+  display: block;
+  width: 100%;
+  padding: 0;
+  cursor: crosshair;
+  background: none;
+  border: 0;
+}
+
+.asset-comments__media {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.asset-comments__pin {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: calc(var(--spacing) * 6);
+  height: calc(var(--spacing) * 6);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #04130f;
+  pointer-events: none;
+  background: #00ab8c;
+  border: 2px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 35%);
+  translate: 0 -100%;
+}
+
+.asset-comments__pin[data-resolved] {
+  opacity: 0.45;
+}
+
+.asset-comments__pin--new {
+  color: #fff;
+  background: #1e3dff;
+}
+
+.asset-comments__file {
+  justify-self: start;
+  font-size: 0.75rem;
+  color: inherit;
+  opacity: 0.7;
+}
+
+.asset-comments__compose {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.asset-comments__hint {
+  margin: 0;
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+.asset-comments__field {
+  width: 100%;
+  padding: calc(var(--spacing) * 2);
+  font: inherit;
+  color: inherit;
+  resize: vertical;
+  background: color-mix(in oklch, currentColor 5%, transparent);
+  border: var(--border-hairline) solid
+    color-mix(in oklch, currentColor 20%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+.asset-comments__row {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+}
+
+.asset-comments__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+}
+
+.asset-comments__threads {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.asset-comments__thread {
+  display: grid;
+  gap: var(--spacing);
+  padding: calc(var(--spacing) * 2);
+  border: var(--border-hairline) solid
+    color-mix(in oklch, currentColor 14%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+.asset-comments__thread[data-resolved] {
+  opacity: 0.6;
+}
+
+.asset-comments__meta {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  font-size: 0.75rem;
+}
+
+.asset-comments__n {
+  display: grid;
+  place-items: center;
+  width: calc(var(--spacing) * 5);
+  height: calc(var(--spacing) * 5);
+  font-variant-numeric: tabular-nums;
+  color: #04130f;
+  background: #00ab8c;
+  border-radius: 50%;
+}
+
+.asset-comments__actions {
+  display: inline-flex;
+  margin-left: auto;
+}
+
+.asset-comments__body {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.asset-comments__reply {
+  padding-left: calc(var(--spacing) * 3);
+  font-size: 0.875rem;
+  border-left: var(--border-hairline) solid
+    color-mix(in oklch, currentColor 20%, transparent);
+}
+
+/* A card's open comment threads, in the grid and on the board. */
+.asset-tile__comments {
+  font-variant-numeric: tabular-nums;
+  color: #00ab8c;
+}

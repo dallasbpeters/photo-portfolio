@@ -51,6 +51,8 @@ export interface LibraryAsset {
   kind: "image" | "video";
   lqip: string | null;
   notes: string | null;
+  /** Comment threads still open on it (api/_lib/assetComments.ts). */
+  openComments?: number;
   places: AssetPlace[];
   rating: number | null;
   status: AssetStatus;

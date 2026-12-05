@@ -68,6 +68,11 @@ export function AssetTile({
               </span>
             ) : null}
             {asset.versions > 1 ? <span>v{asset.versions}</span> : null}
+            {asset.openComments ? (
+              <span className="asset-tile__comments">
+                {asset.openComments} open
+              </span>
+            ) : null}
             {asset.tags.length > 0 ? (
               <span className="asset-tile__tags">{asset.tags.join(", ")}</span>
             ) : null}

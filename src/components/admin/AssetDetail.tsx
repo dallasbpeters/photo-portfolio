@@ -17,6 +17,7 @@ import { parseTagInput } from "../../../config/frameInventory";
 import { assetLibraryApi } from "../../services/assetLibraryApi";
 import { portfolioService } from "../../services/portfolioService";
 import { optimizedImageSrc } from "../OptimizedImage";
+import { AssetComments } from "./AssetComments";
 
 const formatDate = (iso: string): string =>
   new Date(iso).toLocaleDateString(undefined, {
@@ -48,12 +49,15 @@ export function AssetDetail({
   knownTags,
   onChange,
   onClose,
+  onOpenComments,
   onVersion,
 }: {
   asset: LibraryAsset;
   knownTags: string[];
   onChange: (change: AssetChange) => void;
   onClose: () => void;
+  /** Its open comment threads, as they change. */
+  onOpenComments: (open: number) => void;
   /** The asset's file changed: a new version, or an old one brought back. */
   onVersion: (oldUrl: string, newUrl: string) => void;
 }) {
@@ -163,23 +167,7 @@ export function AssetDetail({
         </Button>
       </header>
 
-      <a
-        className="asset-detail__preview"
-        href={asset.url}
-        rel="noreferrer"
-        target="_blank"
-      >
-        {asset.kind === "video" ? (
-          <video controls muted preload="metadata" src={asset.url} />
-        ) : (
-          <img
-            alt={asset.alt ?? ""}
-            height={asset.height ?? undefined}
-            src={optimizedImageSrc(asset.url, 828)}
-            width={asset.width ?? undefined}
-          />
-        )}
-      </a>
+      <AssetComments asset={asset} onOpenCount={onOpenComments} />
 
       <section className="asset-detail__section">
         <h4 className="asset-detail__label">Status</h4>

@@ -13,7 +13,7 @@ import {
 import type { getSql } from "./db.js";
 import { parsePublicHttpUrl, sanitizeText } from "./httpUrl.js";
 
-type Sql = ReturnType<typeof getSql>;
+export type Sql = ReturnType<typeof getSql>;
 
 /**
  * The asset library's reads and writes (config/assetLibrary.ts).
@@ -278,6 +278,8 @@ export async function setVersion(
     sql`UPDATE asset_meta SET url = ${next}, updated_by = ${userId}::uuid,
           updated_at = now()
         WHERE url = ${current}`,
+    // Its comments are about the asset, so they follow the new file.
+    sql`UPDATE asset_comments SET url = ${next} WHERE url = ${current}`,
   ]);
   return { url: next };
 }
