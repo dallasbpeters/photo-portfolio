@@ -68,11 +68,24 @@ export const linksToContent = (
   return { ...props, links };
 };
 
+/** A card's words lining up their own way below a width (stageCard.css). */
+export const CARD_ALIGNS = ["same", "left", "center", "right"] as const;
+
+const alignField = (width: "phone" | "tablet") => ({
+  defaultValue: "same",
+  options: [...CARD_ALIGNS],
+  optionTitles: ["Same as desktop", "Left", "Center", "Right"],
+  title: `Words across (${width})`,
+  type: "enum",
+});
+
 /**
  * What each menu card (and the opening card) holds, added to the Stage
  * Menu's link settings: shown in the builder and read by the page runtime.
  */
 export const STAGE_CARD_FIELDS = {
+  sectionAlignPhone: alignField("phone"),
+  sectionAlignTablet: alignField("tablet"),
   sectionBodyFont: { title: "Body font", type: "font" },
   sectionCtaLabel: { title: "Button text", type: "string" },
   sectionCtaUrl: { title: "Button link", type: "link" },

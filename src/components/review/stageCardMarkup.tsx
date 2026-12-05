@@ -12,7 +12,7 @@ import {
   cleanSectionFont,
   type SectionFont,
 } from "../../../config/sectionFont.js";
-import { STAGE_SLOT_KEYS } from "../../../config/stageHeader.js";
+import { CARD_ALIGNS, STAGE_SLOT_KEYS } from "../../../config/stageHeader.js";
 import { sectionShaderDocument } from "../../boards/pages/PageSectionShader";
 import { Slot } from "./ConceptSlotsView";
 import { ReviewConceptElementView } from "./ReviewConceptElementView";
@@ -41,7 +41,8 @@ const properties = {
   fontWeight: "font-weight",
   letterSpacing: "letter-spacing",
   lineHeight: "line-height",
-  textAlign: "text-align",
+  // A variable, so the card's tablet and phone alignment can win over it.
+  textAlign: "--card-text-align",
 };
 /** The most of the card's width (cqi) a title or body size may take. */
 const FIT_CQI = { body: 6, title: 14 } as const;
@@ -87,6 +88,23 @@ const cardJustify = (align: unknown) => {
   }
   return align === "right" || align === "end" ? "--card-justify:end" : "";
 };
+
+/**
+ * The card's own alignment on tablet and phone, as attributes its CSS reads
+ * by the page's width (stageCard.css). "Same as desktop" adds none.
+ */
+const alignAt = (value: Record<string, FramerValue>) =>
+  (["phone", "tablet"] as const)
+    .map((width) => {
+      const key =
+        width === "phone" ? "sectionAlignPhone" : "sectionAlignTablet";
+      const align = value[key];
+      return CARD_ALIGNS.includes(align as (typeof CARD_ALIGNS)[number]) &&
+        align !== "same"
+        ? ` data-align-${width}="${align}"`
+        : "";
+    })
+    .join("");
 
 /** A card's own background color, under its picture and shader. */
 const cardFill = (color: string) =>
@@ -246,7 +264,7 @@ function markup(value: FramerValue | undefined, opening = false): string {
     href && string("sectionCtaLabel")
       ? `<a href="${escapeCardHtml(href)}">${escapeCardHtml(string("sectionCtaLabel"))}</a>`
       : "";
-  return `<article class="stage-card-content" style="${surface}">${sheets}${background}<div class="stage-card-copy">${title ? `<${tag} style="${fontCss(heading, "title")}">${escapeCardHtml(title)}</${tag}>` : ""}${body ? `<p style="${fontCss(bodyFont, "body")}">${escapeCardHtml(body)}</p>` : ""}${button}</div>${slot}</article>`;
+  return `<article class="stage-card-content"${alignAt(value)} style="${surface}">${sheets}${background}<div class="stage-card-copy">${title ? `<${tag} style="${fontCss(heading, "title")}">${escapeCardHtml(title)}</${tag}>` : ""}${body ? `<p style="${fontCss(bodyFont, "body")}">${escapeCardHtml(body)}</p>` : ""}${button}</div>${slot}</article>`;
 }
 export function stageCardMarkup(
   component: FramerComponent

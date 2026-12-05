@@ -30,6 +30,11 @@
   /* Whole words: a word breaks only when it can't fit a line by itself. */
   overflow-wrap: break-word;
 }
+.stage-card-copy h1,
+.stage-card-copy h2,
+.stage-card-copy p {
+  text-align: var(--card-text-align, start);
+}
 .stage-card-copy p {
   max-width: 65ch;
   margin: 1em 0;
@@ -100,5 +105,52 @@
       opacity: 1;
       translate: 0 0;
     }
+  }
+}
+
+/* The width the card's tablet and phone alignment read: the page's, from a
+ * box as wide as it (the canvas's opening card, or the menu's open card). */
+.site-stage-front,
+[data-stage-front] {
+  container: stage-card / inline-size;
+}
+@container stage-card (max-width: 1023.98px) {
+  .stage-card-content[data-align-tablet="left"] {
+    justify-items: start;
+  }
+  .stage-card-content[data-align-tablet="left"] .stage-card-copy > * {
+    text-align: left;
+  }
+  .stage-card-content[data-align-tablet="center"] {
+    justify-items: center;
+  }
+  .stage-card-content[data-align-tablet="center"] .stage-card-copy > * {
+    text-align: center;
+  }
+  .stage-card-content[data-align-tablet="right"] {
+    justify-items: end;
+  }
+  .stage-card-content[data-align-tablet="right"] .stage-card-copy > * {
+    text-align: right;
+  }
+}
+@container stage-card (max-width: 599.98px) {
+  .stage-card-content[data-align-phone="left"] {
+    justify-items: start;
+  }
+  .stage-card-content[data-align-phone="left"] .stage-card-copy > * {
+    text-align: left;
+  }
+  .stage-card-content[data-align-phone="center"] {
+    justify-items: center;
+  }
+  .stage-card-content[data-align-phone="center"] .stage-card-copy > * {
+    text-align: center;
+  }
+  .stage-card-content[data-align-phone="right"] {
+    justify-items: end;
+  }
+  .stage-card-content[data-align-phone="right"] .stage-card-copy > * {
+    text-align: right;
   }
 }
