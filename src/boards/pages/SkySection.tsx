@@ -1,3 +1,4 @@
+import { Moon, Sun, Sunrise, Sunset } from "lucide-react";
 import { useContext, useEffect, useRef } from "react";
 import {
   SKY_LOOKS,
@@ -17,7 +18,10 @@ const ON_THE_SITE = `.site-section.site-sky{position:fixed;inset:0;z-index:0;hei
 .site-hero-wrap{z-index:1}
 .site-section:not(.site-sky):not(.site-section--hero){position:relative;z-index:1}
 .site-hero-wrap .page-design__sheet{background:transparent!important}
-.site-sky__times{position:fixed}`;
+.site-sky__cycle{position:fixed}`;
+
+/** Each time of day's icon, on the visitor's switch. */
+const TIME_ICONS = { dawn: Sunrise, day: Sun, dusk: Sunset, night: Moon };
 
 /**
  * A Sky section (config/pageSky.ts). On the site it is the page's
@@ -38,6 +42,8 @@ export function SkySection({ anchor, sky }: { anchor: string; sky: SkyData }) {
     size: sky.size,
     speed: sky.speed,
     time: sky.time,
+    // On the site, the visitor's own time of day, by their clock.
+    ...(site ? { local: true } : {}),
   });
   useEffect(() => {
     // Started again whenever what it draws changes (the config).
@@ -65,20 +71,23 @@ export function SkySection({ anchor, sky }: { anchor: string; sky: SkyData }) {
       </section>
       {/* Beside the sky, not in it: over the page, where it can be clicked. */}
       {sky.switcher ? (
-        <fieldset className="site-sky__times">
-          <legend className="site-sky__label">Time of day</legend>
-          {SKY_TIMES.map((t) => (
-            <button
-              aria-pressed={t === sky.time}
-              className="site-sky__time"
-              data-sky-time={t}
-              key={t}
-              type="button"
-            >
-              {SKY_TIME_LABELS[t]}
-            </button>
-          ))}
-        </fieldset>
+        // One large icon at the bottom: each press moves to the next time.
+        <button
+          aria-label={`Time of day: ${SKY_TIME_LABELS[sky.time]}. Change it`}
+          className="site-sky__cycle"
+          data-sky-cycle
+          data-sky-now={sky.time}
+          type="button"
+        >
+          {SKY_TIMES.map((t) => {
+            const Icon = TIME_ICONS[t];
+            return (
+              <span aria-hidden="true" data-sky-icon={t} key={t}>
+                <Icon strokeWidth={1.25} />
+              </span>
+            );
+          })}
+        </button>
       ) : null}
     </>
   );

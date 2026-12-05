@@ -266,7 +266,7 @@ it("draws a Sky behind the published page, with its time switch", async () => {
   );
   expect(html).toContain('querySelectorAll(".site-sky[data-sky]")');
   expect(html).toContain("position:fixed");
-  expect(html).toContain('data-sky-time="night"');
+  expect(html).toContain("data-sky-cycle");
 });
 
 it("shows the Sky as a preview box in the builder, with its fields", async () => {

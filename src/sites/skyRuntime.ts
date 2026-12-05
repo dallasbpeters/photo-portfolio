@@ -6,6 +6,23 @@
  * (siteDocument.ts serializes it with toString), so it may not reference
  * anything outside its own body. The builder calls it directly.
  */
+const TIMES = ["dawn", "day", "dusk", "night"];
+
+/**
+ * The time of day at this moment on the visitor's clock (their own time
+ * zone): dawn from 5, day from 8, dusk from 17, night from 20.
+ */
+export const localTime = (now: Date): string => {
+  const hour = now.getHours();
+  if (hour >= 5 && hour < 8) {
+    return "dawn";
+  }
+  if (hour >= 8 && hour < 17) {
+    return "day";
+  }
+  return hour >= 17 && hour < 20 ? "dusk" : "night";
+};
+
 export function runSky(section: HTMLElement): () => void {
   const canvas = section.querySelector<HTMLCanvasElement>(".site-sky__canvas");
   const ctx = canvas?.getContext("2d");
@@ -25,6 +42,8 @@ export function runSky(section: HTMLElement): () => void {
     size?: number;
     speed?: number;
     time?: string;
+    /** Start at the visitor's own time of day, by their clock. */
+    local?: boolean;
   } = {};
   try {
     config = JSON.parse(section.dataset.sky ?? "{}");
@@ -35,7 +54,7 @@ export function runSky(section: HTMLElement): () => void {
   const doc = section.ownerDocument;
   const reduced = win.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const looks = config.looks ?? {};
-  let time = config.time ?? "day";
+  let time = config.local ? localTime(new win.Date()) : (config.time ?? "day");
 
   // A fixed seed: the same page draws the same sky every time.
   let seed = 11;
@@ -213,26 +232,22 @@ export function runSky(section: HTMLElement): () => void {
     }
   };
 
-  // A visitor's switch between the times of day, when the page has one.
-  const buttons = Array.from(
-    doc.querySelectorAll<HTMLButtonElement>("[data-sky-time]")
-  );
-  const pick = (next: string) => {
-    time = next;
-    for (const b of buttons) {
-      b.setAttribute("aria-pressed", String(b.dataset.skyTime === next));
-    }
+  // A visitor's switch: one button that steps to the next time of day.
+  const cycle = doc.querySelector<HTMLButtonElement>("[data-sky-cycle]");
+  const show = () => {
+    cycle?.setAttribute("data-sky-now", time);
+    cycle?.setAttribute(
+      "aria-label",
+      `Time of day: ${time[0]?.toUpperCase()}${time.slice(1)}. Change it`
+    );
+  };
+  const onCycle = () => {
+    time = TIMES[(TIMES.indexOf(time) + 1) % TIMES.length] ?? "day";
+    show();
     request();
   };
-  const onPick = (event: Event) => {
-    const b = (event.currentTarget as HTMLElement | null)?.dataset.skyTime;
-    if (b) {
-      pick(b);
-    }
-  };
-  for (const b of buttons) {
-    b.addEventListener("click", onPick);
-  }
+  show();
+  cycle?.addEventListener("click", onCycle);
 
   resize();
   for (const img of pictures) {
@@ -257,9 +272,7 @@ export function runSky(section: HTMLElement): () => void {
     sized.disconnect();
     seen.disconnect();
     doc.removeEventListener("scroll", onScroll, { capture: true });
-    for (const b of buttons) {
-      b.removeEventListener("click", onPick);
-    }
+    cycle?.removeEventListener("click", onCycle);
     if (frame) {
       win.cancelAnimationFrame(frame);
     }

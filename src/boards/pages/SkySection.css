@@ -28,41 +28,41 @@
   background: rgb(0 0 0 / 45%);
   border-radius: 0.3rem;
 }
-/* A visitor's switch between the times of day, at the right edge. */
-.site-sky__times {
+/* A visitor's switch: one large icon at the bottom of the screen. Each press
+ * moves the sky to the next time of day; it shows the time it is now. */
+.site-sky__cycle {
   position: absolute;
-  top: 50%;
-  right: 1rem;
+  bottom: 1.5rem;
+  left: 50%;
   z-index: 3;
   display: grid;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  pointer-events: auto;
-  background: rgb(255 255 255 / 18%);
-  border-radius: 0.6rem;
-  backdrop-filter: blur(8px);
-  transform: translateY(-50%);
-}
-.site-sky__time {
-  padding: 0.35rem 0.6rem;
-  font: inherit;
-  font-size: 0.75rem;
+  place-items: center;
+  width: 6rem;
+  height: 6rem;
+  padding: 0;
   color: #fff;
+  pointer-events: auto;
   cursor: pointer;
   background: transparent;
   border: 0;
-  border-radius: 0.4rem;
+  filter: drop-shadow(0 0.25rem 0.75rem rgb(0 0 0 / 30%));
+  translate: -50% 0;
 }
-.site-sky__time[aria-pressed="true"] {
-  color: #0b1838;
-  background: #fff;
+.site-sky__cycle [data-sky-icon] {
+  display: none;
 }
-/* The switch's name, for screen readers only. */
-.site-sky__label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  white-space: nowrap;
-  clip-path: inset(50%);
+.site-sky__cycle svg {
+  width: 5rem;
+  height: 5rem;
+}
+.site-sky__cycle[data-sky-now="dawn"] [data-sky-icon="dawn"],
+.site-sky__cycle[data-sky-now="day"] [data-sky-icon="day"],
+.site-sky__cycle[data-sky-now="dusk"] [data-sky-icon="dusk"],
+.site-sky__cycle[data-sky-now="night"] [data-sky-icon="night"] {
+  display: grid;
+}
+.site-sky__cycle:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 0.25rem;
+  border-radius: 50%;
 }
