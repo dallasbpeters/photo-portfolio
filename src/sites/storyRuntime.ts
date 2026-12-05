@@ -368,10 +368,17 @@ export function runStory(section: HTMLElement): () => void {
   const pointer = { x: -1e5, y: -1e5 };
   /** A share of the particles stays loose dust around the shapes. */
   const DUST = 0.2;
+  /** In a word or logo: the dust's share, and how far each circles. */
+  const SHAPE_DUST = 0.04;
+  const SHAPE_SWIRL = 0.25;
+  const SHAPE_GROW = 0.45;
   const target = [0, 0];
   /** Where particle i belongs now: its shape's place, swirling. */
   const aim = (i: number, from: number, to: number, mix: number, t: number) => {
-    if (ws[i] < DUST) {
+    // A word or logo is drawn densely: almost every particle in its shape,
+    // circling close, so its letters read solid.
+    const shaped = Boolean(shapes[mix < 0.5 ? from : to]);
+    if (ws[i] < (shaped ? SHAPE_DUST : DUST)) {
       // Dust drifts across the whole field on its own.
       const span = width + 40;
       target[0] = ((us[i] * span + t * (6 + 14 * vs[i])) % span) - 20;
@@ -389,7 +396,7 @@ export function runStory(section: HTMLElement): () => void {
       y = ay + (by - ay) * own;
     }
     // Never still: every particle circles its place a little.
-    const swirl = reduced ? 0 : 3 + 9 * ws[i];
+    const swirl = reduced ? 0 : (3 + 9 * ws[i]) * (shaped ? SHAPE_SWIRL : 1);
     target[0] = x + Math.sin(t * 0.7 + us[i] * 31) * swirl;
     target[1] = y + Math.cos(t * 0.6 + vs[i] * 29) * swirl;
   };
@@ -411,6 +418,9 @@ export function runStory(section: HTMLElement): () => void {
     px[i] += vx[i] * dt;
     py[i] += vy[i] * dt;
   };
+  /** How far a word or logo has formed (0 to 1): its dots grow with it. */
+  const shapeIn = (from: number, to: number, mix: number) =>
+    (shapes[from] ? 1 - mix : 0) + (shapes[to] && to !== from ? mix : 0);
   const draw = () => {
     frame = 0;
     const now = win.performance.now();
@@ -435,7 +445,8 @@ export function runStory(section: HTMLElement): () => void {
     }
     placed = true;
     ctx.clearRect(0, 0, width, height);
-    const dot = width < 640 ? 1.5 : 1.4;
+    const dot =
+      (width < 640 ? 1.5 : 1.4) * (1 + SHAPE_GROW * shapeIn(from, to, mix));
     for (const batch of batches) {
       ctx.fillStyle = colors[batch.color] ?? colors[0];
       ctx.globalAlpha = batch.alpha;
