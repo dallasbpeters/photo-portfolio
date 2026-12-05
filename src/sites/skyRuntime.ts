@@ -6,24 +6,24 @@
  * (siteDocument.ts serializes it with toString), so it may not reference
  * anything outside its own body. The builder calls it directly.
  */
-const TIMES = ["dawn", "day", "dusk", "night"];
-
-/**
- * The time of day at this moment on the visitor's clock (their own time
- * zone): dawn from 5, day from 8, dusk from 17, night from 20.
- */
-export const localTime = (now: Date): string => {
-  const hour = now.getHours();
-  if (hour >= 5 && hour < 8) {
-    return "dawn";
-  }
-  if (hour >= 8 && hour < 17) {
-    return "day";
-  }
-  return hour >= 17 && hour < 20 ? "dusk" : "night";
-};
-
 export function runSky(section: HTMLElement): () => void {
+  // Everything it uses is inside it: a published page runs a copy of its
+  // text (siteDocument.ts), which can't see this file's other names.
+  const TIMES = ["dawn", "day", "dusk", "night"];
+  /**
+   * The time of day on the visitor's clock (their own time zone): dawn
+   * from 5, day from 8, dusk from 17, night from 20.
+   */
+  const localTime = (now: Date): string => {
+    const hour = now.getHours();
+    if (hour >= 5 && hour < 8) {
+      return "dawn";
+    }
+    if (hour >= 8 && hour < 17) {
+      return "day";
+    }
+    return hour >= 17 && hour < 20 ? "dusk" : "night";
+  };
   const canvas = section.querySelector<HTMLCanvasElement>(".site-sky__canvas");
   const ctx = canvas?.getContext("2d");
   if (!(canvas && ctx)) {
