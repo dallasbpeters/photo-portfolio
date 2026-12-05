@@ -5,7 +5,7 @@ import useSWR, { useSWRConfig } from "swr";
 import { type GuidePage, pageKey } from "../../../config/guidePages";
 import { FrameSlide } from "../../boards/present/FrameSlide";
 import type { BrandKit } from "../../services/brandKitService";
-import { boardsApi } from "../../services/portfolioService";
+import { readPostBoard } from "../../services/socialPostService";
 import { PageLoader } from "../ui/PageLoader";
 import { guidePdf, type LiveFrame, layersFor } from "./guidePages";
 import { makeGuidePages } from "./makeGuidePages";
@@ -38,7 +38,7 @@ const useLiveFrames = (pages: GuidePage[]) => {
   const ids = [...new Set(pages.map((p) => p.boardId))];
   const { data, error } = useSWR(
     ids.length ? ["guide-pages", ...ids] : null,
-    () => Promise.all(ids.map((id) => boardsApi.get(id))),
+    () => Promise.all(ids.map((id) => readPostBoard(id))),
     { refreshInterval: 10_000, revalidateOnFocus: true }
   );
   const frames = pages.flatMap((page): (LiveFrame & GuidePage)[] => {

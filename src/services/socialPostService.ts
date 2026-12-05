@@ -34,6 +34,8 @@ let publicGuide: string | null = null;
 export const setPublicGuide = (slug: string | null) => {
   publicGuide = slug;
 };
+/** The public guide being read with no sign-in, or null. */
+export const publicGuideSlug = () => publicGuide;
 
 const publicGuideBoard = async (slug: string, boardId: string) => {
   const res = await fetch(

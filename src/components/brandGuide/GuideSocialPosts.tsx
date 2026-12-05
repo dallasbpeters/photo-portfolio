@@ -20,7 +20,6 @@ import {
 } from "../../boards/studio/socialBrand";
 import { SocialCopy } from "../../boards/studio/socialCopy";
 import type { BrandKit } from "../../services/brandKitService";
-import { boardsApi } from "../../services/portfolioService";
 import { readPostBoard } from "../../services/socialPostService";
 import type { BoardItem } from "../../types";
 import { PageLoader } from "../ui/PageLoader";
@@ -188,7 +187,7 @@ export const useLiveSocialPosts = (
   const ids = [...new Set(posts.map((p) => p.boardId))];
   const { data, error } = useSWR(
     ids.length ? ["guide-social-boards", ...ids] : null,
-    () => Promise.all(ids.map((id) => boardsApi.get(id).catch(() => null))),
+    () => Promise.all(ids.map((id) => readPostBoard(id).catch(() => null))),
     { refreshInterval: 10_000 }
   );
   if (!data || error) {

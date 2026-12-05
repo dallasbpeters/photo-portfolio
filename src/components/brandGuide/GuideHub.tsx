@@ -10,7 +10,7 @@ import {
 import { pageDesignOf } from "../../../config/pageDesign.js";
 import { PageDesignView } from "../../boards/pages/PageDesignView";
 import { imageOf } from "../../boards/tools/itemContext";
-import { boardsApi } from "../../services/portfolioService";
+import { readPostBoard } from "../../services/socialPostService";
 import type { BoardItem } from "../../types";
 import { PageLoader } from "../ui/PageLoader";
 import { FramePicture, GUIDE_BAND_WIDTH } from "./GuideSocialPosts";
@@ -52,7 +52,7 @@ export function useSlotItem(boardId: string | null, itemId: string) {
   // The same key as the social posts, so a board shown twice loads once.
   const { data: board, error } = useSWR(
     boardId ? ["guide-social-board", boardId] : null,
-    () => boardsApi.get(boardId ?? ""),
+    () => readPostBoard(boardId ?? ""),
     { refreshInterval: 5000 }
   );
   const items = board?.items ?? [];
@@ -205,7 +205,7 @@ export function useSlotRatios(slots: GuideSlot[]): number[] {
     boards.length > 0 ? ["guide-slot-boards", ...boards] : null,
     async () => {
       const read = await Promise.allSettled(
-        boards.map((id) => boardsApi.get(id))
+        boards.map((id) => readPostBoard(id))
       );
       return new Map(
         read.flatMap((r, i) =>

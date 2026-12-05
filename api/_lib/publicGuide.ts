@@ -1,5 +1,6 @@
 import { kitForSlug } from "../../config/kitSlug.js";
 import { type BrandKitDto, loadKits } from "./brandKitStore.js";
+import { type CollectionItemRow, rowToItemDto } from "./collections.js";
 import type { getSql } from "./db.js";
 import { readBoard } from "./socialClient.js";
 
@@ -54,10 +55,11 @@ const inside = (item: Box, frame: Box) => {
 };
 
 /**
- * A post's board for a public guide's reader: only when the guide is public
- * and the board holds one of its posts, and then only the posts' frames and
- * what sits on them. The guide draws each post from its board, and a board
- * is private, so without this a client saw no posts at all.
+ * A board for a public guide's reader. The guide draws its posts, its cover
+ * and section pictures and its guideline pages from boards, and boards are
+ * private: without this a reader with no sign-in saw none of them. Only a
+ * board the public kit points to is served, and of it only the frames and
+ * items the kit points to, with what sits on those frames.
  */
 export const publicGuideBoard = async (
   sql: Sql,
@@ -65,24 +67,44 @@ export const publicGuideBoard = async (
   boardId: string
 ) => {
   const kit = await publicGuideKit(sql, param);
-  const frameIds = new Set(
-    (kit?.doc.socialPosts ?? [])
-      .filter((post) => post.boardId === boardId)
-      .map((post) => post.frameId)
-  );
-  if (frameIds.size === 0) {
+  // Every id the kit's own document names: its posts', slots' and pages'.
+  const named = kit ? JSON.stringify(kit.doc) : "";
+  if (!(kit && boardId && named.includes(`"${boardId}"`))) {
     return null;
   }
   const board = await readBoard(sql, boardId);
   if (!board) {
     return null;
   }
-  const frames = (board.items as Box[]).filter((item) => frameIds.has(item.id));
+  const items = board.items as Box[];
+  const chosen = items.filter((item) => named.includes(`"${item.id}"`));
+  if (chosen.length === 0) {
+    return null;
+  }
+  const ids = new Set(chosen.map((item) => item.id));
   return {
     ...board,
-    items: (board.items as Box[]).filter(
-      (item) =>
-        frameIds.has(item.id) || frames.some((frame) => inside(item, frame))
+    items: items.filter(
+      (item) => ids.has(item.id) || chosen.some((frame) => inside(item, frame))
     ),
   };
+};
+
+/**
+ * The kit's linked library collection, for a public guide's Imagery: its
+ * pictures only. A collection is admin-only otherwise, so a reader with no
+ * sign-in saw no imagery.
+ */
+export const publicGuideCollection = async (sql: Sql, param: string) => {
+  const kit = await publicGuideKit(sql, param);
+  const id = kit?.doc.libraryCollectionId;
+  if (!id) {
+    return null;
+  }
+  const rows = (await sql`
+    SELECT id, url, kind, width, height, title, alt, sort_order, created_at
+    FROM collection_items WHERE collection_id = ${id}
+    ORDER BY sort_order, created_at
+  `) as CollectionItemRow[];
+  return { id, items: rows.map(rowToItemDto) };
 };

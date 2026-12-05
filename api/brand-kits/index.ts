@@ -33,7 +33,11 @@ import { loadModelDefs } from "../_lib/modelStore.js";
 import { getDb, schema } from "../_lib/orm.js";
 import { outlineFont } from "../_lib/outlineFont.js";
 import { parseJsonBody } from "../_lib/parseBody.js";
-import { publicGuideBoard, publicGuideKit } from "../_lib/publicGuide.js";
+import {
+  publicGuideBoard,
+  publicGuideCollection,
+  publicGuideKit,
+} from "../_lib/publicGuide.js";
 import { replaceLogoUrl } from "../_lib/replaceLogoUrl.js";
 import { withRequestIdentity } from "../_lib/requestIdentity.js";
 import { deleteLook, listLooks, saveLook } from "../_lib/savedLooks.js";
@@ -127,6 +131,9 @@ const publicPicture = (sql: Sql, req: VercelRequest, res: VercelResponse) => {
   if (typeof req.query.signatureLogo === "string") {
     return handleSignatureLogo(sql, req.query.signatureLogo, res);
   }
+  if (typeof req.query.guide === "string" && req.query.collection === "1") {
+    return handlePublicGuideCollection(sql, req.query.guide, res);
+  }
   if (
     typeof req.query.guide === "string" &&
     typeof req.query.board === "string"
@@ -157,7 +164,20 @@ async function handlePublicDesignMd(
   return res.status(200).send(designMdOf(kit));
 }
 
-/** A public guide's post board: its posts' frames only (_lib/publicGuide.ts). */
+/** A public guide's library collection, for its Imagery (_lib/publicGuide.ts). */
+async function handlePublicGuideCollection(
+  sql: Sql,
+  param: string,
+  res: VercelResponse
+) {
+  const collection = await publicGuideCollection(sql, param);
+  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=60");
+  return collection
+    ? res.status(200).json(collection)
+    : res.status(404).json({ error: "This guide has no imagery collection" });
+}
+
+/** A public guide's board: what its kit points to (_lib/publicGuide.ts). */
 async function handlePublicGuideBoard(
   sql: Sql,
   param: string,
