@@ -4,9 +4,10 @@ import { toast } from "sonner";
 import { type LogoEntry, MAX_LOGOS } from "../../../config/brandKit.js";
 import { useBrandKits } from "../../hooks/useBrandKits";
 import { brandKitsApi } from "../../services/brandKitService";
+import { portfolioService } from "../../services/portfolioService";
 import { useActiveBrand } from "../brand/ActiveBrand";
 import { ActionButton } from "./ActionButton";
-import { logoTypeStill } from "./generators/logoType";
+import { logoTypeStill, logoTypeTool } from "./generators/logoType";
 import type { RenderContext, StudioValues } from "./types";
 
 /** The kit's logos with this one added, its name made unique among them. */
@@ -36,10 +37,17 @@ export const withNewLogo = (
  * read it), so nothing saved meanwhile is lost.
  */
 export function KitLogoButton({
+  animated = false,
   main = false,
   name,
   svg,
 }: {
+  /**
+   * The animated logo, kept as the file it is, as an upload in the kit's
+   * Logos is: its motion is its CSS, which the cleaning for drawn logos
+   * would take out.
+   */
+  animated?: boolean;
   /** Saved as the kit's main logo, first in its list. */
   main?: boolean;
   /** What the logo is called in the kit. */
@@ -70,9 +78,19 @@ export function KitLogoButton({
           withNewLogo(fresh.doc.logos, name, "");
           const drawn = svg();
           if (!drawn) {
-            throw new Error("The typeface is still loading. Try again.");
+            throw new Error(
+              "The typeface or the clouds are still loading. Try again."
+            );
           }
-          const url = await brandKitsApi.siteLogo({ svg: drawn });
+          const url = animated
+            ? (
+                await portfolioService.uploadImageFile(
+                  new File([drawn], `${name}.svg`, { type: "image/svg+xml" }),
+                  undefined,
+                  "brand-kits/logos"
+                )
+              ).url
+            : await brandKitsApi.siteLogo({ svg: drawn });
           await brandKitsApi.save(kit.id, {
             ...fresh.doc,
             logos: withNewLogo(fresh.doc.logos, name, url, main),
@@ -100,7 +118,17 @@ export function KitLogoButton({
   );
 }
 
-/** Logo Type's two saves: as one of the kit's logos, or as its main logo. */
+/** The animated logo, once its clouds have loaded; null until then. */
+const cloudsSvg = (values: StudioValues, ctx: RenderContext) => {
+  const svg = logoTypeTool.render(values, ctx);
+  return svg.includes("vsk-sky") ? svg : null;
+};
+
+/**
+ * Logo Type's two saves: as one of the kit's logos (with Clouds on, the
+ * animated logo itself), or as its main logo, always still, since the
+ * site's animated logo is built from that.
+ */
 export function LogoTypeSaves({
   ctx,
   values,
@@ -108,9 +136,16 @@ export function LogoTypeSaves({
   ctx: RenderContext;
   values: StudioValues;
 }) {
+  const clouds = values.clouds === true;
   return (
     <>
-      <KitLogoButton name="Logo type" svg={() => logoTypeStill(values, ctx)} />
+      <KitLogoButton
+        animated={clouds}
+        name={clouds ? "Logo type, clouds" : "Logo type"}
+        svg={() =>
+          clouds ? cloudsSvg(values, ctx) : logoTypeStill(values, ctx)
+        }
+      />
       <KitLogoButton
         main
         name="Logo type"
