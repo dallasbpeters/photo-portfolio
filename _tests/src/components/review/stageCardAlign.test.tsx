@@ -67,3 +67,34 @@ it("adds no attribute for Same as desktop", () => {
   });
   expect(cards?.items[0]).not.toContain("data-align-");
 });
+
+it("centres a card's blocks while its words stay left, on every width", () => {
+  const cards = stageCardMarkup({
+    name: "Stage header",
+    props: {
+      links: [
+        {
+          sectionAlignPhone: "left",
+          sectionBlock: "center",
+          sectionText: "Body words",
+          sectionTitle: "Title words",
+          sectionTitleFont: { textAlign: "left" },
+        },
+      ],
+    },
+    url: `https://app.example.com${STAGE_MODULE_PATH}`,
+  });
+  for (const width of [1200, 390]) {
+    const host = document.createElement("div");
+    host.className = "site-stage-front";
+    host.style.cssText = `position:relative;width:${width}px;height:400px`;
+    host.innerHTML = cards?.items[0] ?? "";
+    document.body.append(host);
+    const article = host.querySelector(".stage-card-content") as Element;
+    expect(getComputedStyle(article).justifyItems).toBe("center");
+    expect(
+      getComputedStyle(host.querySelector("h2") as Element).textAlign
+    ).toBe("left");
+    host.remove();
+  }
+});

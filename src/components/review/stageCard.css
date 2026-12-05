@@ -115,42 +115,81 @@
   container: stage-card / inline-size;
 }
 @container stage-card (max-width: 1023.98px) {
-  .stage-card-content[data-align-tablet="left"] {
+  .stage-card-content[data-align-tablet="left"]:not(
+    [data-block],
+    [data-block-tablet]
+  ) {
     justify-items: start;
   }
   .stage-card-content[data-align-tablet="left"] .stage-card-copy > * {
     text-align: left;
   }
-  .stage-card-content[data-align-tablet="center"] {
+  .stage-card-content[data-align-tablet="center"]:not(
+    [data-block],
+    [data-block-tablet]
+  ) {
     justify-items: center;
   }
   .stage-card-content[data-align-tablet="center"] .stage-card-copy > * {
     text-align: center;
   }
-  .stage-card-content[data-align-tablet="right"] {
+  .stage-card-content[data-align-tablet="right"]:not(
+    [data-block],
+    [data-block-tablet]
+  ) {
     justify-items: end;
   }
   .stage-card-content[data-align-tablet="right"] .stage-card-copy > * {
     text-align: right;
   }
+  .stage-card-content[data-block-tablet="left"] {
+    justify-items: start;
+  }
+  .stage-card-content[data-block-tablet="center"] {
+    justify-items: center;
+  }
+  .stage-card-content[data-block-tablet="right"] {
+    justify-items: end;
+  }
 }
 @container stage-card (max-width: 599.98px) {
-  .stage-card-content[data-align-phone="left"] {
+  .stage-card-content[data-align-phone="left"]:not(
+    [data-block],
+    [data-block-tablet],
+    [data-block-phone]
+  ) {
     justify-items: start;
   }
   .stage-card-content[data-align-phone="left"] .stage-card-copy > * {
     text-align: left;
   }
-  .stage-card-content[data-align-phone="center"] {
+  .stage-card-content[data-align-phone="center"]:not(
+    [data-block],
+    [data-block-tablet],
+    [data-block-phone]
+  ) {
     justify-items: center;
   }
   .stage-card-content[data-align-phone="center"] .stage-card-copy > * {
     text-align: center;
   }
-  .stage-card-content[data-align-phone="right"] {
+  .stage-card-content[data-align-phone="right"]:not(
+    [data-block],
+    [data-block-tablet],
+    [data-block-phone]
+  ) {
     justify-items: end;
   }
   .stage-card-content[data-align-phone="right"] .stage-card-copy > * {
     text-align: right;
+  }
+  .stage-card-content[data-block-phone="left"] {
+    justify-items: start;
+  }
+  .stage-card-content[data-block-phone="center"] {
+    justify-items: center;
+  }
+  .stage-card-content[data-block-phone="right"] {
+    justify-items: end;
   }
 }

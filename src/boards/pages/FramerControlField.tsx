@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useContext, useId, useState } from "react";
 import type {
   FramerControl,
   FramerValue,
@@ -13,6 +13,12 @@ import { FramerFontField } from "./FramerFontField";
 import { FramerImageField } from "./FramerImageField";
 import { PageField, PageNumber, PageSelect } from "./PageFields";
 import { PageSection } from "./PageSection";
+import {
+  CardWidth,
+  cardFieldAt,
+  changeCardAt,
+  HIDDEN_CARD_KEYS,
+} from "./stageCardWidth";
 
 const titleOf = (key: string, control: FramerControl) =>
   control.title || key.replace(/([a-z])([A-Z])/g, "$1 $2");
@@ -273,32 +279,13 @@ function ComplexField({
     );
   }
   if (control.type === "object" && control.controls) {
-    const obj = asObject(current);
     return (
-      <PageSection title={label}>
-        {Object.entries(control.controls).map(([k, c]) => (
-          <ControlField
-            control={c}
-            key={k}
-            name={k}
-            onChange={(v) =>
-              onChange({
-                ...Object.fromEntries(
-                  Object.entries(control.controls ?? {})
-                    .filter(([, nested]) => nested.defaultValue !== undefined)
-                    .map(([key, nested]) => [
-                      key,
-                      nested.defaultValue as FramerValue,
-                    ])
-                ),
-                ...obj,
-                [k]: v,
-              })
-            }
-            value={obj[k]}
-          />
-        ))}
-      </PageSection>
+      <ObjectFields
+        control={control}
+        current={current}
+        label={label}
+        onChange={onChange}
+      />
     );
   }
   if (control.type === "responsiveimage") {
@@ -369,5 +356,53 @@ function ComplexField({
         value={typeof current === "string" ? current : ""}
       />
     </PageField>
+  );
+}
+
+/**
+ * An object's fields. A Stage card's are shown at the width being edited:
+ * its font Align in Phone or Tablet view is that width's own (stageCardWidth).
+ */
+function ObjectFields({
+  control,
+  label,
+  current,
+  onChange,
+}: {
+  control: FramerControl;
+  label: string;
+  current: FramerValue | undefined;
+  onChange: (v: FramerValue) => void;
+}) {
+  const width = useContext(CardWidth);
+  const controls = control.controls ?? {};
+  const card = "sectionAlignPhone" in controls;
+  const obj = {
+    ...Object.fromEntries(
+      Object.entries(controls)
+        .filter(([, nested]) => nested.defaultValue !== undefined)
+        .map(([key, nested]) => [key, nested.defaultValue as FramerValue])
+    ),
+    ...asObject(current),
+  };
+  return (
+    <PageSection title={label}>
+      {Object.entries(controls)
+        // A card's per-width values are edited through its own fields.
+        .filter(([k]) => !(card && HIDDEN_CARD_KEYS.has(k)))
+        .map(([k, c]) => (
+          <ControlField
+            control={c}
+            key={k}
+            name={k}
+            onChange={(v) =>
+              onChange(
+                card ? changeCardAt(obj, k, v, width) : { ...obj, [k]: v }
+              )
+            }
+            value={card ? cardFieldAt(obj, k, width) : obj[k]}
+          />
+        ))}
+    </PageSection>
   );
 }

@@ -4,6 +4,7 @@ import type { PageContentSection } from "../../../config/pageSections.js";
 import { linksToContent } from "../../../config/stageHeader.js";
 import { ControlField } from "./FramerControlField";
 import { FramerBrandContext } from "./FramerImageField";
+import { CardWidth } from "./stageCardWidth";
 import { stageControls } from "./stageControls";
 import type { usePageCanvas } from "./usePageCanvas";
 
@@ -40,16 +41,19 @@ export function StageHeaderFields({
     ) : null;
   return (
     <FramerBrandContext.Provider value={editor.doc ?? null}>
-      {linkButton}
-      {fields.map(([name, control]) => (
-        <ControlField
-          control={control}
-          key={name}
-          name={name}
-          onChange={(value) => set(name, value)}
-          value={props[name]}
-        />
-      ))}
+      {/* A card's font Align in Phone or Tablet view is that width's own. */}
+      <CardWidth.Provider value={editor.breakpoint}>
+        {linkButton}
+        {fields.map(([name, control]) => (
+          <ControlField
+            control={control}
+            key={name}
+            name={name}
+            onChange={(value) => set(name, value)}
+            value={props[name]}
+          />
+        ))}
+      </CardWidth.Provider>
     </FramerBrandContext.Provider>
   );
 }

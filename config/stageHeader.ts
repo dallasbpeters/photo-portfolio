@@ -68,14 +68,24 @@ export const linksToContent = (
   return { ...props, links };
 };
 
-/** A card's words lining up their own way below a width (stageCard.css). */
+/** Where a card's words, or its blocks, line up across it (stageCard.css). */
 export const CARD_ALIGNS = ["same", "left", "center", "right"] as const;
 
-const alignField = (width: "phone" | "tablet") => ({
+/**
+ * Each width's own alignment, kept beside desktop's: the words' (desktop's
+ * is in the fonts) and the blocks' (desktop's is Blocks across). The builder
+ * writes them from the same fields in Phone or Tablet view.
+ */
+export const CARD_WIDTH_KEYS = {
+  align: { phone: "sectionAlignPhone", tablet: "sectionAlignTablet" },
+  block: { phone: "sectionBlockPhone", tablet: "sectionBlockTablet" },
+} as const;
+
+const alignField = (title: string) => ({
   defaultValue: "same",
   options: [...CARD_ALIGNS],
   optionTitles: ["Same as desktop", "Left", "Center", "Right"],
-  title: `Words across (${width})`,
+  title,
   type: "enum",
 });
 
@@ -84,8 +94,17 @@ const alignField = (width: "phone" | "tablet") => ({
  * Menu's link settings: shown in the builder and read by the page runtime.
  */
 export const STAGE_CARD_FIELDS = {
-  sectionAlignPhone: alignField("phone"),
-  sectionAlignTablet: alignField("tablet"),
+  sectionAlignPhone: alignField("Words across (phone)"),
+  sectionAlignTablet: alignField("Words across (tablet)"),
+  sectionBlock: {
+    defaultValue: "same",
+    options: [...CARD_ALIGNS],
+    optionTitles: ["Same as the words", "Left", "Center", "Right"],
+    title: "Blocks across",
+    type: "enum",
+  },
+  sectionBlockPhone: alignField("Blocks across (phone)"),
+  sectionBlockTablet: alignField("Blocks across (tablet)"),
   sectionBodyFont: { title: "Body font", type: "font" },
   sectionCtaLabel: { title: "Button text", type: "string" },
   sectionCtaUrl: { title: "Button link", type: "link" },

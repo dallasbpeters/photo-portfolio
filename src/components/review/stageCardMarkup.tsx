@@ -12,7 +12,11 @@ import {
   cleanSectionFont,
   type SectionFont,
 } from "../../../config/sectionFont.js";
-import { CARD_ALIGNS, STAGE_SLOT_KEYS } from "../../../config/stageHeader.js";
+import {
+  CARD_ALIGNS,
+  CARD_WIDTH_KEYS,
+  STAGE_SLOT_KEYS,
+} from "../../../config/stageHeader.js";
 import { sectionShaderDocument } from "../../boards/pages/PageSectionShader";
 import { Slot } from "./ConceptSlotsView";
 import { ReviewConceptElementView } from "./ReviewConceptElementView";
@@ -89,21 +93,30 @@ const cardJustify = (align: unknown) => {
   return align === "right" || align === "end" ? "--card-justify:end" : "";
 };
 
+/** A stored alignment, or null for "Same as…". */
+const alignOf = (value: FramerValue | undefined) =>
+  CARD_ALIGNS.includes(value as (typeof CARD_ALIGNS)[number]) &&
+  value !== "same"
+    ? String(value)
+    : null;
+
 /**
- * The card's own alignment on tablet and phone, as attributes its CSS reads
- * by the page's width (stageCard.css). "Same as desktop" adds none.
+ * The card's own words and blocks alignment on tablet and phone, as
+ * attributes its CSS reads by the page's width (stageCard.css). "Same as
+ * desktop" adds none.
  */
 const alignAt = (value: Record<string, FramerValue>) =>
+  // Blocks placed on their own stay put when the words move on a phone.
+  (alignOf(value.sectionBlock)
+    ? ` data-block="${alignOf(value.sectionBlock)}"`
+    : "") +
   (["phone", "tablet"] as const)
-    .map((width) => {
-      const key =
-        width === "phone" ? "sectionAlignPhone" : "sectionAlignTablet";
-      const align = value[key];
-      return CARD_ALIGNS.includes(align as (typeof CARD_ALIGNS)[number]) &&
-        align !== "same"
-        ? ` data-align-${width}="${align}"`
-        : "";
-    })
+    .flatMap((width) =>
+      (["align", "block"] as const).map((kind) => {
+        const align = alignOf(value[CARD_WIDTH_KEYS[kind][width]]);
+        return align ? ` data-${kind}-${width}="${align}"` : "";
+      })
+    )
     .join("");
 
 /** A card's own background color, under its picture and shader. */
@@ -254,7 +267,10 @@ function markup(value: FramerValue | undefined, opening = false): string {
     [
       image,
       `color:${ink && !BREAKS_CSS.test(ink) ? ink : "#faf9f6"}`,
-      cardJustify(heading?.textAlign ?? bodyFont?.textAlign),
+      // Blocks sit where Blocks across says, else where the words line up.
+      cardJustify(
+        alignOf(value.sectionBlock) ?? heading?.textAlign ?? bodyFont?.textAlign
+      ),
       cardFill(string("sectionFill")),
     ]
       .filter(Boolean)
