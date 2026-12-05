@@ -12,7 +12,6 @@ import {
   slotStyleProp,
 } from "./conceptSlots.js";
 import { KIND_COMPONENT_PROPS } from "./conceptStyleProps.js";
-
 import {
   type ConceptCellLook,
   type ConceptTable,
@@ -23,6 +22,7 @@ import {
   cleanTable,
   tableOf,
 } from "./conceptTable.js";
+import { withTextStyle } from "./conceptTextStyle.js";
 import { cleanTooltip } from "./conceptTooltip.js";
 import { newItemId } from "./proposal.js";
 import type { ReviewDoc } from "./review.js";
@@ -86,7 +86,6 @@ export type ConceptStyleProp =
   | "toastClose"
   | "tableContents"
   | "headerText"
-  | "wordStyles"
   | SlotStyleProp
   | ConceptStyleKey;
 
@@ -345,7 +344,7 @@ export const applyConceptStyle = (
   if (!style || style.kind !== element.kind) {
     return element;
   }
-  return applyLinkedStyle(element, style);
+  return withTextStyle(applyLinkedStyle(element, style), styles);
 };
 
 /**
@@ -453,10 +452,7 @@ export const columnStyleOf = (
   return undefined;
 };
 
-/**
- * A table's tag, chip and button columns, each given its kit style's current
- * look. A style that is gone leaves the column's last look in place.
- */
+/** A table's tag, chip and button columns in their kit styles' current looks. */
 export const applyColumnStyles = (
   element: ReviewConceptElement,
   styles: ConceptStyle[]
@@ -696,7 +692,10 @@ export const styleElement = (
       linked
     );
   let styled = applyColumnStyles(
-    componentStyle ? applyLinkedStyle(element, componentStyle) : element,
+    withTextStyle(
+      componentStyle ? applyLinkedStyle(element, componentStyle) : element,
+      styles
+    ),
     styles
   );
   // A composite style supplies the default child styles as well as its own
@@ -768,10 +767,7 @@ export const applyConceptStyles = (
 const same = (a: unknown, b: unknown): boolean =>
   JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
-/**
- * An edit to a linked element, with the style settings it changes added to
- * the element's overrides, so the style stops setting them.
- */
+/** An edit to a linked element, the style settings it changes now its own. */
 export const withOverrides = (
   element: ReviewConceptElement,
   patch: Partial<ReviewConceptElement>

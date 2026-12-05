@@ -13,17 +13,26 @@ import { ConceptField } from "./ConceptControls";
 import { ConceptLinkField } from "./ConceptLinkField";
 import { WordStyleFields } from "./WordStyleFields";
 
+/** Kinds whose words are drawn as words, so each can take its own type. */
+const WORDED = new Set(["badge", "button", "label", "link", "tag"]);
+
 export function ReviewConceptContentField({
   element,
   onChange,
   showTitle = true,
   showBody = true,
+  showWords = true,
 }: {
   element: ReviewConceptElement;
   onChange: (patch: Partial<ReviewConceptElement>) => void;
   showTitle?: boolean;
   showBody?: boolean;
+  /** Each word's own type (WordStyleFields): when the kit lets it change. */
+  showWords?: boolean;
 }) {
+  const words = showWords ? (
+    <WordStyleFields element={element} onChange={onChange} />
+  ) : null;
   if (element.kind === "text") {
     return (
       <>
@@ -36,7 +45,7 @@ export function ReviewConceptContentField({
             value={element.text}
           />
         </label>
-        <WordStyleFields element={element} onChange={onChange} />
+        {words}
         <ConceptLinkField element={element} onChange={onChange} />
       </>
     );
@@ -106,6 +115,7 @@ export function ReviewConceptContentField({
             />
           </label>
         ) : null}
+        {element.kind === "card" ? words : null}
       </>
     );
   }
@@ -126,6 +136,7 @@ export function ReviewConceptContentField({
           value={element.text}
         />
       </ConceptField>
+      {WORDED.has(element.kind) ? words : null}
       <ConceptLinkField element={element} onChange={onChange} />
     </>
   );

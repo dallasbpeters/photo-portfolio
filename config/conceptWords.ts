@@ -25,7 +25,12 @@ export interface WordStyle {
 }
 
 export interface WordStyled {
-  /** Text only: words set in their own type (conceptWords.ts). */
+  /**
+   * The kit's Text component this one's words are set in: its typeface,
+   * size, weight, line height and word styles (conceptTextStyle.ts).
+   */
+  textStyleId?: string;
+  /** Words set in their own type (conceptWords.ts). */
   wordStyles?: WordStyle[];
 }
 
@@ -33,6 +38,7 @@ export const MAX_WORD_STYLES = 200;
 export const WORD_WEIGHTS = [100, 200, 300, 400, 500, 600, 700, 800, 900];
 
 const SPACE = /(\s+)/;
+const STYLE_ID = /^[a-z0-9-]{1,64}$/i;
 const BLANK = /^\s+$/;
 
 /** The text as words and the space between them, each word numbered. */
@@ -56,51 +62,66 @@ export const textWords = (
 export const setsAnything = (style: Omit<WordStyle, "word">): boolean =>
   Object.values(style).some((v) => v !== undefined);
 
+type FaceCheck = (
+  family: unknown,
+  ref: unknown,
+  id: unknown,
+  v?: unknown
+) => Face;
+
+/** One word's style, kept when it is well formed and sets something. */
+const cleanWord = (item: unknown, face: FaceCheck): WordStyle | null => {
+  const w = item as Partial<WordStyle> | null;
+  if (!(w && Number.isInteger(w.word) && (w.word ?? -1) >= 0)) {
+    return null;
+  }
+  const look: Omit<WordStyle, "word"> = {
+    ...(isHex(w.color) ? { color: w.color } : {}),
+    ...(w.face && typeof w.face === "object"
+      ? {
+          face: face(
+            w.face.fontFamily,
+            w.face.fontRef,
+            w.face.fontId,
+            w.face.fontVar
+          ),
+        }
+      : {}),
+    ...(typeof w.fontSize === "number"
+      ? { fontSize: bounded(w.fontSize, 6, 400, 16) }
+      : {}),
+    ...(WORD_WEIGHTS.includes(w.fontWeight as number)
+      ? { fontWeight: w.fontWeight }
+      : {}),
+    ...(typeof w.italic === "boolean" ? { italic: w.italic } : {}),
+  };
+  return setsAnything(look) ? { word: w.word as number, ...look } : null;
+};
+
 /**
  * The word styles kept: each word once (the last style given wins), with
  * only well-formed values. `face` checks a typeface (fontSelection).
  */
 export const cleanWords = (
   raw: Partial<ReviewConceptElement>,
-  face: (family: unknown, ref: unknown, id: unknown, v?: unknown) => Face
+  face: FaceCheck
 ): WordStyled => {
+  const textStyle =
+    typeof raw.textStyleId === "string" && STYLE_ID.test(raw.textStyleId)
+      ? { textStyleId: raw.textStyleId }
+      : {};
   if (!Array.isArray(raw.wordStyles)) {
-    return {};
+    return textStyle;
   }
   const kept = new Map<number, WordStyle>();
   for (const item of raw.wordStyles.slice(0, MAX_WORD_STYLES * 2)) {
-    const w = item as Partial<WordStyle> | null;
-    if (!(w && Number.isInteger(w.word) && (w.word ?? -1) >= 0)) {
-      continue;
-    }
-    const style: WordStyle = {
-      word: w.word as number,
-      ...(isHex(w.color) ? { color: w.color } : {}),
-      ...(w.face && typeof w.face === "object"
-        ? {
-            face: face(
-              w.face.fontFamily,
-              w.face.fontRef,
-              w.face.fontId,
-              w.face.fontVar
-            ),
-          }
-        : {}),
-      ...(typeof w.fontSize === "number"
-        ? { fontSize: bounded(w.fontSize, 6, 400, 16) }
-        : {}),
-      ...(WORD_WEIGHTS.includes(w.fontWeight as number)
-        ? { fontWeight: w.fontWeight }
-        : {}),
-      ...(typeof w.italic === "boolean" ? { italic: w.italic } : {}),
-    };
-    const { word: _w, ...rest } = style;
-    if (setsAnything(rest)) {
+    const style = cleanWord(item, face);
+    if (style) {
       kept.set(style.word, style);
     }
   }
   const wordStyles = [...kept.values()]
     .sort((a, b) => a.word - b.word)
     .slice(0, MAX_WORD_STYLES);
-  return wordStyles.length ? { wordStyles } : {};
+  return wordStyles.length ? { ...textStyle, wordStyles } : textStyle;
 };

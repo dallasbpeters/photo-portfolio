@@ -12,7 +12,11 @@ const ICON_PROPS: readonly ConceptStyleProp[] = [
   "iconSize",
   "iconColor",
 ];
-const BUTTON_PROPS: readonly ConceptStyleProp[] = ["text", ...ICON_PROPS];
+const BUTTON_PROPS: readonly ConceptStyleProp[] = [
+  "text",
+  "wordStyles",
+  ...ICON_PROPS,
+];
 export const KIND_COMPONENT_PROPS: Record<
   ReviewConceptElementKind,
   readonly ConceptStyleProp[]
@@ -35,6 +39,7 @@ export const KIND_COMPONENT_PROPS: Record<
     "title",
     "body",
     "text",
+    "wordStyles",
     ...CARD_STYLE_KEYS,
     "fullHeight",
     "dividers",
@@ -50,8 +55,8 @@ export const KIND_COMPONENT_PROPS: Record<
   icon: ["iconName", "iconSize", "iconColor"],
   image: [...IMAGE_STYLE_KEYS],
   input: ["text"],
-  label: ["text"],
-  link: ["text"],
+  label: ["text", "wordStyles"],
+  link: ["text", "wordStyles"],
   logo: ["logoUrl", "logoHeight"],
   menu: ["text", "menuLook", "options"],
   navbar: [],

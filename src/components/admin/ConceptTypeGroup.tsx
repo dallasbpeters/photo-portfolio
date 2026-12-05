@@ -20,6 +20,43 @@ const SIZE_LABELS: Partial<Record<ReviewConceptElement["kind"], string>> = {
   icon: "Icon size",
 };
 
+/**
+ * The kit Text component this component's words are set in (brand kit
+ * only): its typeface, size, weight, line height and word styles become
+ * this component's (conceptTextStyle.ts).
+ */
+function TextComponentField({
+  brandDoc,
+  element,
+  onChange,
+  shown,
+}: {
+  brandDoc?: BrandKitDoc | null;
+  element: ReviewConceptElement;
+  onChange: (patch: Partial<ReviewConceptElement>) => void;
+  shown: boolean;
+}) {
+  const texts = (brandDoc?.componentStyles ?? []).filter(
+    (s) => s.kind === "text" && s.id !== element.styleId
+  );
+  if (!(shown && texts.length && element.kind !== "text")) {
+    return null;
+  }
+  return (
+    <ConceptField label="Text component" wide>
+      <ConceptSelect
+        label="Text component"
+        onChange={(id) => onChange({ textStyleId: id || undefined })}
+        options={[
+          { label: "None: its own type", value: "" },
+          ...texts.map((s) => ({ label: s.name, value: s.id })),
+        ]}
+        value={element.textStyleId ?? ""}
+      />
+    </ConceptField>
+  );
+}
+
 function AlignField({
   element,
   onChange,
@@ -77,9 +114,18 @@ export function TypeGroup({
   if (!shown) {
     return null;
   }
+  const textPick = (
+    <TextComponentField
+      brandDoc={brandDoc}
+      element={element}
+      onChange={onChange}
+      shown={canEditProp("textStyleId")}
+    />
+  );
   if (element.kind === "card") {
     return (
       <>
+        {textPick}
         <CardTypeGroups
           brandDoc={brandDoc}
           canEditAnyProp={canEditAnyProp}
@@ -97,6 +143,7 @@ export function TypeGroup({
   }
   return (
     <ConceptGroup compact name="Type">
+      {textPick}
       {canEditAnyProp("fontFamily", "fontId", "fontRef") ? (
         <ConceptFontField
           brandDoc={brandDoc}

@@ -9,6 +9,7 @@ import { iconSizeOf } from "../../../config/conceptKinds.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { useIconLibrary } from "../../cms/iconLibrary";
 import { iconFrom, useIconMap } from "../../cms/useIconMap";
+import { ConceptWords } from "./ConceptWords";
 
 /**
  * One icon from the site's Hugeicons set. The map loads in its own chunk, so
@@ -140,7 +141,15 @@ export function ConceptIconText({
           svg={element.iconSvg}
         />
       ) : null}
-      {iconOnly ? null : <span>{text || fallback}</span>}
+      {iconOnly ? null : (
+        <span>
+          {text && element.wordStyles?.length ? (
+            <ConceptWords styles={element.wordStyles} text={text} />
+          ) : (
+            text || fallback
+          )}
+        </span>
+      )}
       {end ? (
         <ConceptIcon
           color={element.iconColor}

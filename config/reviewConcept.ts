@@ -354,6 +354,8 @@ export const ELEMENT_STYLE_KEYS = [
   "logoUrl", // A Logo style sets which of the kit's logos, and its height.
   "logoHeight",
   ...IMAGE_STYLE_KEYS,
+  "textStyleId", // Its words' kit Text component, and their own type.
+  "wordStyles",
 ] as const satisfies readonly (keyof ReviewConceptElement)[];
 
 export const CONCEPT_STYLE_KEYS = [
@@ -420,10 +422,7 @@ export interface ReviewConcept {
   itemWidth?: number;
   padding: number;
   radius: number;
-  /**
-   * Horizontal only: one line that scrolls sideways, rather than wrapping
-   * onto new lines when it runs out of width.
-   */
+  /** Horizontal only: one line that scrolls sideways rather than wrapping. */
   scroll?: boolean;
   /** Step one's caption, when the concept is a sequence (conceptSteps.ts). */
   stepCaption?: string;
@@ -639,7 +638,7 @@ export const cleanElement = (
     paddingY: bounded(raw.paddingY, 0, Number.POSITIVE_INFINITY, 10),
     radius: bounded(raw.radius, 0, 60, 4),
     ...(kind === "card" ? cleanCard(raw, fontSelection) : {}),
-    ...(kind === "text" ? cleanWords(raw, fontSelection) : {}),
+    ...cleanWords(raw, fontSelection),
     ...cleanBox(kind, raw),
     ...(kind === "checkbox" ? cleanCheckbox(raw) : {}),
     ...(kind === "toast" || kind === "alert" ? cleanToast(raw) : {}),

@@ -119,6 +119,7 @@ function EditableContent({
       onChange={onChange}
       showBody={showCardBody}
       showTitle={showCardTitle}
+      showWords={canEditProp("wordStyles")}
     />
   ) : null;
 }
@@ -213,10 +214,7 @@ function ContentGroup({
   );
 }
 
-/**
- * What only some kinds have, above the shared look: a table's columns, rows,
- * header and borders; the content of the rest; a checkbox's box; an icon.
- */
+/** What only some kinds have: a table's columns, content, a checkbox, an icon. */
 // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: each conditional is a separate component capability and prop gate
 function KindGroups({
   brandDoc,

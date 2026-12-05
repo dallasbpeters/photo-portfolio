@@ -3,7 +3,10 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { createConceptElement } from "../../../../config/conceptDefaults.js";
-import { componentPropOptionsForKind } from "../../../../config/conceptStyle.js";
+import {
+  componentPropOptionsForKind,
+  styleElement,
+} from "../../../../config/conceptStyle.js";
 import { textWords } from "../../../../config/conceptWords.js";
 import {
   cleanElement,
@@ -153,4 +156,91 @@ it("styles a word of a text nested in a card, and the card draws it", async () =
   const drawn = host.querySelector<HTMLElement>('article [data-word="1"]');
   expect(drawn?.textContent).toBe("scientific");
   expect(Number(getComputedStyle(drawn as HTMLElement).fontWeight)).toBe(800);
+});
+
+const headline = {
+  id: "text-headline",
+  kind: "text" as const,
+  look: {
+    fontFamily: "serif" as const,
+    fontSize: 30,
+    fontWeight: 700 as const,
+    lineHeight: 1.1,
+    wordStyles: [{ color: "#aa2200", italic: true, word: 0 }],
+  },
+  name: "Headline",
+};
+
+it("sets a component's words in the kit Text component it picks", () => {
+  const buttonStyle = {
+    id: "button-cta",
+    kind: "button" as const,
+    look: { background: "#000000", textStyleId: "text-headline" },
+    name: "CTA",
+    overridableProps: ["text" as const, "wordStyles" as const],
+  };
+  const button = cleanElement({
+    ...createConceptElement("button"),
+    fontSize: 14,
+    styleId: "button-cta",
+    text: "Book a call",
+  });
+  const styled = styleElement(button, [headline, buttonStyle] as never);
+  expect(styled).toMatchObject({
+    fontFamily: "serif",
+    fontSize: 30,
+    fontWeight: 700,
+    lineHeight: 1.1,
+    textStyleId: "text-headline",
+    wordStyles: [{ color: "#aa2200", italic: true, word: 0 }],
+  });
+  // The button draws its first word in the Text component's word style.
+  act(() => root.render(<ReviewConceptElementView element={styled} />));
+  const word = host.querySelector<HTMLElement>('button [data-word="0"]');
+  expect(word?.textContent).toBe("Book");
+  expect(getComputedStyle(word as HTMLElement).fontStyle).toBe("italic");
+  // A copy's own word styles win over the Text component's.
+  const own = styleElement(
+    {
+      ...button,
+      overrides: ["wordStyles"],
+      wordStyles: [{ fontWeight: 900, word: 2 }],
+    },
+    [headline, buttonStyle] as never
+  );
+  expect(own.wordStyles).toEqual([{ fontWeight: 900, word: 2 }]);
+});
+
+it("shows a button's word chips only where the kit lets copies change them", () => {
+  const exposed = {
+    id: "button-a",
+    kind: "button" as const,
+    look: {},
+    name: "A",
+    overridableProps: ["text" as const, "wordStyles" as const],
+  };
+  const closed = {
+    ...exposed,
+    id: "button-b",
+    overridableProps: ["text" as const],
+  };
+  const draw = (styleId: string) =>
+    act(() =>
+      root.render(
+        <ReviewConceptElementFields
+          element={cleanElement({
+            ...createConceptElement("button"),
+            styleId,
+            text: "Book a call",
+          })}
+          initiallyOpen
+          onChange={() => undefined}
+          styles={[exposed, closed] as never}
+        />
+      )
+    );
+  draw("button-a");
+  expect(host.querySelectorAll(".word-styles__word")).toHaveLength(3);
+  draw("button-b");
+  expect(host.querySelector(".word-styles")).toBeNull();
 });
