@@ -1,10 +1,15 @@
-import { fontRefId, isUploadedFontCss } from "../../config/fontRef.js";
+import {
+  fontRefId,
+  isUploadedFontCss,
+  parseFontRef,
+} from "../../config/fontRef.js";
 import {
   type FontCut,
   fontFaceCss,
   fontFileType,
   fontFormat,
   fontSlug,
+  mergeFontSheets,
 } from "../../config/fontUpload.js";
 import { apiBase, authStorage } from "./portfolioService";
 import { sessionProblem, uploadFailure } from "./uploadSession";
@@ -82,6 +87,57 @@ export const uploadFontFamily = async (
       source: "upload",
       url: css.url,
     });
+  } catch (err) {
+    throw uploadFailure(err);
+  }
+};
+
+/**
+ * Several uploads of one family (a weight at a time) joined into one: a
+ * new stylesheet declaring every cut they hold. Returns its font ref and
+ * the weights it has. The font files stay where they are.
+ */
+export const mergeUploadedFamily = async (
+  family: string,
+  refs: string[]
+): Promise<{ ref: string; weights: number[] }> => {
+  const token = authStorage.getToken();
+  const problem = sessionProblem(token);
+  if (problem) {
+    throw new Error(problem);
+  }
+  const urls = refs
+    .map((ref) => parseFontRef(ref))
+    .flatMap((ref) => (ref?.source === "upload" && ref.url ? [ref.url] : []));
+  const sheets = await Promise.all(
+    urls.map(async (url) => {
+      const res = await fetch(url);
+      if (!res.ok) {
+        throw new Error(`Couldn't read ${family}'s stylesheet`);
+      }
+      return res.text();
+    })
+  );
+  const { css, weights } = mergeFontSheets(sheets);
+  const { upload } = await import("@vercel/blob/client");
+  try {
+    const sheet = await upload(
+      `brand-fonts/${fontSlug(family)}.css`,
+      new Blob([css], { type: "text/css" }),
+      {
+        access: "public",
+        clientPayload: token ?? "",
+        contentType: "text/css",
+        handleUploadUrl: `${apiBase()}/api/upload`,
+      }
+    );
+    if (!isUploadedFontCss(sheet.url)) {
+      throw new Error("The font stylesheet landed somewhere unexpected");
+    }
+    return {
+      ref: fontRefId({ family, kitId: null, source: "upload", url: sheet.url }),
+      weights,
+    };
   } catch (err) {
     throw uploadFailure(err);
   }

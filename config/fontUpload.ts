@@ -129,3 +129,33 @@ export const fontFaceCss = (family: string, cuts: FontCut[]): string =>
         `@font-face {\n  font-family: "${family}";\n  src: url("${cut.url}") format("${cut.format}");\n  font-weight: ${cut.weight};\n  font-style: ${cut.style};\n  font-display: swap;\n}\n`
     )
     .join("\n");
+
+const FACE_BLOCK = /@font-face\s*\{[^}]*\}/g;
+const FACE_WEIGHT = /font-weight:\s*(\d+)/;
+const FACE_STYLE = /font-style:\s*(italic|oblique|normal)/;
+
+/**
+ * Several stylesheets of one uploaded family as one: every cut each
+ * declares, a later one winning where two declare the same weight and
+ * style. So a family uploaded a weight at a time becomes one family with
+ * all its weights, and text set in it takes the weight it asks for.
+ */
+export const mergeFontSheets = (
+  sheets: string[]
+): { css: string; weights: number[] } => {
+  const cuts = new Map<string, { block: string; weight: number }>();
+  for (const sheet of sheets) {
+    for (const block of sheet.match(FACE_BLOCK) ?? []) {
+      const weight = Number(block.match(FACE_WEIGHT)?.[1] ?? 400);
+      const style = block.match(FACE_STYLE)?.[1] ?? "normal";
+      cuts.set(`${weight}:${style}`, { block, weight });
+    }
+  }
+  const ordered = [...cuts.entries()].sort(([a], [b]) => a.localeCompare(b));
+  return {
+    css: `${ordered.map(([, cut]) => cut.block).join("\n\n")}\n`,
+    weights: [...new Set(ordered.map(([, cut]) => cut.weight))].sort(
+      (a, b) => a - b
+    ),
+  };
+};

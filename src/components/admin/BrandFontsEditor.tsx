@@ -32,6 +32,11 @@ import { Input } from "../ui/input";
 import { AppFontList } from "./AppFontList";
 import { FontshareSearch } from "./FontshareSearch";
 import { FontUploadPanel } from "./FontUploadPanel";
+import {
+  combineUploads,
+  RepeatedUploads,
+  repeatedUploads,
+} from "./UploadedFamilies";
 import "./BrandFontsEditor.css";
 
 /**
@@ -386,6 +391,19 @@ export function TypefaceEditor({
       replace(replacing, entry);
       return;
     }
+    const next = { ...doc, typefaces: [...doc.typefaces, entry] };
+    if (repeatedUploads(next).includes(entry.name.trim())) {
+      // Another weight of a family already uploaded: it joins that family.
+      combineUploads(next, entry.name)
+        .then((joined) => {
+          onChange(joined);
+          toast.success(`${entry.name} has its new weights`);
+        })
+        .catch((err: unknown) =>
+          toast.error(err instanceof Error ? err.message : "Upload failed")
+        );
+      return;
+    }
     if (full) {
       toast.error(`${MAX_TYPEFACES} typefaces is the most a kit can hold`);
       return;
@@ -430,6 +448,7 @@ export function TypefaceEditor({
           replacing={replacing === index}
         />
       ))}
+      <RepeatedUploads doc={doc} onChange={onChange} />
       {doc.typefaces.length === 0 ? (
         <p className="brand-kit__hint">
           No typefaces yet. Open a font catalog below and click a font to add
