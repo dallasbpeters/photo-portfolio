@@ -584,7 +584,7 @@
   align-items: flex-start;
   padding: calc(var(--spacing) * 6);
   color: #172033;
-  background: #f2f4f7;
+  background: transparent;
 }
 
 .brand-kit-components__style .brand-kit-components__sample {
