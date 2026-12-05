@@ -37,6 +37,12 @@ const SPRITE_HEIGHTS = {
   "cloud-sprite-8": 187,
 };
 const SPRITE_WIDTH = 360;
+/**
+ * How tall "skai" was in the logo the clouds were sized for. The clouds are
+ * scaled by the logo's own "skai" against this, so they look the same on a
+ * logo drawn at any size (Logo Type draws at type size, not this one's).
+ */
+const CLOUD_SKAI_HEIGHT = 115;
 const DRAW_DELAYS = [1.5, 1.72, 1.94, 2.16];
 
 const r = (n) => Math.round(n * 10) / 10;
@@ -142,7 +148,9 @@ export const buildReveal = (logoSvg, sprites, { tone } = {}) => {
     )
     .join("\n");
 
-  const cloudTags = CLOUDS.map(([name, scale, at, opacity, seconds, phase]) => {
+  const fit = skaiH / CLOUD_SKAI_HEIGHT;
+  const cloudTags = CLOUDS.map(([name, size, at, opacity, seconds, phase]) => {
+    const scale = r(size * fit * 1000) / 1000;
     const w = SPRITE_WIDTH * scale;
     const start = skaiBox.minX - w; // right edge just left of the "s"
     const travel = skaiBox.maxX + 6 - start; // until the left edge clears the "i"
