@@ -1,0 +1,156 @@
+import { act, useState } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { userEvent } from "vitest/browser";
+import { createConceptElement } from "../../../../config/conceptDefaults.js";
+import { componentPropOptionsForKind } from "../../../../config/conceptStyle.js";
+import { textWords } from "../../../../config/conceptWords.js";
+import {
+  cleanElement,
+  type ReviewConceptElement,
+} from "../../../../config/reviewConcept.js";
+import { ReviewConceptElementFields } from "../../../../src/components/admin/ReviewConceptElementFields";
+import { ReviewConceptElementView } from "../../../../src/components/review/ReviewConceptElementView";
+
+(
+  globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
+).IS_REACT_ACT_ENVIRONMENT = true;
+
+let host: HTMLDivElement;
+let root: Root;
+
+beforeEach(() => {
+  host = document.createElement("div");
+  host.style.width = "520px";
+  document.body.append(host);
+  root = createRoot(host);
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  host.remove();
+});
+
+const rgb = (hex: string) => {
+  const probe = document.createElement("i");
+  probe.style.color = hex;
+  document.body.append(probe);
+  const value = getComputedStyle(probe).color;
+  probe.remove();
+  return value;
+};
+
+const words = (patch: Partial<ReviewConceptElement> = {}) =>
+  cleanElement({
+    ...createConceptElement("text"),
+    text: "Where scientific knowledge",
+    ...patch,
+  });
+
+it("numbers a text's words and keeps only well-formed word styles", () => {
+  expect(
+    textWords("Where  scientific\nknowledge")
+      .filter((p) => !p.space)
+      .map((p) => [p.word, p.text])
+  ).toEqual([
+    [0, "Where"],
+    [1, "scientific"],
+    [2, "knowledge"],
+  ]);
+  const kept = words({
+    wordStyles: [
+      { color: "#aa2200", fontWeight: 700, word: 1 },
+      { fontWeight: 650, word: 2 },
+      { color: "nope", word: 0 },
+      { italic: true, word: -1 },
+    ] as never,
+  });
+  expect(kept.wordStyles).toEqual([
+    { color: "#aa2200", fontWeight: 700, word: 1 },
+  ]);
+});
+
+it("draws a styled word in its own type, the rest as the text", () => {
+  act(() =>
+    root.render(
+      <ReviewConceptElementView
+        element={words({
+          color: "#333333",
+          fontWeight: 400,
+          wordStyles: [
+            { color: "#aa2200", fontWeight: 700, italic: true, word: 1 },
+          ],
+        })}
+      />
+    )
+  );
+  const word = host.querySelector<HTMLElement>('[data-word="1"]');
+  expect(word?.textContent).toBe("scientific");
+  const look = getComputedStyle(word as HTMLElement);
+  expect(look.color).toBe(rgb("#aa2200"));
+  expect(Number(look.fontWeight)).toBe(700);
+  expect(look.fontStyle).toBe("italic");
+  expect(host.textContent).toBe("Where scientific knowledge");
+  expect(host.querySelectorAll("[data-word]")).toHaveLength(1);
+});
+
+it("lets a kit component's copies change its text's word styles", () => {
+  expect(componentPropOptionsForKind("text")).toContain("wordStyles");
+});
+
+let latest: ReviewConceptElement | null = null;
+
+function Harness() {
+  const [card, setCard] = useState<ReviewConceptElement>(() => ({
+    ...createConceptElement("card"),
+    slots: { body: { elements: [words({ id: "copy" })] } },
+  }));
+  latest = card;
+  return (
+    <>
+      <ReviewConceptElementFields
+        element={card}
+        onChange={(patch) => setCard((c) => ({ ...c, ...patch }))}
+        onDuplicate={() => undefined}
+        onRemove={() => undefined}
+        showAllProps
+      />
+      <ReviewConceptElementView element={card} />
+    </>
+  );
+}
+
+it("styles a word of a text nested in a card, and the card draws it", async () => {
+  act(() => root.render(<Harness />));
+  const child = host.querySelector<HTMLElement>('section[aria-label="text"]');
+  if (!child) {
+    throw new Error("No nested text");
+  }
+  if (!child.querySelector(".word-styles")) {
+    await userEvent.click(
+      child.querySelector("header button") as HTMLButtonElement
+    );
+  }
+  const chip = [
+    ...child.querySelectorAll<HTMLButtonElement>(".word-styles__word"),
+  ].find((b) => b.textContent === "scientific");
+  await userEvent.click(chip as HTMLButtonElement);
+  const weight = child.querySelector<HTMLElement>('[aria-label="Word weight"]');
+  await userEvent.click(weight as HTMLElement);
+  const option = await vi.waitFor(() => {
+    const match = [
+      ...document.querySelectorAll<HTMLElement>('[role="option"]'),
+    ].find((o) => o.textContent === "800");
+    if (!match) {
+      throw new Error("No 800 option");
+    }
+    return match;
+  });
+  await userEvent.click(option);
+  expect(latest?.slots?.body?.elements[0]?.wordStyles).toEqual([
+    { fontWeight: 800, word: 1 },
+  ]);
+  const drawn = host.querySelector<HTMLElement>('article [data-word="1"]');
+  expect(drawn?.textContent).toBe("scientific");
+  expect(Number(getComputedStyle(drawn as HTMLElement).fontWeight)).toBe(800);
+});

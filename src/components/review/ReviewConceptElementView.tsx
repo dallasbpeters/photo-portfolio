@@ -26,6 +26,7 @@ import { ConceptIcon, ConceptIconText } from "./ConceptIcon";
 import { ConceptItemFrame } from "./ConceptItemFrame";
 import { ImagePreview, LogoPreview } from "./ConceptMediaPreview";
 import { ConceptTooltip } from "./ConceptTooltip";
+import { ConceptWords } from "./ConceptWords";
 import { conceptMenuProps } from "./conceptMenuStyle";
 import { marksFor, useSequenceMarks } from "./conceptSequence";
 import { FramerFrame } from "./FramerFrame";
@@ -528,7 +529,15 @@ function ElementBody({ element }: { element: ReviewConceptElement }) {
         </div>
       );
     default:
-      return <div style={{ ...style, whiteSpace: "pre-line" }}>{text}</div>;
+      return (
+        <div style={{ ...style, whiteSpace: "pre-line" }}>
+          {element.wordStyles?.length ? (
+            <ConceptWords styles={element.wordStyles} text={text} />
+          ) : (
+            text
+          )}
+        </div>
+      );
   }
 }
 

@@ -86,6 +86,7 @@ export type ConceptStyleProp =
   | "toastClose"
   | "tableContents"
   | "headerText"
+  | "wordStyles"
   | SlotStyleProp
   | ConceptStyleKey;
 

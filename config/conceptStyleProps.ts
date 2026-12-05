@@ -76,7 +76,7 @@ export const KIND_COMPONENT_PROPS: Record<
   table: ["tableBorders", "tableHeader", "tableContents"],
   tabs: ["text", "tabLook", "options"],
   tag: BUTTON_PROPS,
-  text: ["text"],
+  text: ["text", "wordStyles"],
   textarea: ["text"],
   toast: ["text", "toastAction", "toastClose"],
   tooltip: ["text"],

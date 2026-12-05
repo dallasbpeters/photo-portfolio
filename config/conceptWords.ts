@@ -1,0 +1,106 @@
+import { bounded, isHex } from "./conceptValues.js";
+import type { ReviewConceptElement } from "./reviewConcept.js";
+
+/**
+ * A text's words, each with its own type where it is set: a word in
+ * another typeface, weight, size or color ("Where *scientific* knowledge").
+ * Kept by the word's place in the text (0 for the first word), so editing
+ * the words keeps each style on the word in that place.
+ */
+
+type Face = Pick<
+  ReviewConceptElement,
+  "fontFamily" | "fontId" | "fontRef" | "fontVar"
+>;
+
+export interface WordStyle {
+  color?: string;
+  /** The word's typeface; without it, the text's own. */
+  face?: Face;
+  fontSize?: number;
+  fontWeight?: number;
+  italic?: boolean;
+  /** Which word: its place among the text's words, from 0. */
+  word: number;
+}
+
+export interface WordStyled {
+  /** Text only: words set in their own type (conceptWords.ts). */
+  wordStyles?: WordStyle[];
+}
+
+export const MAX_WORD_STYLES = 200;
+export const WORD_WEIGHTS = [100, 200, 300, 400, 500, 600, 700, 800, 900];
+
+const SPACE = /(\s+)/;
+const BLANK = /^\s+$/;
+
+/** The text as words and the space between them, each word numbered. */
+export const textWords = (
+  text: string
+): { space: boolean; text: string; word: number }[] => {
+  let word = -1;
+  return text
+    .split(SPACE)
+    .filter((part) => part !== "")
+    .map((part) => {
+      const space = BLANK.test(part);
+      if (!space) {
+        word += 1;
+      }
+      return { space, text: part, word: space ? -1 : word };
+    });
+};
+
+/** Whether a word style sets anything. */
+export const setsAnything = (style: Omit<WordStyle, "word">): boolean =>
+  Object.values(style).some((v) => v !== undefined);
+
+/**
+ * The word styles kept: each word once (the last style given wins), with
+ * only well-formed values. `face` checks a typeface (fontSelection).
+ */
+export const cleanWords = (
+  raw: Partial<ReviewConceptElement>,
+  face: (family: unknown, ref: unknown, id: unknown, v?: unknown) => Face
+): WordStyled => {
+  if (!Array.isArray(raw.wordStyles)) {
+    return {};
+  }
+  const kept = new Map<number, WordStyle>();
+  for (const item of raw.wordStyles.slice(0, MAX_WORD_STYLES * 2)) {
+    const w = item as Partial<WordStyle> | null;
+    if (!(w && Number.isInteger(w.word) && (w.word ?? -1) >= 0)) {
+      continue;
+    }
+    const style: WordStyle = {
+      word: w.word as number,
+      ...(isHex(w.color) ? { color: w.color } : {}),
+      ...(w.face && typeof w.face === "object"
+        ? {
+            face: face(
+              w.face.fontFamily,
+              w.face.fontRef,
+              w.face.fontId,
+              w.face.fontVar
+            ),
+          }
+        : {}),
+      ...(typeof w.fontSize === "number"
+        ? { fontSize: bounded(w.fontSize, 6, 400, 16) }
+        : {}),
+      ...(WORD_WEIGHTS.includes(w.fontWeight as number)
+        ? { fontWeight: w.fontWeight }
+        : {}),
+      ...(typeof w.italic === "boolean" ? { italic: w.italic } : {}),
+    };
+    const { word: _w, ...rest } = style;
+    if (setsAnything(rest)) {
+      kept.set(style.word, style);
+    }
+  }
+  const wordStyles = [...kept.values()]
+    .sort((a, b) => a.word - b.word)
+    .slice(0, MAX_WORD_STYLES);
+  return wordStyles.length ? { wordStyles } : {};
+};

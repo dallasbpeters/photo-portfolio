@@ -67,6 +67,7 @@ import {
 } from "./conceptTextFields.js";
 import type { ConceptTooltip } from "./conceptTooltip.js";
 import { bounded, cleanColor, isHex, str } from "./conceptValues.js";
+import { cleanWords, type WordStyled } from "./conceptWords.js";
 import { isFontRef } from "./fontRef.js";
 import type { FramerComponent } from "./framerComponent.js";
 import { newItemId } from "./proposal.js";
@@ -143,12 +144,10 @@ export type ReviewConceptIcon = string;
 export interface ReviewConceptElement
   extends ConceptImage,
     ShaderLayerFields,
-    CardTypeLook {
+    CardTypeLook,
+    WordStyled {
   accentColor?: string;
-  /**
-   * Checkboxes: the checked box's color (CSS accent-color). Toasts: the
-   * action's color.
-   */
+  /** Checkboxes: the checked box's color (accent-color). Toasts: the action's. */
   accordionExpanded?: boolean;
   avatarInitials?: string;
   avatarUrl?: string;
@@ -192,10 +191,7 @@ export interface ReviewConceptElement
   framer?: FramerComponent;
   fullHeight?: boolean;
   gridPlacement?: GridPlacement;
-  /**
-   * Groups only: the elements it holds and how it lays them out (row,
-   * column or grid, gap, alignment, padding), as a slot does.
-   */
+  /** Groups only: the elements it holds, laid out as a slot lays them. */
   group?: ConceptSlot;
   headerBackground?: string;
   headerColor?: string;
@@ -265,10 +261,7 @@ export interface ReviewConceptElement
   slideFrom?: SlideSide;
   /** Slot layout fields this instance has changed from its linked kit style. */
   slotOverrides?: Partial<Record<ConceptSlotName, SlotStyleField[]>>;
-  /**
-   * Cards and panels: header, body and footer, each with its own layout and
-   * elements (see conceptSlots.ts).
-   */
+  /** Cards and panels: header, body and footer slots (conceptSlots.ts). */
   slots?: ConceptSlots;
   stateName?: string;
   /** The brand kit component style this element follows, if any. */
@@ -646,6 +639,7 @@ export const cleanElement = (
     paddingY: bounded(raw.paddingY, 0, Number.POSITIVE_INFINITY, 10),
     radius: bounded(raw.radius, 0, 60, 4),
     ...(kind === "card" ? cleanCard(raw, fontSelection) : {}),
+    ...(kind === "text" ? cleanWords(raw, fontSelection) : {}),
     ...cleanBox(kind, raw),
     ...(kind === "checkbox" ? cleanCheckbox(raw) : {}),
     ...(kind === "toast" || kind === "alert" ? cleanToast(raw) : {}),

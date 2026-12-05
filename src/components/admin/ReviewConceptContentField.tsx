@@ -11,6 +11,7 @@ import { IconPicker } from "../../cms/IconPicker";
 import { Input } from "../ui/input";
 import { ConceptField } from "./ConceptControls";
 import { ConceptLinkField } from "./ConceptLinkField";
+import { WordStyleFields } from "./WordStyleFields";
 
 export function ReviewConceptContentField({
   element,
@@ -35,6 +36,7 @@ export function ReviewConceptContentField({
             value={element.text}
           />
         </label>
+        <WordStyleFields element={element} onChange={onChange} />
         <ConceptLinkField element={element} onChange={onChange} />
       </>
     );
