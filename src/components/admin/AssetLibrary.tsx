@@ -9,7 +9,6 @@ import {
 } from "react";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   type AssetChange,
@@ -27,10 +26,15 @@ import { assetLibraryApi } from "../../services/assetLibraryApi";
 import { collectionsApi } from "../../services/libraryService";
 import type { Collection } from "../../types";
 import { AdminEmpty, AdminListNote, AdminListPage } from "./AdminList";
+import {
+  AssetBoard,
+  AssetGrid,
+  AssetLayoutSwitch,
+  useLayoutParam,
+} from "./AssetBoard";
 import { AssetBulkBar } from "./AssetBulkBar";
 import { AssetDetail } from "./AssetDetail";
 import { AssetFilterBar } from "./AssetFilterBar";
-import { AssetTile } from "./AssetTile";
 import { AssetViews } from "./AssetViews";
 import { useLibraryKeys } from "./useLibraryKeys";
 import "../../styles/adminChrome.css";
@@ -51,6 +55,7 @@ export function AssetLibrary() {
   const [params, setParams] = useSearchParams();
   const filters = useMemo(() => filtersFromParams(params), [params]);
   const openUrl = params.get("asset");
+  const [board, setLayout] = useLayoutParam(params, setParams);
 
   const [assets, setAssets] = useState<LibraryAsset[] | null>(null);
   const [ready, setReady] = useState(true);
@@ -304,6 +309,7 @@ export function AssetLibrary() {
           }
         >
           <div className="asset-library__results">
+            <AssetLayoutSwitch board={board} onChange={setLayout} />
             <label
               className="asset-library__select-all"
               htmlFor="asset-library-all"
@@ -321,27 +327,26 @@ export function AssetLibrary() {
               />
               Select all {shown.length}
             </label>
-            <ul className="asset-library__grid">
-              {shown.slice(0, limit).map((asset) => (
-                <AssetTile
-                  asset={asset}
-                  isOpen={asset.url === openUrl}
-                  isSelected={selected.has(asset.url)}
-                  key={asset.url}
-                  onOpen={() => openAsset(asset.url)}
-                  onToggle={(event) => toggle(asset.url, event)}
-                />
-              ))}
-            </ul>
-            {shown.length > limit ? (
-              <Button
-                fullWidth
-                onClick={() => setLimit((n) => n + PAGE * 2)}
-                variant="ghost"
-              >
-                Show more ({shown.length - limit} left)
-              </Button>
-            ) : null}
+            {board ? (
+              <AssetBoard
+                assets={shown}
+                onMove={(urls, status) => change(urls, { status })}
+                onOpen={openAsset}
+                onToggle={toggle}
+                openUrl={openUrl}
+                selected={selected}
+              />
+            ) : (
+              <AssetGrid
+                assets={shown}
+                limit={limit}
+                onMore={() => setLimit((n) => n + PAGE * 2)}
+                onOpen={openAsset}
+                onToggle={toggle}
+                openUrl={openUrl}
+                selected={selected}
+              />
+            )}
           </div>
           {open ? (
             <AssetDetail

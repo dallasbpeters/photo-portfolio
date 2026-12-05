@@ -1,6 +1,6 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import StarIcon from "@hugeicons-pro/core-stroke-standard/StarIcon";
-import type { MouseEvent } from "react";
+import type { DragEvent, MouseEvent } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   ASSET_STATUS_LABELS,
@@ -13,12 +13,15 @@ export function AssetTile({
   asset,
   isOpen,
   isSelected,
+  onDragStart,
   onOpen,
   onToggle,
 }: {
   asset: LibraryAsset;
   isOpen: boolean;
   isSelected: boolean;
+  /** On the approval board: picked up to move to another status. */
+  onDragStart?: (event: DragEvent) => void;
   onOpen: () => void;
   onToggle: (event: MouseEvent) => void;
 }) {
@@ -31,7 +34,13 @@ export function AssetTile({
     .join(" ");
   return (
     <li className={className}>
-      <button className="asset-tile__open" onClick={onOpen} type="button">
+      <button
+        className="asset-tile__open"
+        draggable={onDragStart ? true : undefined}
+        onClick={onOpen}
+        onDragStart={onDragStart}
+        type="button"
+      >
         <span className="asset-tile__frame">
           {asset.kind === "video" ? (
             <video muted preload="metadata" src={asset.url} />

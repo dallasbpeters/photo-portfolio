@@ -1,0 +1,67 @@
+/* The library as an approval board: one column per status, side by side. */
+.asset-board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(calc(var(--spacing) * 56), 1fr));
+  gap: calc(var(--spacing) * 3);
+  align-items: start;
+  overflow-x: auto;
+}
+
+.asset-board__column {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  min-height: calc(var(--spacing) * 40);
+  padding: calc(var(--spacing) * 2);
+  border: var(--border-hairline) solid
+    color-mix(in oklch, #fff 10%, transparent);
+  border-radius: var(--radius-lg);
+  transition: border-color var(--default-transition-duration) var(--ease-in-out);
+}
+
+/* Where a dragged card will land. */
+.asset-board__column--over {
+  border-color: color-mix(in oklch, currentColor 55%, transparent);
+}
+
+.asset-board__head {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.asset-board__count {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.6;
+}
+
+.asset-board__cards {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.asset-board__cards .asset-tile {
+  cursor: grab;
+}
+
+.asset-board__empty {
+  padding: calc(var(--spacing) * 4) 0;
+  margin: 0;
+  text-align: center;
+  opacity: 0.5;
+}
+
+/* The grid or the board, chosen above the results. */
+.asset-library__layout {
+  display: inline-flex;
+  gap: var(--spacing);
+}
+
+@media (max-width: 720px) {
+  .asset-board {
+    grid-template-columns: repeat(4, minmax(calc(var(--spacing) * 48), 80vw));
+  }
+}
