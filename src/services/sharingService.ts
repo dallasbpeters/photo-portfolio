@@ -31,6 +31,18 @@ export interface MemberBoard {
 const membersUrl = (boardId: string, extra = "") =>
   `${apiBase()}/api/boards/${encodeURIComponent(boardId)}?part=members${extra}`;
 
+/** What became of a share's email (api/_lib/boardShareEmail.ts). */
+export type ShareEmail = "failed" | "not-configured" | "sent";
+
+const sharedOf = async (
+  res: Response
+): Promise<{ emailed?: ShareEmail; members: BoardMember[] }> => {
+  if (!res.ok) {
+    throw new Error(await readPageError(res, "Could not update sharing"));
+  }
+  return (await res.json()) as { emailed?: ShareEmail; members: BoardMember[] };
+};
+
 const membersOf = async (res: Response): Promise<BoardMember[]> => {
   if (!res.ok) {
     throw new Error(await readPageError(res, "Could not update sharing"));
@@ -39,13 +51,16 @@ const membersOf = async (res: Response): Promise<BoardMember[]> => {
 };
 
 export const sharingApi = {
-  /** Shares a board with an address, or changes their level. */
+  /**
+   * Shares a board with an address, or changes their level. A new share
+   * says what became of the email telling them.
+   */
   addMember: async (
     boardId: string,
     email: string,
     role: BoardRole
-  ): Promise<BoardMember[]> =>
-    membersOf(
+  ): Promise<{ emailed?: ShareEmail; members: BoardMember[] }> =>
+    sharedOf(
       await fetch(membersUrl(boardId), {
         body: JSON.stringify({ email, role }),
         headers: jsonHeaders(),

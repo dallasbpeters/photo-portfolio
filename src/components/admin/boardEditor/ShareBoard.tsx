@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import {
   type BoardMember,
   type BoardRole,
+  type ShareEmail,
   sharingApi,
 } from "../../../services/sharingService";
 import { Button } from "../../ui/button";
@@ -27,6 +28,14 @@ import "./ShareBoard.css";
  * Google at /admin (api/_lib/boardAccess.ts). Shown only to the admin: the
  * list is refused to anyone else, and then the button is not drawn.
  */
+/** What to tell the person sharing when the email did not go. */
+const EMAIL_PROBLEMS: Partial<Record<ShareEmail, (to: string) => string>> = {
+  failed: (to) =>
+    `The email to ${to} couldn't be sent. Send them the board's link yourself.`,
+  "not-configured": (to) =>
+    `Email isn't set up on this site, so ${to} wasn't told. Send them the board's link yourself.`,
+};
+
 export function ShareBoard({ boardId }: { boardId: string | null }) {
   const [members, setMembers] = useState<BoardMember[] | null>(null);
   const [allowed, setAllowed] = useState(true);
@@ -66,13 +75,18 @@ export function ShareBoard({ boardId }: { boardId: string | null }) {
   const add = async (e: FormEvent) => {
     e.preventDefault();
     const address = email.trim();
-    if (
-      await run(
-        () => sharingApi.addMember(boardId, address, role),
-        `Shared with ${address}`
-      )
-    ) {
+    let emailed: ShareEmail | undefined;
+    const shared = await run(async () => {
+      const result = await sharingApi.addMember(boardId, address, role);
+      ({ emailed } = result);
+      return result.members;
+    }, `Shared with ${address}`);
+    if (shared) {
       setEmail("");
+      const problem = emailed && EMAIL_PROBLEMS[emailed];
+      if (problem) {
+        toast.warning(problem(address));
+      }
     }
   };
 
@@ -91,8 +105,9 @@ export function ShareBoard({ boardId }: { boardId: string | null }) {
           <DialogHeader>
             <DialogTitle>Share this board</DialogTitle>
             <DialogDescription>
-              They sign in with Google at {window.location.origin}/admin, using
-              the address you add here.
+              They get an email with a link to the board, and sign in with
+              Google at {window.location.origin}/admin using the address you add
+              here.
             </DialogDescription>
           </DialogHeader>
           <form className="share-board__form" onSubmit={(e) => void add(e)}>
@@ -135,12 +150,14 @@ export function ShareBoard({ boardId }: { boardId: string | null }) {
                     disabled={busy}
                     onValueChange={(next) =>
                       void run(
-                        () =>
-                          sharingApi.addMember(
-                            boardId,
-                            m.email,
-                            next as BoardRole
-                          ),
+                        async () =>
+                          (
+                            await sharingApi.addMember(
+                              boardId,
+                              m.email,
+                              next as BoardRole
+                            )
+                          ).members,
                         `${m.email} updated`
                       )
                     }

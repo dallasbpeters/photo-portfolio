@@ -1,6 +1,8 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { sendBoardShareEmail } from "./boardShareEmail.js";
 import type { getSql } from "./db.js";
 import { parseJsonBody } from "./parseBody.js";
+import { getSite } from "./site.js";
 
 /**
  * Boards shared with people other than the admin (db/patches/053).
@@ -70,7 +72,9 @@ const addMember = async (
   sql: Sql,
   boardId: string,
   body: Record<string, unknown>,
-  res: VercelResponse
+  res: VercelResponse,
+  /** The app's address, for the link in the email. */
+  origin: string
 ) => {
   const email =
     typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
@@ -96,12 +100,40 @@ const addMember = async (
       .status(400)
       .json({ error: "That's an admin: they can open every board already" });
   }
+  const had = (await sql`
+    SELECT 1 FROM board_members
+    WHERE board_id = ${boardId} AND user_id = ${user.id}
+  `) as unknown[];
   await sql`
     INSERT INTO board_members (board_id, user_id, role)
     VALUES (${boardId}, ${user.id}, ${body.role})
     ON CONFLICT (board_id, user_id) DO UPDATE SET role = EXCLUDED.role
   `;
-  return res.status(200).json({ members: await listMembers(sql, boardId) });
+  // Newly shared: they are told by email. A change of level is not mailed.
+  const emailed =
+    had.length > 0
+      ? undefined
+      : await sendBoardShareEmail(sql, {
+          boardId,
+          origin,
+          role: body.role,
+          to: email,
+        });
+  return res.status(200).json({
+    members: await listMembers(sql, boardId),
+    ...(emailed ? { emailed } : {}),
+  });
+};
+
+/** The app's own address, as the request reached it. */
+const originOf = (req: VercelRequest): string => {
+  const [host] = String(
+    req.headers["x-forwarded-host"] ?? req.headers.host ?? ""
+  ).split(",");
+  const [proto] = String(req.headers["x-forwarded-proto"] ?? "https").split(
+    ","
+  );
+  return host ? `${proto}://${host}` : `https://${getSite().domain}`;
 };
 
 /**
@@ -121,7 +153,13 @@ export const handleBoardMembers = async (
     return res.status(200).json({ members: await listMembers(sql, boardId) });
   }
   if (req.method === "POST") {
-    return await addMember(sql, boardId, parseJsonBody(req.body), res);
+    return await addMember(
+      sql,
+      boardId,
+      parseJsonBody(req.body),
+      res,
+      originOf(req)
+    );
   }
   if (req.method === "DELETE") {
     const userId = typeof req.query.userId === "string" ? req.query.userId : "";
