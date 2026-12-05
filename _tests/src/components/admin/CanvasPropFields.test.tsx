@@ -179,7 +179,7 @@ it("chooses a canvas component's picture with the image picker", async () => {
     ...cta,
     canvasComponent: {
       ...(cta.canvasComponent as NonNullable<typeof cta.canvasComponent>),
-      layers: [photo],
+      layers: [photo] as never,
       props: [
         {
           field: "image",
