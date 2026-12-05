@@ -82,7 +82,8 @@ function SectionPanel({
   const sections = editor.page.sections ?? [];
   const section = sections.find((s) => s.id === pick.id);
   // Beside the click, kept inside the window: to the left of it when the
-  // right side has no room.
+  // right side has no room, and moved up until its foot is on screen (it is
+  // never taller than the window, so it always fits).
   useLayoutEffect(() => {
     const el = panel.current;
     if (!el) {
@@ -95,7 +96,7 @@ function SectionPanel({
       left: Math.max(EDGE, Math.min(left, window.innerWidth - width - EDGE)),
       top: Math.max(
         EDGE,
-        Math.min(pick.y - 24, window.innerHeight - Math.min(height, 200) - EDGE)
+        Math.min(pick.y - 24, window.innerHeight - height - EDGE)
       ),
     });
   }, [pick]);

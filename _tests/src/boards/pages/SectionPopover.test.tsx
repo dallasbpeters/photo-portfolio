@@ -95,3 +95,25 @@ it("opens a section's properties beside it when it is clicked on the canvas", as
   }
   expect(panel()).toBeNull();
 });
+
+it("keeps the whole panel on screen when a section is clicked low down", async () => {
+  await page.viewport(1440, 800);
+  await mount({
+    boxes: {},
+    concept: { ...createConcept(), elements: [] },
+    height: 400,
+    kitId: null,
+    route: { description: "", home: true, slug: "home", title: "Home" },
+    sections: [section("mission", "Mission")],
+    version: 1,
+    width: 900,
+  });
+  const target = host.querySelector<HTMLElement>(".site-section#mission");
+  if (!target) {
+    throw new Error("No section");
+  }
+  await press(target, 700, 780);
+  const at = panel()?.getBoundingClientRect();
+  expect(at?.bottom ?? 9999).toBeLessThanOrEqual(800);
+  expect(at?.top ?? -1).toBeGreaterThanOrEqual(0);
+});
