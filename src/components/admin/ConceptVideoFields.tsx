@@ -13,7 +13,12 @@ import { uploadClip } from "../../boards/io/uploadClip";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import { Input } from "../ui/input";
-import { ConceptField, ConceptGroup, ConceptSelect } from "./ConceptControls";
+import {
+  ConceptField,
+  ConceptGroup,
+  ConceptSelect,
+  NumberField,
+} from "./ConceptControls";
 import { ImagePickerDialog } from "./ImagePickerDialog";
 
 const FITS: { label: string; value: ConceptImageFit }[] = [
@@ -30,7 +35,8 @@ const SWITCHES: [
   ["videoAutoplay", "Plays on its own", "autoplay"],
   ["videoMuted", "Muted", "muted"],
   ["videoLoop", "Loops", "loop"],
-  ["videoControls", "Shows play controls", "controls"],
+  ["videoPlayButton", "Round play button", "playButton"],
+  ["videoControls", "Shows the browser's controls", "controls"],
 ];
 
 const WEB = /^https:\/\//i;
@@ -160,6 +166,12 @@ export function ConceptVideoFields({
           value={element.videoFit ?? "cover"}
         />
       </ConceptField>
+      <NumberField
+        label="Corners (px)"
+        max={200}
+        onChange={(radius) => onChange({ radius })}
+        value={element.radius}
+      />
       {SWITCHES.map(([key, label, played]) => (
         <label
           className="review-concepts__check"

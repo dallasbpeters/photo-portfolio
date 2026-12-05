@@ -16,6 +16,8 @@ export interface ConceptVideo {
   videoLoop?: boolean;
   /** Plays without sound. */
   videoMuted?: boolean;
+  /** A round play button over the clip, until it plays. Default on. */
+  videoPlayButton?: boolean;
   /** A picture shown until the clip plays. */
   videoPoster?: string;
   /** The clip's address. Absent: an empty frame to fill. */
@@ -30,6 +32,7 @@ export const VIDEO_STYLE_KEYS = [
   "videoLoop",
   "videoMuted",
   "videoControls",
+  "videoPlayButton",
 ] as const;
 
 const WEB = /^https:\/\//i;
@@ -58,6 +61,7 @@ export const cleanVideo = (raw: Partial<ConceptVideo>): ConceptVideo => {
     ...flag("videoLoop"),
     ...flag("videoMuted"),
     ...flag("videoControls"),
+    ...flag("videoPlayButton"),
   };
 };
 
@@ -70,5 +74,6 @@ export const videoPlayback = (video: ConceptVideo) => {
     loop: video.videoLoop !== false,
     // A clip that plays on its own must be muted, or browsers block it.
     muted: autoplay || video.videoMuted !== false,
+    playButton: video.videoPlayButton !== false,
   };
 };

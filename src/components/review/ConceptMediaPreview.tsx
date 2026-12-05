@@ -1,7 +1,8 @@
-import { Film, ImageIcon } from "lucide-react";
-import type { CSSProperties } from "react";
+import { Film, ImageIcon, Play } from "lucide-react";
+import { type CSSProperties, useEffect, useRef } from "react";
 import { videoPlayback } from "../../../config/conceptVideo.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
+import { bindVideoPlayer } from "../../sites/videoRuntime";
 
 /** The brand's logo at its height, or a stand-in until one is chosen. */
 export function LogoPreview({
@@ -63,8 +64,9 @@ export function ImagePreview({
 }
 
 /**
- * A video layer's clip: plays on its own, muted and looping, unless set
- * otherwise; its poster shows until it plays. Empty, a frame to fill.
+ * A video layer's clip in its own player: rounded with the layer's corners,
+ * a round play button over it until it plays (videoRuntime.ts). It plays on
+ * its own, muted and looping, unless set otherwise; its poster shows first.
  */
 export function VideoPreview({
   element,
@@ -73,26 +75,51 @@ export function VideoPreview({
   element: ReviewConceptElement;
   style: CSSProperties;
 }) {
-  const { autoplay, controls, loop, muted } = videoPlayback(element);
-  const fitted = { ...style, objectFit: element.videoFit ?? "cover" };
-  return element.videoUrl ? (
-    <video
-      autoPlay={autoplay}
-      className="concept-image"
-      controls={controls}
-      // The page's own text says what it shows; a clip has no words of its own.
-      key={`${element.videoUrl}:${autoplay}:${loop}:${muted}`}
-      loop={loop}
-      muted={muted}
-      playsInline
-      poster={element.videoPoster}
-      preload="metadata"
-      src={element.videoUrl}
-      style={fitted}
-    />
-  ) : (
-    <span className="concept-image concept-image--empty" style={style}>
-      <Film aria-hidden size={20} strokeWidth={1.5} />
+  const { autoplay, controls, loop, muted, playButton } =
+    videoPlayback(element);
+  const box = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = box.current;
+    return el ? bindVideoPlayer(el) : undefined;
+  });
+  if (!element.videoUrl) {
+    return (
+      <span className="concept-image concept-image--empty" style={style}>
+        <Film aria-hidden size={20} strokeWidth={1.5} />
+      </span>
+    );
+  }
+  return (
+    <span
+      className="concept-video"
+      data-video-muted={element.videoMuted === true ? "1" : undefined}
+      ref={box}
+      style={style}
+    >
+      <video
+        autoPlay={autoplay}
+        className="concept-video__clip"
+        controls={controls}
+        key={`${element.videoUrl}:${autoplay}:${loop}:${muted}`}
+        loop={loop}
+        muted={muted}
+        playsInline
+        poster={element.videoPoster}
+        preload="metadata"
+        src={element.videoUrl}
+        style={{ objectFit: element.videoFit ?? "cover" }}
+      />
+      {playButton && !controls ? (
+        <button
+          aria-label="Play video"
+          className="concept-video__play"
+          data-video-play
+          hidden={autoplay}
+          type="button"
+        >
+          <Play aria-hidden fill="currentColor" size={28} strokeWidth={0} />
+        </button>
+      ) : null}
     </span>
   );
 }
