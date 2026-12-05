@@ -16,6 +16,7 @@ import {
   CARD_ALIGNS,
   CARD_WIDTH_KEYS,
   STAGE_SLOT_KEYS,
+  titleWordsOf,
 } from "../../../config/stageHeader.js";
 import { sectionShaderDocument } from "../../boards/pages/PageSectionShader";
 import { Slot } from "./ConceptSlotsView";
@@ -34,6 +35,7 @@ const ENTITIES: Record<string, string> = {
   ">": "&gt;",
 };
 const SPECIAL = /[&<>"']/g;
+const SPACES = /(\s+)/;
 const BREAKS_CSS = /[;{}<>\\]/;
 const escapeCardHtml = (value: string) =>
   value.replace(SPECIAL, (c) => ENTITIES[c]);
@@ -118,6 +120,36 @@ const alignAt = (value: Record<string, FramerValue>) =>
       })
     )
     .join("");
+
+/**
+ * The title, its painted words set in Title font 2 (CardTitleWords.tsx).
+ * Only that font's family, weight, style and color: size and alignment
+ * stay the title's.
+ */
+const titleHtml = (
+  title: string,
+  font2: SectionFont | null | undefined,
+  words: FramerValue | undefined
+) => {
+  const painted = titleWordsOf(words);
+  if (!(font2 && painted.size)) {
+    return escapeCardHtml(title);
+  }
+  const { fontSize: _size, textAlign: _align, ...face } = font2;
+  let n = -1;
+  return title
+    .split(SPACES)
+    .map((part) => {
+      if (part.trim() === "") {
+        return escapeCardHtml(part);
+      }
+      n += 1;
+      return painted.has(n)
+        ? `<span style="${fontCss(face as SectionFont)}">${escapeCardHtml(part)}</span>`
+        : escapeCardHtml(part);
+    })
+    .join("");
+};
 
 /** A card's own background color, under its picture and shader. */
 const cardFill = (color: string) =>
@@ -247,9 +279,14 @@ function markup(value: FramerValue | undefined, opening = false): string {
     return "";
   }
   const heading = cleanSectionFont(value.sectionTitleFont),
-    bodyFont = cleanSectionFont(value.sectionBodyFont);
+    bodyFont = cleanSectionFont(value.sectionBodyFont),
+    heading2 = cleanSectionFont(value.sectionTitleFont2);
   const sheets = [
-    ...new Set([heading?.fontStylesheet, bodyFont?.fontStylesheet]),
+    ...new Set([
+      heading?.fontStylesheet,
+      bodyFont?.fontStylesheet,
+      heading2?.fontStylesheet,
+    ]),
   ]
     .filter((s): s is string => typeof s === "string")
     .map((s) => `<link rel="stylesheet" href="${escapeCardHtml(s)}">`)
@@ -280,7 +317,7 @@ function markup(value: FramerValue | undefined, opening = false): string {
     href && string("sectionCtaLabel")
       ? `<a href="${escapeCardHtml(href)}">${escapeCardHtml(string("sectionCtaLabel"))}</a>`
       : "";
-  return `<article class="stage-card-content"${alignAt(value)} style="${surface}">${sheets}${background}<div class="stage-card-copy">${title ? `<${tag} style="${fontCss(heading, "title")}">${escapeCardHtml(title)}</${tag}>` : ""}${body ? `<p style="${fontCss(bodyFont, "body")}">${escapeCardHtml(body)}</p>` : ""}${button}</div>${slot}</article>`;
+  return `<article class="stage-card-content"${alignAt(value)} style="${surface}">${sheets}${background}<div class="stage-card-copy">${title ? `<${tag} style="${fontCss(heading, "title")}">${titleHtml(title, heading2, value.sectionTitleWords)}</${tag}>` : ""}${body ? `<p style="${fontCss(bodyFont, "body")}">${escapeCardHtml(body)}</p>` : ""}${button}</div>${slot}</article>`;
 }
 export function stageCardMarkup(
   component: FramerComponent

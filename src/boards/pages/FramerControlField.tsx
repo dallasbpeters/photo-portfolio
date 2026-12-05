@@ -9,6 +9,7 @@ import { ColorWell } from "../ColorWell";
 import { CardShaderField } from "./CardShaderField";
 import { CardSlotField } from "./CardSlotField";
 import { CardStudioField } from "./CardStudioField";
+import { CardTitleWords } from "./CardTitleWords";
 import { FramerFontField } from "./FramerFontField";
 import { FramerImageField } from "./FramerImageField";
 import { PageField, PageNumber, PageSelect } from "./PageFields";
@@ -390,19 +391,30 @@ function ObjectFields({
       {Object.entries(controls)
         // A card's per-width values are edited through its own fields.
         .filter(([k]) => !(card && HIDDEN_CARD_KEYS.has(k)))
-        .map(([k, c]) => (
-          <ControlField
-            control={c}
-            key={k}
-            name={k}
-            onChange={(v) =>
-              onChange(
-                card ? changeCardAt(obj, k, v, width) : { ...obj, [k]: v }
-              )
-            }
-            value={card ? cardFieldAt(obj, k, width) : obj[k]}
-          />
-        ))}
+        .map(([k, c]) =>
+          card && c.type === "cardwords" ? (
+            <CardTitleWords
+              key={k}
+              onChange={(v) => onChange(changeCardAt(obj, k, v, width))}
+              title={
+                typeof obj.sectionTitle === "string" ? obj.sectionTitle : ""
+              }
+              value={obj[k]}
+            />
+          ) : (
+            <ControlField
+              control={c}
+              key={k}
+              name={k}
+              onChange={(v) =>
+                onChange(
+                  card ? changeCardAt(obj, k, v, width) : { ...obj, [k]: v }
+                )
+              }
+              value={card ? cardFieldAt(obj, k, width) : obj[k]}
+            />
+          )
+        )}
     </PageSection>
   );
 }

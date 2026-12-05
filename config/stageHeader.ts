@@ -124,6 +124,8 @@ export const STAGE_CARD_FIELDS = {
   sectionText: { title: "Body", type: "multilinestring" },
   sectionTitle: { title: "Title", type: "string" },
   sectionTitleFont: { title: "Title font", type: "font" },
+  sectionTitleFont2: { title: "Title font 2", type: "font" },
+  sectionTitleWords: { title: "Title words in font 2", type: "cardwords" },
 } as const;
 
 /**
@@ -145,3 +147,17 @@ export const STAGE_SLOT_KEYS = {
   panelTopSlot: "panelTop",
   startSlot: "start",
 } as const;
+
+const WORD_PLACE = /^\d{1,3}$/;
+
+/** A card's title words painted in Title font 2, by their places ("1,2"). */
+export const titleWordsOf = (value: unknown): Set<number> =>
+  new Set(
+    typeof value === "string"
+      ? value
+          .split(",")
+          .map((s) => s.trim())
+          .filter((s) => WORD_PLACE.test(s))
+          .map(Number)
+      : []
+  );
