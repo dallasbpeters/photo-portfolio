@@ -1,4 +1,5 @@
 import type { Font } from "opentype.js";
+import { buildReveal } from "../../../../scripts/viaskai-logo/reveal.mjs";
 import type { ImageTool, StudioParam, StudioValues } from "../types";
 import { outlineFontFor, textWidth } from "./vectorType";
 
@@ -91,14 +92,27 @@ const PARAMS: StudioParam[] = [
     key: "restInk",
     label: "Second word color",
     type: "color",
+    when: (v) => v.clouds !== true,
   },
-  { default: false, key: "ground", label: "Background", type: "checkbox" },
+  {
+    default: false,
+    key: "clouds",
+    label: "Clouds (the animated logo)",
+    type: "checkbox",
+  },
+  {
+    default: false,
+    key: "ground",
+    label: "Background",
+    type: "checkbox",
+    when: (v) => v.clouds !== true,
+  },
   {
     default: "#ffffff",
     key: "groundColor",
     label: "Background color",
     type: "color",
-    when: (v) => v.ground === true,
+    when: (v) => v.ground === true && v.clouds !== true,
   },
 ];
 
@@ -134,7 +148,8 @@ const bracket = (
 };
 
 interface Set {
-  d: string;
+  /** Each letter its own shape, as the cloud animation needs. */
+  glyphs: string[];
   width: number;
   /** Its ink's top and bottom, from the letters themselves. */
   y1: number;
@@ -142,17 +157,19 @@ interface Set {
 }
 
 const setIn = (font: Font, text: string, x: number): Set => {
-  const path = font.getPath(text, x, 0, EM);
-  const box = path.getBoundingBox();
+  const box = font.getPath(text, x, 0, EM).getBoundingBox();
   return {
-    d: path.toPathData(2),
+    glyphs: font
+      .getPaths(text, x, 0, EM)
+      .map((path) => path.toPathData(2))
+      .filter((d) => d !== ""),
     width: textWidth(font, text, EM),
     y1: box.y1,
     y2: box.y2,
   };
 };
 
-/** The wordmark's paths and its bounds, at EM. Null while a face loads. */
+/** The wordmark's shapes and its bounds, at EM. Null while a face loads. */
 const wordmark = (v: StudioValues, headFont?: string | null) => {
   const leadFace = faceOf(v.leadFont, headFont, v.leadWeight);
   const restFace = faceOf(v.restFont, headFont, v.restWeight);
@@ -174,23 +191,82 @@ const wordmark = (v: StudioValues, headFont?: string | null) => {
   // The brackets reach a little past the letters, top and bottom.
   const top = Math.min(leadSet.y1, -EM * 0.72) - EM * 0.12;
   const bottom = Math.max(leadSet.y2, EM * 0.05) + EM * 0.12;
-  const brackets = withBrackets
-    ? bracket(0, top, bottom, t, "right") +
-      bracket(leadEnd - bracketW, top, bottom, t, "left")
-    : "";
   return {
     bottom: Math.max(bottom, restSet.y2),
-    brackets,
-    lead: leadSet.d,
-    rest: restSet.d,
+    brackets: withBrackets
+      ? [
+          bracket(0, top, bottom, t, "right"),
+          bracket(leadEnd - bracketW, top, bottom, t, "left"),
+        ]
+      : [],
+    lead: leadSet.glyphs,
+    rest: restSet.glyphs,
     right: Math.max(leadEnd, leadEnd + restSet.width),
     top: Math.min(top, restSet.y1),
   };
 };
 
+type Mark = NonNullable<ReturnType<typeof wordmark>>;
+
+/** The still logo: one shape per bracket and per letter. */
+const stillSvg = (
+  mark: Mark,
+  v: StudioValues,
+  palette: string[],
+  size: { height: number | string; width: number | string }
+) => {
+  const margin = EM * 0.25;
+  const x = -margin;
+  const y = mark.top - margin;
+  const w = mark.right + margin * 2;
+  const h = mark.bottom - mark.top + margin * 2;
+  const ink = color(v.ink, palette.at(-2) ?? "#020402");
+  // The clouds animation tells letters from brackets by color: one ink.
+  const restInk = v.clouds === true ? ink : color(v.restInk, ink);
+  const mint = color(v.bracketColor, palette[0] ?? "#00ab8c");
+  const shape = (d: string, fill: string) => `<path d="${d}" fill="${fill}"/>`;
+  const ground =
+    v.ground === true && v.clouds !== true
+      ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${color(v.groundColor, "#ffffff")}"/>`
+      : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size.width}" height="${size.height}" viewBox="${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" preserveAspectRatio="xMidYMid meet" role="img"><title>${String(v.lead ?? "")}${String(v.rest ?? "")}</title>${ground}${mark.brackets.map((d) => shape(d, mint)).join("")}${mark.lead.map((d) => shape(d, ink)).join("")}${mark.rest.map((d) => shape(d, restInk)).join("")}</svg>`;
+};
+
+/** The cloud pictures, loaded the first time the clouds are asked for. */
+let sprites: Record<string, string> | null = null;
+let asked = false;
+const cloudSprites = () => {
+  if (!(sprites || asked)) {
+    asked = true;
+    void import("../../../../scripts/viaskai-logo/clouds.mjs").then((m) => {
+      sprites = m.CLOUD_SPRITES;
+      // The preview redraws on this, as when a face arrives.
+      document.fonts.dispatchEvent(new Event("loadingdone"));
+    });
+  }
+  return sprites;
+};
+
+/**
+ * The logo with clouds: the kit's animated logo (the same build as
+ * /brand/viaskai-reveal.svg), from these letters. It needs the brackets and
+ * seven letters, three in them and four after; anything else stays still.
+ */
+const withClouds = (still: string): string => {
+  const clouds = cloudSprites();
+  if (!clouds) {
+    return still;
+  }
+  try {
+    return buildReveal(still, clouds);
+  } catch {
+    return still;
+  }
+};
+
 export const logoTypeTool: ImageTool = {
   blurb:
-    "A wordmark in real type: a word in square brackets, then the rest of the name, each in its own typeface. Try a new face, then save it to the brand kit as a logo.",
+    "A wordmark in real type: a word in square brackets, then the rest of the name, each in its own typeface. Clouds plays it as the animated logo, with sky drifting inside the second word. Save it to the brand kit as a logo, or as its main logo, which the animated logo is built from.",
   id: "logo-type",
   kind: "image",
   name: "Logo Type",
@@ -198,21 +274,30 @@ export const logoTypeTool: ImageTool = {
   render: (v, ctx) => {
     const { height, width } = ctx;
     const mark = wordmark(v, ctx.brand?.headFont);
-    const ground =
-      v.ground === true
-        ? `<rect width="100%" height="100%" fill="${color(v.groundColor, "#ffffff")}"/>`
-        : "";
     if (!mark) {
       // A face is still loading; the preview redraws when it arrives.
-      return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">${ground}</svg>`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"></svg>`;
     }
-    const margin = EM * 0.25;
-    const x = -margin;
-    const y = mark.top - margin;
-    const w = mark.right + margin * 2;
-    const h = mark.bottom - mark.top + margin * 2;
-    const ink = color(v.ink, ctx.palette.at(-2) ?? "#020402");
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" preserveAspectRatio="xMidYMid meet" role="img"><title>${String(v.lead ?? "")}${String(v.rest ?? "")}</title>${ground ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${color(v.groundColor, "#ffffff")}"/>` : ""}<path d="${mark.brackets}" fill="${color(v.bracketColor, ctx.palette[0] ?? "#00ab8c")}"/><path d="${mark.lead}" fill="${ink}"/><path d="${mark.rest}" fill="${color(v.restInk, ink)}"/></svg>`;
+    const still = stillSvg(mark, v, ctx.palette, { height, width });
+    return v.clouds === true ? withClouds(still) : still;
   },
   vector: true,
+};
+
+/**
+ * The still logo, whatever the Clouds setting: what the kit keeps. `main`
+ * makes it ready to be the animated logo's source: one ink for the letters.
+ */
+export const logoTypeStill = (
+  v: StudioValues,
+  ctx: { brand?: { headFont?: string | null } | null; palette: string[] },
+  main = false
+): string | null => {
+  const mark = wordmark(v, ctx.brand?.headFont);
+  return mark
+    ? stillSvg(mark, { ...v, clouds: main }, ctx.palette, {
+        height: "100%",
+        width: "100%",
+      })
+    : null;
 };

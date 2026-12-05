@@ -1,5 +1,8 @@
 import { expect, it } from "vitest";
-import { logoTypeTool } from "../../../../../src/boards/studio/generators/logoType";
+import {
+  logoTypeStill,
+  logoTypeTool,
+} from "../../../../../src/boards/studio/generators/logoType";
 import { fontReady } from "../../../../../src/boards/studio/generators/vectorType";
 import { withNewLogo } from "../../../../../src/boards/studio/KitLogoButton";
 import { defaultsOf } from "../../../../../src/boards/studio/tools";
@@ -19,12 +22,14 @@ it("draws the bracketed word, its brackets and the rest as outlines", async () =
   });
   const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
   const paths = [...doc.querySelectorAll("path")];
-  expect(paths).toHaveLength(3);
+  // Two brackets, then each letter its own shape: v i a s k a i.
+  expect(paths).toHaveLength(9);
   expect(paths[0]?.getAttribute("fill")).toBe("#00ab8c");
-  // Two brackets, three bars each.
-  expect(paths[0]?.getAttribute("d")?.match(/M/g)).toHaveLength(6);
-  expect(paths[1]?.getAttribute("d")?.length).toBeGreaterThan(50);
-  expect(paths[2]?.getAttribute("d")?.length).toBeGreaterThan(50);
+  expect(paths[1]?.getAttribute("fill")).toBe("#00ab8c");
+  expect(paths[0]?.getAttribute("d")?.match(/M/g)).toHaveLength(3);
+  expect(
+    paths.slice(2).every((p) => p.getAttribute("fill") === "#020402")
+  ).toBe(true);
   expect(doc.querySelector("title")?.textContent).toBe("viaskai");
   expect(doc.documentElement.getAttribute("viewBox")).toBeTruthy();
 });
@@ -36,7 +41,30 @@ it("leaves the brackets out when they are turned off", async () => {
     { height: 300, image: null, palette: ["#00ab8c"], width: 900 }
   );
   const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
-  expect(doc.querySelector("path")?.getAttribute("d")).toBe("");
+  expect(doc.querySelectorAll("path")).toHaveLength(7);
+});
+
+it("plays as the animated logo with clouds in the second word", async () => {
+  await Promise.all([fontReady("DM Sans", 600), fontReady("DM Sans", 400)]);
+  const values = { ...defaultsOf(logoTypeTool.params), clouds: true };
+  const ctx = { height: 300, image: null, palette: ["#00ab8c"], width: 900 };
+  // The first draw asks for the cloud pictures; the next one has them.
+  logoTypeTool.render(values, ctx);
+  await import("../../../../../scripts/viaskai-logo/clouds.mjs");
+  await new Promise((done) => setTimeout(done, 50));
+  const svg = logoTypeTool.render(values, ctx);
+  expect(svg).toContain("vsk-sky");
+  expect(svg).toContain("data:image/webp");
+});
+
+it("keeps a still logo, ready to be the animated one's source", async () => {
+  await Promise.all([fontReady("DM Sans", 600), fontReady("DM Sans", 400)]);
+  const values = { ...defaultsOf(logoTypeTool.params), restInk: "#ff0000" };
+  const ctx = { palette: ["#00ab8c", "#020402"] };
+  expect(logoTypeStill(values, ctx)).toContain("#ff0000");
+  const main = logoTypeStill(values, ctx, true) ?? "";
+  expect(main).not.toContain("#ff0000");
+  expect(main).not.toContain("<style");
 });
 
 it("adds a logo to the kit under a name of its own, and refuses a full kit", () => {
@@ -55,4 +83,11 @@ it("adds a logo to the kit under a name of its own, and refuses a full kit", () 
   expect(next.map((l) => l.label)).toEqual(["Logo type", "Logo type 2"]);
   const full = Array.from({ length: 8 }, (_, i) => logo(`L${i}`));
   expect(() => withNewLogo(full, "Logo type", "u")).toThrow("holds 8 logos");
+  const first = withNewLogo(
+    [logo("Old")],
+    "Logo type",
+    "https://x.test/m.svg",
+    true
+  );
+  expect(first.map((l) => l.label)).toEqual(["Logo type", "Old"]);
 });
