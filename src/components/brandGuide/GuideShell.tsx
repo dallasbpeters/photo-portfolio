@@ -96,12 +96,12 @@ export function GuideRail({ parts }: { parts: GuidePart[] }) {
   );
 }
 
-/** The page's contents: each part opens to its sections. */
+/** The page's contents: every part open to its sections, closable. */
 export function GuideIndex({ parts }: { parts: GuidePart[] }) {
   return (
     <nav aria-label="Contents" className="guide-index">
-      {parts.map((part, i) => (
-        <details className="guide-index__part" key={part.id} open={i === 0}>
+      {parts.map((part) => (
+        <details className="guide-index__part" key={part.id} open>
           <summary className="guide-index__summary">{part.label}</summary>
           <ul className="guide-index__list">
             {part.sections.map((s) => (
