@@ -170,3 +170,22 @@
 .brand-images__picker--full .brand-images__grid {
   grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
 }
+
+/* The picker's own upload, at the end of its tabs. */
+.brand-images__upload {
+  display: inline-flex;
+  gap: var(--spacing);
+  align-items: center;
+  margin-left: auto;
+}
+
+/* The whole picker takes dropped pictures. */
+.brand-images__drop {
+  outline: 2px dashed transparent;
+  outline-offset: 4px;
+  border-radius: var(--radius-md);
+}
+
+.brand-images__drop--over {
+  outline-color: color-mix(in oklch, currentColor 50%, transparent);
+}

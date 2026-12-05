@@ -17,6 +17,7 @@ import {
   unsplashApi,
 } from "../../services/portfolioService";
 import { Button } from "../ui/button";
+import { PickerUpload } from "./PickerUpload";
 
 /**
  * Where a brand's reference pictures can come from: the brand's own library
@@ -449,43 +450,50 @@ export function BrandImagePicker({
   const libraryLoading = tab === "brand" ? brandLoading : photosLoading;
 
   return (
-    <div
-      className={[
-        "brand-images__picker",
-        full ? "brand-images__picker--full" : null,
-      ]
-        .filter(Boolean)
-        .join(" ")}
-    >
-      <div className="brand-images__tabs">
-        {tabs.map(([id, label]) => (
-          <button
-            aria-pressed={tab === id}
-            key={id}
-            onClick={() => setTab(id)}
-            type="button"
-          >
-            {label}
-          </button>
-        ))}
-        {adding > 0 ? (
-          <span className="brand-kit__hint">Adding {adding}…</span>
-        ) : null}
-      </div>
-      <OutsideTab onPick={(p) => void pick(p)} tab={tab} taken={taken} />
-      {tab === "brand" || tab === "photos" ? (
-        <>
-          {libraryLoading ? <p className="brand-kit__hint">Loading…</p> : null}
-          {!libraryLoading && libraryPicks.length === 0 ? (
-            <p className="brand-kit__hint">Nothing here yet.</p>
+    <PickerUpload onUploaded={onAdd}>
+      {(upload) => (
+        <div
+          className={[
+            "brand-images__picker",
+            full ? "brand-images__picker--full" : null,
+          ]
+            .filter(Boolean)
+            .join(" ")}
+        >
+          <div className="brand-images__tabs">
+            {tabs.map(([id, label]) => (
+              <button
+                aria-pressed={tab === id}
+                key={id}
+                onClick={() => setTab(id)}
+                type="button"
+              >
+                {label}
+              </button>
+            ))}
+            {upload}
+            {adding > 0 ? (
+              <span className="brand-kit__hint">Adding {adding}…</span>
+            ) : null}
+          </div>
+          <OutsideTab onPick={(p) => void pick(p)} tab={tab} taken={taken} />
+          {tab === "brand" || tab === "photos" ? (
+            <>
+              {libraryLoading ? (
+                <p className="brand-kit__hint">Loading…</p>
+              ) : null}
+              {!libraryLoading && libraryPicks.length === 0 ? (
+                <p className="brand-kit__hint">Nothing here yet.</p>
+              ) : null}
+              <Grid
+                items={libraryPicks}
+                onPick={(p) => void pick(p)}
+                taken={taken}
+              />
+            </>
           ) : null}
-          <Grid
-            items={libraryPicks}
-            onPick={(p) => void pick(p)}
-            taken={taken}
-          />
-        </>
-      ) : null}
-    </div>
+        </div>
+      )}
+    </PickerUpload>
   );
 }
