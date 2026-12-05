@@ -20,3 +20,10 @@ export interface PageLayers {
 }
 
 export const PageLayersContext = createContext<PageLayers | null>(null);
+
+/**
+ * True on the page builder's canvas: every item drawn carries its id
+ * (data-element-id), so a click on one inside a section opens its own
+ * properties (SectionPopover.tsx). Never on the published page.
+ */
+export const ElementPickContext = createContext(false);

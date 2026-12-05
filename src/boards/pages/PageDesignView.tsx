@@ -13,6 +13,7 @@ import type { PageDesign } from "../../../config/pageDesign.js";
 import { paletteProperties } from "../../../config/paletteBinding.js";
 import { useSequencePlayer } from "../../components/review/conceptSequence";
 import { runPageInteractions } from "../../components/review/pageInteractions";
+import { ElementPickContext } from "../../components/review/pageLayers";
 import { runScrollEffects } from "../../components/review/scrollEffects";
 import { useConceptFont } from "../../components/review/useConceptFont";
 import { useActiveBrand } from "../brand/ActiveBrand";
@@ -208,19 +209,22 @@ export const PageDesignView = memo(function PageView({
           ...(fitToBounds ? { width: page.width * scale } : {}),
         }}
       >
-        <PageSheet
-          editing={editing}
-          interactions={interactions}
-          layerControl={layerControl}
-          markIds={markIds}
-          page={page}
-          scale={scale}
-          selectedChild={selectedChild}
-          sheetRef={sheet}
-          step={step}
-        >
-          {children}
-        </PageSheet>
+        {/* Placed layers are picked by the canvas itself, not by id. */}
+        <ElementPickContext.Provider value={false}>
+          <PageSheet
+            editing={editing}
+            interactions={interactions}
+            layerControl={layerControl}
+            markIds={markIds}
+            page={page}
+            scale={scale}
+            selectedChild={selectedChild}
+            sheetRef={sheet}
+            step={step}
+          >
+            {children}
+          </PageSheet>
+        </ElementPickContext.Provider>
         <PageSectionsView
           hero
           sections={page.sections}

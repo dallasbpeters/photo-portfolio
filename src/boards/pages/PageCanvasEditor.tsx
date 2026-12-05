@@ -23,6 +23,7 @@ import type { PageContentSection } from "../../../config/pageSections.js";
 import { MAX_CONCEPT_ELEMENTS } from "../../../config/reviewConcept.js";
 import { KitStyleSyncProvider } from "../../components/admin/kitStyleSync";
 import { CanvasComponentKit } from "../../components/admin/ReviewCanvasComponents";
+import { ElementPickContext } from "../../components/review/pageLayers";
 import type { BoardItem } from "../../types";
 import { openComponentEditor } from "../components/componentEditorEvents";
 import { rememberComponents } from "../components/store";
@@ -261,9 +262,16 @@ const pickOnCanvas = (
     return;
   }
   to.deselect();
-  const section = sectionAt(event.target, sections ?? []);
+  const hit = sectionAt(event.target, sections ?? []);
   to.pickSection(
-    section ? { id: section.id, x: event.clientX, y: event.clientY } : null
+    hit
+      ? {
+          ...(hit.elementId ? { elementId: hit.elementId } : {}),
+          id: hit.section.id,
+          x: event.clientX,
+          y: event.clientY,
+        }
+      : null
   );
 };
 
@@ -492,27 +500,30 @@ export function PageCanvasEditor({
                   )}
                 </CmsPreviewPage>
               ) : (
-                <PageCanvasStage
-                  editing={typing.editing}
-                  onBoxes={editor.setBoxes}
-                  onDuplicate={editor.duplicateSelected}
-                  onEdited={typing.done}
-                  onMenu={(id, point) => {
-                    if (!editor.selection.includes(id)) {
-                      setSelected(id);
-                    }
-                    setMenu(point);
-                  }}
-                  onOpen={openComponent}
-                  onSelect={setSelected}
-                  onSelectMany={editor.selectMany}
-                  onToggle={editor.toggleSelected}
-                  page={editor.layout}
-                  selected={selected}
-                  selection={editor.selection}
-                  stepIndex={at}
-                  zoom={zoom.zoom ?? undefined}
-                />
+                // Items in sections carry their ids here, to be picked.
+                <ElementPickContext.Provider value>
+                  <PageCanvasStage
+                    editing={typing.editing}
+                    onBoxes={editor.setBoxes}
+                    onDuplicate={editor.duplicateSelected}
+                    onEdited={typing.done}
+                    onMenu={(id, point) => {
+                      if (!editor.selection.includes(id)) {
+                        setSelected(id);
+                      }
+                      setMenu(point);
+                    }}
+                    onOpen={openComponent}
+                    onSelect={setSelected}
+                    onSelectMany={editor.selectMany}
+                    onToggle={editor.toggleSelected}
+                    page={editor.layout}
+                    selected={selected}
+                    selection={editor.selection}
+                    stepIndex={at}
+                    zoom={zoom.zoom ?? undefined}
+                  />
+                </ElementPickContext.Provider>
               )}
             </div>
           </div>

@@ -4,7 +4,11 @@ import { effectsProps } from "../../../config/conceptEffects.js";
 import { flexSize } from "../../../config/conceptFlex.js";
 import { layoutItemStyle } from "../../../config/conceptLayoutItem.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
-import { PageLayersContext, type SheetLink } from "./pageLayers";
+import {
+  ElementPickContext,
+  PageLayersContext,
+  type SheetLink,
+} from "./pageLayers";
 import { CanvasTriggerContext } from "./siteStates";
 import { useAppear } from "./useAppear";
 import "./ConceptEffects.css";
@@ -105,6 +109,7 @@ export function ConceptItemFrame({
   const ref = useRef<HTMLDivElement>(null);
   useAppear(ref, effects?.appear);
   const layers = useContext(PageLayersContext);
+  const pickable = useContext(ElementPickContext);
   // A layer inside a group that links or reacts gets a box with its id.
   const { action, scoped, content } = useVariantAction(element, children);
   const named = layers?.ids.has(element.id) ?? false;
@@ -115,18 +120,19 @@ export function ConceptItemFrame({
     ? { external: element.newTab === true, href: element.href }
     : null;
   const link = (named ? layers?.linkOf?.(element.id) : null) ?? own;
-  if (
-    !(
-      flex ||
-      layoutItem ||
-      effects ||
-      fillGroup ||
-      named ||
-      action ||
-      scoped ||
-      link
-    )
-  ) {
+  // A box only for what needs one; the rest is drawn as it is.
+  const boxed = [
+    flex,
+    layoutItem,
+    effects,
+    fillGroup,
+    named,
+    pickable,
+    action,
+    scoped,
+    link,
+  ].some(Boolean);
+  if (!boxed) {
     return content;
   }
   const fx = effects ? effectsProps(effects) : null;
@@ -134,6 +140,7 @@ export function ConceptItemFrame({
     <div
       className="concept-flex-item"
       data-editor-hidden={(hidden && layers?.editing) || undefined}
+      data-element-id={pickable ? element.id : undefined}
       data-fill-group={fillGroup || undefined}
       data-full-height={element.fullHeight || undefined}
       data-grow={grows(element) || undefined}

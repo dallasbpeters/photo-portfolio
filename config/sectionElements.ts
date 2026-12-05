@@ -1,0 +1,73 @@
+import { mapChildren } from "./conceptSlots.js";
+import type { PageContentSection } from "./pageSections.js";
+import type { ReviewConceptElement } from "./reviewConcept.js";
+import { mapStageElements } from "./sanityElements.js";
+
+type Visit = (element: ReviewConceptElement) => ReviewConceptElement;
+
+/**
+ * A section with each top element it holds visited: its slot's, each Story
+ * chapter's slot's, and the Stage header's slots (the menu's and each
+ * card's). The visit goes deeper itself (mapChildren).
+ */
+export const mapSectionElements = (
+  section: PageContentSection,
+  visit: Visit
+): PageContentSection => {
+  let next = mapStageElements(section, visit);
+  if (next.slot) {
+    next = {
+      ...next,
+      slot: { ...next.slot, elements: next.slot.elements.map(visit) },
+    };
+  }
+  if (next.story) {
+    next = {
+      ...next,
+      story: {
+        ...next.story,
+        chapters: next.story.chapters.map((chapter) =>
+          chapter.slot
+            ? {
+                ...chapter,
+                slot: {
+                  ...chapter.slot,
+                  elements: chapter.slot.elements.map(visit),
+                },
+              }
+            : chapter
+        ),
+      },
+    };
+  }
+  return next;
+};
+
+/** The element with this id, wherever in the page's sections it sits. */
+export const findSectionElement = (
+  sections: PageContentSection[],
+  id: string
+): ReviewConceptElement | null => {
+  let found: ReviewConceptElement | null = null;
+  const visit: Visit = (element) => {
+    if (element.id === id) {
+      found = element;
+    }
+    return mapChildren(element, visit);
+  };
+  for (const section of sections) {
+    mapSectionElements(section, visit);
+  }
+  return found;
+};
+
+/** The sections with one element, wherever it sits, changed. */
+export const patchSectionElement = (
+  sections: PageContentSection[],
+  id: string,
+  change: (element: ReviewConceptElement) => ReviewConceptElement
+): PageContentSection[] => {
+  const visit: Visit = (element) =>
+    element.id === id ? change(element) : mapChildren(element, visit);
+  return sections.map((section) => mapSectionElements(section, visit));
+};

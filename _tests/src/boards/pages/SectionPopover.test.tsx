@@ -2,7 +2,10 @@ import "../../../../src/index.css";
 import { act } from "react";
 import { afterEach, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { createConcept } from "../../../../config/conceptDefaults.js";
+import {
+  createConcept,
+  createConceptElement,
+} from "../../../../config/conceptDefaults.js";
 import {
   cleanup,
   host,
@@ -116,4 +119,66 @@ it("keeps the whole panel on screen when a section is clicked low down", async (
   const at = panel()?.getBoundingClientRect();
   expect(at?.bottom ?? 9999).toBeLessThanOrEqual(800);
   expect(at?.top ?? -1).toBeGreaterThanOrEqual(0);
+});
+
+it("opens a card inside a section in its own panel, and the canvas shows each edit", async () => {
+  await page.viewport(1440, 1000);
+  const card = {
+    ...createConceptElement("card"),
+    id: "mission-card",
+    text: "Mission\nWhat we do",
+  };
+  await mount({
+    boxes: {},
+    concept: { ...createConcept(), elements: [] },
+    height: 400,
+    kitId: null,
+    route: { description: "", home: true, slug: "home", title: "Home" },
+    sections: [
+      {
+        ...section("about", "About"),
+        slot: { elements: [card] },
+      },
+    ],
+    version: 1,
+    width: 900,
+  });
+  const drawn = host.querySelector<HTMLElement>(
+    '.site-section#about [data-element-id="mission-card"]'
+  );
+  if (!drawn) {
+    throw new Error("The card is not marked on the canvas");
+  }
+  drawn.scrollIntoView();
+  const box = drawn.getBoundingClientRect();
+  await press(
+    drawn.querySelector("strong") ?? drawn,
+    box.left + 20,
+    box.top + 20
+  );
+  const open = panel();
+  // The card's own panel, not the section's.
+  expect(open?.getAttribute("aria-label")).toBe("Mission properties");
+  const title = open?.querySelector<HTMLInputElement>(
+    '[aria-label="Card title"]'
+  );
+  if (!title) {
+    throw new Error("No card title field");
+  }
+  await userEvent.fill(title, "Our mission");
+  // Saved where the card sits…
+  expect(latest?.sections?.[0]?.slot?.elements[0]?.text.split("\n")[0]).toBe(
+    "Our mission"
+  );
+  // …and drawn on the canvas.
+  await expect
+    .poll(
+      () =>
+        host.querySelector(
+          '.site-section#about [data-element-id="mission-card"] strong'
+        )?.textContent
+    )
+    .toBe("Our mission");
+  // The panel is the draggable one: a grip header.
+  expect(open?.querySelector(".panel-header")).not.toBeNull();
 });
