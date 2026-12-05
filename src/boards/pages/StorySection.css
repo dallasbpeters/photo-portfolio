@@ -4,6 +4,8 @@
   display: block;
   min-height: 0;
   padding: 0;
+  /* Measured, so its chapters line up by its width (tablet, phone). */
+  container-type: inline-size;
 }
 .site-story__stage {
   position: sticky;
@@ -63,4 +65,77 @@
 }
 .site-story__chapter .site-section__slot {
   margin-top: 1.5rem;
+}
+
+/*
+ * Where a chapter's words sit: desktop's (data-align, data-valign), then
+ * tablet's and phone's where they differ, by the section's width, with
+ * the cut-offs the site's layouts use (pageRoute.ts BREAKPOINT_BELOW).
+ */
+.site-story__chapter[data-align="start"] {
+  justify-items: start;
+  text-align: left;
+}
+.site-story__chapter[data-align="center"] {
+  justify-items: center;
+  text-align: center;
+}
+.site-story__chapter[data-align="end"] {
+  justify-items: end;
+  text-align: right;
+}
+.site-story__chapter[data-valign="start"] {
+  align-content: start;
+}
+.site-story__chapter[data-valign="center"] {
+  align-content: center;
+}
+.site-story__chapter[data-valign="end"] {
+  align-content: end;
+}
+@container (max-width: 1023.98px) {
+  .site-story__chapter[data-align-tablet="start"] {
+    justify-items: start;
+    text-align: left;
+  }
+  .site-story__chapter[data-align-tablet="center"] {
+    justify-items: center;
+    text-align: center;
+  }
+  .site-story__chapter[data-align-tablet="end"] {
+    justify-items: end;
+    text-align: right;
+  }
+  .site-story__chapter[data-valign-tablet="start"] {
+    align-content: start;
+  }
+  .site-story__chapter[data-valign-tablet="center"] {
+    align-content: center;
+  }
+  .site-story__chapter[data-valign-tablet="end"] {
+    align-content: end;
+  }
+}
+@container (max-width: 599.98px) {
+  .site-story__chapter[data-align-phone="start"] {
+    justify-items: start;
+    text-align: left;
+  }
+  .site-story__chapter[data-align-phone="center"] {
+    justify-items: center;
+    text-align: center;
+  }
+  .site-story__chapter[data-align-phone="end"] {
+    justify-items: end;
+    text-align: right;
+  }
+  .site-story__chapter[data-valign-phone="start"] {
+    align-content: start;
+  }
+  .site-story__chapter[data-valign-phone="center"] {
+    align-content: center;
+  }
+  .site-story__chapter[data-valign-phone="end"] {
+    align-content: end;
+  }
 }

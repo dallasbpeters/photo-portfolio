@@ -48,3 +48,37 @@ it("aligns each chapter's words as the chapter says, whatever the fonts say", ()
   act(() => root.unmount());
   host.remove();
 });
+
+it("lines a chapter up its phone way on a narrow page, its own way on desktop", () => {
+  const story = defaultStory();
+  story.chapters[0] = {
+    ...story.chapters[0],
+    align: "center",
+    alignAt: { phone: "start" },
+    body: "Words here",
+    heading: "Mission",
+    valign: "center",
+    valignAt: { phone: "start" },
+  };
+  const [section] = cleanPageSections([
+    { anchor: "story", id: "s", placement: "story", story },
+  ]);
+  // Kept when saved.
+  expect(section.story?.chapters[0]?.alignAt).toEqual({ phone: "start" });
+  const at = (width: number) => {
+    const host = document.createElement("div");
+    host.style.width = `${width}px`;
+    document.body.append(host);
+    const root = createRoot(host);
+    act(() => root.render(<StorySection heading="h2" section={section} />));
+    const heading = [...host.querySelectorAll<HTMLElement>("h2")].find(
+      (el) => el.textContent === "Mission"
+    ) as HTMLElement;
+    const align = getComputedStyle(heading).textAlign;
+    act(() => root.unmount());
+    host.remove();
+    return align;
+  };
+  expect(at(1200)).toBe("center");
+  expect(at(390)).toBe("left");
+});

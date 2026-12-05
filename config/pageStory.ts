@@ -1,4 +1,5 @@
 import { type ConceptSlot, cleanSlot } from "./conceptSlots.js";
+import { NARROW_BREAKPOINTS, type NarrowBreakpoint } from "./pageRoute.js";
 import { cleanElement } from "./reviewConcept.js";
 
 /**
@@ -31,6 +32,8 @@ export type StoryEdge = "start" | "center" | "end";
 export interface StoryChapter {
   /** Where the words sit across the chapter, and up and down in it. */
   align: StoryEdge;
+  /** Across, on tablet and on phone, where it differs from desktop. */
+  alignAt?: Partial<Record<NarrowBreakpoint, StoryEdge>>;
   body: string;
   formation: StoryFormation;
   heading: string;
@@ -39,6 +42,8 @@ export interface StoryChapter {
   id: string;
   slot?: ConceptSlot;
   valign: StoryEdge;
+  /** Up and down, on tablet and on phone, where it differs from desktop. */
+  valignAt?: Partial<Record<NarrowBreakpoint, StoryEdge>>;
   /** The words' width, in % of the page's. */
   width: number;
   /** The word the particles spell, for the Word shape (the heading if empty). */
@@ -95,6 +100,23 @@ const imageUrl = (value: unknown) => {
   }
 };
 
+/** A chapter's tablet and phone settings, each kept only when well formed. */
+const edgesAt = <K extends "alignAt" | "valignAt">(key: K, value: unknown) => {
+  const raw =
+    value && typeof value === "object"
+      ? (value as Record<string, unknown>)
+      : {};
+  const out: Partial<Record<NarrowBreakpoint, StoryEdge>> = {};
+  for (const bp of NARROW_BREAKPOINTS) {
+    if (EDGES.includes(raw[bp] as StoryEdge)) {
+      out[bp] = raw[bp] as StoryEdge;
+    }
+  }
+  return Object.keys(out).length
+    ? ({ [key]: out } as Record<K, typeof out>)
+    : {};
+};
+
 const cleanChapter = (raw: unknown, index: number): StoryChapter | null => {
   if (!raw || typeof raw !== "object") {
     return null;
@@ -118,8 +140,10 @@ const cleanChapter = (raw: unknown, index: number): StoryChapter | null => {
     id,
     ...(slot && slot.elements.length > 0 ? { slot } : {}),
     align: edge(item.align, "start"),
+    ...edgesAt("alignAt", item.alignAt),
     height: within(item.height, CHAPTER_HEIGHT),
     valign: edge(item.valign, "end"),
+    ...edgesAt("valignAt", item.valignAt),
     width: within(item.width, CHAPTER_WIDTH),
     word: text(item.word, 24),
   };

@@ -9,8 +9,6 @@ import { PageSectionShader } from "./PageSectionShader";
 import { fontStyle } from "./sectionFontStyle";
 import "./StorySection.css";
 
-const TEXT_ALIGN = { center: "center", end: "right", start: "left" } as const;
-
 /**
  * A Story's heading or body font, without its alignment: each chapter sets
  * its own (Align), which a font set for every section must not override.
@@ -111,14 +109,19 @@ export function StorySection({
         {story.chapters.map((chapter) => (
           <article
             className="site-story__chapter"
+            // Where the words sit: desktop's, and tablet's and phone's where
+            // they differ (StorySection.css applies them by the width).
+            data-align={chapter.align}
+            data-align-phone={chapter.alignAt?.phone}
+            data-align-tablet={chapter.alignAt?.tablet}
+            data-valign={chapter.valign}
+            data-valign-phone={chapter.valignAt?.phone}
+            data-valign-tablet={chapter.valignAt?.tablet}
             key={chapter.id}
             style={
               {
                 "--chapter-height": chapter.height / 100,
                 "--chapter-width": `${chapter.width}%`,
-                alignContent: chapter.valign,
-                justifyItems: chapter.align,
-                textAlign: TEXT_ALIGN[chapter.align],
               } as CSSProperties
             }
           >

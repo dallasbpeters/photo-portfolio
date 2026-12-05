@@ -292,25 +292,10 @@ function ChapterFields({
         onChange={(width) => setChapter({ width })}
         value={chapter.width}
       />
-      <PageSelect
-        label="Words across"
-        onChange={(align) => setChapter({ align: align as StoryEdge })}
-        options={[
-          { label: "Left", value: "start" },
-          { label: "Center", value: "center" },
-          { label: "Right", value: "end" },
-        ]}
-        value={chapter.align}
-      />
-      <PageSelect
-        label="Words up and down"
-        onChange={(valign) => setChapter({ valign: valign as StoryEdge })}
-        options={[
-          { label: "Top", value: "start" },
-          { label: "Middle", value: "center" },
-          { label: "Bottom", value: "end" },
-        ]}
-        value={chapter.valign}
+      <ChapterEdges
+        breakpoint={editor.breakpoint}
+        chapter={chapter}
+        setChapter={setChapter}
       />
       <DraftField
         label="Chapter heading"
@@ -328,6 +313,81 @@ function ChapterFields({
         listLabel="In the chapter"
         onChange={(slot) => setChapter({ slot })}
         slot={chapter.slot ?? { elements: [] }}
+      />
+    </>
+  );
+}
+
+const ACROSS = [
+  { label: "Left", value: "start" },
+  { label: "Center", value: "center" },
+  { label: "Right", value: "end" },
+];
+const UP_DOWN = [
+  { label: "Top", value: "start" },
+  { label: "Middle", value: "center" },
+  { label: "Bottom", value: "end" },
+];
+const SAME = { label: "Same as desktop", value: "" };
+
+/**
+ * Where a chapter's words sit, for the width being edited: desktop's own,
+ * or tablet's or phone's, which keep desktop's until set ("Same as
+ * desktop" takes one back).
+ */
+function ChapterEdges({
+  breakpoint,
+  chapter,
+  setChapter,
+}: {
+  breakpoint: Editor["breakpoint"];
+  chapter: StoryChapter;
+  setChapter: (patch: Partial<StoryChapter>) => void;
+}) {
+  if (breakpoint === "desktop") {
+    return (
+      <>
+        <PageSelect
+          label="Words across"
+          onChange={(align) => setChapter({ align: align as StoryEdge })}
+          options={ACROSS}
+          value={chapter.align}
+        />
+        <PageSelect
+          label="Words up and down"
+          onChange={(valign) => setChapter({ valign: valign as StoryEdge })}
+          options={UP_DOWN}
+          value={chapter.valign}
+        />
+      </>
+    );
+  }
+  const name = breakpoint === "phone" ? "phone" : "tablet";
+  const at = (
+    key: "alignAt" | "valignAt",
+    value: string
+  ): Partial<StoryChapter> => {
+    const next = { ...chapter[key] };
+    if (value) {
+      next[breakpoint] = value as StoryEdge;
+    } else {
+      delete next[breakpoint];
+    }
+    return { [key]: Object.keys(next).length ? next : undefined };
+  };
+  return (
+    <>
+      <PageSelect
+        label={`Words across (${name})`}
+        onChange={(v) => setChapter(at("alignAt", v))}
+        options={[SAME, ...ACROSS]}
+        value={chapter.alignAt?.[breakpoint] ?? ""}
+      />
+      <PageSelect
+        label={`Words up and down (${name})`}
+        onChange={(v) => setChapter(at("valignAt", v))}
+        options={[SAME, ...UP_DOWN]}
+        value={chapter.valignAt?.[breakpoint] ?? ""}
       />
     </>
   );
