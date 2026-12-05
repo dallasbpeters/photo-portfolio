@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
+import type { BrandKitDoc } from "../../config/brandKit";
 import { fontRefStack, parseFontRef } from "../../config/fontRef";
 import { findFont } from "../../config/theme";
 import {
@@ -22,10 +23,25 @@ import {
 import "./BoardFontPicker.css";
 
 const PAGE_SIZE = 40;
-const SOURCES = ["All", "Adobe Fonts", "Google Fonts", "Fontshare"] as const;
+const SOURCES = [
+  "All",
+  "Brand",
+  "Adobe Fonts",
+  "Google Fonts",
+  "Fontshare",
+] as const;
 type Source = (typeof SOURCES)[number];
 
+const SYSTEM_STACKS: Record<string, string> = {
+  "system:mono": "ui-monospace, Menlo, monospace",
+  "system:sans": "ui-sans-serif, system-ui, sans-serif",
+  "system:serif": "ui-serif, Georgia, serif",
+};
+
 const stackOf = (value: string | null): string | undefined => {
+  if (value && value in SYSTEM_STACKS) {
+    return SYSTEM_STACKS[value];
+  }
   const ref = parseFontRef(value);
   return ref ? fontRefStack(ref) : findFont(value ?? "")?.stack;
 };
@@ -72,12 +88,36 @@ function CatalogStatus({ catalog, name }: { catalog: Catalog; name: string }) {
   );
 }
 
+/**
+ * The one font picker: search, the kit's typefaces first (with their
+ * roles), then Adobe Fonts, the app's own, Google Fonts and Fontshare, each
+ * name drawn in its face. Board text, every element's typeface and word,
+ * and the page's font settings all pick fonts here.
+ */
 export function BoardFontPicker({
+  kit,
+  label = "Font",
   onChange,
+  onPick,
+  system = false,
+  typefaceId,
   value,
+  wide = false,
 }: {
-  onChange: (family: string | null) => void;
+  /** The kit whose typefaces come first; the active brand's without one. */
+  kit?: BrandKitDoc | null;
+  /** What the trigger is called (its accessible name). */
+  label?: string;
+  onChange?: (family: string | null) => void;
+  /** The whole option picked: its kit typeface, when it is one. */
+  onPick?: (option: BoardFontOption) => void;
+  /** An element's typeface: the System faces, no board default. */
+  system?: boolean;
+  /** The kit typeface the current font is tied to, if any. */
+  typefaceId?: string;
   value: string | null;
+  /** The panel's full width, rather than the toolbar's. */
+  wide?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -86,16 +126,22 @@ export function BoardFontPicker({
   const popup = useRef<HTMLDivElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
-  const { adobe, fontshare, google, options } = useBoardFontCatalog(open);
-  // Adobe Fonts only as a filter when the brand has a project to show.
+  const { adobe, fontshare, google, options } = useBoardFontCatalog(
+    open,
+    kit,
+    system
+  );
+  // A source is a filter only when it has fonts to show.
   const sources = SOURCES.filter(
     (name) =>
-      name !== "Adobe Fonts" ||
-      options.some((option) => option.source === "Adobe Fonts")
+      name === "All" ||
+      name === "Google Fonts" ||
+      name === "Fontshare" ||
+      options.some((option) => option.source === name)
   );
-  const currentLabel =
-    options.find((option) => option.value === value)?.label ??
-    boardFontLabel(value);
+  const isCurrent = (option: BoardFontOption) =>
+    typefaceId ? option.typefaceId === typefaceId : option.value === value;
+  const currentLabel = options.find(isCurrent)?.label ?? boardFontLabel(value);
   const matches = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return options.filter(
@@ -118,8 +164,9 @@ export function BoardFontPicker({
     setLimit(PAGE_SIZE);
     list.current?.scrollTo({ top: 0 });
   };
-  const choose = (family: string | null) => {
-    onChange(family);
+  const choose = (option: BoardFontOption) => {
+    onChange?.(option.value);
+    onPick?.(option);
     setOpen(false);
   };
   const keyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -159,8 +206,9 @@ export function BoardFontPicker({
       open={open}
     >
       <Popover.Trigger
-        aria-label="Font"
+        aria-label={label}
         className="board-font-picker__trigger"
+        data-wide={wide || undefined}
         title={currentLabel}
       >
         <span>{currentLabel}</span>
@@ -225,10 +273,10 @@ export function BoardFontPicker({
               {shown.map((option) => (
                 <li key={`${option.source}:${option.value}`}>
                   <button
-                    aria-pressed={value === option.value}
+                    aria-pressed={isCurrent(option)}
                     className="board-font-picker__option"
                     data-font-option
-                    onClick={() => choose(option.value)}
+                    onClick={() => choose(option)}
                     type="button"
                   >
                     <span

@@ -1,16 +1,17 @@
 import { Popover } from "@base-ui/react/popover";
 import { ChevronDown } from "lucide-react";
-import { useContext, useId } from "react";
+import { useContext } from "react";
 import { parseFontRef } from "../../../config/fontRef.js";
 import type { FramerValue } from "../../../config/framerComponent.js";
 import { fontSheet } from "../../../config/sectionFont.js";
 import { Input } from "../../components/ui/input";
+import { BoardFontPicker } from "../BoardFontPicker";
+import type { BoardFontOption } from "../hooks/useBoardFontCatalog";
 import { FramerBrandContext } from "./FramerImageField";
 import { PageField, PageSelect } from "./PageFields";
 import "./FramerFontField.css";
 
 const fields = {
-  fontFamily: "Font family",
   fontSize: "Font size",
   letterSpacing: "Letter spacing",
   lineHeight: "Line height",
@@ -26,6 +27,13 @@ const variants = [
   "Extra Bold",
   "Black",
 ];
+/** The System faces as the CSS families a section stores. */
+const GENERIC: Record<string, string> = {
+  "system:mono": "monospace",
+  "system:sans": "sans-serif",
+  "system:serif": "serif",
+};
+
 /** What the button says: the face, size, weight and alignment set. */
 const summaryOf = (value: Record<string, FramerValue>, weight: string) => {
   const size = value.fontSize;
@@ -55,7 +63,6 @@ export function FramerFontField({
   value: Record<string, FramerValue>;
   onChange: (v: Record<string, FramerValue>) => void;
 }) {
-  const list = useId();
   const kit = useContext(FramerBrandContext);
   const set = (key: string, raw: string) => {
     const next = { ...value };
@@ -89,6 +96,34 @@ export function FramerFontField({
     });
   };
   const summary = summaryOf(value, weight);
+  // The family, from the one font picker: its name, and the stylesheet that
+  // loads it on the page.
+  const pickFont = (option: BoardFontOption) => {
+    const next = { ...value };
+    Reflect.deleteProperty(next, "fontStylesheet");
+    const picked = option.value;
+    if (!picked) {
+      Reflect.deleteProperty(next, "fontFamily");
+    } else if (picked.startsWith("system:")) {
+      next.fontFamily = GENERIC[picked] ?? "sans-serif";
+    } else {
+      const refId = parseFontRef(picked) ? picked : `p:${picked}`;
+      next.fontFamily = parseFontRef(refId)?.family ?? picked;
+      const sheet = fontSheet(refId);
+      if (sheet) {
+        next.fontStylesheet = sheet;
+      }
+    }
+    onChange(next);
+  };
+  const family = typeof value.fontFamily === "string" ? value.fontFamily : "";
+  const kitFace = kit?.typefaces.find(
+    (f) => (parseFontRef(f.ref)?.family ?? f.name) === family
+  );
+  const pickerValue =
+    kitFace?.ref ??
+    (Object.entries(GENERIC).find(([, css]) => css === family)?.[0] ||
+      (family ? `g:${family}` : null));
   return (
     <div className="page-builder__field font-popover__row">
       <span>{title}</span>
@@ -112,21 +147,23 @@ export function FramerFontField({
               <Popover.Title className="font-popover__title">
                 {title}
               </Popover.Title>
+              <div className="page-builder__field">
+                <span>Font family</span>
+                <BoardFontPicker
+                  kit={kit}
+                  label="Font family"
+                  onPick={pickFont}
+                  system
+                  value={pickerValue}
+                  wide
+                />
+              </div>
               <FontFields
-                list={list}
                 set={set}
                 setWeight={chooseWeight}
                 value={value}
                 weight={weight}
               />
-              <datalist id={list}>
-                {kit?.typefaces.map((face) => (
-                  <option
-                    key={face.id ?? face.name}
-                    value={parseFontRef(face.ref)?.family ?? face.name}
-                  />
-                ))}
-              </datalist>
             </Popover.Popup>
           </Popover.Positioner>
         </Popover.Portal>
@@ -137,13 +174,11 @@ export function FramerFontField({
 
 /** Every text property, as fields: what the popover holds. */
 function FontFields({
-  list,
   set,
   setWeight,
   value,
   weight,
 }: {
-  list: string;
   set: (key: string, raw: string) => void;
   setWeight: (name: string) => void;
   value: Record<string, FramerValue>;
@@ -155,7 +190,6 @@ function FontFields({
         <PageField key={key} label={label}>
           <Input
             aria-label={label}
-            list={key === "fontFamily" ? list : undefined}
             onChange={(e) => set(key, e.target.value)}
             size="sm"
             tone="board"

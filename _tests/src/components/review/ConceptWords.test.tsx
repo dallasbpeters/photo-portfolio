@@ -331,10 +331,11 @@ it("offers the kit's own typefaces for a word, and says when words win over the 
     '[aria-label="Word typeface"]'
   );
   await userEvent.click(picker as HTMLElement);
+  // The one font picker: the kit's typefaces first, with their roles.
   await vi.waitFor(() =>
     expect(
-      [...document.querySelectorAll('[role="option"]')].some((o) =>
-        o.textContent?.startsWith("Anitold")
+      [...document.querySelectorAll("[data-font-option]")].some((o) =>
+        o.textContent?.startsWith("Anitold · headline")
       )
     ).toBe(true)
   );

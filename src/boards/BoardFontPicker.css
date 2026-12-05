@@ -126,3 +126,9 @@
   font-size: var(--text-micro-md);
   cursor: pointer;
 }
+
+/* In a panel: the field's whole width. */
+.board-font-picker__trigger[data-wide] {
+  width: 100%;
+  min-width: 0;
+}
