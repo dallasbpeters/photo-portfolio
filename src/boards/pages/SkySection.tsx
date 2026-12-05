@@ -71,7 +71,7 @@ export function SkySection({ anchor, sky }: { anchor: string; sky: SkyData }) {
       </section>
       {/* Beside the sky, not in it: over the page, where it can be clicked. */}
       {sky.switcher ? (
-        // One large icon at the bottom: each press moves to the next time.
+        // One icon at the bottom right: each press moves to the next time.
         <button
           aria-label={`Time of day: ${SKY_TIME_LABELS[sky.time]}. Change it`}
           className="site-sky__cycle"
@@ -83,7 +83,7 @@ export function SkySection({ anchor, sky }: { anchor: string; sky: SkyData }) {
             const Icon = TIME_ICONS[t];
             return (
               <span aria-hidden="true" data-sky-icon={t} key={t}>
-                <Icon strokeWidth={1.25} />
+                <Icon strokeWidth={1.75} />
               </span>
             );
           })}
