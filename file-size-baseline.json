@@ -8,7 +8,7 @@
   "src/components/Admin.tsx": 677,
   "src/components/admin/BoardInsertPanel.tsx": 1180,
   "src/components/admin/DailyChallengePanel.tsx": 731,
-  "src/components/admin/ReviewConceptElementFields.tsx": 749,
+  "src/components/admin/ReviewConceptElementFields.tsx": 730,
   "src/editor/presets.ts": 1316,
   "src/services/portfolioService.ts": 1627
 }

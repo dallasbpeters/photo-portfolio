@@ -1,5 +1,6 @@
 import type { BrandKitDoc } from "../../../config/brandKit.js";
 import type { ConceptStyleProp } from "../../../config/conceptStyle.js";
+import { BODY_WORDS } from "../../../config/conceptWords.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import {
   ConceptField,
@@ -44,8 +45,19 @@ function TitleGroup({
     return null;
   }
   const face = element.titleTypeface ?? element;
+  // Words given their own type keep it, whatever the title is set in.
+  const ownWords = (element.wordStyles ?? []).filter(
+    (w) => w.word < BODY_WORDS && (w.face || w.fontWeight || w.fontSize)
+  ).length;
   return (
     <ConceptGroup compact name="Title">
+      {ownWords ? (
+        <p className="brand-kit__hint">
+          {ownWords === 1 ? "A title word has" : `${ownWords} title words have`}{" "}
+          their own type (Content → Words), which wins over these. Pick them
+          there and choose "Back to the text's type" to follow the title.
+        </p>
+      ) : null}
       {canEditProp("titleTypeface") ? (
         <ConceptFontField
           brandDoc={brandDoc}

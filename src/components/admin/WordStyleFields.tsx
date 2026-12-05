@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useContext, useId, useState } from "react";
 import type { BrandKitDoc } from "../../../config/brandKit.js";
 import {
   setsAnything,
@@ -15,7 +15,7 @@ import {
   NumberField,
   optionsOf,
 } from "./ConceptControls";
-import { ConceptFontField } from "./ConceptFontField";
+import { ConceptBrandContext, ConceptFontField } from "./ConceptFontField";
 import { ConceptColorField } from "./ReviewConceptBrand";
 import "./WordStyleFields.css";
 
@@ -57,7 +57,7 @@ const styled = (
  * slot, a group, a kit component) they go with it.
  */
 export function WordStyleFields({
-  brandDoc,
+  brandDoc: ownDoc,
   element,
   onChange,
 }: {
@@ -65,6 +65,8 @@ export function WordStyleFields({
   element: ReviewConceptElement;
   onChange: (patch: Partial<ReviewConceptElement>) => void;
 }) {
+  const panelDoc = useContext(ConceptBrandContext);
+  const brandDoc = ownDoc ?? panelDoc;
   const [picked, setPicked] = useState<number[]>([]);
   const italicId = useId();
   // A card's title and body are numbered apart (conceptWords.ts wordsOf).

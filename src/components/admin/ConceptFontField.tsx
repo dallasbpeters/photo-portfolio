@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import useSWR from "swr";
 import type { BrandKitDoc, TypefaceEntry } from "../../../config/brandKit.js";
 import { fontRefId, parseFontRef } from "../../../config/fontRef.js";
@@ -21,6 +21,13 @@ import {
 import { conceptFontPatch, conceptFontSelection } from "./ReviewConceptBrand";
 
 const GOOGLE_RESULTS = 40;
+
+/**
+ * The kit an element's fields are edited against (ReviewConceptElementFields
+ * provides it): a font picker given no kit of its own lists this one's
+ * typefaces, so every picker in the panel offers the same brand fonts.
+ */
+export const ConceptBrandContext = createContext<BrandKitDoc | null>(null);
 
 const catalogGroup = (
   label: string,
@@ -51,7 +58,7 @@ const catalogGroup = (
 };
 
 export function ConceptFontField({
-  brandDoc,
+  brandDoc: ownDoc,
   family,
   fontId,
   fontRef,
@@ -68,6 +75,8 @@ export function ConceptFontField({
   label?: string;
   onChange: (patch: ReturnType<typeof conceptFontPatch>) => void;
 }) {
+  const panelDoc = useContext(ConceptBrandContext);
+  const brandDoc = ownDoc ?? panelDoc;
   const [query, setQuery] = useState("");
   const searching = query.trim().length >= 2;
   const {
@@ -164,8 +173,10 @@ export function ConceptFontField({
     () => [...FONT_CHOICES].sort((a, b) => a.label.localeCompare(b.label)),
     []
   );
+  const typefaces = brandDoc?.typefaces;
   const kitFaces = useMemo(() => {
-    const own = brandDoc?.typefaces ?? [];
+    // biome-ignore lint/suspicious/noUnnecessaryConditions: no kit, no typefaces
+    const own = typefaces ?? [];
     const ids = typefaceIds(own);
     const faces: (TypefaceEntry & { id?: string })[] = own
       .map((face, i) => ({ ...face, id: ids[i] }))
@@ -182,7 +193,7 @@ export function ConceptFontField({
       }
     }
     return faces;
-  }, [adobeFonts, brandDoc?.typefaces]);
+  }, [adobeFonts, typefaces]);
   let selectedIsListed = true;
   if (family === "brand") {
     selectedIsListed = kitFaces.some((face) =>

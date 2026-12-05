@@ -8,7 +8,6 @@ import { takesMenu } from "../../../config/conceptMenu.js";
 import { hasSlots, MAX_SLOT_DEPTH } from "../../../config/conceptSlots.js";
 import {
   ALWAYS_EDITABLE,
-  type ConceptStyle,
   type ConceptStyleProp,
   componentPropOptionsForKind,
   componentPropsOf,
@@ -31,6 +30,7 @@ import {
 } from "./ConceptControls";
 import { LayerListBoundary } from "./ConceptElementList";
 import { ConceptFlexFields } from "./ConceptFlexFields";
+import { ConceptBrandContext } from "./ConceptFontField";
 import { ConceptGridItemFields } from "./ConceptGridItemFields";
 import { ConceptMediaFields } from "./ConceptImageFields";
 import { LogoGroup } from "./ConceptLogoFields";
@@ -40,6 +40,7 @@ import { StyleLink, StylePicker } from "./ConceptStyleLink";
 import { ConceptTableFields } from "./ConceptTableFields";
 import { ConceptTooltipFields } from "./ConceptTooltipFields";
 import { TypeGroup } from "./ConceptTypeGroup";
+import type { ElementFieldsProps } from "./elementFieldsProps";
 import { useElementFocus } from "./elementFocus";
 import { PanelHeaderFields } from "./PanelHeaderFields";
 import { ConceptColorField } from "./ReviewConceptBrand";
@@ -462,31 +463,7 @@ export function ReviewConceptElementFields({
   onLink,
   onRemove,
   styles = [],
-}: {
-  /** Actions the list offers on this element (group, ungroup). */
-  actions?: ReactNode;
-  brandDoc?: BrandKitDoc | null;
-  /** How many slots deep the element sits; past the limit it has none. */
-  depth?: number;
-  element: ReviewConceptElement;
-  /** When the parent is a grid, allow explicit cell placement. */
-  gridColumns?: number;
-  /** The control that moves the element within its list. */
-  handle?: ReactNode;
-  /** The kit style editor: only the look (type, box, color), not content. */
-  lookOnly?: boolean;
-  /** All controls for a component nested in a kit component's slots. */
-  showAllProps?: boolean;
-  /** Open this control by default even when it sits in a slot. */
-  initiallyOpen?: boolean;
-  onChange: (patch: Patch) => void;
-  onDuplicate?: () => void;
-  /** Follow a kit style, or (null) stop following one. */
-  onLink?: (style: ConceptStyle | null) => void;
-  onRemove?: () => void;
-  /** The kit styles this element could follow: those of its kind. */
-  styles?: ConceptStyle[];
-}) {
+}: ElementFieldsProps) {
   // Slot elements start folded (a panel's list stays short), then remembered.
   const [open, setOpen] = useRememberedOpen(
     `concept-element:${element.id}`,
@@ -610,139 +587,143 @@ export function ReviewConceptElementFields({
     );
   }
   return (
-    <section
-      aria-label={element.kind}
-      className="review-concepts__element"
-      data-picked={picked || undefined}
-      ref={section}
-    >
-      {!lookOnly && header}
-      {element.kind === "text" && !lookOnly && canEditProp("text") ? (
-        <ReviewConceptContentField element={element} onChange={onChange} />
-      ) : null}
-      {open || lookOnly ? (
-        <div className="review-concepts__element-body" id={bodyId}>
-          {!lookOnly && element.kind !== "tooltip" && canEditProp("tooltip") ? (
-            <ConceptTooltipFields
+    <ConceptBrandContext.Provider value={brandDoc ?? null}>
+      <section
+        aria-label={element.kind}
+        className="review-concepts__element"
+        data-picked={picked || undefined}
+        ref={section}
+      >
+        {!lookOnly && header}
+        {element.kind === "text" && !lookOnly && canEditProp("text") ? (
+          <ReviewConceptContentField element={element} onChange={onChange} />
+        ) : null}
+        {open || lookOnly ? (
+          <div className="review-concepts__element-body" id={bodyId}>
+            {!lookOnly &&
+            element.kind !== "tooltip" &&
+            canEditProp("tooltip") ? (
+              <ConceptTooltipFields
+                brandDoc={brandDoc}
+                element={element}
+                onChange={onChange}
+              />
+            ) : null}
+            {canEditProp("flex") && !sizedElsewhere ? (
+              <ConceptFlexFields
+                flex={element.flex}
+                onChange={(flex) => onChange({ flex })}
+              />
+            ) : null}
+            {gridColumns ? (
+              <ConceptGridItemFields
+                columns={gridColumns}
+                onChange={(gridPlacement) => onChange({ gridPlacement })}
+                placement={element.gridPlacement}
+              />
+            ) : null}
+            <KindGroups
               brandDoc={brandDoc}
-              element={element}
-              onChange={onChange}
-            />
-          ) : null}
-          {canEditProp("flex") && !sizedElsewhere ? (
-            <ConceptFlexFields
-              flex={element.flex}
-              onChange={(flex) => onChange({ flex })}
-            />
-          ) : null}
-          {gridColumns ? (
-            <ConceptGridItemFields
-              columns={gridColumns}
-              onChange={(gridPlacement) => onChange({ gridPlacement })}
-              placement={element.gridPlacement}
-            />
-          ) : null}
-          <KindGroups
-            brandDoc={brandDoc}
-            canEditAnyProp={canEditAnyProp}
-            canEditProp={canEditProp}
-            element={element}
-            lookOnly={lookOnly}
-            onChange={onChange}
-          />
-          <TypeGroup
-            brandDoc={brandDoc}
-            canEditAnyProp={canEditAnyProp}
-            canEditProp={canEditProp}
-            element={element}
-            onChange={onChange}
-          />
-          <BoxGroup
-            element={element}
-            onChange={onChange}
-            showFullHeight={canEditProp("fullHeight")}
-            showPaddingX={canEditProp("paddingX")}
-            showPaddingY={canEditProp("paddingY")}
-            showRadius={canEditProp("radius")}
-          />
-          {takesBox(element.kind) && canEditProp("shadow") ? (
-            <ShadowGroup
-              brandDoc={brandDoc}
-              element={element}
-              onChange={onChange}
-            />
-          ) : null}
-          {canEditAnyProp("color", "background") ? (
-            <ConceptGroup compact name="Color">
-              {canEditProp("color") && element.kind !== "card" ? (
-                <ConceptColorField
-                  ariaLabel={`${element.kind} text color`}
-                  brandDoc={brandDoc}
-                  label="Text"
-                  onChange={(color) => onChange({ color })}
-                  value={element.color}
-                />
-              ) : null}
-              {canEditProp("background") ? (
-                <ConceptColorField
-                  allowNone
-                  ariaLabel={`${element.kind} background`}
-                  brandDoc={brandDoc}
-                  label={element.kind === "progress" ? "Track" : "Fill"}
-                  onChange={(background) => onChange({ background })}
-                  value={element.background}
-                />
-              ) : null}
-            </ConceptGroup>
-          ) : null}
-          {takesBox(element.kind) &&
-          canEditAnyProp(
-            "borderColor",
-            "borderWidth",
-            ...BORDER_WIDTH_FIELDS.map(([key]) => key)
-          ) ? (
-            <ConceptGroup compact name="Border">
-              {canEditProp("borderColor") ? (
-                <ConceptColorField
-                  allowNone
-                  ariaLabel={`${element.kind} border color`}
-                  brandDoc={brandDoc}
-                  label="Color"
-                  onChange={(borderColor) => onChange({ borderColor })}
-                  value={element.borderColor ?? "transparent"}
-                />
-              ) : null}
-              {BORDER_WIDTH_FIELDS.filter(
-                ([key]) => canEditProp(key) || canEditProp("borderWidth")
-              ).map(([key, label]) => (
-                <NumberField
-                  key={key}
-                  label={label}
-                  max={8}
-                  min={0}
-                  onChange={(value) => onChange({ [key]: value })}
-                  value={element[key] ?? element.borderWidth ?? 1}
-                />
-              ))}
-            </ConceptGroup>
-          ) : null}
-          {/* In the kit, a panel's or card's starting items are set here too
-              (ConceptStyleLook.contents). */}
-          {lookOnly &&
-          !hasSlots(element.kind) &&
-          element.kind !== "group" ? null : (
-            <HolderFields
-              brandDoc={brandDoc}
+              canEditAnyProp={canEditAnyProp}
               canEditProp={canEditProp}
-              depth={depth}
+              element={element}
+              lookOnly={lookOnly}
+              onChange={onChange}
+            />
+            <TypeGroup
+              brandDoc={brandDoc}
+              canEditAnyProp={canEditAnyProp}
+              canEditProp={canEditProp}
               element={element}
               onChange={onChange}
-              showAllProps={lookOnly || showAllProps}
             />
-          )}
-        </div>
-      ) : null}
-      {!lookOnly && footer}
-    </section>
+            <BoxGroup
+              element={element}
+              onChange={onChange}
+              showFullHeight={canEditProp("fullHeight")}
+              showPaddingX={canEditProp("paddingX")}
+              showPaddingY={canEditProp("paddingY")}
+              showRadius={canEditProp("radius")}
+            />
+            {takesBox(element.kind) && canEditProp("shadow") ? (
+              <ShadowGroup
+                brandDoc={brandDoc}
+                element={element}
+                onChange={onChange}
+              />
+            ) : null}
+            {canEditAnyProp("color", "background") ? (
+              <ConceptGroup compact name="Color">
+                {canEditProp("color") && element.kind !== "card" ? (
+                  <ConceptColorField
+                    ariaLabel={`${element.kind} text color`}
+                    brandDoc={brandDoc}
+                    label="Text"
+                    onChange={(color) => onChange({ color })}
+                    value={element.color}
+                  />
+                ) : null}
+                {canEditProp("background") ? (
+                  <ConceptColorField
+                    allowNone
+                    ariaLabel={`${element.kind} background`}
+                    brandDoc={brandDoc}
+                    label={element.kind === "progress" ? "Track" : "Fill"}
+                    onChange={(background) => onChange({ background })}
+                    value={element.background}
+                  />
+                ) : null}
+              </ConceptGroup>
+            ) : null}
+            {takesBox(element.kind) &&
+            canEditAnyProp(
+              "borderColor",
+              "borderWidth",
+              ...BORDER_WIDTH_FIELDS.map(([key]) => key)
+            ) ? (
+              <ConceptGroup compact name="Border">
+                {canEditProp("borderColor") ? (
+                  <ConceptColorField
+                    allowNone
+                    ariaLabel={`${element.kind} border color`}
+                    brandDoc={brandDoc}
+                    label="Color"
+                    onChange={(borderColor) => onChange({ borderColor })}
+                    value={element.borderColor ?? "transparent"}
+                  />
+                ) : null}
+                {BORDER_WIDTH_FIELDS.filter(
+                  ([key]) => canEditProp(key) || canEditProp("borderWidth")
+                ).map(([key, label]) => (
+                  <NumberField
+                    key={key}
+                    label={label}
+                    max={8}
+                    min={0}
+                    onChange={(value) => onChange({ [key]: value })}
+                    value={element[key] ?? element.borderWidth ?? 1}
+                  />
+                ))}
+              </ConceptGroup>
+            ) : null}
+            {/* In the kit, a panel's or card's starting items are set here too
+              (ConceptStyleLook.contents). */}
+            {lookOnly &&
+            !hasSlots(element.kind) &&
+            element.kind !== "group" ? null : (
+              <HolderFields
+                brandDoc={brandDoc}
+                canEditProp={canEditProp}
+                depth={depth}
+                element={element}
+                onChange={onChange}
+                showAllProps={lookOnly || showAllProps}
+              />
+            )}
+          </div>
+        ) : null}
+        {!lookOnly && footer}
+      </section>
+    </ConceptBrandContext.Provider>
   );
 }

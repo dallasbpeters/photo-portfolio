@@ -2,6 +2,7 @@ import { act, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
+import { EMPTY_KIT } from "../../../../config/brandKit.js";
 import { createConceptElement } from "../../../../config/conceptDefaults.js";
 import {
   componentPropOptionsForKind,
@@ -291,4 +292,49 @@ it("keeps a card's title word styles on its title, however short the title", () 
   const third = body.querySelector<HTMLElement>('[data-word="2"]');
   expect(third?.textContent).toBe("for");
   expect(Number(getComputedStyle(third as HTMLElement).fontWeight)).toBe(800);
+});
+
+it("offers the kit's own typefaces for a word, and says when words win over the title", async () => {
+  const kit = {
+    ...EMPTY_KIT,
+    typefaces: [
+      {
+        name: "Anitold",
+        ref: "u:abc123/brand-fonts/anitold.css:Anitold",
+        role: "headline",
+        weights: [400],
+      },
+    ],
+  };
+  act(() =>
+    root.render(
+      <ReviewConceptElementFields
+        brandDoc={kit}
+        element={cleanElement({
+          ...createConceptElement("card"),
+          text: "Landing\nA better way",
+          wordStyles: [{ face: { fontFamily: "sans" }, word: 0 }],
+        })}
+        initiallyOpen
+        onChange={() => undefined}
+        showAllProps
+      />
+    )
+  );
+  expect(host.textContent).toContain("A title word has their own type");
+  const chip = [
+    ...host.querySelectorAll<HTMLButtonElement>(".word-styles__word"),
+  ].find((b) => b.textContent === "Landing");
+  await userEvent.click(chip as HTMLButtonElement);
+  const picker = host.querySelector<HTMLElement>(
+    '[aria-label="Word typeface"]'
+  );
+  await userEvent.click(picker as HTMLElement);
+  await vi.waitFor(() =>
+    expect(
+      [...document.querySelectorAll('[role="option"]')].some((o) =>
+        o.textContent?.startsWith("Anitold")
+      )
+    ).toBe(true)
+  );
 });
