@@ -72,3 +72,9 @@
   align-items: center;
   min-width: 0;
 }
+
+/* In the panel: the name above, the button the panel's full width. */
+.page-builder__inspector .font-popover__row {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: calc(var(--spacing) * 1);
+}

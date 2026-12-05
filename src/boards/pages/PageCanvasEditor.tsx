@@ -8,6 +8,7 @@ import "@fontsource/archivo/latin-600.css";
 import {
   type CSSProperties,
   type KeyboardEvent,
+  type PointerEvent,
   useEffect,
   useMemo,
   useState,
@@ -18,6 +19,7 @@ import {
   framerName,
 } from "../../../config/framerComponent.js";
 import type { PageDesign } from "../../../config/pageDesign.js";
+import type { PageContentSection } from "../../../config/pageSections.js";
 import { MAX_CONCEPT_ELEMENTS } from "../../../config/reviewConcept.js";
 import { KitStyleSyncProvider } from "../../components/admin/kitStyleSync";
 import { CanvasComponentKit } from "../../components/admin/ReviewCanvasComponents";
@@ -52,6 +54,7 @@ import { useCanvasNav } from "./pageCanvasNav";
 import { type LibraryPlacement, libraryDrop } from "./pageLibraryDrag";
 import { canvasShortcut, escapeSelection } from "./pageShortcuts";
 import { usePageZoom } from "./pageZoom";
+import { type SectionPick, SectionPopover, sectionAt } from "./SectionPopover";
 import { SITE_COMPONENT, useSiteComponentActions } from "./siteComponents";
 import { usePageCanvas } from "./usePageCanvas";
 import { usePageEditorDialog } from "./usePageEditorDialog";
@@ -236,6 +239,34 @@ const TAB_LABEL = {
   layers: (count: number) => `Layers (${count})`,
 };
 
+/**
+ * A press on the canvas, off any layer: lets go of the selection, and opens
+ * the section pressed in (if any) in its floating panel, or closes it.
+ */
+const pickOnCanvas = (
+  event: PointerEvent<HTMLDivElement>,
+  playing: boolean,
+  sections: PageContentSection[] | undefined,
+  to: {
+    deselect: () => void;
+    pickSection: (pick: SectionPick | null) => void;
+  }
+) => {
+  if (
+    playing ||
+    event.button !== 0 ||
+    !(event.target instanceof Element) ||
+    event.target.closest(".page-design__component, button")
+  ) {
+    return;
+  }
+  to.deselect();
+  const section = sectionAt(event.target, sections ?? []);
+  to.pickSection(
+    section ? { id: section.id, x: event.clientX, y: event.clientY } : null
+  );
+};
+
 export function PageCanvasEditor({
   frame,
   onChange,
@@ -266,6 +297,7 @@ export function PageCanvasEditor({
   // The component whose variants fill the canvas, Framer's component view.
   const [componentId, setComponentId] = useState<string | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
+  const [sectionPick, setSectionPick] = useState<SectionPick | null>(null);
   const component = editor.all.find(
     (el) => el.id === componentId && el.group?.stateful
   );
@@ -412,16 +444,12 @@ export function PageCanvasEditor({
         {view === "page" ? (
           <div
             className="page-builder__workspace"
-            onPointerDown={(event) => {
-              if (
-                !playing &&
-                event.button === 0 &&
-                event.target instanceof Element &&
-                !event.target.closest(".page-design__component, button")
-              ) {
-                setSelected(null);
-              }
-            }}
+            onPointerDown={(event) =>
+              pickOnCanvas(event, playing, editor.page.sections, {
+                deselect: () => setSelected(null),
+                pickSection: setSectionPick,
+              })
+            }
           >
             <div
               {...(playing
@@ -496,6 +524,12 @@ export function PageCanvasEditor({
           <PageCanvasInspector
             editor={editor}
             onEditComponent={view === "component" ? undefined : openComponent}
+          />
+          <SectionPopover
+            editor={editor}
+            onCanvas={view === "page"}
+            onClose={() => setSectionPick(null)}
+            pick={sectionPick}
           />
         </KitStyleSyncProvider>
       </CanvasComponentKit.Provider>

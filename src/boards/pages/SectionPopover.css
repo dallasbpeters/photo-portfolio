@@ -1,0 +1,45 @@
+/* A section's properties, floating beside where it was clicked. */
+.section-popover {
+  position: fixed;
+  z-index: var(--z-menu);
+  width: calc(var(--spacing) * 84);
+  max-width: calc(100vw - var(--spacing) * 6);
+  max-height: calc(100vh - var(--spacing) * 6);
+  overflow: auto;
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 25%, transparent);
+}
+
+.section-popover__head {
+  position: sticky;
+  top: calc(var(--spacing) * -4);
+  z-index: 1;
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  justify-content: space-between;
+  padding-block: calc(var(--spacing) * 1);
+  background: var(--color-board-panel);
+}
+
+.section-popover__head > strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: Archivo, var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.section-popover__close {
+  display: grid;
+  place-items: center;
+  width: calc(var(--spacing) * 7);
+  height: calc(var(--spacing) * 7);
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}

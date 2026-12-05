@@ -1,0 +1,97 @@
+import "../../../../src/index.css";
+import { act } from "react";
+import { afterEach, expect, it } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { createConcept } from "../../../../config/conceptDefaults.js";
+import {
+  cleanup,
+  host,
+  latest,
+  mount,
+} from "../../../../src/boards/pages/pageCanvasTestHarness";
+
+afterEach(async () => {
+  await cleanup();
+});
+
+const section = (id: string, heading: string) => ({
+  anchor: id,
+  body: "Words",
+  eyebrow: "",
+  heading,
+  href: "",
+  id,
+  linkLabel: "",
+  placement: "section" as const,
+});
+
+const panel = () =>
+  document.querySelector<HTMLElement>('.section-popover[role="dialog"]');
+
+/** A press on the canvas, as a pointer press. */
+const press = (target: Element, x: number, y: number) =>
+  act(() => {
+    target.dispatchEvent(
+      new PointerEvent("pointerdown", {
+        bubbles: true,
+        button: 0,
+        clientX: x,
+        clientY: y,
+      })
+    );
+  });
+
+it("opens a section's properties beside it when it is clicked on the canvas", async () => {
+  await page.viewport(1440, 1000);
+  await mount({
+    boxes: {},
+    concept: { ...createConcept(), elements: [] },
+    height: 400,
+    kitId: null,
+    route: { description: "", home: true, slug: "home", title: "Home" },
+    sections: [section("mission", "Mission"), section("pretext", "Pretext")],
+    version: 1,
+    width: 900,
+  });
+  const second = host.querySelector<HTMLElement>(".site-section#pretext");
+  if (!second) {
+    throw new Error("No Pretext section on the canvas");
+  }
+  second.scrollIntoView();
+  const box = second.getBoundingClientRect();
+  await press(second, box.left + 40, box.top + 20);
+  // The panel is the clicked section's, beside the click.
+  const open = panel();
+  expect(open?.getAttribute("aria-label")).toBe("Pretext properties");
+  const at = open?.getBoundingClientRect();
+  expect(Math.abs((at?.left ?? 0) - (box.left + 40))).toBeLessThan(500);
+  // Its fields edit that section.
+  const heading = open?.querySelector<HTMLInputElement>(
+    '[aria-label="Section heading"]'
+  );
+  if (!heading) {
+    throw new Error("No heading field in the panel");
+  }
+  await userEvent.fill(heading, "Pretext study");
+  await userEvent.keyboard("{Enter}");
+  await act(() => heading.blur());
+  expect(latest?.sections?.find((s) => s.id === "pretext")?.heading).toBe(
+    "Pretext study"
+  );
+  // Esc closes it.
+  await userEvent.keyboard("{Escape}");
+  expect(panel()).toBeNull();
+  // Clicking another section opens that one; empty canvas closes it.
+  const first = host.querySelector<HTMLElement>(".site-section#mission");
+  if (first) {
+    first.scrollIntoView();
+    const r = first.getBoundingClientRect();
+    await press(first, r.left + 40, r.top + 20);
+  }
+  expect(panel()?.getAttribute("aria-label")).toBe("Mission properties");
+  const workspace = host.querySelector(".page-builder__workspace");
+  if (workspace) {
+    await press(workspace, 5, 5);
+  }
+  expect(panel()).toBeNull();
+});
