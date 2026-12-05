@@ -9,6 +9,7 @@ import { halftoneTool } from "./generators/halftone";
 import { isoBlocksTool } from "./generators/isoBlocks";
 import { lineWavesTool } from "./generators/lineWaves";
 import { liquidTool } from "./generators/liquid";
+import { logoTypeTool } from "./generators/logoType";
 import { meshTool } from "./generators/mesh";
 import { mosaicTool } from "./generators/mosaic";
 import { packingTool } from "./generators/packing";
@@ -53,6 +54,8 @@ export const IMAGE_TOOLS: ImageTool[] = [
   .map(withCompositing)
   // Layouts have a picture of their own to place, not one to composite over.
   .concat([
+    // A logo: drawn alone, with nothing under it to composite over.
+    logoTypeTool,
     socialLayoutsTool,
     templatesTool,
     brandLayoutsTool,

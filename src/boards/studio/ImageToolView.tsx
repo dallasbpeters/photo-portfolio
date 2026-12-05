@@ -25,6 +25,7 @@ import { useAddGuidePage } from "../brand/FrameGuidePage";
 import { ActionButton } from "./ActionButton";
 import { paletteFor } from "./chosenColors";
 import type { StudioComposition } from "./composition";
+import { KitLogoButton } from "./KitLogoButton";
 import { LookTiles } from "./LookTiles";
 import { useBrandCopy } from "./layouts/brandCopy";
 import { photoUrlsOf } from "./layouts/layoutFrame";
@@ -582,6 +583,9 @@ export function ImageToolView({
             )
           }
         />
+        {tool.id === "logo-type" ? (
+          <KitLogoButton name="Logo type" svg={svgNow} />
+        ) : null}
         {css ? <CssButton css={css} /> : null}
       </div>
     </>
