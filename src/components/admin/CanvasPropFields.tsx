@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { BrandKitDoc } from "../../../config/brandKit.js";
 import {
   canvasFields,
@@ -5,10 +6,55 @@ import {
   withCanvasValue,
 } from "../../../config/canvasFields.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
+import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { ConceptField, ConceptGroup } from "./ConceptControls";
+import { ImagePickerDialog } from "./ImagePickerDialog";
 import { ConceptColorField } from "./ReviewConceptBrand";
 import { SlotFramerFields } from "./SlotFramerFields";
+
+/** A picture property: its address, and the image picker to choose it. */
+function CanvasPictureField({
+  brandDoc,
+  label,
+  onChange,
+  url,
+}: {
+  brandDoc?: BrandKitDoc | null;
+  label: string;
+  onChange: (url: string) => void;
+  url: string;
+}) {
+  const [picking, setPicking] = useState(false);
+  return (
+    <ConceptField label={label} wide>
+      <Input
+        aria-label={label}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder="https://…"
+        size="sm"
+        type="url"
+        value={url}
+      />
+      <Button
+        aria-expanded={picking}
+        onClick={() => setPicking(true)}
+        size="sm"
+        type="button"
+        variant="outline"
+      >
+        Choose image
+      </Button>
+      <ImagePickerDialog
+        brandDoc={brandDoc}
+        current={url || null}
+        onClose={() => setPicking(false)}
+        onPick={onChange}
+        open={picking}
+      />
+    </ConceptField>
+  );
+}
 
 /**
  * A canvas component's properties where it sits in a slot (a card's, a
@@ -66,13 +112,24 @@ export function CanvasPropFields({
             />
           );
         }
+        if (field.type === "image") {
+          return (
+            <CanvasPictureField
+              brandDoc={brandDoc}
+              key={field.id}
+              label={field.label}
+              onChange={set}
+              url={value}
+            />
+          );
+        }
         return (
           <ConceptField key={field.id} label={field.label} wide>
             <Input
               aria-label={field.label}
               onChange={(event) => set(event.target.value)}
               size="sm"
-              type={field.type === "image" ? "url" : "text"}
+              type="text"
               value={value}
             />
           </ConceptField>

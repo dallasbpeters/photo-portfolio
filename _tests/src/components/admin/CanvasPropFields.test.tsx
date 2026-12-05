@@ -164,3 +164,70 @@ it("adds a Framer component to a card's slot and loads the link pasted", async (
   expect(added?.framer?.url).toContain("framer.com/m/Arc-1oMe");
   expect(added?.framer?.props).toEqual({});
 });
+
+it("chooses a canvas component's picture with the image picker", async () => {
+  act(() => root.unmount());
+  root = createRoot(host);
+  const photo = {
+    ...label,
+    body: null,
+    imageUrl: "https://example.com/a.jpg",
+    kind: "image" as const,
+    lid: "photo",
+  };
+  const withPicture: ReviewConceptElement = {
+    ...cta,
+    canvasComponent: {
+      ...(cta.canvasComponent as NonNullable<typeof cta.canvasComponent>),
+      layers: [photo],
+      props: [
+        {
+          field: "image",
+          id: "p-photo",
+          lid: "photo",
+          name: "Photo",
+          overridable: true,
+          type: "image",
+        },
+      ],
+    },
+    id: "pic-layer",
+  };
+  let card: ReviewConceptElement = {
+    ...createConceptElement("card"),
+    slots: { body: { elements: [withPicture] } },
+  };
+  const render = () =>
+    root.render(
+      <ReviewConceptElementFields
+        element={card}
+        onChange={(patch) => {
+          card = { ...card, ...patch };
+          render();
+        }}
+        onDuplicate={() => undefined}
+        onRemove={() => undefined}
+        showAllProps
+      />
+    );
+  act(render);
+  const child = host.querySelector(
+    'section[aria-label="canvas component"]'
+  ) as HTMLElement;
+  if (!child.querySelector('[aria-label="Photo"]')) {
+    await userEvent.click(
+      child.querySelector("header button") as HTMLButtonElement
+    );
+  }
+  expect(
+    (child.querySelector('[aria-label="Photo"]') as HTMLInputElement).value
+  ).toBe("https://example.com/a.jpg");
+  const choose = [...child.querySelectorAll("button")].find(
+    (b) => b.textContent === "Choose image"
+  );
+  expect(choose).toBeTruthy();
+  await userEvent.click(choose as HTMLButtonElement);
+  await vi.waitFor(() =>
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull()
+  );
+});
