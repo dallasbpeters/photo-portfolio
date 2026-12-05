@@ -5,6 +5,7 @@ import type { BrandKitDoc } from "../../../config/brandKit.js";
 import type { ConceptImageFit } from "../../../config/conceptKinds.js";
 import {
   type ConceptVideo,
+  VIDEO_PLAY_LABEL,
   videoPlayback,
 } from "../../../config/conceptVideo.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
@@ -35,7 +36,7 @@ const SWITCHES: [
   ["videoAutoplay", "Plays on its own", "autoplay"],
   ["videoMuted", "Muted", "muted"],
   ["videoLoop", "Loops", "loop"],
-  ["videoPlayButton", "Round play button", "playButton"],
+  ["videoPlayButton", "Play button", "playButton"],
   ["videoControls", "Shows the browser's controls", "controls"],
 ];
 
@@ -188,6 +189,19 @@ export function ConceptVideoFields({
           <span>{label}</span>
         </label>
       ))}
+      {playback.playButton && !playback.controls ? (
+        <ConceptField label="Play button words">
+          <Input
+            aria-label="Play button words"
+            maxLength={40}
+            onChange={(e) =>
+              onChange({ videoPlayLabel: e.target.value || undefined })
+            }
+            placeholder={VIDEO_PLAY_LABEL}
+            value={element.videoPlayLabel ?? ""}
+          />
+        </ConceptField>
+      ) : null}
     </ConceptGroup>
   );
 }

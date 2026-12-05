@@ -63,11 +63,19 @@
   font-size: clamp(1rem, 2.2cqi, 1.35rem);
   line-height: 1.5;
 }
+/* The slot sits under the words but takes the chapter's whole width, not the
+ * words' share of it: a video or a canvas fills the room it is given. */
 .site-story__chapter .site-section__slot {
+  box-sizing: border-box;
+  justify-self: stretch;
+  width: 100%;
   margin-top: 1.5rem;
   /* Words across moves the slot's items as blocks; the words inside them
    * keep their own alignment. */
   text-align: start;
+}
+.site-story__chapter .site-section__slot .review-canvas-component {
+  width: 100%;
 }
 
 /*

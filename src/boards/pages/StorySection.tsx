@@ -166,12 +166,12 @@ export function StorySection({
                   )}
                 </p>
               ) : null}
-              {chapter.slot?.elements.length ? (
-                <div className="site-section__slot">
-                  <Slot draw={drawElement} name="body" slot={chapter.slot} />
-                </div>
-              ) : null}
             </div>
+            {chapter.slot?.elements.length ? (
+              <div className="site-section__slot">
+                <Slot draw={drawElement} name="body" slot={chapter.slot} />
+              </div>
+            ) : null}
           </article>
         ))}
       </div>

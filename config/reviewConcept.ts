@@ -170,10 +170,7 @@ export interface ReviewConceptElement
   color: string;
   /** Cards and panels: a line between their slots. */
   dividers?: boolean;
-  /**
-   * Panels only: the side it slides in from when it appears, and out to
-   * when its hide slot is clicked. Absent: it just appears.
-   */
+  /** Panels only: the side it slides in and out from. Absent: it just appears. */
   /** Opacity, blur, blend, hover and press moves, appear (conceptEffects.ts). */
   effects?: LayerEffects;
   flex?: ConceptFlex;

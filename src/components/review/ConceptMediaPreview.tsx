@@ -1,6 +1,9 @@
-import { Film, ImageIcon, Play } from "lucide-react";
+import { Film, ImageIcon } from "lucide-react";
 import { type CSSProperties, useEffect, useRef } from "react";
-import { videoPlayback } from "../../../config/conceptVideo.js";
+import {
+  VIDEO_PLAY_LABEL,
+  videoPlayback,
+} from "../../../config/conceptVideo.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { bindVideoPlayer } from "../../sites/videoRuntime";
 
@@ -110,14 +113,10 @@ export function VideoPreview({
         style={{ objectFit: element.videoFit ?? "cover" }}
       />
       {playButton && !controls ? (
-        <button
-          aria-label="Play video"
-          className="concept-video__play"
-          data-video-play
-          hidden={autoplay}
-          type="button"
-        >
-          <Play aria-hidden fill="currentColor" size={28} strokeWidth={0} />
+        <button className="concept-video__play" data-video-play type="button">
+          <span className="concept-video__play-label">
+            {element.videoPlayLabel || VIDEO_PLAY_LABEL}
+          </span>
         </button>
       ) : null}
     </span>

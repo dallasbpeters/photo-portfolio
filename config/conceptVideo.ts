@@ -16,8 +16,10 @@ export interface ConceptVideo {
   videoLoop?: boolean;
   /** Plays without sound. */
   videoMuted?: boolean;
-  /** A round play button over the clip, until it plays. Default on. */
+  /** A play pill over the clip that follows the pointer, until it plays. Default on. */
   videoPlayButton?: boolean;
+  /** The play pill's words. Default "Play reel". */
+  videoPlayLabel?: string;
   /** A picture shown until the clip plays. */
   videoPoster?: string;
   /** The clip's address. Absent: an empty frame to fill. */
@@ -33,7 +35,11 @@ export const VIDEO_STYLE_KEYS = [
   "videoMuted",
   "videoControls",
   "videoPlayButton",
+  "videoPlayLabel",
 ] as const;
+
+/** The play pill's words when none are set. */
+export const VIDEO_PLAY_LABEL = "Play reel";
 
 const WEB = /^https:\/\//i;
 const FITS = ["cover", "contain", "fill"] as const;
@@ -51,6 +57,7 @@ export const cleanVideo = (raw: Partial<ConceptVideo>): ConceptVideo => {
   const videoUrl = address(raw.videoUrl);
   const videoPoster = address(raw.videoPoster);
   const fit = FITS.find((value) => value === raw.videoFit);
+  const videoPlayLabel = str(raw.videoPlayLabel, 40).trim();
   const flag = (key: keyof ConceptVideo) =>
     typeof raw[key] === "boolean" ? { [key]: raw[key] } : {};
   return {
@@ -62,6 +69,7 @@ export const cleanVideo = (raw: Partial<ConceptVideo>): ConceptVideo => {
     ...flag("videoMuted"),
     ...flag("videoControls"),
     ...flag("videoPlayButton"),
+    ...(videoPlayLabel ? { videoPlayLabel } : {}),
   };
 };
 
