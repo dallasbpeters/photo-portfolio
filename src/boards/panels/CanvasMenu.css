@@ -8,6 +8,8 @@
  */
 .canvas-menu {
   width: calc(var(--spacing) * 60);
+  /* A right click must not select the menu's words. */
+  user-select: none;
 
   /* A panel opened from the menu that needs more room (the size picker's
      names and dimensions) widens the menu rather than being cut off by it. */
@@ -15,4 +17,10 @@
     width: max-content;
     max-width: calc(100vw - var(--spacing) * 4);
   }
+}
+
+/* Fields in a panel opened from the menu still take a selection. */
+.canvas-menu input,
+.canvas-menu textarea {
+  user-select: text;
 }
