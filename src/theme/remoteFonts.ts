@@ -9,6 +9,7 @@ import {
 import type { FontId } from "../../config/theme.js";
 import { loadFontStylesheet } from "./fontStylesheets";
 import { loadFont } from "./fonts";
+import { rememberUpload } from "./uploadedFamilies";
 
 /**
  * Loads a brand font (config/fontRef.ts) by adding its stylesheet to the page,
@@ -34,6 +35,7 @@ const stylesheetOf = (ref: FontRef): string => {
 /** True when the value was a brand font ref (and is now loading). */
 export const loadFontRef = (value: unknown): boolean => {
   const ref = parseFontRef(value);
+  rememberUpload(value, ref);
   if (!ref) {
     return false;
   }
@@ -48,6 +50,7 @@ export const loadFontRef = (value: unknown): boolean => {
 /** Waits for the full family stylesheet, rather than a name-only preview. */
 export const loadFontRefReady = (value: unknown): Promise<boolean> => {
   const ref = parseFontRef(value);
+  rememberUpload(value, ref);
   if (ref?.source === "app") {
     return loadFont(ref.fontId as FontId).then(() => true);
   }

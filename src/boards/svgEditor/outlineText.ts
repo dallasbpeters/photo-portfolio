@@ -1,6 +1,7 @@
 import paper from "paper";
 import { parseFontRef } from "../../../config/fontRef.js";
 import { FONT_CHOICES } from "../../../config/theme.js";
+import { uploadedRefFor } from "../../theme/uploadedFamilies";
 import {
   OUTLINE_FAMILIES,
   outlineFontReady,
@@ -93,6 +94,11 @@ export const outlineSourceFor = (family: string): string | null => {
   const app = appFontRef(name);
   if (app) {
     return app;
+  }
+  // A kit's uploaded font: its own files, not Google's.
+  const uploaded = uploadedRefFor(name);
+  if (uploaded) {
+    return uploaded;
   }
   const lower = name.toLowerCase();
   if (FONTSHARE.has(lower)) {

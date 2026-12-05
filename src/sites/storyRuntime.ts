@@ -288,7 +288,8 @@ export function runStory(section: HTMLElement): () => void {
     if (f === "threads") {
       const lines = 9;
       const line = i % lines;
-      const x = u * width;
+      // Each particle flows along its thread, never still.
+      const x = ((u + t * 0.02 * (0.5 + w)) % 1) * width;
       const row = (line + 0.5) / lines;
       const wave =
         Math.sin(u * TAU * 1.4 + line * 0.8 + t * 0.35) * height * 0.05 +
@@ -367,7 +368,7 @@ export function runStory(section: HTMLElement): () => void {
   // The pointer, in the field's own pixels; far away when it is not over it.
   const pointer = { x: -1e5, y: -1e5 };
   /** A small share of the particles stays loose dust around the shapes. */
-  const DUST = 0.03;
+  const DUST = 0.06;
   /** In a word or logo: the dust's share, and how far each circles. */
   const SHAPE_DUST = 0.02;
   const SHAPE_SWIRL = 0.25;
@@ -396,9 +397,11 @@ export function runStory(section: HTMLElement): () => void {
       y = ay + (by - ay) * own;
     }
     // Never still: every particle circles its place a little.
-    const swirl = reduced ? 0 : (1 + 2 * ws[i]) * (shaped ? SHAPE_SWIRL : 1);
-    target[0] = x + Math.sin(t * 0.7 + us[i] * 31) * swirl;
-    target[1] = y + Math.cos(t * 0.6 + vs[i] * 29) * swirl;
+    // A swarm: each circles its place quickly, on its own path, in its band.
+    const swirl = reduced ? 0 : (2 + 6 * ws[i]) * (shaped ? SHAPE_SWIRL : 1);
+    const pace = 1.1 + ws[i];
+    target[0] = x + Math.sin(t * pace + us[i] * 31) * swirl;
+    target[1] = y + Math.cos(t * pace * 0.9 + vs[i] * 29) * swirl * 0.6;
   };
   /** One particle's step: a spring to its place, pushed off by the pointer. */
   const move = (i: number, dt: number, damping: number, reach: number) => {
@@ -453,7 +456,7 @@ export function runStory(section: HTMLElement): () => void {
       ctx.fillStyle = colors[batch.color] ?? colors[0];
       ctx.globalAlpha = batch.alpha;
       // The brighter layer is also the larger: it reads as nearer.
-      const fine = 0.55 + 0.25 * batch.alpha;
+      const fine = 0.7 + 0.3 * batch.alpha;
       const size = dot * (fine + (0.7 + batch.alpha - fine) * grown);
       for (const i of batch.items) {
         ctx.fillRect(px[i], py[i], size, size);

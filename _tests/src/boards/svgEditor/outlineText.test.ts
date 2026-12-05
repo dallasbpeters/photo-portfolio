@@ -1,9 +1,11 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { parseFontRef } from "../../../../config/fontRef.js";
 import { SvgEditorEngine } from "../../../../src/boards/svgEditor/engine";
 import {
   asFontRef,
   outlineSourceFor,
 } from "../../../../src/boards/svgEditor/outlineText";
+import { rememberUpload } from "../../../../src/theme/uploadedFamilies";
 
 /** Text turned into shapes, in a real canvas with the bundled faces. */
 
@@ -27,6 +29,8 @@ const open = (svg: string) => {
 afterEach(() => {
   engine?.destroy();
   canvas?.remove();
+  engine = null;
+  canvas = null;
 });
 
 describe("outlineSourceFor", () => {
@@ -94,4 +98,10 @@ describe("Convert to outlines", () => {
     expect(missing).toEqual(["Georgia"]);
     expect(e.toSvg()).toContain("<text");
   });
+});
+
+it("outlines a kit's uploaded family from its own file, not Google", () => {
+  const ref = "u:abc123/brand-fonts/rift-soft.css:Rift Soft";
+  rememberUpload(ref, parseFontRef(ref));
+  expect(outlineSourceFor('"Rift Soft", sans-serif')).toBe(ref);
 });
