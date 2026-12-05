@@ -148,3 +148,39 @@ it("moves a chapter's cards as blocks; the words in them keep their own way", ()
   act(() => root.unmount());
   host.remove();
 });
+
+it("sets a chapter's painted body words in Font 2, as everywhere else", () => {
+  const story = defaultStory();
+  story.chapters[0] = {
+    ...story.chapters[0],
+    body: "Between research and decisions",
+    bodyWords: [
+      {
+        face: { fontFamily: "brand", fontRef: "g:Caveat" },
+        italic: true,
+        word: 1,
+      },
+    ],
+    heading: "Mission",
+  } as (typeof story.chapters)[0];
+  const [section] = cleanPageSections([
+    { anchor: "story", id: "s", placement: "story", story },
+  ]);
+  expect(section.story?.chapters[0]?.bodyWords?.[0]).toMatchObject({
+    italic: true,
+    word: 1,
+  });
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  act(() => root.render(<StorySection heading="h2" section={section} />));
+  const word = host.querySelector<HTMLElement>('[data-word="1"]');
+  expect(word?.textContent).toBe("research");
+  expect(word?.style.fontFamily).toContain("Caveat");
+  expect(word?.style.fontStyle).toBe("italic");
+  expect(
+    host.querySelector('link[href*="fonts.googleapis.com"][href*="Caveat"]')
+  ).toBeTruthy();
+  act(() => root.unmount());
+  host.remove();
+});

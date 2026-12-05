@@ -4,7 +4,9 @@ import { fillCss } from "../../../config/pageSectionStyle.js";
 import type { PageContentSection } from "../../../config/pageSections.js";
 import type { StoryChapter } from "../../../config/pageStory.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
+import { fontSheet } from "../../../config/sectionFont.js";
 import { Slot } from "../../components/review/ConceptSlotsView";
+import { ConceptWords } from "../../components/review/ConceptWords";
 import { ReviewConceptElementView } from "../../components/review/ReviewConceptElementView";
 import { runStory } from "../../sites/storyRuntime";
 import { PageSectionShader } from "./PageSectionShader";
@@ -101,6 +103,10 @@ export function StorySection({
         ...new Set([
           section.headingFont?.fontStylesheet,
           section.bodyFont?.fontStylesheet,
+          // The faces painted on chapters' words, so a published page has them.
+          ...story.chapters.flatMap((c) =>
+            (c.bodyWords ?? []).map((w) => fontSheet(w.face?.fontRef ?? null))
+          ),
         ]),
       ]
         .filter((href): href is string => typeof href === "string")
@@ -150,7 +156,14 @@ export function StorySection({
               ) : null}
               {chapter.body ? (
                 <p style={chapterFont(section.bodyFont, "body")}>
-                  {chapter.body}
+                  {chapter.bodyWords?.length ? (
+                    <ConceptWords
+                      styles={chapter.bodyWords}
+                      text={chapter.body}
+                    />
+                  ) : (
+                    chapter.body
+                  )}
                 </p>
               ) : null}
               {chapter.slot?.elements.length ? (

@@ -1,4 +1,5 @@
 import { type ConceptSlot, cleanSlot } from "./conceptSlots.js";
+import type { WordStyle } from "./conceptWords.js";
 import { NARROW_BREAKPOINTS, type NarrowBreakpoint } from "./pageRoute.js";
 import { cleanElement } from "./reviewConcept.js";
 
@@ -35,6 +36,8 @@ export interface StoryChapter {
   /** Across, on tablet and on phone, where it differs from desktop. */
   alignAt?: Partial<Record<NarrowBreakpoint, StoryEdge>>;
   body: string;
+  /** Body words set in Font 2 (conceptWords.ts), as everywhere else. */
+  bodyWords?: WordStyle[];
   formation: StoryFormation;
   heading: string;
   /** The chapter's height, in % of the screen's: how long it is scrolled. */
@@ -129,12 +132,19 @@ const cleanChapter = (raw: unknown, index: number): StoryChapter | null => {
     typeof item.id === "string" && ID.test(item.id)
       ? item.id
       : `chapter-${index + 1}`;
+  // Cleaned as any text's word styles are: each word's look kept if sound.
+  const bodyWords = cleanElement({
+    kind: "text",
+    text: "",
+    wordStyles: item.bodyWords,
+  }).wordStyles;
   const slot =
     item.slot && typeof item.slot === "object"
       ? cleanSlot(item.slot, -1, cleanElement)
       : undefined;
   return {
     body: text(item.body, 4000),
+    ...(bodyWords?.length ? { bodyWords } : {}),
     formation,
     heading: text(item.heading, 300),
     id,

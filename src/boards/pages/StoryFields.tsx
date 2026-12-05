@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { createConceptElement } from "../../../config/conceptDefaults.js";
 import type { PageContentSection } from "../../../config/pageSections.js";
 import {
   CHAPTER_HEIGHT,
@@ -17,6 +18,7 @@ import {
 } from "../../../config/pageStory.js";
 import { cleanSectionFont } from "../../../config/sectionFont.js";
 import { SlotFields } from "../../components/admin/ConceptSlotFields";
+import { WordStyleFields } from "../../components/admin/WordStyleFields";
 import { ColorWell } from "../ColorWell";
 import { FramerFontField } from "./FramerFontField";
 import { FramerBrandContext } from "./FramerImageField";
@@ -285,6 +287,19 @@ function ChapterFields({
         save={(body) => setChapter({ body })}
         value={chapter.body}
       />
+      {chapter.body ? (
+        // The body's words in two fonts, painted as on any text or card.
+        <WordStyleFields
+          brandDoc={editor.doc}
+          element={{
+            ...createConceptElement("text"),
+            id: `${chapter.id}-body`,
+            text: chapter.body,
+            wordStyles: chapter.bodyWords,
+          }}
+          onChange={({ wordStyles }) => setChapter({ bodyWords: wordStyles })}
+        />
+      ) : null}
       <SlotFields
         brandDoc={editor.doc}
         depth={-1}
