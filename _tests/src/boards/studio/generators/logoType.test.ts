@@ -140,3 +140,31 @@ it("draws the bracketed i without its dot, as the logo has it", async () => {
   expect(contours(false)).toBe(2);
   expect(contours(true)).toBe(1);
 });
+
+it("centres the brackets on the letters, then moves them up or down", async () => {
+  await Promise.all([fontReady("DM Sans", 600), fontReady("DM Sans", 400)]);
+  const host = document.createElement("div");
+  document.body.append(host);
+  const boxes = (bracketShift: number) => {
+    host.innerHTML =
+      logoTypeStill(
+        { ...defaultsOf(logoTypeTool.params), bracketShift },
+        { palette: ["#00ab8c"] }
+      ) ?? "";
+    const paths = [...host.querySelectorAll<SVGPathElement>("path")];
+    const letters = paths.slice(2, 5).map((p) => p.getBBox());
+    const top = Math.min(...letters.map((b) => b.y));
+    const bottom = Math.max(...letters.map((b) => b.y + b.height));
+    const bracket = paths[0]?.getBBox() as DOMRect;
+    return {
+      above: top - bracket.y,
+      below: bracket.y + bracket.height - bottom,
+    };
+  };
+  const even = boxes(0);
+  expect(even.above).toBeCloseTo(even.below, 0);
+  const up = boxes(10);
+  expect(up.above).toBeGreaterThan(even.above);
+  expect(up.below).toBeLessThan(even.below);
+  host.remove();
+});

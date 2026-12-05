@@ -70,6 +70,24 @@ const PARAMS: StudioParam[] = [
     when: (v) => v.brackets !== false,
   },
   {
+    default: 20,
+    key: "bracketReach",
+    label: "Bracket height (past the letters)",
+    max: 60,
+    min: 0,
+    type: "range",
+    when: (v) => v.brackets !== false,
+  },
+  {
+    default: 0,
+    key: "bracketShift",
+    label: "Bracket up / down",
+    max: 30,
+    min: -30,
+    type: "range",
+    when: (v) => v.brackets !== false,
+  },
+  {
     default: 6,
     key: "bracketSpace",
     label: "Space inside the brackets",
@@ -224,9 +242,12 @@ const wordmark = (v: StudioValues, headFont?: string | null) => {
     ? bracketW + pad + inkW + pad + bracketW
     : leadSet.width;
   const restSet = setIn(restFace, rest, leadEnd + (num(v.gap, 6) / 100) * EM);
-  // The brackets reach a little past the letters, top and bottom.
-  const top = Math.min(leadSet.y1, -EM * 0.72) - EM * 0.12;
-  const bottom = Math.max(leadSet.y2, EM * 0.05) + EM * 0.12;
+  // The brackets reach past the bracketed letters' ink, as far above as
+  // below, then move up or down as set.
+  const reach = (num(v.bracketReach, 20) / 100) * EM;
+  const shift = (num(v.bracketShift, 0) / 100) * EM;
+  const top = leadSet.y1 - reach - shift;
+  const bottom = leadSet.y2 + reach - shift;
   return {
     bottom: Math.max(bottom, restSet.y2),
     brackets: withBrackets
