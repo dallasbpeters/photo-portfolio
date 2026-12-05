@@ -1,0 +1,66 @@
+/* A collection's signed-in clients, under its gallery links. */
+.collection-clients {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 4);
+  margin-bottom: calc(var(--spacing) * 4);
+  border: var(--border-hairline) solid
+    color-mix(in oklch, currentColor 12%, transparent);
+  border-radius: var(--radius-control);
+}
+
+.collection-clients__title {
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+.collection-clients__hint {
+  margin: 0;
+  font-size: var(--text-xs);
+  opacity: 0.7;
+}
+
+.collection-clients__list {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.collection-clients__row {
+  display: flex;
+  gap: calc(var(--spacing) * 3);
+  align-items: center;
+  min-height: calc(var(--spacing) * 9);
+}
+
+.collection-clients__email {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.collection-clients__can {
+  font-size: var(--text-xs);
+  opacity: 0.7;
+}
+
+.collection-clients__form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 3);
+  align-items: center;
+}
+
+.collection-clients__form > :first-child {
+  flex: 1 1 14rem;
+}
+
+.collection-clients__check {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+  font-size: var(--text-sm);
+}

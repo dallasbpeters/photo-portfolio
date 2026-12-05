@@ -1,8 +1,9 @@
 import { type HandleUploadBody, handleUpload } from "@vercel/blob/client";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { CLIENT_UPLOAD_PREFIX } from "../config/clientPortal.js";
 import { FONT_UPLOAD_TYPES } from "../config/fontUpload.js";
 import { UPLOAD_TYPES } from "../config/uploads.js";
-import { getBearerUser } from "./_lib/auth.js";
+import { getSessionUser } from "./_lib/auth.js";
 import { handleCors } from "./_lib/cors.js";
 
 /**
@@ -60,7 +61,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       onBeforeGenerateToken: (pathname, clientPayload) => {
         // The upload helper posts here directly, so the session token travels in
         // clientPayload rather than an Authorization header.
-        const user = getBearerUser(`Bearer ${clientPayload ?? ""}`);
+        // The admin uploads anywhere; a client (a member) only into the
+        // client uploads folder, from the portal (_lib/clientPortal.ts).
+        const session = getSessionUser(`Bearer ${clientPayload ?? ""}`);
+        const allowed =
+          session?.role === "admin" ||
+          (session && pathname.startsWith(`${CLIENT_UPLOAD_PREFIX}/`));
+        const user = allowed ? session : null;
         if (!user) {
           throw new Error("Unauthorized");
         }

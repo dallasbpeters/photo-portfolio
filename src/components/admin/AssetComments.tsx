@@ -14,6 +14,17 @@ interface Pin {
   y?: number | null;
 }
 
+/**
+ * The calls the comments make: the admin's (assetLibraryApi), or a client's
+ * in the portal (clientPortalApi), who may not delete.
+ */
+export interface CommentsApi {
+  addComment: (typeof assetLibraryApi)["addComment"];
+  comments: (url: string) => Promise<AssetComment[]>;
+  deleteComment?: (id: string) => Promise<void>;
+  resolveComment: (id: string, resolved: boolean) => Promise<void>;
+}
+
 const clock = (seconds: number) => {
   const s = Math.floor(seconds);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -34,10 +45,12 @@ const threadsOf = (all: AssetComment[]) =>
  * it is dealt with. Numbered pins on the picture match the threads below.
  */
 export function AssetComments({
+  api = assetLibraryApi,
   asset,
   onOpenCount,
 }: {
-  asset: LibraryAsset;
+  api?: CommentsApi;
+  asset: Pick<LibraryAsset, "alt" | "height" | "kind" | "url" | "width">;
   /** How many threads are still open, as they change. */
   onOpenCount: (open: number) => void;
 }) {
@@ -52,14 +65,14 @@ export function AssetComments({
 
   useEffect(() => {
     let live = true;
-    assetLibraryApi
+    api
       .comments(asset.url)
       .then((list) => live && setComments(list))
       .catch(() => live && setComments([]));
     return () => {
       live = false;
     };
-  }, [asset.url]);
+  }, [api, asset.url]);
 
   const threads = threadsOf(comments ?? []);
   const open = threads.filter((t) => !t.top.resolved).length;
@@ -71,7 +84,7 @@ export function AssetComments({
 
   const add = async (body: string, extra: { parentId?: string } & Pin) => {
     try {
-      const made = await assetLibraryApi.addComment({
+      const made = await api.addComment({
         body,
         url: asset.url,
         ...extra,
@@ -107,13 +120,16 @@ export function AssetComments({
       )
     );
     try {
-      await assetLibraryApi.resolveComment(comment.id, next);
+      await api.resolveComment(comment.id, next);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not save");
     }
   };
 
   const remove = async (comment: AssetComment) => {
+    if (!api.deleteComment) {
+      return;
+    }
     const before = comments;
     setComments((list) =>
       (list ?? []).filter(
@@ -121,7 +137,7 @@ export function AssetComments({
       )
     );
     try {
-      await assetLibraryApi.deleteComment(comment.id);
+      await api.deleteComment(comment.id);
     } catch (err) {
       setComments(before);
       toast.error(err instanceof Error ? err.message : "Could not delete");
@@ -283,15 +299,17 @@ export function AssetComments({
                 >
                   {top.resolved ? <RotateCcw size={14} /> : <Check size={14} />}
                 </Button>
-                <Button
-                  aria-label="Delete thread"
-                  onClick={() => void remove(top)}
-                  size="icon-sm"
-                  type="button"
-                  variant="ghost"
-                >
-                  <Trash2 size={14} />
-                </Button>
+                {api.deleteComment ? (
+                  <Button
+                    aria-label="Delete thread"
+                    onClick={() => void remove(top)}
+                    size="icon-sm"
+                    type="button"
+                    variant="ghost"
+                  >
+                    <Trash2 size={14} />
+                  </Button>
+                ) : null}
               </span>
             </div>
             <p className="asset-comments__body">{top.body}</p>

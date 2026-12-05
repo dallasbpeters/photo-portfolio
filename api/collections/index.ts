@@ -18,7 +18,8 @@ import {
   setVersion,
   updateAssets,
 } from "../_lib/assetLibrary.js";
-import { getBearerUser } from "../_lib/auth.js";
+import { getBearerUser, getSessionUser } from "../_lib/auth.js";
+import { isPortalRequest, portalRequest } from "../_lib/clientPortal.js";
 import {
   collectionSelection,
   MAX_COLLECTION_DESCRIPTION,
@@ -53,6 +54,8 @@ import { passOf } from "../_lib/reviewAccess.js";
  *   GET  ?assets=1 | versions&url= | views | comments&url= | openComments,
  *        and POST { action: "assets.*" } → the asset library
  *        (_lib/assetLibrary.ts, _lib/assetComments.ts)
+ *   GET  ?portal=1 | portal=comments&url=, POST { action: "portal.*" }
+ *        → a signed-in client's portal (_lib/clientPortal.ts)
  */
 
 /** A client's gallery link: answered before the sign-in check. */
@@ -202,6 +205,14 @@ async function serve(req: VercelRequest, res: VercelResponse) {
   }
   if (req.query.gallery !== undefined) {
     return await serveGallery(req, res);
+  }
+  // A client (a member) reaches only their portal; everything else is the admin's.
+  const session = getSessionUser(req.headers.authorization);
+  if (session?.role === "member" && isPortalRequest(req)) {
+    const answer = await portalRequest(getSql(), session, req);
+    return answer.status === 204
+      ? res.status(204).end()
+      : res.status(answer.status).json(answer.body);
   }
   const user = getBearerUser(req.headers.authorization);
   if (!user) {

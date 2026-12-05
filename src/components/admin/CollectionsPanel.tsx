@@ -20,6 +20,7 @@ import {
   AdminListPage,
   AdminRowAction,
 } from "./AdminList";
+import { CollectionClients } from "./CollectionClients";
 import { CollectionSortSelect } from "./CollectionSortSelect";
 import { useConfirm } from "./ConfirmProvider";
 import { GalleryLinks } from "./GalleryLinks";
@@ -253,6 +254,7 @@ function CollectionRow({
               onShowPicks={setMarked}
             />
           ) : null}
+          {items ? <CollectionClients collectionId={collection.id} /> : null}
           {items && items.length > 1 ? (
             <div className="mb-3 flex justify-end">
               <CollectionSortSelect

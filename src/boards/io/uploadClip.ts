@@ -15,7 +15,9 @@ import { sessionProblem, uploadFailure } from "../../services/uploadSession";
  */
 export const uploadClip = async (
   file: File,
-  onProgress?: (percent: number) => void
+  onProgress?: (percent: number) => void,
+  /** Folder in the blob store; a client's portal passes its own. */
+  prefix = "boards/clips"
 ): Promise<{ url: string }> => {
   if (!(file.type && isVideoUploadType(file.type))) {
     throw new Error(CLIP_REFUSAL);
@@ -27,7 +29,7 @@ export const uploadClip = async (
   }
   const { upload } = await import("@vercel/blob/client");
   try {
-    const blob = await upload(`boards/clips/${file.name || "clip"}`, file, {
+    const blob = await upload(`${prefix}/${file.name || "clip"}`, file, {
       access: "public",
       // Rides in the payload, as on the picture path: the helper posts to the
       // handler itself and sends no Authorization header.

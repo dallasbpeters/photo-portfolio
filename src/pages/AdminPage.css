@@ -214,3 +214,9 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* A member's home: the collections shared with them, then their boards. */
+.admin-page__member {
+  display: grid;
+  gap: calc(var(--spacing) * 12);
+}

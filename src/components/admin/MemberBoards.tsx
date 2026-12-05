@@ -8,7 +8,12 @@ import "./MemberBoards.css";
  * they may do on each. A viewer opens the board as published, with comments;
  * an editor opens it in the editor.
  */
-export function MemberBoards() {
+export function MemberBoards({
+  quietWhenEmpty = false,
+}: {
+  /** Say nothing when no boards are shared: the client portal is showing. */
+  quietWhenEmpty?: boolean;
+}) {
   const [boards, setBoards] = useState<MemberBoard[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -28,6 +33,9 @@ export function MemberBoards() {
     return <p className="member-boards__note">Loading your boards…</p>;
   }
   if (boards.length === 0) {
+    if (quietWhenEmpty) {
+      return null;
+    }
     return (
       <p className="member-boards__note">No boards are shared with you yet.</p>
     );

@@ -3,6 +3,7 @@ import { and, asc, count, eq, max, sql } from "drizzle-orm";
 import type { PgUpdateSetSource } from "drizzle-orm/pg-core";
 import { isCollectionSort, sortedIds } from "../../config/collectionSort.js";
 import { getBearerUser } from "../_lib/auth.js";
+import { collectionClientsRequest } from "../_lib/clientPortal.js";
 import {
   type CollectionItemRow,
   collectionItemSelection,
@@ -23,6 +24,7 @@ import { getDb, schema } from "../_lib/orm.js";
 import { parseJsonBody } from "../_lib/parseBody.js";
 import { persistGenerated } from "../_lib/persistGenerated.js";
 import { resolvePublicUrl } from "../_lib/publicHost.js";
+import { originOf } from "../_lib/requestOrigin.js";
 
 /**
  * One collection: its items, its name, adding to it, and removing from it.
@@ -34,6 +36,8 @@ import { resolvePublicUrl } from "../_lib/publicHost.js";
  *
  * POST { action: "share" | "shares" | "updateShare" | "revokeShare" } manages
  * the collection's client gallery links (_lib/galleries.ts).
+ *
+ * ?part=clients: the signed-in clients it is shared with (_lib/clientPortal.ts).
  */
 
 const idOf = (req: VercelRequest): string => {
@@ -295,6 +299,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const body = parseJsonBody(req.body) as Record<string, unknown>;
   try {
+    // The clients it is shared with (_lib/clientPortal.ts).
+    if (req.query.part === "clients") {
+      const answer = await collectionClientsRequest(
+        getSql(),
+        id,
+        req,
+        originOf(req)
+      );
+      return res.status(answer.status).json(answer.body);
+    }
     if (req.method === "GET") {
       return await handleGet(id, res);
     }

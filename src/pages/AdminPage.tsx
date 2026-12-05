@@ -8,6 +8,7 @@ import { AssetLibrary } from "../components/admin/AssetLibrary";
 import { BoardsPanel } from "../components/admin/BoardsPanel";
 import { BrandKitsPanel } from "../components/admin/BrandKitsPanel";
 import { ChangePasswordForm } from "../components/admin/ChangePasswordForm";
+import { ClientPortal } from "../components/admin/ClientPortal";
 import { CollectionsPanel } from "../components/admin/CollectionsPanel";
 import { CommentsPanel } from "../components/admin/CommentsPanel";
 import { ConfirmProvider } from "../components/admin/ConfirmProvider";
@@ -104,6 +105,8 @@ export function AdminPage() {
   // A member reaches only the boards shared with them, not the admin.
   const [role, setRole] = useState<UserRole>("admin");
   const isMember = isAuthenticated && role === "member";
+  // A client's collections (the portal): with some, an empty boards list is not news.
+  const [sharedCollections, setSharedCollections] = useState(0);
 
   useEffect(() => {
     if (authState !== "checking") {
@@ -202,7 +205,10 @@ export function AdminPage() {
         <ConfirmProvider>
           <AdminGate isAuthenticated={isAuthenticated} onLogin={handleLogin}>
             {isMember ? (
-              <MemberBoards />
+              <div className="admin-page__member">
+                <ClientPortal onCount={setSharedCollections} />
+                <MemberBoards quietWhenEmpty={sharedCollections > 0} />
+              </div>
             ) : (
               <Routes>
                 <Route element={<Admin />} index />
