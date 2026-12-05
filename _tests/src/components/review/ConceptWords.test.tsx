@@ -217,7 +217,7 @@ it("sets a component's words in the kit Text component it picks", () => {
   expect(own.wordStyles).toEqual([{ fontWeight: 900, word: 2 }]);
 });
 
-it("shows a button's word chips only where the kit lets copies change them", () => {
+it("shows a button's word chips on every copy: its painted words are its own", () => {
   const exposed = {
     id: "button-a",
     kind: "button" as const,
@@ -248,7 +248,7 @@ it("shows a button's word chips only where the kit lets copies change them", () 
   draw("button-a");
   expect(host.querySelectorAll(".word-styles__word")).toHaveLength(3);
   draw("button-b");
-  expect(host.querySelector(".word-styles")).toBeNull();
+  expect(host.querySelectorAll(".word-styles__word")).toHaveLength(3);
 });
 
 it("sets the space after a styled word in that word's type, not the text's", () => {

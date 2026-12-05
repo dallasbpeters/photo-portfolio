@@ -352,8 +352,8 @@ export const applyConceptStyle = (
   return withTextStyle(applyLinkedStyle(element, style), styles);
 };
 
-/** What a linked layer may always change: its text color, and a group's box. */
-export const ALWAYS_EDITABLE: readonly ConceptStyleProp[] = ["color"];
+/** Always a copy's own: its text color and painted words, a group's box. */
+export const ALWAYS_EDITABLE = ["color", "wordStyles"] as const;
 
 const alwaysOwn = (element: ReviewConceptElement, key: ConceptStyleKey) =>
   element.kind === "group" ||
