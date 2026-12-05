@@ -168,3 +168,31 @@ it("centres the brackets on the letters, then moves them up or down", async () =
   expect(up.below).toBeLessThan(even.below);
   host.remove();
 });
+
+it("frames the logo tight to its ink, with only the room that is set", async () => {
+  await Promise.all([fontReady("DM Sans", 600), fontReady("DM Sans", 400)]);
+  const ctx = { height: 300, image: null, palette: ["#00ab8c"], width: 900 };
+  const frameOf = (space: number) => {
+    const svg = logoTypeTool.render(
+      { ...defaultsOf(logoTypeTool.params), space },
+      ctx
+    );
+    const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
+    document.body.innerHTML = svg;
+    const drawn = document.body.querySelector("svg") as SVGSVGElement;
+    const ink = drawn.getBBox();
+    const [x, y, w, h] = (doc.documentElement.getAttribute("viewBox") ?? "")
+      .split(" ")
+      .map(Number);
+    return { h, ink, w, x, y };
+  };
+  const tight = frameOf(0);
+  // Nothing around the ink: the frame is the ink's box, to a rounding.
+  expect(Math.abs(tight.x - tight.ink.x)).toBeLessThan(1);
+  expect(Math.abs(tight.y - tight.ink.y)).toBeLessThan(1);
+  expect(Math.abs(tight.w - tight.ink.width)).toBeLessThan(1);
+  expect(Math.abs(tight.h - tight.ink.height)).toBeLessThan(1);
+  // More space is a wider frame round the same ink.
+  expect(frameOf(20).w).toBeGreaterThan(tight.w);
+  document.body.innerHTML = "";
+});

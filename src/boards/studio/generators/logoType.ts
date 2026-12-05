@@ -105,6 +105,14 @@ const PARAMS: StudioParam[] = [
     type: "range",
   },
   {
+    default: 2,
+    key: "space",
+    label: "Space around the logo",
+    max: 40,
+    min: 0,
+    type: "range",
+  },
+  {
     auto: (_v, palette, brand) => brand?.accent ?? palette[0] ?? "#00ab8c",
     default: "",
     key: "bracketColor",
@@ -248,8 +256,19 @@ const wordmark = (v: StudioValues, headFont?: string | null) => {
   const shift = (num(v.bracketShift, 0) / 100) * EM;
   const top = leadSet.y1 - reach - shift;
   const bottom = leadSet.y2 + reach - shift;
+  // The frame meets the ink: the brackets' outer edges, or else the letters'
+  // own, never their advance widths or the brackets' reach when there are none.
+  const parts = [
+    ...(withBrackets ? [{ x1: 0, x2: leadEnd, y1: top, y2: bottom }] : []),
+    ...(lead === "" || withBrackets ? [] : [leadSet]),
+    ...(rest.trim() === "" ? [] : [restSet]),
+  ];
+  const edge = (
+    pick: (p: (typeof parts)[number]) => number,
+    most: typeof Math.max
+  ) => (parts.length ? most(...parts.map(pick)) : 0);
   return {
-    bottom: Math.max(bottom, restSet.y2),
+    bottom: edge((p) => p.y2, Math.max),
     brackets: withBrackets
       ? [
           bracket(0, top, bottom, t, "right"),
@@ -257,9 +276,10 @@ const wordmark = (v: StudioValues, headFont?: string | null) => {
         ]
       : [],
     lead: leadSet.glyphs,
+    left: edge((p) => p.x1, Math.min),
     rest: restSet.glyphs,
-    right: Math.max(leadEnd, leadEnd + restSet.width),
-    top: Math.min(top, restSet.y1),
+    right: edge((p) => p.x2, Math.max),
+    top: edge((p) => p.y1, Math.min),
   };
 };
 
@@ -272,10 +292,11 @@ const stillSvg = (
   palette: string[],
   size: { height: number | string; width: number | string }
 ) => {
-  const margin = EM * 0.25;
-  const x = -margin;
+  // Cropped to the ink, with as much room around it as is set.
+  const margin = (num(v.space, 2) / 100) * EM;
+  const x = mark.left - margin;
   const y = mark.top - margin;
-  const w = mark.right + margin * 2;
+  const w = mark.right - mark.left + margin * 2;
   const h = mark.bottom - mark.top + margin * 2;
   const ink = color(v.ink, palette.at(-2) ?? "#020402");
   // The clouds animation tells letters from brackets by color: one ink.
