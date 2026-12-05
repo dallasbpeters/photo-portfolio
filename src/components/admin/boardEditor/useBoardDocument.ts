@@ -30,6 +30,7 @@ import {
 } from "./recoverPageEdits";
 import { useBoardVersion } from "./useBoardVersion";
 import { useBoardWindowEvents } from "./useBoardWindowEvents";
+import { useKitLogoFollow } from "./useKitLogoFollow";
 
 /** How long after the last change before the board saves itself. */
 const AUTOSAVE_DELAY_MS = 1200;
@@ -123,6 +124,7 @@ export const useBoardDocument = (deps: BoardDocumentDeps) => {
     wires,
   } = deps;
 
+  useKitLogoFollow(isLoaded, setItems, setIsDirty);
   const savedArrangement = useRef<Arrangement | null>(null);
   useEffect(() => {
     let cancelled = false;

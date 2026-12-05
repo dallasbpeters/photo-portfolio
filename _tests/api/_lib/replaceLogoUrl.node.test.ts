@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { changedLogos } from "../../../api/_lib/replaceLogoUrl.js";
 import type { LogoEntry } from "../../../config/brandKit.js";
+import { withLogoUrls } from "../../../config/logoChanges.js";
 
 /**
  * A kit save that gives a logo a new file is an update to that logo, so its
@@ -63,5 +64,30 @@ describe("which logos a save updated", () => {
         [logo("Logo", "https://b/b.svg"), logo("Logo", "https://b/c.svg")]
       )
     ).toEqual([]);
+  });
+});
+
+describe("an open canvas's items", () => {
+  it("take the new file wherever the old one sat, and are kept as they were otherwise", () => {
+    const item = {
+      config: {
+        props: { a1: "https://b/a.svg" },
+        studio: { image: "https://b/a.svg" },
+      },
+      id: "i1",
+    };
+    expect(
+      withLogoUrls(item, [["https://b/a.svg", "https://b/b.svg"]])
+    ).toEqual({
+      config: {
+        props: { a1: "https://b/b.svg" },
+        studio: { image: "https://b/b.svg" },
+      },
+      id: "i1",
+    });
+    const other = { id: "i2", imageUrl: "https://b/z.png" };
+    expect(withLogoUrls(other, [["https://b/a.svg", "https://b/b.svg"]])).toBe(
+      other
+    );
   });
 });
