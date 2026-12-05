@@ -1,0 +1,74 @@
+/* A font setting: one button in the panel, its fields in a popover. */
+.font-popover__trigger {
+  display: flex;
+  gap: var(--spacing);
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  height: calc(var(--spacing) * 7);
+  padding-inline: calc(var(--spacing) * 2);
+  font: inherit;
+  color: var(--color-board-ink);
+  text-align: start;
+  cursor: pointer;
+  background: color-mix(in oklch, var(--color-board-ink) 6%, transparent);
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 15%, transparent);
+  border-radius: var(--radius-control);
+}
+
+.font-popover__trigger > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.font-popover__trigger > svg {
+  flex-shrink: 0;
+}
+
+.font-popover__trigger[data-popup-open] {
+  border-color: color-mix(in oklch, var(--color-board-ink) 45%, transparent);
+}
+
+.font-popover__positioner {
+  z-index: var(--z-menu);
+}
+
+.font-popover {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  width: calc(var(--spacing) * 76);
+  max-width: calc(100vw - var(--spacing) * 4);
+  max-height: var(--available-height);
+  padding: calc(var(--spacing) * 3);
+  overflow: auto;
+  font-family: "Public Sans Variable", var(--font-sans);
+  font-size: 0.75rem;
+  color: var(--color-board-ink);
+  background: var(--color-board-panel);
+  border: var(--border-hairline) solid
+    color-mix(in oklch, var(--color-board-ink) 25%, transparent);
+}
+
+.font-popover__title {
+  margin: 0;
+  font-family: Archivo, var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.font-popover__fields {
+  display: grid;
+  gap: calc(var(--spacing) * 1.5);
+}
+
+.font-popover__fields > .page-builder__field {
+  display: grid;
+  grid-template-columns: calc(var(--spacing) * 24) minmax(0, 1fr);
+  column-gap: calc(var(--spacing) * 2);
+  align-items: center;
+  min-width: 0;
+}
