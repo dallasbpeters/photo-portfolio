@@ -1,7 +1,8 @@
+/* A text's two fonts, and its words painted with one or the other. */
 .word-styles {
   display: grid;
   grid-column: 1 / -1;
-  gap: calc(var(--spacing) * 2);
+  gap: calc(var(--spacing) * 2.5);
 }
 
 .word-styles__label {
@@ -9,15 +10,54 @@
   opacity: 0.75;
 }
 
+.word-styles__fonts {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.word-styles__brush {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 1);
+  align-items: center;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.word-styles__brush > legend {
+  width: 100%;
+  margin-bottom: calc(var(--spacing) * 1);
+}
+
+.word-styles__brush-button {
+  padding: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
+  font-size: 0.875rem;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: var(--border-hairline, 1px) solid
+    color-mix(in oklch, currentcolor 25%, transparent);
+  border-radius: var(--radius-control, 4px);
+}
+
+.word-styles__brush-button[aria-pressed="true"] {
+  background: color-mix(in oklch, currentcolor 16%, transparent);
+  border-color: currentcolor;
+}
+
 .word-styles__words {
   display: flex;
   flex-wrap: wrap;
   gap: calc(var(--spacing) * 1);
+  touch-action: none;
+  user-select: none;
 }
 
 .word-styles__word {
   padding: calc(var(--spacing) * 0.5) calc(var(--spacing) * 1.5);
-  font: inherit;
+  font-size: 0.9375rem;
   color: inherit;
   cursor: pointer;
   background: none;
@@ -26,17 +66,8 @@
   border-radius: var(--radius-control, 4px);
 }
 
-.word-styles__word[data-styled] {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.word-styles__word[aria-pressed="true"] {
-  background: color-mix(in oklch, currentcolor 14%, transparent);
+/* Font 2's words: filled, so the two sets read apart at a glance. */
+.word-styles__word[data-font="2"] {
+  background: color-mix(in oklch, currentcolor 18%, transparent);
   border-color: currentcolor;
-}
-
-.word-styles__fields {
-  display: grid;
-  gap: calc(var(--spacing) * 2);
 }

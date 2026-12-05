@@ -136,11 +136,10 @@ it("styles a word of a text nested in a card, and the card draws it", async () =
       child.querySelector("header button") as HTMLButtonElement
     );
   }
-  const chip = [
-    ...child.querySelectorAll<HTMLButtonElement>(".word-styles__word"),
-  ].find((b) => b.textContent === "scientific");
-  await userEvent.click(chip as HTMLButtonElement);
-  const weight = child.querySelector<HTMLElement>('[aria-label="Word weight"]');
+  // Font 2 first: weight 800.
+  const weight = child.querySelector<HTMLElement>(
+    '[aria-label="Font 2 weight"]'
+  );
   await userEvent.click(weight as HTMLElement);
   const option = await vi.waitFor(() => {
     const match = [
@@ -152,6 +151,11 @@ it("styles a word of a text nested in a card, and the card draws it", async () =
     return match;
   });
   await userEvent.click(option);
+  // Then paint "scientific" with it.
+  const chip = [
+    ...child.querySelectorAll<HTMLButtonElement>(".word-styles__word"),
+  ].find((b) => b.textContent === "scientific");
+  await userEvent.click(chip as HTMLButtonElement);
   expect(latest?.slots?.body?.elements[0]?.wordStyles).toEqual([
     { fontWeight: 800, word: 1 },
   ]);
@@ -322,13 +326,9 @@ it("offers the kit's own typefaces for a word, and says when words win over the 
       />
     )
   );
-  expect(host.textContent).toContain("A title word has their own type");
-  const chip = [
-    ...host.querySelectorAll<HTMLButtonElement>(".word-styles__word"),
-  ].find((b) => b.textContent === "Landing");
-  await userEvent.click(chip as HTMLButtonElement);
+  expect(host.textContent).toContain("A title word is painted with Font 2");
   const picker = host.querySelector<HTMLElement>(
-    '[aria-label="Word typeface"]'
+    '[aria-label="Font 2 typeface"]'
   );
   await userEvent.click(picker as HTMLElement);
   // The one font picker: the kit's typefaces first, with their roles.
@@ -371,4 +371,48 @@ it("keeps a body font picked over the Text component the card follows", () => {
   // Picking another Text component starts again.
   expect(withTextOwn(picked, { textStyleId: "other" }).textOwn).toBeUndefined();
   expect(cardStyle.look.textStyleId).toBe("text-headline");
+});
+
+it("paints words with Font 2, a Shift-click run, and back with Font 1", async () => {
+  let text = words({ text: "one two three four five" });
+  const draw = () =>
+    act(() =>
+      root.render(
+        <ReviewConceptElementFields
+          element={text}
+          initiallyOpen
+          onChange={(patch) => {
+            text = cleanElement({ ...text, ...patch });
+            draw();
+          }}
+          showAllProps
+        />
+      )
+    );
+  draw();
+  const chip = (word: string) =>
+    [...host.querySelectorAll<HTMLButtonElement>(".word-styles__word")].find(
+      (b) => b.textContent === word
+    ) as HTMLButtonElement;
+  const font2 = () => (text.wordStyles ?? []).map((w) => w.word);
+  // Font 2 italic, then paint "two" and Shift-click "four": two to four.
+  await userEvent.click(
+    [...host.querySelectorAll<HTMLElement>(".word-styles__fonts label")].find(
+      (l) => l.textContent === "Italic"
+    ) as HTMLElement
+  );
+  await userEvent.click(chip("two"));
+  await userEvent.keyboard("{Shift>}");
+  await userEvent.click(chip("four"));
+  await userEvent.keyboard("{/Shift}");
+  expect(font2()).toEqual([1, 2, 3]);
+  expect((text.wordStyles ?? []).every((w) => w.italic)).toBe(true);
+  // The Font 1 brush paints a word back.
+  await userEvent.click(
+    [
+      ...host.querySelectorAll<HTMLButtonElement>(".word-styles__brush-button"),
+    ].find((b) => b.textContent === "Font 1") as HTMLButtonElement
+  );
+  await userEvent.click(chip("three"));
+  expect(font2()).toEqual([1, 3]);
 });

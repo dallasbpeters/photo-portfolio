@@ -53,9 +53,9 @@ function TitleGroup({
     <ConceptGroup compact name="Title">
       {ownWords ? (
         <p className="brand-kit__hint">
-          {ownWords === 1 ? "A title word has" : `${ownWords} title words have`}{" "}
-          their own type (Content → Words), which wins over these. Pick them
-          there and choose "Back to the text's type" to follow the title.
+          {ownWords === 1 ? "A title word is" : `${ownWords} title words are`}{" "}
+          painted with Font 2 (Content → Words), which wins over these. Paint
+          them Font 1 there to follow the title.
         </p>
       ) : null}
       {canEditProp("titleTypeface") ? (
