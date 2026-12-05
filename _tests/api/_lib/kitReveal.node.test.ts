@@ -95,3 +95,22 @@ describe("kitReveal", () => {
     await expect(kitReveal(sql, "viaskai")).rejects.toThrow('No kit "viaskai"');
   });
 });
+
+describe("kitReveal with an avatar listed first", () => {
+  it("passes over a logo that isn't the wordmark", async () => {
+    kits.list = [
+      kit("viaskai", [
+        { label: "Avatar", url: "https://x/avatar.svg" },
+        { label: "Logo on light", url: "https://x/wordmark.svg" },
+      ]),
+    ];
+    const AVATAR = '<svg viewBox="0 0 10 10"><path d="M0,0h10v10h-10z"/></svg>';
+    vi.stubGlobal("fetch", (url: string) =>
+      Promise.resolve(
+        new Response(url.includes("avatar") ? AVATAR : LOGO, { status: 200 })
+      )
+    );
+    const svg = await kitReveal(sql, "viaskai");
+    expect(svg).toContain("vsk-sky");
+  });
+});

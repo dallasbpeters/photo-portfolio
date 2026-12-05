@@ -30,14 +30,18 @@ interface Logo {
   url: string;
 }
 
-/** The kit's main logo: the first SVG one that is not for dark grounds. */
-export const mainLogo = (logos: Logo[]): Logo | null =>
-  logos.find(
+/** The kit's SVG logos for light grounds, in its order. */
+export const lightLogos = (logos: Logo[]): Logo[] =>
+  logos.filter(
     (logo) =>
       SVG_FILE.test(logo.url) &&
       !SELF.test(logo.url) &&
       !ON_DARK.test(`${logo.label} ${logo.url}`)
-  ) ?? null;
+  );
+
+/** The first of them, the kit's main logo; null when there is none. */
+export const mainLogo = (logos: Logo[]): Logo | null =>
+  lightLogos(logos)[0] ?? null;
 
 const fetchLogo = async (url: string): Promise<string> => {
   const response = await fetch(url, { signal: AbortSignal.timeout(FETCH_MS) });
@@ -66,9 +70,22 @@ export const kitReveal = async (
   if (!kit) {
     throw new Error(`No kit "${slug}"`);
   }
-  const logo = mainLogo(kit.resolvedDoc.logos);
-  if (!logo) {
-    throw new Error(`Kit "${slug}" has no SVG logo for light grounds`);
+  // The first light-ground logo with the wordmark's shape (two brackets,
+  // seven letters): an avatar or icon listed before it is passed over.
+  let refused: unknown = null;
+  for (const logo of lightLogos(kit.resolvedDoc.logos)) {
+    try {
+      // biome-ignore lint/performance/noAwaitInLoops: each only if the last wasn't the wordmark
+      return buildReveal(await fetchLogo(logo.url), CLOUD_SPRITES, { tone });
+    } catch (e) {
+      // Not the wordmark's shape, or it wouldn't load; try the next.
+      refused = e;
+    }
   }
-  return buildReveal(await fetchLogo(logo.url), CLOUD_SPRITES, { tone });
+  if (refused instanceof Error) {
+    throw refused;
+  }
+  throw new Error(
+    `Kit "${slug}" has no SVG logo with two brackets and seven letters`
+  );
 };
