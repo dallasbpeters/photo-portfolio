@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "bin": {
-    "dp-library-skills": "./cli.mjs"
+    "dp-library-skills": "cli.mjs"
   },
   "files": [
     "cli.mjs",
