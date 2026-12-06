@@ -238,7 +238,7 @@ const importSkill = async (
     return {
       body: {
         error:
-          "Give a GitHub repo as owner/repo, owner/repo@skill, or a link to its SKILL.md",
+          "Paste an npx skills add command, owner/repo, owner/repo@skill, or a link to a SKILL.md on GitHub",
       },
       status: 400,
     };

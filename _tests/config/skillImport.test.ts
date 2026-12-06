@@ -57,3 +57,28 @@ it("reads a SKILL.md's name, description and instructions", () => {
     output: "tags",
   });
 });
+
+it("takes the install command a skill directory gives", () => {
+  expect(skillSourceUrls("npx skills add acme/tools")).toEqual(
+    skillSourceUrls("acme/tools")
+  );
+  expect(skillSourceUrls("npx skills add acme/tools --skill alt-text")).toEqual(
+    skillSourceUrls("acme/tools@alt-text")
+  );
+  expect(skillSourceUrls("npx -y skills add acme/tools -s alt-text")).toEqual(
+    skillSourceUrls("acme/tools@alt-text")
+  );
+  expect(skillSourceUrls("pnpm dlx add-skill acme/tools")).toEqual(
+    skillSourceUrls("acme/tools")
+  );
+  expect(
+    skillSourceUrls(
+      "npx dp-library-skills add acme/tools@alt-text --output tags"
+    )
+  ).toEqual(skillSourceUrls("acme/tools@alt-text"));
+  expect(
+    skillSourceUrls(
+      "npx skills add https://github.com/acme/tools/tree/main/x --skill y"
+    )
+  ).toEqual(skillSourceUrls("https://github.com/acme/tools/tree/main/x"));
+});

@@ -44,6 +44,67 @@ const skillFileAt = (path: string): string =>
 const raw = (owner: string, repo: string, ref: string, path: string) =>
   `${RAW}/${owner}/${repo}/${ref}/${path}`;
 
+const WORDS = /\s+/;
+/** The runners an install command starts with. */
+const RUNNERS = new Set([
+  "npx",
+  "pnpx",
+  "bunx",
+  "yarn",
+  "pnpm",
+  "dlx",
+  "-y",
+  "--yes",
+]);
+const SKILL_FLAGS = new Set(["--skill", "-s"]);
+
+/**
+ * The source an install command names, or the input as it is when it is
+ * not one. Takes what skill directories tell you to paste, such as
+ * `npx skills add owner/repo`, `npx skills add owner/repo --skill name`,
+ * `pnpm dlx add-skill owner/repo` or `npx dp-library-skills add owner/repo`:
+ * the runner, the package and `add` are skipped, and a --skill name becomes
+ * owner/repo@name.
+ */
+/** The --skill (or -s) name a command gives, if any. */
+const skillFlagOf = (words: string[]): string => {
+  const at = words.findIndex((w) => SKILL_FLAGS.has(w));
+  if (at !== -1) {
+    return words[at + 1] ?? "";
+  }
+  return (
+    words.find((w) => w.startsWith("--skill="))?.slice("--skill=".length) ?? ""
+  );
+};
+
+/** The words left once options and the skill flag's value are taken out. */
+const plainWords = (words: string[]): string[] =>
+  words.filter(
+    (w, i) =>
+      !(
+        RUNNERS.has(w) ||
+        w.startsWith("-") ||
+        SKILL_FLAGS.has(words[i - 1] ?? "")
+      )
+  );
+
+export const sourceOfCommand = (input: string): string => {
+  const words = input.trim().split(WORDS).filter(Boolean);
+  if (!RUNNERS.has(words[0] ?? "")) {
+    return input.trim();
+  }
+  // The first plain word is the package; the source follows it.
+  const [, ...rest] = plainWords(words);
+  const source = rest.find((w) => w !== "add" && w !== "install") ?? "";
+  if (!source) {
+    return input.trim();
+  }
+  const skill = skillFlagOf(words);
+  return skill && !source.includes("@") && !source.includes("://")
+    ? `${source}@${skill}`
+    : source;
+};
+
 /**
  * The raw addresses to try for a source, in order. Takes `owner/repo`,
  * `owner/repo/path/to/skill`, `owner/repo@skill-name` (looked for in
@@ -51,7 +112,7 @@ const raw = (owner: string, repo: string, ref: string, path: string) =>
  * Empty when it is none of those.
  */
 export const skillSourceUrls = (input: string): string[] => {
-  const source = input.trim().replace(GIT_SUFFIX, "");
+  const source = sourceOfCommand(input).replace(GIT_SUFFIX, "");
   const rawLink = RAW_URL.exec(source);
   if (rawLink) {
     const [, owner = "", repo = "", ref = "", path] = rawLink;

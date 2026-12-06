@@ -50,10 +50,10 @@ export function AssetSkillImport({
     >
       <div className="asset-skills__row">
         <input
-          aria-label="GitHub repo or SKILL.md link"
+          aria-label="npx command, GitHub repo or SKILL.md link"
           className="asset-skills__field"
           onChange={(e) => setSource(e.target.value)}
-          placeholder="owner/repo, owner/repo@skill, or a link to SKILL.md"
+          placeholder="npx skills add owner/repo, owner/repo@skill, or a SKILL.md link"
           value={source}
         />
         <OptionSelect
