@@ -5,6 +5,7 @@ import type { AdminLoginResult } from "../../hooks/useAdminLogin";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
+import { ClientSignIn } from "./ClientSignIn";
 import { GoogleSignInButton } from "./GoogleSignInButton";
 import { NeonSignIn } from "./NeonSignIn";
 import "../../styles/adminChrome.css";
@@ -73,5 +74,6 @@ export const LoginScreen = ({
     </form>
     <GoogleSignInButton onSignedIn={onSignedIn} />
     <NeonSignIn onSignedIn={onSignedIn} />
+    <ClientSignIn onSignedIn={onSignedIn} />
   </div>
 );

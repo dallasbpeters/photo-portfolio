@@ -114,6 +114,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/client-auth/:path*",
+      "destination": "/api/auth/me?ba=:path*"
+    },
+    {
       "source": "/brand/viaskai-reveal.svg",
       "destination": "/api/brand-kits?reveal=viaskai"
     },

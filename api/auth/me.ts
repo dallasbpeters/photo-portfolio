@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { getSessionUser } from "../_lib/auth.js";
+import { serveClientAuth } from "../_lib/clientAuth.js";
 import { handleCors } from "../_lib/cors.js";
 import { getSql } from "../_lib/db.js";
 
@@ -60,6 +61,11 @@ const people = async () => {
 };
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  // Client sign-in (Better Auth), rewritten here from /api/client-auth/*:
+  // the project is at Vercel's function limit (clientAuth.ts).
+  if (typeof req.query.ba === "string") {
+    return await serveClientAuth(req, res, req.query.ba);
+  }
   if (handleCors(req, res)) {
     return;
   }

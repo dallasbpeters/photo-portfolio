@@ -35,6 +35,7 @@ import {
 } from "../components/ui/card";
 import { useNewVersion } from "../hooks/useNewVersion";
 import posthog from "../lib/posthog";
+import { clientAuthApi } from "../services/clientAuthService";
 import { neonSignOut } from "../services/neonAuth";
 import { authStorage } from "../services/portfolioService";
 import { sharingApi, type UserRole } from "../services/sharingService";
@@ -154,6 +155,7 @@ export function AdminPage() {
     posthog.reset();
     authStorage.setToken(null);
     void neonSignOut();
+    void clientAuthApi.signOut();
     setAuthState("out");
     toast.message("Signed out");
   };

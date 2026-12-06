@@ -1,0 +1,267 @@
+import { createHash } from "node:crypto";
+import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { betterAuth } from "better-auth";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { magicLink } from "better-auth/plugins";
+import { clientAuthSchema } from "../../db/clientAuthSchema.js";
+import { sendCollectionShareEmail } from "./clientPortalEmail.js";
+import { getSql } from "./db.js";
+import { EmailNotConfiguredError, sendEmail } from "./email.js";
+import { button, emailFrame, escapeHtml, P, SOFT } from "./emailLayout.js";
+import { getDb } from "./orm.js";
+import { emailBrand, getSite } from "./site.js";
+
+/**
+ * Client sign-in, with Better Auth (db/patches/068_client_auth.sql).
+ *
+ * A client is anyone a collection is shared with. They may have no Google
+ * account, so they sign in with their email: a one-time link (magic link),
+ * or a password they set. Nobody signs themselves up: the account is made
+ * when the admin shares a collection with the address (inviteClient), and
+ * that share's email carries the first sign-in link.
+ *
+ * Better Auth only proves who the client is. Once it has, the browser trades
+ * its session for the site's own token (clientSessionUser, api/auth/google.ts),
+ * so every endpoint keeps reading one kind of token and the portal's rules
+ * stay where they are (clientPortal.ts).
+ *
+ * Served at /api/client-auth/*, rewritten to api/auth/me.ts (the project is at
+ * Vercel's function limit), and kept apart from Neon Auth's Google sign-in.
+ */
+
+export const CLIENT_AUTH_PATH = "/api/client-auth";
+/** How long a sign-in link works: long enough for an invite read days later. */
+const LINK_SECONDS = 3 * 24 * 60 * 60;
+
+/** A secret of its own, from the site's: never the same value twice. */
+const secret = (): string => {
+  const own = process.env.BETTER_AUTH_SECRET?.trim();
+  if (own) {
+    return own;
+  }
+  const base = process.env.JWT_SECRET;
+  if (!base) {
+    throw new Error("JWT_SECRET is not configured");
+  }
+  return createHash("sha256").update(`client-auth:${base}`).digest("hex");
+};
+
+/**
+ * Through Drizzle, as every other read and write (orm.ts). The HTTP driver
+ * has no transactions, so Better Auth is told to work without them.
+ */
+const database = () =>
+  drizzleAdapter(getDb(), {
+    provider: "pg",
+    schema: clientAuthSchema,
+    transaction: false,
+  });
+
+/** What a share invite carries to the email that sends its link. */
+interface ShareMeta {
+  canUpload: boolean;
+  collectionId: string;
+}
+
+const isShare = (meta: unknown): meta is ShareMeta =>
+  Boolean(meta) &&
+  typeof (meta as ShareMeta).collectionId === "string" &&
+  typeof (meta as ShareMeta).canUpload === "boolean";
+
+/** How each invite went, by address, for the share that asked for it. */
+const sent = new Map<
+  string,
+  Awaited<ReturnType<typeof sendCollectionShareEmail>>
+>();
+
+/** A plain sign-in link, asked for on the sign-in page. */
+const sendSignInLink = async (to: string, url: string) => {
+  const brand = emailBrand(getSite());
+  const subject = `Sign in to ${brand.ownerName}`;
+  const note =
+    "The link works once, for three days. If you didn't ask for it, ignore this email.";
+  await sendEmail({
+    html: emailFrame({
+      brand,
+      content: [
+        `<p ${P}>Here is your link to sign in.</p>`,
+        button(url, "Sign in"),
+        `<p ${SOFT}>${escapeHtml(note)}</p>`,
+      ].join(""),
+      kicker: "Sign in",
+      preheader: "Your sign-in link.",
+      title: subject,
+    }),
+    subject,
+    text: `Sign in: ${url}\n\n${note}`,
+    to,
+  });
+};
+
+const instances = new Map<string, ReturnType<typeof makeAuth>>();
+
+const makeAuth = (origin: string) =>
+  betterAuth({
+    account: { modelName: "client_auth_account" },
+    appName: getSite().name,
+    basePath: CLIENT_AUTH_PATH,
+    baseURL: origin,
+    database: database(),
+    emailAndPassword: {
+      autoSignIn: true,
+      disableSignUp: true,
+      enabled: true,
+      revokeSessionsOnPasswordReset: true,
+      sendResetPassword: ({ user, url }) => sendSignInLink(user.email, url),
+    },
+    plugins: [
+      magicLink({
+        disableSignUp: true,
+        expiresIn: LINK_SECONDS,
+        sendMagicLink: async ({ email, metadata, url }) => {
+          if (isShare(metadata)) {
+            sent.set(
+              email,
+              await sendCollectionShareEmail(getSql(), {
+                ...metadata,
+                origin,
+                signInUrl: url,
+                to: email,
+              })
+            );
+            return;
+          }
+          await sendSignInLink(email, url).catch((err: unknown) => {
+            if (!(err instanceof EmailNotConfiguredError)) {
+              console.error("Sign-in link email failed", err);
+            }
+          });
+        },
+      }),
+    ],
+    secret: secret(),
+    session: { modelName: "client_auth_session" },
+    trustedOrigins: [origin],
+    user: { modelName: "client_auth_user" },
+    verification: { modelName: "client_auth_verification" },
+  });
+
+/** Better Auth for this site's address (links and cookies are made for it). */
+export const clientAuth = (origin: string) => {
+  const known = instances.get(origin);
+  if (known) {
+    return known;
+  }
+  const made = makeAuth(origin);
+  instances.set(origin, made);
+  return made;
+};
+
+/**
+ * Makes the client's account if they have none, and emails the collection's
+ * share with a sign-in link in it. Answers how the email went.
+ */
+export const inviteClient = async (
+  origin: string,
+  email: string,
+  share: ShareMeta
+) => {
+  const auth = clientAuth(origin);
+  const ctx = await auth.$context;
+  const known = await ctx.internalAdapter.findUserByEmail(email);
+  if (!known) {
+    // Made by the admin: the address is the one they shared with.
+    await ctx.internalAdapter.createUser(
+      {
+        email,
+        emailVerified: true,
+        name: email.split("@")[0] ?? email,
+      },
+      { method: "admin" }
+    );
+  }
+  sent.delete(email);
+  await auth.api.signInMagicLink({
+    body: { callbackURL: `${origin}/admin`, email, metadata: share },
+    headers: new Headers({ origin }),
+  });
+  const result = sent.get(email) ?? "failed";
+  sent.delete(email);
+  return result;
+};
+
+/** The address a Better Auth session cookie proves, or null. */
+export const clientSessionEmail = async (
+  origin: string,
+  req: VercelRequest
+): Promise<string | null> => {
+  const headers = new Headers();
+  for (const [key, value] of Object.entries(req.headers)) {
+    if (typeof value === "string") {
+      headers.set(key, value);
+    }
+  }
+  const session = await clientAuth(origin).api.getSession({ headers });
+  return session?.user.email?.toLowerCase() ?? null;
+};
+
+/** The request's address as the site was reached: links point back here. */
+export const originOf = (req: VercelRequest): string => {
+  const host = req.headers["x-forwarded-host"] ?? req.headers.host ?? "";
+  const proto = req.headers["x-forwarded-proto"] ?? "https";
+  return `${String(proto).split(",")[0]}://${String(host).split(",")[0]}`;
+};
+
+/**
+ * One Better Auth request (/api/client-auth/<path>), from Vercel's request
+ * to Better Auth's fetch handler and its answer back, cookies and all.
+ */
+export const serveClientAuth = async (
+  req: VercelRequest,
+  res: VercelResponse,
+  path: string
+) => {
+  const origin = originOf(req);
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(req.query)) {
+    if (key !== "ba" && typeof value === "string") {
+      query.set(key, value);
+    }
+  }
+  const search = query.toString();
+  const url = `${origin}${CLIENT_AUTH_PATH}/${path}${search ? `?${search}` : ""}`;
+  const headers = new Headers();
+  for (const [key, value] of Object.entries(req.headers)) {
+    if (typeof value === "string") {
+      headers.set(key, value);
+    }
+  }
+  const method = req.method ?? "GET";
+  const hasBody =
+    method !== "GET" &&
+    method !== "HEAD" &&
+    req.body !== null &&
+    req.body !== undefined;
+  let body: string | undefined;
+  if (hasBody) {
+    body = typeof req.body === "string" ? req.body : JSON.stringify(req.body);
+  }
+  const answer = await clientAuth(origin).handler(
+    new Request(url, {
+      body,
+      headers,
+      method,
+    })
+  );
+  res.status(answer.status);
+  for (const [key, value] of answer.headers) {
+    if (key.toLowerCase() !== "set-cookie") {
+      res.setHeader(key, value);
+    }
+  }
+  const cookies = answer.headers.getSetCookie();
+  if (cookies.length > 0) {
+    res.setHeader("set-cookie", cookies);
+  }
+  res.send(Buffer.from(await answer.arrayBuffer()));
+};

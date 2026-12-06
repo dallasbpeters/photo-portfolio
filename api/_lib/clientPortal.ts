@@ -9,14 +9,14 @@ import {
 } from "../../config/clientPortal.js";
 import { addComment, listComments, resolveComment } from "./assetComments.js";
 import { AssetError, type Sql, updateAssets } from "./assetLibrary.js";
-import { sendCollectionShareEmail } from "./clientPortalEmail.js";
+import { inviteClient } from "./clientAuth.js";
 import { parseJsonBody } from "./parseBody.js";
 
 /**
  * The client portal (db/patches/065_collection_members.sql).
  *
  * The admin shares a collection with a client's address; the client signs
- * in with Google as a member (like a shared board, boardAccess.ts) and sees
+ * in with their email (clientAuth.ts) as a member (like a shared board) and sees
  * only the collections shared with them. On each asset they comment, approve
  * it, or ask for changes; where the share allows, they add their own files.
  *
@@ -104,16 +104,13 @@ const addClient = async (
     ON CONFLICT (collection_id, user_id)
     DO UPDATE SET can_upload = EXCLUDED.can_upload
   `;
-  // Newly shared: they are told by email. A change of upload rights is not.
+  // Newly shared: they are told by email, with a link that signs them in
+  // (their account is made here if they have none, clientAuth.ts). A change
+  // of upload rights is not.
   const emailed =
     had.length > 0
       ? undefined
-      : await sendCollectionShareEmail(sql, {
-          canUpload,
-          collectionId,
-          origin,
-          to: email,
-        });
+      : await inviteClient(origin, email, { canUpload, collectionId });
   return {
     body: {
       clients: await listClients(sql, collectionId),

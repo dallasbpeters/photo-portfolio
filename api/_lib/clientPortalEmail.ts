@@ -10,11 +10,14 @@ type Sql = ReturnType<typeof getSql>;
 export const collectionShareEmail = ({
   canUpload,
   name,
+  signsIn = false,
   to,
   url,
 }: {
   canUpload: boolean;
   name: string;
+  /** The button is a one-time sign-in link (clientAuth.ts), not the site. */
+  signsIn?: boolean;
   to: string;
   url: string;
 }) => {
@@ -23,7 +26,9 @@ export const collectionShareEmail = ({
     ? "comment on each file, approve it or ask for changes, and add files of your own"
     : "comment on each file, and approve it or ask for changes";
   const subject = `${brand.ownerName} shared "${name}" with you`;
-  const signIn = `Sign in with Google using ${to}: that is the address it is shared with.`;
+  const signIn = signsIn
+    ? `The button signs you in: no password needed. It works once, for three days. After that, sign in on the site with ${to} and ask for a new link.`
+    : `Sign in with ${to}: that is the address it is shared with.`;
   const html = emailFrame({
     brand,
     content: [
@@ -56,6 +61,8 @@ export const sendCollectionShareEmail = async (
     canUpload: boolean;
     collectionId: string;
     origin: string;
+    /** A one-time sign-in link for the button, when there is one. */
+    signInUrl?: string;
     to: string;
   }
 ): Promise<ShareEmail> => {
@@ -67,8 +74,9 @@ export const sendCollectionShareEmail = async (
       ...collectionShareEmail({
         canUpload: input.canUpload,
         name: collection?.name || "A collection",
+        signsIn: Boolean(input.signInUrl),
         to: input.to,
-        url: `${input.origin}/admin`,
+        url: input.signInUrl ?? `${input.origin}/admin`,
       }),
       to: input.to,
     });

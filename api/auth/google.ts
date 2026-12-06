@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { eq } from "drizzle-orm";
 import { roleOf, signToken } from "../_lib/auth.js";
+import { clientSessionEmail, originOf } from "../_lib/clientAuth.js";
 import { handleCors } from "../_lib/cors.js";
 import {
   GoogleNotConfiguredError,
@@ -51,6 +52,33 @@ const neonSignIn = async (neonToken: string, res: VercelResponse) => {
   return sendSession(res, user);
 };
 
+/**
+ * Signed in through Better Auth, as a client (clientAuth.ts): its session
+ * cookie, swapped for the site's own token. The account was made when a
+ * collection was shared with the address, so it is always one we know.
+ */
+const clientSignIn = async (req: VercelRequest, res: VercelResponse) => {
+  const email = await clientSessionEmail(originOf(req), req);
+  if (!email) {
+    return res.status(401).json({ error: "Not signed in" });
+  }
+  const [user] = await getDb()
+    .select({
+      email: schema.users.email,
+      id: schema.users.id,
+      role: schema.users.role,
+    })
+    .from(schema.users)
+    .where(eq(schema.users.email, email))
+    .limit(1);
+  if (!user) {
+    return res.status(403).json({
+      error: `${email} has no access here yet. Ask for a collection to be shared with this address.`,
+    });
+  }
+  return sendSession(res, user);
+};
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (handleCors(req, res)) {
     return;
@@ -62,6 +90,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   const body = parseJsonBody(req.body);
+  if (body.clientSession === true) {
+    return await clientSignIn(req, res);
+  }
   if (typeof body.neonToken === "string") {
     return await neonSignIn(body.neonToken.trim(), res);
   }
