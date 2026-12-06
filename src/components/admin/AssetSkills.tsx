@@ -1,4 +1,4 @@
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Play, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
@@ -101,6 +101,53 @@ function SkillForm({
   );
 }
 
+const COMMENTS = /<!--[\s\S]*?-->/g;
+const MARKUP = /[#*_`>|[\]]+/g;
+const SPACES = /\s+/g;
+
+/** An instruction's first words as plain text: no markdown, no comments. */
+const plainPreview = (instruction: string): string =>
+  instruction
+    .replace(COMMENTS, " ")
+    .replace(MARKUP, " ")
+    .replace(SPACES, " ")
+    .trim()
+    .slice(0, 300);
+
+/** Runs a task skill now, once, with no files: its report as a notice. */
+function RunTaskButton({ skill }: { skill: AssetSkill }) {
+  const [busy, setBusy] = useState(false);
+  const run = async () => {
+    setBusy(true);
+    const id = toast.loading(`${skill.name}: working…`);
+    try {
+      const done = await assetSkillsApi.runTask(skill.id, []);
+      toast.success(skill.name, {
+        description: done.report,
+        duration: 20_000,
+        id,
+      });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "The task couldn't run", {
+        id,
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Button
+      disabled={busy}
+      onClick={() => void run()}
+      size="sm"
+      type="button"
+      variant="outline"
+    >
+      <Play aria-hidden size={14} /> {busy ? "Running…" : "Run"}
+    </Button>
+  );
+}
+
 export function SkillList({
   onChange,
   skills,
@@ -133,8 +180,9 @@ export function SkillList({
         </Button>
       </header>
       <p className="asset-skills__hint">
-        A saved instruction Claude follows on each picture. Run one on what you
-        select in the library, or give it to an agent.
+        A saved instruction for Claude. One that does tasks works across the
+        app; the others work on pictures, one at a time. Run one here or on
+        files you select in the Library, or give it to an agent.
       </p>
       <AssetSkillImport onChange={onChange} />
       {editing ? (
@@ -157,9 +205,12 @@ export function SkillList({
                 {SKILL_OUTPUT_LABELS[skill.output]}
               </span>
               <span className="asset-skills__instruction">
-                {skill.instruction}
+                {plainPreview(skill.instruction)}
               </span>
             </div>
+            {skill.output === "actions" ? (
+              <RunTaskButton skill={skill} />
+            ) : null}
             <Button
               aria-label={`Edit ${skill.name}`}
               onClick={() => setEditing(skill)}

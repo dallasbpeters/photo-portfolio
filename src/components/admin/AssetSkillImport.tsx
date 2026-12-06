@@ -15,7 +15,8 @@ import { OptionSelect } from "../ui/option-select";
 
 /**
  * A skill from GitHub: a repo's SKILL.md (config/skillImport.ts), saved with
- * the result chosen here. The same as `npx library-skills add <source>`.
+ * the result chosen here. Most shared skills are tasks (build a site, make a
+ * color system), so that is what one is unless chosen otherwise. The same as `npx library-skills add <source>`.
  */
 export function AssetSkillImport({
   onChange,
@@ -23,7 +24,7 @@ export function AssetSkillImport({
   onChange: (state: SkillsState) => void;
 }) {
   const [source, setSource] = useState("");
-  const [output, setOutput] = useState<SkillOutput>("notes");
+  const [output, setOutput] = useState<SkillOutput>("actions");
   const [busy, setBusy] = useState(false);
   const bring = async () => {
     if (!source.trim()) {
