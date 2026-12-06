@@ -98,3 +98,39 @@ it("centres a card's blocks while its words stay left, on every width", () => {
     host.remove();
   }
 });
+
+it("centres a centred body on the card, though it is narrower than the card", () => {
+  const cards = stageCardMarkup({
+    name: "Stage header",
+    props: {
+      links: [
+        {
+          label: "Work",
+          sectionBodyFont: { textAlign: "center" },
+          sectionText: "AI tools for life science workers.",
+          sectionTitle:
+            "A title long enough to set the column to its full width",
+          sectionTitleFont: { textAlign: "center" },
+        },
+      ],
+    },
+    url: `https://app.example.com${STAGE_MODULE_PATH}`,
+  });
+  const host = document.createElement("div");
+  host.className = "site-stage-front";
+  host.style.cssText = "position:relative;width:1800px;height:600px";
+  host.innerHTML = cards?.items[0] ?? "";
+  document.body.append(host);
+  const middle = (el: Element | null) => {
+    const r = el?.getBoundingClientRect();
+    return (r?.left ?? 0) + (r?.width ?? 0) / 2;
+  };
+  const copy = host.querySelector(".stage-card-copy");
+  const body = host.querySelector("p");
+  // Its reading width is narrower than the column, yet its middle is the column's.
+  expect(body?.getBoundingClientRect().width ?? 0).toBeLessThan(
+    copy?.getBoundingClientRect().width ?? 0
+  );
+  expect(Math.abs(middle(body) - middle(copy))).toBeLessThan(2);
+  host.remove();
+});

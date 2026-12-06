@@ -38,6 +38,8 @@
 .stage-card-copy p {
   max-width: 65ch;
   margin: 1em 0;
+  /* Its reading width sits where its words do (stageCardMarkup.tsx). */
+  margin-inline: var(--card-p-inline, 0 auto);
   font-size: clamp(1rem, 2.2cqi, 1.35rem);
   line-height: 1.55;
   white-space: pre-line;
@@ -122,6 +124,7 @@
     justify-items: start;
   }
   .stage-card-content[data-align-tablet="left"] .stage-card-copy > * {
+    margin-inline: 0 auto;
     text-align: left;
   }
   .stage-card-content[data-align-tablet="center"]:not(
@@ -131,6 +134,7 @@
     justify-items: center;
   }
   .stage-card-content[data-align-tablet="center"] .stage-card-copy > * {
+    margin-inline: auto;
     text-align: center;
   }
   .stage-card-content[data-align-tablet="right"]:not(
@@ -140,6 +144,7 @@
     justify-items: end;
   }
   .stage-card-content[data-align-tablet="right"] .stage-card-copy > * {
+    margin-inline: auto 0;
     text-align: right;
   }
   .stage-card-content[data-block-tablet="left"] {
@@ -161,6 +166,7 @@
     justify-items: start;
   }
   .stage-card-content[data-align-phone="left"] .stage-card-copy > * {
+    margin-inline: 0 auto;
     text-align: left;
   }
   .stage-card-content[data-align-phone="center"]:not(
@@ -171,6 +177,7 @@
     justify-items: center;
   }
   .stage-card-content[data-align-phone="center"] .stage-card-copy > * {
+    margin-inline: auto;
     text-align: center;
   }
   .stage-card-content[data-align-phone="right"]:not(
@@ -181,6 +188,7 @@
     justify-items: end;
   }
   .stage-card-content[data-align-phone="right"] .stage-card-copy > * {
+    margin-inline: auto 0;
     text-align: right;
   }
   .stage-card-content[data-block-phone="left"] {

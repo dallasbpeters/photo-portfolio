@@ -50,6 +50,12 @@ const properties = {
   // A variable, so the card's tablet and phone alignment can win over it.
   textAlign: "--card-text-align",
 };
+/** Where a narrower body sits across the card, by its words' alignment. */
+const INLINE: Record<string, string> = {
+  center: "auto",
+  end: "auto 0",
+  right: "auto 0",
+};
 /** The most of the card's width (cqi) a title or body size may take. */
 const FIT_CQI = { body: 6, title: 14 } as const;
 
@@ -67,6 +73,12 @@ function fontCss(value?: SectionFont, fit?: keyof typeof FIT_CQI) {
     styles.push(
       `${prop}:${fit && key === "fontSize" ? `min(${size},${FIT_CQI[fit]}cqi)` : size}`
     );
+    // The body is narrower than the card's words (a reading width): it sits
+    // where its words do, so centered words are centered on the card, not in
+    // a box at its left edge.
+    if (key === "textAlign") {
+      styles.push(`--card-p-inline:${INLINE[String(raw)] ?? "0 auto"}`);
+    }
   }
   return escapeCardHtml(styles.join(";"));
 }
