@@ -2,7 +2,6 @@ import { mapChildren } from "./conceptSlots.js";
 import { stepsOf, withStep } from "./conceptSteps.js";
 import type { FramerValue } from "./framerComponent.js";
 import type { PageDesign } from "./pageDesign.js";
-import { sectionHref } from "./pageSections.js";
 import type { ReviewConceptElement } from "./reviewConcept.js";
 import type { SanitySource } from "./sanityCms.js";
 import {
@@ -12,6 +11,7 @@ import {
 } from "./sanityElements.js";
 import type { SanityComponent, SitePageDoc } from "./sanityPage.js";
 import { builderValueOf } from "./sanityProps.js";
+import { sectionHref } from "./sectionHref.js";
 
 /**
  * Sanity to builder: a page's `sitePage` document (sanityPage.ts) written

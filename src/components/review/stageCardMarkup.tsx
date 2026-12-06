@@ -6,12 +6,12 @@ import {
   isStageMenu,
 } from "../../../config/framerComponent.js";
 import { cleanKitShader } from "../../../config/kitShaders.js";
-import { sectionHref } from "../../../config/pageSections.js";
 import { cleanElement } from "../../../config/reviewConcept.js";
 import {
   cleanSectionFont,
   type SectionFont,
 } from "../../../config/sectionFont.js";
+import { sectionHref } from "../../../config/sectionHref.js";
 import {
   CARD_ALIGNS,
   CARD_WIDTH_KEYS,

@@ -63,6 +63,17 @@
   font-size: clamp(1rem, 2.2cqi, 1.35rem);
   line-height: 1.5;
 }
+/* The eyebrow and link, as any section sets them, not as chapter body text. */
+.site-story__chapter .site-section__eyebrow {
+  margin: 0 0 1em;
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+.site-story__link {
+  display: inline-block;
+  margin-top: 1em;
+  font-size: clamp(1rem, 2.2cqi, 1.35rem);
+}
 /* The slot sits under the words but takes the chapter's whole width, not the
  * words' share of it: a video or a canvas fills the room it is given. */
 .site-story__chapter .site-section__slot {

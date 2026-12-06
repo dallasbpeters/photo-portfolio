@@ -2,6 +2,7 @@ import { type ConceptSlot, cleanSlot } from "./conceptSlots.js";
 import type { WordStyle } from "./conceptWords.js";
 import { NARROW_BREAKPOINTS, type NarrowBreakpoint } from "./pageRoute.js";
 import { cleanElement } from "./reviewConcept.js";
+import { sectionHref } from "./sectionHref.js";
 
 /**
  * A Story section: a pinned field of particles that the reader moves through
@@ -38,11 +39,16 @@ export interface StoryChapter {
   body: string;
   /** Body words set in Font 2 (conceptWords.ts), as everywhere else. */
   bodyWords?: WordStyle[];
+  /** The short line over the heading, as on any section. */
+  eyebrow?: string;
   formation: StoryFormation;
   heading: string;
   /** The chapter's height, in % of the screen's: how long it is scrolled. */
   height: number;
+  /** The chapter's link, as on any section: where it goes, and its words. */
+  href?: string;
   id: string;
+  linkLabel?: string;
   slot?: ConceptSlot;
   valign: StoryEdge;
   /** Up and down, on tablet and on phone, where it differs from desktop. */
@@ -142,8 +148,14 @@ const cleanChapter = (raw: unknown, index: number): StoryChapter | null => {
     item.slot && typeof item.slot === "object"
       ? cleanSlot(item.slot, -1, cleanElement)
       : undefined;
+  const eyebrow = text(item.eyebrow, 160);
+  const href = sectionHref(text(item.href, 2000));
+  const linkLabel = text(item.linkLabel, 160);
   return {
     body: text(item.body, 4000),
+    ...(eyebrow ? { eyebrow } : {}),
+    ...(href ? { href } : {}),
+    ...(linkLabel ? { linkLabel } : {}),
     ...(bodyWords?.length ? { bodyWords } : {}),
     formation,
     heading: text(item.heading, 300),

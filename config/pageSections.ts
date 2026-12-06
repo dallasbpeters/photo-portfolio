@@ -7,6 +7,7 @@ import { cleanSky, type SkyData } from "./pageSky.js";
 import { cleanStory, type StoryData } from "./pageStory.js";
 import { cleanElement } from "./reviewConcept.js";
 import { cleanSectionFont, type SectionFont } from "./sectionFont.js";
+import { sectionHref } from "./sectionHref.js";
 
 export interface PageContentSection extends SectionStyle {
   anchor: string;
@@ -40,19 +41,7 @@ export interface PageContentSection extends SectionStyle {
   story?: StoryData;
 }
 const key = /^[\w-]{1,80}$/;
-export const sectionHref = (value: string) => {
-  if (value.startsWith("#")) {
-    return value;
-  }
-  try {
-    const url = new URL(value);
-    return ["http:", "https:", "mailto:"].includes(url.protocol)
-      ? url.href
-      : "";
-  } catch {
-    return "";
-  }
-};
+
 /** A stored placement; a second hero or Stage header goes below the canvas. */
 const placementOf = (
   role: unknown,

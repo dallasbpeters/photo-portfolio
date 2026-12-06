@@ -149,6 +149,9 @@ export function StorySection({
             }
           >
             <div className="site-story__copy">
+              {chapter.eyebrow ? (
+                <p className="site-section__eyebrow">{chapter.eyebrow}</p>
+              ) : null}
               {chapter.heading ? (
                 <Heading style={chapterFont(section.headingFont, "heading")}>
                   {chapter.heading}
@@ -165,6 +168,11 @@ export function StorySection({
                     chapter.body
                   )}
                 </p>
+              ) : null}
+              {chapter.href && chapter.linkLabel ? (
+                <a className="site-story__link" href={chapter.href}>
+                  {chapter.linkLabel}
+                </a>
               ) : null}
             </div>
             {chapter.slot?.elements.length ? (

@@ -354,3 +354,42 @@ it("offers one width, heading, body and color for all sections", async () => {
   // The color well names itself in its own markup.
   expect(document.body.innerHTML).toContain("Text color (all sections)");
 });
+
+it("draws a chapter's eyebrow and link, as a section does", async () => {
+  const story = defaultStory("Hello");
+  const [first, ...rest] = story.chapters;
+  await mount({
+    boxes: {},
+    concept: { ...createConcept(), elements: [] },
+    height: 600,
+    kitId: null,
+    sections: cleanPageSections([
+      {
+        anchor: "story",
+        id: "story",
+        placement: "story",
+        story: {
+          ...story,
+          chapters: [
+            {
+              ...first,
+              eyebrow: "Trusted by teams at",
+              href: "#contact",
+              linkLabel: "Talk to us",
+            },
+            ...rest,
+          ],
+        },
+      },
+    ]),
+    version: 1,
+    width: 900,
+  });
+  const chapter = host.querySelector(".site-story__chapter");
+  expect(chapter?.querySelector(".site-section__eyebrow")?.textContent).toBe(
+    "Trusted by teams at"
+  );
+  const link = chapter?.querySelector<HTMLAnchorElement>(".site-story__link");
+  expect(link?.textContent).toBe("Talk to us");
+  expect(link?.getAttribute("href")).toBe("#contact");
+});

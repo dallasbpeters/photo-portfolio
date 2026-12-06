@@ -10,8 +10,8 @@ import {
  * A Story chapter made from any section design (config/sectionDesigns.ts):
  * features, steps, numbers, logos, testimonials, pricing, FAQ, team,
  * gallery, picture and words, call to action, contact. The design's words
- * and components go into the chapter, which lays them out its own way,
- * scrolled over the particles.
+ * (eyebrow, heading, body, link) and components go into the chapter, drawn
+ * as the section would draw them, scrolled over the particles.
  */
 
 export const CHAPTER_DESIGN_OPTIONS = SECTION_DESIGNS.map((d) => ({
@@ -23,7 +23,10 @@ export const CHAPTER_DESIGN_OPTIONS = SECTION_DESIGNS.map((d) => ({
 export const chapterContent = (
   design: SectionDesignId,
   doc: BrandKitDoc | null | undefined
-): Pick<StoryChapter, "body" | "heading" | "slot"> => {
+): Pick<
+  StoryChapter,
+  "body" | "eyebrow" | "heading" | "href" | "linkLabel" | "slot"
+> => {
   const made = designedSection(
     {
       anchor: "chapter",
@@ -38,10 +41,15 @@ export const chapterContent = (
     design,
     doc
   );
+  // Every field the design sets, empty ones too: a chapter made over in a
+  // new design keeps none of the old one's words.
   return {
     body: made.body,
+    eyebrow: made.eyebrow,
     heading: made.heading || "New chapter",
-    ...(made.slot ? { slot: made.slot } : {}),
+    href: made.href,
+    linkLabel: made.linkLabel,
+    slot: made.slot ?? { elements: [] },
   };
 };
 

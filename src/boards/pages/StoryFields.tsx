@@ -293,6 +293,12 @@ function ChapterFields({
         setChapter={setChapter}
       />
       <DraftField
+        label="Eyebrow"
+        onCommit={(eyebrow) => setChapter({ eyebrow })}
+        placeholder="A short line over the heading"
+        value={chapter.eyebrow ?? ""}
+      />
+      <DraftField
         label="Chapter heading"
         onCommit={(heading) => setChapter({ heading })}
         value={chapter.heading}
@@ -314,6 +320,18 @@ function ChapterFields({
           onChange={({ wordStyles }) => setChapter({ bodyWords: wordStyles })}
         />
       ) : null}
+      <DraftField
+        label="Link text"
+        onCommit={(linkLabel) => setChapter({ linkLabel })}
+        placeholder="Learn more"
+        value={chapter.linkLabel ?? ""}
+      />
+      <DraftField
+        label="Link address"
+        onCommit={(href) => setChapter({ href })}
+        placeholder="#contact or https://…"
+        value={chapter.href ?? ""}
+      />
       <SlotFields
         brandDoc={editor.doc}
         depth={-1}
