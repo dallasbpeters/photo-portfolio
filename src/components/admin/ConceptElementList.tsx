@@ -156,6 +156,7 @@ function ElementList({
   elements,
   label,
   initiallyOpen = false,
+  folded = false,
   destination,
   gridColumns,
   showAllProps = false,
@@ -167,6 +168,8 @@ function ElementList({
   elements: ReviewConceptElement[];
   label: string;
   initiallyOpen?: boolean;
+  /** A slot's list: each item starts folded to its name, opened one by one. */
+  folded?: boolean;
   destination?: { id: string; position: DropPosition };
   gridColumns?: number;
   /** Show all controls for a child while editing a kit component's slots. */
@@ -365,6 +368,7 @@ function ElementList({
             brandDoc={brandDoc}
             depth={depth}
             element={element}
+            folded={folded}
             gridColumns={gridColumns}
             handle={
               <button

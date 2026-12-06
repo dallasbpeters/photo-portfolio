@@ -39,6 +39,7 @@ import {
   RowGapField,
   SlotPaddingFields,
 } from "./SlotLayoutExtras";
+import { SlotLayoutPopover, slotLayoutSummary } from "./SlotLayoutPopover";
 import { StackEditedElsewhere } from "./stackPanel";
 
 const LAYOUTS = optionsOf([
@@ -268,14 +269,19 @@ export function SlotFields({
           </>
         ) : null}
         {elsewhere ? null : (
-          <SlotLayoutControls
-            group={group}
+          <SlotLayoutPopover
             label={label}
-            layout={layout}
-            onChange={set}
-            showSlotProp={show}
-            slot={slot}
-          />
+            summary={slotLayoutSummary(layout, slot)}
+          >
+            <SlotLayoutControls
+              group={group}
+              label={label}
+              layout={layout}
+              onChange={set}
+              showSlotProp={show}
+              slot={slot}
+            />
+          </SlotLayoutPopover>
         )}
       </ConceptGroup>
       {navbar && show("flex") ? (
@@ -304,6 +310,7 @@ export function SlotFields({
           depth={depth + 1}
           destination={slotDestination(ownerId, group, name)}
           elements={slot.elements}
+          folded
           gridColumns={gridColumnsOf(layout, slot)}
           initiallyOpen={name === "hide"}
           label={

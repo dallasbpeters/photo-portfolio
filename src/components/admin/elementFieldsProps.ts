@@ -11,6 +11,8 @@ export interface ElementFieldsProps {
   /** How many slots deep the element sits; past the limit it has none. */
   depth?: number;
   element: ReviewConceptElement;
+  /** In a slot: starts folded to its name, whatever its depth. */
+  folded?: boolean;
   /** When the parent is a grid, allow explicit cell placement. */
   gridColumns?: number;
   /** The control that moves the element within its list. */

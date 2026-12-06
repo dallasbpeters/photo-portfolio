@@ -12,6 +12,9 @@ import { SlotFields } from "../../../../src/components/admin/ConceptSlotFields";
 import { ConceptColorField } from "../../../../src/components/admin/ReviewConceptBrand";
 import "../../../../src/components/admin/ReviewConceptsEditor.css";
 
+/** The button that opens a slot's layout (SlotLayoutPopover). */
+const LAYOUT_BUTTON = /layout:/;
+
 function Inspector({ layout }: { layout: "column" | "row" }) {
   const [slot, setSlot] = useState<ConceptSlot>({ elements: [], layout });
   const [color, setColor] = useState("#112233");
@@ -64,8 +67,11 @@ it("packs swatches and numbers together and maps all nine flex positions to the 
     expect(host.querySelector("output")?.textContent).toContain("transparent");
     for (const layout of ["row", "column"] as const) {
       act(() => root.render(<Inspector key={layout} layout={layout} />));
+      // The layout's settings open from its button (SlotLayoutPopover).
+      // biome-ignore lint/performance/noAwaitInLoops: each layout is opened in turn
+      await page.getByRole("button", { name: LAYOUT_BUTTON }).click();
       const positions = [
-        ...host.querySelectorAll<HTMLButtonElement>(
+        ...document.querySelectorAll<HTMLButtonElement>(
           ".concept-alignment__grid button"
         ),
       ];

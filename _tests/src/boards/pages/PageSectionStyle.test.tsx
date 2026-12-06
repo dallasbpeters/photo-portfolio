@@ -321,6 +321,21 @@ it("keeps a slot's component in the panel after it is wrapped in a group", async
     width: 900,
   });
   await page.getByRole("button", { exact: true, name: "Group" }).click();
+  // Slot items start folded: open the new group to see what it holds.
+  await expect
+    .poll(() =>
+      document.querySelector<HTMLButtonElement>(
+        'section.review-concepts__element[aria-label="group"] button[aria-expanded="false"]'
+      )
+    )
+    .not.toBeNull();
+  await act(() =>
+    document
+      .querySelector<HTMLButtonElement>(
+        'section.review-concepts__element[aria-label="group"] button[aria-expanded="false"]'
+      )
+      ?.click()
+  );
   await expect
     .poll(() =>
       [...document.querySelectorAll("section.review-concepts__element")].map(

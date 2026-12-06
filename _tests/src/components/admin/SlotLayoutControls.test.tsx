@@ -9,6 +9,9 @@ import { SlotFields } from "../../../../src/components/admin/ConceptSlotFields";
 import "../../../../src/components/admin/ReviewConceptsEditor.css";
 import { ReviewConceptElementView } from "../../../../src/components/review/ReviewConceptElementView";
 
+/** The button that opens a slot's layout (SlotLayoutPopover). */
+const LAYOUT_BUTTON = /layout:/;
+
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
@@ -49,6 +52,8 @@ it("sets grid tracks, per-side padding, distribution and clip on a group", async
     const items = () =>
       host.querySelector<HTMLElement>(".concept-group__items");
 
+    // The layout's settings open from its button (SlotLayoutPopover).
+    await page.getByRole("button", { name: LAYOUT_BUTTON }).click();
     // Columns at least 250px wide: two fit in 600px.
     await userEvent.fill(page.getByLabelText("Min column width"), "250");
     await expect

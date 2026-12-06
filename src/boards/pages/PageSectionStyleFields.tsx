@@ -350,6 +350,15 @@ function LayoutFields({
   );
 }
 
+/** A section font with no alignment of its own: it follows Text position. */
+const withoutAlign = (font: PageContentSection["bodyFont"]) => {
+  if (!font) {
+    return font;
+  }
+  const { textAlign: _, ...rest } = font;
+  return Object.keys(rest).length ? rest : undefined;
+};
+
 export function PageSectionStyleFields({
   brandDoc,
   change,
@@ -371,7 +380,19 @@ export function PageSectionStyleFields({
           section.layout ??
           (hero ? DEFAULT_HERO_LAYOUT : DEFAULT_SECTION_LAYOUT)
         }
-        onChange={(layout) => change({ layout })}
+        onChange={(layout) =>
+          change({
+            layout,
+            // Text position is the section's one alignment: a choice here
+            // clears what its fonts carried, which otherwise won.
+            ...(layout.align === section.layout?.align
+              ? {}
+              : {
+                  bodyFont: withoutAlign(section.bodyFont),
+                  headingFont: withoutAlign(section.headingFont),
+                }),
+          })
+        }
       />
       <h4 className="section-style__heading">Background</h4>
       <FillFields

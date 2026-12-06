@@ -458,16 +458,17 @@ export function ReviewConceptElementFields({
   lookOnly = false,
   showAllProps = false,
   initiallyOpen = false,
+  folded = false,
   onChange,
   onDuplicate,
   onLink,
   onRemove,
   styles = [],
 }: ElementFieldsProps) {
-  // Slot elements start folded (a panel's list stays short), then remembered.
+  // Slot elements start folded (lists stay short), then remembered.
   const [open, setOpen] = useRememberedOpen(
     `concept-element:${element.id}`,
-    depth === 0 || initiallyOpen
+    initiallyOpen || (depth === 0 && !folded)
   );
   const bodyId = useId();
   const linkedStyle = styles.find((style) => style.id === element.styleId);
