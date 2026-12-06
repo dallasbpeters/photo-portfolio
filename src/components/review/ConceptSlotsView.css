@@ -20,7 +20,7 @@
 /* Stacked elements keep their own width (a badge stays a pill); those that
    fill a line — progress bars, cards — set their own 100%. */
 .concept-slot__items {
-  align-items: flex-start;
+  align-items: stretch;
 }
 
 /* A header led by the element's own text: the text takes the free width,
