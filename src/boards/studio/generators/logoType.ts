@@ -87,6 +87,36 @@ const PARAMS: StudioParam[] = [
     options: WEIGHTS,
     type: "select",
   },
+  {
+    default: "",
+    key: "beforeFont",
+    label: "Typeface before the brackets",
+    type: "font",
+    when: (v) => String(v.before ?? "").trim() !== "",
+  },
+  {
+    default: "",
+    key: "beforeWeight",
+    label: "Weight before the brackets",
+    options: [{ label: "As the second word", value: "" }, ...WEIGHTS],
+    type: "select",
+    when: (v) => String(v.before ?? "").trim() !== "",
+  },
+  {
+    default: "",
+    key: "before2Font",
+    label: "Typeface of the joined part",
+    type: "font",
+    when: (v) => String(v.before2 ?? "").trim() !== "",
+  },
+  {
+    default: "",
+    key: "before2Weight",
+    label: "Weight of the joined part",
+    options: [{ label: "As the second word", value: "" }, ...WEIGHTS],
+    type: "select",
+    when: (v) => String(v.before2 ?? "").trim() !== "",
+  },
   { default: true, key: "brackets", label: "Brackets", type: "checkbox" },
   {
     default: 9,
@@ -323,28 +353,57 @@ const setIn = (
   };
 };
 
+/**
+ * The words before the brackets, in two parts that read as one word ("pre"
+ * "tex"), each in its own face (the second word's until given one): the
+ * second starts where the first's letters end, by their spacing. `start` is
+ * where the rest of the mark begins: after their ink and the gap. Null while
+ * a face loads.
+ */
+const beforeWords = (
+  v: StudioValues,
+  headFont: string | null | undefined,
+  slant: number,
+  gap: number
+) => {
+  const first = faceOf(
+    v.beforeFont || v.restFont,
+    headFont,
+    v.beforeWeight || v.restWeight
+  );
+  const second = faceOf(
+    v.before2Font || v.restFont,
+    headFont,
+    v.before2Weight || v.restWeight
+  );
+  if (!(first && second)) {
+    return null;
+  }
+  const before = String(v.before ?? "");
+  const before2 = String(v.before2 ?? "");
+  const one = setIn(first, before, 0, slant);
+  const two = setIn(second, before2, one.width, slant);
+  const shown = [
+    ...(before.trim() === "" ? [] : [one]),
+    ...(before2.trim() === "" ? [] : [two]),
+  ];
+  const last = shown.at(-1);
+  return { one, shown, start: last ? last.x2 + gap : 0, two };
+};
+
 /** The wordmark's shapes and its bounds, at EM. Null while a face loads. */
 const wordmark = (v: StudioValues, headFont?: string | null) => {
   const leadFace = faceOf(v.leadFont, headFont, v.leadWeight);
   const restFace = faceOf(v.restFont, headFont, v.restWeight);
-  if (!(leadFace && restFace)) {
+  const slant = num(v.restSlant, 0);
+  const gap = (num(v.gap, 6) / 100) * EM;
+  const front = beforeWords(v, headFont, slant, gap);
+  if (!(leadFace && restFace && front)) {
     return null;
   }
   const lead = dotless(String(v.lead ?? ""), leadFace, v.dotlessI !== false);
   const rest = String(v.rest ?? "");
-  const before = String(v.before ?? "");
-  const before2 = String(v.before2 ?? "");
-  const slant = num(v.restSlant, 0);
-  const gap = (num(v.gap, 6) / 100) * EM;
-  // The words before the brackets, in the second word's face, in two parts
-  // that read as one word ("pre" "tex"): the second starts where the first's
-  // letters end, by their spacing. The rest of the mark starts after their
-  // ink and the gap.
-  const beforeSet = setIn(restFace, before, 0, slant);
-  const before2Set = setIn(restFace, before2, beforeSet.width, slant);
-  const lastBefore = before2.trim() === "" ? beforeSet : before2Set;
-  const hasBefore = `${before}${before2}`.trim() !== "";
-  const start = hasBefore ? lastBefore.x2 + gap : 0;
+  const { start } = front;
   const leadSize = (num(v.leadSize, 100) / 100) * EM;
   const raise = -(num(v.leadRaise, 0) / 100) * EM;
   const withBrackets = v.brackets !== false && lead !== "";
@@ -371,8 +430,7 @@ const wordmark = (v: StudioValues, headFont?: string | null) => {
   // The frame meets the ink: the brackets' outer edges, or else the letters'
   // own, never their advance widths or the brackets' reach when there are none.
   const parts = [
-    ...(before.trim() === "" ? [] : [beforeSet]),
-    ...(before2.trim() === "" ? [] : [before2Set]),
+    ...front.shown,
     ...(withBrackets ? [{ x1: start, x2: leadEnd, y1: top, y2: bottom }] : []),
     ...(lead === "" || withBrackets ? [] : [leadSet]),
     ...(rest.trim() === "" ? [] : [restSet]),
@@ -382,8 +440,8 @@ const wordmark = (v: StudioValues, headFont?: string | null) => {
     most: typeof Math.max
   ) => (parts.length ? most(...parts.map(pick)) : 0);
   return {
-    before: beforeSet.glyphs,
-    before2: before2Set.glyphs,
+    before: front.one.glyphs,
+    before2: front.two.glyphs,
     bottom: edge((p) => p.y2, Math.max),
     brackets: withBrackets
       ? [

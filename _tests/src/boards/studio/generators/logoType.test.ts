@@ -276,3 +276,32 @@ it("joins two parts before the brackets, each in its own color (pre, tex, [t])",
   expect(fills.slice(3, 6)).toEqual(["#00ab8c", "#00ab8c", "#00ab8c"]);
   expect(doc.querySelector("title")?.textContent).toBe("pretext");
 });
+
+it("sets each part before the brackets in its own typeface", async () => {
+  await Promise.all([
+    fontReady("DM Sans", 400),
+    fontReady("DM Sans", 600),
+    fontReady("DM Sans", 900),
+  ]);
+  const ctx = { height: 300, image: null, palette: ["#00ab8c"], width: 900 };
+  const base = {
+    ...defaultsOf(logoTypeTool.params),
+    before: "pre",
+    before2: "tex",
+    lead: "t",
+    rest: "",
+  };
+  const widthOfTex = (weight: string) => {
+    document.body.innerHTML = logoTypeTool.render(
+      { ...base, before2Weight: weight },
+      ctx
+    );
+    const paths = [...document.body.querySelectorAll("path")];
+    const first = paths[3]?.getBBox();
+    const last = paths[5]?.getBBox();
+    return (last?.x ?? 0) + (last?.width ?? 0) - (first?.x ?? 0);
+  };
+  // Black letters are wider than regular ones: the joined part has its own face.
+  expect(widthOfTex("900")).toBeGreaterThan(widthOfTex("400"));
+  document.body.innerHTML = "";
+});
