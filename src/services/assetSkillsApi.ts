@@ -39,6 +39,12 @@ export const assetSkillsApi = {
     await post({ action: "agents.delete", id }, "Could not delete the agent"),
   deleteSkill: async (id: string): Promise<SkillsState> =>
     await post({ action: "skills.delete", id }, "Could not delete the skill"),
+  /** A skill from a GitHub repo's SKILL.md (config/skillImport.ts). */
+  importSkill: async (source: string, output: string): Promise<SkillsState> =>
+    await post(
+      { action: "skills.import", output, source },
+      "Could not add the skill"
+    ),
   list: async (): Promise<SkillsState> => {
     const res = await fetch(`${route()}?skills=1`, { headers: jsonHeaders() });
     if (!res.ok) {

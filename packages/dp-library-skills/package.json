@@ -1,0 +1,17 @@
+{
+  "name": "dp-library-skills",
+  "version": "0.1.0",
+  "description": "Add a skill from GitHub to your dallaspeters.com Library: npx dp-library-skills add owner/repo",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "dp-library-skills": "./cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  }
+}

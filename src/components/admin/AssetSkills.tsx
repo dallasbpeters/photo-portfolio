@@ -19,6 +19,7 @@ import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
 import { Input } from "../ui/input";
 import { OptionSelect } from "../ui/option-select";
 import { AssetAgents } from "./AssetAgents";
+import { AssetSkillImport } from "./AssetSkillImport";
 import "./AssetSkills.css";
 
 /** The library's skills and agents, shared by the panel and the bulk bar. */
@@ -138,6 +139,7 @@ function SkillList({
         A saved instruction Claude follows on each picture. Run one on what you
         select in the library, or give it to an agent.
       </p>
+      <AssetSkillImport onChange={onChange} />
       {editing ? (
         <SkillForm
           draft={editing}

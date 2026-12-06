@@ -40,7 +40,8 @@ export const AGENT_SCHEDULE_LABELS: Record<AgentSchedule, string> = {
 export const NEEDS_ATTENTION_TAG = "needs attention";
 
 export const MAX_SKILL_NAME = 60;
-export const MAX_INSTRUCTION = 2000;
+// Room for a skill brought in from GitHub, whose SKILL.md runs longer.
+export const MAX_INSTRUCTION = 8000;
 /** Files one skill request works on: inside a function's time. */
 export const SKILL_BATCH = 6;
 

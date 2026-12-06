@@ -8,8 +8,14 @@ import {
   cleanSkill,
   isDue,
   SKILL_BATCH,
+  SKILL_OUTPUTS,
   type SkillOutput,
 } from "../../config/assetSkills.js";
+import {
+  importedSkill,
+  parseSkillMd,
+  skillSourceUrls,
+} from "../../config/skillImport.js";
 import type { Sql } from "./assetLibrary.js";
 import { parseJsonBody } from "./parseBody.js";
 import { assetsByUrl, runAgent, runSkillOn } from "./skillRunner.js";
@@ -212,6 +218,47 @@ const runAgentNow = async (
   };
 };
 
+/** How long one GitHub file may take before the next is tried. */
+const FETCH_MS = 8000;
+
+/**
+ * A skill from GitHub (config/skillImport.ts): the first SKILL.md the source
+ * names that can be read, saved with the result asked for.
+ */
+const importSkill = async (
+  sql: Sql,
+  body: Record<string, unknown>
+): Promise<Answer> => {
+  const source = typeof body.source === "string" ? body.source : "";
+  const output = SKILL_OUTPUTS.includes(body.output as SkillOutput)
+    ? (body.output as SkillOutput)
+    : "notes";
+  const urls = skillSourceUrls(source).slice(0, 3);
+  if (urls.length === 0) {
+    return {
+      body: {
+        error:
+          "Give a GitHub repo as owner/repo, owner/repo@skill, or a link to its SKILL.md",
+      },
+      status: 400,
+    };
+  }
+  for (const url of urls) {
+    // biome-ignore lint/performance/noAwaitInLoops: the first that reads wins
+    const text = await fetch(url, { signal: AbortSignal.timeout(FETCH_MS) })
+      .then((res) => (res.ok ? res.text() : null))
+      .catch(() => null);
+    const parsed = text ? parseSkillMd(text.slice(0, 200_000)) : null;
+    if (parsed) {
+      return await saveSkill(sql, { skill: importedSkill(parsed, output) });
+    }
+  }
+  return {
+    body: { error: `No SKILL.md found at ${source.trim()}` },
+    status: 404,
+  };
+};
+
 const post = async (
   sql: Sql,
   userId: string,
@@ -220,6 +267,8 @@ const post = async (
   switch (body.action) {
     case "skills.save":
       return await saveSkill(sql, body);
+    case "skills.import":
+      return await importSkill(sql, body);
     case "skills.delete":
       if (typeof body.id === "string" && UUID.test(body.id)) {
         await sql`DELETE FROM asset_skills WHERE id = ${body.id}`;
