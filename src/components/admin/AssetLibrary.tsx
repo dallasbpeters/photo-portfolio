@@ -37,7 +37,9 @@ import { AssetDetail } from "./AssetDetail";
 import { AssetFilterBar } from "./AssetFilterBar";
 import { AssetSkillsButton } from "./AssetSkills";
 import { AssetViews } from "./AssetViews";
+import { LibraryShare } from "./LibraryShare";
 import { useLibraryKeys } from "./useLibraryKeys";
+import { useLibrarySync } from "./useLibrarySync";
 import "../../styles/adminChrome.css";
 import "./AssetLibrary.css";
 
@@ -63,6 +65,7 @@ export function AssetLibrary() {
   const [views, setViews] = useState<SavedView[]>([]);
   const [collections, setCollections] = useState<Collection[]>([]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [sharing, setSharing] = useState(false);
   const [limit, setLimit] = useState(PAGE);
   const [query, setQuery] = useState(filters.q);
   const anchor = useRef<string | null>(null);
@@ -79,6 +82,9 @@ export function AssetLibrary() {
       );
     }
   }, []);
+
+  // Files added to a collection anywhere else show without a reload.
+  useLibrarySync(setAssets, setCollections);
 
   useEffect(() => {
     void load();
@@ -382,9 +388,18 @@ export function AssetLibrary() {
           onChange={(delta) => change(selectedUrls, delta)}
           onClear={() => setSelected(new Set())}
           onRan={load}
+          onShare={() => setSharing(true)}
           urls={selectedUrls}
         />
       ) : null}
+      <LibraryShare
+        assets={assets}
+        collections={collections}
+        onClose={() => setSharing(false)}
+        onShared={load}
+        open={sharing}
+        selected={selected}
+      />
     </AdminListPage>
   );
 }

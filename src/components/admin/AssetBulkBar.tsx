@@ -25,6 +25,7 @@ export function AssetBulkBar({
   onChange,
   onClear,
   onRan,
+  onShare,
   urls,
 }: {
   collections: Collection[];
@@ -35,6 +36,8 @@ export function AssetBulkBar({
   onClear: () => void;
   /** After a skill has run: the library read again, with its results. */
   onRan: () => void;
+  /** Opens the share with a client, for the files selected (LibraryShare). */
+  onShare: () => void;
   urls: string[];
 }) {
   const [tagText, setTagText] = useState("");
@@ -175,6 +178,9 @@ export function AssetBulkBar({
           width="fit"
         />
       ) : null}
+      <Button onClick={onShare} size="sm" type="button" variant="outline">
+        Share with a client
+      </Button>
       <Button onClick={onClear} size="sm" variant="ghost">
         Clear
       </Button>
