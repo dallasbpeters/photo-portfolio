@@ -473,8 +473,7 @@ export function ReviewConceptElementFields({
   const bodyId = useId();
   const linkedStyle = styles.find((style) => style.id === element.styleId);
   const sizedElsewhere = useContext(StackEditedElsewhere);
-  // A linked layer shows what its kit style lets a copy change, and its
-  // text color always (conceptStyle.ts ALWAYS_EDITABLE).
+  // A linked layer: what its kit style lets change, and text color (ALWAYS_EDITABLE).
   const allowedProps = new Set<ConceptStyleProp>(
     linkedStyle
       ? [...componentPropsOf(linkedStyle), ...ALWAYS_EDITABLE]
