@@ -135,7 +135,7 @@
     "@sanity/visual-editing": "^6.2.1",
     "@sparticuz/chromium": "^153.0.0",
     "@tailwindcss/vite": "^4.3.3",
-    "@tiptap/extension-code-block-lowlight": "^3.35.1",
+    "@tiptap/extension-code-block-lowlight": "3.32.0",
     "@tiptap/extension-drag-handle": "^3.32.0",
     "@tiptap/extension-drag-handle-react": "3.30.2",
     "@tiptap/extension-image": "^3.32.0",

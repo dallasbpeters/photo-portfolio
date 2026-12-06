@@ -80,9 +80,12 @@ export function PageEditor({
     },
     extensions: [
       StarterKit.configure({
-        // The highlighted code block below replaces StarterKit's plain one.
+        // The highlighted code block below replaces StarterKit's plain one,
+        // and the Link below (with its own settings) replaces StarterKit's:
+        // loaded twice, Tiptap warns and the two fight over the same marks.
         codeBlock: false,
         heading: { levels: [2, 3] },
+        link: false,
         // The page renders its own title, so a top-level H1 in the body would
         // compete with it.
       }),
