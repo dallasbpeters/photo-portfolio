@@ -449,6 +449,7 @@ function ElementBody({ element }: { element: ReviewConceptElement }) {
     case "panel":
       return (
         <ConceptPanelPreview
+          bodyDraw={drawCardBodyElement}
           draw={drawElement}
           element={element}
           style={style}

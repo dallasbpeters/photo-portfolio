@@ -24,6 +24,7 @@ const loaded = {
 const saves: { items: BoardItem[]; land: () => void }[] = [];
 
 vi.mock("../../../../../src/services/portfolioService", () => ({
+  apiBase: () => "",
   authStorage: { getToken: () => "t", getUser: () => null },
   boardsApi: {
     flush: async () => null,
@@ -33,7 +34,9 @@ vi.mock("../../../../../src/services/portfolioService", () => ({
         saves.push({ items: body.items, land: () => resolve(loaded) });
       }),
   },
+  jsonHeaders: () => ({}),
   portfolioService: { getPhotos: async () => [] },
+  readPageError: async () => "",
 }));
 vi.mock("../../../../../src/services/comments", () => ({
   commentsApi: { list: async () => [] },

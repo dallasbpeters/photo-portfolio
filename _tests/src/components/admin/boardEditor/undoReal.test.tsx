@@ -25,13 +25,16 @@ const loaded = {
 };
 
 vi.mock("../../../../../src/services/portfolioService", () => ({
+  apiBase: () => "",
   authStorage: { getToken: () => "t", getUser: () => null },
   boardsApi: {
     flush: async () => null,
     get: async () => loaded,
     update: async () => loaded,
   },
+  jsonHeaders: () => ({}),
   portfolioService: { getPhotos: async () => [] },
+  readPageError: async () => "",
 }));
 vi.mock("../../../../../src/services/comments", () => ({
   commentsApi: { list: async () => [] },

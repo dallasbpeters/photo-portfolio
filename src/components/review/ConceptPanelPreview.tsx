@@ -8,10 +8,13 @@ import { PANEL_HIDDEN, useSequenceMarks } from "./conceptSequence";
 import { useConceptFont } from "./useConceptFont";
 
 export function ConceptPanelPreview({
+  bodyDraw,
   draw,
   element,
   style,
 }: {
+  /** How the body draws: a group there fills the panel's width. */
+  bodyDraw?: (element: ReviewConceptElement) => ReactNode;
   draw: (element: ReviewConceptElement) => ReactNode;
   element: ReviewConceptElement;
   style: CSSProperties;
@@ -49,6 +52,7 @@ export function ConceptPanelPreview({
       <Collapsible.Panel className="concept-panel__inner" ref={panelRef}>
         <div className="concept-panel__surface" style={style}>
           <ConceptSlotsView
+            bodyDraw={bodyDraw}
             dividers={element.dividers}
             draw={draw}
             headerBackground={element.headerBackground}
