@@ -18,11 +18,14 @@ import { BROWSER_NODE_SIZE } from "../../../../config/nodes/browser.js";
 import type { NodeTypeId } from "../../../../config/nodeTypes.js";
 import { elementConfig } from "../../../boards/elementNode";
 import { gridLayout, readingOrder } from "../../../boards/geometry/arrange";
-import { isDesignFrame } from "../../../boards/geometry/frameLock";
 import { findFreeSpot } from "../../../boards/geometry/placement";
-import { frameFileNames, frameFiles } from "../../../boards/io/downloadFrames";
+import { frameFileNames } from "../../../boards/io/downloadFrames";
 import { downloadNamed } from "../../../boards/io/downloadImage";
-import { DOWNLOAD_DENSITY } from "../../../boards/io/frameRender";
+import {
+  DOWNLOAD_DENSITY,
+  renderFrameAt,
+  renderFrameBlob,
+} from "../../../boards/io/frameRender";
 import { newItemId } from "../../../boards/io/newItemId";
 import { outputImagesOf, outputTextOf } from "../../../boards/itemOutput";
 import {
@@ -35,7 +38,6 @@ import {
   svgDataUrl,
 } from "../../../boards/svgEditor/newSvg";
 import { openSvgEditor } from "../../../boards/svgEditor/svgEditorEvents";
-import { zip } from "../../../lib/zip";
 import { boardsApi } from "../../../services/portfolioService";
 import type { BoardItem, BoardWire, Element, Photo } from "../../../types";
 import type { ExternalImage } from "../BoardInsertPanel";
@@ -357,38 +359,33 @@ export const useBoardInserts = (deps: BoardInsertDeps) => {
   };
 
   /**
-   * A designed frame as its design: PNG at 2× (144 DPI) and SVG, in a zip,
-   * the same files a visitor's Download frames gives (downloadFrames.ts).
+   * A frame as one picture: a PNG at 2× (144 DPI), drawn as the board shows
+   * it. One file, not a zip, so it can go straight to a post or a message.
    */
   const downloadDesign = async (frame: BoardItem) => {
     const id = toast.loading("Drawing the frame at 2×…");
     try {
-      const { files } = await frameFiles(
+      // A page design draws its own way (renderFrameAt asks for a picture).
+      const png = await renderFrameAt(
+        frame,
         items,
-        () => undefined,
-        [frame],
         DOWNLOAD_DENSITY,
         wires
-      );
-      if (files.length === 0) {
-        throw new Error("Couldn't draw that frame");
-      }
+      ).catch(() => renderFrameBlob(frame, items));
       const [name] = frameFileNames([frame]);
-      downloadNamed(zip(files), `${name ?? "frame"}@2x.zip`);
-      toast.success("Frame downloaded: PNG at 2× and SVG", { id });
+      downloadNamed(png, `${name ?? "frame"}@2x.png`);
+      toast.success("Frame downloaded as a PNG at 2×", { id });
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Couldn't draw that frame",
-        {
-          id,
-        }
+        { id }
       );
     }
   };
 
   /**
    * Downloads everything a node made, or everything a frame holds: a
-   * designed frame downloads as its design instead (downloadDesign).
+   * frame downloads as one picture of itself instead (downloadDesign).
    *
    * The other half of being able to make things in batches: vectorise a frame
    * of twenty stickers and you have twenty files inside a node, reachable only
@@ -400,7 +397,8 @@ export const useBoardInserts = (deps: BoardInsertDeps) => {
    */
   const exportItem = async (itemId: string) => {
     const frame = items.find((item) => item.id === itemId);
-    if (frame && isDesignFrame(frame, items)) {
+    // Any frame downloads as one picture of itself; a node, as its files.
+    if (frame?.kind === "frame") {
       await downloadDesign(frame);
       return;
     }
