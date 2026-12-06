@@ -98,6 +98,38 @@ const sendSignInLink = async (to: string, url: string) => {
   });
 };
 
+/** Better Auth's account store, as a plugin's request hands it over. */
+interface Accounts {
+  createUser: (
+    user: { email: string; emailVerified: boolean; name: string },
+    source: { method: string }
+  ) => Promise<unknown>;
+  findUserByEmail: (email: string) => Promise<unknown>;
+}
+
+/**
+ * Whether an address belongs to a client: one with a sign-in account, or a
+ * collection shared with it from before accounts were made on sharing (that
+ * account is made now, so their first link works).
+ */
+const isClient = async (accounts: Accounts, email: string) => {
+  if (await accounts.findUserByEmail(email)) {
+    return true;
+  }
+  const shared = (await getSql()`
+    SELECT 1 FROM users u JOIN collection_members m ON m.user_id = u.id
+    WHERE u.email = ${email} AND u.role = 'member' LIMIT 1
+  `) as unknown[];
+  if (shared.length === 0) {
+    return false;
+  }
+  await accounts.createUser(
+    { email, emailVerified: true, name: email.split("@")[0] ?? email },
+    { method: "admin" }
+  );
+  return true;
+};
+
 const instances = new Map<string, ReturnType<typeof makeAuth>>();
 
 const makeAuth = (origin: string) =>
@@ -118,7 +150,7 @@ const makeAuth = (origin: string) =>
       magicLink({
         disableSignUp: true,
         expiresIn: LINK_SECONDS,
-        sendMagicLink: async ({ email, metadata, url }) => {
+        sendMagicLink: async ({ email, metadata, url }, ctx) => {
           if (isShare(metadata)) {
             sent.set(
               email,
@@ -129,6 +161,11 @@ const makeAuth = (origin: string) =>
                 to: email,
               })
             );
+            return;
+          }
+          // Better Auth sends a link to any address typed in. Only a client
+          // gets one, so the site never mails strangers on request.
+          if (!(ctx && (await isClient(ctx.context.internalAdapter, email)))) {
             return;
           }
           await sendSignInLink(email, url).catch((err: unknown) => {
