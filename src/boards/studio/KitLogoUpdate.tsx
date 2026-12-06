@@ -43,7 +43,8 @@ export function KitLogoUpdate({
   const [target, setTarget] = useState("");
   const [busy, setBusy] = useState(false);
   const kit = active?.kit;
-  const logos = kit?.doc.logos ?? [];
+  // A kit still loading has no document yet.
+  const logos = kit?.doc?.logos ?? [];
   if (!kit || logos.length === 0) {
     return null;
   }
