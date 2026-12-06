@@ -789,3 +789,24 @@
   max-width: 100%;
   white-space: normal;
 }
+
+/* A folded item is one short row: its actions on one line under its name,
+ * no rule above them, and no style-name field until it is opened. In a
+ * slot of six cards, each took two lines of icons. */
+.review-concepts__element:has(
+  > .review-concepts__element-main
+    > .review-concepts__element-toggle[aria-expanded="false"]
+) > .review-concepts__element-footer {
+  flex-wrap: nowrap;
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+.review-concepts__element:has(
+    > .review-concepts__element-main
+      > .review-concepts__element-toggle[aria-expanded="false"]
+  )
+  > .review-concepts__element-footer
+  > input {
+  display: none;
+}
