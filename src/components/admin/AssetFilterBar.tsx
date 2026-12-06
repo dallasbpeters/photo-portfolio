@@ -10,6 +10,9 @@ import {
   type AssetSource,
   type AssetStatus,
 } from "../../../config/assetLibrary";
+import { brandTag, isBrandTag } from "../../../config/brandTags";
+import { useBrandKits } from "../../hooks/useBrandKits";
+import { useTagLabel } from "../../hooks/useTagLabel";
 import type { Collection } from "../../types";
 import { OptionSelect } from "../ui/option-select";
 
@@ -50,6 +53,8 @@ export function AssetFilterBar({
   tags: [tag: string, count: number][];
   total: number;
 }) {
+  const { kits } = useBrandKits();
+  const label = useTagLabel();
   return (
     <>
       <div className="asset-library__filters">
@@ -80,17 +85,34 @@ export function AssetFilterBar({
           aria-label="Filter by tag"
           onValueChange={(next) => onChange({ tags: [...filters.tags, next] })}
           options={tags
-            .filter(([tag]) => !filters.tags.includes(tag))
+            .filter(([tag]) => !(filters.tags.includes(tag) || isBrandTag(tag)))
             .map(([tag, n]) => ({ label: `${tag} (${n})`, value: tag }))}
           placeholder="Any tag"
           value=""
           width="fit"
         />
+        {kits.length > 0 ? (
+          <OptionSelect
+            aria-label="Filter by brand"
+            onValueChange={(next) =>
+              onChange({ tags: [...filters.tags, next] })
+            }
+            options={kits
+              .filter((kit) => !filters.tags.includes(brandTag(kit.id)))
+              .map((kit) => ({
+                label: `${kit.name} (${tags.find(([t]) => t === brandTag(kit.id))?.[1] ?? 0})`,
+                value: brandTag(kit.id),
+              }))}
+            placeholder="Any brand"
+            value=""
+            width="fit"
+          />
+        ) : null}
         <OptionSelect
           aria-label="Filter by where it's used"
           onValueChange={(next) => onChange({ source: next as AssetSource })}
-          options={Object.entries(SOURCE_LABELS).map(([value, label]) => ({
-            label,
+          options={Object.entries(SOURCE_LABELS).map(([value, name]) => ({
+            label: name,
             value,
           }))}
           value={filters.source}
@@ -140,7 +162,7 @@ export function AssetFilterBar({
         <div className="asset-library__active">
           {filters.tags.map((tag) => (
             <button
-              aria-label={`Stop filtering by ${tag}`}
+              aria-label={`Stop filtering by ${label(tag)}`}
               className="admin-chip admin-chip--plain asset-library__chip"
               key={tag}
               onClick={() =>
@@ -148,7 +170,7 @@ export function AssetFilterBar({
               }
               type="button"
             >
-              {tag}
+              {label(tag)}
               <HugeiconsIcon icon={Cancel01Icon} size={10} />
             </button>
           ))}

@@ -13,10 +13,14 @@ import {
   type AssetVersion,
   type LibraryAsset,
 } from "../../../config/assetLibrary";
+import { brandTag } from "../../../config/brandTags";
 import { parseTagInput } from "../../../config/frameInventory";
+import { useBrandKits } from "../../hooks/useBrandKits";
+import { useTagLabel } from "../../hooks/useTagLabel";
 import { assetLibraryApi } from "../../services/assetLibraryApi";
 import { portfolioService } from "../../services/portfolioService";
 import { optimizedImageSrc } from "../OptimizedImage";
+import { OptionSelect } from "../ui/option-select";
 import { AssetComments } from "./AssetComments";
 
 const formatDate = (iso: string): string =>
@@ -62,6 +66,8 @@ export function AssetDetail({
   onVersion: (oldUrl: string, newUrl: string) => void;
 }) {
   const [tagText, setTagText] = useState("");
+  const { kits } = useBrandKits();
+  const label = useTagLabel();
   const [notes, setNotes] = useState(asset.notes ?? "");
   const [versions, setVersions] = useState<AssetVersion[] | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -209,13 +215,13 @@ export function AssetDetail({
         <div className="asset-detail__tags">
           {asset.tags.map((tag) => (
             <button
-              aria-label={`Remove ${tag}`}
+              aria-label={`Remove ${label(tag)}`}
               className="admin-chip admin-chip--plain asset-detail__tag"
               key={tag}
               onClick={() => onChange({ removeTags: [tag] })}
               type="button"
             >
-              {tag}
+              {label(tag)}
               <HugeiconsIcon icon={Cancel01Icon} size={10} />
             </button>
           ))}
@@ -235,6 +241,18 @@ export function AssetDetail({
           placeholder="Add tags, separated by commas"
           value={tagText}
         />
+        {kits.length > 0 ? (
+          <OptionSelect
+            aria-label="Add to a brand"
+            onValueChange={(next) => onChange({ addTags: [next] })}
+            options={kits
+              .filter((kit) => !asset.tags.includes(brandTag(kit.id)))
+              .map((kit) => ({ label: kit.name, value: brandTag(kit.id) }))}
+            placeholder="Add to brand"
+            value=""
+            width="fit"
+          />
+        ) : null}
         <datalist id="asset-library-tags">
           {knownTags.map((tag) => (
             <option key={tag} value={tag} />

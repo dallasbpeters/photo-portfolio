@@ -19,6 +19,7 @@ import { Input } from "../ui/input";
 import { BrandKitCanvasComponents } from "./BrandKitCanvasComponents";
 import { BrandKitComponents } from "./BrandKitComponents";
 import { CssImport, LookPicker, PaletteEditor } from "./BrandKitFields";
+import { BrandKitFiles } from "./BrandKitFiles";
 import { BrandKitFilm } from "./BrandKitFilm";
 import { LibraryPicker } from "./BrandKitLibrary";
 import { LogoEditor } from "./BrandKitLogoEditor";
@@ -386,8 +387,11 @@ export function KitEditor({
         )}
         {block(
           "library",
-          "Image library",
-          <LibraryPicker doc={doc} onChange={setDoc} />
+          "Library and collections",
+          <>
+            <BrandKitFiles kitId={kit.id} />
+            <LibraryPicker doc={doc} onChange={setDoc} />
+          </>
         )}
         {block(
           "sources",

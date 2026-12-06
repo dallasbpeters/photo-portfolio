@@ -23,7 +23,8 @@ export const FRAME_STATUS_LABELS: Record<FrameStatus, string> = {
 
 /** The most tags a frame keeps, and the longest one. */
 const MAX_TAGS = 12;
-const MAX_TAG_LENGTH = 32;
+// Room for a brand tag: "brand:" and a kit's id (config/brandTags.ts).
+const MAX_TAG_LENGTH = 48;
 
 export interface InventoryBox extends GraphBox {
   body: string | null;

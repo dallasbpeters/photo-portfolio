@@ -6,6 +6,7 @@ import {
   ASSET_STATUS_LABELS,
   type LibraryAsset,
 } from "../../../config/assetLibrary";
+import { useTagLabel } from "../../hooks/useTagLabel";
 import { optimizedImageSrc } from "../OptimizedImage";
 
 /** One asset in the library grid: opens on click, selects from its box. */
@@ -25,6 +26,7 @@ export function AssetTile({
   onOpen: () => void;
   onToggle: (event: MouseEvent) => void;
 }) {
+  const label = useTagLabel();
   const className = [
     "asset-tile",
     isSelected ? "asset-tile--selected" : "",
@@ -74,7 +76,9 @@ export function AssetTile({
               </span>
             ) : null}
             {asset.tags.length > 0 ? (
-              <span className="asset-tile__tags">{asset.tags.join(", ")}</span>
+              <span className="asset-tile__tags">
+                {asset.tags.map(label).join(", ")}
+              </span>
             ) : null}
           </span>
         </span>

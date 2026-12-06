@@ -7,7 +7,10 @@ import {
   type AssetChange,
   type AssetStatus,
 } from "../../../config/assetLibrary";
+import { brandTag } from "../../../config/brandTags";
 import { parseTagInput } from "../../../config/frameInventory";
+import { useBrandKits } from "../../hooks/useBrandKits";
+import { useTagLabel } from "../../hooks/useTagLabel";
 import { assetSkillsApi } from "../../services/assetSkillsApi";
 import type { Collection } from "../../types";
 import { OptionSelect } from "../ui/option-select";
@@ -35,6 +38,8 @@ export function AssetBulkBar({
   urls: string[];
 }) {
   const [tagText, setTagText] = useState("");
+  const { kits } = useBrandKits();
+  const label = useTagLabel();
   const { data: skillState } = useAssetSkills();
   const skills = skillState?.skills ?? [];
   const runSkill = async (skillId: string) => {
@@ -109,11 +114,24 @@ export function AssetBulkBar({
       <OptionSelect
         aria-label="Remove a tag"
         onValueChange={(next) => onChange({ removeTags: [next] })}
-        options={knownTags.map((tag) => ({ label: tag, value: tag }))}
+        options={knownTags.map((tag) => ({ label: label(tag), value: tag }))}
         placeholder="Remove tag"
         value=""
         width="fit"
       />
+      {kits.length > 0 ? (
+        <OptionSelect
+          aria-label="Add to a brand"
+          onValueChange={(next) => onChange({ addTags: [next] })}
+          options={kits.map((kit) => ({
+            label: kit.name,
+            value: brandTag(kit.id),
+          }))}
+          placeholder="Add to brand"
+          value=""
+          width="fit"
+        />
+      ) : null}
       {collections.length > 0 ? (
         <OptionSelect
           aria-label="Add to collection"
