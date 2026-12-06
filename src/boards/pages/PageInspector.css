@@ -179,3 +179,19 @@ input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]),
   flex: 1 1 8rem;
   min-width: 0;
 }
+
+/* A button that opens a popover (fonts, a slot's layout): its name above
+ * and the button the panel's full width, so its summary can be read. In
+ * the label's column it was cut to "Defa…" and "Gr…". */
+.page-builder__inspector .page-builder__field.font-popover__row {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0.125rem;
+}
+
+.page-builder__inspector .page-builder__field.font-popover__row > * {
+  grid-column: 1;
+}
+
+.page-builder__inspector .review-concepts__group-fields > .font-popover__row {
+  grid-column: 1 / -1;
+}
