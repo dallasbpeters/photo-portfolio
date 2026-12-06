@@ -8,7 +8,7 @@ import { parseFontRef } from "../../../config/fontRef.js";
 import { styleCss } from "../../../config/typeScale.js";
 import { loadFontRef } from "../../theme/remoteFonts";
 import { facesFor, familyFor } from "../typeScale/faces";
-import { useAnimatedSvg, useSeenOnce } from "./animatedSvg";
+import { useAnimatedSvg, useLocalSvg, useSeenOnce } from "./animatedSvg";
 import { GuideSlotView, HubBlock, hasSlot } from "./GuideHub";
 import { GuideSectionHead } from "./GuideShell";
 import { CharacterSet, familyOf, TypeTester } from "./GuideTypeTools";
@@ -33,13 +33,15 @@ const LARGE_STYLE_PX = 24;
 function MotionLogo({ label, url }: { label: string; url: string }) {
   const box = useRef<HTMLDivElement>(null);
   const seen = useSeenOnce(box);
+  // Its own copy, as storage blocks the pictures inside it (animatedSvg.ts).
+  const local = useLocalSvg(url, seen);
   return (
     <div className="hub-logo__motion" ref={box}>
-      {seen ? (
+      {seen && local ? (
         <object
           aria-label={label}
           className="hub-logo__object"
-          data={url}
+          data={local}
           type="image/svg+xml"
         >
           <img alt={label} height={120} src={url} width={240} />

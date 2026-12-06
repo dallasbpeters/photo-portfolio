@@ -30,6 +30,48 @@ const moves = (url: string): Promise<boolean> => {
   return answer;
 };
 
+const copies = new Map<string, Promise<string>>();
+
+/**
+ * A moving logo's own copy, served from this page (a blob: address).
+ *
+ * The logos live in blob storage, which sends a Content-Security-Policy
+ * that lets a file load no pictures but its own (img-src 'self'). The
+ * animated logo carries its clouds as embedded pictures, so opened straight
+ * from storage its clouds were blocked. A copy made here has no such rule.
+ */
+const localCopy = (url: string): Promise<string> => {
+  let copy = copies.get(url);
+  if (!copy) {
+    copy = fetch(url)
+      .then((res) => (res.ok ? res.text() : Promise.reject(new Error("gone"))))
+      .then((text) =>
+        URL.createObjectURL(new Blob([text], { type: "image/svg+xml" }))
+      );
+    copies.set(url, copy);
+    copy.catch(() => copies.delete(url));
+  }
+  return copy;
+};
+
+/** A moving logo's address to show: its local copy once made, else its own. */
+export const useLocalSvg = (url: string, on: boolean): string | null => {
+  const [local, setLocal] = useState<string | null>(null);
+  useEffect(() => {
+    if (!on) {
+      return;
+    }
+    let live = true;
+    localCopy(url)
+      .then((copy) => live && setLocal(copy))
+      .catch(() => live && setLocal(url));
+    return () => {
+      live = false;
+    };
+  }, [url, on]);
+  return local;
+};
+
 export const useAnimatedSvg = (url: string): boolean => {
   const [animated, setAnimated] = useState(false);
   useEffect(() => {
