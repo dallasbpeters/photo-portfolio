@@ -13,6 +13,9 @@ import type {
  * a Content section whose slot is filled with real components (cards,
  * accordions, images, buttons, fields) in the brand's type and colors.
  * Everything in them stays editable: they are a start, not a lock.
+ *
+ * No eyebrow above each heading (an eyebrow on every section is decoration
+ * with no meaning); the logo strip keeps its line, as its only words.
  */
 
 export const SECTION_DESIGNS = [
@@ -92,7 +95,7 @@ const DESIGNS: Record<
 > = {
   contact: (el) => ({
     body: "Tell us a little about what you need, and we'll reply within a day.",
-    eyebrow: "Contact",
+    eyebrow: "",
     heading: "Let's talk",
     slot: column([
       el("input", { placeholder: "Your name", text: "Name" }),
@@ -119,7 +122,7 @@ const DESIGNS: Record<
   }),
   faq: (el) => ({
     body: "",
-    eyebrow: "FAQ",
+    eyebrow: "",
     heading: "Questions, answered",
     slot: column(
       [
@@ -147,7 +150,7 @@ const DESIGNS: Record<
         el("accordion", {
           slots: {
             body: column([
-              el("text", { fontSize: 15, fontWeight: 400, text: a }),
+              el("text", { fontSize: 16, fontWeight: 400, text: a }),
             ]),
           },
           text: q,
@@ -158,7 +161,7 @@ const DESIGNS: Record<
   }),
   features: (el) => ({
     body: "Everything you need, and nothing you don't.",
-    eyebrow: "Features",
+    eyebrow: "",
     heading: "Built for the way you work",
     slot: grid(
       [
@@ -200,7 +203,7 @@ const DESIGNS: Record<
   }),
   gallery: (el) => ({
     body: "",
-    eyebrow: "Work",
+    eyebrow: "",
     heading: "Selected work",
     slot: grid(
       Array.from({ length: 6 }, () => frame(el, 240)),
@@ -219,7 +222,7 @@ const DESIGNS: Record<
   }),
   pricing: (el) => ({
     body: "Simple plans. Change or cancel any time.",
-    eyebrow: "Pricing",
+    eyebrow: "",
     heading: "Pick a plan",
     slot: grid(
       [
@@ -232,22 +235,24 @@ const DESIGNS: Record<
         ["Team", "$49 / month", "For teams: shared spaces, roles and support."],
       ].map(([plan, price, body]) =>
         el("card", {
+          bodySize: 16,
+          fontSize: 32,
           slots: { footer: column([el("button", { text: `Choose ${plan}` })]) },
-          text: `${plan} · ${price}\n${body}`,
+          text: `${price}\n${plan}: ${body}`,
         })
       ),
       240
     ),
   }),
   split: (el) => ({
-    body: "Say what makes this different, in a sentence or two, beside a picture that shows it.",
-    eyebrow: "Why us",
-    heading: "One clear idea, shown",
+    body: "Every project starts with a conversation and ends with work you are proud to show.",
+    eyebrow: "",
+    heading: "Made with care, start to finish",
     slot: row([frame(el, 360), el("button", { text: "Learn more" })], 32),
   }),
   stats: (el) => ({
     body: "",
-    eyebrow: "By the numbers",
+    eyebrow: "",
     heading: "Results that add up",
     slot: grid(
       [
@@ -263,7 +268,7 @@ const DESIGNS: Record<
   }),
   steps: (el) => ({
     body: "Three steps from first idea to finished work.",
-    eyebrow: "How it works",
+    eyebrow: "",
     heading: "Simple from start to finish",
     slot: grid(
       [
@@ -276,7 +281,7 @@ const DESIGNS: Record<
   }),
   team: (el) => ({
     body: "",
-    eyebrow: "Team",
+    eyebrow: "",
     heading: "The people behind it",
     slot: grid(
       [
@@ -295,7 +300,7 @@ const DESIGNS: Record<
   }),
   testimonials: (el) => ({
     body: "",
-    eyebrow: "What people say",
+    eyebrow: "",
     heading: "Loved by the people who use it",
     slot: grid(
       [
