@@ -335,3 +335,20 @@ it("places a shape from another Studio tool beside the words", async () => {
   const front = logoTypeTool.render({ ...base, shape, shapeFront: true }, ctx);
   expect(front.lastIndexOf("<path")).toBeLessThan(front.indexOf("the-shape"));
 });
+
+it("sizes each slot on its own", async () => {
+  await Promise.all([fontReady("DM Sans", 600), fontReady("DM Sans", 400)]);
+  const ctx = { height: 300, image: null, palette: ["#00ab8c"], width: 900 };
+  const heightOfRest = (restSize: number) => {
+    document.body.innerHTML = logoTypeTool.render(
+      { ...defaultsOf(logoTypeTool.params), restSize },
+      ctx
+    );
+    // v i a, brackets, then s k a i: the k is the tallest of the second word.
+    return (
+      [...document.body.querySelectorAll("path")][6]?.getBBox().height ?? 0
+    );
+  };
+  expect(heightOfRest(50)).toBeLessThan(heightOfRest(100) * 0.6);
+  document.body.innerHTML = "";
+});

@@ -1,12 +1,8 @@
 import type { Font } from "opentype.js";
 import { buildReveal } from "../../../../scripts/viaskai-logo/reveal.mjs";
-import type {
-  ImageTool,
-  RenderContext,
-  StudioParam,
-  StudioValues,
-} from "../types";
-import { LOGO_SHAPE_PARAMS, type PlacedShape, placeShape } from "./logoShape";
+import type { ImageTool, RenderContext, StudioValues } from "../types";
+import { type PlacedShape, placeShape } from "./logoShape";
+import { LOGO_TYPE_PARAMS as PARAMS } from "./logoTypeParams";
 import { outlineFontFor, textWidth } from "./vectorType";
 
 /**
@@ -19,242 +15,6 @@ import { outlineFontFor, textWidth } from "./vectorType";
 
 const EM = 100;
 const DEFAULT_FACE = "DM Sans";
-
-const WEIGHTS = [
-  { label: "Regular", value: "400" },
-  { label: "Medium", value: "500" },
-  { label: "Semibold", value: "600" },
-  { label: "Bold", value: "700" },
-  { label: "Black", value: "900" },
-];
-
-const PARAMS: StudioParam[] = [
-  {
-    default: "",
-    key: "before",
-    label: "Before the brackets",
-    type: "text",
-  },
-  {
-    default: "",
-    key: "before2",
-    label: "Then, joined to it",
-    type: "text",
-  },
-  { default: "via", key: "lead", label: "In the brackets", type: "text" },
-  {
-    default: true,
-    key: "dotlessI",
-    label: "No dot on the bracketed i",
-    type: "checkbox",
-  },
-  { default: "skai", key: "rest", label: "After them", type: "text" },
-  {
-    default: 100,
-    key: "leadSize",
-    label: "Bracketed word size (%)",
-    max: 160,
-    min: 25,
-    type: "range",
-  },
-  {
-    default: 0,
-    key: "leadRaise",
-    label: "Bracketed word up / down",
-    max: 80,
-    min: -80,
-    type: "range",
-  },
-  {
-    brandRole: "head",
-    default: "",
-    key: "leadFont",
-    label: "Bracketed word typeface",
-    type: "font",
-  },
-  {
-    default: "600",
-    key: "leadWeight",
-    label: "Bracketed word weight",
-    options: WEIGHTS,
-    type: "select",
-  },
-  {
-    brandRole: "head",
-    default: "",
-    key: "restFont",
-    label: "Second word typeface",
-    type: "font",
-  },
-  {
-    default: "400",
-    key: "restWeight",
-    label: "Second word weight",
-    options: WEIGHTS,
-    type: "select",
-  },
-  {
-    default: "",
-    key: "beforeFont",
-    label: "Typeface before the brackets",
-    type: "font",
-    when: (v) => String(v.before ?? "").trim() !== "",
-  },
-  {
-    default: "",
-    key: "beforeWeight",
-    label: "Weight before the brackets",
-    options: [{ label: "As the second word", value: "" }, ...WEIGHTS],
-    type: "select",
-    when: (v) => String(v.before ?? "").trim() !== "",
-  },
-  {
-    default: "",
-    key: "before2Font",
-    label: "Typeface of the joined part",
-    type: "font",
-    when: (v) => String(v.before2 ?? "").trim() !== "",
-  },
-  {
-    default: "",
-    key: "before2Weight",
-    label: "Weight of the joined part",
-    options: [{ label: "As the second word", value: "" }, ...WEIGHTS],
-    type: "select",
-    when: (v) => String(v.before2 ?? "").trim() !== "",
-  },
-  { default: true, key: "brackets", label: "Brackets", type: "checkbox" },
-  {
-    default: 9,
-    key: "bracketWeight",
-    label: "Bracket thickness",
-    max: 20,
-    min: 2,
-    type: "range",
-    when: (v) => v.brackets !== false,
-  },
-  {
-    default: 20,
-    key: "bracketReach",
-    label: "Bracket height (past the letters)",
-    max: 60,
-    min: 0,
-    type: "range",
-    when: (v) => v.brackets !== false,
-  },
-  {
-    default: 0,
-    key: "bracketShift",
-    label: "Bracket up / down",
-    max: 30,
-    min: -30,
-    type: "range",
-    when: (v) => v.brackets !== false,
-  },
-  {
-    default: 6,
-    key: "bracketSpace",
-    label: "Space inside the brackets",
-    max: 40,
-    min: -10,
-    type: "range",
-    when: (v) => v.brackets !== false,
-  },
-  {
-    default: 6,
-    key: "gap",
-    label: "Space before the second word",
-    max: 60,
-    min: -10,
-    type: "range",
-  },
-  {
-    default: 0,
-    key: "restSlant",
-    label: "Slant of the second word (°)",
-    max: 15,
-    min: -15,
-    step: 0.5,
-    type: "range",
-  },
-  {
-    default: 2,
-    key: "space",
-    label: "Space around the logo",
-    max: 40,
-    min: 0,
-    type: "range",
-  },
-  {
-    auto: (_v, palette, brand) => brand?.accent ?? palette[0] ?? "#00ab8c",
-    default: "",
-    key: "bracketColor",
-    label: "Bracket color",
-    type: "color",
-    when: (v) => v.brackets !== false,
-  },
-  {
-    auto: (_v, palette, brand) => brand?.ink ?? palette.at(-2) ?? "#020402",
-    default: "",
-    key: "ink",
-    label: "Word color",
-    type: "color",
-  },
-  {
-    auto: (_v, palette, brand) => brand?.ink ?? palette.at(-2) ?? "#020402",
-    default: "",
-    key: "restInk",
-    label: "Second word color",
-    type: "color",
-    when: (v) => v.clouds !== true,
-  },
-  {
-    auto: (_v, palette, brand) => brand?.ink ?? palette.at(-2) ?? "#020402",
-    default: "",
-    key: "beforeInk",
-    label: "Color before the brackets",
-    type: "color",
-    when: (v) => String(v.before ?? "").trim() !== "",
-  },
-  {
-    auto: (_v, palette, brand) => brand?.accent ?? palette[0] ?? "#00ab8c",
-    default: "",
-    key: "before2Ink",
-    label: "Color of the joined part",
-    type: "color",
-    when: (v) => String(v.before2 ?? "").trim() !== "",
-  },
-  {
-    default: false,
-    key: "clouds",
-    label: "Clouds (the animated logo)",
-    type: "checkbox",
-  },
-  {
-    default: false,
-    key: "ground",
-    label: "Background",
-    type: "checkbox",
-    when: (v) => v.clouds !== true,
-  },
-  {
-    default: "#ffffff",
-    key: "groundColor",
-    label: "Background color",
-    type: "color",
-    when: (v) => v.ground === true && v.clouds !== true,
-  },
-  {
-    default: 25,
-    key: "groundPad",
-    label: "Background margin",
-    max: 100,
-    min: 0,
-    type: "range",
-    when: (v) => v.ground === true && v.clouds !== true,
-  },
-  ...LOGO_SHAPE_PARAMS,
-];
 
 const num = (value: unknown, or: number) =>
   Number.isFinite(Number(value)) ? Number(value) : or;
@@ -388,8 +148,20 @@ const beforeWords = (
   }
   const before = String(v.before ?? "");
   const before2 = String(v.before2 ?? "");
-  const one = setIn(first, before, 0, slant);
-  const two = setIn(second, before2, one.width, slant);
+  const one = setIn(
+    first,
+    before,
+    0,
+    slant,
+    (num(v.beforeSize, 100) / 100) * EM
+  );
+  const two = setIn(
+    second,
+    before2,
+    one.width,
+    slant,
+    (num(v.before2Size, 100) / 100) * EM
+  );
   const shown = [
     ...(before.trim() === "" ? [] : [one]),
     ...(before2.trim() === "" ? [] : [two]),
@@ -427,7 +199,13 @@ const wordmark = (v: StudioValues, headFont?: string | null) => {
   const leadEnd =
     start +
     (withBrackets ? bracketW + pad + inkW + pad + bracketW : leadSet.width);
-  const restSet = setIn(restFace, rest, leadEnd + gap, slant);
+  const restSet = setIn(
+    restFace,
+    rest,
+    leadEnd + gap,
+    slant,
+    (num(v.restSize, 100) / 100) * EM
+  );
   // The brackets reach past the bracketed letters' ink, as far above as
   // below, then move up or down as set.
   const reach = (num(v.bracketReach, 20) / 100) * leadSize;
