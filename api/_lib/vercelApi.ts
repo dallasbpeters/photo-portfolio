@@ -297,3 +297,38 @@ export const neonConfigurationId = async (): Promise<string | null> => {
   const items = Array.isArray(data) ? data : data.configurations;
   return items.find((c) => c.slug === "neon")?.id ?? null;
 };
+
+export interface StaticDeployment {
+  alias?: string[];
+  id: string;
+  readyState?: string;
+  url: string;
+}
+
+/**
+ * A static site deployed as files, to the project of that name (made on the
+ * first deploy). Production, so the project's own address serves it; every
+ * later deploy of the same name replaces it there.
+ */
+export const deployStatic = async (input: {
+  files: { data: string; file: string }[];
+  name: string;
+}): Promise<StaticDeployment> =>
+  await request<StaticDeployment>(
+    "/v13/deployments?skipAutoDetectionConfirmation=1",
+    {
+      body: {
+        files: input.files.map((f) => ({ ...f, encoding: "utf-8" })),
+        name: input.name,
+        projectSettings: {
+          buildCommand: null,
+          devCommand: null,
+          framework: null,
+          installCommand: null,
+          outputDirectory: null,
+        },
+        target: "production",
+      },
+      method: "POST",
+    }
+  );

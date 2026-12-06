@@ -2,7 +2,6 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
-import type { SavedView } from "../../../config/assetLibrary";
 import {
   type AssetSkill,
   SKILL_OUTPUT_LABELS,
@@ -15,10 +14,8 @@ import {
   type SkillsState,
 } from "../../services/assetSkillsApi";
 import { Button } from "../ui/button";
-import { Dialog, DialogContent, DialogTitle } from "../ui/dialog";
 import { Input } from "../ui/input";
 import { OptionSelect } from "../ui/option-select";
-import { AssetAgents } from "./AssetAgents";
 import { AssetSkillImport } from "./AssetSkillImport";
 import "./AssetSkills.css";
 
@@ -202,49 +199,5 @@ export function SkillList({
         </div>
       ) : null}
     </section>
-  );
-}
-
-/** The Library's Skills button and the panel it opens. */
-export function AssetSkillsButton({ views }: { views: SavedView[] }) {
-  const [open, setOpen] = useState(false);
-  const { data, mutate } = useAssetSkills();
-  const change = (state: SkillsState) =>
-    void mutate(state, { revalidate: false });
-  return (
-    <>
-      <Button
-        onClick={() => setOpen(true)}
-        size="sm"
-        type="button"
-        variant="outline"
-      >
-        Skills & agents
-      </Button>
-      <Dialog onOpenChange={setOpen} open={open}>
-        <DialogContent layout="form" size="lg">
-          <DialogTitle>Skills & agents</DialogTitle>
-          {data && !data.ready ? (
-            <p className="asset-skills__hint">
-              This site's database needs updating before skills can be saved.
-            </p>
-          ) : null}
-          {data ? (
-            <>
-              <SkillList onChange={change} skills={data.skills} />
-              <AssetAgents
-                agents={data.agents}
-                onChange={change}
-                onRan={() => void mutate()}
-                skills={data.skills}
-                views={views}
-              />
-            </>
-          ) : (
-            <p className="asset-skills__hint">Loading…</p>
-          )}
-        </DialogContent>
-      </Dialog>
-    </>
   );
 }

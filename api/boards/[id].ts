@@ -43,6 +43,7 @@ import { parseJsonBody } from "../_lib/parseBody.js";
 import { loadRecipeUses, rowToUseDto } from "../_lib/recipeStore.js";
 import { handleSanityPages } from "../_lib/sanityPages.js";
 import { handleCms } from "../_lib/siteCms.js";
+import { handleSiteDeploy } from "../_lib/siteDeploy.js";
 
 type Sql = ReturnType<typeof getSql>;
 type User = ReturnType<typeof getBearerUser>;
@@ -476,10 +477,12 @@ type AdminPart = (
 /**
  * The board's admin-only parts, by ?part=: who it is shared with, the
  * site's CMS (_lib/siteCms.ts), its pages in Sanity (_lib/sanityPages.ts),
- * and its live site address (_lib/liveSite.ts).
+ * its live site address (_lib/liveSite.ts) and its deploy to Vercel
+ * (_lib/siteDeploy.ts).
  */
 const ADMIN_PARTS: Record<string, AdminPart | undefined> = {
   cms: handleCms,
+  deploy: handleSiteDeploy,
   members: handleBoardMembers,
   sanity: (_sql, id, req, res) => handleSanityPages(id, req, res),
   site: handleSiteAddress,

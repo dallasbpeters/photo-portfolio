@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -25,6 +25,7 @@ import {
 import { assetLibraryApi } from "../../services/assetLibraryApi";
 import { collectionsApi } from "../../services/libraryService";
 import type { Collection } from "../../types";
+import { Button } from "../ui/button";
 import { AdminEmpty, AdminListNote, AdminListPage } from "./AdminList";
 import {
   AssetBoard,
@@ -35,7 +36,6 @@ import {
 import { AssetBulkBar } from "./AssetBulkBar";
 import { AssetDetail } from "./AssetDetail";
 import { AssetFilterBar } from "./AssetFilterBar";
-import { AssetSkillsButton } from "./AssetSkills";
 import { AssetViews } from "./AssetViews";
 import { LibraryShare } from "./LibraryShare";
 import { useLibraryKeys } from "./useLibraryKeys";
@@ -246,7 +246,15 @@ export function AssetLibrary() {
 
   const action = (
     <div className="asset-library__actions">
-      <AssetSkillsButton views={views} />
+      {/* Skills and agents have their own page: they work across the app. */}
+      <Button
+        nativeButton={false}
+        render={<Link to="/admin/agents" />}
+        size="sm"
+        variant="outline"
+      >
+        Skills & agents
+      </Button>
       <AssetViews
         filters={filters}
         onApply={(next) => {
