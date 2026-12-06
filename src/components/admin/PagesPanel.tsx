@@ -6,7 +6,7 @@ import FileEmpty02Icon from "@hugeicons-pro/core-stroke-standard/FileEmpty02Icon
 import FloppyDiskIcon from "@hugeicons-pro/core-stroke-standard/FloppyDiskIcon";
 import ViewOffIcon from "@hugeicons-pro/core-stroke-standard/ViewOffIcon";
 import { Plus, X } from "lucide-react";
-import type { FormEvent } from "react";
+import type { SubmitEvent } from "react";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -67,7 +67,9 @@ export function PagesPanel() {
     void reload();
   }, [reload]);
 
-  const handleCreate = async (e: FormEvent): Promise<void> => {
+  const handleCreate = async (
+    e: SubmitEvent<HTMLFormElement>
+  ): Promise<void> => {
     e.preventDefault();
     const title = newTitle.trim();
     if (!title) {

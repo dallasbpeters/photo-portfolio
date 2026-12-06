@@ -1,11 +1,12 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import Album02Icon from "@hugeicons-pro/core-stroke-standard/Album02Icon";
-import Image01Icon from "@hugeicons-pro/core-stroke-standard/Image01Icon";
+import DashboardSquareAddIcon from "@hugeicons-pro/core-stroke-standard/DashboardSquareAddIcon";
 import LeftToRightListBulletIcon from "@hugeicons-pro/core-stroke-standard/LeftToRightListBulletIcon";
 import LeftToRightListNumberIcon from "@hugeicons-pro/core-stroke-standard/LeftToRightListNumberIcon";
 import Link01Icon from "@hugeicons-pro/core-stroke-standard/Link01Icon";
 import QuoteDownIcon from "@hugeicons-pro/core-stroke-standard/QuoteDownIcon";
 import RedoIcon from "@hugeicons-pro/core-stroke-standard/RedoIcon";
+import SourceCodeIcon from "@hugeicons-pro/core-stroke-standard/SourceCodeIcon";
 import TextAlignCenterIcon from "@hugeicons-pro/core-stroke-standard/TextAlignCenterIcon";
 import TextAlignLeftIcon from "@hugeicons-pro/core-stroke-standard/TextAlignLeftIcon";
 import TextAlignRightIcon from "@hugeicons-pro/core-stroke-standard/TextAlignRightIcon";
@@ -14,6 +15,8 @@ import TextIcon from "@hugeicons-pro/core-stroke-standard/TextIcon";
 import TextItalicIcon from "@hugeicons-pro/core-stroke-standard/TextItalicIcon";
 import TextStrikethroughIcon from "@hugeicons-pro/core-stroke-standard/TextStrikethroughIcon";
 import UndoIcon from "@hugeicons-pro/core-stroke-standard/UndoIcon";
+import Upload01Icon from "@hugeicons-pro/core-stroke-standard/Upload01Icon";
+import CodeBlockLowlight from "@tiptap/extension-code-block-lowlight";
 import Link from "@tiptap/extension-link";
 import TextAlign from "@tiptap/extension-text-align";
 import type { Editor } from "@tiptap/react";
@@ -21,13 +24,18 @@ import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { useCallback, useRef, useState } from "react";
 import { toast } from "sonner";
+import { isVideoUploadType, UPLOAD_TYPES } from "../../config/uploads.js";
+import { uploadClip } from "../boards/io/uploadClip";
 import { useConfirm } from "../components/admin/ConfirmProvider";
 import { portfolioService } from "../services/portfolioService";
 import { AssetPicker } from "./AssetPicker";
+import { lowlight } from "./codeHighlight";
+import { FramePicker } from "./FramePicker";
 import type { ImageAlign } from "./imageAttributes";
 import { FormattedImage } from "./imageAttributes";
 import { MediaToolbar } from "./MediaToolbar";
 import { PageVideo } from "./videoNode";
+import "./PageContent.css";
 
 interface PageEditorProps {
   ariaLabel?: string;
@@ -55,6 +63,7 @@ export function PageEditor({
   const { prompt } = useConfirm();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isPicking, setIsPicking] = useState(false);
+  const [isFraming, setIsFraming] = useState(false);
 
   const editor = useEditor({
     content: (value as object | null | undefined) ?? EMPTY_DOC,
@@ -71,9 +80,27 @@ export function PageEditor({
     },
     extensions: [
       StarterKit.configure({
+        // The highlighted code block below replaces StarterKit's plain one.
+        codeBlock: false,
         heading: { levels: [2, 3] },
         // The page renders its own title, so a top-level H1 in the body would
         // compete with it.
+      }),
+      // Every setting the extension has (tiptap.dev, code-block-lowlight):
+      // highlighted by lowlight's common languages, guessed when none is
+      // named ("```css" names one), Tab indents by two spaces inside a block,
+      // and the block carries the classes the published page styles too.
+      CodeBlockLowlight.configure({
+        defaultLanguage: null,
+        enableTabIndentation: true,
+        HTMLAttributes: {
+          class: "hljs page-content__code-block",
+          spellcheck: "false",
+          translate: "no",
+        },
+        languageClassPrefix: "language-",
+        lowlight,
+        tabSize: 2,
       }),
       FormattedImage.configure({
         HTMLAttributes: { class: "rounded-control max-w-full h-auto" },
@@ -117,6 +144,7 @@ export function PageEditor({
       // isImage so the width and alignment buttons agree with what is shown.
       const image = e.getAttributes("image");
       const video = e.getAttributes("pageVideo");
+
       return {
         imageAlign: (image.align ?? null) as ImageAlign | null,
         imageAlt: typeof image.alt === "string" ? image.alt : "",
@@ -124,6 +152,7 @@ export function PageEditor({
         isBlockquote: e.isActive("blockquote"),
         isBold: e.isActive("bold"),
         isBulletList: e.isActive("bulletList"),
+        isCodeBlock: e.isActive("codeBlock"),
         isHeading: e.isActive("heading", { level: 2 }),
         isImage: e.isActive("image"),
         isItalic: e.isActive("italic"),
@@ -149,8 +178,22 @@ export function PageEditor({
       if (!editor) {
         return;
       }
-      const toastId = toast.loading("Uploading image…");
+      const clip = isVideoUploadType(file.type);
+      const toastId = toast.loading(
+        clip ? "Uploading clip…" : "Uploading image…"
+      );
       try {
+        if (clip) {
+          // A clip is a video node, as one chosen from the library is.
+          const { url: src } = await uploadClip(file, undefined, "pages/clips");
+          editor
+            .chain()
+            .focus()
+            .insertContent({ attrs: { src }, type: "pageVideo" })
+            .run();
+          toast.success("Clip added", { id: toastId });
+          return;
+        }
         const { url } = await portfolioService.uploadImageFile(file);
         // No alt by default. It used to be the filename, which the page then
         // printed under the photograph as a caption — "DSC_4821.jpg" in the
@@ -289,11 +332,19 @@ export function PageEditor({
         </ToolButton>
         <ToolButton
           editor={editor}
+          isActive={toolbar.isCodeBlock}
+          label="Code block"
+          onClick={() => editor.chain().focus().toggleCodeBlock().run()}
+        >
+          <HugeiconsIcon icon={SourceCodeIcon} size={14} />
+        </ToolButton>
+        <ToolButton
+          editor={editor}
           isActive={false}
-          label="Upload a picture"
+          label="Upload pictures or clips"
           onClick={() => fileInputRef.current?.click()}
         >
-          <HugeiconsIcon icon={Image01Icon} size={14} />
+          <HugeiconsIcon icon={Upload01Icon} size={14} />
         </ToolButton>
         {/* Two buttons, not one with a menu: uploading and choosing from the
             library are both one click, and hiding either behind a chooser
@@ -305,6 +356,14 @@ export function PageEditor({
           onClick={() => setIsPicking(true)}
         >
           <HugeiconsIcon icon={Album02Icon} size={14} />
+        </ToolButton>
+        <ToolButton
+          editor={editor}
+          isActive={false}
+          label="Insert a canvas frame"
+          onClick={() => setIsFraming(true)}
+        >
+          <HugeiconsIcon icon={DashboardSquareAddIcon} size={14} />
         </ToolButton>
 
         <div className="flex-1" />
@@ -328,15 +387,18 @@ export function PageEditor({
       </div>
 
       <input
-        accept="image/jpeg,image/png,image/webp,image/gif"
+        accept={UPLOAD_TYPES.join(",")}
         className="hidden"
+        multiple
         onChange={(e) => {
-          const file = e.target.files?.[0];
+          const files = [...(e.target.files ?? [])];
           // Reset so choosing the same file twice still fires a change.
           e.target.value = "";
-          if (file) {
-            void uploadImage(file);
-          }
+          // One after another, so they land in the order chosen.
+          void files.reduce<Promise<void>>(
+            (before, file) => before.then(() => uploadImage(file)),
+            Promise.resolve()
+          );
         }}
         ref={fileInputRef}
         type="file"
@@ -365,6 +427,15 @@ export function PageEditor({
             editor.chain().focus().setImage({ alt, src: url }).run();
           }}
           onClose={() => setIsPicking(false)}
+        />
+      ) : null}
+
+      {isFraming ? (
+        <FramePicker
+          onClose={() => setIsFraming(false)}
+          onInsert={(url, name) =>
+            editor.chain().focus().setImage({ alt: name, src: url }).run()
+          }
         />
       ) : null}
 

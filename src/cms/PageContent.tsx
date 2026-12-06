@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import { OptimizedImage } from "../components/OptimizedImage";
 import { usePrefersReducedMotion } from "../lib/reducedMotion";
+import { type CodePiece, highlightCode } from "./codeHighlight";
 import { imageLayout, isImageAlign } from "./imageAttributes";
 import "./PageContent.css";
 
@@ -241,11 +242,7 @@ const renderNode = (node: Node, key: string): ReactNode => {
       );
 
     case "codeBlock":
-      return (
-        <pre className="page-content__code-block">
-          <code>{renderNodes(node.content, key)}</code>
-        </pre>
-      );
+      return <CodeBlock node={node} />;
 
     case "horizontalRule":
       return <hr className="page-content__rule" />;
@@ -264,6 +261,37 @@ const renderNode = (node: Node, key: string): ReactNode => {
       return node.content ? renderNodes(node.content, key) : null;
   }
 };
+
+/** Highlighted pieces as spans with hljs classes: built, never set as HTML. */
+const drawPieces = (pieces: CodePiece[]): ReactNode[] =>
+  pieces.map((piece, i) =>
+    "text" in piece ? (
+      // biome-ignore lint/suspicious/noArrayIndexKey: pieces never reorder
+      <Fragment key={i}>{piece.text}</Fragment>
+    ) : (
+      // biome-ignore lint/suspicious/noArrayIndexKey: pieces never reorder
+      <span className={piece.className} key={i}>
+        {drawPieces(piece.pieces)}
+      </span>
+    )
+  );
+
+/**
+ * A code block, highlighted as the editor shows it (codeHighlight.ts), with
+ * the same classes: hljs, and language-<name> when it names one.
+ */
+function CodeBlock({ node }: { node: Node }) {
+  const code = (node.content ?? []).map((n) => n.text ?? "").join("");
+  const language =
+    typeof node.attrs?.language === "string" ? node.attrs.language : "";
+  return (
+    <pre className="hljs page-content__code-block" translate="no">
+      <code className={language ? `language-${language}` : undefined}>
+        {drawPieces(highlightCode(code, language || undefined))}
+      </code>
+    </pre>
+  );
+}
 
 export function PageContent({ doc }: { doc: unknown }) {
   const root = doc as Node | undefined;

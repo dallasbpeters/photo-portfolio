@@ -161,3 +161,55 @@
   text-transform: uppercase;
   letter-spacing: var(--tracking-micro-widest);
 }
+
+/* Highlighted code (codeHighlight.ts): the same classes in the Pages editor
+   and on the published page. Quiet tones, so code reads without shouting. */
+.page-content__code-block code {
+  font: inherit;
+  tab-size: 2;
+  white-space: pre;
+}
+
+.page-content__code-block .hljs-comment,
+.page-content__code-block .hljs-quote {
+  font-style: italic;
+  color: color-mix(in oklch, var(--foreground) 50%, transparent);
+}
+
+.page-content__code-block .hljs-keyword,
+.page-content__code-block .hljs-selector-tag,
+.page-content__code-block .hljs-literal,
+.page-content__code-block .hljs-built_in {
+  color: oklch(0.72 0.12 300);
+}
+
+.page-content__code-block .hljs-string,
+.page-content__code-block .hljs-regexp,
+.page-content__code-block .hljs-addition {
+  color: oklch(0.76 0.12 150);
+}
+
+.page-content__code-block .hljs-number,
+.page-content__code-block .hljs-symbol,
+.page-content__code-block .hljs-attr,
+.page-content__code-block .hljs-attribute {
+  color: oklch(0.78 0.11 70);
+}
+
+.page-content__code-block .hljs-title,
+.page-content__code-block .hljs-section,
+.page-content__code-block .hljs-selector-class,
+.page-content__code-block .hljs-selector-id {
+  color: oklch(0.76 0.1 230);
+}
+
+.page-content__code-block .hljs-tag,
+.page-content__code-block .hljs-name,
+.page-content__code-block .hljs-type,
+.page-content__code-block .hljs-meta {
+  color: oklch(0.74 0.1 20);
+}
+
+.page-content__code-block .hljs-deletion {
+  color: oklch(0.7 0.15 25);
+}
