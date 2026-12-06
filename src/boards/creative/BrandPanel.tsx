@@ -36,6 +36,7 @@ import {
 import { rolesOf } from "./roles";
 import { SharePackDialog } from "./SharePackDialog";
 import "./BrandPanel.css";
+import { FoldSection } from "./FoldSection";
 
 /**
  * The creative editor's brand side: pick a layout built from the kit, see
@@ -199,10 +200,11 @@ export function BrandPanel({
         </Select>
       </div>
 
-      <section className="brand-panel__section">
-        <h3 className="brand-panel__label">
-          <LayoutTemplate size={13} /> Layout
-        </h3>
+      <FoldSection
+        icon={<LayoutTemplate size={13} />}
+        id="brand-layout"
+        title="Layout"
+      >
         <div className="brand-panel__row">
           <Select
             items={LAYOUTS.map((l) => ({ label: l.label, value: l.id }))}
@@ -269,9 +271,9 @@ export function BrandPanel({
             open
           />
         ) : null}
-      </section>
+      </FoldSection>
 
-      <section className="brand-panel__section">
+      <FoldSection id="brand-check" title="Brand check">
         <button
           aria-expanded={showFindings}
           className="brand-panel__score"
@@ -340,12 +342,13 @@ export function BrandPanel({
             Choose a brand to check against its colors, fonts and logo.
           </p>
         )}
-      </section>
+      </FoldSection>
 
-      <section className="brand-panel__section">
-        <h3 className="brand-panel__label">
-          <Sparkles size={13} /> Copy & variants
-        </h3>
+      <FoldSection
+        icon={<Sparkles size={13} />}
+        id="brand-copy"
+        title="Copy & variants"
+      >
         <textarea
           aria-label="Brief"
           className="creative__input brand-panel__brief"
@@ -391,7 +394,7 @@ export function BrandPanel({
             </button>
           ))}
         </div>
-      </section>
+      </FoldSection>
     </aside>
   );
 }

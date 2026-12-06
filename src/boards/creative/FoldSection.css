@@ -1,0 +1,48 @@
+/* A side-panel section that folds to its title (FoldSection.tsx). */
+.fold-section {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.fold-section__heading {
+  margin: 0;
+}
+
+/* The whole title row is the target: easy to hit without aiming. */
+.fold-section__toggle {
+  display: flex;
+  gap: calc(var(--spacing) * 1.5);
+  align-items: center;
+  width: 100%;
+  min-height: calc(var(--spacing) * 7);
+  padding: 0;
+  font: inherit;
+  font-size: 0.6875rem;
+  color: inherit;
+  text-align: start;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  opacity: 0.6;
+}
+
+.fold-section__toggle:hover,
+.fold-section__toggle:focus-visible {
+  opacity: 1;
+}
+
+.fold-section__chevron {
+  flex: none;
+  transition: transform var(--default-transition-duration) var(--ease-in-out);
+}
+
+.fold-section__toggle[aria-expanded="true"] .fold-section__chevron {
+  transform: rotate(90deg);
+}
+
+.fold-section__body {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}

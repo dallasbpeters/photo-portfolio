@@ -1,20 +1,10 @@
-import {
-  Command as CommandIcon,
-  ImageIcon,
-  Palette,
-  Redo2,
-  Sparkles,
-  Type,
-  Undo2,
-  X,
-} from "lucide-react";
+import { Command as CommandIcon, Redo2, Undo2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { sizeFromTitle } from "../../../config/adLayout";
 import { isVisitorText, withVisitorText } from "../../../config/visitorText";
 import { portfolioService } from "../../services/portfolioService";
 import type { BoardItem } from "../../types";
 import { useActiveBrand } from "../brand/ActiveBrand";
-import { ColorWell } from "../ColorWell";
 import { isDrawingConfig } from "../drawing/drawing";
 import { requestHistory } from "../hooks/historyRequest";
 import { isSvgUrl } from "../io/affinity";
@@ -29,20 +19,18 @@ import { Artboard } from "./Artboard";
 import { ArtboardSize } from "./ArtboardSize";
 import { BrandPanel } from "./BrandPanel";
 import { ContextBar } from "./ContextBar";
-import { ComponentsSection } from "./components/ComponentsSection";
+import { CreativeRail } from "./CreativeRail";
 import { useComponentScreen } from "./components/componentScreen";
 import { useComponents } from "./components/useComponents";
 import { layersOf, newImage, newShape } from "./creativeModel";
 import { EditorOverlays } from "./EditorOverlays";
 import { ExportMenu } from "./ExportMenu";
 import { frameSizeOf, frameStudioProps, useFrameStudio } from "./frameStudio";
-import { GenerateImage } from "./GenerateImage";
 import { useLayerMenu } from "./LayerMenu";
-import { LayersList } from "./LayersList";
 import { MultiBar } from "./MultiBar";
 import { PageBuilderButton } from "./PageBuilderButton";
 import { PanelEdge } from "./PanelEdge";
-import { ShapePicker } from "./ShapePicker";
+import { PanelToggles } from "./PanelToggles";
 import { useLayerSelection } from "./selection";
 import { useEditorCommands } from "./useEditorCommands";
 import { usePanelWidths } from "./usePanelWidths";
@@ -147,7 +135,8 @@ export function CreativeEditor({
   onDesignPage,
 }: CreativeEditorProps) {
   const selection = useLayerSelection();
-  const panelWidths = usePanelWidths();
+  // Each side at most a quarter of the window, so a laptop keeps the artboard.
+  const panelWidths = usePanelWidths(undefined, 0.25);
   const selectedId = selection.primary;
   const setSelectedId = (id: string | null) => selection.select(id);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -327,6 +316,7 @@ export function CreativeEditor({
             empty={layers.length === 0}
             onOpen={onDesignPage}
           />
+          <PanelToggles panels={panelWidths} />
           <div className="creative__history">
             <button
               aria-label="Undo"
@@ -384,85 +374,27 @@ export function CreativeEditor({
       </header>
       {screen.bar}
 
-      <aside className="creative__rail">
-        <p className="creative__label">Add</p>
-        <div className="creative__adds">
-          <button
-            className="creative__add"
-            onClick={() => cmd.text("headline")}
-            title="Headline (T)"
-            type="button"
-          >
-            <Type size={16} /> Headline
-          </button>
-          <button
-            className="creative__add"
-            onClick={() => cmd.text("body")}
-            title="Body text (⇧T)"
-            type="button"
-          >
-            <Type size={13} /> Body text
-          </button>
-          <ShapePicker onPick={cmd.shape} />
-          <button
-            aria-pressed={showBrand}
-            className="creative__add"
-            onClick={() => setShowBrand((v) => !v)}
-            type="button"
-          >
-            <ImageIcon size={16} /> Images
-          </button>
-          <button
-            aria-pressed={showGenerate}
-            className="creative__add"
-            onClick={() => setShowGenerate((v) => !v)}
-            type="button"
-          >
-            <Sparkles size={16} /> Generate
-          </button>
-          <button
-            aria-pressed={studio !== null}
-            className="creative__add"
-            onClick={() => setStudio((v) => (v ? null : "gradient"))}
-            title="Backgrounds, patterns, shapes, color and type (⇧S)"
-            type="button"
-          >
-            <Palette size={16} /> Studio
-          </button>
-        </div>
-        {showGenerate ? (
-          <GenerateImage
-            background={background}
-            frame={frame}
-            items={items}
-            layers={layers}
-            onChange={(next, id) => {
-              onChange(next);
-              setSelectedId(id);
-            }}
-          />
-        ) : null}
-        <div className="creative__background">
-          <ColorWell
-            bindPalette
-            label="Background"
-            onChange={setBackground}
-            value={backgroundFillOf(background)}
-          />
-          <span>Background</span>
-        </div>
-        <p className="creative__hint">
-          Drop image files on the artboard to add them.
-        </p>
-        <ComponentsSection chosen={chosen} comps={comps} onEdit={screen.open} />
-        <p className="creative__label">Layers</p>
-        <LayersList
-          layers={layers}
-          onDrop={cmd.dropInList}
-          onSelect={selection.select}
-          selectedIds={selection.ids}
-        />
-      </aside>
+      <CreativeRail
+        background={background}
+        backgroundFill={backgroundFillOf(background)}
+        chosen={chosen}
+        cmd={cmd}
+        comps={comps}
+        frame={frame}
+        items={items}
+        layers={layers}
+        onChange={onChange}
+        onEditComponent={screen.open}
+        onSelect={setSelectedId}
+        selection={selection}
+        setBackground={setBackground}
+        setShowBrand={setShowBrand}
+        setShowGenerate={setShowGenerate}
+        setStudio={setStudio}
+        showBrand={showBrand}
+        showGenerate={showGenerate}
+        studio={studio}
+      />
 
       <main className="creative__main">
         {chosen.length > 1 ? (
