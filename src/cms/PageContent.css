@@ -192,7 +192,9 @@
 .page-content__code-block .hljs-number,
 .page-content__code-block .hljs-symbol,
 .page-content__code-block .hljs-attr,
-.page-content__code-block .hljs-attribute {
+.page-content__code-block .hljs-attribute,
+.page-content__code-block .hljs-variable,
+.page-content__code-block .hljs-template-variable {
   color: oklch(0.78 0.11 70);
 }
 
