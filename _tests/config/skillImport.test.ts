@@ -82,3 +82,11 @@ it("takes the install command a skill directory gives", () => {
     )
   ).toEqual(skillSourceUrls("https://github.com/acme/tools/tree/main/x"));
 });
+
+it("reads --skill with a whole repo's link", () => {
+  expect(
+    skillSourceUrls(
+      "npx skills add https://github.com/acme/tools --skill alt-text"
+    )
+  ).toEqual(skillSourceUrls("acme/tools@alt-text"));
+});

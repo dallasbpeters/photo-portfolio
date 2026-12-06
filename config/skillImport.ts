@@ -100,9 +100,17 @@ export const sourceOfCommand = (input: string): string => {
     return input.trim();
   }
   const skill = skillFlagOf(words);
-  return skill && !source.includes("@") && !source.includes("://")
-    ? `${source}@${skill}`
-    : source;
+  if (!skill || source.includes("@")) {
+    return source;
+  }
+  // A whole repo's link with --skill names one skill in it, as owner/repo
+  // does; a link to a folder or file already says which.
+  const link = GITHUB_URL.exec(source.replace(GIT_SUFFIX, ""));
+  if (link) {
+    const [, owner, repo, ref] = link;
+    return ref ? source : `${owner}/${repo}@${skill}`;
+  }
+  return source.includes("://") ? source : `${source}@${skill}`;
 };
 
 /**
