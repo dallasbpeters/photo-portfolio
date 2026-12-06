@@ -1,6 +1,6 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import { NavLink } from "react-router-dom";
-import type { PageSummary } from "../services/portfolioService";
+import { authStorage, type PageSummary } from "../services/portfolioService";
 import { iconFrom, useIconMap } from "./useIconMap";
 import "./SiteNav.css";
 
@@ -13,14 +13,16 @@ interface SiteNavProps {
  * Page links, sitting directly beneath the site wordmark.
  *
  * Renders nothing when there are no published pages, so a site that never adds
- * one looks exactly as it did before the CMS existed.
+ * one looks exactly as it did before the CMS existed. A signed-in owner also
+ * gets a link back to the admin, last in the row; visitors never see it.
  */
 export function SiteNav({ pages }: SiteNavProps) {
   // The icons arrive in their own chunk; until then each link holds a slot of
   // the icon's size so the row does not shift when they land.
   const icons = useIconMap(pages.some((page) => page.icon));
+  const signedIn = authStorage.getUser() !== null;
 
-  if (pages.length === 0) {
+  if (pages.length === 0 && !signedIn) {
     return null;
   }
 
@@ -50,6 +52,14 @@ export function SiteNav({ pages }: SiteNavProps) {
           </NavLink>
         );
       })}
+      {signedIn ? (
+        <NavLink className="site-nav__link" to="/admin">
+          <span className="site-nav__label">
+            Admin
+            <span className="site-nav__rule" />
+          </span>
+        </NavLink>
+      ) : null}
     </nav>
   );
 }
