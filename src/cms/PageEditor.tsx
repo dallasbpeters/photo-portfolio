@@ -223,8 +223,7 @@ export function PageEditor({
             e.isActive({ textAlign: align })
           ) ?? null,
         videoAlign: (video.align ?? null) as ImageAlign | null,
-        // Absent means on, matching the node's default and what every clip
-        // written before the setting existed already does.
+        // Absent means on: the node's default, and every older clip's.
         videoControls: video.controls !== false,
         videoWidth: (video.width ?? null) as number | null,
       };
