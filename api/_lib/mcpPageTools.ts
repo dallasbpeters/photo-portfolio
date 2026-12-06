@@ -102,11 +102,22 @@ const listSectionDesigns: McpTool<ToolCtx> = {
 
 const createSitePage: McpTool<ToolCtx> = {
   description:
-    "Make a page of the board's website: a page frame with its address, title and sections from the section designs, in a brand kit's type, colors and components. Give home: true for the site's home page. It opens in the page builder to refine, and deploys with the board's site.",
+    "Make a page of the board's website: a page frame with its address, title, a hero (its first screen) and sections from the section designs, in a brand kit's type, colors and components. Give home: true for the site's home page. It opens in the page builder to refine, and deploys with the board's site.",
   inputSchema: {
     properties: {
       board,
       description: { type: "string" },
+      hero: {
+        description:
+          "The page's first screen: a big heading, a line under it and a button. The heading is the title unless given.",
+        properties: {
+          body: { type: "string" },
+          heading: { type: "string" },
+          href: { type: "string" },
+          linkLabel: { type: "string" },
+        },
+        type: "object",
+      },
       home: { type: "boolean" },
       kitId: {
         description: "A brand kit's id (list_brand_kits)",
@@ -130,7 +141,24 @@ const createSitePage: McpTool<ToolCtx> = {
     const designs = (Array.isArray(args.sections) ? args.sections : [])
       .filter(isDesign)
       .slice(0, 20);
-    const sections = designs.map((d, i) => sectionOf(d, i, kit.doc));
+    const hero = (args.hero ?? {}) as Record<string, unknown>;
+    const said = (key: string, max: number) =>
+      typeof hero[key] === "string" ? (hero[key] as string).slice(0, max) : "";
+    // The first screen is the hero: without one, a page opened on an empty
+    // screen with its sections below the fold.
+    const sections = [
+      {
+        anchor: "top",
+        body: said("body", 600),
+        eyebrow: "",
+        heading: said("heading", 200) || title,
+        href: said("href", 500),
+        id: randomUUID(),
+        linkLabel: said("linkLabel", 60),
+        placement: "hero" as const,
+      },
+      ...designs.map((d, i) => sectionOf(d, i, kit.doc)),
+    ];
     const page: PageDesign = {
       boxes: {},
       concept: { ...createConcept(kit.doc), elements: [], title },
@@ -145,7 +173,7 @@ const createSitePage: McpTool<ToolCtx> = {
         slug: slugify(String(args.slug ?? title)) || "page",
         title,
       },
-      ...(sections.length ? { sections } : {}),
+      sections,
       version: 1,
       width: 1440,
     };
