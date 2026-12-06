@@ -43,6 +43,13 @@ const SPRITE_WIDTH = 360;
  * logo drawn at any size (Logo Type draws at type size, not this one's).
  */
 const CLOUD_SKAI_HEIGHT = 115;
+/**
+ * Smaller and brighter than in that logo: thin letters (a cursive skai)
+ * show only slivers of a big cloud, and the sprites blur when stretched,
+ * so the clouds are drawn at this share of their size, a little more opaque.
+ */
+const CLOUD_SIZE = 0.6;
+const CLOUD_LIFT = 0.3;
 const DRAW_DELAYS = [1.5, 1.72, 1.94, 2.16];
 
 const r = (n) => Math.round(n * 10) / 10;
@@ -148,14 +155,14 @@ export const buildReveal = (logoSvg, sprites, { tone } = {}) => {
     )
     .join("\n");
 
-  const fit = skaiH / CLOUD_SKAI_HEIGHT;
+  const fit = (skaiH / CLOUD_SKAI_HEIGHT) * CLOUD_SIZE;
   const cloudTags = CLOUDS.map(([name, size, at, opacity, seconds, phase]) => {
     const scale = r(size * fit * 1000) / 1000;
     const w = SPRITE_WIDTH * scale;
     const start = skaiBox.minX - w; // right edge just left of the "s"
     const travel = skaiBox.maxX + 6 - start; // until the left edge clears the "i"
     const y = skaiBox.minY + at * skaiH;
-    return `      <g transform="translate(${Math.round(start)} ${Math.round(y)}) scale(${scale})"><use class="vsk-cloud" href="#vsk-${name}" style="opacity:${opacity};--travel:${Math.round(travel / scale)}px;animation-duration:${seconds}s;animation-delay:-${r(seconds * phase)}s"/></g>`;
+    return `      <g transform="translate(${Math.round(start)} ${Math.round(y)}) scale(${scale})"><use class="vsk-cloud" href="#vsk-${name}" style="opacity:${r(Math.min(1, opacity + CLOUD_LIFT))};--travel:${Math.round(travel / scale)}px;animation-duration:${seconds}s;animation-delay:-${r(seconds * phase)}s"/></g>`;
   }).join("\n");
 
   const [bl, br] = brackets;

@@ -471,3 +471,37 @@
     margin-block-start: 2rem;
   }
 }
+
+/* Buttons that belong together, joined into one bar: a logo's downloads. */
+.guide-btn-group {
+  display: inline-flex;
+}
+
+.guide-btn-group > .guide-btn {
+  border-radius: 0;
+}
+
+.guide-btn-group > .guide-btn + .guide-btn {
+  border-left: 1px solid
+    color-mix(in oklch, var(--guide-button-ink) 25%, transparent);
+}
+
+.guide-btn-group > .guide-btn:first-child {
+  border-radius: 4px 0 0 4px;
+}
+
+.guide-btn-group > .guide-btn:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+.guide-btn-group > .guide-btn:only-child {
+  border-radius: 4px;
+}
+
+/* A fieldset only to group them: none of its own frame or room. */
+.guide-btn-group {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}

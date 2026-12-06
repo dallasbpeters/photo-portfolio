@@ -1,4 +1,4 @@
-import { Download, FileText } from "lucide-react";
+import { FileText } from "lucide-react";
 import type { BrandKitDoc } from "../../../config/brandKit.js";
 import { GUIDE_SLOTS } from "../../../config/guideSlots.js";
 import { LOOKS } from "../../editor/presets";
@@ -14,6 +14,7 @@ import {
 } from "./GuideHub";
 import { GuideReel } from "./GuideReel";
 import { GuideSectionHead } from "./GuideShell";
+import { LogoDownloads } from "./LogoDownloads";
 
 /**
  * The Imagery, In use and Downloads sections of the brand guide, as a brand
@@ -215,9 +216,7 @@ export function DownloadsHub({
             {doc.logos.map((logo) => (
               <li className="hub-list__row" key={logo.url}>
                 <span>{logo.label || "Logo"}</span>
-                <a className="guide-btn" download href={logo.url}>
-                  <Download aria-hidden size={14} /> Download
-                </a>
+                <LogoDownloads copy={false} logo={logo} />
               </li>
             ))}
           </ul>

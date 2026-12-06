@@ -96,9 +96,10 @@ describe("the clouds' size", () => {
   it("follows the logo's own skai, so a logo at any size gets the same clouds", () => {
     const scales = (svg: string) =>
       [...svg.matchAll(/scale\(([\d.]+)\)/g)].map((m) => Number(m[1]));
-    // The test logo's skai is 80 tall: the clouds are 80/115 of their size.
+    // The test logo's skai is 80 tall: the clouds are 80/115 of their size,
+    // drawn at 0.6 of that for thin letters.
     const small = scales(buildReveal(logo(), sprites));
-    expect(small[0]).toBeCloseTo((0.45 * 80) / 115, 2);
+    expect(small[0]).toBeCloseTo(((0.45 * 80) / 115) * 0.6, 2);
     // Twice as tall a logo, twice as big clouds.
     const tall = logo().replaceAll("v80h", "v160h");
     const big = scales(buildReveal(tall, sprites));

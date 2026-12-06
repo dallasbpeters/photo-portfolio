@@ -1,6 +1,4 @@
-import { Download } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { toast } from "sonner";
 import {
   rationaleCovers,
   rationaleFor,
@@ -11,12 +9,13 @@ import { styleCss } from "../../../config/typeScale.js";
 import { loadFontRef } from "../../theme/remoteFonts";
 import { facesFor, familyFor } from "../typeScale/faces";
 import { useAnimatedSvg, useSeenOnce } from "./animatedSvg";
-import { copyText, GuideSlotView, HubBlock, hasSlot } from "./GuideHub";
+import { GuideSlotView, HubBlock, hasSlot } from "./GuideHub";
 import { GuideSectionHead } from "./GuideShell";
 import { CharacterSet, familyOf, TypeTester } from "./GuideTypeTools";
 import { readableOn } from "./guideTheme";
 import { LogoCompare } from "./LogoCompare";
 import { LogoConstruction } from "./LogoConstruction";
+import { LogoDownloads } from "./LogoDownloads";
 import { useLogoTone } from "./logoTone";
 
 /** The Logo and Typography sections of the brand guide, as a brand hub. */
@@ -25,15 +24,6 @@ const ICON_WORD = /\bicon\b/i;
 const SENTENCE_END = /(?<=[.!?])\s+/;
 /** Text styles at or above this size are display sizes. */
 const LARGE_STYLE_PX = 24;
-
-const copySvg = async (logo: LogoEntry) => {
-  try {
-    const res = await fetch(logo.url);
-    copyText(await res.text(), `${logo.label || "Logo"} SVG`);
-  } catch {
-    toast.error("Couldn't copy the logo.");
-  }
-};
 
 /**
  * An animated logo, loaded only once half of it is on screen, so it plays
@@ -77,7 +67,6 @@ function LogoCard({
 }) {
   const tone = useLogoTone(logo.label, logo.url);
   const ground = tone === "light" ? grounds.dark : grounds.light;
-  const isSvg = logo.url.toLowerCase().includes(".svg");
   const animated = useAnimatedSvg(logo.url);
   return (
     <figure className="hub-logo">
@@ -90,20 +79,7 @@ function LogoCard({
       </div>
       <figcaption className="hub-logo__meta">
         <span className="hub-logo__name">{logo.label || "Logo"}</span>
-        <span className="hub-actions">
-          {isSvg ? (
-            <button
-              className="guide-btn"
-              onClick={() => void copySvg(logo)}
-              type="button"
-            >
-              Copy SVG
-            </button>
-          ) : null}
-          <a className="guide-btn" download href={logo.url}>
-            <Download aria-hidden size={14} /> Download
-          </a>
-        </span>
+        <LogoDownloads logo={logo} />
       </figcaption>
     </figure>
   );
