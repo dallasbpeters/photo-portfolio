@@ -3,7 +3,6 @@ import { createConceptElement } from "../../../config/conceptDefaults.js";
 import type { PageContentSection } from "../../../config/pageSections.js";
 import {
   CHAPTER_HEIGHT,
-  CHAPTER_LOOK,
   CHAPTER_WIDTH,
   defaultStory,
   FORMATION_LABELS,
@@ -16,10 +15,16 @@ import {
   type StoryEdge,
   type StoryFormation,
 } from "../../../config/pageStory.js";
+import type { SectionDesignId } from "../../../config/sectionDesigns.js";
 import { cleanSectionFont } from "../../../config/sectionFont.js";
 import { SlotFields } from "../../components/admin/ConceptSlotFields";
 import { WordStyleFields } from "../../components/admin/WordStyleFields";
 import { ColorWell } from "../ColorWell";
+import {
+  CHAPTER_DESIGN_OPTIONS,
+  chapterContent,
+  chapterFromDesign,
+} from "./chapterDesigns";
 import { FramerFontField } from "./FramerFontField";
 import { FramerBrandContext } from "./FramerImageField";
 import { PageNumber, PageSelect } from "./PageFields";
@@ -54,6 +59,7 @@ export function StoryFields({
 }) {
   const story = section.story ?? defaultStory();
   const [selected, select] = useState("");
+  const [design, setDesign] = useState<SectionDesignId>("blank");
   const index = Math.max(
     0,
     story.chapters.findIndex((c) => c.id === selected)
@@ -149,26 +155,21 @@ export function StoryFields({
         ]}
         value={story.logo || "none"}
       />
+      <PageSelect
+        label="New chapter design"
+        onChange={(next) => setDesign(next as SectionDesignId)}
+        options={CHAPTER_DESIGN_OPTIONS}
+        value={design}
+      />
       <StoryChapterList
         canAdd={story.chapters.length < MAX_CHAPTERS}
         chapters={story.chapters}
         label={(c) => c.heading || FORMATION_LABELS[c.formation]}
         onAdd={() => {
-          const id = `chapter-${crypto.randomUUID().slice(0, 8)}`;
-          set({
-            chapters: [
-              ...story.chapters,
-              {
-                body: "",
-                formation: "scatter",
-                heading: "New chapter",
-                id,
-                word: "",
-                ...CHAPTER_LOOK,
-              },
-            ],
-          });
-          select(id);
+          // A chapter can be any section: its design's words and components.
+          const made = chapterFromDesign(design, editor.doc);
+          set({ chapters: [...story.chapters, made] });
+          select(made.id);
         }}
         onRemove={(id) => {
           set({ chapters: story.chapters.filter((c) => c.id !== id) });
@@ -240,6 +241,19 @@ function ChapterFields({
 }) {
   return (
     <>
+      <PageSelect
+        label="Make it a section design"
+        onChange={(next) =>
+          next
+            ? setChapter(chapterContent(next as SectionDesignId, editor.doc))
+            : undefined
+        }
+        options={[
+          { label: "Keep as it is", value: "" },
+          ...CHAPTER_DESIGN_OPTIONS,
+        ]}
+        value=""
+      />
       <PageSelect
         label="Particle shape"
         onChange={(formation) =>
