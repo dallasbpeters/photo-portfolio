@@ -76,6 +76,12 @@ const piecesOf = (nodes: HastNode[] = []): CodePiece[] =>
     return piecesOf(node.children);
   });
 
+/** Every character the pieces draw, in order. */
+const textOf = (pieces: CodePiece[]): string =>
+  pieces
+    .map((piece) => ("text" in piece ? piece.text : textOf(piece.pieces)))
+    .join("");
+
 /**
  * Code, highlighted, as plain pieces to draw: in its language when it names
  * one lowlight knows, else as lowlight guesses, else as it is.
@@ -89,7 +95,11 @@ export const highlightCode = (
       typeof language === "string" && lowlight.registered(language)
         ? lowlight.highlight(language, code)
         : lowlight.highlightAuto(code);
-    return piecesOf(tree.children as HastNode[]);
+    const pieces = piecesOf(tree.children as HastNode[]);
+    // A guess that finds no language hands back nothing at all, not the
+    // code uncolored: a block of words then drew empty on the page. Whatever
+    // does not hold every character of the code is shown plain instead.
+    return textOf(pieces) === code ? pieces : [{ text: code }];
   } catch {
     return [{ text: code }];
   }

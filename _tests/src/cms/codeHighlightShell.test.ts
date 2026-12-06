@@ -31,3 +31,11 @@ it("leaves the shell's own words to bash", () => {
   expect(found).not.toContain("hljs-title:if");
   expect(found).toContain("hljs-variable:$HOME");
 });
+
+it("shows code no language is found for as it is, never empty", () => {
+  for (const code of ["design review", "/design review", ""]) {
+    const pieces = highlightCode(code);
+    expect(pieces).toEqual(code ? [{ text: code }] : pieces);
+  }
+  expect(colored(highlightCode("design review"))).toEqual([]);
+});
