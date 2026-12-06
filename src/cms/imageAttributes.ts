@@ -24,6 +24,30 @@ export const isImageAlign = (value: unknown): value is ImageAlign =>
 /** Width as a percentage of the column. Null means the alignment decides. */
 export const IMAGE_WIDTHS = [25, 50, 75, 100] as const;
 
+const DATA_PREFIX = /^data-/;
+const DASH_LETTER = /-([a-z])/g;
+
+/**
+ * A string attribute kept in a `data-` attribute. The node attribute is the
+ * camel-cased name without the prefix ("data-frame-id" is `frameId`). Absent
+ * means null, and null is left off the rendered element.
+ */
+const dataAttribute = (name: string) => {
+  const key = name
+    .replace(DATA_PREFIX, "")
+    .replace(DASH_LETTER, (_, letter: string) => letter.toUpperCase());
+  return {
+    default: null,
+    parseHTML: (element: HTMLElement) => element.getAttribute(name),
+    renderHTML: (attributes: Record<string, unknown>) => {
+      const value = attributes[key];
+      return value === null || value === undefined
+        ? {}
+        : { [name]: String(value) };
+    },
+  };
+};
+
 /**
  * Image with alignment and width.
  *
@@ -40,6 +64,12 @@ export const FormattedImage = Image.extend({
         parseHTML: (element) => element.getAttribute("data-align") ?? "center",
         renderHTML: (attributes) => ({ "data-align": attributes.align }),
       },
+      // A canvas frame put in as a picture (FramePicker): which board and
+      // frame it is, and the frame's fingerprint when it was drawn, so the
+      // editor can draw it again when the frame changes (useFrameFollow).
+      frameBoard: dataAttribute("data-frame-board"),
+      frameId: dataAttribute("data-frame-id"),
+      frameKey: dataAttribute("data-frame-key"),
       width: {
         default: null,
         parseHTML: (element) => {

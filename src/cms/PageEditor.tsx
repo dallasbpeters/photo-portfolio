@@ -41,6 +41,7 @@ import type { ImageAlign } from "./imageAttributes";
 import { FormattedImage } from "./imageAttributes";
 import { MediaToolbar } from "./MediaToolbar";
 import { SlashMenu } from "./SlashMenu";
+import { useFrameFollow } from "./useFrameFollow";
 import { PageVideo } from "./videoNode";
 import "./PageContent.css";
 
@@ -175,6 +176,7 @@ export function PageEditor({
     ],
     onUpdate: ({ editor: e }) => onChange(e.getJSON()),
   });
+  useFrameFollow(editor);
 
   /**
    * Everything the toolbar renders from, recomputed on each editor transaction.
@@ -486,12 +488,7 @@ export function PageEditor({
       ) : null}
 
       {isFraming ? (
-        <FramePicker
-          onClose={() => setIsFraming(false)}
-          onInsert={(url, name) =>
-            editor.chain().focus().setImage({ alt: name, src: url }).run()
-          }
-        />
+        <FramePicker editor={editor} onClose={() => setIsFraming(false)} />
       ) : null}
 
       {/* Only while an image is selected: these controls are meaningless

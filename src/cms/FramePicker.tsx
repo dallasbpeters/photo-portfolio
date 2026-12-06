@@ -1,23 +1,24 @@
+import type { Editor } from "@tiptap/react";
 import { useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
 import { Button } from "../components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "../components/ui/dialog";
 import { OptionSelect } from "../components/ui/option-select";
-import { boardsApi, portfolioService } from "../services/portfolioService";
+import { boardsApi } from "../services/portfolioService";
+import { drawFrameImage } from "./frameImage";
 
 /**
  * A board's frame, put in a page as a picture: a board, then one of its
- * frames; it is drawn as the board shows it, kept as our own file, and the
- * page gets the picture. A picture, not a live frame, because a published
- * page is public and the board it came from is not.
+ * frames. It is drawn as the board shows it and kept as our own file
+ * (frameImage.ts), and it follows the frame when the board changes.
  */
 export function FramePicker({
+  editor,
   onClose,
-  onInsert,
 }: {
+  editor: Editor;
   onClose: () => void;
-  onInsert: (url: string, name: string) => void;
 }) {
   const [boardId, setBoardId] = useState("");
   const [frameId, setFrameId] = useState("");
@@ -37,21 +38,15 @@ export function FramePicker({
     setBusy(true);
     const toastId = toast.loading("Drawing the frame…");
     try {
-      const { renderFrameAsSeen } = await import(
-        "../boards/studio/mockup/mockupSource"
-      );
-      const { png } = await renderFrameAsSeen(
+      const attrs = await drawFrameImage(
+        boardId,
         frame,
         board.items ?? [],
         board.wires ?? []
       );
-      const name = frame.body || "Frame";
-      const { url } = await portfolioService.uploadImageFile(
-        new File([png], `${name}.png`, { type: "image/png" }),
-        undefined,
-        "pages/frames"
-      );
-      onInsert(url, name);
+      // Inserted with its marks, so the editor can draw it again when the
+      // frame changes on the board (useFrameFollow.ts).
+      editor.chain().focus().insertContent({ attrs, type: "image" }).run();
       toast.success("Frame added", { id: toastId });
       onClose();
     } catch (e) {
