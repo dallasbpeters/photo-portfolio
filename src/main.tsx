@@ -15,6 +15,9 @@ import "./lib/posthog.ts";
 import "./index.css";
 import App from "./App.tsx";
 import { registerServiceWorker } from "./lib/registerServiceWorker";
+import { reloadOnStaleChunk } from "./lib/reloadOnStaleChunk";
+
+reloadOnStaleChunk();
 
 const rootElement = document.getElementById("root");
 if (!rootElement) {
