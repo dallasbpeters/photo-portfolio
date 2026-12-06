@@ -98,6 +98,7 @@
   background: color-mix(in oklch, var(--foreground) 3%, transparent);
   border: var(--border-hairline) solid
     color-mix(in oklch, var(--foreground) 10%, transparent);
+  border-radius: var(--radius-sm);
 }
 
 /* Inline code. `em`-relative so it stays proportional to whatever it sits in. */
@@ -173,7 +174,7 @@
 .page-content__code-block .hljs-comment,
 .page-content__code-block .hljs-quote {
   font-style: italic;
-  color: color-mix(in oklch, var(--foreground) 50%, transparent);
+  color: color-mix(in oklch, var(--accent) 50%, transparent);
 }
 
 .page-content__code-block .hljs-keyword,
