@@ -28,7 +28,6 @@ import { toast } from "sonner";
 import {
   isVideoUploadType,
   UPLOAD_ACCEPT,
-  UPLOAD_TYPES,
   uploadTypeOf,
 } from "../../config/uploads.js";
 import { uploadClip } from "../boards/io/uploadClip";
@@ -40,6 +39,12 @@ import { FramePicker } from "./FramePicker";
 import type { ImageAlign } from "./imageAttributes";
 import { FormattedImage } from "./imageAttributes";
 import { MediaToolbar } from "./MediaToolbar";
+import {
+  insertMarkdownFile,
+  isMarkdownFile,
+  MARKDOWN_ACCEPT,
+  takePageFiles,
+} from "./markdownFile";
 import { SlashMenu } from "./SlashMenu";
 import { useFrameFollow } from "./useFrameFollow";
 import { PageVideo } from "./videoNode";
@@ -78,10 +83,6 @@ export function PageEditor({
     Promise.resolve()
   );
   /** Files dropped or pasted that this editor can take: pictures and clips. */
-  const takeFiles = (list: FileList | null | undefined): File[] =>
-    [...(list ?? [])].filter((file) =>
-      (UPLOAD_TYPES as readonly string[]).includes(uploadTypeOf(file))
-    );
   const uploadAll = (files: File[]) =>
     files.reduce<Promise<void>>(
       (before, file) => before.then(() => uploadRef.current(file)),
@@ -100,9 +101,9 @@ export function PageEditor({
           `prose-invert mx-auto max-w-2xl ${compact ? "min-h-40" : "min-h-[320px]"} px-5 py-4 focus:outline-none text-white/85 leading-relaxed`,
         ...(ariaLabel ? { "aria-label": ariaLabel } : {}),
       },
-      // A picture or clip dropped on the page goes in where it was dropped.
+      // A picture, clip or Markdown file dropped goes in where it was dropped.
       handleDrop: (view, event, _slice, moved) => {
-        const files = takeFiles(event.dataTransfer?.files);
+        const files = takePageFiles(event.dataTransfer?.files);
         if (moved || files.length === 0) {
           return false;
         }
@@ -123,7 +124,7 @@ export function PageEditor({
       },
       // A picture pasted (a screenshot, say) goes in at the caret.
       handlePaste: (_view, event) => {
-        const files = takeFiles(event.clipboardData?.files);
+        const files = takePageFiles(event.clipboardData?.files);
         if (files.length === 0) {
           return false;
         }
@@ -140,8 +141,7 @@ export function PageEditor({
         codeBlock: false,
         heading: { levels: [2, 3] },
         link: false,
-        // The page renders its own title, so a top-level H1 in the body would
-        // compete with it.
+        // The page renders its own title: an H1 in the body would compete.
       }),
       // Every setting the extension has (tiptap.dev, code-block-lowlight):
       // highlighted by lowlight's common languages, guessed when none is
@@ -234,6 +234,10 @@ export function PageEditor({
   const uploadImage = useCallback(
     async (file: File) => {
       if (!editor) {
+        return;
+      }
+      if (isMarkdownFile(file)) {
+        await insertMarkdownFile(editor, file);
         return;
       }
       const clip = isVideoUploadType(uploadTypeOf(file));
@@ -401,7 +405,7 @@ export function PageEditor({
         <ToolButton
           editor={editor}
           isActive={false}
-          label="Upload pictures or clips"
+          label="Upload pictures, clips or Markdown"
           onClick={() => fileInputRef.current?.click()}
         >
           <HugeiconsIcon icon={Upload01Icon} size={14} />
@@ -447,7 +451,7 @@ export function PageEditor({
       </div>
 
       <input
-        accept={UPLOAD_ACCEPT}
+        accept={`${UPLOAD_ACCEPT},${MARKDOWN_ACCEPT}`}
         className="hidden"
         multiple
         onChange={(e) => {
@@ -541,8 +545,8 @@ export function PageEditor({
             run: (e) => e.chain().focus().setHorizontalRule().run(),
           },
           {
-            keywords: "image picture video clip file",
-            label: "Upload pictures or clips",
+            keywords: "image picture video clip file markdown md",
+            label: "Upload pictures, clips or Markdown",
             run: () => fileInputRef.current?.click(),
           },
           {
