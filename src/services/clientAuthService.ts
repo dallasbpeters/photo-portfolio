@@ -16,7 +16,8 @@ export const clientAuthApi = {
   emailLink: async (email: string): Promise<void> => {
     const res = await fetch(route("sign-in/magic-link"), {
       body: JSON.stringify({
-        callbackURL: `${window.location.origin}/admin`,
+        // The clients' own page, never the admin (SharedPage.tsx).
+        callbackURL: `${window.location.origin}/shared`,
         email: email.trim().toLowerCase(),
       }),
       credentials: "include",

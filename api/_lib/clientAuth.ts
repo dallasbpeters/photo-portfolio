@@ -219,7 +219,7 @@ export const inviteClient = async (
   }
   sent.delete(email);
   await auth.api.signInMagicLink({
-    body: { callbackURL: `${origin}/admin`, email, metadata: share },
+    body: { callbackURL: `${origin}/shared`, email, metadata: share },
     headers: new Headers({ origin }),
   });
   const result = sent.get(email) ?? "failed";

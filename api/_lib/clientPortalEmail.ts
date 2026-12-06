@@ -76,7 +76,7 @@ export const sendCollectionShareEmail = async (
         name: collection?.name || "A collection",
         signsIn: Boolean(input.signInUrl),
         to: input.to,
-        url: input.signInUrl ?? `${input.origin}/admin`,
+        url: input.signInUrl ?? `${input.origin}/shared`,
       }),
       to: input.to,
     });

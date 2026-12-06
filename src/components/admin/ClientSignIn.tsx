@@ -14,7 +14,14 @@ import { Label } from "../ui/label";
  * Coming back from the link, Better Auth's session is waiting: it is swapped
  * for the site's own session here, and the portal opens.
  */
-export function ClientSignIn({ onSignedIn }: { onSignedIn: () => void }) {
+export function ClientSignIn({
+  onSignedIn,
+  standalone = false,
+}: {
+  onSignedIn: () => void;
+  /** On the clients' own page: no "client?" divider under another form. */
+  standalone?: boolean;
+}) {
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -59,11 +66,13 @@ export function ClientSignIn({ onSignedIn }: { onSignedIn: () => void }) {
 
   return (
     <div className="admin-gate__form stack stack--mid">
-      <div aria-hidden className="admin-or">
-        <span className="admin-or__rule" />
-        <span className="admin-or__word">client?</span>
-        <span className="admin-or__rule" />
-      </div>
+      {standalone ? null : (
+        <div aria-hidden className="admin-or">
+          <span className="admin-or__rule" />
+          <span className="admin-or__word">client?</span>
+          <span className="admin-or__rule" />
+        </div>
+      )}
       {sentTo ? (
         <p className="admin-gate__note" role="status">
           If {sentTo} has access, a sign-in link is on its way. Open it on this

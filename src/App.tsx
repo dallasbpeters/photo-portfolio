@@ -19,6 +19,9 @@ import { SiteUiMarker } from "./theme/SiteUiMarker";
 const AdminPage = lazy(() =>
   import("./pages/AdminPage").then((m) => ({ default: m.AdminPage }))
 );
+const SharedPage = lazy(() =>
+  import("./pages/SharedPage").then((m) => ({ default: m.SharedPage }))
+);
 const ResetPasswordPage = lazy(() =>
   import("./pages/ResetPasswordPage").then((m) => ({
     default: m.ResetPasswordPage,
@@ -120,6 +123,8 @@ export default function App() {
               path="/admin/brand-kits/:kitId/social"
             />
             <Route element={<ResetPasswordPage />} path="/reset-password" />
+            {/* What a client sees: their shared work, never the admin. */}
+            <Route element={<SharedPage />} path="/shared" />
             {/* The desktop app's Google sign-in, opened in the browser. */}
             <Route element={<DesktopSignInPage />} path="/desktop-signin" />
             <Route element={<PhotoPage />} path="/photo/:id" />
