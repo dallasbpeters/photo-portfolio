@@ -1,3 +1,4 @@
+import type { IconSvgElement } from "@hugeicons/react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Delete02Icon from "@hugeicons-pro/core-stroke-standard/Delete02Icon";
 import Edit02Icon from "@hugeicons-pro/core-stroke-standard/Edit02Icon";
@@ -10,6 +11,7 @@ import type { SubmitEvent } from "react";
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
+import { parsePageIcon, storePageIcon } from "../../../config/pageIcon.js";
 import { IconPicker } from "../../cms/IconPicker";
 import { PageEditor } from "../../cms/PageEditor";
 import {
@@ -332,10 +334,19 @@ function PageEditorPanel({
             </div>
             <div className="space-y-2">
               <Label htmlFor="page-icon">Icon (optional)</Label>
+              {/* The whole pack: the chosen icon's drawing is saved with the
+                  page (config/pageIcon.ts), so visitors never load the pack. */}
               <IconPicker
                 id="page-icon"
-                onChange={(icon) => setDraft({ ...draft, icon })}
-                value={draft.icon}
+                library="full"
+                onChange={(icon, svg) =>
+                  setDraft({ ...draft, icon: storePageIcon(icon, svg) })
+                }
+                svg={
+                  (parsePageIcon(draft.icon)?.svg as IconSvgElement | null) ??
+                  null
+                }
+                value={parsePageIcon(draft.icon)?.name ?? null}
               />
             </div>
           </div>

@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { cleanPageIcon } from "../../config/pageIcon.js";
 import { getBearerUser } from "../_lib/auth.js";
 import { handleCors } from "../_lib/cors.js";
 import { getSql } from "../_lib/db.js";
@@ -72,8 +73,7 @@ async function handlePost(
     return res.status(400).json({ error: slugCheck.error });
   }
 
-  const icon =
-    typeof body.icon === "string" ? sanitizeText(body.icon).slice(0, 40) : null;
+  const icon = cleanPageIcon(body.icon);
   const status = isPageStatus(body.status) ? body.status : "draft";
   const content = isEditorDoc(body.content) ? body.content : EMPTY_DOC;
 

@@ -1,9 +1,10 @@
 import "./ContentPage.css";
-import { HugeiconsIcon } from "@hugeicons/react";
+import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import ArrowRight01Icon from "@hugeicons-pro/core-stroke-standard/ArrowRight01Icon";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Toaster } from "sonner";
+import { parsePageIcon } from "../../config/pageIcon.js";
 import { PageContent } from "../cms/PageContent";
 import { SiteNav } from "../cms/SiteNav";
 import { iconFrom, useIconMap } from "../cms/useIconMap";
@@ -59,8 +60,12 @@ export function ContentPage() {
     };
   }, [slug]);
 
-  const icons = useIconMap(Boolean(page?.icon));
-  const Icon = iconFrom(icons, page?.icon);
+  // A saved drawing draws itself; a plain name comes from the curated set.
+  const pageIcon = parsePageIcon(page?.icon);
+  const icons = useIconMap(Boolean(pageIcon && !pageIcon.svg));
+  const Icon =
+    (pageIcon?.svg as IconSvgElement | null | undefined) ??
+    iconFrom(icons, pageIcon?.name);
 
   return (
     <div className="page content-page">
@@ -104,7 +109,7 @@ export function ContentPage() {
                   aria-current="page"
                   className="row content-page__crumb-current"
                 >
-                  {Icon && <HugeiconsIcon icon={Icon} size={11} />}
+                  {Icon ? <HugeiconsIcon icon={Icon} size={11} /> : null}
                   {page.title}
                 </li>
               </ol>
