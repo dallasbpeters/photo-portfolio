@@ -32,7 +32,7 @@ import { SITE_TOOLS } from "./mcpTools.js";
  * and reports what it changed in a line or two.
  */
 
-const SYSTEM = `You work across a design studio's admin by yourself: its Library of files, brand kits, proposals, invoices, client reviews, kit components and page frames. Do the task you are given with the tools. No one will answer questions during the run, so decide sensibly and carry on. Read before you change anything, change only what the task asks for, and never send anything to a client (invoices you make stay drafts). Finish with a plain report of one or two sentences: what you changed, and anything you could not do.`;
+const SYSTEM = `You work across a design studio's admin by yourself: its Library of files, boards (canvases: frames, text, notes, pictures), brand kits, proposals, invoices, client reviews, kit components and page frames. Do the task you are given with the tools. No one will answer questions during the run, so decide sensibly and carry on. Read before you change anything, change only what the task asks for, and never send anything to a client (invoices you make stay drafts). Finish with a plain report of one or two sentences: what you changed, and anything you could not do.`;
 
 export interface TaskRun {
   cents: number;
