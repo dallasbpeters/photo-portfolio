@@ -164,6 +164,15 @@ const PARAMS: StudioParam[] = [
     type: "color",
     when: (v) => v.ground === true && v.clouds !== true,
   },
+  {
+    default: 25,
+    key: "groundPad",
+    label: "Background margin",
+    max: 100,
+    min: 0,
+    type: "range",
+    when: (v) => v.ground === true && v.clouds !== true,
+  },
 ];
 
 const num = (value: unknown, or: number) =>
@@ -334,7 +343,11 @@ const stillSvg = (
   size: { height: number | string; width: number | string }
 ) => {
   // Cropped to the ink, with as much room around it as is set.
-  const margin = (num(v.space, 2) / 100) * EM;
+  // A background keeps its own margin round the logo, as a card does; with
+  // none, the frame meets the ink.
+  const grounded = v.ground === true && v.clouds !== true;
+  const margin =
+    (Math.max(num(v.space, 2), grounded ? num(v.groundPad, 25) : 0) / 100) * EM;
   const x = mark.left - margin;
   const y = mark.top - margin;
   const w = mark.right - mark.left + margin * 2;
@@ -344,10 +357,9 @@ const stillSvg = (
   const restInk = v.clouds === true ? ink : color(v.restInk, ink);
   const mint = color(v.bracketColor, palette[0] ?? "#00ab8c");
   const shape = (d: string, fill: string) => `<path d="${d}" fill="${fill}"/>`;
-  const ground =
-    v.ground === true && v.clouds !== true
-      ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${color(v.groundColor, "#ffffff")}"/>`
-      : "";
+  const ground = grounded
+    ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${color(v.groundColor, "#ffffff")}"/>`
+    : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size.width}" height="${size.height}" viewBox="${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" preserveAspectRatio="xMidYMid meet" role="img"><title>${String(v.lead ?? "")}${String(v.rest ?? "")}</title>${ground}${mark.brackets.map((d) => shape(d, mint)).join("")}${mark.lead.map((d) => shape(d, ink)).join("")}${mark.rest.map((d) => shape(d, restInk)).join("")}</svg>`;
 };
 

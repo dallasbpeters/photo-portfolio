@@ -196,3 +196,27 @@ it("frames the logo tight to its ink, with only the room that is set", async () 
   expect(frameOf(20).w).toBeGreaterThan(tight.w);
   document.body.innerHTML = "";
 });
+
+it("keeps a margin round the logo when it has a background", async () => {
+  await Promise.all([fontReady("DM Sans", 600), fontReady("DM Sans", 400)]);
+  const ctx = { height: 300, image: null, palette: ["#00ab8c"], width: 900 };
+  const widthOf = (values: Record<string, string | boolean>) => {
+    const svg = logoTypeTool.render(
+      { ...defaultsOf(logoTypeTool.params), ...values },
+      ctx
+    );
+    return Number(svg.match(VIEW_WIDTH)?.[1]);
+  };
+  const bare = widthOf({ ground: false });
+  const card = widthOf({ ground: true, groundColor: "#ffffff" });
+  expect(card).toBeGreaterThan(bare);
+  const svg = logoTypeTool.render(
+    {
+      ...defaultsOf(logoTypeTool.params),
+      ground: true,
+      groundColor: "#ffffff",
+    },
+    ctx
+  );
+  expect(svg).toContain('fill="#ffffff"');
+});

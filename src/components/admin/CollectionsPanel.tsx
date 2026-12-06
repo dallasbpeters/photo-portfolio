@@ -21,7 +21,7 @@ import {
   AdminRowAction,
 } from "./AdminList";
 import { CollectionClients } from "./CollectionClients";
-import { CollectionSortSelect } from "./CollectionSortSelect";
+import { CollectionToolbar } from "./CollectionUpload";
 import { useConfirm } from "./ConfirmProvider";
 import { GalleryLinks } from "./GalleryLinks";
 
@@ -243,7 +243,7 @@ function CollectionRow({
           {items === null ? <AdminListNote>Loading…</AdminListNote> : null}
           {items?.length === 0 ? (
             <AdminListNote>
-              Empty. Save something into it from a board.
+              Empty. Upload pictures here, or save them from a board.
             </AdminListNote>
           ) : null}
           {items ? (
@@ -255,13 +255,12 @@ function CollectionRow({
             />
           ) : null}
           {items ? <CollectionClients collectionId={collection.id} /> : null}
-          {items && items.length > 1 ? (
-            <div className="mb-3 flex justify-end">
-              <CollectionSortSelect
-                collectionId={collection.id}
-                onSorted={(sorted) => setItems(sorted.items ?? [])}
-              />
-            </div>
+          {items ? (
+            <CollectionToolbar
+              collectionId={collection.id}
+              items={items}
+              setItems={setItems}
+            />
           ) : null}
           {items && items.length > 0 ? (
             <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
