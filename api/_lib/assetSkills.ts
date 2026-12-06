@@ -14,6 +14,9 @@ import {
 import {
   importedSkill,
   parseSkillMd,
+  rawSkillUrl,
+  skillPathIn,
+  skillSearchOf,
   skillSourceUrls,
 } from "../../config/skillImport.js";
 import type { Sql } from "./assetLibrary.js";
@@ -221,6 +224,44 @@ const runAgentNow = async (
 /** How long one GitHub file may take before the next is tried. */
 const FETCH_MS = 8000;
 
+const readText = (url: string): Promise<string | null> =>
+  fetch(url, { signal: AbortSignal.timeout(FETCH_MS) })
+    .then((res) => (res.ok ? res.text() : null))
+    .catch(() => null);
+
+/**
+ * The skill's SKILL.md found anywhere in its repo, from GitHub's list of the
+ * repo's files (one request; GITHUB_TOKEN raises GitHub's limit if set).
+ */
+const searchRepo = async (source: string): Promise<string | null> => {
+  const search = skillSearchOf(source);
+  if (!search) {
+    return null;
+  }
+  const token = process.env.GITHUB_TOKEN?.trim();
+  const res = await fetch(
+    `https://api.github.com/repos/${search.owner}/${search.repo}/git/trees/HEAD?recursive=1`,
+    {
+      headers: {
+        Accept: "application/vnd.github+json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      signal: AbortSignal.timeout(FETCH_MS),
+    }
+  ).catch(() => null);
+  if (!res?.ok) {
+    return null;
+  }
+  const data = (await res.json().catch(() => ({}))) as {
+    tree?: { path?: unknown }[];
+  };
+  const paths = (data.tree ?? [])
+    .map((entry) => entry.path)
+    .filter((path): path is string => typeof path === "string");
+  const skillFile = skillPathIn(paths, search.name);
+  return skillFile ? rawSkillUrl(search, skillFile) : null;
+};
+
 /**
  * A skill from GitHub (config/skillImport.ts): the first SKILL.md the source
  * names that can be read, saved with the result asked for.
@@ -243,14 +284,21 @@ const importSkill = async (
       status: 400,
     };
   }
-  for (const url of urls) {
+  const found = [...urls];
+  for (let i = 0; i < found.length; i += 1) {
+    const url = found[i] ?? "";
     // biome-ignore lint/performance/noAwaitInLoops: the first that reads wins
-    const text = await fetch(url, { signal: AbortSignal.timeout(FETCH_MS) })
-      .then((res) => (res.ok ? res.text() : null))
-      .catch(() => null);
+    const text = await readText(url);
     const parsed = text ? parseSkillMd(text.slice(0, 200_000)) : null;
     if (parsed) {
       return await saveSkill(sql, { skill: importedSkill(parsed, output) });
+    }
+    // Not where skills usually sit: look through the repo's files once.
+    if (i === found.length - 1 && found.length === urls.length) {
+      const deep = await searchRepo(source);
+      if (deep) {
+        found.push(deep);
+      }
     }
   }
   return {

@@ -90,3 +90,35 @@ it("reads --skill with a whole repo's link", () => {
     )
   ).toEqual(skillSourceUrls("acme/tools@alt-text"));
 });
+
+it("finds a skill deep in a repo by its folder's name", async () => {
+  const { skillPathIn, skillSearchOf, rawSkillUrl } = await import(
+    "../../config/skillImport"
+  );
+  const paths = [
+    "README.md",
+    "examples/deploy-content-writer/skills/social-media/SKILL.md",
+    "examples/content-builder-agent/skills/social-media/SKILL.md",
+    "examples/content-builder-agent/skills/blog-post/SKILL.md",
+  ];
+  const search = skillSearchOf(
+    "npx skills add https://github.com/acme/agents --skill social-media"
+  );
+  expect(search).toEqual({
+    name: "social-media",
+    owner: "acme",
+    repo: "agents",
+  });
+  const path = skillPathIn(paths, search?.name ?? null);
+  expect(path).toBe(
+    "examples/deploy-content-writer/skills/social-media/SKILL.md"
+  );
+  expect(skillPathIn(paths, null)).toBeNull();
+  expect(skillPathIn(["one/SKILL.md"], null)).toBe("one/SKILL.md");
+  expect(
+    rawSkillUrl({ name: null, owner: "acme", repo: "agents" }, "../x")
+  ).toBeNull();
+  expect(
+    skillSearchOf("https://github.com/acme/agents/blob/main/SKILL.md")
+  ).toBeNull();
+});

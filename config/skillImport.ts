@@ -151,6 +151,63 @@ export const skillSourceUrls = (input: string): string[] => {
   return clean === null ? [] : [raw(owner, repo, "HEAD", skillFileAt(clean))];
 };
 
+/** A repo and the skill named in it, for looking through the repo's files. */
+export interface SkillSearch {
+  name: string | null;
+  owner: string;
+  repo: string;
+}
+
+/**
+ * The repo and skill a source names, for when no file is where it usually
+ * is: skills often sit deep in a repo (examples/agent/skills/name/SKILL.md),
+ * and the skills tool finds them anywhere. Null for a link to one file.
+ */
+export const skillSearchOf = (input: string): SkillSearch | null => {
+  const source = sourceOfCommand(input).replace(GIT_SUFFIX, "");
+  const link = GITHUB_URL.exec(source);
+  if (link) {
+    const [, owner = "", repo = "", ref] = link;
+    return ref ? null : { name: null, owner, repo };
+  }
+  const short = SHORT.exec(source);
+  if (!short) {
+    return null;
+  }
+  const [, owner = "", repo = "", name, path] = short;
+  return path || !(PART.test(owner) && PART.test(repo))
+    ? null
+    : { name: name ?? null, owner, repo };
+};
+
+/**
+ * The SKILL.md a repo's file list holds for a skill: the one in a folder of
+ * that name, nearest the top; with no name, the repo's only SKILL.md.
+ */
+export const skillPathIn = (
+  paths: string[],
+  name: string | null
+): string | null => {
+  const skills = paths.filter((path) => path.endsWith("/SKILL.md"));
+  if (!name) {
+    return skills.length === 1 ? (skills[0] ?? null) : null;
+  }
+  const wanted = `/${name.toLowerCase()}/skill.md`;
+  const found = skills
+    .filter((path) => `/${path.toLowerCase()}`.endsWith(wanted))
+    .sort((a, b) => a.split("/").length - b.split("/").length);
+  return found[0] ?? null;
+};
+
+/** The raw address of a file found in a repo's list. */
+export const rawSkillUrl = (
+  search: SkillSearch,
+  path: string
+): string | null =>
+  cleanPath(path) === path
+    ? raw(search.owner, search.repo, "HEAD", path)
+    : null;
+
 const FRONT_MATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/;
 const FIELD = /^(name|description):\s*(.*)$/;
 const QUOTES = /^(["'])(.*)\1$/;
