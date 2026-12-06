@@ -7,9 +7,11 @@ import {
   cleanAgent,
   cleanSkill,
   isDue,
+  isTaskSkill,
   SKILL_BATCH,
   SKILL_OUTPUTS,
   type SkillOutput,
+  TASK_MAX_FILES,
 } from "../../config/assetSkills.js";
 import {
   importedSkill,
@@ -19,6 +21,7 @@ import {
   skillSearchOf,
   skillSourceUrls,
 } from "../../config/skillImport.js";
+import { runTask } from "./agentTask.js";
 import type { Sql } from "./assetLibrary.js";
 import { parseJsonBody } from "./parseBody.js";
 import { assetsByUrl, runAgent, runSkillOn } from "./skillRunner.js";
@@ -40,8 +43,11 @@ export interface Answer {
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-/** Inside the function's 60 seconds, with room to write the summary. */
-const RUN_MS = 45_000;
+/**
+ * Inside the function's 300 seconds (api/collections/index.ts), with room to
+ * write the summary: a task with the app's tools takes minutes, not seconds.
+ */
+const RUN_MS = 240_000;
 
 /** Postgres's "relation does not exist": the patch has not been run here. */
 const isMissingTable = (err: unknown): boolean =>
@@ -188,9 +194,23 @@ const runSkill = async (
   if (!skill) {
     return { body: { error: "That skill is gone" }, status: 404 };
   }
-  const urls = (Array.isArray(body.urls) ? body.urls : [])
-    .filter((url): url is string => typeof url === "string")
-    .slice(0, SKILL_BATCH);
+  const given = (Array.isArray(body.urls) ? body.urls : []).filter(
+    (url): url is string => typeof url === "string"
+  );
+  if (isTaskSkill(skill)) {
+    // A task runs once, handed every file chosen (none is fine).
+    const run = await runTask(
+      sql,
+      skill,
+      given.slice(0, TASK_MAX_FILES),
+      Date.now() + RUN_MS
+    );
+    return {
+      body: { done: 1, failed: 0, report: run.report, skipped: 0 },
+      status: 200,
+    };
+  }
+  const urls = given.slice(0, SKILL_BATCH);
   if (urls.length === 0) {
     return { body: { error: "Pick some files" }, status: 400 };
   }

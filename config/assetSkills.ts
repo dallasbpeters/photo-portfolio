@@ -16,10 +16,12 @@ export const SKILL_OUTPUTS = [
   "title",
   "notes",
   "check",
+  "actions",
 ] as const;
 export type SkillOutput = (typeof SKILL_OUTPUTS)[number];
 
 export const SKILL_OUTPUT_LABELS: Record<SkillOutput, string> = {
+  actions: "Does tasks with the app's tools",
   alt: "Writes alt text",
   check: "Checks: pass or fail",
   notes: "Writes notes",
@@ -69,6 +71,8 @@ export interface AssetAgent {
 export interface SkillRunResult {
   done: number;
   failed: number;
+  /** What a task did, in its own words (a skill that does tasks). */
+  report?: string;
   /** Files it could not read: clips, and pictures Claude can't open. */
   skipped: number;
 }
@@ -163,8 +167,25 @@ export const isDue = (agent: AssetAgent, now: Date): boolean => {
   return now.getTime() - Date.parse(agent.lastRunAt) >= every - SLACK_MS;
 };
 
+/**
+ * A skill that does tasks: run once with the app's tools (api/_lib/
+ * agentTask.ts), not picture by picture. Its files, when it has any, are what
+ * it is given to work on.
+ */
+export const isTaskSkill = (skill: Pick<AssetSkill, "output">): boolean =>
+  skill.output === "actions";
+
+/** The most a task may spend in one run, in cents: Claude and any paid node. */
+export const TASK_SPEND_CENTS = 200;
+/** The most tool calls one run of a task makes. */
+export const TASK_MAX_STEPS = 30;
+/** The most files a task is handed at once. */
+export const TASK_MAX_FILES = 100;
+
 /** What Claude is told to return, by the skill's kind of result. */
 const SHAPE: Record<SkillOutput, string> = {
+  // Not asked per picture: a task runs once with the app's tools (agentTask).
+  actions: "",
   alt: 'Return {"text": string}: alt text, under 160 characters, no "image of".',
   check:
     'Return {"pass": boolean, "reason": string}: whether it passes, and why in one plain sentence.',

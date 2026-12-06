@@ -44,6 +44,23 @@ export function AssetBulkBar({
   const skills = skillState?.skills ?? [];
   const runSkill = async (skillId: string) => {
     const skill = skills.find((s) => s.id === skillId);
+    if (skill?.output === "actions") {
+      const taskToast = toast.loading(`${skill.name}: working…`);
+      try {
+        const done = await assetSkillsApi.runTask(skillId, urls);
+        toast.success(skill.name, {
+          description: done.report,
+          duration: 15_000,
+          id: taskToast,
+        });
+        onRan();
+      } catch (e) {
+        toast.error(e instanceof Error ? e.message : "The task couldn't run", {
+          id: taskToast,
+        });
+      }
+      return;
+    }
     const toastId = toast.loading(`${skill?.name}: 0 of ${urls.length}`);
     try {
       const done = await assetSkillsApi.runSkill(skillId, urls, (n) =>

@@ -1,0 +1,127 @@
+import { createAnthropic } from "@ai-sdk/anthropic";
+import {
+  generateText,
+  type JSONSchema7,
+  jsonSchema,
+  type StepResult,
+  stepCountIs,
+  type ToolSet,
+  tool,
+} from "ai";
+import {
+  type AssetSkill,
+  TASK_MAX_STEPS,
+  TASK_SPEND_CENTS,
+} from "../../config/assetSkills.js";
+import { AGENT_MODEL } from "../../config/canvasAgent.js";
+import type { Sql } from "./assetLibrary.js";
+import { centsOfUsage } from "./canvasAgent.js";
+import { claudeToken } from "./claudeAuth.js";
+import { ToolError } from "./mcp.js";
+import { SITE_TOOLS } from "./mcpTools.js";
+
+/**
+ * A skill that does tasks (config/assetSkills.ts, output "actions"): Claude
+ * with the skill's instruction and every tool the app gives the MCP
+ * (api/_lib/mcpTools.ts): the Library, brand kits, proposals, invoices,
+ * reviews, kit nodes and page frames. One registry, so a tool added for the
+ * MCP is an agent's tool too.
+ *
+ * Nobody answers questions during a run, so it works to the end by itself,
+ * stopping at TASK_MAX_STEPS tool rounds, TASK_SPEND_CENTS or the deadline,
+ * and reports what it changed in a line or two.
+ */
+
+const SYSTEM = `You work across a design studio's admin by yourself: its Library of files, brand kits, proposals, invoices, client reviews, kit components and page frames. Do the task you are given with the tools. No one will answer questions during the run, so decide sensibly and carry on. Read before you change anything, change only what the task asks for, and never send anything to a client (invoices you make stay drafts). Finish with a plain report of one or two sentences: what you changed, and anything you could not do.`;
+
+export interface TaskRun {
+  cents: number;
+  report: string;
+  steps: number;
+}
+
+/** The app's tools for the AI SDK, run here on the server. */
+const appTools = (sql: Sql): ToolSet =>
+  Object.fromEntries(
+    SITE_TOOLS.map((t) => [
+      t.name,
+      tool({
+        description: t.description,
+        execute: async (args: unknown) => {
+          try {
+            return await t.run(
+              (args && typeof args === "object" ? args : {}) as Record<
+                string,
+                unknown
+              >,
+              { sql }
+            );
+          } catch (err) {
+            // A tool's own failure is a result Claude can read and work round.
+            return {
+              error:
+                err instanceof ToolError
+                  ? err.message
+                  : "That didn't work just now.",
+            };
+          }
+        },
+        inputSchema: jsonSchema(t.inputSchema as JSONSchema7),
+      }),
+    ])
+  );
+
+/** What the steps so far have cost, in cents. */
+const spent = (steps: StepResult<ToolSet>[]): number =>
+  steps.reduce((sum, step) => sum + centsOfUsage(step.usage), 0);
+
+/** The task, as Claude is given it: the instruction, the files, the date. */
+export const taskPrompt = (
+  skill: Pick<AssetSkill, "instruction" | "name">,
+  urls: string[],
+  today: string
+): string =>
+  [
+    `Today is ${today}. Your task, "${skill.name}":`,
+    skill.instruction,
+    urls.length > 0
+      ? `Work on these Library files:\n${urls.map((url) => `- ${url}`).join("\n")}`
+      : "",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+
+/** One run of a task, to its end or its limits. */
+export const runTask = async (
+  sql: Sql,
+  skill: Pick<AssetSkill, "instruction" | "name">,
+  urls: string[],
+  deadline: number
+): Promise<TaskRun> => {
+  const token = await claudeToken();
+  if (!(token || process.env.ANTHROPIC_API_KEY)) {
+    throw new Error("Claude is not configured for this deployment");
+  }
+  const anthropic = token
+    ? createAnthropic({ authToken: token })
+    : createAnthropic();
+  const result = await generateText({
+    abortSignal: AbortSignal.timeout(Math.max(5000, deadline - Date.now())),
+    maxOutputTokens: 4000,
+    model: anthropic(AGENT_MODEL),
+    prompt: taskPrompt(skill, urls, new Date().toISOString().slice(0, 10)),
+    stopWhen: [
+      stepCountIs(TASK_MAX_STEPS),
+      ({ steps }) => spent(steps) >= TASK_SPEND_CENTS,
+    ],
+    system: SYSTEM,
+    tools: appTools(sql),
+  });
+  return {
+    cents: spent(result.steps),
+    report:
+      result.text.trim().slice(0, 500) ||
+      "Stopped before writing a report (it reached its step or spending limit).",
+    steps: result.steps.length,
+  };
+};

@@ -90,6 +90,15 @@ export const assetSkillsApi = {
     await runFrom(0);
     return total;
   },
+  /**
+   * A skill that does tasks, once, handed every file chosen: a task is not
+   * split into batches the way a picture-by-picture skill is.
+   */
+  runTask: async (skillId: string, urls: string[]): Promise<SkillRunResult> =>
+    await post(
+      { action: "skills.run", skillId, urls },
+      "The task could not run"
+    ),
   saveAgent: async (
     agent: Omit<AssetAgent, "id" | "lastRunAt" | "lastSummary">,
     id?: string

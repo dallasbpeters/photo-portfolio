@@ -196,7 +196,8 @@ async function handlePost(
   return res.status(201).json(rowToCollectionDto(created, []));
 }
 
-export const config = { maxDuration: 60 };
+// Long enough for an agent doing a task with the app's tools (agentTask.ts).
+export const config = { maxDuration: 300 };
 
 /*
  * Wrapped so describing images can reach Claude with this request's Vercel

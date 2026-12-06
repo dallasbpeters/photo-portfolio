@@ -104,7 +104,7 @@ function SkillForm({
   );
 }
 
-function SkillList({
+export function SkillList({
   onChange,
   skills,
 }: {

@@ -6,6 +6,7 @@ import {
 import {
   type AssetAgent,
   type AssetSkill,
+  isTaskSkill,
   NEEDS_ATTENTION_TAG,
   parseSkillReply,
   SKILL_BATCH,
@@ -14,7 +15,9 @@ import {
   type SkillReply,
   type SkillRunResult,
   skillPrompt,
+  TASK_MAX_FILES,
 } from "../../config/assetSkills.js";
+import { runTask } from "./agentTask.js";
 import {
   listAssets,
   listViews,
@@ -92,7 +95,7 @@ const runOne = async (
   skill: AssetSkill,
   asset: LibraryAsset,
   actorId: string | null
-): Promise<keyof SkillRunResult> => {
+): Promise<"done" | "failed" | "skipped"> => {
   if (!readable(asset)) {
     await remember(sql, skill.id, asset.url, false);
     return "skipped";
@@ -180,6 +183,7 @@ const pendingFor = async (
 };
 
 const VERB: Record<SkillOutput, string> = {
+  actions: "Worked on",
   alt: "Wrote alt text for",
   check: "Checked",
   notes: "Wrote notes for",
@@ -202,6 +206,44 @@ export const summaryOf = (
     .filter(Boolean)
     .join(" · ");
 
+/**
+ * An agent whose skill does tasks: one run with the app's tools, handed its
+ * saved view's files when it has one. A task is not done per file, so it
+ * runs whole each time it is due.
+ */
+const runTaskAgent = async (
+  sql: Sql,
+  agent: AssetAgent,
+  skill: AssetSkill,
+  deadline: number
+): Promise<{ left: number; result: SkillRunResult; summary: string }> => {
+  const [{ assets }, views] = await Promise.all([
+    agent.viewId ? listAssets(sql) : Promise.resolve({ assets: [] }),
+    agent.viewId ? listViews(sql) : Promise.resolve([]),
+  ]);
+  const view = views.find((v) => v.id === agent.viewId);
+  const urls = view
+    ? applyFilters(assets, view.filters)
+        .slice(0, TASK_MAX_FILES)
+        .map((asset) => asset.url)
+    : [];
+  let summary: string;
+  let result: SkillRunResult;
+  try {
+    const run = await runTask(sql, skill, urls, deadline);
+    summary = run.report.slice(0, 300);
+    result = { done: 1, failed: 0, report: run.report, skipped: 0 };
+  } catch (err) {
+    summary = `Failed: ${err instanceof Error ? err.message : "the task could not run"}`;
+    result = { done: 0, failed: 1, skipped: 0 };
+  }
+  await sql`
+    UPDATE asset_agents SET last_run_at = now(), last_summary = ${summary}
+    WHERE id = ${agent.id}
+  `;
+  return { left: 0, result, summary };
+};
+
 /** One agent's turn, until its files run out or the time does. */
 export const runAgent = async (
   sql: Sql,
@@ -210,6 +252,9 @@ export const runAgent = async (
   actorId: string | null,
   deadline: number
 ): Promise<{ left: number; result: SkillRunResult; summary: string }> => {
+  if (isTaskSkill(skill)) {
+    return await runTaskAgent(sql, agent, skill, deadline);
+  }
   const pending = await pendingFor(sql, agent);
   const result: SkillRunResult = { done: 0, failed: 0, skipped: 0 };
   // One batch after another, each started only once the last has finished.
