@@ -230,13 +230,24 @@ function ShaderFields({
         {section.shader ? `Shader: ${section.shader.name}` : "Add a shader"}
       </button>
       {section.shader ? (
-        <PageNumber
-          label="Shader opacity (%)"
-          max={100}
-          min={0}
-          onChange={(shaderOpacity) => change({ shaderOpacity })}
-          value={section.shaderOpacity ?? 40}
-        />
+        <>
+          <button
+            className="page-builder__button"
+            onClick={() =>
+              change({ shader: undefined, shaderOpacity: undefined })
+            }
+            type="button"
+          >
+            Remove shader
+          </button>
+          <PageNumber
+            label="Shader opacity (%)"
+            max={100}
+            min={0}
+            onChange={(shaderOpacity) => change({ shaderOpacity })}
+            value={section.shaderOpacity ?? 40}
+          />
+        </>
       ) : null}
       <ShaderDesignerDialog
         library={
