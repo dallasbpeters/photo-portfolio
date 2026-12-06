@@ -8,8 +8,9 @@ import { PageField } from "./PageFields";
 import "./CardShaderField.css";
 
 /**
- * A card's shader (Stage Menu's cards): what it is now, and one button that
- * opens the shader designer, where it is picked and designed in one place.
+ * A card's shader (Stage Menu's cards): what it is now, a button that opens
+ * the shader designer, where it is picked and designed in one place, and one
+ * that takes it off.
  */
 export function CardShaderField({
   value,
@@ -35,6 +36,15 @@ export function CardShaderField({
         >
           {current ? "Design" : "Add shader"}
         </button>
+        {current ? (
+          <button
+            className="page-builder__button"
+            onClick={() => onChange(null)}
+            type="button"
+          >
+            Remove
+          </button>
+        ) : null}
       </div>
       <ShaderDesignerDialog
         library={kit ? { name: "Brand", shaders: kit.shaders } : undefined}
