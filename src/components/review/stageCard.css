@@ -17,7 +17,7 @@
 }
 .stage-card-copy {
   position: relative;
-  max-width: 62rem;
+  max-width: 90rem;
   font-family: system-ui, sans-serif;
 }
 .stage-card-copy h1,
@@ -36,7 +36,7 @@
   text-align: var(--card-text-align, start);
 }
 .stage-card-copy p {
-  max-width: 65ch;
+  max-width: 80ch;
   margin: 1em 0;
   /* Its reading width sits where its words do (stageCardMarkup.tsx). */
   margin-inline: var(--card-p-inline, 0 auto);
