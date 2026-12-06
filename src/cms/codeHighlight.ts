@@ -8,6 +8,46 @@ import { common, createLowlight } from "lowlight";
  */
 export const lowlight = createLowlight(common);
 
+/**
+ * A shell command: the first word of a line, or after &&, ||, | or ; — but
+ * not the shell's own words (if, for, done…), which bash colors itself.
+ */
+const SHELL_COMMAND =
+  /(?<=(?:^|&&|\|\||[|;(])[ \t]*)(?!(?:if|then|else|elif|fi|for|while|until|do|done|case|esac|function|in|select|time)\b)[A-Za-z_.~/][\w.+/-]*/;
+
+/** A command's flag: -m, --port. */
+const SHELL_FLAG = /(?<=\s)--?[A-Za-z][\w-]*/;
+
+/**
+ * Bash, with the command on each line in color.
+ *
+ * highlight.js colors only bash's keywords, strings, comments and variables,
+ * so "pnpm install" or "git push origin main" — most of what a page shows
+ * in a shell block — came out with no color at all. Here the command (the
+ * first word of a line, or after &&, ||, | or ;) and its flags are colored
+ * too. Registered as "bash", so "sh", "zsh" and "shell" get it as well.
+ */
+const shellWithCommands: typeof common.bash = (hljs) => {
+  const bash = common.bash(hljs);
+  return {
+    ...bash,
+    contains: [
+      {
+        begin: SHELL_COMMAND,
+        className: "title",
+        relevance: 0,
+      },
+      {
+        begin: SHELL_FLAG,
+        className: "attr",
+        relevance: 0,
+      },
+      ...(bash.contains ?? []),
+    ],
+  };
+};
+lowlight.register({ bash: shellWithCommands });
+
 interface HastNode {
   children?: HastNode[];
   properties?: { className?: string[] };

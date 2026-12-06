@@ -2,7 +2,8 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import TextAlignCenterIcon from "@hugeicons-pro/core-stroke-standard/TextAlignCenterIcon";
 import TextAlignLeftIcon from "@hugeicons-pro/core-stroke-standard/TextAlignLeftIcon";
 import TextAlignRightIcon from "@hugeicons-pro/core-stroke-standard/TextAlignRightIcon";
-import type { Editor } from "@tiptap/react";
+import { type Editor, useEditorState } from "@tiptap/react";
+import { OptionSelect } from "../components/ui/option-select";
 import type { ImageAlign } from "./imageAttributes";
 import { IMAGE_WIDTHS } from "./imageAttributes";
 import "../styles/adminChrome.css";
@@ -32,6 +33,8 @@ export interface MediaToolbarState {
   imageAlign: ImageAlign | null;
   imageAlt: string;
   imageWidth: number | null;
+  /** The caret is in a code block: the row offers its language. */
+  isCodeBlock?: boolean;
   isImage: boolean;
   isVideo: boolean;
   videoAlign: ImageAlign | null;
@@ -78,6 +81,66 @@ function Row({
       <span className="media-toolbar__group-label">{label}</span>
       {children}
     </div>
+  );
+}
+
+/**
+ * The languages a code block can name. "Guess" leaves it to the highlighter,
+ * which can guess wrong on a short block: two shell commands read as CSS.
+ */
+const CODE_LANGUAGES = [
+  { label: "Guess", value: "auto" },
+  { label: "Shell (bash, zsh)", value: "bash" },
+  { label: "HTML", value: "xml" },
+  { label: "CSS", value: "css" },
+  { label: "JavaScript", value: "javascript" },
+  { label: "TypeScript", value: "typescript" },
+  { label: "JSON", value: "json" },
+  { label: "Markdown", value: "markdown" },
+  { label: "Python", value: "python" },
+  { label: "Ruby", value: "ruby" },
+  { label: "SQL", value: "sql" },
+  { label: "YAML", value: "yaml" },
+  { label: "Plain text", value: "plaintext" },
+];
+
+/** The code block's language, read on its own so a change shows at once. */
+function CodeLanguageRow({ editor }: { editor: Editor }) {
+  const language = useEditorState({
+    editor,
+    selector: ({ editor: e }) => e.getAttributes("codeBlock").language ?? null,
+  });
+  // "sh", "zsh" or "html" from a pasted fence: shown as the entry it is.
+  const aliases: Record<string, string> = {
+    html: "xml",
+    sh: "bash",
+    shell: "bash",
+    zsh: "bash",
+  };
+  const value = language ? (aliases[language] ?? language) : "auto";
+  const known = CODE_LANGUAGES.some((option) => option.value === value);
+  return (
+    <Row label="Code">
+      <OptionSelect
+        aria-label="Code language"
+        onValueChange={(next) =>
+          editor
+            .chain()
+            .focus()
+            .updateAttributes("codeBlock", {
+              language: next === "auto" ? null : next,
+            })
+            .run()
+        }
+        options={
+          known
+            ? CODE_LANGUAGES
+            : [...CODE_LANGUAGES, { label: String(language), value }]
+        }
+        size="sm"
+        value={value}
+      />
+    </Row>
   );
 }
 
@@ -162,6 +225,10 @@ export function MediaToolbar({
         </label>
       </Row>
     );
+  }
+
+  if (state.isCodeBlock) {
+    return <CodeLanguageRow editor={editor} />;
   }
 
   if (!state.isVideo) {
