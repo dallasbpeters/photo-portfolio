@@ -97,7 +97,17 @@ const syncPages = async (
     if (!content) {
       return null;
     }
-    await pagesApi.update(page.slug, { content });
+    // The page's save replaces every field (api/pages/[slug].ts): one left
+    // out is not kept but reset — no status is a draft, no icon is none.
+    // So the page goes back whole, with only its content new.
+    await pagesApi.update(page.slug, {
+      content,
+      icon: page.icon,
+      order: page.order,
+      slug: page.slug,
+      status: page.status,
+      title: page.title,
+    });
     return page.title;
   };
   const titles = await Promise.all(

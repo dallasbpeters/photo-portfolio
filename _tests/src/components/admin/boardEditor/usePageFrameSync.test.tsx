@@ -20,7 +20,7 @@ const frame = {
   y: 0,
 } as unknown as BoardItem;
 
-const saved: { slug: string; content: unknown }[] = [];
+const saved: { slug: string; content: unknown; input: object }[] = [];
 let pageContent: unknown = null;
 
 vi.mock("../../../../../src/services/portfolioService", async (real) => ({
@@ -29,10 +29,17 @@ vi.mock("../../../../../src/services/portfolioService", async (real) => ({
   >()),
   pagesApi: {
     get: () =>
-      Promise.resolve({ content: pageContent, slug: "about", title: "About" }),
+      Promise.resolve({
+        content: pageContent,
+        icon: "Atom01Icon",
+        order: 2,
+        slug: "about",
+        status: "published",
+        title: "About",
+      }),
     list: () => Promise.resolve([{ slug: "about", title: "About" }]),
     update: (slug: string, input: { content: unknown }) => {
-      saved.push({ content: input.content, slug });
+      saved.push({ content: input.content, input, slug });
       return Promise.resolve({});
     },
   },
@@ -80,6 +87,14 @@ it("draws a changed frame again and saves the page", async () => {
   const text = JSON.stringify(saved[0]?.content);
   expect(text).toContain("redrawn.png");
   expect(text).toContain("My caption");
+  // Sent whole: the save resets any field left out.
+  expect(saved[0]?.input).toMatchObject({
+    icon: "Atom01Icon",
+    order: 2,
+    slug: "about",
+    status: "published",
+    title: "About",
+  });
   await close();
 });
 
