@@ -32,7 +32,7 @@ const withPanel = (panel: Record<string, unknown>) => ({
       slot: { elements: [{ id: "p", kind: "panel", ...panel }] },
     },
   ]),
-  version: 1,
+  version: 1 as const,
   width: 900,
 });
 
