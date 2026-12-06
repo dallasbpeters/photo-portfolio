@@ -230,7 +230,7 @@ const runTaskAgent = async (
   let summary: string;
   let result: SkillRunResult;
   try {
-    const run = await runTask(sql, skill, urls, deadline);
+    const run = await runTask(sql, skill, urls, deadline, agent.target);
     summary = run.report.slice(0, 300);
     result = { done: 1, failed: 0, report: run.report, skipped: 0 };
   } catch (err) {

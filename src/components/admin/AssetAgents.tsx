@@ -17,6 +17,12 @@ import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import { Input } from "../ui/input";
 import { OptionSelect } from "../ui/option-select";
+import {
+  AgentTarget,
+  fromTargetValue,
+  targetValue,
+  useAgentTargets,
+} from "./AgentTarget";
 
 const SCHEDULE_OPTIONS = AGENT_SCHEDULES.map((value) => ({
   label: AGENT_SCHEDULE_LABELS[value],
@@ -52,8 +58,12 @@ function AgentForm({
     name: "",
     schedule: "daily",
     skillId: skills[0]?.id ?? "",
+    target: null,
     viewId: null,
   });
+  const targets = useAgentTargets(views);
+  const isTask =
+    skills.find((s) => s.id === value.skillId)?.output === "actions";
   const save = async () => {
     try {
       const skill = skills.find((s) => s.id === value.skillId);
@@ -83,21 +93,33 @@ function AgentForm({
           value={value.skillId}
           width="fit"
         />
-        <OptionSelect
-          aria-label="Files it works on"
-          onValueChange={(viewId) =>
-            setValue({
-              ...value,
-              viewId: viewId === EVERYTHING ? null : viewId,
-            })
-          }
-          options={[
-            { label: "The whole library", value: EVERYTHING },
-            ...views.map((v) => ({ label: `View: ${v.name}`, value: v.id })),
-          ]}
-          value={value.viewId ?? EVERYTHING}
-          width="fit"
-        />
+        {/* A task works anywhere in the app; a picture skill on files. */}
+        {isTask ? (
+          <AgentTarget
+            onChange={(next) =>
+              setValue({ ...value, ...fromTargetValue(next) })
+            }
+            options={targets}
+            value={targetValue(value.target, value.viewId)}
+          />
+        ) : (
+          <OptionSelect
+            aria-label="Files it works on"
+            onValueChange={(viewId) =>
+              setValue({
+                ...value,
+                target: null,
+                viewId: viewId === EVERYTHING ? null : viewId,
+              })
+            }
+            options={[
+              { label: "The whole library", value: EVERYTHING },
+              ...views.map((v) => ({ label: `View: ${v.name}`, value: v.id })),
+            ]}
+            value={value.viewId ?? EVERYTHING}
+            width="fit"
+          />
+        )}
         <OptionSelect
           aria-label="How often"
           onValueChange={(schedule) =>
@@ -141,6 +163,16 @@ function AgentRow({
   const [running, setRunning] = useState(false);
   const skill = skills.find((s) => s.id === agent.skillId);
   const view = views.find((v) => v.id === agent.viewId);
+  const targets = useAgentTargets(views);
+  // A task names its target; a picture skill, the files it works on.
+  const files = view ? `view ${view.name}` : "whole library";
+  const task = targets.find(
+    (t) => t.value === targetValue(agent.target, agent.viewId)
+  );
+  const where =
+    skill?.output === "actions"
+      ? (task?.label ?? "Anywhere in the app")
+      : files;
   // Run now: a turn per request, until its files are done.
   const run = async () => {
     setRunning(true);
@@ -180,8 +212,7 @@ function AgentRow({
       <div className="asset-skills__text">
         <strong>{agent.name}</strong>
         <span className="asset-skills__meta">
-          {skill?.name ?? "A deleted skill"} ·{" "}
-          {view ? `view ${view.name}` : "whole library"} ·{" "}
+          {skill?.name ?? "A deleted skill"} · {where} ·{" "}
           {AGENT_SCHEDULE_LABELS[agent.schedule]}
         </span>
         <span className="asset-skills__meta">

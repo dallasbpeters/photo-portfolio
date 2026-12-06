@@ -34,3 +34,13 @@ it("knows a task skill, and gives the MCP and tasks the Library tools", () => {
   }
   expect(new Set(names).size).toBe(names.length);
 });
+
+it("tells a task agent what it works on", () => {
+  const prompt = taskPrompt(
+    { instruction: "Tidy it.", name: "Tidy" },
+    [],
+    "2026-12-06",
+    "board:abc-123"
+  );
+  expect(prompt).toContain("Work on the board abc-123.");
+});

@@ -76,14 +76,25 @@ const spent = (steps: StepResult<ToolSet>[]): number =>
   steps.reduce((sum, step) => sum + centsOfUsage(step.usage), 0);
 
 /** The task, as Claude is given it: the instruction, the files, the date. */
+/** What a target names, for the task: "board:<id>" → the board <id>. */
+const TARGET_WORDS: Record<string, string> = {
+  board: "Work on the board",
+  kit: "Work on the brand kit",
+  page: "Work on the page with the address",
+};
+
 export const taskPrompt = (
   skill: Pick<AssetSkill, "instruction" | "name">,
   urls: string[],
-  today: string
+  today: string,
+  target: string | null = null
 ): string =>
   [
     `Today is ${today}. Your task, "${skill.name}":`,
     skill.instruction,
+    target
+      ? `${TARGET_WORDS[target.split(":")[0] ?? ""] ?? "Work on"} ${target.slice(target.indexOf(":") + 1)}.`
+      : "",
     urls.length > 0
       ? `Work on these Library files:\n${urls.map((url) => `- ${url}`).join("\n")}`
       : "",
@@ -96,7 +107,9 @@ export const runTask = async (
   sql: Sql,
   skill: Pick<AssetSkill, "instruction" | "name">,
   urls: string[],
-  deadline: number
+  deadline: number,
+  /** What the agent works on (config/assetSkills.ts AGENT_TARGET). */
+  target: string | null = null
 ): Promise<TaskRun> => {
   const token = await claudeToken();
   if (!(token || process.env.ANTHROPIC_API_KEY)) {
@@ -109,7 +122,12 @@ export const runTask = async (
     abortSignal: AbortSignal.timeout(Math.max(5000, deadline - Date.now())),
     maxOutputTokens: 4000,
     model: anthropic(AGENT_MODEL),
-    prompt: taskPrompt(skill, urls, new Date().toISOString().slice(0, 10)),
+    prompt: taskPrompt(
+      skill,
+      urls,
+      new Date().toISOString().slice(0, 10),
+      target
+    ),
     stopWhen: [
       stepCountIs(TASK_MAX_STEPS),
       ({ steps }) => spent(steps) >= TASK_SPEND_CENTS,

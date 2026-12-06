@@ -69,6 +69,7 @@ interface AgentRow {
   name: string;
   schedule: string;
   skill_id: string;
+  target: string | null;
   view_id: string | null;
 }
 
@@ -87,6 +88,7 @@ const toAgent = (row: AgentRow): AssetAgent => ({
   name: row.name,
   schedule: row.schedule as AgentSchedule,
   skillId: row.skill_id,
+  target: row.target,
   viewId: row.view_id,
 });
 
@@ -99,7 +101,7 @@ const listSkills = async (sql: Sql): Promise<AssetSkill[]> =>
 
 const agentRows = async (sql: Sql): Promise<AgentRow[]> =>
   (await sql`
-    SELECT id, name, skill_id, view_id, schedule, enabled, created_by,
+    SELECT id, name, skill_id, view_id, target, schedule, enabled, created_by,
            last_run_at, last_summary
     FROM asset_agents ORDER BY created_at
   `) as AgentRow[];
@@ -171,13 +173,14 @@ const saveAgent = async (
     await sql`
       UPDATE asset_agents
       SET name = ${agent.name}, skill_id = ${agent.skillId}, view_id = ${viewId},
+          target = ${agent.target},
           schedule = ${agent.schedule}, enabled = ${agent.enabled}
       WHERE id = ${id}
     `;
   } else {
     await sql`
-      INSERT INTO asset_agents (name, skill_id, view_id, schedule, enabled, created_by)
-      VALUES (${agent.name}, ${agent.skillId}, ${viewId}, ${agent.schedule},
+      INSERT INTO asset_agents (name, skill_id, view_id, target, schedule, enabled, created_by)
+      VALUES (${agent.name}, ${agent.skillId}, ${viewId}, ${agent.target}, ${agent.schedule},
               ${agent.enabled}, ${userId})
     `;
   }

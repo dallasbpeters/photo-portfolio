@@ -63,6 +63,11 @@ export interface AssetAgent {
   name: string;
   schedule: AgentSchedule;
   skillId: string;
+  /**
+   * What a task agent works on: "board:<id>", "page:<slug>" or "kit:<id>"
+   * (null for anywhere in the app). Picture-by-picture agents use viewId.
+   */
+  target: string | null;
   /** The saved view it works over; null for the whole library. */
   viewId: string | null;
 }
@@ -142,14 +147,19 @@ export const cleanAgent = (
     return null;
   }
   const viewId = text(given.viewId, 64) || null;
+  const target = text(given.target, 100);
   return {
     enabled: given.enabled !== false,
     name,
     schedule: given.schedule,
     skillId,
+    target: AGENT_TARGET.test(target) ? target : null,
     viewId,
   };
 };
+
+/** A task agent's target: a board, page or kit by its id or slug. */
+export const AGENT_TARGET = /^(board|page|kit):[\w-]{1,80}$/;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** A little early is fine: the cron is daily, and its time drifts. */

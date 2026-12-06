@@ -64,6 +64,7 @@ describe("saving", () => {
       name: "A",
       schedule: "weekly",
       skillId: "s1",
+      target: null,
       viewId: null,
     });
   });
@@ -101,4 +102,15 @@ describe("when an agent runs", () => {
     expect(isDue(agent({ enabled: false }), now)).toBe(false);
     expect(isDue(agent({ schedule: "manual" }), now)).toBe(false);
   });
+});
+
+it("keeps a task agent's target only in its known forms", () => {
+  const base = { name: "A", schedule: "daily", skillId: "s" };
+  expect(cleanAgent({ ...base, target: "board:abc-123" })?.target).toBe(
+    "board:abc-123"
+  );
+  expect(cleanAgent({ ...base, target: "page:about" })?.target).toBe(
+    "page:about"
+  );
+  expect(cleanAgent({ ...base, target: "drop table" })?.target).toBeNull();
 });
