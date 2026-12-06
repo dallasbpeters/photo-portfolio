@@ -62,3 +62,53 @@ it("adds a new paragraph on Enter, and a code block takes code", async () => {
   await act(async () => root.unmount());
   host.remove();
 });
+
+it("opens the / menu, filters it, and Enter puts the block in", async () => {
+  let doc: { content?: { content?: { text?: string }[]; type: string }[] } = {
+    content: [{ type: "paragraph" }],
+  };
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  await act(() => {
+    root.render(
+      <ConfirmProvider>
+        <PageEditor
+          onChange={(next) => {
+            doc = next as typeof doc;
+          }}
+          value={{ content: [{ type: "paragraph" }], type: "doc" }}
+        />
+      </ConfirmProvider>
+    );
+  });
+  const editor = await new Promise<HTMLElement>((done) => {
+    const look = () => {
+      const found = host.querySelector<HTMLElement>(".ProseMirror");
+      if (found) {
+        done(found);
+      } else {
+        setTimeout(look, 20);
+      }
+    };
+    look();
+  });
+  await userEvent.click(editor);
+  await userEvent.keyboard("/");
+  expect(
+    document.querySelector('[aria-label="Insert a block"]')
+  ).not.toBeNull();
+  await userEvent.keyboard("code");
+  const options = [...document.querySelectorAll('[role="option"]')].map(
+    (o) => o.textContent
+  );
+  expect(options).toContain("Code block");
+  expect(options).not.toContain("Quote");
+  await userEvent.keyboard("{Enter}");
+  expect(doc.content?.[0]?.type).toBe("codeBlock");
+  // The "/code" typed to find it is gone.
+  expect(JSON.stringify(doc)).not.toContain("/code");
+  expect(document.querySelector('[aria-label="Insert a block"]')).toBeNull();
+  await act(() => root.unmount());
+  host.remove();
+});

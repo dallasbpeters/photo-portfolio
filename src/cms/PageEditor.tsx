@@ -34,6 +34,7 @@ import { FramePicker } from "./FramePicker";
 import type { ImageAlign } from "./imageAttributes";
 import { FormattedImage } from "./imageAttributes";
 import { MediaToolbar } from "./MediaToolbar";
+import { SlashMenu } from "./SlashMenu";
 import { PageVideo } from "./videoNode";
 import "./PageContent.css";
 
@@ -448,6 +449,66 @@ export function PageEditor({
       <MediaToolbar editor={editor} state={toolbar} />
 
       <EditorContent className="cms-editor" editor={editor} />
+      <SlashMenu
+        editor={editor}
+        items={[
+          {
+            keywords: "h2 title",
+            label: "Heading",
+            run: (e) => e.chain().focus().setHeading({ level: 2 }).run(),
+          },
+          {
+            keywords: "h3",
+            label: "Subheading",
+            run: (e) => e.chain().focus().setHeading({ level: 3 }).run(),
+          },
+          {
+            keywords: "text p",
+            label: "Paragraph",
+            run: (e) => e.chain().focus().setParagraph().run(),
+          },
+          {
+            keywords: "ul bullets",
+            label: "Bulleted list",
+            run: (e) => e.chain().focus().toggleBulletList().run(),
+          },
+          {
+            keywords: "ol numbers",
+            label: "Numbered list",
+            run: (e) => e.chain().focus().toggleOrderedList().run(),
+          },
+          {
+            keywords: "blockquote",
+            label: "Quote",
+            run: (e) => e.chain().focus().toggleBlockquote().run(),
+          },
+          {
+            keywords: "code pre snippet",
+            label: "Code block",
+            run: (e) => e.chain().focus().toggleCodeBlock().run(),
+          },
+          {
+            keywords: "hr rule line",
+            label: "Divider",
+            run: (e) => e.chain().focus().setHorizontalRule().run(),
+          },
+          {
+            keywords: "image picture video clip file",
+            label: "Upload pictures or clips",
+            run: () => fileInputRef.current?.click(),
+          },
+          {
+            keywords: "image picture library",
+            label: "From your pictures",
+            run: () => setIsPicking(true),
+          },
+          {
+            keywords: "board frame design",
+            label: "Insert a canvas frame",
+            run: () => setIsFraming(true),
+          },
+        ]}
+      />
     </div>
   );
 }
