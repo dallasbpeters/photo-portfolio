@@ -1,5 +1,6 @@
-import { HugeiconsIcon } from "@hugeicons/react";
+import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
 import { NavLink } from "react-router-dom";
+import { parsePageIcon } from "../../config/pageIcon.js";
 import { authStorage, type PageSummary } from "../services/portfolioService";
 import { iconFrom, useIconMap } from "./useIconMap";
 import "./SiteNav.css";
@@ -19,7 +20,10 @@ interface SiteNavProps {
 export function SiteNav({ pages }: SiteNavProps) {
   // The icons arrive in their own chunk; until then each link holds a slot of
   // the icon's size so the row does not shift when they land.
-  const icons = useIconMap(pages.some((page) => page.icon));
+  // A page's icon is its saved drawing (any icon in the pack) or, from before
+  // the whole pack was offered, a name in the curated set (config/pageIcon.ts).
+  const parsed = pages.map((page) => parsePageIcon(page.icon));
+  const icons = useIconMap(parsed.some((icon) => icon && !icon.svg));
   const signedIn = authStorage.getUser() !== null;
 
   if (pages.length === 0 && !signedIn) {
@@ -28,8 +32,11 @@ export function SiteNav({ pages }: SiteNavProps) {
 
   return (
     <nav aria-label="Pages" className="site-nav">
-      {pages.map((page) => {
-        const Icon = iconFrom(icons, page.icon);
+      {pages.map((page, i) => {
+        const icon = parsed[i];
+        const Icon =
+          (icon?.svg as IconSvgElement | null | undefined) ??
+          iconFrom(icons, icon?.name);
         return (
           <NavLink
             // The border stays on the box at all times and only changes
@@ -42,7 +49,7 @@ export function SiteNav({ pages }: SiteNavProps) {
             to={`/${page.slug}`}
           >
             {Icon ? <HugeiconsIcon icon={Icon} size={20} /> : null}
-            {!Icon && page.icon && !icons ? (
+            {!Icon && icon && !icons ? (
               <span aria-hidden className="site-nav__icon-slot" />
             ) : null}
             <span className="site-nav__label">
