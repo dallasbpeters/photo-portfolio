@@ -91,12 +91,14 @@ export function SlashMenu({
     if (!(item && now)) {
       return;
     }
-    // The "/query" goes, then the block goes in where it was.
-    editor
-      .chain()
-      .focus()
-      .deleteRange({ from: now.from, to: editor.state.selection.from })
-      .run();
+    // The "/query" goes, then the block goes in where it was: only when what
+    // is there is still exactly the "/query" typed, so a stale place never
+    // takes away anything else.
+    const to = editor.state.selection.from;
+    const typed = editor.state.doc.textBetween(now.from, to, "\n", "\n");
+    if (typed === `/${now.query}`) {
+      editor.chain().focus().deleteRange({ from: now.from, to }).run();
+    }
     item.run(editor);
     setOpen(null);
   };

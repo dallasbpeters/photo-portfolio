@@ -1,3 +1,4 @@
+import "./socialCopy.css";
 import { createContext, useContext } from "react";
 
 /**
@@ -11,7 +12,10 @@ export const SocialCopy = createContext<string | null>(null);
 export const useSocialCopy = (placeholder: string): string =>
   useContext(SocialCopy)?.trim() || placeholder;
 
-/** The words, or the placeholder, as a component inside a mock-up. */
+/**
+ * The words, or the placeholder, as a component inside a mock-up. Line
+ * breaks are kept, as every platform keeps them in a post.
+ */
 export function CopyText({ placeholder }: { placeholder: string }) {
-  return <>{useSocialCopy(placeholder)}</>;
+  return <span className="social-copy">{useSocialCopy(placeholder)}</span>;
 }

@@ -1,0 +1,4 @@
+/* A post's words in a mock-up (socialCopy.tsx): its line breaks kept. */
+.social-copy {
+  white-space: pre-line;
+}
