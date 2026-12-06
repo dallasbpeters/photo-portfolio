@@ -104,11 +104,15 @@ it("edits each slot's layout and lists what it holds", () => {
   expect(kinds).toEqual(
     expect.arrayContaining(["panel", "badge", "progress", "checkbox", "button"])
   );
-  const gaps = [
-    ...host.querySelectorAll<HTMLInputElement>('input[aria-label="Gap"]'),
+  // Each slot's layout is in a popover: open the body's.
+  act(() =>
+    host
+      .querySelector<HTMLButtonElement>('[aria-label^="Body slot layout:"]')
+      ?.click()
+  );
+  const [bodyGap] = [
+    ...document.querySelectorAll<HTMLInputElement>('input[aria-label="Gap"]'),
   ];
-  // Close button, header, body, footer.
-  const [, , bodyGap] = gaps;
   if (!bodyGap) {
     throw new Error("A gap field per slot");
   }

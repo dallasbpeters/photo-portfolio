@@ -189,7 +189,7 @@ it("sets and removes a table button's icon independently of other rows", async (
   expect(buttons()[1]?.querySelector("svg")).toBeNull();
 });
 
-it("edits multiline Text content inside a panel with its child properties folded", async () => {
+it("edits multiline Text content inside a panel once its folded child is opened", async () => {
   const child = { ...createConceptElement("text"), text: "Panel copy" };
   const panel = {
     ...createConceptElement("panel"),
@@ -213,6 +213,12 @@ it("edits multiline Text content inside a panel with its child properties folded
       ?.querySelector(".review-concepts__element-toggle")
       ?.getAttribute("aria-expanded")
   ).toBe("false");
+  // Folded, the text box folds too: open the text component to edit it.
+  await act(() =>
+    childSection
+      ?.querySelector<HTMLButtonElement>(".review-concepts__element-toggle")
+      ?.click()
+  );
   const content = page.getByRole("textbox", {
     exact: true,
     name: "Text content",

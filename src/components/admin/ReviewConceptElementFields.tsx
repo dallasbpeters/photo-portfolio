@@ -595,7 +595,7 @@ export function ReviewConceptElementFields({
         ref={section}
       >
         {!lookOnly && header}
-        {element.kind === "text" && !lookOnly && canEditProp("text") ? (
+        {open && element.kind === "text" && !lookOnly && canEditProp("text") ? (
           <ReviewConceptContentField element={element} onChange={onChange} />
         ) : null}
         {open || lookOnly ? (
