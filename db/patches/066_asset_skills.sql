@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS asset_skills (
 ALTER TABLE asset_skills DROP CONSTRAINT IF EXISTS asset_skills_output;
 ALTER TABLE asset_skills
   ADD CONSTRAINT asset_skills_output
-  CHECK (output IN ('tags', 'alt', 'title', 'notes', 'check'));
+  CHECK (output IN ('tags', 'alt', 'title', 'notes', 'check', 'actions'));
 
 CREATE TABLE IF NOT EXISTS asset_agents (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
