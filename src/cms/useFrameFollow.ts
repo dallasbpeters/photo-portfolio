@@ -10,11 +10,15 @@ import { drawFrameImage } from "./frameImage";
  *
  * A frame goes into a page as a picture (FramePicker), marked with its board,
  * its frame and the frame's fingerprint when drawn. When the editor opens,
- * and each time its window comes back into view (after an edit on the board
- * in another tab or window), every marked picture is checked against its
- * board. A frame that changed is drawn again and its picture swapped. The
- * page then has unsaved changes: Save publishes them.
+ * each time its window comes back into view, and every few seconds while it
+ * is in view, every marked picture is checked against its board. A frame
+ * that changed is drawn again and its picture swapped. The open board saves
+ * the page itself (usePageFrameSync.ts); this keeps the open editor in step,
+ * so a Save here does not put the old picture back.
  */
+
+/** How often an open editor looks at its frames' boards while in view. */
+const POLL_MS = 10_000;
 
 interface FramePicture {
   boardId: string;
@@ -100,8 +104,8 @@ export const useFrameFollow = (editor: Editor | null) => {
         if (swapped > 0) {
           toast.success(
             swapped === 1
-              ? "A canvas frame changed, so it was drawn again. Save to publish it."
-              : `${swapped} canvas frames changed, so they were drawn again. Save to publish them.`
+              ? "A canvas frame changed on its board, so it was drawn again."
+              : `${swapped} canvas frames changed on their boards, so they were drawn again.`
           );
         }
       } catch (err) {
@@ -116,9 +120,12 @@ export const useFrameFollow = (editor: Editor | null) => {
       check().catch(() => undefined);
     };
     onVisible();
+    // Side by side with the board, the editor never loses focus to it.
+    const poll = window.setInterval(onVisible, POLL_MS);
     window.addEventListener("focus", onVisible);
     document.addEventListener("visibilitychange", onVisible);
     return () => {
+      window.clearInterval(poll);
       window.removeEventListener("focus", onVisible);
       document.removeEventListener("visibilitychange", onVisible);
     };

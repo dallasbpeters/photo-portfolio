@@ -65,6 +65,7 @@ import { useBoardVectorTools } from "./boardEditor/useBoardVectorTools";
 import { useDropPoint } from "./boardEditor/useDropPoint";
 import { useFrameDesign } from "./boardEditor/useFrameDesign";
 import { useLiveFrameRenders } from "./boardEditor/useLiveFrameRenders";
+import { usePageFrameSync } from "./boardEditor/usePageFrameSync";
 import { useProofMark } from "./boardEditor/useProofMark";
 import { useRecipes } from "./boardEditor/useRecipes";
 import { useSelectedItem } from "./boardEditor/useSelectedItem";
@@ -297,7 +298,6 @@ function BoardEditorBody({
     setComments,
     wires,
   });
-
   const { addShaderStack, editorNode, itemTools, openEditor } =
     useBoardVectorTools({
       boardId,
@@ -318,7 +318,7 @@ function BoardEditorBody({
     setItems,
     wires,
   });
-
+  usePageFrameSync({ boardId, items, wires });
   const colors = useColorVarsDoc(
     board?.colorVars,
     pending,
