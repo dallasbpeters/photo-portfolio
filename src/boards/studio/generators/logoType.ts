@@ -1,6 +1,12 @@
 import type { Font } from "opentype.js";
 import { buildReveal } from "../../../../scripts/viaskai-logo/reveal.mjs";
-import type { ImageTool, StudioParam, StudioValues } from "../types";
+import type {
+  ImageTool,
+  RenderContext,
+  StudioParam,
+  StudioValues,
+} from "../types";
+import { LOGO_SHAPE_PARAMS, type PlacedShape, placeShape } from "./logoShape";
 import { outlineFontFor, textWidth } from "./vectorType";
 
 /**
@@ -247,6 +253,7 @@ const PARAMS: StudioParam[] = [
     type: "range",
     when: (v) => v.ground === true && v.clouds !== true,
   },
+  ...LOGO_SHAPE_PARAMS,
 ];
 
 const num = (value: unknown, or: number) =>
@@ -461,11 +468,23 @@ type Mark = NonNullable<ReturnType<typeof wordmark>>;
 
 /** The still logo: one shape per bracket and per letter. */
 const stillSvg = (
-  mark: Mark,
+  words: Mark,
   v: StudioValues,
   palette: string[],
-  size: { height: number | string; width: number | string }
+  size: { height: number | string; width: number | string },
+  /** A shape from another tool, placed beside or behind the words. */
+  placed: PlacedShape | null = null
 ) => {
+  // The frame holds the words and the shape together.
+  const mark = placed
+    ? {
+        ...words,
+        bottom: Math.max(words.bottom, placed.box.bottom),
+        left: Math.min(words.left, placed.box.left),
+        right: Math.max(words.right, placed.box.right),
+        top: Math.min(words.top, placed.box.top),
+      }
+    : words;
   // Cropped to the ink, with as much room around it as is set.
   // A background keeps its own margin round the logo, as a card does; with
   // none, the frame meets the ink.
@@ -486,7 +505,7 @@ const stillSvg = (
   const ground = grounded
     ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${color(v.groundColor, "#ffffff")}"/>`
     : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size.width}" height="${size.height}" viewBox="${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" preserveAspectRatio="xMidYMid meet" role="img"><title>${String(v.before ?? "")}${String(v.before2 ?? "")}${String(v.lead ?? "")}${String(v.rest ?? "")}</title>${ground}${mark.before.map((d) => shape(d, beforeInk)).join("")}${mark.before2.map((d) => shape(d, before2Ink)).join("")}${mark.brackets.map((d) => shape(d, mint)).join("")}${mark.lead.map((d) => shape(d, ink)).join("")}${mark.rest.map((d) => shape(d, restInk)).join("")}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size.width}" height="${size.height}" viewBox="${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" preserveAspectRatio="xMidYMid meet" role="img"><title>${String(v.before ?? "")}${String(v.before2 ?? "")}${String(v.lead ?? "")}${String(v.rest ?? "")}</title>${ground}${placed && !placed.front ? placed.svg : ""}${mark.before.map((d) => shape(d, beforeInk)).join("")}${mark.before2.map((d) => shape(d, before2Ink)).join("")}${mark.brackets.map((d) => shape(d, mint)).join("")}${mark.lead.map((d) => shape(d, ink)).join("")}${mark.rest.map((d) => shape(d, restInk)).join("")}${placed?.front ? placed.svg : ""}</svg>`;
 };
 
 /** The cloud pictures, loaded the first time the clouds are asked for. */
@@ -535,7 +554,13 @@ export const logoTypeTool: ImageTool = {
       // A face is still loading; the preview redraws when it arrives.
       return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"></svg>`;
     }
-    const still = stillSvg(mark, v, ctx.palette, { height, width });
+    const still = stillSvg(
+      mark,
+      v,
+      ctx.palette,
+      { height, width },
+      placeShape(v, mark, EM, ctx.renderTool)
+    );
     return v.clouds === true ? withClouds(still) : still;
   },
   vector: true,
@@ -547,14 +572,21 @@ export const logoTypeTool: ImageTool = {
  */
 export const logoTypeStill = (
   v: StudioValues,
-  ctx: { brand?: { headFont?: string | null } | null; palette: string[] },
+  ctx: {
+    brand?: { headFont?: string | null } | null;
+    palette: string[];
+    renderTool?: RenderContext["renderTool"];
+  },
   main = false
 ): string | null => {
   const mark = wordmark(v, ctx.brand?.headFont);
   return mark
-    ? stillSvg(mark, { ...v, clouds: main }, ctx.palette, {
-        height: "100%",
-        width: "100%",
-      })
+    ? stillSvg(
+        mark,
+        { ...v, clouds: main },
+        ctx.palette,
+        { height: "100%", width: "100%" },
+        placeShape(v, mark, EM, ctx.renderTool)
+      )
     : null;
 };

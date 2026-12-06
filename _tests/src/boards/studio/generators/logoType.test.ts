@@ -7,6 +7,9 @@ import { fontReady } from "../../../../../src/boards/studio/generators/vectorTyp
 import { withNewLogo } from "../../../../../src/boards/studio/KitLogoButton";
 import { defaultsOf } from "../../../../../src/boards/studio/tools";
 
+/** The width in a logo's viewBox. */
+const VIEWBOX_WIDTH = /viewBox="[^ ]+ [^ ]+ ([^ ]+)/;
+
 it("draws the bracketed word, its brackets and the rest as outlines", async () => {
   await Promise.all([fontReady("DM Sans", 600), fontReady("DM Sans", 400)]);
   const values = {
@@ -304,4 +307,31 @@ it("sets each part before the brackets in its own typeface", async () => {
   // Black letters are wider than regular ones: the joined part has its own face.
   expect(widthOfTex("900")).toBeGreaterThan(widthOfTex("400"));
   document.body.innerHTML = "";
+});
+
+it("places a shape from another Studio tool beside the words", async () => {
+  await Promise.all([fontReady("DM Sans", 600), fontReady("DM Sans", 400)]);
+  const square =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000"><rect id="the-shape" width="1000" height="1000" fill="#ff0000"/></svg>';
+  const ctx = {
+    height: 300,
+    image: null,
+    palette: ["#00ab8c"],
+    renderTool: () => square,
+    width: 900,
+  };
+  const base = defaultsOf(logoTypeTool.params);
+  const widthOf = (svg: string) => Number(svg.match(VIEWBOX_WIDTH)?.[1]);
+  const bare = logoTypeTool.render(base, ctx);
+  const shape = JSON.stringify({ tool: "shapes", values: {} });
+  const withShape = logoTypeTool.render({ ...base, shape }, ctx);
+  expect(withShape).toContain('id="the-shape"');
+  // Left of the words: the frame grows to hold it.
+  expect(widthOf(withShape)).toBeGreaterThan(widthOf(bare));
+  // Behind the words by default, drawn first; in front, drawn last.
+  expect(withShape.indexOf("the-shape")).toBeLessThan(
+    withShape.indexOf("<path")
+  );
+  const front = logoTypeTool.render({ ...base, shape, shapeFront: true }, ctx);
+  expect(front.lastIndexOf("<path")).toBeLessThan(front.indexOf("the-shape"));
 });
