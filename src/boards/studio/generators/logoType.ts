@@ -29,6 +29,12 @@ const PARAMS: StudioParam[] = [
     label: "Before the brackets",
     type: "text",
   },
+  {
+    default: "",
+    key: "before2",
+    label: "Then, joined to it",
+    type: "text",
+  },
   { default: "via", key: "lead", label: "In the brackets", type: "text" },
   {
     default: true,
@@ -175,6 +181,14 @@ const PARAMS: StudioParam[] = [
     when: (v) => String(v.before ?? "").trim() !== "",
   },
   {
+    auto: (_v, palette, brand) => brand?.accent ?? palette[0] ?? "#00ab8c",
+    default: "",
+    key: "before2Ink",
+    label: "Color of the joined part",
+    type: "color",
+    when: (v) => String(v.before2 ?? "").trim() !== "",
+  },
+  {
     default: false,
     key: "clouds",
     label: "Clouds (the animated logo)",
@@ -319,12 +333,18 @@ const wordmark = (v: StudioValues, headFont?: string | null) => {
   const lead = dotless(String(v.lead ?? ""), leadFace, v.dotlessI !== false);
   const rest = String(v.rest ?? "");
   const before = String(v.before ?? "");
+  const before2 = String(v.before2 ?? "");
   const slant = num(v.restSlant, 0);
   const gap = (num(v.gap, 6) / 100) * EM;
-  // The words before the brackets, in the second word's face: the rest of
-  // the mark starts after their ink and the gap.
+  // The words before the brackets, in the second word's face, in two parts
+  // that read as one word ("pre" "tex"): the second starts where the first's
+  // letters end, by their spacing. The rest of the mark starts after their
+  // ink and the gap.
   const beforeSet = setIn(restFace, before, 0, slant);
-  const start = before.trim() === "" ? 0 : beforeSet.x2 + gap;
+  const before2Set = setIn(restFace, before2, beforeSet.width, slant);
+  const lastBefore = before2.trim() === "" ? beforeSet : before2Set;
+  const hasBefore = `${before}${before2}`.trim() !== "";
+  const start = hasBefore ? lastBefore.x2 + gap : 0;
   const leadSize = (num(v.leadSize, 100) / 100) * EM;
   const raise = -(num(v.leadRaise, 0) / 100) * EM;
   const withBrackets = v.brackets !== false && lead !== "";
@@ -352,6 +372,7 @@ const wordmark = (v: StudioValues, headFont?: string | null) => {
   // own, never their advance widths or the brackets' reach when there are none.
   const parts = [
     ...(before.trim() === "" ? [] : [beforeSet]),
+    ...(before2.trim() === "" ? [] : [before2Set]),
     ...(withBrackets ? [{ x1: start, x2: leadEnd, y1: top, y2: bottom }] : []),
     ...(lead === "" || withBrackets ? [] : [leadSet]),
     ...(rest.trim() === "" ? [] : [restSet]),
@@ -362,6 +383,7 @@ const wordmark = (v: StudioValues, headFont?: string | null) => {
   ) => (parts.length ? most(...parts.map(pick)) : 0);
   return {
     before: beforeSet.glyphs,
+    before2: before2Set.glyphs,
     bottom: edge((p) => p.y2, Math.max),
     brackets: withBrackets
       ? [
@@ -401,11 +423,12 @@ const stillSvg = (
   const restInk = v.clouds === true ? ink : color(v.restInk, ink);
   const beforeInk = color(v.beforeInk, restInk);
   const mint = color(v.bracketColor, palette[0] ?? "#00ab8c");
+  const before2Ink = color(v.before2Ink, mint);
   const shape = (d: string, fill: string) => `<path d="${d}" fill="${fill}"/>`;
   const ground = grounded
     ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${color(v.groundColor, "#ffffff")}"/>`
     : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size.width}" height="${size.height}" viewBox="${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" preserveAspectRatio="xMidYMid meet" role="img"><title>${String(v.before ?? "")}${String(v.lead ?? "")}${String(v.rest ?? "")}</title>${ground}${mark.before.map((d) => shape(d, beforeInk)).join("")}${mark.brackets.map((d) => shape(d, mint)).join("")}${mark.lead.map((d) => shape(d, ink)).join("")}${mark.rest.map((d) => shape(d, restInk)).join("")}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size.width}" height="${size.height}" viewBox="${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" preserveAspectRatio="xMidYMid meet" role="img"><title>${String(v.before ?? "")}${String(v.before2 ?? "")}${String(v.lead ?? "")}${String(v.rest ?? "")}</title>${ground}${mark.before.map((d) => shape(d, beforeInk)).join("")}${mark.before2.map((d) => shape(d, before2Ink)).join("")}${mark.brackets.map((d) => shape(d, mint)).join("")}${mark.lead.map((d) => shape(d, ink)).join("")}${mark.rest.map((d) => shape(d, restInk)).join("")}</svg>`;
 };
 
 /** The cloud pictures, loaded the first time the clouds are asked for. */

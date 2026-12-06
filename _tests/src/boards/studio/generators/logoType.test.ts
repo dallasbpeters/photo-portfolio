@@ -253,3 +253,26 @@ it("sets words before the brackets, and a smaller, raised bracketed word (Pretex
   expect((t?.y ?? 0) < (drawn[3]?.getBBox().y ?? 0)).toBe(true);
   document.body.innerHTML = "";
 });
+
+it("joins two parts before the brackets, each in its own color (pre, tex, [t])", async () => {
+  await Promise.all([fontReady("DM Sans", 600), fontReady("DM Sans", 400)]);
+  const svg = logoTypeTool.render(
+    {
+      ...defaultsOf(logoTypeTool.params),
+      before: "pre",
+      before2: "tex",
+      before2Ink: "#00ab8c",
+      beforeInk: "#111111",
+      lead: "t",
+      rest: "",
+    },
+    { height: 300, image: null, palette: ["#00ab8c"], width: 900 }
+  );
+  const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
+  const fills = [...doc.querySelectorAll("path")].map((p) =>
+    p.getAttribute("fill")
+  );
+  expect(fills.slice(0, 3)).toEqual(["#111111", "#111111", "#111111"]);
+  expect(fills.slice(3, 6)).toEqual(["#00ab8c", "#00ab8c", "#00ab8c"]);
+  expect(doc.querySelector("title")?.textContent).toBe("pretext");
+});
