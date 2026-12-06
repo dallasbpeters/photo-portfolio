@@ -36,6 +36,7 @@ import {
   shell,
   systemPreferences,
 } from "electron";
+import { registerContextMenu } from "./contextMenu.mjs";
 import { forgetGoogleToken, requestGoogleToken } from "./googleAuth.mjs";
 import { guardWebviews, registerLiveBrowser } from "./liveBrowser.mjs";
 import { signInThroughBrowser } from "./siteSignIn.mjs";
@@ -353,6 +354,7 @@ const createWindow = () => {
     width: 1440,
   });
   guardWebviews(win);
+  registerContextMenu(win);
 
   // Show once painted so there is no white flash before the site arrives.
   win.once("ready-to-show", () => win.show());
