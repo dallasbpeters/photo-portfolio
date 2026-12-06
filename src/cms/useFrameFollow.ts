@@ -1,9 +1,9 @@
 import type { Editor } from "@tiptap/react";
 import { useEffect } from "react";
 import { toast } from "sonner";
-import { frameKeyOf } from "../boards/io/frameRenderKey";
 import { boardsApi } from "../services/portfolioService";
 import { drawFrameImage } from "./frameImage";
+import { pageFrameKey } from "./pageFrameKey";
 
 /**
  * Canvas frames in a page follow their board.
@@ -56,7 +56,7 @@ const refreshFrames = async (editor: Editor): Promise<number> => {
     const board = boards[boardIds.indexOf(picture.boardId)];
     const items = board?.items ?? [];
     const frame = items.find((item) => item.id === picture.frameId);
-    if (!(board && frame) || frameKeyOf(frame, items) === picture.key) {
+    if (!(board && frame) || pageFrameKey(frame, items) === picture.key) {
       continue;
     }
     // biome-ignore lint/performance/noAwaitInLoops: draw one full-size frame at a time

@@ -1,7 +1,7 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
-import { frameKeyOf } from "../../../../../src/boards/io/frameRenderKey";
+import { pageFrameKey } from "../../../../../src/cms/pageFrameKey";
 import { usePageFrameSync } from "../../../../../src/components/admin/boardEditor/usePageFrameSync";
 import type { BoardItem } from "../../../../../src/types";
 
@@ -116,7 +116,7 @@ it("leaves a page alone when its frame has not changed", async () => {
     alt: "Poster",
     frameBoard: "board-1",
     frameId: "frame-1",
-    frameKey: frameKeyOf(frame, [frame]),
+    frameKey: pageFrameKey(frame, [frame]),
     src: "https://blob.example/old.png",
   });
   const close = await openBoard();

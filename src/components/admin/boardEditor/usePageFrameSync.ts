@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { toast } from "sonner";
-import { frameKeyOf } from "../../../boards/io/frameRenderKey";
 import { drawFrameImage } from "../../../cms/frameImage";
+import { pageFrameKey } from "../../../cms/pageFrameKey";
 import {
   type FrameNodeRef,
   framePicturesIn,
@@ -74,7 +74,7 @@ const syncPages = async (
     const stale = new Map<FrameNodeRef, BoardItem>();
     for (const ref of framePicturesIn(page.content)) {
       const frame = frameFor(ref, boardId, frames);
-      if (frame && frameKeyOf(frame, items) !== ref.frameKey) {
+      if (frame && pageFrameKey(frame, items) !== ref.frameKey) {
         stale.set(ref, frame);
       }
     }
@@ -132,7 +132,7 @@ export const usePageFrameSync = ({
       JSON.stringify(
         items
           .filter((item) => item.kind === "frame")
-          .map((frame) => [frame.id, frameKeyOf(frame, items)])
+          .map((frame) => [frame.id, pageFrameKey(frame, items)])
       ),
     [items]
   );

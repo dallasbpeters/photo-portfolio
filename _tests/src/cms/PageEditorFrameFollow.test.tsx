@@ -88,8 +88,8 @@ it("draws a changed frame again and swaps its picture", async () => {
 });
 
 it("leaves a frame alone when it has not changed", async () => {
-  const { frameKeyOf } = await import("../../../src/boards/io/frameRenderKey");
-  const current = frameKeyOf(frame as never, [frame as never]);
+  const { pageFrameKey } = await import("../../../src/cms/pageFrameKey");
+  const current = pageFrameKey(frame as never, [frame as never]);
   const { host, seen, unmount } = await mount(pageWith(current));
   await new Promise((done) => setTimeout(done, 300));
   expect(seen.doc).toBeNull();
