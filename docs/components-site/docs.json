@@ -1,8 +1,8 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
-  "name": "Dallas Peters Design components",
-  "description": "Brand kit components as React and CSS, ready to copy. Each one is scanned for accessibility.",
+  "name": "Pretex[t] and viaskai components",
+  "description": "Pretex[t] and viaskai brand kit components as React and CSS, ready to copy. Each one is scanned for accessibility.",
   "colors": {
     "primary": "#0730E9",
     "light": "#A7B8F4",
@@ -46,23 +46,11 @@
       },
       {
         "group": "Brands",
-        "pages": [
-          "components/dallaspeters-com",
-          "components/pretext",
-          "components/unruly-authors",
-          "components/unruly-chain",
-          "components/viaskai"
-        ]
+        "pages": ["components/pretext", "components/viaskai"]
       },
       {
         "group": "Logos",
-        "pages": [
-          "components/dallaspeters-com-logo",
-          "components/pretext-logo",
-          "components/unruly-authors-logo",
-          "components/unruly-chain-logo",
-          "components/viaskai-logo"
-        ]
+        "pages": ["components/pretext-logo", "components/viaskai-logo"]
       },
       {
         "group": "Code components",
