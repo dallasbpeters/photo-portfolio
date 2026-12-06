@@ -19,6 +19,7 @@ import Upload01Icon from "@hugeicons-pro/core-stroke-standard/Upload01Icon";
 import CodeBlockLowlight from "@tiptap/extension-code-block-lowlight";
 import Link from "@tiptap/extension-link";
 import TextAlign from "@tiptap/extension-text-align";
+import { TextSelection } from "@tiptap/pm/state";
 import type { Editor } from "@tiptap/react";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -65,6 +66,21 @@ export function PageEditor({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isPicking, setIsPicking] = useState(false);
   const [isFraming, setIsFraming] = useState(false);
+  // The editor's drop and paste handlers are fixed when it is made: they
+  // reach the latest upload through this.
+  const uploadRef = useRef<(file: File) => Promise<void>>(() =>
+    Promise.resolve()
+  );
+  /** Files dropped or pasted that this editor can take: pictures and clips. */
+  const takeFiles = (list: FileList | null | undefined): File[] =>
+    [...(list ?? [])].filter((file) =>
+      (UPLOAD_TYPES as readonly string[]).includes(file.type)
+    );
+  const uploadAll = (files: File[]) =>
+    files.reduce<Promise<void>>(
+      (before, file) => before.then(() => uploadRef.current(file)),
+      Promise.resolve()
+    );
 
   const editor = useEditor({
     content: (value as object | null | undefined) ?? EMPTY_DOC,
@@ -77,6 +93,37 @@ export function PageEditor({
           // judged against a measure the reader never sees.
           `prose-invert mx-auto max-w-2xl ${compact ? "min-h-40" : "min-h-[320px]"} px-5 py-4 focus:outline-none text-white/85 leading-relaxed`,
         ...(ariaLabel ? { "aria-label": ariaLabel } : {}),
+      },
+      // A picture or clip dropped on the page goes in where it was dropped.
+      handleDrop: (view, event, _slice, moved) => {
+        const files = takeFiles(event.dataTransfer?.files);
+        if (moved || files.length === 0) {
+          return false;
+        }
+        event.preventDefault();
+        const at = view.posAtCoords({
+          left: event.clientX,
+          top: event.clientY,
+        });
+        if (at) {
+          view.dispatch(
+            view.state.tr.setSelection(
+              TextSelection.near(view.state.doc.resolve(at.pos))
+            )
+          );
+        }
+        void uploadAll(files);
+        return true;
+      },
+      // A picture pasted (a screenshot, say) goes in at the caret.
+      handlePaste: (_view, event) => {
+        const files = takeFiles(event.clipboardData?.files);
+        if (files.length === 0) {
+          return false;
+        }
+        event.preventDefault();
+        void uploadAll(files);
+        return true;
       },
     },
     extensions: [
@@ -212,6 +259,8 @@ export function PageEditor({
     },
     [editor]
   );
+
+  uploadRef.current = uploadImage;
 
   if (!(editor && toolbar)) {
     return (
@@ -399,10 +448,7 @@ export function PageEditor({
           // Reset so choosing the same file twice still fires a change.
           e.target.value = "";
           // One after another, so they land in the order chosen.
-          void files.reduce<Promise<void>>(
-            (before, file) => before.then(() => uploadImage(file)),
-            Promise.resolve()
-          );
+          void uploadAll(files);
         }}
         ref={fileInputRef}
         type="file"

@@ -1,9 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { isVideoUploadType, UPLOAD_TYPES } from "../../config/uploads.js";
 import { isVideoUrl } from "../boards/io/isVideo";
+import { uploadClip } from "../boards/io/uploadClip";
 import { useCollections } from "../hooks/useCollections";
 import { usePhotos } from "../hooks/usePhotos";
 import { collectionsApi } from "../services/libraryService";
+import { portfolioService } from "../services/portfolioService";
 import type { CollectionItem } from "../types";
 
 /**
@@ -94,6 +98,35 @@ export function AssetPicker({ onChoose, onClose }: AssetPickerProps) {
   const [query, setQuery] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
   const [items, setItems] = useState<CollectionItem[]>([]);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(0);
+
+  // New pictures or clips from this computer: each kept as our own file and
+  // put in the page, in the order chosen, then the picker closes.
+  const uploadOne = async (file: File) => {
+    try {
+      const video = isVideoUploadType(file.type);
+      const { url } = video
+        ? await uploadClip(file, undefined, "pages/clips")
+        : await portfolioService.uploadImageFile(file);
+      onChoose(url, "", video ? "video" : "image");
+    } catch (e) {
+      toast.error(
+        e instanceof Error ? e.message : `Couldn't upload ${file.name}`
+      );
+    } finally {
+      setUploading((n) => n - 1);
+    }
+  };
+  const upload = async (files: File[]) => {
+    setUploading(files.length);
+    // In order, one after another, so they land as chosen.
+    await files.reduce<Promise<void>>(
+      (before, file) => before.then(() => uploadOne(file)),
+      Promise.resolve()
+    );
+    onClose();
+  };
 
   const { photos } = usePhotos();
   const { collections } = useCollections();
@@ -181,10 +214,33 @@ export function AssetPicker({ onChoose, onClose }: AssetPickerProps) {
           {tab("photos", "Your photos")}
           {tab("collections", "Collections")}
           <div className="flex-1" />
+          <Button
+            aria-busy={uploading > 0}
+            onClick={() => fileRef.current?.click()}
+            size="sm"
+            variant="outline"
+          >
+            {uploading > 0 ? `Uploading ${uploading}…` : "Upload new"}
+          </Button>
           <Button onClick={onClose} size="sm" variant="ghost">
             Close
           </Button>
         </div>
+        <input
+          accept={UPLOAD_TYPES.join(",")}
+          aria-label="Upload pictures or clips"
+          hidden
+          multiple
+          onChange={(e) => {
+            const files = [...(e.target.files ?? [])];
+            e.target.value = "";
+            if (files.length > 0) {
+              void upload(files);
+            }
+          }}
+          ref={fileRef}
+          type="file"
+        />
 
         <input
           className="w-full rounded-control border border-white/15 bg-white/5 px-3 py-2 text-sm text-white outline-none placeholder:text-white/30 focus:border-white/40"
