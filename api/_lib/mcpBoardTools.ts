@@ -13,9 +13,9 @@ import type { ToolCtx } from "./mcpTools.js";
  * and by agents that do tasks (agentTask.ts), so both can build on a board
  * the way the editor does.
  *
- * Every change reads the board, changes the list, checks each item as the
- * editor's own save does (parseIncomingItem) and writes the whole list in one
- * transaction (replaceItemsQueries), marking the board changed. An editor
+ * Every change checks the items it touches as the editor's own save does
+ * (parseIncomingItem) and writes only those, in one transaction, marking the
+ * board changed. An editor
  * open on the board is then told it changed elsewhere before it saves over it.
  */
 
@@ -62,18 +62,38 @@ const read = async (sql: Sql, boardId: string): Promise<BoardItemDto[]> => {
   return (await loadItems(sql, boardId)).map((row) => rowToItemDto(row));
 };
 
-/** The board with its new list of items, checked and written as one. */
-const write = async (sql: Sql, boardId: string, items: BoardItemDto[]) => {
-  const parsed = items.map((item) => parseIncomingItem(item));
+/**
+ * Writes only what a tool changed: the items it added or altered, and the
+ * ids it removed. Never the whole board: two calls at once (an agent adds a
+ * note and a headline together) each wrote back the board they had read, and
+ * the later one wiped out the earlier one's item.
+ */
+const write = async (
+  sql: Sql,
+  boardId: string,
+  changed: BoardItemDto[],
+  removed: string[] = []
+) => {
+  const parsed = changed.map((item) => parseIncomingItem(item));
   if (parsed.some((item) => item === null)) {
     throw new ToolError("That would make an item the board can't hold");
   }
+  const kept = parsed.filter((item) => item !== null);
+  // The second statement is the upsert alone; the first would delete every
+  // item not in this list.
+  const upsert = kept.length
+    ? [replaceItemsQueries(sql, boardId, kept)[1]].filter(
+        (q) => q !== undefined
+      )
+    : [];
   await sql.transaction([
-    ...replaceItemsQueries(
-      sql,
-      boardId,
-      parsed.filter((item) => item !== null)
-    ),
+    ...upsert,
+    ...(removed.length
+      ? [
+          sql`DELETE FROM board_items
+              WHERE board_id = ${boardId} AND id = ANY(${removed}::uuid[])`,
+        ]
+      : []),
     sql`UPDATE boards SET updated_at = now() WHERE id = ${boardId}`,
   ]);
 };
@@ -126,7 +146,7 @@ const addItem = async (
   const boardId = boardIdOf(args);
   const items = await read(sql, boardId);
   const item = make(items);
-  await write(sql, boardId, [...items, item]);
+  await write(sql, boardId, [item]);
   return { id: item.id };
 };
 
@@ -272,11 +292,7 @@ const setText: McpTool<ToolCtx> = {
       throw new ToolError("That isn't a text item, note or frame on the board");
     }
     const text = words(args.text, "The words");
-    await write(
-      sql,
-      boardId,
-      items.map((i) => (i.id === item.id ? { ...i, body: text } : i))
-    );
+    await write(sql, boardId, [{ ...item, body: text }]);
     return { id: item.id };
   },
   writes: true,
@@ -333,7 +349,9 @@ const moveItems: McpTool<ToolCtx> = {
     await write(
       sql,
       boardId,
-      items.map((i) => (shift.has(i.id) ? { ...i, ...shift.get(i.id) } : i))
+      items
+        .filter((i) => shift.has(i.id))
+        .map((i) => ({ ...i, ...shift.get(i.id) }))
     );
     return { moved: shift.size };
   },
@@ -358,9 +376,9 @@ const deleteItems: McpTool<ToolCtx> = {
     const gone = new Set(
       (Array.isArray(args.itemIds) ? args.itemIds : []).map(String)
     );
-    const kept = items.filter((item) => !gone.has(item.id));
-    await write(sql, boardId, kept);
-    return { removed: items.length - kept.length };
+    const removed = items.filter((item) => gone.has(item.id)).map((i) => i.id);
+    await write(sql, boardId, [], removed);
+    return { removed: removed.length };
   },
   writes: true,
 };

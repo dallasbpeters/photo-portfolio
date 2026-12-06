@@ -17,7 +17,8 @@ const EMAILED: Record<string, string> = {
 /**
  * Clients who sign in to see a collection (the client portal): each one
  * comments, approves or asks for changes, and may be allowed to add files.
- * Unlike a gallery link, they sign in with Google, so a share follows them.
+ * Unlike a gallery link, they sign in (by a link emailed to them, no Google
+ * account needed; api/_lib/clientAuth.ts), so a share follows them.
  */
 export function CollectionClients({ collectionId }: { collectionId: string }) {
   const id = useId();
@@ -66,7 +67,8 @@ export function CollectionClients({ collectionId }: { collectionId: string }) {
     <section aria-label="Clients" className="collection-clients">
       <h4 className="collection-clients__title">Clients who sign in</h4>
       <p className="collection-clients__hint">
-        They sign in with Google, see only what you share, comment, and approve
+        Adding someone emails them a link that signs them in: no Google account
+        or password needed. They see only what you share, comment, and approve
         or ask for changes on each file.
       </p>
       {clients?.length ? (
