@@ -220,3 +220,36 @@ it("keeps a margin round the logo when it has a background", async () => {
   );
   expect(svg).toContain('fill="#ffffff"');
 });
+
+it("sets words before the brackets, and a smaller, raised bracketed word (Pretex[t])", async () => {
+  await Promise.all([fontReady("DM Sans", 600), fontReady("DM Sans", 400)]);
+  const ctx = { height: 300, image: null, palette: ["#00ab8c"], width: 900 };
+  const values = {
+    ...defaultsOf(logoTypeTool.params),
+    before: "pretex",
+    beforeInk: "#111111",
+    lead: "t",
+    leadRaise: 40,
+    leadSize: 60,
+    rest: "",
+  };
+  const doc = new DOMParser().parseFromString(
+    logoTypeTool.render(values, ctx),
+    "image/svg+xml"
+  );
+  const paths = [...doc.querySelectorAll("path")];
+  // p r e t e x, then two brackets, then the t.
+  expect(paths).toHaveLength(9);
+  expect(paths[0]?.getAttribute("fill")).toBe("#111111");
+  expect(doc.querySelector("title")?.textContent).toBe("pretext");
+  document.body.innerHTML = new XMLSerializer().serializeToString(doc);
+  const drawn = [...document.body.querySelectorAll("path")];
+  const before = drawn[0]?.getBBox();
+  const bracket = drawn[6]?.getBBox();
+  const t = drawn[8]?.getBBox();
+  // The bracketed t comes after "pretex", smaller than its letters, and raised.
+  expect((bracket?.x ?? 0) > (before?.x ?? 0)).toBe(true);
+  expect((t?.height ?? 0) < (drawn[3]?.getBBox().height ?? 0)).toBe(true);
+  expect((t?.y ?? 0) < (drawn[3]?.getBBox().y ?? 0)).toBe(true);
+  document.body.innerHTML = "";
+});

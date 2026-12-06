@@ -23,6 +23,12 @@ const WEIGHTS = [
 ];
 
 const PARAMS: StudioParam[] = [
+  {
+    default: "",
+    key: "before",
+    label: "Before the brackets",
+    type: "text",
+  },
   { default: "via", key: "lead", label: "In the brackets", type: "text" },
   {
     default: true,
@@ -31,6 +37,22 @@ const PARAMS: StudioParam[] = [
     type: "checkbox",
   },
   { default: "skai", key: "rest", label: "After them", type: "text" },
+  {
+    default: 100,
+    key: "leadSize",
+    label: "Bracketed word size (%)",
+    max: 160,
+    min: 25,
+    type: "range",
+  },
+  {
+    default: 0,
+    key: "leadRaise",
+    label: "Bracketed word up / down",
+    max: 80,
+    min: -80,
+    type: "range",
+  },
   {
     brandRole: "head",
     default: "",
@@ -145,6 +167,14 @@ const PARAMS: StudioParam[] = [
     when: (v) => v.clouds !== true,
   },
   {
+    auto: (_v, palette, brand) => brand?.ink ?? palette.at(-2) ?? "#020402",
+    default: "",
+    key: "beforeInk",
+    label: "Color before the brackets",
+    type: "color",
+    when: (v) => String(v.before ?? "").trim() !== "",
+  },
+  {
     default: false,
     key: "clouds",
     label: "Clouds (the animated logo)",
@@ -256,14 +286,22 @@ const lean = (path: Path, degrees: number): Path => {
   return path;
 };
 
-const setIn = (font: Font, text: string, x: number, slant = 0): Set => {
-  const box = lean(font.getPath(text, x, 0, EM), slant).getBoundingBox();
+const setIn = (
+  font: Font,
+  text: string,
+  x: number,
+  slant = 0,
+  /** Its type size, and its baseline (up is negative). */
+  size = EM,
+  y = 0
+): Set => {
+  const box = lean(font.getPath(text, x, y, size), slant).getBoundingBox();
   return {
     glyphs: font
-      .getPaths(text, x, 0, EM)
+      .getPaths(text, x, y, size)
       .map((path) => lean(path, slant).toPathData(2))
       .filter((d) => d !== ""),
-    width: textWidth(font, text, EM),
+    width: textWidth(font, text, size),
     x1: box.x1,
     x2: box.x2,
     y1: box.y1,
@@ -280,6 +318,15 @@ const wordmark = (v: StudioValues, headFont?: string | null) => {
   }
   const lead = dotless(String(v.lead ?? ""), leadFace, v.dotlessI !== false);
   const rest = String(v.rest ?? "");
+  const before = String(v.before ?? "");
+  const slant = num(v.restSlant, 0);
+  const gap = (num(v.gap, 6) / 100) * EM;
+  // The words before the brackets, in the second word's face: the rest of
+  // the mark starts after their ink and the gap.
+  const beforeSet = setIn(restFace, before, 0, slant);
+  const start = before.trim() === "" ? 0 : beforeSet.x2 + gap;
+  const leadSize = (num(v.leadSize, 100) / 100) * EM;
+  const raise = -(num(v.leadRaise, 0) / 100) * EM;
   const withBrackets = v.brackets !== false && lead !== "";
   const t = (num(v.bracketWeight, 9) / 100) * EM;
   // The room between each bracket and the bracketed word.
@@ -287,29 +334,25 @@ const wordmark = (v: StudioValues, headFont?: string | null) => {
   const bracketW = withBrackets ? t * 2.4 : 0;
   // Placed by the letters' ink, not their advance: a face's side bearings
   // would otherwise open a gap inside the brackets that no setting closes.
-  const ink = setIn(leadFace, lead, 0);
+  const ink = setIn(leadFace, lead, 0, 0, leadSize, raise);
   const inkW = lead === "" ? 0 : ink.x2 - ink.x1;
-  const leadX = withBrackets ? bracketW + pad - ink.x1 : 0;
-  const leadSet = setIn(leadFace, lead, leadX);
-  const leadEnd = withBrackets
-    ? bracketW + pad + inkW + pad + bracketW
-    : leadSet.width;
-  const restSet = setIn(
-    restFace,
-    rest,
-    leadEnd + (num(v.gap, 6) / 100) * EM,
-    num(v.restSlant, 0)
-  );
+  const leadX = start + (withBrackets ? bracketW + pad - ink.x1 : 0);
+  const leadSet = setIn(leadFace, lead, leadX, 0, leadSize, raise);
+  const leadEnd =
+    start +
+    (withBrackets ? bracketW + pad + inkW + pad + bracketW : leadSet.width);
+  const restSet = setIn(restFace, rest, leadEnd + gap, slant);
   // The brackets reach past the bracketed letters' ink, as far above as
   // below, then move up or down as set.
-  const reach = (num(v.bracketReach, 20) / 100) * EM;
+  const reach = (num(v.bracketReach, 20) / 100) * leadSize;
   const shift = (num(v.bracketShift, 0) / 100) * EM;
   const top = leadSet.y1 - reach - shift;
   const bottom = leadSet.y2 + reach - shift;
   // The frame meets the ink: the brackets' outer edges, or else the letters'
   // own, never their advance widths or the brackets' reach when there are none.
   const parts = [
-    ...(withBrackets ? [{ x1: 0, x2: leadEnd, y1: top, y2: bottom }] : []),
+    ...(before.trim() === "" ? [] : [beforeSet]),
+    ...(withBrackets ? [{ x1: start, x2: leadEnd, y1: top, y2: bottom }] : []),
     ...(lead === "" || withBrackets ? [] : [leadSet]),
     ...(rest.trim() === "" ? [] : [restSet]),
   ];
@@ -318,10 +361,11 @@ const wordmark = (v: StudioValues, headFont?: string | null) => {
     most: typeof Math.max
   ) => (parts.length ? most(...parts.map(pick)) : 0);
   return {
+    before: beforeSet.glyphs,
     bottom: edge((p) => p.y2, Math.max),
     brackets: withBrackets
       ? [
-          bracket(0, top, bottom, t, "right"),
+          bracket(start, top, bottom, t, "right"),
           bracket(leadEnd - bracketW, top, bottom, t, "left"),
         ]
       : [],
@@ -355,12 +399,13 @@ const stillSvg = (
   const ink = color(v.ink, palette.at(-2) ?? "#020402");
   // The clouds animation tells letters from brackets by color: one ink.
   const restInk = v.clouds === true ? ink : color(v.restInk, ink);
+  const beforeInk = color(v.beforeInk, restInk);
   const mint = color(v.bracketColor, palette[0] ?? "#00ab8c");
   const shape = (d: string, fill: string) => `<path d="${d}" fill="${fill}"/>`;
   const ground = grounded
     ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${color(v.groundColor, "#ffffff")}"/>`
     : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size.width}" height="${size.height}" viewBox="${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" preserveAspectRatio="xMidYMid meet" role="img"><title>${String(v.lead ?? "")}${String(v.rest ?? "")}</title>${ground}${mark.brackets.map((d) => shape(d, mint)).join("")}${mark.lead.map((d) => shape(d, ink)).join("")}${mark.rest.map((d) => shape(d, restInk)).join("")}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size.width}" height="${size.height}" viewBox="${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" preserveAspectRatio="xMidYMid meet" role="img"><title>${String(v.before ?? "")}${String(v.lead ?? "")}${String(v.rest ?? "")}</title>${ground}${mark.before.map((d) => shape(d, beforeInk)).join("")}${mark.brackets.map((d) => shape(d, mint)).join("")}${mark.lead.map((d) => shape(d, ink)).join("")}${mark.rest.map((d) => shape(d, restInk)).join("")}</svg>`;
 };
 
 /** The cloud pictures, loaded the first time the clouds are asked for. */
