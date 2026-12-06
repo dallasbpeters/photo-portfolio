@@ -151,7 +151,10 @@ export const buildReveal = (logoSvg, sprites, { tone } = {}) => {
   const spriteDefs = Object.entries(SPRITE_HEIGHTS)
     .map(
       ([name, h]) =>
-        `    <image id="vsk-${name}" href="${sprites[name]}" x="0" y="0" width="${SPRITE_WIDTH}" height="${h}"/>`
+        // A symbol, so each cloud is drawn at its own size (width/height on
+        // its <use>), not drawn small and scaled: a scaled picture is
+        // rasterised small and blown up, blocky, with its clear edges green.
+        `    <symbol id="vsk-${name}" viewBox="0 0 ${SPRITE_WIDTH} ${h}" preserveAspectRatio="none"><image href="${sprites[name]}" x="0" y="0" width="${SPRITE_WIDTH}" height="${h}"/></symbol>`
     )
     .join("\n");
 
@@ -162,7 +165,8 @@ export const buildReveal = (logoSvg, sprites, { tone } = {}) => {
     const start = skaiBox.minX - w; // right edge just left of the "s"
     const travel = skaiBox.maxX + 6 - start; // until the left edge clears the "i"
     const y = skaiBox.minY + at * skaiH;
-    return `      <g transform="translate(${Math.round(start)} ${Math.round(y)}) scale(${scale})"><use class="vsk-cloud" href="#vsk-${name}" style="opacity:${r(Math.min(1, opacity + CLOUD_LIFT))};--travel:${Math.round(travel / scale)}px;animation-duration:${seconds}s;animation-delay:-${r(seconds * phase)}s"/></g>`;
+    const h = SPRITE_HEIGHTS[name] * scale;
+    return `      <use class="vsk-cloud" href="#vsk-${name}" x="${Math.round(start)}" y="${Math.round(y)}" width="${r(w)}" height="${r(h)}" style="opacity:${r(Math.min(1, opacity + CLOUD_LIFT))};--travel:${Math.round(travel)}px;animation-duration:${seconds}s;animation-delay:-${r(seconds * phase)}s"/>`;
   }).join("\n");
 
   const [bl, br] = brackets;

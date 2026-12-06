@@ -94,8 +94,11 @@ it("draws a white version for dark grounds, with the sky and clouds kept", () =>
 
 describe("the clouds' size", () => {
   it("follows the logo's own skai, so a logo at any size gets the same clouds", () => {
+    // Each cloud's width over the sprite's own 360.
     const scales = (svg: string) =>
-      [...svg.matchAll(/scale\(([\d.]+)\)/g)].map((m) => Number(m[1]));
+      [...svg.matchAll(/class="vsk-cloud"[^>]*width="([\d.]+)"/g)].map(
+        (m) => Number(m[1]) / 360
+      );
     // The test logo's skai is 80 tall: the clouds are 80/115 of their size,
     // drawn at 0.6 of that for thin letters.
     const small = scales(buildReveal(logo(), sprites));
