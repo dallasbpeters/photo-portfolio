@@ -59,7 +59,8 @@ export const UPLOAD_TYPES = [
 ] as const;
 
 /** What to say when a file is turned away. Named formats, not MIME types. */
-export const UPLOAD_REFUSAL = "Choose an image, an SVG or a Photoshop file";
+export const UPLOAD_REFUSAL =
+  "Pictures can be JPG, PNG, WebP, GIF, AVIF, SVG or Photoshop files";
 
 export const CLIP_REFUSAL = "Choose an MP4, MOV or WebM clip";
 
@@ -70,3 +71,62 @@ export const isUploadType = (type: string): boolean =>
 /** Whether a file is a clip this app can take. */
 export const isVideoUploadType = (type: string): boolean =>
   (VIDEO_UPLOAD_TYPES as readonly string[]).includes(type);
+
+/** Each type by its file name's ending, for a file the computer gave no type. */
+const BY_ENDING: Record<string, string> = {
+  avif: "image/avif",
+  gif: "image/gif",
+  jpeg: "image/jpeg",
+  jpg: "image/jpeg",
+  m4v: "video/x-m4v",
+  mov: "video/quicktime",
+  mp4: "video/mp4",
+  png: "image/png",
+  psd: "image/vnd.adobe.photoshop",
+  svg: "image/svg+xml",
+  webm: "video/webm",
+  webp: "image/webp",
+};
+
+const ENDING = /\.([a-z0-9]+)$/i;
+
+/** A file name's ending, lower case ("photo.HEIC" → "heic"), or "". */
+const endingOf = (name: string): string =>
+  name.match(ENDING)?.[1]?.toLowerCase() ?? "";
+
+/**
+ * A file's type: the one the computer gave it, else the one its name says.
+ * Some systems hand a file over with no type at all, and a JPG with no type
+ * was turned away as if it were something else.
+ */
+export const uploadTypeOf = (file: { name: string; type: string }): string =>
+  file.type || BY_ENDING[endingOf(file.name)] || "";
+
+/** What every upload button lets the file picker show: types and endings both. */
+export const UPLOAD_ACCEPT = [
+  ...UPLOAD_TYPES,
+  ...Object.keys(BY_ENDING).map((ending) => `.${ending}`),
+].join(",");
+
+/**
+ * Why a file was turned away, in words: which file, what it is, and what
+ * would work. A HEIC (an iPhone photo) says how to make it a JPG.
+ */
+export const uploadRefusalFor = (file: { name: string; type: string }) => {
+  const ending = endingOf(file.name);
+  const what = ending ? ending.toUpperCase() : file.type || "unknown";
+  const heic =
+    ending === "heic" || ending === "heif" || file.type.includes("hei");
+  return heic
+    ? `"${file.name}" is a HEIC photo, which browsers can't show. Open it in Preview and choose File → Export → JPEG, then upload that.`
+    : `"${file.name}" is a ${what} file. ${UPLOAD_REFUSAL}; clips can be MP4, MOV or WebM.`;
+};
+
+/** A picture's type, or an Error saying why the file can't be one. */
+export const pictureTypeOf = (file: { name: string; type: string }): string => {
+  const type = uploadTypeOf(file);
+  if (!isUploadType(type)) {
+    throw new Error(uploadRefusalFor(file));
+  }
+  return type;
+};

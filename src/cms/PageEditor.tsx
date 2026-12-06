@@ -25,7 +25,12 @@ import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { useCallback, useRef, useState } from "react";
 import { toast } from "sonner";
-import { isVideoUploadType, UPLOAD_TYPES } from "../../config/uploads.js";
+import {
+  isVideoUploadType,
+  UPLOAD_ACCEPT,
+  UPLOAD_TYPES,
+  uploadTypeOf,
+} from "../../config/uploads.js";
 import { uploadClip } from "../boards/io/uploadClip";
 import { useConfirm } from "../components/admin/ConfirmProvider";
 import { portfolioService } from "../services/portfolioService";
@@ -74,7 +79,7 @@ export function PageEditor({
   /** Files dropped or pasted that this editor can take: pictures and clips. */
   const takeFiles = (list: FileList | null | undefined): File[] =>
     [...(list ?? [])].filter((file) =>
-      (UPLOAD_TYPES as readonly string[]).includes(file.type)
+      (UPLOAD_TYPES as readonly string[]).includes(uploadTypeOf(file))
     );
   const uploadAll = (files: File[]) =>
     files.reduce<Promise<void>>(
@@ -229,7 +234,7 @@ export function PageEditor({
       if (!editor) {
         return;
       }
-      const clip = isVideoUploadType(file.type);
+      const clip = isVideoUploadType(uploadTypeOf(file));
       const toastId = toast.loading(
         clip ? "Uploading clip…" : "Uploading image…"
       );
@@ -440,7 +445,7 @@ export function PageEditor({
       </div>
 
       <input
-        accept={UPLOAD_TYPES.join(",")}
+        accept={UPLOAD_ACCEPT}
         className="hidden"
         multiple
         onChange={(e) => {

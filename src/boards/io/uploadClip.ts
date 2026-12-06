@@ -1,4 +1,8 @@
-import { CLIP_REFUSAL, isVideoUploadType } from "../../../config/uploads.js";
+import {
+  isVideoUploadType,
+  uploadRefusalFor,
+  uploadTypeOf,
+} from "../../../config/uploads.js";
 import { apiBase, authStorage } from "../../services/portfolioService";
 import { sessionProblem, uploadFailure } from "../../services/uploadSession";
 
@@ -19,8 +23,9 @@ export const uploadClip = async (
   /** Folder in the blob store; a client's portal passes its own. */
   prefix = "boards/clips"
 ): Promise<{ url: string }> => {
-  if (!(file.type && isVideoUploadType(file.type))) {
-    throw new Error(CLIP_REFUSAL);
+  const type = uploadTypeOf(file);
+  if (!isVideoUploadType(type)) {
+    throw new Error(uploadRefusalFor(file));
   }
   const token = authStorage.getToken();
   const problem = sessionProblem(token);
@@ -34,7 +39,7 @@ export const uploadClip = async (
       // Rides in the payload, as on the picture path: the helper posts to the
       // handler itself and sends no Authorization header.
       clientPayload: token ?? "",
-      contentType: file.type,
+      contentType: type,
       handleUploadUrl: `${apiBase()}/api/upload`,
       multipart: true,
       onUploadProgress: onProgress

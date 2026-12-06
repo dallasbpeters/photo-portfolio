@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { isVideoUploadType, UPLOAD_TYPES } from "../../config/uploads.js";
+import {
+  isVideoUploadType,
+  UPLOAD_ACCEPT,
+  uploadTypeOf,
+} from "../../config/uploads.js";
 import { isVideoUrl } from "../boards/io/isVideo";
 import { uploadClip } from "../boards/io/uploadClip";
 import { useCollections } from "../hooks/useCollections";
@@ -105,7 +109,7 @@ export function AssetPicker({ onChoose, onClose }: AssetPickerProps) {
   // put in the page, in the order chosen, then the picker closes.
   const uploadOne = async (file: File) => {
     try {
-      const video = isVideoUploadType(file.type);
+      const video = isVideoUploadType(uploadTypeOf(file));
       const { url } = video
         ? await uploadClip(file, undefined, "pages/clips")
         : await portfolioService.uploadImageFile(file);
@@ -227,7 +231,7 @@ export function AssetPicker({ onChoose, onClose }: AssetPickerProps) {
           </Button>
         </div>
         <input
-          accept={UPLOAD_TYPES.join(",")}
+          accept={UPLOAD_ACCEPT}
           aria-label="Upload pictures or clips"
           hidden
           multiple

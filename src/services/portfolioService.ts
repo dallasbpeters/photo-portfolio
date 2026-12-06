@@ -1,6 +1,6 @@
 import type { IconStyle } from "../../config/iconStyles";
 import type { ResolvedSiteSettings } from "../../config/siteSettings";
-import { isUploadType, UPLOAD_REFUSAL } from "../../config/uploads.js";
+import { pictureTypeOf } from "../../config/uploads.js";
 import type { AffinityWriteback } from "../boards/io/affinity";
 import { downscaleForWeb } from "../lib/downscaleForWeb";
 import type {
@@ -602,9 +602,7 @@ export const portfolioService = {
      */
     prefix = "portfolio"
   ): Promise<{ url: string }> => {
-    if (!(file.type && isUploadType(file.type))) {
-      throw new Error(UPLOAD_REFUSAL);
-    }
+    const type = pictureTypeOf(file);
 
     const token = getAuthToken();
     const problem = sessionProblem(token);
@@ -622,7 +620,7 @@ export const portfolioService = {
         // The upload helper posts straight to the handler, so the session token
         // rides along here instead of in an Authorization header.
         clientPayload: token ?? "",
-        contentType: img.type,
+        contentType: img.type || type,
         handleUploadUrl: uploadPath(),
         onUploadProgress: onProgress
           ? ({ percentage }) => onProgress(Math.round(percentage))
