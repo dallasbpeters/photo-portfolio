@@ -18,6 +18,7 @@ import { BRAND_TOOLS } from "./mcpBrandTools.js";
 import { CANVAS_TOOLS } from "./mcpCanvasTools.js";
 import { KIT_NODE_MCP_TOOLS } from "./mcpKitNodeTools.js";
 import { LIBRARY_TOOLS } from "./mcpLibraryTools.js";
+import { PAGE_TOOLS } from "./mcpPageTools.js";
 import { notify } from "./notify.js";
 import {
   cleanEmail,
@@ -359,4 +360,5 @@ export const SITE_TOOLS: McpTool<ToolCtx>[] = [
   ...KIT_NODE_MCP_TOOLS,
   ...LIBRARY_TOOLS,
   ...BOARD_TOOLS,
+  ...PAGE_TOOLS,
 ];

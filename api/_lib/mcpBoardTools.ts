@@ -23,18 +23,18 @@ type Sql = ToolCtx["sql"];
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const HTTPS = /^https:\/\//i;
-const board = {
+export const board = {
   description: "The board's id (from list_boards)",
   type: "string",
 };
-const box = {
+export const box = {
   height: { type: "number" },
   width: { type: "number" },
   x: { description: "Left edge, in canvas units", type: "number" },
   y: { description: "Top edge, in canvas units", type: "number" },
 };
 
-const boardIdOf = (args: Record<string, unknown>): string => {
+export const boardIdOf = (args: Record<string, unknown>): string => {
   const id = String(args.board ?? "");
   if (!UUID.test(id)) {
     throw new ToolError("Give the board's id, from list_boards");
@@ -42,17 +42,20 @@ const boardIdOf = (args: Record<string, unknown>): string => {
   return id;
 };
 
-const num = (value: unknown, fallback: number): number =>
+export const num = (value: unknown, fallback: number): number =>
   typeof value === "number" && Number.isFinite(value) ? value : fallback;
 
-const words = (value: unknown, what: string): string => {
+export const words = (value: unknown, what: string): string => {
   if (typeof value !== "string") {
     throw new ToolError(`${what} is required`);
   }
   return value.slice(0, 2000);
 };
 
-const read = async (sql: Sql, boardId: string): Promise<BoardItemDto[]> => {
+export const read = async (
+  sql: Sql,
+  boardId: string
+): Promise<BoardItemDto[]> => {
   const [found] = (await sql`
     SELECT id FROM boards WHERE id = ${boardId} LIMIT 1
   `) as { id: string }[];
@@ -68,7 +71,7 @@ const read = async (sql: Sql, boardId: string): Promise<BoardItemDto[]> => {
  * note and a headline together) each wrote back the board they had read, and
  * the later one wiped out the earlier one's item.
  */
-const write = async (
+export const write = async (
   sql: Sql,
   boardId: string,
   changed: BoardItemDto[],
@@ -102,7 +105,7 @@ const topZ = (items: BoardItemDto[]) =>
   items.reduce((max, item) => Math.max(max, item.z), 0) + 1;
 
 /** A new item, as the editor makes one: its own id, on top of the rest. */
-const added = (
+export const added = (
   items: BoardItemDto[],
   item: Partial<BoardItemDto> & Pick<BoardItemDto, "kind">
 ): BoardItemDto => ({
