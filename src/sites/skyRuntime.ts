@@ -137,23 +137,34 @@ export function runSky(section: HTMLElement): () => void {
 
   let width = 0;
   let height = 0;
+  /** Whether the sky is fixed to the window (a page) or scrolls in a box (the builder). */
+  let fixed = false;
+  /** The sky's gradient, made once per time of day and height. */
+  let gradient: { fill: CanvasGradient; key: string } | null = null;
   const resize = () => {
     const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(2, win.devicePixelRatio || 1);
+    // Drawn at the screen's own pixels, never doubled on a Retina screen:
+    // the clouds are soft photographs and the sky a gradient, so 2x only
+    // quadrupled the work of every frame without looking any sharper.
+    const dpr = Math.min(1, win.devicePixelRatio || 1);
     width = Math.max(1, rect.width);
     height = Math.max(1, rect.height);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fixed = win.getComputedStyle(section).position === "fixed";
+    gradient = null;
   };
 
   /** How far the page has scrolled: the window's, or the builder's box. */
   const scrolled = () =>
-    win.getComputedStyle(section).position === "fixed"
-      ? win.scrollY
-      : Math.max(0, -section.getBoundingClientRect().top);
+    fixed ? win.scrollY : Math.max(0, -section.getBoundingClientRect().top);
 
   const started = win.performance.now();
+  /** Stars are drawn in this many batches of brightness. */
+  const STAR_BANDS = 4;
+  /** Between scrolls, a frame at most every this many ms (30 a second). */
+  const IDLE_FRAME_MS = 32;
   let frame = 0;
   let visible = true;
   /** The sky itself: its gradient, and stars at night. */
@@ -164,21 +175,34 @@ export function runSky(section: HTMLElement): () => void {
       ctx.clearRect(0, 0, width, height);
       return;
     }
-    const sky = ctx.createLinearGradient(0, 0, 0, height);
-    const stops = look?.stops ?? ["#0f4fd8", "#a9dcff"];
-    stops.forEach((color, i) => {
-      sky.addColorStop(i / Math.max(1, stops.length - 1), color);
-    });
+    const key = `${time}:${height}`;
+    if (gradient?.key !== key) {
+      const fill = ctx.createLinearGradient(0, 0, 0, height);
+      const stops = look?.stops ?? ["#0f4fd8", "#a9dcff"];
+      stops.forEach((color, i) => {
+        fill.addColorStop(i / Math.max(1, stops.length - 1), color);
+      });
+      gradient = { fill, key };
+    }
     ctx.globalAlpha = 1;
-    ctx.fillStyle = sky;
+    ctx.fillStyle = gradient.fill;
     ctx.fillRect(0, 0, width, height);
     if (look?.stars) {
+      // Each star a small square, drawn in a few batches by brightness:
+      // one fill per batch rather than a path and a fill per star.
       ctx.fillStyle = "#ffffff";
-      for (const s of stars) {
-        ctx.globalAlpha =
-          0.35 + 0.45 * (0.5 + 0.5 * Math.sin(t * 1.4 + s.phase));
+      for (let band = 0; band < STAR_BANDS; band += 1) {
+        ctx.globalAlpha = 0.35 + (0.45 * (band + 0.5)) / STAR_BANDS;
         ctx.beginPath();
-        ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
+        for (const s of stars) {
+          const glow = 0.5 + 0.5 * Math.sin(t * 1.4 + s.phase);
+          if (
+            Math.min(STAR_BANDS - 1, Math.floor(glow * STAR_BANDS)) === band
+          ) {
+            const d = s.r * 1.7;
+            ctx.rect(s.x * width - d / 2, s.y * height - d / 2, d, d);
+          }
+        }
         ctx.fill();
       }
     }
@@ -223,17 +247,28 @@ export function runSky(section: HTMLElement): () => void {
     }
   };
 
-  const draw = () => {
+  /** Whether the page has scrolled (or changed) since the last frame. */
+  let moved = true;
+  let lastPaint = 0;
+  const draw = (now: number) => {
     frame = 0;
-    const t = reduced ? 0 : (win.performance.now() - started) / 1000;
-    paintSky(t);
-    paintClouds(t);
-    ctx.globalAlpha = 1;
+    // Between scrolls the clouds only creep and the stars twinkle slowly:
+    // 30 frames a second is enough then, and halves the work. A scroll
+    // moves the clouds with it, so it is drawn on every frame.
+    if (moved || now - lastPaint >= IDLE_FRAME_MS || reduced) {
+      moved = false;
+      lastPaint = now;
+      const t = reduced ? 0 : (now - started) / 1000;
+      paintSky(t);
+      paintClouds(t);
+      ctx.globalAlpha = 1;
+    }
     if (visible && !reduced) {
       frame = win.requestAnimationFrame(draw);
     }
   };
   const request = () => {
+    moved = true;
     if (!frame) {
       frame = win.requestAnimationFrame(draw);
     }

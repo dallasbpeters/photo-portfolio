@@ -231,7 +231,9 @@ export function runStory(section: HTMLElement): () => void {
 
   const resize = () => {
     const rect = stage.getBoundingClientRect();
-    const dpr = Math.min(2, win.devicePixelRatio || 1);
+    // At most 1.5x on a Retina screen: the dots stay crisp, and each frame
+    // fills about half the pixels that 2x did.
+    const dpr = Math.min(1.5, win.devicePixelRatio || 1);
     width = Math.max(1, rect.width);
     height = Math.max(1, rect.height);
     canvas.width = Math.round(width * dpr);
@@ -336,7 +338,19 @@ export function runStory(section: HTMLElement): () => void {
   /** How far through the chapters the reader is: 0 to chapters - 1. */
   // Chapters may be any height: the shape belongs to the chapter whose
   // middle is at the middle of the screen, and changes between two middles.
+  // Measured only after a scroll or a resize: between them the reader is
+  // where they were, and the frame needs no layout read at all.
+  let measured = 0;
+  let stale = true;
   const progress = () => {
+    if (!stale) {
+      return measured;
+    }
+    stale = false;
+    measured = measureProgress();
+    return measured;
+  };
+  const measureProgress = () => {
     const chapters = Array.from(
       section.querySelectorAll<HTMLElement>(".site-story__chapter")
     );
@@ -468,6 +482,7 @@ export function runStory(section: HTMLElement): () => void {
     }
   };
   const request = () => {
+    stale = true;
     if (!frame) {
       frame = win.requestAnimationFrame(draw);
     }
