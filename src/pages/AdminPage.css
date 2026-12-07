@@ -15,6 +15,7 @@
  */
 
 .admin-page {
+  --admin-rail-width: 12rem;
   font-family: var(--font-sans);
 }
 
@@ -103,43 +104,50 @@
   letter-spacing: 0.15em;
 }
 
-.admin-page__sections {
+/*
+ * The section links. On a narrow screen, a row that scrolls sideways under
+ * the bar. From 1024px, a rail fixed down the left, below the bar, one
+ * section per line: sixteen sections never fit across the top.
+ */
+.admin-page__rail {
+  display: flex;
+  gap: calc(var(--spacing) * 1);
+  padding-block-start: calc(var(--admin-bar-height, 4rem) + var(--spacing) * 2);
   padding-inline: calc(var(--spacing) * 4);
-  margin-inline: auto;
   overflow-x: auto;
   scrollbar-width: none;
 }
 
-.admin-page__sections.row {
-  gap: calc(var(--spacing) * 5);
-}
-
 .admin-page__section {
-  display: inline-flex;
+  display: flex;
+  flex-shrink: 0;
   align-items: center;
-  min-height: calc(var(--spacing) * 11);
-  padding-inline: calc(var(--spacing) * 1);
-  font-size: 10px;
+  min-height: calc(var(--spacing) * 10);
+  padding-inline: calc(var(--spacing) * 3);
+  font-size: 11px;
   font-weight: 500;
-  color: color-mix(in oklch, var(--foreground) 50%, transparent);
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in oklch, var(--foreground) 55%, transparent);
   text-transform: uppercase;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   white-space: nowrap;
-  border-block-end: 2px solid transparent;
+  border-radius: var(--radius-sm, 4px);
   transition:
     color 150ms ease-out,
-    border-color 150ms ease-out;
+    background-color 150ms ease-out;
 }
 
 /* The section you are already in does not respond to hover; it is as bright as
    it goes, and dimming it on the way past would read as a state change. */
 .admin-page__section:not(.admin-page__section--current):hover {
   color: color-mix(in oklch, var(--foreground) 90%, transparent);
+  background-color: color-mix(in oklch, var(--foreground) 5%, transparent);
 }
 
+/* Selection is a filled row, not a coloured bar at its edge. */
 .admin-page__section--current {
   color: var(--foreground);
-  border-block-end-color: var(--foreground);
+  background-color: color-mix(in oklch, var(--foreground) 12%, transparent);
 }
 
 .admin-page__main {
@@ -149,7 +157,7 @@
   width: 100%;
   /* Top clears the fixed bar; bottom clears the home indicator, with a floor
      for the phones that do not report one. */
-  padding-block: calc(var(--spacing) * 28)
+  padding-block: calc(var(--admin-bar-height, 4rem) + var(--spacing) * 6)
     max(4rem, env(safe-area-inset-bottom, 0px));
   padding-inline: calc(var(--spacing) * 4);
   margin-inline: auto;
@@ -191,25 +199,50 @@
     letter-spacing: 0.2em;
   }
 
-  .admin-page__sections {
-    padding-inline: calc(var(--spacing) * 6);
-  }
-
-  .admin-page__sections.row {
-    gap: calc(var(--spacing) * 7);
-  }
-
-  .admin-page__section {
-    font-size: 11px;
-  }
-
   .admin-page__main {
-    padding-block: calc(var(--spacing) * 36) calc(var(--spacing) * 20);
+    padding-block: calc(var(--admin-bar-height, 5rem) + var(--spacing) * 8)
+      calc(var(--spacing) * 20);
     padding-inline: calc(var(--spacing) * 6);
   }
 }
 
+/* Under the scrolling row, the panel starts closer: the row already cleared
+   the bar. */
+.admin-page--rail .admin-page__main {
+  padding-block-start: calc(var(--spacing) * 6);
+}
+
 @media (width >= 1024px) {
+  .admin-page__rail {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 40;
+    flex-direction: column;
+    gap: 2px;
+    width: var(--admin-rail-width);
+    padding-block: calc(var(--admin-bar-height, 5rem) + var(--spacing) * 4)
+      calc(var(--spacing) * 6);
+    padding-inline: calc(var(--spacing) * 3);
+    overflow: hidden auto;
+    border-inline-end: 1px solid
+      color-mix(in oklch, var(--foreground) 10%, transparent);
+  }
+
+  /* 36px rows: all sixteen fit on a laptop screen without scrolling. */
+  .admin-page__rail .admin-page__section {
+    min-height: calc(var(--spacing) * 9);
+  }
+
+  .admin-page--rail .admin-page__main {
+    padding-block-start: calc(
+      var(--admin-bar-height, 5rem) +
+      var(--spacing) *
+      8
+    );
+    padding-inline-start: calc(var(--admin-rail-width) + var(--spacing) * 6);
+  }
+
   .admin-page__settings-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

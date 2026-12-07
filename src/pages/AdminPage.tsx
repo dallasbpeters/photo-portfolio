@@ -164,8 +164,13 @@ export function AdminPage() {
     );
   }
 
+  const showRail = isAuthenticated && !isMember;
   return (
-    <div className="page admin-page">
+    <div
+      className={
+        showRail ? "page admin-page admin-page--rail" : "page admin-page"
+      }
+    >
       <Toaster position="top-center" theme="dark" />
       <nav className="hairline admin-page__bar" ref={measureBar}>
         <div className="row admin-page__bar-inner row--between">
@@ -183,24 +188,25 @@ export function AdminPage() {
             ) : null}
           </div>
         </div>
-
-        {/* Hidden until signed in: section links behind a login screen are an
-            invitation to a page that will only bounce you back here. */}
-        {isAuthenticated && !isMember ? (
-          <div className="row admin-page__sections">
-            {SECTIONS.map((section) => (
-              <NavLink
-                className={sectionClass}
-                end={section.end}
-                key={section.to}
-                to={section.to}
-              >
-                {section.label}
-              </NavLink>
-            ))}
-          </div>
-        ) : null}
       </nav>
+
+      {/* Hidden until signed in: section links behind a login screen are an
+          invitation to a page that will only bounce you back here. A rail
+          down the left on a wide screen, a scrolling row on a narrow one. */}
+      {showRail ? (
+        <nav aria-label="Admin sections" className="admin-page__rail">
+          {SECTIONS.map((section) => (
+            <NavLink
+              className={sectionClass}
+              end={section.end}
+              key={section.to}
+              to={section.to}
+            >
+              {section.label}
+            </NavLink>
+          ))}
+        </nav>
+      ) : null}
 
       <main className="admin-page__main">
         <ConfirmProvider>
