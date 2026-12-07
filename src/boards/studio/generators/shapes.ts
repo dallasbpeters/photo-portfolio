@@ -1,9 +1,17 @@
+import { colorsOf } from "../chosenColors";
 import { pick, rng } from "../rng";
 import type { ImageTool, RenderContext, StudioValues } from "../types";
 import { numOr } from "./cellField";
 import { faded } from "./mosaicFeather";
 import { groundOf, pt } from "./patternCommon";
 import { drawPrims, type Prim, primsDoc } from "./prims";
+import {
+  type Interaction,
+  instancesOf,
+  instanceView,
+  instanceWrite,
+  interact,
+} from "./shapesInstances";
 import { SHAPES_BG, SHAPES_LOOKS, SHAPES_PARAMS } from "./shapesParams";
 import { outlineFontFor, textWidth, trackingOf } from "./vectorType";
 
@@ -448,7 +456,12 @@ const linesOf = (
   return [...byColor].map(([stroke, d]) => ({ d, stroke, sw, t: "path" }));
 };
 
-export const shapesOf = (v: StudioValues, ctx: RenderContext): Prim[] => {
+/** One instance's shapes and lines, from its copies (sets) as placed. */
+const instancePrims = (
+  v: StudioValues,
+  ctx: RenderContext,
+  sets: Copy[][]
+): Prim[] => {
   const isText = v.shape === "text";
   const texts = isText ? textUnits(v) : null;
   if (isText && !texts) {
@@ -515,7 +528,6 @@ export const shapesOf = (v: StudioValues, ctx: RenderContext): Prim[] => {
     return [...back, shapeAt(c, c.x, c.y, c.color)];
   };
 
-  const sets = symmetric(v, ctx, copiesOf(v, ctx));
   const shapes = v.hideShapes === true ? [] : sets.flat().flatMap(solid);
   const lines = linesOf(v, ctx, sets);
   return v.connectFront === true
@@ -523,10 +535,51 @@ export const shapesOf = (v: StudioValues, ctx: RenderContext): Prim[] => {
     : [...lines, ...shapes];
 };
 
+/** One instance's copies, before the others move them. */
+const setsOf = (v: StudioValues, ctx: RenderContext) =>
+  symmetric(v, ctx, copiesOf(v, ctx));
+
+/**
+ * Every instance (shapesInstances.ts), each in its own colors where it has
+ * them, its copies moved by the others', drawn in order: the first at the
+ * back.
+ */
+export const shapesOf = (v: StudioValues, ctx: RenderContext): Prim[] => {
+  const all = instancesOf(v);
+  const ctxs = all.map((iv, i) =>
+    i === 0 || typeof iv.colors !== "string" || !iv.colors
+      ? ctx
+      : {
+          ...ctx,
+          palette: colorsOf(iv.colors, ctx.palette, ctx.palette.length),
+        }
+  );
+  const sets = all.map((iv, i) => setsOf(iv, ctxs[i] ?? ctx));
+  // Moved as one list per instance, then split back into its sets.
+  const moved = interact(
+    sets.map((s) => s.flat()),
+    (String(v.interaction ?? "repel") as Interaction) || "repel",
+    numOr(v.interactionStrength, 60)
+  );
+  return all.flatMap((iv, i) => {
+    const own = sets[i] ?? [];
+    const flat = moved[i] ?? [];
+    let at = 0;
+    const placed = own.map((set) => {
+      const next = flat.slice(at, at + set.length);
+      at += set.length;
+      return next;
+    });
+    return instancePrims(iv, ctxs[i] ?? ctx, placed);
+  });
+};
+
 export const shapesTool: ImageTool = {
   blurb:
     "One shape repeated along a spiral, ring, line, grid, loops or a rose. Turn, size, spacing, color and fade each change along the copies by their own curve; give them depth, steps and a swing. Goes in as an SVG.",
   draw: (g, v, ctx) => drawPrims(g, shapesOf(v, ctx), ctx, ground(v)),
+  // One instance's settings at a time (shapesInstances.ts).
+  edit: { view: instanceView, write: instanceWrite },
   id: "shapes",
   kind: "image",
   looks: SHAPES_LOOKS,

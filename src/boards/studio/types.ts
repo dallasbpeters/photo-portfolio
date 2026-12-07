@@ -262,6 +262,18 @@ export interface ImageTool {
     values: StudioValues,
     ctx: RenderContext
   ) => void;
+  /**
+   * Settings edited a part at a time (Shapes' instances): `view` is what the
+   * controls show, `write` puts a control's change where it belongs.
+   */
+  edit?: {
+    view: (values: StudioValues) => StudioValues;
+    write: (
+      values: StudioValues,
+      key: string,
+      value: boolean | number | string
+    ) => StudioValues;
+  };
   /** Listed under its own heading in the Studio; "Images" without one. */
   group?: "Layouts";
   id: string;

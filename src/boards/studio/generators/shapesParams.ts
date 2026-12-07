@@ -1,6 +1,7 @@
 import type { StudioParam, StudioValues } from "../types";
 import { numOr } from "./cellField";
 import { colorParams, groundParams, isOneOf } from "./patternCommon";
+import { INSTANCE_PARAMS } from "./shapesInstances";
 
 /**
  * The Shapes tool's settings, grouped as the panel lists them: the shape,
@@ -45,6 +46,8 @@ const curve = (
 ) => range(key, label, 0, -1, 1, 0.05, when);
 
 export const SHAPES_PARAMS: StudioParam[] = [
+  // Several instances, and how they meet (shapesInstances.ts).
+  ...INSTANCE_PARAMS,
   {
     default: "square",
     key: "shape",

@@ -353,6 +353,10 @@ export function ImageToolView({
 
   const set = (key: string, value: boolean | number | string) =>
     onValues({ ...values, [key]: value });
+  // A tool edited a part at a time shows that part, and writes to it.
+  const shown = tool.edit ? tool.edit.view(values) : values;
+  const setShown = (key: string, value: boolean | number | string) =>
+    tool.edit ? onValues(tool.edit.write(values, key, value)) : set(key, value);
   const paint = usePaintTiles({
     keyName: image
       ? (tool.params.find((p) => p.type === "tiles")?.key ?? null)
@@ -520,7 +524,7 @@ export function ImageToolView({
         brand={brand}
         fromFrame={fromFrameOf(frame)}
         image={imageUrl}
-        onChange={set}
+        onChange={setShown}
         onImage={(url, from, taken) => {
           setImageUrl(url);
           setSource(from ?? null);
@@ -538,7 +542,7 @@ export function ImageToolView({
         sections={tool.sections}
         selectedImage={selectedImage}
         sources={sources}
-        values={values}
+        values={shown}
       />
       <div className="studio__actions">
         <LayoutButtons
