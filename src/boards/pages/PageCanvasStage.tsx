@@ -32,6 +32,7 @@ import { hoverLayer } from "./layerHover";
 import { PageDesignView } from "./PageDesignView";
 import { PageGuides } from "./PageGuides";
 import { PageMeasure } from "./PageMeasure";
+import { SelectionBox, SIDES, unionOf } from "./PageSelectionBox";
 import { PageTextEdit } from "./PageTextEdit";
 import { pageGrid } from "./pageGrid";
 import { GRID_LAYER_TYPE } from "./pageLibraryDrag";
@@ -50,6 +51,8 @@ interface Drag {
   id: string;
   mode: "move" | ResizeHandle;
   scale: number;
+  /** Sizing a multi-selection: each layer's box when it began. */
+  scaling?: Record<string, PageBox>;
   snap: SnapIndex;
   x: number;
   y: number;
@@ -57,16 +60,30 @@ interface Drag {
 
 /** A full-height section grows with its content, so only its sides pull. */
 const SIDE_HANDLES: ResizeHandle[] = ["e", "w"];
-const SIDES: Record<ResizeHandle, string> = {
-  e: "right",
-  n: "top",
-  ne: "top right",
-  nw: "top left",
-  s: "bottom",
-  se: "bottom right",
-  sw: "bottom left",
-  w: "left",
+
+/** The id a multi-selection's own box is dragged by: no layer has it. */
+const SELECTION = "selection";
+
+/** Each layer of a sized selection, kept where it was inside the box. */
+const scaled = (d: Drag, from: Record<string, PageBox>) => {
+  const sx = d.box.width / Math.max(1, d.before.width);
+  const sy = d.box.height / Math.max(1, d.before.height);
+  return Object.fromEntries(
+    Object.entries(from).map(([id, b]) => [
+      id,
+      roundBox({
+        height: b.height * sy,
+        width: b.width * sx,
+        x: d.box.x + (b.x - d.before.x) * sx,
+        y: d.box.y + (b.y - d.before.y) * sy,
+      }),
+    ])
+  );
 };
+
+/** What a drag changes: a sized selection's layers, or the lead and the rest. */
+const changed = (d: Drag): Record<string, PageBox> =>
+  d.scaling ? scaled(d, d.scaling) : { ...moved(d), [d.id]: d.box };
 
 /** The others in a group move by the lead layer's change. */
 const moved = (d: Drag) =>
@@ -159,11 +176,7 @@ export function PageCanvasStage({
   const shown = preview
     ? {
         ...page,
-        boxes: {
-          ...page.boxes,
-          ...moved(preview),
-          [preview.id]: preview.box,
-        },
+        boxes: { ...page.boxes, ...changed(preview) },
       }
     : page;
   const grid = pageGrid(elements.map((el, i) => pageElementBox(shown, el, i)));
@@ -217,6 +230,44 @@ export function PageCanvasStage({
       y: e.clientY,
     };
   };
+  /** A handle of the box round a multi-selection: sizes them all. */
+  const startScale = (
+    e: PointerEvent<HTMLButtonElement>,
+    handle: ResizeHandle
+  ) => {
+    if (e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const from: Record<string, PageBox> = {};
+    for (const [i, el] of elements.entries()) {
+      if (selection.includes(el.id)) {
+        from[el.id] = boxOf(page, el.id, i);
+      }
+    }
+    const union = unionOf(Object.values(from));
+    const sheet = e.currentTarget.closest(".page-design__sheet");
+    drag.current = {
+      before: union,
+      box: union,
+      group: {},
+      guides: NO_GUIDES,
+      id: SELECTION,
+      mode: handle,
+      scale: (sheet?.getBoundingClientRect().width ?? page.width) / page.width,
+      scaling: from,
+      snap: pageSnapIndex(
+        elements.flatMap((el, i) =>
+          el.id in from ? [] : [{ ...pageElementBox(page, el, i), id: el.id }]
+        ),
+        page
+      ),
+      x: e.clientX,
+      y: e.clientY,
+    };
+  };
   const move = (e: PointerEvent) => {
     const d = drag.current;
     if (!d) {
@@ -233,7 +284,7 @@ export function PageCanvasStage({
       before: d.before,
       dx: (e.clientX - d.x) / d.scale,
       dy: (e.clientY - d.y) / d.scale,
-      fullHeight: fullHeight(d.id),
+      fullHeight: d.scaling ? false : fullHeight(d.id),
       // Holding ⌘ or Ctrl places freely, as on the board.
       options: { scale: e.metaKey || e.ctrlKey ? 0 : d.scale },
       page,
@@ -254,7 +305,7 @@ export function PageCanvasStage({
     drag.current = null;
     setPreview(null);
     if (d && d.box !== d.before) {
-      const boxes = { ...moved(d), [d.id]: d.box };
+      const boxes = changed(d);
       if (d.copy && onDuplicate) {
         onDuplicate(boxes);
       } else {
@@ -412,7 +463,7 @@ export function PageCanvasStage({
                 style={grid.style(box)}
                 type="button"
               />
-              {selected === el.id ? (
+              {selected === el.id && !several ? (
                 <div
                   className="page-builder__selection"
                   style={grid.style(box)}
@@ -439,7 +490,7 @@ export function PageCanvasStage({
                   ) : null}
                 </div>
               ) : null}
-              {selected !== el.id && selection.includes(el.id) ? (
+              {several && selection.includes(el.id) ? (
                 <div
                   className="page-builder__selection"
                   data-also=""
@@ -449,6 +500,21 @@ export function PageCanvasStage({
             </Fragment>
           );
         })}
+        {several ? (
+          <SelectionBox
+            box={unionOf(
+              elements.flatMap((el, i) =>
+                selection.includes(el.id) && !hidden.has(el.id)
+                  ? [pageElementBox(shown, el, i)]
+                  : []
+              )
+            )}
+            end={{ cancel, finish, move }}
+            grid={grid}
+            onStart={startScale}
+            size={preview?.scaling ? preview.box : null}
+          />
+        ) : null}
         <PageGuides
           guides={guides}
           page={page}

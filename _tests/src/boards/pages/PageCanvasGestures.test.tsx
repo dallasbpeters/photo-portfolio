@@ -255,7 +255,9 @@ it("selects several layers with shift or a marquee, then moves, copies and remov
   await shift(
     page.getByRole("button", { exact: true, name: "Move One" }).element()
   );
-  expect(host.querySelectorAll(".page-builder__selection")).toHaveLength(2);
+  expect(
+    host.querySelectorAll(".page-builder__selection[data-also]")
+  ).toHaveLength(2);
 
   // Dragging one drags both, by the same amount.
   await drag(
@@ -295,7 +297,9 @@ it("selects several layers with shift or a marquee, then moves, copies and remov
   await fire("pointerdown", { button: 0, ...at(10, 10) });
   await fire("pointermove", at(500, 250));
   await fire("pointerup", at(500, 250));
-  expect(host.querySelectorAll(".page-builder__selection")).toHaveLength(2);
+  expect(
+    host.querySelectorAll(".page-builder__selection[data-also]")
+  ).toHaveLength(2);
 
   // Shift-click in the layers list adds to the selection too.
   const layer = (name: string) =>
@@ -313,7 +317,9 @@ it("selects several layers with shift or a marquee, then moves, copies and remov
 
   // ⌘A selects every layer.
   await userEvent.keyboard("{Meta>}a{/Meta}");
-  expect(host.querySelectorAll(".page-builder__selection")).toHaveLength(2);
+  expect(
+    host.querySelectorAll(".page-builder__selection[data-also]")
+  ).toHaveLength(2);
 });
 
 it("lays the page out for tablet and phone without touching desktop", async () => {

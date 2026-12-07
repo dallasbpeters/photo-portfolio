@@ -57,7 +57,7 @@ export const escapeSelection = (
   return true;
 };
 
-/** ⌘] and ⌘[ step paint order; with ⌥ they go all the way. */
+/** ⌘] and ⌘[ step paint order; with ⇧ or ⌥ they go all the way. */
 const restackKeys: Record<string, ["front" | "forward", "back" | "backward"]> =
   {
     false: ["forward", "backward"],
@@ -69,7 +69,7 @@ const restack = (event: KeyboardEvent<HTMLElement>, editor: Editor) => {
   if (!(element && elements.some((el) => el.id === element.id))) {
     return;
   }
-  const [up, down] = restackKeys[String(event.altKey)] ?? [];
+  const [up, down] = restackKeys[String(event.altKey || event.shiftKey)] ?? [];
   const to = keyName(event) === "]" ? up : down;
   if (to) {
     editor.reorderLayers(restacked(elements, element.id, to));
@@ -116,7 +116,8 @@ const enterShortcut = (event: KeyboardEvent<HTMLElement>, editor: Editor) => {
 /**
  * The canvas's keys, unless a field has them: ⌘A selects every layer,
  * Delete removes the selection, ⌘C, ⌘X, ⌘V and ⌘D copy, cut, paste and
- * duplicate, ⌘G and ⇧⌘G group and ungroup, ⌘] and ⌘[ restack, and Enter
+ * duplicate, ⌘G and ⇧⌘G group and ungroup, ⌘] and ⌘[ restack (⇧ or ⌥
+ * for front and back), and Enter
  * and ⇧Enter move into and out of groups.
  */
 export const canvasShortcut = (

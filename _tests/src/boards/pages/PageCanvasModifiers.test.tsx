@@ -131,7 +131,9 @@ it("drops a copy of every selected layer on ⌥-drag", async () => {
       )
   );
   await press(b.id, true);
-  expect(host.querySelectorAll(".page-builder__selection")).toHaveLength(2);
+  expect(
+    host.querySelectorAll(".page-builder__selection[data-also]")
+  ).toHaveLength(2);
   await drag(host.querySelector(`[data-move-id="${a.id}"]`), 0, 300, {
     altKey: true,
     metaKey: true,
