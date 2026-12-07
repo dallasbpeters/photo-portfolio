@@ -113,7 +113,9 @@ export function SectionItemFields({
         />
       ) : null}
       {binding && source
-        ? SECTION_CMS_PARTS.map((part) => (
+        ? // The words and link connect under their own fields above; the
+          // background picture has no field of its own there.
+          SECTION_CMS_PARTS.filter((part) => part === "image").map((part) => (
             <PageSelect
               key={part}
               label={`${SECTION_CMS_LABELS[part]} from`}

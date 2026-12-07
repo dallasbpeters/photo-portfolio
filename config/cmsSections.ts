@@ -16,6 +16,7 @@ export const SECTION_CMS_PARTS = [
   "body",
   "image",
   "link",
+  "linkLabel",
 ] as const;
 export type SectionCmsPart = (typeof SECTION_CMS_PARTS)[number];
 
@@ -25,6 +26,7 @@ export const SECTION_CMS_LABELS: Record<SectionCmsPart, string> = {
   heading: "Heading",
   image: "Background",
   link: "Link",
+  linkLabel: "Link text",
 };
 
 /**
@@ -132,6 +134,9 @@ export const fillSection = (
   }
   if (fields.body) {
     next.body = words(fields.body);
+  }
+  if (fields.linkLabel) {
+    next.linkLabel = words(fields.linkLabel);
   }
   const picture = fields.image ? value(fields.image) : null;
   if (typeof picture === "string" && HTTPS_URL.test(picture)) {

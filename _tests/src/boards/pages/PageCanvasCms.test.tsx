@@ -510,13 +510,65 @@ it("sets a hero to show the first item of a collection", async () => {
   );
   const inspector = page.getByRole("complementary", { name: "Properties" });
   await choose("Shows", "An item of The Wire", inspector);
-  await choose("Heading from", "Title", inspector);
+  await choose("Heading from CMS", "Title", inspector);
   expect(latest?.cms?.sections?.hero).toEqual({
     collectionId: "wire",
     fields: { heading: "title" },
     pick: "first",
   });
   // The canvas shows the item's title as the section's heading.
+  await expect
+    .poll(() => host.querySelector(".site-section#top h2")?.textContent)
+    .toBe("Story 1");
+});
+
+it("connects a section's heading to the CMS from under the field, in one choice", async () => {
+  await page.viewport(1440, 1000);
+  store = {
+    collections: [{ fields: [], id: "wire", name: "The Wire", slug: "wire" }],
+    items: [
+      {
+        collectionId: "wire",
+        id: "w1",
+        slug: "story-1",
+        sortOrder: 0,
+        status: "published",
+        title: "Story 1",
+        values: {},
+      },
+    ],
+  };
+  await mount(
+    {
+      ...design,
+      concept: { ...createConcept(), elements: [] },
+      sections: [
+        {
+          anchor: "top",
+          body: "",
+          eyebrow: "",
+          heading: "Designed heading",
+          href: "",
+          id: "hero",
+          linkLabel: "Read it",
+          placement: "section",
+        },
+      ],
+    },
+    { boardId: "board" }
+  );
+  const inspector = page.getByRole("complementary", { name: "Properties" });
+  await choose("Heading from CMS", "The Wire (first item): Title", inspector);
+  expect(latest?.cms?.sections?.hero).toEqual({
+    collectionId: "wire",
+    fields: { heading: "title" },
+    pick: "first",
+  });
+  await choose("Link text from CMS", "Title", inspector);
+  expect(latest?.cms?.sections?.hero?.fields).toEqual({
+    heading: "title",
+    linkLabel: "title",
+  });
   await expect
     .poll(() => host.querySelector(".site-section#top h2")?.textContent)
     .toBe("Story 1");
