@@ -166,22 +166,28 @@ function PersonRow({
   return (
     <tr data-blocked={person.banned || undefined}>
       <td>
-        <PersonName person={person} run={run} />
-        {me ? <span className="hint"> (you)</span> : null}
-        <div className="hint">{person.email}</div>
+        <span className="table-primary__stack">
+          <span>
+            <PersonName person={person} run={run} />
+            {me ? <span className="hint"> (you)</span> : null}
+          </span>
+          <small>{person.email}</small>
+        </span>
       </td>
       <td>
-        <span
-          className={`stamp ${person.role === "admin" ? "stamp--good" : ""}`}
-        >
+        <span className="table-primary__tag">
           {person.role === "admin" ? "Admin" : "Author"}
         </span>
-        {person.banned ? (
-          <span className="stamp stamp--warn admin__blocked">Blocked</span>
-        ) : null}
       </td>
-      <td className="table__date">{person.drafts}</td>
-      <td className="table__date">{joined(person.createdAt)}</td>
+      <td>
+        {person.banned ? (
+          <span className="table-primary__tag">Blocked</span>
+        ) : (
+          <span className="hint">Active</span>
+        )}
+      </td>
+      <td className="admin__number">{person.drafts}</td>
+      <td className="admin__number">{joined(person.createdAt)}</td>
       <td>
         {me ? (
           <span className="hint">Another admin manages your account.</span>
@@ -278,7 +284,7 @@ export function AdminUsers({
   return (
     <main className="screen">
       <div className="screen__head">
-        <h1 className="title">Admin</h1>
+        <h1 className="title">People</h1>
         <p className="hint">
           {people.length} {people.length === 1 ? "person" : "people"} · {admins}{" "}
           {admins === 1 ? "admin" : "admins"}
@@ -298,11 +304,12 @@ export function AdminUsers({
         type="search"
         value={find}
       />
-      <table className="table">
+      <table className="table-primary admin__people">
         <thead>
           <tr>
             <th scope="col">Person</th>
             <th scope="col">Role</th>
+            <th scope="col">Status</th>
             <th scope="col">Drafts</th>
             <th scope="col">Joined</th>
             <th scope="col">

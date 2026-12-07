@@ -111,7 +111,11 @@ const trustOf = (value: unknown): Trust => {
   if (lower.includes("vendor") || lower.includes("press release")) {
     return "Vendor claim";
   }
-  if (lower.includes("preprint") || lower.includes("pre-print")) {
+  if (
+    lower.includes("preprint") ||
+    lower.includes("pre-print") ||
+    lower.includes("arxiv")
+  ) {
     return "Pre-print";
   }
   return lower.includes("lab") ? "Independent lab" : "Reporting";
@@ -170,7 +174,14 @@ export const storyFrom = (raw: unknown): Story | null => {
     pattern: raw.pattern === true || same(String(raw.kind ?? ""), "pattern"),
     pile: pileOf(raw.pile ?? raw.bucket),
     publishedAt: dateOf(raw),
-    sources: sourcesOf(raw.sources ?? raw.links),
+    sources: sourcesOf(
+      raw.sources ??
+        raw.links ??
+        // The intel bot's articles name one source, by source_name.
+        (typeof raw.source_name === "string"
+          ? [{ name: raw.source_name, url: raw.url }]
+          : undefined)
+    ),
     summary: words(
       raw,
       ["summary", "description", "take", "body", "text"],
@@ -178,7 +189,7 @@ export const storyFrom = (raw: unknown): Story | null => {
     ),
     title,
     topic: words(raw, ["topic", "category", "section"], 80) || null,
-    trust: trustOf(raw.trust ?? raw.stamp ?? raw.sourceType),
+    trust: trustOf(raw.trust ?? raw.stamp ?? raw.sourceType ?? raw.source_name),
     url: webUrl(raw.url ?? raw.link ?? raw.fullText),
   };
 };

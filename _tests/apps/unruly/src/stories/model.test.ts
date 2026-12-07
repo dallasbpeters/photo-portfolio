@@ -53,3 +53,20 @@ it("finds the list wherever the feed put it, once per story", () => {
   );
   expect(storiesFrom({ nothing: true })).toEqual([]);
 });
+
+it("reads an article as the intel bot sends it", () => {
+  const story = storyFrom({
+    id: "a1",
+    published: "2026-12-07T09:00:00+00:00",
+    source_name: "arXiv Robotics",
+    source_tier: 1,
+    summary: "A new gripper.",
+    title: "Grippers, again",
+    url: "https://arxiv.org/abs/1",
+  });
+  expect(story?.sources).toEqual([
+    { name: "arXiv Robotics", url: "https://arxiv.org/abs/1" },
+  ]);
+  expect(story?.trust).toBe("Pre-print");
+  expect(story?.publishedAt).toBe("2026-12-07");
+});

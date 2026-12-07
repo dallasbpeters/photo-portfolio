@@ -137,15 +137,17 @@
   min-height: 2rem;
 }
 
-.admin__blocked {
-  margin-inline-start: var(--space-3, 0.375rem);
+/* The kit's table (table-primary) for People: numbers in a column. */
+.admin__number {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .admin__error {
   color: var(--red-deep);
 }
 
-.table tr[data-blocked] td {
+.admin__people tr[data-blocked] td {
   opacity: 0.6;
 }
 
