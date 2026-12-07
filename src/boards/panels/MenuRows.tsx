@@ -16,6 +16,7 @@ import { frameSummary } from "../io/copyToBoard";
 import { downloadImage } from "../io/downloadImage";
 import { saveTargetOf } from "../io/saveTarget";
 import { outputImageOf, outputImagesOf } from "../itemOutput";
+import { BrandImageRow } from "./BrandImageRow";
 import type { CanvasMenuTarget } from "./CanvasMenu";
 import {
   CollectionRow,
@@ -229,6 +230,7 @@ function SingleItemRows({
       ) : null}
 
       {onlyPicked ? <PrintRow item={onlyPicked} rowClass={rowClass} /> : null}
+      <BrandImageRow rowClass={rowClass} url={picture} />
 
       {onlyPicked?.nodeType === "brand" && onProofMark ? (
         <ProofRow onProof={() => onProofMark(onlyPicked.id)} />
