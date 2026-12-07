@@ -2,6 +2,7 @@ import { type ConceptSlot, cleanSlot } from "./conceptSlots.js";
 import type { WordStyle } from "./conceptWords.js";
 import { NARROW_BREAKPOINTS, type NarrowBreakpoint } from "./pageRoute.js";
 import { cleanElement } from "./reviewConcept.js";
+import { cleanSectionFont, type SectionFont } from "./sectionFont.js";
 import { sectionHref } from "./sectionHref.js";
 
 /**
@@ -31,18 +32,29 @@ export const FORMATION_LABELS: Record<StoryFormation, string> = {
 
 export type StoryEdge = "start" | "center" | "end";
 
+/** The fonts a chapter can set for itself, each over the Story's own. */
+export const CHAPTER_FONTS = [
+  "eyebrowFont",
+  "headingFont",
+  "bodyFont",
+] as const;
+
 export interface StoryChapter {
   /** Where the words sit across the chapter, and up and down in it. */
   align: StoryEdge;
   /** Across, on tablet and on phone, where it differs from desktop. */
   alignAt?: Partial<Record<NarrowBreakpoint, StoryEdge>>;
   body: string;
+  /** This chapter's own fonts, over the Story's (StorySection.tsx). */
+  bodyFont?: SectionFont;
   /** Body words set in Font 2 (conceptWords.ts), as everywhere else. */
   bodyWords?: WordStyle[];
   /** The short line over the heading, as on any section. */
   eyebrow?: string;
+  eyebrowFont?: SectionFont;
   formation: StoryFormation;
   heading: string;
+  headingFont?: SectionFont;
   /** The chapter's height, in % of the screen's: how long it is scrolled. */
   height: number;
   /** The chapter's link, as on any section: where it goes, and its words. */
@@ -151,7 +163,14 @@ const cleanChapter = (raw: unknown, index: number): StoryChapter | null => {
   const eyebrow = text(item.eyebrow, 160);
   const href = sectionHref(text(item.href, 2000));
   const linkLabel = text(item.linkLabel, 160);
+  const fonts = Object.fromEntries(
+    CHAPTER_FONTS.flatMap((key) => {
+      const font = cleanSectionFont(item[key]);
+      return font ? [[key, font]] : [];
+    })
+  );
   return {
+    ...fonts,
     body: text(item.body, 4000),
     ...(eyebrow ? { eyebrow } : {}),
     ...(href ? { href } : {}),

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createConceptElement } from "../../../config/conceptDefaults.js";
 import type { PageContentSection } from "../../../config/pageSections.js";
 import {
+  CHAPTER_FONTS,
   CHAPTER_HEIGHT,
   CHAPTER_WIDTH,
   defaultStory,
@@ -50,6 +51,13 @@ const brandColors = (editor: Editor) =>
  * A Story section's fields: how many particles, their colors, the logo the
  * Logo shape draws, and each chapter's words, shape and slot.
  */
+/** A chapter's own fonts: each starts as the Story's and is then its own. */
+const OWN_FONT_TITLES = {
+  bodyFont: "This chapter's body font",
+  eyebrowFont: "This chapter's eyebrow font",
+  headingFont: "This chapter's heading font",
+} as const;
+
 const CHAPTER_FONT_TITLES = {
   bodyFont: "Chapter body font",
   eyebrowFont: "Chapter eyebrow font",
@@ -365,6 +373,18 @@ function ChapterFields({
         placeholder="#contact or https://…"
         value={chapter.href ?? ""}
       />
+      <PageSection open={false} title="This chapter's own fonts">
+        <FramerBrandContext.Provider value={editor.doc ?? null}>
+          {CHAPTER_FONTS.map((key) => (
+            <FramerFontField
+              key={key}
+              onChange={(v) => setChapter({ [key]: cleanSectionFont(v) })}
+              title={OWN_FONT_TITLES[key]}
+              value={chapter[key] ?? section[key] ?? {}}
+            />
+          ))}
+        </FramerBrandContext.Provider>
+      </PageSection>
       <WriteForPage
         busy={writer.busy}
         onWrite={(note) => writeFor(chapter, "", note)}

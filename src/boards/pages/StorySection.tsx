@@ -2,7 +2,7 @@ import { type CSSProperties, useContext, useEffect, useRef } from "react";
 import type { Breakpoint } from "../../../config/pageRoute.js";
 import { fillCss } from "../../../config/pageSectionStyle.js";
 import type { PageContentSection } from "../../../config/pageSections.js";
-import type { StoryChapter } from "../../../config/pageStory.js";
+import { CHAPTER_FONTS, type StoryChapter } from "../../../config/pageStory.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { fontSheet } from "../../../config/sectionFont.js";
 import {
@@ -22,6 +22,16 @@ import "./StorySection.css";
  * A Story's heading or body font, without its alignment: each chapter sets
  * its own (Align), which a font set for every section must not override.
  */
+/** A chapter's font: its own settings over the Story's. */
+const own = (
+  section: PageContentSection,
+  chapter: StoryChapter,
+  key: (typeof CHAPTER_FONTS)[number]
+) =>
+  chapter[key] || section[key]
+    ? { ...section[key], ...chapter[key] }
+    : undefined;
+
 const chapterFont = (
   value: Parameters<typeof fontStyle>[0],
   fit: Parameters<typeof fontStyle>[1]
@@ -108,6 +118,9 @@ export function StorySection({
           section.headingFont?.fontStylesheet,
           section.bodyFont?.fontStylesheet,
           section.eyebrowFont?.fontStylesheet,
+          ...story.chapters.flatMap((c) =>
+            CHAPTER_FONTS.map((key) => c[key]?.fontStylesheet)
+          ),
           // The faces painted on chapters' words, so a published page has them.
           ...story.chapters.flatMap((c) =>
             (c.bodyWords ?? []).map((w) => fontSheet(w.face?.fontRef ?? null))
@@ -156,23 +169,36 @@ export function StorySection({
             <div
               className="site-story__copy"
               // The eyebrow and link in the body's face, as on any section.
-              style={{ fontFamily: fontStyle(section.bodyFont)?.fontFamily }}
+              style={{
+                fontFamily: fontStyle(own(section, chapter, "bodyFont"))
+                  ?.fontFamily,
+              }}
             >
               {chapter.eyebrow ? (
                 <p
                   className="site-section__eyebrow"
-                  style={chapterFont(section.eyebrowFont, "body")}
+                  style={chapterFont(
+                    own(section, chapter, "eyebrowFont"),
+                    "body"
+                  )}
                 >
                   {chapter.eyebrow}
                 </p>
               ) : null}
               {chapter.heading ? (
-                <Heading style={chapterFont(section.headingFont, "heading")}>
+                <Heading
+                  style={chapterFont(
+                    own(section, chapter, "headingFont"),
+                    "heading"
+                  )}
+                >
                   {chapter.heading}
                 </Heading>
               ) : null}
               {chapter.body ? (
-                <p style={chapterFont(section.bodyFont, "body")}>
+                <p
+                  style={chapterFont(own(section, chapter, "bodyFont"), "body")}
+                >
                   {chapter.bodyWords?.length ? (
                     <ConceptWords
                       styles={chapter.bodyWords}

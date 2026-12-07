@@ -405,3 +405,50 @@ it("draws a chapter's eyebrow and link, as a section does", async () => {
   );
   expect(link?.getAttribute("href")).toBe("#contact");
 });
+
+it("gives one chapter's eyebrow its own font, over the Story's", async () => {
+  const story = defaultStory("Hello");
+  const [first, second] = story.chapters;
+  await mount({
+    boxes: {},
+    concept: { ...createConcept(), elements: [] },
+    height: 600,
+    kitId: null,
+    sections: cleanPageSections([
+      {
+        anchor: "story",
+        eyebrowFont: { color: "#112233", fontSize: 12 },
+        id: "story",
+        placement: "story",
+        story: {
+          ...story,
+          chapters: [
+            { ...first, eyebrow: "Shared" },
+            {
+              ...second,
+              eyebrow: "Next step",
+              eyebrowFont: { color: "#ff0000", fontSize: 30, junk: [] },
+            },
+            ...story.chapters.slice(2),
+          ],
+        },
+      },
+    ]),
+    version: 1,
+    width: 900,
+  });
+  const eyebrows = [
+    ...host.querySelectorAll<HTMLElement>(".site-story .site-section__eyebrow"),
+  ];
+  const shared = eyebrows.find((e) => e.textContent === "Shared");
+  const own = eyebrows.find((e) => e.textContent === "Next step");
+  expect(shared && getComputedStyle(shared).color).toBe("rgb(17, 34, 51)");
+  expect(own && getComputedStyle(own).color).toBe("rgb(255, 0, 0)");
+  // The canvas fits type to the shrunk page, so sizes are compared, not read.
+  const size = (el?: HTMLElement) =>
+    Number.parseFloat(el ? getComputedStyle(el).fontSize : "0");
+  expect(size(own)).toBeGreaterThan(size(shared));
+  await expect
+    .element(page.getByText("This chapter's own fonts").first())
+    .toBeInTheDocument();
+});
