@@ -59,6 +59,10 @@
               "guide/agents-and-skills",
               "guide/mcp"
             ]
+          },
+          {
+            "group": "Unruly Authors",
+            "pages": ["apps/unruly-authors", "apps/unruly-authors-developers"]
           }
         ]
       },

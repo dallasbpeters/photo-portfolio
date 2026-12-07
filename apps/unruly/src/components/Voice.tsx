@@ -102,7 +102,7 @@ function Words({
       <div className="actions">
         <input
           aria-label={`New ${label.toLowerCase()}`}
-          className="input words__input"
+          className="input input-primary words__input"
           onChange={(e) => setAdded(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
@@ -114,7 +114,7 @@ function Words({
           value={added}
         />
         <button
-          className="button"
+          className="button button-teritiary"
           disabled={!added.trim()}
           onClick={add}
           type="button"
@@ -145,7 +145,7 @@ export function Voice({ profile: initial }: { profile: Profile }) {
           <label className="field">
             Name
             <input
-              className="input"
+              className="input input-primary"
               onChange={(e) => update({ name: e.target.value })}
               value={profile.name}
             />
@@ -153,7 +153,7 @@ export function Voice({ profile: initial }: { profile: Profile }) {
           <label className="field">
             Role
             <input
-              className="input"
+              className="input input-primary"
               onChange={(e) => update({ role: e.target.value })}
               value={profile.role}
             />
@@ -195,7 +195,7 @@ export function Voice({ profile: initial }: { profile: Profile }) {
             you.
           </span>
           <textarea
-            className="input"
+            className="input textarea-primary"
             onChange={(e) => update({ voiceSamples: e.target.value })}
             value={profile.voiceSamples}
           />
@@ -219,7 +219,7 @@ export function Voice({ profile: initial }: { profile: Profile }) {
           <label className="field">
             Send my brief by
             <select
-              className="input"
+              className="input input-primary"
               onChange={(e) =>
                 update({
                   delivery: e.target.value as "email" | "slack" | "app",
@@ -235,7 +235,7 @@ export function Voice({ profile: initial }: { profile: Profile }) {
           <label className="field">
             At
             <input
-              className="input"
+              className="input input-primary"
               onChange={(e) => update({ deliveryTime: e.target.value })}
               type="time"
               value={profile.deliveryTime}

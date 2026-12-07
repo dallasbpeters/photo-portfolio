@@ -1,0 +1,84 @@
+---
+title: 'Unruly Authors: stack, stories and the brand kit'
+sidebarTitle: 'Unruly Authors for developers'
+description: 'How the Unruly Authors app is built: Next.js, Neon through Drizzle, Better Auth, story connectors, and the brand kit sync.'
+keywords: ['Unruly Authors', 'Next.js', 'Neon', 'Drizzle', 'Better Auth', 'connectors', 'brand kit', 'Vercel']
+---
+
+The app lives in `apps/unruly`, with its own packages, its own Vercel project (`unruly-authors`) and its own Neon database. Nothing in it is shared with the photo sites.
+
+| Part | What it uses |
+| --- | --- |
+| App | Next.js (App Router), React 19 |
+| Database | Neon, through Drizzle (`src/db/schema.ts`, `drizzle/`) |
+| Sign-in | Better Auth, email and password, in the app's database |
+| Editor | TipTap, plain paragraphs only, as LinkedIn takes them |
+| Look | The **Unruly Authors** brand kit, live |
+
+## Run it
+
+```bash
+cd apps/unruly
+pnpm install
+vercel env pull .env.local   # the project's settings
+pnpm db:migrate              # drizzle/ into the database
+pnpm dev                     # http://localhost:5190
+```
+
+<Warning>The development and production settings point at the same database. Anything you change locally changes the live app.</Warning>
+
+## Settings
+
+| Setting | What it is |
+| --- | --- |
+| `DATABASE_URL` | The app's Neon database. Set by Vercel's Neon integration. |
+| `BETTER_AUTH_SECRET` | Signs sessions. |
+| `BETTER_AUTH_URL` | The app's address. Without it, the production domain Vercel gives. |
+| `ALLOWED_EMAIL_DOMAINS` | Comma-separated. Who may make an account. |
+| `DOCS_FEED_KEY` | Reads the brand kit's component feed. |
+| `STORIES_DATABASE_URL` | A story database, read only. With `STORIES_TABLE` and `STORIES_ORDER_BY`. |
+| `STORIES_URL` | Or a JSON feed of stories. With `STORIES_TOKEN` when it needs one. |
+
+## Stories come in through connectors
+
+Each source is a connector in `src/stories/connectors/`. The app uses the first one that is set up:
+
+1. **A database** (`postgres.ts`): read directly with Drizzle. It only ever selects, from `STORIES_TABLE` (default `stories`), newest first by `STORIES_ORDER_BY` (default `created_at`), 200 rows at most.
+2. **A JSON feed** (`feed.ts`): a list of stories, or a list under `stories`, `items` or `data`. Read on the server, so its token never reaches a browser, and kept for five minutes.
+3. **The sample stories** (`sample.ts`): when neither is set, or when one fails. The Wire says which, and why.
+
+A new source is one new file in that folder.
+
+Every row or feed item is read by its own field names (`src/stories/model.ts`):
+
+| Field | Read from |
+| --- | --- |
+| Title (required) | `title`, `headline`, `name` |
+| Summary | `summary`, `description`, `take`, `body`, `text` |
+| Full text | `url`, `link`, `fullText` |
+| Sources | `sources`, `links`: addresses, or `{ name, url }` |
+| Trust | `trust`, `stamp`, `sourceType` |
+| Pile | `pile`, `bucket` |
+| Topic | `topic`, `category`, `section` |
+| Date | `publishedAt`, `date`, `published`, `createdAt`, `ts` |
+| Picture | `image`, `imageUrl`, `thumbnail` |
+| Pattern of the day | `pattern: true`, or `kind: "pattern"` |
+
+Trust is one of Independent lab, Reporting, Pre-print and Vendor claim. Other words go to the nearest: a "press release" is a vendor claim. Only web addresses are kept as links.
+
+## The brand kit, live
+
+The app takes its look from the **Unruly Authors** brand kit, as Pretext does from its own:
+
+- `/api/brand-kit` serves the kit's component CSS, read from the component feed. The edge keeps a copy for 60 seconds, so a saved kit change shows in about a minute, with no deploy.
+- Each kit component keeps its own class (`.button-primary`, `.button-teritiary`, `.input-primary`, `.textarea-primary`, …). The app puts those classes on its elements. Its own CSS only lays them out.
+- The kit's colours are `--kit-*` values, and its headline and text faces are `--kit-font-display` and `--kit-font-text`. The app's colour names (`--ink`, `--paper`, `--red`, …) are built from them.
+- Each build saves a copy at `public/brand/unruly-kit.css` (`pnpm kit:sync`). The route falls back to it when the feed can't be read.
+
+In the kit editor on dallaspeters.com, the **Unruly Authors** kit shows whether the app is in step with it, lists what differs, and **Sync to the app** waits until it is.
+
+<Tip>To change how the app looks, change the kit, not the app's CSS.</Tip>
+
+## Deploys
+
+A push to `main` that changes `apps/unruly` deploys it. A production deploy runs the database migrations first (`vercel.json`). `next.config.ts` keeps Next to the app's own folder. Without it, Next builds the photo sites' `middleware.ts` into the app.

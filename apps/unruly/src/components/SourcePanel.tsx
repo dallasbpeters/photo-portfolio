@@ -62,7 +62,12 @@ export function SourcePanel({ story }: { story: Story }) {
         </ul>
       ) : null}
       {story.url ? (
-        <a className="button" href={story.url} rel="noopener" target="_blank">
+        <a
+          className="button button-teritiary"
+          href={story.url}
+          rel="noopener"
+          target="_blank"
+        >
           Read the full text
         </a>
       ) : null}

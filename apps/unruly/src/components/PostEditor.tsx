@@ -115,7 +115,7 @@ export function PostEditor({
           Redo
         </button>
         <button
-          className="button"
+          className="button button-teritiary"
           disabled={gaps === 0}
           onClick={nextGap}
           type="button"

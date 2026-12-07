@@ -134,7 +134,7 @@ function DraftActions({
           </span>
           <div className="actions">
             <button
-              className="button button--primary"
+              className="button button-primary"
               onClick={onPosted}
               type="button"
             >
@@ -155,15 +155,23 @@ function DraftActions({
           <span className="hint">Fix the red checks to post.</span>
         )}
         {status === "posted" ? null : (
-          <button className="button" onClick={onReview} type="button">
+          <button
+            className="button button-teritiary"
+            onClick={onReview}
+            type="button"
+          >
             {status === "in-review" ? "Back to draft" : "Send for review"}
           </button>
         )}
-        <button className="button" onClick={onCopy} type="button">
+        <button
+          className="button button-teritiary"
+          onClick={onCopy}
+          type="button"
+        >
           {copied ? "Copied" : "Copy text"}
         </button>
         <button
-          className="button button--primary"
+          className="button button-primary"
           disabled={!ready}
           onClick={onPost}
           type="button"

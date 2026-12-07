@@ -50,14 +50,19 @@ export function SignInForm() {
         {mode === "up" ? (
           <label className="field">
             Your name
-            <input autoComplete="name" className="input" name="name" required />
+            <input
+              autoComplete="name"
+              className="input input-primary"
+              name="name"
+              required
+            />
           </label>
         ) : null}
         <label className="field">
           Work email
           <input
             autoComplete="email"
-            className="input"
+            className="input input-primary"
             name="email"
             required
             type="email"
@@ -67,7 +72,7 @@ export function SignInForm() {
           Password
           <input
             autoComplete={mode === "in" ? "current-password" : "new-password"}
-            className="input"
+            className="input input-primary"
             minLength={10}
             name="password"
             required
@@ -82,11 +87,7 @@ export function SignInForm() {
             {error}
           </p>
         ) : null}
-        <button
-          className="button button--primary"
-          disabled={busy}
-          type="submit"
-        >
+        <button className="button button-primary" disabled={busy} type="submit">
           {mode === "in" ? "Sign in" : "Make my account"}
         </button>
         <button

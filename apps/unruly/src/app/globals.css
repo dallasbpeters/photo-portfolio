@@ -1,26 +1,36 @@
 /*
- * Unruly Authors. Paper and ink, from the Unruly Chain kit: cream ground,
- * near-black type, navy for the one action that matters on a screen, red
- * only for state (a stamp, a block, the current place).
+ * Unruly Authors. Its colours and faces come from the Unruly Authors brand
+ * kit (/api/brand-kit, src/lib/kitCss.ts): the --kit-* values below are the
+ * kit's, with its colours as fallbacks for a page drawn before the kit
+ * loads. Buttons, fields and tags wear the kit's own component classes;
+ * this file only lays them out. Red is for state only.
  */
 
 :root {
-  --paper: #f8f3e8;
-  --surface: #fffaf0;
-  --sunk: #f0e7d2;
-  --ink: #0b1112;
-  --ink-soft: #3b3d3e;
-  --muted: #6b665c;
-  --line: #d9d0bd;
-  --line-strong: #9e9a92;
-  --navy: #102746;
-  --navy-ink: #f6efdf;
-  --red: #c63b2e;
-  --red-deep: #9d2d24;
-  --green: #2f6b45;
+  --paper: color-mix(in oklch, var(--kit-1f3kt7o, #f6efdf) 70%, white);
+  --surface: color-mix(in oklch, var(--kit-1f3kt7o, #f6efdf) 35%, white);
+  --sunk: var(--kit-hmdm3n, #f0e7d2);
+  --ink: var(--kit-qlm8xc, #0b1112);
+  --ink-soft: var(--kit-89670n, #1a2024);
+  --muted: color-mix(
+    in oklch,
+    var(--kit-89670n, #1a2024) 62%,
+    var(--kit-1f3kt7o, #f6efdf)
+  );
+  --line: color-mix(
+    in oklch,
+    var(--kit-oa32c0, #9e9a92) 45%,
+    var(--kit-1f3kt7o, #f6efdf)
+  );
+  --line-strong: var(--kit-oa32c0, #9e9a92);
+  --navy: var(--kit-1lino98, #102746);
+  --navy-ink: var(--kit-1f3kt7o, #f6efdf);
+  --red: var(--kit-qqei6z, #c63b2e);
+  --red-deep: var(--kit-7vugvc, #9d2d24);
+  --green: var(--kit-qkfqxo, #0a4212);
   --amber: #8a5a00;
-  --display: var(--font-display), "Arial Narrow", sans-serif;
-  --text: var(--font-text), system-ui, sans-serif;
+  --display: var(--kit-font-display, "Arial Narrow", sans-serif);
+  --text: var(--kit-font-text, system-ui, sans-serif);
   --radius: 6px;
   --nav: 15rem;
   font-family: var(--text);
@@ -186,7 +196,7 @@ a {
   margin: 0;
   font-family: var(--display);
   font-size: 2.25rem;
-  font-weight: 400;
+  font-weight: 700;
   line-height: 1;
   letter-spacing: 0.01em;
 }
@@ -195,7 +205,7 @@ a {
   margin: 0;
   font-family: var(--display);
   font-size: 1.5rem;
-  font-weight: 400;
+  font-weight: 700;
   line-height: 1;
 }
 
@@ -228,19 +238,9 @@ a {
   align-items: center;
   justify-content: center;
   min-height: 2.5rem;
-  padding: 0.5rem 1rem;
-  font-size: 0.875rem;
-  font-weight: 600;
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
-  background: var(--surface);
-  border: 1px solid var(--ink);
-  border-radius: 4px;
-}
-
-.button:hover {
-  background: var(--sunk);
 }
 
 .button:disabled {
@@ -248,30 +248,25 @@ a {
   opacity: 0.45;
 }
 
-.button--small {
+.button.button--small {
   min-height: 2rem;
   padding: 0.25rem 0.75rem;
   font-size: 0.8125rem;
 }
 
-.button--primary {
-  color: var(--navy-ink);
-  background: var(--navy);
-  border-color: var(--navy);
-}
-
-.button--primary:hover {
-  background: var(--ink);
-}
-
+/* The one button the kit has no style for: text only, for a minor action. */
 .button--quiet {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink);
   background: transparent;
-  border-color: transparent;
+  border: 0;
+  border-radius: 4px;
 }
 
-.button--danger {
-  color: var(--red-deep);
-  border-color: var(--red-deep);
+.button--quiet:hover {
+  background: var(--sunk);
 }
 
 .actions {
@@ -300,11 +295,6 @@ a {
 .input {
   width: 100%;
   min-height: 2.5rem;
-  padding: 0.5rem 0.75rem;
-  font-weight: 400;
-  background: var(--surface);
-  border: 1px solid var(--line-strong);
-  border-radius: 4px;
 }
 
 textarea.input {

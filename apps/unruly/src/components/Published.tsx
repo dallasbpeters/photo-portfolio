@@ -73,7 +73,10 @@ export function Published({ drafts }: { drafts: Draft[] }) {
                 </td>
                 <td>
                   <div className="actions actions--end">
-                    <Link className="button" href={`/drafts/${d.id}`}>
+                    <Link
+                      className="button button-teritiary"
+                      href={`/drafts/${d.id}`}
+                    >
                       Open
                     </Link>
                     {d.status === "posted" ? null : (

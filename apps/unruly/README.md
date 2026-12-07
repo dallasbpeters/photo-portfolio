@@ -59,6 +59,18 @@ Trust is one of Independent lab, Reporting, Pre-print, Vendor claim; other
 words are matched to the nearest (a "press release" is a vendor claim).
 Mitch's bias checker is meant to fill it.
 
+## Brand kit
+
+The look comes from the **Unruly Authors** brand kit, live, as Pretext's
+comes from its own: `/api/brand-kit` serves the kit's component CSS from
+the component feed (`DOCS_FEED_KEY`), cached for a minute; each build saves
+a copy at `public/brand/unruly-kit.css` (`pnpm kit:sync`), which the route
+falls back to. The app's elements wear the kit's classes (`.button-primary`,
+`.input-primary`, …) and its CSS only lays them out, so change the kit, not
+the app. The kit editor's sync check covers this app.
+
+Full docs: `docs/site/apps/unruly-authors*.mdx` on the Mintlify site.
+
 ## Posting
 
 Post copies the words and opens LinkedIn's own post box with them in it; the

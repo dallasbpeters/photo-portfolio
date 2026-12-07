@@ -29,7 +29,10 @@ function StoryRow({ story }: { story: Story }) {
         </Link>
         <p className="row__summary">{story.summary}</p>
       </div>
-      <Link className="button button--small" href={deskHref(story.id)}>
+      <Link
+        className="button button-teritiary button--small"
+        href={deskHref(story.id)}
+      >
         Draft
       </Link>
     </li>
