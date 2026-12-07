@@ -70,7 +70,6 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  border-radius: inherit;
 }
 
 .card-media[data-placement="background"]::after {

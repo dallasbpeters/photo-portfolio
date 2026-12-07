@@ -107,3 +107,19 @@ it("puts a picture across a card's top, out to its edges, or behind its words", 
   expect(behind.article?.textContent).toContain("Title");
   behind.done();
 });
+
+it("rounds a card's top picture to the curve inside its border", async () => {
+  const { article, done } = await draw({
+    media: { height: 120, placement: "top", url: `/${PIXEL}` },
+  });
+  const media = article?.querySelector<HTMLElement>(".card-media");
+  const card = getComputedStyle(article as HTMLElement);
+  const outer = Number.parseFloat(card.borderTopLeftRadius);
+  const border = Number.parseFloat(card.borderTopWidth);
+  expect(
+    Number.parseFloat(
+      getComputedStyle(media as HTMLElement).borderTopLeftRadius
+    )
+  ).toBe(Math.max(0, outer - border));
+  done();
+});

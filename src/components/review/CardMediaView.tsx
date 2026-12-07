@@ -8,6 +8,17 @@ import {
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import "./CardLook.css";
 
+/** The card's border width: its ring's, its own, or the 1px every card has. */
+const borderOf = (element: ReviewConceptElement): number =>
+  element.cardLook?.ring?.width ??
+  element.borderTopWidth ??
+  element.borderWidth ??
+  1;
+
+/** The radius of the card's corner inside its border. */
+export const innerRadius = (element: ReviewConceptElement): number =>
+  Math.max(0, element.radius - borderOf(element));
+
 /**
  * A card's picture or video (cardLook.ts): across its top, out to its edges,
  * or behind its words, darkened so they stay readable.
@@ -20,7 +31,10 @@ export function CardMediaView({
   media: CardMedia;
 }) {
   const top = media.placement === "top";
-  const radius = `${element.radius}px`;
+  // The curve inside the card's border, not its outer one: the media sits
+  // inside the border, and the outer curve left the card showing at the
+  // corner.
+  const radius = `${innerRadius(element)}px`;
   const style: CSSProperties = top
     ? {
         borderTopLeftRadius: radius,
@@ -28,7 +42,10 @@ export function CardMediaView({
         height: media.height,
         margin: `-${element.paddingY}px -${element.paddingX}px 0`,
       }
-    : ({ "--card-media-dim": media.dim / 100 } as CSSProperties);
+    : ({
+        "--card-media-dim": media.dim / 100,
+        borderRadius: radius,
+      } as CSSProperties);
   const fit: CSSProperties = {
     objectFit: media.fit,
     objectPosition: media.position,
