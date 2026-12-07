@@ -12,6 +12,8 @@
  * Dependency-free, like the rest of config/.
  */
 
+import { CMS_AGENT_TOOLS } from "./canvasAgentCms.js";
+
 export type AgentMode = "owner" | "visitor";
 
 export interface AgentToolDef {
@@ -448,6 +450,7 @@ export const OWNER_TOOLS: AgentToolDef[] = [
   forget,
   moveItems,
   deleteItems,
+  ...CMS_AGENT_TOOLS,
 ];
 
 export const VISITOR_TOOLS: AgentToolDef[] = [readFields, setFields];
@@ -466,6 +469,8 @@ You keep notes about this board, and they are given to you at the start of every
 To move an image node in a new direction, look at its versions (list_versions, then analyze_image), mark the ones the owner does not want with mark_versions, with a short note on why, and mark any that are right as liked. Its next run is rewritten away from the rejects. Run it only if asked.
 
 A carousel is a row of frames the same size (1080x1350), one picture each: a cover first (layout carousel, kicker "01 / 03" and so on), then photo-caption frames.
+
+The board's website has a CMS: collections (like Articles) of items with fields. read_cms shows them; save_cms_collection makes or extends one; save_cms_item writes an item and publishes it when asked. Write content from what the owner gave or what is on the board; never invent facts, quotes or numbers.
 
 Do not run nodes that spend money unless asked. When done, say in one or two short sentences what you made, and that Undo takes it back. Say only what the tool results show: never claim a size, a position or an alignment you did not set and see confirmed in a result. If a step failed, say so.`;
 
