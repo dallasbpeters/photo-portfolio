@@ -6,12 +6,14 @@ import { createPortal } from "react-dom";
 import { isVisitorText } from "../../../config/visitorText";
 import type { BoardItem } from "../../types";
 import { useAnchoredPanel } from "../hooks/useAnchoredPanel";
+import { BrandImageRow } from "../panels/BrandImageRow";
 import { isStack } from "../stack/stackCommands";
 import "./LayerMenu.css";
 
 /**
  * The frame editor's right-click menu on a layer: auto layout on or off,
- * opening a text layer to visitors, and the Shader Builder. A right-click on a layer outside the selection selects
+ * opening a text layer to visitors, the Shader Builder, and adding a picture
+ * to the brand kit's images (BrandImageRow). A right-click on a layer outside the selection selects
  * that layer first, as in any drawing app.
  */
 
@@ -59,6 +61,11 @@ function Menu({
     only &&
     (only.kind === "text" || only.kind === "note")
       ? only
+      : null;
+  // One picture layer: it can go into the brand kit's images.
+  const picture =
+    layers.length === 1 && only
+      ? (only.result?.url ?? only.imageUrl ?? null)
       : null;
   const run = (fn: () => void) => () => {
     fn();
@@ -121,6 +128,7 @@ function Menu({
           <Sparkle aria-hidden size={14} />
           <span>Run through a shader (⇧H)</span>
         </button>
+        <BrandImageRow rowClass="panel-row" url={picture} />
       </div>
     </div>,
     document.body
