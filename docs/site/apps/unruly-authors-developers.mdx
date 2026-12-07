@@ -55,13 +55,38 @@ All mail goes through `src/lib/email.ts`. The words for each message are in `src
 | An admin approves a post, or sends it back with a note | The author. |
 | An admin changes someone's role, or blocks or unblocks them | That person. |
 
+## The feed is set up in the app
+
+Admin → **Feed** sets everything about stories. Nothing needs a redeploy.
+
+- **Source.** Automatic, a database, a JSON feed, the webhook, or the samples. **Save and test** reads the source at once and shows the first titles.
+- **Settings.** Each one says where its value comes from: *Set here*, *From Vercel*, or *Not set*. A value set here wins. **Remove** goes back to the Vercel value. The `STORIES_*` variables still work as fallbacks.
+- **Secrets** (the database address, the feed token, webhook secrets) are stored encrypted with AES-256-GCM. The key is `SETTINGS_KEY`, or else one made from `BETTER_AUTH_SECRET`. Change that key and you must type the secrets in again. A secret shows once, when it is made.
+
+### Stories pushed in
+
+`POST /api/stories/webhook` with `Authorization: Bearer <secret>`. The body is one story, a list, or a list under `stories`, `items` or `data`. Up to 500 at a time, under 1 MB. The same `id` again replaces a story. `{"delete": ["id"]}` removes stories. The newest 1,000 are kept.
+
+```bash
+curl -X POST https://www.unruly-authors.com/api/stories/webhook \
+  -H "Authorization: Bearer $SECRET" -H "Content-Type: application/json" \
+  -d '{"stories":[{"id":"s1","title":"…","summary":"…","url":"https://…"}]}'
+```
+
+### Webhooks the app sends
+
+Each webhook picks its events: `draft.in_review`, `draft.posted`, `draft.approved`, `draft.sent_back`, `user.created`. The body is `{ "event", "at", "data" }`. Check `X-Unruly-Signature`: it is `sha256=` and the HMAC-SHA256 of the raw body, made with that webhook's secret. **Send a test** sends a `ping`.
+
 ## Stories come in through connectors
 
 Each source is a connector in `src/stories/connectors/`. The app uses the first one that is set up:
 
+On **Automatic**, the first one set up is used:
+
 1. **A database** (`postgres.ts`): read directly with Drizzle. It only ever selects, from `STORIES_TABLE` (default `stories`), newest first by `STORIES_ORDER_BY` (default `created_at`), 200 rows at most.
 2. **A JSON feed** (`feed.ts`): a list of stories, or a list under `stories`, `items` or `data`. Read on the server, so its token never reaches a browser, and kept for five minutes.
-3. **The sample stories** (`sample.ts`): when neither is set, or when one fails. The Wire says which, and why.
+3. **The webhook** (`pushed.ts`): stories pushed in, newest first.
+4. **The sample stories** (`sample.ts`): when neither is set, or when one fails. The Wire says which, and why.
 
 A new source is one new file in that folder.
 

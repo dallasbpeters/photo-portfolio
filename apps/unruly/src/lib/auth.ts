@@ -11,6 +11,7 @@ import { db } from "@/db";
 import { schema, user as userTable } from "@/db/schema";
 import { sendEmail } from "@/lib/email";
 import { inviteEmail, resetEmail, welcomeEmail } from "@/lib/emails";
+import { emit } from "@/lib/webhooks";
 
 /**
  * Sign-in: email and password, kept in the app's own database. Only the
@@ -111,9 +112,16 @@ const makeAuth = () =>
           // Someone who made their own account gets a welcome. Someone an
           // admin added gets an invite instead, from addPerson.
           after: async (joined, context) => {
-            if (!ADMIN_PATHS.has(context?.path ?? "")) {
+            const added = ADMIN_PATHS.has(context?.path ?? "");
+            if (!added) {
               await sendEmail(welcomeEmail(joined, baseURL()));
             }
+            await emit("user.created", {
+              email: joined.email,
+              id: joined.id,
+              name: joined.name,
+              via: added ? "admin" : "sign-up",
+            });
           },
           before: (newUser, context) => {
             const byAdmin = ADMIN_PATHS.has(context?.path ?? "");

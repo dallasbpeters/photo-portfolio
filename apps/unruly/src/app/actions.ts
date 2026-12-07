@@ -8,6 +8,7 @@ import { baseURL, requireUser } from "@/lib/auth";
 import { toDraft } from "@/lib/data";
 import { sendEmail } from "@/lib/email";
 import { reviewEmail } from "@/lib/emails";
+import { emit } from "@/lib/webhooks";
 
 /**
  * Every change the screens make, each checked against the signed-in
@@ -45,6 +46,31 @@ const askForReview = async (me: { id: string; name: string }, saved: Draft) => {
       `${baseURL()}/review#${saved.id}`
     )
   );
+};
+
+/** What a webhook is told about a draft: enough to find it, not the person's profile. */
+const hookData = (me: { email: string; name: string }, saved: Draft) => ({
+  author: { email: me.email, name: me.name },
+  id: saved.id,
+  storyId: saved.storyId,
+  storyTitle: saved.storyTitle,
+  text: saved.text,
+  url: `${baseURL()}/drafts/${saved.id}`,
+});
+
+/** Emails and webhooks for a draft that has just changed status. */
+const announce = async (
+  me: { email: string; id: string; name: string },
+  was: DraftStatus | null,
+  saved: Draft
+) => {
+  if (goneForReview(was, saved.status)) {
+    await askForReview(me, saved);
+    await emit("draft.in_review", hookData(me, saved));
+  }
+  if (saved.status === "posted" && was !== "posted") {
+    await emit("draft.posted", hookData(me, saved));
+  }
 };
 
 /** A draft has just gone for review: it wasn't in review, and now is. */
@@ -87,10 +113,7 @@ export async function saveDraft(input: DraftInput): Promise<Draft> {
     }
     revalidatePath("/", "layout");
     const saved = toDraft(row);
-    const before = was ? (was.status as DraftStatus) : null;
-    if (goneForReview(before, status)) {
-      await askForReview(me, saved);
-    }
+    await announce(me, was ? (was.status as DraftStatus) : null, saved);
     return saved;
   }
   const [row] = await db()
@@ -102,9 +125,7 @@ export async function saveDraft(input: DraftInput): Promise<Draft> {
     throw new Error("The draft could not be saved.");
   }
   const saved = toDraft(row);
-  if (goneForReview(null, status)) {
-    await askForReview(me, saved);
-  }
+  await announce(me, null, saved);
   return saved;
 }
 

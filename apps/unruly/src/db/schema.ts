@@ -10,8 +10,10 @@ import {
 /**
  * The app's own database (Neon, through Vercel). Better Auth's four tables
  * by its own names and columns, then what the app keeps for each person:
- * their profile and their drafts. Stories are not stored here; they are
- * read from their source through a connector (src/stories/connectors).
+ * their profile and their drafts. Stories are read from their source
+ * through a connector (src/stories/connectors); only stories pushed to the
+ * app's webhook are kept here. The feed's settings, set on the Admin page,
+ * are kept here too, their secrets encrypted (lib/secretBox).
  */
 
 const stamp = (name: string) =>
@@ -125,8 +127,52 @@ export const draft = pgTable(
   (table) => [index("draft_user").on(table.userId, table.updatedAt)]
 );
 
+/** One setting from the Admin page. A secret one is stored encrypted. */
+export const setting = pgTable("setting", {
+  key: text("key").primaryKey(),
+  secret: boolean("secret").notNull().default(false),
+  updatedAt: stamp("updated_at").notNull().defaultNow(),
+  updatedBy: text("updated_by"),
+  value: text("value").notNull(),
+});
+
+/** A story another system pushed to the app's webhook, as it was sent. */
+export const pushedStory = pgTable(
+  "pushed_story",
+  {
+    id: text("id").primaryKey(),
+    raw: jsonb("raw").notNull(),
+    receivedAt: stamp("received_at").notNull().defaultNow(),
+  },
+  (table) => [index("pushed_story_received").on(table.receivedAt)]
+);
+
+/** Somewhere the app tells when something happens: a post sent, a person added. */
+export const webhook = pgTable("webhook", {
+  active: boolean("active").notNull().default(true),
+  createdAt: stamp("created_at").notNull().defaultNow(),
+  events: jsonb("events").$type<string[]>().notNull().default([]),
+  id: text("id").primaryKey(),
+  lastAt: stamp("last_at"),
+  /** The last answer: an HTTP status, or why it could not be sent. */
+  lastResult: text("last_result"),
+  /** Signs each delivery (HMAC-SHA256), encrypted like any other secret. */
+  secret: text("secret").notNull(),
+  url: text("url").notNull(),
+});
+
 export type DraftRow = typeof draft.$inferSelect;
 export type ProfileRow = typeof profile.$inferSelect;
 
 /** Every table, for Drizzle's query builder and Better Auth's adapter. */
-export const schema = { account, draft, profile, session, user, verification };
+export const schema = {
+  account,
+  draft,
+  profile,
+  pushedStory,
+  session,
+  setting,
+  user,
+  verification,
+  webhook,
+};

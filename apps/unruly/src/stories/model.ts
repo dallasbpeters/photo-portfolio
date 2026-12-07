@@ -54,7 +54,7 @@ const DATE = /^\d{4}-\d{2}-\d{2}/;
 
 type Raw = Record<string, unknown>;
 
-const isRecord = (value: unknown): value is Raw =>
+export const isRecord = (value: unknown): value is Raw =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** The first of these fields that holds words. */

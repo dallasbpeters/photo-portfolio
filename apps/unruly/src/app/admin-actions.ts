@@ -18,6 +18,7 @@ import {
   answerEmail,
   type Verdict,
 } from "@/lib/emails";
+import { emit } from "@/lib/webhooks";
 
 /**
  * What an admin does to accounts, through Better Auth's admin plugin, which
@@ -206,18 +207,33 @@ export async function answerReview(
       .update(draft)
       .set({ status: "draft", updatedAt: new Date() })
       .where(and(eq(draft.id, draftId), eq(draft.status, "in-review")))
-      .returning({ storyTitle: draft.storyTitle, userId: draft.userId });
+      .returning({
+        storyTitle: draft.storyTitle,
+        text: draft.text,
+        userId: draft.userId,
+      });
     if (!row) {
       throw new Error("That post isn't waiting for review any more.");
     }
+    const author = await personOf(row.userId);
+    const url = `${baseURL()}/drafts/${draftId}`;
     await sendEmail(
-      answerEmail(await personOf(row.userId), verdict, {
+      answerEmail(author, verdict, {
         by: me.name,
         note: note.slice(0, 2000),
         storyTitle: row.storyTitle,
-        url: `${baseURL()}/drafts/${draftId}`,
+        url,
       })
     );
+    await emit(verdict === "approved" ? "draft.approved" : "draft.sent_back", {
+      author,
+      by: { email: me.email, name: me.name },
+      id: draftId,
+      note,
+      storyTitle: row.storyTitle,
+      text: row.text,
+      url,
+    });
     revalidatePath("/review");
     return { error: null };
   } catch (e) {

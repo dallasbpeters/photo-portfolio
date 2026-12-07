@@ -15,7 +15,8 @@ const NAV = [
 /** Shown to admins only. The page checks again (requireAdmin). */
 const ADMIN = [
   { href: "/review", label: "Review", match: ["/review"] },
-  { href: "/admin", label: "Admin", match: ["/admin"] },
+  { href: "/admin", label: "People", match: ["/admin$"] },
+  { href: "/admin/feed", label: "Feed", match: ["/admin/feed"] },
 ];
 
 /** The side nav, its current screen marked, and signing out. */
@@ -31,8 +32,11 @@ export function Nav({
 }) {
   const path = usePathname();
   const router = useRouter();
+  // A match ending in $ is the exact page; any other, the page and below.
   const on = (item: (typeof NAV)[number]) =>
-    item.match.some((m) => path.startsWith(m));
+    item.match.some((m) =>
+      m.endsWith("$") ? path === m.slice(0, -1) : path.startsWith(m)
+    );
   return (
     <nav aria-label="Main" className="nav">
       <Link
