@@ -50,7 +50,7 @@ it("sets a card's gradient from its fields, and draws it", async () => {
   host.remove();
 });
 
-it("keeps a linked card's own gradient and media when its kit style is applied", async () => {
+it("keeps a linked card's own gradient and media, set over its kit style", async () => {
   const { styleElement } = await import("../../../../config/conceptStyle.js");
   const card = cleanElement({
     ...createConceptElement("card"),
@@ -58,6 +58,8 @@ it("keeps a linked card's own gradient and media when its kit style is applied",
       fill: { angle: 45, colors: ["#ff0000", "#0000ff"], kind: "linear" },
       media: { placement: "top", url: "https://x.test/a.jpg" },
     },
+    // Set on the card itself: its own, over the style's (withOverrides).
+    overrides: ["cardLook"],
     styleId: "kit-card",
   });
   const styled = styleElement(card, [
@@ -70,4 +72,43 @@ it("keeps a linked card's own gradient and media when its kit style is applied",
   ] as never);
   expect(styled.cardLook?.fill?.kind).toBe("linear");
   expect(styled.cardLook?.media?.url).toBe("https://x.test/a.jpg");
+});
+
+it("takes any CSS color for a gradient, transparent and oklch too", () => {
+  const card = cleanElement({
+    ...createConceptElement("card"),
+    cardLook: {
+      fill: {
+        angle: 90,
+        colors: ["transparent", "oklch(0.7 0.1 250)", "var(--kit-a, #ff0000)"],
+        kind: "linear",
+      },
+    },
+  });
+  expect(card.cardLook?.fill?.colors).toHaveLength(3);
+  expect(
+    cleanElement({
+      ...createConceptElement("card"),
+      cardLook: {
+        fill: { colors: ["red;}body{x", "#fff"], kind: "linear" },
+      },
+    }).cardLook
+  ).toBeUndefined();
+});
+
+it("carries a kit card style's gradient to every card that follows it", async () => {
+  const { styleElement } = await import("../../../../config/conceptStyle.js");
+  const fill = { angle: 45, colors: ["#ff0000", "#0000ff"], kind: "linear" };
+  const styled = styleElement(
+    cleanElement({ ...createConceptElement("card"), styleId: "kit-card" }),
+    [
+      {
+        id: "kit-card",
+        kind: "card",
+        look: { ...createConceptElement("card"), cardLook: { fill } },
+        name: "Card",
+      },
+    ] as never
+  );
+  expect(styled.cardLook?.fill).toEqual(fill);
 });

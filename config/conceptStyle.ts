@@ -101,6 +101,7 @@ export interface ConceptStyle {
 export const MAX_CONCEPT_STYLES = 256;
 /** These settings keep the element's value when a style leaves them unset. */
 const INHERIT_IF_SET = new Set<ConceptStyleKey>([
+  "cardLook",
   "iconColor",
   "iconSize",
   "background",
@@ -353,7 +354,9 @@ export const applyConceptStyle = (
 };
 
 /** Always a copy's own: its text color and painted words, a group's box. */
-export const ALWAYS_EDITABLE = ["color", "wordStyles"] as const;
+/** What a linked element may always set over its style: text color, word
+ * styles, and a card's media and gradients (each card's own picture). */
+export const ALWAYS_EDITABLE = ["color", "wordStyles", "cardLook"] as const;
 
 const alwaysOwn = (element: ReviewConceptElement, key: ConceptStyleKey) =>
   element.kind === "group" ||

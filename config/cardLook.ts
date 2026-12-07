@@ -51,6 +51,9 @@ export interface CardLook {
 export const CARD_RING_LIMITS = { spin: [0, 30], width: [1, 12] } as const;
 export const CARD_MEDIA_LIMITS = { dim: [0, 90], height: [60, 640] } as const;
 const MAX_STOPS = 4;
+/** Any CSS color a picker gives: hex, a function, a kit variable, a name. */
+const CSS_COLOR =
+  /^(#[0-9a-f]{3,8}|(rgb|rgba|hsl|hsla|oklch|oklab|lab|lch|color)\([^;{}<>]{1,120}\)|var\(--[\w-]{1,60}(,\s*[^;{}<>()]{1,40})?\)|[a-z]{3,20})$/i;
 const VIDEO = /\.(mp4|webm|mov|m4v)(\?|#|$)/i;
 
 /** Whether a media link plays as a video or shows as a picture. */
@@ -71,7 +74,11 @@ const oneOf = <T extends string>(list: readonly T[], value: unknown, or: T) =>
 
 const stops = (value: unknown): string[] =>
   (Array.isArray(value) ? value : [])
-    .filter((c): c is string => typeof c === "string" && isConceptPaint(c))
+    .filter(
+      (c): c is string =>
+        typeof c === "string" && (isConceptPaint(c) || CSS_COLOR.test(c.trim()))
+    )
+    .map((c) => c.trim())
     .slice(0, MAX_STOPS);
 
 const cleanFill = (raw: unknown): CardFill | undefined => {

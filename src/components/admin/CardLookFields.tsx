@@ -29,6 +29,12 @@ import "./CardLookFields.css";
 
 const NONE = "none";
 const SECOND_STOP = "#ffffff";
+/** A new gradient's colors: the kit's first two, so it shows at once. */
+const STARTER = ["#6366f1", "#ec4899"];
+const starter = (brandDoc?: BrandKitDoc | null): string[] => {
+  const kit = (brandDoc?.palette ?? []).map((p) => p.value).filter(Boolean);
+  return kit.length >= 2 ? kit.slice(0, 2) : STARTER;
+};
 
 function Stops({
   brandDoc,
@@ -84,12 +90,10 @@ function Stops({
 
 function FillFields({
   brandDoc,
-  element,
   fill,
   set,
 }: {
   brandDoc?: BrandKitDoc | null;
-  element: ReviewConceptElement;
   fill?: CardFill;
   set: (fill: CardFill | undefined) => void;
 }) {
@@ -104,7 +108,7 @@ function FillFields({
                 ? undefined
                 : {
                     angle: fill?.angle ?? 135,
-                    colors: fill?.colors ?? [element.background, SECOND_STOP],
+                    colors: fill?.colors ?? starter(brandDoc),
                     kind: kind as CardFill["kind"],
                   }
             )
@@ -158,7 +162,7 @@ function RingFields({
               show === NONE
                 ? undefined
                 : {
-                    colors: ring?.colors ?? ["#7c3aed", "#06b6d4", "#f59e0b"],
+                    colors: ring?.colors ?? [...starter(brandDoc), "#f59e0b"],
                     show: show as CardRing["show"],
                     spin: ring?.spin ?? 4,
                     width: ring?.width ?? 2,
@@ -323,12 +327,7 @@ export function CardLookFields({
   return (
     <>
       <MediaFields brandDoc={brandDoc} media={look?.media} set={set("media")} />
-      <FillFields
-        brandDoc={brandDoc}
-        element={element}
-        fill={look?.fill}
-        set={set("fill")}
-      />
+      <FillFields brandDoc={brandDoc} fill={look?.fill} set={set("fill")} />
       <RingFields brandDoc={brandDoc} ring={look?.ring} set={set("ring")} />
     </>
   );

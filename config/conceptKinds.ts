@@ -214,6 +214,8 @@ export interface CardTypeLook {
 /** The card's own type settings, as a kit style holds them. */
 export const CARD_STYLE_KEYS = [
   "bodySize",
+  // Gradient fill, ring and media (cardLook.ts): a kit card carries them.
+  "cardLook",
   "titleWeight",
   "titleTypeface",
   "titleLineHeight",
