@@ -6345,7 +6345,7 @@
 }
 .bk-unruly-authors {
 .input-primary {
-  --input-primary-background: var(--kit-1f3kt7o, #f6efdf);
+  --input-primary-background: #ffffff00;
   --input-primary-color: var(--kit-qlm8xc, #0b1112);
   --input-primary-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --input-primary-font-size: 14px;
@@ -6353,12 +6353,13 @@
   --input-primary-line-height: 1.25;
   --input-primary-padding: 8px 12px;
   --input-primary-radius: 4px;
-  --input-primary-border: 1px solid var(--kit-oa32c0, #9e9a92);
+  --input-primary-border: 1px solid var(--kit-1i5e5a5, #6a665c);
   --input-primary-border-top-width: 1px;
   --input-primary-border-left-width: 1px;
   --input-primary-border-right-width: 1px;
   --input-primary-border-bottom-width: 1px;
   --input-primary-shadow: none;
+  --input-primary-hover-background: var(--kit-1z7atw, #f9f4e9);
   --input-primary-hover-border-color: var(--kit-1lino98, #102746);
   --input-primary-focus-border-color: var(--kit-7vugvc, #9d2d24);
   --input-primary-focus-ring-color: var(--kit-7vugvc, #9d2d24);
