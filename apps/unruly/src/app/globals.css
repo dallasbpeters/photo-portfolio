@@ -150,6 +150,10 @@ a {
   color: inherit;
 }
 
+.nav__foot-hint {
+  color: inherit;
+}
+
 .main {
   min-width: 0;
 }

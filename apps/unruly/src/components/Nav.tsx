@@ -75,7 +75,7 @@ export function Nav({
         >
           Sign out
         </Button>
-        <p className="hint">An Unruly Chain product</p>
+        <p className="nav__foot-hint">An Unruly Chain product</p>
       </div>
     </nav>
   );
