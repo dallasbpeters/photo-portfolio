@@ -366,6 +366,7 @@ it("draws a chapter's eyebrow and link, as a section does", async () => {
     sections: cleanPageSections([
       {
         anchor: "story",
+        bodyFont: { fontFamily: "Courier New, monospace" },
         id: "story",
         placement: "story",
         story: {
@@ -391,5 +392,15 @@ it("draws a chapter's eyebrow and link, as a section does", async () => {
   );
   const link = chapter?.querySelector<HTMLAnchorElement>(".site-story__link");
   expect(link?.textContent).toBe("Talk to us");
+  // In the body's face, as the chapter's words are, not the page's.
+  const face = (el: Element | null | undefined) =>
+    el ? getComputedStyle(el).fontFamily : "";
+  const body = chapter?.querySelector(
+    ".site-story__copy > p:not(.site-section__eyebrow)"
+  );
+  expect(face(link)).toBe(face(body));
+  expect(face(chapter?.querySelector(".site-section__eyebrow"))).toBe(
+    face(body)
+  );
   expect(link?.getAttribute("href")).toBe("#contact");
 });

@@ -148,7 +148,11 @@ export function StorySection({
               } as CSSProperties
             }
           >
-            <div className="site-story__copy">
+            <div
+              className="site-story__copy"
+              // The eyebrow and link in the body's face, as on any section.
+              style={{ fontFamily: fontStyle(section.bodyFont)?.fontFamily }}
+            >
               {chapter.eyebrow ? (
                 <p className="site-section__eyebrow">{chapter.eyebrow}</p>
               ) : null}
