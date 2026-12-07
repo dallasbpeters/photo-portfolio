@@ -14,7 +14,7 @@ import { conceptFontStack } from "../../../config/conceptFont.js";
 import { stepsOf } from "../../../config/conceptSteps.js";
 import { styledPage } from "../../../config/kitStyledPage.js";
 import type { PageDesign } from "../../../config/pageDesign.js";
-import { dockedNavIds } from "../../../config/pageNavInset.js";
+import { dockedNavIds, isNavShell } from "../../../config/pageNavInset.js";
 import { fillCss } from "../../../config/pageSectionStyle.js";
 import type { PageContentSection } from "../../../config/pageSections.js";
 import { skyLookOf } from "../../../config/pageSky.js";
@@ -31,6 +31,24 @@ import { PageSectionsView } from "./PageSectionsView";
 import { PageSheet } from "./PageSheet";
 import { PageView as ViewContext, viewOfWidth } from "./pageView";
 import "./PageDesignView.css";
+
+/**
+ * The canvas's frame: a fitted thumbnail keeps the page's own; otherwise it
+ * grows for its rows and hero. Under a nav-only canvas (shell) the sections
+ * start at its top.
+ */
+const viewportStyle = (at: {
+  drawn: number;
+  fitToBounds?: boolean;
+  heroNeed: number;
+  page: number;
+  shell: boolean;
+  width: number;
+}): CSSProperties => ({
+  height: at.fitToBounds ? at.page : Math.max(at.page, at.drawn, at.heroNeed),
+  ...(at.shell ? { marginBottom: -Math.max(at.page, at.drawn) } : {}),
+  ...(at.fitToBounds ? { width: at.width } : {}),
+});
 
 /** The kit's body face as a font stack, or none to inherit. */
 const textStack = (ref: string | null) =>
@@ -144,6 +162,9 @@ export const PageDesignView = memo(function PageView({
     page.concept.fontId
   );
   const textFont = kitTextFontRef(kitDoc);
+  // Only a side nav on the canvas: it sits beside the sections, which start
+  // at the top, as on the published page (siteDocument.ts SHELL_CSS).
+  const shell = !fitToBounds && isNavShell(page);
   useConceptFont(textFont ? "brand" : "", textFont ?? undefined);
   // Scroll effects play when the page plays, not in an edited thumbnail,
   // and pick up layers again whenever the page's layers change.
@@ -218,6 +239,7 @@ export const PageDesignView = memo(function PageView({
           "page-design",
           fitToBounds ? "page-design--contained" : "",
           sky ? "page-design--sky" : "",
+          shell ? "page-design--nav-shell" : "",
         ]
           .filter(Boolean)
           .join(" ")}
@@ -265,13 +287,14 @@ export const PageDesignView = memo(function PageView({
         ) : null}
         <div
           className="page-design__viewport"
-          style={{
-            // A fitted thumbnail keeps the page's own frame.
-            height: fitToBounds
-              ? page.height * scale
-              : Math.max(page.height * scale, drawnHeight * scale, heroNeed),
-            ...(fitToBounds ? { width: page.width * scale } : {}),
-          }}
+          style={viewportStyle({
+            drawn: drawnHeight * scale,
+            fitToBounds,
+            heroNeed,
+            page: page.height * scale,
+            shell,
+            width: page.width * scale,
+          })}
         >
           {/* Placed layers are picked by the canvas itself, not by id. */}
           <ElementPickContext.Provider value={false}>

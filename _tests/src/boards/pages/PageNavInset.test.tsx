@@ -103,3 +103,30 @@ it("starts a hero with its own layout right of the nav too", async () => {
     ]),
   });
 });
+
+it("starts the sections at the top of a nav-only canvas, beside the nav", async () => {
+  await page.viewport(1600, 1000);
+  await mount(gridded);
+  const sheet = host.querySelector(".page-design__sheet");
+  const layer = host.querySelector(`[data-page-layer="${nav.id}"]`);
+  await expect
+    .poll(() =>
+      Math.round(
+        host.querySelector(".site-section--section")?.getBoundingClientRect()
+          .top ?? -1
+      )
+    )
+    .toBe(Math.round(sheet?.getBoundingClientRect().top ?? 0));
+  const first = host.querySelector(".site-section--section");
+  expect(first?.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+    (layer?.getBoundingClientRect().right ?? 0) - 1
+  );
+  // The section under the canvas still takes a click.
+  const box = first?.getBoundingClientRect();
+  const hit = document.elementFromPoint(
+    (box?.left ?? 0) + 40,
+    (box?.top ?? 0) + 40
+  );
+  expect(first?.contains(hit)).toBe(true);
+  await cleanup();
+});

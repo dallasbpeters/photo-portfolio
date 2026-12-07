@@ -125,3 +125,20 @@
   width: 100%;
   border: 0;
 }
+
+/*
+ * Only a side nav on the canvas (pageNavInset.ts isNavShell): the canvas
+ * lies over the top of the sections, which start beside the nav. Only its
+ * layers take clicks; the rest of it lets them through to the sections.
+ */
+.page-design--nav-shell > .page-design__viewport {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+.page-design--nav-shell .page-design__sheet {
+  background: transparent !important;
+}
+.page-design--nav-shell .page-design__sheet > * {
+  pointer-events: auto;
+}
