@@ -282,6 +282,33 @@ const bindProp = (
   return bindOne(element, { field, to: "image" }, item, collection);
 };
 
+/**
+ * An item with each reference field holding its item's title, for words: a
+ * Category set to another item reads as that item's name, not its id.
+ */
+const withReferenceTitles = (
+  item: CmsItem,
+  collection: CmsCollection | undefined,
+  content: CmsContent
+): CmsItem => {
+  const refs = collection?.fields.filter((f) => f.type === "reference") ?? [];
+  if (refs.length === 0) {
+    return item;
+  }
+  const values = { ...item.values };
+  for (const field of refs) {
+    const id = values[field.id];
+    const target =
+      typeof id === "string"
+        ? content.items.find((other) => other.id === id)
+        : undefined;
+    if (target) {
+      values[field.id] = target.title;
+    }
+  }
+  return { ...item, values };
+};
+
 /** Every prop a component reads from the CMS, filled from an item. */
 const bindProps = (
   element: ReviewConceptElement,
@@ -385,12 +412,13 @@ export const bindPage = (
     }
     const binding = cms.bindings[element.id];
     const collection = collectionOf(current?.collectionId);
+    const words = current
+      ? withReferenceTitles(current, collection, content)
+      : null;
     const bound =
-      binding && current
-        ? bindOne(element, binding, current, collection)
-        : element;
-    const next = current
-      ? bindProps(bound, cms.props?.[element.id], current, collection)
+      binding && words ? bindOne(element, binding, words, collection) : element;
+    const next = words
+      ? bindProps(bound, cms.props?.[element.id], words, collection)
       : bound;
     const linkField = cms.links?.[element.id];
     const link =

@@ -365,3 +365,77 @@ it("reads the CMS again on return, so a field added elsewhere shows", async () =
     .element(page.getByRole("option", { exact: true, name: "Summary" }))
     .toBeVisible();
 });
+
+it("puts a card's Category into the badge inside it", async () => {
+  await page.viewport(1440, 1000);
+  store = {
+    collections: [
+      {
+        fields: [{ id: "category", name: "Category", type: "reference" }],
+        id: "articles",
+        name: "Articles",
+        slug: "articles",
+      },
+      { fields: [], id: "kinds", name: "Kinds", slug: "kinds" },
+    ],
+    items: [
+      {
+        collectionId: "articles",
+        id: "a1",
+        slug: "atlas",
+        sortOrder: 0,
+        status: "published",
+        title: "Atlas hand",
+        values: { category: "k1" },
+      },
+      {
+        collectionId: "kinds",
+        id: "k1",
+        slug: "vendor",
+        sortOrder: 0,
+        status: "published",
+        title: "Vendor claim",
+        values: {},
+      },
+    ],
+  };
+  const badge = {
+    ...createConceptElement("badge"),
+    id: "kind-badge",
+    text: "Designed badge",
+  };
+  const card = {
+    ...createConceptElement("card"),
+    id: "story-card",
+    slots: { header: { elements: [badge] } },
+    text: "Designed\nBody",
+  };
+  await mount(
+    {
+      ...design,
+      cms: { bindings: {}, lists: {}, pageOf: "articles" },
+      concept: { ...createConcept(), elements: [] },
+      sections: [
+        {
+          anchor: "desk",
+          body: "",
+          eyebrow: "",
+          heading: "The Desk",
+          href: "",
+          id: "desk",
+          linkLabel: "",
+          placement: "section",
+          slot: { elements: [card] },
+        },
+      ],
+    },
+    { boardId: "board" }
+  );
+  const inspector = page.getByRole("complementary", { name: "Properties" });
+  await choose("Badge “Designed badge”", "Category", inspector);
+  expect(latest?.cms?.props?.["kind-badge"]).toEqual({ text: "category" });
+  // The canvas shows the referenced item's title, not its id.
+  await expect
+    .poll(() => host.querySelector(".site-section#desk")?.textContent ?? "")
+    .toContain("Vendor claim");
+});

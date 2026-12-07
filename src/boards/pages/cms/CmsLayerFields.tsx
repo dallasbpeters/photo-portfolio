@@ -241,6 +241,7 @@ function CmsFields({
             ]}
             value={own?.links?.[element.id] ?? NONE}
           />
+          <InsideFields editor={editor} element={element} source={source} />
           {/* On a collection page, a component can still list items. */}
           {inList ? null : (
             <RepeatOrHint
@@ -254,6 +255,63 @@ function CmsFields({
         <RepeatOrHint collections={collections} repeat={spot.repeat} />
       )}
     </PageSection>
+  );
+}
+
+/** A layer's name in a picker: its kind and the start of its words. */
+const shortName = (layer: ReviewConceptElement) => {
+  const words = layerText(layer).split("\n")[0]?.trim() ?? "";
+  const cut = words.length > 18 ? `${words.slice(0, 18)}…` : words;
+  return cut ? `${kindLabel(layer.kind)} “${cut}”` : kindLabel(layer.kind);
+};
+
+/**
+ * The components inside a card or panel, each with its own fields: where a
+ * field the card has no prop for goes, as a Category into a badge.
+ */
+function InsideFields({
+  editor,
+  element,
+  source,
+}: {
+  editor: Editor;
+  element: ReviewConceptElement;
+  source: CmsCollection;
+}) {
+  const own = editor.page.cms;
+  const inside = everyElement([element]).filter(
+    (layer) => layer.id !== element.id && cmsPropsOf(layer.kind).length
+  );
+  if (inside.length === 0) {
+    return null;
+  }
+  return (
+    <>
+      <p className="page-builder__hint">Inside it</p>
+      {inside.flatMap((layer) => {
+        const props = cmsPropsOf(layer.kind);
+        return props.map((prop) => (
+          <PageSelect
+            key={`${layer.id}:${prop}`}
+            label={
+              props.length > 1
+                ? `${shortName(layer)} ${CMS_PROP_LABELS[prop].toLowerCase()}`
+                : shortName(layer)
+            }
+            onChange={(field) =>
+              editor.setCms(
+                withProp(own, layer.id, prop, field === NONE ? null : field)
+              )
+            }
+            options={[
+              { label: "Designed", value: NONE },
+              ...bindableFields(source, cmsPropTarget(prop)),
+            ]}
+            value={propField(own, layer.id, prop) ?? NONE}
+          />
+        ));
+      })}
+    </>
   );
 }
 
