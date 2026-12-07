@@ -6,7 +6,7 @@ import {
   type ReviewConceptElement,
   splitCardText,
 } from "../../../config/reviewConcept.js";
-import { CardMediaView, cardLookAttrs, cardLookStyle } from "./CardMediaView";
+import { CardLookLayers, cardLookAttrs, cardLookStyle } from "./CardMediaView";
 import { ConceptIcon } from "./ConceptIcon";
 import { ConceptSlotsView } from "./ConceptSlotsView";
 import { ConceptWords } from "./ConceptWords";
@@ -105,9 +105,7 @@ export function ConceptCardPreview({
       {...cardLookAttrs(look)}
       style={cardLookStyle(look, style)}
     >
-      {look?.media ? (
-        <CardMediaView element={element} media={look.media} />
-      ) : null}
+      <CardLookLayers element={element} look={look} />
       <ConceptSlotsView
         bodyDraw={bodyDraw}
         dividers={element.dividers}

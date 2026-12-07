@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import {
+  type CardExpand,
   type CardLook,
   type CardMedia,
   cardFillCss,
@@ -74,6 +75,61 @@ export function CardMediaView({
   );
 }
 
+/** Which way the arrow points: out through its corner. */
+const ARROW_TURN: Record<CardExpand["corner"], number> = {
+  "bottom-left": 180,
+  "bottom-right": 90,
+  "top-left": -90,
+  "top-right": 0,
+};
+
+/**
+ * The circle in a card's corner, with its arrow. Under the pointer the
+ * circle grows until it fills the card (CardLook.css); the arrow stays.
+ */
+export function CardExpandView({
+  element,
+  expand,
+}: {
+  element: ReviewConceptElement;
+  expand: CardExpand;
+}) {
+  const [y, x] = expand.corner.split("-") as [
+    "top" | "bottom",
+    "left" | "right",
+  ];
+  const place = {
+    [x]: element.paddingX,
+    [y]: element.paddingY,
+    height: expand.size,
+    width: expand.size,
+  };
+  return (
+    <span aria-hidden className="card-expand">
+      <span
+        className="card-expand__circle"
+        style={{ ...place, background: expand.color }}
+      />
+      <span className="card-expand__arrow" style={place}>
+        <svg
+          aria-hidden
+          fill="none"
+          height={expand.size * 0.42}
+          stroke={expand.icon}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={2}
+          style={{ rotate: `${ARROW_TURN[expand.corner]}deg` }}
+          viewBox="0 0 24 24"
+          width={expand.size * 0.42}
+        >
+          <path d="M7 17L17 7M17 7H7M17 7V17" />
+        </svg>
+      </span>
+    </span>
+  );
+}
+
 /** The card's own style with its look: the gradient over its color, and the
  * ring's colors and width for CardLook.css to draw. */
 export const cardLookStyle = (
@@ -83,9 +139,12 @@ export const cardLookStyle = (
   if (!look) {
     return style;
   }
-  const { fill, ring } = look;
+  const { expand, fill, ring } = look;
   return {
     ...style,
+    ...(expand?.ink
+      ? ({ "--card-expand-ink": expand.ink } as CSSProperties)
+      : {}),
     // Inside the border only: under a translucent border it repeats.
     ...(fill ? { background: `${cardFillCss(fill)} padding-box` } : {}),
     ...(ring
@@ -99,8 +158,37 @@ export const cardLookStyle = (
   };
 };
 
+/** "ink" when the filled card recolors its words, "" when it keeps them. */
+const expandAttr = (expand: CardExpand | undefined) => {
+  if (!expand) {
+    return;
+  }
+  return expand.ink ? "ink" : "";
+};
+
+/** What a card draws under its words: its picture, its corner circle. */
+export function CardLookLayers({
+  element,
+  look,
+}: {
+  element: ReviewConceptElement;
+  look: CardLook | undefined;
+}) {
+  return (
+    <>
+      {look?.media ? (
+        <CardMediaView element={element} media={look.media} />
+      ) : null}
+      {look?.expand ? (
+        <CardExpandView element={element} expand={look.expand} />
+      ) : null}
+    </>
+  );
+}
+
 /** The card's data attributes for its look. */
 export const cardLookAttrs = (look: CardLook | undefined) => ({
+  "data-expand": expandAttr(look?.expand),
   "data-media": look?.media?.placement,
   "data-ring": look?.ring?.show,
   "data-ring-spin": look?.ring?.spin ? "" : undefined,

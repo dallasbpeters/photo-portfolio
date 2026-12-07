@@ -78,3 +78,71 @@
   content: "";
   background: rgb(0 0 0 / var(--card-media-dim, 0.35));
 }
+
+/*
+ * The corner circle (CardExpandView): under the pointer it grows from its
+ * corner until it fills the card. Behind the words, above the picture.
+ * Scaled, not resized, so it moves no layout; 40 times its size covers any
+ * card a page holds.
+ */
+.review-concepts__card-preview[data-expand] {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.review-concepts__card-preview[data-expand] > .concept-slot,
+.review-concepts__card-preview[data-expand] > :not(.card-expand, .card-media) {
+  position: relative;
+  z-index: 1;
+}
+
+.card-expand {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.card-expand__circle,
+.card-expand__arrow {
+  position: absolute;
+  border-radius: 999px;
+}
+
+.card-expand__circle {
+  transition: scale 600ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.card-expand__arrow {
+  z-index: 2;
+  display: grid;
+  place-items: center;
+}
+
+.review-concepts__card-preview[data-expand]:hover .card-expand__circle,
+.review-concepts__card-preview[data-expand]:focus-within .card-expand__circle {
+  scale: 40;
+}
+
+/* The words take the filled card's ink, the title's own color included. */
+.review-concepts__card-preview[data-expand="ink"] {
+  transition: color 300ms linear;
+}
+
+.review-concepts__card-preview[data-expand="ink"]:hover,
+.review-concepts__card-preview[data-expand="ink"]:focus-within,
+.review-concepts__card-preview[data-expand="ink"]:hover
+  .review-concepts__card-text
+  *,
+.review-concepts__card-preview[data-expand="ink"]:focus-within
+  .review-concepts__card-text
+  * {
+  color: var(--card-expand-ink) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-expand__circle {
+    transition: none;
+  }
+}

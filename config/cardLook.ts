@@ -2,8 +2,9 @@ import { isConceptPaint } from "./conceptColor.js";
 
 /**
  * A card's extra look (ConceptCardPreview): a gradient fill over its color,
- * a gradient ring round its edge that can turn, and a picture or video
- * across its top or behind its words. Each part is optional.
+ * a gradient ring round its edge that can turn, a picture or video across
+ * its top or behind its words, and a circle in one corner that grows to fill
+ * the card under the pointer. Each part is optional.
  */
 
 export type CardFillKind = "linear" | "radial";
@@ -42,7 +43,29 @@ export interface CardMedia {
   url: string;
 }
 
+export const CARD_EXPAND_CORNERS = [
+  "top-right",
+  "top-left",
+  "bottom-right",
+  "bottom-left",
+] as const;
+export type CardExpandCorner = (typeof CARD_EXPAND_CORNERS)[number];
+
+/** A circle with an arrow in one corner; under the pointer it fills the card. */
+export interface CardExpand {
+  /** The circle's color, and the card's once it has grown. */
+  color: string;
+  corner: CardExpandCorner;
+  /** The arrow's color. */
+  icon: string;
+  /** The words' color while the card is filled; none keeps them. */
+  ink?: string;
+  /** The circle's width in px. */
+  size: number;
+}
+
 export interface CardLook {
+  expand?: CardExpand;
   fill?: CardFill;
   media?: CardMedia;
   ring?: CardRing;
@@ -50,6 +73,7 @@ export interface CardLook {
 
 export const CARD_RING_LIMITS = { spin: [0, 30], width: [1, 12] } as const;
 export const CARD_MEDIA_LIMITS = { dim: [0, 90], height: [60, 640] } as const;
+export const CARD_EXPAND_LIMITS = { size: [32, 96] } as const;
 const MAX_STOPS = 4;
 /** Any CSS color a picker gives: hex, a function, a kit variable, a name. */
 const CSS_COLOR =
@@ -108,6 +132,27 @@ const cleanRing = (raw: unknown): CardRing | undefined => {
   };
 };
 
+const color = (value: unknown): string | undefined => {
+  const [one] = stops([value]);
+  return one;
+};
+
+const cleanExpand = (raw: unknown): CardExpand | undefined => {
+  const expand = (raw ?? {}) as Partial<CardExpand>;
+  const fill = color(expand.color);
+  if (!fill) {
+    return;
+  }
+  const ink = color(expand.ink);
+  return {
+    color: fill,
+    corner: oneOf(CARD_EXPAND_CORNERS, expand.corner, "top-right"),
+    icon: color(expand.icon) ?? "#111111",
+    ...(ink ? { ink } : {}),
+    size: Math.round(within(expand.size, CARD_EXPAND_LIMITS.size, 52)),
+  };
+};
+
 const cleanMedia = (raw: unknown): CardMedia | undefined => {
   const media = (raw ?? {}) as Partial<CardMedia>;
   const url = typeof media.url === "string" ? media.url.trim() : "";
@@ -135,10 +180,12 @@ export const cleanCardLook = (raw: unknown): CardLook | undefined => {
     return;
   }
   const given = raw as Record<string, unknown>;
+  const expand = cleanExpand(given.expand);
   const fill = cleanFill(given.fill);
   const media = cleanMedia(given.media);
   const ring = cleanRing(given.ring);
   const look: CardLook = {
+    ...(expand ? { expand } : {}),
     ...(fill ? { fill } : {}),
     ...(media ? { media } : {}),
     ...(ring ? { ring } : {}),

@@ -1,8 +1,10 @@
 import { useState } from "react";
 import type { BrandKitDoc } from "../../../config/brandKit.js";
 import {
+  CARD_EXPAND_LIMITS,
   CARD_MEDIA_LIMITS,
   CARD_RING_LIMITS,
+  type CardExpand,
   type CardFill,
   type CardLook,
   type CardMedia,
@@ -310,6 +312,88 @@ function MediaFields({
   );
 }
 
+const CORNERS: { label: string; value: CardExpand["corner"] }[] = [
+  { label: "Top right", value: "top-right" },
+  { label: "Top left", value: "top-left" },
+  { label: "Bottom right", value: "bottom-right" },
+  { label: "Bottom left", value: "bottom-left" },
+];
+
+/** The corner circle that fills the card under the pointer. */
+function ExpandFields({
+  brandDoc,
+  expand,
+  set,
+}: {
+  brandDoc?: BrandKitDoc | null;
+  expand?: CardExpand;
+  set: (expand: CardExpand | undefined) => void;
+}) {
+  return (
+    <ConceptGroup compact name="Corner circle">
+      <ConceptField label="Circle">
+        <ConceptSelect
+          label="Card corner circle"
+          onChange={(corner) =>
+            set(
+              corner === NONE
+                ? undefined
+                : {
+                    color: expand?.color ?? starter(brandDoc)[0] ?? "#c7f19d",
+                    corner: corner as CardExpand["corner"],
+                    icon: expand?.icon ?? "#111111",
+                    ...(expand?.ink ? { ink: expand.ink } : {}),
+                    size: expand?.size ?? 52,
+                  }
+            )
+          }
+          options={[{ label: "None", value: NONE }, ...CORNERS]}
+          value={expand?.corner ?? NONE}
+        />
+      </ConceptField>
+      {expand ? (
+        <>
+          <ConceptColorField
+            ariaLabel="Corner circle color"
+            brandDoc={brandDoc}
+            label="Fill"
+            onChange={(color) => set({ ...expand, color })}
+            value={expand.color}
+          />
+          <ConceptColorField
+            ariaLabel="Corner circle arrow color"
+            brandDoc={brandDoc}
+            label="Arrow"
+            onChange={(icon) => set({ ...expand, icon })}
+            value={expand.icon}
+          />
+          <ConceptColorField
+            allowNone
+            ariaLabel="Words color when filled"
+            brandDoc={brandDoc}
+            label="Words when filled"
+            onChange={(ink) =>
+              set(
+                ink && ink !== "transparent"
+                  ? { ...expand, ink }
+                  : { ...expand, ink: undefined }
+              )
+            }
+            value={expand.ink ?? "transparent"}
+          />
+          <NumberField
+            label="Size"
+            max={CARD_EXPAND_LIMITS.size[1]}
+            min={CARD_EXPAND_LIMITS.size[0]}
+            onChange={(size) => set({ ...expand, size })}
+            value={expand.size}
+          />
+        </>
+      ) : null}
+    </ConceptGroup>
+  );
+}
+
 export function CardLookFields({
   brandDoc,
   element,
@@ -329,6 +413,11 @@ export function CardLookFields({
       <MediaFields brandDoc={brandDoc} media={look?.media} set={set("media")} />
       <FillFields brandDoc={brandDoc} fill={look?.fill} set={set("fill")} />
       <RingFields brandDoc={brandDoc} ring={look?.ring} set={set("ring")} />
+      <ExpandFields
+        brandDoc={brandDoc}
+        expand={look?.expand}
+        set={set("expand")}
+      />
     </>
   );
 }
