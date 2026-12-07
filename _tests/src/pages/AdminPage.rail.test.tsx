@@ -10,6 +10,10 @@ import { page } from "vitest/browser";
  * of tabs across the top, and a scrolling row under the bar on a phone.
  */
 
+// CI has no PostHog key, and the real module stops without one.
+vi.mock("../../../src/lib/posthog", () => ({
+  default: { capture: vi.fn(), identify: vi.fn(), reset: vi.fn() },
+}));
 vi.mock("../../../src/services/sharingService", () => ({
   sharingApi: {
     me: () => Promise.resolve({ email: "a@b.c", id: "u1", role: "admin" }),
