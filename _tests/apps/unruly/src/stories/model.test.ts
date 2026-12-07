@@ -1,0 +1,55 @@
+import { expect, it } from "vitest";
+import {
+  storiesFrom,
+  storyFrom,
+} from "../../../../../apps/unruly/src/stories/model";
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Any feed's stories, read into one shape: the app needs no change per source. */
+
+it("reads a feed's own field names", () => {
+  const story = storyFrom({
+    category: "Robotics",
+    description: "<p>A new <b>hand</b>.</p>",
+    headline: "Atlas gets a hand",
+    link: "https://example.com/atlas",
+    sources: [
+      "https://news.example.com/a",
+      { name: "Lab report", url: "notaurl" },
+    ],
+    stamp: "Company press release",
+    ts: 1_765_000_000,
+  });
+  expect(story).toMatchObject({
+    id: "atlas-gets-a-hand",
+    sources: [
+      { name: "news.example.com", url: "https://news.example.com/a" },
+      { name: "Lab report", url: null },
+    ],
+    summary: "A new hand .",
+    title: "Atlas gets a hand",
+    topic: "Robotics",
+    trust: "Vendor claim",
+    url: "https://example.com/atlas",
+  });
+  expect(story?.publishedAt).toMatch(DAY);
+});
+
+it("drops what isn't safe or isn't a story", () => {
+  expect(storyFrom({ summary: "No title" })).toBeNull();
+  expect(storyFrom({ title: "T", url: "javascript:alert(1)" })?.url).toBeNull();
+  expect(storyFrom({ pile: "read DEEPLY", title: "T" })?.pile).toBe(
+    "Read deeply"
+  );
+});
+
+it("finds the list wherever the feed put it, once per story", () => {
+  const one = { id: "1", title: "One" };
+  expect(storiesFrom([one, one]).length).toBe(1);
+  expect(storiesFrom({ stories: [one] }).length).toBe(1);
+  expect(storiesFrom({ data: [one, { id: "2", title: "Two" }] }).length).toBe(
+    2
+  );
+  expect(storiesFrom({ nothing: true })).toEqual([]);
+});

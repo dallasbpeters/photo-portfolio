@@ -1,0 +1,361 @@
+.desk__layout {
+  display: grid;
+  grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+/* ---- The source, beside the draft. */
+
+.source {
+  position: sticky;
+  top: 4.5rem;
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.source__meta {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+.source__image {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.source__title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.375rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.source__summary {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+.source__list {
+  padding-inline-start: 1.1rem;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.bias {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.bias__title {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.bias__list {
+  display: grid;
+  gap: 0.375rem;
+  padding-inline-start: 1.1rem;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+/* ---- Angles. */
+
+.desk__work {
+  display: grid;
+  gap: 2rem;
+  min-width: 0;
+}
+
+.angles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.angles legend {
+  margin-bottom: 0.75rem;
+}
+
+.angle {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+  padding: 0.75rem;
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.angle input {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.angle:has(input:checked) {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.angle:has(input:focus-visible) {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+.angle__label {
+  font-family: var(--display);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.angle__use {
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+/* ---- The draft. */
+
+.draft {
+  display: grid;
+  gap: 1rem;
+}
+
+.draft__head {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+.draft__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(16rem, 2fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.draft__edit {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.editor {
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+
+.editor:focus-within {
+  border-color: var(--ink);
+}
+
+.editor__tools {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.375rem;
+  background: var(--sunk);
+  border-bottom: 1px solid var(--line);
+}
+
+.editor__page {
+  min-height: 16rem;
+  padding: 0.875rem 1rem;
+  font-size: 1rem;
+  line-height: 1.55;
+  outline: none;
+}
+
+.editor__page p {
+  margin: 0 0 1em;
+}
+
+.editor__page p:last-child {
+  margin-bottom: 0;
+}
+
+.checks {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0;
+  margin: 0;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  list-style: none;
+}
+
+.check::before {
+  display: inline-block;
+  width: 1.25rem;
+  color: var(--green);
+  content: "✓";
+}
+
+.check[data-level="warn"]::before {
+  font-weight: 700;
+  color: var(--amber);
+  content: "!";
+}
+
+.check[data-level="block"] {
+  color: var(--red-deep);
+}
+
+.check[data-level="block"]::before {
+  font-weight: 700;
+  color: var(--red-deep);
+  content: "×";
+}
+
+/* ---- The LinkedIn preview: LinkedIn's own white card, on purpose. */
+
+.li {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.li__label {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.li__post {
+  padding: 0.75rem 1rem 1rem;
+  font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+  color: rgb(0 0 0 / 90%);
+  background: #fff;
+  border: 1px solid #e0dfdc;
+  border-radius: 8px;
+}
+
+.li__head {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.li__head > span:last-child {
+  display: grid;
+  line-height: 1.3;
+}
+
+.li__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--navy);
+  border-radius: 50%;
+}
+
+.li__name {
+  font-size: 0.875rem;
+}
+
+.li__role,
+.li__time {
+  font-size: 0.75rem;
+  color: rgb(0 0 0 / 60%);
+}
+
+.li__text {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.li__more {
+  padding: 0;
+  font: inherit;
+  color: rgb(0 0 0 / 60%);
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.li__more:hover {
+  color: #0a66c2;
+  text-decoration: underline;
+}
+
+.desk__asked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ---- No story: the drafts in progress. */
+
+.desk__drafts {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.desk__draft {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  text-decoration: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.desk__draft:hover {
+  border-color: var(--ink);
+}
+
+@media (max-width: 64rem) {
+  .desk__layout,
+  .draft__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .source {
+    position: static;
+  }
+}
+
+@media (max-width: 40rem) {
+  .angles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
