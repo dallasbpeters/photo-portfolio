@@ -80,16 +80,20 @@
   pointer-events: none;
 }
 
-/* A nav-only canvas (isNavShell): its side nav runs the page's full height,
- * as on the published page (siteDocument.ts SHELL_CSS). */
-.page-design--nav-shell [data-side-panel] > .concept-panel,
+/* An app shell (isNavShell): its side nav runs the page's full height, as
+ * on the published page (siteDocument.ts SHELL_CSS), through the flex box a
+ * panel with flex settings is drawn in. */
+.page-design--nav-shell [data-side-panel] > .concept-flex-item,
 .page-design--nav-shell
   [data-side-panel]
-  > .concept-panel
+  :where(.concept-panel:not(.concept-panel .concept-panel)),
+.page-design--nav-shell
+  [data-side-panel]
+  :where(.concept-panel:not(.concept-panel .concept-panel))
   > .concept-panel__inner,
 .page-design--nav-shell
   [data-side-panel]
-  > .concept-panel
+  :where(.concept-panel:not(.concept-panel .concept-panel))
   > .concept-panel__inner
   > .concept-panel__surface {
   box-sizing: border-box;

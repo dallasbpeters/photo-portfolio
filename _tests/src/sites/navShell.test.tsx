@@ -21,6 +21,8 @@ const handle = { ...createConceptElement("button"), text: "Fold" };
 const link = { ...createConceptElement("button"), text: "The Wire" };
 const nav = {
   ...createConceptElement("panel"),
+  // Flex settings draw the panel in one more box (concept-flex-item).
+  flex: { grow: 1, shrink: 1 },
   slots: {
     body: { elements: [link] },
     footer: {
@@ -106,14 +108,14 @@ it("keeps the nav in view beside the sections, and folds it", async () => {
     ".site-layout--desktop .concept-panel"
   ) as HTMLElement;
   const trigger = panel.querySelector(".concept-panel__trigger") as HTMLElement;
-  // It fills the window's height.
+  // It is one window tall: no shorter, and not the whole canvas either.
   expect(
-    Math.round(
+    Math.abs(
       (
         panel.querySelector(".concept-panel__surface") as HTMLElement
-      ).getBoundingClientRect().height
+      ).getBoundingClientRect().height - win.innerHeight
     )
-  ).toBeGreaterThanOrEqual(win.innerHeight);
+  ).toBeLessThan(3);
   // Its body takes the room, so the footer sits at the window's bottom.
   const footer = panel.querySelector('[data-slot="footer"]') as HTMLElement;
   expect(win.innerHeight - footer.getBoundingClientRect().bottom).toBeLessThan(
@@ -179,7 +181,9 @@ it("starts the sections under a breadcrumb bar beside the nav", async () => {
     ".site-layout--desktop .concept-panel__surface"
   ) as HTMLElement;
   expect(
-    Math.round(surface.getBoundingClientRect().height)
-  ).toBeGreaterThanOrEqual(win.innerHeight);
+    Math.abs(surface.getBoundingClientRect().height - win.innerHeight)
+  ).toBeLessThan(3);
+  // The panel with flex settings sits in its flex box.
+  expect(surface.closest(".concept-flex-item")).not.toBeNull();
   frame.remove();
 });
