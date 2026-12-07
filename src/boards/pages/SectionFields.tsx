@@ -112,6 +112,8 @@ export function SectionFields({
         ]}
         value={section.placement}
       />
+      {/* First, so it is found: wiring a component to the CMS. */}
+      <SectionCmsFields editor={editor} section={section} />
       {section.placement === "story" ? (
         <StoryFields change={change} editor={editor} section={section} />
       ) : null}
@@ -205,7 +207,6 @@ export function SectionFields({
             onChange={(slot) => change({ slot })}
             slot={section.slot ?? { elements: [] }}
           />
-          <SectionCmsFields editor={editor} section={section} />
           <PageSectionStyleFields
             brandDoc={editor.doc}
             change={change}
