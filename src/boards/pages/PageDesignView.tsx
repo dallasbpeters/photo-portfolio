@@ -11,6 +11,7 @@ import { interactionsFor } from "../../../config/componentInteractions.js";
 import { stepsOf } from "../../../config/conceptSteps.js";
 import { styledPage } from "../../../config/kitStyledPage.js";
 import type { PageDesign } from "../../../config/pageDesign.js";
+import { navInsetOf } from "../../../config/pageNavInset.js";
 import { fillCss } from "../../../config/pageSectionStyle.js";
 import type { PageContentSection } from "../../../config/pageSections.js";
 import { skyLookOf } from "../../../config/pageSky.js";
@@ -108,6 +109,7 @@ export const PageDesignView = memo(function PageView({
   const sky = fitToBounds
     ? undefined
     : page.sections?.find((s) => s.placement === "sky" && s.sky);
+  const navInset = navInsetOf(page);
   const [at, setAt] = useState(0);
   const [fitScale, setScale] = useState(1);
   // The sheet's drawn height: the page's, or more when its rows grew.
@@ -214,6 +216,8 @@ export const PageDesignView = memo(function PageView({
                 }
               : {}),
             ...(sky ? skyGround(sky, page.height * scale) : {}),
+            // Room for a side nav docked on the left (pageNavInset.ts).
+            ...(navInset ? { "--page-nav-open": navInset } : {}),
           } as CSSProperties
         }
       >

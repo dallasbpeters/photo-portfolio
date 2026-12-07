@@ -157,3 +157,22 @@
   overflow: hidden;
   pointer-events: none;
 }
+
+/*
+ * Beside a side nav docked on the page's left (pageNavInset.ts): sections
+ * start where it ends. A folded nav (its inner gone) gives the room back.
+ */
+.site-section:not(.site-section--hero),
+.site-story {
+  margin-inline-start: var(--page-nav-inset, var(--page-nav-open, 0px));
+}
+
+.site-section--hero {
+  inset-inline-start: var(--page-nav-inset, var(--page-nav-open, 0px));
+}
+
+:where(body):has(
+  .concept-panel:not([data-slide]):not(:has(> .concept-panel__inner))
+) {
+  --page-nav-inset: 0px;
+}
