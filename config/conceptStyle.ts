@@ -139,13 +139,9 @@ const SLOT_NAMES_BY_KIND: Partial<
   panel: ["header", "body", "footer", "hide"],
 };
 
-/** Props that hold a layer's words. */
-const TEXT_PROPS = new Set<ConceptStyleProp>([
-  "text",
-  "title",
-  "body",
-  "headerText",
-]);
+/** Props that hold a layer's words: always a copy's own to write. */
+export const WORD_PROPS = ["text", "title", "body", "headerText"] as const;
+const TEXT_PROPS = new Set<ConceptStyleProp>(WORD_PROPS);
 
 /** Props a custom component of this kind can offer to an instance. */
 export const componentPropOptionsForKind = (

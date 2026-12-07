@@ -11,6 +11,7 @@ import {
   type ConceptStyleProp,
   componentPropOptionsForKind,
   componentPropsOf,
+  WORD_PROPS,
 } from "../../../config/conceptStyle.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { useRememberedOpen } from "../../hooks/useRememberedOpen";
@@ -84,8 +85,7 @@ const BORDER_WIDTH_FIELDS = [
 
 /** What a folded element says about itself: its first line of text. */
 const summaryOf = (element: ReviewConceptElement): string => {
-  // An icon-only button says what it is: "Close icon".
-  const icon =
+  const icon = // An icon-only button says what it is: "Close icon".
     element.iconName && !element.text.trim()
       ? `${iconLabel(element.iconName)} icon`
       : "";
@@ -472,10 +472,10 @@ export function ReviewConceptElementFields({
   const bodyId = useId();
   const linkedStyle = styles.find((style) => style.id === element.styleId);
   const sizedElsewhere = useContext(StackEditedElsewhere);
-  // A linked layer: what its kit style lets change, and text color (ALWAYS_EDITABLE).
+  // A linked layer: what its style lets change, its words, and ALWAYS_EDITABLE.
   const allowedProps = new Set<ConceptStyleProp>(
     linkedStyle
-      ? [...componentPropsOf(linkedStyle), ...ALWAYS_EDITABLE]
+      ? [...componentPropsOf(linkedStyle), ...ALWAYS_EDITABLE, ...WORD_PROPS]
       : componentPropOptionsForKind(element.kind)
   );
   const canEditProp = (prop: ConceptStyleProp) =>
