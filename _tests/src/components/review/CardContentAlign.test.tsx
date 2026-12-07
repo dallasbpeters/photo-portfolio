@@ -93,3 +93,22 @@ it("drops an unknown alignment", () => {
       .contentAlign
   ).toBeUndefined();
 });
+
+it("lets a kit card's copy set its own content and text alignment", async () => {
+  const { applyConceptStyle, lookOf, withOverrides } = await import(
+    "../../../../config/conceptStyle.js"
+  );
+  const kitCard = cleanElement({ ...createConceptElement("card") });
+  const style = {
+    id: "s1",
+    kind: "card" as const,
+    look: lookOf(kitCard),
+    name: "Card",
+  };
+  const linked = { ...kitCard, styleId: "s1" };
+  const patch = { contentAlign: "end" as const, textAlign: "center" as const };
+  const copy = { ...linked, ...withOverrides(linked, patch) };
+  const drawn = applyConceptStyle(copy, [style]);
+  expect(drawn.contentAlign).toBe("end");
+  expect(drawn.textAlign).toBe("center");
+});

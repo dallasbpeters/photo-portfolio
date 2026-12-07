@@ -2,6 +2,7 @@ import { CornerLeftUp, GripVertical, Group, Ungroup } from "lucide-react";
 import type { ReactNode } from "react";
 import { useSWRConfig } from "swr";
 import type { BrandKitDoc } from "../../../config/brandKit.js";
+import { editsEverything } from "../../../config/conceptAllProps.js";
 import { createConceptElement } from "../../../config/conceptDefaults.js";
 import {
   fitsAtDepth,
@@ -398,7 +399,8 @@ function ElementList({
             onRemove={() =>
               onChange(elements.filter((item) => item.id !== element.id))
             }
-            showAllProps={showAllProps}
+            // Inside a slot too, an unlinked layer is styled right here.
+            showAllProps={showAllProps || editsEverything(element)}
             styles={styles.filter((style) => style.kind === element.kind)}
           />
         </div>

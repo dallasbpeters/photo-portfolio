@@ -86,7 +86,7 @@ const centre = async (id: string, text: string) => {
   expect(Math.abs(at.left + at.width / 2 - middle)).toBeLessThan(4);
 };
 
-it("lines up a text layer's words, and a kit style can let a copy choose", async () => {
+it("lines up a text layer's words, linked to a kit style or not", async () => {
   const free = { ...createConceptElement("text"), text: "Free" };
   const styled = {
     ...createConceptElement("text"),
@@ -114,7 +114,6 @@ it("lines up a text layer's words, and a kit style can let a copy choose", async
   await centre(free.id, "Free");
   await centre(styled.id, "Styled");
 
-  // A kit style that does not list it keeps its alignment.
-  await openLayer(locked.id);
-  expect(document.querySelector('[aria-label="Text align"]')).toBeNull();
+  // Alignment is always a copy's own, even where its kit style lists it not.
+  await centre(locked.id, "Locked");
 });

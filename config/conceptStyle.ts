@@ -39,16 +39,10 @@ import {
 } from "./reviewConcept.js";
 
 /**
- * Brand kit component styles: a button, badge, card or table styled once in
- * the kit and followed by every concept element that picks it.
- *
- * Linked, not copied. An element stores the style's id and the settings it
- * has changed itself (`overrides`); everything else is read from the style
- * whenever the element is drawn. The element also keeps its own values, so a
- * deleted style or kit leaves it looking as it last did rather than broken.
- *
- * The server applies the kit's styles when it sends a review (the public page
- * can't read kits) and the editor to its preview: a change shows everywhere.
+ * Brand kit component styles, styled once in the kit and followed by every
+ * element that picks it. Linked, not copied: an element stores the style's id
+ * and its own changes (`overrides`), and reads the rest from the style when
+ * drawn, keeping its own values so a deleted style leaves it as it was.
  */
 
 type ElementStyleKey = (typeof ELEMENT_STYLE_KEYS)[number];
@@ -102,6 +96,7 @@ export const MAX_CONCEPT_STYLES = 256;
 /** These settings keep the element's value when a style leaves them unset. */
 const INHERIT_IF_SET = new Set<ConceptStyleKey>([
   "cardLook",
+  "contentAlign",
   "iconColor",
   "iconSize",
   "background",
@@ -353,8 +348,15 @@ export const applyConceptStyle = (
   return withTextStyle(applyLinkedStyle(element, style), styles);
 };
 
-/** Always a copy's own: text color, painted words, a card's look; a group's box. */
-export const ALWAYS_EDITABLE = ["color", "wordStyles", "cardLook"] as const;
+/** Always a copy's own: text color, painted words, a card's look and where
+ * its content sits and lines up; a group's box. */
+export const ALWAYS_EDITABLE = [
+  "color",
+  "wordStyles",
+  "cardLook",
+  "contentAlign",
+  "textAlign",
+] as const;
 
 const alwaysOwn = (element: ReviewConceptElement, key: ConceptStyleKey) =>
   element.kind === "group" ||
@@ -427,9 +429,7 @@ export const CUSTOM_CELL_STYLE = "custom";
 
 /**
  * The kit style a tag, chip or button column draws with: the one it picked,
- * or — when it picked none — the kit's first style of that kind. A table
- * made by hand, by a starter or by an agent then wears the brand's badges
- * without anyone linking each column. Only an explicit "Custom" opts out.
+ * or else the kit's first of that kind. Only an explicit "Custom" opts out.
  */
 export const columnStyleOf = (
   column: ConceptTableColumn,

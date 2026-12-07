@@ -1,5 +1,6 @@
 import { Trash2 } from "lucide-react";
 import { stateLabel } from "../../../config/componentStates.js";
+import { editsEverything } from "../../../config/conceptAllProps.js";
 import { takesHover } from "../../../config/conceptHover.js";
 import { withStep } from "../../../config/conceptSteps.js";
 import { linkStyle } from "../../../config/conceptStyle.js";
@@ -44,20 +45,6 @@ import { PageVariantFields, selectedComponent } from "./PageVariantFields";
 import { useSiteComponentActions } from "./siteComponents";
 import type { usePageCanvas } from "./usePageCanvas";
 import "./PageInspector.css";
-
-/**
- * Kinds drawn whole, with no words or box to set: a layer with no kit style
- * shows every type, box and fill control, but these would use none of them.
- */
-const DRAWN_ONLY: ReadonlySet<string> = new Set([
-  "canvas",
-  "divider",
-  "framer",
-  "logo",
-  "progress",
-  "shader",
-  "skeleton",
-]);
 
 const NONE = "none";
 const ANIMATIONS = [
@@ -486,15 +473,7 @@ function ElementSettings({
               true
             )
           }
-          // A layer that follows no kit style is styled right here: type,
-          // fill, border, corners. A linked one shows what its style allows,
-          // except a layout group, which is a box like any other: it always
-          // has fill, corners, shadow and border, kept as its own overrides.
-          showAllProps={
-            isVariant ||
-            element.kind === "group" ||
-            !(element.styleId || DRAWN_ONLY.has(element.kind))
-          }
+          showAllProps={isVariant || editsEverything(element)}
           styles={doc?.componentStyles.filter(
             (style) => style.kind === element.kind
           )}
