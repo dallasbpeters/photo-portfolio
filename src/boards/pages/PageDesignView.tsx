@@ -9,6 +9,8 @@ import {
   useState,
 } from "react";
 import { interactionsFor } from "../../../config/componentInteractions.js";
+import { kitTextFontRef } from "../../../config/conceptDefaults.js";
+import { conceptFontStack } from "../../../config/conceptFont.js";
 import { stepsOf } from "../../../config/conceptSteps.js";
 import { styledPage } from "../../../config/kitStyledPage.js";
 import type { PageDesign } from "../../../config/pageDesign.js";
@@ -29,6 +31,10 @@ import { PageSectionsView } from "./PageSectionsView";
 import { PageSheet } from "./PageSheet";
 import { PageView as ViewContext, viewOfWidth } from "./pageView";
 import "./PageDesignView.css";
+
+/** The kit's body face as a font stack, or none to inherit. */
+const textStack = (ref: string | null) =>
+  ref ? conceptFontStack("brand", ref) : undefined;
 
 /**
  * How tall the page must be, in screen pixels, for the hero's words to fit:
@@ -137,6 +143,8 @@ export const PageDesignView = memo(function PageView({
     page.concept.fontRef,
     page.concept.fontId
   );
+  const textFont = kitTextFontRef(kitDoc);
+  useConceptFont(textFont ? "brand" : "", textFont ?? undefined);
   // Scroll effects play when the page plays, not in an edited thumbnail,
   // and pick up layers again whenever the page's layers change.
   const { concept } = page;
@@ -221,6 +229,9 @@ export const PageDesignView = memo(function PageView({
               ? {
                   background: page.concept.background,
                   color: page.concept.color,
+                  // Section words with no font of their own: the kit's
+                  // body face, as on the published page (renderSitePage).
+                  fontFamily: textStack(textFont),
                 }
               : {}),
             ...(sky ? skyGround(sky, page.height * scale) : {}),

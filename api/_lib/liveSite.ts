@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { bindPage } from "../../config/cmsBinding.js";
+import { kitTextFontRef } from "../../config/conceptDefaults.js";
 import { styledPage } from "../../config/kitStyledPage.js";
 import { type PageDesign, pageDesignOf } from "../../config/pageDesign.js";
 import { sitePageId } from "../../config/sanityPage.js";
@@ -200,5 +201,7 @@ export const handleLiveSite = async (
     palette: kit?.resolvedDoc.palette ?? [],
     routes: found.routes,
     site,
+    // Section words with no font of their own read in it (renderSitePage).
+    textFont: kitTextFontRef(kit?.resolvedDoc),
   });
 };

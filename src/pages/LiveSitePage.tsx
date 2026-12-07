@@ -20,6 +20,7 @@ interface Loaded {
   palette: PaletteEntry[];
   routes: { home: boolean; slug: string }[];
   site: string;
+  textFont?: string | null;
 }
 
 /** Where a page of the site lives: the home page at the site's root. */
@@ -56,6 +57,7 @@ export function LiveSitePage() {
         // held back its first paint.
         quickPreview: true,
         siteName: loaded.page.route.title || loaded.site,
+        textFontRef: loaded.textFont ?? null,
       });
       if (!current) {
         return;

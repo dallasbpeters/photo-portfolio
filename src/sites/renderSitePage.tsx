@@ -30,6 +30,12 @@ export interface RenderSitePageOptions {
   paletteStyle?: CSSProperties;
   quickPreview?: boolean;
   siteName: string;
+  /**
+   * The kit's body typeface (conceptDefaults.ts kitTextFontRef): section
+   * words with no font of their own read in it, as on the canvas. The page's
+   * own font when there is none.
+   */
+  textFontRef?: string | null;
 }
 
 const BREAKPOINTS: Breakpoint[] = ["desktop", ...NARROW_BREAKPOINTS];
@@ -88,7 +94,10 @@ export async function renderSitePage(
 ): Promise<string> {
   // Slots are drawn before the page: a render can't run inside another.
   prepareSlotMarkup(page);
-  const fonts = loadPageFont(page).catch(() => undefined);
+  const fonts = Promise.all([
+    loadPageFont(page),
+    options.textFontRef ? loadFontRefReady(options.textFontRef) : null,
+  ]).catch(() => undefined);
   const preview = options.quickPreview || options.inlinePreview;
   if (!preview) {
     await fonts;
@@ -103,11 +112,13 @@ export async function renderSitePage(
   const sectionStyle = {
     ...options.paletteStyle,
     color: page.concept.color,
-    fontFamily: conceptFontStack(
-      page.concept.fontFamily,
-      page.concept.fontRef,
-      page.concept.fontId
-    ),
+    fontFamily: options.textFontRef
+      ? conceptFontStack("brand", options.textFontRef)
+      : conceptFontStack(
+          page.concept.fontFamily,
+          page.concept.fontRef,
+          page.concept.fontId
+        ),
   };
   const sectionParts = page.sections?.length
     ? {

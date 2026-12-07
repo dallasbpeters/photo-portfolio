@@ -39,6 +39,15 @@ const brandTypeface = (
     (face) => face.ref && roles.includes(face.role.trim().toLowerCase())
   ) ?? doc?.typefaces.find((face) => face.ref);
 
+/**
+ * The kit's body typeface, where a page's section words set without a font
+ * of their own read: the same face its components start in. Null when the
+ * kit has no typeface a page can load.
+ */
+export const kitTextFontRef = (
+  doc: BrandKitDoc | null | undefined
+): string | null => brandTypeface(doc, ["body", "text"])?.ref ?? null;
+
 /** A card's size is its title's; its body has its own (bodySize). */
 const TYPE_SIZES: Partial<Record<ReviewConceptElementKind, number>> = {
   card: 18,

@@ -9,6 +9,8 @@ import { isNavShell } from "../../../config/pageNavInset.js";
 import { cleanPageSections } from "../../../config/pageSections.js";
 import { renderSitePage } from "../../../src/sites/renderSitePage";
 
+const PUBLIC_SANS = /^"?Public Sans/;
+
 /**
  * A page whose canvas is only a side nav, as Unruly Authors' is: on the
  * published page the nav stays in view, the sections start at the top beside
@@ -60,7 +62,12 @@ it("calls a canvas with only a docked nav an app shell", () => {
 it("keeps the nav in view beside the sections, and folds it", async () => {
   const html = await renderSitePage(
     { ...page, route: { description: "", home: true, slug: "x", title: "X" } },
-    { inlinePreview: true, pageHref: () => "#", siteName: "" }
+    {
+      inlinePreview: true,
+      pageHref: () => "#",
+      siteName: "",
+      textFontRef: "g:Public Sans",
+    }
   );
   const frame = document.createElement("iframe");
   frame.style.cssText = "width:1400px;height:700px";
@@ -81,6 +88,11 @@ it("keeps the nav in view beside the sections, and folds it", async () => {
   expect(first.getBoundingClientRect().left).toBeGreaterThanOrEqual(
     navRight - 1
   );
+  // Section words read in the kit's body face, not the page's display font.
+  expect(
+    win.getComputedStyle(first.querySelector(".site-section__copy") as Element)
+      .fontFamily
+  ).toMatch(PUBLIC_SANS);
   // Scrolled down, the nav is still there.
   win.scrollTo(0, 600);
   await new Promise((done) => setTimeout(done, 50));

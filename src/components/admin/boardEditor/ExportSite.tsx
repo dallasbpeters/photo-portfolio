@@ -3,6 +3,7 @@ import Rocket01Icon from "@hugeicons-pro/core-stroke-standard/Rocket01Icon";
 import type { CSSProperties } from "react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { kitTextFontRef } from "../../../../config/conceptDefaults.js";
 import { slugify } from "../../../../config/pageRoute.js";
 import { paletteProperties } from "../../../../config/paletteBinding.js";
 import { useActiveBrand } from "../../../boards/brand/ActiveBrand";
@@ -75,6 +76,10 @@ export function ExportSite({
       stylesOf: (kitId) =>
         brand?.kits.find((kit) => kit.id === kitId)?.resolvedDoc
           .componentStyles ?? [],
+      textFontOf: (kitId) =>
+        kitTextFontRef(
+          brand?.kits.find((kit) => kit.id === kitId)?.resolvedDoc
+        ),
     });
   };
   const exportZip = async () => {

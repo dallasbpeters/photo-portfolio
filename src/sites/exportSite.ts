@@ -47,6 +47,8 @@ export async function renderSite(
     style: SitePathStyle;
     /** The kit's component styles now, so linked components follow them. */
     stylesOf?: (kitId: string | null) => ConceptStyle[];
+    /** The kit's body typeface, for section words (renderSitePage). */
+    textFontOf?: (kitId: string | null) => string | null;
   }
 ): Promise<RenderedPage[]> {
   const pages = expandCmsPages(
@@ -69,6 +71,7 @@ export async function renderSite(
         pageHref,
         paletteStyle: options.paletteOf(page.kitId),
         siteName: options.siteName,
+        textFontRef: options.textFontOf?.(page.kitId) ?? null,
       }
     );
     out.push({ html, path: pagePath(page.route, options.style) });

@@ -1,5 +1,6 @@
 import { ArrowLeft, Play, Plus, Trash2 } from "lucide-react";
 import { type CSSProperties, useContext } from "react";
+import { kitTextFontRef } from "../../../config/conceptDefaults.js";
 import { MAX_CONCEPT_STEPS } from "../../../config/conceptSteps.js";
 import { paletteProperties } from "../../../config/paletteBinding.js";
 import type { useSiteCms } from "./cms/SiteCms";
@@ -128,6 +129,7 @@ export function PageBuilderHeader({
         content={cms?.content ?? null}
         page={page}
         paletteStyle={paletteProperties(doc?.palette) as CSSProperties}
+        textFontRef={kitTextFontRef(doc)}
         title={title}
       />
     </header>

@@ -38,10 +38,12 @@ interface Props {
   content: CmsContent | null;
   page: PageDesign;
   paletteStyle: CSSProperties;
+  /** The kit's body typeface, for section words (renderSitePage). */
+  textFontRef?: string | null;
   title: string;
 }
 
-const draw = ({ content, page, paletteStyle, title }: Props) =>
+const draw = ({ content, page, paletteStyle, textFontRef, title }: Props) =>
   renderSitePage(
     {
       ...filled(page, content),
@@ -52,7 +54,13 @@ const draw = ({ content, page, paletteStyle, title }: Props) =>
         title,
       },
     },
-    { pageHref: () => "#", paletteStyle, quickPreview: true, siteName: "" }
+    {
+      pageHref: () => "#",
+      paletteStyle,
+      quickPreview: true,
+      siteName: "",
+      textFontRef,
+    }
   );
 
 export function PageBrowserPreview(props: Props) {
@@ -68,6 +76,7 @@ export function PageBrowserPreview(props: Props) {
       source.content,
       source.paletteStyle,
       source.title,
+      source.textFontRef,
     ]);
     if (cached.current?.key === key) {
       return cached.current.html;
