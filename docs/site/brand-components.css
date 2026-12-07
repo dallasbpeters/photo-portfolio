@@ -5913,7 +5913,7 @@
 }
 .bk-unruly-authors {
 .button-ghost {
-  --button-ghost-background: var(--kit-qlm8xc, #0b1112);
+  --button-ghost-background: #ffffff00;
   --button-ghost-color: var(--kit-y273uq, #1a2024);
   --button-ghost-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --button-ghost-font-size: 14px;
