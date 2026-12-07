@@ -17,7 +17,10 @@ import { currentFrameRender } from "../../../boards/io/frameRenderKey";
 import { measureRaster } from "../../../boards/io/measureRaster";
 import { newItemId } from "../../../boards/io/newItemId";
 import { uploadFrameRender } from "../../../boards/io/shaderFrameInput";
-import { onSvgEdit } from "../../../boards/io/svgEditEvents";
+import {
+  onSvgEdit,
+  onUnclaimedSvgEdit,
+} from "../../../boards/io/svgEditEvents";
 import { outputImageOf } from "../../../boards/itemOutput";
 import { withNewResult } from "../../../boards/run/runStore";
 import type { ShaderConfig } from "../../../boards/shaders/shaderConfig";
@@ -129,6 +132,17 @@ export const useBoardVectorTools = (deps: BoardVectorDeps) => {
         (itemId) => pending.current.items.some((item) => item.id === itemId)
       ),
     [applyEditedSvg, boardId, pending]
+  );
+  // A save no listener owned: the board takes it, and the server decides.
+  useEffect(
+    () =>
+      onUnclaimedSvgEdit(async (itemId, svg) => {
+        applyEditedSvg(
+          itemId,
+          await boardsApi.writebackSvg(boardId, itemId, svg)
+        );
+      }),
+    [applyEditedSvg, boardId]
   );
   const { editorNode, openEditor } = useBoardImageEditor(
     boardId,
