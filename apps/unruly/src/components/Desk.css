@@ -250,7 +250,7 @@
   padding: var(--space-5, 0.75rem) var(--space-6, 1rem) var(--space-6, 1rem);
   font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
   color: rgb(0 0 0 / 90%);
-  background: #fff;
+  background: var(--kit-1z7atw);
   border: 1px solid #e0dfdc;
   border-radius: 8px;
 }
