@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { containedBy } from "../../config/graph.js";
+import { itemComponent, itemWords } from "../../config/itemWords.js";
 import { rowToItemDto } from "./boardDto.js";
 import { parseIncomingItem } from "./boardItemParse.js";
 import { loadItems, replaceItemsQueries } from "./boardItemsStore.js";
@@ -240,9 +241,13 @@ const listBoards: McpTool<ToolCtx> = {
     `,
 };
 
+/** Words typed into a component's fields count as its words (itemWords). */
+export const wordsOf = (item: BoardItemDto) => itemWords(item);
+export const componentOf = (item: BoardItemDto) => itemComponent(item);
+
 const readBoard: McpTool<ToolCtx> = {
   description:
-    "Read a board: every item (id, kind, node type, box, words, picture, the frame it sits in) and the wires between them. Read it before changing anything, and again after a big change.",
+    "Read a board: every item (id, kind, node type, the component it is when it is one, such as a Note node, box, words, picture, the frame it sits in) and the wires between them. Words include what is typed into a component's fields. Read it before changing anything, and again after a big change.",
   inputSchema: { properties: { board }, required: ["board"], type: "object" },
   name: "read_board",
   run: async (args, { sql }) => {
@@ -262,13 +267,14 @@ const readBoard: McpTool<ToolCtx> = {
     `;
     return {
       items: items.map((item) => ({
+        component: componentOf(item),
         frame: frameOf.get(item.id) ?? null,
         height: Math.round(item.height),
         id: item.id,
         kind: item.kind,
         nodeType: item.nodeType,
         picture: item.imageUrl,
-        text: item.body ? item.body.slice(0, 300) : null,
+        text: wordsOf(item),
         width: Math.round(item.width),
         x: Math.round(item.x),
         y: Math.round(item.y),

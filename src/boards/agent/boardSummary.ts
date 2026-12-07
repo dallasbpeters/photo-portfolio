@@ -1,4 +1,5 @@
 import { containedBy } from "../../../config/graph";
+import { itemComponent, itemWords } from "../../../config/itemWords.js";
 import { NODE_TYPES } from "../../../config/nodeTypes";
 import { stackOf } from "../../../config/stackLayout";
 import type { BoardItem, BoardWire } from "../../types";
@@ -102,7 +103,9 @@ export const boardSummary = (
         ...(pictures.length > 0 ? { picture: pictures[0] } : {}),
         ...(pictures.length > 1 ? { pictureCount: pictures.length } : {}),
         ...(stack ? { autolayout: stack } : {}),
-        text: clip(item.body),
+        // A Note node's words are in its fields, not its body (itemWords).
+        text: clip(itemWords(item)),
+        ...(itemComponent(item) ? { component: itemComponent(item) } : {}),
         w: round(item.width),
         x: round(item.x),
         y: round(item.y),
