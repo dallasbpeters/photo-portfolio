@@ -31,7 +31,13 @@ const picture = (story: Story): CSSProperties | undefined =>
     ? ({ "--card-picture": `url("${story.image}")` } as CSSProperties)
     : undefined;
 
-export function PatternCard({ story }: { story: Story }) {
+/** `actions={false}`: the card alone, for a picture of it (the marketing pages). */
+interface CardProps {
+  actions?: boolean;
+  story: Story;
+}
+
+export function PatternCard({ actions = true, story }: CardProps) {
   return (
     <article
       aria-label="Pattern of the day"
@@ -59,12 +65,14 @@ export function PatternCard({ story }: { story: Story }) {
         </div>
         <div className="card-article-title__slot" data-slot="footer">
           <div className="card-article-title__items" data-layout="row">
-            <Link
-              className="card-article-title__footer-1"
-              href={deskHref(story.id)}
-            >
-              Draft a new post
-            </Link>
+            {actions ? (
+              <Link
+                className="card-article-title__footer-1"
+                href={deskHref(story.id)}
+              >
+                Draft a new post
+              </Link>
+            ) : null}
             <span className="card-article-title__footer-2">
               {byline(story)}
             </span>
@@ -75,7 +83,38 @@ export function PatternCard({ story }: { story: Story }) {
   );
 }
 
-export function StoryCard({ story }: { story: Story }) {
+/** Draft, Bias Check and Full Text: what a reader of the Wire does next. */
+function StoryActions({ story }: { story: Story }) {
+  return (
+    <>
+      <Link className="card-page-article__footer-1" href={deskHref(story.id)}>
+        Draft a new post
+      </Link>
+      <Link
+        className="card-page-article__footer-2"
+        href={deskHref(story.id, "#bias")}
+      >
+        Bias Check
+      </Link>
+      {story.url ? (
+        <a
+          className="card-page-article__footer-3"
+          href={story.url}
+          rel="noopener"
+          target="_blank"
+        >
+          Full Text
+        </a>
+      ) : (
+        <Link className="card-page-article__footer-3" href={deskHref(story.id)}>
+          Full Text
+        </Link>
+      )}
+    </>
+  );
+}
+
+export function StoryCard({ actions = true, story }: CardProps) {
   return (
     <article
       className="card-page-article wire__story"
@@ -102,35 +141,7 @@ export function StoryCard({ story }: { story: Story }) {
         </div>
         <div className="card-page-article__slot" data-slot="footer">
           <div className="card-page-article__items" data-layout="row">
-            <Link
-              className="card-page-article__footer-1"
-              href={deskHref(story.id)}
-            >
-              Draft a new post
-            </Link>
-            <Link
-              className="card-page-article__footer-2"
-              href={deskHref(story.id, "#bias")}
-            >
-              Bias Check
-            </Link>
-            {story.url ? (
-              <a
-                className="card-page-article__footer-3"
-                href={story.url}
-                rel="noopener"
-                target="_blank"
-              >
-                Full Text
-              </a>
-            ) : (
-              <Link
-                className="card-page-article__footer-3"
-                href={deskHref(story.id)}
-              >
-                Full Text
-              </Link>
-            )}
+            {actions ? <StoryActions story={story} /> : null}
             <span className="card-page-article__footer-4">{byline(story)}</span>
           </div>
         </div>

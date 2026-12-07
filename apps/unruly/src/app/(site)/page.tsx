@@ -111,10 +111,10 @@ export default async function HomePage() {
         </div>
         {/* The real cards, as the app draws them; a preview, not a page to use. */}
         <div className="wire preview" inert>
-          {pattern ? <PatternCard story={pattern} /> : null}
+          {pattern ? <PatternCard actions={false} story={pattern} /> : null}
           <div className="wire__list preview__list">
             {stories.map((story) => (
-              <StoryCard key={story.id} story={story} />
+              <StoryCard actions={false} key={story.id} story={story} />
             ))}
           </div>
         </div>
