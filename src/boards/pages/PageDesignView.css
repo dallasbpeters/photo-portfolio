@@ -181,3 +181,10 @@
   min-height: 0;
   padding: clamp(1.25rem, 3%, 2.5rem);
 }
+
+/* An app shell's top bars take their own height, not their grid row's: a
+ * row as tall as the page would lay the bar over every section below it,
+ * and take their clicks. */
+.page-design--nav-shell .page-design__component:not([data-side-panel]) {
+  align-self: start;
+}

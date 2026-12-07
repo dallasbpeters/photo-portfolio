@@ -151,5 +151,14 @@ it("starts the builder's sections under a top bar beside the nav", async () => {
     .toBeGreaterThanOrEqual(
       Math.round(drawn?.getBoundingClientRect().bottom ?? 1) - 1
     );
+  // The bar takes its own height: a click on a section reaches the section.
+  const first = host.querySelector(".site-section--section");
+  first?.scrollIntoView();
+  const box = first?.getBoundingClientRect();
+  const hit = document.elementFromPoint(
+    (box?.left ?? 0) + (box?.width ?? 0) / 2,
+    (box?.top ?? 0) + (box?.height ?? 0) / 2
+  );
+  expect(first?.contains(hit)).toBe(true);
   await cleanup();
 });

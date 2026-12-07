@@ -73,9 +73,14 @@ it("lists every kit variant as a tile, picks up newly saved ones and inserts the
       .toBeVisible();
     expect(
       [
-        ...host.querySelectorAll(
-          ".page-builder__section:first-of-type .page-builder__tile strong"
-        ),
+        // The Brand components group (Sections come first in Insert).
+        ...([...host.querySelectorAll("details")]
+          .find((group) =>
+            group
+              .querySelector("summary")
+              ?.textContent?.includes("Brand components")
+          )
+          ?.querySelectorAll(".page-builder__tile strong") ?? []),
       ].map((tile) => tile.textContent)
     ).toEqual(["Plain", "Study Results", "Primary"]);
     const signIn: ConceptStyle = {

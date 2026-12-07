@@ -191,6 +191,13 @@ it("starts the sections under a breadcrumb bar beside the nav", async () => {
   expect(sections[0]?.getBoundingClientRect().height).toBeLessThan(
     win.innerHeight * 0.4
   );
+  // The bar takes its own height, so the sections under it take clicks.
+  const mid = sections[1]?.getBoundingClientRect();
+  const hit = doc.elementFromPoint(
+    (mid?.left ?? 0) + (mid?.width ?? 0) / 2,
+    (mid?.top ?? 0) + 10
+  );
+  expect(sections[1]?.contains(hit)).toBe(true);
   // The panel with flex settings sits in its flex box.
   expect(surface.closest(".concept-flex-item")).not.toBeNull();
   frame.remove();
