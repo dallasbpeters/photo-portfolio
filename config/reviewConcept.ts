@@ -1,5 +1,6 @@
 import type { BrandComponent } from "../src/boards/components/model.js";
 import { type ComponentInstance, cleanInstance } from "./componentInstance.js";
+import type { ConceptContentAlign } from "./conceptContentAlign.js";
 import { cleanEffects, type LayerEffects } from "./conceptEffects.js";
 import {
   cleanAttachedTooltip,
@@ -168,6 +169,12 @@ export interface ReviewConceptElement
   checked?: boolean;
   checkSize?: number;
   color: string;
+  /**
+   * Cards: where their content sits when the card is taller than it: at the
+   * top (the default), the middle, the bottom, or spread with the header at
+   * the top and the footer at the bottom.
+   */
+  contentAlign?: ConceptContentAlign;
   /** Cards and panels: a line between their slots. */
   dividers?: boolean;
   /** Panels only: the side it slides in and out from. Absent: it just appears. */
@@ -310,6 +317,7 @@ export const ELEMENT_STYLE_KEYS = [
   "paddingX",
   "paddingY",
   "fullHeight",
+  "contentAlign",
   "radius",
   "borderColor",
   "borderWidth",

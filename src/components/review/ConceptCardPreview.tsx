@@ -101,6 +101,7 @@ export function ConceptCardPreview({
   return (
     <article
       className="review-concepts__card-preview"
+      data-content-align={element.contentAlign}
       data-full-height={element.fullHeight || undefined}
       {...cardLookAttrs(look)}
       style={cardLookStyle(look, style)}

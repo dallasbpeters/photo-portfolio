@@ -102,6 +102,8 @@ const planCard = (
 ) =>
   el("card", {
     bodySize: 14,
+    // Spread: the button sits at the foot of every plan, level across them.
+    contentAlign: "between",
     fontSize: 18,
     // Every plan as tall as the tallest, so their buttons line up.
     fullHeight: true,

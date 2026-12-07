@@ -567,3 +567,25 @@
 .concept-video__play[hidden] {
   display: none;
 }
+
+/* Where a card's content sits in a card taller than it (contentAlign). */
+.review-concepts__card-preview[data-content-align="center"] {
+  align-content: center;
+}
+
+.review-concepts__card-preview[data-content-align="end"] {
+  align-content: end;
+}
+
+/* Spread: everything at the top but the last slot (the footer), which drops
+   to the foot, so buttons line up across cards of one height. The slots
+   fill the card, and the last one takes the room above it. */
+.review-concepts__card-preview[data-content-align="between"] {
+  align-content: stretch;
+}
+
+.review-concepts__card-preview[data-content-align="between"]
+  > .concept-slots
+  > .concept-slot:last-child:not(:first-child) {
+  margin-block-start: auto;
+}

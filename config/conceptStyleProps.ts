@@ -43,6 +43,7 @@ export const KIND_COMPONENT_PROPS: Record<
     "wordStyles",
     ...CARD_STYLE_KEYS,
     "fullHeight",
+    "contentAlign",
     "dividers",
     "iconName",
     "iconSize",

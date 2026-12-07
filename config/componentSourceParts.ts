@@ -1,5 +1,6 @@
 import { componentStateSource } from "./componentStateSource.js";
 import { groupDisclosure, usesNamedStates } from "./componentStates.js";
+import { CONTENT_ALIGN_CSS } from "./conceptContentAlign.js";
 import { flexSize } from "./conceptFlex.js";
 import { gridItemStyle } from "./conceptGridItem.js";
 import { type ConceptIconSvg, conceptIconName } from "./conceptIcon.js";
@@ -302,7 +303,8 @@ export const cardMarkup = (el: ReviewConceptElement, draw: Draw): Markup => {
     ? '<p className="@@__lead @@__body">{children}</p>'
     : "";
   return {
-    css: `& { display: grid; gap: 6px; align-content: start; width: 100%; min-width: 0; ${el.fullHeight ? "box-sizing: border-box; height: 100%;" : ""} }
+    css: `& { display: grid; gap: 6px; align-content: ${CONTENT_ALIGN_CSS[el.contentAlign ?? "start"]}; width: 100%; min-width: 0; ${el.fullHeight ? "box-sizing: border-box; height: 100%;" : ""} }
+${el.contentAlign === "between" ? "& { align-content: stretch; } &__slots > &__slot:last-child:not(:first-child) { margin-top: auto; }" : ""}
 ${HOVER_CSS}
 &__text { display: grid; gap: 6px; align-content: start; }
 &__icon { color: var(--&-icon-color, currentColor); }

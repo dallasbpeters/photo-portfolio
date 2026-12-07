@@ -1,10 +1,16 @@
 import { createContext, useContext, useId } from "react";
 import type { BrandKitDoc } from "../../../config/brandKit.js";
+import type { ConceptContentAlign } from "../../../config/conceptContentAlign.js";
 import type { ConceptSlotLayout } from "../../../config/conceptSlots.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { Checkbox } from "../ui/checkbox";
 import { CardLookFields } from "./CardLookFields";
-import { ConceptGroup, NumberField } from "./ConceptControls";
+import {
+  ConceptField,
+  ConceptGroup,
+  ConceptSelect,
+  NumberField,
+} from "./ConceptControls";
 /**
  * How the slot a component sits in lays it out (ConceptSlotFields), or null
  * where it sits on its own. Full height has nothing to fill in a column:
@@ -85,6 +91,28 @@ export function BoxGroup({
               Full height
             </label>
           )}
+        {element.kind === "card" ? (
+          <ConceptField label="Content">
+            <ConceptSelect
+              label="Card content"
+              onChange={(value) =>
+                onChange({
+                  contentAlign:
+                    value === "start"
+                      ? undefined
+                      : (value as ConceptContentAlign),
+                })
+              }
+              options={[
+                { label: "Top", value: "start" },
+                { label: "Middle", value: "center" },
+                { label: "Bottom", value: "end" },
+                { label: "Spread (footer at the bottom)", value: "between" },
+              ]}
+              value={element.contentAlign ?? "start"}
+            />
+          </ConceptField>
+        ) : null}
       </ConceptGroup>
       {look}
     </>

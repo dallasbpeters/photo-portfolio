@@ -1,4 +1,5 @@
 import { type CardLook, cleanCardLook } from "./cardLook.js";
+import { CONTENT_ALIGNS } from "./conceptContentAlign.js";
 import { cleanIconSvg, conceptIconName } from "./conceptIcon.js";
 import { cleanProgressCount } from "./conceptProgress.js";
 import { cleanShadow } from "./conceptShadow.js";
@@ -127,6 +128,7 @@ export const cleanBox = (
   | "borderBottomWidth"
   | "shadow"
   | "fullHeight"
+  | "contentAlign"
 > => {
   if (!takesBox(kind)) {
     return {};
@@ -136,6 +138,11 @@ export const cleanBox = (
     ...((kind === "card" || kind === "panel") &&
     typeof raw.fullHeight === "boolean"
       ? { fullHeight: raw.fullHeight }
+      : {}),
+    ...(kind === "card" &&
+    (CONTENT_ALIGNS as readonly unknown[]).includes(raw.contentAlign) &&
+    raw.contentAlign !== "start"
+      ? { contentAlign: raw.contentAlign }
       : {}),
     // "transparent" is the editor's None: kept, so it is not a fallback.
     ...(isHex(raw.borderColor) || raw.borderColor === "transparent"
