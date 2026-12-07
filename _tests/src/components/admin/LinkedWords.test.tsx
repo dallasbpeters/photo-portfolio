@@ -43,3 +43,38 @@ it("shows a linked panel's header text field", () => {
   act(() => root.unmount());
   host.remove();
 });
+
+it("shows a linked card's title type, and keeps its own title size", async () => {
+  const { applyConceptStyle, withOverrides } = await import(
+    "../../../../config/conceptStyle.js"
+  );
+  const card = { ...createConceptElement("card"), styleId: "plain" };
+  const style = {
+    id: "plain",
+    kind: "card" as const,
+    look: { fontSize: 18 },
+    name: "Plain",
+    overridableProps: [],
+  };
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  act(() =>
+    root.render(
+      <ReviewConceptElementFields
+        element={card}
+        initiallyOpen
+        onChange={vi.fn()}
+        styles={[style]}
+      />
+    )
+  );
+  const labels = host.textContent ?? "";
+  for (const label of ["Title size", "Title weight", "Title line height"]) {
+    expect(labels).toContain(label);
+  }
+  act(() => root.unmount());
+  host.remove();
+  const copy = { ...card, ...withOverrides(card, { fontSize: 40 }) };
+  expect(applyConceptStyle(copy, [style]).fontSize).toBe(40);
+});

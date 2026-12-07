@@ -1,3 +1,4 @@
+import { alwaysEditable, WORD_PROPS } from "./conceptEditable.js";
 import { cleanIcon } from "./conceptKinds.js";
 import {
   type ConceptSlot,
@@ -139,8 +140,6 @@ const SLOT_NAMES_BY_KIND: Partial<
   panel: ["header", "body", "footer", "hide"],
 };
 
-/** Props that hold a layer's words: always a copy's own to write. */
-export const WORD_PROPS = ["text", "title", "body", "headerText"] as const;
 const TEXT_PROPS = new Set<ConceptStyleProp>(WORD_PROPS);
 
 /** Props a custom component of this kind can offer to an instance. */
@@ -344,19 +343,9 @@ export const applyConceptStyle = (
   return withTextStyle(applyLinkedStyle(element, style), styles);
 };
 
-/** Always a copy's own: text color, painted words, a card's look and where
- * its content sits and lines up; a group's box. */
-export const ALWAYS_EDITABLE = [
-  "color",
-  "wordStyles",
-  "cardLook",
-  "contentAlign",
-  "textAlign",
-] as const;
-
 const alwaysOwn = (element: ReviewConceptElement, key: ConceptStyleKey) =>
   element.kind === "group" ||
-  (ALWAYS_EDITABLE as readonly string[]).includes(key);
+  (alwaysEditable(element.kind) as readonly string[]).includes(key);
 
 function applyLinkedStyle(
   element: ReviewConceptElement,

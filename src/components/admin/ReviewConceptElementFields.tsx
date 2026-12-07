@@ -1,17 +1,16 @@
 import { ChevronDown, Copy, Trash2 } from "lucide-react";
 import { type ReactNode, useContext, useEffect, useId, useRef } from "react";
 import type { BrandKitDoc } from "../../../config/brandKit.js";
+import { alwaysEditable } from "../../../config/conceptEditable.js";
 import { takesFocus } from "../../../config/conceptFocus.js";
 import { takesHover } from "../../../config/conceptHover.js";
 import { takesBox, takesIcon } from "../../../config/conceptKinds.js";
 import { takesMenu } from "../../../config/conceptMenu.js";
 import { hasSlots, MAX_SLOT_DEPTH } from "../../../config/conceptSlots.js";
 import {
-  ALWAYS_EDITABLE,
   type ConceptStyleProp,
   componentPropOptionsForKind,
   componentPropsOf,
-  WORD_PROPS,
 } from "../../../config/conceptStyle.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { useRememberedOpen } from "../../hooks/useRememberedOpen";
@@ -472,10 +471,10 @@ export function ReviewConceptElementFields({
   const bodyId = useId();
   const linkedStyle = styles.find((style) => style.id === element.styleId);
   const sizedElsewhere = useContext(StackEditedElsewhere);
-  // A linked layer: what its style lets change, its words, and ALWAYS_EDITABLE.
+  // A linked layer: what its style lets change, and alwaysEditable.
   const allowedProps = new Set<ConceptStyleProp>(
     linkedStyle
-      ? [...componentPropsOf(linkedStyle), ...ALWAYS_EDITABLE, ...WORD_PROPS]
+      ? [...componentPropsOf(linkedStyle), ...alwaysEditable(element.kind)]
       : componentPropOptionsForKind(element.kind)
   );
   const canEditProp = (prop: ConceptStyleProp) =>
