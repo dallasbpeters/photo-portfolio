@@ -1,6 +1,7 @@
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Images } from "lucide-react";
 import { useState } from "react";
 import type { BrandKitDoc } from "../../../../config/brandKit";
+import { ImagePickerDialog } from "../../../components/admin/ImagePickerDialog";
 import { useCollectionImages } from "../../../hooks/useCollectionImages";
 import { picturesOf } from "../../brand/brandPictures";
 import "./BrandImagePick.css";
@@ -8,7 +9,9 @@ import "./BrandImagePick.css";
 /**
  * A component's Picture property: the picture it shows now, and every picture
  * the brand has to swap in for it. Logos (SVGs among them), the on-brand
- * images and the brand's library collection, in that order.
+ * images and the brand's library collection, in that order; and More
+ * pictures for the full picker: the Library's collections, this board, the
+ * photos, Unsplash and an upload.
  */
 
 const SVG = /\.svg(\?|#|$)/i;
@@ -27,6 +30,7 @@ export function BrandImagePick({
   value: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [browsing, setBrowsing] = useState(false);
   const { images } = useCollectionImages(
     open ? doc?.libraryCollectionId : null
   );
@@ -90,8 +94,24 @@ export function BrandImagePick({
               </div>
             </section>
           ))}
+          <button
+            className="image-pick__more"
+            onClick={() => setBrowsing(true)}
+            type="button"
+          >
+            <Images aria-hidden size={13} />
+            More pictures: collections, this board, upload…
+          </button>
         </div>
       ) : null}
+      <ImagePickerDialog
+        brandDoc={doc}
+        current={value || null}
+        onClose={() => setBrowsing(false)}
+        onPick={onChange}
+        open={browsing}
+        title={`Choose ${label}`}
+      />
     </div>
   );
 }
