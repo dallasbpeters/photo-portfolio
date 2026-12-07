@@ -53,14 +53,14 @@
 }
 
 /* ---- Bands: one idea each, full width, content to a column. */
-
 .site__band {
   display: grid;
   gap: var(--space-8, 2rem);
   width: 100%;
-  max-width: 76rem;
   padding: var(--space-10, 4rem) var(--space-7, 1.5rem);
   margin-inline: auto;
+  color: var(--kit-1f3kt7o);
+  background-color: var(--kit-10khj63);
 }
 
 .site__band--sunk {

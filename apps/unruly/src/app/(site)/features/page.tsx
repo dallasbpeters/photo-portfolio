@@ -134,7 +134,7 @@ export default function FeaturesPage() {
       ))}
       <section className="site__band cta">
         <h2 className="site__heading">Start with tomorrow morning's Wire.</h2>
-        <Button href="/sign-up" variant="primary">
+        <Button href="/sign-up" variant="teritiary">
           Make an account
         </Button>
       </section>
