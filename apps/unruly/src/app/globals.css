@@ -7,8 +7,8 @@
  */
 
 :root {
-  --paper: color-mix(in oklch, var(--kit-1f3kt7o, #f6efdf) 70%, white);
-  --surface: color-mix(in oklch, var(--kit-1f3kt7o, #f6efdf) 35%, white);
+  --paper: var(--kit-1f3kt7o);
+  --surface: var(--kit-1f3kt7o);
   --sunk: var(--kit-hmdm3n, #f0e7d2);
   --ink: var(--kit-qlm8xc, #0b1112);
   --ink-soft: var(--kit-89670n, #1a2024);
