@@ -4,7 +4,7 @@ import { interactionsFor } from "../../config/componentInteractions.js";
 import { conceptFontStack } from "../../config/conceptFont.js";
 import { stepsOf } from "../../config/conceptSteps.js";
 import { type PageDesign, pageAt } from "../../config/pageDesign.js";
-import { navInsetOf } from "../../config/pageNavInset.js";
+import { dockedNavIds } from "../../config/pageNavInset.js";
 import {
   type Breakpoint,
   hrefOf,
@@ -100,11 +100,8 @@ export async function renderSitePage(
     breakpoint,
     html: layoutMarkup(page, breakpoint, options),
   }));
-  const navInset = navInsetOf(page);
   const sectionStyle = {
     ...options.paletteStyle,
-    // Room for a side nav docked on the left (pageNavInset.ts).
-    ...(navInset ? { "--page-nav-open": navInset } : {}),
     color: page.concept.color,
     fontFamily: conceptFontStack(
       page.concept.fontFamily,
@@ -162,6 +159,7 @@ export async function renderSitePage(
       inlinePreview: options.inlinePreview,
       interactions: interactionsFor(page),
       layouts,
+      navIds: dockedNavIds(page),
       route: page.route,
       sectionParts,
       siteName: options.siteName,

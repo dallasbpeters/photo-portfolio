@@ -6,7 +6,7 @@ import {
   createConceptElement,
 } from "../../../../config/conceptDefaults.js";
 import type { PageDesign } from "../../../../config/pageDesign.js";
-import { navInsetOf } from "../../../../config/pageNavInset.js";
+import { dockedNavIds } from "../../../../config/pageNavInset.js";
 import { cleanPageSections } from "../../../../config/pageSections.js";
 import {
   cleanup,
@@ -17,40 +17,73 @@ import {
 /** Sections make room for a side nav docked on the page's left. */
 
 const nav = { ...createConceptElement("panel"), text: "" };
+const sections = cleanPageSections([
+  { heading: "Hero words", id: "h", placement: "hero" },
+  { heading: "On your desk", id: "s", placement: "section" },
+]);
 const design = (x: number, width: number): PageDesign => ({
   boxes: { [nav.id]: { height: 600, width, x, y: 0 } },
   concept: { ...createConcept(), elements: [nav] },
   height: 900,
   kitId: null,
-  sections: cleanPageSections([
-    { heading: "Hero words", id: "h", placement: "hero" },
-    { heading: "On your desk", id: "s", placement: "section" },
-  ]),
+  sections,
   version: 1,
   width: 1440,
 });
+const gridded: PageDesign = {
+  ...design(0, 360),
+  grid: {
+    cells: { [nav.id]: { column: 1, columnSpan: 1, row: 1, rowSpan: 1 } },
+    columns: "panel 1fr",
+    enabled: true,
+    gap: 0,
+    rows: "auto",
+  },
+};
 
-it("finds a docked nav, and ignores a wide or floating panel", () => {
-  expect(navInsetOf(design(0, 360))).toBe("25.000%");
-  expect(navInsetOf(design(300, 360))).toBeNull();
-  expect(navInsetOf(design(0, 900))).toBeNull();
-  expect(navInsetOf({ ...design(0, 360), width: 390 })).toBeNull();
+it("finds a docked nav, placed freely or in a grid's first column", () => {
+  expect(dockedNavIds(design(0, 360))).toEqual([nav.id]);
+  expect(dockedNavIds(design(300, 360))).toEqual([]);
+  expect(dockedNavIds(design(0, 900))).toEqual([]);
+  expect(dockedNavIds({ ...design(0, 360), width: 390 })).toEqual([]);
+  expect(dockedNavIds(gridded)).toEqual([nav.id]);
+  const spanning = {
+    ...gridded,
+    grid: {
+      ...(gridded.grid as NonNullable<PageDesign["grid"]>),
+      cells: { [nav.id]: { column: 1, columnSpan: 2, row: 1, rowSpan: 1 } },
+    },
+  };
+  expect(dockedNavIds(spanning)).toEqual([]);
 });
 
-it("starts every section right of the nav", async () => {
+const clearsTheNav = async (laid: PageDesign) => {
   await page.viewport(1600, 1000);
-  await mount(design(0, 360));
-  const sheet = host.querySelector<HTMLElement>(".page-design__sheet");
-  const left = sheet?.getBoundingClientRect().left ?? 0;
-  const width = sheet?.getBoundingClientRect().width ?? 1;
-  const navRight = left + width * 0.25;
-  for (const selector of [".site-section--hero", ".site-section--section"]) {
-    const section = host.querySelector<HTMLElement>(selector);
-    expect(section, selector).not.toBeNull();
-    expect(
-      Math.round(section?.getBoundingClientRect().left ?? 0),
-      selector
-    ).toBeGreaterThanOrEqual(Math.round(navRight) - 1);
-  }
+  await mount(laid);
+  const layer = host.querySelector<HTMLElement>(
+    `[data-page-layer="${nav.id}"]`
+  );
+  const navRight = layer?.getBoundingClientRect().right ?? 0;
+  expect(navRight).toBeGreaterThan(0);
+  await expect
+    .poll(() =>
+      Math.round(
+        host.querySelector(".site-section--section")?.getBoundingClientRect()
+          .left ?? 0
+      )
+    )
+    .toBeGreaterThanOrEqual(Math.round(navRight) - 1);
+  const hero = host.querySelector(".site-section--hero");
+  expect(
+    Math.round(hero?.getBoundingClientRect().left ?? 0)
+  ).toBeGreaterThanOrEqual(Math.round(navRight) - 1);
   await cleanup();
+};
+
+it("starts every section right of a freely placed nav", async () => {
+  await clearsTheNav(design(0, 360));
+});
+
+it("starts every section right of a nav in a layout grid", async () => {
+  await clearsTheNav(gridded);
 });

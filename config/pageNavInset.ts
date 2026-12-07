@@ -1,11 +1,15 @@
 import { stepsOf } from "./conceptSteps.js";
 import { type PageDesign, pageElementBox } from "./pageDesign.js";
+import { gridCells, tracksOf } from "./pageFrameGrid.js";
 
 /**
- * How far a page's sections stand in from the left to clear a side nav: a
- * panel docked on the page's left edge, at desktop width, as a share of the
- * page's width (CSS %, so it holds at any zoom and on the live page). Null
- * with no such panel. A panel that slides in over the page takes no room.
+ * The side navs a page's sections make room for: panels docked on the
+ * page's left, at desktop width. Placed freely, one near the left edge and
+ * at most 40% of the page wide; in a layout grid, one in the first column
+ * that does not span them all. A panel that slides in over the page takes
+ * no room. Their drawn width is measured where the page is drawn
+ * (src/sites/navInset.ts), as a grid column sized to its content is known
+ * only then.
  */
 
 /** A panel this close to the left edge is docked there. */
@@ -15,20 +19,30 @@ const MAX_SHARE = 0.4;
 /** Narrower pages lay a nav over the page, not beside it. */
 const MIN_PAGE_WIDTH = 1024;
 
-export const navInsetOf = (page: PageDesign): string | null => {
+export const dockedNavIds = (page: PageDesign): string[] => {
   if (page.width < MIN_PAGE_WIDTH) {
-    return null;
+    return [];
   }
   const elements = stepsOf(page.concept)[0]?.elements ?? [];
-  let right = 0;
-  for (const [i, el] of elements.entries()) {
-    if (el.kind !== "panel" || el.slideFrom) {
-      continue;
-    }
-    const box = pageElementBox(page, el, i);
-    if (box.x <= DOCKED_WITHIN && box.width <= page.width * MAX_SHARE) {
-      right = Math.max(right, box.x + box.width);
-    }
+  const panels = elements.filter((el) => el.kind === "panel" && !el.slideFrom);
+  if (panels.length === 0) {
+    return [];
   }
-  return right > 0 ? `${((right / page.width) * 100).toFixed(3)}%` : null;
+  const grid = page.grid?.enabled ? page.grid : null;
+  if (grid) {
+    const cells = gridCells(grid, elements);
+    const count = tracksOf(grid.columns).length;
+    return panels
+      .filter((el) => {
+        const cell = cells.get(el.id);
+        return cell?.column === 1 && cell.columnSpan < count;
+      })
+      .map((el) => el.id);
+  }
+  return panels
+    .filter((el) => {
+      const box = pageElementBox(page, el, elements.indexOf(el));
+      return box.x <= DOCKED_WITHIN && box.width <= page.width * MAX_SHARE;
+    })
+    .map((el) => el.id);
 };

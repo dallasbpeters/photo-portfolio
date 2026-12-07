@@ -22,6 +22,7 @@ import {
   pageModuleHead,
   pageModuleScript,
 } from "./framerPagePlayback";
+import { runNavInset } from "./navInset";
 import { runSky } from "./skyRuntime";
 import { runStory } from "./storyRuntime";
 import { bindVideoPlayer } from "./videoRuntime";
@@ -42,6 +43,8 @@ export interface SiteDocumentInput {
   /** What the page's layers do when used (config/pageInteractions.ts). */
   interactions?: PageInteractions;
   layouts: LayoutMarkup[];
+  /** Side navs the sections make room for (config/pageNavInset.ts). */
+  navIds?: string[];
   route: PageRoute;
   sectionParts?: { hero: string; content: string };
   /** The site's name, shown after the page title. */
@@ -91,6 +94,12 @@ const layoutCss = (): string => {
  */
 const HERO_CSS =
   ".site-hero-wrap .site-section__copy,.site-hero-wrap .site-section__slot{pointer-events:auto}";
+/** Measures a docked side nav on the live page, so sections clear it. */
+const navInsetScript = (input: SiteDocumentInput) =>
+  input.sectionParts && input.navIds?.length
+    ? `\n<script>(${runNavInset.toString()})(document,${JSON.stringify(input.navIds)},document.documentElement);</script>`
+    : "";
+
 const heroCss = (input: { sectionParts?: unknown }) =>
   input.sectionParts ? `\n${HERO_CSS}` : "";
 const FIT_SCRIPT = `(()=>{const need=v=>{const s=v.querySelector(".page-design__sheet"),w0=v.closest(".site-hero-wrap"),h=w0?.querySelector(".site-section--hero"),c=h?.querySelector(".site-section__copy"),k=v.clientWidth/(Number(s?.dataset.pageWidth)||1);let n=(s?.offsetHeight||0)*k;if(c&&v.clientHeight){const st=getComputedStyle(h),words=c.offsetHeight+parseFloat(st.paddingTop)+parseFloat(st.paddingBottom),below=1-Math.min(.9,h.offsetTop/w0.clientHeight);n=Math.max(n,Math.ceil(words/below))}return n},fit=v=>{const s=v.querySelector(".page-design__sheet"),w=Number(s?.dataset.pageWidth);if(w>0&&v.clientWidth){s.style.transform="scale("+v.clientWidth/w+")";v.style.minHeight="";const n=need(v);if(n>v.clientHeight+1)v.style.minHeight=n+"px"}};const views=document.querySelectorAll(".site-layout .page-design__viewport");if("ResizeObserver"in window){const observer=new ResizeObserver(entries=>entries.forEach(entry=>fit(entry.target)));views.forEach(v=>observer.observe(v))}else{addEventListener("resize",()=>views.forEach(fit))}views.forEach(fit)})();`;
@@ -239,7 +248,7 @@ export const siteDocument = (input: SiteDocumentInput): string => {
   const interactions = input.interactions
     ? `\n<script>${pageInteractionsScript(input.interactions)}</script>`
     : "";
-  const html = `<!doctype html>\n<html lang="en">\n<head>\n${playbackHead(pageModules, input.inlinePreview)}${head.join("\n")}${effects.css ? `\n${effects.css}` : ""}${motion.css}\n</head>\n<body>\n${body}\n<script>${FIT_SCRIPT}</script>${input.sectionParts ? `<script>document.addEventListener("click",${scrollToSection.toString()},true);</script>` : ""}${artwork}${story}${effects.script}${motion.script}${states}${interactions}${pageModules ? pageModuleScript : ""}\n</body>\n</html>\n`;
+  const html = `<!doctype html>\n<html lang="en">\n<head>\n${playbackHead(pageModules, input.inlinePreview)}${head.join("\n")}${effects.css ? `\n${effects.css}` : ""}${motion.css}\n</head>\n<body>\n${body}\n<script>${FIT_SCRIPT}</script>${input.sectionParts ? `<script>document.addEventListener("click",${scrollToSection.toString()},true);</script>` : ""}${artwork}${story}${effects.script}${motion.script}${states}${interactions}${navInsetScript(input)}${pageModules ? pageModuleScript : ""}\n</body>\n</html>\n`;
   if (!pageModules || input.inlinePreview) {
     return html;
   }

@@ -3,6 +3,7 @@ import {
   memo,
   type ReactNode,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -11,7 +12,7 @@ import { interactionsFor } from "../../../config/componentInteractions.js";
 import { stepsOf } from "../../../config/conceptSteps.js";
 import { styledPage } from "../../../config/kitStyledPage.js";
 import type { PageDesign } from "../../../config/pageDesign.js";
-import { navInsetOf } from "../../../config/pageNavInset.js";
+import { dockedNavIds } from "../../../config/pageNavInset.js";
 import { fillCss } from "../../../config/pageSectionStyle.js";
 import type { PageContentSection } from "../../../config/pageSections.js";
 import { skyLookOf } from "../../../config/pageSky.js";
@@ -21,6 +22,7 @@ import { runPageInteractions } from "../../components/review/pageInteractions";
 import { ElementPickContext } from "../../components/review/pageLayers";
 import { runScrollEffects } from "../../components/review/scrollEffects";
 import { useConceptFont } from "../../components/review/useConceptFont";
+import { runNavInset } from "../../sites/navInset";
 import { useActiveBrand } from "../brand/ActiveBrand";
 import { PageSelect } from "./PageFields";
 import { PageSectionsView } from "./PageSectionsView";
@@ -109,7 +111,13 @@ export const PageDesignView = memo(function PageView({
   const sky = fitToBounds
     ? undefined
     : page.sections?.find((s) => s.placement === "sky" && s.sky);
-  const navInset = navInsetOf(page);
+  // Room for a side nav docked on the left, measured as drawn.
+  const navIds = dockedNavIds(page).join(" ");
+  // biome-ignore lint/correctness/useExhaustiveDependencies: measured again when the layers or the nav change
+  useLayoutEffect(() => {
+    const el = holder.current;
+    return el && navIds ? runNavInset(el, navIds.split(" "), el) : undefined;
+  }, [navIds, page.concept, page.grid]);
   const [at, setAt] = useState(0);
   const [fitScale, setScale] = useState(1);
   // The sheet's drawn height: the page's, or more when its rows grew.
@@ -216,8 +224,6 @@ export const PageDesignView = memo(function PageView({
                 }
               : {}),
             ...(sky ? skyGround(sky, page.height * scale) : {}),
-            // Room for a side nav docked on the left (pageNavInset.ts).
-            ...(navInset ? { "--page-nav-open": navInset } : {}),
           } as CSSProperties
         }
       >
