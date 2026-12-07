@@ -14,8 +14,12 @@
  * leave the result to chunk order.
  */
 
-.admin-page {
+/* On the root, so a full-screen editor portalled out of the page reads it. */
+:root {
   --admin-rail-width: 12rem;
+}
+
+.admin-page {
   font-family: var(--font-sans);
 }
 
@@ -239,6 +243,17 @@
      where the rail ends, not under it. */
   .admin-page--rail .editor-shell__panel {
     left: var(--admin-rail-width);
+  }
+
+  /* The page builder and the frame editor open full screen over the admin
+     (AdminPage.tsx marks the root while the rail shows): beside the rail,
+     not over it. */
+  :root.admin-rail .page-builder {
+    left: var(--admin-rail-width);
+  }
+
+  :root.admin-rail .creative {
+    left: calc(var(--admin-rail-width) + var(--studio-dock-left, 0px));
   }
 
   .admin-page--rail .admin-page__main {

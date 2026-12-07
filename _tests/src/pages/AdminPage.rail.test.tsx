@@ -1,5 +1,6 @@
 import "../../../src/index.css";
 import "../../../src/components/admin/EditorShell.css";
+import "../../../src/boards/pages/PageCanvasEditor.css";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -126,4 +127,18 @@ it("starts an editor's own side panel where the rail ends", async () => {
   );
   // Nothing pushes the page wider than the window.
   expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(1440);
+});
+
+it("opens the page builder beside the rail, not over it", async () => {
+  await page.viewport(1440, 900);
+  const { rail } = await show();
+  expect(document.documentElement.classList.contains("admin-rail")).toBe(true);
+  // The page builder opens full screen, outside the admin page's markup.
+  const builder = document.createElement("div");
+  builder.className = "page-builder";
+  document.body.append(builder);
+  expect(Math.round(builder.getBoundingClientRect().left)).toBe(
+    Math.round(rail.getBoundingClientRect().right)
+  );
+  builder.remove();
 });

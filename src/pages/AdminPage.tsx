@@ -156,6 +156,14 @@ export function AdminPage() {
     toast.message("Signed out");
   };
 
+  const showRail = isAuthenticated && !isMember;
+  // Marked on the root: editors that open full screen, outside this page's
+  // own markup, sit beside the rail rather than over it (AdminPage.css).
+  useEffect(() => {
+    document.documentElement.classList.toggle("admin-rail", showRail);
+    return () => document.documentElement.classList.remove("admin-rail");
+  }, [showRail]);
+
   if (authState === "checking") {
     return (
       <div className="page admin-page__checking">
@@ -164,7 +172,6 @@ export function AdminPage() {
     );
   }
 
-  const showRail = isAuthenticated && !isMember;
   return (
     <div
       className={
