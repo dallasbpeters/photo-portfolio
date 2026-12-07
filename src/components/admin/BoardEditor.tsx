@@ -326,7 +326,7 @@ function BoardEditorBody({
     saveColorVars
   );
   return (
-    <BoardProviders boardId={boardId} colors={colors}>
+    <BoardProviders boardId={boardId} colors={colors} items={items}>
       <SocialBrandSync change={change} items={items} />
       <CustomCursor cursorColor="#9100FF" userName={displayName} />
       <div

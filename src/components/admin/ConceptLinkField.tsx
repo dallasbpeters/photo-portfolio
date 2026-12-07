@@ -1,8 +1,8 @@
 import { useEffect, useId, useState } from "react";
-import { cmsHref, cmsHrefItem, isCmsHref } from "../../../config/cmsLinks.js";
+import { isCmsHref, isPageHref } from "../../../config/cmsLinks.js";
 import { cleanHref } from "../../../config/conceptLink.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
-import { CmsItemLinkSelect } from "../../boards/pages/cms/CmsItemLinkSelect";
+import { SiteLinkSelect } from "../../boards/pages/cms/SiteLinkSelect";
 import { Checkbox } from "../ui/checkbox";
 import { Input } from "../ui/input";
 import { ConceptField } from "./ConceptControls";
@@ -20,8 +20,9 @@ export const LINKABLE = new Set<ReviewConceptElement["kind"]>([
  * Where a component goes when clicked: a web address, a page path such as
  * /about, an anchor on the page such as #mission, or mailto: and tel:.
  */
-/** A CMS item link shows in its own picker, not as an address here. */
-const typed = (href?: string) => (isCmsHref(href) ? "" : (href ?? ""));
+/** A page or CMS item link shows in its own picker, not as an address here. */
+const picked = (href?: string) => isCmsHref(href) || isPageHref(href);
+const typed = (href?: string) => (picked(href) ? "" : (href ?? ""));
 
 export function ConceptLinkField({
   element,
@@ -39,7 +40,7 @@ export function ConceptLinkField({
   const valid = draft.trim() === "" || cleanHref(draft) !== "";
   const commit = () => {
     const href = cleanHref(draft);
-    if (draft.trim() === "" && isCmsHref(element.href)) {
+    if (draft.trim() === "" && picked(element.href)) {
       return;
     }
     if (draft.trim() === "") {
@@ -66,12 +67,12 @@ export function ConceptLinkField({
           value={draft}
         />
       </ConceptField>
-      <CmsItemLinkSelect
-        onChange={(itemId) => {
+      <SiteLinkSelect
+        onChange={(href) => {
           setDraft("");
-          onChange(itemId ? { href: cmsHref(itemId) } : { href: undefined });
+          onChange({ href: href ?? undefined });
         }}
-        value={isCmsHref(element.href) ? cmsHrefItem(element.href) : null}
+        value={element.href}
       />
       {valid ? null : (
         <p className="review-concepts__hint">

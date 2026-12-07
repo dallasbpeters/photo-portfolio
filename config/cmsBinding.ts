@@ -1,6 +1,7 @@
 import { cleanCardLook, withCardLook } from "./cardLook.js";
 import {
   cmsHref,
+  fixedLink,
   holdsLinks,
   resolveCmsLinks,
   withReferenceTitles,
@@ -428,8 +429,9 @@ const linkOfField = (
   collection: CmsCollection | undefined,
   options: BindOptions
 ): PageLink | null => {
-  if (field?.startsWith(ITEM_LINK)) {
-    return { itemId: field.slice(ITEM_LINK.length), kind: "item" };
+  const fixed = fixedLink(field);
+  if (fixed) {
+    return fixed;
   }
   return field && current
     ? linkFor(field, current, collection, options.itemSlug)

@@ -120,7 +120,7 @@ export function CmsImageField({
         <input
           accept="image/*"
           aria-label={`Upload ${label}`}
-          className="sr-only"
+          className="cms-image__file"
           onChange={(e) => {
             void upload(e.target.files?.[0]);
             e.target.value = "";

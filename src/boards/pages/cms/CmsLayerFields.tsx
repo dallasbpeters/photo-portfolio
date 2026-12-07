@@ -34,6 +34,7 @@ import {
   withProp,
 } from "./cmsEdit";
 import { useSiteCms } from "./SiteCms";
+import { usePageLinkOptions } from "./SiteLinkSelect";
 
 type Editor = ReturnType<typeof usePageCanvas>;
 
@@ -189,6 +190,7 @@ function CmsFields({
   spot: CmsSpot;
 }) {
   const cms = useSiteCms();
+  const pages = usePageLinkOptions();
   const { page, setCms } = editor;
   const { element } = spot;
   const collections = cms?.content?.collections ?? [];
@@ -271,6 +273,7 @@ function CmsFields({
             options={[
               { label: "Designed link", value: NONE },
               ...linkFields(source),
+              ...pages,
               ...itemLinkOptions(cms.content),
             ]}
             value={own?.links?.[element.id] ?? NONE}

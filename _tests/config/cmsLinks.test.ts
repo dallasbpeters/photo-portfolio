@@ -131,3 +131,42 @@ it("links to one chosen item, and keeps a list's link off a card that holds link
     "/s/site/story/atlas-hand/"
   );
 });
+
+it("links to a site page by its slug, wherever a link is set", () => {
+  expect(cleanHref("page:the-wire")).toBe("page:the-wire");
+  expect(sectionHref("page:the-wire")).toBe("page:the-wire");
+  expect(cleanHref("page:Bad Slug")).toBe("");
+  const button = {
+    ...createConceptElement("button"),
+    href: "page:the-wire",
+    id: "b",
+  };
+  const chosen = { ...createConceptElement("button"), id: "pick" };
+  const page: PageDesign = {
+    boxes: {},
+    cms: { bindings: {}, links: { pick: "page:desk" }, lists: {} },
+    concept: { ...createConcept(), elements: [button, chosen] },
+    height: 600,
+    kitId: null,
+    sections: [
+      {
+        anchor: "s",
+        body: "",
+        eyebrow: "",
+        heading: "",
+        href: "page:the-wire",
+        id: "s",
+        linkLabel: "Read",
+        placement: "section",
+        slot: { elements: [] },
+      },
+    ],
+    version: 1,
+    width: 1200,
+  };
+  expect(hasCmsLinks(page)).toBe(true);
+  const bound = bindPage(page, content, null, options as never);
+  expect(bound.concept.elements[0]?.href).toBe("/s/site/the-wire/");
+  expect(bound.sections?.[0]?.href).toBe("/s/site/the-wire/");
+  expect(bound.links?.pick).toEqual({ kind: "page", slug: "desk" });
+});

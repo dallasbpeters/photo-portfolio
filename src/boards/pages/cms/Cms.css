@@ -806,3 +806,13 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* The upload input: opened by its button, never seen. */
+.cms-image__file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}

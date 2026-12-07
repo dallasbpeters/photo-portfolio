@@ -5,6 +5,7 @@ import {
   slugify,
 } from "../../../config/pageRoute.js";
 import { Input } from "../../components/ui/input";
+import { pageLabel, useBoardPages } from "./BoardPages";
 import { CmsItemLinkSelect } from "./cms/CmsItemLinkSelect";
 import { useSiteCms } from "./cms/SiteCms";
 import { PageField, PageSelect } from "./PageFields";
@@ -175,6 +176,7 @@ const linkFrom = (kind: string, value: string): PageLink | null => {
 /** Where the selected element goes when the published page is clicked. */
 export function PageLinkFields({ editor, id }: { editor: Editor; id: string }) {
   const firstItem = useSiteCms()?.content?.items[0]?.id;
+  const pages = useBoardPages();
   if (!editor.page.route) {
     return null;
   }
@@ -199,6 +201,10 @@ export function PageLinkFields({ editor, id }: { editor: Editor; id: string }) {
             save(firstItem ? { itemId: firstItem, kind: "item" } : null);
             return;
           }
+          if (value === "page" && pages[0] && link?.kind !== "page") {
+            save({ kind: "page", slug: pages[0].slug });
+            return;
+          }
           save(value === "none" ? null : linkFrom(value, linkValue(link)));
         }}
         options={LINK_KINDS}
@@ -211,7 +217,23 @@ export function PageLinkFields({ editor, id }: { editor: Editor; id: string }) {
           value={link.itemId}
         />
       ) : null}
-      {link && link.kind !== "item" ? (
+      {link?.kind === "page" && pages.length ? (
+        <PageSelect
+          label="Page"
+          onChange={(slug) => save({ kind: "page", slug })}
+          options={[
+            // A slug typed before, not on the board, stays choosable.
+            ...(pages.some((p) => p.slug === link.slug)
+              ? []
+              : [{ label: link.slug, value: link.slug }]),
+            ...pages.map((p) => ({ label: pageLabel(p), value: p.slug })),
+          ]}
+          value={link.slug}
+        />
+      ) : null}
+      {link &&
+      link.kind !== "item" &&
+      !(link.kind === "page" && pages.length) ? (
         <DraftField
           label={VALUE_LABEL[kind] ?? "Address"}
           onCommit={(value) => save(linkFrom(kind, value))}

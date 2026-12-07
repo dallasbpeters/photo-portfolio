@@ -9,13 +9,20 @@ const ANCHOR = /^#[\w-]{1,80}$/;
 const PATH = /^\/(?!\/)[^\s<>"]{0,1999}$/;
 /** A CMS item's own page, by its id (config/cmsLinks.ts). */
 const CMS_ITEM = /^cms:[\w:.-]{1,80}$/;
+/** One of the site's pages, by its slug (config/cmsLinks.ts). */
+const SITE_PAGE = /^page:[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export const cleanHref = (value: unknown): string => {
   if (typeof value !== "string") {
     return "";
   }
   const href = value.trim().slice(0, MAX_HREF);
-  if (ANCHOR.test(href) || PATH.test(href) || CMS_ITEM.test(href)) {
+  if (
+    ANCHOR.test(href) ||
+    PATH.test(href) ||
+    CMS_ITEM.test(href) ||
+    SITE_PAGE.test(href)
+  ) {
     return href;
   }
   try {

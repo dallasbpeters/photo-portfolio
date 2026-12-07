@@ -23,6 +23,30 @@ export const isCmsHref = (value: unknown): value is string =>
 
 export const cmsHrefItem = (href: string): string => href.slice(4);
 
+/**
+ * A link to one of the site's pages, by its route slug, as `page:<slug>`:
+ * put in as the page's address on the site where it is drawn, so the same
+ * link works on the live site, an exported site and a custom domain.
+ */
+export const PAGE_HREF = /^page:[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export const pageHref = (slug: string): string => `page:${slug}`;
+
+export const isPageHref = (value: unknown): value is string =>
+  typeof value === "string" && PAGE_HREF.test(value);
+
+export const pageHrefSlug = (href: string): string => href.slice(5);
+
+/** A link set by a "Links to" choice: a CMS item's page, or a site page. */
+export const fixedLink = (field: string | undefined): PageLink | null => {
+  if (field?.startsWith("item:")) {
+    return { itemId: field.slice(5), kind: "item" };
+  }
+  return field && isPageHref(field)
+    ? { kind: "page", slug: pageHrefSlug(field) }
+    : null;
+};
+
 export interface CmsLinkContent {
   collections: readonly CmsCollection[];
   items: readonly CmsItem[];
@@ -42,7 +66,11 @@ export const hasCmsLinks = (page: PageDesign): boolean => {
     links: page.links,
     sections: page.sections,
   });
-  return text.includes('"cms:') || text.includes('"kind":"item"');
+  return (
+    text.includes('"cms:') ||
+    text.includes('"page:') ||
+    text.includes('"kind":"item"')
+  );
 };
 
 /** The route slug of an item's page, or null when it has none. */
@@ -73,6 +101,24 @@ const hrefFor = (
   return options.pageHref ? options.pageHref(slug) : `/${slug}/`;
 };
 
+/** A `page:` address as that page's, on the site where it is drawn. */
+const siteHref = (href: string, options: CmsLinkOptions): string => {
+  const slug = pageHrefSlug(href);
+  return options.pageHref ? options.pageHref(slug) : `/${slug}/`;
+};
+
+/** An href as its address: CMS item and site page links resolved. */
+const resolvedHref = (
+  href: string | undefined,
+  content: CmsLinkContent,
+  options: CmsLinkOptions
+): string | undefined => {
+  if (isCmsHref(href)) {
+    return hrefFor(href, content, options);
+  }
+  return isPageHref(href) ? siteHref(href, options) : href;
+};
+
 /** The page with every CMS item link turned into its item page's address. */
 export const resolveCmsLinks = (
   page: PageDesign,
@@ -84,9 +130,8 @@ export const resolveCmsLinks = (
   }
   const visit = (element: ReviewConceptElement): ReviewConceptElement => {
     const next = mapChildren(element, visit);
-    return isCmsHref(next.href)
-      ? { ...next, href: hrefFor(next.href, content, options) }
-      : next;
+    const href = resolvedHref(next.href, content, options);
+    return href === next.href ? next : { ...next, href };
   };
   const links: Record<string, PageLink> = {};
   for (const [id, link] of Object.entries(page.links ?? {})) {
@@ -119,9 +164,10 @@ export const resolveCmsLinks = (
       ? {
           sections: page.sections.map((section) => {
             const mapped = mapSectionElements(section, visit);
-            return isCmsHref(mapped.href)
-              ? { ...mapped, href: hrefFor(mapped.href, content, options) }
-              : mapped;
+            const href = resolvedHref(mapped.href, content, options);
+            return href === mapped.href
+              ? mapped
+              : { ...mapped, href: href ?? "" };
           }),
         }
       : {}),

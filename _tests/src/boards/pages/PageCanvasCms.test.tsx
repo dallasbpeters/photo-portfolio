@@ -610,6 +610,6 @@ it("links a section to one CMS item's page", async () => {
     { boardId: "board" }
   );
   const inspector = page.getByRole("complementary", { name: "Properties" });
-  await choose("Link to a CMS item", "The Wire: Story 1", inspector);
+  await choose("Or link to a page or CMS item", "The Wire: Story 1", inspector);
   expect(latest?.sections?.[0]?.href).toBe("cms:w1");
 });
