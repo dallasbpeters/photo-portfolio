@@ -5557,6 +5557,30 @@ paths:
       summary: robots.txt for this site (text/plain).
       tags:
         - robots
+  /api/sanity-preview:
+    get:
+      description: Not yet described in schemas/routes.ts — path and method were read from the handler.
+      operationId: get_api_sanity-preview
+      responses:
+        "200":
+          description: Success
+        4XX:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        5XX:
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security: []
+      summary: GET /api/sanity-preview
+      tags:
+        - sanity-preview
+      x-undocumented: true
   /api/shell:
     get:
       description: Server-rendered <head> and a photograph list, so a crawler and a share card see real content rather than an empty root div.
@@ -5645,6 +5669,30 @@ paths:
       summary: Save branding and theme.
       tags:
         - site-settings
+  /api/site:
+    get:
+      description: Not yet described in schemas/routes.ts — path and method were read from the handler.
+      operationId: get_api_site
+      responses:
+        "200":
+          description: Success
+        4XX:
+          description: Request rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        5XX:
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      security: []
+      summary: GET /api/site
+      tags:
+        - site
+      x-undocumented: true
   /api/sitemap:
     get:
       operationId: get_api_sitemap
