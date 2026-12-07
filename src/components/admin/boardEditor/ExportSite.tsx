@@ -3,6 +3,7 @@ import Rocket01Icon from "@hugeicons-pro/core-stroke-standard/Rocket01Icon";
 import type { CSSProperties } from "react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { hasCmsLinks } from "../../../../config/cmsLinks.js";
 import { kitTextFontRef } from "../../../../config/conceptDefaults.js";
 import { slugify } from "../../../../config/pageRoute.js";
 import { paletteProperties } from "../../../../config/paletteBinding.js";
@@ -65,7 +66,7 @@ export function ExportSite({
     ) as CSSProperties;
   const render = async () => {
     // Only a site whose pages read the CMS asks for its content.
-    const content = pages.some((page) => page.cms)
+    const content = pages.some((page) => page.cms || hasCmsLinks(page))
       ? await siteCmsApi.load(board.id)
       : undefined;
     return await renderSite(pages, {

@@ -1,6 +1,8 @@
 import { useEffect, useId, useState } from "react";
+import { cmsHref, cmsHrefItem, isCmsHref } from "../../../config/cmsLinks.js";
 import { cleanHref } from "../../../config/conceptLink.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
+import { CmsItemLinkSelect } from "../../boards/pages/cms/CmsItemLinkSelect";
 import { Checkbox } from "../ui/checkbox";
 import { Input } from "../ui/input";
 import { ConceptField } from "./ConceptControls";
@@ -18,6 +20,9 @@ export const LINKABLE = new Set<ReviewConceptElement["kind"]>([
  * Where a component goes when clicked: a web address, a page path such as
  * /about, an anchor on the page such as #mission, or mailto: and tel:.
  */
+/** A CMS item link shows in its own picker, not as an address here. */
+const typed = (href?: string) => (isCmsHref(href) ? "" : (href ?? ""));
+
 export function ConceptLinkField({
   element,
   onChange,
@@ -26,14 +31,17 @@ export function ConceptLinkField({
   onChange: (patch: Partial<ReviewConceptElement>) => void;
 }) {
   const tabId = useId();
-  const [draft, setDraft] = useState(element.href ?? "");
-  useEffect(() => setDraft(element.href ?? ""), [element.href]);
+  const [draft, setDraft] = useState(typed(element.href));
+  useEffect(() => setDraft(typed(element.href)), [element.href]);
   if (!LINKABLE.has(element.kind)) {
     return null;
   }
   const valid = draft.trim() === "" || cleanHref(draft) !== "";
   const commit = () => {
     const href = cleanHref(draft);
+    if (draft.trim() === "" && isCmsHref(element.href)) {
+      return;
+    }
     if (draft.trim() === "") {
       onChange({ href: undefined, newTab: undefined });
     } else if (href) {
@@ -58,6 +66,13 @@ export function ConceptLinkField({
           value={draft}
         />
       </ConceptField>
+      <CmsItemLinkSelect
+        onChange={(itemId) => {
+          setDraft("");
+          onChange(itemId ? { href: cmsHref(itemId) } : { href: undefined });
+        }}
+        value={isCmsHref(element.href) ? cmsHrefItem(element.href) : null}
+      />
       {valid ? null : (
         <p className="review-concepts__hint">
           Use a web address, a page path like /about, or #section.

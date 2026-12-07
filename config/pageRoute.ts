@@ -71,7 +71,9 @@ export interface PageRoute {
 export type PageLink =
   | { kind: "page"; slug: string }
   | { kind: "url"; url: string }
-  | { email: string; kind: "email" };
+  | { email: string; kind: "email" }
+  /** One CMS item's own page, found as the page is drawn (cmsLinks.ts). */
+  | { itemId: string; kind: "item" };
 
 export interface BreakpointOverride {
   /** Boxes placed for this width, by element id. */
@@ -152,6 +154,9 @@ const safeUrl = (value: unknown): string | null => {
   }
 };
 
+/** A CMS item's id, as a link keeps it (cmsLinks.ts CMS_HREF). */
+const ITEM_ID = /^[\w:.-]{1,80}$/;
+
 export const cleanLink = (value: unknown): PageLink | null => {
   if (!isRecord(value)) {
     return null;
@@ -162,6 +167,13 @@ export const cleanLink = (value: unknown): PageLink | null => {
   if (value.kind === "url") {
     const url = safeUrl(value.url);
     return url ? { kind: "url", url } : null;
+  }
+  if (
+    value.kind === "item" &&
+    typeof value.itemId === "string" &&
+    ITEM_ID.test(value.itemId)
+  ) {
+    return { itemId: value.itemId, kind: "item" };
   }
   if (
     value.kind === "email" &&

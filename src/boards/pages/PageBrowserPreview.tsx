@@ -2,6 +2,7 @@ import { ExternalLink } from "lucide-react";
 import type { CSSProperties } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { bindPage, type CmsContent } from "../../../config/cmsBinding.js";
+import { hasCmsLinks } from "../../../config/cmsLinks.js";
 import type { PageDesign } from "../../../config/pageDesign.js";
 import { renderSitePage } from "../../sites/renderSitePage";
 
@@ -22,10 +23,10 @@ export const PREVIEW_CHANNEL = "page-preview";
 export const PREVIEW_PATH = "/page-preview.html";
 
 const filled = (page: PageDesign, content: CmsContent | null): PageDesign => {
-  if (!(page.cms && content)) {
+  if (!((page.cms || hasCmsLinks(page)) && content)) {
     return page;
   }
-  const of = page.cms.pageOf;
+  const of = page.cms?.pageOf;
   const item = of
     ? (content.items.find(
         (i) => i.collectionId === of && i.status === "published"

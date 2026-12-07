@@ -5,6 +5,8 @@ import {
   slugify,
 } from "../../../config/pageRoute.js";
 import { Input } from "../../components/ui/input";
+import { CmsItemLinkSelect } from "./cms/CmsItemLinkSelect";
+import { useSiteCms } from "./cms/SiteCms";
 import { PageField, PageSelect } from "./PageFields";
 import { PageLiveField } from "./PageLiveField";
 import { PageSection } from "./PageSection";
@@ -130,6 +132,7 @@ export function PageRouteFields({ editor }: { editor: Editor }) {
 const LINK_KINDS = [
   { label: "No link", value: "none" },
   { label: "Page on this site", value: "page" },
+  { label: "A CMS item's page", value: "item" },
   { label: "Web address", value: "url" },
   { label: "Email", value: "email" },
 ];
@@ -171,6 +174,7 @@ const linkFrom = (kind: string, value: string): PageLink | null => {
 
 /** Where the selected element goes when the published page is clicked. */
 export function PageLinkFields({ editor, id }: { editor: Editor; id: string }) {
+  const firstItem = useSiteCms()?.content?.items[0]?.id;
   if (!editor.page.route) {
     return null;
   }
@@ -189,13 +193,25 @@ export function PageLinkFields({ editor, id }: { editor: Editor; id: string }) {
     <PageSection title="Link">
       <PageSelect
         label="Link"
-        onChange={(value) =>
-          save(value === "none" ? null : linkFrom(value, linkValue(link)))
-        }
+        onChange={(value) => {
+          if (value === "item") {
+            // A CMS item's page: the first item until another is chosen.
+            save(firstItem ? { itemId: firstItem, kind: "item" } : null);
+            return;
+          }
+          save(value === "none" ? null : linkFrom(value, linkValue(link)));
+        }}
         options={LINK_KINDS}
         value={kind}
       />
-      {link ? (
+      {link?.kind === "item" ? (
+        <CmsItemLinkSelect
+          label="CMS item"
+          onChange={(itemId) => save(itemId ? { itemId, kind: "item" } : null)}
+          value={link.itemId}
+        />
+      ) : null}
+      {link && link.kind !== "item" ? (
         <DraftField
           label={VALUE_LABEL[kind] ?? "Address"}
           onCommit={(value) => save(linkFrom(kind, value))}

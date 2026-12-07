@@ -573,3 +573,43 @@ it("connects a section's heading to the CMS from under the field, in one choice"
     .poll(() => host.querySelector(".site-section#top h2")?.textContent)
     .toBe("Story 1");
 });
+
+it("links a section to one CMS item's page", async () => {
+  await page.viewport(1440, 1000);
+  store = {
+    collections: [{ fields: [], id: "wire", name: "The Wire", slug: "wire" }],
+    items: [
+      {
+        collectionId: "wire",
+        id: "w1",
+        slug: "story-1",
+        sortOrder: 0,
+        status: "published",
+        title: "Story 1",
+        values: {},
+      },
+    ],
+  };
+  await mount(
+    {
+      ...design,
+      concept: { ...createConcept(), elements: [] },
+      sections: [
+        {
+          anchor: "top",
+          body: "",
+          eyebrow: "",
+          heading: "Read this",
+          href: "",
+          id: "hero",
+          linkLabel: "Read it",
+          placement: "section",
+        },
+      ],
+    },
+    { boardId: "board" }
+  );
+  const inspector = page.getByRole("complementary", { name: "Properties" });
+  await choose("Link to a CMS item", "The Wire: Story 1", inspector);
+  expect(latest?.sections?.[0]?.href).toBe("cms:w1");
+});

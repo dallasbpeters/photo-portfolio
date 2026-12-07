@@ -1,4 +1,5 @@
 import { cleanCardLook, withCardLook } from "./cardLook.js";
+import { resolveCmsLinks } from "./cmsLinks.js";
 import {
   type CmsCollection,
   type CmsItem,
@@ -447,7 +448,8 @@ export const bindPage = (
 ): PageDesign => {
   const { cms } = page;
   if (!cms) {
-    return page;
+    // No bindings, but links to CMS items still find their pages.
+    return resolveCmsLinks(page, content, options);
   }
   const links: Record<string, PageLink> = { ...page.links };
   // Each tabs component's lists to filter, by the tabs' id.
@@ -580,10 +582,14 @@ export const bindPage = (
         : section;
     return mapSectionElements(filled, (el) => fill(el, shown, ""));
   });
-  return {
-    ...page,
-    concept,
-    ...(sections ? { sections } : {}),
-    ...(Object.keys(links).length ? { links } : {}),
-  };
+  return resolveCmsLinks(
+    {
+      ...page,
+      concept,
+      ...(sections ? { sections } : {}),
+      ...(Object.keys(links).length ? { links } : {}),
+    },
+    content,
+    options
+  );
 };

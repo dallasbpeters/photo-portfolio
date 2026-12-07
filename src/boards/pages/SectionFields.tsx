@@ -1,8 +1,10 @@
+import { cmsHref, cmsHrefItem, isCmsHref } from "../../../config/cmsLinks.js";
 import type { PageContentSection } from "../../../config/pageSections.js";
 import { MAX_STORY_COLORS } from "../../../config/pageStory.js";
 import { cleanSectionFont } from "../../../config/sectionFont.js";
 import { SlotFields } from "../../components/admin/ConceptSlotFields";
 import { ColorWell } from "../ColorWell";
+import { CmsItemLinkSelect } from "./cms/CmsItemLinkSelect";
 import { SectionCmsFields } from "./cms/CmsLayerFields";
 import { SectionFieldCms } from "./cms/SectionFieldCms";
 import { SectionItemFields } from "./cms/SectionItemFields";
@@ -131,6 +133,13 @@ export function SectionFields({
             value={section.href}
           />
           <SectionFieldCms editor={editor} part="link" section={section} />
+          <CmsItemLinkSelect
+            label="Link to a CMS item"
+            onChange={(itemId) =>
+              change({ href: itemId ? cmsHref(itemId) : "" })
+            }
+            value={isCmsHref(section.href) ? cmsHrefItem(section.href) : null}
+          />
           <WriteForPage
             busy={writer.busy}
             onWrite={(note) => {

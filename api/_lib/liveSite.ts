@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { bindPage } from "../../config/cmsBinding.js";
+import { hasCmsLinks } from "../../config/cmsLinks.js";
 import { kitTextFontRef } from "../../config/conceptDefaults.js";
 import { styledPage } from "../../config/kitStyledPage.js";
 import { type PageDesign, pageDesignOf } from "../../config/pageDesign.js";
@@ -183,12 +184,13 @@ const withCms = async (
   site: string,
   page: PageDesign
 ): Promise<PageDesign | null> => {
-  if (!page.cms) {
+  // Bindings, or links to CMS items (cmsLinks.ts), need the content.
+  if (!(page.cms || hasCmsLinks(page))) {
     return page;
   }
   try {
     const content = await loadBoardCms(sql, found.boardId);
-    const { pageOf } = page.cms;
+    const pageOf = page.cms?.pageOf;
     const published = [...content.items]
       .filter((i) => i.collectionId === pageOf && i.status === "published")
       .sort((a, b) => a.sortOrder - b.sortOrder);

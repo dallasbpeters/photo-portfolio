@@ -1,0 +1,129 @@
+import type { CmsCollection, CmsItem } from "./cmsModel.js";
+import { mapChildren } from "./conceptSlots.js";
+import { stepsOf } from "./conceptSteps.js";
+import type { PageDesign } from "./pageDesign.js";
+import type { PageLink } from "./pageRoute.js";
+import type { ReviewConceptElement } from "./reviewConcept.js";
+import { mapSectionElements } from "./sectionElements.js";
+
+/**
+ * A link to one CMS item's own page, wherever a link is set: a component's
+ * href and a section's link as `cms:<item id>`, a page layer's link as
+ * { kind: "item" }. The item, not its address, is kept, so a changed slug
+ * or template page still lands; the address is put in as the page is drawn
+ * (cmsBinding.ts bindPage).
+ */
+
+export const CMS_HREF = /^cms:[\w:.-]{1,80}$/;
+
+export const cmsHref = (itemId: string): string => `cms:${itemId}`;
+
+export const isCmsHref = (value: unknown): value is string =>
+  typeof value === "string" && CMS_HREF.test(value);
+
+export const cmsHrefItem = (href: string): string => href.slice(4);
+
+export interface CmsLinkContent {
+  collections: readonly CmsCollection[];
+  items: readonly CmsItem[];
+}
+
+export interface CmsLinkOptions {
+  /** An item's page, by route slug: "<template page>/<item>". */
+  itemSlug?: (collection: CmsCollection, item: CmsItem) => string | null;
+  /** A route slug's address on the site. */
+  pageHref?: (slug: string) => string;
+}
+
+/** True when the page holds a link to a CMS item anywhere. */
+export const hasCmsLinks = (page: PageDesign): boolean => {
+  const text = JSON.stringify({
+    concept: page.concept,
+    links: page.links,
+    sections: page.sections,
+  });
+  return text.includes('"cms:') || text.includes('"kind":"item"');
+};
+
+/** The route slug of an item's page, or null when it has none. */
+const slugOfItem = (
+  itemId: string,
+  content: CmsLinkContent,
+  options: CmsLinkOptions
+): string | null => {
+  const item = content.items.find((i) => i.id === itemId);
+  const collection = content.collections.find(
+    (c) => c.id === item?.collectionId
+  );
+  return item && collection
+    ? (options.itemSlug?.(collection, item) ?? null)
+    : null;
+};
+
+/** A `cms:` address as the item page's, or "#" where it has none here. */
+const hrefFor = (
+  href: string,
+  content: CmsLinkContent,
+  options: CmsLinkOptions
+): string => {
+  const slug = slugOfItem(cmsHrefItem(href), content, options);
+  if (!slug) {
+    return "#";
+  }
+  return options.pageHref ? options.pageHref(slug) : `/${slug}/`;
+};
+
+/** The page with every CMS item link turned into its item page's address. */
+export const resolveCmsLinks = (
+  page: PageDesign,
+  content: CmsLinkContent,
+  options: CmsLinkOptions
+): PageDesign => {
+  if (!hasCmsLinks(page)) {
+    return page;
+  }
+  const visit = (element: ReviewConceptElement): ReviewConceptElement => {
+    const next = mapChildren(element, visit);
+    return isCmsHref(next.href)
+      ? { ...next, href: hrefFor(next.href, content, options) }
+      : next;
+  };
+  const links: Record<string, PageLink> = {};
+  for (const [id, link] of Object.entries(page.links ?? {})) {
+    if (link.kind === "item") {
+      const slug = slugOfItem(link.itemId, content, options);
+      if (slug) {
+        links[id] = { kind: "page", slug };
+      }
+    } else {
+      links[id] = link;
+    }
+  }
+  const { steps } = page.concept;
+  return {
+    ...page,
+    concept: {
+      ...page.concept,
+      elements: page.concept.elements.map(visit),
+      ...(steps
+        ? {
+            steps: stepsOf(page.concept).map((step) => ({
+              ...step,
+              elements: step.elements.map(visit),
+            })),
+          }
+        : {}),
+    },
+    ...(page.links ? { links } : {}),
+    ...(page.sections
+      ? {
+          sections: page.sections.map((section) => {
+            const mapped = mapSectionElements(section, visit);
+            return isCmsHref(mapped.href)
+              ? { ...mapped, href: hrefFor(mapped.href, content, options) }
+              : mapped;
+          }),
+        }
+      : {}),
+  };
+};

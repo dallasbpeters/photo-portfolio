@@ -1,4 +1,5 @@
 import { bindPage, type CmsContent } from "../../../../config/cmsBinding.js";
+import { hasCmsLinks } from "../../../../config/cmsLinks.js";
 import type { PageDesign } from "../../../../config/pageDesign.js";
 import { useSiteCms } from "./SiteCms";
 
@@ -8,7 +9,7 @@ import { useSiteCms } from "./SiteCms";
  */
 export function useCmsPreview(page: PageDesign): PageDesign {
   const content = useSiteCms()?.content;
-  if (!(page.cms && content)) {
+  if (!((page.cms || hasCmsLinks(page)) && content)) {
     return page;
   }
   return bindPage(page, content, firstItem(page, content));
@@ -32,7 +33,7 @@ const firstItem = (page: PageDesign, content: CmsContent) => {
  */
 export function useCmsCanvas(page: PageDesign): PageDesign {
   const content = useSiteCms()?.content;
-  if (!(page.cms && content && page.sections?.length)) {
+  if (!((page.cms || hasCmsLinks(page)) && content && page.sections?.length)) {
     return page;
   }
   const { sections } = bindPage(page, content, firstItem(page, content));
