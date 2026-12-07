@@ -109,19 +109,26 @@ const navInsetScript = (input: SiteDocumentInput) =>
  * at the top beside it. Only the nav takes clicks; the rest of the canvas is
  * see-through.
  */
-const SHELL_CSS = `@media (min-width:${BREAKPOINT_BELOW.tablet}px){.site-hero-wrap[data-nav-shell]{position:sticky!important;top:0;z-index:2;height:100vh;margin-bottom:-100vh;overflow:hidden;pointer-events:none}.site-hero-wrap[data-nav-shell] .page-design__sheet{background:transparent!important}.site-hero-wrap[data-nav-shell] [data-page-layer]{pointer-events:auto}}`;
+const SHELL_CSS = `@media (min-width:${BREAKPOINT_BELOW.tablet}px){.site-hero-wrap[data-nav-shell]{position:sticky!important;top:0;z-index:2;height:100vh;margin-bottom:-100vh;overflow:hidden;pointer-events:none}.site-hero-wrap[data-nav-shell] .page-design__sheet{background:transparent!important}.site-hero-wrap[data-nav-shell] [data-page-layer]{pointer-events:auto}.site-hero-wrap[data-nav-shell] [data-side-panel]>.concept-panel,.site-hero-wrap[data-nav-shell] [data-side-panel]>.concept-panel>.concept-panel__inner,.site-hero-wrap[data-nav-shell] [data-side-panel]>.concept-panel>.concept-panel__inner>.concept-panel__surface{box-sizing:border-box;height:100%}}`;
 
 const shellMark = (input: SiteDocumentInput) =>
   input.navShell ? " data-nav-shell" : "";
 
 /** Side panels' fold buttons, on a page that has one (panelToggle.ts). */
+/**
+ * A folded side panel's rules (PageDesignView.css, ConceptElements.css). Here,
+ * not collected: the page is drawn open, so collectCss keeps no rule that
+ * only matches it folded.
+ */
+const PANEL_CSS = `.page-design__component[data-side-panel]:has(.concept-panel[data-closed]:not(.concept-panel .concept-panel)){width:max-content}.page-design__component[data-side-panel] .concept-panel[data-closed]>.concept-panel__inner{max-width:0;contain:inline-size;overflow:clip}.concept-panel__trigger[aria-expanded="false"]+[inert] :is(button,[role="img"]) svg:first-of-type,.concept-panel__trigger[aria-expanded="false"]+[inert] .concept-panel__chevron{rotate:180deg}`;
+
 const panelScript = (input: SiteDocumentInput) =>
   [
     ...input.layouts.map((layout) => layout.html),
     input.sectionParts?.hero ?? "",
     input.sectionParts?.content ?? "",
   ].some((html) => html.includes("concept-panel__trigger"))
-    ? `\n<script>(${runPanelToggles.toString()})(document);</script>`
+    ? `\n<style>${PANEL_CSS}</style><script>(${runPanelToggles.toString()})(document);</script>`
     : "";
 
 const heroCss = (input: { navShell?: boolean; sectionParts?: unknown }) =>

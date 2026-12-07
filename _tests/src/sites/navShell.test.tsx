@@ -103,9 +103,22 @@ it("keeps the nav in view beside the sections, and folds it", async () => {
     ".site-layout--desktop .concept-panel"
   ) as HTMLElement;
   const trigger = panel.querySelector(".concept-panel__trigger") as HTMLElement;
+  // It fills the window's height.
+  expect(
+    Math.round(
+      (
+        panel.querySelector(".concept-panel__surface") as HTMLElement
+      ).getBoundingClientRect().height
+    )
+  ).toBeGreaterThanOrEqual(win.innerHeight);
+  const openWidth = layer.getBoundingClientRect().width;
   trigger.click();
   expect(panel.querySelector(":scope > .concept-panel__inner")).toBeNull();
   expect(trigger.getAttribute("aria-expanded")).toBe("false");
+  // Folded, its column narrows to the fold button, and the sections follow.
+  await new Promise((done) => setTimeout(done, 100));
+  expect(layer.getBoundingClientRect().width).toBeLessThan(openWidth / 2);
+  expect(first.getBoundingClientRect().left).toBeLessThan(openWidth / 2);
   trigger.click();
   expect(panel.querySelector(":scope > .concept-panel__inner")).not.toBeNull();
   expect(trigger.getAttribute("aria-expanded")).toBe("true");
