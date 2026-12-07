@@ -53,7 +53,13 @@ export const evenColumns = (count: number): number | null => {
  */
 export const gridColumns = (slot: ConceptSlot): string => {
   if (!slot.columnMin) {
-    return `repeat(${slot.columns ?? SLOT_DEFAULTS.columns}, minmax(0, 1fr))`;
+    // Widths set column by column; each can shrink, so none overflows.
+    return slot.columnWidths
+      ? slot.columnWidths
+          .split(" ")
+          .map((w) => (w.endsWith("fr") ? `minmax(0, ${w})` : w))
+          .join(" ")
+      : `repeat(${slot.columns ?? SLOT_DEFAULTS.columns}, minmax(0, 1fr))`;
   }
   const placed = slot.elements.some((element) => element.gridPlacement);
   const even = placed ? null : evenColumns(slot.elements.length);

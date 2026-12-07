@@ -94,6 +94,11 @@ export interface ConceptSlot {
   columnMin?: number;
   /** Grid only: how many equal columns. */
   columns?: number;
+  /**
+   * Grid only: each column's width, in order, as "2fr 1fr", "320px 1fr" or
+   * "40% 60%". Sets the columns' count too; a least width (columnMin) wins.
+   */
+  columnWidths?: string;
   disclosureLabel?: string;
   elements: ReviewConceptElement[];
   /** Each element grows to share the slot's full width. */
@@ -219,6 +224,27 @@ const number = (
     : {};
 
 /** The Framer-style layout numbers, kept only when set. */
+const withWidths = (columnWidths: string | undefined) =>
+  columnWidths ? { columnWidths } : {};
+
+/** One column's width: a share (fr), pixels, a percentage, rem, or auto. */
+const TRACK = /^(?:\d{1,4}(?:\.\d{1,2})?(?:fr|px|%|rem)|auto)$/;
+const MAX_TRACKS = 12;
+const TRACK_SEPARATOR = /[\s,]+/;
+
+/** Column widths as typed, kept only when every one is a width. */
+export const cleanColumnWidths = (value: unknown): string | undefined => {
+  if (typeof value !== "string") {
+    return;
+  }
+  const tracks = value.trim().split(TRACK_SEPARATOR).filter(Boolean);
+  return tracks.length > 0 &&
+    tracks.length <= MAX_TRACKS &&
+    tracks.every((t) => TRACK.test(t))
+    ? tracks.join(" ")
+    : undefined;
+};
+
 const SLOT_EXTRA_NUMBERS = [
   "columnMin",
   "paddingBottom",
@@ -266,6 +292,7 @@ export const cleanSlot = (
     ...(typeof slot.wrap === "boolean" ? { wrap: slot.wrap } : {}),
     ...(align ? { align } : {}),
     ...number("columns", slot.columns),
+    ...withWidths(cleanColumnWidths(slot.columnWidths)),
     elements,
     ...(triggers.length ? { triggers } : {}),
     ...(slot.fill === true ? { fill: true } : {}),

@@ -1,11 +1,13 @@
-import { useId } from "react";
+import { useEffect, useId, useState } from "react";
 import {
   type ConceptSlot,
+  cleanColumnWidths,
   SLOT_DEFAULTS,
   SLOT_LIMITS,
 } from "../../../config/conceptSlots.js";
 import { Checkbox } from "../ui/checkbox";
-import { NumberField } from "./ConceptControls";
+import { Input } from "../ui/input";
+import { ConceptField, NumberField } from "./ConceptControls";
 
 type Change = (patch: Partial<ConceptSlot>) => void;
 
@@ -23,7 +25,7 @@ export function GridTrackFields({
 }) {
   return (
     <>
-      {slot.columnMin ? null : (
+      {slot.columnMin || slot.columnWidths ? null : (
         <NumberField
           label="Columns"
           max={SLOT_LIMITS.columns[1]}
@@ -31,6 +33,9 @@ export function GridTrackFields({
           onChange={(columns) => onChange({ columns })}
           value={slot.columns ?? SLOT_DEFAULTS.columns}
         />
+      )}
+      {slot.columnMin ? null : (
+        <ColumnWidthsField onChange={onChange} slot={slot} />
       )}
       <NumberField
         label="Min column width"
@@ -52,6 +57,49 @@ export function GridTrackFields({
         value={slot.rowHeight ?? 0}
       />
     </>
+  );
+}
+
+/**
+ * Each column's width, in order: "2fr 1fr", "320px 1fr", "40% 60%". Empty
+ * goes back to equal columns. Kept as typed until it reads as widths.
+ */
+function ColumnWidthsField({
+  onChange,
+  slot,
+}: {
+  onChange: Change;
+  slot: ConceptSlot;
+}) {
+  const [draft, setDraft] = useState(slot.columnWidths ?? "");
+  useEffect(() => setDraft(slot.columnWidths ?? ""), [slot.columnWidths]);
+  const commit = () => {
+    const widths = cleanColumnWidths(draft);
+    if (!draft.trim()) {
+      onChange({ columnWidths: undefined });
+    } else if (widths) {
+      onChange({
+        columns: widths.split(" ").length,
+        columnWidths: widths,
+      });
+    }
+  };
+  return (
+    <ConceptField label="Column widths" wide>
+      <Input
+        aria-label="Column widths"
+        onBlur={commit}
+        onChange={(event) => setDraft(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            commit();
+          }
+        }}
+        placeholder="Equal. Or 2fr 1fr, 320px 1fr"
+        size="sm"
+        value={draft}
+      />
+    </ConceptField>
   );
 }
 
