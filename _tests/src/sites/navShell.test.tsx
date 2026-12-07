@@ -202,3 +202,28 @@ it("starts the sections under a breadcrumb bar beside the nav", async () => {
   expect(surface.closest(".concept-flex-item")).not.toBeNull();
   frame.remove();
 });
+
+it("keeps the sidebar layout on a tablet-wide window", async () => {
+  const html = await renderSitePage(
+    { ...page, route: { description: "", home: true, slug: "x", title: "X" } },
+    { pageHref: () => "#", quickPreview: true, siteName: "" }
+  );
+  const frame = document.createElement("iframe");
+  frame.style.cssText = "width:800px;height:700px";
+  frame.srcdoc = html;
+  document.body.append(frame);
+  await new Promise((done) => frame.addEventListener("load", done));
+  await new Promise((done) => setTimeout(done, 300));
+  const doc = frame.contentDocument as Document;
+  const layer = doc.querySelector(
+    `.site-layout--tablet [data-page-layer="${nav.id}"]`
+  ) as HTMLElement;
+  const first = doc.querySelector(".site-section") as HTMLElement;
+  expect(layer.getBoundingClientRect().width).toBeGreaterThan(0);
+  // Not under an empty first screen: at the top, beside the nav.
+  expect(Math.round(first.getBoundingClientRect().top)).toBeLessThan(10);
+  expect(first.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+    layer.getBoundingClientRect().right - 1
+  );
+  frame.remove();
+});

@@ -45,7 +45,9 @@ it("finds a docked nav, placed freely or in a grid's first column", () => {
   expect(dockedNavIds(design(0, 360))).toEqual([nav.id]);
   expect(dockedNavIds(design(300, 360))).toEqual([]);
   expect(dockedNavIds(design(0, 900))).toEqual([]);
-  expect(dockedNavIds({ ...design(0, 360), width: 390 })).toEqual([]);
+  // A phone-wide page keeps it beside the sections; narrower has no room.
+  expect(dockedNavIds({ ...design(0, 100), width: 390 })).toEqual([nav.id]);
+  expect(dockedNavIds({ ...design(0, 100), width: 300 })).toEqual([]);
   expect(dockedNavIds(gridded)).toEqual([nav.id]);
   const spanning = {
     ...gridded,

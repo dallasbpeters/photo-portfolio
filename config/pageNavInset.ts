@@ -4,7 +4,7 @@ import { gridCells, tracksOf } from "./pageFrameGrid.js";
 
 /**
  * The side navs a page's sections make room for: panels docked on the
- * page's left, at desktop width. Placed freely, one near the left edge and
+ * page's left, at any width a phone or wider. Placed freely, one near the left edge and
  * at most 40% of the page wide; in a layout grid, one in the first column
  * that does not span them all. A panel that slides in over the page takes
  * no room. Their drawn width is measured where the page is drawn
@@ -16,8 +16,8 @@ import { gridCells, tracksOf } from "./pageFrameGrid.js";
 const DOCKED_WITHIN = 24;
 /** Wider than this share of the page, it is content, not a nav. */
 const MAX_SHARE = 0.4;
-/** Narrower pages lay a nav over the page, not beside it. */
-const MIN_PAGE_WIDTH = 1024;
+/** A page narrower than a small phone has no room for a nav beside it. */
+const MIN_PAGE_WIDTH = 360;
 
 export const dockedNavIds = (page: PageDesign): string[] => {
   if (page.width < MIN_PAGE_WIDTH) {
