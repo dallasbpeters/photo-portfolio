@@ -190,7 +190,14 @@ export function ExportMenu({
       return;
     }
     const away = (e: PointerEvent) => {
-      if (!root.current?.contains(e.target as Node)) {
+      const target = e.target as Element | null;
+      // A dropdown the menu opened (the video's Size and Length) draws its
+      // options outside the menu, in a portal: a press there is a choice in
+      // the menu, not a press away from it. Closing on it lost the choice.
+      const inOwnPopup = Boolean(
+        target?.closest?.('[data-slot="select-content"]')
+      );
+      if (!(root.current?.contains(target) || inOwnPopup)) {
         setOpen(false);
       }
     };
