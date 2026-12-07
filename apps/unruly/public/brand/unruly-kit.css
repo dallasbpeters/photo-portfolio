@@ -1450,7 +1450,7 @@
   --tabs-primary-font-size: 0.875rem;
   --tabs-primary-font-weight: 600;
   --tabs-primary-line-height: 2;
-  --tabs-primary-padding: 0.875rem 0;
+  --tabs-primary-padding: 0.875rem 0 0 0;
   --tabs-primary-radius: 0;
   --tabs-primary-border: none;
   --tabs-primary-border-top-width: 0.0625rem;
@@ -1462,7 +1462,7 @@
   --tabs-primary-focus-ring-color: currentColor;
   --tabs-primary-focus-ring-width: 0.125rem;
   --tabs-primary-tab-padding-x: 1.0625rem;
-  --tabs-primary-tab-height: 3.375rem;
+  --tabs-primary-tab-height: 5.375rem;
   --tabs-primary-tab-active: var(--kit-zus65j, #c63b2e);
   --tabs-primary-tab-indicator: var(--kit-zus65j, #c63b2e);
   --tabs-primary-tab-indicator-size: 0.25rem;
