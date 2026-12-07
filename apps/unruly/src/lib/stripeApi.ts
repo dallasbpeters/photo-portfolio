@@ -41,7 +41,7 @@ export const stripeCall = async <T>(
   key: string,
   path: string,
   params?: Params,
-  method: "GET" | "POST" = params ? "POST" : "GET"
+  method: "GET" | "POST" | "DELETE" = params ? "POST" : "GET"
 ): Promise<T> => {
   if (!key) {
     throw new Error("Billing isn't set up: add a Stripe key on Billing.");

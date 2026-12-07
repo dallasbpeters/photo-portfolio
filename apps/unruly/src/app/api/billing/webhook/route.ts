@@ -4,7 +4,6 @@ import {
   fetchSubscription,
   recordSubscription,
 } from "@/lib/billing";
-import { DEFAULT_SEAT_CENTS } from "@/lib/plans";
 import { billingConfig } from "@/lib/settings";
 import { stripeSigned } from "@/lib/stripeApi";
 
@@ -39,7 +38,7 @@ const subscriptionIdOf = (
 };
 
 export async function POST(request: NextRequest) {
-  const config = await billingConfig(DEFAULT_SEAT_CENTS);
+  const config = await billingConfig();
   const body = await request.text();
   if (
     !stripeSigned(

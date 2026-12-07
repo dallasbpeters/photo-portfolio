@@ -1,21 +1,23 @@
 "use client";
-import { type FormEvent, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import {
   type BillingResult,
   openBillingPortal,
-  saveBilling,
   startTeamPlan,
   syncSeatsNow,
 } from "@/app/billing-actions";
 import { Button } from "@/components/kit/Button";
-import { money, PLANS, TRIAL_DAYS } from "@/lib/plans";
+import { INTERVAL_WORD, money, type Pricing } from "@/lib/pricing";
 import type { FieldState } from "@/lib/settings";
+import { PricingEditor } from "./PricingEditor";
+import { StripeSettings } from "./StripeSettings";
 import "../Pages.css";
 import "../feed/Feed.css";
 
 /**
  * Billing: the Team plan's state and seats, the button to start it or to
- * open Stripe's own billing page, and the price and Stripe keys.
+ * open Stripe's own billing page, Stripe's set-up, and every word and
+ * number of the plans and the Pricing page.
  */
 
 interface Sub {
@@ -45,27 +47,39 @@ const day = (iso: string | null) =>
       }).format(new Date(iso))
     : "";
 
+function Fact({ label, value }: { label: string; value: string | null }) {
+  return value ? (
+    <>
+      <dt>{label}</dt>
+      <dd>{value}</dd>
+    </>
+  ) : null;
+}
+
 function PlanState({
   paid,
-  seatCents,
+  pricing,
   sub,
   used,
 }: {
   paid: boolean;
-  seatCents: number;
+  pricing: Pricing;
   sub: Sub | null;
   used: number;
 }) {
+  const { team } = pricing;
+  const cash = (cents: number) => money(cents, team.currency);
   if (!sub) {
     return (
       <p className="hint">
-        No plan yet. {PLANS.team.name} is {money(seatCents)} per author a month,
-        after a {TRIAL_DAYS}-day free trial. {used}{" "}
-        {used === 1 ? "person has" : "people have"} an account now.
+        No plan yet. {team.name} is {cash(team.seatCents)} {team.unit},{" "}
+        {INTERVAL_WORD[team.interval]}
+        {team.trialDays ? `, after a ${team.trialDays}-day free trial` : ""}.{" "}
+        {used} {used === 1 ? "person has" : "people have"} an account now.
       </p>
     );
   }
-  const price = sub.seatCents ?? seatCents;
+  const price = sub.seatCents ?? team.seatCents;
   return (
     <dl className="billing__facts">
       <dt>Status</dt>
@@ -74,120 +88,21 @@ function PlanState({
           {STATUS[sub.status] ?? sub.status}
         </span>
       </dd>
-      <dt>Seats</dt>
-      <dd>
-        {sub.seats} paid · {used} in use
-      </dd>
-      <dt>Each month</dt>
-      <dd>
-        {money(price * sub.seats)} ({money(price)} × {sub.seats})
-      </dd>
-      {sub.trialEnd && sub.status === "trialing" ? (
-        <>
-          <dt>Trial ends</dt>
-          <dd>{day(sub.trialEnd)}</dd>
-        </>
-      ) : null}
-      {sub.cancelAt ? (
-        <>
-          <dt>Ends</dt>
-          <dd>{day(sub.cancelAt)}</dd>
-        </>
-      ) : null}
-      {sub.periodEnd && !sub.cancelAt ? (
-        <>
-          <dt>Next bill</dt>
-          <dd>{day(sub.periodEnd)}</dd>
-        </>
-      ) : null}
+      <Fact label="Seats" value={`${sub.seats} paid · ${used} in use`} />
+      <Fact
+        label={`Each ${team.interval}`}
+        value={`${cash(price * sub.seats)} (${cash(price)} × ${sub.seats})`}
+      />
+      <Fact
+        label="Trial ends"
+        value={sub.status === "trialing" ? day(sub.trialEnd) : null}
+      />
+      <Fact label="Ends" value={sub.cancelAt ? day(sub.cancelAt) : null} />
+      <Fact
+        label="Next bill"
+        value={sub.cancelAt ? null : day(sub.periodEnd)}
+      />
     </dl>
-  );
-}
-
-function StripeSettings({
-  endpoint,
-  fields,
-  run,
-  seatCents,
-}: {
-  endpoint: string;
-  fields: { key: FieldState; webhook: FieldState };
-  run: (job: () => Promise<BillingResult>) => void;
-  seatCents: number;
-}) {
-  const save = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const form = event.currentTarget;
-    run(async () => {
-      const result = await saveBilling({
-        live: data.get("live") === "on",
-        price: String(data.get("price") ?? ""),
-        stripeKey: String(data.get("stripeKey") ?? ""),
-        webhookSecret: String(data.get("webhookSecret") ?? ""),
-      });
-      if (!result.error) {
-        form.reset();
-      }
-      return result;
-    });
-  };
-  const kept = (state: FieldState) =>
-    state.hint ? `Leave blank to keep ${state.hint}` : "";
-  return (
-    <form aria-label="Stripe settings" className="panel" onSubmit={save}>
-      <h2 className="heading">Price and Stripe</h2>
-      <label className="field">
-        {PLANS.team.name} price per author, a month (USD)
-        <span className="field__hint">
-          For new plans. A plan already started keeps its price.
-        </span>
-        <input
-          className="input input-primary billing__price"
-          inputMode="decimal"
-          name="price"
-          placeholder={(seatCents / 100).toString()}
-        />
-      </label>
-      <label className="field">
-        Stripe secret key
-        <span className="field__hint">
-          From Stripe → Developers → API keys. Use a test key (sk_test_) to try
-          it.
-        </span>
-        <input
-          autoComplete="off"
-          className="input input-primary"
-          name="stripeKey"
-          placeholder={kept(fields.key) || "sk_test_…"}
-          type="password"
-        />
-      </label>
-      <label className="topic">
-        <input name="live" type="checkbox" />
-        Live: real charges. Tick this only with a live key.
-      </label>
-      <label className="field">
-        Stripe webhook signing secret
-        <span className="field__hint">
-          In Stripe → Developers → Webhooks, add {endpoint} with the events
-          checkout.session.completed and customer.subscription.created, .updated
-          and .deleted. Then paste its signing secret here.
-        </span>
-        <input
-          autoComplete="off"
-          className="input input-primary"
-          name="webhookSecret"
-          placeholder={kept(fields.webhook) || "whsec_…"}
-          type="password"
-        />
-      </label>
-      <div className="actions actions--end">
-        <Button type="submit" variant="primary">
-          Save
-        </Button>
-      </div>
-    </form>
   );
 }
 
@@ -197,7 +112,7 @@ export function BillingAdmin({
   live,
   on,
   paid,
-  seatCents,
+  pricing,
   started,
   sub,
   used,
@@ -207,40 +122,40 @@ export function BillingAdmin({
   live: boolean;
   on: boolean;
   paid: boolean;
-  seatCents: number;
+  pricing: Pricing;
   started: boolean;
   sub: Sub | null;
   used: number;
 }) {
   const [error, setError] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
   const [busy, start] = useTransition();
   const run = (job: () => Promise<BillingResult>) =>
     start(async () => {
       const result = await job();
       setError(result.error);
+      setNote(result.note ?? null);
       if (result.url) {
         window.location.assign(result.url);
       }
     });
+  const { team } = pricing;
+  const startLabel = team.trialDays
+    ? `Start the ${team.trialDays}-day free trial`
+    : `Start ${team.name}`;
   return (
     <main className="screen">
       <div className="screen__head">
         <h1 className="title">Billing</h1>
         <p className="lede">
-          {PLANS.team.name}: {money(seatCents)} per author, a month. Seats
-          follow the people with accounts.
+          {team.name}: {money(team.seatCents, team.currency)} {team.unit},{" "}
+          {INTERVAL_WORD[team.interval]}. Seats follow the people with accounts.
         </p>
-        {on ? (
-          <p className="hint">
-            Stripe is set up, in{" "}
-            {live ? "live mode: real charges" : "test mode"}.
-          </p>
-        ) : (
-          <p className="hint">
-            Billing is off until a Stripe key is saved below. Nothing is limited
-            until then.
-          </p>
-        )}
+        <p className="hint">
+          {on
+            ? `Stripe is set up, in ${live ? "live mode: real charges" : "test mode"}.`
+            : "Billing is off until a Stripe key is saved below. Nothing is limited until then."}
+        </p>
       </div>
       {started && !paid ? (
         <p className="notice" role="status">
@@ -253,11 +168,16 @@ export function BillingAdmin({
           {error}
         </p>
       ) : null}
+      {note ? (
+        <p className="notice" role="status">
+          {note}
+        </p>
+      ) : null}
       <section aria-label="Plan" className="panel">
         <h2 className="heading">Plan</h2>
-        <PlanState paid={paid} seatCents={seatCents} sub={sub} used={used} />
+        <PlanState paid={paid} pricing={pricing} sub={sub} used={used} />
         <div className="actions actions--end">
-          {sub && paid && sub.seats !== Math.max(used, 1) ? (
+          {sub && paid && sub.seats !== Math.max(used, team.minSeats) ? (
             <Button
               disabled={busy}
               onClick={() => run(syncSeatsNow)}
@@ -266,7 +186,7 @@ export function BillingAdmin({
               Match seats to people
             </Button>
           ) : null}
-          {sub?.status && sub.status !== "none" ? (
+          {sub ? (
             <Button
               disabled={busy || !on}
               onClick={() => run(openBillingPortal)}
@@ -281,7 +201,7 @@ export function BillingAdmin({
               onClick={() => run(startTeamPlan)}
               variant="primary"
             >
-              Start {TRIAL_DAYS}-day free trial
+              {startLabel}
             </Button>
           )}
         </div>
@@ -289,9 +209,10 @@ export function BillingAdmin({
       <StripeSettings
         endpoint={endpoint}
         fields={fields}
+        live={live}
         run={run}
-        seatCents={seatCents}
       />
+      <PricingEditor initial={pricing} run={run} />
     </main>
   );
 }

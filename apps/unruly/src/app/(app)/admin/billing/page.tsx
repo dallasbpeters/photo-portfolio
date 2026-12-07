@@ -26,7 +26,7 @@ export default async function BillingPage({
       live={state.config.stripeKey.startsWith("sk_live_")}
       on={state.on}
       paid={state.paid}
-      seatCents={state.seatCents}
+      pricing={state.pricing}
       started={started === "1"}
       sub={
         sub

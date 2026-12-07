@@ -1,6 +1,10 @@
 import { createHmac } from "node:crypto";
 import { expect, it } from "vitest";
-import { isPaid, money } from "../../../../../apps/unruly/src/lib/plans";
+import {
+  cleanPricing,
+  isPaid,
+  money,
+} from "../../../../../apps/unruly/src/lib/pricing";
 import {
   formOf,
   stripeSigned,
@@ -55,4 +59,33 @@ it("counts a trial and an active plan as paid, nothing else", () => {
   expect(isPaid(null)).toBe(false);
   expect(money(3900)).toBe("$39");
   expect(money(3950)).toBe("$39.50");
+});
+
+it("fills every pricing gap from the defaults", () => {
+  const pricing = cleanPricing(null);
+  expect(pricing.team.seatCents).toBe(3900);
+  expect(pricing.team.currency).toBe("usd");
+  expect(pricing.enterprise.shown).toBe(true);
+});
+
+it("keeps what an admin set, and refuses what can't be charged", () => {
+  const pricing = cleanPricing({
+    enterprise: { contactEmail: "not an email", features: ["A", " ", "B"] },
+    page: { headline: "Pay per author." },
+    team: {
+      currency: "eur",
+      interval: "year",
+      seatCents: 10,
+      trialDays: 400,
+    },
+  });
+  expect(pricing.page.headline).toBe("Pay per author.");
+  expect(pricing.team.currency).toBe("eur");
+  expect(pricing.team.interval).toBe("year");
+  expect(pricing.team.seatCents).toBe(3900);
+  expect(pricing.team.trialDays).toBe(14);
+  expect(pricing.enterprise.contactEmail).toBe("");
+  expect(pricing.enterprise.features).toEqual(["A", "B"]);
+  expect(cleanPricing({ team: { currency: "btc" } }).team.currency).toBe("usd");
+  expect(money(3900, "eur")).toBe("€39");
 });

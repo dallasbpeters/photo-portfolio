@@ -1,5 +1,5 @@
 "use client";
-import { type FormEvent, useState, useTransition } from "react";
+import { type SubmitEvent, useState, useTransition } from "react";
 import {
   type AdminResult,
   addPerson,
@@ -42,7 +42,7 @@ function AddPerson({
   run: (job: () => Promise<AdminResult>) => void;
 }) {
   const [role, setNewRole] = useState<"admin" | "user">("user");
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);

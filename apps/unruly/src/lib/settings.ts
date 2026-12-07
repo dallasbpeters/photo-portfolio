@@ -2,6 +2,7 @@ import "server-only";
 import { eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { setting } from "@/db/schema";
+import { cleanPricing, type Pricing } from "./pricing";
 import { open, seal } from "./secretBox";
 
 /**
@@ -22,7 +23,7 @@ export type Source = (typeof SOURCES)[number];
 
 /** Each setting: its environment variable, and whether it is a secret. */
 export const FIELDS = {
-  "billing.seatCents": { env: "UNRULY_SEAT_CENTS", secret: false },
+  "billing.pricing": { env: "UNRULY_PRICING_JSON", secret: false },
   "billing.stripeKey": { env: "STRIPE_SECRET_KEY", secret: true },
   "billing.stripeWebhookSecret": { env: "STRIPE_WEBHOOK_SECRET", secret: true },
   "feed.databaseUrl": { env: "STORIES_DATABASE_URL", secret: true },
@@ -157,20 +158,23 @@ export const saveField = async (key: FieldKey, value: string, by: string) => {
 };
 
 export interface BillingConfig {
-  seatCents: number;
+  pricing: Pricing;
   stripeKey: string;
   webhookSecret: string;
 }
 
-const CENTS = /^\d{2,7}$/;
+const parsed = (json: string): unknown => {
+  try {
+    return JSON.parse(json);
+  } catch {
+    return null;
+  }
+};
 
-export const billingConfig = async (
-  fallbackCents: number
-): Promise<BillingConfig> => {
+export const billingConfig = async (): Promise<BillingConfig> => {
   const { values } = await valuesOf();
-  const cents = values["billing.seatCents"].value;
   return {
-    seatCents: CENTS.test(cents) ? Number(cents) : fallbackCents,
+    pricing: cleanPricing(parsed(values["billing.pricing"].value)),
     stripeKey: values["billing.stripeKey"].value,
     webhookSecret: values["billing.stripeWebhookSecret"].value,
   };

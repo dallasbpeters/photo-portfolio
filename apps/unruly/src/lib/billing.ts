@@ -2,7 +2,7 @@ import "server-only";
 import { and, count, eq, not } from "drizzle-orm";
 import { db } from "@/db";
 import { subscription, user } from "@/db/schema";
-import { DEFAULT_SEAT_CENTS, isPaid } from "./plans";
+import { isPaid } from "./pricing";
 import { billingConfig } from "./settings";
 import { stripeCall } from "./stripeApi";
 
@@ -39,14 +39,16 @@ export const currentSubscription =
   };
 
 export const billingState = async () => {
-  const config = await billingConfig(DEFAULT_SEAT_CENTS);
-  const [sub, used] = await Promise.all([currentSubscription(), seatsUsed()]);
-  const on = Boolean(config.stripeKey);
+  const [config, sub, used] = await Promise.all([
+    billingConfig(),
+    currentSubscription(),
+    seatsUsed(),
+  ]);
   return {
     config,
-    on,
+    on: Boolean(config.stripeKey),
     paid: isPaid(sub?.status),
-    seatCents: config.seatCents,
+    pricing: config.pricing,
     sub,
     used,
   };
@@ -118,7 +120,7 @@ export const syncSeats = async () => {
     if (!(config.stripeKey && paid && sub?.stripeId && sub.itemId)) {
       return;
     }
-    const seats = Math.max(used, 1);
+    const seats = Math.max(used, config.pricing.team.minSeats);
     if (seats === sub.seats) {
       return;
     }
