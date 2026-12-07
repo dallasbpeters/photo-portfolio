@@ -41,7 +41,7 @@
 .wire__list {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--space-4, 0.5rem);
+  gap: var(--space-6, 0.5rem);
 }
 
 /* The headlines in the kit's headline face, at the board's size. */
