@@ -1,0 +1,136 @@
+---
+title: 'Agents and skills: tasks, schedules and skills from GitHub'
+description: 'Save skills as instructions for Claude, give them to agents that run on a schedule against a board, page, brand kit or Library view, add skills from GitHub or by npx, and have agents build website pages from section designs.'
+sidebarTitle: 'Agents and skills'
+keywords: ['agents', 'skills', 'task agents', 'Library skills', 'SKILL.md', 'GitHub', 'npx', 'dp-library-skills', 'section designs', 'create_site_page']
+---
+
+A skill is a saved instruction for Claude, and an agent runs one skill by itself on a schedule. This page covers the Agents page, the kinds of skill, running a skill from its row or from the Library, adding a skill from GitHub or a terminal, setting up an agent and what it works on, editing an agent's prompt, and how agents build website pages from a brand kit's section designs.
+
+## Open the Agents page
+
+Open **Agents** in the admin (`/admin/agents`). The Library's **Skills & agents** button opens the same page. It holds two lists: **Skills** and, under them, **Agents**.
+
+<Note>If the page says "This site's database needs updating before skills can be saved.", the site's database patches have not run yet.</Note>
+
+## Kinds of skill
+
+Each skill has one kind of result, set in **What it does**:
+
+| Kind | What it does |
+| --- | --- |
+| **Does tasks with the app's tools** | Runs once with every tool the MCP has: the Library, boards, brand kits, proposals, invoices, reviews, kit components and page frames. Reports what it changed. |
+| **Adds tags** | 3 to 10 short lower-case tags per picture. |
+| **Writes alt text** | Alt text under 160 characters. |
+| **Writes a title** | A title of 2 to 8 words. |
+| **Writes notes** | Notes under 120 words. |
+| **Checks: pass or fail** | A failed picture is tagged `needs attention` with a comment saying why. |
+
+All kinds except the first work on pictures, one at a time. A task run stops at 30 steps or $2, and is handed at most 100 Library files. It never sends anything to a client, and any invoice it makes stays a draft.
+
+## Make or edit a skill
+
+<Steps>
+  <Step title="Start a skill">Click **New skill**, or pick one of the starters under **Start from:** (**Tag for search**, **Alt text**, **Give it a title** or **Spot problems**).</Step>
+  <Step title="Fill it in">Give it a name (up to 60 characters), choose **What it does**, and write the instruction in plain words (up to 8,000 characters).</Step>
+  <Step title="Save">Click **Save skill**.</Step>
+</Steps>
+
+Each row shows the skill's kind and the first words of its instruction as plain text. Use the pencil icon to edit and the bin icon to delete.
+
+<Warning>Saving a change to an existing skill means its agents do every file again.</Warning>
+
+## Run a skill
+
+- **From the Agents page**: a task skill has a **Run** button on its row (it reads **Running…** while working). It runs once with no files, and its report shows in a notice when it is done.
+- **From the Library**: select files, then choose a skill in **Run a skill** on the bulk bar. A picture skill works through the selected files; a task skill runs once and is handed the files selected.
+
+## Add a skill from GitHub
+
+A skill from GitHub is a repo's `SKILL.md`. The site fetches it from `raw.githubusercontent.com` only, reads its name, description and instructions, and saves it as a skill. The description and the instructions together become the skill's instruction.
+
+<Steps>
+  <Step title="Paste a source">In the box at the top of **Skills**, paste an install command, a repo or a link. It takes:
+    - `owner/repo`
+    - `owner/repo@skill-name`
+    - `owner/repo/path/to/skill`
+    - a `github.com` or `raw.githubusercontent.com` link to a `SKILL.md` or its folder
+    - an install command as skill directories give it, such as `npx skills add owner/repo --skill name`, `pnpm dlx add-skill owner/repo` or `npx dp-library-skills add owner/repo`. The runner, package and `add` are skipped, and `--skill name` (or `-s name`) becomes `owner/repo@name`, including after a whole repo's link.
+  </Step>
+  <Step title="Choose the result">**What it produces** is **Does tasks with the app's tools** by default. Change it if the skill should work on pictures.</Step>
+  <Step title="Add">Click **Add from GitHub**.</Step>
+</Steps>
+
+<AccordionGroup>
+  <Accordion title="Where the site looks for a SKILL.md">
+    For `owner/repo@skill-name` it tries `skills/skill-name/SKILL.md`, then `skill-name/SKILL.md`. For `owner/repo` it tries the `SKILL.md` at the top. If none of those reads, it lists the repo's files from GitHub once and takes the `SKILL.md` in a folder named for the skill, nearest the top (for example `examples/agent/skills/skill-name/SKILL.md`). With no skill name, it takes the repo's only `SKILL.md`.
+  </Accordion>
+  <Accordion title="If it fails">
+    A source it cannot read as any of the forms above is refused with "Paste an npx skills add command, owner/repo, owner/repo@skill, or a link to a SKILL.md on GitHub". A source with no readable `SKILL.md` answers "No SKILL.md found at" and the source.
+  </Accordion>
+</AccordionGroup>
+
+## Add a skill from a terminal
+
+The `dp-library-skills` package does the same from a terminal:
+
+```bash
+npx dp-library-skills add owner/repo
+npx dp-library-skills add owner/repo@skill-name --output tags
+npx dp-library-skills add https://github.com/owner/repo/blob/main/x/SKILL.md
+npx dp-library-skills list
+```
+
+`<source>` takes the same forms as **Add from GitHub**. `--output` is `actions`, `tags`, `alt`, `title`, `notes` or `check`. It defaults to `actions`, a task skill, the same as **Add from GitHub**.
+
+It signs in with your key for scripts: in the site's Settings, click **Download key for scripts**. The command reads it from `~/Downloads/publish-token.txt`, or from the `DP_LIBRARY_KEY` variable, or from `--key <file>`. `--site <url>` (or `DP_LIBRARY_SITE`) changes the site from the default `https://www.dallaspeters.com`.
+
+## Set up an agent
+
+An agent needs a skill, so make one first. Then click **New agent**.
+
+<Steps>
+  <Step title="Name it">Type a name, like "Tag new uploads". Left empty, it takes the skill's name.</Step>
+  <Step title="Pick the skill it runs">Choose a skill from the first menu.</Step>
+  <Step title="Pick what it works on">
+    For a task skill, choose **Anywhere in the app**, a **Board:**, a **Page:**, a **Brand kit:** or a **Library view:**. The board, page or kit is named to Claude on every run; a Library view hands it that view's files (up to 100).
+
+    For a picture skill, choose **The whole library** or a **View:**. It does each file once, so new files are picked up on its next run.
+  </Step>
+  <Step title="Pick how often">**Every day**, **Every week** or **Only when I run it**.</Step>
+  <Step title="Write its prompt">Optional. See below.</Step>
+  <Step title="Save">Click **Save agent**.</Step>
+</Steps>
+
+Each agent's row shows its skill, what it works on, its schedule, its prompt, and **Last run** with what that run did. Untick the checkbox to switch an agent off. **Run now** runs it straight away; a task agent runs its whole task each time.
+
+## Edit an agent and its prompt
+
+Click the pencil icon on an agent's row to open its form with every field, prompt included. Change what you need and click **Save agent**, or **Cancel**.
+
+The prompt is the agent's own direction, up to 4,000 characters, given to Claude after the skill's instruction on every run, for task and picture skills alike. Where the two differ, the prompt wins. An empty prompt runs the skill as written. For example, a task agent's prompt might say "Add a pricing section to the page, in the brand's components"; a picture agent's might say "Only tag people and places."
+
+## Build website pages from section designs
+
+Task agents and the MCP share the same page tools, so an agent can build a page of a board's website:
+
+| Tool | What it does |
+| --- | --- |
+| `list_section_designs` | Lists the section designs a page is built from. |
+| `create_site_page` | Makes a page frame on a board with its address, title, a hero and sections from the section designs, in a brand kit's type, colors and components. `home: true` makes it the site's home page. |
+| `read_page` | Reads a page frame's address, title, and each section's words and component text. |
+| `add_page_section` | Adds a section from a design, last or after a given section. |
+| `set_page_section` | Changes a section's heading, eyebrow, body, link label, link and component text, or removes it. |
+
+The section designs are `blank`, `features`, `steps`, `stats`, `logos`, `testimonials`, `pricing`, `faq`, `team`, `gallery`, `split`, `cta` and `contact`.
+
+Every page `create_site_page` makes opens with a hero, its first screen: a heading (the title unless one is given), a line under it and a button. It takes up to 20 sections after the hero, and a page holds at most 32. The result is the same page the page builder makes, so it opens there to refine and deploys with the board's site through **Deploy site to Vercel**.
+
+<Columns cols={2}>
+  <Card title="MCP" href="/guide/mcp">
+    The same tools, from Claude or another MCP client.
+  </Card>
+  <Card title="Brand kits" href="/guide/brand-kits">
+    The type, colors and components agent pages are built in.
+  </Card>
+</Columns>

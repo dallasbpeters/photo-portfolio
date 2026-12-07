@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { originOf } from "../../../api/_lib/clientAuth";
 import { collectionShareEmail } from "../../../api/_lib/clientPortalEmail";
+import { getSite } from "../../../api/_lib/site";
 import { clientAuthSchema } from "../../../db/clientAuthSchema";
 
 /** Client sign-in: the invite that signs in, the tables Better Auth reads. */
@@ -27,13 +28,20 @@ it("names Better Auth's models as its Drizzle adapter looks them up", () => {
   ]);
 });
 
-it("builds links back to the address the site was reached on", () => {
-  expect(
-    originOf({
-      headers: {
-        "x-forwarded-host": "www.example.com",
-        "x-forwarded-proto": "https",
-      },
-    } as never)
-  ).toBe("https://www.example.com");
+const reached = (host: string, proto = "https") =>
+  originOf({
+    headers: { "x-forwarded-host": host, "x-forwarded-proto": proto },
+  } as never);
+
+it("builds links back to the site's own address it was reached on", () => {
+  const [own] = getSite().origins;
+  expect(reached(new URL(own ?? "").host)).toBe(own);
+});
+
+it("never builds a link to a host the request made up", () => {
+  expect(reached("attacker.example")).toBe(getSite().origins[0]);
+});
+
+it("builds links to a local dev server", () => {
+  expect(reached("localhost:5173", "http")).toBe("http://localhost:5173");
 });

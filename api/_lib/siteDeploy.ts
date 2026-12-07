@@ -2,7 +2,11 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import type { getSql } from "./db.js";
 import { siteAddressOf } from "./liveSite.js";
 import { parseJsonBody } from "./parseBody.js";
-import { deployStatic, isVercelConfigured } from "./vercelApi.js";
+import {
+  deployStatic,
+  isVercelConfigured,
+  productionDomain,
+} from "./vercelApi.js";
 
 /**
  * A board's website deployed to Vercel (POST /api/boards/<id>?part=deploy).
@@ -51,7 +55,9 @@ export const deployFiles = (
     return null;
   }
   const kept = files.filter((f) => f !== null);
-  const bytes = kept.reduce((sum, f) => sum + f.data.length, 0);
+  // Bytes, not characters: a page with accents or emoji is bigger than its
+  // length says.
+  const bytes = kept.reduce((sum, f) => sum + Buffer.byteLength(f.data), 0);
   return bytes <= MAX_BYTES && kept.some((f) => f.file === "index.html")
     ? kept
     : null;
@@ -85,10 +91,16 @@ export const handleSiteDeploy = async (
   const name = projectNameFor(slug);
   try {
     const deployment = await deployStatic({ files, name });
+    // The address Vercel really serves: its alias, or the project's domain.
+    // site-<slug>.vercel.app is only a guess, wrong when the name was taken.
+    const domain =
+      deployment.alias?.[0] ??
+      (await productionDomain(name).catch(() => null)) ??
+      `${name}.vercel.app`;
     return res.status(200).json({
       deployment: `https://${deployment.url}`,
       project: name,
-      url: `https://${name}.vercel.app`,
+      url: `https://${domain}`,
     });
   } catch (err) {
     return res.status(502).json({

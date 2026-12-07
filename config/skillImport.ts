@@ -10,7 +10,7 @@ import {
  * are written (a name and a description in front matter, the instructions
  * under it). Shared by the server, which fetches and saves it
  * (api/_lib/assetSkills.ts, "skills.import"), and the npx command, which only
- * names the source (packages/library-skills).
+ * names the source (packages/dp-library-skills).
  *
  * Only GitHub, and only its raw file host, is ever fetched: the address is
  * built here from the parts of the source, never taken as given.

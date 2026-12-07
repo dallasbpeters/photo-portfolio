@@ -1,11 +1,11 @@
 ---
 title: 'Connect Claude to the studio with the MCP server'
-description: "Connect Claude or any MCP client to the studio's MCP server: the endpoint, token authentication, and the site and brand kit tools it exposes."
+description: "Connect Claude or any MCP client to the studio's MCP server: the endpoint, token authentication, and the site, brand kit, board, page-builder and website page tools it exposes."
 sidebarTitle: 'MCP server'
-keywords: ['mcp', 'model context protocol', 'claude connector', 'MCP_ACCESS_TOKEN', 'tools', 'brand kits', 'invoices', 'proposals']
+keywords: ['mcp', 'model context protocol', 'claude connector', 'MCP_ACCESS_TOKEN', 'tools', 'brand kits', 'invoices', 'proposals', 'boards', 'canvas', 'page builder', 'section designs', 'website pages', 'revision']
 ---
 
-The studio runs its own Model Context Protocol (MCP) server, so Claude or any other MCP client can read and update the business: proposals, agreements, invoices, design reviews, activity, the photo library and brand kits. This page covers the endpoint, how to authenticate, how the server behaves, and every tool it exposes.
+The studio runs its own Model Context Protocol (MCP) server, so Claude or any other MCP client can read and update the business: proposals, agreements, invoices, design reviews, activity, the photo library and brand kits. It can also build on boards and make website pages from a brand kit's section designs. This page covers the endpoint, how to authenticate, how the server behaves, and every tool it exposes.
 
 ## How the server works
 
@@ -84,6 +84,124 @@ Every brand tool except `list_brand_kits` takes `kit`, which accepts a brand kit
 
 <Tip>A kit holds at most 60 references. When `add_brand_reference` reports the kit is full, remove some with `remove_brand_reference` first. For more on kits, see [Brand kits](/guide/brand-kits).</Tip>
 
+## Library tools
+
+The Library holds every photo and collection item (see [Library](/guide/library)). Agents that do tasks use the same tools.
+
+| Tool               | Writes | What it does                                                                                                                                                                                   |
+| ------------------ | :----: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `library_list`     |        | Finds files by words (`q`), `tags` (all must match), `statuses` (`draft`, `review`, `approved`, `final`), a `collection` id or `minRating`. Returns up to `limit` files (default 50, at most 100) and the `total` |
+| `library_update`   |  Yes   | Changes files by `urls`: `addTags`, `removeTags`, `status`, `rating` (0 to 5; 0 clears) or `notes`. Added tags join the file's tags; they do not replace them                                  |
+| `list_collections` |        | Every collection with its id, name, description and file count                                                                                                                                |
+| `look_at_picture`  |        | Answers a `question` about the picture at an https `url`. An address Claude can't open returns "That address isn't a picture Claude can open"                                                  |
+
+Each file comes back with its `url`, `title`, `kind`, `tags`, `status`, `rating`, `notes`, `collections` and `inPortfolio`. Brand tags read `brand:<kit id>`.
+
+## Board tools
+
+Boards are the canvases you build in the admin (see [Canvas](/guide/canvas)). These tools read and change a board the way the editor does, and agents that do tasks use the same ones. Every board tool takes `board`, the board's id from `list_boards`, which is also the UUID in the board's URL. Anything that isn't a UUID returns "Give the board's id, from list_boards", and an unknown one returns "There is no board with that id".
+
+| Tool           | Writes | What it does                                                                                                                                                                               |
+| -------------- | :----: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `list_boards`  |        | Up to 100 boards, most recently changed first, each with its `id`, `title`, `slug`, `updated_at` and item count (`items`)                                                                   |
+| `read_board`   |        | Every item (`id`, `kind`, `nodeType`, `x`, `y`, `width`, `height`, the first 300 characters of its words as `text`, its `picture`, and the `frame` it sits in) plus the `wires` between items |
+| `add_frame`    |  Yes   | Adds a frame of the given `width` and `height`, with an optional `title`, `x` and `y`, beneath everything else on the board; returns its `id`                                                |
+| `add_text`     |  Yes   | Adds `text` as a type item (`fontSize` defaults to 32) or, with `note: true`, as a sticky note; returns its `id`                                                                            |
+| `place_image`  |  Yes   | Places a picture from an https `url` (a Library file's URL works), 480 by 480 unless given a box; returns its `id`                                                                          |
+| `set_text`     |  Yes   | Changes the words of a text item, a note or a frame's title, by `itemId` and `text`; returns its `id`                                                                                       |
+| `move_items`   |  Yes   | Moves or resizes items from `moves`, a list of `itemId` with any of `x`, `y`, `width` and `height`; a frame takes its contents along unless `withContents` is `false`; returns `moved`      |
+| `delete_items` |  Yes   | Removes the items in `itemIds`, with their wires; ids not on the board are ignored; returns `removed`                                                                                       |
+
+An item belongs to a frame when its centre is inside it. Words are cut at 2,000 characters and frame titles at 200. Positions and sizes are in canvas units and rounded to whole numbers.
+
+| Problem                                    | Message                                                |
+| ------------------------------------------ | ------------------------------------------------------ |
+| `place_image` without an https address     | "Give the picture's https address"                     |
+| `set_text` on anything else                | "That isn't a text item, note or frame on the board"   |
+| `move_items` with an unknown `itemId`      | "There is no item &lt;itemId&gt;"                      |
+| A change the board can't hold              | "That would make an item the board can't hold"         |
+
+### Writes change only what they touch
+
+A board write reads the board, then saves only the items the tool added or changed and deletes only the ids it removed. Each item is checked the way the editor's own save checks it, and the change goes in one transaction that also marks the board updated. The tools never write the whole board back, so two calls at the same time, such as an agent adding a note and a headline together, no longer wipe out each other's items.
+
+`set_text` changes only an item's words, and `move_items` changes only its position and size, so a call never puts back a change it didn't make. In `move_items`, an item's own move wins over the shift of the frame it sits in. Because the board is marked updated, an editor window open on it stops saving and offers a reload, so it can't save its older copy over the change.
+
+## Page-builder frames
+
+A page-builder frame is a frame that holds a page design: its components, their boxes and its states. Two tools work on these frames directly, and use a revision so an edit never lands on a copy that has changed.
+
+| Tool                      | Writes | What it does                                                                                                                                                         |
+| ------------------------- | :----: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `get_canvas_frames`       |        | Every page-builder frame on `board`, each with its `id`, `name`, `page` (the page design with component ids, slots, state triggers and boxes) and current `revision` |
+| `append_canvas_component` |  Yes   | Adds one configured component to a state of a frame and returns its `element` id, the `frame` and the `state`                                                        |
+
+`append_canvas_component` needs all six inputs:
+
+- `board` and `frame`: the board's id and the frame's id from `get_canvas_frames`.
+- `revision`: the frame's revision from `get_canvas_frames`.
+- `state`: a state id, or `first` for the initial state.
+- `element`: a configured review component, including its kit `styleId`. Nested components go in the element's slots.
+- `box`: whole-number `x`, `y`, `width` and `height` that fit inside the frame.
+
+The revision is a hash of the frame's whole configuration, so any change to the frame gives it a new one. That includes another append and the page tools below. The write adds the component and its box to the frame and leaves the rest of its configuration as it is. It applies only if the revision still matches, so read the frame again after every write to see the result and get its next revision.
+
+| Problem                                                     | Message                                                       |
+| ----------------------------------------------------------- | ------------------------------------------------------------- |
+| No such frame, or the revision is already out of date       | "Read the current frame and revision first."                  |
+| The frame changed between the check and the write           | "The frame changed. Read its latest revision before editing." |
+| An unknown state, or one already holding its most components | "Choose an existing state with space for another component."  |
+| An element without a kind the page builder supports         | "Choose a supported component kind."                          |
+| A box that isn't whole numbers inside the frame             | "Place the box within the frame."                             |
+| A component id, nested ones included, already in the frame  | "Component IDs must be unique in the frame."                  |
+
+## Whiteboard nodes
+
+A brand kit's whiteboard nodes (Note, Image and Drawing) can be placed on a board and filled in, the same nodes a person would place, ports and all. Each write changes only the one item, and a board open in the editor shows the change after a reload.
+
+| Tool             | Writes | What it does                                                                                                                                                         |
+| ---------------- | :----: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `list_kit_nodes` |        | The nodes of `kit` (a brand kit's UUID), each with its `componentId`, `name`, `role` and `slots` (id, name, type and the `port` key a slot wires out from)            |
+| `add_kit_node`   |  Yes   | Places the node `component` on `board` at optional `x` and `y`, filling slots from `values` by slot name or id; returns the new `item` id with the node's slots      |
+| `set_node_slot`  |  Yes   | Fills one `slot` (by name or id) of the node `item` on `board` with `value`: words for a text slot, an https picture address for a picture or drawing slot           |
+
+Ids that aren't UUIDs return messages such as "board must be a UUID". Other problems return "That component is not a whiteboard node.", "That board wasn't found.", "That is not a whiteboard node on this board." or "&lt;node&gt; has no slot &lt;slot&gt;."
+
+## Build website pages from section designs
+
+These tools build pages of a board's website from the page builder's section designs, in a brand kit's type, colors and components. Each page is the same page the builder makes, so it opens there to be refined, and deploying the board's site publishes it.
+
+| Tool                   | Writes | What it does                                                                                                                                            |
+| ---------------------- | :----: | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `list_section_designs` |        | Every section design with its `id` and `label`                                                                                                          |
+| `create_site_page`     |  Yes   | Adds a page frame with its address, title, a hero and sections; returns `frameId` and each section's `heading` and `id`                                 |
+| `read_page`            |        | A page frame's `kitId`, `route` (address, title, description, home) and each section's `id`, `placement`, words and components (`id`, `kind`, `text`)  |
+| `add_page_section`     |  Yes   | Adds a section of `design` to `frame`, last or after the section id in `after`, with an optional `heading` and `body`; returns its `sectionId`          |
+| `set_page_section`     |  Yes   | Changes a section's `heading`, `eyebrow`, `body`, `linkLabel` and `href`, and its components' text by id from `components`; or removes it with `remove: true`; returns the page's section count |
+
+The section designs are `blank`, `features`, `steps`, `stats`, `logos`, `testimonials`, `pricing`, `faq`, `team`, `gallery`, `split`, `cta` and `contact`.
+
+`create_site_page` needs `board` and `title`. The rest is optional:
+
+- `slug`: the page's address, such as `about`. It defaults to the title.
+- `description` and `home`. Give `home: true` for the site's home page.
+- `kitId`: the brand kit's id from `list_brand_kits`. Unlike the brand tools, this takes the id only, not a name.
+- `hero`: the first screen, with `heading`, `body`, `href` and `linkLabel`. The heading defaults to the title.
+- `sections`: up to 20 section design ids in order. Unknown ids are skipped.
+- `x` and `y`: where the frame goes on the board.
+
+The page always starts with its hero, so it never opens on an empty first screen. `read_page`, `add_page_section` and `set_page_section` take the page's `frame` id, and `set_page_section` takes a `sectionId` from `read_page`. New sections use the page's own brand kit.
+
+`add_page_section` and `set_page_section` save the page only if nobody changed it since they read it. If someone did, they read it again and redo the change, up to 3 times, then return "That page kept changing while this ran. Read it again and retry." A new section's anchor is the first `section-N` no other section uses. If a page's brand kit was deleted, new sections are built without it. Page writes change the frame's revision in `get_canvas_frames`.
+
+| Problem                                         | Message                                                   |
+| ----------------------------------------------- | --------------------------------------------------------- |
+| A `frame` that isn't a page frame               | "That isn't a page frame on the board (read_board)"       |
+| An unknown brand kit                            | "There is no brand kit with that id (list_brand_kits)"    |
+| An unknown `design` in `add_page_section`       | "design is one of: blank, features, …"                    |
+| A page that already has 32 sections             | "A page holds at most 32 sections"                        |
+| An unknown `sectionId`                          | "That page has no section with that id (read_page)"       |
+
 ## Errors
 
 A problem you can fix, such as a bad input or a kit that cannot be found, comes back as a tool result with `isError` set and a message Claude can read. Any other failure returns "The site couldn't do that just now." An unknown tool or method is a JSON-RPC error.
@@ -91,7 +209,3 @@ A problem you can fix, such as a bad input or a kit that cannot be found, comes 
 ## Calling the tools from scripts
 
 `scripts/siteConnector.mjs` calls these tools from local scripts, including the `DESIGN.md` sync and the website scan. It reads `MCP_ACCESS_TOKEN` from `.env.local`, and `DESIGN_MD_SITE` points it at another deployment. The repo's own `.mcp.json` is unrelated: it gives local coding agents a `chrome-devtools` MCP server. For environment setup, see [Local setup](/developers/local-setup).
-
-## Canvas tools
-
-Use `get_canvas_frames` with the board ID from its URL to read page designs, component IDs, state IDs, and the current frame revision. Use `append_canvas_component` with that revision, the frame and state, a configured component, and its bounding box. Nested components go in the element’s slots. Read the frame again after a write to verify the result and get its next revision.

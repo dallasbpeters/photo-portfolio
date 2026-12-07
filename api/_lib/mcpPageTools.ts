@@ -12,7 +12,15 @@ import {
 import type { BoardItemDto } from "./boards.js";
 import { loadKits } from "./brandKitStore.js";
 import { type McpTool, ToolError } from "./mcp.js";
-import { added, board, boardIdOf, num, read, write } from "./mcpBoardTools.js";
+import {
+  added,
+  board,
+  boardIdOf,
+  num,
+  read,
+  write,
+  writePageIf,
+} from "./mcpBoardTools.js";
 import type { ToolCtx } from "./mcpTools.js";
 
 /**
@@ -37,27 +45,46 @@ const designList = {
 
 const kitDoc = async (
   sql: Sql,
-  kitId: unknown
+  kitId: unknown,
+  /** A page's stored kit may have been deleted since: build without it. */
+  missing: "throw" | "plain" = "throw"
 ): Promise<{ doc: BrandKitDoc | null; id: string | null }> => {
   if (typeof kitId !== "string" || !kitId) {
     return { doc: null, id: null };
   }
   const kit = (await loadKits(sql)).find((k) => k.id === kitId);
   if (!kit) {
+    if (missing === "plain") {
+      return { doc: null, id: null };
+    }
     throw new ToolError("There is no brand kit with that id (list_brand_kits)");
   }
   return { doc: kit.resolvedDoc, id: kit.id };
 };
 
-/** A section of a design, numbered after the page's others. */
+/**
+ * The first section-N anchor no section uses. Counting sections gave the
+ * hero's slot and removed sections' numbers away, so two sections could
+ * share an anchor and an in-page link went to the wrong one.
+ */
+const freeAnchor = (used: Set<string>): string => {
+  let n = 1;
+  while (used.has(`section-${n}`)) {
+    n += 1;
+  }
+  used.add(`section-${n}`);
+  return `section-${n}`;
+};
+
+/** A section of a design, with an anchor no other section has. */
 const sectionOf = (
   design: SectionDesignId,
-  index: number,
+  used: Set<string>,
   doc: BrandKitDoc | null
 ): PageContentSection =>
   designedSection(
     {
-      anchor: `section-${index + 1}`,
+      anchor: freeAnchor(used),
       body: "",
       eyebrow: "",
       heading: "New section",
@@ -80,16 +107,35 @@ const pageFrame = (items: BoardItemDto[], frameId: unknown) => {
   return { frame, page };
 };
 
-/** The frame with its page changed, written alone. */
-const savePage = async (
+/**
+ * Reads a page frame, changes its page and saves it only if nobody changed
+ * it meanwhile; otherwise reads again and redoes the change. Two calls at
+ * once on one page each wrote back the page they had read, and the later
+ * one lost the earlier one's section.
+ */
+const changePage = async <T>(
   sql: Sql,
   boardId: string,
-  frame: BoardItemDto,
-  page: PageDesign
-) => {
-  await write(sql, boardId, [
-    { ...frame, config: { ...(frame.config ?? {}), pageDesign: page } },
-  ]);
+  frameId: unknown,
+  change: (
+    page: PageDesign
+  ) =>
+    | Promise<{ page: PageDesign; result: T }>
+    | { page: PageDesign; result: T },
+  attemptsLeft = 3
+): Promise<T> => {
+  const { frame, page } = pageFrame(await read(sql, boardId), frameId);
+  const before = (frame.config as { pageDesign?: unknown } | null)?.pageDesign;
+  const next = await change(page);
+  if (await writePageIf(sql, boardId, frame, before, next.page)) {
+    return next.result;
+  }
+  if (attemptsLeft <= 1) {
+    throw new ToolError(
+      "That page kept changing while this ran. Read it again and retry."
+    );
+  }
+  return changePage(sql, boardId, frameId, change, attemptsLeft - 1);
 };
 
 const listSectionDesigns: McpTool<ToolCtx> = {
@@ -144,6 +190,7 @@ const createSitePage: McpTool<ToolCtx> = {
     const hero = (args.hero ?? {}) as Record<string, unknown>;
     const said = (key: string, max: number) =>
       typeof hero[key] === "string" ? (hero[key] as string).slice(0, max) : "";
+    const used = new Set(["top"]);
     // The first screen is the hero: without one, a page opened on an empty
     // screen with its sections below the fold.
     const sections = [
@@ -157,7 +204,7 @@ const createSitePage: McpTool<ToolCtx> = {
         linkLabel: said("linkLabel", 60),
         placement: "hero" as const,
       },
-      ...designs.map((d, i) => sectionOf(d, i, kit.doc)),
+      ...designs.map((d) => sectionOf(d, used, kit.doc)),
     ];
     const page: PageDesign = {
       boxes: {},
@@ -246,28 +293,33 @@ const addPageSection: McpTool<ToolCtx> = {
   name: "add_page_section",
   run: async (args, { sql }) => {
     const boardId = boardIdOf(args);
-    const { frame, page } = pageFrame(await read(sql, boardId), args.frame);
-    if (!isDesign(args.design)) {
+    const { design } = args;
+    if (!isDesign(design)) {
       throw new ToolError(`design is one of: ${DESIGN_IDS.join(", ")}`);
     }
-    const sections = page.sections ?? [];
-    if (sections.length >= 32) {
-      throw new ToolError("A page holds at most 32 sections");
-    }
-    const { doc } = await kitDoc(sql, page.kitId);
-    const made = sectionOf(args.design, sections.length, doc);
-    const section = {
-      ...made,
-      ...(typeof args.heading === "string" ? { heading: args.heading } : {}),
-      ...(typeof args.body === "string" ? { body: args.body } : {}),
-    };
-    const at = sections.findIndex((s) => s.id === args.after);
-    const next =
-      at === -1
-        ? [...sections, section]
-        : [...sections.slice(0, at + 1), section, ...sections.slice(at + 1)];
-    await savePage(sql, boardId, frame, { ...page, sections: next });
-    return { sectionId: section.id };
+    return await changePage(sql, boardId, args.frame, async (page) => {
+      const sections = page.sections ?? [];
+      if (sections.length >= 32) {
+        throw new ToolError("A page holds at most 32 sections");
+      }
+      const { doc } = await kitDoc(sql, page.kitId, "plain");
+      const used = new Set(sections.map((s) => s.anchor));
+      const made = sectionOf(design, used, doc);
+      const section = {
+        ...made,
+        ...(typeof args.heading === "string" ? { heading: args.heading } : {}),
+        ...(typeof args.body === "string" ? { body: args.body } : {}),
+      };
+      const at = sections.findIndex((s) => s.id === args.after);
+      const next =
+        at === -1
+          ? [...sections, section]
+          : [...sections.slice(0, at + 1), section, ...sections.slice(at + 1)];
+      return {
+        page: { ...page, sections: next },
+        result: { sectionId: section.id },
+      };
+    });
   },
   writes: true,
 };
@@ -301,49 +353,55 @@ const setPageSection: McpTool<ToolCtx> = {
   name: "set_page_section",
   run: async (args, { sql }) => {
     const boardId = boardIdOf(args);
-    const { frame, page } = pageFrame(await read(sql, boardId), args.frame);
-    const sections = page.sections ?? [];
-    if (!sections.some((s) => s.id === args.sectionId)) {
-      throw new ToolError("That page has no section with that id (read_page)");
-    }
-    const texts = new Map(
-      (Array.isArray(args.components) ? args.components : []).map((c) => [
-        String((c as { id?: unknown }).id),
-        String((c as { text?: unknown }).text ?? ""),
-      ])
-    );
-    const words = (
-      key: "body" | "eyebrow" | "heading" | "href" | "linkLabel"
-    ) => (typeof args[key] === "string" ? { [key]: args[key] as string } : {});
-    const next =
-      args.remove === true
-        ? sections.filter((s) => s.id !== args.sectionId)
-        : sections.map((s) =>
-            s.id === args.sectionId
-              ? {
-                  ...s,
-                  ...words("heading"),
-                  ...words("eyebrow"),
-                  ...words("body"),
-                  ...words("linkLabel"),
-                  ...words("href"),
-                  ...(s.slot
-                    ? {
-                        slot: {
-                          ...s.slot,
-                          elements: s.slot.elements.map((e) =>
-                            texts.has(e.id)
-                              ? { ...e, text: texts.get(e.id) ?? "" }
-                              : e
-                          ),
-                        },
-                      }
-                    : {}),
-                }
-              : s
-          );
-    await savePage(sql, boardId, frame, { ...page, sections: next });
-    return { sections: next.length };
+    return await changePage(sql, boardId, args.frame, (page) => {
+      const sections = page.sections ?? [];
+      if (!sections.some((s) => s.id === args.sectionId)) {
+        throw new ToolError(
+          "That page has no section with that id (read_page)"
+        );
+      }
+      const texts = new Map(
+        (Array.isArray(args.components) ? args.components : []).map((c) => [
+          String((c as { id?: unknown }).id),
+          String((c as { text?: unknown }).text ?? ""),
+        ])
+      );
+      const words = (
+        key: "body" | "eyebrow" | "heading" | "href" | "linkLabel"
+      ) =>
+        typeof args[key] === "string" ? { [key]: args[key] as string } : {};
+      const next =
+        args.remove === true
+          ? sections.filter((s) => s.id !== args.sectionId)
+          : sections.map((s) =>
+              s.id === args.sectionId
+                ? {
+                    ...s,
+                    ...words("heading"),
+                    ...words("eyebrow"),
+                    ...words("body"),
+                    ...words("linkLabel"),
+                    ...words("href"),
+                    ...(s.slot
+                      ? {
+                          slot: {
+                            ...s.slot,
+                            elements: s.slot.elements.map((e) =>
+                              texts.has(e.id)
+                                ? { ...e, text: texts.get(e.id) ?? "" }
+                                : e
+                            ),
+                          },
+                        }
+                      : {}),
+                  }
+                : s
+            );
+      return {
+        page: { ...page, sections: next },
+        result: { sections: next.length },
+      };
+    });
   },
   writes: true,
 };

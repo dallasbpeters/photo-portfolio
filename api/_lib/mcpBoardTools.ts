@@ -101,6 +101,80 @@ export const write = async (
   ]);
 };
 
+/** An item as the editor would save it, or a clear error. */
+const checked = (item: BoardItemDto) => {
+  if (parseIncomingItem(item) === null) {
+    throw new ToolError("That would make an item the board can't hold");
+  }
+};
+
+/**
+ * Changes only the named columns of items, never the whole row. `write`
+ * saves every column as the tool read it, so a call that changes words could
+ * put back a box that was moved meanwhile. These touch nothing else.
+ */
+export const writeText = async (
+  sql: Sql,
+  boardId: string,
+  item: BoardItemDto,
+  body: string
+) => {
+  checked({ ...item, body });
+  await sql.transaction([
+    sql`UPDATE board_items SET body = ${body}
+        WHERE board_id = ${boardId} AND id = ${item.id}`,
+    sql`UPDATE boards SET updated_at = now() WHERE id = ${boardId}`,
+  ]);
+};
+
+export const writeBoxes = async (
+  sql: Sql,
+  boardId: string,
+  boxes: Pick<BoardItemDto, "height" | "id" | "width" | "x" | "y">[]
+) => {
+  if (boxes.length === 0) {
+    return;
+  }
+  await sql.transaction([
+    sql`UPDATE board_items b
+        SET x = r.x, y = r.y, width = r.width, height = r.height
+        FROM jsonb_to_recordset(${JSON.stringify(boxes)}::jsonb) AS r(
+          id uuid, x double precision, y double precision,
+          width double precision, height double precision
+        )
+        WHERE b.board_id = ${boardId} AND b.id = r.id`,
+    sql`UPDATE boards SET updated_at = now() WHERE id = ${boardId}`,
+  ]);
+};
+
+/**
+ * Saves a page frame's design only if it is still the one that was read.
+ * Answers false when another call changed it first, so the caller reads
+ * again and redoes its change rather than writing over that one.
+ */
+export const writePageIf = async (
+  sql: Sql,
+  boardId: string,
+  frame: BoardItemDto,
+  before: unknown,
+  after: unknown
+): Promise<boolean> => {
+  checked({ ...frame, config: { ...(frame.config ?? {}), pageDesign: after } });
+  const saved = (await sql`
+    UPDATE board_items
+    SET config = jsonb_set(coalesce(config, '{}'::jsonb), '{pageDesign}',
+                           ${JSON.stringify(after)}::jsonb)
+    WHERE board_id = ${boardId} AND id = ${frame.id}
+      AND config->'pageDesign' = ${JSON.stringify(before)}::jsonb
+    RETURNING id
+  `) as unknown[];
+  if (saved.length === 0) {
+    return false;
+  }
+  await sql`UPDATE boards SET updated_at = now() WHERE id = ${boardId}`;
+  return true;
+};
+
 const topZ = (items: BoardItemDto[]) =>
   items.reduce((max, item) => Math.max(max, item.z), 0) + 1;
 
@@ -295,7 +369,7 @@ const setText: McpTool<ToolCtx> = {
       throw new ToolError("That isn't a text item, note or frame on the board");
     }
     const text = words(args.text, "The words");
-    await write(sql, boardId, [{ ...item, body: text }]);
+    await writeText(sql, boardId, item, text);
     return { id: item.id };
   },
   writes: true,
@@ -326,6 +400,7 @@ const moveItems: McpTool<ToolCtx> = {
     const items = await read(sql, boardId);
     const moves = Array.isArray(args.moves) ? args.moves : [];
     const shift = new Map<string, Partial<BoardItemDto>>();
+    const carried = new Map<string, Partial<BoardItemDto>>();
     for (const raw of moves) {
       const move = (raw ?? {}) as Record<string, unknown>;
       const item = items.find((i) => i.id === move.itemId);
@@ -336,7 +411,7 @@ const moveItems: McpTool<ToolCtx> = {
       const y = Math.round(num(move.y, item.y));
       if (item.kind === "frame" && args.withContents !== false) {
         for (const inside of containedBy(item, items)) {
-          shift.set(inside.id, {
+          carried.set(inside.id, {
             x: inside.x + x - item.x,
             y: inside.y + y - item.y,
           });
@@ -349,12 +424,23 @@ const moveItems: McpTool<ToolCtx> = {
         y,
       });
     }
-    await write(
+    // An item's own move wins over the shift of the frame it sits in, in
+    // whichever order the moves were given.
+    for (const [id, moved] of carried) {
+      if (!shift.has(id)) {
+        shift.set(id, moved);
+      }
+    }
+    const boxes = items
+      .filter((i) => shift.has(i.id))
+      .map((i) => ({ ...i, ...shift.get(i.id) }));
+    for (const item of boxes) {
+      checked(item);
+    }
+    await writeBoxes(
       sql,
       boardId,
-      items
-        .filter((i) => shift.has(i.id))
-        .map((i) => ({ ...i, ...shift.get(i.id) }))
+      boxes.map(({ height, id, width, x, y }) => ({ height, id, width, x, y }))
     );
     return { moved: shift.size };
   },

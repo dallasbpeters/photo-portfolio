@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -63,16 +63,25 @@ interface ShareMeta {
   collectionId: string;
 }
 
-const isShare = (meta: unknown): meta is ShareMeta =>
-  Boolean(meta) &&
-  typeof (meta as ShareMeta).collectionId === "string" &&
-  typeof (meta as ShareMeta).canUpload === "boolean";
+/**
+ * Shares in progress, by a random ticket that only inviteClient knows. The
+ * public magic-link endpoint accepts any `metadata` in its body, so a share
+ * is never read from there: only a ticket made here, in this process, turns
+ * a link into a share email. The ticket also keeps two invites to the same
+ * address at once from reading each other's result.
+ */
+interface PendingShare {
+  email: string;
+  result?: Awaited<ReturnType<typeof sendCollectionShareEmail>>;
+  share: ShareMeta;
+}
+const pending = new Map<string, PendingShare>();
 
-/** How each invite went, by address, for the share that asked for it. */
-const sent = new Map<
-  string,
-  Awaited<ReturnType<typeof sendCollectionShareEmail>>
->();
+const ticketOf = (meta: unknown): string | null => {
+  const ticket = (meta as { shareTicket?: unknown } | null | undefined)
+    ?.shareTicket;
+  return typeof ticket === "string" ? ticket : null;
+};
 
 /** A plain sign-in link, asked for on the sign-in page. */
 const sendSignInLink = async (to: string, url: string) => {
@@ -151,16 +160,15 @@ const makeAuth = (origin: string) =>
         disableSignUp: true,
         expiresIn: LINK_SECONDS,
         sendMagicLink: async ({ email, metadata, url }, ctx) => {
-          if (isShare(metadata)) {
-            sent.set(
-              email,
-              await sendCollectionShareEmail(getSql(), {
-                ...metadata,
-                origin,
-                signInUrl: url,
-                to: email,
-              })
-            );
+          const ticket = ticketOf(metadata);
+          const invite = ticket ? pending.get(ticket) : undefined;
+          if (invite && invite.email === email) {
+            invite.result = await sendCollectionShareEmail(getSql(), {
+              ...invite.share,
+              origin,
+              signInUrl: url,
+              to: email,
+            });
             return;
           }
           // Better Auth sends a link to any address typed in. Only a client
@@ -184,7 +192,8 @@ const makeAuth = (origin: string) =>
   });
 
 /** Better Auth for this site's address (links and cookies are made for it). */
-export const clientAuth = (origin: string) => {
+export const clientAuth = (requested: string) => {
+  const origin = trustedOrigin(requested);
   const known = instances.get(origin);
   if (known) {
     return known;
@@ -204,6 +213,7 @@ export const inviteClient = async (
   share: ShareMeta
 ) => {
   const auth = clientAuth(origin);
+  const site = trustedOrigin(origin);
   const ctx = await auth.$context;
   const known = await ctx.internalAdapter.findUserByEmail(email);
   if (!known) {
@@ -217,14 +227,22 @@ export const inviteClient = async (
       { method: "admin" }
     );
   }
-  sent.delete(email);
-  await auth.api.signInMagicLink({
-    body: { callbackURL: `${origin}/shared`, email, metadata: share },
-    headers: new Headers({ origin }),
-  });
-  const result = sent.get(email) ?? "failed";
-  sent.delete(email);
-  return result;
+  const ticket = randomUUID();
+  const invite: PendingShare = { email, share };
+  pending.set(ticket, invite);
+  try {
+    await auth.api.signInMagicLink({
+      body: {
+        callbackURL: `${site}/shared`,
+        email,
+        metadata: { shareTicket: ticket },
+      },
+      headers: new Headers({ origin: site }),
+    });
+  } finally {
+    pending.delete(ticket);
+  }
+  return invite.result ?? "failed";
 };
 
 /** The address a Better Auth session cookie proves, or null. */
@@ -242,11 +260,49 @@ export const clientSessionEmail = async (
   return session?.user.email?.toLowerCase() ?? null;
 };
 
+const LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
+const SCHEME = /^https?:\/\//;
+
+/**
+ * An origin sign-in links may point at: the site's own addresses, this
+ * deployment's Vercel addresses, CORS_ALLOWED_ORIGINS, or a local dev
+ * server. Anything else (a forged Host header) falls back to the site's
+ * first address, so an emailed link can never carry its token elsewhere.
+ */
+const trustedOrigin = (origin: string): string => {
+  const site = getSite();
+  const allowed = new Set(site.origins);
+  for (const host of [
+    process.env.VERCEL_URL,
+    process.env.VERCEL_BRANCH_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  ]) {
+    if (host?.trim()) {
+      allowed.add(`https://${host.trim()}`);
+    }
+  }
+  for (const extra of (process.env.CORS_ALLOWED_ORIGINS ?? "").split(",")) {
+    if (extra.trim()) {
+      allowed.add(extra.trim());
+    }
+  }
+  if (allowed.has(origin)) {
+    return origin;
+  }
+  const host = origin.replace(SCHEME, "");
+  if (LOCAL_HOST.test(host)) {
+    return origin;
+  }
+  return site.origins[0] ?? `https://${site.domain}`;
+};
+
 /** The request's address as the site was reached: links point back here. */
 export const originOf = (req: VercelRequest): string => {
   const host = req.headers["x-forwarded-host"] ?? req.headers.host ?? "";
   const proto = req.headers["x-forwarded-proto"] ?? "https";
-  return `${String(proto).split(",")[0]}://${String(host).split(",")[0]}`;
+  return trustedOrigin(
+    `${String(proto).split(",")[0]}://${String(host).split(",")[0]}`
+  );
 };
 
 /**

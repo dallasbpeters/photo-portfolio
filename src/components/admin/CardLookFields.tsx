@@ -7,6 +7,7 @@ import {
   type CardLook,
   type CardMedia,
   type CardRing,
+  cardMediaKind,
   withCardLook,
 } from "../../../config/cardLook.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
@@ -216,7 +217,7 @@ function MediaFields({
       dim: media?.dim ?? 35,
       fit: media?.fit ?? "cover",
       height: media?.height ?? 180,
-      kind: "image",
+      kind: cardMediaKind(url),
       placement: media?.placement ?? "top",
       position: media?.position ?? "center",
       url,

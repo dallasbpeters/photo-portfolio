@@ -372,20 +372,22 @@ export function PageSectionStyleFields({
   section: PageContentSection;
 }) {
   const hero = section.placement === "hero";
+  // The layout shown: the saved one, or the default it falls back to. Text
+  // position is compared against this, so a change of something else on a
+  // default layout keeps the fonts' alignment.
+  const current =
+    section.layout ?? (hero ? DEFAULT_HERO_LAYOUT : DEFAULT_SECTION_LAYOUT);
   return (
     <>
       <h4 className="section-style__heading">Layout</h4>
       <LayoutFields
-        layout={
-          section.layout ??
-          (hero ? DEFAULT_HERO_LAYOUT : DEFAULT_SECTION_LAYOUT)
-        }
+        layout={current}
         onChange={(layout) =>
           change({
             layout,
             // Text position is the section's one alignment: a choice here
             // clears what its fonts carried, which otherwise won.
-            ...(layout.align === section.layout?.align
+            ...(layout.align === current.align
               ? {}
               : {
                   bodyFont: withoutAlign(section.bodyFont),

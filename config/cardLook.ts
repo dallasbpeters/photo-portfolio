@@ -53,6 +53,10 @@ export const CARD_MEDIA_LIMITS = { dim: [0, 90], height: [60, 640] } as const;
 const MAX_STOPS = 4;
 const VIDEO = /\.(mp4|webm|mov|m4v)(\?|#|$)/i;
 
+/** Whether a media link plays as a video or shows as a picture. */
+export const cardMediaKind = (url: string): CardMedia["kind"] =>
+  VIDEO.test(url) ? "video" : "image";
+
 const within = (
   value: unknown,
   [min, max]: readonly [number, number],
@@ -107,7 +111,7 @@ const cleanMedia = (raw: unknown): CardMedia | undefined => {
     dim: Math.round(within(media.dim, CARD_MEDIA_LIMITS.dim, 35)),
     fit: oneOf(["cover", "contain"] as const, media.fit, "cover"),
     height: Math.round(within(media.height, CARD_MEDIA_LIMITS.height, 180)),
-    kind: VIDEO.test(url) ? "video" : "image",
+    kind: cardMediaKind(url),
     placement: oneOf(["top", "background"] as const, media.placement, "top"),
     position: oneOf(
       ["center", "top", "bottom"] as const,

@@ -10,7 +10,6 @@ import PenTool01Icon from "@hugeicons-pro/core-stroke-standard/PenTool01Icon";
 import RepeatIcon from "@hugeicons-pro/core-stroke-standard/RepeatIcon";
 import type { BoardItem, BoardWire } from "../../types";
 import { useFrameActions } from "../FrameOpenContext";
-import { isDesignFrame } from "../geometry/frameLock";
 import { isSvgUrl } from "../io/affinity";
 import { type Collectable, collectablesFor } from "../io/collectFrames";
 import { frameSummary } from "../io/copyToBoard";
@@ -468,7 +467,6 @@ export function MenuRows({
           canGroup={canGroup}
           copies={copies.length}
           count={summary?.count ?? 0}
-          designed={isDesignFrame(frame, items)}
           onArrange={() => onArrange(frame.id)}
           onCopy={() => onCopy(copies)}
           onExport={() => onExport(frame.id)}

@@ -1,0 +1,64 @@
+---
+title: "The Library: files, brands and sharing with a client"
+description: "Work with Library files: put files in a brand, see a brand kit's files, share files with a client through a collection, and how the Library keeps up with collections."
+sidebarTitle: "Library"
+keywords: ["library", "files", "tags", "brand", "brand kit", "share with a client", "collections", "client links", "clients who sign in"]
+---
+
+The Library is every file the studio keeps, in one place, at **Library** in the admin (`/admin/library`). This page covers giving a file a brand, how a brand kit shows the files in it, sharing files with a client, and how an open Library keeps up with collections changed elsewhere.
+
+Skills that run on Library files are covered in [Agents and skills](/guide/agents-and-skills).
+
+## Put files in a brand
+
+A file belongs to a brand through a tag, so a file can be in several brands and any collection at once. The options below appear only once you have at least one brand kit.
+
+<Steps>
+  <Step title="One file">Open the file and pick a kit from **Add to brand**, under its tags. The list leaves out brands the file is already in.</Step>
+  <Step title="Many files">Select files in the grid. In the bar along the bottom (**N selected**), pick a kit from **Add to brand**.</Step>
+  <Step title="Take a file out of a brand">Click the brand's chip in the file's tags, or pick it from **Remove tag** in the selection bar.</Step>
+</Steps>
+
+Wherever a brand tag is shown, it reads **Brand:** and the kit's name. The tag stores the kit's id, not its name, so renaming a kit changes nothing in the Library. A tag whose kit has been deleted reads **Brand: a removed brand**.
+
+## Filter by brand
+
+The filter bar has an **Any brand** menu next to **Any tag**. Each kit is listed with the number of files in it, for example `Acme (12)`. Brand tags are left out of **Any tag**, so they are only chosen from **Any brand**. An active brand filter shows as a chip; click it to stop filtering.
+
+## See a brand kit's files
+
+In a brand kit's editor, the **Library and collections** section starts with the Library files in that brand.
+
+- It says how many files are in the brand and links to **Open them in the Library**, which opens the Library filtered to that brand.
+- It shows up to 24 thumbnails. The Library has the rest.
+- **In collections:** lists the collections those files sit in. Each name opens the Library filtered to that brand and that collection.
+
+When no file is in the brand yet, it says so and points you to **Add to brand** in the Library.
+
+## Share files with a client
+
+Clients see a collection, not loose files. Sharing from the Library puts the chosen files into a collection, then opens the same two ways of sharing a collection offers. The files stay the Library's own records: their tags, status and notes are not copied.
+
+<Steps>
+  <Step title="Select the files">Select files in the grid and choose **Share with a client** in the selection bar.</Step>
+  <Step title="Choose a collection">In **Share N files with a client**, pick **A new collection** (the default) or one you already share. A new collection is named `Shared` and today's date unless you type a name, such as who it is for.</Step>
+  <Step title="Add them">Select **Next: how to share**. The button reads **Adding…** while the files go in. If some cannot be added, a message says how many.</Step>
+  <Step title="Choose how the client sees it">The dialog becomes **Share** and the collection's name. Use **Client links** for a link the client opens with no sign-in, or **Clients who sign in** to give a client their own sign-in. Select **Done** to close.</Step>
+</Steps>
+
+<Note>The client sees everything in the collection, not only the files you just added. Pick **A new collection** when the client should see only these files.</Note>
+
+For how a client signs in and what they see, see [Client access](/guide/client-access).
+
+## How the Library keeps up with collections
+
+Files can reach a collection from outside the Library: the Collections page, a board's Collect menu, a client's upload, or another tab. An open Library reads its files and collections again when its window comes back into view, and every 30 seconds while it is in view. If one of these reads fails, the list stays as it was.
+
+<Columns cols={2}>
+  <Card title="Brand kits" href="/guide/brand-kits">
+    Set up the brands Library files belong to.
+  </Card>
+  <Card title="Client access" href="/guide/client-access">
+    How clients sign in and what they see.
+  </Card>
+</Columns>

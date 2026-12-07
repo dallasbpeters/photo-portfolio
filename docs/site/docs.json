@@ -45,14 +45,18 @@
               "index",
               "guide/quickstart",
               "guide/photos",
+              "guide/library",
               "guide/site-settings",
               "developers/overview",
               "developers/local-setup",
               "guide/canvas",
+              "guide/site-builder",
               "guide/brand-kits",
               "guide/proposals-contracts-invoices",
               "guide/design-reviews",
+              "guide/client-access",
               "developers/api",
+              "guide/agents-and-skills",
               "guide/mcp"
             ]
           }

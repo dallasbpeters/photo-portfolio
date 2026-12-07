@@ -1,0 +1,87 @@
+---
+title: "Client access: sign-in links and the shared page"
+description: "How clients sign in with an emailed link (Better Auth), who can get one, the /shared page where clients land, what they can do there, and what stays out of reach."
+sidebarTitle: "Client access"
+keywords: ["clients", "client sign-in", "magic link", "email link", "Better Auth", "shared", "client portal", "collection sharing", "approve", "ask for changes"]
+---
+
+A client is anyone a collection is shared with. Clients sign in with an emailed link, so they need no Google account and no password. This page covers how a client gets access, how they sign in, the `/shared` page where they land, what they can do there, and what they cannot reach.
+
+## Give a client access
+
+Nobody can sign themselves up. A client's account is made when you share a collection with their address.
+
+<Steps>
+  <Step title="Open the collection's sharing">In the collection's sharing, find **Clients who sign in**. Sharing files from the Library opens the same section (see [The Library](/guide/library#share-files-with-a-client)).</Step>
+  <Step title="Add the client">Enter the **Client's email**. Tick **Can add files** if the client may upload their own files. Select **Share**.</Step>
+  <Step title="Check the email went">A message says how the email went: **Shared, and emailed.**, or, if email is not set up or the send failed, a note to tell them yourself.</Step>
+</Steps>
+
+Each client is listed with **Can add files** or **Review only**. To take a share back, use the **Stop sharing with** button on their row.
+
+- The email goes out only when a collection is newly shared with someone. Changing their upload rights sends nothing.
+- An admin's address is refused: "That's an admin: they see every collection already".
+
+## How a client signs in
+
+The share email's button is a sign-in link. It works once, for three days, and opens `/shared` already signed in.
+
+After that, the client signs in for themselves:
+
+<Steps>
+  <Step title="Ask for a link">On `/shared`, under **Shared with you**, the client enters **Your email** and selects **Email me a sign-in link**. The admin sign-in screen offers the same form under a **client?** divider.</Step>
+  <Step title="Open it">The page answers "If (address) has access, a sign-in link is on its way. Open it on this device." The link works once, for three days.</Step>
+</Steps>
+
+Only clients get a link: an address with a client account, or a member who already had a collection shared with them before accounts were made on sharing (their account is made on their first request). Any other address gets no email, and the page gives the same answer either way, so it does not reveal who has access.
+
+## What clients see on /shared
+
+The page carries the site's short name, a **Back to site** link and **Sign out**.
+
+**Shared with you** lists each collection shared with the client, with its description, its number of files and how many are waiting for them. Opening a file shows its status: **Waiting for you**, **Approved** or **Changes asked for**.
+
+On each file the client can:
+
+- **Approve** it.
+- **Ask for changes**, type what should change, and select **Send changes**.
+- Comment on it.
+
+Where the share allows it, a collection has an **Add files** button for the client's own uploads. Below the collections, **Boards shared with you** lists any boards shared with the client.
+
+**Sign out** ends the client's sign-in completely, including the emailed-link session.
+
+## What clients cannot reach
+
+- A client who goes to `/admin` is sent to `/shared`. They never see the admin.
+- They see only the collections and boards shared with them.
+- An admin who opens `/shared` sees "You're signed in as the admin. Clients see their shared work here." and a **Go to the admin** link.
+
+<Warning>Removing a client from a collection does not delete their sign-in account. They can still sign in, but see only what is still shared with them.</Warning>
+
+## Developer setup
+
+Client sign-in uses [Better Auth](https://www.better-auth.com) with its magic-link plugin, kept apart from the admin's Google sign-in. Once Better Auth has proved the address, the browser trades its session for the site's own token (`POST /api/auth/google` with `clientSession: true`), so every other endpoint reads one kind of token.
+
+<AccordionGroup>
+  <Accordion title="Environment variables">
+    - `JWT_SECRET` (required). Without `BETTER_AUTH_SECRET`, Better Auth's secret is derived from it.
+    - `BETTER_AUTH_SECRET` (optional). A secret of its own for Better Auth.
+    - `RESEND_API_KEY`. Sends share emails and sign-in links. Without it, sharing still works and the admin is told to let the client know themselves.
+  </Accordion>
+  <Accordion title="Database">
+    Apply `db/patches/068_client_auth.sql`. It creates `client_auth_user`, `client_auth_session`, `client_auth_account` and `client_auth_verification`, separate from Neon Auth's tables and the site's own `users` table.
+  </Accordion>
+  <Accordion title="Routing">
+    Better Auth is served at `/api/client-auth/*`. `vercel.json` rewrites that path to `/api/auth/me?ba=:path*` because the project is at Vercel's function limit. Sign-in links point back to the address the request reached the site on.
+  </Accordion>
+</AccordionGroup>
+
+<Columns cols={2}>
+  <Card title="The Library" href="/guide/library">
+    Share Library files with a client.
+  </Card>
+  <Card title="API reference" href="/developers/api">
+    Tokens and sign-in endpoints.
+  </Card>
+</Columns>

@@ -306,6 +306,22 @@ export interface StaticDeployment {
 }
 
 /**
+ * The address a project's production site is served at: its custom domain
+ * if it has one, else its .vercel.app domain. Vercel picks another
+ * .vercel.app name when site-<slug> is taken, so the name alone can't say.
+ */
+export const productionDomain = async (
+  project: string
+): Promise<string | null> => {
+  const { domains } = await request<{
+    domains?: { name: string; redirect?: string | null }[];
+  }>(`/v9/projects/${encodeURIComponent(project)}/domains?production=true`);
+  const served = (domains ?? []).filter((d) => !d.redirect);
+  const custom = served.find((d) => !d.name.endsWith(".vercel.app"));
+  return (custom ?? served[0])?.name ?? null;
+};
+
+/**
  * A static site deployed as files, to the project of that name (made on the
  * first deploy). Production, so the project's own address serves it; every
  * later deploy of the same name replaces it there.

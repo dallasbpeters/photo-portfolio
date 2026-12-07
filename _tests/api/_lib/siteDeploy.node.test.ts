@@ -19,3 +19,9 @@ it("takes Export site's pages, with a home page, and nothing else", () => {
   expect(deployFiles([home, { html: "x", path: "api/run.js" }])).toBeNull();
   expect(deployFiles([])).toBeNull();
 });
+
+it("counts the 4 MB limit in bytes, not characters", () => {
+  // 1.5M three-byte characters: 4.5 MB, though only 1.5M long.
+  const wide = { html: "€".repeat(1_500_000), path: "index.html" };
+  expect(deployFiles([wide])).toBeNull();
+});

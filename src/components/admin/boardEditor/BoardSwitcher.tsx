@@ -127,7 +127,6 @@ export function BoardSwitcher({
         />
         <input
           aria-label="Find a board"
-          // biome-ignore lint/a11y/noAutofocus: it opens to be typed into
           autoFocus
           className="board-switcher__field"
           onChange={(e) => {

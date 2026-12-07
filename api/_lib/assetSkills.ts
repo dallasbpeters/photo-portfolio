@@ -298,7 +298,8 @@ const importSkill = async (
   const source = typeof body.source === "string" ? body.source : "";
   const output = SKILL_OUTPUTS.includes(body.output as SkillOutput)
     ? (body.output as SkillOutput)
-    : "notes";
+    : // A task skill, as the Library's Add from GitHub makes by default.
+      "actions";
   const urls = skillSourceUrls(source).slice(0, 3);
   if (urls.length === 0) {
     return {

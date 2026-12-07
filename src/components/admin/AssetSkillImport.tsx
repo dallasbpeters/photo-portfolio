@@ -16,7 +16,7 @@ import { OptionSelect } from "../ui/option-select";
 /**
  * A skill from GitHub: a repo's SKILL.md (config/skillImport.ts), saved with
  * the result chosen here. Most shared skills are tasks (build a site, make a
- * color system), so that is what one is unless chosen otherwise. The same as `npx library-skills add <source>`.
+ * color system), so that is what one is unless chosen otherwise. The same as `npx dp-library-skills add <source>`.
  */
 export function AssetSkillImport({
   onChange,

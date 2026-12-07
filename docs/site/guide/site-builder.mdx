@@ -1,0 +1,107 @@
+---
+title: 'The site builder: pages, sections, cards and deploying'
+description: 'Build a board website in the page builder: add sections from ready-made designs, arrange slots, make Story chapters from any section design, write section words for the page, style cards, and deploy the site to Vercel in one click.'
+sidebarTitle: 'Site builder'
+keywords: ['site builder', 'page builder', 'website', 'section designs', 'slots', 'Story section', 'particles', 'chapters', 'Write for this page', 'card look', 'gradient ring', 'Vercel', 'deploy site']
+---
+
+A board can hold its own website: each page is a frame, built in the page builder from sections, and the pages export or deploy together. This page covers making a frame a website page, adding sections from ready-made designs, the slot layout and folded items in the builder panel, the Story section and its chapters, writing a section's words for its page, card looks, and deploying the site to Vercel.
+
+## Make a frame a website page
+
+Open the frame editor on a frame and click **Page builder** in its top bar. On an empty frame it designs that frame as a live web page; on a frame that already has a design, it starts the page in a new frame beside it, at the same size.
+
+In the builder panel, click **Use as a website page**. The **Website page** fields then set the page's **Address**, **Page title**, **Description** and whether it is the **Home page**. **Remove from the website** takes it out again. A site has exactly one home page: the first marked, or the first page when none is.
+
+## Add a section from a design
+
+Under **Page sections**, pick a **New section design**, then click **Add page section**. A page holds up to 32 sections.
+
+The designs are **Blank**, **Features (grid of cards)**, **How it works (steps)**, **Numbers (stats)**, **Logo strip (trusted by)**, **Testimonials**, **Pricing**, **FAQ**, **Team**, **Gallery**, **Picture and words**, **Call to action** and **Contact form**. Each is a Content section whose slot is already filled with real components in the brand's type and colors. Everything stays editable.
+
+- Sections start with no eyebrow over the heading. The logo strip keeps its line, its only words.
+- **Pricing** leads each plan's card with the price in large type.
+- New sections take the page's existing section style, then the design's words and components.
+
+<Note>Every design except **Blank** has its sample words rewritten for the page as soon as it is added. See [Write a section for this page](#write-a-section-for-this-page).</Note>
+
+Pick a section in **Edit section** to change it. **Section type** switches it between **Hero (on the canvas)**, **Content**, **Footer**, **Stage header (menu)**, **Story (particles on scroll)** and **Sky (clouds behind the page)**.
+
+## Arrange a slot and its items
+
+A section's slot holds its components. In the builder panel:
+
+- **Layout** is one button showing a summary such as `Grid · 3 columns · gap 24`. Click it to open every layout setting in a popover beside the panel. The layout is **Column**, **Row** or **Grid**. The font and layout buttons span the panel's width so their summaries read in full.
+- **Components in a slot start folded** to their names and open one at a time. A folded item is one short row: its name, with its actions (drag, group, copy style, duplicate, remove) on one line under it.
+- **A folded Text component** hides its text box too; the header's summary shows its words.
+- **A group in a panel's body** fills the panel's width, as it already did in a card's body, so cards and progress bars in it stretch with it.
+
+**Text position** is a section's one alignment. Choosing a position clears any alignment the section's heading and body fonts carried, which had overridden it.
+
+## Build a Story section from chapters
+
+Set a section's **Section type** to **Story (particles on scroll)**: a pinned field of particles the reader scrolls through, chapter by chapter. A Story holds up to 8 chapters.
+
+<Steps>
+  <Step title="Pick a design for the next chapter">**New chapter design** lists the same section designs. The chapter takes that design's words and components and lays them out scrolled over the particles. Its particles start scattered until you give it a **Particle shape**.</Step>
+  <Step title="Remake a chapter in a design">On an existing chapter, **Make it a section design** turns it into any design. Leave it on **Keep as it is** to change nothing. Changing a chapter's design clears the old design's words.</Step>
+  <Step title="Set its words and link">Each chapter has an **Eyebrow** (a short line over the heading), a **Chapter heading**, body text, **Link text** and **Link address** (`#contact` or `https://…`). They draw as a section draws them. The link shows only when it has both text and an address.</Step>
+</Steps>
+
+## Write a section for this page
+
+**Write for this page** rewrites a section's or a chapter's words for the brand and the page it is on. It appears under a section's link fields (on every section type except Stage header, Story and Sky) and on every Story chapter.
+
+<Steps>
+  <Step title="Say what it should say (optional)">Type into **What it should say (optional)**, for example "three packages for wedding clients". The brand and the page are always given.</Step>
+  <Step title="Click Write for this page">The button reads **Writing…** while Claude works. When the words come back they go into place in the same order.</Step>
+</Steps>
+
+What Claude is sent:
+
+- **The brand kit's guidelines**: positioning, story, who it is for, what it is not, values, voice principles with on-brand and off-brand examples, sample headlines and the kit's voice notes. With no kit, or a kit with no guidelines, it writes plainly.
+- **The page**: its **Page title** and **Description**.
+- **The sections around it**: a line each for the sections before and after (for a chapter, the chapters around it too), so it says something they do not.
+- **The section's own words, in order**, each with what it is for: eyebrow, heading, body, link text, then every component's text and placeholder in the slot.
+
+Only words change. Layout and components are untouched, a button stays a short action, and a card's title and body keep their line breaks. Claude does not invent prices, numbers, names or quotes; where one is needed it writes a stand-in in square brackets, such as `[Client name]`.
+
+<Note>If you edit the section's words while Claude is writing, your change wins and the written words are dropped. Writing also runs on its own when you add a section in a design or remake a chapter with **Make it a section design**.</Note>
+
+## Give a card a gradient, ring or media
+
+A card's look has three extra parts, set beside **Hover** in the card's fields in both the page builder and the review builder. Each is optional.
+
+<AccordionGroup>
+  <Accordion title="Gradient fill">
+    **Fill** is **None (its color)**, **Linear gradient** or **Radial gradient**, drawn over the card's color. A linear gradient has an **Angle** (default 135). It takes two to four colors; use **Add color** and **Remove last color**.
+  </Accordion>
+  <Accordion title="Gradient ring">
+    **Ring** is **None**, **Always** or **On hover**: a ring of two to four colors round the card's edge. **Width** is 1 to 12 px (default 2). **Turn (s, 0 still)** is the seconds for one turn, 0 to 30 (default 4); 0 holds it still. Reduced motion holds the ring still.
+  </Accordion>
+  <Accordion title="Media">
+    **Add picture or video** opens the picker. **Place** is **Across the top** (with a **Height** of 60 to 640 px, default 180) or **Behind the words** (with **Darken %** from 0 to 90, default 35, so the words read). **Fit** is **Fill** or **Whole picture**. **Change picture** and **Remove** replace or clear it. A link ending `.mp4`, `.webm`, `.mov` or `.m4v` plays as a video.
+  </Accordion>
+</AccordionGroup>
+
+## Deploy the site to Vercel
+
+Once a frame is a website page, the board header shows two buttons: **Export site as HTML** (a zip of static pages) and **Deploy site to Vercel**. Both draw the same pages the same way.
+
+<Steps>
+  <Step title="Click Deploy site to Vercel">The pages are drawn in the browser (**Drawing the pages…**), then sent to Vercel (**Deploying to Vercel…**). The button reads **Deploying…** meanwhile.</Step>
+  <Step title="Open the site">**Deployed to Vercel** shows the address with **Open**. It is live in about a minute.</Step>
+</Steps>
+
+The site goes to a Vercel project named `site-<address>`, after the board's site address, and is usually served at `https://site-<address>.vercel.app`. The **Open** link uses the address Vercel reports, which differs when that name is taken. The first deploy makes the project; each later deploy replaces what it serves.
+
+<Warning>Deploying needs `VERCEL_TOKEN` set on this site; without it the deploy fails with "Vercel isn't connected". Set `VERCEL_TEAM_ID` as well when the projects live under a Vercel team rather than a personal account. The site needs a home page and at most 200 pages in 4 MB.</Warning>
+
+<Columns cols={2}>
+  <Card title="Canvas" href="/guide/canvas">
+    Frames, nodes and the frame editor.
+  </Card>
+  <Card title="Brand kits" href="/guide/brand-kits">
+    The guidelines and voice that section words are written from.
+  </Card>
+</Columns>

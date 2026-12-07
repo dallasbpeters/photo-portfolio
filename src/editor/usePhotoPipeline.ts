@@ -34,7 +34,6 @@ export const usePhotoPipeline = (
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    // biome-ignore lint/suspicious/noUnnecessaryConditions: React assigns ref.current through the ref prop, which the checker cannot see — the guard is required before mount
     if (!canvas) {
       return;
     }

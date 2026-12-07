@@ -14,14 +14,15 @@ import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-const OUTPUTS = ["tags", "alt", "title", "notes", "check"];
+const OUTPUTS = ["actions", "tags", "alt", "title", "notes", "check"];
 const HELP = `Usage:
   npx dp-library-skills add <source> [--output ${OUTPUTS.join("|")}]
   npx dp-library-skills list
 
 <source> is owner/repo, owner/repo@skill-name, owner/repo/path, or a GitHub
-link to a SKILL.md. --output is what the skill gives each picture (default:
-notes).
+link to a SKILL.md. --output is what the skill gives: actions (it does tasks
+with the app's tools, the default, as in the Library) or what it gives each
+picture.
 
 Options:
   --site <url>   The site (default https://www.dallaspeters.com, or DP_LIBRARY_SITE)
@@ -51,7 +52,7 @@ const site = (
 ).replace(/\/+$/, "");
 const keyFile =
   option("key") ?? join(homedir(), "Downloads", "publish-token.txt");
-const output = option("output") ?? "notes";
+const output = option("output") ?? "actions";
 const [command, source] = args;
 
 const readKey = () => {

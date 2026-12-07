@@ -76,6 +76,13 @@ const clientSignIn = async (req: VercelRequest, res: VercelResponse) => {
       error: `${email} has no access here yet. Ask for a collection to be shared with this address.`,
     });
   }
+  // An email link signs in clients only. An admin signs in with Google, even
+  // if the address once had a client account.
+  if (user.role !== "member") {
+    return res.status(403).json({
+      error: "This address signs in with Google, not an email link.",
+    });
+  }
   return sendSession(res, user);
 };
 

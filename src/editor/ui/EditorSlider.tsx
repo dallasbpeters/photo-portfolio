@@ -49,7 +49,6 @@ export function EditorSlider({
   const valueFromClientX = useCallback(
     (clientX: number): number => {
       const track = trackRef.current;
-      // biome-ignore lint/suspicious/noUnnecessaryConditions: React assigns ref.current through the ref prop, which the checker cannot see — the guard is required before mount
       if (!track) {
         return value;
       }

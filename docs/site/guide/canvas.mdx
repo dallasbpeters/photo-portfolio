@@ -5,7 +5,7 @@ sidebarTitle: 'Canvas'
 keywords: ['canvas', 'boards', 'nodes', 'wires', 'generate', 'halftone', 'composite', 'insert palette', 'publish board', 'present']
 ---
 
-The canvas is the studio's node-based board. Pictures, notes and frames sit on it alongside operation nodes, and wires carry images, text and video from one to the next. This page covers adding nodes, wiring them, running a single node or the whole board, the Generate, Halftone and Composite nodes, the settings panel, and publishing a board.
+The canvas is the studio's node-based board. Pictures, notes and frames sit on it alongside operation nodes, and wires carry images, text and video from one to the next. This page covers adding nodes, wiring them, running a single node or the whole board, the Generate, Halftone and Composite nodes, the settings panel, downloading a frame, the frame editor's panels, and publishing a board.
 
 ## Add things to the board
 
@@ -57,6 +57,16 @@ The pip in each node's title bar shows **Ready**, **Running…**, **Done**, **Fa
 
 Selecting a node opens its settings panel on the right. It names the node, model and provider, then lists the settings set once and left alone; frequently changed ones, such as the prompt, stay on the node. When a run will make more than one generation, the panel says how many and why.
 
+## Download a frame
+
+Download on a frame gives one PNG at 2× (144 DPI), drawn as the board shows it, named after the frame (`<frame>@2x.png`). It is one file, not a zip, so it can go straight to a post or a message. A node still downloads the files it made.
+
+## The frame editor's panels
+
+**Design this frame…** opens the frame editor. Its header has two buttons that hide or show each side panel: the layers panel on the left (`⌘` + `\`) and the brand panel on the right (`⇧` + `⌘` + `\`). Each panel is at most a quarter of the window, so a laptop keeps room for the artboard.
+
+Every section of both panels (**Add**, **Background** and **Layers** on the left; **Layout**, **Brand check** and **Copy & variants** on the right) folds to its title when you click it. Sections start open and stay as you left them in this browser.
+
 ## Publish and present a board
 
 <Steps>
@@ -66,6 +76,9 @@ Selecting a node opens its settings panel on the right. It names the node, model
 </Steps>
 
 <Columns cols={2}>
+  <Card title="Site builder" href="/guide/site-builder">
+    Turn frames into website pages and deploy them.
+  </Card>
   <Card title="Brand kits" href="/guide/brand-kits">
     Feed a brand's colors, type and voice into the canvas.
   </Card>

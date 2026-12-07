@@ -381,7 +381,6 @@ export function ProcessSequence({
       <span
         className="process-sequence__word"
         data-kind={w.kind}
-        // biome-ignore lint/suspicious/noArrayIndexKey: words repeat; their place is who they are.
         key={i}
         style={vars({
           "--edit": time(edit),
