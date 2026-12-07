@@ -30,6 +30,15 @@ export function LayerDragProvider({
     </LayerDrag.Provider>
   );
 }
+/**
+ * Lists that are not the page's layers (a section's slot, a Story chapter's):
+ * the canvas's drag, which moves page layers only, stops here, so the first
+ * list inside starts its own (ConceptElementList LayerListBoundary).
+ */
+export function LayerDragScope({ children }: { children: ReactNode }) {
+  return <LayerDrag.Provider value={null}>{children}</LayerDrag.Provider>;
+}
+
 export function useLayerDrag() {
   const drag = useContext(LayerDrag);
   function props(id: string, group: boolean, fixed?: DropPosition) {

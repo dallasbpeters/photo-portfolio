@@ -8,6 +8,7 @@ import { SectionCmsFields } from "./cms/CmsLayerFields";
 import { FramerFontField } from "./FramerFontField";
 import { FramerBrandContext } from "./FramerImageField";
 import { PageSelect } from "./PageFields";
+import { LayerDragScope } from "./PageLayerDrag";
 import { PageSection } from "./PageSection";
 import { PageSectionStyleFields } from "./PageSectionStyleFields";
 import { DraftField } from "./PageSiteFields";
@@ -86,7 +87,7 @@ export function SectionFields({
   const change = (patch: Partial<PageContentSection>) =>
     save(sections.map((s) => (s.id === section.id ? { ...s, ...patch } : s)));
   return (
-    <>
+    <LayerDragScope>
       <PageSelect
         label="Section type"
         onChange={(v) =>
@@ -222,6 +223,6 @@ export function SectionFields({
       >
         Remove section
       </button>
-    </>
+    </LayerDragScope>
   );
 }

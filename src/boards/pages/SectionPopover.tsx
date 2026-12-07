@@ -17,6 +17,7 @@ import { StackEditedElsewhere } from "../../components/admin/stackPanel";
 import { useDraggablePanel } from "../hooks/useDraggablePanel";
 import { CmsSectionFields } from "./cms/CmsLayerFields";
 import { templateId } from "./cms/cmsEdit";
+import { LayerDragScope } from "./PageLayerDrag";
 import { SectionFields } from "./SectionFields";
 import type { usePageCanvas } from "./usePageCanvas";
 import "./SectionPopover.css";
@@ -230,20 +231,22 @@ function PickPanel({
         <CmsSectionFields editor={editor} elementId={element.id} />
       ) : null}
       {element ? (
-        <ReviewConceptElementFields
-          brandDoc={editor.doc}
-          element={element}
-          initiallyOpen
-          key={element.id}
-          onChange={(next) => patch(next)}
-          onLink={link}
-          // As in the sidebar: a linked item shows what its kit style lets
-          // a copy change; one that follows none, everything.
-          showAllProps={element.kind === "group" || !element.styleId}
-          styles={editor.doc?.componentStyles.filter(
-            (style) => style.kind === element.kind
-          )}
-        />
+        <LayerDragScope>
+          <ReviewConceptElementFields
+            brandDoc={editor.doc}
+            element={element}
+            initiallyOpen
+            key={element.id}
+            onChange={(next) => patch(next)}
+            onLink={link}
+            // As in the sidebar: a linked item shows what its kit style lets
+            // a copy change; one that follows none, everything.
+            showAllProps={element.kind === "group" || !element.styleId}
+            styles={editor.doc?.componentStyles.filter(
+              (style) => style.kind === element.kind
+            )}
+          />
+        </LayerDragScope>
       ) : (
         <SectionFields
           editor={editor}

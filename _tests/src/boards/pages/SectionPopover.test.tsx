@@ -182,3 +182,57 @@ it("opens a card inside a section in its own panel, and the canvas shows each ed
   // The panel is the draggable one: a grip header.
   expect(open?.querySelector(".panel-header")).not.toBeNull();
 });
+
+it("drags a component to a new place in a section's list", async () => {
+  await page.viewport(1440, 1000);
+  const first = {
+    ...createConceptElement("card"),
+    id: "first-card",
+    text: "First\nOne",
+  };
+  const second = {
+    ...createConceptElement("card"),
+    id: "second-card",
+    text: "Second\nTwo",
+  };
+  await mount({
+    boxes: {},
+    concept: { ...createConcept(), elements: [] },
+    height: 400,
+    kitId: null,
+    route: { description: "", home: true, slug: "home", title: "Home" },
+    sections: [
+      { ...section("about", "About"), slot: { elements: [first, second] } },
+    ],
+    version: 1,
+    width: 900,
+  });
+  const inspector = host.querySelector(".page-builder__inspector");
+  const rows = [
+    ...(inspector?.querySelectorAll(".review-concepts__sortable") ?? []),
+  ];
+  const row = (word: string) =>
+    rows.find((el) => el.textContent?.includes(word));
+  const handle = row("Second")?.querySelector(".review-concepts__handle");
+  const target = row("First");
+  if (!(handle && target)) {
+    throw new Error("The section's list did not draw");
+  }
+  const init = {
+    bubbles: true,
+    cancelable: true,
+    clientY: target.getBoundingClientRect().top + 2,
+    dataTransfer: new DataTransfer(),
+  };
+  await act(() => {
+    handle.dispatchEvent(new DragEvent("dragstart", init));
+  });
+  await act(() => {
+    target.dispatchEvent(new DragEvent("dragover", init));
+    target.dispatchEvent(new DragEvent("drop", init));
+  });
+  expect(latest?.sections?.[0]?.slot?.elements.map((el) => el.id)).toEqual([
+    "second-card",
+    "first-card",
+  ]);
+});
