@@ -2,6 +2,7 @@
 import { type FormEvent, useState, useTransition } from "react";
 import { type FeedTest, saveFeedSettings, testFeed } from "@/app/feed-actions";
 import { Button } from "@/components/kit/Button";
+import { Select } from "@/components/kit/Select";
 import type { FieldKey, FieldState, Source } from "@/lib/settings";
 import { SettingField } from "./SettingField";
 
@@ -82,21 +83,19 @@ export function FeedSource({
         Now: {now.count} stories from {now.from}.
         {now.error ? ` ${now.error}.` : ""}
       </p>
-      <label className="field">
-        Source
-        <select
-          className="input input-primary"
+      <div className="field">
+        <span>Source</span>
+        <Select
+          label="Source"
           name="feed.source"
-          onChange={(e) => setSource(e.target.value as Source)}
+          onChange={setSource}
+          options={SOURCE_ORDER.map((s) => ({
+            label: SOURCE_LABEL[s],
+            value: s,
+          }))}
           value={source}
-        >
-          {SOURCE_ORDER.map((s) => (
-            <option key={s} value={s}>
-              {SOURCE_LABEL[s]}
-            </option>
-          ))}
-        </select>
-      </label>
+        />
+      </div>
       {shows(source, "database") ? (
         <fieldset className="setting__group">
           <legend className="setting__legend">Database</legend>

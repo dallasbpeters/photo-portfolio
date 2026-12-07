@@ -11,6 +11,7 @@ import {
 } from "@/app/admin-actions";
 import "./Pages.css";
 import { Button } from "@/components/kit/Button";
+import { Select } from "@/components/kit/Select";
 
 /**
  * The Admin page: everyone with an account, and what an admin can do to
@@ -83,19 +84,18 @@ function AddPerson({
             type="email"
           />
         </label>
-        <label className="field">
-          Role
-          <select
-            className="input input-primary"
-            onChange={(e) =>
-              setNewRole(e.target.value === "admin" ? "admin" : "user")
-            }
+        <div className="field">
+          <span>Role</span>
+          <Select
+            label="Role"
+            onChange={(next) => setNewRole(next === "admin" ? "admin" : "user")}
+            options={[
+              { label: "Author", value: "user" },
+              { label: "Admin", value: "admin" },
+            ]}
             value={role}
-          >
-            <option value="user">Author</option>
-            <option value="admin">Admin</option>
-          </select>
-        </label>
+          />
+        </div>
       </div>
       <div className="actions actions--end">
         <Button type="submit" variant="primary">

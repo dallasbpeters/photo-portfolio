@@ -3,14 +3,8 @@ import Link from "next/link";
 import { type ReactNode, useId, useState } from "react";
 import { type BillingResult, savePricing } from "@/app/billing-actions";
 import { Button } from "@/components/kit/Button";
-import {
-  CURRENCIES,
-  type Currency,
-  INTERVALS,
-  type Interval,
-  money,
-  type Pricing,
-} from "@/lib/pricing";
+import { Select } from "@/components/kit/Select";
+import { CURRENCIES, INTERVALS, money, type Pricing } from "@/lib/pricing";
 
 /**
  * Every word and number on the Pricing page and in a checkout, edited in
@@ -142,34 +136,30 @@ export function PricingEditor({
               value={price}
             />
           </label>
-          <label className="field">
-            Currency
-            <select
-              className="input input-primary"
-              onChange={(e) => team({ currency: e.target.value as Currency })}
+          <div className="field">
+            <span>Currency</span>
+            <Select
+              label="Currency"
+              onChange={(currency) => team({ currency })}
+              options={CURRENCIES.map((c) => ({
+                label: c.toUpperCase(),
+                value: c,
+              }))}
               value={p.team.currency}
-            >
-              {CURRENCIES.map((c) => (
-                <option key={c} value={c}>
-                  {c.toUpperCase()}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="field">
-            Charged
-            <select
-              className="input input-primary"
-              onChange={(e) => team({ interval: e.target.value as Interval })}
+            />
+          </div>
+          <div className="field">
+            <span>Charged</span>
+            <Select
+              label="Charged"
+              onChange={(interval) => team({ interval })}
+              options={INTERVALS.map((i) => ({
+                label: `Every ${i}`,
+                value: i,
+              }))}
               value={p.team.interval}
-            >
-              {INTERVALS.map((i) => (
-                <option key={i} value={i}>
-                  Every {i}
-                </option>
-              ))}
-            </select>
-          </label>
+            />
+          </div>
         </div>
         <div className="panel__row">
           <label className="field">

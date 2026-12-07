@@ -4,6 +4,7 @@ import { saveProfile } from "@/app/actions";
 import type { Profile } from "@/drafts/types";
 import "./Pages.css";
 import { Button } from "@/components/kit/Button";
+import { Select } from "@/components/kit/Select";
 
 /**
  * First run for each person, editable later: who they are, what their
@@ -218,22 +219,19 @@ export function Voice({ profile: initial }: { profile: Profile }) {
       <section aria-label="Delivery" className="panel">
         <h2 className="heading">Delivery</h2>
         <div className="panel__row">
-          <label className="field">
-            Send my brief by
-            <select
-              className="input input-primary"
-              onChange={(e) =>
-                update({
-                  delivery: e.target.value as "email" | "slack" | "app",
-                })
-              }
+          <div className="field">
+            <span>Send my brief by</span>
+            <Select
+              label="Send my brief by"
+              onChange={(delivery) => update({ delivery })}
+              options={[
+                { label: "Email", value: "email" },
+                { label: "Slack", value: "slack" },
+                { label: "The app only", value: "app" },
+              ]}
               value={profile.delivery}
-            >
-              <option value="email">Email</option>
-              <option value="slack">Slack</option>
-              <option value="app">The app only</option>
-            </select>
-          </label>
+            />
+          </div>
           <label className="field">
             At
             <input
