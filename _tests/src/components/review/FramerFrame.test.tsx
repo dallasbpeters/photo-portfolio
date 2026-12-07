@@ -29,3 +29,14 @@ it("maps the component's imports and keeps its values from closing the script", 
   // The value's "</script>" is escaped, so only the template's own tags close.
   expect(doc.match(/<\/script>/g)).toHaveLength(2);
 });
+
+it("counts padding inside a box's size, as Framer sites do", () => {
+  // Without it, a card with padding drew wider and taller than its layer,
+  // and its right and bottom corners were cut off.
+  const doc = framerDocument({
+    name: "Circle Expand Card",
+    props: {},
+    url: "https://framer.com/m/CircleExpandCard-Hwe1Cb.js@3oVhqtycivGXKTvLWUxu",
+  });
+  expect(doc).toContain("*,*::before,*::after{box-sizing:border-box}");
+});

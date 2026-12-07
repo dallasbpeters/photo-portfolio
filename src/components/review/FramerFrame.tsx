@@ -27,7 +27,9 @@ const LT = /</g;
  * The page a Framer component is drawn in: its own document, so its
  * runtime, styles and React stay apart from the page around it. Runs in the
  * builder and on published sites alike, and tells its parent which property
- * controls the component has.
+ * controls the component has. Boxes count their padding inside their size,
+ * as on every Framer site: without it a card with padding drew wider than
+ * its layer and lost its right and bottom corners.
  */
 export const framerDocument = (
   component: FramerComponent,
@@ -41,7 +43,7 @@ export const framerDocument = (
     url: component.url,
   }).replace(LT, "\\u003c");
   const imports = JSON.stringify({ imports: FRAMER_IMPORTS });
-  return `<!doctype html><html><head><meta charset="utf-8"><style>html,body,#root{margin:0;width:100%;height:100%;overflow:hidden}#root>*{width:100%!important;height:${menu ? "auto" : "100%"}!important}.framer-error{font:13px system-ui;color:#888;display:grid;place-items:center;height:100%}</style><script type="importmap">${imports}</script></head><body><div id="root"></div><script type="module">
+  return `<!doctype html><html><head><meta charset="utf-8"><style>*,*::before,*::after{box-sizing:border-box}html,body,#root{margin:0;width:100%;height:100%;overflow:hidden}#root>*{width:100%!important;height:${menu ? "auto" : "100%"}!important}.framer-error{font:13px system-ui;color:#888;display:grid;place-items:center;height:100%}</style><script type="importmap">${imports}</script></head><body><div id="root"></div><script type="module">
 const data = ${data};
 const root = document.getElementById("root");
 ${FRAMER_MOUNT}

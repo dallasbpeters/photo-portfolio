@@ -7,7 +7,7 @@ export const PAGE_MODULE_MARKUP =
   'class="framer-page-mount" data-framer-module=';
 
 export const pageModuleHead = `<script type="importmap">${JSON.stringify({ imports: FRAMER_IMPORTS })}</script>
-<style>#main,[data-framer-root]{min-height:100vh;background:inherit}.page-design__component:has(>.framer-page-mount){pointer-events:none}.framer-page-mount{width:100%;pointer-events:auto}</style>`;
+<style>#main,[data-framer-root]{min-height:100vh;background:inherit}.page-design__component:has(>.framer-page-mount){pointer-events:none}.framer-page-mount{width:100%;pointer-events:auto}.framer-page-mount *,.framer-page-mount *::before,.framer-page-mount *::after{box-sizing:border-box}</style>`;
 
 /** Only the active breakpoint can own a document-level overlay or keyboard focus. */
 export const pageModuleScript = `<script type="module">
