@@ -1,0 +1,22 @@
+.sign-in {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 1rem;
+}
+
+.sign-in__card {
+  display: grid;
+  gap: 1rem;
+  width: min(24rem, 100%);
+  padding: 2rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.sign-in__error {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--red-deep);
+}

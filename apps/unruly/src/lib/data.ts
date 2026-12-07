@@ -1,0 +1,72 @@
+import "server-only";
+import { and, desc, eq } from "drizzle-orm";
+import { db } from "@/db";
+import { type DraftRow, draft, profile } from "@/db/schema";
+import {
+  DEFAULT_TOPICS,
+  type Draft,
+  type DraftStatus,
+  type Profile,
+} from "@/drafts/types";
+import { requireUser } from "./auth";
+
+/** What the screens read, always for the signed-in person only. */
+
+const STATUSES: DraftStatus[] = ["draft", "in-review", "posted"];
+
+export const toDraft = (row: DraftRow): Draft => ({
+  angle: row.angle,
+  id: row.id,
+  postedAt: row.postedAt?.toISOString() ?? null,
+  status: STATUSES.includes(row.status as DraftStatus)
+    ? (row.status as DraftStatus)
+    : "draft",
+  storyId: row.storyId,
+  storyTitle: row.storyTitle,
+  text: row.text,
+  updatedAt: row.updatedAt.toISOString(),
+});
+
+export const myDrafts = async (): Promise<Draft[]> => {
+  const me = await requireUser();
+  const rows = await db()
+    .select()
+    .from(draft)
+    .where(eq(draft.userId, me.id))
+    .orderBy(desc(draft.updatedAt));
+  return rows.map(toDraft);
+};
+
+export const myDraft = async (id: string): Promise<Draft | null> => {
+  const me = await requireUser();
+  const [row] = await db()
+    .select()
+    .from(draft)
+    .where(and(eq(draft.id, id), eq(draft.userId, me.id)));
+  return row ? toDraft(row) : null;
+};
+
+/** The open draft for a story, if this person has started one. */
+export const myOpenDraftFor = async (storyId: string): Promise<Draft | null> =>
+  (await myDrafts()).find(
+    (d) => d.storyId === storyId && d.status !== "posted"
+  ) ?? null;
+
+export const myProfile = async (): Promise<Profile> => {
+  const me = await requireUser();
+  const [row] = await db()
+    .select()
+    .from(profile)
+    .where(eq(profile.userId, me.id));
+  const delivery = row?.delivery;
+  return {
+    delivery: delivery === "slack" || delivery === "app" ? delivery : "email",
+    deliveryTime: row?.deliveryTime ?? "07:00",
+    email: me.email,
+    name: me.name,
+    never: row?.never ?? [],
+    role: row?.role ?? "",
+    topics: row?.topics ?? DEFAULT_TOPICS,
+    voiceSamples: row?.voiceSamples ?? "",
+  };
+};

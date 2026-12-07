@@ -10,21 +10,36 @@ work; the rest is setup.
 - **Published** — what went out, what is in review, what is still a draft.
 - **My Voice** — name, topics, past posts, words never to use, delivery.
 
+Next.js (App Router), a Neon database through Drizzle, sign-in with Better
+Auth, its own Vercel project (`unruly-authors`, root `apps/unruly`).
+
 ```bash
 pnpm install
-pnpm dev     # http://localhost:5190
-pnpm build
+vercel env pull .env.local   # DATABASE_URL, BETTER_AUTH_SECRET, …
+pnpm db:migrate              # drizzle/ into the app's own database
+pnpm dev                     # http://localhost:5190
 ```
+
+| Setting                 | What it is                                             |
+| ----------------------- | ------------------------------------------------------ |
+| `DATABASE_URL`          | The app's Neon database (set by Vercel's Neon integration) |
+| `BETTER_AUTH_SECRET`    | Signs sessions                                         |
+| `BETTER_AUTH_URL`       | The app's address                                      |
+| `ALLOWED_EMAIL_DOMAINS` | Comma-separated: who may make an account               |
+| `STORIES_DATABASE_URL`  | Mitch's database, read-only (with `STORIES_TABLE`, `STORIES_ORDER_BY`) |
+| `STORIES_URL`           | Or a JSON feed (with `STORIES_TOKEN`)                   |
 
 Tests live in the repo's `_tests/apps/unruly/` and run with the root
 `pnpm test`.
 
 ## Stories
 
-`src/stories/source.ts` reads stories from `VITE_STORIES_URL` when it is set,
-and from `src/stories/sample.json` when it isn't (or the feed fails; the Wire
-says so). The feed is any JSON list of stories, or a list under `stories`,
-`items` or `data`. `src/stories/model.ts` reads each story's fields by any of
+Stories come in through a connector (`src/stories/connectors/`): Mitch's
+database read directly with Drizzle (`STORIES_DATABASE_URL`), or any JSON
+feed (`STORIES_URL`), or, with neither set or when one fails, the sample
+stories (the Wire says which). A feed is a JSON list of stories, or a list
+under `stories`, `items` or `data`; a database table or view is read row by
+row the same way. `src/stories/model.ts` reads each story's fields by any of
 these names:
 
 | Field       | Read from                                       |
@@ -48,4 +63,5 @@ Mitch's bias checker is meant to fill it.
 
 Post copies the words and opens LinkedIn's own post box with them in it; the
 author presses Post there, then marks it posted here. Nothing is posted on
-anyone's behalf. Drafts are kept in the browser until the app has a server.
+anyone's behalf. Drafts and profiles are kept in the app's database, each
+person's only ever their own.

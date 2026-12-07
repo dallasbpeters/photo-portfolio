@@ -1,0 +1,248 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { saveProfile } from "@/app/actions";
+import type { Profile } from "@/drafts/types";
+import "./Pages.css";
+
+/**
+ * First run for each person, editable later: who they are, what their
+ * brief covers, how they write, what never goes in a post, and when the
+ * brief arrives. Saved a moment after each change.
+ */
+
+const SAVE_AFTER_MS = 600;
+
+/** The profile as shown, and its changes saved together once typing stops. */
+const useProfileEdits = (initial: Profile) => {
+  const [profile, setProfile] = useState(initial);
+  const [state, setState] = useState<"saved" | "saving" | "failed">("saved");
+  const pending = useRef<Partial<Profile>>({});
+  const timer = useRef<number | null>(null);
+  const flush = async () => {
+    const patch = pending.current;
+    pending.current = {};
+    setState("saving");
+    try {
+      await saveProfile(patch);
+      setState("saved");
+    } catch {
+      setState("failed");
+    }
+  };
+  const update = (patch: Partial<Profile>) => {
+    setProfile((was) => ({ ...was, ...patch }));
+    pending.current = { ...pending.current, ...patch };
+    if (timer.current) {
+      window.clearTimeout(timer.current);
+    }
+    timer.current = window.setTimeout(() => {
+      flush().catch(() => setState("failed"));
+    }, SAVE_AFTER_MS);
+  };
+  useEffect(
+    () => () => {
+      if (timer.current) {
+        window.clearTimeout(timer.current);
+      }
+    },
+    []
+  );
+  return { profile, state, update };
+};
+
+const STATE_LABEL = {
+  failed: "Not saved. Try again.",
+  saved: "Saved",
+  saving: "Saving…",
+};
+
+const TOPICS = [
+  "Robotics and automation",
+  "Warehousing",
+  "Manufacturing",
+  "AI policy",
+  "Supply chain",
+  "Safety standards",
+];
+
+function Words({
+  label,
+  onChange,
+  words,
+}: {
+  label: string;
+  onChange: (words: string[]) => void;
+  words: string[];
+}) {
+  const [added, setAdded] = useState("");
+  const add = () => {
+    const word = added.trim();
+    if (word && !words.includes(word)) {
+      onChange([...words, word]);
+    }
+    setAdded("");
+  };
+  return (
+    <div className="words">
+      <ul aria-label={label} className="words__list">
+        {words.map((word) => (
+          <li className="words__item" key={word}>
+            {word}
+            <button
+              aria-label={`Remove ${word}`}
+              className="words__remove"
+              onClick={() => onChange(words.filter((w) => w !== word))}
+              type="button"
+            >
+              ×
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="actions">
+        <input
+          aria-label={`New ${label.toLowerCase()}`}
+          className="input words__input"
+          onChange={(e) => setAdded(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              add();
+            }
+          }}
+          placeholder="Add a word or name"
+          value={added}
+        />
+        <button
+          className="button"
+          disabled={!added.trim()}
+          onClick={add}
+          type="button"
+        >
+          Add
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function Voice({ profile: initial }: { profile: Profile }) {
+  const { profile, state, update } = useProfileEdits(initial);
+  return (
+    <main className="screen">
+      <div className="screen__head">
+        <h1 className="title">My Voice</h1>
+        <p className="lede">
+          Set this up once. Drafts are written for you and checked against it.
+        </p>
+        <p aria-live="polite" className="hint">
+          {STATE_LABEL[state]}
+        </p>
+      </div>
+      <section aria-label="You" className="panel">
+        <h2 className="heading">You</h2>
+        <div className="panel__row">
+          <label className="field">
+            Name
+            <input
+              className="input"
+              onChange={(e) => update({ name: e.target.value })}
+              value={profile.name}
+            />
+          </label>
+          <label className="field">
+            Role
+            <input
+              className="input"
+              onChange={(e) => update({ role: e.target.value })}
+              value={profile.role}
+            />
+          </label>
+        </div>
+        <p className="hint">
+          Posting opens LinkedIn's own post box with your words in it, so no
+          LinkedIn connection is needed yet.
+        </p>
+      </section>
+      <section aria-label="Topics" className="panel">
+        <h2 className="heading">Topics</h2>
+        <p className="hint">What your morning brief covers.</p>
+        <div className="topics">
+          {TOPICS.map((topic) => (
+            <label className="topic" key={topic}>
+              <input
+                checked={profile.topics.includes(topic)}
+                onChange={(e) =>
+                  update({
+                    topics: e.target.checked
+                      ? [...profile.topics, topic]
+                      : profile.topics.filter((t) => t !== topic),
+                  })
+                }
+                type="checkbox"
+              />
+              {topic}
+            </label>
+          ))}
+        </div>
+      </section>
+      <section aria-label="How you write" className="panel">
+        <h2 className="heading">How you write</h2>
+        <label className="field">
+          Past posts
+          <span className="field__hint">
+            Paste three to five of your LinkedIn posts, so drafts sound like
+            you.
+          </span>
+          <textarea
+            className="input"
+            onChange={(e) => update({ voiceSamples: e.target.value })}
+            value={profile.voiceSamples}
+          />
+        </label>
+      </section>
+      <section aria-label="Never in a post" className="panel">
+        <h2 className="heading">Never in a post</h2>
+        <p className="hint">
+          Customer names, products not yet announced, prices. A draft with any
+          of these can't be posted.
+        </p>
+        <Words
+          label="Never in a post"
+          onChange={(never) => update({ never })}
+          words={profile.never}
+        />
+      </section>
+      <section aria-label="Delivery" className="panel">
+        <h2 className="heading">Delivery</h2>
+        <div className="panel__row">
+          <label className="field">
+            Send my brief by
+            <select
+              className="input"
+              onChange={(e) =>
+                update({
+                  delivery: e.target.value as "email" | "slack" | "app",
+                })
+              }
+              value={profile.delivery}
+            >
+              <option value="email">Email</option>
+              <option value="slack">Slack</option>
+              <option value="app">The app only</option>
+            </select>
+          </label>
+          <label className="field">
+            At
+            <input
+              className="input"
+              onChange={(e) => update({ deliveryTime: e.target.value })}
+              type="time"
+              value={profile.deliveryTime}
+            />
+          </label>
+        </div>
+      </section>
+    </main>
+  );
+}

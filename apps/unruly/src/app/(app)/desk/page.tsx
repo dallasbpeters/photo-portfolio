@@ -1,0 +1,36 @@
+import Link from "next/link";
+import { myDrafts } from "@/lib/data";
+import "@/components/Desk.css";
+
+/** The Desk with no story picked: the drafts in progress. */
+export default async function DeskPage() {
+  const open = (await myDrafts()).filter((d) => d.status !== "posted");
+  return (
+    <main className="screen">
+      <div className="screen__head">
+        <h1 className="title">The Desk</h1>
+        <p className="lede">Where one story becomes a post.</p>
+      </div>
+      {open.length ? (
+        <ul className="desk__drafts">
+          {open.map((d) => (
+            <li key={d.id}>
+              <Link className="desk__draft" href={`/drafts/${d.id}`}>
+                <strong>{d.storyTitle}</strong>
+                <span className="hint">
+                  {d.status === "in-review" ? "In review" : "Draft"} ·{" "}
+                  {new Date(d.updatedAt).toLocaleDateString("en-GB")}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="notice">
+          No drafts yet. <Link href="/wire">Pick a story on the Wire</Link> to
+          start one.
+        </p>
+      )}
+    </main>
+  );
+}
