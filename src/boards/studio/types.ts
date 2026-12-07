@@ -119,6 +119,11 @@ export type StudioParam = (
    * color and size, and dragged on the preview to place.
    */
   | { key: string; label: string; type: "meshPoints" }
+  /**
+   * A tool's instances as tabs (InstanceTabs.tsx): pick one to edit it, add,
+   * duplicate or remove one. Changes go to `key` as "select:2", "add"...
+   */
+  | { key: string; label: string; max: number; type: "instances" }
 ) & {
   /**
    * The folding section it is listed in (ImageTool.sections, by id); above

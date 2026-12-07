@@ -160,7 +160,8 @@ export const defaultsOf = (params: StudioParam[]): StudioValues =>
         p.type === "meshPoints" ||
         p.type === "letters" ||
         p.type === "photos" ||
-        p.type === "studio"
+        p.type === "studio" ||
+        p.type === "instances"
       ) {
         return [p.key, ""];
       }

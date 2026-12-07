@@ -14,6 +14,7 @@ import { ColorsField } from "./ColorsField";
 import { colorsOf, paletteFor } from "./chosenColors";
 import { replacementsOf } from "./generators/recolor";
 import { type FromFrame, ImagePick } from "./ImagePick";
+import { InstanceTabs } from "./InstanceTabs";
 import { LettersField } from "./LettersField";
 import type { BrandCopy } from "./layouts/brandCopy";
 import { photoUrlsOf } from "./layouts/layoutFrame";
@@ -295,6 +296,17 @@ export function StudioControls({
             onChange={(next) => onChange(p.key, next)}
             text={String(values[p.of] ?? "")}
             value={String(v ?? "")}
+          />
+        );
+      case "instances":
+        return (
+          <InstanceTabs
+            count={Number(values.instanceCount) || 1}
+            editing={Number(values.instance) || 1}
+            key={p.key}
+            label={p.label}
+            max={p.max}
+            onAction={(action) => onChange(p.key, action)}
           />
         );
       case "checkbox":

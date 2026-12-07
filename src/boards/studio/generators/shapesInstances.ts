@@ -18,6 +18,7 @@ export const MAX_INSTANCES = 6;
 /** Settings the whole picture shares, never one instance's own. */
 const SHARED = new Set([
   "instance",
+  "instanceAction",
   "instanceCount",
   "instances",
   "interaction",
@@ -92,12 +93,79 @@ export const instanceView = (v: StudioValues): StudioValues => {
   return k === 1 ? v : (instancesOf(v)[k - 1] ?? v);
 };
 
+/** The picture's shared settings alone. */
+const sharedOf = (v: StudioValues): StudioValues =>
+  Object.fromEntries(Object.entries(v).filter(([k]) => SHARED.has(k)));
+
+/**
+ * The instances' settings as a list, written back: the first on the top
+ * level (where the tool reads it), the rest in `instances`.
+ */
+const fromList = (
+  v: StudioValues,
+  list: StudioValues[],
+  editing: number
+): StudioValues => {
+  const [first = {}, ...rest] = list;
+  return {
+    ...sharedOf(v),
+    ...first,
+    instance: Math.max(1, Math.min(list.length, editing)),
+    instanceCount: list.length,
+    instances: JSON.stringify(rest),
+  };
+};
+
+/**
+ * The instance tabs' actions (InstanceTabs.tsx): "select:2", "add",
+ * "duplicate:2", "remove:2". Each picks the instance it leaves you on.
+ */
+const instanceAction = (v: StudioValues, action: string): StudioValues => {
+  const [verb, at] = action.split(":");
+  const k = Math.round(Number(at)) || editingOf(v);
+  const list = instancesOf(v).map(ownOf);
+  if (verb === "select") {
+    return { ...v, instance: Math.max(1, Math.min(list.length, k)) };
+  }
+  if (list.length >= MAX_INSTANCES && verb !== "remove") {
+    return v;
+  }
+  if (verb === "add") {
+    const last = list.at(-1) ?? ownOf(v);
+    return fromList(
+      v,
+      [...list, nextInstance(last, list.length)],
+      list.length + 1
+    );
+  }
+  if (verb === "duplicate") {
+    const copy = list[k - 1] ?? {};
+    const moved = {
+      ...copy,
+      cx: Math.min(95, numOr(copy.cx, 50) + 8),
+      cy: Math.min(95, numOr(copy.cy, 50) + 8),
+    };
+    return fromList(v, [...list.slice(0, k), moved, ...list.slice(k)], k + 1);
+  }
+  if (verb === "remove" && list.length > 1) {
+    return fromList(
+      v,
+      list.filter((_, i) => i !== k - 1),
+      Math.max(1, k - 1)
+    );
+  }
+  return v;
+};
+
 /** A change from the panel, written to the instance being edited. */
 export const instanceWrite = (
   v: StudioValues,
   key: string,
   value: boolean | number | string
 ): StudioValues => {
+  if (key === "instanceAction") {
+    return instanceAction(v, String(value));
+  }
   if (key === "instanceCount") {
     const count = Math.max(
       1,
@@ -126,24 +194,10 @@ export const instanceWrite = (
 /** The panel's settings for instances, listed first. */
 export const INSTANCE_PARAMS: StudioParam[] = [
   {
-    default: 1,
-    key: "instanceCount",
+    key: "instanceAction",
     label: "Instances",
     max: MAX_INSTANCES,
-    min: 1,
-    step: 1,
-    type: "range",
-  },
-  {
-    default: "1",
-    key: "instance",
-    label: "Editing instance",
-    options: Array.from({ length: MAX_INSTANCES }, (_, i) => ({
-      label: `Instance ${i + 1}`,
-      value: String(i + 1),
-    })),
-    type: "select",
-    when: (v) => countOf(v) > 1,
+    type: "instances",
   },
   {
     default: "repel",

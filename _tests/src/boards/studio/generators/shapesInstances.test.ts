@@ -53,3 +53,30 @@ it("draws every instance, and the interaction moves them", () => {
   expect(apart.length).toBe(one.length * 2);
   expect(JSON.stringify(apart)).not.toBe(JSON.stringify(still));
 });
+
+it("adds, duplicates, picks and removes instances from the tabs", () => {
+  let v = instanceWrite(
+    { count: 20, cx: 30, shape: "circle" },
+    "instanceAction",
+    "add"
+  );
+  expect(instancesOf(v)).toHaveLength(2);
+  // Added and picked: the controls now show the new one.
+  expect(instanceView(v).instance).toBe(2);
+  v = instanceWrite(v, "shape", "star");
+  v = instanceWrite(v, "instanceAction", "duplicate:2");
+  expect(instancesOf(v).map((i) => i.shape)).toEqual([
+    "circle",
+    "star",
+    "star",
+  ]);
+  expect(instanceView(v).instance).toBe(3);
+  // A copy sits a little apart from the one it copies.
+  expect(instancesOf(v)[2]?.cx).not.toBe(instancesOf(v)[1]?.cx);
+  v = instanceWrite(v, "instanceAction", "select:1");
+  expect(instanceView(v).shape).toBe("circle");
+  // Removing the first moves the next into its place.
+  v = instanceWrite(v, "instanceAction", "remove:1");
+  expect(instancesOf(v).map((i) => i.shape)).toEqual(["star", "star"]);
+  expect(instanceView(v).shape).toBe("star");
+});

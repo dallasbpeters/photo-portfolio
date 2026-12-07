@@ -1,0 +1,27 @@
+/* A tool's instances (InstanceTabs.tsx): a row of tabs, then what can be
+   done to the one picked. Listed first, above its settings. */
+.instance-tabs {
+  display: grid;
+  gap: calc(var(--spacing) * 1.5);
+  padding-block-end: calc(var(--spacing) * 2);
+  border-block-end: 1px solid color-mix(in oklch, currentColor 12%, transparent);
+}
+
+.instance-tabs__label {
+  font-size: var(--text-xs-ui);
+  color: color-mix(in oklch, currentColor 65%, transparent);
+}
+
+.instance-tabs__row,
+.instance-tabs__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--spacing) * 1);
+  align-items: center;
+}
+
+.instance-tabs__editing {
+  margin-inline-end: auto;
+  font-size: var(--text-xs-ui);
+  font-variant-numeric: tabular-nums;
+}
