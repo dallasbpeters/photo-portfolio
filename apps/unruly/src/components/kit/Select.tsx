@@ -86,6 +86,7 @@ export function Select<V extends string = string>({
       </div>
       <BaseSelect.Portal>
         <BaseSelect.Positioner
+          align="start"
           alignItemWithTrigger={false}
           className="select-primary__positioner"
           sideOffset={4}

@@ -353,3 +353,8 @@ textarea.input {
     font-size: 2rem;
   }
 }
+
+/* The kit's select list opens as wide as its box (Base UI's anchor width). */
+.select-primary__positioner .select-primary__list {
+  min-width: max(var(--anchor-width, 100%), 9rem);
+}
