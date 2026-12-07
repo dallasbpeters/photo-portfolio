@@ -135,6 +135,34 @@ describe("componentSource cards, panels and tabs", () => {
     expect(source.preview).toContain('aria-current="page">Overview</button>');
     expect(source.tsx).toContain("useState");
   });
+
+  it("puts the open tab's line on the row's base line, through the row's padding", () => {
+    const source = componentSource(
+      one({
+        kind: "tabs",
+        options: ["Overview", "Settings"],
+        paddingY: 14,
+        tabLook: { height: 55, indicatorSize: 4 },
+        text: "Overview",
+      }),
+      "Primary"
+    );
+    const style = document.createElement("style");
+    style.textContent = source.css;
+    const nav = document.createElement("nav");
+    nav.className = "tabs-primary";
+    nav.innerHTML =
+      '<button class="tabs-primary__tab" aria-current="page">Overview</button><button class="tabs-primary__tab">Settings</button>';
+    document.head.append(style);
+    document.body.append(nav);
+    const tab = nav.querySelector("button") as HTMLElement;
+    const drop = -Number.parseFloat(getComputedStyle(tab, "::after").bottom);
+    const lineBottom = tab.getBoundingClientRect().bottom + drop;
+    // The row's border is its last pixel; the line covers it.
+    expect(lineBottom).toBeCloseTo(nav.getBoundingClientRect().bottom, 0);
+    nav.remove();
+    style.remove();
+  });
 });
 
 describe("componentSource names what a screen reader needs named", () => {

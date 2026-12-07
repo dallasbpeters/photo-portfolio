@@ -438,7 +438,7 @@ export const withSlots = (
 const tabsCss = `& { position: relative; display: flex; align-items: stretch; min-height: var(--&-tab-height, auto); border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
 &__tab { position: relative; display: flex; flex-shrink: 0; align-items: center; padding: 0 var(--&-tab-padding-x, 0); font: inherit; color: var(--&-tab-inactive, currentColor); white-space: nowrap; cursor: pointer; background: none; border: 0; }
 &__tab[aria-current="page"] { color: var(--&-tab-active, currentColor); }
-&__tab[aria-current="page"]::after { content: ""; position: absolute; right: 0; bottom: -1px; left: 0; height: var(--&-tab-indicator-size, 2px); background: var(--&-tab-indicator, currentColor); }
+&__tab[aria-current="page"]::after { content: ""; position: absolute; right: 0; bottom: calc(-1px - var(--&-padding-y, 0px)); left: 0; height: var(--&-tab-indicator-size, 2px); background: var(--&-tab-indicator, currentColor); }
 &__tab:not([aria-current]):hover { color: var(--&-tab-hover, var(--&-tab-active, currentColor)); }
 &__tab:focus-visible { outline: 2px solid var(--&-tab-indicator, currentColor); outline-offset: -2px; }`;
 
@@ -450,6 +450,9 @@ export const tabsMarkup = (el: ReviewConceptElement): Markup => {
   const tokens = (
     [
       ["padding", `${el.paddingY}px ${look?.rowPaddingX ?? 0}px`],
+      // The row's padding sits around the tabs; the open tab's line drops
+      // through it onto the row's base line, as the editor draws it.
+      ["padding-y", `${el.paddingY}px`],
       ["tab-padding-x", `${el.paddingX}px`],
       ["tab-height", px(look?.height)],
       ["tab-active", look?.activeColor],
