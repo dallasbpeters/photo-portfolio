@@ -44,6 +44,8 @@ export const NEEDS_ATTENTION_TAG = "needs attention";
 export const MAX_SKILL_NAME = 60;
 // Room for a skill brought in from GitHub, whose SKILL.md runs longer.
 export const MAX_INSTRUCTION = 8000;
+/** An agent's own direction, on top of its skill's. */
+export const MAX_AGENT_PROMPT = 4000;
 /** Files one skill request works on: inside a function's time. */
 export const SKILL_BATCH = 6;
 
@@ -61,6 +63,11 @@ export interface AssetAgent {
   /** What its last run did, in a line: "Tagged 12 · 3 left". */
   lastSummary: string | null;
   name: string;
+  /**
+   * The agent's own direction, given with its skill each run: what to do
+   * this time, where, and how. Empty runs the skill as written.
+   */
+  prompt: string;
   schedule: AgentSchedule;
   skillId: string;
   /**
@@ -151,12 +158,28 @@ export const cleanAgent = (
   return {
     enabled: given.enabled !== false,
     name,
+    prompt: text(given.prompt, MAX_AGENT_PROMPT),
     schedule: given.schedule,
     skillId,
     target: AGENT_TARGET.test(target) ? target : null,
     viewId,
   };
 };
+
+/**
+ * The skill as an agent runs it: the skill's instruction, then the agent's
+ * own direction, which wins where they differ.
+ */
+export const directedSkill = <S extends Pick<AssetSkill, "instruction">>(
+  skill: S,
+  prompt: string
+): S =>
+  prompt.trim()
+    ? {
+        ...skill,
+        instruction: `${skill.instruction}\n\nThis agent's direction (follow it where it differs from the above):\n${prompt.trim()}`,
+      }
+    : skill;
 
 /** A task agent's target: a board, page or kit by its id or slug. */
 export const AGENT_TARGET = /^(board|page|kit):[\w-]{1,80}$/;

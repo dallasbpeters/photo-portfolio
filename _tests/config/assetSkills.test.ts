@@ -3,6 +3,7 @@ import {
   type AssetAgent,
   cleanAgent,
   cleanSkill,
+  directedSkill,
   isDue,
   parseSkillReply,
   skillPrompt,
@@ -62,6 +63,7 @@ describe("saving", () => {
     ).toEqual({
       enabled: true,
       name: "A",
+      prompt: "",
       schedule: "weekly",
       skillId: "s1",
       target: null,
@@ -77,6 +79,7 @@ describe("when an agent runs", () => {
     lastRunAt: null,
     lastSummary: null,
     name: "A",
+    prompt: "",
     schedule: "daily",
     skillId: "s",
     viewId: null,
@@ -113,4 +116,26 @@ it("keeps a task agent's target only in its known forms", () => {
     "page:about"
   );
   expect(cleanAgent({ ...base, target: "drop table" })?.target).toBeNull();
+});
+
+describe("an agent's prompt", () => {
+  it("is saved trimmed, and directs the skill after its own instruction", () => {
+    const saved = cleanAgent({
+      name: "A",
+      prompt: "  Only the hero section.  ",
+      schedule: "manual",
+      skillId: "s1",
+    });
+    expect(saved?.prompt).toBe("Only the hero section.");
+    const skill = { id: "s1", instruction: "Tidy the page.", name: "Tidy" };
+    const directed = directedSkill(skill, saved?.prompt ?? "");
+    expect(directed.instruction.startsWith("Tidy the page.")).toBe(true);
+    expect(directed.instruction).toContain("Only the hero section.");
+    expect(directed.id).toBe("s1");
+  });
+
+  it("leaves the skill as written when the prompt is empty", () => {
+    const skill = { instruction: "Tag it." };
+    expect(directedSkill(skill, "   ")).toBe(skill);
+  });
 });

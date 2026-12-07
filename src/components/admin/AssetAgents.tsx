@@ -1,4 +1,4 @@
-import { Play, Plus, Trash2 } from "lucide-react";
+import { Pencil, Play, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import type { SavedView } from "../../../config/assetLibrary";
@@ -43,24 +43,40 @@ const when = (iso: string | null) =>
     : "never";
 
 function AgentForm({
+  agent,
   onCancel,
   onSaved,
   skills,
   views,
 }: {
+  /** The agent to change; none for a new one. */
+  agent?: AssetAgent;
   onCancel: () => void;
   onSaved: (state: SkillsState) => void;
   skills: AssetSkill[];
   views: SavedView[];
 }) {
-  const [value, setValue] = useState<Fields>({
-    enabled: true,
-    name: "",
-    schedule: "daily",
-    skillId: skills[0]?.id ?? "",
-    target: null,
-    viewId: null,
-  });
+  const [value, setValue] = useState<Fields>(
+    agent
+      ? {
+          enabled: agent.enabled,
+          name: agent.name,
+          prompt: agent.prompt,
+          schedule: agent.schedule,
+          skillId: agent.skillId,
+          target: agent.target,
+          viewId: agent.viewId,
+        }
+      : {
+          enabled: true,
+          name: "",
+          prompt: "",
+          schedule: "daily",
+          skillId: skills[0]?.id ?? "",
+          target: null,
+          viewId: null,
+        }
+  );
   const targets = useAgentTargets(views);
   const isTask =
     skills.find((s) => s.id === value.skillId)?.output === "actions";
@@ -68,10 +84,13 @@ function AgentForm({
     try {
       const skill = skills.find((s) => s.id === value.skillId);
       onSaved(
-        await assetSkillsApi.saveAgent({
-          ...value,
-          name: value.name.trim() || skill?.name || "Agent",
-        })
+        await assetSkillsApi.saveAgent(
+          {
+            ...value,
+            name: value.name.trim() || skill?.name || "Agent",
+          },
+          agent?.id
+        )
       );
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Couldn't save the agent");
@@ -130,6 +149,18 @@ function AgentForm({
           width="fit"
         />
       </div>
+      <textarea
+        aria-label="Prompt"
+        className="asset-skills__field"
+        onChange={(e) => setValue({ ...value, prompt: e.target.value })}
+        placeholder={
+          isTask
+            ? "What this agent should do with its skill, like: Add a pricing section to the page, in the brand's components."
+            : "What this agent should look for, like: Only tag people and places."
+        }
+        rows={4}
+        value={value.prompt}
+      />
       <div className="asset-skills__actions">
         <Button onClick={onCancel} size="sm" type="button" variant="ghost">
           Cancel
@@ -161,6 +192,7 @@ function AgentRow({
   views: SavedView[];
 }) {
   const [running, setRunning] = useState(false);
+  const [editing, setEditing] = useState(false);
   const skill = skills.find((s) => s.id === agent.skillId);
   const view = views.find((v) => v.id === agent.viewId);
   const targets = useAgentTargets(views);
@@ -202,6 +234,22 @@ function AgentRow({
       toast.error(e instanceof Error ? e.message : "Couldn't save the agent");
     }
   };
+  if (editing) {
+    return (
+      <li>
+        <AgentForm
+          agent={agent}
+          onCancel={() => setEditing(false)}
+          onSaved={(state) => {
+            onChange(state);
+            setEditing(false);
+          }}
+          skills={skills}
+          views={views}
+        />
+      </li>
+    );
+  }
   return (
     <li className="asset-skills__item">
       <Checkbox
@@ -215,6 +263,9 @@ function AgentRow({
           {skill?.name ?? "A deleted skill"} · {where} ·{" "}
           {AGENT_SCHEDULE_LABELS[agent.schedule]}
         </span>
+        {agent.prompt ? (
+          <span className="asset-skills__instruction">{agent.prompt}</span>
+        ) : null}
         <span className="asset-skills__meta">
           Last run {when(agent.lastRunAt)}
           {agent.lastSummary ? `: ${agent.lastSummary}` : ""}
@@ -228,6 +279,15 @@ function AgentRow({
         variant="outline"
       >
         <Play aria-hidden size={12} /> {running ? "Running…" : "Run now"}
+      </Button>
+      <Button
+        aria-label={`Edit ${agent.name}`}
+        onClick={() => setEditing(true)}
+        size="icon-sm"
+        type="button"
+        variant="ghost"
+      >
+        <Pencil size={14} />
       </Button>
       <Button
         aria-label={`Delete ${agent.name}`}

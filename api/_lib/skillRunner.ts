@@ -6,6 +6,7 @@ import {
 import {
   type AssetAgent,
   type AssetSkill,
+  directedSkill,
   isTaskSkill,
   NEEDS_ATTENTION_TAG,
   parseSkillReply,
@@ -252,8 +253,10 @@ export const runAgent = async (
   actorId: string | null,
   deadline: number
 ): Promise<{ left: number; result: SkillRunResult; summary: string }> => {
+  // The skill with the agent's own direction after it.
+  const directed = directedSkill(skill, agent.prompt);
   if (isTaskSkill(skill)) {
-    return await runTaskAgent(sql, agent, skill, deadline);
+    return await runTaskAgent(sql, agent, directed, deadline);
   }
   const pending = await pendingFor(sql, agent);
   const result: SkillRunResult = { done: 0, failed: 0, skipped: 0 };
@@ -263,7 +266,7 @@ export const runAgent = async (
       return from;
     }
     const batch = pending.slice(from, from + SKILL_BATCH);
-    const part = await runSkillOn(sql, skill, batch, actorId);
+    const part = await runSkillOn(sql, directed, batch, actorId);
     result.done += part.done;
     result.failed += part.failed;
     result.skipped += part.skipped;
