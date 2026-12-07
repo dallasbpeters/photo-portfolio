@@ -1,11 +1,11 @@
 import "server-only";
-import { FEED, kitCss, kitFrom } from "./kitCss";
+import { FEED, type FeedKit, kitCss, kitFrom } from "./kitCss";
 
 /**
  * The kit as it is now. The feed is not public (DOCS_FEED_KEY), and is read
  * at most once a minute; the route in front of it is cached at the edge.
  */
-export const liveKitCss = async (): Promise<string> => {
+const liveKit = async (): Promise<FeedKit> => {
   const res = await fetch(FEED, {
     headers: { "x-docs-feed-key": process.env.DOCS_FEED_KEY ?? "" },
     next: { revalidate: 60 },
@@ -14,5 +14,7 @@ export const liveKitCss = async (): Promise<string> => {
   if (!res.ok) {
     throw new Error(`The kit feed answered ${res.status}`);
   }
-  return kitCss(kitFrom(await res.json()));
+  return kitFrom(await res.json());
 };
+
+export const liveKitCss = async (): Promise<string> => kitCss(await liveKit());

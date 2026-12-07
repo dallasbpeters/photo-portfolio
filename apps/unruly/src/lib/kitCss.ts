@@ -14,6 +14,7 @@
 export interface FeedKit {
   components: { source: { className?: string; css: string } }[];
   fonts: string[];
+  logos?: { label: string; url: string }[];
   name: string;
   slug: string;
   updatedAt?: string;
@@ -72,3 +73,7 @@ export const kitFrom = (body: unknown): FeedKit => {
   }
   return kit;
 };
+
+/** The kit's logo: the first one it lists, as the docs show it. */
+export const kitLogo = (kit: FeedKit): string | null =>
+  kit.logos?.[0]?.url ?? null;

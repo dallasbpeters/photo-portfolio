@@ -5,6 +5,7 @@ import { postgresConnector } from "./connectors/postgres";
 import { sampleConnector } from "./connectors/sample";
 import type { StoryConnector } from "./connectors/types";
 import type { Story } from "./model";
+import { withPicture } from "./pictures";
 
 /**
  * Today's stories from the first connector that is set up: the database,
@@ -38,7 +39,12 @@ export const loadBrief = cache(async (): Promise<Brief> => {
     if (stories.length === 0) {
       return samples(`${connector.name} sent no stories`);
     }
-    return { error: null, from: connector.name, sample: false, stories };
+    return {
+      error: null,
+      from: connector.name,
+      sample: false,
+      stories: stories.map(withPicture),
+    };
   } catch (e) {
     return samples(
       `${connector.name} could not be read (${e instanceof Error ? e.message : "unknown error"})`

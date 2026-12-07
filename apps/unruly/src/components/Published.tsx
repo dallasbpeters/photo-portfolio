@@ -81,7 +81,7 @@ export function Published({ drafts }: { drafts: Draft[] }) {
                     </Link>
                     {d.status === "posted" ? null : (
                       <button
-                        className="button button--quiet"
+                        className="button button-teritiary"
                         onClick={() => startDeleting(() => deleteDraft(d.id))}
                         type="button"
                       >

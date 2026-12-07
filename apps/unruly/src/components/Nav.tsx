@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { KitLogo } from "./kit/KitLogo";
 
 const NAV = [
   { href: "/wire", label: "The Wire", match: ["/wire"] },
@@ -14,21 +15,23 @@ const NAV = [
 export function Nav({ open }: { open: number }) {
   const path = usePathname();
   const router = useRouter();
+  const on = (item: (typeof NAV)[number]) =>
+    item.match.some((m) => path.startsWith(m));
   return (
     <nav aria-label="Main" className="nav">
-      <Link className="nav__brand" href="/wire">
-        Unruly
-        <br />
-        <span>Authors</span>
+      <Link
+        aria-label="Unruly Authors, The Wire"
+        className="nav__brand"
+        href="/wire"
+      >
+        <KitLogo className="nav__logo" />
       </Link>
       <ul className="nav__list">
         {NAV.map((item) => (
           <li key={item.href}>
             <Link
-              aria-current={
-                item.match.some((m) => path.startsWith(m)) ? "page" : undefined
-              }
-              className="nav__link"
+              aria-current={on(item) ? "page" : undefined}
+              className={`nav__link ${on(item) ? "button-panel-nav-active" : "button-panel-nav"}`}
               href={item.href}
             >
               {item.label}
@@ -41,7 +44,7 @@ export function Nav({ open }: { open: number }) {
       </ul>
       <div className="nav__foot">
         <button
-          className="button button--quiet button--small"
+          className="button button-teritiary button--small"
           onClick={async () => {
             await authClient.signOut();
             router.replace("/sign-in");

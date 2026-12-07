@@ -99,7 +99,7 @@ export function PostEditor({
     <div className="editor">
       <div aria-label="Editing" className="editor__tools" role="toolbar">
         <button
-          className="button button--quiet"
+          className="button button-teritiary"
           disabled={!editor?.can().undo()}
           onClick={() => editor?.chain().focus().undo().run()}
           type="button"
@@ -107,7 +107,7 @@ export function PostEditor({
           Undo
         </button>
         <button
-          className="button button--quiet"
+          className="button button-teritiary"
           disabled={!editor?.can().redo()}
           onClick={() => editor?.chain().focus().redo().run()}
           type="button"

@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { KitLogo } from "./kit/KitLogo";
 import { LoginBackdrop } from "./LoginBackdrop";
 import "./SignIn.css";
 
@@ -39,13 +40,8 @@ export function SignInForm() {
 
   return (
     <main className="sign-in">
-      <LoginBackdrop />
       <form className="sign-in__card" onSubmit={submit}>
-        <span className="nav__brand">
-          Unruly
-          <br />
-          <span>Authors</span>
-        </span>
+        <KitLogo className="sign-in__logo" />
         <h1 className="heading">
           {mode === "in" ? "Sign in" : "Make an account"}
         </h1>
@@ -93,7 +89,7 @@ export function SignInForm() {
           {mode === "in" ? "Sign in" : "Make my account"}
         </button>
         <button
-          className="button button--quiet"
+          className="button button-teritiary"
           onClick={() => {
             setMode(mode === "in" ? "up" : "in");
             setError(null);
@@ -105,6 +101,9 @@ export function SignInForm() {
             : "Have an account? Sign in"}
         </button>
       </form>
+      <div className="sign-in__art">
+        <LoginBackdrop />
+      </div>
     </main>
   );
 }

@@ -86,20 +86,17 @@ a {
   border-inline-end: 1px solid var(--line);
 }
 
+/* The kit's logo (components/kit/KitLogo.tsx, synced from the kit). */
 .nav__brand {
-  display: inline-block;
+  display: block;
   align-self: flex-start;
-  padding: 0.25rem 0.5rem 0.1rem;
-  font-family: var(--display);
-  font-size: 1.6rem;
-  line-height: 0.9;
-  color: var(--paper);
-  text-decoration: none;
-  background: var(--ink);
+  padding-inline: 0.25rem;
 }
 
-.nav__brand span {
-  color: var(--red);
+.nav__logo {
+  display: block;
+  width: 8.5rem;
+  height: auto;
 }
 
 .nav__list {
@@ -110,24 +107,13 @@ a {
   list-style: none;
 }
 
+/* Each link is the kit's Panel Nav button, or Panel Nav Active for the
+   current screen: the kit decides their look; this lays them out. */
 .nav__link {
   display: flex;
   justify-content: space-between;
-  padding: 0.6rem 0.75rem;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--ink-soft);
+  width: 100%;
   text-decoration: none;
-  border-radius: var(--radius);
-}
-
-.nav__link:hover {
-  background: var(--sunk);
-}
-
-.nav__link[aria-current="page"] {
-  color: var(--ink);
-  background: var(--sunk);
 }
 
 .nav__count {

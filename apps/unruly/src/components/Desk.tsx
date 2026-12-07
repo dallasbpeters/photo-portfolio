@@ -141,7 +141,7 @@ function DraftActions({
               Yes, it's posted
             </button>
             <button
-              className="button button--quiet"
+              className="button button-teritiary"
               onClick={onNotYet}
               type="button"
             >
