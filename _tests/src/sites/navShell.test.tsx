@@ -183,6 +183,14 @@ it("starts the sections under a breadcrumb bar beside the nav", async () => {
   expect(
     Math.abs(surface.getBoundingClientRect().height - win.innerHeight)
   ).toBeLessThan(3);
+  // Sections sit close, as an app's do: no least height, little padding.
+  const sections = [...doc.querySelectorAll<HTMLElement>(".site-section")];
+  expect(
+    Number.parseFloat(win.getComputedStyle(first).paddingTop)
+  ).toBeLessThanOrEqual(40);
+  expect(sections[0]?.getBoundingClientRect().height).toBeLessThan(
+    win.innerHeight * 0.4
+  );
   // The panel with flex settings sits in its flex box.
   expect(surface.closest(".concept-flex-item")).not.toBeNull();
   frame.remove();

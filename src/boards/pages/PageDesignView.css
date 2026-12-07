@@ -168,3 +168,16 @@
 .page-design--nav-shell > .site-story:first-of-type {
   margin-block-start: var(--page-shell-top, 0px);
 }
+
+/* An app shell's sections sit close, as an app's do: no least height and a
+ * third of a website's padding, unless a section sets its own
+ * (siteDocument.ts SHELL_CSS does the same on the published page). */
+.page-design--nav-shell
+> .site-section:not(
+  [data-padding="spacious"],
+  [data-padding="none"],
+  [data-padding="compact"]
+) {
+  min-height: 0;
+  padding: clamp(1.25rem, 3%, 2.5rem);
+}
