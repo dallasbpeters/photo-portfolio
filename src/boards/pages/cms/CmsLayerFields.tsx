@@ -33,8 +33,19 @@ export function CmsLayerFields({ editor }: { editor: Editor }) {
   const cms = useSiteCms();
   const { element, page, setCms } = editor;
   const collections = cms?.content?.collections ?? [];
-  if (!(element && collections.length)) {
+  if (!(element && cms)) {
     return null;
+  }
+  if (!collections.length) {
+    return (
+      <PageSection open title="CMS">
+        <p className="page-builder__hint">
+          {cms.content
+            ? "This site has no collections yet. Make one in the CMS tab on the left. Then pick a field here for each of this layer's properties."
+            : "Loading the site's collections…"}
+        </p>
+      </PageSection>
+    );
   }
   const own = page.cms;
   const list = own?.lists[element.id];

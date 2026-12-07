@@ -135,3 +135,14 @@ it("builds a collection, adds an item, and shows it on a collection page", async
     "Designed words"
   );
 });
+
+it("shows the CMS group on a layer before the site has a collection", async () => {
+  await page.viewport(1440, 900);
+  await mount(design, { boardId: "board" });
+  await click("button", "Move Designed words");
+  await expect
+    .element(
+      page.getByText("This site has no collections yet", { exact: false })
+    )
+    .toBeVisible();
+});
