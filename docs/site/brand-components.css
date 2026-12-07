@@ -6060,7 +6060,7 @@
 .bk-unruly-authors {
 .button-panel-nav-active {
   --button-panel-nav-active-background: #ffffff00;
-  --button-panel-nav-active-color: var(--kit-89670n, #1a2024);
+  --button-panel-nav-active-color: var(--kit-1g4die, #f0e7d2);
   --button-panel-nav-active-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --button-panel-nav-active-font-size: 14px;
   --button-panel-nav-active-font-weight: 600;
@@ -6073,8 +6073,10 @@
   --button-panel-nav-active-border-right-width: 0px;
   --button-panel-nav-active-border-bottom-width: 0px;
   --button-panel-nav-active-shadow: none;
+  --button-panel-nav-active-icon-color: var(--kit-1g4die, #f0e7d2);
+  --button-panel-nav-active-focus-background: var(--kit-y273uq, #1a2024);
   --button-panel-nav-active-focus-ring-color: currentColor;
-  --button-panel-nav-active-focus-ring-width: 2px;
+  --button-panel-nav-active-focus-ring-width: 0px;
 
   box-sizing: border-box;
   background: var(--button-panel-nav-active-background);
@@ -6101,6 +6103,7 @@
   box-shadow: var(--button-panel-nav-active-hover-shadow, var(--button-panel-nav-active-shadow));
 }
 .button-panel-nav-active:focus-visible {
+  background: var(--kit-y273uq, #1a2024) !important;
   outline: var(--button-panel-nav-active-focus-ring-width, 2px) solid var(--button-panel-nav-active-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
@@ -6110,7 +6113,7 @@
 .bk-unruly-authors {
 .button-panel-nav {
   --button-panel-nav-background: #ffffff00;
-  --button-panel-nav-color: var(--kit-89670n, #1a2024);
+  --button-panel-nav-color: var(--kit-1g4die, #f0e7d2);
   --button-panel-nav-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --button-panel-nav-font-size: 14px;
   --button-panel-nav-font-weight: 600;
@@ -6123,8 +6126,10 @@
   --button-panel-nav-border-right-width: 0px;
   --button-panel-nav-border-bottom-width: 0px;
   --button-panel-nav-shadow: none;
+  --button-panel-nav-icon-color: var(--kit-1g4die, #f0e7d2);
+  --button-panel-nav-focus-background: var(--kit-y273uq, #1a2024);
   --button-panel-nav-focus-ring-color: currentColor;
-  --button-panel-nav-focus-ring-width: 2px;
+  --button-panel-nav-focus-ring-width: 0px;
 
   box-sizing: border-box;
   background: var(--button-panel-nav-background);
@@ -6151,6 +6156,7 @@
   box-shadow: var(--button-panel-nav-hover-shadow, var(--button-panel-nav-shadow));
 }
 .button-panel-nav:focus-visible {
+  background: var(--kit-y273uq, #1a2024) !important;
   outline: var(--button-panel-nav-focus-ring-width, 2px) solid var(--button-panel-nav-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
@@ -7766,7 +7772,7 @@
 }
 .bk-unruly-authors {
 .panel-left-panel {
-  --panel-left-panel-background: #ffffff00;
+  --panel-left-panel-background: var(--kit-llr91i, #000000);
   --panel-left-panel-color: var(--kit-qlm8xc, #0b1112);
   --panel-left-panel-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --panel-left-panel-font-size: 14px;
@@ -7774,7 +7780,7 @@
   --panel-left-panel-line-height: 1.25;
   --panel-left-panel-padding: 0px 0px;
   --panel-left-panel-radius: 0px;
-  --panel-left-panel-border: 1px solid #bcbab7;
+  --panel-left-panel-border: 1px solid var(--kit-1i5e5a5, #6a665c);
   --panel-left-panel-border-top-width: 0px;
   --panel-left-panel-border-left-width: 0px;
   --panel-left-panel-border-right-width: 1px;
@@ -7870,7 +7876,7 @@
 .panel-left-panel__header-1 { display: block; height: 40px; width: auto; max-width: 100%; object-fit: contain; }
 .panel-left-panel__body-1 {
   --panel-left-panel__body-1-background: #ffffff00;
-  --panel-left-panel__body-1-color: var(--kit-89670n, #1a2024);
+  --panel-left-panel__body-1-color: var(--kit-1g4die, #f0e7d2);
   --panel-left-panel__body-1-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --panel-left-panel__body-1-font-size: 14px;
   --panel-left-panel__body-1-font-weight: 600;
@@ -7883,8 +7889,10 @@
   --panel-left-panel__body-1-border-right-width: 0px;
   --panel-left-panel__body-1-border-bottom-width: 0px;
   --panel-left-panel__body-1-shadow: none;
+  --panel-left-panel__body-1-icon-color: var(--kit-1g4die, #f0e7d2);
+  --panel-left-panel__body-1-focus-background: var(--kit-y273uq, #1a2024);
   --panel-left-panel__body-1-focus-ring-color: currentColor;
-  --panel-left-panel__body-1-focus-ring-width: 2px;
+  --panel-left-panel__body-1-focus-ring-width: 0px;
 
   box-sizing: border-box;
   background: var(--panel-left-panel__body-1-background);
@@ -7911,6 +7919,7 @@
   box-shadow: var(--panel-left-panel__body-1-hover-shadow, var(--panel-left-panel__body-1-shadow));
 }
 .panel-left-panel__body-1:focus-visible {
+  background: var(--kit-y273uq, #1a2024) !important;
   outline: var(--panel-left-panel__body-1-focus-ring-width, 2px) solid var(--panel-left-panel__body-1-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
@@ -7918,7 +7927,7 @@
 .panel-left-panel__body-1 { flex: 1 1 auto; min-width: 0; }
 .panel-left-panel__body-2 {
   --panel-left-panel__body-2-background: #ffffff00;
-  --panel-left-panel__body-2-color: var(--kit-89670n, #1a2024);
+  --panel-left-panel__body-2-color: var(--kit-1g4die, #f0e7d2);
   --panel-left-panel__body-2-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --panel-left-panel__body-2-font-size: 14px;
   --panel-left-panel__body-2-font-weight: 600;
@@ -7931,8 +7940,10 @@
   --panel-left-panel__body-2-border-right-width: 0px;
   --panel-left-panel__body-2-border-bottom-width: 0px;
   --panel-left-panel__body-2-shadow: none;
+  --panel-left-panel__body-2-icon-color: var(--kit-1g4die, #f0e7d2);
+  --panel-left-panel__body-2-focus-background: var(--kit-y273uq, #1a2024);
   --panel-left-panel__body-2-focus-ring-color: currentColor;
-  --panel-left-panel__body-2-focus-ring-width: 2px;
+  --panel-left-panel__body-2-focus-ring-width: 0px;
 
   box-sizing: border-box;
   background: var(--panel-left-panel__body-2-background);
@@ -7959,6 +7970,7 @@
   box-shadow: var(--panel-left-panel__body-2-hover-shadow, var(--panel-left-panel__body-2-shadow));
 }
 .panel-left-panel__body-2:focus-visible {
+  background: var(--kit-y273uq, #1a2024) !important;
   outline: var(--panel-left-panel__body-2-focus-ring-width, 2px) solid var(--panel-left-panel__body-2-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
@@ -7966,7 +7978,7 @@
 .panel-left-panel__body-2 { flex: 1 1 auto; min-width: 0; }
 .panel-left-panel__body-3 {
   --panel-left-panel__body-3-background: #ffffff00;
-  --panel-left-panel__body-3-color: var(--kit-89670n, #1a2024);
+  --panel-left-panel__body-3-color: var(--kit-1g4die, #f0e7d2);
   --panel-left-panel__body-3-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --panel-left-panel__body-3-font-size: 14px;
   --panel-left-panel__body-3-font-weight: 600;
@@ -7979,8 +7991,10 @@
   --panel-left-panel__body-3-border-right-width: 0px;
   --panel-left-panel__body-3-border-bottom-width: 0px;
   --panel-left-panel__body-3-shadow: none;
+  --panel-left-panel__body-3-icon-color: var(--kit-1g4die, #f0e7d2);
+  --panel-left-panel__body-3-focus-background: var(--kit-y273uq, #1a2024);
   --panel-left-panel__body-3-focus-ring-color: currentColor;
-  --panel-left-panel__body-3-focus-ring-width: 2px;
+  --panel-left-panel__body-3-focus-ring-width: 0px;
 
   box-sizing: border-box;
   background: var(--panel-left-panel__body-3-background);
@@ -8007,6 +8021,7 @@
   box-shadow: var(--panel-left-panel__body-3-hover-shadow, var(--panel-left-panel__body-3-shadow));
 }
 .panel-left-panel__body-3:focus-visible {
+  background: var(--kit-y273uq, #1a2024) !important;
   outline: var(--panel-left-panel__body-3-focus-ring-width, 2px) solid var(--panel-left-panel__body-3-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
@@ -8014,7 +8029,7 @@
 .panel-left-panel__body-3 { flex: 1 1 auto; min-width: 0; }
 .panel-left-panel__body-4 {
   --panel-left-panel__body-4-background: #ffffff00;
-  --panel-left-panel__body-4-color: var(--kit-89670n, #1a2024);
+  --panel-left-panel__body-4-color: var(--kit-1g4die, #f0e7d2);
   --panel-left-panel__body-4-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --panel-left-panel__body-4-font-size: 14px;
   --panel-left-panel__body-4-font-weight: 600;
@@ -8027,8 +8042,10 @@
   --panel-left-panel__body-4-border-right-width: 0px;
   --panel-left-panel__body-4-border-bottom-width: 0px;
   --panel-left-panel__body-4-shadow: none;
+  --panel-left-panel__body-4-icon-color: var(--kit-1g4die, #f0e7d2);
+  --panel-left-panel__body-4-focus-background: var(--kit-y273uq, #1a2024);
   --panel-left-panel__body-4-focus-ring-color: currentColor;
-  --panel-left-panel__body-4-focus-ring-width: 2px;
+  --panel-left-panel__body-4-focus-ring-width: 0px;
 
   box-sizing: border-box;
   background: var(--panel-left-panel__body-4-background);
@@ -8055,6 +8072,7 @@
   box-shadow: var(--panel-left-panel__body-4-hover-shadow, var(--panel-left-panel__body-4-shadow));
 }
 .panel-left-panel__body-4:focus-visible {
+  background: var(--kit-y273uq, #1a2024) !important;
   outline: var(--panel-left-panel__body-4-focus-ring-width, 2px) solid var(--panel-left-panel__body-4-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
@@ -8062,7 +8080,7 @@
 .panel-left-panel__body-4 { flex: 1 1 auto; min-width: 0; }
 .panel-left-panel__body-5 {
   --panel-left-panel__body-5-background: #ffffff00;
-  --panel-left-panel__body-5-color: var(--kit-89670n, #1a2024);
+  --panel-left-panel__body-5-color: var(--kit-1g4die, #f0e7d2);
   --panel-left-panel__body-5-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --panel-left-panel__body-5-font-size: 14px;
   --panel-left-panel__body-5-font-weight: 600;
@@ -8075,8 +8093,10 @@
   --panel-left-panel__body-5-border-right-width: 0px;
   --panel-left-panel__body-5-border-bottom-width: 0px;
   --panel-left-panel__body-5-shadow: none;
+  --panel-left-panel__body-5-icon-color: var(--kit-1g4die, #f0e7d2);
+  --panel-left-panel__body-5-focus-background: var(--kit-y273uq, #1a2024);
   --panel-left-panel__body-5-focus-ring-color: currentColor;
-  --panel-left-panel__body-5-focus-ring-width: 2px;
+  --panel-left-panel__body-5-focus-ring-width: 0px;
 
   box-sizing: border-box;
   background: var(--panel-left-panel__body-5-background);
@@ -8103,6 +8123,7 @@
   box-shadow: var(--panel-left-panel__body-5-hover-shadow, var(--panel-left-panel__body-5-shadow));
 }
 .panel-left-panel__body-5:focus-visible {
+  background: var(--kit-y273uq, #1a2024) !important;
   outline: var(--panel-left-panel__body-5-focus-ring-width, 2px) solid var(--panel-left-panel__body-5-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
@@ -8110,7 +8131,7 @@
 .panel-left-panel__body-5 { flex: 1 1 auto; min-width: 0; }
 .panel-left-panel__body-6 {
   --panel-left-panel__body-6-background: #ffffff00;
-  --panel-left-panel__body-6-color: var(--kit-89670n, #1a2024);
+  --panel-left-panel__body-6-color: var(--kit-1g4die, #f0e7d2);
   --panel-left-panel__body-6-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --panel-left-panel__body-6-font-size: 14px;
   --panel-left-panel__body-6-font-weight: 600;
@@ -8123,8 +8144,10 @@
   --panel-left-panel__body-6-border-right-width: 0px;
   --panel-left-panel__body-6-border-bottom-width: 0px;
   --panel-left-panel__body-6-shadow: none;
+  --panel-left-panel__body-6-icon-color: var(--kit-1g4die, #f0e7d2);
+  --panel-left-panel__body-6-focus-background: var(--kit-y273uq, #1a2024);
   --panel-left-panel__body-6-focus-ring-color: currentColor;
-  --panel-left-panel__body-6-focus-ring-width: 2px;
+  --panel-left-panel__body-6-focus-ring-width: 0px;
 
   box-sizing: border-box;
   background: var(--panel-left-panel__body-6-background);
@@ -8151,6 +8174,7 @@
   box-shadow: var(--panel-left-panel__body-6-hover-shadow, var(--panel-left-panel__body-6-shadow));
 }
 .panel-left-panel__body-6:focus-visible {
+  background: var(--kit-y273uq, #1a2024) !important;
   outline: var(--panel-left-panel__body-6-focus-ring-width, 2px) solid var(--panel-left-panel__body-6-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
@@ -8158,7 +8182,7 @@
 .panel-left-panel__body-6 { flex: 1 1 auto; min-width: 0; }
 .panel-left-panel__body-7 {
   --panel-left-panel__body-7-background: #ffffff00;
-  --panel-left-panel__body-7-color: var(--kit-89670n, #1a2024);
+  --panel-left-panel__body-7-color: var(--kit-1g4die, #f0e7d2);
   --panel-left-panel__body-7-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --panel-left-panel__body-7-font-size: 14px;
   --panel-left-panel__body-7-font-weight: 600;
@@ -8171,8 +8195,10 @@
   --panel-left-panel__body-7-border-right-width: 0px;
   --panel-left-panel__body-7-border-bottom-width: 0px;
   --panel-left-panel__body-7-shadow: none;
+  --panel-left-panel__body-7-icon-color: var(--kit-1g4die, #f0e7d2);
+  --panel-left-panel__body-7-focus-background: var(--kit-y273uq, #1a2024);
   --panel-left-panel__body-7-focus-ring-color: currentColor;
-  --panel-left-panel__body-7-focus-ring-width: 2px;
+  --panel-left-panel__body-7-focus-ring-width: 0px;
 
   box-sizing: border-box;
   background: var(--panel-left-panel__body-7-background);
@@ -8199,6 +8225,7 @@
   box-shadow: var(--panel-left-panel__body-7-hover-shadow, var(--panel-left-panel__body-7-shadow));
 }
 .panel-left-panel__body-7:focus-visible {
+  background: var(--kit-y273uq, #1a2024) !important;
   outline: var(--panel-left-panel__body-7-focus-ring-width, 2px) solid var(--panel-left-panel__body-7-focus-ring-color, currentColor);
   outline-offset: 2px;
 }
@@ -8206,7 +8233,7 @@
 .panel-left-panel__body-7 { flex: 1 1 auto; min-width: 0; }
 .panel-left-panel__footer-1 {
   --panel-left-panel__footer-1-background: transparent;
-  --panel-left-panel__footer-1-color: var(--kit-qlm8xc, #0b1112);
+  --panel-left-panel__footer-1-color: var(--kit-1g4die, #f0e7d2);
   --panel-left-panel__footer-1-font-family: var(--kit-font-fk3j2te, "Public Sans", ui-sans-serif, system-ui, sans-serif);
   --panel-left-panel__footer-1-font-size: 14px;
   --panel-left-panel__footer-1-font-weight: 400;
@@ -8239,24 +8266,25 @@
   box-shadow: var(--panel-left-panel__footer-1-shadow);
 }
 .panel-left-panel__hide-1 {
-  --panel-left-panel__hide-1-background: var(--kit-1f3kt7o, #f6efdf);
-  --panel-left-panel__hide-1-color: var(--kit-qlm8xc, #0b1112);
+  --panel-left-panel__hide-1-background: var(--kit-qlm8xc, #0b1112);
+  --panel-left-panel__hide-1-color: var(--kit-1f3kt7o, #f6efdf);
   --panel-left-panel__hide-1-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --panel-left-panel__hide-1-font-size: 14px;
   --panel-left-panel__hide-1-font-weight: 600;
   --panel-left-panel__hide-1-line-height: 1.25;
-  --panel-left-panel__hide-1-padding: 12px 12px;
-  --panel-left-panel__hide-1-radius: 6px;
-  --panel-left-panel__hide-1-border: 0px solid var(--kit-oa32c0, #9e9a92);
+  --panel-left-panel__hide-1-padding: 10px 18px;
+  --panel-left-panel__hide-1-radius: 4px;
+  --panel-left-panel__hide-1-border: 1px solid var(--kit-1i5e5a5, #6a665c);
   --panel-left-panel__hide-1-border-top-width: 1px;
   --panel-left-panel__hide-1-border-left-width: 1px;
   --panel-left-panel__hide-1-border-right-width: 1px;
   --panel-left-panel__hide-1-border-bottom-width: 1px;
-  --panel-left-panel__hide-1-shadow: none;
-  --panel-left-panel__hide-1-icon-color: var(--kit-qlm8xc, #0b1112);
+  --panel-left-panel__hide-1-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--kit-hmdm3n, #f0e7d2) 22%, transparent);
+  --panel-left-panel__hide-1-icon-color: var(--kit-1f3kt7o, #f6efdf);
   --panel-left-panel__hide-1-icon-size: 16px;
-  --panel-left-panel__hide-1-hover-background: #e4e7ec;
-  --panel-left-panel__hide-1-focus-ring-color: currentColor;
+  --panel-left-panel__hide-1-hover-background: var(--kit-7rs0zn, #9d2d24);
+  --panel-left-panel__hide-1-hover-color: var(--kit-1g4die, #f0e7d2);
+  --panel-left-panel__hide-1-focus-ring-color: var(--kit-7rs0zn, #9d2d24);
   --panel-left-panel__hide-1-focus-ring-width: 2px;
 
   box-sizing: border-box;
@@ -8289,7 +8317,7 @@
 }
 .panel-left-panel__hide-1 { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex-shrink: 0; white-space: nowrap; }
 .panel-left-panel__hide-1__icon { flex: none; color: var(--panel-left-panel__hide-1-icon-color, currentColor); }
-.panel-left-panel__hide-1 { padding: 12px; }
+.panel-left-panel__hide-1 { padding: 10px; }
 }
 .bk-unruly-authors {
 .upload-primary {
