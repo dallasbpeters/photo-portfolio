@@ -23,6 +23,7 @@ import {
   pageModuleScript,
 } from "./framerPagePlayback";
 import { runNavInset } from "./navInset";
+import { runPanelToggles } from "./panelToggle";
 import { runSky } from "./skyRuntime";
 import { runStory } from "./storyRuntime";
 import { bindVideoPlayer } from "./videoRuntime";
@@ -45,6 +46,8 @@ export interface SiteDocumentInput {
   layouts: LayoutMarkup[];
   /** Side navs the sections make room for (config/pageNavInset.ts). */
   navIds?: string[];
+  /** The canvas is only a side nav: it stays in view beside the sections. */
+  navShell?: boolean;
   route: PageRoute;
   sectionParts?: { hero: string; content: string };
   /** The site's name, shown after the page title. */
@@ -100,8 +103,30 @@ const navInsetScript = (input: SiteDocumentInput) =>
     ? `\n<script>(${runNavInset.toString()})(document,${JSON.stringify(input.navIds)},document.documentElement);</script>`
     : "";
 
-const heroCss = (input: { sectionParts?: unknown }) =>
-  input.sectionParts ? `\n${HERO_CSS}` : "";
+/**
+ * An app shell (config/pageNavInset.ts isNavShell): on a desktop window the
+ * canvas is a sidebar one window tall that stays put, and the sections start
+ * at the top beside it. Only the nav takes clicks; the rest of the canvas is
+ * see-through.
+ */
+const SHELL_CSS = `@media (min-width:${BREAKPOINT_BELOW.tablet}px){.site-hero-wrap[data-nav-shell]{position:sticky!important;top:0;z-index:2;height:100vh;margin-bottom:-100vh;overflow:hidden;pointer-events:none}.site-hero-wrap[data-nav-shell] .page-design__sheet{background:transparent!important}.site-hero-wrap[data-nav-shell] [data-page-layer]{pointer-events:auto}}`;
+
+const shellMark = (input: SiteDocumentInput) =>
+  input.navShell ? " data-nav-shell" : "";
+
+/** Side panels' fold buttons, on a page that has one (panelToggle.ts). */
+const panelScript = (input: SiteDocumentInput) =>
+  [
+    ...input.layouts.map((layout) => layout.html),
+    input.sectionParts?.hero ?? "",
+    input.sectionParts?.content ?? "",
+  ].some((html) => html.includes("concept-panel__trigger"))
+    ? `\n<script>(${runPanelToggles.toString()})(document);</script>`
+    : "";
+
+const heroCss = (input: { navShell?: boolean; sectionParts?: unknown }) =>
+  (input.sectionParts ? `\n${HERO_CSS}` : "") +
+  (input.sectionParts && input.navShell ? `\n${SHELL_CSS}` : "");
 const FIT_SCRIPT = `(()=>{const need=v=>{const s=v.querySelector(".page-design__sheet"),w0=v.closest(".site-hero-wrap"),h=w0?.querySelector(".site-section--hero"),c=h?.querySelector(".site-section__copy"),k=v.clientWidth/(Number(s?.dataset.pageWidth)||1);let n=(s?.offsetHeight||0)*k;if(c&&v.clientHeight){const st=getComputedStyle(h),words=c.offsetHeight+parseFloat(st.paddingTop)+parseFloat(st.paddingBottom),below=1-Math.min(.9,h.offsetTop/w0.clientHeight);n=Math.max(n,Math.ceil(words/below))}return n},fit=v=>{const s=v.querySelector(".page-design__sheet"),w=Number(s?.dataset.pageWidth);if(w>0&&v.clientWidth){s.style.transform="scale("+v.clientWidth/w+")";v.style.minHeight="";const n=need(v);if(n>v.clientHeight+1)v.style.minHeight=n+"px"}};const views=document.querySelectorAll(".site-layout .page-design__viewport");if("ResizeObserver"in window){const observer=new ResizeObserver(entries=>entries.forEach(entry=>fit(entry.target)));views.forEach(v=>observer.observe(v))}else{addEventListener("resize",()=>views.forEach(fit))}views.forEach(fit)})();`;
 
 /**
@@ -211,7 +236,7 @@ export const siteDocument = (input: SiteDocumentInput): string => {
     )
     .join("\n");
   if (input.sectionParts) {
-    body = `<div class="site-hero-wrap" style="position:relative">${body}${input.sectionParts.hero}</div>${input.sectionParts.content}`;
+    body = `<div class="site-hero-wrap"${shellMark(input)} style="position:relative">${body}${input.sectionParts.hero}</div>${input.sectionParts.content}`;
   }
   const pageModules = usesPageModules(input);
   if (pageModules) {
@@ -248,7 +273,7 @@ export const siteDocument = (input: SiteDocumentInput): string => {
   const interactions = input.interactions
     ? `\n<script>${pageInteractionsScript(input.interactions)}</script>`
     : "";
-  const html = `<!doctype html>\n<html lang="en">\n<head>\n${playbackHead(pageModules, input.inlinePreview)}${head.join("\n")}${effects.css ? `\n${effects.css}` : ""}${motion.css}\n</head>\n<body>\n${body}\n<script>${FIT_SCRIPT}</script>${input.sectionParts ? `<script>document.addEventListener("click",${scrollToSection.toString()},true);</script>` : ""}${artwork}${story}${effects.script}${motion.script}${states}${interactions}${navInsetScript(input)}${pageModules ? pageModuleScript : ""}\n</body>\n</html>\n`;
+  const html = `<!doctype html>\n<html lang="en">\n<head>\n${playbackHead(pageModules, input.inlinePreview)}${head.join("\n")}${effects.css ? `\n${effects.css}` : ""}${motion.css}\n</head>\n<body>\n${body}\n<script>${FIT_SCRIPT}</script>${input.sectionParts ? `<script>document.addEventListener("click",${scrollToSection.toString()},true);</script>` : ""}${artwork}${story}${effects.script}${motion.script}${states}${interactions}${navInsetScript(input)}${panelScript(input)}${pageModules ? pageModuleScript : ""}\n</body>\n</html>\n`;
   if (!pageModules || input.inlinePreview) {
     return html;
   }

@@ -1,0 +1,101 @@
+import "../../../src/index.css";
+import { expect, it } from "vitest";
+import {
+  createConcept,
+  createConceptElement,
+} from "../../../config/conceptDefaults.js";
+import type { PageDesign } from "../../../config/pageDesign.js";
+import { isNavShell } from "../../../config/pageNavInset.js";
+import { cleanPageSections } from "../../../config/pageSections.js";
+import { renderSitePage } from "../../../src/sites/renderSitePage";
+
+/**
+ * A page whose canvas is only a side nav, as Unruly Authors' is: on the
+ * published page the nav stays in view, the sections start at the top beside
+ * it, and its fold button folds it.
+ */
+
+const handle = { ...createConceptElement("button"), text: "Fold" };
+const link = { ...createConceptElement("button"), text: "The Wire" };
+const nav = {
+  ...createConceptElement("panel"),
+  slots: {
+    body: { elements: [link] },
+    hide: { elements: [handle] },
+  },
+  text: "",
+};
+const page: PageDesign = {
+  boxes: { [nav.id]: { height: 240, width: 360, x: 24, y: 24 } },
+  concept: { ...createConcept(), elements: [nav] },
+  grid: {
+    cells: { [nav.id]: { column: 1, columnSpan: 1, row: 1, rowSpan: 1 } },
+    columns: "panel 1fr",
+    enabled: true,
+    gap: 0,
+    rows: "1fr",
+  },
+  height: 900,
+  kitId: null,
+  sections: cleanPageSections([
+    { heading: "The Wire", id: "a", placement: "section" },
+    { heading: "On your desk", id: "b", placement: "section" },
+  ]),
+  version: 1,
+  width: 1440,
+};
+
+it("calls a canvas with only a docked nav an app shell", () => {
+  expect(isNavShell(page)).toBe(true);
+  const other = createConceptElement("text");
+  expect(
+    isNavShell({
+      ...page,
+      concept: { ...page.concept, elements: [nav, other] },
+    })
+  ).toBe(false);
+  expect(isNavShell({ ...page, sections: [] })).toBe(false);
+});
+
+it("keeps the nav in view beside the sections, and folds it", async () => {
+  const html = await renderSitePage(
+    { ...page, route: { description: "", home: true, slug: "x", title: "X" } },
+    { inlinePreview: true, pageHref: () => "#", siteName: "" }
+  );
+  const frame = document.createElement("iframe");
+  frame.style.cssText = "width:1400px;height:700px";
+  frame.srcdoc = html;
+  document.body.append(frame);
+  await new Promise((done) => frame.addEventListener("load", done));
+  await new Promise((done) => setTimeout(done, 300));
+  const doc = frame.contentDocument as Document;
+  const win = frame.contentWindow as Window;
+  const layer = doc.querySelector(
+    `.site-layout--desktop [data-page-layer="${nav.id}"]`
+  ) as HTMLElement;
+  const first = doc.querySelector(".site-section") as HTMLElement;
+  const navRight = layer.getBoundingClientRect().right;
+  expect(navRight).toBeGreaterThan(0);
+  // The first section starts at the top, right of the nav.
+  expect(Math.round(first.getBoundingClientRect().top)).toBe(0);
+  expect(first.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+    navRight - 1
+  );
+  // Scrolled down, the nav is still there.
+  win.scrollTo(0, 600);
+  await new Promise((done) => setTimeout(done, 50));
+  expect(Math.round(layer.getBoundingClientRect().top)).toBe(0);
+
+  // The fold button folds the panel and opens it again.
+  const panel = doc.querySelector(
+    ".site-layout--desktop .concept-panel"
+  ) as HTMLElement;
+  const trigger = panel.querySelector(".concept-panel__trigger") as HTMLElement;
+  trigger.click();
+  expect(panel.querySelector(":scope > .concept-panel__inner")).toBeNull();
+  expect(trigger.getAttribute("aria-expanded")).toBe("false");
+  trigger.click();
+  expect(panel.querySelector(":scope > .concept-panel__inner")).not.toBeNull();
+  expect(trigger.getAttribute("aria-expanded")).toBe("true");
+  frame.remove();
+});

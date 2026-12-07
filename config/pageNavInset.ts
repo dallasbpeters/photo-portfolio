@@ -46,3 +46,19 @@ export const dockedNavIds = (page: PageDesign): string[] => {
     })
     .map((el) => el.id);
 };
+
+/**
+ * True when the page's canvas holds nothing but its docked side navs: an
+ * app shell. The canvas is then a sidebar that stays in view while the
+ * sections scroll beside it, rather than a first screen of empty page with
+ * the sections below it.
+ */
+export const isNavShell = (page: PageDesign): boolean => {
+  const navs = dockedNavIds(page);
+  const elements = stepsOf(page.concept)[0]?.elements ?? [];
+  return (
+    navs.length > 0 &&
+    Boolean(page.sections?.length) &&
+    elements.every((el) => navs.includes(el.id))
+  );
+};

@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { styledPage } from "../../config/kitStyledPage.js";
 import { type PageDesign, pageDesignOf } from "../../config/pageDesign.js";
 import { sitePageId } from "../../config/sanityPage.js";
 import { applySitePage } from "../../config/sanityPageApply.js";
@@ -162,7 +163,9 @@ export const handleLiveSite = async (
   const kit = page.kitId ? await loadKit(sql, page.kitId) : null;
   res.setHeader("Cache-Control", "public, max-age=0, s-maxage=60");
   return res.status(200).json({
-    page,
+    // Drawn with the kit's component styles as they are now, as the builder
+    // and its preview draw it (config/kitStyledPage.ts).
+    page: styledPage(page, kit?.resolvedDoc.componentStyles ?? []),
     palette: kit?.resolvedDoc.palette ?? [],
     routes: found.routes,
     site,
