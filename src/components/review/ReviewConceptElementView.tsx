@@ -197,12 +197,8 @@ const BARE_FIELD: CSSProperties = {
 
 /** Fields drawn with a faint outline until they are given a border. */
 const OUTLINED = new Set(["input", "select", "textarea"]);
-
-/** A text area as tall as its words, three rows to sixteen. */
-const MIN_ROWS = 3;
-const MAX_ROWS = 16;
 const textareaRows = (text: string) =>
-  Math.min(MAX_ROWS, Math.max(MIN_ROWS, text.split("\n").length + 1));
+  Math.min(16, Math.max(3, text.split("\n").length + 1));
 const FAINT_OUTLINE =
   "1px solid color-mix(in srgb, currentColor 25%, transparent)";
 
