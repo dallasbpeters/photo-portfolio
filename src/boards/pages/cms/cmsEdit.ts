@@ -166,6 +166,7 @@ const TEXT_TYPES: CmsFieldType[] = [
   "color",
   // Shown as the referenced item's title (cmsBinding.ts withReferenceTitles).
   "reference",
+  "select",
 ];
 
 /** The fields a layer can show, as choices for a select. */

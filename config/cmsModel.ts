@@ -19,6 +19,7 @@ export const CMS_FIELD_TYPES = [
   "toggle",
   "color",
   "reference",
+  "select",
 ] as const;
 export type CmsFieldType = (typeof CMS_FIELD_TYPES)[number];
 
@@ -28,6 +29,8 @@ export interface CmsField {
   /** Stable key the values are stored under; survives a rename. */
   id: string;
   name: string;
+  /** For a select: the choices an item picks one of, in order. */
+  options?: string[];
   type: CmsFieldType;
 }
 
@@ -68,6 +71,7 @@ const MAX_NAME = 80;
 const MAX_TEXT = 4000;
 const MAX_RICH_TEXT = 100_000;
 const MAX_URL = 2000;
+const MAX_OPTIONS = 50;
 const FIELD_ID = /^[a-z][a-zA-Z0-9]{0,39}$/;
 const DATE = /^\d{4}-\d{2}-\d{2}(T[\d:.]+Z?)?$/;
 const NOT_WORD = /[^a-zA-Z0-9 ]/g;
@@ -119,6 +123,18 @@ const safeUrl = (value: unknown): string | null => {
   }
 };
 
+/** A select's choices: trimmed, unique, none empty. */
+export const cleanOptions = (value: unknown): string[] => {
+  const out: string[] = [];
+  for (const raw of Array.isArray(value) ? value : []) {
+    const option = text(raw, MAX_NAME).trim();
+    if (option && !out.includes(option) && out.length < MAX_OPTIONS) {
+      out.push(option);
+    }
+  }
+  return out;
+};
+
 export const cleanField = (value: unknown): CmsField | null => {
   if (!isRecord(value)) {
     return null;
@@ -138,7 +154,14 @@ export const cleanField = (value: unknown): CmsField | null => {
     type === "reference" && typeof value.collectionId === "string"
       ? value.collectionId.slice(0, 64)
       : undefined;
-  return { id, name, type, ...(collectionId ? { collectionId } : {}) };
+  const options = type === "select" ? cleanOptions(value.options) : undefined;
+  return {
+    id,
+    name,
+    type,
+    ...(collectionId ? { collectionId } : {}),
+    ...(options ? { options } : {}),
+  };
 };
 
 /** Fields with unique keys, in order; "title" and "slug" are built in. */
@@ -199,6 +222,11 @@ export const cleanValue = (field: CmsField, value: unknown): CmsValue => {
         : null;
     case "reference":
       return typeof value === "string" ? value.slice(0, 64) || null : null;
+    case "select":
+      // One of its options, or none: a removed option leaves items blank.
+      return typeof value === "string" && field.options?.includes(value)
+        ? value
+        : null;
     default:
       return null;
   }

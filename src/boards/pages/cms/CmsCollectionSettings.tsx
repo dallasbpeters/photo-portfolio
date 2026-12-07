@@ -7,6 +7,7 @@ import {
   type CmsFieldType,
   fieldIdOf,
 } from "../../../../config/cmsModel.js";
+import { CmsSelectOptions } from "./CmsSelectOptions";
 import type { SiteCmsValue } from "./SiteCms";
 
 /**
@@ -23,6 +24,7 @@ export const TYPE_LABEL: Record<CmsFieldType, string> = {
   number: "Number",
   reference: "Reference",
   richText: "Rich text",
+  select: "Select",
   text: "Text",
   toggle: "Toggle",
 };
@@ -33,16 +35,20 @@ function FieldRow({
   first,
   last,
   onMove,
+  onOptions,
   onRemove,
   onRename,
+  onRenameOption,
   refName,
 }: {
   field: CmsField;
   first: boolean;
   last: boolean;
   onMove: (by: -1 | 1) => void;
+  onOptions: (options: string[]) => void;
   onRemove: () => void;
   onRename: (name: string) => void;
+  onRenameOption: (from: string, to: string) => void;
   refName?: string;
 }) {
   return (
@@ -88,6 +94,15 @@ function FieldRow({
       >
         <Trash2 aria-hidden size={14} />
       </button>
+      {field.type === "select" ? (
+        <div className="cms-fields__more">
+          <CmsSelectOptions
+            field={field}
+            onChange={onOptions}
+            onRename={onRenameOption}
+          />
+        </div>
+      ) : null}
     </li>
   );
 }
@@ -126,6 +141,7 @@ function AddField({
               name: name.trim(),
               type,
               ...(ref ? { collectionId: ref } : {}),
+              ...(type === "select" ? { options: [] } : {}),
             },
           ],
         });
@@ -188,6 +204,30 @@ export function CmsCollectionSettings({
   const save = (next: Partial<CmsCollection>) =>
     void cms.saveCollection({ ...collection, ...next });
   const { fields } = collection;
+  const withField = (id: string, change: Partial<CmsField>) =>
+    fields.map((f) => (f.id === id ? { ...f, ...change } : f));
+  // A renamed option is renamed on the items that picked it too, after the
+  // field allows the new name; before, the save would drop it.
+  const renameOption = async (field: CmsField, from: string, to: string) => {
+    const options = (field.options ?? []).map((o) => (o === from ? to : o));
+    const saved = await cms.saveCollection({
+      ...collection,
+      fields: withField(field.id, { options }),
+    });
+    if (!saved) {
+      return;
+    }
+    const picked = (cms.content?.items ?? []).filter(
+      (i) => i.collectionId === collection.id && i.values[field.id] === from
+    );
+    for (const item of picked) {
+      // biome-ignore lint/performance/noAwaitInLoops: one save at a time, so the count is true and the API is not flooded
+      await cms.saveItem({
+        ...item,
+        values: { ...item.values, [field.id]: to },
+      });
+    }
+  };
   const move = (index: number, by: -1 | 1) => {
     const next = [...fields];
     const [field] = next.splice(index, 1);
@@ -245,15 +285,17 @@ export function CmsCollectionSettings({
                 key={field.id}
                 last={index === fields.length - 1}
                 onMove={(by) => move(index, by)}
+                onOptions={(options) =>
+                  save({ fields: withField(field.id, { options }) })
+                }
                 onRemove={() =>
                   save({ fields: fields.filter((f) => f.id !== field.id) })
                 }
                 onRename={(name) =>
-                  save({
-                    fields: fields.map((f) =>
-                      f.id === field.id ? { ...f, name } : f
-                    ),
-                  })
+                  save({ fields: withField(field.id, { name }) })
+                }
+                onRenameOption={(from, to) =>
+                  void renameOption(field, from, to)
                 }
                 refName={
                   field.type === "reference"

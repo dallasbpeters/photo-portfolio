@@ -36,6 +36,11 @@ const saveCmsCollection: AgentToolDef = {
         items: obj(
           {
             name: str("The field's name, like Summary or Cover image"),
+            options: {
+              description: "For a select field: its choices, in order",
+              items: { type: "string" },
+              type: "array",
+            },
             references: str("For a reference field: the collection's id"),
             type: { enum: [...CMS_FIELD_TYPES], type: "string" },
           },
@@ -53,7 +58,7 @@ const saveCmsCollection: AgentToolDef = {
 
 const saveCmsItem: AgentToolDef = {
   description:
-    "Write a CMS item: a new one in a collection, or change one (give itemId). Values are by field name or id: words for text, plain paragraphs (blank lines between) for rich text, an https address for an image or link, YYYY-MM-DD for a date, a number, true or false for a toggle, a hex for a color, and an item's id or title for a reference. Set published to put it on the site; it stays a draft otherwise. Never invent facts, quotes or numbers: write what the owner gave or what is on the board.",
+    "Write a CMS item: a new one in a collection, or change one (give itemId). Values are by field name or id: words for text, plain paragraphs (blank lines between) for rich text, an https address for an image or link, YYYY-MM-DD for a date, a number, true or false for a toggle, a hex for a color, an item's id or title for a reference, and one of its options for a select. Set published to put it on the site; it stays a draft otherwise. Never invent facts, quotes or numbers: write what the owner gave or what is on the board.",
   input_schema: obj(
     {
       collectionId: str("The collection, for a new item"),

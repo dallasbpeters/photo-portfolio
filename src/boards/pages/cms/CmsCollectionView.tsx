@@ -4,6 +4,7 @@ import type { BrandKitDoc } from "../../../../config/brandKit.js";
 import type { CmsItem } from "../../../../config/cmsModel.js";
 import { isSanityCollection } from "../../../../config/sanityCms.js";
 import type { NewItem } from "../../../services/siteCmsService";
+import { CmsBatchEdit } from "./CmsBatchEdit";
 import { CmsCollectionSettings } from "./CmsCollectionSettings";
 import { CmsItemForm } from "./CmsItemForm";
 import { SanityCollectionView } from "./SanityCollectionView";
@@ -38,19 +39,24 @@ const listed = (items: readonly CmsItem[], query: string, show: Show) => {
 
 /** The items: search, a status filter, and one row per item. */
 function ItemList({
+  checked,
   editing,
   items,
+  onCheck,
   onNew,
   onPick,
 }: {
+  checked: ReadonlySet<string>;
   editing: string | null;
   items: readonly CmsItem[];
+  onCheck: (ids: string[], on: boolean) => void;
   onNew: () => void;
   onPick: (id: string) => void;
 }) {
   const [query, setQuery] = useState("");
   const [show, setShow] = useState<Show>("all");
   const shown = listed(items, query, show);
+  const allChecked = shown.length > 0 && shown.every((i) => checked.has(i.id));
   return (
     <section aria-label="Items" className="cms-list">
       <button
@@ -90,9 +96,32 @@ function ItemList({
         ))}
       </fieldset>
       {shown.length ? (
+        <label className="cms-list__all">
+          <input
+            checked={allChecked}
+            onChange={(e) =>
+              onCheck(
+                shown.map((i) => i.id),
+                e.target.checked
+              )
+            }
+            type="checkbox"
+          />
+          {allChecked ? "Uncheck all shown" : `Check all ${shown.length} shown`}
+        </label>
+      ) : null}
+      {shown.length ? (
         <ul className="cms-list__items">
           {shown.map((item) => (
-            <li key={item.id}>
+            <li className="cms-list__row" key={item.id}>
+              <label className="cms-list__check">
+                <input
+                  aria-label={`Check ${item.title || "Untitled"}`}
+                  checked={checked.has(item.id)}
+                  onChange={(e) => onCheck([item.id], e.target.checked)}
+                  type="checkbox"
+                />
+              </label>
               <button
                 aria-pressed={editing === item.id}
                 className="cms-list__item"
@@ -153,6 +182,20 @@ export function CmsCollectionView({
   const [dirty, setDirty] = useState(false);
   // An item asked for while another has unsaved changes.
   const [waiting, setWaiting] = useState<string | "new" | null>(null);
+  // Items checked in the list, for changing many at once.
+  const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
+  const check = (ids: string[], on: boolean) =>
+    setChecked((now) => {
+      const next = new Set(now);
+      for (const id of ids) {
+        if (on) {
+          next.add(id);
+        } else {
+          next.delete(id);
+        }
+      }
+      return next;
+    });
   if (!collection) {
     return null;
   }
@@ -170,6 +213,7 @@ export function CmsCollectionView({
     .filter((i) => i.collectionId === collection.id)
     .sort((a, b) => a.sortOrder - b.sortOrder);
   const open = items.find((i) => i.id === editing) ?? null;
+  const batch = items.filter((i) => checked.has(i.id));
   const go = (next: string | "new") => {
     if (dirty && next !== editing) {
       setWaiting(next);
@@ -223,8 +267,10 @@ export function CmsCollectionView({
       ) : (
         <div className="cms__body">
           <ItemList
+            checked={checked}
             editing={editing}
             items={items}
+            onCheck={check}
             onNew={() => go("new")}
             onPick={go}
           />
@@ -252,7 +298,16 @@ export function CmsCollectionView({
                 </button>
               </div>
             ) : null}
-            {editing ? (
+            {batch.length ? (
+              <CmsBatchEdit
+                brandDoc={brandDoc}
+                cms={cms}
+                collection={collection}
+                items={batch}
+                onDone={() => setChecked(new Set())}
+              />
+            ) : null}
+            {!batch.length && editing ? (
               <CmsItemForm
                 brandDoc={brandDoc}
                 collection={collection}
@@ -272,7 +327,8 @@ export function CmsCollectionView({
                 onDuplicate={(draft) => void save(copyOf(draft, items.length))}
                 onSave={save}
               />
-            ) : (
+            ) : null}
+            {batch.length || editing ? null : (
               <div className="cms__empty">
                 <p>Pick an item to edit it, or start a new one.</p>
               </div>

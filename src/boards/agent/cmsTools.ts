@@ -6,7 +6,11 @@ import type {
   CmsItemStatus,
   CmsValue,
 } from "../../../config/cmsModel.js";
-import { CMS_FIELD_TYPES, fieldIdOf } from "../../../config/cmsModel.js";
+import {
+  CMS_FIELD_TYPES,
+  cleanOptions,
+  fieldIdOf,
+} from "../../../config/cmsModel.js";
 import { slugify } from "../../../config/pageRoute.js";
 import { isSanityCollection } from "../../../config/sanityCms.js";
 import { siteCmsApi } from "../../services/siteCmsService";
@@ -44,6 +48,7 @@ const readCms = async (ctx: MemoryToolContext) => {
         name: f.name,
         type: f.type,
         ...(f.collectionId ? { references: f.collectionId } : {}),
+        ...(f.options ? { options: f.options } : {}),
       })),
       id: c.id,
       items: items
@@ -87,6 +92,7 @@ const fieldsToAdd = (raw: unknown, existing: CmsField[]): CmsField[] => {
         ...(type === "reference" && typeof f.references === "string"
           ? { collectionId: f.references }
           : {}),
+        ...(type === "select" ? { options: cleanOptions(f.options) } : {}),
       },
     ];
   });
@@ -158,6 +164,16 @@ const valueFor = (
     }
     case "richText":
       return richText(String(raw));
+    case "select": {
+      const words = String(raw).toLowerCase();
+      const option = field.options?.find((o) => o.toLowerCase() === words);
+      if (!option) {
+        throw new Error(
+          `${field.name} is one of: ${(field.options ?? []).join(", ")}`
+        );
+      }
+      return option;
+    }
     case "reference": {
       const words = String(raw);
       const target = items.find(

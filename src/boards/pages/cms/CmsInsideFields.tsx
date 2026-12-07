@@ -142,7 +142,7 @@ export function TabsFilterFields({
   const fields = [
     { label: "Title", value: "title" },
     ...(collection?.fields ?? [])
-      .filter((f) => ["text", "reference", "toggle"].includes(f.type))
+      .filter((f) => ["text", "reference", "select", "toggle"].includes(f.type))
       .map((f) => ({ label: f.name, value: f.id })),
   ];
   return (

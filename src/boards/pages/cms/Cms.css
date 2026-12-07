@@ -816,3 +816,77 @@
   white-space: nowrap;
   clip-path: inset(50%);
 }
+
+/* A select field's options, under its row in Settings. */
+.cms-fields__more {
+  grid-column: 1 / -1;
+  padding-block: 0.25rem 0.5rem;
+  padding-inline-start: 1rem;
+}
+.cms-options {
+  display: grid;
+  gap: 0.375rem;
+}
+.cms-options__list {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.cms-options__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  gap: 0.25rem;
+  align-items: center;
+}
+.cms-options__add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+/* Checked items, changed together (CmsBatchEdit). */
+.cms-batch {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+}
+.cms-batch__head {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.cms-batch__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+/* A list row: its check box, then the item. */
+.cms-list__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  background: var(--color-board-panel);
+}
+.cms-list__check {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  padding-inline: 0.625rem;
+  cursor: pointer;
+}
+.cms-list__all {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.75rem;
+  color: var(--cms-muted);
+  cursor: pointer;
+}

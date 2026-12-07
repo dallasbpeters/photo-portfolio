@@ -25,7 +25,7 @@ import { CmsRichEditor } from "./CmsRichEditor";
 const NONE = "";
 
 /** One field's control, by its type. */
-function FieldInput({
+export function FieldInput({
   brandDoc,
   field,
   items,
@@ -84,6 +84,22 @@ function FieldInput({
                 {i.title}
               </option>
             ))}
+        </select>
+      );
+    case "select":
+      return (
+        <select
+          aria-label={field.name}
+          className="cms-item__input"
+          onChange={(e) => onChange(e.target.value || null)}
+          value={text || NONE}
+        >
+          <option value={NONE}>None</option>
+          {(field.options ?? []).map((option) => (
+            <option key={option} value={option}>
+              {option}
+            </option>
+          ))}
         </select>
       );
     case "color":
