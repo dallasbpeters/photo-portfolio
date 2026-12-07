@@ -353,9 +353,7 @@ export const applyConceptStyle = (
   return withTextStyle(applyLinkedStyle(element, style), styles);
 };
 
-/** Always a copy's own: its text color and painted words, a group's box. */
-/** What a linked element may always set over its style: text color, word
- * styles, and a card's media and gradients (each card's own picture). */
+/** Always a copy's own: text color, painted words, a card's look; a group's box. */
 export const ALWAYS_EDITABLE = ["color", "wordStyles", "cardLook"] as const;
 
 const alwaysOwn = (element: ReviewConceptElement, key: ConceptStyleKey) =>
@@ -377,8 +375,7 @@ function applyLinkedStyle(
     }
     const ownProp =
       key === "slideFrom" && overridable.has("direction") ? "direction" : key;
-    // A style that sets no icon, or (incomplete) no basic setting, leaves
-    // the element's own; its unset border and shadow mean "none".
+    // No icon or basic setting in the style: the element's own; no border or shadow: none.
     if (
       !(
         (own.has(key) &&

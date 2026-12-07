@@ -465,7 +465,6 @@ export function ReviewConceptElementFields({
   onRemove,
   styles = [],
 }: ElementFieldsProps) {
-  // Slot elements start folded (lists stay short), then remembered.
   const [open, setOpen] = useRememberedOpen(
     `concept-element:${element.id}`,
     initiallyOpen || (depth === 0 && !folded)
