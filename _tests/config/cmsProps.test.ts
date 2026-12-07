@@ -100,3 +100,29 @@ it("reads an older single binding as the matching prop, and replaces it", () => 
   expect(propField(next, card.id, "text")).toBe("summary");
   expect(withProp(next, card.id, "text", null)).toBeUndefined();
 });
+
+it("starts a list at its second item with an offset of 1", () => {
+  const cms = cleanPageCms(
+    {
+      bindings: {},
+      lists: { [list.id]: { collectionId: "wire", limit: 10, offset: 1 } },
+      props: { [card.id]: { title: "title" } },
+    },
+    new Set([list.id, card.id])
+  );
+  expect(cms?.lists[list.id]?.offset).toBe(1);
+  const copies =
+    bindPage(page(cms ?? undefined), content, null).concept.elements[0]?.group
+      ?.elements ?? [];
+  expect(copies.map((c) => splitCardText(c.text).title)).toEqual(["Story 2"]);
+  // No offset is kept as none.
+  expect(
+    cleanPageCms(
+      {
+        bindings: {},
+        lists: { [list.id]: { collectionId: "wire", limit: 10, offset: 0 } },
+      },
+      new Set([list.id])
+    )?.lists[list.id]
+  ).toEqual({ collectionId: "wire", limit: 10 });
+});

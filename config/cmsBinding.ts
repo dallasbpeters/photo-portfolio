@@ -46,6 +46,8 @@ export interface CmsListSort {
 export interface CmsList {
   collectionId: string;
   limit: number;
+  /** How many items to skip first: 1 starts the list at its second item. */
+  offset?: number;
   /** Only items whose toggle field is on, when set. */
   onlyWhere?: string;
   sort?: CmsListSort;
@@ -100,9 +102,14 @@ const cleanList = (raw: unknown): CmsList | null => {
     typeof raw.limit === "number" && Number.isFinite(raw.limit)
       ? Math.max(1, Math.min(MAX_LIST_ITEMS, Math.round(raw.limit)))
       : 10;
+  const offset =
+    typeof raw.offset === "number" && Number.isFinite(raw.offset)
+      ? Math.max(0, Math.min(MAX_LIST_ITEMS, Math.round(raw.offset)))
+      : 0;
   return {
     collectionId: raw.collectionId.slice(0, 64),
     limit,
+    ...(offset ? { offset } : {}),
     ...(typeof raw.onlyWhere === "string" && raw.onlyWhere
       ? { onlyWhere: raw.onlyWhere.slice(0, 40) }
       : {}),
@@ -325,7 +332,8 @@ export const listItems = (list: CmsList, content: CmsContent): CmsItem[] => {
         return sort.direction === "desc" ? -cmp : cmp;
       })
     : [...shown].sort((a, b) => a.sortOrder - b.sortOrder);
-  return ordered.slice(0, list.limit);
+  const skip = list.offset ?? 0;
+  return ordered.slice(skip, skip + list.limit);
 };
 
 export interface BindOptions {

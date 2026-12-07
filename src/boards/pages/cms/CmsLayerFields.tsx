@@ -339,13 +339,25 @@ function CollectionList({
           <p className="page-builder__hint">
             This group's layers repeat once per published item.
           </p>
-          <PageNumber
-            label="Show at most"
-            max={100}
-            min={1}
-            onChange={(limit) => save({ ...list, limit })}
-            value={list.limit}
-          />
+          <div className="page-builder__numbers">
+            <PageNumber
+              label="Show at most"
+              max={100}
+              min={1}
+              onChange={(limit) => save({ ...list, limit })}
+              value={list.limit}
+            />
+            <PageNumber
+              label="Skip first"
+              max={100}
+              min={0}
+              onChange={(offset) => {
+                const { offset: _old, ...rest } = list;
+                save(offset > 0 ? { ...rest, offset } : rest);
+              }}
+              value={list.offset ?? 0}
+            />
+          </div>
           <div className="page-builder__numbers">
             <PageSelect
               label="Sort by"
