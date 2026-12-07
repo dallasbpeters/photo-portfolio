@@ -24,6 +24,7 @@ import {
   bindableFields,
   linkFields,
   listAround,
+  listOwnerAround,
   propField,
   withLink,
   withList,
@@ -200,11 +201,26 @@ function CmsFields({
   const own = page.cms;
   const list = own?.lists[element.id];
   const inList = listAround(spot.tops, element.id, own?.lists ?? {});
+  // The group it repeats in: its list's settings show here too, so how many,
+  // from which item and in what order are found from the card itself.
+  const owner = listOwnerAround(spot.tops, element.id, own?.lists ?? {});
   const around = inList?.collectionId ?? own?.pageOf;
   const source = collections.find((c) => c.id === around);
   return (
     <PageSection open title="CMS">
       {lead}
+      {owner && inList && owner !== element.id ? (
+        <>
+          <p className="page-builder__hint">
+            It repeats once per item in this list:
+          </p>
+          <CollectionList
+            collections={collections}
+            list={inList}
+            save={(next) => setCms(withList(own, owner, next))}
+          />
+        </>
+      ) : null}
       {element.kind === "group" ? (
         <CollectionList
           collections={collections}

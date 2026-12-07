@@ -115,21 +115,21 @@ export const withPageOf = (
   return settled(collectionId ? { ...rest, pageOf: collectionId } : rest);
 };
 
-/** The collection list a layer sits in, nearest first, if any. */
-export const listAround = (
+/** The group whose collection list a layer sits in, nearest first, if any. */
+export const listOwnerAround = (
   elements: readonly ReviewConceptElement[],
   id: string,
   lists: Record<string, CmsList>
-): CmsList | null => {
+): string | null => {
   const walk = (
     list: readonly ReviewConceptElement[],
-    inside: CmsList | null
-  ): CmsList | null | undefined => {
+    inside: string | null
+  ): string | null | undefined => {
     for (const el of list) {
       if (el.id === id) {
         return inside;
       }
-      const here = (el.group && lists[el.id]) || inside;
+      const here = el.group && lists[el.id] ? el.id : inside;
       const children = [
         ...(el.group?.elements ?? []),
         ...Object.values(el.slots ?? {}).flatMap((s) => s?.elements ?? []),
@@ -142,6 +142,16 @@ export const listAround = (
     return undefined;
   };
   return walk(elements, null) ?? null;
+};
+
+/** The collection list a layer sits in, nearest first, if any. */
+export const listAround = (
+  elements: readonly ReviewConceptElement[],
+  id: string,
+  lists: Record<string, CmsList>
+): CmsList | null => {
+  const owner = listOwnerAround(elements, id, lists);
+  return owner ? (lists[owner] ?? null) : null;
 };
 
 const TEXT_TYPES: CmsFieldType[] = [

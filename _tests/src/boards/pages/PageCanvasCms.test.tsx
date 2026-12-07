@@ -242,6 +242,16 @@ it("repeats a card in a section for each item, its title from the CMS", async ()
   await click("button", "Preview");
   await expect.element(page.getByText("Story 1")).toBeVisible();
   await expect.element(page.getByText("Story 2")).toBeVisible();
+  await click("button", "Edit page");
+  // The card's own CMS shows its list's settings: skip the first item.
+  const skip = popover.getByRole("spinbutton", { name: "Skip first" });
+  await userEvent.fill(skip, "1");
+  await userEvent.keyboard("{Tab}");
+  const listId = latest?.sections?.[0]?.slot?.elements[0]?.id ?? "";
+  expect(latest?.cms?.lists[listId]?.offset).toBe(1);
+  await expect
+    .poll(() => host.querySelector(".site-section#wire")?.textContent ?? "")
+    .not.toContain("Story 1");
 });
 
 it("wires a section's component to the CMS from the right panel", async () => {
