@@ -531,32 +531,39 @@
   gap: calc(var(--spacing) * 3);
 }
 
+/* A component's settings in even columns: each group whole, top to bottom,
+   its fields two to a row; slots and wide editors take the full width. */
 .brand-kit-components__body .review-concepts__element-body {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 1.25rem;
-  align-items: start;
+  display: block;
   max-inline-size: none;
+  column-width: 20rem;
+  column-gap: calc(var(--spacing) * 8);
 }
 
 .brand-kit-components__body .review-concepts__element-body > * {
-  flex: 1 0 100%;
   min-inline-size: 0;
+  margin-block-end: calc(var(--spacing) * 4);
+  break-inside: avoid;
 }
 
 .brand-kit-components__body
   .review-concepts__element-body
-  > .review-concepts__group {
-  flex: 1 1 max-content;
-  max-inline-size: 100%;
+  > :is(
+    .review-concepts__slot,
+    .review-concepts__elements,
+    .review-concepts__table-editor,
+    .review-concepts__field--full,
+    .brand-kit__hint
+  ) {
+  column-span: all;
 }
 
 .brand-kit-components__body
   .review-concepts__group
   > .review-concepts__group-fields {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 0.75rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
   align-items: end;
   max-inline-size: none;
 }
@@ -565,17 +572,18 @@
   max-inline-size: 100%;
 }
 
-.brand-kit-components__body .review-concepts__field--wide {
-  flex: 1 1 11rem;
-}
-
+/* Words, menus with long names and their helpers take the group's width. */
 .brand-kit-components__body
-  :is(
-    .review-concepts__table-editor,
+  .review-concepts__group-fields
+  > :is(
+    .review-concepts__field--wide,
     .review-concepts__field--full,
-    .brand-kit__hint
+    .review-concepts__field:has(textarea),
+    .font-popover__row,
+    p,
+    div:not(.review-concepts__field)
   ) {
-  flex-basis: 100%;
+  grid-column: 1 / -1;
 }
 
 .brand-kit-components__body .review-concepts__slot {
