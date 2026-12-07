@@ -269,7 +269,7 @@ it("draws a Sky behind the published page, with its time switch", async () => {
   expect(html).toContain("data-sky-cycle");
 });
 
-it("shows the Sky as a preview box in the builder, with its fields", async () => {
+it("draws the Sky behind the page in the builder, with its fields", async () => {
   await mount({
     boxes: {},
     concept: { ...createConcept(), elements: [] },
@@ -282,7 +282,8 @@ it("shows the Sky as a preview box in the builder, with its fields", async () =>
     width: 900,
   });
   const sky = host.querySelector<HTMLElement>(".site-sky");
-  expect(sky && getComputedStyle(sky).position).toBe("relative");
+  // Behind the whole page, as on the site (SkyBehindPage.test.tsx).
+  expect(sky && getComputedStyle(sky).position).toBe("absolute");
   expect(sky?.querySelector("canvas")).not.toBeNull();
   await expect
     .element(page.getByText("Clouds from the collection").first())

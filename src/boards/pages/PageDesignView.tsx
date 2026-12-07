@@ -11,6 +11,9 @@ import { interactionsFor } from "../../../config/componentInteractions.js";
 import { stepsOf } from "../../../config/conceptSteps.js";
 import { styledPage } from "../../../config/kitStyledPage.js";
 import type { PageDesign } from "../../../config/pageDesign.js";
+import { fillCss } from "../../../config/pageSectionStyle.js";
+import type { PageContentSection } from "../../../config/pageSections.js";
+import { skyLookOf } from "../../../config/pageSky.js";
 import { paletteProperties } from "../../../config/paletteBinding.js";
 import { useSequencePlayer } from "../../components/review/conceptSequence";
 import { runPageInteractions } from "../../components/review/pageInteractions";
@@ -45,6 +48,24 @@ export const heroHeightNeeded = (hero: HTMLElement): number => {
   }
   const below = 1 - Math.min(0.9, hero.offsetTop / page);
   return Math.ceil(words / below);
+};
+
+/** A page whose canvas lets the sky show through, as it does on the site. */
+const clearSheet = (page: PageDesign): PageDesign => ({
+  ...page,
+  concept: { ...page.concept, background: "transparent" },
+});
+
+/**
+ * Under a Sky section: the sky behind the page's first screen, and below it
+ * the sky's own ground (its fill, or its bottom color), never the page's.
+ */
+const skyGround = (sky: PageContentSection, screen: number) => {
+  const look = sky.sky ? skyLookOf(sky.sky, sky.sky.time) : null;
+  return {
+    "--page-screen": `${screen}px`,
+    background: sky.fill ? fillCss(sky.fill) : (look?.stops.at(-1) ?? ""),
+  };
 };
 
 /** The same DOM and geometry in the editor, on the board, and in the review. */
@@ -82,6 +103,11 @@ export const PageDesignView = memo(function PageView({
     () => styledPage(given, kitDoc?.componentStyles ?? []),
     [given, kitDoc]
   );
+  // A Sky section is the page's background on the site (SkySection.tsx).
+  // Drawn behind the whole page here too, so the canvas looks like the site.
+  const sky = fitToBounds
+    ? undefined
+    : page.sections?.find((s) => s.placement === "sky" && s.sky);
   const [at, setAt] = useState(0);
   const [fitScale, setScale] = useState(1);
   // The sheet's drawn height: the page's, or more when its rows grew.
@@ -170,9 +196,13 @@ export const PageDesignView = memo(function PageView({
   return (
     <ViewContext.Provider value={editing ? viewOfWidth(page.width) : null}>
       <div
-        className={
-          fitToBounds ? "page-design--contained page-design" : "page-design"
-        }
+        className={[
+          "page-design",
+          fitToBounds ? "page-design--contained" : "",
+          sky ? "page-design--sky" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
         ref={holder}
         style={
           {
@@ -183,6 +213,7 @@ export const PageDesignView = memo(function PageView({
                   color: page.concept.color,
                 }
               : {}),
+            ...(sky ? skyGround(sky, page.height * scale) : {}),
           } as CSSProperties
         }
       >
@@ -228,7 +259,7 @@ export const PageDesignView = memo(function PageView({
               interactions={interactions}
               layerControl={layerControl}
               markIds={markIds}
-              page={page}
+              page={sky ? clearSheet(page) : page}
               scale={scale}
               selectedChild={selectedChild}
               sheetRef={sheet}

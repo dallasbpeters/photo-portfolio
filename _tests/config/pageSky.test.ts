@@ -50,3 +50,18 @@ it("keeps each time of day's own colors, and falls back to its preset", async ()
   expect(sky.looks.dusk).toBeUndefined();
   expect(skyLookOf(sky, "night").stops).toEqual(SKY_LOOKS.night.stops);
 });
+
+it("keeps a brand swatch's color for the sky, as its own hex", () => {
+  const sky = cleanSky({
+    looks: {
+      dusk: {
+        stops: ["var(--kit-ink, #101a3a)", "#7a3e78", "oklch(0.7 0.1 40)"],
+        tint: "var(--kit-glow, #ff8a6c)",
+      },
+    },
+  });
+  expect(sky.looks.dusk).toEqual({
+    stops: ["#101a3a", "#7a3e78", "oklch(0.7 0.1 40)"],
+    tint: "#ff8a6c",
+  });
+});

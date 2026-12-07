@@ -1,3 +1,5 @@
+import { paintFallback } from "./paletteBinding.js";
+
 /**
  * A Sky section: a sky behind the whole page, with clouds from a collection
  * drifting across it at several depths and rising as the page scrolls. One
@@ -81,8 +83,17 @@ const MAX_IMAGES = 24;
 /** A plain color a canvas can paint: hex, rgb(), hsl(), oklch() or a name. */
 const COLOR =
   /^(?:#[0-9a-f]{3,8}|(?:rgba?|hsla?|oklch|oklab)\([^;{}<>]{1,60}\)|[a-z]{3,20})$/i;
-const color = (value: unknown) =>
-  typeof value === "string" && COLOR.test(value.trim()) ? value.trim() : "";
+/**
+ * A color the sky can paint. A brand swatch comes as a kit variable
+ * (var(--kit-…, #hex)), which a canvas cannot read: its own hex is kept.
+ */
+const color = (value: unknown) => {
+  if (typeof value !== "string") {
+    return "";
+  }
+  const plain = paintFallback(value.trim());
+  return COLOR.test(plain) ? plain : "";
+};
 
 /** The times whose colors were set, each kept only when well formed. */
 const cleanLooks = (value: unknown): Partial<Record<SkyTime, SkyLook>> => {

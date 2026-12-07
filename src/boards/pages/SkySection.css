@@ -74,3 +74,28 @@
   outline-offset: 0.25rem;
   border-radius: 50%;
 }
+
+/* In the builder: the sky behind the page's first screen, as a visitor
+ * sees it on arrival, with the canvas and the sections over it. Below that
+ * screen the page shows the sky's ground (PageDesignView). */
+.page-design--sky {
+  position: relative;
+  isolation: isolate;
+}
+.page-design--sky > .site-section.site-sky {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 0;
+  height: var(--page-screen, 60vh);
+  pointer-events: none;
+}
+.page-design--sky > .page-design__viewport,
+.page-design--sky > .site-section:not(.site-sky) {
+  position: relative;
+  z-index: 1;
+}
+.page-design--sky .site-sky__note {
+  display: none;
+}
