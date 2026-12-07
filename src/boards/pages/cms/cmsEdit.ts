@@ -187,3 +187,6 @@ export const targetOf = (kind: string): CmsBindTarget | null => {
   }
   return kind === "group" ? null : "text";
 };
+
+/** A list copy's template: its id without the copy's "~n" suffix. */
+export const templateId = (id: string): string => id.split("~")[0] ?? id;

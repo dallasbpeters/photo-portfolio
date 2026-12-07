@@ -223,6 +223,18 @@ it("repeats a card in a section for each item, its title from the CMS", async ()
   });
   await choose("Title from", "Title", popover);
   expect(latest?.cms?.props?.["wire-card"]).toEqual({ title: "title" });
+  // The canvas itself shows a card per item, as Framer's does.
+  await expect
+    .poll(() => host.querySelector(".site-section#wire")?.textContent ?? "")
+    .toContain("Story 2");
+  expect(host.querySelector(".site-section#wire")?.textContent).toContain(
+    "Story 1"
+  );
+  // A click on a copy edits the card it was copied from.
+  const copy = host.querySelector<HTMLElement>(
+    '.site-section#wire [data-element-id^="wire-card~"]'
+  );
+  expect(copy).not.toBeNull();
   // Preview draws one card per published item, each with its own title.
   await click("button", "Preview");
   await expect.element(page.getByText("Story 1")).toBeVisible();

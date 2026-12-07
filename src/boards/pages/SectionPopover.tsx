@@ -16,6 +16,7 @@ import { ReviewConceptElementFields } from "../../components/admin/ReviewConcept
 import { StackEditedElsewhere } from "../../components/admin/stackPanel";
 import { useDraggablePanel } from "../hooks/useDraggablePanel";
 import { CmsSectionFields } from "./cms/CmsLayerFields";
+import { templateId } from "./cms/cmsEdit";
 import { SectionFields } from "./SectionFields";
 import type { usePageCanvas } from "./usePageCanvas";
 import "./SectionPopover.css";
@@ -65,9 +66,11 @@ export const sectionAt = (
   if (!section) {
     return null;
   }
-  const elementId = target
+  // A copy in a CMS list picks the component it was copied from.
+  const drawnId = target
     .closest("[data-element-id]")
     ?.getAttribute("data-element-id");
+  const elementId = drawnId ? templateId(drawnId) : undefined;
   return elementId && findSectionElement([section], elementId)
     ? { elementId, section }
     : { section };

@@ -28,6 +28,7 @@ import {
   pageSnapIndex,
   roundBox,
 } from "./canvasSnap";
+import { useCmsCanvas } from "./cms/cmsPreview";
 import { hoverLayer } from "./layerHover";
 import { PageDesignView } from "./PageDesignView";
 import { PageGuides } from "./PageGuides";
@@ -173,12 +174,14 @@ export function PageCanvasStage({
   const fullHeight = (id: string) =>
     Boolean(elements.find((el) => el.id === id)?.fullHeight);
   const several = selection.length > 1;
+  // Sections show their CMS content, as on the site (cmsPreview.ts).
+  const filled = useCmsCanvas(page);
   const shown = preview
     ? {
-        ...page,
+        ...filled,
         boxes: { ...page.boxes, ...changed(preview) },
       }
-    : page;
+    : filled;
   const grid = pageGrid(elements.map((el, i) => pageElementBox(shown, el, i)));
   const start = (
     e: PointerEvent<HTMLButtonElement>,
@@ -388,7 +391,7 @@ export function PageCanvasStage({
               type="button"
             />
           )}
-          page={page}
+          page={filled}
           selectedChild={selectedRoot ? null : selected}
           stepIndex={stepIndex}
           zoom={zoom}
