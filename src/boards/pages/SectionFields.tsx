@@ -4,6 +4,7 @@ import { defaultStory, MAX_STORY_COLORS } from "../../../config/pageStory.js";
 import { cleanSectionFont } from "../../../config/sectionFont.js";
 import { SlotFields } from "../../components/admin/ConceptSlotFields";
 import { ColorWell } from "../ColorWell";
+import { SectionCmsFields } from "./cms/CmsLayerFields";
 import { FramerFontField } from "./FramerFontField";
 import { FramerBrandContext } from "./FramerImageField";
 import { PageSelect } from "./PageFields";
@@ -204,6 +205,7 @@ export function SectionFields({
             onChange={(slot) => change({ slot })}
             slot={section.slot ?? { elements: [] }}
           />
+          <SectionCmsFields editor={editor} section={section} />
           <PageSectionStyleFields
             brandDoc={editor.doc}
             change={change}

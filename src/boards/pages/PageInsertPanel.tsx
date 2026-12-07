@@ -13,6 +13,7 @@ import { ALL_SHADERS } from "../shaders/shaderConfig";
 import { PageFramerInsert } from "./PageFramerFields";
 import { PageSection } from "./PageSection";
 import { libraryDrag } from "./pageLibraryDrag";
+import { sectionTiles } from "./sectionInsert";
 import { SITE_COMPONENT, useSiteComponents } from "./siteComponents";
 
 /**
@@ -139,6 +140,7 @@ export function PageInsertPanel({
     { open: true, tiles: kitTiles, title: "Brand components" },
     { open: true, tiles: canvasTiles, title: "Canvas components" },
     { open: true, tiles: basicTiles, title: "Elements" },
+    { open: true, tiles: sectionTiles(), title: "Sections" },
     { open: false, tiles: shaderTiles, title: "Shaders" },
   ];
   return (

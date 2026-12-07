@@ -3,6 +3,7 @@ import { initialState } from "../../../config/componentStates.js";
 import { everyElement } from "../../../config/conceptSlots.js";
 import { paletteProperties } from "../../../config/paletteBinding.js";
 import { useSanityPageSync } from "./cms/useSanityPageSync";
+import { insertSection } from "./sectionInsert";
 import "@fontsource-variable/public-sans/wght.css";
 import "@fontsource/archivo/latin-600.css";
 import {
@@ -195,10 +196,14 @@ const mainView = (
 
 /** Adds a tile's layer: a kit or stock shader, or a plain kind. */
 const insertValue = (
-  { add, doc }: ReturnType<typeof usePageCanvas>,
+  editor: ReturnType<typeof usePageCanvas>,
   value: string,
   placement?: LibraryPlacement
 ) => {
+  if (insertSection(editor, value)) {
+    return;
+  }
+  const { add, doc } = editor;
   if (value.startsWith(KIT_SHADER)) {
     const saved = doc?.shaders.find(
       (shader) => shader.id === value.slice(KIT_SHADER.length)

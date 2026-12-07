@@ -1,3 +1,4 @@
+import { type ReactNode, useState } from "react";
 import type { CmsList } from "../../../../config/cmsBinding.js";
 import type { CmsCollection } from "../../../../config/cmsModel.js";
 import {
@@ -6,6 +7,8 @@ import {
   cmsPropTarget,
 } from "../../../../config/cmsProps.js";
 import { createConceptElement } from "../../../../config/conceptDefaults.js";
+import { layerText } from "../../../../config/conceptKinds.js";
+import { everyElement } from "../../../../config/conceptSlots.js";
 import type { PageContentSection } from "../../../../config/pageSections.js";
 import type { ReviewConceptElement } from "../../../../config/reviewConcept.js";
 import {
@@ -13,6 +16,7 @@ import {
   mapSectionElements,
   patchSectionElement,
 } from "../../../../config/sectionElements.js";
+import { kindLabel } from "../../../components/admin/ConceptControls";
 import { PageNumber, PageSelect } from "../PageFields";
 import { PageSection } from "../PageSection";
 import type { usePageCanvas } from "../usePageCanvas";
@@ -80,9 +84,12 @@ const sectionTops = (sections: PageContentSection[]) => {
 export function CmsSectionFields({
   editor,
   elementId,
+  lead,
 }: {
   editor: Editor;
   elementId: string;
+  /** Shown first in the CMS group: SectionCmsFields' component picker. */
+  lead?: ReactNode;
 }) {
   const sections = editor.page.sections ?? [];
   const element = findSectionElement(sections, elementId);
@@ -110,6 +117,7 @@ export function CmsSectionFields({
   return (
     <CmsFields
       editor={editor}
+      lead={lead}
       spot={{
         element,
         repeat: isTop && element.kind !== "group" ? repeat : null,
@@ -120,11 +128,56 @@ export function CmsSectionFields({
 }
 
 /**
+ * The CMS in a section's own fields (the right panel): pick one of its
+ * components, then wire it as the floating panel does (CmsSectionFields).
+ */
+export function SectionCmsFields({
+  editor,
+  section,
+}: {
+  editor: Editor;
+  section: PageContentSection;
+}) {
+  const elements = everyElement(sectionTops([section]));
+  const [picked, pick] = useState("");
+  const chosen = elements.find((el) => el.id === picked) ?? elements[0];
+  if (!chosen) {
+    return null;
+  }
+  return (
+    <CmsSectionFields
+      editor={editor}
+      elementId={chosen.id}
+      key={chosen.id}
+      lead={
+        <PageSelect
+          label="CMS for"
+          onChange={pick}
+          options={elements.map((el, i) => ({
+            label: `${kindLabel(el.kind)}: ${layerText(el) || i + 1}`,
+            value: el.id,
+          }))}
+          value={chosen.id}
+        />
+      }
+    />
+  );
+}
+
+/**
  * A layer's place in the CMS, Framer style: a group can be a collection
  * list, and a layer inside one (or on a collection page) takes a field for
  * each of its properties and can link to the item.
  */
-function CmsFields({ editor, spot }: { editor: Editor; spot: CmsSpot }) {
+function CmsFields({
+  editor,
+  lead,
+  spot,
+}: {
+  editor: Editor;
+  lead?: ReactNode;
+  spot: CmsSpot;
+}) {
   const cms = useSiteCms();
   const { page, setCms } = editor;
   const { element } = spot;
@@ -135,6 +188,7 @@ function CmsFields({ editor, spot }: { editor: Editor; spot: CmsSpot }) {
   if (!collections.length) {
     return (
       <PageSection open title="CMS">
+        {lead}
         <p className="page-builder__hint">
           {cms.content
             ? "This site has no collections yet. Make one in the CMS tab on the left. Then pick a field here for each of this layer's properties."
@@ -151,6 +205,7 @@ function CmsFields({ editor, spot }: { editor: Editor; spot: CmsSpot }) {
   const source = collections.find((c) => c.id === around);
   return (
     <PageSection open title="CMS">
+      {lead}
       {element.kind === "group" ? (
         <CollectionList
           collections={collections}

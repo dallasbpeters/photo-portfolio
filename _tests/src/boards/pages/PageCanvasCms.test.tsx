@@ -23,6 +23,8 @@ vi.mock("../../../../src/boards/brand/ActiveBrand", async (importOriginal) => ({
   useActiveBrand: () => ({ kit, kits: [kit] }),
 }));
 
+const PRICING = /Pricing \(plans\)/;
+
 // The CMS API, kept in memory: ids are handed out as the server would.
 let store: CmsContent;
 let next = 0;
@@ -74,8 +76,12 @@ const design: PageDesign = {
 
 const click = (role: "button" | "tab" | "option", name: string) =>
   act(() => page.getByRole(role, { exact: true, name }).click());
-const choose = async (select: string, option: string) => {
-  await page.getByRole("combobox", { name: select }).click();
+const choose = async (
+  select: string,
+  option: string,
+  within: ReturnType<typeof page.getByRole> | typeof page = page
+) => {
+  await within.getByRole("combobox", { name: select }).click();
   await page.getByRole("option", { exact: true, name: option }).click();
   await expect.element(page.getByRole("listbox")).not.toBeInTheDocument();
 };
@@ -204,7 +210,10 @@ it("repeats a card in a section for each item, its title from the CMS", async ()
       })
     );
   });
-  await choose("Repeat for each item in", "The Wire");
+  const popover = page.getByRole("dialog", {
+    name: "Designed title properties",
+  });
+  await choose("Repeat for each item in", "The Wire", popover);
   const group = latest?.sections?.[0]?.slot?.elements[0];
   expect(group?.kind).toBe("group");
   expect(group?.group?.elements[0]?.id).toBe("wire-card");
@@ -212,10 +221,60 @@ it("repeats a card in a section for each item, its title from the CMS", async ()
     collectionId: "wire",
     limit: 10,
   });
-  await choose("Title from", "Title");
+  await choose("Title from", "Title", popover);
   expect(latest?.cms?.props?.["wire-card"]).toEqual({ title: "title" });
   // Preview draws one card per published item, each with its own title.
   await click("button", "Preview");
   await expect.element(page.getByText("Story 1")).toBeVisible();
   await expect.element(page.getByText("Story 2")).toBeVisible();
+});
+
+it("wires a section's component to the CMS from the right panel", async () => {
+  await page.viewport(1440, 1000);
+  store = {
+    collections: [{ fields: [], id: "wire", name: "The Wire", slug: "wire" }],
+    items: [],
+  };
+  const card = {
+    ...createConceptElement("card"),
+    id: "desk-card",
+    text: "Designed\nBody",
+  };
+  await mount(
+    {
+      ...design,
+      concept: { ...createConcept(), elements: [] },
+      sections: [
+        {
+          anchor: "desk",
+          body: "",
+          eyebrow: "",
+          heading: "The Desk",
+          href: "",
+          id: "desk",
+          linkLabel: "",
+          placement: "section",
+          slot: { elements: [card] },
+        },
+      ],
+    },
+    { boardId: "board" }
+  );
+  const inspector = page.getByRole("complementary", { name: "Properties" });
+  await expect
+    .element(inspector.getByRole("combobox", { name: "CMS for" }))
+    .toBeVisible();
+  await choose("Repeat for each item in", "The Wire", inspector);
+  const group = latest?.sections?.[0]?.slot?.elements[0];
+  expect(group?.kind).toBe("group");
+  expect(latest?.cms?.lists[group?.id ?? ""]?.collectionId).toBe("wire");
+});
+
+it("adds a section of any design from the Insert tab", async () => {
+  await page.viewport(1440, 900);
+  await mount(design, { boardId: "board" });
+  await click("tab", "Insert");
+  await act(() => page.getByRole("button", { name: PRICING }).first().click());
+  expect(latest?.sections?.length).toBe(1);
+  expect(latest?.sections?.[0]?.slot?.elements.length).toBeGreaterThan(0);
 });

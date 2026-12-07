@@ -1,15 +1,14 @@
 import { useState } from "react";
 import type { PageContentSection } from "../../../config/pageSections.js";
 import {
-  designedSection,
   SECTION_DESIGNS,
   type SectionDesignId,
 } from "../../../config/sectionDesigns.js";
-import { styledLikeThePage } from "../../../config/sectionShared.js";
 import { PageSelect } from "./PageFields";
 import { PageSection } from "./PageSection";
 import { SectionFields } from "./SectionFields";
 import { SharedSectionFields } from "./SharedSectionFields";
+import { MAX_PAGE_SECTIONS, newSection } from "./sectionInsert";
 import type { usePageCanvas } from "./usePageCanvas";
 import { intoSection, useWriteForPage } from "./useWriteForPage";
 
@@ -39,28 +38,10 @@ export function PageContentFields({ editor }: { editor: Editor }) {
         />
         <button
           className="page-builder__button"
-          disabled={sections.length >= 32 || writer.busy}
+          disabled={sections.length >= MAX_PAGE_SECTIONS || writer.busy}
           onClick={() => {
-            const id = crypto.randomUUID();
-            // A new section takes the page's section style, then the
-            // design's words and components (config/sectionDesigns.ts).
-            const made = designedSection(
-              styledLikeThePage(
-                {
-                  anchor: `section-${sections.length + 1}`,
-                  body: "",
-                  eyebrow: "",
-                  heading: "New section",
-                  href: "",
-                  id,
-                  linkLabel: "",
-                  placement: "section",
-                },
-                sections
-              ),
-              design,
-              editor.doc
-            );
+            const made = newSection(sections, design, editor.doc);
+            const { id } = made;
             save([...sections, made]);
             select(id);
             // Then its sample words, rewritten for this brand and page.
