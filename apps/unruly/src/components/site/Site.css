@@ -59,6 +59,16 @@
   width: 100%;
   padding: var(--space-10, 4rem) var(--space-7, 1.5rem);
   margin-inline: auto;
+  color: var(---kit-10khj63);
+  background-color: var(--kit-1f3kt7o);
+}
+
+.site__band.cta {
+  display: grid;
+  gap: var(--space-8, 2rem);
+  width: 100%;
+  padding: var(--space-10, 4rem) var(--space-7, 1.5rem);
+  margin-inline: auto;
   color: var(--kit-1f3kt7o);
   background-color: var(--kit-10khj63);
 }
