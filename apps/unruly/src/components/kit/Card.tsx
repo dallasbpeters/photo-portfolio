@@ -41,6 +41,12 @@ const HEADER_ITEMS: Record<
   },
 };
 
+/** The kit's slot for the byline: after the card's own buttons. */
+const BYLINE_SLOT: Record<Exclude<CardVariant, "plain">, number> = {
+  "article-title": 2,
+  "page-article": 4,
+};
+
 const FOOTER_WRAP: Record<
   Exclude<CardVariant, "plain">,
   CSSProperties["flexWrap"]
@@ -58,6 +64,7 @@ export function Card({
   label,
   style,
   title,
+  titleClassName,
   variant = "plain",
   ...rest
 }: {
@@ -72,6 +79,8 @@ export function Card({
   label?: ReactNode;
   style?: CSSProperties;
   title?: ReactNode;
+  /** An extra class on the title: the app's headline face. */
+  titleClassName?: string;
   variant?: CardVariant;
   "aria-label"?: string;
   "data-picture"?: string;
@@ -113,7 +122,10 @@ export function Card({
   }
   const cls = `card-${variant}`;
   const header = HEADER_ITEMS[variant];
-  const bylineSlot = actions.length + 1;
+  const bylineSlot = BYLINE_SLOT[variant];
+  const titleCls = titleClassName
+    ? `${cls}__title ${titleClassName}`
+    : `${cls}__title`;
   return (
     <article
       className={className ? `${cls} ${className}` : cls}
@@ -128,7 +140,7 @@ export function Card({
           style={SLOT}
         >
           <div className={`${cls}__lead ${cls}__text`}>
-            <Heading className={`${cls}__title`}>{title}</Heading>
+            <Heading className={titleCls}>{title}</Heading>
           </div>
           {label ? (
             <div

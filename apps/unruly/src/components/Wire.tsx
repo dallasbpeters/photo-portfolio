@@ -50,6 +50,7 @@ export function PatternCard({ actions = true, story }: CardProps) {
       headingLevel={2}
       label="Pattern of the day"
       title={story.title}
+      titleClassName="wire__headline"
       variant="article-title"
     >
       {story.summary}
@@ -76,6 +77,7 @@ export function StoryCard({ actions = true, story }: CardProps) {
       label={story.trust}
       style={picture(story)}
       title={story.title}
+      titleClassName="wire__headline"
       variant="page-article"
     >
       {story.summary}
