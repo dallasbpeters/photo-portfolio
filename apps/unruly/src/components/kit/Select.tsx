@@ -20,8 +20,8 @@ const Chevron = () => (
     className="select-primary__chevron"
     fill="none"
     height="1em"
-    viewBox="0 0 24 24"
-    width="1em"
+    viewBox="0 0 18 178"
+    width="1.2em"
   >
     <path
       d="m6 9 6 6 6-6"
