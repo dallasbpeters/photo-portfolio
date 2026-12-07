@@ -807,3 +807,32 @@
   padding-block-start: 0;
   border-block-start: 0;
 }
+
+/* Search, a kind to show, and collapse or expand every group. */
+.brand-kit-components__find {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 12rem) auto;
+  gap: calc(var(--spacing) * 2);
+  align-items: center;
+}
+
+/* A group's name folds it; the chevron turns when it is folded. */
+.brand-kit-components__fold {
+  display: inline-flex;
+  gap: calc(var(--spacing) * 1);
+  align-items: center;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.brand-kit-components__variants-head .brand-kit-components__fold > svg {
+  transition: rotate 150ms ease-out;
+}
+
+.brand-kit-components__variants[data-folded] .brand-kit-components__fold > svg {
+  rotate: -90deg;
+}

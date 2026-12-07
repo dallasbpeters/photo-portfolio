@@ -35,7 +35,7 @@ import { ReviewConceptElementView } from "../review/ReviewConceptElementView";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import { Input } from "../ui/input";
-import { BrandKitVariants } from "./BrandKitVariants";
+import { BrandKitVariants, useKitFind } from "./BrandKitVariants";
 import { ComponentStyleClipboard } from "./ComponentStyleClipboard";
 import {
   ConceptGroup,
@@ -354,6 +354,7 @@ export function BrandKitComponents({
   const following = Boolean(source) && doc.componentStyles.length === 0;
   const groups = groupKitVariants(doc.componentStyles);
   const styles = groups.flatMap((group) => group.variants);
+  const find = useKitFind(groups);
   const inherited: ConceptStyle[] =
     styles.length === 0 ? effective.componentStyles : [];
   const set = (next: ConceptStyle[]) =>
@@ -471,9 +472,12 @@ export function BrandKitComponents({
           value=""
         />
       </div>
+      {find.bar}
       <CanvasComponentKit.Provider value={kitId}>
         <BrandKitVariants
-          groups={groups}
+          folds={find.folds}
+          groups={find.shown}
+          locked={find.filtering}
           onAdd={styles.length < MAX_CONCEPT_STYLES ? add : undefined}
           onReorder={set}
         >
