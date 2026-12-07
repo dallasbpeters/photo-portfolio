@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { LoginBackdrop } from "./LoginBackdrop";
 import "./SignIn.css";
 
 /** Sign in, or make an account with a company email. */
@@ -38,6 +39,7 @@ export function SignInForm() {
 
   return (
     <main className="sign-in">
+      <LoginBackdrop />
       <form className="sign-in__card" onSubmit={submit}>
         <span className="nav__brand">
           Unruly
