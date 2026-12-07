@@ -89,6 +89,7 @@
 .site__head {
   display: grid;
   gap: var(--space-4, 0.5rem);
+  color: inherit;
 }
 
 .site__eyebrow {
@@ -121,7 +122,7 @@
   font-size: clamp(2rem, 4vw, 3rem);
   font-weight: 400;
   line-height: 1;
-  color: var(--kit-qlm8xc);
+  color: inherit;
 }
 
 .site__lede {
