@@ -146,8 +146,13 @@ export const PageDesignView = memo(function PageView({
   // biome-ignore lint/correctness/useExhaustiveDependencies: measured again when the layers or the nav change
   useLayoutEffect(() => {
     const el = holder.current;
-    return el && navIds
-      ? runNavInset(el, navIds.split(" "), el, barIds ? barIds.split(" ") : [])
+    return el && (navIds || barIds)
+      ? runNavInset(
+          el,
+          navIds ? navIds.split(" ") : [],
+          el,
+          barIds ? barIds.split(" ") : []
+        )
       : undefined;
   }, [navIds, barIds, page.concept, page.grid]);
   // Tabs that filter a CMS list work on the canvas too (cmsTabs.ts).

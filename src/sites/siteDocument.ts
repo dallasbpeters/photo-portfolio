@@ -102,8 +102,8 @@ const HERO_CSS =
   ".site-hero-wrap .site-section__copy,.site-hero-wrap .site-section__slot{pointer-events:auto}";
 /** Measures a docked side nav on the live page, so sections clear it. */
 const navInsetScript = (input: SiteDocumentInput) =>
-  input.sectionParts && input.navIds?.length
-    ? `\n<script>(${runNavInset.toString()})(document,${JSON.stringify(input.navIds)},document.documentElement,${JSON.stringify(input.navBarIds ?? [])});</script>`
+  input.sectionParts && (input.navIds?.length || input.navBarIds?.length)
+    ? `\n<script>(${runNavInset.toString()})(document,${JSON.stringify(input.navIds ?? [])},document.documentElement,${JSON.stringify(input.navBarIds ?? [])});</script>`
     : "";
 
 /**

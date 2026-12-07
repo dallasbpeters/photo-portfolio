@@ -227,3 +227,48 @@ it("keeps the sidebar layout on a tablet-wide window", async () => {
   );
   frame.remove();
 });
+
+it("starts the sections under a top bar, with no side nav at all", async () => {
+  const bar = {
+    ...createConceptElement("navbar"),
+    slots: {
+      header: {
+        elements: [{ ...createConceptElement("button"), text: "Home" }],
+      },
+    },
+    text: "Top",
+  };
+  const barOnly: PageDesign = {
+    ...page,
+    boxes: { [bar.id]: { height: 64, width: 1440, x: 0, y: 0 } },
+    concept: { ...page.concept, elements: [bar] },
+    grid: undefined,
+  };
+  expect(isNavShell(barOnly)).toBe(true);
+  const html = await renderSitePage(
+    {
+      ...barOnly,
+      route: { description: "", home: true, slug: "x", title: "X" },
+    },
+    { inlinePreview: true, pageHref: () => "#", siteName: "" }
+  );
+  const frame = document.createElement("iframe");
+  frame.style.cssText = "width:1400px;height:700px";
+  frame.srcdoc = html;
+  document.body.append(frame);
+  await new Promise((done) => frame.addEventListener("load", done));
+  await new Promise((done) => setTimeout(done, 300));
+  const doc = frame.contentDocument as Document;
+  const drawn = doc.querySelector(
+    `.site-layout--desktop [data-page-layer="${bar.id}"] .concept-navbar`
+  ) as HTMLElement;
+  const first = doc.querySelector(".site-section") as HTMLElement;
+  // Not below an empty canvas: right under the bar.
+  expect(first.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+    drawn.getBoundingClientRect().bottom - 1
+  );
+  expect(first.getBoundingClientRect().top).toBeLessThan(
+    drawn.getBoundingClientRect().bottom + 40
+  );
+  frame.remove();
+});

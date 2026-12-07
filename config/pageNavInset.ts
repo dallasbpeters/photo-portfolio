@@ -69,7 +69,8 @@ export const isNavShell = (page: PageDesign): boolean => {
   const bars = shellBarIds(page);
   const elements = stepsOf(page.concept)[0]?.elements ?? [];
   return (
-    navs.length > 0 &&
+    // A side nav, top bars, or both: anything but an empty canvas.
+    navs.length + bars.length > 0 &&
     Boolean(page.sections?.length) &&
     elements.every((el) => navs.includes(el.id) || bars.includes(el.id))
   );
