@@ -111,6 +111,7 @@
   font-size: clamp(2rem, 4vw, 3rem);
   font-weight: 400;
   line-height: 1;
+  color: var(--kit-qlm8xc);
 }
 
 .site__lede {
@@ -222,7 +223,7 @@
 .step__body {
   margin: 0;
   line-height: 1.5;
-  color: var(--ink-soft);
+  color: var(--paper);
 }
 
 /* ---- Home: the rules it keeps. */
