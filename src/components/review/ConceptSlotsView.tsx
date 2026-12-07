@@ -176,6 +176,7 @@ export function Slot({
 export function ConceptSlotsView({
   bar = false,
   bodyDraw,
+  bodyLead,
   dividers = false,
   draw,
   slots = {},
@@ -190,6 +191,11 @@ export function ConceptSlotsView({
    */
   bar?: boolean;
   bodyDraw?: Draw;
+  /**
+   * A card's body words: first in its body slot, laid out with what the
+   * slot holds, so they sit under the header rather than beside a badge.
+   */
+  bodyLead?: ReactNode;
   dividers?: boolean;
   draw: Draw;
   slots?: ConceptSlots;
@@ -210,18 +216,21 @@ export function ConceptSlotsView({
       data-dividers={dividers || undefined}
     >
       {LAYOUT_SLOTS.map((name) => {
-        let slotLead: ReactNode;
+        let slotLead: ReactNode = null;
         if (name === "header") {
           slotLead = lead;
-        } else {
-          slotLead = null;
+        } else if (name === "body") {
+          slotLead = bodyLead;
         }
         return (
           <Slot
             background={name === "header" ? headerBackground : undefined}
             draw={name === "body" ? (bodyDraw ?? draw) : draw}
             end={name === "header" ? headerEnd : undefined}
-            includeLead={name === "header" && titleInLayout}
+            includeLead={
+              (name === "header" && titleInLayout) ||
+              (name === "body" && Boolean(bodyLead))
+            }
             key={name}
             lead={slotLead}
             name={name}

@@ -46,28 +46,33 @@ const cardWords = (styles: WordStyle[]) => ({
   title: styles.filter((s) => s.word < BODY_WORDS),
 });
 
-/** A card: its icon, title and body lead its header; its slots follow. */
-export function ConceptCardPreview({
-  bodyDraw,
-  draw,
-  element,
-  style,
-}: {
-  bodyDraw: Draw;
-  draw: Draw;
-  element: ReviewConceptElement;
-  style: CSSProperties;
-}) {
-  const face = element.titleTypeface;
-  useConceptFont(face?.fontFamily ?? "", face?.fontRef, face?.fontId);
+/**
+ * A card's own words: its icon and title lead the header; its body words
+ * follow them, or, with something in the header (a badge), go under it at
+ * the head of the body slot rather than squeezed into a column beside it.
+ */
+/** Words, painted where they have word styles. */
+const Words = ({ styles, text }: { styles: WordStyle[]; text: string }) =>
+  styles.length ? <ConceptWords styles={styles} text={text} /> : text;
+
+const cardText = (element: ReviewConceptElement) => {
   const card = splitCardText(element.text);
   const words = cardWords(element.wordStyles ?? []);
   // Title and copy lead the header; children stay in the body; blank is absent.
   const title = card.title.trim();
   const body = card.body.trim();
   const hasHeaderLead = Boolean(element.iconName || title);
+  const bodyText = body ? (
+    <p style={{ fontSize: element.bodySize ?? element.fontSize }}>
+      <Words styles={words.body} text={card.body} />
+    </p>
+  ) : null;
+  // With something in the header (a badge), the body words go under it, at
+  // the head of the body slot, not squeezed into a column beside it.
+  const bodyBelow =
+    Boolean(body) && Boolean(element.slots?.header?.elements.length);
   const lead =
-    hasHeaderLead || body ? (
+    hasHeaderLead || (Boolean(body) && !bodyBelow) ? (
       <div className="concept-slot__lead review-concepts__card-text">
         {element.iconName ? (
           <ConceptIcon
@@ -86,17 +91,32 @@ export function ConceptCardPreview({
             )}
           </strong>
         ) : null}
-        {body ? (
-          <p style={{ fontSize: element.bodySize ?? element.fontSize }}>
-            {words.body.length ? (
-              <ConceptWords styles={words.body} text={card.body} />
-            ) : (
-              card.body
-            )}
-          </p>
-        ) : null}
+        {bodyText && !bodyBelow ? bodyText : null}
       </div>
     ) : undefined;
+  return {
+    bodyLead: bodyBelow ? (
+      <div className="review-concepts__card-text">{bodyText}</div>
+    ) : undefined,
+    lead,
+  };
+};
+
+/** A card: its icon, title and body lead its header; its slots follow. */
+export function ConceptCardPreview({
+  bodyDraw,
+  draw,
+  element,
+  style,
+}: {
+  bodyDraw: Draw;
+  draw: Draw;
+  element: ReviewConceptElement;
+  style: CSSProperties;
+}) {
+  const face = element.titleTypeface;
+  useConceptFont(face?.fontFamily ?? "", face?.fontRef, face?.fontId);
+  const { bodyLead, lead } = cardText(element);
   const look = element.cardLook;
   return (
     <article
@@ -109,6 +129,7 @@ export function ConceptCardPreview({
       <CardLookLayers element={element} look={look} />
       <ConceptSlotsView
         bodyDraw={bodyDraw}
+        bodyLead={bodyLead}
         dividers={element.dividers}
         draw={draw}
         lead={lead}
