@@ -12,6 +12,8 @@ import {
 import "./Pages.css";
 import { Alert } from "@/components/kit/Alert";
 import { Button } from "@/components/kit/Button";
+import { Card } from "@/components/kit/Card";
+
 import { Select } from "@/components/kit/Select";
 
 /**
@@ -61,49 +63,53 @@ function AddPerson({
     });
   };
   return (
-    <form
-      aria-label="Add a person"
-      className="panel admin__add"
-      onSubmit={submit}
-    >
-      <h2 className="heading">Add a person</h2>
-      <p className="hint">
-        They get an email with a link to set their own password. The link works
-        for 3 days.
-      </p>
-      <div className="panel__row">
-        <label className="field">
-          Name
-          <input className="input input-primary" name="name" required />
-        </label>
-        <label className="field">
-          Email
-          <input
-            className="input input-primary"
-            name="email"
-            required
-            type="email"
-          />
-        </label>
-        <div className="field">
-          <span>Role</span>
-          <Select
-            label="Role"
-            onChange={(next) => setNewRole(next === "admin" ? "admin" : "user")}
-            options={[
-              { label: "Author", value: "user" },
-              { label: "Admin", value: "admin" },
-            ]}
-            value={role}
-          />
+    <Card>
+      <form
+        aria-label="Add a person"
+        className="panel admin__add"
+        onSubmit={submit}
+      >
+        <h2 className="heading">Add a person</h2>
+        <p className="hint">
+          They get an email with a link to set their own password. The link
+          works for 3 days.
+        </p>
+        <div className="panel__row">
+          <label className="field">
+            Name
+            <input className="input input-primary" name="name" required />
+          </label>
+          <label className="field">
+            Email
+            <input
+              className="input input-primary"
+              name="email"
+              required
+              type="email"
+            />
+          </label>
+          <div className="field">
+            <span>Role</span>
+            <Select
+              label="Role"
+              onChange={(next) =>
+                setNewRole(next === "admin" ? "admin" : "user")
+              }
+              options={[
+                { label: "Author", value: "user" },
+                { label: "Admin", value: "admin" },
+              ]}
+              value={role}
+            />
+          </div>
         </div>
-      </div>
-      <div className="actions actions--end">
-        <Button type="submit" variant="primary">
-          Add and send invite
-        </Button>
-      </div>
-    </form>
+        <div className="actions actions--end">
+          <Button type="submit" variant="primary">
+            Add and send invite
+          </Button>
+        </div>
+      </form>
+    </Card>
   );
 }
 

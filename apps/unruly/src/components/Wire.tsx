@@ -1,11 +1,11 @@
 "use client";
-import Link from "next/link";
 import type { CSSProperties } from "react";
 import { useState } from "react";
 import type { Brief } from "@/stories/load";
 import { PILES, type Pile, type Story } from "@/stories/model";
 import "./Wire.css";
 import { Alert } from "@/components/kit/Alert";
+import { Card, type CardAction } from "@/components/kit/Card";
 
 /**
  * The morning brief, as the board draws it (the Unruly Authors page,
@@ -40,114 +40,46 @@ interface CardProps {
 
 export function PatternCard({ actions = true, story }: CardProps) {
   return (
-    <article
+    <Card
+      actions={
+        actions ? [{ href: deskHref(story.id), label: "Draft a new post" }] : []
+      }
       aria-label="Pattern of the day"
-      className="card-article-title wire__pattern"
+      byline={byline(story)}
+      className="wire__pattern"
+      headingLevel={2}
+      label="Pattern of the day"
+      title={story.title}
+      variant="article-title"
     >
-      <div className="card-article-title__slots">
-        <div className="card-article-title__slot" data-led data-slot="header">
-          <div className="card-article-title__lead card-article-title__text">
-            <h2 className="card-article-title__title wire__headline">
-              {story.title}
-            </h2>
-          </div>
-          <div className="card-article-title__items" data-layout="column">
-            <span className="card-article-title__header-1">
-              Pattern of the day
-            </span>
-          </div>
-        </div>
-        <div className="card-article-title__slot" data-slot="body">
-          <div className="card-article-title__items" data-layout="column">
-            <p className="card-article-title__lead card-article-title__body">
-              {story.summary}
-            </p>
-          </div>
-        </div>
-        <div className="card-article-title__slot" data-slot="footer">
-          <div className="card-article-title__items" data-layout="row">
-            {actions ? (
-              <Link
-                className="card-article-title__footer-1"
-                href={deskHref(story.id)}
-              >
-                Draft a new post
-              </Link>
-            ) : null}
-            <span className="card-article-title__footer-2">
-              {byline(story)}
-            </span>
-          </div>
-        </div>
-      </div>
-    </article>
+      {story.summary}
+    </Card>
   );
 }
 
 /** Draft, Bias Check and Full Text: what a reader of the Wire does next. */
-function StoryActions({ story }: { story: Story }) {
-  return (
-    <>
-      <Link className="card-page-article__footer-1" href={deskHref(story.id)}>
-        Draft a new post
-      </Link>
-      <Link
-        className="card-page-article__footer-2"
-        href={deskHref(story.id, "#bias")}
-      >
-        Bias Check
-      </Link>
-      {story.url ? (
-        <a
-          className="card-page-article__footer-3"
-          href={story.url}
-          rel="noopener"
-          target="_blank"
-        >
-          Full Text
-        </a>
-      ) : (
-        <Link className="card-page-article__footer-3" href={deskHref(story.id)}>
-          Full Text
-        </Link>
-      )}
-    </>
-  );
-}
+const storyActions = (story: Story): CardAction[] => [
+  { href: deskHref(story.id), label: "Draft a new post" },
+  { href: deskHref(story.id, "#bias"), label: "Bias Check" },
+  story.url
+    ? { external: true, href: story.url, label: "Full Text" }
+    : { href: deskHref(story.id), label: "Full Text" },
+];
 
 export function StoryCard({ actions = true, story }: CardProps) {
   return (
-    <article
-      className="card-page-article wire__story"
+    <Card
+      actions={actions ? storyActions(story) : []}
+      byline={byline(story)}
+      className="wire__story"
       data-picture={story.image ? "" : undefined}
+      label={story.trust}
       style={picture(story)}
+      title={story.title}
+      variant="page-article"
     >
-      <div className="card-page-article__slots">
-        <div className="card-page-article__slot" data-led data-slot="header">
-          <div className="card-page-article__lead card-page-article__text">
-            <h3 className="card-page-article__title wire__headline">
-              {story.title}
-            </h3>
-          </div>
-          <div className="card-page-article__items" data-layout="column">
-            <span className="card-page-article__header-1">{story.trust}</span>
-          </div>
-        </div>
-        <div className="card-page-article__slot" data-slot="body">
-          <div className="card-page-article__items" data-layout="column">
-            <p className="card-page-article__lead card-page-article__body">
-              {story.summary}
-            </p>
-          </div>
-        </div>
-        <div className="card-page-article__slot" data-slot="footer">
-          <div className="card-page-article__items" data-layout="row">
-            {actions ? <StoryActions story={story} /> : null}
-            <span className="card-page-article__footer-4">{byline(story)}</span>
-          </div>
-        </div>
-      </div>
-    </article>
+      {story.summary}
+    </Card>
   );
 }
 
