@@ -386,7 +386,7 @@
 
 .site__foot-line {
   margin: 0;
-  color: var(--muted);
+  color: inherit;
 }
 
 .site__foot-nav {
