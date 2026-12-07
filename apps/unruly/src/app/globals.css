@@ -85,9 +85,9 @@ a {
   gap: var(--space-7, 1.5rem);
   height: 100vh;
   padding: 1.25rem var(--space-5, 0.75rem);
+  background-color: var(--kit-89670n);
   border-inline-end: 1px solid var(--line);
 }
-
 /* The kit's logo (components/kit/KitLogo.tsx, synced from the kit). */
 .nav__brand {
   display: block;
