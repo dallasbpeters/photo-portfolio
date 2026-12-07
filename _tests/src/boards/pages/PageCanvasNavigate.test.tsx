@@ -406,12 +406,15 @@ it("measures to a layer nested in a group that isn't selected", async () => {
       })
     )
   );
-  const width = Number.parseFloat(
-    host.querySelector<HTMLElement>(".page-builder__measure-target")?.style
-      .width ?? ""
+  // The nested line, not its group: items in a column now stretch to the
+  // group's width, so the line is told apart by its height (one line of
+  // words, not the group's 200).
+  const target = host.querySelector<HTMLElement>(
+    ".page-builder__measure-target"
   );
-  expect(width).toBeGreaterThan(0);
-  expect(width).toBeLessThan(400);
+  const height = Number.parseFloat(target?.style.height ?? "");
+  expect(height).toBeGreaterThan(0);
+  expect(height).toBeLessThan(200);
 });
 
 it("does not jump the scroll back after a pinch at the zoom limit", async () => {

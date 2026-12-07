@@ -49,6 +49,10 @@ export default defineConfig({
     // tests loading at that moment fail with "Failed to fetch dynamically
     // imported module" — a different file each run.
     include: [
+      "@ai-sdk/anthropic",
+      "better-auth",
+      "better-auth/adapters/drizzle",
+      "better-auth/plugins",
       "@base-ui/react/accordion",
       "react-dom/server",
       "web-push",
