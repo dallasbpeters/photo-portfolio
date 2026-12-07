@@ -97,13 +97,15 @@ it("builds a collection, adds an item, and shows it on a collection page", async
     .toBeVisible();
   await userEvent.fill(page.getByLabelText("New field name"), "Summary");
   await click("button", "Add field");
+  // A new collection opens on its Settings; the field is listed there.
   await expect
-    .element(page.getByText("Summary", { exact: true }))
+    .element(page.getByRole("textbox", { name: "Field name: Summary" }))
     .toBeVisible();
   expect(store.collections[0]?.fields).toEqual([
     { id: "summary", name: "Summary", type: "text" },
   ]);
 
+  await click("tab", "Items (0)");
   await click("button", "New item");
   await userEvent.fill(
     page.getByLabelText("Title", { exact: true }),

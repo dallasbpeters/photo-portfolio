@@ -1,150 +1,134 @@
-import { ArrowLeft, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Plus, Search } from "lucide-react";
 import { useState } from "react";
-import {
-  CMS_FIELD_TYPES,
-  type CmsCollection,
-  type CmsFieldType,
-  fieldIdOf,
-} from "../../../../config/cmsModel.js";
+import type { CmsItem } from "../../../../config/cmsModel.js";
 import { isSanityCollection } from "../../../../config/sanityCms.js";
-import { Input } from "../../../components/ui/input";
-import { PageField, PageSelect } from "../PageFields";
+import type { NewItem } from "../../../services/siteCmsService";
+import { CmsCollectionSettings } from "./CmsCollectionSettings";
 import { CmsItemForm } from "./CmsItemForm";
 import { SanityCollectionView } from "./SanityCollectionView";
 import type { SiteCmsValue } from "./SiteCms";
 import "./Cms.css";
 
-const TYPE_LABEL: Record<CmsFieldType, string> = {
-  color: "Color",
-  date: "Date",
-  image: "Image",
-  link: "Link",
-  number: "Number",
-  reference: "Reference",
-  richText: "Rich text",
-  text: "Text",
-  toggle: "Toggle",
+/**
+ * A collection opened over the canvas. Items: a searchable, filterable list
+ * beside the chosen item's editor. Settings: the collection's name, its page
+ * path and its fields, kept apart from the writing.
+ */
+
+type Tab = "items" | "settings";
+type Show = "all" | "published" | "draft";
+
+const SHOWS: { label: string; value: Show }[] = [
+  { label: "All", value: "all" },
+  { label: "Published", value: "published" },
+  { label: "Drafts", value: "draft" },
+];
+
+const listed = (items: readonly CmsItem[], query: string, show: Show) => {
+  const words = query.trim().toLowerCase();
+  return items.filter(
+    (item) =>
+      (show === "all" || item.status === show) &&
+      (!words ||
+        item.title.toLowerCase().includes(words) ||
+        item.slug.includes(words))
+  );
 };
 
-/** The collection's shape: its name, path and fields. */
-function CollectionFields({
-  cms,
-  collection,
+/** The items: search, a status filter, and one row per item. */
+function ItemList({
+  editing,
+  items,
+  onNew,
+  onPick,
 }: {
-  cms: SiteCmsValue;
-  collection: CmsCollection;
+  editing: string | null;
+  items: readonly CmsItem[];
+  onNew: () => void;
+  onPick: (id: string) => void;
 }) {
-  const [name, setName] = useState("");
-  const [type, setType] = useState<CmsFieldType>("text");
-  const others = (cms.content?.collections ?? []).filter(
-    (c) => c.id !== collection.id
-  );
-  const save = (next: Partial<CmsCollection>) =>
-    cms.saveCollection({ ...collection, ...next });
+  const [query, setQuery] = useState("");
+  const [show, setShow] = useState<Show>("all");
+  const shown = listed(items, query, show);
   return (
-    <section aria-label="Fields" className="page-builder__cms-fields">
-      <div className="page-builder__numbers">
-        <PageField label="Collection name">
-          <Input
-            aria-label="Collection name"
-            defaultValue={collection.name}
-            key={`${collection.id}-name`}
-            onBlur={(e) =>
-              e.target.value.trim() !== collection.name &&
-              save({ name: e.target.value })
-            }
-            size="sm"
-            tone="board"
-          />
-        </PageField>
-        <PageField label="Page path">
-          <Input
-            aria-label="Page path"
-            defaultValue={collection.slug}
-            face="mono"
-            key={`${collection.id}-slug`}
-            onBlur={(e) =>
-              e.target.value !== collection.slug &&
-              save({ slug: e.target.value })
-            }
-            size="sm"
-            tone="board"
-          />
-        </PageField>
-      </div>
-      <ul className="page-builder__cms-field-list">
-        {collection.fields.map((field) => (
-          <li key={field.id}>
-            <span>{field.name}</span>
-            <span className="page-builder__hint">{TYPE_LABEL[field.type]}</span>
-            <button
-              aria-label={`Remove field ${field.name}`}
-              className="page-builder__icon-button"
-              onClick={() =>
-                save({
-                  fields: collection.fields.filter((f) => f.id !== field.id),
-                })
-              }
-              type="button"
-            >
-              <Trash2 size={14} />
-            </button>
-          </li>
-        ))}
-      </ul>
-      <form
-        aria-label="Add field"
-        className="page-builder__cms-add-field"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!name.trim()) {
-            return;
-          }
-          const ref = type === "reference" ? others[0]?.id : undefined;
-          void save({
-            fields: [
-              ...collection.fields,
-              {
-                id: fieldIdOf(name),
-                name: name.trim(),
-                type,
-                ...(ref ? { collectionId: ref } : {}),
-              },
-            ],
-          });
-          setName("");
-        }}
+    <section aria-label="Items" className="cms-list">
+      <button
+        className="cms-button cms-button--primary cms-list__new"
+        onClick={onNew}
+        type="button"
       >
-        <PageField label="New field">
-          <Input
-            aria-label="New field name"
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Cover image"
-            size="sm"
-            tone="board"
-            value={name}
-          />
-        </PageField>
-        <PageSelect
-          label="Type"
-          onChange={(next) => setType(next as CmsFieldType)}
-          options={CMS_FIELD_TYPES.filter(
-            (t) => t !== "reference" || others.length > 0
-          ).map((t) => ({ label: TYPE_LABEL[t], value: t }))}
-          value={type}
+        <Plus aria-hidden size={14} /> New item
+      </button>
+      <label className="cms-list__search">
+        <Search aria-hidden size={14} />
+        <input
+          aria-label="Search items"
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search"
+          type="search"
+          value={query}
         />
-        <button className="page-builder__button" type="submit">
-          <Plus size={14} /> Add field
-        </button>
-      </form>
+      </label>
+      <fieldset aria-label="Show" className="cms-list__show">
+        {SHOWS.map((s) => (
+          <label className="cms-list__chip" key={s.value}>
+            <input
+              checked={show === s.value}
+              name="cms-list-show"
+              onChange={() => setShow(s.value)}
+              type="radio"
+              value={s.value}
+            />
+            {s.label}
+            <span className="cms-list__count">
+              {s.value === "all"
+                ? items.length
+                : items.filter((i) => i.status === s.value).length}
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      {shown.length ? (
+        <ul className="cms-list__items">
+          {shown.map((item) => (
+            <li key={item.id}>
+              <button
+                aria-pressed={editing === item.id}
+                className="cms-list__item"
+                onClick={() => onPick(item.id)}
+                type="button"
+              >
+                <span className="cms-list__title">
+                  {item.title || "Untitled"}
+                </span>
+                <span className="cms-list__state" data-status={item.status}>
+                  {item.status === "published" ? "Published" : "Draft"}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="cms-hint">
+          {items.length ? "No items match." : "No items yet."}
+        </p>
+      )}
     </section>
   );
 }
 
-/**
- * A collection opened over the canvas, as Framer's CMS view: its fields on
- * top, its items as a list, and the chosen item's form beside it.
- */
+/** A copy of an item, as a new draft with its own title and slug. */
+const copyOf = (draft: NewItem, count: number): NewItem => {
+  const { id: _id, ...rest } = draft;
+  return {
+    ...rest,
+    slug: draft.slug ? `${draft.slug}-copy` : "",
+    sortOrder: count,
+    status: "draft",
+    title: `${draft.title} copy`,
+  };
+};
+
 export function CmsCollectionView({
   cms,
   collectionId,
@@ -154,10 +138,17 @@ export function CmsCollectionView({
   collectionId: string;
   onClose: () => void;
 }) {
-  const [editing, setEditing] = useState<string | "new" | null>(null);
   const collection = cms.content?.collections.find(
     (c) => c.id === collectionId
   );
+  // A collection with no fields yet opens on its Settings, to give it some.
+  const [tab, setTab] = useState<Tab>(() =>
+    collection?.fields.length ? "items" : "settings"
+  );
+  const [editing, setEditing] = useState<string | "new" | null>(null);
+  const [dirty, setDirty] = useState(false);
+  // An item asked for while another has unsaved changes.
+  const [waiting, setWaiting] = useState<string | "new" | null>(null);
   if (!collection) {
     return null;
   }
@@ -175,86 +166,115 @@ export function CmsCollectionView({
     .filter((i) => i.collectionId === collection.id)
     .sort((a, b) => a.sortOrder - b.sortOrder);
   const open = items.find((i) => i.id === editing) ?? null;
+  const go = (next: string | "new") => {
+    if (dirty && next !== editing) {
+      setWaiting(next);
+      return;
+    }
+    setWaiting(null);
+    setEditing(next);
+  };
+  const save = async (draft: NewItem) => {
+    const saved = await cms.saveItem(draft);
+    if (saved) {
+      setDirty(false);
+      setEditing(saved.id);
+    }
+  };
   return (
     <section
       aria-label={`${collection.name} collection`}
-      className="page-builder__cms"
+      className="page-builder__cms cms"
     >
-      <header className="page-builder__cms-header">
+      <header className="cms__head">
         <button
-          className="page-builder__button"
+          className="cms-button cms-button--quiet"
           onClick={onClose}
           type="button"
         >
-          <ArrowLeft size={14} /> Back to page
+          <ArrowLeft aria-hidden size={14} /> Back to page
         </button>
-        <strong>{collection.name}</strong>
-        <button
-          className="page-builder__button"
-          onClick={async () => {
-            await cms.deleteCollection(collection.id);
-            onClose();
-          }}
-          type="button"
-        >
-          <Trash2 size={14} /> Delete collection
-        </button>
+        <strong className="cms__name">{collection.name}</strong>
+        <div aria-label="Collection" className="cms__tabs" role="tablist">
+          {(["items", "settings"] as const).map((name) => (
+            <button
+              aria-selected={tab === name}
+              className="cms__tab"
+              key={name}
+              onClick={() => setTab(name)}
+              role="tab"
+              type="button"
+            >
+              {name === "items" ? `Items (${items.length})` : "Settings"}
+            </button>
+          ))}
+        </div>
       </header>
-      <CollectionFields cms={cms} collection={collection} />
-      <div className="page-builder__cms-body">
-        <section aria-label="Items" className="page-builder__cms-items">
-          <button
-            className="page-builder__button"
-            onClick={() => setEditing("new")}
-            type="button"
-          >
-            <Plus size={14} /> New item
-          </button>
-          {items.length ? (
-            <ul>
-              {items.map((item) => (
-                <li key={item.id}>
-                  <button
-                    aria-pressed={editing === item.id}
-                    className="page-builder__layer"
-                    onClick={() => setEditing(item.id)}
-                    type="button"
-                  >
-                    {item.title}
-                    <span>
-                      {item.status === "published" ? "Published" : "Draft"}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="page-builder__hint">No items yet.</p>
-          )}
-        </section>
-        {editing ? (
-          <CmsItemForm
-            collection={collection}
-            item={open}
-            items={allItems}
-            key={editing}
-            onDelete={
-              open
-                ? async () => {
-                    await cms.deleteItem(open.id);
-                    setEditing(null);
-                  }
-                : undefined
-            }
-            onSave={async (draft) => {
-              const saved = await cms.saveItem(draft);
-              if (saved) {
-                setEditing(saved.id);
-              }
-            }}
+      {tab === "settings" ? (
+        <CmsCollectionSettings
+          cms={cms}
+          collection={collection}
+          onDeleted={onClose}
+        />
+      ) : (
+        <div className="cms__body">
+          <ItemList
+            editing={editing}
+            items={items}
+            onNew={() => go("new")}
+            onPick={go}
           />
-        ) : null}
-      </div>
+          <div className="cms__editor">
+            {waiting ? (
+              <div className="cms__unsaved" role="alert">
+                <span>This item has unsaved changes.</span>
+                <button
+                  className="cms-button cms-button--quiet"
+                  onClick={() => {
+                    setDirty(false);
+                    setEditing(waiting);
+                    setWaiting(null);
+                  }}
+                  type="button"
+                >
+                  Discard them
+                </button>
+                <button
+                  className="cms-button cms-button--quiet"
+                  onClick={() => setWaiting(null)}
+                  type="button"
+                >
+                  Keep editing
+                </button>
+              </div>
+            ) : null}
+            {editing ? (
+              <CmsItemForm
+                collection={collection}
+                item={open}
+                items={allItems}
+                key={editing}
+                onDelete={
+                  open
+                    ? async () => {
+                        await cms.deleteItem(open.id);
+                        setDirty(false);
+                        setEditing(null);
+                      }
+                    : undefined
+                }
+                onDirty={setDirty}
+                onDuplicate={(draft) => void save(copyOf(draft, items.length))}
+                onSave={save}
+              />
+            ) : (
+              <div className="cms__empty">
+                <p>Pick an item to edit it, or start a new one.</p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </section>
   );
 }
