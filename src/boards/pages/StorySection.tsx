@@ -103,6 +103,7 @@ export function StorySection({
         ...new Set([
           section.headingFont?.fontStylesheet,
           section.bodyFont?.fontStylesheet,
+          section.eyebrowFont?.fontStylesheet,
           // The faces painted on chapters' words, so a published page has them.
           ...story.chapters.flatMap((c) =>
             (c.bodyWords ?? []).map((w) => fontSheet(w.face?.fontRef ?? null))
@@ -154,7 +155,12 @@ export function StorySection({
               style={{ fontFamily: fontStyle(section.bodyFont)?.fontFamily }}
             >
               {chapter.eyebrow ? (
-                <p className="site-section__eyebrow">{chapter.eyebrow}</p>
+                <p
+                  className="site-section__eyebrow"
+                  style={chapterFont(section.eyebrowFont, "body")}
+                >
+                  {chapter.eyebrow}
+                </p>
               ) : null}
               {chapter.heading ? (
                 <Heading style={chapterFont(section.headingFont, "heading")}>

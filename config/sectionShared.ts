@@ -15,6 +15,7 @@ import type { SectionFont } from "./sectionFont.js";
 export interface SharedSectionStyle {
   bodyFont?: SectionFont;
   color?: string;
+  eyebrowFont?: SectionFont;
   headingFont?: SectionFont;
   /** The words' width, in rem. */
   maxWidth: number;
@@ -35,6 +36,7 @@ export const sharedSectionStyle = (
   return {
     bodyFont: first?.bodyFont,
     color: typeof color === "string" ? color : undefined,
+    eyebrowFont: first?.eyebrowFont,
     headingFont: first?.headingFont,
     maxWidth: first?.layout?.maxWidth ?? DEFAULT_SECTION_LAYOUT.maxWidth,
   };
@@ -103,6 +105,7 @@ const styledSection = (
   return {
     ...s,
     ...(patch.headingFont ? { headingFont: patch.headingFont } : {}),
+    ...(patch.eyebrowFont ? { eyebrowFont: patch.eyebrowFont } : {}),
     ...(withColor ? { bodyFont: withColor } : {}),
     ...(patch.maxWidth === undefined
       ? {}
@@ -126,6 +129,7 @@ export const styledLikeThePage = (
     ? styledSection(section, {
         ...shared,
         bodyFont: shared.bodyFont,
+        eyebrowFont: shared.eyebrowFont,
         headingFont: shared.headingFont,
       })
     : section;

@@ -89,7 +89,12 @@ function SectionCopy({
       }}
     >
       {section.eyebrow ? (
-        <p className="site-section__eyebrow">{section.eyebrow}</p>
+        <p
+          className="site-section__eyebrow"
+          style={fontStyle(section.eyebrowFont)}
+        >
+          {section.eyebrow}
+        </p>
       ) : null}
       {section.heading ? (
         <Heading style={fontStyle(section.headingFont, "heading")}>
@@ -251,6 +256,7 @@ export function PageSectionsView({
                 ...new Set([
                   section.headingFont?.fontStylesheet,
                   section.bodyFont?.fontStylesheet,
+                  section.eyebrowFont?.fontStylesheet,
                 ]),
               ]
                 .filter((href): href is string => typeof href === "string")

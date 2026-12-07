@@ -50,6 +50,12 @@ const brandColors = (editor: Editor) =>
  * A Story section's fields: how many particles, their colors, the logo the
  * Logo shape draws, and each chapter's words, shape and slot.
  */
+const CHAPTER_FONT_TITLES = {
+  bodyFont: "Chapter body font",
+  eyebrowFont: "Chapter eyebrow font",
+  headingFont: "Chapter heading font",
+} as const;
+
 export function StoryFields({
   change,
   editor,
@@ -208,15 +214,11 @@ export function StoryFields({
       />
       <PageSection open={false} title="This Story's own fonts">
         <FramerBrandContext.Provider value={editor.doc ?? null}>
-          {(["headingFont", "bodyFont"] as const).map((key) => (
+          {(["eyebrowFont", "headingFont", "bodyFont"] as const).map((key) => (
             <FramerFontField
               key={key}
               onChange={(v) => change({ [key]: cleanSectionFont(v) })}
-              title={
-                key === "headingFont"
-                  ? "Chapter heading font"
-                  : "Chapter body font"
-              }
+              title={CHAPTER_FONT_TITLES[key]}
               value={section[key] ?? {}}
             />
           ))}

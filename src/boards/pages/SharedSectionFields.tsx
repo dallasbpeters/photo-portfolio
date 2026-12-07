@@ -63,6 +63,16 @@ export function SharedSectionFields({
           title="Body font (all sections)"
           value={shared.bodyFont ?? {}}
         />
+        <FramerFontField
+          onChange={(v) => {
+            const font = cleanSectionFont(v);
+            if (font) {
+              apply({ eyebrowFont: font });
+            }
+          }}
+          title="Eyebrow font (all sections)"
+          value={shared.eyebrowFont ?? {}}
+        />
       </FramerBrandContext.Provider>
       <ColorWell
         label="Text color (all sections)"

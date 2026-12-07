@@ -20,6 +20,12 @@ import { WriteForPage } from "./WriteForPage";
 
 type Editor = ReturnType<typeof usePageCanvas>;
 
+const FONT_TITLES = {
+  bodyFont: "Body font",
+  eyebrowFont: "Eyebrow font",
+  headingFont: "Heading font",
+} as const;
+
 /**
  * The sections with one given a new placement. A page has one hero and one
  * Stage header: taking either moves the one that had it below the canvas.
@@ -169,14 +175,16 @@ export function SectionFields({
           />
           <PageSection open={false} title="This section's own fonts and color">
             <FramerBrandContext.Provider value={editor.doc ?? null}>
-              {(["headingFont", "bodyFont"] as const).map((key) => (
-                <FramerFontField
-                  key={key}
-                  onChange={(v) => change({ [key]: cleanSectionFont(v) })}
-                  title={key === "headingFont" ? "Heading font" : "Body font"}
-                  value={section[key] ?? {}}
-                />
-              ))}
+              {(["eyebrowFont", "headingFont", "bodyFont"] as const).map(
+                (key) => (
+                  <FramerFontField
+                    key={key}
+                    onChange={(v) => change({ [key]: cleanSectionFont(v) })}
+                    title={FONT_TITLES[key]}
+                    value={section[key] ?? {}}
+                  />
+                )
+              )}
             </FramerBrandContext.Provider>
             <ColorWell
               label="Section text color"

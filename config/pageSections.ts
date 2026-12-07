@@ -14,6 +14,8 @@ export interface PageContentSection extends SectionStyle {
   body: string;
   bodyFont?: SectionFont;
   eyebrow: string;
+  /** The eyebrow's face, size, color and spacing; unset, the body's face. */
+  eyebrowFont?: SectionFont;
   heading: string;
   headingFont?: SectionFont;
   href: string;
@@ -102,6 +104,7 @@ export function cleanPageSections(value: unknown): PageContentSection[] {
       body: str("body", 12_000),
       bodyFont: cleanSectionFont(item.bodyFont),
       eyebrow: str("eyebrow"),
+      eyebrowFont: cleanSectionFont(item.eyebrowFont),
       heading: str("heading", 300),
       headingFont: cleanSectionFont(item.headingFont),
       href: sectionHref(str("href", 2000)),
