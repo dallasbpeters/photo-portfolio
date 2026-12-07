@@ -195,31 +195,6 @@
   outline: 2px solid var(--color-board-ink);
   outline-offset: 2px;
 }
-.page-builder__field {
-  display: grid;
-  gap: 0.25rem;
-  font-size: 0.75rem;
-}
-.page-builder__inspector .review-concepts__group {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.page-builder__inspector .review-concepts__group-fields {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.page-builder__numbers {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-  font-variant-numeric: tabular-nums;
-}
-/* Paired numbers fill their column, so typing never resizes the field. */
-.page-builder__numbers .page-builder__field input[type="number"] {
-  field-sizing: fixed;
-  inline-size: 100%;
-  justify-self: stretch;
-}
 .page-builder__steps {
   display: flex;
   flex-wrap: wrap;

@@ -64,17 +64,3 @@
   display: grid;
   gap: calc(var(--spacing) * 1.5);
 }
-
-.font-popover__fields > .page-builder__field {
-  display: grid;
-  grid-template-columns: calc(var(--spacing) * 24) minmax(0, 1fr);
-  column-gap: calc(var(--spacing) * 2);
-  align-items: center;
-  min-width: 0;
-}
-
-/* In the panel: the name above, the button the panel's full width. */
-.page-builder__inspector .font-popover__row {
-  grid-template-columns: minmax(0, 1fr);
-  row-gap: calc(var(--spacing) * 1);
-}

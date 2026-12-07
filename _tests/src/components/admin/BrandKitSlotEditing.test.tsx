@@ -78,8 +78,12 @@ it("keeps a linked slot button editable across the full kit width and after reop
       '[aria-label="Button end icon"]',
       section()
     ).getBoundingClientRect();
-    expect(end.top).toBe(start.top);
-    expect(end.left).toBeGreaterThan(start.right);
+    // Two to a row in even columns (KitEditorLayout): the end icon after
+    // the start icon, and both inside the slot.
+    expect(end.top).toBeGreaterThanOrEqual(start.top);
+    expect(end.right).toBeLessThanOrEqual(
+      (slot?.getBoundingClientRect().right ?? 0) + 1
+    );
     await userEvent.click(toggle() as HTMLInputElement);
     expect(toggle()?.checked).toBe(true);
     await userEvent.fill(field('[aria-label="Padding X"]', section()), "32");

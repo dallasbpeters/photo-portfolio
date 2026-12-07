@@ -112,14 +112,12 @@
 .review-concepts__field--color .color-well__swatch {
   display: block;
 }
-.review-concepts__field input[type="number"],
-.page-builder__field input[type="number"] {
+.review-concepts__field input[type="number"] {
   inline-size: 7ch;
   max-inline-size: 100%;
 }
 @supports (field-sizing: content) {
-  .review-concepts__field input[type="number"],
-  .page-builder__field input[type="number"] {
+  .review-concepts__field input[type="number"] {
     field-sizing: content;
     inline-size: auto;
     min-inline-size: calc(2ch + 2rem);
@@ -799,22 +797,13 @@
 }
 
 /* A folded item is one short row: its actions on one line under its name,
- * no rule above them, and no style-name field until it is opened. In a
- * slot of six cards, each took two lines of icons. */
+ * no rule above them. In a slot of six cards, each took two lines of icons.
+ * The new-style-name field, there only once asked for, takes its own row. */
 .review-concepts__element:has(
   > .review-concepts__element-main
     > .review-concepts__element-toggle[aria-expanded="false"]
-) > .review-concepts__element-footer {
+) > .review-concepts__element-footer:not(:has(> input)) {
   flex-wrap: nowrap;
   padding-block-start: 0;
   border-block-start: 0;
-}
-
-.review-concepts__element:has(
-    > .review-concepts__element-main
-      > .review-concepts__element-toggle[aria-expanded="false"]
-  )
-  > .review-concepts__element-footer
-  > input {
-  display: none;
 }

@@ -7,6 +7,9 @@ import {
   SLOT_DEFAULTS,
 } from "../../../config/conceptSlots.js";
 import "../../boards/pages/FramerFontField.css";
+// The review editor's field rules first: the builder's refine them.
+import "./ReviewConceptsEditor.css";
+import "../../boards/pages/PageFields.css";
 
 /**
  * A slot's layout behind one button: its summary ("Grid · 3 columns · gap

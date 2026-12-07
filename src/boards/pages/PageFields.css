@@ -1,0 +1,187 @@
+/*
+ * A page builder field (PageField, and the controls drawn like it): its
+ * name and its control. The one home for .page-builder__field and
+ * .page-builder__numbers, wherever they are drawn: the sidebar, a section's
+ * popover, a font or slot-layout popover. Imported by each component that
+ * draws one, so the look never depends on which screen loaded first.
+ */
+.page-builder__field {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+}
+
+.page-builder__numbers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.page-builder__field input[type="number"] {
+  inline-size: 7ch;
+  max-inline-size: 100%;
+}
+
+@supports (field-sizing: content) {
+  .page-builder__field input[type="number"] {
+    field-sizing: content;
+    inline-size: auto;
+    min-inline-size: calc(2ch + 2rem);
+    justify-self: start;
+  }
+}
+
+/* In a font popover: the name in a fixed column, the control beside it. */
+.font-popover__fields > .page-builder__field {
+  display: grid;
+  grid-template-columns: calc(var(--spacing) * 24) minmax(0, 1fr);
+  column-gap: calc(var(--spacing) * 2);
+  align-items: center;
+  min-width: 0;
+}
+
+/* In the sidebar (PageCanvasInspector), compact: the name on the left, the
+ * control filling the rest, every control one height and never wider than
+ * the panel. The review editor's fields drawn here follow the same rules. */
+.page-builder__inspector .page-builder__field,
+.page-builder__inspector .review-concepts__field {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.5rem;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* A long name wraps rather than being cut off. */
+.page-builder__inspector .page-builder__field > span:first-child,
+.page-builder__inspector .review-concepts__field > span:first-child {
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* Words to write get the whole row, the name above them. */
+.page-builder__inspector .page-builder__field:has(textarea),
+.page-builder__inspector .review-concepts__field:has(textarea) {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0.25rem;
+}
+
+/* A color: the swatch where a control goes, its name beside it. */
+.page-builder__inspector .review-concepts__field.review-concepts__field--color {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  width: auto;
+}
+.page-builder__inspector .review-concepts__field--color > :first-child {
+  grid-row: 1;
+  grid-column: 2;
+}
+.page-builder__inspector .review-concepts__field--color > span:last-child {
+  grid-row: 1;
+  grid-column: 1;
+}
+
+/* Paired numbers (X and Y, width and height) keep two to a row. */
+.page-builder__inspector .page-builder__numbers {
+  gap: 0.375rem 0.5rem;
+}
+.page-builder__inspector .page-builder__numbers .page-builder__field {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0.125rem;
+}
+
+/* Every control fills its place, at one height. */
+.page-builder__inspector .page-builder__field > :not(span),
+.page-builder__inspector .review-concepts__field > :not(span),
+.page-builder__inspector
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]),
+.page-builder__inspector textarea,
+.page-builder__inspector [data-slot="select-trigger"] {
+  min-width: 0;
+  max-width: 100%;
+}
+.page-builder__inspector
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]),
+.page-builder__inspector [data-slot="select-trigger"] {
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 1.75rem;
+  font-size: 0.75rem;
+}
+.page-builder__inspector input[type="number"] {
+  field-sizing: fixed;
+  justify-self: stretch;
+}
+.page-builder__inspector textarea {
+  inline-size: 100%;
+  font-size: 0.75rem;
+}
+
+/* Buttons that act on the whole panel fill a row; small ones keep theirs. */
+.page-builder__inspector .page-builder__section-body > .page-builder__button {
+  justify-content: center;
+  inline-size: 100%;
+}
+
+/* A setting with more than one control (a font search over its menu) keeps
+ * them all in the control column. */
+.page-builder__inspector .page-builder__field > :not(:first-child),
+.page-builder__inspector .review-concepts__field > :not(:first-child) {
+  grid-column: 2;
+}
+
+/* One look for every field on the board's paper, whichever editor drew it:
+ * the review editor's fields are drawn for the dark admin. */
+.page-builder__inspector
+input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]),
+.page-builder__inspector textarea,
+.page-builder__inspector [data-slot="select-trigger"] {
+  color: var(--color-board-ink);
+  background: color-mix(in oklch, var(--color-board-surface) 40%, transparent);
+  border: 1px solid color-mix(in oklch, var(--color-board-ink) 10%, transparent);
+  border-radius: var(--radius-control);
+}
+.page-builder__inspector input::placeholder,
+.page-builder__inspector textarea::placeholder {
+  color: color-mix(in oklch, var(--color-board-ink) 40%, transparent);
+}
+
+/* Words to write, and each of a pair of numbers, take the whole width
+ * under their name. */
+.page-builder__inspector
+  .page-builder__field:has(textarea)
+  > :not(:first-child),
+.page-builder__inspector
+  .review-concepts__field:has(textarea)
+  > :not(:first-child),
+.page-builder__inspector
+  .page-builder__numbers
+  .page-builder__field
+  > :not(:first-child) {
+  grid-column: 1;
+}
+
+/* A button that opens a popover (fonts, a slot's layout): its name above
+ * and the button the panel's full width, so its summary can be read. In
+ * the label's column it was cut to "Defa…" and "Gr…". */
+.page-builder__inspector .page-builder__field.font-popover__row {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0.125rem;
+}
+
+.page-builder__inspector .page-builder__field.font-popover__row > * {
+  grid-column: 1;
+}
+
+.page-builder__inspector .review-concepts__group-fields > .font-popover__row {
+  grid-column: 1 / -1;
+}
+
+/* Paired numbers fill their column, so typing never resizes the field. */
+.page-builder__numbers .page-builder__field input[type="number"] {
+  field-sizing: fixed;
+  inline-size: 100%;
+  justify-self: stretch;
+}

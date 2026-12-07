@@ -9,6 +9,9 @@ import {
 import { StudioImagePick } from "../studio/StudioImagePick";
 import { IMAGE_TOOLS } from "../studio/tools";
 import type { StudioValues } from "../studio/types";
+// The review editor's field rules first: the builder's refine them.
+import "../../components/admin/ReviewConceptsEditor.css";
+import "./PageFields.css";
 
 interface CardStudio {
   tool: string;
