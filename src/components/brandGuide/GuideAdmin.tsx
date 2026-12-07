@@ -1,4 +1,11 @@
-import { Eye, FileText, Megaphone, PenLine, Printer } from "lucide-react";
+import {
+  Eye,
+  FileText,
+  Link2,
+  Megaphone,
+  PenLine,
+  Printer,
+} from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -57,6 +64,42 @@ const DesignMdButton = ({
   </button>
 );
 
+/**
+ * Copies the guide's public address, the one to send. From the admin's view
+ * of a guide that isn't public yet, it says so: the link opens only once the
+ * guide is shared.
+ */
+export const CopyLinkButton = ({
+  isPublic,
+  slugOrId,
+}: {
+  isPublic: boolean;
+  slugOrId: string;
+}) => (
+  <button
+    className="guide-btn"
+    onClick={async () => {
+      const url = `${window.location.origin}${brandGuidePath(slugOrId)}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        if (isPublic) {
+          toast.success("Link copied");
+        } else {
+          toast.warning(
+            "Link copied. The guide isn't public yet: turn on the public link so people can open it."
+          );
+        }
+      } catch {
+        toast.error(`Couldn't copy. The link is ${url}`);
+      }
+    }}
+    title="Copy the link to this brand guide, to send"
+    type="button"
+  >
+    <Link2 aria-hidden size={14} /> Copy link
+  </button>
+);
+
 /** The bar's buttons: everything for the admin; posts, Print and DESIGN.md for a client. */
 export function GuideBarActions({
   authed,
@@ -78,9 +121,16 @@ export function GuideBarActions({
 }) {
   const [writing, setWriting] = useState(false);
   // A client sees what's theirs to use: the posts, DESIGN.md and Print.
+  const link = (
+    <CopyLinkButton
+      isPublic={kit.doc.publicGuide === true}
+      slugOrId={slug ?? kit.id}
+    />
+  );
   if (!authed) {
     return (
       <>
+        {link}
         {signedIn ? (
           <Link
             className="guide-btn"
@@ -134,6 +184,7 @@ export function GuideBarActions({
       {slug ? (
         <PublicGuideSwitch kit={kit} onSaved={onSaved} slug={slug} />
       ) : null}
+      {link}
       <a
         className="guide-btn"
         href={brandGuidePath(slug ?? kit.id)}
