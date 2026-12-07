@@ -25,12 +25,34 @@ export const mayJoin = (email: string, domains = allowedDomains()) => {
   return domains.includes(at);
 };
 
+/** An address Vercel gives without its scheme, as a full origin. */
+const origin = (host: string | undefined) =>
+  host ? `https://${host}` : undefined;
+
+/**
+ * The app's own address, and every other address it is served at: the
+ * production domain, this deployment's own address, and local development.
+ */
+const baseURL = () =>
+  process.env.BETTER_AUTH_URL ??
+  origin(process.env.VERCEL_PROJECT_PRODUCTION_URL) ??
+  "http://localhost:5190";
+
+const trustedOrigins = () =>
+  [
+    baseURL(),
+    origin(process.env.VERCEL_URL),
+    origin(process.env.VERCEL_BRANCH_URL),
+    "http://localhost:5190",
+  ].filter((o): o is string => Boolean(o));
+
 let made: ReturnType<typeof makeAuth> | null = null;
 
 const makeAuth = () =>
   betterAuth({
     advanced: { cookiePrefix: "unruly" },
     appName: "Unruly Authors",
+    baseURL: baseURL(),
     database: drizzleAdapter(db(), { provider: "pg", schema }),
     databaseHooks: {
       user: {
@@ -49,6 +71,7 @@ const makeAuth = () =>
     },
     emailAndPassword: { enabled: true, minPasswordLength: 10 },
     plugins: [nextCookies()],
+    trustedOrigins: trustedOrigins(),
   });
 
 /** Made on first use: a build has no database to reach. */
