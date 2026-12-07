@@ -121,10 +121,29 @@
   isolation: isolate;
 }
 
-.wire__story[data-picture] {
+/* The picture stays on hover: the kit's card:hover swaps in its plain hover
+   colour, and loads after this file, so the hover is stated here too, the
+   picture a little less dimmed. */
+.wire .wire__story[data-picture] {
+  --card-dim: 58%;
   color: var(--kit-1f3kt7o, #f6efdf);
   background:
-    linear-gradient(rgb(11 17 18 / 58%), rgb(11 17 18 / 58%)),
+    linear-gradient(
+      rgb(11 17 18 / var(--card-dim)),
+      rgb(11 17 18 / var(--card-dim))
+    ),
+    var(--card-picture) center / cover no-repeat,
+    var(--kit-qlm8xc, #0b1112);
+}
+
+.wire .wire__story[data-picture]:hover,
+.wire .wire__story[data-picture]:focus-within {
+  --card-dim: 42%;
+  background:
+    linear-gradient(
+      rgb(11 17 18 / var(--card-dim)),
+      rgb(11 17 18 / var(--card-dim))
+    ),
     var(--card-picture) center / cover no-repeat,
     var(--kit-qlm8xc, #0b1112);
 }
