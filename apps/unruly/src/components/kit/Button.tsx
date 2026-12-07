@@ -18,6 +18,7 @@ export type ButtonVariant =
   | "secondary"
   | "teritiary"
   | "danger"
+  | "ghost"
   | "panel-nav"
   | "panel-nav-active";
 

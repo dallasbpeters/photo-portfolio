@@ -124,7 +124,7 @@ function PersonName({
         className="admin__name"
         onClick={() => setEditing(true)}
         size="small"
-        variant="teritiary"
+        variant="ghost"
       >
         {person.name}
       </Button>
