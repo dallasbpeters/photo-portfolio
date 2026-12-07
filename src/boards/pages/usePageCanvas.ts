@@ -24,6 +24,7 @@ import {
   withOverrides,
 } from "../../../config/conceptStyle.js";
 import type { KitShader } from "../../../config/kitShaders.js";
+import { styledSections } from "../../../config/kitStyledPage.js";
 import { withBoxesAt, withGridAt } from "../../../config/pageBreakpointEdit.js";
 import {
   copyLayers,
@@ -106,7 +107,12 @@ export const usePageCanvas = (
       page.concept,
     [page.concept, doc]
   );
-  const resolved = { ...page, concept };
+  // Section and chapter components follow the kit's styles too.
+  const sections = useMemo(
+    () => styledSections(page.sections, doc?.componentStyles ?? []),
+    [page.sections, doc]
+  );
+  const resolved = { ...page, concept, sections };
   const [index, setIndex] = useState(0);
   const [selected, setPrimary] = useState<string | null>(null);
   // Further root layers selected with shift or a marquee, beside `selected`.

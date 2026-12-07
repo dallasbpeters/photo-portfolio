@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
 import type { CmsContent } from "../../config/cmsBinding.js";
 import { expandCmsPages } from "../../config/cmsSite.js";
+import type { ConceptStyle } from "../../config/conceptStyle.js";
+import { styledPage } from "../../config/kitStyledPage.js";
 import { type PageDesign, pageDesignOf } from "../../config/pageDesign.js";
 import type { PageRoute } from "../../config/pageRoute.js";
 import {
@@ -43,6 +45,8 @@ export async function renderSite(
     paletteOf: (kitId: string | null) => CSSProperties | undefined;
     siteName: string;
     style: SitePathStyle;
+    /** The kit's component styles now, so linked components follow them. */
+    stylesOf?: (kitId: string | null) => ConceptStyle[];
   }
 ): Promise<RenderedPage[]> {
   const pages = expandCmsPages(
@@ -56,11 +60,17 @@ export async function renderSite(
     // One page at a time: each is drawn into the live document to read its
     // styles, and two drawn at once would match each other's rules.
     // biome-ignore lint/performance/noAwaitInLoops: deliberately sequential, see above
-    const html = await renderSitePage(page, {
-      pageHref,
-      paletteStyle: options.paletteOf(page.kitId),
-      siteName: options.siteName,
-    });
+    const html = await renderSitePage(
+      {
+        ...styledPage(page, options.stylesOf?.(page.kitId) ?? []),
+        route: page.route,
+      },
+      {
+        pageHref,
+        paletteStyle: options.paletteOf(page.kitId),
+        siteName: options.siteName,
+      }
+    );
     out.push({ html, path: pagePath(page.route, options.style) });
   }
   return out;

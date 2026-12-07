@@ -9,6 +9,7 @@ import {
 } from "react";
 import { interactionsFor } from "../../../config/componentInteractions.js";
 import { stepsOf } from "../../../config/conceptSteps.js";
+import { styledPage } from "../../../config/kitStyledPage.js";
 import type { PageDesign } from "../../../config/pageDesign.js";
 import { paletteProperties } from "../../../config/paletteBinding.js";
 import { useSequencePlayer } from "../../components/review/conceptSequence";
@@ -48,7 +49,7 @@ export const heroHeightNeeded = (hero: HTMLElement): number => {
 
 /** The same DOM and geometry in the editor, on the board, and in the review. */
 export const PageDesignView = memo(function PageView({
-  page,
+  page: given,
   stepIndex,
   selectedChild,
   children,
@@ -74,8 +75,13 @@ export const PageDesignView = memo(function PageView({
   zoom?: number;
 }) {
   const brand = useActiveBrand();
-  const palette = brand?.kits.find((k) => k.id === page.kitId)?.resolvedDoc
-    .palette;
+  const kitDoc = brand?.kits.find((k) => k.id === given.kitId)?.resolvedDoc;
+  const palette = kitDoc?.palette;
+  // Drawn with the kit's component styles as they are now (kitStyledPage.ts).
+  const page = useMemo(
+    () => styledPage(given, kitDoc?.componentStyles ?? []),
+    [given, kitDoc]
+  );
   const [at, setAt] = useState(0);
   const [fitScale, setScale] = useState(1);
   // The sheet's drawn height: the page's, or more when its rows grew.

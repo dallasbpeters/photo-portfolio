@@ -72,6 +72,9 @@ export function ExportSite({
       paletteOf,
       siteName: board.title,
       style: { kind: "files" },
+      stylesOf: (kitId) =>
+        brand?.kits.find((kit) => kit.id === kitId)?.resolvedDoc
+          .componentStyles ?? [],
     });
   };
   const exportZip = async () => {
