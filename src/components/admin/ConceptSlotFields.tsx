@@ -22,6 +22,7 @@ import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
 import { ComponentStateFields } from "./ComponentStateFields";
+import { SlotLayoutContext } from "./ConceptBoxFields";
 import {
   ConceptField,
   ConceptGroup,
@@ -305,21 +306,23 @@ export function SlotFields({
         </Button>
       ) : null}
       {elsewhere ? null : (
-        <ConceptElementList
-          brandDoc={brandDoc}
-          depth={depth + 1}
-          destination={slotDestination(ownerId, group, name)}
-          elements={slot.elements}
-          folded
-          gridColumns={gridColumnsOf(layout, slot)}
-          initiallyOpen={name === "hide"}
-          label={
-            listLabel ??
-            (name === "hide" ? "Close button style" : `In the ${name}`)
-          }
-          onChange={(elements) => set({ elements })}
-          showAllProps={showAllProps}
-        />
+        <SlotLayoutContext.Provider value={layout}>
+          <ConceptElementList
+            brandDoc={brandDoc}
+            depth={depth + 1}
+            destination={slotDestination(ownerId, group, name)}
+            elements={slot.elements}
+            folded
+            gridColumns={gridColumnsOf(layout, slot)}
+            initiallyOpen={name === "hide"}
+            label={
+              listLabel ??
+              (name === "hide" ? "Close button style" : `In the ${name}`)
+            }
+            onChange={(elements) => set({ elements })}
+            showAllProps={showAllProps}
+          />
+        </SlotLayoutContext.Provider>
       )}
     </div>
   );

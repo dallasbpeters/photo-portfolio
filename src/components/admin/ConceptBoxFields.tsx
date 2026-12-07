@@ -1,9 +1,17 @@
-import { useId } from "react";
+import { createContext, useContext, useId } from "react";
 import type { BrandKitDoc } from "../../../config/brandKit.js";
+import type { ConceptSlotLayout } from "../../../config/conceptSlots.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { Checkbox } from "../ui/checkbox";
 import { CardLookFields } from "./CardLookFields";
 import { ConceptGroup, NumberField } from "./ConceptControls";
+/**
+ * How the slot a component sits in lays it out (ConceptSlotFields), or null
+ * where it sits on its own. Full height has nothing to fill in a column:
+ * only a row or a grid gives a component a height beside its own.
+ */
+export const SlotLayoutContext = createContext<ConceptSlotLayout | null>(null);
+
 /** The element's corner radius and its padding; a card's media and look. */
 export function BoxGroup({
   brandDoc,
@@ -23,6 +31,8 @@ export function BoxGroup({
   showRadius?: boolean;
 }) {
   const id = useId();
+  const inColumn = useContext(SlotLayoutContext) === "column";
+  const fullHeight = showFullHeight && !inColumn;
   const look =
     element.kind === "card" ? (
       <CardLookFields
@@ -31,7 +41,7 @@ export function BoxGroup({
         onChange={onChange}
       />
     ) : null;
-  if (!(showFullHeight || showPaddingX || showPaddingY || showRadius)) {
+  if (!(fullHeight || showPaddingX || showPaddingY || showRadius)) {
     return look;
   }
   return (
@@ -62,7 +72,7 @@ export function BoxGroup({
             value={element.paddingY}
           />
         )}
-        {showFullHeight &&
+        {fullHeight &&
           (element.kind === "card" || element.kind === "panel") && (
             <label className="review-concepts__check" htmlFor={id}>
               <Checkbox
