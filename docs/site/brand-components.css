@@ -6359,7 +6359,7 @@
   --input-primary-border-right-width: 1px;
   --input-primary-border-bottom-width: 1px;
   --input-primary-shadow: none;
-  --input-primary-hover-background: var(--kit-1z7atw, #f9f4e9);
+  --input-primary-hover-background: var(--kit-1z7atw, #cececd);
   --input-primary-hover-border-color: var(--kit-1lino98, #102746);
   --input-primary-focus-border-color: var(--kit-7vugvc, #9d2d24);
   --input-primary-focus-ring-color: var(--kit-7vugvc, #9d2d24);
@@ -8779,7 +8779,7 @@
   box-shadow: var(--navbar-main__header-1-shadow);
 }
 
-.navbar-main__header-1 { display: block; height: 32px; width: auto; max-width: 100%; object-fit: contain; }
+.navbar-main__header-1 { display: block; height: 55px; width: auto; max-width: 100%; object-fit: contain; }
 .navbar-main__body-1 {
   --navbar-main__body-1-background: transparent;
   --navbar-main__body-1-color: var(--kit-llr91i, #000000);
