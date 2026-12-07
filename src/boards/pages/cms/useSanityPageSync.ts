@@ -47,8 +47,8 @@ const pageWithSanity = (current: PageDesign, agreed: Agreed): PageDesign =>
  * - after each edit here, what changed is sent to Sanity: a new section, a
  *   pasted Framer component and its props, a changed value.
  *
- * Off when the site has no Sanity write token, and for frames that aren't
- * pages of the site.
+ * Off when the site has no Sanity write token, for frames that aren't pages
+ * of the site, and for pages not switched on for Sanity (PageRoute.sanity).
  */
 export const useSanityPageSync = (
   frameId: string,
@@ -56,7 +56,8 @@ export const useSanityPageSync = (
   write: (page: PageDesign) => void
 ): SanitySyncStatus => {
   const boardId = useCmsBoardId();
-  const site = Boolean(page.route);
+  // Only a page switched on for Sanity (PageRoute.sanity) reads or writes it.
+  const site = page.route?.sanity === true;
   const reports = useFramerReports();
   const [status, setStatus] = useState<SanitySyncStatus>("off");
   // Counts finished pulls: sending waits for the first, then follows each.

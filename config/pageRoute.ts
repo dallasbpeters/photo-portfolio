@@ -54,6 +54,12 @@ export interface PageRoute {
    * until switched on; the rest of the board stays private.
    */
   live?: boolean;
+  /**
+   * Kept in step with a Sanity document (useSanityPageSync.ts), and drawn
+   * with its words on the live site. Off until switched on: a page of a site
+   * that is not run from Sanity never reads or writes it.
+   */
+  sanity?: boolean;
   /** The site's address, the board's slug, kept here once a page goes live. */
   site?: string;
   /** Lowercase letters, digits and hyphens. */
@@ -124,6 +130,7 @@ export const cleanRoute = (value: unknown): PageRoute | null => {
     description: str(value.description, MAX_DESCRIPTION),
     home: value.home === true,
     ...(value.live === true ? { live: true } : {}),
+    ...(value.sanity === true ? { sanity: true } : {}),
     ...(isSlug(value.site) ? { site: value.site } : {}),
     slug,
     title: str(value.title, MAX_TITLE),

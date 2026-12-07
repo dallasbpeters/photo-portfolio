@@ -126,7 +126,8 @@ export const findLivePage = async (
 /** The page with Sanity's published words in, when the site uses Sanity. */
 const withSanity = async (found: LivePage): Promise<PageDesign> => {
   const config = writeConfig();
-  if (!config) {
+  // Only a page switched on for Sanity (PageRoute.sanity) reads it.
+  if (!(config && found.page.route?.sanity === true)) {
     return found.page;
   }
   try {

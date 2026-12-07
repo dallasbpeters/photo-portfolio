@@ -104,6 +104,18 @@ export function PageRouteFields({ editor }: { editor: Editor }) {
         value={route.home ? "yes" : "no"}
       />
       <PageLiveField route={route} save={save} />
+      <PageSelect
+        label="Sync with Sanity"
+        onChange={(value) => {
+          const { sanity: _old, ...rest } = route;
+          save(value === "yes" ? { ...rest, sanity: true } : rest);
+        }}
+        options={[
+          { label: "No", value: "no" },
+          { label: "Yes", value: "yes" },
+        ]}
+        value={route.sanity ? "yes" : "no"}
+      />
       <button
         className="page-builder__button"
         onClick={() => save(undefined)}
