@@ -191,3 +191,23 @@ export interface AdobeFamily {
   label: string;
   weights: number[];
 }
+
+/**
+ * The stylesheet that serves a ref's family, or null for the app's own
+ * families (self-hosted, loaded with the app). For an app built on a kit,
+ * which has to load the kit's faces itself.
+ */
+export const fontRefCss = (ref: FontRef): string | null => {
+  switch (ref.source) {
+    case "google":
+      return googleFontCss(ref.family);
+    case "fontshare":
+      return ref.slug ? fontshareFontCss(ref.slug) : null;
+    case "adobe":
+      return ref.kitId ? adobeFontCss(ref.kitId) : null;
+    case "upload":
+      return ref.url ?? null;
+    default:
+      return null;
+  }
+};

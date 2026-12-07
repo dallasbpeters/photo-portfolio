@@ -11,6 +11,7 @@ import { LinkedInPreview } from "./LinkedInPreview";
 import { PostEditor } from "./PostEditor";
 import { SourcePanel } from "./SourcePanel";
 import "./Desk.css";
+import { Button } from "@/components/kit/Button";
 
 /**
  * Where one story becomes a post: the source beside it, an angle, the
@@ -133,20 +134,12 @@ function DraftActions({
             Did it go out?
           </span>
           <div className="actions">
-            <button
-              className="button button-primary"
-              onClick={onPosted}
-              type="button"
-            >
+            <Button onClick={onPosted} type="button" variant="primary">
               Yes, it's posted
-            </button>
-            <button
-              className="button button-teritiary"
-              onClick={onNotYet}
-              type="button"
-            >
+            </Button>
+            <Button onClick={onNotYet} type="button" variant="teritiary">
               Not yet
-            </button>
+            </Button>
           </div>
         </div>
       ) : null}
@@ -155,29 +148,21 @@ function DraftActions({
           <span className="hint">Fix the red checks to post.</span>
         )}
         {status === "posted" ? null : (
-          <button
-            className="button button-teritiary"
-            onClick={onReview}
-            type="button"
-          >
+          <Button onClick={onReview} type="button" variant="teritiary">
             {status === "in-review" ? "Back to draft" : "Send for review"}
-          </button>
+          </Button>
         )}
-        <button
-          className="button button-teritiary"
-          onClick={onCopy}
-          type="button"
-        >
+        <Button onClick={onCopy} type="button" variant="teritiary">
           {copied ? "Copied" : "Copy text"}
-        </button>
-        <button
-          className="button button-primary"
+        </Button>
+        <Button
           disabled={!ready}
           onClick={onPost}
           type="button"
+          variant="primary"
         >
           Post to LinkedIn
-        </button>
+        </Button>
       </div>
     </>
   );

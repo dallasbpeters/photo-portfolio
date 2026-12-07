@@ -41,3 +41,35 @@ it("writes the steps into the kit stylesheet's root from the feed", () => {
   expect(css).toContain("--space-2: 1rem;");
   expect(css).toContain("padding: var(--space-1) var(--space-2);");
 });
+
+it("sets headlines and text in the kit's own typefaces, and loads them", () => {
+  const css = kitCss({
+    components: [
+      {
+        source: {
+          className: "text-primary",
+          css: '.text-primary { --text-primary-font-family: "Bebas Neue", sans-serif; }',
+        },
+      },
+    ],
+    fonts: ["https://fonts.example/public-sans.css"],
+    name: "Unruly Authors",
+    slug: "unruly-authors",
+    typefaces: [
+      {
+        css: "https://api.fontshare.com/oswald.css",
+        role: "headline",
+        stack: '"Oswald", sans-serif',
+      },
+      {
+        css: "https://fonts.example/public-sans.css",
+        role: "body",
+        stack: '"Public Sans", sans-serif',
+      },
+    ],
+  });
+  expect(css).toContain('--kit-font-display: "Oswald", sans-serif;');
+  expect(css).toContain('--kit-font-text: "Public Sans", sans-serif;');
+  expect(css).toContain('@import url("https://api.fontshare.com/oswald.css");');
+  expect(css.match(/public-sans\.css/g)?.length).toBe(1);
+});

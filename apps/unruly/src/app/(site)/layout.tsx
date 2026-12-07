@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { KitLogo } from "@/components/kit/KitLogo";
 import "@/components/site/Site.css";
+import { Button } from "@/components/kit/Button";
 
 /** The public pages: the product, its features, and signing up. */
 export default function SiteLayout({ children }: { children: ReactNode }) {
@@ -22,9 +23,9 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
           <Link className="site__link" href="/sign-in">
             Sign in
           </Link>
-          <Link className="button button-primary" href="/sign-up">
+          <Button href="/sign-up" variant="primary">
             Make an account
-          </Link>
+          </Button>
         </nav>
       </header>
       {children}

@@ -29,10 +29,10 @@
   --red-deep: var(--kit-7vugvc, #9d2d24);
   --green: var(--kit-qkfqxo, #0a4212);
   --amber: #8a5a00;
-  /* The board sets headlines in Bebas Neue, over the kit's display face. */
-  --display: "Bebas Neue", var(--kit-font-display, "Arial Narrow"), sans-serif;
+  /* The kit's headline typeface (Oswald), and its body face. */
+  --display: var(--kit-font-display, "Arial Narrow", sans-serif);
   /* The board sets everything else in Public Sans. */
-  --text: "Public Sans", var(--kit-font-text, system-ui), sans-serif;
+  --text: var(--kit-font-text, system-ui, sans-serif);
   --radius: 6px;
   --nav: 15rem;
   font-family: var(--text);
@@ -45,6 +45,20 @@
 
 * {
   box-sizing: border-box;
+}
+
+/* Headlines in capitals, as the board sets them, whatever the kit's face. */
+.title,
+.heading,
+.wire__title,
+.wire__headline,
+.source__title,
+.angle__label,
+.site__title,
+.site__heading,
+.step__title,
+.rule__line {
+  text-transform: uppercase;
 }
 
 body {
@@ -111,10 +125,12 @@ a {
 
 /* Each link is the kit's Panel Nav button, or Panel Nav Active for the
    current screen: the kit decides their look; this lays them out. */
-.nav__link {
+/* Left-aligned as the board has them; the button lays its text centred. */
+.nav .nav__link {
   display: flex;
   justify-content: space-between;
   width: 100%;
+  text-align: left;
   text-decoration: none;
 }
 
@@ -242,21 +258,6 @@ a {
   min-height: 2rem;
   padding: var(--space-2, 0.25rem) var(--space-5, 0.75rem);
   font-size: 0.8125rem;
-}
-
-/* The one button the kit has no style for: text only, for a minor action. */
-.button--quiet {
-  padding: var(--space-4, 0.5rem) var(--space-5, 0.75rem);
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--ink);
-  background: transparent;
-  border: 0;
-  border-radius: 4px;
-}
-
-.button--quiet:hover {
-  background: var(--sunk);
 }
 
 .actions {

@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
-import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Button } from "@/components/kit/Button";
 import { SITE_PICTURES } from "@/components/site/pictures";
 import { PatternCard, StoryCard } from "@/components/Wire";
 import { auth } from "@/lib/auth";
@@ -82,12 +82,12 @@ export default async function HomePage() {
             that sounds like you. Then post it to LinkedIn yourself.
           </p>
           <div className="site__actions">
-            <Link className="button button-primary" href="/sign-up">
+            <Button href="/sign-up" variant="primary">
               Make an account
-            </Link>
-            <Link className="button button-teritiary" href="/features">
+            </Button>
+            <Button href="/features" variant="teritiary">
               See what it does
-            </Link>
+            </Button>
           </div>
         </div>
         <img
@@ -180,9 +180,9 @@ export default async function HomePage() {
               <li key={line}>{line}</li>
             ))}
           </ul>
-          <Link className="button button-teritiary" href="/features#admins">
+          <Button href="/features#admins" variant="teritiary">
             What admins can do
-          </Link>
+          </Button>
         </div>
       </section>
 
@@ -190,9 +190,9 @@ export default async function HomePage() {
         <h2 className="site__heading">
           Your people already know things worth saying.
         </h2>
-        <Link className="button button-primary" href="/sign-up">
+        <Button href="/sign-up" variant="primary">
           Make an account
-        </Link>
+        </Button>
       </section>
     </main>
   );

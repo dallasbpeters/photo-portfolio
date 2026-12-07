@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
+import { Button } from "@/components/kit/Button";
 import { authClient } from "@/lib/auth-client";
 
 const NAV = [
@@ -41,31 +42,32 @@ export function Nav({
       <ul className="nav__list">
         {[...NAV, ...(admin ? ADMIN : [])].map((item) => (
           <li key={item.href}>
-            <Link
+            <Button
               aria-current={on(item) ? "page" : undefined}
-              className={`nav__link ${on(item) ? "button-panel-nav-active" : "button-panel-nav"}`}
+              className="nav__link"
               href={item.href}
+              variant={on(item) ? "panel-nav-active" : "panel-nav"}
             >
               {item.label}
               {item.href === "/desk" && open > 0 ? (
                 <span className="nav__count">{open}</span>
               ) : null}
-            </Link>
+            </Button>
           </li>
         ))}
       </ul>
       <div className="nav__foot">
-        <button
-          className="button button-teritiary button--small"
+        <Button
           onClick={async () => {
             await authClient.signOut();
             router.replace("/sign-in");
             router.refresh();
           }}
           type="button"
+          variant="primary"
         >
           Sign out
-        </button>
+        </Button>
         <p className="hint">An Unruly Chain product</p>
       </div>
     </nav>

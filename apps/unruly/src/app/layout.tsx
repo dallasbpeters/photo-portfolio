@@ -29,13 +29,18 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <link crossOrigin="" href="https://p.typekit.net" rel="preconnect" />
         <link
           crossOrigin=""
-          href="https://fonts.gstatic.com"
+          href="https://api.fontshare.com"
           rel="preconnect"
         />
-        {/* The board's headline face: the Wire and its cards are set in it. */}
         <link
-          href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap"
-          rel="stylesheet"
+          crossOrigin=""
+          href="https://cdn.fontshare.com"
+          rel="preconnect"
+        />
+        <link
+          crossOrigin=""
+          href="https://fonts.gstatic.com"
+          rel="preconnect"
         />
       </head>
       <body>{children}</body>

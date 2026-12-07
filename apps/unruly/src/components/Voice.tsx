@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { saveProfile } from "@/app/actions";
 import type { Profile } from "@/drafts/types";
 import "./Pages.css";
+import { Button } from "@/components/kit/Button";
 
 /**
  * First run for each person, editable later: who they are, what their
@@ -88,14 +89,15 @@ function Words({
         {words.map((word) => (
           <li className="words__item" key={word}>
             {word}
-            <button
+            <Button
               aria-label={`Remove ${word}`}
               className="words__remove"
               onClick={() => onChange(words.filter((w) => w !== word))}
-              type="button"
+              size="small"
+              variant="teritiary"
             >
               ×
-            </button>
+            </Button>
           </li>
         ))}
       </ul>
@@ -113,14 +115,14 @@ function Words({
           placeholder="Add a word or name"
           value={added}
         />
-        <button
-          className="button button-teritiary"
+        <Button
           disabled={!added.trim()}
           onClick={add}
           type="button"
+          variant="teritiary"
         >
           Add
-        </button>
+        </Button>
       </div>
     </div>
   );

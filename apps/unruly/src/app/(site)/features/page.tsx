@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Button } from "@/components/kit/Button";
 import { SITE_PICTURES } from "@/components/site/pictures";
 
 export const metadata: Metadata = { title: "Features · Unruly Authors" };
@@ -134,9 +134,9 @@ export default function FeaturesPage() {
       ))}
       <section className="site__band cta">
         <h2 className="site__heading">Start with tomorrow morning's Wire.</h2>
-        <Link className="button button-primary" href="/sign-up">
+        <Button href="/sign-up" variant="primary">
           Make an account
-        </Link>
+        </Button>
       </section>
     </main>
   );

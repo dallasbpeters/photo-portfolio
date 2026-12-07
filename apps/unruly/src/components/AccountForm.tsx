@@ -1,7 +1,7 @@
 "use client";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, type ReactNode, useState } from "react";
+import { Button } from "@/components/kit/Button";
 import { authClient } from "@/lib/auth-client";
 
 /**
@@ -92,17 +92,17 @@ export function AccountForm({
           {error}
         </p>
       ) : null}
-      <button className="button button-primary" disabled={busy} type="submit">
+      <Button disabled={busy} type="submit" variant="primary">
         {mode === "in" ? "Sign in" : "Make my account"}
-      </button>
-      <Link
-        className="button button-teritiary"
+      </Button>
+      <Button
         href={mode === "in" ? "/sign-up" : "/sign-in"}
+        variant="teritiary"
       >
         {mode === "in"
           ? "New here? Make an account"
           : "Have an account? Sign in"}
-      </Link>
+      </Button>
     </form>
   );
 }

@@ -9,7 +9,8 @@
   gap: var(--space-8, 2rem);
 }
 
-/* The board's type: Bebas Neue for headlines, Public Sans for the rest. */
+/* The kit's type: its headline face (Oswald) for headlines, its body face
+   (Public Sans) for the rest. */
 .wire__title {
   margin: 0;
   font-family: var(--display);
@@ -43,7 +44,7 @@
   gap: var(--space-4, 0.5rem);
 }
 
-/* The headlines in the board's display face, at the board's size. */
+/* The headlines in the kit's headline face, at the board's size. */
 .wire__headline {
   margin: 0;
   font-family: var(--display);

@@ -2,6 +2,11 @@ import { componentPreviews } from "../../config/componentPreview.js";
 import type { ComponentSource } from "../../config/componentSource.js";
 import type { ConceptIconSvg } from "../../config/conceptIcon.js";
 import { docsSlugOf } from "../../config/docsSite.js";
+import {
+  fontRefCss,
+  fontRefStack,
+  parseFontRef,
+} from "../../config/fontRef.js";
 import type { KitMotion } from "../../config/kitMotion.js";
 import type { KitShadows } from "../../config/kitShadows.js";
 import { refreshPalettePaints } from "../../config/paletteBinding.js";
@@ -44,6 +49,18 @@ export interface ComponentDocsKit {
   slug: string;
   /** The kit's spacing steps in px, smallest first (config/typeScale.ts). */
   spacing: number[];
+  /**
+   * The kit's typefaces by role (headline, body…): an app built on the kit
+   * sets its own text in them. `css` loads the family; `stack` sets it.
+   */
+  typefaces: {
+    css: string | null;
+    family: string;
+    name: string;
+    role: string;
+    stack: string;
+    weights: number[];
+  }[];
   updatedAt: string;
 }
 
@@ -103,6 +120,21 @@ export const componentDocs = async (
         shadows: kit.resolvedDoc.shadows,
         slug,
         spacing: kit.resolvedDoc.typeScale?.spacing ?? [],
+        typefaces: kit.resolvedDoc.typefaces.flatMap((face) => {
+          const ref = parseFontRef(face.ref);
+          return ref
+            ? [
+                {
+                  css: fontRefCss(ref),
+                  family: ref.family,
+                  name: face.name,
+                  role: face.role,
+                  stack: fontRefStack(ref),
+                  weights: face.weights,
+                },
+              ]
+            : [];
+        }),
         updatedAt: kit.updatedAt,
       };
     })

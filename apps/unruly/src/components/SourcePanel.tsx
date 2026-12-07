@@ -1,3 +1,4 @@
+import { Button } from "@/components/kit/Button";
 import type { Story } from "@/stories/model";
 import { TRUST_NOTE, TrustStamp } from "./TrustStamp";
 
@@ -62,14 +63,14 @@ export function SourcePanel({ story }: { story: Story }) {
         </ul>
       ) : null}
       {story.url ? (
-        <a
-          className="button button-teritiary"
+        <Button
           href={story.url}
           rel="noopener"
           target="_blank"
+          variant="teritiary"
         >
           Read the full text
-        </a>
+        </Button>
       ) : null}
       <section aria-label="Bias check" className="bias" id="bias">
         <h3 className="bias__title">Bias check</h3>

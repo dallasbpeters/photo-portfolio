@@ -108,17 +108,9 @@
   border-radius: 4px;
 }
 
-.words__remove {
-  width: 1.5rem;
-  height: 1.5rem;
-  cursor: pointer;
-  background: none;
-  border: 0;
-  border-radius: 3px;
-}
-
-.words__remove:hover {
-  background: var(--line);
+.words__item .words__remove {
+  min-height: 1.5rem;
+  padding: 0 0.375rem;
 }
 
 .words__input {

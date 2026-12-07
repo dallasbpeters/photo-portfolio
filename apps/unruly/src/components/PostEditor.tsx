@@ -2,6 +2,7 @@
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { useEffect } from "react";
+import { Button } from "@/components/kit/Button";
 
 /**
  * The draft, edited as LinkedIn will take it: plain paragraphs and line
@@ -98,30 +99,30 @@ export function PostEditor({
   return (
     <div className="editor">
       <div aria-label="Editing" className="editor__tools" role="toolbar">
-        <button
-          className="button button-teritiary"
+        <Button
           disabled={!editor?.can().undo()}
           onClick={() => editor?.chain().focus().undo().run()}
           type="button"
+          variant="teritiary"
         >
           Undo
-        </button>
-        <button
-          className="button button-teritiary"
+        </Button>
+        <Button
           disabled={!editor?.can().redo()}
           onClick={() => editor?.chain().focus().redo().run()}
           type="button"
+          variant="teritiary"
         >
           Redo
-        </button>
-        <button
-          className="button button-teritiary"
+        </Button>
+        <Button
           disabled={gaps === 0}
           onClick={nextGap}
           type="button"
+          variant="teritiary"
         >
           Next gap{gaps ? ` (${gaps})` : ""}
-        </button>
+        </Button>
       </div>
       <EditorContent editor={editor} />
     </div>

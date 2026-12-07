@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { deleteDraft } from "@/app/actions";
 import type { Draft, DraftStatus } from "@/drafts/types";
 import "./Pages.css";
+import { Button } from "@/components/kit/Button";
 
 /** Each person's own history: what went out and when, and what is still open. */
 
@@ -32,23 +33,20 @@ export function Published({ drafts }: { drafts: Draft[] }) {
         <h1 className="title">Published</h1>
         <p className="lede">What went out, and when. And what's still open.</p>
       </div>
-      <div aria-label="Show" className="tabs" role="tablist">
+      <nav aria-label="Show" className="tabs-primary">
         {SHOWS.map((s, i) => (
           <button
-            aria-selected={shown === i}
-            className="tab"
+            aria-current={shown === i ? "page" : undefined}
+            className="tabs-primary__tab"
             key={s.label}
             onClick={() => setShown(i)}
-            role="tab"
             type="button"
           >
-            {s.label}
-            <span className="tab__count">
-              {drafts.filter((d) => s.statuses.includes(d.status)).length}
-            </span>
+            {s.label} (
+            {drafts.filter((d) => s.statuses.includes(d.status)).length})
           </button>
         ))}
-      </div>
+      </nav>
       {listed.length ? (
         <table className="table">
           <thead>
@@ -73,20 +71,17 @@ export function Published({ drafts }: { drafts: Draft[] }) {
                 </td>
                 <td>
                   <div className="actions actions--end">
-                    <Link
-                      className="button button-teritiary"
-                      href={`/drafts/${d.id}`}
-                    >
+                    <Button href={`/drafts/${d.id}`} variant="teritiary">
                       Open
-                    </Link>
+                    </Button>
                     {d.status === "posted" ? null : (
-                      <button
-                        className="button button-teritiary"
+                      <Button
                         onClick={() => startDeleting(() => deleteDraft(d.id))}
                         type="button"
+                        variant="teritiary"
                       >
                         Delete
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </td>

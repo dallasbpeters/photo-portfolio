@@ -9,6 +9,7 @@ import {
   setRole,
 } from "@/app/admin-actions";
 import "./Pages.css";
+import { Button } from "@/components/kit/Button";
 
 /**
  * The Admin page: everyone with an account, and what an admin can do to
@@ -107,9 +108,9 @@ function AddPerson({
         </label>
       </div>
       <div className="actions actions--end">
-        <button className="button button-primary" type="submit">
+        <Button type="submit" variant="primary">
           Add person
-        </button>
+        </Button>
       </div>
     </form>
   );
@@ -151,24 +152,26 @@ function PersonRow({
           <span className="hint">Another admin manages your account.</span>
         ) : (
           <div className="actions actions--end">
-            <button
-              className="button button-teritiary button--small"
+            <Button
               onClick={() =>
                 run(() =>
                   setRole(person.id, person.role === "admin" ? "user" : "admin")
                 )
               }
+              size="small"
               type="button"
+              variant="teritiary"
             >
               {person.role === "admin" ? "Remove admin" : "Make admin"}
-            </button>
-            <button
-              className="button button-teritiary button--small"
+            </Button>
+            <Button
               onClick={() => run(() => setBlocked(person.id, !person.banned))}
+              size="small"
               type="button"
+              variant="teritiary"
             >
               {person.banned ? "Unblock" : "Block"}
-            </button>
+            </Button>
             {resetting ? (
               <form
                 className="admin__inline"
@@ -195,47 +198,48 @@ function PersonRow({
                   type="password"
                   value={password}
                 />
-                <button
-                  className="button button-primary button--small"
-                  type="submit"
-                >
+                <Button size="small" type="submit" variant="primary">
                   Set
-                </button>
+                </Button>
               </form>
             ) : (
-              <button
-                className="button button-teritiary button--small"
+              <Button
                 onClick={() => setResetting(true)}
+                size="small"
                 type="button"
+                variant="teritiary"
               >
                 New password
-              </button>
+              </Button>
             )}
             {deleting ? (
               <>
-                <button
-                  className="button button-danger button--small"
+                <Button
                   onClick={() => run(() => removePerson(person.id))}
+                  size="small"
                   type="button"
+                  variant="danger"
                 >
                   Delete {person.name} and their drafts
-                </button>
-                <button
-                  className="button button-teritiary button--small"
+                </Button>
+                <Button
                   onClick={() => setDeleting(false)}
+                  size="small"
                   type="button"
+                  variant="teritiary"
                 >
                   Keep
-                </button>
+                </Button>
               </>
             ) : (
-              <button
-                className="button button-teritiary button--small"
+              <Button
                 onClick={() => setDeleting(true)}
+                size="small"
                 type="button"
+                variant="teritiary"
               >
                 Delete…
-              </button>
+              </Button>
             )}
           </div>
         )}
