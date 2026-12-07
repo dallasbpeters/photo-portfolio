@@ -6351,14 +6351,14 @@
 }
 .bk-unruly-authors {
 .input-primary {
-  --input-primary-background: #ffffff00;
-  --input-primary-color: var(--kit-qlm8xc, #0b1112);
+  --input-primary-background: #fff9eb;
+  --input-primary-color: var(--kit-10khj63, #0b1112);
   --input-primary-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --input-primary-font-size: 14px;
-  --input-primary-font-weight: 400;
+  --input-primary-font-weight: 600;
   --input-primary-line-height: 1.25;
   --input-primary-padding: 8px 12px;
-  --input-primary-radius: 4px;
+  --input-primary-radius: 6px;
   --input-primary-border: 1px solid var(--kit-1i5e5a5, #6a665c);
   --input-primary-border-top-width: 1px;
   --input-primary-border-left-width: 1px;
@@ -6477,7 +6477,7 @@
 }
 .bk-unruly-authors {
 .select-primary {
-  --select-primary-background: var(--kit-1lonp1v, #f6efdf);
+  --select-primary-background: #fff9eb;
   --select-primary-color: var(--kit-10khj63, #0b1112);
   --select-primary-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --select-primary-font-size: 14px;
@@ -7338,7 +7338,7 @@
   --tabs-primary-focus-ring-color: currentColor;
   --tabs-primary-focus-ring-width: 2px;
   --tabs-primary-tab-padding-x: 17px;
-  --tabs-primary-tab-height: 54px;
+  --tabs-primary-tab-height: 55px;
   --tabs-primary-tab-active: var(--kit-zus65j, #c63b2e);
   --tabs-primary-tab-indicator: var(--kit-zus65j, #c63b2e);
   --tabs-primary-tab-indicator-size: 4px;
