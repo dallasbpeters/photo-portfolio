@@ -1,0 +1,153 @@
+import type { CmsCollection, CmsItem, CmsValue } from "./cmsModel.js";
+import type { PageLink } from "./pageRoute.js";
+import type { PageContentSection } from "./pageSections.js";
+
+/**
+ * A section (a hero among them) showing a CMS item: which item, and which
+ * of its fields fill the section's eyebrow, heading, text, background
+ * picture and link. The section's own components (a card, a button) read
+ * the same item (cmsBinding.ts bindPage).
+ */
+
+/** The section's words and picture, each filled from a field. */
+export const SECTION_CMS_PARTS = [
+  "eyebrow",
+  "heading",
+  "body",
+  "image",
+  "link",
+] as const;
+export type SectionCmsPart = (typeof SECTION_CMS_PARTS)[number];
+
+export const SECTION_CMS_LABELS: Record<SectionCmsPart, string> = {
+  body: "Text",
+  eyebrow: "Eyebrow",
+  heading: "Heading",
+  image: "Background",
+  link: "Link",
+};
+
+/**
+ * Which item: the page's own (a collection page's), the first published of
+ * a collection, the first featured one (a toggle field set on), or one item
+ * by id.
+ */
+export type SectionCmsPick = "page" | "first" | "featured" | string;
+
+export interface SectionCms {
+  /** The collection to show from; absent uses the page's own item. */
+  collectionId?: string;
+  fields: Partial<Record<SectionCmsPart, string>>;
+  /** For a collection: "first", "featured", or an item's id. */
+  pick?: SectionCmsPick;
+}
+
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+
+export const cleanSectionCms = (raw: unknown): SectionCms | null => {
+  if (!isRecord(raw)) {
+    return null;
+  }
+  const fields: Partial<Record<SectionCmsPart, string>> = {};
+  const given = isRecord(raw.fields) ? raw.fields : {};
+  for (const part of SECTION_CMS_PARTS) {
+    const field = given[part];
+    if (typeof field === "string" && field) {
+      fields[part] = field.slice(0, 40);
+    }
+  }
+  const collectionId =
+    typeof raw.collectionId === "string" && raw.collectionId
+      ? raw.collectionId.slice(0, 64)
+      : undefined;
+  if (!(collectionId || Object.keys(fields).length)) {
+    return null;
+  }
+  return {
+    ...(collectionId ? { collectionId } : {}),
+    fields,
+    ...(collectionId && typeof raw.pick === "string" && raw.pick
+      ? { pick: raw.pick.slice(0, 64) }
+      : {}),
+  };
+};
+
+/** The item a section shows, or null when it has none to show. */
+export const sectionItem = (
+  binding: SectionCms,
+  content: { collections: readonly CmsCollection[]; items: readonly CmsItem[] },
+  pageItem: CmsItem | null
+): CmsItem | null => {
+  if (!binding.collectionId) {
+    return pageItem;
+  }
+  const published = content.items
+    .filter(
+      (i) => i.collectionId === binding.collectionId && i.status === "published"
+    )
+    .sort((a, b) => a.sortOrder - b.sortOrder);
+  const pick = binding.pick ?? "first";
+  if (pick === "first") {
+    return published[0] ?? null;
+  }
+  if (pick === "featured") {
+    const collection = content.collections.find(
+      (c) => c.id === binding.collectionId
+    );
+    const toggles = (collection?.fields ?? [])
+      .filter((f) => f.type === "toggle")
+      .map((f) => f.id);
+    return (
+      published.find((i) => toggles.some((t) => i.values[t] === true)) ??
+      published[0] ??
+      null
+    );
+  }
+  return published.find((i) => i.id === pick) ?? null;
+};
+
+const HTTPS_URL = /^https:\/\//i;
+
+/** The section with its parts filled from the item's fields. */
+export const fillSection = (
+  section: PageContentSection,
+  binding: SectionCms,
+  item: CmsItem,
+  read: {
+    link: (field: string) => PageLink | null;
+    pageHref?: (slug: string) => string;
+    value: (field: string) => CmsValue;
+    words: (field: string) => string;
+  }
+): PageContentSection => {
+  const { fields } = binding;
+  const { link, pageHref, value, words } = read;
+  const next = { ...section };
+  if (fields.eyebrow) {
+    next.eyebrow = words(fields.eyebrow);
+  }
+  if (fields.heading) {
+    next.heading = words(fields.heading);
+  }
+  if (fields.body) {
+    next.body = words(fields.body);
+  }
+  const picture = fields.image ? value(fields.image) : null;
+  if (typeof picture === "string" && HTTPS_URL.test(picture)) {
+    next.image = {
+      fit: "cover",
+      opacity: 100,
+      position: "center",
+      ...section.image,
+      url: picture,
+    };
+  }
+  const target = fields.link ? link(fields.link) : null;
+  if (target?.kind === "url") {
+    next.href = target.url;
+  } else if (target?.kind === "page" && pageHref) {
+    next.href = pageHref(target.slug);
+  }
+  return item ? next : section;
+};

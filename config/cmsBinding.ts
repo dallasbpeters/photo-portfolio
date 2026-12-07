@@ -6,6 +6,12 @@ import {
   fieldValue,
 } from "./cmsModel.js";
 import { type CmsProp, type CmsPropFields, cleanCmsProps } from "./cmsProps.js";
+import {
+  cleanSectionCms,
+  fillSection,
+  type SectionCms,
+  sectionItem,
+} from "./cmsSections.js";
 import { mapChildren } from "./conceptSlots.js";
 import type { PageDesign } from "./pageDesign.js";
 import type { PageLink } from "./pageRoute.js";
@@ -83,6 +89,8 @@ export interface PageCms {
   pageOf?: string;
   /** A component's props, each from a field, by element id (cmsProps.ts). */
   props?: Record<string, CmsPropFields>;
+  /** A section's item and parts, by section id (cmsSections.ts). */
+  sections?: Record<string, SectionCms>;
 }
 
 export interface CmsContent {
@@ -177,6 +185,8 @@ export const cleanPageCms = (
   const lists = cleanById(value.lists, ids, cleanList);
   const props = cleanById(value.props, ids, cleanCmsProps);
   const hasProps = Object.keys(props).length > 0;
+  const sections = cleanById(value.sections, ids, cleanSectionCms);
+  const hasSections = Object.keys(sections).length > 0;
   const pageOf =
     typeof value.pageOf === "string" && value.pageOf
       ? value.pageOf.slice(0, 64)
@@ -188,6 +198,7 @@ export const cleanPageCms = (
       Object.keys(lists).length ||
       hasLinks ||
       hasProps ||
+      hasSections ||
       pageOf
     )
   ) {
@@ -198,6 +209,7 @@ export const cleanPageCms = (
     lists,
     ...(hasLinks ? { links } : {}),
     ...(hasProps ? { props } : {}),
+    ...(hasSections ? { sections } : {}),
     ...(pageOf ? { pageOf } : {}),
   };
 };
@@ -523,10 +535,39 @@ export const bindPage = (
         }
       : {}),
   };
-  // Components in sections' slots and Story chapters read the CMS too.
-  const sections = page.sections?.map((section) =>
-    mapSectionElements(section, (el) => fill(el, item, ""))
-  );
+  // Components in sections' slots and Story chapters read the CMS too: the
+  // section's own item when it shows one (cmsSections.ts), else the page's.
+  const sections = page.sections?.map((section) => {
+    const binding = cms.sections?.[section.id];
+    const shown = binding ? sectionItem(binding, content, item) : item;
+    const filled =
+      binding && shown
+        ? fillSection(section, binding, shown, {
+            link: (field) =>
+              linkFor(
+                field,
+                shown,
+                collectionOf(shown.collectionId),
+                options.itemSlug
+              ),
+            pageHref: options.pageHref,
+            value: (field) => fieldValue(shown, field),
+            words: (field) =>
+              valueAsText(
+                fieldValue(
+                  withReferenceTitles(
+                    shown,
+                    collectionOf(shown.collectionId),
+                    content
+                  ),
+                  field
+                ),
+                fieldType(collectionOf(shown.collectionId), field)
+              ),
+          })
+        : section;
+    return mapSectionElements(filled, (el) => fill(el, shown, ""));
+  });
   return {
     ...page,
     concept,

@@ -43,6 +43,8 @@ interface CmsSpot {
   element: ReviewConceptElement;
   /** Puts it in a new collection list; null where that can't be done. */
   repeat: ((collectionId: string) => void) | null;
+  /** The collection its section shows an item of, if any (cmsSections.ts). */
+  sectionSource?: string;
   /** The top layers around it, to find the collection list it sits in. */
   tops: readonly ReviewConceptElement[];
 }
@@ -100,6 +102,10 @@ export function CmsSectionFields({
   }
   const tops = sectionTops(sections);
   const isTop = tops.some((el) => el.id === elementId);
+  const holder = sections.find((s) => findSectionElement([s], elementId));
+  const sectionSource = holder
+    ? editor.page.cms?.sections?.[holder.id]?.collectionId
+    : undefined;
   const repeat = (collectionId: string) => {
     const group = createConceptElement("group", editor.doc);
     const wrapped: ReviewConceptElement = {
@@ -123,6 +129,7 @@ export function CmsSectionFields({
       spot={{
         element,
         repeat: isTop && element.kind !== "group" ? repeat : null,
+        sectionSource,
         tops,
       }}
     />
@@ -211,7 +218,7 @@ function CmsFields({
   // The group it repeats in: its list's settings show here too, so how many,
   // from which item and in what order are found from the card itself.
   const owner = listOwnerAround(spot.tops, element.id, own?.lists ?? {});
-  const around = inList?.collectionId ?? own?.pageOf;
+  const around = inList?.collectionId ?? spot.sectionSource ?? own?.pageOf;
   const source = collections.find((c) => c.id === around);
   return (
     <PageSection open title="CMS">

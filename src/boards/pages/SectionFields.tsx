@@ -4,6 +4,7 @@ import { cleanSectionFont } from "../../../config/sectionFont.js";
 import { SlotFields } from "../../components/admin/ConceptSlotFields";
 import { ColorWell } from "../ColorWell";
 import { SectionCmsFields } from "./cms/CmsLayerFields";
+import { SectionItemFields } from "./cms/SectionItemFields";
 import { FramerFontField } from "./FramerFontField";
 import { FramerBrandContext } from "./FramerImageField";
 import { PageSelect } from "./PageFields";
@@ -76,6 +77,7 @@ export function SectionFields({
         value={section.placement}
       />
       {/* First, so it is found: wiring a component to the CMS. */}
+      <SectionItemFields editor={editor} section={section} />
       <SectionCmsFields editor={editor} section={section} />
       {section.placement === "story" ? (
         <StoryFields change={change} editor={editor} section={section} />

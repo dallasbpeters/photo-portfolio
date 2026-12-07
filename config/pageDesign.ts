@@ -142,6 +142,8 @@ export const cleanPageDesign = (value: unknown): PageDesign | null => {
         everyElement(step.elements).map((e) => e.id)
       ),
       ...sectionElementIds(sections),
+      // A section itself can show an item (cmsSections.ts).
+      ...sections.map((section) => section.id),
     ])
   );
   const component = cleanComponentInfo(raw.component);
