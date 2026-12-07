@@ -71,7 +71,7 @@
           {
             "group": "Brands",
             "pages": [
-              "components/dallaspeters-com",
+              "components/dallas-peters-design",
               "components/pretext",
               "components/unruly-authors",
               "components/unruly-chain",
@@ -81,7 +81,7 @@
           {
             "group": "Logos",
             "pages": [
-              "components/dallaspeters-com-logo",
+              "components/dallas-peters-design-logo",
               "components/pretext-logo",
               "components/unruly-authors-logo",
               "components/unruly-chain-logo",

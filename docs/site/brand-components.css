@@ -1,5 +1,6 @@
+@import url("https://api.fontshare.com/v2/css?f[]=beVietnam-pro%40100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900&display=swap");
+@import url("https://api.fontshare.com/v2/css?f[]=archivo%40100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900&display=swap");
 @import url("https://fonts.googleapis.com/css?family=Geist:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
-@import url("https://api.fontshare.com/v2/css?f[]=author%40100%2C200%2C300%2C400%2C500%2C600%2C700%2C800%2C900&display=swap");
 @import url("https://fonts.googleapis.com/css?family=Space+Mono:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 @import url("https://fonts.googleapis.com/css?family=Literata:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 @import url("https://fonts.googleapis.com/css?family=Public+Sans:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
@@ -48,11 +49,11 @@
   margin-block-start: 4px;
 }
 
-.bk-dallaspeters-com {
+.bk-dallas-peters-design {
 .button-primary {
   --button-primary-background: var(--kit-xoaop8, #101010);
   --button-primary-color: #ffffffd4;
-  --button-primary-font-family: var(--kit-font-ftt0rvm, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --button-primary-font-family: var(--kit-font-ftt0rvm, "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif);
   --button-primary-font-size: 14px;
   --button-primary-font-weight: 500;
   --button-primary-line-height: 1.25;
@@ -64,8 +65,8 @@
   --button-primary-border-right-width: 0px;
   --button-primary-border-bottom-width: 0px;
   --button-primary-shadow: none;
-  --button-primary-hover-background: var(--kit-hnp52d, #0048b0);
-  --button-primary-hover-border-color: var(--kit-hnp52d, #0048b0);
+  --button-primary-hover-background: var(--kit-hnp52d, #a2a0fe);
+  --button-primary-hover-border-color: var(--kit-hnp52d, #a2a0fe);
   --button-primary-focus-ring-color: currentColor;
   --button-primary-focus-ring-width: 2px;
 
@@ -98,11 +99,11 @@
   outline-offset: 2px;
 }
 }
-.bk-dallaspeters-com {
+.bk-dallas-peters-design {
 .select-primary {
   --select-primary-background: #101010;
   --select-primary-color: var(--kit-18u0jwu, #d6d6d6);
-  --select-primary-font-family: var(--kit-font-ftt0rvm, "Geist", ui-sans-serif, system-ui, sans-serif);
+  --select-primary-font-family: var(--kit-font-ftt0rvm, "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif);
   --select-primary-font-size: 16px;
   --select-primary-font-weight: 400;
   --select-primary-line-height: 1.25;
@@ -144,16 +145,16 @@
   outline-offset: 2px;
 }
 .select-primary__positioner { z-index: 100; }
-.select-primary__list { box-sizing: border-box; z-index: 100; min-width: max(100%, 9rem); max-height: 16rem; overflow-y: auto; padding: 4px; background: var(--kit-xoaop8, #101010); color: var(--kit-18u0jwu, #d6d6d6); border: 1px solid color-mix(in srgb, var(--kit-18u0jwu, #d6d6d6) 15%, transparent); border-radius: 6px; box-shadow: 0 8px 24px color-mix(in srgb, #000 16%, transparent); font-family: var(--kit-font-ftt0rvm, "Geist", ui-sans-serif, system-ui, sans-serif); font-size: 16px; font-weight: 400; }
+.select-primary__list { box-sizing: border-box; z-index: 100; min-width: max(100%, 9rem); max-height: 16rem; overflow-y: auto; padding: 4px; background: var(--kit-xoaop8, #101010); color: var(--kit-18u0jwu, #d6d6d6); border: 1px solid color-mix(in srgb, var(--kit-18u0jwu, #d6d6d6) 15%, transparent); border-radius: 6px; box-shadow: 0 8px 24px color-mix(in srgb, #000 16%, transparent); font-family: var(--kit-font-ftt0rvm, "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif); font-size: 16px; font-weight: 400; }
 .select-primary > .select-primary__list { position: absolute; top: calc(100% + 4px); left: 0; }
 .select-primary__item { box-sizing: border-box; display: flex; align-items: center; width: 100%; padding: 4px 8px; border: 0; border-radius: 4px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; outline: none; }
 .select-primary__item:hover, .select-primary__item:focus, .select-primary__item[data-highlighted] { background: color-mix(in srgb, var(--kit-18u0jwu, #d6d6d6) 10%, transparent); color: var(--kit-18u0jwu, #d6d6d6); }
 }
-.bk-dallaspeters-com {
+.bk-dallas-peters-design {
 .input-primary {
   --input-primary-background: var(--kit-xoaop8, #101010);
   --input-primary-color: var(--kit-18u0jwu, #d6d6d6);
-  --input-primary-font-family: var(--kit-font-f9gj4bd, "Author", ui-sans-serif, system-ui, sans-serif);
+  --input-primary-font-family: var(--kit-font-f9gj4bd, "Archivo", ui-sans-serif, system-ui, sans-serif);
   --input-primary-font-size: 20px;
   --input-primary-font-weight: 400;
   --input-primary-line-height: 1.25;
@@ -192,11 +193,11 @@
 
 .input-primary { flex: 1 1 auto; min-width: 0; }
 }
-.bk-dallaspeters-com {
+.bk-dallas-peters-design {
 .menu-primary {
   --menu-primary-background: var(--kit-xoaop8, #101010);
   --menu-primary-color: var(--kit-18u0jwu, #d6d6d6);
-  --menu-primary-font-family: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --menu-primary-font-family: var(--kit-font-ftt0rvm, "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif);
   --menu-primary-font-size: 15px;
   --menu-primary-font-weight: 500;
   --menu-primary-line-height: 1.25;
@@ -1496,7 +1497,7 @@
   --tag-needs-full-text-background: #0300641f;
   --tag-needs-full-text-color: #1232c3;
   --tag-needs-full-text-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --tag-needs-full-text-font-size: 11px;
+  --tag-needs-full-text-font-size: 10px;
   --tag-needs-full-text-font-weight: 600;
   --tag-needs-full-text-line-height: 1.25;
   --tag-needs-full-text-padding: 2px 6px;
@@ -1537,7 +1538,7 @@
   --tag-ready-to-review-background: #3fa73254;
   --tag-ready-to-review-color: var(--kit-uv4dhm, #006733);
   --tag-ready-to-review-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --tag-ready-to-review-font-size: 11px;
+  --tag-ready-to-review-font-size: 10px;
   --tag-ready-to-review-font-weight: 600;
   --tag-ready-to-review-line-height: 1.25;
   --tag-ready-to-review-padding: 2px 6px;
@@ -1701,7 +1702,7 @@
   --tag-approved-background: #03006414;
   --tag-approved-color: var(--kit-hnp52d, #0d23bd);
   --tag-approved-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --tag-approved-font-size: 11px;
+  --tag-approved-font-size: 10px;
   --tag-approved-font-weight: 600;
   --tag-approved-line-height: 1.25;
   --tag-approved-padding: 2px 6px;
@@ -1713,7 +1714,7 @@
   --tag-approved-border-bottom-width: 1px;
   --tag-approved-shadow: none;
   --tag-approved-icon-color: var(--kit-hnp52d, #0d23bd);
-  --tag-approved-icon-size: 16px;
+  --tag-approved-icon-size: 14px;
   --tag-approved-focus-ring-color: currentColor;
   --tag-approved-focus-ring-width: 2px;
 
@@ -1783,7 +1784,7 @@
   --tag-rejected-background: #f25c3c30;
   --tag-rejected-color: var(--kit-18u0jwu, #636861);
   --tag-rejected-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --tag-rejected-font-size: 11px;
+  --tag-rejected-font-size: 10px;
   --tag-rejected-font-weight: 600;
   --tag-rejected-line-height: 1.25;
   --tag-rejected-padding: 2px 6px;
@@ -1865,7 +1866,7 @@
   --tag-pending-review-background: #f56d2738;
   --tag-pending-review-color: var(--kit-18u0jwu, #636861);
   --tag-pending-review-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --tag-pending-review-font-size: 11px;
+  --tag-pending-review-font-size: 10px;
   --tag-pending-review-font-weight: 600;
   --tag-pending-review-line-height: 1.25;
   --tag-pending-review-padding: 2px 6px;
@@ -3180,7 +3181,7 @@
 .table-primary tbody > tr:nth-child(2) > td:nth-child(2) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: var(--kit-13autsx, #636861); border: 0px solid transparent; border-radius: 4px; color: var(--kit-xoaop8, #faf8f1); font-size: 10px; font-weight: 600; line-height: 1; padding-block: 4px; padding-inline: 10px; }
 .table-primary tbody > tr:nth-child(1) > td:nth-child(3) { --table-primary-tint: var(--kit-uv4dhm, #006733); }
 .table-primary tbody > tr:nth-child(1) > td:nth-child(3) .table-primary__item-label svg { width: 12px; height: 12px; color: var(--kit-uv4dhm, #006733); }
-.table-primary tbody > tr:nth-child(1) > td:nth-child(3) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: #3fa73254; border: 1px solid transparent; border-radius: 4px; color: var(--kit-uv4dhm, #006733); font-size: 11px; font-weight: 600; line-height: 1.25; padding-block: 2px; padding-inline: 6px; }
+.table-primary tbody > tr:nth-child(1) > td:nth-child(3) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: #3fa73254; border: 1px solid transparent; border-radius: 4px; color: var(--kit-uv4dhm, #006733); font-size: 10px; font-weight: 600; line-height: 1.25; padding-block: 2px; padding-inline: 6px; }
 .table-primary tbody > tr:nth-child(2) > td:nth-child(3) { --table-primary-tint: #1130bc; }
 .table-primary tbody > tr:nth-child(2) > td:nth-child(3) .table-primary__item-label svg { width: 13px; height: 13px; color: var(--kit-hnp52d, #0d23bd); }
 .table-primary tbody > tr:nth-child(2) > td:nth-child(3) :is(.table-primary__tag, .table-primary__chip, .table-primary__button, .table-primary__progress) { background: #03006414; border: 1px solid transparent; border-radius: 4px; color: #1130bc; font-size: 10px; font-weight: 600; line-height: 1.25; padding-block: 2px; padding-inline: 6px; }
@@ -3543,7 +3544,7 @@
   --panel-workspace-panel__body-5__item-1-background: #3fa73254;
   --panel-workspace-panel__body-5__item-1-color: var(--kit-uv4dhm, #006733);
   --panel-workspace-panel__body-5__item-1-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --panel-workspace-panel__body-5__item-1-font-size: 11px;
+  --panel-workspace-panel__body-5__item-1-font-size: 10px;
   --panel-workspace-panel__body-5__item-1-font-weight: 600;
   --panel-workspace-panel__body-5__item-1-line-height: 1.25;
   --panel-workspace-panel__body-5__item-1-padding: 2px 6px;
@@ -3746,7 +3747,7 @@
   --panel-workspace-panel__body-7__item-1-background: #03006414;
   --panel-workspace-panel__body-7__item-1-color: var(--kit-hnp52d, #0d23bd);
   --panel-workspace-panel__body-7__item-1-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --panel-workspace-panel__body-7__item-1-font-size: 11px;
+  --panel-workspace-panel__body-7__item-1-font-size: 10px;
   --panel-workspace-panel__body-7__item-1-font-weight: 600;
   --panel-workspace-panel__body-7__item-1-line-height: 1.25;
   --panel-workspace-panel__body-7__item-1-padding: 2px 6px;
@@ -3758,7 +3759,7 @@
   --panel-workspace-panel__body-7__item-1-border-bottom-width: 1px;
   --panel-workspace-panel__body-7__item-1-shadow: none;
   --panel-workspace-panel__body-7__item-1-icon-color: var(--kit-hnp52d, #0d23bd);
-  --panel-workspace-panel__body-7__item-1-icon-size: 16px;
+  --panel-workspace-panel__body-7__item-1-icon-size: 14px;
   --panel-workspace-panel__body-7__item-1-focus-ring-color: currentColor;
   --panel-workspace-panel__body-7__item-1-focus-ring-width: 2px;
 
@@ -3785,7 +3786,7 @@
   --panel-workspace-panel__body-7__item-2-background: #f25c3c30;
   --panel-workspace-panel__body-7__item-2-color: var(--kit-13autsx, #141312);
   --panel-workspace-panel__body-7__item-2-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --panel-workspace-panel__body-7__item-2-font-size: 11px;
+  --panel-workspace-panel__body-7__item-2-font-size: 10px;
   --panel-workspace-panel__body-7__item-2-font-weight: 600;
   --panel-workspace-panel__body-7__item-2-line-height: 1.25;
   --panel-workspace-panel__body-7__item-2-padding: 2px 6px;
@@ -3824,7 +3825,7 @@
   --panel-workspace-panel__body-7__item-3-background: #f56d2738;
   --panel-workspace-panel__body-7__item-3-color: var(--kit-13autsx, #141312);
   --panel-workspace-panel__body-7__item-3-font-family: "Space Mono", ui-sans-serif, system-ui, sans-serif;
-  --panel-workspace-panel__body-7__item-3-font-size: 11px;
+  --panel-workspace-panel__body-7__item-3-font-size: 10px;
   --panel-workspace-panel__body-7__item-3-font-weight: 600;
   --panel-workspace-panel__body-7__item-3-line-height: 1.25;
   --panel-workspace-panel__body-7__item-3-padding: 2px 6px;
@@ -13015,23 +13016,23 @@
 }
 .bk-viaskai {
 .card-landing-page {
-  --card-landing-page-background: var(--kit-hnp52d, #0d23bd);
+  --card-landing-page-background: var(--kit-a1781737-283f-4995-ae01-540c596bade2, #00343e);
   --card-landing-page-color: var(--kit-xoaop8, #faf8f1);
   --card-landing-page-font-family: "Geist", ui-sans-serif, system-ui, sans-serif;
-  --card-landing-page-font-size: 50px;
+  --card-landing-page-font-size: 25px;
   --card-landing-page-font-weight: 400;
-  --card-landing-page-line-height: 1.25;
+  --card-landing-page-line-height: 1.3;
   --card-landing-page-padding: 30px 30px;
-  --card-landing-page-radius: 9px;
-  --card-landing-page-border: 1px solid #faf8f1a6;
-  --card-landing-page-border-top-width: 2px;
-  --card-landing-page-border-left-width: 2px;
-  --card-landing-page-border-right-width: 2px;
-  --card-landing-page-border-bottom-width: 2px;
-  --card-landing-page-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--kit-hnp52d, #0d23bd) 25%, transparent);
-  --card-landing-page-body-size: 24px;
+  --card-landing-page-radius: 12px;
+  --card-landing-page-border: 1px solid var(--kit-210fb086-79e0-49fd-8c79-b54ee7bab6df, #2c312b);
+  --card-landing-page-border-top-width: 0px;
+  --card-landing-page-border-left-width: 0px;
+  --card-landing-page-border-right-width: 0px;
+  --card-landing-page-border-bottom-width: 0px;
+  --card-landing-page-shadow: none;
+  --card-landing-page-body-size: 20px;
   --card-landing-page-title-weight: 400;
-  --card-landing-page-title-line-height: 1.85;
+  --card-landing-page-title-line-height: 1.75;
   --card-landing-page-title-color: var(--kit-xoaop8, #faf8f1);
   --card-landing-page-hover-color: var(--kit-xoaop8, #faf8f1);
   --card-landing-page-hover-shadow: none;

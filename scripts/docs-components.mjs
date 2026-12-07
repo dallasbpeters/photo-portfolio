@@ -17,6 +17,8 @@
  *   DOCS_FEED_ORIGIN=http://localhost:3006 node scripts/docs-components.mjs
  *   DOCS_FEED_FILE=/tmp/feed.json node scripts/docs-components.mjs
  */
+
+import { execFileSync } from "node:child_process";
 import {
   mkdirSync,
   readdirSync,
@@ -379,6 +381,11 @@ const setNavigation = (kits, target) => {
   // out its own way, and rewriting it unchanged would commit on every run.
   if (JSON.stringify(config.navigation) !== before) {
     writeFileSync(file, `${JSON.stringify(config, null, 2)}\n`);
+    // Laid out as the repo's formatter lays it out, or the commit check
+    // fails on it (short lists stay on one line).
+    execFileSync("node_modules/.bin/biome", ["format", "--write", file], {
+      stdio: "ignore",
+    });
   }
 };
 
