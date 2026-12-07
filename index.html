@@ -25,8 +25,17 @@
       loaded is a cover silently set in the fallback. Adobe Fonts rather than
       the desktop binaries: a Typekit kit is a *web* licence, which is the one
       that covers drawing type in a browser.
+
+      Loaded without blocking the first paint (media="print" until it lands):
+      only the Cover node needs these faces, and waiting on Adobe's server held
+      every page back, a live site's for up to 2.5 s.
     -->
-    <link href="https://use.typekit.net/zyw2lhc.css" rel="stylesheet">
+    <link
+      href="https://use.typekit.net/zyw2lhc.css"
+      media="print"
+      onload="this.media='all'"
+      rel="stylesheet"
+    >
     <!--
       The theme, before the first paint.
 

@@ -4,7 +4,7 @@ import type { PaletteEntry } from "../../config/brandKit.js";
 import type { PageDesign } from "../../config/pageDesign.js";
 import type { PageRoute } from "../../config/pageRoute.js";
 import { paletteProperties } from "../../config/paletteBinding.js";
-import { apiBase } from "../services/portfolioService";
+import { liveSiteResponse } from "../sites/liveSiteEarly";
 
 /** The renderer, fetched alongside the page's data rather than after it. */
 const renderer = () => import("../sites/renderSitePage");
@@ -33,10 +33,10 @@ export function LiveSitePage() {
   useEffect(() => {
     let current = true;
     const load = async () => {
-      const query = new URLSearchParams({ page, site });
-      // The renderer's code and the page's data load at the same time.
+      // The renderer's code and the page's data load at the same time,
+      // both started as the app began (liveSiteEarly.ts).
       const [res, { renderSitePage }] = await Promise.all([
-        fetch(`${apiBase()}/api/site?${query}`),
+        liveSiteResponse(site, page),
         renderer(),
       ]);
       if (!res.ok) {

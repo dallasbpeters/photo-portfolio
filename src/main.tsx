@@ -15,6 +15,10 @@ import "./lib/posthog.ts";
 import "./index.css";
 import App from "./App.tsx";
 import { registerServiceWorker } from "./lib/registerServiceWorker";
+import { startLiveSite } from "./sites/liveSiteEarly";
+
+// A live site page's data, asked for before the app's shell has loaded.
+startLiveSite(window.location.pathname);
 
 const rootElement = document.getElementById("root");
 if (!rootElement) {
