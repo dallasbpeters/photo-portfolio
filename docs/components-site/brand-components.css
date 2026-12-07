@@ -1792,6 +1792,7 @@
 }
 
 .card { display: grid; gap: 6px; align-content: start; width: 100%; min-width: 0;  }
+
 .card:hover {
   background: var(--card-hover-background, var(--card-background));
   color: var(--card-hover-color, var(--card-color));
@@ -1861,6 +1862,7 @@
 }
 
 .card-disabled { display: grid; gap: 6px; align-content: start; width: 100%; min-width: 0;  }
+
 .card-disabled:hover {
   background: var(--card-disabled-hover-background, var(--card-disabled-background));
   color: var(--card-disabled-hover-color, var(--card-disabled-color));
@@ -1924,6 +1926,7 @@
 }
 
 .card-no-border { display: grid; gap: 6px; align-content: start; width: 100%; min-width: 0;  }
+
 .card-no-border:hover {
   background: var(--card-no-border-hover-background, var(--card-no-border-background));
   color: var(--card-no-border-hover-color, var(--card-no-border-color));
@@ -1991,6 +1994,7 @@
 }
 
 .card-sign-in-to-pretext { display: grid; gap: 6px; align-content: start; width: 100%; min-width: 0;  }
+
 .card-sign-in-to-pretext:hover {
   background: var(--card-sign-in-to-pretext-hover-background, var(--card-sign-in-to-pretext-background));
   color: var(--card-sign-in-to-pretext-hover-color, var(--card-sign-in-to-pretext-color));
@@ -2331,6 +2335,7 @@
 }
 
 .card-border-left-primary { display: grid; gap: 6px; align-content: start; width: 100%; min-width: 0;  }
+
 .card-border-left-primary:hover {
   background: var(--card-border-left-primary-hover-background, var(--card-border-left-primary-background));
   color: var(--card-border-left-primary-hover-color, var(--card-border-left-primary-color));
@@ -2397,6 +2402,7 @@
 }
 
 .card-border-left-warning { display: grid; gap: 6px; align-content: start; width: 100%; min-width: 0;  }
+
 .card-border-left-warning:hover {
   background: var(--card-border-left-warning-hover-background, var(--card-border-left-warning-background));
   color: var(--card-border-left-warning-hover-color, var(--card-border-left-warning-color));
@@ -3778,6 +3784,7 @@
 }
 
 .panel-workspace-panel__body-10 { display: grid; gap: 6px; align-content: start; width: 100%; min-width: 0;  }
+
 .panel-workspace-panel__body-10:hover {
   background: var(--panel-workspace-panel__body-10-hover-background, var(--panel-workspace-panel__body-10-background));
   color: var(--panel-workspace-panel__body-10-hover-color, var(--panel-workspace-panel__body-10-color));
@@ -3843,6 +3850,7 @@
 }
 
 .panel-workspace-panel__body-11 { display: grid; gap: 6px; align-content: start; width: 100%; min-width: 0;  }
+
 .panel-workspace-panel__body-11:hover {
   background: var(--panel-workspace-panel__body-11-hover-background, var(--panel-workspace-panel__body-11-background));
   color: var(--panel-workspace-panel__body-11-hover-color, var(--panel-workspace-panel__body-11-color));
@@ -7399,6 +7407,7 @@
 }
 
 .card { display: grid; gap: 6px; align-content: start; width: 100%; min-width: 0;  }
+
 .card:hover {
   background: var(--card-hover-background, var(--card-background));
   color: var(--card-hover-color, var(--card-color));
@@ -7468,6 +7477,7 @@
 }
 
 .card-disabled { display: grid; gap: 6px; align-content: start; width: 100%; min-width: 0;  }
+
 .card-disabled:hover {
   background: var(--card-disabled-hover-background, var(--card-disabled-background));
   color: var(--card-disabled-hover-color, var(--card-disabled-color));
@@ -7531,6 +7541,7 @@
 }
 
 .card-no-border { display: grid; gap: 6px; align-content: start; width: 100%; min-width: 0;  }
+
 .card-no-border:hover {
   background: var(--card-no-border-hover-background, var(--card-no-border-background));
   color: var(--card-no-border-hover-color, var(--card-no-border-color));
@@ -7598,6 +7609,7 @@
 }
 
 .card-sign-in-to-pretext { display: grid; gap: 6px; align-content: start; width: 100%; min-width: 0;  }
+
 .card-sign-in-to-pretext:hover {
   background: var(--card-sign-in-to-pretext-hover-background, var(--card-sign-in-to-pretext-background));
   color: var(--card-sign-in-to-pretext-hover-color, var(--card-sign-in-to-pretext-color));
@@ -7938,6 +7950,7 @@
 }
 
 .card-border-left-primary { display: grid; gap: 6px; align-content: start; width: 100%; min-width: 0;  }
+
 .card-border-left-primary:hover {
   background: var(--card-border-left-primary-hover-background, var(--card-border-left-primary-background));
   color: var(--card-border-left-primary-hover-color, var(--card-border-left-primary-color));
@@ -8004,6 +8017,7 @@
 }
 
 .card-border-left-warning { display: grid; gap: 6px; align-content: start; width: 100%; min-width: 0;  }
+
 .card-border-left-warning:hover {
   background: var(--card-border-left-warning-hover-background, var(--card-border-left-warning-background));
   color: var(--card-border-left-warning-hover-color, var(--card-border-left-warning-color));
@@ -8073,6 +8087,7 @@
 }
 
 .card-landing-page { display: grid; gap: 6px; align-content: start; width: 100%; min-width: 0;  }
+
 .card-landing-page:hover {
   background: var(--card-landing-page-hover-background, var(--card-landing-page-background));
   color: var(--card-landing-page-hover-color, var(--card-landing-page-color));
@@ -9708,6 +9723,7 @@
 }
 
 .panel-workspace-panel__body-10 { display: grid; gap: 6px; align-content: start; width: 100%; min-width: 0;  }
+
 .panel-workspace-panel__body-10:hover {
   background: var(--panel-workspace-panel__body-10-hover-background, var(--panel-workspace-panel__body-10-background));
   color: var(--panel-workspace-panel__body-10-hover-color, var(--panel-workspace-panel__body-10-color));
@@ -9773,6 +9789,7 @@
 }
 
 .panel-workspace-panel__body-11 { display: grid; gap: 6px; align-content: start; width: 100%; min-width: 0;  }
+
 .panel-workspace-panel__body-11:hover {
   background: var(--panel-workspace-panel__body-11-hover-background, var(--panel-workspace-panel__body-11-background));
   color: var(--panel-workspace-panel__body-11-hover-color, var(--panel-workspace-panel__body-11-color));
