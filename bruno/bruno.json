@@ -4,12 +4,12 @@
   "version": "1",
   "openapi": [
     {
-      "sourceUrl": "http://localhost:3006/openapi.json",
+      "sourceUrl": "http://dallaspeters.com/openapi.json",
       "groupBy": "tags",
       "autoCheck": true,
       "autoCheckInterval": 5,
-      "lastSyncDate": "2026-08-16T16:45:37.409Z",
-      "specHash": "a8b4760a8c1f05a7874825c9db80d956"
+      "lastSyncDate": "2026-12-07T04:06:42.580Z",
+      "specHash": "63158c6318908dd7f9d52f7bacf1354b"
     }
   ]
 }
