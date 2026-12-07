@@ -7,6 +7,7 @@ import { requireAdmin } from "@/lib/auth";
 import { HOOK_EVENT_KEYS, isHookEvent } from "@/lib/hookEvents";
 import { newSecret, seal } from "@/lib/secretBox";
 import {
+  type FeedConfig,
   FIELD_KEYS,
   FIELDS,
   type FieldKey,
@@ -18,7 +19,7 @@ import {
 import { deliver } from "@/lib/webhooks";
 import { identifier } from "@/stories/connectors/postgres";
 import { briefFrom, CONNECTORS, chosenConnector } from "@/stories/load";
-import { clearPushed } from "@/stories/push";
+import { clearPushed, pushedSummary } from "@/stories/push";
 
 /**
  * What the Feed page on Admin does: the story source and its settings, the
@@ -112,14 +113,14 @@ export interface FeedTest {
   titles: string[];
 }
 
-/** Reads a source now, as the Wire would: the chosen one, or the one named. */
-export async function testFeed(source?: Source): Promise<FeedTest> {
-  await requireAdmin();
-  const config = await feedConfig();
+const asTest = async (
+  source: Source,
+  config: FeedConfig
+): Promise<FeedTest> => {
   const connector =
-    source && source !== "auto"
-      ? (CONNECTORS.find((c) => c.key === source) ?? null)
-      : chosenConnector(config);
+    source === "auto"
+      ? chosenConnector(config)
+      : (CONNECTORS.find((c) => c.key === source) ?? null);
   const brief = await briefFrom(connector, config);
   return {
     count: brief.stories.length,
@@ -127,6 +128,93 @@ export async function testFeed(source?: Source): Promise<FeedTest> {
     from: brief.from,
     sample: brief.sample,
     titles: brief.stories.slice(0, 3).map((s) => s.title),
+  };
+};
+
+/** Reads a source now, as the Wire would: the chosen one, or the one named. */
+export async function testFeed(source?: Source): Promise<FeedTest> {
+  await requireAdmin();
+  const config = await feedConfig();
+  return asTest(source ?? config.source, config);
+}
+
+/** The settings a form names, over the saved ones: blank keeps the saved. */
+const CONFIG_OF: Partial<Record<FieldKey, keyof FeedConfig>> = {
+  "feed.databaseUrl": "databaseUrl",
+  "feed.orderBy": "orderBy",
+  "feed.table": "table",
+  "feed.token": "token",
+  "feed.url": "url",
+};
+
+/**
+ * Tries a source with what is typed now, saved or not, as the Wire would
+ * read it. Nothing is kept, so a wrong address costs nothing.
+ */
+export async function trySource(
+  source: Source,
+  values: Partial<Record<string, string>> = {}
+): Promise<FeedTest & { problem: string | null }> {
+  await requireAdmin();
+  const config = { ...(await feedConfig()), source };
+  try {
+    for (const [key, value] of Object.entries(values)) {
+      const field = isFieldKey(key) ? CONFIG_OF[key] : undefined;
+      if (field && value?.trim()) {
+        config[field] = checked(key as FieldKey, value) as never;
+      }
+    }
+  } catch (e) {
+    return {
+      count: 0,
+      error: null,
+      from: "",
+      problem: e instanceof Error ? e.message : "Check the settings.",
+      sample: true,
+      titles: [],
+    };
+  }
+  return { ...(await asTest(source, config)), problem: null };
+}
+
+/** Saves what is typed and makes this the Wire's source, in one step. */
+export async function chooseSource(
+  source: Source,
+  values: Partial<Record<string, string>> = {}
+): Promise<FeedResult> {
+  return await saveFeedSettings({ ...values, "feed.source": source });
+}
+
+export interface FeedStatus {
+  count: number;
+  error: string | null;
+  from: string;
+  /** The source actually read: the chosen one, or Automatic's pick. */
+  inUse: Exclude<Source, "auto">;
+  pushed: { count: number; last: string | null };
+  sample: boolean;
+  source: Source;
+}
+
+/** Where the Wire's stories come from now, for the page to show and poll. */
+export async function feedStatus(): Promise<FeedStatus> {
+  await requireAdmin();
+  const config = await feedConfig();
+  const [now, pushed] = await Promise.all([
+    asTest(config.source, config),
+    pushedSummary(),
+  ]);
+  return {
+    count: now.count,
+    error: now.error,
+    from: now.from,
+    inUse:
+      config.source === "auto"
+        ? (chosenConnector(config)?.key ?? "sample")
+        : config.source,
+    pushed,
+    sample: now.sample,
+    source: config.source,
   };
 }
 

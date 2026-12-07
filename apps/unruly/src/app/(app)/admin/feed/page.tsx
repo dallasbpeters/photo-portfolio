@@ -1,20 +1,18 @@
 import { desc } from "drizzle-orm";
+import { feedStatus } from "@/app/feed-actions";
 import { FeedAdmin } from "@/components/feed/FeedAdmin";
 import { db } from "@/db";
 import { webhook } from "@/db/schema";
 import { baseURL, requireAdmin } from "@/lib/auth";
 import { fieldStates } from "@/lib/settings";
-import { loadBrief } from "@/stories/load";
-import { pushedSummary } from "@/stories/push";
 
-/** The story feed's settings and webhooks, for an admin to set up. */
+/** Where the Wire's stories come from, for an admin to set up. */
 export default async function FeedPage() {
   await requireAdmin();
-  const [fields, pushed, hooks, brief] = await Promise.all([
+  const [fields, hooks, status] = await Promise.all([
     fieldStates(),
-    pushedSummary(),
     db().select().from(webhook).orderBy(desc(webhook.createdAt)),
-    loadBrief(),
+    feedStatus(),
   ]);
   return (
     <FeedAdmin
@@ -28,12 +26,7 @@ export default async function FeedPage() {
         lastResult: h.lastResult,
         url: h.url,
       }))}
-      now={{
-        count: brief.stories.length,
-        error: brief.error,
-        from: brief.from,
-      }}
-      pushed={pushed}
+      status={status}
     />
   );
 }

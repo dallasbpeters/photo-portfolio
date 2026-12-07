@@ -1,10 +1,8 @@
 "use client";
-import { type FormEvent, useState, useTransition } from "react";
+import { type FormEvent, useTransition } from "react";
 import {
   addWebhook,
-  clearPushedStories,
   type FeedResult,
-  makeInboundSecret,
   pingWebhook,
   removeWebhook,
   setWebhook,
@@ -12,13 +10,11 @@ import {
 import { Alert } from "@/components/kit/Alert";
 import { Button } from "@/components/kit/Button";
 import { HOOK_EVENT_KEYS, HOOK_EVENTS } from "@/lib/hookEvents";
-import type { FieldState } from "@/lib/settings";
+import { CopyField } from "./CopyField";
 
 /**
- * Both directions of webhook. In: the address other systems push stories
- * to, and its secret. Out: the addresses the app tells when something
- * happens, each with the events it wants and its own signing secret.
- * A secret shows once, when it is made.
+ * The addresses the app tells when something happens, each with the
+ * events it wants and its own signing secret, shown once when it is made.
  */
 
 export interface HookRow {
@@ -42,82 +38,15 @@ const when = (iso: string | null) =>
 
 type Run = (job: () => Promise<FeedResult>) => void;
 
-/** A secret, shown this once, with a button to copy it. */
+/** A webhook's signing secret, shown this once. */
 function NewSecret({ secret }: { secret: string }) {
-  const [copied, setCopied] = useState(false);
   return (
     <Alert
-      title="Copy this secret now. It won't be shown again."
+      title="Copy the signing secret now. It won't be shown again."
       variant="primary"
     >
-      <code className="setting__code">{secret}</code>
-      <Button
-        onClick={() =>
-          navigator.clipboard
-            .writeText(secret)
-            .then(() => setCopied(true))
-            .catch(() => setCopied(false))
-        }
-        size="small"
-        variant="teritiary"
-      >
-        {copied ? "Copied" : "Copy"}
-      </Button>
+      <CopyField label="Signing secret" value={secret} />
     </Alert>
-  );
-}
-
-export function InboundHook({
-  endpoint,
-  pushed,
-  run,
-  secret,
-  state,
-}: {
-  endpoint: string;
-  pushed: { count: number; last: string | null };
-  run: Run;
-  secret: string | null;
-  state: FieldState;
-}) {
-  return (
-    <section aria-label="Incoming webhook" className="panel">
-      <h2 className="heading">Stories pushed in</h2>
-      <p className="hint">
-        Another system can POST stories here as JSON, with the secret as a
-        bearer token. {pushed.count} kept · last one {when(pushed.last)}.
-      </p>
-      <label className="field">
-        Address
-        <input
-          className="input input-primary"
-          readOnly
-          spellCheck={false}
-          value={endpoint}
-        />
-      </label>
-      <p className="hint">
-        Secret:{" "}
-        {state.hint
-          ? `${state.hint} (${state.from === "env" ? "from Vercel" : "set here"})`
-          : "not made yet"}
-      </p>
-      {secret ? <NewSecret secret={secret} /> : null}
-      <pre className="setting__example">{`curl -X POST ${endpoint} \\
-  -H "Authorization: Bearer $SECRET" \\
-  -H "Content-Type: application/json" \\
-  -d '{"stories":[{"id":"s1","title":"…","summary":"…","url":"https://…"}]}'`}</pre>
-      <div className="actions actions--end">
-        {pushed.count ? (
-          <Button onClick={() => run(clearPushedStories)} variant="teritiary">
-            Clear {pushed.count} pushed stories
-          </Button>
-        ) : null}
-        <Button onClick={() => run(makeInboundSecret)} variant="primary">
-          {state.hint ? "Make a new secret" : "Make the secret"}
-        </Button>
-      </div>
-    </section>
   );
 }
 
