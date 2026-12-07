@@ -75,6 +75,46 @@ const appTools = (sql: Sql): ToolSet =>
 const spent = (steps: StepResult<ToolSet>[]): number =>
   steps.reduce((sum, step) => sum + centsOfUsage(step.usage), 0);
 
+/** Kept back from the spending limit, so the last step can write a report. */
+const REPORT_RESERVE_CENTS = 15;
+
+/** Whether this step is the last one allowed: by count, or by money left. */
+const atLimit = (stepNumber: number, steps: StepResult<ToolSet>[]) =>
+  stepNumber >= TASK_MAX_STEPS - 1 ||
+  spent(steps) >= TASK_SPEND_CENTS - REPORT_RESERVE_CENTS;
+
+const WRAP_UP =
+  "You have reached your limit: no more tools. Write your report now, in one or two sentences: what you changed, and what is left undone.";
+
+/**
+ * The run's report: Claude's own words, or, when it stopped before writing
+ * any, what it did, counted by tool, so a run at its limit still says
+ * something.
+ */
+export const reportOf = (
+  text: string,
+  calls: readonly { toolName: string }[]
+): string => {
+  const own = text.trim().slice(0, 500);
+  if (own) {
+    return own;
+  }
+  if (calls.length === 0) {
+    return "Stopped before doing anything (it reached its step or spending limit).";
+  }
+  const counts = new Map<string, number>();
+  for (const { toolName } of calls) {
+    counts.set(toolName, (counts.get(toolName) ?? 0) + 1);
+  }
+  const did = [...counts]
+    .map(([name, n]) => (n > 1 ? `${name} ×${n}` : name))
+    .join(", ");
+  return `Stopped at its limit before writing a report. It did: ${did}.`.slice(
+    0,
+    500
+  );
+};
+
 /** The task, as Claude is given it: the instruction, the files, the date. */
 /** What a target names, for the task: "board:<id>" → the board <id>. */
 const TARGET_WORDS: Record<string, string> = {
@@ -122,6 +162,11 @@ export const runTask = async (
     abortSignal: AbortSignal.timeout(Math.max(5000, deadline - Date.now())),
     maxOutputTokens: 4000,
     model: anthropic(AGENT_MODEL),
+    // The last step allowed has no tools: Claude writes its report there.
+    prepareStep: ({ stepNumber, steps }) =>
+      atLimit(stepNumber, steps)
+        ? { system: `${SYSTEM}\n\n${WRAP_UP}`, toolChoice: "none" as const }
+        : undefined,
     prompt: taskPrompt(
       skill,
       urls,
@@ -137,9 +182,10 @@ export const runTask = async (
   });
   return {
     cents: spent(result.steps),
-    report:
-      result.text.trim().slice(0, 500) ||
-      "Stopped before writing a report (it reached its step or spending limit).",
+    report: reportOf(
+      result.text,
+      result.steps.flatMap((step) => step.toolCalls)
+    ),
     steps: result.steps.length,
   };
 };

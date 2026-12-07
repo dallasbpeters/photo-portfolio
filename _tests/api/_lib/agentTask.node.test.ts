@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { taskPrompt } from "../../../api/_lib/agentTask";
+import { reportOf, taskPrompt } from "../../../api/_lib/agentTask";
 import { SITE_TOOLS } from "../../../api/_lib/mcpTools";
 import { isTaskSkill } from "../../../config/assetSkills";
 
@@ -43,4 +43,18 @@ it("tells a task agent what it works on", () => {
     "board:abc-123"
   );
   expect(prompt).toContain("Work on the board abc-123.");
+});
+
+it("reports what a run did even when it stopped before writing a report", () => {
+  expect(reportOf("Added three sections.", [])).toBe("Added three sections.");
+  expect(
+    reportOf("", [
+      { toolName: "read_board" },
+      { toolName: "add_page_section" },
+      { toolName: "add_page_section" },
+    ])
+  ).toBe(
+    "Stopped at its limit before writing a report. It did: read_board, add_page_section ×2."
+  );
+  expect(reportOf("  ", [])).toContain("before doing anything");
 });
