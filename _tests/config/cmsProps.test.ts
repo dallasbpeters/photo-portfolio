@@ -1,0 +1,102 @@
+import { expect, it } from "vitest";
+import { bindPage, cleanPageCms } from "../../config/cmsBinding.js";
+import type { CmsCollection, CmsItem } from "../../config/cmsModel.js";
+import { cmsPropsOf } from "../../config/cmsProps.js";
+import {
+  createConcept,
+  createConceptElement,
+} from "../../config/conceptDefaults.js";
+import type { PageDesign } from "../../config/pageDesign.js";
+import { splitCardText } from "../../config/reviewConcept.js";
+import { propField, withProp } from "../../src/boards/pages/cms/cmsEdit";
+
+/**
+ * A component's properties each read a CMS field, and a component in a
+ * collection list repeats once per item, each copy reading its own.
+ */
+
+const stories: CmsCollection = {
+  fields: [
+    { id: "summary", name: "Summary", type: "richText" },
+    { id: "photo", name: "Photo", type: "image" },
+  ],
+  id: "wire",
+  name: "The Wire",
+  slug: "wire",
+};
+const story = (n: number): CmsItem => ({
+  collectionId: "wire",
+  id: `s${n}`,
+  slug: `story-${n}`,
+  sortOrder: n,
+  status: "published",
+  title: `Story ${n}`,
+  values: { photo: `https://x.test/${n}.jpg`, summary: `Summary ${n}` },
+});
+const content = { collections: [stories], items: [story(2), story(1)] };
+
+const card = {
+  ...createConceptElement("card"),
+  text: "Designed\nDesigned body",
+};
+const list = {
+  ...createConceptElement("group"),
+  group: { ...createConceptElement("group").group, elements: [card] },
+} as ReturnType<typeof createConceptElement>;
+
+const page = (cms: PageDesign["cms"]): PageDesign => ({
+  boxes: {},
+  cms,
+  concept: { ...createConcept(), elements: [list] },
+  height: 600,
+  kitId: null,
+  version: 1,
+  width: 1200,
+});
+
+it("offers each kind its own props", () => {
+  expect(cmsPropsOf("card")).toEqual(["title", "body", "media"]);
+  expect(cmsPropsOf("image")).toEqual(["image"]);
+  expect(cmsPropsOf("button")).toEqual(["text"]);
+  expect(cmsPropsOf("group")).toEqual([]);
+});
+
+it("repeats a card per item, each prop from its own field", () => {
+  let cms = withProp(undefined, card.id, "title", "title");
+  cms = withProp(cms, card.id, "body", "summary");
+  cms = withProp(cms, card.id, "media", "photo");
+  cms = {
+    ...(cms as NonNullable<typeof cms>),
+    lists: { [list.id]: { collectionId: "wire", limit: 10 } },
+  };
+  const ids = new Set([list.id, card.id]);
+  const kept = cleanPageCms(cms, ids);
+  expect(kept?.props?.[card.id]).toEqual({
+    body: "summary",
+    media: "photo",
+    title: "title",
+  });
+  const bound = bindPage(page(kept ?? undefined), content, null);
+  const copies = bound.concept.elements[0]?.group?.elements ?? [];
+  expect(copies).toHaveLength(2);
+  expect(copies.map((c) => splitCardText(c.text))).toEqual([
+    { body: "Summary 1", title: "Story 1" },
+    { body: "Summary 2", title: "Story 2" },
+  ]);
+  expect(copies.map((c) => c.cardLook?.media?.url)).toEqual([
+    "https://x.test/1.jpg",
+    "https://x.test/2.jpg",
+  ]);
+});
+
+it("reads an older single binding as the matching prop, and replaces it", () => {
+  const legacy = {
+    bindings: { [card.id]: { field: "title", to: "text" as const } },
+    lists: {},
+  };
+  expect(propField(legacy, card.id, "text")).toBe("title");
+  const next = withProp(legacy, card.id, "text", "summary");
+  expect(next?.bindings).toEqual({});
+  expect(propField(next, card.id, "text")).toBe("summary");
+  expect(withProp(next, card.id, "text", null)).toBeUndefined();
+});

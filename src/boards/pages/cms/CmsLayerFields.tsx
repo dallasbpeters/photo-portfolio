@@ -1,5 +1,10 @@
 import type { CmsList } from "../../../../config/cmsBinding.js";
 import type { CmsCollection } from "../../../../config/cmsModel.js";
+import {
+  CMS_PROP_LABELS,
+  cmsPropsOf,
+  cmsPropTarget,
+} from "../../../../config/cmsProps.js";
 import { PageNumber, PageSelect } from "../PageFields";
 import { PageSection } from "../PageSection";
 import type { usePageCanvas } from "../usePageCanvas";
@@ -7,11 +12,11 @@ import {
   bindableFields,
   linkFields,
   listAround,
-  targetOf,
-  withBinding,
+  propField,
   withLink,
   withList,
   withPageOf,
+  withProp,
 } from "./cmsEdit";
 import { useSiteCms } from "./SiteCms";
 
@@ -37,8 +42,7 @@ export function CmsLayerFields({ editor }: { editor: Editor }) {
     listAround(editor.all, element.id, own?.lists ?? {})?.collectionId ??
     own?.pageOf;
   const source = collections.find((c) => c.id === around);
-  const target = targetOf(element.kind);
-  const options = source && target ? bindableFields(source, target) : [];
+  const isRoot = editor.elements.some((el) => el.id === element.id);
   return (
     <PageSection open={Boolean(list || source)} title="CMS">
       {element.kind === "group" ? (
@@ -50,22 +54,22 @@ export function CmsLayerFields({ editor }: { editor: Editor }) {
       ) : null}
       {source ? (
         <>
-          {target ? (
+          {cmsPropsOf(element.kind).map((prop) => (
             <PageSelect
-              label={target === "image" ? "Picture from" : "Words from"}
+              key={prop}
+              label={`${CMS_PROP_LABELS[prop]} from`}
               onChange={(field) =>
                 setCms(
-                  withBinding(
-                    own,
-                    element.id,
-                    field === NONE ? null : { field, to: target }
-                  )
+                  withProp(own, element.id, prop, field === NONE ? null : field)
                 )
               }
-              options={[{ label: "Designed", value: NONE }, ...options]}
-              value={own?.bindings[element.id]?.field ?? NONE}
+              options={[
+                { label: "Designed", value: NONE },
+                ...bindableFields(source, cmsPropTarget(prop)),
+              ]}
+              value={propField(own, element.id, prop) ?? NONE}
             />
-          ) : null}
+          ))}
           <PageSelect
             label="Links to"
             onChange={(field) =>
@@ -79,12 +83,53 @@ export function CmsLayerFields({ editor }: { editor: Editor }) {
           />
         </>
       ) : (
-        <p className="page-builder__hint">
-          To show content here, put this layer in a collection list or make the
-          page a collection page.
-        </p>
+        <RepeatOrHint
+          collections={collections}
+          editor={editor}
+          isRoot={isRoot}
+        />
       )}
     </PageSection>
+  );
+}
+
+/**
+ * A layer with no item to read: repeat it for each item of a collection
+ * (it is wrapped in a collection list), or say how else it gets one.
+ */
+function RepeatOrHint({
+  collections,
+  editor,
+  isRoot,
+}: {
+  collections: readonly CmsCollection[];
+  editor: Editor;
+  isRoot: boolean;
+}) {
+  const repeats = isRoot && editor.element?.kind !== "group";
+  return (
+    <>
+      {repeats ? (
+        <PageSelect
+          label="Repeat for each item in"
+          onChange={(id) => {
+            if (id !== NONE) {
+              editor.repeatSelected(id);
+            }
+          }}
+          options={[
+            { label: "Not repeated", value: NONE },
+            ...collections.map((c) => ({ label: c.name, value: c.id })),
+          ]}
+          value={NONE}
+        />
+      ) : null}
+      <p className="page-builder__hint">
+        {repeats
+          ? "Repeat it for a collection's items, or make the page a collection page, then pick a field for each of its properties."
+          : "To show content here, put this layer in a collection list or make the page a collection page."}
+      </p>
+    </>
   );
 }
 

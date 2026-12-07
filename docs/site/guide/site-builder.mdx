@@ -113,6 +113,17 @@ A card's look has three extra parts, under **Box** in every card's fields, in th
   </Accordion>
 </AccordionGroup>
 
+## Connect components to the CMS
+
+A board's CMS holds collections (a blog, a news wire) and their items. Each component on a page can read them, property by property, in the **CMS** group of the inspector.
+
+<Steps>
+  <Step title="Give the component an item to read">Make the page a collection page (**Collection page for**, in the page's settings), or repeat the component: select it and pick a collection under **Repeat for each item in**. It is wrapped in a group that is a collection list, and drawn once per published item, each copy reading its own. A group can also be made a list under **Collection list**, with **Show at most**, **Sort by** and **Only items where**.</Step>
+  <Step title="Pick a field for each property">Each property has its own **… from** choice: a card has **Title from**, **Body from** and **Media from**; text, buttons and other words have **Words from**; a picture, logo or avatar has **Picture from**. **Designed** keeps what was designed. **Links to** sends a click to the item's own page or a link field.</Step>
+</Steps>
+
+A layer set before this showed one field as its words or picture; it reads as that property, and choosing a field for it replaces the old setting.
+
 ## Deploy the site to Vercel
 
 Once a frame is a website page, the board header shows two buttons: **Export site as HTML** (a zip of static pages) and **Deploy site to Vercel**. Both draw the same pages the same way.

@@ -8,6 +8,7 @@ import type {
   CmsCollection,
   CmsFieldType,
 } from "../../../../config/cmsModel.js";
+import { type CmsProp, cmsPropTarget } from "../../../../config/cmsProps.js";
 import type { ReviewConceptElement } from "../../../../config/reviewConcept.js";
 
 /**
@@ -19,6 +20,7 @@ const EMPTY: PageCms = { bindings: {}, lists: {} };
 
 const settled = (cms: PageCms): PageCms | undefined =>
   Object.keys(cms.bindings).length ||
+  Object.keys(cms.props ?? {}).length ||
   Object.keys(cms.lists).length ||
   Object.keys(cms.links ?? {}).length ||
   cms.pageOf
@@ -36,6 +38,49 @@ export const withBinding = (
     ...cms,
     bindings: binding ? { ...bindings, [id]: binding } : bindings,
   });
+};
+
+/**
+ * One prop of a layer read from a field, or no longer (null). Replaces the
+ * layer's older single binding for the same thing (its words or picture).
+ */
+export const withProp = (
+  cms: PageCms | undefined,
+  id: string,
+  prop: CmsProp,
+  field: string | null
+): PageCms | undefined => {
+  const base = { ...EMPTY, ...cms };
+  const { [id]: legacy, ...bindings } = base.bindings;
+  const keepLegacy =
+    legacy &&
+    !(legacy.to === cmsPropTarget(prop) && ["text", "image"].includes(prop));
+  const { [id]: own = {}, ...others } = base.props ?? {};
+  const { [prop]: _old, ...rest } = own;
+  const mine = field ? { ...rest, [prop]: field } : rest;
+  const props = Object.keys(mine).length ? { ...others, [id]: mine } : others;
+  const { props: _gone, ...without } = base;
+  return settled({
+    ...without,
+    bindings: keepLegacy && legacy ? { ...bindings, [id]: legacy } : bindings,
+    ...(Object.keys(props).length ? { props } : {}),
+  });
+};
+
+/** The field a layer's prop reads, counting its older single binding. */
+export const propField = (
+  cms: PageCms | undefined,
+  id: string,
+  prop: CmsProp
+): string | null => {
+  const own = cms?.props?.[id]?.[prop];
+  if (own) {
+    return own;
+  }
+  const legacy = cms?.bindings[id];
+  return legacy && (prop === "text" || prop === "image") && legacy.to === prop
+    ? legacy.field
+    : null;
 };
 
 export const withLink = (

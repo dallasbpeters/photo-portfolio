@@ -125,10 +125,8 @@ it("builds a collection, adds an item, and shows it on a collection page", async
   expect(latest?.cms?.pageOf).toBe(collectionId);
   await click("button", "Move Designed words");
   await choose("Words from", "Summary");
-  expect(latest?.cms?.bindings[headline.id]).toEqual({
-    field: "summary",
-    to: "text",
-  });
+  // Saved as the layer's Words prop (config/cmsProps.ts).
+  expect(latest?.cms?.props?.[headline.id]).toEqual({ text: "summary" });
 
   // Preview draws the page with its first published item.
   await click("button", "Preview");

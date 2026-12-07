@@ -53,6 +53,7 @@ import {
 import { useKitCanvasComponents } from "../../components/admin/ReviewCanvasComponents";
 import type { BoardItem } from "../../types";
 import { useActiveBrand } from "../brand/ActiveBrand";
+import { withList } from "./cms/cmsEdit";
 import { ungroupPlacement } from "./groupChildBoxes";
 import { withLiveMotion } from "./liveComponentMotion";
 import { breakpointActions, patchAtBreakpoint } from "./pageBreakpointActions";
@@ -275,6 +276,38 @@ export const usePageCanvas = (
           }
         : {}),
       boxes: { ...page.boxes, [group.id]: box },
+      concept: withStep(concept, at, { ...step, elements: next }),
+    });
+    setSelected(group.id);
+  };
+  /**
+   * The selected layer repeated once per item of a collection: wrapped in a
+   * group that is a collection list, in one change, so each copy can read
+   * its own item (CmsLayerFields.tsx).
+   */
+  const repeatSelected = (collectionId: string) => {
+    if (!(step && box && canGroup)) {
+      return;
+    }
+    const next = wrapInGroup(elementsForGrouping(), rootIndex, doc);
+    const group = next[rootIndex];
+    if (!group) {
+      return;
+    }
+    const cell = page.grid?.cells[elements[rootIndex].id];
+    const cms = withList(resolved.cms, group.id, { collectionId, limit: 10 });
+    write({
+      ...resolved,
+      ...(cell && page.grid
+        ? {
+            grid: {
+              ...page.grid,
+              cells: { ...page.grid.cells, [group.id]: cell },
+            },
+          }
+        : {}),
+      boxes: { ...page.boxes, [group.id]: box },
+      ...(cms ? { cms } : {}),
       concept: withStep(concept, at, { ...step, elements: next }),
     });
     setSelected(group.id);
@@ -528,6 +561,7 @@ export const usePageCanvas = (
     removeSelected,
     removeState,
     reorderLayers,
+    repeatSelected,
     resolved,
     selected,
     selection,

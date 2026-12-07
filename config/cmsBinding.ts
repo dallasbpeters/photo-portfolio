@@ -1,13 +1,19 @@
+import { cleanCardLook, withCardLook } from "./cardLook.js";
 import {
   type CmsCollection,
   type CmsItem,
   type CmsValue,
   fieldValue,
 } from "./cmsModel.js";
+import { type CmsProp, type CmsPropFields, cleanCmsProps } from "./cmsProps.js";
 import { mapChildren } from "./conceptSlots.js";
 import type { PageDesign } from "./pageDesign.js";
 import type { PageLink } from "./pageRoute.js";
-import type { ReviewConceptElement } from "./reviewConcept.js";
+import {
+  joinCardText,
+  type ReviewConceptElement,
+  splitCardText,
+} from "./reviewConcept.js";
 
 /**
  * How a page reads the CMS, Framer style:
@@ -52,6 +58,8 @@ export interface PageCms {
   lists: Record<string, CmsList>;
   /** The collection this page is the template for, if any. */
   pageOf?: string;
+  /** A component's props, each from a field, by element id (cmsProps.ts). */
+  props?: Record<string, CmsPropFields>;
 }
 
 export interface CmsContent {
@@ -130,6 +138,8 @@ export const cleanPageCms = (
     typeof raw === "string" && raw ? raw.slice(0, 40) : null
   );
   const lists = cleanById(value.lists, ids, cleanList);
+  const props = cleanById(value.props, ids, cleanCmsProps);
+  const hasProps = Object.keys(props).length > 0;
   const pageOf =
     typeof value.pageOf === "string" && value.pageOf
       ? value.pageOf.slice(0, 64)
@@ -140,6 +150,7 @@ export const cleanPageCms = (
       Object.keys(bindings).length ||
       Object.keys(lists).length ||
       hasLinks ||
+      hasProps ||
       pageOf
     )
   ) {
@@ -149,6 +160,7 @@ export const cleanPageCms = (
     bindings,
     lists,
     ...(hasLinks ? { links } : {}),
+    ...(hasProps ? { props } : {}),
     ...(pageOf ? { pageOf } : {}),
   };
 };
@@ -223,6 +235,57 @@ const bindOne = (
   }
   return element;
 };
+
+/** One prop of a component filled from an item's field. */
+const bindProp = (
+  element: ReviewConceptElement,
+  prop: CmsProp,
+  field: string,
+  item: CmsItem,
+  collection: CmsCollection | undefined
+): ReviewConceptElement => {
+  const value = fieldValue(item, field);
+  const words = () => valueAsText(value, fieldType(collection, field));
+  if (prop === "text") {
+    return { ...element, text: words() };
+  }
+  if (prop === "title" || prop === "body") {
+    const card = splitCardText(element.text);
+    return {
+      ...element,
+      text:
+        prop === "title"
+          ? joinCardText(words(), card.body)
+          : joinCardText(card.title, words()),
+    };
+  }
+  if (!(typeof value === "string" && WEB_URL.test(value))) {
+    return element;
+  }
+  if (prop === "media") {
+    const media = cleanCardLook({
+      media: { ...element.cardLook?.media, url: value },
+    })?.media;
+    return {
+      ...element,
+      cardLook: withCardLook(element.cardLook, "media", media),
+    };
+  }
+  return bindOne(element, { field, to: "image" }, item, collection);
+};
+
+/** Every prop a component reads from the CMS, filled from an item. */
+const bindProps = (
+  element: ReviewConceptElement,
+  props: CmsPropFields | undefined,
+  item: CmsItem,
+  collection: CmsCollection | undefined
+): ReviewConceptElement =>
+  Object.entries(props ?? {}).reduce(
+    (next, [prop, field]) =>
+      field ? bindProp(next, prop as CmsProp, field, item, collection) : next,
+    element
+  );
 
 /** An item's link target: a URL field, or the item's own page. */
 const linkFor = (
@@ -313,10 +376,13 @@ export const bindPage = (
     }
     const binding = cms.bindings[element.id];
     const collection = collectionOf(current?.collectionId);
-    const next =
+    const bound =
       binding && current
         ? bindOne(element, binding, current, collection)
         : element;
+    const next = current
+      ? bindProps(bound, cms.props?.[element.id], current, collection)
+      : bound;
     const linkField = cms.links?.[element.id];
     const link =
       linkField && current
