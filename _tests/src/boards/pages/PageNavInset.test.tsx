@@ -87,3 +87,19 @@ it("starts every section right of a freely placed nav", async () => {
 it("starts every section right of a nav in a layout grid", async () => {
   await clearsTheNav(gridded);
 });
+
+it("starts a hero with its own layout right of the nav too", async () => {
+  // A laid-out hero fills the canvas (data-laid-out); it still clears the nav.
+  await clearsTheNav({
+    ...gridded,
+    sections: cleanPageSections([
+      {
+        heading: "Hero words",
+        id: "h",
+        layout: { padding: "spacious" },
+        placement: "hero",
+      },
+      { heading: "On your desk", id: "s", placement: "section" },
+    ]),
+  });
+});

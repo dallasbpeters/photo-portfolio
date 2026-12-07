@@ -167,7 +167,11 @@
   margin-inline-start: var(--page-nav-inset, var(--page-nav-open, 0px));
 }
 
-.site-section--hero {
+/* As specific as the laid-out hero's own inset: 0, so it does not win. */
+.site-section--hero,
+.site-section--hero[data-laid-out],
+.site-stage,
+.site-stage-front {
   inset-inline-start: var(--page-nav-inset, var(--page-nav-open, 0px));
 }
 
