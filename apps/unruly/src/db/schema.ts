@@ -1,6 +1,7 @@
 import {
   boolean,
   index,
+  integer,
   jsonb,
   pgTable,
   text,
@@ -161,6 +162,25 @@ export const webhook = pgTable("webhook", {
   url: text("url").notNull(),
 });
 
+/**
+ * The team's Stripe subscription, as Stripe last told the app (its
+ * webhook): one row, id "team". Seats follow the people with accounts.
+ */
+export const subscription = pgTable("subscription", {
+  cancelAt: stamp("cancel_at"),
+  customerId: text("customer_id"),
+  id: text("id").primaryKey(),
+  itemId: text("item_id"),
+  periodEnd: stamp("period_end"),
+  seatCents: integer("seat_cents"),
+  seats: integer("seats").notNull().default(0),
+  /** Stripe's status: trialing, active, past_due, canceled, … */
+  status: text("status").notNull().default("none"),
+  stripeId: text("stripe_id"),
+  trialEnd: stamp("trial_end"),
+  updatedAt: stamp("updated_at").notNull().defaultNow(),
+});
+
 export type DraftRow = typeof draft.$inferSelect;
 export type ProfileRow = typeof profile.$inferSelect;
 
@@ -172,6 +192,7 @@ export const schema = {
   pushedStory,
   session,
   setting,
+  subscription,
   user,
   verification,
   webhook,

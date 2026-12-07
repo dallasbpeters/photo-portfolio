@@ -11,6 +11,7 @@ import {
   requireAdmin,
   SET_PASSWORD_PATH,
 } from "@/lib/auth";
+import { mayAddSeat, syncSeats } from "@/lib/billing";
 import { sendEmail } from "@/lib/email";
 import {
   type AccessChange,
@@ -92,6 +93,10 @@ export async function addPerson(input: {
 }): Promise<AdminResult> {
   try {
     const me = await requireAdmin();
+    const noSeat = await mayAddSeat();
+    if (noSeat) {
+      throw new Error(noSeat);
+    }
     const email = input.email.trim().toLowerCase();
     await auth().api.createUser({
       body: {
@@ -103,6 +108,7 @@ export async function addPerson(input: {
       headers: await headers(),
     });
     await sendLink(email, me.name);
+    await syncSeats();
     return done();
   } catch (e) {
     return failed(e);
@@ -175,6 +181,7 @@ export async function setBlocked(
       });
     }
     await tell(userId, blocked ? "blocked" : "unblocked");
+    await syncSeats();
     return done();
   } catch (e) {
     return failed(e);
@@ -185,6 +192,7 @@ export async function removePerson(userId: string): Promise<AdminResult> {
   try {
     await notMe(userId);
     await auth().api.removeUser({ body: { userId }, headers: await headers() });
+    await syncSeats();
     return done();
   } catch (e) {
     return failed(e);

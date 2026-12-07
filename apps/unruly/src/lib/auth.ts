@@ -9,6 +9,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { schema, user as userTable } from "@/db/schema";
+import { mayAddSeat, syncSeats } from "@/lib/billing";
 import { sendEmail } from "@/lib/email";
 import { inviteEmail, resetEmail, welcomeEmail } from "@/lib/emails";
 import { emit } from "@/lib/webhooks";
@@ -116,6 +117,7 @@ const makeAuth = () =>
             if (!added) {
               await sendEmail(welcomeEmail(joined, baseURL()));
             }
+            await syncSeats();
             await emit("user.created", {
               email: joined.email,
               id: joined.id,
@@ -123,7 +125,7 @@ const makeAuth = () =>
               via: added ? "admin" : "sign-up",
             });
           },
-          before: (newUser, context) => {
+          before: async (newUser, context) => {
             const byAdmin = ADMIN_PATHS.has(context?.path ?? "");
             const named = isAdminEmail(newUser.email);
             if (!(byAdmin || named || mayJoin(newUser.email))) {
@@ -132,9 +134,12 @@ const makeAuth = () =>
                   "That email can't make an account here. Ask your admin to add your company.",
               });
             }
-            return Promise.resolve({
-              data: named ? { ...newUser, role: "admin" } : newUser,
-            });
+            // Billing on and no plan yet: no new seats, except a named admin.
+            const noSeat = named ? null : await mayAddSeat();
+            if (noSeat) {
+              throw new APIError("FORBIDDEN", { message: noSeat });
+            }
+            return { data: named ? { ...newUser, role: "admin" } : newUser };
           },
         },
       },

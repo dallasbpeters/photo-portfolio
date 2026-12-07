@@ -22,6 +22,9 @@ export type Source = (typeof SOURCES)[number];
 
 /** Each setting: its environment variable, and whether it is a secret. */
 export const FIELDS = {
+  "billing.seatCents": { env: "UNRULY_SEAT_CENTS", secret: false },
+  "billing.stripeKey": { env: "STRIPE_SECRET_KEY", secret: true },
+  "billing.stripeWebhookSecret": { env: "STRIPE_WEBHOOK_SECRET", secret: true },
   "feed.databaseUrl": { env: "STORIES_DATABASE_URL", secret: true },
   "feed.orderBy": { env: "STORIES_ORDER_BY", secret: false },
   "feed.source": { env: "STORIES_SOURCE", secret: false },
@@ -151,4 +154,24 @@ export const saveField = async (key: FieldKey, value: string, by: string) => {
     .insert(setting)
     .values({ ...row, key })
     .onConflictDoUpdate({ set: row, target: setting.key });
+};
+
+export interface BillingConfig {
+  seatCents: number;
+  stripeKey: string;
+  webhookSecret: string;
+}
+
+const CENTS = /^\d{2,7}$/;
+
+export const billingConfig = async (
+  fallbackCents: number
+): Promise<BillingConfig> => {
+  const { values } = await valuesOf();
+  const cents = values["billing.seatCents"].value;
+  return {
+    seatCents: CENTS.test(cents) ? Number(cents) : fallbackCents,
+    stripeKey: values["billing.stripeKey"].value,
+    webhookSecret: values["billing.stripeWebhookSecret"].value,
+  };
 };

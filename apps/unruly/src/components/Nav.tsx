@@ -17,6 +17,7 @@ const ADMIN = [
   { href: "/review", label: "Review", match: ["/review"] },
   { href: "/admin", label: "People", match: ["/admin$"] },
   { href: "/admin/feed", label: "Feed", match: ["/admin/feed"] },
+  { href: "/admin/billing", label: "Billing", match: ["/admin/billing"] },
 ];
 
 /** The side nav, its current screen marked, and signing out. */

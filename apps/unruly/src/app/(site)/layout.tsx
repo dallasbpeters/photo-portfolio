@@ -20,6 +20,9 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
           <Link className="site__link" href="/features">
             Features
           </Link>
+          <Link className="site__link" href="/pricing">
+            Pricing
+          </Link>
           <Link className="site__link" href="/sign-in">
             Sign in
           </Link>
@@ -34,6 +37,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
         <p className="site__foot-line">An Unruly Chain product.</p>
         <nav aria-label="More" className="site__foot-nav">
           <Link href="/features">Features</Link>
+          <Link href="/pricing">Pricing</Link>
           <Link href="/sign-up">Make an account</Link>
           <Link href="/sign-in">Sign in</Link>
           <a href="https://unrulychain.com" rel="noopener" target="_blank">

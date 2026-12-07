@@ -418,3 +418,45 @@
 .signup__picture {
   aspect-ratio: 16 / 9;
 }
+
+/* Pricing: the two plans side by side, the same weight each. */
+.plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-6, 1.5rem);
+  margin-block: var(--space-6, 1.5rem);
+}
+
+.plan {
+  display: grid;
+  grid-template-rows: auto auto auto 1fr auto;
+  gap: var(--space-3, 0.75rem);
+  align-content: start;
+  padding: var(--space-6, 1.5rem);
+  border: 1px solid var(--line-strong);
+}
+
+.plan__name {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.5rem;
+  text-transform: uppercase;
+}
+
+.plan__price {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 2.5rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.plan__unit {
+  font-family: var(--text);
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+.plan__blurb {
+  margin: 0;
+}
