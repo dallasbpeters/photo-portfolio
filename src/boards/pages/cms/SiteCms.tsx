@@ -52,6 +52,26 @@ export function SiteCmsProvider({
   const [content, setContent] = useState<CmsContent | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [asked, setAsked] = useState(false);
+  // Read again when the window comes back into view: fields and items added
+  // elsewhere (Sanity, another tab, an agent) then show in the pickers.
+  const [round, setRound] = useState(0);
+  useEffect(() => {
+    if (!asked) {
+      return;
+    }
+    const again = () => {
+      if (document.visibilityState === "visible") {
+        setRound((n) => n + 1);
+      }
+    };
+    document.addEventListener("visibilitychange", again);
+    window.addEventListener("focus", again);
+    return () => {
+      document.removeEventListener("visibilitychange", again);
+      window.removeEventListener("focus", again);
+    };
+  }, [asked]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: round asks for a fresh read
   useEffect(() => {
     if (!asked) {
       return;
@@ -63,13 +83,14 @@ export function SiteCmsProvider({
       .catch((e: unknown) => {
         if (live) {
           setError(e instanceof Error ? e.message : "Couldn't load the CMS");
-          setContent(EMPTY);
+          // A failed re-read keeps what was loaded.
+          setContent((now) => now ?? EMPTY);
         }
       });
     return () => {
       live = false;
     };
-  }, [asked, boardId]);
+  }, [asked, boardId, round]);
   const load = useCallback(() => setAsked(true), []);
   const value = useMemo<Store>(
     () => ({

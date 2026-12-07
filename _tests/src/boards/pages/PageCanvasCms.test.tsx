@@ -330,3 +330,38 @@ it("still repeats a section's card on a collection page", async () => {
   await choose("Repeat for each item in", "The Wire", inspector);
   expect(latest?.sections?.[0]?.slot?.elements[0]?.kind).toBe("group");
 });
+
+it("reads the CMS again on return, so a field added elsewhere shows", async () => {
+  await page.viewport(1440, 900);
+  store = {
+    collections: [{ fields: [], id: "wire", name: "The Wire", slug: "wire" }],
+    items: [],
+  };
+  await mount(
+    { ...design, cms: { bindings: {}, lists: {}, pageOf: "wire" } },
+    { boardId: "board" }
+  );
+  await click("button", "Move Designed words");
+  await expect
+    .element(page.getByRole("combobox", { name: "Words from" }))
+    .toBeVisible();
+  // Added in Sanity or another tab, not here.
+  store = {
+    ...store,
+    collections: [
+      {
+        fields: [{ id: "summary", name: "Summary", type: "text" }],
+        id: "wire",
+        name: "The Wire",
+        slug: "wire",
+      },
+    ],
+  };
+  await act(() => {
+    window.dispatchEvent(new Event("focus"));
+  });
+  await page.getByRole("combobox", { name: "Words from" }).click();
+  await expect
+    .element(page.getByRole("option", { exact: true, name: "Summary" }))
+    .toBeVisible();
+});
