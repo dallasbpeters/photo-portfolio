@@ -138,3 +138,36 @@ it("keeps an item's picture on a card that follows a kit style", () => {
     "https://img.test/a2.jpg",
   ]);
 });
+
+it("gives each card in a list the link set on the list", () => {
+  const card = { ...createConceptElement("card"), id: "story", text: "T\nB" };
+  const list = {
+    ...createConceptElement("group"),
+    group: { ...createConceptElement("group").group, elements: [card] },
+    id: "list",
+  } as ReturnType<typeof createConceptElement>;
+  const listed: PageDesign = {
+    ...page,
+    cms: {
+      bindings: {},
+      links: { list: "slug" },
+      lists: { list: { collectionId: "articles", limit: 10 } },
+    },
+    sections: [
+      {
+        ...(page.sections?.[0] as NonNullable<PageDesign["sections"]>[number]),
+        id: "s",
+        slot: { elements: [list] },
+      },
+    ],
+  };
+  const bound = bindPage(listed, content, null, {
+    itemSlug: (_c, item) => `story/${item.slug}`,
+    pageHref: (slug) => `/s/site/${slug}/`,
+  });
+  const copies = bound.sections?.[0]?.slot?.elements[0]?.group?.elements ?? [];
+  expect(copies.map((c) => c.href)).toEqual([
+    "/s/site/story/a1/",
+    "/s/site/story/a2/",
+  ]);
+});

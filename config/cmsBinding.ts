@@ -467,7 +467,9 @@ export const bindPage = (
   const fill = (
     element: ReviewConceptElement,
     current: CmsItem | null,
-    suffix: string
+    suffix: string,
+    /** A list's link, which each of its copies takes unless it has its own. */
+    listLink?: string
   ): ReviewConceptElement => {
     const id = `${element.id}${suffix}`;
     const designed = page.links?.[element.id];
@@ -480,7 +482,12 @@ export const bindPage = (
       const collection = collectionOf(list.collectionId);
       const copies = listItems(list, content).flatMap((entry, i) =>
         template.map((child) => {
-          const copy = fill(child, entry, `${suffix}~${i}`);
+          const copy = fill(
+            child,
+            entry,
+            `${suffix}~${i}`,
+            cms.links?.[element.id]
+          );
           if (!list.filterTabs) {
             return copy;
           }
@@ -512,7 +519,7 @@ export const bindPage = (
     const next = words
       ? bindProps(bound, cms.props?.[element.id], words, collection)
       : bound;
-    const linkField = cms.links?.[element.id];
+    const linkField = cms.links?.[element.id] ?? listLink;
     const link =
       linkField && current
         ? linkFor(linkField, current, collection, options.itemSlug)
