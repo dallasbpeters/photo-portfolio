@@ -638,6 +638,7 @@ export function ReviewConceptElementFields({
               onChange={onChange}
             />
             <BoxGroup
+              brandDoc={brandDoc}
               element={element}
               onChange={onChange}
               showFullHeight={canEditProp("fullHeight")}

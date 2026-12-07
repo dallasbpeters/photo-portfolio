@@ -28,7 +28,6 @@ import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { IconPicker } from "../../cms/IconPicker";
 import { Checkbox } from "../ui/checkbox";
 import { Input } from "../ui/input";
-import { CardLookFields } from "./CardLookFields";
 import {
   ConceptField,
   ConceptGroup,
@@ -475,36 +474,27 @@ export function HoverGroup({
     );
   }
   return (
-    <>
-      {element.kind === "card" ? (
-        <CardLookFields
-          brandDoc={brandDoc}
-          element={element}
-          onChange={onChange}
+    <ConceptGroup compact name="Hover">
+      {color("background", "Fill")}
+      {color("color", "Text")}
+      {color("borderColor", "Border")}
+      {takesIcon(element.kind) ? color("iconColor", "Icon") : null}
+      <ConceptField label="Shadow">
+        <ConceptSelect
+          label="Hover shadow"
+          onChange={(name) =>
+            set({
+              shadow:
+                name === "same"
+                  ? undefined
+                  : SHADOW_PRESETS[name as ShadowPreset],
+            })
+          }
+          options={HOVER_SHADOWS}
+          value={(hover.shadow && presetOf(hover.shadow)) ?? "same"}
         />
-      ) : null}
-      <ConceptGroup compact name="Hover">
-        {color("background", "Fill")}
-        {color("color", "Text")}
-        {color("borderColor", "Border")}
-        {takesIcon(element.kind) ? color("iconColor", "Icon") : null}
-        <ConceptField label="Shadow">
-          <ConceptSelect
-            label="Hover shadow"
-            onChange={(name) =>
-              set({
-                shadow:
-                  name === "same"
-                    ? undefined
-                    : SHADOW_PRESETS[name as ShadowPreset],
-              })
-            }
-            options={HOVER_SHADOWS}
-            value={(hover.shadow && presetOf(hover.shadow)) ?? "same"}
-          />
-        </ConceptField>
-      </ConceptGroup>
-    </>
+      </ConceptField>
+    </ConceptGroup>
   );
 }
 
