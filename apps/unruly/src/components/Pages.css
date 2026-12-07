@@ -143,10 +143,6 @@
   white-space: nowrap;
 }
 
-.admin__error {
-  color: var(--red-deep);
-}
-
 .admin__people tr[data-blocked] td {
   opacity: 0.6;
 }

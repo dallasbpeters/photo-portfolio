@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { deleteDraft } from "@/app/actions";
 import type { Draft, DraftStatus } from "@/drafts/types";
 import "./Pages.css";
+import { Alert } from "@/components/kit/Alert";
 import { Button } from "@/components/kit/Button";
 
 /** Each person's own history: what went out and when, and what is still open. */
@@ -90,10 +91,10 @@ export function Published({ drafts }: { drafts: Draft[] }) {
           </tbody>
         </table>
       ) : (
-        <p className="notice">
+        <Alert>
           Nothing here yet.{" "}
           <Link href="/wire">Start from a story on the Wire.</Link>
-        </p>
+        </Alert>
       )}
     </main>
   );

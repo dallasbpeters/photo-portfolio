@@ -1,6 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { type FormEvent, type ReactNode, useState } from "react";
+import { Alert } from "@/components/kit/Alert";
 import { Button } from "@/components/kit/Button";
 import { authClient } from "@/lib/auth-client";
 
@@ -92,11 +93,7 @@ export function AccountForm({
           Forgot your password?
         </Button>
       ) : null}
-      {error ? (
-        <p className="account__error" role="alert">
-          {error}
-        </p>
-      ) : null}
+      {error ? <Alert variant="danger">{error}</Alert> : null}
       <Button disabled={busy} type="submit" variant="primary">
         {mode === "in" ? "Sign in" : "Make my account"}
       </Button>

@@ -4,6 +4,7 @@ import { Button } from "@/components/kit/Button";
 import { authClient } from "@/lib/auth-client";
 import { LoginBackdrop } from "./LoginBackdrop";
 import "./SignIn.css";
+import { Alert } from "@/components/kit/Alert";
 
 /**
  * The two halves of a password link, in the sign-in page's layout: asking
@@ -98,12 +99,8 @@ export function PasswordForm({
         </h1>
         {showForm && mode === "forgot" ? <ForgotFields /> : null}
         {showForm && mode === "set" ? <SetFields /> : null}
-        {done ? <p className="hint">{done}</p> : null}
-        {error ? (
-          <p className="account__error" role="alert">
-            {error}
-          </p>
-        ) : null}
+        {done ? <Alert variant="primary">{done}</Alert> : null}
+        {error ? <Alert variant="danger">{error}</Alert> : null}
         {showForm ? (
           <Button disabled={busy} type="submit" variant="primary">
             {mode === "forgot" ? "Email me a link" : "Set my password"}

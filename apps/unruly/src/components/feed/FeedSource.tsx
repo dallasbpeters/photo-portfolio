@@ -1,6 +1,7 @@
 "use client";
 import { type FormEvent, useState, useTransition } from "react";
 import { type FeedTest, saveFeedSettings, testFeed } from "@/app/feed-actions";
+import { Alert } from "@/components/kit/Alert";
 import { Button } from "@/components/kit/Button";
 import { Select } from "@/components/kit/Select";
 import type { FieldKey, FieldState, Source } from "@/lib/settings";
@@ -128,11 +129,7 @@ export function FeedSource({
           address and secret to whoever sends the stories.
         </p>
       ) : null}
-      {error ? (
-        <p className="notice admin__error" role="alert">
-          {error}
-        </p>
-      ) : null}
+      {error ? <Alert variant="danger">{error}</Alert> : null}
       {test ? <TestResult test={test} /> : null}
       <div className="actions actions--end">
         <Button
@@ -153,12 +150,14 @@ export function FeedSource({
 function TestResult({ test }: { test: FeedTest }) {
   const good = !(test.error || test.sample);
   return (
-    <div className={`notice ${good ? "" : "admin__error"}`} role="status">
-      <p>
-        {good
+    <Alert
+      title={
+        good
           ? `Read ${test.count} stories from ${test.from}.`
-          : `Showing sample stories. ${test.error ?? "No source is set up."}`}
-      </p>
+          : `Showing sample stories. ${test.error ?? "No source is set up."}`
+      }
+      variant={good ? "primary" : "danger"}
+    >
       {good && test.titles.length ? (
         <ul className="setting__titles">
           {test.titles.map((t) => (
@@ -166,6 +165,6 @@ function TestResult({ test }: { test: FeedTest }) {
           ))}
         </ul>
       ) : null}
-    </div>
+    </Alert>
   );
 }

@@ -22,12 +22,6 @@
   margin-bottom: var(--space-6, 1rem);
 }
 
-.account__error {
-  margin: 0;
-  font-size: 0.875rem;
-  color: var(--red-deep);
-}
-
 /* The shader fills its side (LoginBackdrop). */
 .sign-in__art {
   position: relative;

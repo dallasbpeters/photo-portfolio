@@ -6,6 +6,7 @@ import { FeedSource } from "./FeedSource";
 import { type HookRow, InboundHook, OutgoingHooks } from "./FeedWebhooks";
 import "../Pages.css";
 import "./Feed.css";
+import { Alert } from "@/components/kit/Alert";
 
 /**
  * The Feed page: everything about where stories come from, set here rather
@@ -51,11 +52,7 @@ export function FeedAdmin({
           {busy ? "Saving…" : ""}
         </p>
       </div>
-      {error ? (
-        <p className="notice admin__error" role="alert">
-          {error}
-        </p>
-      ) : null}
+      {error ? <Alert variant="danger">{error}</Alert> : null}
       <FeedSource fields={fields} now={now} />
       <InboundHook
         endpoint={endpoint}

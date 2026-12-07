@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { Brief } from "@/stories/load";
 import { PILES, type Pile, type Story } from "@/stories/model";
 import "./Wire.css";
+import { Alert } from "@/components/kit/Alert";
 
 /**
  * The morning brief, as the board draws it (the Unruly Authors page,
@@ -167,11 +168,11 @@ export function Wire({ brief }: { brief: Brief }) {
         </p>
       </div>
       {brief.sample ? (
-        <p className="notice">
+        <Alert>
           {brief.error
             ? `Showing sample stories: ${brief.error}.`
             : "Showing sample stories. Mitch's stories connect here once access is set."}
-        </p>
+        </Alert>
       ) : null}
       {pattern ? <PatternCard story={pattern} /> : null}
       <nav aria-label="Piles" className="tabs-primary wire__tabs">

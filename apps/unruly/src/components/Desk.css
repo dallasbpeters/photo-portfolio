@@ -230,14 +230,6 @@
   content: "×";
 }
 
-.desk__asked {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-5, 0.75rem);
-  align-items: center;
-  justify-content: space-between;
-}
-
 /* ---- No story: the drafts in progress. */
 
 .desk__drafts {

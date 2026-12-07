@@ -13,6 +13,7 @@ import { PricingEditor } from "./PricingEditor";
 import { StripeSettings } from "./StripeSettings";
 import "../Pages.css";
 import "../feed/Feed.css";
+import { Alert } from "@/components/kit/Alert";
 
 /**
  * Billing: the Team plan's state and seats, the button to start it or to
@@ -158,21 +159,13 @@ export function BillingAdmin({
         </p>
       </div>
       {started && !paid ? (
-        <p className="notice" role="status">
+        <Alert variant="primary">
           Stripe has the payment. The plan shows here once Stripe confirms it,
           usually within a minute.
-        </p>
+        </Alert>
       ) : null}
-      {error ? (
-        <p className="notice admin__error" role="alert">
-          {error}
-        </p>
-      ) : null}
-      {note ? (
-        <p className="notice" role="status">
-          {note}
-        </p>
-      ) : null}
+      {error ? <Alert variant="danger">{error}</Alert> : null}
+      {note ? <Alert variant="primary">{note}</Alert> : null}
       <section aria-label="Plan" className="panel">
         <h2 className="heading">Plan</h2>
         <PlanState paid={paid} pricing={pricing} sub={sub} used={used} />

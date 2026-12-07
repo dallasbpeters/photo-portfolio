@@ -10,6 +10,7 @@ import {
   setRole,
 } from "@/app/admin-actions";
 import "./Pages.css";
+import { Alert } from "@/components/kit/Alert";
 import { Button } from "@/components/kit/Button";
 import { Select } from "@/components/kit/Select";
 
@@ -291,11 +292,7 @@ export function AdminUsers({
           {busy ? " · Saving…" : ""}
         </p>
       </div>
-      {error ? (
-        <p className="notice admin__error" role="alert">
-          {error}
-        </p>
-      ) : null}
+      {error ? <Alert variant="danger">{error}</Alert> : null}
       <input
         aria-label="Find a person"
         className="input input-primary admin__find"

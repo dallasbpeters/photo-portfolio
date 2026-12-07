@@ -6,6 +6,7 @@ import type { ReviewItem } from "@/lib/data";
 import type { Verdict } from "@/lib/emails";
 import { LinkedInPreview } from "./LinkedInPreview";
 import "./Pages.css";
+import { Alert } from "@/components/kit/Alert";
 
 /**
  * The posts waiting for an admin, each as it will look on LinkedIn. An
@@ -49,11 +50,7 @@ function ReviewCard({ item }: { item: ReviewItem }) {
           value={note}
         />
       </label>
-      {error ? (
-        <p className="notice admin__error" role="alert">
-          {error}
-        </p>
-      ) : null}
+      {error ? <Alert variant="danger">{error}</Alert> : null}
       <div className="actions actions--end">
         <Button
           disabled={busy || !note.trim()}
@@ -87,7 +84,7 @@ export function ReviewQueue({ items }: { items: ReviewItem[] }) {
       {items.length ? (
         items.map((item) => <ReviewCard item={item} key={item.draft.id} />)
       ) : (
-        <p className="notice">Nothing is waiting for review.</p>
+        <Alert>Nothing is waiting for review.</Alert>
       )}
     </main>
   );

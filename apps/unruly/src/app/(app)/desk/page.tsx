@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { myDrafts } from "@/lib/data";
 import "@/components/Desk.css";
+import { Alert } from "@/components/kit/Alert";
 
 /** The Desk with no story picked: the drafts in progress. */
 export default async function DeskPage() {
@@ -26,10 +27,10 @@ export default async function DeskPage() {
           ))}
         </ul>
       ) : (
-        <p className="notice">
+        <Alert>
           No drafts yet. <Link href="/wire">Pick a story on the Wire</Link> to
           start one.
-        </p>
+        </Alert>
       )}
     </main>
   );

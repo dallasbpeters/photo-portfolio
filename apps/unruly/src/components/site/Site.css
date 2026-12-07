@@ -359,12 +359,6 @@
   border-radius: var(--radius);
 }
 
-.signup__card .account__error {
-  margin: 0;
-  font-size: 0.875rem;
-  color: var(--red-deep);
-}
-
 /* ---- The footer. */
 
 .site__foot {

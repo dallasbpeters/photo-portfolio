@@ -9,6 +9,7 @@ import {
   removeWebhook,
   setWebhook,
 } from "@/app/feed-actions";
+import { Alert } from "@/components/kit/Alert";
 import { Button } from "@/components/kit/Button";
 import { HOOK_EVENT_KEYS, HOOK_EVENTS } from "@/lib/hookEvents";
 import type { FieldState } from "@/lib/settings";
@@ -45,8 +46,10 @@ type Run = (job: () => Promise<FeedResult>) => void;
 function NewSecret({ secret }: { secret: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div className="notice setting__secret" role="status">
-      <p>Copy this secret now. It won't be shown again.</p>
+    <Alert
+      title="Copy this secret now. It won't be shown again."
+      variant="primary"
+    >
       <code className="setting__code">{secret}</code>
       <Button
         onClick={() =>
@@ -60,7 +63,7 @@ function NewSecret({ secret }: { secret: string }) {
       >
         {copied ? "Copied" : "Copy"}
       </Button>
-    </div>
+    </Alert>
   );
 }
 

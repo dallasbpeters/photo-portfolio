@@ -11,6 +11,7 @@ import { LinkedInPreview } from "./LinkedInPreview";
 import { PostEditor } from "./PostEditor";
 import { SourcePanel } from "./SourcePanel";
 import "./Desk.css";
+import { Alert } from "@/components/kit/Alert";
 import { Button } from "@/components/kit/Button";
 
 /**
@@ -128,11 +129,10 @@ function DraftActions({
   return (
     <>
       {asking ? (
-        <div className="notice desk__asked" role="status">
-          <span>
+        <Alert title="Did it go out?">
+          <p>
             LinkedIn opened with your post in it (it's on your clipboard too).
-            Did it go out?
-          </span>
+          </p>
           <div className="actions">
             <Button onClick={onPosted} type="button" variant="primary">
               Yes, it's posted
@@ -141,7 +141,7 @@ function DraftActions({
               Not yet
             </Button>
           </div>
-        </div>
+        </Alert>
       ) : null}
       <div className="actions actions--end">
         {ready ? null : (
@@ -289,9 +289,9 @@ function Writing({
         </section>
       ) : null}
       {draft ? null : (
-        <p className="notice">
+        <Alert>
           Pick an angle and a first draft is written for you to edit.
-        </p>
+        </Alert>
       )}
     </div>
   );
@@ -310,10 +310,10 @@ export function Desk({
     return (
       <main className="screen">
         <h1 className="title">The Desk</h1>
-        <p className="notice">
+        <Alert>
           That story is no longer in the brief.{" "}
           <Link href="/wire">Back to the Wire</Link>
-        </p>
+        </Alert>
       </main>
     );
   }
