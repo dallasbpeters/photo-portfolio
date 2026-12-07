@@ -29,8 +29,10 @@
   --red-deep: var(--kit-7vugvc, #9d2d24);
   --green: var(--kit-qkfqxo, #0a4212);
   --amber: #8a5a00;
-  --display: var(--kit-font-display, "Arial Narrow", sans-serif);
-  --text: var(--kit-font-text, system-ui, sans-serif);
+  /* The board sets headlines in Bebas Neue, over the kit's display face. */
+  --display: "Bebas Neue", var(--kit-font-display, "Arial Narrow"), sans-serif;
+  /* The board sets everything else in Public Sans. */
+  --text: "Public Sans", var(--kit-font-text, system-ui), sans-serif;
   --radius: 6px;
   --nav: 15rem;
   font-family: var(--text);
@@ -169,7 +171,7 @@ a {
 .screen {
   display: grid;
   gap: 1.5rem;
-  max-width: 76rem;
+  max-width: 90rem;
   padding: 2rem 2rem 5rem;
 }
 

@@ -26,7 +26,7 @@ const samples = async (error: string | null): Promise<Brief> => ({
   error,
   from: sampleConnector.name,
   sample: true,
-  stories: await sampleConnector.load(),
+  stories: (await sampleConnector.load()).map(withPicture),
 });
 
 export const loadBrief = cache(async (): Promise<Brief> => {

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { KitLogo } from "@/components/kit/KitLogo";
 import { Nav } from "@/components/Nav";
 import { requireUser } from "@/lib/auth";
 import { myDrafts, myProfile } from "@/lib/data";
@@ -35,7 +36,11 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const open = drafts.filter((d) => d.status !== "posted").length;
   return (
     <div className="app">
-      <Nav admin={me.role === "admin"} open={open} />
+      <Nav
+        admin={me.role === "admin"}
+        logo={<KitLogo className="nav__logo" />}
+        open={open}
+      />
       <div className="main">
         <header className="bar">
           <span>

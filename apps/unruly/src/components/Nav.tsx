@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import type { ReactNode } from "react";
 import { authClient } from "@/lib/auth-client";
-import { KitLogo } from "./kit/KitLogo";
 
 const NAV = [
   { href: "/wire", label: "The Wire", match: ["/wire"] },
@@ -15,7 +15,16 @@ const NAV = [
 const ADMIN = [{ href: "/admin", label: "Admin", match: ["/admin"] }];
 
 /** The side nav, its current screen marked, and signing out. */
-export function Nav({ admin, open }: { admin: boolean; open: number }) {
+export function Nav({
+  admin,
+  logo,
+  open,
+}: {
+  admin: boolean;
+  /** The kit's logo, read live on the server (kit/KitLogo.tsx). */
+  logo: ReactNode;
+  open: number;
+}) {
   const path = usePathname();
   const router = useRouter();
   const on = (item: (typeof NAV)[number]) =>
@@ -27,7 +36,7 @@ export function Nav({ admin, open }: { admin: boolean; open: number }) {
         className="nav__brand"
         href="/wire"
       >
-        <KitLogo className="nav__logo" />
+        {logo}
       </Link>
       <ul className="nav__list">
         {[...NAV, ...(admin ? ADMIN : [])].map((item) => (

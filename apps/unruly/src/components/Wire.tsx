@@ -1,41 +1,141 @@
 "use client";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { useState } from "react";
 import type { Brief } from "@/stories/load";
 import { PILES, type Pile, type Story } from "@/stories/model";
-import { TrustStamp } from "./TrustStamp";
 import "./Wire.css";
 
 /**
- * The morning brief: the pattern that ties the day together, then every
- * story in its pile. Each story says who is making the claim, and opens on
- * the Desk to become a post.
+ * The morning brief, as the board draws it (the Unruly Authors page,
+ * "The Wire"): the pattern of the day on the kit's Article Title card, the
+ * piles as the kit's tabs, then each story on the kit's Page Article card
+ * with its picture behind it. The cards are the kit's own markup and
+ * classes (card-article-title, card-page-article, tabs-primary), so the kit
+ * styles them; this adds only the picture and the headline face.
  */
 
 type Shown = "all" | Pile;
 
-const deskHref = (id: string) => `/desk/${encodeURIComponent(id)}`;
+const deskHref = (id: string, part = "") =>
+  `/desk/${encodeURIComponent(id)}${part}`;
 
-const tabLabel = (pile: Shown): string => (pile === "all" ? "All" : pile);
+const byline = (story: Story) =>
+  story.sources.length
+    ? `Written by AI from ${story.sources.length} ${story.sources.length === 1 ? "source" : "sources"}`
+    : "Written by AI";
 
-/** One story as one row: who says it, what it says, and Draft. */
-function StoryRow({ story }: { story: Story }) {
+/** The story's picture behind the card, dimmed so its words read. */
+const picture = (story: Story): CSSProperties | undefined =>
+  story.image
+    ? ({ "--card-picture": `url("${story.image}")` } as CSSProperties)
+    : undefined;
+
+function PatternCard({ story }: { story: Story }) {
   return (
-    <li className="row">
-      <TrustStamp trust={story.trust} />
-      <div className="row__words">
-        <Link className="row__title" href={deskHref(story.id)}>
-          {story.title}
-        </Link>
-        <p className="row__summary">{story.summary}</p>
+    <article
+      aria-label="Pattern of the day"
+      className="card-article-title wire__pattern"
+    >
+      <div className="card-article-title__slots">
+        <div className="card-article-title__slot" data-led data-slot="header">
+          <div className="card-article-title__lead card-article-title__text">
+            <h2 className="card-article-title__title wire__headline">
+              {story.title}
+            </h2>
+          </div>
+          <div className="card-article-title__items" data-layout="column">
+            <span className="card-article-title__header-1">
+              Pattern of the day
+            </span>
+          </div>
+        </div>
+        <div className="card-article-title__slot" data-slot="body">
+          <div className="card-article-title__items" data-layout="column">
+            <p className="card-article-title__lead card-article-title__body">
+              {story.summary}
+            </p>
+          </div>
+        </div>
+        <div className="card-article-title__slot" data-slot="footer">
+          <div className="card-article-title__items" data-layout="row">
+            <Link
+              className="card-article-title__footer-1"
+              href={deskHref(story.id)}
+            >
+              Draft a new post
+            </Link>
+            <span className="card-article-title__footer-2">
+              {byline(story)}
+            </span>
+          </div>
+        </div>
       </div>
-      <Link
-        className="button button-teritiary button--small"
-        href={deskHref(story.id)}
-      >
-        Draft
-      </Link>
-    </li>
+    </article>
+  );
+}
+
+function StoryCard({ story }: { story: Story }) {
+  return (
+    <article
+      className="card-page-article wire__story"
+      data-picture={story.image ? "" : undefined}
+      style={picture(story)}
+    >
+      <div className="card-page-article__slots">
+        <div className="card-page-article__slot" data-led data-slot="header">
+          <div className="card-page-article__lead card-page-article__text">
+            <h3 className="card-page-article__title wire__headline">
+              {story.title}
+            </h3>
+          </div>
+          <div className="card-page-article__items" data-layout="column">
+            <span className="card-page-article__header-1">{story.trust}</span>
+          </div>
+        </div>
+        <div className="card-page-article__slot" data-slot="body">
+          <div className="card-page-article__items" data-layout="column">
+            <p className="card-page-article__lead card-page-article__body">
+              {story.summary}
+            </p>
+          </div>
+        </div>
+        <div className="card-page-article__slot" data-slot="footer">
+          <div className="card-page-article__items" data-layout="row">
+            <Link
+              className="card-page-article__footer-1"
+              href={deskHref(story.id)}
+            >
+              Draft a new post
+            </Link>
+            <Link
+              className="card-page-article__footer-2"
+              href={deskHref(story.id, "#bias")}
+            >
+              Bias Check
+            </Link>
+            {story.url ? (
+              <a
+                className="card-page-article__footer-3"
+                href={story.url}
+                rel="noopener"
+                target="_blank"
+              >
+                Full Text
+              </a>
+            ) : (
+              <Link
+                className="card-page-article__footer-3"
+                href={deskHref(story.id)}
+              >
+                Full Text
+              </Link>
+            )}
+            <span className="card-page-article__footer-4">{byline(story)}</span>
+          </div>
+        </div>
+      </div>
+    </article>
   );
 }
 
@@ -44,14 +144,15 @@ export function Wire({ brief }: { brief: Brief }) {
   const pattern = brief.stories.find((s) => s.pattern);
   const rest = brief.stories.filter((s) => !s.pattern);
   const listed = shown === "all" ? rest : rest.filter((s) => s.pile === shown);
-  const count = (pile: Shown) =>
-    pile === "all" ? rest.length : rest.filter((s) => s.pile === pile).length;
+  const label = (pile: Shown) =>
+    pile === "all" ? `All (${rest.length})` : pile;
   return (
-    <main className="screen">
+    <main className="screen wire">
       <div className="screen__head">
-        <h1 className="title">The Wire</h1>
-        <p className="hint">
-          Each story says who is making the claim. Pick one to post about.
+        <h1 className="wire__title">The Wire</h1>
+        <p className="wire__lede">
+          This morning's news in your field. Every story says who is making the
+          claim and how far to trust it, so what you post holds up.
         </p>
       </div>
       {brief.sample ? (
@@ -61,46 +162,28 @@ export function Wire({ brief }: { brief: Brief }) {
             : "Showing sample stories. Mitch's stories connect here once access is set."}
         </p>
       ) : null}
-      {pattern ? (
-        <section aria-label="Pattern of the day" className="pattern">
-          <span className="stamp pattern__stamp">Pattern of the day</span>
-          <div className="pattern__words">
-            <h2 className="pattern__title">{pattern.title}</h2>
-            <p className="pattern__summary">{pattern.summary}</p>
-          </div>
-          <Link
-            className="button button--small pattern__go"
-            href={deskHref(pattern.id)}
+      {pattern ? <PatternCard story={pattern} /> : null}
+      <nav aria-label="Piles" className="tabs-primary wire__tabs">
+        {(["all", ...PILES] as Shown[]).map((pile) => (
+          <button
+            aria-current={shown === pile ? "page" : undefined}
+            className="tabs-primary__tab"
+            key={pile}
+            onClick={() => setShown(pile)}
+            type="button"
           >
-            Draft
-          </Link>
-        </section>
-      ) : null}
-      <section aria-label="Stories" className="wire">
-        <div aria-label="Piles" className="tabs" role="tablist">
-          {(["all", ...PILES] as Shown[]).map((pile) => (
-            <button
-              aria-selected={shown === pile}
-              className="tab"
-              key={pile}
-              onClick={() => setShown(pile)}
-              role="tab"
-              type="button"
-            >
-              {tabLabel(pile)}
-              <span className="tab__count">{count(pile)}</span>
-            </button>
-          ))}
-        </div>
-        <ul className="wire__list">
-          {listed.map((story) => (
-            <StoryRow key={story.id} story={story} />
-          ))}
-        </ul>
+            {label(pile)}
+          </button>
+        ))}
+      </nav>
+      <div className="wire__list">
+        {listed.map((story) => (
+          <StoryCard key={story.id} story={story} />
+        ))}
         {listed.length === 0 ? (
           <p className="hint">Nothing in this pile today.</p>
         ) : null}
-      </section>
+      </div>
     </main>
   );
 }

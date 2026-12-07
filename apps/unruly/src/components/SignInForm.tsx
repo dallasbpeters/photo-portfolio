@@ -1,13 +1,12 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, type ReactNode, useState } from "react";
 import { authClient } from "@/lib/auth-client";
-import { KitLogo } from "./kit/KitLogo";
 import { LoginBackdrop } from "./LoginBackdrop";
 import "./SignIn.css";
 
 /** Sign in, or make an account with a company email. */
-export function SignInForm() {
+export function SignInForm({ logo }: { logo: ReactNode }) {
   const router = useRouter();
   const [mode, setMode] = useState<"in" | "up">("in");
   const [error, setError] = useState<string | null>(null);
@@ -41,7 +40,7 @@ export function SignInForm() {
   return (
     <main className="sign-in">
       <form className="sign-in__card" onSubmit={submit}>
-        <KitLogo className="sign-in__logo" />
+        {logo}
         <h1 className="heading">
           {mode === "in" ? "Sign in" : "Make an account"}
         </h1>

@@ -1,4 +1,4 @@
-/* Generated from the Unruly Authors brand kit, 2026-12-07T19:38:51.882Z. Do not edit. */
+/* Generated from the Unruly Authors brand kit, 2026-12-07T21:11:14.636Z. Do not edit. */
 @import url("https://fonts.googleapis.com/css?family=Public+Sans:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap");
 @import url("https://use.typekit.net/snj7bfs.css");
 :root {
@@ -9,8 +9,12 @@
   --kit-89670n: #1a2024;
   --kit-oa32c0: #9e9a92;
   --kit-qqei6z: #c63b2e;
+  --kit-1i5e5a5: #6a665c;
+  --kit-1z7atw: #f9f4e9;
   --kit-7vugvc: #9d2d24;
   --kit-qkfqxo: #0a4212;
+  --kit-llr91i: #000000;
+  --kit-10khj63: #0b1112;
   --kit-font-display: "alternate-gothic-no-3-d", ui-sans-serif, system-ui, sans-serif;
   --kit-font-text: "Public Sans", ui-sans-serif, system-ui, sans-serif;
 }
@@ -483,7 +487,7 @@
   outline-offset: 2px;
 }
 .input-primary {
-  --input-primary-background: var(--kit-1f3kt7o, #f6efdf);
+  --input-primary-background: #ffffff00;
   --input-primary-color: var(--kit-qlm8xc, #0b1112);
   --input-primary-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --input-primary-font-size: 14px;
@@ -491,12 +495,13 @@
   --input-primary-line-height: 1.25;
   --input-primary-padding: 8px 12px;
   --input-primary-radius: 4px;
-  --input-primary-border: 1px solid var(--kit-oa32c0, #9e9a92);
+  --input-primary-border: 1px solid var(--kit-1i5e5a5, #6a665c);
   --input-primary-border-top-width: 1px;
   --input-primary-border-left-width: 1px;
   --input-primary-border-right-width: 1px;
   --input-primary-border-bottom-width: 1px;
   --input-primary-shadow: none;
+  --input-primary-hover-background: var(--kit-1z7atw, #f9f4e9);
   --input-primary-hover-border-color: var(--kit-1lino98, #102746);
   --input-primary-focus-border-color: var(--kit-7vugvc, #9d2d24);
   --input-primary-focus-ring-color: var(--kit-7vugvc, #9d2d24);
@@ -2533,7 +2538,7 @@
 
 .accordion-primary__body-1 {
   --accordion-primary__body-1-background: transparent;
-  --accordion-primary__body-1-color: var(--kit-qlm8xc, #0b1112);
+  --accordion-primary__body-1-color: var(--kit-llr91i, #000000);
   --accordion-primary__body-1-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --accordion-primary__body-1-font-size: 14px;
   --accordion-primary__body-1-font-weight: 600;
@@ -2819,7 +2824,7 @@
 
 .navbar-main__header-1 {
   --navbar-main__header-1-background: transparent;
-  --navbar-main__header-1-color: var(--kit-qlm8xc, #0b1112);
+  --navbar-main__header-1-color: var(--kit-llr91i, #000000);
   --navbar-main__header-1-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --navbar-main__header-1-font-size: 14px;
   --navbar-main__header-1-font-weight: 400;
@@ -2855,7 +2860,7 @@
 .navbar-main__header-1 { display: block; height: 32px; width: auto; max-width: 100%; object-fit: contain; }
 .navbar-main__body-1 {
   --navbar-main__body-1-background: transparent;
-  --navbar-main__body-1-color: var(--kit-qlm8xc, #0b1112);
+  --navbar-main__body-1-color: var(--kit-llr91i, #000000);
   --navbar-main__body-1-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --navbar-main__body-1-font-size: 14px;
   --navbar-main__body-1-font-weight: 400;
@@ -2901,7 +2906,7 @@
 }
 .navbar-main__body-2 {
   --navbar-main__body-2-background: transparent;
-  --navbar-main__body-2-color: var(--kit-qlm8xc, #0b1112);
+  --navbar-main__body-2-color: var(--kit-llr91i, #000000);
   --navbar-main__body-2-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --navbar-main__body-2-font-size: 14px;
   --navbar-main__body-2-font-weight: 400;
@@ -2947,7 +2952,7 @@
 }
 .navbar-main__body-3 {
   --navbar-main__body-3-background: transparent;
-  --navbar-main__body-3-color: var(--kit-qlm8xc, #0b1112);
+  --navbar-main__body-3-color: var(--kit-llr91i, #000000);
   --navbar-main__body-3-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --navbar-main__body-3-font-size: 14px;
   --navbar-main__body-3-font-weight: 400;
@@ -2993,7 +2998,7 @@
 }
 .navbar-main__footer-1 {
   --navbar-main__footer-1-background: transparent;
-  --navbar-main__footer-1-color: var(--kit-qlm8xc, #0b1112);
+  --navbar-main__footer-1-color: var(--kit-llr91i, #000000);
   --navbar-main__footer-1-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --navbar-main__footer-1-font-size: 14px;
   --navbar-main__footer-1-font-weight: 400;
@@ -3038,7 +3043,7 @@
   outline-offset: 2px;
 }
 .navbar-main__footer-2 {
-  --navbar-main__footer-2-background: var(--kit-qqei6z, #c63b2e);
+  --navbar-main__footer-2-background: var(--kit-10khj63, #0b1112);
   --navbar-main__footer-2-color: #ffffff;
   --navbar-main__footer-2-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --navbar-main__footer-2-font-size: 14px;

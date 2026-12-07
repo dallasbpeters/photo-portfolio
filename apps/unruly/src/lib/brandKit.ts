@@ -1,5 +1,12 @@
 import "server-only";
-import { FEED, type FeedKit, kitCss, kitFrom } from "./kitCss";
+import {
+  FEED,
+  type FeedKit,
+  kitCss,
+  kitFrom,
+  kitLogos,
+  type LogoRole,
+} from "./kitCss";
 
 /**
  * The kit as it is now. The feed is not public (DOCS_FEED_KEY), and is read
@@ -18,3 +25,14 @@ const liveKit = async (): Promise<FeedKit> => {
 };
 
 export const liveKitCss = async (): Promise<string> => kitCss(await liveKit());
+
+/** The kit's logos now, by job; empty when the kit can't be read. */
+export const liveKitLogos = async (): Promise<
+  Partial<Record<LogoRole, string>>
+> => {
+  try {
+    return kitLogos(await liveKit());
+  } catch {
+    return {};
+  }
+};

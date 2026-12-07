@@ -71,7 +71,7 @@ export function SourcePanel({ story }: { story: Story }) {
           Read the full text
         </a>
       ) : null}
-      <section aria-label="Bias check" className="bias">
+      <section aria-label="Bias check" className="bias" id="bias">
         <h3 className="bias__title">Bias check</h3>
         <ul className="bias__list">
           {biasChecks(story).map((line) => (

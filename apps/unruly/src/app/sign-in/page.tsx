@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { KitLogo } from "@/components/kit/KitLogo";
 import { SignInForm } from "@/components/SignInForm";
 import { auth } from "@/lib/auth";
 
@@ -11,5 +12,5 @@ export default async function SignInPage() {
   if (session) {
     redirect("/wire");
   }
-  return <SignInForm />;
+  return <SignInForm logo={<KitLogo className="sign-in__logo" />} />;
 }

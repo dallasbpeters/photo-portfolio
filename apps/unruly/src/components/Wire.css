@@ -1,113 +1,146 @@
-/* The pattern of the day: one dark strip above the list. */
-.pattern {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.25rem 1.5rem;
-  align-items: center;
-  padding: 1rem 1.25rem;
-  color: var(--paper);
-  background: var(--ink);
-  border-radius: var(--radius);
-}
-
-.pattern__stamp {
-  grid-column: 1 / -1;
-  justify-self: start;
-  color: #e58a7f;
-}
-
-.pattern__words {
-  display: grid;
-  gap: 0.25rem;
-}
-
-.pattern__title {
-  margin: 0;
-  font-family: var(--display);
-  font-size: 1.75rem;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.pattern__summary {
-  margin: 0;
-  font-size: 0.875rem;
-  color: #e5ddca;
-}
-
-.pattern .pattern__go {
-  color: var(--ink);
-  background: var(--paper);
-  border-color: var(--paper);
-}
-
-.pattern .pattern__go:hover {
-  background: var(--sunk);
-}
+/*
+ * The Wire, as the board lays it out. The cards and tabs are the kit's
+ * (card-article-title, card-page-article, tabs-primary); this file sets
+ * their width, the headline face, the order of tag and headline, and each
+ * story's picture behind its card.
+ */
 
 .wire {
+  gap: 2rem;
+}
+
+/* The board's type: Bebas Neue for headlines, Public Sans for the rest. */
+.wire__title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 4rem;
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+}
+
+.wire__lede {
+  max-width: 58rem;
+  margin: 0;
+  font-family: var(--text);
+  font-size: 1.4rem;
+  line-height: 1.5;
+}
+
+/* One column, as on the board: the pattern card a little narrower. */
+.wire__tabs,
+.wire__list {
+  width: 100%;
+  max-width: 64rem;
+}
+
+.wire__pattern {
+  width: 100%;
+  max-width: 60rem;
+}
+
+.wire__list {
   display: grid;
   gap: 0.5rem;
 }
 
-/* The stories: one row each, to scan down. */
-.wire__list {
-  padding: 0;
+/* The headlines in the board's display face, at the board's size. */
+.wire__headline {
   margin: 0;
-  list-style: none;
-  border-top: 1px solid var(--line);
+  font-family: var(--display);
+  font-size: 2.0625rem;
+  font-weight: 500;
+  line-height: 1;
 }
 
-.row {
+/* The cards at body size: the kit's card is 33px for its headline, and
+   every gap and line in it grew to match. The headline keeps its size. */
+.wire .wire__pattern,
+.wire .wire__story {
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+/* The kit's lead takes an 8rem base, a width when it sits in a row; in the
+   column these cards use, it became 8rem of empty height. */
+.wire .card-article-title__lead,
+.wire .card-page-article__lead {
+  flex: 0 1 auto;
+}
+
+/* The tag reads first, the headline under it (the board's "below"). Scoped
+   under .wire so it outranks the kit's own [data-led] row, which loads after. */
+.wire .wire__pattern [data-slot="header"],
+.wire .wire__story [data-slot="header"] {
+  flex-direction: column-reverse;
+  flex-wrap: nowrap;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+/* The words at the board's sizes (the kit's card sets 33px for its title):
+   16px under the pattern, 14px under a story. */
+.wire .card-article-title__body,
+.wire .card-page-article__body {
+  margin: 0;
+  font-family: var(--text);
+  line-height: 1.25;
+  opacity: 1;
+}
+
+.wire .card-article-title__body {
+  font-size: 1rem;
+}
+
+.wire .card-page-article__body {
+  font-size: 0.875rem;
+}
+
+.wire__pattern .card-article-title__slots,
+.wire__story .card-page-article__slots {
   display: grid;
-  grid-template-columns: 8.5rem minmax(0, 1fr) auto;
-  gap: 1rem;
+  gap: 0.75rem;
+}
+
+.wire__pattern [data-layout="row"],
+.wire__story [data-layout="row"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   align-items: center;
-  padding: 0.625rem 0.25rem;
-  border-bottom: 1px solid var(--line);
 }
 
-.row:hover {
-  background: var(--surface);
-}
-
-.row .stamp {
-  justify-self: start;
-}
-
-.row__words {
-  display: grid;
-  min-width: 0;
-}
-
-.row__title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  white-space: nowrap;
+.wire__pattern a,
+.wire__story a {
   text-decoration: none;
 }
 
-.row__title:hover {
-  text-decoration: underline;
+/* Each story's picture behind its card, dimmed so the words read. */
+.wire .wire__story {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
 }
 
-.row__summary {
-  margin: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 0.8125rem;
-  color: var(--muted);
-  white-space: nowrap;
+.wire__story[data-picture] {
+  color: var(--kit-1f3kt7o, #f6efdf);
+  background:
+    linear-gradient(rgb(11 17 18 / 58%), rgb(11 17 18 / 58%)),
+    var(--card-picture) center / cover no-repeat,
+    var(--kit-qlm8xc, #0b1112);
+}
+
+.wire__story[data-picture] .card-page-article__title,
+.wire__story[data-picture] .card-page-article__body {
+  color: var(--kit-1f3kt7o, #f6efdf);
 }
 
 @media (max-width: 40rem) {
-  .row {
-    grid-template-columns: minmax(0, 1fr) auto;
+  .wire__title {
+    font-size: 2.75rem;
   }
 
-  .row .stamp {
-    grid-column: 1 / -1;
+  .wire__headline {
+    font-size: 1.625rem;
   }
 }

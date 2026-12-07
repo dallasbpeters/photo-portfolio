@@ -1,12 +1,19 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { liveKitLogos } from "@/lib/brandKit";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  description: "Post what you know, under your own name.",
-  robots: { follow: false, index: false },
-  title: "Unruly Authors",
-};
+/** The tab's icon is the kit's Icon logo, as the kit has it now. */
+export async function generateMetadata(): Promise<Metadata> {
+  const logos = await liveKitLogos();
+  const icon = logos.icon ?? logos.avatar;
+  return {
+    description: "Post what you know, under your own name.",
+    ...(icon ? { icons: { apple: icon, icon } } : {}),
+    robots: { follow: false, index: false },
+    title: "Unruly Authors",
+  };
+}
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
@@ -24,6 +31,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           crossOrigin=""
           href="https://fonts.gstatic.com"
           rel="preconnect"
+        />
+        {/* The board's headline face: the Wire and its cards are set in it. */}
+        <link
+          href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap"
+          rel="stylesheet"
         />
       </head>
       <body>{children}</body>

@@ -74,6 +74,29 @@ export const kitFrom = (body: unknown): FeedKit => {
   return kit;
 };
 
-/** The kit's logo: the first one it lists, as the docs show it. */
+export type LogoRole = "main" | "light" | "avatar" | "icon";
+
+const LIGHT = /\blight\b/i;
+const AVATAR = /\bavatar\b/i;
+const ICON = /\bicon\b/i;
+const NOT_MAIN = /\b(light|avatar|icon)\b/i;
+
+/**
+ * The kit's logos by the job each does, from their labels: "Light" for a
+ * light ground, "Avatar" and "Icon" for a square; the main logo is the first
+ * that is none of those.
+ */
+export const kitLogos = (kit: FeedKit): Partial<Record<LogoRole, string>> => {
+  const logos = kit.logos ?? [];
+  const named = (word: RegExp) => logos.find((l) => word.test(l.label))?.url;
+  return {
+    avatar: named(AVATAR),
+    icon: named(ICON),
+    light: named(LIGHT),
+    main: logos.find((l) => !NOT_MAIN.test(l.label))?.url ?? logos[0]?.url,
+  };
+};
+
+/** The kit's main logo. */
 export const kitLogo = (kit: FeedKit): string | null =>
-  kit.logos?.[0]?.url ?? null;
+  kitLogos(kit).main ?? null;
