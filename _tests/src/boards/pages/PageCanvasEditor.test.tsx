@@ -36,10 +36,18 @@ const LAYERS_TAB = /Layers/;
 
 afterEach(cleanup);
 
+/** The first brand component in Insert (Sections come first there). */
+const brandTile = () =>
+  [...host.querySelectorAll("details")]
+    .find((group) =>
+      group.querySelector("summary")?.textContent?.includes("Brand components")
+    )
+    ?.querySelector<HTMLButtonElement>(".page-builder__tile");
+
 it("inserts a linked brand component and commits a drag only on release", async () => {
   await page.viewport(1440, 900);
   await mount();
-  const insert = host.querySelector<HTMLButtonElement>(".page-builder__tile");
+  const insert = brandTile();
   await act(() => insert?.click());
   expect(latest?.concept.elements[0]?.styleId).toBe("primary");
   const id = latest?.concept.elements[0]?.id ?? "";
@@ -101,9 +109,7 @@ it("inserts a linked brand component and commits a drag only on release", async 
 
 it("attaches an interactive tooltip to a page component", async () => {
   await mount();
-  await act(() =>
-    host.querySelector<HTMLButtonElement>(".page-builder__tile")?.click()
-  );
+  await act(() => brandTile()?.click());
   const add = [...host.querySelectorAll("label")].find((label) =>
     label.textContent?.includes("Add tooltip")
   );
