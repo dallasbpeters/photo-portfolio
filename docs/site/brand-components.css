@@ -6352,7 +6352,7 @@
 }
 .bk-unruly-authors {
 .input-primary {
-  --input-primary-background: var(--kit-2zwbhp, #9e9a92);
+  --input-primary-background: #f6efdf75;
   --input-primary-color: var(--kit-10khj63, #0b1112);
   --input-primary-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --input-primary-font-size: 14px;
@@ -6397,7 +6397,7 @@
 }
 .bk-unruly-authors {
 .textarea-primary {
-  --textarea-primary-background: var(--kit-2zwbhp, #9e9a92);
+  --textarea-primary-background: #f6efdf75;
   --textarea-primary-color: var(--kit-10khj63, #0b1112);
   --textarea-primary-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --textarea-primary-font-size: 14px;
@@ -6478,7 +6478,7 @@
 }
 .bk-unruly-authors {
 .select-primary {
-  --select-primary-background: var(--kit-2zwbhp, #9e9a92);
+  --select-primary-background: #f6efdf75;
   --select-primary-color: var(--kit-10khj63, #0b1112);
   --select-primary-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --select-primary-font-size: 14px;
