@@ -447,6 +447,7 @@ export function PageCanvasEditor({
       <main className="page-builder__main" ref={canvasRef}>
         {cms && cmsOpen && view === "cms" ? (
           <CmsCollectionView
+            brandDoc={editor.doc}
             cms={cms}
             collectionId={cmsOpen}
             onClose={() => setCollectionId(null)}

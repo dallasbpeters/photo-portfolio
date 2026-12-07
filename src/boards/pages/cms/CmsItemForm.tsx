@@ -1,5 +1,6 @@
 import { Copy, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import type { BrandKitDoc } from "../../../../config/brandKit.js";
 import type {
   CmsCollection,
   CmsField,
@@ -10,6 +11,7 @@ import { slugify } from "../../../../config/pageRoute.js";
 import type { NewItem } from "../../../services/siteCmsService";
 import { ColorWell } from "../../ColorWell";
 import { isTransparent } from "../../drawing/drawing";
+import { CmsImageField } from "./CmsImageField";
 import { CmsRichEditor } from "./CmsRichEditor";
 
 /**
@@ -24,11 +26,13 @@ const NONE = "";
 
 /** One field's control, by its type. */
 function FieldInput({
+  brandDoc,
   field,
   items,
   onChange,
   value,
 }: {
+  brandDoc?: BrandKitDoc | null;
   field: CmsField;
   items: readonly CmsItem[];
   onChange: (value: CmsValue) => void;
@@ -99,22 +103,12 @@ function FieldInput({
       );
     case "image":
       return (
-        <span className="cms-item__image">
-          {text ? (
-            <img alt="" height={120} src={text} width={192} />
-          ) : (
-            <span aria-hidden className="cms-item__image-empty">
-              No image
-            </span>
-          )}
-          <input
-            aria-label={field.name}
-            className="cms-item__input"
-            onChange={(e) => onChange(e.target.value || null)}
-            placeholder="https://"
-            value={text}
-          />
-        </span>
+        <CmsImageField
+          brandDoc={brandDoc}
+          label={field.name}
+          onChange={onChange}
+          value={text}
+        />
       );
     default:
       return (
@@ -143,6 +137,7 @@ const same = (a: NewItem, b: NewItem) =>
   JSON.stringify(a) === JSON.stringify(b);
 
 export function CmsItemForm({
+  brandDoc,
   collection,
   item,
   items,
@@ -151,6 +146,8 @@ export function CmsItemForm({
   onDuplicate,
   onSave,
 }: {
+  /** The page's brand kit: its images first in the image picker. */
+  brandDoc?: BrandKitDoc | null;
   collection: CmsCollection;
   item: CmsItem | null;
   items: readonly CmsItem[];
@@ -318,6 +315,7 @@ export function CmsItemForm({
                 <dt>{field.name}</dt>
                 <dd>
                   <FieldInput
+                    brandDoc={brandDoc}
                     field={field}
                     items={items}
                     onChange={(value) => setValue(field, value)}

@@ -1,5 +1,6 @@
 import { ArrowLeft, Plus, Search } from "lucide-react";
 import { useState } from "react";
+import type { BrandKitDoc } from "../../../../config/brandKit.js";
 import type { CmsItem } from "../../../../config/cmsModel.js";
 import { isSanityCollection } from "../../../../config/sanityCms.js";
 import type { NewItem } from "../../../services/siteCmsService";
@@ -130,10 +131,13 @@ const copyOf = (draft: NewItem, count: number): NewItem => {
 };
 
 export function CmsCollectionView({
+  brandDoc,
   cms,
   collectionId,
   onClose,
 }: {
+  /** The page's brand kit, for the image picker. */
+  brandDoc?: BrandKitDoc | null;
   cms: SiteCmsValue;
   collectionId: string;
   onClose: () => void;
@@ -250,6 +254,7 @@ export function CmsCollectionView({
             ) : null}
             {editing ? (
               <CmsItemForm
+                brandDoc={brandDoc}
                 collection={collection}
                 item={open}
                 items={allItems}
