@@ -242,7 +242,7 @@ const listBoards: McpTool<ToolCtx> = {
 };
 
 /** Words typed into a component's fields count as its words (itemWords). */
-export const wordsOf = (item: BoardItemDto) => itemWords(item);
+export const wordsOf = (item: BoardItemDto) => itemWords(item, 1200);
 export const componentOf = (item: BoardItemDto) => itemComponent(item);
 
 const readBoard: McpTool<ToolCtx> = {

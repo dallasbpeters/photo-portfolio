@@ -14,6 +14,7 @@ import {
   TASK_SPEND_CENTS,
 } from "../../config/assetSkills.js";
 import { AGENT_MODEL } from "../../config/canvasAgent.js";
+import { boardNotes } from "./agentBoardNotes.js";
 import type { Sql } from "./assetLibrary.js";
 import { centsOfUsage } from "./canvasAgent.js";
 import { claudeToken } from "./claudeAuth.js";
@@ -158,6 +159,9 @@ export const runTask = async (
   const anthropic = token
     ? createAnthropic({ authToken: token })
     : createAnthropic();
+  // A board's notes go into the task itself: the brief, read before any tool.
+  const boardId = target?.startsWith("board:") ? target.slice(6) : null;
+  const notes = boardId ? await boardNotes(sql, boardId).catch(() => "") : "";
   const result = await generateText({
     abortSignal: AbortSignal.timeout(Math.max(5000, deadline - Date.now())),
     maxOutputTokens: 4000,
@@ -167,12 +171,12 @@ export const runTask = async (
       atLimit(stepNumber, steps)
         ? { system: `${SYSTEM}\n\n${WRAP_UP}`, toolChoice: "none" as const }
         : undefined,
-    prompt: taskPrompt(
-      skill,
-      urls,
-      new Date().toISOString().slice(0, 10),
-      target
-    ),
+    prompt: [
+      taskPrompt(skill, urls, new Date().toISOString().slice(0, 10), target),
+      notes,
+    ]
+      .filter(Boolean)
+      .join("\n\n"),
     stopWhen: [
       stepCountIs(TASK_MAX_STEPS),
       ({ steps }) => spent(steps) >= TASK_SPEND_CENTS,
