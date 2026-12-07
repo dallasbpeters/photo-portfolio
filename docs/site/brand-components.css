@@ -5912,6 +5912,56 @@
 }
 }
 .bk-unruly-authors {
+.button-ghost {
+  --button-ghost-background: var(--kit-qlm8xc, #0b1112);
+  --button-ghost-color: var(--kit-y273uq, #1a2024);
+  --button-ghost-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --button-ghost-font-size: 14px;
+  --button-ghost-font-weight: 600;
+  --button-ghost-line-height: 1.25;
+  --button-ghost-padding: 10px 18px;
+  --button-ghost-radius: 4px;
+  --button-ghost-border: none;
+  --button-ghost-border-top-width: 0px;
+  --button-ghost-border-left-width: 0px;
+  --button-ghost-border-right-width: 0px;
+  --button-ghost-border-bottom-width: 0px;
+  --button-ghost-shadow: 0px 0px 0px 2px color-mix(in srgb, var(--kit-y273uq, #1a2024) 22%, transparent);
+  --button-ghost-icon-color: var(--kit-y273uq, #1a2024);
+  --button-ghost-hover-background: var(--kit-1g4die, #f0e7d2);
+  --button-ghost-focus-ring-color: currentColor;
+  --button-ghost-focus-ring-width: 2px;
+
+  box-sizing: border-box;
+  background: var(--button-ghost-background);
+  color: var(--button-ghost-color);
+  font-family: var(--button-ghost-font-family);
+  font-size: var(--button-ghost-font-size);
+  font-weight: var(--button-ghost-font-weight);
+  line-height: var(--button-ghost-line-height);
+  padding: var(--button-ghost-padding);
+  border-radius: var(--button-ghost-radius);
+  border: var(--button-ghost-border);
+  border-top-width: var(--button-ghost-border-top-width);
+  border-left-width: var(--button-ghost-border-left-width);
+  border-right-width: var(--button-ghost-border-right-width);
+  border-bottom-width: var(--button-ghost-border-bottom-width);
+  box-shadow: var(--button-ghost-shadow);
+}
+
+.button-ghost { cursor: pointer; }
+.button-ghost:hover {
+  background: var(--button-ghost-hover-background, var(--button-ghost-background));
+  color: var(--button-ghost-hover-color, var(--button-ghost-color));
+  border-color: var(--button-ghost-hover-border-color, currentColor);
+  box-shadow: var(--button-ghost-hover-shadow, var(--button-ghost-shadow));
+}
+.button-ghost:focus-visible {
+  outline: var(--button-ghost-focus-ring-width, 2px) solid var(--button-ghost-focus-ring-color, currentColor);
+  outline-offset: 2px;
+}
+}
+.bk-unruly-authors {
 .button-secondary {
   --button-secondary-background: var(--kit-1lino98, #102746);
   --button-secondary-color: var(--kit-1f3kt7o, #f6efdf);
