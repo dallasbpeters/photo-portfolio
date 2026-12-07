@@ -318,6 +318,11 @@ const bindProp = (
     return {
       ...element,
       cardLook: withCardLook(element.cardLook, "media", media),
+      // The item's picture is this card's own: a kit style it follows keeps
+      // it rather than putting its designed picture back (conceptStyle.ts).
+      overrides: [
+        ...new Set([...(element.overrides ?? []), "cardLook" as const]),
+      ],
     };
   }
   return bindOne(element, { field, to: "image" }, item, collection);

@@ -4,6 +4,7 @@ import {
   createConcept,
   createConceptElement,
 } from "../../config/conceptDefaults.js";
+import { styledPage } from "../../config/kitStyledPage.js";
 import type { PageDesign } from "../../config/pageDesign.js";
 
 /** A hero showing a CMS item: the featured one, its words, picture and link. */
@@ -96,4 +97,44 @@ it("fills the hero from the featured item, and its button links to it", () => {
   expect(hero?.image?.url).toBe("https://img.test/a2.jpg");
   expect(hero?.href).toBe("/s/site/story/a2/");
   expect(hero?.slot?.elements[0]?.href).toBe("/s/site/story/a2/");
+});
+
+it("keeps an item's picture on a card that follows a kit style", () => {
+  const designed = "https://img.test/designed.jpg";
+  const card = {
+    ...createConceptElement("card"),
+    cardLook: { media: { placement: "background" as const, url: designed } },
+    id: "story",
+    styleId: "article-card",
+    text: "Designed\nBody",
+  };
+  const list = {
+    ...createConceptElement("group"),
+    group: { ...createConceptElement("group").group, elements: [card] },
+    id: "list",
+  } as ReturnType<typeof createConceptElement>;
+  const listed: PageDesign = {
+    ...page,
+    cms: {
+      bindings: {},
+      lists: { list: { collectionId: "articles", limit: 10 } },
+      props: { story: { media: "photo" } },
+    },
+    concept: { ...createConcept(), elements: [list] },
+    sections: [],
+  };
+  const styles = [
+    {
+      id: "article-card",
+      kind: "card" as const,
+      look: { cardLook: { media: { placement: "background", url: designed } } },
+      name: "Article",
+    },
+  ] as unknown as Parameters<typeof styledPage>[1];
+  const shown = styledPage(bindPage(listed, content, null), styles);
+  const copies = shown.concept.elements[0]?.group?.elements ?? [];
+  expect(copies.map((c) => c.cardLook?.media?.url)).toEqual([
+    "https://img.test/a1.jpg",
+    "https://img.test/a2.jpg",
+  ]);
 });
