@@ -130,3 +130,26 @@ it("starts the sections at the top of a nav-only canvas, beside the nav", async 
   expect(first?.contains(hit)).toBe(true);
   await cleanup();
 });
+
+it("starts the builder's sections under a top bar beside the nav", async () => {
+  await page.viewport(1600, 1000);
+  const bar = { ...createConceptElement("navbar"), text: "Crumbs" };
+  await mount({
+    ...gridded,
+    concept: { ...gridded.concept, elements: [nav, bar] },
+  });
+  const drawn = host.querySelector(
+    `[data-page-layer="${bar.id}"] .concept-navbar`
+  );
+  await expect
+    .poll(() =>
+      Math.round(
+        host.querySelector(".site-section--section")?.getBoundingClientRect()
+          .top ?? 0
+      )
+    )
+    .toBeGreaterThanOrEqual(
+      Math.round(drawn?.getBoundingClientRect().bottom ?? 1) - 1
+    );
+  await cleanup();
+});

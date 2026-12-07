@@ -4,7 +4,11 @@ import { interactionsFor } from "../../config/componentInteractions.js";
 import { conceptFontStack } from "../../config/conceptFont.js";
 import { stepsOf } from "../../config/conceptSteps.js";
 import { type PageDesign, pageAt } from "../../config/pageDesign.js";
-import { dockedNavIds, isNavShell } from "../../config/pageNavInset.js";
+import {
+  dockedNavIds,
+  isNavShell,
+  shellBarIds,
+} from "../../config/pageNavInset.js";
 import {
   type Breakpoint,
   hrefOf,
@@ -170,6 +174,7 @@ export async function renderSitePage(
       inlinePreview: options.inlinePreview,
       interactions: interactionsFor(page),
       layouts,
+      navBarIds: shellBarIds(page),
       navIds: dockedNavIds(page),
       navShell: isNavShell(page),
       route: page.route,

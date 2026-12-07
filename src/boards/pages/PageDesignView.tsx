@@ -14,7 +14,11 @@ import { conceptFontStack } from "../../../config/conceptFont.js";
 import { stepsOf } from "../../../config/conceptSteps.js";
 import { styledPage } from "../../../config/kitStyledPage.js";
 import type { PageDesign } from "../../../config/pageDesign.js";
-import { dockedNavIds, isNavShell } from "../../../config/pageNavInset.js";
+import {
+  dockedNavIds,
+  isNavShell,
+  shellBarIds,
+} from "../../../config/pageNavInset.js";
 import { fillCss } from "../../../config/pageSectionStyle.js";
 import type { PageContentSection } from "../../../config/pageSections.js";
 import { skyLookOf } from "../../../config/pageSky.js";
@@ -137,11 +141,14 @@ export const PageDesignView = memo(function PageView({
     : page.sections?.find((s) => s.placement === "sky" && s.sky);
   // Room for a side nav docked on the left, measured as drawn.
   const navIds = dockedNavIds(page).join(" ");
+  const barIds = shellBarIds(page).join(" ");
   // biome-ignore lint/correctness/useExhaustiveDependencies: measured again when the layers or the nav change
   useLayoutEffect(() => {
     const el = holder.current;
-    return el && navIds ? runNavInset(el, navIds.split(" "), el) : undefined;
-  }, [navIds, page.concept, page.grid]);
+    return el && navIds
+      ? runNavInset(el, navIds.split(" "), el, barIds ? barIds.split(" ") : [])
+      : undefined;
+  }, [navIds, barIds, page.concept, page.grid]);
   const [at, setAt] = useState(0);
   const [fitScale, setScale] = useState(1);
   // The sheet's drawn height: the page's, or more when its rows grew.

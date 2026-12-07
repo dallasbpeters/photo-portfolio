@@ -48,17 +48,29 @@ export const dockedNavIds = (page: PageDesign): string[] => {
 };
 
 /**
- * True when the page's canvas holds nothing but its docked side navs: an
- * app shell. The canvas is then a sidebar that stays in view while the
- * sections scroll beside it, rather than a first screen of empty page with
- * the sections below it.
+ * The top bars of an app shell: navbars (a breadcrumb, a toolbar) beside the
+ * side nav. The sections start under them (navInset.ts --page-shell-top).
+ */
+export const shellBarIds = (page: PageDesign): string[] => {
+  const navs = dockedNavIds(page);
+  return (stepsOf(page.concept)[0]?.elements ?? [])
+    .filter((el) => !navs.includes(el.id) && el.kind === "navbar")
+    .map((el) => el.id);
+};
+
+/**
+ * True when the page's canvas holds only its docked side navs, and any top
+ * bars beside them: an app shell. The canvas is then a sidebar that stays
+ * in view while the sections scroll beside it, under the bars, rather than
+ * a first screen of empty page with the sections below it.
  */
 export const isNavShell = (page: PageDesign): boolean => {
   const navs = dockedNavIds(page);
+  const bars = shellBarIds(page);
   const elements = stepsOf(page.concept)[0]?.elements ?? [];
   return (
     navs.length > 0 &&
     Boolean(page.sections?.length) &&
-    elements.every((el) => navs.includes(el.id))
+    elements.every((el) => navs.includes(el.id) || bars.includes(el.id))
   );
 };

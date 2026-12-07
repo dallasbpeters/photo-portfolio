@@ -132,3 +132,54 @@ it("keeps the nav in view beside the sections, and folds it", async () => {
   expect(trigger.getAttribute("aria-expanded")).toBe("true");
   frame.remove();
 });
+
+it("starts the sections under a breadcrumb bar beside the nav", async () => {
+  const bar = {
+    ...createConceptElement("navbar"),
+    slots: {
+      header: {
+        elements: [{ ...createConceptElement("button"), text: "Home / Desk" }],
+      },
+    },
+    text: "Crumbs",
+  };
+  const withBar: PageDesign = {
+    ...page,
+    boxes: {
+      ...page.boxes,
+      [bar.id]: { height: 60, width: 900, x: 400, y: 0 },
+    },
+    concept: { ...page.concept, elements: [nav, bar] },
+  };
+  expect(isNavShell(withBar)).toBe(true);
+  const html = await renderSitePage(
+    {
+      ...withBar,
+      route: { description: "", home: true, slug: "x", title: "X" },
+    },
+    { inlinePreview: true, pageHref: () => "#", siteName: "" }
+  );
+  const frame = document.createElement("iframe");
+  frame.style.cssText = "width:1400px;height:700px";
+  frame.srcdoc = html;
+  document.body.append(frame);
+  await new Promise((done) => frame.addEventListener("load", done));
+  await new Promise((done) => setTimeout(done, 300));
+  const doc = frame.contentDocument as Document;
+  const win = frame.contentWindow as Window;
+  const crumbs = doc.querySelector(
+    `.site-layout--desktop [data-page-layer="${bar.id}"] .concept-navbar`
+  ) as HTMLElement;
+  const first = doc.querySelector(".site-section") as HTMLElement;
+  expect(crumbs.getBoundingClientRect().height).toBeGreaterThan(0);
+  expect(first.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+    crumbs.getBoundingClientRect().bottom - 1
+  );
+  const surface = doc.querySelector(
+    ".site-layout--desktop .concept-panel__surface"
+  ) as HTMLElement;
+  expect(
+    Math.round(surface.getBoundingClientRect().height)
+  ).toBeGreaterThanOrEqual(win.innerHeight);
+  frame.remove();
+});

@@ -44,6 +44,8 @@ export interface SiteDocumentInput {
   /** What the page's layers do when used (config/pageInteractions.ts). */
   interactions?: PageInteractions;
   layouts: LayoutMarkup[];
+  /** An app shell's top bars, the sections start under (pageNavInset.ts). */
+  navBarIds?: string[];
   /** Side navs the sections make room for (config/pageNavInset.ts). */
   navIds?: string[];
   /** The canvas is only a side nav: it stays in view beside the sections. */
@@ -100,7 +102,7 @@ const HERO_CSS =
 /** Measures a docked side nav on the live page, so sections clear it. */
 const navInsetScript = (input: SiteDocumentInput) =>
   input.sectionParts && input.navIds?.length
-    ? `\n<script>(${runNavInset.toString()})(document,${JSON.stringify(input.navIds)},document.documentElement);</script>`
+    ? `\n<script>(${runNavInset.toString()})(document,${JSON.stringify(input.navIds)},document.documentElement,${JSON.stringify(input.navBarIds ?? [])});</script>`
     : "";
 
 /**
@@ -109,7 +111,7 @@ const navInsetScript = (input: SiteDocumentInput) =>
  * at the top beside it. Only the nav takes clicks; the rest of the canvas is
  * see-through.
  */
-const SHELL_CSS = `@media (min-width:${BREAKPOINT_BELOW.tablet}px){.site-hero-wrap[data-nav-shell]{position:sticky!important;top:0;z-index:2;height:100vh;margin-bottom:-100vh;overflow:hidden;pointer-events:none}.site-hero-wrap[data-nav-shell] .page-design__sheet{background:transparent!important}.site-hero-wrap[data-nav-shell] [data-page-layer]{pointer-events:auto}.site-hero-wrap[data-nav-shell] [data-side-panel]>.concept-panel,.site-hero-wrap[data-nav-shell] [data-side-panel]>.concept-panel>.concept-panel__inner,.site-hero-wrap[data-nav-shell] [data-side-panel]>.concept-panel>.concept-panel__inner>.concept-panel__surface{box-sizing:border-box;height:100%}}`;
+const SHELL_CSS = `@media (min-width:${BREAKPOINT_BELOW.tablet}px){.site-hero-wrap[data-nav-shell]{position:sticky!important;top:0;z-index:2;height:100vh;margin-bottom:-100vh;overflow:hidden;pointer-events:none}.site-hero-wrap[data-nav-shell] .page-design__sheet{background:transparent!important}.site-hero-wrap[data-nav-shell] [data-page-layer]{pointer-events:auto}.site-hero-wrap[data-nav-shell] [data-side-panel]>.concept-panel,.site-hero-wrap[data-nav-shell] [data-side-panel]>.concept-panel>.concept-panel__inner,.site-hero-wrap[data-nav-shell] [data-side-panel]>.concept-panel>.concept-panel__inner>.concept-panel__surface{box-sizing:border-box;height:100%}.site-hero-wrap[data-nav-shell]+*>.site-section:first-of-type,.site-hero-wrap[data-nav-shell]+*>.site-story:first-of-type{margin-block-start:var(--page-shell-top,0px)}.site-hero-wrap[data-nav-shell]::before{content:"";position:absolute;inset:0 0 auto var(--page-nav-open,0px);height:var(--page-shell-top,0px);background:var(--page-shell-ground,transparent)}}`;
 
 const shellMark = (input: SiteDocumentInput) =>
   input.navShell ? " data-nav-shell" : "";
@@ -234,7 +236,7 @@ export const siteDocument = (input: SiteDocumentInput): string => {
     ...input.stylesheets.map(
       (href) => `<link rel="stylesheet" href="${escapeHtml(href)}">`
     ),
-    `<style>${`${input.css}\n${layoutCss()}${input.interactions ? `\n${INTERACTION_CSS}` : ""}\nhtml,body{margin:0;background:${input.background}}${heroCss(input)}`.replace(STYLE_CLOSE, "<\\/style")}</style>`,
+    `<style>${`${input.css}\n${layoutCss()}${input.interactions ? `\n${INTERACTION_CSS}` : ""}\nhtml,body{margin:0;background:${input.background}}html{--page-shell-ground:${input.background}}${heroCss(input)}`.replace(STYLE_CLOSE, "<\\/style")}</style>`,
   ].filter(Boolean);
   let body = input.layouts
     .map(

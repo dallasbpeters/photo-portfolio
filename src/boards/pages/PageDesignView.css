@@ -158,3 +158,9 @@
 .page-design--nav-shell .page-design__sheet > * {
   pointer-events: auto;
 }
+
+/* An app shell's sections start under its top bars (navInset.ts). */
+.page-design--nav-shell > .site-section:first-of-type,
+.page-design--nav-shell > .site-story:first-of-type {
+  margin-block-start: var(--page-shell-top, 0px);
+}
