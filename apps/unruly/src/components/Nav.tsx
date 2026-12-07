@@ -11,8 +11,11 @@ const NAV = [
   { href: "/voice", label: "My Voice", match: ["/voice"] },
 ];
 
+/** Shown to admins only. The page checks again (requireAdmin). */
+const ADMIN = [{ href: "/admin", label: "Admin", match: ["/admin"] }];
+
 /** The side nav, its current screen marked, and signing out. */
-export function Nav({ open }: { open: number }) {
+export function Nav({ admin, open }: { admin: boolean; open: number }) {
   const path = usePathname();
   const router = useRouter();
   const on = (item: (typeof NAV)[number]) =>
@@ -27,7 +30,7 @@ export function Nav({ open }: { open: number }) {
         <KitLogo className="nav__logo" />
       </Link>
       <ul className="nav__list">
-        {NAV.map((item) => (
+        {[...NAV, ...(admin ? ADMIN : [])].map((item) => (
           <li key={item.href}>
             <Link
               aria-current={on(item) ? "page" : undefined}

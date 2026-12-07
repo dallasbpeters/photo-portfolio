@@ -3,22 +3,39 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
+import { admin } from "better-auth/plugins";
+import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import { schema } from "@/db/schema";
+import { schema, user as userTable } from "@/db/schema";
 
 /**
  * Sign-in: email and password, kept in the app's own database. Only the
  * email domains in ALLOWED_EMAIL_DOMAINS may make an account, so a link to
- * the app shared outside the company opens nothing.
+ * the app shared outside the company opens nothing. An admin can add
+ * anyone, from the Admin page.
+ *
+ * Admins (Better Auth's admin plugin): the addresses in ADMIN_EMAILS are
+ * admins from their first sign-in, whatever their domain; any admin can
+ * make another one.
  */
 
-const allowedDomains = () =>
-  (process.env.ALLOWED_EMAIL_DOMAINS ?? "")
+const listOf = (value: string | undefined) =>
+  (value ?? "")
     .split(",")
     .map((d) => d.trim().toLowerCase())
     .filter(Boolean);
+
+export const isAdminEmail = (
+  email: string,
+  admins = listOf(process.env.ADMIN_EMAILS)
+) => admins.includes(email.toLowerCase());
+
+/** The paths an admin adds people through; they skip the domain rule. */
+const ADMIN_PATHS = new Set(["/admin/create-user"]);
+
+const allowedDomains = () => listOf(process.env.ALLOWED_EMAIL_DOMAINS);
 
 export const mayJoin = (email: string, domains = allowedDomains()) => {
   const at = email.toLowerCase().split("@")[1] ?? "";
@@ -55,22 +72,53 @@ const makeAuth = () =>
     baseURL: baseURL(),
     database: drizzleAdapter(db(), { provider: "pg", schema }),
     databaseHooks: {
+      session: {
+        create: {
+          // An address added to ADMIN_EMAILS later is an admin from its next
+          // sign-in.
+          before: async (session) => {
+            const [row] = await db()
+              .select({ email: userTable.email, role: userTable.role })
+              .from(userTable)
+              .where(eq(userTable.id, session.userId));
+            if (row && row.role !== "admin" && isAdminEmail(row.email)) {
+              await db()
+                .update(userTable)
+                .set({ role: "admin", updatedAt: new Date() })
+                .where(eq(userTable.id, session.userId));
+            }
+            return { data: session };
+          },
+        },
+      },
       user: {
         create: {
-          before: (newUser) => {
-            if (!mayJoin(newUser.email)) {
+          before: (newUser, context) => {
+            const byAdmin = ADMIN_PATHS.has(context?.path ?? "");
+            const named = isAdminEmail(newUser.email);
+            if (!(byAdmin || named || mayJoin(newUser.email))) {
               throw new APIError("FORBIDDEN", {
                 message:
                   "That email can't make an account here. Ask your admin to add your company.",
               });
             }
-            return Promise.resolve({ data: newUser });
+            return Promise.resolve({
+              data: named ? { ...newUser, role: "admin" } : newUser,
+            });
           },
         },
       },
     },
     emailAndPassword: { enabled: true, minPasswordLength: 10 },
-    plugins: [nextCookies()],
+    plugins: [
+      admin({
+        adminRoles: ["admin"],
+        bannedUserMessage:
+          "This account is blocked. Ask your admin to unblock it.",
+        defaultRole: "user",
+      }),
+      nextCookies(),
+    ],
     trustedOrigins: trustedOrigins(),
   });
 
@@ -88,4 +136,13 @@ export const requireUser = async () => {
     redirect("/sign-in");
   }
   return session.user;
+};
+
+/** The signed-in admin, or a trip back to the Wire for anyone else. */
+export const requireAdmin = async () => {
+  const me = await requireUser();
+  if (me.role !== "admin") {
+    redirect("/wire");
+  }
+  return me;
 };

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Nav } from "@/components/Nav";
+import { requireUser } from "@/lib/auth";
 import { myDrafts, myProfile } from "@/lib/data";
 import { loadBrief } from "@/stories/load";
 
@@ -25,6 +26,7 @@ const today = () =>
   }).format(new Date());
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
+  const me = await requireUser();
   const [profile, drafts, brief] = await Promise.all([
     myProfile(),
     myDrafts(),
@@ -33,7 +35,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const open = drafts.filter((d) => d.status !== "posted").length;
   return (
     <div className="app">
-      <Nav open={open} />
+      <Nav admin={me.role === "admin"} open={open} />
       <div className="main">
         <header className="bar">
           <span>

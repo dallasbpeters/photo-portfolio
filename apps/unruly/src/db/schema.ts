@@ -18,12 +18,18 @@ const stamp = (name: string) =>
   timestamp(name, { mode: "date", withTimezone: true });
 
 export const user = pgTable("user", {
+  /** Blocked by an admin: they can't sign in until unblocked or it ends. */
+  banExpires: stamp("ban_expires"),
+  banned: boolean("banned").default(false),
+  banReason: text("ban_reason"),
   createdAt: stamp("created_at").notNull().defaultNow(),
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").notNull().default(false),
   id: text("id").primaryKey(),
   image: text("image"),
   name: text("name").notNull(),
+  /** "admin" or "user" (Better Auth's admin plugin). */
+  role: text("role").notNull().default("user"),
   updatedAt: stamp("updated_at").notNull().defaultNow(),
 });
 
@@ -33,6 +39,8 @@ export const session = pgTable(
     createdAt: stamp("created_at").notNull().defaultNow(),
     expiresAt: stamp("expires_at").notNull(),
     id: text("id").primaryKey(),
+    /** The admin who opened this session as someone else, if one did. */
+    impersonatedBy: text("impersonated_by"),
     ipAddress: text("ip_address"),
     token: text("token").notNull().unique(),
     updatedAt: stamp("updated_at").notNull().defaultNow(),
