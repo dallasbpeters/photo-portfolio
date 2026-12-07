@@ -5,7 +5,7 @@ sidebarTitle: 'Canvas'
 keywords: ['canvas', 'boards', 'nodes', 'wires', 'generate', 'halftone', 'composite', 'insert palette', 'publish board', 'present']
 ---
 
-The canvas is the studio's node-based board. Pictures, notes and frames sit on it alongside operation nodes, and wires carry images, text and video from one to the next. This page covers adding nodes, wiring them, running a single node or the whole board, the Generate, Halftone and Composite nodes, the settings panel, downloading a frame, the frame editor's panels, and publishing a board.
+The canvas is the studio's node-based board. Pictures, notes and frames sit on it alongside operation nodes, and wires carry images, text and video from one to the next. This page covers adding nodes, wiring them, running a single node or the whole board, the Generate, Halftone and Composite nodes, the settings panel, downloading a frame, the frame editor's panels, Shapes instances in the Studio, and publishing a board.
 
 ## Add things to the board
 
@@ -52,6 +52,16 @@ The pip in each node's title bar shows **Ready**, **Running…**, **Done**, **Fa
   <Accordion title="Halftone">Halftones one required wired image and outputs an image other nodes can use. Settings: **Ink** (default `#27444D`), **Paper** (default `#FAFAFA`), **Dot size** (1 to 40 pixels, default 3) and **Tone** (0.2 to 3, default 1.25; above 1 lightens midtones). Swap ink and paper to invert it.</Accordion>
   <Accordion title="Composite">Flattens several pictures into one. Images are drawn where they sit on the board, layered in the z-order you see, so bringing one to the front reorders the result. **Background** is `transparent` by default, or `white` or `black`. It renders in the browser and costs nothing beyond storage.</Accordion>
 </AccordionGroup>
+
+## Shapes: several instances
+
+The Studio's **Shapes** tool repeats a shape along a path. It can hold up to six **instances** in one picture, each a whole setup of its own: shape, path, count, colors and place.
+
+<Steps>
+  <Step title="Add an instance">Click **Add** beside the instance tabs at the top of the Shapes settings. The new instance is placed round the centre, so it shows inside the picture.</Step>
+  <Step title="Edit one instance">Click its tab (**1**, **2**, …). Every setting below belongs to that instance alone. **Duplicate** copies the one picked beside it; **Remove** takes it out.</Step>
+  <Step title="Set how they meet">**How they meet** is **Overlap**, **Push apart**, **Pull together** or **Make room (shrink)**, with a **Strength (%)**. It acts where copies of different instances come close; copies of one instance leave each other alone.</Step>
+</Steps>
 
 ## The settings panel
 

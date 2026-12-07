@@ -36,7 +36,26 @@ A section's slot holds its components. In the builder panel:
 - **A folded Text component** hides its text box too; the header's summary shows its words.
 - **A group in a panel's body** fills the panel's width, as it already did in a card's body, so cards and progress bars in it stretch with it.
 
+A **Grid** has more settings in the popover:
+
+- **Columns** sets how many equal columns; **Min column width** instead fits as many as the width allows. With a min width, the grid fills its rows: six items sit in rows of three, not four and two (eight in fours, ten in fives). Counts nothing divides, such as five or seven, fill as many as fit.
+- **Column widths** sets each column's width, in order: `2fr 1fr` (two shares, then one), `320px 1fr` or `40% 60%`. Leave it empty for equal columns. A min column width wins over it.
+
+**Full height** (in a component's **Box** group) makes a component as tall as what sits beside it in a row or a grid, so a row of cards ends level. It is not offered in a **Column**, where nothing sits beside it.
+
 **Text position** is a section's one alignment. Choosing a position clears any alignment the section's heading and body fonts carried, which had overridden it.
+
+## Set a section's fonts
+
+Each section has its own **Heading font**, **Body font** and **Eyebrow font** under **This section's own fonts and color**; a Story has the same three for its chapters. The eyebrow font sets the eyebrow's face, size, color and letter spacing. Unset, the eyebrow and a section's link take the **body font**. **All sections** at the top of the panel sets the heading, body and eyebrow fonts on every section at once.
+
+## Kit components follow the kit everywhere
+
+A component linked to a brand kit style follows that style as it is now, everywhere the page is drawn: on the page canvas, in a section's slot, in a Story chapter, in the board's page frames, on the live page and in an exported or deployed site. Change the style in the kit and every linked component changes with it; there is no need to pick the style again.
+
+## See the Sky behind the page
+
+A **Sky** section is the page's background on the site. The builder draws it the same way: behind the page's first screen, with the canvas and the sections over it, and the sky's bottom color below that screen. A sky color picked from a brand swatch keeps that swatch's color.
 
 ## Build a Story section from chapters
 
@@ -70,7 +89,11 @@ Only words change. Layout and components are untouched, a button stays a short a
 
 ## Give a card a gradient, ring or media
 
-A card's look has three extra parts, set beside **Hover** in the card's fields in both the page builder and the review builder. Each is optional.
+A card's look has three extra parts, under **Box** in every card's fields, in the page builder, the review builder and the brand kit. Each is optional.
+
+- **Set in the kit**, on a card style: every card that follows the style gets it.
+- **Set on one card**: that card's own, over its style's. Each card can have its own picture.
+- **Colors** take any color: hex, `rgb()`, `oklch()`, `transparent` or a brand swatch. A new gradient starts in the kit's first two colors.
 
 <AccordionGroup>
   <Accordion title="Gradient fill">
@@ -80,7 +103,7 @@ A card's look has three extra parts, set beside **Hover** in the card's fields i
     **Ring** is **None**, **Always** or **On hover**: a ring of two to four colors round the card's edge. **Width** is 1 to 12 px (default 2). **Turn (s, 0 still)** is the seconds for one turn, 0 to 30 (default 4); 0 holds it still. Reduced motion holds the ring still.
   </Accordion>
   <Accordion title="Media">
-    **Add picture or video** opens the picker. **Place** is **Across the top** (with a **Height** of 60 to 640 px, default 180) or **Behind the words** (with **Darken %** from 0 to 90, default 35, so the words read). **Fit** is **Fill** or **Whole picture**. **Change picture** and **Remove** replace or clear it. A link ending `.mp4`, `.webm`, `.mov` or `.m4v` plays as a video.
+    **Add picture or video** opens the picker. **Place** is **Across the top** (with a **Height** of 60 to 640 px, default 180) or **Behind the words** (with **Darken %** from 0 to 90, default 35, so the words read). **Fit** is **Fill** or **Whole picture**. **Change picture** and **Remove** replace or clear it. A link ending `.mp4`, `.webm`, `.mov` or `.m4v` plays as a video. Media across the top follows the curve inside the card's border, and a gradient fill stays inside the border.
   </Accordion>
 </AccordionGroup>
 

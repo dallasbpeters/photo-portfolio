@@ -50,12 +50,15 @@ Each row shows the skill's kind and the first words of its instruction as plain 
 A skill from GitHub is a repo's `SKILL.md`. The site fetches it from `raw.githubusercontent.com` only, reads its name, description and instructions, and saves it as a skill. The description and the instructions together become the skill's instruction.
 
 <Steps>
-  <Step title="Paste a source">In the box at the top of **Skills**, paste an install command, a repo or a link. It takes:
+  <Step title="Paste a source">
+    In the box at the top of **Skills**, paste an install command, a repo or a link. It takes:
+
     - `owner/repo`
     - `owner/repo@skill-name`
     - `owner/repo/path/to/skill`
     - a `github.com` or `raw.githubusercontent.com` link to a `SKILL.md` or its folder
     - an install command as skill directories give it, such as `npx skills add owner/repo --skill name`, `pnpm dlx add-skill owner/repo` or `npx dp-library-skills add owner/repo`. The runner, package and `add` are skipped, and `--skill name` (or `-s name`) becomes `owner/repo@name`, including after a whole repo's link.
+
   </Step>
   <Step title="Choose the result">**What it produces** is **Does tasks with the app's tools** by default. Change it if the skill should work on pictures.</Step>
   <Step title="Add">Click **Add from GitHub**.</Step>
