@@ -29,6 +29,7 @@ import {
   type ReviewConcept,
   type ReviewConceptElement,
 } from "./reviewConcept.js";
+import { sectionElementIds } from "./sectionElements.js";
 
 export interface PageBox {
   height: number;
@@ -132,16 +133,18 @@ export const cleanPageDesign = (value: unknown): PageDesign | null => {
   const links = cleanLinks(raw.links, layerIds);
   const interactions = cleanInteractions(raw.interactions, layerIds);
   const breakpoints = cleanBreakpoints(raw.breakpoints, ids, layerIds);
+  const sections = cleanPageSections(raw.sections);
+  // Components in sections can read the CMS too (cmsBinding.ts bindPage).
   const cms = cleanPageCms(
     raw.cms,
-    new Set(
-      stepsOf(concept).flatMap((step) =>
+    new Set([
+      ...stepsOf(concept).flatMap((step) =>
         everyElement(step.elements).map((e) => e.id)
-      )
-    )
+      ),
+      ...sectionElementIds(sections),
+    ])
   );
   const component = cleanComponentInfo(raw.component);
-  const sections = cleanPageSections(raw.sections);
   return {
     ...(sections.length ? { sections } : {}),
     ...(cms ? { cms } : {}),

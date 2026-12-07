@@ -14,6 +14,7 @@ import {
   type ReviewConceptElement,
   splitCardText,
 } from "./reviewConcept.js";
+import { mapSectionElements } from "./sectionElements.js";
 
 /**
  * How a page reads the CMS, Framer style:
@@ -409,9 +410,14 @@ export const bindPage = (
         }
       : {}),
   };
+  // Components in sections' slots and Story chapters read the CMS too.
+  const sections = page.sections?.map((section) =>
+    mapSectionElements(section, (el) => fill(el, item, ""))
+  );
   return {
     ...page,
     concept,
+    ...(sections ? { sections } : {}),
     ...(Object.keys(links).length ? { links } : {}),
   };
 };

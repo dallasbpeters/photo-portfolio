@@ -1,4 +1,4 @@
-import { mapChildren } from "./conceptSlots.js";
+import { everyElement, mapChildren } from "./conceptSlots.js";
 import type { PageContentSection } from "./pageSections.js";
 import type { ReviewConceptElement } from "./reviewConcept.js";
 import { mapStageElements } from "./sanityElements.js";
@@ -93,4 +93,16 @@ export const findSectionParent = (
     mapSectionElements(section, visit(null));
   }
   return found;
+};
+
+/** Every element's id in the page's sections, however deep it sits. */
+export const sectionElementIds = (sections: PageContentSection[]): string[] => {
+  const tops: ReviewConceptElement[] = [];
+  for (const section of sections) {
+    mapSectionElements(section, (element) => {
+      tops.push(element);
+      return element;
+    });
+  }
+  return everyElement(tops).map((element) => element.id);
 };

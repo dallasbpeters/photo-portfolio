@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { bindPage } from "../../config/cmsBinding.js";
 import { styledPage } from "../../config/kitStyledPage.js";
 import { type PageDesign, pageDesignOf } from "../../config/pageDesign.js";
 import { sitePageId } from "../../config/sanityPage.js";
@@ -7,6 +8,7 @@ import { loadKit } from "./brandKitStore.js";
 import type { getSql } from "./db.js";
 import { slugify } from "./pages.js";
 import { sanityQuery, writeConfig } from "./sanityPages.js";
+import { loadBoardCms } from "./siteCms.js";
 
 /**
  * A board's website, live: each page switched on in the builder (route.live)
@@ -147,6 +149,35 @@ const withSanity = async (found: LivePage): Promise<PageDesign> => {
   }
 };
 
+/**
+ * The page with its CMS content in: collection lists repeated over their
+ * published items, layers filled from their fields, and a collection page
+ * drawn with its first published item, as the builder's Preview draws it.
+ */
+const withCms = async (
+  sql: Sql,
+  boardId: string,
+  page: PageDesign
+): Promise<PageDesign> => {
+  if (!page.cms) {
+    return page;
+  }
+  try {
+    const content = await loadBoardCms(sql, boardId);
+    const { pageOf } = page.cms;
+    const item = pageOf
+      ? ([...content.items]
+          .filter((i) => i.collectionId === pageOf && i.status === "published")
+          .sort((a, b) => a.sortOrder - b.sortOrder)[0] ?? null)
+      : null;
+    return bindPage(page, content, item);
+  } catch (error) {
+    // The page still draws, as designed, when the CMS can't be read.
+    console.error("[site] CMS read failed", error);
+    return page;
+  }
+};
+
 /** GET /api/site?site=&page=: a live page, ready to draw. Public. */
 export const handleLiveSite = async (
   sql: Sql,
@@ -159,7 +190,7 @@ export const handleLiveSite = async (
   if (!found) {
     return res.status(404).json({ error: "Page not found" });
   }
-  const page = await withSanity(found);
+  const page = await withCms(sql, found.boardId, await withSanity(found));
   const kit = page.kitId ? await loadKit(sql, page.kitId) : null;
   res.setHeader("Cache-Control", "public, max-age=0, s-maxage=60");
   return res.status(200).json({

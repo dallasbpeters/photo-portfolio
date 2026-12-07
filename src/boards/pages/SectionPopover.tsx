@@ -15,6 +15,7 @@ import {
 import { ReviewConceptElementFields } from "../../components/admin/ReviewConceptElementFields";
 import { StackEditedElsewhere } from "../../components/admin/stackPanel";
 import { useDraggablePanel } from "../hooks/useDraggablePanel";
+import { CmsSectionFields } from "./cms/CmsLayerFields";
 import { SectionFields } from "./SectionFields";
 import type { usePageCanvas } from "./usePageCanvas";
 import "./SectionPopover.css";
@@ -222,6 +223,9 @@ function PickPanel({
           <X size={14} />
         </button>
       </header>
+      {element ? (
+        <CmsSectionFields editor={editor} elementId={element.id} />
+      ) : null}
       {element ? (
         <ReviewConceptElementFields
           brandDoc={editor.doc}

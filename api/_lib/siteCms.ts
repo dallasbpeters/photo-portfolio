@@ -100,6 +100,23 @@ export const loadCms = async (sql: Sql, boardId: string): Promise<CmsDto> => {
   return { collections, items };
 };
 
+/** The board's own collections and items, with Sanity's when it has one. */
+export const loadBoardCms = async (
+  sql: Sql,
+  boardId: string
+): Promise<CmsDto> => {
+  const [own, sanity] = await Promise.all([
+    loadCms(sql, boardId),
+    loadSanityCms(),
+  ]);
+  return sanity
+    ? {
+        collections: [...own.collections, ...sanity.collections],
+        items: [...own.items, ...sanity.items],
+      }
+    : own;
+};
+
 const isUniqueViolation = (error: unknown): boolean =>
   typeof error === "object" &&
   error !== null &&
@@ -244,18 +261,7 @@ export const handleCms = async (
     return res.status(404).json({ error: "Board not found" });
   }
   if (req.method === "GET") {
-    const [own, sanity] = await Promise.all([
-      loadCms(sql, boardId),
-      loadSanityCms(),
-    ]);
-    return res.status(200).json(
-      sanity
-        ? {
-            collections: [...own.collections, ...sanity.collections],
-            items: [...own.items, ...sanity.items],
-          }
-        : own
-    );
+    return res.status(200).json(await loadBoardCms(sql, boardId));
   }
   if (req.method !== "POST") {
     res.setHeader("Allow", "GET, POST");

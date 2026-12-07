@@ -5,6 +5,14 @@ import {
   cmsPropsOf,
   cmsPropTarget,
 } from "../../../../config/cmsProps.js";
+import { createConceptElement } from "../../../../config/conceptDefaults.js";
+import type { PageContentSection } from "../../../../config/pageSections.js";
+import type { ReviewConceptElement } from "../../../../config/reviewConcept.js";
+import {
+  findSectionElement,
+  mapSectionElements,
+  patchSectionElement,
+} from "../../../../config/sectionElements.js";
 import { PageNumber, PageSelect } from "../PageFields";
 import { PageSection } from "../PageSection";
 import type { usePageCanvas } from "../usePageCanvas";
@@ -24,16 +32,104 @@ type Editor = ReturnType<typeof usePageCanvas>;
 
 const NONE = "__none";
 
-/**
- * The selected layer's place in the CMS, Framer style: a group can be a
- * collection list, and a layer inside one (or on a collection page) can
- * show a field and link to the item.
- */
+/** A layer to wire to the CMS, wherever on the page it sits. */
+interface CmsSpot {
+  element: ReviewConceptElement;
+  /** Puts it in a new collection list; null where that can't be done. */
+  repeat: ((collectionId: string) => void) | null;
+  /** The top layers around it, to find the collection list it sits in. */
+  tops: readonly ReviewConceptElement[];
+}
+
+/** The selected canvas layer's place in the CMS (CmsFields). */
 export function CmsLayerFields({ editor }: { editor: Editor }) {
+  const { element } = editor;
+  if (!element) {
+    return null;
+  }
+  const isRoot = editor.elements.some((el) => el.id === element.id);
+  return (
+    <CmsFields
+      editor={editor}
+      spot={{
+        element,
+        repeat:
+          isRoot && element.kind !== "group" ? editor.repeatSelected : null,
+        tops: editor.all,
+      }}
+    />
+  );
+}
+
+/** Every top layer in the page's sections: slots, chapters, the Stage. */
+const sectionTops = (sections: PageContentSection[]) => {
+  const tops: ReviewConceptElement[] = [];
+  for (const section of sections) {
+    mapSectionElements(section, (el) => {
+      tops.push(el);
+      return el;
+    });
+  }
+  return tops;
+};
+
+/**
+ * A component in a section's slot or a Story chapter, in the CMS: the same
+ * fields a canvas layer has. One straight in a slot can repeat per item.
+ */
+export function CmsSectionFields({
+  editor,
+  elementId,
+}: {
+  editor: Editor;
+  elementId: string;
+}) {
+  const sections = editor.page.sections ?? [];
+  const element = findSectionElement(sections, elementId);
+  if (!element) {
+    return null;
+  }
+  const tops = sectionTops(sections);
+  const isTop = tops.some((el) => el.id === elementId);
+  const repeat = (collectionId: string) => {
+    const group = createConceptElement("group", editor.doc);
+    const wrapped: ReviewConceptElement = {
+      ...group,
+      group: { ...(group.group ?? { elements: [] }), elements: [element] },
+    };
+    const cms = withList(editor.resolved.cms, group.id, {
+      collectionId,
+      limit: 10,
+    });
+    editor.write({
+      ...editor.resolved,
+      ...(cms ? { cms } : {}),
+      sections: patchSectionElement(sections, elementId, () => wrapped),
+    });
+  };
+  return (
+    <CmsFields
+      editor={editor}
+      spot={{
+        element,
+        repeat: isTop && element.kind !== "group" ? repeat : null,
+        tops,
+      }}
+    />
+  );
+}
+
+/**
+ * A layer's place in the CMS, Framer style: a group can be a collection
+ * list, and a layer inside one (or on a collection page) takes a field for
+ * each of its properties and can link to the item.
+ */
+function CmsFields({ editor, spot }: { editor: Editor; spot: CmsSpot }) {
   const cms = useSiteCms();
-  const { element, page, setCms } = editor;
+  const { page, setCms } = editor;
+  const { element } = spot;
   const collections = cms?.content?.collections ?? [];
-  if (!(element && cms)) {
+  if (!cms) {
     return null;
   }
   if (!collections.length) {
@@ -50,12 +146,11 @@ export function CmsLayerFields({ editor }: { editor: Editor }) {
   const own = page.cms;
   const list = own?.lists[element.id];
   const around =
-    listAround(editor.all, element.id, own?.lists ?? {})?.collectionId ??
+    listAround(spot.tops, element.id, own?.lists ?? {})?.collectionId ??
     own?.pageOf;
   const source = collections.find((c) => c.id === around);
-  const isRoot = editor.elements.some((el) => el.id === element.id);
   return (
-    <PageSection open={Boolean(list || source)} title="CMS">
+    <PageSection open title="CMS">
       {element.kind === "group" ? (
         <CollectionList
           collections={collections}
@@ -94,11 +189,7 @@ export function CmsLayerFields({ editor }: { editor: Editor }) {
           />
         </>
       ) : (
-        <RepeatOrHint
-          collections={collections}
-          editor={editor}
-          isRoot={isRoot}
-        />
+        <RepeatOrHint collections={collections} repeat={spot.repeat} />
       )}
     </PageSection>
   );
@@ -110,22 +201,19 @@ export function CmsLayerFields({ editor }: { editor: Editor }) {
  */
 function RepeatOrHint({
   collections,
-  editor,
-  isRoot,
+  repeat,
 }: {
   collections: readonly CmsCollection[];
-  editor: Editor;
-  isRoot: boolean;
+  repeat: CmsSpot["repeat"];
 }) {
-  const repeats = isRoot && editor.element?.kind !== "group";
   return (
     <>
-      {repeats ? (
+      {repeat ? (
         <PageSelect
           label="Repeat for each item in"
           onChange={(id) => {
             if (id !== NONE) {
-              editor.repeatSelected(id);
+              repeat(id);
             }
           }}
           options={[
@@ -136,7 +224,7 @@ function RepeatOrHint({
         />
       ) : null}
       <p className="page-builder__hint">
-        {repeats
+        {repeat
           ? "Repeat it for a collection's items, or make the page a collection page, then pick a field for each of its properties."
           : "To show content here, put this layer in a collection list or make the page a collection page."}
       </p>

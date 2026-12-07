@@ -146,3 +146,76 @@ it("shows the CMS group on a layer before the site has a collection", async () =
     )
     .toBeVisible();
 });
+
+it("repeats a card in a section for each item, its title from the CMS", async () => {
+  await page.viewport(1440, 1000);
+  store = {
+    collections: [{ fields: [], id: "wire", name: "The Wire", slug: "wire" }],
+    items: [1, 2].map((n) => ({
+      collectionId: "wire",
+      id: `item-${n}`,
+      slug: `story-${n}`,
+      sortOrder: n,
+      status: "published" as const,
+      title: `Story ${n}`,
+      values: {},
+    })),
+  };
+  const card = {
+    ...createConceptElement("card"),
+    id: "wire-card",
+    text: "Designed title\nDesigned body",
+  };
+  await mount(
+    {
+      ...design,
+      concept: { ...createConcept(), elements: [] },
+      sections: [
+        {
+          anchor: "wire",
+          body: "",
+          eyebrow: "",
+          heading: "The Wire",
+          href: "",
+          id: "wire",
+          linkLabel: "",
+          placement: "section",
+          slot: { elements: [card] },
+        },
+      ],
+    },
+    { boardId: "board" }
+  );
+  const drawn = host.querySelector<HTMLElement>(
+    '.site-section#wire [data-element-id="wire-card"]'
+  );
+  if (!drawn) {
+    throw new Error("The card is not on the canvas");
+  }
+  drawn.scrollIntoView();
+  const box = drawn.getBoundingClientRect();
+  await act(() => {
+    (drawn.querySelector("strong") ?? drawn).dispatchEvent(
+      new PointerEvent("pointerdown", {
+        bubbles: true,
+        button: 0,
+        clientX: box.left + 20,
+        clientY: box.top + 20,
+      })
+    );
+  });
+  await choose("Repeat for each item in", "The Wire");
+  const group = latest?.sections?.[0]?.slot?.elements[0];
+  expect(group?.kind).toBe("group");
+  expect(group?.group?.elements[0]?.id).toBe("wire-card");
+  expect(latest?.cms?.lists[group?.id ?? ""]).toEqual({
+    collectionId: "wire",
+    limit: 10,
+  });
+  await choose("Title from", "Title");
+  expect(latest?.cms?.props?.["wire-card"]).toEqual({ title: "title" });
+  // Preview draws one card per published item, each with its own title.
+  await click("button", "Preview");
+  await expect.element(page.getByText("Story 1")).toBeVisible();
+  await expect.element(page.getByText("Story 2")).toBeVisible();
+});
