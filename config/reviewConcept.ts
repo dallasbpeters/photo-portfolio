@@ -169,11 +169,7 @@ export interface ReviewConceptElement
   checked?: boolean;
   checkSize?: number;
   color: string;
-  /**
-   * Cards: where their content sits when the card is taller than it: at the
-   * top (the default), the middle, the bottom, or spread with the header at
-   * the top and the footer at the bottom.
-   */
+  /** Cards: where content sits in a taller card (conceptContentAlign.ts). */
   contentAlign?: ConceptContentAlign;
   /** Cards and panels: a line between their slots. */
   dividers?: boolean;
@@ -209,10 +205,7 @@ export interface ReviewConceptElement
   hover?: ConceptHover;
   /** Where it goes when clicked (conceptLink.ts), and whether in a new tab. */
   href?: string;
-  /**
-   * The icon's color and size (both icons, where there are two); default to
-   * the text color, and to 1.5× type on a card, type size elsewhere.
-   */
+  /** Both icons' color and size; text color, 1.5× type on a card, else type. */
   iconColor?: string;
   /** Buttons, badges and tags: an icon after the text (a chevron, a ×). */
   iconEndName?: ReviewConceptIcon;
@@ -239,10 +232,7 @@ export interface ReviewConceptElement
   menuLook?: ConceptMenuLook;
   newTab?: true;
   options?: string[];
-  /**
-   * The settings this element has set itself while following a kit style;
-   * every other style setting comes from the style (see conceptStyle.ts).
-   */
+  /** Settings set here while following a kit style (conceptStyle.ts). */
   overrides?: ConceptStyleKey[];
   paddingX: number;
   paddingY: number;

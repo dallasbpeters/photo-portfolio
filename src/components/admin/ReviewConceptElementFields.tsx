@@ -640,6 +640,7 @@ export function ReviewConceptElementFields({
               brandDoc={brandDoc}
               element={element}
               onChange={onChange}
+              showContentAlign={canEditProp("contentAlign")}
               showFullHeight={canEditProp("fullHeight")}
               showPaddingX={canEditProp("paddingX")}
               showPaddingY={canEditProp("paddingY")}
@@ -706,8 +707,7 @@ export function ReviewConceptElementFields({
                 ))}
               </ConceptGroup>
             ) : null}
-            {/* In the kit, a panel's or card's starting items are set here too
-              (ConceptStyleLook.contents). */}
+            {/* In the kit, a holder's starting items too (ConceptStyleLook). */}
             {lookOnly &&
             !hasSlots(element.kind) &&
             element.kind !== "group" ? null : (

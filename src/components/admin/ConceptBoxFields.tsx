@@ -23,6 +23,7 @@ export function BoxGroup({
   brandDoc,
   element,
   onChange,
+  showContentAlign = true,
   showFullHeight = true,
   showPaddingX = true,
   showPaddingY = true,
@@ -31,6 +32,8 @@ export function BoxGroup({
   brandDoc?: BrandKitDoc | null;
   element: ReviewConceptElement;
   onChange: (patch: Partial<ReviewConceptElement>) => void;
+  /** A card's Content (where its title, words and slots sit). */
+  showContentAlign?: boolean;
   showFullHeight?: boolean;
   showPaddingX?: boolean;
   showPaddingY?: boolean;
@@ -39,6 +42,7 @@ export function BoxGroup({
   const id = useId();
   const inColumn = useContext(SlotLayoutContext) === "column";
   const fullHeight = showFullHeight && !inColumn;
+  const contentAlign = showContentAlign && element.kind === "card";
   const look =
     element.kind === "card" ? (
       <CardLookFields
@@ -47,7 +51,9 @@ export function BoxGroup({
         onChange={onChange}
       />
     ) : null;
-  if (!(fullHeight || showPaddingX || showPaddingY || showRadius)) {
+  if (
+    !(fullHeight || contentAlign || showPaddingX || showPaddingY || showRadius)
+  ) {
     return look;
   }
   return (
@@ -91,7 +97,7 @@ export function BoxGroup({
               Full height
             </label>
           )}
-        {element.kind === "card" ? (
+        {contentAlign ? (
           <ConceptField label="Content">
             <ConceptSelect
               label="Card content"
