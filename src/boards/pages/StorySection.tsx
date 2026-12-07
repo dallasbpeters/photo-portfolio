@@ -5,6 +5,10 @@ import type { PageContentSection } from "../../../config/pageSections.js";
 import type { StoryChapter } from "../../../config/pageStory.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { fontSheet } from "../../../config/sectionFont.js";
+import {
+  optimizedAbsoluteSrc,
+  PAGE_IMAGE_WIDTH,
+} from "../../components/OptimizedImage";
 import { Slot } from "../../components/review/ConceptSlotsView";
 import { ConceptWords } from "../../components/review/ConceptWords";
 import { ReviewConceptElementView } from "../../components/review/ReviewConceptElementView";
@@ -121,7 +125,7 @@ export function StorySection({
           <div
             className="site-section__image"
             style={{
-              backgroundImage: `url("${encodeURI(section.image.url)}")`,
+              backgroundImage: `url("${optimizedAbsoluteSrc(encodeURI(section.image.url), PAGE_IMAGE_WIDTH)}")`,
               backgroundPosition: section.image.position,
               backgroundSize: section.image.fit,
               opacity: section.image.opacity / 100,

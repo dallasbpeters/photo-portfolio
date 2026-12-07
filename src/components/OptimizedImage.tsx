@@ -99,6 +99,26 @@ export const optimizedImageSrc = (
   quality = 80
 ): string => (isOptimizable(src) ? optimizedUrl(src, width, quality) : src);
 
+/**
+ * The optimized address in full, with this site's origin: for markup that
+ * may be served from another host (a published or exported page), where a
+ * bare /_vercel/image path would point at that host instead.
+ */
+export const optimizedAbsoluteSrc = (
+  src: string,
+  width: number,
+  quality = 75
+): string => {
+  const optimized = optimizedImageSrc(src, width, quality);
+  return optimized === src || typeof window === "undefined"
+    ? optimized
+    : new URL(optimized, window.location.origin).href;
+};
+
+/** Widths for pictures drawn in a page: a full-width one, and a card's. */
+export const PAGE_IMAGE_WIDTH = 1920;
+export const CARD_IMAGE_WIDTH = 1200;
+
 interface OptimizedImageProps
   extends Omit<ImgHTMLAttributes<HTMLImageElement>, "srcSet"> {
   alt: string;

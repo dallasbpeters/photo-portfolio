@@ -23,6 +23,10 @@ import { SiteMarkupContext } from "../../components/review/siteStates";
 import { stageCardMarkup } from "../../components/review/stageCardMarkup";
 import { StageMenu } from "../../vendor/stageMenu/index.js";
 import "../../components/review/stageCard.css";
+import {
+  optimizedAbsoluteSrc,
+  PAGE_IMAGE_WIDTH,
+} from "../../components/OptimizedImage";
 import { ReviewConceptElementView } from "../../components/review/ReviewConceptElementView";
 import { PageSectionShader } from "./PageSectionShader";
 import { PageView } from "./pageView";
@@ -245,7 +249,7 @@ export function PageSectionsView({
                   aria-hidden="true"
                   className="site-section__image"
                   style={{
-                    backgroundImage: `url("${encodeURI(section.image.url)}")`,
+                    backgroundImage: `url("${optimizedAbsoluteSrc(encodeURI(section.image.url), PAGE_IMAGE_WIDTH)}")`,
                     backgroundPosition: section.image.position,
                     backgroundSize: section.image.fit,
                     opacity: section.image.opacity / 100,

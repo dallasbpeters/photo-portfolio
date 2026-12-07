@@ -6,6 +6,7 @@ import {
 } from "../../../config/conceptVideo.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { bindVideoPlayer } from "../../sites/videoRuntime";
+import { optimizedAbsoluteSrc, PAGE_IMAGE_WIDTH } from "../OptimizedImage";
 
 /** The brand's logo at its height, or a stand-in until one is chosen. */
 export function LogoPreview({
@@ -55,7 +56,7 @@ export function ImagePreview({
       // Nominal: the layer's box sizes it (.concept-image).
       height={480}
       loading="lazy"
-      src={element.imageUrl}
+      src={optimizedAbsoluteSrc(element.imageUrl, PAGE_IMAGE_WIDTH)}
       style={fitted}
       width={640}
     />
@@ -107,7 +108,12 @@ export function VideoPreview({
         loop={loop}
         muted={muted}
         playsInline
-        poster={element.videoPoster}
+        // A small copy of the poster: the original was several megabytes.
+        poster={
+          element.videoPoster
+            ? optimizedAbsoluteSrc(element.videoPoster, PAGE_IMAGE_WIDTH)
+            : undefined
+        }
         preload="metadata"
         src={element.videoUrl}
         style={{ objectFit: element.videoFit ?? "cover" }}

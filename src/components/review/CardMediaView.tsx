@@ -6,6 +6,7 @@ import {
   cardRingCss,
 } from "../../../config/cardLook.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
+import { CARD_IMAGE_WIDTH, optimizedAbsoluteSrc } from "../OptimizedImage";
 import "./CardLook.css";
 
 /** The card's border width: its ring's, its own, or the 1px every card has. */
@@ -61,7 +62,13 @@ export function CardMediaView({
         <video autoPlay loop muted playsInline src={media.url} style={fit} />
       ) : (
         // biome-ignore lint/correctness/useImageSize: sized by its box (CardLook.css), whatever the picture's own size
-        <img alt="" src={media.url} style={fit} />
+        <img
+          alt=""
+          decoding="async"
+          loading="lazy"
+          src={optimizedAbsoluteSrc(media.url, CARD_IMAGE_WIDTH)}
+          style={fit}
+        />
       )}
     </div>
   );
