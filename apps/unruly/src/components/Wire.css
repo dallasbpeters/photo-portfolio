@@ -6,7 +6,7 @@
  */
 
 .wire {
-  gap: 2rem;
+  gap: var(--space-8, 2rem);
 }
 
 /* The board's type: Bebas Neue for headlines, Public Sans for the rest. */
@@ -40,7 +40,7 @@
 .wire__list {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
+  gap: var(--space-4, 0.5rem);
 }
 
 /* The headlines in the board's display face, at the board's size. */
@@ -73,7 +73,7 @@
 .wire .wire__story [data-slot="header"] {
   flex-direction: column-reverse;
   flex-wrap: nowrap;
-  gap: 0.5rem;
+  gap: var(--space-4, 0.5rem);
   align-items: flex-start;
 }
 
@@ -98,14 +98,14 @@
 .wire__pattern .card-article-title__slots,
 .wire__story .card-page-article__slots {
   display: grid;
-  gap: 0.75rem;
+  gap: var(--space-5, 0.75rem);
 }
 
 .wire__pattern [data-layout="row"],
 .wire__story [data-layout="row"] {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--space-4, 0.5rem);
   align-items: center;
 }
 

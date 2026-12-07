@@ -8,7 +8,7 @@
 
 .sign-in__card {
   display: grid;
-  gap: 1rem;
+  gap: var(--space-6, 1rem);
   align-content: center;
   justify-self: center;
   width: min(24rem, 100%);
@@ -19,7 +19,7 @@
   display: block;
   width: 11rem;
   height: auto;
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-6, 1rem);
 }
 
 .sign-in__error {

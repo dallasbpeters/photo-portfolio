@@ -11,12 +11,16 @@
  * (scripts/sync-kit.ts) share it.
  */
 
+import { DEFAULT_SPACING, spacingTokens, tokenize } from "./kitTokens.ts";
+
 export interface FeedKit {
   components: { source: { className?: string; css: string } }[];
   fonts: string[];
   logos?: { label: string; url: string }[];
   name: string;
   slug: string;
+  /** The kit's spacing steps in px (its type scale's spacing). */
+  spacing?: number[];
   updatedAt?: string;
 }
 
@@ -48,8 +52,12 @@ export const kitCss = (kit: FeedKit): string => {
   // app's own text.
   const display = faceOf(kit, "text-primary");
   const text = faceOf(kit, "button-primary");
+  const spacing = kit.spacing?.filter((n) => n > 0).length
+    ? (kit.spacing ?? []).filter((n) => n > 0)
+    : DEFAULT_SPACING;
   const root = [
     ...[...paints].map(([id, value]) => `  --kit-${id}: ${value};`),
+    ...spacingTokens(spacing),
     ...(display ? [`  --kit-font-display: ${display};`] : []),
     ...(text ? [`  --kit-font-text: ${text};`] : []),
   ];
@@ -57,7 +65,7 @@ export const kitCss = (kit: FeedKit): string => {
     `/* Generated from the ${kit.name} brand kit${kit.updatedAt ? `, ${kit.updatedAt}` : ""}. Do not edit. */`,
     ...kit.fonts.map((url) => `@import url(${JSON.stringify(url)});`),
     `:root {\n${root.join("\n")}\n}`,
-    ...kit.components.map(({ source }) => source.css.trim()),
+    ...kit.components.map(({ source }) => tokenize(source.css.trim(), spacing)),
     "",
   ].join("\n");
 };
