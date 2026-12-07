@@ -5,7 +5,9 @@ import type { PageDesign } from "../../config/pageDesign.js";
 import type { PageRoute } from "../../config/pageRoute.js";
 import { paletteProperties } from "../../config/paletteBinding.js";
 import { apiBase } from "../services/portfolioService";
-import { renderSitePage } from "../sites/renderSitePage";
+
+/** The renderer, fetched alongside the page's data rather than after it. */
+const renderer = () => import("../sites/renderSitePage");
 
 /**
  * A board's live website page, at /s/<site>/<page>/ (api/_lib/liveSite.ts):
@@ -32,7 +34,11 @@ export function LiveSitePage() {
     let current = true;
     const load = async () => {
       const query = new URLSearchParams({ page, site });
-      const res = await fetch(`${apiBase()}/api/site?${query}`);
+      // The renderer's code and the page's data load at the same time.
+      const [res, { renderSitePage }] = await Promise.all([
+        fetch(`${apiBase()}/api/site?${query}`),
+        renderer(),
+      ]);
       if (!res.ok) {
         throw new Error(
           res.status === 404 ? "Page not found" : "Couldn't load this page"
@@ -46,6 +52,9 @@ export function LiveSitePage() {
           return route ? livePath(loaded.site, route.slug, route.home) : "#";
         },
         paletteStyle: paletteProperties(loaded.palette),
+        // The finished page loads its own fonts: waiting for them here only
+        // held back its first paint.
+        quickPreview: true,
         siteName: loaded.page.route.title || loaded.site,
       });
       if (!current) {
