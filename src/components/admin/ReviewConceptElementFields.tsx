@@ -35,6 +35,7 @@ import { ConceptGridItemFields } from "./ConceptGridItemFields";
 import { ConceptMediaFields } from "./ConceptImageFields";
 import { LogoGroup } from "./ConceptLogoFields";
 import { MenuGroup } from "./ConceptMenuFields";
+import { ConceptOptionsField } from "./ConceptOptionsField";
 import { ConceptSlotFields, SlotFields } from "./ConceptSlotFields";
 import { StyleLink, StylePicker } from "./ConceptStyleLink";
 import { ConceptTableFields } from "./ConceptTableFields";
@@ -169,22 +170,10 @@ function ContentGroup({
         </ConceptField>
       ) : null}
       {OPTION_KINDS.has(element.kind) && canEditProp("options") ? (
-        <ConceptField label="Options, comma separated" wide>
-          <Input
-            aria-label="Options, comma separated"
-            onChange={(event) =>
-              onChange({
-                options: event.target.value
-                  .split(",")
-                  .map((item) => item.trim())
-                  .filter(Boolean)
-                  .slice(0, 8),
-              })
-            }
-            size="sm"
-            value={(element.options ?? []).join(", ")}
-          />
-        </ConceptField>
+        <ConceptOptionsField
+          element={element}
+          onChange={(options) => onChange({ options })}
+        />
       ) : null}
       {element.kind === "input" && canEditProp("inputType") ? (
         <ConceptField label="Input type">

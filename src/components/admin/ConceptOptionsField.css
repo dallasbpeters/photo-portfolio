@@ -1,0 +1,27 @@
+/* A select's options, tabs' tabs or a menu's items, one row each. */
+.concept-options {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: calc(var(--spacing) * 1.5);
+  min-width: 0;
+}
+.concept-options__title {
+  font-size: var(--text-xs-ui);
+  color: color-mix(in oklch, currentColor 55%, transparent);
+}
+.concept-options__list {
+  display: grid;
+  gap: var(--spacing);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.concept-options__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  gap: calc(var(--spacing) * 1.5);
+  align-items: center;
+}
+.concept-options > button {
+  justify-self: start;
+}
