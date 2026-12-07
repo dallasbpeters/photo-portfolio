@@ -136,11 +136,12 @@ export function PageInsertPanel({
     })
   );
   const sections = [
+    // First: a page is built from sections, and the lists below are long.
+    { open: true, tiles: sectionTiles(), title: "Sections" },
     { open: true, tiles: siteTiles, title: "Site components" },
     { open: true, tiles: kitTiles, title: "Brand components" },
     { open: true, tiles: canvasTiles, title: "Canvas components" },
     { open: true, tiles: basicTiles, title: "Elements" },
-    { open: true, tiles: sectionTiles(), title: "Sections" },
     { open: false, tiles: shaderTiles, title: "Shaders" },
   ];
   return (

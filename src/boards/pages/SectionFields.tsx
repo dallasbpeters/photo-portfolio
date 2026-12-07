@@ -1,6 +1,5 @@
 import type { PageContentSection } from "../../../config/pageSections.js";
-import { defaultSky } from "../../../config/pageSky.js";
-import { defaultStory, MAX_STORY_COLORS } from "../../../config/pageStory.js";
+import { MAX_STORY_COLORS } from "../../../config/pageStory.js";
 import { cleanSectionFont } from "../../../config/sectionFont.js";
 import { SlotFields } from "../../components/admin/ConceptSlotFields";
 import { ColorWell } from "../ColorWell";
@@ -16,6 +15,7 @@ import { SectionTextField } from "./SectionTextField";
 import { SkyFields } from "./SkyFields";
 import { StageHeaderFields } from "./StageHeaderFields";
 import { StoryFields } from "./StoryFields";
+import { placedAs } from "./sectionInsert";
 import type { usePageCanvas } from "./usePageCanvas";
 import { intoSection, useWriteForPage } from "./useWriteForPage";
 import { WriteForPage } from "./WriteForPage";
@@ -28,44 +28,6 @@ const FONT_TITLES = {
   headingFont: "Heading font",
 } as const;
 
-/**
- * The sections with one given a new placement. A page has one hero and one
- * Stage header: taking either moves the one that had it below the canvas.
- */
-const placedAs = (
-  sections: PageContentSection[],
-  id: string,
-  value: string,
-  /** A new Story's particle colors: the brand kit's. */
-  storyColors: string[] = []
-): PageContentSection[] => {
-  const placement: PageContentSection["placement"] =
-    value === "hero" ||
-    value === "stage" ||
-    value === "footer" ||
-    value === "story" ||
-    value === "sky"
-      ? value
-      : "section";
-  const single =
-    placement === "hero" || placement === "stage" || placement === "sky";
-  return sections.map((s) => {
-    if (s.id === id) {
-      return {
-        ...s,
-        placement,
-        ...(placement === "stage" ? { stage: s.stage ?? {} } : {}),
-        ...(placement === "story"
-          ? { story: s.story ?? { ...defaultStory(), colors: storyColors } }
-          : {}),
-        ...(placement === "sky" ? { sky: s.sky ?? defaultSky() } : {}),
-      };
-    }
-    return single && s.placement === placement
-      ? { ...s, placement: "section" }
-      : s;
-  });
-};
 /**
  * One section's fields: its type, then what that type has (words, slot,
  * look; a Story's chapters; a Sky's clouds; the Stage header's cards). The

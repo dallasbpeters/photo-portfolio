@@ -24,6 +24,7 @@ vi.mock("../../../../src/boards/brand/ActiveBrand", async (importOriginal) => ({
 }));
 
 const PRICING = /Pricing \(plans\)/;
+const STORY = /Story \(particles on scroll\)/;
 
 // The CMS API, kept in memory: ids are handed out as the server would.
 let store: CmsContent;
@@ -440,4 +441,17 @@ it("puts a card's Category into the badge inside it", async () => {
   await expect
     .poll(() => host.querySelector(".site-section#desk")?.textContent ?? "")
     .toContain("Vendor claim");
+});
+
+it("lists every section type first in Insert, Story included", async () => {
+  await page.viewport(1440, 900);
+  await mount(design, { boardId: "board" });
+  await click("tab", "Insert");
+  const groups = [
+    ...host.querySelectorAll(".page-builder__insert-panel summary"),
+  ].map((summary) => summary.textContent?.trim());
+  expect(groups[0]).toBe("Sections");
+  await act(() => page.getByRole("button", { name: STORY }).first().click());
+  expect(latest?.sections?.at(-1)?.placement).toBe("story");
+  expect(latest?.sections?.at(-1)?.story).toBeDefined();
 });
