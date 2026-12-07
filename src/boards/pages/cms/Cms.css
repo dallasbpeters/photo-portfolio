@@ -500,6 +500,11 @@
   gap: 0.5rem;
   align-items: center;
 }
+.cms-item__color-value {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--cms-muted);
+}
 .cms-item__color input[type="color"] {
   width: 2rem;
   height: 2rem;

@@ -8,6 +8,8 @@ import type {
 } from "../../../../config/cmsModel.js";
 import { slugify } from "../../../../config/pageRoute.js";
 import type { NewItem } from "../../../services/siteCmsService";
+import { ColorWell } from "../../ColorWell";
+import { isTransparent } from "../../drawing/drawing";
 import { CmsRichEditor } from "./CmsRichEditor";
 
 /**
@@ -81,21 +83,18 @@ function FieldInput({
         </select>
       );
     case "color":
+      // The builder's own picker, with the brand's swatches. A plain color,
+      // never a palette token: an item is read by the live site as is.
       return (
         <span className="cms-item__color">
-          <input
-            aria-label={`${field.name} swatch`}
-            onChange={(e) => onChange(e.target.value)}
-            type="color"
-            value={text || "#000000"}
+          <ColorWell
+            allowNone
+            label={field.name}
+            noVars
+            onChange={(color) => onChange(isTransparent(color) ? null : color)}
+            value={text || "transparent"}
           />
-          <input
-            aria-label={field.name}
-            className="cms-item__input"
-            onChange={(e) => onChange(e.target.value || null)}
-            placeholder="#000000"
-            value={text}
-          />
+          <span className="cms-item__color-value">{text || "None"}</span>
         </span>
       );
     case "image":

@@ -25,6 +25,7 @@ const articles: CmsCollection = {
   fields: [
     { id: "body", name: "Body", type: "richText" },
     { id: "date", name: "Date", type: "date" },
+    { id: "accent", name: "Accent", type: "color" },
   ],
   id: "articles",
   name: "Articles",
@@ -165,6 +166,7 @@ it("keeps the collection's fields in Settings, and reorders them", async () => {
   expect((saved.at(-1) as CmsCollection).fields.map((f) => f.id)).toEqual([
     "date",
     "body",
+    "accent",
   ]);
 });
 
@@ -186,4 +188,19 @@ it("keeps the toolbar above the words, and wraps a long title", async () => {
   expect(box.height).toBeGreaterThan(
     Number.parseFloat(getComputedStyle(title.element()).lineHeight) * 1.5
   );
+});
+
+it("chooses a color field with the builder's color picker", async () => {
+  await page.viewport(1400, 900);
+  await show();
+  await page.getByRole("button", { name: ATLAS }).click();
+  const well = host?.querySelector<HTMLButtonElement>(
+    '.cms-item__color .color-well__swatch[aria-label="Accent"]'
+  );
+  expect(well).not.toBeNull();
+  expect(host?.querySelector('.cms-item input[type="color"]')).toBeNull();
+  await act(() => well?.click());
+  await expect
+    .poll(() => document.querySelector(".color-well__picker"))
+    .not.toBeNull();
 });
