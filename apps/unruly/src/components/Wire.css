@@ -31,16 +31,15 @@
 .wire__tabs,
 .wire__list {
   width: 100%;
-  max-width: 64rem;
 }
 
 .wire__pattern {
   width: 100%;
-  max-width: 60rem;
 }
 
 .wire__list {
   display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 0.5rem;
 }
 

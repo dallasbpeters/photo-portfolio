@@ -1,5 +1,7 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import type { BrandKitDoc } from "../../../config/brandKit.js";
+import { docsSlugOf } from "../../../config/docsSite.js";
+import { KIT_APPS } from "../../../config/kitApps.js";
 import { pageDesignOf } from "../../../config/pageDesign.js";
 import { PageDesignView } from "../../boards/pages/PageDesignView";
 import { livePath } from "../../pages/LiveSitePage";
@@ -13,6 +15,14 @@ const WIDTHS = [
   { label: "Tablet", width: 768 },
   { label: "Phone", width: 390 },
 ] as const;
+
+/** A website page's address on its live site, or null until it is live. */
+const liveHref = (page: ReturnType<typeof pageDesignOf>): string | null => {
+  const route = page?.route;
+  return route?.live && route.site
+    ? livePath(route.site, route.slug, route.home)
+    : null;
+};
 
 /** The box's width, kept as the window resizes. */
 function useWidth() {
@@ -36,22 +46,31 @@ function useWidth() {
  * Website slot from its board (Guide slot), shown live in a frame that can
  * be scrolled and clicked, at desktop, tablet or phone width. A page not yet
  * live is shown as drawn, with a word on how to make it run.
+ *
+ * Without a page in the slot: the app built from the kit (config/
+ * kitApps.ts), such as Pretext or Unruly Authors, running in the same
+ * frame; or else the kit's first website. Either must let dallaspeters.com
+ * frame it (frame-ancestors).
  */
-export function GuideWebsite({ doc }: { doc: BrandKitDoc }) {
+export function GuideWebsite({
+  doc,
+  kitName,
+}: {
+  doc: BrandKitDoc;
+  kitName: string;
+}) {
   const slot = doc.guideSlots.find((s) => s.slot === "website");
   const { item } = useSlotItem(slot?.boardId ?? null, slot?.itemId ?? "");
   const [shown, setShown] = useState<number>(WIDTHS[0].width);
   const box = useWidth();
-  if (!slot) {
+  const app = KIT_APPS[docsSlugOf(kitName)];
+  const demo = slot ? null : (app?.url ?? doc.websites[0] ?? null);
+  if (!(slot || demo)) {
     return null;
   }
   const page =
     item?.kind === "frame" ? pageDesignOf(item.config ?? null) : null;
-  const route = page?.route;
-  const href =
-    route?.live && route.site
-      ? livePath(route.site, route.slug, route.home)
-      : null;
+  const href = liveHref(page) ?? demo;
   // Drawn at its real width, scaled down to fit the guide's column.
   // Desktop fills the column: drawn at its width when that is wider than
   // a desktop screen, else at desktop width and scaled down to fit.
@@ -101,7 +120,7 @@ export function GuideWebsite({ doc }: { doc: BrandKitDoc }) {
             loading="lazy"
             src={href}
             style={{ width: drawn }}
-            title={`${slot.caption ?? item?.body ?? "The website"}, live`}
+            title={`${slot?.caption ?? item?.body ?? app?.title ?? "The website"}, live`}
           />
         ) : null}
         {!href && page ? (

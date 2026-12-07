@@ -12,7 +12,13 @@ const config: NextConfig = {
       headers: [
         { key: "X-Robots-Tag", value: "noindex, nofollow" },
         { key: "Referrer-Policy", value: "no-referrer" },
-        { key: "X-Frame-Options", value: "DENY" },
+        // Shown in its brand guide on dallaspeters.com (the Website
+        // section), as Pretext is; framed nowhere else.
+        {
+          key: "Content-Security-Policy",
+          value:
+            "frame-ancestors 'self' https://dallaspeters.com https://*.dallaspeters.com http://localhost:*",
+        },
       ],
       source: "/(.*)",
     },

@@ -1,7 +1,9 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Toaster } from "sonner";
+import { docsSlugOf } from "../../config/docsSite.js";
 import { parseFontRef } from "../../config/fontRef.js";
+import { KIT_APPS } from "../../config/kitApps.js";
 import {
   downloadDesignMd,
   GuideBarActions,
@@ -220,7 +222,11 @@ export function BrandGuidePage() {
       posts: authed || livePosts.length > 0,
       references: authed,
       stationery: sectionHasSlots(doc, "Stationery"),
-      website: sectionHasSlots(doc, "Website"),
+      // A page in the Website slot, or the kit's own website, running.
+      website:
+        sectionHasSlots(doc, "Website") ||
+        doc.websites.length > 0 ||
+        Boolean(KIT_APPS[docsSlugOf(kit.name)]),
     }
   );
   const lightLogo =
@@ -303,7 +309,7 @@ export function BrandGuidePage() {
           ) : null}
           <StationeryHub doc={doc} />
           <InUseHub doc={doc} />
-          <GuideWebsite doc={doc} />
+          <GuideWebsite doc={doc} kitName={kit.name} />
 
           <GuidePartHead count={parts.length} index={2} part={parts[2]} />
 

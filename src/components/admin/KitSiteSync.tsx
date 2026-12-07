@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { docsSlugOf } from "../../../config/docsSite.js";
+import { KIT_APPS, type KitApp } from "../../../config/kitApps.js";
 import { kitDiff, type RuleChange } from "../../../config/kitDiff.js";
 import { Button } from "../ui/button";
 import type { KitSaveState } from "./useKitAutosave";
@@ -14,25 +15,10 @@ import "./KitSiteSync.css";
  * a wait, not a deploy.
  */
 
-interface KitSite {
-  /** The app's own page showing the kit, when it has one. */
-  kitPage?: string;
-  name: string;
-  url: string;
-}
+type KitSite = KitApp;
 
 /** By the kit's docs slug (config/docsSite.ts docsSlugOf). */
-const SITES: Record<string, KitSite> = {
-  pretext: {
-    kitPage: "https://pretext.dallaspeters.com/#/kit",
-    name: "the demo",
-    url: "https://pretext.dallaspeters.com",
-  },
-  "unruly-authors": {
-    name: "the app",
-    url: "https://unruly-authors.vercel.app",
-  },
-};
+const SITES = KIT_APPS;
 const POLL_MS = 10_000;
 const MAX_POLLS = 12;
 const SYNCED_KEY = "kit-site-synced-at:";

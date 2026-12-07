@@ -59,7 +59,7 @@ const draw = async (live: boolean) => {
     root.render(
       <SWRConfig value={{ provider: () => new Map() }}>
         <MemoryRouter>
-          <GuideWebsite doc={doc} />
+          <GuideWebsite doc={doc} kitName="Viaskai" />
         </MemoryRouter>
       </SWRConfig>
     );
@@ -103,4 +103,54 @@ it("fills a column wider than a desktop screen", async () => {
     .toBe("1600px");
   const frame = host.querySelector<HTMLElement>(".guide-website__frame");
   expect(frame?.style.getPropertyValue("--site-scale")).toBe("1");
+});
+
+it("shows the app built from the kit when no page is in the Website slot", async () => {
+  const host = document.createElement("div");
+  host.style.width = "900px";
+  document.body.append(host);
+  const root = createRoot(host);
+  await act(async () => {
+    root.render(
+      <SWRConfig value={{ provider: () => new Map() }}>
+        <MemoryRouter>
+          <GuideWebsite
+            doc={{ ...EMPTY_KIT, websites: ["https://unruly-authors.com"] }}
+            kitName="Unruly Authors"
+          />
+        </MemoryRouter>
+      </SWRConfig>
+    );
+    await Promise.resolve();
+  });
+  expect(host.querySelector("iframe")?.getAttribute("src")).toBe(
+    "https://unruly-authors.vercel.app"
+  );
+});
+
+it("falls back to the kit's own website, and shows nothing with neither", async () => {
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  await act(async () => {
+    root.render(
+      <SWRConfig value={{ provider: () => new Map() }}>
+        <MemoryRouter>
+          <GuideWebsite
+            doc={{ ...EMPTY_KIT, websites: ["https://example.com/"] }}
+            kitName="Some Brand"
+          />
+        </MemoryRouter>
+      </SWRConfig>
+    );
+    await Promise.resolve();
+  });
+  expect(host.querySelector("iframe")?.getAttribute("src")).toBe(
+    "https://example.com/"
+  );
+  await act(async () => {
+    root.render(<GuideWebsite doc={EMPTY_KIT} kitName="Some Brand" />);
+    await Promise.resolve();
+  });
+  expect(host.querySelector("iframe")).toBeNull();
 });
