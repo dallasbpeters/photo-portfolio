@@ -246,8 +246,13 @@
 .cms-list__show {
   display: flex;
   gap: 0.25rem;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
 }
 .cms-list__chip {
+  position: relative;
   display: inline-flex;
   flex: 1;
   gap: 0.25rem;
@@ -266,7 +271,19 @@
   font-variant-numeric: tabular-nums;
   opacity: 0.7;
 }
-.cms-list__chip[aria-checked="true"] {
+/* The radio itself is hidden; the chip shows its state and its focus. */
+.cms-list__chip > input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+  opacity: 0;
+}
+.cms-list__chip:has(> input:focus-visible) {
+  outline: 2px solid var(--color-board-ink);
+  outline-offset: 1px;
+}
+.cms-list__chip:has(> input:checked) {
   color: var(--color-board-ink);
   background: var(--cms-soft);
   border-color: color-mix(in oklch, var(--color-board-ink) 30%, transparent);
@@ -393,12 +410,15 @@
 .cms-item__doc {
   display: grid;
   gap: 1rem;
-  max-width: 44rem;
+  max-width: 52rem;
   padding: 1.5rem 1.75rem 2rem;
 }
 .cms-item__title {
   width: 100%;
+  field-sizing: content;
+  min-height: 1lh;
   padding: 0;
+  resize: none;
   font: inherit;
   font-family: "Archivo", var(--font-sans);
   font-size: 1.625rem;
@@ -509,7 +529,6 @@
 
 /* The rich text field: its toolbar over a writing surface. */
 .cms-rich {
-  overflow: hidden;
   background: var(--color-board-surface);
   border: 1px solid var(--cms-line);
   border-radius: 0.5rem;
@@ -518,11 +537,10 @@
   border-color: color-mix(in oklch, var(--color-board-ink) 40%, transparent);
 }
 .cms-rich__bar {
-  position: sticky;
-  top: 2.75rem;
-  z-index: 1;
   background: var(--color-board-panel);
   border-block-end: 1px solid var(--cms-line);
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
 }
 .cms-rich__toolbar {
   display: flex;

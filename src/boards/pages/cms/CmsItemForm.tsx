@@ -275,7 +275,7 @@ export function CmsItemForm({
         </button>
       </div>
       <div className="cms-item__doc">
-        <input
+        <textarea
           aria-label="Title"
           className="cms-item__title"
           onChange={(e) => {
@@ -286,7 +286,14 @@ export function CmsItemForm({
               title,
             }));
           }}
+          // One line of words that wraps: Enter saves rather than breaks.
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+            }
+          }}
           placeholder="Untitled"
+          rows={1}
           value={draft.title}
         />
         <label className="cms-item__slug">

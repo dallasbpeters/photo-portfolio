@@ -167,3 +167,23 @@ it("keeps the collection's fields in Settings, and reorders them", async () => {
     "body",
   ]);
 });
+
+it("keeps the toolbar above the words, and wraps a long title", async () => {
+  await page.viewport(1400, 900);
+  await show();
+  await page.getByRole("button", { name: ATLAS }).click();
+  const bar = host?.querySelector(".cms-rich__toolbar");
+  const words = host?.querySelector(".cms-rich__content");
+  expect(words?.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+    (bar?.getBoundingClientRect().bottom ?? 0) - 1
+  );
+  const title = page.getByRole("textbox", { name: "Title" });
+  await userEvent.fill(
+    title,
+    "Atlas robot's new hand may outperform humanlike designs, and the factory economics behind it"
+  );
+  const box = title.element().getBoundingClientRect();
+  expect(box.height).toBeGreaterThan(
+    Number.parseFloat(getComputedStyle(title.element()).lineHeight) * 1.5
+  );
+});
