@@ -41,6 +41,7 @@ import {
 import { replaceLogoUrl } from "../_lib/replaceLogoUrl.js";
 import { withRequestIdentity } from "../_lib/requestIdentity.js";
 import { deleteLook, listLooks, saveLook } from "../_lib/savedLooks.js";
+import { handleSectionWords } from "../_lib/sectionWriter.js";
 import { signatureLogoPng } from "../_lib/signatureLogo.js";
 import { adoptSiteLogo } from "../_lib/siteLogo.js";
 import { fetchSitePage } from "../_lib/sitePage.js";
@@ -442,6 +443,11 @@ async function handleKitAction(
   // Ad copy in a kit's voice, for the creative editor (_lib/creativeCopy.ts).
   if (body.action === "copy") {
     await handleCopy(sql, body, res);
+    return true;
+  }
+  // A page section's words, written for its page and brand.
+  if (body.action === "section") {
+    await handleSectionWords(sql, body, res);
     return true;
   }
   // The brand's guidelines, written by Claude (_lib/brandGuidelines.ts).

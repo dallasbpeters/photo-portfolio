@@ -11,12 +11,14 @@ import { PageSection } from "./PageSection";
 import { SectionFields } from "./SectionFields";
 import { SharedSectionFields } from "./SharedSectionFields";
 import type { usePageCanvas } from "./usePageCanvas";
+import { intoSection, useWriteForPage } from "./useWriteForPage";
 
 type Editor = ReturnType<typeof usePageCanvas>;
 export function PageContentFields({ editor }: { editor: Editor }) {
   const sections = editor.page.sections ?? [];
   const [selected, select] = useState("");
   const [design, setDesign] = useState<SectionDesignId>("blank");
+  const writer = useWriteForPage(editor);
   const section = sections.find((s) => s.id === selected) ?? sections[0];
   const save = (all: PageContentSection[]) =>
     editor.write({ ...editor.resolved, sections: all });
@@ -37,32 +39,39 @@ export function PageContentFields({ editor }: { editor: Editor }) {
         />
         <button
           className="page-builder__button"
-          disabled={sections.length >= 32}
+          disabled={sections.length >= 32 || writer.busy}
           onClick={() => {
             const id = crypto.randomUUID();
             // A new section takes the page's section style, then the
             // design's words and components (config/sectionDesigns.ts).
-            save([
-              ...sections,
-              designedSection(
-                styledLikeThePage(
-                  {
-                    anchor: `section-${sections.length + 1}`,
-                    body: "",
-                    eyebrow: "",
-                    heading: "New section",
-                    href: "",
-                    id,
-                    linkLabel: "",
-                    placement: "section",
-                  },
-                  sections
-                ),
-                design,
-                editor.doc
+            const made = designedSection(
+              styledLikeThePage(
+                {
+                  anchor: `section-${sections.length + 1}`,
+                  body: "",
+                  eyebrow: "",
+                  heading: "New section",
+                  href: "",
+                  id,
+                  linkLabel: "",
+                  placement: "section",
+                },
+                sections
               ),
-            ]);
+              design,
+              editor.doc
+            );
+            save([...sections, made]);
             select(id);
+            // Then its sample words, rewritten for this brand and page.
+            if (design !== "blank") {
+              void writer.write(
+                made,
+                { after: [], before: sections },
+                intoSection(id),
+                SECTION_DESIGNS.find((d) => d.id === design)?.label ?? ""
+              );
+            }
           }}
           type="button"
         >

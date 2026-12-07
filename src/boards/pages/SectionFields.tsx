@@ -15,6 +15,8 @@ import { SkyFields } from "./SkyFields";
 import { StageHeaderFields } from "./StageHeaderFields";
 import { StoryFields } from "./StoryFields";
 import type { usePageCanvas } from "./usePageCanvas";
+import { intoSection, useWriteForPage } from "./useWriteForPage";
+import { WriteForPage } from "./WriteForPage";
 
 type Editor = ReturnType<typeof usePageCanvas>;
 
@@ -73,6 +75,7 @@ export function SectionFields({
   section: PageContentSection;
   sections: PageContentSection[];
 }) {
+  const writer = useWriteForPage(editor);
   const change = (patch: Partial<PageContentSection>) =>
     save(sections.map((s) => (s.id === section.id ? { ...s, ...patch } : s)));
   return (
@@ -147,6 +150,22 @@ export function SectionFields({
             label="Link destination"
             onCommit={(href) => change({ href })}
             value={section.href}
+          />
+          <WriteForPage
+            busy={writer.busy}
+            onWrite={(note) => {
+              const at = sections.findIndex((s) => s.id === section.id);
+              void writer.write(
+                section,
+                {
+                  after: sections.slice(at + 1),
+                  before: sections.slice(0, at),
+                },
+                intoSection(section.id),
+                "",
+                note
+              );
+            }}
           />
           <PageSection open={false} title="This section's own fonts and color">
             <FramerBrandContext.Provider value={editor.doc ?? null}>

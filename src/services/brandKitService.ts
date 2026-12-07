@@ -446,4 +446,30 @@ export const brandKitsApi = {
       version: number | null;
     };
   },
+
+  /**
+   * A page section's words, rewritten for its page and the kit's brand
+   * (api/_lib/sectionWriter.ts): the same number, in the same order.
+   */
+  writeSection: async (
+    kitId: string | null,
+    req: {
+      after: string[];
+      before: string[];
+      design: string;
+      note: string;
+      page: { description: string; title: string };
+      words: { role: string; text: string }[];
+    }
+  ): Promise<string[]> => {
+    const res = await fetch(`${apiBase()}/api/brand-kits`, {
+      body: JSON.stringify({ action: "section", kitId, ...req }),
+      headers: jsonHeaders(),
+      method: "POST",
+    });
+    if (!res.ok) {
+      throw new Error(await readPageError(res, "Couldn't write the section"));
+    }
+    return ((await res.json()) as { texts: string[] }).texts;
+  },
 };

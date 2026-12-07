@@ -34,6 +34,8 @@ import { DraftField } from "./PageSiteFields";
 import { SectionTextField } from "./SectionTextField";
 import { StoryChapterList } from "./StoryChapterList";
 import type { usePageCanvas } from "./usePageCanvas";
+import { intoChapter, useWriteForPage } from "./useWriteForPage";
+import { WriteForPage } from "./WriteForPage";
 
 type Editor = ReturnType<typeof usePageCanvas>;
 
@@ -193,6 +195,7 @@ export function StoryFields({
             chapter={chapter}
             editor={editor}
             key={chapter.id}
+            section={section}
             setChapter={setChapter}
           />
         </PageSection>
@@ -233,21 +236,49 @@ export function StoryFields({
 function ChapterFields({
   chapter,
   editor,
+  section,
   setChapter,
 }: {
   chapter: StoryChapter;
   editor: Editor;
+  section: PageContentSection;
   setChapter: (patch: Partial<StoryChapter>) => void;
 }) {
+  const writer = useWriteForPage(editor);
+  // The page around the chapter: the other sections, and the chapters
+  // before and after it in this Story.
+  const writeFor = (target: StoryChapter, design = "", note = "") => {
+    const sections = editor.page.sections ?? [];
+    const at = sections.findIndex((s) => s.id === section.id);
+    const chapters = section.story?.chapters ?? [];
+    const own = chapters.findIndex((c) => c.id === chapter.id);
+    void writer.write(
+      target,
+      {
+        after: [...chapters.slice(own + 1), ...sections.slice(at + 1)],
+        before: [...sections.slice(0, at), ...chapters.slice(0, own)],
+      },
+      intoChapter(section.id, chapter.id),
+      design,
+      note
+    );
+  };
   return (
     <>
       <PageSelect
         label="Make it a section design"
-        onChange={(next) =>
-          next
-            ? setChapter(chapterContent(next as SectionDesignId, editor.doc))
-            : undefined
-        }
+        onChange={(next) => {
+          if (!next) {
+            return;
+          }
+          const content = chapterContent(next as SectionDesignId, editor.doc);
+          setChapter(content);
+          // Then the design's sample words, rewritten for this page.
+          writeFor(
+            { ...chapter, ...content },
+            CHAPTER_DESIGN_OPTIONS.find((o) => o.value === next)?.label
+          );
+        }}
         options={[
           { label: "Keep as it is", value: "" },
           ...CHAPTER_DESIGN_OPTIONS,
@@ -331,6 +362,10 @@ function ChapterFields({
         onCommit={(href) => setChapter({ href })}
         placeholder="#contact or https://…"
         value={chapter.href ?? ""}
+      />
+      <WriteForPage
+        busy={writer.busy}
+        onWrite={(note) => writeFor(chapter, "", note)}
       />
       <SlotFields
         brandDoc={editor.doc}
