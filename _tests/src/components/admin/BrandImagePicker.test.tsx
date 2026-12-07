@@ -112,3 +112,49 @@ it("offers the Studio's picture tools, Background Studio first", async () => {
     host.querySelector('button[aria-label="Use this image"]')
   ).not.toBeNull();
 });
+
+it("offers the board's pictures in a This board tab", async () => {
+  const { BoardImagesContext } = await import(
+    "../../../../src/boards/studio/imageShelf"
+  );
+  const onAdd = vi.fn();
+  const pictures = [
+    "https://blob.example.com/boards/a.png",
+    "https://blob.example.com/boards/b.png",
+  ];
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+  act(() =>
+    root?.render(
+      <BoardImagesContext.Provider value={pictures}>
+        <BrandImagePicker collectionId={null} onAdd={onAdd} taken={new Set()} />
+      </BoardImagesContext.Provider>
+    )
+  );
+  const tab = [...host.querySelectorAll("button")].find(
+    (b) => b.textContent === "This board"
+  );
+  act(() => tab?.click());
+  await settle();
+  const tiles = host.querySelectorAll<HTMLImageElement>(
+    ".brand-images__picker img"
+  );
+  expect(tiles.length).toBe(2);
+  act(() => tiles[1]?.closest("button")?.click());
+  await settle();
+  expect(onAdd).toHaveBeenCalledWith(pictures[1]);
+});
+
+it("has no This board tab away from a board", () => {
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+  act(() =>
+    root?.render(
+      <BrandImagePicker collectionId={null} onAdd={vi.fn()} taken={new Set()} />
+    )
+  );
+  const labels = [...host.querySelectorAll("button")].map((b) => b.textContent);
+  expect(labels).not.toContain("This board");
+});

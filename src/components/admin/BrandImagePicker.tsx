@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import useSWR from "swr";
 import type { BrandKitDoc } from "../../../config/brandKit";
 import { picturesOf } from "../../boards/brand/brandPictures";
+import { useImageShelf } from "../../boards/studio/imageShelf";
 import { StudioImagePick } from "../../boards/studio/StudioImagePick";
 import { usePhotos } from "../../hooks/usePhotos";
 import { collectionsApi } from "../../services/libraryService";
@@ -24,10 +25,18 @@ import { PickerUpload } from "./PickerUpload";
  * Where a brand's reference pictures can come from: the brand's own library
  * collection, the photo library, an Unsplash search, the fal.ai generation
  * history, or a Pinterest board or pin. Pictures from fal and Pinterest are copied into our
- * own storage first, since their links expire or can't be read back.
+ * own storage first, since their links expire or can't be read back. On a
+ * board (the frame designer, the Studio), every picture on that board too.
  */
 
-type Tab = "brand" | "fal" | "photos" | "pinterest" | "studio" | "unsplash";
+type Tab =
+  | "board"
+  | "brand"
+  | "fal"
+  | "photos"
+  | "pinterest"
+  | "studio"
+  | "unsplash";
 
 interface Pick {
   id: string;
@@ -398,6 +407,47 @@ function OutsideTab({
   return null;
 }
 
+/** The tabs drawn as a grid of pictures already to hand. */
+const LIBRARY_TABS = new Set<Tab>(["board", "brand", "photos"]);
+
+/** A library tab's pictures: the brand's, the board's, or the photos. */
+const picksFor = (
+  tab: Tab,
+  from: {
+    brandDoc?: BrandKitDoc | null;
+    collection: { kind: string; title?: string | null; url: string }[];
+    onBoard: string[];
+    photos: { id: string; originalUrl?: string | null; url: string }[];
+  }
+): Pick[] => {
+  if (tab === "board") {
+    return from.onBoard.map((url) => ({
+      id: url,
+      resolve: kept(url),
+      thumb: url,
+      url,
+    }));
+  }
+  if (tab === "brand") {
+    return picturesOf(
+      from.brandDoc ?? null,
+      from.collection.filter((item) => item.kind === "image")
+    ).flatMap((group) =>
+      group.picks.map((p) => ({
+        id: p.url,
+        label: p.label || group.group,
+        resolve: kept(p.url),
+        thumb: p.url,
+        url: p.url,
+      }))
+    );
+  }
+  return from.photos.map((p) => {
+    const url = p.originalUrl ?? p.url;
+    return { id: p.id, resolve: kept(url), thumb: p.url, url };
+  });
+};
+
 export function BrandImagePicker({
   collectionId,
   brandDoc,
@@ -418,6 +468,8 @@ export function BrandImagePicker({
   const tab = choice ?? (hasBrand ? "brand" : "photos");
   const [adding, setAdding] = useState(0);
   const { photos, isLoading: photosLoading } = usePhotos(tab === "photos");
+  // Empty away from a board: the tab shows only where there are pictures.
+  const onBoard = useImageShelf();
   const { data: collection, isLoading: brandLoading } = useSWR(
     tab === "brand" && collectionId ? ["collection", collectionId] : null,
     () => collectionsApi.get(collectionId as string)
@@ -436,6 +488,9 @@ export function BrandImagePicker({
 
   const tabs: [Tab, string][] = [
     ...(hasBrand ? ([["brand", "Brand library"]] as [Tab, string][]) : []),
+    ...(onBoard.length > 0
+      ? ([["board", "This board"]] as [Tab, string][])
+      : []),
     ["photos", "Photos"],
     ["unsplash", "Unsplash"],
     ["studio", "Studio"],
@@ -443,24 +498,12 @@ export function BrandImagePicker({
     ["pinterest", "Pinterest"],
   ];
 
-  const libraryPicks: Pick[] =
-    tab === "brand"
-      ? picturesOf(
-          brandDoc ?? null,
-          (collection?.items ?? []).filter((item) => item.kind === "image")
-        ).flatMap((group) =>
-          group.picks.map((p) => ({
-            id: p.url,
-            label: p.label || group.group,
-            resolve: kept(p.url),
-            thumb: p.url,
-            url: p.url,
-          }))
-        )
-      : photos.map((p) => {
-          const url = p.originalUrl ?? p.url;
-          return { id: p.id, resolve: kept(url), thumb: p.url, url };
-        });
+  const libraryPicks = picksFor(tab, {
+    brandDoc,
+    collection: collection?.items ?? [],
+    onBoard,
+    photos,
+  });
   const libraryLoading = tab === "brand" ? brandLoading : photosLoading;
 
   return (
@@ -491,7 +534,7 @@ export function BrandImagePicker({
             ) : null}
           </div>
           <OutsideTab onPick={(p) => void pick(p)} tab={tab} taken={taken} />
-          {tab === "brand" || tab === "photos" ? (
+          {LIBRARY_TABS.has(tab) ? (
             <>
               {libraryLoading ? (
                 <p className="brand-kit__hint">Loading…</p>
