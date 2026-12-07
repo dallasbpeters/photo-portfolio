@@ -16,6 +16,7 @@ import {
   type UnsplashResult,
   unsplashApi,
 } from "../../services/portfolioService";
+import { optimizedImageSrc } from "../OptimizedImage";
 import { Button } from "../ui/button";
 import { PickerUpload } from "./PickerUpload";
 
@@ -40,6 +41,10 @@ interface Pick {
 
 const kept = (url: string) => () => Promise.resolve(url);
 
+/** A tile's picture: wide enough for the full-screen picker's 10rem tiles. */
+const THUMB_WIDTH = 384;
+const THUMB_QUALITY = 75;
+
 function Grid({
   items,
   onPick,
@@ -63,7 +68,16 @@ function Grid({
             onClick={() => onPick(p)}
             type="button"
           >
-            <img alt="" height={96} loading="lazy" src={p.thumb} width={96} />
+            {/* A small copy, not the original: a grid of full-size photos
+                decoded at once stalls the page. */}
+            <img
+              alt=""
+              decoding="async"
+              height={96}
+              loading="lazy"
+              src={optimizedImageSrc(p.thumb, THUMB_WIDTH, THUMB_QUALITY)}
+              width={96}
+            />
           </button>
         );
       })}

@@ -189,3 +189,10 @@
 .brand-images__drop--over {
   outline-color: color-mix(in oklch, currentColor 50%, transparent);
 }
+
+/* Tiles off screen are not laid out or painted until scrolled to: a picker
+ * holds hundreds of them. */
+.brand-images__pick {
+  contain-intrinsic-size: auto 10rem;
+  content-visibility: auto;
+}

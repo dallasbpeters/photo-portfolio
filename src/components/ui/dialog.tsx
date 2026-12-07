@@ -23,12 +23,18 @@ function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
 
 function DialogOverlay({
   className,
+  blur = true,
   ...props
-}: DialogPrimitive.Backdrop.Props) {
+}: DialogPrimitive.Backdrop.Props & {
+  /** Off for a dialog that covers the window: the blur would be hidden, and
+   * re-blurring an animated page behind it every frame stalls the pointer. */
+  blur?: boolean;
+}) {
   return (
     <DialogPrimitive.Backdrop
       className={cn(
-        "data-open:fade-in-0 data-closed:fade-out-0 fixed inset-0 isolate z-50 bg-black/10 duration-100 data-closed:animate-out data-open:animate-in supports-backdrop-filter:backdrop-blur-xs",
+        "data-open:fade-in-0 data-closed:fade-out-0 fixed inset-0 isolate z-50 bg-black/10 duration-100 data-closed:animate-out data-open:animate-in",
+        blur ? "supports-backdrop-filter:backdrop-blur-xs" : "bg-black/60",
         className
       )}
       data-slot="dialog-overlay"
@@ -77,7 +83,7 @@ function DialogContent({
   }) {
   return (
     <DialogPortal>
-      <DialogOverlay />
+      <DialogOverlay blur={size !== "full"} />
       <DialogPrimitive.Popup
         className={cn(dialogContentVariants({ layout, size }), className)}
         data-slot="dialog-content"
