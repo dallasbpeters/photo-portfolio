@@ -1,18 +1,31 @@
 import type { BrandKitDoc } from "./brandKit.js";
-import { createConceptElement } from "./conceptDefaults.js";
 import type { ConceptSlot } from "./conceptSlots.js";
+import { DEFAULT_SECTION_LAYOUT } from "./pageSectionStyle.js";
 import type { PageContentSection } from "./pageSections.js";
-import type {
-  ReviewConceptElement,
-  ReviewConceptElementKind,
-} from "./reviewConcept.js";
+import {
+  column,
+  frame,
+  ghost,
+  grid,
+  line,
+  type Make,
+  make,
+  row,
+  rule,
+  stack,
+  ticked,
+  words,
+} from "./sectionDesignParts.js";
 
 /**
  * Ready-made page sections for the page builder: the common ones a website
- * is made of (after the patterns on Mobbin and the sites it collects), each
- * a Content section whose slot is filled with real components (cards,
- * accordions, images, buttons, fields) in the brand's type and colors.
- * Everything in them stays editable: they are a start, not a lock.
+ * is made of, after the sections real sites use (Mobbin and the sites it
+ * collects). Each is a Content section whose slot is filled with real
+ * components in the brand's type and colors: picture-led features, big
+ * numerals for steps and numbers, quotes with their marks, pricing columns
+ * with what each plan adds, a centered call to action. Everything in them
+ * stays editable: they are a start, not a lock. Their words are rewritten
+ * for the page they land on (api/_lib/sectionWriter.ts).
  *
  * No eyebrow above each heading (an eyebrow on every section is decoration
  * with no meaning); the logo strip keeps its line, as its only words.
@@ -20,14 +33,14 @@ import type {
 
 export const SECTION_DESIGNS = [
   { id: "blank", label: "Blank" },
-  { id: "features", label: "Features (grid of cards)" },
-  { id: "steps", label: "How it works (steps)" },
-  { id: "stats", label: "Numbers (stats)" },
+  { id: "features", label: "Features (pictures and words)" },
+  { id: "steps", label: "How it works (numbered steps)" },
+  { id: "stats", label: "Numbers (big figures)" },
   { id: "logos", label: "Logo strip (trusted by)" },
-  { id: "testimonials", label: "Testimonials" },
-  { id: "pricing", label: "Pricing" },
+  { id: "testimonials", label: "Testimonials (quotes)" },
+  { id: "pricing", label: "Pricing (plans)" },
   { id: "faq", label: "FAQ" },
-  { id: "team", label: "Team" },
+  { id: "team", label: "Team (portraits)" },
   { id: "gallery", label: "Gallery" },
   { id: "split", label: "Picture and words" },
   { id: "cta", label: "Call to action" },
@@ -38,125 +51,193 @@ export type SectionDesignId = (typeof SECTION_DESIGNS)[number]["id"];
 
 type Words = Pick<PageContentSection, "body" | "eyebrow" | "heading">;
 
-const make =
-  (brand?: BrandKitDoc | null) =>
-  (
-    kind: ReviewConceptElementKind,
-    patch: Partial<ReviewConceptElement> = {}
-  ): ReviewConceptElement => ({
-    ...createConceptElement(kind, brand),
-    ...patch,
-  });
+/** A design: its words, what fills its slot, and how it sits on the page. */
+type Design = Words & {
+  slot: ConceptSlot;
+  style?: Pick<PageContentSection, "layout">;
+};
 
-const grid = (
-  elements: ReviewConceptElement[],
-  columnMin: number,
-  gap = 24
-): ConceptSlot => ({
-  align: "stretch",
-  columnMin,
-  elements,
-  gap,
-  layout: "grid",
-});
+/** Centered words, for a section that is one statement and its actions. */
+const CENTERED: Pick<PageContentSection, "layout"> = {
+  layout: { ...DEFAULT_SECTION_LAYOUT, align: "center" },
+};
 
-const row = (elements: ReviewConceptElement[], gap = 12): ConceptSlot => ({
-  align: "center",
-  elements,
-  gap,
-  layout: "row",
-  wrap: true,
-});
+type Plan = [
+  name: string,
+  forWhom: string,
+  price: string,
+  unit: string,
+  adds: string[],
+];
 
-const column = (elements: ReviewConceptElement[], gap = 12): ConceptSlot => ({
-  align: "stretch",
-  elements,
-  gap,
-  layout: "column",
-});
+const PLANS: Plan[] = [
+  [
+    "Starter",
+    "For trying it out",
+    "$0",
+    "free for everyone",
+    ["One project", "Every core tool", "Email support"],
+  ],
+  [
+    "Pro",
+    "For people who use it every day",
+    "$19",
+    "per month, billed yearly",
+    ["Unlimited projects", "Custom domain", "Priority support"],
+  ],
+  [
+    "Team",
+    "For studios and teams",
+    "$49",
+    "per month, billed yearly",
+    ["Shared spaces and roles", "Client sign-in", "A named contact"],
+  ],
+];
 
-/** A picture frame to fill: empty until a picture is chosen. */
-const frame = (
-  el: ReturnType<typeof make>,
-  height: number,
-  width?: number
-): ReviewConceptElement =>
-  el("image", {
-    layoutItem: {
-      height: { mode: "fixed", value: height },
-      width: width ? { mode: "fixed", value: width } : { mode: "fill" },
+/** A plan's column: name and who it is for, the price, what it adds. */
+const planCard = (
+  el: Make,
+  [name, forWhom, price, unit, adds]: Plan,
+  i: number
+) =>
+  el("card", {
+    bodySize: 14,
+    fontSize: 18,
+    // Every plan as tall as the tallest, so their buttons line up.
+    fullHeight: true,
+    slots: {
+      body: column(
+        [
+          stack(
+            el,
+            [words(el, price, 44, 600), words(el, unit, 13, 400, true)],
+            2
+          ),
+          rule(el),
+          words(
+            el,
+            i === 0 ? "Includes:" : `Everything in ${PLANS[i - 1]?.[0]}, plus:`,
+            14,
+            600
+          ),
+          ...adds.map((add) => ticked(el, add)),
+        ],
+        12
+      ),
+      footer: column([el("button", { text: `Choose ${name}` })]),
+      // The plan most people pick says so.
+      ...(i === 1
+        ? { header: column([el("badge", { text: "Most popular" })]) }
+        : {}),
     },
+    text: `${name}\n${forWhom}`,
   });
 
-/** Each design: its words, and what fills its slot. */
+const FAQ = [
+  [
+    "What does it cost?",
+    "Plans start free. Paid plans are monthly, and you can cancel any time.",
+  ],
+  [
+    "How long does setup take?",
+    "Most people are up and running in under ten minutes.",
+  ],
+  [
+    "Can I bring my own files?",
+    "Yes. Upload them, or connect the folder they live in.",
+  ],
+  [
+    "Is my data private?",
+    "Your work is yours. It is never shared or used to train anything.",
+  ],
+  [
+    "Do you offer support?",
+    "Every plan includes email support, answered within a day.",
+  ],
+];
+
+const QUOTES = [
+  ["It cut our review time in half.", "Morgan P.", "Studio lead", "MP"],
+  [
+    "The first tool our whole team actually likes.",
+    "Riley K.",
+    "Producer",
+    "RK",
+  ],
+  ["Clear, quick, and never in the way.", "Casey D.", "Designer", "CD"],
+];
+
 const DESIGNS: Record<
   Exclude<SectionDesignId, "blank">,
-  (el: ReturnType<typeof make>) => Words & { slot: ConceptSlot }
+  (el: Make) => Design
 > = {
   contact: (el) => ({
     body: "Tell us a little about what you need, and we'll reply within a day.",
     eyebrow: "",
     heading: "Let's talk",
-    slot: column([
-      el("input", { placeholder: "Your name", text: "Name" }),
-      el("input", { placeholder: "you@example.com", text: "Email" }),
-      el("textarea", {
-        placeholder: "What can we help with?",
-        text: "Message",
-      }),
-      el("button", { text: "Send message" }),
-    ]),
+    slot: grid(
+      [
+        stack(
+          el,
+          [
+            words(el, "Email", 13, 600, true),
+            words(el, "hello@[your-domain]", 18),
+            words(el, "Studio", 13, 600, true),
+            words(el, "[Street, City]", 18),
+          ],
+          6
+        ),
+        stack(
+          el,
+          [
+            el("input", { placeholder: "Your name", text: "Name" }),
+            el("input", { placeholder: "you@example.com", text: "Email" }),
+            el("textarea", {
+              placeholder: "What can we help with?",
+              text: "Message",
+            }),
+            el("button", { text: "Send message" }),
+          ],
+          12
+        ),
+      ],
+      420,
+      48
+    ),
   }),
   cta: (el) => ({
     body: "Start in minutes. No card needed, and you can stop any time.",
     eyebrow: "",
     heading: "Ready when you are",
-    slot: row([
-      el("button", { text: "Get started" }),
-      el("button", {
-        background: "transparent",
-        borderWidth: 1,
-        text: "Talk to us",
-      }),
-    ]),
+    slot: row(
+      [el("button", { text: "Get started" }), ghost(el, "Talk to us")],
+      12,
+      "center"
+    ),
+    style: CENTERED,
   }),
   faq: (el) => ({
     body: "",
     eyebrow: "",
     heading: "Questions, answered",
     slot: column(
-      [
-        [
-          "What does it cost?",
-          "Plans start free. Paid plans are monthly, and you can cancel any time.",
-        ],
-        [
-          "How long does setup take?",
-          "Most people are up and running in under ten minutes.",
-        ],
-        [
-          "Can I bring my own files?",
-          "Yes. Upload them, or connect the folder they live in.",
-        ],
-        [
-          "Is my data private?",
-          "Your work is yours. It is never shared or used to train anything.",
-        ],
-        [
-          "Do you offer support?",
-          "Every plan includes email support, answered within a day.",
-        ],
-      ].map(([q, a]) =>
+      FAQ.map(([q, a]) =>
         el("accordion", {
-          slots: {
-            body: column([
-              el("text", { fontSize: 16, fontWeight: 400, text: a }),
-            ]),
-          },
+          // A rule under each question, no box: a list, not a stack of cards.
+          background: "transparent",
+          borderBottomWidth: 1,
+          borderLeftWidth: 0,
+          borderRightWidth: 0,
+          borderTopWidth: 0,
+          fontSize: 17,
+          paddingX: 0,
+          paddingY: 18,
+          radius: 0,
+          slots: { body: column([words(el, a ?? "", 16, 400, true)]) },
           text: q,
         })
       ),
-      8
+      0
     ),
   }),
   features: (el) => ({
@@ -165,40 +246,22 @@ const DESIGNS: Record<
     heading: "Built for the way you work",
     slot: grid(
       [
-        [
-          "FlashIcon",
-          "Fast from the start",
-          "Set up in minutes, with nothing to install.",
-        ],
-        [
-          "Shield01Icon",
-          "Private by design",
-          "Your work stays yours, and only yours.",
-        ],
-        [
-          "UserGroupIcon",
-          "Made for teams",
-          "Share, comment and decide together.",
-        ],
-        [
-          "Layers01Icon",
-          "Everything in one place",
-          "Files, notes and feedback side by side.",
-        ],
-        [
-          "ChartUpIcon",
-          "See what's working",
-          "Simple reports that show what matters.",
-        ],
-        [
-          "Settings01Icon",
-          "Fits your process",
-          "Shape it to the way you already work.",
-        ],
-      ].map(([iconName, title, body]) =>
-        el("card", { iconName, text: `${title}\n${body}` })
+        ["Fast from the start", "Set up in minutes, with nothing to install."],
+        ["Private by design", "Your work stays yours, and only yours."],
+        ["Made for teams", "Share, comment and decide together."],
+      ].map(([title, body]) =>
+        stack(
+          el,
+          [
+            frame(el, 240),
+            words(el, title ?? "", 18, 600),
+            words(el, body ?? "", 15, 400, true),
+          ],
+          10
+        )
       ),
-      260
+      300,
+      32
     ),
   }),
   gallery: (el) => ({
@@ -206,8 +269,8 @@ const DESIGNS: Record<
     eyebrow: "",
     heading: "Selected work",
     slot: grid(
-      Array.from({ length: 6 }, () => frame(el, 240)),
-      260,
+      Array.from({ length: 6 }, () => frame(el, 300)),
+      300,
       16
     ),
   }),
@@ -216,39 +279,47 @@ const DESIGNS: Record<
     eyebrow: "Trusted by teams at",
     heading: "",
     slot: row(
-      Array.from({ length: 6 }, () => frame(el, 40, 120)),
-      40
+      Array.from({ length: 6 }, () => ({
+        ...frame(el, 32, 112, 0),
+        effects: { opacity: 70 },
+      })),
+      48,
+      "center"
     ),
+    style: CENTERED,
   }),
   pricing: (el) => ({
     body: "Simple plans. Change or cancel any time.",
     eyebrow: "",
     heading: "Pick a plan",
     slot: grid(
-      [
-        ["Starter", "Free", "For trying it out: one project, the basics."],
-        [
-          "Pro",
-          "$19 / month",
-          "For people who use it every day: unlimited projects.",
-        ],
-        ["Team", "$49 / month", "For teams: shared spaces, roles and support."],
-      ].map(([plan, price, body]) =>
-        el("card", {
-          bodySize: 16,
-          fontSize: 32,
-          slots: { footer: column([el("button", { text: `Choose ${plan}` })]) },
-          text: `${price}\n${plan}: ${body}`,
-        })
-      ),
-      240
+      PLANS.map((plan, i) => planCard(el, plan, i)),
+      300,
+      16
     ),
   }),
   split: (el) => ({
     body: "Every project starts with a conversation and ends with work you are proud to show.",
     eyebrow: "",
     heading: "Made with care, start to finish",
-    slot: row([frame(el, 360), el("button", { text: "Learn more" })], 32),
+    slot: grid(
+      [
+        stack(
+          el,
+          [
+            ticked(el, "A plan you agree before anything starts", 17),
+            ticked(el, "Work shared as it happens, not at the end", 17),
+            ticked(el, "Files handed over, ready to use", 17),
+            el("button", { text: "Learn more" }),
+          ],
+          14,
+          "start"
+        ),
+        frame(el, 380, undefined, 12),
+      ],
+      420,
+      48
+    ),
   }),
   stats: (el) => ({
     body: "",
@@ -261,9 +332,18 @@ const DESIGNS: Record<
         ["3×", "faster than before"],
         ["24/7", "support, every day"],
       ].map(([n, label]) =>
-        el("card", { bodySize: 14, fontSize: 36, text: `${n}\n${label}` })
+        stack(
+          el,
+          [
+            rule(el),
+            words(el, n ?? "", 56, 500),
+            words(el, label ?? "", 14, 400, true),
+          ],
+          10
+        )
       ),
-      180
+      220,
+      32
     ),
   }),
   steps: (el) => ({
@@ -272,11 +352,23 @@ const DESIGNS: Record<
     heading: "Simple from start to finish",
     slot: grid(
       [
-        ["01 · Bring it in", "Upload your files or start from a template."],
-        ["02 · Shape it", "Edit, comment and decide together."],
-        ["03 · Share it", "Publish it, send it, or hand it off."],
-      ].map(([title, body]) => el("card", { text: `${title}\n${body}` })),
-      240
+        ["01", "Bring it in", "Upload your files or start from a template."],
+        ["02", "Shape it", "Edit, comment and decide together."],
+        ["03", "Share it", "Publish it, send it, or hand it off."],
+      ].map(([n, title, body]) =>
+        stack(
+          el,
+          [
+            rule(el),
+            words(el, n ?? "", 64, 400, true),
+            words(el, title ?? "", 20, 600),
+            words(el, body ?? "", 15, 400, true),
+          ],
+          10
+        )
+      ),
+      300,
+      32
     ),
   }),
   team: (el) => ({
@@ -285,17 +377,23 @@ const DESIGNS: Record<
     heading: "The people behind it",
     slot: grid(
       [
-        ["Alex Rivera", "Founder", "AR"],
-        ["Sam Chen", "Design", "SC"],
-        ["Jordan Lee", "Engineering", "JL"],
-        ["Taylor Brooks", "Support", "TB"],
-      ].map(([name, role, avatarInitials]) =>
-        el("card", {
-          slots: { header: column([el("avatar", { avatarInitials })]) },
-          text: `${name}\n${role}`,
-        })
+        ["Alex Rivera", "Founder"],
+        ["Sam Chen", "Design"],
+        ["Jordan Lee", "Engineering"],
+        ["Taylor Brooks", "Support"],
+      ].map(([name, role]) =>
+        stack(
+          el,
+          [
+            frame(el, 280),
+            words(el, name ?? "", 16, 600),
+            words(el, role ?? "", 14, 400, true),
+          ],
+          6
+        )
       ),
-      200
+      220,
+      24
     ),
   }),
   testimonials: (el) => ({
@@ -303,22 +401,41 @@ const DESIGNS: Record<
     eyebrow: "",
     heading: "Loved by the people who use it",
     slot: grid(
-      [
-        ["“It cut our review time in half.”", "Morgan P., Studio lead"],
-        [
-          "“The first tool our whole team actually likes.”",
-          "Riley K., Producer",
-        ],
-        ["“Clear, quick, and never in the way.”", "Casey D., Designer"],
-      ].map(([quote, who]) => el("card", { text: `${quote}\n${who}` })),
-      260
+      QUOTES.map(([quote, name, role, avatarInitials]) =>
+        stack(
+          el,
+          [
+            words(el, "“", 56, 400, true),
+            words(el, quote ?? "", 20, 400),
+            line(
+              el,
+              [
+                el("avatar", { avatarInitials }),
+                stack(
+                  el,
+                  [
+                    words(el, name ?? "", 14, 600),
+                    words(el, role ?? "", 13, 400, true),
+                  ],
+                  0
+                ),
+              ],
+              12
+            ),
+          ],
+          16
+        )
+      ),
+      300,
+      40
     ),
   }),
 };
 
 /**
  * A new section in a design: the section the builder would add, with the
- * design's words and its slot filled. "blank" is the section as it was.
+ * design's words, its slot filled, and its own layout where it has one.
+ * "blank" is the section as it was.
  */
 export const designedSection = (
   base: PageContentSection,
@@ -328,6 +445,6 @@ export const designedSection = (
   if (design === "blank") {
     return base;
   }
-  const { slot, ...words } = DESIGNS[design](make(brand));
-  return { ...base, ...words, slot };
+  const { slot, style, ...said } = DESIGNS[design](make(brand));
+  return { ...base, ...style, ...said, slot };
 };
