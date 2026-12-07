@@ -234,6 +234,13 @@
     min-height: calc(var(--spacing) * 9);
   }
 
+  /* An editor's own side panel (EditorShell.tsx: the brand kit and review
+     editors) is pinned to the left of the window; beside the rail it starts
+     where the rail ends, not under it. */
+  .admin-page--rail .editor-shell__panel {
+    left: var(--admin-rail-width);
+  }
+
   .admin-page--rail .admin-page__main {
     padding-block-start: calc(
       var(--admin-bar-height, 5rem) +
@@ -241,6 +248,7 @@
       8
     );
     padding-inline-start: calc(var(--admin-rail-width) + var(--spacing) * 6);
+    overflow-x: clip;
   }
 
   .admin-page__settings-grid {

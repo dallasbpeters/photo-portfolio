@@ -1,4 +1,5 @@
 import "../../../src/index.css";
+import "../../../src/components/admin/EditorShell.css";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -107,4 +108,22 @@ it("keeps a scrolling row under the bar on a phone", async () => {
     bar.getBoundingClientRect().bottom
   );
   expect(rail.scrollWidth).toBeGreaterThan(rail.clientWidth);
+});
+
+it("starts an editor's own side panel where the rail ends", async () => {
+  await page.viewport(1440, 900);
+  const { main, rail } = await show();
+  // The brand kit and review editors pin a panel to the window's left.
+  const shell = document.createElement("div");
+  shell.className = "editor-shell";
+  const panel = document.createElement("aside");
+  panel.className = "editor-shell__panel";
+  shell.append(panel);
+  main.append(shell);
+  const railRight = rail.getBoundingClientRect().right;
+  expect(Math.round(panel.getBoundingClientRect().left)).toBe(
+    Math.round(railRight)
+  );
+  // Nothing pushes the page wider than the window.
+  expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(1440);
 });
