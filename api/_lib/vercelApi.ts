@@ -20,6 +20,8 @@ export interface VercelProject {
   /** Git repository the project deploys from, when it has one. */
   link?: { org?: string; repo?: string; type?: string } | null;
   name: string;
+  /** The folder in the repo it builds from; empty for the repo's root. */
+  rootDirectory?: string | null;
 }
 
 /**
@@ -46,6 +48,12 @@ export const isManagedProject = (
 ): boolean => {
   const { link } = project;
   if (!(link?.org && link.repo)) {
+    return false;
+  }
+  // A project built from a folder of the repo (the eve audit agent, from
+  // agents/audit) is not a photo site, and needs none of a site's settings.
+  const root = project.rootDirectory?.trim().replace(/^\.\/?|\/$/g, "");
+  if (root) {
     return false;
   }
   return `${link.org}/${link.repo}`.toLowerCase() === repo.toLowerCase();
