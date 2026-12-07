@@ -28,6 +28,7 @@ import { runPageInteractions } from "../../components/review/pageInteractions";
 import { ElementPickContext } from "../../components/review/pageLayers";
 import { runScrollEffects } from "../../components/review/scrollEffects";
 import { useConceptFont } from "../../components/review/useConceptFont";
+import { runCmsTabs } from "../../sites/cmsTabs";
 import { runNavInset } from "../../sites/navInset";
 import { useActiveBrand } from "../brand/ActiveBrand";
 import { PageSelect } from "./PageFields";
@@ -149,6 +150,12 @@ export const PageDesignView = memo(function PageView({
       ? runNavInset(el, navIds.split(" "), el, barIds ? barIds.split(" ") : [])
       : undefined;
   }, [navIds, barIds, page.concept, page.grid]);
+  // Tabs that filter a CMS list work on the canvas too (cmsTabs.ts).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: bound again when the layers or the sections change
+  useEffect(() => {
+    const el = holder.current;
+    return el && page.cms ? runCmsTabs(el) : undefined;
+  }, [page.cms, page.concept, page.sections]);
   const [at, setAt] = useState(0);
   const [fitScale, setScale] = useState(1);
   // The sheet's drawn height: the page's, or more when its rows grew.

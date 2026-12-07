@@ -161,6 +161,10 @@
   display: grid;
   min-width: 0;
 }
+/* A CMS list item a tab filtered out (src/sites/cmsTabs.ts). */
+.concept-flex-item[hidden] {
+  display: none;
+}
 
 /* Body groups occupy the padded column or grid cell. In a row they share
    the remaining width with siblings; an explicit flex size still wins. */

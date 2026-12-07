@@ -118,6 +118,12 @@ function PickBox({
   );
 }
 
+/** A CMS list copy's marks, for tabs that filter it (src/sites/cmsTabs.ts). */
+const cmsAttrs = (element: ReviewConceptElement) =>
+  element.cmsList
+    ? { "data-cms-list": element.cmsList, "data-cms-tag": element.cmsTag ?? "" }
+    : {};
+
 export function ConceptItemFrame({
   children,
   element,
@@ -152,6 +158,7 @@ export function ConceptItemFrame({
     action,
     scoped,
     link,
+    element.cmsList,
   ].some(Boolean);
   if (!boxed) {
     return (
@@ -164,6 +171,7 @@ export function ConceptItemFrame({
   return (
     <div
       className="concept-flex-item"
+      {...cmsAttrs(element)}
       data-editor-hidden={(hidden && layers?.editing) || undefined}
       data-element-id={pickable ? element.id : undefined}
       data-fill-group={fillGroup || undefined}

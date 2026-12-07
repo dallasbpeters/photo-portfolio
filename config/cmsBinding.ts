@@ -30,6 +30,19 @@ import { mapSectionElements } from "./sectionElements.js";
  * itself never changes when the content does.
  */
 
+/**
+ * Marks the bound page carries for tabs that filter a list (cmsTabs.ts): a
+ * list copy's own value and its list, and the lists a tabs component
+ * filters. Drawn as data attributes; never stored.
+ */
+declare module "./reviewConcept.js" {
+  interface ReviewConceptElement {
+    cmsFilters?: string;
+    cmsList?: string;
+    cmsTag?: string;
+  }
+}
+
 export type CmsBindTarget = "text" | "image";
 
 export interface CmsBinding {
@@ -45,6 +58,13 @@ export interface CmsListSort {
 
 export interface CmsList {
   collectionId: string;
+  /** The field the tabs match, by id, or "title". */
+  filterField?: string;
+  /**
+   * A tabs component that filters the list: a tab shows the items whose
+   * `filterField` reads as its name; a tab named "All…" shows them all.
+   */
+  filterTabs?: string;
   limit: number;
   /** How many items to skip first: 1 starts the list at its second item. */
   offset?: number;
@@ -114,6 +134,15 @@ const cleanList = (raw: unknown): CmsList | null => {
       ? { onlyWhere: raw.onlyWhere.slice(0, 40) }
       : {}),
     ...(sort ? { sort } : {}),
+    ...(typeof raw.filterTabs === "string" &&
+    raw.filterTabs &&
+    typeof raw.filterField === "string" &&
+    raw.filterField
+      ? {
+          filterField: raw.filterField.slice(0, 40),
+          filterTabs: raw.filterTabs.slice(0, 64),
+        }
+      : {}),
   };
 };
 
@@ -339,6 +368,19 @@ const linkFor = (
     : null;
 };
 
+/**
+ * What binding adds to a layer beyond its fields: the lists a tabs
+ * component filters (cmsTabs.ts), and an item's web address as the layer's
+ * own href, which is how a component in a section links.
+ */
+const boundMarks = (
+  filters: string[] | undefined,
+  link: PageLink | null
+): Partial<ReviewConceptElement> => ({
+  ...(filters ? { cmsFilters: filters.join(" ") } : {}),
+  ...(link?.kind === "url" ? { href: link.url } : {}),
+});
+
 /** The items a list shows, in its order. */
 export const listItems = (list: CmsList, content: CmsContent): CmsItem[] => {
   const shown = content.items.filter(
@@ -384,6 +426,16 @@ export const bindPage = (
     return page;
   }
   const links: Record<string, PageLink> = { ...page.links };
+  // Each tabs component's lists to filter, by the tabs' id.
+  const tabsFilter = new Map<string, string[]>();
+  for (const [listId, list] of Object.entries(cms.lists)) {
+    if (list.filterTabs) {
+      tabsFilter.set(list.filterTabs, [
+        ...(tabsFilter.get(list.filterTabs) ?? []),
+        listId,
+      ]);
+    }
+  }
   const collectionOf = (id: string | undefined) =>
     content.collections.find((c) => c.id === id);
   // A list's copies are told apart by a suffix on every id, so each keeps
@@ -401,8 +453,24 @@ export const bindPage = (
     const list = cms.lists[element.id];
     if (list && element.group) {
       const template = element.group.elements;
+      const collection = collectionOf(list.collectionId);
       const copies = listItems(list, content).flatMap((entry, i) =>
-        template.map((child) => fill(child, entry, `${suffix}~${i}`))
+        template.map((child) => {
+          const copy = fill(child, entry, `${suffix}~${i}`);
+          if (!list.filterTabs) {
+            return copy;
+          }
+          // The value its list's tabs match it by (cmsTabs.ts).
+          const named = withReferenceTitles(entry, collection, content);
+          const tag =
+            list.filterField === "title"
+              ? entry.title
+              : valueAsText(
+                  fieldValue(named, list.filterField ?? ""),
+                  fieldType(collection, list.filterField ?? "")
+                );
+          return { ...copy, cmsList: element.id, cmsTag: tag };
+        })
       );
       return {
         ...element,
@@ -428,8 +496,10 @@ export const bindPage = (
     if (link) {
       links[id] = link;
     }
+    const filters = tabsFilter.get(element.id);
     return {
       ...mapChildren(next, (child) => fill(child, current, suffix)),
+      ...boundMarks(filters, link),
       id,
     };
   };

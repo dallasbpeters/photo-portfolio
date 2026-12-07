@@ -20,6 +20,7 @@ import { kindLabel } from "../../../components/admin/ConceptControls";
 import { PageNumber, PageSelect } from "../PageFields";
 import { PageSection } from "../PageSection";
 import type { usePageCanvas } from "../usePageCanvas";
+import { InsideFields, shortName, TabsFilterFields } from "./CmsInsideFields";
 import {
   bindableFields,
   linkFields,
@@ -200,6 +201,12 @@ function CmsFields({
   }
   const own = page.cms;
   const list = own?.lists[element.id];
+  const tabs = everyElement([
+    ...editor.all,
+    ...sectionTops(page.sections ?? []),
+  ])
+    .filter((layer) => layer.kind === "tabs")
+    .map((layer) => ({ label: shortName(layer), value: layer.id }));
   const inList = listAround(spot.tops, element.id, own?.lists ?? {});
   // The group it repeats in: its list's settings show here too, so how many,
   // from which item and in what order are found from the card itself.
@@ -218,6 +225,7 @@ function CmsFields({
             collections={collections}
             list={inList}
             save={(next) => setCms(withList(own, owner, next))}
+            tabs={tabs}
           />
         </>
       ) : null}
@@ -226,6 +234,7 @@ function CmsFields({
           collections={collections}
           list={list ?? null}
           save={(next) => setCms(withList(own, element.id, next))}
+          tabs={tabs}
         />
       ) : null}
       {source ? (
@@ -271,63 +280,6 @@ function CmsFields({
         <RepeatOrHint collections={collections} repeat={spot.repeat} />
       )}
     </PageSection>
-  );
-}
-
-/** A layer's name in a picker: its kind and the start of its words. */
-const shortName = (layer: ReviewConceptElement) => {
-  const words = layerText(layer).split("\n")[0]?.trim() ?? "";
-  const cut = words.length > 18 ? `${words.slice(0, 18)}…` : words;
-  return cut ? `${kindLabel(layer.kind)} “${cut}”` : kindLabel(layer.kind);
-};
-
-/**
- * The components inside a card or panel, each with its own fields: where a
- * field the card has no prop for goes, as a Category into a badge.
- */
-function InsideFields({
-  editor,
-  element,
-  source,
-}: {
-  editor: Editor;
-  element: ReviewConceptElement;
-  source: CmsCollection;
-}) {
-  const own = editor.page.cms;
-  const inside = everyElement([element]).filter(
-    (layer) => layer.id !== element.id && cmsPropsOf(layer.kind).length
-  );
-  if (inside.length === 0) {
-    return null;
-  }
-  return (
-    <>
-      <p className="page-builder__hint">Inside it</p>
-      {inside.flatMap((layer) => {
-        const props = cmsPropsOf(layer.kind);
-        return props.map((prop) => (
-          <PageSelect
-            key={`${layer.id}:${prop}`}
-            label={
-              props.length > 1
-                ? `${shortName(layer)} ${CMS_PROP_LABELS[prop].toLowerCase()}`
-                : shortName(layer)
-            }
-            onChange={(field) =>
-              editor.setCms(
-                withProp(own, layer.id, prop, field === NONE ? null : field)
-              )
-            }
-            options={[
-              { label: "Designed", value: NONE },
-              ...bindableFields(source, cmsPropTarget(prop)),
-            ]}
-            value={propField(own, layer.id, prop) ?? NONE}
-          />
-        ));
-      })}
-    </>
   );
 }
 
@@ -377,10 +329,13 @@ function CollectionList({
   collections,
   list,
   save,
+  tabs = [],
 }: {
   collections: readonly CmsCollection[];
   list: CmsList | null;
   save: (list: CmsList | null) => void;
+  /** The page's tabs components, to filter the list with. */
+  tabs?: { label: string; value: string }[];
 }) {
   const collection = collections.find((c) => c.id === list?.collectionId);
   const sortable = [
@@ -488,6 +443,14 @@ function CollectionList({
                 })),
               ]}
               value={list.onlyWhere ?? NONE}
+            />
+          ) : null}
+          {tabs.length ? (
+            <TabsFilterFields
+              collection={collection}
+              list={list}
+              save={save}
+              tabs={tabs}
             />
           ) : null}
         </>

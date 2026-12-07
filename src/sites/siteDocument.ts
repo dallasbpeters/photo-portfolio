@@ -17,6 +17,7 @@ import {
 } from "../components/review/pageInteractions";
 import { runScrollEffects } from "../components/review/scrollEffects";
 import { siteStatesScript } from "../components/review/siteStates";
+import { runCmsTabs } from "./cmsTabs";
 import {
   PAGE_MODULE_MARKUP,
   pageModuleHead,
@@ -112,6 +113,16 @@ const navInsetScript = (input: SiteDocumentInput) =>
  * see-through.
  */
 const SHELL_CSS = `@media (min-width:${BREAKPOINT_BELOW.tablet}px){.site-hero-wrap[data-nav-shell]{position:sticky!important;top:0;z-index:2;height:100vh;margin-bottom:-100vh;overflow:hidden;pointer-events:none}.site-hero-wrap[data-nav-shell] .page-design__sheet{background:transparent!important}.site-hero-wrap[data-nav-shell] [data-page-layer]{pointer-events:auto}.site-hero-wrap[data-nav-shell] [data-side-panel]{height:var(--page-shell-height,auto);align-self:start}.site-hero-wrap[data-nav-shell] .page-design__component:not([data-side-panel]){align-self:start}.site-hero-wrap[data-nav-shell] [data-side-panel]>.concept-flex-item,.site-hero-wrap[data-nav-shell] [data-side-panel] .concept-panel:not(.concept-panel .concept-panel),.site-hero-wrap[data-nav-shell] [data-side-panel] .concept-panel:not(.concept-panel .concept-panel)>.concept-panel__inner,.site-hero-wrap[data-nav-shell] [data-side-panel] .concept-panel:not(.concept-panel .concept-panel)>.concept-panel__inner>.concept-panel__surface{box-sizing:border-box;height:100%}.site-hero-wrap[data-nav-shell]+*>.site-section:first-of-type,.site-hero-wrap[data-nav-shell]+*>.site-story:first-of-type{margin-block-start:var(--page-shell-top,0px)}.site-hero-wrap[data-nav-shell]+*>.site-section:not([data-padding="spacious"],[data-padding="none"],[data-padding="compact"]){min-height:0;padding:clamp(1.25rem,3%,2.5rem)}.site-hero-wrap[data-nav-shell]::before{content:"";position:absolute;inset:0 0 auto var(--page-nav-open,0px);height:var(--page-shell-top,0px);background:var(--page-shell-ground,transparent)}}`;
+
+/** Tabs that filter a CMS list, on a page that has them (cmsTabs.ts). */
+const cmsTabsScript = (input: SiteDocumentInput) =>
+  [
+    ...input.layouts.map((layout) => layout.html),
+    input.sectionParts?.hero ?? "",
+    input.sectionParts?.content ?? "",
+  ].some((html) => html.includes("data-cms-filters"))
+    ? `\n<style>.concept-flex-item[hidden]{display:none}</style><script>(${runCmsTabs.toString()})(document);</script>`
+    : "";
 
 const shellMark = (input: SiteDocumentInput) =>
   input.navShell ? " data-nav-shell" : "";
@@ -282,7 +293,7 @@ export const siteDocument = (input: SiteDocumentInput): string => {
   const interactions = input.interactions
     ? `\n<script>${pageInteractionsScript(input.interactions)}</script>`
     : "";
-  const html = `<!doctype html>\n<html lang="en">\n<head>\n${playbackHead(pageModules, input.inlinePreview)}${head.join("\n")}${effects.css ? `\n${effects.css}` : ""}${motion.css}\n</head>\n<body>\n${body}\n<script>${FIT_SCRIPT}</script>${input.sectionParts ? `<script>document.addEventListener("click",${scrollToSection.toString()},true);</script>` : ""}${artwork}${story}${effects.script}${motion.script}${states}${interactions}${navInsetScript(input)}${panelScript(input)}${pageModules ? pageModuleScript : ""}\n</body>\n</html>\n`;
+  const html = `<!doctype html>\n<html lang="en">\n<head>\n${playbackHead(pageModules, input.inlinePreview)}${head.join("\n")}${effects.css ? `\n${effects.css}` : ""}${motion.css}\n</head>\n<body>\n${body}\n<script>${FIT_SCRIPT}</script>${input.sectionParts ? `<script>document.addEventListener("click",${scrollToSection.toString()},true);</script>` : ""}${artwork}${story}${effects.script}${motion.script}${states}${interactions}${navInsetScript(input)}${panelScript(input)}${cmsTabsScript(input)}${pageModules ? pageModuleScript : ""}\n</body>\n</html>\n`;
   if (!pageModules || input.inlinePreview) {
     return html;
   }

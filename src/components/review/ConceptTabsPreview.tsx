@@ -79,6 +79,8 @@ export function ConceptTabsPreview({
     <nav
       aria-label="Preview tabs"
       className="concept-tabs"
+      // The CMS lists these tabs filter (src/sites/cmsTabs.ts).
+      data-cms-filters={element.cmsFilters}
       ref={row}
       style={vars}
     >
