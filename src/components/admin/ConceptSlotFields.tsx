@@ -8,6 +8,7 @@ import {
   type ConceptSlotLayout,
   type ConceptSlotName,
   LAYOUT_SLOTS,
+  type LeadPlace,
   SLIDE_SIDES,
   SLOT_DEFAULTS,
   SLOT_LIMITS,
@@ -101,6 +102,13 @@ function slotDestination(
 }
 
 /** How a slot or group lays out what it holds: direction, align, gap, padding. */
+/** Where a header's title sits against its items (ConceptSlot leadPlace). */
+const LEAD_PLACE_OPTIONS = [
+  { label: "Beside the items", value: "beside" },
+  { label: "Under the items", value: "below" },
+  { label: "Over the items", value: "above" },
+];
+
 export function SlotLayoutControls({
   group,
   label,
@@ -284,6 +292,21 @@ export function SlotFields({
             />
           </SlotLayoutPopover>
         )}
+        {name === "header" && !group && show("leadPlace") ? (
+          <ConceptField label="Title">
+            <ConceptSelect
+              label={`${label} title place`}
+              onChange={(place) =>
+                set({
+                  leadPlace:
+                    place === "beside" ? undefined : (place as LeadPlace),
+                })
+              }
+              options={LEAD_PLACE_OPTIONS}
+              value={slot.leadPlace ?? "beside"}
+            />
+          </ConceptField>
+        ) : null}
       </ConceptGroup>
       {navbar && show("flex") ? (
         <ConceptFlexFields

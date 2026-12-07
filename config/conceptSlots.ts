@@ -34,7 +34,8 @@ export type SlotStyleField =
   | "flex"
   | "gap"
   | "paddingX"
-  | "paddingY";
+  | "paddingY"
+  | "leadPlace";
 export type SlotStyleProp = `${ConceptSlotName}${Capitalize<SlotStyleField>}`;
 
 export const SLOT_STYLE_FIELDS: readonly SlotStyleField[] = [
@@ -47,6 +48,7 @@ export const SLOT_STYLE_FIELDS: readonly SlotStyleField[] = [
   "gap",
   "paddingX",
   "paddingY",
+  "leadPlace",
 ];
 
 export const slotStyleProp = (
@@ -67,6 +69,14 @@ export const SLIDE_SIDES = ["right", "left", "top", "bottom"] as const;
 export type SlideSide = (typeof SLIDE_SIDES)[number];
 
 export const SLOT_LAYOUTS = ["column", "row", "grid"] as const;
+
+/**
+ * Where a card's or panel's title sits in its header: beside the header's
+ * items (the default), under them, as a kicker row of badges reads, or over
+ * them.
+ */
+export const LEAD_PLACES = ["beside", "below", "above"] as const;
+export type LeadPlace = (typeof LEAD_PLACES)[number];
 export type ConceptSlotLayout = (typeof SLOT_LAYOUTS)[number];
 
 export const SLOT_ALIGNS = ["start", "center", "end", "stretch"] as const;
@@ -117,6 +127,8 @@ export interface ConceptSlot {
   /** Main-axis distribution: "between" pushes the first and last apart. */
   justify?: ConceptSlotJustify;
   layout?: ConceptSlotLayout;
+  /** A header's title, beside its items or stacked with them (LEAD_PLACES). */
+  leadPlace?: LeadPlace;
   /** One side's padding, over `paddingY` or `paddingX` for that side. */
   paddingBottom?: number;
   paddingLeft?: number;
@@ -178,6 +190,7 @@ export const SLOT_STYLE_FIELD_KEYS: Record<SlotStyleField, keyof ConceptSlot> =
     flex: "flex",
     gap: "gap",
     layout: "layout",
+    leadPlace: "leadPlace",
     paddingX: "paddingX",
     paddingY: "paddingY",
     wrap: "wrap",
@@ -296,6 +309,9 @@ export const cleanSlot = (
     elements,
     ...(triggers.length ? { triggers } : {}),
     ...(slot.fill === true ? { fill: true } : {}),
+    ...(slot.leadPlace === "below" || slot.leadPlace === "above"
+      ? { leadPlace: slot.leadPlace }
+      : {}),
     ...(slot.full === true ? { full: true } : {}),
     ...number("gap", slot.gap),
     ...(justify ? { justify } : {}),

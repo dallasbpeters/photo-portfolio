@@ -45,6 +45,16 @@
   flex: 0 0 auto;
 }
 
+/* A title stacked with its header's items (ConceptSlot leadPlace): over
+   them, or under them as a row of badges over a headline reads. */
+.concept-slot[data-led][data-lead-place] {
+  flex-direction: column;
+  align-items: stretch;
+}
+.concept-slot[data-led][data-lead-place="below"] > .concept-slot__items {
+  order: -1;
+}
+
 .concept-slot__items[data-layout="row"] {
   flex-direction: row;
   align-items: center;

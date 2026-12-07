@@ -147,6 +147,7 @@ export function Slot({
   return (
     <div
       className="concept-slot"
+      data-lead-place={outsideLead ? slot?.leadPlace : undefined}
       data-led={(!includeLead && lead) || end ? true : undefined}
       data-slot={name}
       style={{
