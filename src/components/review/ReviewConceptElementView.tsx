@@ -197,6 +197,12 @@ const BARE_FIELD: CSSProperties = {
 
 /** Fields drawn with a faint outline until they are given a border. */
 const OUTLINED = new Set(["input", "select", "textarea"]);
+
+/** A text area as tall as its words, three rows to sixteen. */
+const MIN_ROWS = 3;
+const MAX_ROWS = 16;
+const textareaRows = (text: string) =>
+  Math.min(MAX_ROWS, Math.max(MIN_ROWS, text.split("\n").length + 1));
 const FAINT_OUTLINE =
   "1px solid color-mix(in srgb, currentColor 25%, transparent)";
 
@@ -351,7 +357,7 @@ function ElementBody({ element }: { element: ReviewConceptElement }) {
           aria-label={element.placeholder || "Text area"}
           placeholder={element.placeholder}
           readOnly
-          rows={3}
+          rows={textareaRows(element.text)}
           style={style}
           value={element.text}
         />

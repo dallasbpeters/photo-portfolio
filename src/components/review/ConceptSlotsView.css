@@ -77,6 +77,11 @@
   min-width: 0;
 }
 
+/* A text area in a filled slot is as wide as its share, not 20 letters. */
+.concept-slot__items[data-fill] textarea {
+  width: 100%;
+}
+
 /* In a grid, a card or progress bar fills its cell. */
 .concept-slot__items[data-layout="grid"] > *,
 .concept-slot__items[data-layout="grid"] > :where(.concept-hover) > * {
