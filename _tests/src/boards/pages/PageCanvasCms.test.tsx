@@ -278,3 +278,43 @@ it("adds a section of any design from the Insert tab", async () => {
   expect(latest?.sections?.length).toBe(1);
   expect(latest?.sections?.[0]?.slot?.elements.length).toBeGreaterThan(0);
 });
+
+it("still repeats a section's card on a collection page", async () => {
+  await page.viewport(1440, 1000);
+  store = {
+    collections: [{ fields: [], id: "wire", name: "The Wire", slug: "wire" }],
+    items: [],
+  };
+  const card = {
+    ...createConceptElement("card"),
+    id: "page-card",
+    text: "Designed\nBody",
+  };
+  await mount(
+    {
+      ...design,
+      cms: { bindings: {}, lists: {}, pageOf: "wire" },
+      concept: { ...createConcept(), elements: [] },
+      sections: [
+        {
+          anchor: "desk",
+          body: "",
+          eyebrow: "",
+          heading: "The Desk",
+          href: "",
+          id: "desk",
+          linkLabel: "",
+          placement: "section",
+          slot: { elements: [card] },
+        },
+      ],
+    },
+    { boardId: "board" }
+  );
+  const inspector = page.getByRole("complementary", { name: "Properties" });
+  await expect
+    .element(inspector.getByRole("combobox", { name: "Title from" }))
+    .toBeVisible();
+  await choose("Repeat for each item in", "The Wire", inspector);
+  expect(latest?.sections?.[0]?.slot?.elements[0]?.kind).toBe("group");
+});

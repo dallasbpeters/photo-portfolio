@@ -199,9 +199,8 @@ function CmsFields({
   }
   const own = page.cms;
   const list = own?.lists[element.id];
-  const around =
-    listAround(spot.tops, element.id, own?.lists ?? {})?.collectionId ??
-    own?.pageOf;
+  const inList = listAround(spot.tops, element.id, own?.lists ?? {});
+  const around = inList?.collectionId ?? own?.pageOf;
   const source = collections.find((c) => c.id === around);
   return (
     <PageSection open title="CMS">
@@ -242,6 +241,14 @@ function CmsFields({
             ]}
             value={own?.links?.[element.id] ?? NONE}
           />
+          {/* On a collection page, a component can still list items. */}
+          {inList ? null : (
+            <RepeatOrHint
+              collections={collections}
+              hint={false}
+              repeat={spot.repeat}
+            />
+          )}
         </>
       ) : (
         <RepeatOrHint collections={collections} repeat={spot.repeat} />
@@ -256,9 +263,12 @@ function CmsFields({
  */
 function RepeatOrHint({
   collections,
+  hint = true,
   repeat,
 }: {
   collections: readonly CmsCollection[];
+  /** False: the select alone, where the fields above already explain. */
+  hint?: boolean;
   repeat: CmsSpot["repeat"];
 }) {
   return (
@@ -278,11 +288,13 @@ function RepeatOrHint({
           value={NONE}
         />
       ) : null}
-      <p className="page-builder__hint">
-        {repeat
-          ? "Repeat it for a collection's items, or make the page a collection page, then pick a field for each of its properties."
-          : "To show content here, put this layer in a collection list or make the page a collection page."}
-      </p>
+      {hint ? (
+        <p className="page-builder__hint">
+          {repeat
+            ? "Repeat it for a collection's items, or make the page a collection page, then pick a field for each of its properties."
+            : "To show content here, put this layer in a collection list or make the page a collection page."}
+        </p>
+      ) : null}
     </>
   );
 }
