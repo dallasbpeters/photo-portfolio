@@ -1,9 +1,10 @@
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AgentationTool } from "./components/AgentationTool";
 import { ExtensionCollections } from "./components/ExtensionCollections";
+import { lazyRoute } from "./lib/lazyRoute";
 import { HomePage } from "./pages/HomePage";
 import { SiteSettingsProvider } from "./theme/SiteSettingsProvider";
 import { SiteUiMarker } from "./theme/SiteUiMarker";
@@ -16,75 +17,77 @@ import { SiteUiMarker } from "./theme/SiteUiMarker";
  * routes means a visitor looking at photographs never downloads the tools for
  * editing them.
  */
-const AdminPage = lazy(() =>
+const AdminPage = lazyRoute(() =>
   import("./pages/AdminPage").then((m) => ({ default: m.AdminPage }))
 );
-const SharedPage = lazy(() =>
+const SharedPage = lazyRoute(() =>
   import("./pages/SharedPage").then((m) => ({ default: m.SharedPage }))
 );
-const ResetPasswordPage = lazy(() =>
+const ResetPasswordPage = lazyRoute(() =>
   import("./pages/ResetPasswordPage").then((m) => ({
     default: m.ResetPasswordPage,
   }))
 );
-const PhotoPage = lazy(() =>
+const PhotoPage = lazyRoute(() =>
   import("./pages/PhotoPage").then((m) => ({ default: m.PhotoPage }))
 );
-const BoardPage = lazy(() =>
+const BoardPage = lazyRoute(() =>
   import("./pages/BoardPage").then((m) => ({ default: m.BoardPage }))
 );
-const BrandGuidePage = lazy(() =>
+const BrandGuidePage = lazyRoute(() =>
   import("./pages/BrandGuidePage").then((m) => ({ default: m.BrandGuidePage }))
 );
-const SocialPostsPage = lazy(() =>
+const SocialPostsPage = lazyRoute(() =>
   import("./pages/SocialPostsPage").then((m) => ({
     default: m.SocialPostsPage,
   }))
 );
-const LiveSitePage = lazy(() =>
+const LiveSitePage = lazyRoute(() =>
   import("./pages/LiveSitePage").then((m) => ({ default: m.LiveSitePage }))
 );
-const SanityPreviewPage = lazy(() =>
+const SanityPreviewPage = lazyRoute(() =>
   import("./pages/SanityPreviewPage").then((m) => ({
     default: m.SanityPreviewPage,
   }))
 );
-const BoardViewPage = lazy(() =>
+const BoardViewPage = lazyRoute(() =>
   import("./pages/BoardViewPage").then((m) => ({ default: m.BoardViewPage }))
 );
-const SocialPackPage = lazy(() => import("./pages/SocialPackPage"));
-const GalleryPage = lazy(() =>
+const SocialPackPage = lazyRoute(() => import("./pages/SocialPackPage"));
+const GalleryPage = lazyRoute(() =>
   import("./pages/GalleryPage").then((m) => ({ default: m.GalleryPage }))
 );
-const ConnectAccountsPage = lazy(() => import("./pages/ConnectAccountsPage"));
-const BoardPresentPage = lazy(() =>
+const ConnectAccountsPage = lazyRoute(
+  () => import("./pages/ConnectAccountsPage")
+);
+const BoardPresentPage = lazyRoute(() =>
   import("./pages/BoardPresentPage").then((m) => ({
     default: m.BoardPresentPage,
   }))
 );
-const ContentPage = lazy(() =>
+const ContentPage = lazyRoute(() =>
   import("./pages/ContentPage").then((m) => ({ default: m.ContentPage }))
 );
-const LegalPage = lazy(() =>
+const LegalPage = lazyRoute(() =>
   import("./pages/LegalPage").then((m) => ({ default: m.LegalPage }))
 );
-const ReviewPage = lazy(() =>
+const ReviewPage = lazyRoute(() =>
   import("./pages/ReviewPage").then((m) => ({ default: m.ReviewPage }))
 );
-const ReviewMergePage = lazy(() =>
+const ReviewMergePage = lazyRoute(() =>
   import("./pages/ReviewMergePage").then((m) => ({
     default: m.ReviewMergePage,
   }))
 );
-const ContractPage = lazy(() =>
+const ContractPage = lazyRoute(() =>
   import("./pages/ContractPage").then((m) => ({ default: m.ContractPage }))
 );
-const DesktopSignInPage = lazy(() =>
+const DesktopSignInPage = lazyRoute(() =>
   import("./pages/DesktopSignInPage").then((m) => ({
     default: m.DesktopSignInPage,
   }))
 );
-const ProposalPage = lazy(() =>
+const ProposalPage = lazyRoute(() =>
   import("./pages/ProposalPage").then((m) => ({ default: m.ProposalPage }))
 );
 
