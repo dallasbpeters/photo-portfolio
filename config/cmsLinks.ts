@@ -127,3 +127,46 @@ export const resolveCmsLinks = (
       : {}),
   };
 };
+
+/**
+ * An item with each reference field holding its item's title, for words: a
+ * Category set to another item reads as that item's name, not its id.
+ */
+export const withReferenceTitles = (
+  item: CmsItem,
+  collection: CmsCollection | undefined,
+  content: CmsLinkContent
+): CmsItem => {
+  const refs = collection?.fields.filter((f) => f.type === "reference") ?? [];
+  if (refs.length === 0) {
+    return item;
+  }
+  const values = { ...item.values };
+  for (const field of refs) {
+    const id = values[field.id];
+    const target =
+      typeof id === "string"
+        ? content.items.find((other) => other.id === id)
+        : undefined;
+    if (target) {
+      values[field.id] = target.title;
+    }
+  }
+  return { ...item, values };
+};
+
+/** True when something inside the element links on its own. */
+export const holdsLinks = (
+  element: ReviewConceptElement,
+  links: Record<string, string> | undefined
+): boolean => {
+  let found = false;
+  const visit = (child: ReviewConceptElement): ReviewConceptElement => {
+    if (child !== element && (child.href || links?.[child.id])) {
+      found = true;
+    }
+    return mapChildren(child, visit);
+  };
+  visit(element);
+  return found;
+};

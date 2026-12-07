@@ -1,5 +1,10 @@
 import { cleanCardLook, withCardLook } from "./cardLook.js";
-import { resolveCmsLinks } from "./cmsLinks.js";
+import {
+  cmsHref,
+  holdsLinks,
+  resolveCmsLinks,
+  withReferenceTitles,
+} from "./cmsLinks.js";
 import {
   type CmsCollection,
   type CmsItem,
@@ -181,7 +186,7 @@ export const cleanPageCms = (
   }
   const bindings = cleanById(value.bindings, ids, cleanBinding);
   const links = cleanById(value.links, ids, (raw) =>
-    typeof raw === "string" && raw ? raw.slice(0, 40) : null
+    typeof raw === "string" && raw ? raw.slice(0, 100) : null
   );
   const lists = cleanById(value.lists, ids, cleanList);
   const props = cleanById(value.props, ids, cleanCmsProps);
@@ -329,33 +334,6 @@ const bindProp = (
   return bindOne(element, { field, to: "image" }, item, collection);
 };
 
-/**
- * An item with each reference field holding its item's title, for words: a
- * Category set to another item reads as that item's name, not its id.
- */
-const withReferenceTitles = (
-  item: CmsItem,
-  collection: CmsCollection | undefined,
-  content: CmsContent
-): CmsItem => {
-  const refs = collection?.fields.filter((f) => f.type === "reference") ?? [];
-  if (refs.length === 0) {
-    return item;
-  }
-  const values = { ...item.values };
-  for (const field of refs) {
-    const id = values[field.id];
-    const target =
-      typeof id === "string"
-        ? content.items.find((other) => other.id === id)
-        : undefined;
-    if (target) {
-      values[field.id] = target.title;
-    }
-  }
-  return { ...item, values };
-};
-
 /** Every prop a component reads from the CMS, filled from an item. */
 const bindProps = (
   element: ReviewConceptElement,
@@ -399,6 +377,8 @@ const boundMarks = (
   ...(filters ? { cmsFilters: filters.join(" ") } : {}),
   ...(link?.kind === "url" ? { href: link.url } : {}),
   ...(link?.kind === "page" && pageHref ? { href: pageHref(link.slug) } : {}),
+  // One CMS item's page: found as the page is drawn (cmsLinks.ts).
+  ...(link?.kind === "item" ? { href: cmsHref(link.itemId) } : {}),
 });
 
 /** The items a list shows, in its order. */
@@ -434,6 +414,27 @@ export interface BindOptions {
    */
   pageHref?: (slug: string) => string;
 }
+
+/** A CMS link to one item's page, as `cms.links` keeps it: "item:<id>". */
+export const ITEM_LINK = "item:";
+
+/**
+ * Where a CMS link setting goes: "item:<id>" is one item's page whatever the
+ * item around it; a field is read from the item around it.
+ */
+const linkOfField = (
+  field: string | undefined,
+  current: CmsItem | null,
+  collection: CmsCollection | undefined,
+  options: BindOptions
+): PageLink | null => {
+  if (field?.startsWith(ITEM_LINK)) {
+    return { itemId: field.slice(ITEM_LINK.length), kind: "item" };
+  }
+  return field && current
+    ? linkFor(field, current, collection, options.itemSlug)
+    : null;
+};
 
 /**
  * The page as a visitor sees it: bindings filled from `item` (on a
@@ -484,11 +485,13 @@ export const bindPage = (
       const collection = collectionOf(list.collectionId);
       const copies = listItems(list, content).flatMap((entry, i) =>
         template.map((child) => {
+          // The list's link, unless something inside the copy links on its
+          // own: a link may not hold another link.
           const copy = fill(
             child,
             entry,
             `${suffix}~${i}`,
-            cms.links?.[element.id]
+            holdsLinks(child, cms.links) ? undefined : cms.links?.[element.id]
           );
           if (!list.filterTabs) {
             return copy;
@@ -522,10 +525,7 @@ export const bindPage = (
       ? bindProps(bound, cms.props?.[element.id], words, collection)
       : bound;
     const linkField = cms.links?.[element.id] ?? listLink;
-    const link =
-      linkField && current
-        ? linkFor(linkField, current, collection, options.itemSlug)
-        : null;
+    const link = linkOfField(linkField, current, collection, options);
     if (link) {
       links[id] = link;
     }

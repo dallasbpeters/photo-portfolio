@@ -13,11 +13,13 @@ import { PageSelect } from "../PageFields";
 import type { usePageCanvas } from "../usePageCanvas";
 import {
   bindableFields,
+  itemLinkOptions,
   linkFields,
   propField,
   withLink,
   withProp,
 } from "./cmsEdit";
+import { useSiteCms } from "./SiteCms";
 
 /** Kinds a click goes somewhere from: each can link to the item. */
 const LINKABLE = new Set<ReviewConceptElement["kind"]>([
@@ -59,6 +61,7 @@ export function InsideFields({
   source: CmsCollection;
 }) {
   const own = editor.page.cms;
+  const items = itemLinkOptions(useSiteCms()?.content);
   const inside = everyElement([element]).filter(
     (layer) =>
       layer.id !== element.id &&
@@ -107,6 +110,7 @@ export function InsideFields({
             options={[
               { label: "Designed link", value: NONE },
               ...linkFields(source),
+              ...items,
             ]}
             value={own?.links?.[layer.id] ?? NONE}
           />

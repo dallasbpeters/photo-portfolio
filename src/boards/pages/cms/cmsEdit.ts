@@ -1,8 +1,10 @@
-import type {
-  CmsBinding,
-  CmsBindTarget,
-  CmsList,
-  PageCms,
+import {
+  type CmsBinding,
+  type CmsBindTarget,
+  type CmsContent,
+  type CmsList,
+  ITEM_LINK,
+  type PageCms,
 } from "../../../../config/cmsBinding.js";
 import type {
   CmsCollection,
@@ -202,3 +204,20 @@ export const targetOf = (kind: string): CmsBindTarget | null => {
 
 /** A list copy's template: its id without the copy's "~n" suffix. */
 export const templateId = (id: string): string => id.split("~")[0] ?? id;
+
+/**
+ * Every CMS item as a link choice: "item:<id>", one item's own page
+ * whatever the item around the layer (cmsBinding.ts ITEM_LINK).
+ */
+export const itemLinkOptions = (
+  content: CmsContent | null | undefined
+): { label: string; value: string }[] =>
+  (content?.collections ?? []).flatMap((c) =>
+    (content?.items ?? [])
+      .filter((i) => i.collectionId === c.id)
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map((i) => ({
+        label: `${c.name}: ${i.title}${i.status === "published" ? "" : " (draft)"}`,
+        value: `${ITEM_LINK}${i.id}`,
+      }))
+  );

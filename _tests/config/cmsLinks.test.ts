@@ -80,3 +80,54 @@ it("turns every kind of CMS item link into the item's page, with no bindings", (
     "/s/site/story/atlas-hand/"
   );
 });
+
+it("links to one chosen item, and keeps a list's link off a card that holds links", () => {
+  const more = { ...createConceptElement("button"), id: "more", text: "Full" };
+  const card = {
+    ...createConceptElement("card"),
+    id: "story",
+    slots: { footer: { elements: [more] } },
+    text: "T\nB",
+  };
+  const list = {
+    ...createConceptElement("group"),
+    group: { ...createConceptElement("group").group, elements: [card] },
+    id: "list",
+  } as ReturnType<typeof createConceptElement>;
+  const chosen = { ...createConceptElement("button"), id: "pick", text: "Go" };
+  const page: PageDesign = {
+    boxes: {},
+    cms: {
+      bindings: {},
+      links: { list: "slug", more: "slug", pick: "item:a1" },
+      lists: { list: { collectionId: "articles", limit: 10 } },
+    },
+    concept: { ...createConcept(), elements: [] },
+    height: 600,
+    kitId: null,
+    sections: [
+      {
+        anchor: "s",
+        body: "",
+        eyebrow: "",
+        heading: "",
+        href: "",
+        id: "s",
+        linkLabel: "",
+        placement: "section",
+        slot: { elements: [list, chosen] },
+      },
+    ],
+    version: 1,
+    width: 1200,
+  };
+  const bound = bindPage(page, content, null, options as never);
+  const [boundList, boundPick] = bound.sections?.[0]?.slot?.elements ?? [];
+  expect(boundPick?.href).toBe("/s/site/story/atlas-hand/");
+  const copy = boundList?.group?.elements[0];
+  // The card itself does not link: its Full button does.
+  expect(copy?.href).toBeUndefined();
+  expect(copy?.slots?.footer?.elements[0]?.href).toBe(
+    "/s/site/story/atlas-hand/"
+  );
+});

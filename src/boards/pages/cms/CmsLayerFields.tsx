@@ -23,6 +23,7 @@ import type { usePageCanvas } from "../usePageCanvas";
 import { InsideFields, shortName, TabsFilterFields } from "./CmsInsideFields";
 import {
   bindableFields,
+  itemLinkOptions,
   linkFields,
   listAround,
   listOwnerAround,
@@ -270,6 +271,7 @@ function CmsFields({
             options={[
               { label: "Designed link", value: NONE },
               ...linkFields(source),
+              ...itemLinkOptions(cms.content),
             ]}
             value={own?.links?.[element.id] ?? NONE}
           />
