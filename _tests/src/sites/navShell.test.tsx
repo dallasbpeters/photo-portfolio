@@ -23,6 +23,9 @@ const nav = {
   ...createConceptElement("panel"),
   slots: {
     body: { elements: [link] },
+    footer: {
+      elements: [{ ...createConceptElement("button"), text: "Sign out" }],
+    },
     hide: { elements: [handle] },
   },
   text: "",
@@ -111,6 +114,11 @@ it("keeps the nav in view beside the sections, and folds it", async () => {
       ).getBoundingClientRect().height
     )
   ).toBeGreaterThanOrEqual(win.innerHeight);
+  // Its body takes the room, so the footer sits at the window's bottom.
+  const footer = panel.querySelector('[data-slot="footer"]') as HTMLElement;
+  expect(win.innerHeight - footer.getBoundingClientRect().bottom).toBeLessThan(
+    4
+  );
   const openWidth = layer.getBoundingClientRect().width;
   trigger.click();
   expect(panel.querySelector(":scope > .concept-panel__inner")).toBeNull();
