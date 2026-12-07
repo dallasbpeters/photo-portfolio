@@ -1,14 +1,14 @@
 import "server-only";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { type DraftRow, draft, profile } from "@/db/schema";
+import { type DraftRow, draft, profile, user } from "@/db/schema";
 import {
   DEFAULT_TOPICS,
   type Draft,
   type DraftStatus,
   type Profile,
 } from "@/drafts/types";
-import { requireUser } from "./auth";
+import { requireAdmin, requireUser } from "./auth";
 
 /** What the screens read, always for the signed-in person only. */
 
@@ -69,4 +69,25 @@ export const myProfile = async (): Promise<Profile> => {
     topics: row?.topics ?? DEFAULT_TOPICS,
     voiceSamples: row?.voiceSamples ?? "",
   };
+};
+
+export interface ReviewItem {
+  author: { name: string; role: string };
+  draft: Draft;
+}
+
+/** Every post waiting for review, oldest first. Admins only. */
+export const reviewQueue = async (): Promise<ReviewItem[]> => {
+  await requireAdmin();
+  const rows = await db()
+    .select({ draft, name: user.name, role: profile.role })
+    .from(draft)
+    .innerJoin(user, eq(user.id, draft.userId))
+    .leftJoin(profile, eq(profile.userId, draft.userId))
+    .where(eq(draft.status, "in-review"))
+    .orderBy(draft.updatedAt);
+  return rows.map((r) => ({
+    author: { name: r.name, role: r.role ?? "" },
+    draft: toDraft(r.draft),
+  }));
 };

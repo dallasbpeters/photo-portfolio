@@ -35,9 +35,25 @@ pnpm dev                     # http://localhost:5190
 | `BETTER_AUTH_SECRET` | Signs sessions. |
 | `BETTER_AUTH_URL` | The app's address. Without it, the production domain Vercel gives. |
 | `ALLOWED_EMAIL_DOMAINS` | Comma-separated. Who may make an account. |
+| `ADMIN_EMAILS` | Comma-separated. Admins from their first sign-in. |
+| `RESEND_API_KEY` | Sends email through Resend. Without it, no email is sent. Leave it out locally. |
+| `UNRULY_EMAIL_FROM` | The sender. Default `Unruly Authors <unruly@dallaspeters.com>`. The domain must be verified in Resend. |
 | `DOCS_FEED_KEY` | Reads the brand kit's component feed. |
 | `STORIES_DATABASE_URL` | A story database, read only. With `STORIES_TABLE` and `STORIES_ORDER_BY`. |
 | `STORIES_URL` | Or a JSON feed of stories. With `STORIES_TOKEN` when it needs one. |
+
+## Email
+
+All mail goes through `src/lib/email.ts`. The words for each message are in `src/lib/emails.ts`. A failed send is logged. It never stops the action that asked for it.
+
+| When | Who gets it |
+| --- | --- |
+| Someone makes their own account | They get a welcome. |
+| An admin adds a person | The person gets an invite with a link to set their password. Nobody is given a password. |
+| Someone asks for a password link, or an admin sends one | The person gets a reset link. Links last 3 days. |
+| An author sends a post for review | Every other admin gets a link to the Review page. |
+| An admin approves a post, or sends it back with a note | The author. |
+| An admin changes someone's role, or blocks or unblocks them | That person. |
 
 ## Stories come in through connectors
 

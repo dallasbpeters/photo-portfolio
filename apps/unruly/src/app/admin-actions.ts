@@ -1,13 +1,32 @@
 "use server";
+import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
-import { auth, requireAdmin } from "@/lib/auth";
+import { db } from "@/db";
+import { draft, user } from "@/db/schema";
+import {
+  auth,
+  baseURL,
+  pendingInvites,
+  requireAdmin,
+  SET_PASSWORD_PATH,
+} from "@/lib/auth";
+import { sendEmail } from "@/lib/email";
+import {
+  type AccessChange,
+  accessEmail,
+  answerEmail,
+  type Verdict,
+} from "@/lib/emails";
 
 /**
  * What an admin does to accounts, through Better Auth's admin plugin, which
  * checks the caller is an admin again on every call. An admin can't demote,
  * block or delete themselves, so the app is never left with no admin by
  * accident.
+ *
+ * Nobody is handed a password: a new person gets an email with a link to
+ * set their own, and an admin can send that link again at any time.
  */
 
 export interface AdminResult {
@@ -28,25 +47,92 @@ const notMe = async (userId: string) => {
   if (me.id === userId) {
     throw new Error("You can't do that to your own account.");
   }
+  return me;
 };
+
+const personOf = async (userId: string) => {
+  const [row] = await db()
+    .select({ email: user.email, name: user.name })
+    .from(user)
+    .where(eq(user.id, userId));
+  if (!row) {
+    throw new Error("That account is gone.");
+  }
+  return row;
+};
+
+/** Tells the person what an admin changed. A failed send doesn't undo it. */
+const tell = async (userId: string, change: AccessChange) => {
+  await sendEmail(accessEmail(await personOf(userId), change, baseURL()));
+};
+
+/** Emails a link to set a password: an invite, when `by` is the admin. */
+const sendLink = async (email: string, by?: string) => {
+  if (by) {
+    pendingInvites.set(email, by);
+  }
+  try {
+    await auth().api.requestPasswordReset({
+      body: { email, redirectTo: SET_PASSWORD_PATH },
+      headers: await headers(),
+    });
+  } finally {
+    pendingInvites.delete(email);
+  }
+};
+
+/** A password nobody knows: the person sets their own from the invite. */
+const unusablePassword = () => `${crypto.randomUUID()}${crypto.randomUUID()}`;
 
 export async function addPerson(input: {
   email: string;
   name: string;
-  password: string;
   role: "admin" | "user";
 }): Promise<AdminResult> {
   try {
-    await requireAdmin();
+    const me = await requireAdmin();
+    const email = input.email.trim().toLowerCase();
     await auth().api.createUser({
       body: {
-        email: input.email.trim().toLowerCase(),
-        name: input.name.trim() || input.email.trim(),
-        password: input.password,
+        email,
+        name: input.name.trim() || email,
+        password: unusablePassword(),
         role: input.role === "admin" ? "admin" : "user",
       },
       headers: await headers(),
     });
+    await sendLink(email, me.name);
+    return done();
+  } catch (e) {
+    return failed(e);
+  }
+}
+
+/** Emails the person a fresh link to set their password. */
+export async function sendPasswordLink(userId: string): Promise<AdminResult> {
+  try {
+    await requireAdmin();
+    await sendLink((await personOf(userId)).email);
+    return done();
+  } catch (e) {
+    return failed(e);
+  }
+}
+
+export async function renamePerson(
+  userId: string,
+  name: string
+): Promise<AdminResult> {
+  try {
+    await requireAdmin();
+    const clean = name.trim().slice(0, 120);
+    if (!clean) {
+      throw new Error("A name can't be empty.");
+    }
+    await db()
+      .update(user)
+      .set({ name: clean, updatedAt: new Date() })
+      .where(eq(user.id, userId));
     return done();
   } catch (e) {
     return failed(e);
@@ -63,6 +149,7 @@ export async function setRole(
       body: { role, userId },
       headers: await headers(),
     });
+    await tell(userId, role === "admin" ? "admin" : "author");
     return done();
   } catch (e) {
     return failed(e);
@@ -86,25 +173,7 @@ export async function setBlocked(
         headers: await headers(),
       });
     }
-    return done();
-  } catch (e) {
-    return failed(e);
-  }
-}
-
-export async function setPassword(
-  userId: string,
-  password: string
-): Promise<AdminResult> {
-  try {
-    await requireAdmin();
-    if (password.length < 10) {
-      throw new Error("A password needs at least 10 characters.");
-    }
-    await auth().api.setUserPassword({
-      body: { newPassword: password, userId },
-      headers: await headers(),
-    });
+    await tell(userId, blocked ? "blocked" : "unblocked");
     return done();
   } catch (e) {
     return failed(e);
@@ -116,6 +185,41 @@ export async function removePerson(userId: string): Promise<AdminResult> {
     await notMe(userId);
     await auth().api.removeUser({ body: { userId }, headers: await headers() });
     return done();
+  } catch (e) {
+    return failed(e);
+  }
+}
+
+/**
+ * An admin's answer to a post in review. Either way the post goes back to
+ * its author as a draft — approved to post, or with a note to work from —
+ * and the author is told by email.
+ */
+export async function answerReview(
+  draftId: string,
+  verdict: Verdict,
+  note: string
+): Promise<AdminResult> {
+  try {
+    const me = await requireAdmin();
+    const [row] = await db()
+      .update(draft)
+      .set({ status: "draft", updatedAt: new Date() })
+      .where(and(eq(draft.id, draftId), eq(draft.status, "in-review")))
+      .returning({ storyTitle: draft.storyTitle, userId: draft.userId });
+    if (!row) {
+      throw new Error("That post isn't waiting for review any more.");
+    }
+    await sendEmail(
+      answerEmail(await personOf(row.userId), verdict, {
+        by: me.name,
+        note: note.slice(0, 2000),
+        storyTitle: row.storyTitle,
+        url: `${baseURL()}/drafts/${draftId}`,
+      })
+    );
+    revalidatePath("/review");
+    return { error: null };
   } catch (e) {
     return failed(e);
   }

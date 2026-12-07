@@ -148,3 +148,20 @@
 .table tr[data-blocked] td {
   opacity: 0.6;
 }
+
+.review {
+  max-width: 40rem;
+}
+
+.review__head {
+  display: grid;
+  gap: var(--space-1, 0.25rem);
+}
+
+.admin__find {
+  max-width: 20rem;
+}
+
+.admin__name {
+  font-weight: 600;
+}

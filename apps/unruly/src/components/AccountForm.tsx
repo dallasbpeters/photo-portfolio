@@ -87,6 +87,11 @@ export function AccountForm({
           <span className="field__hint">At least 10 characters.</span>
         ) : null}
       </label>
+      {mode === "in" ? (
+        <Button href="/forgot-password" size="small" variant="teritiary">
+          Forgot your password?
+        </Button>
+      ) : null}
       {error ? (
         <p className="account__error" role="alert">
           {error}

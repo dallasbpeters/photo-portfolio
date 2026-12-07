@@ -9,6 +9,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { schema, user as userTable } from "@/db/schema";
+import { sendEmail } from "@/lib/email";
+import { inviteEmail, resetEmail, welcomeEmail } from "@/lib/emails";
 
 /**
  * Sign-in: email and password, kept in the app's own database. Only the
@@ -50,7 +52,7 @@ const origin = (host: string | undefined) =>
  * The app's own address, and every other address it is served at: the
  * production domain, this deployment's own address, and local development.
  */
-const baseURL = () =>
+export const baseURL = () =>
   process.env.BETTER_AUTH_URL ??
   origin(process.env.VERCEL_PROJECT_PRODUCTION_URL) ??
   "http://localhost:5190";
@@ -64,6 +66,19 @@ const trustedOrigins = () =>
   ].filter((o): o is string => Boolean(o));
 
 let made: ReturnType<typeof makeAuth> | null = null;
+
+/** A set-password link lasts 3 days: long enough for an invite to wait. */
+const LINK_SECONDS = 60 * 60 * 24 * 3;
+
+/** The page every set-password link lands on. */
+export const SET_PASSWORD_PATH = "/set-password";
+
+/**
+ * People an admin has just added, by email, with the admin's name. Only
+ * addPerson writes here, so a stranger asking for a reset link can never
+ * make the app send an invite instead.
+ */
+export const pendingInvites = new Map<string, string>();
 
 const makeAuth = () =>
   betterAuth({
@@ -93,6 +108,13 @@ const makeAuth = () =>
       },
       user: {
         create: {
+          // Someone who made their own account gets a welcome. Someone an
+          // admin added gets an invite instead, from addPerson.
+          after: async (joined, context) => {
+            if (!ADMIN_PATHS.has(context?.path ?? "")) {
+              await sendEmail(welcomeEmail(joined, baseURL()));
+            }
+          },
           before: (newUser, context) => {
             const byAdmin = ADMIN_PATHS.has(context?.path ?? "");
             const named = isAdminEmail(newUser.email);
@@ -109,7 +131,19 @@ const makeAuth = () =>
         },
       },
     },
-    emailAndPassword: { enabled: true, minPasswordLength: 10 },
+    emailAndPassword: {
+      enabled: true,
+      minPasswordLength: 10,
+      resetPasswordTokenExpiresIn: LINK_SECONDS,
+      revokeSessionsOnPasswordReset: true,
+      // One link, two letters: an invite when an admin added the person,
+      // a reset when they asked for one.
+      sendResetPassword: async ({ url, user: to }) => {
+        const by = pendingInvites.get(to.email.toLowerCase());
+        pendingInvites.delete(to.email.toLowerCase());
+        await sendEmail(by ? inviteEmail(to, by, url) : resetEmail(to, url));
+      },
+    },
     plugins: [
       admin({
         adminRoles: ["admin"],

@@ -155,7 +155,7 @@ export default defineConfig({
         extends: true,
         test: {
           environment: "node",
-          include: ["_tests/api/**/*.node.test.ts"],
+          include: ["_tests/**/*.node.test.ts"],
           name: "node",
         },
       },

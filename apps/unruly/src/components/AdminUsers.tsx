@@ -4,8 +4,9 @@ import {
   type AdminResult,
   addPerson,
   removePerson,
+  renamePerson,
+  sendPasswordLink,
   setBlocked,
-  setPassword,
   setRole,
 } from "@/app/admin-actions";
 import "./Pages.css";
@@ -13,8 +14,9 @@ import { Button } from "@/components/kit/Button";
 
 /**
  * The Admin page: everyone with an account, and what an admin can do to
- * each — admin or not, blocked or not, a new password, deleted. Adding a
- * person here skips the email-domain rule, so an admin can let anyone in.
+ * each — rename, admin or not, blocked or not, a password link, deleted.
+ * Adding a person here skips the email-domain rule, so an admin can let
+ * anyone in; they get an email with a link to set their own password.
  */
 
 export interface Person {
@@ -48,7 +50,6 @@ function AddPerson({
       const result = await addPerson({
         email: String(data.get("email") ?? ""),
         name: String(data.get("name") ?? ""),
-        password: String(data.get("password") ?? ""),
         role,
       });
       if (!result.error) {
@@ -65,8 +66,8 @@ function AddPerson({
     >
       <h2 className="heading">Add a person</h2>
       <p className="hint">
-        They sign in with this email and password. Give them the password
-        yourself; they can't change it here yet.
+        They get an email with a link to set their own password. The link works
+        for 3 days.
       </p>
       <div className="panel__row">
         <label className="field">
@@ -80,17 +81,6 @@ function AddPerson({
             name="email"
             required
             type="email"
-          />
-        </label>
-        <label className="field">
-          Password
-          <input
-            autoComplete="new-password"
-            className="input input-primary"
-            minLength={10}
-            name="password"
-            required
-            type="password"
           />
         </label>
         <label className="field">
@@ -109,9 +99,55 @@ function AddPerson({
       </div>
       <div className="actions actions--end">
         <Button type="submit" variant="primary">
-          Add person
+          Add and send invite
         </Button>
       </div>
+    </form>
+  );
+}
+
+/** The name, and a box to change it in place. */
+function PersonName({
+  person,
+  run,
+}: {
+  person: Person;
+  run: (job: () => Promise<AdminResult>) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState(person.name);
+  if (!editing) {
+    return (
+      <Button
+        aria-label={`Rename ${person.name}`}
+        className="admin__name"
+        onClick={() => setEditing(true)}
+        size="small"
+        variant="teritiary"
+      >
+        {person.name}
+      </Button>
+    );
+  }
+  return (
+    <form
+      className="admin__inline"
+      onSubmit={(e) => {
+        e.preventDefault();
+        setEditing(false);
+        run(() => renamePerson(person.id, name));
+      }}
+    >
+      <input
+        aria-label={`New name for ${person.name}`}
+        className="input input-primary"
+        onChange={(e) => setName(e.target.value)}
+        required
+        value={name}
+      />
+      <Button size="small" type="submit" variant="primary">
+        Save
+      </Button>
     </form>
   );
 }
@@ -125,13 +161,12 @@ function PersonRow({
   person: Person;
   run: (job: () => Promise<AdminResult>) => void;
 }) {
-  const [resetting, setResetting] = useState(false);
-  const [password, setNewPassword] = useState("");
+  const [linked, setLinked] = useState(false);
   const [deleting, setDeleting] = useState(false);
   return (
     <tr data-blocked={person.banned || undefined}>
       <td>
-        <strong>{person.name}</strong>
+        <PersonName person={person} run={run} />
         {me ? <span className="hint"> (you)</span> : null}
         <div className="hint">{person.email}</div>
       </td>
@@ -172,46 +207,17 @@ function PersonRow({
             >
               {person.banned ? "Unblock" : "Block"}
             </Button>
-            {resetting ? (
-              <form
-                className="admin__inline"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  run(async () => {
-                    const result = await setPassword(person.id, password);
-                    if (!result.error) {
-                      setResetting(false);
-                      setNewPassword("");
-                    }
-                    return result;
-                  });
-                }}
-              >
-                <input
-                  aria-label={`New password for ${person.name}`}
-                  autoComplete="new-password"
-                  className="input input-primary"
-                  minLength={10}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="New password"
-                  required
-                  type="password"
-                  value={password}
-                />
-                <Button size="small" type="submit" variant="primary">
-                  Set
-                </Button>
-              </form>
-            ) : (
-              <Button
-                onClick={() => setResetting(true)}
-                size="small"
-                type="button"
-                variant="teritiary"
-              >
-                New password
-              </Button>
-            )}
+            <Button
+              onClick={() => {
+                setLinked(true);
+                run(() => sendPasswordLink(person.id));
+              }}
+              size="small"
+              type="button"
+              variant="teritiary"
+            >
+              {linked ? "Link sent" : "Send password link"}
+            </Button>
             {deleting ? (
               <>
                 <Button
@@ -263,6 +269,12 @@ export function AdminUsers({
       setError(result.error);
     });
   const admins = people.filter((p) => p.role === "admin").length;
+  const [find, setFind] = useState("");
+  const shown = find.trim()
+    ? people.filter((p) =>
+        `${p.name} ${p.email}`.toLowerCase().includes(find.trim().toLowerCase())
+      )
+    : people;
   return (
     <main className="screen">
       <div className="screen__head">
@@ -278,6 +290,14 @@ export function AdminUsers({
           {error}
         </p>
       ) : null}
+      <input
+        aria-label="Find a person"
+        className="input input-primary admin__find"
+        onChange={(e) => setFind(e.target.value)}
+        placeholder="Find by name or email"
+        type="search"
+        value={find}
+      />
       <table className="table">
         <thead>
           <tr>
@@ -291,7 +311,7 @@ export function AdminUsers({
           </tr>
         </thead>
         <tbody>
-          {people.map((person) => (
+          {shown.map((person) => (
             <PersonRow
               key={person.id}
               me={person.id === meId}

@@ -13,7 +13,10 @@ const NAV = [
 ];
 
 /** Shown to admins only. The page checks again (requireAdmin). */
-const ADMIN = [{ href: "/admin", label: "Admin", match: ["/admin"] }];
+const ADMIN = [
+  { href: "/review", label: "Review", match: ["/review"] },
+  { href: "/admin", label: "Admin", match: ["/admin"] },
+];
 
 /** The side nav, its current screen marked, and signing out. */
 export function Nav({

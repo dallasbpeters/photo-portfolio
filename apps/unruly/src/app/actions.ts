@@ -4,8 +4,10 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { draft, profile, user } from "@/db/schema";
 import type { Draft, DraftStatus, Profile } from "@/drafts/types";
-import { requireUser } from "@/lib/auth";
+import { baseURL, requireUser } from "@/lib/auth";
 import { toDraft } from "@/lib/data";
+import { sendEmail } from "@/lib/email";
+import { reviewEmail } from "@/lib/emails";
 
 /**
  * Every change the screens make, each checked against the signed-in
@@ -28,6 +30,26 @@ const list = (value: unknown) =>
     .slice(0, MAX_LIST);
 
 const newId = () => crypto.randomUUID();
+
+/** Tells every other admin a post is waiting for them. */
+const askForReview = async (me: { id: string; name: string }, saved: Draft) => {
+  const admins = await db()
+    .select({ email: user.email, id: user.id })
+    .from(user)
+    .where(eq(user.role, "admin"));
+  await sendEmail(
+    reviewEmail(
+      admins.filter((a) => a.id !== me.id).map((a) => a.email),
+      me.name,
+      saved.storyTitle,
+      `${baseURL()}/review#${saved.id}`
+    )
+  );
+};
+
+/** A draft has just gone for review: it wasn't in review, and now is. */
+const goneForReview = (was: DraftStatus | null, now: DraftStatus) =>
+  now === "in-review" && was !== "in-review";
 
 export interface DraftInput {
   angle: string;
@@ -54,16 +76,22 @@ export async function saveDraft(input: DraftInput): Promise<Draft> {
     updatedAt: new Date(),
   };
   if (input.id) {
-    const [row] = await db()
-      .update(draft)
-      .set(values)
-      .where(and(eq(draft.id, input.id), eq(draft.userId, me.id)))
-      .returning();
+    const mine = and(eq(draft.id, input.id), eq(draft.userId, me.id));
+    const [was] = await db()
+      .select({ status: draft.status })
+      .from(draft)
+      .where(mine);
+    const [row] = await db().update(draft).set(values).where(mine).returning();
     if (!row) {
       throw new Error("That draft isn't yours, or is gone.");
     }
     revalidatePath("/", "layout");
-    return toDraft(row);
+    const saved = toDraft(row);
+    const before = was ? (was.status as DraftStatus) : null;
+    if (goneForReview(before, status)) {
+      await askForReview(me, saved);
+    }
+    return saved;
   }
   const [row] = await db()
     .insert(draft)
@@ -73,7 +101,11 @@ export async function saveDraft(input: DraftInput): Promise<Draft> {
   if (!row) {
     throw new Error("The draft could not be saved.");
   }
-  return toDraft(row);
+  const saved = toDraft(row);
+  if (goneForReview(null, status)) {
+    await askForReview(me, saved);
+  }
+  return saved;
 }
 
 export async function deleteDraft(id: string): Promise<void> {
