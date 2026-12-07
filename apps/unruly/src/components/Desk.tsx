@@ -269,6 +269,11 @@ function Writing({
               </ul>
             </div>
             <LinkedInPreview
+              article={
+                story
+                  ? { image: story.image, title: story.title, url: story.url }
+                  : null
+              }
               name={profile.name}
               role={profile.role}
               text={text}
