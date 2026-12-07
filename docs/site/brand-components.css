@@ -7311,11 +7311,11 @@
 .bk-unruly-authors {
 .tabs-primary {
   --tabs-primary-background: #ffffff00;
-  --tabs-primary-color: var(--kit-qlm8xc, #0b1112);
+  --tabs-primary-color: var(--kit-llr91i, #000000);
   --tabs-primary-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --tabs-primary-font-size: 14px;
   --tabs-primary-font-weight: 600;
-  --tabs-primary-line-height: 1.25;
+  --tabs-primary-line-height: 2;
   --tabs-primary-padding: 14px 0px;
   --tabs-primary-radius: 0px;
   --tabs-primary-border: none;
@@ -7324,13 +7324,15 @@
   --tabs-primary-border-right-width: 1px;
   --tabs-primary-border-bottom-width: 1px;
   --tabs-primary-shadow: none;
+  --tabs-primary-hover-color: var(--kit-7rs0zn, #9d2d24);
   --tabs-primary-focus-ring-color: currentColor;
   --tabs-primary-focus-ring-width: 2px;
   --tabs-primary-tab-padding-x: 17px;
-  --tabs-primary-tab-height: 50px;
-  --tabs-primary-tab-active: var(--kit-7vugvc, #9d2d24);
-  --tabs-primary-tab-indicator: var(--kit-7vugvc, #9d2d24);
+  --tabs-primary-tab-height: 54px;
+  --tabs-primary-tab-active: var(--kit-zus65j, #c63b2e);
+  --tabs-primary-tab-indicator: var(--kit-zus65j, #c63b2e);
   --tabs-primary-tab-indicator-size: 4px;
+  --tabs-primary-tab-hover: var(--kit-7rs0zn, #9d2d24);
 
   box-sizing: border-box;
   background: var(--tabs-primary-background);

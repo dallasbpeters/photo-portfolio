@@ -125,6 +125,8 @@ a {
 }
 
 .nav__foot {
+  display: grid;
+  gap: var(--spacing);
   padding-inline: 0.75rem;
   margin-top: auto;
   font-size: 0.8125rem;
