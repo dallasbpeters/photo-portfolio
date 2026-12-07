@@ -62,7 +62,8 @@ export const cardLookStyle = (
   const { fill, ring } = look;
   return {
     ...style,
-    ...(fill ? { background: cardFillCss(fill) } : {}),
+    // Inside the border only: under a translucent border it repeats.
+    ...(fill ? { background: `${cardFillCss(fill)} padding-box` } : {}),
     ...(ring
       ? ({
           "--card-ring": cardRingCss(ring),

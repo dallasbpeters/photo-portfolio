@@ -63,6 +63,10 @@ it("fills a card with a gradient and rings it with a turning one", async () => {
     },
   });
   expect(article?.style.background).toContain("linear-gradient(90deg");
+  // Inside the border only, so it never shows, repeated, under the border.
+  const drawn = getComputedStyle(article as HTMLElement);
+  expect(drawn.backgroundClip).toBe("padding-box");
+  expect(drawn.backgroundOrigin).toBe("padding-box");
   expect(article?.dataset.ring).toBe("always");
   expect(article?.dataset.ringSpin).toBe("");
   const ring = getComputedStyle(article as HTMLElement, "::before");
