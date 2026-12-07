@@ -70,3 +70,35 @@ it("reads an article as the intel bot sends it", () => {
   expect(story?.trust).toBe("Pre-print");
   expect(story?.publishedAt).toBe("2026-12-07");
 });
+
+it("reads the intel bot's briefing: its pattern, and items in their piles", () => {
+  const [pattern, item] = storiesFrom({
+    stories: [
+      {
+        id: "pattern-ai-transformation-2026-12-07",
+        kind: "pattern",
+        pattern: true,
+        published: "2026-12-07",
+        summary: "Factories now buy uptime. Speed is table stakes.",
+        title: "Factories now buy uptime.",
+        topic: "AI Transformation",
+      },
+      {
+        id: "abc",
+        pile: "READ DEEPLY",
+        published: "2026-12-07",
+        sources: [
+          { name: "IEEE Spectrum", url: "https://spectrum.ieee.org/x" },
+        ],
+        summary: "Buyers ask about uptime first.",
+        title: "Uptime is the spec",
+        topic: "AI Transformation",
+        url: "https://spectrum.ieee.org/x",
+      },
+    ],
+  });
+  expect(pattern?.pattern).toBe(true);
+  expect(item?.pile).toBe("Read deeply");
+  expect(item?.sources[0]?.name).toBe("IEEE Spectrum");
+  expect(item?.topic).toBe("AI Transformation");
+});
