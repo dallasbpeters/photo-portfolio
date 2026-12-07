@@ -1,0 +1,334 @@
+import { useState } from "react";
+import type { BrandKitDoc } from "../../../config/brandKit.js";
+import {
+  CARD_MEDIA_LIMITS,
+  CARD_RING_LIMITS,
+  type CardFill,
+  type CardLook,
+  type CardMedia,
+  type CardRing,
+  withCardLook,
+} from "../../../config/cardLook.js";
+import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
+import { Button } from "../ui/button";
+import {
+  ConceptField,
+  ConceptGroup,
+  ConceptSelect,
+  NumberField,
+} from "./ConceptControls";
+import { ImagePickerDialog } from "./ImagePickerDialog";
+import { ConceptColorField } from "./ReviewConceptBrand";
+import "./CardLookFields.css";
+
+/**
+ * A card's extra look (config/cardLook.ts): a gradient fill, a gradient ring
+ * that can turn, and a picture or video across its top or behind its words.
+ */
+
+const NONE = "none";
+const SECOND_STOP = "#ffffff";
+
+function Stops({
+  brandDoc,
+  colors,
+  label,
+  onChange,
+}: {
+  brandDoc?: BrandKitDoc | null;
+  colors: string[];
+  label: string;
+  onChange: (colors: string[]) => void;
+}) {
+  return (
+    <>
+      {colors.map((color, i) => (
+        <ConceptColorField
+          ariaLabel={`${label} color ${i + 1}`}
+          brandDoc={brandDoc}
+          // biome-ignore lint/suspicious/noArrayIndexKey: a stop is its place in the list
+          key={i}
+          label={`Color ${i + 1}`}
+          onChange={(next) =>
+            onChange(colors.map((c, j) => (j === i ? next : c)))
+          }
+          value={color}
+        />
+      ))}
+      <div className="card-look__actions">
+        {colors.length < 4 ? (
+          <Button
+            onClick={() => onChange([...colors, colors.at(-1) ?? SECOND_STOP])}
+            size="xs"
+            type="button"
+            variant="outline"
+          >
+            Add color
+          </Button>
+        ) : null}
+        {colors.length > 2 ? (
+          <Button
+            onClick={() => onChange(colors.slice(0, -1))}
+            size="xs"
+            type="button"
+            variant="ghost"
+          >
+            Remove last color
+          </Button>
+        ) : null}
+      </div>
+    </>
+  );
+}
+
+function FillFields({
+  brandDoc,
+  element,
+  fill,
+  set,
+}: {
+  brandDoc?: BrandKitDoc | null;
+  element: ReviewConceptElement;
+  fill?: CardFill;
+  set: (fill: CardFill | undefined) => void;
+}) {
+  return (
+    <ConceptGroup compact name="Gradient fill">
+      <ConceptField label="Fill">
+        <ConceptSelect
+          label="Card gradient"
+          onChange={(kind) =>
+            set(
+              kind === NONE
+                ? undefined
+                : {
+                    angle: fill?.angle ?? 135,
+                    colors: fill?.colors ?? [element.background, SECOND_STOP],
+                    kind: kind as CardFill["kind"],
+                  }
+            )
+          }
+          options={[
+            { label: "None (its color)", value: NONE },
+            { label: "Linear gradient", value: "linear" },
+            { label: "Radial gradient", value: "radial" },
+          ]}
+          value={fill?.kind ?? NONE}
+        />
+      </ConceptField>
+      {fill ? (
+        <>
+          {fill.kind === "linear" ? (
+            <NumberField
+              label="Angle"
+              max={360}
+              onChange={(angle) => set({ ...fill, angle })}
+              value={fill.angle}
+            />
+          ) : null}
+          <Stops
+            brandDoc={brandDoc}
+            colors={fill.colors}
+            label="Gradient"
+            onChange={(colors) => set({ ...fill, colors })}
+          />
+        </>
+      ) : null}
+    </ConceptGroup>
+  );
+}
+
+function RingFields({
+  brandDoc,
+  ring,
+  set,
+}: {
+  brandDoc?: BrandKitDoc | null;
+  ring?: CardRing;
+  set: (ring: CardRing | undefined) => void;
+}) {
+  return (
+    <ConceptGroup compact name="Gradient ring">
+      <ConceptField label="Ring">
+        <ConceptSelect
+          label="Card ring"
+          onChange={(show) =>
+            set(
+              show === NONE
+                ? undefined
+                : {
+                    colors: ring?.colors ?? ["#7c3aed", "#06b6d4", "#f59e0b"],
+                    show: show as CardRing["show"],
+                    spin: ring?.spin ?? 4,
+                    width: ring?.width ?? 2,
+                  }
+            )
+          }
+          options={[
+            { label: "None", value: NONE },
+            { label: "Always", value: "always" },
+            { label: "On hover", value: "hover" },
+          ]}
+          value={ring?.show ?? NONE}
+        />
+      </ConceptField>
+      {ring ? (
+        <>
+          <NumberField
+            label="Width"
+            max={CARD_RING_LIMITS.width[1]}
+            min={CARD_RING_LIMITS.width[0]}
+            onChange={(width) => set({ ...ring, width })}
+            value={ring.width}
+          />
+          <NumberField
+            label="Turn (s, 0 still)"
+            max={CARD_RING_LIMITS.spin[1]}
+            min={CARD_RING_LIMITS.spin[0]}
+            onChange={(spin) => set({ ...ring, spin })}
+            step={0.5}
+            value={ring.spin}
+          />
+          <Stops
+            brandDoc={brandDoc}
+            colors={ring.colors}
+            label="Ring"
+            onChange={(colors) => set({ ...ring, colors })}
+          />
+        </>
+      ) : null}
+    </ConceptGroup>
+  );
+}
+
+function MediaFields({
+  brandDoc,
+  media,
+  set,
+}: {
+  brandDoc?: BrandKitDoc | null;
+  media?: CardMedia;
+  set: (media: CardMedia | undefined) => void;
+}) {
+  const [picking, setPicking] = useState(false);
+  const pick = (url: string) =>
+    set({
+      dim: media?.dim ?? 35,
+      fit: media?.fit ?? "cover",
+      height: media?.height ?? 180,
+      kind: "image",
+      placement: media?.placement ?? "top",
+      position: media?.position ?? "center",
+      url,
+    });
+  return (
+    <ConceptGroup compact name="Media">
+      <div className="card-look__actions">
+        <Button
+          onClick={() => setPicking(true)}
+          size="xs"
+          type="button"
+          variant="outline"
+        >
+          {media ? "Change picture" : "Add picture or video"}
+        </Button>
+        {media ? (
+          <Button
+            onClick={() => set(undefined)}
+            size="xs"
+            type="button"
+            variant="ghost"
+          >
+            Remove
+          </Button>
+        ) : null}
+      </div>
+      {media ? (
+        <>
+          <ConceptField label="Place">
+            <ConceptSelect
+              label="Media place"
+              onChange={(placement) =>
+                set({
+                  ...media,
+                  placement: placement as CardMedia["placement"],
+                })
+              }
+              options={[
+                { label: "Across the top", value: "top" },
+                { label: "Behind the words", value: "background" },
+              ]}
+              value={media.placement}
+            />
+          </ConceptField>
+          {media.placement === "top" ? (
+            <NumberField
+              label="Height"
+              max={CARD_MEDIA_LIMITS.height[1]}
+              min={CARD_MEDIA_LIMITS.height[0]}
+              onChange={(height) => set({ ...media, height })}
+              value={media.height}
+            />
+          ) : (
+            <NumberField
+              label="Darken %"
+              max={CARD_MEDIA_LIMITS.dim[1]}
+              min={CARD_MEDIA_LIMITS.dim[0]}
+              onChange={(dim) => set({ ...media, dim })}
+              value={media.dim}
+            />
+          )}
+          <ConceptField label="Fit">
+            <ConceptSelect
+              label="Media fit"
+              onChange={(fit) =>
+                set({ ...media, fit: fit as CardMedia["fit"] })
+              }
+              options={[
+                { label: "Fill", value: "cover" },
+                { label: "Whole picture", value: "contain" },
+              ]}
+              value={media.fit}
+            />
+          </ConceptField>
+        </>
+      ) : null}
+      <ImagePickerDialog
+        brandDoc={brandDoc}
+        current={media?.url}
+        onClose={() => setPicking(false)}
+        onPick={pick}
+        open={picking}
+        title="Choose the card's picture"
+      />
+    </ConceptGroup>
+  );
+}
+
+export function CardLookFields({
+  brandDoc,
+  element,
+  onChange,
+}: {
+  brandDoc?: BrandKitDoc | null;
+  element: ReviewConceptElement;
+  onChange: (patch: Partial<ReviewConceptElement>) => void;
+}) {
+  const look = element.cardLook;
+  const set =
+    <K extends keyof CardLook>(key: K) =>
+    (value: CardLook[K] | undefined) =>
+      onChange({ cardLook: withCardLook(look, key, value) });
+  return (
+    <>
+      <MediaFields brandDoc={brandDoc} media={look?.media} set={set("media")} />
+      <FillFields
+        brandDoc={brandDoc}
+        element={element}
+        fill={look?.fill}
+        set={set("fill")}
+      />
+      <RingFields brandDoc={brandDoc} ring={look?.ring} set={set("ring")} />
+    </>
+  );
+}

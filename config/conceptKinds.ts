@@ -1,3 +1,4 @@
+import { type CardLook, cleanCardLook } from "./cardLook.js";
 import { cleanIconSvg, conceptIconName } from "./conceptIcon.js";
 import { cleanProgressCount } from "./conceptProgress.js";
 import { cleanShadow } from "./conceptShadow.js";
@@ -201,6 +202,8 @@ type Face = Pick<
 export interface CardTypeLook {
   /** Cards only: the body's type size. The title uses `fontSize`. */
   bodySize?: number;
+  /** Cards only: a gradient fill, a gradient ring, a picture (cardLook.ts). */
+  cardLook?: CardLook;
   titleColor?: string;
   titleLineHeight?: number;
   titleTypeface?: Face;
@@ -217,11 +220,15 @@ export const CARD_STYLE_KEYS = [
   "titleColor",
 ] as const;
 
+const withLook = (cardLook: CardLook | undefined) =>
+  cardLook ? { cardLook } : {};
+
 export const cleanCard = (
   raw: Partial<ReviewConceptElement>,
   /** How a typeface is checked (reviewConcept.ts fontSelection). */
   face: (family: unknown, ref: unknown, id: unknown, v?: unknown) => Face
 ): CardTypeLook => ({
+  ...withLook(cleanCardLook(raw.cardLook)),
   ...(typeof raw.bodySize === "number"
     ? { bodySize: bounded(raw.bodySize, 10, 72, 14) }
     : {}),

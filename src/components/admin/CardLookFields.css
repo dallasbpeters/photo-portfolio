@@ -1,0 +1,7 @@
+/* A card look's buttons (CardLookFields): one row, wrapping when narrow. */
+.card-look__actions {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: calc(var(--spacing) * 1.5);
+}

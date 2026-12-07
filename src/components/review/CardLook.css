@@ -1,0 +1,81 @@
+/* A card's extra look (cardLook.ts): a gradient ring round its edge, which
+   can turn, and a picture across its top or behind its words. */
+@property --card-ring-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.review-concepts__card-preview[data-ring],
+.review-concepts__card-preview[data-media="background"] {
+  position: relative;
+  isolation: isolate;
+}
+
+/* The ring covers the card's own (transparent) border, out to its edge. */
+.review-concepts__card-preview[data-ring]::before {
+  position: absolute;
+  inset: calc(-1 * var(--card-ring-width, 2px));
+  z-index: 1;
+  padding: var(--card-ring-width, 2px);
+  pointer-events: none;
+  content: "";
+  background: var(--card-ring);
+  border-radius: inherit;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  transition: opacity 200ms ease-out;
+}
+
+.review-concepts__card-preview[data-ring-spin]::before {
+  animation: card-ring-turn var(--card-ring-speed, 4s) linear infinite;
+}
+
+.review-concepts__card-preview[data-ring="hover"]::before {
+  opacity: 0;
+}
+
+.review-concepts__card-preview[data-ring="hover"]:hover::before,
+.review-concepts__card-preview[data-ring="hover"]:focus-within::before {
+  opacity: 1;
+}
+
+@keyframes card-ring-turn {
+  to {
+    --card-ring-angle: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .review-concepts__card-preview[data-ring-spin]::before {
+    animation: none;
+  }
+}
+
+.card-media {
+  overflow: hidden;
+}
+
+.card-media > img,
+.card-media > video {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Behind the words: the whole card, darkened by its dim. */
+.card-media[data-placement="background"] {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+}
+
+.card-media[data-placement="background"]::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: rgb(0 0 0 / var(--card-media-dim, 0.35));
+}

@@ -6,6 +6,7 @@ import {
   type ReviewConceptElement,
   splitCardText,
 } from "../../../config/reviewConcept.js";
+import { CardMediaView, cardLookAttrs, cardLookStyle } from "./CardMediaView";
 import { ConceptIcon } from "./ConceptIcon";
 import { ConceptSlotsView } from "./ConceptSlotsView";
 import { ConceptWords } from "./ConceptWords";
@@ -96,12 +97,17 @@ export function ConceptCardPreview({
         ) : null}
       </div>
     ) : undefined;
+  const look = element.cardLook;
   return (
     <article
       className="review-concepts__card-preview"
       data-full-height={element.fullHeight || undefined}
-      style={style}
+      {...cardLookAttrs(look)}
+      style={cardLookStyle(look, style)}
     >
+      {look?.media ? (
+        <CardMediaView element={element} media={look.media} />
+      ) : null}
       <ConceptSlotsView
         bodyDraw={bodyDraw}
         dividers={element.dividers}
