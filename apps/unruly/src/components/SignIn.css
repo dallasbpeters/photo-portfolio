@@ -22,7 +22,7 @@
   margin-bottom: var(--space-6, 1rem);
 }
 
-.sign-in__error {
+.account__error {
   margin: 0;
   font-size: 0.875rem;
   color: var(--red-deep);

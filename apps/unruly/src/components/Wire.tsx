@@ -31,7 +31,7 @@ const picture = (story: Story): CSSProperties | undefined =>
     ? ({ "--card-picture": `url("${story.image}")` } as CSSProperties)
     : undefined;
 
-function PatternCard({ story }: { story: Story }) {
+export function PatternCard({ story }: { story: Story }) {
   return (
     <article
       aria-label="Pattern of the day"
@@ -75,7 +75,7 @@ function PatternCard({ story }: { story: Story }) {
   );
 }
 
-function StoryCard({ story }: { story: Story }) {
+export function StoryCard({ story }: { story: Story }) {
   return (
     <article
       className="card-page-article wire__story"

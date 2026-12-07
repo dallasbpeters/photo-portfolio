@@ -1,0 +1,407 @@
+/*
+ * The public pages: paper and ink, headlines in the board's Bebas Neue, the
+ * kit's buttons, and pictures made by the model trained on the brand. Red
+ * is kept for the small labels that name each part.
+ */
+
+.site {
+  min-height: 100vh;
+  background: var(--paper);
+}
+
+.site__bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  gap: var(--space-6, 1rem);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-5, 0.75rem) var(--space-7, 1.5rem);
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+
+.site__brand {
+  display: block;
+}
+
+.site__logo {
+  display: block;
+  width: 8rem;
+  height: auto;
+}
+
+.site__nav {
+  display: flex;
+  gap: var(--space-6, 1rem);
+  align-items: center;
+}
+
+.site__link {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.site__link:hover {
+  text-decoration: underline;
+}
+
+.site__main {
+  display: grid;
+}
+
+/* ---- Bands: one idea each, full width, content to a column. */
+
+.site__band {
+  display: grid;
+  gap: var(--space-8, 2rem);
+  width: 100%;
+  max-width: 76rem;
+  padding: var(--space-10, 4rem) var(--space-7, 1.5rem);
+  margin-inline: auto;
+}
+
+.site__band--sunk {
+  max-width: none;
+  padding-inline: max(var(--space-7, 1.5rem), calc((100% - 73rem) / 2));
+  background: var(--sunk);
+}
+
+.site__band--ink {
+  max-width: none;
+  padding-inline: max(var(--space-7, 1.5rem), calc((100% - 73rem) / 2));
+  color: var(--kit-1f3kt7o, #f6efdf);
+  background: var(--ink);
+}
+
+.site__head {
+  display: grid;
+  gap: var(--space-4, 0.5rem);
+}
+
+.site__eyebrow {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--red);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.site__band--ink .site__eyebrow {
+  color: #e58a7f;
+}
+
+.site__title {
+  max-width: 18ch;
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(3rem, 7vw, 5.5rem);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.site__heading {
+  max-width: 24ch;
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.site__lede {
+  max-width: 40rem;
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.site__note {
+  max-width: 34rem;
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+.site__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5, 0.75rem);
+}
+
+.site__actions .button,
+.site__band .button,
+.site__nav .button {
+  text-decoration: none;
+}
+
+/* ---- Home: the hero. */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: var(--space-9, 3rem);
+  align-items: center;
+  width: 100%;
+  max-width: 76rem;
+  padding: var(--space-10, 4rem) var(--space-7, 1.5rem);
+  margin-inline: auto;
+}
+
+.hero__words {
+  display: grid;
+  gap: var(--space-7, 1.5rem);
+}
+
+.hero__picture,
+.split__picture,
+.step__picture,
+.signup__picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+
+/* ---- Home: the Wire, as a preview. */
+
+.preview {
+  display: grid;
+  gap: var(--space-6, 1rem);
+}
+
+.preview .wire__pattern {
+  max-width: none;
+}
+
+.preview .preview__list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: none;
+}
+
+/* ---- Home: steps. */
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-8, 2rem);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  gap: var(--space-4, 0.5rem);
+  align-content: start;
+}
+
+.step__number {
+  margin: var(--space-5, 0.75rem) 0 0;
+  font-family: var(--display);
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--red);
+}
+
+.step__title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.step__body {
+  margin: 0;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+/* ---- Home: the rules it keeps. */
+
+.rules {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8, 2rem) var(--space-9, 3rem);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.rule {
+  display: grid;
+  gap: var(--space-3, 0.375rem);
+  padding-top: var(--space-6, 1rem);
+  border-top: 1px solid rgb(246 239 223 / 25%);
+}
+
+.rule__line {
+  font-family: var(--display);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.rule__why {
+  line-height: 1.5;
+  color: rgb(246 239 223 / 75%);
+}
+
+/* ---- Picture and words, side by side. */
+
+.split {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+}
+
+.split--flip .split__picture {
+  order: 2;
+}
+
+.split__words {
+  display: grid;
+  gap: var(--space-6, 1rem);
+  justify-items: start;
+}
+
+.ticks {
+  display: grid;
+  gap: var(--space-4, 0.5rem);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.ticks li {
+  position: relative;
+  padding-inline-start: 1.5rem;
+  line-height: 1.5;
+}
+
+.ticks li::before {
+  position: absolute;
+  inset-inline-start: 0;
+  font-weight: 700;
+  color: var(--red);
+  content: "✓";
+}
+
+/* ---- Features: the intro and its jump links. */
+
+.site__intro {
+  gap: var(--space-6, 1rem);
+}
+
+.site__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4, 0.5rem);
+}
+
+.site__chip {
+  padding: var(--space-3, 0.375rem) var(--space-5, 0.75rem);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+}
+
+.site__chip:hover {
+  border-color: var(--ink);
+}
+
+/* ---- The closing call. */
+
+.cta {
+  justify-items: center;
+  text-align: center;
+}
+
+/* ---- Sign up: what you get, beside the form. */
+
+.signup {
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem);
+  align-items: start;
+}
+
+.signup__words {
+  display: grid;
+  gap: var(--space-6, 1rem);
+}
+
+.signup__card {
+  display: grid;
+  gap: var(--space-6, 1rem);
+  padding: var(--space-8, 2rem);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.signup__card .account__error {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--red-deep);
+}
+
+/* ---- The footer. */
+
+.site__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6, 1rem) var(--space-8, 2rem);
+  align-items: center;
+  padding: var(--space-8, 2rem) var(--space-7, 1.5rem);
+  font-size: 0.875rem;
+  border-top: 1px solid var(--line);
+}
+
+.site__foot-logo {
+  display: block;
+  width: 5rem;
+  height: auto;
+}
+
+.site__foot-line {
+  margin: 0;
+  color: var(--muted);
+}
+
+.site__foot-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6, 1rem);
+  margin-inline-start: auto;
+}
+
+@media (max-width: 56rem) {
+  .hero,
+  .split,
+  .signup,
+  .rules,
+  .steps,
+  .preview .preview__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .split--flip .split__picture {
+    order: 0;
+  }
+
+  .site__nav .site__link:first-child {
+    display: none;
+  }
+}
+
+.signup__picture {
+  aspect-ratio: 16 / 9;
+}
