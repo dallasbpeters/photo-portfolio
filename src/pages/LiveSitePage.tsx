@@ -28,7 +28,9 @@ export const livePath = (site: string, slug: string, home: boolean) =>
   home ? `/s/${site}/` : `/s/${site}/${slug}/`;
 
 export function LiveSitePage() {
-  const { site = "", page = "" } = useParams();
+  const { site = "", item = "", page: pageSlug = "" } = useParams();
+  // An item's own page: <page>/<item> (a collection page and one item).
+  const page = item ? `${pageSlug}/${item}` : pageSlug;
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -49,6 +51,10 @@ export function LiveSitePage() {
       const html = await renderSitePage(loaded.page, {
         inlinePreview: false,
         pageHref: (slug) => {
+          // An item's own page is under its collection page's address.
+          if (slug.includes("/")) {
+            return `/s/${loaded.site}/${slug}/`;
+          }
           const route = loaded.routes.find((r) => r.slug === slug);
           return route ? livePath(loaded.site, route.slug, route.home) : "#";
         },

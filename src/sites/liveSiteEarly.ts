@@ -7,7 +7,7 @@ import { apiBase } from "../services/portfolioService";
  * before anything drew. LiveSitePage takes what was started here.
  */
 
-const LIVE_PATH = /^\/s\/([^/]+)(?:\/([^/]+))?\/?$/;
+const LIVE_PATH = /^\/s\/([^/]+)(?:\/([^/]+(?:\/[^/]+)?))?\/?$/;
 
 let started: { key: string; res: Promise<Response> } | null = null;
 

@@ -80,9 +80,14 @@ export const handleSiteAddress = async (
 export interface LivePage {
   boardId: string;
   frameId: string;
+  /** An item's own page, when the address names one: <page>/<item>. */
+  itemSlug?: string;
   page: PageDesign;
   /** Every live page of the site, so links between them resolve. */
   routes: { home: boolean; slug: string }[];
+  /** Each collection's item page, by collection id: the live page that is
+   * its template (PageCms.pageOf). */
+  templates: Record<string, string>;
 }
 
 /** The live page a public address names, or null. */
@@ -91,7 +96,13 @@ export const findLivePage = async (
   site: string,
   slug: string
 ): Promise<LivePage | null> => {
-  if (!(SLUG.test(site) && (slug === "" || SLUG.test(slug)))) {
+  // <page>/<item>: a collection page drawn with one of its items.
+  const [pageSlug = "", itemSlug, extra] = slug.split("/");
+  if (
+    extra !== undefined ||
+    !(SLUG.test(site) && (pageSlug === "" || SLUG.test(pageSlug))) ||
+    (itemSlug !== undefined && !SLUG.test(itemSlug))
+  ) {
     return null;
   }
   const rows = (await sql`
@@ -108,19 +119,29 @@ export const findLivePage = async (
     return page?.route?.live ? [{ page, route: page.route, row }] : [];
   });
   const found = live.find(({ route }) =>
-    slug === "" ? route.home : route.slug === slug
+    pageSlug === "" ? route.home : route.slug === pageSlug
   );
-  return found
-    ? {
-        boardId: found.row.board_id,
-        frameId: found.row.id,
-        page: found.page,
-        routes: live.map(({ route }) => ({
-          home: route.home,
-          slug: route.slug,
-        })),
-      }
-    : null;
+  if (!found || (itemSlug && !found.page.cms?.pageOf)) {
+    return null;
+  }
+  const templates: Record<string, string> = {};
+  for (const { page, route } of live) {
+    const of = page.cms?.pageOf;
+    if (of && !templates[of]) {
+      templates[of] = route.slug;
+    }
+  }
+  return {
+    boardId: found.row.board_id,
+    frameId: found.row.id,
+    ...(itemSlug ? { itemSlug } : {}),
+    page: found.page,
+    routes: live.map(({ route }) => ({
+      home: route.home,
+      slug: route.slug,
+    })),
+    templates,
+  };
 };
 
 /** The page with Sanity's published words in, when the site uses Sanity. */
@@ -158,21 +179,44 @@ const withSanity = async (found: LivePage): Promise<PageDesign> => {
  */
 const withCms = async (
   sql: Sql,
-  boardId: string,
+  found: LivePage,
+  site: string,
   page: PageDesign
-): Promise<PageDesign> => {
+): Promise<PageDesign | null> => {
   if (!page.cms) {
     return page;
   }
   try {
-    const content = await loadBoardCms(sql, boardId);
+    const content = await loadBoardCms(sql, found.boardId);
     const { pageOf } = page.cms;
-    const item = pageOf
-      ? ([...content.items]
-          .filter((i) => i.collectionId === pageOf && i.status === "published")
-          .sort((a, b) => a.sortOrder - b.sortOrder)[0] ?? null)
-      : null;
-    return bindPage(page, content, item);
+    const published = [...content.items]
+      .filter((i) => i.collectionId === pageOf && i.status === "published")
+      .sort((a, b) => a.sortOrder - b.sortOrder);
+    // The item the address names, or the first one on the page itself.
+    const item = found.itemSlug
+      ? published.find((i) => i.slug === found.itemSlug)
+      : (published[0] ?? null);
+    if (item === undefined) {
+      return null;
+    }
+    const bound = bindPage(page, content, item, {
+      itemSlug: (collection, entry) => {
+        const template = found.templates[collection.id];
+        return template ? `${template}/${entry.slug}` : null;
+      },
+      pageHref: (slug) => `/s/${site}/${slug}/`,
+    });
+    return found.itemSlug && item && bound.route
+      ? {
+          ...bound,
+          route: {
+            ...bound.route,
+            home: false,
+            slug: `${bound.route.slug}/${item.slug}`,
+            title: item.title,
+          },
+        }
+      : bound;
   } catch (error) {
     // The page still draws, as designed, when the CMS can't be read.
     console.error("[site] CMS read failed", error);
@@ -192,7 +236,10 @@ export const handleLiveSite = async (
   if (!found) {
     return res.status(404).json({ error: "Page not found" });
   }
-  const page = await withCms(sql, found.boardId, await withSanity(found));
+  const page = await withCms(sql, found, site, await withSanity(found));
+  if (!page) {
+    return res.status(404).json({ error: "Page not found" });
+  }
   const kit = page.kitId ? await loadKit(sql, page.kitId) : null;
   res.setHeader("Cache-Control", "public, max-age=0, s-maxage=60");
   return res.status(200).json({

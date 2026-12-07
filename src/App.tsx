@@ -134,6 +134,7 @@ export default function App() {
             <Route element={<BoardViewPage />} path="/board/:slug" />
             <Route element={<LiveSitePage />} path="/s/:site" />
             <Route element={<LiveSitePage />} path="/s/:site/:page" />
+            <Route element={<LiveSitePage />} path="/s/:site/:page/:item" />
             <Route element={<SanityPreviewPage />} path="/sanity-preview" />
             <Route
               element={<SanityPreviewPage />}

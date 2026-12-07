@@ -375,10 +375,12 @@ const linkFor = (
  */
 const boundMarks = (
   filters: string[] | undefined,
-  link: PageLink | null
+  link: PageLink | null,
+  pageHref?: (slug: string) => string
 ): Partial<ReviewConceptElement> => ({
   ...(filters ? { cmsFilters: filters.join(" ") } : {}),
   ...(link?.kind === "url" ? { href: link.url } : {}),
+  ...(link?.kind === "page" && pageHref ? { href: pageHref(link.slug) } : {}),
 });
 
 /** The items a list shows, in its order. */
@@ -408,6 +410,11 @@ export const listItems = (list: CmsList, content: CmsContent): CmsItem[] => {
 export interface BindOptions {
   /** The route slug of an item's own page, for links bound to its slug. */
   itemSlug?: (collection: CmsCollection, item: CmsItem) => string | null;
+  /**
+   * A page's address on the site, by its route slug: given, an item-page
+   * link also goes on a section component's own href (the live site).
+   */
+  pageHref?: (slug: string) => string;
 }
 
 /**
@@ -499,7 +506,7 @@ export const bindPage = (
     const filters = tabsFilter.get(element.id);
     return {
       ...mapChildren(next, (child) => fill(child, current, suffix)),
-      ...boundMarks(filters, link),
+      ...boundMarks(filters, link, options.pageHref),
       id,
     };
   };
