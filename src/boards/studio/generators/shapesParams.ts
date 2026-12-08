@@ -62,9 +62,11 @@ export const SHAPES_PARAMS: StudioParam[] = [
       { label: "Bar", value: "bar" },
       { label: "Line", value: "line" },
       { label: "Text", value: "text" },
+      { label: "SVG (board, kit or file)", value: "svg" },
     ],
     type: "select",
   },
+  { key: "svg", label: "SVG", type: "svg", when: isShape("svg") },
   {
     default: "PRETEXT",
     key: "text",

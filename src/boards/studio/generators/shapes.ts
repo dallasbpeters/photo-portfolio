@@ -13,6 +13,7 @@ import {
   interact,
 } from "./shapesInstances";
 import { SHAPES_BG, SHAPES_LOOKS, SHAPES_PARAMS } from "./shapesParams";
+import { svgUnit, times } from "./svgShape";
 import { outlineFontFor, textWidth, trackingOf } from "./vectorType";
 
 /**
@@ -467,8 +468,15 @@ const instancePrims = (
   if (isText && !texts) {
     return [];
   }
+  // An SVG (svgShape.ts): nothing drawn until one is picked.
+  const svg =
+    v.shape === "svg" && typeof v.svg === "string" ? svgUnit(v.svg) : null;
+  if (v.shape === "svg" && !svg) {
+    return [];
+  }
+  const svgScale = svg ? Math.abs(svg.m[0]) : 1;
   const plain = (UNIT[String(v.shape)] ?? UNIT.square)(numOr(v.sides, 6));
-  const unitAt = (index: number) => texts?.(index) ?? plain;
+  const unitAt = (index: number) => svg?.d ?? texts?.(index) ?? plain;
   const line = v.shape === "line";
   const style = line ? "outline" : String(v.style || "fill");
   const sw = numOr(v.weight, 2);
@@ -492,20 +500,21 @@ const instancePrims = (
     // Filled and outlined: the outline in the last color, as an ink line.
     const edge = style === "both" ? faded(ink, c.opacity) : paint;
     const mx = c.flip ? -sx : sx;
+    const m = [
+      a * mx,
+      b * mx,
+      -b * sy,
+      a * sy,
+      x - b * offset * sy,
+      y + a * offset * sy,
+    ];
     return {
       d: unitAt(c.index),
       fill: style === "outline" ? null : paint,
-      m: [
-        a * mx,
-        b * mx,
-        -b * sy,
-        a * sy,
-        x - b * offset * sy,
-        y + a * offset * sy,
-      ],
+      m: svg ? times(m, svg.m) : m,
       stroke: style === "fill" ? null : edge,
       // Drawn inside the shape's own scale: the weight is divided back out.
-      sw: sw / c.size,
+      sw: sw / (c.size * svgScale),
       t: "path",
     };
   };
