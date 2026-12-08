@@ -7558,10 +7558,10 @@
 }
 .bk-unruly-authors {
 .table-primary {
-  --table-primary-background: #f6f2e8;
+  --table-primary-background: var(--kit-background, #f6efdf);
   --table-primary-color: var(--kit-qlm8xc, #0b1112);
   --table-primary-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
-  --table-primary-font-size: 14px;
+  --table-primary-font-size: 16px;
   --table-primary-font-weight: 400;
   --table-primary-line-height: 1.25;
   --table-primary-padding: 0;
@@ -7575,7 +7575,7 @@
   --table-primary-focus-ring-color: currentColor;
   --table-primary-focus-ring-width: 2px;
   --table-primary-head-background: var(--kit-dark, #0b1112);
-  --table-primary-head-color: var(--kit-1g4die, #f0e7d2);
+  --table-primary-head-color: var(--kit-background, #f6efdf);
 
   box-sizing: border-box;
   background: var(--table-primary-background);
@@ -7614,7 +7614,7 @@
 .table-primary__progress-head { display: flex; gap: 1em; justify-content: space-between; }
 .table-primary__bar { display: block; block-size: 6px; overflow: hidden; background: color-mix(in srgb, currentColor 12%, transparent); border-radius: 999px; }
 .table-primary__bar > span { display: block; block-size: 100%; background: var(--table-primary-tint); border-radius: inherit; }
-.table-primary th, .table-primary td { border-bottom: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.table-primary th, .table-primary td { border-bottom: 1px solid var(--kit-border, #cdc8bc); }
 .table-primary td:nth-child(1) { --table-primary-tint: currentColor; }
 .table-primary td:nth-child(2) { --table-primary-tint: var(--kit-dark, #0b1112); }
 .table-primary td:nth-child(2) .table-primary__item-label svg { width: 1em; height: 1em; color: var(--kit-dark, #0b1112); }

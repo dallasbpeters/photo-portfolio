@@ -129,7 +129,7 @@
 
 .wire__list {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit min(300px, 1fr));
   gap: var(--space-6, 0.5rem);
 }
 
