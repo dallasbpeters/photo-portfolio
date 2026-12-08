@@ -1,22 +1,18 @@
 import "server-only";
 import type { webhook } from "@/db/schema";
-import { requireAdmin, requireUser } from "./auth";
+import { requireUser } from "./auth";
 import { teamOf } from "./team";
 
 /**
  * Who an integration belongs to. "me": a person's own, told about their
  * own posts. "team": a team's, set by its owner, told about every member.
- * "site": the whole site's, set by any admin, told about everything.
+ * Nothing is site-wide: each team is its own customer.
  */
 
-export type IntegrationScope = "me" | "site" | "team";
+export type IntegrationScope = "me" | "team";
 
 /** Who may act for a scope, and the owner columns a new one gets. */
 export const ownerFor = async (scope: IntegrationScope) => {
-  if (scope === "site") {
-    const me = await requireAdmin();
-    return { me, teamId: null, userId: null };
-  }
   const me = await requireUser();
   if (scope === "me") {
     return { me, teamId: null, userId: me.id };
@@ -30,16 +26,10 @@ export const ownerFor = async (scope: IntegrationScope) => {
 
 export const scopeOf = (
   hook: Pick<typeof webhook.$inferSelect, "teamId" | "userId">
-): IntegrationScope => {
-  if (hook.userId) {
-    return "me";
-  }
-  return hook.teamId ? "team" : "site";
-};
+): IntegrationScope => (hook.userId ? "me" : "team");
 
-/** The page each scope's integrations are on. */
-export const pageOf = (scope: IntegrationScope) =>
-  scope === "site" ? "/admin/integrations" : "/integrations";
+/** The page every integration is on. */
+export const INTEGRATIONS_PAGE = "/integrations";
 
 export const isScope = (value: unknown): value is IntegrationScope =>
-  value === "me" || value === "team" || value === "site";
+  value === "me" || value === "team";

@@ -1,13 +1,13 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { appOrigin } from "@/lib/email";
-import { isScope, ownerFor, pageOf } from "@/lib/integrationOwner";
+import { INTEGRATIONS_PAGE, isScope, ownerFor } from "@/lib/integrationOwner";
 import { slackAppConfig } from "@/lib/settings";
 import { authorizeUrl, stateFor } from "@/lib/slackApp";
 
 /**
  * "Add to Slack": sends the person to Slack to pick a channel, for their
- * own posts (?scope=me), their team (?scope=team, owners only) or the
- * whole site (?scope=site, admins only). Slack comes back to
+ * own posts (?scope=me) or their team (?scope=team, owners only). Slack
+ * comes back to
  * /api/slack/callback with it, the scope carried in the signed state.
  */
 
@@ -15,11 +15,11 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
   const asked = request.nextUrl.searchParams.get("scope");
-  const scope = isScope(asked) ? asked : "site";
+  const scope = isScope(asked) ? asked : "me";
   const origin = appOrigin();
   const back = (message: string) =>
     NextResponse.redirect(
-      `${origin}${pageOf(scope)}?slack=${encodeURIComponent(message)}`
+      `${origin}${INTEGRATIONS_PAGE}?slack=${encodeURIComponent(message)}`
     );
   let me: Awaited<ReturnType<typeof ownerFor>>["me"];
   try {

@@ -3,7 +3,7 @@ import { CATALOG } from "@/components/integrations/catalog";
 import { addIntegration } from "@/lib/addIntegration";
 import { requireUser } from "@/lib/auth";
 import { appOrigin } from "@/lib/email";
-import { isScope, ownerFor, pageOf } from "@/lib/integrationOwner";
+import { INTEGRATIONS_PAGE, isScope, ownerFor } from "@/lib/integrationOwner";
 import { captureServerEvent } from "@/lib/posthog-server";
 import { slackAppConfig } from "@/lib/settings";
 import { checkState, exchangeCode } from "@/lib/slackApp";
@@ -11,7 +11,7 @@ import { checkState, exchangeCode } from "@/lib/slackApp";
 /**
  * Slack sends the person back here with a one-time code. The code becomes
  * the chosen channel's webhook address, saved like a pasted one for the
- * owner named in the state (them, their team, or the site) and sent a
+ * owner named in the state (them, or their team) and sent a
  * hello. Their Integrations page then says how it went (?slack=).
  */
 
@@ -26,10 +26,10 @@ export async function GET(request: NextRequest) {
   const state = params.get("state") ?? "";
   // The state's first part is "<scope>:<user id>", signed (lib/slackApp).
   const asked = state.split(".")[0]?.split(":")[0];
-  const scope = isScope(asked) ? asked : "site";
+  const scope = isScope(asked) ? asked : "me";
   const back = (message: string) =>
     NextResponse.redirect(
-      `${origin}${pageOf(scope)}?slack=${encodeURIComponent(message)}`
+      `${origin}${INTEGRATIONS_PAGE}?slack=${encodeURIComponent(message)}`
     );
   if (params.get("error")) {
     return back("Slack wasn't connected: you cancelled it in Slack.");

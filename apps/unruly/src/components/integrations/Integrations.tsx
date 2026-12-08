@@ -15,7 +15,7 @@ import { Button } from "@/components/kit/Button";
 import { Card } from "@/components/kit/Card";
 import { HOOK_EVENT_KEYS, HOOK_EVENTS } from "@/lib/hookEvents";
 import { CATALOG, type Integration } from "./catalog";
-import { type SlackApp, SlackAppForm } from "./SlackConnect";
+import type { SlackApp } from "./SlackConnect";
 import "../Pages.css";
 import "../feed/Feed.css";
 import "./Integrations.css";
@@ -258,22 +258,17 @@ function RowAction({
       </Button>
     );
   }
-  const want: Open = slack ? "setup" : "connect";
-  if (open === want) {
+  if (open === "connect") {
     return null;
   }
-  let label = connected ? "Connect another" : "Connect";
-  if (slack) {
-    label = "Set up Slack";
-  }
   return (
-    <Button onClick={() => setOpen(want)} variant="teritiary">
-      {label}
+    <Button onClick={() => setOpen("connect")} variant="teritiary">
+      {connected ? "Connect another" : "Connect"}
     </Button>
   );
 }
 
-type Open = "connect" | "setup" | null;
+type Open = "connect" | null;
 
 /**
  * One tool, as a row: its name and what it does, its one button at the
@@ -318,9 +313,6 @@ function IntegrationRow({
           ))}
         </ul>
       ) : null}
-      {open === "setup" && slack ? (
-        <SlackAppForm app={slack} onDone={close} run={run} />
-      ) : null}
       {open === "connect" ? (
         <ConnectForm
           integration={integration}
@@ -338,15 +330,6 @@ function IntegrationRow({
           >
             Paste a webhook address instead
           </button>
-          {scope === "site" && slack.ready && slack.from === "admin" ? (
-            <button
-              className="integration__link"
-              onClick={() => setOpen("setup")}
-              type="button"
-            >
-              Change the Slack app
-            </button>
-          ) : null}
         </div>
       ) : null}
     </li>
@@ -370,9 +353,9 @@ function SectionCard({
   section: Section;
   slack: SlackApp;
 }) {
-  // Only an admin sets up the Slack app; anyone else gets Add to Slack once
-  // it is ready, and pastes an address until then.
-  const slackFor = section.scope === "site" || slack.ready ? slack : undefined;
+  // Add to Slack once an admin has set up the Slack app; until then, the
+  // row takes a pasted address like any other.
+  const slackFor = slack.ready ? slack : undefined;
   return (
     <Card className="integrations" title={section.title}>
       <p className="hint">{section.hint}</p>

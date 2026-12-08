@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, isNull, type SQL } from "drizzle-orm";
+import { desc, eq, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { webhook } from "@/db/schema";
 import { appOrigin } from "@/lib/email";
@@ -9,11 +9,6 @@ import type { Connected } from "./Integrations";
 import type { SlackApp } from "./SlackConnect";
 
 /** What an Integrations page reads: one owner's rows, and the Slack app. */
-
-export const SITE_ONLY = and(
-  isNull(webhook.userId),
-  isNull(webhook.teamId)
-) as SQL;
 
 export const userOnly = (userId: string) => eq(webhook.userId, userId);
 

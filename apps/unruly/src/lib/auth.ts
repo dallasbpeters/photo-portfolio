@@ -10,7 +10,6 @@ import { db } from "@/db";
 import { schema, user as userTable } from "@/db/schema";
 import { sendEmail } from "@/lib/email";
 import { inviteEmail, resetEmail, welcomeEmail } from "@/lib/emails";
-import { emit } from "@/lib/webhooks";
 
 /**
  * Sign-in: email and password, kept in the app's own database. Anyone may
@@ -107,14 +106,8 @@ const makeAuth = () =>
             if (!added) {
               await sendEmail(welcomeEmail(joined, baseURL()));
             }
-            // No team yet, so only the site's integrations hear of it. The
-            // team's hear when they join it (team-actions).
-            await emit("user.created", {
-              email: joined.email,
-              id: joined.id,
-              name: joined.name,
-              via: added ? "admin" : "sign-up",
-            });
+            // No team yet, so no integrations hear of it: a team's hear
+            // when the person joins it (team-actions).
           },
           before: (newUser) => {
             const named = isAdminEmail(newUser.email);

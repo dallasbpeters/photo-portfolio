@@ -119,11 +119,11 @@ export async function joinTeam(code: string): Promise<TeamResult> {
       .set({ acceptedAt: new Date() })
       .where(eq(invite.id, found.id));
     await syncSeats(found.teamId);
-    // The site heard of the account when it was made; now the team hears.
+    // The team's integrations hear of the person once they join it.
     await emit(
       "user.created",
       { email: me.email, id: me.id, name: me.name, via: "invite" },
-      { site: false, teamId: found.teamId }
+      { teamId: found.teamId }
     );
     await captureServerEvent(me.id, "team_joined");
     return done();

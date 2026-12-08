@@ -16,12 +16,11 @@ import { type FieldKey, saveField } from "@/lib/settings";
 import { deliver } from "@/lib/webhooks";
 
 /**
- * The Integrations pages: Slack and Teams channels, and webhooks for
- * Zapier, Make or anything else. Each belongs to one of three owners:
+ * The Integrations page: Slack and Teams channels, and webhooks for
+ * Zapier, Make or anything else. Each belongs to one of two owners:
  *
  * - "me": a person's own, told about their own posts;
- * - "team": a team's, set by its owner, told about every member;
- * - "site": the whole site's, set by any admin, told about everything.
+ * - "team": a team's, set by its owner, told about every member.
  *
  * Only that owner can see or change one. A Slack or Teams address is a
  * secret in itself, so it is kept sealed and shown only by its end.
@@ -40,6 +39,7 @@ const mine = async (id: string) => {
   const same =
     (hook.userId ?? null) === owner.userId &&
     (hook.teamId ?? null) === owner.teamId;
+  // A row with neither owner (from before teams) is nobody's to change.
   if (!same) {
     throw new Error("That integration isn't yours to change.");
   }
@@ -53,8 +53,8 @@ export interface IntegrationResult {
 }
 
 const refresh = () => {
-  revalidatePath("/admin/integrations");
   revalidatePath("/integrations");
+  revalidatePath("/admin/integrations");
 };
 
 const done = (

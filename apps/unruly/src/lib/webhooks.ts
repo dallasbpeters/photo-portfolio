@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, isNull, or, type SQL } from "drizzle-orm";
+import { and, eq, or, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { webhook } from "@/db/schema";
 import type { HookEvent } from "./hookEvents";
@@ -8,7 +8,7 @@ import { open, signatureOf } from "./secretBox";
 
 /**
  * Telling other systems what happened. An event goes to the integrations
- * of the person it is about, of their team, and of the whole site. Each
+ * of the person it is about and of their team. Each
  * gets a POST for the events it chose:
  *
  *   { "event": "draft.posted", "at": "2026-12-07T…", "data": { … } }
@@ -78,21 +78,14 @@ export const deliver = async (
   return result;
 };
 
-/**
- * Whose integrations hear an event: the person it is about, their team,
- * and (unless `site` is false) the site's own, set by an admin.
- */
+/** Whose integrations hear an event: the person it is about, their team. */
 export interface Audience {
-  site?: boolean;
   teamId?: string | null;
   userId?: string | null;
 }
 
-const owners = ({ site = true, teamId, userId }: Audience) => {
+const owners = ({ teamId, userId }: Audience) => {
   const who: SQL[] = [];
-  if (site) {
-    who.push(and(isNull(webhook.userId), isNull(webhook.teamId)) as SQL);
-  }
   if (teamId) {
     who.push(eq(webhook.teamId, teamId));
   }
