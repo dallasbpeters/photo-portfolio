@@ -72,7 +72,8 @@ export function NewsFeedSetup({
         <label htmlFor={id}>Feed addresses, one per line</label>
         <span className="field__hint">
           Most news sites have one. Look for "RSS" on the site, or try its
-          address with /feed at the end.
+          address with /feed at the end. A Substack's is its address with /feed,
+          like https://name.substack.com/feed.
           {addresses.from === "env"
             ? " These come from Vercel; saving here replaces them."
             : ""}

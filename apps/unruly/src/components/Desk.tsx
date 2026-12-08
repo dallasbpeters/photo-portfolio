@@ -17,14 +17,27 @@ import { Button } from "@/components/kit/Button";
 /**
  * Where one story becomes a post: the source beside it, an angle, the
  * draft, its checks, how it reads on LinkedIn, and sending it. Posting
- * opens LinkedIn's own post box with the words in it, so the author
- * presses Post there; nothing goes out on their behalf.
+ * opens LinkedIn's own post box with the words in it, or Substack Notes
+ * with them on the clipboard, so the author presses Post there; nothing
+ * goes out on their behalf.
  */
 
 const SAVE_AFTER_MS = 700;
 
-const shareUrl = (text: string) =>
-  `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(text)}`;
+/** Where a post goes. Each opens its own post box; the author posts there. */
+type Where = "linkedin" | "substack";
+
+const PLACES: Record<Where, { name: string; open: (text: string) => string }> =
+  {
+    linkedin: {
+      name: "LinkedIn",
+      open: (text) =>
+        `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(text)}`,
+    },
+    // Substack has no link that fills a Note in: the words go on the
+    // clipboard, and Notes opens with its box at the top.
+    substack: { name: "Substack", open: () => "https://substack.com/notes" },
+  };
 
 const firstLine = (story: Story, angle: string) =>
   firstDraft(story, angle)
@@ -149,11 +162,11 @@ function DraftActions({
   ready,
   status,
 }: {
-  asking: boolean;
+  asking: Where | null;
   copied: boolean;
   onCopy: () => void;
   onNotYet: () => void;
-  onPost: () => void;
+  onPost: (where: Where) => void;
   onPosted: () => void;
   onReview: () => void;
   ready: boolean;
@@ -164,7 +177,9 @@ function DraftActions({
       {asking ? (
         <Alert title="Did it go out?">
           <p>
-            LinkedIn opened with your post in it (it's on your clipboard too).
+            {asking === "linkedin"
+              ? "LinkedIn opened with your post in it (it's on your clipboard too)."
+              : "Substack Notes opened. Your post is on your clipboard: paste it into a new Note."}
           </p>
           <div className="actions">
             <Button onClick={onPosted} type="button" variant="primary">
@@ -190,7 +205,15 @@ function DraftActions({
         </Button>
         <Button
           disabled={!ready}
-          onClick={onPost}
+          onClick={() => onPost("substack")}
+          type="button"
+          variant="secondary"
+        >
+          Post a Substack Note
+        </Button>
+        <Button
+          disabled={!ready}
+          onClick={() => onPost("linkedin")}
           type="button"
           variant="primary"
         >
@@ -212,7 +235,7 @@ function Writing({
 }) {
   const router = useRouter();
   const { change, draft, error, saving } = useSavedDraft(initial);
-  const [asking, setAsking] = useState(false);
+  const [asking, setAsking] = useState<Where | null>(null);
   const [copied, setCopied] = useState(false);
   const text = draft?.text ?? "";
   const title = story?.title ?? draft?.storyTitle ?? "";
@@ -249,10 +272,10 @@ function Writing({
       setCopied(false);
     }
   };
-  const post = async () => {
+  const post = async (where: Where) => {
     await copy();
-    window.open(shareUrl(text), "_blank", "noopener");
-    setAsking(true);
+    window.open(PLACES[where].open(text), "_blank", "noopener");
+    setAsking(where);
   };
   const ready = canPost(checks);
   const savedLabel = saving ? "Saving…" : "Saved";
@@ -302,11 +325,11 @@ function Writing({
               asking={asking}
               copied={copied}
               onCopy={copy}
-              onNotYet={() => setAsking(false)}
+              onNotYet={() => setAsking(null)}
               onPost={post}
               onPosted={() => {
                 change(input({ status: "posted" }), true);
-                setAsking(false);
+                setAsking(null);
                 router.push("/published");
               }}
               onReview={() =>

@@ -624,6 +624,7 @@
   border-right-width: var(--orderedList-primary-border-right-width);
   border-bottom-width: var(--orderedList-primary-border-bottom-width);
   box-shadow: var(--orderedList-primary-shadow);
+  margin-block: var(--space-5);
 }
 
 .orderedList-primary { display: block; margin: 0; padding-inline-start: 1.3125rem; list-style: decimal; }
