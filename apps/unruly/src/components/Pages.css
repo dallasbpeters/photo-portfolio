@@ -97,6 +97,60 @@
   gap: var(--space-4, 0.5rem);
 }
 
+/* Past posts: one card each, then the editor for the next. */
+.past__list {
+  display: grid;
+  gap: var(--space-4, 0.5rem);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.past__item {
+  display: grid;
+  gap: var(--space-3, 0.375rem);
+  padding: var(--space-4, 0.625rem) var(--space-5, 0.75rem);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.past__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  margin: 0;
+  overflow: hidden;
+  -webkit-line-clamp: 4;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.past__foot {
+  display: flex;
+  gap: var(--space-4, 0.5rem);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.past__box {
+  display: grid;
+  gap: var(--space-4, 0.5rem);
+}
+
+.editor .past__page {
+  min-height: 8rem;
+}
+
+/* TipTap's placeholder, on the empty first line. */
+.past__page p.is-editor-empty:first-child::before {
+  float: left;
+  height: 0;
+  color: var(--muted);
+  pointer-events: none;
+  content: attr(data-placeholder);
+}
+
 /* The person's own feeds: a row each, with Remove. */
 .feeds {
   display: grid;
@@ -235,4 +289,9 @@
 .card-plain .topics {
   align-self: stretch;
   width: 100%;
+}
+
+/* A past post's Edit and Remove sit at the right, at their own width. */
+.card-plain .past__foot .actions {
+  width: auto;
 }

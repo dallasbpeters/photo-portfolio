@@ -7,6 +7,7 @@ import { Button } from "@/components/kit/Button";
 import { Card } from "@/components/kit/Card";
 import { Select } from "@/components/kit/Select";
 import { MyFeeds } from "./MyFeeds";
+import { PastPosts } from "./PastPosts";
 
 /**
  * First run for each person, editable later: who they are, what their
@@ -200,18 +201,14 @@ export function Voice({ profile: initial }: { profile: Profile }) {
         />
       </Card>
       <Card title="How you write">
-        <label className="field">
-          Past posts
-          <span className="field__hint">
-            Paste three to five of your LinkedIn posts, so drafts sound like
-            you.
-          </span>
-          <textarea
-            className="input textarea-primary"
-            onChange={(e) => update({ voiceSamples: e.target.value })}
-            value={profile.voiceSamples}
-          />
-        </label>
+        <p className="hint">
+          Add three to five of your past LinkedIn posts, one at a time, so
+          drafts sound like you.
+        </p>
+        <PastPosts
+          onChange={(voiceSamples) => update({ voiceSamples })}
+          value={profile.voiceSamples}
+        />
       </Card>
       <Card title="Never in a post">
         <p className="hint">
