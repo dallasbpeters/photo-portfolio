@@ -62,7 +62,7 @@ function Events({
   return (
     <div className="topics">
       {HOOK_EVENT_KEYS.map((event) => (
-        <label className="topic" key={event}>
+        <label className="checkbox-primary" key={event}>
           <input
             defaultChecked={chosen.includes(event)}
             name={name}

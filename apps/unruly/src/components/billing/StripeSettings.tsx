@@ -76,7 +76,7 @@ export function StripeSettings({
           type="password"
         />
       </label>
-      <label className="topic">
+      <label className="checkbox-primary">
         <input name="live" type="checkbox" />
         Live: real charges. Tick this only to save a live key.
       </label>

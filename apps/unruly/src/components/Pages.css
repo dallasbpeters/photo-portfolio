@@ -62,26 +62,6 @@
   gap: var(--space-4, 0.5rem);
 }
 
-.topic {
-  display: flex;
-  gap: var(--space-4, 0.5rem);
-  align-items: center;
-  padding: var(--space-4, 0.625rem) var(--space-5, 0.75rem);
-  font-size: 0.9375rem;
-  cursor: pointer;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 4px;
-}
-
-.topic:has(input:checked) {
-  border-color: var(--ink);
-}
-
-.topic input {
-  accent-color: var(--navy);
-}
-
 .words {
   display: grid;
   gap: var(--space-5, 0.75rem);

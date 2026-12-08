@@ -71,7 +71,7 @@ function Check({
   value: boolean;
 }) {
   return (
-    <label className="topic">
+    <label className="checkbox-primary">
       <input
         checked={value}
         onChange={(e) => onChange(e.target.checked)}

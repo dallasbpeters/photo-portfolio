@@ -172,7 +172,7 @@ export function Voice({ profile: initial }: { profile: Profile }) {
         <p className="hint">What your morning brief covers.</p>
         <div className="topics">
           {TOPICS.map((topic) => (
-            <label className="topic" key={topic}>
+            <label className="checkbox-primary" key={topic}>
               <input
                 checked={profile.topics.includes(topic)}
                 onChange={(e) =>
