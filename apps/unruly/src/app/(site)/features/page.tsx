@@ -1,142 +1,166 @@
 import type { Metadata } from "next";
 import { Button } from "@/components/kit/Button";
-import { SITE_PICTURES } from "@/components/site/pictures";
 
 export const metadata: Metadata = { title: "Features · Unruly Authors" };
 
 /**
- * Every part of Unruly Authors, as it is built today: nothing here is
- * promised that the app doesn't do.
+ * Every part of Unruly Authors, for the people who buy it, as words rather
+ * than pictures: a grid of what each part does, then the guardrails. Nothing
+ * here is promised that the app doesn't do.
  */
 
 const FEATURES = [
   {
-    id: "wire",
     lines: [
-      "The pattern of the day: the headline that ties the morning's stories together.",
+      "The pattern of the day: the headline that ties the morning together.",
       "A trust stamp on every story: independent lab, reporting, pre-print or vendor claim.",
-      "Piles to work from: read deeply, your buyers saw this, use in your content, know this exists.",
-      "Stories from your company's own source, read straight from its database or feed.",
+      "Sorted into what to read closely, what buyers saw, and what to use.",
+      "From your company's own source, its database or feed, and each author's own feeds.",
     ],
-    picture: SITE_PICTURES.wire,
-    summary:
-      "The morning's news in your field, every story saying who is making the claim.",
-    title: "The Wire",
+    summary: "One sourced brief for the whole team, every morning.",
+    title: "The daily brief",
   },
   {
-    id: "desk",
     lines: [
-      "The source and its bias check beside the draft, the whole time.",
-      "Three angles: add what I've seen, push back, explain it simply.",
-      "A first draft from the story's own words, with [gaps] only you can fill; Next gap jumps to each.",
-      "Checks as you type: LinkedIn's 3,000 characters, gaps left, words that never go in a post, an opening too long for “see more”.",
-      "A LinkedIn preview, cut where LinkedIn cuts it.",
-      "Post to LinkedIn opens LinkedIn's own post box with your words in it. Or copy the text, or send it for review.",
+      "Three angles: add first-hand experience, push back, or explain it plainly.",
+      "A first draft from the story's facts, with gaps only the author can fill.",
+      "Checks as they type: length, gaps left, restricted words, the opening line.",
+      "The source sits beside the draft the whole time.",
     ],
-    picture: SITE_PICTURES.desk,
-    summary: "Where one story becomes a post that sounds like you.",
-    title: "The Desk",
+    summary: "From headline to a draft in the author's own voice.",
+    title: "The drafting desk",
   },
   {
-    id: "published",
     lines: [
-      "Posted, in review and drafts, each in its own list.",
-      "Every post keeps the story it came from.",
-      "Open any draft and carry on where you left it. Drafts save as you type.",
+      "Send any draft for review before it goes out.",
+      "Reviewers approve it, or send it back with a note.",
+      "Authors hear by email the moment it's decided.",
     ],
-    picture: SITE_PICTURES.published,
-    summary:
-      "Each person's own history: what went out, when, and what is still open.",
-    title: "Published",
+    summary: "An approval step where your policy needs one.",
+    title: "Review and approval",
   },
   {
-    id: "voice",
     lines: [
-      "Your name and role, as your posts show them.",
-      "The topics your brief covers.",
-      "Your past posts, kept with your account.",
-      "Your never-in-a-post words: a draft that uses one can't be posted.",
+      "A LinkedIn preview, cut exactly where LinkedIn cuts it.",
+      "Post to LinkedIn opens the author's own post box with the words in it.",
+      "A Substack preview, and a Note ready to paste.",
+      "Every post keeps the story it came from, in the author's history.",
     ],
-    picture: SITE_PICTURES.voice,
-    summary: "Set it up once. Change it whenever you like.",
+    summary: "Published by the author, from their own account.",
+    title: "Publishing",
+  },
+  {
+    lines: [
+      "Name, role and the topics their brief covers.",
+      "Past posts, so drafts sound like them.",
+      "Their own news feeds, added and removed by them.",
+      "A never-in-a-post list: client names, unreleased products, prices.",
+    ],
+    summary: "Each author's voice, set once and kept.",
     title: "My Voice",
   },
   {
-    id: "admins",
     lines: [
-      "Only your company's email domains can make an account; admins can add anyone.",
-      "Make and unmake admins, block and unblock, set a new password, delete an account.",
-      "See everyone's role, drafts and join date in one list.",
-      "No admin can lock themselves out: your own account is managed by another admin.",
+      "Only your company's email domains can join.",
+      "Add people, assign roles, block access or reset a password.",
+      "Every author's role and drafts in one list.",
+      "Per-seat billing through Stripe, managed by your admins.",
     ],
-    picture: SITE_PICTURES.admin,
-    summary: "What the company sees, and what it controls.",
-    title: "For admins",
+    summary: "Who's in, what they can do, and what it costs.",
+    title: "Admin and access",
   },
   {
-    id: "brand",
     lines: [
-      "Colours, type, buttons and logo come from the brand kit, live.",
-      "A change in the kit shows in the app within a minute, with no release.",
-      "Story pictures made by a model trained on the brand.",
+      "Add to Slack: pick a channel, and updates arrive there.",
+      "Microsoft Teams channels, through a Teams workflow.",
+      "Zapier, Make or any tool that takes a signed webhook.",
+      "Choose which updates go where: reviews, posts, new people.",
     ],
-    picture: SITE_PICTURES.brand,
-    summary: "It looks like your company, because it reads your brand kit.",
+    summary: "Your team hears what's happening where it already works.",
+    title: "Integrations",
+  },
+  {
+    lines: [
+      "Colors, type, buttons and logo come from your brand kit.",
+      "A kit change shows in the app within a minute, with no release.",
+      "Emails to your team carry the same brand.",
+    ],
+    summary: "It looks like your company, because it reads your brand.",
     title: "Built on your brand",
   },
+];
+
+const GUARDRAILS = [
+  ["Nothing posts automatically.", "The last click is always the author's."],
+  ["Every claim is labelled.", "Before anyone writes a word."],
+  ["Sources stay attached.", "From the first word to the last."],
+  ["Restricted words never ship.", "A draft that uses one can't go out."],
 ];
 
 export default function FeaturesPage() {
   return (
     <main className="site__main">
-      <section className="site__band site__intro">
+      <section className="site__band site__intro site__intro--features">
         <p className="site__eyebrow">Features</p>
-        <h1 className="site__title">Everything it does. Nothing it doesn't.</h1>
+        <h1 className="site__title">
+          Everything your experts need to publish with confidence.
+        </h1>
         <p className="site__lede">
-          Unruly Authors turns the morning's news into posts your people write
-          and send themselves. Here is every part of it.
+          A sourced brief, a draft in each author's voice, an approval step, and
+          the controls your brand and legal teams expect. Here is every part of
+          it, as it works today.
         </p>
-        <nav aria-label="Features" className="site__chips">
-          {FEATURES.map((f) => (
-            <a className="site__chip" href={`#${f.id}`} key={f.id}>
-              {f.title}
-            </a>
-          ))}
-        </nav>
       </section>
-      {FEATURES.map((f, i) => (
-        <section
-          aria-labelledby={`${f.id}-title`}
-          className={`site__band split${i % 2 ? "split--flip" : ""}`}
-          id={f.id}
-          key={f.id}
-        >
-          <img
-            alt=""
-            className="split__picture"
-            height={768}
-            src={f.picture}
-            width={1024}
-          />
-          <div className="split__words">
-            <p className="site__eyebrow">{String(i + 1).padStart(2, "0")}</p>
-            <h2 className="site__heading" id={`${f.id}-title`}>
-              {f.title}
-            </h2>
-            <p className="site__lede">{f.summary}</p>
-            <ul className="ticks">
-              {f.lines.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      ))}
+
+      <section aria-label="What it does" className="site__band features">
+        <ol className="features__grid">
+          {FEATURES.map((f, i) => (
+            <li className="feature" key={f.title}>
+              <p className="feature__number">
+                {String(i + 1).padStart(2, "0")}
+              </p>
+              <h2 className="feature__title">{f.title}</h2>
+              <p className="feature__summary">{f.summary}</p>
+              <ul className="ticks feature__list">
+                {f.lines.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section
+        aria-labelledby="guardrails"
+        className="site__band site__band--ink"
+      >
+        <div className="site__head">
+          <p className="site__eyebrow">Built for brand safety</p>
+          <h2 className="site__heading" id="guardrails">
+            Guardrails, on by default.
+          </h2>
+        </div>
+        <ul className="rules">
+          {GUARDRAILS.map(([rule, why]) => (
+            <li className="rule" key={rule}>
+              <strong className="rule__line">{rule}</strong>
+              <span className="rule__why">{why}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section className="site__band cta">
-        <h2 className="site__heading">Start with tomorrow morning's Wire.</h2>
-        <Button href="/sign-up" variant="teritiary">
-          Make an account
-        </Button>
+        <h2 className="site__heading">See it on tomorrow morning's news.</h2>
+        <div className="site__actions">
+          <Button href="/sign-up" variant="primary">
+            Start your team
+          </Button>
+          <Button href="/pricing" variant="teritiary">
+            See pricing
+          </Button>
+        </div>
       </section>
     </main>
   );
