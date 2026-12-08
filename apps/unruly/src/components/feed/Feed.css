@@ -75,6 +75,7 @@
 .step {
   display: grid;
   gap: var(--space-3, 0.75rem);
+  margin-block: var(--spacing-5);
 }
 
 /* A step that can't be done yet: shown, quieter. */
