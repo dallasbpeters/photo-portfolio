@@ -7090,7 +7090,7 @@
 }
 .bk-unruly-authors {
 .card-plain {
-  --card-plain-background: var(--kit-1g4die, #f0e7d2);
+  --card-plain-background: #f2ede0;
   --card-plain-color: var(--kit-llr91i, #000000);
   --card-plain-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --card-plain-font-size: 18px;
