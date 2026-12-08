@@ -1,0 +1,155 @@
+/*
+ * The Substack Note preview, in Substack's own look rather than the app's:
+ * its system type at 17px, its near-black text and grey, its rounded card
+ * with a hairline border, its link card with a square thumbnail.
+ */
+
+.ss {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.ss__note {
+  --ss-ink: #363737;
+  --ss-soft: #777;
+  --ss-line: rgb(0 0 0 / 10%);
+  --ss-accent: #ff6719;
+  display: grid;
+  gap: 0.625rem;
+  padding: 1rem 1.125rem 0.75rem;
+  font-family:
+    system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--ss-ink);
+  background: #fff;
+  border: 1px solid var(--ss-line);
+  border-radius: 1rem;
+}
+
+.ss__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.625rem;
+  align-items: center;
+}
+
+.ss__avatar {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--ss-ink);
+  border-radius: 50%;
+}
+
+.ss__who {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+
+.ss__name {
+  font-weight: 600;
+}
+
+.ss__time {
+  color: var(--ss-soft);
+}
+
+.ss__corner,
+.ss__bar {
+  color: var(--ss-soft);
+}
+
+.ss__icon {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.ss__text {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.ss__text[data-empty] {
+  font-style: italic;
+  color: var(--ss-soft);
+}
+
+.ss__link {
+  color: var(--ss-accent);
+}
+
+.ss__more {
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ss-ink);
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+/* The card Notes draw for a link: site and title, a square picture. */
+.ss__card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.75rem;
+  border: 1px solid var(--ss-line);
+  border-radius: 0.75rem;
+}
+
+.ss__card-words {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.ss__card-host {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.ss__card-host .ss__icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.ss__card-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  -webkit-line-clamp: 3;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.ss__card-image {
+  width: 5rem;
+  height: 5rem;
+  object-fit: cover;
+  border-radius: 0.5rem;
+}
+
+.ss__bar {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 0.25rem;
+}
+
+.ss__actions {
+  display: flex;
+  gap: 1.25rem;
+}

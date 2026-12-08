@@ -10,6 +10,7 @@ import type { Story } from "@/stories/model";
 import { LinkedInPreview } from "./LinkedInPreview";
 import { PostEditor } from "./PostEditor";
 import { SourcePanel } from "./SourcePanel";
+import { SubstackPreview } from "./SubstackPreview";
 import "./Desk.css";
 import { Alert } from "@/components/kit/Alert";
 import { Button } from "@/components/kit/Button";
@@ -159,6 +160,7 @@ function DraftActions({
   onPost,
   onPosted,
   onReview,
+  place,
   ready,
   status,
 }: {
@@ -169,6 +171,8 @@ function DraftActions({
   onPost: (where: Where) => void;
   onPosted: () => void;
   onReview: () => void;
+  /** The place being previewed: its Post button is the main one. */
+  place: Where;
   ready: boolean;
   status: Draft["status"];
 }) {
@@ -207,7 +211,7 @@ function DraftActions({
           disabled={!ready}
           onClick={() => onPost("substack")}
           type="button"
-          variant="secondary"
+          variant={place === "substack" ? "primary" : "teritiary"}
         >
           Post a Substack Note
         </Button>
@@ -215,7 +219,7 @@ function DraftActions({
           disabled={!ready}
           onClick={() => onPost("linkedin")}
           type="button"
-          variant="primary"
+          variant={place === "linkedin" ? "primary" : "teritiary"}
         >
           Post to LinkedIn
         </Button>
@@ -236,6 +240,7 @@ function Writing({
   const router = useRouter();
   const { change, draft, error, saving } = useSavedDraft(initial);
   const [asking, setAsking] = useState<Where | null>(null);
+  const [place, setPlace] = useState<Where>("linkedin");
   const [copied, setCopied] = useState(false);
   const text = draft?.text ?? "";
   const title = story?.title ?? draft?.storyTitle ?? "";
@@ -279,19 +284,27 @@ function Writing({
   };
   const ready = canPost(checks);
   const savedLabel = saving ? "Saving…" : "Saved";
-  const preview = (
-    <LinkedInPreview
-      article={
-        story
-          ? { image: story.image, title: story.title, url: story.url }
-          : null
-      }
-      name={profile.name}
-      placeholder="Pick an angle, and your first draft shows here as LinkedIn will show it."
-      role={profile.role}
-      text={text}
-    />
-  );
+  const article = story
+    ? { image: story.image, title: story.title, url: story.url }
+    : null;
+  const placeholder = `Pick an angle, and your first draft shows here as ${PLACES[place].name} will show it.`;
+  const preview =
+    place === "linkedin" ? (
+      <LinkedInPreview
+        article={article}
+        name={profile.name}
+        placeholder={placeholder}
+        role={profile.role}
+        text={text}
+      />
+    ) : (
+      <SubstackPreview
+        article={article}
+        name={profile.name}
+        placeholder={placeholder}
+        text={text}
+      />
+    );
   return (
     <div className="desk__work">
       <div className="desk__write">
@@ -341,13 +354,29 @@ function Writing({
                   true
                 )
               }
+              place={place}
               ready={ready}
               status={draft.status}
             />
           </section>
         ) : null}
       </div>
-      <div className="desk__preview">{preview}</div>
+      <div className="desk__preview">
+        <nav aria-label="Preview on" className="tabs-primary">
+          {(Object.keys(PLACES) as Where[]).map((where) => (
+            <button
+              aria-current={place === where ? "page" : undefined}
+              className="tabs-primary__tab"
+              key={where}
+              onClick={() => setPlace(where)}
+              type="button"
+            >
+              {PLACES[where].name}
+            </button>
+          ))}
+        </nav>
+        {preview}
+      </div>
     </div>
   );
 }

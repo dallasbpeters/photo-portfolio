@@ -100,6 +100,8 @@
 .desk__preview {
   position: sticky;
   top: 4.5rem;
+  display: grid;
+  gap: var(--space-5, 0.75rem);
 }
 
 /* ---- Angles, before a draft: a card each, with the line it opens on. */
