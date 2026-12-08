@@ -128,7 +128,7 @@ export const textOf = ({
   ].join("\n\n");
 
 /** The app's own address, as sign-in works it out (lib/auth baseURL). */
-const appOrigin = () => {
+export const appOrigin = () => {
   const own = process.env.BETTER_AUTH_URL;
   const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
   return own || (vercel ? `https://${vercel}` : "http://localhost:5190");

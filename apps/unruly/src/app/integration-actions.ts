@@ -3,10 +3,11 @@ import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { webhook } from "@/db/schema";
+import { addIntegration } from "@/lib/addIntegration";
 import { requireAdmin } from "@/lib/auth";
 import { HOOK_EVENT_KEYS, isHookEvent } from "@/lib/hookEvents";
 import { captureServerEvent } from "@/lib/posthog-server";
-import { newSecret, seal } from "@/lib/secretBox";
+import { type FieldKey, saveField } from "@/lib/settings";
 import { deliver } from "@/lib/webhooks";
 
 /**
@@ -49,12 +50,6 @@ const eventsOf = (events: string[]) => {
   return HOOK_EVENT_KEYS.filter((e) => kept.includes(e));
 };
 
-/** The address shortened for the page: its host and its last few letters. */
-const shown = (address: string) => {
-  const url = new URL(address);
-  return `${url.hostname}/…${address.slice(-6)}`;
-};
-
 const checkAddress = (kind: IntegrationKind, address: string) => {
   if (!URL.canParse(address)) {
     throw new Error("Paste the whole address, starting with https://");
@@ -85,28 +80,7 @@ export async function connectIntegration(input: {
     const address = input.address.trim();
     checkAddress(input.kind, address);
     const events = eventsOf(input.events);
-    const channel = input.kind !== "webhook";
-    const secret = channel ? null : newSecret("unruly_out");
-    const id = crypto.randomUUID();
-    const row = {
-      events,
-      id,
-      kind: input.kind,
-      name: input.name.trim().slice(0, 80) || null,
-      secret: seal(channel ? address : (secret as string)),
-      url: channel ? shown(address) : address,
-    };
-    await db().insert(webhook).values(row);
-    // A channel gets a hello at once, so a wrong address shows now.
-    if (channel) {
-      const answer = await deliver(row, "ping", {});
-      if (!OK_STATUS.test(answer)) {
-        await db().delete(webhook).where(eq(webhook.id, id));
-        throw new Error(
-          `The channel didn't take the test message (${answer}). Check the address.`
-        );
-      }
-    }
+    const { secret } = await addIntegration({ ...input, address, events });
     await captureServerEvent(me.id, "integration_connected", {
       event_count: events.length,
       kind: input.kind,
@@ -164,6 +138,31 @@ export async function testIntegration(id: string): Promise<IntegrationResult> {
     return {
       error: OK_STATUS.test(result) ? null : `It answered: ${result}`,
     };
+  } catch (e) {
+    return failed(e);
+  }
+}
+
+/** The Slack app's Client ID and Secret, for "Add to Slack" (lib/slackApp). */
+export async function saveSlackApp(input: {
+  clientId: string;
+  clientSecret: string;
+}): Promise<IntegrationResult> {
+  try {
+    const me = await requireAdmin();
+    const clientId = input.clientId.trim();
+    if (!clientId) {
+      throw new Error("Paste the Client ID from the app's Basic Information.");
+    }
+    const fields: [FieldKey, string][] = [["slack.clientId", clientId]];
+    // An empty secret field keeps the one saved before.
+    if (input.clientSecret.trim()) {
+      fields.push(["slack.clientSecret", input.clientSecret]);
+    }
+    await Promise.all(
+      fields.map(([key, value]) => saveField(key, value, me.email))
+    );
+    return done();
   } catch (e) {
     return failed(e);
   }

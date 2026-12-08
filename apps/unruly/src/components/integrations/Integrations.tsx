@@ -14,6 +14,7 @@ import { Button } from "@/components/kit/Button";
 import { Card } from "@/components/kit/Card";
 import { HOOK_EVENT_KEYS, HOOK_EVENTS } from "@/lib/hookEvents";
 import { CATALOG, type Integration } from "./catalog";
+import { type SlackApp, SlackConnect } from "./SlackConnect";
 import "../Pages.css";
 import "../feed/Feed.css";
 import "./Integrations.css";
@@ -35,6 +36,8 @@ export interface Connected {
   name: string | null;
   url: string;
 }
+
+const CONNECTED = "connected:";
 
 type Run = (job: () => Promise<IntegrationResult>) => void;
 
@@ -233,12 +236,21 @@ function IntegrationCard({
   connected,
   integration,
   run,
+  slack,
 }: {
   connected: Connected[];
   integration: Integration;
   run: Run;
+  /** Slack's card: Add to Slack first, pasting an address second. */
+  slack?: SlackApp;
 }) {
   const [adding, setAdding] = useState(false);
+  let addLabel = connected.length
+    ? "Connect another"
+    : `Connect ${integration.name}`;
+  if (slack) {
+    addLabel = "Paste a webhook address instead";
+  }
   return (
     <Card className="integration" title={integration.name}>
       <p className="hint">{integration.blurb}</p>
@@ -256,22 +268,35 @@ function IntegrationCard({
           run={run}
         />
       ) : (
-        <div className="actions">
-          <Button
-            onClick={() => setAdding(true)}
-            variant={connected.length ? "teritiary" : "primary"}
-          >
-            {connected.length
-              ? "Connect another"
-              : `Connect ${integration.name}`}
-          </Button>
-        </div>
+        <>
+          {slack ? <SlackConnect app={slack} run={run} /> : null}
+          <div className="actions">
+            <Button
+              onClick={() => setAdding(true)}
+              variant={connected.length || slack ? "teritiary" : "primary"}
+            >
+              {addLabel}
+            </Button>
+          </div>
+        </>
       )}
     </Card>
   );
 }
 
-export function Integrations({ connected }: { connected: Connected[] }) {
+export function Integrations({
+  connected,
+  slack,
+  slackResult,
+}: {
+  connected: Connected[];
+  slack: SlackApp;
+  /** How Add to Slack went: "connected:#channel", or what went wrong. */
+  slackResult: string | null;
+}) {
+  const slackChannel = slackResult?.startsWith(CONNECTED)
+    ? slackResult.slice(CONNECTED.length)
+    : null;
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [secret, setSecret] = useState<string | null>(null);
@@ -291,6 +316,15 @@ export function Integrations({ connected }: { connected: Connected[] }) {
           Tell your other tools what happens here. Shared by every admin.
         </p>
       </div>
+      {slackChannel ? (
+        <Alert
+          title={`Slack is connected to ${slackChannel}. A test message is there now.`}
+          variant="primary"
+        />
+      ) : null}
+      {slackResult && !slackChannel ? (
+        <Alert title={slackResult} variant="danger" />
+      ) : null}
       {error ? <Alert title={error} variant="danger" /> : null}
       {secret ? (
         <Alert
@@ -308,6 +342,7 @@ export function Integrations({ connected }: { connected: Connected[] }) {
             integration={integration}
             key={integration.kind}
             run={run}
+            slack={integration.kind === "slack" ? slack : undefined}
           />
         ))}
       </div>
