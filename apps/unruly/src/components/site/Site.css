@@ -103,7 +103,7 @@
 }
 
 .site__band--ink .site__eyebrow {
-  color: #e58a7f;
+  color: var(--kit-button-2);
 }
 
 .site__title {
