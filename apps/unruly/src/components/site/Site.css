@@ -373,8 +373,8 @@
   align-items: center;
   padding: var(--space-8, 2rem) var(--space-7, 1.5rem);
   font-size: 0.875rem;
-  color: var(--kit-1lino98);
-  background-color: var(--kit-paper);
+  color: var(--kit-paper);
+  background-color: var(--kit-1lino98);
 }
 
 .site__foot-logo {
