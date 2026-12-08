@@ -96,7 +96,7 @@ export function Card({
           {title ? (
             <div className="card-plain__slot" data-led data-slot="header">
               <div className="card-plain__lead card-plain__text">
-                <Heading className="card-plain__title">{title}</Heading>
+                <strong className="card-plain__title">{title}</strong>
               </div>
             </div>
           ) : null}
