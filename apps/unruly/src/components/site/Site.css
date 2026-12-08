@@ -476,7 +476,8 @@
 
 .features__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  /* Eight parts: one column, then two, then four, so no row is left short. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-9, 3rem) var(--space-8, 2rem);
   padding: 0;
   margin: 0;
@@ -518,4 +519,16 @@
 .feature__list {
   align-content: start;
   font-size: 0.9375rem;
+}
+
+@media (min-width: 40rem) {
+  .features__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 90rem) {
+  .features__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
