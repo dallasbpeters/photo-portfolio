@@ -1,5 +1,6 @@
 import { studioPickOf } from "../layouts/studioBackground";
 import type { RenderContext, StudioParam, StudioValues } from "../types";
+import { contentBox } from "./svgContentBox";
 
 /**
  * A shape for Logo Type, placed beside, above or behind the words: made in
@@ -10,12 +11,16 @@ import type { RenderContext, StudioParam, StudioValues } from "../types";
  */
 
 const SVG_TEXT = /<svg[\s>]/i;
+const VIEWBOX_SEPARATOR = /[\s,]+/;
 
 const svgOf = (v: StudioValues): string =>
   typeof v.shapeSvg === "string" && SVG_TEXT.test(v.shapeSvg) ? v.shapeSvg : "";
 
 const hasShape = (v: StudioValues) =>
   svgOf(v) !== "" || studioPickOf(v.shape) !== null;
+
+/** Width and height set one by one, the drawing stretched to them. */
+const setsBox = (v: StudioValues) => v.shapeFit === "set";
 
 const PLACES = [
   { label: "Left of the words", value: "left" },
@@ -36,13 +41,42 @@ export const LOGO_SHAPE_PARAMS: StudioParam[] = [
     when: hasShape,
   },
   {
+    default: "fit",
+    key: "shapeFit",
+    label: "Shape's size",
+    options: [
+      { label: "Fit what it draws", value: "fit" },
+      { label: "Set width and height", value: "set" },
+    ],
+    type: "select",
+    when: hasShape,
+  },
+  {
     default: 120,
     key: "shapeSize",
     label: "Shape size (%)",
     max: 400,
     min: 10,
     type: "range",
-    when: hasShape,
+    when: (v) => hasShape(v) && !setsBox(v),
+  },
+  {
+    default: 120,
+    key: "shapeWidth",
+    label: "Shape width (%)",
+    max: 600,
+    min: 5,
+    type: "range",
+    when: (v) => hasShape(v) && setsBox(v),
+  },
+  {
+    default: 120,
+    key: "shapeHeight",
+    label: "Shape height (%)",
+    max: 600,
+    min: 5,
+    type: "range",
+    when: (v) => hasShape(v) && setsBox(v),
   },
   {
     default: 0,
@@ -179,35 +213,58 @@ export const placeShape = (
   if (!drawn) {
     return null;
   }
-  const size = (num(v.shapeSize, 120) / 100) * em;
+  // The drawing's own box, trimmed to what it draws (a background and
+  // empty canvas left out); the whole viewBox when it can't be measured.
+  const vb = drawn.viewBox.split(VIEWBOX_SEPARATOR).map(Number);
+  const found = contentBox(drawn.inner, drawn.viewBox);
+  const content = found ?? {
+    height: vb[3] || 1,
+    width: vb[2] || 1,
+    x: vb[0] || 0,
+    y: vb[1] || 0,
+  };
+  let w: number;
+  let h: number;
+  if (setsBox(v)) {
+    w = (num(v.shapeWidth, 120) / 100) * em;
+    h = (num(v.shapeHeight, 120) / 100) * em;
+  } else {
+    // The size is its longer side; the other follows the drawing.
+    const size = (num(v.shapeSize, 120) / 100) * em;
+    const long = Math.max(content.width, content.height);
+    w = (size * content.width) / long;
+    h = (size * content.height) / long;
+  }
   const gap = (num(v.gap, 6) / 100) * em;
   const cx = (words.left + words.right) / 2;
   const cy = (words.top + words.bottom) / 2;
   const at: Record<string, [number, number]> = {
-    above: [cx - size / 2, words.top - gap - size],
-    behind: [cx - size / 2, cy - size / 2],
-    left: [words.left - gap - size, cy - size / 2],
-    right: [words.right + gap, cy - size / 2],
+    above: [cx - w / 2, words.top - gap - h],
+    behind: [cx - w / 2, cy - h / 2],
+    left: [words.left - gap - w, cy - h / 2],
+    right: [words.right + gap, cy - h / 2],
   };
   const [ax, ay] = at[String(v.shapePlace)] ?? at.left;
   const x = ax + (num(v.shapeX, 0) / 100) * em;
   const y = ay - (num(v.shapeY, 0) / 100) * em;
   const turn = num(v.shapeTurn, 0);
-  // A turned square reaches further: its box grows to hold every corner.
+  // A turned box reaches further: its bounds grow to hold every corner.
   const rad = (turn * Math.PI) / 180;
-  const reach =
-    (size * (Math.abs(Math.cos(rad)) + Math.abs(Math.sin(rad)))) / 2;
-  const mx = x + size / 2;
-  const my = y + size / 2;
+  const cos = Math.abs(Math.cos(rad));
+  const sin = Math.abs(Math.sin(rad));
+  const reachX = (w * cos + h * sin) / 2;
+  const reachY = (w * sin + h * cos) / 2;
+  const mx = x + w / 2;
+  const my = y + h / 2;
   const r = (n: number) => n.toFixed(1);
   return {
     box: {
-      bottom: my + reach,
-      left: mx - reach,
-      right: mx + reach,
-      top: my - reach,
+      bottom: my + reachY,
+      left: mx - reachX,
+      right: mx + reachX,
+      top: my - reachY,
     },
     front: v.shapeFront === true,
-    svg: `<g transform="rotate(${turn} ${r(mx)} ${r(my)})"><svg x="${r(x)}" y="${r(y)}" width="${r(size)}" height="${r(size)}" viewBox="${drawn.viewBox}" overflow="visible">${drawn.inner}</svg></g>`,
+    svg: `<g transform="rotate(${turn} ${r(mx)} ${r(my)})"><svg x="${r(x)}" y="${r(y)}" width="${r(w)}" height="${r(h)}" viewBox="${content.x} ${content.y} ${content.width} ${content.height}" preserveAspectRatio="${setsBox(v) ? "none" : "xMidYMid meet"}" overflow="visible">${drawn.inner}</svg></g>`,
   };
 };
