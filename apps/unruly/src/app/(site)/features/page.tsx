@@ -88,16 +88,6 @@ const FEATURES = [
     summary: "Your team hears what's happening where it already works.",
     title: "Integrations",
   },
-  {
-    lines: [
-      "Colors, type, buttons and logo come from your brand kit.",
-      "A kit change shows in the app within a minute, with no release.",
-      "Emails to your team carry the same brand.",
-    ],
-    picture: SITE_PICTURES.brand,
-    summary: "It looks like your company, because it reads your brand.",
-    title: "Built on your brand",
-  },
 ];
 
 const GUARDRAILS = [
