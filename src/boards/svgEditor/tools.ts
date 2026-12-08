@@ -26,7 +26,8 @@ import { startGuidedMove } from "./smartGuides";
  * - select: click picks the outermost item (shift adds), drag moves it, a
  *   corner handle scales it from the opposite corner (shift keeps the
  *   proportions), just outside a corner turns it (rotate.ts), a drag on
- *   empty space draws a selection box. Moves snap to smart guides
+ *   empty space, or on a background behind the whole drawing, draws a
+ *   selection box. Moves snap to smart guides
  *   (smartGuides.ts); ⌘ or Ctrl moves freely.
  * - direct: picks one path and its points; drag a point or a handle, click
  *   the path's outline to add a point (pathPoints.ts), double-click a point
@@ -165,6 +166,21 @@ const dragGrab = (grab: Grab, event: paper.ToolEvent, delta: paper.Point) => {
   }
 };
 
+/** Covers this much of the artboard both ways: a background. */
+const BACKDROP = 0.95;
+
+const isBackdrop = (engine: SvgEditorEngine, item: paper.Item) =>
+  item.bounds.width >= engine.frame.width * BACKDROP &&
+  item.bounds.height >= engine.frame.height * BACKDROP;
+
+/**
+ * What a selection box takes: what it holds whole, and what it crosses,
+ * except something that holds the box itself (a background around it).
+ */
+const inBox = (box: paper.Rectangle, item: paper.Item) =>
+  box.contains(item.bounds) ||
+  (box.intersects(item.bounds) && !item.bounds.contains(box));
+
 function selectTool(engine: SvgEditorEngine) {
   const { scope } = engine;
   const tool = new scope.Tool();
@@ -176,11 +192,13 @@ function selectTool(engine: SvgEditorEngine) {
   let marquee: paper.Path | null = null;
   let scaleFrom: paper.Point | null = null;
   let scaleStart: paper.Rectangle | null = null;
+  let backdrop: paper.Item | null = null;
 
   const steps = createDragSteps();
   tool.onMouseDown = (event: paper.ToolEvent) => {
     steps.reset();
     changed = false;
+    backdrop = null;
     // A corner of the whole selection's box scales it (scale.ts).
     const grabbed = grabCorner(engine, event.point);
     if (grabbed) {
@@ -198,7 +216,10 @@ function selectTool(engine: SvgEditorEngine) {
     }
     const hit = scope.project.hitTest(event.point, hitOptions(scope));
     const item = hit ? engine.pickable(hit.item) : null;
-    if (item) {
+    // A background behind the whole drawing, not yet selected: a drag on it
+    // draws a selection box, as on empty space, and a plain click selects it.
+    backdrop = item && !item.selected && isBackdrop(engine, item) ? item : null;
+    if (item && !backdrop) {
       if (event.modifiers.shift) {
         item.selected = !item.selected;
       } else if (!item.selected) {
@@ -241,11 +262,14 @@ function selectTool(engine: SvgEditorEngine) {
       marquee.remove();
       marquee = null;
       for (const child of engine.root.children) {
-        if (box.intersects(child.bounds)) {
+        if (inBox(box, child)) {
           child.selected = true;
         }
       }
+    } else if (mode === "marquee" && backdrop) {
+      engine.select(backdrop, true);
     }
+    backdrop = null;
     mode = null;
     turn = null;
     guided?.end();
