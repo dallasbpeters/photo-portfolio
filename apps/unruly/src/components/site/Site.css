@@ -18,7 +18,8 @@
   align-items: center;
   justify-content: space-between;
   padding: var(--space-5, 0.75rem) var(--space-7, 1.5rem);
-  background: var(--paper);
+  color: var(--kit-accent-3);
+  background: var(--kit-89670n);
   border-bottom: 1px solid var(--line);
 }
 
@@ -28,7 +29,7 @@
 
 .site__logo {
   display: block;
-  width: 8rem;
+  width: 6rem;
   height: auto;
 }
 
