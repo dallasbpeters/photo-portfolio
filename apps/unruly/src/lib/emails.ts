@@ -11,12 +11,17 @@ export const welcomeEmail = (
   to: { email: string; name: string },
   appUrl: string
 ): Email => ({
-  action: { label: "Open the Wire", url: `${appUrl}/wire` },
+  action: { label: "Set up My Voice", url: `${appUrl}/voice` },
+  eyebrow: "Welcome",
+  heading: "Your desk is ready",
   lines: [
     `Hi ${firstName(to.name)},`,
-    "Your Unruly Authors account is ready.",
-    "Start on the Wire. Pick a story, choose an angle, and the Desk writes a first draft in your voice. You edit it, check it, and post it to LinkedIn under your own name.",
-    "First, set up My Voice: your role, your topics, and a few of your past posts. Drafts sound like you from then on.",
+    "Your Unruly Authors account is ready. Every morning the Wire brings the news in your field, each story stamped with who is making the claim. You turn one into a post you can put your name to.",
+  ],
+  steps: [
+    "Set up My Voice: your role, your topics and a few past posts, so drafts sound like you.",
+    "Pick a story on the Wire and choose an angle.",
+    "Edit the draft on the Desk, check it, and post it to LinkedIn under your own name.",
   ],
   subject: "Welcome to Unruly Authors",
   to: to.email,
@@ -28,6 +33,8 @@ export const inviteEmail = (
   url: string
 ): Email => ({
   action: { label: "Set my password", url },
+  eyebrow: "You're invited",
+  heading: "Join Unruly Authors",
   lines: [
     `Hi ${firstName(to.name)},`,
     `${by} added you to Unruly Authors. It turns the day's news into LinkedIn posts you can put your name to.`,
@@ -42,6 +49,8 @@ export const resetEmail = (
   url: string
 ): Email => ({
   action: { label: "Choose a new password", url },
+  eyebrow: "Your account",
+  heading: "Reset your password",
   lines: [
     `Hi ${firstName(to.name)},`,
     "Someone asked to reset the password for this account. If it was you, use the link below. It works for 3 days.",
@@ -58,6 +67,8 @@ export const reviewEmail = (
   url: string
 ): Email => ({
   action: { label: "Read the post", url },
+  eyebrow: "For review",
+  heading: storyTitle,
   lines: [`${author} sent a post for review.`, `It is about: ${storyTitle}`],
   subject: `For review: ${author}'s post`,
   to: admins,
@@ -83,6 +94,11 @@ export const accessEmail = (
   ...(change === "blocked"
     ? {}
     : { action: { label: "Open Unruly Authors", url: `${appUrl}/wire` } }),
+  eyebrow: "Your account",
+  heading:
+    change === "blocked" || change === "unblocked"
+      ? `Account ${change}`
+      : "Your role changed",
   lines: [`Hi ${firstName(to.name)},`, ACCESS_LINES[change]],
   subject:
     change === "blocked" || change === "unblocked"
@@ -99,6 +115,8 @@ export const answerEmail = (
   review: { by: string; note: string; storyTitle: string; url: string }
 ): Email => ({
   action: { label: "Open the post", url: review.url },
+  eyebrow: verdict === "approved" ? "Approved" : "Sent back",
+  heading: verdict === "approved" ? "Ready to post" : "One more pass",
   lines: [
     `Hi ${firstName(to.name)},`,
     verdict === "approved"

@@ -65,8 +65,9 @@ it("posts the message to Resend with the key, from the app's address", async () 
   expect(body.to).toEqual(["ada@example.com"]);
   expect(body.subject).toBe("Welcome to Unruly Authors");
   expect(body.text).toContain("Hi Ada,");
-  expect(body.text).toContain("Open the Wire: https://unruly.test/wire");
-  expect(body.html).toContain('href="https://unruly.test/wire"');
+  expect(body.text).toContain("Set up My Voice: https://unruly.test/voice");
+  expect(body.text).toContain("1. Set up My Voice");
+  expect(body.html).toContain('href="https://unruly.test/voice"');
 });
 
 it("reports Resend's refusal instead of throwing", async () => {
@@ -133,4 +134,17 @@ it("puts the admin's note in a sent-back post, and leaves it out when empty", ()
   const approved = answerEmail(ADA, "approved", { ...review, note: "  " });
   expect(approved.subject).toBe("Your post is approved");
   expect(approved.lines).toHaveLength(2);
+});
+
+it("draws the brand: the kit's logo, its colours, the heading and steps", () => {
+  const html = htmlOf(
+    welcomeEmail(ADA, "https://unruly.test"),
+    "https://unruly.test"
+  );
+  expect(html).toContain('src="https://unruly.test/api/brand-kit/logo"');
+  expect(html).toContain("Your desk is ready");
+  expect(html).toContain("border-top:4px solid #c63b2e");
+  expect(html).toContain("border:1px solid #9e9a92");
+  expect(html).toContain("background:#0b1112");
+  expect((html.match(/<tr><td valign="top"/g) ?? []).length).toBe(3);
 });
