@@ -7154,7 +7154,7 @@
   --card-plain-background: #eae4d6e8;
   --card-plain-color: var(--kit-llr91i, #000000);
   --card-plain-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
-  --card-plain-font-size: 24px;
+  --card-plain-font-size: 20px;
   --card-plain-font-weight: 400;
   --card-plain-line-height: 1.25;
   --card-plain-padding: 23px 24px;
@@ -7166,6 +7166,7 @@
   --card-plain-border-bottom-width: 1px;
   --card-plain-shadow: none;
   --card-plain-body-size: 16px;
+  --card-plain-title-line-height: 1;
   --card-plain-focus-ring-color: currentColor;
   --card-plain-focus-ring-width: 2px;
 
