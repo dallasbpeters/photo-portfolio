@@ -63,7 +63,7 @@ function AddPerson({
     });
   };
   return (
-    <Card title="Add a person">
+    <Card title="Add a person" variant="plain">
       <form
         aria-label="Add a person"
         className="panel admin__add"
