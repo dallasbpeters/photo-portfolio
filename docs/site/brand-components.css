@@ -7108,7 +7108,7 @@
   --card-plain-font-size: 18px;
   --card-plain-font-weight: 400;
   --card-plain-line-height: 1.25;
-  --card-plain-padding: 8px 12px;
+  --card-plain-padding: 20px;
   --card-plain-radius: 6px;
   --card-plain-border: 1px solid var(--kit-line, #cdc8bc);
   --card-plain-border-top-width: 1px;
