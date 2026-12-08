@@ -173,13 +173,10 @@ function PersonRow({
   return (
     <tr data-blocked={person.banned || undefined}>
       <td>
-        <span className="table-primary__stack">
-          <span>
-            <PersonName person={person} run={run} />
-            {me ? <span className="hint"> (you)</span> : null}
-          </span>
-          <small>{person.email}</small>
-        </span>
+        <PersonName person={person} run={run} />
+      </td>
+      <td>
+        <small>{person.email}</small>
       </td>
       <td>
         <span className="table-primary__tag">
@@ -311,6 +308,7 @@ export function AdminUsers({
         <thead>
           <tr>
             <th scope="col">Person</th>
+            <th scope="col">Email</th>
             <th scope="col">Role</th>
             <th scope="col">Status</th>
             <th scope="col">Drafts</th>
