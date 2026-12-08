@@ -89,6 +89,58 @@ export function StoryCard({ actions = true, story }: CardProps) {
   );
 }
 
+/** Today's date, as the masthead sets it: the day large, the rest small. */
+const today = () => {
+  const now = new Date();
+  return {
+    day: new Intl.DateTimeFormat("en-GB", { day: "2-digit" }).format(now),
+    month: new Intl.DateTimeFormat("en-GB", { month: "long" }).format(now),
+    weekday: new Intl.DateTimeFormat("en-GB", { weekday: "long" }).format(now),
+  };
+};
+
+/**
+ * The Wire's masthead: an ink block edge to edge, the name set huge, the
+ * day as a number, and the morning in three big figures.
+ */
+function Masthead({ stories }: { stories: Story[] }) {
+  const date = today();
+  const count = (trust: string) =>
+    stories.filter((s) => s.trust === trust).length;
+  const figures = [
+    { label: "Stories this morning", value: stories.length },
+    { label: "Vendor claims to check", value: count("Vendor claim") },
+    { label: "Pre-prints, not yet reviewed", value: count("Pre-print") },
+  ];
+  return (
+    <header className="masthead">
+      <div className="masthead__top">
+        <h1 className="masthead__title">The Wire</h1>
+        <p className="masthead__date">
+          <span className="masthead__day">{date.day}</span>
+          <span className="masthead__when">
+            {date.weekday}
+            <br />
+            {date.month}
+          </span>
+        </p>
+      </div>
+      <p className="masthead__lede">
+        The news in your field. Every story says who is making the claim, so
+        what you post holds up.
+      </p>
+      <dl className="masthead__figures">
+        {figures.map((f) => (
+          <div className="masthead__figure" key={f.label}>
+            <dt>{f.label}</dt>
+            <dd>{String(f.value).padStart(2, "0")}</dd>
+          </div>
+        ))}
+      </dl>
+    </header>
+  );
+}
+
 export function Wire({ brief }: { brief: Brief }) {
   const [shown, setShown] = useState<Shown>("all");
   const pattern = brief.stories.find((s) => s.pattern);
@@ -114,13 +166,7 @@ export function Wire({ brief }: { brief: Brief }) {
   ];
   return (
     <main className="screen wire">
-      <div className="screen__head">
-        <h1 className="wire__title">The Wire</h1>
-        <p className="wire__lede">
-          This morning's news in your field. Every story says who is making the
-          claim and how far to trust it, so what you post holds up.
-        </p>
-      </div>
+      <Masthead stories={rest} />
       {brief.sample ? (
         <Alert>
           {brief.error
@@ -143,8 +189,14 @@ export function Wire({ brief }: { brief: Brief }) {
         ))}
       </nav>
       <div className="wire__list">
-        {listed.map((story) => (
-          <StoryCard key={story.id} story={story} />
+        {listed.map((story, i) => (
+          <div
+            className="wire__slot"
+            data-n={String(i + 1).padStart(2, "0")}
+            key={story.id}
+          >
+            <StoryCard story={story} />
+          </div>
         ))}
         {listed.length === 0 ? (
           <p className="hint">Nothing in this pile today.</p>

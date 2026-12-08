@@ -5,27 +5,116 @@
  * story's picture behind its card.
  */
 
-.wire {
+/* The Wire runs edge to edge: colour blocks stop at the window, not short
+   of it. */
+.screen.wire {
   gap: var(--space-8, 2rem);
+  max-width: none;
 }
 
-/* The kit's type: its headline face (Oswald) for headlines, its body face
-   (Public Sans) for the rest. */
-.wire__title {
+/* ---- The masthead: an ink block edge to edge, the name set huge. */
+
+.masthead {
+  display: grid;
+  gap: var(--space-6, 1.25rem);
+  padding: var(--space-8, 2rem) var(--space-8, 2rem) 0;
+  margin: calc(var(--space-8, 2rem) * -1) calc(var(--space-8, 2rem) * -1) 0;
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.masthead__top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6, 1rem);
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.masthead__title {
   margin: 0;
   font-family: var(--display);
-  font-size: 4rem;
+  font-size: clamp(4rem, 11vw, 10rem);
   font-weight: 700;
-  line-height: 1.06;
-  letter-spacing: -0.04em;
+  line-height: 0.82;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
 }
 
-.wire__lede {
-  max-width: 58rem;
+.masthead__date {
+  display: flex;
+  gap: var(--space-4, 0.75rem);
+  align-items: flex-end;
   margin: 0;
-  font-family: var(--text);
-  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.masthead__day {
+  font-family: var(--display);
+  font-size: clamp(3.5rem, 7vw, 6.5rem);
+  font-weight: 700;
+  line-height: 0.82;
+  color: var(--red);
+}
+
+.masthead__when {
+  padding-bottom: 0.4rem;
+  font-family: var(--display);
+  font-size: 1.125rem;
+  line-height: 1.1;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.masthead__lede {
+  max-width: 44rem;
+  margin: 0;
+  font-size: 1.125rem;
   line-height: 1.5;
+  color: color-mix(in srgb, var(--paper) 78%, transparent);
+}
+
+/* The morning in three big figures, each its own block of colour. */
+.masthead__figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0 calc(var(--space-8, 2rem) * -1);
+}
+
+.masthead__figure {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-2, 0.25rem);
+  padding: var(--space-6, 1.25rem) var(--space-8, 2rem);
+  background: var(--ink);
+  border-top: 1px solid color-mix(in srgb, var(--paper) 18%, transparent);
+}
+
+.masthead__figure:nth-child(2) {
+  background: var(--red);
+  border-top-color: var(--red);
+}
+
+.masthead__figure:nth-child(3) {
+  color: var(--ink);
+  background: var(--paper);
+  border-top-color: var(--paper);
+}
+
+.masthead__figure dt {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.masthead__figure dd {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(3rem, 6vw, 5rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.9;
 }
 
 /* One column, as on the board: the pattern card a little narrower. */
@@ -115,48 +204,117 @@
   text-decoration: none;
 }
 
-/* Each story's picture behind its card, dimmed so the words read. */
+/* ---- The pattern of the day: a solid red block. */
+
+.wire .wire__pattern {
+  padding: var(--space-8, 2rem);
+  color: var(--paper);
+  background: var(--red);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.wire .wire__pattern .wire__headline {
+  max-width: 52rem;
+  font-size: clamp(2.25rem, 4.5vw, 3.75rem);
+  line-height: 0.95;
+}
+
+.wire .wire__pattern .card-article-title__header-1 {
+  color: var(--ink);
+  background: var(--paper);
+  border: 0;
+}
+
+/* ---- Each story: its picture turned duotone in the kit's colours, ink
+   on most and red on every third, with a big number in its corner. */
+
+.wire__slot {
+  position: relative;
+  display: grid;
+}
+
+.wire__slot::after {
+  position: absolute;
+  top: var(--space-4, 0.5rem);
+  right: var(--space-5, 0.75rem);
+  z-index: 2;
+  font-family: var(--display);
+  font-size: 4.5rem;
+  font-weight: 700;
+  line-height: 1;
+  color: color-mix(in srgb, var(--paper) 22%, transparent);
+  pointer-events: none;
+  content: attr(data-n);
+}
+
+/* Headlines stay clear of the big number in the corner. */
+.wire__slot .card-page-article__title {
+  padding-right: 4.5rem;
+}
+
+/* On a red card the red trust tag would vanish: paper there instead. */
+.wire__slot:nth-child(3n + 2) .card-page-article__header-1 {
+  color: var(--paper);
+  border-color: var(--paper);
+}
+
 .wire .wire__story {
   position: relative;
   overflow: hidden;
+  border-radius: 0;
   isolation: isolate;
 }
 
-/* The picture stays on hover: the kit's card:hover swaps in its plain hover
-   colour, and loads after this file, so the hover is stated here too, the
-   picture a little less dimmed. */
 .wire .wire__story[data-picture] {
-  --card-dim: 58%;
-  color: var(--kit-1f3kt7o, #f6efdf);
-  background:
-    linear-gradient(
-      rgb(11 17 18 / var(--card-dim)),
-      rgb(11 17 18 / var(--card-dim))
-    ),
-    var(--card-picture) center / cover no-repeat,
-    var(--kit-qlm8xc, #0b1112);
+  --duo: var(--ink);
+  color: var(--paper);
+  background: var(--duo);
 }
 
-.wire .wire__story[data-picture]:hover,
-.wire .wire__story[data-picture]:focus-within {
-  --card-dim: 42%;
-  background:
-    linear-gradient(
-      rgb(11 17 18 / var(--card-dim)),
-      rgb(11 17 18 / var(--card-dim))
-    ),
-    var(--card-picture) center / cover no-repeat,
-    var(--kit-qlm8xc, #0b1112);
+.wire__slot:nth-child(3n + 2) .wire__story[data-picture] {
+  --duo: var(--red);
+}
+
+/* The picture, grey and hard, under its colour: a duotone. */
+.wire .wire__story[data-picture]::before,
+.wire .wire__story[data-picture]::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+}
+
+.wire .wire__story[data-picture]::before {
+  background: var(--card-picture) center / cover no-repeat;
+  filter: grayscale(1) contrast(1.2) brightness(0.95);
+  transition: filter 240ms ease-out;
+}
+
+.wire .wire__story[data-picture]::after {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--duo) 55%, transparent),
+    var(--duo) 92%
+  );
+  mix-blend-mode: multiply;
+}
+
+/* On hover a little of the picture's own colour comes back. */
+.wire .wire__story[data-picture]:hover::before,
+.wire .wire__story[data-picture]:focus-within::before {
+  filter: grayscale(0.4) contrast(1.1) brightness(1);
 }
 
 .wire__story[data-picture] .card-page-article__title,
 .wire__story[data-picture] .card-page-article__body {
-  color: var(--kit-1f3kt7o, #f6efdf);
+  color: var(--paper);
 }
 
 @media (max-width: 40rem) {
-  .wire__title {
-    font-size: 2.75rem;
+  .masthead__figures {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .wire__headline {
