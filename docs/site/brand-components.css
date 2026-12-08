@@ -7135,7 +7135,7 @@
 }
 .card-plain__text { display: grid; gap: 6px; align-content: start; }
 .card-plain__icon { color: var(--card-plain-icon-color, currentColor); }
-.card-plain__title { font-weight: var(--card-plain-title-weight, bolder); }
+.card-plain__title { font-weight: var(--card-plain-title-weight, bolder); margin: 0;}
 .card-plain__body { width: 100%; margin: 0; white-space: pre-line; opacity: 0.8; font-size: var(--card-plain-body-size, inherit); }
 .card-plain__slots { display: flex; flex-direction: column; min-width: 0; }
 .card-plain__slots:not([data-dividers]) { gap: 12px; }
