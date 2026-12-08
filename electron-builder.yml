@@ -4,12 +4,10 @@ directories:
   output: release
   buildResources: electron
 files:
-  - electron/main.mjs
-  - electron/googleAuth.mjs
-  - electron/liveBrowser.mjs
-  - electron/contextMenu.mjs
-  - electron/siteSignIn.mjs
-  - electron/preload.cjs
+  # Every desktop module, so a new one is never left out of the app (the
+  # kit sync was, and the app would not start without it).
+  - electron/*.mjs
+  - electron/*.cjs
   - scripts/affinity-bridge.mjs
   - package.json
   - "!node_modules/**/*"
