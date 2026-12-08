@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   decodeEntities,
   storiesFrom,
@@ -135,4 +135,25 @@ it("turns HTML codes in a story's words back into characters", () => {
   expect(decodeEntities("Q&amp;A &mdash; &#x2014; &bogus;")).toBe(
     "Q&A — — &bogus;"
   );
+});
+
+describe("commentary", () => {
+  it("reads a briefing's commentary, its paragraphs kept", () => {
+    const story = storyFrom({
+      commentary: "First thought.\r\n\r\n\r\nSecond &amp; last.",
+      id: "a1",
+      title: "A story",
+    });
+    expect(story?.commentary).toBe("First thought.\n\nSecond & last.");
+  });
+
+  it("takes the other names a briefing may use", () => {
+    expect(
+      storyFrom({ editorial: "Worth a look.", title: "T" })?.commentary
+    ).toBe("Worth a look.");
+  });
+
+  it("leaves it out when there is none", () => {
+    expect(storyFrom({ title: "T" })).not.toHaveProperty("commentary");
+  });
 });

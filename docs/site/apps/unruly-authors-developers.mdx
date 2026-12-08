@@ -40,8 +40,6 @@ pnpm dev                     # http://localhost:5190
 | `RESEND_API_KEY` | Sends email through Resend. Without it, no email is sent. Leave it out locally. |
 | `UNRULY_EMAIL_FROM` | The sender. Default `Unruly Authors <unruly@dallaspeters.com>`. The domain must be verified in Resend. |
 | `DOCS_FEED_KEY` | Reads the brand kit's component feed. |
-| `STORIES_DATABASE_URL` | A story database, read only. With `STORIES_TABLE` and `STORIES_ORDER_BY`. |
-| `STORIES_URL` | Or a JSON feed of stories. With `STORIES_TOKEN` when it needs one. |
 
 ## Email
 
@@ -59,15 +57,24 @@ All mail goes through `src/lib/email.ts`. The words for each message are in `src
 
 ## The feed is set up in the app
 
-Admin → **Feed** sets everything about stories. Nothing needs a redeploy.
+Each team has its own story feed. Its owner sets it on **Feed** (`/team/feed`). Nothing needs a redeploy, and no team sees another's stories. The settings are in `team_setting`; there are no environment fallbacks.
 
 - **Source.** Automatic, a database, a JSON feed, the webhook, or the samples. **Save and test** reads the source at once and shows the first titles.
-- **Settings.** Each one says where its value comes from: *Set here*, *From Vercel*, or *Not set*. A value set here wins. **Remove** goes back to the Vercel value. The `STORIES_*` variables still work as fallbacks.
+- **Settings.** Each one is the team's own: set here, or not set. **Remove** clears it.
 - **Secrets** (the database address, the feed token, webhook secrets) are stored encrypted with AES-256-GCM. The key is `SETTINGS_KEY`, or else one made from `BETTER_AUTH_SECRET`. Change that key and you must type the secrets in again. A secret shows once, when it is made.
 
 ### Stories pushed in
 
-`POST /api/stories/webhook` with `Authorization: Bearer <secret>`. The body is one story, a list, or a list under `stories`, `items` or `data`. Up to 500 at a time, under 1 MB. The same `id` again replaces a story. `{"delete": ["id"]}` removes stories. The newest 1,000 are kept.
+`POST /api/stories/webhook` with `Authorization: Bearer <secret>` (or `X-Unruly-Secret`). Each team makes its own secret on its Feed page, and the secret says which team the stories are for. One address serves every team.
+
+- The body is one story, a list, or a list under `stories`, `items` or `data`. Up to 500 at a time, under 1 MB.
+- Stories are keyed by team and `id`. The same `id` again merges into the stored story (`raw || new`), so a briefing sent after its article adds its fields. Two teams can push the same `id`.
+- `{"delete": ["id"]}` removes the team's stories. Each team's newest 1,000 are kept.
+- `200` answers `{ ok, stored, skipped, deleted }`. `400` is a bad body, `401` an unknown secret, `413` over 1 MB.
+
+| Field | Read from |
+| --- | --- |
+| Commentary | `commentary`, `editorial_commentary`, `editorial`, `comment`. Paragraphs kept, up to 4,000 characters. Shown on the Desk under the summary, and given to Claude by `get_story`. |
 
 ```bash
 curl -X POST https://www.unruly-authors.com/api/stories/webhook \
@@ -145,7 +152,7 @@ Each source is a connector in `src/stories/connectors/`. The app uses the first 
 
 On **Automatic**, the first one set up is used:
 
-1. **A database** (`postgres.ts`): read directly with Drizzle. It only ever selects, from `STORIES_TABLE` (default `stories`), newest first by `STORIES_ORDER_BY` (default `created_at`), 200 rows at most.
+1. **A database** (`postgres.ts`): read directly with Drizzle. It only ever selects, from the team's table (default `stories`), newest first by its order column (default `created_at`), 200 rows at most.
 2. **A JSON feed** (`feed.ts`): a list of stories, or a list under `stories`, `items` or `data`. Read on the server, so its token never reaches a browser, and kept for five minutes.
 3. **The webhook** (`pushed.ts`): stories pushed in, newest first.
 4. **The sample stories** (`sample.ts`): when neither is set, or when one fails. The Wire says which, and why.

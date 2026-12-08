@@ -39,14 +39,14 @@ const NAV: NavItem[] = [
 
 /** Shown to a team's owner only. The page checks again (requireOwner). */
 const OWNER: NavItem[] = [
-  { href: "/team", icon: "people", label: "Team", match: ["/team"] },
+  { href: "/team", icon: "people", label: "Team", match: ["/team$"] },
+  { href: "/team/feed", icon: "feed", label: "Feed", match: ["/team/feed"] },
 ];
 
 /** Shown to admins only. The page checks again (requireAdmin). */
 const ADMIN: NavItem[] = [
   { href: "/review", icon: "review", label: "Review", match: ["/review"] },
   { href: "/admin", icon: "people", label: "People", match: ["/admin$"] },
-  { href: "/admin/feed", icon: "feed", label: "Feed", match: ["/admin/feed"] },
   {
     href: "/admin/billing",
     icon: "billing",

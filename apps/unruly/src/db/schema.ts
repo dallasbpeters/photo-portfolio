@@ -5,6 +5,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   text,
   timestamp,
 } from "drizzle-orm/pg-core";
@@ -192,15 +193,44 @@ export const setting = pgTable("setting", {
   value: text("value").notNull(),
 });
 
-/** A story another system pushed to the app's webhook, as it was sent. */
+/**
+ * A story another system pushed to a team's webhook, as it was sent. The
+ * same article id may be pushed to two teams, so a story is its team's.
+ */
 export const pushedStory = pgTable(
   "pushed_story",
   {
-    id: text("id").primaryKey(),
+    id: text("id").notNull(),
     raw: jsonb("raw").notNull(),
     receivedAt: stamp("received_at").notNull().defaultNow(),
+    teamId: text("team_id")
+      .notNull()
+      .references(() => team.id, { onDelete: "cascade" }),
   },
-  (table) => [index("pushed_story_received").on(table.receivedAt)]
+  (table) => [
+    primaryKey({ columns: [table.teamId, table.id] }),
+    index("pushed_story_received").on(table.teamId, table.receivedAt),
+  ]
+);
+
+/**
+ * One of a team's own settings: where its stories come from (its feed, its
+ * database, its webhook's secret). A secret one is stored sealed. Never
+ * shared: each team is its own customer.
+ */
+export const teamSetting = pgTable(
+  "team_setting",
+  {
+    key: text("key").notNull(),
+    secret: boolean("secret").notNull().default(false),
+    teamId: text("team_id")
+      .notNull()
+      .references(() => team.id, { onDelete: "cascade" }),
+    updatedAt: stamp("updated_at").notNull().defaultNow(),
+    updatedBy: text("updated_by"),
+    value: text("value").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.teamId, table.key] })]
 );
 
 /**
@@ -315,6 +345,7 @@ export const schema = {
   setting,
   subscription,
   team,
+  teamSetting,
   user,
   verification,
   webhook,

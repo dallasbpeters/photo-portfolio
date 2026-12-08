@@ -48,6 +48,16 @@ export function SourcePanel({ story }: { story: Story }) {
         </div>
         <h2 className="source__title">{story.title}</h2>
         <p className="source__summary">{story.summary}</p>
+        {story.commentary ? (
+          <section aria-label="Commentary" className="source__commentary">
+            <h3 className="source__commentary-title">Commentary</h3>
+            {story.commentary.split("\n\n").map((para) => (
+              <p className="source__commentary-text" key={para}>
+                {para}
+              </p>
+            ))}
+          </section>
+        ) : null}
         <div className="source__links">
           {story.url ? (
             <Button

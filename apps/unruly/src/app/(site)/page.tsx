@@ -67,7 +67,8 @@ export default async function HomePage() {
   if (session) {
     redirect("/wire");
   }
-  const brief = await loadBrief();
+  // No team's stories on a public page: the samples show what the Wire is.
+  const brief = await loadBrief(null);
   const pattern = brief.stories.find((s) => s.pattern);
   const stories = brief.stories.filter((s) => !s.pattern).slice(0, 2);
   return (

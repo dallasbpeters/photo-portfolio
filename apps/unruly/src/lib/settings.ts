@@ -1,15 +1,15 @@
 import "server-only";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
-import { setting } from "@/db/schema";
+import { setting, teamSetting } from "@/db/schema";
 import { cleanPricing, type Pricing } from "./pricing";
-import { open, seal } from "./secretBox";
+import { open, sameSecret, seal } from "./secretBox";
 
 /**
- * The feed's settings, as the Admin page sets them. Each one is read from
- * the database first, and from its environment variable when the admin
- * hasn't set it — so a setting made in Vercel still works, and the page
- * says which one is in use.
+ * Settings. The site's own (billing) are set by an admin on Billing, read
+ * from the database first and from their environment variable when not
+ * set there. A team's own (its story feed) are set by its owner on Feed,
+ * and are only ever the team's: no environment value, nothing shared.
  */
 
 export const SOURCES = [
@@ -21,22 +21,29 @@ export const SOURCES = [
 ] as const;
 export type Source = (typeof SOURCES)[number];
 
-/** Each setting: its environment variable, and whether it is a secret. */
+/** The site's settings: their environment variable, and if secret. */
 export const FIELDS = {
   "billing.pricing": { env: "UNRULY_PRICING_JSON", secret: false },
   "billing.stripeKey": { env: "STRIPE_SECRET_KEY", secret: true },
   "billing.stripeWebhookSecret": { env: "STRIPE_WEBHOOK_SECRET", secret: true },
-  "feed.databaseUrl": { env: "STORIES_DATABASE_URL", secret: true },
-  "feed.orderBy": { env: "STORIES_ORDER_BY", secret: false },
-  "feed.source": { env: "STORIES_SOURCE", secret: false },
-  "feed.table": { env: "STORIES_TABLE", secret: false },
-  "feed.token": { env: "STORIES_TOKEN", secret: true },
-  "feed.url": { env: "STORIES_URL", secret: false },
-  "webhook.inboundSecret": { env: "STORIES_WEBHOOK_SECRET", secret: true },
 } as const;
 
 export type FieldKey = keyof typeof FIELDS;
 export const FIELD_KEYS = Object.keys(FIELDS) as FieldKey[];
+
+/** A team's own settings: where its stories come from. */
+export const TEAM_FIELDS = {
+  "feed.databaseUrl": { secret: true },
+  "feed.orderBy": { secret: false },
+  "feed.source": { secret: false },
+  "feed.table": { secret: false },
+  "feed.token": { secret: true },
+  "feed.url": { secret: false },
+  "webhook.inboundSecret": { secret: true },
+} as const;
+
+export type TeamFieldKey = keyof typeof TEAM_FIELDS;
+export const TEAM_FIELD_KEYS = Object.keys(TEAM_FIELDS) as TeamFieldKey[];
 
 export interface FeedConfig {
   databaseUrl: string;
@@ -44,6 +51,8 @@ export interface FeedConfig {
   orderBy: string;
   source: Source;
   table: string;
+  /** The team whose feed this is; null reads only the sample stories. */
+  teamId: string | null;
   token: string;
   url: string;
 }
@@ -108,17 +117,110 @@ const valuesOf = async () => {
 const sourceOf = (value: string): Source =>
   (SOURCES as readonly string[]).includes(value) ? (value as Source) : "auto";
 
-export const feedConfig = async (): Promise<FeedConfig> => {
-  const { values } = await valuesOf();
+const teamRows = async (teamId: string) => {
+  const rows = await db()
+    .select()
+    .from(teamSetting)
+    .where(eq(teamSetting.teamId, teamId));
+  return new Map(rows.map((r) => [r.key, r]));
+};
+
+const teamValue = (
+  rows: Map<string, typeof teamSetting.$inferSelect>,
+  key: TeamFieldKey
+) => {
+  const row = rows.get(key);
+  return row ? readable(row) : "";
+};
+
+/** A team's story feed. No team: nothing set, so the sample stories. */
+export const feedConfig = async (
+  teamId: string | null
+): Promise<FeedConfig> => {
+  const rows = teamId ? await teamRows(teamId) : new Map();
   return {
-    databaseUrl: values["feed.databaseUrl"].value,
-    inboundSecret: values["webhook.inboundSecret"].value,
-    orderBy: values["feed.orderBy"].value,
-    source: sourceOf(values["feed.source"].value),
-    table: values["feed.table"].value,
-    token: values["feed.token"].value,
-    url: values["feed.url"].value,
+    databaseUrl: teamValue(rows, "feed.databaseUrl"),
+    inboundSecret: teamValue(rows, "webhook.inboundSecret"),
+    orderBy: teamValue(rows, "feed.orderBy"),
+    source: sourceOf(teamValue(rows, "feed.source")),
+    table: teamValue(rows, "feed.table"),
+    teamId,
+    token: teamValue(rows, "feed.token"),
+    url: teamValue(rows, "feed.url"),
   };
+};
+
+/** A team's settings as its Feed page shows them. Secrets never shown. */
+export const teamFieldStates = async (
+  teamId: string
+): Promise<Record<TeamFieldKey, FieldState>> => {
+  const rows = await teamRows(teamId);
+  const states = {} as Record<TeamFieldKey, FieldState>;
+  for (const key of TEAM_FIELD_KEYS) {
+    const value = teamValue(rows, key);
+    const { secret } = TEAM_FIELDS[key];
+    states[key] = {
+      from: value ? "admin" : "unset",
+      hint: secret && value ? `…${value.slice(-4)}` : null,
+      updatedAt: rows.get(key)?.updatedAt.toISOString() ?? null,
+      value: secret ? null : value,
+    };
+  }
+  return states;
+};
+
+/** Saves one of a team's settings; an empty value removes it. */
+export const saveTeamField = async (
+  teamId: string,
+  key: TeamFieldKey,
+  value: string,
+  by: string
+) => {
+  const clean = value.trim();
+  if (!clean) {
+    await db()
+      .delete(teamSetting)
+      .where(and(eq(teamSetting.teamId, teamId), eq(teamSetting.key, key)));
+    return;
+  }
+  const { secret } = TEAM_FIELDS[key];
+  const row = {
+    secret,
+    updatedAt: new Date(),
+    updatedBy: by,
+    value: secret ? seal(clean) : clean,
+  };
+  await db()
+    .insert(teamSetting)
+    .values({ ...row, key, teamId })
+    .onConflictDoUpdate({
+      set: row,
+      target: [teamSetting.teamId, teamSetting.key],
+    });
+};
+
+/**
+ * The team a story webhook secret belongs to, or null. Each team has its
+ * own secret, so the one address serves every team. Secrets are sealed
+ * with a fresh IV each, so each is opened and compared in constant time.
+ */
+export const teamForInboundSecret = async (
+  given: string
+): Promise<string | null> => {
+  if (!given) {
+    return null;
+  }
+  const rows = await db()
+    .select()
+    .from(teamSetting)
+    .where(eq(teamSetting.key, "webhook.inboundSecret"));
+  for (const row of rows) {
+    const secret = readable(row);
+    if (secret && sameSecret(given, secret)) {
+      return row.teamId;
+    }
+  }
+  return null;
 };
 
 export const fieldStates = async (): Promise<Record<FieldKey, FieldState>> => {

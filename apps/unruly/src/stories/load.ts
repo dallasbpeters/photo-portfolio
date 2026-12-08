@@ -1,8 +1,10 @@
 import "server-only";
 import { cache } from "react";
 import type { Profile } from "@/drafts/types";
+import { requireUser } from "@/lib/auth";
 import { myProfile } from "@/lib/data";
 import { type FeedConfig, feedConfig } from "@/lib/settings";
+import { teamIdOf } from "@/lib/team";
 import { feedConnector } from "./connectors/feed";
 import { postgresConnector } from "./connectors/postgres";
 import { pushedConnector } from "./connectors/pushed";
@@ -12,7 +14,8 @@ import type { Story } from "./model";
 import { withPicture } from "./pictures";
 
 /**
- * Today's stories from the source chosen on the Admin page. On "automatic",
+ * Today's stories for a team, from the source its owner chose on Feed.
+ * Each team has its own; with no team, the samples. On "automatic",
  * the first one that is set up: the database, then the feed, then the
  * webhook, then the samples. A source that fails falls back to the samples
  * and says why, rather than leaving the Wire empty.
@@ -76,10 +79,13 @@ export const briefFrom = async (
   }
 };
 
-export const loadBrief = cache(async (): Promise<Brief> => {
-  const config = await feedConfig();
-  return briefFrom(chosenConnector(config), config);
-});
+/** A team's stories (cached for the request, per team). */
+export const loadBrief = cache(
+  async (teamId: string | null): Promise<Brief> => {
+    const config = await feedConfig(teamId);
+    return briefFrom(chosenConnector(config), config);
+  }
+);
 
 /** The person's own feeds, read as news feeds; a feed that fails is skipped. */
 export const storiesFromFeeds = async (feeds: string[]): Promise<Story[]> => {
@@ -88,6 +94,7 @@ export const storiesFromFeeds = async (feeds: string[]): Promise<Story[]> => {
   }
   try {
     const stories = await feedConnector.load({
+      teamId: null,
       url: feeds.join("\n"),
     } as FeedConfig);
     return stories.map((s) => ({ ...withPicture(s), mine: true }));
@@ -97,16 +104,21 @@ export const storiesFromFeeds = async (feeds: string[]): Promise<Story[]> => {
 };
 
 /**
- * The signed-in person's Wire: the company's stories and, on top, their own
- * feeds, newest first; a story both carry is shown once, as the company's.
+ * The signed-in person's Wire: their team's stories and, on top, their own
+ * feeds, newest first; a story both carry is shown once, as the team's.
  */
-export const myBrief = cache(
-  async (): Promise<Brief> => briefFor(await myProfile())
-);
+export const myBrief = cache(async (): Promise<Brief> => {
+  const me = await requireUser();
+  const [profile, teamId] = await Promise.all([myProfile(), teamIdOf(me.id)]);
+  return briefFor(profile, teamId);
+});
 
-/** A person's Wire, from their profile (the connector reads it this way). */
-export const briefFor = async (profile: Profile): Promise<Brief> => {
-  const brief = await loadBrief();
+/** A person's Wire, from their profile and team (the connector too). */
+export const briefFor = async (
+  profile: Profile,
+  teamId: string | null
+): Promise<Brief> => {
+  const brief = await loadBrief(teamId);
   const own = await storiesFromFeeds(profile.feeds);
   if (!own.length) {
     return brief;

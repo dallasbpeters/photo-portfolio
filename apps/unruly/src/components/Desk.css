@@ -47,6 +47,29 @@
   color: var(--ink-soft);
 }
 
+/* The briefing's commentary: what the editor thinks, under the summary. */
+.source__commentary {
+  display: grid;
+  gap: var(--space-3, 0.375rem);
+  padding-top: var(--space-4, 0.5rem);
+  border-top: 1px solid var(--line);
+}
+
+.source__commentary-title {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.source__commentary-text {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
 .source__links {
   display: flex;
   flex-wrap: wrap;

@@ -1,27 +1,28 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/auth";
 import { newSecret } from "@/lib/secretBox";
 import {
   type FeedConfig,
-  FIELD_KEYS,
-  FIELDS,
-  type FieldKey,
   feedConfig,
   SOURCES,
   type Source,
-  saveField,
+  saveTeamField,
+  TEAM_FIELD_KEYS,
+  TEAM_FIELDS,
+  type TeamFieldKey,
 } from "@/lib/settings";
+import { requireOwner } from "@/lib/team";
 import { feedAddresses } from "@/stories/connectors/feed";
 import { identifier } from "@/stories/connectors/postgres";
 import { briefFrom, CONNECTORS, chosenConnector } from "@/stories/load";
 import { clearPushed, pushedSummary } from "@/stories/push";
 
 /**
- * What the Feed page on Admin does: the story source and its settings, the
- * webhook stories are pushed to, and the webhooks the app tells. Every one
- * checks the caller is an admin. A secret is shown once, when it is made,
- * and never again: only its last four characters after that.
+ * What a team's Feed page does: the team's story source and its settings,
+ * and the team's own secret for the story webhook. Every one checks the
+ * caller owns the team, and touches only that team's settings. A secret is
+ * shown once, when it is made, and never again: only its last four
+ * characters after that.
  */
 
 export interface FeedResult {
@@ -31,7 +32,7 @@ export interface FeedResult {
 }
 
 const done = (extra: Omit<FeedResult, "error"> = {}): FeedResult => {
-  revalidatePath("/admin/feed");
+  revalidatePath("/team/feed");
   revalidatePath("/", "layout");
   return { error: null, ...extra };
 };
@@ -40,8 +41,10 @@ const failed = (e: unknown): FeedResult => ({
   error: e instanceof Error ? e.message : "That didn't work.",
 });
 
+type FieldKey = TeamFieldKey;
+
 const isFieldKey = (key: string): key is FieldKey =>
-  (FIELD_KEYS as string[]).includes(key);
+  (TEAM_FIELD_KEYS as string[]).includes(key);
 
 const HTTPS = /^https:\/\//i;
 const POSTGRES = /^postgres(ql)?:\/\//i;
@@ -80,19 +83,19 @@ const checked = (key: FieldKey, value: string) => {
 
 /**
  * Saves the fields sent. A secret left blank stays as it is; `clear`
- * names the settings to remove, so their environment value applies again.
+ * names the settings to remove.
  */
 export async function saveFeedSettings(
   values: Partial<Record<string, string>>,
   clear: string[] = []
 ): Promise<FeedResult> {
   try {
-    const me = await requireAdmin();
+    const { me, team: mine } = await requireOwner();
     // Every value is checked before any is kept: one typo saves nothing.
     const saves: [FieldKey, string][] = [];
     for (const [key, value] of Object.entries(values)) {
       const kept = isFieldKey(key) && value !== undefined;
-      if (kept && !(FIELDS[key].secret && !value.trim())) {
+      if (kept && !(TEAM_FIELDS[key].secret && !value.trim())) {
         saves.push([key, checked(key, value)]);
       }
     }
@@ -100,7 +103,7 @@ export async function saveFeedSettings(
       saves.push([key, ""]);
     }
     await Promise.all(
-      saves.map(([key, value]) => saveField(key, value, me.email))
+      saves.map(([key, value]) => saveTeamField(mine.id, key, value, me.email))
     );
     return done();
   } catch (e) {
@@ -136,8 +139,8 @@ const asTest = async (
 
 /** Reads a source now, as the Wire would: the chosen one, or the one named. */
 export async function testFeed(source?: Source): Promise<FeedTest> {
-  await requireAdmin();
-  const config = await feedConfig();
+  const { team: mine } = await requireOwner();
+  const config = await feedConfig(mine.id);
   return asTest(source ?? config.source, config);
 }
 
@@ -158,8 +161,8 @@ export async function trySource(
   source: Source,
   values: Partial<Record<string, string>> = {}
 ): Promise<FeedTest & { problem: string | null }> {
-  await requireAdmin();
-  const config = { ...(await feedConfig()), source };
+  const { team: mine } = await requireOwner();
+  const config = { ...(await feedConfig(mine.id)), source };
   try {
     for (const [key, value] of Object.entries(values)) {
       const field = isFieldKey(key) ? CONFIG_OF[key] : undefined;
@@ -201,11 +204,11 @@ export interface FeedStatus {
 
 /** Where the Wire's stories come from now, for the page to show and poll. */
 export async function feedStatus(): Promise<FeedStatus> {
-  await requireAdmin();
-  const config = await feedConfig();
+  const { team: mine } = await requireOwner();
+  const config = await feedConfig(mine.id);
   const [now, pushed] = await Promise.all([
     asTest(config.source, config),
-    pushedSummary(),
+    pushedSummary(mine.id),
   ]);
   return {
     count: now.count,
@@ -221,12 +224,15 @@ export async function feedStatus(): Promise<FeedStatus> {
   };
 }
 
-/** A new secret for the story webhook. The old one stops working at once. */
+/**
+ * A new secret for the team's story webhook. The old one stops working at
+ * once. The secret is what tells the webhook which team stories are for.
+ */
 export async function makeInboundSecret(): Promise<FeedResult> {
   try {
-    const me = await requireAdmin();
+    const { me, team: mine } = await requireOwner();
     const secret = newSecret("unruly_in");
-    await saveField("webhook.inboundSecret", secret, me.email);
+    await saveTeamField(mine.id, "webhook.inboundSecret", secret, me.email);
     return done({ secret });
   } catch (e) {
     return failed(e);
@@ -235,8 +241,8 @@ export async function makeInboundSecret(): Promise<FeedResult> {
 
 export async function clearPushedStories(): Promise<FeedResult> {
   try {
-    await requireAdmin();
-    await clearPushed();
+    const { team: mine } = await requireOwner();
+    await clearPushed(mine.id);
     return done();
   } catch (e) {
     return failed(e);

@@ -1,6 +1,6 @@
 "use server";
-import { requireAdmin } from "@/lib/auth";
 import { feedConfig } from "@/lib/settings";
+import { requireOwner } from "@/lib/team";
 import { readRows, withDatabase } from "@/stories/connectors/postgres";
 import { storiesFrom } from "@/stories/model";
 
@@ -67,8 +67,8 @@ const plainly = (e: unknown): string => {
   return message;
 };
 
-const linkFor = async (url: string) => {
-  const link = url.trim() || (await feedConfig()).databaseUrl;
+const linkFor = async (url: string, teamId: string) => {
+  const link = url.trim() || (await feedConfig(teamId)).databaseUrl;
   if (!link) {
     throw new Error("Paste the connection link first.");
   }
@@ -90,9 +90,9 @@ const hostOf = (url: string) => {
 };
 
 export async function listTables(url: string): Promise<DatabaseTables> {
-  await requireAdmin();
+  const { team: mine } = await requireOwner();
   try {
-    const link = await linkFor(url);
+    const link = await linkFor(url, mine.id);
     const rows = await withDatabase(
       link,
       (sql) => sql<{ kind: string; schema: string; name: string }[]>`
@@ -123,7 +123,7 @@ export async function lookAtTable(
   table: string,
   newest?: string
 ): Promise<TableLook> {
-  await requireAdmin();
+  const { team: mine } = await requireOwner();
   const empty = {
     dates: [],
     fields: { link: null, text: null, title: null },
@@ -131,7 +131,7 @@ export async function lookAtTable(
     titles: [],
   };
   try {
-    const link = await linkFor(url);
+    const link = await linkFor(url, mine.id);
     const [schema, name] = table.includes(".")
       ? table.split(".")
       : ["public", table];

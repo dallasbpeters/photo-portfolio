@@ -10,7 +10,7 @@ import {
 import { Alert } from "@/components/kit/Alert";
 import { Button } from "@/components/kit/Button";
 import { Card } from "@/components/kit/Card";
-import type { FieldKey, FieldState, Source } from "@/lib/settings";
+import type { FieldState, Source, TeamFieldKey } from "@/lib/settings";
 import { BotSetup } from "./BotSetup";
 import { DatabaseSetup } from "./DatabaseSetup";
 import { NewsFeedSetup } from "./NewsFeedSetup";
@@ -84,7 +84,7 @@ export function FeedAdmin({
   status,
 }: {
   endpoint: string;
-  fields: Record<FieldKey, FieldState>;
+  fields: Record<TeamFieldKey, FieldState>;
   status: FeedStatus;
 }) {
   const router = useRouter();
@@ -108,7 +108,9 @@ export function FeedAdmin({
     <main className="screen screen--form">
       <div className="screen__head">
         <h1 className="title">Feed</h1>
-        <p className="lede">Where the Wire's stories come from.</p>
+        <p className="lede">
+          Where your team's Wire stories come from. Only your team sees them.
+        </p>
       </div>
       <NowShowing status={status} />
       {error ? <Alert title={error} variant="danger" /> : null}

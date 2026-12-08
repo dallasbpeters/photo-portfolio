@@ -28,6 +28,11 @@ export interface StorySource {
 }
 
 export interface Story {
+  /**
+   * The briefing's editorial commentary: what the editor (a person, or the
+   * intel agent) thinks of the story. Its paragraphs kept.
+   */
+  commentary?: string | null;
   /** A post the intel bot already wrote about this story, to start from. */
   draft?: string | null;
   id: string;
@@ -202,21 +207,34 @@ const MAX_DRAFT = 6000;
 const CRLF = /\r\n?/g;
 const BLANK_LINES = /\n{3,}/g;
 
-/** A written post, its paragraphs kept (unlike `words`, which flattens). */
-const draftOf = (raw: Raw): string | null => {
-  for (const key of ["draft", "post", "linkedin_post"]) {
+/** The first of these fields holding text, its paragraphs kept. */
+const paragraphs = (raw: Raw, keys: string[], max: number): string | null => {
+  for (const key of keys) {
     const value = raw[key];
     if (typeof value === "string" && value.trim()) {
-      return value
-        .replace(CRLF, "\n")
-        .replace(TAGS, "")
-        .replace(BLANK_LINES, "\n\n")
+      return decodeEntities(
+        value.replace(CRLF, "\n").replace(TAGS, "").replace(BLANK_LINES, "\n\n")
+      )
         .trim()
-        .slice(0, MAX_DRAFT);
+        .slice(0, max);
     }
   }
   return null;
 };
+
+/** A written post, its paragraphs kept (unlike `words`, which flattens). */
+const draftOf = (raw: Raw): string | null =>
+  paragraphs(raw, ["draft", "post", "linkedin_post"], MAX_DRAFT);
+
+const MAX_COMMENTARY = 4000;
+
+/** The briefing's editorial commentary. */
+const commentaryOf = (raw: Raw): string | null =>
+  paragraphs(
+    raw,
+    ["commentary", "editorial_commentary", "editorial", "comment"],
+    MAX_COMMENTARY
+  );
 
 /** One story from whatever a feed sent, or null when it has no title. */
 export const storyFrom = (raw: unknown): Story | null => {
@@ -232,7 +250,9 @@ export const storyFrom = (raw: unknown): Story | null => {
       ? String(raw.id)
       : "") || slugOf(title);
   const draft = draftOf(raw);
+  const commentary = commentaryOf(raw);
   return {
+    ...(commentary ? { commentary } : {}),
     ...(draft ? { draft } : {}),
     id,
     image: webUrl(raw.image ?? raw.imageUrl ?? raw.thumbnail),

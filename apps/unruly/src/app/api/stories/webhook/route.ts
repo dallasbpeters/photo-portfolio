@@ -1,12 +1,12 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { sameSecret } from "@/lib/secretBox";
-import { feedConfig } from "@/lib/settings";
+import { teamForInboundSecret } from "@/lib/settings";
 import { pushStories } from "@/stories/push";
 
 /**
- * The app's story webhook. Another system — the Slack intel agents, a
- * script, a database trigger — POSTs stories here as JSON, with the secret
- * from the Admin page as a bearer token:
+ * The story webhook. Another system — the Slack intel agents, a script, a
+ * database trigger — POSTs stories here as JSON, with a team's secret
+ * (from that team's Feed page) as a bearer token. The secret says which
+ * team the stories are for; one address serves every team:
  *
  *   curl -X POST https://www.unruly-authors.com/api/stories/webhook \
  *     -H "Authorization: Bearer $SECRET" -H "Content-Type: application/json" \
@@ -31,15 +31,12 @@ const secretFrom = (request: NextRequest) =>
   "";
 
 export async function POST(request: NextRequest) {
-  const { inboundSecret } = await feedConfig();
-  if (!inboundSecret) {
-    return answer(503, {
-      error: "The webhook isn't set up. Make its secret on the Admin page.",
+  const teamId = await teamForInboundSecret(secretFrom(request));
+  if (!teamId) {
+    return answer(401, {
+      error:
+        "Wrong or missing secret. Each team makes its own on its Feed page.",
     });
-  }
-  const given = secretFrom(request);
-  if (!(given && sameSecret(given, inboundSecret))) {
-    return answer(401, { error: "Wrong or missing secret." });
   }
   const text = await request.text();
   if (text.length > MAX_BYTES) {
@@ -52,7 +49,7 @@ export async function POST(request: NextRequest) {
     return answer(400, { error: "The body isn't JSON." });
   }
   try {
-    return answer(200, { ok: true, ...(await pushStories(body)) });
+    return answer(200, { ok: true, ...(await pushStories(teamId, body)) });
   } catch (e) {
     return answer(400, {
       error: e instanceof Error ? e.message : "Those stories couldn't be kept.",
@@ -60,12 +57,15 @@ export async function POST(request: NextRequest) {
   }
 }
 
-/** A quick check the address is right, with no secret needed. */
-export async function GET() {
-  const { inboundSecret } = await feedConfig();
+/**
+ * A quick check the address is right, with no secret needed. With a
+ * team's secret, `ready` says it is a working one.
+ */
+export async function GET(request: NextRequest) {
+  const given = secretFrom(request);
   return answer(200, {
     ok: true,
-    ready: Boolean(inboundSecret),
-    use: "POST stories as JSON with Authorization: Bearer <secret>",
+    ready: given ? Boolean(await teamForInboundSecret(given)) : true,
+    use: "POST stories as JSON with Authorization: Bearer <your team's secret>",
   });
 }

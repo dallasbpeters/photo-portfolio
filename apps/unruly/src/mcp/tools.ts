@@ -22,6 +22,8 @@ import { type McpTool, ToolError } from "./rpc";
 export interface ToolContext {
   me: TokenUser;
   profile: Profile;
+  /** The person's team, whose stories make their Wire. */
+  teamId: string | null;
 }
 
 const MAX_TEXT = 6000;
@@ -51,8 +53,10 @@ const checksOf = (body: string, profile: Profile, sourceTitle: string) =>
     note: c.text,
   }));
 
-const storyOf = async (profile: Profile, id: string): Promise<Story> => {
-  const story = (await briefFor(profile)).stories.find((s) => s.id === id);
+const storyOf = async (ctx: ToolContext, id: string): Promise<Story> => {
+  const story = (await briefFor(ctx.profile, ctx.teamId)).stories.find(
+    (s) => s.id === id
+  );
   if (!story) {
     throw new ToolError(
       "No story with that id on the Wire today. Call list_stories for today's."
@@ -100,8 +104,8 @@ const listStories: McpTool<ToolContext> = {
     type: "object",
   },
   name: "list_stories",
-  run: async (args, { profile }) => {
-    const brief = await briefFor(profile);
+  run: async (args, { profile, teamId }) => {
+    const brief = await briefFor(profile, teamId);
     const asked = typeof args.limit === "number" ? args.limit : DEFAULT_LIMIT;
     const limit = Math.min(Math.max(1, Math.floor(asked)), MAX_LIMIT);
     return {
@@ -129,15 +133,16 @@ const listStories: McpTool<ToolContext> = {
 
 const getStory: McpTool<ToolContext> = {
   description:
-    "One story in full, the angles the user can take on it (with the Desk's starting frame for each), and the user's open draft of it if they started one.",
+    "One story in full (with the briefing's commentary, when it has one), the angles the user can take on it (with the Desk's starting frame for each), and the user's open draft of it if they started one.",
   inputSchema: {
     properties: { story_id: { type: "string" } },
     required: ["story_id"],
     type: "object",
   },
   name: "get_story",
-  run: async (args, { me, profile }) => {
-    const story = await storyOf(profile, required(args, "story_id"));
+  run: async (args, ctx) => {
+    const { me } = ctx;
+    const story = await storyOf(ctx, required(args, "story_id"));
     const [open] = await db()
       .select()
       .from(draft)
@@ -156,6 +161,7 @@ const getStory: McpTool<ToolContext> = {
           ? { id: open.id, status: open.status, text: open.text }
           : null,
       story: {
+        commentary: story.commentary ?? null,
         id: story.id,
         publishedAt: story.publishedAt,
         sources: story.sources,
@@ -219,7 +225,8 @@ const saveDraft: McpTool<ToolContext> = {
     type: "object",
   },
   name: "save_draft",
-  run: async (args, { me, profile }) => {
+  run: async (args, ctx) => {
+    const { me, profile } = ctx;
     const body = required(args, "text").slice(0, MAX_TEXT);
     const draftId = text(args, "draft_id");
     if (draftId) {
@@ -245,7 +252,7 @@ const saveDraft: McpTool<ToolContext> = {
         url: draftUrl(row.id),
       };
     }
-    const story = await storyOf(profile, required(args, "story_id"));
+    const story = await storyOf(ctx, required(args, "story_id"));
     const angles = anglesFor(story).map((a) => a.id);
     const asked = text(args, "angle");
     const angle = angles.includes(asked) ? asked : "seen";

@@ -2,7 +2,7 @@ import { teamActive } from "@/lib/billing";
 import { profileFor } from "@/lib/data";
 import { issuer, userForToken } from "@/lib/oauth";
 import { CORS, json, preflight } from "@/lib/oauthHttp";
-import { teamOf } from "@/lib/team";
+import { teamIdOf, teamOf } from "@/lib/team";
 import { handleRpc, type McpTool, type RpcRequest, ToolError } from "@/mcp/rpc";
 import { TOOLS, type ToolContext } from "@/mcp/tools";
 
@@ -76,12 +76,13 @@ export async function POST(request: Request) {
       400
     );
   }
-  const [profile, blocked] = await Promise.all([
+  const [profile, blocked, teamId] = await Promise.all([
     profileFor(me),
     blockedFor(me),
+    teamIdOf(me.id),
   ]);
   const tools = blocked ? stopped(blocked) : TOOLS;
-  const ctx: ToolContext = { me, profile };
+  const ctx: ToolContext = { me, profile, teamId };
   const messages = (Array.isArray(body) ? body : [body]) as RpcRequest[];
   const answers = (
     await Promise.all(messages.map((m) => handleRpc(m, tools, ctx)))
