@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import {
+  decodeEntities,
   storiesFrom,
   storyFrom,
 } from "../../../../../apps/unruly/src/stories/model";
@@ -124,4 +125,14 @@ it("keeps the bot's draft with its paragraphs, and offers it first", async () =>
   const plain = storyFrom({ id: "s2", title: "No draft here" });
   expect(plain?.draft).toBeUndefined();
   expect(anglesFor(plain).map((a) => a.id)).toEqual(["seen", "push", "simple"]);
+});
+
+it("turns HTML codes in a story's words back into characters", () => {
+  expect(decodeEntities("A designer&#8217;s take")).toBe("A designer’s take");
+  expect(decodeEntities("A designer&amp;#8217;s take")).toBe(
+    "A designer’s take"
+  );
+  expect(decodeEntities("Q&amp;A &mdash; &#x2014; &bogus;")).toBe(
+    "Q&A — — &bogus;"
+  );
 });

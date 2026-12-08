@@ -264,9 +264,20 @@
   border-color: var(--ink);
 }
 
-@media (max-width: 64rem) {
+/* Sized by the Desk's own width, not the window's: the sidebar takes a
+   good part of the window, so a window that counts as wide still leaves
+   the Desk narrow. */
+.desk {
+  container: desk / inline-size;
+}
+
+.source__meta .hint {
+  white-space: nowrap;
+}
+
+@container desk (width < 62rem) {
   .source {
-    grid-template-columns: 10rem minmax(0, 1fr);
+    grid-template-columns: 12rem minmax(0, 1fr);
   }
 
   .bias {
@@ -276,7 +287,9 @@
     border-block-start: 1px solid var(--line);
     border-inline-start: 0;
   }
+}
 
+@container desk (width < 50rem) {
   .desk__work {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -286,7 +299,7 @@
   }
 }
 
-@media (max-width: 40rem) {
+@container desk (width < 34rem) {
   .source {
     grid-template-columns: minmax(0, 1fr);
   }

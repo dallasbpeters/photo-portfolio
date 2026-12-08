@@ -61,12 +61,51 @@ type Raw = Record<string, unknown>;
 export const isRecord = (value: unknown): value is Raw =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
+const ENTITY = /&(#\d{1,7}|#x[\da-f]{1,6}|[a-z]{2,8});/gi;
+const NAMED: Record<string, string> = {
+  amp: "&",
+  apos: "'",
+  gt: ">",
+  hellip: "…",
+  ldquo: "\u201C",
+  lsquo: "\u2018",
+  lt: "<",
+  mdash: "—",
+  nbsp: " ",
+  ndash: "–",
+  quot: '"',
+  rdquo: "\u201D",
+  rsquo: "\u2019",
+};
+
+const decodeOnce = (text: string) =>
+  text.replace(ENTITY, (whole, code: string) => {
+    if (code.startsWith("#")) {
+      const n =
+        code[1]?.toLowerCase() === "x"
+          ? Number.parseInt(code.slice(2), 16)
+          : Number.parseInt(code.slice(1), 10);
+      return n > 0 && n <= 0x10_ff_ff ? String.fromCodePoint(n) : whole;
+    }
+    return NAMED[code.toLowerCase()] ?? whole;
+  });
+
+/**
+ * Text with its HTML codes turned back into characters: "designer&#8217;s"
+ * is "designer’s". Twice, for feeds that encode them twice (&amp;#8217;).
+ */
+export const decodeEntities = (text: string): string =>
+  decodeOnce(decodeOnce(text));
+
 /** The first of these fields that holds words. */
 const words = (raw: Raw, keys: string[], max: number): string => {
   for (const key of keys) {
     const value = raw[key];
     if (typeof value === "string" && value.trim()) {
-      return value.replace(TAGS, " ").replace(SPACES, " ").trim().slice(0, max);
+      return decodeEntities(value.replace(TAGS, " "))
+        .replace(SPACES, " ")
+        .trim()
+        .slice(0, max);
     }
   }
   return "";
