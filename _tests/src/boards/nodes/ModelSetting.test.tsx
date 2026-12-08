@@ -1,5 +1,6 @@
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 import { ModelsProvider } from "../../../../src/boards/ModelsContext";
 import { SettingField } from "../../../../src/boards/nodes/SettingField";
 
@@ -35,6 +36,10 @@ vi.mock("../../../../src/services/portfolioService", async (original) => ({
           row(`img/${i}`, `Image ${i}`, "image")
         ),
         row("fal-ai/veo3.1/text-to-video", "Veo 3.1 Text", "video"),
+        // As many as a real site has switched on: hundreds.
+        ...Array.from({ length: 420 }, (_, i) =>
+          row(`fal-ai/video/${i}`, `Video model ${i}`, "video")
+        ),
       ]),
   },
 }));
@@ -100,4 +105,39 @@ describe("ModelSetting", () => {
     const el = render(false, "img/3");
     await settlesOn(el, (label) => expect(label).toBe("Image 3"));
   });
+});
+
+describe("opening the menu", () => {
+  it.each([
+    ["a Video node", true, "Veo 3.1 Text"],
+    ["a Generate node", false, "Image 3"],
+  ])("opens on %s and lists its models", async (_name, video, expected) => {
+    const el = render(video);
+    await vi.waitFor(() => expect(trigger(el)).toBe("Auto"));
+    await userEvent.click(
+      el.querySelector("[data-slot=select-trigger]") as HTMLElement
+    );
+    await vi.waitFor(() => {
+      const options = [...document.querySelectorAll('[role="option"]')].map(
+        (o) => o.textContent?.trim()
+      );
+      expect(options).toContain(expected);
+    });
+  });
+});
+
+it("puts the Video node's model in the settings panel, as Generate's is", async () => {
+  const { nodeTypeFor } = await import("../../../../config/nodeTypes");
+  for (const type of ["video", "generate"]) {
+    const model = nodeTypeFor(type)?.settings.find((s) => s.key === "model");
+    expect(model?.panel).toBe(true);
+  }
+});
+
+it("puts the Video node's model in the settings panel, as Generate's is", async () => {
+  const { nodeTypeFor } = await import("../../../../config/nodeTypes");
+  for (const type of ["video", "generate"]) {
+    const model = nodeTypeFor(type)?.settings.find((s) => s.key === "model");
+    expect(model?.panel).toBe(true);
+  }
 });

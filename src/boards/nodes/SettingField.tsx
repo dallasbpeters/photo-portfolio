@@ -142,7 +142,7 @@ export function SettingField({
             }}
             value={shown}
           >
-            <SelectTrigger>
+            <SelectTrigger onPointerDown={(e) => e.stopPropagation()}>
               {/* Base UI renders the raw value unless told otherwise — it has
                   no way to know an option's text without being handed it. That
                   is invisible while a value is its own label, which is true of
@@ -228,7 +228,12 @@ export function BrandKitSetting({
         }}
         value={value || NO_KIT}
       >
-        <SelectTrigger tone="board">
+        <SelectTrigger
+          // On a node the board takes every press for selecting and
+          // dragging; this one is the menu's.
+          onPointerDown={(e) => e.stopPropagation()}
+          tone="board"
+        >
           {/* Base UI renders the raw value unless handed the text, and here the
               raw value is a uuid. See the note on ModelSetting's trigger. */}
           <SelectValue>
@@ -365,7 +370,12 @@ export function ModelSetting({
         }}
         value={chosen}
       >
-        <SelectTrigger tone="board">
+        <SelectTrigger
+          // On a node the board takes every press for selecting and
+          // dragging; this one is the menu's.
+          onPointerDown={(e) => e.stopPropagation()}
+          tone="board"
+        >
           {/* The model's label, not its id. Base UI shows the raw value unless
               handed the text, and a model id is the one value on the board that
               is genuinely unreadable — "fal-ai/recraft/vectorize" where the row

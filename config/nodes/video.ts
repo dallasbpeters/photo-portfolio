@@ -114,6 +114,10 @@ export const VIDEO: NodeType = {
       key: "model",
       kind: "model",
       label: "Model",
+      // In the panel beside the board, as on the Generate node. On the card
+      // it sat under the board's own press handling, so the menu never
+      // opened, and hundreds of video models make a menu too long for a card.
+      panel: true,
       // Filtered to the rows whose capability is video: an image endpoint
       // handed a video request fails after it has been billed.
       video: true,
