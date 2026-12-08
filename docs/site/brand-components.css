@@ -7090,7 +7090,7 @@
 }
 .bk-unruly-authors {
 .card-plain {
-  --card-plain-background: var(--kit-1isgon3, #cdc8bc);
+  --card-plain-background: var(--kit-1lonp1v, #f6efdf);
   --card-plain-color: var(--kit-llr91i, #000000);
   --card-plain-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --card-plain-font-size: 18px;
@@ -7103,7 +7103,7 @@
   --card-plain-border-left-width: 1px;
   --card-plain-border-right-width: 1px;
   --card-plain-border-bottom-width: 1px;
-  --card-plain-shadow: 0px 4px 14px 0px color-mix(in srgb, #000000 14%, transparent);
+  --card-plain-shadow: none;
   --card-plain-body-size: 14px;
   --card-plain-focus-ring-color: currentColor;
   --card-plain-focus-ring-width: 2px;
