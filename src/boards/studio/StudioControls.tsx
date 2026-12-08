@@ -23,6 +23,7 @@ import { PhotosField } from "./PhotosField";
 import { newSeed } from "./rng";
 import { RangeField, SectionFold, SwitchField } from "./StudioFields";
 import { StudioPictureField } from "./StudioPictureField";
+import { SvgCodeField } from "./SvgCodeField";
 import type { StudioParam, StudioSection, StudioValues } from "./types";
 
 /**
@@ -227,6 +228,15 @@ export function StudioControls({
       case "studio":
         return (
           <StudioPictureField
+            key={p.key}
+            label={p.label}
+            onChange={(next) => onChange(p.key, next)}
+            value={v}
+          />
+        );
+      case "svg":
+        return (
+          <SvgCodeField
             key={p.key}
             label={p.label}
             onChange={(next) => onChange(p.key, next)}

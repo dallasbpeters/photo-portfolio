@@ -77,6 +77,11 @@ export type StudioParam = (
    */
   | { key: string; label: string; type: "studio" }
   /**
+   * An SVG, kept as its code: picked from the board, the brand kit or a
+   * file (SvgCodeField.tsx). Empty is none.
+   */
+  | { key: string; label: string; type: "svg" }
+  /**
    * A typeface from the site's picker (BoardFontPicker): a brand face, any
    * Google Fonts or Fontshare family, stored as a font ref (config/fontRef).
    */

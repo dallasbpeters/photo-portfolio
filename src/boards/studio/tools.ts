@@ -161,6 +161,7 @@ export const defaultsOf = (params: StudioParam[]): StudioValues =>
         p.type === "letters" ||
         p.type === "photos" ||
         p.type === "studio" ||
+        p.type === "svg" ||
         p.type === "instances"
       ) {
         return [p.key, ""];

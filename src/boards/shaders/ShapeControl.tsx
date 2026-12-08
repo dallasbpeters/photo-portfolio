@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Input } from "../../components/ui/input";
 import {
   Select,
@@ -8,7 +8,7 @@ import {
   SelectValue,
 } from "../../components/ui/select";
 import { useKitSvgs } from "../brand/kitSvgs";
-import { BoardImagesContext } from "../studio/imageShelf";
+import { useBoardSvgs } from "../studio/boardSvgs";
 import { kindOf, parseShape, SHAPE_KINDS, type Shape } from "./shapes";
 import { sdfUrlForSvg } from "./svgSdf";
 
@@ -20,8 +20,6 @@ import { sdfUrlForSvg } from "./svgSdf";
  * checked here, when picked, so a file that can't become a shape says so
  * beside the field rather than leaving the effect quietly drawing a sphere.
  */
-
-const SVG_FILE = /\.svg(?:$|[?#])/i;
 
 const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
 
@@ -96,15 +94,6 @@ const useSvgCheck = (url: string) => {
     : { error: null, ready: false };
 };
 
-const FILE_NAME = /([^/?#]+)\.svg(?:[?#].*)?$/i;
-const UPLOAD_SUFFIX = /-[A-Za-z0-9]{20,}$/;
-
-/** A board SVG's name, from its file name, without the upload's suffix. */
-const svgName = (url: string, i: number): string => {
-  const file = decodeURIComponent(url.match(FILE_NAME)?.[1] ?? "");
-  return file.replace(UPLOAD_SUFFIX, "") || `SVG ${i + 1}`;
-};
-
 function SvgSource({
   onPick,
   url,
@@ -119,10 +108,11 @@ function SvgSource({
   const check = useSvgCheck(url);
   // The brand's logos, then every SVG on the board (what the Studio made).
   const logoItems = logos.map((l) => ({ label: l.label, value: l.url }));
-  const board = useContext(BoardImagesContext);
-  const boardItems = [...new Set(board)]
-    .filter((u) => SVG_FILE.test(u) && !logos.some((l) => l.url === u))
-    .map((u, i) => ({ label: svgName(u, i), value: u }));
+  // Uploaded ones (.svg) and ones drawn on the board (data: addresses).
+  const boardItems = useBoardSvgs(logos.map((l) => l.url)).map((b) => ({
+    label: b.label,
+    value: b.url,
+  }));
   return (
     <div className="control--stacked">
       {logoItems.length > 0 ? (

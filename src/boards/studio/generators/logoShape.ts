@@ -2,13 +2,20 @@ import { studioPickOf } from "../layouts/studioBackground";
 import type { RenderContext, StudioParam, StudioValues } from "../types";
 
 /**
- * A shape for Logo Type, made in another Studio tool (Shapes, most often)
- * and placed beside, above or behind the words: picked in Logo Type as that
- * tool's picture ("As you last left it", a saved setting, a look), then
- * sized, moved and turned here. Drawn live, so the logo is one SVG.
+ * A shape for Logo Type, placed beside, above or behind the words: made in
+ * another Studio tool (Shapes, most often), picked as that tool's picture
+ * ("As you last left it", a saved setting, a look), or an SVG from the board,
+ * the brand kit or a file. Sized, moved and turned here. Drawn live, so the
+ * logo is one SVG.
  */
 
-const hasShape = (v: StudioValues) => studioPickOf(v.shape) !== null;
+const SVG_TEXT = /<svg[\s>]/i;
+
+const svgOf = (v: StudioValues): string =>
+  typeof v.shapeSvg === "string" && SVG_TEXT.test(v.shapeSvg) ? v.shapeSvg : "";
+
+const hasShape = (v: StudioValues) =>
+  svgOf(v) !== "" || studioPickOf(v.shape) !== null;
 
 const PLACES = [
   { label: "Left of the words", value: "left" },
@@ -19,6 +26,7 @@ const PLACES = [
 
 export const LOGO_SHAPE_PARAMS: StudioParam[] = [
   { key: "shape", label: "Shape (from another tool)", type: "studio" },
+  { key: "shapeSvg", label: "Or an SVG (board, kit or file)", type: "svg" },
   {
     default: "left",
     key: "shapePlace",
@@ -93,6 +101,69 @@ export interface PlacedShape {
   svg: string;
 }
 
+const UNSAFE_ELEMENTS =
+  /<(script|foreignObject|iframe)\b[\s\S]*?<\/\1\s*>|<(script|foreignObject|iframe)\b[^>]*\/>/gi;
+const HANDLERS = /\s+on[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi;
+const PROLOG = /<\?xml[\s\S]*?\?>|<!DOCTYPE[\s\S]*?>|<!--[\s\S]*?-->/gi;
+const OPEN_TAG = /<svg\b([^>]*)>/i;
+const VIEW_BOX = /\bviewBox\s*=\s*["']([^"']+)["']/i;
+const WIDTH = /\bwidth\s*=\s*["']([\d.]+)/i;
+const HEIGHT = /\bheight\s*=\s*["']([\d.]+)/i;
+const sizeAttr = (attrs: string, attr: RegExp) =>
+  Number.parseFloat(attrs.match(attr)?.[1] ?? "");
+
+/**
+ * An SVG's drawing and the box it is drawn in, ready to nest in the logo:
+ * no scripts, no event handlers, no prolog. Without a viewBox its width and
+ * height stand in; without those, a square.
+ */
+export const svgPart = (
+  svg: string
+): { inner: string; viewBox: string } | null => {
+  const clean = svg
+    .replace(PROLOG, "")
+    .replace(UNSAFE_ELEMENTS, "")
+    .replace(HANDLERS, "")
+    .trim();
+  const open = clean.match(OPEN_TAG);
+  if (!open) {
+    return null;
+  }
+  const attrs = open[1] ?? "";
+  const w = sizeAttr(attrs, WIDTH);
+  const h = sizeAttr(attrs, HEIGHT);
+  const viewBox =
+    attrs.match(VIEW_BOX)?.[1]?.trim() ||
+    (w > 0 && h > 0 ? `0 0 ${w} ${h}` : `0 0 ${CANVAS} ${CANVAS}`);
+  const start = (open.index ?? 0) + open[0].length;
+  const end = clean.lastIndexOf("</svg>");
+  const inner = clean.slice(start, end > start ? end : undefined);
+  return { inner, viewBox };
+};
+
+/** What the shape draws: the SVG when one is picked, else the tool's. */
+const shapeSource = (
+  v: StudioValues,
+  renderTool: RenderContext["renderTool"]
+): { inner: string; viewBox: string } | null => {
+  const svg = svgOf(v);
+  if (svg) {
+    return svgPart(svg);
+  }
+  const pick = studioPickOf(v.shape);
+  const drawn =
+    pick && renderTool
+      ? renderTool(pick.tool, pick.values, { h: CANVAS, w: CANVAS })
+      : null;
+  if (!drawn) {
+    return null;
+  }
+  return {
+    inner: drawn.trim().replace(SVG_OPEN, "").replace(SVG_CLOSE, ""),
+    viewBox: `0 0 ${CANVAS} ${CANVAS}`,
+  };
+};
+
 /**
  * The picked shape, placed against the words' box (in the logo's units,
  * where the type is `em` tall), or null when there is none or no tool can
@@ -104,11 +175,7 @@ export const placeShape = (
   em: number,
   renderTool: RenderContext["renderTool"]
 ): PlacedShape | null => {
-  const pick = studioPickOf(v.shape);
-  if (!(pick && renderTool)) {
-    return null;
-  }
-  const drawn = renderTool(pick.tool, pick.values, { h: CANVAS, w: CANVAS });
+  const drawn = shapeSource(v, renderTool);
   if (!drawn) {
     return null;
   }
@@ -132,7 +199,6 @@ export const placeShape = (
     (size * (Math.abs(Math.cos(rad)) + Math.abs(Math.sin(rad)))) / 2;
   const mx = x + size / 2;
   const my = y + size / 2;
-  const inner = drawn.trim().replace(SVG_OPEN, "").replace(SVG_CLOSE, "");
   const r = (n: number) => n.toFixed(1);
   return {
     box: {
@@ -142,6 +208,6 @@ export const placeShape = (
       top: my - reach,
     },
     front: v.shapeFront === true,
-    svg: `<g transform="rotate(${turn} ${r(mx)} ${r(my)})"><svg x="${r(x)}" y="${r(y)}" width="${r(size)}" height="${r(size)}" viewBox="0 0 ${CANVAS} ${CANVAS}" overflow="visible">${inner}</svg></g>`,
+    svg: `<g transform="rotate(${turn} ${r(mx)} ${r(my)})"><svg x="${r(x)}" y="${r(y)}" width="${r(size)}" height="${r(size)}" viewBox="${drawn.viewBox}" overflow="visible">${drawn.inner}</svg></g>`,
   };
 };
