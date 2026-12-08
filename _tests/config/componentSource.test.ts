@@ -136,6 +136,19 @@ describe("componentSource cards, panels and tabs", () => {
     expect(source.tsx).toContain("useState");
   });
 
+  it("gives a checkbox the hover glow, as Pretext's checkbox has", () => {
+    const source = componentSource(
+      one({ kind: "checkbox", text: "Remember me" }),
+      "Primary"
+    );
+    expect(source.css).toContain(
+      ".checkbox-primary:hover > input:not(:disabled)"
+    );
+    expect(source.css).toContain(
+      "0 0 0 4px color-mix(in srgb, currentColor 8%, transparent)"
+    );
+  });
+
   it("puts the open tab's line on the row's base line, through the row's padding", () => {
     const source = componentSource(
       one({

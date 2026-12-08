@@ -26,6 +26,17 @@
   align-items: center;
 }
 
+/* Under the pointer the box glows, as the exported checkbox does
+   (config/componentSourceParts.ts checkboxMarkup). */
+.review-concepts__checkbox-preview > input {
+  transition: box-shadow 120ms ease-out;
+}
+
+.review-concepts__checkbox-preview:hover > input {
+  border-radius: 3px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 8%, transparent);
+}
+
 /* Buttons in a group stay individually editable but read as one control. */
 .concept-button-group {
   display: inline-flex;

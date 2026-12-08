@@ -519,7 +519,9 @@ export const checkboxMarkup = (
   focus: string
 ): Markup => ({
   body: `<input type="checkbox"${el.checked ? " defaultChecked" : ""} />\n{children}`,
-  css: `& { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }\n& > input { accent-color: var(--&-accent); inline-size: var(--&-check-size, 1em); block-size: var(--&-check-size, 1em); margin: 0; }\n${focus}`,
+  // Under the pointer the box glows: a soft ring, as Pretext's checkbox
+  // draws it, unless the kit sets its own hover shadow.
+  css: `& { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }\n& > input { accent-color: var(--&-accent); inline-size: var(--&-check-size, 1em); block-size: var(--&-check-size, 1em); margin: 0; transition: box-shadow 120ms ease-out; }\n&:hover > input:not(:disabled) { border-radius: 3px; box-shadow: var(--&-hover-shadow, 0 0 0 4px color-mix(in srgb, currentColor 8%, transparent)); }\n${focus}`,
   tag: "label",
 });
 
