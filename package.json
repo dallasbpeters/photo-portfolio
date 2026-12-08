@@ -39,6 +39,7 @@
     "docs:components:refresh": "gh workflow run docs-components.yml --ref main",
     "electron:build": "electron-builder --mac",
     "electron:dev": "electron .",
+    "electron:release": "node scripts/release-desktop.mjs",
     "fix": "npx ultracite fix --claude",
     "lint": "tsc --noEmit && tsx scripts/check-esm-imports.ts && tsx scripts/check-file-size.ts && tsx scripts/check-migrations.ts && tsx scripts/check-utilities.ts src/boards && tsx scripts/check-utilities.ts src/pages && oxlint src",
     "lint:ui": "oxlint src",

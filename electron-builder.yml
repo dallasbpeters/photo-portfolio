@@ -23,6 +23,16 @@ mac:
   entitlementsInherit: electron/entitlements.mac.inherit.plist
   # Signing only; notarizing is a separate step that uploads to Apple.
   notarize: false
+  # The dmg for a first install; the zip is what the updater downloads
+  # (update.electronjs.org serves the release's zip to Squirrel).
   target:
     - target: dmg
+    - target: zip
+# Where releases are published: this repo's GitHub releases, which
+# update.electronjs.org reads (electron/updates.mjs).
+publish:
+  provider: github
+  owner: Dallas-Peters-Design-Co
+  repo: photo-portfolio
+  releaseType: release
 npmRebuild: false

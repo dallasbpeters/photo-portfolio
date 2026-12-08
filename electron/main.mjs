@@ -41,6 +41,7 @@ import { forgetGoogleToken, requestGoogleToken } from "./googleAuth.mjs";
 import { registerKitSync } from "./kitSync.mjs";
 import { guardWebviews, registerLiveBrowser } from "./liveBrowser.mjs";
 import { signInThroughBrowser } from "./siteSignIn.mjs";
+import { startUpdates } from "./updates.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -476,6 +477,8 @@ app.whenReady().then(() => {
   startKitSync();
   bridge = startBridge();
   createWindow();
+  // New releases from GitHub, through update.electronjs.org (updates.mjs).
+  startUpdates();
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) {
       createWindow();
