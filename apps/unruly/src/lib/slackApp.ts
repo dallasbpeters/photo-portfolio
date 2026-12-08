@@ -25,6 +25,11 @@ export const manifestOf = (origin: string) => ({
       "Posts from Unruly Authors to a channel: posts waiting for review, posts that went out, people who joined.",
     name: "Unruly Authors",
   },
+  // A bot scope (incoming-webhook) needs a bot user, or Slack refuses the
+  // manifest ("We can't translate a manifest with errors").
+  features: {
+    bot_user: { always_online: false, display_name: "Unruly Authors" },
+  },
   oauth_config: {
     redirect_urls: [callbackUrl(origin)],
     scopes: { bot: ["incoming-webhook"] },

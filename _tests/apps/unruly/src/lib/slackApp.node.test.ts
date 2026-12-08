@@ -28,6 +28,11 @@ it("makes the Slack app with this site's callback and one scope", () => {
     "https://unruly.test/api/slack/callback",
   ]);
   expect(manifest.oauth_config.scopes.bot).toEqual(["incoming-webhook"]);
+  // Slack refuses bot scopes without a bot user.
+  expect(manifest.features.bot_user.display_name).toBe("Unruly Authors");
+  expect(manifest.display_information.description.length).toBeLessThanOrEqual(
+    140
+  );
   const url = new URL(manifestUrl(ORIGIN));
   expect(url.searchParams.get("new_app")).toBe("1");
   expect(JSON.parse(url.searchParams.get("manifest_json") ?? "")).toEqual(
