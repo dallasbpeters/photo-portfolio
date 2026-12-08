@@ -52,8 +52,15 @@ export const myOpenDraftFor = async (storyId: string): Promise<Draft | null> =>
     (d) => d.storyId === storyId && d.status !== "posted"
   ) ?? null;
 
-export const myProfile = async (): Promise<Profile> => {
-  const me = await requireUser();
+export const myProfile = async (): Promise<Profile> =>
+  profileFor(await requireUser());
+
+/** A person's profile, for whoever is acting for them (the connector too). */
+export const profileFor = async (me: {
+  email: string;
+  id: string;
+  name: string;
+}): Promise<Profile> => {
   const [row] = await db()
     .select()
     .from(profile)

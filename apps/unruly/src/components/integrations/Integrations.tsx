@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useId, useState, useTransition } from "react";
+import { type ReactNode, useId, useState, useTransition } from "react";
 import {
   changeIntegration,
   connectIntegration,
@@ -395,11 +395,14 @@ function SectionCard({
 }
 
 export function Integrations({
+  before,
   lede,
   sections,
   slack,
   slackResult,
 }: {
+  /** Shown above the sections: the Claude connector, on a person's page. */
+  before?: ReactNode;
   lede: string;
   sections: Section[];
   slack: SlackApp;
@@ -445,6 +448,7 @@ export function Integrations({
           <CopyField label="Signing secret" value={secret} />
         </Alert>
       ) : null}
+      {before}
       {sections.map((section) => (
         <SectionCard
           key={section.scope}

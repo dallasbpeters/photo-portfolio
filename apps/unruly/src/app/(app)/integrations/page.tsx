@@ -1,3 +1,5 @@
+import { and, eq, gt, max } from "drizzle-orm";
+import { ClaudeCard } from "@/components/connector/ClaudeCard";
 import {
   Integrations,
   type Section,
@@ -8,7 +10,31 @@ import {
   teamOnly,
   userOnly,
 } from "@/components/integrations/load";
+import { db } from "@/db";
+import { oauthClient, oauthToken } from "@/db/schema";
+import { mcpUrl } from "@/lib/oauth";
 import { requireTeam } from "@/lib/team";
+
+/** Each app (a Claude) still signed in to this person's account. */
+const connectedApps = async (userId: string) => {
+  const rows = await db()
+    .select({
+      clientId: oauthClient.id,
+      lastUsedAt: max(oauthToken.lastUsedAt),
+      name: oauthClient.name,
+    })
+    .from(oauthToken)
+    .innerJoin(oauthClient, eq(oauthClient.id, oauthToken.clientId))
+    .where(
+      and(eq(oauthToken.userId, userId), gt(oauthToken.expiresAt, new Date()))
+    )
+    .groupBy(oauthClient.id);
+  return rows.map((r) => ({
+    clientId: r.clientId,
+    lastUsedAt: r.lastUsedAt?.toISOString() ?? null,
+    name: r.name,
+  }));
+};
 
 /**
  * A person's own integrations, told about their own posts. A team's owner
@@ -20,11 +46,12 @@ export default async function IntegrationsPage({
   searchParams: Promise<{ slack?: string }>;
 }) {
   const { me, owner, team } = await requireTeam();
-  const [{ slack: slackResult }, mine, ours, slack] = await Promise.all([
+  const [{ slack: slackResult }, mine, ours, slack, apps] = await Promise.all([
     searchParams,
     connectedWhere(userOnly(me.id)),
     owner ? connectedWhere(teamOnly(team.id)) : Promise.resolve([]),
     slackApp(),
+    connectedApps(me.id),
   ]);
   const sections: Section[] = [
     {
@@ -44,7 +71,8 @@ export default async function IntegrationsPage({
   }
   return (
     <Integrations
-      lede="Tell your other tools what happens here."
+      before={<ClaudeCard apps={apps} url={mcpUrl()} />}
+      lede="Connect Claude to write with you, and tell your other tools what happens here."
       sections={sections}
       slack={slack}
       slackResult={slackResult ?? null}

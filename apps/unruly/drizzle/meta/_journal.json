@@ -50,6 +50,13 @@
       "when": 1796739456055,
       "tag": "0006_teams",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796741419182,
+      "tag": "0007_claude_connector",
+      "breakpoints": true
     }
   ]
 }

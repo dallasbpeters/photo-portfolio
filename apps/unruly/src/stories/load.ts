@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import type { Profile } from "@/drafts/types";
 import { myProfile } from "@/lib/data";
 import { type FeedConfig, feedConfig } from "@/lib/settings";
 import { feedConnector } from "./connectors/feed";
@@ -99,8 +100,13 @@ export const storiesFromFeeds = async (feeds: string[]): Promise<Story[]> => {
  * The signed-in person's Wire: the company's stories and, on top, their own
  * feeds, newest first; a story both carry is shown once, as the company's.
  */
-export const myBrief = cache(async (): Promise<Brief> => {
-  const [brief, profile] = await Promise.all([loadBrief(), myProfile()]);
+export const myBrief = cache(
+  async (): Promise<Brief> => briefFor(await myProfile())
+);
+
+/** A person's Wire, from their profile (the connector reads it this way). */
+export const briefFor = async (profile: Profile): Promise<Brief> => {
+  const brief = await loadBrief();
   const own = await storiesFromFeeds(profile.feeds);
   if (!own.length) {
     return brief;
@@ -109,7 +115,7 @@ export const myBrief = cache(async (): Promise<Brief> => {
   const stories = [...brief.stories, ...own.filter((s) => !seen.has(s.id))];
   stories.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
   return { ...brief, stories };
-});
+};
 
 export const findStory = async (id: string) =>
   (await myBrief()).stories.find((s) => s.id === id) ?? null;

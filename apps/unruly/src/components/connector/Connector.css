@@ -1,0 +1,25 @@
+/* What the app may do, on the consent card: a plain list, one line each. */
+.consent__list {
+  display: grid;
+  gap: var(--space-2, 0.25rem);
+  padding-left: 1.25rem;
+  margin: 0;
+}
+
+/* The connector's address, and the apps connected, on Integrations. */
+.connector__apps {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.connector__app {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4, 0.75rem);
+  align-items: center;
+  justify-content: space-between;
+  padding-block: var(--space-4, 0.75rem);
+  border-top: 1px solid var(--line);
+}

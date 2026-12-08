@@ -18,6 +18,7 @@ export function AccountForm({
   email: invited = "",
   logo,
   mode,
+  next = "/wire",
 }: {
   className: string;
   /** From an invite's link: the sign-up code, filled in. */
@@ -26,6 +27,8 @@ export function AccountForm({
   email?: string;
   logo?: ReactNode;
   mode: "in" | "up";
+  /** Where to go once signed in: a page here, checked by the server. */
+  next?: string;
 }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -69,7 +72,7 @@ export function AccountForm({
         return;
       }
     }
-    router.replace("/wire");
+    router.replace(next);
     router.refresh();
   };
 
@@ -138,7 +141,11 @@ export function AccountForm({
         {mode === "in" ? "Sign in" : "Make my account"}
       </Button>
       <Button
-        href={mode === "in" ? "/sign-up" : "/sign-in"}
+        href={
+          mode === "in"
+            ? "/sign-up"
+            : `/sign-in${next === "/wire" ? "" : `?next=${encodeURIComponent(next)}`}`
+        }
         variant="teritiary"
       >
         {mode === "in"

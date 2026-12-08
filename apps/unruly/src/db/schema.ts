@@ -244,6 +244,53 @@ export const subscription = pgTable("subscription", {
   updatedAt: stamp("updated_at").notNull().defaultNow(),
 });
 
+/**
+ * The Claude connector's sign-in (OAuth 2.1, lib/oauth). A client is an
+ * app that registered itself (Claude, Claude Desktop) with where it may
+ * be sent back. Codes and tokens are kept only as SHA-256 hashes, so the
+ * database never holds one that works.
+ */
+export const oauthClient = pgTable("oauth_client", {
+  createdAt: stamp("created_at").notNull().defaultNow(),
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  redirectUris: jsonb("redirect_uris").$type<string[]>().notNull(),
+});
+
+/** A one-time code from the consent page, swapped for tokens once. */
+export const oauthCode = pgTable("oauth_code", {
+  challenge: text("challenge").notNull(),
+  clientId: text("client_id")
+    .notNull()
+    .references(() => oauthClient.id, { onDelete: "cascade" }),
+  expiresAt: stamp("expires_at").notNull(),
+  hash: text("hash").primaryKey(),
+  redirectUri: text("redirect_uri").notNull(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+});
+
+/** An access token (an hour) or a refresh token (30 days), as a hash. */
+export const oauthToken = pgTable(
+  "oauth_token",
+  {
+    clientId: text("client_id")
+      .notNull()
+      .references(() => oauthClient.id, { onDelete: "cascade" }),
+    createdAt: stamp("created_at").notNull().defaultNow(),
+    expiresAt: stamp("expires_at").notNull(),
+    hash: text("hash").primaryKey(),
+    /** "access" or "refresh". */
+    kind: text("kind").notNull(),
+    lastUsedAt: stamp("last_used_at"),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+  },
+  (table) => [index("oauth_token_user").on(table.userId)]
+);
+
 export type DraftRow = typeof draft.$inferSelect;
 export type ProfileRow = typeof profile.$inferSelect;
 
@@ -252,6 +299,9 @@ export const schema = {
   account,
   draft,
   invite,
+  oauthClient,
+  oauthCode,
+  oauthToken,
   profile,
   pushedStory,
   session,
