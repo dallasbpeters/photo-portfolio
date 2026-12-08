@@ -1,3 +1,4 @@
+import { cardRingCssOf } from "./cardRingSource.js";
 import { componentStateSource } from "./componentStateSource.js";
 import { groupDisclosure, usesNamedStates } from "./componentStates.js";
 import { CONTENT_ALIGN_CSS } from "./conceptContentAlign.js";
@@ -310,7 +311,7 @@ ${HOVER_CSS}
 &__icon { color: var(--&-icon-color, currentColor); }
 &__title { font-weight: var(--&-title-weight, bolder); }
 &__body { width: 100%; margin: 0; white-space: pre-line; opacity: 0.8; font-size: var(--&-body-size, inherit); }
-${SLOTS_CSS}`,
+${cardRingCssOf(el.cardLook?.ring)}${SLOTS_CSS}`,
     props: "title",
     tag: "article",
     ...withSlots(el, draw, lead, "", bodyLead),
