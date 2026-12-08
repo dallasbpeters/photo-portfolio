@@ -32,6 +32,17 @@ export const ANGLES: Angle[] = [
   },
 ];
 
+/** The intel bot's own draft, offered first when the story comes with one. */
+export const BOT_ANGLE: Angle = {
+  id: "bot",
+  label: "Mitch's draft",
+  use: "Start from the post the intel bot already wrote, and make it yours.",
+};
+
+/** The angles a story offers: the bot's draft first, when there is one. */
+export const anglesFor = (story: Story | null): Angle[] =>
+  story?.draft ? [BOT_ANGLE, ...ANGLES] : ANGLES;
+
 const SENTENCE_END = /[.!?](\s|$)/;
 
 const firstSentence = (text: string) => {
@@ -47,6 +58,8 @@ const sourceLine = (story: Story) =>
 export const firstDraft = (story: Story, angleId: string): string => {
   const lead = firstSentence(story.summary) || story.title;
   switch (angleId) {
+    case "bot":
+      return story.draft ?? firstDraft(story, "seen");
     case "push":
       return [
         `${story.title}. Worth reading, but I'd be careful with one part.`,

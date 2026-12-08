@@ -102,3 +102,26 @@ it("reads the intel bot's briefing: its pattern, and items in their piles", () =
   expect(item?.sources[0]?.name).toBe("IEEE Spectrum");
   expect(item?.topic).toBe("AI Transformation");
 });
+
+it("keeps the bot's draft with its paragraphs, and offers it first", async () => {
+  const { anglesFor, firstDraft } = await import(
+    "../../../../../apps/unruly/src/drafts/angles"
+  );
+  const story = storyFrom({
+    draft:
+      "Cobots are normal now.\r\n\r\n\r\nHere is what changed on our floor.",
+    id: "s1",
+    title: "Cobots moved from novelty to normal",
+  });
+  expect(story?.draft).toBe(
+    "Cobots are normal now.\n\nHere is what changed on our floor."
+  );
+  if (!story) {
+    throw new Error("no story");
+  }
+  expect(anglesFor(story)[0]?.id).toBe("bot");
+  expect(firstDraft(story, "bot")).toBe(story.draft);
+  const plain = storyFrom({ id: "s2", title: "No draft here" });
+  expect(plain?.draft).toBeUndefined();
+  expect(anglesFor(plain).map((a) => a.id)).toEqual(["seen", "push", "simple"]);
+});

@@ -28,6 +28,8 @@ export interface StorySource {
 }
 
 export interface Story {
+  /** A post the intel bot already wrote about this story, to start from. */
+  draft?: string | null;
   id: string;
   image: string | null;
   /** From the person's own feeds, not the company's source. */
@@ -157,6 +159,26 @@ const dateOf = (raw: Raw): string => {
   return new Date().toISOString().slice(0, 10);
 };
 
+const MAX_DRAFT = 6000;
+const CRLF = /\r\n?/g;
+const BLANK_LINES = /\n{3,}/g;
+
+/** A written post, its paragraphs kept (unlike `words`, which flattens). */
+const draftOf = (raw: Raw): string | null => {
+  for (const key of ["draft", "post", "linkedin_post"]) {
+    const value = raw[key];
+    if (typeof value === "string" && value.trim()) {
+      return value
+        .replace(CRLF, "\n")
+        .replace(TAGS, "")
+        .replace(BLANK_LINES, "\n\n")
+        .trim()
+        .slice(0, MAX_DRAFT);
+    }
+  }
+  return null;
+};
+
 /** One story from whatever a feed sent, or null when it has no title. */
 export const storyFrom = (raw: unknown): Story | null => {
   if (!isRecord(raw)) {
@@ -170,7 +192,9 @@ export const storyFrom = (raw: unknown): Story | null => {
     (typeof raw.id === "string" || typeof raw.id === "number"
       ? String(raw.id)
       : "") || slugOf(title);
+  const draft = draftOf(raw);
   return {
+    ...(draft ? { draft } : {}),
     id,
     image: webUrl(raw.image ?? raw.imageUrl ?? raw.thumbnail),
     pattern: raw.pattern === true || same(String(raw.kind ?? ""), "pattern"),

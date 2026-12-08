@@ -41,7 +41,9 @@ export const pushStories = async (body: unknown): Promise<PushResult> => {
       .insert(pushedStory)
       .values([...rows].map(([id, raw]) => ({ id, raw, receivedAt: now })))
       .onConflictDoUpdate({
-        set: { raw: sql`excluded.raw`, receivedAt: now },
+        // A later push adds to what the story had (a draft written after
+        // the briefing keeps the briefing's pile and comment).
+        set: { raw: sql`${pushedStory.raw} || excluded.raw`, receivedAt: now },
         target: pushedStory.id,
       });
   }

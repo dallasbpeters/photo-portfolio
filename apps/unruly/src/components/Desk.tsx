@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { type DraftInput, saveDraft } from "@/app/actions";
-import { ANGLES, firstDraft } from "@/drafts/angles";
+import { anglesFor, firstDraft } from "@/drafts/angles";
 import { canPost, checksFor } from "@/drafts/checks";
 import type { Draft, Profile } from "@/drafts/types";
 import type { Story } from "@/stories/model";
@@ -58,7 +58,7 @@ function AngleCards({
       <h2 className="heading">Pick an angle</h2>
       <p className="hint">Each writes a first draft you then make your own.</p>
       <div className="angles__list">
-        {ANGLES.map((a) => (
+        {anglesFor(story).map((a) => (
           <button
             className="angle"
             key={a.id}
@@ -79,13 +79,15 @@ function AngleCards({
 function AngleTabs({
   angle,
   onPick,
+  story,
 }: {
   angle: string;
   onPick: (id: string) => void;
+  story: Story;
 }) {
   return (
     <nav aria-label="Angle" className="tabs-primary">
-      {ANGLES.map((a) => (
+      {anglesFor(story).map((a) => (
         <button
           aria-current={angle === a.id ? "page" : undefined}
           className="tabs-primary__tab"
@@ -314,7 +316,9 @@ function Writing({
         ) : null}
         {draft?.id ? (
           <section aria-label="Your draft" className="draft">
-            {story ? <AngleTabs angle={draft.angle} onPick={pick} /> : null}
+            {story ? (
+              <AngleTabs angle={draft.angle} onPick={pick} story={story} />
+            ) : null}
             <div className="draft__head">
               <h2 className="heading">Your draft</h2>
               <span className="hint">
