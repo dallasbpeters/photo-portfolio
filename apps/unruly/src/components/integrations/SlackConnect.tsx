@@ -8,14 +8,13 @@ import { Button } from "@/components/kit/Button";
 /**
  * Slack without copying addresses: "Add to Slack" (on the Integrations
  * row) signs in to Slack and picks a channel. Before the first time, the
- * Slack app is made once, in this form: one button opens Slack with it
- * filled in, and its two keys go here.
+ * team's owner makes the team's own Slack app, in this form: one button
+ * opens Slack with it filled in, and its two keys go here. Each team has
+ * its own app; none is shared.
  */
 
 export interface SlackApp {
   callbackUrl: string;
-  /** Where the Client ID came from: this page, Vercel, or nowhere yet. */
-  from: "admin" | "env" | "unset";
   hasSecret: boolean;
   manifestUrl: string;
   ready: boolean;
@@ -56,10 +55,6 @@ export function SlackAppForm({
         <li>
           On the app's Basic Information page, copy the Client ID and the Client
           Secret, and paste them below.
-        </li>
-        <li>
-          For workspaces other than yours: in the app, open Manage Distribution
-          and turn on Public Distribution.
         </li>
       </ol>
       <div className="actions">

@@ -100,5 +100,5 @@ it("says in plain words when the app is only for its own workspace", async () =>
   );
   await expect(
     exchangeCode({ clientId: "id", clientSecret: "s" }, "c", ORIGIN)
-  ).rejects.toThrow("Public Distribution");
+  ).rejects.toThrow("works only in the workspace it was made in");
 });

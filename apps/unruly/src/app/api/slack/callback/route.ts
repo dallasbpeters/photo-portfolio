@@ -5,8 +5,9 @@ import { requireUser } from "@/lib/auth";
 import { appOrigin } from "@/lib/email";
 import { INTEGRATIONS_PAGE, isScope, ownerFor } from "@/lib/integrationOwner";
 import { captureServerEvent } from "@/lib/posthog-server";
-import { slackAppConfig } from "@/lib/settings";
 import { checkState, exchangeCode } from "@/lib/slackApp";
+import { teamIdOf } from "@/lib/team";
+import { slackAppOf } from "@/lib/teamSlack";
 
 /**
  * Slack sends the person back here with a one-time code. The code becomes
@@ -40,7 +41,11 @@ export async function GET(request: NextRequest) {
   }
   try {
     const { teamId, userId } = await ownerFor(scope);
-    const slack = await exchangeCode(await slackAppConfig(), code, origin);
+    const ownTeam = await teamIdOf(me.id);
+    if (!ownTeam) {
+      throw new Error("You aren't on a team.");
+    }
+    const slack = await exchangeCode(await slackAppOf(ownTeam), code, origin);
     await addIntegration({
       address: slack.url,
       events: SLACK_DEFAULTS,

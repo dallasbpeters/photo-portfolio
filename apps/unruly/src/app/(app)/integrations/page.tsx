@@ -50,7 +50,7 @@ export default async function IntegrationsPage({
     searchParams,
     connectedWhere(userOnly(me.id)),
     owner ? connectedWhere(teamOnly(team.id)) : Promise.resolve([]),
-    slackApp(),
+    slackApp(team.id),
     connectedApps(me.id),
   ]);
   const sections: Section[] = [

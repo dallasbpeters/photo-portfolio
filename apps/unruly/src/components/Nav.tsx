@@ -48,12 +48,6 @@ const ADMIN: NavItem[] = [
   { href: "/admin", icon: "people", label: "People", match: ["/admin$"] },
   { href: "/admin/feed", icon: "feed", label: "Feed", match: ["/admin/feed"] },
   {
-    href: "/admin/integrations",
-    icon: "integrations",
-    label: "Slack app",
-    match: ["/admin/integrations"],
-  },
-  {
     href: "/admin/billing",
     icon: "billing",
     label: "Billing",

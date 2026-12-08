@@ -57,6 +57,13 @@ export const team = pgTable("team", {
   ownerId: text("owner_id").references(() => user.id, {
     onDelete: "set null",
   }),
+  /**
+   * The team's own Slack app, behind its Add to Slack button. Never
+   * shared: one app per team, so no team's app can reach another's Slack.
+   * The secret is sealed (lib/secretBox).
+   */
+  slackClientId: text("slack_client_id"),
+  slackClientSecret: text("slack_client_secret"),
 });
 
 /**

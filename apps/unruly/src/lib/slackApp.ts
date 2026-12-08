@@ -5,9 +5,9 @@ import { sameSecret, signatureOf } from "./secretBox";
  * hands back that channel's webhook address (OAuth with the
  * incoming-webhook scope). Nothing to copy or paste.
  *
- * It needs one Slack app, made once: `manifestUrl` opens Slack's "Create an
- * app" page with everything filled in, and its Client ID and Client Secret
- * go on Admin → Integrations (lib/settings, slack.*).
+ * Each team makes its own Slack app, once: `manifestUrl` opens Slack's
+ * "Create an app" page with everything filled in, and the team's owner
+ * pastes its Client ID and Client Secret on Integrations (lib/teamSlack).
  */
 
 const AUTHORIZE = "https://slack.com/oauth/v2/authorize";
@@ -108,12 +108,12 @@ interface AccessAnswer {
 /** Slack's errors, in plain words. */
 const SLACK_ERRORS: Record<string, string> = {
   bad_redirect_uri:
-    "The Slack app's Redirect URL doesn't match this site. Make the app again from Admin → Integrations.",
+    "The Slack app's Redirect URL doesn't match this site. Make the app again from Integrations.",
   invalid_client_id:
-    "Slack doesn't know that Client ID. Check it on Admin → Integrations.",
+    "Slack doesn't know that Client ID. Check it on Integrations.",
   invalid_code: "That sign-in to Slack ran out. Try Add to Slack again.",
   invalid_team_for_non_distributed_app:
-    "The Slack app only works in the workspace it was made in. In the app's settings, open Manage Distribution and turn on Public Distribution.",
+    "Your team's Slack app works only in the workspace it was made in. Choose that workspace in Slack, or make the app again in the right one.",
 };
 
 /** Trades Slack's one-time code for the channel's webhook address. */

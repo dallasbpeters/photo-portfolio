@@ -170,7 +170,7 @@ export function FeedAdmin({
 
       <p className="hint">
         To tell Slack, Teams or other tools what happens here, see{" "}
-        <Link href="/admin/integrations">Integrations</Link>.
+        <Link href="/integrations">Integrations</Link>.
       </p>
     </main>
   );

@@ -64,6 +64,13 @@
       "when": 1796742411585,
       "tag": "0008_team_integrations",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796743155553,
+      "tag": "0009_team_slack_app",
+      "breakpoints": true
     }
   ]
 }

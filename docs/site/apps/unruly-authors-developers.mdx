@@ -86,7 +86,7 @@ Who hears an event is set by the `webhook` row's owner (`src/lib/webhooks.ts`, `
 | A person (`user_id`) | That person, on Integrations | Their own posts |
 | A team (`team_id`) | The team's owner, on Integrations | Every member's posts, and `user.created` when someone joins the team |
 
-Nothing is site-wide. Admin → **Slack app** holds the one shared setting: the Slack app's Client ID and Secret, behind every team's **Add to Slack** button. The OAuth state carries the scope (`me` or `team`), signed, so a channel lands with the right owner.
+Nothing is site-wide, the Slack app included. Each team makes its own Slack app, and its owner saves the Client ID and Secret on Integrations (`team.slack_client_id`, `team.slack_client_secret`, sealed; `src/lib/teamSlack.ts`). **Add to Slack**, for a member's own channel or the team's, signs in with that team's app. One shared app could post into every team's Slack, so there isn't one. The OAuth state carries the scope (`me` or `team`), signed, so a channel lands with the right owner.
 
 ## Teams and billing
 

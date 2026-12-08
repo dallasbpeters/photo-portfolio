@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { webhook } from "@/db/schema";
 import { addIntegration } from "@/lib/addIntegration";
-import { requireAdmin } from "@/lib/auth";
 import { HOOK_EVENT_KEYS, isHookEvent } from "@/lib/hookEvents";
 import {
   type IntegrationScope,
@@ -12,7 +11,7 @@ import {
   scopeOf,
 } from "@/lib/integrationOwner";
 import { captureServerEvent } from "@/lib/posthog-server";
-import { type FieldKey, saveField } from "@/lib/settings";
+import { saveSlackAppOf, slackAppOf } from "@/lib/teamSlack";
 import { deliver } from "@/lib/webhooks";
 
 /**
@@ -54,7 +53,6 @@ export interface IntegrationResult {
 
 const refresh = () => {
   revalidatePath("/integrations");
-  revalidatePath("/admin/integrations");
 };
 
 const done = (
@@ -180,25 +178,32 @@ export async function testIntegration(id: string): Promise<IntegrationResult> {
   }
 }
 
-/** The Slack app's Client ID and Secret, for "Add to Slack" (lib/slackApp). */
+/**
+ * The team's own Slack app's Client ID and Secret, for "Add to Slack"
+ * (lib/slackApp). Owners only: each team makes its own app.
+ */
 export async function saveSlackApp(input: {
   clientId: string;
   clientSecret: string;
 }): Promise<IntegrationResult> {
   try {
-    const me = await requireAdmin();
+    const { teamId } = await ownerFor("team");
+    if (!teamId) {
+      throw new Error("Only the team's owner can set up its Slack app.");
+    }
     const clientId = input.clientId.trim();
     if (!clientId) {
       throw new Error("Paste the Client ID from the app's Basic Information.");
     }
-    const fields: [FieldKey, string][] = [["slack.clientId", clientId]];
-    // An empty secret field keeps the one saved before.
-    if (input.clientSecret.trim()) {
-      fields.push(["slack.clientSecret", input.clientSecret]);
+    if (
+      !(input.clientSecret.trim() || (await slackAppOf(teamId)).clientSecret)
+    ) {
+      throw new Error("Paste the Client Secret too.");
     }
-    await Promise.all(
-      fields.map(([key, value]) => saveField(key, value, me.email))
-    );
+    await saveSlackAppOf(teamId, {
+      clientId,
+      clientSecret: input.clientSecret,
+    });
     return done();
   } catch (e) {
     return failed(e);

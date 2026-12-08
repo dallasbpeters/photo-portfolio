@@ -3,8 +3,8 @@ import { desc, eq, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { webhook } from "@/db/schema";
 import { appOrigin } from "@/lib/email";
-import { fieldStates, slackAppConfig } from "@/lib/settings";
 import { callbackUrl, manifestUrl } from "@/lib/slackApp";
+import { slackAppOf } from "@/lib/teamSlack";
 import type { Connected } from "./Integrations";
 import type { SlackApp } from "./SlackConnect";
 
@@ -32,14 +32,14 @@ export const connectedWhere = async (where: SQL): Promise<Connected[]> => {
   }));
 };
 
-export const slackApp = async (): Promise<SlackApp> => {
-  const [config, states] = await Promise.all([slackAppConfig(), fieldStates()]);
+/** The team's own Slack app, as the Integrations page shows it. */
+export const slackApp = async (teamId: string): Promise<SlackApp> => {
+  const keys = await slackAppOf(teamId);
   const origin = appOrigin();
   return {
     callbackUrl: callbackUrl(origin),
-    from: states["slack.clientId"].from,
-    hasSecret: Boolean(config.clientSecret),
+    hasSecret: Boolean(keys.clientSecret),
     manifestUrl: manifestUrl(origin),
-    ready: Boolean(config.clientId && config.clientSecret),
+    ready: Boolean(keys.clientId && keys.clientSecret),
   };
 };

@@ -15,7 +15,7 @@ import { Button } from "@/components/kit/Button";
 import { Card } from "@/components/kit/Card";
 import { HOOK_EVENT_KEYS, HOOK_EVENTS } from "@/lib/hookEvents";
 import { CATALOG, type Integration } from "./catalog";
-import type { SlackApp } from "./SlackConnect";
+import { type SlackApp, SlackAppForm } from "./SlackConnect";
 import "../Pages.css";
 import "../feed/Feed.css";
 import "./Integrations.css";
@@ -258,17 +258,24 @@ function RowAction({
       </Button>
     );
   }
-  if (open === "connect") {
+  // The team's owner sets up the team's own Slack app; anyone else pastes
+  // an address until it is set up.
+  const want: Open = slack && scope === "team" ? "setup" : "connect";
+  if (open === want) {
     return null;
   }
+  let label = connected ? "Connect another" : "Connect";
+  if (want === "setup") {
+    label = "Set up Slack";
+  }
   return (
-    <Button onClick={() => setOpen("connect")} variant="teritiary">
-      {connected ? "Connect another" : "Connect"}
+    <Button onClick={() => setOpen(want)} variant="teritiary">
+      {label}
     </Button>
   );
 }
 
-type Open = "connect" | null;
+type Open = "connect" | "setup" | null;
 
 /**
  * One tool, as a row: its name and what it does, its one button at the
@@ -313,6 +320,9 @@ function IntegrationRow({
           ))}
         </ul>
       ) : null}
+      {open === "setup" && slack ? (
+        <SlackAppForm app={slack} onDone={close} run={run} />
+      ) : null}
       {open === "connect" ? (
         <ConnectForm
           integration={integration}
@@ -330,6 +340,15 @@ function IntegrationRow({
           >
             Paste a webhook address instead
           </button>
+          {scope === "team" && slack.ready ? (
+            <button
+              className="integration__link"
+              onClick={() => setOpen("setup")}
+              type="button"
+            >
+              Change the team's Slack app
+            </button>
+          ) : null}
         </div>
       ) : null}
     </li>
@@ -353,9 +372,9 @@ function SectionCard({
   section: Section;
   slack: SlackApp;
 }) {
-  // Add to Slack once an admin has set up the Slack app; until then, the
-  // row takes a pasted address like any other.
-  const slackFor = slack.ready ? slack : undefined;
+  // Add to Slack once the team has its own Slack app. Until then the owner
+  // can set it up from the team's row; a member pastes an address.
+  const slackFor = slack.ready || section.scope === "team" ? slack : undefined;
   return (
     <Card className="integrations" title={section.title}>
       <p className="hint">{section.hint}</p>

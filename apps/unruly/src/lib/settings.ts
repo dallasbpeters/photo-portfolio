@@ -32,8 +32,6 @@ export const FIELDS = {
   "feed.table": { env: "STORIES_TABLE", secret: false },
   "feed.token": { env: "STORIES_TOKEN", secret: true },
   "feed.url": { env: "STORIES_URL", secret: false },
-  "slack.clientId": { env: "SLACK_CLIENT_ID", secret: false },
-  "slack.clientSecret": { env: "SLACK_CLIENT_SECRET", secret: true },
   "webhook.inboundSecret": { env: "STORIES_WEBHOOK_SECRET", secret: true },
 } as const;
 
@@ -179,19 +177,5 @@ export const billingConfig = async (): Promise<BillingConfig> => {
     pricing: cleanPricing(parsed(values["billing.pricing"].value)),
     stripeKey: values["billing.stripeKey"].value,
     webhookSecret: values["billing.stripeWebhookSecret"].value,
-  };
-};
-
-export interface SlackAppConfig {
-  clientId: string;
-  clientSecret: string;
-}
-
-/** The Slack app "Add to Slack" signs in with (lib/slackApp.ts). */
-export const slackAppConfig = async (): Promise<SlackAppConfig> => {
-  const { values } = await valuesOf();
-  return {
-    clientId: values["slack.clientId"].value,
-    clientSecret: values["slack.clientSecret"].value,
   };
 };

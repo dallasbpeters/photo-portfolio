@@ -1,8 +1,9 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { appOrigin } from "@/lib/email";
 import { INTEGRATIONS_PAGE, isScope, ownerFor } from "@/lib/integrationOwner";
-import { slackAppConfig } from "@/lib/settings";
 import { authorizeUrl, stateFor } from "@/lib/slackApp";
+import { teamIdOf } from "@/lib/team";
+import { slackAppOf } from "@/lib/teamSlack";
 
 /**
  * "Add to Slack": sends the person to Slack to pick a channel, for their
@@ -27,10 +28,12 @@ export async function GET(request: NextRequest) {
   } catch (e) {
     return back(e instanceof Error ? e.message : "Slack wasn't connected.");
   }
-  const { clientId } = await slackAppConfig();
+  // The team's own Slack app, for a person's channel and the team's alike.
+  const teamId = await teamIdOf(me.id);
+  const { clientId } = teamId ? await slackAppOf(teamId) : { clientId: "" };
   if (!clientId) {
     return back(
-      "Slack isn't set up on this site yet. Paste a webhook address instead."
+      "Your team hasn't set up its Slack app yet. Paste a webhook address instead."
     );
   }
   return NextResponse.redirect(
