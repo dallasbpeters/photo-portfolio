@@ -3,12 +3,16 @@ import { useId, useState, useTransition } from "react";
 import { checkMyFeed } from "@/app/actions";
 import { Alert } from "@/components/kit/Alert";
 import { Button } from "@/components/kit/Button";
+import { FeedFinder } from "./FeedFinder";
 
 /**
  * The person's own news feeds, on top of the company's stories: each a row
- * they can remove, and a box to add one. A feed is read before it is
- * added, so one that sends nothing never joins the list.
+ * they can remove, a search to find more (FeedFinder), and a box to add one
+ * by its address. A feed is read before it is added, so one that sends
+ * nothing never joins the list.
  */
+
+const MAX_FEEDS = 20;
 
 const WWW = /^www\./;
 
@@ -24,34 +28,52 @@ const shown = (address: string) => {
 export function MyFeeds({
   feeds,
   onChange,
+  topics,
 }: {
   feeds: string[];
   onChange: (feeds: string[]) => void;
+  /** The person's topics, offered as searches. */
+  topics: string[];
 }) {
   const id = useId();
   const [address, setAddress] = useState("");
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [checking, start] = useTransition();
 
-  const add = () =>
+  /** Reads the feed, then adds it. `fromBox` clears the address box. */
+  const addFeed = (feed: string, name: string | null, fromBox: boolean) =>
     start(async () => {
-      const clean = address.trim();
+      const clean = feed.trim();
       if (feeds.includes(clean)) {
         setNote({ ok: false, text: "That feed is on your list already." });
         return;
       }
+      if (feeds.length >= MAX_FEEDS) {
+        setNote({
+          ok: false,
+          text: `You have ${MAX_FEEDS} feeds, the most there can be. Remove one to add another.`,
+        });
+        return;
+      }
       const check = await checkMyFeed(clean);
       if (check.problem) {
-        setNote({ ok: false, text: check.problem });
+        setNote({
+          ok: false,
+          text: name ? `${name}: ${check.problem}` : check.problem,
+        });
         return;
       }
       onChange([...feeds, clean]);
-      setAddress("");
+      if (fromBox) {
+        setAddress("");
+      }
       setNote({
         ok: true,
-        text: `Added ${check.name ?? shown(clean)}: ${check.count} stories. They show on your Wire, under Your feeds.`,
+        text: `Added ${name ?? check.name ?? shown(clean)}: ${check.count} stories. They show on your Wire, under Your feeds.`,
       });
     });
+
+  const add = () => addFeed(address, null, true);
 
   return (
     <div className="form">
@@ -77,6 +99,15 @@ export function MyFeeds({
       ) : (
         <p className="hint">No feeds of your own yet.</p>
       )}
+      <FeedFinder
+        adding={checking}
+        feeds={feeds}
+        onAdd={(feed, name) => addFeed(feed, name, false)}
+        topics={topics}
+      />
+      {note ? (
+        <Alert title={note.text} variant={note.ok ? "primary" : "danger"} />
+      ) : null}
       <form
         className="feeds__add"
         onSubmit={(e) => {
@@ -85,7 +116,7 @@ export function MyFeeds({
         }}
       >
         <div className="field">
-          <label htmlFor={id}>Add a feed</label>
+          <label htmlFor={id}>Or add a feed by its address</label>
           <span className="field__hint">
             A news site's RSS, or a Substack: its address with /feed at the end,
             like https://name.substack.com/feed.
@@ -111,9 +142,6 @@ export function MyFeeds({
           </Button>
         </div>
       </form>
-      {note ? (
-        <Alert title={note.text} variant={note.ok ? "primary" : "danger"} />
-      ) : null}
     </div>
   );
 }

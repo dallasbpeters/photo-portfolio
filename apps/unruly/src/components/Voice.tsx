@@ -193,11 +193,13 @@ export function Voice({ profile: initial }: { profile: Profile }) {
       <Card title="Your news feeds">
         <p className="hint">
           Stories from these show on your Wire, beside the company's. Only you
-          see them.
+          see them. Search for newsletters and news sites, and add one with a
+          click.
         </p>
         <MyFeeds
           feeds={profile.feeds}
           onChange={(feeds) => update({ feeds })}
+          topics={profile.topics}
         />
       </Card>
       <Card title="How you write">

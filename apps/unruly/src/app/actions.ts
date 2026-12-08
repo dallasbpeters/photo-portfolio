@@ -8,6 +8,8 @@ import { baseURL, requireUser } from "@/lib/auth";
 import { toDraft } from "@/lib/data";
 import { sendEmail } from "@/lib/email";
 import { reviewEmail } from "@/lib/emails";
+import { searchFeeds } from "@/lib/feedSearch";
+import type { FeedHit } from "@/lib/feedSearchParse";
 import { logToPostHog } from "@/lib/posthog-logger";
 import { captureServerEvent } from "@/lib/posthog-server";
 import { teamIdOf } from "@/lib/team";
@@ -85,6 +87,15 @@ export async function checkMyFeed(address: string): Promise<FeedCheck> {
     name: stories[0]?.sources[0]?.name ?? null,
     problem: null,
   };
+}
+
+/**
+ * Feeds to add, found by words (Substack, Feedly, Google News, Hacker
+ * News) or by a site's address. Saves nothing: Add does, after a read.
+ */
+export async function findFeeds(query: string): Promise<FeedHit[]> {
+  await requireUser();
+  return searchFeeds(words(query, 200));
 }
 
 /** Tells every other admin a post is waiting for them. */

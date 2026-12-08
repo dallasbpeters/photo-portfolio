@@ -1,0 +1,54 @@
+/* Finding feeds on My Voice: a search, topic shortcuts, and a list of
+   results, each with its one Add at the right. */
+.finder {
+  display: grid;
+  gap: var(--space-5, 0.75rem);
+}
+
+.finder__search {
+  display: grid;
+  gap: var(--space-4, 0.5rem);
+}
+
+.finder__topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3, 0.375rem);
+  align-items: center;
+}
+
+.finder__results {
+  display: grid;
+  gap: var(--space-3, 0.375rem);
+}
+
+.finder__hits {
+  display: grid;
+  max-height: 28rem;
+  padding: 0;
+  margin: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.finder__hit {
+  display: flex;
+  gap: var(--space-4, 0.5rem);
+  align-items: center;
+  justify-content: space-between;
+  padding-block: var(--space-4, 0.5rem);
+  border-block-end: 1px solid var(--line);
+}
+
+.finder__about {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.finder__name,
+.finder__line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

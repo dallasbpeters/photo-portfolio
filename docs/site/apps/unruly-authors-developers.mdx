@@ -125,6 +125,20 @@ People connect their own Claude to their own account. Claude does the writing, o
 
 It can't post, send for review, or change My Voice. A person without a team whose plan is in force gets each tool's answer as a reason, not data. **Disconnect** on Integrations deletes that app's tokens.
 
+## Finding feeds
+
+**Find feeds** on My Voice (`src/lib/feedSearch.ts`, parsing in `feedSearchParse.ts`). Words search, in parallel, with 6 seconds each:
+
+| Source | How |
+| --- | --- |
+| Google News, Hacker News | Feeds made from the words: `news.google.com/rss/search?q=…`, `hnrss.org/newest?q=…&points=10` |
+| Substack | `substack.com/api/v1/top/search`: the publications behind the people and posts found. Feed: its own domain's `/feed`, or `<subdomain>.substack.com/feed`. |
+| News sites and blogs | Feedly's index, `cloud.feedly.com/v3/search/feeds`. `http` feeds are asked for over `https`. |
+
+An address finds the feed itself, a Substack's `/feed`, or the `<link rel="alternate">` feeds in the page's head. If it finds none and wasn't typed with `https://`, it is searched as words. A source that fails is left out. Adding still reads the feed first (`checkMyFeed`).
+
+<Note>Reddit refuses feed requests from servers, so it isn't a source.</Note>
+
 ## Stories come in through connectors
 
 Each source is a connector in `src/stories/connectors/`. The app uses the first one that is set up:
