@@ -227,8 +227,8 @@
   border: 0;
 }
 
-/* ---- Each story: its picture turned duotone in the kit's colours, ink
-   on most and red on every third, with a big number in its corner. */
+/* ---- Each story: its picture in its own colours, darkened toward the
+   bottom so the words read, with a big number in its corner. */
 
 .wire__slot {
   position: relative;
@@ -254,12 +254,6 @@
   padding-right: 4.5rem;
 }
 
-/* On a red card the red trust tag would vanish: paper there instead. */
-.wire__slot:nth-child(3n + 2) .card-page-article__header-1 {
-  color: var(--paper);
-  border-color: var(--paper);
-}
-
 .wire .wire__story {
   position: relative;
   overflow: hidden;
@@ -268,16 +262,12 @@
 }
 
 .wire .wire__story[data-picture] {
-  --duo: var(--ink);
   color: var(--paper);
-  background: var(--duo);
+  background: var(--ink);
 }
 
-.wire__slot:nth-child(3n + 2) .wire__story[data-picture] {
-  --duo: var(--red);
-}
-
-/* The picture, grey and hard, under its colour: a duotone. */
+/* The picture as it is, under a shade of ink that deepens toward the
+   words, so they read on any picture. */
 .wire .wire__story[data-picture]::before,
 .wire .wire__story[data-picture]::after {
   position: absolute;
@@ -288,23 +278,27 @@
 
 .wire .wire__story[data-picture]::before {
   background: var(--card-picture) center / cover no-repeat;
-  filter: grayscale(1) contrast(1.2) brightness(0.95);
-  transition: filter 240ms ease-out;
+  transition: transform 240ms ease-out;
 }
 
 .wire .wire__story[data-picture]::after {
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--duo) 55%, transparent),
-    var(--duo) 92%
+    color-mix(in srgb, var(--ink) 20%, transparent),
+    color-mix(in srgb, var(--ink) 85%, transparent) 75%
   );
-  mix-blend-mode: multiply;
 }
 
-/* On hover a little of the picture's own colour comes back. */
+/* On hover the picture moves in a little. */
 .wire .wire__story[data-picture]:hover::before,
 .wire .wire__story[data-picture]:focus-within::before {
-  filter: grayscale(0.4) contrast(1.1) brightness(1);
+  transform: scale(1.03);
+}
+
+/* The source tag, in paper: red would sink into a dark picture. */
+.wire__story[data-picture] .card-page-article__header-1 {
+  color: var(--paper);
+  border-color: var(--paper);
 }
 
 .wire__story[data-picture] .card-page-article__title,
@@ -319,5 +313,12 @@
 
   .wire__headline {
     font-size: 1.625rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wire .wire__story[data-picture]:hover::before,
+  .wire .wire__story[data-picture]:focus-within::before {
+    transform: none;
   }
 }

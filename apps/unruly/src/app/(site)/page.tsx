@@ -9,54 +9,56 @@ import { loadBrief } from "@/stories/load";
 export const dynamic = "force-dynamic";
 
 /**
- * The front door: what Unruly Authors is, the Wire as it looks this
- * morning (the real cards, not a picture of them), how a story becomes a
- * post, what it never does, and what a company gets. Someone signed in goes
- * straight to the Wire.
+ * The front door, written for the people who buy it: marketing,
+ * communications and sales leaders. What it is for the company, the Wire as
+ * it looks this morning (the real cards, not a picture of them), how a story
+ * becomes a post, the guardrails, and the controls an admin has. Someone
+ * signed in goes straight to the Wire.
  */
 
 const STEPS = [
   {
-    body: "The day's stories in your field, sorted into piles: read deeply, your buyers saw this, use in your content, know this exists. Each one says who is making the claim.",
+    body: "Each morning, the stories that matter in your market, sorted into what to read closely, what your buyers have already seen, and what to use in content. Every one names its source.",
     picture: SITE_PICTURES.wire,
-    title: "Read the Wire",
+    title: "Get the brief",
   },
   {
-    body: "Add what you've seen, push back, or explain it simply. You get a first draft built from the story's own words, with gaps only you can fill.",
+    body: "Pick an angle: add first-hand experience, push back, or explain it plainly. The first draft is built from the story's facts and the author's own voice, with gaps only they can fill.",
     picture: SITE_PICTURES.desk,
-    title: "Pick an angle",
+    title: "Draft in their voice",
   },
   {
-    body: "See how it reads in a LinkedIn feed, cut where LinkedIn cuts it. Then post. The app opens LinkedIn with your words in it, and you press Post.",
+    body: "Send it for review when your policy asks for it. See it exactly as LinkedIn will show it. Then the author publishes from their own account.",
     picture: SITE_PICTURES.post,
-    title: "Post it yourself",
+    title: "Approve and publish",
   },
 ];
 
 const RULES = [
   [
-    "Nothing posts on your behalf.",
-    "The last click is always yours, on LinkedIn.",
+    "Nothing posts automatically.",
+    "Every post is published by its author, from their own account.",
   ],
   [
-    "Every claim carries its stamp.",
-    "Independent lab, reporting, pre-print or vendor claim.",
+    "Every claim is labelled.",
+    "Independent lab, reporting, pre-print or vendor claim, visible before anyone writes a word.",
   ],
   [
-    "The source stays attached.",
-    "The story sits beside the draft from first word to last.",
+    "Sources stay attached.",
+    "The original story sits beside the draft from the first word to the last.",
   ],
   [
-    "A draft with gaps can't go out.",
-    "Nor can one that uses a word on your never-in-a-post list.",
+    "Restricted words never ship.",
+    "A draft with blanks, or with a word on the never-list (client names, unreleased products, pricing), can't go out.",
   ],
 ];
 
 const COMPANY = [
-  "Only your company's email domains can make an account.",
-  "Admins add people, make admins, block accounts and set new passwords.",
-  "Each author keeps a list of words that never go in a post: customer names, unannounced products, prices.",
-  "See everyone's role and how many drafts they have going.",
+  "Only your company's email domains can join.",
+  "Admins add people, assign roles and remove access in one click.",
+  "Review and approval before anything goes live, with alerts in Slack or Microsoft Teams.",
+  "See every author, their role, and the drafts they have in progress.",
+  "Per-seat pricing that grows with the team.",
 ];
 
 export default async function HomePage() {
@@ -72,21 +74,25 @@ export default async function HomePage() {
     <main className="site__main">
       <section className="hero">
         <div className="hero__words">
-          <p className="site__eyebrow">An Unruly Chain product</p>
+          <p className="site__eyebrow">
+            Employee thought leadership, without the risk
+          </p>
           <h1 className="site__title">
-            Post what you know. Under your own name.
+            Turn your experts into your most trusted voice.
           </h1>
           <p className="site__lede">
-            Every morning, the news in your field, each story stamped with who
-            is making the claim. Pick one, pick an angle, and finish a draft
-            that sounds like you. Then post it to LinkedIn yourself.
+            Buyers trust people more than logos. Unruly Authors gives the people
+            who know your market a sourced daily brief, a first draft in their
+            own voice, and an approval step your brand team controls. They post
+            under their own name. Your company earns credibility that ads can't
+            buy.
           </p>
           <div className="site__actions">
             <Button href="/sign-up" variant="primary">
-              Make an account
+              Start your team
             </Button>
-            <Button href="/features" variant="teritiary">
-              See what it does
+            <Button href="/pricing" variant="teritiary">
+              See pricing
             </Button>
           </div>
         </div>
@@ -104,10 +110,15 @@ export default async function HomePage() {
         className="site__band site__band--sunk"
       >
         <div className="site__head">
-          <p className="site__eyebrow">The Wire, this morning</p>
+          <p className="site__eyebrow">The daily brief, this morning</p>
           <h2 className="site__heading" id="wire-preview">
-            Who said it, and how far to trust it.
+            Every claim, stamped with who made it.
           </h2>
+          <p className="site__lede">
+            Your team reads one sourced brief: independent research, reporting,
+            pre-prints and vendor claims, each labelled, so nobody repeats a
+            sales pitch as fact.
+          </p>
         </div>
         {/* The real cards, as the app draws them; a preview, not a page to use. */}
         <div className="wire preview" inert>
@@ -124,7 +135,7 @@ export default async function HomePage() {
         <div className="site__head">
           <p className="site__eyebrow">How it works</p>
           <h2 className="site__heading" id="how">
-            One story. One angle. One post.
+            From headline to published post in minutes, not days.
           </h2>
         </div>
         <ol className="steps">
@@ -147,9 +158,9 @@ export default async function HomePage() {
 
       <section aria-labelledby="rules" className="site__band site__band--ink">
         <div className="site__head">
-          <p className="site__eyebrow">What it will not do</p>
+          <p className="site__eyebrow">Built for brand safety</p>
           <h2 className="site__heading" id="rules">
-            Rules it keeps, so your name stays yours.
+            Guardrails your legal team can sign off on.
           </h2>
         </div>
         <ul className="rules">
@@ -171,9 +182,11 @@ export default async function HomePage() {
           width={1024}
         />
         <div className="split__words">
-          <p className="site__eyebrow">For the company</p>
+          <p className="site__eyebrow">
+            For marketing and communications leaders
+          </p>
           <h2 className="site__heading" id="company">
-            The people who know the work, posting about it.
+            Scale your expertise without losing control.
           </h2>
           <ul className="ticks">
             {COMPANY.map((line) => (
@@ -188,11 +201,20 @@ export default async function HomePage() {
 
       <section className="site__band cta">
         <h2 className="site__heading">
-          Your people already know things worth saying.
+          Your experts already know what your market needs to hear.
         </h2>
-        <Button href="/sign-up" variant="primary">
-          Make an account
-        </Button>
+        <p className="site__lede">
+          Give them the brief, the draft and the guardrails. They bring the
+          judgement.
+        </p>
+        <div className="site__actions">
+          <Button href="/sign-up" variant="primary">
+            Start your team
+          </Button>
+          <Button href="/pricing" variant="teritiary">
+            See pricing
+          </Button>
+        </div>
       </section>
     </main>
   );

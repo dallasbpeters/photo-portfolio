@@ -8,7 +8,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const logos = await liveKitLogos();
   const icon = logos.icon ?? logos.avatar;
   return {
-    description: "Post what you know, under your own name.",
+    description:
+      "Employee thought leadership with guardrails: a sourced daily brief, drafts in each expert's own voice, and approval before anything goes live.",
     ...(icon ? { icons: { apple: icon, icon } } : {}),
     robots: { follow: false, index: false },
     title: "Unruly Authors",
