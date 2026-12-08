@@ -213,7 +213,7 @@
   display: grid;
   gap: var(--space-4, 0.5rem);
   align-content: start;
-  margin-block: var(--spacing-5);
+  margin-block: var(--space-5);
 }
 
 .step__number {
