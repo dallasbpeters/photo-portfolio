@@ -135,6 +135,19 @@ a {
   text-decoration: none;
 }
 
+/* Each link's icon and label, the icon in the label's own colour. */
+.nav__label {
+  display: inline-flex;
+  gap: var(--space-4, 0.625rem);
+  align-items: center;
+}
+
+.nav__icon {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
 .nav__count {
   font-weight: 500;
   font-variant-numeric: tabular-nums;

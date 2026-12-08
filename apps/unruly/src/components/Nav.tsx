@@ -3,26 +3,51 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { Button } from "@/components/kit/Button";
+import { NavIcon } from "@/components/kit/NavIcon";
+import type { NavIconName } from "@/components/kit/navIcons";
 import { authClient } from "@/lib/auth-client";
 
-const NAV = [
-  { href: "/wire", label: "The Wire", match: ["/wire"] },
-  { href: "/desk", label: "The Desk", match: ["/desk", "/drafts"] },
-  { href: "/published", label: "Published", match: ["/published"] },
-  { href: "/voice", label: "My Voice", match: ["/voice"] },
+interface NavItem {
+  href: string;
+  icon: NavIconName;
+  label: string;
+  match: string[];
+}
+
+const NAV: NavItem[] = [
+  { href: "/wire", icon: "wire", label: "The Wire", match: ["/wire"] },
+  {
+    href: "/desk",
+    icon: "desk",
+    label: "The Desk",
+    match: ["/desk", "/drafts"],
+  },
+  {
+    href: "/published",
+    icon: "published",
+    label: "Published",
+    match: ["/published"],
+  },
+  { href: "/voice", icon: "voice", label: "My Voice", match: ["/voice"] },
 ];
 
 /** Shown to admins only. The page checks again (requireAdmin). */
-const ADMIN = [
-  { href: "/review", label: "Review", match: ["/review"] },
-  { href: "/admin", label: "People", match: ["/admin$"] },
-  { href: "/admin/feed", label: "Feed", match: ["/admin/feed"] },
+const ADMIN: NavItem[] = [
+  { href: "/review", icon: "review", label: "Review", match: ["/review"] },
+  { href: "/admin", icon: "people", label: "People", match: ["/admin$"] },
+  { href: "/admin/feed", icon: "feed", label: "Feed", match: ["/admin/feed"] },
   {
     href: "/admin/integrations",
+    icon: "integrations",
     label: "Integrations",
     match: ["/admin/integrations"],
   },
-  { href: "/admin/billing", label: "Billing", match: ["/admin/billing"] },
+  {
+    href: "/admin/billing",
+    icon: "billing",
+    label: "Billing",
+    match: ["/admin/billing"],
+  },
 ];
 
 /** The side nav, its current screen marked, and signing out. */
@@ -61,7 +86,10 @@ export function Nav({
               href={item.href}
               variant={on(item) ? "panel-nav-active" : "panel-nav"}
             >
-              {item.label}
+              <span className="nav__label">
+                <NavIcon name={item.icon} />
+                {item.label}
+              </span>
               {item.href === "/desk" && open > 0 ? (
                 <span className="nav__count">{open}</span>
               ) : null}
@@ -79,7 +107,10 @@ export function Nav({
           type="button"
           variant="primary"
         >
-          Sign out
+          <span className="nav__label">
+            <NavIcon name="signOut" />
+            Sign out
+          </span>
         </Button>
         <p className="nav__foot-hint">An Unruly Chain product</p>
       </div>
