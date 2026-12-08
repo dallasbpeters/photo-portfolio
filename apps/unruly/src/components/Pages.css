@@ -97,6 +97,35 @@
   gap: var(--space-4, 0.5rem);
 }
 
+/* The person's own feeds: a row each, with Remove. */
+.feeds {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.feeds__item {
+  display: flex;
+  gap: var(--space-4, 0.5rem);
+  align-items: center;
+  justify-content: space-between;
+  padding-block: var(--space-3, 0.375rem);
+  border-block-end: 1px solid var(--line);
+}
+
+.feeds__address {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.feeds__add {
+  display: grid;
+  gap: var(--space-4, 0.5rem);
+}
+
 .words {
   display: grid;
   gap: var(--space-5, 0.75rem);

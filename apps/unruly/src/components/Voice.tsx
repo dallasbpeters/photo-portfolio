@@ -6,6 +6,7 @@ import "./Pages.css";
 import { Button } from "@/components/kit/Button";
 import { Card } from "@/components/kit/Card";
 import { Select } from "@/components/kit/Select";
+import { MyFeeds } from "./MyFeeds";
 
 /**
  * First run for each person, editable later: who they are, what their
@@ -187,6 +188,16 @@ export function Voice({ profile: initial }: { profile: Profile }) {
             </label>
           ))}
         </div>
+      </Card>
+      <Card title="Your news feeds">
+        <p className="hint">
+          Stories from these show on your Wire, beside the company's. Only you
+          see them.
+        </p>
+        <MyFeeds
+          feeds={profile.feeds}
+          onChange={(feeds) => update({ feeds })}
+        />
       </Card>
       <Card title="How you write">
         <label className="field">

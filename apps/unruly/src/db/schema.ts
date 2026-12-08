@@ -94,6 +94,9 @@ export const verification = pgTable(
 export const profile = pgTable("profile", {
   delivery: text("delivery").notNull().default("email"),
   deliveryTime: text("delivery_time").notNull().default("07:00"),
+  /** The person's own news feeds (RSS, Atom, a Substack's /feed), on top of
+   * the company's source: only they see these stories. */
+  feeds: jsonb("feeds").$type<string[]>().notNull().default([]),
   /** Words that must never appear in a post. */
   never: jsonb("never").$type<string[]>().notNull().default([]),
   role: text("role").notNull().default(""),

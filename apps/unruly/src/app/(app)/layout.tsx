@@ -4,7 +4,7 @@ import { KitLogo } from "@/components/kit/KitLogo";
 import { Nav } from "@/components/Nav";
 import { requireUser } from "@/lib/auth";
 import { myDrafts, myProfile } from "@/lib/data";
-import { loadBrief } from "@/stories/load";
+import { myBrief } from "@/stories/load";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +31,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const [profile, drafts, brief] = await Promise.all([
     myProfile(),
     myDrafts(),
-    loadBrief(),
+    myBrief(),
   ]);
   const open = drafts.filter((d) => d.status !== "posted").length;
   return (

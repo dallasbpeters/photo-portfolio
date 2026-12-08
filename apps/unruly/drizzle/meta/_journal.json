@@ -36,6 +36,13 @@
       "when": 1796690065703,
       "tag": "0004_integrations",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796693128062,
+      "tag": "0005_personal_feeds",
+      "breakpoints": true
     }
   ]
 }

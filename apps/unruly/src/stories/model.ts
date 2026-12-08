@@ -30,6 +30,8 @@ export interface StorySource {
 export interface Story {
   id: string;
   image: string | null;
+  /** From the person's own feeds, not the company's source. */
+  mine?: boolean;
   /** The headline that ties the day's stories together. */
   pattern: boolean;
   pile: Pile | null;

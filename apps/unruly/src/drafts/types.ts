@@ -18,6 +18,8 @@ export interface Profile {
   delivery: "email" | "slack" | "app";
   deliveryTime: string;
   email: string;
+  /** The person's own news feeds, on top of the company's source. */
+  feeds: string[];
   name: string;
   /** Words that must never appear in a post: names, products, prices. */
   never: string[];

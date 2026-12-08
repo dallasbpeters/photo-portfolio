@@ -9,6 +9,7 @@ import { toDraft } from "@/lib/data";
 import { sendEmail } from "@/lib/email";
 import { reviewEmail } from "@/lib/emails";
 import { emit } from "@/lib/webhooks";
+import { storiesFromFeeds } from "@/stories/load";
 
 /**
  * Every change the screens make, each checked against the signed-in
@@ -31,6 +32,57 @@ const list = (value: unknown) =>
     .slice(0, MAX_LIST);
 
 const newId = () => crypto.randomUUID();
+
+const HTTPS = /^https:\/\//i;
+const MAX_FEEDS = 20;
+
+/** A person's feed addresses: web addresses only, each once, 20 at most. */
+const feedList = (value: unknown) =>
+  [
+    ...new Set(
+      (Array.isArray(value) ? value : [])
+        .filter((v): v is string => typeof v === "string")
+        .map((v) => v.trim())
+        .filter((v) => HTTPS.test(v) && URL.canParse(v))
+    ),
+  ].slice(0, MAX_FEEDS);
+
+export interface FeedCheck {
+  count: number;
+  /** The feed's own name (its title), when it has one. */
+  name: string | null;
+  problem: string | null;
+}
+
+/**
+ * Reads one feed address, saving nothing: what the Add button checks before
+ * a feed joins the person's list.
+ */
+export async function checkMyFeed(address: string): Promise<FeedCheck> {
+  await requireUser();
+  const clean = address.trim();
+  if (!(HTTPS.test(clean) && URL.canParse(clean))) {
+    return {
+      count: 0,
+      name: null,
+      problem: "Paste the feed's whole address, starting with https://",
+    };
+  }
+  const stories = await storiesFromFeeds([clean]);
+  if (!stories.length) {
+    return {
+      count: 0,
+      name: null,
+      problem:
+        "No stories came from that address. Check it's a feed: for a site or a Substack, try its address with /feed at the end.",
+    };
+  }
+  return {
+    count: stories.length,
+    name: stories[0]?.sources[0]?.name ?? null,
+    problem: null,
+  };
+}
 
 /** Tells every other admin a post is waiting for them. */
 const askForReview = async (me: { id: string; name: string }, saved: Draft) => {
@@ -156,6 +208,7 @@ export async function saveProfile(patch: Partial<Profile>): Promise<void> {
     ...(patch.deliveryTime
       ? { deliveryTime: words(patch.deliveryTime, 5) }
       : {}),
+    ...(patch.feeds ? { feeds: feedList(patch.feeds) } : {}),
     ...(patch.never ? { never: list(patch.never) } : {}),
     ...(patch.role === undefined ? {} : { role: words(patch.role, 120) }),
     ...(patch.topics ? { topics: list(patch.topics) } : {}),

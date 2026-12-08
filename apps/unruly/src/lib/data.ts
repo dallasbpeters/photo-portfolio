@@ -63,6 +63,7 @@ export const myProfile = async (): Promise<Profile> => {
     delivery: delivery === "slack" || delivery === "app" ? delivery : "email",
     deliveryTime: row?.deliveryTime ?? "07:00",
     email: me.email,
+    feeds: row?.feeds ?? [],
     name: me.name,
     never: row?.never ?? [],
     role: row?.role ?? "",

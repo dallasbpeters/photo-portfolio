@@ -16,15 +16,19 @@ import { Card, type CardAction } from "@/components/kit/Card";
  * styles them; this adds only the picture and the headline face.
  */
 
-type Shown = "all" | Pile;
+type Shown = "all" | "mine" | Pile;
 
 const deskHref = (id: string, part = "") =>
   `/desk/${encodeURIComponent(id)}${part}`;
 
-const byline = (story: Story) =>
-  story.sources.length
+const byline = (story: Story) => {
+  if (story.mine) {
+    return `From ${story.sources[0]?.name ?? "your feeds"}`;
+  }
+  return story.sources.length
     ? `Written by AI from ${story.sources.length} ${story.sources.length === 1 ? "source" : "sources"}`
     : "Written by AI";
+};
 
 /** The story's picture behind the card, dimmed so its words read. */
 const picture = (story: Story): CSSProperties | undefined =>
@@ -89,9 +93,25 @@ export function Wire({ brief }: { brief: Brief }) {
   const [shown, setShown] = useState<Shown>("all");
   const pattern = brief.stories.find((s) => s.pattern);
   const rest = brief.stories.filter((s) => !s.pattern);
-  const listed = shown === "all" ? rest : rest.filter((s) => s.pile === shown);
-  const label = (pile: Shown) =>
-    pile === "all" ? `All (${rest.length})` : pile;
+  const mine = rest.filter((s) => s.mine);
+  const listed = (() => {
+    if (shown === "all") {
+      return rest;
+    }
+    return shown === "mine" ? mine : rest.filter((s) => s.pile === shown);
+  })();
+  const label = (pile: Shown) => {
+    if (pile === "all") {
+      return `All (${rest.length})`;
+    }
+    return pile === "mine" ? `Your feeds (${mine.length})` : pile;
+  };
+  // "Your feeds" shows once the person has stories of their own.
+  const tabs: Shown[] = [
+    "all",
+    ...(mine.length ? ["mine" as const] : []),
+    ...PILES,
+  ];
   return (
     <main className="screen wire">
       <div className="screen__head">
@@ -110,7 +130,7 @@ export function Wire({ brief }: { brief: Brief }) {
       ) : null}
       {pattern ? <PatternCard story={pattern} /> : null}
       <nav aria-label="Piles" className="tabs-primary wire__tabs">
-        {(["all", ...PILES] as Shown[]).map((pile) => (
+        {tabs.map((pile) => (
           <button
             aria-current={shown === pile ? "page" : undefined}
             className="tabs-primary__tab"

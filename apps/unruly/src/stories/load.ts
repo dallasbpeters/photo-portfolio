@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { myProfile } from "@/lib/data";
 import { type FeedConfig, feedConfig } from "@/lib/settings";
 import { feedConnector } from "./connectors/feed";
 import { postgresConnector } from "./connectors/postgres";
@@ -79,5 +80,36 @@ export const loadBrief = cache(async (): Promise<Brief> => {
   return briefFrom(chosenConnector(config), config);
 });
 
+/** The person's own feeds, read as news feeds; a feed that fails is skipped. */
+export const storiesFromFeeds = async (feeds: string[]): Promise<Story[]> => {
+  if (!feeds.length) {
+    return [];
+  }
+  try {
+    const stories = await feedConnector.load({
+      url: feeds.join("\n"),
+    } as FeedConfig);
+    return stories.map((s) => ({ ...withPicture(s), mine: true }));
+  } catch {
+    return [];
+  }
+};
+
+/**
+ * The signed-in person's Wire: the company's stories and, on top, their own
+ * feeds, newest first; a story both carry is shown once, as the company's.
+ */
+export const myBrief = cache(async (): Promise<Brief> => {
+  const [brief, profile] = await Promise.all([loadBrief(), myProfile()]);
+  const own = await storiesFromFeeds(profile.feeds);
+  if (!own.length) {
+    return brief;
+  }
+  const seen = new Set(brief.stories.map((s) => s.id));
+  const stories = [...brief.stories, ...own.filter((s) => !seen.has(s.id))];
+  stories.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  return { ...brief, stories };
+});
+
 export const findStory = async (id: string) =>
-  (await loadBrief()).stories.find((s) => s.id === id) ?? null;
+  (await myBrief()).stories.find((s) => s.id === id) ?? null;
