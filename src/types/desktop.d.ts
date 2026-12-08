@@ -14,6 +14,29 @@ interface DesktopCapture {
   width: number;
 }
 
+/** A file in a kit's Logos folder: its name, its sha256, its size. */
+interface KitSyncFile {
+  name: string;
+  sha: string;
+  size: number;
+}
+
+/** Brand kits as folders in ~/Brand Kits (electron/kitSync.mjs). */
+interface KitSyncBridge {
+  list: (kit: string) => Promise<{ files: KitSyncFile[]; manifest: unknown }>;
+  onChange: (
+    handler: (change: { kit: string; name: string }) => void
+  ) => () => void;
+  /** The file's bytes, as base64. */
+  read: (kit: string, name: string) => Promise<string>;
+  /** Opens the kit's Logos folder, or ~/Brand Kits, in Finder. */
+  reveal: (kit?: string) => Promise<void>;
+  root: () => Promise<string>;
+  saveManifest: (kit: string, manifest: unknown) => Promise<void>;
+  /** Writes the file from base64; resolves to its sha256. */
+  write: (kit: string, name: string, base64: string) => Promise<string>;
+}
+
 interface PhotosDesktop {
   /**
    * Screenshots one of the page's own <webview>s by its web contents id.
@@ -23,6 +46,8 @@ interface PhotosDesktop {
   captureWebview?: (id: number) => Promise<DesktopCapture>;
   /** Drops the stored Google tokens so the next request asks for consent. */
   forgetGoogleToken: () => Promise<void>;
+  /** Brand kits as folders on the Mac. Missing from older builds. */
+  kitSync?: KitSyncBridge;
   /**
    * A native notification; clicking it focuses the window and calls the
    * `onNotificationClick` handler with `url`. Missing from older builds.

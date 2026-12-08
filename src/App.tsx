@@ -92,6 +92,16 @@ const ProposalPage = lazyRoute(() =>
 );
 
 /** Deliberately blank: a spinner that flashes for 80ms reads worse than nothing. */
+/**
+ * ~/Brand Kits kept in step with the kits: only inside the desktop app,
+ * loaded only there, so the site's visitors never download it.
+ */
+const KitSync = lazyRoute(() =>
+  import("./boards/brand/kitSync/KitSync").then((m) => ({
+    default: m.KitSync,
+  }))
+);
+
 const RouteFallback = () => (
   <div aria-hidden className="min-h-screen bg-background" />
 );
@@ -101,6 +111,11 @@ export default function App() {
     <SiteSettingsProvider>
       <BrowserRouter>
         <SiteUiMarker />
+        {window.photosDesktop?.kitSync ? (
+          <Suspense fallback={null}>
+            <KitSync />
+          </Suspense>
+        ) : null}
         <Suspense fallback={<RouteFallback />}>
           <Routes>
             <Route element={<HomePage />} path="/" />

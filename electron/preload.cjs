@@ -21,6 +21,26 @@ contextBridge.exposeInMainWorld("photosDesktop", {
   /** Drops the stored Google tokens so the next request asks for consent. */
   forgetGoogleToken: () => ipcRenderer.invoke("google:forget"),
   /**
+   * Brand kits as folders in ~/Brand Kits (kitSync.mjs): list, read and
+   * write a kit's logo files, keep its sync record, show it in Finder, and
+   * hear when a file changes there.
+   */
+  kitSync: {
+    list: (kit) => ipcRenderer.invoke("kitsync:list", kit),
+    onChange: (handler) => {
+      const listener = (_event, change) => handler(change);
+      ipcRenderer.on("kitsync:changed", listener);
+      return () => ipcRenderer.removeListener("kitsync:changed", listener);
+    },
+    read: (kit, name) => ipcRenderer.invoke("kitsync:read", kit, name),
+    reveal: (kit) => ipcRenderer.invoke("kitsync:reveal", kit),
+    root: () => ipcRenderer.invoke("kitsync:root"),
+    saveManifest: (kit, manifest) =>
+      ipcRenderer.invoke("kitsync:manifest", kit, manifest),
+    write: (kit, name, base64) =>
+      ipcRenderer.invoke("kitsync:write", kit, name, base64),
+  },
+  /**
    * A native notification. Web Push has no push service inside Electron, so
    * the admin's bell shows new activity through this instead.
    */

@@ -12,6 +12,7 @@ import {
 } from "../../../config/brandKit.js";
 import { docsSlugOf } from "../../../config/docsSite.js";
 import { withLinkedPalette } from "../../../config/kitComponentLink.js";
+import { KitFolderButton } from "../../boards/brand/kitSync/KitFolderButton";
 import { useProofBoard } from "../../boards/brand/useProofBoard";
 import type { BrandKit } from "../../services/brandKitService";
 import { Button } from "../ui/button";
@@ -309,6 +310,7 @@ export function KitEditor({
               onProof={proofHandlerFor(kit)}
             />
             <BrandKitLogoLink doc={doc} kitId={kit.id} setDoc={setDoc} />
+            <KitFolderButton kitName={kit.name} />
           </div>
         )}
         {block(

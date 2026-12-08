@@ -38,6 +38,7 @@ import {
 } from "electron";
 import { registerContextMenu } from "./contextMenu.mjs";
 import { forgetGoogleToken, requestGoogleToken } from "./googleAuth.mjs";
+import { registerKitSync } from "./kitSync.mjs";
 import { guardWebviews, registerLiveBrowser } from "./liveBrowser.mjs";
 import { signInThroughBrowser } from "./siteSignIn.mjs";
 
@@ -443,6 +444,15 @@ const createWindow = () => {
 
 let bridge;
 
+/** A failed sync is logged, never fatal: the window opens either way. */
+const startKitSync = async () => {
+  try {
+    await registerKitSync(isInsideSite);
+  } catch (error) {
+    console.warn(`[kit-sync] ${error.message}`);
+  }
+};
+
 app.whenReady().then(() => {
   // The default menu is built from the process name, so rebuild it after
   // setName — otherwise the first menu still says "Electron".
@@ -462,6 +472,8 @@ app.whenReady().then(() => {
   registerNotifications();
   registerTitleBar();
   registerLiveBrowser(isInsideSite);
+  // ~/Brand Kits, kept in step with the site's kits (kitSync.mjs).
+  startKitSync();
   bridge = startBridge();
   createWindow();
   app.on("activate", () => {
