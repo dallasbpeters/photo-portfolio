@@ -5,9 +5,9 @@ import { SITE_PICTURES } from "@/components/site/pictures";
 export const metadata: Metadata = { title: "Features · Unruly Authors" };
 
 /**
- * Every part of Unruly Authors, for the people who buy it: a grid of what
- * each part does, each with a picture at its column's width (not the page's),
- * then the guardrails. Nothing
+ * Every part of Unruly Authors, for the people who buy it: a two-column
+ * grid of pictures, edge to edge, each with what that part does laid over
+ * it; then the guardrails. Nothing
  * here is promised that the app doesn't do.
  */
 
@@ -134,16 +134,18 @@ export default function FeaturesPage() {
                 src={f.picture}
                 width={1024}
               />
-              <p className="feature__number">
-                {String(i + 1).padStart(2, "0")}
-              </p>
-              <h2 className="feature__title">{f.title}</h2>
-              <p className="feature__summary">{f.summary}</p>
-              <ul className="ticks feature__list">
-                {f.lines.map((line) => (
-                  <li key={line}>{line}</li>
-                ))}
-              </ul>
+              <div className="feature__words">
+                <p className="feature__number">
+                  {String(i + 1).padStart(2, "0")}
+                </p>
+                <h2 className="feature__title">{f.title}</h2>
+                <p className="feature__summary">{f.summary}</p>
+                <ul className="ticks feature__list">
+                  {f.lines.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </div>
             </li>
           ))}
         </ol>
