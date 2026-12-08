@@ -8,9 +8,8 @@ import type { CSSProperties, ReactNode } from "react";
  * sample; here its parts are filled in — the label, the text, the actions
  * and the byline — so the app uses the kit's card rather than a copy of it.
  *
- * - "plain" (the default): the kit's Card — a box with an optional title,
- *   holding anything, a form included. The Unruly Authors kit has no Card
- *   style yet, so it is unstyled until one is added in the kit editor.
+ * - "plain" (the default): the kit's Plain card (card-plain) — a box with
+ *   an optional title, holding anything, a form included.
  * - "article-title": the Article Title card (the pattern of the day).
  * - "page-article": the Page Article card (a story).
  */
@@ -89,27 +88,21 @@ export function Card({
   if (variant === "plain") {
     return (
       <article
-        className={className ? `card ${className}` : "card"}
+        className={className ? `card-plain ${className}` : "card-plain"}
         style={style}
         {...rest}
       >
-        <div className="card__slots">
+        <div className="card-plain__slots">
           {title ? (
-            <div
-              className="card__slot"
-              data-led
-              data-slot="header"
-              style={SLOT}
-            >
-              <div className="card__lead card__text">
-                <Heading className="card__title">{title}</Heading>
+            <div className="card-plain__slot" data-led data-slot="header">
+              <div className="card-plain__lead card-plain__text">
+                <Heading className="card-plain__title">{title}</Heading>
               </div>
             </div>
           ) : null}
-          <div className="card__slot" data-slot="body" style={SLOT}>
+          <div className="card-plain__slot" data-slot="body">
             <div
-              className="card__items"
-              data-fill
+              className="card-plain__items"
               data-layout="column"
               style={{ gap: "8px" }}
             >
