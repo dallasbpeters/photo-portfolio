@@ -368,3 +368,11 @@ textarea.input {
 .select-primary__positioner .select-primary__list {
   min-width: max(var(--anchor-width, 100%), 9rem);
 }
+
+/* Every tab bar runs the full width of what holds it, in a card or a grid
+   column as much as on the page; the kit sets each tab's look. */
+.tabs-primary {
+  align-self: stretch;
+  justify-self: stretch;
+  width: 100%;
+}
