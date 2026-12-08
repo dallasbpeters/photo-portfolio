@@ -3,8 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { Button } from "@/components/kit/Button";
-import { NavIcon } from "@/components/kit/NavIcon";
-import type { NavIconName } from "@/components/kit/navIcons";
+import { NavIcon, type NavIconName } from "@/components/kit/NavIcon";
 import { authClient } from "@/lib/auth-client";
 
 interface NavItem {

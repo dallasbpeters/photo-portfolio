@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "installCommand": "npx -y pnpm@11.28.7 install --frozen-lockfile",
+  "installCommand": "npx -y pnpm@11.28.7 config set //npm.hugeicons.com/:_authToken \"$HUGEICONS_TOKEN\" && npx -y pnpm@11.28.7 install --frozen-lockfile",
   "buildCommand": "{ [ \"$VERCEL_ENV\" != production ] || pnpm db:migrate; } && pnpm build",
   "ignoreCommand": "git diff --quiet HEAD^ HEAD -- ."
 }
