@@ -99,12 +99,15 @@ const ICONS = {
 export function LinkedInPreview({
   article,
   name,
+  placeholder,
   role,
   text,
 }: {
   /** The story the post links, drawn as LinkedIn's link card. */
   article?: LinkedArticle | null;
   name: string;
+  /** Shown, quieter, while there is no text yet. */
+  placeholder?: string;
   role: string;
   text: string;
 }) {
@@ -138,8 +141,8 @@ export function LinkedInPreview({
             <Icon d={ICONS.close} />
           </span>
         </header>
-        <p className="li__text">
-          {withLinks(visible)}
+        <p className="li__text" data-empty={text.trim() ? undefined : ""}>
+          {text.trim() ? withLinks(visible) : (placeholder ?? null)}
           {folded ? (
             <>
               {"…"}

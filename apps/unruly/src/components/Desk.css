@@ -1,63 +1,69 @@
-.desk__layout {
-  display: grid;
-  grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
-  gap: var(--space-8, 2rem);
-  align-items: start;
-}
-
-/* ---- The source, beside the draft. */
+/* ---- The story, one band across the top: picture, words, bias check. */
 
 .source {
-  position: sticky;
-  top: 4.5rem;
   display: grid;
-  gap: var(--space-5, 0.75rem);
-  padding: 1.25rem;
+  grid-template-columns: 14rem minmax(0, 1fr) minmax(14rem, 18rem);
+  gap: var(--space-7, 1.5rem);
+  align-items: start;
+  padding: var(--space-6, 1.25rem);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
+}
+
+.source__image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.source__body {
+  display: grid;
+  gap: var(--space-4, 0.5rem);
+  min-width: 0;
 }
 
 .source__meta {
   display: flex;
   gap: var(--space-5, 0.75rem);
   align-items: center;
-  justify-content: space-between;
   font-variant-numeric: tabular-nums;
-}
-
-.source__image {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  border-radius: 4px;
 }
 
 .source__title {
   margin: 0;
   font-family: var(--display);
-  font-size: 1.375rem;
+  font-size: 1.75rem;
   font-weight: 700;
-  line-height: 1;
+  line-height: 1.05;
 }
 
 .source__summary {
   margin: 0;
   font-size: 0.9375rem;
+  line-height: 1.5;
   color: var(--ink-soft);
 }
 
-.source__list {
-  padding-inline-start: var(--space-6, 1.1rem);
-  margin: 0;
+.source__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4, 0.5rem) var(--space-5, 0.75rem);
+  align-items: center;
   font-size: 0.875rem;
+}
+
+.source__link {
+  color: inherit;
 }
 
 .bias {
   display: grid;
   gap: var(--space-4, 0.5rem);
-  padding-top: var(--space-5, 0.75rem);
-  border-top: 1px solid var(--line);
+  padding-inline-start: var(--space-6, 1.25rem);
+  border-inline-start: 1px solid var(--line);
 }
 
 .bias__title {
@@ -76,50 +82,56 @@
   font-size: 0.875rem;
 }
 
-/* ---- Angles. */
+/* ---- Below: writing on the left, LinkedIn on the right, from the start. */
 
 .desk__work {
   display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(18rem, 2fr);
   gap: var(--space-8, 2rem);
+  align-items: start;
+}
+
+.desk__write {
+  display: grid;
+  gap: var(--space-6, 1rem);
   min-width: 0;
 }
 
-.angles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-5, 0.75rem);
-  padding: 0;
-  margin: 0;
-  border: 0;
+.desk__preview {
+  position: sticky;
+  top: 4.5rem;
 }
 
-.angles legend {
-  margin-bottom: var(--space-5, 0.75rem);
+/* ---- Angles, before a draft: a card each, with the line it opens on. */
+
+.angles {
+  display: grid;
+  gap: var(--space-4, 0.5rem);
+}
+
+.angles__list {
+  display: grid;
+  gap: var(--space-4, 0.5rem);
 }
 
 .angle {
   display: grid;
   gap: var(--space-2, 0.25rem);
-  align-content: start;
-  padding: var(--space-5, 0.75rem);
+  padding: var(--space-5, 0.875rem) var(--space-6, 1rem);
+  font: inherit;
+  color: inherit;
+  text-align: start;
   cursor: pointer;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
 
-.angle input {
-  position: absolute;
-  pointer-events: none;
-  opacity: 0;
-}
-
-.angle:has(input:checked) {
+.angle:hover {
   border-color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--ink);
 }
 
-.angle:has(input:focus-visible) {
+.angle:focus-visible {
   outline: 2px solid var(--red);
   outline-offset: 2px;
 }
@@ -135,6 +147,13 @@
   color: var(--ink-soft);
 }
 
+.angle__line {
+  margin-top: var(--space-2, 0.25rem);
+  font-size: 0.875rem;
+  font-style: italic;
+  color: var(--muted);
+}
+
 /* ---- The draft. */
 
 .draft {
@@ -148,18 +167,6 @@
   align-items: baseline;
   justify-content: space-between;
   font-variant-numeric: tabular-nums;
-}
-
-.draft__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(16rem, 2fr);
-  gap: var(--space-7, 1.5rem);
-  align-items: start;
-}
-
-.draft__edit {
-  display: grid;
-  gap: var(--space-5, 0.75rem);
 }
 
 .editor {
@@ -256,18 +263,29 @@
 }
 
 @media (max-width: 64rem) {
-  .desk__layout,
-  .draft__grid {
+  .source {
+    grid-template-columns: 10rem minmax(0, 1fr);
+  }
+
+  .bias {
+    grid-column: 1 / -1;
+    padding-block-start: var(--space-5, 0.75rem);
+    padding-inline-start: 0;
+    border-block-start: 1px solid var(--line);
+    border-inline-start: 0;
+  }
+
+  .desk__work {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .source {
+  .desk__preview {
     position: static;
   }
 }
 
 @media (max-width: 40rem) {
-  .angles {
+  .source {
     grid-template-columns: minmax(0, 1fr);
   }
 }

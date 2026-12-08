@@ -26,30 +26,63 @@ const SAVE_AFTER_MS = 700;
 const shareUrl = (text: string) =>
   `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(text)}`;
 
-function Angles({
+const firstLine = (story: Story, angle: string) =>
+  firstDraft(story, angle)
+    .split("\n")
+    .find((l) => l.trim()) ?? "";
+
+/** Before a draft: each angle as a card, with the line it would open on. */
+function AngleCards({
+  onPick,
+  story,
+}: {
+  onPick: (id: string) => void;
+  story: Story;
+}) {
+  return (
+    <section aria-label="Pick an angle" className="angles">
+      <h2 className="heading">Pick an angle</h2>
+      <p className="hint">Each writes a first draft you then make your own.</p>
+      <div className="angles__list">
+        {ANGLES.map((a) => (
+          <button
+            className="angle"
+            key={a.id}
+            onClick={() => onPick(a.id)}
+            type="button"
+          >
+            <span className="angle__label">{a.label}</span>
+            <span className="angle__use">{a.use}</span>
+            <span className="angle__line">“{firstLine(story, a.id)}”</span>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** With a draft: the angles as the kit's tabs, to start again from another. */
+function AngleTabs({
   angle,
   onPick,
 }: {
-  angle: string | null;
+  angle: string;
   onPick: (id: string) => void;
 }) {
   return (
-    <fieldset className="angles">
-      <legend className="heading">Pick an angle</legend>
+    <nav aria-label="Angle" className="tabs-primary">
       {ANGLES.map((a) => (
-        <label className="angle" key={a.id}>
-          <input
-            checked={angle === a.id}
-            name="angle"
-            onChange={() => onPick(a.id)}
-            type="radio"
-            value={a.id}
-          />
-          <span className="angle__label">{a.label}</span>
-          <span className="angle__use">{a.use}</span>
-        </label>
+        <button
+          aria-current={angle === a.id ? "page" : undefined}
+          className="tabs-primary__tab"
+          key={a.id}
+          onClick={() => angle !== a.id && onPick(a.id)}
+          type="button"
+        >
+          {a.label}
+        </button>
       ))}
-    </fieldset>
+    </nav>
   );
 }
 
@@ -223,76 +256,75 @@ function Writing({
   };
   const ready = canPost(checks);
   const savedLabel = saving ? "Saving…" : "Saved";
+  const preview = (
+    <LinkedInPreview
+      article={
+        story
+          ? { image: story.image, title: story.title, url: story.url }
+          : null
+      }
+      name={profile.name}
+      placeholder="Pick an angle, and your first draft shows here as LinkedIn will show it."
+      role={profile.role}
+      text={text}
+    />
+  );
   return (
     <div className="desk__work">
-      {story ? <Angles angle={draft?.angle ?? null} onPick={pick} /> : null}
-      {draft && !draft.id ? (
-        <p className="hint">Writing a first draft…</p>
-      ) : null}
-      {draft?.id ? (
-        <section aria-label="Your draft" className="draft">
-          <div className="draft__head">
-            <h2 className="heading">Your draft</h2>
-            <span className="hint">
-              {draft.status === "in-review" ? "In review · " : ""}
-              {draft.status === "posted" ? "Posted · " : ""}
-              {error ?? savedLabel}
-            </span>
-          </div>
-          <div className="draft__grid">
-            <div className="draft__edit">
-              <PostEditor
-                onChange={(next) => change(input({ text: next }))}
-                text={text}
-              />
-              <ul aria-label="Checks" className="checks">
-                {checks.map((c) => (
-                  <li className="check" data-level={c.level} key={c.id}>
-                    {c.text}
-                  </li>
-                ))}
-              </ul>
+      <div className="desk__write">
+        {story && !draft ? <AngleCards onPick={pick} story={story} /> : null}
+        {draft && !draft.id ? (
+          <p className="hint">Writing a first draft…</p>
+        ) : null}
+        {draft?.id ? (
+          <section aria-label="Your draft" className="draft">
+            {story ? <AngleTabs angle={draft.angle} onPick={pick} /> : null}
+            <div className="draft__head">
+              <h2 className="heading">Your draft</h2>
+              <span className="hint">
+                {draft.status === "in-review" ? "In review · " : ""}
+                {draft.status === "posted" ? "Posted · " : ""}
+                {error ?? savedLabel}
+              </span>
             </div>
-            <LinkedInPreview
-              article={
-                story
-                  ? { image: story.image, title: story.title, url: story.url }
-                  : null
-              }
-              name={profile.name}
-              role={profile.role}
+            <PostEditor
+              onChange={(next) => change(input({ text: next }))}
               text={text}
             />
-          </div>
-          <DraftActions
-            asking={asking}
-            copied={copied}
-            onCopy={copy}
-            onNotYet={() => setAsking(false)}
-            onPost={post}
-            onPosted={() => {
-              change(input({ status: "posted" }), true);
-              setAsking(false);
-              router.push("/published");
-            }}
-            onReview={() =>
-              change(
-                input({
-                  status: draft.status === "in-review" ? "draft" : "in-review",
-                }),
-                true
-              )
-            }
-            ready={ready}
-            status={draft.status}
-          />
-        </section>
-      ) : null}
-      {draft ? null : (
-        <Alert>
-          Pick an angle and a first draft is written for you to edit.
-        </Alert>
-      )}
+            <ul aria-label="Checks" className="checks">
+              {checks.map((c) => (
+                <li className="check" data-level={c.level} key={c.id}>
+                  {c.text}
+                </li>
+              ))}
+            </ul>
+            <DraftActions
+              asking={asking}
+              copied={copied}
+              onCopy={copy}
+              onNotYet={() => setAsking(false)}
+              onPost={post}
+              onPosted={() => {
+                change(input({ status: "posted" }), true);
+                setAsking(false);
+                router.push("/published");
+              }}
+              onReview={() =>
+                change(
+                  input({
+                    status:
+                      draft.status === "in-review" ? "draft" : "in-review",
+                  }),
+                  true
+                )
+              }
+              ready={ready}
+              status={draft.status}
+            />
+          </section>
+        ) : null}
+      </div>
+      <div className="desk__preview">{preview}</div>
     </div>
   );
 }
@@ -321,29 +353,22 @@ export function Desk({
     <main className="screen desk">
       <div className="screen__head">
         <h1 className="title">The Desk</h1>
-        <p className="lede">
-          Check the source, pick an angle, and make the draft sound like you.
-          Nothing posts until you press Post.
-        </p>
+        <p className="lede">Nothing posts until you press Post, on LinkedIn.</p>
       </div>
-      <div className="desk__layout">
-        {story ? (
-          <SourcePanel story={story} />
-        ) : (
-          <aside className="source">
-            <p className="hint">
-              The story “{draft?.storyTitle}” has left today's brief. The draft
-              is kept.
-            </p>
-          </aside>
-        )}
-        <Writing
-          initial={draft}
-          key={draft?.id ?? story?.id}
-          profile={profile}
-          story={story}
-        />
-      </div>
+      {story ? (
+        <SourcePanel story={story} />
+      ) : (
+        <Alert>
+          The story “{draft?.storyTitle}” has left today's brief. The draft is
+          kept.
+        </Alert>
+      )}
+      <Writing
+        initial={draft}
+        key={draft?.id ?? story?.id}
+        profile={profile}
+        story={story}
+      />
     </main>
   );
 }

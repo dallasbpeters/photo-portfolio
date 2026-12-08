@@ -120,6 +120,11 @@
   white-space: pre-wrap;
 }
 
+.li__text[data-empty] {
+  font-style: italic;
+  color: var(--li-soft);
+}
+
 .li__link {
   font-weight: 600;
   color: var(--li-blue);
