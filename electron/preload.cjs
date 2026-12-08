@@ -40,8 +40,18 @@ contextBridge.exposeInMainWorld("photosDesktop", {
       ipcRenderer.on("kitsync:settings", listener);
       return () => ipcRenderer.removeListener("kitsync:settings", listener);
     },
+    /** Any folder of a kit: "Logos" or "Sounds". */
+    parts: {
+      list: (kit, part) => ipcRenderer.invoke("kitsync:part-list", kit, part),
+      read: (kit, part, name) =>
+        ipcRenderer.invoke("kitsync:part-read", kit, part, name),
+      saveManifest: (kit, part, manifest) =>
+        ipcRenderer.invoke("kitsync:part-manifest", kit, part, manifest),
+      write: (kit, part, name, base64) =>
+        ipcRenderer.invoke("kitsync:part-write", kit, part, name, base64),
+    },
     read: (kit, name) => ipcRenderer.invoke("kitsync:read", kit, name),
-    reveal: (kit) => ipcRenderer.invoke("kitsync:reveal", kit),
+    reveal: (kit, part) => ipcRenderer.invoke("kitsync:reveal", kit, part),
     root: () => ipcRenderer.invoke("kitsync:root"),
     saveManifest: (kit, manifest) =>
       ipcRenderer.invoke("kitsync:manifest", kit, manifest),

@@ -2,6 +2,7 @@
  * Brand kits as folders on this Mac, like Air's desktop sync.
  *
  *   <folder>/<kit name>/Logos/<logo name>.svg
+ *   <folder>/<kit name>/Sounds/<track name>.mp3
  *
  * The folder (~/Brand Kits unless chosen), whether it syncs at all, and
  * which kits, are each person's settings (kitSettings below).
@@ -23,9 +24,20 @@ import path from "node:path";
 import { app, BrowserWindow, dialog, ipcMain, shell } from "electron";
 
 const LOGOS = "Logos";
-const MANIFEST = ".kit-sync.json";
-/** Bigger than any logo; a file past this is left alone. */
-const MAX_BYTES = 20 * 1024 * 1024;
+const SOUNDS = "Sounds";
+/** Each synced folder, its sync record, and the biggest file it takes. */
+const PARTS = {
+  [LOGOS]: { manifest: ".kit-sync.json", maxBytes: 20 * 1024 * 1024 },
+  // A WAV runs to tens of megabytes.
+  [SOUNDS]: { manifest: ".kit-sync-sounds.json", maxBytes: 120 * 1024 * 1024 },
+};
+/** A part the page names, or an error: never a path of its own. */
+const partOf = (part) => {
+  if (!Object.hasOwn(PARTS, part)) {
+    throw new Error("That isn't a folder kit sync keeps.");
+  }
+  return part;
+};
 /** Saves land as a burst of events; one report per file once it settles. */
 const SETTLE_MS = 700;
 const UNSAFE = /[^\p{L}\p{N} ._()&'+,-]+/gu;
@@ -96,17 +108,18 @@ const under = (...parts) => {
 
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
-const logosDir = (kit) => under(safeName(kit), LOGOS);
+const dirOf = (kit, part = LOGOS) => under(safeName(kit), partOf(part));
 
-const list = async (kit) => {
-  const dir = logosDir(kit);
+const list = async (kit, part = LOGOS) => {
+  const dir = dirOf(kit, part);
+  const { manifest: manifestFile, maxBytes } = PARTS[part];
   await mkdir(dir, { recursive: true });
   const names = (await readdir(dir)).filter((n) => !n.startsWith("."));
   const entries = await Promise.all(
     names.map(async (name) => {
       const full = path.join(dir, name);
       const info = await stat(full);
-      if (!info.isFile() || info.size > MAX_BYTES) {
+      if (!info.isFile() || info.size > maxBytes) {
         return null;
       }
       return { name, sha: sha(await readFile(full)), size: info.size };
@@ -116,7 +129,7 @@ const list = async (kit) => {
   let manifest = null;
   try {
     manifest = JSON.parse(
-      await readFile(under(safeName(kit), MANIFEST), "utf8")
+      await readFile(under(safeName(kit), manifestFile), "utf8")
     );
   } catch {
     manifest = null;
@@ -124,29 +137,31 @@ const list = async (kit) => {
   return { files, manifest };
 };
 
-const read = async (kit, name) =>
-  (await readFile(path.join(logosDir(kit), safeName(name)))).toString("base64");
+const read = async (kit, name, part = LOGOS) =>
+  (await readFile(path.join(dirOf(kit, part), safeName(name)))).toString(
+    "base64"
+  );
 
-const write = async (kit, name, base64) => {
+const write = async (kit, name, base64, part = LOGOS) => {
   const bytes = Buffer.from(String(base64), "base64");
-  if (bytes.length > MAX_BYTES) {
+  if (bytes.length > PARTS[partOf(part)].maxBytes) {
     throw new Error("That file is too big to sync.");
   }
-  const dir = logosDir(kit);
+  const dir = dirOf(kit, part);
   await mkdir(dir, { recursive: true });
   await writeFile(path.join(dir, safeName(name)), bytes);
   return sha(bytes);
 };
 
-const saveManifest = async (kit, manifest) => {
+const saveManifest = async (kit, manifest, part = LOGOS) => {
   await mkdir(under(safeName(kit)), { recursive: true });
   await writeFile(
-    under(safeName(kit), MANIFEST),
+    under(safeName(kit), PARTS[partOf(part)].manifest),
     JSON.stringify(manifest, null, 2)
   );
 };
 
-/** Tells the site's windows that a file in a kit's Logos folder changed. */
+/** Tells the site's windows that a file in a kit's synced folder changed. */
 let watcher = null;
 
 const watchRoot = (isInsideSite) => {
@@ -156,26 +171,29 @@ const watchRoot = (isInsideSite) => {
     return;
   }
   const timers = new Map();
-  const tell = (kit, name) => {
+  const tell = (kit, name, part) => {
     for (const win of BrowserWindow.getAllWindows()) {
       if (isInsideSite(win.webContents.getURL())) {
-        win.webContents.send("kitsync:changed", { kit, name });
+        win.webContents.send("kitsync:changed", { kit, name, part });
       }
     }
   };
   try {
     watcher = watch(kitRoot(), { recursive: true }, (_type, file) => {
       const [kit, folder, name] = String(file ?? "").split(path.sep);
-      if (!(kit && folder === LOGOS && name) || name.startsWith(".")) {
+      if (
+        !(kit && Object.hasOwn(PARTS, folder) && name) ||
+        name.startsWith(".")
+      ) {
         return;
       }
-      const key = `${kit}/${name}`;
+      const key = `${kit}/${folder}/${name}`;
       clearTimeout(timers.get(key));
       timers.set(
         key,
         setTimeout(() => {
           timers.delete(key);
-          tell(kit, name);
+          tell(kit, name, folder);
         }, SETTLE_MS)
       );
     });
@@ -249,8 +267,17 @@ export const registerKitSync = (isInsideSite) => {
   handleOn("kitsync:read", (kit, name) => read(kit, name));
   handleOn("kitsync:write", (kit, name, base64) => write(kit, name, base64));
   handleOn("kitsync:manifest", (kit, manifest) => saveManifest(kit, manifest));
-  handle("kitsync:reveal", async (kit) => {
-    const dir = kit ? logosDir(kit) : kitRoot();
+  // Any folder of a kit (Logos, Sounds): the page names the part.
+  handleOn("kitsync:part-list", (kit, part) => list(kit, part));
+  handleOn("kitsync:part-read", (kit, part, name) => read(kit, name, part));
+  handleOn("kitsync:part-write", (kit, part, name, base64) =>
+    write(kit, name, base64, part)
+  );
+  handleOn("kitsync:part-manifest", (kit, part, manifest) =>
+    saveManifest(kit, manifest, part)
+  );
+  handle("kitsync:reveal", async (kit, part) => {
+    const dir = kit ? dirOf(kit, part ?? LOGOS) : kitRoot();
     await mkdir(dir, { recursive: true });
     await shell.openPath(dir);
   });

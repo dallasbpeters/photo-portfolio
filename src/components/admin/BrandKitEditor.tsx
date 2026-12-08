@@ -30,6 +30,7 @@ import { BrandKitPaletteLink, usePaletteSource } from "./BrandKitPaletteLink";
 import { FormatPreviews, PalettePreview } from "./BrandKitPreviews";
 import { BrandKitShaders } from "./BrandKitShaders";
 import { BrandKitShadows } from "./BrandKitShadows";
+import { BrandKitSounds } from "./BrandKitSounds";
 import { BrandSources } from "./BrandKitWebsites";
 import { useConfirm } from "./ConfirmProvider";
 import { EditorBlock, useCollapsedBlocks } from "./EditorBlock";
@@ -365,6 +366,16 @@ export function KitEditor({
           <BrandKitShaders doc={doc} effective={effective} onChange={setDoc} />
         )}
         {block("film", "Film", <BrandKitFilm doc={doc} onChange={setDoc} />)}
+        {block(
+          "sounds",
+          "Sounds",
+          <BrandKitSounds
+            doc={doc}
+            kitId={kit.id}
+            kitName={kit.name}
+            onChange={setDoc}
+          />
+        )}
         {block(
           "motion",
           "Motion",

@@ -30,6 +30,29 @@ interface KitSyncSettings {
   kits: "all" | string[];
 }
 
+/** A kit's synced folders: its logos, and its sound tracks. */
+type KitSyncPart = "Logos" | "Sounds";
+
+/** One folder of a kit, any part (missing before Sounds synced). */
+interface KitSyncParts {
+  list: (
+    kit: string,
+    part: KitSyncPart
+  ) => Promise<{ files: KitSyncFile[]; manifest: unknown }>;
+  read: (kit: string, part: KitSyncPart, name: string) => Promise<string>;
+  saveManifest: (
+    kit: string,
+    part: KitSyncPart,
+    manifest: unknown
+  ) => Promise<void>;
+  write: (
+    kit: string,
+    part: KitSyncPart,
+    name: string,
+    base64: string
+  ) => Promise<string>;
+}
+
 /** Brand kits as folders on the Mac (electron/kitSync.mjs). */
 interface KitSyncBridge {
   /** The settings calls (chooseFolder, onSettings, set, settings) are
@@ -37,13 +60,15 @@ interface KitSyncBridge {
   chooseFolder?: () => Promise<KitSyncSettings>;
   list: (kit: string) => Promise<{ files: KitSyncFile[]; manifest: unknown }>;
   onChange: (
-    handler: (change: { kit: string; name: string }) => void
+    handler: (change: { kit: string; name: string; part?: KitSyncPart }) => void
   ) => () => void;
   onSettings?: (handler: (settings: KitSyncSettings) => void) => () => void;
+  /** Any folder of a kit; missing from builds before Sounds synced. */
+  parts?: KitSyncParts;
   /** The file's bytes, as base64. */
   read: (kit: string, name: string) => Promise<string>;
-  /** Opens the kit's Logos folder, or the sync folder, in Finder. */
-  reveal: (kit?: string) => Promise<void>;
+  /** Opens a kit's folder (Logos unless named), or the sync folder. */
+  reveal: (kit?: string, part?: KitSyncPart) => Promise<void>;
   root: () => Promise<string>;
   saveManifest: (kit: string, manifest: unknown) => Promise<void>;
   set?: (change: {

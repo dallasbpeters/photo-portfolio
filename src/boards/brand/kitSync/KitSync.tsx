@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { brandKitsApi } from "../../../services/brandKitService";
 import { getAuthToken } from "../../../services/portfolioService";
 import { folderOf, runKitSync } from "./runKitSync";
+import { runSoundSync } from "./runSoundSync";
 import { syncsKit } from "./useKitSyncSettings";
 
 /**
@@ -24,6 +25,10 @@ type Kit = Parameters<typeof runKitSync>[1];
 const syncKit = async (sync: Sync, kit: Kit, only: string | null) => {
   try {
     for (const line of await runKitSync(sync, kit)) {
+      toast.success(line);
+    }
+    // Its sound tracks too, in a desktop build that syncs them.
+    for (const line of await runSoundSync(sync, kit)) {
       toast.success(line);
     }
   } catch (e) {

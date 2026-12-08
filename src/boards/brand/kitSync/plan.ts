@@ -60,19 +60,46 @@ export const recordOf = (raw: unknown): SyncRecord => {
   };
 };
 
-const EXTENSION = /\.(svg|png|jpe?g|webp|gif)(?:[?#]|$)/i;
-const FILE_EXTENSION = /\.(svg|png|jpe?g|webp|gif)$/i;
+/**
+ * What one synced folder holds: which files count (by their ending), the
+ * type a file gets when its address doesn't say, and what an untitled one
+ * is called. Logos are the default; sounds have their own.
+ */
+export interface PartRules {
+  /** The ending in an address, before any ? or #. */
+  addressEnding: RegExp;
+  defaultEnding: string;
+  /** The ending of a file in the folder. */
+  fileEnding: RegExp;
+  untitled: string;
+}
+
+export const LOGO_RULES: PartRules = {
+  addressEnding: /\.(svg|png|jpe?g|webp|gif)(?:[?#]|$)/i,
+  defaultEnding: "svg",
+  fileEnding: /\.(svg|png|jpe?g|webp|gif)$/i,
+  untitled: "Logo",
+};
+
+export const SOUND_RULES: PartRules = {
+  addressEnding: /\.(mp3|m4a|aac|wav)(?:[?#]|$)/i,
+  defaultEnding: "mp3",
+  fileEnding: /\.(mp3|m4a|aac|wav)$/i,
+  untitled: "Track",
+};
+
+const FILE_EXTENSION = LOGO_RULES.fileEnding;
 const UNSAFE = /[^\p{L}\p{N} ._()&'+,-]+/gu;
 const SPACES = /\s+/g;
 const LEADING_DOTS = /^\.+/;
 
-/** A logo's file type, from its address; SVG when it says nothing. */
-export const extensionOf = (url: string): string => {
-  const found = url.match(EXTENSION)?.[1]?.toLowerCase();
+/** A file type from an address; the part's default when it says nothing. */
+export const extensionOf = (url: string, rules = LOGO_RULES): string => {
+  const found = url.match(rules.addressEnding)?.[1]?.toLowerCase();
   if (found === "jpeg") {
     return "jpg";
   }
-  return found ?? "svg";
+  return found ?? rules.defaultEnding;
 };
 
 /** What the main process will call a name (kitSync.mjs safeName). */
@@ -87,14 +114,15 @@ export const safeName = (name: string): string =>
 /** Whether a file in the folder is a picture the kit can hold. */
 export const isLogoFile = (name: string): boolean => FILE_EXTENSION.test(name);
 
-/** A file's name without its type: the new logo's label. */
-export const labelOf = (name: string): string =>
-  name.replace(FILE_EXTENSION, "").trim() || "Logo";
+/** A file's name without its type: the new entry's label. */
+export const labelOf = (name: string, rules = LOGO_RULES): string =>
+  name.replace(rules.fileEnding, "").trim() || rules.untitled;
 
 /** A file name for each logo: its label, its type, made unique. */
 export const fileNames = (
   logos: readonly KitLogo[],
-  record: SyncRecord
+  record: SyncRecord,
+  rules = LOGO_RULES
 ): Map<string, string> => {
   const byUrl = new Map<string, string>();
   const taken = new Set<string>();
@@ -109,8 +137,8 @@ export const fileNames = (
     if (byUrl.has(logo.url)) {
       continue;
     }
-    const base = safeName(logo.label || "Logo");
-    const ext = extensionOf(logo.url);
+    const base = safeName(logo.label || rules.untitled);
+    const ext = extensionOf(logo.url, rules);
     let name = `${base}.${ext}`;
     for (let n = 2; taken.has(name.toLowerCase()); n += 1) {
       name = `${base} ${n}.${ext}`;
@@ -162,11 +190,12 @@ const actionFor = (
 export const planSync = (
   logos: readonly KitLogo[],
   local: readonly LocalFile[],
-  record: SyncRecord
+  record: SyncRecord,
+  rules = LOGO_RULES
 ): SyncAction[] => {
   const actions: SyncAction[] = [];
   const files = new Map(local.map((f) => [f.name, f]));
-  const names = fileNames(logos, record);
+  const names = fileNames(logos, record, rules);
   const used = new Set<string>();
 
   for (const logo of logos) {
@@ -187,7 +216,7 @@ export const planSync = (
   for (const file of local) {
     if (
       !(used.has(file.name) || record.files[file.name]) &&
-      isLogoFile(file.name)
+      rules.fileEnding.test(file.name)
     ) {
       actions.push({ kind: "add", name: file.name });
     }
