@@ -50,6 +50,7 @@
 
 .site__main {
   display: grid;
+  min-block-size: 85vh;
 }
 
 /* ---- Bands: one idea each, full width, content to a column. */
