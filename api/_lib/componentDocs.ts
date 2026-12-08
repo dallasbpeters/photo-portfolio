@@ -10,6 +10,10 @@ import {
 import type { KitMotion } from "../../config/kitMotion.js";
 import type { KitShadows } from "../../config/kitShadows.js";
 import { refreshPalettePaints } from "../../config/paletteBinding.js";
+import {
+  namePaletteVars,
+  paletteExportNames,
+} from "../../config/paletteNames.js";
 import { ICON_COMPONENTS } from "../../src/cms/iconMap.js";
 import { loadKits } from "./brandKitStore.js";
 import type { getSql } from "./db.js";
@@ -43,6 +47,8 @@ export interface ComponentDocsKit {
   /** The kit's animations: pages that play them (config/kitMotion.ts). */
   motion: KitMotion[];
   name: string;
+  /** The palette by name: each colour's variable, as the components use it. */
+  palette: { name: string; role: string; value: string; variable: string }[];
   /** The kit's shadow color and named shadows (config/kitShadows.ts). */
   shadows: KitShadows | null;
   /** The page's file name: the kit's name in lower-case words. */
@@ -106,8 +112,12 @@ export const componentDocs = async (
       const fonts = new Set(
         previews.flatMap(({ font }) => (font ? [font] : []))
       );
-      const components = previews.map(
-        ({ font: _font, ...component }) => component
+      // The palette's variables under the colours' names (--kit-ink), not
+      // their ids, so an app's own CSS can name them.
+      const colorNames = paletteExportNames(kit.resolvedDoc.palette);
+      const components = namePaletteVars(
+        previews.map(({ font: _font, ...component }) => component),
+        colorNames
       );
       return {
         components,
@@ -117,6 +127,12 @@ export const componentDocs = async (
           .map(({ label, url }) => ({ label, url })),
         motion: kit.resolvedDoc.motion,
         name: kit.name,
+        palette: kit.resolvedDoc.palette.map((entry, i) => ({
+          name: entry.name,
+          role: entry.role,
+          value: entry.value,
+          variable: `--kit-${[...colorNames.values()][i]}`,
+        })),
         shadows: kit.resolvedDoc.shadows,
         slug,
         spacing: kit.resolvedDoc.typeScale?.spacing ?? [],
