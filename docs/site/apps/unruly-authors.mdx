@@ -1,19 +1,54 @@
 ---
 title: 'Unruly Authors: post what you know, under your own name'
 sidebarTitle: 'Unruly Authors'
-description: 'Read the morning brief, check where a story comes from, pick an angle, edit a draft that sounds like you, and post it to LinkedIn.'
-keywords: ['Unruly Authors', 'LinkedIn', 'morning brief', 'The Wire', 'The Desk', 'bias check', 'drafts']
+description: 'Start or join a team, read the morning brief, check where a story comes from, draft in your voice (with Claude, if you like), and post it to LinkedIn.'
+keywords: ['Unruly Authors', 'LinkedIn', 'morning brief', 'The Wire', 'The Desk', 'bias check', 'drafts', 'teams', 'invite code', 'integrations', 'Claude connector']
 ---
 
 Unruly Authors helps the people in a company post on LinkedIn about their field, under their own names. Every morning it brings the news in their field, says how far to trust each story, and turns the story they pick into a draft for them to finish.
 
-It is its own app, at [unruly-authors.vercel.app](https://unruly-authors.vercel.app). It is not built in the page builder.
+It is its own app, at [www.unruly-authors.com](https://www.unruly-authors.com). It is not built in the page builder.
 
-## Sign in
+## Make an account
 
-Open the app and sign in with your work email and a password. To make an account, click **New here? Make an account**, then enter your name, your work email and a password of at least 10 characters.
+Click **New here? Make an account**. Enter your name, your email and a password of at least 10 characters. Anyone can make an account.
 
-<Note>Only some email domains can make an account. Anyone else is told: "That email can't make an account here. Ask your admin to add your company."</Note>
+An account opens nothing by itself. Next you start a team, or join one.
+
+## Teams
+
+Each team is its own customer, with its own plan and its own members. The person who starts the team and pays for it is its **owner**.
+
+### Start a team
+
+After you make your account, the app asks you to start a team. Give it a name and click **Start the team and pay**. Stripe takes the payment. The team opens when Stripe confirms it, usually within a minute.
+
+<Info>While billing is off on the site, a team is free and opens at once.</Info>
+
+### Join a team with a sign-up code
+
+A team's owner invites you by email. The email has an 8-letter **sign-up code**, and a **Join the team** button.
+
+<Steps>
+  <Step title="Open the invite">
+    Click **Join the team**. The sign-up form opens with your email and the code filled in.
+  </Step>
+  <Step title="Make your account">
+    Use the address the invite went to. When you make the account, you join the team.
+  </Step>
+</Steps>
+
+Already have an account? Sign in, and enter the code on the **Your team** page. A code works for 14 days, and only for the address it was sent to.
+
+### Manage your team (owners)
+
+**Team**, in the side menu, is for the owner only.
+
+- **Invite someone**: enter their name and email. They get the email with the code. Each member uses one paid seat.
+- **Invites waiting**: **Send again** sends a new code. **Cancel** stops the invite.
+- **Members**: **Take off the team** removes a person. Their account and drafts stay.
+- **Plan**: the status, the seats and the next bill. **Card, invoices and cancel** opens Stripe's own page. Seats follow your members as they join and leave.
+- **Team name**: change it here.
 
 ## The Wire: the morning brief
 
@@ -77,3 +112,40 @@ Set this up once. Changes save themselves.
 - **How you write**: paste three to five of your past posts.
 - **Never in a post**: customer names, products not yet announced, prices. A draft that uses one can't be posted.
 - **Delivery**: email, Slack or the app, and the time the brief arrives.
+
+## Integrations
+
+**Integrations** tells your other tools what happens in the app. You can connect Slack, Microsoft Teams, and Zapier, Make or any tool that takes a webhook.
+
+- **Mine**: your own connections. They hear about your own posts only. Only you see them.
+- **Your team** (owners only): the team's connections. They hear about every member's posts, and about people who join the team.
+
+Pick the updates each connection sends: a post sent for review, a post that went out, a post approved or sent back, and a person who joined. **Send a test** checks that a message arrives.
+
+<Note>Nothing is site-wide. Each team's connections are its own.</Note>
+
+## Draft with Claude
+
+Connect your own Claude, and it drafts posts in your voice. It reads your Wire and **My Voice**, writes the post, and saves it to your Desk as a draft. It uses your own Claude plan.
+
+<Steps>
+  <Step title="Copy the address">
+    On **Integrations**, the **Claude** card shows the connector address: `https://www.unruly-authors.com/api/mcp`.
+  </Step>
+  <Step title="Add it to Claude">
+    In Claude (claude.ai or the desktop app), open **Settings**, then **Connectors**. Choose **Add custom connector**. Name it Unruly Authors, and paste the address.
+  </Step>
+  <Step title="Sign in and allow it">
+    Choose **Connect**. Sign in to Unruly Authors, and click **Allow**.
+  </Step>
+  <Step title="Ask for a draft">
+    In a chat, ask: "Draft a LinkedIn post in my voice from today's Wire." Then open the draft on your Desk, fill any [brackets], and post it.
+  </Step>
+</Steps>
+
+<Warning>Claude can't post, send a post for review, or change My Voice. Those stay with you, on the Desk.</Warning>
+
+To stop it, click **Disconnect** on the Claude card.
+
+You can also let Claude work in the app itself, with Claude in Chrome or Claude Desktop. It reads the page and types into the Desk like you would.
+

@@ -1,8 +1,8 @@
 ---
 title: 'Unruly Authors: stack, stories and the brand kit'
 sidebarTitle: 'Unruly Authors for developers'
-description: 'How the Unruly Authors app is built: Next.js, Neon through Drizzle, Better Auth, story connectors, and the brand kit sync.'
-keywords: ['Unruly Authors', 'Next.js', 'Neon', 'Drizzle', 'Better Auth', 'connectors', 'brand kit', 'Vercel']
+description: 'How the Unruly Authors app is built: Next.js, Neon through Drizzle, Better Auth, teams and billing, integrations, the Claude connector, story connectors, and the brand kit sync.'
+keywords: ['Unruly Authors', 'Next.js', 'Neon', 'Drizzle', 'Better Auth', 'teams', 'Stripe', 'webhooks', 'MCP', 'OAuth', 'connectors', 'brand kit', 'Vercel']
 ---
 
 The app lives in `apps/unruly`, with its own packages, its own Vercel project (`unruly-authors`) and its own Neon database. Nothing in it is shared with the photo sites.
@@ -12,6 +12,8 @@ The app lives in `apps/unruly`, with its own packages, its own Vercel project (`
 | App | Next.js (App Router), React 19 |
 | Database | Neon, through Drizzle (`src/db/schema.ts`, `drizzle/`) |
 | Sign-in | Better Auth, email and password, in the app's database |
+| Billing | Stripe, one subscription per team |
+| Claude connector | An MCP server with its own OAuth 2.1 sign-in |
 | Editor | TipTap, plain paragraphs only, as LinkedIn takes them |
 | Look | The **Unruly Authors** brand kit, live |
 
@@ -34,7 +36,6 @@ pnpm dev                     # http://localhost:5190
 | `DATABASE_URL` | The app's Neon database. Set by Vercel's Neon integration. |
 | `BETTER_AUTH_SECRET` | Signs sessions. |
 | `BETTER_AUTH_URL` | The app's address. Without it, the production domain Vercel gives. |
-| `ALLOWED_EMAIL_DOMAINS` | Comma-separated. Who may make an account. |
 | `ADMIN_EMAILS` | Comma-separated. Admins from their first sign-in. |
 | `RESEND_API_KEY` | Sends email through Resend. Without it, no email is sent. Leave it out locally. |
 | `UNRULY_EMAIL_FROM` | The sender. Default `Unruly Authors <unruly@dallaspeters.com>`. The domain must be verified in Resend. |
@@ -49,6 +50,7 @@ All mail goes through `src/lib/email.ts`. The words for each message are in `src
 | When | Who gets it |
 | --- | --- |
 | Someone makes their own account | They get a welcome. |
+| A team's owner invites someone | The person gets the team's invite, with an 8-letter sign-up code and a link to `/sign-up?code=…&email=…`. Codes last 14 days. |
 | An admin adds a person | The person gets an invite with a link to set their password. Nobody is given a password. |
 | Someone asks for a password link, or an admin sends one | The person gets a reset link. Links last 3 days. |
 | An author sends a post for review | Every other admin gets a link to the Review page. |
@@ -76,6 +78,52 @@ curl -X POST https://www.unruly-authors.com/api/stories/webhook \
 ### Webhooks the app sends
 
 Each webhook picks its events: `draft.in_review`, `draft.posted`, `draft.approved`, `draft.sent_back`, `user.created`. The body is `{ "event", "at", "data" }`. Check `X-Unruly-Signature`: it is `sha256=` and the HMAC-SHA256 of the raw body, made with that webhook's secret. **Send a test** sends a `ping`.
+
+Who hears an event is set by the `webhook` row's owner (`src/lib/webhooks.ts`, `emit`):
+
+| Owner | Set by | Hears |
+| --- | --- | --- |
+| A person (`user_id`) | That person, on Integrations | Their own posts |
+| A team (`team_id`) | The team's owner, on Integrations | Every member's posts, and `user.created` when someone joins the team |
+
+Nothing is site-wide. Admin → **Slack app** holds the one shared setting: the Slack app's Client ID and Secret, behind every team's **Add to Slack** button. The OAuth state carries the scope (`me` or `team`), signed, so a channel lands with the right owner.
+
+## Teams and billing
+
+Each team is a customer (`team`). `team.owner_id` is the owner; `user.team_id` is each member's team. Every other table that needs a team reads it from there (`src/lib/team.ts`).
+
+- **Sign-up is open.** An account with no team goes to `/start`: start a team, or join one with a code. The app's pages (`src/app/(app)/layout.tsx`) need a team whose plan is in force. Admins run the site and need no team.
+- **Billing is per team.** `subscription.id` is the team's id. Checkout puts `teamId` in the subscription's metadata, and the Stripe webhook files each subscription under it. Seats are the team's members who aren't blocked, and follow joins and removals (`syncSeats`). While no Stripe key is set, billing is off and every team is free.
+- **Invites** (`invite`, `src/app/team-actions.ts`) are for one address. The code skips 0/O and 1/I/L. Joining checks the address, the code, the expiry and a free seat. A new invite to the same address replaces the last.
+
+## The Claude connector
+
+People connect their own Claude to their own account. Claude does the writing, on their Claude plan; the app only serves data and saves drafts.
+
+<Note>A Claude subscription can't be used by another app directly. The connector turns it around: Claude calls the app.</Note>
+
+**Sign-in** is a small OAuth 2.1 server (`src/lib/oauth.ts`). Public clients with PKCE (S256) only. Codes, access tokens and refresh tokens are stored as SHA-256 hashes (`oauth_client`, `oauth_code`, `oauth_token`).
+
+| Address | What it is |
+| --- | --- |
+| `/.well-known/oauth-protected-resource` | RFC 9728: who signs people in for `/api/mcp` |
+| `/.well-known/oauth-authorization-server` | RFC 8414: where each step is |
+| `POST /api/oauth/register` | RFC 7591: Claude registers itself. Return addresses must be https, or http on a loopback host. |
+| `/oauth/authorize` | The consent page. Signs the person in first (`/sign-in?next=`). |
+| `POST /api/oauth/token` | A code, or a refresh token, for new tokens. Access lasts an hour; refresh, 30 days, used once. |
+| `POST /api/mcp` | The MCP server. Without a good token it answers `401` with `WWW-Authenticate`, which starts Claude's sign-in. |
+
+**Tools** (`src/mcp/tools.ts`):
+
+| Tool | Does |
+| --- | --- |
+| `get_my_voice` | Name, role, topics, past posts, never-words, and LinkedIn's rules |
+| `list_stories` | Today's Wire for that person |
+| `get_story` | One story, its angles with their starting frames, and any open draft |
+| `list_drafts` | The person's drafts |
+| `save_draft` | A new draft, or a rewrite of one still in `draft`. Returns the Desk's checks. |
+
+It can't post, send for review, or change My Voice. A person without a team whose plan is in force gets each tool's answer as a reason, not data. **Disconnect** on Integrations deletes that app's tokens.
 
 ## Stories come in through connectors
 
