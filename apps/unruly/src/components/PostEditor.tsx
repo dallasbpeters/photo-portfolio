@@ -103,7 +103,7 @@ export function PostEditor({
           disabled={!editor?.can().undo()}
           onClick={() => editor?.chain().focus().undo().run()}
           type="button"
-          variant="teritiary"
+          variant="primary"
         >
           Undo
         </Button>
@@ -111,7 +111,7 @@ export function PostEditor({
           disabled={!editor?.can().redo()}
           onClick={() => editor?.chain().focus().redo().run()}
           type="button"
-          variant="teritiary"
+          variant="primary"
         >
           Redo
         </Button>
@@ -119,7 +119,7 @@ export function PostEditor({
           disabled={gaps === 0}
           onClick={nextGap}
           type="button"
-          variant="teritiary"
+          variant="primary"
         >
           Next gap{gaps ? ` (${gaps})` : ""}
         </Button>
