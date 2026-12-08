@@ -67,24 +67,54 @@
   align-items: center;
 }
 
-/* The steps of a source's setup, on the kit's numbered list. */
-.steps > li + li {
-  margin-block-start: var(--space-6, 1.5rem);
+/* The steps of a source's setup: a small number in a ring, a short title
+   in the body face, and what to do under it. Not .step: the public site's
+   "How it works" steps are called that and set huge. */
+.setup-steps {
+  display: grid;
+  gap: var(--space-6, 1.5rem);
+  padding: 0;
+  margin: var(--space-4, 1rem) 0 0;
+  list-style: none;
+  counter-reset: setup-step;
 }
 
-.step {
+.setup-steps__item {
   display: grid;
-  gap: var(--space-3, 0.75rem);
-  margin-block: var(--space-5);
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  gap: var(--space-4, 0.75rem);
+  align-items: start;
+  counter-increment: setup-step;
+}
+
+.setup-steps__item::before {
+  display: grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  content: counter(setup-step);
+  border: 1px solid var(--ink);
+  border-radius: 50%;
 }
 
 /* A step that can't be done yet: shown, quieter. */
-.steps__item[data-off] {
+.setup-steps__item[data-off] {
   opacity: 0.5;
 }
 
-.step__title {
+.setup-step {
+  display: grid;
+  gap: var(--space-3, 0.5rem);
+  min-width: 0;
+}
+
+.setup-step__title {
+  font-size: 1rem;
   font-weight: 600;
+  line-height: 1.75rem;
 }
 
 .copy {

@@ -27,9 +27,9 @@ function Step({
   title: string;
 }) {
   return (
-    <li className="steps__item" data-off={off ? "" : undefined}>
-      <div className="step">
-        <strong className="step__title">{title}</strong>
+    <li className="setup-steps__item" data-off={off ? "" : undefined}>
+      <div className="setup-step">
+        <strong className="setup-step__title">{title}</strong>
         {children}
       </div>
     </li>
@@ -208,7 +208,7 @@ export function DatabaseSetup({
 
   const ready = Boolean(look && !look.problem && table && look.newest);
   return (
-    <ol className="orderedList-primary steps">
+    <ol className="setup-steps">
       <ConnectStep
         busy={busy && !found}
         changing={changing}

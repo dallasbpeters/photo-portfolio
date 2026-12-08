@@ -285,6 +285,7 @@
 .card-plain .field,
 .card-plain .panel__row,
 .card-plain .actions,
+.card-plain .setup-steps,
 .card-plain .steps,
 .card-plain .topics {
   align-self: stretch;

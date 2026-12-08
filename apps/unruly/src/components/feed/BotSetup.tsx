@@ -87,10 +87,10 @@ export function BotSetup({
   const { pushed } = live;
 
   return (
-    <ol className="orderedList-primary steps">
-      <li className="steps__item">
-        <div className="step">
-          <strong className="step__title">Make a connection key</strong>
+    <ol className="setup-steps">
+      <li className="setup-steps__item">
+        <div className="setup-step">
+          <strong className="setup-step__title">Make a connection key</strong>
           <p className="hint">
             The bot sends this key with every batch, so only it can add stories.
           </p>
@@ -114,9 +114,11 @@ export function BotSetup({
           </div>
         </div>
       </li>
-      <li className="steps__item" data-off={keyed ? undefined : ""}>
-        <div className="step">
-          <strong className="step__title">Send Mitch the two settings</strong>
+      <li className="setup-steps__item" data-off={keyed ? undefined : ""}>
+        <div className="setup-step">
+          <strong className="setup-step__title">
+            Send Mitch the two settings
+          </strong>
           <CopyField
             label="Message for Mitch"
             lines={5}
@@ -124,9 +126,11 @@ export function BotSetup({
           />
         </div>
       </li>
-      <li className="steps__item" data-off={keyed ? undefined : ""}>
-        <div className="step">
-          <strong className="step__title">Wait for the first stories</strong>
+      <li className="setup-steps__item" data-off={keyed ? undefined : ""}>
+        <div className="setup-step">
+          <strong className="setup-step__title">
+            Wait for the first stories
+          </strong>
           {pushed.count ? (
             <Alert
               title={`Receiving: ${pushed.count} stories, the last ${ago(pushed.last)}.`}
@@ -140,9 +144,12 @@ export function BotSetup({
           )}
         </div>
       </li>
-      <li className="steps__item" data-off={pushed.count ? undefined : ""}>
-        <div className="step">
-          <strong className="step__title">Show them on the Wire</strong>
+      <li
+        className="setup-steps__item"
+        data-off={pushed.count ? undefined : ""}
+      >
+        <div className="setup-step">
+          <strong className="setup-step__title">Show them on the Wire</strong>
           <div className="actions">
             {inUse ? (
               <span className="hint">The Wire shows the bot's stories.</span>
