@@ -1,0 +1,316 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useId, useState, useTransition } from "react";
+import {
+  changeIntegration,
+  connectIntegration,
+  type IntegrationResult,
+  removeIntegration,
+  testIntegration,
+} from "@/app/integration-actions";
+import { CopyField } from "@/components/feed/CopyField";
+import { Alert } from "@/components/kit/Alert";
+import { Button } from "@/components/kit/Button";
+import { Card } from "@/components/kit/Card";
+import { HOOK_EVENT_KEYS, HOOK_EVENTS } from "@/lib/hookEvents";
+import { CATALOG, type Integration } from "./catalog";
+import "../Pages.css";
+import "../feed/Feed.css";
+import "./Integrations.css";
+
+/**
+ * The Integrations page: one card per tool. Each says what it does, lists
+ * what is connected (shared by every admin), and opens a few plain steps to
+ * connect another. A Slack or Teams channel gets a hello when connected, so
+ * a wrong address shows at once.
+ */
+
+export interface Connected {
+  active: boolean;
+  events: string[];
+  id: string;
+  kind: string;
+  lastAt: string | null;
+  lastResult: string | null;
+  name: string | null;
+  url: string;
+}
+
+type Run = (job: () => Promise<IntegrationResult>) => void;
+
+const when = (iso: string | null) =>
+  iso
+    ? new Intl.DateTimeFormat("en-GB", {
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        month: "short",
+      }).format(new Date(iso))
+    : null;
+
+function Events({
+  chosen,
+  onChange,
+}: {
+  chosen: string[];
+  onChange: (events: string[]) => void;
+}) {
+  return (
+    <div className="topics">
+      {HOOK_EVENT_KEYS.map((event) => (
+        <label className="checkbox-primary" key={event}>
+          <input
+            checked={chosen.includes(event)}
+            onChange={(e) =>
+              onChange(
+                e.target.checked
+                  ? [...chosen, event]
+                  : chosen.filter((c) => c !== event)
+              )
+            }
+            type="checkbox"
+          />
+          {HOOK_EVENTS[event]}
+        </label>
+      ))}
+    </div>
+  );
+}
+
+function ConnectedRow({ item, run }: { item: Connected; run: Run }) {
+  const [editing, setEditing] = useState(false);
+  const failing = item.lastResult && !item.lastResult.startsWith("2");
+  const last = when(item.lastAt);
+  return (
+    <li className="integration__item">
+      <div className="integration__head">
+        <strong>{item.name || item.url}</strong>
+        <span className={`stamp ${item.active ? "stamp--good" : ""}`}>
+          {item.active ? "On" : "Off"}
+        </span>
+      </div>
+      <p className="hint">
+        {item.name ? `${item.url} · ` : ""}
+        {item.events.length} {item.events.length === 1 ? "update" : "updates"}
+        {last ? ` · last sent ${last}` : ""}
+      </p>
+      {failing ? (
+        <Alert
+          title={`The last message didn't arrive (${item.lastResult}).`}
+          variant="danger"
+        />
+      ) : null}
+      {editing ? (
+        <Events
+          chosen={item.events}
+          onChange={(events) =>
+            run(() => changeIntegration(item.id, { events }))
+          }
+        />
+      ) : null}
+      <div className="actions">
+        <Button
+          onClick={() => run(() => testIntegration(item.id))}
+          size="small"
+          variant="teritiary"
+        >
+          Send a test
+        </Button>
+        <Button
+          onClick={() => setEditing((e) => !e)}
+          size="small"
+          variant="teritiary"
+        >
+          {editing ? "Done" : "Choose updates"}
+        </Button>
+        <Button
+          onClick={() =>
+            run(() => changeIntegration(item.id, { active: !item.active }))
+          }
+          size="small"
+          variant="teritiary"
+        >
+          {item.active ? "Turn off" : "Turn on"}
+        </Button>
+        <Button
+          onClick={() => run(() => removeIntegration(item.id))}
+          size="small"
+          variant="danger"
+        >
+          Remove
+        </Button>
+      </div>
+    </li>
+  );
+}
+
+function ConnectForm({
+  integration,
+  onDone,
+  run,
+}: {
+  integration: Integration;
+  onDone: () => void;
+  run: Run;
+}) {
+  const addressId = useId();
+  const nameId = useId();
+  const [address, setAddress] = useState("");
+  const [name, setName] = useState("");
+  const [events, setEvents] = useState<string[]>(integration.defaults);
+  return (
+    <form
+      className="setting__group"
+      onSubmit={(e) => {
+        e.preventDefault();
+        run(async () => {
+          const result = await connectIntegration({
+            address,
+            events,
+            kind: integration.kind,
+            name,
+          });
+          if (!result.error) {
+            onDone();
+          }
+          return result;
+        });
+      }}
+    >
+      <ol className="orderedList-primary">
+        {integration.steps.map((step) => (
+          <li key={step}>{step}</li>
+        ))}
+      </ol>
+      <Button
+        href={integration.help.url}
+        rel="noopener"
+        target="_blank"
+        variant="teritiary"
+      >
+        {integration.help.label} ↗
+      </Button>
+      <div className="field">
+        <label htmlFor={addressId}>{integration.addressLabel}</label>
+        <input
+          autoComplete="off"
+          className="input input-primary"
+          id={addressId}
+          onChange={(e) => setAddress(e.target.value)}
+          placeholder={integration.placeholder}
+          required
+          spellCheck={false}
+          value={address}
+        />
+      </div>
+      <div className="field">
+        <label htmlFor={nameId}>Name it (optional)</label>
+        <input
+          className="input input-primary"
+          id={nameId}
+          onChange={(e) => setName(e.target.value)}
+          placeholder={integration.nameHint}
+          value={name}
+        />
+      </div>
+      <div className="field">
+        <span>Send these updates</span>
+        <Events chosen={events} onChange={setEvents} />
+      </div>
+      <div className="actions actions--end">
+        <Button onClick={onDone} variant="teritiary">
+          Cancel
+        </Button>
+        <Button type="submit" variant="primary">
+          Connect {integration.name}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function IntegrationCard({
+  connected,
+  integration,
+  run,
+}: {
+  connected: Connected[];
+  integration: Integration;
+  run: Run;
+}) {
+  const [adding, setAdding] = useState(false);
+  return (
+    <Card className="integration" title={integration.name}>
+      <p className="hint">{integration.blurb}</p>
+      {connected.length ? (
+        <ul className="integration__list">
+          {connected.map((item) => (
+            <ConnectedRow item={item} key={item.id} run={run} />
+          ))}
+        </ul>
+      ) : null}
+      {adding ? (
+        <ConnectForm
+          integration={integration}
+          onDone={() => setAdding(false)}
+          run={run}
+        />
+      ) : (
+        <div className="actions">
+          <Button
+            onClick={() => setAdding(true)}
+            variant={connected.length ? "teritiary" : "primary"}
+          >
+            {connected.length
+              ? "Connect another"
+              : `Connect ${integration.name}`}
+          </Button>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+export function Integrations({ connected }: { connected: Connected[] }) {
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  const [secret, setSecret] = useState<string | null>(null);
+  const [, start] = useTransition();
+  const run: Run = (job) =>
+    start(async () => {
+      const result = await job();
+      setError(result.error);
+      setSecret(result.secret ?? null);
+      router.refresh();
+    });
+  return (
+    <main className="screen feed">
+      <div className="screen__head">
+        <h1 className="title">Integrations</h1>
+        <p className="lede">
+          Tell your other tools what happens here. Shared by every admin.
+        </p>
+      </div>
+      {error ? <Alert title={error} variant="danger" /> : null}
+      {secret ? (
+        <Alert
+          title="Copy the signing secret now. It won't be shown again."
+          variant="primary"
+        >
+          Your tool can use it to check each message came from Unruly Authors.
+          <CopyField label="Signing secret" value={secret} />
+        </Alert>
+      ) : null}
+      <div className="integrations">
+        {CATALOG.map((integration) => (
+          <IntegrationCard
+            connected={connected.filter((c) => c.kind === integration.kind)}
+            integration={integration}
+            key={integration.kind}
+            run={run}
+          />
+        ))}
+      </div>
+    </main>
+  );
+}

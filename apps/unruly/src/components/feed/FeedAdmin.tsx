@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import {
@@ -10,16 +11,16 @@ import { Alert } from "@/components/kit/Alert";
 import { Button } from "@/components/kit/Button";
 import type { FieldKey, FieldState, Source } from "@/lib/settings";
 import { BotSetup } from "./BotSetup";
-import { type HookRow, OutgoingHooks } from "./FeedWebhooks";
-import { PullSetup } from "./PullSetup";
+import { DatabaseSetup } from "./DatabaseSetup";
+import { NewsFeedSetup } from "./NewsFeedSetup";
 import "../Pages.css";
 import "./Feed.css";
 
 /**
  * The Feed page. At the top, where the Wire's stories come from now. Below,
  * one tab per kind of source, each with only its own setup: Mitch's bot
- * pushes stories in; a database or a web feed is read; or the samples.
- * Webhooks out to other tools are tucked under Advanced.
+ * pushes stories in; news feeds or a database are read; or the samples.
+ * Telling other tools what happens is on the Integrations page.
  */
 
 type Choice = Exclude<Source, "auto">;
@@ -32,14 +33,16 @@ const TABS: { key: Choice; label: string; blurb: string }[] = [
     label: "Mitch's bot",
   },
   {
-    blurb: "Read stories straight from a database, with a read-only login.",
-    key: "database",
-    label: "Database",
+    blurb:
+      "Read the news sites your field follows, from their news feeds (RSS). Most sites have one.",
+    key: "feed",
+    label: "News feeds",
   },
   {
-    blurb: "Read stories from a web address that lists them.",
-    key: "feed",
-    label: "Web feed",
+    blurb:
+      "Read stories from a database your company keeps. You need one read-only link from whoever runs it.",
+    key: "database",
+    label: "Database",
   },
   {
     blurb: "The sample stories the Wire shows until a source is set up.",
@@ -77,12 +80,10 @@ function NowShowing({ status }: { status: FeedStatus }) {
 export function FeedAdmin({
   endpoint,
   fields,
-  hooks,
   status,
 }: {
   endpoint: string;
   fields: Record<FieldKey, FieldState>;
-  hooks: HookRow[];
   status: FeedStatus;
 }) {
   const router = useRouter();
@@ -91,16 +92,11 @@ export function FeedAdmin({
     status.inUse === "sample" ? "webhook" : status.inUse
   );
   const [error, setError] = useState<string | null>(null);
-  const [outSecret, setOutSecret] = useState<string | null>(null);
-  const [advanced, setAdvanced] = useState(hooks.length > 0);
   const [, start] = useTransition();
   const run = (job: () => Promise<FeedResult>) =>
     start(async () => {
       const result = await job();
       setError(result.error);
-      if (result.secret) {
-        setOutSecret(result.secret);
-      }
       router.refresh();
     });
   const use = (source: Choice, values: Record<string, string> = {}) =>
@@ -142,14 +138,20 @@ export function FeedAdmin({
             status={status}
           />
         ) : null}
-        {tab === "database" || tab === "feed" ? (
-          <PullSetup
-            fields={fields}
-            inUse={status.inUse === tab}
-            key={tab}
-            kind={tab}
-            onUse={(values) => use(tab, values)}
-            run={run}
+        {tab === "feed" ? (
+          <NewsFeedSetup
+            addresses={fields["feed.url"]}
+            hasToken={Boolean(fields["feed.token"].hint)}
+            inUse={status.inUse === "feed"}
+            onUse={(values) => use("feed", values)}
+          />
+        ) : null}
+        {tab === "database" ? (
+          <DatabaseSetup
+            inUse={status.inUse === "database"}
+            onUse={(values) => use("database", values)}
+            savedLink={Boolean(fields["feed.databaseUrl"].hint)}
+            savedTable={fields["feed.table"].value}
           />
         ) : null}
         {tab === "sample" ? (
@@ -165,14 +167,10 @@ export function FeedAdmin({
         ) : null}
       </section>
 
-      <div className="actions">
-        <Button onClick={() => setAdvanced((a) => !a)} variant="teritiary">
-          {advanced ? "Hide advanced" : "Advanced: send events to other tools"}
-        </Button>
-      </div>
-      {advanced ? (
-        <OutgoingHooks hooks={hooks} run={run} secret={outSecret} />
-      ) : null}
+      <p className="hint">
+        To tell Slack, Teams or other tools what happens here, see{" "}
+        <Link href="/admin/integrations">Integrations</Link>.
+      </p>
     </main>
   );
 }

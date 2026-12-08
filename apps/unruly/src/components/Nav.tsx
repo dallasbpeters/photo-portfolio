@@ -17,6 +17,11 @@ const ADMIN = [
   { href: "/review", label: "Review", match: ["/review"] },
   { href: "/admin", label: "People", match: ["/admin$"] },
   { href: "/admin/feed", label: "Feed", match: ["/admin/feed"] },
+  {
+    href: "/admin/integrations",
+    label: "Integrations",
+    match: ["/admin/integrations"],
+  },
   { href: "/admin/billing", label: "Billing", match: ["/admin/billing"] },
 ];
 

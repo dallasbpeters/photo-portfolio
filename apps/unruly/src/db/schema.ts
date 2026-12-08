@@ -148,15 +148,24 @@ export const pushedStory = pgTable(
   (table) => [index("pushed_story_received").on(table.receivedAt)]
 );
 
-/** Somewhere the app tells when something happens: a post sent, a person added. */
+/**
+ * Somewhere the app tells when something happens: a post sent, a person
+ * added. Shared by every admin. `kind` says how: "slack" and "teams" post a
+ * readable message to a channel, their address kept sealed in `secret`
+ * (the address is the secret) and shown shortened in `url`; "webhook"
+ * POSTs signed JSON to `url`, signed with the sealed `secret`.
+ */
 export const webhook = pgTable("webhook", {
   active: boolean("active").notNull().default(true),
   createdAt: stamp("created_at").notNull().defaultNow(),
   events: jsonb("events").$type<string[]>().notNull().default([]),
   id: text("id").primaryKey(),
+  kind: text("kind").notNull().default("webhook"),
   lastAt: stamp("last_at"),
   /** The last answer: an HTTP status, or why it could not be sent. */
   lastResult: text("last_result"),
+  /** What the admin calls it: "#marketing", "Zapier: posts to Notion". */
+  name: text("name"),
   /** Signs each delivery (HMAC-SHA256), encrypted like any other secret. */
   secret: text("secret").notNull(),
   url: text("url").notNull(),

@@ -1,11 +1,7 @@
 "use server";
-import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
-import { db } from "@/db";
-import { webhook } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
-import { HOOK_EVENT_KEYS, isHookEvent } from "@/lib/hookEvents";
-import { newSecret, seal } from "@/lib/secretBox";
+import { newSecret } from "@/lib/secretBox";
 import {
   type FeedConfig,
   FIELD_KEYS,
@@ -16,7 +12,7 @@ import {
   type Source,
   saveField,
 } from "@/lib/settings";
-import { deliver } from "@/lib/webhooks";
+import { feedAddresses } from "@/stories/connectors/feed";
 import { identifier } from "@/stories/connectors/postgres";
 import { briefFrom, CONNECTORS, chosenConnector } from "@/stories/load";
 import { clearPushed, pushedSummary } from "@/stories/push";
@@ -49,7 +45,6 @@ const isFieldKey = (key: string): key is FieldKey =>
 
 const HTTPS = /^https:\/\//i;
 const POSTGRES = /^postgres(ql)?:\/\//i;
-const OK_STATUS = /^2\d\d$/;
 
 /** Checks a value before it is kept, so a typo shows now, not on the Wire. */
 const checked = (key: FieldKey, value: string) => {
@@ -63,8 +58,16 @@ const checked = (key: FieldKey, value: string) => {
   ) {
     throw new Error("Pick a source from the list.");
   }
-  if (key === "feed.url" && !HTTPS.test(clean)) {
-    throw new Error("The feed address must start with https://");
+  if (key === "feed.url") {
+    const bad = feedAddresses(clean).find(
+      (a) => !(HTTPS.test(a) && URL.canParse(a))
+    );
+    if (bad) {
+      throw new Error(
+        `"${bad}" isn't a web address. Each starts with https://`
+      );
+    }
+    return feedAddresses(clean).join("\n");
   }
   if (key === "feed.databaseUrl" && !POSTGRES.test(clean)) {
     throw new Error("The database address must start with postgresql://");
@@ -235,84 +238,6 @@ export async function clearPushedStories(): Promise<FeedResult> {
     await requireAdmin();
     await clearPushed();
     return done();
-  } catch (e) {
-    return failed(e);
-  }
-}
-
-const eventsOf = (events: string[]) => {
-  const kept = events.filter(isHookEvent);
-  if (!kept.length) {
-    throw new Error("Pick at least one thing to send.");
-  }
-  return HOOK_EVENT_KEYS.filter((e) => kept.includes(e));
-};
-
-export async function addWebhook(
-  url: string,
-  events: string[]
-): Promise<FeedResult> {
-  try {
-    await requireAdmin();
-    const clean = url.trim();
-    if (!(HTTPS.test(clean) && URL.canParse(clean))) {
-      throw new Error("A webhook address must start with https://");
-    }
-    const secret = newSecret("unruly_out");
-    await db()
-      .insert(webhook)
-      .values({
-        events: eventsOf(events),
-        id: crypto.randomUUID(),
-        secret: seal(secret),
-        url: clean,
-      });
-    return done({ secret });
-  } catch (e) {
-    return failed(e);
-  }
-}
-
-export async function setWebhook(
-  id: string,
-  change: { active?: boolean; events?: string[] }
-): Promise<FeedResult> {
-  try {
-    await requireAdmin();
-    await db()
-      .update(webhook)
-      .set({
-        ...(change.active === undefined ? {} : { active: change.active }),
-        ...(change.events ? { events: eventsOf(change.events) } : {}),
-      })
-      .where(eq(webhook.id, id));
-    return done();
-  } catch (e) {
-    return failed(e);
-  }
-}
-
-export async function removeWebhook(id: string): Promise<FeedResult> {
-  try {
-    await requireAdmin();
-    await db().delete(webhook).where(eq(webhook.id, id));
-    return done();
-  } catch (e) {
-    return failed(e);
-  }
-}
-
-/** Sends a "ping" to one webhook, to check it answers. */
-export async function pingWebhook(id: string): Promise<FeedResult> {
-  try {
-    const me = await requireAdmin();
-    const [hook] = await db().select().from(webhook).where(eq(webhook.id, id));
-    if (!hook) {
-      throw new Error("That webhook is gone.");
-    }
-    const result = await deliver(hook, "ping", { by: me.email });
-    revalidatePath("/admin/feed");
-    return { error: OK_STATUS.test(result) ? null : `It answered: ${result}` };
   } catch (e) {
     return failed(e);
   }

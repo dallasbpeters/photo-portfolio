@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { webhook } from "@/db/schema";
 import type { HookEvent } from "./hookEvents";
+import { messageFor, slackBody, teamsBody } from "./hookMessages";
 import { open, signatureOf } from "./secretBox";
 
 /**
@@ -20,23 +21,47 @@ const WAIT_MS = 5000;
 
 type Hook = typeof webhook.$inferSelect;
 
+/** Where to send, and what: a channel message, or signed JSON. */
+const requestFor = (
+  hook: Pick<Hook, "kind" | "secret" | "url">,
+  event: HookEvent | "ping",
+  data: Record<string, unknown>
+): { body: string; headers: Record<string, string>; to: string } => {
+  if (hook.kind === "slack" || hook.kind === "teams") {
+    const message = messageFor(event, data);
+    return {
+      body: JSON.stringify(
+        hook.kind === "slack" ? slackBody(message) : teamsBody(message)
+      ),
+      headers: { "Content-Type": "application/json" },
+      to: open(hook.secret),
+    };
+  }
+  const body = JSON.stringify({ at: new Date().toISOString(), data, event });
+  return {
+    body,
+    headers: {
+      "Content-Type": "application/json",
+      "User-Agent": "Unruly-Authors-Webhook",
+      "X-Unruly-Delivery": crypto.randomUUID(),
+      "X-Unruly-Event": event,
+      "X-Unruly-Signature": signatureOf(open(hook.secret), body),
+    },
+    to: hook.url,
+  };
+};
+
 export const deliver = async (
-  hook: Pick<Hook, "id" | "secret" | "url">,
+  hook: Pick<Hook, "id" | "kind" | "secret" | "url">,
   event: HookEvent | "ping",
   data: Record<string, unknown>
 ): Promise<string> => {
-  const body = JSON.stringify({ at: new Date().toISOString(), data, event });
   let result: string;
   try {
-    const response = await fetch(hook.url, {
+    const { body, headers, to } = requestFor(hook, event, data);
+    const response = await fetch(to, {
       body,
-      headers: {
-        "Content-Type": "application/json",
-        "User-Agent": "Unruly-Authors-Webhook",
-        "X-Unruly-Delivery": crypto.randomUUID(),
-        "X-Unruly-Event": event,
-        "X-Unruly-Signature": signatureOf(open(hook.secret), body),
-      },
+      headers,
       method: "POST",
       redirect: "manual",
       signal: AbortSignal.timeout(WAIT_MS),
