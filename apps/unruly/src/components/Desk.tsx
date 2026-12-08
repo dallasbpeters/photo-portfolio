@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import posthog from "posthog-js";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { type DraftInput, saveDraft } from "@/app/actions";
 import { anglesFor, firstDraft } from "@/drafts/angles";
@@ -273,6 +274,7 @@ function Writing({
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text);
+      posthog.capture("draft_text_copied", { angle: draft?.angle });
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -282,6 +284,7 @@ function Writing({
   const post = async (where: Where) => {
     await copy();
     window.open(PLACES[where].open(text), "_blank", "noopener");
+    posthog.capture("draft_post_opened", { angle: draft?.angle, where });
     setAsking(where);
   };
   const ready = canPost(checks);

@@ -19,6 +19,7 @@ import {
   answerEmail,
   type Verdict,
 } from "@/lib/emails";
+import { captureServerEvent } from "@/lib/posthog-server";
 import { emit } from "@/lib/webhooks";
 
 /**
@@ -109,6 +110,9 @@ export async function addPerson(input: {
     });
     await sendLink(email, me.name);
     await syncSeats();
+    await captureServerEvent(me.id, "team_member_added", {
+      role: input.role === "admin" ? "admin" : "user",
+    });
     return done();
   } catch (e) {
     return failed(e);
@@ -241,6 +245,11 @@ export async function answerReview(
       storyTitle: row.storyTitle,
       text: row.text,
       url,
+    });
+    await captureServerEvent(me.id, "draft_review_answered", {
+      draft_id: draftId,
+      has_note: note.trim().length > 0,
+      verdict,
     });
     revalidatePath("/review");
     return { error: null };

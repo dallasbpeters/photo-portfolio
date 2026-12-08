@@ -89,6 +89,9 @@ a {
   display: grid;
   grid-template-columns: var(--nav) minmax(0, 1fr);
   min-height: 100vh;
+  background-image:
+    linear-gradient(to right, var(--kit-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--kit-line) 1px, transparent 1px);
 }
 
 .nav {

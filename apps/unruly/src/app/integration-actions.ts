@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { webhook } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
 import { HOOK_EVENT_KEYS, isHookEvent } from "@/lib/hookEvents";
+import { captureServerEvent } from "@/lib/posthog-server";
 import { newSecret, seal } from "@/lib/secretBox";
 import { deliver } from "@/lib/webhooks";
 
@@ -80,7 +81,7 @@ export async function connectIntegration(input: {
   name: string;
 }): Promise<IntegrationResult> {
   try {
-    await requireAdmin();
+    const me = await requireAdmin();
     const address = input.address.trim();
     checkAddress(input.kind, address);
     const events = eventsOf(input.events);
@@ -106,6 +107,10 @@ export async function connectIntegration(input: {
         );
       }
     }
+    await captureServerEvent(me.id, "integration_connected", {
+      event_count: events.length,
+      kind: input.kind,
+    });
     return done(secret ? { secret } : {});
   } catch (e) {
     return failed(e);

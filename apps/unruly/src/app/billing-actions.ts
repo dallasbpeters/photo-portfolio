@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { baseURL, requireAdmin } from "@/lib/auth";
 import { billingState, syncSeats } from "@/lib/billing";
+import { captureServerEvent } from "@/lib/posthog-server";
 import { cleanPricing } from "@/lib/pricing";
 import { saveField } from "@/lib/settings";
 import { stripeCall } from "@/lib/stripeApi";
@@ -202,6 +203,11 @@ export async function startTeamPlan(): Promise<BillingResult> {
         success_url: `${baseURL()}/admin/billing?started=1`,
       }
     );
+    await captureServerEvent(me.id, "team_checkout_started", {
+      interval: team.interval,
+      seats: Math.max(used, team.minSeats),
+      trial_days: team.trialDays ?? 0,
+    });
     return { error: null, url: session.url };
   } catch (e) {
     return failed(e);

@@ -1,5 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
+import posthog from "posthog-js";
 import { type FormEvent, type ReactNode, useState } from "react";
 import { Alert } from "@/components/kit/Alert";
 import { Button } from "@/components/kit/Button";
@@ -43,6 +44,13 @@ export function AccountForm({
       setError(result.error.message ?? "That didn't work. Try again.");
       return;
     }
+    // Link this browser's anonymous history to the account's stable id; email
+    // and name are person properties, never event properties.
+    const person = result.data?.user;
+    if (person?.id) {
+      posthog.identify(person.id, { email: person.email, name: person.name });
+    }
+    posthog.capture(mode === "in" ? "user_signed_in" : "user_signed_up");
     router.replace("/wire");
     router.refresh();
   };

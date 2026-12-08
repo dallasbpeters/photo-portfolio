@@ -8,6 +8,8 @@ import { baseURL, requireUser } from "@/lib/auth";
 import { toDraft } from "@/lib/data";
 import { sendEmail } from "@/lib/email";
 import { reviewEmail } from "@/lib/emails";
+import { logToPostHog } from "@/lib/posthog-logger";
+import { captureServerEvent } from "@/lib/posthog-server";
 import { emit } from "@/lib/webhooks";
 import { storiesFromFeeds } from "@/stories/load";
 
@@ -118,10 +120,18 @@ const announce = async (
 ) => {
   if (goneForReview(was, saved.status)) {
     await askForReview(me, saved);
+    await captureServerEvent(me.id, "draft_sent_for_review", {
+      angle: saved.angle,
+      draft_id: saved.id,
+    });
     await emit("draft.in_review", hookData(me, saved));
   }
   if (saved.status === "posted" && was !== "posted") {
     await emit("draft.posted", hookData(me, saved));
+    await captureServerEvent(me.id, "draft_posted", {
+      angle: saved.angle,
+      draft_id: saved.id,
+    });
   }
 };
 
@@ -177,6 +187,16 @@ export async function saveDraft(input: DraftInput): Promise<Draft> {
     throw new Error("The draft could not be saved.");
   }
   const saved = toDraft(row);
+  await captureServerEvent(me.id, "draft_created", {
+    angle: saved.angle,
+    draft_id: saved.id,
+    status: saved.status,
+  });
+  logToPostHog("Draft created", {
+    angle: saved.angle,
+    draft_id: saved.id,
+    status: saved.status,
+  });
   await announce(me, null, saved);
   return saved;
 }

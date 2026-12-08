@@ -4,6 +4,8 @@ import {
   fetchSubscription,
   recordSubscription,
 } from "@/lib/billing";
+import { logToPostHog } from "@/lib/posthog-logger";
+import { captureServerEvent } from "@/lib/posthog-server";
 import { billingConfig } from "@/lib/settings";
 import { stripeSigned } from "@/lib/stripeApi";
 
@@ -47,6 +49,7 @@ export async function POST(request: NextRequest) {
       config.webhookSecret
     )
   ) {
+    logToPostHog("Stripe webhook rejected: bad signature", {}, "warn");
     return NextResponse.json({ error: "Bad signature." }, { status: 400 });
   }
   const event = JSON.parse(body) as StripeEvent;
@@ -59,8 +62,14 @@ export async function POST(request: NextRequest) {
   if (id) {
     await recordSubscription(await fetchSubscription(config.stripeKey, id));
   }
+  // The webhook has no signed-in user: DISTINCT_ID marks the gap to follow up
+  if (event.type === "checkout.session.completed") {
+    await captureServerEvent("DISTINCT_ID", "team_subscription_started");
+  }
   if (event.type === "customer.subscription.deleted") {
     await clearSubscription();
+    await captureServerEvent("DISTINCT_ID", "team_subscription_canceled");
   }
+  logToPostHog("Stripe webhook processed", { stripe_event_type: event.type });
   return NextResponse.json({ received: true });
 }

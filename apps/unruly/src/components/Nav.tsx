@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import posthog from "posthog-js";
 import type { ReactNode } from "react";
 import { Button } from "@/components/kit/Button";
 import { NavIcon, type NavIconName } from "@/components/kit/NavIcon";
@@ -100,6 +101,7 @@ export function Nav({
         <Button
           onClick={async () => {
             await authClient.signOut();
+            posthog.reset();
             router.replace("/sign-in");
             router.refresh();
           }}
