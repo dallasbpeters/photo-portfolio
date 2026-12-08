@@ -63,13 +63,12 @@ function AddPerson({
     });
   };
   return (
-    <Card>
+    <Card title="Add a person">
       <form
         aria-label="Add a person"
         className="panel admin__add"
         onSubmit={submit}
       >
-        <h2 className="heading">Add a person</h2>
         <p className="hint">
           They get an email with a link to set their own password. The link
           works for 3 days.
