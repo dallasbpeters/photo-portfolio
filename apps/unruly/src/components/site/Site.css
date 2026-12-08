@@ -18,7 +18,7 @@
   align-items: center;
   justify-content: space-between;
   padding: var(--space-5, 0.75rem) var(--space-7, 1.5rem);
-  color: var(--kit-accent-3);
+  color: var(--kit-background);
   background: var(--kit-89670n);
   border-bottom: 1px solid var(--line);
 }
