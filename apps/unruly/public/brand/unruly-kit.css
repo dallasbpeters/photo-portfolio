@@ -1490,6 +1490,7 @@
   border-right-width: var(--tabs-primary-border-right-width);
   border-bottom-width: var(--tabs-primary-border-bottom-width);
   box-shadow: var(--tabs-primary-shadow);
+  width: 100%;
 }
 
 .tabs-primary { position: relative; display: flex; align-items: stretch; min-height: var(--tabs-primary-tab-height, auto); border-bottom: 0.0625rem solid color-mix(in srgb, currentColor 20%, transparent); }
