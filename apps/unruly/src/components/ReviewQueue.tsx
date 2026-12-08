@@ -2,6 +2,7 @@
 import { useState, useTransition } from "react";
 import { answerReview } from "@/app/admin-actions";
 import { Button } from "@/components/kit/Button";
+import { Card } from "@/components/kit/Card";
 import type { ReviewItem } from "@/lib/data";
 import type { Verdict } from "@/lib/emails";
 import { LinkedInPreview } from "./LinkedInPreview";
@@ -24,15 +25,13 @@ function ReviewCard({ item }: { item: ReviewItem }) {
       setError(result.error);
     });
   return (
-    <section
+    <Card
       aria-label={`${item.author.name}: ${item.draft.storyTitle}`}
-      className="panel review"
+      className="review"
       id={item.draft.id}
+      title={item.author.name}
     >
-      <div className="review__head">
-        <h2 className="heading">{item.author.name}</h2>
-        <p className="hint">{item.draft.storyTitle}</p>
-      </div>
+      <p className="hint">{item.draft.storyTitle}</p>
       <LinkedInPreview
         name={item.author.name}
         role={item.author.role}
@@ -67,7 +66,7 @@ function ReviewCard({ item }: { item: ReviewItem }) {
           Approve
         </Button>
       </div>
-    </section>
+    </Card>
   );
 }
 

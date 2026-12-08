@@ -50,10 +50,45 @@
   max-width: 48rem;
 }
 
+/* Fields side by side: equal columns, inputs lined up along the bottom
+   whatever the labels and hints above them. */
 .panel__row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-5, 0.75rem) var(--space-6, 1rem);
+  align-items: end;
+}
+
+/* A form inside a card: its fields one under another. */
+.form {
+  display: grid;
+  gap: var(--space-5, 0.75rem);
+}
+
+.field > .input,
+.field > .select-primary {
+  width: 100%;
+}
+
+/* A form made of several cards, one per subject. */
+.cards {
+  display: grid;
   gap: var(--space-6, 1rem);
+}
+
+.cards__head {
+  display: grid;
+  gap: var(--space-2, 0.25rem);
+}
+
+/* The one Save for a form of cards, kept in view at the bottom. */
+.savebar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  padding-block: var(--space-5, 0.75rem);
+  background: var(--paper);
+  border-block-start: 1px solid var(--line);
 }
 
 .topics {
@@ -161,6 +196,14 @@
   margin: 0;
 }
 
-.billing__price {
-  max-width: 8rem;
+/* Inside a kit card, forms and fields take the card's whole width: the
+   card stacks its contents without stretching them. */
+.card-plain .form,
+.card-plain .field,
+.card-plain .panel__row,
+.card-plain .actions,
+.card-plain .steps,
+.card-plain .topics {
+  align-self: stretch;
+  width: 100%;
 }

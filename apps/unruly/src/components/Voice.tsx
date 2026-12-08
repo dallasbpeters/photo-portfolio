@@ -4,6 +4,7 @@ import { saveProfile } from "@/app/actions";
 import type { Profile } from "@/drafts/types";
 import "./Pages.css";
 import { Button } from "@/components/kit/Button";
+import { Card } from "@/components/kit/Card";
 import { Select } from "@/components/kit/Select";
 
 /**
@@ -132,7 +133,7 @@ function Words({
 export function Voice({ profile: initial }: { profile: Profile }) {
   const { profile, state, update } = useProfileEdits(initial);
   return (
-    <main className="screen">
+    <main className="screen screen--form">
       <div className="screen__head">
         <h1 className="title">My Voice</h1>
         <p className="lede">
@@ -142,8 +143,7 @@ export function Voice({ profile: initial }: { profile: Profile }) {
           {STATE_LABEL[state]}
         </p>
       </div>
-      <section aria-label="You" className="panel">
-        <h2 className="heading">You</h2>
+      <Card title="You">
         <div className="panel__row">
           <label className="field">
             Name
@@ -166,9 +166,8 @@ export function Voice({ profile: initial }: { profile: Profile }) {
           Posting opens LinkedIn's own post box with your words in it, so no
           LinkedIn connection is needed yet.
         </p>
-      </section>
-      <section aria-label="Topics" className="panel">
-        <h2 className="heading">Topics</h2>
+      </Card>
+      <Card title="Topics">
         <p className="hint">What your morning brief covers.</p>
         <div className="topics">
           {TOPICS.map((topic) => (
@@ -188,9 +187,8 @@ export function Voice({ profile: initial }: { profile: Profile }) {
             </label>
           ))}
         </div>
-      </section>
-      <section aria-label="How you write" className="panel">
-        <h2 className="heading">How you write</h2>
+      </Card>
+      <Card title="How you write">
         <label className="field">
           Past posts
           <span className="field__hint">
@@ -203,9 +201,8 @@ export function Voice({ profile: initial }: { profile: Profile }) {
             value={profile.voiceSamples}
           />
         </label>
-      </section>
-      <section aria-label="Never in a post" className="panel">
-        <h2 className="heading">Never in a post</h2>
+      </Card>
+      <Card title="Never in a post">
         <p className="hint">
           Customer names, products not yet announced, prices. A draft with any
           of these can't be posted.
@@ -215,9 +212,8 @@ export function Voice({ profile: initial }: { profile: Profile }) {
           onChange={(never) => update({ never })}
           words={profile.never}
         />
-      </section>
-      <section aria-label="Delivery" className="panel">
-        <h2 className="heading">Delivery</h2>
+      </Card>
+      <Card title="Delivery">
         <div className="panel__row">
           <div className="field">
             <span>Send my brief by</span>
@@ -242,7 +238,7 @@ export function Voice({ profile: initial }: { profile: Profile }) {
             />
           </label>
         </div>
-      </section>
+      </Card>
     </main>
   );
 }

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { type ReactNode, useId, useState } from "react";
 import { type BillingResult, savePricing } from "@/app/billing-actions";
 import { Button } from "@/components/kit/Button";
+import { Card } from "@/components/kit/Card";
 import { Select } from "@/components/kit/Select";
 import { CURRENCIES, INTERVALS, money, type Pricing } from "@/lib/pricing";
 
@@ -14,12 +15,12 @@ import { CURRENCIES, INTERVALS, money, type Pricing } from "@/lib/pricing";
 
 type Run = (job: () => Promise<BillingResult>) => void;
 
+/** One subject of the pricing, as its own kit card. */
 function Group({ children, title }: { children: ReactNode; title: string }) {
   return (
-    <fieldset className="setting__group">
-      <legend className="setting__legend">{title}</legend>
-      {children}
-    </fieldset>
+    <Card title={title}>
+      <div className="form">{children}</div>
+    </Card>
   );
 }
 
@@ -114,23 +115,25 @@ export function PricingEditor({
   return (
     <form
       aria-label="Plans and pricing"
-      className="panel"
+      className="cards"
       onSubmit={(e) => {
         e.preventDefault();
         save();
       }}
     >
-      <h2 className="heading">Plans and the Pricing page</h2>
-      <p className="hint">
-        Everything on <Link href="/pricing">/pricing</Link> and in a checkout.
-      </p>
+      <div className="cards__head">
+        <h2 className="heading">Plans and the Pricing page</h2>
+        <p className="hint">
+          Everything on <Link href="/pricing">/pricing</Link> and in a checkout.
+        </p>
+      </div>
 
       <Group title="Team: the price">
         <div className="panel__row">
           <label className="field">
             Price per seat
             <input
-              className="input input-primary billing__price"
+              className="input input-primary"
               inputMode="decimal"
               onChange={(e) => setPrice(e.target.value)}
               value={price}
@@ -165,7 +168,7 @@ export function PricingEditor({
           <label className="field">
             Free trial (days, 0 for none)
             <input
-              className="input input-primary billing__price"
+              className="input input-primary"
               inputMode="numeric"
               onChange={(e) => team({ trialDays: Number(e.target.value) })}
               value={p.team.trialDays}
@@ -174,7 +177,7 @@ export function PricingEditor({
           <label className="field">
             Fewest seats paid for
             <input
-              className="input input-primary billing__price"
+              className="input input-primary"
               inputMode="numeric"
               onChange={(e) => team({ minSeats: Number(e.target.value) })}
               value={p.team.minSeats}
@@ -327,7 +330,7 @@ export function PricingEditor({
         />
       </Group>
 
-      <div className="actions actions--end">
+      <div className="actions actions--end savebar">
         <Button
           href="/pricing"
           rel="noopener"

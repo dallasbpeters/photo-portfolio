@@ -83,6 +83,8 @@ export function Card({
   variant?: CardVariant;
   "aria-label"?: string;
   "data-picture"?: string;
+  /** For a link to this card (#id). */
+  id?: string;
 }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
   if (variant === "plain") {

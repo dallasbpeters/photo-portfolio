@@ -284,7 +284,7 @@ export function Integrations({ connected }: { connected: Connected[] }) {
       router.refresh();
     });
   return (
-    <main className="screen feed">
+    <main className="screen screen--form">
       <div className="screen__head">
         <h1 className="title">Integrations</h1>
         <p className="lede">

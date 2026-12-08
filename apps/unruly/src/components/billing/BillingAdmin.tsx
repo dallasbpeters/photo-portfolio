@@ -7,6 +7,7 @@ import {
   syncSeatsNow,
 } from "@/app/billing-actions";
 import { Button } from "@/components/kit/Button";
+import { Card } from "@/components/kit/Card";
 import { INTERVAL_WORD, money, type Pricing } from "@/lib/pricing";
 import type { FieldState } from "@/lib/settings";
 import { PricingEditor } from "./PricingEditor";
@@ -145,7 +146,7 @@ export function BillingAdmin({
     ? `Start the ${team.trialDays}-day free trial`
     : `Start ${team.name}`;
   return (
-    <main className="screen">
+    <main className="screen screen--form">
       <div className="screen__head">
         <h1 className="title">Billing</h1>
         <p className="lede">
@@ -166,8 +167,7 @@ export function BillingAdmin({
       ) : null}
       {error ? <Alert variant="danger">{error}</Alert> : null}
       {note ? <Alert variant="primary">{note}</Alert> : null}
-      <section aria-label="Plan" className="panel">
-        <h2 className="heading">Plan</h2>
+      <Card title="Plan">
         <PlanState paid={paid} pricing={pricing} sub={sub} used={used} />
         <div className="actions actions--end">
           {sub && paid && sub.seats !== Math.max(used, team.minSeats) ? (
@@ -198,7 +198,7 @@ export function BillingAdmin({
             </Button>
           )}
         </div>
-      </section>
+      </Card>
       <StripeSettings
         endpoint={endpoint}
         fields={fields}

@@ -67,11 +67,6 @@
 }
 
 /* The steps of a source's setup, on the kit's numbered list. */
-/* The Feed page reads as one column, the width of its panels. */
-.screen.feed > * {
-  max-width: 48rem;
-}
-
 .steps > li + li {
   margin-block-start: var(--space-6, 1.5rem);
 }

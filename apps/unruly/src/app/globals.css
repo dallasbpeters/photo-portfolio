@@ -198,6 +198,11 @@ a {
   padding: var(--space-8, 2rem) var(--space-8, 2rem) 5rem;
 }
 
+/* A screen of forms reads as one column, the width of its cards. */
+.screen.screen--form > * {
+  max-width: 48rem;
+}
+
 .screen__head {
   display: grid;
   gap: var(--space-2, 0.25rem);
