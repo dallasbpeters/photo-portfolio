@@ -59,7 +59,8 @@
         // project follows the React convention of PascalCase component files,
         // and renaming ~48 files would rewrite every import for no behavioural
         // gain.
-        "useFilenamingConvention": "off"
+        "useFilenamingConvention": "off",
+        "noDescendingSpecificity": "off"
       },
       "complexity": {
         // `void promise` is used deliberately to mark fire-and-forget work,

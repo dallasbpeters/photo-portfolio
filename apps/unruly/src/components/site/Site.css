@@ -133,6 +133,10 @@
   color: var(--ink-soft);
 }
 
+.site__band.cta .site__lede {
+  color: inherit;
+}
+
 .site__note {
   max-width: 34rem;
   margin: 0;
