@@ -21,18 +21,36 @@ interface KitSyncFile {
   size: number;
 }
 
-/** Brand kits as folders in ~/Brand Kits (electron/kitSync.mjs). */
+/** Each person's kit sync choices, on their own Mac. */
+interface KitSyncSettings {
+  enabled: boolean;
+  /** The folder kits sync to; chosen in Finder. */
+  folder: string;
+  /** "all", or the ids of the kits to sync. */
+  kits: "all" | string[];
+}
+
+/** Brand kits as folders on the Mac (electron/kitSync.mjs). */
 interface KitSyncBridge {
+  /** The settings calls (chooseFolder, onSettings, set, settings) are
+   * missing from the first build that synced. */
+  chooseFolder?: () => Promise<KitSyncSettings>;
   list: (kit: string) => Promise<{ files: KitSyncFile[]; manifest: unknown }>;
   onChange: (
     handler: (change: { kit: string; name: string }) => void
   ) => () => void;
+  onSettings?: (handler: (settings: KitSyncSettings) => void) => () => void;
   /** The file's bytes, as base64. */
   read: (kit: string, name: string) => Promise<string>;
-  /** Opens the kit's Logos folder, or ~/Brand Kits, in Finder. */
+  /** Opens the kit's Logos folder, or the sync folder, in Finder. */
   reveal: (kit?: string) => Promise<void>;
   root: () => Promise<string>;
   saveManifest: (kit: string, manifest: unknown) => Promise<void>;
+  set?: (change: {
+    enabled?: boolean;
+    kits?: "all" | string[];
+  }) => Promise<KitSyncSettings>;
+  settings?: () => Promise<KitSyncSettings>;
   /** Writes the file from base64; resolves to its sha256. */
   write: (kit: string, name: string, base64: string) => Promise<string>;
 }

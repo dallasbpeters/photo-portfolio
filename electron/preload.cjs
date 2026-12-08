@@ -26,17 +26,28 @@ contextBridge.exposeInMainWorld("photosDesktop", {
    * hear when a file changes there.
    */
   kitSync: {
+    /** Opens Finder's folder picker; resolves to the settings after. */
+    chooseFolder: () => ipcRenderer.invoke("kitsync:choose-folder"),
     list: (kit) => ipcRenderer.invoke("kitsync:list", kit),
     onChange: (handler) => {
       const listener = (_event, change) => handler(change);
       ipcRenderer.on("kitsync:changed", listener);
       return () => ipcRenderer.removeListener("kitsync:changed", listener);
     },
+    /** Runs `handler(settings)` when the settings change. */
+    onSettings: (handler) => {
+      const listener = (_event, next) => handler(next);
+      ipcRenderer.on("kitsync:settings", listener);
+      return () => ipcRenderer.removeListener("kitsync:settings", listener);
+    },
     read: (kit, name) => ipcRenderer.invoke("kitsync:read", kit, name),
     reveal: (kit) => ipcRenderer.invoke("kitsync:reveal", kit),
     root: () => ipcRenderer.invoke("kitsync:root"),
     saveManifest: (kit, manifest) =>
       ipcRenderer.invoke("kitsync:manifest", kit, manifest),
+    /** Turns sync on or off, or picks the kits ("all" or ids). */
+    set: (change) => ipcRenderer.invoke("kitsync:set", change),
+    settings: () => ipcRenderer.invoke("kitsync:settings"),
     write: (kit, name, base64) =>
       ipcRenderer.invoke("kitsync:write", kit, name, base64),
   },

@@ -310,7 +310,7 @@ export function KitEditor({
               onProof={proofHandlerFor(kit)}
             />
             <BrandKitLogoLink doc={doc} kitId={kit.id} setDoc={setDoc} />
-            <KitFolderButton kitName={kit.name} />
+            <KitFolderButton kitId={kit.id} kitName={kit.name} />
           </div>
         )}
         {block(

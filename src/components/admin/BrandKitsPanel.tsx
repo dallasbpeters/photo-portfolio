@@ -4,6 +4,7 @@ import PlusSignIcon from "@hugeicons-pro/core-stroke-standard/PlusSignIcon";
 import { Fragment, useCallback, useState } from "react";
 import { toast } from "sonner";
 import { EMPTY_KIT, MAX_KIT_NAME } from "../../../config/brandKit.js";
+import { KitSyncSettingsPanel } from "../../boards/brand/kitSync/KitSyncSettingsPanel";
 import { useBrandKits } from "../../hooks/useBrandKits";
 import { type BrandKit, brandKitsApi } from "../../services/brandKitService";
 import { Button } from "../ui/button";
@@ -162,6 +163,7 @@ export function BrandKitsPanel() {
       icon={PaintBoardIcon}
       title="Brand kits"
     >
+      {listed && kits.length > 0 ? <KitSyncSettingsPanel kits={kits} /> : null}
       {error ? <AdminEmpty>Could not load brand kits.</AdminEmpty> : null}
       {isLoading ? <AdminEmpty>Loading…</AdminEmpty> : null}
       {listed && kits.length === 0 ? (

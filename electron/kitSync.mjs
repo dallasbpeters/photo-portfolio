@@ -1,7 +1,10 @@
 /**
  * Brand kits as folders on this Mac, like Air's desktop sync.
  *
- *   ~/Brand Kits/<kit name>/Logos/<logo name>.svg
+ *   <folder>/<kit name>/Logos/<logo name>.svg
+ *
+ * The folder (~/Brand Kits unless chosen), whether it syncs at all, and
+ * which kits, are each person's settings (kitSettings below).
  *
  * This is the main-process half, and it is deliberately dumb, as the vector
  * bridge is: it lists, reads and writes files inside ~/Brand Kits, and says
@@ -14,10 +17,10 @@
  * write anywhere else on the disk.
  */
 import { createHash } from "node:crypto";
-import { watch } from "node:fs";
+import { readFileSync, watch } from "node:fs";
 import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { app, BrowserWindow, ipcMain, shell } from "electron";
+import { app, BrowserWindow, dialog, ipcMain, shell } from "electron";
 
 const LOGOS = "Logos";
 const MANIFEST = ".kit-sync.json";
@@ -29,7 +32,48 @@ const UNSAFE = /[^\p{L}\p{N} ._()&'+,-]+/gu;
 const SPACES = /\s+/g;
 const LEADING_DOTS = /^\.+/;
 
-export const kitRoot = () => path.join(app.getPath("home"), "Brand Kits");
+/**
+ * Each person's own choices, on their own Mac: whether to sync at all (off
+ * until they turn it on), which folder, and which kits ("all", or a list of
+ * kit ids). The folder is only ever set from the Finder dialog below, never
+ * from a path the page hands in.
+ */
+const SETTINGS_FILE = () => path.join(app.getPath("userData"), "kit-sync.json");
+const DEFAULTS = () => ({
+  enabled: false,
+  folder: path.join(app.getPath("home"), "Brand Kits"),
+  kits: "all",
+});
+
+let settings = null;
+
+export const kitSettings = () => {
+  if (!settings) {
+    try {
+      settings = {
+        ...DEFAULTS(),
+        ...JSON.parse(readFileSync(SETTINGS_FILE(), "utf8")),
+      };
+    } catch {
+      settings = DEFAULTS();
+    }
+  }
+  return settings;
+};
+
+const saveSettings = async (next) => {
+  settings = next;
+  await mkdir(app.getPath("userData"), { recursive: true });
+  await writeFile(SETTINGS_FILE(), JSON.stringify(next, null, 2));
+};
+
+/** Which kits: "all", or the ids given, as strings. */
+const kitsOf = (kits) =>
+  Array.isArray(kits)
+    ? kits.filter((id) => typeof id === "string").slice(0, 200)
+    : "all";
+
+export const kitRoot = () => kitSettings().folder;
 
 /** A name as a plain file or folder name: no slashes, no leading dots. */
 export const safeName = (name) =>
@@ -45,7 +89,7 @@ const under = (...parts) => {
   const root = kitRoot();
   const full = path.resolve(root, ...parts);
   if (!full.startsWith(root + path.sep)) {
-    throw new Error("That path is outside ~/Brand Kits.");
+    throw new Error("That path is outside the sync folder.");
   }
   return full;
 };
@@ -103,7 +147,14 @@ const saveManifest = async (kit, manifest) => {
 };
 
 /** Tells the site's windows that a file in a kit's Logos folder changed. */
+let watcher = null;
+
 const watchRoot = (isInsideSite) => {
+  watcher?.close();
+  watcher = null;
+  if (!kitSettings().enabled) {
+    return;
+  }
   const timers = new Map();
   const tell = (kit, name) => {
     for (const win of BrowserWindow.getAllWindows()) {
@@ -113,7 +164,7 @@ const watchRoot = (isInsideSite) => {
     }
   };
   try {
-    watch(kitRoot(), { recursive: true }, (_type, file) => {
+    watcher = watch(kitRoot(), { recursive: true }, (_type, file) => {
       const [kit, folder, name] = String(file ?? "").split(path.sep);
       if (!(kit && folder === LOGOS && name) || name.startsWith(".")) {
         return;
@@ -134,8 +185,17 @@ const watchRoot = (isInsideSite) => {
 };
 
 /** The `kitsync:*` calls, for the site only. */
-export const registerKitSync = async (isInsideSite) => {
-  await mkdir(kitRoot(), { recursive: true });
+/** Tells the site's windows that the settings changed, so sync restarts. */
+const announce = (isInsideSite) => {
+  for (const win of BrowserWindow.getAllWindows()) {
+    if (isInsideSite(win.webContents.getURL())) {
+      win.webContents.send("kitsync:settings", kitSettings());
+    }
+  }
+};
+
+/** The `kitsync:*` calls, for the site only. */
+export const registerKitSync = (isInsideSite) => {
   const handle = (channel, run) =>
     ipcMain.handle(channel, (event, ...args) => {
       if (!isInsideSite(event.senderFrame?.url ?? "")) {
@@ -143,11 +203,52 @@ export const registerKitSync = async (isInsideSite) => {
       }
       return run(...args);
     });
+  /** File calls refuse while sync is off. */
+  const handleOn = (channel, run) =>
+    handle(channel, (...args) => {
+      if (!kitSettings().enabled) {
+        throw new Error("Kit sync is off.");
+      }
+      return run(...args);
+    });
+  handle("kitsync:settings", () => kitSettings());
+  handle("kitsync:set", async (change) => {
+    const next = { ...kitSettings() };
+    if (typeof change?.enabled === "boolean") {
+      next.enabled = change.enabled;
+    }
+    if (change && "kits" in change) {
+      next.kits = kitsOf(change.kits);
+    }
+    if (next.enabled) {
+      await mkdir(next.folder, { recursive: true });
+    }
+    await saveSettings(next);
+    watchRoot(isInsideSite);
+    announce(isInsideSite);
+    return next;
+  });
+  handle("kitsync:choose-folder", async (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    const picked = await dialog.showOpenDialog(win, {
+      buttonLabel: "Sync here",
+      defaultPath: kitSettings().folder,
+      message: "Choose the folder your brand kits sync to.",
+      properties: ["openDirectory", "createDirectory"],
+    });
+    if (picked.canceled || !picked.filePaths[0]) {
+      return kitSettings();
+    }
+    await saveSettings({ ...kitSettings(), folder: picked.filePaths[0] });
+    watchRoot(isInsideSite);
+    announce(isInsideSite);
+    return kitSettings();
+  });
   handle("kitsync:root", () => kitRoot());
-  handle("kitsync:list", (kit) => list(kit));
-  handle("kitsync:read", (kit, name) => read(kit, name));
-  handle("kitsync:write", (kit, name, base64) => write(kit, name, base64));
-  handle("kitsync:manifest", (kit, manifest) => saveManifest(kit, manifest));
+  handleOn("kitsync:list", (kit) => list(kit));
+  handleOn("kitsync:read", (kit, name) => read(kit, name));
+  handleOn("kitsync:write", (kit, name, base64) => write(kit, name, base64));
+  handleOn("kitsync:manifest", (kit, manifest) => saveManifest(kit, manifest));
   handle("kitsync:reveal", async (kit) => {
     const dir = kit ? logosDir(kit) : kitRoot();
     await mkdir(dir, { recursive: true });

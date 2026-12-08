@@ -472,7 +472,7 @@ app.whenReady().then(() => {
   registerNotifications();
   registerTitleBar();
   registerLiveBrowser(isInsideSite);
-  // ~/Brand Kits, kept in step with the site's kits (kitSync.mjs).
+  // Brand kits as folders on this Mac, when turned on (kitSync.mjs).
   startKitSync();
   bridge = startBridge();
   createWindow();

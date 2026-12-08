@@ -3,10 +3,12 @@ import { toast } from "sonner";
 import { brandKitsApi } from "../../../services/brandKitService";
 import { getAuthToken } from "../../../services/portfolioService";
 import { folderOf, runKitSync } from "./runKitSync";
+import { syncsKit } from "./useKitSyncSettings";
 
 /**
- * Keeps ~/Brand Kits in step with the kits, while the desktop app is open
- * and someone is signed in. Draws nothing; says what it changed.
+ * Keeps the sync folder in step with the kits, while the desktop app is
+ * open, someone is signed in, and they have turned sync on (the settings
+ * on Brand kits, KitSyncSettingsPanel), for the kits they chose. Draws nothing; says what it changed.
  *
  * It syncs every kit when it starts, again every minute (an edit made on the
  * web or on another machine), and a kit at once when a file in its folder
@@ -40,9 +42,18 @@ const syncKits = async (
   only: string | null,
   isStopped: () => boolean
 ) => {
+  // Each person's settings, read each pass: off, or not this kit, is skipped.
+  const settings = await sync.settings?.();
+  if (!settings?.enabled) {
+    return;
+  }
   const kits = await brandKitsApi.list();
   for (const kit of kits) {
-    if (isStopped() || (only && folderOf(kit) !== only)) {
+    if (
+      isStopped() ||
+      !syncsKit(settings, kit.id) ||
+      (only && folderOf(kit) !== only)
+    ) {
       continue;
     }
     // biome-ignore lint/performance/noAwaitInLoops: one kit at a time.
@@ -97,10 +108,15 @@ export function KitSync() {
     const off = sync.onChange(({ kit }) => {
       pass(kit).catch(() => undefined);
     });
+    // Turned on, a new folder, other kits: a full pass at once.
+    const offSettings = sync.onSettings?.(() => {
+      pass(null).catch(() => undefined);
+    });
     return () => {
       stopped = true;
       window.clearInterval(timer);
       off();
+      offSettings?.();
     };
   }, []);
   return null;

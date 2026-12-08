@@ -1,19 +1,28 @@
 import { Button } from "../../../components/ui/button";
 import { safeName } from "./plan";
+import { syncsKit, useKitSyncSettings } from "./useKitSyncSettings";
 
 /**
- * Opens the kit's Logos folder in ~/Brand Kits, in Finder. Only in the
- * desktop app, where the folder is kept in step (KitSync).
+ * Opens the kit's Logos folder in Finder. Only in the desktop app, and only
+ * when this person syncs this kit (KitSync).
  */
-export function KitFolderButton({ kitName }: { kitName: string }) {
+export function KitFolderButton({
+  kitId,
+  kitName,
+}: {
+  kitId: string;
+  kitName: string;
+}) {
   const sync = window.photosDesktop?.kitSync;
-  if (!sync) {
+  const settings = useKitSyncSettings();
+  if (!(sync && settings?.enabled && syncsKit(settings, kitId))) {
     return null;
   }
   return (
     <p className="brand-kit__hint">
-      These logos are also files in ~/Brand Kits/{safeName(kitName)}/Logos. Edit
-      one there and it updates here; drop a new file in to add a logo.{" "}
+      These logos are also files in {settings.folder}/{safeName(kitName)}
+      /Logos. Edit one there and it updates here; drop a new file in to add a
+      logo.{" "}
       <Button
         onClick={() => {
           sync.reveal(safeName(kitName)).catch(() => undefined);
