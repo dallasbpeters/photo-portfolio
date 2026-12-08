@@ -12,10 +12,15 @@ const bySubject = (words: string) =>
 export const SITE_PICTURES = {
   admin: bySubject("quiet boardroom"),
   brand: bySubject("carpenter workshop wall"),
+  brief: bySubject("reading a newspaper on a train"),
   desk: bySubject("writer at a laptop"),
   hero: bySubject("two colleagues shaking hands"),
+  integrations: bySubject("whiteboard covered in sticky notes"),
+  phonePost: bySubject("phone on a desk showing a social post"),
+  podium: bySubject("speaking at a podium"),
   post: bySubject("trade show hall"),
   published: bySubject("control room"),
+  redPen: bySubject("editing a printed draft with a red pen"),
   voice: bySubject("lecture hall"),
   wire: bySubject("crowded newsroom desk"),
 } as const;

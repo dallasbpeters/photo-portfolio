@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { Button } from "@/components/kit/Button";
+import { SITE_PICTURES } from "@/components/site/pictures";
 
 export const metadata: Metadata = { title: "Features · Unruly Authors" };
 
 /**
- * Every part of Unruly Authors, for the people who buy it, as words rather
- * than pictures: a grid of what each part does, then the guardrails. Nothing
+ * Every part of Unruly Authors, for the people who buy it: a grid of what
+ * each part does, each with a picture at its column's width (not the page's),
+ * then the guardrails. Nothing
  * here is promised that the app doesn't do.
  */
 
@@ -17,6 +19,7 @@ const FEATURES = [
       "Sorted into what to read closely, what buyers saw, and what to use.",
       "From your company's own source, its database or feed, and each author's own feeds.",
     ],
+    picture: SITE_PICTURES.brief,
     summary: "One sourced brief for the whole team, every morning.",
     title: "The daily brief",
   },
@@ -27,6 +30,7 @@ const FEATURES = [
       "Checks as they type: length, gaps left, restricted words, the opening line.",
       "The source sits beside the draft the whole time.",
     ],
+    picture: SITE_PICTURES.desk,
     summary: "From headline to a draft in the author's own voice.",
     title: "The drafting desk",
   },
@@ -36,6 +40,7 @@ const FEATURES = [
       "Reviewers approve it, or send it back with a note.",
       "Authors hear by email the moment it's decided.",
     ],
+    picture: SITE_PICTURES.redPen,
     summary: "An approval step where your policy needs one.",
     title: "Review and approval",
   },
@@ -46,6 +51,7 @@ const FEATURES = [
       "A Substack preview, and a Note ready to paste.",
       "Every post keeps the story it came from, in the author's history.",
     ],
+    picture: SITE_PICTURES.phonePost,
     summary: "Published by the author, from their own account.",
     title: "Publishing",
   },
@@ -56,6 +62,7 @@ const FEATURES = [
       "Their own news feeds, added and removed by them.",
       "A never-in-a-post list: client names, unreleased products, prices.",
     ],
+    picture: SITE_PICTURES.podium,
     summary: "Each author's voice, set once and kept.",
     title: "My Voice",
   },
@@ -66,6 +73,7 @@ const FEATURES = [
       "Every author's role and drafts in one list.",
       "Per-seat billing through Stripe, managed by your admins.",
     ],
+    picture: SITE_PICTURES.admin,
     summary: "Who's in, what they can do, and what it costs.",
     title: "Admin and access",
   },
@@ -76,6 +84,7 @@ const FEATURES = [
       "Zapier, Make or any tool that takes a signed webhook.",
       "Choose which updates go where: reviews, posts, new people.",
     ],
+    picture: SITE_PICTURES.integrations,
     summary: "Your team hears what's happening where it already works.",
     title: "Integrations",
   },
@@ -85,6 +94,7 @@ const FEATURES = [
       "A kit change shows in the app within a minute, with no release.",
       "Emails to your team carry the same brand.",
     ],
+    picture: SITE_PICTURES.brand,
     summary: "It looks like your company, because it reads your brand.",
     title: "Built on your brand",
   },
@@ -116,6 +126,14 @@ export default function FeaturesPage() {
         <ol className="features__grid">
           {FEATURES.map((f, i) => (
             <li className="feature" key={f.title}>
+              <img
+                alt=""
+                className="feature__picture"
+                height={768}
+                loading="lazy"
+                src={f.picture}
+                width={1024}
+              />
               <p className="feature__number">
                 {String(i + 1).padStart(2, "0")}
               </p>
