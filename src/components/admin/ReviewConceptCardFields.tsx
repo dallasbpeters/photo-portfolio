@@ -14,6 +14,8 @@ import {
 } from "../../../config/conceptKinds.js";
 import {
   type ConceptShadow,
+  glowShadow,
+  isGlow,
   presetOf,
   SHADOW_LIMITS,
   SHADOW_PRESETS,
@@ -24,6 +26,7 @@ import {
   type ConceptTabLook,
   TAB_LIMITS,
 } from "../../../config/conceptTabs.js";
+import { paletteIds, paletteToken } from "../../../config/paletteBinding.js";
 import type { ReviewConceptElement } from "../../../config/reviewConcept.js";
 import { IconPicker } from "../../cms/IconPicker";
 import { Checkbox } from "../ui/checkbox";
@@ -429,7 +432,28 @@ const HOVER_SHADOWS = [
   { label: "None", value: "none" },
   { label: "Soft", value: "soft" },
   { label: "Strong", value: "strong" },
+  { label: "Glow", value: "glow" },
 ];
+
+/** The kit's primary colour for a glow, bound to its palette entry. */
+const glowColor = (brandDoc?: BrandKitDoc | null): string => {
+  const palette = brandDoc?.palette ?? [];
+  const ids = paletteIds(palette);
+  const at = Math.max(
+    0,
+    palette.findIndex((p) => p.role === "primary" || p.role === "accent")
+  );
+  const entry = palette[at];
+  return entry ? paletteToken(ids[at] as string, entry.value) : "#2b59e8";
+};
+
+/** The hover shadow's choice in the list: a preset, or a glow. */
+const hoverShadowChoice = (shadow: ConceptShadow | undefined): string => {
+  if (!shadow) {
+    return "same";
+  }
+  return isGlow(shadow) ? "glow" : (presetOf(shadow) ?? "same");
+};
 
 /**
  * How the element changes under the pointer. "None" leaves a color as it
@@ -482,16 +506,20 @@ export function HoverGroup({
       <ConceptField label="Shadow">
         <ConceptSelect
           label="Hover shadow"
-          onChange={(name) =>
+          onChange={(name) => {
+            if (name === "glow") {
+              set({ shadow: glowShadow(glowColor(brandDoc)) });
+              return;
+            }
             set({
               shadow:
                 name === "same"
                   ? undefined
                   : SHADOW_PRESETS[name as ShadowPreset],
-            })
-          }
+            });
+          }}
           options={HOVER_SHADOWS}
-          value={(hover.shadow && presetOf(hover.shadow)) ?? "same"}
+          value={hoverShadowChoice(hover.shadow)}
         />
       </ConceptField>
     </ConceptGroup>

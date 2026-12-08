@@ -136,6 +136,25 @@ describe("componentSource cards, panels and tabs", () => {
     expect(source.tsx).toContain("useState");
   });
 
+  it("exports a card's hover glow, and its :hover draws it", async () => {
+    const { glowShadow, isGlow, SHADOW_PRESETS } = await import(
+      "../../config/conceptShadow.js"
+    );
+    const glow = glowShadow("var(--kit-abc, #2b59e8)");
+    expect(isGlow(glow)).toBe(true);
+    expect(isGlow(SHADOW_PRESETS.strong)).toBe(false);
+    const source = componentSource(
+      one({ hover: { shadow: glow }, kind: "card", text: "Card" }),
+      "Plain"
+    );
+    expect(source.css).toContain(
+      "--card-plain-hover-shadow: 0px 0px 24px 2px color-mix(in srgb, var(--kit-abc, #2b59e8) 45%, transparent);"
+    );
+    expect(source.css).toContain(
+      "box-shadow: var(--card-plain-hover-shadow, var(--card-plain-shadow));"
+    );
+  });
+
   it("gives a menu's trigger the hover glow the Stage Menu button has", () => {
     const source = componentSource(
       one({ kind: "menu", options: ["One", "Two"], text: "Menu" }),

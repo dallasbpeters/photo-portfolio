@@ -25,6 +25,27 @@ export const SHADOW_PRESETS = {
 
 export type ShadowPreset = keyof typeof SHADOW_PRESETS;
 
+/**
+ * A glow: light all round, with no offset, in a colour of the kit's. Kept
+ * as an ordinary shadow, so it exports like any other (hover-shadow).
+ */
+export const glowShadow = (color: string): ConceptShadow => ({
+  blur: 24,
+  color,
+  opacity: 45,
+  spread: 2,
+  x: 0,
+  y: 0,
+});
+
+/** A shadow that reads as a glow: centred, soft, and showing. */
+export const isGlow = (shadow: ConceptShadow): boolean =>
+  shadow.x === 0 &&
+  shadow.y === 0 &&
+  shadow.blur >= 12 &&
+  shadow.spread >= 0 &&
+  shadow.opacity > 0;
+
 /** What a card without a stored shadow draws. */
 export const DEFAULT_SHADOW: ConceptShadow = SHADOW_PRESETS.soft;
 
