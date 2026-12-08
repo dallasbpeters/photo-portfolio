@@ -6,9 +6,10 @@ import { CopyField } from "@/components/feed/CopyField";
 import { Button } from "@/components/kit/Button";
 
 /**
- * Slack without copying addresses: "Add to Slack" signs in to Slack and
- * picks a channel. Before the first time, the Slack app is made once —
- * one button opens Slack with it filled in — and its two keys go here.
+ * Slack without copying addresses: "Add to Slack" (on the Integrations
+ * row) signs in to Slack and picks a channel. Before the first time, the
+ * Slack app is made once, in this form: one button opens Slack with it
+ * filled in, and its two keys go here.
  */
 
 export interface SlackApp {
@@ -20,13 +21,13 @@ export interface SlackApp {
   ready: boolean;
 }
 
-function SlackAppForm({
+export function SlackAppForm({
   app,
   onDone,
   run,
 }: {
   app: SlackApp;
-  onDone?: () => void;
+  onDone: () => void;
   run: (job: () => Promise<IntegrationResult>) => void;
 }) {
   const idField = useId();
@@ -41,7 +42,7 @@ function SlackAppForm({
         run(async () => {
           const result = await saveSlackApp({ clientId, clientSecret });
           if (!result.error) {
-            onDone?.();
+            onDone();
           }
           return result;
         });
@@ -66,7 +67,7 @@ function SlackAppForm({
           href={app.manifestUrl}
           rel="noopener"
           target="_blank"
-          variant="primary"
+          variant="teritiary"
         >
           Make the Slack app ↗
         </Button>
@@ -105,54 +106,13 @@ function SlackAppForm({
         </div>
       </div>
       <div className="actions actions--end">
-        {onDone ? (
-          <Button onClick={onDone} variant="teritiary">
-            Cancel
-          </Button>
-        ) : null}
+        <Button onClick={onDone} variant="teritiary">
+          Cancel
+        </Button>
         <Button type="submit" variant="primary">
           Save the Slack app
         </Button>
       </div>
     </form>
-  );
-}
-
-/** The top of the Slack card: Add to Slack, or the one-time setup. */
-export function SlackConnect({
-  app,
-  run,
-}: {
-  app: SlackApp;
-  run: (job: () => Promise<IntegrationResult>) => void;
-}) {
-  const [changing, setChanging] = useState(false);
-  if (!app.ready) {
-    return (
-      <>
-        <p className="hint">
-          Set up once, and every admin can connect a channel with Add to Slack.
-          No addresses to copy.
-        </p>
-        <SlackAppForm app={app} run={run} />
-      </>
-    );
-  }
-  if (changing) {
-    return (
-      <SlackAppForm app={app} onDone={() => setChanging(false)} run={run} />
-    );
-  }
-  return (
-    <div className="actions">
-      <Button href="/api/slack/install" variant="primary">
-        Add to Slack
-      </Button>
-      {app.from === "admin" ? (
-        <Button onClick={() => setChanging(true)} variant="teritiary">
-          Change the Slack app
-        </Button>
-      ) : null}
-    </div>
   );
 }

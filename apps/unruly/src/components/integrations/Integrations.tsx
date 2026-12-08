@@ -14,15 +14,15 @@ import { Button } from "@/components/kit/Button";
 import { Card } from "@/components/kit/Card";
 import { HOOK_EVENT_KEYS, HOOK_EVENTS } from "@/lib/hookEvents";
 import { CATALOG, type Integration } from "./catalog";
-import { type SlackApp, SlackConnect } from "./SlackConnect";
+import { type SlackApp, SlackAppForm } from "./SlackConnect";
 import "../Pages.css";
 import "../feed/Feed.css";
 import "./Integrations.css";
 
 /**
- * The Integrations page: one card per tool. Each says what it does, lists
- * what is connected (shared by every admin), and opens a few plain steps to
- * connect another. A Slack or Teams channel gets a hello when connected, so
+ * The Integrations page: one card, a row per tool. Each says what it does,
+ * has one button at its right, lists what is connected (shared by every
+ * admin), and opens its setup in place. A Slack or Teams channel gets a hello when connected, so
  * a wrong address shows at once.
  */
 
@@ -232,7 +232,48 @@ function ConnectForm({
   );
 }
 
-function IntegrationCard({
+/** The row's one button, at its right: what connecting this tool takes. */
+function RowAction({
+  connected,
+  open,
+  setOpen,
+  slack,
+}: {
+  connected: number;
+  open: Open;
+  setOpen: (next: Open) => void;
+  slack?: SlackApp;
+}) {
+  if (slack?.ready) {
+    return (
+      <Button href="/api/slack/install" variant="teritiary">
+        Add to Slack
+      </Button>
+    );
+  }
+  const want: Open = slack ? "setup" : "connect";
+  if (open === want) {
+    return null;
+  }
+  let label = connected ? "Connect another" : "Connect";
+  if (slack) {
+    label = "Set up Slack";
+  }
+  return (
+    <Button onClick={() => setOpen(want)} variant="teritiary">
+      {label}
+    </Button>
+  );
+}
+
+type Open = "connect" | "setup" | null;
+
+/**
+ * One tool, as a row: its name and what it does, its one button at the
+ * right, what is connected under it, and its setup opening in place when
+ * the button is pressed.
+ */
+function IntegrationRow({
   connected,
   integration,
   run,
@@ -241,19 +282,25 @@ function IntegrationCard({
   connected: Connected[];
   integration: Integration;
   run: Run;
-  /** Slack's card: Add to Slack first, pasting an address second. */
+  /** Slack's row: Add to Slack once its app is set up. */
   slack?: SlackApp;
 }) {
-  const [adding, setAdding] = useState(false);
-  let addLabel = connected.length
-    ? "Connect another"
-    : `Connect ${integration.name}`;
-  if (slack) {
-    addLabel = "Paste a webhook address instead";
-  }
+  const [open, setOpen] = useState<Open>(null);
+  const close = () => setOpen(null);
   return (
-    <Card className="integration" title={integration.name}>
-      <p className="hint">{integration.blurb}</p>
+    <li className="integration">
+      <div className="integration__row">
+        <div className="integration__about">
+          <strong className="integration__name">{integration.name}</strong>
+          <p className="hint">{integration.blurb}</p>
+        </div>
+        <RowAction
+          connected={connected.length}
+          open={open}
+          setOpen={setOpen}
+          slack={slack}
+        />
+      </div>
       {connected.length ? (
         <ul className="integration__list">
           {connected.map((item) => (
@@ -261,26 +308,33 @@ function IntegrationCard({
           ))}
         </ul>
       ) : null}
-      {adding ? (
-        <ConnectForm
-          integration={integration}
-          onDone={() => setAdding(false)}
-          run={run}
-        />
-      ) : (
-        <>
-          {slack ? <SlackConnect app={slack} run={run} /> : null}
-          <div className="actions">
-            <Button
-              onClick={() => setAdding(true)}
-              variant={connected.length || slack ? "teritiary" : "primary"}
+      {open === "setup" && slack ? (
+        <SlackAppForm app={slack} onDone={close} run={run} />
+      ) : null}
+      {open === "connect" ? (
+        <ConnectForm integration={integration} onDone={close} run={run} />
+      ) : null}
+      {slack && open === null ? (
+        <div className="integration__more">
+          <button
+            className="integration__link"
+            onClick={() => setOpen("connect")}
+            type="button"
+          >
+            Paste a webhook address instead
+          </button>
+          {slack.ready && slack.from === "admin" ? (
+            <button
+              className="integration__link"
+              onClick={() => setOpen("setup")}
+              type="button"
             >
-              {addLabel}
-            </Button>
-          </div>
-        </>
-      )}
-    </Card>
+              Change the Slack app
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+    </li>
   );
 }
 
@@ -335,17 +389,19 @@ export function Integrations({
           <CopyField label="Signing secret" value={secret} />
         </Alert>
       ) : null}
-      <div className="integrations">
-        {CATALOG.map((integration) => (
-          <IntegrationCard
-            connected={connected.filter((c) => c.kind === integration.kind)}
-            integration={integration}
-            key={integration.kind}
-            run={run}
-            slack={integration.kind === "slack" ? slack : undefined}
-          />
-        ))}
-      </div>
+      <Card className="integrations">
+        <ul className="integrations__list">
+          {CATALOG.map((integration) => (
+            <IntegrationRow
+              connected={connected.filter((c) => c.kind === integration.kind)}
+              integration={integration}
+              key={integration.kind}
+              run={run}
+              slack={integration.kind === "slack" ? slack : undefined}
+            />
+          ))}
+        </ul>
+      </Card>
     </main>
   );
 }
