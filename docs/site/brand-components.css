@@ -7096,7 +7096,7 @@
 }
 .bk-unruly-authors {
 .card-plain {
-  --card-plain-background: #f0e7d2e8;
+  --card-plain-background: #e7e1d3e8;
   --card-plain-color: var(--kit-table-primary-tint, #000000);
   --card-plain-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
   --card-plain-font-size: 18px;
