@@ -1,48 +1,38 @@
-import { desc } from "drizzle-orm";
 import { Integrations } from "@/components/integrations/Integrations";
-import { db } from "@/db";
-import { webhook } from "@/db/schema";
+import {
+  connectedWhere,
+  SITE_ONLY,
+  slackApp,
+} from "@/components/integrations/load";
 import { requireAdmin } from "@/lib/auth";
-import { appOrigin } from "@/lib/email";
-import { fieldStates, slackAppConfig } from "@/lib/settings";
-import { callbackUrl, manifestUrl } from "@/lib/slackApp";
 
-/** Slack, Teams and webhooks: where the app tells other tools what happens. */
-export default async function IntegrationsPage({
+/**
+ * The site's own integrations, for admins: told about everything that
+ * happens on every team. Each person's and each team's are their own.
+ */
+export default async function SiteIntegrationsPage({
   searchParams,
 }: {
   searchParams: Promise<{ slack?: string }>;
 }) {
   await requireAdmin();
-  const [{ slack: slackResult }, config, states] = await Promise.all([
+  const [{ slack: slackResult }, connected, slack] = await Promise.all([
     searchParams,
-    slackAppConfig(),
-    fieldStates(),
+    connectedWhere(SITE_ONLY),
+    slackApp(),
   ]);
-  const origin = appOrigin();
-  const rows = await db()
-    .select()
-    .from(webhook)
-    .orderBy(desc(webhook.createdAt));
   return (
     <Integrations
-      connected={rows.map((h) => ({
-        active: h.active,
-        events: h.events,
-        id: h.id,
-        kind: h.kind,
-        lastAt: h.lastAt?.toISOString() ?? null,
-        lastResult: h.lastResult,
-        name: h.name,
-        url: h.url,
-      }))}
-      slack={{
-        callbackUrl: callbackUrl(origin),
-        from: states["slack.clientId"].from,
-        hasSecret: Boolean(config.clientSecret),
-        manifestUrl: manifestUrl(origin),
-        ready: Boolean(config.clientId && config.clientSecret),
-      }}
+      lede="Tell your own tools what happens across the whole site, on every team. Shared by every admin."
+      sections={[
+        {
+          connected,
+          hint: "Every post and every person who joins, on every team.",
+          scope: "site",
+          title: "The whole site",
+        },
+      ]}
+      slack={slack}
       slackResult={slackResult ?? null}
     />
   );

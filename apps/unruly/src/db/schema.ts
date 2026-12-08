@@ -1,4 +1,5 @@
 import {
+  type AnyPgColumn,
   boolean,
   index,
   integer,
@@ -33,8 +34,52 @@ export const user = pgTable("user", {
   name: text("name").notNull(),
   /** "admin" or "user" (Better Auth's admin plugin). */
   role: text("role").notNull().default("user"),
+  /**
+   * The team the person writes for: a paying customer. None until they
+   * start a team or join one with an invite code. The team's owner is
+   * team.ownerId, so there is one answer to "who owns this team".
+   */
+  teamId: text("team_id").references((): AnyPgColumn => team.id, {
+    onDelete: "set null",
+  }),
   updatedAt: stamp("updated_at").notNull().defaultNow(),
 });
+
+/**
+ * A customer: the person who signed up and pays (the owner), and the
+ * people they invite. Each team has its own plan and seats (subscription,
+ * keyed by the team's id) and its own integrations.
+ */
+export const team = pgTable("team", {
+  createdAt: stamp("created_at").notNull().defaultNow(),
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  ownerId: text("owner_id").references(() => user.id, {
+    onDelete: "set null",
+  }),
+});
+
+/**
+ * An owner's invitation to their team, for one email address. The email
+ * carries the code; signing up with that address and code joins the team.
+ */
+export const invite = pgTable(
+  "invite",
+  {
+    acceptedAt: stamp("accepted_at"),
+    code: text("code").notNull().unique(),
+    createdAt: stamp("created_at").notNull().defaultNow(),
+    email: text("email").notNull(),
+    expiresAt: stamp("expires_at").notNull(),
+    id: text("id").primaryKey(),
+    invitedBy: text("invited_by").notNull(),
+    name: text("name").notNull().default(""),
+    teamId: text("team_id")
+      .notNull()
+      .references(() => team.id, { onDelete: "cascade" }),
+  },
+  (table) => [index("invite_team").on(table.teamId)]
+);
 
 export const session = pgTable(
   "session",
@@ -153,7 +198,9 @@ export const pushedStory = pgTable(
 
 /**
  * Somewhere the app tells when something happens: a post sent, a person
- * added. Shared by every admin. `kind` says how: "slack" and "teams" post a
+ * added. It belongs to one person (userId: their own posts), to one team
+ * (teamId: everything its members do, set by the owner), or, with neither,
+ * to the whole site (set by an admin). `kind` says how: "slack" and "teams" post a
  * readable message to a channel, their address kept sealed in `secret`
  * (the address is the secret) and shown shortened in `url`; "webhook"
  * POSTs signed JSON to `url`, signed with the sealed `secret`.
@@ -171,12 +218,16 @@ export const webhook = pgTable("webhook", {
   name: text("name"),
   /** Signs each delivery (HMAC-SHA256), encrypted like any other secret. */
   secret: text("secret").notNull(),
+  /** The team it belongs to, when the owner set it for the team. */
+  teamId: text("team_id").references(() => team.id, { onDelete: "cascade" }),
   url: text("url").notNull(),
+  /** The person it belongs to, when they set it for their own posts. */
+  userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
 });
 
 /**
- * The team's Stripe subscription, as Stripe last told the app (its
- * webhook): one row, id "team". Seats follow the people with accounts.
+ * A team's Stripe subscription, as Stripe last told the app (its webhook):
+ * one row per team, its id the team's id. Seats follow the team's members.
  */
 export const subscription = pgTable("subscription", {
   cancelAt: stamp("cancel_at"),
@@ -200,11 +251,13 @@ export type ProfileRow = typeof profile.$inferSelect;
 export const schema = {
   account,
   draft,
+  invite,
   profile,
   pushedStory,
   session,
   setting,
   subscription,
+  team,
   user,
   verification,
   webhook,

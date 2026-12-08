@@ -1,5 +1,5 @@
 import "server-only";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull, or, type SQL } from "drizzle-orm";
 import { db } from "@/db";
 import { webhook } from "@/db/schema";
 import type { HookEvent } from "./hookEvents";
@@ -7,14 +7,15 @@ import { messageFor, slackBody, teamsBody } from "./hookMessages";
 import { open, signatureOf } from "./secretBox";
 
 /**
- * Telling other systems what happened. Each webhook on the Admin page gets
- * a POST for the events it chose:
+ * Telling other systems what happened. An event goes to the integrations
+ * of the person it is about, of their team, and of the whole site. Each
+ * gets a POST for the events it chose:
  *
  *   { "event": "draft.posted", "at": "2026-12-07T…", "data": { … } }
  *
  * signed with its own secret: X-Unruly-Signature is `sha256=` and the
- * HMAC-SHA256 of the exact body. A webhook that fails is noted on the
- * Admin page and never stops what the person was doing.
+ * HMAC-SHA256 of the exact body. A webhook that fails is noted on its
+ * Integrations page and never stops what the person was doing.
  */
 
 const WAIT_MS = 5000;
@@ -77,16 +78,45 @@ export const deliver = async (
   return result;
 };
 
-/** Sends an event to every active webhook that wants it. Never throws. */
+/**
+ * Whose integrations hear an event: the person it is about, their team,
+ * and (unless `site` is false) the site's own, set by an admin.
+ */
+export interface Audience {
+  site?: boolean;
+  teamId?: string | null;
+  userId?: string | null;
+}
+
+const owners = ({ site = true, teamId, userId }: Audience) => {
+  const who: SQL[] = [];
+  if (site) {
+    who.push(and(isNull(webhook.userId), isNull(webhook.teamId)) as SQL);
+  }
+  if (teamId) {
+    who.push(eq(webhook.teamId, teamId));
+  }
+  if (userId) {
+    who.push(eq(webhook.userId, userId));
+  }
+  return who;
+};
+
+/** Sends an event to every active webhook in its audience. Never throws. */
 export const emit = async (
   event: HookEvent,
-  data: Record<string, unknown>
+  data: Record<string, unknown>,
+  to: Audience = {}
 ): Promise<void> => {
   try {
+    const who = owners(to);
+    if (!who.length) {
+      return;
+    }
     const hooks = await db()
       .select()
       .from(webhook)
-      .where(eq(webhook.active, true));
+      .where(and(eq(webhook.active, true), or(...who)));
     await Promise.all(
       hooks
         .filter((h) => h.events.includes(event))

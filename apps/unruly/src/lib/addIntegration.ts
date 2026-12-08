@@ -6,7 +6,8 @@ import { newSecret, seal } from "./secretBox";
 import { deliver } from "./webhooks";
 
 /**
- * Saves a Slack or Teams channel, or a webhook, for every admin. A channel
+ * Saves a Slack or Teams channel, or a webhook, for its owner: one person,
+ * one team, or (with neither) the whole site. A channel
  * gets a hello at once and is taken back out if it doesn't arrive, so a
  * wrong address shows now. Returns a webhook's signing secret, once.
  */
@@ -24,6 +25,8 @@ export const addIntegration = async (input: {
   events: string[];
   kind: "slack" | "teams" | "webhook";
   name: string;
+  teamId?: string | null;
+  userId?: string | null;
 }): Promise<{ secret: string | null }> => {
   const channel = input.kind !== "webhook";
   const secret = channel ? null : newSecret("unruly_out");
@@ -34,7 +37,9 @@ export const addIntegration = async (input: {
     kind: input.kind,
     name: input.name.trim().slice(0, 80) || null,
     secret: seal(channel ? input.address : (secret as string)),
+    teamId: input.teamId ?? null,
     url: channel ? shown(input.address) : input.address,
+    userId: input.userId ?? null,
   };
   await db().insert(webhook).values(row);
   if (channel) {

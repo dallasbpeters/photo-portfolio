@@ -1,16 +1,18 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { CATALOG } from "@/components/integrations/catalog";
 import { addIntegration } from "@/lib/addIntegration";
-import { requireAdmin } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { appOrigin } from "@/lib/email";
+import { isScope, ownerFor, pageOf } from "@/lib/integrationOwner";
 import { captureServerEvent } from "@/lib/posthog-server";
 import { slackAppConfig } from "@/lib/settings";
 import { checkState, exchangeCode } from "@/lib/slackApp";
 
 /**
- * Slack sends the admin back here with a one-time code. The code becomes
- * the chosen channel's webhook address, saved like a pasted one and sent a
- * hello. The page then says how it went (?slack=).
+ * Slack sends the person back here with a one-time code. The code becomes
+ * the chosen channel's webhook address, saved like a pasted one for the
+ * owner named in the state (them, their team, or the site) and sent a
+ * hello. Their Integrations page then says how it went (?slack=).
  */
 
 export const dynamic = "force-dynamic";
@@ -18,31 +20,39 @@ export const dynamic = "force-dynamic";
 const SLACK_DEFAULTS = CATALOG.find((c) => c.kind === "slack")?.defaults ?? [];
 
 export async function GET(request: NextRequest) {
-  const me = await requireAdmin();
+  const me = await requireUser();
   const origin = appOrigin();
+  const params = request.nextUrl.searchParams;
+  const state = params.get("state") ?? "";
+  // The state's first part is "<scope>:<user id>", signed (lib/slackApp).
+  const asked = state.split(".")[0]?.split(":")[0];
+  const scope = isScope(asked) ? asked : "site";
   const back = (message: string) =>
     NextResponse.redirect(
-      `${origin}/admin/integrations?slack=${encodeURIComponent(message)}`
+      `${origin}${pageOf(scope)}?slack=${encodeURIComponent(message)}`
     );
-  const params = request.nextUrl.searchParams;
   if (params.get("error")) {
     return back("Slack wasn't connected: you cancelled it in Slack.");
   }
   const code = params.get("code") ?? "";
-  if (!(code && checkState(params.get("state") ?? "", me.id))) {
+  if (!(code && checkState(state, `${scope}:${me.id}`))) {
     return back("That Slack sign-in ran out, or wasn't yours. Try again.");
   }
   try {
+    const { teamId, userId } = await ownerFor(scope);
     const slack = await exchangeCode(await slackAppConfig(), code, origin);
     await addIntegration({
       address: slack.url,
       events: SLACK_DEFAULTS,
       kind: "slack",
       name: [slack.channel, slack.team].filter(Boolean).join(" · "),
+      teamId,
+      userId,
     });
     await captureServerEvent(me.id, "integration_connected", {
       event_count: SLACK_DEFAULTS.length,
       kind: "slack",
+      scope,
       via: "add_to_slack",
     });
     return back(`connected:${slack.channel || "the channel"}`);

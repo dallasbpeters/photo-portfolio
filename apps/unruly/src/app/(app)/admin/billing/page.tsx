@@ -1,21 +1,11 @@
 import { BillingAdmin } from "@/components/billing/BillingAdmin";
 import { baseURL, requireAdmin } from "@/lib/auth";
-import { billingState } from "@/lib/billing";
-import { fieldStates } from "@/lib/settings";
+import { billingConfig, fieldStates } from "@/lib/settings";
 
-/** The team's plan, its seats, and the Stripe settings behind it. */
-export default async function BillingPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ started?: string }>;
-}) {
+/** The Stripe settings and the plans' words, for admins. */
+export default async function BillingPage() {
   await requireAdmin();
-  const [state, fields, { started }] = await Promise.all([
-    billingState(),
-    fieldStates(),
-    searchParams,
-  ]);
-  const { sub } = state;
+  const [config, fields] = await Promise.all([billingConfig(), fieldStates()]);
   return (
     <BillingAdmin
       endpoint={`${baseURL()}/api/billing/webhook`}
@@ -23,24 +13,9 @@ export default async function BillingPage({
         key: fields["billing.stripeKey"],
         webhook: fields["billing.stripeWebhookSecret"],
       }}
-      live={state.config.stripeKey.startsWith("sk_live_")}
-      on={state.on}
-      paid={state.paid}
-      pricing={state.pricing}
-      started={started === "1"}
-      sub={
-        sub
-          ? {
-              cancelAt: sub.cancelAt?.toISOString() ?? null,
-              periodEnd: sub.periodEnd?.toISOString() ?? null,
-              seatCents: sub.seatCents,
-              seats: sub.seats,
-              status: sub.status,
-              trialEnd: sub.trialEnd?.toISOString() ?? null,
-            }
-          : null
-      }
-      used={state.used}
+      live={config.stripeKey.startsWith("sk_live_")}
+      on={Boolean(config.stripeKey)}
+      pricing={config.pricing}
     />
   );
 }

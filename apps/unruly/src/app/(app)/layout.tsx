@@ -1,14 +1,21 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { KitLogo } from "@/components/kit/KitLogo";
 import { Nav } from "@/components/Nav";
 import { requireUser } from "@/lib/auth";
+import { teamActive } from "@/lib/billing";
 import { myDrafts, myProfile } from "@/lib/data";
+import { teamOf } from "@/lib/team";
 import { myBrief } from "@/stories/load";
 
 export const dynamic = "force-dynamic";
 
-/** The frame every screen sits in, for a signed-in person only. */
+/**
+ * The frame every screen sits in, for a signed-in person on a team whose
+ * plan is in force. Anyone else goes to /start: to start a team, join one
+ * with a code, or pay. An admin runs the site, so needs no team.
+ */
 
 const initials = (name: string) =>
   name
@@ -28,6 +35,12 @@ const today = () =>
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const me = await requireUser();
+  const mine = await teamOf(me.id);
+  const admin = me.role === "admin";
+  const paidUp = mine ? await teamActive(mine.team.id) : false;
+  if (!(admin || paidUp)) {
+    redirect("/start");
+  }
   const [profile, drafts, brief] = await Promise.all([
     myProfile(),
     myDrafts(),
@@ -37,9 +50,10 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   return (
     <div className="app">
       <Nav
-        admin={me.role === "admin"}
+        admin={admin}
         logo={<KitLogo className="nav__logo" />}
         open={open}
+        owner={mine?.owner ?? false}
       />
       <div className="main">
         <header className="bar">

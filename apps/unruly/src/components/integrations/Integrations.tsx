@@ -5,6 +5,7 @@ import {
   changeIntegration,
   connectIntegration,
   type IntegrationResult,
+  type IntegrationScope,
   removeIntegration,
   testIntegration,
 } from "@/app/integration-actions";
@@ -20,9 +21,10 @@ import "../feed/Feed.css";
 import "./Integrations.css";
 
 /**
- * The Integrations page: one card, a row per tool. Each says what it does,
- * has one button at its right, lists what is connected (shared by every
- * admin), and opens its setup in place. A Slack or Teams channel gets a hello when connected, so
+ * An Integrations page: a card per owner (a person's own, their team's, or
+ * the site's), a row per tool. Each row says what it does, has one button
+ * at its right, lists what is connected for that owner, and opens its
+ * setup in place. A Slack or Teams channel gets a hello when connected, so
  * a wrong address shows at once.
  */
 
@@ -151,10 +153,12 @@ function ConnectForm({
   integration,
   onDone,
   run,
+  scope,
 }: {
   integration: Integration;
   onDone: () => void;
   run: Run;
+  scope: IntegrationScope;
 }) {
   const addressId = useId();
   const nameId = useId();
@@ -172,6 +176,7 @@ function ConnectForm({
             events,
             kind: integration.kind,
             name,
+            scope,
           });
           if (!result.error) {
             onDone();
@@ -236,17 +241,19 @@ function ConnectForm({
 function RowAction({
   connected,
   open,
+  scope,
   setOpen,
   slack,
 }: {
   connected: number;
   open: Open;
+  scope: IntegrationScope;
   setOpen: (next: Open) => void;
   slack?: SlackApp;
 }) {
   if (slack?.ready) {
     return (
-      <Button href="/api/slack/install" variant="teritiary">
+      <Button href={`/api/slack/install?scope=${scope}`} variant="teritiary">
         Add to Slack
       </Button>
     );
@@ -277,11 +284,13 @@ function IntegrationRow({
   connected,
   integration,
   run,
+  scope,
   slack,
 }: {
   connected: Connected[];
   integration: Integration;
   run: Run;
+  scope: IntegrationScope;
   /** Slack's row: Add to Slack once its app is set up. */
   slack?: SlackApp;
 }) {
@@ -297,6 +306,7 @@ function IntegrationRow({
         <RowAction
           connected={connected.length}
           open={open}
+          scope={scope}
           setOpen={setOpen}
           slack={slack}
         />
@@ -312,7 +322,12 @@ function IntegrationRow({
         <SlackAppForm app={slack} onDone={close} run={run} />
       ) : null}
       {open === "connect" ? (
-        <ConnectForm integration={integration} onDone={close} run={run} />
+        <ConnectForm
+          integration={integration}
+          onDone={close}
+          run={run}
+          scope={scope}
+        />
       ) : null}
       {slack && open === null ? (
         <div className="integration__more">
@@ -323,7 +338,7 @@ function IntegrationRow({
           >
             Paste a webhook address instead
           </button>
-          {slack.ready && slack.from === "admin" ? (
+          {scope === "site" && slack.ready && slack.from === "admin" ? (
             <button
               className="integration__link"
               onClick={() => setOpen("setup")}
@@ -338,12 +353,55 @@ function IntegrationRow({
   );
 }
 
+/** One owner's integrations: a heading, and a row per tool. */
+export interface Section {
+  connected: Connected[];
+  hint: string;
+  scope: IntegrationScope;
+  title: string;
+}
+
+function SectionCard({
+  run,
+  section,
+  slack,
+}: {
+  run: Run;
+  section: Section;
+  slack: SlackApp;
+}) {
+  // Only an admin sets up the Slack app; anyone else gets Add to Slack once
+  // it is ready, and pastes an address until then.
+  const slackFor = section.scope === "site" || slack.ready ? slack : undefined;
+  return (
+    <Card className="integrations" title={section.title}>
+      <p className="hint">{section.hint}</p>
+      <ul className="integrations__list">
+        {CATALOG.map((integration) => (
+          <IntegrationRow
+            connected={section.connected.filter(
+              (c) => c.kind === integration.kind
+            )}
+            integration={integration}
+            key={integration.kind}
+            run={run}
+            scope={section.scope}
+            slack={integration.kind === "slack" ? slackFor : undefined}
+          />
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
 export function Integrations({
-  connected,
+  lede,
+  sections,
   slack,
   slackResult,
 }: {
-  connected: Connected[];
+  lede: string;
+  sections: Section[];
   slack: SlackApp;
   /** How Add to Slack went: "connected:#channel", or what went wrong. */
   slackResult: string | null;
@@ -366,9 +424,7 @@ export function Integrations({
     <main className="screen screen--form">
       <div className="screen__head">
         <h1 className="title">Integrations</h1>
-        <p className="lede">
-          Tell your other tools what happens here. Shared by every admin.
-        </p>
+        <p className="lede">{lede}</p>
       </div>
       {slackChannel ? (
         <Alert
@@ -389,19 +445,14 @@ export function Integrations({
           <CopyField label="Signing secret" value={secret} />
         </Alert>
       ) : null}
-      <Card className="integrations">
-        <ul className="integrations__list">
-          {CATALOG.map((integration) => (
-            <IntegrationRow
-              connected={connected.filter((c) => c.kind === integration.kind)}
-              integration={integration}
-              key={integration.kind}
-              run={run}
-              slack={integration.kind === "slack" ? slack : undefined}
-            />
-          ))}
-        </ul>
-      </Card>
+      {sections.map((section) => (
+        <SectionCard
+          key={section.scope}
+          run={run}
+          section={section}
+          slack={slack}
+        />
+      ))}
     </main>
   );
 }

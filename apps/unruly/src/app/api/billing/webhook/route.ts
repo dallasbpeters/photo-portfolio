@@ -10,7 +10,7 @@ import { billingConfig } from "@/lib/settings";
 import { stripeSigned } from "@/lib/stripeApi";
 
 /**
- * Stripe tells the app about the team's subscription here. Set this
+ * Stripe tells the app about each team's subscription here. Set this
  * address in Stripe → Developers → Webhooks, with these events:
  * checkout.session.completed, customer.subscription.created,
  * customer.subscription.updated, customer.subscription.deleted. Put the
@@ -67,7 +67,7 @@ export async function POST(request: NextRequest) {
     await captureServerEvent("DISTINCT_ID", "team_subscription_started");
   }
   if (event.type === "customer.subscription.deleted") {
-    await clearSubscription();
+    await clearSubscription(object.id);
     await captureServerEvent("DISTINCT_ID", "team_subscription_canceled");
   }
   logToPostHog("Stripe webhook processed", { stripe_event_type: event.type });

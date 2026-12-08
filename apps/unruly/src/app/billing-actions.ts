@@ -4,13 +4,15 @@ import { baseURL, requireAdmin } from "@/lib/auth";
 import { billingState, syncSeats } from "@/lib/billing";
 import { captureServerEvent } from "@/lib/posthog-server";
 import { cleanPricing } from "@/lib/pricing";
-import { saveField } from "@/lib/settings";
+import { billingConfig, saveField } from "@/lib/settings";
 import { stripeCall } from "@/lib/stripeApi";
+import { requireOwner } from "@/lib/team";
 
 /**
- * What the Billing page does, admins only: the plans and the Pricing page's
- * words, the Stripe keys, Stripe's webhook (made for you), the Team plan's
- * checkout, and Stripe's own page for the card and invoices.
+ * Billing. An admin sets the plans, the Pricing page's words, the Stripe
+ * keys and Stripe's webhook (made for you). A team's owner starts the Team
+ * plan for their team, and opens Stripe's own page for its card and
+ * invoices, from the Team page.
  */
 
 export interface BillingResult {
@@ -27,6 +29,7 @@ const failed = (e: unknown): BillingResult => ({
 
 const refreshed = (note?: string): BillingResult => {
   revalidatePath("/admin/billing");
+  revalidatePath("/team");
   revalidatePath("/pricing");
   return { error: null, note };
 };
@@ -107,7 +110,7 @@ interface StripeEndpoint {
 export async function connectStripeWebhook(): Promise<BillingResult> {
   try {
     const me = await requireAdmin();
-    const { config } = await billingState();
+    const config = await billingConfig();
     const url = `${baseURL()}/api/billing/webhook`;
     const list = await stripeCall<{ data: StripeEndpoint[] }>(
       config.stripeKey,
@@ -148,7 +151,7 @@ export async function connectStripeWebhook(): Promise<BillingResult> {
 export async function checkStripe(): Promise<BillingResult> {
   try {
     await requireAdmin();
-    const { config } = await billingState();
+    const config = await billingConfig();
     const account = await stripeCall<{
       business_profile?: { name?: string | null };
       email?: string | null;
@@ -164,8 +167,8 @@ export async function checkStripe(): Promise<BillingResult> {
 
 export async function startTeamPlan(): Promise<BillingResult> {
   try {
-    const me = await requireAdmin();
-    const { config, paid, pricing, sub, used } = await billingState();
+    const { me, team: mine } = await requireOwner();
+    const { config, paid, pricing, sub, used } = await billingState(mine.id);
     if (paid) {
       throw new Error("The Team plan is already on.");
     }
@@ -179,8 +182,8 @@ export async function startTeamPlan(): Promise<BillingResult> {
         ...(checkout.collectAddress
           ? { billing_address_collection: "required" }
           : {}),
-        cancel_url: `${baseURL()}/admin/billing`,
-        client_reference_id: "team",
+        cancel_url: `${baseURL()}/start`,
+        client_reference_id: mine.id,
         ...(sub?.customerId
           ? { customer: sub.customerId }
           : { customer_email: me.email }),
@@ -197,10 +200,10 @@ export async function startTeamPlan(): Promise<BillingResult> {
         ],
         mode: "subscription",
         subscription_data: {
-          metadata: { app: "unruly-authors" },
+          metadata: { app: "unruly-authors", teamId: mine.id },
           ...(team.trialDays ? { trial_period_days: team.trialDays } : {}),
         },
-        success_url: `${baseURL()}/admin/billing?started=1`,
+        success_url: `${baseURL()}/start?started=1`,
       }
     );
     await captureServerEvent(me.id, "team_checkout_started", {
@@ -217,15 +220,15 @@ export async function startTeamPlan(): Promise<BillingResult> {
 /** Stripe's own page: card, invoices, cancel. */
 export async function openBillingPortal(): Promise<BillingResult> {
   try {
-    await requireAdmin();
-    const { config, sub } = await billingState();
+    const { team: mine } = await requireOwner();
+    const { config, sub } = await billingState(mine.id);
     if (!sub?.customerId) {
       throw new Error("Start the Team plan first.");
     }
     const session = await stripeCall<{ url: string }>(
       config.stripeKey,
       "billing_portal/sessions",
-      { customer: sub.customerId, return_url: `${baseURL()}/admin/billing` }
+      { customer: sub.customerId, return_url: `${baseURL()}/team` }
     );
     return { error: null, url: session.url };
   } catch (e) {
@@ -233,9 +236,9 @@ export async function openBillingPortal(): Promise<BillingResult> {
   }
 }
 
-/** Seats to the people with accounts now, by hand. */
+/** The team's seats to its members now, by hand. */
 export async function syncSeatsNow(): Promise<BillingResult> {
-  await requireAdmin();
-  await syncSeats();
+  const { team: mine } = await requireOwner();
+  await syncSeats(mine.id);
   return refreshed();
 }

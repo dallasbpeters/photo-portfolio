@@ -44,6 +44,28 @@ export const inviteEmail = (
   to: to.email,
 });
 
+/** An owner's invitation to their team: a sign-up link and the code. */
+export const teamInviteEmail = (
+  to: { email: string; name: string },
+  invite: { by: string; code: string; days: number; team: string },
+  appUrl: string
+): Email => ({
+  action: {
+    label: "Join the team",
+    url: `${appUrl}/sign-up?code=${invite.code}&email=${encodeURIComponent(to.email)}`,
+  },
+  eyebrow: "You're invited",
+  heading: `Join ${invite.team}`,
+  lines: [
+    `Hi ${firstName(to.name)},`,
+    `${invite.by} invited you to write with ${invite.team} on Unruly Authors. It turns the day's news into LinkedIn posts you can put your name to.`,
+    `Your sign-up code is ${invite.code}. Make your account with this email address and the code, and you join the team. The code works for ${invite.days} days.`,
+    `Already have an account? Sign in at ${appUrl}/sign-in and enter the code.`,
+  ],
+  subject: `${invite.by} invited you to ${invite.team} on Unruly Authors`,
+  to: to.email,
+});
+
 export const resetEmail = (
   to: { email: string; name: string },
   url: string

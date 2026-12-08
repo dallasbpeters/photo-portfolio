@@ -2,20 +2,28 @@
 import { useRouter } from "next/navigation";
 import posthog from "posthog-js";
 import { type FormEvent, type ReactNode, useState } from "react";
+import { joinTeam } from "@/app/team-actions";
 import { Alert } from "@/components/kit/Alert";
 import { Button } from "@/components/kit/Button";
 import { authClient } from "@/lib/auth-client";
 
 /**
- * Signing in, or making an account with a work email: the same form on the
- * sign-in page and the marketing sign-up page, each linking to the other.
+ * Signing in, or making an account: the same form on the sign-in page and
+ * the marketing sign-up page, each linking to the other. Signing up with a
+ * team's sign-up code joins that team; without one, /start comes next.
  */
 export function AccountForm({
   className,
+  code = "",
+  email: invited = "",
   logo,
   mode,
 }: {
   className: string;
+  /** From an invite's link: the sign-up code, filled in. */
+  code?: string;
+  /** From an invite's link: the address it was sent to. */
+  email?: string;
   logo?: ReactNode;
   mode: "in" | "up";
 }) {
@@ -29,6 +37,7 @@ export function AccountForm({
     const email = String(form.get("email") ?? "").trim();
     const password = String(form.get("password") ?? "");
     const name = String(form.get("name") ?? "").trim();
+    const signUpCode = String(form.get("code") ?? "").trim();
     setBusy(true);
     setError(null);
     const result =
@@ -51,6 +60,15 @@ export function AccountForm({
       posthog.identify(person.id, { email: person.email, name: person.name });
     }
     posthog.capture(mode === "in" ? "user_signed_in" : "user_signed_up");
+    if (mode === "up" && signUpCode) {
+      const joined = await joinTeam(signUpCode);
+      if (joined.error) {
+        // The account is made; /start says why and lets them try again.
+        router.replace(`/start?code=${encodeURIComponent(signUpCode)}`);
+        router.refresh();
+        return;
+      }
+    }
     router.replace("/wire");
     router.refresh();
   };
@@ -73,10 +91,11 @@ export function AccountForm({
         </label>
       ) : null}
       <label className="field">
-        Work email
+        Email
         <input
           autoComplete="email"
           className="input input-primary"
+          defaultValue={invited}
           name="email"
           required
           type="email"
@@ -96,6 +115,19 @@ export function AccountForm({
           <span className="field__hint">At least 10 characters.</span>
         ) : null}
       </label>
+      {mode === "up" ? (
+        <label className="field">
+          Sign-up code (if you were invited)
+          <input
+            autoCapitalize="characters"
+            autoComplete="one-time-code"
+            className="input input-primary"
+            defaultValue={code}
+            name="code"
+            spellCheck={false}
+          />
+        </label>
+      ) : null}
       {mode === "in" ? (
         <Button href="/forgot-password" size="small" variant="teritiary">
           Forgot your password?

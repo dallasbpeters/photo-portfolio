@@ -29,6 +29,17 @@ const NAV: NavItem[] = [
     match: ["/published"],
   },
   { href: "/voice", icon: "voice", label: "My Voice", match: ["/voice"] },
+  {
+    href: "/integrations",
+    icon: "integrations",
+    label: "Integrations",
+    match: ["/integrations"],
+  },
+];
+
+/** Shown to a team's owner only. The page checks again (requireOwner). */
+const OWNER: NavItem[] = [
+  { href: "/team", icon: "people", label: "Team", match: ["/team"] },
 ];
 
 /** Shown to admins only. The page checks again (requireAdmin). */
@@ -39,7 +50,7 @@ const ADMIN: NavItem[] = [
   {
     href: "/admin/integrations",
     icon: "integrations",
-    label: "Integrations",
+    label: "Site integrations",
     match: ["/admin/integrations"],
   },
   {
@@ -55,11 +66,14 @@ export function Nav({
   admin,
   logo,
   open,
+  owner,
 }: {
   admin: boolean;
   /** The kit's logo, read live on the server (kit/KitLogo.tsx). */
   logo: ReactNode;
   open: number;
+  /** Owns their team: may manage its members and integrations. */
+  owner: boolean;
 }) {
   const path = usePathname();
   const router = useRouter();
@@ -78,24 +92,26 @@ export function Nav({
         {logo}
       </Link>
       <ul className="nav__list">
-        {[...NAV, ...(admin ? ADMIN : [])].map((item) => (
-          <li key={item.href}>
-            <Button
-              aria-current={on(item) ? "page" : undefined}
-              className="nav__link"
-              href={item.href}
-              variant={on(item) ? "panel-nav-active" : "panel-nav"}
-            >
-              <span className="nav__label">
-                <NavIcon name={item.icon} />
-                {item.label}
-              </span>
-              {item.href === "/desk" && open > 0 ? (
-                <span className="nav__count">{open}</span>
-              ) : null}
-            </Button>
-          </li>
-        ))}
+        {[...NAV, ...(owner ? OWNER : []), ...(admin ? ADMIN : [])].map(
+          (item) => (
+            <li key={item.href}>
+              <Button
+                aria-current={on(item) ? "page" : undefined}
+                className="nav__link"
+                href={item.href}
+                variant={on(item) ? "panel-nav-active" : "panel-nav"}
+              >
+                <span className="nav__label">
+                  <NavIcon name={item.icon} />
+                  {item.label}
+                </span>
+                {item.href === "/desk" && open > 0 ? (
+                  <span className="nav__count">{open}</span>
+                ) : null}
+              </Button>
+            </li>
+          )
+        )}
       </ul>
       <div className="nav__foot">
         <Button

@@ -10,6 +10,7 @@ import { sendEmail } from "@/lib/email";
 import { reviewEmail } from "@/lib/emails";
 import { logToPostHog } from "@/lib/posthog-logger";
 import { captureServerEvent } from "@/lib/posthog-server";
+import { teamIdOf } from "@/lib/team";
 import { emit } from "@/lib/webhooks";
 import { storiesFromFeeds } from "@/stories/load";
 
@@ -112,6 +113,12 @@ const hookData = (me: { email: string; name: string }, saved: Draft) => ({
   url: `${baseURL()}/drafts/${saved.id}`,
 });
 
+/** The author's own integrations, their team's, and the site's. */
+const audienceOf = async (me: { id: string }) => ({
+  teamId: await teamIdOf(me.id),
+  userId: me.id,
+});
+
 /** Emails and webhooks for a draft that has just changed status. */
 const announce = async (
   me: { email: string; id: string; name: string },
@@ -124,10 +131,10 @@ const announce = async (
       angle: saved.angle,
       draft_id: saved.id,
     });
-    await emit("draft.in_review", hookData(me, saved));
+    await emit("draft.in_review", hookData(me, saved), await audienceOf(me));
   }
   if (saved.status === "posted" && was !== "posted") {
-    await emit("draft.posted", hookData(me, saved));
+    await emit("draft.posted", hookData(me, saved), await audienceOf(me));
     await captureServerEvent(me.id, "draft_posted", {
       angle: saved.angle,
       draft_id: saved.id,

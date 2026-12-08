@@ -6,18 +6,45 @@ import { webhook } from "@/db/schema";
 import { addIntegration } from "@/lib/addIntegration";
 import { requireAdmin } from "@/lib/auth";
 import { HOOK_EVENT_KEYS, isHookEvent } from "@/lib/hookEvents";
+import {
+  type IntegrationScope,
+  ownerFor,
+  scopeOf,
+} from "@/lib/integrationOwner";
 import { captureServerEvent } from "@/lib/posthog-server";
 import { type FieldKey, saveField } from "@/lib/settings";
 import { deliver } from "@/lib/webhooks";
 
 /**
- * The Integrations page: Slack and Teams channels, and webhooks for Zapier,
- * Make or anything else. Shared by every admin; any admin can change them.
- * A Slack or Teams address is a secret in itself, so it is kept sealed and
- * shown only by its end.
+ * The Integrations pages: Slack and Teams channels, and webhooks for
+ * Zapier, Make or anything else. Each belongs to one of three owners:
+ *
+ * - "me": a person's own, told about their own posts;
+ * - "team": a team's, set by its owner, told about every member;
+ * - "site": the whole site's, set by any admin, told about everything.
+ *
+ * Only that owner can see or change one. A Slack or Teams address is a
+ * secret in itself, so it is kept sealed and shown only by its end.
  */
 
 export type IntegrationKind = "slack" | "teams" | "webhook";
+export type { IntegrationScope } from "@/lib/integrationOwner";
+
+/** The integration, if the signed-in person may change it. */
+const mine = async (id: string) => {
+  const [hook] = await db().select().from(webhook).where(eq(webhook.id, id));
+  if (!hook) {
+    throw new Error("That integration is gone.");
+  }
+  const owner = await ownerFor(scopeOf(hook));
+  const same =
+    (hook.userId ?? null) === owner.userId &&
+    (hook.teamId ?? null) === owner.teamId;
+  if (!same) {
+    throw new Error("That integration isn't yours to change.");
+  }
+  return { hook, me: owner.me };
+};
 
 export interface IntegrationResult {
   error: string | null;
@@ -25,10 +52,15 @@ export interface IntegrationResult {
   secret?: string;
 }
 
+const refresh = () => {
+  revalidatePath("/admin/integrations");
+  revalidatePath("/integrations");
+};
+
 const done = (
   extra: Omit<IntegrationResult, "error"> = {}
 ): IntegrationResult => {
-  revalidatePath("/admin/integrations");
+  refresh();
   return { error: null, ...extra };
 };
 
@@ -74,16 +106,25 @@ export async function connectIntegration(input: {
   events: string[];
   kind: IntegrationKind;
   name: string;
+  scope: IntegrationScope;
 }): Promise<IntegrationResult> {
   try {
-    const me = await requireAdmin();
+    const { me, teamId, userId } = await ownerFor(input.scope);
     const address = input.address.trim();
     checkAddress(input.kind, address);
     const events = eventsOf(input.events);
-    const { secret } = await addIntegration({ ...input, address, events });
+    const { secret } = await addIntegration({
+      address,
+      events,
+      kind: input.kind,
+      name: input.name,
+      teamId,
+      userId,
+    });
     await captureServerEvent(me.id, "integration_connected", {
       event_count: events.length,
       kind: input.kind,
+      scope: input.scope,
     });
     return done(secret ? { secret } : {});
   } catch (e) {
@@ -96,7 +137,7 @@ export async function changeIntegration(
   change: { active?: boolean; events?: string[]; name?: string }
 ): Promise<IntegrationResult> {
   try {
-    await requireAdmin();
+    await mine(id);
     await db()
       .update(webhook)
       .set({
@@ -117,7 +158,7 @@ export async function removeIntegration(
   id: string
 ): Promise<IntegrationResult> {
   try {
-    await requireAdmin();
+    await mine(id);
     await db().delete(webhook).where(eq(webhook.id, id));
     return done();
   } catch (e) {
@@ -128,13 +169,9 @@ export async function removeIntegration(
 /** Sends a test message, to check it still arrives. */
 export async function testIntegration(id: string): Promise<IntegrationResult> {
   try {
-    const me = await requireAdmin();
-    const [hook] = await db().select().from(webhook).where(eq(webhook.id, id));
-    if (!hook) {
-      throw new Error("That integration is gone.");
-    }
+    const { hook, me } = await mine(id);
     const result = await deliver(hook, "ping", { by: me.email });
-    revalidatePath("/admin/integrations");
+    refresh();
     return {
       error: OK_STATUS.test(result) ? null : `It answered: ${result}`,
     };

@@ -1,7 +1,6 @@
 import "server-only";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { admin } from "better-auth/plugins";
 import { eq } from "drizzle-orm";
@@ -9,16 +8,14 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { schema, user as userTable } from "@/db/schema";
-import { mayAddSeat, syncSeats } from "@/lib/billing";
 import { sendEmail } from "@/lib/email";
 import { inviteEmail, resetEmail, welcomeEmail } from "@/lib/emails";
 import { emit } from "@/lib/webhooks";
 
 /**
- * Sign-in: email and password, kept in the app's own database. Only the
- * email domains in ALLOWED_EMAIL_DOMAINS may make an account, so a link to
- * the app shared outside the company opens nothing. An admin can add
- * anyone, from the Admin page.
+ * Sign-in: email and password, kept in the app's own database. Anyone may
+ * make an account. It opens nothing until they start a team (and pay, when
+ * billing is on) or join one with an owner's invite code (lib/team, /start).
  *
  * Admins (Better Auth's admin plugin): the addresses in ADMIN_EMAILS are
  * admins from their first sign-in, whatever their domain; any admin can
@@ -36,15 +33,8 @@ export const isAdminEmail = (
   admins = listOf(process.env.ADMIN_EMAILS)
 ) => admins.includes(email.toLowerCase());
 
-/** The paths an admin adds people through; they skip the domain rule. */
+/** The paths an admin adds people through. */
 const ADMIN_PATHS = new Set(["/admin/create-user"]);
-
-const allowedDomains = () => listOf(process.env.ALLOWED_EMAIL_DOMAINS);
-
-export const mayJoin = (email: string, domains = allowedDomains()) => {
-  const at = email.toLowerCase().split("@")[1] ?? "";
-  return domains.includes(at);
-};
 
 /** An address Vercel gives without its scheme, as a full origin. */
 const origin = (host: string | undefined) =>
@@ -117,7 +107,8 @@ const makeAuth = () =>
             if (!added) {
               await sendEmail(welcomeEmail(joined, baseURL()));
             }
-            await syncSeats();
+            // No team yet, so only the site's integrations hear of it. The
+            // team's hear when they join it (team-actions).
             await emit("user.created", {
               email: joined.email,
               id: joined.id,
@@ -125,21 +116,11 @@ const makeAuth = () =>
               via: added ? "admin" : "sign-up",
             });
           },
-          before: async (newUser, context) => {
-            const byAdmin = ADMIN_PATHS.has(context?.path ?? "");
+          before: (newUser) => {
             const named = isAdminEmail(newUser.email);
-            if (!(byAdmin || named || mayJoin(newUser.email))) {
-              throw new APIError("FORBIDDEN", {
-                message:
-                  "That email can't make an account here. Ask your admin to add your company.",
-              });
-            }
-            // Billing on and no plan yet: no new seats, except a named admin.
-            const noSeat = named ? null : await mayAddSeat();
-            if (noSeat) {
-              throw new APIError("FORBIDDEN", { message: noSeat });
-            }
-            return { data: named ? { ...newUser, role: "admin" } : newUser };
+            return Promise.resolve({
+              data: named ? { ...newUser, role: "admin" } : newUser,
+            });
           },
         },
       },

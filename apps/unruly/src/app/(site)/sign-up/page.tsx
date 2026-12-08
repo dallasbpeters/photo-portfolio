@@ -15,12 +15,23 @@ const YOU_GET = [
   "Nothing posted for you. You press Post, on LinkedIn.",
 ];
 
-/** Signing up: what you get beside the form. Someone signed in goes on. */
-export default async function SignUpPage() {
-  const asked = await headers();
+/**
+ * Signing up: what you get beside the form. An invite's link brings its
+ * sign-up code and address (?code=&email=), filled in. Someone signed in
+ * goes on, to /start when they come with a code to enter.
+ */
+export default async function SignUpPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ code?: string; email?: string }>;
+}) {
+  const [asked, { code = "", email = "" }] = await Promise.all([
+    headers(),
+    searchParams,
+  ]);
   const session = await auth().api.getSession({ headers: asked });
   if (session) {
-    redirect("/wire");
+    redirect(code ? `/start?code=${encodeURIComponent(code)}` : "/wire");
   }
   return (
     <main className="site__main">
@@ -34,8 +45,9 @@ export default async function SignUpPage() {
             ))}
           </ul>
           <p className="site__note">
-            Use your work email. If your company isn't set up yet, ask your
-            admin to add you.
+            {code
+              ? "You were invited to a team. Use the address the invite went to."
+              : "You start your own team next, and invite the people who write with you. Invited? Use the code from your email."}
           </p>
           <img
             alt=""
@@ -45,7 +57,12 @@ export default async function SignUpPage() {
             width={1024}
           />
         </div>
-        <AccountForm className="signup__card" mode="up" />
+        <AccountForm
+          className="signup__card"
+          code={code}
+          email={email}
+          mode="up"
+        />
       </section>
     </main>
   );
