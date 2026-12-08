@@ -1790,38 +1790,38 @@ export function CardPageArticle({ className, children = "Article Preview", title
 ```
 </CodeGroup>
 
-## Card · Basic
+## Card · Plain
 
-<PreviewCardBasic />
+<PreviewCardPlain />
 
 <Check>
 **Accessibility: no issues found.** axe-core 4.14.0 passed 2 WCAG 2.2 AA checks on this component.
 </Check>
 
 <CodeGroup>
-```tsx CardBasic.tsx
+```tsx CardPlain.tsx
 import type * as React from "react";
-import "./CardBasic.css";
+import "./CardPlain.css";
 
-interface CardBasicProps {
+interface CardPlainProps {
   className?: string;
   children?: React.ReactNode;
   title?: string;
 }
 
-/** Basic card, from the brand kit. */
-export function CardBasic({ className, children = "A basic Card", title = "Basic" }: CardBasicProps) {
+/** Plain card, from the brand kit. */
+export function CardPlain({ className, children = "A basic Card", title = "Plain" }: CardPlainProps) {
   return (
-    <article className={className ? `card-basic ${className}` : "card-basic"}>
-      <div className="card-basic__slots">
-        <div className="card-basic__slot" data-slot="header" data-led>
-          <div className="card-basic__lead card-basic__text">
-            <strong className="card-basic__title">{title}</strong>
+    <article className={className ? `card-plain ${className}` : "card-plain"}>
+      <div className="card-plain__slots">
+        <div className="card-plain__slot" data-slot="header" data-led>
+          <div className="card-plain__lead card-plain__text">
+            <strong className="card-plain__title">{title}</strong>
           </div>
         </div>
-        <div className="card-basic__slot" data-slot="body">
-          <div className="card-basic__items" data-layout="column" style={{ gap: "8px" }}>
-          <p className="card-basic__lead card-basic__body">{children}</p>
+        <div className="card-plain__slot" data-slot="body">
+          <div className="card-plain__items" data-layout="column" style={{ gap: "8px" }}>
+          <p className="card-plain__lead card-plain__body">{children}</p>
           </div>
         </div>
       </div>
@@ -1830,68 +1830,68 @@ export function CardBasic({ className, children = "A basic Card", title = "Basic
 }
 ```
 
-```css CardBasic.css
-.card-basic {
-  --card-basic-background: var(--kit-1isgon3, #cdc8bc);
-  --card-basic-color: var(--kit-llr91i, #000000);
-  --card-basic-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
-  --card-basic-font-size: 18px;
-  --card-basic-font-weight: 400;
-  --card-basic-line-height: 1.25;
-  --card-basic-padding: 8px 12px;
-  --card-basic-radius: 6px;
-  --card-basic-border: 1px solid var(--kit-1isgon3, #cdc8bc);
-  --card-basic-border-top-width: 1px;
-  --card-basic-border-left-width: 1px;
-  --card-basic-border-right-width: 1px;
-  --card-basic-border-bottom-width: 1px;
-  --card-basic-shadow: 0px 4px 14px 0px color-mix(in srgb, #000000 14%, transparent);
-  --card-basic-body-size: 14px;
-  --card-basic-focus-ring-color: currentColor;
-  --card-basic-focus-ring-width: 2px;
+```css CardPlain.css
+.card-plain {
+  --card-plain-background: var(--kit-1isgon3, #cdc8bc);
+  --card-plain-color: var(--kit-llr91i, #000000);
+  --card-plain-font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --card-plain-font-size: 18px;
+  --card-plain-font-weight: 400;
+  --card-plain-line-height: 1.25;
+  --card-plain-padding: 8px 12px;
+  --card-plain-radius: 6px;
+  --card-plain-border: 1px solid var(--kit-1isgon3, #cdc8bc);
+  --card-plain-border-top-width: 1px;
+  --card-plain-border-left-width: 1px;
+  --card-plain-border-right-width: 1px;
+  --card-plain-border-bottom-width: 1px;
+  --card-plain-shadow: 0px 4px 14px 0px color-mix(in srgb, #000000 14%, transparent);
+  --card-plain-body-size: 14px;
+  --card-plain-focus-ring-color: currentColor;
+  --card-plain-focus-ring-width: 2px;
 
   box-sizing: border-box;
-  background: var(--card-basic-background);
-  color: var(--card-basic-color);
-  font-family: var(--card-basic-font-family);
-  font-size: var(--card-basic-font-size);
-  font-weight: var(--card-basic-font-weight);
-  line-height: var(--card-basic-line-height);
-  padding: var(--card-basic-padding);
-  border-radius: var(--card-basic-radius);
-  border: var(--card-basic-border);
-  border-top-width: var(--card-basic-border-top-width);
-  border-left-width: var(--card-basic-border-left-width);
-  border-right-width: var(--card-basic-border-right-width);
-  border-bottom-width: var(--card-basic-border-bottom-width);
-  box-shadow: var(--card-basic-shadow);
+  background: var(--card-plain-background);
+  color: var(--card-plain-color);
+  font-family: var(--card-plain-font-family);
+  font-size: var(--card-plain-font-size);
+  font-weight: var(--card-plain-font-weight);
+  line-height: var(--card-plain-line-height);
+  padding: var(--card-plain-padding);
+  border-radius: var(--card-plain-radius);
+  border: var(--card-plain-border);
+  border-top-width: var(--card-plain-border-top-width);
+  border-left-width: var(--card-plain-border-left-width);
+  border-right-width: var(--card-plain-border-right-width);
+  border-bottom-width: var(--card-plain-border-bottom-width);
+  box-shadow: var(--card-plain-shadow);
 }
 
-.card-basic { display: grid; gap: 6px; align-content: start; width: 100%; min-width: 0;  }
+.card-plain { display: grid; gap: 6px; align-content: start; width: 100%; min-width: 0;  }
 
-.card-basic:hover {
-  background: var(--card-basic-hover-background, var(--card-basic-background));
-  color: var(--card-basic-hover-color, var(--card-basic-color));
-  border-color: var(--card-basic-hover-border-color, currentColor);
-  box-shadow: var(--card-basic-hover-shadow, var(--card-basic-shadow));
+.card-plain:hover {
+  background: var(--card-plain-hover-background, var(--card-plain-background));
+  color: var(--card-plain-hover-color, var(--card-plain-color));
+  border-color: var(--card-plain-hover-border-color, currentColor);
+  box-shadow: var(--card-plain-hover-shadow, var(--card-plain-shadow));
 }
-.card-basic__text { display: grid; gap: 6px; align-content: start; }
-.card-basic__icon { color: var(--card-basic-icon-color, currentColor); }
-.card-basic__title { font-weight: var(--card-basic-title-weight, bolder); }
-.card-basic__body { width: 100%; margin: 0; white-space: pre-line; opacity: 0.8; font-size: var(--card-basic-body-size, inherit); }
-.card-basic__slots { display: flex; flex-direction: column; min-width: 0; }
-.card-basic__slots:not([data-dividers]) { gap: 12px; }
-.card-basic__slots[data-dividers] > .card-basic__slot + .card-basic__slot { border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
-.card-basic__slot, .card-basic__items { display: flex; flex-direction: column; min-width: 0; }
-.card-basic__items { align-items: flex-start; }
-.card-basic__slot[data-led] { flex-direction: row; flex-wrap: wrap; align-items: center; }
-.card-basic__slot[data-led] > .card-basic__items { flex: 0 0 auto; }
-.card-basic__items[data-layout="row"] { flex-direction: row; align-items: center; }
-.card-basic__items[data-layout="grid"] { display: grid; }
-.card-basic__items[data-fill] > * { align-self: stretch; width: auto; min-width: 0; }
-.card-basic__items[data-fill][data-layout="row"] > :not([data-flex-item]) { flex: 1 1 0; }
-.card-basic__slot[data-led] > .card-basic__items[data-fill] { flex: 1 1 0; }
-.card-basic__lead { flex: 1 1 8rem; min-width: 0; }
+.card-plain__text { display: grid; gap: 6px; align-content: start; }
+.card-plain__icon { color: var(--card-plain-icon-color, currentColor); }
+.card-plain__title { font-weight: var(--card-plain-title-weight, bolder); }
+.card-plain__body { width: 100%; margin: 0; white-space: pre-line; opacity: 0.8; font-size: var(--card-plain-body-size, inherit); }
+.card-plain__slots { display: flex; flex-direction: column; min-width: 0; }
+.card-plain__slots:not([data-dividers]) { gap: 12px; }
+.card-plain__slots[data-dividers] > .card-plain__slot + .card-plain__slot { border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+.card-plain__slot, .card-plain__items { display: flex; flex-direction: column; min-width: 0; }
+.card-plain__items { align-items: flex-start; }
+.card-plain__slot[data-led] { flex-direction: row; flex-wrap: wrap; align-items: center; }
+.card-plain__slot[data-led] > .card-plain__items { flex: 0 0 auto; }
+.card-plain__items[data-layout="row"] { flex-direction: row; align-items: center; }
+.card-plain__items[data-layout="grid"] { display: grid; }
+.card-plain__items[data-fill] > * { align-self: stretch; width: auto; min-width: 0; }
+.card-plain__items[data-fill][data-layout="row"] > :not([data-flex-item]) { flex: 1 1 0; }
+.card-plain__slot[data-led] > .card-plain__items[data-fill] { flex: 1 1 0; }
+.card-plain__lead { flex: 1 1 8rem; min-width: 0; }
 ```
 </CodeGroup>
 
@@ -5720,19 +5720,19 @@ export const PreviewCardPageArticle = () => (
   </div>
 );
 
-export const PreviewCardBasic = () => (
+export const PreviewCardPlain = () => (
   <div className="not-prose bk-preview bk-unruly-authors">
-    <style>{"@import url(\"https://fonts.googleapis.com/css?family=Public+Sans:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap\");\n@import url(\"https://use.typekit.net/snj7bfs.css\");\n/* Generated by scripts/docs-components.mjs. Do not edit. */\n.bk-preview {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: flex-start;\n  gap: 1rem;\n  padding: 2rem;\n  margin: 1rem 0;\n  border: 1px solid rgb(127 127 127 / 0.2);\n  border-radius: 0.75rem;\n  background: #fff;\n  overflow-x: auto;\n  /* A light box on a dark page: native controls (a select's list, a\n     checkbox) draw light, as they do where the kit is used. */\n  color-scheme: light;\n}\n\n/*\n * The docs theme stops at the preview. Its typography reaches inside even\n * with not-prose: in the dark theme bold text turned near-white, so card\n * and panel titles vanished on the white box, and table rows took its\n * rules. Those rules are in a cascade layer, so these plain ones win over\n * them, while each component's own rules (two classes) still win over these.\n */\n.bk-preview :is(strong, b) {\n  color: inherit;\n}\n\n.bk-preview :is(thead, tbody, tr) {\n  border: 0;\n}\n\n/* The theme's checkbox margin is not layered; this outweighs it. */\n.bk-preview input[type=\"checkbox\"] {\n  margin: 0;\n}\n\n/* Keep open menus inside the preview, including Mintlify's snippet frame. */\n.bk-preview details[open] > [class$=\"__list\"] {\n  position: static;\n  margin-block-start: 4px;\n}\n\n.bk-unruly-authors {\n.card-basic {\n  --card-basic-background: var(--kit-1isgon3, #cdc8bc);\n  --card-basic-color: var(--kit-llr91i, #000000);\n  --card-basic-font-family: \"Public Sans\", ui-sans-serif, system-ui, sans-serif;\n  --card-basic-font-size: 18px;\n  --card-basic-font-weight: 400;\n  --card-basic-line-height: 1.25;\n  --card-basic-padding: 8px 12px;\n  --card-basic-radius: 6px;\n  --card-basic-border: 1px solid var(--kit-1isgon3, #cdc8bc);\n  --card-basic-border-top-width: 1px;\n  --card-basic-border-left-width: 1px;\n  --card-basic-border-right-width: 1px;\n  --card-basic-border-bottom-width: 1px;\n  --card-basic-shadow: 0px 4px 14px 0px color-mix(in srgb, #000000 14%, transparent);\n  --card-basic-body-size: 14px;\n  --card-basic-focus-ring-color: currentColor;\n  --card-basic-focus-ring-width: 2px;\n\n  box-sizing: border-box;\n  background: var(--card-basic-background);\n  color: var(--card-basic-color);\n  font-family: var(--card-basic-font-family);\n  font-size: var(--card-basic-font-size);\n  font-weight: var(--card-basic-font-weight);\n  line-height: var(--card-basic-line-height);\n  padding: var(--card-basic-padding);\n  border-radius: var(--card-basic-radius);\n  border: var(--card-basic-border);\n  border-top-width: var(--card-basic-border-top-width);\n  border-left-width: var(--card-basic-border-left-width);\n  border-right-width: var(--card-basic-border-right-width);\n  border-bottom-width: var(--card-basic-border-bottom-width);\n  box-shadow: var(--card-basic-shadow);\n}\n\n.card-basic { display: grid; gap: 6px; align-content: start; width: 100%; min-width: 0;  }\n\n.card-basic:hover {\n  background: var(--card-basic-hover-background, var(--card-basic-background));\n  color: var(--card-basic-hover-color, var(--card-basic-color));\n  border-color: var(--card-basic-hover-border-color, currentColor);\n  box-shadow: var(--card-basic-hover-shadow, var(--card-basic-shadow));\n}\n.card-basic__text { display: grid; gap: 6px; align-content: start; }\n.card-basic__icon { color: var(--card-basic-icon-color, currentColor); }\n.card-basic__title { font-weight: var(--card-basic-title-weight, bolder); }\n.card-basic__body { width: 100%; margin: 0; white-space: pre-line; opacity: 0.8; font-size: var(--card-basic-body-size, inherit); }\n.card-basic__slots { display: flex; flex-direction: column; min-width: 0; }\n.card-basic__slots:not([data-dividers]) { gap: 12px; }\n.card-basic__slots[data-dividers] > .card-basic__slot + .card-basic__slot { border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); }\n.card-basic__slot, .card-basic__items { display: flex; flex-direction: column; min-width: 0; }\n.card-basic__items { align-items: flex-start; }\n.card-basic__slot[data-led] { flex-direction: row; flex-wrap: wrap; align-items: center; }\n.card-basic__slot[data-led] > .card-basic__items { flex: 0 0 auto; }\n.card-basic__items[data-layout=\"row\"] { flex-direction: row; align-items: center; }\n.card-basic__items[data-layout=\"grid\"] { display: grid; }\n.card-basic__items[data-fill] > * { align-self: stretch; width: auto; min-width: 0; }\n.card-basic__items[data-fill][data-layout=\"row\"] > :not([data-flex-item]) { flex: 1 1 0; }\n.card-basic__slot[data-led] > .card-basic__items[data-fill] { flex: 1 1 0; }\n.card-basic__lead { flex: 1 1 8rem; min-width: 0; }\n}"}</style>
-    <article className="card-basic">
-      <div className="card-basic__slots">
-        <div className="card-basic__slot" data-slot="header" data-led>
-          <div className="card-basic__lead card-basic__text">
-            <strong className="card-basic__title">Basic</strong>
+    <style>{"@import url(\"https://fonts.googleapis.com/css?family=Public+Sans:100,100i,200,200i,300,300i,400,400i,500,500i,600,600i,700,700i,800,800i,900,900i&display=swap\");\n@import url(\"https://use.typekit.net/snj7bfs.css\");\n/* Generated by scripts/docs-components.mjs. Do not edit. */\n.bk-preview {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: flex-start;\n  gap: 1rem;\n  padding: 2rem;\n  margin: 1rem 0;\n  border: 1px solid rgb(127 127 127 / 0.2);\n  border-radius: 0.75rem;\n  background: #fff;\n  overflow-x: auto;\n  /* A light box on a dark page: native controls (a select's list, a\n     checkbox) draw light, as they do where the kit is used. */\n  color-scheme: light;\n}\n\n/*\n * The docs theme stops at the preview. Its typography reaches inside even\n * with not-prose: in the dark theme bold text turned near-white, so card\n * and panel titles vanished on the white box, and table rows took its\n * rules. Those rules are in a cascade layer, so these plain ones win over\n * them, while each component's own rules (two classes) still win over these.\n */\n.bk-preview :is(strong, b) {\n  color: inherit;\n}\n\n.bk-preview :is(thead, tbody, tr) {\n  border: 0;\n}\n\n/* The theme's checkbox margin is not layered; this outweighs it. */\n.bk-preview input[type=\"checkbox\"] {\n  margin: 0;\n}\n\n/* Keep open menus inside the preview, including Mintlify's snippet frame. */\n.bk-preview details[open] > [class$=\"__list\"] {\n  position: static;\n  margin-block-start: 4px;\n}\n\n.bk-unruly-authors {\n.card-plain {\n  --card-plain-background: var(--kit-1isgon3, #cdc8bc);\n  --card-plain-color: var(--kit-llr91i, #000000);\n  --card-plain-font-family: \"Public Sans\", ui-sans-serif, system-ui, sans-serif;\n  --card-plain-font-size: 18px;\n  --card-plain-font-weight: 400;\n  --card-plain-line-height: 1.25;\n  --card-plain-padding: 8px 12px;\n  --card-plain-radius: 6px;\n  --card-plain-border: 1px solid var(--kit-1isgon3, #cdc8bc);\n  --card-plain-border-top-width: 1px;\n  --card-plain-border-left-width: 1px;\n  --card-plain-border-right-width: 1px;\n  --card-plain-border-bottom-width: 1px;\n  --card-plain-shadow: 0px 4px 14px 0px color-mix(in srgb, #000000 14%, transparent);\n  --card-plain-body-size: 14px;\n  --card-plain-focus-ring-color: currentColor;\n  --card-plain-focus-ring-width: 2px;\n\n  box-sizing: border-box;\n  background: var(--card-plain-background);\n  color: var(--card-plain-color);\n  font-family: var(--card-plain-font-family);\n  font-size: var(--card-plain-font-size);\n  font-weight: var(--card-plain-font-weight);\n  line-height: var(--card-plain-line-height);\n  padding: var(--card-plain-padding);\n  border-radius: var(--card-plain-radius);\n  border: var(--card-plain-border);\n  border-top-width: var(--card-plain-border-top-width);\n  border-left-width: var(--card-plain-border-left-width);\n  border-right-width: var(--card-plain-border-right-width);\n  border-bottom-width: var(--card-plain-border-bottom-width);\n  box-shadow: var(--card-plain-shadow);\n}\n\n.card-plain { display: grid; gap: 6px; align-content: start; width: 100%; min-width: 0;  }\n\n.card-plain:hover {\n  background: var(--card-plain-hover-background, var(--card-plain-background));\n  color: var(--card-plain-hover-color, var(--card-plain-color));\n  border-color: var(--card-plain-hover-border-color, currentColor);\n  box-shadow: var(--card-plain-hover-shadow, var(--card-plain-shadow));\n}\n.card-plain__text { display: grid; gap: 6px; align-content: start; }\n.card-plain__icon { color: var(--card-plain-icon-color, currentColor); }\n.card-plain__title { font-weight: var(--card-plain-title-weight, bolder); }\n.card-plain__body { width: 100%; margin: 0; white-space: pre-line; opacity: 0.8; font-size: var(--card-plain-body-size, inherit); }\n.card-plain__slots { display: flex; flex-direction: column; min-width: 0; }\n.card-plain__slots:not([data-dividers]) { gap: 12px; }\n.card-plain__slots[data-dividers] > .card-plain__slot + .card-plain__slot { border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); }\n.card-plain__slot, .card-plain__items { display: flex; flex-direction: column; min-width: 0; }\n.card-plain__items { align-items: flex-start; }\n.card-plain__slot[data-led] { flex-direction: row; flex-wrap: wrap; align-items: center; }\n.card-plain__slot[data-led] > .card-plain__items { flex: 0 0 auto; }\n.card-plain__items[data-layout=\"row\"] { flex-direction: row; align-items: center; }\n.card-plain__items[data-layout=\"grid\"] { display: grid; }\n.card-plain__items[data-fill] > * { align-self: stretch; width: auto; min-width: 0; }\n.card-plain__items[data-fill][data-layout=\"row\"] > :not([data-flex-item]) { flex: 1 1 0; }\n.card-plain__slot[data-led] > .card-plain__items[data-fill] { flex: 1 1 0; }\n.card-plain__lead { flex: 1 1 8rem; min-width: 0; }\n}"}</style>
+    <article className="card-plain">
+      <div className="card-plain__slots">
+        <div className="card-plain__slot" data-slot="header" data-led>
+          <div className="card-plain__lead card-plain__text">
+            <strong className="card-plain__title">Plain</strong>
           </div>
         </div>
-        <div className="card-basic__slot" data-slot="body">
-          <div className="card-basic__items" data-layout="column" style={{ gap: "8px" }}>
-          <p className="card-basic__lead card-basic__body">A basic Card</p>
+        <div className="card-plain__slot" data-slot="body">
+          <div className="card-plain__items" data-layout="column" style={{ gap: "8px" }}>
+          <p className="card-plain__lead card-plain__body">A basic Card</p>
           </div>
         </div>
       </div>
