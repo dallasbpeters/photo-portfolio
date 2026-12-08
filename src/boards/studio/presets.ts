@@ -93,6 +93,8 @@ export const usePresets = (tool: string) => {
     []
   );
   return {
+    /** Every tool's presets, for a picker that offers other tools' too. */
+    all,
     drop,
     error,
     keep,

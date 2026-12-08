@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import type { BoardItem } from "../../types";
 import { pickImages } from "../itemImages";
+import { recipeOf, type StudioRecipe } from "./types";
 
 /**
  * The pictures any image picker in the Studio offers besides an upload: what
@@ -87,6 +88,22 @@ export const boardImages = (items: readonly BoardItem[]): string[] => {
   }
   return urls;
 };
+
+/** A Studio picture on the board, with the recipe that made it. */
+export interface BoardRecipe {
+  recipe: StudioRecipe;
+  url: string;
+}
+
+/** Every Studio picture on the board that keeps its recipe, newest first. */
+export const boardRecipes = (items: readonly BoardItem[]): BoardRecipe[] =>
+  [...items].reverse().flatMap((item) => {
+    const recipe = recipeOf(item.config);
+    return recipe && item.imageUrl ? [{ recipe, url: item.imageUrl }] : [];
+  });
+
+/** The board's Studio pictures, for a tool that draws another tool's. */
+export const BoardRecipesContext = createContext<readonly BoardRecipe[]>([]);
 
 /** The board's pictures, for pickers rendered far below the board editor. */
 export const BoardImagesContext = createContext<readonly string[]>([]);

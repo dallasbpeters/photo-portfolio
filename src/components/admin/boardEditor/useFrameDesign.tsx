@@ -37,7 +37,9 @@ import {
 } from "../../../boards/studio/composition";
 import {
   BoardImagesContext,
+  BoardRecipesContext,
   boardImages,
+  boardRecipes,
 } from "../../../boards/studio/imageShelf";
 import { mockupPictureOf } from "../../../boards/studio/mockup/mockupSource";
 import { useMockupFramePicture } from "../../../boards/studio/mockup/useMockupFramePicture";
@@ -354,6 +356,7 @@ export const useFrameDesign = (
   }
   // Every Studio image picker, here or in the frame editor, offers these.
   const pictures = useMemo(() => boardImages(items), [items]);
+  const recipes = useMemo(() => boardRecipes(items), [items]);
   const framePicture = useMockupFramePicture(
     studio,
     selectedItem,
@@ -437,8 +440,10 @@ export const useFrameDesign = (
     designer:
       designer || studioPanel ? (
         <BoardImagesContext.Provider value={pictures}>
-          <Suspense fallback={null}>{designer}</Suspense>
-          {studioPanel}
+          <BoardRecipesContext.Provider value={recipes}>
+            <Suspense fallback={null}>{designer}</Suspense>
+            {studioPanel}
+          </BoardRecipesContext.Provider>
         </BoardImagesContext.Provider>
       ) : null,
     designFrame: (id: string) => {

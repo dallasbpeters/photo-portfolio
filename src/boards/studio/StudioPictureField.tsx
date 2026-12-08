@@ -1,3 +1,4 @@
+import { useContext } from "react";
 import {
   Select,
   SelectContent,
@@ -5,6 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { BoardRecipesContext } from "./imageShelf";
 import { studioPickOf } from "./layouts/studioBackground";
 import { lastValues, usePresets } from "./presets";
 import { defaultsOf, IMAGE_TOOLS } from "./tools";
@@ -23,6 +25,7 @@ const DEFAULT = "default";
 const LAST = "last";
 const SAVED = "saved:";
 const LOOK = "look:";
+const BOARD = "board:";
 
 /** The tools that make pictures, not the layout tools themselves. */
 const PICTURE_TOOLS = IMAGE_TOOLS.filter((t) => t.group !== "Layouts");
@@ -42,11 +45,50 @@ export function StudioPictureField({
   const pick = studioPickOf(value);
   const tool = PICTURE_TOOLS.find((t) => t.id === pick?.tool);
   const looks = tool?.looks ?? [];
-  const { presets } = usePresets(tool?.id ?? "");
+  const { all, presets } = usePresets(tool?.id ?? "");
   const last = tool ? lastValues(tool.id) : undefined;
+  const onBoard = useContext(BoardRecipesContext);
+  const toolOf = (id: string) => PICTURE_TOOLS.find((t) => t.id === id);
+  // Straight to a picture, without picking its tool first: every saved
+  // setting, and every Studio picture on the board, by the tool that made it.
+  const shortcuts = [
+    ...all.flatMap((p) => {
+      const t = toolOf(p.tool);
+      return t
+        ? [
+            {
+              label: `Saved ${t.name}: ${p.name}`,
+              tool: t,
+              value: `${SAVED}${p.id}`,
+              values: p.values,
+            },
+          ]
+        : [];
+    }),
+    ...onBoard.flatMap(({ recipe }, i) => {
+      const t = toolOf(recipe.tool);
+      return t
+        ? [
+            {
+              label: `${t.name} on the board (${i + 1})`,
+              tool: t,
+              value: `${BOARD}${i}`,
+              values: recipe.values,
+            },
+          ]
+        : [];
+    }),
+  ].map((c) => ({
+    ...c,
+    values: { ...defaultsOf(c.tool.params), ...c.values },
+  }));
   const toolItems = [
     { label: "None", value: NONE },
-    ...PICTURE_TOOLS.map((t) => ({ label: t.name, value: t.id })),
+    ...shortcuts.map((c) => ({ label: c.label, value: c.value })),
+    ...PICTURE_TOOLS.map((t) => ({
+      label: shortcuts.length > 0 ? `${t.name} (pick its settings)` : t.name,
+      value: t.id,
+    })),
   ];
   /** Each choice and the settings it stands for. */
   const choices = tool
@@ -74,9 +116,17 @@ export function StudioPictureField({
   const same = (a: StudioValues) =>
     pick !== null && JSON.stringify(a) === JSON.stringify(pick.values);
   const chosen = choices.find((c) => same(c.values))?.value ?? DEFAULT;
+  const shortcut = shortcuts.find(
+    (c) => c.tool.id === pick?.tool && same(c.values)
+  );
 
   const pickTool = (id: string | null) => {
     if (id === null) {
+      return;
+    }
+    const quick = shortcuts.find((c) => c.value === id);
+    if (quick) {
+      onChange(stored(quick.tool.id, quick.values));
       return;
     }
     const next = PICTURE_TOOLS.find((t) => t.id === id);
@@ -103,7 +153,7 @@ export function StudioPictureField({
         <Select
           items={toolItems}
           onValueChange={pickTool}
-          value={tool?.id ?? NONE}
+          value={shortcut?.value ?? tool?.id ?? NONE}
         >
           <SelectTrigger aria-label={label} size="sm" tone="board">
             <SelectValue />
