@@ -5,6 +5,8 @@ import type { BrandKitDoc } from "../../../config/brandKit.js";
 import {
   cleanKitSounds,
   type KitSound,
+  MAX_CREDIT,
+  MAX_LABEL,
   MAX_SOUNDS,
 } from "../../../config/kitSound.js";
 import { AUDIO_ACCEPT } from "../../../config/uploads.js";
@@ -13,6 +15,19 @@ import { uploadSound } from "../../boards/io/uploadSound";
 import { Button } from "../ui/button";
 
 const EXTENSION = /\.[^.]+$/;
+const QUERY_OR_HASH = /[?#]/;
+
+/** A track's name from its address's last part, decoded when it can be. */
+const nameFromAddress = (url: string) => {
+  const last = url.split(QUERY_OR_HASH)[0]?.split("/").pop() ?? "";
+  let name = last;
+  try {
+    name = decodeURIComponent(last);
+  } catch {
+    // A malformed escape (%zz): the part as it is.
+  }
+  return name.replace(EXTENSION, "").slice(0, MAX_LABEL);
+};
 
 /**
  * The kit's sound tracks: music licensed for this brand, which its clients
@@ -42,8 +57,13 @@ export function BrandKitSounds({
   const keep = (next: KitSound[]) =>
     onChange({ ...latest.current, sounds: cleanKitSounds(next) });
 
+  // As typed: cleaning each keystroke trimmed spaces away mid-word. The
+  // server cleans the list when it saves (sanitizeKitDoc).
   const change = (i: number, patch: Partial<KitSound>) =>
-    keep(sounds.map((s, j) => (j === i ? { ...s, ...patch } : s)));
+    onChange({
+      ...latest.current,
+      sounds: sounds.map((s, j) => (j === i ? { ...s, ...patch } : s)),
+    });
 
   const upload = async (files: File[]) => {
     for (const file of files) {
@@ -59,7 +79,7 @@ export function BrandKitSounds({
           ...(latest.current.sounds ?? []),
           {
             credit: "",
-            label: file.name.replace(EXTENSION, "").slice(0, 80),
+            label: file.name.replace(EXTENSION, "").slice(0, MAX_LABEL),
             url,
           },
         ]);
@@ -73,16 +93,16 @@ export function BrandKitSounds({
 
   const addAddress = () => {
     const url = address.trim();
-    const label = decodeURIComponent(url.split("/").pop() ?? "")
-      .replace(EXTENSION, "")
-      .slice(0, 80);
-    const before = sounds.length;
-    const next = cleanKitSounds([...sounds, { credit: "", label, url }]);
-    if (next.length === before) {
-      toast.error("Paste a web address (https://…) to an MP3, M4A or WAV.");
+    if (sounds.some((s) => s.url === url)) {
+      toast.error("That track is already in the kit.");
       return;
     }
-    onChange({ ...latest.current, sounds: next });
+    const track = { credit: "", label: nameFromAddress(url), url };
+    if (cleanKitSounds([track]).length === 0) {
+      toast.error("Paste the track's https:// address.");
+      return;
+    }
+    keep([...sounds, track]);
     setAddress("");
   };
 
@@ -109,7 +129,7 @@ export function BrandKitSounds({
             <input
               aria-label="Track name"
               className="admin-control brand-kit__reference-title"
-              maxLength={80}
+              maxLength={MAX_LABEL}
               onChange={(e) => change(i, { label: e.target.value })}
               placeholder="Name"
               value={sound.label}
@@ -126,7 +146,7 @@ export function BrandKitSounds({
           <input
             aria-label="Licence"
             className="admin-control"
-            maxLength={160}
+            maxLength={MAX_CREDIT}
             onChange={(e) => change(i, { credit: e.target.value })}
             placeholder="Licence: Envato Elements, licensed for this client"
             value={sound.credit}

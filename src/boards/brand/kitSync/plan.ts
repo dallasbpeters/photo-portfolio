@@ -1,17 +1,20 @@
 /**
- * What to do to bring a kit's logos and its folder on the Mac into step
- * (electron/kitSync.mjs). Pure: given the kit's logos, the files in the
- * folder and the record of the last sync, it says what to download, what to
- * upload and what to add. useKitSync does it.
+ * What to do to bring one of a kit's synced folders (its Logos, its Sounds)
+ * and the kit into step (electron/kitSync.mjs). Pure: given the kit's
+ * entries (logos or tracks), the files in the folder, the record of the last
+ * sync and the folder's rules, it says what to download, what to upload and
+ * what to add. runPart does it.
  *
- * The record (`.kit-sync.json`) says, for each file, which logo address it
- * was last in step with and what its bytes were then. That is what tells an
+ * The record (one per folder: `.kit-sync.json`, `.kit-sync-sounds.json`)
+ * says, for each file, which address it was last in step with and what its
+ * bytes were then. That is what tells an
  * edit on the Mac (the bytes changed) from an edit in the kit (the address
  * changed). Nothing is ever deleted: a file removed on the Mac stays out of
- * the folder, and a logo removed from the kit leaves its file where it is.
+ * the folder, and an entry removed from the kit leaves its file where it is.
  */
 
-export interface KitLogo {
+/** One of the kit's logos or tracks: what the folder holds a file of. */
+export interface KitEntry {
   label: string;
   url: string;
 }
@@ -25,7 +28,7 @@ export interface SyncRecord {
   files: Record<
     string,
     {
-      /** The file's logo left the kit: its file stays, and is not re-added. */
+      /** The file's entry left the kit: its file stays, and is not re-added. */
       detached?: boolean;
       sha: string;
       url: string;
@@ -33,20 +36,25 @@ export interface SyncRecord {
   >;
   /** Files deleted on the Mac: not downloaded again. */
   removed: string[];
+  /**
+   * Downloads that failed (a host that won't give the file to the page), by
+   * name, with the address that failed: not tried again until it changes.
+   */
+  skipped: Record<string, string>;
 }
 
 export type SyncAction =
-  /** The kit's logo, into the folder. */
+  /** The kit's entry, into the folder. */
   | { kind: "download"; name: string; url: string }
-  /** The file, edited on the Mac, in place of the kit's logo. */
+  /** The file, edited on the Mac, in place of the kit's entry. */
   | { kind: "upload"; name: string; url: string }
-  /** A new file on the Mac, as a new logo in the kit. */
+  /** A new file on the Mac, as a new entry in the kit. */
   | { kind: "add"; name: string }
-  /** The record only: a file deleted on the Mac, or a logo gone. */
+  /** The record only: a file deleted on the Mac, or an entry gone. */
   | { kind: "forget"; name: string }
   | { kind: "detach"; name: string };
 
-export const EMPTY_RECORD: SyncRecord = { files: {}, removed: [] };
+export const EMPTY_RECORD: SyncRecord = { files: {}, removed: [], skipped: {} };
 
 /** The record as read from disk, or an empty one. */
 export const recordOf = (raw: unknown): SyncRecord => {
@@ -57,6 +65,14 @@ export const recordOf = (raw: unknown): SyncRecord => {
     removed: Array.isArray(value?.removed)
       ? value.removed.filter((n): n is string => typeof n === "string")
       : [],
+    skipped:
+      value?.skipped && typeof value.skipped === "object"
+        ? Object.fromEntries(
+            Object.entries(value.skipped).filter(
+              (pair): pair is [string, string] => typeof pair[1] === "string"
+            )
+          )
+        : {},
   };
 };
 
@@ -88,7 +104,6 @@ export const SOUND_RULES: PartRules = {
   untitled: "Track",
 };
 
-const FILE_EXTENSION = LOGO_RULES.fileEnding;
 const UNSAFE = /[^\p{L}\p{N} ._()&'+,-]+/gu;
 const SPACES = /\s+/g;
 const LEADING_DOTS = /^\.+/;
@@ -111,49 +126,46 @@ export const safeName = (name: string): string =>
     .replace(LEADING_DOTS, "")
     .slice(0, 120) || "Untitled";
 
-/** Whether a file in the folder is a picture the kit can hold. */
-export const isLogoFile = (name: string): boolean => FILE_EXTENSION.test(name);
-
 /** A file's name without its type: the new entry's label. */
 export const labelOf = (name: string, rules = LOGO_RULES): string =>
   name.replace(rules.fileEnding, "").trim() || rules.untitled;
 
-/** A file name for each logo: its label, its type, made unique. */
+/** A file name for each entry: its label, its type, made unique. */
 export const fileNames = (
-  logos: readonly KitLogo[],
+  entries: readonly KitEntry[],
   record: SyncRecord,
   rules = LOGO_RULES
 ): Map<string, string> => {
   const byUrl = new Map<string, string>();
   const taken = new Set<string>();
-  // A logo already in the record keeps the name it has on the Mac.
+  // An entry already in the record keeps the name it has on the Mac.
   for (const [name, entry] of Object.entries(record.files)) {
-    if (!entry.detached && logos.some((l) => l.url === entry.url)) {
+    if (!entry.detached && entries.some((l) => l.url === entry.url)) {
       byUrl.set(entry.url, name);
       taken.add(name.toLowerCase());
     }
   }
-  for (const logo of logos) {
-    if (byUrl.has(logo.url)) {
+  for (const entry of entries) {
+    if (byUrl.has(entry.url)) {
       continue;
     }
-    const base = safeName(logo.label || rules.untitled);
-    const ext = extensionOf(logo.url, rules);
+    const base = safeName(entry.label || rules.untitled);
+    const ext = extensionOf(entry.url, rules);
     let name = `${base}.${ext}`;
     for (let n = 2; taken.has(name.toLowerCase()); n += 1) {
       name = `${base} ${n}.${ext}`;
     }
     taken.add(name.toLowerCase());
-    byUrl.set(logo.url, name);
+    byUrl.set(entry.url, name);
   }
   return byUrl;
 };
 
 const entryFor = (record: SyncRecord, name: string) => record.files[name];
 
-/** What one kit logo needs, given the file of its name on the Mac. */
+/** What one kit entry needs, given the file of its name on the Mac. */
 const actionFor = (
-  logo: KitLogo,
+  item: KitEntry,
   name: string,
   file: LocalFile | undefined,
   record: SyncRecord
@@ -164,44 +176,45 @@ const actionFor = (
       // Deleted on the Mac: forgotten, and not brought back.
       return { kind: "forget", name };
     }
-    if (!record.removed.includes(name)) {
-      return { kind: "download", name, url: logo.url };
+    const skipped = record.skipped[name] === item.url;
+    if (!(record.removed.includes(name) || skipped)) {
+      return { kind: "download", name, url: item.url };
     }
     return null;
   }
   if (!entry || entry.detached) {
     // A file of that name already there, never synced: it was put there on
-    // purpose, so it is taken as the logo. Nothing is lost either way: the
+    // purpose, so it is taken as the kit's. Nothing is lost either way: the
     // kit's history keeps what it replaces.
-    return { kind: "upload", name, url: logo.url };
+    return { kind: "upload", name, url: item.url };
   }
   const editedHere = file.sha !== entry.sha;
   if (editedHere) {
     // Edited on the Mac: the file wins, even if the kit changed too; the
     // kit's history keeps the version it replaces.
-    return { kind: "upload", name, url: logo.url };
+    return { kind: "upload", name, url: item.url };
   }
-  if (entry.url !== logo.url) {
-    return { kind: "download", name, url: logo.url };
+  if (entry.url !== item.url) {
+    return { kind: "download", name, url: item.url };
   }
   return null;
 };
 
 export const planSync = (
-  logos: readonly KitLogo[],
+  entries: readonly KitEntry[],
   local: readonly LocalFile[],
   record: SyncRecord,
   rules = LOGO_RULES
 ): SyncAction[] => {
   const actions: SyncAction[] = [];
   const files = new Map(local.map((f) => [f.name, f]));
-  const names = fileNames(logos, record, rules);
+  const names = fileNames(entries, record, rules);
   const used = new Set<string>();
 
-  for (const logo of logos) {
-    const name = names.get(logo.url) as string;
+  for (const entry of entries) {
+    const name = names.get(entry.url) as string;
     used.add(name);
-    const action = actionFor(logo, name, files.get(name), record);
+    const action = actionFor(entry, name, files.get(name), record);
     if (action) {
       actions.push(action);
     }

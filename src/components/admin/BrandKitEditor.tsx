@@ -79,6 +79,7 @@ const BLOCK_IDS = [
   "canvasComponents",
   "shaders",
   "film",
+  "sounds",
   "motion",
   "preview",
   "palette",

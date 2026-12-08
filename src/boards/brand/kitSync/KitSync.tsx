@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { brandKitsApi } from "../../../services/brandKitService";
 import { getAuthToken } from "../../../services/portfolioService";
 import { folderOf, runKitSync } from "./runKitSync";
+import { PartSyncError, reasonOf } from "./runPart";
 import { runSoundSync } from "./runSoundSync";
 import { syncsKit } from "./useKitSyncSettings";
 
@@ -21,22 +22,32 @@ const EVERY_MS = 60_000;
 type Sync = Parameters<typeof runKitSync>[0];
 type Kit = Parameters<typeof runKitSync>[1];
 
-/** Syncs one kit. `only` set: a failure is a toast; null: a console warning. */
-const syncKit = async (sync: Sync, kit: Kit, only: string | null) => {
-  try {
-    for (const line of await runKitSync(sync, kit)) {
-      toast.success(line);
+/**
+ * Syncs one kit's logos, then its sounds, each on its own: one failing
+ * doesn't stop the other, and what did sync is still said. `only` set: a
+ * failure is a toast; null: a console warning.
+ */
+export const syncKit = async (sync: Sync, kit: Kit, only: string | null) => {
+  const parts = [
+    { run: runKitSync, what: "logos" },
+    { run: runSoundSync, what: "sounds" },
+  ];
+  for (const { run, what } of parts) {
+    let lines: string[] = [];
+    try {
+      // biome-ignore lint/performance/noAwaitInLoops: one folder at a time.
+      lines = await run(sync, kit);
+    } catch (e) {
+      lines = e instanceof PartSyncError ? e.lines : [];
+      const why = `${kit.name} ${what}: ${reasonOf(e)}`;
+      if (only) {
+        toast.error(why);
+      } else {
+        console.warn(`Kit sync, ${why}`);
+      }
     }
-    // Its sound tracks too, in a desktop build that syncs them.
-    for (const line of await runSoundSync(sync, kit)) {
+    for (const line of lines) {
       toast.success(line);
-    }
-  } catch (e) {
-    const why = e instanceof Error ? e.message : "it didn't sync";
-    if (only) {
-      toast.error(`${kit.name}: ${why}`);
-    } else {
-      console.warn(`Kit sync, ${kit.name}: ${why}`);
     }
   }
 };

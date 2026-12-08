@@ -9,8 +9,9 @@ import { readBoard } from "./socialClient.js";
  * public guide (doc.publicGuide, off by default).
  *
  * Only what the guide shows goes out. The kit's references (dated notes,
- * decisions and call notes) and its website scans stay admin-only, and so do
- * comments, which live in their own table and are never sent here. The
+ * decisions and call notes), its website scans and its licensed sound tracks
+ * stay admin-only, and so do comments, which live in their own table and are
+ * never sent here. The
  * parent's id is dropped too: a public reader has nothing to do with it.
  */
 
@@ -24,7 +25,9 @@ export const publicGuideKit = async (
   if (!kit?.doc.publicGuide) {
     return null;
   }
-  const shown = { ...kit.resolvedDoc, references: [], scans: [] };
+  // Licensed music is for the kit's clients, not the public: its files
+  // are paid for per brand.
+  const shown = { ...kit.resolvedDoc, references: [], scans: [], sounds: [] };
   return {
     ...kit,
     doc: shown,

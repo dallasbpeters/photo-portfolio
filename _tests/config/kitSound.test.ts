@@ -7,12 +7,13 @@ import {
   uploadTypeOf,
 } from "../../config/uploads";
 
-it("keeps web addresses only, each once, with a label", () => {
+it("keeps https addresses only, each once, with a label", () => {
   expect(
     cleanKitSounds([
       { credit: " Envato ", label: " Drive ", url: "https://a.test/d.mp3" },
       { label: "Again", url: "https://a.test/d.mp3" },
       { label: "Bad", url: "javascript:alert(1)" },
+      { label: "Plain", url: "http://a.test/plain.mp3" },
       { url: "https://a.test/untitled.wav" },
       "nonsense",
     ])

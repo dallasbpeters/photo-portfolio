@@ -15,17 +15,19 @@ export interface KitSound {
 }
 
 export const MAX_SOUNDS = 40;
-const MAX_LABEL = 80;
-const MAX_CREDIT = 160;
+export const MAX_LABEL = 80;
+export const MAX_CREDIT = 160;
 
-/** Only web links: nothing else reaches an audio player. */
-const isWebUrl = (value: unknown): value is string => {
+/**
+ * Only https: the editor is an https page (an http track is mixed content
+ * the browser blocks), and kit sync downloads each track to the Mac.
+ */
+const isHttpsUrl = (value: unknown): value is string => {
   if (typeof value !== "string" || value.length > 2000) {
     return false;
   }
   try {
-    const { protocol } = new URL(value);
-    return protocol === "https:" || protocol === "http:";
+    return new URL(value).protocol === "https:";
   } catch {
     return false;
   }
@@ -34,13 +36,13 @@ const isWebUrl = (value: unknown): value is string => {
 const text = (value: unknown, max: number) =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
 
-/** The kit's tracks as stored: each a web address, each once, 40 at most. */
+/** The kit's tracks as stored: each an https address, each once, 40 at most. */
 export function cleanKitSounds(value: unknown): KitSound[] {
   const seen = new Set<string>();
   const kept: KitSound[] = [];
   for (const entry of Array.isArray(value) ? value : []) {
     const e = (entry ?? {}) as Record<string, unknown>;
-    if (!isWebUrl(e.url) || seen.has(e.url)) {
+    if (!isHttpsUrl(e.url) || seen.has(e.url)) {
       continue;
     }
     seen.add(e.url);

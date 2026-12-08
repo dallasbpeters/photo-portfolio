@@ -16,7 +16,7 @@ import { handleCors } from "./_lib/cors.js";
  * (config/fontUpload.ts); kit sound tracks are audio (config/uploads.ts);
  * everything else is a picture or a clip.
  */
-const typesFor = (pathname: string): string[] => {
+export const typesFor = (pathname: string): string[] => {
   if (pathname.startsWith("print-jobs/")) {
     return ["text/plain"];
   }
