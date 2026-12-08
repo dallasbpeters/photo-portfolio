@@ -612,3 +612,15 @@
   > .concept-slot:last-child:not(:first-child) {
   margin-block-start: auto;
 }
+
+/* A menu's trigger glows under the pointer and while open, as the exported
+   menu does (config/componentSourceKinds.ts menuMarkup). */
+.concept-menu-trigger {
+  transition: box-shadow 120ms ease-out;
+}
+
+.concept-menu-trigger:hover,
+.concept-menu-trigger[data-state="open"],
+.concept-menu-trigger[data-popup-open] {
+  box-shadow: inset 0 0 0 999px color-mix(in srgb, currentColor 7%, transparent);
+}

@@ -194,6 +194,11 @@ export function ${name}({ className, onValueChange, options = ${JSON.stringify(o
  * <details> opens it with no script; the project adopting it can swap in
  * its own menu.
  */
+/**
+ * A menu: its trigger glows under the pointer and while open (a soft fill
+ * of its own text color, as a page's Stage Menu button does), unless the
+ * kit sets a hover shadow; its list opens below.
+ */
 export const menuMarkup = (el: ReviewConceptElement): Markup => {
   // A list opens over whatever is below, so it is never see-through.
   const fill = el.menuLook?.background ?? el.background;
@@ -209,6 +214,8 @@ export const menuMarkup = (el: ReviewConceptElement): Markup => {
     css: `& { position: relative; display: inline-block; padding: 0; }
 &__trigger { display: inline-flex; align-items: center; gap: ${Math.round(el.fontSize * 0.4)}px; padding: var(--&-padding); cursor: pointer; list-style: none; }
 &__trigger::-webkit-details-marker { display: none; }
+&__trigger { transition: box-shadow 120ms ease-out; }
+&__trigger:hover, &[open] > &__trigger { box-shadow: var(--&-hover-shadow, inset 0 0 0 999px color-mix(in srgb, currentColor 7%, transparent)); }
 &[open] > &__trigger, &__trigger:focus-visible { outline: 2px solid var(--&-accent, currentColor); outline-offset: 2px; }
 &__list { position: absolute; z-index: 10; top: calc(100% + 4px); left: 0; display: grid; min-width: 100%; padding: 4px; background: ${menuBg}; color: var(--&-color); border: 1px solid color-mix(in srgb, var(--&-color) 15%, transparent); border-radius: var(--&-radius); box-shadow: 0 8px 24px color-mix(in srgb, #000 16%, transparent); }
 &__item { all: unset; padding: 6px 10px; border-radius: calc(var(--&-radius) - 2px); cursor: pointer; white-space: nowrap; }

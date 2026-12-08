@@ -136,6 +136,17 @@ describe("componentSource cards, panels and tabs", () => {
     expect(source.tsx).toContain("useState");
   });
 
+  it("gives a menu's trigger the hover glow the Stage Menu button has", () => {
+    const source = componentSource(
+      one({ kind: "menu", options: ["One", "Two"], text: "Menu" }),
+      "Primary"
+    );
+    expect(source.css).toContain(".menu-primary__trigger:hover");
+    expect(source.css).toContain(
+      "inset 0 0 0 999px color-mix(in srgb, currentColor 7%, transparent)"
+    );
+  });
+
   it("gives a checkbox the hover glow, as Pretext's checkbox has", () => {
     const source = componentSource(
       one({ kind: "checkbox", text: "Remember me" }),
