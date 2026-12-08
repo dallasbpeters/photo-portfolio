@@ -67,6 +67,7 @@ function AddPerson({
       <form
         aria-label="Add a person"
         className="panel admin__add"
+        id="add-person"
         onSubmit={submit}
       >
         <p className="hint">
