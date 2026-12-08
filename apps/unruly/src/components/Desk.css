@@ -184,9 +184,9 @@
 
 .editor__tools {
   display: flex;
-  gap: var(--space-2, 0.25rem);
+  gap: var(--space-5, 0.25rem);
   padding: var(--space-3, 0.375rem);
-  background: var(--kit-1lino98);
+  background: var(--kit-89670n);
   border-bottom: 1px solid var(--line);
 }
 
