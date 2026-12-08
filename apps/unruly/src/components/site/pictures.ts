@@ -21,6 +21,7 @@ export const SITE_PICTURES = {
   post: bySubject("trade show hall"),
   published: bySubject("control room"),
   redPen: bySubject("editing a printed draft with a red pen"),
+  team: bySubject("a team of office staff"),
   voice: bySubject("lecture hall"),
   wire: bySubject("crowded newsroom desk"),
 } as const;

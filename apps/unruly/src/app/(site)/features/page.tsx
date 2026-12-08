@@ -88,6 +88,12 @@ const FEATURES = [
     summary: "Your team hears what's happening where it already works.",
     title: "Integrations",
   },
+  {
+    lines: ["Grow your reputation", "Engages your partners"],
+    picture: SITE_PICTURES.team,
+    summary: "Helps to keep a consistent social media presence.",
+    title: "Made to keep your team engaged",
+  },
 ];
 
 const GUARDRAILS = [
