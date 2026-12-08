@@ -7,27 +7,27 @@
  */
 
 :root {
-  --paper: var(--kit-1f3kt7o);
-  --surface: var(--kit-1f3kt7o);
-  --sunk: var(--kit-hmdm3n, #f0e7d2);
-  --ink: var(--kit-qlm8xc, #0b1112);
-  --ink-soft: var(--kit-89670n, #1a2024);
+  --paper: var(--kit-background, #f6efdf);
+  --surface: var(--kit-background, #f6efdf);
+  --sunk: var(--kit-accent-3, #f0e7d2);
+  --ink: var(--kit-accent, #0b1112);
+  --ink-soft: var(--kit-muted-text, #1a2024);
   --muted: color-mix(
     in oklch,
-    var(--kit-89670n, #1a2024) 62%,
-    var(--kit-1f3kt7o, #f6efdf)
+    var(--kit-muted-text, #1a2024) 62%,
+    var(--kit-background, #f6efdf)
   );
   --line: color-mix(
     in oklch,
-    var(--kit-oa32c0, #9e9a92) 45%,
-    var(--kit-1f3kt7o, #f6efdf)
+    var(--kit-accent-4, #9e9a92) 45%,
+    var(--kit-background, #f6efdf)
   );
-  --line-strong: var(--kit-oa32c0, #9e9a92);
-  --navy: var(--kit-1lino98, #102746);
-  --navy-ink: var(--kit-1f3kt7o, #f6efdf);
-  --red: var(--kit-qqei6z, #c63b2e);
-  --red-deep: var(--kit-7vugvc, #9d2d24);
-  --green: var(--kit-qkfqxo, #0a4212);
+  --line-strong: var(--kit-accent-4, #9e9a92);
+  --navy: var(--kit-button, #102746);
+  --navy-ink: var(--kit-background, #f6efdf);
+  --red: var(--kit-primary, #c63b2e);
+  --red-deep: var(--kit-button-2, #9d2d24);
+  --green: var(--kit-accent-2, #0a4212);
   --amber: #8a5a00;
   /* The kit's headline typeface (Oswald), and its body face. */
   --display: var(--kit-font-display, "Arial Narrow", sans-serif);
@@ -99,8 +99,8 @@ a {
   gap: var(--space-7, 1.5rem);
   height: 100vh;
   padding: 1.25rem var(--space-5, 0.75rem);
-  color: var(--kit-1g4die);
-  background-color: var(--kit-qlm8xc);
+  color: var(--kit-1g4die, #f0e7d2);
+  background-color: var(--kit-accent, #0b1112);
   border-inline-end: 1px solid var(--line);
 }
 /* The kit's logo (components/kit/KitLogo.tsx, synced from the kit). */
@@ -138,7 +138,7 @@ a {
 .nav__count {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  color: var(--kit-zus65j);
+  color: var(--kit-zus65j, #c63b2e);
 }
 
 .nav__foot {

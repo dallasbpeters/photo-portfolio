@@ -12,6 +12,7 @@ const PALETTE = [
   { id: "zz1", name: "Ink", role: "text", value: "#111111" },
   { id: "abc", name: "", role: "accent", value: "#c63b2e" },
   { id: "def", name: "Font Red", role: "accent", value: "#9d2d24" },
+  { id: "qkfqxo", name: "Kit qkfqxo", role: "button", value: "#0a4212" },
 ];
 
 it("names each colour by its name, then its role; a repeat gets -2", () => {
@@ -22,6 +23,8 @@ it("names each colour by its name, then its role; a repeat gets -2", () => {
   expect(names.get("abc")).toBe("accent");
   // Never clashes with the kit's own font variables.
   expect(names.get("def")).toBe("color-font-red");
+  // A name the editor made up is no name: the role is used instead.
+  expect(names.get("qkfqxo")).toBe("button");
 });
 
 it("renames every use, leaving other kit variables alone", () => {

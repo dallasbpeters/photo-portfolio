@@ -4,13 +4,16 @@ import { paletteIds } from "./paletteBinding.js";
 /**
  * Readable names for a palette's CSS variables, for what a kit exports:
  * `--kit-ink` rather than `--kit-qlm8xc`. Each colour is named by its name
- * in the palette (else its role), as a web-safe slug; a second colour with
+ * in the palette (else its role, when the name is one the editor made up,
+ * like "Kit qlm8xc"), as a web-safe slug; a second colour with
  * the same name gets `-2`. Inside the kit the ids stay, so renaming a
  * colour never unbinds the styles that use it; only the export is named.
  */
 
 const NOT_SLUG = /[^a-z0-9]+/g;
 const EDGES = /^-+|-+$/g;
+/** A name the editor gave on its own ("Kit qlm8xc"): not a real name. */
+const AUTO_NAME = /^kit [a-z0-9-]+$/i;
 /** Names the kit already uses for its other variables. */
 const TAKEN = /^(font|space|logo|shadow)(-|$)/;
 
@@ -26,7 +29,8 @@ export const paletteExportNames = (
   const names = new Map<string, string>();
   entries.forEach((entry, i) => {
     const id = ids[i] as string;
-    let base = slugOf(entry.name) || slugOf(entry.role) || id;
+    const named = AUTO_NAME.test(entry.name.trim()) ? "" : entry.name;
+    let base = slugOf(named) || slugOf(entry.role) || id;
     if (TAKEN.test(base)) {
       base = `color-${base}`;
     }
