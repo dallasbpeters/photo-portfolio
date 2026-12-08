@@ -70,17 +70,82 @@ Each team has its own story feed. Its owner sets it on **Feed** (`/team/feed`). 
 - The body is one story, a list, or a list under `stories`, `items` or `data`. Up to 500 at a time, under 1 MB.
 - Stories are keyed by team and `id`. The same `id` again merges into the stored story (`raw || new`), so a briefing sent after its article adds its fields. Two teams can push the same `id`.
 - `{"delete": ["id"]}` removes the team's stories. Each team's newest 1,000 are kept.
-- `200` answers `{ ok, stored, skipped, deleted }`. `400` is a bad body, `401` an unknown secret, `413` over 1 MB.
-
-| Field | Read from |
-| --- | --- |
-| Commentary | `commentary`, `editorial_commentary`, `editorial`, `comment`. Paragraphs kept, up to 4,000 characters. Shown on the Desk under the summary, and given to Claude by `get_story`. |
+- Each story's fields are read by name (see the table under **Stories come in through connectors**). Unknown fields are stored as sent, and not shown.
+- `GET` on the address needs no secret. With one, `ready` says whether it is a working secret.
 
 ```bash
 curl -X POST https://www.unruly-authors.com/api/stories/webhook \
   -H "Authorization: Bearer $SECRET" -H "Content-Type: application/json" \
   -d '{"stories":[{"id":"s1","title":"…","summary":"…","url":"https://…"}]}'
 ```
+
+#### Articles, then briefings
+
+A system that fetches articles and later writes briefings about them (the intel agent does both) sends the same story twice:
+
+<Steps>
+  <Step title="When the article is fetched">
+    Send it with `id`, `title`, `url`, `summary`, `source_name` and `publishedAt`. Extra fields such as `source_tier`, `fetched_at` and `domain_ids` are stored.
+  </Step>
+  <Step title="When the briefing is done">
+    Send the **same `id`** with `pile`, `topic`, `commentary`, and `pattern: true` for the Pattern of the Day. It merges into the stored story: the briefing adds its fields and keeps the article's.
+  </Step>
+</Steps>
+
+```json
+{
+  "stories": [
+    {
+      "id": "a1b2c3",
+      "title": "Example headline",
+      "url": "https://example.com/article",
+      "summary": "One or two lines on the story.",
+      "source_name": "Example News",
+      "publishedAt": "2026-12-08T09:00:00Z",
+      "source_tier": "tier-2",
+      "domain_ids": ["fintech"]
+    }
+  ]
+}
+```
+
+```json
+{
+  "stories": [
+    {
+      "id": "a1b2c3",
+      "title": "Example headline",
+      "pile": "Use in your content",
+      "topic": "Fintech",
+      "commentary": "Why it matters.\n\nWhat to watch next."
+    }
+  ]
+}
+```
+
+<Warning>Source tier is not a trust score. Send `trust` only when you know it, as one of the four values; leave it out and the story shows **Reporting**.</Warning>
+
+#### Duplicates and event IDs
+
+Stories are matched by team and `id`, and nothing else. Make the `id` stable, for example from the article's normalized address and its source name. Sending it again updates the story; it never makes a second one, so retries are safe. Event IDs aren't needed: an `event_id` is stored and ignored.
+
+#### Answers and retries
+
+| Status | Meaning | Retry? |
+| --- | --- | --- |
+| `200` | `{ "ok": true, "stored", "skipped", "deleted" }`. `skipped` counts items without a title. | No |
+| `400` | Not JSON, more than 500 stories, or a story couldn't be kept. The body says why. | No: fix the request |
+| `401` | Wrong or missing secret | No |
+| `413` | Over 1 MB | No: send smaller batches |
+| `429`, `5xx`, timeout | The host, or a passing failure. The app itself never sends `429`. | Yes |
+
+Retry with backoff and jitter: 1 s, 4 s, 15 s, 60 s, then every 5 minutes for up to a day. Only `200` counts as delivered.
+
+#### More than one team, and the first import
+
+A secret reaches one team. To feed several teams, get each team's secret from its owner and send each team its stories; your own fields (such as `domain_ids`) can decide which. The app doesn't route by them.
+
+For a first import, send the backlog in batches of 500 or fewer, then send new stories as they come.
 
 ### Webhooks the app sends
 
@@ -163,16 +228,19 @@ Every row or feed item is read by its own field names (`src/stories/model.ts`):
 
 | Field | Read from |
 | --- | --- |
+| Id | `id`. Without one, made from the title, so always send it. |
 | Title (required) | `title`, `headline`, `name` |
 | Summary | `summary`, `description`, `take`, `body`, `text` |
 | Full text | `url`, `link`, `fullText` |
-| Sources | `sources`, `links`: addresses, or `{ name, url }` |
+| Sources | `sources`, `links`: addresses, or `{ name, url }`. Or `source_name`, linked to `url`. |
 | Trust | `trust`, `stamp`, `sourceType` |
-| Pile | `pile`, `bucket` |
+| Pile | `pile`, `bucket`: one of Read deeply, Your buyers saw this, Use in your content, Know this exists |
 | Topic | `topic`, `category`, `section` |
 | Date | `publishedAt`, `date`, `published`, `createdAt`, `ts` |
 | Picture | `image`, `imageUrl`, `thumbnail` |
 | Pattern of the day | `pattern: true`, or `kind: "pattern"` |
+| Commentary | `commentary`, `editorial_commentary`, `editorial`, `comment`. Paragraphs kept, up to 4,000 characters. Shown on the Desk under the summary, and given to Claude by `get_story`. |
+| A ready post | `draft`, `post`, `linkedin_post`. Paragraphs kept. Offered as the first angle. |
 
 Trust is one of Independent lab, Reporting, Pre-print and Vendor claim. Other words go to the nearest: a "press release" is a vendor claim. Only web addresses are kept as links.
 
