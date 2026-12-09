@@ -28,9 +28,9 @@ import {
   SelectValue,
 } from "../ui/select";
 import { PostToAccount } from "./PostToAccount";
-import { SoundPicker } from "./SoundPicker";
 import { frameWords, saveFrameWords } from "./socialPostEdits";
 import { usePostVideo } from "./usePostVideo";
+import { VideoFields } from "./VideoFields";
 
 /**
  * One post in the Social posts manager: its preview as the platform shows
@@ -214,7 +214,15 @@ export function SocialPostRow({
           </Select>
         </div>
         {isVideo ? (
-          <SoundPicker onChange={setSound} sounds={sounds} value={sound} />
+          <VideoFields
+            items={items}
+            onChange={onChange}
+            onSound={setSound}
+            owner={Boolean(onRemove)}
+            post={post}
+            sound={sound}
+            sounds={sounds}
+          />
         ) : null}
         <label className="social-row__field">
           <span className="social-row__label">

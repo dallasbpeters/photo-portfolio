@@ -218,3 +218,64 @@
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
+
+/* A video post's shots: each clip beside its settings. */
+.post-shots {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.post-shots__list {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.post-shot {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.post-shot__view {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  background: var(--color-muted);
+  border-radius: var(--radius-sm);
+}
+
+.post-shot__clip,
+.post-shot__words {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.post-shot__empty {
+  padding: 0.5rem;
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--color-muted-foreground);
+  text-align: center;
+}
+
+.post-shot__edit {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.post-shot__head,
+.post-shot__row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}

@@ -92,7 +92,12 @@ export const renderFrameAt = async (
   items: BoardItem[],
   density = DOWNLOAD_DENSITY,
   /** The board's wires, so a shader on the frame draws with its input. */
-  wires: BoardWire[] = []
+  wires: BoardWire[] = [],
+  /**
+   * Which layers to draw; all of them when absent. A video shot draws the
+   * frame without its words, and the words alone go over the clip.
+   */
+  keep?: (layer: BoardItem) => boolean
 ): Promise<Blob> => {
   if (pageDesignOf(frame.config)) {
     throw new Error(
@@ -102,7 +107,9 @@ export const renderFrameAt = async (
   // Everything the board shows on the frame: frames nested in it with
   // their layers, a node's picture, a shader. Its own layers alone left
   // holes wherever the design was built from frames inside frames.
-  const { layers, release } = await frameShows(frame, items, wires);
+  const shown = await frameShows(frame, items, wires);
+  const { release } = shown;
+  const layers = keep ? shown.layers.filter(keep) : shown.layers;
   try {
     const base = exportWidthFor(frame);
     const longest = base * Math.max(1, frame.height / frame.width);
@@ -147,3 +154,7 @@ export const withFrameRenders = async (
     return config ? { ...item, config } : item;
   });
 };
+
+/** Whether a layer is words: what a video model is never shown. */
+export const isWordsLayer = (layer: BoardItem): boolean =>
+  layer.kind === "text" || layer.kind === "note";

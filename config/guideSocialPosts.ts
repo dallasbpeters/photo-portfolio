@@ -1,3 +1,4 @@
+import { cleanPostShots, type PostShot } from "./postShots.js";
 import {
   SOCIAL_PREVIEW_OPTIONS,
   type SocialPreviewId,
@@ -22,6 +23,11 @@ export interface GuidePost {
    * A video post's sound track: the address of one of its brand kit's
    * tracks (config/kitSound.ts). Only on a video platform.
    */
+  /**
+   * A video post's shots, in order (config/postShots.ts). Only on a video
+   * platform.
+   */
+  shots?: PostShot[];
   sound?: string;
 }
 
@@ -49,13 +55,30 @@ const ID = /^[\w-]{1,100}$/;
 export const postKey = (post: GuidePost) =>
   [post.boardId, post.frameId, post.platform].join(":");
 
+/** A video post's track and shots, cleaned; nothing on a picture platform. */
+const videoParts = (
+  platform: GuidePlatform,
+  sound: unknown,
+  shots: unknown
+): Pick<GuidePost, "shots" | "sound"> => {
+  if (!isVideoPlatform(platform)) {
+    return {};
+  }
+  const track = cleanSound(sound);
+  const cuts = cleanPostShots(shots);
+  return {
+    ...(cuts.length > 0 ? { shots: cuts } : {}),
+    ...(track ? { sound: track } : {}),
+  };
+};
+
 export function cleanGuidePosts(value: unknown): GuidePost[] {
   const posts = new Map<string, GuidePost>();
   for (const item of Array.isArray(value) ? value : []) {
     if (!item || typeof item !== "object") {
       continue;
     }
-    const { boardId, caption, frameId, platform, sound } = item;
+    const { boardId, caption, frameId, platform, shots, sound } = item;
     if (
       typeof boardId !== "string" ||
       !ID.test(boardId) ||
@@ -68,15 +91,12 @@ export function cleanGuidePosts(value: unknown): GuidePost[] {
     }
     const words =
       typeof caption === "string" ? caption.trim().slice(0, MAX_CAPTION) : "";
-    const track = isVideoPlatform(platform as GuidePlatform)
-      ? cleanSound(sound)
-      : undefined;
     const post: GuidePost = {
       boardId,
       frameId,
       platform: platform as GuidePlatform,
       ...(words ? { caption: words } : {}),
-      ...(track ? { sound: track } : {}),
+      ...videoParts(platform as GuidePlatform, sound, shots),
     };
     posts.set(postKey(post), post);
   }
@@ -93,9 +113,6 @@ export const withPost = (
   const to = postKey(next);
   const kept = posts.filter((p) => postKey(p) !== from && postKey(p) !== to);
   const at = posts.findIndex((p) => postKey(p) === from);
-  const track = isVideoPlatform(next.platform)
-    ? cleanSound(next.sound)
-    : undefined;
   const clean: GuidePost = {
     boardId: next.boardId,
     frameId: next.frameId,
@@ -103,7 +120,7 @@ export const withPost = (
     ...(next.caption?.trim()
       ? { caption: next.caption.trim().slice(0, MAX_CAPTION) }
       : {}),
-    ...(track ? { sound: track } : {}),
+    ...videoParts(next.platform, next.sound, next.shots),
   };
   const place = Math.max(0, Math.min(at < 0 ? kept.length : at, kept.length));
   return [...kept.slice(0, place), clean, ...kept.slice(place)];
