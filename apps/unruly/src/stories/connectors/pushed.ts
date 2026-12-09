@@ -25,7 +25,11 @@ export const pushedConnector: StoryConnector = {
       .where(eq(pushedStory.teamId, config.teamId))
       .orderBy(desc(pushedStory.receivedAt))
       .limit(LIMIT);
-    return storiesFrom(rows.map((r) => r.raw));
+    // Newest published first, whatever order they were sent in: a backlog
+    // sent in batches arrives newest batch first or last.
+    return storiesFrom(rows.map((r) => r.raw)).sort((a, b) =>
+      b.publishedAt.localeCompare(a.publishedAt)
+    );
   },
   name: "stories sent to the webhook",
 };

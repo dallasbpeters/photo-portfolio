@@ -68,7 +68,8 @@ it("reads an article as the intel bot sends it", () => {
   expect(story?.sources).toEqual([
     { name: "arXiv Robotics", url: "https://arxiv.org/abs/1" },
   ]);
-  expect(story?.trust).toBe("Pre-print");
+  // Not taken from the source's name: the agent assesses trust itself.
+  expect(story?.trust).toBeNull();
   expect(story?.publishedAt).toBe("2026-12-07");
 });
 
@@ -155,5 +156,50 @@ describe("commentary", () => {
 
   it("leaves it out when there is none", () => {
     expect(storyFrom({ title: "T" })).not.toHaveProperty("commentary");
+  });
+});
+
+describe("intel agent fields", () => {
+  it("says a story nobody assessed is not assessed", () => {
+    expect(storyFrom({ title: "T" })?.trust).toBeNull();
+    expect(storyFrom({ title: "T", trust: "" })?.trust).toBeNull();
+    expect(storyFrom({ title: "T", trust: "Not assessed" })?.trust).toBeNull();
+  });
+
+  it("never takes trust from the source's name or tier", () => {
+    const story = storyFrom({
+      source_name: "Example Labs",
+      source_tier: "tier-1",
+      title: "T",
+    });
+    expect(story?.trust).toBeNull();
+  });
+
+  it("keeps a trust the sender states", () => {
+    expect(storyFrom({ title: "T", trust: "Vendor claim" })?.trust).toBe(
+      "Vendor claim"
+    );
+  });
+
+  it("reads a pattern sent on its own, its words as its title", () => {
+    const story = storyFrom({
+      id: "pattern-2026-12-08",
+      pattern_text: "Every bank this week is quietly hiring for stablecoins.",
+    });
+    expect(story?.pattern).toBe(true);
+    expect(story?.title).toBe(
+      "Every bank this week is quietly hiring for stablecoins."
+    );
+    expect(story?.patternText).toBe(story?.title);
+  });
+
+  it("shows the domains as the topic when there is no topic", () => {
+    expect(
+      storyFrom({ domain_ids: ["fintech", "payments"], title: "T" })?.topic
+    ).toBe("fintech, payments");
+    expect(
+      storyFrom({ domain_ids: ["fintech"], title: "T", topic: "Banking" })
+        ?.topic
+    ).toBe("Banking");
   });
 });

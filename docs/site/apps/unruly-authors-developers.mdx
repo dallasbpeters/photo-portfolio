@@ -128,7 +128,7 @@ A system that fetches articles and later writes briefings about them (the intel 
 }
 ```
 
-<Warning>Source tier is not a trust score. Send `trust` only when you know it, as one of the four values; leave it out and the story shows **Reporting**.</Warning>
+<Warning>Source tier is not a trust score. Send `trust` only when it has been assessed, as one of the four values; leave it out and the story shows **Not assessed**.</Warning>
 
 #### Duplicates and event IDs
 
@@ -238,16 +238,16 @@ Every row or feed item is read by its own field names (`src/stories/model.ts`):
 | Summary | `summary`, `description`, `take`, `body`, `text` |
 | Full text | `url`, `link`, `fullText` |
 | Sources | `sources`, `links`: addresses, or `{ name, url }`. Or `source_name`, linked to `url`. |
-| Trust | `trust`, `stamp`, `sourceType` |
+| Trust | `trust`, `stamp`, `sourceType`. None given: **Not assessed** (null). Never taken from the source's name or tier. |
 | Pile | `pile`, `bucket`: one of Read deeply, Your buyers saw this, Use in your content, Know this exists |
-| Topic | `topic`, `category`, `section` |
+| Topic | `topic`, `category`, `section`; else `domain_ids` (up to three, joined) |
 | Date | `publishedAt`, `date`, `published`, `createdAt`, `ts` |
 | Picture | `image`, `imageUrl`, `thumbnail` |
-| Pattern of the day | `pattern: true`, or `kind: "pattern"` |
+| Pattern of the day | `pattern: true`, `kind: "pattern"`, or `pattern_text`. `pattern_text` is the pattern's own words, shown as its headline; a pattern can be sent on its own with only `id` and `pattern_text`. |
 | Commentary | `commentary`, `editorial_commentary`, `editorial`, `comment`. Paragraphs kept, up to 4,000 characters. Shown on the Desk under the summary, and given to Claude by `get_story`. |
 | A ready post | `draft`, `post`, `linkedin_post`. Paragraphs kept. Offered as the first angle. |
 
-Trust is one of Independent lab, Reporting, Pre-print and Vendor claim. Other words go to the nearest: a "press release" is a vendor claim. Only web addresses are kept as links.
+Trust is one of Independent lab, Reporting, Pre-print and Vendor claim, or none, shown as **Not assessed**. A few other words go to the nearest (a "press release" is a vendor claim); anything else is not assessed. Only web addresses are kept as links. Pushed stories show newest published first, whatever order they arrived in.
 
 ## The brand kit, live
 

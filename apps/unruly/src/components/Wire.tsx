@@ -6,6 +6,7 @@ import { PILES, type Pile, type Story } from "@/stories/model";
 import "./Wire.css";
 import { Alert } from "@/components/kit/Alert";
 import { Card, type CardAction } from "@/components/kit/Card";
+import { trustLabel } from "./TrustStamp";
 
 /**
  * The morning brief, as the board draws it (the Unruly Authors page,
@@ -53,11 +54,13 @@ export function PatternCard({ actions = true, story }: CardProps) {
       className="wire__pattern"
       headingLevel={2}
       label="Pattern of the day"
-      title={story.title}
+      title={story.patternText || story.title}
       titleClassName="wire__headline"
       variant="article-title"
     >
-      {story.summary}
+      {story.patternText && story.patternText !== story.title
+        ? story.summary || story.title
+        : story.summary}
     </Card>
   );
 }
@@ -78,7 +81,7 @@ export function StoryCard({ actions = true, story }: CardProps) {
       byline={byline(story)}
       className="wire__story"
       data-picture={story.image ? "" : undefined}
-      label={story.trust}
+      label={trustLabel(story.trust)}
       style={picture(story)}
       title={story.title}
       titleClassName="wire__headline"

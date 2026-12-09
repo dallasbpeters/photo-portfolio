@@ -13,7 +13,11 @@ export const PILES = [
 ] as const;
 export type Pile = (typeof PILES)[number];
 
-/** Who is making the claim, which is how far to trust it. */
+/**
+ * Who is making the claim, which is how far to trust it. A story nobody has
+ * assessed has no trust at all (null, shown as "Not assessed"): nothing is
+ * guessed, and a source's tier or name is never taken for it.
+ */
 export const TRUST = [
   "Independent lab",
   "Reporting",
@@ -41,6 +45,11 @@ export interface Story {
   mine?: boolean;
   /** The headline that ties the day's stories together. */
   pattern: boolean;
+  /**
+   * The Pattern of the Day's own words, when the story is the day's pattern
+   * and its sender wrote them (the intel agent's `pattern_text`).
+   */
+  patternText?: string | null;
   pile: Pile | null;
   /** YYYY-MM-DD. */
   publishedAt: string;
@@ -48,7 +57,8 @@ export interface Story {
   summary: string;
   title: string;
   topic: string | null;
-  trust: Trust;
+  /** Null: not assessed. */
+  trust: Trust | null;
   /** The full text, when the source has one. */
   url: string | null;
 }
@@ -147,9 +157,9 @@ const pileOf = (value: unknown): Pile | null =>
     ? (PILES.find((pile) => same(pile, value)) ?? null)
     : null;
 
-const trustOf = (value: unknown): Trust => {
-  if (typeof value !== "string") {
-    return "Reporting";
+const trustOf = (value: unknown): Trust | null => {
+  if (typeof value !== "string" || !value.trim()) {
+    return null;
   }
   const found = TRUST.find((trust) => same(trust, value));
   if (found) {
@@ -166,7 +176,21 @@ const trustOf = (value: unknown): Trust => {
   ) {
     return "Pre-print";
   }
-  return lower.includes("lab") ? "Independent lab" : "Reporting";
+  if (lower.includes("lab")) {
+    return "Independent lab";
+  }
+  return lower.includes("report") || lower.includes("news")
+    ? "Reporting"
+    : null;
+};
+
+/** The topic from a sender's domain ids, when it names no topic. */
+const domainsOf = (value: unknown): string | null => {
+  const ids = (Array.isArray(value) ? value : [])
+    .filter((v): v is string => typeof v === "string" && v.trim().length > 0)
+    .map((v) => v.trim())
+    .slice(0, 3);
+  return ids.length ? ids.join(", ").slice(0, 80) : null;
 };
 
 const sourcesOf = (value: unknown): StorySource[] =>
@@ -241,7 +265,10 @@ export const storyFrom = (raw: unknown): Story | null => {
   if (!isRecord(raw)) {
     return null;
   }
-  const title = words(raw, ["title", "headline", "name"], MAX_TITLE);
+  const patternText = words(raw, ["pattern_text", "patternText"], MAX_TITLE);
+  // A pattern sent on its own carries only its words: they are its title.
+  const title =
+    words(raw, ["title", "headline", "name"], MAX_TITLE) || patternText;
   if (!title) {
     return null;
   }
@@ -256,7 +283,11 @@ export const storyFrom = (raw: unknown): Story | null => {
     ...(draft ? { draft } : {}),
     id,
     image: webUrl(raw.image ?? raw.imageUrl ?? raw.thumbnail),
-    pattern: raw.pattern === true || same(String(raw.kind ?? ""), "pattern"),
+    pattern:
+      raw.pattern === true ||
+      same(String(raw.kind ?? ""), "pattern") ||
+      Boolean(patternText),
+    ...(patternText ? { patternText } : {}),
     pile: pileOf(raw.pile ?? raw.bucket),
     publishedAt: dateOf(raw),
     sources: sourcesOf(
@@ -273,8 +304,11 @@ export const storyFrom = (raw: unknown): Story | null => {
       MAX_SUMMARY
     ),
     title,
-    topic: words(raw, ["topic", "category", "section"], 80) || null,
-    trust: trustOf(raw.trust ?? raw.stamp ?? raw.sourceType ?? raw.source_name),
+    topic:
+      words(raw, ["topic", "category", "section"], 80) ||
+      domainsOf(raw.domain_ids ?? raw.domainIds),
+    // Only a trust the sender states: never the source's name or tier.
+    trust: trustOf(raw.trust ?? raw.stamp ?? raw.sourceType),
     url: webUrl(raw.url ?? raw.link ?? raw.fullText),
   };
 };

@@ -1,6 +1,6 @@
 import { Button } from "@/components/kit/Button";
 import type { Story } from "@/stories/model";
-import { TRUST_NOTE, TrustStamp } from "./TrustStamp";
+import { TrustStamp, trustNote } from "./TrustStamp";
 
 /**
  * The story a post comes from, in one band above the writing: its picture,
@@ -9,7 +9,7 @@ import { TRUST_NOTE, TrustStamp } from "./TrustStamp";
  */
 
 const biasChecks = (story: Story): string[] => {
-  const checks: string[] = [TRUST_NOTE[story.trust]];
+  const checks: string[] = [trustNote(story.trust)];
   if (story.sources.length === 0) {
     checks.push(
       "No sources are listed. Open the full text before you quote it."
