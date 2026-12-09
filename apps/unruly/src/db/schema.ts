@@ -169,6 +169,14 @@ export const draft = pgTable(
     createdAt: stamp("created_at").notNull().defaultNow(),
     id: text("id").primaryKey(),
     postedAt: stamp("posted_at"),
+    /**
+     * When the author last opened LinkedIn or Substack to post it, and
+     * which: the app asks "did it go out?" until they answer.
+     */
+    postOpenedAt: stamp("post_opened_at"),
+    postOpenedOn: text("post_opened_on"),
+    /** The post itself, once out: its link on LinkedIn or Substack. */
+    postUrl: text("post_url"),
     /** draft, in-review or posted. */
     status: text("status").notNull().default("draft"),
     storyId: text("story_id").notNull(),

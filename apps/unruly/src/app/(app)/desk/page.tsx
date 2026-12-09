@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { myDrafts } from "@/lib/data";
 import "@/components/Desk.css";
+import { DeskAsk } from "@/components/DeskAsk";
 import { Alert } from "@/components/kit/Alert";
 
 /** The Desk with no story picked: the drafts in progress. */
@@ -23,6 +24,13 @@ export default async function DeskPage() {
                   {new Date(d.updatedAt).toLocaleDateString("en-GB")}
                 </span>
               </Link>
+              {d.postOpenedOn ? (
+                <DeskAsk
+                  id={d.id}
+                  opened={d.postOpenedAt}
+                  where={d.postOpenedOn}
+                />
+              ) : null}
             </li>
           ))}
         </ul>

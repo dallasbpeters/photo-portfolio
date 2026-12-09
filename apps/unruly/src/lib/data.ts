@@ -18,6 +18,12 @@ export const toDraft = (row: DraftRow): Draft => ({
   angle: row.angle,
   id: row.id,
   postedAt: row.postedAt?.toISOString() ?? null,
+  postOpenedAt: row.postOpenedAt?.toISOString() ?? null,
+  postOpenedOn:
+    row.postOpenedOn === "linkedin" || row.postOpenedOn === "substack"
+      ? row.postOpenedOn
+      : null,
+  postUrl: row.postUrl ?? null,
   status: STATUSES.includes(row.status as DraftStatus)
     ? (row.status as DraftStatus)
     : "draft",

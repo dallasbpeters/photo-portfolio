@@ -3,7 +3,8 @@ import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { draft, profile, user } from "@/db/schema";
-import type { Draft, DraftStatus, Profile } from "@/drafts/types";
+import { isPostUrl } from "@/drafts/postLink";
+import type { Draft, DraftStatus, PostPlace, Profile } from "@/drafts/types";
 import { baseURL, requireUser } from "@/lib/auth";
 import { toDraft } from "@/lib/data";
 import { sendEmail } from "@/lib/email";
@@ -187,7 +188,13 @@ export async function saveDraft(input: DraftInput): Promise<Draft> {
       .select({ status: draft.status })
       .from(draft)
       .where(mine);
-    const [row] = await db().update(draft).set(values).where(mine).returning();
+    // Posted already: when it went out stays when it went out.
+    const stillPosted = was?.status === "posted" && status === "posted";
+    const [row] = await db()
+      .update(draft)
+      .set(stillPosted ? { ...values, postedAt: undefined } : values)
+      .where(mine)
+      .returning();
     if (!row) {
       throw new Error("That draft isn't yours, or is gone.");
     }
@@ -216,6 +223,78 @@ export async function saveDraft(input: DraftInput): Promise<Draft> {
     status: saved.status,
   });
   await announce(me, null, saved);
+  return saved;
+}
+
+const PLACES: PostPlace[] = ["linkedin", "substack"];
+
+/**
+ * The author opened LinkedIn or Substack to post it. Kept on the draft, so
+ * the app asks "did it go out?" until they answer, wherever they look.
+ */
+export async function openedToPost(id: string, where: PostPlace) {
+  const me = await requireUser();
+  if (!PLACES.includes(where)) {
+    return;
+  }
+  await db()
+    .update(draft)
+    .set({ postOpenedAt: new Date(), postOpenedOn: where })
+    .where(and(eq(draft.id, id), eq(draft.userId, me.id)));
+  revalidatePath("/", "layout");
+}
+
+/** Not out yet: stop asking until they open it to post again. */
+export async function notPostedYet(id: string) {
+  const me = await requireUser();
+  await db()
+    .update(draft)
+    .set({ postOpenedAt: null, postOpenedOn: null })
+    .where(and(eq(draft.id, id), eq(draft.userId, me.id)));
+  revalidatePath("/", "layout");
+}
+
+/**
+ * It went out: posted now, with the post's link when they paste one (a
+ * LinkedIn or Substack address, or none).
+ */
+export async function markPosted(
+  id: string,
+  url = "",
+  /** The words as they are now, when the page has unsaved typing. */
+  text?: string
+): Promise<Draft> {
+  const me = await requireUser();
+  const link = url.trim();
+  if (link && !isPostUrl(link)) {
+    throw new Error("That isn't a LinkedIn or Substack link.");
+  }
+  const mine = and(eq(draft.id, id), eq(draft.userId, me.id));
+  const [was] = await db()
+    .select({ status: draft.status })
+    .from(draft)
+    .where(mine);
+  if (!was) {
+    throw new Error("That draft isn't yours, or is gone.");
+  }
+  const [row] = await db()
+    .update(draft)
+    .set({
+      postOpenedAt: null,
+      ...(was.status === "posted" ? {} : { postedAt: new Date() }),
+      ...(link ? { postUrl: link } : {}),
+      ...(typeof text === "string" ? { text: words(text, MAX_TEXT) } : {}),
+      status: "posted",
+      updatedAt: new Date(),
+    })
+    .where(mine)
+    .returning();
+  if (!row) {
+    throw new Error("That draft isn't yours, or is gone.");
+  }
+  revalidatePath("/", "layout");
+  const saved = toDraft(row);
+  await announce(me, was.status as DraftStatus, saved);
   return saved;
 }
 

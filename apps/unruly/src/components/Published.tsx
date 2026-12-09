@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { deleteDraft } from "@/app/actions";
+import { deleteDraft, markPosted } from "@/app/actions";
 import type { Draft, DraftStatus } from "@/drafts/types";
 import "./Pages.css";
 import { Alert } from "@/components/kit/Alert";
@@ -72,9 +72,32 @@ export function Published({ drafts }: { drafts: Draft[] }) {
                 </td>
                 <td>
                   <div className="actions actions--end">
+                    {d.postUrl ? (
+                      <Button
+                        href={d.postUrl}
+                        rel="noopener"
+                        target="_blank"
+                        variant="teritiary"
+                      >
+                        View post
+                      </Button>
+                    ) : null}
                     <Button href={`/drafts/${d.id}`} variant="teritiary">
                       Open
                     </Button>
+                    {d.status === "posted" ? null : (
+                      <Button
+                        onClick={() =>
+                          startDeleting(async () => {
+                            await markPosted(d.id);
+                          })
+                        }
+                        type="button"
+                        variant="teritiary"
+                      >
+                        Mark posted
+                      </Button>
+                    )}
                     {d.status === "posted" ? null : (
                       <Button
                         onClick={() => startDeleting(() => deleteDraft(d.id))}

@@ -2,10 +2,18 @@
 
 export type DraftStatus = "draft" | "in-review" | "posted";
 
+/** Where a post goes out; each opens its own post box. */
+export type PostPlace = "linkedin" | "substack";
+
 export interface Draft {
   angle: string;
   id: string;
   postedAt: string | null;
+  /** When the author last opened LinkedIn or Substack to post it. */
+  postOpenedAt: string | null;
+  postOpenedOn: PostPlace | null;
+  /** The post itself, once out. */
+  postUrl: string | null;
   status: DraftStatus;
   storyId: string;
   storyTitle: string;

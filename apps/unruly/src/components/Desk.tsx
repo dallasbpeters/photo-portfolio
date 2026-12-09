@@ -3,11 +3,18 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import posthog from "posthog-js";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { type DraftInput, saveDraft } from "@/app/actions";
+import {
+  type DraftInput,
+  markPosted,
+  notPostedYet,
+  openedToPost,
+  saveDraft,
+} from "@/app/actions";
 import { anglesFor, firstDraft } from "@/drafts/angles";
 import { canPost, checksFor } from "@/drafts/checks";
 import type { Draft, Profile } from "@/drafts/types";
 import type { Story } from "@/stories/model";
+import { DidItGoOut } from "./DidItGoOut";
 import { LinkedInPreview } from "./LinkedInPreview";
 import { PostEditor } from "./PostEditor";
 import { SourcePanel } from "./SourcePanel";
@@ -128,6 +135,9 @@ const useSavedDraft = (initial: Draft | null) => {
   const change = (input: DraftInput, now = false) => {
     setDraft((was) => ({
       postedAt: was?.postedAt ?? null,
+      postOpenedAt: was?.postOpenedAt ?? null,
+      postOpenedOn: was?.postOpenedOn ?? null,
+      postUrl: was?.postUrl ?? null,
       updatedAt: was?.updatedAt ?? new Date().toISOString(),
       ...input,
       id: input.id ?? was?.id ?? "",
@@ -151,11 +161,21 @@ const useSavedDraft = (initial: Draft | null) => {
     },
     []
   );
-  return { change, draft, error, saving };
+  /** Drops a save waiting to happen: another one is about to replace it. */
+  const cancelPending = () => {
+    if (timer.current) {
+      window.clearTimeout(timer.current);
+      timer.current = null;
+    }
+  };
+
+  return { cancelPending, change, draft, error, saving, setDraft };
 };
 
 /** Sending: review, copy, post, and asking whether LinkedIn took it. */
 function DraftActions({
+  answerError,
+  answering,
   asking,
   copied,
   onCopy,
@@ -163,17 +183,22 @@ function DraftActions({
   onPost,
   onPosted,
   onReview,
+  openedAt,
   place,
   ready,
   status,
 }: {
+  answerError: string | null;
+  answering: boolean;
   asking: Where | null;
   copied: boolean;
   onCopy: () => void;
   onNotYet: () => void;
   onPost: (where: Where) => void;
-  onPosted: () => void;
+  onPosted: (url: string) => void;
   onReview: () => void;
+  /** When they opened it to post, if not just now. */
+  openedAt: string | null;
   /** The place being previewed: its Post button is the main one. */
   place: Where;
   ready: boolean;
@@ -182,21 +207,14 @@ function DraftActions({
   return (
     <>
       {asking ? (
-        <Alert title="Did it go out?">
-          <p>
-            {asking === "linkedin"
-              ? "LinkedIn opened with your post in it (it's on your clipboard too)."
-              : "Substack Notes opened. Your post is on your clipboard: paste it into a new Note."}
-          </p>
-          <div className="actions">
-            <Button onClick={onPosted} type="button" variant="primary">
-              Yes, it's posted
-            </Button>
-            <Button onClick={onNotYet} type="button" variant="teritiary">
-              Not yet
-            </Button>
-          </div>
-        </Alert>
+        <DidItGoOut
+          busy={answering}
+          error={answerError}
+          onNotYet={onNotYet}
+          onPosted={onPosted}
+          opened={openedAt}
+          where={asking}
+        />
       ) : null}
       <div className="actions actions--end">
         {ready ? null : (
@@ -241,8 +259,14 @@ function Writing({
   story: Story | null;
 }) {
   const router = useRouter();
-  const { change, draft, error, saving } = useSavedDraft(initial);
-  const [asking, setAsking] = useState<Where | null>(null);
+  const { cancelPending, change, draft, error, saving, setDraft } =
+    useSavedDraft(initial);
+  // Opened to post on an earlier visit and never answered: ask again.
+  const [asking, setAsking] = useState<Where | null>(
+    initial?.status === "posted" ? null : (initial?.postOpenedOn ?? null)
+  );
+  const [answering, setAnswering] = useState(false);
+  const [answerError, setAnswerError] = useState<string | null>(null);
   const [place, setPlace] = useState<Where>("linkedin");
   const [copied, setCopied] = useState(false);
   const text = draft?.text ?? "";
@@ -286,6 +310,34 @@ function Writing({
     window.open(PLACES[where].open(text), "_blank", "noopener");
     posthog.capture("draft_post_opened", { angle: draft?.angle, where });
     setAsking(where);
+    setAnswerError(null);
+    if (draft?.id) {
+      // Remembered, so the question is asked again if they leave first.
+      openedToPost(draft.id, where).catch(() => undefined);
+    }
+  };
+  const posted = async (url: string) => {
+    if (!draft?.id) {
+      return;
+    }
+    cancelPending();
+    setAnswering(true);
+    setAnswerError(null);
+    try {
+      setDraft(await markPosted(draft.id, url, text));
+      setAsking(null);
+      router.push("/published");
+    } catch (e) {
+      setAnswerError(e instanceof Error ? e.message : "That didn't save.");
+    } finally {
+      setAnswering(false);
+    }
+  };
+  const notYet = () => {
+    setAsking(null);
+    if (draft?.id) {
+      notPostedYet(draft.id).catch(() => undefined);
+    }
   };
   const ready = canPost(checks);
   const savedLabel = saving ? "Saving…" : "Saved";
@@ -342,16 +394,14 @@ function Writing({
               ))}
             </ul>
             <DraftActions
+              answerError={answerError}
+              answering={answering}
               asking={asking}
               copied={copied}
               onCopy={copy}
-              onNotYet={() => setAsking(null)}
+              onNotYet={notYet}
               onPost={post}
-              onPosted={() => {
-                change(input({ status: "posted" }), true);
-                setAsking(null);
-                router.push("/published");
-              }}
+              onPosted={(url) => void posted(url)}
               onReview={() =>
                 change(
                   input({
@@ -361,6 +411,7 @@ function Writing({
                   true
                 )
               }
+              openedAt={draft.postOpenedAt}
               place={place}
               ready={ready}
               status={draft.status}
