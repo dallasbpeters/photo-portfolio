@@ -101,7 +101,7 @@ export function TeamPlan({
   paid: boolean;
   pricing: Pricing;
   run: (job: () => Promise<BillingResult>) => void;
-  /** Null while billing is off: nothing to pay. */
+  /** Null while billing is off, or for a free team: nothing to pay. */
   sub: Sub | null;
   used: number;
 }) {
@@ -109,7 +109,7 @@ export function TeamPlan({
     return (
       <Card title="Plan">
         <p className="hint">
-          Billing is off on this site, so the team is free. {used}{" "}
+          This team is free: nothing to pay. {used}{" "}
           {used === 1 ? "member" : "members"}.
         </p>
       </Card>

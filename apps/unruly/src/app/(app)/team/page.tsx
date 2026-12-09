@@ -46,7 +46,7 @@ export default async function TeamPage() {
       paid={state.paid}
       pricing={state.pricing}
       sub={
-        state.on && sub
+        state.on && sub && !state.free
           ? {
               cancelAt: sub.cancelAt?.toISOString() ?? null,
               periodEnd: sub.periodEnd?.toISOString() ?? null,

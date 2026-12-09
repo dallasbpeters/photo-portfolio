@@ -1,7 +1,7 @@
 import "server-only";
-import { count, eq } from "drizzle-orm";
+import { and, count, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { subscription, user } from "@/db/schema";
+import { subscription, teamSetting, user } from "@/db/schema";
 import { isPaid } from "./pricing";
 import { billingConfig } from "./settings";
 import { stripeCall } from "./stripeApi";
@@ -38,16 +38,36 @@ export const currentSubscription = async (
   }
 };
 
+/**
+ * A team let in without paying (team_setting "billing.free" = "true"), set
+ * by an admin in the database: never by its owner, whose settings form
+ * takes only the feed's own keys. It counts as paid everywhere and is
+ * never sent to checkout.
+ */
+export const FREE_TEAM_KEY = "billing.free";
+
+const teamIsFree = async (teamId: string): Promise<boolean> => {
+  const [row] = await db()
+    .select({ value: teamSetting.value })
+    .from(teamSetting)
+    .where(
+      and(eq(teamSetting.teamId, teamId), eq(teamSetting.key, FREE_TEAM_KEY))
+    );
+  return row?.value === "true";
+};
+
 export const billingState = async (teamId: string) => {
-  const [config, sub, used] = await Promise.all([
+  const [config, sub, used, free] = await Promise.all([
     billingConfig(),
     currentSubscription(teamId),
     seatsUsed(teamId),
+    teamIsFree(teamId),
   ]);
   return {
     config,
+    free,
     on: Boolean(config.stripeKey),
-    paid: isPaid(sub?.status),
+    paid: free || isPaid(sub?.status),
     pricing: config.pricing,
     sub,
     used,
