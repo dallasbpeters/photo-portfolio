@@ -1,7 +1,7 @@
 import { ArrowLeft, Plus } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { toast } from "sonner";
+import { Toaster, toast } from "sonner";
 import useSWR from "swr";
 import {
   type GuidePost,
@@ -116,6 +116,8 @@ function OwnerSocialPosts() {
 
   return (
     <ConfirmProvider>
+      {/* Every row's messages (posted, failed, saved) show here. */}
+      <Toaster position="top-center" theme="dark" />
       <SavedSocialBrand.Provider value={socialBrandFor(kit)}>
         <main className="social-page dark" data-surface="board">
           <header className="social-page__head">

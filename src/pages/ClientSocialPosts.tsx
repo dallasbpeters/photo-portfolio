@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { Toaster } from "sonner";
 import useSWR from "swr";
 import { brandGuidePath } from "../../config/kitSlug";
 import { SavedSocialBrand, socialBrandFor } from "../boards/studio/socialBrand";
@@ -59,6 +60,7 @@ export function ClientSocialPosts({ token }: { token: string }) {
   const posts = kit.doc.socialPosts;
   return (
     <ConfirmProvider>
+      <Toaster position="top-center" theme="dark" />
       <SavedSocialBrand.Provider value={socialBrandFor(kit)}>
         <main className="social-page dark" data-surface="board">
           <header className="social-page__head">
