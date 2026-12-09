@@ -15,12 +15,16 @@ import { authClient } from "@/lib/auth-client";
 export function AccountForm({
   className,
   code = "",
+  discord = false,
   email: invited = "",
   logo,
   mode,
   next = "/wire",
+  problem = null,
 }: {
   className: string;
+  /** Offer "Continue with Discord" (its keys are set: lib/auth). */
+  discord?: boolean;
   /** From an invite's link: the sign-up code, filled in. */
   code?: string;
   /** From an invite's link: the address it was sent to. */
@@ -29,9 +33,11 @@ export function AccountForm({
   mode: "in" | "up";
   /** Where to go once signed in: a page here, checked by the server. */
   next?: string;
+  /** Why the last sign-in didn't work, from the page's address. */
+  problem?: string | null;
 }) {
   const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(problem);
   const [busy, setBusy] = useState(false);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -74,6 +80,27 @@ export function AccountForm({
     }
     router.replace(next);
     router.refresh();
+  };
+
+  /**
+   * Off to Discord and back. An invite's code goes to /start, where it is
+   * filled in, since the trip to Discord can't carry it through sign-up.
+   */
+  const withDiscord = async () => {
+    setBusy(true);
+    setError(null);
+    const back = code ? `/start?code=${encodeURIComponent(code)}` : next;
+    const result = await authClient.signIn.social({
+      callbackURL: back,
+      errorCallbackURL: `/sign-in?problem=discord&next=${encodeURIComponent(back)}`,
+      provider: "discord",
+    });
+    if (result.error) {
+      setBusy(false);
+      setError(
+        result.error.message ?? "Discord didn't sign you in. Try again."
+      );
+    }
   };
 
   return (
@@ -147,6 +174,16 @@ export function AccountForm({
       <Button disabled={busy} type="submit" variant="primary">
         {mode === "in" ? "Sign in" : "Make my account"}
       </Button>
+      {discord ? (
+        <Button
+          disabled={busy}
+          onClick={() => void withDiscord()}
+          type="button"
+          variant="secondary"
+        >
+          Continue with Discord
+        </Button>
+      ) : null}
       <Button
         href={
           mode === "in"

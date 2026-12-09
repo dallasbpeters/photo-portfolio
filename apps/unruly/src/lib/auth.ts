@@ -1,6 +1,7 @@
 import "server-only";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { admin } from "better-auth/plugins";
 import { eq } from "drizzle-orm";
@@ -58,6 +59,25 @@ const trustedOrigins = () =>
 
 let made: ReturnType<typeof makeAuth> | null = null;
 
+/**
+ * Discord as a way to sign in (OAuth, `identify` and `email`), once its app's
+ * keys are set: DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET. Its redirect is
+ * /api/auth/callback/discord on each address the app is served at.
+ */
+const discordKeys = () => {
+  const clientId = process.env.DISCORD_CLIENT_ID?.trim();
+  const clientSecret = process.env.DISCORD_CLIENT_SECRET?.trim();
+  return clientId && clientSecret ? { clientId, clientSecret } : null;
+};
+
+/** Whether the sign-in pages offer Discord. */
+export const discordReady = () => discordKeys() !== null;
+
+const discordProvider = () => {
+  const keys = discordKeys();
+  return keys ? { discord: keys } : {};
+};
+
 /** A set-password link lasts 3 days: long enough for an invite to wait. */
 const LINK_SECONDS = 60 * 60 * 24 * 3;
 
@@ -109,7 +129,17 @@ const makeAuth = () =>
             // No team yet, so no integrations hear of it: a team's hear
             // when the person joins it (team-actions).
           },
-          before: (newUser) => {
+          before: (newUser, context) => {
+            // A Discord account makes an account only with an email Discord
+            // has verified: else anyone could claim an address they don't
+            // own, and with it an invite sent there.
+            const viaDiscord = (context?.path ?? "").includes("/discord");
+            if (viaDiscord && !newUser.emailVerified) {
+              throw new APIError("FORBIDDEN", {
+                message:
+                  "Verify your email address on Discord first, then try again.",
+              });
+            }
             const named = isAdminEmail(newUser.email);
             return Promise.resolve({
               data: named ? { ...newUser, role: "admin" } : newUser,
@@ -140,6 +170,7 @@ const makeAuth = () =>
       }),
       nextCookies(),
     ],
+    socialProviders: discordProvider(),
     trustedOrigins: trustedOrigins(),
   });
 

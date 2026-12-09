@@ -31,6 +31,7 @@ export const PRIVACY: LegalSection[] = [
     paragraphs: ["What you give us, and what we need to run the app:"],
     points: [
       "Your account: your name, your email address and a password. The password is stored only as a one-way hash; we can't read it.",
+      "If you sign in with Discord: your Discord name, email address, picture and account id, which Discord shares when you allow it. We don't get your Discord password or messages.",
       "My Voice: your role, your topics, past posts you paste in so drafts sound like you, words you never want in a post, and news feeds you add.",
       "Your drafts: the posts you write, edit, send for review and mark as posted, and which story each came from.",
       "Your team: the team you belong to and whether you own it. When an owner invites someone, we keep that person's name and email address, and the sign-up code, until the invite is used or runs out (14 days).",
