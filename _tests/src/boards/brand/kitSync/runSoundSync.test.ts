@@ -253,3 +253,20 @@ it("sends a track edited on the Mac back to the kit", async () => {
   );
   expect(lines).toContain("Updated Song from your Mac");
 });
+
+it("leaves shared tracks out of a kit's own folder, and keeps them on the kit", async () => {
+  ok();
+  const shared = {
+    credit: "",
+    label: "Drive",
+    url: "https://blob.test/brand-sounds/shared/Drive.mp3",
+  };
+  state.sounds = [shared];
+  const mac = fakeMac({ "Song.mp3": btoa("song") });
+  await runSoundSync(mac.bridge, kit());
+  expect([...mac.files.keys()]).toEqual(["Song.mp3"]);
+  expect(state.saved.at(-1)?.sounds.map((s) => s.url)).toEqual([
+    "https://blob.test/new-Song.mp3",
+    shared.url,
+  ]);
+});

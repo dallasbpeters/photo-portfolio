@@ -5,6 +5,7 @@ import { getAuthToken } from "../../../services/portfolioService";
 import { folderOf, runKitSync } from "./runKitSync";
 import { PartSyncError, reasonOf } from "./runPart";
 import { runSoundSync } from "./runSoundSync";
+import { runSharedSounds, SHARED_FOLDER } from "./sharedSounds";
 import { syncsKit } from "./useKitSyncSettings";
 
 /**
@@ -52,6 +53,25 @@ export const syncKit = async (sync: Sync, kit: Kit, only: string | null) => {
   }
 };
 
+/** The tracks shared with every kit; a failure is said as syncKit says one. */
+const syncShared = async (sync: Sync, only: string | null) => {
+  let lines: string[] = [];
+  try {
+    lines = await runSharedSounds(sync);
+  } catch (e) {
+    lines = e instanceof PartSyncError ? e.lines : [];
+    const why = `Shared sounds: ${reasonOf(e)}`;
+    if (only) {
+      toast.error(why);
+    } else {
+      console.warn(`Kit sync, ${why}`);
+    }
+  }
+  for (const line of lines) {
+    toast.success(line);
+  }
+};
+
 /** Syncs every kit, or only the one in folder `only`, one at a time. */
 const syncKits = async (
   sync: Sync,
@@ -62,6 +82,13 @@ const syncKits = async (
   const settings = await sync.settings?.();
   if (!settings?.enabled) {
     return;
+  }
+  // The All Kits folder: every kit, whichever were chosen.
+  if (!only || only === SHARED_FOLDER) {
+    await syncShared(sync, only);
+    if (only) {
+      return;
+    }
   }
   const kits = await brandKitsApi.list();
   for (const kit of kits) {

@@ -68,3 +68,10 @@
   font-size: 0.875rem;
   cursor: pointer;
 }
+
+/* The All Kits Sounds folder: tracks for every kit. */
+.kit-sync__shared {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+}
