@@ -3,11 +3,13 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Toaster } from "sonner";
 import useSWR from "swr";
+import type { GuidePost } from "../../config/guideSocialPosts.js";
 import { brandGuidePath } from "../../config/kitSlug";
 import { SavedSocialBrand, socialBrandFor } from "../boards/studio/socialBrand";
 import { ConfirmProvider } from "../components/admin/ConfirmProvider";
 import { SocialAccounts } from "../components/socialPosts/SocialAccounts";
 import { SocialPostsList } from "../components/socialPosts/SocialPostsList";
+import { SocialPostsTabs } from "../components/socialPosts/SocialPostsTabs";
 import { PageLoader } from "../components/ui/PageLoader";
 import {
   clientSocialApi,
@@ -58,6 +60,16 @@ export function ClientSocialPosts({ token }: { token: string }) {
   }
 
   const posts = kit.doc.socialPosts;
+  const save = async (post: GuidePost, next: GuidePost) => {
+    // null takes a track or a date off: undefined would leave it as it was.
+    const saved = await clientSocialApi.savePost(token, post, {
+      caption: next.caption,
+      plannedFor: next.plannedFor ?? null,
+      platform: next.platform,
+      sound: next.sound ?? null,
+    });
+    await mutate(saved, { revalidate: false });
+  };
   return (
     <ConfirmProvider>
       <Toaster position="top-center" theme="dark" />
@@ -77,23 +89,22 @@ export function ClientSocialPosts({ token }: { token: string }) {
 
           <SocialAccounts client kitId={kit.id} />
 
-          <SocialPostsList
-            empty="No social posts yet."
+          <SocialPostsTabs
             kitId={kit.id}
-            onChange={async (post, next) => {
-              // null takes a track off: undefined would leave it as it was.
-              const saved = await clientSocialApi.savePost(token, post, {
-                caption: next.caption,
-                platform: next.platform,
-                sound: next.sound ?? null,
-              });
-              await mutate(saved, { revalidate: false });
-            }}
-            posts={posts}
-            saveWords={(post, edits) =>
-              clientSocialApi.saveWords(token, post, edits)
+            list={
+              <SocialPostsList
+                empty="No social posts yet."
+                kitId={kit.id}
+                onChange={save}
+                posts={posts}
+                saveWords={(post, edits) =>
+                  clientSocialApi.saveWords(token, post, edits)
+                }
+                sounds={kit.resolvedDoc.sounds ?? []}
+              />
             }
-            sounds={kit.resolvedDoc.sounds ?? []}
+            onChange={save}
+            posts={posts}
           />
         </main>
       </SavedSocialBrand.Provider>

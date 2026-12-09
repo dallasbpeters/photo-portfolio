@@ -9,6 +9,7 @@ import {
   type GuidePost,
   isVideoPlatform,
   MAX_CAPTION,
+  postKey,
 } from "../../../config/guideSocialPosts.js";
 import type { KitSound } from "../../../config/kitSound.js";
 import { renderFrameAt } from "../../boards/io/frameRender";
@@ -27,6 +28,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
+import { PlannedDate } from "./PlannedDate";
 import { PostToAccount } from "./PostToAccount";
 import { frameWords, saveFrameWords } from "./socialPostEdits";
 import { usePostVideo } from "./usePostVideo";
@@ -180,7 +182,7 @@ export function SocialPostRow({
   };
 
   return (
-    <article className="social-row">
+    <article className="social-row" data-post-key={postKey(post)}>
       <div
         className="social-row__preview"
         style={{ width: postWidth(platform) }}
@@ -214,6 +216,7 @@ export function SocialPostRow({
             </SelectContent>
           </Select>
         </div>
+        <PlannedDate onChange={onChange} post={post} />
         {isVideo ? (
           <VideoFields
             items={items}

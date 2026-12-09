@@ -1,6 +1,7 @@
 import { sanitizeKitDoc } from "../../config/brandKit.js";
 import { containedBy } from "../../config/graph.js";
 import {
+  cleanPlanned,
   GUIDE_PLATFORMS,
   type GuidePlatform,
   type GuidePost,
@@ -55,6 +56,7 @@ const SOCIAL_ACTIONS = new Set([
   "socialPhoto",
   "socialHandDone",
   "socialCancel",
+  "socialReschedule",
   "socialConnect",
   "socialBoards",
 ]);
@@ -147,9 +149,17 @@ const savePost = async (sql: Sql, kitId: string, input: Json) => {
     }
     sound = asked;
   }
+  // null takes the date off; absent leaves it as it was.
+  let { plannedFor } = was;
+  if (next.plannedFor === null || next.plannedFor === "") {
+    plannedFor = undefined;
+  } else if (next.plannedFor !== undefined) {
+    plannedFor = cleanPlanned(next.plannedFor) ?? was.plannedFor;
+  }
   const socialPosts = withPost(kit.doc.socialPosts, was, {
     ...was,
     caption,
+    plannedFor,
     platform,
     sound,
   });

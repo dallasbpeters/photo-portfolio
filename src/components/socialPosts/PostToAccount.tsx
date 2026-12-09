@@ -21,6 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
+import { toLocalInput } from "./calendar/localTime";
 import { ProfileImage } from "./ProfileImage";
 import { postVideoBlob } from "./postVideoBlob";
 import { AccountsNotReady, useKitSocial } from "./SocialAccounts";
@@ -60,6 +61,12 @@ const anHourOn = (): string => {
     .toISOString()
     .slice(0, 16);
 };
+
+/** A date planned for the post and still ahead: where "Later" starts. */
+const plannedStart = (post: GuidePost): string | null =>
+  post.plannedFor && Date.parse(post.plannedFor) > Date.now() + 60_000
+    ? toLocalInput(new Date(post.plannedFor))
+    : null;
 
 /** The kit's posts, shared by every row. */
 export const useKitPosts = (kitId: string) =>
@@ -385,8 +392,9 @@ export function PostToAccount({
     pins ? (account?.id ?? null) : null
   );
   const [pinBoard, setPinBoard] = useState("");
-  const [later, setLater] = useState(false);
-  const [at, setAt] = useState(anHourOn);
+  const planned = plannedStart(post);
+  const [later, setLater] = useState(Boolean(planned));
+  const [at, setAt] = useState(() => planned ?? anHourOn());
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState<string | null>(null);
   const [tiktok, setTiktok] = useState(() =>

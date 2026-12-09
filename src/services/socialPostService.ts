@@ -184,6 +184,20 @@ export const kitSocialApi = {
         "Couldn't load the posts"
       )
     ).posts,
+
+  /** A scheduled post moved to `at` (ISO), in place at Zernio. */
+  reschedule: async (
+    kitId: string,
+    id: string,
+    at: string
+  ): Promise<SocialPost> =>
+    (
+      await action<{ post: SocialPost }>(
+        kitId,
+        { action: "socialReschedule", id, scheduledFor: at },
+        "Couldn't move it"
+      )
+    ).post,
 };
 
 type PostRef = Pick<GuidePost, "boardId" | "frameId" | "platform">;
@@ -199,7 +213,10 @@ export const clientSocialApi = {
   savePost: (
     token: string,
     post: PostRef,
-    next: Pick<GuidePost, "caption" | "platform"> & { sound?: string | null }
+    next: Pick<GuidePost, "caption" | "platform"> & {
+      plannedFor?: string | null;
+      sound?: string | null;
+    }
   ): Promise<BrandKit & { slug: string }> =>
     clientCall(
       token,

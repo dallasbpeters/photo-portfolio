@@ -58,7 +58,7 @@ export const zernioKey = (): string => process.env.ZERNIO_API_KEY?.trim() ?? "";
 
 export const zernioCall = async (
   path: string,
-  init: { body?: unknown; method: "DELETE" | "GET" | "POST" },
+  init: { body?: unknown; method: "DELETE" | "GET" | "POST" | "PUT" },
   doFetch: Fetch
 ): Promise<{ data: Json; ok: boolean }> => {
   const response = await doFetch(`${API}${path}`, {

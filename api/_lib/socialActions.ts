@@ -14,6 +14,7 @@ import {
   zernioKey,
 } from "./socialPosts.js";
 import { markHandDone, sendGbpPhoto } from "./socialProfileImages.js";
+import { reschedulePost } from "./socialReschedule.js";
 
 /**
  * The Social posts page's actions on a kit (POST /api/brand-kits/<id>, owner
@@ -86,6 +87,8 @@ export const socialAction = async (
         return answer(await markHandDone(db, kitId, body), 201);
       case "socialCancel":
         return answer(await cancelPost(db, kitId, body.id));
+      case "socialReschedule":
+        return answer(await reschedulePost(db, kitId, body));
       case "socialNewLink": {
         const profile = await profileOr(kitId);
         return "profileId" in profile

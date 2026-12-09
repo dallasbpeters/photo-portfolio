@@ -18,6 +18,12 @@ export interface GuidePost {
    */
   caption?: string;
   frameId: string;
+  /**
+   * When it's meant to go out (ISO), as set on the Social posts page or by
+   * dragging it on the calendar. A plan only: "Later" starts from it, and
+   * nothing is sent until someone presses Post.
+   */
+  plannedFor?: string;
   platform: GuidePlatform;
   /**
    * A video post's shots, in order (config/postShots.ts). Only on a video
@@ -48,6 +54,15 @@ export const cleanSound = (value: unknown): string | undefined =>
     ? value.trim()
     : undefined;
 
+/** A planned time as stored: a real date, as ISO; none otherwise. */
+export const cleanPlanned = (value: unknown): string | undefined => {
+  if (typeof value !== "string" || value.length > 40) {
+    return undefined;
+  }
+  const at = Date.parse(value);
+  return Number.isNaN(at) ? undefined : new Date(at).toISOString();
+};
+
 /** Instagram's caption limit, the longest of the platforms shown. */
 export const MAX_CAPTION = 2200;
 
@@ -72,13 +87,19 @@ const videoParts = (
   };
 };
 
+const plannedPart = (value: unknown): Pick<GuidePost, "plannedFor"> => {
+  const at = cleanPlanned(value);
+  return at ? { plannedFor: at } : {};
+};
+
 export function cleanGuidePosts(value: unknown): GuidePost[] {
   const posts = new Map<string, GuidePost>();
   for (const item of Array.isArray(value) ? value : []) {
     if (!item || typeof item !== "object") {
       continue;
     }
-    const { boardId, caption, frameId, platform, shots, sound } = item;
+    const { boardId, caption, frameId, plannedFor, platform, shots, sound } =
+      item;
     if (
       typeof boardId !== "string" ||
       !ID.test(boardId) ||
@@ -96,6 +117,7 @@ export function cleanGuidePosts(value: unknown): GuidePost[] {
       frameId,
       platform: platform as GuidePlatform,
       ...(words ? { caption: words } : {}),
+      ...plannedPart(plannedFor),
       ...videoParts(platform as GuidePlatform, sound, shots),
     };
     posts.set(postKey(post), post);
@@ -120,6 +142,7 @@ export const withPost = (
     ...(next.caption?.trim()
       ? { caption: next.caption.trim().slice(0, MAX_CAPTION) }
       : {}),
+    ...plannedPart(next.plannedFor),
     ...videoParts(next.platform, next.sound, next.shots),
   };
   const place = Math.max(0, Math.min(at < 0 ? kept.length : at, kept.length));
