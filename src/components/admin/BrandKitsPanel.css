@@ -111,7 +111,7 @@
 
 .brand-kit__swatch {
   display: block;
-  width: calc(var(--spacing) * 3);
+  width: calc(var(--spacing) * 5);
   height: calc(var(--spacing) * 7);
 }
 
