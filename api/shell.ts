@@ -57,6 +57,8 @@ const loadShell = async (origin: string): Promise<string> => {
 };
 
 interface Meta {
+  /** Absolute canonical URL. Only set for sites that opt in. */
+  canonical?: string;
   description: string;
   image?: string;
   /** JSON-LD, already stringified. */
@@ -76,6 +78,9 @@ const buildTags = (meta: Meta): string => {
     `<meta name="twitter:title" content="${escapeHtml(meta.title)}" />`,
     `<meta name="twitter:description" content="${escapeHtml(meta.description)}" />`,
   ];
+  if (meta.canonical) {
+    tags.push(`<link rel="canonical" href="${escapeHtml(meta.canonical)}" />`);
+  }
   if (meta.image) {
     tags.push(
       `<meta property="og:image" content="${escapeHtml(meta.image)}" />`
@@ -264,6 +269,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     // A metadata lookup must never take the page down; fall through to the
     // site-level defaults already in `meta`.
     console.error(e);
+  }
+
+  // Canonical is opt-in per site so the other two sites' output is unchanged.
+  if (site.key === "dallas-images") {
+    meta.canonical = meta.url;
   }
 
   try {
