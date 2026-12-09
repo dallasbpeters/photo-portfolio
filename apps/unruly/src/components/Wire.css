@@ -19,8 +19,8 @@
   gap: var(--space-6, 1.25rem);
   padding: var(--space-8, 2rem) var(--space-8, 2rem) 0;
   margin: calc(var(--space-8, 2rem) * -1) calc(var(--space-8, 2rem) * -1) 0;
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--ink);
+  background: var(--paper);
 }
 
 .masthead__top {
