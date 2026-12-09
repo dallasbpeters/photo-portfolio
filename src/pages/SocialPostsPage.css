@@ -301,3 +301,39 @@
   object-fit: cover;
   border-radius: var(--radius-sm);
 }
+
+/* A shot's progress and its last failure, under its button. */
+.post-shot__status,
+.post-shot__error {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  margin: 0;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.post-shot__status {
+  color: var(--color-foreground);
+}
+
+.post-shot__error {
+  color: var(--color-destructive);
+}
+
+.post-shot__spin {
+  flex: none;
+  animation: post-shot-spin 1s linear infinite;
+}
+
+@keyframes post-shot-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-shot__spin {
+    animation: none;
+  }
+}

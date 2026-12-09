@@ -52,7 +52,7 @@ export function PostShots({
   // The post as it is now: a clip takes minutes, and the post may change.
   const latest = useRef(post);
   latest.current = post;
-  const { make, status } = useShotClip(post.boardId, items);
+  const { errors, make, status } = useShotClip(post.boardId, items);
 
   const save = (next: PostShot[]) =>
     onChange({ ...post, shots: next }).catch((e: unknown) => {
@@ -93,6 +93,7 @@ export function PostShots({
           {shots.map((shot, index) => (
             <ShotCard
               brandDoc={brandDoc}
+              error={errors.get(shot.id)}
               frames={frames}
               index={index}
               items={items}

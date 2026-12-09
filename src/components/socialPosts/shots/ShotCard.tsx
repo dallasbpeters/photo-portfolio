@@ -17,9 +17,18 @@ import {
   SelectValue,
 } from "../../ui/select";
 import { ShotStart } from "./ShotStart";
+import { ShotStatus } from "./ShotStatus";
+import type { ShotProgress } from "./useShotClip";
 import { useWordsOverlay } from "./useWordsOverlay";
 
 const AUTO = { id: "auto", label: "Default video model" };
+
+const makeWord = (busy: boolean, made: boolean) => {
+  if (busy) {
+    return "Making the clip…";
+  }
+  return made ? "Make it again" : "Make the clip";
+};
 
 /**
  * One shot: the frame it starts from, what happens in it, which model makes
@@ -35,9 +44,12 @@ export function ShotCard({
   onChange,
   onMake,
   onRemove,
+  error,
   shot,
   status,
 }: {
+  /** Why its last clip failed, until it is tried again. */
+  error: string | undefined;
   /** The kit's images, for a shot that starts from one. */
   brandDoc: BrandKitDoc | null;
   frames: BoardItem[];
@@ -49,7 +61,7 @@ export function ShotCard({
   onRemove: () => void;
   shot: PostShot;
   /** Where its clip is, while one is being made. */
-  status: string | undefined;
+  status: ShotProgress | undefined;
 }) {
   const [prompt, setPrompt] = useState(shot.prompt);
   useEffect(() => setPrompt(shot.prompt), [shot.prompt]);
@@ -100,7 +112,11 @@ export function ShotCard({
                 width={frame?.width}
               />
             ) : null}
-            <p className="post-shot__empty">{status ?? "No clip yet"}</p>
+            {shot.imageUrl ? null : (
+              <p className="post-shot__empty">
+                {status ? "Working…" : "No clip yet"}
+              </p>
+            )}
           </>
         )}
       </div>
@@ -185,13 +201,9 @@ export function ShotCard({
           variant="outline"
         >
           <Sparkles aria-hidden size={14} />
-          {shot.clip ? "Make it again" : "Make the clip"}
+          {makeWord(busy, Boolean(shot.clip))}
         </Button>
-        {status && shot.clip ? (
-          <p className="social-row__hint" role="status">
-            {status}
-          </p>
-        ) : null}
+        <ShotStatus error={error} progress={status} />
       </div>
     </li>
   );

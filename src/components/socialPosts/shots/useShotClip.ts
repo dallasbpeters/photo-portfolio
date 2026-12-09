@@ -32,40 +32,56 @@ const frameStill = async (
   return url;
 };
 
+/** Where a shot's clip is: the step, when the run began, a queue place. */
+export interface ShotProgress {
+  /** fal's place in line, while queued. */
+  queue: number | null;
+  startedAt: number;
+  step: "drawing" | "sending" | "queued" | "making" | "saving";
+}
+
 export const useShotClip = (boardId: string, items: BoardItem[]) => {
-  const [status, setStatus] = useState<ReadonlyMap<string, string>>(new Map());
-  const say = (id: string, line: string | null) =>
-    setStatus((now) => {
-      const next = new Map(now);
-      if (line === null) {
-        next.delete(id);
-      } else {
-        next.set(id, line);
-      }
-      return next;
-    });
+  const [status, setStatus] = useState<ReadonlyMap<string, ShotProgress>>(
+    new Map()
+  );
+  // The last failure per shot, kept on the shot until it is tried again.
+  const [errors, setErrors] = useState<ReadonlyMap<string, string>>(new Map());
+  const withEntry = <T>(map: ReadonlyMap<string, T>, id: string, v?: T) => {
+    const next = new Map(map);
+    if (v === undefined) {
+      next.delete(id);
+    } else {
+      next.set(id, v);
+    }
+    return next;
+  };
 
   const make = async (shot: PostShot): Promise<string> => {
-    const frame = items.find((i) => i.id === shot.frameId);
-    if (!frame) {
-      throw new Error("That frame is no longer on the board.");
-    }
-    const prompt = shot.prompt.trim();
-    const missing = missingVideoInputs(shot.model, {
-      end: false,
-      image: true,
-      prompt: Boolean(prompt),
-      references: 0,
-      video: false,
-    });
-    if (missing.length > 0) {
-      throw new Error(`This model needs ${missing.join(" and ")}.`);
-    }
-    say(shot.id, "Drawing the picture…");
+    const startedAt = Date.now();
+    const say = (step: ShotProgress["step"], queue: number | null = null) =>
+      setStatus((now) => withEntry(now, shot.id, { queue, startedAt, step }));
+    setErrors((now) => withEntry(now, shot.id));
+    say("drawing");
     try {
+      const frame = items.find((i) => i.id === shot.frameId);
+      if (!(frame || shot.imageUrl)) {
+        throw new Error("That frame is no longer on the board.");
+      }
+      const prompt = shot.prompt.trim();
+      const missing = missingVideoInputs(shot.model, {
+        end: false,
+        image: true,
+        prompt: Boolean(prompt),
+        references: 0,
+        video: false,
+      });
+      if (missing.length > 0) {
+        throw new Error(`This model needs ${missing.join(" and ")}.`);
+      }
       // A brand image is already in the store; a frame is drawn first.
-      const image = shot.imageUrl ?? (await frameStill(frame, items));
-      say(shot.id, "Sent to the model…");
+      const image =
+        shot.imageUrl ?? (await frameStill(frame as BoardItem, items));
+      say("sending");
       return await runClip(
         boardId,
         {
@@ -77,19 +93,25 @@ export const useShotClip = (boardId: string, items: BoardItem[]) => {
           prompt,
         },
         {
-          onProgress: ({ queuePosition, status: state }) =>
-            say(
-              shot.id,
-              state === "IN_QUEUE" && queuePosition !== null
-                ? `Queued · ${queuePosition}`
-                : "Making the clip… (a few minutes)"
-            ),
+          onProgress: ({ queuePosition, status: state }) => {
+            if (state === "IN_QUEUE") {
+              say("queued", queuePosition);
+            } else if (state === "COMPLETED") {
+              say("saving");
+            } else {
+              say("making");
+            }
+          },
         }
       );
+    } catch (e) {
+      const message = e instanceof Error ? e.message : "The clip failed";
+      setErrors((now) => withEntry(now, shot.id, message));
+      throw e instanceof Error ? e : new Error(message);
     } finally {
-      say(shot.id, null);
+      setStatus((now) => withEntry(now, shot.id));
     }
   };
 
-  return { make, status };
+  return { errors, make, status };
 };
