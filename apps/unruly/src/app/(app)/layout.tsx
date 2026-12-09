@@ -54,6 +54,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         logo={<KitLogo className="nav__logo" />}
         open={open}
         owner={mine?.owner ?? false}
+        teamless={!mine}
       />
       <div className="main">
         <header className="bar">
