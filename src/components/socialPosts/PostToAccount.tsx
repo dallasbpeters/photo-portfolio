@@ -22,6 +22,7 @@ import {
   SelectValue,
 } from "../ui/select";
 import { ProfileImage } from "./ProfileImage";
+import { postVideoBlob } from "./postVideoBlob";
 import { AccountsNotReady, useKitSocial } from "./SocialAccounts";
 import {
   type TikTokDraft,
@@ -96,12 +97,9 @@ const uploadVideo = async (
   say: (step: string) => void
 ): Promise<string> => {
   say("Making the video…");
-  const { makeVideo } = await import("../../boards/io/videoExport");
-  const mp4 = await makeVideo({
-    onProgress: (share) => say(`Making the video… ${Math.round(share * 100)}%`),
-    picture: await renderFrameAt(frame, items, 2),
-    sound: post.sound,
-  });
+  const mp4 = await postVideoBlob(frame, items, post, (share) =>
+    say(`Making the video… ${Math.round(share * 100)}%`)
+  );
   // The clip uploader, not the picture one: that refuses an MP4.
   say("Uploading the video…");
   const { uploadClip } = await import("../../boards/io/uploadClip");

@@ -156,7 +156,8 @@ export function SocialPostRow({
     if (!frame) {
       return;
     }
-    const made = await video.make(frame, items, sound);
+    // The track as picked, saved or not yet.
+    const made = await video.make(frame, items, { ...post, sound });
     if (made) {
       const name = `${post.platform}-${frame.body ?? "post"}`
         .replace(FILE_SAFE, "-")

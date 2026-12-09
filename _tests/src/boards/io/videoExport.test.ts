@@ -1,6 +1,10 @@
 import { canEncodeVideo } from "mediabunny";
 import { expect, it } from "vitest";
-import { makeVideo, VIDEO_SIZE } from "../../../../src/boards/io/videoExport";
+import {
+  makeShotsVideo,
+  makeVideo,
+  VIDEO_SIZE,
+} from "../../../../src/boards/io/videoExport";
 
 /** A post's picture and track made into an MP4, in a real browser. */
 
@@ -78,3 +82,37 @@ it("makes a vertical MP4 with sound, or says plainly it can't", async () => {
   expect(el.videoHeight).toBe(1920);
   expect(el.duration).toBeGreaterThan(0.9);
 }, 60_000);
+
+it("joins shots' clips into one video, with the words over them", async () => {
+  if (!(await canEncodeVideo("avc", VIDEO_SIZE))) {
+    return;
+  }
+  const clipOf = async () =>
+    URL.createObjectURL(
+      await makeVideo({ picture: await picture(), seconds: 1 })
+    );
+  const layer = new OffscreenCanvas(540, 960);
+  const ink = layer.getContext("2d");
+  if (ink) {
+    ink.fillStyle = "#fff";
+    ink.font = "48px sans-serif";
+    ink.fillText("Words", 60, 480);
+  }
+  const words = await layer.convertToBlob({ type: "image/png" });
+  const joined = await makeShotsVideo({
+    clips: [await clipOf(), await clipOf()],
+    sound: toneUrl(),
+    words,
+  });
+  expect(joined.type).toBe("video/mp4");
+  const el = document.createElement("video");
+  el.src = URL.createObjectURL(joined);
+  await new Promise((resolve, reject) => {
+    el.onloadedmetadata = resolve;
+    el.onerror = reject;
+  });
+  expect(el.videoWidth).toBe(1080);
+  expect(el.videoHeight).toBe(1920);
+  expect(el.duration).toBeGreaterThan(1.9);
+  expect(el.duration).toBeLessThan(2.3);
+}, 120_000);
