@@ -1,8 +1,16 @@
 import Link from "next/link";
+import type { Draft } from "@/drafts/types";
 import { myDrafts } from "@/lib/data";
 import "@/components/Desk.css";
 import { DeskAsk } from "@/components/DeskAsk";
 import { Alert } from "@/components/kit/Alert";
+
+const statusWord = (d: Draft) => {
+  if (d.status === "scheduled") {
+    return "Scheduled";
+  }
+  return d.status === "in-review" ? "In review" : "Draft";
+};
 
 /** The Desk with no story picked: the drafts in progress. */
 export default async function DeskPage() {
@@ -20,8 +28,10 @@ export default async function DeskPage() {
               <Link className="desk__draft" href={`/drafts/${d.id}`}>
                 <strong>{d.storyTitle}</strong>
                 <span className="hint">
-                  {d.status === "in-review" ? "In review" : "Draft"} ·{" "}
-                  {new Date(d.updatedAt).toLocaleDateString("en-GB")}
+                  {statusWord(d)} ·{" "}
+                  {new Date(d.scheduledFor ?? d.updatedAt).toLocaleDateString(
+                    "en-GB"
+                  )}
                 </span>
               </Link>
               {d.postOpenedOn ? (

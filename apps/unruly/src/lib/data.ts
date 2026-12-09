@@ -9,14 +9,16 @@ import {
   type Profile,
 } from "@/drafts/types";
 import { requireAdmin, requireUser } from "./auth";
+import { settleScheduled } from "./scheduled";
 
 /** What the screens read, always for the signed-in person only. */
 
-const STATUSES: DraftStatus[] = ["draft", "in-review", "posted"];
+const STATUSES: DraftStatus[] = ["draft", "in-review", "scheduled", "posted"];
 
 export const toDraft = (row: DraftRow): Draft => ({
   angle: row.angle,
   id: row.id,
+  postError: row.postError ?? null,
   postedAt: row.postedAt?.toISOString() ?? null,
   postOpenedAt: row.postOpenedAt?.toISOString() ?? null,
   postOpenedOn:
@@ -24,6 +26,7 @@ export const toDraft = (row: DraftRow): Draft => ({
       ? row.postOpenedOn
       : null,
   postUrl: row.postUrl ?? null,
+  scheduledFor: row.scheduledFor?.toISOString() ?? null,
   status: STATUSES.includes(row.status as DraftStatus)
     ? (row.status as DraftStatus)
     : "draft",
@@ -35,6 +38,8 @@ export const toDraft = (row: DraftRow): Draft => ({
 
 export const myDrafts = async (): Promise<Draft[]> => {
   const me = await requireUser();
+  // Scheduled posts whose time has come: posted or failed, as Zernio says.
+  await settleScheduled(me.id).catch(() => undefined);
   const rows = await db()
     .select()
     .from(draft)
@@ -45,6 +50,7 @@ export const myDrafts = async (): Promise<Draft[]> => {
 
 export const myDraft = async (id: string): Promise<Draft | null> => {
   const me = await requireUser();
+  await settleScheduled(me.id).catch(() => undefined);
   const [row] = await db()
     .select()
     .from(draft)

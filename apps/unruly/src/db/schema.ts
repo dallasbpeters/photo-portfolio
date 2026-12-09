@@ -159,6 +159,12 @@ export const profile = pgTable("profile", {
     .primaryKey()
     .references(() => user.id, { onDelete: "cascade" }),
   voiceSamples: text("voice_samples").notNull().default(""),
+  /**
+   * The author's own Zernio profile, made the first time they connect
+   * LinkedIn: their connected account lives there, and posts go out
+   * through it.
+   */
+  zernioProfileId: text("zernio_profile_id"),
 });
 
 /** A post on its way: written from one story, then reviewed and posted. */
@@ -168,6 +174,8 @@ export const draft = pgTable(
     angle: text("angle").notNull(),
     createdAt: stamp("created_at").notNull().defaultNow(),
     id: text("id").primaryKey(),
+    /** Why sending it through Zernio failed, until it is tried again. */
+    postError: text("post_error"),
     postedAt: stamp("posted_at"),
     /**
      * When the author last opened LinkedIn or Substack to post it, and
@@ -177,7 +185,11 @@ export const draft = pgTable(
     postOpenedOn: text("post_opened_on"),
     /** The post itself, once out: its link on LinkedIn or Substack. */
     postUrl: text("post_url"),
-    /** draft, in-review or posted. */
+    /** Zernio's id for the post, once sent or scheduled through it. */
+    providerPostId: text("provider_post_id"),
+    /** When it is set to go out on its own (status "scheduled"). */
+    scheduledFor: stamp("scheduled_for"),
+    /** draft, in-review, scheduled or posted. */
     status: text("status").notNull().default("draft"),
     storyId: text("story_id").notNull(),
     /** Kept, so the draft still says where it came from after the feed moves on. */

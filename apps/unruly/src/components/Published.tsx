@@ -11,6 +11,7 @@ import { Button } from "@/components/kit/Button";
 
 const SHOWS: { label: string; statuses: DraftStatus[] }[] = [
   { label: "Posted", statuses: ["posted"] },
+  { label: "Scheduled", statuses: ["scheduled"] },
   { label: "In review", statuses: ["in-review"] },
   { label: "Drafts", statuses: ["draft"] },
 ];
@@ -85,7 +86,8 @@ export function Published({ drafts }: { drafts: Draft[] }) {
                     <Button href={`/drafts/${d.id}`} variant="teritiary">
                       Open
                     </Button>
-                    {d.status === "posted" ? null : (
+                    {d.status === "posted" ||
+                    d.status === "scheduled" ? null : (
                       <Button
                         onClick={() =>
                           startDeleting(async () => {
@@ -98,7 +100,8 @@ export function Published({ drafts }: { drafts: Draft[] }) {
                         Mark posted
                       </Button>
                     )}
-                    {d.status === "posted" ? null : (
+                    {d.status === "posted" ||
+                    d.status === "scheduled" ? null : (
                       <Button
                         onClick={() => startDeleting(() => deleteDraft(d.id))}
                         type="button"

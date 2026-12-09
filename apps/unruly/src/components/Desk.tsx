@@ -17,6 +17,7 @@ import type { Story } from "@/stories/model";
 import { DidItGoOut } from "./DidItGoOut";
 import { LinkedInPreview } from "./LinkedInPreview";
 import { PostEditor } from "./PostEditor";
+import { SendToLinkedIn } from "./SendToLinkedIn";
 import { SourcePanel } from "./SourcePanel";
 import { SubstackPreview } from "./SubstackPreview";
 import "./Desk.css";
@@ -134,10 +135,12 @@ const useSavedDraft = (initial: Draft | null) => {
 
   const change = (input: DraftInput, now = false) => {
     setDraft((was) => ({
+      postError: was?.postError ?? null,
       postedAt: was?.postedAt ?? null,
       postOpenedAt: was?.postOpenedAt ?? null,
       postOpenedOn: was?.postOpenedOn ?? null,
       postUrl: was?.postUrl ?? null,
+      scheduledFor: was?.scheduledFor ?? null,
       updatedAt: was?.updatedAt ?? new Date().toISOString(),
       ...input,
       id: input.id ?? was?.id ?? "",
@@ -393,6 +396,18 @@ function Writing({
                 </li>
               ))}
             </ul>
+            <SendToLinkedIn
+              draft={draft}
+              onSent={(saved) => {
+                cancelPending();
+                setDraft(saved);
+                if (saved.status === "posted") {
+                  router.push("/published");
+                }
+              }}
+              ready={ready}
+              text={text}
+            />
             <DraftActions
               answerError={answerError}
               answering={answering}

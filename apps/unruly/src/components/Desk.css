@@ -327,3 +327,20 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Sending to LinkedIn through Zernio: now, or at a time. */
+.send {
+  display: grid;
+  gap: var(--space-3, 0.5rem);
+}
+
+.send__later {
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+  font-size: 0.875rem;
+}
+
+.send__time {
+  width: auto;
+}

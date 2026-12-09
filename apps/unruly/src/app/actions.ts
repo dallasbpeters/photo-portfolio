@@ -5,16 +5,13 @@ import { db } from "@/db";
 import { draft, profile, user } from "@/db/schema";
 import { isPostUrl } from "@/drafts/postLink";
 import type { Draft, DraftStatus, PostPlace, Profile } from "@/drafts/types";
-import { baseURL, requireUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { toDraft } from "@/lib/data";
-import { sendEmail } from "@/lib/email";
-import { reviewEmail } from "@/lib/emails";
+import { announce } from "@/lib/draftEvents";
 import { searchFeeds } from "@/lib/feedSearch";
 import type { FeedHit } from "@/lib/feedSearchParse";
 import { logToPostHog } from "@/lib/posthog-logger";
 import { captureServerEvent } from "@/lib/posthog-server";
-import { teamIdOf } from "@/lib/team";
-import { emit } from "@/lib/webhooks";
 import { storiesFromFeeds } from "@/stories/load";
 
 /**
@@ -99,65 +96,6 @@ export async function findFeeds(query: string): Promise<FeedHit[]> {
   return searchFeeds(words(query, 200));
 }
 
-/** Tells every other admin a post is waiting for them. */
-const askForReview = async (me: { id: string; name: string }, saved: Draft) => {
-  const admins = await db()
-    .select({ email: user.email, id: user.id })
-    .from(user)
-    .where(eq(user.role, "admin"));
-  await sendEmail(
-    reviewEmail(
-      admins.filter((a) => a.id !== me.id).map((a) => a.email),
-      me.name,
-      saved.storyTitle,
-      `${baseURL()}/review#${saved.id}`
-    )
-  );
-};
-
-/** What a webhook is told about a draft: enough to find it, not the person's profile. */
-const hookData = (me: { email: string; name: string }, saved: Draft) => ({
-  author: { email: me.email, name: me.name },
-  id: saved.id,
-  storyId: saved.storyId,
-  storyTitle: saved.storyTitle,
-  text: saved.text,
-  url: `${baseURL()}/drafts/${saved.id}`,
-});
-
-/** The author's own integrations, their team's, and the site's. */
-const audienceOf = async (me: { id: string }) => ({
-  teamId: await teamIdOf(me.id),
-  userId: me.id,
-});
-
-/** Emails and webhooks for a draft that has just changed status. */
-const announce = async (
-  me: { email: string; id: string; name: string },
-  was: DraftStatus | null,
-  saved: Draft
-) => {
-  if (goneForReview(was, saved.status)) {
-    await askForReview(me, saved);
-    await captureServerEvent(me.id, "draft_sent_for_review", {
-      angle: saved.angle,
-      draft_id: saved.id,
-    });
-    await emit("draft.in_review", hookData(me, saved), await audienceOf(me));
-  }
-  if (saved.status === "posted" && was !== "posted") {
-    await emit("draft.posted", hookData(me, saved), await audienceOf(me));
-    await captureServerEvent(me.id, "draft_posted", {
-      angle: saved.angle,
-      draft_id: saved.id,
-    });
-  }
-};
-
-/** A draft has just gone for review: it wasn't in review, and now is. */
-const goneForReview = (was: DraftStatus | null, now: DraftStatus) =>
-  now === "in-review" && was !== "in-review";
-
 export interface DraftInput {
   angle: string;
   id?: string;
@@ -188,6 +126,10 @@ export async function saveDraft(input: DraftInput): Promise<Draft> {
       .select({ status: draft.status })
       .from(draft)
       .where(mine);
+    // Its words are with Zernio already: they'd go out unchanged.
+    if (was?.status === "scheduled") {
+      throw new Error("It's scheduled. Unschedule it to change it.");
+    }
     // Posted already: when it went out stays when it went out.
     const stillPosted = was?.status === "posted" && status === "posted";
     const [row] = await db()
@@ -274,6 +216,9 @@ export async function markPosted(
     .select({ status: draft.status })
     .from(draft)
     .where(mine);
+  if (was?.status === "scheduled") {
+    throw new Error("It's scheduled: it goes out on its own.");
+  }
   if (!was) {
     throw new Error("That draft isn't yours, or is gone.");
   }
@@ -300,6 +245,14 @@ export async function markPosted(
 
 export async function deleteDraft(id: string): Promise<void> {
   const me = await requireUser();
+  const [was] = await db()
+    .select({ status: draft.status })
+    .from(draft)
+    .where(and(eq(draft.id, id), eq(draft.userId, me.id)));
+  // It would still go out: Zernio has it.
+  if (was?.status === "scheduled") {
+    throw new Error("It's scheduled. Unschedule it first.");
+  }
   await db()
     .delete(draft)
     .where(and(eq(draft.id, id), eq(draft.userId, me.id)));
