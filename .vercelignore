@@ -11,3 +11,7 @@
 electron/
 electron-builder.yml
 client_secret_*.json
+
+# Unruly Authors is a submodule with its own Vercel project (unruly-authors);
+# none of the photo sites deploy it.
+apps/unruly

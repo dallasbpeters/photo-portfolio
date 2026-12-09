@@ -1,0 +1,3 @@
+[submodule "apps/unruly"]
+	path = apps/unruly
+	url = https://github.com/dallasbpeters/unrulyauthors.git
