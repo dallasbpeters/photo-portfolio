@@ -62,6 +62,30 @@ const anHourOn = (): string => {
     .slice(0, 16);
 };
 
+/**
+ * What a video post sends, in words, beside its Post button: its shots'
+ * clips, or (with none made) its picture moving slowly, which reads as a
+ * still. Said before it goes, not found out on the network after.
+ */
+export const videoWord = (post: GuidePost): string => {
+  const shots = post.shots ?? [];
+  const clips = shots.filter((shot) => shot.clip).length;
+  if (clips === 0) {
+    return shots.length > 0
+      ? "Goes out as the picture with a slow zoom: no shot has its clip made yet. Make the clips under Shots first."
+      : "Goes out as the picture with a slow zoom. Add shots and make their clips for real video.";
+  }
+  const left = shots.length - clips;
+  const made = `Goes out as video: ${clips} ${clips === 1 ? "clip" : "clips"} with the words on top`;
+  return left > 0
+    ? `${made}. ${left} ${left === 1 ? "shot has" : "shots have"} no clip yet and ${left === 1 ? "is" : "are"} left out.`
+    : `${made}.`;
+};
+
+function VideoNote({ post, video }: { post: GuidePost; video: boolean }) {
+  return video ? <p className="social-post__note">{videoWord(post)}</p> : null;
+}
+
 /** A date planned for the post and still ahead: where "Later" starts. */
 const plannedStart = (post: GuidePost): string | null =>
   post.plannedFor && Date.parse(post.plannedFor) > Date.now() + 60_000
@@ -529,6 +553,7 @@ export function PostToAccount({
           {postButtonWord(step, busy, later)}
         </Button>
       </div>
+      <VideoNote post={post} video={network.video === true} />
       {reason ? <p className="social-post__note">{reason}</p> : null}
       {sent.length > 0 ? <SentList kitId={kitId} sent={sent} /> : null}
     </div>
