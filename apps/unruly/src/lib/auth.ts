@@ -11,6 +11,7 @@ import { db } from "@/db";
 import { schema, user as userTable } from "@/db/schema";
 import { sendEmail } from "@/lib/email";
 import { inviteEmail, resetEmail, welcomeEmail } from "@/lib/emails";
+import { SOCIAL_PROVIDERS, type SocialProvider } from "@/lib/socialProviders";
 
 /**
  * Sign-in: email and password, kept in the app's own database. Anyone may
@@ -60,23 +61,28 @@ const trustedOrigins = () =>
 let made: ReturnType<typeof makeAuth> | null = null;
 
 /**
- * Discord as a way to sign in (OAuth, `identify` and `email`), once its app's
- * keys are set: DISCORD_CLIENT_ID and DISCORD_CLIENT_SECRET. Its redirect is
- * /api/auth/callback/discord on each address the app is served at.
+ * Other ways to sign in, each switched on once its app's keys are set:
+ * Discord (DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET; scopes identify and
+ * email) and Google (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET). Each one's
+ * redirect is /api/auth/callback/<provider> on every address the app is
+ * served at.
  */
-const discordKeys = () => {
-  const clientId = process.env.DISCORD_CLIENT_ID?.trim();
-  const clientSecret = process.env.DISCORD_CLIENT_SECRET?.trim();
+const keysOf = (provider: SocialProvider) => {
+  const name = provider.toUpperCase();
+  const clientId = process.env[`${name}_CLIENT_ID`]?.trim();
+  const clientSecret = process.env[`${name}_CLIENT_SECRET`]?.trim();
   return clientId && clientSecret ? { clientId, clientSecret } : null;
 };
 
-/** Whether the sign-in pages offer Discord. */
-export const discordReady = () => discordKeys() !== null;
+/** The ways to sign in that the sign-in pages offer, besides a password. */
+export const socialReady = (): SocialProvider[] =>
+  SOCIAL_PROVIDERS.filter((p) => keysOf(p) !== null);
 
-const discordProvider = () => {
-  const keys = discordKeys();
-  return keys ? { discord: keys } : {};
-};
+const socialProviders = () =>
+  Object.fromEntries(socialReady().map((p) => [p, keysOf(p)]));
+
+/** The paths that make an account with a password: the form, or an admin. */
+const PASSWORD_PATHS = new Set(["/sign-up/email", ...ADMIN_PATHS]);
 
 /** A set-password link lasts 3 days: long enough for an invite to wait. */
 const LINK_SECONDS = 60 * 60 * 24 * 3;
@@ -130,14 +136,16 @@ const makeAuth = () =>
             // when the person joins it (team-actions).
           },
           before: (newUser, context) => {
-            // A Discord account makes an account only with an email Discord
-            // has verified: else anyone could claim an address they don't
-            // own, and with it an invite sent there.
-            const viaDiscord = (context?.path ?? "").includes("/discord");
-            if (viaDiscord && !newUser.emailVerified) {
+            // Signing in with Discord or Google makes an account only with
+            // an email it has verified: else anyone could claim an address
+            // they don't own, and with it an invite sent there. (Checked by
+            // what isn't a password sign-up: the callback's path is the
+            // pattern /callback/:id, which names no provider.)
+            const withPassword = PASSWORD_PATHS.has(context?.path ?? "");
+            if (!(withPassword || newUser.emailVerified)) {
               throw new APIError("FORBIDDEN", {
                 message:
-                  "Verify your email address on Discord first, then try again.",
+                  "Verify your email address with Discord or Google first, then try again.",
               });
             }
             const named = isAdminEmail(newUser.email);
@@ -170,7 +178,7 @@ const makeAuth = () =>
       }),
       nextCookies(),
     ],
-    socialProviders: discordProvider(),
+    socialProviders: socialProviders(),
     trustedOrigins: trustedOrigins(),
   });
 

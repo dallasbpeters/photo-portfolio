@@ -6,6 +6,7 @@ import { joinTeam } from "@/app/team-actions";
 import { Alert } from "@/components/kit/Alert";
 import { Button } from "@/components/kit/Button";
 import { authClient } from "@/lib/auth-client";
+import { PROVIDER_NAMES, type SocialProvider } from "@/lib/socialProviders";
 
 /**
  * Signing in, or making an account: the same form on the sign-in page and
@@ -15,7 +16,7 @@ import { authClient } from "@/lib/auth-client";
 export function AccountForm({
   className,
   code = "",
-  discord = false,
+  social = [],
   email: invited = "",
   logo,
   mode,
@@ -23,8 +24,8 @@ export function AccountForm({
   problem = null,
 }: {
   className: string;
-  /** Offer "Continue with Discord" (its keys are set: lib/auth). */
-  discord?: boolean;
+  /** The other ways to sign in that are switched on (lib/auth). */
+  social?: readonly SocialProvider[];
   /** From an invite's link: the sign-up code, filled in. */
   code?: string;
   /** From an invite's link: the address it was sent to. */
@@ -83,22 +84,23 @@ export function AccountForm({
   };
 
   /**
-   * Off to Discord and back. An invite's code goes to /start, where it is
-   * filled in, since the trip to Discord can't carry it through sign-up.
+   * Off to Discord or Google and back. An invite's code goes to /start,
+   * where it is filled in, since the trip can't carry it through sign-up.
    */
-  const withDiscord = async () => {
+  const withProvider = async (provider: SocialProvider) => {
     setBusy(true);
     setError(null);
     const back = code ? `/start?code=${encodeURIComponent(code)}` : next;
     const result = await authClient.signIn.social({
       callbackURL: back,
-      errorCallbackURL: `/sign-in?problem=discord&next=${encodeURIComponent(back)}`,
-      provider: "discord",
+      errorCallbackURL: `/sign-in?problem=${provider}&next=${encodeURIComponent(back)}`,
+      provider,
     });
     if (result.error) {
       setBusy(false);
       setError(
-        result.error.message ?? "Discord didn't sign you in. Try again."
+        result.error.message ??
+          `${PROVIDER_NAMES[provider]} didn't sign you in. Try again.`
       );
     }
   };
@@ -174,16 +176,17 @@ export function AccountForm({
       <Button disabled={busy} type="submit" variant="primary">
         {mode === "in" ? "Sign in" : "Make my account"}
       </Button>
-      {discord ? (
+      {social.map((provider) => (
         <Button
           disabled={busy}
-          onClick={() => void withDiscord()}
+          key={provider}
+          onClick={() => void withProvider(provider)}
           type="button"
           variant="secondary"
         >
-          Continue with Discord
+          Continue with {PROVIDER_NAMES[provider]}
         </Button>
-      ) : null}
+      ))}
       <Button
         href={
           mode === "in"

@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { AccountForm } from "@/components/AccountForm";
 import { SITE_PICTURES } from "@/components/site/pictures";
-import { auth, discordReady } from "@/lib/auth";
+import { auth, socialReady } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Make an account · Unruly Authors" };
 export const dynamic = "force-dynamic";
@@ -60,9 +60,9 @@ export default async function SignUpPage({
         <AccountForm
           className="signup__card"
           code={code}
-          discord={discordReady()}
           email={email}
           mode="up"
+          social={socialReady()}
         />
       </section>
     </main>
