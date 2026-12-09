@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { draft } from "@/db/schema";
 import type { Draft, DraftStatus } from "@/drafts/types";
+import { type Acted, acted } from "@/lib/acted";
 import { baseURL, requireUser } from "@/lib/auth";
 import { teamActive } from "@/lib/billing";
 import { toDraft } from "@/lib/data";
@@ -41,7 +42,7 @@ export interface LinkedInState {
 }
 
 /** Whether the author's LinkedIn is connected for posting. */
-export async function linkedInState(): Promise<LinkedInState> {
+async function linkedInStateNow(): Promise<LinkedInState> {
   const me = await requireUser();
   if (!zernioReady()) {
     return { account: null, ready: false };
@@ -50,7 +51,7 @@ export async function linkedInState(): Promise<LinkedInState> {
 }
 
 /** LinkedIn's sign-in page, coming back to `back` (a page of this app). */
-export async function connectLinkedIn(back: string): Promise<string> {
+async function connectLinkedInNow(back: string): Promise<string> {
   const me = await requireUser();
   const page = back.startsWith("/") && !back.startsWith("//") ? back : "/desk";
   return linkedInConnectUrl(
@@ -59,7 +60,7 @@ export async function connectLinkedIn(back: string): Promise<string> {
   );
 }
 
-export async function disconnectLinkedIn(): Promise<void> {
+async function disconnectLinkedInNow(): Promise<void> {
   const me = await requireUser();
   const account = await linkedInOf(await profileIdFor(me));
   if (account) {
@@ -87,7 +88,7 @@ const timeOf = (at: string | null): Date | null => {
  * Sends a draft to the author's LinkedIn: now, or at `at` (scheduled).
  * The words sent are the ones given, saved with it.
  */
-export async function sendDraft(
+async function sendDraftNow(
   id: string,
   text: string,
   at: string | null
@@ -160,7 +161,7 @@ export async function sendDraft(
 }
 
 /** Takes a scheduled post back: it doesn't go out, and is a draft again. */
-export async function unschedule(id: string): Promise<Draft> {
+async function unscheduleNow(id: string): Promise<Draft> {
   const me = await requireUser();
   const mine = and(eq(draft.id, id), eq(draft.userId, me.id));
   const [was] = await db().select().from(draft).where(mine);
@@ -185,4 +186,31 @@ export async function unschedule(id: string): Promise<Draft> {
     throw new Error("That draft is gone.");
   }
   return toDraft(row);
+}
+
+// What the pages call: each answers with its value or why it didn't work
+// (lib/acted), since a thrown reason is hidden in production.
+
+export async function linkedInState(): Promise<Acted<LinkedInState>> {
+  return await acted(linkedInStateNow);
+}
+
+export async function connectLinkedIn(back: string): Promise<Acted<string>> {
+  return await acted(() => connectLinkedInNow(back));
+}
+
+export async function disconnectLinkedIn(): Promise<Acted<void>> {
+  return await acted(disconnectLinkedInNow);
+}
+
+export async function sendDraft(
+  id: string,
+  text: string,
+  at: string | null
+): Promise<Acted<Draft>> {
+  return await acted(() => sendDraftNow(id, text, at));
+}
+
+export async function unschedule(id: string): Promise<Acted<Draft>> {
+  return await acted(() => unscheduleNow(id));
 }

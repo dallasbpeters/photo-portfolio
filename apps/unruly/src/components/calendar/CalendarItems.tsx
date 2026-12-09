@@ -72,15 +72,20 @@ export function ReadyItem({
       className="ready__item"
       draggable
       onDragStart={(e) => e.dataTransfer.setData("text/draft", draft.id)}
+      title="Drag onto a day"
     >
       <Link className="ready__text" href={`/drafts/${draft.id}`}>
         {firstLine(draft.text)}
       </Link>
-      <span className="hint">{draft.storyTitle}</span>
       <button
         className="ready__queue"
         disabled={busy || !canQueue}
         onClick={onQueue}
+        title={
+          canQueue
+            ? "Put it in the next free posting time"
+            : "Add a posting time first"
+        }
         type="button"
       >
         Add to queue

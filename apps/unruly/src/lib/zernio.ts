@@ -44,6 +44,11 @@ const call = async (
     },
     method: init.method,
   });
+  if (response.status === 401) {
+    throw new Error(
+      "Posting is down: Zernio refused the app's key. An admin needs to replace ZERNIO_API_KEY."
+    );
+  }
   const data = (await response.json().catch(() => ({}))) as Json;
   return { data, ok: response.ok };
 };

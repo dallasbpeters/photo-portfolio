@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { sendDraft, unschedule } from "@/app/post-actions";
 import { Alert } from "@/components/kit/Alert";
-import { Button } from "@/components/kit/Button";
 import {
   addDays,
   monthWeeks,
@@ -17,6 +16,7 @@ import {
   weekStart,
 } from "@/drafts/calendar";
 import type { Draft } from "@/drafts/types";
+import { unwrap } from "@/lib/acted";
 import {
   OpenSlot,
   PostedItem,
@@ -91,9 +91,9 @@ export function Calendar({
   const scheduleAt = (draft: Draft, at: Date) =>
     run(async () => {
       if (draft.status === "scheduled") {
-        await unschedule(draft.id);
+        unwrap(await unschedule(draft.id));
       }
-      await sendDraft(draft.id, draft.text, at.toISOString());
+      unwrap(await sendDraft(draft.id, draft.text, at.toISOString()));
       return `Scheduled for ${at.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}.`;
     });
 
@@ -172,55 +172,64 @@ export function Calendar({
     );
   };
 
+  const title =
+    view === "week" ? weekTitle(weekStart(anchor)) : monthTitle(anchor);
+
   return (
     <div className="calendar">
-      <div className="calendar__main">
-        <div className="calendar__bar">
-          <h2 className="heading">
-            {view === "week"
-              ? weekTitle(weekStart(anchor))
-              : monthTitle(anchor)}
-          </h2>
-          <div className="actions">
-            <Button
-              onClick={() => step(-1)}
-              size="small"
+      <div className="calendar__bar">
+        <h2 className="calendar__title">{title}</h2>
+        <fieldset aria-label="View" className="calendar__views">
+          {(["week", "month"] as const).map((v) => (
+            <button
+              aria-pressed={view === v}
+              className="calendar__view"
+              key={v}
+              onClick={() => setView(v)}
               type="button"
-              variant="teritiary"
             >
-              Back
-            </Button>
-            <Button
-              onClick={() => setAnchor(new Date())}
-              size="small"
-              type="button"
-              variant="teritiary"
-            >
-              Today
-            </Button>
-            <Button
-              onClick={() => step(1)}
-              size="small"
-              type="button"
-              variant="teritiary"
-            >
-              Next
-            </Button>
-            <Button
-              onClick={() => setView(view === "week" ? "month" : "week")}
-              size="small"
-              type="button"
-              variant="teritiary"
-            >
-              {view === "week" ? "Month" : "Week"}
-            </Button>
-          </div>
+              {v === "week" ? "Week" : "Month"}
+            </button>
+          ))}
+        </fieldset>
+        <div className="calendar__step">
+          <button
+            aria-label={view === "week" ? "Last week" : "Last month"}
+            className="calendar__arrow"
+            onClick={() => step(-1)}
+            type="button"
+          >
+            ‹
+          </button>
+          <button
+            className="calendar__today"
+            onClick={() => setAnchor(new Date())}
+            type="button"
+          >
+            Today
+          </button>
+          <button
+            aria-label={view === "week" ? "Next week" : "Next month"}
+            className="calendar__arrow"
+            onClick={() => step(1)}
+            type="button"
+          >
+            ›
+          </button>
         </div>
-        {message ? (
-          <Alert variant={message.error ? "danger" : undefined}>
-            {message.text}
-          </Alert>
-        ) : null}
+      </div>
+      {message ? (
+        <Alert variant={message.error ? "danger" : undefined}>
+          {message.text}
+        </Alert>
+      ) : null}
+      {slots.length === 0 ? (
+        <p className="hint">
+          No posting times yet. Add some below; Add to queue fills the next free
+          one.
+        </p>
+      ) : null}
+      <div className="cal-scroll">
         <div className="cal-grid" data-view={view}>
           {SHORT_DAYS.map((d) => (
             <span className="cal-grid__head" key={d}>
@@ -230,9 +239,12 @@ export function Calendar({
           {weeks.flat().map(dayCell)}
         </div>
       </div>
-      <aside className="calendar__side">
-        <section aria-label="Ready to post" className="ready">
-          <h2 className="heading">Ready to post</h2>
+      <div className="calendar__below">
+        <section aria-label="Ready to post" className="cal-panel">
+          <h3 className="cal-panel__label">
+            Ready to post{" "}
+            <span className="cal-panel__count">{ready.length}</span>
+          </h3>
           {ready.length ? (
             <ul className="ready__list">
               {ready.map((d) => (
@@ -247,12 +259,12 @@ export function Calendar({
             </ul>
           ) : (
             <p className="hint">
-              No drafts waiting. Write one on the Desk, then drag it here.
+              No drafts waiting. Write one on the Desk, then drag it onto a day.
             </p>
           )}
         </section>
         <PostingTimes onSaved={() => router.refresh()} slots={slots} />
-      </aside>
+      </div>
     </div>
   );
 }

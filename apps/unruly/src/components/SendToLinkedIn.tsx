@@ -12,6 +12,7 @@ import {
 import { Alert } from "@/components/kit/Alert";
 import { Button } from "@/components/kit/Button";
 import type { Draft } from "@/drafts/types";
+import { unwrap } from "@/lib/acted";
 
 /** An hour from now, as a datetime-local field takes it. */
 const anHourOn = (): string => {
@@ -65,8 +66,13 @@ export function SendToLinkedIn({
 
   useEffect(() => {
     linkedInState()
+      .then(unwrap)
       .then(setState)
-      .catch(() => setState({ account: null, ready: false }));
+      .catch((e: unknown) => {
+        // Said, not hidden: a broken key should be seen.
+        setState({ account: null, ready: true });
+        setError(e instanceof Error ? e.message : "LinkedIn isn't reachable.");
+      });
   }, []);
 
   const run = (job: () => Promise<void>) =>
@@ -92,7 +98,9 @@ export function SendToLinkedIn({
         <div className="actions">
           <Button
             disabled={busy}
-            onClick={() => run(async () => onSent(await unschedule(draft.id)))}
+            onClick={() =>
+              run(async () => onSent(unwrap(await unschedule(draft.id))))
+            }
             type="button"
             variant="teritiary"
           >
@@ -112,7 +120,7 @@ export function SendToLinkedIn({
           disabled={busy}
           onClick={() =>
             run(async () => {
-              window.location.href = await connectLinkedIn(path);
+              window.location.href = unwrap(await connectLinkedIn(path));
             })
           }
           type="button"
@@ -127,10 +135,12 @@ export function SendToLinkedIn({
   const send = () =>
     run(async () =>
       onSent(
-        await sendDraft(
-          draft.id,
-          text,
-          later ? new Date(at).toISOString() : null
+        unwrap(
+          await sendDraft(
+            draft.id,
+            text,
+            later ? new Date(at).toISOString() : null
+          )
         )
       )
     );
