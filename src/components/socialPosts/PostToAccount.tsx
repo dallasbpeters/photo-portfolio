@@ -99,7 +99,9 @@ const uploadVideo = async (
     picture: await renderFrameAt(frame, items, 2),
     sound: post.sound,
   });
-  const { url } = await portfolioService.uploadImageFile(
+  // The clip uploader, not the picture one: that refuses an MP4.
+  const { uploadClip } = await import("../../boards/io/uploadClip");
+  const { url } = await uploadClip(
     new File([mp4], `${post.platform}.mp4`, { type: "video/mp4" }),
     undefined,
     "boards/packs"
