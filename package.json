@@ -1,6 +1,6 @@
 {
   "name": "addison-photos",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "Applicaiton for managing clients and portfoilio",
   "type": "module",
