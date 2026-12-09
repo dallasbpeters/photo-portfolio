@@ -37,10 +37,31 @@ const reactName = (name: string) => {
   return name.replace(KEBAB, (_, c: string) => c.toUpperCase());
 };
 
+/**
+ * A style attribute as React takes it: an object, not text
+ * (style="mix-blend-mode: multiply" → style={{"mixBlendMode":"multiply"}}).
+ * Text there fails the build's type check.
+ */
+const styleObject = (value: string): string => {
+  const entries = value
+    .split(";")
+    .map((part) => part.split(":"))
+    .filter(([key, val]) => key?.trim() && val?.trim())
+    .map(([key = "", ...rest]) => [
+      key.trim().replace(KEBAB, (_, c: string) => c.toUpperCase()),
+      rest.join(":").trim(),
+    ]);
+  return `{${JSON.stringify(Object.fromEntries(entries))}}`;
+};
+
 const attrs = (raw: string) =>
   [...raw.matchAll(ATTR)]
     .filter(([, name = ""]) => !(DROPPED.has(name) || name.startsWith("data-")))
-    .map(([, name = "", value = ""]) => ` ${reactName(name)}="${value}"`)
+    .map(([, name = "", value = ""]) =>
+      name === "style"
+        ? ` style=${styleObject(value)}`
+        : ` ${reactName(name)}="${value}"`
+    )
     .join("");
 
 export const svgToComponent = (
