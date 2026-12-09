@@ -21,7 +21,7 @@ import "../../styles/adminChrome.css";
 import "./BoardsPanel.css";
 
 /**
- * Moodboards: somewhere to plan a shoot before shooting it.
+ * Canvas: somewhere to plan a shoot before shooting it.
  *
  * The list stays deliberately thin — a board is only meaningful open, so this
  * is a way in and out rather than a place to manage metadata.
@@ -217,7 +217,7 @@ export function BoardsPanel() {
         </>
       }
       icon={FrameIcon}
-      title="Moodboards"
+      title="Canvas"
     >
       <LogoBoardDialog
         onClose={() => setLogoOpen(false)}

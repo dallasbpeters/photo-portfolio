@@ -73,7 +73,7 @@ const SECTIONS = [
   { end: true, label: "Photos", to: "/admin" },
   { end: false, label: "Library", to: "/admin/library" },
   { end: false, label: "Agents", to: "/admin/agents" },
-  { end: false, label: "Moodboards", to: "/admin/boards" },
+  { end: false, label: "Canvas", to: "/admin/boards" },
   { end: false, label: "Frames", to: "/admin/frames" },
   { end: false, label: "Collections", to: "/admin/collections" },
   { end: false, label: "Brand kits", to: "/admin/brand-kits" },

@@ -1,4 +1,4 @@
--- Moodboards: a free-form canvas for planning a shoot.
+-- Canvas: a free-form canvas for planning a shoot.
 --
 -- Geometry is stored in *canvas units*, not pixels, against a fixed logical
 -- canvas. A board therefore looks identical on a laptop and on a phone — the
