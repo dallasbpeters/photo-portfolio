@@ -50,9 +50,22 @@ export const baseURL = () =>
   origin(process.env.VERCEL_PROJECT_PRODUCTION_URL) ??
   "http://localhost:5190";
 
+/**
+ * The site's own names, each with and without www: whichever one a person
+ * arrives on, signing in there is trusted (unrulyauthors.com joined
+ * unruly-authors.com on 9 December 2026).
+ */
+const SITE_ORIGINS = [
+  "https://unrulyauthors.com",
+  "https://www.unrulyauthors.com",
+  "https://unruly-authors.com",
+  "https://www.unruly-authors.com",
+];
+
 const trustedOrigins = () =>
   [
     baseURL(),
+    ...SITE_ORIGINS,
     origin(process.env.VERCEL_URL),
     origin(process.env.VERCEL_BRANCH_URL),
     "http://localhost:5190",
