@@ -4,7 +4,7 @@ import {
   defaultSiteSettings,
   resolveSiteSettings,
 } from "../config/siteSettings.js";
-import { findFont, isHexColor, normalizeTheme } from "../config/theme.js";
+import { isHexColor, normalizeTheme, themeFontOf } from "../config/theme.js";
 import { getBearerUser } from "./_lib/auth.js";
 import { handleCors } from "./_lib/cors.js";
 import { cachePublicRead } from "./_lib/edgeCache.js";
@@ -65,7 +65,7 @@ const themeError = (themeInput: Record<string, unknown>): string | null => {
   }
   for (const key of FONT_KEYS) {
     const value = themeInput[key];
-    if (value !== undefined && value !== null && !findFont(value as string)) {
+    if (value !== undefined && value !== null && !themeFontOf(value)) {
       return `Unknown font: ${String(value)}`;
     }
   }

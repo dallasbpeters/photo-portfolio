@@ -1,36 +1,25 @@
 import { Palette, RotateCcw, Save, TriangleAlert } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
   defaultSiteSettings,
   type ResolvedSiteSettings,
 } from "../../../config/siteSettings";
-import {
-  contrastRatio,
-  DISPLAY_FONTS,
-  type FontId,
-  SANS_FONTS,
-  SERIF_FONTS,
-} from "../../../config/theme";
+import { contrastRatio } from "../../../config/theme";
+import { BoardFontPicker } from "../../boards/BoardFontPicker";
 import { paletteSwatches } from "../../boards/brand/ActiveBrand";
 import { useBrandKits } from "../../hooks/useBrandKits";
 import posthog from "../../lib/posthog";
 import { authStorage, settingsApi } from "../../services/portfolioService";
 import { siteConfig } from "../../site";
 import { useSiteSettings } from "../../theme/SiteSettingsProvider";
+import { previewThemeFonts } from "../../theme/themeFonts";
 import { Button } from "../ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Checkbox } from "../ui/checkbox";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { OklchPicker } from "../ui/OklchPicker";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../ui/select";
 import { PinColorFields } from "./PinColorFields";
 import { SiteKitField } from "./SiteKitField";
 
@@ -97,9 +86,8 @@ export function SiteSettingsPanel() {
   const { settings, setSettings } = useSiteSettings();
   const [draft, setDraft] = useState<ResolvedSiteSettings>(settings);
   const { kits } = useBrandKits();
-  const swatches = paletteSwatches(
-    kits.find((kit) => kit.id === draft.theme.brandKitId)?.resolvedDoc.palette
-  );
+  const themeKit = kits.find((kit) => kit.id === draft.theme.brandKitId);
+  const swatches = paletteSwatches(themeKit?.resolvedDoc.palette);
   const [isSaving, setIsSaving] = useState(false);
   /**
    * Which swatch has its picker open, rather than whether one is.
@@ -114,6 +102,22 @@ export function SiteSettingsPanel() {
   useEffect(() => {
     setDraft((current) => (isDirty(current, settings) ? current : settings));
   }, [settings]);
+
+  // A font shows across the app the moment it is picked; leaving without
+  // saving puts the saved ones back.
+  const live = useRef(settings);
+  live.current = settings;
+  const { displayFont, sansFont, serifFont } = draft.theme;
+  useEffect(() => {
+    previewThemeFonts(
+      { displayFont, sansFont, serifFont },
+      live.current.typography
+    );
+  }, [displayFont, sansFont, serifFont]);
+  useEffect(
+    () => () => previewThemeFonts(live.current.theme, live.current.typography),
+    []
+  );
 
   const setField = (key: TextFieldKey, value: string) =>
     setDraft((d) => ({ ...d, [key]: value }));
@@ -306,43 +310,33 @@ export function SiteSettingsPanel() {
 
           <div className="space-y-4">
             <h3 className={labelClass}>Fonts</h3>
+            {settings.typography ? (
+              <p className="text-sm text-white/80">
+                The site's brand kit sets its headline and body faces, so they
+                show over Sans and Display where the kit has them.
+              </p>
+            ) : null}
             <div className="grid gap-4 sm:grid-cols-3">
               {(
                 [
-                  { key: "sansFont", label: "Sans", options: SANS_FONTS },
-                  { key: "serifFont", label: "Serif", options: SERIF_FONTS },
-                  {
-                    key: "displayFont",
-                    label: "Display (titles)",
-                    options: DISPLAY_FONTS,
-                  },
+                  { key: "sansFont", label: "Sans" },
+                  { key: "serifFont", label: "Serif" },
+                  { key: "displayFont", label: "Display (titles)" },
                 ] as const
-              ).map(({ key, label, options }) => (
+              ).map(({ key, label }) => (
                 <div className="space-y-2" key={key}>
-                  <Label htmlFor={`font-${key}`}>{label}</Label>
-                  <Select
-                    items={options.map((font) => ({
-                      label: font.label,
-                      value: font.id,
-                    }))}
-                    onValueChange={(value) => {
-                      if (value !== null) {
-                        setTheme(key, value as FontId);
+                  <Label>{label}</Label>
+                  <BoardFontPicker
+                    kit={themeKit?.resolvedDoc ?? null}
+                    label={`${label} font`}
+                    onChange={(value) => {
+                      if (value) {
+                        setTheme(key, value);
                       }
                     }}
                     value={draft.theme[key]}
-                  >
-                    <SelectTrigger id={`font-${key}`} size="lg">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {options.map((font) => (
-                        <SelectItem key={font.id} value={font.id}>
-                          {font.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    wide
+                  />
                 </div>
               ))}
             </div>
