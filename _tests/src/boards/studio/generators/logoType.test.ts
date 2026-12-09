@@ -352,3 +352,37 @@ it("sizes each slot on its own", async () => {
   expect(heightOfRest(50)).toBeLessThan(heightOfRest(100) * 0.6);
   document.body.innerHTML = "";
 });
+
+it("spaces each word's letters on its own, and the next part follows", async () => {
+  await Promise.all([fontReady("DM Sans", 600), fontReady("DM Sans", 400)]);
+  const ctx = { height: 300, image: null, palette: ["#00ab8c"], width: 900 };
+  const base = defaultsOf(logoTypeTool.params);
+  // Each letter's leftmost x, in drawing order: two brackets, v i a, s k a i.
+  const lefts = (values: Record<string, unknown>) => {
+    const svg = logoTypeTool.render(values, ctx);
+    const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
+    return [...doc.querySelectorAll("path")].map((p) => {
+      const xs = (p.getAttribute("d") ?? "")
+        .match(/-?\d+(?:\.\d+)?/g)
+        ?.filter((_, i) => i % 2 === 0)
+        .map(Number);
+      return Math.min(...(xs ?? [0]));
+    });
+  };
+  const width = (svg: string) => Number(svg.match(VIEWBOX_WIDTH)?.[1]);
+  const plain = lefts(base);
+  const leadSpaced = lefts({ ...base, leadTracking: 200 });
+  const restSpaced = lefts({ ...base, restTracking: 200 });
+  const gap = (xs: number[], a: number, b: number) =>
+    (xs[b] ?? 0) - (xs[a] ?? 0);
+  // "via" opens up; the second word moves right after it.
+  expect(gap(leadSpaced, 2, 4)).toBeGreaterThan(gap(plain, 2, 4));
+  expect(gap(leadSpaced, 4, 5)).toBeCloseTo(gap(plain, 4, 5), 0);
+  // "skai" opens up; "via" stays as it was.
+  expect(gap(restSpaced, 5, 8)).toBeGreaterThan(gap(plain, 5, 8));
+  expect(gap(restSpaced, 2, 4)).toBeCloseTo(gap(plain, 2, 4), 5);
+  // And the logo is wider for it.
+  expect(
+    width(logoTypeTool.render({ ...base, restTracking: 200 }, ctx))
+  ).toBeGreaterThan(width(logoTypeTool.render(base, ctx)));
+});

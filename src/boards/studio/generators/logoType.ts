@@ -3,7 +3,7 @@ import { buildReveal } from "../../../../scripts/viaskai-logo/reveal.mjs";
 import type { ImageTool, RenderContext, StudioValues } from "../types";
 import { type PlacedShape, placeShape } from "./logoShape";
 import { LOGO_TYPE_PARAMS as PARAMS } from "./logoTypeParams";
-import { outlineFontFor, textWidth } from "./vectorType";
+import { outlineFontFor, textWidth, trackingOf } from "./vectorType";
 
 /**
  * A wordmark set in real type: a word held in square brackets, then the
@@ -104,15 +104,21 @@ const setIn = (
   slant = 0,
   /** Its type size, and its baseline (up is negative). */
   size = EM,
-  y = 0
+  y = 0,
+  /** Letter spacing, in em. */
+  tracking = 0
 ): Set => {
-  const box = lean(font.getPath(text, x, y, size), slant).getBoundingBox();
+  const spacing = { letterSpacing: tracking };
+  const box = lean(
+    font.getPath(text, x, y, size, spacing),
+    slant
+  ).getBoundingBox();
   return {
     glyphs: font
-      .getPaths(text, x, y, size)
+      .getPaths(text, x, y, size, spacing)
       .map((path) => lean(path, slant).toPathData(2))
       .filter((d) => d !== ""),
-    width: textWidth(font, text, size),
+    width: textWidth(font, text, size, tracking),
     x1: box.x1,
     x2: box.x2,
     y1: box.y1,
@@ -153,14 +159,18 @@ const beforeWords = (
     before,
     0,
     slant,
-    (num(v.beforeSize, 100) / 100) * EM
+    (num(v.beforeSize, 100) / 100) * EM,
+    0,
+    trackingOf(v.beforeTracking)
   );
   const two = setIn(
     second,
     before2,
     one.width,
     slant,
-    (num(v.before2Size, 100) / 100) * EM
+    (num(v.before2Size, 100) / 100) * EM,
+    0,
+    trackingOf(v.before2Tracking)
   );
   const shown = [
     ...(before.trim() === "" ? [] : [one]),
@@ -192,10 +202,19 @@ const wordmark = (v: StudioValues, headFont?: string | null) => {
   const bracketW = withBrackets ? t * 2.4 : 0;
   // Placed by the letters' ink, not their advance: a face's side bearings
   // would otherwise open a gap inside the brackets that no setting closes.
-  const ink = setIn(leadFace, lead, 0, 0, leadSize, raise);
+  const leadTracking = trackingOf(v.leadTracking);
+  const ink = setIn(leadFace, lead, 0, 0, leadSize, raise, leadTracking);
   const inkW = lead === "" ? 0 : ink.x2 - ink.x1;
   const leadX = start + (withBrackets ? bracketW + pad - ink.x1 : 0);
-  const leadSet = setIn(leadFace, lead, leadX, 0, leadSize, raise);
+  const leadSet = setIn(
+    leadFace,
+    lead,
+    leadX,
+    0,
+    leadSize,
+    raise,
+    leadTracking
+  );
   const leadEnd =
     start +
     (withBrackets ? bracketW + pad + inkW + pad + bracketW : leadSet.width);
@@ -204,7 +223,9 @@ const wordmark = (v: StudioValues, headFont?: string | null) => {
     rest,
     leadEnd + gap,
     slant,
-    (num(v.restSize, 100) / 100) * EM
+    (num(v.restSize, 100) / 100) * EM,
+    0,
+    trackingOf(v.restTracking)
   );
   // The brackets reach past the bracketed letters' ink, as far above as
   // below, then move up or down as set.

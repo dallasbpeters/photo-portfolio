@@ -3,7 +3,7 @@ import { LOGO_SHAPE_PARAMS } from "./logoShape";
 
 /**
  * Logo Type's settings (logoType.ts): the words in their slots, each with a
- * typeface, weight, size and color, the brackets, the shape from another
+ * typeface, weight, size, letter spacing (thousandths of an em) and color, the brackets, the shape from another
  * tool, and the frame round it all.
  */
 
@@ -67,6 +67,44 @@ export const LOGO_TYPE_PARAMS: StudioParam[] = [
     label: "Size of the joined part (%)",
     max: 200,
     min: 25,
+    type: "range",
+    when: (v) => String(v.before2 ?? "").trim() !== "",
+  },
+  {
+    default: 0,
+    key: "leadTracking",
+    label: "Bracketed word letter spacing",
+    max: 600,
+    min: -300,
+    step: 5,
+    type: "range",
+  },
+  {
+    default: 0,
+    key: "restTracking",
+    label: "Second word letter spacing",
+    max: 600,
+    min: -300,
+    step: 5,
+    type: "range",
+  },
+  {
+    default: 0,
+    key: "beforeTracking",
+    label: "Letter spacing before the brackets",
+    max: 600,
+    min: -300,
+    step: 5,
+    type: "range",
+    when: (v) => String(v.before ?? "").trim() !== "",
+  },
+  {
+    default: 0,
+    key: "before2Tracking",
+    label: "Letter spacing of the joined part",
+    max: 600,
+    min: -300,
+    step: 5,
     type: "range",
     when: (v) => String(v.before2 ?? "").trim() !== "",
   },
