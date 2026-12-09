@@ -2,6 +2,7 @@ import { Plus } from "lucide-react";
 import { useRef } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
+import type { BrandKitDoc } from "../../../../config/brandKit.js";
 import type { GuidePost } from "../../../../config/guideSocialPosts.js";
 import { videoInputsFor } from "../../../../config/nodes/falVideoInputs.js";
 import {
@@ -31,10 +32,13 @@ const startsFromPicture = (model: AiModel) => {
 };
 
 export function PostShots({
+  brandDoc,
   items,
   onChange,
   post,
 }: {
+  /** The kit's images, for shots that start from one. */
+  brandDoc: BrandKitDoc | null;
   items: BoardItem[];
   /** Saves the post with these shots. */
   onChange: (next: GuidePost) => Promise<void>;
@@ -88,6 +92,7 @@ export function PostShots({
         <ol className="post-shots__list">
           {shots.map((shot, index) => (
             <ShotCard
+              brandDoc={brandDoc}
               frames={frames}
               index={index}
               items={items}

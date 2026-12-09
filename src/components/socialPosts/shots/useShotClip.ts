@@ -12,6 +12,26 @@ import type { BoardItem } from "../../../types";
  * sent to the shot's model with its prompt. Minutes, so each shot says
  * where it is: `status` by shot id, while it runs.
  */
+/** The frame drawn without its words, put in the store the model reads. */
+const frameStill = async (
+  frame: BoardItem,
+  items: BoardItem[]
+): Promise<string> => {
+  const still = await renderFrameAt(
+    frame,
+    items,
+    1,
+    [],
+    (layer) => !isWordsLayer(layer)
+  );
+  const { url } = await portfolioService.uploadImageFile(
+    new File([still], "shot.png", { type: "image/png" }),
+    undefined,
+    "boards/frames"
+  );
+  return url;
+};
+
 export const useShotClip = (boardId: string, items: BoardItem[]) => {
   const [status, setStatus] = useState<ReadonlyMap<string, string>>(new Map());
   const say = (id: string, line: string | null) =>
@@ -43,18 +63,8 @@ export const useShotClip = (boardId: string, items: BoardItem[]) => {
     }
     say(shot.id, "Drawing the picture…");
     try {
-      const still = await renderFrameAt(
-        frame,
-        items,
-        1,
-        [],
-        (layer) => !isWordsLayer(layer)
-      );
-      const { url: image } = await portfolioService.uploadImageFile(
-        new File([still], "shot.png", { type: "image/png" }),
-        undefined,
-        "boards/frames"
-      );
+      // A brand image is already in the store; a frame is drawn first.
+      const image = shot.imageUrl ?? (await frameStill(frame, items));
       say(shot.id, "Sent to the model…");
       return await runClip(
         boardId,

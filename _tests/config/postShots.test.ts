@@ -31,3 +31,12 @@ it("keeps shots on a video post only", () => {
   expect(story?.shots?.[0]?.id).toBe(shot.id);
   expect(photo?.shots).toBeUndefined();
 });
+
+it("keeps a brand image a shot starts from, https only", () => {
+  const [kept, dropped] = cleanPostShots([
+    { frameId: "f1", id: "s1", imageUrl: "https://x.test/brand.jpg" },
+    { frameId: "f1", id: "s2", imageUrl: "javascript:alert(1)" },
+  ]);
+  expect(kept?.imageUrl).toBe("https://x.test/brand.jpg");
+  expect(dropped?.imageUrl).toBeUndefined();
+});

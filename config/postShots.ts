@@ -13,9 +13,14 @@ export interface PostShot {
   clip?: string;
   /** Seconds of footage: every endpoint bills by it. */
   duration: ShotSeconds;
-  /** The picture the clip starts from: a frame on the post's board. */
+  /**
+   * The frame on the post's board the clip starts from, and whose words go
+   * over it. A brand image (`imageUrl`) starts it instead when chosen.
+   */
   frameId: string;
   id: string;
+  /** A brand kit image the clip starts from, in place of the frame. */
+  imageUrl?: string;
   /** The video model (a row in Models), or "auto" for the first enabled. */
   model: string;
   /** What happens in the shot, for the model. */
@@ -36,10 +41,8 @@ const shotOf = (value: unknown): PostShot | null => {
   if (!value || typeof value !== "object") {
     return null;
   }
-  const { clip, duration, frameId, id, model, prompt } = value as Record<
-    string,
-    unknown
-  >;
+  const { clip, duration, frameId, id, imageUrl, model, prompt } =
+    value as Record<string, unknown>;
   if (
     typeof id !== "string" ||
     !ID.test(id) ||
@@ -59,6 +62,9 @@ const shotOf = (value: unknown): PostShot | null => {
       typeof prompt === "string" ? prompt.trim().slice(0, MAX_SHOT_PROMPT) : "",
     ...(typeof clip === "string" && HTTPS.test(clip.trim())
       ? { clip: clip.trim() }
+      : {}),
+    ...(typeof imageUrl === "string" && HTTPS.test(imageUrl.trim())
+      ? { imageUrl: imageUrl.trim() }
       : {}),
   };
 };

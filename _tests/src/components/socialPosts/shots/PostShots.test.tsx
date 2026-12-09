@@ -51,7 +51,14 @@ const mount = (
   document.body.append(host);
   root = createRoot(host);
   act(() =>
-    root?.render(<PostShots items={ITEMS} onChange={onChange} post={post} />)
+    root?.render(
+      <PostShots
+        brandDoc={null}
+        items={ITEMS}
+        onChange={onChange}
+        post={post}
+      />
+    )
   );
 };
 

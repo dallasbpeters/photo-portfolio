@@ -216,6 +216,7 @@ export function SocialPostRow({
         {isVideo ? (
           <VideoFields
             items={items}
+            kitId={kitId}
             onChange={onChange}
             onSound={setSound}
             owner={Boolean(onRemove)}

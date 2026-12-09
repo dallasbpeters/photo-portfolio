@@ -287,3 +287,17 @@
   gap: 0.5rem 0.75rem;
   align-items: center;
 }
+
+/* A shot that starts from a brand image: its picture, and the way back. */
+.post-shot__start {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.post-shot__thumb {
+  width: 3rem;
+  height: 3rem;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}

@@ -1,5 +1,6 @@
 import { Sparkles, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import type { BrandKitDoc } from "../../../../config/brandKit.js";
 import {
   MAX_SHOT_PROMPT,
   type PostShot,
@@ -15,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../ui/select";
+import { ShotStart } from "./ShotStart";
 import { useWordsOverlay } from "./useWordsOverlay";
 
 const AUTO = { id: "auto", label: "Default video model" };
@@ -25,6 +27,7 @@ const AUTO = { id: "auto", label: "Default video model" };
  * words over it as the video will show them.
  */
 export function ShotCard({
+  brandDoc,
   frames,
   index,
   items,
@@ -35,6 +38,8 @@ export function ShotCard({
   shot,
   status,
 }: {
+  /** The kit's images, for a shot that starts from one. */
+  brandDoc: BrandKitDoc | null;
   frames: BoardItem[];
   index: number;
   items: BoardItem[];
@@ -51,10 +56,6 @@ export function ShotCard({
   const frame = frames.find((f) => f.id === shot.frameId);
   const overlay = useWordsOverlay(frame, items);
   const choices = [AUTO, ...models];
-  const frameItems = frames.map((f) => ({
-    label: f.body?.trim() || "Untitled frame",
-    value: f.id,
-  }));
   const modelItems = choices.map((m) => ({ label: m.label, value: m.id }));
   const secondItems = SHOT_SECONDS.map((s) => ({ label: `${s} s`, value: s }));
   const busy = status !== undefined;
@@ -89,7 +90,18 @@ export function ShotCard({
             ) : null}
           </>
         ) : (
-          <p className="post-shot__empty">{status ?? "No clip yet"}</p>
+          <>
+            {shot.imageUrl ? (
+              <img
+                alt=""
+                className="post-shot__clip"
+                height={frame?.height}
+                src={shot.imageUrl}
+                width={frame?.width}
+              />
+            ) : null}
+            <p className="post-shot__empty">{status ?? "No clip yet"}</p>
+          </>
         )}
       </div>
       <div className="post-shot__edit">
@@ -105,22 +117,12 @@ export function ShotCard({
             <Trash2 aria-hidden size={14} />
           </Button>
         </div>
-        <Select
-          items={frameItems}
-          onValueChange={(id) => id && withPrompt({ frameId: id })}
-          value={shot.frameId}
-        >
-          <SelectTrigger aria-label="Starts from" tone="board">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {frameItems.map((f) => (
-              <SelectItem key={f.value} value={f.value}>
-                {f.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <ShotStart
+          brandDoc={brandDoc}
+          frames={frames}
+          onChange={(next) => withPrompt(next)}
+          shot={shot}
+        />
         <label className="social-row__field">
           <span className="social-row__label">What happens</span>
           <textarea

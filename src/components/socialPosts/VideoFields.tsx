@@ -1,5 +1,6 @@
 import type { GuidePost } from "../../../config/guideSocialPosts.js";
 import type { KitSound } from "../../../config/kitSound.js";
+import { useBrandKits } from "../../hooks/useBrandKits";
 import type { BoardItem } from "../../types";
 import { SoundPicker } from "./SoundPicker";
 import { PostShots } from "./shots/PostShots";
@@ -10,6 +11,7 @@ import { PostShots } from "./shots/PostShots";
  */
 export function VideoFields({
   items,
+  kitId,
   onChange,
   onSound,
   owner,
@@ -18,6 +20,7 @@ export function VideoFields({
   sounds,
 }: {
   items: BoardItem[];
+  kitId: string;
   onChange: (next: GuidePost) => Promise<void>;
   onSound: (url: string | undefined) => void;
   owner: boolean;
@@ -25,11 +28,18 @@ export function VideoFields({
   sound: string | undefined;
   sounds: readonly KitSound[];
 }) {
+  const { kits } = useBrandKits();
+  const brandDoc = kits.find((k) => k.id === kitId)?.resolvedDoc ?? null;
   return (
     <>
       <SoundPicker onChange={onSound} sounds={sounds} value={sound} />
       {owner ? (
-        <PostShots items={items} onChange={onChange} post={post} />
+        <PostShots
+          brandDoc={brandDoc}
+          items={items}
+          onChange={onChange}
+          post={post}
+        />
       ) : null}
     </>
   );
