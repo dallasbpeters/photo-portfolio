@@ -2,6 +2,7 @@ import "server-only";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { type DraftRow, draft, profile, user } from "@/db/schema";
+import { cleanSlots } from "@/drafts/calendar";
 import {
   DEFAULT_TOPICS,
   type Draft,
@@ -85,6 +86,7 @@ export const profileFor = async (me: {
     feeds: row?.feeds ?? [],
     name: me.name,
     never: row?.never ?? [],
+    postSlots: cleanSlots(row?.postSlots),
     role: row?.role ?? "",
     topics: row?.topics ?? DEFAULT_TOPICS,
     voiceSamples: row?.voiceSamples ?? "",

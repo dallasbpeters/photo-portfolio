@@ -36,6 +36,8 @@ export interface Profile {
   name: string;
   /** Words that must never appear in a post: names, products, prices. */
   never: string[];
+  /** Regular posting times, the queue (drafts/calendar.ts). */
+  postSlots: { day: number; time: string }[];
   role: string;
   topics: string[];
   voiceSamples: string;

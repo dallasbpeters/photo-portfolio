@@ -92,6 +92,13 @@
       "when": 1796831334817,
       "tag": "0012_scheduled_posts",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796838428448,
+      "tag": "0013_post_slots",
+      "breakpoints": true
     }
   ]
 }

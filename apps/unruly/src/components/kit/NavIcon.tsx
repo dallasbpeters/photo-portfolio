@@ -1,4 +1,5 @@
 import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
+import Calendar03Icon from "@hugeicons-pro/core-stroke-sharp/Calendar03Icon";
 import CreditCardIcon from "@hugeicons-pro/core-stroke-sharp/CreditCardIcon";
 import Logout01Icon from "@hugeicons-pro/core-stroke-sharp/Logout01Icon";
 import Mic01Icon from "@hugeicons-pro/core-stroke-sharp/Mic01Icon";
@@ -17,6 +18,7 @@ import UserGroupIcon from "@hugeicons-pro/core-stroke-sharp/UserGroupIcon";
 
 const ICONS = {
   billing: CreditCardIcon,
+  calendar: Calendar03Icon,
   desk: PencilEdit02Icon,
   feed: RssIcon,
   integrations: Plug01Icon,

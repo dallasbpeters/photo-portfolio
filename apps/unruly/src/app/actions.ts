@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { draft, profile, user } from "@/db/schema";
+import { cleanSlots } from "@/drafts/calendar";
 import { isPostUrl } from "@/drafts/postLink";
 import type { Draft, DraftStatus, PostPlace, Profile } from "@/drafts/types";
 import { requireUser } from "@/lib/auth";
@@ -280,6 +281,7 @@ export async function saveProfile(patch: Partial<Profile>): Promise<void> {
       : {}),
     ...(patch.feeds ? { feeds: feedList(patch.feeds) } : {}),
     ...(patch.never ? { never: list(patch.never) } : {}),
+    ...(patch.postSlots ? { postSlots: cleanSlots(patch.postSlots) } : {}),
     ...(patch.role === undefined ? {} : { role: words(patch.role, 120) }),
     ...(patch.topics ? { topics: list(patch.topics) } : {}),
     ...(patch.voiceSamples === undefined

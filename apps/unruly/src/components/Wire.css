@@ -86,6 +86,7 @@
   flex-direction: column-reverse;
   gap: var(--space-2, 0.25rem);
   padding: var(--space-6, 1.25rem) var(--space-8, 2rem);
+  color: var(--paper);
   background: var(--ink);
   border-top: 1px solid color-mix(in srgb, var(--paper) 18%, transparent);
 }
@@ -98,7 +99,7 @@
 .masthead__figure:nth-child(3) {
   color: var(--ink);
   background: var(--paper);
-  border-top-color: var(--paper);
+  border-top-color: var(--ink);
 }
 
 .masthead__figure dt {

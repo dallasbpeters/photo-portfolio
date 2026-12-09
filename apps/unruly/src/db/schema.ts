@@ -152,6 +152,14 @@ export const profile = pgTable("profile", {
   feeds: jsonb("feeds").$type<string[]>().notNull().default([]),
   /** Words that must never appear in a post. */
   never: jsonb("never").$type<string[]>().notNull().default([]),
+  /**
+   * The author's regular posting times (drafts/calendar.ts PostSlot): the
+   * queue "Add to queue" fills, as Buffer has it.
+   */
+  postSlots: jsonb("post_slots")
+    .$type<{ day: number; time: string }[]>()
+    .notNull()
+    .default([]),
   role: text("role").notNull().default(""),
   topics: jsonb("topics").$type<string[]>().notNull().default([]),
   updatedAt: stamp("updated_at").notNull().defaultNow(),

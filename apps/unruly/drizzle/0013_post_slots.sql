@@ -1,0 +1,1 @@
+ALTER TABLE "profile" ADD COLUMN "post_slots" jsonb DEFAULT '[]'::jsonb NOT NULL;

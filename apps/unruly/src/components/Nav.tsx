@@ -23,6 +23,12 @@ const NAV: NavItem[] = [
     match: ["/desk", "/drafts"],
   },
   {
+    href: "/calendar",
+    icon: "calendar",
+    label: "Calendar",
+    match: ["/calendar"],
+  },
+  {
     href: "/published",
     icon: "published",
     label: "Published",

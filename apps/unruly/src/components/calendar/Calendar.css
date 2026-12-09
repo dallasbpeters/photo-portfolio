@@ -1,0 +1,194 @@
+/* The content calendar: the weeks on the left, what's ready and the
+   posting times on the right. Flat selectors, as everywhere here. */
+
+.calendar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18rem;
+  gap: var(--space-8, 1.5rem);
+  align-items: start;
+}
+
+.calendar__main,
+.calendar__side {
+  display: grid;
+  gap: var(--space-6, 1rem);
+}
+
+.calendar__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4, 0.75rem);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.cal-grid__head {
+  padding: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  background: var(--sunk);
+}
+
+.cal-day {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-height: 14rem;
+  padding: 0.5rem;
+  background: var(--surface);
+}
+
+.cal-grid[data-view="month"] .cal-day {
+  min-height: 7rem;
+}
+
+.cal-day[data-past="true"],
+.cal-day[data-other="true"] {
+  background: var(--sunk);
+}
+
+.cal-day__date {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.cal-day[data-today="true"] .cal-day__date {
+  color: var(--ink);
+}
+
+.cal-item {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0.375rem 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text);
+  text-decoration: none;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) / 2);
+}
+
+.cal-item--scheduled {
+  cursor: grab;
+  background: var(--paper);
+  border-color: var(--line-strong);
+}
+
+.cal-item--scheduled:hover {
+  border-color: var(--ink);
+}
+
+.cal-item--posted {
+  color: var(--muted);
+  background: var(--sunk);
+}
+
+.cal-item--open {
+  color: var(--muted);
+  border-style: dashed;
+}
+
+.cal-item__time {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.cal-item__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ready__list,
+.times__list {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.ready__item {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.625rem 0.75rem;
+  cursor: grab;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.ready__text {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.ready__queue {
+  justify-self: start;
+  padding: 0;
+  font: inherit;
+  font-size: 0.8125rem;
+  color: var(--ink);
+  text-decoration: underline;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.ready__queue:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.times {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.times__slot {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.875rem;
+}
+
+.times__at {
+  font-variant-numeric: tabular-nums;
+}
+
+.times__add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.times__add .input {
+  width: auto;
+}
+
+@media (max-width: 960px) {
+  .calendar {
+    grid-template-columns: 1fr;
+  }
+
+  .cal-day {
+    min-height: 8rem;
+  }
+}
