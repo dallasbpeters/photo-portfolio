@@ -1,4 +1,4 @@
-import { Download, ExternalLink, Trash2 } from "lucide-react";
+import { Clapperboard, Download, ExternalLink, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -30,6 +30,7 @@ import {
 import { PostToAccount } from "./PostToAccount";
 import { SoundPicker } from "./SoundPicker";
 import { frameWords, saveFrameWords } from "./socialPostEdits";
+import { usePostVideo } from "./usePostVideo";
 
 /**
  * One post in the Social posts manager: its preview as the platform shows
@@ -100,8 +101,8 @@ export function SocialPostRow({
   const wordsChanged = [...edits].some(
     ([id, body]) => words.find((w) => w.id === id)?.body !== body
   );
-  const video = isVideoPlatform(platform);
-  const soundChanged = video && sound !== post.sound;
+  const isVideo = isVideoPlatform(platform);
+  const soundChanged = isVideo && sound !== post.sound;
   const postChanged =
     platform !== post.platform ||
     caption.trim() !== (post.caption ?? "") ||
@@ -122,7 +123,7 @@ export function SocialPostRow({
           ...post,
           caption: caption.trim(),
           platform,
-          sound: video ? sound : undefined,
+          sound: isVideo ? sound : undefined,
         });
       }
       toast.success("Saved: the guide and the board show it now");
@@ -147,6 +148,20 @@ export function SocialPostRow({
       toast.error(e instanceof Error ? e.message : "Couldn't draw the picture");
     } finally {
       setBusy(false);
+    }
+  };
+
+  const video = usePostVideo();
+  const downloadVideo = async () => {
+    if (!frame) {
+      return;
+    }
+    const made = await video.make(frame, items, sound);
+    if (made) {
+      const name = `${post.platform}-${frame.body ?? "post"}`
+        .replace(FILE_SAFE, "-")
+        .toLowerCase();
+      saveFile(made, `${name}.mp4`);
     }
   };
 
@@ -198,7 +213,7 @@ export function SocialPostRow({
             </SelectContent>
           </Select>
         </div>
-        {video ? (
+        {isVideo ? (
           <SoundPicker onChange={setSound} sounds={sounds} value={sound} />
         ) : null}
         <label className="social-row__field">
@@ -251,6 +266,19 @@ export function SocialPostRow({
           >
             <Download aria-hidden size={14} /> PNG
           </Button>
+          {isVideo ? (
+            <Button
+              disabled={!frame || busy || video.progress !== null}
+              onClick={() => void downloadVideo()}
+              size="sm"
+              variant="outline"
+            >
+              <Clapperboard aria-hidden size={14} />
+              {video.progress === null
+                ? "Video"
+                : `Making video ${video.progress}%`}
+            </Button>
+          ) : null}
           {onRemove ? (
             <>
               <Button
