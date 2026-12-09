@@ -366,7 +366,11 @@ export function KitEditor({
           "Shaders",
           <BrandKitShaders doc={doc} effective={effective} onChange={setDoc} />
         )}
-        {block("film", "Film", <BrandKitFilm doc={doc} onChange={setDoc} />)}
+        {block(
+          "film",
+          "Film",
+          <BrandKitFilm doc={doc} kit={kit} onChange={setDoc} />
+        )}
         {block(
           "sounds",
           "Sounds",

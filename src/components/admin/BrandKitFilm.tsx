@@ -5,6 +5,7 @@ import type { BrandKitDoc } from "../../../config/brandKit.js";
 import { VIDEO_UPLOAD_TYPES } from "../../../config/uploads.js";
 import { uploadClip } from "../../boards/io/uploadClip";
 import { Button } from "../ui/button";
+import { BrandKitFilmRender } from "./BrandKitFilmRender";
 
 const EXTENSION = /\.[^.]+$/;
 
@@ -22,9 +23,12 @@ const uploadLabel = (progress: number | null, has: boolean) => {
  */
 export function BrandKitFilm({
   doc,
+  kit,
   onChange,
 }: {
   doc: BrandKitDoc;
+  /** For a kit whose film can be rendered again (config/kitFilms.ts). */
+  kit?: { id: string; name: string };
   onChange: (next: BrandKitDoc) => void;
 }) {
   const [progress, setProgress] = useState<number | null>(null);
@@ -99,6 +103,22 @@ export function BrandKitFilm({
           {uploadLabel(progress, film !== null)}
         </Button>
       </div>
+      {kit ? (
+        <BrandKitFilmRender
+          currentUrl={film?.url ?? null}
+          kitId={kit.id}
+          kitName={kit.name}
+          onDone={(next) =>
+            onChange({
+              ...latest.current,
+              film: {
+                label: latest.current.film?.label || next.label,
+                url: next.url,
+              },
+            })
+          }
+        />
+      ) : null}
       <input
         accept={VIDEO_UPLOAD_TYPES.join(",")}
         hidden

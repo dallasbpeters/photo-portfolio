@@ -14,7 +14,8 @@ import { handleCors } from "./_lib/cors.js";
  * Print jobs (a sheet too big to post, see printTransport.ts) are plain text;
  * brand fonts are font files and the stylesheet that declares them
  * (config/fontUpload.ts); kit sound tracks are audio (config/uploads.ts);
- * everything else is a picture or a clip.
+ * film bundles are packed Remotion projects (config/kitFilms.ts); everything
+ * else is a picture or a clip.
  */
 export const typesFor = (pathname: string): string[] => {
   if (pathname.startsWith("print-jobs/")) {
@@ -25,6 +26,10 @@ export const typesFor = (pathname: string): string[] => {
   }
   if (pathname.startsWith(`${SOUND_UPLOAD_PREFIX}/`)) {
     return [...AUDIO_UPLOAD_TYPES];
+  }
+  // A brand film's Remotion project, packed, for api/brand-kits/film-render.ts.
+  if (pathname.startsWith("film-bundles/")) {
+    return ["application/gzip", "application/x-gzip"];
   }
   return [...UPLOAD_TYPES];
 };
