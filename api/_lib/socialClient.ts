@@ -134,10 +134,24 @@ const savePost = async (sql: Sql, kitId: string, input: Json) => {
     typeof next.caption === "string"
       ? next.caption.slice(0, MAX_CAPTION)
       : was.caption;
+  // A client picks a track only from the kit's own (licensed for it); null
+  // or "" takes the track off.
+  const tracks = new Set((kit.resolvedDoc.sounds ?? []).map((t) => t.url));
+  const { sound: asked } = next;
+  let { sound } = was;
+  if (asked === null || asked === "") {
+    sound = undefined;
+  } else if (typeof asked === "string") {
+    if (!tracks.has(asked)) {
+      return fail(400, "That track isn't in this brand kit");
+    }
+    sound = asked;
+  }
   const socialPosts = withPost(kit.doc.socialPosts, was, {
     ...was,
     caption,
     platform,
+    sound,
   });
   await writeKitVersion(
     sql,

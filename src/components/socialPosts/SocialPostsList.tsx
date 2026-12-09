@@ -5,6 +5,7 @@ import {
   type GuidePost,
   postKey,
 } from "../../../config/guideSocialPosts.js";
+import type { KitSound } from "../../../config/kitSound.js";
 import { Input } from "../ui/input";
 import {
   Select,
@@ -31,6 +32,7 @@ export function SocialPostsList({
   onRemove,
   posts,
   saveWords,
+  sounds = [],
   tools,
 }: {
   /** Shown under the tools: the owner's "Add a post" panel when open. */
@@ -45,6 +47,8 @@ export function SocialPostsList({
     post: GuidePost,
     edits: ReadonlyMap<string, string>
   ) => Promise<unknown>;
+  /** The kit's sound tracks, for video posts to pick from. */
+  sounds?: readonly KitSound[];
   /** More controls at the end of the tools row. */
   tools?: ReactNode;
 }) {
@@ -121,6 +125,7 @@ export function SocialPostsList({
             saveWords={
               saveWords ? (edits) => saveWords(post, edits) : undefined
             }
+            sounds={sounds}
           />
         ))}
       </div>

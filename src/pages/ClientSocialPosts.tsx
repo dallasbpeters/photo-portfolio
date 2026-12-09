@@ -79,13 +79,19 @@ export function ClientSocialPosts({ token }: { token: string }) {
             empty="No social posts yet."
             kitId={kit.id}
             onChange={async (post, next) => {
-              const saved = await clientSocialApi.savePost(token, post, next);
+              // null takes a track off: undefined would leave it as it was.
+              const saved = await clientSocialApi.savePost(token, post, {
+                caption: next.caption,
+                platform: next.platform,
+                sound: next.sound ?? null,
+              });
               await mutate(saved, { revalidate: false });
             }}
             posts={posts}
             saveWords={(post, edits) =>
               clientSocialApi.saveWords(token, post, edits)
             }
+            sounds={kit.resolvedDoc.sounds ?? []}
           />
         </main>
       </SavedSocialBrand.Provider>

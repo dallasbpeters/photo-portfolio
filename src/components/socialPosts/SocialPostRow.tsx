@@ -7,8 +7,10 @@ import {
   GUIDE_PLATFORMS,
   type GuidePlatform,
   type GuidePost,
+  isVideoPlatform,
   MAX_CAPTION,
 } from "../../../config/guideSocialPosts.js";
+import type { KitSound } from "../../../config/kitSound.js";
 import { renderFrameAt } from "../../boards/io/frameRender";
 import { readPostBoard } from "../../services/socialPostService";
 import { useConfirm } from "../admin/ConfirmProvider";
@@ -26,6 +28,7 @@ import {
   SelectValue,
 } from "../ui/select";
 import { PostToAccount } from "./PostToAccount";
+import { SoundPicker } from "./SoundPicker";
 import { frameWords, saveFrameWords } from "./socialPostEdits";
 
 /**
@@ -58,6 +61,7 @@ export function SocialPostRow({
   onRemove,
   post,
   saveWords = (edits) => saveFrameWords(post.boardId, edits),
+  sounds = [],
 }: {
   kitId: string;
   /** Saves the post as changed (platform, caption). */
@@ -67,6 +71,8 @@ export function SocialPostRow({
   post: GuidePost;
   /** Saves new words onto the frame's layers. */
   saveWords?: (edits: ReadonlyMap<string, string>) => Promise<unknown>;
+  /** The kit's sound tracks, for a video post to pick from. */
+  sounds?: readonly KitSound[];
 }) {
   const { confirm } = useConfirm();
   // The same key as the preview, so the board loads once.
@@ -81,21 +87,26 @@ export function SocialPostRow({
 
   const [platform, setPlatform] = useState<GuidePlatform>(post.platform);
   const [caption, setCaption] = useState(post.caption ?? "");
+  const [sound, setSound] = useState(post.sound);
   const [edits, setEdits] = useState<Map<string, string>>(new Map());
   const [busy, setBusy] = useState(false);
   // A save elsewhere (the canvas, another tab) shows here when nothing is typed.
   useEffect(() => {
     setPlatform(post.platform);
     setCaption(post.caption ?? "");
-  }, [post.platform, post.caption]);
+    setSound(post.sound);
+  }, [post.platform, post.caption, post.sound]);
 
   const wordsChanged = [...edits].some(
     ([id, body]) => words.find((w) => w.id === id)?.body !== body
   );
-  const changed =
+  const video = isVideoPlatform(platform);
+  const soundChanged = video && sound !== post.sound;
+  const postChanged =
     platform !== post.platform ||
     caption.trim() !== (post.caption ?? "") ||
-    wordsChanged;
+    soundChanged;
+  const changed = postChanged || wordsChanged;
   const title = postTitle(GUIDE_PLATFORMS[post.platform], frame?.body);
 
   const save = async () => {
@@ -106,11 +117,13 @@ export function SocialPostRow({
         setEdits(new Map());
         await mutate();
       }
-      if (
-        platform !== post.platform ||
-        caption.trim() !== (post.caption ?? "")
-      ) {
-        await onChange({ ...post, caption: caption.trim(), platform });
+      if (postChanged) {
+        await onChange({
+          ...post,
+          caption: caption.trim(),
+          platform,
+          sound: video ? sound : undefined,
+        });
       }
       toast.success("Saved: the guide and the board show it now");
     } catch (e) {
@@ -185,6 +198,9 @@ export function SocialPostRow({
             </SelectContent>
           </Select>
         </div>
+        {video ? (
+          <SoundPicker onChange={setSound} sounds={sounds} value={sound} />
+        ) : null}
         <label className="social-row__field">
           <span className="social-row__label">
             Caption

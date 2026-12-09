@@ -148,6 +148,7 @@ function OwnerSocialPosts() {
               }
             }}
             posts={posts}
+            sounds={kit.resolvedDoc.sounds ?? []}
             tools={
               <Button
                 aria-expanded={adding}

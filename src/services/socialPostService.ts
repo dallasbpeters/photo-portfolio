@@ -199,7 +199,7 @@ export const clientSocialApi = {
   savePost: (
     token: string,
     post: PostRef,
-    next: Pick<GuidePost, "caption" | "platform">
+    next: Pick<GuidePost, "caption" | "platform"> & { sound?: string | null }
   ): Promise<BrandKit & { slug: string }> =>
     clientCall(
       token,

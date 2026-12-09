@@ -18,7 +18,29 @@ export interface GuidePost {
   caption?: string;
   frameId: string;
   platform: GuidePlatform;
+  /**
+   * A video post's sound track: the address of one of its brand kit's
+   * tracks (config/kitSound.ts). Only on a video platform.
+   */
+  sound?: string;
 }
+
+/** The platforms a post goes out on as a video, with a sound track. */
+export const VIDEO_PLATFORMS: readonly GuidePlatform[] = [
+  "instagram-story",
+  "tiktok-post",
+];
+
+export const isVideoPlatform = (platform: GuidePlatform): boolean =>
+  VIDEO_PLATFORMS.includes(platform);
+
+const HTTPS = /^https:\/\/\S{1,2000}$/;
+
+/** A sound address as stored: an https link, or none. */
+export const cleanSound = (value: unknown): string | undefined =>
+  typeof value === "string" && HTTPS.test(value.trim())
+    ? value.trim()
+    : undefined;
 
 /** Instagram's caption limit, the longest of the platforms shown. */
 export const MAX_CAPTION = 2200;
@@ -33,7 +55,7 @@ export function cleanGuidePosts(value: unknown): GuidePost[] {
     if (!item || typeof item !== "object") {
       continue;
     }
-    const { boardId, caption, frameId, platform } = item;
+    const { boardId, caption, frameId, platform, sound } = item;
     if (
       typeof boardId !== "string" ||
       !ID.test(boardId) ||
@@ -46,11 +68,15 @@ export function cleanGuidePosts(value: unknown): GuidePost[] {
     }
     const words =
       typeof caption === "string" ? caption.trim().slice(0, MAX_CAPTION) : "";
+    const track = isVideoPlatform(platform as GuidePlatform)
+      ? cleanSound(sound)
+      : undefined;
     const post: GuidePost = {
       boardId,
       frameId,
       platform: platform as GuidePlatform,
       ...(words ? { caption: words } : {}),
+      ...(track ? { sound: track } : {}),
     };
     posts.set(postKey(post), post);
   }
@@ -67,6 +93,9 @@ export const withPost = (
   const to = postKey(next);
   const kept = posts.filter((p) => postKey(p) !== from && postKey(p) !== to);
   const at = posts.findIndex((p) => postKey(p) === from);
+  const track = isVideoPlatform(next.platform)
+    ? cleanSound(next.sound)
+    : undefined;
   const clean: GuidePost = {
     boardId: next.boardId,
     frameId: next.frameId,
@@ -74,6 +103,7 @@ export const withPost = (
     ...(next.caption?.trim()
       ? { caption: next.caption.trim().slice(0, MAX_CAPTION) }
       : {}),
+    ...(track ? { sound: track } : {}),
   };
   const place = Math.max(0, Math.min(at < 0 ? kept.length : at, kept.length));
   return [...kept.slice(0, place), clean, ...kept.slice(place)];
