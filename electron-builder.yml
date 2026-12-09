@@ -13,6 +13,10 @@ files:
   - "!node_modules/**/*"
 icon: electron/icon.png
 mac:
+  # The Icon Composer icon (Liquid Glass), compiled by Xcode's actool into
+  # the app's Assets.car and icns. icon.png above is a flat copy of it, for
+  # the dev dock and anything that can't read a .icon.
+  icon: electron/icon.icon
   category: public.app-category.photography
   # Developer ID, for distribution outside the App Store. Only this cert in
   # the keychain can sign for distribution; the app ships signed as RoleModel.
