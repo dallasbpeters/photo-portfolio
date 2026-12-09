@@ -107,16 +107,12 @@
 .brand-kit__swatches {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--spacing);
 }
 
 .brand-kit__swatch {
   display: block;
-  width: calc(var(--spacing) * 7);
+  width: calc(var(--spacing) * 3);
   height: calc(var(--spacing) * 7);
-  border: var(--border-hairline) solid
-    color-mix(in oklch, #fff 15%, transparent);
-  border-radius: var(--radius-control);
 }
 
 /*
