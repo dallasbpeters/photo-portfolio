@@ -14,7 +14,7 @@ import {
   MASK_SOURCE_PREFIX,
   masksToGroups,
 } from "./svgMasks";
-import { tidySvg, titleOf } from "./svgTidy";
+import { formatSvg, serializeSvg, tidySvg, titleOf } from "./svgTidy";
 
 /**
  * The SVG editor's document: one SVG held in a paper.js scope, with the
@@ -1085,6 +1085,6 @@ export class SvgEditorEngine {
     // Blur, grain, dither and posterize, as real filters (effects.ts).
     writeFilters(element);
     tidySvg(element, this.name);
-    return groupsToMasks(new XMLSerializer().serializeToString(element));
+    return formatSvg(groupsToMasks(serializeSvg(element)));
   }
 }

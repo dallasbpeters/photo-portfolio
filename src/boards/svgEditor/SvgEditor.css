@@ -711,3 +711,45 @@
 .svg-editor-menu__hint {
   color: color-mix(in oklch, var(--board-ink) 50%, transparent);
 }
+
+/* The selection's box over the canvas, a group included: drawn here, never
+   into the drawing, so it can't be saved. The box ignores the pointer;
+   only its handles take it. */
+.svg-editor__selection {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  outline: 1px solid var(--color-selection, #2f6bff);
+}
+
+.svg-editor__selection-handle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  pointer-events: auto;
+  background: var(--color-board-surface);
+  border: 1.5px solid var(--color-selection, #2f6bff);
+  border-radius: 2px;
+  transform: translate(-50%, -50%);
+}
+
+.svg-editor__selection-handle--topLeft,
+.svg-editor__selection-handle--bottomRight {
+  cursor: nwse-resize;
+}
+
+.svg-editor__selection-handle--topRight,
+.svg-editor__selection-handle--bottomLeft {
+  cursor: nesw-resize;
+}
+
+.svg-editor__selection-handle--topCenter,
+.svg-editor__selection-handle--bottomCenter {
+  cursor: ns-resize;
+}
+
+.svg-editor__selection-handle--leftCenter,
+.svg-editor__selection-handle--rightCenter {
+  cursor: ew-resize;
+}

@@ -15,6 +15,8 @@
  * name and writes the name back as the id, which is what carries these.
  */
 
+import { restoreGroupMarks } from "./svgTidy";
+
 const SVG_NS = "http://www.w3.org/2000/svg";
 export const MASK_PREFIX = "svgedit-mask-";
 export const MASK_SOURCE_PREFIX = "svgedit-mask-src-";
@@ -61,7 +63,9 @@ const group = (doc: Document, id: string): Element => {
 };
 
 /** Every `<mask>` use turned into named groups the editor keeps. */
-export const masksToGroups = (svg: string): string => {
+export const masksToGroups = (saved: string): string => {
+  // Groups made in the editor come back as groups (svgTidy writes them).
+  const svg = restoreGroupMarks(saved);
   const doc = parse(svg);
   if (doc.querySelector("parsererror")) {
     return svg;

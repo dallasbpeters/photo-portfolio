@@ -23,6 +23,29 @@ const OPPOSITE = {
 } as const;
 type Corner = keyof typeof OPPOSITE;
 
+/** A side's middle, the side opposite it, and the one way it stretches. */
+export const SIDES = {
+  bottomCenter: { axis: "y", opposite: "topCenter" },
+  leftCenter: { axis: "x", opposite: "rightCenter" },
+  rightCenter: { axis: "x", opposite: "leftCenter" },
+  topCenter: { axis: "y", opposite: "bottomCenter" },
+} as const;
+export type Side = keyof typeof SIDES;
+export type BoxHandle = Corner | Side;
+export const CORNER_HANDLES = Object.keys(OPPOSITE) as Corner[];
+
+/** Where a handle pulls from: the point opposite it, and its one axis. */
+export const handleAnchor = (
+  box: paper.Rectangle,
+  handle: BoxHandle
+): { axis: "x" | "y" | null; from: paper.Point } =>
+  handle in SIDES
+    ? {
+        axis: SIDES[handle as Side].axis,
+        from: box[SIDES[handle as Side].opposite] as paper.Point,
+      }
+    : { axis: null, from: box[OPPOSITE[handle as Corner]] as paper.Point };
+
 /* ------------------------------------------------- keep proportions */
 
 const listeners = new Set<() => void>();
@@ -93,14 +116,15 @@ export const grabCorner = (
 
 /** The box from the fixed corner to the pointer, in proportion or not. */
 const scaleTarget = (
-  event: paper.ToolEvent,
+  point: paper.Point,
+  shift: boolean,
   from: paper.Point,
   start: paper.Rectangle
 ): paper.Rectangle => {
-  const d = event.point.subtract(from);
-  const inProportion = keep !== Boolean(event.modifiers.shift);
+  const d = point.subtract(from);
+  const inProportion = keep !== shift;
   if (!inProportion || start.width === 0 || start.height === 0) {
-    return new paper.Rectangle(from, event.point);
+    return new paper.Rectangle(from, point);
   }
   const factor = Math.max(
     Math.abs(d.x) / start.width,
@@ -121,12 +145,54 @@ export const scaleSelection = (
   event: paper.ToolEvent,
   from: paper.Point,
   start: paper.Rectangle
+) =>
+  scaleSelectionTo(engine, {
+    from,
+    point: event.point,
+    shift: Boolean(event.modifiers.shift),
+    start,
+  });
+
+/**
+ * Scales the selection so its whole box reaches `point` from the fixed
+ * `from`. With an `axis` (a side's handle) only that way, the other kept.
+ */
+export const scaleSelectionTo = (
+  engine: SvgEditorEngine,
+  {
+    axis = null,
+    from,
+    point,
+    shift,
+    start,
+  }: {
+    axis?: "x" | "y" | null;
+    from: paper.Point;
+    point: paper.Point;
+    shift: boolean;
+    start: paper.Rectangle;
+  }
 ) => {
   const current = selectionBox(engine);
   if (!current) {
     return;
   }
-  const target = scaleTarget(event, from, start);
+  if (axis) {
+    const reach = Math.abs(axis === "x" ? point.x - from.x : point.y - from.y);
+    const size = axis === "x" ? current.width : current.height;
+    if (reach < MIN_SCALE_SIZE || size < MIN_SCALE_SIZE) {
+      return;
+    }
+    for (const item of engine.selectedTop) {
+      item.scale(
+        axis === "x" ? reach / size : 1,
+        axis === "y" ? reach / size : 1,
+        from
+      );
+    }
+    return;
+  }
+  const target = scaleTarget(point, shift, from, start);
   if (
     current.width < MIN_SCALE_SIZE ||
     current.height < MIN_SCALE_SIZE ||

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { tidySvg, titleOf } from "../../../../src/boards/svgEditor/svgTidy";
+import {
+  formatSvg,
+  restoreGroupMarks,
+  tidySvg,
+  titleOf,
+} from "../../../../src/boards/svgEditor/svgTidy";
 
 const parse = (svg: string) =>
   new DOMParser().parseFromString(svg, "image/svg+xml")
@@ -11,14 +16,10 @@ describe("tidySvg", () => {
       `<svg xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="none" stroke-width="none" font-size="none" stroke-dasharray="" style="mix-blend-mode: normal"><path d="M0 0H1" fill="#020402" stroke="none" stroke-width="1.6" stroke-linejoin="round"/><path d="M0 0H1" fill="#00ab8b" stroke="#00ab8b" stroke-width="0.79"/></g></svg>`
     );
     tidySvg(root, null);
-    const group = root.querySelector("g");
-    expect(group?.getAttribute("fill")).toBe("none");
-    expect(group?.getAttribute("stroke")).toBe("none");
-    expect(group?.hasAttribute("stroke-width")).toBe(false);
-    expect(group?.hasAttribute("font-size")).toBe(false);
-    expect(group?.hasAttribute("stroke-dasharray")).toBe(false);
-    expect(group?.hasAttribute("style")).toBe(false);
+    // Every shape sets its own paint, so the group says nothing and goes.
+    expect(root.querySelector("g")).toBeNull();
     const [plain, stroked] = root.querySelectorAll("path");
+    expect(plain?.hasAttribute("stroke")).toBe(false);
     expect(plain?.getAttribute("fill")).toBe("#020402");
     expect(plain?.hasAttribute("stroke-width")).toBe(false);
     expect(plain?.hasAttribute("stroke-linejoin")).toBe(false);
@@ -74,5 +75,42 @@ describe("tidySvg", () => {
     expect(text.startsWith('<svg xmlns="http://www.w3.org/2000/svg"')).toBe(
       true
     );
+  });
+});
+
+describe("the saved file", () => {
+  it("drops SVG's own defaults and paper's notes, and keeps a made group", () => {
+    const root = parse(
+      `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1"><g fill="none" fill-rule="nonzero" stroke="none" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="10" stroke-width="1"><g><g data-paper-data='{"grouped":true}'><path d="M0 0H1" fill="#f00"/><path d="M0 0H1" fill="#00f" stroke="#000"/><text data-font-ref="Inter" data-paper-data='{"fontRef":"Inter"}' fill="#000" font-weight="400" text-anchor="start">Hi</text></g></g></g></svg>`
+    );
+    tidySvg(root, null);
+    expect(root.hasAttribute("version")).toBe(false);
+    expect(root.hasAttribute("xmlns:xlink")).toBe(false);
+    const groups = root.querySelectorAll("g");
+    expect(groups).toHaveLength(1);
+    expect(groups[0]?.hasAttribute("data-group")).toBe(true);
+    expect(root.querySelector("[data-paper-data]")).toBeNull();
+    const [, stroked] = root.querySelectorAll("path");
+    expect(stroked?.getAttribute("stroke-miterlimit")).toBe("10");
+    const text = root.querySelector("text");
+    expect(text?.hasAttribute("font-weight")).toBe(false);
+    expect(text?.getAttribute("data-font-ref")).toBe("Inter");
+  });
+
+  it("indents the file and leaves text content alone", () => {
+    const out = formatSvg(
+      `<svg xmlns="http://www.w3.org/2000/svg"><g data-group=""><path d="M0 0"/><text>Hi  <tspan>there</tspan></text></g></svg>`
+    );
+    expect(out).toBe(
+      `<svg xmlns="http://www.w3.org/2000/svg">\n  <g data-group="">\n    <path d="M0 0"/>\n    <text>Hi  <tspan>there</tspan></text>\n  </g>\n</svg>\n`
+    );
+  });
+
+  it("reads a saved group mark back as paper's", () => {
+    const out = restoreGroupMarks(
+      `<svg xmlns="http://www.w3.org/2000/svg"><g data-group=""><path d="M0 0"/></g></svg>`
+    );
+    expect(out).toContain(`data-paper-data="{&quot;grouped&quot;:true}"`);
+    expect(out).not.toContain("data-group");
   });
 });
