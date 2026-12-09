@@ -59,6 +59,8 @@ export const useShotClip = (boardId: string, items: BoardItem[]) => {
       return await runClip(
         boardId,
         {
+          // Stories and TikTok are vertical: asked for where the model takes it.
+          aspect: "9:16",
           duration: shot.duration,
           inputs: { image },
           model: shot.model,

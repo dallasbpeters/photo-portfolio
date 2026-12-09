@@ -28,10 +28,14 @@ export interface VideoSubmitInputs {
 
 /** One submission: the node's settings and whatever is wired into it. */
 export interface VideoSubmit {
+  /** "9:16" and the like, or "auto"; the server sends it only where taken. */
+  aspect?: string;
   duration: string;
   inputs: VideoSubmitInputs;
   model: string;
   prompt: string;
+  /** "1080p" and the like, or "auto". */
+  resolution?: string;
 }
 
 export interface VideoProgress {

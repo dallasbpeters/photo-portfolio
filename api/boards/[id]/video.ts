@@ -121,7 +121,8 @@ const submit = async (
         { id: known.id, imageParam: known.image_param },
         media,
         prompt,
-        duration
+        duration,
+        { aspect: body.aspect, resolution: body.resolution }
       )
     );
     return res.status(200).json(receipt);

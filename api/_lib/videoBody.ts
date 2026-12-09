@@ -7,6 +7,7 @@ import {
   videoInputsFor,
 } from "../../config/nodes/falVideoInputs.js";
 import { durationValueFor } from "../../config/nodes/videoDuration.js";
+import { videoFormatFields } from "../../config/nodes/videoFormat.js";
 import { parsePublicHttpUrl } from "./httpUrl.js";
 
 /**
@@ -25,10 +26,14 @@ import { parsePublicHttpUrl } from "./httpUrl.js";
 
 /** What arrives in the submit request, unvalidated. */
 export interface VideoRequest {
+  /** The shape asked for ("9:16"), sent only where the endpoint takes it. */
+  aspect?: unknown;
   duration?: unknown;
   imageUrl?: unknown;
   inputs?: unknown;
   prompt?: unknown;
+  /** The quality asked for ("1080p"), sent only where the endpoint takes it. */
+  resolution?: unknown;
 }
 
 /** The wired media, every URL checked to be public http(s). */
@@ -146,7 +151,8 @@ export const videoBodyFor = (
   model: { id: string; imageParam: string },
   media: VideoMedia,
   prompt: string,
-  duration: string
+  duration: string,
+  format: { aspect?: unknown; resolution?: unknown } = {}
 ): Record<string, unknown> => {
   // The length in the endpoint's own vocabulary and its own type, or nothing
   // when it declares no duration. See config/nodes/videoDuration.ts.
@@ -158,5 +164,6 @@ export const videoBodyFor = (
     // `prompt` is a 422 on the endpoints that declare no such field.
     ...(prompt && takesPrompt ? { prompt } : {}),
     ...(seconds === null ? {} : { duration: seconds }),
+    ...videoFormatFields(model.id, format),
   };
 };
