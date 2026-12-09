@@ -75,7 +75,9 @@ export function SharedPage() {
       <main className="admin-page__main">
         <ConfirmProvider>
           {state === "checking" ? (
-            <p className="admin-page__checking-note">Checking…</p>
+            <p className="admin-page__checking-note">
+              Something is taking a long time. Hunting for what that might be...
+            </p>
           ) : null}
           {state === "client" ? (
             <div className="admin-page__member">

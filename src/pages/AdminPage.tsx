@@ -167,7 +167,9 @@ export function AdminPage() {
   if (authState === "checking") {
     return (
       <div className="page admin-page__checking">
-        <p className="admin-page__checking-note">Checking…</p>
+        <p className="admin-page__checking-note">
+          Something is taking a long time. Hunting for what that might be...
+        </p>
       </div>
     );
   }
