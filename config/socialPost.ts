@@ -22,6 +22,8 @@ export interface SocialNetwork {
   /** The Social posts kind that goes out on it ("instagram-post"). */
   kind: GuidePlatform;
   label: string;
+  /** It goes out as a video (an MP4 the page makes), not a picture. */
+  video?: boolean;
 }
 
 /** Networks a still picture can be posted to, each with its post kind. */
@@ -31,6 +33,21 @@ export const SOCIAL_NETWORKS: SocialNetwork[] = [
     id: "instagram",
     kind: "instagram-post",
     label: "Instagram",
+  },
+  // A Story: the same Instagram account, a video, with no caption.
+  {
+    captionMax: 2200,
+    id: "instagram",
+    kind: "instagram-story",
+    label: "Instagram Stories",
+    video: true,
+  },
+  {
+    captionMax: 2200,
+    id: "tiktok",
+    kind: "tiktok-post",
+    label: "TikTok",
+    video: true,
   },
   {
     captionMax: 63_206,
@@ -61,6 +78,54 @@ export const SOCIAL_NETWORKS: SocialNetwork[] = [
 
 export const networkOf = (id: unknown): SocialNetwork | undefined =>
   SOCIAL_NETWORKS.find((n) => n.id === id);
+
+/** Each network once, for connecting an account (a Story is Instagram's). */
+export const CONNECT_NETWORKS: SocialNetwork[] = SOCIAL_NETWORKS.filter(
+  (n, i, all) => all.findIndex((m) => m.id === n.id) === i
+);
+
+/** Who a TikTok post is shown to, as TikTok names it. */
+export const TIKTOK_PRIVACY = [
+  { id: "PUBLIC_TO_EVERYONE", label: "Everyone" },
+  { id: "MUTUAL_FOLLOW_FRIENDS", label: "Friends" },
+  { id: "FOLLOWER_OF_CREATOR", label: "Followers" },
+  { id: "SELF_ONLY", label: "Only me" },
+] as const;
+
+export type TikTokPrivacy = (typeof TIKTOK_PRIVACY)[number]["id"];
+
+/**
+ * What TikTok makes the poster choose for each video: who sees it, what
+ * others may do with it, and that they agree to TikTok's music terms. None
+ * has a default here: TikTok requires them chosen.
+ */
+export interface TikTokChoices {
+  allowComment: boolean;
+  allowDuet: boolean;
+  allowStitch: boolean;
+  /** Made with an AI video model: TikTok asks for it to be said. */
+  madeWithAi: boolean;
+  privacy: TikTokPrivacy;
+}
+
+const tiktokOf = (value: unknown): TikTokChoices | null => {
+  if (!value || typeof value !== "object") {
+    return null;
+  }
+  const v = value as Record<string, unknown>;
+  const privacy = TIKTOK_PRIVACY.find((p) => p.id === v.privacy)?.id;
+  // The poster agreed to TikTok's terms; without it TikTok refuses the post.
+  if (!privacy || v.consent !== true) {
+    return null;
+  }
+  return {
+    allowComment: v.allowComment === true,
+    allowDuet: v.allowDuet === true,
+    allowStitch: v.allowStitch === true,
+    madeWithAi: v.madeWithAi === true,
+    privacy,
+  };
+};
 
 /** The network a kind of post goes out on; none for a cover or a banner. */
 export const networkForKind = (kind: unknown): SocialNetwork | undefined =>
@@ -129,6 +194,7 @@ export interface SocialPostRequest {
   boardId: string;
   caption: string;
   frameId: string;
+  /** The file posted: the picture, or a video network's MP4. */
   imageUrl: string;
   kind: GuidePlatform;
   network: string;
@@ -136,6 +202,8 @@ export interface SocialPostRequest {
   pinBoardId?: string;
   /** ISO time to post at, or null for now. */
   scheduledFor: string | null;
+  /** TikTok's required choices; only on a TikTok post. */
+  tiktok?: TikTokChoices;
 }
 
 /** How far ahead a post may be scheduled. */
@@ -199,6 +267,13 @@ export const cleanPostRequest = (
   if (scheduledFor === "bad") {
     return { error: "That time can't be used. Pick one within a year." };
   }
+  const tiktok = network.id === "tiktok" ? tiktokOf(body.tiktok) : null;
+  if (network.id === "tiktok" && !tiktok) {
+    return {
+      error:
+        "Choose who can see the TikTok, and agree to TikTok's music terms.",
+    };
+  }
   return {
     accountId: body.accountId,
     boardId: body.boardId,
@@ -209,6 +284,7 @@ export const cleanPostRequest = (
     network: network.id,
     ...(pinBoardId && { pinBoardId }),
     scheduledFor,
+    ...(tiktok && { tiktok }),
   };
 };
 
@@ -261,13 +337,6 @@ export const HAND_STEPS: Partial<Record<GuidePlatform, HandStep>> = {
     label: "Facebook",
     network: "facebook",
     steps: "Open the event, then Edit, then change the cover photo.",
-  },
-  "instagram-story": {
-    href: "https://www.instagram.com/",
-    label: "Instagram",
-    network: "instagram",
-    steps:
-      "Stories are posted from the Instagram app: send the PNG to your phone.",
   },
   "linkedin-banner": {
     href: "https://www.linkedin.com/in/me/",

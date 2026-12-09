@@ -23,6 +23,12 @@ import {
 } from "../ui/select";
 import { ProfileImage } from "./ProfileImage";
 import { AccountsNotReady, useKitSocial } from "./SocialAccounts";
+import {
+  type TikTokDraft,
+  TikTokOptions,
+  tiktokDraft,
+  tiktokReady,
+} from "./TikTokOptions";
 
 /**
  * A post's own posting, in its row on the Social posts page: the kit's
@@ -79,6 +85,28 @@ export const uploadFrame = async (
   return url;
 };
 
+/**
+ * A video post's MP4 (its frame, words and all, moving, with its track),
+ * made in the browser and put in the public store Zernio fetches from.
+ */
+const uploadVideo = async (
+  frame: BoardItem,
+  items: BoardItem[],
+  post: GuidePost
+): Promise<string> => {
+  const { makeVideo } = await import("../../boards/io/videoExport");
+  const mp4 = await makeVideo({
+    picture: await renderFrameAt(frame, items, 2),
+    sound: post.sound,
+  });
+  const { url } = await portfolioService.uploadImageFile(
+    new File([mp4], `${post.platform}.mp4`, { type: "video/mp4" }),
+    undefined,
+    "boards/packs"
+  );
+  return url;
+};
+
 /** Draw the frame, put it in the public store, then post or schedule it. */
 const uploadAndPost = async ({
   accountId,
@@ -89,6 +117,8 @@ const uploadAndPost = async ({
   kitId,
   pinBoardId,
   post,
+  tiktok,
+  video,
 }: {
   accountId: string;
   /** A datetime-local value, or null to post now. */
@@ -99,8 +129,13 @@ const uploadAndPost = async ({
   kitId: string;
   pinBoardId: string | undefined;
   post: GuidePost;
+  tiktok?: TikTokDraft;
+  /** The network takes a video: the MP4, not the picture. */
+  video: boolean;
 }): Promise<SocialPost> => {
-  const url = await uploadFrame(frame, items, post.platform);
+  const url = video
+    ? await uploadVideo(frame, items, post)
+    : await uploadFrame(frame, items, post.platform);
   return kitSocialApi.post(kitId, {
     accountId,
     boardId: post.boardId,
@@ -110,13 +145,18 @@ const uploadAndPost = async ({
     kind: post.platform,
     pinBoardId,
     scheduledFor: at ? new Date(at).toISOString() : null,
+    ...(tiktok && { tiktok }),
   });
 };
 
 /** The post button's word for where the post is. */
-const postButtonWord = (busy: boolean, later: boolean): string => {
+const postButtonWord = (
+  busy: boolean,
+  later: boolean,
+  video = false
+): string => {
   if (busy) {
-    return "Posting…";
+    return video ? "Making the video…" : "Posting…";
   }
   return later ? "Schedule" : "Post now";
 };
@@ -136,6 +176,62 @@ const blockedReason = (
   }
   return null;
 };
+
+/** Why it can't be sent: the post's own reason, then TikTok's choices. */
+const sendBlocked = (
+  reason: string | null,
+  tiktok: TikTokDraft | null
+): string | null => {
+  if (reason) {
+    return reason;
+  }
+  return tiktok && !tiktokReady(tiktok)
+    ? "Choose who can see it, and agree to TikTok's music terms."
+    : null;
+};
+
+/** The Pinterest board a pin goes on. */
+function PinBoardSelect({
+  boards,
+  onChange,
+  value,
+}: {
+  boards: { id: string; name: string }[] | undefined;
+  onChange: (id: string) => void;
+  value: string;
+}) {
+  return (
+    <span className="social-post__select">
+      <Select
+        items={(boards ?? []).map((b) => ({
+          label: `Board: ${b.name}`,
+          value: b.id,
+        }))}
+        onValueChange={(next) => {
+          if (typeof next === "string") {
+            onChange(next);
+          }
+        }}
+        value={value || null}
+      >
+        <SelectTrigger
+          aria-label="Pinterest board"
+          disabled={!boards?.length}
+          tone="inherit"
+        >
+          <SelectValue placeholder="No boards yet" />
+        </SelectTrigger>
+        <SelectContent>
+          {boards?.map((b) => (
+            <SelectItem key={b.id} value={b.id}>
+              Board: {b.name}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </span>
+  );
+}
 
 export function SentList({
   kitId,
@@ -220,6 +316,9 @@ export function PostToAccount({
   const [later, setLater] = useState(false);
   const [at, setAt] = useState(anHourOn);
   const [busy, setBusy] = useState(false);
+  const [tiktok, setTiktok] = useState(() =>
+    tiktokDraft(Boolean(post.shots?.some((shot) => shot.clip)))
+  );
   useEffect(() => {
     if (boards?.[0] && !boards.some((b) => b.id === pinBoard)) {
       setPinBoard(boards[0].id);
@@ -239,6 +338,7 @@ export function PostToAccount({
   );
   const caption = post.caption ?? "";
   const tooLong = caption.length > network.captionMax;
+  const isTikTok = network.id === "tiktok";
 
   const send = async () => {
     if (!(frame && account)) {
@@ -255,6 +355,8 @@ export function PostToAccount({
         kitId,
         pinBoardId: pins ? pinBoard : undefined,
         post,
+        tiktok: isTikTok ? tiktok : undefined,
+        video: network.video === true,
       });
       await mutate((all) => [made, ...(all ?? [])], { revalidate: false });
       if (made.status === "error") {
@@ -282,11 +384,9 @@ export function PostToAccount({
   }
 
   const laterId = `post-later-${post.frameId}-${post.platform}`;
-  const reason = blockedReason(
-    unsaved,
-    tooLong,
-    network.label,
-    network.captionMax
+  const reason = sendBlocked(
+    blockedReason(unsaved, tooLong, network.label, network.captionMax),
+    isTikTok ? tiktok : null
   );
   return (
     <div className="social-post">
@@ -318,35 +418,11 @@ export function PostToAccount({
           </Select>
         </span>
         {pins ? (
-          <span className="social-post__select">
-            <Select
-              items={(boards ?? []).map((b) => ({
-                label: `Board: ${b.name}`,
-                value: b.id,
-              }))}
-              onValueChange={(next) => {
-                if (typeof next === "string") {
-                  setPinBoard(next);
-                }
-              }}
-              value={pinBoard || null}
-            >
-              <SelectTrigger
-                aria-label="Pinterest board"
-                disabled={!boards?.length}
-                tone="inherit"
-              >
-                <SelectValue placeholder="No boards yet" />
-              </SelectTrigger>
-              <SelectContent>
-                {boards?.map((b) => (
-                  <SelectItem key={b.id} value={b.id}>
-                    Board: {b.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </span>
+          <PinBoardSelect
+            boards={boards}
+            onChange={setPinBoard}
+            value={pinBoard}
+          />
         ) : null}
         <span className="social-post__later">
           <Checkbox
@@ -365,6 +441,9 @@ export function PostToAccount({
             value={at}
           />
         ) : null}
+        {isTikTok ? (
+          <TikTokOptions draft={tiktok} id={laterId} onChange={setTiktok} />
+        ) : null}
         <Button
           disabled={busy || !frame || Boolean(reason) || (pins && !pinBoard)}
           onClick={() => void send()}
@@ -372,7 +451,7 @@ export function PostToAccount({
           variant="default"
         >
           <Send aria-hidden size={14} />
-          {postButtonWord(busy, later)}
+          {postButtonWord(busy, later, network.video)}
         </Button>
       </div>
       {reason ? <p className="social-post__note">{reason}</p> : null}

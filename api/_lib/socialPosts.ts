@@ -5,6 +5,7 @@ import {
   cleanPostRequest,
   isZernioId,
   type KitSocial,
+  networkForKind,
   networkOf,
   type PinBoard,
   type SocialAccount,
@@ -316,23 +317,53 @@ export const shown = (row: Row): SocialPost => ({
   status: row.status as SocialPostStatus,
 });
 
-/** The body Zernio takes for one picture to one account. */
-export const zernioPost = (request: SocialPostRequest): Json => ({
-  content: request.caption,
-  mediaItems: [{ type: "image", url: request.imageUrl }],
-  platforms: [
-    {
-      accountId: request.accountId,
-      platform: request.network,
-      ...(request.pinBoardId && {
-        platformSpecificData: { boardId: request.pinBoardId },
-      }),
-    },
-  ],
-  ...(request.scheduledFor
-    ? { scheduledFor: request.scheduledFor }
-    : { publishNow: true }),
-});
+/** What one network needs beyond the file and words, in Zernio's v1 names. */
+const platformData = (request: SocialPostRequest): Json | null => {
+  if (request.pinBoardId) {
+    return { boardId: request.pinBoardId };
+  }
+  if (request.kind === "instagram-story") {
+    return { contentType: "story" };
+  }
+  const { tiktok } = request;
+  if (tiktok) {
+    return {
+      tiktokSettings: {
+        allow_comment: tiktok.allowComment,
+        allow_duet: tiktok.allowDuet,
+        allow_stitch: tiktok.allowStitch,
+        // The page shows the video before posting, and the poster ticked
+        // TikTok's terms (cleanPostRequest refuses a post without it).
+        content_preview_confirmed: true,
+        express_consent_given: true,
+        privacy_level: tiktok.privacy,
+        video_made_with_ai: tiktok.madeWithAi,
+      },
+    };
+  }
+  return null;
+};
+
+/** The body Zernio takes for one file to one account. */
+export const zernioPost = (request: SocialPostRequest): Json => {
+  const data = platformData(request);
+  const video = networkForKind(request.kind)?.video === true;
+  return {
+    // A Story carries no caption.
+    content: request.kind === "instagram-story" ? "" : request.caption,
+    mediaItems: [{ type: video ? "video" : "image", url: request.imageUrl }],
+    platforms: [
+      {
+        accountId: request.accountId,
+        platform: request.network,
+        ...(data && { platformSpecificData: data }),
+      },
+    ],
+    ...(request.scheduledFor
+      ? { scheduledFor: request.scheduledFor }
+      : { publishNow: true }),
+  };
+};
 
 /** Posts one picture to one of the kit's accounts, now or later. */
 export const sendPost = async (

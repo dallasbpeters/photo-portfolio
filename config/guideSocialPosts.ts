@@ -20,14 +20,14 @@ export interface GuidePost {
   frameId: string;
   platform: GuidePlatform;
   /**
-   * A video post's sound track: the address of one of its brand kit's
-   * tracks (config/kitSound.ts). Only on a video platform.
-   */
-  /**
    * A video post's shots, in order (config/postShots.ts). Only on a video
    * platform.
    */
   shots?: PostShot[];
+  /**
+   * A video post's sound track: the address of one of its brand kit's
+   * tracks (config/kitSound.ts). Only on a video platform.
+   */
   sound?: string;
 }
 

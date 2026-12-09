@@ -2,7 +2,7 @@ import { Copy, Link2, Plus, RefreshCw, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import useSWR from "swr";
-import { networkOf, SOCIAL_NETWORKS } from "../../../config/socialPost";
+import { CONNECT_NETWORKS, networkOf } from "../../../config/socialPost";
 import { clientLink, kitSocialApi } from "../../services/socialPostService";
 import { useConfirm } from "../admin/ConfirmProvider";
 import { Button } from "../ui/button";
@@ -225,7 +225,7 @@ export function SocialAccounts({
       )}
       <div className="social-accounts__connect">
         <span className="social-accounts__label">Connect</span>
-        {SOCIAL_NETWORKS.map((n) => (
+        {CONNECT_NETWORKS.map((n) => (
           <Button
             disabled={busy !== null}
             key={n.id}
