@@ -359,4 +359,28 @@ describe("svgMasks", () => {
       parse(masksToGroups(TWO_SQUARES)).querySelectorAll("rect")
     ).toHaveLength(2);
   });
+  it("keeps a drawing on its frame when its viewBox doesn't start at 0,0", () => {
+    // A logo drawn above and left of the origin, as the kit's logos are.
+    const offset = `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" viewBox="-9 -98 500 140">
+  <rect x="-9" y="-98" width="500" height="140" fill="#00ab8c"/>
+</svg>`;
+    const first = open(offset);
+    expect(first.frame.toString()).toBe(
+      new paper.Rectangle(-9, -98, 500, 140).toString()
+    );
+    expect(first.documentRoot.bounds.topLeft.equals(first.frame.topLeft)).toBe(
+      true
+    );
+    // Saved and opened again, twice: it stays where it was.
+    let svg = first.toSvg();
+    for (let round = 0; round < 2; round += 1) {
+      engine?.destroy();
+      canvas?.remove();
+      const again = open(svg);
+      expect(again.documentRoot.bounds.x).toBeCloseTo(-9);
+      expect(again.documentRoot.bounds.y).toBeCloseTo(-98);
+      expect(parse(svg).getAttribute("viewBox")).toBe("-9 -98 500 140");
+      svg = again.toSvg();
+    }
+  });
 });

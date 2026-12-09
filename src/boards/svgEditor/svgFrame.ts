@@ -47,3 +47,18 @@ export const inOwnUnits = (svg: string, frame: paper.Rectangle): string => {
   );
   return new XMLSerializer().serializeToString(doc);
 };
+
+/**
+ * paper.js moves a file whose viewBox doesn't start at 0,0 so that it does
+ * (translate(-x, -y)), but the editor's frame keeps the file's own origin:
+ * the drawing opened off its frame, and each save and reopen moved it that
+ * far again. Moved back, the drawing sits in its own units, as saved.
+ */
+export const backToOwnUnits = (
+  imported: paper.Item | null,
+  frame: paper.Rectangle
+) => {
+  if (imported && (frame.x !== 0 || frame.y !== 0)) {
+    imported.transform(new paper.Matrix().translate(frame.x, frame.y));
+  }
+};
