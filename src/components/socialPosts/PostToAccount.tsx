@@ -92,18 +92,22 @@ export const uploadFrame = async (
 const uploadVideo = async (
   frame: BoardItem,
   items: BoardItem[],
-  post: GuidePost
+  post: GuidePost,
+  say: (step: string) => void
 ): Promise<string> => {
+  say("Making the video…");
   const { makeVideo } = await import("../../boards/io/videoExport");
   const mp4 = await makeVideo({
+    onProgress: (share) => say(`Making the video… ${Math.round(share * 100)}%`),
     picture: await renderFrameAt(frame, items, 2),
     sound: post.sound,
   });
   // The clip uploader, not the picture one: that refuses an MP4.
+  say("Uploading the video…");
   const { uploadClip } = await import("../../boards/io/uploadClip");
   const { url } = await uploadClip(
     new File([mp4], `${post.platform}.mp4`, { type: "video/mp4" }),
-    undefined,
+    (percent) => say(`Uploading the video… ${percent}%`),
     "boards/packs"
   );
   return url;
@@ -119,6 +123,7 @@ const uploadAndPost = async ({
   kitId,
   pinBoardId,
   post,
+  say,
   tiktok,
   video,
 }: {
@@ -131,13 +136,16 @@ const uploadAndPost = async ({
   kitId: string;
   pinBoardId: string | undefined;
   post: GuidePost;
+  /** Where it has got to, for the button and the message. */
+  say: (step: string) => void;
   tiktok?: TikTokDraft;
   /** The network takes a video: the MP4, not the picture. */
   video: boolean;
 }): Promise<SocialPost> => {
   const url = video
-    ? await uploadVideo(frame, items, post)
+    ? await uploadVideo(frame, items, post, say)
     : await uploadFrame(frame, items, post.platform);
+  say("Sending…");
   return kitSocialApi.post(kitId, {
     accountId,
     boardId: post.boardId,
@@ -151,14 +159,78 @@ const uploadAndPost = async ({
   });
 };
 
+/** What a post still lacks before it can go, in words, or null. */
+const missingPart = (
+  frame: BoardItem | undefined,
+  accountId: string | undefined,
+  label: string
+): string | null => {
+  if (!frame) {
+    return "The post's frame hasn't loaded yet. Try again in a moment.";
+  }
+  return accountId ? null : `No ${label} account is picked.`;
+};
+
+/** How a finished post went, in words. */
+const doneWords = (made: SocialPost, label: string, later: boolean) => {
+  if (made.status === "pending") {
+    return `Sent to ${label}. It can take a few minutes to appear; its status is below.`;
+  }
+  return later ? "Scheduled" : `Posted to ${label}`;
+};
+
+/**
+ * Posts, with one message that follows it along (each step, the upload's
+ * percent) and then says how it ended: a video post takes minutes, and a
+ * button alone looked like nothing was happening. Null when it failed.
+ */
+const postWithNote = async (
+  label: string,
+  later: boolean,
+  given: Omit<Parameters<typeof uploadAndPost>[0], "accountId" | "frame"> & {
+    accountId: string | undefined;
+    frame: BoardItem | undefined;
+  }
+): Promise<SocialPost | null> => {
+  const { accountId, frame } = given;
+  const missing = missingPart(frame, accountId, label);
+  if (missing || !frame || !accountId) {
+    toast.error(missing ?? "It can't be posted yet.");
+    return null;
+  }
+  const args = { ...given, accountId, frame };
+  const note = toast.loading(`Posting to ${label}. Keep this page open.`);
+  const say = (next: string) => {
+    args.say(next);
+    toast.loading(`${next} Keep this page open.`, { id: note });
+  };
+  try {
+    const made = await uploadAndPost({ ...args, say });
+    if (made.status === "error") {
+      toast.error(made.error ?? "It didn't post", { id: note });
+    } else {
+      toast.success(doneWords(made, label, later), { id: note });
+    }
+    return made;
+  } catch (e) {
+    toast.error(e instanceof Error ? e.message : "Couldn't post", {
+      id: note,
+    });
+    return null;
+  }
+};
+
 /** The post button's word for where the post is. */
 const postButtonWord = (
+  step: string | null,
   busy: boolean,
-  later: boolean,
-  video = false
+  later: boolean
 ): string => {
+  if (step) {
+    return step;
+  }
   if (busy) {
-    return video ? "Making the video…" : "Posting…";
+    return "Posting…";
   }
   return later ? "Schedule" : "Post now";
 };
@@ -318,6 +390,7 @@ export function PostToAccount({
   const [later, setLater] = useState(false);
   const [at, setAt] = useState(anHourOn);
   const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState<string | null>(null);
   const [tiktok, setTiktok] = useState(() =>
     tiktokDraft(Boolean(post.shots?.some((shot) => shot.clip)))
   );
@@ -343,13 +416,10 @@ export function PostToAccount({
   const isTikTok = network.id === "tiktok";
 
   const send = async () => {
-    if (!(frame && account)) {
-      return;
-    }
     setBusy(true);
     try {
-      const made = await uploadAndPost({
-        accountId: account.id,
+      const made = await postWithNote(network.label, later, {
+        accountId: account?.id,
         at: later ? at : null,
         caption,
         frame,
@@ -357,19 +427,16 @@ export function PostToAccount({
         kitId,
         pinBoardId: pins ? pinBoard : undefined,
         post,
+        say: setStep,
         tiktok: isTikTok ? tiktok : undefined,
         video: network.video === true,
       });
-      await mutate((all) => [made, ...(all ?? [])], { revalidate: false });
-      if (made.status === "error") {
-        toast.error(made.error ?? "It didn't post");
-      } else {
-        toast.success(later ? "Scheduled" : `Posted to ${network.label}`);
+      if (made) {
+        await mutate((all) => [made, ...(all ?? [])], { revalidate: false });
       }
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Couldn't post");
     } finally {
       setBusy(false);
+      setStep(null);
     }
   };
 
@@ -453,7 +520,7 @@ export function PostToAccount({
           variant="default"
         >
           <Send aria-hidden size={14} />
-          {postButtonWord(busy, later, network.video)}
+          {postButtonWord(step, busy, later)}
         </Button>
       </div>
       {reason ? <p className="social-post__note">{reason}</p> : null}
