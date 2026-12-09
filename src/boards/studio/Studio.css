@@ -121,8 +121,8 @@
     color-mix(in oklch, var(--color-board-ink) 10%, transparent);
 
   & button {
-    padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
-    font-size: 0.8125rem;
+    padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+    font-size: 0.6125rem;
     text-align: left;
     border-radius: var(--radius-control);
   }
