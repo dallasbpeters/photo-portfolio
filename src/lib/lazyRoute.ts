@@ -57,6 +57,34 @@ const storageWorks = (): boolean => {
 /** Never settles: Suspense keeps its blank fallback up until the page goes. */
 const pending = new Promise<never>(() => undefined);
 
+/**
+ * What a browser says when a chunk a deploy removed is asked for: Chrome,
+ * Firefox, Safari, and Vite's CSS preload, in that order.
+ */
+const STALE_CHUNK =
+  /dynamically imported module|Importing a module script failed|Unable to preload CSS|Failed to load module script/i;
+
+export const isStaleChunkError = (error: unknown): boolean =>
+  error instanceof Error && STALE_CHUNK.test(error.message);
+
+/**
+ * Reloads for the current build, unless it did so moments ago (reloading
+ * again would only loop) or the marker can't be kept. True when it reloads.
+ */
+export const reloadOnce = (
+  reload: () => void = () => window.location.reload()
+): boolean => {
+  const reloadedAt = readReloadedAt();
+  const reloadedJustNow =
+    reloadedAt !== null && Date.now() - reloadedAt < RELOAD_WINDOW_MS;
+  if (reloadedJustNow || !storageWorks()) {
+    return false;
+  }
+  writeReloadedAt(Date.now());
+  reload();
+  return true;
+};
+
 export const loadChunk = async <T>(
   load: () => Promise<T>,
   reload: () => void = () => window.location.reload()
@@ -72,14 +100,9 @@ export const loadChunk = async <T>(
     }
     return loaded;
   } catch (error) {
-    const reloadedAt = readReloadedAt();
-    const reloadedJustNow =
-      reloadedAt !== null && Date.now() - reloadedAt < RELOAD_WINDOW_MS;
-    if (reloadedJustNow || !storageWorks()) {
+    if (!reloadOnce(reload)) {
       throw error;
     }
-    writeReloadedAt(Date.now());
-    reload();
     return pending;
   }
 };
