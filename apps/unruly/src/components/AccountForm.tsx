@@ -136,6 +136,13 @@ export function AccountForm({
           Forgot your password?
         </Button>
       ) : null}
+      {mode === "up" ? (
+        <p className="field__hint">
+          By making an account you agree to the{" "}
+          <a href="/terms">Terms of Service</a> and the{" "}
+          <a href="/privacy">Privacy Policy</a>.
+        </p>
+      ) : null}
       {error ? <Alert variant="danger">{error}</Alert> : null}
       <Button disabled={busy} type="submit" variant="primary">
         {mode === "in" ? "Sign in" : "Make my account"}

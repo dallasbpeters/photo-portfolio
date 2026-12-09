@@ -43,6 +43,8 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
           <a href="https://unrulychain.com" rel="noopener" target="_blank">
             Unruly Chain
           </a>
+          <Link href="/terms">Terms</Link>
+          <Link href="/privacy">Privacy</Link>
         </nav>
       </footer>
     </div>
