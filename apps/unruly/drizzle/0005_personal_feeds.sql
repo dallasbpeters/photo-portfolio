@@ -1,1 +1,0 @@
-ALTER TABLE "profile" ADD COLUMN "feeds" jsonb DEFAULT '[]'::jsonb NOT NULL;
