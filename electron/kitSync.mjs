@@ -221,6 +221,14 @@ export const registerKitSync = (isInsideSite) => {
       }
       return run(...args);
     });
+  /** As `handle`, for a call that needs the request itself (its window). */
+  const handleEvent = (channel, run) =>
+    ipcMain.handle(channel, (event) => {
+      if (!isInsideSite(event.senderFrame?.url ?? "")) {
+        throw new Error("Kit sync is only available to the site.");
+      }
+      return run(event);
+    });
   /** File calls refuse while sync is off. */
   const handleOn = (channel, run) =>
     handle(channel, (...args) => {
@@ -246,7 +254,9 @@ export const registerKitSync = (isInsideSite) => {
     announce(isInsideSite);
     return next;
   });
-  handle("kitsync:choose-folder", async (event) => {
+  // `handle` passes only the page's arguments, so the picker never had the
+  // request, and with it the window to open Finder over: it threw at once.
+  handleEvent("kitsync:choose-folder", async (event) => {
     const win = BrowserWindow.fromWebContents(event.sender);
     const picked = await dialog.showOpenDialog(win, {
       buttonLabel: "Sync here",

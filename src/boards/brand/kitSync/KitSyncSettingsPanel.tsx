@@ -62,7 +62,13 @@ export function KitSyncSettingsPanel({ kits }: { kits: readonly BrandKit[] }) {
             </span>
             <Button
               onClick={() => {
-                chooseFolder().catch(() => undefined);
+                chooseFolder().catch((e: unknown) => {
+                  toast.error(
+                    e instanceof Error
+                      ? `Couldn't open the folder picker: ${e.message}`
+                      : "Couldn't open the folder picker."
+                  );
+                });
               }}
               size="xs"
               type="button"
