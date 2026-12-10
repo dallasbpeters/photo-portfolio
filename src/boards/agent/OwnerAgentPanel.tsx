@@ -1,5 +1,6 @@
 import { GripVertical } from "lucide-react";
 import { useCallback, useMemo, useRef } from "react";
+import { brandVoiceContext } from "../../../config/brandVoice.js";
 import { Button } from "../../components/ui/button";
 import type { BoardItem, BoardWire } from "../../types";
 import { useActiveBrand } from "../brand/ActiveBrand";
@@ -73,7 +74,13 @@ export function OwnerAgentPanel({
   const ctx = useMemo<OwnerToolContext>(
     () => ({
       boardId,
-      brand: kit ? { colors: palette, name: copy?.name ?? "" } : null,
+      brand: kit
+        ? {
+            colors: palette,
+            name: copy?.name ?? "",
+            voice: brandVoiceContext(kit.resolvedDoc) || undefined,
+          }
+        : null,
       change,
       changeWires,
       frameImage,

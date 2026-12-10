@@ -1,5 +1,6 @@
 import type { VercelResponse } from "@vercel/node";
 import type { BrandKitDoc } from "../../config/brandKit.js";
+import { brandVoiceContext } from "../../config/brandVoice.js";
 import { MAX_WORD_SLOTS, type WordSlot } from "../../config/sectionWords.js";
 import { UUID_RE } from "./boardItemParse.js";
 import { loadKit } from "./brandKitStore.js";
@@ -79,28 +80,9 @@ const brandContext = (doc: BrandKitDoc | null): string => {
   if (!doc) {
     return "Brand: no brand kit. Keep the words plain, specific and confident.";
   }
-  const g = doc.guidelines;
-  const parts = [
-    g.positioning && `Positioning: ${g.positioning}`,
-    g.story && `Story: ${g.story}`,
-    g.audience && `Who it is for: ${g.audience}`,
-    g.not && `What it is not: ${g.not}`,
-    g.values.length > 0 &&
-      `Values: ${g.values.map((v) => `${v.name} (${v.why})`).join("; ")}`,
-    g.voice.length > 0 &&
-      `Voice:\n${g.voice
-        .slice(0, 6)
-        .map((v) => `- ${v.principle}. Say: ${v.onBrand} Not: ${v.offBrand}`)
-        .join("\n")}`,
-    g.headlines.length > 0 &&
-      `Headlines in the brand's voice:\n${g.headlines
-        .slice(0, 5)
-        .map((h) => `- ${h}`)
-        .join("\n")}`,
-    doc.voice && `Voice notes: ${doc.voice}`,
-  ].filter((part): part is string => Boolean(part));
-  return parts.length > 0
-    ? `Brand:\n${parts.join("\n").slice(0, 6000)}`
+  const voice = brandVoiceContext(doc);
+  return voice
+    ? `Brand:\n${voice}`
     : "Brand: the kit has no guidelines yet. Keep the words plain, specific and confident.";
 };
 

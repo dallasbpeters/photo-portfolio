@@ -79,7 +79,7 @@ export const stackSummary = (item: BoardItem) => {
 export const boardSummary = (
   graph: { items: BoardItem[]; wires: BoardWire[] },
   context: {
-    brand: { colors: string[]; name: string } | null;
+    brand: { colors: string[]; name: string; voice?: string } | null;
     selected: string[];
   }
 ) => {

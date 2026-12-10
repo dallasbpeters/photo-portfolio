@@ -1,4 +1,5 @@
 import type { BrandKitDoc } from "../../config/brandKit.js";
+import { brandVoiceContext } from "../../config/brandVoice.js";
 import { describeWithClaude } from "./claudeVision.js";
 
 /**
@@ -47,7 +48,7 @@ export const readCopyRequest = (body: Record<string, unknown>): CopyRequest => {
 const SYSTEM = `You write display ad copy for a brand. Reply with JSON only, no prose, no code fences:
 {"variants":[{"angle":"","kicker":"","headline":"","body":"","cta":""}]}
 Rules:
-- Write in the brand's voice exactly as described. Never invent claims, prices, numbers or offers that are not in the brief or the current copy.
+- Write in the brand's voice exactly as described: follow its voice principles (write like each "Say", never like each "Not"), match the rhythm of its sample headlines, and speak to who it is for. Never invent claims, prices, numbers or offers that are not in the brief or the current copy.
 - Headline: at most 7 words. Body: at most 18 words. CTA: 2 to 4 words, a verb first.
 - Kicker: the small line over the headline, at most 5 words, in every variant: a label for the piece (a theme, a section, who it is for). Never a date, a number or an offer that the brief does not give.
 - Fill every field in every variant: kicker, headline, body and cta.
@@ -56,15 +57,12 @@ Rules:
 - No emoji, no hashtags, no exclamation marks unless the voice asks for them.`;
 
 const prompt = (doc: BrandKitDoc, req: CopyRequest): string => {
+  const voice = brandVoiceContext(doc);
   const parts = [
-    `Brand voice:\n${doc.voice || "(not stated; keep it plain and confident)"}`,
+    voice
+      ? `The brand, and how it speaks:\n${voice}`
+      : "Brand voice: (not stated; keep it plain and confident)",
   ];
-  const notes = doc.references
-    .slice(0, 8)
-    .map((r) => `- ${r.title}: ${r.body}`.slice(0, 400));
-  if (notes.length > 0) {
-    parts.push(`Brand decisions and feedback:\n${notes.join("\n")}`);
-  }
   if (req.size) {
     parts.push(`Ad size: ${req.size}px.`);
   }

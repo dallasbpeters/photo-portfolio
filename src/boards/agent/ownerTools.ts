@@ -46,7 +46,8 @@ export interface OwnerToolContext
   extends KitNodeContext,
     DesignToolContext,
     MemoryToolContext {
-  brand: { colors: string[]; name: string } | null;
+  /** The board's brand: its colors, and how it speaks (config/brandVoice). */
+  brand: { colors: string[]; name: string; voice?: string } | null;
   change: (next: BoardItem[]) => void;
   changeWires: (next: BoardWire[]) => void;
   makeLayoutFrame: (
