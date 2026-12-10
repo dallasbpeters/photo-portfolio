@@ -19,14 +19,16 @@ describe("setValue", () => {
     expect(next.shape).toBe("");
   });
 
-  it("leaves the other alone when one is emptied", () => {
+  it("takes every shape away when the shape is set to None", () => {
+    // An SVG picked earlier stayed behind the words after None was chosen.
     const next = setValue(
       LOGO_SHAPE_PARAMS,
-      { shape: PICK, shapeSvg: SVG },
-      "shapeSvg",
+      { shape: "", shapeSvg: SVG },
+      "shape",
       ""
     );
-    expect(next.shape).toBe(PICK);
+    expect(next.shape).toBe("");
+    expect(next.shapeSvg).toBe("");
   });
 
   it("changes any other setting on its own", () => {

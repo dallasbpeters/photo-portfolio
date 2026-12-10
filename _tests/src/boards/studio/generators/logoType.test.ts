@@ -6,6 +6,7 @@ import {
 import { fontReady } from "../../../../../src/boards/studio/generators/vectorType";
 import { withNewLogo } from "../../../../../src/boards/studio/KitLogoButton";
 import { defaultsOf } from "../../../../../src/boards/studio/tools";
+import type { StudioValues } from "../../../../../src/boards/studio/types";
 
 /** The width in a logo's viewBox. */
 const VIEWBOX_WIDTH = /viewBox="[^ ]+ [^ ]+ ([^ ]+)/;
@@ -358,7 +359,7 @@ it("spaces each word's letters on its own, and the next part follows", async () 
   const ctx = { height: 300, image: null, palette: ["#00ab8c"], width: 900 };
   const base = defaultsOf(logoTypeTool.params);
   // Each letter's leftmost x, in drawing order: two brackets, v i a, s k a i.
-  const lefts = (values: Record<string, unknown>) => {
+  const lefts = (values: StudioValues) => {
     const svg = logoTypeTool.render(values, ctx);
     const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
     return [...doc.querySelectorAll("path")].map((p) => {

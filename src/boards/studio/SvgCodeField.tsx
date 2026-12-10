@@ -90,19 +90,7 @@ export function SvgCodeField({
             type="file"
           />
         </label>
-        {choices.map((c) => (
-          <button
-            aria-label={`Use ${c.label} (${c.from})`}
-            aria-pressed={Boolean(svg) && chosen === c.url}
-            className="studio-pick__item"
-            key={c.url}
-            onClick={() => void pick(c.url)}
-            title={`${c.label} · ${c.from}`}
-            type="button"
-          >
-            <img alt="" height={48} loading="lazy" src={c.url} width={48} />
-          </button>
-        ))}
+        {/* First, where it is seen: the row scrolls past the edge. */}
         {svg ? (
           <button
             aria-label="Take the SVG out"
@@ -117,6 +105,19 @@ export function SvgCodeField({
             <X aria-hidden size={16} />
           </button>
         ) : null}
+        {choices.map((c) => (
+          <button
+            aria-label={`Use ${c.label} (${c.from})`}
+            aria-pressed={Boolean(svg) && chosen === c.url}
+            className="studio-pick__item"
+            key={c.url}
+            onClick={() => void pick(c.url)}
+            title={`${c.label} · ${c.from}`}
+            type="button"
+          >
+            <img alt="" height={48} loading="lazy" src={c.url} width={48} />
+          </button>
+        ))}
       </div>
       {choices.length === 0 ? (
         <small className="studio-pick__empty">
