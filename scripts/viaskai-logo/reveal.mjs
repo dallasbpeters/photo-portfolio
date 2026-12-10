@@ -127,6 +127,21 @@ const IN_VIEW = `<script><![CDATA[
 ]]></script>`;
 
 const WHITE = "#ffffff";
+const VSK_NAME = /\bvsk-/g;
+const SPRITE_SLOT = /@@sprite:([\w-]+)@@/g;
+
+/** A short mark for a logo, the same for the same logo. */
+const markOf = (text) => {
+  let h = 5381;
+  for (let n = 0; n < text.length; n += 1) {
+    h = (h * 33 + text.charCodeAt(n)) % 2_147_483_647;
+  }
+  return h.toString(36);
+};
+
+/** Whether an SVG is this animated logo (built before or after the marks). */
+export const isReveal = (svg) =>
+  svg.includes("data-viaskai-reveal") || svg.includes("vsk-sky");
 
 /**
  * The animated SVG. `sprites` maps each cloud sprite's name to a data: URI.
@@ -168,7 +183,7 @@ export const buildReveal = (logoSvg, sprites, { tone } = {}) => {
         // A symbol, so each cloud is drawn at its own size (width/height on
         // its <use>), not drawn small and scaled: a scaled picture is
         // rasterised small and blown up, blocky, with its clear edges green.
-        `    <symbol id="vsk-${name}" viewBox="0 0 ${SPRITE_WIDTH} ${h}" preserveAspectRatio="none"><image href="${sprites[name]}" x="0" y="0" width="${SPRITE_WIDTH}" height="${h}"/></symbol>`
+        `    <symbol id="vsk-${name}" viewBox="0 0 ${SPRITE_WIDTH} ${h}" preserveAspectRatio="none"><image href="@@sprite:${name}@@" x="0" y="0" width="${SPRITE_WIDTH}" height="${h}"/></symbol>`
     )
     .join("\n");
 
@@ -200,7 +215,7 @@ export const buildReveal = (logoSvg, sprites, { tone } = {}) => {
 ${shapes.map((l) => `      <path d="${l.d}" fill="#000"/>`).join("\n")}
     </mask>`;
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="vsk" viewBox="${vx} ${vy} ${vw} ${vh}" width="${vw}" height="${vh}" role="img" aria-label="viaskai">
+  const built = `<svg xmlns="http://www.w3.org/2000/svg" class="vsk" data-viaskai-reveal="" viewBox="${vx} ${vy} ${vw} ${vh}" width="${vw}" height="${vh}" role="img" aria-label="viaskai">
   <title>viaskai</title>
   <defs>
 ${spriteDefs}
@@ -283,4 +298,14 @@ ${skai.map((l, n) => `      <path class="vsk-stroke" pathLength="1" style="anima
   </g>
 </svg>
 `;
+  // Several of these can sit inline on one page (the Studio's preview and
+  // its kit buttons), and ids, classes and keyframes are shared by a whole
+  // page: every name gets this logo's own mark, or one logo would take
+  // another's clip, outline and slide.
+  const t = markOf(`${logoSvg}|${tone ?? ""}`);
+  return built
+    .replace(VSK_NAME, `vsk${t}-`)
+    .replace('class="vsk"', `class="vsk vsk${t}"`)
+    .replace(".vsk *", `.vsk${t} *`)
+    .replace(SPRITE_SLOT, (_, name) => sprites[name]);
 };

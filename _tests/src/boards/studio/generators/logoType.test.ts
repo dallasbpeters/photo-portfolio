@@ -11,7 +11,8 @@ import type { StudioValues } from "../../../../../src/boards/studio/types";
 /** The width in a logo's viewBox. */
 const VIEWBOX_WIDTH = /viewBox="[^ ]+ [^ ]+ ([^ ]+)/;
 /** How far the first word starts pushed toward the second. */
-const SLIDE_FROM = /vsk-via-out \{ from \{ transform: translateX\(([\d.]+)px\)/;
+const SLIDE_FROM =
+  /vsk\w*-via-out \{ from \{ transform: translateX\(([\d.]+)px\)/;
 
 it("draws the bracketed word, its brackets and the rest as outlines", async () => {
   await Promise.all([fontReady("DM Sans", 600), fontReady("DM Sans", 400)]);
@@ -59,7 +60,7 @@ it("plays as the animated logo with clouds in the second word", async () => {
   await import("../../../../../scripts/viaskai-logo/clouds.mjs");
   await new Promise((done) => setTimeout(done, 50));
   const svg = logoTypeTool.render(values, ctx);
-  expect(svg).toContain("vsk-sky");
+  expect(svg).toContain("data-viaskai-reveal");
   expect(svg).toContain("data:image/webp");
   // The words slide apart without crossing: the slide fits this logo's
   // size, not the bigger logo the animation was first made for.

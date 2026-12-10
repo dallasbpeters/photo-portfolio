@@ -1,6 +1,7 @@
 import { Refresh01Icon } from "@hugeicons-pro/core-stroke-sharp";
 import { useState } from "react";
 import { toast } from "sonner";
+import { isReveal } from "../../../scripts/viaskai-logo/reveal.mjs";
 import { OptionSelect } from "../../components/ui/option-select";
 import { useBrandKits } from "../../hooks/useBrandKits";
 import { brandKitsApi } from "../../services/brandKitService";
@@ -11,7 +12,7 @@ import { ActionButton } from "./ActionButton";
 /** Whether a kept logo is the animated one: its sky is in its file. */
 const isAnimated = async (url: string): Promise<boolean> => {
   try {
-    return (await (await fetch(url)).text()).includes("vsk-sky");
+    return isReveal(await (await fetch(url)).text());
   } catch {
     return false;
   }

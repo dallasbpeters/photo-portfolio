@@ -6,6 +6,7 @@ import {
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { type LogoEntry, MAX_LOGOS } from "../../../config/brandKit.js";
+import { isReveal } from "../../../scripts/viaskai-logo/reveal.mjs";
 import { useBrandKits } from "../../hooks/useBrandKits";
 import { brandKitsApi } from "../../services/brandKitService";
 import { portfolioService } from "../../services/portfolioService";
@@ -145,7 +146,7 @@ export function KitLogoButton({
 /** The animated logo with clouds, whatever the Clouds switch says. */
 const cloudsSvg = (values: StudioValues, ctx: RenderContext) => {
   const svg = logoTypeTool.render({ ...values, clouds: true }, ctx);
-  return svg.includes("vsk-sky") ? svg : null;
+  return isReveal(svg) ? svg : null;
 };
 
 /**
