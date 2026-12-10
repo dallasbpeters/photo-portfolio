@@ -10,6 +10,9 @@ import { expect, it, vi } from "vitest";
 vi.mock("../../../../src/boards/brand/ActiveBrand", () => ({
   useActiveBrand: () => ({
     kit: {
+      doc: { onBrand: ["https://x.test/lab.jpg"] },
+      id: "k1",
+      name: "Lab",
       resolvedDoc: {
         libraryCollectionId: null,
         logos: [{ label: "Logo on light", url: "https://x.test/logo.svg" }],
@@ -47,6 +50,14 @@ it("shows the kit's images, then its logos, under Brand kit", () => {
   expect(shown.indexOf("https://x.test/lab.jpg")).toBeLessThan(
     shown.indexOf("https://x.test/logo.svg")
   );
+  // The kit's own image can be removed from here; its logos can't (they
+  // change in the kit), nor an image the kit only inherits.
+  const removable = [
+    ...host.querySelectorAll(
+      '[aria-label="Remove this picture from the brand kit"]'
+    ),
+  ].map((b) => b.parentElement?.querySelector("img")?.getAttribute("src"));
+  expect(removable).toEqual(["https://x.test/lab.jpg"]);
   act(() => root.unmount());
   host.remove();
 });

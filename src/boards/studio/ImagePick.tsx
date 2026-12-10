@@ -3,9 +3,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { useCollectionImages } from "../../hooks/useCollectionImages";
 import { useCollections } from "../../hooks/useCollections";
-import { useActiveBrand } from "../brand/ActiveBrand";
-import { useKitSvgs } from "../brand/kitSvgs";
 import { hideFromShelf, restoreShelf, useShelf } from "./imageShelf";
+import { useKitShelf } from "./kitShelf";
 
 /** Where the grid's pictures come from: the board, the brand's logos, or a collection's id. */
 const BOARD = "board";
@@ -80,29 +79,6 @@ function SourceSelect({
     </fieldset>
   );
 }
-
-/**
- * The active brand kit's pictures, for the Brand kit source: its images
- * (on-brand pictures) and library first, then its logos (a dark and a light
- * one, a mark and a wordmark) and its components drawn as SVG (kitSvgs.ts).
- * The library is fetched only while the source is open.
- */
-const useKitShelf = (open: boolean) => {
-  const doc = useActiveBrand()?.kit?.resolvedDoc ?? null;
-  const svgs = useKitSvgs();
-  const { images: library } = useCollectionImages(
-    open ? doc?.libraryCollectionId : null
-  );
-  const urls = [
-    ...new Set([
-      ...(doc?.onBrand ?? []),
-      ...library.map((item) => item.url),
-      ...(doc?.logos ?? []).map((logo) => logo.url),
-      ...svgs.map((k) => k.url),
-    ]),
-  ];
-  return { has: urls.length > 0 || Boolean(doc?.libraryCollectionId), urls };
-};
 
 export function ImagePick({
   current,
@@ -254,6 +230,25 @@ export function ImagePick({
             >
               <img alt="" height={48} loading="lazy" src={url} width={48} />
             </button>
+            {from === LOGOS && kit.removable(url) ? (
+              <button
+                aria-label="Remove this picture from the brand kit"
+                className="studio-pick__remove"
+                onClick={() =>
+                  void kit
+                    .remove(url)
+                    .catch((e: unknown) =>
+                      toast.error(
+                        e instanceof Error ? e.message : "Couldn't remove it"
+                      )
+                    )
+                }
+                title="Remove it from the brand kit"
+                type="button"
+              >
+                <X aria-hidden size={10} />
+              </button>
+            ) : null}
             {inCollection ? null : (
               <button
                 aria-label="Take this picture off the list"
