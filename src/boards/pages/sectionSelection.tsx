@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useRef,
+  useState,
 } from "react";
 import type { PageContentSection } from "../../../config/pageSections.js";
 import type { SectionPick } from "./SectionPopover";
@@ -130,6 +131,8 @@ export const useSectionCanvasMarks = (
 ) => {
   const sections = given ?? NO_SECTIONS;
   const frame = useRef(0);
+  // The section under the pointer, for the canvas's "+" (SectionAddButton).
+  const [hovered, setHovered] = useState<string | null>(null);
   useEffect(() => {
     const section = pick ? sections.find((s) => s.id === pick.id) : null;
     if (!section) {
@@ -156,6 +159,7 @@ export const useSectionCanvasMarks = (
     const off = () => {
       clear(HOVER);
       tag(null, "");
+      setHovered(null);
     };
     main?.addEventListener("scroll", off, { passive: true });
     return () => {
@@ -165,13 +169,19 @@ export const useSectionCanvasMarks = (
     };
   }, []);
   return {
+    hovered,
     leave: () => {
       cancelAnimationFrame(frame.current);
       clear(HOVER);
       tag(null, "");
+      setHovered(null);
     },
     move: (event: PointerEvent<HTMLElement>) => {
-      const { clientX, clientY, currentTarget } = event;
+      const { clientX, clientY, currentTarget, target } = event;
+      // Over the "+" (or its menu), the section it belongs to stays marked.
+      if (target instanceof Element && target.closest(".section-add")) {
+        return;
+      }
       cancelAnimationFrame(frame.current);
       frame.current = requestAnimationFrame(() => {
         const section = sectionAtPoint(
@@ -183,6 +193,7 @@ export const useSectionCanvasMarks = (
         const node = section ? sectionNode(currentTarget, section) : null;
         mark(node, HOVER);
         tag(node, section ? sectionLabel(section) : "");
+        setHovered(section?.id ?? null);
       });
     },
   };

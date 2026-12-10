@@ -47,18 +47,20 @@
 .page-builder__inspector .page-builder__field,
 .page-builder__inspector .review-concepts__field {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  /* The name takes what it needs, up to 45% of the row; never squeezed to
+     a letter a line by a long value beside it. */
+  grid-template-columns: fit-content(45%) minmax(0, 1fr);
   column-gap: 0.5rem;
   align-items: center;
   min-width: 0;
   max-width: 100%;
 }
 
-/* A long name wraps rather than being cut off. */
+/* A long name wraps between words rather than being cut off. */
 .page-builder__inspector .page-builder__field > span:first-child,
 .page-builder__inspector .review-concepts__field > span:first-child {
   line-height: 1.2;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 /* Words to write get the whole row, the name above them. */

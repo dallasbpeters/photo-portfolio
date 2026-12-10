@@ -111,7 +111,9 @@ export const insertSection = (
   editor: Editor,
   value: string,
   /** Told the new section's id, to select it. */
-  onMade?: (id: string) => void
+  onMade?: (id: string) => void,
+  /** The section it goes after (the canvas's "+"); else the end of the page. */
+  after?: string
 ): boolean => {
   if (!value.startsWith(SECTION_INSERT)) {
     return false;
@@ -124,7 +126,11 @@ export const insertSection = (
     return true;
   }
   const made = newSection(current, design?.id ?? "blank", editor.doc);
-  const all = [...current, made];
+  const at = after ? current.findIndex((x) => x.id === after) + 1 : 0;
+  const all =
+    at > 0
+      ? [...current.slice(0, at), made, ...current.slice(at)]
+      : [...current, made];
   const storyColors = (editor.doc?.palette ?? [])
     .map((entry) => entry.value)
     .filter(Boolean)

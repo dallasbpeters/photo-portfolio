@@ -53,6 +53,7 @@ import { useCanvasNav } from "./pageCanvasNav";
 import { type LibraryPlacement, libraryDrop } from "./pageLibraryDrag";
 import { canvasShortcut, escapeSelection } from "./pageShortcuts";
 import { usePageZoom } from "./pageZoom";
+import { SectionAddButton } from "./SectionAddButton";
 import { type SectionPick, sectionAt } from "./SectionPopover";
 import {
   SectionSelectionContext,
@@ -377,6 +378,19 @@ export function PageCanvasEditor({
             onPointerLeave={canvasMarks.leave}
             onPointerMove={canvasMarks.move}
           >
+            <SectionAddButton
+              disabled={playing}
+              hovered={canvasMarks.hovered}
+              onAdd={(value, after) =>
+                insertSection(
+                  editor,
+                  value,
+                  (id) => setSectionPick({ id, x: 0, y: 0 }),
+                  after
+                )
+              }
+              sections={editor.page.sections}
+            />
             <div
               {...(playing
                 ? {}
