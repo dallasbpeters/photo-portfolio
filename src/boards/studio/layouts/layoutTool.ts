@@ -36,6 +36,7 @@ import {
 } from "./layoutControls";
 import { colorParams, rect, setText } from "./layoutKit";
 import { briefOf, looksOf } from "./layoutLooks";
+import { freshLayout, onlyLayoutPicked } from "./layoutReset";
 import { type Roles, rolesOf } from "./layoutRoles";
 import { keepLayoutWords } from "./layoutWords";
 import { photoPlaceParam, withLoosePhotos } from "./photoBehind";
@@ -451,16 +452,36 @@ export const layoutsTool = (spec: {
   const [first] = spec.layouts;
   const find = (v: StudioValues) =>
     spec.layouts.find((l) => l.id === v.layout) ?? first;
+  const params: StudioParam[] = [
+    {
+      default: first?.id ?? "",
+      key: "layout",
+      label: "Layout",
+      options: spec.layouts.map((l) => ({ label: l.label, value: l.id })),
+      type: "select",
+    },
+    ...copyParams(find, spec.pictureLabel).map((p) =>
+      p.key === "photoSize"
+        ? { ...p, when: (v: StudioValues) => !find(v)?.fullBleed }
+        : p
+    ),
+    ...(spec.photoBehind ? [photoPlaceParam(find)] : []),
+    ...(spec.extraParams ?? []),
+  ];
   return {
+    // A layout picked starts fresh (layoutReset.ts); anything else that
+    // changes the layout (a preset) carries the words across.
     adjust: (before, after, brand) =>
-      keepLayoutWords(before, after, (v) =>
-        Object.fromEntries(
-          FIELDS.map((f) => [
-            f,
-            wordFor(find(v), f, v[f], brand ?? null, spec.brandOnly),
-          ])
-        )
-      ),
+      onlyLayoutPicked(before, after)
+        ? freshLayout(params, after)
+        : keepLayoutWords(before, after, (v) =>
+            Object.fromEntries(
+              FIELDS.map((f) => [
+                f,
+                wordFor(find(v), f, v[f], brand ?? null, spec.brandOnly),
+              ])
+            )
+          ),
     blurb: spec.blurb,
     brandImage: (v, brand) => {
       const want = find(v)?.picture;
@@ -479,22 +500,7 @@ export const layoutsTool = (spec: {
     kind: "image",
     looks: looksOf(spec.layouts),
     name: spec.name,
-    params: [
-      {
-        default: first?.id ?? "",
-        key: "layout",
-        label: "Layout",
-        options: spec.layouts.map((l) => ({ label: l.label, value: l.id })),
-        type: "select",
-      },
-      ...copyParams(find, spec.pictureLabel).map((p) =>
-        p.key === "photoSize"
-          ? { ...p, when: (v: StudioValues) => !find(v)?.fullBleed }
-          : p
-      ),
-      ...(spec.photoBehind ? [photoPlaceParam(find)] : []),
-      ...(spec.extraParams ?? []),
-    ],
+    params,
     render: (v, ctx) => {
       const layout = find(v);
       const k = kitOf(v, ctx, layout, spec.brandOnly, spec.uniformType);
