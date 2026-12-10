@@ -53,7 +53,8 @@ const CLOUD_LIFT = 0.3;
 const DRAW_DELAYS = [1.5, 1.72, 1.94, 2.16];
 /** How far the words slide apart, and the outlines' width, at that size. */
 const SLIDE = 18;
-const LINE = 2.4;
+/** The outline's visible width at that size (the outer half of a stroke). */
+const LINE = 0.8;
 
 const r = (n) => Math.round(n * 10) / 10;
 
@@ -151,7 +152,8 @@ export const buildReveal = (logoSvg, sprites, { tone } = {}) => {
   // cross: at most 40% of the room between them.
   const room = Math.max(0, skaiBox.minX - viaBox.maxX);
   const slide = r(Math.min(SLIDE * k, room * 0.4));
-  const line = r(LINE * k * 100) / 100;
+  // Twice the visible width: the inner half is masked away (outsideOnly).
+  const line = r(LINE * 2 * k * 100) / 100;
 
   // The caret starts just left of the "v" and jumps past each letter.
   const caretX = r(via[0].box.minX - 12 * k);
@@ -190,6 +192,14 @@ export const buildReveal = (logoSvg, sprites, { tone } = {}) => {
     y: r(skaiBox.minY - 5 * k),
   };
 
+  // An outline only outside the shapes' union: where letters touch or a
+  // bracket's parts overlap, no line crosses the inside.
+  const outsideOnly = (id, shapes) =>
+    `    <mask id="${id}" maskUnits="userSpaceOnUse" x="${r(vx - vw)}" y="${r(vy - vh)}" width="${r(vw * 3)}" height="${r(vh * 3)}">
+      <rect x="${r(vx - vw)}" y="${r(vy - vh)}" width="${r(vw * 3)}" height="${r(vh * 3)}" fill="#fff"/>
+${shapes.map((l) => `      <path d="${l.d}" fill="#000"/>`).join("\n")}
+    </mask>`;
+
   return `<svg xmlns="http://www.w3.org/2000/svg" class="vsk" viewBox="${vx} ${vy} ${vw} ${vh}" width="${vw}" height="${vh}" role="img" aria-label="viaskai">
   <title>viaskai</title>
   <defs>
@@ -201,6 +211,8 @@ ${spriteDefs}
     <clipPath id="vsk-skai-clip">
 ${skai.map((l) => `      <path d="${l.d}"/>`).join("\n")}
     </clipPath>
+${outsideOnly("vsk-skai-out", skai)}
+${outsideOnly("vsk-bracket-out", brackets)}
   </defs>
   <style>
     /* Built by scripts/viaskai-logo from the brand kit's logo. Do not edit. */
@@ -223,7 +235,7 @@ ${skai.map((l) => `      <path d="${l.d}"/>`).join("\n")}
     }
     /* "skai" drawn on, then filled with sky */
     .vsk-stroke { fill: none; stroke: ${ink}; stroke-width: ${line}; stroke-linejoin: round;
-      stroke-dasharray: 1; stroke-dashoffset: 0; stroke-opacity: 0;
+      stroke-dasharray: 1 2; stroke-dashoffset: 0; stroke-opacity: 0;
       animation: vsk-draw .8s cubic-bezier(.45, 0, .25, 1) both, vsk-line-out .5s ease 3s both; }
     @keyframes vsk-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
     @keyframes vsk-line-out { from { stroke-opacity: 1; } to { stroke-opacity: 0; } }
@@ -238,7 +250,7 @@ ${skai.map((l) => `      <path d="${l.d}"/>`).join("\n")}
     @keyframes vsk-skai-out { from { transform: translateX(-${slide}px); } to { transform: translateX(0); } }
     .vsk-bracket { fill: ${mint}; animation: vsk-fade-in .45s ease 4.05s both; }
     .vsk-bracket-line { fill: none; stroke: ${mint}; stroke-width: ${line}; stroke-linejoin: round;
-      stroke-dasharray: 1; stroke-dashoffset: 0; stroke-opacity: 0;
+      stroke-dasharray: 1 2; stroke-dashoffset: 0; stroke-opacity: 0;
       animation: vsk-draw .85s cubic-bezier(.45, 0, .25, 1) 3.35s both, vsk-line-out .3s ease 4.4s both; }
     @media (prefers-reduced-motion: reduce) {
       .vsk * { animation: none !important; }
@@ -248,8 +260,10 @@ ${skai.map((l) => `      <path d="${l.d}"/>`).join("\n")}
 
   <path class="vsk-bracket" d="${bl.d}"/>
   <path class="vsk-bracket" d="${br.d}"/>
-  <path class="vsk-bracket-line" pathLength="1" d="${bl.d}"/>
-  <path class="vsk-bracket-line" pathLength="1" style="animation-delay:3.45s, 4.4s" d="${br.d}"/>
+  <g mask="url(#vsk-bracket-out)">
+    <path class="vsk-bracket-line" pathLength="1" d="${bl.d}"/>
+    <path class="vsk-bracket-line" pathLength="1" style="animation-delay:3.45s, 4.4s" d="${br.d}"/>
+  </g>
 
   <g class="vsk-via" fill="${ink}">
     <path class="vsk-key" style="animation-delay:.35s" d="${v.d}"/>
@@ -263,7 +277,9 @@ ${skai.map((l) => `      <path d="${l.d}"/>`).join("\n")}
       <rect x="${sky.x}" y="${sky.y}" width="${sky.w}" height="${sky.h}" fill="url(#vsk-sky)"/>
 ${cloudTags}
     </g>
-${skai.map((l, n) => `    <path class="vsk-stroke" pathLength="1" style="animation-delay:${DRAW_DELAYS[n]}s, 3s" d="${l.d}"/>`).join("\n")}
+    <g mask="url(#vsk-skai-out)">
+${skai.map((l, n) => `      <path class="vsk-stroke" pathLength="1" style="animation-delay:${DRAW_DELAYS[n]}s, 3s" d="${l.d}"/>`).join("\n")}
+    </g>
   </g>
 </svg>
 `;
