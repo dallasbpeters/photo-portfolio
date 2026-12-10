@@ -1,4 +1,5 @@
 import type { GuidePage } from "../../../config/guidePages";
+import { paletteSwatches } from "../../boards/brand/ActiveBrand";
 import { compositionOnBoard } from "../../boards/studio/composition";
 import { brandCopyOf } from "../../boards/studio/layouts/brandCopy";
 import { brandLayoutsTool } from "../../boards/studio/layouts/brandLayouts";
@@ -111,6 +112,7 @@ export const makeGuidePages = async (
     const made = await layoutFrame({
       ctx: { brand, height: job.h, image: null, palette, width: job.w },
       pictureUrl,
+      swatches: paletteSwatches(kit.resolvedDoc.palette, `${kit.id}-`) ?? [],
       title: `${kit.name} · ${job.label}`,
       tool: job.tool,
       upload,

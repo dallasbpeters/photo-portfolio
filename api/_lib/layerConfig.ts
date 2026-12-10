@@ -1,4 +1,5 @@
 import { cleanInstancePorts } from "../../config/componentNodes.js";
+import { isCopyRole } from "../../config/copyRoles.js";
 import { parsePaletteToken } from "../../config/paletteBinding.js";
 import { parseItemFilter } from "./itemFilter.js";
 import { clamp, text } from "./values.js";
@@ -268,6 +269,8 @@ export const parseTextConfig = (raw: unknown): Bag | null => {
     ...opacityOf(o),
     ...componentOf(o),
     ...(autosize ? { autosize } : {}),
+    // What the words are for: headline, body, button (config/copyRoles.ts).
+    ...(isCopyRole(o?.copyRole) ? { copyRole: o.copyRole } : {}),
     ...visitorOf(o),
   });
 };

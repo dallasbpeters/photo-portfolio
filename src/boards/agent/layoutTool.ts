@@ -52,7 +52,12 @@ const side = (value: unknown, what: string): number => {
 export const makeLayoutFrameItems = async (
   input: Record<string, unknown>,
   graph: { items: BoardItem[]; wires: BoardWire[] },
-  brand: { copy: BrandCopy | null; palette: string[] }
+  brand: {
+    copy: BrandCopy | null;
+    palette: string[];
+    /** The brand's colors with their tokens, to link the frame's colors. */
+    swatches?: { color: string; token?: string }[];
+  }
 ): Promise<BoardItem[]> => {
   const tool = IMAGE_TOOLS.find((t) => t.id === input.tool);
   if (!(tool && tool.group === "Layouts")) {
@@ -93,6 +98,7 @@ export const makeLayoutFrameItems = async (
       width,
     },
     pictureUrl,
+    swatches: brand.swatches ?? [],
     title: `${chosen.label} ${width}×${height}`,
     tool,
     upload,

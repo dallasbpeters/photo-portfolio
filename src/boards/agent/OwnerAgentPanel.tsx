@@ -3,7 +3,7 @@ import { useCallback, useMemo, useRef } from "react";
 import { brandVoiceContext } from "../../../config/brandVoice.js";
 import { Button } from "../../components/ui/button";
 import type { BoardItem, BoardWire } from "../../types";
-import { useActiveBrand } from "../brand/ActiveBrand";
+import { useActiveBrand, useBrandSwatches } from "../brand/ActiveBrand";
 import { useDraggablePanel } from "../hooks/useDraggablePanel";
 import { useBrandCopy } from "../studio/layouts/brandCopy";
 import { DEFAULT_PALETTE } from "../studio/tools";
@@ -62,6 +62,7 @@ export function OwnerAgentPanel({
   const before = useRef<Graph | null>(null);
   const { kitNodes, makeKitNode } = useAgentKitNodes(kit);
   const drag = useDraggablePanel("board-agent:position");
+  const swatches = useBrandSwatches(true);
 
   const read = useCallback(
     (): Graph => ({
@@ -87,7 +88,11 @@ export function OwnerAgentPanel({
       kitNodes: () => kitNodes.current,
       makeKitNode,
       makeLayoutFrame: (input, graph) =>
-        makeLayoutFrameItems(input, graph, { copy, palette }),
+        makeLayoutFrameItems(input, graph, {
+          copy,
+          palette,
+          swatches: swatches ?? [],
+        }),
       read,
       runNode: (itemId) => runNode(itemId, false),
       selected: () => selectionRef.current,
@@ -105,6 +110,7 @@ export function OwnerAgentPanel({
       read,
       runNode,
       selectionRef,
+      swatches,
     ]
   );
 

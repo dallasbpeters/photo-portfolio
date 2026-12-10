@@ -26,6 +26,7 @@ import {
   fontshareCatalog,
   googleCatalog,
 } from "../_lib/fontCatalog.js";
+import { frameCopyFor } from "../_lib/frameCopy.js";
 import { sanitizeText } from "../_lib/httpUrl.js";
 import { kitReveal, REVEAL_KITS } from "../_lib/kitReveal.js";
 import { designMdOf } from "../_lib/mcpBrandTools.js";
@@ -443,6 +444,12 @@ async function handleKitAction(
   // Ad copy in a kit's voice, for the creative editor (_lib/creativeCopy.ts).
   if (body.action === "copy") {
     await handleCopy(sql, body, res);
+    return true;
+  }
+  // Words for every text box of a design (_lib/frameCopy.ts).
+  if (body.action === "frameCopy") {
+    const out = await frameCopyFor(sql, body);
+    res.status(out.status).json(out.body);
     return true;
   }
   // A page section's words, written for its page and brand.

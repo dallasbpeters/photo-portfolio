@@ -25,7 +25,7 @@ import { socialBrandFor } from "../studio/socialBrand";
 import { CATEGORIES, checkFrame } from "./brandCheck";
 import { patchItems } from "./creativeModel";
 import { exportWidthFor } from "./exportPng";
-import type { Copy } from "./layoutKit";
+import { boxesOf, leadBox } from "./frameBoxes";
 import {
   brandFor,
   buildLayout,
@@ -58,8 +58,10 @@ const SOCIAL_SET = [
 ];
 const LANGUAGES = ["English", "Español", "Français", "Deutsch", "日本語"];
 
-interface Variant extends Copy {
+/** New words for every text box, by layer id (api/_lib/frameCopy.ts). */
+interface Variant {
   angle: string;
+  texts: Record<string, string>;
 }
 
 export function BrandPanel({
@@ -123,22 +125,22 @@ export function BrandPanel({
     );
   };
 
-  const applyCopy = (copy: Copy) => {
+  // Every text box in the frame, with its job (frameBoxes.ts).
+  const boxes = boxesOf(frame, layers, roles);
+  const lead = leadBox(boxes);
+
+  /** Each box gets its own new words; a box the variant skips keeps its. */
+  const applyCopy = (variant: Variant) => {
     const patches = new Map<string, Partial<BoardItem>>();
-    if (roles.headline) {
-      patches.set(roles.headline.id, { body: copy.headline });
+    for (const box of boxes) {
+      const next = variant.texts[box.id];
+      if (next && next !== box.text) {
+        patches.set(box.id, { body: next });
+      }
     }
-    if (roles.body) {
-      patches.set(roles.body.id, { body: copy.body });
+    if (patches.size > 0) {
+      onChange(patchItems(items, patches));
     }
-    if (roles.cta) {
-      patches.set(roles.cta.id, { body: copy.cta });
-    }
-    if (patches.size === 0) {
-      toast.error("Apply a layout first, so the copy has somewhere to go.");
-      return;
-    }
-    onChange(patchItems(items, patches));
   };
 
   const write = async (language: string, label: string) => {
@@ -147,10 +149,13 @@ export function BrandPanel({
     }
     setBusy(label);
     try {
-      const current = copyOf(roles);
-      const result = await brandKitsApi.writeCopy(kit.id, {
+      if (boxes.length === 0) {
+        toast.error("Add some text to the frame, or apply a layout first.");
+        return;
+      }
+      const result = await brandKitsApi.writeFrameCopy(kit.id, {
+        boxes,
         brief: language ? "" : brief,
-        current,
         language,
         size: size ? `${size.w}×${size.h}` : "",
       });
@@ -367,15 +372,19 @@ export function BrandPanel({
         {variants.map((v) => (
           <button
             className="brand-panel__variant"
-            key={v.headline}
+            key={`${v.angle}-${lead ? v.texts[lead.id] : ""}`}
             onClick={() => applyCopy(v)}
-            title="Use this copy"
+            title="Use these words in every box"
             type="button"
           >
             <span className="brand-panel__angle">{v.angle}</span>
-            <strong>{v.headline}</strong>
-            <span>{v.body}</span>
-            <em>{v.cta}</em>
+            {boxes.map((b) =>
+              b.id === lead?.id ? (
+                <strong key={b.id}>{v.texts[b.id]}</strong>
+              ) : (
+                <span key={b.id}>{v.texts[b.id]}</span>
+              )
+            )}
           </button>
         ))}
         <h3 className="brand-panel__label">

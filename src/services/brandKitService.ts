@@ -425,6 +425,41 @@ export const brandKitsApi = {
   },
 
   /**
+   * Words for every text box of a design in the kit's voice (the Brand
+   * panel): three variants, or one translated; each is new words by box id.
+   */
+  writeFrameCopy: async (
+    kitId: string,
+    req: {
+      boxes: {
+        id: string;
+        role: string;
+        size: number;
+        text: string;
+        x: number;
+        y: number;
+      }[];
+      brief: string;
+      language: string;
+      size: string;
+    }
+  ): Promise<{ angle: string; texts: Record<string, string> }[]> => {
+    const res = await fetch(`${apiBase()}/api/brand-kits`, {
+      body: JSON.stringify({ action: "frameCopy", kitId, ...req }),
+      headers: jsonHeaders(),
+      method: "POST",
+    });
+    if (!res.ok) {
+      throw new Error(await readPageError(res, "Couldn't write the words"));
+    }
+    return (
+      (await res.json()) as {
+        variants: { angle: string; texts: Record<string, string> }[];
+      }
+    ).variants;
+  },
+
+  /**
    * Has Claude write the brand's guidelines from the kit, and saves them as a
    * new version. Returns the written prose and the new version number.
    */
