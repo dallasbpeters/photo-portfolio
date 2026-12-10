@@ -126,6 +126,17 @@ export function FieldInput({
           value={text}
         />
       );
+    case "text":
+      // Grows with what is written; Enter breaks a line, as words want.
+      return (
+        <textarea
+          aria-label={field.name}
+          className="cms-item__input cms-item__input--text"
+          onChange={(e) => onChange(e.target.value || null)}
+          rows={1}
+          value={text}
+        />
+      );
     default:
       return (
         <input
@@ -148,6 +159,22 @@ const blank = (collection: CmsCollection, count: number): NewItem => ({
   title: "",
   values: {},
 });
+
+/**
+ * The item's title: its own, or else what a field of the collection named
+ * Title holds. A collection made with a Title field of its own had two, and
+ * an item with only that one filled in could never be added.
+ */
+const titleOf = (draft: NewItem, collection: CmsCollection): string => {
+  if (draft.title.trim()) {
+    return draft.title.trim();
+  }
+  const field = collection.fields.find(
+    (f) => f.type === "text" && f.name.trim().toLowerCase() === "title"
+  );
+  const value = field ? draft.values[field.id] : null;
+  return typeof value === "string" ? value.trim() : "";
+};
 
 const same = (a: NewItem, b: NewItem) =>
   JSON.stringify(a) === JSON.stringify(b);
@@ -184,13 +211,18 @@ export function CmsItemForm({
   useEffect(() => {
     onDirty?.(dirty);
   }, [dirty, onDirty]);
-  const canSave = Boolean(draft.title.trim()) && !busy;
+  const title = titleOf(draft, collection);
+  const canSave = Boolean(title) && !busy;
   const save = async () => {
     if (!canSave) {
       return;
     }
     setBusy(true);
-    await onSave(draft);
+    await onSave({
+      ...draft,
+      slug: draft.slug || slugify(title),
+      title,
+    });
     setBusy(false);
   };
   const setValue = (field: CmsField, value: CmsValue) =>
@@ -277,6 +309,11 @@ export function CmsItemForm({
           />
           <span>Published</span>
         </label>
+        {title ? null : (
+          <span className="cms-item__needs" role="status">
+            Give it a title to {item ? "save" : "add"} it
+          </span>
+        )}
         <button
           className="cms-button cms-button--primary"
           disabled={!(canSave && (dirty || !item))}
@@ -291,11 +328,11 @@ export function CmsItemForm({
           aria-label="Title"
           className="cms-item__title"
           onChange={(e) => {
-            const title = e.target.value;
+            const typed = e.target.value;
             setDraft((d) => ({
               ...d,
-              slug: slugTyped ? d.slug : slugify(title),
-              title,
+              slug: slugTyped ? d.slug : slugify(typed),
+              title: typed,
             }));
           }}
           // One line of words that wraps: Enter saves rather than breaks.

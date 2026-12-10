@@ -798,3 +798,8 @@
   font-size: 0.6875rem;
   color: color-mix(in oklch, var(--color-board-ink) 60%, transparent);
 }
+
+/* With a collection open there is no page settings panel: two columns. */
+.page-builder[data-view="cms"] {
+  grid-template-columns: var(--library-width) minmax(0, 1fr);
+}

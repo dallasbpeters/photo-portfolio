@@ -890,3 +890,64 @@
   color: var(--cms-muted);
   cursor: pointer;
 }
+
+/*
+ * The CMS on a laptop, in the sidebars' manner: the item list narrower,
+ * each field's name above its control (a name column took a third of the
+ * form), names in sentence case, and controls as filled wells. The image
+ * field stacks when the form is narrow, rather than pushing its buttons
+ * past the edge.
+ */
+.cms__body {
+  grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr);
+}
+.cms-item__fields {
+  container-type: inline-size;
+}
+.cms-item__field {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.4375rem;
+  padding-block: 0.875rem;
+}
+.cms-item__field dt {
+  padding-block-start: 0;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  color: color-mix(in oklch, var(--color-board-ink) 78%, transparent);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.cms-item__input {
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  font-size: 0.875rem;
+  background: color-mix(in oklch, var(--color-board-ink) 5%, transparent);
+  border-color: transparent;
+  border-radius: 0.5rem;
+}
+.cms-item__input:focus {
+  outline: none;
+  border-color: color-mix(in oklch, var(--color-board-ink) 30%, transparent);
+}
+/* Words that grow with what is written, a line to start. */
+.cms-item__input--text {
+  display: block;
+  min-height: 2.25rem;
+  padding-block: 0.5rem;
+  line-height: 1.45;
+  resize: vertical;
+  field-sizing: content;
+}
+@container (max-width: 34rem) {
+  .cms-image {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cms-image__frame {
+    width: 100%;
+  }
+}
+/* Why the save button is greyed: the one thing it is waiting for. */
+.cms-item__needs {
+  font-size: 0.8125rem;
+  color: var(--cms-muted);
+}

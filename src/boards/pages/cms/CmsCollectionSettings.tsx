@@ -39,6 +39,7 @@ function FieldRow({
   onRemove,
   onRename,
   onRenameOption,
+  onRetype,
   refName,
 }: {
   field: CmsField;
@@ -49,6 +50,8 @@ function FieldRow({
   onRemove: () => void;
   onRename: (name: string) => void;
   onRenameOption: (from: string, to: string) => void;
+  /** Text and rich text trade places: words are words in either. */
+  onRetype: (type: "text" | "richText") => void;
   refName?: string;
 }) {
   return (
@@ -64,10 +67,23 @@ function FieldRow({
           }
         }}
       />
-      <span className="cms-fields__type">
-        {TYPE_LABEL[field.type]}
-        {refName ? ` → ${refName}` : ""}
-      </span>
+      {field.type === "text" || field.type === "richText" ? (
+        <select
+          aria-label={`${field.name} type`}
+          className="cms-item__input cms-fields__retype"
+          onChange={(e) => onRetype(e.target.value as "text" | "richText")}
+          title="Rich text gives it headings, bold, lists and links"
+          value={field.type}
+        >
+          <option value="text">{TYPE_LABEL.text}</option>
+          <option value="richText">{TYPE_LABEL.richText}</option>
+        </select>
+      ) : (
+        <span className="cms-fields__type">
+          {TYPE_LABEL[field.type]}
+          {refName ? ` → ${refName}` : ""}
+        </span>
+      )}
       <button
         aria-label={`Move ${field.name} up`}
         className="cms-button cms-button--icon"
@@ -296,6 +312,9 @@ export function CmsCollectionSettings({
                 }
                 onRenameOption={(from, to) =>
                   void renameOption(field, from, to)
+                }
+                onRetype={(type) =>
+                  save({ fields: withField(field.id, { type }) })
                 }
                 refName={
                   field.type === "reference"

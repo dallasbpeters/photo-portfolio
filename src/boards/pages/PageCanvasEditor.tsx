@@ -68,6 +68,38 @@ import "./PageCanvasEditor.css";
 // Last: the sidebars' look sits over the rules above.
 import "./PageSidebar.css";
 
+/** The right panel: its edge to drag, and the selection's properties. */
+function PageRightPanel({
+  editor,
+  onEditComponent,
+  view,
+  widths,
+}: {
+  editor: ReturnType<typeof usePageCanvas>;
+  onEditComponent: (id: string, variantId?: string) => void;
+  view: ReturnType<typeof mainView>;
+  widths: ReturnType<typeof usePanelWidths>;
+}) {
+  if (view === "cms") {
+    return null;
+  }
+  return (
+    <>
+      <PanelEdge label="inspector" panels={widths} side="right" />
+      <CanvasComponentKit.Provider value={editor.page.kitId}>
+        <KitStyleSyncProvider kitId={editor.page.kitId}>
+          <PageCanvasInspector
+            editor={editor}
+            // A component's variants are open: no way into another.
+            onEditComponent={view === "component" ? undefined : onEditComponent}
+            sectionsOnCanvas={view === "page"}
+          />
+        </KitStyleSyncProvider>
+      </CanvasComponentKit.Provider>
+    </>
+  );
+}
+
 /** The page builder's narrowest panels: Insert's tiles, and a row of fields. */
 const PANEL_LEAST = { left: 248, right: 320 };
 
@@ -207,7 +239,7 @@ export function PageCanvasEditor({
     pageWidth: editor.layout.width,
     setZoom: zoom.setZoom,
   });
-  const { page, doc, selected, setSelected, playing, setPlaying, at } = editor;
+  const { doc, selected, setSelected, playing, setPlaying, at } = editor;
   const paletteStyle = useMemo(
     () => paletteProperties(doc?.palette) as CSSProperties,
     [doc?.palette]
@@ -333,6 +365,8 @@ export function PageCanvasEditor({
       className="page-builder"
       data-frame-editor=""
       data-surface="board"
+      // The CMS takes the page settings' room (PageCanvasEditor.css).
+      data-view={view}
       onKeyDown={onKeyDown}
       ref={dialog.ref}
       role="dialog"
@@ -473,16 +507,14 @@ export function PageCanvasEditor({
           </div>
         ) : null}
       </main>
-      <PanelEdge label="inspector" panels={widths} side="right" />
-      <CanvasComponentKit.Provider value={page.kitId}>
-        <KitStyleSyncProvider kitId={page.kitId}>
-          <PageCanvasInspector
-            editor={editor}
-            onEditComponent={view === "component" ? undefined : openComponent}
-            sectionsOnCanvas={view === "page"}
-          />
-        </KitStyleSyncProvider>
-      </CanvasComponentKit.Provider>
+      {/* The page's settings say nothing about a collection: hidden while
+          the CMS is open, which takes their width. */}
+      <PageRightPanel
+        editor={editor}
+        onEditComponent={openComponent}
+        view={view}
+        widths={widths}
+      />
     </div>
   );
   return (
