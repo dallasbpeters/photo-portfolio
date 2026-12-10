@@ -39,7 +39,8 @@ const toLocal = async (url: string): Promise<string> => {
 
 /**
  * Where the pictures come from, each a button in plain sight: the board, the
- * brand's logos, and every collection by name, with how many it holds.
+ * brand kit (its images, library and logos), and every collection by name,
+ * with how many it holds.
  */
 function SourceSelect({
   collections,
@@ -80,6 +81,29 @@ function SourceSelect({
   );
 }
 
+/**
+ * The active brand kit's pictures, for the Brand kit source: its images
+ * (on-brand pictures) and library first, then its logos (a dark and a light
+ * one, a mark and a wordmark) and its components drawn as SVG (kitSvgs.ts).
+ * The library is fetched only while the source is open.
+ */
+const useKitShelf = (open: boolean) => {
+  const doc = useActiveBrand()?.kit?.resolvedDoc ?? null;
+  const svgs = useKitSvgs();
+  const { images: library } = useCollectionImages(
+    open ? doc?.libraryCollectionId : null
+  );
+  const urls = [
+    ...new Set([
+      ...(doc?.onBrand ?? []),
+      ...library.map((item) => item.url),
+      ...(doc?.logos ?? []).map((logo) => logo.url),
+      ...svgs.map((k) => k.url),
+    ]),
+  ];
+  return { has: urls.length > 0 || Boolean(doc?.libraryCollectionId), urls };
+};
+
 export function ImagePick({
   current,
   selectedImage,
@@ -102,23 +126,14 @@ export function ImagePick({
   const { hidden, urls: board } = useShelf();
   const { collections } = useCollections();
   const [from, setFrom] = useState(BOARD);
-  // The active brand kit's logos, each a choice: a dark and a light one, a
-  // mark and a wordmark.
-  const logos = useActiveBrand()?.kit?.resolvedDoc.logos ?? [];
-  // Its components too, drawn as SVG (kitSvgs.ts).
-  const kitSvgs = useKitSvgs();
+  const kit = useKitShelf(from === LOGOS);
   const { images: saved, isLoading: savedLoading } = useCollectionImages(
     from === BOARD || from === LOGOS ? null : from
   );
   const inCollection = from !== BOARD;
   let shelf = board;
   if (from === LOGOS) {
-    shelf = [
-      ...new Set([
-        ...logos.map((logo) => logo.url),
-        ...kitSvgs.map((k) => k.url),
-      ]),
-    ];
+    shelf = kit.urls;
   } else if (inCollection) {
     shelf = saved.map((item) => item.url);
   }
@@ -159,7 +174,7 @@ export function ImagePick({
       <SourceSelect
         collections={collections}
         from={from}
-        hasLogos={logos.length + kitSvgs.length > 0}
+        hasLogos={kit.has}
         onChange={setFrom}
       />
       <div className="studio-pick__grid">
