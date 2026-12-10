@@ -76,3 +76,41 @@ it("adds a section right after the one under the pointer, from its +", async () 
     .element(page.getByRole("region", { name: PROPERTIES }))
     .toBeInTheDocument();
 });
+
+it("duplicates, moves and removes the selected section from the keyboard", async () => {
+  await mount({
+    boxes: {},
+    concept: { ...createConcept(), elements: [] },
+    height: 400,
+    kitId: null,
+    route: { description: "", home: true, slug: "home", title: "Home" },
+    sections: [section("mission", "Mission"), section("pretext", "Pretext")],
+    version: 1,
+    width: 900,
+  });
+  // The first section is picked (pageCanvasTestHarness).
+  const builder = host.querySelector<HTMLElement>(".page-builder");
+  const key = (init: KeyboardEventInit) =>
+    act(() => {
+      builder?.dispatchEvent(
+        new KeyboardEvent("keydown", { bubbles: true, ...init })
+      );
+    });
+  await key({ code: "KeyD", key: "d", metaKey: true });
+  expect(latest?.sections?.map((s) => s.anchor)).toEqual([
+    "mission",
+    "mission-2",
+    "pretext",
+  ]);
+  await key({ altKey: true, code: "ArrowDown", key: "ArrowDown" });
+  expect(latest?.sections?.map((s) => s.anchor)).toEqual([
+    "mission",
+    "pretext",
+    "mission-2",
+  ]);
+  await key({ code: "Delete", key: "Delete" });
+  expect(latest?.sections?.map((s) => s.anchor)).toEqual([
+    "mission",
+    "pretext",
+  ]);
+});

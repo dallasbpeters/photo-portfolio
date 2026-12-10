@@ -60,6 +60,7 @@ import {
   sectionAtPoint,
   useSectionCanvasMarks,
 } from "./sectionSelection";
+import { sectionShortcut } from "./sectionShortcuts";
 import { SITE_COMPONENT, useSiteComponentActions } from "./siteComponents";
 import { usePageCanvas } from "./usePageCanvas";
 import { usePageEditorDialog } from "./usePageEditorDialog";
@@ -304,6 +305,12 @@ export function PageCanvasEditor({
     if (component && event.key === "Escape") {
       event.preventDefault();
       setComponentId(null);
+      return;
+    }
+    if (
+      !(playing || component) &&
+      sectionShortcut(event, editor, sectionPick, setSectionPick)
+    ) {
       return;
     }
     if (!(playing || component)) {
