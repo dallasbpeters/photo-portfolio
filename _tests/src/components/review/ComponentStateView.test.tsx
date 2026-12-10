@@ -58,9 +58,8 @@ it("saves named states in the kit and switches only the chosen instance", async 
   const a = insert(),
     b = insert();
   expect(a.group?.elements[0].id).not.toBe(b.group?.elements[0].id);
-  expect(componentSource(a, "Workflow").tsx).toContain(
-    'aria-label="Component state"'
-  );
+  // Exported as React whose variant is state, set from outside or its own.
+  expect(componentSource(a, "Workflow").tsx).toContain("onVariantChange");
   const host = document.createElement("div");
   document.body.append(host);
   const root = createRoot(host);
@@ -100,7 +99,8 @@ it("opens every card in an existing unnamed stateful row and collapses them toge
     stateful: true,
   };
   const source = componentSource(row, "Study cards").tsx;
-  expect(source).toContain("<select");
+  // An open-and-closed row exports as a button that shows and hides it.
+  expect(source).toContain("aria-expanded={open}");
   expect(source).toContain("Screening");
   const rootNode = document.createElement("div");
   document.body.append(rootNode);
@@ -128,7 +128,9 @@ it("opens every card in an existing unnamed stateful row and collapses them toge
     });
     await act(() => root.render(<ReviewConceptElementView element={saved} />));
     expect(shown(rootNode)).toBe(second);
-    expect(componentSource(saved, "Study cards").tsx).toContain("useState(1)");
+    expect(componentSource(saved, "Study cards").tsx).toContain(
+      "defaultOpen = false"
+    );
   } finally {
     await act(() => root.unmount());
     rootNode.remove();
