@@ -65,6 +65,8 @@ import { SITE_COMPONENT, useSiteComponentActions } from "./siteComponents";
 import { usePageCanvas } from "./usePageCanvas";
 import { usePageEditorDialog } from "./usePageEditorDialog";
 import "./PageCanvasEditor.css";
+// Last: the sidebars' look sits over the rules above.
+import "./PageSidebar.css";
 
 /** The page builder's narrowest panels: Insert's tiles, and a row of fields. */
 const PANEL_LEAST = { left: 248, right: 320 };

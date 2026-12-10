@@ -78,7 +78,7 @@ export function PageLeftPanel({
     elements.length ? "layers" : "insert"
   );
   return (
-    <aside className="page-builder__library">
+    <aside className="page-builder__library" data-surface="board">
       <div
         aria-label="Left panel"
         className="page-builder__tabs"

@@ -1,0 +1,337 @@
+/*
+ * The page builder's two sidebars, as the owner's reference draws them: a
+ * dark panel, quiet sentence-case group titles, names above filled controls
+ * with no outlines, choices as filled tracks with the chosen one raised, and
+ * a hairline between groups, edge to edge.
+ *
+ * The panels re-state the board's colors (and carry data-surface="board", so
+ * every color derived from them follows), which turns every control drawn
+ * inside, whichever editor drew it, without restyling each one.
+ */
+
+.page-builder .page-builder__inspector,
+.page-builder .page-builder__library {
+  --board-ink: oklch(0.93 0.004 265);
+  --board-surface: oklch(0.18 0.004 265);
+  --board-panel: oklch(0.215 0.004 265);
+  --board-ground: oklch(0.18 0.004 265);
+  /* What controls read: the theme's names for the same four, re-stated
+     here, since a name declared at the root keeps the root's value. */
+  --color-board-ink: var(--board-ink);
+  --color-board-surface: var(--board-surface);
+  --color-board-panel: var(--board-panel);
+  --color-board-ground: var(--board-ground);
+  --foreground: var(--board-ink);
+  --muted-foreground: color-mix(in oklch, var(--board-ink) 55%, transparent);
+  --border: color-mix(in oklch, var(--board-ink) 12%, transparent);
+  --input: color-mix(in oklch, var(--board-ink) 12%, transparent);
+  /* The well every control sits in, and the raised chosen option. */
+  --sidebar-well: color-mix(in oklch, var(--board-ink) 5%, transparent);
+  --sidebar-raised: color-mix(in oklch, var(--board-ink) 13%, transparent);
+  --sidebar-rule: color-mix(in oklch, var(--board-ink) 9%, transparent);
+  --sidebar-muted: color-mix(in oklch, var(--board-ink) 55%, transparent);
+  font-family: "Public Sans Variable", var(--font-sans);
+  font-size: 0.8125rem;
+  color: var(--board-ink);
+  color-scheme: dark;
+  background: var(--board-panel);
+  border-color: var(--sidebar-rule);
+}
+
+.page-builder .page-builder__inspector {
+  gap: 0;
+  padding: 0;
+}
+
+/* ---- Groups: a quiet title, room inside, a hairline between. */
+
+.page-builder .page-builder__inspector .page-builder__section,
+.page-builder .page-builder__library .page-builder__section {
+  background: none;
+  border-radius: 0;
+}
+.page-builder
+  .page-builder__inspector
+  .page-builder__section
+  + .page-builder__section {
+  border-top: 1px solid var(--sidebar-rule);
+}
+.page-builder .page-builder__inspector .page-builder__section > summary,
+.page-builder .page-builder__library .page-builder__section > summary {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem 0.25rem;
+}
+.page-builder .page-builder__inspector .page-builder__section > summary h2,
+.page-builder .page-builder__library .page-builder__section > summary h2 {
+  margin: 0;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--sidebar-muted);
+  text-transform: none;
+  letter-spacing: 0;
+}
+/* The fold is there, but not what the eye lands on. */
+.page-builder .page-builder__inspector .page-builder__section-chevron,
+.page-builder .page-builder__library .page-builder__section-chevron {
+  opacity: 0.45;
+}
+.page-builder .page-builder__inspector .page-builder__section-body {
+  gap: 0.75rem;
+  padding: 0.5rem 1.25rem 1.25rem;
+}
+
+/* A layer's own sub-groups (Type, Box, Shadow…): the same quiet titles. */
+.page-builder .page-builder__inspector .review-concepts__group-name {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--sidebar-muted);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.page-builder .page-builder__inspector .review-concepts__group {
+  gap: 0.625rem;
+  padding-block: 0.75rem 0.25rem;
+  border-color: var(--sidebar-rule);
+}
+
+/* ---- Names: above their control, brighter than the group titles. */
+
+.page-builder .page-builder__inspector .page-builder__field > span:first-child,
+.page-builder
+  .page-builder__inspector
+  .review-concepts__field
+  > span:first-child {
+  font-size: 0.8125rem;
+  color: color-mix(in oklch, var(--board-ink) 82%, transparent);
+}
+.page-builder .page-builder__inspector .page-builder__field,
+.page-builder .page-builder__inspector .review-concepts__field {
+  row-gap: 0.4375rem;
+}
+.page-builder .page-builder__inspector .review-concepts__group-fields {
+  gap: 0.875rem 0.625rem;
+}
+.page-builder .page-builder__inspector .review-concepts__check {
+  font-size: 0.8125rem;
+}
+
+/* ---- Controls: filled wells, no outline, one height. */
+
+.page-builder
+  .page-builder__inspector
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]),
+.page-builder .page-builder__inspector textarea,
+.page-builder .page-builder__inspector [data-slot="select-trigger"],
+.page-builder .page-builder__inspector .font-popover__trigger,
+.page-builder .page-builder__library .page-builder__search {
+  block-size: 2.25rem;
+  padding-inline: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--board-ink);
+  background: var(--sidebar-well);
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+}
+.page-builder .page-builder__inspector textarea {
+  block-size: auto;
+  padding-block: 0.5rem;
+}
+.page-builder
+  .page-builder__inspector
+  input:not(
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    [type="color"]
+  ):focus,
+.page-builder .page-builder__inspector textarea:focus,
+.page-builder
+  .page-builder__inspector
+  [data-slot="select-trigger"]:focus-visible {
+  outline: none;
+  border-color: color-mix(in oklch, var(--board-ink) 30%, transparent);
+}
+
+/* ---- Choices of a few: a filled track, the chosen one raised in it. */
+
+.page-builder .page-builder__inspector .segmented {
+  padding: 0.25rem;
+  background: var(--sidebar-well);
+  border: 0;
+  border-radius: 0.5rem;
+}
+.page-builder .page-builder__inspector .segmented__option {
+  height: 1.75rem;
+  font-size: 0.8125rem;
+  color: var(--sidebar-muted);
+  border-radius: 0.375rem;
+}
+.page-builder .page-builder__inspector .segmented > .segmented__option:hover {
+  color: var(--board-ink);
+  background: none;
+}
+.page-builder
+  .page-builder__inspector
+  .segmented
+  > .segmented__option[aria-pressed="true"] {
+  color: var(--board-ink);
+  background: var(--sidebar-raised);
+}
+
+/* ---- Buttons: the panel's actions, filled, no outline. */
+
+.page-builder .page-builder__inspector .page-builder__button,
+.page-builder .page-builder__library .page-builder__button {
+  justify-content: center;
+  min-height: 2.25rem;
+  font-size: 0.875rem;
+  color: var(--board-ink);
+  background: var(--sidebar-well);
+  border: 0;
+  border-radius: 0.5rem;
+}
+.page-builder .page-builder__inspector .page-builder__button:hover,
+.page-builder .page-builder__library .page-builder__button:hover {
+  background: var(--sidebar-raised);
+}
+
+/* ---- Hints and the selected layer's head. */
+
+.page-builder .page-builder__inspector .page-builder__hint,
+.page-builder .page-builder__library .page-builder__hint {
+  font-size: 0.8125rem;
+  color: var(--sidebar-muted);
+}
+.page-builder .page-builder__inspector .section-popover__head,
+.page-builder .page-builder__inspector .page-builder__selected {
+  padding: 1rem 1.25rem 0.5rem;
+  background: var(--board-panel);
+}
+.page-builder .page-builder__inspector .section-popover__head strong {
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.page-builder .page-builder__inspector .kit-component-save {
+  padding-inline: 1.25rem;
+}
+
+/* ---- The left panel: its tabs and rows on the same dark ground. */
+
+.page-builder .page-builder__library .page-builder__tab {
+  font-size: 0.8125rem;
+  color: var(--sidebar-muted);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.page-builder .page-builder__library .page-builder__tab[aria-selected="true"] {
+  color: var(--board-ink);
+}
+.page-builder .page-builder__library .page-builder__layers-heading {
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--sidebar-muted);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.page-builder .page-builder__library .page-builder__layer {
+  min-height: 2rem;
+  font-size: 0.8125rem;
+  border-radius: 0.375rem;
+}
+.page-builder .page-builder__library .page-builder__layer[aria-pressed="true"] {
+  background: var(--sidebar-raised);
+}
+.page-builder .page-builder__library .section-tile__label,
+.page-builder .page-builder__library .kit-tile__name {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.page-builder .page-builder__library .section-tile__frame,
+.page-builder .page-builder__library .kit-tile__frame {
+  border-color: var(--sidebar-rule);
+  border-radius: 0.5rem;
+}
+
+/* ---- A layer's own fields: the panel's side room, as every group has. */
+
+.page-builder .page-builder__inspector .review-concepts__element {
+  padding: 0.25rem 1.25rem 1.25rem;
+}
+.page-builder .page-builder__inspector .review-concepts__element-toggle > span {
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--sidebar-muted);
+  /* Its kind, "button", as a title: "Button". */
+  text-transform: capitalize;
+  letter-spacing: 0;
+}
+
+/* ---- Colors: the name as any other, the swatch visible when empty. */
+
+.page-builder .page-builder__inspector .review-concepts__field--color > span {
+  font-size: 0.8125rem;
+  color: color-mix(in oklch, var(--board-ink) 82%, transparent);
+}
+.page-builder .page-builder__inspector .color-well__swatch {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-color: color-mix(in oklch, var(--board-ink) 22%, transparent);
+  border-radius: 0.375rem;
+}
+
+/* ---- The font picker and the icon picker: wells, as every control. */
+
+.page-builder .page-builder__inspector .board-font-picker__trigger {
+  width: 100%;
+  height: 2.25rem;
+  padding-inline: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--board-ink);
+  background: var(--sidebar-well);
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+}
+.page-builder
+  .page-builder__inspector
+  button[aria-haspopup="listbox"][aria-label$=" icon"] {
+  height: 2.25rem;
+  padding-inline: 0.75rem;
+  background: var(--sidebar-well);
+  border-color: transparent;
+  border-radius: 0.5rem;
+}
+.page-builder
+  .page-builder__inspector
+  button[aria-haspopup="listbox"][aria-label$=" icon"]
+  span {
+  font-size: 0.875rem;
+  color: var(--board-ink);
+  text-transform: none;
+}
+
+/* ---- Checkboxes on the dark panel. */
+
+.page-builder .page-builder__inspector input[type="checkbox"].peer + span {
+  background: var(--sidebar-well);
+  border-color: color-mix(in oklch, var(--board-ink) 28%, transparent);
+}
+.page-builder
+  .page-builder__inspector
+  input[type="checkbox"].peer:checked
+  + span {
+  background: var(--board-ink);
+  border-color: var(--board-ink);
+}
+.page-builder
+  .page-builder__inspector
+  input[type="checkbox"].peer
+  + span
+  + svg {
+  color: var(--board-panel);
+}

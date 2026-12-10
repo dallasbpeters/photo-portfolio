@@ -504,7 +504,12 @@ export function PageCanvasInspector({
   // A layer inside an instance is the component's: only its overrides edit.
   const inInstance = insideInstance(editor, useSiteComponentActions(editor));
   return (
-    <aside aria-label="Properties" className="page-builder__inspector">
+    <aside
+      aria-label="Properties"
+      className="page-builder__inspector"
+      // Its own colors (PageSidebar.css), and every color made from them.
+      data-surface="board"
+    >
       <VariantsEditedElsewhere.Provider value>
         <StackEditedElsewhere.Provider value>
           {editor.selection.length > 1 ? (
