@@ -572,13 +572,14 @@
 
 /* Sections on the canvas (sectionSelection.tsx): the one under the pointer
    outlined thin, the selected one firm, as Framer marks them. */
+/* The canvas is drawn shrunk, so these are thicker than they show. */
 .page-builder__screen [data-section-hover] {
-  outline: 1px solid var(--color-selection-bright);
-  outline-offset: -1px;
-}
-.page-builder__screen [data-section-picked] {
   outline: 2px solid var(--color-selection-bright);
   outline-offset: -2px;
+}
+.page-builder__screen [data-section-picked] {
+  outline: 4px solid var(--color-selection-bright);
+  outline-offset: -4px;
 }
 /* The name of the section under the pointer, at its top-left corner. */
 .page-builder__section-tag {

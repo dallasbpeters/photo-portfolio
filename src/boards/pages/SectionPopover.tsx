@@ -19,6 +19,7 @@ import { CmsSectionFields } from "./cms/CmsLayerFields";
 import { templateId } from "./cms/cmsEdit";
 import { LayerDragScope } from "./PageLayerDrag";
 import { SectionFields } from "./SectionFields";
+import { sectionLabel } from "./sectionSelection";
 import type { usePageCanvas } from "./usePageCanvas";
 import "./SectionPopover.css";
 
@@ -187,7 +188,7 @@ function PickPanel({
     );
   const title = element
     ? element.layerName || element.text.split("\n")[0] || element.kind
-    : section.heading || section.anchor || "Section";
+    : sectionLabel(section);
   return (
     <aside
       aria-label={`${title} properties`}

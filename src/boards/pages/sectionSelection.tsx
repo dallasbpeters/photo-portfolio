@@ -68,8 +68,13 @@ export const sectionAtPoint = (
 };
 
 /** What a section is called in Layers and the right panel. */
-export const sectionLabel = (section: PageContentSection): string =>
-  section.heading.trim() || PLACEMENT_NAME[section.placement];
+export const sectionLabel = (section: PageContentSection): string => {
+  const heading = section.heading.trim();
+  // A heading never changed from a new section's says nothing: its type does.
+  return heading && heading !== "New section"
+    ? heading
+    : PLACEMENT_NAME[section.placement];
+};
 
 export const PLACEMENT_NAME: Record<PageContentSection["placement"], string> = {
   footer: "Footer",
