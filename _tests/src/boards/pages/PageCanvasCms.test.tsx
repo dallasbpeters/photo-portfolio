@@ -213,7 +213,7 @@ it("repeats a card in a section for each item, its title from the CMS", async ()
       })
     );
   });
-  const popover = page.getByRole("dialog", {
+  const popover = page.getByRole("region", {
     name: "Designed title properties",
   });
   await choose("Repeat for each item in", "The Wire", popover);

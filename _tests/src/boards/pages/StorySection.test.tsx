@@ -329,18 +329,21 @@ it("draws a Story's background picture and shader behind its particles", async (
 });
 
 it("offers one width, heading, body and color for all sections", async () => {
-  await mount({
-    boxes: {},
-    concept: { ...createConcept(), elements: [] },
-    height: 600,
-    kitId: null,
-    sections: cleanPageSections([
-      { anchor: "a", heading: "A", id: "a", placement: "section" },
-      { anchor: "b", heading: "B", id: "b", placement: "section" },
-    ]),
-    version: 1,
-    width: 900,
-  });
+  await mount(
+    {
+      boxes: {},
+      concept: { ...createConcept(), elements: [] },
+      height: 600,
+      kitId: null,
+      sections: cleanPageSections([
+        { anchor: "a", heading: "A", id: "a", placement: "section" },
+        { anchor: "b", heading: "B", id: "b", placement: "section" },
+      ]),
+      version: 1,
+      width: 900,
+    },
+    { pick: false }
+  );
   await Promise.all(
     [
       "All sections",

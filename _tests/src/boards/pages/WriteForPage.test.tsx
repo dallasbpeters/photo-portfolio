@@ -8,6 +8,7 @@ import {
   cleanup,
   latest,
   mount,
+  pickSection,
 } from "../../../../src/boards/pages/pageCanvasTestHarness";
 
 const asked: { before: string[]; note: string; words: { text: string }[] }[] =
@@ -59,8 +60,7 @@ it("rewrites a section's words for the page, with the sections before it, and ke
     version: 1 as const,
     width: 900,
   });
-  await page.getByRole("combobox", { name: "Edit section" }).click();
-  await page.getByRole("option", { exact: true, name: "Pick a plan" }).click();
+  await pickSection("Pick a plan");
   await page
     .getByRole("textbox", { name: "What it should say (optional)" })
     .fill("three packages");
@@ -80,17 +80,20 @@ it("rewrites a section's words for the page, with the sections before it, and ke
 });
 
 it("writes a new section in a design for the page as it is added", async () => {
-  await mount({
-    boxes: {},
-    concept: { ...createConcept(), elements: [] },
-    height: 600,
-    kitId: null,
-    sections: cleanPageSections([
-      { ...base, anchor: "work", heading: "Our work", id: "work" },
-    ]),
-    version: 1 as const,
-    width: 900,
-  });
+  await mount(
+    {
+      boxes: {},
+      concept: { ...createConcept(), elements: [] },
+      height: 600,
+      kitId: null,
+      sections: cleanPageSections([
+        { ...base, anchor: "work", heading: "Our work", id: "work" },
+      ]),
+      version: 1 as const,
+      width: 900,
+    },
+    { pick: false }
+  );
   await page.getByRole("combobox", { name: "New section design" }).click();
   await page.getByRole("option", { exact: true, name: "FAQ" }).click();
   await page.getByRole("button", { name: "Add page section" }).click();

@@ -107,7 +107,12 @@ export const newSection = (
   );
 
 /** Adds a section of the design an Insert tile names; false if not one. */
-export const insertSection = (editor: Editor, value: string): boolean => {
+export const insertSection = (
+  editor: Editor,
+  value: string,
+  /** Told the new section's id, to select it. */
+  onMade?: (id: string) => void
+): boolean => {
   if (!value.startsWith(SECTION_INSERT)) {
     return false;
   }
@@ -131,5 +136,6 @@ export const insertSection = (editor: Editor, value: string): boolean => {
       ? placedAs(all, made.id, special.value, storyColors)
       : all,
   });
+  onMade?.(made.id);
   return true;
 };

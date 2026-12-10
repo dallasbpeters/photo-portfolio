@@ -569,3 +569,40 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
 }
+
+/* Sections on the canvas (sectionSelection.tsx): the one under the pointer
+   outlined thin, the selected one firm, as Framer marks them. */
+.page-builder__screen [data-section-hover] {
+  outline: 1px solid var(--color-selection-bright);
+  outline-offset: -1px;
+}
+.page-builder__screen [data-section-picked] {
+  outline: 2px solid var(--color-selection-bright);
+  outline-offset: -2px;
+}
+/* The name of the section under the pointer, at its top-left corner. */
+.page-builder__section-tag {
+  position: fixed;
+  z-index: var(--z-menu);
+  padding: 0.125rem 0.375rem;
+  font-family: Archivo, var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--color-board-panel);
+  white-space: nowrap;
+  pointer-events: none;
+  background: var(--color-selection-bright);
+}
+/* Layers: Sections, then what is placed on the canvas. */
+.page-builder__section-layers {
+  margin-bottom: 0.75rem;
+}
+.page-builder__layers-heading {
+  margin: 0 0 0.375rem;
+  font-family: Archivo, var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--color-board-muted, currentColor);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}

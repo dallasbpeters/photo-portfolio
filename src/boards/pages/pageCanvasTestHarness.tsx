@@ -69,7 +69,14 @@ export let root: Root;
 /** Mounts the builder; with a board, as a board's site page with its CMS. */
 export const mount = async (
   initial?: PageDesign,
-  { boardId }: { boardId?: string } = {}
+  {
+    boardId,
+    pick = true,
+  }: {
+    boardId?: string;
+    /** Leave every section unpicked, to test the page's own fields. */
+    pick?: boolean;
+  } = {}
 ) => {
   changed.mockClear();
   closed.mockClear();
@@ -87,6 +94,26 @@ export const mount = async (
       )
     )
   );
+  // As the builder once opened on its first section's fields, so tests of a
+  // section's fields find them: pick it in Layers.
+  if (pick && initial?.sections?.length) {
+    await pickSection();
+  }
+};
+
+/** Picks a section in Layers (the first, or the one named), as a click does. */
+export const pickSection = async (name?: string) => {
+  const tab = [
+    ...host.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
+  ].find((b) => b.textContent?.startsWith("Layers"));
+  await act(() => tab?.click());
+  const rows = [
+    ...host.querySelectorAll<HTMLButtonElement>(
+      '[aria-label="Sections"] .page-builder__layer'
+    ),
+  ];
+  const row = name ? rows.find((r) => r.textContent?.includes(name)) : rows[0];
+  await act(() => row?.click());
 };
 export const cleanup = async () => {
   await act(() => root.unmount());

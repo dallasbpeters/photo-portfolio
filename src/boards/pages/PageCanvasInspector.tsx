@@ -42,6 +42,8 @@ import { PageLinkFields, PageRouteFields } from "./PageSiteFields";
 import { PageStackFields } from "./PageStackFields";
 import { PageTooltipFields } from "./PageTooltipFields";
 import { PageVariantFields, selectedComponent } from "./PageVariantFields";
+import { SectionPopover } from "./SectionPopover";
+import { useSectionSelection } from "./sectionSelection";
 import { useSiteComponentActions } from "./siteComponents";
 import type { usePageCanvas } from "./usePageCanvas";
 import "./PageInspector.css";
@@ -540,11 +542,18 @@ function ElementSettings({
 export function PageCanvasInspector({
   editor,
   onEditComponent,
+  sectionsOnCanvas = true,
 }: {
   editor: ReturnType<typeof usePageCanvas>;
   /** Opens a component's variants; absent while they are open. */
   onEditComponent?: (id: string, variantId?: string) => void;
+  /** The page is on the canvas, so a picked section can be edited here. */
+  sectionsOnCanvas?: boolean;
 }) {
+  const { pick, setPick } = useSectionSelection();
+  // One thing at a time, as Framer's panel: a layer, else a section, else the page.
+  const section =
+    !editor.element && sectionsOnCanvas && !editor.playing ? pick : null;
   // A layer inside an instance is the component's: only its overrides edit.
   const inInstance = insideInstance(editor, useSiteComponentActions(editor));
   return (
@@ -566,7 +575,16 @@ export function PageCanvasInspector({
               onEditComponent={onEditComponent}
             />
           ) : null}
-          {editor.element ? null : (
+          {section ? (
+            <SectionPopover
+              docked
+              editor={editor}
+              onCanvas
+              onClose={() => setPick(null)}
+              pick={section}
+            />
+          ) : null}
+          {editor.element || section ? null : (
             <StackEditedElsewhere.Provider value={false}>
               <PageSettings editor={editor} onEditComponent={onEditComponent} />
             </StackEditedElsewhere.Provider>

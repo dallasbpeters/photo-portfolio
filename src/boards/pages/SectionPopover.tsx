@@ -84,11 +84,14 @@ export const sectionAt = (
  * click, or where it was last dragged to; Esc or its close button shuts it.
  */
 export function SectionPopover({
+  docked = false,
   editor,
   onCanvas,
   onClose,
   pick,
 }: {
+  /** In the right panel, as Framer edits a selected section, not floating. */
+  docked?: boolean;
   editor: Editor;
   /** Whether the page itself is on the canvas (not a component or the CMS). */
   onCanvas: boolean;
@@ -99,6 +102,7 @@ export function SectionPopover({
     // Slots edited here hold their own contents (stackPanel.ts).
     <StackEditedElsewhere.Provider value={false}>
       <PickPanel
+        docked={docked}
         editor={editor}
         // A new click starts from what it hit.
         key={`${pick.id}:${pick.elementId}:${pick.x}:${pick.y}`}
@@ -110,10 +114,12 @@ export function SectionPopover({
 }
 
 function PickPanel({
+  docked,
   editor,
   onClose,
   pick,
 }: {
+  docked: boolean;
   editor: Editor;
   onClose: () => void;
   pick: SectionPick;
@@ -132,7 +138,7 @@ function PickPanel({
   // somewhere: then it opens there (useDraggablePanel remembers).
   useLayoutEffect(() => {
     const el = panel.current;
-    if (!el) {
+    if (!el || docked) {
       return;
     }
     const { width, height } = el.getBoundingClientRect();
@@ -145,7 +151,7 @@ function PickPanel({
         Math.min(pick.y - 24, window.innerHeight - height - EDGE)
       ),
     });
-  }, [pick]);
+  }, [pick, docked]);
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -185,26 +191,30 @@ function PickPanel({
   return (
     <aside
       aria-label={`${title} properties`}
-      className={[
-        "panel-surface",
-        "page-builder__inspector",
-        "section-popover",
-        drag.dragging ? "section-popover--dragging" : "",
-      ]
-        .filter(Boolean)
-        .join(" ")}
+      className={
+        docked
+          ? "section-dock"
+          : [
+              "panel-surface",
+              "page-builder__inspector",
+              "section-popover",
+              drag.dragging ? "section-popover--dragging" : "",
+            ]
+              .filter(Boolean)
+              .join(" ")
+      }
       data-surface="board"
       onPointerDown={(event) => event.stopPropagation()}
       ref={panel}
-      role="dialog"
-      style={drag.style ?? place}
+      role={docked ? "region" : "dialog"}
+      style={docked ? undefined : (drag.style ?? place)}
     >
       <header
         className="panel-header section-popover__head"
-        {...drag.handleProps}
+        {...(docked ? {} : drag.handleProps)}
       >
         <span className="panel-header__title">
-          <GripVertical aria-hidden size={13} />
+          {docked ? null : <GripVertical aria-hidden size={13} />}
           <strong>{title}</strong>
         </span>
         {parent ? (
