@@ -116,6 +116,7 @@ export function PageLeftPanel({
             canvasComponents={canvasComponents}
             canvasError={Boolean(canvasError)}
             disabled={full || playing}
+            editor={editor}
             key={page.kitId}
             kitShaders={doc?.shaders ?? []}
             onInsert={(value) => {

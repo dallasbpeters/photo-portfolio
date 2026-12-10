@@ -12,9 +12,11 @@ import { useBrandKits } from "../../hooks/useBrandKits";
 import { ALL_SHADERS } from "../shaders/shaderConfig";
 import { PageFramerInsert } from "./PageFramerFields";
 import { PageSection } from "./PageSection";
+import { PageSectionTiles } from "./PageSectionTiles";
 import { libraryDrag } from "./pageLibraryDrag";
 import { sectionTiles } from "./sectionInsert";
 import { SITE_COMPONENT, useSiteComponents } from "./siteComponents";
+import type { usePageCanvas } from "./usePageCanvas";
 
 /**
  * The Insert tab: everything that can go on the page, as tiles. Click a tile
@@ -80,6 +82,7 @@ export function PageInsertPanel({
   canvasComponents,
   canvasError,
   disabled,
+  editor,
   kitShaders,
   onInsert,
   styles,
@@ -87,6 +90,8 @@ export function PageInsertPanel({
   canvasComponents: { id: string; name: string }[];
   canvasError: boolean;
   disabled: boolean;
+  /** The page, so each section design is drawn as it would land on it. */
+  editor?: ReturnType<typeof usePageCanvas>;
   kitShaders: KitShader[];
   onInsert: (value: string) => void;
   styles: ConceptStyle[];
@@ -159,6 +164,18 @@ export function PageInsertPanel({
       </label>
       {sections.map((section) => {
         const tiles = section.tiles.filter((tile) => matches(query, tile));
+        if (section.title === "Sections" && editor && tiles.length) {
+          return (
+            <PageSection key="Sections" open title="Sections">
+              <PageSectionTiles
+                disabled={disabled}
+                editor={editor}
+                onInsert={onInsert}
+                query={query}
+              />
+            </PageSection>
+          );
+        }
         return tiles.length ? (
           <PageSection
             key={section.title}
