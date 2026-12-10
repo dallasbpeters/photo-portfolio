@@ -137,6 +137,11 @@ export type StudioParam = (
   section?: string;
   /** Shown only when this is true of the settings; always, without it. */
   when?: (values: StudioValues) => boolean;
+  /**
+   * Settings this one empties when it is given a value (setValue.ts): two
+   * ways to pick the same thing, where the newer pick must be the one drawn.
+   */
+  clears?: string[];
 };
 
 /**
