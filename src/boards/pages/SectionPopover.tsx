@@ -18,6 +18,8 @@ import { useDraggablePanel } from "../hooks/useDraggablePanel";
 import { CmsSectionFields } from "./cms/CmsLayerFields";
 import { templateId } from "./cms/cmsEdit";
 import { LayerDragScope } from "./PageLayerDrag";
+import { PageLayoutItemFields } from "./PageLayoutItemFields";
+import { PageSection } from "./PageSection";
 import { SectionFields } from "./SectionFields";
 import { sectionLabel } from "./sectionSelection";
 import type { usePageCanvas } from "./usePageCanvas";
@@ -240,6 +242,16 @@ function PickPanel({
       </header>
       {element ? (
         <CmsSectionFields editor={editor} elementId={element.id} />
+      ) : null}
+      {element ? (
+        // Its size in the section's flow, first, as Framer's panel opens.
+        <PageSection title="Size">
+          <PageLayoutItemFields
+            element={element}
+            onChange={(layoutItem) => patch({ layoutItem })}
+            sizeOnly
+          />
+        </PageSection>
       ) : null}
       {element ? (
         <LayerDragScope>

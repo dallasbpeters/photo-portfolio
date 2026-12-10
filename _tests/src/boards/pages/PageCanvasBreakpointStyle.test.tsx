@@ -138,8 +138,12 @@ it("sizes a layer in a stack for phone alone, with no Hide for a nested layer", 
       )
     );
   await doubleClick();
-  await act(() => page.getByRole("combobox", { name: "Width" }).click());
-  await act(() => page.getByRole("option", { name: "Fill" }).click());
+  const fill = [
+    ...document.querySelectorAll<HTMLButtonElement>(
+      'fieldset[aria-label="Width"] button'
+    ),
+  ].find((button) => button.textContent === "Fill");
+  await act(() => fill?.click());
   expect(
     latest?.breakpoints?.phone?.styles?.[two.id]?.layoutItem
   ).toMatchObject({ width: { mode: "fill" } });

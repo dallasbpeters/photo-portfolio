@@ -11,7 +11,7 @@ import type { PageContentSection } from "../../../config/pageSections.js";
 import { ImagePickerDialog } from "../../components/admin/ImagePickerDialog";
 import { ColorWell } from "../ColorWell";
 import { ShaderDesignerDialog } from "../shaders/ShaderDesignerDialog";
-import { PageNumber, PageSelect } from "./PageFields";
+import { PageNumber, PageSegmented, PageSelect } from "./PageFields";
 import { SectionStudioField } from "./SectionStudioField";
 import "./PageSectionStyleFields.css";
 
@@ -266,6 +266,55 @@ function ShaderFields({
   );
 }
 
+/** Content widths by name, in rem: a column of words to the page's width. */
+const WIDTHS = [
+  { label: "Narrow", rem: 40, title: "40rem: a column of words" },
+  { label: "Medium", rem: 64, title: "64rem: words and pictures" },
+  { label: "Wide", rem: 80, title: "80rem: a wide grid" },
+  { label: "Full", rem: 120, title: "120rem: the page's width" },
+] as const;
+
+/**
+ * How wide the section's words and components run, before its padding: a
+ * named width at a press, or the number for any other.
+ */
+function ContentWidth({
+  onChange,
+  value,
+}: {
+  onChange: (rem: number) => void;
+  value: number;
+}) {
+  const named = WIDTHS.find((w) => w.rem === value);
+  return (
+    <div className="page-builder__size">
+      <PageSegmented
+        label="Content width"
+        onChange={(choice) => {
+          const width = WIDTHS.find((w) => w.label === choice);
+          if (width) {
+            onChange(width.rem);
+          }
+        }}
+        options={WIDTHS.map((w) => ({
+          label: w.label,
+          title: w.title,
+          value: w.label,
+        }))}
+        // A width of its own presses none: the number says it.
+        value={named?.label ?? ""}
+      />
+      <PageNumber
+        label="Content width (rem)"
+        max={120}
+        min={16}
+        onChange={onChange}
+        value={value}
+      />
+    </div>
+  );
+}
+
 function LayoutFields({
   layout,
   onChange,
@@ -277,6 +326,10 @@ function LayoutFields({
     onChange({ ...layout, ...patch });
   return (
     <>
+      <ContentWidth
+        onChange={(maxWidth) => set({ maxWidth })}
+        value={layout.maxWidth}
+      />
       <PageSelect
         label="Text position"
         onChange={(align) => set({ align: align as SectionLayout["align"] })}
@@ -338,13 +391,6 @@ function LayoutFields({
         min={0}
         onChange={(height) => set({ height })}
         value={layout.height ?? 0}
-      />
-      <PageNumber
-        label="Text width (rem)"
-        max={120}
-        min={16}
-        onChange={(maxWidth) => set({ maxWidth })}
-        value={layout.maxWidth}
       />
     </>
   );

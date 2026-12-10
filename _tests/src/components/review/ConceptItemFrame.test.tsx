@@ -54,19 +54,25 @@ it("sizes a layer in a stack as Fixed, Fill or a percent, and pins it", async ()
       host.querySelector<HTMLElement>('.concept-flex-item[data-kind="text"]');
     const width = () => frame()?.getBoundingClientRect().width;
 
-    await page.getByRole("combobox", { name: "Width" }).click();
-    await page.getByRole("option", { exact: true, name: "Fixed" }).click();
+    await page
+      .getByRole("group", { name: "Width" })
+      .getByRole("button", { exact: true, name: "px" })
+      .click();
     await userEvent.fill(page.getByLabelText("Width px"), "240");
     await expect.poll(width).toBe(240);
 
-    await page.getByRole("combobox", { name: "Width" }).click();
-    await page.getByRole("option", { exact: true, name: "Relative %" }).click();
+    await page
+      .getByRole("group", { name: "Width" })
+      .getByRole("button", { exact: true, name: "%" })
+      .click();
     await userEvent.fill(page.getByLabelText("Width %"), "25");
     await expect.poll(width).toBe(150);
 
     // Fill takes the room the other layer leaves.
-    await page.getByRole("combobox", { name: "Width" }).click();
-    await page.getByRole("option", { exact: true, name: "Fill" }).click();
+    await page
+      .getByRole("group", { name: "Width" })
+      .getByRole("button", { exact: true, name: "Fill" })
+      .click();
     const other = host
       .querySelectorAll(".concept-group__items > *")[1]
       ?.getBoundingClientRect().width;

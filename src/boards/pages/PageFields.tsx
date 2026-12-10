@@ -1,4 +1,5 @@
 import { type PointerEvent, type ReactNode, useRef } from "react";
+import { Segmented } from "../../components/admin/Segmented";
 import { Input } from "../../components/ui/input";
 import {
   Select,
@@ -151,6 +152,21 @@ export function PageSelect({
           ))}
         </SelectContent>
       </Select>
+    </div>
+  );
+}
+
+/** A choice of a few as a row of buttons (Segmented), with its name. */
+export function PageSegmented<T extends string>(props: {
+  label: string;
+  onChange: (value: T) => void;
+  options: { label: string; title?: string; value: T }[];
+  value: T;
+}) {
+  return (
+    <div className="page-builder__field">
+      <span>{props.label}</span>
+      <Segmented {...props} />
     </div>
   );
 }

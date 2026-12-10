@@ -184,8 +184,17 @@ it("opens a card inside a section in its own panel, and the canvas shows each ed
         )?.textContent
     )
     .toBe("Our mission");
-  // The panel is the draggable one: a grip header.
-  expect(open?.querySelector(".panel-header")).not.toBeNull();
+  // Its width, as any layer's: fixed (200px to start), saved on the card.
+  const px = [
+    ...(open?.querySelectorAll<HTMLButtonElement>(
+      'fieldset[aria-label="Width"] button'
+    ) ?? []),
+  ].find((button) => button.textContent === "px");
+  await act(() => px?.click());
+  expect(latest?.sections?.[0]?.slot?.elements[0]?.layoutItem?.width).toEqual({
+    mode: "fixed",
+    value: 200,
+  });
 });
 
 it("drags a component to a new place in a section's list", async () => {

@@ -1,0 +1,64 @@
+/* A row of buttons for a choice of a few (Segmented.tsx): one track, the
+   chosen one raised in ink, as Framer's segmented controls. */
+.segmented {
+  display: flex;
+  min-width: 0;
+  padding: 0.125rem;
+  margin: 0;
+  background: color-mix(
+    in oklch,
+    var(--color-board-ink, currentColor) 6%,
+    transparent
+  );
+  border: var(--border-hairline, 1px) solid
+    color-mix(in oklch, var(--color-board-ink, currentColor) 15%, transparent);
+  border-radius: var(--radius-control, 4px);
+}
+.segmented__option {
+  flex: 1 1 0;
+  min-width: 0;
+  height: calc(var(--spacing, 0.25rem) * 6);
+  padding-inline: 0.25rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: inherit;
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: calc(var(--radius-control, 4px) - 2px);
+}
+.segmented__option:hover {
+  background: color-mix(
+    in oklch,
+    var(--color-board-ink, currentColor) 8%,
+    transparent
+  );
+}
+.segmented__option[aria-pressed="true"] {
+  color: var(--color-board-panel, Canvas);
+  background: var(--color-board-ink, currentColor);
+}
+
+/* A grid's columns as bars (SlotLayoutExtras.tsx ColumnsPicture). */
+.grid-picture {
+  display: grid;
+  gap: 3px;
+  height: 1.25rem;
+  margin-bottom: 0.25rem;
+}
+.grid-picture__column {
+  background: color-mix(
+    in oklch,
+    var(--color-board-ink, currentColor) 22%,
+    transparent
+  );
+  border-radius: 2px;
+}
+/* As many as fit: the bars fade at the end, more may follow. */
+.grid-picture[data-fit] .grid-picture__column:last-child {
+  opacity: 0.4;
+}

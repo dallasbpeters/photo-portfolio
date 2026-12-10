@@ -8,13 +8,66 @@ import {
 import { Checkbox } from "../ui/checkbox";
 import { Input } from "../ui/input";
 import { ConceptField, NumberField } from "./ConceptControls";
+import { Segmented } from "./Segmented";
 
 type Change = (patch: Partial<ConceptSlot>) => void;
 
+/** Column widths by shape, for two and three columns; equal is none. */
+const SHAPES: Record<
+  number,
+  { label: string; title: string; widths: string }[]
+> = {
+  2: [
+    { label: "2:1", title: "Wider first", widths: "2fr 1fr" },
+    { label: "1:2", title: "Wider second", widths: "1fr 2fr" },
+    {
+      label: "Side",
+      title: "A 320px sidebar, then the rest",
+      widths: "320px 1fr",
+    },
+    {
+      label: "Side ›",
+      title: "The rest, then a 320px sidebar",
+      widths: "1fr 320px",
+    },
+  ],
+  3: [
+    { label: "1:2:1", title: "Wider middle", widths: "1fr 2fr 1fr" },
+    { label: "2:1:1", title: "Wider first", widths: "2fr 1fr 1fr" },
+    { label: "1:1:2", title: "Wider last", widths: "1fr 1fr 2fr" },
+  ],
+};
+const EQUAL = "equal";
+/** Keys for the drawn columns, one per column up to the most a grid has. */
+const COLUMN_KEYS = Array.from({ length: 12 }, (_, i) => `column-${i + 1}`);
+const COUNTS = ["1", "2", "3", "4", "5", "6"] as const;
+const AUTO_FIT = "fit";
+const COUNT = "count";
+
+/** The grid's columns drawn as bars, so their shape shows before the page. */
+function ColumnsPicture({ slot }: { slot: ConceptSlot }) {
+  const count = slot.columnMin ? 4 : (slot.columns ?? SLOT_DEFAULTS.columns);
+  const template = slot.columnMin
+    ? "repeat(4, minmax(0, 1fr))"
+    : (slot.columnWidths ?? `repeat(${count}, minmax(0, 1fr))`);
+  return (
+    <div
+      aria-hidden
+      className="grid-picture"
+      data-fit={slot.columnMin ? "" : undefined}
+      style={{ gridTemplateColumns: template }}
+    >
+      {COLUMN_KEYS.slice(0, count).map((key) => (
+        <span className="grid-picture__column" key={key} />
+      ))}
+    </div>
+  );
+}
+
 /**
- * A grid's tracks, as Framer sets them: a column count or a minimum column
- * width (as many as fit), rows set out ahead or added as needed, a fixed
- * row height, and the gap between rows.
+ * A grid's tracks, as Framer sets them, every choice in sight: a column
+ * count (or as many as fit at a least width), the columns' shape, rows set
+ * out ahead or added as needed, a fixed row height, and the gap between rows.
  */
 export function GridTrackFields({
   onChange,
@@ -23,35 +76,90 @@ export function GridTrackFields({
   onChange: Change;
   slot: ConceptSlot;
 }) {
+  const fit = Boolean(slot.columnMin);
+  const count = slot.columns ?? SLOT_DEFAULTS.columns;
+  const shapes = SHAPES[count] ?? [];
   return (
     <>
-      {slot.columnMin || slot.columnWidths ? null : (
-        <NumberField
-          label="Columns"
-          max={SLOT_LIMITS.columns[1]}
-          min={SLOT_LIMITS.columns[0]}
-          onChange={(columns) => onChange({ columns })}
-          value={slot.columns ?? SLOT_DEFAULTS.columns}
+      <ColumnsPicture slot={slot} />
+      <ConceptField label="Columns" wide>
+        <Segmented
+          label="Columns by"
+          onChange={(mode) =>
+            onChange(
+              mode === AUTO_FIT
+                ? { columnMin: slot.columnMin || 240, columnWidths: undefined }
+                : { columnMin: 0 }
+            )
+          }
+          options={[
+            { label: "Count", title: "A set number of columns", value: COUNT },
+            {
+              label: "As many as fit",
+              title: "As many as fit, each at least a width",
+              value: AUTO_FIT,
+            },
+          ]}
+          value={fit ? AUTO_FIT : COUNT}
         />
-      )}
-      {slot.columnMin ? null : (
-        <ColumnWidthsField onChange={onChange} slot={slot} />
+      </ConceptField>
+      {fit ? (
+        <NumberField
+          label="Least column width"
+          max={SLOT_LIMITS.columnMin[1]}
+          min={40}
+          onChange={(columnMin) => onChange({ columnMin })}
+          value={slot.columnMin ?? 240}
+        />
+      ) : (
+        <>
+          <ConceptField label="How many" wide>
+            <Segmented
+              label="Column count"
+              onChange={(n) =>
+                onChange({ columns: Number(n), columnWidths: undefined })
+              }
+              options={COUNTS.map((n) => ({ label: n, value: n }))}
+              value={String(count)}
+            />
+          </ConceptField>
+          {shapes.length ? (
+            <ConceptField label="Shape" wide>
+              <Segmented
+                label="Column shape"
+                onChange={(widths) =>
+                  onChange({
+                    columnWidths: widths === EQUAL ? undefined : widths,
+                  })
+                }
+                options={[
+                  {
+                    label: "Equal",
+                    title: "Every column the same",
+                    value: EQUAL,
+                  },
+                  ...shapes.map((shape) => ({
+                    label: shape.label,
+                    title: shape.title,
+                    value: shape.widths,
+                  })),
+                ]}
+                value={slot.columnWidths ?? EQUAL}
+              />
+            </ConceptField>
+          ) : null}
+          <ColumnWidthsField onChange={onChange} slot={slot} />
+        </>
       )}
       <NumberField
-        label="Min column width"
-        max={SLOT_LIMITS.columnMin[1]}
-        onChange={(columnMin) => onChange({ columnMin })}
-        value={slot.columnMin ?? 0}
-      />
-      <NumberField
-        label="Rows"
+        label="Rows (0: as many as needed)"
         max={SLOT_LIMITS.rows[1]}
         min={0}
         onChange={(rows) => onChange({ rows: rows || undefined })}
         value={slot.rows ?? 0}
       />
       <NumberField
-        label="Row height"
+        label="Row height (0: fits)"
         max={SLOT_LIMITS.rowHeight[1]}
         onChange={(rowHeight) => onChange({ rowHeight })}
         value={slot.rowHeight ?? 0}
@@ -85,7 +193,7 @@ function ColumnWidthsField({
     }
   };
   return (
-    <ConceptField label="Column widths" wide>
+    <ConceptField label="Custom widths" wide>
       <Input
         aria-label="Column widths"
         onBlur={commit}
