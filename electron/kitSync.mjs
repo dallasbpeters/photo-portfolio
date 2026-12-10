@@ -22,6 +22,7 @@ import { readFileSync, watch } from "node:fs";
 import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { app, BrowserWindow, dialog, ipcMain, shell } from "electron";
+import { cleanNames, safeName } from "./kitNames.mjs";
 
 const LOGOS = "Logos";
 const SOUNDS = "Sounds";
@@ -40,9 +41,6 @@ const partOf = (part) => {
 };
 /** Saves land as a burst of events; one report per file once it settles. */
 const SETTLE_MS = 700;
-const UNSAFE = /[^\p{L}\p{N} ._()&'+,-]+/gu;
-const SPACES = /\s+/g;
-const LEADING_DOTS = /^\.+/;
 
 /**
  * Each person's own choices, on their own Mac: whether to sync at all (off
@@ -87,15 +85,6 @@ const kitsOf = (kits) =>
 
 export const kitRoot = () => kitSettings().folder;
 
-/** A name as a plain file or folder name: no slashes, no leading dots. */
-export const safeName = (name) =>
-  String(name ?? "")
-    .replace(UNSAFE, " ")
-    .replace(SPACES, " ")
-    .trim()
-    .replace(LEADING_DOTS, "")
-    .slice(0, 120) || "Untitled";
-
 /** A path under the root, or an error if it would leave it. */
 const under = (...parts) => {
   const root = kitRoot();
@@ -114,7 +103,10 @@ const list = async (kit, part = LOGOS) => {
   const dir = dirOf(kit, part);
   const { manifest: manifestFile, maxBytes } = PARTS[part];
   await mkdir(dir, { recursive: true });
-  const names = (await readdir(dir)).filter((n) => !n.startsWith("."));
+  const names = await cleanNames(
+    dir,
+    (await readdir(dir)).filter((n) => !n.startsWith("."))
+  );
   const entries = await Promise.all(
     names.map(async (name) => {
       const full = path.join(dir, name);
@@ -137,10 +129,19 @@ const list = async (kit, part = LOGOS) => {
   return { files, manifest };
 };
 
+/**
+ * A file in the folder by the name the listing gave: that name as it is
+ * when it is a plain file name, else the clean one.
+ */
+const fileIn = (dir, name) => {
+  const plain = path.basename(String(name ?? ""));
+  return plain && plain === name && !plain.startsWith(".")
+    ? path.join(dir, plain)
+    : path.join(dir, safeName(name));
+};
+
 const read = async (kit, name, part = LOGOS) =>
-  (await readFile(path.join(dirOf(kit, part), safeName(name)))).toString(
-    "base64"
-  );
+  (await readFile(fileIn(dirOf(kit, part), name))).toString("base64");
 
 const write = async (kit, name, base64, part = LOGOS) => {
   const bytes = Buffer.from(String(base64), "base64");
