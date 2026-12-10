@@ -2,7 +2,6 @@ import { Trash2 } from "lucide-react";
 import { stateLabel } from "../../../config/componentStates.js";
 import { editsEverything } from "../../../config/conceptAllProps.js";
 import { takesHover } from "../../../config/conceptHover.js";
-import { withStep } from "../../../config/conceptSteps.js";
 import { linkStyle } from "../../../config/conceptStyle.js";
 import { DEFAULT_FRAME_GRID } from "../../../config/pageFrameGrid.js";
 import { layerDestination, layerSlots } from "../../../config/pageLayerMove.js";
@@ -20,6 +19,7 @@ import "../../components/admin/ReviewConceptsEditor.css";
 import { layerText } from "../../../config/conceptKinds.js";
 import { CanvasVariantLayerFields } from "./CanvasVariantLayerFields";
 import { CmsLayerFields, CmsPageOf } from "./cms/CmsLayerFields";
+import { KitComponentSave } from "./KitComponentSave";
 import {
   PageBreakpointHeight,
   PageBreakpointLayer,
@@ -40,6 +40,7 @@ import { PageSection } from "./PageSection";
 import { PageShaderFields } from "./PageShaderFields";
 import { PageLinkFields, PageRouteFields } from "./PageSiteFields";
 import { PageStackFields } from "./PageStackFields";
+import { StateInteraction } from "./PageStateInteraction";
 import { PageTooltipFields } from "./PageTooltipFields";
 import { PageVariantFields, selectedComponent } from "./PageVariantFields";
 import { SectionPopover } from "./SectionPopover";
@@ -49,14 +50,6 @@ import type { usePageCanvas } from "./usePageCanvas";
 import "./PageInspector.css";
 
 const NONE = "none";
-const ANIMATIONS = [
-  "fade",
-  "rise",
-  "drop",
-  "from-right",
-  "from-left",
-  "pop",
-] as const;
 function PlacementFields({
   editor,
 }: {
@@ -249,65 +242,6 @@ function PageSettings({
   );
 }
 
-function StateInteraction({
-  editor,
-}: {
-  editor: ReturnType<typeof usePageCanvas>;
-}) {
-  const { resolved, concept, step, steps, all, at, write } = editor;
-  if (!step || steps.length < 2) {
-    return null;
-  }
-  const save = (next: typeof step) =>
-    write({ ...resolved, concept: withStep(concept, at, next) });
-  const options = all.map((el) => ({
-    label: `${el.kind} · ${layerText(el) || "Untitled"}`,
-    value: el.id,
-  }));
-  return (
-    <PageSection title={`State ${at + 1} interaction`}>
-      <PageSelect
-        label="Click to next state"
-        onChange={(id) =>
-          save({ ...step, trigger: id === NONE ? undefined : id })
-        }
-        options={[{ label: "Use Next", value: NONE }, ...options]}
-        value={step.trigger ?? NONE}
-      />
-      <PageSelect
-        label="Animate in"
-        onChange={(id) =>
-          save({
-            ...step,
-            enter:
-              id === NONE
-                ? undefined
-                : { animation: step.enter?.animation ?? "fade", element: id },
-          })
-        }
-        options={[{ label: "No animation", value: NONE }, ...options]}
-        value={step.enter?.element ?? NONE}
-      />
-      {step.enter ? (
-        <PageSelect
-          label="Animation"
-          onChange={(animation) =>
-            save({
-              ...step,
-              enter: {
-                animation: animation as (typeof ANIMATIONS)[number],
-                element: step.enter?.element ?? "",
-              },
-            })
-          }
-          options={ANIMATIONS.map((a) => ({ label: a, value: a }))}
-          value={step.enter.animation}
-        />
-      ) : null}
-    </PageSection>
-  );
-}
-
 function CanvasSettings({
   editor,
   onEditComponent,
@@ -389,6 +323,8 @@ function ElementSettings({
         )
       : null;
   const name = layerText(element);
+  // A variant's layer saves the whole component around it.
+  const whole = owner?.component ?? element;
   return (
     <>
       <div className="page-builder__selected">
@@ -404,6 +340,17 @@ function ElementSettings({
           <Trash2 size={14} />
         </button>
       </div>
+      <KitComponentSave
+        component={whole}
+        onLinked={(style) =>
+          patchElement(
+            { ...linkStyle(whole, style), overrides: [], styleId: style.id },
+            true,
+            whole.id
+          )
+        }
+        styles={doc?.componentStyles}
+      />
       {variantName ? (
         <p className="page-builder__editing-variant" role="status">
           Editing the <strong>{variantName}</strong> variant. Changes here apply

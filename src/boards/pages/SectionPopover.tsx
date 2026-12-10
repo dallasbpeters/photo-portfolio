@@ -17,6 +17,7 @@ import { StackEditedElsewhere } from "../../components/admin/stackPanel";
 import { useDraggablePanel } from "../hooks/useDraggablePanel";
 import { CmsSectionFields } from "./cms/CmsLayerFields";
 import { templateId } from "./cms/cmsEdit";
+import { KitComponentSave } from "./KitComponentSave";
 import { LayerDragScope } from "./PageLayerDrag";
 import { PageLayoutItemFields } from "./PageLayoutItemFields";
 import { PageSection } from "./PageSection";
@@ -114,6 +115,34 @@ export function SectionPopover({
       />
     </StackEditedElsewhere.Provider>
   ) : null;
+}
+
+/** An item's CMS binding, Save to brand kit, and its size, first in its panel. */
+function ItemHead({
+  editor,
+  element,
+  onLink,
+  onSize,
+}: {
+  editor: Editor;
+  element: ReviewConceptElement;
+  onLink: (style: ConceptStyle) => void;
+  onSize: (layoutItem: ReviewConceptElement["layoutItem"]) => void;
+}) {
+  return (
+    <>
+      <CmsSectionFields editor={editor} elementId={element.id} />
+      <KitComponentSave
+        component={element}
+        onLinked={onLink}
+        styles={editor.doc?.componentStyles}
+      />
+      {/* Its size in the section's flow, first, as Framer's panel opens. */}
+      <PageSection title="Size">
+        <PageLayoutItemFields element={element} onChange={onSize} sizeOnly />
+      </PageSection>
+    </>
+  );
 }
 
 function PickPanel({
@@ -241,17 +270,12 @@ function PickPanel({
         </button>
       </header>
       {element ? (
-        <CmsSectionFields editor={editor} elementId={element.id} />
-      ) : null}
-      {element ? (
-        // Its size in the section's flow, first, as Framer's panel opens.
-        <PageSection title="Size">
-          <PageLayoutItemFields
-            element={element}
-            onChange={(layoutItem) => patch({ layoutItem })}
-            sizeOnly
-          />
-        </PageSection>
+        <ItemHead
+          editor={editor}
+          element={element}
+          onLink={link}
+          onSize={(layoutItem) => patch({ layoutItem })}
+        />
       ) : null}
       {element ? (
         <LayerDragScope>

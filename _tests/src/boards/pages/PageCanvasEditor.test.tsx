@@ -42,7 +42,7 @@ const brandTile = () =>
     .find((group) =>
       group.querySelector("summary")?.textContent?.includes("Brand components")
     )
-    ?.querySelector<HTMLButtonElement>(".page-builder__tile");
+    ?.querySelector<HTMLButtonElement>(".kit-tile");
 
 it("inserts a linked brand component and commits a drag only on release", async () => {
   await page.viewport(1440, 900);

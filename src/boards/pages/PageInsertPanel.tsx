@@ -11,6 +11,7 @@ import { kindLabel } from "../../components/admin/ConceptControls";
 import { useBrandKits } from "../../hooks/useBrandKits";
 import { ALL_SHADERS } from "../shaders/shaderConfig";
 import { PageFramerInsert } from "./PageFramerFields";
+import { PageKitTiles } from "./PageKitTiles";
 import { PageSection } from "./PageSection";
 import { PageSectionTiles } from "./PageSectionTiles";
 import { libraryDrag } from "./pageLibraryDrag";
@@ -164,6 +165,22 @@ export function PageInsertPanel({
       </label>
       {sections.map((section) => {
         const tiles = section.tiles.filter((tile) => matches(query, tile));
+        if (section.title === "Brand components" && editor && tiles.length) {
+          // In the kit's order, each drawn as itself.
+          const shown = new Set(tiles.map((tile) => tile.value));
+          return (
+            <PageSection key="Brand components" open title="Brand components">
+              <PageKitTiles
+                disabled={disabled}
+                doc={editor.doc ?? null}
+                onInsert={onInsert}
+                styles={groupKitVariants(styles)
+                  .flatMap((group) => group.variants)
+                  .filter((style) => shown.has(style.id))}
+              />
+            </PageSection>
+          );
+        }
         if (section.title === "Sections" && editor && tiles.length) {
           return (
             <PageSection key="Sections" open title="Sections">
