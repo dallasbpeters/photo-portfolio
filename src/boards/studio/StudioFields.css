@@ -10,7 +10,7 @@
 }
 
 .studio__field.studio__field {
-  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+  grid-template-columns: 8.5rem minmax(0, 1fr) auto;
   gap: calc(var(--spacing) * 3);
   min-height: calc(var(--spacing) * 8);
 }
@@ -23,7 +23,7 @@
 }
 
 .studio__field.studio__field--range {
-  grid-template-columns: 5.5rem 4.25rem minmax(0, 1fr);
+  grid-template-columns: 8.5rem 4.25rem minmax(0, 1fr);
 }
 
 .studio__field.studio__field--select {
@@ -45,7 +45,7 @@
 
 .studio__number {
   width: 100%;
-  height: calc(var(--spacing) * 8);
+  height: calc(var(--spacing) * 7);
   padding-inline: calc(var(--spacing) * 2);
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
