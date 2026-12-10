@@ -51,6 +51,9 @@ const CLOUD_SKAI_HEIGHT = 115;
 const CLOUD_SIZE = 0.6;
 const CLOUD_LIFT = 0.3;
 const DRAW_DELAYS = [1.5, 1.72, 1.94, 2.16];
+/** How far the words slide apart, and the outlines' width, at that size. */
+const SLIDE = 18;
+const LINE = 2.4;
 
 const r = (n) => Math.round(n * 10) / 10;
 
@@ -141,12 +144,21 @@ export const buildReveal = (logoSvg, sprites, { tone } = {}) => {
   const viaBox = union(via);
   const skaiBox = union(skai);
   const skaiH = skaiBox.maxY - skaiBox.minY;
+  // Every fixed size below (the caret, the outlines, the slide) was set for
+  // the logo the clouds were sized for; k scales it to this logo's size.
+  const k = skaiH / CLOUD_SKAI_HEIGHT;
+  // The words start pushed together and slide apart, never so far that they
+  // cross: at most 40% of the room between them.
+  const room = Math.max(0, skaiBox.minX - viaBox.maxX);
+  const slide = r(Math.min(SLIDE * k, room * 0.4));
+  const line = r(LINE * k * 100) / 100;
 
   // The caret starts just left of the "v" and jumps past each letter.
-  const caretX = r(via[0].box.minX - 12);
-  const steps = via.map((l) => r(l.box.maxX + 4 - caretX));
-  const caretY = r(viaBox.minY - 10);
-  const caretH = r(viaBox.maxY - viaBox.minY + 20);
+  const caretX = r(via[0].box.minX - 12 * k);
+  const steps = via.map((l) => r(l.box.maxX + 4 * k - caretX));
+  const caretY = r(viaBox.minY - 10 * k);
+  const caretH = r(viaBox.maxY - viaBox.minY + 20 * k);
+  const caretW = r(6 * k);
 
   const spriteDefs = Object.entries(SPRITE_HEIGHTS)
     .map(
@@ -163,7 +175,7 @@ export const buildReveal = (logoSvg, sprites, { tone } = {}) => {
     const scale = r(size * fit * 1000) / 1000;
     const w = SPRITE_WIDTH * scale;
     const start = skaiBox.minX - w; // right edge just left of the "s"
-    const travel = skaiBox.maxX + 6 - start; // until the left edge clears the "i"
+    const travel = skaiBox.maxX + 6 * k - start; // until the left edge clears the "i"
     const y = skaiBox.minY + at * skaiH;
     const h = SPRITE_HEIGHTS[name] * scale;
     return `      <use class="vsk-cloud" href="#vsk-${name}" x="${Math.round(start)}" y="${Math.round(y)}" width="${r(w)}" height="${r(h)}" style="opacity:${r(Math.min(1, opacity + CLOUD_LIFT))};--travel:${Math.round(travel)}px;animation-duration:${seconds}s;animation-delay:-${r(seconds * phase)}s"/>`;
@@ -172,10 +184,10 @@ export const buildReveal = (logoSvg, sprites, { tone } = {}) => {
   const [bl, br] = brackets;
   const [v, i, a] = via;
   const sky = {
-    h: r(skaiH + 10),
-    w: r(skaiBox.maxX - skaiBox.minX + 10),
-    x: r(skaiBox.minX - 5),
-    y: r(skaiBox.minY - 5),
+    h: r(skaiH + 10 * k),
+    w: r(skaiBox.maxX - skaiBox.minX + 10 * k),
+    x: r(skaiBox.minX - 5 * k),
+    y: r(skaiBox.minY - 5 * k),
   };
 
   return `<svg xmlns="http://www.w3.org/2000/svg" class="vsk" viewBox="${vx} ${vy} ${vw} ${vh}" width="${vw}" height="${vh}" role="img" aria-label="viaskai">
@@ -210,7 +222,7 @@ ${skai.map((l) => `      <path d="${l.d}"/>`).join("\n")}
       62% { opacity: 0; } 74% { opacity: 1; } 86% { opacity: 0; } 94% { opacity: 1; } 100% { opacity: 0; }
     }
     /* "skai" drawn on, then filled with sky */
-    .vsk-stroke { fill: none; stroke: ${ink}; stroke-width: 2.4; stroke-linejoin: round;
+    .vsk-stroke { fill: none; stroke: ${ink}; stroke-width: ${line}; stroke-linejoin: round;
       stroke-dasharray: 1; stroke-dashoffset: 0; stroke-opacity: 0;
       animation: vsk-draw .8s cubic-bezier(.45, 0, .25, 1) both, vsk-line-out .5s ease 3s both; }
     @keyframes vsk-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
@@ -221,11 +233,11 @@ ${skai.map((l) => `      <path d="${l.d}"/>`).join("\n")}
     @keyframes vsk-drift { from { transform: translateX(0); } to { transform: translateX(var(--travel)); } }
     /* the words slide apart, and the brackets are drawn on, then filled */
     .vsk-via { animation: vsk-via-out .8s cubic-bezier(.22, 1, .36, 1) 3.3s both; }
-    @keyframes vsk-via-out { from { transform: translateX(18px); } to { transform: translateX(0); } }
+    @keyframes vsk-via-out { from { transform: translateX(${slide}px); } to { transform: translateX(0); } }
     .vsk-skai { animation: vsk-skai-out .8s cubic-bezier(.22, 1, .36, 1) 3.3s both; }
-    @keyframes vsk-skai-out { from { transform: translateX(-18px); } to { transform: translateX(0); } }
+    @keyframes vsk-skai-out { from { transform: translateX(-${slide}px); } to { transform: translateX(0); } }
     .vsk-bracket { fill: ${mint}; animation: vsk-fade-in .45s ease 4.05s both; }
-    .vsk-bracket-line { fill: none; stroke: ${mint}; stroke-width: 2.4; stroke-linejoin: round;
+    .vsk-bracket-line { fill: none; stroke: ${mint}; stroke-width: ${line}; stroke-linejoin: round;
       stroke-dasharray: 1; stroke-dashoffset: 0; stroke-opacity: 0;
       animation: vsk-draw .85s cubic-bezier(.45, 0, .25, 1) 3.35s both, vsk-line-out .3s ease 4.4s both; }
     @media (prefers-reduced-motion: reduce) {
@@ -243,7 +255,7 @@ ${skai.map((l) => `      <path d="${l.d}"/>`).join("\n")}
     <path class="vsk-key" style="animation-delay:.35s" d="${v.d}"/>
     <path class="vsk-key" style="animation-delay:.6s" d="${i.d}"/>
     <path class="vsk-key" style="animation-delay:.82s" d="${a.d}"/>
-    <rect class="vsk-caret" x="${caretX}" y="${caretY}" width="6" height="${caretH}" fill="${mint}"/>
+    <rect class="vsk-caret" x="${caretX}" y="${caretY}" width="${caretW}" height="${caretH}" fill="${mint}"/>
   </g>
 
   <g class="vsk-skai">
