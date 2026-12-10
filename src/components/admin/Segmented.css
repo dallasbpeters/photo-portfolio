@@ -38,7 +38,9 @@
     transparent
   );
 }
-.segmented__option[aria-pressed="true"] {
+/* Above the panels' generic pressed look (a light wash), which would
+   otherwise turn the chosen option white on grey. */
+.segmented > .segmented__option[aria-pressed="true"] {
   color: var(--color-board-panel, Canvas);
   background: var(--color-board-ink, currentColor);
 }

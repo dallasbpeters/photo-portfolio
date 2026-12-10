@@ -40,11 +40,14 @@
   > .review-concepts__group-fields {
   display: grid;
 }
+/* An element's own fields pair up too, their names above them
+   (PageFields.css): one to a row left Size, Line height and the paddings
+   each a whole row of empty width. */
 .page-builder__inspector
   .review-concepts__element-body
   .review-concepts__group
   > .review-concepts__group-fields {
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 /* A slot's name and its "+ Add component" menu share a row, and wrap when

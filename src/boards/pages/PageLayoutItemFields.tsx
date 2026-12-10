@@ -56,7 +56,7 @@ function SizeField({
 }) {
   const measured = size?.mode === "fixed" || size?.mode === "relative";
   return (
-    <div className="page-builder__size">
+    <div className="size-field">
       <PageSegmented
         label={label}
         onChange={(mode) =>

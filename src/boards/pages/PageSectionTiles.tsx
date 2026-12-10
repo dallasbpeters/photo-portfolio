@@ -21,10 +21,11 @@ import type { usePageCanvas } from "./usePageCanvas";
 type Editor = ReturnType<typeof usePageCanvas>;
 
 /**
- * The width a preview is drawn at, before it is shrunk to its tile: a
- * laptop's width, narrow enough that its words can still be read.
+ * The width a preview is drawn at, before it is shrunk to its tile: the
+ * page's own (its type is sized for it), kept between a laptop's and 1440.
  */
-const DRAWN_WIDTH = 800;
+const drawnWidth = (pageWidth: number) =>
+  Math.min(1440, Math.max(1000, pageWidth));
 
 /** The section types drawn as an icon: each is a page-wide effect, not a layout. */
 const TYPE_ICON: Record<string, LucideIcon> = {
@@ -36,7 +37,7 @@ const TYPE_ICON: Record<string, LucideIcon> = {
 };
 
 /** How far a tile shrinks its preview: the tiles' width over the drawn one. */
-const useTileScale = () => {
+const useTileScale = (width: number) => {
   const ref = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.2);
   useEffect(() => {
@@ -47,14 +48,14 @@ const useTileScale = () => {
     const measure = () => {
       const tile = el.querySelector<HTMLElement>(".section-tile__frame");
       if (tile?.clientWidth) {
-        setScale(tile.clientWidth / DRAWN_WIDTH);
+        setScale(tile.clientWidth / width);
       }
     };
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     measure();
     return () => observer.disconnect();
-  }, []);
+  }, [width]);
   return { ref, scale };
 };
 
@@ -68,10 +69,12 @@ const SectionPreview = memo(
     section,
     scale,
     style,
+    width,
   }: {
     section: PageContentSection;
     scale: number;
     style: React.CSSProperties;
+    width: number;
   }) => (
     <div
       aria-hidden
@@ -81,9 +84,9 @@ const SectionPreview = memo(
     >
       <div
         className="section-tile__page"
-        style={{ ...style, transform: `scale(${scale})`, width: DRAWN_WIDTH }}
+        style={{ ...style, transform: `scale(${scale})`, width }}
       >
-        <PageSectionsView sections={[section]} width={DRAWN_WIDTH} />
+        <PageSectionsView sections={[section]} width={width} />
       </div>
     </div>
   )
@@ -105,7 +108,8 @@ export function PageSectionTiles({
   onInsert: (value: string) => void;
   query: string;
 }) {
-  const { ref, scale } = useTileScale();
+  const width = drawnWidth(editor.page.width);
+  const { ref, scale } = useTileScale(width);
   const { concept, sections } = editor.page;
   const { doc } = editor;
   // Made once per page style and kit, not on every draw: each has new ids.
@@ -156,7 +160,12 @@ export function PageSectionTiles({
             type="button"
           >
             {sample ? (
-              <SectionPreview scale={scale} section={sample} style={style} />
+              <SectionPreview
+                scale={scale}
+                section={sample}
+                style={style}
+                width={width}
+              />
             ) : (
               <span aria-hidden className="section-tile__icon">
                 {Icon ? <Icon size={18} /> : null}

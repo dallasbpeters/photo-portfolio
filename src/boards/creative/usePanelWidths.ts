@@ -37,7 +37,12 @@ const read = (storageKey: string): Panels => {
   }
 };
 
-export const usePanelWidths = (storageKey = KEY, viewportShare?: number) => {
+export const usePanelWidths = (
+  storageKey = KEY,
+  viewportShare?: number,
+  /** The narrowest each side may be here: a panel of fields needs room. */
+  least: { left: number; right: number } = { left: PANEL_MIN, right: PANEL_MIN }
+) => {
   const [saved, setPanels] = useState<Panels>(() => read(storageKey));
   const limit = () =>
     viewportShare
@@ -58,8 +63,8 @@ export const usePanelWidths = (storageKey = KEY, viewportShare?: number) => {
   }, [viewportShare]);
   const panels = {
     ...saved,
-    left: Math.min(max, saved.left),
-    right: Math.min(max, saved.right),
+    left: Math.max(least.left, Math.min(max, saved.left)),
+    right: Math.max(least.right, Math.min(max, saved.right)),
   };
 
   const update = (next: Partial<Panels>) =>

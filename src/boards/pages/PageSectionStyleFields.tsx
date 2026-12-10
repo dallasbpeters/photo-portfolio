@@ -287,7 +287,7 @@ function ContentWidth({
 }) {
   const named = WIDTHS.find((w) => w.rem === value);
   return (
-    <div className="page-builder__size">
+    <div className="size-field">
       <PageSegmented
         label="Content width"
         onChange={(choice) => {

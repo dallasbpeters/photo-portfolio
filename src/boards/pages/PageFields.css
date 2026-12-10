@@ -41,25 +41,26 @@
   min-width: 0;
 }
 
-/* In the sidebar (PageCanvasInspector), compact: the name on the left, the
- * control filling the rest, every control one height and never wider than
- * the panel. The review editor's fields drawn here follow the same rules. */
+/* In the sidebar (PageCanvasInspector): each name above its control, and
+ * the control the field's full width, so nothing is squeezed beside a long
+ * name; short fields pair up two to a row (below). The review editor's
+ * fields drawn here follow the same rules. */
 .page-builder__inspector .page-builder__field,
 .page-builder__inspector .review-concepts__field {
   display: grid;
-  /* The name takes what it needs, up to 45% of the row; never squeezed to
-     a letter a line by a long value beside it. */
-  grid-template-columns: fit-content(45%) minmax(0, 1fr);
-  column-gap: 0.5rem;
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0.3125rem;
+  align-content: start;
   min-width: 0;
   max-width: 100%;
 }
 
-/* A long name wraps between words rather than being cut off. */
+/* A name: quiet, so the values read first. */
 .page-builder__inspector .page-builder__field > span:first-child,
 .page-builder__inspector .review-concepts__field > span:first-child {
+  font-size: 0.6875rem;
   line-height: 1.2;
+  color: color-mix(in oklch, var(--color-board-ink) 62%, transparent);
   overflow-wrap: break-word;
 }
 
@@ -70,11 +71,13 @@
   row-gap: 0.25rem;
 }
 
-/* A color: the swatch where a control goes, its name beside it. */
+/* A color: its name, and the swatch beside it at the row's end. */
 .page-builder__inspector .review-concepts__field.review-concepts__field--color {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  width: auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  justify-self: stretch;
+  width: 100%;
 }
 .page-builder__inspector .review-concepts__field--color > :first-child {
   grid-row: 1;
@@ -131,7 +134,7 @@
  * them all in the control column. */
 .page-builder__inspector .page-builder__field > :not(:first-child),
 .page-builder__inspector .review-concepts__field > :not(:first-child) {
-  grid-column: 2;
+  grid-column: 1;
 }
 
 /* One look for every field on the board's paper, whichever editor drew it:
@@ -168,12 +171,17 @@ input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]),
 /* A button that opens a popover (fonts, a slot's layout): its name above
  * and the button the panel's full width, so its summary can be read. In
  * the label's column it was cut to "Defa…" and "Gr…". */
-.page-builder__inspector .page-builder__field.font-popover__row {
+/* Doubled class: the panels' stylesheet can load twice, and a later copy
+   of the general rule (label beside control) must not win. */
+.page-builder__inspector
+.page-builder__field.font-popover__row.font-popover__row {
   grid-template-columns: minmax(0, 1fr);
   row-gap: 0.125rem;
 }
 
-.page-builder__inspector .page-builder__field.font-popover__row > * {
+.page-builder__inspector
+  .page-builder__field.font-popover__row.font-popover__row
+  > * {
   grid-column: 1;
 }
 
@@ -189,22 +197,98 @@ input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]),
 }
 
 /* A size: its mode buttons, and its number beside them when it has one. */
-.page-builder__size {
+.size-field {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 4.5rem;
   gap: 0.375rem;
   align-items: end;
 }
-.page-builder__size:not(:has(input)) {
+.size-field:not(:has(input)) {
   grid-template-columns: minmax(0, 1fr);
 }
-.page-builder__size > .page-builder__field:last-child:not(:first-child) {
+.size-field > .page-builder__field:last-child:not(:first-child) {
   grid-template-columns: minmax(0, 1fr);
 }
-.page-builder__size > .page-builder__field:last-child:not(:first-child) > span {
+.size-field > .page-builder__field:last-child:not(:first-child) > span {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+}
+
+/* Checkboxes on the light builder: an ink box when checked, with the tick
+   in the panel's color. The kit's checkbox is drawn for the dark admin
+   (white on black), where a checked box here showed as nothing at all. */
+.page-builder input[type="checkbox"].peer + span {
+  background: var(--color-board-panel);
+  border-color: color-mix(in oklch, var(--color-board-ink) 40%, transparent);
+}
+.page-builder input[type="checkbox"].peer:checked + span {
+  background: var(--color-board-ink);
+  border-color: var(--color-board-ink);
+}
+.page-builder input[type="checkbox"].peer + span + svg {
+  color: var(--color-board-panel);
+}
+.page-builder input[type="checkbox"].peer:disabled + span {
+  opacity: 0.4;
+}
+
+/* A layer's own fields in the panel: flat, as the panel's other groups,
+   not a bordered card inside the panel. */
+.page-builder__inspector .review-concepts__element {
+  padding: 0;
+  border: 0;
+}
+
+/* Rows of buttons (Replace clip, Remove) wrap rather than run off the edge. */
+.page-builder__inspector .row {
+  flex-wrap: wrap;
+}
+
+/* Lists in the panel shrink to it (the Story's chapters were sized for the
+   floating panel and ran off the right edge). */
+.page-builder__inspector .story-chapters {
+  grid-template-columns: minmax(0, 1fr);
+}
+.page-builder__inspector .sortable,
+.page-builder__inspector .sortable__item {
+  min-width: 0;
+}
+
+/* Short fields two to a row, as X and Y are: a group's fields on a
+   two-column grid, and anything that needs the width across both. */
+.page-builder__inspector .review-concepts__group-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem 0.5rem;
+  align-items: start;
+}
+.page-builder__inspector
+  .review-concepts__group-fields
+  > :is(
+    .review-concepts__check,
+    .review-concepts__field--wide,
+    .review-concepts__field--color,
+    .review-concepts__field:has(textarea, .segmented),
+    .page-builder__field:has(.segmented),
+    .font-popover__row,
+    .row,
+    p,
+    h3,
+    h4,
+    hr,
+    div:not(.review-concepts__field, .page-builder__field)
+  ) {
+  grid-column: 1 / -1;
+}
+
+/* The panel's groups: a line between each, edge to edge, and room inside. */
+.page-builder__inspector .page-builder__section {
+  border-radius: 0;
+}
+.page-builder__inspector .page-builder__section + .page-builder__section {
+  border-top: 1px solid
+    color-mix(in oklch, var(--color-board-ink) 10%, transparent);
 }

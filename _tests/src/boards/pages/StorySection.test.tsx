@@ -153,6 +153,8 @@ it("draws each Story chapter at its own height and width", async () => {
 });
 
 it("lets a canvas component fill a slot set to fill, keeping its shape", async () => {
+  // Room for the canvas beside both panels (PANEL_LEAST).
+  await page.viewport(1440, 900);
   const artwork = {
     canvasComponent: {
       height: 50,
@@ -345,18 +347,14 @@ it("offers one width, heading, body and color for all sections", async () => {
     { pick: false }
   );
   await Promise.all(
-    [
-      "All sections",
-      "Heading font (all sections)",
-      "Body font (all sections)",
-    ].map((label) =>
+    ["All sections", "Heading font", "Body font"].map((label) =>
       expect
         .element(page.getByText(label, { exact: true }).first())
         .toBeInTheDocument()
     )
   );
   // The color well names itself in its own markup.
-  expect(document.body.innerHTML).toContain("Text color (all sections)");
+  expect(document.body.innerHTML).toContain("Text color, every section");
 });
 
 it("draws a chapter's eyebrow and link, as a section does", async () => {
@@ -410,6 +408,8 @@ it("draws a chapter's eyebrow and link, as a section does", async () => {
 });
 
 it("gives one chapter's eyebrow its own font, over the Story's", async () => {
+  // Room for the canvas beside both panels (PANEL_LEAST).
+  await page.viewport(1440, 900);
   const story = defaultStory("Hello");
   const [first, second] = story.chapters;
   await mount({

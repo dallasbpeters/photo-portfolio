@@ -7,7 +7,7 @@ import {
 import { ColorWell } from "../ColorWell";
 import { FramerFontField } from "./FramerFontField";
 import { FramerBrandContext } from "./FramerImageField";
-import { PageNumber } from "./PageFields";
+import { PageField, PageNumber } from "./PageFields";
 import { PageSection } from "./PageSection";
 import type { usePageCanvas } from "./usePageCanvas";
 
@@ -36,7 +36,7 @@ export function SharedSectionFields({
         Set once for every section and the menu's cards.
       </p>
       <PageNumber
-        label="Text width (rem)"
+        label="Content width (rem)"
         max={160}
         min={16}
         onChange={(maxWidth) => apply({ maxWidth })}
@@ -50,7 +50,7 @@ export function SharedSectionFields({
               apply({ headingFont: font });
             }
           }}
-          title="Heading font (all sections)"
+          title="Heading font"
           value={shared.headingFont ?? {}}
         />
         <FramerFontField
@@ -60,7 +60,7 @@ export function SharedSectionFields({
               apply({ bodyFont: font });
             }
           }}
-          title="Body font (all sections)"
+          title="Body font"
           value={shared.bodyFont ?? {}}
         />
         <FramerFontField
@@ -70,15 +70,17 @@ export function SharedSectionFields({
               apply({ eyebrowFont: font });
             }
           }}
-          title="Eyebrow font (all sections)"
+          title="Eyebrow font"
           value={shared.eyebrowFont ?? {}}
         />
       </FramerBrandContext.Provider>
-      <ColorWell
-        label="Text color (all sections)"
-        onChange={(color) => apply({ color })}
-        value={shared.color ?? String(editor.page.concept.color)}
-      />
+      <PageField label="Text color">
+        <ColorWell
+          label="Text color, every section"
+          onChange={(color) => apply({ color })}
+          value={shared.color ?? String(editor.page.concept.color)}
+        />
+      </PageField>
     </PageSection>
   );
 }

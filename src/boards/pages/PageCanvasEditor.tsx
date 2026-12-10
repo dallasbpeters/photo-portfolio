@@ -66,6 +66,9 @@ import { usePageCanvas } from "./usePageCanvas";
 import { usePageEditorDialog } from "./usePageEditorDialog";
 import "./PageCanvasEditor.css";
 
+/** The page builder's narrowest panels: Insert's tiles, and a row of fields. */
+const PANEL_LEAST = { left: 248, right: 320 };
+
 function rememberedVariant(frameId: string, componentId: string) {
   try {
     return sessionStorage.getItem(
@@ -195,7 +198,7 @@ export function PageCanvasEditor({
   onClose: () => void;
 }) {
   const editor = usePageCanvas(frame, onChange);
-  const widths = usePanelWidths("page-builder:panels", 0.32);
+  const widths = usePanelWidths("page-builder:panels", 0.32, PANEL_LEAST);
   const dialog = usePageEditorDialog(onClose);
   const zoom = usePageZoom(editor.layout.width);
   const canvasRef = useCanvasNav({

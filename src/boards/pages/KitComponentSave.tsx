@@ -28,12 +28,9 @@ export function KitComponentSave({
   const kit = useKitStyleSync();
   const { prompt } = useConfirm();
   const [busy, setBusy] = useState(false);
+  // With no brand kit there is nowhere to save to: nothing to show.
   if (!kit) {
-    return (
-      <p className="page-builder__hint">
-        Choose a brand kit in the page settings to save components to it.
-      </p>
-    );
+    return null;
   }
   const linked = styles?.find((style) => style.id === component.styleId);
   const save = async (style: ConceptStyle) => {
