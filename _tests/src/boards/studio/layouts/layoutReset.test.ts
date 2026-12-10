@@ -12,16 +12,21 @@ describe("picking a social layout", () => {
     const tuned = {
       ...start,
       body: "Old body",
+      headColor: "#123456",
       headline: "A quote's line",
       photos: "https://x.test/a.jpg",
       picture: "https://x.test/main.jpg",
       scale: 130,
+      theme: "dark",
     };
     const next = adjust(tuned, { ...tuned, layout: "event" }, null);
     expect(next.layout).toBe("event");
     expect(next.scale).toBe(start.scale);
     expect(next.headline).toBe("");
     expect(next.body).toBe("");
+    // The look stays: every layout in the same colors.
+    expect(next.theme).toBe("dark");
+    expect(next.headColor).toBe("#123456");
     // The person's own pictures stay.
     expect(next.picture).toBe("https://x.test/main.jpg");
     expect(next.photos).toBe("https://x.test/a.jpg");

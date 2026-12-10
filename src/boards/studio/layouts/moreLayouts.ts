@@ -196,7 +196,7 @@ const offer = (k: LayoutKit) => {
       svg: head.svg + body.svg,
     };
   });
-  const cta = pill(k, said(k.v, "cta"), m, H - m - u * 8.2, c.ink, c.ground);
+  const cta = pill(k, said(k.v, "cta"), m, H - m - u * 8.2, c.accent, c.ground);
   return badge + words.svg + cta.svg;
 };
 
@@ -394,7 +394,7 @@ const band = (k: LayoutKit) => {
   });
   const ctaY = bandY + bandH + u * 5 + (body.h ? body.h + u * 4 : 0);
   const cta = said(k.v, "cta")
-    ? pill(k, said(k.v, "cta"), m, ctaY, c.ink, c.ground)
+    ? pill(k, said(k.v, "cta"), m, ctaY, c.accent, c.ground)
     : { svg: "" };
   return (
     rect(0, bandY, W, bandH, c.accent) +

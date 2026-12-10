@@ -230,7 +230,7 @@ export const hiring = (k: LayoutKit) => {
     }
     return { h: rowY - y, svg: head.svg + rows.join("") };
   });
-  const cta = pill(k, said(k.v, "cta"), m, H - m - u * 8.2, c.ink, c.ground);
+  const cta = pill(k, said(k.v, "cta"), m, H - m - u * 8.2, c.accent, c.ground);
   return tag.svg + words.svg + cta.svg + footer(k, c.muted, "right");
 };
 

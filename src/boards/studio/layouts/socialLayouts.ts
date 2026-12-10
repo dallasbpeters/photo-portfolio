@@ -226,7 +226,7 @@ const event: (k: LayoutKit) => string = (k) => {
       svg: head.svg + where.svg,
     };
   });
-  const cta = pill(k, said(k.v, "cta"), x, H - m - u * 8.2, c.ink, c.ground);
+  const cta = pill(k, said(k.v, "cta"), x, H - m - u * 8.2, c.accent, c.ground);
   return block + date.svg + words.svg + cta.svg;
 };
 

@@ -9,6 +9,7 @@ import type {
   StudioValues,
 } from "../types";
 import type { BrandCopy } from "./brandCopy";
+import { contrast } from "./colorMath";
 import {
   DECOR_OPTIONS,
   DECOR_PARAMS,
@@ -16,6 +17,7 @@ import {
   decorLayer,
 } from "./decor";
 import { withTrack } from "./fontControls";
+import { buttonFor } from "./layoutButton";
 import {
   BACKGROUND_SECTION,
   BODY_SIZE,
@@ -137,10 +139,10 @@ export const wordFor = (
   if (typeof typed === "string" && typed !== "") {
     return typed.trim();
   }
-  // A button only where one was typed: it is part of a picture, so it can't
-  // be clicked anywhere it goes, and nobody should get one they didn't ask for.
+  // A button only on a layout made with one: the brand's own call to
+  // action, or the layout's where it is generic (RSVP, Swipe), or Learn more.
   if (field === "cta") {
-    return "";
+    return buttonFor(layout, brand);
   }
   // A layout's own mapping wins, null included: null means "this layout's
   // sample, not the brand's generic line" (an event's date, a review).
@@ -285,9 +287,14 @@ export const pill = (
   if (!(k.body && label)) {
     return { svg: "", w: 0 };
   }
-  // A button in a color of its own, when one is picked.
+  // A button in a color of its own, when one is picked; its label in
+  // whichever reads on it, so no accent leaves it unreadable.
   const back = k.c.button ?? fill;
-  const front = k.c.buttonInk ?? ink;
+  const front =
+    k.c.buttonInk ??
+    [ink, k.c.ink, "#ffffff", "#0b0b0b"].reduce((a, b) =>
+      contrast(b, back) > contrast(a, back) ? b : a
+    );
   const size = k.u * 3.4;
   const textW = k.body.getAdvanceWidth(label, size);
   const h = size * 2.4;
@@ -562,6 +569,10 @@ export const layoutsTool = (spec: {
       DECOR_SECTION,
       STYLE_SECTION,
     ],
+    shownWords: (v, brand) =>
+      Object.fromEntries(
+        FIELDS.map((f) => [f, wordFor(find(v), f, v[f], brand, spec.brandOnly)])
+      ),
     vector: true,
     writeBrief: (v) => briefOf(find(v)),
   };

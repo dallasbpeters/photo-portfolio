@@ -1,16 +1,42 @@
 import type { StudioParam, StudioValues } from "../types";
 
 /**
- * Picking a layout starts it fresh: every setting back to its default, so
- * the layout looks exactly as it was designed, not as the last one was
- * tuned (a type size, a colour, a text position carried across). The
- * person's pictures and their handle stay. Only a pick that changed the
+ * Picking a layout starts it fresh: its arrangement back to its defaults,
+ * so the layout looks exactly as it was designed, not as the last one was
+ * tuned (a type size, a text position, a decoration carried across). The
+ * person's pictures, handle, colors and faces stay. Only a pick that changed the
  * layout and nothing else resets: a saved preset or recipe changes more,
  * and keeps what it brings.
  */
 
-/** What a fresh layout keeps: the person's own pictures and handle. */
-const KEEPS = new Set(["layout", "picture", "photos", "handle"]);
+/**
+ * What a fresh layout keeps: the person's pictures and handle, and the look
+ * they chose for the brand (colors and type), so every layout is in the
+ * same colors and faces; only its own arrangement starts over.
+ */
+const KEEPS = new Set([
+  "layout",
+  "picture",
+  "photos",
+  "handle",
+  // The look: colors.
+  "theme",
+  "groundColor",
+  "inkColor",
+  "accentColor",
+  "bgColor",
+  "headColor",
+  "kickerColor",
+  "bodyColor",
+  "buttonColor",
+  "buttonInkColor",
+  "decorColor",
+  // The look: type.
+  "headFont",
+  "headWeight",
+  "headCase",
+  "bodyFont",
+]);
 
 const same = (a: unknown, b: unknown) =>
   (a ?? "") === (b ?? "") || JSON.stringify(a) === JSON.stringify(b);

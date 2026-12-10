@@ -304,6 +304,15 @@ export interface ImageTool {
   render: (values: StudioValues, ctx: RenderContext) => string;
   /** Folding sections the settings are grouped in (StudioParam.section). */
   sections?: StudioSection[];
+  /**
+   * The words each line shows for these settings and brand (typed, or the
+   * brand's): with nothing to show, the words are written for the brand.
+   * Layout tools only.
+   */
+  shownWords?: (
+    values: StudioValues,
+    brand: BrandCopy | null
+  ) => Partial<Record<string, string>>;
   /** The colors a "remap" setting lists, for these settings. */
   sources?: (values: StudioValues, ctx: RenderContext) => string[];
   /**
