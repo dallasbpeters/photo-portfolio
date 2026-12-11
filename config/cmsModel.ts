@@ -21,6 +21,7 @@ export const CMS_FIELD_TYPES = [
   "color",
   "reference",
   "select",
+  "icon",
 ] as const;
 export type CmsFieldType = (typeof CMS_FIELD_TYPES)[number];
 
@@ -107,6 +108,11 @@ export const fieldIdOf = (name: string): string => {
 };
 
 /** Only web addresses and site-relative paths reach a page. */
+/** An icon field's value: an icon's name from the pack, as layers keep it. */
+const ICON_NAME = /^[A-Za-z][A-Za-z0-9]{0,79}$/;
+const cleanIconName = (value: unknown): string | null =>
+  typeof value === "string" && ICON_NAME.test(value) ? value : null;
+
 /** A link field's value, or null when it isn't a link (conceptLink.ts). */
 const cleanLink = (value: unknown): string | null => cleanHref(value) || null;
 
@@ -213,6 +219,8 @@ export const cleanValue = (field: CmsField, value: unknown): CmsValue => {
       return text(value, MAX_RICH_TEXT) || null;
     case "image":
       return safeUrl(value);
+    case "icon":
+      return cleanIconName(value);
     case "link":
       // Anywhere a link may go (conceptLink.ts): an address or path, a
       // #section, mail or phone, or a site page or CMS item, kept by name.

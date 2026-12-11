@@ -8,21 +8,36 @@ import type { ReviewConceptElementKind } from "./reviewConcept.js";
  * inside a collection list, its copy's item (config/cmsBinding.ts).
  */
 
-export const CMS_PROPS = ["text", "title", "body", "image", "media"] as const;
+export const CMS_PROPS = [
+  "text",
+  "title",
+  "body",
+  "image",
+  "media",
+  "icon",
+] as const;
 export type CmsProp = (typeof CMS_PROPS)[number];
 
 /** Each prop's name in the inspector. */
 export const CMS_PROP_LABELS: Record<CmsProp, string> = {
   body: "Body",
+  icon: "Icon",
   image: "Picture",
   media: "Media",
   text: "Words",
   title: "Title",
 };
 
-/** Whether a prop shows a field as words or as a picture. */
-export const cmsPropTarget = (prop: CmsProp): "image" | "text" =>
-  prop === "image" || prop === "media" ? "image" : "text";
+/** Whether a prop shows a field as words, a picture or an icon. */
+export const cmsPropTarget = (prop: CmsProp): "icon" | "image" | "text" => {
+  if (prop === "icon") {
+    return "icon";
+  }
+  return prop === "image" || prop === "media" ? "image" : "text";
+};
+
+/** Kinds that draw an icon a CMS Icon field can set. */
+const ICONS = new Set<ReviewConceptElementKind>(["icon", "button"]);
 
 const PICTURES = new Set<ReviewConceptElementKind>(["avatar", "image", "logo"]);
 /** Kinds that hold others or draw no words of their own. */
@@ -45,7 +60,13 @@ export const cmsPropsOf = (kind: ReviewConceptElementKind): CmsProp[] => {
   if (PICTURES.has(kind)) {
     return ["image"];
   }
-  return NO_PROPS.has(kind) ? [] : ["text"];
+  if (kind === "icon") {
+    return ["icon"];
+  }
+  if (NO_PROPS.has(kind)) {
+    return [];
+  }
+  return ICONS.has(kind) ? ["text", "icon"] : ["text"];
 };
 
 export type CmsPropFields = Partial<Record<CmsProp, string>>;

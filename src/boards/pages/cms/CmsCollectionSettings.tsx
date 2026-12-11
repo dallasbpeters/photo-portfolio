@@ -19,6 +19,7 @@ import type { SiteCmsValue } from "./SiteCms";
 export const TYPE_LABEL: Record<CmsFieldType, string> = {
   color: "Color",
   date: "Date",
+  icon: "Icon",
   image: "Image",
   link: "Link",
   number: "Number",

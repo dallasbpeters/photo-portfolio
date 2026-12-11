@@ -57,7 +57,9 @@ const page = (cms: PageDesign["cms"]): PageDesign => ({
 it("offers each kind its own props", () => {
   expect(cmsPropsOf("card")).toEqual(["title", "body", "media"]);
   expect(cmsPropsOf("image")).toEqual(["image"]);
-  expect(cmsPropsOf("button")).toEqual(["text"]);
+  // A button's words and its icon; an icon layer its icon alone.
+  expect(cmsPropsOf("button")).toEqual(["text", "icon"]);
+  expect(cmsPropsOf("icon")).toEqual(["icon"]);
   expect(cmsPropsOf("group")).toEqual([]);
 });
 

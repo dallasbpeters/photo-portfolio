@@ -172,6 +172,16 @@ const TEXT_TYPES: CmsFieldType[] = [
 /** The fields a layer can show, as choices for a select. */
 export const bindableFields = (
   collection: CmsCollection,
+  to: CmsBindTarget | "icon"
+): { label: string; value: string }[] =>
+  to === "icon"
+    ? collection.fields
+        .filter((f) => f.type === "icon")
+        .map((f) => ({ label: f.name, value: f.id }))
+    : bindableFieldsOf(collection, to);
+
+const bindableFieldsOf = (
+  collection: CmsCollection,
   to: CmsBindTarget
 ): { label: string; value: string }[] =>
   to === "text"

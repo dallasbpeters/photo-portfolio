@@ -20,3 +20,10 @@ it("keeps every kind of link a CMS link field can hold, and nothing unsafe", () 
   expect(cleanValue(link, "javascript:alert(1)")).toBeNull();
   expect(cleanValue(link, "")).toBeNull();
 });
+
+it("keeps an icon field's icon name, and nothing else", () => {
+  const icon = { id: "glyph", name: "Icon", type: "icon" as const };
+  expect(cleanValue(icon, "Tick02Icon")).toBe("Tick02Icon");
+  expect(cleanValue(icon, "<svg>")).toBeNull();
+  expect(cleanValue(icon, "")).toBeNull();
+});

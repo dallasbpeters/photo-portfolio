@@ -972,3 +972,18 @@
   color: var(--color-board-ink);
   background: color-mix(in oklch, var(--color-board-ink) 12%, transparent);
 }
+/* An Icon field's picker (src/cms/IconPicker.tsx), drawn for the dark
+   admin: here a well like every other field, its name in plain case. */
+.cms-item__field button[aria-haspopup="listbox"] {
+  height: 2.25rem;
+  padding-inline: 0.75rem;
+  color: var(--color-board-ink);
+  background: color-mix(in oklch, var(--color-board-ink) 5%, transparent);
+  border-color: transparent;
+  border-radius: 0.5rem;
+}
+.cms-item__field button[aria-haspopup="listbox"] span {
+  font-size: 0.875rem;
+  color: var(--color-board-ink);
+  text-transform: none;
+}

@@ -8,6 +8,7 @@ import type {
   CmsValue,
 } from "../../../../config/cmsModel.js";
 import { slugify } from "../../../../config/pageRoute.js";
+import { IconPicker } from "../../../cms/IconPicker";
 import type { NewItem } from "../../../services/siteCmsService";
 import { ColorWell } from "../../ColorWell";
 import { isTransparent } from "../../drawing/drawing";
@@ -136,6 +137,17 @@ export function FieldInput({
           onChange={(e) => onChange(e.target.value || null)}
           rows={1}
           value={text}
+        />
+      );
+    case "icon":
+      // The page's own icon set: what a layer draws, so it shows on the site.
+      return (
+        <IconPicker
+          inline
+          label={field.name}
+          onChange={(icon) => onChange(icon)}
+          size="sm"
+          value={text || null}
         />
       );
     case "link":

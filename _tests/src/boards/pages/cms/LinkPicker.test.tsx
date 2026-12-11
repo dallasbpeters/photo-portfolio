@@ -208,3 +208,50 @@ it("connects a Story chapter to a CMS item, its heading shown from the item", as
     )
     .toContain("Launch notes");
 });
+
+it("picks an icon for an item's Icon field from the page's icon set", async () => {
+  store = {
+    ...store,
+    collections: [
+      {
+        ...store.collections[0],
+        fields: [{ id: "glyph", name: "Icon", type: "icon" }],
+      },
+    ],
+  };
+  const save = vi
+    .spyOn(siteCmsApi, "saveItem")
+    .mockImplementation((_b, item) =>
+      Promise.resolve({ ...item, id: item.id ?? FIRST, slug: item.slug })
+    );
+  await page.viewport(1440, 900);
+  await mount(
+    {
+      boxes: {},
+      concept: { ...createConcept(), elements: [] },
+      height: 600,
+      kitId: kit.id,
+      version: 1,
+      width: 1000,
+    },
+    { boardId: "b" }
+  );
+  await page.getByRole("tab", { name: "CMS" }).click();
+  await page.getByRole("button", { name: ARTICLES_ROW }).click();
+  await page.getByRole("button", { name: WHY_ROW }).click();
+  const picker = host.querySelector<HTMLButtonElement>(
+    '.cms-item__field button[aria-haspopup="listbox"]'
+  );
+  expect(picker).not.toBeNull();
+  await act(() => picker?.click());
+  const first = host.querySelector<HTMLElement>(
+    '[role="option"]:not([aria-selected="true"])'
+  );
+  const name =
+    first?.getAttribute("title") ?? first?.getAttribute("aria-label");
+  await act(() => first?.click());
+  await act(() => page.getByRole("button", { name: "Save item" }).click());
+  await expect.poll(() => save.mock.calls.length).toBe(1);
+  expect(typeof save.mock.calls[0]?.[1].values.glyph).toBe("string");
+  expect(name).toBeTruthy();
+});

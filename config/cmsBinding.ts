@@ -314,6 +314,12 @@ const bindProp = (
   if (prop === "text") {
     return { ...element, text: words() };
   }
+  if (prop === "icon") {
+    // An icon by its name, its drawing found where the page is drawn.
+    return typeof value === "string" && value
+      ? { ...element, iconName: value, iconSvg: undefined }
+      : element;
+  }
   if (prop === "title" || prop === "body") {
     const card = splitCardText(element.text);
     return {

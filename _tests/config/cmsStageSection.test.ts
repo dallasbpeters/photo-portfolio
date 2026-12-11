@@ -1,6 +1,9 @@
 import { expect, it } from "vitest";
 import { bindPage } from "../../config/cmsBinding.js";
-import { createConcept } from "../../config/conceptDefaults.js";
+import {
+  createConcept,
+  createConceptElement,
+} from "../../config/conceptDefaults.js";
 import { cleanPageDesign, type PageDesign } from "../../config/pageDesign.js";
 import { cleanPageSections } from "../../config/pageSections.js";
 
@@ -135,5 +138,46 @@ it("fills a Story chapter from the CMS item it shows, leaving the others as type
   expect(second?.body).toBe("Between research and decisions.");
   expect(chapters?.find((c) => c.id === "chapter-1")?.heading).toBe(
     before.find((c) => c.id === "chapter-1")?.heading
+  );
+});
+
+it("sets an icon layer's icon from an item's Icon field", () => {
+  const glyph = { ...createConceptElement("icon"), id: "glyph" };
+  const page: PageDesign & { cms: NonNullable<PageDesign["cms"]> } = {
+    boxes: { glyph: { height: 40, width: 40, x: 0, y: 0 } },
+    cms: {
+      bindings: {},
+      lists: {},
+      pageOf: C,
+      props: { glyph: { icon: "mark" } },
+    },
+    concept: { ...createConcept(), elements: [glyph] },
+    height: 600,
+    kitId: null,
+    version: 1,
+    width: 1000,
+  };
+  const item = {
+    collectionId: C,
+    id: HERO,
+    slug: "x",
+    sortOrder: 1,
+    status: "published" as const,
+    title: "X",
+    values: { mark: "Rocket01Icon" },
+  };
+  const content = {
+    collections: [
+      {
+        fields: [{ id: "mark", name: "Icon", type: "icon" as const }],
+        id: C,
+        name: "Features",
+        slug: "features",
+      },
+    ],
+    items: [item],
+  };
+  expect(bindPage(page, content, item).concept.elements[0]?.iconName).toBe(
+    "Rocket01Icon"
   );
 });
